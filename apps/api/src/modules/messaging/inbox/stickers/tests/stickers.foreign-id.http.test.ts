@@ -3,9 +3,9 @@ import {
   FOREIGN_MESSAGE,
   FOREIGN_PHONE,
   teachesOwnFamily,
-  threadUrl,
 } from '@/modules/messaging/inbox/foreign-id.fakes';
 import { inboxApp, SALES } from '@/modules/messaging/inbox/test-app';
+import { refUrl } from '@/modules/messaging/inbox/teacher-ref.fakes';
 
 type App = Awaited<ReturnType<typeof inboxApp>>;
 const REQ = 'c0000000-0000-4000-8000-000000000001';
@@ -33,16 +33,17 @@ describe('sticker and GIF routes with another user\'s ids', () => {
   });
 
   it('a teacher is 403 on every route, with nothing read, dropped or sent', async () => {
-    const url = threadUrl(FOREIGN_PHONE);
+    const url = refUrl(FOREIGN_PHONE);
     const messageId = FOREIGN_MESSAGE;
     const calls = [
       { method: 'POST' as const, url: `${url}/sticker`, body: { messageId, clientRequestId: REQ } },
       { method: 'POST' as const, url: `${url}/gif`, body: { gifId: 'abc1', clientRequestId: REQ } },
       { method: 'DELETE' as const, url: FAVOURITE },
     ];
-    for (const call of calls) {
+    const codes = ['not_your_thread', 'not_your_thread', 'files_forbidden'];
+    for (const [i, call] of calls.entries()) {
       const res = await t.call({ ...call, token: 'teacher' });
-      expect([res.statusCode, res.json().code]).toEqual([403, 'files_forbidden']);
+      expect([res.statusCode, res.json().code]).toEqual([403, codes[i]]);
     }
     expect(t.stickers.messages).not.toHaveBeenCalled();
     expect(t.stickers.drop).not.toHaveBeenCalled();

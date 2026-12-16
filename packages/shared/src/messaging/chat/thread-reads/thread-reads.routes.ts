@@ -1,5 +1,6 @@
-import { defineRoute, phoneE164 } from '@ab/core';
+import { defineRoute } from '@ab/core';
 import { z } from 'zod';
+import { threadKeySchema } from '../thread-ref';
 import { threadSyncQuerySchema, threadSyncSchema } from '../../thread-sync';
 import { threadDetailQuerySchema } from './thread-detail-query.schemas';
 import { threadListQuerySchema, threadPageSchema } from './thread-list.schemas';
@@ -35,7 +36,7 @@ export const threadReadRoutes = {
   detail: defineRoute({
     method: 'GET',
     path: '/threads/:phone',
-    params: z.object({ phone: phoneE164 }),
+    params: z.object({ phone: threadKeySchema }),
     query: threadDetailQuerySchema,
     response: z.union([threadDetailSchema, threadDeltaSchema]),
     ...reader,

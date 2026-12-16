@@ -9,6 +9,7 @@ import { InboundMediaRepo, type MediaMessage } from '@/modules/messaging/whatsap
 import { WHATSAPP_CLIENT, WHATSAPP_LINES } from '@/modules/messaging/whatsapp/whatsapp.types';
 import { TeacherThreadsRepo } from '@/modules/messaging/inbox/teacher-threads/teacher-threads.repo';
 import { ADMIN, SALES, TEACHER } from '@/modules/messaging/inbox/test-app';
+import { refOf, teacherNumber, withTeacherRefs } from '@/modules/messaging/inbox/teacher-ref.fakes';
 
 // A voice note or video sent from the WhatsApp Business app on the academy phone
 // (an echo: outbound with Meta's media id, no stored file) is fetched and cached as an inbound one.
@@ -16,6 +17,7 @@ import { ADMIN, SALES, TEACHER } from '@/modules/messaging/inbox/test-app';
 const PHONE = '+966552147730';
 const M1 = 'b1111111-1111-4111-8111-111111111111';
 const URL = `/threads/${encodeURIComponent(PHONE)}/messages/${M1}/file`;
+const MINE = URL.replace(encodeURIComponent(PHONE), refOf(PHONE));
 const USERS = { admin: ADMIN, sales: SALES, teacher: TEACHER };
 const verify: TokenVerifier = async (token) => {
   const user = USERS[token as keyof typeof USERS];
@@ -38,7 +40,8 @@ describe('W6 bubble files: echoes of the WhatsApp Business app', () => {
   const call = (token: string, url = URL) => app.inject({ method: 'GET', url, headers: { authorization: `Bearer ${token}` } });
 
   beforeAll(async () => {
-    const mod = await Test.createTestingModule({ imports: [messagingRoot(InboxModule)] })
+    const root = Test.createTestingModule({ imports: [messagingRoot(InboxModule)] });
+    const mod = await withTeacherRefs(root, teacherNumber())
       .overrideProvider(PERMISSION_RESOLVER)
       .useValue(systemResolver)
       .overrideProvider(TOKEN_VERIFIER)
@@ -119,7 +122,7 @@ describe('W6 bubble files: echoes of the WhatsApp Business app', () => {
   it('another phone\'s echo is 404 before any fetch; a teacher is 403 media_forbidden', async () => {
     queries.message.mockResolvedValue(echo({ phone_e164: '+201001234567' }));
     expect((await call('sales')).json()).toMatchObject({ code: 'message_not_found' });
-    expect((await call('teacher')).json()).toMatchObject({ code: 'media_forbidden' });
+    expect((await call('teacher', MINE)).json()).toMatchObject({ code: 'media_forbidden' });
     expect(client.getMedia).not.toHaveBeenCalled();
   });
 

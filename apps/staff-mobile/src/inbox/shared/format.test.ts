@@ -1,5 +1,5 @@
 import { t } from '@ab/mobile-kit';
-import { clockAt, leadAge, pluralForm } from './format';
+import { clockAt, leadAge, pluralForm, shownName } from './format';
 
 const NOW = new Date('2026-10-01T12:00:00Z');
 const ago = (ms: number) => new Date(NOW.getTime() - ms).toISOString();
@@ -49,3 +49,17 @@ test('clockAt is a 24h HH:mm', () => {
   expect(clockAt(NOW.getTime(), '24', 'Asia/Riyadh')).toMatch(/^\d{2}:\d{2}$/);
 });
 
+
+test('a teacher never gets a masked or digit-only name: no name, so the kind label shows', () => {
+  expect(shownName('•••', true)).toBeNull();
+  expect(shownName('+966 50 000 0001', true)).toBeNull();
+  expect(shownName('أم يوسف', true)).toBe('أم يوسف');
+  expect(shownName('Room 101', true)).toBe('Room 101');
+  expect(shownName(null, true)).toBeNull();
+  expect(shownName(undefined, false)).toBeNull();
+});
+
+test('staff keep any name the API sends', () => {
+  expect(shownName('•••', false)).toBe('•••');
+  expect(shownName('+966 50 000 0001', false)).toBe('+966 50 000 0001');
+});

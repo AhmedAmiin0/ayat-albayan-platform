@@ -1,12 +1,16 @@
 import { clientRequestId, E164_RE } from '@ab/core';
 import { z } from 'zod';
+import { threadRefSchema } from '../../chat/thread-ref';
 import { FORWARD_MAX_TARGETS } from '../../replies/reply-forward';
 
-/** POST /threads/forward: one message copied to 1-5 other chats; the id makes a retry one send. */
+/**
+ * POST /threads/forward: one message copied to 1-5 other chats (E.164, or a teacher's thread refs);
+ * the id makes a retry one send.
+ */
 export const threadForwardSchema = z.object({
   messageId: z.uuid(),
   targets: z
-    .array(z.string().regex(E164_RE))
+    .array(z.union([threadRefSchema, z.string().regex(E164_RE)]))
     .min(1)
     .max(FORWARD_MAX_TARGETS)
     .refine((t) => new Set(t).size === t.length, { message: 'duplicate_target' }),

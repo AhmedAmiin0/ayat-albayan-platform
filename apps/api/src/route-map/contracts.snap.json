@@ -3016,7 +3016,15 @@
    "type": "object",
    "properties": {
     "phone": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     },
     "messageId": {
      "type": "string",
@@ -5758,6 +5766,71 @@
    },
    "required": [
     "inbound_7d"
+   ]
+  }
+ },
+ "GET /admin/teacher-chat": {
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "mode": {
+     "type": "string",
+     "enum": [
+      "app",
+      "whatsapp"
+     ]
+    },
+    "number_id": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "ref_ready": {
+     "type": "boolean"
+    },
+    "numbers": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+       },
+       "label": {
+        "type": "string"
+       },
+       "purpose": {
+        "type": "string",
+        "enum": [
+         "notifications",
+         "chat",
+         "calls"
+        ]
+       }
+      },
+      "required": [
+       "id",
+       "label",
+       "purpose"
+      ]
+     }
+    }
+   },
+   "required": [
+    "mode",
+    "number_id",
+    "ref_ready",
+    "numbers"
    ]
   }
  },
@@ -42862,7 +42935,15 @@
         "type": "string"
        },
        "phone_e164": {
-        "type": "string"
+        "anyOf": [
+         {
+          "type": "string",
+          "pattern": "^t_[A-Za-z0-9_-]{43}$"
+         },
+         {
+          "type": "string"
+         }
+        ]
        },
        "display_name": {
         "type": [
@@ -43093,7 +43174,15 @@
    "type": "object",
    "properties": {
     "phone": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     }
    },
    "required": [
@@ -43329,7 +43418,15 @@
            "type": "string"
           },
           "phone_e164": {
-           "type": "string"
+           "anyOf": [
+            {
+             "type": "string",
+             "pattern": "^t_[A-Za-z0-9_-]{43}$"
+            },
+            {
+             "type": "string"
+            }
+           ]
           },
           "display_name": {
            "type": [
@@ -43620,7 +43717,15 @@
           ]
          },
          "phone_e164": {
-          "type": "string"
+          "anyOf": [
+           {
+            "type": "string",
+            "pattern": "^t_[A-Za-z0-9_-]{43}$"
+           },
+           {
+            "type": "string"
+           }
+          ]
          },
          "lead_id": {
           "anyOf": [
@@ -44614,7 +44719,15 @@
           ]
          },
          "phone_e164": {
-          "type": "string"
+          "anyOf": [
+           {
+            "type": "string",
+            "pattern": "^t_[A-Za-z0-9_-]{43}$"
+           },
+           {
+            "type": "string"
+           }
+          ]
          },
          "lead_id": {
           "anyOf": [
@@ -45290,7 +45403,15 @@
           ]
          },
          "phone_e164": {
-          "type": "string"
+          "anyOf": [
+           {
+            "type": "string",
+            "pattern": "^t_[A-Za-z0-9_-]{43}$"
+           },
+           {
+            "type": "string"
+           }
+          ]
          },
          "lead_id": {
           "anyOf": [
@@ -45976,7 +46097,15 @@
    "type": "object",
    "properties": {
     "phone": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     }
    },
    "required": [
@@ -46029,7 +46158,15 @@
    "type": "object",
    "properties": {
     "phone": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     },
     "messageId": {
      "type": "string",
@@ -46071,7 +46208,15 @@
    "type": "object",
    "properties": {
     "phone": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     },
     "messageId": {
      "type": "string",
@@ -46122,7 +46267,15 @@
    "type": "object",
    "properties": {
     "phone": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     },
     "messageId": {
      "type": "string",
@@ -46183,7 +46336,15 @@
    "type": "object",
    "properties": {
     "phone": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     }
    },
    "required": [
@@ -46353,7 +46514,15 @@
         "type": "string"
        },
        "phone_e164": {
-        "type": "string"
+        "anyOf": [
+         {
+          "type": "string",
+          "pattern": "^t_[A-Za-z0-9_-]{43}$"
+         },
+         {
+          "type": "string"
+         }
+        ]
        },
        "display_name": {
         "type": [
@@ -65668,7 +65837,15 @@
      ]
     },
     "phone_e164": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     },
     "lead_id": {
      "anyOf": [
@@ -74884,7 +75061,15 @@
      ]
     },
     "phone_e164": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     },
     "lead_id": {
      "anyOf": [
@@ -75571,7 +75756,15 @@
      ]
     },
     "phone_e164": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     },
     "lead_id": {
      "anyOf": [
@@ -76258,7 +76451,15 @@
      ]
     },
     "phone_e164": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     },
     "lead_id": {
      "anyOf": [
@@ -76945,7 +77146,15 @@
      ]
     },
     "phone_e164": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     },
     "lead_id": {
      "anyOf": [
@@ -102877,7 +103086,15 @@
    "type": "object",
    "properties": {
     "phone": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     }
    },
    "required": [
@@ -103004,7 +103221,15 @@
      ]
     },
     "phone_e164": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     },
     "lead_id": {
      "anyOf": [
@@ -103597,7 +103822,15 @@
    "type": "object",
    "properties": {
     "phone": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     }
    },
    "required": [
@@ -103665,7 +103898,15 @@
    "type": "object",
    "properties": {
     "phone": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     }
    },
    "required": [
@@ -103776,7 +104017,15 @@
      ]
     },
     "phone_e164": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     },
     "lead_id": {
      "anyOf": [
@@ -104369,7 +104618,15 @@
    "type": "object",
    "properties": {
     "phone": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     },
     "messageId": {
      "type": "string",
@@ -104390,7 +104647,15 @@
    "type": "object",
    "properties": {
     "phone": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     }
    },
    "required": [
@@ -104496,7 +104761,15 @@
      ]
     },
     "phone_e164": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     },
     "lead_id": {
      "anyOf": [
@@ -105089,7 +105362,15 @@
    "type": "object",
    "properties": {
     "phone": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     }
    },
    "required": [
@@ -105123,7 +105404,15 @@
    "type": "object",
    "properties": {
     "phone": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     }
    },
    "required": [
@@ -105235,7 +105524,15 @@
      ]
     },
     "phone_e164": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     },
     "lead_id": {
      "anyOf": [
@@ -105828,7 +106125,15 @@
    "type": "object",
    "properties": {
     "phone": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     }
    },
    "required": [
@@ -106002,7 +106307,15 @@
      ]
     },
     "phone_e164": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     },
     "lead_id": {
      "anyOf": [
@@ -106595,7 +106908,15 @@
    "type": "object",
    "properties": {
     "phone": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     }
    },
    "required": [
@@ -106716,7 +107037,15 @@
      ]
     },
     "phone_e164": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     },
     "lead_id": {
      "anyOf": [
@@ -107326,8 +107655,16 @@
      "maxItems": 5,
      "type": "array",
      "items": {
-      "type": "string",
-      "pattern": "^\\+[1-9][0-9]{7,14}$"
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^t_[A-Za-z0-9_-]{43}$"
+       },
+       {
+        "type": "string",
+        "pattern": "^\\+[1-9][0-9]{7,14}$"
+       }
+      ]
      }
     },
     "clientRequestId": {
@@ -110361,6 +110698,100 @@
     "updated_at",
     "secrets",
     "evolution"
+   ]
+  }
+ },
+ "PUT /admin/teacher-chat": {
+  "body": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "mode": {
+     "type": "string",
+     "enum": [
+      "app",
+      "whatsapp"
+     ]
+    },
+    "number_id": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "required": [
+    "mode",
+    "number_id"
+   ]
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "mode": {
+     "type": "string",
+     "enum": [
+      "app",
+      "whatsapp"
+     ]
+    },
+    "number_id": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "ref_ready": {
+     "type": "boolean"
+    },
+    "numbers": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+       },
+       "label": {
+        "type": "string"
+       },
+       "purpose": {
+        "type": "string",
+        "enum": [
+         "notifications",
+         "chat",
+         "calls"
+        ]
+       }
+      },
+      "required": [
+       "id",
+       "label",
+       "purpose"
+      ]
+     }
+    }
+   },
+   "required": [
+    "mode",
+    "number_id",
+    "ref_ready",
+    "numbers"
    ]
   }
  },
@@ -119936,7 +120367,15 @@
    "type": "object",
    "properties": {
     "phone": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     },
     "id": {
      "type": "string",
@@ -120058,7 +120497,15 @@
        ]
       },
       "phone_e164": {
-       "type": "string"
+       "anyOf": [
+        {
+         "type": "string",
+         "pattern": "^t_[A-Za-z0-9_-]{43}$"
+        },
+        {
+         "type": "string"
+        }
+       ]
       },
       "lead_id": {
        "anyOf": [

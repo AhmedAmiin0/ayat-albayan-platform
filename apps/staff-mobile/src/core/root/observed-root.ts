@@ -10,7 +10,7 @@ import { StaffRootLayout } from './StaffRootLayout';
 const ROUTE_PARAMS = [
   ...['code', 'id', 'key', 'kind', 'lessonId', 'phone', 'publicId', 'reportId', 'studentId'],
   ...['audience', 'count', 'country', 'date', 'direct', 'discount', 'durationMin', 'from'],
-  ...['leadId', 'minutes', 'missedAt', 'mode', 'msg', 'name', 'pkg', 'plan', 'program', 'r'],
+  ...['leadId', 'minutes', 'missedAt', 'mode', 'msg', 'name', 'pkg', 'plan', 'program', 'r', 'ref'],
   ...['renew', 'source', 'startsOn', 'status', 'student', 'studentName', 'subscriptionId'],
   ...['teacherId', 'teacherName', 'token', 'tz', 'view'],
 ];

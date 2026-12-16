@@ -67,7 +67,9 @@ export async function seedFxRate(): Promise<void> {
  * report_teacher_edit_minutes (docs/46, code default 30) is 0 here: a submitted report goes to the
  * family at once, as the journeys expect; teacher-report-edit-window.spec sets 30 and back.
  * The seven teacher page switches (code default false) are ON here: the journeys open the teacher's
- * chats, earnings, statements, feedback and meetings (off: unit tests).
+ * earnings, statements, feedback and meetings (off: unit tests). The chat mode is WhatsApp here
+ * (code default app): the teacher journeys open her WhatsApp chats; teacher-chat-modes.spec
+ * covers app.
  */
 export async function seedSettings(): Promise<void> {
   const sql = postgres(env('DATABASE_URL'), { max: 1, onnotice: () => undefined });
@@ -86,7 +88,8 @@ export async function seedSettings(): Promise<void> {
         ('teacher_earnings_enabled', 'true'::jsonb), ('teacher_statements_enabled', 'true'::jsonb),
         ('teacher_feedback_enabled', 'true'::jsonb),
         ('teacher_internal_meetings_enabled', 'true'::jsonb),
-        ('teacher_scheduled_meetings_enabled', 'true'::jsonb)
+        ('teacher_scheduled_meetings_enabled', 'true'::jsonb),
+        ('teacher_student_chat_mode', '"whatsapp"'::jsonb)
       on conflict (key) do update set value = excluded.value`;
   } finally {
     await sql.end();

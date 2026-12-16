@@ -4,7 +4,10 @@ import { t } from '@ab/web-kit';
 import { teacherPagesWrapper } from '@/lib/settings/teacher-pages-testing';
 import { TeacherNav } from '@/features/teaching/teacher/TeacherNav/TeacherNav';
 
-vi.mock('@tanstack/react-router', async () => ({ Link: (await import('@/features/reporting/dashboard/link-mock')).Link }));
+vi.mock('@tanstack/react-router', async () => ({
+  Link: (await import('@/features/reporting/dashboard/link-mock')).Link,
+  useRouterState: () => '/teacher',
+}));
 
 describe('TeacherNav layout (owner, 2026-10-05: one compact bar on phones)', () => {
   it('no fixed bottom bar: a vertical list (the «القائمة» sheet) that becomes a row from 900px', () => {

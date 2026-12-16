@@ -1,0 +1,1 @@
+export { TeacherChatPanel } from './TeacherChatPanel';

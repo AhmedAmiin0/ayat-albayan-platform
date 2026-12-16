@@ -104,3 +104,14 @@ test('a message push without a phone refreshes the lists, never every open threa
   expect(spy).toHaveBeenCalledWith({ queryKey: ['threads', 'list'], refetchType: 'none' });
   expect(spy).not.toHaveBeenCalledWith({ queryKey: ['threads'] });
 });
+
+test('teacher: a chat push refreshes that chat by its thread_ref (docs/71 §2)', async () => {
+  const client = createTestQueryClient();
+  await renderHook(() => useNotificationHandling('teacher'), { wrapper: queryWrapper(client) });
+  const spy = jest.spyOn(client, 'invalidateQueries');
+  const ref = `t_${'k'.repeat(43)}`;
+  await act(async () =>
+    mockListeners.received?.(notification({ kind: 'new_message', thread_ref: ref })),
+  );
+  expect(spy).toHaveBeenCalledWith({ queryKey: ['threads', ref] });
+});

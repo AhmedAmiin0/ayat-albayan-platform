@@ -6,6 +6,7 @@ import {
 } from '@/modules/messaging/inbox/foreign-id.fakes';
 import { PHONE, threadRow } from '@/modules/messaging/inbox/inbox.fakes';
 import { inboxApp } from '@/modules/messaging/inbox/test-app';
+import { refUrl } from '@/modules/messaging/inbox/teacher-ref.fakes';
 
 type App = Awaited<ReturnType<typeof inboxApp>>;
 
@@ -22,7 +23,7 @@ describe('POST /threads/:phone/reopen with another teacher\'s family', () => {
   });
 
   const reopen = (phone: string, token: string) =>
-    t.call({ method: 'POST', url: `${threadUrl(phone)}/reopen`, token });
+    t.call({ method: 'POST', url: `${token === 'teacher' ? refUrl(phone) : threadUrl(phone)}/reopen`, token });
 
   it('a teacher is 403 not_your_thread and that chat is never read', async () => {
     const res = await reopen(FOREIGN_PHONE, 'teacher');

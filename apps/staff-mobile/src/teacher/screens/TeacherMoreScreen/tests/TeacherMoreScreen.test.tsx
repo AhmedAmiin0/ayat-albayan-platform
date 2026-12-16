@@ -71,14 +71,14 @@ test('students and the student chat have tabs, so More holds neither row', async
   expect(screen.queryByText(t.teacherNav.messages)).toBeNull();
 });
 
-test('the WhatsApp inbox is a row with inbox.read in the whatsapp chat mode, and opens the same screen', async () => {
-  const client = teacherPagesClient(true, { teacher_student_chat_mode: 'whatsapp' });
+test('whatsapp mode: the WhatsApp inbox is a row with inbox.read and opens the same screen', async () => {
+  const client = teacherPagesClient(false, { teacher_student_chat_mode: 'whatsapp' });
   await renderWithQuery(<TeacherMoreScreen />, client);
   await fireEvent.press(await screen.findByText(t.nav.conversations));
   expect(router.push).toHaveBeenCalledWith('/teacher/chats');
 });
 
-test('the inbox row stays away in the app chat mode (the default)', async () => {
+test('app mode (the default): no inbox row, even with every old switch on', async () => {
   await renderWithQuery(<TeacherMoreScreen />, teacherPagesClient(true));
   await screen.findByText(t.availability.title);
   expect(screen.queryByText(t.nav.conversations)).toBeNull();

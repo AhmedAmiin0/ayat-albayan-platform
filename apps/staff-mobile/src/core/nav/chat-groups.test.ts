@@ -29,6 +29,7 @@ test.each([
   '/inbox/thread/%2B1',
   '/sales/inbox/thread/%2B1',
   '/teacher/chats/%2B1',
+  `/teacher/chats/t_${'a'.repeat(43)}`,
   '/students/channel/s1',
   '/sales/students/channel/s1',
   '/teacher/messages/s1',

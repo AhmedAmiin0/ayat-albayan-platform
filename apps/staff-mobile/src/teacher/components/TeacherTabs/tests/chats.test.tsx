@@ -29,9 +29,13 @@ jest.mock('@ab/mobile-kit/ui/tabs/AppNativeTabs', () => {
 
 const lastTabs = (): TabItem[] => mockTabs.mock.lastCall?.[0] ?? [];
 const tab = (name: string) => lastTabs().find((item) => item.name === name);
-const bar = () => lastTabs().filter((item) => !item.under && !item.hidden).map((item) => item.name);
+const WHATSAPP = { teacher_student_chat_mode: 'whatsapp' } as const;
+const bar = () =>
+  lastTabs()
+    .filter((item) => !item.under && !item.hidden)
+    .map((item) => item.name);
 
-test('the bar is today, schedule, student chat, students, more, in that order', async () => {
+test('app mode (the default): the bar is today, schedule, student chat, students, more', async () => {
   await renderWithQuery(<TeacherTabs />, teacherPagesClient(true));
   await screen.findByText('teacher-tabs');
   expect(bar()).toEqual(['today', 'schedule', 'messages', 'students', 'more']);
@@ -39,16 +43,22 @@ test('the bar is today, schedule, student chat, students, more, in that order', 
   expect(tab('students')?.title).toBe(t.teacherNav.students);
 });
 
-test('the student chat tab leaves in the whatsapp chat mode', async () => {
-  const client = teacherPagesClient(true, { teacher_student_chat_mode: 'whatsapp' });
-  await renderWithQuery(<TeacherTabs />, client);
+test('app mode closes the WhatsApp chats even with every old switch on', async () => {
+  await renderWithQuery(<TeacherTabs />, teacherPagesClient(true));
+  await screen.findByText('teacher-tabs');
+  expect(tab('chats')?.hidden).toBe(true);
+});
+
+test('whatsapp mode: the student chat tab leaves and the WhatsApp chats open', async () => {
+  await renderWithQuery(<TeacherTabs />, teacherPagesClient(false, WHATSAPP));
   await screen.findByText('teacher-tabs');
   expect(tab('messages')?.hidden).toBe(true);
+  expect(tab('chats')?.hidden).toBe(false);
   expect(bar()).toEqual(['today', 'schedule', 'students', 'more']);
 });
 
 test('reports and the WhatsApp chats are screens of the navigator, never tabs', async () => {
-  await renderWithQuery(<TeacherTabs />, teacherPagesClient(true));
+  await renderWithQuery(<TeacherTabs />, teacherPagesClient(true, WHATSAPP));
   await screen.findByText('teacher-tabs');
   expect(tab('reports')?.under).toBe('students');
   expect(tab('chats')?.under).toBe('more');
@@ -56,22 +66,8 @@ test('reports and the WhatsApp chats are screens of the navigator, never tabs', 
   expect(bar()).not.toContain('reports');
 });
 
-test('the chats route opens with inbox.read in the whatsapp chat mode', async () => {
-  const client = teacherPagesClient(true, { teacher_student_chat_mode: 'whatsapp' });
-  await renderWithQuery(<TeacherTabs />, client);
-  await screen.findByText('teacher-tabs');
-  expect(tab('chats')?.hidden).toBe(false);
-});
-
-test('the app chat mode (the default) closes the chats route', async () => {
-  const client = teacherPagesClient(true);
-  await renderWithQuery(<TeacherTabs />, client);
-  await screen.findByText('teacher-tabs');
-  expect(tab('chats')?.hidden).toBe(true);
-});
-
-test('the whatsapp chat mode without inbox.read still closes it', async () => {
-  const client = teacherPagesClient(true, { teacher_student_chat_mode: 'whatsapp' });
+test('whatsapp mode without inbox.read still closes the chats', async () => {
+  const client = teacherPagesClient(true, WHATSAPP);
   const permissions: Permission[] = ['self.teacher', 'lessons.read'];
   client.setQueryData(pathKey('/auth/me'), { role: 'teacher', permissions });
   await renderWithQuery(<TeacherTabs />, client);

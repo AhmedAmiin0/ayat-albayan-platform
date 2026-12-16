@@ -23,14 +23,16 @@ jest.mock('expo-router', () => ({
     replace: (h: string) => mockReplace(h),
     push: jest.fn(),
   },
-  useLocalSearchParams: () => ({ phone: '+966552147730' }),
+  useLocalSearchParams: () => ({ ref: mockRef }),
 }));
+const mockRef = `t_${'r'.repeat(43)}`;
 
 const ABRAR = uid('abrar');
 // The 24 h window is read off the clock, so «he wrote a moment ago» must be relative to now.
 const justNow = new Date(currentServerNow().getTime() - 5 * 60_000).toISOString();
 const guardianThread = {
   ...thread,
+  phone_e164: mockRef,
   guardian_id: uid('g1'),
   lead_id: null,
   lead_status: null,
@@ -75,9 +77,15 @@ beforeEach(() => {
 
 test('a guardian’s chat: messages, «بعتها», the composer; no subscription panel, no admin actions', async () => {
   const body = detail([inbound, byAbrar, failed], { thread: guardianThread, people });
-  mockApi.onRead(async ({ path: p }) => (p.startsWith('/threads') ? body : { open: true }));
+  const paths: string[] = [];
+  mockApi.onRead(async ({ path: p }) => {
+    paths.push(p);
+    return p.startsWith('/threads') ? body : { open: true };
+  });
   await render();
   expect(await screen.findByText('الحلقة الساعة 5')).toBeTruthy();
+  // The route's ref is the chat's key (docs/71 §2).
+  expect(paths.some((p) => p.startsWith(`/threads/${mockRef}`))).toBe(true);
   expect(screen.getByText(t.inbox.sentBy.replace('{name}', 'أبرار'))).toBeTruthy();
   expect(screen.getByLabelText(t.inbox.composer.placeholder)).toBeTruthy();
   expect(screen.queryByText(t.inbox.subscription.badge.none)).toBeNull();

@@ -1,10 +1,12 @@
 import { ALL_PUSH_KINDS, HOME_BY_ROLE, type AnyPushKind, type UserRole } from '@ab/catalog';
 import { E164_RE } from '@ab/core';
+import { THREAD_REF_RE } from '../messaging';
 import { OPEN_COURSE } from './course-notice';
 
 // Where a bell row opens on the web (R-NOT-01). `data` is PushService's { kind, ...event.data }:
-// untrusted JSON, so every field is checked (E.164 phone, uuid ids) and anything else falls back
-// to a safe list or the role's home. Mirrors apps/staff-mobile/src/core/push/notification-route.ts.
+// untrusted JSON, so every field is checked (E.164 phone, thread ref, uuid ids) and anything else
+// falls back to a safe list or the role's home.
+// Mirrors apps/staff-mobile/src/core/push/notification-route.ts.
 
 type Area = 'admin' | 'teacher' | 'sales' | 'assistant';
 type Data = Readonly<Record<string, unknown>> | null | undefined;
@@ -24,11 +26,30 @@ const phone = (data: Data): string | null => {
   return v && E164_RE.test(v) ? v : null;
 };
 
-function inbox(area: Area, data: Data): string {
-  if (area === 'assistant') return HOME_BY_ROLE.assistant;
+const threadRef = (data: Data): string | null => {
+  const v = field(data, 'thread_ref');
+  return v && THREAD_REF_RE.test(v) ? v : null;
+};
+
+const staffInbox = (area: 'admin' | 'sales') => (data: Data): string => {
   const p = phone(data);
   return p ? `/${area}/inbox?phone=${encodeURIComponent(p)}` : `/${area}/inbox`;
-}
+};
+
+/** A teacher's chat is keyed by its thread ref, never the phone (docs/71 Part 2). */
+const teacherChat = (data: Data): string => {
+  const ref = threadRef(data);
+  return ref ? `/teacher/chats/${ref}` : '/teacher/inbox';
+};
+
+const INBOX: Record<Area, (data: Data) => string> = {
+  admin: staffInbox('admin'),
+  sales: staffInbox('sales'),
+  teacher: teacherChat,
+  assistant: () => HOME_BY_ROLE.assistant,
+};
+
+const inbox = (area: Area, data: Data): string => INBOX[area](data);
 
 function student(area: Area, data: Data): string {
   const id = uuid(data, 'studentId');

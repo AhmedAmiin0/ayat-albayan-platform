@@ -1,5 +1,6 @@
-import { defineRoute, phoneE164 } from '@ab/core';
+import { defineRoute } from '@ab/core';
 import { z } from 'zod';
+import { threadKeySchema } from '../../chat/thread-ref';
 import { chatSearchPageSchema, chatSearchQuerySchema } from '../chat-search';
 import { messageSearchPageSchema, messageSearchQuerySchema } from '../message-search';
 
@@ -19,7 +20,7 @@ export const inboxSearchRoutes = {
   chat: defineRoute({
     method: 'GET',
     path: '/threads/:phone/search',
-    params: z.object({ phone: phoneE164 }),
+    params: z.object({ phone: threadKeySchema }),
     query: chatSearchQuerySchema,
     response: chatSearchPageSchema,
     ...access,
