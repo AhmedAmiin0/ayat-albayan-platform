@@ -28,6 +28,8 @@ export interface OverlayNumber {
   env: WhatsappEnv | null;
   /** Its app secret (Vault), for the webhook signature; null = none set. */
   appSecret: string | null;
+  /** Its linked Meta app's webhook verify token (docs/71 part 1); absent = none. */
+  verifyToken?: string;
   /**
    * An Evolution number's instance token (Vault): POST /webhooks/evolution/:instance is checked
    * against it, enabled or not (docs/19). Absent on any other provider.
