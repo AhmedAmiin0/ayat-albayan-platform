@@ -10156,6 +10156,9 @@
     "size": "الحجم: {size}",
     "waiting": "في الانتظار"
   },
+  "lessonResources": {
+    "cardBody": "أضاف المعلم مادة جديدة إلى الحلقة"
+  },
   "familyFiles": {
     "download": "تنزيل",
     "openTab": "افتح في نافذة جديدة",
