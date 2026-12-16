@@ -23,6 +23,7 @@ export {
   subscribeChannelMessages,
 } from './channel-live';
 export { type TeacherPick, teacherChoice } from './teacher-pick';
+export * from './lesson-live';
 export {
   channelSeatKey,
   channelSeats,

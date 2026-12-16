@@ -35,12 +35,13 @@ describe('POST /portal/students/:id/lessons/:lessonId/join', () => {
     vi.useRealTimers();
   });
 
-  it('before the window 403 join_not_open_yet with opens_at; after it 410; nobody is admitted', async () => {
+  it('outside the lesson window 403 outside_lesson_window with its edges; nobody is admitted', async () => {
     vi.setSystemTime(new Date('2026-10-27T15:00:00.000Z'));
     const early = await t.call('POST', JOIN, 'guardianA');
-    expect([early.statusCode, early.json().code, early.json().opens_at]).toEqual([403, 'join_not_open_yet', '2026-10-27T15:50:00.000Z']);
+    expect([early.statusCode, early.json().code, early.json().opens_at]).toEqual([403, 'outside_lesson_window', '2026-10-27T15:45:00.000Z']);
     vi.setSystemTime(new Date('2026-10-27T16:50:00.000Z'));
-    expect((await t.call('POST', JOIN, 'guardianA')).statusCode).toBe(410);
+    const late = await t.call('POST', JOIN, 'guardianA');
+    expect([late.statusCode, late.json().closes_at]).toEqual([403, '2026-10-27T16:30:00.000Z']);
     expect(t.admission.admit).not.toHaveBeenCalled();
     vi.useRealTimers();
   });

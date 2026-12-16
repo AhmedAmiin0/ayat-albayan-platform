@@ -15,11 +15,8 @@ import { fakePresence } from '@/modules/people/presence/presence.fakes';
 import { ChannelPeopleRepo } from './channel-people.repo';
 import { type ChannelMessageRow, type ChannelSummaryRow, ChannelRepo } from './channel.repo';
 import { FamilyChatSettings, TeacherChatSettings } from './family-chat.settings';
-import { channelExtras } from './testing/channel-extras.fakes';
-import { ChannelBellRepo } from './notify/channel-bell.repo';
-import { ChannelReadsRepo } from './reads/channel-reads.repo';
+import { channelExtras, extraOverrides } from './testing/channel-extras.fakes';
 import type { ClientSend, NewChannelMessage } from './send/channel-row';
-import { StorageService } from '@/common/storage/storage.service';
 import type { ChannelClosedReason } from '@ab/shared';
 import { ChannelSeatRepo } from './seat/channel-seat.repo';
 import { fakeSeats } from './seat/seat.fakes';
@@ -130,8 +127,7 @@ export async function channelApp(extra: { overrides?: [unknown, unknown][] } = {
     [TeachersRepo, teachers], [PushService, push], [ChannelEditsRepo, edits],
     [AuditService, audit], [PresenceRepo, presence.repo], [PresenceSettings, presence.settings],
     [FamilyChatSettings, familyChat], [TeacherChatSettings, teacherChat],
-    [ChannelReadsRepo, extras.reads],
-    [ChannelBellRepo, extras.bell], [StorageService, extras.storage], [ChannelSeatRepo, seats.repo],
+    [ChannelSeatRepo, seats.repo], ...extraOverrides(extras),
     ...(extra.overrides ?? []),
   ];
   const builder = overrides.reduce(

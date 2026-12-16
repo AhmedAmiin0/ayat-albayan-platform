@@ -7,7 +7,7 @@ import { TEACHER_PAGE_KEYS, TEACHER_PAGE_SWITCH, teacherGateOpen, teacherPageOn 
 const off = { ...PUBLIC_SETTING_DEFAULTS };
 
 describe('teacher page switches (owner 2026-11-13)', () => {
-  it('seven public bool switches, off by default, in «القيم» › صفحات المعلم', () => {
+  it('five public bool switches, off by default, in «القيم» › صفحات المعلم', () => {
     expect(Object.values(TEACHER_PAGE_SWITCH).sort()).toEqual([...TEACHER_PAGE_KEYS].sort());
     for (const key of TEACHER_PAGE_KEYS) {
       expect(SETTINGS_REGISTRY[key]).toMatchObject({ type: 'bool', default: false, public: true, group: 'teachers' });
@@ -23,10 +23,15 @@ describe('teacher page switches (owner 2026-11-13)', () => {
     expect(teacherPageOn(off, 'chats')).toBe(false);
   });
 
-  it('the meetings routes open with either meetings switch, and stay shut with both off', () => {
-    expect(teacherGateOpen(off, 'meetings')).toBe(false);
-    expect(teacherGateOpen({ ...off, teacher_internal_meetings_enabled: true }, 'meetings')).toBe(true);
-    expect(teacherGateOpen({ ...off, teacher_scheduled_meetings_enabled: true }, 'meetings')).toBe(true);
+  it('a gated route opens with its switch', () => {
+    expect(teacherGateOpen(off, 'feedback')).toBe(false);
     expect(teacherGateOpen({ ...off, teacher_feedback_enabled: true }, 'feedback')).toBe(true);
+  });
+
+  it('the meetings switches are retired: the meetings.* permission keys gate the buttons', () => {
+    const keys: readonly string[] = Object.keys(SETTINGS_REGISTRY);
+    expect(keys).not.toContain('teacher_internal_meetings_enabled');
+    expect(keys).not.toContain('teacher_scheduled_meetings_enabled');
+    expect(Object.keys(TEACHER_PAGE_SWITCH)).not.toContain('internalMeetings');
   });
 });

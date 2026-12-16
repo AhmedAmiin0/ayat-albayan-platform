@@ -11,8 +11,10 @@ import { notFound } from '@/common/http/errors';
 import { parseOrThrow } from '@/common/http/http';
 import { FamilyJoinLinks } from '@/modules/teaching/classroom/family-link/family-join.links';
 import {
+  assertInLessonWindow,
   assertNotEnded,
   assertWindowOpen,
+  lessonWindowCheckFor,
   windowCheckFor,
 } from '@/modules/teaching/classroom/join/join-gate';
 import { PublicJoinLimit } from '@/modules/teaching/classroom/join/join-limit';
@@ -48,23 +50,27 @@ export class StudentLinkService {
     return toStudentLinkView({ name: student.name, lesson, win, now });
   }
 
-  /** POST /public/student/:token/join. 404 link_invalid / no_lesson, 403 join_not_open_yet (opens_at) / removed_from_room, 410, 429, 503. */
+  /** POST /public/student/:token/join. 404 link_invalid / no_lesson, 403 outside_lesson_window (opens_at) / removed_from_room, 410, 429, 503. */
   async join(call: PublicCall & { body: unknown }, now = new Date()): Promise<RoomJoinResult> {
     this.limit.assert({ ip: call.ip, token: call.token }, now.getTime());
     this.admission.livekit();
     const { name } = parseOrThrow(studentJoinSchema, call.body ?? {});
     const { student, lesson, win } = await this.resolve(call, now, false);
     if (!lesson) throw notFound('no_lesson');
+    assertNotEnded(lesson);
+    assertInLessonWindow(lesson, now);
     assertWindowOpen(lesson, now, win);
     return this.admitTo({ lesson, student, win, now, ...(name && { name }) });
   }
 
-  /** Family portal join (docs/31): ownership checked by caller; test logins skip window. */
+  /** Family portal join (docs/31): ownership checked by caller; test logins skip the windows. */
   async portalJoin(input: PortalLessonInput, now = new Date()): Promise<RoomJoinResult> {
     const key = { ip: `portal:${input.profileId}`, token: input.lessonId, userIsTest: input.userIsTest };
     this.limit.assert(key, now.getTime());
     const { student, lesson, win } = await this.portalLesson(input, now);
-    windowCheckFor(flagsOf(input, student))(lesson, now, win);
+    const flags = flagsOf(input, student);
+    lessonWindowCheckFor(flags)(lesson, now);
+    windowCheckFor(flags)(lesson, now, win);
     return this.admitTo({ lesson, student, win, now });
   }
 

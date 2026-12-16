@@ -19,41 +19,37 @@ export const TEACHER_PAGE_SETTINGS = {
   teacher_earnings_enabled: teacherSwitch('teacherEarningsEnabled'),
   teacher_statements_enabled: teacherSwitch('teacherStatementsEnabled'),
   teacher_feedback_enabled: teacherSwitch('teacherFeedbackEnabled'),
-  teacher_internal_meetings_enabled: teacherSwitch('teacherInternalMeetingsEnabled'),
-  teacher_scheduled_meetings_enabled: teacherSwitch('teacherScheduledMeetingsEnabled'),
 } as const satisfies Record<string, SettingDef>;
 
-/** The teacher page (or meetings button) → the setting that shows it. Web and mobile read this. */
+/**
+ * The teacher page → the setting that shows it. Web and mobile read this. The meetings buttons
+ * follow the meetings.* permission keys instead (docs/72 Part 7 item 8).
+ */
 export const TEACHER_PAGE_SWITCH = {
   chats: 'teacher_chats_enabled',
   messages: 'teacher_student_messages_enabled',
   earnings: 'teacher_earnings_enabled',
   statements: 'teacher_statements_enabled',
   feedback: 'teacher_feedback_enabled',
-  internalMeetings: 'teacher_internal_meetings_enabled',
-  scheduledMeetings: 'teacher_scheduled_meetings_enabled',
 } as const satisfies Record<string, keyof typeof TEACHER_PAGE_SETTINGS>;
 export type TeacherPage = keyof typeof TEACHER_PAGE_SWITCH;
 
-/** The seven keys in values-page and /admin/settings order (value-groups.ts, layout.ts). */
+/** The five keys in values-page and /admin/settings order (value-groups.ts, layout.ts). */
 export const TEACHER_PAGE_KEYS = [
   'teacher_chats_enabled',
   'teacher_student_messages_enabled',
   'teacher_earnings_enabled',
   'teacher_statements_enabled',
   'teacher_feedback_enabled',
-  'teacher_internal_meetings_enabled',
-  'teacher_scheduled_meetings_enabled',
 ] as const satisfies readonly (keyof typeof TEACHER_PAGE_SETTINGS)[];
 
-/** A gated teacher route or row → the switches that open it (meetings: either meetings button). */
+/** A gated teacher route or row → the switches that open it. */
 const TEACHER_GATE_PAGES = {
   chats: ['chats'],
   messages: ['messages'],
   earnings: ['earnings'],
   statements: ['statements'],
   feedback: ['feedback'],
-  meetings: ['internalMeetings', 'scheduledMeetings'],
 } as const satisfies Record<string, readonly TeacherPage[]>;
 export type TeacherGate = keyof typeof TEACHER_GATE_PAGES;
 
@@ -64,7 +60,7 @@ type TeacherSwitches = Readonly<Record<(typeof TEACHER_PAGE_KEYS)[number], boole
 /** The chat mode decides the two chat tabs; the old switches stay for old phone bundles. */
 const MODE_TAB: Partial<Record<TeacherPage, TeacherChatMode>> = { chats: 'whatsapp', messages: 'app' };
 
-/** Is this teacher page (or meetings button) on in these settings? */
+/** Is this teacher page on in these settings? */
 export const teacherPageOn = (config: TeacherSwitches, page: TeacherPage): boolean => {
   const mode = MODE_TAB[page];
   return mode ? config.teacher_student_chat_mode === mode : config[TEACHER_PAGE_SWITCH[page]];

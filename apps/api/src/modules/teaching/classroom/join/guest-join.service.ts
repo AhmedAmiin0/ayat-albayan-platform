@@ -8,13 +8,18 @@ import { HttpException, HttpStatus, Inject, Injectable } from '@nestjs/common';
 import { notFound } from '@/common/http/errors';
 import { parseOrThrow } from '@/common/http/http';
 import { ClassroomRepo, type JoinLinkRow } from '@/modules/teaching/classroom/classroom.repo';
-import { assertLessonHeld, assertWindowOpen } from './join-gate';
+import { assertInLessonWindow, assertLessonHeld, assertNotEnded, assertWindowOpen } from './join-gate';
 import { PublicJoinLimit } from './join-limit';
 import { JoinLinkResolver, tokenKind } from '@/modules/teaching/classroom/family-link/join-link.resolver';
 import { RoomAdmission } from './room-admission';
 
 /** The body by token kind: only the family app's signed link may leave the name out. */
 const BODY = { random: guestJoinSchema, family: familyGuestJoinSchema, none: guestJoinSchema } as const;
+
+/** A link of a student is the student's side: held to the lesson window (docs/72 Part 7 item 3). */
+const noLessonCheck = (): void => undefined;
+const lessonCheckOf = (link: JoinLinkRow) =>
+  link.student_id === null ? noLessonCheck : assertInLessonWindow;
 
 const MS = 1000;
 const ONE_DAY_S = 86_400;
@@ -38,7 +43,7 @@ export class GuestJoinService {
     @Inject(JoinLinkResolver) private readonly links: JoinLinkResolver,
   ) {}
 
-  /** 404 link_invalid, 410 link_expired / join_closed / lesson_ended, 403 join_not_open_yet / removed_from_room, 429, 400, 503. */
+  /** 404 link_invalid, 410 link_expired / join_closed / lesson_ended, 403 outside_lesson_window / join_not_open_yet / removed_from_room, 429, 400, 503. */
   async join(input: { linkToken: string; ip: string; body: unknown }, now = new Date()): Promise<RoomJoinResult> {
     this.limit.assert({ ip: input.ip, token: input.linkToken }, now.getTime());
     this.admission.livekit();
@@ -49,6 +54,8 @@ export class GuestJoinService {
     const lesson = await this.queries.lesson(link.lesson_id);
     if (!lesson) throw notFound('link_invalid');
     assertLessonHeld(lesson);
+    assertNotEnded(lesson);
+    lessonCheckOf(link)(lesson, now);
     const win = await this.queries.joinWindow();
     assertWindowOpen(lesson, now, win);
     const closesS = Math.floor(Date.parse(joinWindow(lesson, now, win).closes_at) / MS) - Math.floor(now.getTime() / MS);
