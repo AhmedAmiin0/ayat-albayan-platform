@@ -20,9 +20,9 @@ const targetOf = (at: At, token: string | undefined): GraphTarget | null =>
   at.base && token ? { base: at.base, version: at.version, token } : null;
 
 /**
- * «فحص» on a Meta app (docs/71 part 1): Graph debug_token of the app's own token, and each linked
- * number's status read with its effective token (its own, else the app's). Graph failing is a
- * null token or a number not ok, never a 500. The answer carries no token.
+ * The check of a Meta app (docs/71 part 1): Graph debug_token of the app's own token, and each
+ * linked number's status read with its effective token (its own, else the app's). Graph failing
+ * is a null token or a number not ok, never a 500. The answer carries no token.
  */
 @Injectable()
 export class MetaAppsCheck {

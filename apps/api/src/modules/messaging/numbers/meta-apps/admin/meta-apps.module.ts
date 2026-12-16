@@ -6,7 +6,7 @@ import { MetaAppsController } from './meta-apps.controller';
 import { MetaAppsService } from './meta-apps.service';
 
 /**
- * «إعدادات فيسبوك» (docs/71 part 1): the Meta apps admin, its check and the token-expiry job. The
+ * Facebook settings (docs/71 part 1): the Meta apps admin, its check and the token-expiry job. The
  * rows, the Vault secrets and the line config reload come from NumbersModule.
  */
 @Module({
