@@ -67,7 +67,7 @@ export const apiAs = (request: APIRequestContext, token: string) =>
 /** The cards of this type in the student's chat (channel_messages kind 'card'). */
 export const cardsOf = (studentId: string, type: string) =>
   withSql(async (sql) => {
-    const rows = await sql<{ card: { type: string; lesson_id?: string } }[]>`
+    const rows = await sql<{ card: { type: string; lesson_id?: string; meeting_id?: string } }[]>`
       select m.card from public.channel_messages m
       join public.student_channels c on c.id = m.channel_id
       where c.student_id = ${studentId} and m.kind = 'card' and m.card->>'type' = ${type}`;

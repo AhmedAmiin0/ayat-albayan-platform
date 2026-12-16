@@ -11,7 +11,8 @@ import { ChannelPeopleRepo } from './channel-people.repo';
 import { ChannelRepo } from './channel.repo';
 import { ChannelService, TeacherChannelList } from './channel.service';
 import { FamilyChatSettings, TeacherChatSettings } from './family-chat.settings';
-import { ChannelLessonRepo, ChannelLessonService } from './lesson-live';
+import { ChannelCardsModule } from './cards';
+import { ChannelLessonRepo, ChannelLessonService, LessonRoomListener, LessonRoomRepo } from './lesson-live';
 import { ChannelMedia } from './media/channel-media.service';
 import { ChannelBell } from './notify/channel-bell';
 import { ChannelBellRepo } from './notify/channel-bell.repo';
@@ -33,7 +34,7 @@ import { ChannelViews } from './views/channel-views.service';
  * ChannelEdits.
  */
 @Module({
-  imports: [PortalModule, PresenceModule, TeachersModule],
+  imports: [PortalModule, PresenceModule, TeachersModule, ChannelCardsModule],
   controllers: CHANNEL_CONTROLLERS,
   providers: [
     FamilyChatSettings,
@@ -62,6 +63,8 @@ import { ChannelViews } from './views/channel-views.service';
     ChannelSeatService,
     ChannelLessonRepo,
     ChannelLessonService,
+    LessonRoomRepo,
+    LessonRoomListener,
   ],
 })
 export class StudentChannelsModule {}

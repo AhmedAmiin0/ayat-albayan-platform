@@ -1,7 +1,12 @@
 import { channelCardSchema, type ChannelCard } from '@ab/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { ChannelCardsRepo } from './channel-cards.repo';
-import type { CardPost, NewChannelCard, StudentsCardPost } from './channel-cards.types';
+import type {
+  CardPost,
+  InviteCardPost,
+  NewChannelCard,
+  StudentsCardPost,
+} from './channel-cards.types';
 
 const rowsOf = (channels: readonly string[], v: { card: ChannelCard; body: string }) =>
   channels.map(
@@ -53,5 +58,17 @@ export class ChannelCards {
     const channels = await this.repo.studentChannelIds(studentIds);
     await this.repo.insert(rowsOf(channels, { card: parsed, body }));
     return channels.length;
+  }
+
+  /** As postToStudents, skipping a chat that already holds this meeting's invite. */
+  async postToStudentsOnce({ studentIds, card, body }: InviteCardPost): Promise<number> {
+    const parsed = channelCardSchema.parse(card);
+    if (studentIds.length === 0) return 0;
+    const channels = await this.repo.studentChannelIds(studentIds);
+    const match = { type: card.type, meeting_id: card.meeting_id };
+    const carded = new Set(await this.repo.channelsWithCard(channels, match));
+    const fresh = channels.filter((c) => !carded.has(c));
+    await this.repo.insert(rowsOf(fresh, { card: parsed, body }));
+    return fresh.length;
   }
 }

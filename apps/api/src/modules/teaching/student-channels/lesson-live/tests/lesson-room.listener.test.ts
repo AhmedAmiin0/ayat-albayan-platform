@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import { EventListeners } from '@/common/infra/domain-events';
 import type { ChannelCards } from '@/modules/teaching/student-channels/cards';
-import { endedCard, lessonMinutes, startedCard } from '@/modules/teaching/classroom/live/room-cards/lesson-room.cards';
-import { LessonRoomListener } from '@/modules/teaching/classroom/live/room-cards/lesson-room.listener';
-import type { LessonRoomRepo } from '@/modules/teaching/classroom/live/room-cards/lesson-room.repo';
-import type { RoomTimes } from '@/modules/teaching/classroom/live/room-cards/lesson-room.types';
+import { endedCard, lessonMinutes, startedCard } from '@/modules/teaching/student-channels/lesson-live/lesson-room.cards';
+import { LessonRoomListener } from '@/modules/teaching/student-channels/lesson-live/lesson-room.listener';
+import type { LessonRoomRepo } from '@/modules/teaching/student-channels/lesson-live/lesson-room.repo';
+import type { RoomTimes } from '@/modules/teaching/student-channels/lesson-live/lesson-room.types';
 
 const LESSON = '7d3f6a52-8f4e-4c55-9f0e-5a2b1c3d4e5f';
 const EVENT_ID = '0b6c1d2e-3f40-4a51-8b62-7c8d9e0f1a2b';

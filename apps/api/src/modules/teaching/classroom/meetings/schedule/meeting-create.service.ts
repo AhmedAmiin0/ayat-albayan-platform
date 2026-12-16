@@ -3,7 +3,6 @@ import { Injectable } from '@nestjs/common';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { InternalMeetingsRepo, type MeetingRow } from '@/modules/teaching/classroom/internal-meetings/internal-meetings.repo';
 import { hashMeetingToken, newMeetingToken } from '@/modules/teaching/classroom/internal-meetings/internal-meetings.token';
-import { MeetingInviteCards } from '@/modules/teaching/classroom/meetings/invites/meeting-invite.cards';
 import { chatCount, MeetingInviteFlow } from '@/modules/teaching/classroom/meetings/invites/meeting-invite.flow';
 import { visibleView } from '@/modules/teaching/classroom/meetings/invites/meeting-invite.policy';
 import { MeetingInviteeResolver } from '@/modules/teaching/classroom/meetings/invites/meeting-invitee.resolver';
@@ -19,7 +18,6 @@ export class MeetingCreateDeps {
     readonly resolver: MeetingInviteeResolver,
     readonly flow: MeetingInviteFlow,
     readonly invitees: MeetingInviteesRepo,
-    readonly cards: MeetingInviteCards,
   ) {}
 }
 
@@ -53,7 +51,6 @@ export class MeetingCreateService {
     if (!row) return this.replay(await this.byRequestOrFail(user.id, requestId), user);
     const win = await this.queries.joinWindow();
     const results = await this.deps.flow.invite({ meeting: row, actorId: user.id, invitees, win, now, policy });
-    await this.deps.cards.tell(row, invitees);
     return { id: row.id, url: this.deps.flow.linkOf(token), invitees: results, replayed: false };
   }
 

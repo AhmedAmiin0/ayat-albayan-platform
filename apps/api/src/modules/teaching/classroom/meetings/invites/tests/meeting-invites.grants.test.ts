@@ -7,8 +7,7 @@ import { MEETING_ID, NOW, scheduledRow } from '@/modules/teaching/classroom/inte
 import { OPEN_PHONE, openThread, STAFF_ID, STUDENT_A, stored } from '@/modules/teaching/classroom/meetings/invites/meeting-invites.fakes';
 import { meetingServices, type MeetingServices } from '@/modules/teaching/classroom/meetings/schedule/meeting-services.fakes';
 
-// docs/72 Part 7 item 8 through the real services: the keys gate the teacher's meetings, and a
-// student invitee gets a meeting_invite card in their chat.
+// docs/72 Part 7 item 8 through the real services: the keys gate the teacher's meetings.
 let s: MeetingServices;
 const fail = async (p: Promise<unknown>) =>
   (await p.catch((e: unknown) => e)) as HttpException;
@@ -29,11 +28,10 @@ beforeEach(() => {
 });
 
 describe('teacher meeting keys', () => {
-  it('a teacher without meetings.invite_students cannot invite a student: 403, nothing stored or posted', async () => {
+  it('a teacher without meetings.invite_students cannot invite a student: 403, nothing stored', async () => {
     const e = await fail(s.invites.add({ user: without('meetings.invite_students'), id: MEETING_ID, invitees: [STUDENT] }, NOW));
     expect([e.getStatus(), e.getResponse()]).toMatchObject([403, { code: 'missing_permission', permission: 'meetings.invite_students' }]);
     expect(s.m.invitees.insert).not.toHaveBeenCalled();
-    expect(s.m.cards.postToStudents).not.toHaveBeenCalled();
   });
 
   it('nor resend to one already invited', async () => {
@@ -59,22 +57,5 @@ describe('teacher meeting keys', () => {
     expect(s.m.picks.staff).not.toHaveBeenCalled();
     const onlyStaff = await s.invites.options(without('meetings.invite_students'), {});
     expect(onlyStaff.map((o) => o.kind)).toEqual(['staff']);
-  });
-});
-
-describe('the student hears it in the chat', () => {
-  it('inviting a student posts one meeting_invite card to their chat; staff get none', async () => {
-    await s.invites.add({ user: TEACHER, id: MEETING_ID, invitees: [STUDENT, { kind: 'staff', profileId: STAFF_ID }] }, NOW);
-    expect(s.m.cards.postToStudents).toHaveBeenCalledWith({
-      studentIds: [STUDENT_A],
-      card: { type: 'meeting_invite', meeting_id: MEETING_ID, starts_at: '2026-10-05T12:00:00.000Z' },
-      body: 'دعوة إلى اجتماع',
-    });
-  });
-
-  it('a meeting created with a student invitee posts it too', async () => {
-    await s.create.create({ user: TEACHER, body: { startsAt: '2026-10-06T12:00:00Z', durationMin: 45, invitees: [STUDENT] } }, NOW);
-    const posted = expect.objectContaining({ studentIds: [STUDENT_A] });
-    expect(s.m.cards.postToStudents).toHaveBeenCalledWith(posted);
   });
 });

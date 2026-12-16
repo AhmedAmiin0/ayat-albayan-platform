@@ -9,8 +9,10 @@ import {
 } from '../../support/teaching/lesson-flow';
 
 // docs/72 Part 7 item 8: a teacher invites their own students only with meetings.invite_students;
-// an invited student finds a meeting_invite card in their chat.
+// an invited student finds a meeting_invite card in their chat (through the domain events outbox,
+// migration 20261218000260, so it is polled for).
 
+const OUTBOX = { timeout: 60_000, intervals: [500, 1_000, 2_000] };
 const MIN = 60_000;
 const tomorrow = () => new Date(Math.ceil((Date.now() + 26 * 60 * MIN) / MIN) * MIN).toISOString();
 const SCHEDULED = () => ({ startsAt: tomorrow(), durationMin: 30 });
@@ -43,8 +45,7 @@ test.describe('teacher meeting invitations by permission', () => {
     const student = { kind: 'student', studentId: t.studentId };
     const add = await call('post', `/meetings/${id}/invitees`, { invitees: [student] });
     expect(add.status()).toBe(200);
-    expect(await cardsOf(t.studentId, 'meeting_invite')).toEqual([
-      expect.objectContaining({ type: 'meeting_invite', meeting_id: id }),
-    ]);
+    const invite = expect.objectContaining({ type: 'meeting_invite', meeting_id: id });
+    await expect.poll(() => cardsOf(t.studentId, 'meeting_invite'), OUTBOX).toEqual([invite]);
   });
 });

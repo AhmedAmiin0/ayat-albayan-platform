@@ -2,7 +2,7 @@ import type { ChannelCard } from '@ab/shared';
 import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
 import { EventListeners } from '@/common/infra/domain-events';
 import { ar } from '@/common/infra/i18n/server-text';
-import { ChannelCards } from '@/modules/teaching/student-channels';
+import { ChannelCards } from '@/modules/teaching/student-channels/cards';
 import { endedCard, startedCard } from './lesson-room.cards';
 import { LessonRoomRepo } from './lesson-room.repo';
 import type { RoomTimes } from './lesson-room.types';

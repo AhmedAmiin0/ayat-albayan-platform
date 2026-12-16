@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
-import { pgError } from '@/common/db/errors';
-import type { CardMatch, NewChannelCard } from './channel-cards.types';
+import { maybe, pgError } from '@/common/db/errors';
+import type { CardMatch, NewChannelCard, StudentInvitee } from './channel-cards.types';
 
 /** The lesson's student channels and the card inserts (service role). */
 @Injectable()
@@ -35,9 +35,22 @@ export class ChannelCardsRepo {
       .select('channel_id')
       .in('channel_id', [...channelIds])
       .eq('kind', 'card')
-      .contains('card', { type: match.type, lesson_id: match.lesson_id });
+      .contains('card', { ...match });
     if (error) throw pgError(error);
     return [...new Set(data.map((r) => r.channel_id))];
+  }
+
+  /** A meeting invitee who is a student, with the meeting's start; null otherwise. */
+  async studentInvitee(inviteeId: string): Promise<StudentInvitee | null> {
+    const data = maybe(await this.db
+      .from('meeting_invitees')
+      .select('student_id, meeting:meetings!inner(id, starts_at)')
+      .eq('id', inviteeId)
+      .eq('kind', 'student')
+      .maybeSingle());
+    const studentId = data?.student_id ?? null;
+    if (!data || studentId === null) return null;
+    return { student_id: studentId, meeting_id: data.meeting.id, starts_at: data.meeting.starts_at };
   }
 
   async insert(rows: readonly NewChannelCard[]): Promise<void> {

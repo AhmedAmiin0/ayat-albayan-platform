@@ -15,6 +15,7 @@ describe('lesson flow events (docs/72 Part 7)', () => {
     ['lesson_room.started', { lesson_id: ID }],
     ['lesson_room.ended', { lesson_id: ID }],
     ['lesson_resource.added', { resource_id: ID, lesson_id: OTHER }],
+    ['meeting_invite.created', { invitee_id: ID, meeting_id: OTHER }],
   ])('reads %s with ids only', (kind, payload) => {
     expect(event(kind, payload).ok).toBe(true);
   });
@@ -25,6 +26,8 @@ describe('lesson flow events (docs/72 Part 7)', () => {
     ['a start with a name beside the id', 'lesson_room.started', { lesson_id: ID, name: 'x' }],
     ['a resource with its file name', 'lesson_resource.added', {
       resource_id: ID, lesson_id: OTHER, file_name: 'a.pdf' }],
+    ['an invite with the phone', 'meeting_invite.created', {
+      invitee_id: ID, meeting_id: OTHER, phone: '+966500000000' }],
   ])('refuses %s', (_label, kind, payload) => {
     expect(event(kind, payload).ok).toBe(false);
   });
@@ -37,6 +40,7 @@ describe('lesson flow events (docs/72 Part 7)', () => {
       'lesson_room.started',
       'lesson_room.ended',
       'lesson_resource.added',
+      'meeting_invite.created',
     ]);
   });
 });

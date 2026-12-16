@@ -10,7 +10,6 @@ import type { AuthUser } from '@/common/auth/verify-token';
 import { notFound } from '@/common/http/errors';
 import { InternalMeetingsService } from '@/modules/teaching/classroom/internal-meetings/internal-meetings.service';
 import { assertMayInvite, mayInviteKind } from '@/modules/teaching/classroom/meetings/schedule/meeting-grants';
-import { MeetingInviteCards } from './meeting-invite.cards';
 import { MeetingInviteFlow } from './meeting-invite.flow';
 import { visibleView } from './meeting-invite.policy';
 import { inviteSubject, resendDedupKey } from './meeting-invite.text';
@@ -26,7 +25,6 @@ export class MeetingInvitesDeps {
     readonly resolver: MeetingInviteeResolver,
     readonly picks: MeetingInviteeRepo,
     readonly invitees: MeetingInviteesRepo,
-    readonly cards: MeetingInviteCards,
   ) {}
 }
 
@@ -59,9 +57,7 @@ export class MeetingInvitesService {
     assertMayInvite(t.user, invitees.map((i) => i.kind));
     const resolved = await this.deps.resolver.resolve({ user: t.user, invitees });
     const policy = await this.deps.resolver.policy(t.user);
-    const results = await this.flow.invite({ meeting: row, actorId: t.user.id, invitees: resolved, win, now, policy });
-    await this.deps.cards.tell(row, resolved);
-    return results;
+    return this.flow.invite({ meeting: row, actorId: t.user.id, invitees: resolved, win, now, policy });
   }
 
   /** Resend: a retried request id whose text was already queued sends and rotates nothing. */
