@@ -15,7 +15,7 @@ import { searchDigits } from '@ab/core';
 import { lineEnvs, loadEnv } from '@/config/env/env';
 import { asResponse } from '@/common/http/returns';
 import { orFilterTerm } from '@/common/db/or-filter';
-import { looksCrmHistory, windowless } from '@/modules/messaging/whatsapp';
+import { looksCrmHistory, onGraph, windowless } from '@/modules/messaging/whatsapp';
 import type { FamilyTag } from '@/modules/messaging/inbox/people/thread-people.mapper';
 
 export type ThreadRow = Tables<'v_threads'>;
@@ -47,8 +47,8 @@ export function toThreadView(row: ThreadRow & ThreadNote & { last_unsupported?: 
     last_chat_inbound_at: row.last_chat_inbound_at,
     last_notifications_inbound_at: row.last_notifications_inbound_at,
     reply_line: shownReplyLine(row, { chatConfigured: Boolean(chat), now }),
-    // A Kapso chat line holds a late text while it can reopen; reopen_choice picks the note.
-    ...tryAfterWindow(chat?.provider === 'kapso' ? (opts.reopenUsable ?? null) : null),
+    // A meta or kapso chat line holds a late text while it can reopen (textLine's chatOnGraph).
+    ...tryAfterWindow(onGraph(chat) ? (opts.reopenUsable ?? null) : null),
     unread_count: row.unread_count ?? 0,
     lead_id: row.lead_id,
     lead_name: row.lead_name,

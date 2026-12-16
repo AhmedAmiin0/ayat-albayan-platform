@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { capsOf, windowless } from '@/modules/messaging/whatsapp/drivers/driver-caps';
+import { capsOf, onGraph, windowless } from '@/modules/messaging/whatsapp/drivers/driver-caps';
 import { EVO_BAILEYS, EVO_CLOUD } from '@/modules/messaging/whatsapp/drivers/evolution/evolution.fakes';
 import { CRM_ENV } from '@/modules/messaging/whatsapp/drivers/crm/crm.fakes';
 
@@ -30,5 +30,13 @@ describe('driver capabilities', () => {
     expect([META, kapso, null].map((e) => capsOf(e).mediaUpload)).toEqual([true, true, true]);
     expect([CRM_ENV, EVO_BAILEYS, EVO_CLOUD].map((e) => capsOf(e).mediaUpload))
       .toEqual([false, false, false]);
+  });
+
+  it('onGraph: a configured meta or kapso line holds a late text; crm, evolution, none do not', () => {
+    const kapso = { ...META, provider: 'kapso' as const, apiKey: 'k' };
+    expect([META, { ...META, provider: 'meta' as const }, kapso].map(onGraph))
+      .toEqual([true, true, true]);
+    expect([CRM_ENV, EVO_BAILEYS, EVO_CLOUD, null, undefined].map(onGraph))
+      .toEqual([false, false, false, false, false]);
   });
 });

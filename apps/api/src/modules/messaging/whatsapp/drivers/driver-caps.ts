@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import type { WhatsappEnv } from '@/config/env/env';
 
 // What each driver can do (docs/19), read by capability instead of by driver name: the 24 h rule
@@ -39,3 +40,11 @@ export function capsOf(env: WhatsappEnv | null | undefined): DriverCaps {
 
 /** A number / line where free text goes at any time (an Evolution Baileys instance). */
 export const windowless = (env: WhatsappEnv | null | undefined): boolean => !capsOf(env).window24h;
+
+/** The drivers on Graph's API, where a late staff text waits behind the reopen template. */
+export const GRAPH_DRIVERS = ['meta', 'kapso'] as const;
+export const graphDriverSchema = z.enum(GRAPH_DRIVERS);
+
+/** A configured line on a Graph driver; a meta line has no provider field (absent = meta). */
+export const onGraph = (env: WhatsappEnv | null | undefined): boolean =>
+  env !== null && env !== undefined && graphDriverSchema.safeParse(env.provider ?? 'meta').success;
