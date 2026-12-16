@@ -16,6 +16,10 @@ export type TeacherJoinWhere = z.infer<typeof teacherJoinWhere>;
  */
 export const teacherJoinTargetSchema = z.discriminatedUnion('where', [
   z.object({ where: z.literal('classroom'), lesson_id: z.uuid(), url: z.null() }),
-  z.object({ where: z.literal('external'), lesson_id: z.uuid(), url: z.url() }),
+  z.object({
+    where: z.literal('external'),
+    lesson_id: z.uuid(),
+    url: z.url({ protocol: /^https?$/ }),
+  }),
 ]);
 export type TeacherJoinTarget = z.infer<typeof teacherJoinTargetSchema>;

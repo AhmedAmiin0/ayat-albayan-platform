@@ -27,7 +27,13 @@ describe('teacherJoinTargetSchema', () => {
     expect(teacherJoinTargetSchema.safeParse(bare).success).toBe(false);
   });
 
+  it('refuses an external url that is not http(s)', () => {
+    const script = { where: 'external', lesson_id: LESSON, url: 'javascript:alert(1)' };
+    expect(teacherJoinTargetSchema.safeParse(script).success).toBe(false);
+  });
+
   it('is served under the teacher paths', () => {
     expect(teacherJoinRoutes.target.path).toBe('/teacher/join-links/:token');
+    expect(teacherJoinRoutes.target.permissions).toEqual(['self.teacher']);
   });
 });
