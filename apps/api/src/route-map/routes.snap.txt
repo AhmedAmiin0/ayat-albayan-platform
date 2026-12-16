@@ -57,6 +57,7 @@ GET /admin/numbers/:id/evolution/qr access=numbers.manage guards=- code=- Number
 GET /admin/numbers/:id/evolution/state access=numbers.manage guards=- code=- NumbersEvolutionController.state
 GET /admin/numbers/:id/evolution/sync access=numbers.manage guards=- code=- EvolutionConfigController.verify
 GET /admin/numbers/own-traffic access=settings.read guards=- code=- NumbersController.ownTraffic
+GET /admin/teacher-chat access=settings.read guards=- code=- TeacherChatController.view
 GET /assistant-pay/brought-by/:studentId access=assistantpay.read guards=- code=- AssistantPayController.broughtByOf
 GET /assistant-pay/commissions access=assistantpay.read guards=- code=- AssistantPayController.ledger
 GET /assistant-pay/statements access=assistantpay.read guards=- code=- AssistantStatementsController.list
@@ -565,6 +566,7 @@ PUT /admin/google/teachers/:id/calendar-owner access=settings.write guards=- cod
 PUT /admin/meta-apps/:id/secrets/:name access=numbers.manage guards=- code=- MetaAppsController.setSecret
 PUT /admin/numbers/:id/evolution/config access=numbers.manage guards=- code=- EvolutionConfigController.config
 PUT /admin/numbers/:id/secrets/:name access=numbers.manage guards=- code=- NumbersController.setSecret
+PUT /admin/teacher-chat access=settings.write guards=- code=- TeacherChatController.save
 PUT /assistant-pay/terms/:assistantId access=assistantpay.write guards=- code=- AssistantPayController.set
 PUT /chat-lists/:id/threads/:phone access=inbox.lists guards=ListsUserGuard code=204 ChatListsController.add
 PUT /config/custom/:key access=settings.write guards=- code=- CustomConfigController.put

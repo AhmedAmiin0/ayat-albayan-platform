@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PHONE, threadRow } from '@/modules/messaging/inbox/inbox.fakes';
 import { inboxApp } from '@/modules/messaging/inbox/test-app';
+import { refUrl } from '@/modules/messaging/inbox/teacher-ref.fakes';
 
 type App = Awaited<ReturnType<typeof inboxApp>>;
 const LIST = '0c000000-0000-4000-8000-000000000001';
@@ -82,7 +83,7 @@ describe('GET /threads?list= and the thread\'s lists (docs/22 §3)', () => {
     t.teacher.unread.mockResolvedValue(new Map());
     t.teacher.guardianStudents.mockResolvedValue([]);
     t.teacher.myStudentIds.mockResolvedValue(new Set());
-    const res = await t.call({ method: 'GET', url: URL, token: 'teacher' });
+    const res = await t.call({ method: 'GET', url: refUrl(PHONE), token: 'teacher' });
     expect(res.statusCode).toBe(200);
     expect(res.json().lists).toBeUndefined();
     expect(t.lists.listsOf).not.toHaveBeenCalled();

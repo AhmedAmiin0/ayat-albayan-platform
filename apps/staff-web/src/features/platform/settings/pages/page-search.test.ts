@@ -17,6 +17,7 @@ describe('«التواصل» ?tab=', () => {
     expect(parseCommunicationsSearch({ tab: 'numbers' })).toEqual({ tab: 'numbers' });
     expect(parseCommunicationsSearch({ tab: 'templates' })).toEqual({ tab: 'templates' });
     expect(parseCommunicationsSearch({ tab: 'safety' })).toEqual({ tab: 'safety' });
+    expect(parseCommunicationsSearch({ tab: 'teacher-chat' })).toEqual({ tab: 'teacher-chat' });
     expect(parseCommunicationsSearch({ tab: 'overview' })).toEqual({});
     expect(parseCommunicationsSearch({ tab: 'sending' })).toEqual({});
     expect(parseCommunicationsSearch({ tab: 'nope' })).toEqual({});

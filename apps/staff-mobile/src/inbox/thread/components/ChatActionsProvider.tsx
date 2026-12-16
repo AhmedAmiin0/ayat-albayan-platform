@@ -1,8 +1,6 @@
 import { staffMaySend, currentServerNow, useServerNow } from '@ab/client-core';
 import { canReact, type MessageView, type ThreadView } from '@ab/shared';
-import { formatPhone } from '@ab/core';
 import { type ReactNode, useMemo, useState } from 'react';
-import { ltr } from '@ab/mobile-kit';
 import {
   BubbleActionsContext,
   type BubbleChatActions,
@@ -20,6 +18,7 @@ import { useReact } from '@/inbox/messages/reactions/use-react';
 import { EmojiSheet } from '@/inbox/composer/emoji/EmojiSheet';
 import { isOwnThread, useThreadMode } from '@/inbox/thread/hooks/thread-mode';
 import { sendState } from '@/inbox/thread/hooks/chat-window';
+import { contactName } from '@/inbox/thread/hooks/forward-text';
 import { ChatSearchProvider } from '@/inbox/thread/search';
 import { useComposeTarget } from '@/inbox/composer/edit/use-compose-target';
 
@@ -49,8 +48,8 @@ export function ChatActionsProvider({ phone, thread, children }: ChatActionsProv
   // Reply follows the text rule; a reaction keeps the window.
   const canSend = !own && staffMaySend(chat, mode.kind !== 'teacher');
   const windowOpen = !own && chat.open;
-  const threadName = thread?.display_name ?? (phone ? ltr(formatPhone(phone)) : null);
   const enabled = mode.kind === 'admin';
+  const threadName = contactName(thread, phone, mode.kind === 'teacher');
   const reactableNow = thread?.reactable;
   // The bubbles' value changes only with mode, window, name or reactions, avoiding rerenders.
   const bubble = useMemo<BubbleChatActions>(

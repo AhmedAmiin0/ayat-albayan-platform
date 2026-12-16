@@ -52,29 +52,35 @@ beforeEach(async () => {
   await AsyncStorage.clear();
 });
 
+const REF = `t_${'c'.repeat(43)}`;
+const STAFF_PUSH = { kind: 'new_message', phone: PHONE };
+
 test.each([
-  { tree: 'admin', path: '/inbox/thread', group: '(admin-chat)', text: 'chat base= mode=admin' },
+  { tree: 'admin', path: '/inbox/thread', key: ENC, group: '(admin-chat)', data: STAFF_PUSH },
   {
     tree: 'sales',
     path: '/sales/inbox/thread',
+    key: ENC,
     group: '(sales-chat)',
-    text: 'chat base=/sales mode=admin',
+    data: STAFF_PUSH,
+    base: '/sales',
   },
+  // docs/71 §2: a teacher's push carries the chat's ref, never the number.
   {
     tree: 'teacher',
     path: '/teacher/chats',
+    key: REF,
     group: '(teacher-chat)',
-    text: 'chat base= mode=teacher',
+    data: { kind: 'new_message', thread_ref: REF },
+    mode: 'teacher',
   },
 ])(
   '$tree: a message push opens $path/… in $group, a full screen with no tab bar',
-  async ({ tree, path, group, text }) => {
-    // The URL the push (and the bell, and every link) still builds: unchanged, so nothing
-    // redirects.
-    expect(routeIn(tree as PushTree, { kind: 'new_message', phone: PHONE })).toBe(`${path}/${ENC}`);
-    const router = await open(tree, `${path}/${ENC}`);
-    expect(await screen.findByText(text)).toBeTruthy();
-    expect(router.pathname()).toBe(`${path}/${PHONE}`);
+  async ({ tree, path, key, group, data, base = '', mode = 'admin' }) => {
+    expect(routeIn(tree as PushTree, data)).toBe(`${path}/${key}`);
+    const router = await open(tree, `${path}/${key}`);
+    expect(await screen.findByText(`chat base=${base} mode=${mode}`)).toBeTruthy();
+    expect(router.pathname()).toBe(`${path}/${decodeURIComponent(key)}`);
     expect(router.segments()[0]).toBe(group);
     expect(screen.queryAllByRole('button')).toHaveLength(0); // no tab host around the chat
   },

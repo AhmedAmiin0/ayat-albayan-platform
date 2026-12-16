@@ -5,9 +5,10 @@ import { USERS } from '../../support/core/users';
 import { errorCode } from '../../support/core/db-error';
 
 // Migration 164 against the real database (rule 9: RLS on every table, defence in depth behind the
-// API), in a transaction that is rolled back. With a teacher's JWT, messages shows only the
-// families she teaches (assigned, or on her lessons from the last 90 days) and her own chat with
-// the academy; teacher_thread_reads shows her rows only; the scope function itself is the API's.
+// API), in a transaction that is rolled back. The scope is the families she teaches (assigned, or
+// on her lessons from the last 90 days) and her own chat with the academy. Since migration
+// 20261217000200 she reads chats only through the API (docs/71 Part 2): with her JWT, messages and
+// teacher_thread_reads show nothing, and the scope functions are the API's.
 
 type Tx = TransactionSql;
 
@@ -55,15 +56,16 @@ const phonesIn = (rows: readonly { phone_e164: string }[]) =>
 interface ReadRow { teacher_id: string; phone_e164: string }
 
 test.describe('teacher mode RLS (migration 164, rule 9)', () => {
-  test('a teacher reads her families, the 90-day window and her own chat; an admin reads all', async () => {
+  test('the scope holds her families, the 90-day window and her own chat; only an admin reads rows', async () => {
     await rolledBack(async (tx) => {
       const t = await seed(tx);
       const teacher = await userId(tx, USERS.teacher.email);
+      const scope = await tx<{ phone_e164: string }[]>`select phone_e164 from public.teacher_thread_phones(${t.abrar})`;
+      expect(phonesIn(scope)).toEqual([PHONE.assigned, PHONE.recent, PHONE.own].sort());
       const messages = await as(tx, teacher, () => tx<{ phone_e164: string }[]>`select phone_e164 from public.messages`);
-      expect(phonesIn(messages)).toEqual([PHONE.assigned, PHONE.recent, PHONE.own].sort());
+      expect(phonesIn(messages)).toEqual([]);
       const reads = await as(tx, teacher, () => tx<ReadRow[]>`select teacher_id, phone_e164 from public.teacher_thread_reads`);
-      expect(reads.every((r) => r.teacher_id === t.abrar)).toBe(true);
-      expect(ours(reads)).toEqual([{ teacher_id: t.abrar, phone_e164: PHONE.assigned }]);
+      expect(ours(reads)).toEqual([]);
 
       const admin = await userId(tx, USERS.admin.email);
       const all = await as(tx, admin, () => tx<{ phone_e164: string }[]>`select phone_e164 from public.messages`);
@@ -117,13 +119,11 @@ test.describe('teacher mode RLS (migration 164, rule 9)', () => {
         await refused(() => tx`insert into public.teacher_thread_reads (teacher_id, phone_e164, read_at)
           values (${t.abrar}, ${PHONE.recent}, now())`),
       ).toBe('42501');
-      // Her own scope through RLS-safe my_thread_phones() is fine.
-      const mine = await as(tx, teacher, () => tx<{ phone_e164: string }[]>`select phone_e164 from public.my_thread_phones()`);
-      expect(phonesIn(mine)).toEqual([PHONE.assigned, PHONE.recent, PHONE.own].sort());
+      expect(await refused(() => tx`select * from public.my_thread_phones()`)).toBe('42501');
     });
   });
 
-  test('the signed feedback link in a request message is the admin’s: a teacher never reads it (migration 168)', async () => {
+  test('the signed feedback link in a request message is the admin’s: a teacher never reads it', async () => {
     await rolledBack(async (tx) => {
       await seed(tx);
       await tx`insert into public.messages (direction, status, phone_e164, template_key, template_params)
@@ -131,7 +131,7 @@ test.describe('teacher mode RLS (migration 164, rule 9)', () => {
       const teacher = await userId(tx, USERS.teacher.email);
       const rows = await as(tx, teacher, () => tx<{ template_key: string | null }[]>`select template_key from public.messages
         where phone_e164 = ${PHONE.assigned}`);
-      expect(rows.map((r) => r.template_key)).toEqual([null]);
+      expect(rows).toEqual([]);
       const admin = await userId(tx, USERS.admin.email);
       const all = await as(tx, admin, () => tx<{ template_key: string | null }[]>`select template_key from public.messages
         where template_key = 'lesson_feedback_request' and phone_e164 = ${PHONE.assigned}`);

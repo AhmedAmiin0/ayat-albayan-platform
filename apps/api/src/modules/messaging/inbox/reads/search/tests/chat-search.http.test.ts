@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PHONE } from '@/modules/messaging/inbox/inbox.fakes';
 import { inboxApp } from '@/modules/messaging/inbox/test-app';
+import { refUrl } from '@/modules/messaging/inbox/teacher-ref.fakes';
 
 type App = Awaited<ReturnType<typeof inboxApp>>;
 const OTHER = '+966559999999';
@@ -44,10 +45,10 @@ describe('GET /threads/:phone/search', () => {
   });
 
   it('a teacher searches their families; a chat they cannot read is 403 with no read', async () => {
-    const mine = await t.call({ method: 'GET', url: url(PHONE, 'q=x'), token: 'teacher' });
+    const mine = await t.call({ method: 'GET', url: refUrl(PHONE, '/search?q=x'), token: 'teacher' });
     expect(mine.statusCode).toBe(200);
     t.search.rows.mockClear();
-    const other = await t.call({ method: 'GET', url: url(OTHER, 'q=x'), token: 'teacher' });
+    const other = await t.call({ method: 'GET', url: refUrl(OTHER, '/search?q=x'), token: 'teacher' });
     expect([other.statusCode, other.json().code]).toEqual([403, 'not_your_thread']);
     expect(t.search.rows).not.toHaveBeenCalled();
   });

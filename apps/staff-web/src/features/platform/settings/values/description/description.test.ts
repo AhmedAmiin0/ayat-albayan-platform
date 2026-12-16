@@ -69,4 +69,11 @@ describe('canEditDescription', () => {
     expect(canEditDescription(rule, rights(['settings.write']))).toBe(false);
     expect(canEditDescription(rule, rights(['notifications.manage']))).toBe(true);
   });
+
+  it('the teacher chat rows need settings.write, as their save does', () => {
+    const mode = entryOf('teacher_student_chat_mode');
+    expect(mode.ownedBy).toBe('teacher_chat');
+    expect(canEditDescription(mode, rights(['settings.read']))).toBe(false);
+    expect(canEditDescription(mode, rights(['settings.write']))).toBe(true);
+  });
 });

@@ -21,6 +21,10 @@ import type { ThreadsListProps } from './ThreadsList.types';
 /** R-MOB-02, R-TCH-03: a teacher gets only her own threads and no filters; docs/22, docs/37. */
 const keyOf = (th: ThreadView) => th.phone_e164;
 
+/** The API searches a teacher's chats by name and text only: she never has the number. */
+const searchLabel = (admin: boolean): string =>
+  admin ? t.inbox.searchPlaceholder : t.inbox.searchPlaceholderTeacher;
+
 /** «Last updated» once a refresh failed over a list already shown. */
 const staleLine = (stale: boolean, at: string): string | undefined =>
   stale ? t.mobile.lastUpdated.replace('{time}', at) : undefined;
@@ -53,7 +57,7 @@ export function ThreadsList({ switcher, leading }: ThreadsListProps) {
         trailing={admin ? <InboxHeaderActions base={base} /> : undefined}
       />
       {switcher}
-      <SearchField compact onSearch={setSearch} label={t.inbox.searchPlaceholder} />
+      <SearchField compact onSearch={setSearch} label={searchLabel(admin)} />
       <ChatListChips value={choice} onChange={setChoice} lists={admin}>
         {admin ? <LeadChips value={choice} onChange={setChoice} /> : null}
       </ChatListChips>

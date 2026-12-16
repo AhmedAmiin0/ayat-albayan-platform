@@ -41,7 +41,6 @@ const E2E_GOOGLE = {
 };
 /** E2E_LINES=single = the production default (no WA_CHAT_* keys): the CI job «e2e (single line)». */
 const E2E_WA_CHAT = process.env.E2E_LINES === 'single' ? {} : E2E_WA_CHAT_KEYS;
-
 export default defineConfig({
   testDir: './tests',
   fullyParallel: false,
@@ -129,6 +128,7 @@ export default defineConfig({
         SETTINGS_CACHE_MS: '0',
         // Blank = unset: the integration config refresh follows SETTINGS_CACHE_MS, whatever the shell says.
         INTEGRATION_REFRESH_MS: '',
+        TEACHER_THREAD_REF_SECRET: 'e2e-thread-ref-secret-0123456789abcdef', // docs/71 Part 2
       },
       reuseExistingServer: !process.env.CI,
       // The API's own log (sender passes, job errors) in the CI output, next to the failing spec.

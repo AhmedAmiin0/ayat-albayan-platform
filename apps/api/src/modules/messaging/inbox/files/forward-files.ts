@@ -76,7 +76,7 @@ export class ForwardFiles {
     const key = dedupKey(s);
     const thread = await this.queries.thread(s.phone);
     const windows = () => this.queries.numberWindows(s.phone);
-    const line = await chatLine(thread, { now, windows, teacher: !!s.scope });
+    const line = await chatLine(thread, { now, windows, teacher: s.scope });
     return this.outbox.queue({
       ...outboundBase(s, thread),
       dedup_key: key,

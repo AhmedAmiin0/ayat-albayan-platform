@@ -5,8 +5,9 @@ import {
   numberPurposeSchema,
   waLineSchema,
 } from '@ab/catalog';
-import { id, instant, phoneE164 } from '@ab/core';
+import { id, instant } from '@ab/core';
 import { z } from 'zod';
+import { threadKeySchema } from '../thread-ref';
 
 export const familyRingSchema = z.enum(['subscribed', 'renewal']);
 export const subscriptionBadgeSchema = z.enum(['subscribed', 'expired', 'none']);
@@ -53,7 +54,7 @@ const extras = {
  */
 export const threadViewSchema = z.object({
   ...extras,
-  phone_e164: phoneE164,
+  phone_e164: threadKeySchema,
   display_name: text,
   last_message_id: id(),
   last_direction: messageDirectionSchema,

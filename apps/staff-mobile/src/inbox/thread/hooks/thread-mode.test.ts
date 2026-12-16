@@ -1,16 +1,31 @@
 import { t } from '@ab/mobile-kit';
-import { isOwnThread, senderText, threadBase, threadLink, type ThreadMode } from './thread-mode';
+import {
+  isOwnThread,
+  senderText,
+  threadBase,
+  threadLink,
+  threadParam,
+  type ThreadMode,
+} from './thread-mode';
 import { message, PHONE, thread } from '@/inbox/shared/thread-fixtures';
 
 const admin: ThreadMode = { kind: 'admin' };
 const abrar: ThreadMode = { kind: 'teacher', teacherId: 't-abrar' };
+const REF = `t_${'a'.repeat(43)}`;
 const by = (name: string) => t.inbox.sentBy.replace('{name}', name);
 
 test('each mode links into its own tab', () => {
   expect(threadLink(PHONE, admin)).toBe('/inbox/thread/%2B966552147730');
-  expect(threadLink(PHONE, abrar)).toBe('/teacher/chats/%2B966552147730');
+  expect(threadLink(REF, abrar)).toBe(`/teacher/chats/${REF}`);
   expect(threadBase(admin)).toBe('/inbox');
   expect(threadBase(abrar)).toBe('/teacher/chats');
+});
+
+test('a teacher chat is keyed by its ref param, every other chat by its phone param', () => {
+  expect(threadParam({ ref: REF, phone: PHONE }, abrar)).toBe(REF);
+  expect(threadParam({ ref: REF, phone: PHONE }, admin)).toBe(PHONE);
+  expect(threadParam({}, abrar)).toBe('');
+  expect(threadParam({}, admin)).toBe('');
 });
 
 test('only the teacher’s own chat with the academy is her own thread', () => {

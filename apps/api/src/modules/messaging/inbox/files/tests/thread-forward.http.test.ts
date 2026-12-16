@@ -3,6 +3,7 @@ import { messageRow } from '@/modules/messaging/whatsapp/sender/sender.fakes';
 import type { MessageRow } from '@/modules/messaging/whatsapp/messages/message.mapper';
 import { PHONE, threadRow } from '@/modules/messaging/inbox/inbox.fakes';
 import { ADMIN, inboxApp, SALES, TEACHER } from '@/modules/messaging/inbox/test-app';
+import { refOf } from '@/modules/messaging/inbox/teacher-ref.fakes';
 
 type App = Awaited<ReturnType<typeof inboxApp>>;
 const SRC = 'a0000000-0000-4000-8000-0000000000f1';
@@ -89,16 +90,18 @@ describe('POST /threads/forward «إعادة توجيه» (owner 2026-10-25)', (
   });
 
   it('a teacher: a target outside their families is skipped as not_your_thread, theirs gets it', async () => {
-    const res = await t.call(forward({ token: 'teacher', targets: [OPEN, CLOSED] }));
+    const res = await t.call(forward({ token: 'teacher', targets: [refOf(OPEN), refOf(CLOSED)] }));
     expect(res.json().results).toEqual([
-      { phone: OPEN, sent: true, message_id: `m-${OPEN}` },
-      { phone: CLOSED, sent: false, reason: 'not_your_thread' },
+      { phone: refOf(OPEN), sent: true, message_id: `m-${OPEN}` },
+      { phone: refOf(CLOSED), sent: false, reason: 'not_your_thread' },
     ]);
+    const raw = await t.call(forward({ token: 'teacher', targets: [OPEN] }));
+    expect([raw.statusCode, raw.json().code]).toEqual([403, 'not_your_thread']);
   });
 
   it("404 for a message the teacher cannot read, a template's 400, nothing queued", async () => {
     src = source({ phone_e164: CLOSED });
-    const hidden = await t.call(forward({ token: 'teacher' }));
+    const hidden = await t.call(forward({ token: 'teacher', targets: [refOf(OPEN)] }));
     expect([hidden.statusCode, hidden.json().code]).toEqual([404, 'message_not_found']);
     src = source({ template_key: 'trial_reminder', body: null });
     const template = await t.call(forward());
