@@ -58,7 +58,10 @@ export type PortalActionResult = z.infer<typeof portalActionResultSchema>;
 /** GET …/lessons/:lessonId/slots?from&to (≤ 14 days, as GET /booking/slots). */
 export const portalSlotsQuerySchema = z
   .object({ from: instant, to: instant })
-  .refine((q) => Date.parse(q.from) < Date.parse(q.to), { message: 'from_before_to', path: ['to'] });
+  .refine((q) => Date.parse(q.from) < Date.parse(q.to), {
+    message: 'from_before_to',
+    path: ['to'],
+  });
 export type PortalSlotsQuery = z.infer<typeof portalSlotsQuerySchema>;
 
 /** Free starts only (no clash reasons), read on the student's clock `tz`. */
