@@ -42,7 +42,8 @@ describe('cardQueryKeys: one map from card type to the reads it refreshes', () =
   });
 
   it('has an entry for every card type, and none for no card', () => {
-    for (const type of CHANNEL_CARD_TYPES) expect(cardQueryKeys(CARDS[type], KEYS).length).toBeGreaterThan(0);
+    for (const type of CHANNEL_CARD_TYPES)
+      expect(cardQueryKeys(CARDS[type], KEYS).length).toBeGreaterThan(0);
     expect(cardQueryKeys(null, KEYS)).toEqual([]);
   });
 

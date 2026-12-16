@@ -7,7 +7,7 @@ import { TeacherScopes } from '@/modules/messaging/inbox/teacher-threads/teacher
 import { ThreadsRepo } from '@/modules/messaging/inbox/threads/threads.repo';
 import { ThreadMessagesRepo } from '@/modules/messaging/inbox';
 import { MessageSender } from '@/modules/messaging/whatsapp/sender/message.sender';
-import { ChannelCards } from '@/modules/teaching/student-channels/cards';
+import { ChannelCards } from '@/modules/teaching/student-channels';
 import { meetingRow } from '@/modules/teaching/classroom/internal-meetings/internal-meetings.fakes';
 import { MeetingInviteeRepo } from './meeting-invitee.repo';
 import { MeetingInviteesRepo, type StoredInvitee } from './meeting-invitees.repo';

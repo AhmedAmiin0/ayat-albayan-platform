@@ -12,7 +12,7 @@ import type { TeacherRouteGate } from './teacher-pages.types';
 
 // Teacher page switches are UI only; the admin, sales and assistant trees never read them.
 
-/** The teacher's meetings follow the meetings.* keys (docs/72 Part 7 item 8): either start button. */
+/** Teacher meetings follow the meetings.* keys (docs/72 Part 7 item 8): either start button. */
 export const meetingsOpen = (can: Can): boolean => can('meetings.instant') || can('meetings.write');
 
 /** For tabs, rows and buttons: the registry default (off) until GET /settings/public answers. */

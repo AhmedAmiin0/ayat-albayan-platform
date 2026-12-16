@@ -1,6 +1,6 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { ar } from '@/common/infra/i18n/server-text';
-import { ChannelCards } from '@/modules/teaching/student-channels/cards';
+import { ChannelCards } from '@/modules/teaching/student-channels';
 import type { ResolvedInvitee } from './meeting-invitee.resolver';
 
 /**
@@ -14,8 +14,13 @@ export class MeetingInviteCards {
 
   constructor(@Inject(ChannelCards) private readonly cards: ChannelCards) {}
 
-  async tell(meeting: { id: string; starts_at: string | null }, invitees: readonly ResolvedInvitee[]): Promise<void> {
-    const studentIds = invitees.flatMap((i) => (i.kind === 'student' && i.studentId ? [i.studentId] : []));
+  async tell(
+    meeting: { id: string; starts_at: string | null },
+    invitees: readonly ResolvedInvitee[],
+  ): Promise<void> {
+    const studentIds = invitees.flatMap((i) =>
+      i.kind === 'student' && i.studentId ? [i.studentId] : [],
+    );
     if (studentIds.length === 0) return;
     const starts_at = meeting.starts_at ? new Date(meeting.starts_at).toISOString() : null;
     const card = { type: 'meeting_invite' as const, meeting_id: meeting.id, starts_at };

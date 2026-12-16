@@ -7217,11 +7217,6 @@
       "count": 4
     }
   },
-  "src/modules/teaching/classroom/join/room-join.service.ts": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
   "src/modules/teaching/classroom/join/room-open.service.ts": {
     "complexity": {
       "count": 1
@@ -7562,7 +7557,7 @@
   },
   "src/modules/teaching/classroom/meetings/schedule/meeting-services.fakes.ts": {
     "stylistic/max-len": {
-      "count": 3
+      "count": 2
     }
   },
   "src/modules/teaching/classroom/meetings/schedule/tests/meeting-create.service.test.ts": {

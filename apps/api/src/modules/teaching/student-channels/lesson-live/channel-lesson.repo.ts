@@ -41,7 +41,12 @@ export class ChannelLessonRepo {
       .gte('ends_at', now.toISOString())
       .order('starts_at')
       .limit(AHEAD));
-    return data.map(({ id, starts_at, ends_at, room_opened_at }) => ({ id, starts_at, ends_at, room_opened_at }));
+    return data.map(({ id, starts_at, ends_at, room_opened_at }) => ({
+      id,
+      starts_at,
+      ends_at,
+      room_opened_at,
+    }));
   }
 
   async liveOfStudent(q: StudentLessons, now: Date): Promise<RoomLessonRow[]> {

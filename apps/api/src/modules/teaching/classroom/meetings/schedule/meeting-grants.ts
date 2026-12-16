@@ -9,11 +9,14 @@ import type { AuthUser } from '@/common/auth/verify-token';
 // role holds none of these keys, and gating it would take away its meetings.
 
 /** The key that lets a teacher invite this kind; a typed phone is the resolver's (admin, sales). */
-const INVITE_KEY = z.record(meetingInviteeKindSchema, permissionSchema.nullable()).readonly().decode({
-  staff: 'meetings.invite_staff',
-  student: 'meetings.invite_students',
-  phone: null,
-});
+const INVITE_KEY = z
+  .record(meetingInviteeKindSchema, permissionSchema.nullable())
+  .readonly()
+  .decode({
+    staff: 'meetings.invite_staff',
+    student: 'meetings.invite_students',
+    phone: null,
+  });
 const INSTANT: Permission = 'meetings.instant';
 
 const keyBound = (user: Pick<AuthUser, 'role'>): boolean => user.role === 'teacher';

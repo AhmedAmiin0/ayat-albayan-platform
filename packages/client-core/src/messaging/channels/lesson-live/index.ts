@@ -6,11 +6,12 @@ export {
   lessonWindowQueryOptions,
   runningLessonQueryOptions,
   teacherRunningLessonsQueryOptions,
-} from './lesson-live.queries';
+} from './lesson-live.query-options';
 export type {
   CallButtonInput,
   CallButtonState,
   CardKeyBuilders,
   LessonAudience,
   LessonChatRef,
+  LessonLiveQuery,
 } from './lesson-live.types';

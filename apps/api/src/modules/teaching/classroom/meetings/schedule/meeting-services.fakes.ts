@@ -12,7 +12,7 @@ import { LivekitApi } from '@/modules/teaching/classroom/livekit/livekit-api';
 import { MeetingCreateDeps, MeetingCreateService } from './meeting-create.service';
 import { MeetingInviteCards } from '@/modules/teaching/classroom/meetings/invites/meeting-invite.cards';
 import { MeetingInviteFlow } from '@/modules/teaching/classroom/meetings/invites/meeting-invite.flow';
-import type { ChannelCards } from '@/modules/teaching/student-channels/cards';
+import type { ChannelCards } from '@/modules/teaching/student-channels';
 import { MeetingInvitePolicies } from '@/modules/teaching/classroom/meetings/invites/meeting-invite.policy';
 import { MeetingInviteSender } from '@/modules/teaching/classroom/meetings/invites/meeting-invite.sender';
 import type { MeetingInviteeRepo } from '@/modules/teaching/classroom/meetings/invites/meeting-invitee.repo';
@@ -50,10 +50,17 @@ export function meetingServices() {
     m,
     post,
     meetings,
-    create: new MeetingCreateService(queries, new MeetingCreateDeps(resolver, flow, invitees, cards)),
+    create: new MeetingCreateService(
+      queries,
+      new MeetingCreateDeps(resolver, flow, invitees, cards),
+    ),
     list: new MeetingListService(queries, m.lists as unknown as MeetingListRepo),
     schedule: new MeetingScheduleService(meetings, queries, new MeetingScheduleDeps(invitees, sender, resolver)),
-    invites: new MeetingInvitesService(meetings, flow, new MeetingInvitesDeps(resolver, picks, invitees, cards)),
+    invites: new MeetingInvitesService(
+      meetings,
+      flow,
+      new MeetingInvitesDeps(resolver, picks, invitees, cards),
+    ),
   };
 }
 export type MeetingServices = ReturnType<typeof meetingServices>;

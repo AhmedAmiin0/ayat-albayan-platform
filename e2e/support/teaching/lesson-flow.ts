@@ -22,7 +22,7 @@ export async function tokenOf(email: string, password: string): Promise<string> 
     auth: { persistSession: false },
   });
   const { data, error } = await client.auth.signInWithPassword({ email, password });
-  if (error || !data.session) throw error ?? new Error('no session');
+  if (error) throw error;
   return data.session.access_token;
 }
 

@@ -1,7 +1,7 @@
 import type { ChannelCard } from '@ab/shared';
 import type { RoomTimes } from './lesson-room.types';
 
-// The «بدأت الحلقة» and «انتهت الحلقة · N دقيقة» cards (docs/72 Part 7 item 4). Pure.
+// The lesson started and lesson ended cards (docs/72 Part 7 item 4). Pure.
 
 const MIN_MS = 60_000;
 

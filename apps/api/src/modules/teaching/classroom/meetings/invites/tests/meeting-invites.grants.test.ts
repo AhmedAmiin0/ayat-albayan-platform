@@ -10,7 +10,8 @@ import { meetingServices, type MeetingServices } from '@/modules/teaching/classr
 // docs/72 Part 7 item 8 through the real services: the keys gate the teacher's meetings, and a
 // student invitee gets a meeting_invite card in their chat.
 let s: MeetingServices;
-const fail = async (p: Promise<unknown>) => (await p.catch((e: HttpException) => e)) as HttpException;
+const fail = async (p: Promise<unknown>) =>
+  (await p.catch((e: unknown) => e)) as HttpException;
 const without = (...drop: string[]): AuthUser => ({
   ...TEACHER,
   permissions: systemPermissionsOf('teacher').filter((p) => !drop.includes(p)),
@@ -73,6 +74,7 @@ describe('the student hears it in the chat', () => {
 
   it('a meeting created with a student invitee posts it too', async () => {
     await s.create.create({ user: TEACHER, body: { startsAt: '2026-10-06T12:00:00Z', durationMin: 45, invitees: [STUDENT] } }, NOW);
-    expect(s.m.cards.postToStudents).toHaveBeenCalledWith(expect.objectContaining({ studentIds: [STUDENT_A] }));
+    const posted = expect.objectContaining({ studentIds: [STUDENT_A] });
+    expect(s.m.cards.postToStudents).toHaveBeenCalledWith(posted);
   });
 });

@@ -4,7 +4,7 @@ import { apiAs, cardsOf, lessonIn, seedFlowTeacher, type FlowTeacher } from '../
 
 // docs/72 Part 7 item 4, API level (the screens add the UI part): the teacher entering the room
 // (the LiveKit webhook's presence stamp, written here directly) makes the lesson running and posts
-// «بدأت الحلقة»; the end for everyone clears it and posts «انتهت الحلقة · N دقيقة». The cards come
+// the lesson_started card; the end for everyone clears it and posts lesson_ended. The cards come
 // through the domain events outbox (migration 20261218000250), so they are polled for.
 
 const OUTBOX = { timeout: 60_000, intervals: [500, 1_000, 2_000] };
@@ -28,7 +28,8 @@ test.describe('the running lesson in the chat', () => {
       values (${lessonId}, ${`teacher-e2e-${lessonId.slice(0, 8)}`}, 'teacher', 'معلمة', ${t.profileId}, now())`);
     expect(await running()).toMatchObject({ lesson_id: lessonId, inside: true });
     const list = await (await call('get', '/teachers/me/running-lessons')).json();
-    expect(list.items).toEqual([expect.objectContaining({ lesson_id: lessonId, student_id: t.studentId })]);
+    const item = expect.objectContaining({ lesson_id: lessonId, student_id: t.studentId });
+    expect(list.items).toEqual([item]);
     await expect.poll(() => cardsOf(t.studentId, 'lesson_started'), OUTBOX).toEqual([
       expect.objectContaining({ lesson_id: lessonId }),
     ]);

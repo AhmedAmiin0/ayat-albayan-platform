@@ -22,7 +22,7 @@ export const channelLessonWindowSchema = z.strictObject({
 });
 export type ChannelLessonWindow = z.infer<typeof channelLessonWindowSchema>;
 
-/** `inside`: the viewer's side is in the room now («عودة إلى الحلقة» rather than «انضم»). */
+/** `inside`: the viewer's side is in the room now (back to the lesson rather than join). */
 export const runningLessonSchema = z.strictObject({
   lesson_id: id(),
   started_at: instant,

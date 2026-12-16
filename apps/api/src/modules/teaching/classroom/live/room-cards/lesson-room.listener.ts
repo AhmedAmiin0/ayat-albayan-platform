@@ -2,8 +2,7 @@ import type { ChannelCard } from '@ab/shared';
 import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
 import { EventListeners } from '@/common/infra/domain-events';
 import { ar } from '@/common/infra/i18n/server-text';
-import { fill } from '@/modules/reporting/report-pdf/render/pdf-text';
-import { ChannelCards } from '@/modules/teaching/student-channels/cards';
+import { ChannelCards } from '@/modules/teaching/student-channels';
 import { endedCard, startedCard } from './lesson-room.cards';
 import { LessonRoomRepo } from './lesson-room.repo';
 import type { RoomTimes } from './lesson-room.types';
@@ -11,10 +10,14 @@ import type { RoomTimes } from './lesson-room.types';
 type Built = { card: ChannelCard; body: string } | null;
 
 /** The plain text an app that cannot draw cards shows (chatCards in ar.json, overrides apply). */
-const started = (l: RoomTimes): Built => ({ card: startedCard(l), body: ar.chatCards.lessonStarted });
+const started = (l: RoomTimes): Built => ({
+  card: startedCard(l),
+  body: ar.chatCards.lessonStarted,
+});
 const ended = (l: RoomTimes): Built => {
   const card = endedCard(l);
-  return card && { card, body: fill(ar.chatCards.lessonEnded, { minutes: card.minutes }) };
+  const body = (minutes: number) => ar.chatCards.lessonEnded.replace('{minutes}', String(minutes));
+  return card && { card, body: body(card.minutes) };
 };
 
 /**

@@ -1,6 +1,14 @@
 import type { ChannelLessonWindow } from '@ab/shared';
+import type { RouteQueryContext } from '../../../core/query';
 
 type Key = readonly unknown[];
+
+/** The queryOptions of a lesson-live read: its route's key and request, a short stale time. */
+export interface LessonLiveQuery<T> {
+  queryKey: unknown[];
+  queryFn: (context?: RouteQueryContext) => Promise<T>;
+  staleTime: number;
+}
 
 /** The two sides of a chat that have a lesson window and a running lesson. */
 export type LessonAudience = 'teacher' | 'portal';

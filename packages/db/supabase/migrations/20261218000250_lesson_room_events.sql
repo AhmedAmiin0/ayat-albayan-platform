@@ -1,5 +1,5 @@
--- Lesson room events (docs/72 Part 7 item 4): the chat's running-lesson banner and its «بدأت
--- الحلقة» / «انتهت الحلقة» bubbles are driven by domain events, not polling.
+-- Lesson room events (docs/72 Part 7 item 4): the chat's running-lesson banner and its lesson
+-- started / ended bubbles are driven by domain events, not polling.
 -- lesson_room.started: the first time a teacher's identity enters the lesson's room
 -- (classroom_participants.entered_at set by the LiveKit webhook, migration 20261117100110).
 -- lesson_room.ended: lessons.room_ended_at set (end for everyone, migration 20261117100100).

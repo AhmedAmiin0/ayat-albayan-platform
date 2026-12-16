@@ -38,6 +38,7 @@ describe('MeetingInviteCards', () => {
   it('a failed card never fails the invitation', async () => {
     const { cards, tell } = boot();
     cards.postToStudents.mockRejectedValueOnce(new Error('down'));
-    await expect(tell.tell({ id: MEETING, starts_at: null }, [invitee({})])).resolves.toBeUndefined();
+    const told = tell.tell({ id: MEETING, starts_at: null }, [invitee({})]);
+    await expect(told).resolves.toBeUndefined();
   });
 });

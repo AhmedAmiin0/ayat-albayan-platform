@@ -1,4 +1,4 @@
-/** What a lesson's start and end cards read: its end, the teacher's first arrival, its end stamp. */
+/** What a lesson's room cards read: its end, the teacher's first arrival, the end stamp. */
 export interface RoomTimes {
   id: string;
   ends_at: string;

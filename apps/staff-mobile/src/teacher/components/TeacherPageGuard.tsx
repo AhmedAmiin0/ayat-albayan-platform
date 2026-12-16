@@ -9,7 +9,10 @@ const SPINNER = { paddingVertical: 32 };
 
 interface Props { gate: TeacherRouteGate; children: ReactNode }
 
-/** When the academy switch (or the meetings key) is off, a link or push tap lands on today; an error offers retry. */
+/**
+ * When the academy switch (or the meetings key) is off, a link or push tap lands on today; an
+ * error offers retry.
+ */
 export function TeacherPageGuard({ gate, children }: Props) {
   const { state, retry } = useTeacherGateState(gate);
   const { color } = useTheme();

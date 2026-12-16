@@ -75,7 +75,8 @@ describe('runningOf', () => {
 
   it('not inside once the viewer left', () => {
     const left = person({ left_at: '2026-12-18T10:08:00+00:00' });
-    expect(runningOf(room({ people: [left] }), { now: NOW, mine: teacherSide })?.inside).toBe(false);
+    const run = runningOf(room({ people: [left] }), { now: NOW, mine: teacherSide });
+    expect(run?.inside).toBe(false);
   });
 
   it('not running before the teacher came, nor once ended for everyone', () => {

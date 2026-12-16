@@ -65,7 +65,8 @@ describe('GET …/running-lesson', () => {
   it('the teacher: inside when their own login is in the room', async () => {
     const res = await h.call('GET', `/teachers/me/channels/${ST}/running-lesson`, 'teacher');
     expect(res.json()).toEqual({
-      running: { lesson_id: L1, started_at: TEACHER_IN.entered_at, ends_at: LESSON.ends_at, inside: true },
+      running: { lesson_id: L1, started_at: TEACHER_IN.entered_at, ends_at: LESSON.ends_at,
+        inside: true },
       server_now: '2026-12-18T10:10:00.000Z',
     });
   });
@@ -95,7 +96,8 @@ describe('GET /teachers/me/running-lessons', () => {
     vi.setSystemTime(new Date('2026-12-18T10:10:00Z'));
     const res = await h.call('GET', '/teachers/me/running-lessons', 'teacher');
     expect(res.json().items).toEqual([
-      { lesson_id: L1, student_id: ST, started_at: TEACHER_IN.entered_at, ends_at: LESSON.ends_at, inside: true },
+      { lesson_id: L1, student_id: ST, started_at: TEACHER_IN.entered_at, ends_at: LESSON.ends_at,
+        inside: true },
     ]);
     expect(h.lessons.liveOfTeacher).toHaveBeenCalledWith('t1', new Date('2026-12-18T10:10:00Z'));
   });

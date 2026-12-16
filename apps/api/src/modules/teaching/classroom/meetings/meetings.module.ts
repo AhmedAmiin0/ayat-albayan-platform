@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { InboxModule } from '@/modules/messaging/inbox';
 import { ClassroomSharedModule } from '@/modules/teaching/classroom/classroom-shared.module';
-import { ChannelCardsModule } from '@/modules/teaching/student-channels/cards';
+import { ChannelCardsModule } from '@/modules/teaching/student-channels';
 import { MeetingInviteCards } from './invites/meeting-invite.cards';
 import { MeetingInviteFlow } from './invites/meeting-invite.flow';
 import { MeetingInvitePolicies } from './invites/meeting-invite.policy';

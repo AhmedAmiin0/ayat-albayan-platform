@@ -9,11 +9,15 @@ import type {
 
 // Lesson rows → a chat's call window and running lesson (docs/72 Part 7 items 3, 4). Pure.
 
-export function windowView(lessons: readonly WindowLessonRow[], now: Date): LessonWindowView | null {
+export function windowView(
+  lessons: readonly WindowLessonRow[],
+  now: Date,
+): LessonWindowView | null {
   const next = nextWindowLesson(lessons, now);
   if (!next) return null;
   const { state, opens_at, closes_at } = lessonWindow(next, now);
-  return { lesson_id: next.id, starts_at: next.starts_at, ends_at: next.ends_at, opens_at, closes_at, state };
+  const { id: lesson_id, starts_at, ends_at } = next;
+  return { lesson_id, starts_at, ends_at, opens_at, closes_at, state };
 }
 
 const isInside = (p: RoomPersonRow): boolean => p.entered_at !== null && p.left_at === null;

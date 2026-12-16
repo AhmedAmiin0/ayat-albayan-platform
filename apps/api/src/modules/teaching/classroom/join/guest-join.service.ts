@@ -17,7 +17,9 @@ import { RoomAdmission } from './room-admission';
 const BODY = { random: guestJoinSchema, family: familyGuestJoinSchema, none: guestJoinSchema } as const;
 
 /** A link of a student is the student's side: held to the lesson window (docs/72 Part 7 item 3). */
-const isStudentSide = (link: JoinLinkRow): boolean => link.student_id !== null;
+const noLessonCheck = (): void => undefined;
+const lessonCheckOf = (link: JoinLinkRow) =>
+  link.student_id === null ? noLessonCheck : assertInLessonWindow;
 
 const MS = 1000;
 const ONE_DAY_S = 86_400;
@@ -53,7 +55,7 @@ export class GuestJoinService {
     if (!lesson) throw notFound('link_invalid');
     assertLessonHeld(lesson);
     assertNotEnded(lesson);
-    if (isStudentSide(link)) assertInLessonWindow(lesson, now);
+    lessonCheckOf(link)(lesson, now);
     const win = await this.queries.joinWindow();
     assertWindowOpen(lesson, now, win);
     const closesS = Math.floor(Date.parse(joinWindow(lesson, now, win).closes_at) / MS) - Math.floor(now.getTime() / MS);
