@@ -40,7 +40,7 @@ describe('TeacherAlert with teacher_lesson_v4', () => {
     const row = await run({ v4: true, auto: true });
     expect([row?.template_key, row?.dedup_key]).toEqual(['teacher_lesson_v4', 'teacher_new_student:L1:T1']);
     expect(row?.template_params).toMatchObject({
-      '6': 'فصل الأكاديمية: https://app.example/classroom/L1 · زر «Google Meet» احتياطي',
+      '6': 'غرفة الأكاديمية: https://app.example/classroom/L1 · وزر «Google Meet» رابط احتياطي',
       buttons: ['meet-L1', 'L1'],
     });
   });

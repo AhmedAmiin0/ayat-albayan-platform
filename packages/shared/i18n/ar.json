@@ -4250,7 +4250,7 @@
     "teacherReminderCrm": "{when} · {students} · رابط الحلقة: {join} · تقرير الحلقة: {report}",
     "teacherReminderCrmStudent": "{name} ({code})",
     "teacherBackupLink": "{room} · الرابط الاحتياطي: {link}",
-    "teacherMeetClassroom": "فصل الأكاديمية: {room} · زر «Google Meet» احتياطي",
+    "teacherMeetClassroom": "غرفة الأكاديمية: {room} · وزر «Google Meet» رابط احتياطي",
     "teacherMeetOnly": "عبر زر «Google Meet» أدناه",
     "teacherNewStudentKind": {
       "trial": "تجريبية",

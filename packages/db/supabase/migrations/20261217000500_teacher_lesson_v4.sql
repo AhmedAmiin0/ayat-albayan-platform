@@ -12,7 +12,7 @@ insert into public.message_templates
 values
   ('teacher_lesson_v4', 'teacher_lesson_v4', 'utility', 'notifications', 'ar', 'not_submitted',
    '["teacher_name", "student_names", "student_codes", "lesson_when", "lesson_duration", "meeting_place"]'::jsonb,
-   '["أبرار", "سهيلة ومريم", "AB-0101، AB-0102", "الأحد 8 نوفمبر 5:00 م", "30 دقيقة", "فصل الأكاديمية: https://app.ayatalbayan.com/classroom/0b5c · زر «Google Meet» احتياطي"]'::jsonb,
+   '["أبرار", "سهيلة ومريم", "AB-0101، AB-0102", "الأحد 8 نوفمبر 5:00 م", "30 دقيقة", "غرفة الأكاديمية: https://app.ayatalbayan.com/classroom/0b5c · وزر «Google Meet» رابط احتياطي"]'::jsonb,
    '[{"type": "url", "text": "Google Meet", "url": "https://api.ayatalbayan.com/meet/{{1}}", "example": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.BBBBBBBBBBBBBBBBBBBBBB"}, {"type": "url", "text": "تقرير الحلقة", "url": "https://app.ayatalbayan.com/teacher-report/{{1}}", "example": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.BBBBBBBBBBBBBBBBBBBBBB"}]'::jsonb,
    'السلام عليكم ورحمة الله وبركاته
 الأستاذ/ة {{1}}، تحية طيبة من أكاديمية آيات البيان.

@@ -29,7 +29,7 @@ describe('teacherTemplate: teacher_lesson_v4 once approved', () => {
   it('a platform lesson: {{6}} names our classroom; buttons [meet token, lesson id]', () => {
     const t = template(platform, { v3: true, v4: true });
     expect(t.key).toBe('teacher_lesson_v4');
-    expect(t.params['6']).toBe(`فصل الأكاديمية: ${ROOM} · زر «Google Meet» احتياطي`);
+    expect(t.params['6']).toBe(`غرفة الأكاديمية: ${ROOM} · وزر «Google Meet» رابط احتياطي`);
     expect(t.params.buttons).toEqual(['meet-tok', 'L1']);
     expect(t.params).toMatchObject({ '1': 'أ. خالد', '3': 'AB-0101', '5': '45 دقيقة' });
   });

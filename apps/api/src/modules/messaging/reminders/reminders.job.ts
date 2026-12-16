@@ -108,8 +108,8 @@ export class RemindersJob extends TickerJob {
     const teacherAlerted = await dueTeacherAlerts(this.queries, sent, timing);
     const at = { ...timing, teacherAlerted, origin: ctx.origin, win };
     const teacherLinks = rules.teacher ? await this.teacherLinks.build(sent, at) : undefined;
-    const versions = await lessonVersionsApproved(this.queries, teacherLinks);
-    const rows = planReminders({ ...plan, ...versions, lessons: sent, teacherLinks, teacherAlerted, dayBefore: approved.has('lesson_reminder_24h'), now });
+    const teacherVersions = await lessonVersionsApproved(this.queries, teacherLinks);
+    const rows = planReminders({ ...plan, teacherVersions, lessons: sent, teacherLinks, teacherAlerted, dayBefore: approved.has('lesson_reminder_24h'), now });
     const candidates = joinCandidates(lessons, ctx, { now, minutesBefore, win });
     return this.queries.queue([...rows, ...(await this.roomLinks(candidates, now))]);
   }

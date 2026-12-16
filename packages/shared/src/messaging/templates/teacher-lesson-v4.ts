@@ -36,7 +36,7 @@ const SAMPLES: Readonly<Record<(typeof TEACHER_LESSON_V4_PARAMS)[number], string
   student_codes: 'AB-0101، AB-0102',
   lesson_when: 'الأحد 8 نوفمبر 5:00 م',
   lesson_duration: '30 دقيقة',
-  meeting_place: 'فصل الأكاديمية: https://app.ayatalbayan.com/classroom/0b5c · زر «Google Meet» احتياطي',
+  meeting_place: 'غرفة الأكاديمية: https://app.ayatalbayan.com/classroom/0b5c · وزر «Google Meet» رابط احتياطي',
 };
 
 /** A token-shaped sample suffix for Meta's reviewer (never a real token). */

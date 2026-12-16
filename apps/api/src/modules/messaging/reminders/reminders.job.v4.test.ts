@@ -37,7 +37,7 @@ describe('RemindersJob: teacher_lesson_v4 selection', () => {
 
   it('v4 approved: the reminder goes as teacher_lesson_v4 with the Meet token', async () => {
     const { queued, queries } = await run(['teacher_lesson_v3', 'teacher_lesson_v4']);
-    expect(queries.approved).toHaveBeenCalledWith(['teacher_lesson_v3', 'teacher_lesson_v4']);
+    expect(queries.approved).toHaveBeenCalledWith(['teacher_lesson_v4', 'teacher_lesson_v3']);
     expect(teacherKeys(queued)).toEqual(['teacher_lesson_v4']);
     const row = queued.find((r) => r.template_key === 'teacher_lesson_v4');
     expect(row?.template_params.buttons).toEqual(['meet-tok', 'L1']);

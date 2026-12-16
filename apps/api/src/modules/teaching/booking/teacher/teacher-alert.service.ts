@@ -1,4 +1,4 @@
-import type { BookingRequest } from '@ab/shared';
+import { TEACHER_LESSON_KEYS, type BookingRequest } from '@ab/shared';
 import { bookingKindOf, type BookingKind, type BookingResult } from '@ab/schedule';
 import { Injectable, Logger } from '@nestjs/common';
 import { PushService } from '@/common/push/push.service';
@@ -10,9 +10,6 @@ import { loadEnv } from '@/config/env/env';
 import { teacherAlerts } from './teacher-alert.plan';
 import { TeacherAlertRepo, type AlertLessonRow } from './teacher-alert.repo';
 import { alertV3 } from './teacher-alert.v3';
-
-/** The lesson templates the alert prefers over teacher_new_student once approved. */
-const LESSON_KEYS = ['teacher_lesson_v3', 'teacher_lesson_v4'] as const;
 
 /** The shared services TeacherAlert talks to (one injectable: constructors stay at ≤ 4 params). */
 @Injectable()
@@ -78,7 +75,8 @@ export class TeacherAlert {
     for (const { push } of teacherAlerts(base)) if (push) await this.deps.push.notifyProfiles(push);
     if (!(await this.deps.policy.isOn('teacher_new_student'))) return;
     const sendable = await this.queries.sendable();
-    const parts = LESSON_KEYS.some((k) => sendable.has(k)) ? await this.v3(lessons) : undefined;
+    const wanted = TEACHER_LESSON_KEYS.some((k) => sendable.has(k));
+    const parts = wanted ? await this.v3(lessons) : undefined;
     const only = (key: string) => (sendable.has(key) ? parts : undefined);
     const versions = { v3: only('teacher_lesson_v3'), v4: only('teacher_lesson_v4') };
     // Only rows whose template can go, as the sender decides.

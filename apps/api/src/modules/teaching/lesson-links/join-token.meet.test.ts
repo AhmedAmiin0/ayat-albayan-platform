@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { joinExpiry, signTeacherJoin, signTeacherMeet, verifyTeacherMeet } from './join-token';
+import { signPair } from '@/common/http/pair-token';
+import {
+  joinExpiry,
+  signTeacherJoin,
+  signTeacherMeet,
+  verifyTeacherJoin,
+  verifyTeacherMeet,
+} from './join-token';
 
 const SECRET = 's'.repeat(40);
 const payload = {
@@ -26,5 +33,12 @@ describe('the teacher meet token (GET /meet/:token)', () => {
     const other = signTeacherMeet('x'.repeat(40), payload);
     expect(verifyTeacherMeet(SECRET, other, before)).toBeNull();
     expect(signTeacherMeet(SECRET, payload)).not.toBe(signTeacherJoin(SECRET, payload));
+  });
+
+  it('a meet token never opens /join, and a report token never opens /meet', () => {
+    expect(verifyTeacherJoin(SECRET, signTeacherMeet(SECRET, payload), before)).toBeNull();
+    const pair = { a: payload.lessonId, b: payload.teacherId, exp: payload.exp };
+    const report = signPair({ secret: SECRET, context: 'teacher-report|' }, pair);
+    expect(verifyTeacherMeet(SECRET, report, before)).toBeNull();
   });
 });

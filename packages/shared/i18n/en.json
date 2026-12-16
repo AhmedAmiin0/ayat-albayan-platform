@@ -4250,7 +4250,7 @@
     "teacherReminderCrm": "{when} · {students} · Lesson link: {join} · Lesson report: {report}",
     "teacherReminderCrmStudent": "{name} ({code})",
     "teacherBackupLink": "{room} · Backup link: {link}",
-    "teacherMeetClassroom": "Academy classroom: {room} · «Google Meet» button as backup",
+    "teacherMeetClassroom": "Academy room: {room} · and the «Google Meet» button as a backup link",
     "teacherMeetOnly": "Through the «Google Meet» button below",
     "teacherNewStudentKind": {
       "trial": "Trial",

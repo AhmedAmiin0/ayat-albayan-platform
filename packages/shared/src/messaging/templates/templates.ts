@@ -34,6 +34,12 @@ export const TEMPLATE_KEYS = [
 ] as const;
 export type TemplateKey = (typeof TEMPLATE_KEYS)[number];
 
+/** The teacher lesson notices, newest first: the same-day reminder and the new-student alert. */
+export const TEACHER_LESSON_KEYS = [
+  'teacher_lesson_v4',
+  'teacher_lesson_v3',
+] as const satisfies readonly TemplateKey[];
+
 /** Body variable positions {{1}}…{{9}}: the keys of messages.template_params a send may fill. */
 export const BODY_SLOTS = ['1', '2', '3', '4', '5', '6', '7', '8', '9'] as const;
 export type BodySlot = (typeof BODY_SLOTS)[number];

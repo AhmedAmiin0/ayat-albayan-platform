@@ -1,3 +1,4 @@
+import { TEACHER_LESSON_KEYS } from '@ab/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import type { QueuedMessage } from '@/modules/messaging/reminders/queued-row';
@@ -8,11 +9,7 @@ import { BookingSettings } from '@/modules/teaching/booking/booking.settings';
 import type { AlertLesson } from './teacher-alert.plan';
 
 /** The templates the alert can go as: teacher_lesson_v4, then _v3, else its own. */
-const ALERT_KEYS: readonly string[] = [
-  'teacher_new_student',
-  'teacher_lesson_v3',
-  'teacher_lesson_v4',
-];
+const ALERT_KEYS: readonly string[] = ['teacher_new_student', ...TEACHER_LESSON_KEYS];
 
 /** An alert lesson with its teacher's meeting_mode (teacher_lesson_v3's room). */
 export type AlertLessonRow = AlertLesson & { teacher: { meeting_mode: string | null } | null };

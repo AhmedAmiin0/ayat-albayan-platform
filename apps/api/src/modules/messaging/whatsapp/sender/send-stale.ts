@@ -4,6 +4,7 @@ import {
   followUpKeyCycle,
   isLessonTimed,
   messageExpired,
+  TEACHER_LESSON_KEYS,
   type TemplateKey,
 } from '@ab/shared';
 import type { LeadStatus, LessonStatus } from '@ab/catalog';
@@ -134,9 +135,8 @@ interface AutoRow {
  * teacher_lesson_v3 / _v4 carry the same-day reminder (automatic) and the new-student alert (a
  * booking): the reminder's dedup key names it, so only that one is held while the switch is OFF.
  */
-const TEACHER_LESSON_KEYS = new Set<string>(['teacher_lesson_v3', 'teacher_lesson_v4']);
 const remindsTeacher = (row: AutoRow): boolean =>
-  TEACHER_LESSON_KEYS.has(row.template_key ?? '') &&
+  TEACHER_LESSON_KEYS.some((k) => k === row.template_key) &&
   (row.dedup_key ?? '').startsWith('teacher_lesson_reminder:');
 
 /**
