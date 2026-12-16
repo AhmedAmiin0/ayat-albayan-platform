@@ -36,7 +36,7 @@ describe('teacher meeting keys', () => {
   });
 
   it('nor resend to one already invited', async () => {
-    const family = stored({ meeting_id: MEETING_ID, kind: 'student', student_id: STUDENT_A, phone_e164: OPEN_PHONE });
+    const family = stored({ meeting_id: MEETING_ID, kind: 'student', student_id: STUDENT_A, phone_e164: OPEN_PHONE, display_name: 'أم سهيلة', channel: 'link' });
     s.m.invitees.byId.mockResolvedValue(family);
     const user = without('meetings.invite_students');
     const e = await fail(s.invites.resend({ user, id: MEETING_ID, inviteeId: family.id, clientRequestId: '00000000-0000-4000-8000-0000000000bb' }, NOW));

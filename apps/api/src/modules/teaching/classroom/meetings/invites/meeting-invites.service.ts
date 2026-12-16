@@ -3,6 +3,7 @@ import {
   type MeetingInviteeView,
   type MeetingInviteResult,
   mayInvitePhones,
+  meetingInviteeKindSchema,
 } from '@ab/schedule';
 import { Injectable } from '@nestjs/common';
 import type { AuthUser } from '@/common/auth/verify-token';
@@ -73,7 +74,7 @@ export class MeetingInvitesService {
     const invitee = await this.deps.invitees.byId(row.id, t.inviteeId);
     if (!invitee || invitee.status === 'cancelled') throw notFound('invitee_not_found');
     await this.deps.resolver.assertMayReach(t.user, invitee);
-    assertMayInvite(t.user, [invitee.kind]);
+    assertMayInvite(t.user, [meetingInviteeKindSchema.parse(invitee.kind)]);
     const policy = await this.deps.resolver.policy(t.user);
     const run = { meeting: row, actorId: t.user.id, win, now, policy };
     if (invitee.kind === 'staff') {
