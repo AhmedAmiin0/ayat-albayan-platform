@@ -50,6 +50,13 @@ describe('role grants', () => {
     expect(g.canPublishSources).toEqual(['camera', 'microphone']);
   });
 
+  it('a guardian watches: camera and microphone like a guest, but never publishes data', () => {
+    const g = grantsFor('guardian', 'r');
+    expect(g).toMatchObject({ canPublish: true, canSubscribe: true, canPublishData: false });
+    expect(g.canPublishSources).toEqual(['camera', 'microphone']);
+    expect(decode(mintToken(CONFIG, { ...input, role: 'guardian' }, NOW)).video.canPublishData).toBe(false);
+  });
+
   it('is what the minted token carries', () => {
     const c = decode(mintToken(CONFIG, { ...input, role: 'guest' }, NOW));
     expect(c.video.canPublishSources).toEqual(['camera', 'microphone']);

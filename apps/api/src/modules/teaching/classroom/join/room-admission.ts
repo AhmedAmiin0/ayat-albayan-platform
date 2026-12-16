@@ -1,4 +1,4 @@
-import { lessonRoomName, type JoinRole, type RoomJoinResult, type RoomTarget } from '@ab/schedule';
+import { isFamilySide, lessonRoomName, type JoinRole, type RoomJoinResult, type RoomTarget } from '@ab/schedule';
 import { HttpException, HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
 import type { LivekitEnv } from '@/config/env/env';
 import { CLASSROOM_CONFIG, classroomConfigOf, type ClassroomConfigSource } from '@/modules/teaching/classroom/classroom.config';
@@ -22,9 +22,11 @@ interface Admission {
  */
 export const GUEST_TOKEN_TTL_S = 15 * 60;
 
-/** The guest's lifetime is capped; a staff login's is what the caller asked (else the default). */
+/** A guest's or guardian's lifetime is capped; staff get what they asked (else the default). */
 const ttlOf = (input: Admission): number | undefined =>
-  input.role === 'guest' ? Math.min(input.ttlSeconds ?? GUEST_TOKEN_TTL_S, GUEST_TOKEN_TTL_S) : input.ttlSeconds;
+  isFamilySide(input.role)
+    ? Math.min(input.ttlSeconds ?? GUEST_TOKEN_TTL_S, GUEST_TOKEN_TTL_S)
+    : input.ttlSeconds;
 
 /** 403 removed_from_room: this login or link was removed from the lesson's room. */
 const removedFromRoom = (): HttpException =>

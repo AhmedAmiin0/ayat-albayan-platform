@@ -9,11 +9,12 @@ import { HttpException, HttpStatus, Inject, Injectable } from '@nestjs/common';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { notFound } from '@/common/http/errors';
 import { asResponse } from '@/common/http/returns';
-import { StudentLinkService } from '@/modules/teaching/classroom';
+import { StudentLinkService, type FamilyJoinRole } from '@/modules/teaching/classroom';
 import { withRoom } from '@/modules/teaching/lessons';
 import { PortalScopes } from '@/modules/people/portal/scope/portal-scope';
 import { PortalLessonExtras } from './portal-lesson-extras';
 import { familyOf } from './portal-lesson-family';
+import { portalJoinRole } from './portal-join-role';
 import { toPortalLesson, wayIn } from './portal-lessons.mapper';
 import { PortalLessonsRepo } from './portal-lessons.repo';
 
@@ -36,6 +37,7 @@ interface PortalRoomInput {
   studentId: string;
   profileId: string;
   userIsTest: boolean;
+  role: FamilyJoinRole;
 }
 
 /** docs/31: a classroom join is the student-link guest join; no token handed out. */
@@ -89,7 +91,7 @@ export class PortalLessonsService {
 
   /** join() and roomLink()'s guard: the login's own student, on an open classroom lesson. */
   private async classroomLesson(call: RoomCall): Promise<PortalRoomInput> {
-    await this.scopes.student(call.user, call.studentId);
+    const student = await this.scopes.student(call.user, call.studentId);
     const row = await this.queries.one({ studentId: call.studentId, lessonId: call.lessonId });
     if (!row) throw notFound('lesson_not_found');
     const values = await this.queries.readSettings();
@@ -99,6 +101,8 @@ export class PortalLessonsService {
     }
     if (!isOpenLesson(row.status)) throw new HttpException({ code: 'join_closed', message: 'join_closed' }, HttpStatus.GONE);
     const userIsTest = call.user.isTest === true;
-    return { lessonId: row.id, studentId: call.studentId, profileId: call.user.id, userIsTest };
+    const role = portalJoinRole(call.user.role, student);
+    const profileId = call.user.id;
+    return { lessonId: row.id, studentId: call.studentId, profileId, userIsTest, role };
   }
 }

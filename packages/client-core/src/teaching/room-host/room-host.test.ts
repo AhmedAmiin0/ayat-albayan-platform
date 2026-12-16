@@ -42,4 +42,10 @@ describe('the host rules', () => {
     expect(mayEndForAll('admin')).toBe(true);
     expect(mayEndForAll('assistant')).toBe(false);
   });
+
+  it('«كتم الجميع» takes a watching guardian with the microphone on too', () => {
+    const guardian = person({ identity: 'guardian-0123456789ab', role: 'guardian' });
+    expect(muteAllTargets('teacher', [guardian]).map((p) => p.identity)).toEqual([guardian.identity]);
+    expect(mayRemove('teacher', guardian)).toBe(true);
+  });
 });

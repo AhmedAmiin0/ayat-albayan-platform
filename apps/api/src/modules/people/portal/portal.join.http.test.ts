@@ -19,7 +19,7 @@ describe('POST /portal/students/:id/lessons/:lessonId/join', () => {
     t.lessons.one.mockResolvedValue(lessonRow({ teacher: PLATFORM }));
   });
 
-  it('inside the window: admitted as a guest through THE (lesson, student) link row; no token is handed out', async () => {
+  it('inside the window: the guardian is admitted through THE (lesson, student) link row; no token is handed out', async () => {
     const res = await t.call('POST', JOIN, 'guardianA');
     expect(res.statusCode).toBe(200);
     expect(res.json()).toEqual({ url: 'wss://lk.example.org', token: 'room-token', role: 'guest' });
@@ -29,7 +29,7 @@ describe('POST /portal/students/:id/lessons/:lessonId/join', () => {
       studentId: S1,
     });
     expect(t.admission.admit).toHaveBeenCalledWith(
-      expect.objectContaining({ lessonId: L1, role: 'guest', name: 'سلمى', principal: { joinLinkId: 'jl-1' }, ttlSeconds: 3000 }),
+      expect.objectContaining({ lessonId: L1, role: 'guardian', name: 'سلمى', principal: { joinLinkId: 'jl-1' }, ttlSeconds: 3000 }),
       expect.any(Date),
     );
     vi.useRealTimers();

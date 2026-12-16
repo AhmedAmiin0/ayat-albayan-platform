@@ -119,6 +119,7 @@ GET /lessons/:id/files access=recordings.read guards=- code=- LessonFilesControl
 GET /lessons/:id/recordings access=recordings.read guards=- code=- ModerationController.recordingsOf
 GET /lessons/:id/report-form access=reports.read guards=- code=- ReportEntryController.form
 GET /lessons/:id/resources access=lessons.read guards=- code=- LessonResourcesController.staffList
+GET /lessons/:id/word-marks access=reports.read guards=- code=- WordMarksController.list
 GET /lessons/day access=lessons.read guards=- code=- LessonsController.day
 GET /lessons/overview access=lessons.read guards=- code=- LessonsController.overview
 GET /me/notifications access=notifications.push guards=- code=- NotificationsController.list
@@ -417,6 +418,7 @@ POST /lessons/:id/room/participants/:identity/mute access=classroom.moderate gua
 POST /lessons/:id/room/participants/:identity/remove access=classroom.kick guards=- code=204 ModerationController.remove
 POST /lessons/:id/room/participants/:identity/share access=classroom.moderate guards=- code=204 LessonShareController.share
 POST /lessons/:id/status access=lessons.status guards=- code=200 LessonActionsController.changeStatus
+POST /lessons/:id/word-marks access=reports.write guards=- code=200 WordMarksController.save
 POST /lessons/instant access=lessons.write guards=- code=- InstantController.create
 POST /livekit/webhook access=public guards=- code=200 LivekitWebhookController.receive
 POST /me/avatar/upload-url access=signed-in guards=- code=- AccountController.avatarUploadUrl

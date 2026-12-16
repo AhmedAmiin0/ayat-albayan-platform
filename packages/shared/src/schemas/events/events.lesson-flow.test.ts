@@ -37,6 +37,7 @@ describe('lesson flow events (docs/72 Part 7)', () => {
       'lesson_room.started',
       'lesson_room.ended',
       'lesson_resource.added',
+      'lesson.word_marks.saved',
     ]);
   });
 });
