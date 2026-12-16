@@ -14314,6 +14314,22 @@
    ]
   }
  },
+ "GET /meet/:token": {
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "token": {
+     "type": "string",
+     "maxLength": 100
+    }
+   },
+   "required": [
+    "token"
+   ]
+  },
+  "response": "redirect"
+ },
  "GET /meetings": {
   "response": {
    "$schema": "https://json-schema.org/draft/2020-12/schema",

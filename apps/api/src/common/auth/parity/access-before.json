@@ -574,6 +574,7 @@
   "ManagedLinksController.revoke": ["admin","sales"],
   "ManagedLinksController.resend": ["admin","sales"],
   "TeacherJoinController.go": "public",
+  "TeacherMeetController.go": "public",
   "LegacyReportLinkController.go": "public",
   "PortalLessonActionsController.cancel": ["guardian","student"],
   "PortalLessonActionsController.confirm": ["guardian","student"],

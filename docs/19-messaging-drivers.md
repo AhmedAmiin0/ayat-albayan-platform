@@ -534,6 +534,18 @@ Script's `<AB-code>/<teacher name>/<…>` (the pair's lesson started in the last
 302 to that lesson's signed-in report page (`/teacher/report/<id>`, since 2026-11-14); anything else the same «invalid link» page. Rate-limited per IP a
 minute (/join 60, legacy 10: its old shape is not signed) and 20 per IP and link. Code: `apps/api/src/modules/teaching/lesson-links/`.
 
+### teacher_lesson_v4: the Google Meet and report buttons (docs/71 Part 0)
+
+`teacher_lesson_v4` (migration `20261217000500`, not_submitted until the admin submits it) keeps v3's {{1}}–{{5}};
+{{6}} is the meeting place: «غرفة الأكاديمية: <classroom> · وزر «Google Meet» رابط احتياطي» on a platform lesson
+whose classroom is named, else «عبر زر «Google Meet» أدناه». Buttons: «Google Meet» `https://api.ayatalbayan.com/meet/{{1}}`
+and «تقرير الحلقة» as v3. `GET <API>/meet/:token`: a pair token of context `teacher-meet|` (a `/join` token never
+verifies), the lesson's end + 2 h, the lesson still the token's teacher's and not cancelled or moved, read now → 302
+to its stored link (`storedLink`: http(s), no credentials), else the same «invalid link» page; rate-limited as
+`/join`. Once approved, the same-day reminder and the new-student alert prefer it over v3 (`TEACHER_LESSON_KEYS`,
+newest first) for a lesson with a usable stored link; a lesson without one keeps v3. On a crm line it goes by its
+`crm_name`, else `meta_name`, as v3.
+
 ### Report flow: report_ready → session_report_pdf (owner 2026-11-05)
 
 `report_ready` goes as the WABA's approved `session_report_pdf` (ar, Utility) on the notifications line, the same
