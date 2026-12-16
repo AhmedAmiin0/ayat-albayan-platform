@@ -88,6 +88,7 @@ test('pick the package → the API’s price → a day on the date dialog → «
         startsOn: '2026-10-03',
         notes: null,
         clientRequestId: expect.any(String),
+        expectedPrice: 180,
       },
     ],
   ]);

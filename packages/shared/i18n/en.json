@@ -2641,7 +2641,8 @@
     "country": "Pricing country",
     "guardianCountry": "Guardian's country",
     "mobile": {
-      "offline": "The connection dropped before we got a reply, so we're not sure the subscription was saved. Try again when you're back online; we'll check first so it isn't saved twice."
+      "offline": "The connection dropped before we got a reply, so we're not sure the subscription was saved. Try again when you're back online; we'll check first so it isn't saved twice.",
+      "priceChanged": "This package's price changed after new prices were published; it is now {price}. Check it, then tap «Create the subscription» again."
     },
     "customPrice": {
       "label": "Package price ({currency})",
@@ -3952,6 +3953,44 @@
     },
     "summary": {
       "noRates": "{count} lessons without a calculated rate"
+    }
+  },
+  "mobilePriceLists": {
+    "row": "Prices",
+    "title": "Prices",
+    "subtitle": "Each version is published once and never edited",
+    "versionN": "Version {n}",
+    "current": "Current",
+    "publishedOn": "Published on {date}",
+    "empty": "No price versions yet",
+    "openHint": "Shows this version's prices",
+    "pricesTitle": "Version {n} prices in SAR",
+    "newVersion": "New version",
+    "newTitle": "New price version",
+    "newHint": "Copied from the current version {n}. Change what you need, then publish.",
+    "note": "Note (optional)",
+    "notePlaceholder": "e.g. New year prices",
+    "publish": "Publish",
+    "publishing": "Publishing…",
+    "confirm": "Publish version {n}? Current students keep their prices until their plan is changed, and new students get this version's prices. A version cannot be edited or deleted once published.",
+    "confirmPublish": "Yes, publish",
+    "invalid": "Enter a whole SAR price above zero in every marked field",
+    "fieldInvalid": "A whole number above zero",
+    "unchanged": "No price differs from the current version",
+    "published": "Version {n} published",
+    "failed": "Could not publish, try again",
+    "plan": {
+      "title": "Price plan",
+      "pinned": "Student's version",
+      "current": "Current version",
+      "notPinned": "Not pinned yet",
+      "notPinnedHint": "The student is pinned to the current version with their first package",
+      "change": "Change plan",
+      "pick": "Pick a version",
+      "confirm": "Move the student to version {n}? Their next packages and renewals use its prices; packages already recorded do not change.",
+      "confirmButton": "Yes, change the plan",
+      "saved": "Student moved to version {n}",
+      "failed": "Could not change the plan, try again"
     }
   },
   "templates": {

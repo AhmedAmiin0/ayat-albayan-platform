@@ -1,5 +1,5 @@
 import type { StudentStatus } from '@ab/catalog';
-import { quote } from '@ab/money';
+import { quote, PRICE_TABLE_V1 } from '@ab/money';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { ApiError, t } from '@ab/mobile-kit';
 import { balanceOf, subscription } from '@/payments/fixtures';
@@ -41,7 +41,14 @@ test.each(['pending_renewal', 'expired'] as const)(
   '%s: «جدّد الاشتراك» opens the subscribe screen prefilled from the last package',
   async (status) => {
     const source = {
-      ...quote({ count: 14, duration: 60, country: 'AE', students: 1, discount: 10 }),
+      ...quote({
+        table: PRICE_TABLE_V1,
+        count: 14,
+        duration: 60,
+        country: 'AE',
+        students: 1,
+        discount: 10,
+      }),
       fx: null,
     };
     serve(

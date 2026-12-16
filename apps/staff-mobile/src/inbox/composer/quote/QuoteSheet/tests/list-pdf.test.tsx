@@ -1,4 +1,4 @@
-import { priceList } from '@ab/money';
+import { priceList, PRICE_TABLE_V1 } from '@ab/money';
 import { pricingRoutes } from '@ab/shared';
 import { useQuery } from '@tanstack/react-query';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
@@ -15,7 +15,10 @@ jest.mock('@ab/mobile-kit/lib/http/api', () => ({
 }));
 
 const PHONE = '+966501234567';
-const LIST = { ...priceList({ country: 'SA', students: 1, discount: 0 }), fx: null };
+const LIST = {
+  ...priceList({ table: PRICE_TABLE_V1, country: 'SA', students: 1, discount: 0 }),
+  fx: null,
+};
 const PDF = { path: 'out/u/r/price-list.pdf', url: 'https://files.test/p', filename: 'x.pdf' };
 const p = t.inbox.quote.pdf;
 const button = (name: string) => screen.getByRole('button', { name });
