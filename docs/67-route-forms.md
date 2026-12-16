@@ -332,7 +332,6 @@ Every form below still keeps the values the user types or picks in `useState`, `
 
 | File | Route | Kind |
 | --- | --- | --- |
-| `finance/subscriptions/create/CreateSubscriptionDialog/CreateSubscriptionDialog.tsx` | POST /subscriptions | pre-check: custom price parses |
 | `finance/subscriptions/cancel/CancelPackageDialog/use-cancel-package-dialog.ts` | POST /subscriptions/:id/cancel or the sales cancel route | plain |
 | `finance/subscriptions/start-date/EditStartDateDialog.tsx` | PATCH /subscriptions/:id/start-date | plain |
 | `finance/subscriptions/used-before/EditUsedBeforeDialog.tsx` | PATCH /subscriptions/:id/lessons-used-before | pre-check: at most the server's max |
@@ -533,7 +532,7 @@ Every form below still keeps the values the user types or picks in `useState`, `
 
 ### Later, needs its own plan
 
-These are in no area. Each spans several steps or screens, keeps drafts, is a lesson report or a message composer, edits a table of row drafts, or reads a route with no body.
+These are in no area. Each spans several steps or screens, keeps drafts, is a lesson report or a message composer, edits a table of row drafts, reads a route with no body, or needs a field kind the kits do not have yet.
 
 | App | File | Why |
 | --- | --- | --- |
@@ -556,6 +555,7 @@ These are in no area. Each spans several steps or screens, keeps drafts, is a le
 | staff-web | `platform/settings/values/hooks/use-values-controller.ts` | table of row drafts |
 | staff-web | `platform/integrations/IntegrationsForm/use-integrations-form.ts` | table of row drafts |
 | staff-web | `sales/sales/registration/RegistrationCheckDialog.tsx` | a GET lookup, no body |
+| staff-web | `finance/subscriptions/create/CreateSubscriptionDialog/CreateSubscriptionDialog.tsx` | search, then pick a student; its custom price and start day hooks are shared with the sales subscribe step |
 | staff-mobile | `booking/makeup/MakeupWizard.tsx` | several steps |
 | staff-mobile | `booking/trial/components/TrialWizard.tsx` | several steps |
 | staff-mobile | `trial-date/screens/TrialDateWizard.tsx` | several steps |

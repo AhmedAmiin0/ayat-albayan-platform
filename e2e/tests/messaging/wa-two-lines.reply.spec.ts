@@ -75,13 +75,15 @@ test.describe('two WhatsApp lines — replies and reads (R-MSG-01, R-MSG-02)', (
 
   test('chat first: a reply after a notifications inbound never leaves via it', async ({ asRole }) => {
     test.setTimeout(120_000);
-    const page = await asRole('admin');
-    const r = await replyAfter({ page, line: 'notifications' });
-    const refused = page.getByText(ar.inbox.error.session_closed).first();
-    await expect(refused).toBeVisible({ timeout: 20_000 });
+    const r = await replyAfter({ page: await asRole('admin'), line: 'notifications' });
+    const outbound = async () =>
+      (await messagesWithLine(r.phone)).filter((m) => m.direction === 'outbound' && m.body === r.reply);
+    // Held on the chat line until the family answers there (the reopen template asks them to).
+    await expect.poll(outbound, WAIT).toEqual([
+      expect.objectContaining({ line: 'chat', status: 'queued' }),
+    ]);
     expect(await textsTo(NOTIF_PN, r.digits)).toHaveLength(0);
     expect(await textsTo(CHAT_PN, r.digits)).toHaveLength(0);
-    expect((await messagesWithLine(r.phone)).filter((m) => m.direction === 'outbound')).toEqual([]);
   });
 
   test('chat, then a reminder tap on notifications a minute later: the reply still leaves via chat', async ({ asRole }) => {

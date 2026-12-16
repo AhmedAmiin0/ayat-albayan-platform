@@ -1,10 +1,13 @@
-import { DEFAULT_DURATION, PRICING_DURATIONS, type PackageId } from '@ab/money';
+import { durationAfterSwitch, durationsOf, type PackageId } from '@ab/money';
 import { t } from '@ab/web-kit';
+import type { Selection } from '@/features/finance/pricing/api';
 
-export const DURATION_OPTIONS = PRICING_DURATIONS.map((d) => ({
-  value: String(d),
-  label: t.pricing.durations[d],
-}));
+type Pkg = Selection['pkg'];
+
+/** The lengths a package is sold at: weekly alone has 90 minutes. */
+export const durationOptions = (pkg: Pkg) =>
+  durationsOf(pkg).map((d) => ({ value: String(d), label: t.pricing.durations[d] }));
+
 /** The site's frequency order: once a week up to every day. */
 const FREQUENCY_ORDER: readonly PackageId[] = [
   'weekly',
@@ -19,6 +22,8 @@ export const PACKAGE_OPTIONS = [
   { value: 'custom' as const, label: t.pricing.customLabel },
 ];
 
-export function durationOf(value: string) {
-  return PRICING_DURATIONS.find((d) => String(d) === value) ?? DEFAULT_DURATION;
-}
+/** A new package, with a length it is sold at: weekly opens on 90 (docs/08 §2). */
+export const packagePatch = (pkg: Pkg, duration: Selection['duration']) => ({
+  pkg,
+  duration: durationAfterSwitch({ to: pkg, duration }),
+});

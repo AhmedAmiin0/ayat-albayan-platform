@@ -68,14 +68,31 @@ describe('PricingPage (docs/08)', () => {
     });
   });
 
-  it('hides the duration for the weekly package and says it is a fixed 90 minutes', async () => {
+  it('weekly offers 90 minutes too, opens on it at 145, and is priced at the length picked', async () => {
     renderPage();
     pick(t.pricing.steps.frequency, t.pricing.frequencies.weekly);
-    expect(screen.queryByRole('group', { name: t.pricing.steps.duration })).toBeNull();
-    expect(screen.getByText(t.pricing.fixedDuration)).toBeTruthy();
-    expect(
-      await screen.findByRole('heading', { level: 3, name: t.pricing.packages.weekly.name }),
-    ).toBeTruthy();
+    const lengths = within(screen.getByRole('group', { name: t.pricing.steps.duration }));
+    const ninety = lengths.getByRole('button', { name: t.pricing.durations['90'] });
+    expect(lengths.getAllByRole('button')).toHaveLength(4);
+    expect(ninety.getAttribute('aria-pressed')).toBe('true');
+    await waitFor(async () => expect((await price()).textContent).toContain('145 ر.س'));
+    pick(t.pricing.steps.duration, t.pricing.durations['45']);
+    await waitFor(() => expect(mockApi.reads()).toContainEqual({
+      method: 'GET',
+      path: '/pricing/quote?country=SA&duration=45&tier=weekly&students=1&discount=0',
+    }));
+  });
+
+  it('leaving weekly at 90 minutes opens the next package on 45, which has no 90', async () => {
+    renderPage();
+    pick(t.pricing.steps.frequency, t.pricing.frequencies.weekly);
+    pick(t.pricing.steps.frequency, t.pricing.frequencies.premium);
+    const lengths = within(screen.getByRole('group', { name: t.pricing.steps.duration }));
+    expect(lengths.queryByRole('button', { name: t.pricing.durations['90'] })).toBeNull();
+    await waitFor(() => expect(mockApi.reads()).toContainEqual({
+      method: 'GET',
+      path: '/pricing/quote?country=SA&duration=45&tier=premium&students=1&discount=0',
+    }));
   });
 
   it('asks for a custom count with the stepper', async () => {
@@ -100,10 +117,12 @@ describe('PricingPage (docs/08)', () => {
     expect(await screen.findByText(t.pricing.afterDiscount)).toBeTruthy();
   });
 
-  it('lists every plan for the country and duration', async () => {
+  it('lists every plan for the country and duration, then weekly at 90', async () => {
     renderPage('prices');
     const table = await screen.findByRole('table');
-    expect(within(table).getAllByRole('row')).toHaveLength(7);
+    // A header row, the six packages at 45 minutes, and weekly again at 90.
+    expect(within(table).getAllByRole('row')).toHaveLength(8);
+    expect(within(table).getAllByText(t.pricing.packages.weekly.name)).toHaveLength(2);
     expect(within(table).getByText(t.pricing.packages.premium.name)).toBeTruthy();
   });
 });

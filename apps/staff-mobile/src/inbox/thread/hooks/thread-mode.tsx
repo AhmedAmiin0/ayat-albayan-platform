@@ -31,9 +31,24 @@ export function threadBase(mode: ThreadMode): string {
   return mode.kind === 'teacher' ? '/teacher/chats' : '/inbox';
 }
 
-/** This mode's route of a thread (the + travels encoded, as in threadHref). */
-export function threadLink(phone: string, mode: ThreadMode): string {
-  return mode.kind === 'teacher' ? `/teacher/chats/${encodeURIComponent(phone)}` : threadHref(phone);
+/**
+ * This mode's route of a thread (the + travels encoded, as in threadHref). A teacher's key is the
+ * chat's opaque ref, never a number (docs/71 §2).
+ */
+export function threadLink(key: string, mode: ThreadMode): string {
+  return mode.kind === 'teacher' ? `/teacher/chats/${encodeURIComponent(key)}` : threadHref(key);
+}
+
+/** The chat route's params: app/(teacher-chat)/…/[ref], every other tree's …/[phone]. */
+interface ThreadParams {
+  phone?: string;
+  ref?: string;
+}
+
+/** The thread key a chat route carries in this mode ('' when it carries none). */
+export function threadParam(params: ThreadParams, mode: ThreadMode): string {
+  const key = mode.kind === 'teacher' ? params.ref : params.phone;
+  return key ?? '';
 }
 
 /** The teacher's own chat with the academy: she reads it, the academy answers it (R-MSG-05). */

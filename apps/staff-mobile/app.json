@@ -25,6 +25,32 @@
         "android.permission.FOREGROUND_SERVICE",
         "android.permission.READ_MEDIA_IMAGES"
       ],
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "https",
+              "host": "app.ayatalbayan.com",
+              "pathPrefix": "/teacher-report/"
+            }
+          ],
+          "category": ["BROWSABLE", "DEFAULT"]
+        },
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "https",
+              "host": "api.ayatalbayan.com",
+              "pathPrefix": "/join/"
+            }
+          ],
+          "category": ["BROWSABLE", "DEFAULT"]
+        }
+      ],
       "adaptiveIcon": {
         "backgroundColor": "#FDF8F0",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -59,6 +85,7 @@
         }
       ],
       "expo-video",
+      "expo-web-browser",
       [
         "expo-sharing",
         {

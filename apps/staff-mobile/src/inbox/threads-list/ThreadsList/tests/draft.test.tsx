@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import { fireEvent, screen, within } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 import { t, palette } from '@ab/mobile-kit';
@@ -20,7 +21,10 @@ jest.mock('expo-router', () => ({
   useLocalSearchParams: () => ({ phone: '+966552147730' }),
 }));
 
-const OPEN = { ...thread, last_inbound_at: new Date(Date.now() - 5 * 60_000).toISOString() };
+const OPEN = {
+  ...thread,
+  last_inbound_at: new Date(currentServerNow().getTime() - 5 * 60_000).toISOString(),
+};
 const NAME = thread.display_name ?? '';
 const DRAFT = 'السعر الشهري للباقة';
 const box = () => screen.getByLabelText(t.inbox.composer.placeholder);

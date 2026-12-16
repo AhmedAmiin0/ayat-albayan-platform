@@ -6,6 +6,7 @@ import {
   isWaAuthError,
   isWaAuthFailure,
   MAX_SEND_ATTEMPTS,
+  retryAt,
   SESSION_WINDOW_MS,
   sessionWindowOpen,
   waIdToE164,
@@ -61,8 +62,19 @@ describe('backoff and retry (R-MSG-02, rule 8)', () => {
     expect(backoff(attempt)).toBe(ms);
   });
 
-  it('three tries per message', () => {
-    expect(MAX_SEND_ATTEMPTS).toBe(3);
+  it('six tries per message: 1 + 5 + 25 + 60 + 60 min of backoff outlast a Meta outage', () => {
+    expect(MAX_SEND_ATTEMPTS).toBe(6);
+    const waited = [1, 2, 3, 4, 5].reduce((sum, attempt) => sum + backoff(attempt), 0);
+    expect(waited).toBe(151 * 60_000);
+  });
+
+  it('retryAt: after the backoff while tries are left, never at or after the expiry', () => {
+    const now = new Date('2026-12-14T05:00:00Z');
+    const until = '2026-12-14T06:00:00+00:00';
+    expect(retryAt({ attempts: 3, now, until })).toBe('2026-12-14T05:25:00.000Z');
+    expect(retryAt({ attempts: 4, now, until })).toBeNull();
+    expect(retryAt({ attempts: 4, now, until: null })).toBe('2026-12-14T06:00:00.000Z');
+    expect(retryAt({ attempts: MAX_SEND_ATTEMPTS, now })).toBeNull();
   });
 
   it.each([

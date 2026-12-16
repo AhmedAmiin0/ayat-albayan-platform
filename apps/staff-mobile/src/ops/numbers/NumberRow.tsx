@@ -4,8 +4,12 @@ import { Note } from '@/core/ui/feedback/Note';
 import { ListRow, StatusChip } from '@ab/mobile-kit';
 import { checkedLine, driverLine, healthChip, numberSubtitle, stateChips } from './numbers-words';
 import { useClockCycle, useViewerTz } from '@/core/lib/clock';
+import { NumberAppPicker } from '@/ops/meta-apps';
 
-/** One number, read-only: label, role, phone, state chips, driver, last check; health last. */
+/**
+ * One number: label, role, phone, state chips, driver, last check, the Facebook settings it reads
+ * (picked by numbers.manage holders, docs/71 part 1); health last. The rest is edited on the web.
+ */
 export function NumberRow({ number }: { number: NumberView }) {
   const cycle = useClockCycle();
   const tz = useViewerTz();
@@ -22,6 +26,7 @@ export function NumberRow({ number }: { number: NumberView }) {
           ))}
           <Note>{driverLine(number)}</Note>
           {checked ? <Note>{checked}</Note> : null}
+          <NumberAppPicker number={number} />
         </View>
       }
       trailing={health ? <StatusChip {...health} size="sm" /> : undefined}

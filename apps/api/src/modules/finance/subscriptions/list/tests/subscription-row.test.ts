@@ -10,7 +10,7 @@ const input: SubscriptionCreate = {
   studentId: '5a000000-0000-4000-8000-000000000001',
   startsOn: '2026-10-01',
   clientRequestId: '7d1c6a52-3b7e-4f0e-9a51-2f7c3e9b8a10',
-  pricing: { tier: 'weekly', duration: 45, discount: 0 },
+  pricing: { tier: 'weekly', duration: 90, discount: 0 },
 };
 /** A stored SAR→USD rate from the provider (6 decimals, as open.er-api.com publishes it). */
 const USD_RATE: FxRate = {
@@ -34,9 +34,16 @@ describe('subscription FX snapshot (docs/08 §1, §4; R-SUB-01)', () => {
   it('a non-site country is priced in USD and keeps the SAR→USD rate that priced it', async () => {
     const { row, fx } = await rowFor('EG');
     expect(fx.rateSarTo).toHaveBeenCalledWith('USD');
-    // weekly, 4 × 45 min: SAR 145 × 0.266667 → $39 (ceil)
-    expect(row).toMatchObject({ currency: 'USD', price: 39, fx_rate: 0.266667, fx_date: '2026-10-02T00:00:01Z' });
+    // weekly, 4 × 90 min: SAR 145 × 0.266667 → $39 (ceil)
+    expect(row).toMatchObject({ currency: 'USD', price: 39, duration: 90, fx_rate: 0.266667, fx_date: '2026-10-02T00:00:01Z' });
     expect(row.price_source).toMatchObject({ currency: 'USD', fx: USD_RATE });
+  });
+
+  it('weekly is stored at the length chosen, priced for it', async () => {
+    const pricing = new PricingService({ rateSarTo: vi.fn() } as unknown as FxService);
+    const short: SubscriptionCreate = { ...input, pricing: { tier: 'weekly', duration: 45, discount: 0 } };
+    const quote = await pricing.quote(quoteQueryFor(short.pricing, 'SA'));
+    expect(subscriptionRow(short, quote, ACTOR)).toMatchObject({ package: '4', duration: 45, price: 60 });
   });
 
   it('the peg fallback (no rate ever stored) is snapshotted too, with no provider date', async () => {

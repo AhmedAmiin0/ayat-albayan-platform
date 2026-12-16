@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import { renderHook } from '@testing-library/react-native';
 
 import { createTestQueryClient, queryWrapper } from '@/test/query';
@@ -15,7 +16,14 @@ jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 
 const sections = (q: string) =>
   renderHook(
-    () => useSearchSections({ q, mode: { kind: 'admin' }, base: '', now: new Date(), chats: 1 }),
+    () =>
+      useSearchSections({
+        q,
+        mode: { kind: 'admin' },
+        base: '',
+        now: currentServerNow(),
+        chats: 1,
+      }),
     { wrapper: queryWrapper(createTestQueryClient()) },
   );
 

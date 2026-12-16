@@ -53,3 +53,8 @@ test('a chat send gets 30 s; the admin batch writes get the slow deadline', () =
   const normal = ['/lessons/l1/join-link/url', '/messaging/templates/k/line', '/admin/numbers/n1'];
   expect(normal.map(sendTimeoutFor)).toEqual(Array<number>(3).fill(SEND_TIMEOUT_MS));
 });
+
+test('the price list PDF waits as long as a render: the API starts its browser for each list', () => {
+  expect(sendTimeoutFor('/pricing/list-pdf')).toBe(SLOW_SEND_TIMEOUT_MS);
+  expect(sendTimeoutFor('/pricing/list')).toBe(SEND_TIMEOUT_MS);
+});

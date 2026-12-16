@@ -34,6 +34,7 @@ function setup(lesson: JoinLesson | null, secret: string | null = SECRET) {
     {
       secret,
     },
+    { idByProfile: vi.fn(async () => null) },
   );
 }
 

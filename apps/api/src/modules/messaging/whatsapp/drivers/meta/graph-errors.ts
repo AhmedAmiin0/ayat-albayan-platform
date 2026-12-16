@@ -1,3 +1,4 @@
+import { WA_ERROR } from '@ab/catalog';
 import { isWaAuthError } from '@ab/shared';
 import { z } from 'zod';
 import type { ErrorTable } from '@/common/infra/http/errors';
@@ -35,7 +36,7 @@ function fromMeta(e: MetaError, status: number): WaError {
 }
 
 /** Meta's `{ error: { code, message, error_data.details } }`; anything else keeps code null. */
-export function waErrorFrom(f: HttpFailure): WaError {
+function waErrorFrom(f: HttpFailure): WaError {
   const { status, body, text } = statusOf(f);
   const meta = metaErrorSchema.safeParse(body);
   if (meta.success) return fromMeta(meta.data.error, status);
@@ -44,25 +45,74 @@ export function waErrorFrom(f: HttpFailure): WaError {
 }
 
 const KEY_REFUSED = new Set([401, 403]);
+const PAYMENT_REQUIRED = 402;
+
+/** Kapso's own 402 body when the project balance is empty (not Meta's error shape). */
+const kapsoUnpaidSchema = z.object({
+  error: z.string(),
+  code: z.enum(['insufficient_credits', 'service_credits_exhausted']),
+});
+
+/** A keyed Kapso call keeps Meta's error body or Kapso's own empty-balance body. */
+export const kapsoErrorSchema = z.union([metaErrorSchema, kapsoUnpaidSchema]);
+
+interface DriverCase {
+  env: GraphEnv;
+  error: WaError;
+  body: unknown;
+}
 
 /** Kapso's own refusal: 401 / 403, no Meta auth code, and no Meta code that differs from it. */
-function kapsoRefused(env: GraphEnv, info: WaError['info']): boolean {
+function kapsoRefused({ env, error: { info } }: DriverCase): boolean {
   const kapsoKey = env.provider === 'kapso' && KEY_REFUSED.has(info.status);
   const ownCode = info.code === null || info.code === info.status;
   return kapsoKey && ownCode && !isWaAuthError(info.code);
 }
 
+/** Kapso's 402 for an empty balance; its other 402 codes are not a payment hold. */
+const kapsoUnpaid = ({ env, error, body }: DriverCase): boolean =>
+  env.provider === 'kapso' &&
+  error.info.status === PAYMENT_REQUIRED &&
+  kapsoUnpaidSchema.safeParse(body).success;
+
 /**
  * Kapso refusing its project key (HTTP 401 / 403 with no Meta code of its own) is a broken
  * credential: tagged `credential: 'kapso'` (never Meta's 190, whose words point at Business
  * Manager), so the sender holds the line's queue instead of failing every row and the admin is
- * told to fix KAPSO_API_KEY. Meta's own errors pass through unchanged.
+ * told to fix KAPSO_API_KEY.
  */
-export function byDriver(env: GraphEnv, error: WaError): WaError {
-  if (!kapsoRefused(env, error.info)) return error;
+function refusedKey({ error }: DriverCase): WaError {
   const info = { ...error.info, credential: 'kapso' as const };
   return new WaError(`Kapso refused the API key: ${error.message}`, info);
 }
+
+/**
+ * An empty Kapso balance is the account, like Meta's 131042: mapped to it so the payment hold keeps
+ * the row queued with the try uncounted and it sends once the balance is topped up, instead of
+ * burning every retry on a code-null error that the admin's Retry would only repeat.
+ */
+function unpaidBalance({ error, body }: DriverCase): WaError {
+  const said = kapsoUnpaidSchema.safeParse(body).data?.error ?? '';
+  const message = `Kapso balance has no credits left: ${said}`;
+  return new WaError(message, { ...error.info, code: WA_ERROR.paymentIssue });
+}
+
+/** First match wins; Meta's own errors and every other Kapso answer pass through unchanged. */
+const DRIVER_RULES: readonly [(c: DriverCase) => boolean, (c: DriverCase) => WaError][] = [
+  [kapsoUnpaid, unpaidBalance],
+  [kapsoRefused, refusedKey],
+];
+
+/** body: the failure's parsed body, for the driver's own error shapes. */
+export function byDriver(env: GraphEnv, error: WaError, body: unknown = null): WaError {
+  const c = { env, error, body };
+  const rule = DRIVER_RULES.find(([when]) => when(c));
+  return rule ? rule[1](c) : error;
+}
+
+/** A keyed call's status failure, rewritten by the line's driver (byDriver). */
+export const driverError = (env: GraphEnv, f: HttpFailure): WaError =>
+  byDriver(env, waErrorFrom(f), statusOf(f).body);
 
 /** The zod issues of a 2xx body that is not what the call expects, capped at 300 chars. */
 const issuesOf = (f: HttpFailure): string => {

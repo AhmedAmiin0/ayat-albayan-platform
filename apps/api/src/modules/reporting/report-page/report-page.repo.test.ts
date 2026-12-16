@@ -48,6 +48,13 @@ describe('ReportPageRepo.facts: what the PDF download name needs', () => {
     expect(lessonSelect?.args[0]).toContain('rule:schedule_rules(package)');
   });
 
+  it("never reads the teacher's phone: the page has no use for it", async () => {
+    const { db, calls } = fakeDb(tables());
+    await new ReportPageRepo(db).facts(row);
+    const teacherSelect = calls.find((c) => c.table === 'teachers' && c.method === 'select');
+    expect(teacherSelect?.args[0]).toBe('id, display_name_ar, profile_id');
+  });
+
   it('a failed package read throws', async () => {
     const { db } = fakeDb({ ...tables(), subscriptions: [{ error: PG_ERRORS.other }] });
     await expect(new ReportPageRepo(db).facts(row)).rejects.toThrow();

@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Cartouche, PageHead, Tabs, t } from '@ab/web-kit';
+import { Cartouche, PageHead, TabPanel, Tabs, t } from '@ab/web-kit';
 import { assistantsQuery } from './api';
 import { AssistantsList } from './AssistantsList';
 import { CommissionLedger } from './commissions/CommissionLedger';
@@ -13,6 +13,7 @@ const TABS: { value: Tab; label: string }[] = [
   { value: 'commissions', label: t.assistants.tabs.commissions },
   { value: 'statements', label: t.assistants.tabs.statements },
 ];
+const TABS_ID = 'assistants';
 
 /** /admin/assistants (R-ASST-05): the assistants and their terms, the commission ledger, the monthly statements. */
 export function AssistantsPage() {
@@ -24,12 +25,18 @@ export function AssistantsPage() {
       <PageHead className="mb-3.5">
         <Cartouche>{t.assistants.title}</Cartouche>
       </PageHead>
-      <Tabs label={t.assistants.tabs.label} tabs={TABS} value={tab} onChange={setTab} />
-      <div role="tabpanel" aria-label={TABS.find((x) => x.value === tab)?.label} className="pt-4">
+      <Tabs
+        label={t.assistants.tabs.label}
+        tabs={TABS}
+        value={tab}
+        onChange={setTab}
+        idPrefix={TABS_ID}
+      />
+      <TabPanel idPrefix={TABS_ID} value={tab}>
         {tab === 'list' && <AssistantsList />}
         {tab === 'commissions' && <CommissionLedger assistants={assistants} canWrite={can.write} />}
         {tab === 'statements' && <StatementsPanel assistants={assistants} can={can} />}
-      </div>
+      </TabPanel>
     </>
   );
 }

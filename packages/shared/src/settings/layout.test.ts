@@ -82,6 +82,8 @@ const LEGACY_PAGE_ORDER = [
   'teacher_feedback_enabled',
   'teacher_internal_meetings_enabled',
   'teacher_scheduled_meetings_enabled',
+  'teacher_student_chat_mode',
+  'teacher_chat_number_id',
   'maintenance_mode',
   'sales_auto_assign',
   'sales_require_assignee',

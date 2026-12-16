@@ -51,6 +51,16 @@ export function courseOpensOn(
   return opens > today ? opens : today;
 }
 
-/** Continue on the same days only when the previous course had the new plan's days a week. */
+/**
+ * Whether `days` weekdays may book a course of `perWeek` (courseDaysPerWeek): one up to the plan's
+ * days a week; fewer days keep the lesson count and run over more weeks. A custom count the admin
+ * books (perWeek null) takes any days, one at least.
+ */
+export const courseDaysFit = (perWeek: number | null, days: number): boolean =>
+  days >= 1 && days <= (perWeek ?? Number.POSITIVE_INFINITY);
+
+/** Continue on the same days only when the previous course's days fit the new plan. */
 export const continueFits = (view: Pick<SalesCourseView, 'previous' | 'perWeek'>): boolean =>
-  !!view.previous && view.perWeek !== null && view.previous.days.length === view.perWeek;
+  !!view.previous &&
+  view.perWeek !== null &&
+  courseDaysFit(view.perWeek, view.previous.days.length);

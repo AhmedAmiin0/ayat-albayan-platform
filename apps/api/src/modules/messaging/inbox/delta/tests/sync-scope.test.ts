@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { syncScope, visibleTo } from '@/modules/messaging/inbox/delta/sync-scope';
 
@@ -26,14 +27,32 @@ describe('sync scope', () => {
   });
 
   it('the key: per role, order-free, moves with phones and own numbers, carries no phone', () => {
-    const a = syncScope(teacher(['+966500000002', '+966500000001']), new Set());
-    const b = syncScope(teacher(['+966500000001', '+966500000002']), new Set());
+    const a = syncScope(teacher(['+966500000002', '+966500000001']), new Set(), null);
+    const b = syncScope(teacher(['+966500000001', '+966500000002']), new Set(), null);
     expect(a).toEqual(b);
     expect(a.phones).toEqual(['+966500000001', '+966500000002']);
-    expect(syncScope(teacher(['+966500000001']), new Set()).key).not.toBe(a.key);
-    const admin = syncScope({ kind: 'admin' }, new Set(['+966500000009']));
+    expect(syncScope(teacher(['+966500000001']), new Set(), null).key).not.toBe(a.key);
+    const admin = syncScope({ kind: 'admin' }, new Set(['+966500000009']), null);
     expect(admin).toMatchObject({ phones: null, hide: ['+966500000009'] });
-    expect(admin.key).not.toBe(syncScope({ kind: 'sales' }, new Set(['+966500000009'])).key);
+    expect(admin.key).not.toBe(syncScope({ kind: 'sales' }, new Set(['+966500000009']), null).key);
     expect(admin.key).not.toContain('966');
+  });
+
+  it('a teacher key: r1 format, moves with the ref secret mark (the phone store wipes)', () => {
+    const phones = ['+966500000001'];
+    const a = syncScope(teacher(phones), new Set(), 'markAAAA');
+    expect(a.key).toMatch(/^teacher:r1:[0-9a-f]{16}$/);
+    expect(syncScope(teacher(phones), new Set(), 'markBBBB').key).not.toBe(a.key);
+    const before = createHash('sha256')
+      .update(JSON.stringify({ phones, hide: [] }))
+      .digest('hex');
+    expect(a.key).not.toBe(`teacher:${before.slice(0, 16)}`);
+  });
+
+  it('staff keys ignore the mark', () => {
+    const own = new Set<string>();
+    expect(syncScope({ kind: 'admin' }, own, 'markAAAA').key).toBe(
+      syncScope({ kind: 'admin' }, own, 'markBBBB').key,
+    );
   });
 });

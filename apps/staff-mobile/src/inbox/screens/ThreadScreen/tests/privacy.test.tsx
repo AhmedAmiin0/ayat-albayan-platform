@@ -16,8 +16,10 @@ jest.mock('@ab/mobile-kit/lib/http/api', () => ({
 jest.mock('expo-router', () => ({
   useFocusEffect: jest.fn(),
   router: { back: jest.fn(), canGoBack: () => false, replace: jest.fn(), push: jest.fn() },
-  useLocalSearchParams: () => ({ phone: '+966552147730' }),
+  useLocalSearchParams: () => ({ phone: '+966552147730', ref: mockRef }),
 }));
+// docs/71 §2: a teacher's chats are keyed by an opaque ref where the number used to be.
+const mockRef = `t_${'Q'.repeat(43)}`;
 
 const family = {
   ...thread,
@@ -28,7 +30,8 @@ const family = {
 };
 
 function render(teacher: boolean, name: string | null) {
-  const body = detail([inbound], { thread: { ...family, display_name: name } });
+  const key = teacher ? { phone_e164: mockRef } : {};
+  const body = detail([inbound], { thread: { ...family, ...key, display_name: name } });
   mockApi.onRead(async ({ path: p }) => (p.startsWith('/threads') ? body : { open: true }));
   const mode = teacher
     ? ({ kind: 'teacher', teacherId: 't-abrar' } as const)
@@ -52,10 +55,10 @@ test('teacher: header, bubbles and composer of a named thread have no digits of 
   for (const s of SHOWN) expect(readable()).not.toContain(s);
 });
 
-test('teacher: an unnamed thread is titled by who it is', async () => {
+test('teacher: an unnamed thread is titled by who it is, never by its ref', async () => {
   await render(true, null);
   await screen.findAllByText(t.inbox.kind.guardian);
-  for (const s of SHOWN) expect(readable()).not.toContain(s);
+  for (const s of [...SHOWN, mockRef, 'Q'.repeat(8)]) expect(readable()).not.toContain(s);
 });
 
 test('admin: an unnamed thread still shows the number as its title', async () => {

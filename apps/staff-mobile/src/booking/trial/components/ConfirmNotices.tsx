@@ -12,14 +12,19 @@ interface FailureNoticeProps {
   onSubmit: (choice?: StudentChoice) => void;
   onChangeSlot: () => void;
   onChangeInvoice: () => void;
+  /** Other families' children join the child on file only: no «new student» while any is added. */
+  grouped?: boolean;
 }
 
 /** What went wrong, with its way out: another slot or invoice, the child on file, or the message. */
-export function FailureNotice({ failure, busy, onSubmit, ...go }: FailureNoticeProps) {
+export function FailureNotice({ failure, busy, onSubmit, grouped, ...go }: FailureNoticeProps) {
   if (failure.kind === 'conflict') {
     return <ConflictNotice lines={failure.lines} onChangeSlot={go.onChangeSlot} />;
   }
-  if (failure.kind === 'error') return <ErrorLine message={failure.text} />;
+  // Another family's refused file is replaced beside its receipt in the group panel.
+  if (failure.kind === 'error' || failure.kind === 'familyInvoice') {
+    return <ErrorLine message={failure.text} />;
+  }
   if (failure.kind === 'invoice') {
     return (
       <View style={{ gap: 6 }}>
@@ -33,7 +38,7 @@ export function FailureNotice({ failure, busy, onSubmit, ...go }: FailureNoticeP
       candidates={failure.candidates}
       busy={busy}
       onUse={(existingId) => onSubmit({ existingId })}
-      onNew={() => onSubmit({ force: true })}
+      onNew={grouped === true ? null : () => onSubmit({ force: true })}
     />
   );
 }

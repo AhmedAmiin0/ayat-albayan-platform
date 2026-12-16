@@ -5,6 +5,7 @@ import type { BookingInvoices } from '@/modules/teaching/booking/invoice/booking
 import type { BookingRepo } from '@/modules/teaching/booking/core/booking.repo';
 import { BookingService } from '@/modules/teaching/booking/core/booking.service';
 import { BookingWriter } from '@/modules/teaching/booking/core/booking.writer';
+import { noFamilies } from '@/modules/teaching/booking/invoice/family/family-invoices.fakes';
 import type { SalesBookingScope } from '@/modules/teaching/booking/sales/booking/sales-booking.ownership';
 import type { SalesCourse } from '@/modules/teaching/booking/sales/course/sales-course.service';
 import { SalesBookingService } from '@/modules/teaching/booking/sales/booking/sales-booking.service';
@@ -18,7 +19,8 @@ function setup() {
   deps.queries.createBooking.mockResolvedValue(RESULT);
   const fake = fakeTeacherAlert({ lessons: [{ id: 'L1', starts_at: RESULT.lessons[0]?.starts_at ?? '', teacher: TEACHER }] });
   const invoices = { resolve: vi.fn().mockResolvedValue(null) } as unknown as BookingInvoices;
-  const writer = new BookingWriter(deps.queries as unknown as BookingRepo, invoices, fake.after);
+  const queries = deps.queries as unknown as BookingRepo;
+  const writer = new BookingWriter(queries, invoices, fake.after, noFamilies());
   const booking = new BookingService(deps.planner, writer, deps.queries as unknown as BookingRepo);
   return { ...fake, booking, bookingQueries: deps.queries };
 }

@@ -6,6 +6,7 @@ import {
   type PdfContact,
   sequenceNo,
 } from '@/modules/reporting/report-pdf/render/pdf-model';
+import type { PdfFile } from '@/modules/reporting/report-pdf/render/pdf-files.types';
 import type { ReportSource } from '@/modules/reporting/report-pdf/report-pdf.source';
 
 /**
@@ -32,6 +33,8 @@ export interface FamilyModel {
   progress: JuzProgress | null;
   generatedAt: Date;
   contact?: PdfContact;
+  /** As the v1 report: linked through the report page. */
+  files?: PdfFile[];
 }
 
 /** DB rows → the v2 family report. Throws on a report without attendance or without its v2 reads. */

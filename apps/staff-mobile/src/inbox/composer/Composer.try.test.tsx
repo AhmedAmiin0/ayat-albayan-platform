@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import type { TemplateView } from '@ab/shared';
 import { screen } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
@@ -19,7 +20,7 @@ jest.mock('expo-router', () => ({
   useLocalSearchParams: () => ({ phone: '+966552147730' }),
 }));
 
-const threeDaysAgo = new Date(Date.now() - 3 * 24 * 3_600_000).toISOString();
+const threeDaysAgo = new Date(currentServerNow().getTime() - 3 * 24 * 3_600_000).toISOString();
 const CLOSED = { ...thread, last_inbound_at: threeDaysAgo, session_open: false };
 const GATE = { open: true, reason: null, queued: 0 };
 const WELCOME: TemplateView = {
@@ -78,6 +79,6 @@ test('no template allowed at all: the help line, no button', async () => {
 });
 
 test('an open window: no bar', async () => {
-  await open({ ...thread, last_inbound_at: new Date().toISOString(), session_open: true });
+  await open({ ...thread, last_inbound_at: currentServerNow().toISOString(), session_open: true });
   expect(screen.queryByTestId('reopen-bar')).toBeNull();
 });

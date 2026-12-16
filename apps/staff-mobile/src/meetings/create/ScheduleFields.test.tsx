@@ -1,4 +1,4 @@
-import { learnServerTime } from '@ab/client-core';
+import { deviceNowMs, learnServerTime } from '@ab/client-core';
 import { render, screen } from '@testing-library/react-native';
 import { dayChipLabel } from '@/meetings/invite/invite-text';
 import { ScheduleFields } from './ScheduleFields';
@@ -10,12 +10,12 @@ const slot = { date: '2026-10-05', hour: 17, minute: 0, durationMin: 60 };
 
 beforeEach(() => jest.useFakeTimers({ now: DEVICE, advanceTimers: true }));
 afterEach(() => {
-  learnServerTime(DEVICE.toUTCString(), Date.now());
+  learnServerTime(DEVICE.toUTCString(), deviceNowMs());
   jest.useRealTimers();
 });
 
 test('the 14 day chips run from the server day, not the device day', async () => {
-  learnServerTime(SERVER.toUTCString(), Date.now());
+  learnServerTime(SERVER.toUTCString(), deviceNowMs());
   await render(<ScheduleFields slot={slot} onChange={jest.fn()} tz={TZ} />);
   expect(screen.getByText(dayChipLabel('2026-10-18', false))).toBeTruthy();
   expect(screen.queryByText(dayChipLabel('2026-10-04', false))).toBeNull();

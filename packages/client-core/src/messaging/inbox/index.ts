@@ -80,7 +80,12 @@ export {
   type MessageReactionCalls,
   type ReactionInput,
 } from './reaction-calls';
-export { messageStatusCalls, type MessageStatusCalls } from './message-status';
+export {
+  messageStatusCalls,
+  retryRefusalText,
+  type MessageStatusCalls,
+  type RetryTexts,
+} from './message-status';
 export {
   threadSendCalls,
   type TemplateSendInput,

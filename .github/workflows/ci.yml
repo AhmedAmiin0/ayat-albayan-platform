@@ -366,6 +366,11 @@ jobs:
         run: |
           node tools/scripts/ci-checks/lint/oxlint/run.mjs --prune > /dev/null 2>&1 || true
           git --no-pager diff -- '*oxlint-suppressions.json'
+      # One vertical scroll area per staff view (docs/66 §1): a scroller outside the listed exceptions, a
+      # paneScroll or railThread import, or two fill lists in one view fails. No baseline.
+      - name: Scroll areas (guard:scroll)
+        if: matrix.task == 'lint'
+        run: pnpm guard:scroll
 
   # Refactor guards (docs/27 §4). Folder cap: an error since Wave F (a new crowded folder, an allow-listed one
   # that grew, a stale allow-list entry). Pure-move check: for move PRs (refactor/* and cloud/refactor-* heads

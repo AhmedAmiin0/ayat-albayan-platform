@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import type { LessonView } from '@ab/schedule';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
@@ -26,7 +27,7 @@ vi.mock('@tanstack/react-router', () => ({
   }) => <a href={`${to}?${new URLSearchParams(search)}`}>{children}</a>,
 }));
 
-const recently = () => new Date(Date.now() - 2 * 86_400_000).toISOString();
+const recently = () => new Date(currentServerNow().getTime() - 2 * 86_400_000).toISOString();
 const BOOKED = { lesson_id: 'm-1', starts_at: '2026-10-05T14:00:00.000Z' };
 
 function renderDrawer(l: LessonView) {
@@ -102,7 +103,7 @@ describe('«حجز تعويضي» once the makeup exists (R-SCH-10)', () => {
     renderDrawer(
       lesson({
         status: 'no_show',
-        starts_at: new Date(Date.now() - 61 * 86_400_000).toISOString(),
+        starts_at: new Date(currentServerNow().getTime() - 61 * 86_400_000).toISOString(),
       }),
     );
     expect(screen.queryByRole('link', { name: t.booking.makeup.action })).toBeNull();

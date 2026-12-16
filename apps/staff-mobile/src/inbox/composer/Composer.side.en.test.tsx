@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import en from '@ab/shared/i18n/en.json';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { pathKey } from '@ab/mobile-kit';
@@ -24,7 +25,8 @@ jest.mock('expo-router', () => ({
   useLocalSearchParams: () => ({ phone: '+966552147730' }),
 }));
 
-const ago = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
+const ago = (minutes: number) =>
+  new Date(currentServerNow().getTime() - minutes * 60_000).toISOString();
 const gate = { open: true, reason: null, queued: 0 };
 const c = en.inbox.composer;
 

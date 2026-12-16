@@ -36,7 +36,7 @@ export const shareApp = {
   'teacher/today/index': stub('teacher-today'),
   '(teacher-chat)/_layout': TeacherChatLayout,
   '(teacher-chat)/teacher/chats/share': ChooserStub,
-  '(teacher-chat)/teacher/chats/[phone]': stub('teacher-chat'),
+  '(teacher-chat)/teacher/chats/[ref]': stub('teacher-chat'),
   'sales/_layout': SalesLayout,
   'sales/inbox/_layout': TabStack,
   'sales/inbox/index': stub('sales-inbox'),

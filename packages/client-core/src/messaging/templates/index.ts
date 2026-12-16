@@ -10,6 +10,7 @@ export { bodyVarCount, draftParams, previewParams, retexted } from './template-d
 export { lineCheckCalls, type LineCheckCalls } from './line-check';
 export { crmWebhookCalls, type CrmWebhookCalls } from './crm-webhook';
 export { communicationsCalls, type CommunicationsCalls } from './communications';
+export { teacherChatCalls, type TeacherChatCalls } from './teacher-chat';
 export {
   notificationRuleCalls,
   type AudienceCount,
@@ -18,4 +19,5 @@ export {
 export {
   evolutionCalls, numbersCalls, type EvolutionCalls, type EvolutionConfigSave, type NumbersCalls,
   type NumberSecretTarget, numberTemplateCalls, type NumberTemplateCalls,
+  metaAppsCalls, type MetaAppsCalls, type MetaAppSecretTarget,
 } from './numbers';

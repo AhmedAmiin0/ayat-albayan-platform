@@ -1,14 +1,7 @@
 import { z } from 'zod';
 import { clientRequestId, hasTwoDecimals, instant, localDate, optionalText } from '@ab/core';
 import { ALL_PAYMENT_METHODS, PAYMENT_KINDS, PAYMENT_METHODS } from '@ab/catalog';
-import {
-  CUSTOM_COUNT_MAX,
-  CUSTOM_COUNT_MIN,
-  DEFAULT_DURATION,
-  DISCOUNT_MAX,
-  PACKAGE_IDS,
-  PRICING_DURATIONS,
-} from '../pricing/catalog';
+import { subscriptionPricingSchema } from './subscription-pricing.schemas';
 import { calendarDaysBetween } from '@ab/time';
 
 // Money commands (docs/11 §5-8): only customPrice replaces the catalog-quoted price, never `price`.
@@ -26,24 +19,6 @@ export const moneyAmount = z
   .positive()
   .max(9_999_999_999)
   .refine(hasTwoDecimals, { message: 'too_many_decimals' });
-
-const pricingBase = {
-  duration: z.literal(PRICING_DURATIONS).default(DEFAULT_DURATION),
-  /** ISO 3166 alpha-2; omitted → the guardian's country; not a site country → USD (docs/08 §1). */
-  country: z
-    .string()
-    .regex(/^[A-Za-z]{2}$/)
-    .transform((c) => c.toUpperCase())
-    .optional(),
-  /** Percent, 0–100: the calculator's pills or its free field. */
-  discount: z.number().min(0).max(DISCOUNT_MAX).default(0),
-};
-
-/** The calculator inputs for ONE student (a family buys one subscription per child). */
-export const subscriptionPricingSchema = z.xor([
-  z.object({ ...pricingBase, tier: z.enum(PACKAGE_IDS) }),
-  z.object({ ...pricingBase, count: z.int().min(CUSTOM_COUNT_MIN).max(CUSTOM_COUNT_MAX) }),
-]);
 
 export const LESSONS_USED_BEFORE_MAX = 99; // schema bound; the real one is usedBeforeMax (usedBeforeProblem)
 /** POST /subscriptions (R-SUB-01). */
@@ -137,7 +112,6 @@ export const dateRangeQuery = z
 
 export const monthQuery = z.object({ month: monthParam });
 
-export type SubscriptionPricing = z.output<typeof subscriptionPricingSchema>;
 export type SubscriptionCreate = z.output<typeof subscriptionCreateSchema>;
 export type SubscriptionUpdate = z.output<typeof subscriptionUpdateSchema>;
 export type PaymentCreate = z.output<typeof paymentCreateSchema>;

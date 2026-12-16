@@ -23,8 +23,7 @@ const CONFIG_GROUPS: Record<string, string[]> = {
   messaging: ['quick_reply_window_hours', 'reminder_lookahead_hours', 'chat_reopen_template', 'whatsapp_calls_enabled', 'calls_permission_template', 'crm_media_host', 'crm_media_copy_all', 'presence_enabled'],
   sales: ['sales_auto_assign', 'sales_require_assignee', 'renewal_commission_enabled', 'renewal_commission_percent'],
   retention: ['recording_retention_days', 'activity_retention_days'],
-  teachers: ['teacher_chats_enabled', 'teacher_student_messages_enabled', 'teacher_earnings_enabled',
-    'teacher_statements_enabled', 'teacher_feedback_enabled', 'teacher_internal_meetings_enabled',
+  teachers: ['teacher_earnings_enabled', 'teacher_statements_enabled', 'teacher_feedback_enabled', 'teacher_internal_meetings_enabled',
     'teacher_scheduled_meetings_enabled'],
   family: ['family_chat_enabled', 'family_meetings_in_app', 'family_payment_instructions'],
   system: ['maintenance_mode'],
@@ -45,17 +44,24 @@ describe('registry metadata (docs/26 §1, §2b; owner defaults 2026-10-23)', () 
     expect(missing).toEqual([]);
   });
 
-  it('the 48 CONFIG keys (28 + chat_reopen_template + whatsapp_calls_enabled + calls_permission_template + renewal_commission_percent, docs/28, + renewal_commission_enabled, + the 3 family login keys, docs/30, + crm_media_host, crm_media_copy_all, + report_form_v2, + meetings_in_app, docs/35, + meeting_max_minutes, + presence_enabled, docs/33, + sales_require_assignee, docs/16 row 39, + lesson_confirmation_required, lesson_outcome_grace_minutes, + short_link_base, + refund_attended_rate_percent, + report_teacher_edit_minutes, docs/46, + the 7 teacher page switches, + the 3 family app keys, docs/50, + the 3 managed short link keys, docs/19, + maintenance_mode) sit in their «القيم» group, scope config', () => {
+  it('the 60 CONFIG keys (28 + chat_reopen_template + whatsapp_calls_enabled + calls_permission_template + renewal_commission_percent, docs/28, + renewal_commission_enabled, + the 3 family login keys, docs/30, + crm_media_host, crm_media_copy_all, + report_form_v2, + meetings_in_app, docs/35, + meeting_max_minutes, + presence_enabled, docs/33, + sales_require_assignee, docs/16 row 39, + lesson_confirmation_required, lesson_outcome_grace_minutes, + short_link_base, + refund_attended_rate_percent, + report_teacher_edit_minutes, docs/46, + the 5 teacher page switches, + the 3 family app keys, docs/50, + the 3 managed short link keys, docs/19, + maintenance_mode) sit in their «القيم» group, scope config', () => {
     const config = Object.values(CONFIG_GROUPS).flat();
-    expect(config).toHaveLength(62);
+    expect(config).toHaveLength(60);
     for (const [group, keys] of Object.entries(CONFIG_GROUPS))
-      expect([group, keysWhere((e) => e.group === group)]).toEqual([group, [...keys].sort()]);
+      expect([group, keysWhere((e) => e.group === group && e.scope === 'config')]).toEqual([group, [...keys].sort()]);
     expect(keysWhere((e) => e.scope === 'config')).toEqual([...config].sort());
   });
 
   it('the 8 notification keys: group notifications, scope module, owned by the notification rules (23-P4)', () => {
     expect(keysWhere((e) => e.group === 'notifications')).toEqual([...NOTIFICATION_KEYS].sort());
     for (const k of NOTIFICATION_KEYS) expect(byKey.get(k)).toMatchObject({ scope: 'module', ownedBy: 'notifications' });
+  });
+
+  it('the teacher chat mode, number and chat switches: group teachers, scope module, owned', () => {
+    const keys = ['teacher_student_chat_mode', 'teacher_chat_number_id', 'teacher_chats_enabled',
+      'teacher_student_messages_enabled'];
+    for (const k of keys)
+      expect(byKey.get(k)).toMatchObject({ group: 'teachers', scope: 'module', ownedBy: 'teacher_chat' });
   });
 
   it('the send-gate keys: group safety, owned by their module page', () => {

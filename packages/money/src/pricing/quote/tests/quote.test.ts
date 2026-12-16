@@ -46,15 +46,20 @@ describe('quote — students, discount, per lesson (docs/08 §3)', () => {
     expect([bulk.afterDiscount, bulk.perLesson]).toEqual([261, 9.33]);
   });
 
-  it('weekly is always 4 lessons of 90 minutes', () => {
+  it('weekly is 4 lessons of the chosen length', () => {
     const q = quote({ ...base, tier: 'weekly', duration: 30, country: 'QA' });
     expect(q).toMatchObject({
       lessons: 4,
-      duration: 90,
-      price: 145,
+      duration: 30,
+      price: 45,
       currency: 'QAR',
-      perLesson: 36.25,
+      perLesson: 11.25,
     });
+  });
+
+  it('weekly at 90 minutes keeps its old price', () => {
+    const q = quote({ ...base, tier: 'weekly', duration: 90, country: 'QA' });
+    expect(q).toMatchObject({ lessons: 4, duration: 90, price: 145, perLesson: 36.25 });
   });
 
   it('a custom count is package "custom" with the site rate', () => {

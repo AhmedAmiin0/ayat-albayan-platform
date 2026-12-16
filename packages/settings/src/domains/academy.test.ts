@@ -80,7 +80,7 @@ describe('custom-config settings (2026-10-05)', () => {
 
 describe('academy helpers', () => {
   it('the wa.me link of the academy number (no plus sign)', () => {
-    expect(academyWhatsappUrl({ academy_whatsapp_e164: '+966566101447' })).toBe('https://wa.me/966566101447');
-    expect(academyWhatsappUrl(SETTING_DEFAULTS)).toBe('https://wa.me/966566101447');
+    expect(academyWhatsappUrl({ academy_whatsapp_e164: '+966536900446' })).toBe('https://wa.me/966536900446');
+    expect(academyWhatsappUrl(SETTING_DEFAULTS)).toBe('https://wa.me/966536900446');
   });
 });

@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import { PUBLIC_SETTING_DEFAULTS } from '@ab/settings';
 import { screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -41,8 +42,8 @@ describe('usePublicConfig (GET /settings/public)', () => {
   it('a wider join window from the settings enables «ادخل الحلقة» earlier', async () => {
     const lesson = {
       id: 'l1',
-      starts_at: new Date(Date.now() + 40 * 60_000).toISOString(),
-      ends_at: new Date(Date.now() + 85 * 60_000).toISOString(),
+      starts_at: new Date(currentServerNow().getTime() + 40 * 60_000).toISOString(),
+      ends_at: new Date(currentServerNow().getTime() + 85 * 60_000).toISOString(),
     };
     mockApi.onRead(() => ({ ...PUBLIC_SETTING_DEFAULTS, join_opens_before_min: 60 }));
     renderWithClient(<EnterButton lesson={lesson} />);

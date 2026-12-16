@@ -1,6 +1,16 @@
 import { isWaLine, type WaLine } from '@ab/catalog';
 import { numberByPhoneId, overlayNumbers } from '@/common/configuration/integrations/numbers-overlay';
-import { lineEnvs, loadEnv, type KapsoLineEnv, type LineEnvs, type WhatsappEnv } from '@/config/env/env';
+import {
+  isGraphEnv,
+  lineEnvs,
+  loadEnv,
+  type Env,
+  type GraphEnv,
+  type KapsoLineEnv,
+  type LineEnvs,
+  type WhatsappEnv,
+} from '@/config/env/env';
+import { kapsoAt, kapsoLine } from '@/config/env/whatsapp/env.kapso';
 
 // Which of our numbers run on the Kapso driver, with the Kapso key the senders already use (the
 // integration config / Vault through loadEnv() or the numbers overlay; never a new env var). Holds
@@ -39,9 +49,31 @@ export function kapsoNumberFor(
   return legacyLines(read()).find((n) => n.env.phoneNumberId === phoneNumberId) ?? null;
 }
 
-/** Every enabled chat number on Kapso: the catch-up job's work list. */
-export function kapsoChatNumbers(read: () => LineEnvs = () => lineEnvs(loadEnv())): KapsoNumber[] {
-  const numbers = overlayNumbers();
-  if (!numbers) return legacyLines(read()).filter((n) => n.line === 'chat');
-  return numbers.flatMap((n) => (n.enabled && n.purpose === 'chat' && isKapso(n.env) ? [{ env: n.env, line: n.purpose, numberId: n.id }] : []));
+const graphOf = (env: WhatsappEnv | null): GraphEnv | null =>
+  env !== null && isGraphEnv(env) ? env : null;
+
+/** A meta chat number read through Kapso's keys (its own ids); null = Kapso's keys unset. */
+function viaKapso(env: WhatsappEnv | null, keys: Env): KapsoLineEnv | null {
+  if (isKapso(env)) return env;
+  const graph = graphOf(env);
+  return graph && kapsoAt(keys, { phoneNumberId: graph.phoneNumberId, wabaId: graph.wabaId });
 }
+
+/**
+ * Every enabled chat number Kapso can still read: the catch-up jobs' work list. Kapso stays
+ * subscribed while the chat line moves to Meta, so a chat line on meta is covered too as long
+ * as KAPSO_API_BASE and KAPSO_API_KEY are set (a message staff send from Kapso's inbox, or a
+ * webhook Kapso missed, is still read back).
+ */
+export function kapsoChatNumbers(): KapsoNumber[] {
+  const keys = loadEnv();
+  const numbers = overlayNumbers();
+  if (!numbers) return legacyChat(kapsoLine(keys, 'chat'));
+  return numbers.flatMap((n) => {
+    const env = n.enabled && n.purpose === 'chat' ? viaKapso(n.env, keys) : null;
+    return env ? [{ env, line: 'chat' as const, numberId: n.id }] : [];
+  });
+}
+
+const legacyChat = (env: KapsoLineEnv | null): KapsoNumber[] =>
+  env ? [{ env, line: 'chat' }] : [];

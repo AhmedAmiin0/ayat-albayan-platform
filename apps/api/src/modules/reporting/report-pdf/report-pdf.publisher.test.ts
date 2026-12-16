@@ -89,7 +89,7 @@ describe('ReportPdfPublisher — render and store one report', () => {
     vi.mocked(store.all).mockRejectedValue(new Error('db down'));
     const { publisher, renderer, storage } = setup(true, store);
     await publisher.publish('r1', NOW);
-    expect(renderer.render.mock.calls[0]?.[0]).toContain('+966 56 610 1447');
+    expect(renderer.render.mock.calls[0]?.[0]).toContain('+966 53 690 0446');
     expect(storage.upload).toHaveBeenCalled();
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('db down'));
     warn.mockRestore();

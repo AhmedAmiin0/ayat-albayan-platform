@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import { z } from 'zod';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -23,7 +24,7 @@ const base = {
   onOlder: vi.fn(),
   waitingKeys: new Set<string>(),
 };
-const now = new Date().toISOString();
+const now = currentServerNow().toISOString();
 const ID = 'b1111111-1111-4111-8111-111111111111';
 const TEXT = message({
   id: ID,

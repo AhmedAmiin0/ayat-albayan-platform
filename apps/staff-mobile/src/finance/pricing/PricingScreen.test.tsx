@@ -81,18 +81,21 @@ test('«عدد مخصوص» asks by count, and steps the count', async () => {
   expect(lastPath()).toContain('count=11');
 });
 
-test('weekly: duration is fixed at 90, students and discount go to the API', async () => {
+test('weekly opens on 90 minutes, any length can be picked, and leaving it falls back to 45', async () => {
   mockApiFetch.mockResolvedValue(bulkSa);
   await renderWithQuery(<PricingScreen />);
   await screen.findByText(p.packages.bulk.name);
   await fireEvent.press(screen.getByRole('radio', { name: p.frequencies.weekly }));
-  expect(screen.getByText(p.fixedDuration)).toBeTruthy();
-  expect(screen.queryByRole('radio', { name: p.durations['45'] })).toBeNull();
   await fireEvent.press(screen.getByRole('button', { name: p.increase }));
   await fireEvent.press(screen.getByRole('radio', { name: p.discounts['15'] }));
   expect(lastPath()).toBe(
-    '/pricing/quote?tier=weekly&duration=45&country=SA&students=2&discount=15',
+    '/pricing/quote?tier=weekly&duration=90&country=SA&students=2&discount=15',
   );
+  await fireEvent.press(screen.getByRole('radio', { name: p.durations['30'] }));
+  expect(lastPath()).toContain('tier=weekly&duration=30');
+  await fireEvent.press(screen.getByRole('radio', { name: p.durations['90'] }));
+  await fireEvent.press(screen.getByRole('radio', { name: p.frequencies.premium }));
+  expect(lastPath()).toContain('tier=premium&duration=45');
 });
 
 test('the free discount field sends any 0–100, as the site allows', async () => {

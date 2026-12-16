@@ -1,4 +1,5 @@
 export * from './catalog';
+export * from './durations';
 export * from './currency';
 export * from './money-text';
 export * from './offer-text';

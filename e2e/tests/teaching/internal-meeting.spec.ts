@@ -43,6 +43,7 @@ test.describe('internal meeting', () => {
     expect((await join.json()).code).toBe('classroom_not_configured');
 
     await admin.keyboard.press('Escape');
+    await admin.getByRole('tab', { name: ar.classroom.admin.tabs.meetings }).click();
     const item = admin.getByRole('listitem').filter({ hasText: title });
     await item.getByRole('button', { name: ar.common.rowActions.replace('{name}', title) }).click();
     await admin.getByRole('menuitem', { name: L.end }).click();

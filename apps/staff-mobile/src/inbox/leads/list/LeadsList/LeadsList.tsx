@@ -1,3 +1,4 @@
+import { deviceNowMs, serverNow } from '@ab/client-core';
 import { LEAD_STATUSES, type LeadStatus } from '@ab/catalog';
 import { leadStatusStyle } from '@ab/money';
 import { type ReactNode, useCallback, useState } from 'react';
@@ -39,8 +40,9 @@ export function LeadsList({ switcher }: { switcher: ReactNode }) {
   const [filters, setFilters] = useState<LeadFilters>(NO_FILTERS);
   const list = usePagedList<LeadView>({ path: '/leads', params: leadListParams({ q, status, filters }) });
   // The row clock moves on every fetch but never before the list opened; read once to stay pure.
-  const [opened] = useState(() => Date.now());
-  const now = Math.max(opened, list.dataUpdatedAt);
+  // Both marks are device time; the rows compare server stamps, so the clock is the server's.
+  const [opened] = useState(deviceNowMs);
+  const now = serverNow(Math.max(opened, list.dataUpdatedAt)).getTime();
   const renderRow = useCallback(({ item }: { item: LeadView }) => <LeadRow lead={item} now={now} />, [now]);
   const filtersOn = q !== '' || status !== 'all' || activeFilterCount(filters) > 0;
   const loaded = list.data !== undefined;

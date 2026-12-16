@@ -5,9 +5,9 @@ import {
   parseDiscount,
   STUDENTS_MIN,
   type PackageId,
-  type PricingDuration,
   type Rounding,
   type SiteCountry,
+  type WeeklyDuration,
 } from '@ab/money';
 import type { ListParams } from '@ab/mobile-kit';
 import type { QuoteQueryInput } from '@ab/shared';
@@ -20,7 +20,8 @@ export type PlanChoice = PackageId | 'custom';
 
 export interface Selection {
   country: CountryChoice;
-  duration: `${PricingDuration}`;
+  /** 90 only with weekly: the plan step resets it on a plan change (planPatch). */
+  duration: `${WeeklyDuration}`;
   plan: PlanChoice;
   /** Lessons for 'custom' only. */
   count: number;

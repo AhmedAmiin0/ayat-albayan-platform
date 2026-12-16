@@ -6,7 +6,7 @@ import { t, locale } from '@ab/web-kit';
 import { AdminSessions } from '@/features/teaching/classroom/sessions/AdminSessions/AdminSessions';
 import { ID, lesson } from '@/features/teaching/classroom/sessions/AdminSessions.fixture';
 import { mockCall } from '@ab/testing/mock-call';
-import { parseResponse } from '@ab/client-core';
+import { parseResponse, currentServerNow } from '@ab/client-core';
 
 const mockApi = mockCall({ parse: parseResponse });
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
@@ -50,7 +50,7 @@ describe('AdminSessions (/admin/classrooms)', () => {
   it('names the day as before: «الخميس، 29 أكتوبر» in the browser zone', async () => {
     open([]);
     await screen.findByText(t.classroom.admin.empty);
-    const start = new Date();
+    const start = currentServerNow();
     start.setHours(0, 0, 0, 0);
     const old = new Intl.DateTimeFormat(intlLocale(locale), {
       weekday: 'long',

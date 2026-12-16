@@ -65,10 +65,10 @@ test.describe.serial('sales: the course of her subscription with a time per day 
     });
   });
 
-  test('one day for an 8-lesson plan is 400 days_count_mismatch; an invoice or a meeting link is 403', async ({ request }) => {
+  test('three days for an 8-lesson plan (two a week) is 400 days_count_mismatch; an invoice or a meeting link is 403', async ({ request }) => {
     const token = need(a).token;
-    const oneDay = await book(request, token, course({ byday: [0], dayTimes: undefined }));
-    expect([oneDay.status, oneDay.body.code]).toEqual([400, 'days_count_mismatch']);
+    const threeDays = await book(request, token, course({ byday: [0, 2, 4], dayTimes: undefined }));
+    expect([threeDays.status, threeDays.body.code]).toEqual([400, 'days_count_mismatch']);
     const invoice = await book(request, token, course({ invoice: { source: 'upload', path: 'x/a.pdf' } }));
     const link = await book(request, token, course({ meetingLink: 'https://meet.example/own' }));
     expect([invoice.status, invoice.body.code, link.status, link.body.code]).toEqual([403, 'invoice_not_allowed', 403, 'meeting_link_not_allowed']);

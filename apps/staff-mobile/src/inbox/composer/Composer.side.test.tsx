@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import { screen, within } from '@testing-library/react-native';
 import { t, pathKey } from '@ab/mobile-kit';
 import { createTestQueryClient, renderWithQuery } from '@/test/query';
@@ -19,7 +20,8 @@ jest.mock('expo-router', () => ({
   useLocalSearchParams: () => ({ phone: '+966552147730' }),
 }));
 
-const ago = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
+const ago = (minutes: number) =>
+  new Date(currentServerNow().getTime() - minutes * 60_000).toISOString();
 const gate = { open: true, reason: null, queued: 0 };
 
 async function show(lastInbound: string, permissions?: string[]) {

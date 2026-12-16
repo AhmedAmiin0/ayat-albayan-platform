@@ -10,12 +10,14 @@ import { TeacherNav } from '@/features/teaching/teacher/TeacherNav/TeacherNav';
 /** The nav under a real router at `url` (an old link may still carry ?tab=, docs/48). */
 function showAt(url: string) {
   const root = createRootRoute({ component: () => <><TeacherNav /><Outlet /></> });
-  const pages = ['/teacher', '/teacher/students'].map((path) =>
+  const paths = ['/teacher', '/teacher/students', '/teacher/inbox', '/teacher/chats/$ref'];
+  const pages = paths.map((path) =>
     createRoute({ getParentRoute: () => root, path, component: () => null }),
   );
   const history = createMemoryHistory({ initialEntries: [url] });
   const router = createRouter({ routeTree: root.addChildren(pages), history });
-  render(<RouterProvider router={router} />, { wrapper: teacherPagesWrapper(true) });
+  const wrapper = teacherPagesWrapper(true, { teacher_student_chat_mode: 'whatsapp' });
+  render(<RouterProvider router={router} />, { wrapper });
 }
 
 describe('TeacherNav «اليوم» stays current whatever the search', () => {
@@ -31,5 +33,18 @@ describe('TeacherNav «اليوم» stays current whatever the search', () => {
     expect(students.getAttribute('aria-current')).toBe('page');
     const today = screen.getByRole('link', { name: t.teacherNav.today });
     expect(today.getAttribute('aria-current')).toBeNull();
+  });
+
+  it('«المحادثات» stays current inside one chat (/teacher/chats/<ref>)', async () => {
+    showAt(`/teacher/chats/t_${'c'.repeat(43)}?page=1`);
+    const chats = await screen.findByRole('link', { name: t.teacherNav.chats });
+    expect(chats.getAttribute('aria-current')).toBe('page');
+    expect(screen.getByRole('link', { name: t.teacherNav.today }).getAttribute('aria-current')).toBeNull();
+  });
+
+  it('«المحادثات» is current on the list too, and not on another page', async () => {
+    showAt('/teacher/inbox');
+    const chats = await screen.findByRole('link', { name: t.teacherNav.chats });
+    expect(chats.getAttribute('aria-current')).toBe('page');
   });
 });

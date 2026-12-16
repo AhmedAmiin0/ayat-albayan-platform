@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 import type { MessageView } from '@ab/shared';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
@@ -71,7 +72,10 @@ test('teacher mode: never shown', async () => {
   expect(action()).toBeNull();
 });
 
-const pending = { ...held, app_send_until: new Date(Date.now() + 5 * 60_000).toISOString() };
+const pending = {
+  ...held,
+  app_send_until: new Date(currentServerNow().getTime() + 5 * 60_000).toISOString(),
+};
 const refusal = (status: string, error_code: string | null = null) =>
   new ApiError(409, { code: 'not_app_send', status, error_code });
 
@@ -114,7 +118,10 @@ test('pending: «جارٍ الإرسال من واتساب…», re-open posts a
 });
 
 test('a window and its grace that passed: the offer again (the sweep asks next)', async () => {
-  await show({ ...held, app_send_until: new Date(Date.now() - 20 * 60_000).toISOString() });
+  await show({
+    ...held,
+    app_send_until: new Date(currentServerNow().getTime() - 20 * 60_000).toISOString(),
+  });
   expect(action()).toBeTruthy();
   expect(screen.queryByText(t.messages.whatsappSend.pending)).toBeNull();
 });

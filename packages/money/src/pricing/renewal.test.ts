@@ -7,7 +7,7 @@ const source = (o: QuoteOptions): QuoteResponse => ({ ...quote(o), fx: null });
 const WEEKLY: LastPackage = {
   duration: 90,
   lessons_total: 4,
-  price_source: source({ tier: 'weekly', duration: 45, country: 'SA', students: 1, discount: 0 }),
+  price_source: source({ tier: 'weekly', duration: 90, country: 'SA', students: 1, discount: 0 }),
 };
 
 describe('renewalPricing («جدّد الاشتراك» from the last package)', () => {
@@ -42,8 +42,21 @@ describe('renewalPricing («جدّد الاشتراك» from the last package)',
     });
   });
 
-  it('weekly (90 min) keeps weekly, the duration falls back to the default', () => {
-    expect(renewalPricing(WEEKLY)).toMatchObject({ pkg: 'weekly', duration: DEFAULT_RENEWAL_PRICING.duration, country: 'SA' });
+  it('weekly keeps weekly and its length, 90 included', () => {
+    expect(renewalPricing(WEEKLY)).toMatchObject({ pkg: 'weekly', duration: 90, country: 'SA' });
+    const short = source({ tier: 'weekly', duration: 45, country: 'SA', students: 1, discount: 0 });
+    expect(renewalPricing({ ...WEEKLY, duration: 45, price_source: short }).duration).toBe(45);
+  });
+
+  it('a weekly quote without a usable length opens on weekly\'s default, 90', () => {
+    const bare = { package: 'weekly', lessons: 4 } as unknown as QuoteResponse;
+    expect(renewalPricing({ ...WEEKLY, duration: 50 as 45, price_source: bare }).duration).toBe(90);
+  });
+
+  it('a 90-minute row of another package renews at 45: only weekly has a 90-minute price', () => {
+    const premium = source({ tier: 'premium', duration: 60, country: 'SA', students: 1, discount: 0 });
+    const last = { ...WEEKLY, price_source: { ...premium, duration: 90 } };
+    expect(renewalPricing(last)).toMatchObject({ pkg: 'premium', duration: 45 });
   });
 
   it('an unusable quote (an imported row): a custom package of its lesson count, clamped', () => {

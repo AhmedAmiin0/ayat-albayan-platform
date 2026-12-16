@@ -5,6 +5,7 @@ import { notificationKind, webNotificationPath } from './web-path';
 const STUDENT = '3f1c2a5e-8b7d-4c1e-9a2b-1d2e3f4a5b6c';
 const MEETING = '7a8b9c0d-1e2f-4a3b-8c4d-5e6f7a8b9c0d';
 const PHONE = '+966500000001';
+const REF = `t_${'a'.repeat(43)}`;
 
 describe('webNotificationPath (R-NOT-01)', () => {
   it('admin kinds open the inbox thread, the dashboard or the student', () => {
@@ -75,11 +76,19 @@ describe('webNotificationPath (R-NOT-01)', () => {
   });
 
   it('each portal keeps to its own pages', () => {
-    expect(webNotificationPath({ kind: 'new_message', phone: PHONE }, 'teacher')).toBe('/teacher/inbox?phone=%2B966500000001');
+    expect(webNotificationPath({ kind: 'new_message', phone: PHONE }, 'teacher')).toBe('/teacher/inbox');
     expect(webNotificationPath({ kind: 'new_message', phone: PHONE }, 'sales')).toBe('/sales/inbox?phone=%2B966500000001');
     expect(webNotificationPath({ kind: 'new_message', phone: PHONE }, 'assistant')).toBe('/assistant');
     expect(webNotificationPath({ kind: 'lesson_needs_confirmation' }, 'teacher')).toBe('/teacher');
     expect(webNotificationPath({ kind: 'payment_due', studentId: STUDENT }, 'teacher')).toBe('/teacher/students');
+  });
+
+  it('a teacher chat push opens /teacher/chats/<ref>, never a phone (docs/71 Part 2)', () => {
+    const chat = { kind: 'new_message', thread_ref: REF };
+    expect(webNotificationPath(chat, 'teacher')).toBe(`/teacher/chats/${REF}`);
+    expect(webNotificationPath({ ...chat, phone: PHONE }, 'teacher')).toBe(`/teacher/chats/${REF}`);
+    expect(webNotificationPath({ ...chat, thread_ref: 't_short' }, 'teacher')).toBe('/teacher/inbox');
+    expect(webNotificationPath({ ...chat, phone: PHONE }, 'admin')).toBe('/admin/inbox?phone=%2B966500000001');
   });
 
   it('falls back safely on a bad phone, a bad id, an unknown kind or a non-staff role', () => {

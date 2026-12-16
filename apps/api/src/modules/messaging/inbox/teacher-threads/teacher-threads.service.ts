@@ -1,5 +1,5 @@
 import type { ThreadDetail, ThreadPeople, ThreadView } from '@ab/shared';
-import type { Page } from '@ab/core';
+import { searchDigits, type Page } from '@ab/core';
 import { Inject, Injectable, Optional } from '@nestjs/common';
 import { ReopenPick } from '@/modules/messaging/whatsapp';
 import { MessageViews } from '@/modules/messaging/whatsapp/messages/message.views';
@@ -14,6 +14,8 @@ import type { ThreadPageQuery } from '@/modules/messaging/inbox/threads/threads.
 import { isFirstPage } from '@/modules/messaging/inbox/reads/thread-page';
 
 const NO_READS: ReadonlyMap<string, number> = new Map();
+/** docs/71 Part 2: a teacher never learns which number a chat is, so a digit search is off. */
+const byNumber = (f: ThreadListFilter): boolean => searchDigits(f.search ?? '') !== null;
 const NO_ONE: ThreadPeople = { guardian: null, lead: null, students: [] };
 
 /**
@@ -40,7 +42,8 @@ export class TeacherThreadsService {
   ): Promise<Page<ThreadView>> {
     const empty = { items: [], total: 0, page: f.page, pageSize: f.pageSize };
     const all = [...scope.phones];
-    if (all.length === 0) return empty; // .in() with no phones is a PostgREST error
+    // .in() with no phones is a PostgREST error; a number never finds a chat for a teacher.
+    if (all.length === 0 || byNumber(f)) return empty;
     const unread = await this.teacher.unread(scope.teacherId, all);
     const phones = f.unread ? all.filter((p) => (unread.get(p) ?? 0) > 0) : all;
     if (phones.length === 0) return empty;

@@ -1,11 +1,16 @@
-import { courseLessonCount, type BookingRequest, type SalesCourseView } from '@ab/shared';
+import {
+  courseDaysFit,
+  courseLessonCount,
+  type BookingRequest,
+  type SalesCourseView,
+} from '@ab/shared';
 import { counted } from '@ab/core';
 import type { Conflict } from '@ab/schedule';
 import { View } from 'react-native';
-import { type BookFailure, ConflictNotice } from '@/booking';
+import { type BookFailure, ConflictNotice, courseDaysLine } from '@/booking';
 import { SummaryList } from '@/booking/trial/components/ConfirmStep';
 import { PicksList } from '@/booking/shared/PicksList';
-import { t, AppText, Button, type, useTheme, ErrorLine } from '@ab/mobile-kit';
+import { t, AppText, Button, type, useTheme, ErrorLine, Note } from '@ab/mobile-kit';
 import { localDay } from '@/core/lib/money/format';
 import { courseEnd } from '@/sales-course/lib/course-body';
 import { takenTexts, type TakenInput } from '@/sales-course/lib/course-days';
@@ -26,7 +31,7 @@ interface CourseConfirmProps {
   prefilled?: readonly string[];
 }
 
-/** Booking waits for exactly the plan's weekly days and a clean series check. */
+/** Booking waits for one up to the plan's weekly days (courseDaysFit) and a clean series check. */
 export function CourseConfirm(props: CourseConfirmProps) {
   const cycle = useClockCycle();
   const tz = useViewerTz();
@@ -37,13 +42,15 @@ export function CourseConfirm(props: CourseConfirmProps) {
   const total = view.subscription ? courseLessonCount(view.subscription) : 0; // lessons used before the platform are not booked
   const ends = body ? courseEnd(body, total) : null;
   const clean = check.isSuccess && check.data.conflicts.length === 0;
-  const ready = body !== null && picks.length === view.perWeek && clean;
+  const ready = body !== null && courseDaysFit(view.perWeek, picks.length) && clean;
+  const daysLine = courseDaysLine(view.perWeek, picks.length);
   const note = { fontFamily: type.ui[500], fontSize: type.size.sm, lineHeight: type.lineHeight(type.size.sm), color: color.ink2 };
   return (
     <View style={{ gap: 14 }}>
       <SummaryList rows={courseRows({ view, teacherName, body, viewer })} />
       <PicksList picks={picks} tz={view.student.tz} />
       {ends ? <AppText style={{ ...note, color: color.ink }}>{counted(t.booking.courseEnds, total).replace('{date}', localDay(ends))}</AppText> : null}
+      {daysLine ? <Note>{daysLine}</Note> : null}
       <TakenLines taken={{ picks, prefilled: prefilled ?? [], tz: view.student.tz }} data={check.data} />
       <CourseCheckNotice check={check} onChangeSlot={onChangeSlot} />
       <AppText style={note}>{t.booking.confirmationNote}</AppText>

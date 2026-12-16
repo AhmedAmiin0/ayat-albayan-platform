@@ -1,3 +1,4 @@
+import { MAX_SEND_ATTEMPTS } from '@ab/shared';
 import { describe, expect, it } from 'vitest';
 import { errorFor } from '@/common/infra/http/errors';
 import type { HttpFailure } from '@/common/infra/http/failure';
@@ -117,7 +118,8 @@ describe('failurePlan: unchanged per-message rules', () => {
     const err = status(503, metaCode(131000));
     expect(planOf('meta', err, 2)).toMatchObject({ status: 'queued', error_code: '131000' });
     expect(planOf('meta', err, 2).attempts).toBeUndefined();
-    expect(planOf('meta', err, 3)).toMatchObject({ status: 'failed', error_code: '131000' });
+    const last = planOf('meta', err, MAX_SEND_ATTEMPTS);
+    expect(last).toMatchObject({ status: 'failed', error_code: '131000' });
   });
 
   it('a held row never goes past its expiry (a reminder expires at lesson start)', () => {
@@ -130,7 +132,8 @@ describe('failurePlan: unchanged per-message rules', () => {
   it('a row due 48 h ago is not held again: its tries count as before', () => {
     const due = new Date(NOW.getTime() - 49 * 3_600_000).toISOString();
     const row = { expires_at: null, scheduled_for: due };
-    const plan = failurePlan({ error: DRIVERS.meta(status(503)), attempts: 3, now: NOW, row });
+    const error = DRIVERS.meta(status(503));
+    const plan = failurePlan({ error, attempts: MAX_SEND_ATTEMPTS, now: NOW, row });
     expect(plan).toMatchObject({ status: 'failed', error_code: 'http_503' });
   });
 });

@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
 import { savedProfile } from '@/test/account';
@@ -24,7 +25,10 @@ jest.mock('expo-router', () => ({
 
 async function open() {
   const th = detail([inbound], {
-    thread: { ...thread, last_inbound_at: new Date(Date.now() - 5 * 60_000).toISOString() },
+    thread: {
+      ...thread,
+      last_inbound_at: new Date(currentServerNow().getTime() - 5 * 60_000).toISOString(),
+    },
   });
   mockApi.onRead(async ({ path: p }) =>
     p === '/saved-replies'

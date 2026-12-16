@@ -1,3 +1,4 @@
+import { deviceNowMs } from '@ab/client-core';
 import {
   backoffMs,
   type ConnEvent,
@@ -31,7 +32,7 @@ export interface ConnectivityStore {
 
 /** The connection state machine with its effects: the probe loop, onlineManager, listeners. */
 export function createConnectivity(deps: ConnectivityDeps): ConnectivityStore {
-  const now = deps.now ?? Date.now;
+  const now = deps.now ?? deviceNowMs;
   const listeners = new Set<() => void>();
   let state = initialConnState;
   let timer: ReturnType<typeof setTimeout> | null = null;
@@ -49,7 +50,8 @@ export function createConnectivity(deps: ConnectivityDeps): ConnectivityStore {
   };
   const schedule = () => {
     stopTimer();
-    if (state.status === 'connecting' && state.active) timer = setTimeout(probe, backoffMs(state.attempt));
+    if (state.status === 'connecting' && state.active)
+      timer = setTimeout(probe, backoffMs(state.attempt));
   };
   async function probe(): Promise<void> {
     stopTimer();

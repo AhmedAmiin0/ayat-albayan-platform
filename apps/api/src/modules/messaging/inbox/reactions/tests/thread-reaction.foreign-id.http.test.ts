@@ -9,12 +9,13 @@ import { PHONE, threadRow } from '@/modules/messaging/inbox/inbox.fakes';
 import { inboxApp } from '@/modules/messaging/inbox/test-app';
 import { REQ } from '@/modules/messaging/inbox/reactions/reaction.fakes';
 import { ReactionRepo } from '@/modules/messaging/inbox/reactions/reaction.repo';
+import { refUrl } from '@/modules/messaging/inbox/teacher-ref.fakes';
 
 type App = Awaited<ReturnType<typeof inboxApp>>;
 const FRESH = new Date(Date.now() - 3_600_000).toISOString();
 const put = (phone: string, token: string) => ({
   method: 'PUT' as const,
-  url: `${threadUrl(phone)}/messages/${FOREIGN_MESSAGE}/reaction`,
+  url: `${token === 'teacher' ? refUrl(phone) : threadUrl(phone)}/messages/${FOREIGN_MESSAGE}/reaction`,
   token,
   body: { emoji: '👍', clientRequestId: REQ },
 });

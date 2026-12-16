@@ -24,9 +24,10 @@ export function appSubscribed(apps: Apps | null, appId: string | null): boolean 
   return appId === null ? apps.length > 0 : apps.some((a) => a.id === appId);
 }
 
+/** The webhook verifies either line with either app secret (appSecrets), so chat may share one. */
 const SECRET: Record<WaLine, (env: Env) => string | undefined> = {
   notifications: (env) => env.WA_APP_SECRET,
-  chat: (env) => env.WA_CHAT_APP_SECRET,
+  chat: (env) => env.WA_CHAT_APP_SECRET ?? env.WA_APP_SECRET,
 };
 
 const METAS: Record<WaLine, (env: Env, base: string | undefined) => MetaLineEnv | null> = {
@@ -39,7 +40,7 @@ function ready(ctx: ReadyContext, app_subscribed: boolean | null): MetaReady {
   return { app_secret, verify_token: ctx.env.WA_VERIFY_TOKEN !== undefined, app_subscribed };
 }
 
-/** A crm line's Meta ids (WA_* beside the CRM's): its app subscribed; null = unset / failed. */
+/** A crm or kapso line's Meta ids (WA_* beside its own): app subscribed; null = unset / failed. */
 async function preflight(ctx: ReadyContext): Promise<boolean | null> {
   const env = METAS[ctx.line](ctx.env, ctx.env.WA_API_BASE?.replace(/\/+$/, ''));
   if (!env) return null;
@@ -55,11 +56,16 @@ const onMeta: WithReady = (view, ctx) => {
   return Promise.resolve({ ...view, meta_ready: ready(ctx, subscribed) });
 };
 
-/** Per driver: a kapso line has no Meta app of ours (its inbound is Kapso's): nothing added. */
+const beforeMeta: WithReady = async (view, ctx) => ({
+  ...view,
+  meta_ready: ready(ctx, await preflight(ctx)),
+});
+
+/** Per driver: a crm or kapso line is checked against the Meta app it will move to. */
 const READY: Record<WaProvider, WithReady> = {
   meta: onMeta,
-  crm: async (view, ctx) => ({ ...view, meta_ready: ready(ctx, await preflight(ctx)) }),
-  kapso: (view) => Promise.resolve(view),
+  crm: beforeMeta,
+  kapso: beforeMeta,
   evolution: (view) => Promise.resolve(view),
 };
 

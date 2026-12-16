@@ -1,26 +1,26 @@
-import type { BookingRequest } from '@ab/shared';
+import type { BookingRequest, StudentLabel as PickedStudent } from '@ab/shared';
 import { courseBodyPackage } from '@ab/shared';
 import type { Duration, Gender, PackageSize, Program } from '@ab/catalog';
 import type { BookingTeacherOption } from '@ab/schedule';
-import { ACADEMY_TZ, zonedPartsIn } from '@ab/time';
+import { ACADEMY_TZ } from '@ab/time';
 import type { BookingKind } from './contract';
-import { invoiceInput, type InvoiceDraft, type MissedPick } from './draft.invoice';
+import type { InvoiceDraft, MissedPick } from './draft.invoice';
+import { invoiceParts } from './draft.families';
+import type { GuestPick } from './family.types';
 import { pickedRule } from './draft.days';
 import type { CourseDraft, TrialDateDraft } from './draft.flows';
 import { leadParts, type NewStudentDraft } from '@/features/teaching/booking/steps/who/new-student';
-import type { StudentLabel as PickedStudent } from '@ab/shared';
 
 export type { NewStudentDraft } from '@/features/teaching/booking/steps/who/new-student';
 export type { InvoiceDraft, MissedPick } from './draft.invoice';
 export type { CourseDraft, TrialDateDraft } from './draft.flows';
 
-// The booking wizard's state and its mapping onto POST /booking (R-SCH-06, R-LEAD-06).
-// Pure and unit-tested; the React steps only edit a BookingDraft.
+// The booking wizard's state and its POST /booking body (R-SCH-06, R-LEAD-06); the steps edit it.
 
 export type StepKey = 'students' | 'missed' | 'teacher' | 'package' | 'slot' | 'invoice' | 'review';
 
 export { stepReady, stepsFor, stepsOf } from './draft.steps';
-export { days, draftPicks, pickPatch, withPicks } from './draft.days';
+export { days, draftPicks, pickPatch, ruleFromSlot, withPicks } from './draft.days';
 
 export interface BookingDraft {
   /** Trial, package or makeup (R-SCH-10). */
@@ -31,8 +31,12 @@ export interface BookingDraft {
   missed: MissedPick | null;
   /** The family's WhatsApp number (E.164); null when unknown (the lead path derives it). */
   chatPhone: string | null;
-  /** Existing students (group = siblings); empty on the lead path. */
+  /** Existing students (a group: siblings and other families); empty on the lead path. */
   students: PickedStudent[];
+  /** The guardian of each picked student of another family; absent = none. */
+  guests?: GuestPick[];
+  /** Each other family's invoice, by its guardian's phone (R-PAY-03). */
+  familyInvoices?: Record<string, InvoiceDraft>;
   /** Lead being converted (R-LEAD-06); null when booking from a student profile. */
   leadId: string | null;
   newStudent: NewStudentDraft | null;
@@ -72,6 +76,8 @@ export function emptyDraft(
     missed: null,
     chatPhone: null,
     students: [],
+    guests: [],
+    familyInvoices: {},
     leadId: o.leadId ?? null,
     newStudent: null,
     tz: ACADEMY_TZ, // data default (docs/34 —): the family's zone until a guardian is picked
@@ -93,15 +99,6 @@ export function emptyDraft(
 /** Sent for one lesson only (a trial or makeup); a package's rows never set it. */
 export const isOutside = (d: Pick<BookingDraft, 'outsideHours' | 'kind'>): boolean =>
   d.outsideHours === true && d.kind !== 'package';
-
-/** The rule fields a picked first slot fixes, in the family's zone. */
-export function ruleFromSlot(
-  startsAt: string,
-  tz: string,
-): { startsOn: string; startTimeLocal: string; weekday: number } {
-  const p = zonedPartsIn(new Date(startsAt), tz);
-  return { startsOn: p.date, startTimeLocal: p.time, weekday: p.weekday };
-}
 
 /**
  * The request's package. A course sends courseBodyPackage (the schema needs a paid size; the API
@@ -128,7 +125,7 @@ export function toBookingRequest(d: BookingDraft, override?: string): BookingReq
     startsOn: rule.startsOn,
     kind: d.kind,
     ...(d.kind === 'makeup' ? { makeupOfLessonId: d.missed?.lessonId } : packageField(d)),
-    ...(d.invoice && d.kind !== 'trial' ? { invoice: invoiceInput(d.invoice) } : {}),
+    ...invoiceParts(d),
     meetingLink: d.meetingLink.trim() || null,
     clientRequestId: d.requestId,
     startsAt: rule.startsAt,
@@ -136,7 +133,11 @@ export function toBookingRequest(d: BookingDraft, override?: string): BookingReq
     ...(override ? { override: { reason: override } } : {}),
   };
   if (d.students.length > 0) {
-    return { ...base, studentIds: d.students.map((s) => s.id), ...(d.leadId && d.kind !== 'makeup' ? { leadId: d.leadId } : {}) };
+    return {
+      ...base,
+      studentIds: d.students.map((s) => s.id),
+      ...(d.leadId && d.kind !== 'makeup' ? { leadId: d.leadId } : {}),
+    };
   }
   if (!d.leadId || !d.newStudent) return null;
   return {

@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { t } from '@ab/mobile-kit';
@@ -31,7 +32,10 @@ jest.mock('expo-image-picker', () => ({
 }));
 jest.mock('expo-document-picker', () => ({ getDocumentAsync: jest.fn() }));
 
-const OPEN = { ...thread, last_inbound_at: new Date(Date.now() - 5 * 60_000).toISOString() };
+const OPEN = {
+  ...thread,
+  last_inbound_at: new Date(currentServerNow().getTime() - 5 * 60_000).toISOString(),
+};
 const box = () => screen.getByLabelText(t.inbox.composer.placeholder);
 const tile = async (name: string) => {
   await fireEvent.press(screen.getByRole('button', { name: t.inbox.composer.attach }));
@@ -71,10 +75,19 @@ test('the emoji tile: an emoji goes in at the caret; the sheet stays open for mo
 });
 
 test('the camera tile sends a photo taken now', async () => {
-  mockApiSend.mockResolvedValueOnce({ bucket: 'wa-media', path: 'out/u/r/x.jpg', token: 't', signed_url: 'u' }).mockResolvedValueOnce({ id: 'p1' });
+  mockApiSend
+    .mockResolvedValueOnce({
+      bucket: 'wa-media',
+      path: 'out/u/r/x.jpg',
+      token: 't',
+      signed_url: 'u',
+    })
+    .mockResolvedValueOnce({ id: 'p1' });
   jest.mocked(ImagePicker.launchCameraAsync).mockResolvedValue({
     canceled: false,
-    assets: [{ uri: 'file:///c.jpg', width: 1, height: 1, base64: 'aGVsbG8=', mimeType: 'image/jpeg' }],
+    assets: [
+      { uri: 'file:///c.jpg', width: 1, height: 1, base64: 'aGVsbG8=', mimeType: 'image/jpeg' },
+    ],
   } as never);
   await show();
   await tile(t.inbox.composer.camera);
@@ -87,7 +100,11 @@ test('staff bar: the emoji opens its panel; no camera beside the paperclip (owne
   expect(screen.queryByRole('button', { name: t.inbox.composer.camera })).toBeNull();
   await fireEvent.press(screen.getByRole('button', { name: t.inbox.composer.emoji }));
   expect(screen.getByTestId('emoji-sheet')).toBeTruthy();
-  await fireEvent.press(within(screen.getByTestId('emoji-sheet')).getByRole('button', { name: t.inbox.composer.emojiDone }));
+  await fireEvent.press(
+    within(screen.getByTestId('emoji-sheet')).getByRole('button', {
+      name: t.inbox.composer.emojiDone,
+    }),
+  );
   expect(screen.queryByTestId('emoji-sheet')).toBeNull();
 });
 

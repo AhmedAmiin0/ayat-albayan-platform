@@ -1,17 +1,7 @@
-import {
-  DEFAULT_DURATION,
-  PACKAGE_IDS,
-  PRICING_DURATIONS,
-  WEEKLY,
-  type PackageId,
-  type PricingDuration,
-} from '../catalog';
+import { PACKAGE_IDS, PRICING_DURATIONS, WEEKLY } from '../catalog';
 import { quote } from '../quote';
 import type { PriceList } from './price-list.schemas';
 import type { PriceListOptions } from './price-list.types';
-
-/** Weekly has one price whatever the duration, so it is listed once, outside the groups. */
-const PER_DURATION = PACKAGE_IDS.filter((id) => id !== WEEKLY.id);
 
 /**
  * The whole price list of one country (docs/08 §3b). Every entry is quote() for that package, so
@@ -19,8 +9,7 @@ const PER_DURATION = PACKAGE_IDS.filter((id) => id !== WEEKLY.id);
  * rounding.
  */
 export function priceList(o: PriceListOptions): PriceList {
-  const priced = (tier: PackageId, duration: PricingDuration) => quote({ ...o, tier, duration });
-  const weekly = priced(WEEKLY.id, DEFAULT_DURATION);
+  const weekly = quote({ ...o, tier: WEEKLY.id, duration: WEEKLY.duration });
   return {
     country: weekly.country,
     currency: weekly.currency,
@@ -28,7 +17,7 @@ export function priceList(o: PriceListOptions): PriceList {
     discount: o.discount,
     groups: PRICING_DURATIONS.map((duration) => ({
       duration,
-      packages: PER_DURATION.map((tier) => priced(tier, duration)),
+      packages: PACKAGE_IDS.map((tier) => quote({ ...o, tier, duration })),
     })),
     weekly,
   };

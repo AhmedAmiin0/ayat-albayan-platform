@@ -19,9 +19,19 @@ export interface CommunicationsPageProps {
   renderGuard?: (names: readonly string[]) => ReactNode;
 }
 
-/** The tab value stays 'catalogue' for old links (docs/26b §3). */
-const tabLabel = (value: CommunicationsTab): string =>
-  value === 'catalogue' ? t.notificationRules.tabLabel : t.settingsPages.communicationsTabs[value];
+const LABELS = t.settingsPages.communicationsTabs;
+
+/** 'catalogue' stays for old links (docs/26b §3); the values page links to 'teacher-chat'. */
+const TAB_LABEL: Record<CommunicationsTab, string> = {
+  overview: LABELS.overview,
+  numbers: LABELS.numbers,
+  catalogue: t.notificationRules.tabLabel,
+  templates: LABELS.templates,
+  savedReplies: LABELS.savedReplies,
+  safety: LABELS.safety,
+  'teacher-chat': LABELS.teacherChat,
+};
+const tabLabel = (value: CommunicationsTab): string => TAB_LABEL[value];
 const TABS = COMMUNICATIONS_TABS.map((value) => ({ value, label: tabLabel(value) }));
 
 /** Only the tab in view is mounted; rule drafts live above the tabs (docs/23 §2d, docs/26b §3). */

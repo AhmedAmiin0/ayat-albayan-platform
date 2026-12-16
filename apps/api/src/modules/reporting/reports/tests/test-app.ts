@@ -46,7 +46,7 @@ function mocks() {
   return {
     reports: {
       get: vi.fn(), byLesson: vi.fn(), lesson: vi.fn(), ensureDrafts: vi.fn(), alignUntouched: vi.fn(), updateDraft: vi.fn(),
-      submit: vi.fn(), retryPdf: vi.fn(), requestPdf: vi.fn(),
+      submit: vi.fn(), retryPdf: vi.fn(), requestPdf: vi.fn(), rerenderPdf: vi.fn(),
     },
     lessons: { lessonNumbers: vi.fn(), packages: vi.fn(), memory: vi.fn() },
     history: { submitted: vi.fn(), lessons: vi.fn(), sequence: vi.fn(), student: vi.fn(), taught: vi.fn(), pending: vi.fn() },

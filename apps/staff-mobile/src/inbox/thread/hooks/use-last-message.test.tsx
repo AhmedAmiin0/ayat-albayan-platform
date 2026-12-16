@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import { render, screen } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
 import { ChatHeader } from '@/inbox/thread/components/ChatHeader';
@@ -5,10 +6,12 @@ import { useLastMessageLine } from './use-last-message';
 
 // A WhatsApp contact (docs/33 §4): Meta shares no presence; the header says when they last wrote.
 
-const ago = (min: number) => new Date(Date.now() - min * 60_000).toISOString();
+const ago = (min: number) => new Date(currentServerNow().getTime() - min * 60_000).toISOString();
 
 function Header({ lastInboundAt }: { lastInboundAt: string | null }) {
-  return <ChatHeader title="هدى سالم" status={useLastMessageLine(lastInboundAt)} onBack={jest.fn()} />;
+  return (
+    <ChatHeader title="هدى سالم" status={useLastMessageLine(lastInboundAt)} onBack={jest.fn()} />
+  );
 }
 
 test('the header: «آخر رسالة منذ 5 دقائق» on its own small line, with no online dot', async () => {

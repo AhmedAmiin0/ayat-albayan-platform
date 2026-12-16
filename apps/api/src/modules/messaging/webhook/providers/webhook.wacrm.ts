@@ -17,6 +17,9 @@ const statusSchema = z.object({
   whatsapp_message_id: z.string().min(1),
   status: z.string(),
   conversation_id: z.string().min(1).max(200).nullish(),
+  /** Meta's errors[0] of a failed status, as the CRM passes it on (absent from an older CRM). */
+  error_code: z.coerce.string().max(20).nullish(),
+  error_title: z.string().max(500).nullish(),
 });
 
 export type WacrmDelivery =
@@ -54,8 +57,8 @@ export function parseWacrm(body: unknown, now: Date): WacrmDelivery | null {
     waMessageId: data.data.whatsapp_message_id,
     status: data.data.status,
     at: atOf(env.data.occurred_at, now),
-    errorCode: null,
-    errorText: null,
+    errorCode: data.data.error_code ?? null,
+    errorText: data.data.error_title ?? null,
     conversationId: null,
     pricingCategory: null,
     crm: { conversationId: data.data.conversation_id ?? null },

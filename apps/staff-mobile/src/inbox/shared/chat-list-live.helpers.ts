@@ -1,4 +1,4 @@
-import { INBOX_LIST_REFRESH_MS, LIVE_LIST_THROTTLE_MS } from '@ab/client-core';
+import { currentServerNow, INBOX_LIST_REFRESH_MS, LIVE_LIST_THROTTLE_MS } from '@ab/client-core';
 import type { ThreadView } from '@ab/shared';
 import { act, screen, waitFor, within } from '@testing-library/react-native';
 import { AppState } from 'react-native';
@@ -50,7 +50,7 @@ export const nextPoll = () => advance(INBOX_LIST_REFRESH_MS);
 export function withOlderChat(rows: ThreadView[]): void {
   const base = rows.find((r) => r.phone_e164 === GUARDIAN_PHONE);
   if (!base) throw new Error('no guardian row');
-  const old = new Date(Date.now() - 72 * 3_600_000).toISOString();
+  const old = new Date(currentServerNow().getTime() - 72 * 3_600_000).toISOString();
   rows.push({ ...base, phone_e164: '+966501112299', display_name: 'أم سارة', last_message_at: old });
 }
 
@@ -59,7 +59,7 @@ export function guardianWrites(rows: ThreadView[]): void {
   const at = rows.findIndex((r) => r.phone_e164 === GUARDIAN_PHONE);
   const row = rows[at];
   if (!row) throw new Error('no guardian row');
-  const now = new Date(Date.now() + 1000).toISOString();
+  const now = new Date(currentServerNow().getTime() + 1000).toISOString();
   rows[at] = { ...row, last_body: 'وصلت الآن', unread_count: 3, last_message_at: now };
 }
 

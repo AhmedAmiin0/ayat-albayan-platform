@@ -42,7 +42,7 @@ describe('offerText (docs/08 §3, site WhatsApp copy)', () => {
     const lines = offerText(custom, ar.pricing).split('\n');
     expect(lines[0]).toBe('السلام عليكم، الباقة المقترحة لك: باقة مخصّصة (60 حلقة - 60 دقيقة للحلقة)');
     expect(lines[2]).toBe('الإجمالي: 2,122\u00A0$');
-    const weekly = offerText(quote({ ...base, tier: 'weekly' }), ar.pricing).split('\n');
+    const weekly = offerText(quote({ ...base, tier: 'weekly', duration: 90 }), ar.pricing).split('\n');
     expect(weekly[0]).toContain('باقة الحلقة الأسبوعية (4 حلقات - 90 دقيقة للحلقة)');
   });
 

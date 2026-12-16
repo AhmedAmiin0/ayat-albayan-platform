@@ -1,3 +1,4 @@
+import { deviceNowMs } from '@ab/client-core';
 import { useLayoutEffect, useState } from 'react';
 import {
   type Animated,
@@ -59,7 +60,7 @@ function pan(view: ZoomView, g: Gesture, p: { move: PanResponderGestureState; pr
 function release(view: ZoomView, g: Gesture, move: PanResponderGestureState) {
   const tap = g.pinch === null && isTap(move.dx, move.dy);
   g.pinch = null;
-  const now = Date.now();
+  const now = deviceNowMs();
   const double = tap && isDoubleTap(g.lastTap, now);
   g.lastTap = tap && !double ? now : 0;
   if (double) view.apply({ scale: toggleScale(view.frame.scale), offset: ORIGIN }, true);

@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import { uid } from '@/features/messaging/inbox/testing/uid';
 import { fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -30,7 +31,7 @@ const OLD = thread({
   last_inbound_line: null,
 });
 const replyFrom = t.inbox.line.replyFrom.replace('{line}', t.enums.waLine.chat);
-const fresh = new Date(Date.now() - 3_600_000).toISOString();
+const fresh = new Date(currentServerNow().getTime() - 3_600_000).toISOString();
 
 afterEach(() => apiFetch.mockReset());
 
@@ -90,7 +91,7 @@ describe('two WhatsApp lines in the inbox (docs/12 §13.10, R-LEAD-02 / R-MSG-05
     expect(await screen.findByText(replyFrom)).toBeTruthy();
     const banner = screen.getByTestId('window-banner');
     expect(banner.getAttribute('data-open')).toBe('true');
-    expect(banner.textContent).toBe(windowText(fresh, new Date()).text);
+    expect(banner.textContent).toBe(windowText(fresh, currentServerNow()).text);
     expect(banner.textContent).not.toContain(t.enums.waLine.chat);
   });
 

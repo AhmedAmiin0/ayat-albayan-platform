@@ -1,3 +1,4 @@
+import { deviceNowMs } from '@ab/client-core';
 import { hashKey, type QueryClient, type QueryKey } from '@tanstack/react-query';
 import { threadKeys } from '@/core/lib/keys';
 
@@ -63,7 +64,7 @@ export async function rereadList(
 
 /** A change for every chats list: the shown ones re-read, the hidden ones are marked and wait. */
 export function changeLists(client: QueryClient): void {
-  markedAt = Date.now();
+  markedAt = deviceNowMs();
   const isHidden = (q: { queryHash: string }) => !shown.has(q.queryHash);
   const hidden = { queryKey: LISTS, predicate: isHidden };
   void client.cancelQueries(hidden);

@@ -3,10 +3,12 @@ import { messageRow } from '@/modules/messaging/whatsapp/sender/sender.fakes';
 import { templateRow } from '@/modules/messaging/whatsapp/whatsapp.fakes';
 import { PHONE, threadRow } from '@/modules/messaging/inbox/inbox.fakes';
 import { inboxApp, TEACHER } from '@/modules/messaging/inbox/test-app';
+import { refUrl } from '@/modules/messaging/inbox/teacher-ref.fakes';
 
 type App = Awaited<ReturnType<typeof inboxApp>>;
 const OWN = '+201001234567';
 const URL = `/threads/${encodeURIComponent(PHONE)}`;
+const MINE = refUrl(PHONE);
 const REQ = 'c0000000-0000-4000-8000-000000000002';
 const LESSON = '00000000-0000-4000-8000-0000000000d1';
 const FRESH = new Date(Date.now() - 3_600_000).toISOString();
@@ -14,9 +16,9 @@ const PARAMS = { '1': 'ياسمين', '2': 'الأحد 16:00', button: 'ayat-roo
 const INVITE = templateRow({ key: 'free_trial_invite', meta_name: 'free_trial_invite', line: 'chat', sales_starter: true });
 const ME = { id: 'tch-1', display_name_ar: 'أبرار', phone_e164: OWN };
 const text = (over: { url?: string; token?: string } = {}) =>
-  ({ method: 'POST' as const, url: `${over.url ?? URL}/text`, token: over.token ?? 'teacher', body: { text: 'أهلًا', clientRequestId: REQ } });
+  ({ method: 'POST' as const, url: `${over.url ?? (over.token ? URL : MINE)}/text`, token: over.token ?? 'teacher', body: { text: 'أهلًا', clientRequestId: REQ } });
 const tpl = (body: object) =>
-  ({ method: 'POST' as const, url: `${URL}/template`, token: 'teacher', body: { params: PARAMS, clientRequestId: REQ, ...body } });
+  ({ method: 'POST' as const, url: `${MINE}/template`, token: 'teacher', body: { params: PARAMS, clientRequestId: REQ, ...body } });
 
 describe('teacher mode H3/H4: reply from the academy number, attributed (R-MSG-05, owner 2026-10-02)', () => {
   let t: App;
@@ -60,15 +62,29 @@ describe('teacher mode H3/H4: reply from the academy number, attributed (R-MSG-0
     expect(t.audit.record).not.toHaveBeenCalled(); // the first send was audited already
   });
 
-  it('H3 409 session_closed after 24 h (the window rule is unchanged)', async () => {
+  it('H3 after 24 h with no Graph chat line to hold it: 409 session_closed, as staff', async () => {
     t.queries.thread.mockResolvedValue(threadRow({ last_inbound_at: '2026-01-01T00:00:00Z' }));
     const res = await t.call(text());
     expect([res.statusCode, res.json().code]).toEqual([409, 'session_closed']);
     expect(t.queries.enqueue).not.toHaveBeenCalled();
   });
 
+  it('after 24 h on a kapso chat line: held from the chosen number, never 409 (docs/71 Part 2)', async () => {
+    const env = { WA_API_BASE: 'http://wa-stub.test', WA_PHONE_NUMBER_ID: 'n', WA_WABA_ID: 'w', WA_ACCESS_TOKEN: 't',
+      WA_CHAT_PHONE_NUMBER_ID: 'c', WA_CHAT_WABA_ID: 'cw', KAPSO_API_BASE: 'http://wa-stub.test/kapso',
+      KAPSO_API_KEY: 'k', WA_CHAT_PROVIDER: 'kapso' };
+    for (const [k, v] of Object.entries(env)) vi.stubEnv(k, v);
+    vi.spyOn(t.teacherNumber, 'pinned').mockResolvedValue({ id: 'num-chat-2', purpose: 'chat' });
+    t.queries.thread.mockResolvedValue(threadRow({ last_inbound_at: '2026-01-01T00:00:00Z', last_notifications_inbound_at: null }));
+    const res = await t.call(text());
+    vi.unstubAllEnvs();
+    expect(res.statusCode).toBe(201);
+    expect(t.queries.enqueue).toHaveBeenCalledWith(expect.objectContaining({ line: 'chat', error_code: 'awaiting_reply' }));
+    expect(t.teacherNumber.pinned).toHaveBeenCalled();
+  });
+
   it('403 own_thread_read_only on my own chat; 403 not_your_thread outside my families', async () => {
-    const own = await t.call(text({ url: `/threads/${encodeURIComponent(OWN)}` }));
+    const own = await t.call(text({ url: refUrl(OWN) }));
     expect([own.statusCode, own.json().code]).toEqual([403, 'own_thread_read_only']);
     const other = await t.call(text({ url: `/threads/${encodeURIComponent('+966559999999')}` }));
     expect([other.statusCode, other.json().code]).toEqual([403, 'not_your_thread']);
@@ -89,7 +105,7 @@ describe('teacher mode H3/H4: reply from the academy number, attributed (R-MSG-0
     const res = await t.call(tpl({ key: 'free_trial_invite' }));
     expect(res.statusCode).toBe(201);
     expect(t.queries.enqueue).toHaveBeenCalledWith(expect.objectContaining({ template_key: 'free_trial_invite', sent_by_teacher_id: 'tch-1' }));
-    const own = await t.call({ ...tpl({ key: 'free_trial_invite' }), url: `/threads/${encodeURIComponent(OWN)}/template` });
+    const own = await t.call({ ...tpl({ key: 'free_trial_invite' }), url: refUrl(OWN, '/template') });
     expect([own.statusCode, own.json().code]).toEqual([403, 'own_thread_read_only']);
   });
 

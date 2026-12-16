@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import { supabase } from '../lib/http/supabase';
 
 /**
@@ -6,7 +7,7 @@ import { supabase } from '../lib/http/supabase';
  * here). registerPush asks this first: an app started on an expired session never asks for a push
  * token or PUTs one before the user is authenticated again. Never throws.
  */
-export async function hasLiveSession(now: number = Date.now()): Promise<boolean> {
+export async function hasLiveSession(now: number = currentServerNow().getTime()): Promise<boolean> {
   try {
     const { data } = await supabase.auth.getSession();
     const expiresAt = data.session?.expires_at;

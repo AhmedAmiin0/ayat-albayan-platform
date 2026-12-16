@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import { fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SETTINGS } from '@/test/settings-fixture';
@@ -20,7 +21,7 @@ vi.mock('@tanstack/react-router', async () => ({
 }));
 
 const replyFrom = t.inbox.line.replyFrom.replace('{line}', t.enums.waLine.chat);
-const fresh = new Date(Date.now() - 3_600_000).toISOString();
+const fresh = new Date(currentServerNow().getTime() - 3_600_000).toISOString();
 const CHAT = {
   last_inbound_line: 'chat' as const,
   reply_line: 'chat' as const,

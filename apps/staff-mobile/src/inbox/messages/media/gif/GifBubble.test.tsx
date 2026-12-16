@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import { screen } from '@testing-library/react-native';
 import { useVideoPlayer } from 'expo-video';
 import { t } from '@ab/mobile-kit';
@@ -26,7 +27,7 @@ beforeEach(() => {
   mockApi.onRead(() => ({
     url: SIGNED,
     mime: 'video/mp4',
-    expires_at: new Date(Date.now() + 3_600_000).toISOString(),
+    expires_at: new Date(currentServerNow().getTime() + 3_600_000).toISOString(),
   }));
   jest.mocked(useVideoPlayer).mockClear();
 });

@@ -1,10 +1,11 @@
 import type { SettingKey } from '../registry';
 import { SCHEDULE_KEYS } from '../domains/teaching/schedule-keys';
-import { TEACHER_PAGE_KEYS } from '../domains/teaching/teacher-pages';
+import { TEACHER_CHAT_KEYS } from '../domains/teaching/teacher-chat';
+import { TEACHER_CHAT_SWITCH_KEYS, TEACHER_VALUE_KEYS } from '../domains/teaching/teacher-pages';
 
 // Values page (docs/26b §2): small groups, one per view; kept apart from layout.ts.
 
-/** The editable values-page groups, in list order (62 keys). */
+/** The editable values-page groups, in list order (60 keys). */
 export const VALUE_GROUPS = {
   schedule: SCHEDULE_KEYS,
   classroom: ['join_opens_before_min', 'join_closes_after_min', 'default_meeting_title', 'meeting_max_minutes',
@@ -34,7 +35,7 @@ export const VALUE_GROUPS = {
   messages: ['quick_reply_window_hours', 'reminder_lookahead_hours', 'chat_reopen_template', 'whatsapp_calls_enabled', 'calls_permission_template', 'crm_media_host', 'crm_media_copy_all', 'presence_enabled'],
   sales: ['sales_auto_assign', 'sales_require_assignee', 'renewal_commission_enabled', 'renewal_commission_percent'],
   retention: ['recording_retention_days', 'activity_retention_days'],
-  teachers: TEACHER_PAGE_KEYS,
+  teachers: TEACHER_VALUE_KEYS,
   family: ['family_chat_enabled', 'family_meetings_in_app', 'family_payment_instructions'],
   system: ['maintenance_mode'],
 } as const satisfies Record<string, readonly SettingKey[]>;
@@ -54,6 +55,7 @@ export const OWNED_VALUE_GROUPS = {
     'follow_up_slots_to_days',
   ],
   sending: ['messaging_enabled', 'auto_messages_enabled', 'crm_cutover_done', 'comms_source'],
+  teacher_chat: [...TEACHER_CHAT_KEYS, ...TEACHER_CHAT_SWITCH_KEYS],
 } as const satisfies Record<string, readonly SettingKey[]>;
 export type OwnedValueGroupId = keyof typeof OWNED_VALUE_GROUPS | 'google';
 

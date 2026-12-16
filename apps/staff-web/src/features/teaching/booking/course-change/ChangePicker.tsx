@@ -1,10 +1,10 @@
 import type { CourseChangeView } from '@ab/shared';
-import { counted } from '@ab/core';
-import { pickProgress, togglePick } from '@ab/schedule';
+import { togglePick } from '@ab/schedule';
 import { Button, t, useClock, useViewerTz } from '@ab/web-kit';
 import { SlotPicker } from '@/features/teaching/schedule/reschedule/SlotPicker';
 import { DayTimesList } from '@/features/teaching/booking/steps/slots/DayTimesList';
 import { dayPicks, withPicks } from '@/features/teaching/booking/draft/draft.days';
+import { courseDaysNote, daysHint } from '@/features/teaching/booking/steps/slots/course-days';
 import { picksReady } from './change-body';
 import { currentDaysText } from './change-text';
 
@@ -23,7 +23,7 @@ export function ChangePicker({ view, picks, onPicks, onNext, onBack }: ChangePic
   const { course, student } = view;
   const zoned = { ...withPicks(picks), kind: 'package' as const, tz: course.tz };
   const listed = dayPicks(zoned);
-  const note = course.perWeek === null ? null : pickProgress(t.booking, picks.length, course.perWeek);
+  const note = courseDaysNote(course.perWeek, picks.length);
   return (
     <div className="grid gap-4">
       <p className="rounded-md bg-sunk px-3.5 py-2.5 text-sm tabular-nums">
@@ -32,9 +32,7 @@ export function ChangePicker({ view, picks, onPicks, onNext, onBack }: ChangePic
       <p className="text-xs text-ink-2">{t.booking.courseChange.changeHint}</p>
       <section className="grid gap-2">
         <h3 className="text-sm font-semibold">{t.booking.courseChange.pickNew}</h3>
-        <p className="text-xs text-ink-2">
-          {course.perWeek === null ? t.booking.pickDayTimes : counted(t.booking.pickNDays, course.perWeek)}
-        </p>
+        <p className="text-xs text-ink-2">{daysHint(course.perWeek)}</p>
         <SlotPicker
           teacherId={course.teacherId}
           durationMin={course.durationMin}

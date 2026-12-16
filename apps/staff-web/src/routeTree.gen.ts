@@ -90,6 +90,7 @@ import { Route as SalesShortLinksIndexRouteImport } from './routes/sales/short-l
 import { Route as SalesShortLinksCodeRouteImport } from './routes/sales/short-links/$code'
 import { Route as SalesTemplatesIndexRouteImport } from './routes/sales/templates/index'
 import { Route as TeacherAvailabilityIndexRouteImport } from './routes/teacher/availability/index'
+import { Route as TeacherChatsRefRouteImport } from './routes/teacher/chats/$ref'
 import { Route as TeacherReportLessonIdRouteImport } from './routes/teacher/report.$lessonId'
 import { Route as TeacherReportsIndexRouteImport } from './routes/teacher/reports.index'
 import { Route as TeacherReportsStudentIdRouteImport } from './routes/teacher/reports.$studentId'
@@ -511,6 +512,11 @@ const TeacherAvailabilityIndexRoute =
     path: '/availability/',
     getParentRoute: () => TeacherRoute,
   } as any)
+const TeacherChatsRefRoute = TeacherChatsRefRouteImport.update({
+  id: '/chats/$ref',
+  path: '/chats/$ref',
+  getParentRoute: () => TeacherRoute,
+} as any)
 const TeacherReportLessonIdRoute = TeacherReportLessonIdRouteImport.update({
   id: '/report/$lessonId',
   path: '/report/$lessonId',
@@ -634,6 +640,7 @@ export interface FileRoutesByFullPath {
   '/admin/students/$studentId': typeof AdminStudentsStudentIdRoute
   '/admin/teachers/$teacherId': typeof AdminTeachersTeacherIdRoute
   '/sales/short-links/$code': typeof SalesShortLinksCodeRoute
+  '/teacher/chats/$ref': typeof TeacherChatsRefRoute
   '/teacher/report/$lessonId': typeof TeacherReportLessonIdRoute
   '/teacher/reports/$studentId': typeof TeacherReportsStudentIdRoute
   '/teacher/students/$studentId': typeof TeacherStudentsStudentIdRoute
@@ -719,6 +726,7 @@ export interface FileRoutesByTo {
   '/admin/students/$studentId': typeof AdminStudentsStudentIdRoute
   '/admin/teachers/$teacherId': typeof AdminTeachersTeacherIdRoute
   '/sales/short-links/$code': typeof SalesShortLinksCodeRoute
+  '/teacher/chats/$ref': typeof TeacherChatsRefRoute
   '/teacher/report/$lessonId': typeof TeacherReportLessonIdRoute
   '/teacher/reports/$studentId': typeof TeacherReportsStudentIdRoute
   '/teacher/students/$studentId': typeof TeacherStudentsStudentIdRoute
@@ -811,6 +819,7 @@ export interface FileRoutesById {
   '/admin/students/$studentId': typeof AdminStudentsStudentIdRoute
   '/admin/teachers/$teacherId': typeof AdminTeachersTeacherIdRoute
   '/sales/short-links/$code': typeof SalesShortLinksCodeRoute
+  '/teacher/chats/$ref': typeof TeacherChatsRefRoute
   '/teacher/report/$lessonId': typeof TeacherReportLessonIdRoute
   '/teacher/reports/$studentId': typeof TeacherReportsStudentIdRoute
   '/teacher/students/$studentId': typeof TeacherStudentsStudentIdRoute
@@ -904,6 +913,7 @@ export interface FileRouteTypes {
     | '/admin/students/$studentId'
     | '/admin/teachers/$teacherId'
     | '/sales/short-links/$code'
+    | '/teacher/chats/$ref'
     | '/teacher/report/$lessonId'
     | '/teacher/reports/$studentId'
     | '/teacher/students/$studentId'
@@ -989,6 +999,7 @@ export interface FileRouteTypes {
     | '/admin/students/$studentId'
     | '/admin/teachers/$teacherId'
     | '/sales/short-links/$code'
+    | '/teacher/chats/$ref'
     | '/teacher/report/$lessonId'
     | '/teacher/reports/$studentId'
     | '/teacher/students/$studentId'
@@ -1080,6 +1091,7 @@ export interface FileRouteTypes {
     | '/admin/students/$studentId'
     | '/admin/teachers/$teacherId'
     | '/sales/short-links/$code'
+    | '/teacher/chats/$ref'
     | '/teacher/report/$lessonId'
     | '/teacher/reports/$studentId'
     | '/teacher/students/$studentId'
@@ -1686,6 +1698,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TeacherAvailabilityIndexRouteImport
       parentRoute: typeof TeacherRoute
     }
+    '/teacher/chats/$ref': {
+      id: '/teacher/chats/$ref'
+      path: '/chats/$ref'
+      fullPath: '/teacher/chats/$ref'
+      preLoaderRoute: typeof TeacherChatsRefRouteImport
+      parentRoute: typeof TeacherRoute
+    }
     '/teacher/report/$lessonId': {
       id: '/teacher/report/$lessonId'
       path: '/report/$lessonId'
@@ -1960,6 +1979,7 @@ interface TeacherRouteChildren {
   TeacherMessagesRoute: typeof TeacherMessagesRoute
   TeacherPayoutsRoute: typeof TeacherPayoutsRoute
   TeacherIndexRoute: typeof TeacherIndexRoute
+  TeacherChatsRefRoute: typeof TeacherChatsRefRoute
   TeacherReportLessonIdRoute: typeof TeacherReportLessonIdRoute
   TeacherReportsStudentIdRoute: typeof TeacherReportsStudentIdRoute
   TeacherStudentsStudentIdRoute: typeof TeacherStudentsStudentIdRoute
@@ -1976,6 +1996,7 @@ const TeacherRouteChildren: TeacherRouteChildren = {
   TeacherMessagesRoute: TeacherMessagesRoute,
   TeacherPayoutsRoute: TeacherPayoutsRoute,
   TeacherIndexRoute: TeacherIndexRoute,
+  TeacherChatsRefRoute: TeacherChatsRefRoute,
   TeacherReportLessonIdRoute: TeacherReportLessonIdRoute,
   TeacherReportsStudentIdRoute: TeacherReportsStudentIdRoute,
   TeacherStudentsStudentIdRoute: TeacherStudentsStudentIdRoute,

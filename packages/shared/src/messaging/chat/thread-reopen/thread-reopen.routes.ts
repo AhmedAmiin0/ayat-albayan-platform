@@ -1,5 +1,6 @@
-import { defineRoute, phoneE164 } from '@ab/core';
+import { defineRoute } from '@ab/core';
 import { z } from 'zod';
+import { threadKeySchema } from '../thread-ref';
 import { threadReopenViewSchema } from './thread-reopen.schemas';
 
 const access = { permissions: ['inbox.send'], tags: ['inbox'] } as const;
@@ -10,7 +11,7 @@ export const threadReopenRoutes = {
   reopen: defineRoute({
     method: 'POST',
     path: '/threads/:phone/reopen',
-    params: z.object({ phone: phoneE164 }),
+    params: z.object({ phone: threadKeySchema }),
     response: threadReopenViewSchema,
     ...access,
   }),

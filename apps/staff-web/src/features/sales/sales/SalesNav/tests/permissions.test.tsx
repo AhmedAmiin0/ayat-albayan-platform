@@ -9,6 +9,7 @@ import { SalesNav } from '@/features/sales/sales/SalesNav/SalesNav';
 
 vi.mock('@tanstack/react-router', () => ({
   Link: ({ to, children }: { to: string; children: ReactNode }) => <a href={to}>{children}</a>,
+  useRouterState: () => '/teacher',
 }));
 
 const without = (missing: Permission) => (p: Permission) => p !== missing;

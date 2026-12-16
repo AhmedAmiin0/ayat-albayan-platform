@@ -1,4 +1,5 @@
 import { palette } from '@ab/catalog';
+import { FILES_CSS } from '@/modules/reporting/report-pdf/render/pdf-files-html';
 
 // docs/07 §13: always light, A4, 12px floor; 10mm margin since the frame is the margin.
 const c = palette.light;
@@ -78,4 +79,5 @@ font-size:13px;color:var(--green2)}
 .foot .row{display:flex;justify-content:space-between;gap:12px;color:var(--ink3)}
 .foot .pkg{font-weight:600;color:var(--green)}`;
 
-export const REPORT_CSS = [tokens, page, header, meta, chip, sections, grades, closing].join('\n');
+export const REPORT_CSS = [tokens, page, header, meta, chip, sections, grades, FILES_CSS, closing]
+  .join('\n');

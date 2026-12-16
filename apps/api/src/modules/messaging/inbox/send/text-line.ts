@@ -1,32 +1,20 @@
 import { AWAITING_REPLY } from '@ab/shared';
-import type { WaLine } from '@ab/catalog';
 import { activeNumberId } from '@/common/configuration/integrations/numbers-overlay';
 import { lineEnvs, loadEnv } from '@/config/env/env';
-import { windowless } from '@/modules/messaging/whatsapp';
+import { onGraph, windowless } from '@/modules/messaging/whatsapp';
 import { pickStaffSend } from './chat-first';
-import type { ThreadWindow } from './send-number';
+import type { LineAt, SendFromLine } from './send-line.types';
+import { pinnedLine } from './teacher-line';
 import type { SendLineCode } from './send-line';
 import type { ThreadRow } from '@/modules/messaging/inbox/threads/threads.mapper';
+import type { TeacherScope } from '@/modules/messaging/inbox/teacher-threads/teacher-scope';
 import { httpError } from '@/common/http/errors';
 
-interface SendFromLine {
-  line?: WaLine;
-  number_id?: string;
-  /** AWAITING_REPLY: the window is closed, the sender holds it behind the reopen template. */
-  error_code?: typeof AWAITING_REPLY;
-}
-
-interface LineAt {
-  now: Date;
-  /** v_thread_numbers of the thread's phone, read in module mode only. */
-  windows: () => Promise<readonly ThreadWindow[]>;
-}
-
 /**
- * The chat line runs on the kapso driver (legacy: WA_CHAT_*; module mode: its default number). A
- * meta or crm chat line keeps 409 (its composer offers templates only after the window).
+ * The chat line runs on a Graph driver, meta or kapso (legacy: WA_CHAT_*; module mode: its default
+ * number). A crm chat line keeps 409 (its composer offers templates only after the window).
  */
-const chatOnKapso = (): boolean => lineEnvs(loadEnv()).chat?.provider === 'kapso';
+const chatOnGraph = (): boolean => onGraph(lineEnvs(loadEnv()).chat);
 
 /**
  * The chat line is an Evolution Baileys number (docs/19 «Evolution driver»): WhatsApp Web has no
@@ -61,33 +49,37 @@ export async function sendLine(thread: ThreadRow | null, at: LineAt): Promise<Se
 }
 
 /**
- * A free text's line («not sent after 24h»): sendLine, except that with every
- * window closed on a Kapso chat line (chatOnKapso) the row is queued from the chat line (its
- * default number in module mode, as the claim stamps it) marked AWAITING_REPLY: the sender
+ * A free text's line («not sent after 24h»): sendLine, except that with every window closed on
+ * a meta or kapso chat line (chatOnGraph) the row is queued from the chat line (its default
+ * number in module mode, as the claim stamps it) marked AWAITING_REPLY: the sender
  * sends the reopen template first and holds the text until the family answers
  * (whatsapp/sender/window). Never sent as free text. Kapso's conversation PATCH is gone:
- * it never reopened WhatsApp's window. No thread (a number that never wrote), meta and crm: 409.
+ * it never reopened WhatsApp's window. No thread (a number that never wrote) or crm: 409.
  */
 export async function textLine(thread: ThreadRow | null, at: LineAt): Promise<SendFromLine> {
   const picked = await pickStaffSend({ thread, now: at.now, windows: at.windows });
   if (!('code' in picked)) return picked;
   if (goesFree(thread, picked.code)) return freeChat();
-  if (picked.code !== 'session_closed' || !chatOnKapso()) throw lineError(picked.code);
+  if (picked.code !== 'session_closed' || !chatOnGraph()) throw lineError(picked.code);
   const numberId = activeNumberId('chat');
   return { line: 'chat', ...(numberId ? { number_id: numberId } : {}), error_code: AWAITING_REPLY };
 }
 
 interface ChatLineAt extends LineAt {
-  /** Teacher mode (docs/19): the window still refuses (409), as for a teacher's text. */
-  teacher: boolean;
+  /** The sending teacher (docs/71 Part 2): the admin's chosen number; null or absent: staff. */
+  teacher?: TeacherScope | null;
 }
 
 /**
  * The line of every staff send from a chat («do the same as the messages»): a
  * text, a reply, a payment link typed into the box, a file or receipt, a sticker, a GIF and a
  * forward all leave as a text does: textLine (held behind the reopen template after the
- * window), and sendLine in teacher mode. Templates and automatic notifications never come here.
+ * window). A teacher's leave from teacher_chat_number_id when it can send (pinnedLine): held
+ * there only when it is the chat line's default number, the one the reopen template leaves from.
+ * Templates and automatic notifications never come here.
  */
-export function chatLine(thread: ThreadRow | null, at: ChatLineAt): Promise<SendFromLine> {
-  return at.teacher ? sendLine(thread, at) : textLine(thread, at);
+export async function chatLine(thread: ThreadRow | null, at: ChatLineAt): Promise<SendFromLine> {
+  const pinned = (await at.teacher?.chatNumber?.()) ?? null;
+  const from = pinned ? await pinnedLine(thread, { ...at, pinned }) : null;
+  return from ?? textLine(thread, at);
 }

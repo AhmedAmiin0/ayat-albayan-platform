@@ -4,6 +4,7 @@ import type { BookingInvoices } from '@/modules/teaching/booking/invoice/booking
 import type { BookingRepo } from '@/modules/teaching/booking/core/booking.repo';
 import { BookingService } from '@/modules/teaching/booking/core/booking.service';
 import { BookingWriter } from '@/modules/teaching/booking/core/booking.writer';
+import { noFamilies } from '@/modules/teaching/booking/invoice/family/family-invoices.fakes';
 import { fakeTeacherAlert } from '@/modules/teaching/booking/teacher/teacher-alert.fakes';
 
 const FIRST = { rule_id: 'R1', student_ids: [IDS.s1], guardian_ids: [IDS.g1], lessons: [], message_ids: [], invoice_id: 'I1' };
@@ -12,7 +13,7 @@ const REQUEST = 'c0000000-0000-4000-8000-0000000000c1';
 function setup() {
   const deps = fakePlanner();
   const alert = fakeTeacherAlert();
-  const writer = new BookingWriter(deps.queries as unknown as BookingRepo, { resolve: vi.fn() } as unknown as BookingInvoices, alert.after);
+  const writer = new BookingWriter(deps.queries as unknown as BookingRepo, { resolve: vi.fn() } as unknown as BookingInvoices, alert.after, noFamilies());
   return { ...deps, alert, service: new BookingService(deps.planner, writer, deps.queries as unknown as BookingRepo) };
 }
 

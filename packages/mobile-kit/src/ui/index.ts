@@ -30,6 +30,8 @@ export { FullScreenProvider, Screen } from './layout/Screen';
 export { ScreenHeader } from './layout/ScreenHeader';
 export { BAR_HEIGHT, BAR_SIDE, barBottom, useTabBarInset } from './layout/tab-bar-inset';
 export { BackButton } from './navigation/BackButton';
+export { browserTabPort, type BrowserTabPort } from './navigation/browser-tab';
+export { InvalidLinkScreen, type InvalidLinkScreenProps } from './navigation/InvalidLinkScreen';
 export { AppText, type AppTextNode } from './primitives/AppText';
 export { Avatar } from './primitives/Avatar';
 export { Button, type ButtonVariant, pressScale } from './primitives/Button';

@@ -30,6 +30,21 @@ describe('Pager', () => {
     expect(onPage.mock.calls).toEqual([[2], [8]]);
   });
 
+  it('the current-page rosette is no taller than the 36px desktop page button', () => {
+    render(<Pager page={2} total={64} pageSize={8} onPage={() => undefined} />);
+    const current = screen.getByRole('button', { name: '2' });
+    const rosette = current.querySelector('span');
+    expect(current.className).toContain('sm:h-9');
+    expect(rosette?.className).toContain('size-9');
+    expect(rosette?.className).not.toContain('size-10');
+  });
+
+  it('one page: the count line keeps room under it, so its glyphs stay inside the frame', () => {
+    render(<Pager page={1} total={3} pageSize={25} onPage={() => undefined} />);
+    const nav = screen.getByRole('navigation', { name: t.common.pages });
+    expect(nav.className).toContain('pb-1');
+  });
+
   it('counts the short last page', () => {
     render(<Pager page={3} total={45} pageSize={20} onPage={() => undefined} />);
     expect(screen.getByText('عرض 5 من 45')).toBeTruthy();

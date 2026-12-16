@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import type {
   SalesScheduleLesson,
   SalesStudentView,
@@ -10,7 +11,8 @@ import type { AssistantLessonView } from '@ab/schedule';
 // Test fixtures for the sales assistant side (docs/16): what the API sends, nothing more.
 
 export const HISTORY_ID = 'c1000000-0000-4000-8000-0000000000c1';
-const iso = (offsetMin: number) => new Date(Date.now() + offsetMin * 60_000).toISOString();
+const iso = (offsetMin: number) =>
+  new Date(currentServerNow().getTime() + offsetMin * 60_000).toISOString();
 
 export const liveLesson = (over: Partial<AssistantLessonView> = {}): AssistantLessonView => ({
   lesson_id: 'l-live', starts_at: iso(-10), ends_at: iso(35), status: 'confirmed', teacher_name: 'أبرار', student_names: ['سهيلة', 'جود'], ...over,

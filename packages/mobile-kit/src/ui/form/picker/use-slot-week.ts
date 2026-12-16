@@ -1,12 +1,13 @@
 import { addDays, RIYADH_TZ, riyadhToday, wallToUtc, weekStart } from '@ab/time';
 import { useState } from 'react';
+import { useServerNow } from '@ab/client-core';
 
 /** The week a slot picker shows, and how ‹ › moves it (PeriodSwitcher's props). */
 export interface SlotWeek {
   /** The academy week's first day (a Saturday), YYYY-MM-DD. */
   week: string;
   thisWeek: string;
-  /** When the picker opened: the slot window never starts before it. */
+  /** The server's time when the picker opened: the slot window never starts before it. */
   now: Date;
   /** The slots route's window (slotWindow): the shown week, from now when it is this week. */
   from: string;
@@ -21,7 +22,7 @@ export interface SlotWeek {
  * web's `near`); ‹ › moves a week. academy day (docs/34 b): weeks page as the calendar's.
  */
 export function useSlotWeek(startsAt: string): SlotWeek {
-  const [now] = useState(() => new Date());
+  const now = useServerNow();
   const thisWeek = weekStart(riyadhToday(now));
   const [week, setWeek] = useState(() => {
     const own = weekStart(riyadhToday(new Date(startsAt)));

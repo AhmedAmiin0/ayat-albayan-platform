@@ -112,3 +112,28 @@ test('the course and its change refusals are coded, each with its booking.error 
     expect(isCodedRefusal(error)).toBe(true);
   }
 });
+
+test('a family invoice refusal is a plain line: it is fixed on the review, not the invoice step', () => {
+  const codes = ['invoice_family', 'invoice_family_missing', 'invoice_family_twice'] as const;
+  for (const code of codes) {
+    const error = new ApiError(400, { code, message: code });
+    expect(bookFailure(error, '24', 'Asia/Riyadh')).toEqual({ kind: 'error', text: t.booking.error[code] });
+    expect(isCodedRefusal(error)).toBe(true);
+  }
+});
+
+test('another family’s refused file names that family: fixed beside its receipt, not the first', () => {
+  const studentId = 'a1000000-0000-4000-8000-000000000001';
+  const codes = [[400, 'invoice_path'], [410, 'media_expired'], [413, 'invoice_too_large']] as const;
+  for (const [status, code] of codes) {
+    const error = new ApiError(status, { code, message: code, studentId });
+    const text = t.booking.error[code];
+    expect(bookFailure(error, '24', 'Asia/Riyadh')).toEqual({ kind: 'familyInvoice', studentId, text });
+  }
+});
+
+test('a refusal whose studentId is no id is the first family’s, as before', () => {
+  const error = new ApiError(400, { code: 'invoice_path', message: 'x', studentId: 7 });
+  const text = t.booking.error.invoice_path;
+  expect(bookFailure(error, '24', 'Asia/Riyadh')).toEqual({ kind: 'invoice', text });
+});

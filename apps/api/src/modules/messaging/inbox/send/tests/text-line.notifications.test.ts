@@ -62,9 +62,9 @@ describe('a staff send after a notifications-line inbound', () => {
     expect(code(await sendLine(notifOnly, legacy).catch((x: unknown) => x))).toBe('session_closed');
   });
 
-  it('a meta chat line: 409 session_closed instead of the notifications line', async () => {
+  it('a meta chat line: held behind the reopen template on chat, as on kapso', async () => {
     chatOn('meta');
-    expect(code(await textLine(notifOnly, legacy).catch((x: unknown) => x))).toBe('session_closed');
+    expect(await textLine(notifOnly, legacy)).toEqual({ line: 'chat', error_code: 'awaiting_reply' });
   });
 
   it.each([null, 'num-notif'])('module mode (%s): the default chat number, held', async (id) => {

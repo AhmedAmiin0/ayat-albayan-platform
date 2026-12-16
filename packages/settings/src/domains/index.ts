@@ -5,6 +5,12 @@ export { FEEDBACK_MODES, type FeedbackMode } from './feedback';
 export { COMMS_SOURCES, type CommsSource } from './messaging';
 export { uploadMaxBytes } from './uploads';
 export {
+  TEACHER_CHAT_MODES,
+  teacherChatModeSchema,
+  teacherChatSwitches,
+} from './teaching/teacher-chat';
+export type { TeacherChatMode } from './teaching/teacher-chat';
+export {
   TEACHER_PAGE_SWITCH,
   teacherGateOpen,
   teacherPageOn,

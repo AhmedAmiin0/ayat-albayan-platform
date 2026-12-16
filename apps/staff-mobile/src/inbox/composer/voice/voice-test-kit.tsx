@@ -1,3 +1,4 @@
+import { currentServerNow, deviceNowMs } from '@ab/client-core';
 import { act, fireEvent, screen, within } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
 import { createTestQueryClient, renderWithQuery } from '@/test/query';
@@ -75,8 +76,8 @@ export function audioMock() {
   };
 }
 
-let clock = Date.now();
-/** Date.now() under the test's control: the hold's length is measured with it. */
+let clock = deviceNowMs();
+/** The device clock under the test's control: the hold's length is measured with it. */
 export function tick(ms: number) {
   clock += ms;
   rec.ms += ms;
@@ -93,7 +94,7 @@ export function resetVoice() {
   })) as unknown as typeof fetch;
 }
 
-const minutesAgo = (n: number) => new Date(Date.now() - n * 60_000).toISOString();
+const minutesAgo = (n: number) => new Date(currentServerNow().getTime() - n * 60_000).toISOString();
 const asked = message({ id: uid('m1'), direction: 'inbound', status: 'delivered', body: 'Please send a voice note', replyable: true, created_at: minutesAgo(9) });
 
 /** The API's row of a sent voice note (a full row: the chat's next read keeps it). */

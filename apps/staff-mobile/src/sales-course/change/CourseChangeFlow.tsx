@@ -6,7 +6,7 @@ import { bookFailure, dayStartUtc, LessonTimesStep } from '@/booking';
 import { t, AppText, BackButton, ScreenHeader, type, useTheme } from '@ab/mobile-kit';
 import { requestId as newRequestId } from '@/core/lib/http/request-id';
 import { daysText } from '@/sales-course/lib/course-days';
-import { changeRequest, withOverride, type ChangeTarget } from './change-body';
+import { changeDaysMost, changeRequest, withOverride, type ChangeTarget } from './change-body';
 import { useChangeCourse } from './change-queries';
 import { CourseChangeDone } from './CourseChangeDone';
 import { CourseChangeReview } from './CourseChangeReview';
@@ -76,7 +76,8 @@ export function CourseChangeFlow({
             durationMin={course.durationMin}
             from={from}
             exclude={{ course: course.subscriptionId, studentIds: [student.id] }}
-            multi={{ picks, onChange: setPicks, onNext: () => go('review'), need: course.perWeek ?? course.days.length }}
+            most={changeDaysMost(course)}
+            multi={{ picks, onChange: setPicks, onNext: () => go('review') }}
           />
         </>
       );

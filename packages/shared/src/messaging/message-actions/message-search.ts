@@ -1,5 +1,5 @@
-import { phoneE164 } from '@ab/core';
 import { z } from 'zod';
+import { threadKeySchema } from '../chat/thread-ref';
 import { chatSearchHitSchema, cursorSchema, searchFold } from './chat-search';
 
 // Search across all readable chats (docs/37), newest first; no total, only a cursor.
@@ -20,7 +20,7 @@ export const messageSearchQuerySchema = z.object({
 export type MessageSearchQuery = z.infer<typeof messageSearchQuerySchema>;
 
 export const messageSearchHitSchema = chatSearchHitSchema.extend({
-  phone_e164: phoneE164,
+  phone_e164: threadKeySchema,
   display_name: z.string().nullable(),
 });
 export type MessageSearchHit = z.infer<typeof messageSearchHitSchema>;

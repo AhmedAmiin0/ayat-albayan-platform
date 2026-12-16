@@ -29,3 +29,9 @@ export {
   type JoinLinkSend,
   type LessonJoinCalls,
 } from './join-calls';
+export {
+  teacherJoinKeys,
+  teacherJoinTargetQueryOptions,
+  type TeacherJoinKeys,
+  type TeacherJoinTargetQuery,
+} from './teacher-join';

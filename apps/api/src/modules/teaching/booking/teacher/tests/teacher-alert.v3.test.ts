@@ -29,9 +29,11 @@ const lessons: AlertLesson[] = [
   },
 ];
 const STUDENTS = [{ id: 's1', name: 'سهيلة', code: 'AB-0101' }];
-const run = async (over: { v3?: boolean; approved?: boolean }) => {
+const run = async (over: { v3?: boolean; approved?: boolean; auto?: boolean }) => {
   vi.stubEnv('WEB_ORIGIN', 'https://app.example');
-  const fake = fakeTeacherAlert({ lessons, ...over });
+  const { auto = false, ...flags } = over;
+  const fake = fakeTeacherAlert({ lessons, ...flags });
+  fake.queries.academyAuto.mockImplementation(async () => auto);
   fake.queries.students.mockImplementation(async () => STUDENTS);
   await fake.alert.toTeachers({ lessonIds: ['L1', 'L2'], studentIds: ['s1'], kind: 'trial' });
   return fake;
@@ -54,6 +56,15 @@ describe('TeacherAlert with teacher_lesson_v3', () => {
       buttons: ['join-L1', 'L1'],
     });
     expect(links.forLesson).toHaveBeenCalledTimes(1);
+  });
+
+  it('platform calls as the default: {{6}} is our classroom, then the Meet link as the backup', async () => {
+    const { queries } = await run({ v3: true, approved: false, auto: true });
+    const rows = (queries.queue.mock.calls[0]?.[0] ?? []) as readonly { template_params: object }[];
+    expect(rows[0]?.template_params).toMatchObject({
+      '6': 'https://app.example/classroom/L1 · الرابط الاحتياطي: https://meet.google.com/abc-defg-hij',
+      buttons: ['join-L1', 'L1'],
+    });
   });
 
   it('not approved: teacher_new_student as before, no links made', async () => {

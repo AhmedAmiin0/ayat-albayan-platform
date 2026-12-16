@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 // Test helpers for the channel bubble's edit / delete (test-only).
 import type { ChannelAudience } from '@ab/client-core';
 import type { ChannelMessageView } from '@ab/shared';
@@ -18,7 +19,7 @@ export const msg = (
     sender_role: 'teacher',
     sender_name: 'Abrar',
     mine: true,
-    created_at: new Date(Date.now() - minutesAgo * MIN).toISOString(),
+    created_at: new Date(currentServerNow().getTime() - minutesAgo * MIN).toISOString(),
     ...over,
   });
 
@@ -37,7 +38,7 @@ export function showBubble(
           message={message}
           tz="Asia/Riyadh"
           refs={{ audience, studentId: 's1' }}
-          now={new Date()}
+          now={currentServerNow()}
           mode={mode}
         />
       </ol>

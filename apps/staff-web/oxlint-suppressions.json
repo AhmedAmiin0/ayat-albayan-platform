@@ -739,7 +739,7 @@
       "count": 1
     }
   },
-  "src/features/finance/subscriptions/create/pricing-form.ts": {
+  "src/features/finance/subscriptions/create/pricing-form/pricing-form.ts": {
     "stylistic/max-len": {
       "count": 1
     },
@@ -1714,11 +1714,6 @@
       "count": 1
     }
   },
-  "src/features/messaging/inbox/threads/pane/WindowBanner.tsx": {
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "src/features/messaging/inbox/threads/pane/read-error.ts": {
     "stylistic/max-len": {
       "count": 1
@@ -2515,11 +2510,6 @@
     "no-nested-ternary": {
       "count": 2
     },
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
-  "src/features/people/roles/UsersList.tsx": {
     "stylistic/max-len": {
       "count": 1
     }
@@ -4555,7 +4545,7 @@
   },
   "src/features/teaching/booking/course-change/ChangePicker.tsx": {
     "stylistic/max-len": {
-      "count": 4
+      "count": 2
     },
     "ab/module-boundaries": {
       "count": 1
@@ -4699,7 +4689,7 @@
       "count": 1
     },
     "ab/module-boundaries": {
-      "count": 2
+      "count": 1
     },
     "typescript/no-confusing-void-expression": {
       "count": 1
@@ -4737,11 +4727,6 @@
       "count": 1
     },
     "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/features/teaching/booking/steps/review/booked.ts": {
-    "complexity": {
       "count": 1
     }
   },
@@ -4937,9 +4922,6 @@
   "src/features/teaching/classroom/sessions/AdminSessions/AdminSessions.tsx": {
     "ab/module-boundaries": {
       "count": 2
-    },
-    "ab/no-if-chains": {
-      "count": 1
     }
   },
   "src/features/teaching/classroom/sessions/AssistantsManager.tsx": {
@@ -4961,11 +4943,6 @@
     }
   },
   "src/features/teaching/classroom/student-link/StudentLinkPage.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/features/teaching/course-actions/StopCourseDialog/StopCourseDialog.tsx": {
     "complexity": {
       "count": 1
     }
@@ -5829,11 +5806,6 @@
   "src/routes/teacher/feedback.tsx": {
     "ab/module-boundaries": {
       "count": 2
-    }
-  },
-  "src/routes/teacher/inbox.tsx": {
-    "ab/module-boundaries": {
-      "count": 3
     }
   },
   "src/routes/teacher/messages.tsx": {

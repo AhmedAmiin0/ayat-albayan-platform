@@ -1,4 +1,4 @@
-import type { BookingRequest } from '@ab/shared';
+import { courseDaysFit, type BookingRequest } from '@ab/shared';
 import { useQuery } from '@tanstack/react-query';
 import { FormAlert, NuqtaGlyph, t, useClock, useViewerTz } from '@ab/web-kit';
 import { lessonErrorText } from '@/features/teaching/schedule';
@@ -12,9 +12,9 @@ import { trialDateCheckQuery } from '@/features/teaching/booking/trial-date/api'
 /** How many clashes are listed under the count. */
 const SHOWN = 4;
 
-/** Whether the series can be checked: a course only once exactly its days a week are picked. */
+/** Whether the series can be checked: a course only with one up to its days a week picked. */
 export const seriesReady = (d: BookingDraft): boolean =>
-  !d.course || days(d).length === d.course.perWeek;
+  !d.course || courseDaysFit(d.course.perWeek, days(d).length);
 
 /**
  * POST {base}/check (a new trial date: {base}/trial-date/check) for this draft (one cached query, shared by the slot and review steps).

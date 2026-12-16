@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import {
   isEditableValueKey,
   settingDef,
@@ -44,7 +45,7 @@ export function useValuesController(input: ControllerInput) {
     // Saved, or refused as owned by a module page: either way the edit is no longer pending here.
     raw.discard(key);
     if (end === 'moved') return setSaid(v.moved);
-    const at = Date.now();
+    const at = currentServerNow().getTime();
     setHistory((all) => ({ ...all, [key]: { prev, at } }));
     setNote({ key, prev, id: at });
     // The undo toast is not a live region: this line is the one announcement of the save.

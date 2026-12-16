@@ -3,10 +3,13 @@
 
 import { asciiDigits } from '@ab/core';
 
-/** Lesson durations a price exists for (the site's TA). Weekly is fixed at 90 instead. */
+/** Lesson durations every package has a price for (the site's TA). */
 export const PRICING_DURATIONS = [30, 45, 60] as const;
 export type PricingDuration = (typeof PRICING_DURATIONS)[number];
 export const DEFAULT_DURATION: PricingDuration = 45;
+/** Weekly alone also has a 90-minute lesson, the site's EA. */
+export const WEEKLY_DURATIONS = [...PRICING_DURATIONS, 90] as const;
+export type WeeklyDuration = (typeof WEEKLY_DURATIONS)[number];
 
 /** Site order (AA): the four tiers, then the two special packages. */
 export const PACKAGE_IDS = ['starter', 'standard', 'premium', 'bulk', 'weekly', 'monthly'] as const;
@@ -33,8 +36,16 @@ export const TIERS = [
 ] as const satisfies readonly Tier[];
 export const [STARTER, , , BULK] = TIERS;
 
-/** One 90-minute lesson a week; the price ignores the chosen duration (site EA). */
-export const WEEKLY = { id: 'weekly', lessons: 4, duration: 90, base: 145 } as const;
+/**
+ * One lesson a week. 90 minutes (the site's EA, 145) is the default; a shorter lesson costs four
+ * starter lessons of that length (docs/08 §2).
+ */
+export const WEEKLY = {
+  id: 'weekly',
+  lessons: 4,
+  duration: 90,
+  base: { 30: 45, 45: 60, 60: 80, 90: 145 },
+} as const;
 /** Five days a week (site RA). */
 export const MONTHLY = {
   id: 'monthly',
@@ -57,11 +68,17 @@ export function lessonsOf(id: PackageId): number {
   return tierOf(id).lessons;
 }
 
+/** A package and a lesson length it has a price for: only weekly has 90. */
+export type PricedPackage =
+  | { tier: typeof WEEKLY.id; duration: WeeklyDuration }
+  | { tier: Exclude<PackageId, typeof WEEKLY.id>; duration: PricingDuration };
+
+const basesOf = (id: Exclude<PackageId, typeof WEEKLY.id>): Tier['base'] =>
+  id === 'monthly' ? MONTHLY.base : tierOf(id).base;
+
 /** Site xA: the SAR base of a package for a duration. */
-export function basePrice(id: PackageId, duration: PricingDuration): number {
-  if (id === 'weekly') return WEEKLY.base;
-  if (id === 'monthly') return MONTHLY.base[duration];
-  return tierOf(id).base[duration];
+export function basePrice(p: PricedPackage): number {
+  return p.tier === WEEKLY.id ? WEEKLY.base[p.duration] : basesOf(p.tier)[p.duration];
 }
 
 /** The site's discount field clamped to 0-100, accepting Arabic keypad digits and decimals. */

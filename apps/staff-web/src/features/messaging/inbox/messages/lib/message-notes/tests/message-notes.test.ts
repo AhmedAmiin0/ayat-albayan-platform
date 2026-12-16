@@ -40,7 +40,7 @@ describe('outbound notes (R-MSG-05)', () => {
   it('queued after a failed try: tries so far, the error and the next try', () => {
     const row = out({ status: 'queued', attempts: 2, error_code: '130429', next_attempt_at: '2026-10-01T12:05:00Z' });
     const notes = outboundNotes(row, { waitingTemplate: false, now: NOW, clock: C24 });
-    expect(notes[0]).toBe('المحاولات: 2 من 3');
+    expect(notes[0]).toBe('المحاولات: 2 من 6');
     expect(notes[1]).toContain(t.messages.errors['130429']);
     expect(notes[2]).toMatch(/^المحاولة القادمة /);
   });

@@ -1121,7 +1121,9 @@
       "chatImageCard": "Image · {time}",
       "chatPdfCard": "PDF file · {time}",
       "expiredBadge": "Expired",
-      "thumbRetry": "The image did not load, tap to try again"
+      "thumbRetry": "The image did not load, tap to try again",
+      "familyLabel": "{name}'s family invoice",
+      "eachFamily": "Each family pays for its own children: attach each family's invoice."
     },
     "error": {
       "invoice_required": "Upload the invoice or pick it from the chat before booking",
@@ -1165,7 +1167,10 @@
       "trial_changed": "The upcoming trial date just changed; go back and pick the date once more.",
       "course_unattributed": "The student has weekly lessons shared with other students or running into the next package; they cannot be attributed to this package. Change them from the schedule first.",
       "meeting_link_invalid": "The lesson link is not valid; it must start with https://",
-      "course_held": "The subscription awaits payment: update the app or reload the page so the lesson days are saved; they are booked only after the payment"
+      "course_held": "The subscription awaits payment: update the app or reload the page so the lesson days are saved; they are booked only after the payment",
+      "invoice_family": "This invoice is not for a family in this lesson",
+      "invoice_family_missing": "Attach each family's invoice before booking",
+      "invoice_family_twice": "Only one invoice per family"
     },
     "pickDayTimes": "Pick a time for each day",
     "dayAt": "{day} at {time}",
@@ -1175,6 +1180,13 @@
       "few": "Pick {n} days a week",
       "other": "Pick {n} days a week"
     },
+    "pickUpToNDays": {
+      "one": "Pick one day a week",
+      "two": "Pick one or two days a week",
+      "few": "Pick one to {n} days a week",
+      "other": "Pick one to {n} days a week"
+    },
+    "fewerDaysNote": "Fewer days than the plan: the same lessons run over more weeks",
     "courseDays": "Lesson days",
     "courseEnds": {
       "one": "The package's lessons end on {date} after one lesson",
@@ -1227,9 +1239,9 @@
       "draftEdit": "Edit the saved days",
       "continueAdjust": {
         "one": "Previous package's lessons: {days}. The new package is one day a week, so edit the previous days to one day",
-        "two": "Previous package's lessons: {days}. The new package is two days a week, so edit the previous days to two days",
-        "few": "Previous package's lessons: {days}. The new package is {n} days a week, so edit the previous days to {n} days",
-        "other": "Previous package's lessons: {days}. The new package is {n} days a week, so edit the previous days to {n} days"
+        "two": "Previous package's lessons: {days}. The new package is two days a week, so edit the previous days to two days or fewer",
+        "few": "Previous package's lessons: {days}. The new package is {n} days a week, so edit the previous days to {n} days or fewer",
+        "other": "Previous package's lessons: {days}. The new package is {n} days a week, so edit the previous days to {n} days or fewer"
       },
       "adjustDays": "Edit the previous days",
       "continueTaken": "The {day} time is no longer free; pick another time for that day",
@@ -1257,7 +1269,13 @@
       "teacherUnavailable": "The previous teacher is not available now; pick other days",
       "backToChoice": "Back to choosing the days",
       "newDays": "New days: {days}"
-    }
+    },
+    "addToLesson": "Add to the lesson",
+    "removeFromLesson": "Remove from the lesson",
+    "groupKeepsChild": "Students of other families can join only the student on file; remove them first to book a new student.",
+    "otherFamily": "Another family",
+    "groupHint": "Search for a student from another family and add them to the group lesson",
+    "subscribeFor": "Make {name}'s subscription"
   },
   "lessons": {
     "title": "Lessons",
@@ -1904,14 +1922,13 @@
       "90": "90 minutes"
     },
     "frequencies": {
-      "weekly": "Once — 90 minutes",
+      "weekly": "Once",
       "starter": "Twice",
       "standard": "3 times",
       "premium": "4 times",
       "monthly": "5 times",
       "bulk": "Every day"
     },
-    "fixedDuration": "In this package, each lesson is a fixed 90 minutes.",
     "packages": {
       "starter": {
         "name": "Basic package",
@@ -1935,7 +1952,7 @@
       },
       "weekly": {
         "name": "Weekly lesson package",
-        "tagline": "One 90-minute lesson every week",
+        "tagline": "One lesson every week",
         "sessions": "4 lessons"
       },
       "monthly": {
@@ -2020,7 +2037,7 @@
         "standard": "3 lessons a week",
         "premium": "4 lessons a week",
         "bulk": "A lesson every day",
-        "weekly": "One 90-minute lesson every week",
+        "weekly": "One lesson a week",
         "monthly": "5 days a week"
       },
       "badges": {
@@ -2382,7 +2399,8 @@
       "guardianSign": "Guardian's acknowledgment",
       "closing": "May Allah bless the student and make them a source of benefit, and make the Quran the spring of their heart and the light of their chest.",
       "whatsapp": "WhatsApp",
-      "generated": "Report generated automatically by the student follow-up system"
+      "generated": "Report generated automatically by the student follow-up system",
+      "filesHint": "Each attachment opens on the report page after the verification code sent over WhatsApp."
     },
     "submittedTitle": "Sent reports",
     "noSubmitted": "No sent reports yet",
@@ -3883,7 +3901,8 @@
         "correction_other_number": "This correction would go from another academy number, so it cannot reply to the original; send it as a new message",
         "too_long": "The correction with «Correction:» is longer than WhatsApp allows; shorten it"
       }
-    }
+    },
+    "searchPlaceholderTeacher": "Search by name or message text"
   },
   "mobileFinance": {
     "section": "Payouts and expenses",
@@ -4183,6 +4202,7 @@
       "not_submittable": "This template was already sent or is already approved",
       "not_configured": "The {line} details aren't set up on the server",
       "meta_error": "Meta rejected the request: {message}",
+      "provider_unreachable": "The sending provider could not be reached in time.",
       "kapso_auth": "Kapso refused the project API key: update «Kapso project API key» in «Communications» → «Safety», then try again.",
       "crm_auth": "The CRM refused its API key: update «CRM API key» in «Communications» → «Safety», then try again.",
       "crm_managed": "On {line} this is done in the CRM dashboard only: a template with a PDF, a rejected template (edited there), or a CRM whose API does not offer templates yet.",
@@ -4229,6 +4249,7 @@
     "teacherLessonMinutes": "{n} minutes",
     "teacherReminderCrm": "{when} · {students} · Lesson link: {join} · Lesson report: {report}",
     "teacherReminderCrmStudent": "{name} ({code})",
+    "teacherBackupLink": "{room} · Backup link: {link}",
     "teacherNewStudentKind": {
       "trial": "Trial",
       "subscription": "Subscription"
@@ -4461,7 +4482,7 @@
       "132016": "Meta disabled this template for good — create a new one",
       "133010": "The academy's WhatsApp number isn't registered — an admin registers it in Meta",
       "kapso_auth": "Kapso refused the project API key — update «Kapso project API key» in «Communications» → «Safety»; messages wait in the queue",
-      "crm_auth": "The CRM refused its API key or the key lacks the send scope — update «CRM API key» in «Communications» → «Safety»; the messages wait in the queue",
+      "crm_auth": "The CRM refused its API key or the key lacks the send scope, or Meta refused the WhatsApp token saved in the CRM — update «CRM API key» in «Communications» → «Safety», or renew the WhatsApp token in the CRM dashboard; the messages wait in the queue",
       "crm_rate_limited": "Sending hit the CRM's limit (120 requests a minute) — the messages will go out shortly",
       "wa_payment_hold": "The WhatsApp Business account has no valid payment method — the messages wait in the queue and go out automatically once the admin fixes billing in Meta",
       "wa_line_down": "The WhatsApp provider is unreachable for now — the messages wait in the queue and go out automatically once it is back",
@@ -4507,6 +4528,10 @@
       "openAgain": "Open WhatsApp again",
       "alreadySent": "This message was already sent, so there is no need to send it from WhatsApp.",
       "notNow": "This message can no longer be sent from WhatsApp. Refresh the chat."
+    },
+    "retryRefusal": {
+      "stale": "This message no longer fits: the lesson time changed or it was cancelled",
+      "uncertain_checking": "The message may have arrived, and we are checking it now. Try again in a few minutes"
     }
   },
   "mobileLeads": {
@@ -4983,7 +5008,9 @@
       "teacherFeedbackEnabled": "When on, teachers see the ratings and feedback of their students. When off, the page is hidden on the website and in the mobile app and teachers cannot open it; the feedback stays saved.",
       "teacherInternalMeetingsEnabled": "When on, teachers can start an instant internal meeting from their page. When off, the button is hidden on the website and in the mobile app; admins, sales and assistants keep it.",
       "teacherScheduledMeetingsEnabled": "When on, teachers can schedule an internal meeting from their page. When off, the button is hidden on the website and in the mobile app. With both meeting buttons off, the teacher's meetings list is hidden too.",
-      "maintenanceMode": "When on, an \"under maintenance\" screen shows to everyone on both websites and both apps except administrators, who can still sign in to check things and turn it off. WhatsApp messages and payment notices keep arriving, reminders and other automatic jobs keep running, and a lesson in progress is not stopped. When turned off, the platform reopens for everyone within about a minute."
+      "maintenanceMode": "When on, an \"under maintenance\" screen shows to everyone on both websites and both apps except administrators, who can still sign in to check things and turn it off. WhatsApp messages and payment notices keep arriving, reminders and other automatic jobs keep running, and a lesson in progress is not stopped. When turned off, the platform reopens for everyone within about a minute.",
+      "teacherStudentChatMode": "«In the app»: teachers message families in «Family messages». «WhatsApp»: teachers message their students' families on WhatsApp from the academy number without seeing their numbers.",
+      "teacherChatNumberId": "The number teacher WhatsApp messages leave from. If no number is chosen, messages leave from the usual chat number."
     },
     "theme": "Interface theme",
     "themeHint": "Light, dark or the device setting; saved for this browser.",
@@ -5026,7 +5053,9 @@
     "teacherFeedbackEnabled": "Teacher «Student feedback» page",
     "teacherInternalMeetingsEnabled": "Teacher «Internal meeting» button",
     "teacherScheduledMeetingsEnabled": "Teacher «Scheduled meeting» button",
-    "maintenanceMode": "Maintenance mode"
+    "maintenanceMode": "Maintenance mode",
+    "teacherStudentChatMode": "How teachers talk to families",
+    "teacherChatNumberId": "WhatsApp number for teacher chats"
   },
   "language": {
     "label": "Language",
@@ -5511,7 +5540,12 @@
       "live": "Started",
       "ended": "Ended",
       "more": "More options",
-      "time": "{from} – {to}"
+      "time": "{from} – {to}",
+      "tabs": {
+        "label": "Lessons and meetings",
+        "lessons": "Lessons",
+        "meetings": "Internal meetings"
+      }
     },
     "sectionTitle": "Online classroom",
     "sectionHint": "Join yourself, or send/copy the link for the student",
@@ -6797,6 +6831,20 @@
         "generic": "Could not save, try again.",
         "not_system_role": "Only built-in roles can be restored."
       }
+    },
+    "mobile": {
+      "intro": "Pick a role to edit its permissions. Roles are created, deleted and renamed on the website.",
+      "openHint": "Opens the role's permissions",
+      "notFound": "This role was not found; it may have been deleted.",
+      "unsaved": "You have unsaved changes.",
+      "saving": "Saving…",
+      "resetting": "Restoring…",
+      "discard": {
+        "title": "Discard changes?",
+        "body": "Your changes to this role's permissions are not saved.",
+        "yes": "Discard changes",
+        "keep": "Keep editing"
+      }
     }
   },
   "integrations": {
@@ -8022,12 +8070,14 @@
       "errors": {
         "not_configured": "This number’s credentials are incomplete, so its templates cannot be read.",
         "meta_error": "Meta returned an error ({{message}}).",
+        "provider_unreachable": "The sending provider could not be reached in time.",
         "kapso_auth": "Kapso refused this number’s credentials.",
         "crm_managed": "This number’s templates are managed in the CRM, so this button does not read them. Check their status on the Templates page.",
         "crm_auth": "The CRM refused its API key. Update the CRM API key in Communications → Security, then try again.",
         "crm_scope_missing": "The CRM API key lacks the {{message}} scope. Create a key that has it, save it, then try again.",
         "evolution_no_templates": "An Evolution number has no templates, so there is nothing to sync.",
         "calls_no_templates": "This number is for calls only, so it has no templates.",
+        "not_line_number": "This number is not the one its line sends from now, so it cannot sync that line’s templates. Sync the line’s active number, or switch the line to this number’s provider first.",
         "module_mode_only": "This sync works when the setup source is Numbers. Sync templates from the Templates page.",
         "template_sync_off": "Template sync with WhatsApp is off in this environment.",
         "unknown_number": "This number no longer exists. Refresh the page and try again.",
@@ -8184,6 +8234,95 @@
       }
     }
   },
+  "metaApps": {
+    "title": "Facebook settings",
+    "tabs": {
+      "numbers": "Numbers",
+      "apps": "Facebook settings"
+    },
+    "intro": "Save a Meta app's settings once, then link numbers to them. A token saved on the number itself wins over the app's.",
+    "empty": "No Facebook settings saved yet.",
+    "loadError": "Could not load the Facebook settings.",
+    "readOnly": "Read only: editing needs the numbers permission.",
+    "fields": {
+      "label": "Name",
+      "business_id": "Business ID",
+      "app_id": "App ID",
+      "api_version": "API version",
+      "enabled": "Enabled",
+      "disabled": "Off",
+      "linked": "Linked numbers: {count}"
+    },
+    "secrets": {
+      "app_secret": "App secret",
+      "verify_token": "Webhook verify token",
+      "access_token": "Access token",
+      "set": "Saved",
+      "unset": "Not saved",
+      "placeholder": "Paste the new value",
+      "save": "Save",
+      "clear": "Remove",
+      "writeOnly": "The value is never shown after saving.",
+      "clearConfirm": "Remove «{name}» from these settings? The linked numbers stop using it."
+    },
+    "actions": {
+      "add": "Add settings",
+      "edit": "Edit",
+      "save": "Save",
+      "cancel": "Cancel",
+      "delete": "Delete",
+      "deleteConfirm": "Delete these settings and their secrets for good?",
+      "check": "Check",
+      "checking": "Checking…"
+    },
+    "form": {
+      "addTitle": "Add Facebook settings",
+      "editTitle": "Edit Facebook settings",
+      "versionHint": "Like v23.0"
+    },
+    "check": {
+      "title": "Check result",
+      "tokenType": "Token type",
+      "expires": "Expires on {date}",
+      "never": "Never expires",
+      "scopes": "Scopes",
+      "noToken": "No token saved, or Facebook did not answer.",
+      "invalid": "Token is invalid",
+      "valid": "Token is valid",
+      "numbers": "Linked numbers",
+      "numberOk": "Working",
+      "numberDown": "Not answering",
+      "noNumbers": "No linked numbers."
+    },
+    "errors": {
+      "meta_app_in_use": "Cannot delete: numbers are still linked to these settings.",
+      "invalid_id": "IDs take English letters, digits, _ and - only.",
+      "invalid_version": "Write the version like v23.0.",
+      "generic": "Could not save. Try again.",
+      "checkFailed": "Could not check. Try again.",
+      "deleteFailed": "Could not delete. Try again."
+    },
+    "picker": {
+      "label": "Facebook settings",
+      "none": "None (the number's own settings)",
+      "hint": "The number takes the app ID, app secret, verify token, version and token from the chosen settings; a token saved on the number wins."
+    },
+    "alerts": {
+      "expiryTitle": "A Facebook token expires soon",
+      "expiry": "The access token «{name}» expires in {days}. Renew it in {where}.",
+      "renewAt": {
+        "app": "the Facebook settings",
+        "number": "the number's settings under «Numbers»",
+        "integration": "the integration settings under «Integrations»"
+      },
+      "days": {
+        "14": "14 days",
+        "3": "3 days",
+        "1": "1 day"
+      },
+      "integrationName": "WhatsApp integration"
+    }
+  },
   "settingsHub": {
     "title": "Settings",
     "sections": "{n} sections",
@@ -8293,7 +8432,8 @@
       "google": "Google sync",
       "teachers": "Teacher pages",
       "family": "Family app",
-      "system": "System"
+      "system": "System",
+      "teacherChat": "Teacher chats"
     },
     "all": "All",
     "clearSearch": "Clear search",
@@ -8487,7 +8627,8 @@
       "templates": "Templates",
       "overview": "Overview",
       "safety": "Safety",
-      "savedReplies": "Quick replies"
+      "savedReplies": "Quick replies",
+      "teacherChat": "Teacher chats"
     },
     "sendingNow": "Sending right now",
     "sendingState": "Message sending: {state}",
@@ -8514,7 +8655,8 @@
       "google": "Google sync (view only)",
       "teachers": "Teacher pages",
       "family": "Family app",
-      "system": "System"
+      "system": "System",
+      "teacher_chat": "Teacher chats (view only)"
     },
     "name": "Name",
     "value": "Value",
@@ -9876,6 +10018,7 @@
     "teacher": "Teacher: {name}",
     "files": "Teacher's attachments",
     "file": "Attachment {n}",
+    "fileGone": "This attachment is no longer available.",
     "downloadPdf": "Download the report (PDF)",
     "pdfPending": "The PDF is being prepared; open the page again shortly.",
     "notFound": "We could not find this report, or you may not view it.",
@@ -9883,7 +10026,7 @@
     "edited": "The report was edited after it was sent",
     "gate": {
       "title": "WhatsApp verification",
-      "intro": "To view the report we send a verification code by WhatsApp to one of the numbers we have on file for this lesson.",
+      "intro": "To view the report we send a verification code by WhatsApp to the guardian's number we have on file.",
       "sendTo": "Send the code to {masked}",
       "sent": "If the number is on file, the code arrives in a moment. Enter it here.",
       "code": "Verification code",
@@ -10326,5 +10469,38 @@
     "overlapFrom": "The student has a running package. Start the new one from {from}.",
     "startFrom": "Start from {from}",
     "cancelUnpaid": "Cancel the unpaid package"
+  },
+  "appLinks": {
+    "invalidTitle": "This link cannot open in the app",
+    "invalidBody": "The link may be old or expired. You can try it in the browser or go back to home.",
+    "wrongAccountBody": "This link belongs to another account. Sign in with the right account or open it in the browser.",
+    "openInBrowser": "Open in browser",
+    "home": "Back to home",
+    "signOut": "Sign out"
+  },
+  "teacherChatAdmin": {
+    "modes": {
+      "app": "In the app",
+      "whatsapp": "WhatsApp"
+    },
+    "usualNumber": "The usual chat number",
+    "refNotReady": "WhatsApp cannot be chosen yet: the server has no key for hiding family numbers from teachers. Ask your technical contact to set it, then come back to this page.",
+    "readOnly": "This page shows the current setting only; changing it needs the permission to edit settings.",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "How teachers talk to families was saved.",
+    "loadError": "Could not load the teacher chat setting.",
+    "errors": {
+      "thread_ref_secret_missing": "WhatsApp cannot be turned on: the key for hiding family numbers is not set on the server.",
+      "number_not_found": "The chosen number no longer exists. Pick another number or the usual one.",
+      "number_disabled": "The chosen number is turned off. Pick an enabled number or the usual one.",
+      "generic": "Could not save, try again."
+    },
+    "intro": "Choose where teachers message their students' families. Either way, teachers never see family numbers.",
+    "modeHints": {
+      "app": "Teachers message families on the in-app «Family messages» page; the WhatsApp chats page is hidden.",
+      "whatsapp": "Teachers message families on WhatsApp from the academy number; the «Family messages» page is hidden."
+    },
+    "staleNumber": "The saved number is turned off or deleted, so the usual chat number is picked instead. Save to confirm."
   }
 }

@@ -39,7 +39,7 @@ export const templateLineSyncSchema = templateLineFactsSchema.extend({
   /**
    * The line's failure code when ok is false: not_configured, meta_error, kapso_auth, crm_auth;
    * crm_scope_missing = the CRM key lacks templates:read (docs/39); crm_managed = a CRM without
-   * /templates (no row touched).
+   * /templates (no row touched); provider_unreachable = a timeout or network failure (no answer).
    */
   error: z.string().optional(),
   /** Meta's own message for meta_error; the missing scope for crm_scope_missing. */

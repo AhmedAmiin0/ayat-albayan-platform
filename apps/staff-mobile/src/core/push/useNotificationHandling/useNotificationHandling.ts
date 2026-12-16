@@ -6,7 +6,8 @@ import { AppState } from 'react-native';
 import { usePermissions } from '@ab/mobile-kit';
 import { resumeInbox } from '@/inbox';
 import { refreshInbox, refreshLists } from '@/inbox/thread/hooks/inbox-sync';
-import { pushKind, pushPhone, routeIn, type PushTree } from '@/core/push/notification-route';
+import { pushKind, routeIn, type PushTree } from '@/core/push/notification-route';
+import { pushThreadKey } from '@/core/push/push-data';
 import { refreshForPush } from '@/core/push/push-refresh';
 import { tapRouter } from '@/core/push/tap-route';
 import { leadKeys, notificationKeys } from '@/core/lib/keys';
@@ -53,7 +54,7 @@ export function useNotificationHandling(tree: PushTree = 'admin'): void {
       const data = notification.request.content.data;
       // The bell's list and its badge both sit under the notifications root.
       void client.invalidateQueries({ queryKey: notificationKeys.all });
-      const phone = pushPhone(data) ?? undefined;
+      const phone = pushThreadKey(data) ?? undefined;
       const kind = pushKind(data);
       const message = kind === 'new_lead' || kind === 'new_message';
       if (message) void client.invalidateQueries({ queryKey: leadKeys.all });

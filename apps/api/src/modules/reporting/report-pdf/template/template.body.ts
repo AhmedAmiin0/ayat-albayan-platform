@@ -1,4 +1,5 @@
 import { packageProgress } from '@ab/money';
+import { filesListHtml } from '@/modules/reporting/report-pdf/render/pdf-files-html';
 import type { ReportPdfModel } from '@/modules/reporting/report-pdf/render/pdf-model';
 import { AR, esc, ltr, para, stamp } from '@/modules/reporting/report-pdf/render/pdf-text';
 import { ornament } from './template.header';
@@ -6,7 +7,7 @@ import { ornament } from './template.header';
 const r = AR.reports;
 
 /** The built-in contact: used when the settings cannot be read, or academy_contact has no site. */
-const CONTACT = { site: 'ayatalbayan.com', whatsapp: '+966 56 610 1447' } as const;
+const CONTACT = { site: 'ayatalbayan.com', whatsapp: '+966 53 690 0446' } as const;
 
 export function sectionHtml(title: string): string {
   return `<h2 class="sec"><span class="star" aria-hidden="true">۞</span><span>${esc(title)}</span></h2>`;
@@ -37,6 +38,11 @@ export function notesHtml(m: ReportPdfModel): string {
     field(r.nextPlan, m.nextPlan, true),
     '</div>',
   ].join('');
+}
+
+export function filesHtml(m: Pick<ReportPdfModel, 'files'>): string {
+  const list = filesListHtml(m.files ?? []);
+  return list ? `${sectionHtml(AR.reportPage.files)}${list}` : '';
 }
 
 /** The two signature lines and the closing du'a, as on today's report. */

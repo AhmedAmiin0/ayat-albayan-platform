@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import { uid } from '@/features/messaging/inbox/testing/uid';
 import type { ThreadDetail } from '@ab/shared';
 import type { TeacherMe } from '@ab/schedule';
@@ -71,7 +72,7 @@ function renderRow(mode: InboxMode, patch: Parameters<typeof thread>[0]) {
           thread={thread({ ...FAMILY, ...patch })}
           search={{ page: 1 }}
           active={false}
-          now={new Date()}
+          now={currentServerNow()}
         />
       </ul>
     </InboxModeContext.Provider>,

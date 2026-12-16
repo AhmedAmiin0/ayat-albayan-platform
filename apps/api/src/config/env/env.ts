@@ -12,6 +12,7 @@ import type { LineMode } from './whatsapp/env.whatsapp';
 import { WEB_PUSH_SHAPE } from './env.web-push';
 import { CALLS_SHAPE } from './env.calls';
 import { LOGIN_CODE_SHAPE } from './env.login-code';
+import { THREAD_REF_SHAPE } from './env.thread-ref';
 import { LIVEKIT_SHAPE, overlayPinned } from './env.livekit';
 import { RECORDING_SHAPE } from './env.recording';
 import { STRIPE_SHAPE } from './env.stripe';
@@ -86,7 +87,7 @@ const schema = z.object({
   ...CALLS_SHAPE, ...GOOGLE_SHAPE,
   /** HMAC key of feedback links (>= 32 chars); unset means 503 and every public link is refused. */
   FEEDBACK_TOKEN_SECRET: z.preprocess(blankIsUnset, z.string().min(32).optional()),
-  ...LOGIN_CODE_SHAPE, ...LIVEKIT_SHAPE,
+  ...LOGIN_CODE_SHAPE, ...LIVEKIT_SHAPE, ...THREAD_REF_SHAPE,
   GIPHY_API_KEY: optionalSecret,
   ...STRIPE_SHAPE,
   ...STORAGE_SHAPE, ...SENDER_SHAPE, ...RECORDING_SHAPE, ...EVENTS_SHAPE,
@@ -122,14 +123,14 @@ export type Env = z.infer<typeof schema> & LineMode;
  */
 export function loadEnv(source?: NodeJS.ProcessEnv): Env {
   if (source !== undefined) return schema.parse(source);
-  return envFrom(numbersOverlay()?.values ?? null);
+  return envFrom(numbersOverlay());
 }
 
-/** loadEnv() with these numbers' line keys (null = legacy; else marked linesFromNumbers); parity compares both. */
-export function envFrom(numbers: Readonly<Record<string, string>> | null): Env {
-  for (const candidate of envCandidates(process.env, numbers)) {
+/** loadEnv() with these numbers' line keys and versions (null = legacy); parity compares both. */
+export function envFrom(numbers: ReturnType<typeof numbersOverlay>): Env {
+  for (const candidate of envCandidates(process.env, numbers?.values ?? null)) {
     const parsed = schema.safeParse(candidate);
-    if (parsed.success) return numbers === null ? parsed.data : { ...parsed.data, linesFromNumbers: true };
+    if (parsed.success) return numbers === null ? parsed.data : { ...parsed.data, linesFromNumbers: true, lineVersions: numbers.versions };
   }
   return schema.parse(process.env);
 }

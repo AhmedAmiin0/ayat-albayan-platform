@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import { fireEvent, screen } from '@testing-library/react-native';
 import type { PortalKind, PortalStudent } from '@ab/shared';
 import { t } from '@ab/mobile-kit';
@@ -57,7 +58,7 @@ beforeEach(() => {
 });
 
 test('a guardian: the next lesson, the counts, the package, the last report', async () => {
-  serve([lesson(new Date(), 90)]);
+  serve([lesson(currentServerNow(), 90)]);
   await show('guardian');
   expect(await screen.findByText(t.portal.nextLesson)).toBeTruthy();
   expect(screen.getByText(t.portal.app.lesson.teacher.replace('{name}', 'فاطمة'))).toBeTruthy();
@@ -83,7 +84,7 @@ test('no lesson ahead: the calm note once the lessons are known', async () => {
 });
 
 test("a child's own login: no lessons left, no bar, never a package request", async () => {
-  serve([lesson(new Date(), 90)]);
+  serve([lesson(currentServerNow(), 90)]);
   await show('student');
   expect(await screen.findByText(t.portal.nextLesson)).toBeTruthy();
   expect(screen.queryByText(C.left)).toBeNull();

@@ -64,6 +64,16 @@ describe('StatusService (R-MSG-05)', () => {
     });
   });
 
+  it('failed with Meta’s outage code: queued again, no push while tries are left', async () => {
+    const s = services();
+    s.queries.outboundByWaId.mockResolvedValue(outbound());
+    await s.statuses.handle(ev({ status: 'failed', errorCode: '131000', errorText: 'Meta down' }));
+    const patch = expect.objectContaining({ status: 'queued', error_code: '131000' });
+    const move = expect.objectContaining({ from: 'sent', patch });
+    expect(s.queries.moveStatus).toHaveBeenCalledWith(move);
+    expect(s.push.notifyAdmins).not.toHaveBeenCalled();
+  });
+
   it('a status whose metadata number is the chat line still moves the row by wamid (docs/12 §13.6)', async () => {
     const s = services();
     s.queries.outboundByWaId.mockResolvedValue(outbound());

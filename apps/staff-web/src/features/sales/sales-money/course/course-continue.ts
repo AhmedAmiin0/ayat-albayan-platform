@@ -49,6 +49,6 @@ export function continueText(view: SalesCourseView, clock: ZonedClock, now?: str
   return line.replace('{days}', previousDays(view, clock)).replace('{date}', from ? dateLabel(from) : '');
 }
 
-/** A different day count (!continueFits) asks to adjust the previous days to the new count. */
+/** More days than the new plan (!continueFits) asks to cut the previous days to the new count. */
 export const adjustText = (view: SalesCourseView, clock: ZonedClock): string =>
   counted(t.booking.courseChange.continueAdjust, view.perWeek ?? 0).replace('{days}', previousDays(view, clock));
