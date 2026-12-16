@@ -22,11 +22,19 @@ export const numbers: NumberView[] = [
     enabled: true,
     is_default: true,
     fallback_rank: 100,
-    health: { ok: true, status: 'CONNECTED', quality_rating: 'GREEN', verified_name: null, gaps: [], errors: 0 },
+    health: {
+      ok: true,
+      status: 'CONNECTED',
+      quality_rating: 'GREEN',
+      verified_name: null,
+      gaps: [],
+      errors: 0,
+    },
     checked_at: '2026-10-20T09:00:00.000Z',
     updated_at: '2026-10-20T09:00:00.000Z',
     secrets,
     evolution: null,
+    meta_app_id: null,
   },
   {
     id: 'num-2',
@@ -45,6 +53,7 @@ export const numbers: NumberView[] = [
     updated_at: '2026-10-20T09:00:00.000Z',
     secrets,
     evolution: null,
+    meta_app_id: null,
   },
 ];
 
