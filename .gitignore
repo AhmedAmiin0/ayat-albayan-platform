@@ -46,3 +46,6 @@ service-account*.json
 *.ics
 calendar-diff.sql
 oxlint-report.json
+
+# Mutation test runs (packages/*/stryker.*.config.mjs)
+stryker-tmp/

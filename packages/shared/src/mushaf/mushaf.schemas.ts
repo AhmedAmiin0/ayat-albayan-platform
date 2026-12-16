@@ -41,11 +41,15 @@ const ayahBlock = z.strictObject({
   w: z.array(z.string().min(1)).min(1),
 });
 
-/** One generated page file (`/mushaf/<set>/<page>.json`). */
+/**
+ * One generated page file (`/mushaf/<set>/<page>.json`). `c` is the text publisher's notice line,
+ * which Tanzil's terms require in every file derived from its text.
+ */
 export const mushafPage = z.strictObject({
   v: z.literal(1),
   p: pageNumber,
   b: z.array(z.discriminatedUnion('t', [surahBlock, basmalaBlock, ayahBlock])).min(1),
+  c: z.string().min(1).optional(),
 });
 export type MushafPage = z.infer<typeof mushafPage>;
 export type MushafBlock = MushafPage['b'][number];
