@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-// The «الروابط» tab of a chat's saved media (docs/72 Part 7 item 6): the links found in its text
+// The links tab of a chat's saved media (docs/72 Part 7 item 6): the links found in its text
 // messages, read from the text each time (nothing is copied or stored).
 
 /** A message with more links than this is a list, not a share: the first ones only. */
