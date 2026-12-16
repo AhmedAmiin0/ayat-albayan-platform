@@ -137,9 +137,11 @@ GET /people/guardians access=students.attach_guardian guards=- code=- PeopleRole
 GET /people/students/:id access=people.edit guards=- code=- PeopleEditController.view
 GET /permissions access=roles.manage guards=- code=- RolesController.catalog
 GET /portal/me access=self.portal guards=- code=- PortalController.me
+GET /portal/students/:id/channel/lesson-window access=self.portal guards=- code=- ChannelLessonController.portalWindow
 GET /portal/students/:id/channel/messages access=self.portal guards=- code=- PortalChannelController.messages
 GET /portal/students/:id/channel/messages/:messageId/reads access=self.portal guards=- code=- ChannelFilesController.familyReads
 GET /portal/students/:id/channel/presence access=self.portal guards=- code=- ChannelPresenceController.portal
+GET /portal/students/:id/channel/running-lesson access=self.portal guards=- code=- ChannelLessonController.portalRunning
 GET /portal/students/:id/channel/unread access=self.portal guards=- code=- PortalChannelController.unread
 GET /portal/students/:id/history access=self.portal guards=- code=- PortalController.history
 GET /portal/students/:id/lessons access=self.portal guards=- code=- PortalController.upcoming
@@ -253,7 +255,9 @@ GET /teachers/:id/availability access=availability.read guards=OwnTeacherGuard c
 GET /teachers/:id/time-off access=availability.read guards=OwnTeacherGuard code=- AvailabilityController.timeOff
 GET /teachers/me access=self.teacher guards=- code=- TeacherMeController.me
 GET /teachers/me/channels access=self.teacher guards=- code=- TeacherChannelsController.mine
+GET /teachers/me/channels/:id/lesson-window access=self.teacher guards=- code=- ChannelLessonController.teacherWindow
 GET /teachers/me/channels/:id/presence access=self.teacher guards=- code=- ChannelPresenceController.teacher
+GET /teachers/me/channels/:id/running-lesson access=self.teacher guards=- code=- ChannelLessonController.teacherRunning
 GET /teachers/me/channels/:studentId/messages access=self.teacher guards=- code=- TeacherChannelsController.messages
 GET /teachers/me/channels/:studentId/messages/:messageId/reads access=self.teacher guards=- code=- ChannelFilesController.teacherReads
 GET /teachers/me/earnings access=self.teacher guards=- code=- TeacherMyEarningsController.balance
@@ -265,6 +269,7 @@ GET /teachers/me/lessons access=self.teacher guards=- code=- TeacherMeController
 GET /teachers/me/payouts access=self.teacher guards=- code=- TeacherPayoutsController.mine
 GET /teachers/me/pending-reports access=self.teacher guards=- code=- ReportEntryController.pending
 GET /teachers/me/reports access=self.teacher guards=- code=- ReportEntryController.mine
+GET /teachers/me/running-lessons access=self.teacher guards=- code=- ChannelLessonController.teacherRunningAll
 GET /teachers/me/students access=self.teacher guards=- code=- TeacherStudentsController.mine
 GET /teachers/me/students/:id access=self.teacher guards=- code=- TeacherAttendanceController.head
 GET /teachers/me/students/:id/attendance access=self.teacher guards=- code=- TeacherAttendanceController.table
