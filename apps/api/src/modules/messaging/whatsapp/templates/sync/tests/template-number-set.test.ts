@@ -7,8 +7,21 @@ import type { TemplateRow } from '@/modules/messaging/whatsapp/whatsapp.types';
 // PUT /messaging/templates/:key/number (docs/23c decisions 4, 9): the template's own number, audited, never blocked.
 
 const SPARE = 'b0000000-0000-4000-8000-000000000002';
-const DEFAULT: NumberRef = { id: 'b0000000-0000-4000-8000-000000000001', purpose: 'notifications', is_default: true, waba_id: 'w1' };
-const spare: NumberRef = { id: SPARE, purpose: 'notifications', is_default: false, waba_id: 'w2' };
+const ON_META = { provider: 'meta', enabled: true } as const;
+const DEFAULT: NumberRef = {
+  id: 'b0000000-0000-4000-8000-000000000001',
+  purpose: 'notifications',
+  is_default: true,
+  waba_id: 'w1',
+  ...ON_META,
+};
+const spare: NumberRef = {
+  id: SPARE,
+  purpose: 'notifications',
+  is_default: false,
+  waba_id: 'w2',
+  ...ON_META,
+};
 const approval = (over: Partial<ApprovalRow>): ApprovalRow => ({
   template_key: 'booking_confirmation', number_id: SPARE, status: 'approved', meta_id: null, quality: null,
   last_error: null, last_checked_at: null, updated_at: '2026-10-24T00:00:00Z', ...over,
@@ -71,7 +84,13 @@ describe('setTemplateNumber', () => {
   });
 
   it('a calls number (docs/28 §10) is never a template\'s number: 404 unknown_number, nothing written', async () => {
-    queries.numberRef.mockResolvedValueOnce({ id: SPARE, purpose: 'calls', is_default: true, waba_id: 'w1' });
+    queries.numberRef.mockResolvedValueOnce({
+      id: SPARE,
+      purpose: 'calls',
+      is_default: true,
+      waba_id: 'w1',
+      ...ON_META,
+    });
     await expect(setTemplateNumber(deps, { key: 'booking_confirmation', number_id: SPARE }, 'a')).rejects.toMatchObject({ status: 404, response: { code: 'unknown_number' } });
     expect(queries.update).not.toHaveBeenCalled();
   });

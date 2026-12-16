@@ -12,6 +12,14 @@ const NUM = 'b0000000-0000-4000-8000-000000000001';
 const URL_NUMBER = '/messaging/templates/booking_confirmation/number';
 const URL_SYNC = `/admin/numbers/${NUM}/templates/sync`;
 const row = templateRow();
+const REF = {
+  id: NUM,
+  purpose: 'chat' as const,
+  is_default: true,
+  waba_id: 'w1',
+  provider: 'meta',
+  enabled: true,
+};
 const approval: ApprovalRow = { template_key: 'booking_confirmation', number_id: NUM, status: 'approved', meta_id: 'm1', quality: 'GREEN', last_error: null, last_checked_at: '2026-10-24T08:00:00Z', updated_at: '' };
 const unsendable: OverlayNumber = {
   id: NUM, label: 'رقم احتياطي', purpose: 'chat', phone_number_id: 'p1', waba_id: 'w1', enabled: false, is_default: false,
@@ -46,7 +54,7 @@ describe('templates per number (HTTP)', () => {
   });
 
   it('PUT number: 200, saved and audited; approved on it → no warning', async () => {
-    t.templates.numberRef.mockResolvedValue({ id: NUM, purpose: 'chat', is_default: false, waba_id: 'w1' });
+    t.templates.numberRef.mockResolvedValue({ ...REF, is_default: false });
     t.templates.approvals.mockResolvedValue([approval]);
     const res = await t.call({ method: 'PUT', url: URL_NUMBER, body: { number_id: NUM } });
     expect(res.statusCode).toBe(200);
@@ -76,8 +84,7 @@ describe('templates per number (HTTP)', () => {
   });
 
   it('sync under legacy: the number’s role runs its line’s sync', async () => {
-    const ref = { id: NUM, purpose: 'chat' as const, is_default: true, waba_id: 'w1' };
-    t.templates.numberRef.mockResolvedValue(ref);
+    t.templates.numberRef.mockResolvedValue(REF);
     t.chatClient.configured.mockReturnValue(true);
     t.chatClient.getTemplates.mockResolvedValue([]);
     const legacy = await t.call({ method: 'POST', url: URL_SYNC });

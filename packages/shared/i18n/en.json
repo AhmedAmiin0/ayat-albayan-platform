@@ -8044,6 +8044,7 @@
         "crm_scope_missing": "The CRM API key lacks the {{message}} scope. Create a key that has it, save it, then try again.",
         "evolution_no_templates": "An Evolution number has no templates, so there is nothing to sync.",
         "calls_no_templates": "This number is for calls only, so it has no templates.",
+        "not_line_number": "This number is not the one its line sends from now, so it cannot sync that line’s templates. Sync the line’s active number, or switch the line to this number’s provider first.",
         "module_mode_only": "This sync works when the setup source is Numbers. Sync templates from the Templates page.",
         "template_sync_off": "Template sync with WhatsApp is off in this environment.",
         "unknown_number": "This number no longer exists. Refresh the page and try again.",

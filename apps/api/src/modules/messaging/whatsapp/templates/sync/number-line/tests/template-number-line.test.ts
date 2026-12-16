@@ -31,6 +31,8 @@ const ref = (purpose: NumberRef['purpose']): NumberRef => ({
   purpose,
   is_default: true,
   waba_id: null,
+  provider: 'meta',
+  enabled: true,
 });
 const crmNumber = (id: string): OverlayNumber => ({
   id,

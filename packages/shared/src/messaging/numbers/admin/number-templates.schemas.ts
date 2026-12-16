@@ -8,7 +8,8 @@ export const templateNumberSyncViewSchema = z.object({
   ok: z.boolean(),
   /**
    * not_configured, meta_error, kapso_auth, crm_auth, crm_scope_missing, crm_managed,
-   * evolution_no_templates; calls_no_templates = a calls-only number has no templates.
+   * evolution_no_templates; calls_no_templates = a calls-only number has no templates;
+   * not_line_number = under legacy, a number on another driver than its line's.
    */
   error: z.string().optional(),
   /** Meta's own message for meta_error. */

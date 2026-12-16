@@ -13,6 +13,7 @@ import type { ApprovalRow, ApprovalWrite, NumberRef } from './types';
 import { isUniqueViolation, pgError } from '@/common/db/errors';
 
 const TEMPLATE_COPY_MS = 60_000; // cached() trusts its copy this long (another copy may write)
+const NUMBER_REF = 'id, purpose, is_default, waba_id, provider, enabled';
 type MaybeRow = TemplateRow | null; // a row, or null when none matched
 
 /** message_templates (R-MSG-01): the API is its only writer (sync and import, create, submit, starter flag). */
@@ -141,7 +142,8 @@ export class TemplatesRepo {
 
   /** null = no such wa_numbers row. */
   async numberRef(id: string): Promise<NumberRef | null> {
-    const { data, error } = await this.db.from('wa_numbers').select('id, purpose, is_default, waba_id').eq('id', id).maybeSingle();
+    const q = this.db.from('wa_numbers').select(NUMBER_REF);
+    const { data, error } = await q.eq('id', id).maybeSingle();
     if (error) throw pgError(error);
     return data;
   }
