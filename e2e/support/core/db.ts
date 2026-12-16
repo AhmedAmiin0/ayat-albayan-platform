@@ -16,6 +16,8 @@ function env(name: string): string {
  * The five system roles and their grants (20261005000220) survive too; custom roles are dropped.
  * wa_numbers is deleted, not truncated: message_templates.number_id references it (migration 633), so a
  * TRUNCATE … CASCADE of wa_numbers would empty the template registry too; the delete sets it null.
+ * price_lists refuses every change (20261217000400), so its triggers are off only for the wipe and
+ * version 1, seeded by that migration, is put back; versions a journey published are gone.
  */
 export async function resetDb(): Promise<void> {
   const url = env('DATABASE_URL');
@@ -26,7 +28,15 @@ export async function resetDb(): Promise<void> {
       select format('%I.%I', schemaname, tablename) as t from pg_tables
       where schemaname = 'public'
         and tablename not in ('message_templates', 'expense_categories', 'roles', 'role_permissions', 'wa_numbers')`;
-    if (rows.length) await sql.unsafe(`truncate ${rows.map((r) => r.t).join(', ')} restart identity cascade`);
+    const tables = rows.map((r) => r.t).join(', ');
+    await sql.begin(async (tx) => {
+      await tx`alter table public.price_lists disable trigger user`;
+      await tx`create temp table kept_price_list on commit drop as
+        select * from public.price_lists where version = 1`;
+      if (rows.length) await tx.unsafe(`truncate ${tables} restart identity cascade`);
+      await tx`insert into public.price_lists select * from kept_price_list`;
+      await tx`alter table public.price_lists enable trigger user`;
+    });
     await sql`delete from public.wa_numbers`;
     await sql`delete from auth.users`;
     await sql`delete from public.roles where not is_system`;
