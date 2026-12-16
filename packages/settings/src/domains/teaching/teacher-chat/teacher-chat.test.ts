@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { OWNED_SETTING_KEYS } from '../../ownership';
-import { PUBLIC_SETTING_DEFAULTS } from '../../public';
-import { SETTINGS_REGISTRY } from '../../registry';
-import { isEditableValueKey, OWNED_VALUE_GROUPS } from '../../value-groups/value-groups';
+import { OWNED_SETTING_KEYS } from '../../../ownership';
+import { PUBLIC_SETTING_DEFAULTS } from '../../../public';
+import { SETTINGS_REGISTRY } from '../../../registry';
+import { isEditableValueKey, OWNED_VALUE_GROUPS } from '../../../value-groups/value-groups';
 import { teacherChatModeSchema, teacherChatSwitches } from './teacher-chat';
-import { teacherPageOn } from './teacher-pages';
+import { teacherPageOn } from '../teacher-pages';
 
 const defaults = { ...PUBLIC_SETTING_DEFAULTS };
 

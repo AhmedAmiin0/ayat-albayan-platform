@@ -9,7 +9,7 @@ export {
   teacherChatModeSchema,
   teacherChatSwitches,
 } from './teaching/teacher-chat';
-export type { TeacherChatMode } from './teaching/teacher-chat.types';
+export type { TeacherChatMode } from './teaching/teacher-chat';
 export {
   TEACHER_PAGE_SWITCH,
   teacherGateOpen,

@@ -1,5 +1,5 @@
 import type { SettingDef } from '../../defs';
-import type { TeacherChatMode } from './teacher-chat.types';
+import type { TeacherChatMode } from './teacher-chat';
 
 // One switch per teacher page or button, off by default and turned on from the admin portal.
 // UI only: the teacher stops seeing and reaching the page on web and mobile; the API, the data

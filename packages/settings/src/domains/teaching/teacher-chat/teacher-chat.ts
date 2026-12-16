@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { SettingDef } from '../../defs';
+import type { SettingDef } from '../../../defs';
 import type { TeacherChatMode, TeacherChatSwitches } from './teacher-chat.types';
 
 /** docs/71 Part 2: the teacher talks to families in the app channel or on WhatsApp. */
