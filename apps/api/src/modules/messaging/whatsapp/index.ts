@@ -95,6 +95,7 @@ export { TemplatesRepo } from './templates/catalog/templates.repo';
 export type { ApprovalRow, ApprovalWrite, NumberRef } from './templates/catalog/types';
 export { WhatsappModule } from './whatsapp.module';
 export { ReopenRequest } from './sender/window/reopen-request';
+export { holdable } from './sender/window/window-rules';
 export { capsOf, onGraph, windowless } from './drivers/driver-caps';
 export { stampDelivered } from './messages/delivered';
 export { ReopenCancel, ReopenPick, type ReopenStamp } from './sender/window/manual-send';
