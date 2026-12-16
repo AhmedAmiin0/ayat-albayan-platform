@@ -13,14 +13,18 @@ export interface NumberApprovalRow {
 
 type Tpl = Pick<TemplateView, 'line' | 'status' | 'number_id' | 'numbers'>;
 
+/** A disabled number never sends, and a spare Evolution number has no templates to approve. */
+const routable = (n: NumberView): boolean =>
+  n.enabled && (n.provider !== 'evolution' || n.is_default);
+
 /**
  * The numbers a template may go out from, in routing order: its own number first, then its role's
- * numbers (the default, then fallback_rank). Any other number with a synced row follows.
+ * routable numbers (the default, then fallback_rank). Any other number with a synced row follows.
  */
 export function shownNumbers(tpl: Tpl, numbers: readonly NumberView[]): NumberView[] {
   const synced = new Set((tpl.numbers ?? []).map((a) => a.number_id));
   const role = numbers
-    .filter((n) => n.purpose === tpl.line)
+    .filter((n) => n.purpose === tpl.line && routable(n))
     .sort(
       (a, b) => Number(b.is_default) - Number(a.is_default) || a.fallback_rank - b.fallback_rank,
     );
