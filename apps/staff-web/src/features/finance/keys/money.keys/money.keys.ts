@@ -24,6 +24,7 @@ export const moneyKeys: MoneyKeys = {
   tasks: () => [...all, 'tasks'],
   usedBefore: (subscriptionId) => [...all, 'used-before', subscriptionId],
   quote: (studentId, pricing) => [...all, 'quote', studentId, pricing],
+  quotes: () => [...all, 'quote'],
   earnings,
   earningsBalance: (owner) => [...earnings(owner), 'balance'],
   earningsSessions: (owner, q) => [...earnings(owner), 'sessions', q],

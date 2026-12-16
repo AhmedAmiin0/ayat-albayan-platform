@@ -457,6 +457,7 @@
         "finance/payouts.spec.ts",
         "finance/pricing-offer.spec.ts",
         "finance/pricing.spec.ts",
+        "finance/price-versions.spec.ts",
         "platform/responsive.spec.ts",
         "platform/scroll-areas.spec.ts",
         "people/roles.spec.ts",

@@ -1,4 +1,4 @@
-import { PACKAGE_IDS, quote, type Quote } from '@ab/money';
+import { PACKAGE_IDS, PRICE_TABLE_V1, quote, type Quote } from '@ab/money';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FILTER_DEBOUNCE_MS } from '@/components/data-table/ColumnFilterText';
@@ -7,10 +7,17 @@ import { openFilters } from '@/test/open-filters';
 import { PlansTable } from './PlansTable';
 
 const PACKAGES: Quote[] = PACKAGE_IDS.map((tier) =>
-  quote({ country: 'SA', duration: 45, tier, students: 1, discount: 0 }),
+  quote({ country: 'SA', duration: 45, tier, students: 1, discount: 0, table: PRICE_TABLE_V1 }),
 );
 /** Weekly is the one package with a 90-minute lesson. */
-const WEEKLY_90 = quote({ country: 'SA', duration: 90, tier: 'weekly', students: 1, discount: 0 });
+const WEEKLY_90 = quote({
+  country: 'SA',
+  duration: 90,
+  tier: 'weekly',
+  students: 1,
+  discount: 0,
+  table: PRICE_TABLE_V1,
+});
 const by = (col: string) => t.table.filterBy.replace('{col}', col);
 const plans = () =>
   screen

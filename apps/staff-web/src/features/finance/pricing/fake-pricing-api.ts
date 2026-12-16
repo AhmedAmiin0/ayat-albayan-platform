@@ -1,12 +1,14 @@
 import {
   PACKAGE_IDS,
   parseDiscount,
+  PRICE_TABLE_V1,
   priceList,
   PRICING_DURATIONS,
   quote,
   roundingSchema,
   WEEKLY,
   type PriceListResponse,
+  type PriceTable,
   type PricedPackage,
   type Quote,
 } from '@ab/money';
@@ -26,7 +28,7 @@ export const FAKE_FX: FxRate = {
   ageHours: null,
 };
 
-function options(params: URLSearchParams) {
+function options(params: URLSearchParams, table: PriceTable) {
   const country = params.get('country');
   return {
     country,
@@ -37,6 +39,7 @@ function options(params: URLSearchParams) {
     rounding: roundingSchema.optional().parse(params.get('rounding') ?? undefined),
     usdRate: FAKE_FX.rate,
     fx: country ? null : FAKE_FX,
+    table,
   };
 }
 
@@ -57,9 +60,9 @@ function catalog({ fx, ...o }: Asked): CatalogResponse {
 const list = ({ fx, ...o }: Asked): PriceListResponse => ({ ...priceList(o), fx });
 
 /** Read as the API reads it: weekly alone takes 90 minutes, and opens on it. */
-function single({ fx, usdRate }: Asked, params: URLSearchParams): QuoteResponse {
+function single({ fx, usdRate, table }: Asked, params: URLSearchParams): QuoteResponse {
   const asked = quoteQuerySchema.parse(Object.fromEntries(params));
-  return { ...quote({ ...asked, usdRate }), fx };
+  return { ...quote({ ...asked, usdRate, table }), fx };
 }
 
 const ANSWERS: Readonly<Record<string, (asked: Asked, params: URLSearchParams) => Answer>> = {
@@ -67,9 +70,9 @@ const ANSWERS: Readonly<Record<string, (asked: Asked, params: URLSearchParams) =
   '/pricing/list': list,
 };
 
-/** A resolved value for `apiFetch(path)`. */
-export function fakePricingApi(path: string): Answer {
+/** A resolved value for a pricing read, priced from `table` (version 1 unless a test says). */
+export function fakePricingApi(path: string, table: PriceTable = PRICE_TABLE_V1): Answer {
   const url = new URL(path, 'http://api.test');
   const answer = ANSWERS[url.pathname] ?? single;
-  return answer(options(url.searchParams), url.searchParams);
+  return answer(options(url.searchParams, table), url.searchParams);
 }

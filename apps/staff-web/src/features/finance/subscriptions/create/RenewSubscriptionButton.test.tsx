@@ -1,5 +1,5 @@
 import { STUDENT_STATUSES, type StudentStatus } from '@ab/catalog';
-import { quote } from '@ab/money';
+import { PRICE_TABLE_V1, quote } from '@ab/money';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing/test-utils';
@@ -22,7 +22,14 @@ const LAST = {
   ...WEEKLY,
   duration: 60 as const,
   price_source: {
-    ...quote({ tier: 'premium', duration: 60, country: 'AE', students: 1, discount: 10 }),
+    ...quote({
+      tier: 'premium',
+      duration: 60,
+      country: 'AE',
+      students: 1,
+      discount: 10,
+      table: PRICE_TABLE_V1,
+    }),
     fx: null,
   },
 };

@@ -62,6 +62,7 @@ import { Route as AdminfinanceFinanceRouteImport } from './routes/admin/(finance
 import { Route as AdminfinanceInvoicesRouteImport } from './routes/admin/(finance)/invoices'
 import { Route as AdminfinancePaymentsRouteImport } from './routes/admin/(finance)/payments'
 import { Route as AdminfinancePayoutsRouteImport } from './routes/admin/(finance)/payouts'
+import { Route as AdminfinancePriceListsRouteImport } from './routes/admin/(finance)/price-lists'
 import { Route as AdminfinancePricingRouteImport } from './routes/admin/(finance)/pricing'
 import { Route as AdminfinanceReceivablesRouteImport } from './routes/admin/(finance)/receivables'
 import { Route as AdminfinanceSubscriptionsRouteImport } from './routes/admin/(finance)/subscriptions'
@@ -365,6 +366,11 @@ const AdminfinancePayoutsRoute = AdminfinancePayoutsRouteImport.update({
   path: '/payouts',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminfinancePriceListsRoute = AdminfinancePriceListsRouteImport.update({
+  id: '/(finance)/price-lists',
+  path: '/price-lists',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminfinancePricingRoute = AdminfinancePricingRouteImport.update({
   id: '/(finance)/pricing',
   path: '/pricing',
@@ -610,6 +616,7 @@ export interface FileRoutesByFullPath {
   '/admin/invoices': typeof AdminfinanceInvoicesRoute
   '/admin/payments': typeof AdminfinancePaymentsRoute
   '/admin/payouts': typeof AdminfinancePayoutsRoute
+  '/admin/price-lists': typeof AdminfinancePriceListsRoute
   '/admin/pricing': typeof AdminfinancePricingRoute
   '/admin/receivables': typeof AdminfinanceReceivablesRoute
   '/admin/subscriptions': typeof AdminfinanceSubscriptionsRoute
@@ -695,6 +702,7 @@ export interface FileRoutesByTo {
   '/admin/invoices': typeof AdminfinanceInvoicesRoute
   '/admin/payments': typeof AdminfinancePaymentsRoute
   '/admin/payouts': typeof AdminfinancePayoutsRoute
+  '/admin/price-lists': typeof AdminfinancePriceListsRoute
   '/admin/pricing': typeof AdminfinancePricingRoute
   '/admin/receivables': typeof AdminfinanceReceivablesRoute
   '/admin/subscriptions': typeof AdminfinanceSubscriptionsRoute
@@ -787,6 +795,7 @@ export interface FileRoutesById {
   '/admin/(finance)/invoices': typeof AdminfinanceInvoicesRoute
   '/admin/(finance)/payments': typeof AdminfinancePaymentsRoute
   '/admin/(finance)/payouts': typeof AdminfinancePayoutsRoute
+  '/admin/(finance)/price-lists': typeof AdminfinancePriceListsRoute
   '/admin/(finance)/pricing': typeof AdminfinancePricingRoute
   '/admin/(finance)/receivables': typeof AdminfinanceReceivablesRoute
   '/admin/(finance)/subscriptions': typeof AdminfinanceSubscriptionsRoute
@@ -880,6 +889,7 @@ export interface FileRouteTypes {
     | '/admin/invoices'
     | '/admin/payments'
     | '/admin/payouts'
+    | '/admin/price-lists'
     | '/admin/pricing'
     | '/admin/receivables'
     | '/admin/subscriptions'
@@ -965,6 +975,7 @@ export interface FileRouteTypes {
     | '/admin/invoices'
     | '/admin/payments'
     | '/admin/payouts'
+    | '/admin/price-lists'
     | '/admin/pricing'
     | '/admin/receivables'
     | '/admin/subscriptions'
@@ -1056,6 +1067,7 @@ export interface FileRouteTypes {
     | '/admin/(finance)/invoices'
     | '/admin/(finance)/payments'
     | '/admin/(finance)/payouts'
+    | '/admin/(finance)/price-lists'
     | '/admin/(finance)/pricing'
     | '/admin/(finance)/receivables'
     | '/admin/(finance)/subscriptions'
@@ -1490,6 +1502,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminfinancePayoutsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/(finance)/price-lists': {
+      id: '/admin/(finance)/price-lists'
+      path: '/price-lists'
+      fullPath: '/admin/price-lists'
+      preLoaderRoute: typeof AdminfinancePriceListsRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/(finance)/pricing': {
       id: '/admin/(finance)/pricing'
       path: '/pricing'
@@ -1841,6 +1860,7 @@ interface AdminRouteChildren {
   AdminfinanceInvoicesRoute: typeof AdminfinanceInvoicesRoute
   AdminfinancePaymentsRoute: typeof AdminfinancePaymentsRoute
   AdminfinancePayoutsRoute: typeof AdminfinancePayoutsRoute
+  AdminfinancePriceListsRoute: typeof AdminfinancePriceListsRoute
   AdminfinancePricingRoute: typeof AdminfinancePricingRoute
   AdminfinanceReceivablesRoute: typeof AdminfinanceReceivablesRoute
   AdminfinanceSubscriptionsRoute: typeof AdminfinanceSubscriptionsRoute
@@ -1871,6 +1891,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminfinanceInvoicesRoute: AdminfinanceInvoicesRoute,
   AdminfinancePaymentsRoute: AdminfinancePaymentsRoute,
   AdminfinancePayoutsRoute: AdminfinancePayoutsRoute,
+  AdminfinancePriceListsRoute: AdminfinancePriceListsRoute,
   AdminfinancePricingRoute: AdminfinancePricingRoute,
   AdminfinanceReceivablesRoute: AdminfinanceReceivablesRoute,
   AdminfinanceSubscriptionsRoute: AdminfinanceSubscriptionsRoute,
