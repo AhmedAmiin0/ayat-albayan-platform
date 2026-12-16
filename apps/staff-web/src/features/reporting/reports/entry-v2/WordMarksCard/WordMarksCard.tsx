@@ -3,7 +3,7 @@ import { CARD, CARD_TITLE } from '@/features/reporting/reports/entry-v2/v2-class
 import type { WordMarksCardProps } from './WordMarksCard.types';
 import { wordMarksCardView } from './word-marks-card.helpers';
 
-/** «كلمات علّمتها المعلمة في الحلقة»: the shared page's marks, each removable before sending. */
+/** The shared page's marks, each removable before sending. */
 export function WordMarksCard(props: WordMarksCardProps) {
   const { groups, kindOf, removeLabel, remove } = wordMarksCardView(props);
   if (groups.length === 0) return null;

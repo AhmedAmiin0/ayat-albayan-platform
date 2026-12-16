@@ -13,7 +13,7 @@ import { wordMarksKeys } from './word-marks.keys';
 import { lessonWordMarksQuery, saveWordMarks } from './word-marks.query-options';
 import type { ReportMarks, ReportMarksInput, SaveWordMarksInput } from './word-marks.types';
 
-/** «أضيفي العلامات إلى تقرير الحلقة»: saves one batch, then the report form reads it fresh. */
+/** The room's save-to-report button: saves one batch, then the report form reads it fresh. */
 export function useSaveWordMarks(
   call: Call,
 ): UseMutationResult<SavedWordMarks, Error, SaveWordMarksInput> {
