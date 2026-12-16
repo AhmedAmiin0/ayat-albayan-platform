@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { camelKey } from './camel';
 
 /** The module page / route that writes a key owned outside the generic settings write path (docs/26 §2f, §5). */
-export const SETTING_OWNERS = ['messages_gate', 'communications', 'google_sync', 'notifications'] as const;
+export const SETTING_OWNERS = ['messages_gate', 'communications', 'google_sync', 'notifications', 'teacher_chat'] as const;
 export const settingOwnerSchema = z.enum(SETTING_OWNERS);
 export type SettingOwner = z.infer<typeof settingOwnerSchema>;
 
@@ -10,7 +10,8 @@ export type SettingOwner = z.infer<typeof settingOwnerSchema>;
  * Keys owned elsewhere, decided IN CODE (never by a DB column, docs/26 §9 #6). PATCH /settings never
  * writes them: they come back in `moved`. messaging_enabled / auto_messages_enabled / crm_cutover_done
  * → PUT /messages/gate/*; comms_source → POST /admin/communications/source; Google → PUT /admin/google/settings;
- * the 8 notification keys (RULE_SETTING_KEYS, docs/23 phase 4) → PATCH /admin/notifications/:key.
+ * the 8 notification keys (RULE_SETTING_KEYS, docs/23 phase 4) → PATCH /admin/notifications/:key;
+ * the teacher chat mode and number → PUT /admin/teacher-chat (docs/71 Part 2).
  */
 export const OWNED_SETTING_KEYS = {
   messaging_enabled: 'messages_gate',
@@ -30,6 +31,8 @@ export const OWNED_SETTING_KEYS = {
   follow_up_slots_from_hours: 'notifications',
   follow_up_slots_to_days: 'notifications',
   feedback_mode: 'notifications',
+  teacher_student_chat_mode: 'teacher_chat',
+  teacher_chat_number_id: 'teacher_chat',
 } as const satisfies Record<string, SettingOwner>;
 
 export type OwnedSettingKey = keyof typeof OWNED_SETTING_KEYS;

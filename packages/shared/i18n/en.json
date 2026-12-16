@@ -5007,7 +5007,9 @@
       "teacherFeedbackEnabled": "When on, teachers see the ratings and feedback of their students. When off, the page is hidden on the website and in the mobile app and teachers cannot open it; the feedback stays saved.",
       "teacherInternalMeetingsEnabled": "When on, teachers can start an instant internal meeting from their page. When off, the button is hidden on the website and in the mobile app; admins, sales and assistants keep it.",
       "teacherScheduledMeetingsEnabled": "When on, teachers can schedule an internal meeting from their page. When off, the button is hidden on the website and in the mobile app. With both meeting buttons off, the teacher's meetings list is hidden too.",
-      "maintenanceMode": "When on, an \"under maintenance\" screen shows to everyone on both websites and both apps except administrators, who can still sign in to check things and turn it off. WhatsApp messages and payment notices keep arriving, reminders and other automatic jobs keep running, and a lesson in progress is not stopped. When turned off, the platform reopens for everyone within about a minute."
+      "maintenanceMode": "When on, an \"under maintenance\" screen shows to everyone on both websites and both apps except administrators, who can still sign in to check things and turn it off. WhatsApp messages and payment notices keep arriving, reminders and other automatic jobs keep running, and a lesson in progress is not stopped. When turned off, the platform reopens for everyone within about a minute.",
+      "teacherStudentChatMode": "«In the app»: teachers message students in «Student messages». «WhatsApp»: teachers message their students' families on WhatsApp from the academy number without seeing their numbers.",
+      "teacherChatNumberId": "The number teacher WhatsApp messages leave from. Without a choice they leave from the usual chat number."
     },
     "theme": "Interface theme",
     "themeHint": "Light, dark or the device setting; saved for this browser.",
@@ -5050,7 +5052,9 @@
     "teacherFeedbackEnabled": "Teacher «Student feedback» page",
     "teacherInternalMeetingsEnabled": "Teacher «Internal meeting» button",
     "teacherScheduledMeetingsEnabled": "Teacher «Scheduled meeting» button",
-    "maintenanceMode": "Maintenance mode"
+    "maintenanceMode": "Maintenance mode",
+    "teacherStudentChatMode": "How teachers talk to students",
+    "teacherChatNumberId": "WhatsApp number for teacher chats"
   },
   "language": {
     "label": "Language",
@@ -8324,7 +8328,8 @@
       "google": "Google sync",
       "teachers": "Teacher pages",
       "family": "Family app",
-      "system": "System"
+      "system": "System",
+      "teacherChat": "Teacher chats"
     },
     "all": "All",
     "clearSearch": "Clear search",

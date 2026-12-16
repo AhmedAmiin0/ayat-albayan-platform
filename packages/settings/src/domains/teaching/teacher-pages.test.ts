@@ -17,7 +17,7 @@ describe('teacher page switches (owner 2026-11-13)', () => {
   });
 
   it('each page reads its own switch only', () => {
-    const config = { ...off, teacher_earnings_enabled: true };
+    const config = { ...off, teacher_earnings_enabled: true, teacher_chats_enabled: true };
     expect(teacherPageOn(config, 'earnings')).toBe(true);
     expect(teacherPageOn(config, 'statements')).toBe(false);
     expect(teacherPageOn(off, 'chats')).toBe(false);
