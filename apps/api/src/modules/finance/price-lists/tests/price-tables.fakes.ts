@@ -27,6 +27,7 @@ export function fakePriceTables(current: PriceListRow = V1) {
     byId: vi.fn(async (id: string) => [V1, V2].find((v) => v.id === id) ?? null),
     forStudent: vi.fn(async (_studentId: string) => current),
     pinFirst: vi.fn(async (_studentId: string, _row: PriceListRow) => undefined),
+    pinIdIfUnset: vi.fn(async (_studentId: string, _id: string) => undefined),
     versions: vi.fn(async () => [current]),
     publish: vi.fn(),
     reset: vi.fn(),

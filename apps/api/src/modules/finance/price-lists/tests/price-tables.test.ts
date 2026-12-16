@@ -79,6 +79,12 @@ describe('PriceTables.byId / forStudent', () => {
     expect(await tables.forStudent('s2')).toEqual(V2);
   });
 
+  it('an unpinned student reads the newest version past the cache: a money write never lags', async () => {
+    await tables.current();
+    r.current.mockResolvedValue(stored(V1));
+    expect(await tables.forStudent('s1')).toEqual(V1);
+  });
+
   it('pinFirst pins only an unpinned student, to the version it was priced from', async () => {
     await tables.pinFirst('s1', V2);
     expect(r.pinIfUnset).toHaveBeenCalledWith('s1', V2_ID);
@@ -93,7 +99,7 @@ describe('PriceTables.versions / publish', () => {
   it('publish answers the new version and forgets the cached current one', async () => {
     await tables.current();
     const data = aPriceTable().raisedBy(10).build();
-    const input = { data, note: 'x', actorId: 'a1', requestId: 'q1' };
+    const input = { data, note: 'x', actorId: 'a1', requestId: 'q1', basedOn: 'v1' };
     expect(await tables.publish(input)).toEqual(V2);
     expect(r.publish).toHaveBeenCalledWith(input);
     await tables.current();

@@ -56,7 +56,7 @@ export class SubscriptionCreator {
     actorId: string,
     opts: CreateOpts = {},
   ): Promise<SubscriptionView> {
-    const replay = await this.replay(input.clientRequestId);
+    const replay = await this.replayPinned(input);
     if (replay) return replay;
     const { version, quote } = await this.priced(input, opts.quote);
     assertUsedBeforeFits(input.lessonsUsedBefore, quote.lessons);
@@ -92,6 +92,17 @@ export class SubscriptionCreator {
     if (!student) throw notFound('student_not_found');
     const country = input.pricing.country ?? student.country ?? undefined;
     return this.pricing.quote(quoteQueryFor(input.pricing, country), version);
+  }
+
+  /**
+   * A replay also pins the student to its package's version: the first try may have stored the
+   * package and failed before its pin, and a retry is the only request that comes back.
+   */
+  private async replayPinned(input: SubscriptionCreate): Promise<SubscriptionView | null> {
+    const row = input.clientRequestId ? await this.subs.byRequest(input.clientRequestId) : null;
+    if (!row) return null;
+    if (row.price_list_id) await this.deps.tables.pinIdIfUnset(input.studentId, row.price_list_id);
+    return this.service.get(row.id);
   }
 
   /** The package a clientRequestId already created, or null (a caller's checks run after it). */

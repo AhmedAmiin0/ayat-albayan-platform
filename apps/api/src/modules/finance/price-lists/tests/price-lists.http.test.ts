@@ -24,7 +24,12 @@ beforeEach(() => {
   h.audit.record.mockClear();
 });
 
-const publish = { data: aPriceTable().raisedBy(10).build(), note: 'Eid', clientRequestId: REQUEST };
+const publish = {
+  data: aPriceTable().raisedBy(10).build(),
+  note: 'Eid',
+  clientRequestId: REQUEST,
+  basedOn: V1_ID,
+};
 
 describe('price-list access', () => {
   it.each([
@@ -68,6 +73,7 @@ describe('POST /price-lists', () => {
       note: 'Eid',
       actorId: ADMIN_ID,
       requestId: REQUEST,
+      basedOn: V1_ID,
     });
   });
 
@@ -79,8 +85,13 @@ describe('POST /price-lists', () => {
     expect(h.repo.publish).not.toHaveBeenCalled();
   });
 
+  it('without the version the draft was copied from it is 400', async () => {
+    const { basedOn: _, ...body } = publish;
+    expect((await h.call({ method: 'POST', url: '/price-lists', body })).statusCode).toBe(400);
+  });
+
   it('a missing clientRequestId is 400', async () => {
-    const body = { data: publish.data };
+    const body = { data: publish.data, basedOn: V1_ID };
     expect((await h.call({ method: 'POST', url: '/price-lists', body })).statusCode).toBe(400);
   });
 });

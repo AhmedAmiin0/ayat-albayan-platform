@@ -37,11 +37,18 @@ describe('PriceListsRepo reads', () => {
 describe('PriceListsRepo.publish', () => {
   it('calls publish_price_list with the actor and request; an empty note is sent as empty', async () => {
     const { db, argsOf } = fakeDb({ 'rpc:publish_price_list': [{ data: row }] });
-    const input = { data: PRICE_TABLE_V1, note: undefined, actorId: 'a1', requestId: 'r1' };
+    const input = { data: PRICE_TABLE_V1, note: undefined, actorId: 'a1', requestId: 'r1', basedOn: 'v1' };
     expect(await new PriceListsRepo(db).publish(input)).toEqual(row);
     expect(argsOf('rpc:publish_price_list', 'rpc')).toEqual([
-      { p_data: PRICE_TABLE_V1, p_note: '', p_actor: 'a1', p_request: 'r1' },
+      { p_data: PRICE_TABLE_V1, p_note: '', p_actor: 'a1', p_request: 'r1', p_based_on: 'v1' },
     ]);
+  });
+
+  it('a draft copied from an older version is 409 price_list_stale', async () => {
+    const error = { code: 'P0001', message: 'price_list_stale', details: '', hint: '' };
+    const { db } = fakeDb({ 'rpc:publish_price_list': [{ data: null, error }] });
+    const input = { data: PRICE_TABLE_V1, note: 'x', actorId: 'a1', requestId: 'r1', basedOn: 'v1' };
+    await expect(new PriceListsRepo(db).publish(input)).rejects.toMatchObject({ status: 409 });
   });
 });
 

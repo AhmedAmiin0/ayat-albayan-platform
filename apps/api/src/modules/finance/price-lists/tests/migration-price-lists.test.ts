@@ -25,6 +25,7 @@ describe('migration 20261217000400 price_lists', () => {
     expect(sql).toContain("pg_advisory_xact_lock(hashtextextended('ab:price-list-publish', 0))");
     expect(sql).toMatch(/where client_request_id = p_request;\s+if found then\s+return v_row;/);
     expect(sql).toContain('coalesce(max(version), 0) + 1');
+    expect(sql).toMatch(/p_based_on is distinct from[\s\S]+raise exception 'price_list_stale'/);
     expect(sql).toMatch(/enqueue_domain_event\('pricing\.price_list_published',/);
     expect(sql).toMatch(/jsonb_build_object\('price_list_id', v_row\.id\)\);/);
   });

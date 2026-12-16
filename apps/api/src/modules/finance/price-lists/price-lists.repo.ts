@@ -1,11 +1,13 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
-import { done, maybe, one, rows } from '@/common/db/errors';
+import { conflict } from '@/common/http/errors';
+import { done, maybe, one, raisedAs, rows, type PgErrorMap } from '@/common/db/errors';
 import type { PriceListRecord, PublishPriceListInput, StudentPin } from './price-tables.types';
 
 const COLUMNS = 'id, version, data, published_at, created_by, note';
 /** The admin screen lists versions; a hundred is years of price changes. */
 const VERSIONS_MAX = 100;
+const PUBLISH_ERRORS: PgErrorMap = { raised: raisedAs(['price_list_stale'], conflict) };
 
 /** All supabase access for `price_lists` and the students' pinned version (docs/71 Part 4). */
 @Injectable()
@@ -33,8 +35,9 @@ export class PriceListsRepo {
       p_note: input.note ?? '',
       p_actor: input.actorId,
       p_request: input.requestId,
+      p_based_on: input.basedOn,
     };
-    return one(await this.db.rpc('publish_price_list', args));
+    return one(await this.db.rpc('publish_price_list', args), PUBLISH_ERRORS);
   }
 
   async studentPin(studentId: string): Promise<StudentPin | null> {

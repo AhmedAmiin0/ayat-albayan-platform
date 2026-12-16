@@ -2169,7 +2169,7 @@
     },
     "priceChanged": {
       "title": "The price changed",
-      "body": "New prices were published after this price was shown. The new price of this package:",
+      "body": "This package's price changed since it was shown. The new price:",
       "confirm": "Confirm at the new price"
     }
   },
@@ -2694,7 +2694,7 @@
     "guardianCountry": "Guardian's country",
     "mobile": {
       "offline": "The connection dropped before we got a reply, so we're not sure the subscription was saved. Try again when you're back online; we'll check first so it isn't saved twice.",
-      "priceChanged": "This package's price changed after new prices were published; it is now {price}. Check it, then tap «Create the subscription» again."
+      "priceChanged": "This package's price changed since it was shown; it is now {price}. Check it, then tap «Create the subscription» again."
     },
     "customPrice": {
       "label": "Package price ({currency})",

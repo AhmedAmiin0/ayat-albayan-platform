@@ -6459,7 +6459,13 @@ export type Database = {
       presence_topic_profile: { Args: { p_topic: string }; Returns: string };
       presence_touch: { Args: { p_profiles: string[] }; Returns: undefined };
       publish_price_list: {
-        Args: { p_actor: string; p_data: Json; p_note: string; p_request: string };
+        Args: {
+          p_actor: string;
+          p_based_on: string;
+          p_data: Json;
+          p_note: string;
+          p_request: string;
+        };
         Returns: Database['public']['Tables']['price_lists']['Row'];
       };
       push_live_sessions: { Args: { p_ids: string[] }; Returns: string[] };

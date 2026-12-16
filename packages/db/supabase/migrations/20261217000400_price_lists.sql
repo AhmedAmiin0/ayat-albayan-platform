@@ -87,7 +87,7 @@ alter table public.students enable trigger students_updated_at;
 alter table public.subscriptions enable trigger subscriptions_updated_at;
 
 create or replace function public.publish_price_list(
-  p_data jsonb, p_note text, p_actor uuid, p_request uuid
+  p_data jsonb, p_note text, p_actor uuid, p_request uuid, p_based_on uuid
 ) returns public.price_lists
   language plpgsql security definer set search_path = '' as $$
 declare v_row public.price_lists;
@@ -98,6 +98,12 @@ begin
   if found then
     return v_row;
   end if;
+  -- A draft is a copy of the version it was opened on: publishing it over a newer one would
+  -- silently undo that version's prices.
+  if p_based_on is distinct from (select id from public.price_lists order by version desc limit 1)
+  then
+    raise exception 'price_list_stale' using errcode = 'P0001';
+  end if;
   insert into public.price_lists (version, data, created_by, note, client_request_id)
   values ((select coalesce(max(version), 0) + 1 from public.price_lists),
           p_data, p_actor, nullif(btrim(p_note), ''), p_request)
@@ -107,9 +113,9 @@ begin
   return v_row;
 end $$;
 
-revoke execute on function public.publish_price_list(jsonb, text, uuid, uuid)
+revoke execute on function public.publish_price_list(jsonb, text, uuid, uuid, uuid)
   from public, anon, authenticated;
-grant execute on function public.publish_price_list(jsonb, text, uuid, uuid) to service_role;
+grant execute on function public.publish_price_list(jsonb, text, uuid, uuid, uuid) to service_role;
 
 -- pricing.manage (publish a version, change a student's plan) is the system admin's only, as in
 -- the catalog: the admin holds every grantable key whatever its rows say, and gets the row so the
@@ -120,7 +126,7 @@ on conflict do nothing;
 
 -- MANUAL ROLLBACK (only after the code rollback):
 --   delete from public.role_permissions where permission = 'pricing.manage';
---   drop function public.publish_price_list(jsonb, text, uuid, uuid);
+--   drop function public.publish_price_list(jsonb, text, uuid, uuid, uuid);
 --   alter table public.subscriptions drop column price_list_id;
 --   alter table public.students drop column price_list_id;
 --   drop table public.price_lists; drop function public.price_lists_append_only();

@@ -19,11 +19,16 @@ export type PriceListVersion = z.infer<typeof priceListVersionSchema>;
 export const priceListVersionsSchema = z.object({ versions: z.array(priceListVersionSchema) });
 export type PriceListVersions = z.infer<typeof priceListVersionsSchema>;
 
-/** POST /price-lists: the next version; a retry of the same form returns the one it made. */
+/**
+ * POST /price-lists: the next version; a retry of the same form returns the one it made.
+ * `basedOn` is the version the draft copied: when another was published since, 409
+ * price_list_stale, so a draft never undoes a newer version.
+ */
 export const publishPriceListSchema = z.object({
   data: priceTableSchema,
   note: optionalText,
   clientRequestId,
+  basedOn: id(),
 });
 export type PublishPriceList = z.output<typeof publishPriceListSchema>;
 export type PublishPriceListInput = z.input<typeof publishPriceListSchema>;

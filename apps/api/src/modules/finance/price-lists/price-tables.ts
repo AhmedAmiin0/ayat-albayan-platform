@@ -6,7 +6,8 @@ import type { PriceListRecord, PriceListRow, PublishPriceListInput } from './pri
 
 /**
  * Only the API copy that runs jobs drains the outbox, so the published event resets this copy
- * at once and every other copy sees a new version within the TTL.
+ * at once and every other copy sees a new version within the TTL. Reads (calculator, PDF, the
+ * website) may lag by that much; a package never does, it reads past the cache (forStudent).
  */
 export const PRICE_CACHE_TTL_MS = 60_000;
 
@@ -32,16 +33,23 @@ export class PriceTables {
     return row && parsed(row);
   }
 
-  /** The student's pinned version; a student not pinned yet (or unknown) is quoted current. */
+  /**
+   * The student's pinned version; a student not pinned yet (or unknown) gets the newest one, read
+   * fresh: a first package pins it, so a cached older version would pin a new student to it.
+   */
   async forStudent(studentId: string): Promise<PriceListRow> {
     const pinned = (await this.repo.studentPin(studentId))?.price_list_id;
     const own = pinned ? await this.byId(pinned) : null;
-    return own ?? this.current();
+    return own ?? this.readCurrent();
   }
 
   /** A student's first package pins the version it was priced from; later ones never move it. */
   pinFirst(studentId: string, row: PriceListRow): Promise<void> {
-    return this.repo.pinIfUnset(studentId, row.id);
+    return this.pinIdIfUnset(studentId, row.id);
+  }
+
+  pinIdIfUnset(studentId: string, priceListId: string): Promise<void> {
+    return this.repo.pinIfUnset(studentId, priceListId);
   }
 
   async versions(): Promise<PriceListRow[]> {

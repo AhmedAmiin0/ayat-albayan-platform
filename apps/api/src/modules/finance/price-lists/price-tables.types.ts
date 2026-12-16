@@ -7,9 +7,11 @@ export type PriceListRow = PriceListVersion;
 
 export interface PublishPriceListInput {
   data: PriceTable;
-  note: string | null | undefined;
+  note?: string | null;
   actorId: string;
   requestId: string;
+  /** The version the draft was copied from; a newer one answers 409 price_list_stale. */
+  basedOn: string;
 }
 
 /** What a student's plan reads: the student exists, and the version it is pinned to, if any. */

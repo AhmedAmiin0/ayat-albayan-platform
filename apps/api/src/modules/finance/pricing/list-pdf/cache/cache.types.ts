@@ -14,6 +14,8 @@ export interface PdfKeyParts {
   list: Pick<PriceListResponse, 'currency' | 'fx'>;
   contact: PdfFooterContact;
   template: string;
+  /** The printed words: ar.json `pricing` with the admins' overrides, which change at runtime. */
+  text: unknown;
 }
 
 export interface PdfDelivery {

@@ -32,8 +32,8 @@ export class PriceListsController {
     @RouteInput() { body }: RouteInputOf<typeof routes.publish>,
     @CurrentUser() user: AuthUser,
   ): Promise<PriceListVersion> {
-    const { data, note, clientRequestId } = body;
-    return this.tables.publish({ data, note, actorId: user.id, requestId: clientRequestId });
+    const { clientRequestId: requestId, ...draft } = body;
+    return this.tables.publish({ ...draft, actorId: user.id, requestId });
   }
 
   @Route(routes.studentPlan)

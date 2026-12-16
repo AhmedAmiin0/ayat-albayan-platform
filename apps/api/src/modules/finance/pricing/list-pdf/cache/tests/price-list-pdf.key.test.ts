@@ -3,12 +3,14 @@ import { priceListPdfKey } from '@/modules/finance/pricing/list-pdf/cache';
 import type { PdfKeyParts } from '@/modules/finance/pricing/list-pdf/cache';
 
 const FX = { quote: 'USD', rate: 0.25, provider: 'p', fallback: false, ageHours: null } as const;
+const DAY = '2026-12-01T00:00:00.000Z';
 const PARTS: PdfKeyParts = {
   listId: 'list-1',
   choice: { country: 'EG', students: 1, discount: 0, rounding: 'nearest' },
-  list: { currency: 'USD', fx: { ...FX, date: '2026-12-01T00:00:00.000Z' } },
+  list: { currency: 'USD', fx: { ...FX, date: DAY } },
   contact: { whatsapp: '+000 00 000 0000', site: 'example.test' },
   template: '1',
+  text: { pdf: { cta: 'a' } },
 };
 
 const CHANGES: [string, PdfKeyParts][] = [
@@ -23,6 +25,8 @@ const CHANGES: [string, PdfKeyParts][] = [
   ['whatsapp', { ...PARTS, contact: { ...PARTS.contact, whatsapp: '+111' } }],
   ['site', { ...PARTS, contact: { whatsapp: PARTS.contact.whatsapp } }],
   ['template version', { ...PARTS, template: '2' }],
+  ['fx rate on the same day', { ...PARTS, list: { currency: 'USD', fx: { ...FX, date: DAY, rate: 0.3 } } }],
+  ['an admin text override', { ...PARTS, text: { pdf: { cta: 'b' } } }],
 ];
 
 describe('priceListPdfKey', () => {
