@@ -8243,7 +8243,8 @@
       "placeholder": "Paste the new value",
       "save": "Save",
       "clear": "Remove",
-      "writeOnly": "The value is never shown after saving."
+      "writeOnly": "The value is never shown after saving.",
+      "clearConfirm": "Remove «{name}» from these settings? The linked numbers stop using it."
     },
     "actions": {
       "add": "Add settings",

@@ -34,8 +34,10 @@ describe('meta apps calls', () => {
       enabled: true,
     });
     await calls.update({ id: ID, body: { enabled: false } });
-    const paths = request.mock.calls.map(([r]) => `${r.method} ${r.path}`);
-    expect(paths).toEqual(['POST /admin/meta-apps', `PATCH /admin/meta-apps/${ID}`]);
+    expect(request.mock.calls).toEqual([
+      [expect.objectContaining({ method: 'POST', path: '/admin/meta-apps' })],
+      [expect.objectContaining({ method: 'PATCH', path: `/admin/meta-apps/${ID}` })],
+    ]);
     const list = clientAnswering([APP]);
     await expect(metaAppsCalls(list.client).list()).resolves.toEqual([APP]);
   });
@@ -43,20 +45,22 @@ describe('meta apps calls', () => {
   it('writes a secret in the body and never reads one back', async () => {
     const { client, request } = clientAnswering(APP);
     await metaAppsCalls(client).putSecret({ id: ID, name: 'access_token', value: 'EAAG' });
-    expect(request.mock.calls[0]?.[0]).toEqual(
-      expect.objectContaining({
-        method: 'PUT',
-        path: `/admin/meta-apps/${ID}/secrets/access_token`,
-        body: { value: 'EAAG' },
-      }),
-    );
+    expect(request.mock.calls).toEqual([
+      [
+        expect.objectContaining({
+          method: 'PUT',
+          path: `/admin/meta-apps/${ID}/secrets/access_token`,
+          body: { value: 'EAAG' },
+        }),
+      ],
+    ]);
   });
 
   it('checks an app by its id', async () => {
     const { client, request } = clientAnswering(CHECK);
     await expect(metaAppsCalls(client).check(ID)).resolves.toEqual(CHECK);
-    expect(request.mock.calls[0]?.[0]).toEqual(
-      expect.objectContaining({ method: 'POST', path: `/admin/meta-apps/${ID}/check` }),
-    );
+    expect(request.mock.calls).toEqual([
+      [expect.objectContaining({ method: 'POST', path: `/admin/meta-apps/${ID}/check` })],
+    ]);
   });
 });
