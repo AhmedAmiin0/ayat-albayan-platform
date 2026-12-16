@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { quote } from '@ab/money';
+import { quote, PRICE_TABLE_V1 } from '@ab/money';
 import type { Locator, Page } from '@playwright/test';
 import { API, bearer } from '../core/messages';
 import { startedToday } from '../finance/money';
@@ -99,7 +99,7 @@ interface UnpaidPackage {
 /** An unpaid weekly package from today at the catalog price, as in journey 3. */
 export async function unpaidPackage(studentId: string): Promise<UnpaidPackage> {
   const offer = {
-    ...quote({ tier: 'weekly', duration: 90, country: 'SA', students: 1, discount: 0 }),
+    ...quote({ table: PRICE_TABLE_V1, tier: 'weekly', duration: 90, country: 'SA', students: 1, discount: 0 }),
     fx: null,
   };
   const today = new Date(Date.now() + 3 * 3_600_000).toISOString().slice(0, 10);
