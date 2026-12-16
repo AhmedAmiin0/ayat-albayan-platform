@@ -1,3 +1,4 @@
+import { retryRefusalText } from '@ab/client-core';
 import { canRetryCode, canSendViaWhatsApp, type MessageView } from '@ab/shared';
 import { Linking } from 'react-native';
 import { ApiError, t, type, useTheme, AppText, Button, Sheet } from '@ab/mobile-kit';
@@ -33,10 +34,11 @@ export function FailedSheet({ phone, message: m, onClose, onError }: FailedSheet
   const link = viaWhatsApp ? null : (m?.click_to_chat ?? null);
   const sendViaWhatsApp = useWhatsAppSend(phone);
   const fail = (e: unknown) => onError(claimed(e) ? t.messages.alreadySending : t.common.error);
+  const refused = (e: unknown) => onError(retryRefusalText(e, t));
   /** The sheet closes; the action runs from these hooks (always mounted): errors still show. */
-  const closeThen = (action: typeof retry, row: MessageView) => {
+  const closeThen = (action: typeof retry, row: MessageView, onFail = fail) => {
     onClose();
-    action.mutate(row.id, { onError: fail });
+    action.mutate(row.id, { onError: onFail });
   };
   const byHand = (row: MessageView, url: string) => {
     onClose();
@@ -51,7 +53,7 @@ export function FailedSheet({ phone, message: m, onClose, onError }: FailedSheet
         </AppText>
       ) : null}
       {m && failed && canRetryCode(m.error_code) ? (
-        <Button variant="secondary" label={t.messages.retry} onPress={() => closeThen(retry, m)} />
+        <Button variant="secondary" label={t.messages.retry} onPress={() => closeThen(retry, m, refused)} />
       ) : null}
       {m && link ? <Button variant="secondary" label={t.messages.clickToChat} onPress={() => byHand(m, link)} /> : null}
       {m && viaWhatsApp ? (

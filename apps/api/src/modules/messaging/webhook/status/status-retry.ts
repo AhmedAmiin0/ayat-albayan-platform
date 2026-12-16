@@ -2,13 +2,24 @@ import { isRetryableWaError, retryAt } from '@ab/shared';
 import type { OutboundRow } from '@/modules/messaging/webhook/shared/webhook.repo';
 import type { StatusEvent } from '@/modules/messaging/webhook/webhook.events';
 import { statusPatch } from './webhook.status';
+import { windowPatch } from './status-window';
 
 // Meta may accept a send and fail it later with a «failed» status. When its code names an outage
 // or throttling (wa.ts RETRYABLE), nothing reached the family: our row goes back to the queue.
 
 type Row = Pick<
   OutboundRow,
-  'status' | 'sent_at' | 'delivered_at' | 'read_at' | 'attempts' | 'expires_at'
+  | 'status'
+  | 'sent_at'
+  | 'delivered_at'
+  | 'read_at'
+  | 'attempts'
+  | 'expires_at'
+  | 'line'
+  | 'created_by'
+  | 'sent_by_teacher_id'
+  | 'template_key'
+  | 'interactive_payload'
 >;
 
 const DIGITS = /^\d+$/;
@@ -33,13 +44,18 @@ function nextTry(row: Row, e: StatusEvent): string | null {
   return retriable(row, e) ? retryAt({ attempts, now: e.at, until }) : null;
 }
 
+type Patch = ReturnType<typeof statusPatch>;
+
+const retried = (patch: NonNullable<Patch>, next: string | null): Patch =>
+  next ? { ...patch, status: 'queued', next_attempt_at: next } : patch;
+
 /**
- * statusPatch, except a «failed» with an outage code on our row: queued again after the backoff,
- * Meta's code and text kept for the inbox.
+ * statusPatch, except a «failed» on our row that is a staff chat text refused for the window
+ * (held, status-window.ts) or that names an outage: queued again after the backoff, Meta's code
+ * and text kept for the inbox.
  */
-export function deliveryPatch(row: Row, e: StatusEvent): ReturnType<typeof statusPatch> {
+export function deliveryPatch(row: Row, e: StatusEvent): Patch {
   if (awaitingRetry(row)) return null;
   const patch = statusPatch(row, e);
-  const next = patch ? nextTry(row, e) : null;
-  return patch && next ? { ...patch, status: 'queued', next_attempt_at: next } : patch;
+  return patch && (windowPatch(row, e) ?? retried(patch, nextTry(row, e)));
 }

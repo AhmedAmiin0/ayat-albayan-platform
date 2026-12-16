@@ -47,8 +47,8 @@ describe('a staff file after the 24 h window, as a text', () => {
   });
   afterEach(() => vi.unstubAllEnvs());
 
-  it('kapso chat line: one row from the chat line, held for the reopen template', async () => {
-    chatOn('kapso');
+  it.each(['kapso', 'meta'] as const)('%s chat line: one row from chat, held', async (p) => {
+    chatOn(p);
     const s = { phone: PHONE, input: { clientRequestId: REQ }, actorId: ACTOR };
     await forwardFiles().send(s, file, NOW);
     expect(outbox.queue).toHaveBeenCalledExactlyOnceWith(
@@ -59,14 +59,6 @@ describe('a staff file after the 24 h window, as a text', () => {
         dedup_key: `admin:${PHONE}:${REQ}`,
       }),
     );
-  });
-
-  it('a meta chat line: 409 session_closed as before, nothing queued', async () => {
-    chatOn('meta');
-    const s = { phone: PHONE, input: { clientRequestId: REQ }, actorId: ACTOR };
-    const e = await forwardFiles().send(s, file, NOW).catch((x: unknown) => x);
-    expect(code(e)).toBe('session_closed');
-    expect(outbox.queue).not.toHaveBeenCalled();
   });
 
   it('teacher mode keeps 409 session_closed (docs/19)', async () => {

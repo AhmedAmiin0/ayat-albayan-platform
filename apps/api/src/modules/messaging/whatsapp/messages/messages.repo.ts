@@ -4,6 +4,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { MESSAGE_SELECT, type ThreadMessageRow } from './message.mapper';
 import { stampDelivered } from './delivered';
+import type { RetryRow } from '@/modules/messaging/whatsapp/sender/retry-refusal';
 import { HANDED_OFF, SENDING } from '@/modules/messaging/whatsapp/sender/send-plan';
 import { pgError } from '@/common/db/errors';
 
@@ -16,6 +17,10 @@ const NOT_CLAIMED = `error_code.is.null,error_code.neq.${SENDING}`;
  */
 const NOT_APP_SEND_UNCONFIRMED = `error_code.is.null,error_code.neq.${APP_SEND_UNCONFIRMED}`;
 
+/** The row's own columns M1–M3 read, with the lesson and lead the retry refusal judges. */
+const ROW_COLUMNS =
+  'id, direction, status, line, number_id, error_code, attempts, media_path, template_key, dedup_key, lesson_id, lead_id, expires_at, created_by, wa_message_id, updated_at, phone_e164, lesson:lessons(starts_at, status), lead:leads(status, follow_up_paused, last_inbound_at, created_at)';
+
 const heldAgain = (at: Date) =>
   ({ error_code: AWAITING_REPLY, scheduled_for: at.toISOString(), expires_at: null }) as const;
 
@@ -27,8 +32,8 @@ const heldAgain = (at: Date) =>
 export class MessagesRepo {
   constructor(@Inject(DB) private readonly db: Db) {}
 
-  async get(id: string): Promise<ThreadMessageRow | null> {
-    const { data, error } = await this.db.from('messages').select(MESSAGE_SELECT).eq('id', id).maybeSingle();
+  async get(id: string): Promise<RetryRow | null> {
+    const { data, error } = await this.db.from('messages').select(ROW_COLUMNS).eq('id', id).maybeSingle();
     if (error) throw pgError(error);
     return data;
   }

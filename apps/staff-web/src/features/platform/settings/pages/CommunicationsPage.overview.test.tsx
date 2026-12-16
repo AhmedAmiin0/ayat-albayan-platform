@@ -114,9 +114,9 @@ describe('«التواصل» › «نظرة عامة»', () => {
   });
 
   it('«الرقم المعلن للأسر»: read-only, LTR, edited in «القيم» › «الأكاديمية»', async () => {
-    renderCommunications({ read: apiFetch, settings: { academy_whatsapp_e164: '+966566101447' } });
+    renderCommunications({ read: apiFetch, settings: { academy_whatsapp_e164: '+966536900446' } });
     const region = await screen.findByRole('region', { name: h.publicNumber });
-    expect(within(region).getByText(formatPhone('+966566101447')).getAttribute('dir')).toBe('ltr');
+    expect(within(region).getByText(formatPhone('+966536900446')).getAttribute('dir')).toBe('ltr');
     expect(within(region).queryByRole('textbox')).toBeNull();
     expect(
       within(region).getByRole('link', { name: h.publicNumberEdit }).getAttribute('href'),

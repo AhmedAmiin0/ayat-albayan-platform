@@ -20,7 +20,7 @@ describe('settings form (generated from the settings registry)', () => {
         joinOpensBeforeMin: 15,
         joinClosesAfterMin: 120,
         uploadMaxMb: 10,
-        academyWhatsappE164: '+966566101447',
+        academyWhatsappE164: '+966536900446',
         academyTimezone: 'Asia/Riyadh',
         defaultMeetingTitle: 'اجتماع',
         meetingLinkAuto: false,

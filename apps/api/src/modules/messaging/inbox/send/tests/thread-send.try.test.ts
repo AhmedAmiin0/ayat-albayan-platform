@@ -53,8 +53,8 @@ describe('ThreadSendService.text after the window', () => {
   });
   afterEach(() => vi.unstubAllEnvs());
 
-  it('kapso chat line: ONE row from the chat line, held for the reopen template (awaiting_reply)', async () => {
-    chatOn('kapso');
+  it.each(['kapso', 'meta'] as const)('%s chat line: ONE row from chat, held', async (p) => {
+    chatOn(p);
     await text();
     expect(outbox.queue).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({
@@ -64,13 +64,6 @@ describe('ThreadSendService.text after the window', () => {
         dedup_key: `admin:${PHONE}:${REQ}`,
       }),
     );
-  });
-
-  it('a meta chat line: 409 session_closed as before, nothing queued', async () => {
-    chatOn('meta');
-    const e = await text().catch((x: unknown) => x);
-    expect((e as { getStatus(): number }).getStatus()).toBe(409);
-    expect(outbox.queue).not.toHaveBeenCalled();
   });
 
   it('teacher mode (docs/19: unchanged): 409 session_closed, nothing queued, no template', async () => {

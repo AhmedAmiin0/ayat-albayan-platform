@@ -4201,6 +4201,7 @@
       "not_submittable": "This template was already sent or is already approved",
       "not_configured": "The {line} details aren't set up on the server",
       "meta_error": "Meta rejected the request: {message}",
+      "provider_unreachable": "The sending provider could not be reached in time.",
       "kapso_auth": "Kapso refused the project API key: update «Kapso project API key» in «Communications» → «Safety», then try again.",
       "crm_auth": "The CRM refused its API key: update «CRM API key» in «Communications» → «Safety», then try again.",
       "crm_managed": "On {line} this is done in the CRM dashboard only: a template with a PDF, a rejected template (edited there), or a CRM whose API does not offer templates yet.",
@@ -4525,6 +4526,10 @@
       "openAgain": "Open WhatsApp again",
       "alreadySent": "This message was already sent, so there is no need to send it from WhatsApp.",
       "notNow": "This message can no longer be sent from WhatsApp. Refresh the chat."
+    },
+    "retryRefusal": {
+      "stale": "This message no longer fits: the lesson time changed or it was cancelled",
+      "uncertain_checking": "The message may have arrived, and we are checking it now. Try again in a few minutes"
     }
   },
   "mobileLeads": {
@@ -8045,12 +8050,14 @@
       "errors": {
         "not_configured": "This number’s credentials are incomplete, so its templates cannot be read.",
         "meta_error": "Meta returned an error ({{message}}).",
+        "provider_unreachable": "The sending provider could not be reached in time.",
         "kapso_auth": "Kapso refused this number’s credentials.",
         "crm_managed": "This number’s templates are managed in the CRM, so this button does not read them. Check their status on the Templates page.",
         "crm_auth": "The CRM refused its API key. Update the CRM API key in Communications → Security, then try again.",
         "crm_scope_missing": "The CRM API key lacks the {{message}} scope. Create a key that has it, save it, then try again.",
         "evolution_no_templates": "An Evolution number has no templates, so there is nothing to sync.",
         "calls_no_templates": "This number is for calls only, so it has no templates.",
+        "not_line_number": "This number is not the one its line sends from now, so it cannot sync that line’s templates. Sync the line’s active number, or switch the line to this number’s provider first.",
         "module_mode_only": "This sync works when the setup source is Numbers. Sync templates from the Templates page.",
         "template_sync_off": "Template sync with WhatsApp is off in this environment.",
         "unknown_number": "This number no longer exists. Refresh the page and try again.",

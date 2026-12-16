@@ -859,9 +859,6 @@
     }
   },
   "src/config/env/whatsapp/env.kapso.ts": {
-    "complexity": {
-      "count": 1
-    },
     "stylistic/max-len": {
       "count": 4
     }
@@ -3113,11 +3110,6 @@
       "count": 3
     }
   },
-  "src/modules/messaging/numbers/numbers.patch.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/modules/messaging/numbers/numbers.repo.ts": {
     "stylistic/max-len": {
       "count": 1
@@ -3796,11 +3788,6 @@
       "count": 1
     }
   },
-  "src/modules/messaging/whatsapp/drivers/meta/graph.ts": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
   "src/modules/messaging/whatsapp/drivers/meta/meta-shapes.ts": {
     "stylistic/max-len": {
       "count": 1
@@ -4006,11 +3993,6 @@
       "count": 1
     }
   },
-  "src/modules/messaging/whatsapp/messages/messages.service.ts": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
   "src/modules/messaging/whatsapp/messages/receipts/receipt-candidates.ts": {
     "complexity": {
       "count": 1
@@ -4167,9 +4149,6 @@
     }
   },
   "src/modules/messaging/whatsapp/sender/send-stale.ts": {
-    "complexity": {
-      "count": 1
-    },
     "stylistic/max-len": {
       "count": 4
     },
