@@ -75,13 +75,14 @@ describe('«إعدادات فيسبوك» picker on the number form', () => {
     );
   });
 
-  it('an Evolution number has no picker', async () => {
+  it.each(['evolution', 'kapso', 'crm'])('a %s number has no picker', async (provider) => {
     renderPanel(apiFetch);
     await screen.findByRole('article', { name: 'Notifications line' });
     fireEvent.click(screen.getByRole('button', { name: n.actions.add }));
     const dialog = screen.getByRole('dialog', { name: n.form.addTitle });
+    expect(picker(dialog)).toBeTruthy();
     fireEvent.change(within(dialog).getByLabelText(n.fields.provider), {
-      target: { value: 'evolution' },
+      target: { value: provider },
     });
     expect(within(dialog).queryByLabelText(p.label)).toBeNull();
   });

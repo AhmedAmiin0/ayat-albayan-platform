@@ -12,7 +12,7 @@ const m = () => t.metaApps;
 export const NO_APP = 'none';
 
 const onChip = (on: boolean, label: string): ChipWords =>
-  on ? { tone: 'ok', glyph: 'fill', label } : { tone: 'neutral', glyph: 'struck', label };
+  on ? { tone: 'ok', glyph: 'fill', label } : { tone: 'neutral', glyph: 'hollow', label };
 
 export function appSubtitle(app: Pick<MetaAppView, 'app_id' | 'api_version'>): string {
   return `${ltr(app.app_id)} · ${ltr(app.api_version)}`;
@@ -38,18 +38,22 @@ export function appChips(app: MetaAppView): ChipWords[] {
   return [state, linked, ...secrets];
 }
 
-/** A known refusal (numbers still linked) in words; anything else is the generic line. */
+/** A known refusal (numbers still linked) in words; anything else says the delete failed. */
 export function deleteErrorText(error: unknown): string {
   const known = metaAppErrorSchema.safeParse(apiErrorCode(error));
-  return known.success ? m().errors[known.data] : m().errors.generic;
+  return known.success ? m().errors[known.data] : m().errors.deleteFailed;
 }
 
-export function pickerItems(
-  apps: readonly Pick<MetaAppView, 'id' | 'label'>[],
-): FilterPill<string>[] {
+type PickerApp = Pick<MetaAppView, 'id' | 'label' | 'enabled'>;
+
+/** A stopped app stays pickable and says it is stopped, like the web. */
+const pickerLabel = (app: PickerApp): string =>
+  app.enabled ? app.label : `${app.label} · ${m().fields.disabled}`;
+
+export function pickerItems(apps: readonly PickerApp[]): FilterPill<string>[] {
   return [
     { value: NO_APP, label: m().picker.none },
-    ...apps.map((app) => ({ value: app.id, label: app.label })),
+    ...apps.map((app) => ({ value: app.id, label: pickerLabel(app) })),
   ];
 }
 

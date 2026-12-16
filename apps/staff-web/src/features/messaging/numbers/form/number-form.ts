@@ -92,6 +92,10 @@ const evolutionPart = (draft: NumberDraft) =>
     ? { evolution_mode: draft.evolution_mode, evolution_auto_sends: autoSends(draft) }
     : {};
 
+/** Only a Meta number reads saved Facebook settings (docs/71 part 1); any other sends null. */
+const metaAppOf = (draft: NumberDraft) =>
+  draft.provider === 'meta' ? optional(draft.meta_app_id) : null;
+
 /** POST /admin/numbers body from a valid draft (a new number starts disabled). */
 export function createBody(draft: NumberDraft): NumberCreate {
   const evolution = isEvolution(draft);
@@ -102,7 +106,7 @@ export function createBody(draft: NumberDraft): NumberCreate {
     phone_number_id: draft.phone_number_id.trim(),
     waba_id: evolution ? null : optional(draft.waba_id),
     app_id: evolution ? null : optional(draft.app_id),
-    meta_app_id: evolution ? null : optional(draft.meta_app_id),
+    meta_app_id: metaAppOf(draft),
     enabled: false,
     ...evolutionPart(draft),
   };

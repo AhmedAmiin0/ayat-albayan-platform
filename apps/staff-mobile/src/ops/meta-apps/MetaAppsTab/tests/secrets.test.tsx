@@ -50,14 +50,28 @@ test('an empty input saves nothing', async () => {
   expect(mockApi.writes()).toEqual([]);
 });
 
-test('«حذف» removes a saved secret; one not saved has nothing to remove', async () => {
+test('«حذف» asks first, then removes a saved secret; one not saved has nothing to remove', async () => {
   mockApi.answer('DELETE', `/admin/meta-apps/${APP.id}/secrets/app_secret`, APP);
   expect(screen.queryByRole('button', { name: label(s.clear, 'verify_token') })).toBeNull();
   await fireEvent.press(button(s.clear, 'app_secret'));
+  expect(screen.getByText(s.clearConfirm.replace('{name}', s.app_secret))).toBeTruthy();
+  expect(mockApi.writes()).toEqual([]);
+  await fireEvent.press(screen.getByRole('button', { name: s.clear }));
   await settle();
   expect(mockApi.writes()).toEqual([
     { method: 'DELETE', path: `/admin/meta-apps/${APP.id}/secrets/app_secret` },
   ]);
+});
+
+test('«إلغاء» in the question keeps the secret', async () => {
+  await fireEvent.press(button(s.clear, 'app_secret'));
+  // The question's cancel comes first; the form's own closes the form.
+  const [cancel] = screen.getAllByRole('button', { name: t.metaApps.actions.cancel });
+  if (!cancel) throw new Error('the question has no cancel');
+  await fireEvent.press(cancel);
+  expect(screen.queryByText(s.clearConfirm.replace('{name}', s.app_secret))).toBeNull();
+  expect(button(s.clear, 'app_secret')).toBeTruthy();
+  expect(mockApi.writes()).toEqual([]);
 });
 
 test('a refused save says so', async () => {

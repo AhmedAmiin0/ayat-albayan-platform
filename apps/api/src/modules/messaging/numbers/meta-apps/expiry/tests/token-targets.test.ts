@@ -27,12 +27,31 @@ const input = {
 describe('tokenTargets: every token the platform stores', () => {
   it("each app token, each number's own token and the integration token, at their version", () => {
     expect(tokenTargets(input)).toEqual([
-      { target: `app:${APP.id}`, name: 'Academy app', version: 'v23.0', token: 'app-token-fake' },
-      { target: `number:${LINKED}`, name: 'number 1', version: 'v23.0', token: 'own-token-1' },
-      { target: `number:${PLAIN}`, name: 'number 2', version: 'v21.0', token: 'own-token-2' },
+      {
+        target: `app:${APP.id}`,
+        kind: 'app',
+        name: 'Academy app',
+        version: 'v23.0',
+        token: 'app-token-fake',
+      },
+      {
+        target: `number:${LINKED}`,
+        kind: 'number',
+        name: 'number 1',
+        version: 'v23.0',
+        token: 'own-token-1',
+      },
+      {
+        target: `number:${PLAIN}`,
+        kind: 'number',
+        name: 'number 2',
+        version: 'v21.0',
+        token: 'own-token-2',
+      },
       {
         target: 'integration:WA_ACCESS_TOKEN',
-        name: 'رمز واتساب العام',
+        kind: 'integration',
+        name: 'تكامل واتساب',
         version: 'v21.0',
         token: 'integration-token-fake',
       },

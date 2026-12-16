@@ -25,18 +25,21 @@ export function tokenTargets(s: Stored): TokenTarget[] {
   const versions = new Map(s.apps.map((a) => [a.id, a.api_version]));
   const apps = s.apps.map((a) => ({
     target: `app:${a.id}`,
+    kind: 'app' as const,
     name: a.label,
     version: a.api_version,
     token: s.appSecrets.get(a.id)?.access_token,
   }));
   const numbers = s.numbers.map((n) => ({
     target: `number:${n.id}`,
+    kind: 'number' as const,
     name: n.label,
     version: versions.get(n.meta_app_id ?? '') ?? s.integration.version,
     token: s.numberTokens.get(n.id),
   }));
   const integration = {
     target: 'integration:WA_ACCESS_TOKEN',
+    kind: 'integration' as const,
     name: ar.metaApps.alerts.integrationName,
     version: s.integration.version,
     token: s.integration.token,

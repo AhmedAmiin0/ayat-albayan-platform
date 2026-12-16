@@ -140,7 +140,8 @@ export class NumbersConfig implements OnModuleInit, OnModuleDestroy {
     return Promise.all(
       rows.map(async (r) => {
         const own = withMetaApp({ row: r, secrets: await this.secrets.read(r.id) }, linked);
-        return { ...r, app_id: own.row.app_id, secrets: own.secrets };
+        const version = own.version ? { version: own.version } : {};
+        return { ...r, app_id: own.row.app_id, secrets: own.secrets, ...version };
       }),
     );
   }

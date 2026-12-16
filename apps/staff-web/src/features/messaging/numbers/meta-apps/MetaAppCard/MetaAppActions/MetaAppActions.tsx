@@ -3,7 +3,10 @@ import { MetaAppFormDialog } from '@/features/messaging/numbers/meta-apps/MetaAp
 import type { MetaAppActionsProps } from './MetaAppActions.types';
 import { useMetaAppActions } from './use-meta-app-actions';
 
-/** Edit and delete; delete asks first and a linked app's 409 stays in the dialog, in words. */
+/**
+ * Edit and delete; delete asks first, is off while numbers are linked, and a 409 (a number linked
+ * meanwhile) stays in the dialog, in words.
+ */
 export function MetaAppActions({ view }: MetaAppActionsProps) {
   const a = useMetaAppActions(view);
   return (
@@ -11,9 +14,21 @@ export function MetaAppActions({ view }: MetaAppActionsProps) {
       <Button size="sm" variant="secondary" onClick={a.startEditing}>
         {t.metaApps.actions.edit}
       </Button>
-      <Button size="sm" variant="danger-quiet" aria-label={a.deleteLabel} onClick={a.startDeleting}>
+      <Button
+        size="sm"
+        variant="danger-quiet"
+        aria-label={a.deleteLabel}
+        aria-describedby={a.describedBy}
+        disabled={a.inUse}
+        onClick={a.startDeleting}
+      >
         {t.metaApps.actions.delete}
       </Button>
+      {a.inUse && (
+        <p id={a.hintId} className="text-xs text-ink-2">
+          {t.metaApps.errors.meta_app_in_use}
+        </p>
+      )}
       {a.editing && <MetaAppFormDialog view={view} onClose={a.stopEditing} />}
       {a.deleting && (
         <ConfirmSwitchDialog

@@ -28,28 +28,29 @@ test('chips: on or off, the linked count, then each secret saved or not', () => 
     secret('access_token', true),
   ]);
   const off = appChips(aMetaApp({ enabled: false, has_app_secret: false }));
-  expect(off[0]).toEqual({ tone: 'neutral', glyph: 'struck', label: m.fields.disabled });
-  expect(off[2]).toEqual({ tone: 'neutral', glyph: 'struck', label: secret('app_secret', false) });
+  expect(off[0]).toEqual({ tone: 'neutral', glyph: 'hollow', label: m.fields.disabled });
+  expect(off[2]).toEqual({ tone: 'neutral', glyph: 'hollow', label: secret('app_secret', false) });
 });
 
 test('a secret chip says saved or not saved, never the value', () => {
   expect(secretChip(true)).toEqual({ tone: 'ok', glyph: 'fill', label: m.secrets.set });
-  expect(secretChip(false)).toEqual({ tone: 'neutral', glyph: 'struck', label: m.secrets.unset });
+  expect(secretChip(false)).toEqual({ tone: 'neutral', glyph: 'hollow', label: m.secrets.unset });
 });
 
-test('a delete refused while numbers are linked says so; anything else is the generic line', () => {
+test('a delete refused while numbers are linked says so; anything else says the delete failed', () => {
   const inUse = new ApiError(409, { code: 'meta_app_in_use', message: 'x' });
   expect(deleteErrorText(inUse)).toBe(m.errors.meta_app_in_use);
-  expect(deleteErrorText(new ApiError(500, { code: 'boom', message: 'x' }))).toBe(m.errors.generic);
-  expect(deleteErrorText(new Error('offline'))).toBe(m.errors.generic);
+  const boom = new ApiError(500, { code: 'boom', message: 'x' });
+  expect(deleteErrorText(boom)).toBe(m.errors.deleteFailed);
+  expect(deleteErrorText(new Error('offline'))).toBe(m.errors.deleteFailed);
 });
 
-test('the picker offers «none» first, then every app; «none» links nothing', () => {
-  const apps = [aMetaApp(), aMetaApp({ id: SECOND_APP_ID, label: 'Other' })];
+test('the picker offers «none» first, then every app; a stopped one says so', () => {
+  const apps = [aMetaApp(), aMetaApp({ id: SECOND_APP_ID, label: 'Other', enabled: false })];
   expect(pickerItems(apps)).toEqual([
     { value: NO_APP, label: m.picker.none },
     { value: aMetaApp().id, label: 'Academy app' },
-    { value: SECOND_APP_ID, label: 'Other' },
+    { value: SECOND_APP_ID, label: `Other · ${m.fields.disabled}` },
   ]);
   expect(toMetaAppId(NO_APP)).toBeNull();
   expect(toMetaAppId(SECOND_APP_ID)).toBe(SECOND_APP_ID);

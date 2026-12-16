@@ -37,7 +37,7 @@ export class CommunicationsService {
     const overlay = this.config.overlayOf(defaults);
     const numbers: Partial<Record<WaLine, { id: string; label: string }>> = {};
     for (const n of defaults) numbers[n.purpose] = { id: n.id, label: n.label };
-    const roles = parityRoles({ legacy: envFrom(null), module: envFrom(overlay.values), numbers });
+    const roles = parityRoles({ legacy: envFrom(null), module: envFrom(overlay), numbers });
     return asResponse(parityViewSchema, { source, roles, differences: differences(roles), rules });
   }
 

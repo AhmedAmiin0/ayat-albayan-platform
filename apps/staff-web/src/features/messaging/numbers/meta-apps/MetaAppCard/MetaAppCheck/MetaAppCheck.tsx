@@ -18,7 +18,7 @@ export function MetaAppCheck({ view }: MetaAppCheckProps) {
       >
         {label}
       </Button>
-      {failed && <FormAlert>{t.metaApps.errors.generic}</FormAlert>}
+      {failed && <FormAlert>{t.metaApps.errors.checkFailed}</FormAlert>}
       {result && <CheckResult result={result} />}
     </div>
   );

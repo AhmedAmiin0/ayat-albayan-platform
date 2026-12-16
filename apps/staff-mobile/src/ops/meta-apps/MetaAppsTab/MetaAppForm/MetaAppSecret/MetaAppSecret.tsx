@@ -1,5 +1,14 @@
 import { View } from 'react-native';
-import { t, Button, ButtonRow, ErrorLine, Field, space, StatusChip } from '@ab/mobile-kit';
+import {
+  t,
+  Button,
+  ButtonRow,
+  ErrorLine,
+  Field,
+  InlineConfirm,
+  space,
+  StatusChip,
+} from '@ab/mobile-kit';
 import type { MetaAppSecretProps } from './MetaAppSecret.types';
 import { useMetaAppSecret } from './use-meta-app-secret';
 
@@ -19,25 +28,37 @@ export function MetaAppSecret(props: MetaAppSecretProps) {
       />
       <StatusChip {...secret.chip} size="sm" />
       {secret.error ? <ErrorLine message={secret.error} /> : null}
-      <ButtonRow>
-        <Button
-          variant="secondary"
-          label={t.metaApps.secrets.save}
-          accessibilityLabel={secret.saveLabel}
+      {secret.confirming ? (
+        <InlineConfirm
+          message={secret.clearMessage}
+          confirmLabel={t.metaApps.secrets.clear}
+          cancelLabel={t.metaApps.actions.cancel}
+          tone="danger"
           busy={secret.busy}
-          disabled={secret.blank}
-          onPress={secret.save}
+          onConfirm={secret.clear}
+          onCancel={secret.cancel}
         />
-        {secret.isSet ? (
+      ) : (
+        <ButtonRow>
           <Button
-            variant="danger"
-            label={t.metaApps.secrets.clear}
-            accessibilityLabel={secret.clearLabel}
-            disabled={secret.busy}
-            onPress={secret.clear}
+            variant="secondary"
+            label={t.metaApps.secrets.save}
+            accessibilityLabel={secret.saveLabel}
+            busy={secret.busy}
+            disabled={secret.blank}
+            onPress={secret.save}
           />
-        ) : null}
-      </ButtonRow>
+          {secret.isSet ? (
+            <Button
+              variant="danger"
+              label={t.metaApps.secrets.clear}
+              accessibilityLabel={secret.clearLabel}
+              disabled={secret.busy}
+              onPress={secret.ask}
+            />
+          ) : null}
+        </ButtonRow>
+      )}
     </View>
   );
 }

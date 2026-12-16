@@ -98,3 +98,18 @@ test('«إلغاء» goes back to the list without sending', async () => {
   expect(await screen.findByText('Academy app')).toBeTruthy();
   expect(mockApi.writes()).toEqual([]);
 });
+
+test('the fields read as on the web: name, app id, business id, then version', async () => {
+  await renderTab();
+  await fireEvent.press(await screen.findByRole('button', { name: m.actions.add }));
+  const labels = [m.fields.label, m.fields.app_id, m.fields.business_id, m.fields.api_version];
+  const fields = labels.map((l) => screen.getByLabelText(l));
+  const wanted = new Set<unknown>(fields);
+  const order: unknown[] = [];
+  const visit = (n: { children?: readonly unknown[] }) => {
+    if (wanted.has(n)) order.push(n);
+    for (const c of n.children ?? []) if (typeof c === 'object' && c !== null) visit(c);
+  };
+  visit(screen.root ?? {});
+  expect(order).toEqual(fields);
+});

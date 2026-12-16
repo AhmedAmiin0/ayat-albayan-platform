@@ -15,8 +15,9 @@ const ERRORS: ErrorTable<Error> = { default: failed };
 
 /**
  * Read-only Graph calls of the Meta apps admin and the token-expiry job, on the shared outbound
- * client (docs/36). A failure is null, never a throw. The token rides in the bearer header and the
- * query, which no log carries (http-timing logs the path only).
+ * client (docs/36). A failure is null, never a throw. The token rides only in the bearer header
+ * (debug_token's input_token is the same token), and a redirect is refused so the header never
+ * leaves Graph; no log carries the query (http-timing logs the path only).
  */
 @Injectable()
 export class MetaGraph {
@@ -26,7 +27,7 @@ export class MetaGraph {
   timeoutMs = 8_000;
 
   token(t: GraphTarget): Promise<MetaTokenInfo | null> {
-    const query = { input_token: t.token, access_token: t.token };
+    const query = { input_token: t.token };
     const call = this.http(t).json({ path: 'debug_token', query, schema: debugTokenSchema });
     return this.quietly(call.then(tokenInfo));
   }
@@ -48,7 +49,7 @@ export class MetaGraph {
       base: () => `${t.base.replace(/\/+$/, '')}/${t.version}`,
       headers: () => Promise.resolve({ authorization: `Bearer ${t.token}` }),
       timeoutMs: this.timeoutMs,
-      redirect: 'follow',
+      redirect: 'error',
       errorBody: 'omit',
       errors: ERRORS,
       fetch: this.fetch,

@@ -22,6 +22,18 @@ describe('number-form meta_app_id (docs/71 part 1)', () => {
     expect(createBody(evolution).meta_app_id).toBeNull();
   });
 
+  it('only a Meta number links an app: Kapso and the CRM always send null', () => {
+    for (const provider of ['kapso', 'crm'] as const) {
+      expect(createBody({ ...draft, provider, meta_app_id: APP_ID }).meta_app_id).toBeNull();
+    }
+  });
+
+  it('moving a linked number off Meta unlinks it', () => {
+    const view = numberView({ meta_app_id: APP_ID });
+    const body = updateBody(view, { ...draftOf(view), provider: 'kapso' });
+    expect(body).toMatchObject({ provider: 'kapso', meta_app_id: null });
+  });
+
   it('updateBody sends meta_app_id only when it changed', () => {
     const view = numberView({ meta_app_id: APP_ID });
     expect(updateBody(view, draftOf(view))).toEqual({});

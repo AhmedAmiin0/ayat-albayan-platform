@@ -1,7 +1,7 @@
-import { fireEvent, screen } from '@testing-library/react-native';
+import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { ApiError, t } from '@ab/mobile-kit';
 import { mockCall } from '@ab/testing/mock-call';
-import { aMetaApp } from '@/ops/meta-apps/meta-apps-fixtures';
+import { aMetaApp, SECOND_APP_ID } from '@/ops/meta-apps/meta-apps-fixtures';
 import { renderTab } from './meta-apps-tab.testing';
 
 const mockApi = mockCall();
@@ -11,11 +11,12 @@ jest.mock('@ab/mobile-kit/lib/http/api', () => ({
 }));
 
 const a = t.metaApps.actions;
-const APP = aMetaApp();
+const APP = aMetaApp({ linked_numbers: 0 });
+const LINKED = aMetaApp({ id: SECOND_APP_ID, label: 'Linked app', linked_numbers: 2 });
 
 beforeEach(async () => {
   mockApi.reset();
-  mockApi.answer('GET', '/admin/meta-apps', [APP]);
+  mockApi.answer('GET', '/admin/meta-apps', [APP, LINKED]);
   await renderTab();
   await fireEvent.press(await screen.findByRole('button', { name: `${a.delete} — ${APP.label}` }));
 });
@@ -29,12 +30,27 @@ test('«حذف» asks first, then deletes the app', async () => {
   expect(screen.queryByText(t.metaApps.errors.generic)).toBeNull();
 });
 
-test('an app numbers still use is refused in words', async () => {
+test('an app numbers still use cannot be deleted, and says why under the button', async () => {
+  const button = screen.getByRole('button', { name: `${a.delete} — ${LINKED.label}` });
+  expect(button.props.accessibilityState).toMatchObject({ disabled: true });
+  expect(screen.getAllByText(t.metaApps.errors.meta_app_in_use)).toHaveLength(1);
+});
+
+test('a failed delete says the delete failed, not a save', async () => {
+  mockApi.onWrite(() => Promise.reject(new Error('down')));
+  await fireEvent.press(screen.getByRole('button', { name: a.delete }));
+  expect(await screen.findByText(t.metaApps.errors.deleteFailed)).toBeTruthy();
+});
+
+test('a 409 (a number linked meanwhile) is refused in words', async () => {
   mockApi.onWrite(() =>
     Promise.reject(new ApiError(409, { code: 'meta_app_in_use', message: 'in use' })),
   );
   await fireEvent.press(screen.getByRole('button', { name: a.delete }));
-  expect(await screen.findByText(t.metaApps.errors.meta_app_in_use)).toBeTruthy();
+  // One line is the linked app's hint; the other is this refusal.
+  await waitFor(() =>
+    expect(screen.getAllByText(t.metaApps.errors.meta_app_in_use)).toHaveLength(2),
+  );
 });
 
 test('«إلغاء» keeps the app', async () => {

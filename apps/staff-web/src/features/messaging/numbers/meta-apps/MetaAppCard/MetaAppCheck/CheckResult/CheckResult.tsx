@@ -32,7 +32,7 @@ export function CheckResult({ result }: CheckResultProps) {
       {noNumbers && <p className="text-ink-2">{t.metaApps.check.noNumbers}</p>}
       <ul className="grid gap-1">
         {numbers.map((line) => (
-          <li key={line.id} aria-label={line.label} className="flex flex-wrap items-center gap-2">
+          <li key={line.id} className="flex flex-wrap items-center gap-2">
             <bdi>{line.label}</bdi>
             <StatusChip size="sm" {...line.chip} />
           </li>

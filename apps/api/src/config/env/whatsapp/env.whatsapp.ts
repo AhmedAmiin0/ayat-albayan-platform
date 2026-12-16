@@ -78,6 +78,8 @@ export type LineNumbers = Partial<Record<WaLine, string>>;
  */
 export interface LineMode {
   readonly linesFromNumbers?: true;
+  /** Module mode only: a role's Graph version from its default number's linked app. */
+  readonly lineVersions?: Readonly<Partial<Record<WaLine, string>>> | undefined;
 }
 
 /** Each line's driver (docs/19): WA_PROVIDER / WA_CHAT_PROVIDER, meta unless an admin switched it. */

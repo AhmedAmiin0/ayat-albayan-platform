@@ -8279,7 +8279,9 @@
       "meta_app_in_use": "Cannot delete: numbers are still linked to these settings.",
       "invalid_id": "IDs take English letters, digits, _ and - only.",
       "invalid_version": "Write the version like v23.0.",
-      "generic": "Could not save. Try again."
+      "generic": "Could not save. Try again.",
+      "checkFailed": "Could not check. Try again.",
+      "deleteFailed": "Could not delete. Try again."
     },
     "picker": {
       "label": "Facebook settings",
@@ -8288,13 +8290,18 @@
     },
     "alerts": {
       "expiryTitle": "A Facebook token expires soon",
-      "expiry": "The access token «{name}» expires in {days}. Renew it in the Facebook settings.",
+      "expiry": "The access token «{name}» expires in {days}. Renew it in {where}.",
+      "renewAt": {
+        "app": "the Facebook settings",
+        "number": "the number's settings under «Numbers»",
+        "integration": "the integration settings under «Integrations»"
+      },
       "days": {
         "14": "14 days",
         "3": "3 days",
         "1": "1 day"
       },
-      "integrationName": "the general WhatsApp token"
+      "integrationName": "WhatsApp integration"
     }
   },
   "settingsHub": {

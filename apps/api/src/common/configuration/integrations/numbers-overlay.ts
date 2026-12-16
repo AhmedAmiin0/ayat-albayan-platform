@@ -43,6 +43,8 @@ export interface NumbersOverlay {
   values: Readonly<Record<string, string>>;
   /** The number each role's traffic goes out from (messages.number_id at claim). */
   numberIds: Readonly<Partial<Record<WaLine, string>>>;
+  /** Each role's Graph version from its default number's linked app; absent = WA_API_VERSION. */
+  versions?: Readonly<Partial<Record<WaLine, string>>>;
   /** Every wa_numbers row (enabled or not), phase 5 routing; absent = none loaded (routes nothing). */
   numbers?: readonly OverlayNumber[];
 }
@@ -58,6 +60,7 @@ export function setNumbersOverlay(next: NumbersOverlay | null): void {
     ? Object.freeze({
         values: Object.freeze({ ...next.values }),
         numberIds: Object.freeze({ ...next.numberIds }),
+        versions: Object.freeze({ ...next.versions }),
         numbers: Object.freeze((next.numbers ?? []).map((n) => Object.freeze({ ...n }))),
       })
     : null;

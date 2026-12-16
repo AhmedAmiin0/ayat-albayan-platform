@@ -15,11 +15,11 @@ export function MetaAppForm(props: MetaAppFormProps) {
           <form.AppField name="label">
             {(f) => <f.TextField label={t.metaApps.fields.label} messages={t.metaApps.errors} />}
           </form.AppField>
-          <form.AppField name="business_id">
-            {(f) => <f.TextField label={t.metaApps.fields.business_id} {...ids} />}
-          </form.AppField>
           <form.AppField name="app_id">
             {(f) => <f.TextField label={t.metaApps.fields.app_id} required {...ids} />}
+          </form.AppField>
+          <form.AppField name="business_id">
+            {(f) => <f.TextField label={t.metaApps.fields.business_id} {...ids} />}
           </form.AppField>
           <form.AppField name="api_version">
             {(f) => (

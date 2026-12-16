@@ -1,6 +1,6 @@
 import { setViewerPersonTz } from '@ab/client-core';
 import { dateText } from '@ab/time';
-import { fireEvent, within } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { locale, t } from '@ab/web-kit';
 import {
@@ -49,10 +49,12 @@ describe('«فحص» an app', () => {
     expect(within(result).getByText(c.valid)).toBeTruthy();
     expect(within(result).getByText('SYSTEM_USER')).toBeTruthy();
     expect(within(result).getByText('whatsapp_business_messaging')).toBeTruthy();
-    const ok = within(result).getByRole('listitem', { name: 'Notifications line' });
-    expect(within(ok).getByText(c.numberOk)).toBeTruthy();
-    const down = within(result).getByRole('listitem', { name: 'Spare line' });
-    expect(within(down).getByText(c.numberDown)).toBeTruthy();
+    const [ok, down] = within(result).getAllByRole('listitem');
+    expect(ok?.hasAttribute('aria-label')).toBe(false);
+    expect(ok?.textContent).toContain('Notifications line');
+    expect(within(ok ?? result).getByText(c.numberOk)).toBeTruthy();
+    expect(down?.textContent).toContain('Spare line');
+    expect(within(down ?? result).getByText(c.numberDown)).toBeTruthy();
   });
 
   it('an expiring token reads its date in the viewer’s zone', async () => {
@@ -71,6 +73,15 @@ describe('«فحص» an app', () => {
     const result = await runCheck(metaAppCheck({ token: null, numbers: [] }));
     expect(within(result).getByText(c.noToken)).toBeTruthy();
     expect(within(result).getByText(c.noNumbers)).toBeTruthy();
+  });
+
+  it('a failed check says the check failed, not a save', async () => {
+    renderAppsTab(apiFetch);
+    const card = await findAppCard('Academy app');
+    apiSend.mockRejectedValue(new Error('down'));
+    fireEvent.click(within(card).getByRole('button', { name: m.actions.check }));
+    expect(await within(card).findByText(m.errors.checkFailed)).toBeTruthy();
+    expect(screen.queryByText(m.errors.generic)).toBeNull();
   });
 
   it('an invalid token says so', async () => {

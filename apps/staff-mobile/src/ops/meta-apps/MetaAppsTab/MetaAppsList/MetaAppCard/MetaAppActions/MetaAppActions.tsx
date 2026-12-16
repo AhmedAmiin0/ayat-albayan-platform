@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { t, Button, ButtonRow, ErrorLine, InlineConfirm, space } from '@ab/mobile-kit';
+import { t, Button, ButtonRow, ErrorLine, InlineConfirm, Note, space } from '@ab/mobile-kit';
 import type { MetaAppActionsProps } from './MetaAppActions.types';
 import { useMetaAppActions } from './use-meta-app-actions';
 
@@ -22,7 +22,7 @@ export function MetaAppActions(props: MetaAppActionsProps) {
     );
   }
   return (
-    <View style={{ paddingHorizontal: space[4], paddingBottom: space[3] }}>
+    <View style={{ gap: space[2], paddingHorizontal: space[4], paddingBottom: space[3] }}>
       <ButtonRow>
         <Button
           variant="secondary"
@@ -34,9 +34,11 @@ export function MetaAppActions(props: MetaAppActionsProps) {
           variant="danger"
           label={t.metaApps.actions.delete}
           accessibilityLabel={actions.deleteLabel}
+          disabled={actions.inUse}
           onPress={actions.ask}
         />
       </ButtonRow>
+      {actions.inUse ? <Note>{t.metaApps.errors.meta_app_in_use}</Note> : null}
     </View>
   );
 }
