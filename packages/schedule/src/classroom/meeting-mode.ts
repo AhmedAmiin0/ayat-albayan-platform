@@ -12,3 +12,13 @@ export const usesPlatform = (mode: TeacherMeetingMode | null, academyAuto: boole
 /** teachers.meeting_mode as read from the database (text + check): anything unknown follows the academy. */
 export const meetingModeOf = (value: string | null | undefined): TeacherMeetingMode | null =>
   value === 'static' || value === 'platform' ? value : null;
+
+/**
+ * Held on Google Meet: not in our classroom and the lesson has its own non-blank link (the way-in
+ * rule of the portal and the reminders); the room then offers no shared mushaf page (docs/73).
+ */
+export const heldOnMeet = (
+  mode: TeacherMeetingMode | null,
+  link: string | null,
+  academyAuto: boolean,
+): boolean => !usesPlatform(mode, academyAuto) && Boolean(link?.trim());
