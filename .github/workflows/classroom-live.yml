@@ -11,7 +11,7 @@ on:
     paths:
       - 'packages/web-kit/src/classroom/**'
       - 'packages/client-core/src/teaching/mushaf/**'
-      - 'packages/shared/src/mushaf/**'
+      - 'packages/shared/src/schedule/mushaf/**'
       - 'tools/mushaf/**'
       - 'apps/*/public/mushaf/**'
       - 'apps/api/src/modules/teaching/classroom/**'
