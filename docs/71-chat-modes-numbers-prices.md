@@ -7,6 +7,17 @@ i18n in clear Modern Standard Arabic, no suppressions, Angular commits, owner gi
 Already done on 12-16: #1543 (teacher WhatsApp names our classroom first and the teacher's Google
 Meet link second, in the approved templates) and #1542 (retry refusals, Kapso 402 = payment hold).
 
+## Part 0 · Teacher template v4 (Meet + report buttons) — branch `feat/teacher-lesson-v4`
+
+Owner 12-16 chose «Meet + Report buttons». WhatsApp allows two link buttons, so:
+
+- `teacher_lesson_v4`: buttons «Google Meet» (`https://api.ayatalbayan.com/meet/{{1}}`, a signed
+  token like `/join`, answered by a 302 to the lesson's stored link, or the invalid-link page) and
+  «تقرير الحلقة» (as in v3). Our classroom link goes in the body text, only on a platform lesson.
+- Used for the same-day reminder and the new-student alert once its status is `approved` on the
+  sending line; until then v3 stays. The CRM line maps it by `crm_name` like v3.
+- After merge an admin submits it to Meta from the templates page; nothing is sent before approval.
+
 ## Migration stamps (merge in ascending order)
 
 - Part 1: `20261217000100` – `20261217000199`
