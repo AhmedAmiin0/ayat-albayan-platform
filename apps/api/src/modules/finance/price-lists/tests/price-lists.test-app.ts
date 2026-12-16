@@ -51,7 +51,7 @@ interface Ownership {
   guardianIds: string[];
 }
 
-export type Token = 'admin' | 'sales' | 'teacher' | 'none';
+type Token = 'admin' | 'sales' | 'teacher' | 'none';
 interface Call {
   method: 'GET' | 'POST' | 'PUT';
   url: string;

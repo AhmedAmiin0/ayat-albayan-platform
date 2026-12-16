@@ -33,4 +33,3 @@ export function fakePriceTables(current: PriceListRow = V1) {
     reset: vi.fn(),
   };
 }
-export type FakePriceTables = ReturnType<typeof fakePriceTables>;

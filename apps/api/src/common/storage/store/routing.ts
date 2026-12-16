@@ -61,7 +61,7 @@ export const byProvider = (paths: readonly string[]): Map<StorageProvider, strin
 };
 
 /** Stored path → url, from the store's key → url; a key it could not sign is left out. */
-export const urlsByPath = (
+const urlsByPath = (
   paths: readonly string[],
   urls: Map<string, string>,
 ): [string, string][] =>

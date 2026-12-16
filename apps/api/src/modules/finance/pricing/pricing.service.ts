@@ -12,7 +12,7 @@ import {
   type QuoteResponse,
 } from '@ab/money';
 import { Injectable } from '@nestjs/common';
-import { FxService } from '@/modules/finance/fx/fx.service';
+import { FxService } from '@/modules/finance/fx';
 import { PriceTables, type PriceListRow } from '@/modules/finance/price-lists';
 import type { CatalogQuery, PriceListQueryParams, QuoteQuery } from '@ab/shared';
 
