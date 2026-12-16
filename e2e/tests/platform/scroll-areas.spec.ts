@@ -1,6 +1,7 @@
 import { LOCALE_STORAGE_KEY } from '@ab/core';
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../support/core/fixtures';
+import { setSetting } from '../../support/core/messages';
 import { gotoLoaded } from '../../support/core/page-loaded';
 import { seedResponsiveScene } from '../../support/platform/responsive-scene';
 import type { ResponsiveScene } from '../../support/platform/responsive-scene.types';
@@ -64,6 +65,10 @@ const TEACHER_PAGES = [
 /** The two-pane chats (docs/66 §1 exceptions): a list pane and a log may both scroll. */
 const PANES = ['/admin/inbox', '/admin/leads', '/teacher/inbox', '/teacher/messages'];
 
+/** The chat mode opens one teacher chat page (docs/71 Part 2): in-app messages need app mode. */
+const APP_MODE_PAGES: readonly string[] = ['/teacher/messages'];
+const chatModeOf = (path: string) => (APP_MODE_PAGES.includes(path) ? 'app' : 'whatsapp');
+
 const pathIn = (path: string, scene: ResponsiveScene) => path.replace(':student', scene.studentId);
 
 /** The scrollers a view may show: none inside the frame on a phone, one at a desktop width. */
@@ -92,6 +97,7 @@ test.beforeAll(async ({ browser }) => {
   test.skip(test.info().project.name !== 'desktop', 'sizes its own viewport; once is enough');
   scene = await seedResponsiveScene(browser);
 });
+test.afterEach(() => setSetting('teacher_student_chat_mode', 'whatsapp'));
 
 const CASES = (['ar', 'en'] as const).flatMap((lang) => [
   ...ADMIN_PAGES.map((path) => ({ lang, role: 'admin' as const, path })),
@@ -101,6 +107,7 @@ const CASES = (['ar', 'en'] as const).flatMap((lang) => [
 for (const { lang, role, path } of CASES) {
   test(`${role} ${path} has one scroll area (${lang})`, async ({ asRole }) => {
     test.setTimeout(60_000);
+    await setSetting('teacher_student_chat_mode', chatModeOf(path));
     const page = await asRole(role);
     if (lang === 'en') await page.addInitScript(inEnglish);
     await gotoLoaded(page, pathIn(path, scene));

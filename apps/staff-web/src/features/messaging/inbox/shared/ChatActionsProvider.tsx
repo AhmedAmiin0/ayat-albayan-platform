@@ -4,11 +4,13 @@ import { useState, type ReactNode } from 'react';
 import { Toast, t } from '@ab/web-kit';
 import { ChatActionsContext, type ChatActions } from './chat-actions';
 import { useMaySend } from './may-send';
+import { useInboxMode } from './mode';
 import { usePicks } from './use-picks';
 import { ForwardDialog } from '@/features/messaging/inbox/messages/forward/ForwardDialog';
 import { forwardSummary, type ForwardSummary } from '@/features/messaging/inbox/messages/forward/forward-summary';
 import { useReact } from '@/features/messaging/inbox/messages/reactions/use-react';
 import { ChatSearchProvider } from '@/features/messaging/inbox/search';
+import { threadTitle } from '@/features/messaging/inbox/format';
 
 export interface ChatActionsProviderProps {
   thread: ThreadView;
@@ -25,7 +27,9 @@ export function ChatActionsProvider({ thread, enabled, children }: ChatActionsPr
   // (the chat polls every 10 s).
   const dismiss = () => setNotice(null);
   const replyBlocked = useMaySend(thread) ? null : t.inbox.sessionClosed;
-  const { display_name: name, phone_e164: phone } = thread;
+  const phone = thread.phone_e164;
+  // A teacher's chat key is an opaque ref: an unnamed chat is named by its kind, never its key.
+  const name = threadTitle(thread, useInboxMode());
   const picks = usePicks(phone);
   // A refused or failed reaction is reported in the same toast.
   const { mutate: reactNow } = useReact(phone, (text) => setNotice({ text, tone: 'error' }));

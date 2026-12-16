@@ -15,6 +15,7 @@ import { OverviewTab } from './overview/OverviewTab';
 import { SafetyTab } from './tabs/SafetyTab';
 import { SavedRepliesTab } from './tabs/SavedRepliesTab';
 import { TemplatesTab } from './tabs/TemplatesTab';
+import { TeacherChatTab } from './tabs/TeacherChatTab';
 
 export const COMMUNICATIONS_TABS_ID = 'communications';
 
@@ -35,16 +36,15 @@ interface TabBodyProps {
   onNote: (message: string) => void;
 }
 
-function TabBody({ tab, audience, settings, drafts, integrations, onNote }: TabBodyProps) {
-  if (tab === 'numbers') return <NumbersTab onNote={onNote} drafts={integrations} />;
-  if (tab === 'catalogue') return <RulesSection onSaved={onNote} drafts={drafts} audience={audience} />;
-  if (tab === 'templates') return <TemplatesTab />;
-  if (tab === 'savedReplies') return <SavedRepliesTab />;
-  if (tab === 'safety') {
-    return <SafetyTab settings={settings} onNote={onNote} drafts={integrations} />;
-  }
-  return <OverviewTab settings={settings} />;
-}
+const TAB_BODY: Record<CommunicationsTab, (p: TabBodyProps) => ReactNode> = {
+  overview: (p) => <OverviewTab settings={p.settings} />,
+  numbers: (p) => <NumbersTab onNote={p.onNote} drafts={p.integrations} />,
+  catalogue: (p) => <RulesSection onSaved={p.onNote} drafts={p.drafts} audience={p.audience} />,
+  templates: () => <TemplatesTab />,
+  savedReplies: () => <SavedRepliesTab />,
+  safety: (p) => <SafetyTab settings={p.settings} onNote={p.onNote} drafts={p.integrations} />,
+  'teacher-chat': (p) => <TeacherChatTab onNote={p.onNote} />,
+};
 
 /** Rule and integration drafts live here to outlive a tab switch (docs/26b §6a 1.16, 1.19). */
 export function CommunicationsBody({ tab, audience, settings, renderGuard }: BodyProps) {
@@ -59,14 +59,7 @@ export function CommunicationsBody({ tab, audience, settings, renderGuard }: Bod
   return (
     <>
       <div role="tabpanel" id={ids.panel} aria-labelledby={ids.tab} className="min-w-0">
-        <TabBody
-          tab={tab}
-          audience={audience}
-          settings={settings}
-          drafts={drafts}
-          integrations={integrations}
-          onNote={setNote}
-        />
+        {TAB_BODY[tab]({ tab, audience, settings, drafts, integrations, onNote: setNote })}
       </div>
       {renderGuard?.(names)}
       {note && <Toast message={note} onDismiss={() => setNote(null)} />}

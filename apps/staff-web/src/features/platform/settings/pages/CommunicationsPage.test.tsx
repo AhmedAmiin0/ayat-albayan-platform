@@ -44,7 +44,7 @@ describe('«التواصل» (/admin/settings/communications)', () => {
     expect(state.textContent).toBe(p.sendingState.replace('{state}', s.off));
   });
 
-  it('six tabs, «نظرة عامة» first and selected: the switches, nothing of the other tabs', async () => {
+  it('seven tabs, «نظرة عامة» first and selected: the switches, nothing of the other tabs', async () => {
     renderCommunications({ read: apiFetch });
     const tabs = within(screen.getByRole('tablist', { name: p.tabs })).getAllByRole('tab');
     const ct = p.communicationsTabs;
@@ -55,6 +55,7 @@ describe('«التواصل» (/admin/settings/communications)', () => {
       ct.templates,
       ct.savedReplies,
       ct.safety,
+      ct.teacherChat,
     ]);
     expect(tab(ct.overview).getAttribute('aria-selected')).toBe('true');
     expect(await screen.findByRole('button', { name: s.enableTitle })).toBeTruthy();

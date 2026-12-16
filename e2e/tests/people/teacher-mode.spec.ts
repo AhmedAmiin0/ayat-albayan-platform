@@ -2,6 +2,7 @@ import { ar, expect, test } from '../../support/core/fixtures';
 import { resetAbrar, riyadh, seedFamily, seedLesson, withSql } from '../../support/core/schedule';
 import { stubReset } from '../../support/core/wa-stub';
 import { stubInboundAnswerable } from '../../support/messaging/wa-lines';
+import { teacherChatPath } from '../../support/core/thread-ref';
 
 // Teacher mode (R-TCH-03, R-MSG-05): other threads give 403 not_your_thread from the API.
 
@@ -88,15 +89,17 @@ test.describe('teacher mode (R-TCH-03, R-MSG-05)', () => {
       await expect(mineRow).toBeVisible({ timeout: 30_000 });
       await expect(teacher.getByRole('link', { name: openThread(`أم هالة ${tag}`) })).toHaveCount(0);
 
-      // Another teacher's family by URL: the API answers 403 not_your_thread.
-      await teacher.goto(`/teacher/inbox?phone=${encodeURIComponent(theirPhone)}`);
+      // Another teacher's family by its ref: out of her scope, the API answers 403 not_your_thread.
+      await teacher.goto(teacherChatPath(theirPhone));
       // (react-query retries a failed read 3 times with backoff before it shows the error)
       await expect(teacher.getByText(ar.inbox.error.not_your_thread)).toBeVisible({
         timeout: 20_000,
       });
 
       // A reply from the academy number, in the 24 h window.
-      await teacher.goto(`/teacher/inbox?phone=${encodeURIComponent(myPhone)}`);
+      await teacher.goto('/teacher/inbox');
+      await mineRow.click();
+      await expect(teacher).toHaveURL(teacherChatPath(myPhone));
       const log = teacher.getByRole('log', { name: ar.messages.log });
       await expect(log).toContainText('السلام عليكم');
       const reply = `أهلًا بحضرتك، الحلقة النهارده ${tag}`;

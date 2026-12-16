@@ -1,5 +1,6 @@
 import { LEAD_STATUSES, type LeadStatus } from '@ab/catalog';
 import { E164_RE } from '@ab/core';
+import { THREAD_REF_RE } from '@ab/shared';
 import { z } from 'zod';
 import { inboxResultTabSearch, type InboxResultTab } from './result-tab.schemas';
 
@@ -8,9 +9,9 @@ export const THREAD_SORTS = ['unread', 'name'] as const;
 export type ThreadSort = (typeof THREAD_SORTS)[number];
 
 /**
- * /admin/inbox URL state: the open thread (E.164), the list's search, unread filter, order, lead
- * status (`f_status`, R-NFR-08) and page. One route with search params, so the list keeps its
- * filters while threads open and close.
+ * /admin/inbox URL state: the open thread (E.164, a teacher's thread ref), the list's search,
+ * unread filter, order, lead status (`f_status`, R-NFR-08) and page. One route with search
+ * params, so the list keeps its filters while threads open and close.
  */
 export type InboxSearch = {
   phone?: string;
@@ -51,13 +52,15 @@ const tabParam = (s: Record<string, unknown>): Pick<InboxSearch, 'tab'> => {
   return tab ? { tab } : {};
 };
 
+const isThreadKey = (key: string): boolean => E164_RE.test(key) || THREAD_REF_RE.test(key);
+
 /** Route `validateSearch`: a bad phone closes the thread; blank search, unknown sort/status, a non-id list drop; bad page → 1. */
 export function parseInboxSearch(s: Record<string, unknown>): InboxSearch {
   const page = Number(s['page']);
   const out: InboxSearch = { page: Number.isInteger(page) && page > 1 ? page : 1 };
   const phone = typeof s['phone'] === 'string' ? s['phone'].trim() : '';
   const q = typeof s['q'] === 'string' ? s['q'].trim() : '';
-  if (E164_RE.test(phone)) out.phone = phone;
+  if (isThreadKey(phone)) out.phone = phone;
   if (q) out.q = q;
   if (s['unread'] === true || s['unread'] === 'true') out.unread = true;
   const sort = pick(THREAD_SORTS, s['sort']);

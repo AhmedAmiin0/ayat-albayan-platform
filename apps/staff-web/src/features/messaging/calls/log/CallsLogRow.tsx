@@ -2,7 +2,7 @@ import { callEntryKind, formatCallDuration, type CallView } from '@ab/shared';
 import { Link } from '@tanstack/react-router';
 import { Icon, t, cn, useClock } from '@ab/web-kit';
 import { listTime } from '@/features/messaging/inbox';
-import { inboxBase, useInboxMode } from '@/features/messaging/inbox';
+import { chatLink, useInboxMode } from '@/features/messaging/inbox';
 import { callerName, callGlyph, callTone } from '@/features/messaging/calls/entries/call-text';
 
 /** `now` is the log's one ticking clock. */
@@ -14,8 +14,7 @@ export function CallsLogRow({ call, now }: { call: CallView; now: Date }) {
   return (
     <li>
       <Link
-        to={inboxBase(mode)}
-        search={{ page: 1, calls: true, phone: call.phone_e164 }}
+        {...chatLink(mode, { page: 1, calls: true, phone: call.phone_e164 })}
         className="flex min-h-14 items-center gap-3 rounded-md px-2 py-2 hover:bg-sunk"
       >
         <span className={cn('grid size-9 shrink-0 place-items-center rounded-full bg-sunk', callTone(kind))}>

@@ -21,3 +21,7 @@ export interface TranslationKeys {
 export interface DriveBackupKeys {
   backup: None;
 }
+
+export interface TeacherChatKeys {
+  view: None;
+}

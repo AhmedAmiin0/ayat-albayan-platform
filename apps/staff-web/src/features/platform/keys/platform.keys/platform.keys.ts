@@ -1,5 +1,10 @@
 import { CONFIG_QUERY_KEYS } from '@/lib/settings/query-keys';
-import type { DriveBackupKeys, GoogleKeys, TranslationKeys } from './platform.keys.types';
+import type {
+  DriveBackupKeys,
+  GoogleKeys,
+  TeacherChatKeys,
+  TranslationKeys,
+} from './platform.keys.types';
 
 const google = ['google'] as const;
 const translations = ['translations'] as const;
@@ -23,4 +28,9 @@ export const translationKeys: TranslationKeys = {
 // Under the integrations settings, so a saved integration also re-reads the backup state.
 export const driveBackupKeys: DriveBackupKeys = {
   backup: () => [...CONFIG_QUERY_KEYS.integrations, 'storage-backup'],
+};
+
+// Under the settings, so a settings refresh also re-reads the teacher chat mode and number.
+export const teacherChatKeys: TeacherChatKeys = {
+  view: () => [...CONFIG_QUERY_KEYS.settings, 'teacher-chat'],
 };

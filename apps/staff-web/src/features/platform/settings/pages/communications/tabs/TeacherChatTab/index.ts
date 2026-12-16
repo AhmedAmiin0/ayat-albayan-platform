@@ -1,0 +1,1 @@
+export { TeacherChatTab } from './TeacherChatTab';
