@@ -8,7 +8,7 @@ import { ChannelEditsRepo } from './channel-edits.repo';
 import { ChannelEdits, ChannelEditsAfter } from './channel-edits.service';
 import { ChannelNotify } from './channel-notify';
 import { ChannelService, TeacherChannelList } from './channel.service';
-import { ChannelCoreModule } from './channel-core.module';
+import { ChannelCoreModule } from './core';
 import { TeacherChatSettings } from './family-chat.settings';
 import { ChannelMediaTabsModule } from './media-tabs';
 import { ChannelBell } from './notify/channel-bell';
