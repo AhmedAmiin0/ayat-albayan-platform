@@ -88,6 +88,7 @@
         "people/family-profile-package.spec.ts",
         "people/family-sign-in.api.spec.ts",
         "people/family-sign-in.spec.ts",
+        "people/family-join-link.spec.ts",
         "reporting/feedback.spec.ts",
         "reporting/guardian-deliveries.spec.ts",
         "messaging/inbound-new-lead.spec.ts",
@@ -333,6 +334,7 @@
         "apps/api/src/modules/people/roles/",
         "apps/api/src/modules/people/me/",
         "apps/api/src/modules/people/portal/",
+        "apps/api/src/modules/teaching/lesson-links/family/",
         "apps/api/src/modules/people/presence/",
         "apps/staff-web/src/routes/portal.tsx",
         "apps/family-web/src/routes/"
@@ -350,6 +352,7 @@
         "teaching/family-room-live.spec.ts",
         "people/family-sign-in.api.spec.ts",
         "people/family-sign-in.spec.ts",
+        "people/family-join-link.spec.ts",
         "platform/forms-parity.spec.ts",
         "platform/google-sync.spec.ts",
         "messaging/inbox-send-file.spec.ts",

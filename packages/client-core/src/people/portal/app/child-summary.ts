@@ -61,5 +61,4 @@ export const reportAt = (r: Pick<PortalReport, 'lesson_starts_at' | 'sent_at'>):
 export const reportMonths = (
   reports: readonly PortalReport[],
   tz: string,
-): { month: string; rows: PortalReport[] }[] =>
-  monthsOf(reports, reportAt, tz);
+): { month: string; rows: PortalReport[] }[] => monthsOf(reports, reportAt, tz);

@@ -5,8 +5,14 @@ import { alertSections, alertTarget, pushTarget } from './alerts';
 const S = '11111111-1111-4111-8111-111111111111';
 const R = '22222222-2222-4222-8222-222222222222';
 const item = (over: Partial<NotificationItem> = {}): NotificationItem => ({
-  id: 'n1', kind: 'report_sent', title: 'تقرير', body: '', data: {},
-  created_at: '2026-11-15T08:00:00.000Z', read_at: null, ...over,
+  id: 'n1',
+  kind: 'report_sent',
+  title: 'تقرير',
+  body: '',
+  data: {},
+  created_at: '2026-11-15T08:00:00.000Z',
+  read_at: null,
+  ...over,
 });
 
 describe('«بدأت الحلقة» (lesson_live, owner 2026-11-16)', () => {
@@ -18,7 +24,8 @@ describe('«بدأت الحلقة» (lesson_live, owner 2026-11-16)', () => {
     expect(alertTarget(item({ kind: 'lesson_live', data }))).toEqual(live);
     expect(pushTarget({ kind: 'lesson_live', ...data })).toEqual(live);
     expect(alertTarget(item({ kind: 'lesson_live', data: { studentId: S } }))).toEqual({
-      screen: 'child', studentId: S,
+      screen: 'child',
+      studentId: S,
     });
   });
 
@@ -32,25 +39,32 @@ describe('«بدأت الحلقة» (lesson_live, owner 2026-11-16)', () => {
 describe('alertTarget', () => {
   it('a sent report opens the report; a bad id opens nothing', () => {
     expect(alertTarget(item({ data: { studentId: S, reportId: R } }))).toEqual({
-      screen: 'report', studentId: S, reportId: R,
+      screen: 'report',
+      studentId: S,
+      reportId: R,
     });
     expect(alertTarget(item({ data: { studentId: S, reportId: 'x' } }))).toBeNull();
   });
 
   it('a lesson opens the child, else the week; a payment the package', () => {
     expect(alertTarget(item({ kind: 'lesson_starting', data: { studentId: S } }))).toEqual({
-      screen: 'child', studentId: S,
+      screen: 'child',
+      studentId: S,
     });
-    expect(alertTarget(item({ kind: 'lesson_cancelled', data: {} }))).toEqual({ screen: 'schedule' });
+    expect(alertTarget(item({ kind: 'lesson_cancelled', data: {} }))).toEqual({
+      screen: 'schedule',
+    });
     expect(alertTarget(item({ kind: 'payment_received', data: { studentId: S } }))).toEqual({
-      screen: 'package', studentId: S,
+      screen: 'package',
+      studentId: S,
     });
     expect(alertTarget(item({ kind: 'new_lead', data: { studentId: S } }))).toBeNull();
   });
 
   it('a chat message opens that child’s chat (owner 2026-11-16); a bad id the week', () => {
     expect(alertTarget(item({ kind: 'channel_message', data: { studentId: S } }))).toEqual({
-      screen: 'chat', studentId: S,
+      screen: 'chat',
+      studentId: S,
     });
     expect(alertTarget(item({ kind: 'channel_message', data: { studentId: '../x' } }))).toEqual({
       screen: 'schedule',

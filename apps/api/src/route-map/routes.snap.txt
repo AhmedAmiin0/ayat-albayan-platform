@@ -138,6 +138,7 @@ GET /payouts/:id/receipt access=payouts.read guards=- code=- PayoutPaymentContro
 GET /people/guardians access=students.attach_guardian guards=- code=- PeopleRoleController.search
 GET /people/students/:id access=people.edit guards=- code=- PeopleEditController.view
 GET /permissions access=roles.manage guards=- code=- RolesController.catalog
+GET /portal/lessons/:lessonId/join-target access=self.portal guards=- code=- PortalJoinController.target
 GET /portal/me access=self.portal guards=- code=- PortalController.me
 GET /portal/students/:id/channel/lesson-window access=self.portal guards=- code=- ChannelLessonController.portalWindow
 GET /portal/students/:id/channel/media access=self.portal guards=- code=- ChannelMediaTabsController.portal

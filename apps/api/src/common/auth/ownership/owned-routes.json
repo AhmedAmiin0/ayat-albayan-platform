@@ -24,6 +24,7 @@
   "GET /meetings/:id/recordings": "apps/api/src/modules/teaching/classroom/recordings/tests/recordings.foreign-id.http.test.ts",
   "GET /meetings/by-link/:token": "apps/api/src/modules/teaching/classroom/internal-meetings/tests/internal-meetings.foreign-id.http.test.ts",
   "GET /people/students/:id": "apps/api/src/modules/people/people-edit/people-edit.foreign-id.view.http.test.ts",
+  "GET /portal/lessons/:lessonId/join-target": "apps/api/src/modules/people/portal/join/tests/portal-join.http.test.ts",
   "GET /portal/students/:id/channel/lesson-window": "apps/api/src/modules/teaching/student-channels/lesson-live/tests/channel-lesson.http.test.ts",
   "GET /portal/students/:id/channel/media": "apps/api/src/modules/teaching/student-channels/media-tabs/tests/media-tabs.http.test.ts",
   "GET /portal/students/:id/channel/messages": "apps/api/src/modules/teaching/student-channels/channel.access.http.test.ts",

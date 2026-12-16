@@ -3,16 +3,28 @@ import { describe, expect, it } from 'vitest';
 import { childSummary, reportAt, reportMonths } from './child-summary';
 
 const report = (id: string, startsAt: string | null): PortalReport => ({
-  id, lesson_id: `l-${id}`, lesson_starts_at: startsAt, sent_at: '2026-11-02T10:00:00.000Z',
-  teacher: null, recording_id: null,
+  id,
+  lesson_id: `l-${id}`,
+  lesson_starts_at: startsAt,
+  sent_at: '2026-11-02T10:00:00.000Z',
+  teacher: null,
+  recording_id: null,
 });
 const lessons: PortalLessons = {
   lessons: [
     {
-      id: 'l1', starts_at: '2026-11-16T15:30:00.000Z', ends_at: '2026-11-16T16:15:00.000Z',
-      status: 'confirmed', teacher: { display_name_ar: 'فاطمة', display_name_en: null },
-      way_in: 'classroom', meeting_url: null,
-      window: { state: 'early', opens_at: '2026-11-16T15:20:00.000Z', closes_at: '2026-11-16T16:45:00.000Z' },
+      id: 'l1',
+      starts_at: '2026-11-16T15:30:00.000Z',
+      ends_at: '2026-11-16T16:15:00.000Z',
+      status: 'confirmed',
+      teacher: { display_name_ar: 'فاطمة', display_name_en: null },
+      way_in: 'classroom',
+      meeting_url: null,
+      window: {
+        state: 'early',
+        opens_at: '2026-11-16T15:20:00.000Z',
+        closes_at: '2026-11-16T16:45:00.000Z',
+      },
     },
   ],
   prepare: null,
@@ -33,7 +45,11 @@ describe('childSummary', () => {
   it('nothing known while the reads load', () => {
     const none = { lessons: undefined, reports: undefined, pkg: undefined, seen: [] };
     expect(childSummary(none, now)).toEqual({
-      upcoming: null, month: null, remaining: null, lastReport: null, newReports: 0,
+      upcoming: null,
+      month: null,
+      remaining: null,
+      lastReport: null,
+      newReports: 0,
     });
   });
 });
@@ -43,6 +59,9 @@ describe('reportMonths', () => {
     expect(reportAt(report('r1', null))).toBe('2026-11-02T10:00:00.000Z');
     const rows = [report('a', '2026-11-13T15:30:00.000Z'), report('b', '2026-10-30T15:30:00.000Z')];
     const months = reportMonths(rows, 'UTC');
-    expect(months.map((m) => [m.month, m.rows.length])).toEqual([['2026-11', 1], ['2026-10', 1]]);
+    expect(months.map((m) => [m.month, m.rows.length])).toEqual([
+      ['2026-11', 1],
+      ['2026-10', 1],
+    ]);
   });
 });

@@ -328,7 +328,13 @@
         "conflict": "This time is not free for the teacher. Pick another time."
       }
     },
-    "roomTitle": "Lesson room"
+    "roomTitle": "Lesson room",
+    "joinLink": {
+      "title": "Join the lesson",
+      "early": "The lesson starts {time}. You can join 15 minutes before it starts.",
+      "newTab": "(opens in a new tab)",
+      "noLink": "This lesson has no link yet. Please contact the academy."
+    }
   },
   "mobile": {
     "pushTitle": "Turn on notifications",

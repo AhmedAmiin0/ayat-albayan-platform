@@ -3,13 +3,21 @@ import { describe, expect, it } from 'vitest';
 import { scheduleWeek, weekSchedule } from './week-schedule';
 
 const student = (id: string): PortalStudent => ({
-  id, code: `AB-${id}`, name: id, tz: 'Asia/Riyadh', contact_is_self: false,
+  id,
+  code: `AB-${id}`,
+  name: id,
+  tz: 'Asia/Riyadh',
+  contact_is_self: false,
 });
 const lesson = (id: string, startsAt: string, over: Partial<PortalLesson> = {}): PortalLesson => {
   const ends = new Date(Date.parse(startsAt) + 45 * 60_000).toISOString();
   return {
-    id, starts_at: startsAt, ends_at: ends, status: 'confirmed',
-    teacher: { display_name_ar: 'فاطمة', display_name_en: null }, way_in: 'classroom',
+    id,
+    starts_at: startsAt,
+    ends_at: ends,
+    status: 'confirmed',
+    teacher: { display_name_ar: 'فاطمة', display_name_en: null },
+    way_in: 'classroom',
     meeting_url: null,
     window: { state: 'early', opens_at: startsAt, closes_at: ends },
     ...over,
@@ -30,7 +38,10 @@ describe('weekSchedule', () => {
   const a = student('a');
   const b = student('b');
   const children = [
-    { student: a, lessons: [lesson('a1', '2026-11-12T15:30:00.000Z'), lesson('a2', '2026-11-15T15:30:00.000Z')] },
+    {
+      student: a,
+      lessons: [lesson('a1', '2026-11-12T15:30:00.000Z'), lesson('a2', '2026-11-15T15:30:00.000Z')],
+    },
     {
       student: b,
       lessons: [
