@@ -8,6 +8,8 @@ import { Injectable } from '@nestjs/common';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { notFound } from '@/common/http/errors';
 import { InternalMeetingsService } from '@/modules/teaching/classroom/internal-meetings/internal-meetings.service';
+import { assertMayInvite, mayInviteKind } from '@/modules/teaching/classroom/meetings/schedule/meeting-grants';
+import { MeetingInviteCards } from './meeting-invite.cards';
 import { MeetingInviteFlow } from './meeting-invite.flow';
 import { visibleView } from './meeting-invite.policy';
 import { inviteSubject, resendDedupKey } from './meeting-invite.text';
@@ -23,12 +25,16 @@ export class MeetingInvitesDeps {
     readonly resolver: MeetingInviteeResolver,
     readonly picks: MeetingInviteeRepo,
     readonly invitees: MeetingInviteesRepo,
+    readonly cards: MeetingInviteCards,
   ) {}
 }
 
 type Target = { user: AuthUser; id: string };
 
-/** Meeting invitees (R-MEET-02): creator or admin only (403; 410 once ended); never a phone. */
+/**
+ * Meeting invitees (R-MEET-02): creator or admin only (403; 410 once ended); never a phone. A
+ * teacher invites staff and students only with meetings.invite_staff / invite_students.
+ */
 @Injectable()
 export class MeetingInvitesService {
   constructor(
@@ -49,9 +55,12 @@ export class MeetingInvitesService {
   ): Promise<MeetingInviteResult[]> {
     const { invitees } = t;
     const { row, win } = await this.meetings.managedOpen(t, now);
+    assertMayInvite(t.user, invitees.map((i) => i.kind));
     const resolved = await this.deps.resolver.resolve({ user: t.user, invitees });
     const policy = await this.deps.resolver.policy(t.user);
-    return this.flow.invite({ meeting: row, actorId: t.user.id, invitees: resolved, win, now, policy });
+    const results = await this.flow.invite({ meeting: row, actorId: t.user.id, invitees: resolved, win, now, policy });
+    await this.deps.cards.tell(row, resolved);
+    return results;
   }
 
   /** Resend: a retried request id whose text was already queued sends and rotates nothing. */
@@ -64,6 +73,7 @@ export class MeetingInvitesService {
     const invitee = await this.deps.invitees.byId(row.id, t.inviteeId);
     if (!invitee || invitee.status === 'cancelled') throw notFound('invitee_not_found');
     await this.deps.resolver.assertMayReach(t.user, invitee);
+    assertMayInvite(t.user, [invitee.kind]);
     const policy = await this.deps.resolver.policy(t.user);
     const run = { meeting: row, actorId: t.user.id, win, now, policy };
     if (invitee.kind === 'staff') {
@@ -82,8 +92,8 @@ export class MeetingInvitesService {
   async options(user: AuthUser, { q }: { q?: string }) {
     const scope = await this.deps.resolver.scopeOf(user);
     const [staff, students] = await Promise.all([
-      this.deps.picks.staff({ ...(q ? { q } : {}) }),
-      this.deps.picks.students({ scope, ...(q ? { q } : {}) }),
+      mayInviteKind(user, 'staff') ? this.deps.picks.staff({ ...(q ? { q } : {}) }) : [],
+      mayInviteKind(user, 'student') ? this.deps.picks.students({ scope, ...(q ? { q } : {}) }) : [],
     ]);
     return toInviteeOptions({ staff: staff.filter((s) => s.id !== user.id), students });
   }

@@ -1,6 +1,8 @@
 import { Module } from '@nestjs/common';
 import { InboxModule } from '@/modules/messaging/inbox';
 import { ClassroomSharedModule } from '@/modules/teaching/classroom/classroom-shared.module';
+import { ChannelCardsModule } from '@/modules/teaching/student-channels/cards';
+import { MeetingInviteCards } from './invites/meeting-invite.cards';
 import { MeetingInviteFlow } from './invites/meeting-invite.flow';
 import { MeetingInvitePolicies } from './invites/meeting-invite.policy';
 import { MeetingInviteSender } from './invites/meeting-invite.sender';
@@ -19,13 +21,13 @@ import { MeetingScheduleDeps, MeetingScheduleService } from './schedule/meeting-
  * create and list meetings through it.
  */
 @Module({
-  imports: [ClassroomSharedModule, InboxModule],
+  imports: [ClassroomSharedModule, InboxModule, ChannelCardsModule],
   controllers: [MeetingInvitesController],
   providers: [
     ...[MeetingInviteeRepo, MeetingInviteeResolver, MeetingInviteesRepo, MeetingInviteSender],
     ...[MeetingInviteFlow, MeetingInvitePolicies, MeetingInvitesDeps, MeetingInvitesService],
     ...[MeetingScheduleDeps, MeetingScheduleService, MeetingCreateDeps, MeetingCreateService],
-    ...[MeetingListRepo, MeetingListService],
+    ...[MeetingListRepo, MeetingListService, MeetingInviteCards],
   ],
   exports: [MeetingCreateService, MeetingListService],
 })

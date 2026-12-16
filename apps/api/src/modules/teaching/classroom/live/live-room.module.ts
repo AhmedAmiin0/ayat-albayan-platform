@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ClassroomSharedModule } from '@/modules/teaching/classroom/classroom-shared.module';
 import { MaxDurationModule } from '@/modules/teaching/classroom/max-duration';
-import { ChannelCardsModule } from '@/modules/teaching/student-channels';
+import { ChannelCardsModule } from '@/modules/teaching/student-channels/cards';
 import { LessonEndController } from './lesson-end.controller';
 import { LessonEndRepo } from './lesson-end.repo';
 import { LessonEndService } from './lesson-end.service';

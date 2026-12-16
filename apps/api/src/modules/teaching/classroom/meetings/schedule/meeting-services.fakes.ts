@@ -10,7 +10,9 @@ import type { InternalMeetingsRepo } from '@/modules/teaching/classroom/internal
 import { InternalMeetingsService } from '@/modules/teaching/classroom/internal-meetings/internal-meetings.service';
 import { LivekitApi } from '@/modules/teaching/classroom/livekit/livekit-api';
 import { MeetingCreateDeps, MeetingCreateService } from './meeting-create.service';
+import { MeetingInviteCards } from '@/modules/teaching/classroom/meetings/invites/meeting-invite.cards';
 import { MeetingInviteFlow } from '@/modules/teaching/classroom/meetings/invites/meeting-invite.flow';
+import type { ChannelCards } from '@/modules/teaching/student-channels/cards';
 import { MeetingInvitePolicies } from '@/modules/teaching/classroom/meetings/invites/meeting-invite.policy';
 import { MeetingInviteSender } from '@/modules/teaching/classroom/meetings/invites/meeting-invite.sender';
 import type { MeetingInviteeRepo } from '@/modules/teaching/classroom/meetings/invites/meeting-invitee.repo';
@@ -40,6 +42,7 @@ export function meetingServices() {
     m.threads as unknown as ThreadMessagesRepo,
   );
   const flow = new MeetingInviteFlow(invitees, sender, ORIGIN);
+  const cards = new MeetingInviteCards(m.cards as unknown as ChannelCards);
   const resolver = new MeetingInviteeResolver(picks, new MeetingInvitePolicies(m.teacherScopes as unknown as TeacherScopes));
   const meetings = new InternalMeetingsService(queries, new LivekitApi(CONFIG, post), ORIGIN);
   return {
@@ -47,10 +50,10 @@ export function meetingServices() {
     m,
     post,
     meetings,
-    create: new MeetingCreateService(queries, new MeetingCreateDeps(resolver, flow, invitees)),
+    create: new MeetingCreateService(queries, new MeetingCreateDeps(resolver, flow, invitees, cards)),
     list: new MeetingListService(queries, m.lists as unknown as MeetingListRepo),
     schedule: new MeetingScheduleService(meetings, queries, new MeetingScheduleDeps(invitees, sender, resolver)),
-    invites: new MeetingInvitesService(meetings, flow, new MeetingInvitesDeps(resolver, picks, invitees)),
+    invites: new MeetingInvitesService(meetings, flow, new MeetingInvitesDeps(resolver, picks, invitees, cards)),
   };
 }
 export type MeetingServices = ReturnType<typeof meetingServices>;

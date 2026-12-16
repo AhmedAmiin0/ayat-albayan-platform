@@ -30154,12 +30154,6 @@
     "teacher_feedback_enabled": {
      "type": "boolean"
     },
-    "teacher_internal_meetings_enabled": {
-     "type": "boolean"
-    },
-    "teacher_scheduled_meetings_enabled": {
-     "type": "boolean"
-    },
     "teacher_student_chat_mode": {
      "type": "string",
      "enum": [
@@ -30246,8 +30240,6 @@
     "teacher_earnings_enabled",
     "teacher_statements_enabled",
     "teacher_feedback_enabled",
-    "teacher_internal_meetings_enabled",
-    "teacher_scheduled_meetings_enabled",
     "teacher_student_chat_mode",
     "teacher_chat_number_id"
    ]
@@ -52524,12 +52516,6 @@
     "teacher_feedback_enabled": {
      "type": "boolean"
     },
-    "teacher_internal_meetings_enabled": {
-     "type": "boolean"
-    },
-    "teacher_scheduled_meetings_enabled": {
-     "type": "boolean"
-    },
     "teacher_student_chat_mode": {
      "type": "string",
      "enum": [
@@ -52619,8 +52605,6 @@
        "teacher_earnings_enabled",
        "teacher_statements_enabled",
        "teacher_feedback_enabled",
-       "teacher_internal_meetings_enabled",
-       "teacher_scheduled_meetings_enabled",
        "teacher_student_chat_mode",
        "teacher_chat_number_id"
       ]
@@ -52709,8 +52693,6 @@
        "teacher_earnings_enabled",
        "teacher_statements_enabled",
        "teacher_feedback_enabled",
-       "teacher_internal_meetings_enabled",
-       "teacher_scheduled_meetings_enabled",
        "teacher_student_chat_mode",
        "teacher_chat_number_id"
       ]
@@ -52790,8 +52772,6 @@
     "teacher_earnings_enabled",
     "teacher_statements_enabled",
     "teacher_feedback_enabled",
-    "teacher_internal_meetings_enabled",
-    "teacher_scheduled_meetings_enabled",
     "teacher_student_chat_mode",
     "teacher_chat_number_id",
     "saved",
@@ -105224,12 +105204,6 @@
     "teacher_feedback_enabled": {
      "type": "boolean"
     },
-    "teacher_internal_meetings_enabled": {
-     "type": "boolean"
-    },
-    "teacher_scheduled_meetings_enabled": {
-     "type": "boolean"
-    },
     "teacher_student_chat_mode": {
      "type": "string",
      "enum": [
@@ -105316,8 +105290,6 @@
     "teacher_earnings_enabled",
     "teacher_statements_enabled",
     "teacher_feedback_enabled",
-    "teacher_internal_meetings_enabled",
-    "teacher_scheduled_meetings_enabled",
     "teacher_student_chat_mode",
     "teacher_chat_number_id"
    ]
@@ -105690,12 +105662,6 @@
     "teacher_feedback_enabled": {
      "type": "boolean"
     },
-    "teacher_internal_meetings_enabled": {
-     "type": "boolean"
-    },
-    "teacher_scheduled_meetings_enabled": {
-     "type": "boolean"
-    },
     "teacher_student_chat_mode": {
      "type": "string",
      "enum": [
@@ -105782,8 +105748,6 @@
     "teacher_earnings_enabled",
     "teacher_statements_enabled",
     "teacher_feedback_enabled",
-    "teacher_internal_meetings_enabled",
-    "teacher_scheduled_meetings_enabled",
     "teacher_student_chat_mode",
     "teacher_chat_number_id"
    ]
@@ -106157,12 +106121,6 @@
     "teacher_feedback_enabled": {
      "type": "boolean"
     },
-    "teacher_internal_meetings_enabled": {
-     "type": "boolean"
-    },
-    "teacher_scheduled_meetings_enabled": {
-     "type": "boolean"
-    },
     "teacher_student_chat_mode": {
      "type": "string",
      "enum": [
@@ -106249,8 +106207,6 @@
     "teacher_earnings_enabled",
     "teacher_statements_enabled",
     "teacher_feedback_enabled",
-    "teacher_internal_meetings_enabled",
-    "teacher_scheduled_meetings_enabled",
     "teacher_student_chat_mode",
     "teacher_chat_number_id"
    ]

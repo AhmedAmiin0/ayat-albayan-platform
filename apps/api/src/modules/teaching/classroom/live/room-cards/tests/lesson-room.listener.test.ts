@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { EventListeners } from '@/common/infra/domain-events';
-import type { ChannelCards } from '@/modules/teaching/student-channels';
+import type { ChannelCards } from '@/modules/teaching/student-channels/cards';
 import { endedCard, lessonMinutes, startedCard } from '@/modules/teaching/classroom/live/room-cards/lesson-room.cards';
 import { LessonRoomListener } from '@/modules/teaching/classroom/live/room-cards/lesson-room.listener';
 import type { LessonRoomRepo } from '@/modules/teaching/classroom/live/room-cards/lesson-room.repo';

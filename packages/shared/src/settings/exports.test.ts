@@ -78,7 +78,6 @@ const DEFAULTS_LITERAL = Object.freeze({
   teacher_chats_enabled: false, teacher_student_messages_enabled: false,
   teacher_earnings_enabled: false,
   teacher_statements_enabled: false, teacher_feedback_enabled: false,
-  teacher_internal_meetings_enabled: false, teacher_scheduled_meetings_enabled: false,
   family_chat_enabled: false, family_payment_instructions: '', family_meetings_in_app: false,
   teacher_student_chat_mode: 'app', teacher_chat_number_id: '',
 });
@@ -90,9 +89,9 @@ describe('@ab/shared export surface (settings, custom config, integrations, goog
     expect(surface[name]).toBeDefined();
   });
 
-  it('SETTING_DEFAULTS holds the 76 keys with today\'s values', () => {
-    expect(Object.keys(DEFAULTS_LITERAL)).toHaveLength(76);
-    expect(root.SETTING_KEYS).toHaveLength(76);
+  it('SETTING_DEFAULTS holds the 74 keys with today\'s values', () => {
+    expect(Object.keys(DEFAULTS_LITERAL)).toHaveLength(74);
+    expect(root.SETTING_KEYS).toHaveLength(74);
     expect(root.SETTING_DEFAULTS).toEqual(DEFAULTS_LITERAL);
   });
 
@@ -119,8 +118,7 @@ describe('@ab/shared export surface (settings, custom config, integrations, goog
       | 'recording_consent_notice' | 'upload_max_mb' | 'teacher_chats_enabled'
       | 'teacher_student_messages_enabled' | 'teacher_earnings_enabled'
       | 'teacher_statements_enabled'
-      | 'teacher_feedback_enabled' | 'teacher_internal_meetings_enabled'
-      | 'teacher_scheduled_meetings_enabled' | 'family_chat_enabled' | 'family_meetings_in_app'
+      | 'teacher_feedback_enabled' | 'family_chat_enabled' | 'family_meetings_in_app'
       | 'maintenance_mode' | 'teacher_student_chat_mode'
     >();
     expectTypeOf<PublicSettings>().toEqualTypeOf<Pick<AcademySettings, PublicSettingKey>>();

@@ -3,11 +3,13 @@ import { Injectable } from '@nestjs/common';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { InternalMeetingsRepo, type MeetingRow } from '@/modules/teaching/classroom/internal-meetings/internal-meetings.repo';
 import { hashMeetingToken, newMeetingToken } from '@/modules/teaching/classroom/internal-meetings/internal-meetings.token';
+import { MeetingInviteCards } from '@/modules/teaching/classroom/meetings/invites/meeting-invite.cards';
 import { chatCount, MeetingInviteFlow } from '@/modules/teaching/classroom/meetings/invites/meeting-invite.flow';
 import { visibleView } from '@/modules/teaching/classroom/meetings/invites/meeting-invite.policy';
 import { MeetingInviteeResolver } from '@/modules/teaching/classroom/meetings/invites/meeting-invitee.resolver';
 import { MeetingInviteesRepo } from '@/modules/teaching/classroom/meetings/invites/meeting-invitees.repo';
 import { toInviteeView } from '@/modules/teaching/classroom/meetings/invites/meeting-invites.mapper';
+import { assertMayCreateMeeting } from './meeting-grants';
 import { scheduleTimes } from './meeting-schedule.rules';
 
 /** The services MeetingCreateService talks to (one injectable, so constructors stay at ≤ 3 params). */
@@ -17,6 +19,7 @@ export class MeetingCreateDeps {
     readonly resolver: MeetingInviteeResolver,
     readonly flow: MeetingInviteFlow,
     readonly invitees: MeetingInviteesRepo,
+    readonly cards: MeetingInviteCards,
   ) {}
 }
 
@@ -25,6 +28,7 @@ export class MeetingCreateDeps {
  * one, with invitees. Everything is checked before the row exists (times, invitees, the daily
  * limit); a retried clientRequestId (rule 8) returns the first meeting with a fresh shared link and
  * the invitees' current results, sending nothing again (their personal links are not shown twice).
+ * A teacher needs meetings.instant for an instant meeting and the invite keys for its invitees.
  */
 @Injectable()
 export class MeetingCreateService {
@@ -35,6 +39,7 @@ export class MeetingCreateService {
 
   async create(input: { user: AuthUser; body: CreateMeeting }, now = new Date()): Promise<MeetingCreateResult> {
     const { user, body } = input;
+    assertMayCreateMeeting(user, body);
     const times = scheduleTimes(body, now);
     const requestId = body.clientRequestId ?? null;
     const prior = requestId ? await this.queries.byRequest(user.id, requestId) : null;
@@ -48,6 +53,7 @@ export class MeetingCreateService {
     if (!row) return this.replay(await this.byRequestOrFail(user.id, requestId), user);
     const win = await this.queries.joinWindow();
     const results = await this.deps.flow.invite({ meeting: row, actorId: user.id, invitees, win, now, policy });
+    await this.deps.cards.tell(row, invitees);
     return { id: row.id, url: this.deps.flow.linkOf(token), invitees: results, replayed: false };
   }
 

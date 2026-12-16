@@ -7,6 +7,7 @@ import { TeacherScopes } from '@/modules/messaging/inbox/teacher-threads/teacher
 import { ThreadsRepo } from '@/modules/messaging/inbox/threads/threads.repo';
 import { ThreadMessagesRepo } from '@/modules/messaging/inbox';
 import { MessageSender } from '@/modules/messaging/whatsapp/sender/message.sender';
+import { ChannelCards } from '@/modules/teaching/student-channels/cards';
 import { meetingRow } from '@/modules/teaching/classroom/internal-meetings/internal-meetings.fakes';
 import { MeetingInviteeRepo } from './meeting-invitee.repo';
 import { MeetingInviteesRepo, type StoredInvitee } from './meeting-invitees.repo';
@@ -91,6 +92,7 @@ export function meetingInviteMocks() {
     teacherScopes: teacherScopesFake(),
     push: { notifyProfiles: vi.fn().mockResolvedValue(undefined), notifyAdmins: vi.fn() },
     sender: { kick: vi.fn().mockResolvedValue(undefined) },
+    cards: { postToStudents: vi.fn().mockResolvedValue(0) },
   };
 }
 type MeetingInviteMocks = ReturnType<typeof meetingInviteMocks>;
@@ -105,7 +107,8 @@ export const overrideMeetingInvites = (b: TestingModuleBuilder, m: MeetingInvite
     .overrideProvider(ThreadMessagesRepo).useValue(m.threads)
     .overrideProvider(TeacherScopes).useValue(m.teacherScopes)
     .overrideProvider(PushService).useValue(m.push)
-    .overrideProvider(MessageSender).useValue(m.sender);
+    .overrideProvider(MessageSender).useValue(m.sender)
+    .overrideProvider(ChannelCards).useValue(m.cards);
 
 /** Back to the happy-path defaults (beforeEach, after vi.resetAllMocks). */
 export const resetMeetingInvites = (m: MeetingInviteMocks): void => {
