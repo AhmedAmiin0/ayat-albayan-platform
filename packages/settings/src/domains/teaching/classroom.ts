@@ -49,4 +49,13 @@ export const CLASSROOM_SETTINGS = {
     type: 'bool', default: true, public: true,
     labelKey: 'settings.meetingsInApp', hintKey: 'settings.hints.meetingsInApp',
   },
+  /**
+   * ON: the teacher may share a Quran page in our LiveKit room (docs/73); OFF hides the share button
+   * everywhere. Off until a teacher proofreads sample pages.
+   */
+  classroom_mushaf_enabled: {
+    module: 'classroom', group: 'classroom', confirm: 'simple', reachesFamilies: true,
+    type: 'bool', default: false, public: true,
+    labelKey: 'settings.classroomMushafEnabled', hintKey: 'settings.hints.classroomMushafEnabled',
+  },
 } as const satisfies Record<string, SettingDef>;
