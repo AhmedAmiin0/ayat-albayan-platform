@@ -12,9 +12,12 @@ export interface LessonTargetInput {
   children: readonly OwnerChild[];
   /** A child's read is still on its way. */
   pending: boolean;
+  /** A read failed with nothing cached (offline, a server error): no answer is not a miss. */
+  failed: boolean;
 }
 
 export type LessonTarget =
   | { phase: 'loading' }
   | { phase: 'invalid' }
+  | { phase: 'failed' }
   | { phase: 'open'; href: string };

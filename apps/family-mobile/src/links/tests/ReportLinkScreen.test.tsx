@@ -8,7 +8,7 @@ import { ReportLinkScreen } from '@/links/ReportLinkScreen';
 
 const mockApi = mockCall();
 jest.mock('expo-router', () => ({
-  router: { back: jest.fn(), replace: jest.fn(), canGoBack: () => true },
+  router: { back: jest.fn(), replace: jest.fn(), canGoBack: jest.fn(() => true) },
   useLocalSearchParams: jest.fn(),
   usePathname: jest.fn(),
 }));
@@ -68,4 +68,30 @@ test('a server failure is not called invalid: the read offers a retry', async ()
   await open(PUBLIC_ID);
   expect(await screen.findByRole('button', { name: t.mobile.retry })).toBeTruthy();
   expect(screen.queryByRole('header', { name: L.invalidTitle })).toBeNull();
+});
+
+test('opened cold from the link, back goes home: there is no screen beneath', async () => {
+  mockApi.onRead(() => reportPage());
+  jest.mocked(router.canGoBack).mockReturnValueOnce(false);
+  await open(PUBLIC_ID);
+  await fireEvent.press(await screen.findByRole('button', { name: t.common.back }));
+  expect(router.replace).toHaveBeenCalledWith('/');
+  expect(router.back).not.toHaveBeenCalled();
+});
+
+test('the page is read with meta.noPersist: its signed links never reach the disk cache', async () => {
+  mockApi.onRead(() => reportPage());
+  const client = freshQueryClient();
+  jest.mocked(useLocalSearchParams).mockReturnValue({ id: PUBLIC_ID });
+  jest.mocked(usePathname).mockReturnValue(`/link/report/${PUBLIC_ID}`);
+  await renderWithQuery(<ReportLinkScreen />, client);
+  expect(await screen.findByText(t.portal.app.report.title)).toBeTruthy();
+  expect(
+    client
+      .getQueryCache()
+      .getAll()
+      .map((query) => query.meta),
+  ).toContainEqual({
+    noPersist: true,
+  });
 });

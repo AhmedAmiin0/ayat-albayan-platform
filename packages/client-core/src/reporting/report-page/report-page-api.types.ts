@@ -15,4 +15,5 @@ export interface ReportPageKeys {
 
 export type ReportLinkPageQuery = RouteQueryOptions<Routes['byPublicId']> & {
   retry: false;
+  meta: { readonly noPersist: true };
 };

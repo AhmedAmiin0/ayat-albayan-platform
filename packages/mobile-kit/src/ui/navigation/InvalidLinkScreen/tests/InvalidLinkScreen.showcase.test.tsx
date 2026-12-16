@@ -1,20 +1,41 @@
 import { render, screen, within } from '@testing-library/react-native';
+import { useColorScheme } from 'react-native';
 import { t } from '../../../../lib/i18n/i18n';
+import { palette } from '../../../../theme';
 import { InvalidLinkScreenShowcase } from '../InvalidLinkScreen.showcase';
 
 jest.mock('expo-web-browser', () => ({
   openBrowserAsync: jest.fn(),
   WebBrowserResultType: { OPENED: 'opened' },
 }));
+jest.mock('react-native/Libraries/Utilities/useColorScheme', () => ({
+  __esModule: true,
+  default: jest.fn(() => 'light'),
+}));
 
 const L = t.appLinks;
+const scheme = jest.mocked(useColorScheme);
 
-test('the showcase: the RTL screen and an LTR one, each with its two named buttons', async () => {
+test('the showcase: RTL, LTR and another account, each with its named buttons', async () => {
   await render(<InvalidLinkScreenShowcase />);
-  expect(screen.getAllByRole('header', { name: L.invalidTitle })).toHaveLength(2);
-  expect(screen.getAllByRole('button', { name: L.openInBrowser })).toHaveLength(2);
-  expect(screen.getAllByRole('button', { name: L.home })).toHaveLength(2);
+  expect(screen.getAllByRole('header', { name: L.invalidTitle })).toHaveLength(3);
+  expect(screen.getAllByRole('button', { name: L.openInBrowser })).toHaveLength(3);
+  expect(screen.getAllByRole('button', { name: L.home })).toHaveLength(3);
   expect(screen.getByTestId('showcase-ltr')).toHaveStyle({ direction: 'ltr' });
   const ltr = within(screen.getByTestId('showcase-ltr'));
   expect(ltr.getByRole('button', { name: L.home })).toBeOnTheScreen();
+  const wrong = within(screen.getByTestId('showcase-wrong-account'));
+  expect(wrong.getByText(L.wrongAccountBody)).toBeOnTheScreen();
+  expect(wrong.getByRole('button', { name: L.signOut })).toBeOnTheScreen();
 });
+
+test.each(['light', 'dark'] as const)(
+  '%s: the screen sits on that scheme’s margin',
+  async (name) => {
+    scheme.mockReturnValue(name);
+    await render(<InvalidLinkScreenShowcase />);
+    screen.getAllByTestId('invalid-link-screen').forEach((frame) => {
+      expect(frame).toHaveStyle({ backgroundColor: palette[name].margin });
+    });
+  },
+);

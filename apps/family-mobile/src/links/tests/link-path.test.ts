@@ -1,4 +1,4 @@
-import { appPathOf, linkUrlOfPath } from '@/links/link-path';
+import { appPathOf, linkUrlOf } from '@/links/link-path';
 
 const PUBLIC_ID = 'aaaabbbbccccddddeeeeffff00002222';
 const LESSON = '6f1c2b0e-8a4d-4c1e-9b7a-3d2e1f0a9b8c';
@@ -17,6 +17,15 @@ describe('appPathOf: the claimed family links open their link routes', () => {
     expect(appPathOf('https://family.ayatalbayan.com/join/')).toBe('/link/join/-');
   });
 
+  it('encodes the id segment, so a stray character cannot change the route', () => {
+    const url = "https://family.ayatalbayan.com/lesson/a%20b:c@d'e";
+    expect(appPathOf(url)).toBe("/link/lesson/a%20b%3Ac%40d'e");
+  });
+
+  it('a malformed escape is no id: the route opens and its screen calls it invalid', () => {
+    expect(appPathOf('https://family.ayatalbayan.com/lesson/%E0%A4%A')).toBe('/link/lesson/-');
+  });
+
   it.each([
     ['the shared room page', 'https://app.ayatalbayan.com/join/tok123'],
     ['the unclaimed feedback page', 'https://app.ayatalbayan.com/feedback/abc'],
@@ -32,13 +41,27 @@ describe('appPathOf: the claimed family links open their link routes', () => {
   });
 });
 
-describe('linkUrlOfPath: the https link a link route came from', () => {
+describe('linkUrlOf: the https link a link route came from', () => {
   it.each([
-    [`/link/report/${PUBLIC_ID}`, `https://app.ayatalbayan.com/report/${PUBLIC_ID}`],
-    [`/link/join/${LESSON}`, `https://family.ayatalbayan.com/join/${LESSON}`],
-    [`/link/lesson/${LESSON}`, `https://family.ayatalbayan.com/lesson/${LESSON}`],
-  ])('%s → %s', (path, url) => {
-    expect(linkUrlOfPath(path)).toBe(url);
+    [`/link/report/${PUBLIC_ID}`, PUBLIC_ID, `https://app.ayatalbayan.com/report/${PUBLIC_ID}`],
+    [`/link/join/${LESSON}`, LESSON, `https://family.ayatalbayan.com/join/${LESSON}`],
+    [`/link/lesson/${LESSON}`, LESSON, `https://family.ayatalbayan.com/lesson/${LESSON}`],
+  ])('%s → %s', (path, id, url) => {
+    expect(linkUrlOf(path, id)).toBe(url);
     expect(appPathOf(url)).toBe(path);
+  });
+
+  it('encodes the route id it was given (decoded by the router)', () => {
+    expect(linkUrlOf('/link/lesson/a%20b', 'a b/c')).toBe(
+      'https://family.ayatalbayan.com/lesson/a%20b%2Fc',
+    );
+  });
+
+  it.each([
+    ['/link/report/-', '-', 'https://app.ayatalbayan.com/'],
+    ['/link/join/-', '-', 'https://family.ayatalbayan.com/'],
+    ['/link/lesson/', '', 'https://family.ayatalbayan.com/'],
+  ])('no real id (%s): the browser opens the host root, never a placeholder', (path, id, url) => {
+    expect(linkUrlOf(path, id)).toBe(url);
   });
 });

@@ -53,6 +53,11 @@ describe('reportLinkPageQuery', () => {
     await expect(query.queryFn()).rejects.toMatchObject({ status: 404 });
   });
 
+  it('stays off the disk cache: the view carries short-lived signed links (meta.noPersist)', () => {
+    const query = reportLinkPageQuery(answeringCall(view).call, PUBLIC_ID);
+    expect(query.meta).toEqual({ noPersist: true });
+  });
+
   it('keys two links apart', () => {
     const api = answeringCall(view);
     const other = reportLinkPageQuery(api.call, 'b'.repeat(32)).queryKey;

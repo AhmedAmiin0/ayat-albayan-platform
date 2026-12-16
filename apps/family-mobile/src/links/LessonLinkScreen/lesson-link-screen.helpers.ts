@@ -15,3 +15,11 @@ export const ownerChildren = (studentIds: readonly string[], reads: ChildReads):
       ...(reads.reports[i]?.reports ?? []).map((report) => report.lesson_id),
     ],
   }));
+
+interface Read {
+  isError: boolean;
+  data: unknown;
+}
+
+/** Failed with nothing cached: a read that still holds data keeps showing it. */
+export const failedEmpty = (read: Read): boolean => read.isError && read.data === undefined;

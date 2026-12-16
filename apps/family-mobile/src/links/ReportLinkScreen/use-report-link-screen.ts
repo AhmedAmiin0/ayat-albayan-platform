@@ -5,13 +5,14 @@ import { z } from 'zod';
 import { useFamilyClock } from '@/portal';
 import { whoWhen } from '@/report';
 import { reportLinkQuery } from '@/links/api';
-import { linkUrlOfPath } from '@/links/link-path';
+import { linkUrlOf } from '@/links/link-path';
+import type { ReportLinkScreenView } from './ReportLinkScreen.types';
 import { isGoneLink } from './report-link.helpers';
 
 /** link/report/[id]: the link's public id, checked before it is read (rule 12). */
 const paramsSchema = z.object({ id: z.string() });
 
-export function useReportLinkScreen() {
+export function useReportLinkScreen(): ReportLinkScreenView {
   const { id } = paramsSchema.parse(useLocalSearchParams());
   const known = reportPublicIdSchema.safeParse(id).success;
   const page = useQuery({ ...reportLinkQuery(id), enabled: known });
@@ -20,7 +21,7 @@ export function useReportLinkScreen() {
     page,
     invalid: !known || isGoneLink(page.error),
     subtitle: page.data && whoWhen(page.data, clock),
-    linkUrl: linkUrlOfPath(usePathname()),
+    linkUrl: linkUrlOf(usePathname(), id),
     goHome: () => router.replace('/'),
   };
 }

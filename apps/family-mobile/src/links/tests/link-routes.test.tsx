@@ -1,5 +1,5 @@
-import { act, renderRouter, screen } from 'expo-router/testing-library';
-import { useLocalSearchParams } from 'expo-router';
+import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
+import { router as appRouter, useLocalSearchParams } from 'expo-router';
 import { AppText, queryClient, t } from '@ab/mobile-kit';
 import { mockCall } from '@ab/testing/mock-call';
 import { student } from '@/portal/portal.fixtures';
@@ -35,6 +35,11 @@ const { mockGate } = jest.requireMock<{
 }>('@ab/mobile-kit/auth/use-auth-gate');
 
 const LESSON = '6f1c2b0e-8a4d-4c1e-9b7a-3d2e1f0a9b8c';
+/** `<studentId>/<kind>` reads that fail with no answer (offline). */
+const failing = new Set<string>();
+function failIfOffline(read: string): void {
+  if (failing.has(read)) throw new TypeError('Network request failed');
+}
 const sara = student({ id: 's1', name: 'سارة' });
 const yusuf = student({ id: 's2', name: 'يوسف' });
 
@@ -55,6 +60,7 @@ const routes = {
 function open(url: string, students = [sara], lessonsOf: Record<string, string[]> = {}) {
   mockApi.onRead(async ({ path }) => {
     const [, , , id = '', kind = ''] = path.split('?')[0]?.split('/') ?? [];
+    failIfOffline(`${id}/${kind}`);
     const ids = lessonsOf[id] ?? [];
     const body: Record<string, unknown> = {
       '/auth/me': { id: 'g1', role: 'guardian', permissions: ['self.portal'] },
@@ -73,6 +79,7 @@ function open(url: string, students = [sara], lessonsOf: Record<string, string[]
 beforeEach(() => {
   jest.clearAllMocks();
   queryClient.clear();
+  failing.clear();
   mockGate.initial = 'guardian';
 });
 
@@ -81,6 +88,24 @@ test('a join link forwards to the lesson screen of the only child', async () => 
   await router;
   expect(await screen.findByText(`lesson ${LESSON} of s1`)).toBeTruthy();
   expect(router.getPathname()).toBe(`/lesson/${LESSON}`);
+});
+
+test('opened cold, the lesson has home beneath it: back leaves for home, not out of the app', async () => {
+  await open(`/link/lesson/${LESSON}`);
+  expect(await screen.findByText(`lesson ${LESSON} of s1`)).toBeTruthy();
+  expect(appRouter.canGoBack()).toBe(true);
+  await act(async () => appRouter.back());
+  expect(await screen.findByText('home')).toBeTruthy();
+});
+
+test('a child read that failed offers a retry, never the invalid screen; retry opens it', async () => {
+  failing.add('s2/lessons');
+  await open(`/link/lesson/${LESSON}`, [sara, yusuf], { s2: [LESSON] });
+  const retry = await screen.findByRole('button', { name: t.mobile.retry });
+  expect(screen.queryByRole('header', { name: t.appLinks.invalidTitle })).toBeNull();
+  failing.clear();
+  await fireEvent.press(retry);
+  expect(await screen.findByText(`lesson ${LESSON} of s2`)).toBeTruthy();
 });
 
 test('a lesson link in a family of two opens the child that holds the lesson', async () => {

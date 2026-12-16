@@ -1,60 +1,46 @@
-import { View } from 'react-native';
+import { ScrollView, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { t } from '../../../lib/i18n/i18n';
-import { space, type } from '../../../theme';
+import { space } from '../../../theme';
+import { EmptyMark } from '../../feedback/EmptyState';
 import { Button } from '../../primitives/Button';
-import { AppText } from '../../primitives/AppText';
-import { BrokenLinkMark } from './BrokenLinkMark';
+import { InvalidLinkCopy } from './InvalidLinkCopy';
 import type { InvalidLinkScreenProps } from './InvalidLinkScreen.types';
 import { useInvalidLinkScreen } from './use-invalid-link-screen';
 
 /**
- * docs/72 Part 6: a claimed link the app cannot show (unknown, expired, malformed). The web page
- * may still answer it, so the one primary action opens the same link in a browser tab.
+ * docs/72 Part 6: a claimed link the app cannot show. A link route has no tab bar under it, so
+ * the screen owns the bottom inset too; its own scroll view (Screen's scroll body cannot centre)
+ * keeps the buttons reachable at a large font scale.
  */
 export function InvalidLinkScreen(props: InvalidLinkScreenProps) {
-  const { color, openInBrowser } = useInvalidLinkScreen(props);
+  const { color, body, openInBrowser, signOut } = useInvalidLinkScreen(props);
   return (
-    <View
+    <SafeAreaView
       testID="invalid-link-screen"
-      style={{
-        flex: 1,
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: space[5],
-        paddingHorizontal: space[6],
-        backgroundColor: color.margin,
-      }}
+      edges={['top', 'bottom']}
+      style={{ flex: 1, backgroundColor: color.margin }}
     >
-      <BrokenLinkMark color={color.gold} />
-      <View style={{ alignItems: 'center', gap: space[2] }}>
-        <AppText
-          accessibilityRole="header"
-          style={{
-            fontFamily: type.display,
-            fontSize: type.size.h4,
-            lineHeight: type.lineHeight(type.size.h4, true),
-            color: color.ink,
-            textAlign: 'center',
-          }}
-        >
-          {t.appLinks.invalidTitle}
-        </AppText>
-        <AppText
-          style={{
-            fontFamily: type.ui[400],
-            fontSize: type.size.body,
-            lineHeight: type.lineHeight(type.size.body),
-            color: color.ink2,
-            textAlign: 'center',
-          }}
-        >
-          {t.appLinks.invalidBody}
-        </AppText>
-      </View>
-      <View style={{ alignSelf: 'stretch', gap: space[2] }}>
-        <Button variant="primary" label={t.appLinks.openInBrowser} onPress={openInBrowser} />
-        <Button variant="ghost" label={t.appLinks.home} onPress={props.onHome} />
-      </View>
-    </View>
+      <ScrollView
+        testID="invalid-link-scroll"
+        contentContainerStyle={{
+          flexGrow: 1,
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: space[5],
+          padding: space[6],
+        }}
+      >
+        <EmptyMark />
+        <InvalidLinkCopy body={body} />
+        <View style={{ alignSelf: 'stretch', gap: space[2] }}>
+          <Button variant="primary" label={t.appLinks.openInBrowser} onPress={openInBrowser} />
+          {signOut ? (
+            <Button variant="secondary" label={t.appLinks.signOut} onPress={signOut} />
+          ) : null}
+          <Button variant="ghost" label={t.appLinks.home} onPress={props.onHome} />
+        </View>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
