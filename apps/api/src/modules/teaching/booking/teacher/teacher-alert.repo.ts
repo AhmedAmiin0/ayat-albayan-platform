@@ -7,8 +7,12 @@ import { pgError } from '@/common/db/errors';
 import { BookingSettings } from '@/modules/teaching/booking/booking.settings';
 import type { AlertLesson } from './teacher-alert.plan';
 
-/** The templates the alert can go as: teacher_lesson_v3 first, else its own. */
-const ALERT_KEYS: readonly string[] = ['teacher_new_student', 'teacher_lesson_v3'];
+/** The templates the alert can go as: teacher_lesson_v4, then _v3, else its own. */
+const ALERT_KEYS: readonly string[] = [
+  'teacher_new_student',
+  'teacher_lesson_v3',
+  'teacher_lesson_v4',
+];
 
 /** An alert lesson with its teacher's meeting_mode (teacher_lesson_v3's room). */
 export type AlertLessonRow = AlertLesson & { teacher: { meeting_mode: string | null } | null };
@@ -39,8 +43,8 @@ export class TeacherAlertRepo {
   }
 
   /**
-   * Which of teacher_new_student / teacher_lesson_v3 are sendable: approved, or (the former on a
-   * crm line) its CRM template teacher_lesson_v2 is (template-gate.repo.ts, as the sender).
+   * Which of ALERT_KEYS are sendable: approved, or (teacher_new_student on a crm line) its CRM
+   * template teacher_lesson_v2 is (template-gate.repo.ts, as the sender).
    */
   async sendable(): Promise<Set<string>> {
     const rows = await sendableTemplates(this.db);

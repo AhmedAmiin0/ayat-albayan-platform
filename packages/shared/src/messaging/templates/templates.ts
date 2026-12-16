@@ -26,6 +26,7 @@ export const TEMPLATE_KEYS = [
   'lesson_rating',
   'teacher_new_student',
   'teacher_lesson_v3',
+  'teacher_lesson_v4',
   'lesson_rescheduled',
   'lesson_cancelled',
   'course_paused',
@@ -109,6 +110,7 @@ const LESSON_TIMED: ReadonlySet<string> = new Set<TemplateKey>([
   'lesson_join_link',
   'teacher_new_student',
   'teacher_lesson_v3',
+  'teacher_lesson_v4',
 ]);
 
 /** A template about an upcoming lesson: a booking confirmation or a reminder. */

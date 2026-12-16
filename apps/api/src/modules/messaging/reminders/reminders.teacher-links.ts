@@ -39,11 +39,17 @@ export class ReminderTeacherLinks {
   }
 }
 
-/** teacher_lesson_v3 approved: read only when a teacher reminder with its links is due. */
-export async function v3Approved(
+/** teacher_lesson_v3 / _v4 approved: read once, only when a teacher reminder with links is due. */
+export async function lessonVersionsApproved(
   repo: Pick<RemindersRepo, 'approved'>,
   links: ReadonlyMap<string, unknown> | undefined,
-): Promise<boolean> {
+): Promise<{ teacherV3: boolean; teacherV4: boolean }> {
   const due = (links?.size ?? 0) > 0;
-  return due && (await repo.approved(['teacher_lesson_v3'])).has('teacher_lesson_v3');
+  const approved = due
+    ? await repo.approved(['teacher_lesson_v3', 'teacher_lesson_v4'])
+    : new Set<string>();
+  return {
+    teacherV3: approved.has('teacher_lesson_v3'),
+    teacherV4: approved.has('teacher_lesson_v4'),
+  };
 }

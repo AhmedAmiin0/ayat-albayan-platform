@@ -6,6 +6,7 @@ describe('lessonLinkRoutes', () => {
     const lines = Object.values(routes).map((r) => [r.method, r.path, r.response, r.tags]);
     expect(lines).toEqual([
       ['GET', '/join/:token', 'redirect', ['lesson-links']],
+      ['GET', '/meet/:token', 'redirect', ['lesson-links']],
       ['GET', '/report-link/legacy/*', 'redirect', ['lesson-links']],
     ]);
     for (const route of Object.values(routes)) {
@@ -17,5 +18,6 @@ describe('lessonLinkRoutes', () => {
   it('takes any join token text up to 100 characters', () => {
     expect(routes.join.params.parse({ token: 'not-ours' })).toEqual({ token: 'not-ours' });
     expect(routes.join.params.safeParse({ token: 'x'.repeat(101) }).success).toBe(false);
+    expect(routes.meet.params.safeParse({ token: 'x'.repeat(101) }).success).toBe(false);
   });
 });

@@ -46,11 +46,14 @@ export function storedLink(link: string | null): string | null {
   return u.username === '' && u.password === '' ? u.toString() : null;
 }
 
-const joinable = (lesson: JoinLesson, ctx: JoinContext): boolean =>
+/** Still the token's teacher's lesson, neither cancelled nor moved, and not long over. */
+const stillOpen = (lesson: JoinLesson, ctx: Pick<JoinContext, 'teacherId' | 'now'>): boolean =>
   lesson.teacher_id === ctx.teacherId &&
   !GONE.has(lesson.status) &&
-  Date.parse(lesson.ends_at) + JOIN_GRACE_MS > ctx.now.getTime() &&
-  ctx.origin !== '';
+  Date.parse(lesson.ends_at) + JOIN_GRACE_MS > ctx.now.getTime();
+
+const joinable = (lesson: JoinLesson, ctx: JoinContext): boolean =>
+  stillOpen(lesson, ctx) && ctx.origin !== '';
 
 /** Where a lesson is held: the academy default and our web origin. */
 interface RoomContext {
@@ -91,9 +94,33 @@ export function teacherRoom(
 }
 
 /**
+ * teacher_lesson_v4's two room parts: our classroom only on a platform lesson ({{6}} names it), and
+ * the usable stored link the Meet button opens (null: the producers keep teacher_lesson_v3).
+ */
+export function meetParts(
+  lesson: Pick<JoinLesson, 'id' | 'meeting_link' | 'meeting_mode'>,
+  ctx: RoomContext,
+): { classroom: string | null; stored: string | null } {
+  const platform = usesPlatform(meetingModeOf(lesson.meeting_mode), ctx.auto);
+  const classroom = platform ? `${ctx.origin}/classroom/${lesson.id}` : null;
+  return { classroom, stored: storedLink(lesson.meeting_link) };
+}
+
+/**
  * GET /join/:token's answer: the lesson's own room (lessonRoom). null: no lesson, another
  * teacher's, cancelled or moved, long over, or no web origin configured.
  */
 export function joinTarget(lesson: JoinLesson | null, ctx: JoinContext): string | null {
   return lesson && joinable(lesson, ctx) ? lessonRoom(lesson, ctx) : null;
+}
+
+/**
+ * GET /meet/:token's answer: only the lesson's stored link as read now (never another host, never
+ * our classroom); null when there is none or the lesson is not open to the token's teacher.
+ */
+export function meetTarget(
+  lesson: JoinLesson | null,
+  ctx: Pick<JoinContext, 'teacherId' | 'now'>,
+): string | null {
+  return lesson && stillOpen(lesson, ctx) ? storedLink(lesson.meeting_link) : null;
 }

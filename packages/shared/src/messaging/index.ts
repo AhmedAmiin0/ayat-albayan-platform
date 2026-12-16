@@ -30,6 +30,7 @@ export * from './templates/template-create';
 export * from './templates/free-text/free-text';
 export * from './templates/author';
 export * from './templates/teacher-lesson-v3';
+export * from './templates/teacher-lesson-v4';
 export * from './chat/thread-reopen/thread-reopen';
 export * from './chat/thread-reopen/thread-reopen.schemas';
 export * from './chat/thread-reopen/thread-reopen.routes';
