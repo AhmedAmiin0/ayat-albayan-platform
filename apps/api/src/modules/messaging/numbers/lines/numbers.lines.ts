@@ -39,6 +39,8 @@ export interface DefaultNumber {
   waba_id: string | null;
   app_id: string | null;
   secrets: Partial<Record<NumberSecretName, string>>;
+  /** Its linked app's Graph version; absent = WA_API_VERSION. */
+  version?: string;
 }
 
 function roleValues(n: DefaultNumber): Record<string, string> {
@@ -65,5 +67,8 @@ export function moduleOverlay(
   const raw = Object.assign({}, ...defaults.map(roleValues)) as Record<string, string>;
   const values = { ...blank, ...validOverlay(raw, onBad) };
   const numberIds = Object.fromEntries(defaults.map((n) => [n.purpose, n.id])) as NumbersOverlay['numberIds'];
-  return { values, numberIds };
+  const versions = Object.fromEntries(
+    defaults.flatMap((n) => (n.version ? [[n.purpose, n.version]] : [])),
+  ) as NumbersOverlay['versions'];
+  return { values, numberIds, versions };
 }

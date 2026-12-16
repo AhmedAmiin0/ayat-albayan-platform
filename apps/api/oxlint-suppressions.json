@@ -840,7 +840,7 @@
   },
   "src/config/env/env.ts": {
     "stylistic/max-len": {
-      "count": 11
+      "count": 10
     }
   },
   "src/config/env/whatsapp/env.crm.test.ts": {
@@ -2990,7 +2990,7 @@
       "count": 1
     },
     "stylistic/max-len": {
-      "count": 2
+      "count": 1
     }
   },
   "src/modules/messaging/numbers/config/numbers.env.crm.test.ts": {

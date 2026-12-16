@@ -48,3 +48,26 @@ describe('numberPatch: a PATCH never leaves a row saying something false', () =>
     ).toEqual({ enabled: false });
   });
 });
+
+describe('numberPatch: linking or unlinking a Meta app (docs/71 part 1)', () => {
+  const checked = numberRow({ health: { ok: true }, checked_at: '2026-10-22T08:00:00Z' });
+  const APP = '7a2d3b51-1c8f-4d30-8e2b-4f6c8daf2031';
+
+  it('linking an app drops health and check time (the credentials changed)', () => {
+    expect(numberPatch(checked, { meta_app_id: APP })).toEqual({
+      meta_app_id: APP,
+      health: null,
+      checked_at: null,
+    });
+  });
+
+  it('unlinking drops them too; the same app keeps them', () => {
+    const linked = numberRow({ ...checked, meta_app_id: APP });
+    expect(numberPatch(linked, { meta_app_id: null })).toEqual({
+      meta_app_id: null,
+      health: null,
+      checked_at: null,
+    });
+    expect(numberPatch(linked, { meta_app_id: APP })).toEqual({ meta_app_id: APP });
+  });
+});
