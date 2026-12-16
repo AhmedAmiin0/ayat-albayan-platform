@@ -10,7 +10,7 @@ import { ChatHeader } from '@/inbox/thread/components/ChatHeader';
 import { ChatNotice } from '@/inbox/thread/components/ChatNotice';
 import { CallButton } from '@/inbox/thread/calls/entries/CallButton';
 import { Composer } from '@/inbox/composer/Composer';
-import { clockAt, kindLabel } from '@/inbox/shared/format';
+import { clockAt, kindLabel, shownName } from '@/inbox/shared/format';
 import { MessageList } from '@/inbox/messages/components/MessageList';
 import { ReplyActionsProvider } from '@/inbox/messages/reply-actions';
 import { OwnThreadNote } from '@/inbox/thread/components/OwnThreadNote';
@@ -42,8 +42,8 @@ const callable = (mode: ThreadMode, thread: ThreadView | null): boolean =>
   thread !== null && !isOwnThread(mode, thread);
 
 /** The contact's initials (contacts never carry a photo), toned by the number as in the list. */
-const contactAvatar = (thread: ThreadView | null, phone: string) => (
-  <Avatar name={thread?.display_name ?? ''} id={phone} decorative />
+const contactAvatar = (thread: ThreadView | null, phone: string, teacher: boolean) => (
+  <Avatar name={shownName(thread?.display_name, teacher) ?? ''} id={phone} decorative />
 );
 
 /** Offline: when the saved thread was fetched. Else who the number is, then the number if named. */
@@ -92,7 +92,7 @@ export function ThreadScreen() {
           subtitle={subtitleOf(phone, query, { teacher, cycle, tz })}
           status={lastMessage}
           onBack={back}
-          avatar={contactAvatar(thread, phone)}
+          avatar={contactAvatar(thread, phone, teacher)}
           onTitlePress={students.onPress}
           trailing={
             mode.kind === 'admin' ? (

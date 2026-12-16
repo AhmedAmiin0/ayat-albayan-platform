@@ -99,7 +99,8 @@ test.describe('teacher mode (R-TCH-03, R-MSG-05)', () => {
       // A reply from the academy number, in the 24 h window.
       await teacher.goto('/teacher/inbox');
       await mineRow.click();
-      await expect(teacher).toHaveURL(teacherChatPath(myPhone));
+      // The chat is the path; the list's own search (?page=…) may follow.
+      await expect(teacher).toHaveURL(new RegExp(`${teacherChatPath(myPhone)}(\\?|$)`));
       const log = teacher.getByRole('log', { name: ar.messages.log });
       await expect(log).toContainText('السلام عليكم');
       const reply = `أهلًا بحضرتك، الحلقة النهارده ${tag}`;

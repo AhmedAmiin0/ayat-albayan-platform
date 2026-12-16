@@ -48,6 +48,14 @@ describe('chatLine for a teacher', () => {
     });
   });
 
+  it('a non-default chosen number after its window: the usual pick sends', async () => {
+    moduleMode();
+    const open = [{ numberId: 'num-chat', line: 'chat' as const, lastInboundAt: NOW.toISOString() }];
+    const teacher = scope({ id: 'num-chat-2', purpose: 'chat' });
+    const line = await chatLine(closed, { now: NOW, windows: async () => open, teacher });
+    expect(line).toEqual({ line: 'chat', number_id: 'num-chat' });
+  });
+
   it('staff (no teacher): unchanged', async () => {
     chatOn('kapso');
     expect(await chatLine(closed, { now: NOW, windows })).toEqual({

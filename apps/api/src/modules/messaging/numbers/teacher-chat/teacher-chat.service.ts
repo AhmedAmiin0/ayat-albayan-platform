@@ -11,7 +11,7 @@ import { SINGLETON_ENTITY_ID } from '@/common/audit/singleton-entity';
 import { httpError } from '@/common/http/errors';
 import { ThreadRefs } from '@/common/infra/crypto/thread-ref';
 import { TeacherChatRepo } from './teacher-chat.repo';
-import { TeacherChatSettings } from './teacher-chat.settings';
+import { TeacherChatModeStore } from './teacher-chat.settings';
 import type { PickerNumber } from './teacher-chat.types';
 
 const refuse = (code: TeacherChatError) => httpError(409, code);
@@ -32,7 +32,7 @@ const NUMBER_CHECKS: readonly NumberCheck[] = [
 @Injectable()
 export class TeacherChatService {
   constructor(
-    private readonly settings: TeacherChatSettings,
+    private readonly settings: TeacherChatModeStore,
     private readonly repo: TeacherChatRepo,
     private readonly refs: ThreadRefs,
     private readonly audit: AuditService,

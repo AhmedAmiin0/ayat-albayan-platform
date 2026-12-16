@@ -30,7 +30,7 @@ describe('the chat list for a teacher (docs/71 Part 2: the ref is never shown)',
 
   it('the search box offers names and text only, no number', () => {
     renderList('teacher');
-    expect(screen.getByPlaceholderText(t.inbox.teacherSearchPlaceholder)).toBeTruthy();
+    expect(screen.getByPlaceholderText(t.inbox.searchPlaceholderTeacher)).toBeTruthy();
     expect(screen.queryByPlaceholderText(t.inbox.searchPlaceholder)).toBeNull();
   });
 

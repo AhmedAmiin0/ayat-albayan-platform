@@ -36,6 +36,10 @@ describe('chatName / contactName / selectedLine', () => {
     expect(chatName(named, false)).toBe('أم يوسف');
     expect(chatName({ ...named, display_name: null }, false)).toBe(ltr('+966 50 000 0001'));
   });
+  it('a teacher never sees the masked name as a title: the kind label instead', () => {
+    const guardian = { ...row, guardian_id: 'g1', display_name: '•••', phone_e164: REF };
+    expect(chatName(guardian, true)).toBe(t.inbox.kind.guardian);
+  });
   it('a teacher: the name, else who it is, never the key (docs/71 §2)', () => {
     const guardian = { ...row, guardian_id: 'g1', display_name: null, phone_e164: REF };
     expect(chatName(guardian, true)).toBe(t.inbox.kind.guardian);

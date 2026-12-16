@@ -1,12 +1,12 @@
 import { AppText, Checkbox, Note, t, type, useTheme } from '@ab/mobile-kit';
 import { areaFull } from '@/ops/roles/role-grants';
+import { areaTitle } from '@/ops/roles/role-text';
 import type { AreaRowProps } from './AreaRow.types';
 
 /** The area's heading; the whole row is its «select all» (clears it when all are held). */
 export function AreaRow({ area, keys, grants, locked, onToggleArea }: AreaRowProps) {
   const { color } = useTheme();
-  const areas: Readonly<Record<string, string | undefined>> = t.permissions.areas;
-  const title = areas[area] ?? area;
+  const title = areaTitle(area);
   const look = { fontFamily: type.ui[700], fontSize: type.size.base, color: color.ink };
   return (
     <Checkbox

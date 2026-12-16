@@ -5,8 +5,8 @@ import type { ChatNumber } from './send/send-line.types';
 import { TeacherChatNumber } from './teacher-threads/teacher-chat-number';
 
 /** The inbox test apps' TEACHER_THREAD_REF_SECRET (never a real secret). */
-export const TEST_REF_SECRET = 'inbox-test-thread-ref-secret-0123456789';
-export const testRefs = new ThreadRefs(TEST_REF_SECRET);
+const TEST_REF_SECRET = 'inbox-test-thread-ref-secret-0123456789';
+const testRefs = new ThreadRefs(TEST_REF_SECRET);
 
 /** The ref a signed-in teacher uses for this phone's chat. */
 export const refOf = (phone: string): string => testRefs.ref(phone);

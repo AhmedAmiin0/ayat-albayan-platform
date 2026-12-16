@@ -1,1 +1,1 @@
-export { driveBackupKeys, googleKeys, teacherChatKeys, translationKeys } from './platform.keys';
+export { driveBackupKeys, googleKeys, translationKeys } from './platform.keys';

@@ -22,23 +22,26 @@ export function TeacherChatForm(props: TeacherChatFormProps) {
           {t.teacherChatAdmin.modeHints[form.draft.mode]}
         </p>
         {!props.view.ref_ready && <WarnLine message={t.teacherChatAdmin.refNotReady} />}
+        {form.stale && <WarnLine message={t.teacherChatAdmin.staleNumber} />}
       </div>
-      <Field label={t.settings.teacherChatNumberId} hint={t.settings.hints.teacherChatNumberId}>
-        {(control) => (
-          <Select
-            {...control}
-            value={form.draft.numberId}
-            disabled={!props.canWrite}
-            onChange={(e) => form.onNumber(e.target.value)}
-          >
-            {form.numbers.map((n) => (
-              <option key={n.value} value={n.value}>
-                {n.label}
-              </option>
-            ))}
-          </Select>
-        )}
-      </Field>
+      {form.picksNumber && (
+        <Field label={t.settings.teacherChatNumberId} hint={t.settings.hints.teacherChatNumberId}>
+          {(control) => (
+            <Select
+              {...control}
+              value={form.draft.numberId}
+              disabled={!props.canWrite}
+              onChange={(e) => form.onNumber(e.target.value)}
+            >
+              {form.numbers.map((n) => (
+                <option key={n.value} value={n.value}>
+                  {n.label}
+                </option>
+              ))}
+            </Select>
+          )}
+        </Field>
+      )}
       {form.error && <FormAlert>{form.error}</FormAlert>}
       {props.canWrite && (
         <Button type="submit" className="justify-self-start" disabled={!form.canSave}>

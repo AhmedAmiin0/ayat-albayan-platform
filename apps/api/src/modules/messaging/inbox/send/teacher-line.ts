@@ -2,6 +2,7 @@ import { AWAITING_REPLY, sessionWindowOpen } from '@ab/shared';
 import type { WaLine } from '@ab/catalog';
 import { z } from 'zod';
 import {
+  activeNumberId,
   overlayNumbers,
   type OverlayNumber,
 } from '@/common/configuration/integrations/numbers-overlay';
@@ -21,6 +22,8 @@ interface PinnedRoute {
   from: SendFromLine;
   env: WhatsappEnv;
   open: (thread: ThreadRow, at: PinnedAt) => Promise<boolean>;
+  /** The reopen template leaves from the chat line's default number, so only it may hold. */
+  holds: boolean;
 }
 
 /** pickNumber found an open window on the number (else it answers a code). */
@@ -39,6 +42,7 @@ function moduleRoute(numbers: readonly OverlayNumber[], pinned: ChatNumber): Pin
   return {
     from: { line: pinned.purpose, number_id: n.id },
     env: n.env,
+    holds: n.id === activeNumberId('chat'),
     open: async (_thread, at) => {
       const picked = pickNumber({ rows: await at.windows(), numbers: only, now: at.now });
       return pickedNumber.safeParse(picked).success;
@@ -55,6 +59,7 @@ function legacyRoute(pinned: ChatNumber): PinnedRoute | null {
   return {
     from: lines.chat ? { line: pinned.purpose } : {},
     env,
+    holds: pinned.purpose === 'chat',
     open: (thread, at) => Promise.resolve(sessionWindowOpen(inbound(thread), at.now)),
   };
 }
@@ -66,9 +71,10 @@ function routeOf(pinned: ChatNumber): PinnedRoute | null {
 
 /**
  * A teacher's send from teacher_chat_number_id (docs/71 Part 2): free while the family's window
- * on that number is open (or on a windowless line); after it, on a Graph driver, held behind the
- * reopen template (AWAITING_REPLY) like any staff text; a crm line or no thread is 409
- * session_closed. null: the number cannot send now, so the usual pick decides.
+ * on that number is open (or on a windowless line); after it, on a Graph driver, the chat line's
+ * default number holds the text behind the reopen template (AWAITING_REPLY), which leaves from
+ * that number; a crm line or no thread is 409 session_closed. null: the number cannot send now
+ * (another number after its window too), so the usual pick decides.
  */
 export async function pinnedLine(
   thread: ThreadRow | null,
@@ -78,7 +84,12 @@ export async function pinnedLine(
   if (!route) return null;
   if (!thread) throw httpError(409, 'session_closed');
   const free = windowless(route.env) || (await route.open(thread, at));
-  if (free) return route.from;
+  return free ? route.from : heldOn(route);
+}
+
+/** After the window: held on the chat default; any other number leaves to the usual pick. */
+function heldOn(route: PinnedRoute): SendFromLine | null {
+  if (!route.holds) return null;
   if (!onGraph(route.env)) throw httpError(409, 'session_closed');
   return { ...route.from, error_code: AWAITING_REPLY };
 }

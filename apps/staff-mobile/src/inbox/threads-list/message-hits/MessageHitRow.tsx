@@ -5,6 +5,7 @@ import { useClockCycle } from '@/core/lib/clock';
 import { t, Avatar, AppText, ltr, type, useTheme } from '@ab/mobile-kit';
 import { rowTime } from '@/inbox/messages/days/day-label';
 import { SearchMarks } from '@/inbox/thread/search';
+import { shownName } from '@/inbox/shared/format';
 
 interface MessageHitRowProps {
   hit: MessageSearchHit;
@@ -19,7 +20,8 @@ interface MessageHitRowProps {
 
 /** The chat's name; without one the number, or for a teacher no number at all. */
 const nameOf = (hit: MessageSearchHit, teacher: boolean): string =>
-  hit.display_name ?? (teacher ? t.inbox.unknownNumber : ltr(formatPhone(hit.phone_e164)));
+  shownName(hit.display_name, teacher) ??
+  (teacher ? t.inbox.unknownNumber : ltr(formatPhone(hit.phone_e164)));
 
 /** docs/37. */
 export function MessageHitRow({ hit, q, now, onOpen, teacher }: MessageHitRowProps) {
@@ -43,7 +45,7 @@ export function MessageHitRow({ hit, q, now, onOpen, teacher }: MessageHitRowPro
         backgroundColor: pressed ? color.sunk : 'transparent',
       })}
     >
-      <Avatar name={hit.display_name ?? ''} id={hit.phone_e164} decorative />
+      <Avatar name={shownName(hit.display_name, teacher) ?? ''} id={hit.phone_e164} decorative />
       <View style={{ flex: 1, gap: 2 }}>
         <View style={{ flexDirection: 'row', gap: 8 }}>
           <AppText

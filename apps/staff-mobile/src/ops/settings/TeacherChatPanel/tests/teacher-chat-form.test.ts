@@ -6,10 +6,11 @@ import {
   chatDraft,
   lockedFor,
   modeItems,
+  numberGone,
   numberItems,
   teacherChatErrorText,
 } from '@/ops/settings/TeacherChatPanel/teacher-chat-form';
-import { aTeacherChatView, MAIN } from './teacher-chat.testing';
+import { aTeacherChatView, GONE, MAIN } from './teacher-chat.testing';
 
 const W = t.teacherChatAdmin;
 
@@ -24,11 +25,27 @@ test('the body sends null for the usual number', () => {
   expect(chatBody({ mode: 'app', number: MAIN })).toEqual({ mode: 'app', number_id: MAIN });
 });
 
-test('changed compares mode and number with the saved view', () => {
+test('changed compares the mode, and the number only for WhatsApp (the app sends from none)', () => {
   const view = aTeacherChatView();
   expect(chatChanged({ mode: 'app', number: '' }, view)).toBe(false);
   expect(chatChanged({ mode: 'whatsapp', number: '' }, view)).toBe(true);
-  expect(chatChanged({ mode: 'app', number: MAIN }, view)).toBe(true);
+  expect(chatChanged({ mode: 'app', number: MAIN }, view)).toBe(false);
+  const whatsapp = aTeacherChatView({ mode: 'whatsapp', number_id: MAIN });
+  expect(chatChanged({ mode: 'whatsapp', number: '' }, whatsapp)).toBe(true);
+  expect(chatChanged({ mode: 'whatsapp', number: MAIN }, whatsapp)).toBe(false);
+});
+
+test('a saved number that is off or deleted is gone; none or an enabled one is not', () => {
+  expect(numberGone(aTeacherChatView({ number_id: GONE }))).toBe(true);
+  expect(numberGone(aTeacherChatView({ number_id: MAIN }))).toBe(false);
+  expect(numberGone(aTeacherChatView())).toBe(false);
+});
+
+test('a gone number starts the draft on the usual number, so Save never resends it', () => {
+  const view = aTeacherChatView({ mode: 'whatsapp', number_id: GONE });
+  expect(chatDraft(view)).toEqual({ mode: 'whatsapp', number: '' });
+  expect(chatChanged(chatDraft(view), view)).toBe(true);
+  expect(chatBody(chatDraft(view))).toEqual({ mode: 'whatsapp', number_id: null });
 });
 
 test('WhatsApp is offered only once the ref secret is set', () => {

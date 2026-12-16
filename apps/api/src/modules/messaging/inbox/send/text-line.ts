@@ -74,8 +74,9 @@ interface ChatLineAt extends LineAt {
  * The line of every staff send from a chat («do the same as the messages»): a
  * text, a reply, a payment link typed into the box, a file or receipt, a sticker, a GIF and a
  * forward all leave as a text does: textLine (held behind the reopen template after the
- * window). A teacher's leave from teacher_chat_number_id when it can send (pinnedLine), held the
- * same way. Templates and automatic notifications never come here.
+ * window). A teacher's leave from teacher_chat_number_id when it can send (pinnedLine): held
+ * there only when it is the chat line's default number, the one the reopen template leaves from.
+ * Templates and automatic notifications never come here.
  */
 export async function chatLine(thread: ThreadRow | null, at: ChatLineAt): Promise<SendFromLine> {
   const pinned = (await at.teacher?.chatNumber?.()) ?? null;

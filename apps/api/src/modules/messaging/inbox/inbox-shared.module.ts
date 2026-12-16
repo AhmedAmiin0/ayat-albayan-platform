@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { APP_INTERCEPTOR } from '@nestjs/core';
-import { threadRefsProviders } from '@/common/infra/crypto/thread-ref';
+import { ThreadRefs, threadRefsProviders } from '@/common/infra/crypto/thread-ref';
 import { SubscriptionsModule } from '@/modules/finance/subscriptions';
 import { ChatListsModule } from '@/modules/messaging/chat-lists';
 import { SalesModule } from '@/modules/sales/sales';
@@ -20,7 +20,7 @@ import { TeacherThreadsRepo } from './teacher-threads/teacher-threads.repo';
 import { TeacherThreadsService } from './teacher-threads/teacher-threads.service';
 import { TeacherRefInterceptor } from './teacher-threads/refs';
 import { TeacherChatNumber } from './teacher-threads/teacher-chat-number';
-import { TeacherChatSettings } from './teacher-threads/teacher-chat.settings';
+import { TeacherChatNumberSettings } from './teacher-threads/teacher-chat.settings';
 import { ThreadMessagesRepo, ThreadReadsRepo } from './threads/store';
 import { ThreadQuotes } from './threads/thread-quotes';
 import { ThreadsRepo } from './threads/threads.repo';
@@ -40,13 +40,13 @@ import { ThreadsService } from './threads/threads.service';
     ...[ThreadsRepo, ThreadMessagesRepo, ThreadReadsRepo, ThreadsService, ThreadReads],
     ...[ReadReceipts, Outbox, ThreadSendService, CorrectionRepo, ThreadQuotes, InboxSettings],
     ...[TeacherThreadsRepo, TeacherScopes, TeacherThreadsService, SalesThreadsService],
-    ...[TeacherChatNumber, TeacherChatSettings],
+    ...[TeacherChatNumber, TeacherChatNumberSettings],
     ...[ForwardFiles, DeltaRepo, ThreadDeltaService, ...threadRefsProviders],
     { provide: APP_INTERCEPTOR, useClass: TeacherRefInterceptor },
   ],
   exports: [
     ...[ThreadReads, ThreadsRepo, ThreadMessagesRepo, Outbox, ThreadSendService, TeacherScopes],
-    ...[ThreadQuotes, InboxSettings, ForwardFiles],
+    ...[ThreadQuotes, InboxSettings, ForwardFiles, ThreadRefs],
     ...[ThreadsService, SalesThreadsService, TeacherThreadsService],
   ],
 })

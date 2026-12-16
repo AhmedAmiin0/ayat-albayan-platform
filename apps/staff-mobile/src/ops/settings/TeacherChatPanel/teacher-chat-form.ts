@@ -9,9 +9,16 @@ import {
 } from '@ab/shared';
 import type { TeacherChatDraft } from './teacher-chat-form.types';
 
+/** The saved number is no longer offered: turned off or deleted since it was chosen. */
+export const numberGone = (view: TeacherChatView): boolean =>
+  view.number_id !== null && !view.numbers.some((n) => n.id === view.number_id);
+
+const savedNumber = (view: TeacherChatView): string => view.number_id ?? '';
+
+/** A gone number starts on the usual one, so a Save never resends an id the API refuses. */
 export const chatDraft = (view: TeacherChatView): TeacherChatDraft => ({
   mode: view.mode,
-  number: view.number_id ?? '',
+  number: numberGone(view) ? '' : savedNumber(view),
 });
 
 export const chatBody = (draft: TeacherChatDraft): TeacherChatSettings => ({
@@ -19,8 +26,9 @@ export const chatBody = (draft: TeacherChatDraft): TeacherChatSettings => ({
   number_id: draft.number === '' ? null : draft.number,
 });
 
+/** The number counts only for WhatsApp: the app channel sends from none and hides the picker. */
 export const chatChanged = (draft: TeacherChatDraft, view: TeacherChatView): boolean =>
-  draft.mode !== view.mode || draft.number !== (view.number_id ?? '');
+  draft.mode !== view.mode || (draft.mode === 'whatsapp' && draft.number !== savedNumber(view));
 
 /** WhatsApp needs the server's thread-ref secret: without it teachers would see family phones. */
 export const modeItems = (refReady: boolean): FilterPill<TeacherChatMode>[] =>

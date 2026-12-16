@@ -9,6 +9,9 @@ export interface TeacherChatFormProps {
   /** Permissions answered and settings.write missing: say why nothing can change. */
   readOnly: boolean;
   onNote: (message: string) => void;
+  /** The page's held draft (null: none, the form shows the saved choice). */
+  held: TeacherChatDraft | null;
+  onHold: (draft: TeacherChatDraft | null) => void;
 }
 
 export interface TeacherChatDraft {

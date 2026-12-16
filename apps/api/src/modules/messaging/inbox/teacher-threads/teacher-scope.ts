@@ -34,16 +34,27 @@ export function assertCanSend(scope: TeacherScope, phone: string): void {
   if (phone === scope.ownPhone) throw httpError(403, 'own_thread_read_only');
 }
 
-/** Resolves the caller's scope once per request. */
+/**
+ * Resolves the caller's scope once per request: the auth guard builds a new req.user per
+ * request, so a memo keyed by it lets the ref interceptor and the route share one read.
+ */
 @Injectable()
 export class TeacherScopes {
+  private readonly memo = new WeakMap<AuthUser, Promise<TeacherScope | null>>();
+
   constructor(
     private readonly queries: TeacherThreadsRepo,
     private readonly number: TeacherChatNumber,
   ) {}
 
   /** null for an admin (everything); a teacher's scope, 404 teacher_not_linked without a row. */
-  async of(user: AuthUser): Promise<TeacherScope | null> {
+  of(user: AuthUser): Promise<TeacherScope | null> {
+    const scope = this.memo.get(user) ?? this.read(user);
+    this.memo.set(user, scope);
+    return scope;
+  }
+
+  private async read(user: AuthUser): Promise<TeacherScope | null> {
     if (isAdmin(user)) return null;
     if (user.role !== 'teacher') throw new ForbiddenException();
     const teacher = await this.queries.teacher(user.id);

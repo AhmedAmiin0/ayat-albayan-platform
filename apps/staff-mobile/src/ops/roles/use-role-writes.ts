@@ -16,7 +16,7 @@ interface GrantsSave {
 export function useRoleWrites(done: (notice: RoleNotice) => void) {
   const client = useQueryClient();
   const settle = (notice: RoleNotice) => (view: RoleView) => {
-    client.setQueryData(rolesQuery.queryKey, (list) => replaceRole(list, view));
+    client.setQueryData<RoleView[]>(rolesQuery.queryKey, (list) => replaceRole(list, view));
     done(notice);
   };
   const save = useMutation({

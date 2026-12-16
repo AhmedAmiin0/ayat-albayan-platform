@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { AuditService } from '@/common/audit/audit.service';
 import { ThreadRefs } from '@/common/infra/crypto/thread-ref';
 import { fakeSettings } from '@/common/settings/settings.fakes';
-import { TeacherChatSettings } from '@/modules/messaging/numbers/teacher-chat/teacher-chat.settings';
+import { TeacherChatModeStore } from '@/modules/messaging/numbers/teacher-chat/teacher-chat.settings';
 import { TeacherChatService } from '@/modules/messaging/numbers/teacher-chat/teacher-chat.service';
 import type { TeacherChatRepo } from '@/modules/messaging/numbers/teacher-chat/teacher-chat.repo';
 
@@ -20,7 +20,7 @@ function setup(opts: { secret?: string | null; number?: object | null; saved?: o
   const audit = { record: vi.fn(async () => undefined) };
   const refs = new ThreadRefs(opts.secret === undefined ? 's'.repeat(32) : opts.secret);
   const svc = new TeacherChatService(
-    new TeacherChatSettings(settings),
+    new TeacherChatModeStore(settings),
     repo as unknown as TeacherChatRepo,
     refs,
     audit as unknown as AuditService,

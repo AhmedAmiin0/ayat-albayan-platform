@@ -1,9 +1,10 @@
 import { ApiError } from '@ab/client-core';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
-import { renderWithQuery } from '@/test/query';
+import { PUBLIC_CONFIG_QUERY_KEY } from '@ab/settings';
+import { createTestQueryClient, renderWithQuery } from '@/test/query';
 import { TeacherChatPanel } from '@/ops/settings/TeacherChatPanel';
-import { aTeacherChatView, MAIN, mockApi } from './teacher-chat.testing';
+import { aTeacherChatView, GONE, MAIN, mockApi } from './teacher-chat.testing';
 
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
@@ -38,6 +39,19 @@ test('WhatsApp with a chosen number saves both and says so', async () => {
   expect(mockApi.writes()).toEqual([
     { method: 'PUT', path: PATH, body: { mode: 'whatsapp', number_id: MAIN } },
   ]);
+});
+
+test('a save refreshes what the mode also changes: settings, public settings, values', async () => {
+  mockApi.answer('GET', PATH, aTeacherChatView());
+  mockApi.answer('PUT', PATH, aTeacherChatView({ mode: 'whatsapp' }));
+  const client = createTestQueryClient();
+  const keys = [PUBLIC_CONFIG_QUERY_KEY, ['settings'], ['config', 'entries']];
+  keys.forEach((key) => client.setQueryData(key, {}));
+  await renderWithQuery(<TeacherChatPanel />, client);
+  await fireEvent.press(await screen.findByRole('radio', { name: W.modes.whatsapp }));
+  await fireEvent.press(screen.getByRole('button', { name: W.save }));
+  expect(await screen.findByText(W.saved)).toBeTruthy();
+  expect(keys.map((key) => client.getQueryState(key)?.isInvalidated)).toEqual([true, true, true]);
 });
 
 test('the usual number is sent as null', async () => {
@@ -75,4 +89,25 @@ test('a failed read says so and retries', async () => {
   mockApi.answer('GET', PATH, aTeacherChatView());
   await fireEvent.press(screen.getByRole('button', { name: t.mobile.retry }));
   expect(await screen.findByRole('radio', { name: W.modes.app })).toBeTruthy();
+});
+
+test('a saved number that is off: the usual one is picked, a warning says so, Save sends null', async () => {
+  mockApi.answer('GET', PATH, aTeacherChatView({ mode: 'whatsapp', number_id: GONE }));
+  mockApi.answer('PUT', PATH, aTeacherChatView({ mode: 'whatsapp' }));
+  await renderWithQuery(<TeacherChatPanel />);
+  expect(await screen.findByText(W.staleNumber)).toBeTruthy();
+  expect(radio(W.usualNumber).props.accessibilityState.checked).toBe(true);
+  await fireEvent.press(screen.getByRole('button', { name: W.save }));
+  expect(await screen.findByText(W.saved)).toBeTruthy();
+  expect(screen.queryByText(W.staleNumber)).toBeNull();
+  expect(mockApi.writes()[0]?.body).toEqual({ mode: 'whatsapp', number_id: null });
+});
+
+test('app mode with a gone number: no warning and nothing to save', async () => {
+  mockApi.answer('GET', PATH, aTeacherChatView({ number_id: GONE }));
+  await renderWithQuery(<TeacherChatPanel />);
+  expect(await screen.findByRole('radio', { name: W.modes.app })).toBeTruthy();
+  expect(screen.queryByText(W.staleNumber)).toBeNull();
+  const save = screen.getByRole('button', { name: W.save });
+  expect(save.props.accessibilityState.disabled).toBe(true);
 });

@@ -5,7 +5,10 @@ import { t } from '@ab/web-kit';
 import { teacherPagesWrapper } from '@/lib/settings/teacher-pages-testing';
 import { TeacherNav } from '@/features/teaching/teacher/TeacherNav/TeacherNav';
 
-vi.mock('@tanstack/react-router', async () => ({ Link: (await import('@/features/reporting/dashboard/link-mock')).Link }));
+vi.mock('@tanstack/react-router', async () => ({
+  Link: (await import('@/features/reporting/dashboard/link-mock')).Link,
+  useRouterState: () => '/teacher',
+}));
 
 const WHATSAPP = { teacher_student_chat_mode: 'whatsapp' } as const;
 

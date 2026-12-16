@@ -4,7 +4,7 @@ import type { TeacherChatTabProps } from './TeacherChatTab.types';
 import { useTeacherChatTab } from './use-teacher-chat-tab';
 
 /** The teacher ↔ family chat mode and its WhatsApp number (docs/71 Part 2). */
-export function TeacherChatTab({ onNote }: TeacherChatTabProps) {
+export function TeacherChatTab({ onNote, draft, onDraft }: TeacherChatTabProps) {
   const tab = useTeacherChatTab();
   return (
     <section aria-labelledby={tab.titleId} className={cn(cardClass, 'grid max-w-3xl gap-4 p-5')}>
@@ -22,6 +22,8 @@ export function TeacherChatTab({ onNote }: TeacherChatTabProps) {
             canWrite={tab.canWrite}
             readOnly={tab.readOnly}
             onNote={onNote}
+            held={draft}
+            onHold={onDraft}
           />
         )}
       </QueryState>

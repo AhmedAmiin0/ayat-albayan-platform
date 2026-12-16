@@ -19,6 +19,8 @@ describe('config ownership (decided in code)', () => {
     for (const e of SEED_ENTRIES) if (e.ownedBy) expect(isModuleOwned(e.key)).toBe(true);
     expect(isModuleOwned('comms_source')).toBe(true);
     expect(isModuleOwned('upload_max_mb')).toBe(false);
+    expect(isModuleOwned('teacher_chats_enabled')).toBe(true);
+    expect(isModuleOwned('teacher_student_messages_enabled')).toBe(true);
     expect(ownerOf('no_such_key')).toBeNull();
   });
 

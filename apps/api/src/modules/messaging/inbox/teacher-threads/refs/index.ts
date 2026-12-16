@@ -1,4 +1,4 @@
 export { staffInput, teacherInput } from './teacher-keys';
-export { maskForTeacher, NAME_MASK } from './teacher-mask';
+export { maskForTeacher } from './teacher-mask';
+export { NAME_MASK } from './teacher-mask-rules';
 export { TeacherRefInterceptor } from './teacher-ref.interceptor';
-export type { RefInput, RefRequest } from './teacher-refs.types';

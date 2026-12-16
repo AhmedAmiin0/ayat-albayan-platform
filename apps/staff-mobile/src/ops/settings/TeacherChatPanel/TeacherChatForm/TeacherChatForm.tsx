@@ -31,6 +31,7 @@ export function TeacherChatForm(props: TeacherChatFormProps) {
             value={v.draft.number}
             onChange={v.onNumber}
           />
+          {v.staleNote ? <WarnLine message={v.staleNote} /> : null}
         </Section>
       ) : null}
       {v.error ? <ErrorLine message={v.error} /> : null}

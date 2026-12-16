@@ -1,9 +1,9 @@
-import type { RoleView } from '@ab/catalog';
+import type { Permission, PermissionArea, RoleView } from '@ab/catalog';
 import { apiErrorCode } from '@ab/client-core';
 import { localizedName } from '@ab/core';
 import { locale, t } from '@ab/mobile-kit';
 import { z } from 'zod';
-import { roleKindSchema, type RoleKind } from './role.schemas';
+import { grantHintsSchema, roleErrorSchema, roleKindSchema, type RoleKind } from './role.schemas';
 
 const HINT_KEYS = z
   .record(roleKindSchema, z.enum(['adminAll', 'portalFixed', 'systemEditable']).nullable())
@@ -33,6 +33,15 @@ export function kindHint(kind: RoleKind): string | undefined {
 
 /** The API's refusal (role_in_use, self_lockout…) in words, else the generic failure. */
 export function roleErrorText(error: unknown): string {
-  const words: Readonly<Record<string, string | undefined>> = t.permissions.page.errors;
-  return words[apiErrorCode(error) ?? ''] ?? t.permissions.page.errors.generic;
+  const code = roleErrorSchema.safeParse(apiErrorCode(error));
+  const words = t.permissions.page.errors;
+  return code.success ? words[code.data] : words.generic;
+}
+
+export const areaTitle = (area: PermissionArea): string => t.permissions.areas[area];
+
+/** A grant's name and, for a few, what exactly it shows or allows. */
+export function grantText(grant: Permission): { label: string; hint: string | undefined } {
+  const hints = grantHintsSchema.safeParse(t.permissions.hints);
+  return { label: t.permissions.items[grant], hint: hints.data?.[grant] };
 }

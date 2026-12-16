@@ -1,7 +1,14 @@
 import { ApiError } from '@ab/client-core';
 import { t } from '@ab/mobile-kit';
 import { aRole } from '@/ops/roles/testing/role.builder';
-import { kindHint, roleErrorText, roleName, roleSummary } from '@/ops/roles/role-text';
+import {
+  areaTitle,
+  grantText,
+  kindHint,
+  roleErrorText,
+  roleName,
+  roleSummary,
+} from '@/ops/roles/role-text';
 
 const P = t.permissions.page;
 const conflict = (code: string) => new ApiError(409, { code });
@@ -30,4 +37,26 @@ test('a refusal is said in words; anything else is the generic failure', () => {
   expect(roleErrorText(conflict('permission_not_held'))).toBe(P.errors.permission_not_held);
   expect(roleErrorText(conflict('who_knows'))).toBe(P.errors.generic);
   expect(roleErrorText(new Error('offline'))).toBe(P.errors.generic);
+});
+
+test('every refusal with its own words is said; generic is never a code', () => {
+  expect(roleErrorText(conflict('role_in_use'))).toBe(P.errors.role_in_use);
+  expect(roleErrorText(conflict('not_system_role'))).toBe(P.errors.not_system_role);
+  expect(roleErrorText(conflict('generic'))).toBe(P.errors.generic);
+});
+
+test('an area is titled by its own words', () => {
+  expect(areaTitle('finance')).toBe(t.permissions.areas.finance);
+  expect(areaTitle('self')).toBe(t.permissions.areas.self);
+});
+
+test('a grant has its label and, for some, a hint', () => {
+  expect(grantText('people.edit')).toEqual({
+    label: t.permissions.items['people.edit'],
+    hint: t.permissions.hints['people.edit'],
+  });
+  expect(grantText('leads.read')).toEqual({
+    label: t.permissions.items['leads.read'],
+    hint: undefined,
+  });
 });

@@ -10,11 +10,11 @@ const KEYS = [
 type TeacherChatValues = SettingsSlice<(typeof KEYS)[number]>;
 
 /**
- * The one writer of teacher_student_chat_mode and teacher_chat_number_id (PATCH /settings never
- * writes them): one config_set with the page switches, then the cache is dropped.
+ * The one writer of teacher_student_chat_mode, teacher_chat_number_id and the two chat switches
+ * (PATCH /settings never writes them): one config_set, then the cache is dropped.
  */
 @Injectable()
-export class TeacherChatSettings {
+export class TeacherChatModeStore {
   constructor(private readonly store: SettingsService) {}
 
   read(): Promise<TeacherChatValues> {

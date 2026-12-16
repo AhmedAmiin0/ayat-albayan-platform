@@ -1,6 +1,7 @@
 import type { Permission, RoleView } from '@ab/catalog';
 import type { GrantItem } from '@/ops/roles/role-grants.types';
 import type { RoleActionsProps } from './RoleActions';
+import type { RoleResetProps } from './RoleReset';
 
 export interface RoleGrantsProps {
   role: RoleView;
@@ -16,5 +17,8 @@ export interface RoleGrantsState {
   locked: boolean;
   toggle: (key: Permission) => void;
   toggleArea: (keys: readonly Permission[]) => void;
+  /** The bar under the list: «unsaved», the last write's line and Save. */
   actions: RoleActionsProps;
+  /** «Restore defaults» at the list's end. */
+  reset: RoleResetProps;
 }

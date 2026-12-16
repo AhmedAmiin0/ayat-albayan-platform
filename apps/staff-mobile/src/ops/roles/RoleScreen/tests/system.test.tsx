@@ -12,6 +12,7 @@ jest.mock('@ab/mobile-kit/lib/http/api', () => ({
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), back: jest.fn(), replace: jest.fn(), canGoBack: () => true },
   useLocalSearchParams: () => ({ id: jest.requireActual('./role-screen.testing').ROLE_ID }),
+  useNavigation: () => jest.requireActual('./role-screen.testing').mockNavigation,
 }));
 
 const P = t.permissions.page;

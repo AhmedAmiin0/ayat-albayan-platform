@@ -48,6 +48,16 @@ describe('TeacherScopes.of (R-TCH-03, rule 9)', () => {
     expect(queries.phones).toHaveBeenCalledWith('tch-1');
   });
 
+  it('read once per request: the same signed-in user object answers from memory', async () => {
+    const { queries, scopes: s } = scopes({ id: 'tch-1', display_name_ar: 'أبرار', phone_e164: OWN });
+    const me = user('teacher');
+    const [a, b] = [await s.of(me), await s.of(me)];
+    expect(a).toBe(b);
+    expect(queries.phones).toHaveBeenCalledTimes(1);
+    await s.of(user('teacher'));
+    expect(queries.phones).toHaveBeenCalledTimes(2);
+  });
+
   it('a teacher login without a teachers row → 404 teacher_not_linked', async () => {
     const err = await scopes(null).scopes.of(user('teacher')).catch((e: unknown) => e);
     expect(err instanceof HttpException && [err.getStatus(), err.getResponse()]).toEqual([

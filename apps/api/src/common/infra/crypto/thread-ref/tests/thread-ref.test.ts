@@ -47,3 +47,13 @@ describe('ThreadRefs', () => {
     expect(keys.phone('t_nope')).toBeNull();
   });
 });
+
+describe('ThreadRefs.mark(): a short fingerprint of the secret', () => {
+  it('moves with the secret, carries no secret, and is null without one', () => {
+    const mark = new ThreadRefs(SECRET).mark();
+    expect(mark).toMatch(/^[A-Za-z0-9_-]{8}$/);
+    expect(new ThreadRefs(`${SECRET}x`).mark()).not.toBe(mark);
+    expect(new ThreadRefs(SECRET).mark()).toBe(mark);
+    expect(new ThreadRefs(null).mark()).toBeNull();
+  });
+});

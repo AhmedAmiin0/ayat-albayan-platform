@@ -24,6 +24,11 @@ export class ThreadRefs {
     return threadRef(this.secret, phone);
   }
 
+  /** A fingerprint of the secret (a ref of no phone): a rotation moves the teacher sync key. */
+  mark(): string | null {
+    return this.secret === null ? null : threadRef(this.secret, 'sync-scope').slice(2, 10);
+  }
+
   /** Built per request from the scope (tens of phones), so a ref never outlives the scope. */
   keys(phones: Iterable<string>): ThreadKeys {
     const byRef = new Map([...phones].map((phone) => [this.ref(phone), phone]));

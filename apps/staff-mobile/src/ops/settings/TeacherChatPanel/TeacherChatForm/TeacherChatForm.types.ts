@@ -13,6 +13,8 @@ export interface TeacherChatFormState {
   numbers: FilterPill<string>[];
   /** The number picker shows for WhatsApp only: the app channel sends from no number. */
   picksNumber: boolean;
+  /** The saved number is off or deleted: the usual one is picked in its place until Save. */
+  staleNote: string | undefined;
   /** ref_ready false: why WhatsApp cannot be chosen. */
   refNote: string | undefined;
   canWrite: boolean;

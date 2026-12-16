@@ -29,7 +29,8 @@ export function ChatActionsProvider({ thread, enabled, children }: ChatActionsPr
   const replyBlocked = useMaySend(thread) ? null : t.inbox.sessionClosed;
   const phone = thread.phone_e164;
   // A teacher's chat key is an opaque ref: an unnamed chat is named by its kind, never its key.
-  const name = threadTitle(thread, useInboxMode());
+  const mode = useInboxMode();
+  const name = threadTitle(thread, mode);
   const picks = usePicks(phone);
   // A refused or failed reaction is reported in the same toast.
   const { mutate: reactNow } = useReact(phone, (text) => setNotice({ text, tone: 'error' }));
@@ -56,7 +57,7 @@ export function ChatActionsProvider({ thread, enabled, children }: ChatActionsPr
           onClose={() => setForwarding(null)}
           onDone={(res, names) => {
             setForwarding(null);
-            setNotice(forwardSummary(res, names));
+            setNotice(forwardSummary(res, names, mode));
           }}
         />
       )}

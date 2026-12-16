@@ -21,7 +21,7 @@ export function ThreadList({ search, threads, onFilter, total }: ThreadListProps
   // A teacher cannot search by number (the API ignores it), so the box does not offer it.
   const placeholder = showsPhone(options.mode)
     ? t.inbox.searchPlaceholder
-    : t.inbox.teacherSearchPlaceholder;
+    : t.inbox.searchPlaceholderTeacher;
   return (
     <>
       <TableToolbar

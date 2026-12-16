@@ -1,6 +1,6 @@
 import { QueryClient } from '@tanstack/react-query';
 import { describe, expect, it } from 'vitest';
-import { driveBackupKeys, googleKeys, teacherChatKeys, translationKeys } from '@/features/platform/keys';
+import { driveBackupKeys, googleKeys, translationKeys } from '@/features/platform/keys';
 import { CONFIG_QUERY_KEYS } from '@/lib/settings/query-keys';
 
 const staleAfter = async (keys: readonly (readonly unknown[])[], root: readonly unknown[]) => {
@@ -21,7 +21,6 @@ describe('platform keys', () => {
     expect(googleKeys.teacherCalendar('t1')).toEqual(['google', 'teacher-calendar', 't1']);
     expect(translationKeys.list(SEARCH)).toEqual(['translations', SEARCH]);
     expect(driveBackupKeys.backup()).toEqual(['settings', 'integrations', 'storage-backup']);
-    expect(teacherChatKeys.view()).toEqual(['settings', 'teacher-chat']);
   });
 
   it('a student mapping refreshes every student search, and not the teachers', async () => {

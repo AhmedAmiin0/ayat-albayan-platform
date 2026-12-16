@@ -12,6 +12,8 @@ import {
 } from '@/ops/roles/role-grants';
 import { kindHint, roleErrorText } from '@/ops/roles/role-text';
 import type { RoleNotice } from '@/ops/roles/role.schemas';
+import { askDiscard } from '@/ops/roles/discard-alert';
+import { useDiscardGuard } from '@/ops/roles/use-discard-guard';
 import { useRoleWrites } from '@/ops/roles/use-role-writes';
 import type { RoleGrantsProps, RoleGrantsState } from './RoleGrants.types';
 
@@ -27,6 +29,8 @@ export function useRoleGrants({ role }: RoleGrantsProps): RoleGrantsState {
   });
   const kind = roleKind(role);
   const grants = draft ?? role.permissions;
+  const dirty = grantsChanged(grants, role.permissions);
+  useDiscardGuard(dirty, askDiscard);
   const edit = (next: Permission[]) => {
     setNotice(null);
     setDraft(next);
@@ -39,13 +43,15 @@ export function useRoleGrants({ role }: RoleGrantsProps): RoleGrantsState {
     toggle: (key) => edit(toggleGrant(grants, key)),
     toggleArea: (keys) => edit(toggleArea(grants, keys)),
     actions: {
-      dirty: grantsChanged(grants, role.permissions),
-      reset: resetStep(kind, asking),
+      dirty,
       saving: writes.saving,
-      resetting: writes.resetting,
       error: writes.error ? roleErrorText(writes.error) : undefined,
       notice: notice ? t.permissions.page[notice] : undefined,
       onSave: () => writes.save({ id: role.id, permissions: [...grants] }),
+    },
+    reset: {
+      reset: resetStep(kind, asking),
+      resetting: writes.resetting,
       onAskReset: () => setAsking(true),
       onCancelReset: () => setAsking(false),
       onReset: () => writes.reset(role.id),

@@ -18,6 +18,7 @@ const code = (e: unknown) => (e as { getResponse(): { code: string } }).getRespo
 const status = (e: unknown) => (e as { getStatus(): number }).getStatus();
 const SECOND: ChatNumber = { id: 'num-chat-2', purpose: 'chat' };
 const NOTIF: ChatNumber = { id: 'num-notif', purpose: 'notifications' };
+const CHAT_DEFAULT_PIN: ChatNumber = { id: 'num-chat', purpose: 'chat' };
 
 afterEach(() => {
   setNumbersOverlay(null);
@@ -34,14 +35,19 @@ describe('pinnedLine: module mode, the chosen wa_numbers row', () => {
     });
   });
 
-  it('its window closed, even with the default chat number open: held on it', async () => {
+  it('the chat default number, its window closed: held on it (its reopen leaves from it)', async () => {
     moduleMode();
-    const rows = [{ numberId: 'num-chat', line: 'chat' as const, lastInboundAt: hoursAgo(1) }];
-    expect(await pinnedLine(closed, at(SECOND, rows))).toEqual({
+    expect(await pinnedLine(closed, at(CHAT_DEFAULT_PIN))).toEqual({
       line: 'chat',
-      number_id: 'num-chat-2',
+      number_id: 'num-chat',
       error_code: 'awaiting_reply',
     });
+  });
+
+  it('another number, its window closed: null, never held where no reopen can go', async () => {
+    moduleMode();
+    const rows = [{ numberId: 'num-chat', line: 'chat' as const, lastInboundAt: hoursAgo(1) }];
+    expect(await pinnedLine(closed, at(SECOND, rows))).toBeNull();
   });
 
   it('a notifications number: its unstamped history opens its window', async () => {
@@ -72,6 +78,11 @@ describe('pinnedLine: legacy comms, the number’s purpose line', () => {
       line: 'chat',
       error_code: 'awaiting_reply',
     });
+  });
+
+  it('a notifications number after the window: null (the reopen leaves from chat)', async () => {
+    chatOn('kapso');
+    expect(await pinnedLine(closed, at(NOTIF))).toBeNull();
   });
 
   it('a crm line after the window keeps 409 session_closed; no thread is 409 too', async () => {

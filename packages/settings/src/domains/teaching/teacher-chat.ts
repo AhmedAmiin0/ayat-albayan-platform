@@ -1,10 +1,10 @@
 import { z } from 'zod';
 import type { SettingDef } from '../../defs';
+import type { TeacherChatMode, TeacherChatSwitches } from './teacher-chat.types';
 
 /** docs/71 Part 2: the teacher talks to families in the app channel or on WhatsApp. */
 export const TEACHER_CHAT_MODES = ['app', 'whatsapp'] as const;
 export const teacherChatModeSchema = z.enum(TEACHER_CHAT_MODES);
-export type TeacherChatMode = z.infer<typeof teacherChatModeSchema>;
 
 const owned = {
   module: 'teacher_pages', group: 'teachers', ownedBy: 'teacher_chat',
@@ -28,11 +28,6 @@ export const TEACHER_CHAT_KEYS = [
   'teacher_student_chat_mode',
   'teacher_chat_number_id',
 ] as const satisfies readonly (keyof typeof TEACHER_CHAT_SETTINGS)[];
-
-interface TeacherChatSwitches {
-  teacher_chats_enabled: boolean;
-  teacher_student_messages_enabled: boolean;
-}
 
 /** Old phone bundles read these two switches; a mode save writes both (whatsapp: chats on). */
 export const teacherChatSwitches = (mode: TeacherChatMode): TeacherChatSwitches => ({

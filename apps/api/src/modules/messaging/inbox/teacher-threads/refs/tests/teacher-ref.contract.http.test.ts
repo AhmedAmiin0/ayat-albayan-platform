@@ -55,9 +55,9 @@ describe('teacher thread refs: the inbox contract (docs/71 Part 2, R-TCH-03, R-M
     },
   );
 
-  it('the chat is keyed by its ref everywhere; a phone-only name is masked', async () => {
+  it('the chat is keyed by its ref everywhere; a phone-only name is null', async () => {
     const list = (await t.call({ method: 'GET', url: '/threads', token: 'teacher' })).json();
-    expect(list.items[0]).toMatchObject({ phone_e164: refOf(PHONE), display_name: '•••' });
+    expect(list.items[0]).toMatchObject({ phone_e164: refOf(PHONE), display_name: null });
     expect(THREAD_REF_RE.test(list.items[0].phone_e164)).toBe(true);
     const page = (await t.call({ method: 'GET', url: refUrl(PHONE), token: 'teacher' })).json();
     expect(page.messages[0]).toMatchObject({ phone_e164: refOf(PHONE), reply_to_wa_id: null });

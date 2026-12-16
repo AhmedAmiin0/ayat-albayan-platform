@@ -1,36 +1,22 @@
 import { View } from 'react-native';
-import { Button, ErrorLine, InlineConfirm, Note, space, t } from '@ab/mobile-kit';
+import { Button, ErrorLine, Note, t } from '@ab/mobile-kit';
 import type { RoleActionsProps } from './RoleActions.types';
+import { useRoleActions } from './use-role-actions';
 
-/** Save waits for a change; «restore defaults» asks first (docs/07 §9 inline confirm). */
+/** The bar under the grants list: Save stays in reach however far the list scrolls. */
 export function RoleActions(props: RoleActionsProps) {
-  const P = t.permissions.page;
-  const M = t.permissions.mobile;
+  const v = useRoleActions();
   return (
-    <View style={{ gap: space[3], paddingTop: space[4], paddingHorizontal: space[4] }}>
-      {props.dirty ? <Note>{M.unsaved}</Note> : null}
+    <View testID="role-save-bar" style={v.bar}>
+      {props.dirty ? <Note>{t.permissions.mobile.unsaved}</Note> : null}
       {props.notice ? <Note alert>{props.notice}</Note> : null}
       {props.error ? <ErrorLine message={props.error} /> : null}
       <Button
-        label={props.saving ? M.saving : P.save}
+        label={props.saving ? t.permissions.mobile.saving : t.permissions.page.save}
         onPress={props.onSave}
         disabled={!props.dirty}
         busy={props.saving}
       />
-      {props.reset === 'offer' ? (
-        <Button variant="secondary" label={P.reset} onPress={props.onAskReset} />
-      ) : null}
-      {props.reset === 'asking' ? (
-        <InlineConfirm
-          message={P.resetConfirm}
-          confirmLabel={props.resetting ? M.resetting : P.reset}
-          cancelLabel={P.cancel}
-          tone="danger"
-          busy={props.resetting}
-          onConfirm={props.onReset}
-          onCancel={props.onCancelReset}
-        />
-      ) : null}
     </View>
   );
 }

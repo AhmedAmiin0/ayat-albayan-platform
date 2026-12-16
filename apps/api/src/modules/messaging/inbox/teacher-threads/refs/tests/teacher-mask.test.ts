@@ -28,15 +28,50 @@ describe('maskForTeacher: no phone, wamid or wa.me link reaches a teacher (docs/
     });
   });
 
-  it('a name that is only a phone number is masked; a real name stays', () => {
+  it('a nullable name that is only a phone number is null; a real name stays', () => {
     const rows = [
       { display_name: '+966 50 123 4567', guardian_name: '0501234567', sender_name: 'أبرار' },
-      { name: PHONE, lead_name: 'أم 2 ياسمين' },
+      { lead_name: '966501234567', verified_name: PHONE, contact_name: 'أم 2 ياسمين' },
     ];
     expect(maskForTeacher(rows, keys)).toEqual([
-      { display_name: NAME_MASK, guardian_name: NAME_MASK, sender_name: 'أبرار' },
-      { name: NAME_MASK, lead_name: 'أم 2 ياسمين' },
+      { display_name: null, guardian_name: null, sender_name: 'أبرار' },
+      { lead_name: null, verified_name: null, contact_name: 'أم 2 ياسمين' },
     ]);
+  });
+
+  it('a required name field that is only a phone number keeps a string: the mask', () => {
+    const row = { name: PHONE, student_name: 'ياسمين', media_name: '966501234567' };
+    expect(maskForTeacher(row, keys)).toEqual({
+      name: NAME_MASK,
+      student_name: 'ياسمين',
+      media_name: NAME_MASK,
+    });
+  });
+
+  it('message text stays as written, even a phone typed into it', () => {
+    const view = {
+      body: PHONE,
+      last_body: '966501234567',
+      caption: '+966 50 123 4567',
+      reply_to: { body: '0501234567', sender_name: 'أبرار' },
+      template_params: { 1: PHONE, 2: 'أحمد' },
+    };
+    expect(maskForTeacher(view, keys)).toEqual(view);
+  });
+
+  it('id-like fields stay masked inside the payload', () => {
+    const view = { interactive_payload: { from: '966501234567', id: PHONE, list_reply: 'x' } };
+    expect(maskForTeacher(view, keys)).toEqual({
+      interactive_payload: { from: NAME_MASK, id: refs.ref(PHONE), list_reply: 'x' },
+    });
+  });
+
+  it('error_text: every run of 7+ digits (with +, spaces or dashes) becomes the mask', () => {
+    const row = { error_text: 'recipient +966 50-123-4567 failed (131026), wa 966501234567.' };
+    expect(maskForTeacher(row, keys)).toEqual({
+      error_text: 'recipient ••• failed (131026), wa •••.',
+    });
+    expect(maskForTeacher({ error_text: null }, keys)).toEqual({ error_text: null });
   });
 
   it('a bare wa_id (digits only) is masked; ids, dates, numbers and booleans stay', () => {
@@ -54,7 +89,13 @@ describe('maskForTeacher: no phone, wamid or wa.me link reaches a teacher (docs/
   });
 
   it('leaves no value matching a phone, with or without +', () => {
-    const body = { a: PHONE, b: '966501234567', c: 'wamid.X', d: { display_name: '966501234567' } };
+    const body = {
+      a: PHONE,
+      b: '966501234567',
+      c: 'wamid.X',
+      d: { display_name: '966501234567' },
+      error_text: `to ${PHONE}`,
+    };
     const out = JSON.stringify(maskForTeacher(body, keys));
     expect(out).not.toMatch(/\+\d{7,15}/);
     expect(out).not.toContain('966501234567');

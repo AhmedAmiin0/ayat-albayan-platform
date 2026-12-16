@@ -1,5 +1,6 @@
 import { pathKey } from '@ab/client-core';
 import { t, useHolds } from '@ab/mobile-kit';
+import { configEntriesRoutes } from '@ab/settings';
 import type { TeacherChatView } from '@ab/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -10,6 +11,7 @@ import {
   chatDraft,
   lockedFor,
   modeItems,
+  numberGone,
   numberItems,
   teacherChatErrorText,
 } from '@/ops/settings/TeacherChatPanel/teacher-chat-form';
@@ -25,14 +27,16 @@ export function useTeacherChatForm({ view }: TeacherChatFormProps): TeacherChatF
   const save = useMutation({
     mutationFn: teacherChat.save,
     onSuccess: (answer: TeacherChatView) => {
-      client.setQueryData(teacherChatQuery.queryKey, answer);
-      // The mode also sets the teacher page switches that the settings reads carry.
+      client.setQueryData<TeacherChatView>(teacherChatQuery.queryKey, answer);
+      // The mode also sets the teacher page switches that the settings and values reads carry.
       void client.invalidateQueries({ queryKey: pathKey('/settings') });
+      void client.invalidateQueries({ queryKey: [...configEntriesRoutes.list.key.all] });
       setEdit(null);
       setSaved(true);
     },
   });
   const draft = edit ?? chatDraft(view);
+  const picksNumber = draft.mode === 'whatsapp';
   const change = (next: Partial<TeacherChatDraft>) => {
     setSaved(false);
     setEdit({ ...draft, ...next });
@@ -41,7 +45,8 @@ export function useTeacherChatForm({ view }: TeacherChatFormProps): TeacherChatF
     draft,
     modes: lockedFor(modeItems(view.ref_ready), canWrite),
     numbers: lockedFor(numberItems(view.numbers), canWrite),
-    picksNumber: draft.mode === 'whatsapp',
+    picksNumber,
+    staleNote: picksNumber && numberGone(view) ? t.teacherChatAdmin.staleNumber : undefined,
     refNote: view.ref_ready ? undefined : t.teacherChatAdmin.refNotReady,
     canWrite,
     dirty: chatChanged(draft, view),

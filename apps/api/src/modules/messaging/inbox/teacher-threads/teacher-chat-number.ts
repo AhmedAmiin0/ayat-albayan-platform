@@ -1,7 +1,7 @@
 import { id } from '@ab/core';
 import { Injectable } from '@nestjs/common';
 import type { ChatNumber } from '@/modules/messaging/inbox/send/send-line.types';
-import { TeacherChatSettings } from './teacher-chat.settings';
+import { TeacherChatNumberSettings } from './teacher-chat.settings';
 import { TeacherThreadsRepo } from './teacher-threads.repo';
 
 const numberId = id();
@@ -13,7 +13,7 @@ const numberId = id();
 @Injectable()
 export class TeacherChatNumber {
   constructor(
-    private readonly settings: TeacherChatSettings,
+    private readonly settings: TeacherChatNumberSettings,
     private readonly repo: TeacherThreadsRepo,
   ) {}
 
