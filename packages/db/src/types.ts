@@ -2640,6 +2640,56 @@ export type Database = {
           },
         ];
       };
+      lesson_resources: {
+        Row: {
+          created_at: string;
+          deleted_at: string | null;
+          duration_ms: number | null;
+          id: string;
+          kind: string;
+          lesson_id: string;
+          mime: string | null;
+          size_bytes: number | null;
+          storage_path: string | null;
+          title: string;
+          url: string | null;
+        };
+        Insert: {
+          created_at?: string;
+          deleted_at?: string | null;
+          duration_ms?: number | null;
+          id?: string;
+          kind: string;
+          lesson_id: string;
+          mime?: string | null;
+          size_bytes?: number | null;
+          storage_path?: string | null;
+          title: string;
+          url?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          deleted_at?: string | null;
+          duration_ms?: number | null;
+          id?: string;
+          kind?: string;
+          lesson_id?: string;
+          mime?: string | null;
+          size_bytes?: number | null;
+          storage_path?: string | null;
+          title?: string;
+          url?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'lesson_resources_lesson_id_fkey';
+            columns: ['lesson_id'];
+            isOneToOne: false;
+            referencedRelation: 'lessons';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       lesson_students: {
         Row: {
           attendance: Database['public']['Enums']['attendance'] | null;

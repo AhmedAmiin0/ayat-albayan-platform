@@ -1,14 +1,15 @@
+import type { ChannelCard } from './cards';
 import type { ChannelMessageKind } from './channel-media';
-import type { ChannelClosedReason, ChannelSenderRole } from './channel';
+import type { ChannelClosedReason, ChannelMessageSender } from './channel';
 
 // What the student channel's API answers (docs/31 §2). Views are whitelists: names only, never a
 // phone, email or profile id. The apps parse them with channel.schemas.ts.
 
 /**
- * A sender's role as the apps read it: an unknown role (a newer server's) is 'unknown', shown
- * with studentChannel.roles.unknown, never a wrong role.
+ * A sender's role as the apps read it: 'system' for a lesson flow card; an unknown role (a newer
+ * server's) is 'unknown', shown with studentChannel.roles.unknown, never a wrong role.
  */
-export type ChannelSenderLabel = ChannelSenderRole | 'unknown';
+export type ChannelSenderLabel = ChannelMessageSender | 'unknown';
 
 /** A message's file (kind photo, pdf or voice). */
 export interface ChannelAttachmentView {
@@ -59,6 +60,8 @@ export interface ChannelMessageView {
   read_by_all: boolean;
   /** The sender app's id for this send (a resend with the same id returns the stored message). */
   client_id: string | null;
+  /** Kind 'card' only: the lesson flow card; null otherwise or for a card this app cannot read. */
+  card: ChannelCard | null;
 }
 
 /** A thread page: oldest first within the page. */
