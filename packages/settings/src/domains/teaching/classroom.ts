@@ -50,8 +50,8 @@ export const CLASSROOM_SETTINGS = {
     labelKey: 'settings.meetingsInApp', hintKey: 'settings.hints.meetingsInApp',
   },
   /**
-   * ON: the teacher may share a Quran page in our LiveKit room (docs/73); OFF hides the share button
-   * everywhere. Off until a teacher proofreads sample pages.
+   * ON: the teacher may share a Quran page in our LiveKit room (docs/73); OFF hides the share
+   * button everywhere. Off until a teacher proofreads sample pages.
    */
   classroom_mushaf_enabled: {
     module: 'classroom', group: 'classroom', confirm: 'simple', reachesFamilies: true,

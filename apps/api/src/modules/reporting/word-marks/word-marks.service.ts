@@ -1,7 +1,6 @@
 import type { LessonWordMarksList, SaveWordMarksBody, SavedWordMarks } from '@ab/shared';
 import { ForbiddenException, Injectable } from '@nestjs/common';
 import { isAdmin } from '@/common/auth/roles';
-import type { AuthUser } from '@/common/auth/verify-token';
 import { httpError, notFound } from '@/common/http/errors';
 import { TeachersRepo } from '@/modules/people/teachers';
 import { dedupeMarks, mayReadMarks, refusalStatus, saveRefusal } from './word-marks.rules';

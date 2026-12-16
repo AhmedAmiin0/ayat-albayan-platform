@@ -5,8 +5,9 @@ import type { ReadCheck, SaveCheck } from './word-marks.types';
 
 // docs/73 «Saving and the report»: who may save and read a lesson's marks. Pure.
 
-const isLessonTeacher = (c: { teacherId: string | null; lesson: { teacher_id: string } }): boolean =>
-  c.teacherId !== null && c.teacherId === c.lesson.teacher_id;
+/** A login with no teachers row (null) never equals the lesson's teacher id. */
+const isLessonTeacher = (c: Pick<SaveCheck, 'teacherId' | 'lesson'>): boolean =>
+  c.teacherId === c.lesson.teacher_id;
 
 const isOnLesson = (c: SaveCheck): boolean => c.lesson.student_ids.includes(c.studentId);
 

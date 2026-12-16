@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { KEY, LESSON_ID, OTHER_STUDENT, saveBody, STUDENT, wordMarksApp } from '../word-marks.fakes';
+import { KEY, LESSON_ID, OTHER_STUDENT, saveBody, STUDENT, wordMarksApp } from '@/modules/reporting/word-marks/word-marks.fakes';
 
 type App = Awaited<ReturnType<typeof wordMarksApp>>;
 

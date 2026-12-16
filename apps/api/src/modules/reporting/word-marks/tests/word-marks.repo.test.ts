@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { fakeDb } from '@/common/db/testing/fake-db';
-import { KEY, LESSON_ID, STUDENT, TEACHER_ID } from '../word-marks.fakes';
-import { WordMarksRepo } from '../word-marks.repo';
+import { KEY, LESSON_ID, STUDENT, TEACHER_ID } from '@/modules/reporting/word-marks/word-marks.fakes';
+import { WordMarksRepo } from '@/modules/reporting/word-marks/word-marks.repo';
 
 const MARKS = [{ word: '2:255:1', kind: 'mistake' as const }];
 

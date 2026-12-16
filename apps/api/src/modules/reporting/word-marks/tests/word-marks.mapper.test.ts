@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { toSaved, toWordMarksList } from '../word-marks.mapper';
-import { STUDENT } from '../word-marks.fakes';
+import { toSaved, toWordMarksList } from '@/modules/reporting/word-marks/word-marks.mapper';
+import { STUDENT } from '@/modules/reporting/word-marks/word-marks.fakes';
 
 describe('word marks mapper', () => {
   it('lists stored rows as the report form reads them', () => {

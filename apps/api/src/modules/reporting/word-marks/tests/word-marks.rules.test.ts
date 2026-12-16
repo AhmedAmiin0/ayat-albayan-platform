@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { dedupeMarks, mayReadMarks, refusalStatus, saveRefusal } from '../word-marks.rules';
-import { LESSON, OTHER_STUDENT, STUDENT, TEACHER_ID } from '../word-marks.fakes';
+import { dedupeMarks, mayReadMarks, refusalStatus, saveRefusal } from '@/modules/reporting/word-marks/word-marks.rules';
+import { LESSON, OTHER_STUDENT, STUDENT, TEACHER_ID } from '@/modules/reporting/word-marks/word-marks.fakes';
 
 const check = (over: { teacherId?: string | null; studentId?: string } = {}) => ({
   lesson: LESSON,

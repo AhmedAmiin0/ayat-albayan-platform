@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { LESSON_ID, STUDENT, wordMarksApp } from '../word-marks.fakes';
+import { LESSON_ID, STUDENT, wordMarksApp } from '@/modules/reporting/word-marks/word-marks.fakes';
 
 type App = Awaited<ReturnType<typeof wordMarksApp>>;
 
@@ -30,6 +30,7 @@ describe('GET /lessons/:id/word-marks', () => {
 
   it('an unknown lesson is 404', async () => {
     t.repo.lessonOf.mockResolvedValueOnce(null);
-    expect((await t.call({ method: 'GET', who: 'teacher' })).statusCode).toBe(404);
+    const res = await t.call({ method: 'GET', who: 'teacher' });
+    expect([res.statusCode, res.json().code]).toEqual([404, 'lesson_not_found']);
   });
 });

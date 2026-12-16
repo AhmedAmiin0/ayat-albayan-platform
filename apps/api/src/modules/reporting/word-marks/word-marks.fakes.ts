@@ -38,9 +38,8 @@ export function fakes() {
     save: vi.fn(async () => ({ saved: 1, replayed: false })),
     list: vi.fn(async () => ({ marks: [{ student_id: STUDENT, word: '1:1:1', kind: 'note' as const }] })),
   };
-  const teachers = {
-    idByProfile: vi.fn(async (id: string) => (id === 'te-1' ? TEACHER_ID : id === 'te-2' ? 'x' : null)),
-  };
+  const rows: Record<string, string> = { 'te-1': TEACHER_ID, 'te-2': 'another-teacher' };
+  const teachers = { idByProfile: vi.fn(async (id: string) => rows[id] ?? null) };
   return { repo, teachers };
 }
 
