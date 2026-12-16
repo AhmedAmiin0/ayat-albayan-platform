@@ -1,4 +1,8 @@
+import { teacherJoinRoutes, type TeacherJoinTarget } from '@ab/shared';
 import { Controller, Ip, Req, Res } from '@nestjs/common';
+import { CurrentUser } from '@/common/auth/decorators';
+import type { AuthUser } from '@/common/auth/verify-token';
+import { notFound } from '@/common/http/errors';
 import { Route, RouteInput, type RouteInputOf } from '@/common/http/route';
 import { answerLink, lessonLinkRoutes as routes, type LinkReply } from './http';
 import { TeacherJoin } from './join.service';
@@ -42,6 +46,26 @@ export class TeacherMeetController {
   ): Promise<string> {
     await this.limit.check('meet', { ip, link: params.token });
     return answerLink(res, await this.join.meet(params.token, new Date()));
+  }
+}
+
+/**
+ * The staff app opened with a join link: where the lesson is held, for the teacher the token names
+ * only. Unknown, expired, foreign and gone are one 404, so the answer tells nothing more.
+ */
+@Controller()
+export class TeacherJoinLinkController {
+  constructor(private readonly join: TeacherJoin) {}
+
+  @Route(teacherJoinRoutes.target)
+  async target(
+    @RouteInput() { params }: RouteInputOf<typeof teacherJoinRoutes.target>,
+    @CurrentUser() user: AuthUser,
+  ): Promise<TeacherJoinTarget> {
+    const input = { token: params.token, profileId: user.id };
+    const target = await this.join.forTeacher(input, new Date());
+    if (!target) throw notFound('join_link_not_found');
+    return target;
   }
 }
 

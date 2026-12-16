@@ -19,6 +19,7 @@ export function numberView(patch: Partial<NumberView> = {}): NumberView {
     phone_number_id: '1000000001',
     waba_id: '2000000001',
     app_id: null,
+    meta_app_id: null,
     display_phone_e164: '+15550001111',
     enabled: true,
     is_default: true,

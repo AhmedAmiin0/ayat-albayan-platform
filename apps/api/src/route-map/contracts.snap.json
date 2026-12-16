@@ -98,6 +98,107 @@
    ]
   }
  },
+ "DELETE /admin/meta-apps/:id": {
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    }
+   },
+   "required": [
+    "id"
+   ]
+  },
+  "response": "empty"
+ },
+ "DELETE /admin/meta-apps/:id/secrets/:name": {
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    },
+    "name": {
+     "type": "string",
+     "enum": [
+      "app_secret",
+      "verify_token",
+      "access_token"
+     ]
+    }
+   },
+   "required": [
+    "id",
+    "name"
+   ]
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    },
+    "label": {
+     "type": "string"
+    },
+    "business_id": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "app_id": {
+     "type": "string"
+    },
+    "api_version": {
+     "type": "string"
+    },
+    "enabled": {
+     "type": "boolean"
+    },
+    "updated_at": {
+     "type": "string"
+    },
+    "has_app_secret": {
+     "type": "boolean"
+    },
+    "has_verify_token": {
+     "type": "boolean"
+    },
+    "has_access_token": {
+     "type": "boolean"
+    },
+    "linked_numbers": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 9007199254740991
+    }
+   },
+   "required": [
+    "id",
+    "label",
+    "business_id",
+    "app_id",
+    "api_version",
+    "enabled",
+    "updated_at",
+    "has_app_secret",
+    "has_verify_token",
+    "has_access_token",
+    "linked_numbers"
+   ]
+  }
+ },
  "DELETE /admin/numbers/:id": {
   "params": {
    "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -178,6 +279,12 @@
      ]
     },
     "app_id": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "meta_app_id": {
      "type": [
       "string",
       "null"
@@ -663,6 +770,7 @@
     "phone_number_id",
     "waba_id",
     "app_id",
+    "meta_app_id",
     "display_phone_e164",
     "enabled",
     "is_default",
@@ -2191,6 +2299,60 @@
    ]
   }
  },
+ "GET /.well-known/assetlinks.json": {
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "minItems": 1,
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "relation": {
+      "type": "array",
+      "prefixItems": [
+       {
+        "type": "string",
+        "const": "delegate_permission/common.handle_all_urls"
+       }
+      ],
+      "items": false,
+      "minItems": 1,
+      "maxItems": 1
+     },
+     "target": {
+      "type": "object",
+      "properties": {
+       "namespace": {
+        "type": "string",
+        "const": "android_app"
+       },
+       "package_name": {
+        "type": "string",
+        "minLength": 1
+       },
+       "sha256_cert_fingerprints": {
+        "minItems": 1,
+        "type": "array",
+        "items": {
+         "type": "string",
+         "pattern": "^([0-9A-F]{2}:){31}[0-9A-F]{2}$"
+        }
+       }
+      },
+      "required": [
+       "namespace",
+       "package_name",
+       "sha256_cert_fingerprints"
+      ]
+     }
+    },
+    "required": [
+     "relation",
+     "target"
+    ]
+   }
+  }
+ },
  "GET /activity": {
   "query": {
    "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -3480,6 +3642,70 @@
    ]
   }
  },
+ "GET /admin/meta-apps": {
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+     },
+     "label": {
+      "type": "string"
+     },
+     "business_id": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "app_id": {
+      "type": "string"
+     },
+     "api_version": {
+      "type": "string"
+     },
+     "enabled": {
+      "type": "boolean"
+     },
+     "updated_at": {
+      "type": "string"
+     },
+     "has_app_secret": {
+      "type": "boolean"
+     },
+     "has_verify_token": {
+      "type": "boolean"
+     },
+     "has_access_token": {
+      "type": "boolean"
+     },
+     "linked_numbers": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+     }
+    },
+    "required": [
+     "id",
+     "label",
+     "business_id",
+     "app_id",
+     "api_version",
+     "enabled",
+     "updated_at",
+     "has_app_secret",
+     "has_verify_token",
+     "has_access_token",
+     "linked_numbers"
+    ]
+   }
+  }
+ },
  "GET /admin/notifications": {
   "response": {
    "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -4061,6 +4287,12 @@
        "null"
       ]
      },
+     "meta_app_id": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
      "display_phone_e164": {
       "type": [
        "string",
@@ -4541,6 +4773,7 @@
      "phone_number_id",
      "waba_id",
      "app_id",
+     "meta_app_id",
      "display_phone_e164",
      "enabled",
      "is_default",
@@ -36158,6 +36391,73 @@
    ]
   }
  },
+ "GET /teacher/join-links/:token": {
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "token": {
+     "type": "string",
+     "minLength": 10,
+     "maxLength": 100,
+     "pattern": "^[\\w-]+\\.[\\w-]+$"
+    }
+   },
+   "required": [
+    "token"
+   ]
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "oneOf": [
+    {
+     "type": "object",
+     "properties": {
+      "where": {
+       "type": "string",
+       "const": "classroom"
+      },
+      "lesson_id": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      },
+      "url": {
+       "type": "null"
+      }
+     },
+     "required": [
+      "where",
+      "lesson_id",
+      "url"
+     ]
+    },
+    {
+     "type": "object",
+     "properties": {
+      "where": {
+       "type": "string",
+       "const": "external"
+      },
+      "lesson_id": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      },
+      "url": {
+       "type": "string",
+       "format": "uri"
+      }
+     },
+     "required": [
+      "where",
+      "lesson_id",
+      "url"
+     ]
+    }
+   ]
+  }
+ },
  "GET /teachers": {
   "query": {
    "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -44673,6 +44973,114 @@
    ]
   }
  },
+ "PATCH /admin/meta-apps/:id": {
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    }
+   },
+   "required": [
+    "id"
+   ]
+  },
+  "body": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "label": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60
+    },
+    "business_id": {
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9_-]{1,64}$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "app_id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_-]{1,64}$"
+    },
+    "api_version": {
+     "type": "string",
+     "pattern": "^v\\d{2}\\.\\d$"
+    },
+    "enabled": {
+     "type": "boolean"
+    }
+   }
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    },
+    "label": {
+     "type": "string"
+    },
+    "business_id": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "app_id": {
+     "type": "string"
+    },
+    "api_version": {
+     "type": "string"
+    },
+    "enabled": {
+     "type": "boolean"
+    },
+    "updated_at": {
+     "type": "string"
+    },
+    "has_app_secret": {
+     "type": "boolean"
+    },
+    "has_verify_token": {
+     "type": "boolean"
+    },
+    "has_access_token": {
+     "type": "boolean"
+    },
+    "linked_numbers": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 9007199254740991
+    }
+   },
+   "required": [
+    "id",
+    "label",
+    "business_id",
+    "app_id",
+    "api_version",
+    "enabled",
+    "updated_at",
+    "has_app_secret",
+    "has_verify_token",
+    "has_access_token",
+    "linked_numbers"
+   ]
+  }
+ },
  "PATCH /admin/notifications/:key": {
   "params": {
    "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -45249,6 +45657,18 @@
       }
      ]
     },
+    "meta_app_id": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
     "enabled": {
      "type": "boolean"
     },
@@ -45316,6 +45736,12 @@
      ]
     },
     "app_id": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "meta_app_id": {
      "type": [
       "string",
       "null"
@@ -45801,6 +46227,7 @@
     "phone_number_id",
     "waba_id",
     "app_id",
+    "meta_app_id",
     "display_phone_e164",
     "enabled",
     "is_default",
@@ -55374,6 +55801,217 @@
    ]
   }
  },
+ "POST /admin/meta-apps": {
+  "body": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "label": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60
+    },
+    "business_id": {
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9_-]{1,64}$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "app_id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_-]{1,64}$"
+    },
+    "api_version": {
+     "type": "string",
+     "pattern": "^v\\d{2}\\.\\d$"
+    },
+    "enabled": {
+     "default": true,
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "label",
+    "app_id",
+    "api_version"
+   ]
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    },
+    "label": {
+     "type": "string"
+    },
+    "business_id": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "app_id": {
+     "type": "string"
+    },
+    "api_version": {
+     "type": "string"
+    },
+    "enabled": {
+     "type": "boolean"
+    },
+    "updated_at": {
+     "type": "string"
+    },
+    "has_app_secret": {
+     "type": "boolean"
+    },
+    "has_verify_token": {
+     "type": "boolean"
+    },
+    "has_access_token": {
+     "type": "boolean"
+    },
+    "linked_numbers": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 9007199254740991
+    }
+   },
+   "required": [
+    "id",
+    "label",
+    "business_id",
+    "app_id",
+    "api_version",
+    "enabled",
+    "updated_at",
+    "has_app_secret",
+    "has_verify_token",
+    "has_access_token",
+    "linked_numbers"
+   ]
+  }
+ },
+ "POST /admin/meta-apps/:id/check": {
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    }
+   },
+   "required": [
+    "id"
+   ]
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "server_now": {
+     "type": "string"
+    },
+    "token": {
+     "anyOf": [
+      {
+       "type": "object",
+       "properties": {
+        "valid": {
+         "type": "boolean"
+        },
+        "type": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "expires_at": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "scopes": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        }
+       },
+       "required": [
+        "valid",
+        "type",
+        "expires_at",
+        "scopes"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "numbers": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+       },
+       "label": {
+        "type": "string"
+       },
+       "enabled": {
+        "type": "boolean"
+       },
+       "ok": {
+        "type": "boolean"
+       },
+       "status": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "quality_rating": {
+        "type": [
+         "string",
+         "null"
+        ]
+       }
+      },
+      "required": [
+       "id",
+       "label",
+       "enabled",
+       "ok",
+       "status",
+       "quality_rating"
+      ]
+     }
+    }
+   },
+   "required": [
+    "server_now",
+    "token",
+    "numbers"
+   ]
+  }
+ },
  "POST /admin/numbers": {
   "body": {
    "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -55422,6 +56060,18 @@
       {
        "type": "string",
        "pattern": "^[A-Za-z0-9_-]{1,64}$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "meta_app_id": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
       },
       {
        "type": "null"
@@ -55493,6 +56143,12 @@
      ]
     },
     "app_id": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "meta_app_id": {
      "type": [
       "string",
       "null"
@@ -55978,6 +56634,7 @@
     "phone_number_id",
     "waba_id",
     "app_id",
+    "meta_app_id",
     "display_phone_e164",
     "enabled",
     "is_default",
@@ -102585,6 +103242,104 @@
    ]
   }
  },
+ "PUT /admin/meta-apps/:id/secrets/:name": {
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    },
+    "name": {
+     "type": "string",
+     "enum": [
+      "app_secret",
+      "verify_token",
+      "access_token"
+     ]
+    }
+   },
+   "required": [
+    "id",
+    "name"
+   ]
+  },
+  "body": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "value": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 4096
+    }
+   },
+   "required": [
+    "value"
+   ]
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    },
+    "label": {
+     "type": "string"
+    },
+    "business_id": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "app_id": {
+     "type": "string"
+    },
+    "api_version": {
+     "type": "string"
+    },
+    "enabled": {
+     "type": "boolean"
+    },
+    "updated_at": {
+     "type": "string"
+    },
+    "has_app_secret": {
+     "type": "boolean"
+    },
+    "has_verify_token": {
+     "type": "boolean"
+    },
+    "has_access_token": {
+     "type": "boolean"
+    },
+    "linked_numbers": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 9007199254740991
+    }
+   },
+   "required": [
+    "id",
+    "label",
+    "business_id",
+    "app_id",
+    "api_version",
+    "enabled",
+    "updated_at",
+    "has_app_secret",
+    "has_verify_token",
+    "has_access_token",
+    "linked_numbers"
+   ]
+  }
+ },
  "PUT /admin/numbers/:id/evolution/config": {
   "params": {
    "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -102971,6 +103726,12 @@
      ]
     },
     "app_id": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "meta_app_id": {
      "type": [
       "string",
       "null"
@@ -103456,6 +104217,7 @@
     "phone_number_id",
     "waba_id",
     "app_id",
+    "meta_app_id",
     "display_phone_e164",
     "enabled",
     "is_default",

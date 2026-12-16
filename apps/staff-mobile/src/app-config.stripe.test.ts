@@ -123,7 +123,13 @@ test('the stripe-test variant has no googleServicesFile (no FCM push); the rest 
   const android = configFor('stripetest').android ?? {};
   expect('googleServicesFile' in android).toBe(false);
   expect(normal.android?.googleServicesFile).toBe(FCM_FILE());
-  const { googleServicesFile, ...rest } = normal.android ?? {};
+  const { googleServicesFile, intentFilters, ...rest } = normal.android ?? {};
   expect(googleServicesFile).toBeDefined();
+  expect(intentFilters).toBeDefined();
   expect(android).toStrictEqual({ ...rest, package: `${app.expo.android.package}.stripetest` });
+});
+
+test('the stripe-test variant claims no app links: assetlinks.json does not name its package', () => {
+  expect(configFor(undefined).android?.intentFilters).toEqual(app.expo.android.intentFilters);
+  expect('intentFilters' in (configFor('stripetest').android ?? {})).toBe(false);
 });

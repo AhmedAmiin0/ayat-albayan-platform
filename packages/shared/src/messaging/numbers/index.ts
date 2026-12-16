@@ -7,3 +7,4 @@ export * from './evolution-sync';
 export * from './crm-webhook';
 export * from './communications';
 export * from './admin';
+export * from './meta-apps';

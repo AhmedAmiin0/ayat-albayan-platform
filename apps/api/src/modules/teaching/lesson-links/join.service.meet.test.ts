@@ -28,6 +28,7 @@ function setup(lesson: JoinLesson | null) {
     repo as unknown as LessonLinksRepo,
     settings as unknown as LessonLinksSettings,
     { secret: SECRET },
+    { idByProfile: vi.fn(async () => null) },
   );
   return { join, repo };
 }
