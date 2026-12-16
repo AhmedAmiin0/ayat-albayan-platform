@@ -31,4 +31,13 @@ describe('the guardian watches the shared page', () => {
     expect(word('1:2:3').dataset.mark).toBe('mistake');
     expect(screen.getByRole('list', { name: t.mushaf.watch.legend })).toBeTruthy();
   });
+
+  it('names a word off the page on screen by its surah and verse, never by its key', async () => {
+    const { fromLead } = openStage({ me: GUARDIAN });
+    await drawn();
+    fromLead({ t: 'mark', w: '2:255:3', k: 'note' });
+    expect(screen.getByTestId('mushaf-watch-status').textContent).toBe(
+      'علّمت المعلمة «البقرة ٢٥٥» تنبيهًا',
+    );
+  });
 });

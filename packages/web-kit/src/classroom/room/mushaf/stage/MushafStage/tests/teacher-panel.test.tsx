@@ -35,6 +35,8 @@ describe('the teacher panel', () => {
     fireEvent.click(save());
     expect(await screen.findByText(t.mushaf.marks.saved)).toBeTruthy();
     expect(onSaveMarks).toHaveBeenCalledWith([{ word: '1:1:2', kind: 'mistake', ayah: '1:1' }]);
+    fireEvent.click(word('1:1:3'));
+    expect(screen.queryByText(t.mushaf.marks.saved)).toBeNull();
   });
 
   it('says when the save failed, so the teacher can try again', async () => {

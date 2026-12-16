@@ -23,6 +23,13 @@ function rowOf(mark: MarkedWord, page: MushafPage | undefined): MarkRow {
 
 const NOTE = { idle: '', pending: M.saving, success: M.saved, error: M.failed } as const;
 
+const signature = (marks: readonly MarkedWord[] | undefined): string =>
+  (marks ?? []).map((m) => `${m.word}=${m.kind}`).join(',');
+
+/** «Saved» only while the list is still what was saved; a newer mark needs another save. */
+const noteOf = (status: keyof typeof NOTE, fresh: boolean): string =>
+  status === 'success' && !fresh ? '' : NOTE[status];
+
 /** The lesson's marks in mushaf order and, for the lesson teacher, the save to the report. */
 export function useMarksList({ room, page }: MarksListProps) {
   const marks = useMushafMarks(room.mushaf);
@@ -34,7 +41,7 @@ export function useMarksList({ room, page }: MarksListProps) {
     rows: marks.map((m) => rowOf(m, page)),
     canSave: onSaveMarks !== null,
     saveDisabled: marks.length === 0 || save.isPending,
-    note: NOTE[save.status],
+    note: noteOf(save.status, signature(save.variables) === signature(marks)),
     save: () => save.mutate(marks),
   };
 }
