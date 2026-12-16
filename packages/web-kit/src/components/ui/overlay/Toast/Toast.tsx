@@ -1,38 +1,27 @@
-import { useEffect, useState } from 'react';
 import { cn } from '@ab/web-kit/lib/utils';
 import { NuqtaGlyph } from '@ab/web-kit/components/ui/display/nuqta-glyph';
-
-export interface ToastProps {
-  /** Same verb as the action. */
-  message: string;
-  /** Called after `duration` ms (paused while hovered) or never when omitted. */
-  onDismiss?: () => void;
-  action?: { label: string; onClick: () => void };
-  tone?: 'info' | 'error';
-  duration?: number;
-  /** Placement tweaks, e.g. `bottom-24` above a pinned bar. */
-  className?: string;
-}
+import type { ToastProps } from './Toast.types';
+import { useToast } from './use-toast';
 
 /**
  * docs/07 §10 toast: role=status at the bottom inline-end. Info uses the inverse tokens with an
  * inverse-gold filled nuqta; error is danger-soft with a struck glyph and a lapis action.
  * Mount it only while there is something to say (one role=status on screen).
  */
-export function Toast({ message, onDismiss, action, tone = 'info', duration = 5000, className }: ToastProps) {
-  const [hovered, setHovered] = useState(false);
-  useEffect(() => {
-    if (!onDismiss || hovered) return;
-    const id = setTimeout(onDismiss, duration);
-    return () => clearTimeout(id);
-  }, [onDismiss, hovered, duration]);
-
-  const error = tone === 'error';
+export function Toast({
+  message,
+  onDismiss,
+  action,
+  tone = 'info',
+  duration = 5000,
+  className,
+}: ToastProps) {
+  const { error, onMouseEnter, onMouseLeave } = useToast({ onDismiss, tone, duration });
   return (
     <div
       role="status"
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
+      onMouseEnter={onMouseEnter}
+      onMouseLeave={onMouseLeave}
       className={cn(
         'fixed bottom-4 end-4 z-50 flex max-w-[min(460px,calc(100vw-2rem))] animate-toast-in items-center gap-3 rounded-lg py-2.5 ps-3.5 pe-2.5 text-sm',
         error
