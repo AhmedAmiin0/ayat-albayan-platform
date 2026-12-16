@@ -53,5 +53,5 @@ test('groups: every chip has a name and keys; owned groups come last', () => {
     expect(groupLabel(id)).not.toBe(id);
     expect(groupKeys(id).length).toBeGreaterThan(0);
   }
-  expect(GROUP_IDS.slice(-2)).toEqual(['notifications', 'sending']);
+  expect(GROUP_IDS.slice(-3)).toEqual(['notifications', 'sending', 'teacher_chat']);
 });
