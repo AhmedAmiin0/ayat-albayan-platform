@@ -60,8 +60,8 @@ describe('TeacherAlert with teacher_lesson_v3', () => {
 
   it('platform calls as the default: {{6}} is our classroom, then the Meet link as the backup', async () => {
     const { queries } = await run({ v3: true, approved: false, auto: true });
-    const [row] = queries.queue.mock.calls[0]?.[0] as { template_params: object }[];
-    expect(row?.template_params).toMatchObject({
+    const rows = (queries.queue.mock.calls[0]?.[0] ?? []) as readonly { template_params: object }[];
+    expect(rows[0]?.template_params).toMatchObject({
       '6': 'https://app.example/classroom/L1 · الرابط الاحتياطي: https://meet.google.com/abc-defg-hij',
       buttons: ['join-L1', 'L1'],
     });
