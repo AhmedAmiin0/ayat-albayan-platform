@@ -1,5 +1,4 @@
 // Test fixtures and HTTP harness for the student channel (test-only, excluded from the build).
-import type { Type } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { vi } from 'vitest';
 import { messagingRoot } from '@/common/infra/test-root';
@@ -57,7 +56,8 @@ export const messageRow = (over: Partial<ChannelMessageRow> = {}): ChannelMessag
   ...over,
 });
 
-export async function channelApp(extra: { feature?: Type; overrides?: [unknown, unknown][] } = {}) {
+/** `overrides`: another feature's faked providers (its module sits on the channel's). */
+export async function channelApp(extra: { overrides?: [unknown, unknown][] } = {}) {
   // The student's current teacher is t1 (p-t1); t2 taught them before and no longer does.
   const queries = {
     channelOf: vi.fn(async () => CH),
@@ -134,10 +134,9 @@ export async function channelApp(extra: { feature?: Type; overrides?: [unknown, 
     [ChannelBellRepo, extras.bell], [StorageService, extras.storage], [ChannelSeatRepo, seats.repo],
     ...(extra.overrides ?? []),
   ];
-  const features = extra.feature ? [extra.feature] : [];
   const builder = overrides.reduce(
     (b, [token, value]) => b.overrideProvider(token).useValue(value),
-    Test.createTestingModule({ imports: [messagingRoot(StudentChannelsModule, ...features)] }),
+    Test.createTestingModule({ imports: [messagingRoot(StudentChannelsModule)] }),
   );
   const app = await bootWith(builder, USERS);
   const call = (method: 'GET' | 'POST' | 'DELETE', url: string, who: Who) =>

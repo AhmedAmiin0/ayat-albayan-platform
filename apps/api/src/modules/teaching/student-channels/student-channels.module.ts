@@ -2,16 +2,14 @@ import { Module } from '@nestjs/common';
 import { PortalModule } from '@/modules/people/portal';
 import { PresenceModule } from '@/modules/people/presence';
 import { TeachersModule } from '@/modules/people/teachers';
-import { AccessDeps, ChannelAccess } from './channel-access';
 import { CHANNEL_CONTROLLERS } from './controllers/channel.controllers';
 import { ChannelEditsRepo } from './channel-edits.repo';
 import { ChannelEdits, ChannelEditsAfter } from './channel-edits.service';
 import { ChannelNotify } from './channel-notify';
-import { ChannelPeopleRepo } from './channel-people.repo';
-import { ChannelRepo } from './channel.repo';
 import { ChannelService, TeacherChannelList } from './channel.service';
-import { FamilyChatSettings, TeacherChatSettings } from './family-chat.settings';
-import { ChannelMedia } from './media/channel-media.service';
+import { ChannelCoreModule } from './channel-core.module';
+import { TeacherChatSettings } from './family-chat.settings';
+import { ChannelMediaTabsModule } from './media-tabs';
 import { ChannelBell } from './notify/channel-bell';
 import { ChannelBellRepo } from './notify/channel-bell.repo';
 import { ChannelMembers } from './reads/channel-members';
@@ -32,22 +30,22 @@ import { ChannelViews } from './views/channel-views.service';
  * ChannelEdits.
  */
 @Module({
-  imports: [PortalModule, PresenceModule, TeachersModule],
+  imports: [
+    ChannelCoreModule,
+    ChannelMediaTabsModule,
+    PortalModule,
+    PresenceModule,
+    TeachersModule,
+  ],
   controllers: CHANNEL_CONTROLLERS,
   providers: [
-    FamilyChatSettings,
     TeacherChatSettings,
-    ChannelRepo,
-    ChannelPeopleRepo,
-    AccessDeps,
-    ChannelAccess,
     ChannelNotify,
     ChannelService,
     TeacherChannelList,
     ChannelEditsRepo,
     ChannelEdits,
     ChannelEditsAfter,
-    ChannelMedia,
     ChannelBellRepo,
     ChannelBell,
     ChannelMembers,
@@ -60,6 +58,5 @@ import { ChannelViews } from './views/channel-views.service';
     ChannelSeatRepo,
     ChannelSeatService,
   ],
-  exports: [ChannelAccess, ChannelMedia, ChannelRepo],
 })
 export class StudentChannelsModule {}
