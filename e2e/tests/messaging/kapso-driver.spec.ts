@@ -6,6 +6,7 @@ import { kapsoInbound, stubRequests, switchNotifications } from '../../support/m
 import { clearQueue } from '../../support/messaging/message-queue';
 import { freshDigits, messagesFor } from '../../support/core/messages';
 import {
+  messagesWithLine,
   NOTIF_PN,
   profileIdOf,
   queueTemplate,
@@ -17,8 +18,8 @@ import { setMessaging, stubReset } from '../../support/core/wa-stub';
 // The kapso driver end to end (docs/19): with the notifications line switched to kapso, an inbound
 // arrives through POST /webhooks/kapso (Kapso-signed raw Meta payload) and shows in the inbox, and
 // what leaves goes through the stub's Kapso prefix with X-API-Key, never a bearer: on a single line
-// a staff reply and a file (docs/21 D2); with a chat line the reply is refused (chat first) and a
-// template goes instead. A bad
+// a staff reply and a file (docs/21 D2); with a chat line the reply is held on the chat line (chat
+// first, never from notifications) and a template goes instead. A bad
 // signature is 401 and stores nothing. Provider meta is ALWAYS restored, so other specs are unaffected.
 // Messaging opens only AFTER the switch and closes BEFORE the switch back: a row an earlier spec left
 // queued can then only leave through Kapso, never through Meta inside this spec's window.
@@ -108,16 +109,19 @@ async function replyAndFile(admin: Page, at: Contact): Promise<void> {
 }
 
 /**
- * Two lines (chat first, docs/23c decision 6): the reply never leaves from the notifications
- * number; a template (it keeps its line) still goes through Kapso with X-API-Key.
+ * Two lines (chat first, docs/23c decision 6): the reply is held on the chat line until the family
+ * answers, never sent from the notifications number; a template (it keeps its line) still goes
+ * through Kapso with X-API-Key.
  */
 async function chatFirstThenTemplate(admin: Page, at: Contact): Promise<void> {
   await openThread(admin, at.name);
   await admin.getByRole('textbox', { name: ar.inbox.composer.messageLabel }).fill('وعليكم السلام');
   await admin.getByRole('button', { name: ar.inbox.composer.send, exact: true }).click();
-  await expect(admin.getByText(ar.inbox.error.session_closed).first()).toBeVisible({
-    timeout: 20_000,
-  });
+  const outbound = async () =>
+    (await messagesWithLine(`+${at.digits}`)).filter((m) => m.direction === 'outbound');
+  await expect.poll(outbound, WAIT).toEqual([
+    expect.objectContaining({ body: 'وعليكم السلام', line: 'chat', status: 'queued' }),
+  ]);
   await queueTemplate({ phone: `+${at.digits}`, createdBy: await profileIdOf('admin') });
   const mine = async () => (await sentVia(NOTIF_PN)).filter((m) => m.to === at.digits);
   await expect.poll(async () => (await mine()).map((m) => [m.type, m.via]), WAIT).toEqual([

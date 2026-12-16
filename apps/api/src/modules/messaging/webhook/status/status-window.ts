@@ -1,8 +1,7 @@
-import type { TablesUpdate } from '@ab/db';
 import { isWaLine } from '@ab/catalog';
 import { AWAITING_REPLY, isWaWindowClosed } from '@ab/shared';
 import { holdable } from '@/modules/messaging/whatsapp';
-import type { OutboundRow } from '@/modules/messaging/webhook/shared/webhook.repo';
+import type { OutboundRow, StatusMove } from '@/modules/messaging/webhook/shared/webhook.repo';
 import type { StatusEvent } from '@/modules/messaging/webhook/webhook.events';
 
 // Meta may accept a staff text and fail it later with 131047 (the 24 h window was closed). It
@@ -36,7 +35,7 @@ const heldOnRefusal = (row: Row, e: StatusEvent): boolean =>
  * The hold's mark, or null when the row is not such a text. expires_at is cleared because the
  * hold reads a deadline as «expire now»; it sets it again from when the text was written.
  */
-export function windowPatch(row: Row, e: StatusEvent): TablesUpdate<'messages'> | null {
+export function windowPatch(row: Row, e: StatusEvent): StatusMove['patch'] | null {
   if (!heldOnRefusal(row, e)) return null;
   return {
     status: 'queued',
