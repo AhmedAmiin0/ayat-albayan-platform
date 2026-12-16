@@ -4006,11 +4006,6 @@
       "count": 1
     }
   },
-  "src/modules/messaging/whatsapp/messages/messages.service.ts": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
   "src/modules/messaging/whatsapp/messages/receipts/receipt-candidates.ts": {
     "complexity": {
       "count": 1
@@ -4167,9 +4162,6 @@
     }
   },
   "src/modules/messaging/whatsapp/sender/send-stale.ts": {
-    "complexity": {
-      "count": 1
-    },
     "stylistic/max-len": {
       "count": 4
     },

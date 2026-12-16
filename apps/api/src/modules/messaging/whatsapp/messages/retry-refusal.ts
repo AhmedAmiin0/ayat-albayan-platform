@@ -24,7 +24,7 @@ export type RetryRow = Pick<MessageRow, RetryColumns> & {
   lead?: StaleLead | null;
 };
 
-export interface RetryContext {
+interface RetryContext {
   automaticOn: boolean;
   /** Server time of the retry. */
   now: Date;
