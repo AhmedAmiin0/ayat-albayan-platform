@@ -1,4 +1,9 @@
-import { CHANNEL_MEDIA_MAX_BYTES, CHANNEL_MEDIA_MIMES } from '@ab/shared';
+import {
+  CHANNEL_MEDIA_MAX_BYTES,
+  CHANNEL_MEDIA_MIMES,
+  LESSON_RESOURCE_MAX_BYTES,
+  LESSON_RESOURCE_MIMES,
+} from '@ab/shared';
 import type { Bucket } from '@/common/storage/storage.paths';
 import type { ObjectInfo } from './object-store';
 
@@ -39,6 +44,8 @@ export const BUCKET_RULES: Record<Bucket, BucketRule> = {
   avatars: { maxBytes: 2 * MiB, mimes: ['image/jpeg', 'image/png', 'image/webp'] },
   /** The student chat's files (migration 20261117090300); the API checks each type's own cap. */
   'channel-media': { maxBytes: CHANNEL_MEDIA_MAX_BYTES, mimes: CHANNEL_MEDIA_MIMES },
+  /** A lesson's files and voice notes (migration 20261218000300); the API checks each cap. */
+  'lesson-resources': { maxBytes: LESSON_RESOURCE_MAX_BYTES, mimes: LESSON_RESOURCE_MIMES },
 };
 
 /** «image/jpeg; charset=…» → «image/jpeg». */

@@ -18,9 +18,9 @@ export const BUCKETS = {
   /** Profile photos (migration 20261012000370, R-ACC-05). */
   avatars: 'avatars',
   channelMedia: 'channel-media',
+  lessonResources: 'lesson-resources',
 } as const;
 export type Bucket = (typeof BUCKETS)[keyof typeof BUCKETS];
-
 /**
  * Signed download lifetimes: the UI opens a file now; WhatsApp fetches a document later; the family
  * portal signs one file per tap and opens it at once (docs/31), so its link dies within minutes.

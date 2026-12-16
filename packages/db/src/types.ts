@@ -2640,6 +2640,79 @@ export type Database = {
           },
         ];
       };
+      lesson_resources: {
+        Row: {
+          card_posted_at: string | null;
+          created_at: string;
+          created_by: string | null;
+          deleted_at: string | null;
+          duration_ms: number | null;
+          id: string;
+          kind: string;
+          lesson_id: string;
+          mime: string | null;
+          size_bytes: number | null;
+          storage_path: string | null;
+          teacher_id: string;
+          title: string;
+          url: string | null;
+        };
+        Insert: {
+          card_posted_at?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+          duration_ms?: number | null;
+          id?: string;
+          kind: string;
+          lesson_id: string;
+          mime?: string | null;
+          size_bytes?: number | null;
+          storage_path?: string | null;
+          teacher_id: string;
+          title: string;
+          url?: string | null;
+        };
+        Update: {
+          card_posted_at?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+          duration_ms?: number | null;
+          id?: string;
+          kind?: string;
+          lesson_id?: string;
+          mime?: string | null;
+          size_bytes?: number | null;
+          storage_path?: string | null;
+          teacher_id?: string;
+          title?: string;
+          url?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'lesson_resources_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'lesson_resources_lesson_id_fkey';
+            columns: ['lesson_id'];
+            isOneToOne: false;
+            referencedRelation: 'lessons';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'lesson_resources_teacher_id_fkey';
+            columns: ['teacher_id'];
+            isOneToOne: false;
+            referencedRelation: 'teachers';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       lesson_students: {
         Row: {
           attendance: Database['public']['Enums']['attendance'] | null;
