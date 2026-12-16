@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { GRADES } from '@ab/catalog';
+import { reportWordMark, WORD_MARKS_MAX } from '../../mushaf/word-marks.schemas';
 import { isAyah, JUZ_COUNT, SURAH_COUNT } from '../quran/quran';
 
 // The v2 lesson report's structured content (docs/design/report-form): stored
@@ -116,6 +117,8 @@ export const reportContentSchema = z.object({
   islamic: islamicContentSchema.nullable().default(null),
   quick: z.array(z.enum(QUICK_NOTES)).max(QUICK_NOTES.length).default([]),
   notes: trackNotesSchema.prefault({}),
+  /** The shared Quran page's marks the teacher kept (docs/73); absent before the teacher adds any. */
+  wordMarks: z.array(reportWordMark).max(WORD_MARKS_MAX).optional(),
 });
 
 export type ReportSegment = z.output<typeof segmentSchema>;

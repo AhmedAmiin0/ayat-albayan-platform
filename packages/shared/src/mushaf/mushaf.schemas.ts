@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { isAyah, PAGE_COUNT } from '../reports';
+import { isAyah, PAGE_COUNT } from '../reports/quran';
 
 export const MARK_KINDS = ['mistake', 'tajweed', 'note'] as const;
 export const markKind = z.enum(MARK_KINDS);

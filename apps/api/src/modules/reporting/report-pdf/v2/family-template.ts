@@ -3,6 +3,7 @@ import type { PdfAssets } from '@/modules/reporting/report-pdf/pdf-assets';
 import { AR, esc, fill, localDate, ltr, stamp, timeWithZone, weekdayName } from '@/modules/reporting/report-pdf/render/pdf-text';
 import { FAMILY_CSS } from './family-css';
 import { filesHtml } from './family-files';
+import { marksHtml } from './family-marks';
 import type { FamilyModel } from './family-model';
 import { doneHtml, homeworkHtml, noteHtml, progressHtml } from './family-sections';
 
@@ -62,7 +63,7 @@ export function familyHtml(m: FamilyModel, assets: PdfAssets): string {
   const attended = m.attendance === 'on_time' || m.attendance === 'late';
   const absent = esc(fill(f.absentLine, { attendance: v.attendance[m.attendance] }));
   const lesson = attended
-    ? [doneHtml(m), progressHtml(m), homeworkHtml(m)]
+    ? [doneHtml(m), marksHtml(m), progressHtml(m), homeworkHtml(m)]
     : [`<p class="text">${absent}</p>`];
   const sections = [...lesson, noteHtml(m), filesHtml(m), nextHtml(m)];
   return [
