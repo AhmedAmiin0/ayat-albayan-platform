@@ -1,0 +1,89 @@
+# 72 · Link audiences, app links and the teacher–student lesson flow
+
+Owner asks of 2026-12-16 (after docs/71). Part 6 starts after docs/71 Part 3 (#1546) merges;
+Part 7 after docs/71 Part 2 (teacher chat modes) merges, because both rewrite the same screens.
+Mockup of the running lesson in chat, the reschedule request and the saved media:
+https://claude.ai/artifact/3oqkmoQMmVQu4xVtVL9gAq
+
+Migration stamps: Part 6 `20261218000100–199`, Part 7 `20261218000200–399`.
+
+## Part 6 · Customer, staff and shared links; Android App Links
+
+A link the platform sends belongs to exactly one audience. A customer link opens the family app
+when it is installed, a staff link opens the staff app, a shared link always opens the browser.
+
+| Audience | Host and path prefixes | Opens |
+|---|---|---|
+| customer | `app.ayatalbayan.com/report/`, `/feedback/`; `family.ayatalbayan.com/join/`, `/lesson/` | family app `com.ayatalbayan.family` |
+| staff | `app.ayatalbayan.com/teacher-report/`; `api.ayatalbayan.com/join/` (teacher join) | staff app `com.ayatalbayan.admin` |
+| shared | `app.ayatalbayan.com/l/`, `/r/`, `/join/<token>` (guest and family room tokens), meeting invites, `api.ayatalbayan.com/meet/` | browser only |
+
+- The `/report/`, `/feedback/` and teacher links are inside Meta-approved template buttons, so the
+  hosts stay; the apps claim those exact prefixes instead of a template change.
+- `app.ayatalbayan.com/join/<token>` stays shared: the family app opens that page in a browser
+  itself, so claiming it would loop. The customer lesson link is docs/71 Part 3's
+  `family.ayatalbayan.com/join/<lessonId>`.
+- One table, `packages/shared/src/platform/links/link-audiences.ts` (zod enum of audiences, rows of
+  host + prefix + app), is the only source. Tests pin that every link builder's output matches a
+  row, that each app's `app.json` `intentFilters` (`autoVerify: true`) list exactly its rows, and
+  that no prefix is claimed twice.
+- `assetlinks.json`: static files in `apps/staff-web/public/.well-known/` and
+  `apps/family-web/public/.well-known/` (Caddy's spa snippet serves files that exist), generated from
+  the table by a script with a check that they are current; the API serves the same JSON at
+  `GET /.well-known/assetlinks.json` for `api.ayatalbayan.com`. `app.` lists both apps, `family.` the
+  family app, `api.` the staff app. Content-Type `application/json`, no redirect.
+- Fingerprints (Play Console › App signing, 2026-12-16; public values). Family: `5E:A0:C0:14:F5:4E:CD:0A:51:53:B6:72:1A:ED:06:42:7E:9D:80:82:74:7B:85:F1:60:0E:96:63:D8:6E:65:1F`,
+  `26:03:22:38:75:6B:A6:0A:7B:38:9F:E4:78:9D:4B:D7:86:45:66:62:87:8B:C9:7F:1B:48:9D:A1:A2:41:A5:E9`,
+  `C9:2C:A3:B1:2F:E2:2D:FE:C2:03:82:66:93:93:DF:19:51:C1:0E:CC:D5:A4:B9:D0:0D:1C:45:36:50:E6:C2:D9`,
+  upload `0E:B2:3F:5C:FF:81:BE:6B:EF:44:59:1A:8D:3C:AE:A4:F6:AC:CE:98:FD:DF:EA:AC:82:98:DB:E4:C2:62:EF:DF`.
+  Staff: `3B:7F:42:27:FC:FA:98:B1:21:8E:05:1B:71:32:26:66:A2:6B:1A:B1:0F:7B:B4:47:F8:36:38:08:83:DF:11:2A`,
+  `68:B7:E2:8D:68:5F:C2:2F:FA:72:C4:17:B2:C5:B1:91:71:AB:FA:7F:68:03:47:68:59:FB:AA:09:B1:57:E2:20`,
+  `EF:1A:09:58:FE:D3:BE:D3:35:70:09:6D:2C:0A:E3:E7:47:E3:2F:DD:94:89:7A:92:B6:AA:60:96:C5:97:7E:2D`,
+  upload `C0:33:3A:40:25:A5:12:50:23:81:AB:0A:A9:87:9A:67:62:31:A9:06:07:84:60:86:92:8B:B6:A3:E0:CA:45:76`.
+- Every claimed prefix has an expo-router route that opens the matching screen; signed out, the
+  app's own login runs and then returns to that screen. A link the app cannot show (unknown or
+  expired) shows the app's invalid-link screen with «فتح في المتصفح» via an in-app browser tab.
+- Android only: iOS Universal Links wait for the Apple account. `intentFilters` are native, so the
+  family app ships as a new Play build and the staff app as a new build; old installs keep opening
+  the browser until they update. After deploy, check both hosts with Google's Digital Asset Links
+  `statements:list` before the store builds go out.
+
+## Part 7 · Teacher and student around a lesson
+
+Applies to both apps and both web apps. Server time decides every window (rule 22).
+
+1. **Teacher reschedules and cancels** the teacher's own lessons, through the existing
+   reschedule and cancel services with a teacher scope (`lessons/reschedule`), never another
+   teacher's, never a past lesson. Family and teacher hear it through the existing schedule notices.
+   A cancel by the teacher returns the lesson to the student's package and is unpaid to the teacher
+   (default until the owner says otherwise; a lookup table keyed by who cancelled).
+2. **Student requests a reschedule**: from the lesson screen, a proposed time (checked against the
+   teacher's lessons on the server) and an optional reason; one open request per lesson. It shows
+   in the teacher's chat as a card with «قبول» / «رفض»; accept runs item 1's reschedule; either
+   answer posts a card back to the student. Domain events `reschedule_request.created|answered`
+   (ids only, outbox).
+3. **Calls only inside a scheduled lesson**: teacher↔student calls and room joins are allowed from
+   15 minutes before start to the end (docs/71 Part 3's window); the API answers 403
+   `outside_lesson_window` otherwise. Outside the window the call button is disabled with the next
+   lesson's time. Chat stays as the admin's chat mode sets it.
+4. **Running lesson in chat**: when a lesson's room is live, the chat shows a pinned banner
+   («الحلقة جارية الآن», elapsed and end time, «انضم» / «عودة إلى الحلقة»), the chat list shows the
+   row's live pill and a top bar, and the thread gets system bubbles «بدأت الحلقة» and «انتهت
+   الحلقة · N دقيقة». Driven by lesson started/ended events over Realtime, not polling.
+5. **Lesson resources**: the teacher attaches files, links and voice notes to a lesson (before,
+   during or after it). Storage bucket with RLS: the lesson's teacher writes, the lesson's student
+   and guardian read, staff read. Size and type limits; a resource posts a card to the chat and
+   appears on the lesson screen.
+6. **Saved media like WhatsApp**: a chat info screen with tabs «الصور», «الملفات», «الروابط»,
+   «الصوتيات», grouped «حسب الحلقة» or «حسب التاريخ». It is a paged read over the existing chat
+   messages by kind plus item 5's resources; nothing is copied. Teachers never see a phone number,
+   in names, file names or paths (docs/71 Part 2's leak test covers it).
+7. **Clear screens**: the student's lesson screen orders next lesson → «ادخل الحلقة» → resources
+   → last report → «طلب تغيير الموعد»; the teacher's student screen orders today's lesson → actions
+   → resources → chat. Design review with heuristic-evaluation, design-qa-checklist and
+   critique-brand-consistency on both apps.
+
+e2e: a teacher cancels and reschedules; a student's request accepted and declined; a call outside
+the window refused; the banner appears when the room starts and goes when it ends; a resource
+uploaded by the teacher is visible to the student and refused to another family; the media tabs
+list it.
