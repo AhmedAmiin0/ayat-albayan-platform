@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { emptyContent, reportContentSchema, reportV2SubmitSchema } from '../../../reports';
-import { reportWordMark, WORD_MARKS_MAX } from '..';
+import {
+  emptyContent,
+  REPORT_MARKS_MAX,
+  reportContentSchema,
+  reportV2SubmitSchema,
+  reportWordMark,
+} from '..';
 
 const MARK = { word: '2:255:3', kind: 'mistake', text: 'لَا' } as const;
 
@@ -22,8 +27,10 @@ describe('the kept word marks in a v2 report (docs/73)', () => {
 
   it('a submit takes the kept marks, at most one save worth', () => {
     const body = { expectedVersion: 0, attendance: 'on_time', program: 'quran' } as const;
-    const many = Array.from({ length: WORD_MARKS_MAX + 1 }, () => MARK);
-    expect(reportV2SubmitSchema.safeParse({ ...body, content: { wordMarks: [MARK] } }).success).toBe(true);
-    expect(reportV2SubmitSchema.safeParse({ ...body, content: { wordMarks: many } }).success).toBe(false);
+    const many = Array.from({ length: REPORT_MARKS_MAX + 1 }, () => MARK);
+    const sent = (wordMarks: unknown) =>
+      reportV2SubmitSchema.safeParse({ ...body, content: { wordMarks } });
+    expect(sent([MARK]).success).toBe(true);
+    expect(sent(many).success).toBe(false);
   });
 });
