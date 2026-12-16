@@ -3796,11 +3796,6 @@
       "count": 1
     }
   },
-  "src/modules/messaging/whatsapp/drivers/meta/graph.ts": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
   "src/modules/messaging/whatsapp/drivers/meta/meta-shapes.ts": {
     "stylistic/max-len": {
       "count": 1
