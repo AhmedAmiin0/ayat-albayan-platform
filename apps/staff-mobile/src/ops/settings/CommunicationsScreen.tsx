@@ -6,14 +6,16 @@ import { CommsOverview } from '@/ops/comms/CommsOverview';
 import { NotificationCatalogue } from './NotificationCatalogue';
 import { NumbersList } from '@/ops/numbers/NumbersList';
 import { SubScreenHeader } from '@/ops/shared/SubScreenHeader';
+import { TeacherChatPanel } from './TeacherChatPanel';
 
-export type CommsTab = 'overview' | 'notifications' | 'numbers';
+export type CommsTab = 'overview' | 'notifications' | 'numbers' | 'teacherChat';
 
 /** Read at render so admins' label overrides apply. */
 export const commsTabs = (): { value: CommsTab; label: string }[] => [
   { value: 'overview', label: t.settingsPages.communicationsTabs.overview },
   { value: 'notifications', label: t.settingsValues.groups.notifications },
   { value: 'numbers', label: t.settingsPages.communicationsTabs.numbers },
+  { value: 'teacherChat', label: t.settingsValues.groups.teacherChat },
 ];
 
 /** docs/23 §2d, docs/26b §4: numbers, credentials and templates are edited on the web. */
@@ -54,6 +56,7 @@ export function CommunicationsScreen() {
           <NotificationCatalogue key={audience ?? 'guardian'} initialAudience={audience} />
         ) : null}
         {tab === 'numbers' ? <NumbersList /> : null}
+        {tab === 'teacherChat' ? <TeacherChatPanel /> : null}
       </ScrollView>
     </Screen>
   );

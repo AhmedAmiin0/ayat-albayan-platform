@@ -1,5 +1,5 @@
 import { t, ltr } from '@ab/mobile-kit';
-import { chatName, forwardNotice, selectedLine } from './forward-text';
+import { chatName, contactName, forwardNotice, selectedLine } from './forward-text';
 
 const names: Record<string, string> = { '+966500000001': 'أم يوسف', '+966500000002': 'أبو سالم' };
 const nameOf = (phone: string) => names[phone] ?? phone;
@@ -27,12 +27,28 @@ describe('forwardNotice', () => {
   });
 });
 
-describe('chatName / selectedLine', () => {
+const row = { guardian_id: null, teacher_id: null, lead_id: null };
+const REF = `t_${'z'.repeat(43)}`;
+
+describe('chatName / contactName / selectedLine', () => {
   it('a chat is its name, else its isolated number', () => {
-    expect(chatName({ display_name: 'أم يوسف', phone_e164: '+966500000001' })).toBe('أم يوسف');
-    expect(chatName({ display_name: null, phone_e164: '+966500000001' })).toBe(ltr('+966 50 000 0001'));
+    const named = { ...row, display_name: 'أم يوسف', phone_e164: '+966500000001' };
+    expect(chatName(named, false)).toBe('أم يوسف');
+    expect(chatName({ ...named, display_name: null }, false)).toBe(ltr('+966 50 000 0001'));
+  });
+  it('a teacher: the name, else who it is, never the key (docs/71 §2)', () => {
+    const guardian = { ...row, guardian_id: 'g1', display_name: null, phone_e164: REF };
+    expect(chatName(guardian, true)).toBe(t.inbox.kind.guardian);
+    expect(chatName({ ...guardian, display_name: 'أم يوسف' }, true)).toBe('أم يوسف');
+    expect(chatName({ ...row, display_name: null, phone_e164: REF }, true)).not.toContain('z');
+  });
+  it('a chat not loaded yet: staff see the number, a teacher a label', () => {
+    expect(contactName(null, '+966500000001', false)).toBe(ltr('+966 50 000 0001'));
+    expect(contactName(null, REF, true)).toBe(t.inbox.unknownNumber);
   });
   it('the counter', () => {
-    expect(selectedLine(2, 5)).toBe(t.inbox.forward.selected.replace('{count}', '2').replace('{max}', '5'));
+    expect(selectedLine(2, 5)).toBe(
+      t.inbox.forward.selected.replace('{count}', '2').replace('{max}', '5'),
+    );
   });
 });

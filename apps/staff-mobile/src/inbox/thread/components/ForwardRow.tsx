@@ -27,8 +27,8 @@ export const ForwardRow = memo(function ForwardRow({
   onToggle,
 }: ForwardRowProps) {
   const { color } = useTheme();
-  const name = chatName(th);
   const staff = useThreadMode().kind !== 'teacher';
+  const name = chatName(th, !staff);
   const now = useServerNow();
   const closed = !staffMaySend(sendState(th, now), staff);
   return (

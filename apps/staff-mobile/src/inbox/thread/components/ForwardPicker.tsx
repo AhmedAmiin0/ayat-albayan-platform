@@ -6,7 +6,13 @@ import { Note } from '@/core/ui/feedback/Note';
 import { useChatActions } from '@/inbox/thread/hooks/chat-actions';
 import { ForwardRow } from './ForwardRow';
 import { ChatPickList } from '@/inbox/thread/pick/ChatPickList';
-import { chatName, forwardNotice, selectedLine } from '@/inbox/thread/hooks/forward-text';
+import {
+  chatName,
+  contactName,
+  forwardNotice,
+  selectedLine,
+} from '@/inbox/thread/hooks/forward-text';
+import { useThreadMode } from '@/inbox/thread/hooks/thread-mode';
 import { useForward, useForwardId } from '@/inbox/thread/hooks/use-forward';
 
 const MAX = FORWARD_MAX_TARGETS;
@@ -22,6 +28,7 @@ interface ForwardPickerProps {
 /** A failed post keeps the picks; sending again reuses the same clientRequestId. */
 export function ForwardPicker({ message, from, onDone }: ForwardPickerProps) {
   const { say } = useChatActions();
+  const teacher = useThreadMode().kind === 'teacher';
   const [picked, setPicked] = useState<ThreadView[]>([]);
   const forward = useForward();
   const idFor = useForwardId();
@@ -51,11 +58,11 @@ export function ForwardPicker({ message, from, onDone }: ForwardPickerProps) {
   const send = () => {
     const targets = picked.map((p) => p.phone_e164);
     if (!targets.length) return;
-    const names = new Map(picked.map((p) => [p.phone_e164, chatName(p)]));
+    const names = new Map(picked.map((p) => [p.phone_e164, chatName(p, teacher)]));
     const body = { messageId: message.id, targets, clientRequestId: idFor(message.id, targets) };
     forward.mutate(body, {
       onSuccess: ({ results }) => {
-        say(forwardNotice(results, (phone) => names.get(phone) ?? phone));
+        say(forwardNotice(results, (key) => names.get(key) ?? contactName(null, key, teacher)));
         onDone();
       },
     });

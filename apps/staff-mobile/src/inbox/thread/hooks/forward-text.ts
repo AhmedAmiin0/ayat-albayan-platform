@@ -1,11 +1,20 @@
 import type { ForwardResult, ThreadView } from '@ab/shared';
 import { formatPhone } from '@ab/core';
 import { t, ltr } from '@ab/mobile-kit';
+import { kindLabel } from '@/inbox/shared/format';
 import type { ChatNoticeValue } from './chat-actions';
 
-/** The chat's name, else its number (isolated, so an RTL line keeps its digits in order). */
-export const chatName = (th: Pick<ThreadView, 'display_name' | 'phone_e164'>): string =>
-  th.display_name ?? ltr(formatPhone(th.phone_e164));
+type Named = Pick<ThreadView, 'display_name' | 'guardian_id' | 'teacher_id' | 'lead_id'>;
+
+/**
+ * The chat's name, else its number (isolated, so an RTL line keeps its digits in order). A
+ * teacher's key is an opaque ref (docs/71 §2): she gets who the chat is, never the key.
+ */
+export const contactName = (th: Named | null, key: string, teacher: boolean): string =>
+  th?.display_name ?? (teacher ? kindLabel(th) : ltr(formatPhone(key)));
+
+export const chatName = (th: Named & Pick<ThreadView, 'phone_e164'>, teacher: boolean): string =>
+  contactName(th, th.phone_e164, teacher);
 
 export function forwardNotice(
   results: readonly ForwardResult[],

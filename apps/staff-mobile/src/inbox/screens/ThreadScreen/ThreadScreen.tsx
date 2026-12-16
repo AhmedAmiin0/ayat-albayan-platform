@@ -23,9 +23,11 @@ import { useHeaderStudents } from '@/inbox/thread/components/HeaderStudents';
 import {
   isOwnThread,
   threadBase,
+  threadParam,
   useThreadMode,
   type ThreadMode,
 } from '@/inbox/thread/hooks/thread-mode';
+import { contactName } from '@/inbox/thread/hooks/forward-text';
 import { useInboxRead } from '@/inbox/thread/hooks/inbox-sync';
 import { useThread } from '@/inbox/thread/hooks/use-thread';
 import { useLastMessageLine } from '@/inbox/thread/hooks/use-last-message';
@@ -33,7 +35,6 @@ import { useClockCycle, useViewerTz } from '@/core/lib/clock';
 import type { ClockCycle } from '@ab/time';
 
 type ThreadQuery = ReturnType<typeof useThread>;
-
 const NO_LESSONS: ThreadLesson[] = [];
 
 /** The phone icon: only on a loaded chat (no flash), never in a teacher's own chat (docs/28). */
@@ -64,8 +65,8 @@ function subtitleOf(
 export function ThreadScreen() {
   const cycle = useClockCycle();
   const tz = useViewerTz();
-  const { phone = '' } = useLocalSearchParams<{ phone: string }>();
   const mode = useThreadMode();
+  const phone = threadParam(useLocalSearchParams<{ phone?: string; ref?: string }>(), mode);
   const now = useServerNow();
   const base = useTreeBase();
   const teacher = mode.kind === 'teacher';
@@ -76,7 +77,7 @@ export function ThreadScreen() {
   const thread = query.data?.pages[0]?.thread ?? null;
   const lastMessage = useLastMessageLine(thread?.last_inbound_at);
   // Pushed from the tabs, back pops the whole chat group; a cold start on the chat opens its list.
-  const title = thread?.display_name ?? (teacher ? kindLabel(thread) : ltr(formatPhone(phone)));
+  const title = contactName(thread, phone, teacher);
   const call = <CallButton phone={phone} name={title} canSend={callable(mode, thread)} />;
   const students = useHeaderStudents(
     mode.kind === 'admin' ? (query.data?.pages[0]?.people?.students ?? []) : [],

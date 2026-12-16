@@ -37,7 +37,7 @@ export const chatApp = {
   'teacher/today/_layout': TabStack,
   'teacher/today/index': stub('teacher-today'),
   '(teacher-chat)/_layout': TeacherChatLayout,
-  '(teacher-chat)/teacher/chats/[phone]': ChatStub,
+  '(teacher-chat)/teacher/chats/[ref]': ChatStub,
   '(teacher-chat)/teacher/messages/[studentId]': ChatStub,
   'sales/_layout': SalesLayout,
   'sales/inbox/_layout': TabStack,

@@ -38,8 +38,10 @@ export function clockAt(epochMs: number, cycle: ClockCycle, tz: string): string 
   return clockIn(new Date(epochMs), tz, cycle);
 }
 
+type Kinded = Pick<ThreadView, 'guardian_id' | 'teacher_id' | 'lead_id'>;
+
 /** Never shows the number itself. */
-export function kindLabel(thread: ThreadView | null | undefined): string {
+export function kindLabel(thread: Kinded | null | undefined): string {
   if (thread?.guardian_id) return t.inbox.kind.guardian;
   if (thread?.teacher_id) return t.inbox.kind.teacher;
   if (thread?.lead_id) return t.inbox.kind.lead;
