@@ -1,4 +1,4 @@
-import { priceList, priceListResponseSchema, quote } from '@ab/money';
+import { PRICE_TABLE_V1, priceList, priceListResponseSchema, quote } from '@ab/money';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fxRow, hoursAgo, NOW } from '@/modules/finance/fx/fx.fakes';
 import { pricingApp } from './pricing.test-app';
@@ -51,7 +51,13 @@ describe('GET /pricing/list access and validation', () => {
 describe('GET /pricing/list', () => {
   it('SA with students, a discount and rounding: the list priceList() builds, no FX', async () => {
     const body = await list('?country=sa&students=2&discount=10&rounding=down');
-    const want = priceList({ country: 'SA', students: 2, discount: 10, rounding: 'down' });
+    const want = priceList({
+      country: 'SA',
+      students: 2,
+      discount: 10,
+      rounding: 'down',
+      table: PRICE_TABLE_V1,
+    });
     expect(body).toEqual({ ...want, fx: null });
     expect(body.groups.map((g) => g.duration)).toEqual([30, 45, 60]);
     const at45 = body.groups[1]?.packages.map((q) => q.afterDiscount);
@@ -62,7 +68,10 @@ describe('GET /pricing/list', () => {
 
   it('defaults: one student, no discount, nearest', async () => {
     const body = await list('?country=KW');
-    expect(body).toEqual({ ...priceList({ country: 'KW', students: 1, discount: 0 }), fx: null });
+    expect(body).toEqual({
+      ...priceList({ country: 'KW', students: 1, discount: 0, table: PRICE_TABLE_V1 }),
+      fx: null,
+    });
     expect(body).toMatchObject({ country: 'KW', currency: 'KWD', students: 1, discount: 0 });
   });
 
@@ -83,6 +92,7 @@ describe('GET /pricing/list', () => {
       discount: 12.5,
       rounding: 'up',
       usdRate: 0.25,
+      table: PRICE_TABLE_V1,
     });
     expect(body).toMatchObject({ country: null, currency: 'USD', discount: 12.5 });
     expect(body.groups).toEqual(want.groups);
@@ -117,6 +127,7 @@ describe('GET /pricing/list', () => {
         students: 3,
         discount: 15,
         rounding: 'down',
+        table: PRICE_TABLE_V1,
       }),
     );
     expect(single.afterDiscount).toBe(body.groups[2]?.packages[2]?.afterDiscount);

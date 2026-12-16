@@ -12,6 +12,8 @@ import { fakeSettings } from '@/common/settings/settings.fakes';
 import { SettingsService } from '@/common/settings/settings.service';
 import { StorageService } from '@/common/storage/storage.service';
 import { PdfRenderer } from '@/modules/reporting/report-pdf';
+import { PriceTables } from '@/modules/finance/price-lists';
+import { aPriceListRow } from '@/modules/finance/price-lists/testing';
 import { pdfFakes } from './list-pdf/tests/price-list-pdf.fakes';
 
 const USERS: Record<string, AuthUser> = {
@@ -37,6 +39,7 @@ export async function pricingApp() {
     .overrideProvider(SettingsService).useValue(fakeSettings())
     .overrideProvider(PdfRenderer).useValue(pdf.renderer)
     .overrideProvider(StorageService).useValue(pdf.storage)
+    .overrideProvider(PriceTables).useValue({ current: async () => aPriceListRow().build() })
     .compile();
   const app = mod.createNestApplication<NestFastifyApplication>(new FastifyAdapter());
   await app.init();

@@ -9,8 +9,10 @@ import {
 import type { Bucket } from '@/common/storage/storage.paths';
 import { withinBucketRule } from './bucket-rules';
 import type {
+  ListPage,
   ObjectInfo,
   ObjectKey,
+  ObjectPage,
   ObjectStore,
   PutObject,
   SignedGet,
@@ -18,6 +20,7 @@ import type {
   SlotKey,
 } from './object-store';
 import { getOutput, headOutput, listOutput, orExists, orFail, orMissing } from './s3-outputs';
+import { listPageCommand, pageOf } from './s3-outputs';
 import { slotCommand, UPLOAD_SECONDS } from './s3-slot';
 
 export type S3Command =
@@ -104,6 +107,11 @@ export class S3Store implements ObjectStore {
       token = out.IsTruncated ? out.NextContinuationToken : undefined;
     } while (token);
     return keys;
+  }
+
+  async listPage(input: ListPage): Promise<ObjectPage> {
+    const cmd = listPageCommand(this.s3.bucketOf(input.bucket), input);
+    return pageOf(await orFail('list', () => this.s3.send(cmd)));
   }
 
   async copy(input: { from: ObjectKey; to: ObjectKey }): Promise<void> {

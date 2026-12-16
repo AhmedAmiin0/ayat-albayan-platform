@@ -13,6 +13,8 @@ import { S3Store, type S3Command } from './s3-store';
 interface Stored {
   body: Uint8Array;
   type: string;
+  /** Set by a put; an object a test places directly is listed as written at the epoch. */
+  modified?: Date;
 }
 
 const notFound = () =>
@@ -29,6 +31,23 @@ const answer = (s: Stored, range?: string) => {
   return { Body: { transformToByteArray: () => Promise.resolve(s.body.slice(0, end + 1)) } };
 };
 
+type ListInput = ListObjectsV2Command['input'];
+
+/** ListObjectsV2 over the map: Delimiter hides deeper keys, MaxKeys pages by a numeric token. */
+function listAnswer(objects: Map<string, Stored>, i: ListInput) {
+  const root = `${i.Bucket ?? ''}/`;
+  const under = `${root}${i.Prefix ?? ''}`;
+  const shallow = (id: string) => !i.Delimiter || !id.slice(under.length).includes(i.Delimiter);
+  const ids = [...objects.keys()].filter((id) => id.startsWith(under) && shallow(id)).sort();
+  const from = Number(i.ContinuationToken ?? 0);
+  const to = from + (i.MaxKeys ?? 1000);
+  const Contents = ids.slice(from, to).map((id) => ({
+    Key: id.slice(root.length),
+    LastModified: objects.get(id)?.modified ?? new Date(0),
+  }));
+  return { Contents, IsTruncated: to < ids.length, NextContinuationToken: String(to) };
+}
+
 export function fakeS3() {
   const objects = new Map<string, Stored>();
   const at = (b?: string, k?: string) => `${b ?? ''}/${k ?? ''}`;
@@ -43,7 +62,8 @@ export function fakeS3() {
       (c) => {
         const i = (c as PutObjectCommand).input;
         if (i.IfNoneMatch === '*' && objects.has(at(i.Bucket, i.Key))) throw taken();
-        objects.set(at(i.Bucket, i.Key), { body: asBytes(i.Body), type: i.ContentType ?? '' });
+        const stored = { body: asBytes(i.Body), type: i.ContentType ?? '', modified: new Date() };
+        objects.set(at(i.Bucket, i.Key), stored);
         return {};
       },
     ],
@@ -70,8 +90,7 @@ export function fakeS3() {
       ListObjectsV2Command,
       (c) => {
         const i = (c as ListObjectsV2Command).input;
-        const keys = [...objects.keys()].filter((id) => id.startsWith(at(i.Bucket, i.Prefix)));
-        return { Contents: keys.map((id) => ({ Key: id.slice(`${i.Bucket ?? ''}/`.length) })) };
+        return listAnswer(objects, i);
       },
     ],
     [
