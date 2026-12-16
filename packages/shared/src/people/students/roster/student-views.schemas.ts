@@ -44,6 +44,8 @@ export const studentRowSchema = studentRefSchema.extend({
   memorized: z.string().nullable(),
   name_normalized: z.string(),
   notes: z.string().nullable(),
+  /** The pinned price version (docs/71 Part 4); null until the first package. */
+  price_list_id: z.string().nullable(),
   profile_id: z.string().nullable(),
   program: z.enum(PROGRAMS),
   riwaya: z.string().nullable(),

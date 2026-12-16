@@ -31957,6 +31957,12 @@
       "null"
      ]
     },
+    "price_list_id": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
     "profile_id": {
      "type": [
       "string",
@@ -32184,6 +32190,7 @@
     "memorized",
     "name_normalized",
     "notes",
+    "price_list_id",
     "profile_id",
     "program",
     "riwaya",
@@ -53904,6 +53911,12 @@
       "null"
      ]
     },
+    "price_list_id": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
     "profile_id": {
      "type": [
       "string",
@@ -53972,6 +53985,7 @@
     "memorized",
     "name_normalized",
     "notes",
+    "price_list_id",
     "profile_id",
     "program",
     "riwaya",
@@ -93440,6 +93454,12 @@
       "null"
      ]
     },
+    "price_list_id": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
     "profile_id": {
      "type": [
       "string",
@@ -93508,6 +93528,7 @@
     "memorized",
     "name_normalized",
     "notes",
+    "price_list_id",
     "profile_id",
     "program",
     "riwaya",
