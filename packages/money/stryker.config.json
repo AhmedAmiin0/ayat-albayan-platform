@@ -2,7 +2,7 @@
   "$schema": "../../node_modules/@stryker-mutator/core/schema/stryker-schema.json",
   "testRunner": "vitest",
   "vitest": {
-    "configFile": "vitest.stryker.config.mts",
+    "configFile": "vitest.config.mts",
     "related": false
   },
   "mutate": [
