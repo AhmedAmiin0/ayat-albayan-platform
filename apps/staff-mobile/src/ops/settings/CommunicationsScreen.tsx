@@ -5,18 +5,23 @@ import { t, FilterPills, Screen } from '@ab/mobile-kit';
 import { CommsOverview } from '@/ops/comms/CommsOverview';
 import { NotificationCatalogue } from './NotificationCatalogue';
 import { NumbersList } from '@/ops/numbers/NumbersList';
+import { MetaAppsTab } from '@/ops/meta-apps';
 import { SubScreenHeader } from '@/ops/shared/SubScreenHeader';
 
-export type CommsTab = 'overview' | 'notifications' | 'numbers';
+export type CommsTab = 'overview' | 'notifications' | 'numbers' | 'apps';
 
 /** Read at render so admins' label overrides apply. */
 export const commsTabs = (): { value: CommsTab; label: string }[] => [
   { value: 'overview', label: t.settingsPages.communicationsTabs.overview },
   { value: 'notifications', label: t.settingsValues.groups.notifications },
   { value: 'numbers', label: t.settingsPages.communicationsTabs.numbers },
+  { value: 'apps', label: t.metaApps.tabs.apps },
 ];
 
-/** docs/23 §2d, docs/26b §4: numbers, credentials and templates are edited on the web. */
+/**
+ * docs/23 §2d, docs/26b §4: numbers, credentials and templates are edited on the web; the saved
+ * Facebook settings and a number's link to them are edited here too (docs/71 part 1).
+ */
 export function CommunicationsScreen() {
   const [tab, setTab] = useState<CommsTab>('overview');
   const [audience, setAudience] = useState<NotificationAudience | undefined>(undefined);
@@ -54,6 +59,7 @@ export function CommunicationsScreen() {
           <NotificationCatalogue key={audience ?? 'guardian'} initialAudience={audience} />
         ) : null}
         {tab === 'numbers' ? <NumbersList /> : null}
+        {tab === 'apps' ? <MetaAppsTab /> : null}
       </ScrollView>
     </Screen>
   );

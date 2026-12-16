@@ -8,6 +8,7 @@ export const NUMBER = {
   phone_number_id: '1001',
   waba_id: null,
   app_id: null,
+  meta_app_id: null,
   display_phone_e164: null,
   enabled: false,
   is_default: false,

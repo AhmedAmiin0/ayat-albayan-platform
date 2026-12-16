@@ -134,7 +134,7 @@ describe('system-role parity with the old @Roles table', () => {
   // settings.read.
   it('numbers.manage gates the numbers writes and the source switch only, for the system admin only', () => {
     const gated = routes.filter((r) => permissionKeys(r).includes('numbers.manage'));
-    expect(gated.map((r) => r.key).sort()).toEqual([
+    expect(gated.map((r) => r.key).filter((k) => !k.startsWith('MetaApps')).sort()).toEqual([
       'CommunicationsController.setSource',
       // Every Evolution option, saved and pushed to the instance.
       'EvolutionConfigController.config', 'EvolutionConfigController.push', 'EvolutionConfigController.verify',

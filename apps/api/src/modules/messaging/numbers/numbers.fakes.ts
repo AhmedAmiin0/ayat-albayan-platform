@@ -11,6 +11,7 @@ export function numberRow(over: Partial<NumberRow> = {}): NumberRow {
     phone_number_id: '1000000001',
     waba_id: '2000000001',
     app_id: null,
+    meta_app_id: null,
     display_phone_e164: null,
     enabled: true,
     evolution_mode: null,

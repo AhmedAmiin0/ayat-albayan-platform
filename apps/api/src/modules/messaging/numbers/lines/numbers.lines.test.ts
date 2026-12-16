@@ -29,4 +29,10 @@ describe('moduleOverlay: each role\'s default number → that role\'s line keys'
     expect(values.WA_PROVIDER).toBe('');
     expect(onBad).toHaveBeenCalledWith('WA_PROVIDER');
   });
+
+  it('a linked default carries its app version for its role only; none means no entry', () => {
+    const chat: DefaultNumber = { ...notif, id: 'num-2', purpose: 'chat', version: 'v23.0' };
+    expect(moduleOverlay([notif, chat], vi.fn()).versions).toEqual({ chat: 'v23.0' });
+    expect(moduleOverlay([notif], vi.fn()).versions).toEqual({});
+  });
 });
