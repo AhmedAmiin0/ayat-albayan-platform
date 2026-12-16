@@ -1,6 +1,6 @@
 import { priceListRoutes } from '@ab/shared';
-import type { Call } from '../../core/http';
-import { routeQuery } from '../../core/query';
+import type { Call } from '../../../core/http';
+import { routeQuery } from '../../../core/query';
 import type { PriceVersionsQuery, StudentPricePlanQuery } from './price-versions.types';
 
 /** A version is never edited, so a minute is fresh enough; a publish invalidates sooner. */
