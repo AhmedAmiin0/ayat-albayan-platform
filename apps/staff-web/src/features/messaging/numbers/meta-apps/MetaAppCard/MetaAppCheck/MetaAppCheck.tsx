@@ -3,7 +3,7 @@ import { CheckResult } from './CheckResult';
 import type { MetaAppCheckProps } from './MetaAppCheck.types';
 import { useMetaAppCheck } from './use-meta-app-check';
 
-/** «فحص»: the token Graph reports for this app and whether each linked number answers. */
+/** Check: the token Graph reports for this app and whether each linked number answers. */
 export function MetaAppCheck({ view }: MetaAppCheckProps) {
   const { run, pending, label, failed, result } = useMetaAppCheck(view);
   return (

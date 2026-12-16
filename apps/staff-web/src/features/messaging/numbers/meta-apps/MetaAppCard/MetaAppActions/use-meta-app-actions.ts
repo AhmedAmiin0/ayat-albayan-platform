@@ -18,7 +18,7 @@ export function useMetaAppActions(view: MetaAppView) {
     startEditing: () => setEditing(true),
     stopEditing: () => setEditing(false),
     deleting,
-    /** The secrets' own buttons also read «حذف»: this one names the app it deletes. */
+    /** The secrets' own buttons also read delete: this one names the app it deletes. */
     deleteLabel: `${t.metaApps.actions.delete}: ${view.label}`,
     startDeleting,
     stopDeleting: () => setDeleting(false),

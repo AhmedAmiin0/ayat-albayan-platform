@@ -3,7 +3,7 @@ import type { Mock } from 'vitest';
 import { t } from '@ab/web-kit';
 import { renderPanel, type PanelRoutes } from '@/features/messaging/numbers/numbers-test-kit';
 
-/** The numbers section opened on its «إعدادات فيسبوك» tab. */
+/** The numbers section opened on its Facebook settings tab. */
 export function renderAppsTab(
   apiFetch: Mock,
   routes: PanelRoutes = {},

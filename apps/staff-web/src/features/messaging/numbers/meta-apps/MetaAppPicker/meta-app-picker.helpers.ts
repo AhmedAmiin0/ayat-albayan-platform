@@ -10,7 +10,7 @@ const optionOf = (app: MetaAppView): MetaAppOption => ({
   label: app.enabled ? app.label : `${app.label} · ${t.metaApps.fields.disabled}`,
 });
 
-/** «بدون» first, then every saved app. */
+/** None first, then every saved app. */
 export const pickerOptions = (apps: readonly MetaAppView[] | undefined): MetaAppOption[] => [
   NONE,
   ...(apps ?? []).map(optionOf),

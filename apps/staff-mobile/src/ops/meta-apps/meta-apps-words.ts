@@ -4,7 +4,7 @@ import { t, ltr, type FilterPill, type StatusChipProps } from '@ab/mobile-kit';
 
 type ChipWords = Pick<StatusChipProps, 'tone' | 'glyph' | 'label'>;
 
-// Same ar.json keys as the web's «إعدادات فيسبوك» tab.
+// Same ar.json keys as the web's Facebook settings tab.
 
 const m = () => t.metaApps;
 

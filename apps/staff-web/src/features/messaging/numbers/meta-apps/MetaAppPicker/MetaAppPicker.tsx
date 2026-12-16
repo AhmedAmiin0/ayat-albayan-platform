@@ -2,7 +2,7 @@ import { Field, Select, t } from '@ab/web-kit';
 import type { MetaAppPickerProps } from './MetaAppPicker.types';
 import { useMetaAppPicker } from './use-meta-app-picker';
 
-/** The number form's «إعدادات فيسبوك»: a saved app, or none (the number's own settings). */
+/** The number form's Facebook settings: a saved app, or none (the number's own settings). */
 export function MetaAppPicker({ value, onChange }: MetaAppPickerProps) {
   const { options } = useMetaAppPicker();
   return (

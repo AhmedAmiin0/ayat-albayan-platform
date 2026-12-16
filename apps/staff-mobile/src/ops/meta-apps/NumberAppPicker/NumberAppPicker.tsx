@@ -3,7 +3,7 @@ import { t, ErrorLine, FilterPills, FormLabel, Note, space } from '@ab/mobile-ki
 import type { NumberAppPickerProps } from './NumberAppPicker.types';
 import { useNumberAppPicker } from './use-number-app-picker';
 
-/** docs/71 part 1: which saved Facebook settings a number reads; «بدون» keeps its own. */
+/** docs/71 part 1: which saved Facebook settings a number reads; none keeps its own. */
 export function NumberAppPicker(props: NumberAppPickerProps) {
   const picker = useNumberAppPicker(props);
   if (!picker.shown) return null;
