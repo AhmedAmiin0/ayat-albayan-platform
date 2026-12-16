@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { threadRow } from '@/modules/messaging/inbox/inbox.fakes';
 import { toThreadView } from '@/modules/messaging/inbox/threads/threads.mapper';
 
-// try_after_window: the composers let staff type after the window on Kapso only.
+// try_after_window: the composers let staff type after the window on a Graph chat line.
 
 const NOW = new Date('2026-10-31T10:00:00Z');
 const LINES = {
@@ -14,8 +14,10 @@ const LINES = {
   WA_CHAT_WABA_ID: 'c-waba',
   KAPSO_API_BASE: 'http://wa-stub.test/kapso',
   KAPSO_API_KEY: 'kapso-key-fake',
+  WACRM_API_BASE: 'http://wa-stub.test/crm/api/v1',
+  WACRM_API_KEY: 'crm-key-fake',
 };
-const chatOn = (provider: 'meta' | 'kapso') => {
+const chatOn = (provider: 'meta' | 'kapso' | 'crm') => {
   for (const [k, v] of Object.entries({ ...LINES, WA_CHAT_PROVIDER: provider })) vi.stubEnv(k, v);
 };
 
@@ -40,8 +42,14 @@ describe('toThreadView try_after_window', () => {
     expect(toThreadView(threadRow(), NOW)).not.toHaveProperty('try_after_window');
   });
 
-  it('a meta chat line: absent (templates only after the window, as before)', () => {
+  it('a meta chat line holds a late text as kapso does: true with its reopen choice', () => {
     chatOn('meta');
+    const view = toThreadView(threadRow(), NOW, { reopenUsable: 'wait' });
+    expect(view).toMatchObject({ try_after_window: true, reopen_choice: 'wait' });
+  });
+
+  it('a crm chat line: absent (templates only after the window)', () => {
+    chatOn('crm');
     const view = toThreadView(threadRow(), NOW, { reopenUsable: 'wait' });
     expect(view).not.toHaveProperty('try_after_window');
     expect(view).not.toHaveProperty('reopen_choice');

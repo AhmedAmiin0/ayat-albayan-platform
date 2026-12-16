@@ -1,4 +1,4 @@
-import type { TablesUpdate } from '@ab/db';
+import type { Json, Tables, TablesUpdate } from '@ab/db';
 import type { MessageStatus } from '@ab/catalog';
 
 /** Who a phone is. Each is matched by phone_e164 (unique on all three tables). */
@@ -25,6 +25,11 @@ export interface OutboundRow {
   expires_at: string | null;
   guardians: { name: string } | null;
   leads: { name: string | null } | null;
+  /** Who wrote it and where it left: a window refusal holds only a staff chat text. */
+  line: Tables<'messages'>['line'];
+  created_by: string | null;
+  sent_by_teacher_id: string | null;
+  interactive_payload: Json | null;
 }
 
 export interface StatusMove {

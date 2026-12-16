@@ -2,7 +2,7 @@ import { AWAITING_REPLY } from '@ab/shared';
 import type { WaLine } from '@ab/catalog';
 import { activeNumberId } from '@/common/configuration/integrations/numbers-overlay';
 import { lineEnvs, loadEnv } from '@/config/env/env';
-import { windowless } from '@/modules/messaging/whatsapp';
+import { onGraph, windowless } from '@/modules/messaging/whatsapp';
 import { pickStaffSend } from './chat-first';
 import type { ThreadWindow } from './send-number';
 import type { SendLineCode } from './send-line';
@@ -23,10 +23,10 @@ interface LineAt {
 }
 
 /**
- * The chat line runs on the kapso driver (legacy: WA_CHAT_*; module mode: its default number). A
- * meta or crm chat line keeps 409 (its composer offers templates only after the window).
+ * The chat line runs on a Graph driver, meta or kapso (legacy: WA_CHAT_*; module mode: its default
+ * number). A crm chat line keeps 409 (its composer offers templates only after the window).
  */
-const chatOnKapso = (): boolean => lineEnvs(loadEnv()).chat?.provider === 'kapso';
+const chatOnGraph = (): boolean => onGraph(lineEnvs(loadEnv()).chat);
 
 /**
  * The chat line is an Evolution Baileys number (docs/19 «Evolution driver»): WhatsApp Web has no
@@ -61,18 +61,18 @@ export async function sendLine(thread: ThreadRow | null, at: LineAt): Promise<Se
 }
 
 /**
- * A free text's line («not sent after 24h»): sendLine, except that with every
- * window closed on a Kapso chat line (chatOnKapso) the row is queued from the chat line (its
- * default number in module mode, as the claim stamps it) marked AWAITING_REPLY: the sender
+ * A free text's line («not sent after 24h»): sendLine, except that with every window closed on
+ * a meta or kapso chat line (chatOnGraph) the row is queued from the chat line (its default
+ * number in module mode, as the claim stamps it) marked AWAITING_REPLY: the sender
  * sends the reopen template first and holds the text until the family answers
  * (whatsapp/sender/window). Never sent as free text. Kapso's conversation PATCH is gone:
- * it never reopened WhatsApp's window. No thread (a number that never wrote), meta and crm: 409.
+ * it never reopened WhatsApp's window. No thread (a number that never wrote) or crm: 409.
  */
 export async function textLine(thread: ThreadRow | null, at: LineAt): Promise<SendFromLine> {
   const picked = await pickStaffSend({ thread, now: at.now, windows: at.windows });
   if (!('code' in picked)) return picked;
   if (goesFree(thread, picked.code)) return freeChat();
-  if (picked.code !== 'session_closed' || !chatOnKapso()) throw lineError(picked.code);
+  if (picked.code !== 'session_closed' || !chatOnGraph()) throw lineError(picked.code);
   const numberId = activeNumberId('chat');
   return { line: 'chat', ...(numberId ? { number_id: numberId } : {}), error_code: AWAITING_REPLY };
 }

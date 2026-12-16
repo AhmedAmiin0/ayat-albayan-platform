@@ -7,7 +7,7 @@ import type { Outbox } from '@/modules/messaging/inbox/send/outbox';
 import { ThreadSendService } from '@/modules/messaging/inbox/send/thread-send.service';
 import { target } from '@/modules/messaging/inbox/send/correction/correction.fakes';
 
-// A correction from another line than its original has no reply context, so it is refused with 409.
+// A correction from another line than its original has no reply context.
 const NOW = new Date('2026-10-31T10:00:00Z');
 const ORIGINAL = target().id;
 const LINES = {
@@ -57,7 +57,20 @@ describe('a correction from another line than its original', () => {
   });
   afterEach(() => vi.unstubAllEnvs());
 
-  it('chat window closed, notifications window open: 409 session_closed (chat first)', async () => {
+  it('chat window closed, notifications window open: held on chat (chat first)', async () => {
+    queries.thread.mockResolvedValue(
+      threadRow({ last_chat_inbound_at: at(30), last_notifications_inbound_at: at(1) }),
+    );
+    await correct();
+    expect(outbox.queue).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ line: 'chat', error_code: 'awaiting_reply' }),
+    );
+  });
+
+  it('a crm chat line, chat window closed: 409 session_closed, nothing queued', async () => {
+    vi.stubEnv('WA_CHAT_PROVIDER', 'crm');
+    vi.stubEnv('WACRM_API_BASE', 'http://wa-stub.test/crm/api/v1');
+    vi.stubEnv('WACRM_API_KEY', 'crm-key-fake');
     queries.thread.mockResolvedValue(
       threadRow({ last_chat_inbound_at: at(30), last_notifications_inbound_at: at(1) }),
     );

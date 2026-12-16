@@ -859,9 +859,6 @@
     }
   },
   "src/config/env/whatsapp/env.kapso.ts": {
-    "complexity": {
-      "count": 1
-    },
     "stylistic/max-len": {
       "count": 4
     }
