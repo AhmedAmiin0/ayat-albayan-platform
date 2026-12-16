@@ -4,7 +4,8 @@ import type {
   SalesLessonStatus,
   SalesReschedule,
 } from '@ab/shared';
-import { CANCEL_STATUS, cancelBySchema, type LessonCorrect } from '@ab/schedule';
+import { cancelBySchema } from '@ab/catalog';
+import { CANCEL_STATUS, type LessonCorrect } from '@ab/schedule';
 import { z } from 'zod';
 import { Injectable } from '@nestjs/common';
 import type { AuthUser } from '@/common/auth/verify-token';

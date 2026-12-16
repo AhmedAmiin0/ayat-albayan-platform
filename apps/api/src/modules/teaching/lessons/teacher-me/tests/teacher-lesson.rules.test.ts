@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { assertConfirmed, assertTeacherMayCancel } from '@/modules/teaching/lessons/teacher-me/teacher-lesson.rules';
+import {
+  assertConfirmed,
+  assertTeacherMayCancel,
+  assertTeacherMayChange,
+} from '@/modules/teaching/lessons/teacher-me/teacher-lesson.rules';
 
 const now = new Date('2026-11-11T12:00:00Z');
 const code = (fn: () => void): string | null => {
@@ -30,5 +34,30 @@ describe('assertConfirmed', () => {
     expect(code(() => assertConfirmed('closed'))).toBe('lesson_closed');
     expect(code(() => assertConfirmed('not_owner'))).not.toBeNull();
     expect(code(() => assertConfirmed('not_found'))).not.toBeNull();
+  });
+});
+
+describe('assertTeacherMayChange (docs/72 Part 7 item 1)', () => {
+  const event = 'reschedule' as const;
+  const refusal = (status: 'scheduled' | 'completed', startsAt: string) => {
+    try {
+      assertTeacherMayChange({ status, starts_at: startsAt }, { now, event });
+      return null;
+    } catch (e) {
+      return (e as { getResponse: () => unknown }).getResponse();
+    }
+  };
+
+  it('names the move in a closed lesson refusal', () => {
+    expect(refusal('completed', '2026-11-12T12:00:00Z')).toMatchObject({
+      code: 'invalid_transition',
+      from: 'completed',
+      event,
+    });
+  });
+
+  it('refuses a past lesson by the server clock and lets an upcoming one through', () => {
+    expect(refusal('scheduled', '2026-11-11T11:00:00Z')).toMatchObject({ code: 'lesson_started' });
+    expect(refusal('scheduled', '2026-11-11T12:00:01Z')).toBeNull();
   });
 });

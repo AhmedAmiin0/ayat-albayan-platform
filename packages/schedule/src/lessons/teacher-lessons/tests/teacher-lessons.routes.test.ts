@@ -8,6 +8,9 @@ describe('teacherLessonRoutes (docs/46 C3, C4)', () => {
     ['lessons', 'GET /teachers/me/lessons'],
     ['cancel', 'POST /teachers/me/lessons/:id/cancel'],
     ['confirm', 'POST /teachers/me/lessons/:id/confirm-attendance'],
+    ['reschedule', 'POST /teachers/me/lessons/:id/reschedule'],
+    ['acceptRequest', 'POST /teachers/me/requests/:id/accept'],
+    ['declineRequest', 'POST /teachers/me/requests/:id/decline'],
   ] as const)('%s keeps its path, let in by self.teacher, tagged teachers', (key, wire) => {
     const route = routes[key];
     expect(`${route.method} ${route.path}`).toBe(wire);
@@ -45,5 +48,18 @@ describe('teacherLessonRoutes (docs/46 C3, C4)', () => {
   it('answers one lesson view, and refuses a list or a bare id', () => {
     expect(routes.cancel.response.safeParse([]).success).toBe(false);
     expect(routes.confirm.response.safeParse({ id: LESSON }).success).toBe(false);
+  });
+
+  it('answers a family request by its uuid: accept without a body, decline with an optional note', () => {
+    expect('body' in routes.acceptRequest).toBe(false);
+    expect(routes.declineRequest.body.parse(undefined)).toEqual({});
+    expect(routes.declineRequest.body.parse({ note: 'لا وقت' })).toEqual({ note: 'لا وقت' });
+    expect(routes.acceptRequest.params.safeParse({ id: 'p1' }).success).toBe(false);
+  });
+
+  it('moves her lesson with a new start only', () => {
+    const startsAt = '2026-10-05T14:00:00Z';
+    expect(routes.reschedule.body.parse({ startsAt })).toEqual({ startsAt });
+    expect(routes.reschedule.body.safeParse({ startsAt, scope: 'rule' }).success).toBe(false);
   });
 });

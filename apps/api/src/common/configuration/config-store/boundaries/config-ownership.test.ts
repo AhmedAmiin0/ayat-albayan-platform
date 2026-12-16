@@ -23,7 +23,9 @@ describe('config ownership (decided in code)', () => {
   });
 
   it('description permission per owner (exhaustive map)', () => {
-    expect(Object.keys(OWNER_MAY_DESCRIBE).sort()).toEqual(['communications', 'google_sync', 'messages_gate', 'notifications']);
+    expect(Object.keys(OWNER_MAY_DESCRIBE).sort()).toEqual(['communications', 'google_sync', 'messages_gate', 'notifications', 'teacher_chat']);
+    expect(mayDescribe(user('sales', ['settings.write']), 'teacher_student_chat_mode')).toBe(true);
+    expect(mayDescribe(user('sales', []), 'teacher_student_chat_mode')).toBe(false);
     const editor = user('sales', ['settings.write']);
     const numbers = user('sales', ['settings.write', 'numbers.manage']);
     const admin = user('admin', ['settings.write', 'numbers.manage']);

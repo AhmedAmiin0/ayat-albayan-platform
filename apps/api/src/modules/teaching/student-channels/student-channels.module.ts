@@ -3,6 +3,7 @@ import { PortalModule } from '@/modules/people/portal';
 import { PresenceModule } from '@/modules/people/presence';
 import { TeachersModule } from '@/modules/people/teachers';
 import { AccessDeps, ChannelAccess } from './channel-access';
+import { ChannelCardsModule } from './cards';
 import { CHANNEL_CONTROLLERS } from './controllers/channel.controllers';
 import { ChannelEditsRepo } from './channel-edits.repo';
 import { ChannelEdits, ChannelEditsAfter } from './channel-edits.service';
@@ -32,7 +33,7 @@ import { ChannelViews } from './views/channel-views.service';
  * ChannelEdits.
  */
 @Module({
-  imports: [PortalModule, PresenceModule, TeachersModule],
+  imports: [PortalModule, PresenceModule, TeachersModule, ChannelCardsModule],
   controllers: CHANNEL_CONTROLLERS,
   providers: [
     FamilyChatSettings,

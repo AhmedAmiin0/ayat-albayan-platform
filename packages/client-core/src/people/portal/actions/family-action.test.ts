@@ -33,6 +33,7 @@ describe('a family lesson action (owner 2026-11-17)', () => {
       withdraw: 'withdrawnNotice',
     });
     expect(familyErrorOf(new ApiError(409, { code: 'proposal_pending' }))).toBe('proposal_pending');
+    expect(familyErrorOf(new ApiError(409, { code: 'conflict' }))).toBe('conflict');
     expect(familyErrorOf(new ApiError(409, { code: 'boom' }))).toBeNull();
     expect(familyErrorOf(new Error('offline'))).toBeNull();
   });
@@ -42,6 +43,7 @@ describe('familyFailureText', () => {
   const words = {
     errors: {
       proposal_pending: 'p', lesson_started: 's', no_request: 'n', date_in_past: 'd', group_lesson: 'g',
+      conflict: 'c',
     },
     failed: 'f',
   };

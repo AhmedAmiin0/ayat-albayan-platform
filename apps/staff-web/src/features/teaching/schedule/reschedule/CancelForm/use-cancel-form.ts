@@ -1,5 +1,6 @@
 import { routeForm } from '@ab/client-core';
-import { CANCEL_BY, lessonActionRoutes, type CancelRequest } from '@ab/schedule';
+import { CANCEL_BY } from '@ab/catalog';
+import { lessonActionRoutes, type CancelRequest } from '@ab/schedule';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { t, useAppForm } from '@ab/web-kit';
 import { cancelLesson, LESSON_ERROR_TEXT, LESSONS_KEY } from '@/features/teaching/schedule/api';

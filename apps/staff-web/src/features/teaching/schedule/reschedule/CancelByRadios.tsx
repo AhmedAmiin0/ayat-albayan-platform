@@ -1,4 +1,4 @@
-import type { CancelBy } from '@ab/schedule';
+import type { CancelBy } from '@ab/catalog';
 import { t } from '@ab/web-kit';
 
 export interface CancelByRadiosProps {
