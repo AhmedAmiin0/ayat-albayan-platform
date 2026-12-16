@@ -16,3 +16,15 @@ export interface CardPost {
   card: ChannelCard;
   body: string;
 }
+
+export interface StudentsCardPost {
+  studentIds: readonly string[];
+  card: ChannelCard;
+  body: string;
+}
+
+/** The card fields a repeat is recognised by. */
+export interface CardMatch {
+  type: ChannelCard['type'];
+  lesson_id: string;
+}

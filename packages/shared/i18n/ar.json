@@ -10366,5 +10366,10 @@
     "overlapFrom": "لدى الطالب باقة جارية. ابدأ الباقة الجديدة من {from}.",
     "startFrom": "البدء من {from}",
     "cancelUnpaid": "إلغاء الباقة غير المدفوعة"
+  },
+  "chatCards": {
+    "lessonStarted": "بدأت الحلقة",
+    "lessonEnded": "انتهت الحلقة · {minutes} دقيقة",
+    "meetingInvite": "دعوة إلى اجتماع"
   }
 }

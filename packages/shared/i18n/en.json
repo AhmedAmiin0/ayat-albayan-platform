@@ -10366,5 +10366,10 @@
     "overlapFrom": "The student has a running package. Start the new one from {from}.",
     "startFrom": "Start from {from}",
     "cancelUnpaid": "Cancel the unpaid package"
+  },
+  "chatCards": {
+    "lessonStarted": "The lesson started",
+    "lessonEnded": "The lesson ended · {minutes} min",
+    "meetingInvite": "Meeting invitation"
   }
 }
