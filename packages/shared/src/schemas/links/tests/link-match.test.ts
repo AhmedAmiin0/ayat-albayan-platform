@@ -22,6 +22,20 @@ describe('linkRowOf', () => {
     expect(linkRowOf('not a url')).toBeNull();
   });
 
+  it('keeps every browser-only link the api builds shared and unclaimed', () => {
+    const urls = [
+      'https://api.ayatalbayan.com/r/Ab12Cd34Ef',
+      'https://api.ayatalbayan.com/pay/tok',
+      'https://app.ayatalbayan.com/m/tok',
+      'https://app.ayatalbayan.com/s/tok',
+      'https://app.ayatalbayan.com/classroom/l1',
+      'https://app.ayatalbayan.com/teacher/report/l1',
+    ];
+    for (const url of urls) {
+      expect(linkRowOf(url), url).toMatchObject({ audience: 'shared', app: null, claimed: false });
+    }
+  });
+
   it('needs the full prefix, not the bare segment', () => {
     expect(linkRowOf('https://app.ayatalbayan.com/report')).toBeNull();
     expect(linkRowOf('https://app.ayatalbayan.com/reports/x')).toBeNull();

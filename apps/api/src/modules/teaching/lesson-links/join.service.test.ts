@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { TeachersRepo } from '@/modules/people/teachers';
 import { TeacherJoin } from './join.service';
 import { joinExpiry, signTeacherJoin } from './join-token';
 import type { JoinLesson } from './join-target';
@@ -34,6 +35,7 @@ function setup(lesson: JoinLesson | null, secret: string | null = SECRET) {
     {
       secret,
     },
+    { idByProfile: vi.fn() } as unknown as TeachersRepo,
   );
 }
 
