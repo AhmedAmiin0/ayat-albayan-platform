@@ -1,6 +1,6 @@
 import { NUMBER_PURPOSES, WA_PROVIDERS } from '@ab/catalog';
 import { Field, Input, Select, t } from '@ab/web-kit';
-import { EvolutionFields } from './EvolutionFields';
+import { ProviderFields } from './ProviderFields';
 import { isEvolution, type DraftErrors, type NumberDraft } from './number-form';
 
 const f = t.numbers.fields;
@@ -76,7 +76,7 @@ export function NumberFormFields({ draft, errors, onChange }: NumberFormFieldsPr
           )}
         </Field>
       ))}
-      {isEvolution(draft) && <EvolutionFields draft={draft} onChange={onChange} />}
+      <ProviderFields draft={draft} onChange={onChange} />
     </div>
   );
 }

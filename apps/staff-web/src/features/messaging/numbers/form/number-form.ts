@@ -17,6 +17,8 @@ export interface NumberDraft {
   phone_number_id: string;
   waba_id: string;
   app_id: string;
+  /** The linked Meta app's id; empty = the number's own settings. */
+  meta_app_id: string;
   /** Used only when provider is evolution (a new one starts on Baileys, automatic sends off). */
   evolution_mode: EvolutionMode;
   evolution_auto_sends: boolean;
@@ -28,7 +30,7 @@ export type DraftErrors = Partial<Record<DraftField, string>>;
 const EVOLUTION_DEFAULTS = { evolution_mode: 'baileys', evolution_auto_sends: false } as const;
 const EMPTY = {
   label: '', purpose: 'notifications', provider: 'meta',
-  phone_number_id: '', waba_id: '', app_id: '',
+  phone_number_id: '', waba_id: '', app_id: '', meta_app_id: '',
 } as const;
 
 /** A new number starts as a notifications number on Meta; an edit starts from the record. */
@@ -38,7 +40,9 @@ export function draftOf(view?: NumberView): NumberDraft {
   const evolution = view.evolution
     ? { evolution_mode: view.evolution.mode, evolution_auto_sends: view.evolution.auto_sends }
     : EVOLUTION_DEFAULTS;
-  const ids = { waba_id: view.waba_id ?? '', app_id: view.app_id ?? '' };
+  const ids = {
+    waba_id: view.waba_id ?? '', app_id: view.app_id ?? '', meta_app_id: view.meta_app_id ?? '',
+  };
   return { label, purpose, provider, phone_number_id, ...ids, ...evolution };
 }
 
@@ -88,6 +92,10 @@ const evolutionPart = (draft: NumberDraft) =>
     ? { evolution_mode: draft.evolution_mode, evolution_auto_sends: autoSends(draft) }
     : {};
 
+/** Only a Meta number reads saved Facebook settings (docs/71 part 1); any other sends null. */
+const metaAppOf = (draft: NumberDraft) =>
+  draft.provider === 'meta' ? optional(draft.meta_app_id) : null;
+
 /** POST /admin/numbers body from a valid draft (a new number starts disabled). */
 export function createBody(draft: NumberDraft): NumberCreate {
   const evolution = isEvolution(draft);
@@ -98,13 +106,14 @@ export function createBody(draft: NumberDraft): NumberCreate {
     phone_number_id: draft.phone_number_id.trim(),
     waba_id: evolution ? null : optional(draft.waba_id),
     app_id: evolution ? null : optional(draft.app_id),
+    meta_app_id: metaAppOf(draft),
     enabled: false,
     ...evolutionPart(draft),
   };
 }
 
 const KEYS = [
-  'label', 'purpose', 'provider', 'phone_number_id', 'waba_id', 'app_id',
+  'label', 'purpose', 'provider', 'phone_number_id', 'waba_id', 'app_id', 'meta_app_id',
   'evolution_mode', 'evolution_auto_sends',
 ] as const;
 type Key = (typeof KEYS)[number];

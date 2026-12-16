@@ -1,4 +1,3 @@
-import type { NumberSecretName } from '@ab/shared';
 import { isWaLine, type WaLine } from '@ab/catalog';
 import type { CallsNumber } from '@/common/configuration/integrations/calls-number';
 import type { OverlayNumber } from '@/common/configuration/integrations/numbers-overlay';
@@ -11,6 +10,7 @@ import {
 import { evolutionEnv, evolutionTokenOf } from './numbers.env.evolution';
 import { ROLE_KEYS } from '@/modules/messaging/numbers/lines/numbers.lines';
 import type { NumberRow } from '@/modules/messaging/numbers/numbers.repo';
+import type { LinkSource } from '@/modules/messaging/numbers/meta-apps/store';
 
 // One number's own client config (docs/23 phase 5, docs/23c decision 3): the row's ids and ITS Vault
 // secrets only. A number never borrows another number's token or a legacy WA_* key (PR #142 item 15).
@@ -18,10 +18,7 @@ import type { NumberRow } from '@/modules/messaging/numbers/numbers.repo';
 // KAPSO_API_VERSION and the project-wide KAPSO_API_KEY (env.kapso.ts kapsoLine); crm = WACRM_API_BASE and
 // WACRM_API_KEY (env.crm.ts crmLine). Never logs a value.
 
-export interface NumberSource {
-  row: NumberRow;
-  secrets: Partial<Record<NumberSecretName, string>>;
-}
+export type NumberSource = LinkSource;
 
 /** The row's sending values checked against their env schema keys; null = one of them is invalid. */
 function checked({ row, secrets }: NumberSource, line: WaLine): Record<string, string> | null {
@@ -59,7 +56,8 @@ export function numberEnv(source: NumberSource, env: Env): WhatsappEnv | null {
   const wabaId = v[k.waba_id];
   if (!phoneNumberId || !wabaId) return null;
   const ids = { phoneNumberId, wabaId };
-  return v[k.provider] === 'kapso' ? kapsoEnv(ids, env) : metaEnv({ ids, token: v[k.access_token], appId: v[k.app_id] }, env);
+  const meta = { ids, token: v[k.access_token], appId: v[k.app_id], version: source.version };
+  return v[k.provider] === 'kapso' ? kapsoEnv(ids, env) : metaEnv(meta, env);
 }
 
 type Ids = { phoneNumberId: string; wabaId: string };
@@ -85,11 +83,21 @@ function crmEnv(env: Env): WhatsappEnv | null {
   return base && apiKey ? { provider: 'crm', base, apiKey } : null;
 }
 
-/** Meta: WA_API_BASE / WA_API_VERSION with the number's own token (app id only when set). */
-function metaEnv(own: { ids: Ids; token?: string; appId?: string }, env: Env): WhatsappEnv | null {
+/**
+ * Meta: WA_API_BASE / WA_API_VERSION (a linked app's version instead) with the number's token
+ * (app id only when set).
+ */
+interface MetaOwn {
+  ids: Ids;
+  token?: string;
+  appId?: string;
+  version?: string;
+}
+function metaEnv(own: MetaOwn, env: Env): WhatsappEnv | null {
   const base = env.WA_API_BASE?.replace(/\/+$/, '');
   if (!base || !own.token) return null;
-  const conn = { base, version: env.WA_API_VERSION, ...own.ids, accessToken: own.token };
+  const version = own.version ?? env.WA_API_VERSION;
+  const conn = { base, version, ...own.ids, accessToken: own.token };
   return own.appId ? { ...conn, appId: own.appId } : conn;
 }
 
@@ -118,6 +126,7 @@ export function overlayNumber(source: NumberSource, env: Env): OverlayNumber {
     created_at: row.created_at,
     env: numberEnv(source, env),
     appSecret: appSecretOf(source),
+    ...(source.verifyToken ? { verifyToken: source.verifyToken } : {}),
     ...evolutionTokenOf(source),
   };
 }

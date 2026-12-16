@@ -17,17 +17,20 @@ jest.mock('@ab/mobile-kit/lib/http/api', () => ({
 
 const n = t.numbers;
 const answer = (list: unknown, parity: unknown) => async (p: string) =>
-  p === NUMBERS_PATH ? list : p === PARITY_PATH ? parity : Promise.reject(new Error(`unexpected ${p}`));
+  ({ [NUMBERS_PATH]: list, [PARITY_PATH]: parity, '/admin/meta-apps': [] })[p] ??
+  Promise.reject(new Error(`unexpected ${p}`));
 
 beforeEach(() => jest.clearAllMocks());
 
-test('two numbers with parity ok: source, parity, rows with role, phone, chips and health; nothing to press', async () => {
+test('two numbers with parity ok: source, parity, rows with role, phone, chips and health', async () => {
   mockApiFetch.mockImplementation(answer(numbers, parityOk));
   await renderWithQuery(<NumbersList />);
   expect(await screen.findByText('Main line')).toBeTruthy();
   expect(screen.getByText(n.source.current.replace('{{source}}', n.source.legacy))).toBeTruthy();
   expect(screen.getByText(n.mobile.parityOk)).toBeTruthy();
-  expect(screen.getByText(`${n.purpose.notifications} · ${ltr(formatPhone('+15550001111'))}`)).toBeTruthy();
+  expect(
+    screen.getByText(`${n.purpose.notifications} · ${ltr(formatPhone('+15550001111'))}`),
+  ).toBeTruthy();
   expect(screen.getByText(`${n.purpose.chat} · ${n.chips.notChecked}`)).toBeTruthy();
   expect(screen.getByText(n.chips.enabled)).toBeTruthy();
   expect(screen.getByText(n.chips.disabled)).toBeTruthy();
@@ -36,6 +39,7 @@ test('two numbers with parity ok: source, parity, rows with role, phone, chips a
   expect(screen.getByText(n.mobile.note)).toBeTruthy();
   expect(screen.queryAllByRole('button')).toHaveLength(0);
   expect(screen.queryAllByRole('switch')).toHaveLength(0);
+  expect(screen.getAllByRole('radio', { name: t.metaApps.picker.none })).toHaveLength(1);
 });
 
 test('differences show their count; the module source is named', async () => {
@@ -56,7 +60,7 @@ test('a failed read says so and retries', async () => {
   await renderWithQuery(<NumbersList />);
   expect(await screen.findByText(n.loadError)).toBeTruthy();
   mockApiFetch.mockImplementation(answer(numbers, parityOk));
-  fireEvent.press(screen.getByRole('button', { name: t.mobile.retry }));
+  await fireEvent.press(screen.getByRole('button', { name: t.mobile.retry }));
   expect(await screen.findByText('Main line')).toBeTruthy();
   expect(screen.queryByText(n.loadError)).toBeNull();
 });

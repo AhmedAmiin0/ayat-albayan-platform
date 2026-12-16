@@ -30,3 +30,9 @@ export {
   type LessonJoinCalls,
 } from './join-calls';
 export * from './mushaf';
+export {
+  teacherJoinKeys,
+  teacherJoinTargetQueryOptions,
+  type TeacherJoinKeys,
+  type TeacherJoinTargetQuery,
+} from './teacher-join';
