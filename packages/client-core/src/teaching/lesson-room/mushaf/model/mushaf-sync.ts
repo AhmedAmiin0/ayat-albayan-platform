@@ -30,10 +30,15 @@ const sameLocal = (a: MushafLocal, b: MushafLocal): boolean =>
  * them; the flags come with every chunk.
  */
 export function mergeSync(state: MushafState, msg: Sync): MushafState {
-  const base = msg.first ? { marks: {}, shades: {} } : state;
   const shaded = msg.sh.map((a): [AyahKey, true] => [a, true]);
-  const marks = keepIfSame({ ...base.marks, ...Object.fromEntries(msg.m) }, state.marks);
-  const shades = keepIfSame({ ...base.shades, ...Object.fromEntries(shaded) }, state.shades);
+  const marks = keepIfSame(
+    { ...(msg.first ? {} : state.marks), ...Object.fromEntries(msg.m) },
+    state.marks,
+  );
+  const shades = keepIfSame(
+    { ...(msg.first ? {} : state.shades), ...Object.fromEntries(shaded) },
+    state.shades,
+  );
   const local = msg.f ? withLeader(msg.p) : state.local;
   const next = { open: msg.on, page: msg.p, follow: msg.f, studentPerm: msg.st, marks, shades };
   const same = FIELDS.every((k) => next[k] === state[k]) && sameLocal(local, state.local);

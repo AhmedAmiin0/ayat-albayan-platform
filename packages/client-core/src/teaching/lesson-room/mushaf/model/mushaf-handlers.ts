@@ -61,10 +61,12 @@ function clearPointer(state: MushafState, from: MushafSender): MushafState {
 }
 
 function setPointer(state: MushafState, at: { w: WordKey; from: MushafSender }): MushafState {
-  const lead = isLeader(at.from.role);
   const had = state.pointers[at.from.identity];
-  if (had?.w === at.w && had.lead === lead) return state;
-  return { ...state, pointers: { ...state.pointers, [at.from.identity]: { w: at.w, lead } } };
+  if (had?.w === at.w) return state;
+  return {
+    ...state,
+    pointers: { ...state.pointers, [at.from.identity]: { w: at.w, lead: isLeader(at.from.role) } },
+  };
 }
 
 /** Each sender has one pointer; `null` clears it. */

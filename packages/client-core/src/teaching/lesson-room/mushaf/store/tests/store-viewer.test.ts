@@ -67,3 +67,11 @@ describe('mushaf store: a student or a guardian', () => {
     expect(now().lastMark).toEqual({ w: '1:1:3', k: 'note' });
   });
 });
+
+describe('mushaf store: browsing from the leader page', () => {
+  it('browsing to the page already shown still starts browsing alone', () => {
+    const mushaf = createMushafStore(STUDENT);
+    mushaf.browse(1);
+    expect(mushaf.state.getState().local).toEqual({ browsing: true, browsePage: 1 });
+  });
+});

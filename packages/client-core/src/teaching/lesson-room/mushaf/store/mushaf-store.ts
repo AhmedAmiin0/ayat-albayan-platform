@@ -24,14 +24,14 @@ function wire(me: MushafSender, state: StoreApi<MushafState>, sinks: Set<MushafS
     const before = state.getState();
     const after = reduce(before, { msg, from: me });
     if (after === before) return;
-    state.setState(after, true);
+    state.setState(after);
     sinks.forEach((sink) => sink(msg));
   };
   return { me, state, act };
 }
 
 function pageActions({ me, state, act }: Core) {
-  const local = (change: (s: MushafState) => MushafState) => state.setState(change, true);
+  const local = (change: (s: MushafState) => MushafState) => state.setState(change);
   const browse = (page: number) => local((s) => browseTo(s, clampPage(page)));
   const turnShared = (page: number) => act({ t: 'goto', p: clampPage(page) });
   const goto = isLeader(me.role) ? turnShared : browse;
@@ -71,7 +71,7 @@ export function createMushafStore(me: MushafSender, page = 1): MushafStore {
     state,
     ...pageActions(core),
     ...teachingActions(core),
-    receive: (msg, from) => state.setState((s) => reduce(s, { msg, from }), true),
+    receive: (msg, from) => state.setState((s) => reduce(s, { msg, from })),
     onSend: (sink) => {
       sinks.add(sink);
       return () => void sinks.delete(sink);
