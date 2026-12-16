@@ -14,7 +14,8 @@ const URL = 'https://meet.google.com/abc-defg-hij';
 beforeEach(() => jest.clearAllMocks());
 
 test('nothing opens while the target is unknown or held in the classroom', async () => {
-  await renderHook(() => useOpenExternal(null));
+  const { result } = await renderHook(() => useOpenExternal(null));
+  expect(result.current).toBeNull();
   expect(opened).not.toHaveBeenCalled();
   expect(router.replace).not.toHaveBeenCalled();
 });
@@ -28,8 +29,9 @@ test('the meeting opens once in a tab, the teacher landing replacing the link sc
   expect(opened).toHaveBeenCalledWith(URL);
 });
 
-test('a tab that cannot open still leaves the spinner for the landing', async () => {
+test('a tab that cannot open stays on the link screen, naming the meeting for the browser', async () => {
   opened.mockRejectedValue(new Error('no browser'));
-  await renderHook(() => useOpenExternal(URL));
-  await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/teacher/today'));
+  const { result } = await renderHook(() => useOpenExternal(URL));
+  await waitFor(() => expect(result.current).toBe(URL));
+  expect(router.replace).not.toHaveBeenCalled();
 });

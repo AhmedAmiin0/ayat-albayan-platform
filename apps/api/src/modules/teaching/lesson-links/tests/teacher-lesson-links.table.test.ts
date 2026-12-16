@@ -6,7 +6,7 @@ import {
 } from '@ab/shared';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { TeacherReportLinks } from '@/modules/reporting/reports';
-import { TeacherLessonLinks } from './teacher-lesson-links';
+import { TeacherLessonLinks } from '@/modules/teaching/lesson-links/teacher-lesson-links';
 
 // docs/72 Part 6: the teacher's two template buttons, filled the way the api fills them, open the
 // staff app; the signed-in report page of plain-text messages stays a browser link.

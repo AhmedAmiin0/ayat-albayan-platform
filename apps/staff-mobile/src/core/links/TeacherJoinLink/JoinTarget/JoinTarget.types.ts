@@ -6,9 +6,11 @@ export interface JoinTargetProps {
 }
 
 export interface JoinTargetView {
-  /** The token is unknown, expired, another teacher's, or the API could not answer. */
-  failed: boolean;
-  /** The lesson's in-app room once the answer says it is held in the classroom. */
-  roomHref: string | null;
+  /**
+   * The link for the invalid-link screen's browser tab once the way in failed: the meeting link
+   * when its tab could not open, else the sent link (an unknown, expired or another teacher's
+   * token, a refused room join, or no answer from the API). null while the way in is opening.
+   */
+  failedUrl: string | null;
   goHome: () => void;
 }

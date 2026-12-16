@@ -1,6 +1,10 @@
 import { teacherJoinTargetSchema } from '@ab/shared';
 import { describe, expect, it } from 'vitest';
-import { heldIn, teacherTarget, type JoinLesson } from './join-target';
+import {
+  heldIn,
+  teacherTarget,
+  type JoinLesson,
+} from '@/modules/teaching/lesson-links/join-target';
 
 const T = '00000000-0000-4000-8000-0000000000b1';
 const ID = '00000000-0000-4000-8000-0000000000d1';

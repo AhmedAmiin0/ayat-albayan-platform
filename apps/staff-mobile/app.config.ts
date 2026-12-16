@@ -7,17 +7,24 @@ type Plugins = NonNullable<ExpoConfig['plugins']>;
 
 /** The test app is no share target (docs/38), so the share sheet shows only the normal app. */
 const noShareTarget = (plugins: Plugins = []): Plugins =>
-  plugins.map((p) => (Array.isArray(p) && p[0] === 'expo-sharing' ? ['expo-sharing', { android: { enabled: false } }] : p));
+  plugins.map((p) =>
+    Array.isArray(p) && p[0] === 'expo-sharing'
+      ? ['expo-sharing', { android: { enabled: false } }]
+      : p,
+  );
 
 /**
  * The Stripe test variant (docs/30): its own package / bundle id and name, and NO
  * android.googleServicesFile: Firebase knows only the normal package, so the test app has no FCM push
- * (registerPush fails soft: no token, no crash). Everything else is the normal app's config.
+ * (registerPush fails soft: no token, no crash). NO android.intentFilters either: assetlinks.json
+ * names only the normal package, so verified app links would fail for it (docs/72 Part 6).
+ * Everything else is the normal app's config.
  */
 function stripeTestVariant(config: ExpoConfig): ExpoConfig {
   const suffix = (id: string | undefined) => (id ? `${id}.${STRIPE_TEST}` : id);
   const android = { ...config.android, package: suffix(config.android?.package) };
   delete android.googleServicesFile;
+  delete android.intentFilters;
   return {
     ...config,
     name: 'Ayat – Stripe test',

@@ -11,4 +11,6 @@ export interface TeacherLinkGateProps {
 export interface TeacherLinkGateView {
   gate: GateStatus;
   goHome: () => void;
+  /** For another role's account, so the teacher the link is for can sign in. */
+  signOut: () => void;
 }

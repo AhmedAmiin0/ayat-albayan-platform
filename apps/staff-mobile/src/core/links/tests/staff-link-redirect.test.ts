@@ -1,11 +1,25 @@
 import { claimedRows } from '@ab/shared';
-import { IN_APP_ROUTES, staffLinkRedirect } from '@/core/links/staff-link-redirect';
+import { staffLinkRedirect } from '@/core/links/staff-link-redirect';
+import { IN_APP_ROUTES, sentLink, STAFF_ROWS } from '@/core/links/staff-links';
 
 const LESSON = '7f0c2b9e-6f4a-4c1d-9a51-2f3c8e1d4b60';
+const keyOf = (row: { host: string; prefix: string }) => `${row.host}${row.prefix}`;
 
-test('the table opens exactly the rows the shared link table gives the staff app', () => {
-  const rows = claimedRows('staff').map((row) => `${row.host}${row.prefix}`);
-  expect(Object.keys(IN_APP_ROUTES).toSorted()).toEqual(rows.toSorted());
+test('the app opens exactly the rows the shared link table gives the staff app', () => {
+  const rows = claimedRows('staff').map(keyOf);
+  expect(Object.values(STAFF_ROWS).map(keyOf).toSorted()).toEqual(rows.toSorted());
+});
+
+test('each in-app route sits under /link at its row’s prefix', () => {
+  expect(IN_APP_ROUTES).toEqual({
+    teacherReport: '/link/teacher-report/',
+    teacherJoin: '/link/join/',
+  });
+});
+
+test('the sent link takes its host and prefix from the shared table', () => {
+  expect(sentLink('teacherReport', 'abc')).toBe('https://app.ayatalbayan.com/teacher-report/abc');
+  expect(sentLink('teacherJoin', 't.s')).toBe('https://api.ayatalbayan.com/join/t.s');
 });
 
 test('a teacher report link opens its in-app route, query and fragment dropped', () => {

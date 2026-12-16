@@ -26,6 +26,11 @@ describe('teacherJoinTargetQueryOptions', () => {
     expect(api.reads()).toEqual([{ method: 'GET', path: `/teacher/join-links/${token}` }]);
   });
 
+  it('is read fresh each time: never on disk, never kept, never retried', () => {
+    const query = teacherJoinTargetQueryOptions(answeringCall(classroom).call, token);
+    expect(query).toMatchObject({ meta: { noPersist: true }, gcTime: 0, retry: false });
+  });
+
   it('passes an external meeting link through as parsed', async () => {
     const api = answeringCall(external);
     await expect(teacherJoinTargetQueryOptions(api.call, token).queryFn()).resolves.toEqual(

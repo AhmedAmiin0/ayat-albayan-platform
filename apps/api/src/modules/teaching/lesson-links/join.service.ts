@@ -20,7 +20,8 @@ export class TeacherJoin {
     private readonly repo: LessonLinksRepo,
     private readonly settings: LessonLinksSettings,
     @Inject(TEACHER_LINK_CONFIG) private readonly config: TeacherLinkConfig,
-    private readonly teachers: TeachersRepo,
+    // Named: the narrowed type leaves no class in the metadata for Nest to resolve.
+    @Inject(TeachersRepo) private readonly teachers: Pick<TeachersRepo, 'idByProfile'>,
   ) {}
 
   async target(token: string, now: Date): Promise<string | null> {

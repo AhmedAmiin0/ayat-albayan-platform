@@ -5,7 +5,6 @@ export { useJoinClassroom, useJoinOpen } from './links/use-join-classroom';
 export { opensAtLine } from './links/join-text';
 // The in-app room (docs/35): the press, the flag and the route's screen.
 export { openRoom, useRoomsInApp } from './room-staff/open-room';
-export { roomRoute } from './room-staff/join-target';
 export { RoomRoute } from './room-staff/RoomRoute';
 export { RoomChatRoute } from './room-staff/RoomChatRoute';
 export { SheetLeave } from './links/sheet-leave';

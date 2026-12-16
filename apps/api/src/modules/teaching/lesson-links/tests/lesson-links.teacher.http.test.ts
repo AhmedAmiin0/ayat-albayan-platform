@@ -11,11 +11,11 @@ import type { AuthUser } from '@/common/auth/verify-token';
 import { featureRoot } from '@/common/infra/test-root';
 import { TeachersRepo } from '@/modules/people/teachers';
 import { TEACHER_LINK_CONFIG } from '@/modules/reporting/reports';
-import { joinExpiry, signTeacherJoin } from './join-token';
-import type { JoinLesson } from './join-target';
-import { LessonLinksModule } from './lesson-links.module';
-import { LessonLinksRepo } from './lesson-links.repo';
-import { LessonLinksSettings } from './lesson-links.settings';
+import { joinExpiry, signTeacherJoin } from '@/modules/teaching/lesson-links/join-token';
+import type { JoinLesson } from '@/modules/teaching/lesson-links/join-target';
+import { LessonLinksModule } from '@/modules/teaching/lesson-links/lesson-links.module';
+import { LessonLinksRepo } from '@/modules/teaching/lesson-links/lesson-links.repo';
+import { LessonLinksSettings } from '@/modules/teaching/lesson-links/lesson-links.settings';
 
 const SECRET = 's'.repeat(40);
 const LESSON = '00000000-0000-4000-8000-0000000000d1';

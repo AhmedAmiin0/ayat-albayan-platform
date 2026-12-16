@@ -1,18 +1,14 @@
-import { Redirect } from 'expo-router';
-import { ActivityIndicator } from 'react-native';
-import { InvalidLinkScreen, Screen, t, useTheme } from '@ab/mobile-kit';
+import { InvalidLinkScreen, Screen, SkeletonCard } from '@ab/mobile-kit';
 import type { JoinTargetProps } from './JoinTarget.types';
 import { useJoinTarget } from './use-join-target';
 
-/** Asks where the link leads, then replaces itself: the room, the meeting tab or the browser. */
+/** Asks where the link leads, then opens it: the room or the meeting tab, the landing beneath. */
 export function JoinTarget(props: JoinTargetProps) {
-  const { color } = useTheme();
-  const { failed, roomHref, goHome } = useJoinTarget(props);
-  if (failed) return <InvalidLinkScreen url={props.url} onHome={goHome} />;
-  if (roomHref !== null) return <Redirect href={roomHref} />;
+  const { failedUrl, goHome } = useJoinTarget(props);
+  if (failedUrl !== null) return <InvalidLinkScreen url={failedUrl} onHome={goHome} />;
   return (
     <Screen>
-      <ActivityIndicator accessibilityLabel={t.common.loading} color={color.lapis} />
+      <SkeletonCard />
     </Screen>
   );
 }

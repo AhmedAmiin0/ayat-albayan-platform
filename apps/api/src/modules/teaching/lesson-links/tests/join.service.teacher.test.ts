@@ -1,10 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { TeachersRepo } from '@/modules/people/teachers';
-import { TeacherJoin } from './join.service';
-import { joinExpiry, signTeacherJoin } from './join-token';
-import type { JoinLesson } from './join-target';
-import type { LessonLinksRepo } from './lesson-links.repo';
-import type { LessonLinksSettings } from './lesson-links.settings';
+import { TeacherJoin } from '@/modules/teaching/lesson-links/join.service';
+import { joinExpiry, signTeacherJoin } from '@/modules/teaching/lesson-links/join-token';
+import type { JoinLesson } from '@/modules/teaching/lesson-links/join-target';
+import type { LessonLinksRepo } from '@/modules/teaching/lesson-links/lesson-links.repo';
+import type { LessonLinksSettings } from '@/modules/teaching/lesson-links/lesson-links.settings';
 
 const SECRET = 's'.repeat(40);
 const LESSON = '00000000-0000-4000-8000-0000000000d1';
@@ -32,7 +31,7 @@ function setup(lesson: JoinLesson | null, mine: string | null = T) {
     repo as unknown as LessonLinksRepo,
     settings as unknown as LessonLinksSettings,
     { secret: SECRET },
-    teachers as unknown as TeachersRepo,
+    teachers,
   );
   return {
     join,
