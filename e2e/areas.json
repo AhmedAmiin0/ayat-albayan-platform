@@ -199,6 +199,7 @@
         "finance/payouts.spec.ts",
         "teaching/proposals-reject.spec.ts",
         "teaching/proposals.spec.ts",
+        "teaching/teacher-lesson-moves.spec.ts",
         "reporting/report-admin.spec.ts",
         "platform/responsive.spec.ts",
         "platform/scroll-areas.spec.ts",
