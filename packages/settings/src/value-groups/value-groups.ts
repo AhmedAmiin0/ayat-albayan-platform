@@ -5,11 +5,11 @@ import { TEACHER_PAGE_KEYS } from '../domains/teaching/teacher-pages';
 
 // Values page (docs/26b §2): small groups, one per view; kept apart from layout.ts.
 
-/** The editable values-page groups, in list order (62 keys). */
+/** The editable values-page groups, in list order (63 keys). */
 export const VALUE_GROUPS = {
   schedule: SCHEDULE_KEYS,
   classroom: ['join_opens_before_min', 'join_closes_after_min', 'default_meeting_title', 'meeting_max_minutes',
-    'meeting_link_auto', 'meetings_in_app'],
+    'meeting_link_auto', 'meetings_in_app', 'classroom_mushaf_enabled'],
   reports: ['report_teacher_edit_minutes', 'report_teacher_edit_hours', 'report_form_v2', 'short_link_base',
     'short_link_default_days', 'short_link_purge_days', 'short_link_extra_hosts'],
   accounts: [
@@ -75,6 +75,7 @@ export const VALUE_CONFIRM: Partial<Record<SettingKey, 'typed' | 'plain'>> = {
   activity_retention_days: 'typed',
   teachers_always_available: 'plain',
   meeting_link_auto: 'plain',
+  classroom_mushaf_enabled: 'plain',
   sales_auto_assign: 'plain',
   sales_require_assignee: 'plain',
   whatsapp_calls_enabled: 'plain',

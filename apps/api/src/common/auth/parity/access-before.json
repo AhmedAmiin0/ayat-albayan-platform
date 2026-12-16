@@ -599,5 +599,7 @@
   "PortalLessonActionsController.confirm": ["guardian","student"],
   "PortalLessonActionsController.free": ["guardian","student"],
   "PortalLessonActionsController.request": ["guardian","student"],
-  "PortalLessonActionsController.withdraw": ["guardian","student"]
+  "PortalLessonActionsController.withdraw": ["guardian","student"],
+  "WordMarksController.list": ["admin","teacher"],
+  "WordMarksController.save": ["admin","teacher"]
 }

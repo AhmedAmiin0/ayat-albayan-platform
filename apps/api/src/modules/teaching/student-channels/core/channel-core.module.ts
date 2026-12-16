@@ -1,11 +1,11 @@
 import { Module } from '@nestjs/common';
 import { PortalModule } from '@/modules/people/portal';
 import { TeachersModule } from '@/modules/people/teachers';
-import { AccessDeps, ChannelAccess } from './channel-access';
-import { ChannelPeopleRepo } from './channel-people.repo';
-import { ChannelRepo } from './channel.repo';
-import { FamilyChatSettings } from './family-chat.settings';
-import { ChannelMedia } from './media/channel-media.service';
+import { AccessDeps, ChannelAccess } from '@/modules/teaching/student-channels/channel-access';
+import { ChannelPeopleRepo } from '@/modules/teaching/student-channels/channel-people.repo';
+import { ChannelRepo } from '@/modules/teaching/student-channels/channel.repo';
+import { FamilyChatSettings } from '@/modules/teaching/student-channels/family-chat.settings';
+import { ChannelMedia } from '@/modules/teaching/student-channels/media/channel-media.service';
 
 const CORE = [
   FamilyChatSettings,

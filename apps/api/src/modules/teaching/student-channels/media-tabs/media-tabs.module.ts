@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { ChannelCoreModule } from '@/modules/teaching/student-channels/channel-core.module';
+import { ChannelCoreModule } from '@/modules/teaching/student-channels/core';
 import { ChannelMediaTabsController } from './media-tabs.controller';
 import { ChannelMediaTabsRepo } from './media-tabs.repo';
 import { ChannelMediaTabs } from './media-tabs.service';

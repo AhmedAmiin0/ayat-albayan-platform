@@ -1,4 +1,5 @@
 import type { TestFlags } from '@ab/shared';
+import type { FamilyJoinRole } from './student-link.types';
 
 /** One lesson of the login's own student, as the family portal asks for it (docs/31). */
 export interface PortalLessonInput {
@@ -7,6 +8,8 @@ export interface PortalLessonInput {
   profileId: string;
   /** The signed-in profile's is_test (AuthUser.isTest, from the database); docs/56. */
   userIsTest?: boolean;
+  /** A guardian login watches (docs/73); absent is the student's guest join. */
+  role?: FamilyJoinRole;
 }
 
 /** The link's student; is_test is the student half of the double condition (docs/56). */

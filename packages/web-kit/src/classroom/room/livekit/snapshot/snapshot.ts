@@ -1,4 +1,4 @@
-import { roleOfMeta } from '@ab/schedule';
+import { isFamilySide, roleOfMeta } from '@ab/schedule';
 import type { RoomSnapshot, RoomStatus, TileView } from '@ab/web-kit/classroom/room/components/room-types';
 
 // Structural slices of livekit-client's Room / Participant, so this file is pure and testable.
@@ -48,10 +48,10 @@ export function pubOf(p: ParticipantLike, source: string): PublicationLike | und
 /** TrackSource.SCREEN_SHARE in LiveKit's protocol. */
 const SCREEN_SHARE_SOURCE = 3;
 
-/** Read from LiveKit's live permission; before the server sends one, a guest may not. */
+/** Read from LiveKit's live permission; before the server sends one, the family side may not. */
 export function mayShareScreen(p: Pick<ParticipantLike, 'permissions' | 'metadata'>): boolean {
   const perm = p.permissions;
-  if (!perm) return roleOfMeta(p.metadata) !== 'guest';
+  if (!perm) return !isFamilySide(roleOfMeta(p.metadata));
   return (
     perm.canPublish &&
     (perm.canPublishSources.length === 0 || perm.canPublishSources.includes(SCREEN_SHARE_SOURCE))

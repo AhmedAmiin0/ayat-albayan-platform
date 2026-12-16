@@ -32,3 +32,4 @@ export type LessonWordMark = z.infer<typeof lessonWordMark>;
 
 export const lessonWordMarksList = z.strictObject({ marks: z.array(lessonWordMark) });
 export type LessonWordMarksList = z.infer<typeof lessonWordMarksList>;
+
