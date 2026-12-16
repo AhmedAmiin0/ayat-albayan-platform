@@ -1,4 +1,5 @@
 import type { TablesUpdate } from '@ab/db';
+import { isWaLine } from '@ab/catalog';
 import { AWAITING_REPLY, isWaWindowClosed } from '@ab/shared';
 import { holdable } from '@/modules/messaging/whatsapp';
 import type { OutboundRow } from '@/modules/messaging/webhook/shared/webhook.repo';
@@ -28,7 +29,7 @@ const heldOnRefusal = (row: Row, e: StatusEvent): boolean =>
   e.status === 'failed' &&
   windowCode(e.errorCode) &&
   row.attempts > 0 &&
-  row.line !== null &&
+  isWaLine(row.line) &&
   holdable(row, row.line);
 
 /**

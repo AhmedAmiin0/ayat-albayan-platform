@@ -5,11 +5,12 @@ import {
   lineEnvs,
   loadEnv,
   type Env,
+  type GraphEnv,
   type KapsoLineEnv,
   type LineEnvs,
   type WhatsappEnv,
 } from '@/config/env/env';
-import { kapsoLine } from '@/config/env/whatsapp/env.kapso';
+import { kapsoAt, kapsoLine } from '@/config/env/whatsapp/env.kapso';
 
 // Which of our numbers run on the Kapso driver, with the Kapso key the senders already use (the
 // integration config / Vault through loadEnv() or the numbers overlay; never a new env var). Holds
@@ -48,16 +49,14 @@ export function kapsoNumberFor(
   return legacyLines(read()).find((n) => n.env.phoneNumberId === phoneNumberId) ?? null;
 }
 
+const graphOf = (env: WhatsappEnv | null): GraphEnv | null =>
+  env !== null && isGraphEnv(env) ? env : null;
+
 /** A meta chat number read through Kapso's keys (its own ids); null = Kapso's keys unset. */
 function viaKapso(env: WhatsappEnv | null, keys: Env): KapsoLineEnv | null {
   if (isKapso(env)) return env;
-  const graph = env !== null && isGraphEnv(env) ? env : null;
-  const base = keys.KAPSO_API_BASE?.replace(/\/+$/, '');
-  const apiKey = keys.KAPSO_API_KEY;
-  if (!graph || !base || !apiKey) return null;
-  const { phoneNumberId, wabaId } = graph;
-  const version = keys.KAPSO_API_VERSION;
-  return { provider: 'kapso', base, version, phoneNumberId, wabaId, apiKey };
+  const graph = graphOf(env);
+  return graph && kapsoAt(keys, { phoneNumberId: graph.phoneNumberId, wabaId: graph.wabaId });
 }
 
 /**
