@@ -4479,7 +4479,7 @@
       "132016": "Meta disabled this template for good — create a new one",
       "133010": "The academy's WhatsApp number isn't registered — an admin registers it in Meta",
       "kapso_auth": "Kapso refused the project API key — update «Kapso project API key» in «Communications» → «Safety»; messages wait in the queue",
-      "crm_auth": "The CRM refused its API key or the key lacks the send scope — update «CRM API key» in «Communications» → «Safety»; the messages wait in the queue",
+      "crm_auth": "The CRM refused its API key or the key lacks the send scope, or Meta refused the WhatsApp token saved in the CRM — update «CRM API key» in «Communications» → «Safety», or renew the WhatsApp token in the CRM dashboard; the messages wait in the queue",
       "crm_rate_limited": "Sending hit the CRM's limit (120 requests a minute) — the messages will go out shortly",
       "wa_payment_hold": "The WhatsApp Business account has no valid payment method — the messages wait in the queue and go out automatically once the admin fixes billing in Meta",
       "wa_line_down": "The WhatsApp provider is unreachable for now — the messages wait in the queue and go out automatically once it is back",
