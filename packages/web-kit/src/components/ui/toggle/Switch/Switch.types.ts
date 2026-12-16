@@ -13,4 +13,6 @@ export interface SwitchProps {
   labelledBy?: string;
   disabled?: boolean;
   id?: string;
+  /** `data-testid` on the checkbox itself, so a selector reads its checked state. */
+  testId?: string;
 }
