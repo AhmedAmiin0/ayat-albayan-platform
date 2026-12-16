@@ -11,6 +11,7 @@ import { createLivekitRoom } from '@ab/web-kit/classroom/room/livekit/livekit-ro
 import { useRoom } from '@ab/web-kit/classroom/room/livekit/use-room';
 import { LiveRoom } from '@ab/web-kit/classroom/room/components/LiveRoom';
 import type { MediaChoice, RoomClient } from '@ab/web-kit/classroom/room/components/room-types';
+import type { MushafRoomOptions } from '@ab/web-kit/classroom/room/mushaf/room/room-mushaf.types';
 
 export interface ClassroomRoomProps {
   join: RoomJoinResult;
@@ -27,6 +28,8 @@ export interface ClassroomRoomProps {
   onBack?: () => void;
   /** The parent's rejoin state; 410 lesson_ended makes the end final. */
   rejoin?: RejoinState & { endedForAll: boolean };
+  /** The shared mushaf page (docs/73): the admin switch and the teacher's save to the report. */
+  mushaf?: MushafRoomOptions;
 }
 
 interface CallProps extends ClassroomRoomProps {

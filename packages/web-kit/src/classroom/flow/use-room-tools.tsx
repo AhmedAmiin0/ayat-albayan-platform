@@ -11,17 +11,24 @@ import type { TileView } from '@ab/web-kit/classroom/room/components/room-types'
 import type { RoomController } from '@ab/web-kit/classroom/room/livekit/use-room';
 import { grantShareFor } from '@ab/web-kit/classroom/share/share-api';
 import { useShareRequests } from '@ab/web-kit/classroom/share/use-share-requests';
+import type { MushafRoomOptions } from '@ab/web-kit/classroom/room/mushaf/room/room-mushaf.types';
+import { useRoomMushaf } from '@ab/web-kit/classroom/room/mushaf/room/use-room-mushaf';
 
 /** Staff may act on this tile (mute its mic or camera, remove the person). */
 const actsOn = (tile: TileView, kick: KickController, mute: MuteController): boolean =>
   kick.canKick(tile) || mute.canMute(tile, 'microphone') || mute.canMute(tile, 'camera');
 
 /** The room's tools by the join's role; a guest's tools only ask. */
-export function useRoomTools(room: RoomController, join: RoomJoinResult) {
+export function useRoomTools(
+  room: RoomController,
+  join: RoomJoinResult,
+  mushafOf: MushafRoomOptions,
+) {
   const board = useBoard({ room, role: join.role });
   const kick = useKick({ ...kickScope(join.room), role: join.role });
   const share = useShareRequests({ room, role: join.role, grant: grantShareFor(join.room), board });
   const mute = useMute({ role: join.role, tiles: room.snap.tiles, call: muteFor(join.room) });
+  const mushaf = useRoomMushaf({ room, join, options: mushafOf });
   const staffLead = join.role === 'teacher' || join.role === 'admin';
   const slots: TileSlots = {
     attach: room.attach,
@@ -34,7 +41,8 @@ export function useRoomTools(room: RoomController, join: RoomJoinResult) {
       ),
   };
   const recordingsFor = staffLead ? recordingSourceOf(join.room) : null;
-  return { board, kick, share, mute, slots, recordingsFor };
+  const staged = board.visible || mushaf.open;
+  return { board, kick, share, mute, mushaf, staged, slots, recordingsFor };
 }
 
 export type RoomTools = ReturnType<typeof useRoomTools>;

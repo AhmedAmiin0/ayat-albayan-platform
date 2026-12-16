@@ -8,6 +8,7 @@ export { mushafFontQuery, useMushafFont } from './use-mushaf-font';
 export type { MushafFilesPort, MushafFontFace, MushafFontPort } from './mushaf-files.port';
 export type {
   MushafFontKey,
+  MushafFontQuery,
   MushafKeys,
   MushafPageKey,
   MushafPageQuery,

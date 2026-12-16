@@ -1,0 +1,12 @@
+import { useMushafStatus } from '@ab/client-core';
+import { t } from '@ab/web-kit/lib/i18n/i18n';
+import type { MushafShareButtonProps } from './MushafShareButton.types';
+
+export function useMushafShareButton({ room }: MushafShareButtonProps) {
+  const { open } = useMushafStatus(room.mushaf);
+  return {
+    on: open,
+    label: open ? t.mushaf.share.on : t.mushaf.share.start,
+    toggle: () => (open ? room.mushaf.close() : room.mushaf.open()),
+  };
+}

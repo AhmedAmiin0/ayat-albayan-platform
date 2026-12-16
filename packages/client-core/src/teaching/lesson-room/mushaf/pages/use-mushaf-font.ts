@@ -1,10 +1,11 @@
 import { queryOptions, useQuery, type UseQueryResult } from '@tanstack/react-query';
 import type { MushafFontPort } from './mushaf-files.port';
 import { loadMushafFont } from './mushaf-font';
+import type { MushafFontQuery } from './mushaf-pages.types';
 import { mushafKeys } from './mushaf.keys';
 
 /** The font file is immutable (hashed path): once loaded it stays usable for the session. */
-export const mushafFontQuery = (port: MushafFontPort) =>
+export const mushafFontQuery = (port: MushafFontPort): MushafFontQuery =>
   queryOptions({
     queryKey: mushafKeys.font(),
     queryFn: async () => {

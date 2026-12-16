@@ -14,3 +14,9 @@ export interface MushafStatus {
   /** This viewer may point and shade now (a leader always, a student while allowed). */
   canPoint: boolean;
 }
+
+/** One ayah end mark for one viewer. */
+export interface MushafAyahView {
+  shaded: boolean;
+  canShade: boolean;
+}

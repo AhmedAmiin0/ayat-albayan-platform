@@ -17,3 +17,8 @@ export interface MushafKeys {
 export type MushafPageQuery = UseQueryOptions<MushafPage, Error, MushafPage, MushafPageKey> & {
   queryKey: DataTag<MushafPageKey, MushafPage, Error>;
 };
+
+/** The font's query: `true` once the face is usable for drawing. */
+export type MushafFontQuery = UseQueryOptions<true, Error, true, MushafFontKey> & {
+  queryKey: DataTag<MushafFontKey, true, Error>;
+};
