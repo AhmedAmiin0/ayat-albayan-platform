@@ -7,6 +7,7 @@
     "typecheck": "tsgo --noEmit",
     "screens": "node --import tsx scripts/screens.ts",
     "compare-screens": "node --import tsx scripts/compare-screens.ts",
+    "mushaf-bundle": "node --import tsx scripts/mushaf-bundle.ts",
     "test": "node --import tsx --test support/screens/tests/*.test.ts support/core/*/*.test.ts support/finance/*.test.ts support/durations-reporter.test.ts"
   },
   "devDependencies": {
@@ -27,6 +28,7 @@
     "staff-web": "workspace:*",
     "tsx": "4.23.15",
     "typescript": "~6.0.3",
+    "unpdf": "2.2.3",
     "zod": "^4.6.5"
   }
 }

@@ -1,0 +1,275 @@
+name: classroom-live
+# The live classroom against a real LiveKit (`livekit-server --dev` in docker), docs/73 «Notes for
+# the build»: the classroom live specs that ci.yml skips (no LIVEKIT_URL there), the shared Quran
+# page feature specs and its performance budgets (artifact mushaf-perf.json; any missed budget
+# fails the run), the hard-page screenshots, the web bundle growth and the mutation tests of the
+# mushaf store and the word-marks service. These numbers measure the app on one runner, not the
+# network: the real check is the staged lesson after merge.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - 'packages/web-kit/src/classroom/**'
+      - 'packages/client-core/src/teaching/mushaf/**'
+      - 'packages/shared/src/mushaf/**'
+      - 'tools/mushaf/**'
+      - 'apps/*/public/mushaf/**'
+      - 'apps/api/src/modules/teaching/classroom/**'
+      - 'apps/api/src/modules/teaching/word-marks/**'
+      - 'packages/mobile-kit/src/room/**'
+      - 'e2e/tests/teaching/classroom-live*'
+      - 'e2e/tests/teaching/mushaf*'
+      - 'e2e/support/teaching/classroom-live.ts'
+      - 'e2e/support/teaching/mushaf*'
+      - 'e2e/scripts/mushaf-bundle.ts'
+      - '.github/workflows/classroom-live.yml'
+  workflow_dispatch:
+  schedule:
+    - cron: '30 1 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: classroom-live-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # livekit-server --dev: fixed development key and secret, local only (tools/livekit/README.md).
+  LIVEKIT_URL: ws://localhost:7880
+  LIVEKIT_API_KEY: devkey
+  LIVEKIT_API_SECRET: secret
+  MUSHAF_SCREENS: ${{ github.workspace }}/mushaf-screens
+
+jobs:
+  # Same machine set-up as ci.yml «e2e» (local Supabase, built servers, Playwright webServer), plus
+  # LiveKit. Playwright runs directly, not through turbo: turbo's strict env would drop LIVEKIT_*
+  # before the specs and the API (a Playwright webServer inherits the job's env) could read them.
+  live:
+    name: live classroom and shared page
+    if: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.draft) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      SUPABASE_EXCLUDE: studio,imgproxy,mailpit,edge-runtime,logflare,vector,realtime,postgres-meta,supavisor
+      SUPABASE_INTERNAL_IMAGE_REGISTRY: docker.io
+    steps:
+      # Supabase's host ports sit inside Linux's ephemeral range (ci.yml «e2e»): reserved first.
+      - run: sudo sysctl -qw net.ipv4.ip_local_reserved_ports=54320-54329
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - uses: ./.github/actions/pnpm-store
+      - run: pnpm i --frozen-lockfile
+      - name: Start local Supabase (background)
+        run: |
+          nohup bash -c 'up() { pnpm supabase start -x "$SUPABASE_EXCLUDE"; }
+            time up || { sudo ss -tanp | grep -E ":5432[0-9] " || true; pnpm supabase stop --no-backup; up; }
+            echo $? > "$RUNNER_TEMP/supabase.rc"' > "$RUNNER_TEMP/supabase.log" 2>&1 &
+      # Host network: signalling on 7880, ICE over TCP 7881 and UDP 7882, all on localhost.
+      - name: Start LiveKit (dev mode)
+        run: >-
+          docker run -d --name livekit --network host livekit/livekit-server:v1.13.11
+          --dev --bind 0.0.0.0
+      - run: sudo rm -f /var/lib/man-db/auto-update
+      - name: Playwright version
+        id: pw
+        run: echo "version=$(pnpm --filter e2e exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+      - name: Cache the Playwright browser
+        id: pw-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
+      - name: Install the browser (only on a cache miss)
+        if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: pnpm --filter e2e exec playwright install chromium
+      - name: Install the browser's system libraries (only if missing)
+        run: |
+          pw() { pnpm --filter e2e exec playwright "$@"; }
+          if pw install-deps --dry-run chromium; then exit 0; fi
+          for wait in 0 20 60; do
+            sleep "$wait"
+            if pw install-deps chromium; then exit 0; fi
+            echo "::warning::installing the browser's system libraries failed: retrying"
+          done
+          echo "::error::apt failed 3 times"; exit 1
+      - name: Turbo cache (GitHub Actions cache, shared with ci)
+        uses: rharkor/caching-for-turbo@760158c05c47e7a764f78e9a22ca3b5a6ed8c52e # v2.5.2
+      - name: Build what the e2e servers run
+        run: pnpm turbo build --filter=e2e^... --cache-dir=.turbo/cache
+      - name: Wait for local Supabase
+        run: |
+          for _ in $(seq 1 300); do [ -f "$RUNNER_TEMP/supabase.rc" ] && break; sleep 1; done
+          cat "$RUNNER_TEMP/supabase.log"
+          test "$(cat "$RUNNER_TEMP/supabase.rc" 2>/dev/null)" = 0
+      - run: pnpm env:local
+      - name: Wait for LiveKit
+        run: |
+          for _ in $(seq 1 60); do curl -sf http://localhost:7880 >/dev/null && exit 0; sleep 1; done
+          docker logs livekit; exit 1
+      # File names alone: Playwright matches them as path patterns inside e2e/tests/teaching/.
+      - name: Live specs and performance budgets
+        working-directory: e2e
+        env:
+          CI: 'true'
+          MUSHAF_PERF_FILE: ${{ github.workspace }}/e2e/test-results/mushaf-perf.json
+        run: >-
+          pnpm exec playwright test --project=desktop
+          classroom-live family-room-live.spec.ts mushaf-
+      - name: Hard pages drawn with the font (1, 2, 50, 255, 562, 604)
+        if: ${{ !cancelled() }}
+        run: pnpm --filter @ab/mushaf-tools screens "$MUSHAF_SCREENS"
+      - name: LiveKit log
+        if: failure()
+        run: docker logs livekit 2>&1 | tail -200
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: mushaf-perf-live
+          path: e2e/test-results/mushaf-perf.json
+          if-no-files-found: warn
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: mushaf-screens
+          path: |
+            ${{ env.MUSHAF_SCREENS }}
+            e2e/test-results/classroom-shots
+          if-no-files-found: ignore
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report-classroom-live
+          path: |
+            e2e/playwright-report
+            e2e/test-results
+          retention-days: 7
+
+  # docs/73: the web main bundle grows by at most 5 KB gzip. Both web apps are built with a Vite
+  # manifest on this commit and on the base branch, and their entry chunks compared.
+  bundle:
+    name: web bundle growth
+    if: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.draft) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      BASE_REF: ${{ github.event.pull_request.base.ref || 'develop' }}
+      VITE_API_URL: http://localhost:3100
+      MUSHAF_PERF_FILE: ${{ github.workspace }}/bundle-perf.json
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - uses: ./.github/actions/pnpm-store
+      - run: pnpm i --frozen-lockfile
+      - name: Turbo cache (GitHub Actions cache, shared with ci)
+        uses: rharkor/caching-for-turbo@760158c05c47e7a764f78e9a22ca3b5a6ed8c52e # v2.5.2
+      - name: Build both apps (this commit)
+        run: |
+          pnpm turbo build --filter=staff-web^... --filter=family-web^... --cache-dir=.turbo/cache
+          for app in staff-web family-web; do
+            pnpm --filter "$app" exec vite build --manifest --outDir "$RUNNER_TEMP/head/$app" --emptyOutDir
+          done
+      - name: Build both apps (base branch)
+        run: |
+          git worktree add "$RUNNER_TEMP/base" "origin/$BASE_REF"
+          cd "$RUNNER_TEMP/base"
+          pnpm i --frozen-lockfile
+          pnpm turbo build --filter=staff-web^... --filter=family-web^...
+          for app in staff-web family-web; do
+            pnpm --filter "$app" exec vite build --manifest --outDir "$RUNNER_TEMP/base-dist/$app" --emptyOutDir
+          done
+      - name: Compare the entry chunks
+        working-directory: e2e
+        run: |
+          rc=0
+          for app in staff-web family-web; do
+            pnpm run mushaf-bundle "$app" "$RUNNER_TEMP/base-dist/$app" "$RUNNER_TEMP/head/$app" || rc=1
+          done
+          exit $rc
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: mushaf-bundle
+          path: bundle-perf.json
+          if-no-files-found: warn
+          retention-days: 30
+
+  # Stryker on the logic docs/73 names: the mushaf store (client-core) and the word-marks service
+  # (api). Their thresholds live in each package's Stryker config.
+  mutation:
+    name: mutation tests
+    if: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.draft) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - uses: ./.github/actions/pnpm-store
+      - run: pnpm i --frozen-lockfile
+      - name: Turbo cache (GitHub Actions cache, shared with ci)
+        uses: rharkor/caching-for-turbo@760158c05c47e7a764f78e9a22ca3b5a6ed8c52e # v2.5.2
+      - run: pnpm turbo build --filter=@ab/client-core^... --filter=api^... --cache-dir=.turbo/cache
+      - run: pnpm --filter @ab/client-core mutation:mushaf
+      - run: pnpm --filter api mutation:word-marks
+        if: ${{ !cancelled() }}
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: mutation-reports
+          path: |
+            packages/client-core/reports/mutation
+            apps/api/reports/mutation
+          if-no-files-found: ignore
+          retention-days: 14
+
+  # One mushaf-perf.json for the run: the live budgets and the bundle growth, also shown in the
+  # run summary. A missing part or any entry with ok=false fails here too.
+  perf:
+    name: mushaf-perf.json
+    needs: [live, bundle]
+    if: ${{ !cancelled() && needs.live.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: mushaf-perf-live
+          path: parts
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: mushaf-bundle
+          path: parts
+      - name: Merge and check
+        run: |
+          test -f parts/mushaf-perf.json || { echo "::error::no live perf results"; exit 1; }
+          test -f parts/bundle-perf.json || { echo "::error::no bundle results"; exit 1; }
+          jq -s '.[0] * .[1]' parts/mushaf-perf.json parts/bundle-perf.json > mushaf-perf.json
+          {
+            echo '| budget | p50 | p95 | n | limit | unit | ok |'
+            echo '|---|---|---|---|---|---|---|'
+            jq -r 'to_entries[] | "| \(.key) | \(.value.p50) | \(.value.p95) | \(.value.n) | \(.value.limit) | \(.value.unit) | \(.value.ok) |"' mushaf-perf.json
+          } >> "$GITHUB_STEP_SUMMARY"
+          missed=$(jq -r 'to_entries[] | select(.value.ok | not) | .key' mushaf-perf.json)
+          [ -z "$missed" ] || { echo "::error::missed budgets: $missed"; exit 1; }
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: mushaf-perf
+          path: mushaf-perf.json
+          if-no-files-found: warn
+          retention-days: 30
