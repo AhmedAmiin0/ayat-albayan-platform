@@ -1,6 +1,6 @@
 const MARK_ONLY = /^[\u06D6-\u06ED]+$/u;
 
-/** A token made only of pause, sajda or section marks (U+06D6–U+06ED, U+06DE and U+06E9 among them). */
+/** A token made only of pause, sajda or section marks (U+06D6–U+06ED, incl. U+06DE, U+06E9). */
 export const isMarkOnly = (token: string): boolean => MARK_ONLY.test(token);
 
 const isWord = (token: string): boolean => !isMarkOnly(token);
