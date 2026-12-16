@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 import { ErrorLine, Field, Section, space } from '@ab/mobile-kit';
-import { fieldGroups } from './price-fields.helpers';
+import { cellStyle, fieldGroups } from './price-fields.helpers';
 import type { PriceFieldsProps } from './PriceFields.types';
 
 /** Whole SAR prices, one row of lesson lengths per package. */
@@ -10,9 +10,13 @@ export function PriceFields(props: PriceFieldsProps) {
     <View style={{ gap: space[4] }}>
       {groups.map((g) => (
         <Section key={g.key} title={g.title}>
-          <View style={{ flexDirection: 'row', gap: space[2] }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space[2] }}>
             {g.fields.map((f) => (
-              <View key={f.key} style={{ flex: 1 }}>
+              <View
+                key={f.key}
+                testID={`cell-${f.key}`}
+                style={cellStyle(g.fields.length)}
+              >
                 <Field
                   testID={`price-${f.key}`}
                   label={f.label}

@@ -5,8 +5,9 @@ import { isDeepStrictEqual } from 'node:util';
 import { API, bearer } from '../core/messages';
 import { withSql } from '../core/schedule';
 
-// Price versions (docs/71 Part 4). A version is never edited or deleted, so a spec that publishes
-// one publishes version 1's prices again afterwards: the specs after it quote version 1.
+// Price versions (docs/71 Part 4). A version is never edited or deleted, and the database is
+// reset only once per run (global setup), so a spec that publishes one publishes version 1's
+// prices again afterwards: the specs after it quote version 1.
 
 /** Version 1's id: the seeded price list. */
 export async function firstVersionId(): Promise<string> {
@@ -16,7 +17,7 @@ export async function firstVersionId(): Promise<string> {
   return row.id;
 }
 
-/** What the backfill does for a student who paid before prices were versioned. */
+/** What the backfill does for a student who already paid: pins them to version 1. */
 export async function pinStudent(studentId: string, priceListId: string): Promise<void> {
   await withSql((sql) => sql`
     update public.students set price_list_id = ${priceListId} where id = ${studentId}`);
@@ -27,8 +28,14 @@ export async function restoreFirstPrices(page: Page): Promise<void> {
   const headers = await bearer(page);
   const res = await page.request.get(`${API}/price-lists`, { headers });
   const { versions } = priceListVersionsSchema.parse(await res.json());
-  if (isDeepStrictEqual(versions[0]?.data, PRICE_TABLE_V1)) return;
-  const data = { data: PRICE_TABLE_V1, note: 'e2e restore', clientRequestId: crypto.randomUUID() };
+  const [newest] = versions;
+  if (!newest || isDeepStrictEqual(newest.data, PRICE_TABLE_V1)) return;
+  const data = {
+    data: PRICE_TABLE_V1,
+    note: 'e2e restore',
+    clientRequestId: crypto.randomUUID(),
+    basedOn: newest.id,
+  };
   const published = await page.request.post(`${API}/price-lists`, { headers, data });
   if (!published.ok()) throw new Error(`restore publish failed: ${published.status()}`);
 }

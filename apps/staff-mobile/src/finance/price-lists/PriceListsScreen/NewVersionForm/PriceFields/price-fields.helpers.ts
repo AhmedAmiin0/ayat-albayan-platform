@@ -25,3 +25,11 @@ export const fieldGroups = ({ table, draft, invalid }: PriceFieldsProps) =>
       }),
     };
   });
+
+// Weekly alone has four lengths: four fields in one phone row are too narrow to type in.
+const HALF = { flexBasis: '45%', flexGrow: 1 } as const;
+const FILL = { flex: 1 } as const;
+const WIDE_ROW = 3;
+
+/** Two fields a line in a row of four, else the row's fields share one line. */
+export const cellStyle = (fieldsInRow: number) => (fieldsInRow > WIDE_ROW ? HALF : FILL);

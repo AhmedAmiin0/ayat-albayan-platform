@@ -1,4 +1,4 @@
-import { PRICE_CHANGE_KEYS, priceVersionsCalls } from '@ab/client-core';
+import { isStalePriceList, PRICE_CHANGE_KEYS, priceVersionsCalls } from '@ab/client-core';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { call } from '@ab/mobile-kit';
@@ -19,14 +19,18 @@ const noteOf = (text: string): string | null => {
   return note === '' ? null : note;
 };
 
-/** POST /price-lists; one request id per open form, so a retry returns the version it made. */
+/**
+ * POST /price-lists; one request id per open form, so a retry returns the version it made. A
+ * stale form (a newer version came out) reads the versions again, so the next form starts there.
+ */
 export function usePublishVersion() {
   const refresh = useRefreshPrices();
   const [clientRequestId] = useState(requestId);
   return useMutation({
-    mutationFn: ({ data, note }: PublishDraft) =>
-      prices.publish({ data, note: noteOf(note), clientRequestId }),
+    mutationFn: ({ data, note, basedOn }: PublishDraft) =>
+      prices.publish({ data, note: noteOf(note), clientRequestId, basedOn }),
     onSuccess: refresh,
+    onError: (error) => (isStalePriceList(error) ? refresh() : undefined),
   });
 }
 

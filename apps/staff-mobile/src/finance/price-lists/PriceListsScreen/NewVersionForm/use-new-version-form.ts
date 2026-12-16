@@ -1,8 +1,9 @@
+import { isStalePriceList } from '@ab/client-core';
 import { useState } from 'react';
 import { t } from '@ab/mobile-kit';
 import { usePublishVersion } from '@/finance/price-lists/hooks';
 import { checkDraft, draftOf } from '@/finance/price-lists/price-draft';
-import { problemOf } from './new-version-form.helpers';
+import { changeSummary, problemOf } from './new-version-form.helpers';
 import type { NewVersionFormProps } from './NewVersionForm.types';
 
 const w = t.mobilePriceLists;
@@ -15,11 +16,10 @@ export function useNewVersionForm({ current, onPublished }: NewVersionFormProps)
   const [asking, setAsking] = useState(false);
   const publish = usePublishVersion();
   const check = checkDraft(current.data, draft);
-  const next = String(current.version + 1);
   const confirm = () => {
     setAsking(false);
     if (!check.ok) return;
-    publish.mutate({ data: check.table, note }, { onSuccess: onPublished });
+    publish.mutate({ data: check.table, note, basedOn: current.id }, { onSuccess: onPublished });
   };
   return {
     draft,
@@ -29,9 +29,11 @@ export function useNewVersionForm({ current, onPublished }: NewVersionFormProps)
     invalid: check.ok ? NO_ERRORS : check.invalid,
     problem: problemOf(check, current.data),
     hint: w.newHint.replace('{n}', String(current.version)),
-    question: w.confirm.replace('{n}', next),
+    question: w.confirm,
+    changes: changeSummary(check, current.data),
     busy: publish.isPending,
-    failed: publish.isError,
+    stale: isStalePriceList(publish.error),
+    failed: publish.isError && !isStalePriceList(publish.error),
     setPrice: (key: string, text: string) => setDraft((d) => ({ ...d, [key]: text })),
     ask: () => setAsking(true),
     stopAsking: () => setAsking(false),

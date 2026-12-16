@@ -16,6 +16,18 @@ jest.mock('expo-router', () => ({ router: { back: jest.fn(), canDismiss: () => t
 const w = t.mobilePriceLists;
 const v3 = { ...v2, id: '7a000000-0000-4000-8000-000000000003', version: 3, note: null };
 const posts = () => mockApi.writes().filter((r) => r.path === '/price-lists');
+interface Change {
+  pkg: 'bulk' | 'starter';
+  minutes: '30' | '60';
+  from: number;
+  to: number;
+}
+const changeLine = ({ pkg, minutes, from, to }: Change) =>
+  w.changeLine
+    .replace('{package}', t.pricing.packages[pkg].name)
+    .replace('{minutes}', t.pricing.durations[minutes])
+    .replace('{from}', String(from))
+    .replace('{to}', String(to));
 const publishButton = () => screen.getByRole('button', { name: w.publish });
 
 async function openForm() {
@@ -39,14 +51,17 @@ test('a new version copies the current prices; publish asks first, then sends th
   await fireEvent.changeText(screen.getByTestId('price-bulk:60'), '٥٠٠');
   await fireEvent.changeText(screen.getByLabelText(w.note), ' زيادة ');
   await fireEvent.press(publishButton());
-  expect(screen.getByText(w.confirm.replace('{n}', '3'))).toBeTruthy();
+  expect(screen.getByText(w.confirm)).toBeTruthy();
+  expect(screen.getByText(changeLine({ pkg: 'bulk', minutes: '60', from: 505, to: 500 }))).toBeTruthy();
+  expect(screen.queryByText(w.bigChange)).toBeNull();
   expect(posts()).toHaveLength(0);
   await fireEvent.press(screen.getByRole('button', { name: w.confirmPublish }));
   await waitFor(() => expect(posts()).toHaveLength(1));
   const body = posts()[0]?.body;
   const data = { ...v2.data, tiers: v2.data.tiers.map((x) => x) };
   data.tiers[3] = { ...v2.data.tiers[3], base: { ...v2.data.tiers[3].base, 60: 500 } };
-  expect(body).toEqual({ data, note: 'زيادة', clientRequestId: expect.any(String) });
+  const sent = { data, note: 'زيادة', clientRequestId: expect.any(String), basedOn: v2.id };
+  expect(body).toEqual(sent);
   expect(await screen.findByText(w.published.replace('{n}', '3'))).toBeTruthy();
   for (const key of PRICE_CHANGE_KEYS) expect(invalidate).toHaveBeenCalledWith({ queryKey: key });
 });
@@ -75,4 +90,25 @@ test('a failed publish says so and keeps the form; cancel leaves it', async () =
   expect(screen.getByTestId('price-starter:30').props.value).toBe('95');
   await fireEvent.press(screen.getByRole('button', { name: t.common.cancel }));
   expect(screen.queryByTestId('price-starter:30')).toBeNull();
+});
+
+test('a price moved by more than 30 % is flagged in the question', async () => {
+  await openForm();
+  await fireEvent.changeText(screen.getByTestId('price-starter:30'), '1000');
+  await fireEvent.press(publishButton());
+  expect(screen.getByText(changeLine({ pkg: 'starter', minutes: '30', from: 100, to: 1000 }))).toBeTruthy();
+  expect(screen.getByText(w.bigChange)).toBeTruthy();
+});
+
+test('a newer version published meanwhile: says so and reads the versions again', async () => {
+  mockApi.onWrite(async () => {
+    throw new ApiError(409, { code: 'price_list_stale' });
+  });
+  const invalidate = await openForm();
+  await fireEvent.changeText(screen.getByTestId('price-starter:30'), '95');
+  await fireEvent.press(publishButton());
+  await fireEvent.press(screen.getByRole('button', { name: w.confirmPublish }));
+  expect(await screen.findByText(w.stale)).toBeTruthy();
+  expect(screen.queryByText(w.failed)).toBeNull();
+  for (const key of PRICE_CHANGE_KEYS) expect(invalidate).toHaveBeenCalledWith({ queryKey: key });
 });

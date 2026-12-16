@@ -12,6 +12,7 @@ import {
   WarnLine,
 } from '@ab/mobile-kit';
 import type { NewVersionFormProps } from './NewVersionForm.types';
+import { ChangeList } from './ChangeList';
 import { PriceFields } from './PriceFields';
 import { useNewVersionForm } from './use-new-version-form';
 
@@ -36,6 +37,8 @@ export function NewVersionForm(props: NewVersionFormProps) {
         />
         {f.problem === null ? null : <WarnLine message={f.problem} />}
         {f.failed ? <ErrorLine message={t.mobilePriceLists.failed} /> : null}
+        {f.stale ? <ErrorLine message={t.mobilePriceLists.stale} /> : null}
+        {f.asking ? <ChangeList changes={f.changes} /> : null}
         {f.asking ? (
           <InlineConfirm
             message={f.question}
