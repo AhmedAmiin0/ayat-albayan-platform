@@ -22,8 +22,8 @@ import {
   shareMushaf,
 } from '../../support/teaching/mushaf-room';
 
-// docs/73 «Saving and the report»: «أضيفي العلامات إلى تقرير الحلقة» saves one batch; the report
-// form lists the words, the teacher removes one, sends, and the PDF lists the rest by surah and
+// docs/73 «Saving and the report»: the save-to-report button sends one batch; the report form
+// lists the words, the teacher removes one, sends, and the PDF lists the rest by surah and
 // verse. The removed word is in al-Fatiha and the kept ones in al-Baqara, so the PDF check reads
 // surah names (Chromium's shaped Arabic does not extract vowelled Quran words reliably).
 
