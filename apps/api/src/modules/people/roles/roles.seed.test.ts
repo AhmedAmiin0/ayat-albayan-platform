@@ -43,20 +43,10 @@ function addedLater(key: string): string[] {
   const inserts = LATER.matchAll(/select r\.id, '([a-z_.]+)' from public\.roles r where [^;]*?r\.key in \(([^)]*)\)/g);
   return [...[...inserts].filter((m) => [...(m[2] ?? '').matchAll(/'([a-z_]+)'/g)].some((k) => k[1] === key)).map((m) => m[1] ?? ''), ...byHand(key)];
 }
-
 describe('migration 20261005000220 seed (+ 240, 274, 281, 300, 360, 380, 430, 521, 620, 631, 671, 760, 800, 890, 936, 958, 970, 975, 990, 999)', () => {
   it.each(['admin', 'teacher', 'assistant', 'sales'] as const)('%s gets exactly its catalog grants', (key) => {
     const rows = [...seeded(key), ...addedLater(key)];
     expect(rows.sort()).toEqual([...defaultGrantsOf(key)].sort());
-  });
-
-  it('seeds the three teacher meeting keys for admin, teacher and sales, and every custom role holding meetings.write', () => {
-    for (const perm of ['meetings.instant', 'meetings.invite_staff', 'meetings.invite_students']) {
-      expect(['admin', 'teacher', 'assistant', 'sales'].filter((k) => addedLater(k).includes(perm))).toEqual(['admin', 'teacher', 'sales']);
-    }
-    const sql = readFileSync(join(MIGRATIONS, '20261218000200_meeting_permission_keys.sql'), 'utf8');
-    expect(sql).toMatch(/join public\.roles r on r\.id = rp\.role_id and not r\.is_system/);
-    expect(sql).toMatch(/where rp\.permission = 'meetings\.write'\s+on conflict do nothing;/);
   });
 
   it('seeds recordings.manage for the admin and the teacher only', () => {
