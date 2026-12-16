@@ -1,6 +1,7 @@
-import { id, phoneE164 } from '@ab/core';
+import { id } from '@ab/core';
 import { z } from 'zod';
+import { threadKeySchema } from '../../chat/thread-ref';
 
-/** One WhatsApp message of a chat: `:phone` any spelling of an E.164 number, the id a uuid. */
-export const messageHideParamsSchema = z.object({ phone: phoneE164, messageId: id() });
+/** One WhatsApp message of a chat: `:phone` its key (E.164, a teacher's ref), the id a uuid. */
+export const messageHideParamsSchema = z.object({ phone: threadKeySchema, messageId: id() });
 export type MessageHideParams = z.infer<typeof messageHideParamsSchema>;

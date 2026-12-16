@@ -12,14 +12,17 @@ import { NumbersService } from './numbers.service';
 import { NumbersSettings } from './numbers.settings';
 import { NumbersEvolution } from './evolution/numbers-evolution';
 import { EvolutionNumbersRepo } from './evolution/evolution-numbers.repo';
+import { TeacherChatModule } from './teacher-chat';
 
 /**
  * Academy numbers (docs/23 §2c, phase 3): wa_numbers, the per-number Vault secrets, the import, parity
  * and the comms_source switch. Exports NumbersConfig (the line config port) and NumbersHealth (the line
  * check's per-number store) to WhatsappModule, which imports this module so the config loads first.
  * DB, settings and audit come from the global modules; RulesParity from the global NotificationRulesModule.
+ * TeacherChatModule: the teacher chat mode and its number (docs/71 Part 2).
  */
 @Module({
+  imports: [TeacherChatModule],
   controllers: [NumbersController, CommunicationsController],
   providers: [
     NumbersSettings,

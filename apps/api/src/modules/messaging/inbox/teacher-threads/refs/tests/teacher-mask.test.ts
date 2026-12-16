@@ -1,0 +1,70 @@
+import { describe, expect, it } from 'vitest';
+import { ThreadRefs } from '@/common/infra/crypto/thread-ref';
+import { maskForTeacher, NAME_MASK } from '@/modules/messaging/inbox/teacher-threads/refs';
+
+const refs = new ThreadRefs('test-thread-ref-secret-0123456789abcdef');
+const PHONE = '+966501234567';
+const keys = refs.keys([PHONE]);
+
+describe('maskForTeacher: no phone, wamid or wa.me link reaches a teacher (docs/71 Part 2)', () => {
+  it('every E.164 value becomes its ref, at any depth and in arrays', () => {
+    const body = { items: [{ phone_e164: PHONE, nested: { to: ['+201001234567'] } }], total: 1 };
+    expect(maskForTeacher(body, keys)).toEqual({
+      items: [{ phone_e164: refs.ref(PHONE), nested: { to: [refs.ref('+201001234567')] } }],
+      total: 1,
+    });
+  });
+
+  it('wamids and the wa.me link are null; any `wamid.` string too', () => {
+    const view = {
+      reply_to_wa_id: 'wamid.HBgM',
+      click_to_chat: 'https://wa.me/966501234567',
+      interactive_payload: { context: { id: 'wamid.ABC' } },
+    };
+    expect(maskForTeacher(view, keys)).toEqual({
+      reply_to_wa_id: null,
+      click_to_chat: null,
+      interactive_payload: { context: { id: null } },
+    });
+  });
+
+  it('a name that is only a phone number is masked; a real name stays', () => {
+    const rows = [
+      { display_name: '+966 50 123 4567', guardian_name: '0501234567', sender_name: 'أبرار' },
+      { name: PHONE, lead_name: 'أم 2 ياسمين' },
+    ];
+    expect(maskForTeacher(rows, keys)).toEqual([
+      { display_name: NAME_MASK, guardian_name: NAME_MASK, sender_name: 'أبرار' },
+      { name: NAME_MASK, lead_name: 'أم 2 ياسمين' },
+    ]);
+  });
+
+  it('a bare wa_id (digits only) is masked; ids, dates, numbers and booleans stay', () => {
+    const row = {
+      wa_id: '966501234567',
+      id: 'a0000000-0000-4000-8000-000000000001',
+      created_at: '2026-10-02T08:00:00Z',
+      attempts: 3,
+      session_open: true,
+      code: 'AB-0101',
+      body: 'صفحة 12',
+      media_url: null,
+    };
+    expect(maskForTeacher(row, keys)).toEqual({ ...row, wa_id: NAME_MASK });
+  });
+
+  it('leaves no value matching a phone, with or without +', () => {
+    const body = { a: PHONE, b: '966501234567', c: 'wamid.X', d: { display_name: '966501234567' } };
+    const out = JSON.stringify(maskForTeacher(body, keys));
+    expect(out).not.toMatch(/\+\d{7,15}/);
+    expect(out).not.toContain('966501234567');
+    expect(out).not.toMatch(/wamid\./);
+  });
+
+  it('passes null, undefined and a Date through', () => {
+    expect(maskForTeacher(null, keys)).toBeNull();
+    expect(maskForTeacher(undefined, keys)).toBeUndefined();
+    const at = new Date('2026-10-02T08:00:00Z');
+    expect(maskForTeacher({ at }, keys)).toEqual({ at });
+  });
+});

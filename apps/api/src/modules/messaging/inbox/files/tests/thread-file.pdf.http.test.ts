@@ -10,9 +10,9 @@ import { WHATSAPP_CLIENT, WHATSAPP_LINES } from '@/modules/messaging/whatsapp/wh
 import { TeacherThreadsRepo } from '@/modules/messaging/inbox/teacher-threads/teacher-threads.repo';
 import { ADMIN, SALES, TEACHER } from '@/modules/messaging/inbox/test-app';
 import { PdfPreviewRepo } from '@/modules/messaging/inbox/files/pdf/pdf-preview.repo';
+import { refOf, teacherNumber, withTeacherRefs } from '@/modules/messaging/inbox/teacher-ref.fakes';
 
-// A socket is «there» (no poppler runs: storage.download answers null first), else 503
-// pdf_unavailable.
+// A socket is «there» (no poppler runs: storage.download answers null first), else 503.
 vi.mock('@/modules/messaging/inbox/files/pdf/pdf-client', async (orig) => ({ ...(await orig<object>()), sandboxReady: async () => true }));
 
 // No poppler here: every 200 is «already probed, already rendered» (storage.exists true), so nothing is spawned.
@@ -55,7 +55,8 @@ describe('GET /threads/:phone/messages/:id/pdf/:page: a PDF page under the file 
   const call = (token: string, url = `${BASE}/pdf/1`) => app.inject({ method: 'GET', url, headers: { authorization: `Bearer ${token}` } });
 
   beforeAll(async () => {
-    const mod = await Test.createTestingModule({ imports: [messagingRoot(InboxModule)] })
+    const root = Test.createTestingModule({ imports: [messagingRoot(InboxModule)] });
+    const mod = await withTeacherRefs(root, teacherNumber())
       .overrideProvider(PERMISSION_RESOLVER)
       .useValue(systemResolver)
       .overrideProvider(TOKEN_VERIFIER)
@@ -94,7 +95,7 @@ describe('GET /threads/:phone/messages/:id/pdf/:page: a PDF page under the file 
       const codes = await Promise.all(['admin', 'sales', 'teacher', 'guardian'].map(async (who) => (await call(who, url)).statusCode));
       expect([url, codes]).toEqual([url, [200, 200, 403, 403]]);
     }
-    expect((await call('teacher')).json().code).toBe('media_forbidden');
+    expect((await call('teacher', `/threads/${refOf(PHONE)}/messages/${M1}/pdf/1`)).json().code).toBe('media_forbidden');
   });
 
   it('200: the page signed, with the PDF\'s page count and size', async () => {
@@ -105,7 +106,7 @@ describe('GET /threads/:phone/messages/:id/pdf/:page: a PDF page under the file 
   });
 
   it('a teacher (even of this family) is refused before the message is read', async () => {
-    await call('teacher');
+    await call('teacher', `/threads/${refOf(PHONE)}/messages/${M1}/pdf/1`);
     expect(queries.message).not.toHaveBeenCalled();
   });
 

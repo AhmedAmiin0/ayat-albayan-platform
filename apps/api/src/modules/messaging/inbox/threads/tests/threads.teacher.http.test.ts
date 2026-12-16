@@ -1,11 +1,12 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PHONE, threadRow } from '@/modules/messaging/inbox/inbox.fakes';
 import { inboxApp } from '@/modules/messaging/inbox/test-app';
+import { refUrl } from '@/modules/messaging/inbox/teacher-ref.fakes';
 
 type App = Awaited<ReturnType<typeof inboxApp>>;
 const OWN = '+201001234567';
 const OTHER = '+966559999999';
-const URL = `/threads/${encodeURIComponent(PHONE)}`;
+const URL = refUrl(PHONE);
 const ME = { id: 'e0000000-0000-4000-8000-000000000001', display_name_ar: 'أبرار', phone_e164: OWN };
 const kid = (id: string, name: string) => ({ id, code: 'AB-0101', name, status: 'active' as const, teacher: { display_name_ar: 'أبرار' } });
 
@@ -71,6 +72,14 @@ describe('teacher mode H1/H2: only my families, my unread, no lead, no money (R-
     expect(t.teacher.unread).not.toHaveBeenCalled();
   });
 
+  it('H1 phone search is off for a teacher: a number finds nothing; a name still searches', async () => {
+    const digits = await t.call({ method: 'GET', url: '/threads?search=0501234567', token: 'teacher' });
+    expect(digits.json()).toEqual({ items: [], total: 0, page: 1, pageSize: 25 });
+    expect(t.queries.list).not.toHaveBeenCalled();
+    await t.call({ method: 'GET', url: `/threads?search=${encodeURIComponent('ياسمين')}`, token: 'teacher' });
+    expect(t.queries.list).toHaveBeenCalledWith(expect.objectContaining({ search: 'ياسمين' }));
+  });
+
   it('404 teacher_not_linked for a teacher login without a teachers row', async () => {
     const res = await t.call({ method: 'GET', url: '/threads', token: 'unlinked' });
     expect([res.statusCode, res.json().code]).toEqual([404, 'teacher_not_linked']);
@@ -113,7 +122,7 @@ describe('teacher mode H1/H2: only my families, my unread, no lead, no money (R-
 
   it('H2 my own chat with the academy is readable (no guardian → no students)', async () => {
     t.queries.thread.mockResolvedValue(threadRow({ phone_e164: OWN, lead_id: null, teacher_id: 'e0000000-0000-4000-8000-000000000001', teacher_name: 'أبرار' }));
-    const res = await t.call({ method: 'GET', url: `/threads/${encodeURIComponent(OWN)}`, token: 'teacher' });
+    const res = await t.call({ method: 'GET', url: refUrl(OWN), token: 'teacher' });
     expect(res.statusCode).toBe(200);
     expect(res.json().people).toEqual({ guardian: null, lead: null, students: [] });
     expect(t.teacher.guardianStudents).not.toHaveBeenCalled();

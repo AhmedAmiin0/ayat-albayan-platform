@@ -1,5 +1,6 @@
-import { defineRoute, phoneE164 } from '@ab/core';
+import { defineRoute } from '@ab/core';
 import { z } from 'zod';
+import { threadKeySchema } from '../thread-ref';
 import { threadRatingSchema } from '../../schemas';
 import { messageViewSchema } from '../message-view';
 
@@ -9,7 +10,7 @@ export const lessonRatingRoutes = {
   send: defineRoute({
     method: 'POST',
     path: '/threads/:phone/rating',
-    params: z.object({ phone: phoneE164 }),
+    params: z.object({ phone: threadKeySchema }),
     body: threadRatingSchema,
     response: messageViewSchema,
     permissions: ['feedback.write'],
