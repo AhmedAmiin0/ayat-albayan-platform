@@ -12492,6 +12492,38 @@
                 ]
                }
               }
+             },
+             "wordMarks": {
+              "maxItems": 500,
+              "type": "array",
+              "items": {
+               "type": "object",
+               "properties": {
+                "word": {
+                 "type": "string",
+                 "pattern": "^\\d{1,3}:\\d{1,3}:\\d{1,3}$"
+                },
+                "kind": {
+                 "type": "string",
+                 "enum": [
+                  "mistake",
+                  "tajweed",
+                  "note"
+                 ]
+                },
+                "text": {
+                 "type": "string",
+                 "minLength": 1,
+                 "maxLength": 64
+                }
+               },
+               "required": [
+                "word",
+                "kind",
+                "text"
+               ],
+               "additionalProperties": false
+              }
              }
             }
            },
@@ -20128,6 +20160,38 @@
              ]
             }
            }
+          },
+          "wordMarks": {
+           "maxItems": 500,
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "word": {
+              "type": "string",
+              "pattern": "^\\d{1,3}:\\d{1,3}:\\d{1,3}$"
+             },
+             "kind": {
+              "type": "string",
+              "enum": [
+               "mistake",
+               "tajweed",
+               "note"
+              ]
+             },
+             "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+             }
+            },
+            "required": [
+             "word",
+             "kind",
+             "text"
+            ],
+            "additionalProperties": false
+           }
           }
          }
         },
@@ -21193,6 +21257,38 @@
                  }
                 ]
                }
+              }
+             },
+             "wordMarks": {
+              "maxItems": 500,
+              "type": "array",
+              "items": {
+               "type": "object",
+               "properties": {
+                "word": {
+                 "type": "string",
+                 "pattern": "^\\d{1,3}:\\d{1,3}:\\d{1,3}$"
+                },
+                "kind": {
+                 "type": "string",
+                 "enum": [
+                  "mistake",
+                  "tajweed",
+                  "note"
+                 ]
+                },
+                "text": {
+                 "type": "string",
+                 "minLength": 1,
+                 "maxLength": 64
+                }
+               },
+               "required": [
+                "word",
+                "kind",
+                "text"
+               ],
+               "additionalProperties": false
               }
              }
             }
@@ -22440,6 +22536,38 @@
              ]
             }
            }
+          },
+          "wordMarks": {
+           "maxItems": 500,
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "word": {
+              "type": "string",
+              "pattern": "^\\d{1,3}:\\d{1,3}:\\d{1,3}$"
+             },
+             "kind": {
+              "type": "string",
+              "enum": [
+               "mistake",
+               "tajweed",
+               "note"
+              ]
+             },
+             "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+             }
+            },
+            "required": [
+             "word",
+             "kind",
+             "text"
+            ],
+            "additionalProperties": false
+           }
           }
          }
         },
@@ -23202,6 +23330,38 @@
              ]
             }
            }
+          },
+          "wordMarks": {
+           "maxItems": 500,
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "word": {
+              "type": "string",
+              "pattern": "^\\d{1,3}:\\d{1,3}:\\d{1,3}$"
+             },
+             "kind": {
+              "type": "string",
+              "enum": [
+               "mistake",
+               "tajweed",
+               "note"
+              ]
+             },
+             "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+             }
+            },
+            "required": [
+             "word",
+             "kind",
+             "text"
+            ],
+            "additionalProperties": false
+           }
           }
          }
         },
@@ -23916,6 +24076,38 @@
             }
            ]
           }
+         }
+        },
+        "wordMarks": {
+         "maxItems": 500,
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "word": {
+            "type": "string",
+            "pattern": "^\\d{1,3}:\\d{1,3}:\\d{1,3}$"
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "mistake",
+             "tajweed",
+             "note"
+            ]
+           },
+           "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+           }
+          },
+          "required": [
+           "word",
+           "kind",
+           "text"
+          ],
+          "additionalProperties": false
          }
         }
        }
@@ -79678,6 +79870,38 @@
            ]
           }
          }
+        },
+        "wordMarks": {
+         "maxItems": 500,
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "word": {
+            "type": "string",
+            "pattern": "^\\d{1,3}:\\d{1,3}:\\d{1,3}$"
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "mistake",
+             "tajweed",
+             "note"
+            ]
+           },
+           "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+           }
+          },
+          "required": [
+           "word",
+           "kind",
+           "text"
+          ],
+          "additionalProperties": false
+         }
         }
        }
       },
@@ -80239,6 +80463,38 @@
           }
          ]
         }
+       }
+      },
+      "wordMarks": {
+       "maxItems": 500,
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "word": {
+          "type": "string",
+          "pattern": "^\\d{1,3}:\\d{1,3}:\\d{1,3}$"
+         },
+         "kind": {
+          "type": "string",
+          "enum": [
+           "mistake",
+           "tajweed",
+           "note"
+          ]
+         },
+         "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+         }
+        },
+        "required": [
+         "word",
+         "kind",
+         "text"
+        ],
+        "additionalProperties": false
        }
       }
      }
@@ -80895,6 +81151,38 @@
             }
            ]
           }
+         }
+        },
+        "wordMarks": {
+         "maxItems": 500,
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "word": {
+            "type": "string",
+            "pattern": "^\\d{1,3}:\\d{1,3}:\\d{1,3}$"
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "mistake",
+             "tajweed",
+             "note"
+            ]
+           },
+           "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+           }
+          },
+          "required": [
+           "word",
+           "kind",
+           "text"
+          ],
+          "additionalProperties": false
          }
         }
        }
@@ -81796,6 +82084,38 @@
             }
            ]
           }
+         }
+        },
+        "wordMarks": {
+         "maxItems": 500,
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "word": {
+            "type": "string",
+            "pattern": "^\\d{1,3}:\\d{1,3}:\\d{1,3}$"
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "mistake",
+             "tajweed",
+             "note"
+            ]
+           },
+           "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+           }
+          },
+          "required": [
+           "word",
+           "kind",
+           "text"
+          ],
+          "additionalProperties": false
          }
         }
        }
@@ -82786,6 +83106,38 @@
            ]
           }
          }
+        },
+        "wordMarks": {
+         "maxItems": 500,
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "word": {
+            "type": "string",
+            "pattern": "^\\d{1,3}:\\d{1,3}:\\d{1,3}$"
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "mistake",
+             "tajweed",
+             "note"
+            ]
+           },
+           "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+           }
+          },
+          "required": [
+           "word",
+           "kind",
+           "text"
+          ],
+          "additionalProperties": false
+         }
         }
        }
       },
@@ -83341,6 +83693,38 @@
           }
          ]
         }
+       }
+      },
+      "wordMarks": {
+       "maxItems": 500,
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "word": {
+          "type": "string",
+          "pattern": "^\\d{1,3}:\\d{1,3}:\\d{1,3}$"
+         },
+         "kind": {
+          "type": "string",
+          "enum": [
+           "mistake",
+           "tajweed",
+           "note"
+          ]
+         },
+         "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+         }
+        },
+        "required": [
+         "word",
+         "kind",
+         "text"
+        ],
+        "additionalProperties": false
        }
       }
      }
@@ -83997,6 +84381,38 @@
             }
            ]
           }
+         }
+        },
+        "wordMarks": {
+         "maxItems": 500,
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "word": {
+            "type": "string",
+            "pattern": "^\\d{1,3}:\\d{1,3}:\\d{1,3}$"
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "mistake",
+             "tajweed",
+             "note"
+            ]
+           },
+           "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+           }
+          },
+          "required": [
+           "word",
+           "kind",
+           "text"
+          ],
+          "additionalProperties": false
          }
         }
        }
@@ -108093,6 +108509,38 @@
            ]
           }
          }
+        },
+        "wordMarks": {
+         "maxItems": 500,
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "word": {
+            "type": "string",
+            "pattern": "^\\d{1,3}:\\d{1,3}:\\d{1,3}$"
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "mistake",
+             "tajweed",
+             "note"
+            ]
+           },
+           "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+           }
+          },
+          "required": [
+           "word",
+           "kind",
+           "text"
+          ],
+          "additionalProperties": false
+         }
         }
        }
       },
@@ -108653,6 +109101,38 @@
           }
          ]
         }
+       }
+      },
+      "wordMarks": {
+       "maxItems": 500,
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "word": {
+          "type": "string",
+          "pattern": "^\\d{1,3}:\\d{1,3}:\\d{1,3}$"
+         },
+         "kind": {
+          "type": "string",
+          "enum": [
+           "mistake",
+           "tajweed",
+           "note"
+          ]
+         },
+         "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+         }
+        },
+        "required": [
+         "word",
+         "kind",
+         "text"
+        ],
+        "additionalProperties": false
        }
       }
      }
@@ -109300,6 +109780,38 @@
             }
            ]
           }
+         }
+        },
+        "wordMarks": {
+         "maxItems": 500,
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "word": {
+            "type": "string",
+            "pattern": "^\\d{1,3}:\\d{1,3}:\\d{1,3}$"
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "mistake",
+             "tajweed",
+             "note"
+            ]
+           },
+           "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+           }
+          },
+          "required": [
+           "word",
+           "kind",
+           "text"
+          ],
+          "additionalProperties": false
          }
         }
        }
@@ -110282,6 +110794,38 @@
            ]
           }
          }
+        },
+        "wordMarks": {
+         "maxItems": 500,
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "word": {
+            "type": "string",
+            "pattern": "^\\d{1,3}:\\d{1,3}:\\d{1,3}$"
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "mistake",
+             "tajweed",
+             "note"
+            ]
+           },
+           "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+           }
+          },
+          "required": [
+           "word",
+           "kind",
+           "text"
+          ],
+          "additionalProperties": false
+         }
         }
        }
       },
@@ -110836,6 +111380,38 @@
           }
          ]
         }
+       }
+      },
+      "wordMarks": {
+       "maxItems": 500,
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "word": {
+          "type": "string",
+          "pattern": "^\\d{1,3}:\\d{1,3}:\\d{1,3}$"
+         },
+         "kind": {
+          "type": "string",
+          "enum": [
+           "mistake",
+           "tajweed",
+           "note"
+          ]
+         },
+         "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+         }
+        },
+        "required": [
+         "word",
+         "kind",
+         "text"
+        ],
+        "additionalProperties": false
        }
       }
      }
@@ -111483,6 +112059,38 @@
             }
            ]
           }
+         }
+        },
+        "wordMarks": {
+         "maxItems": 500,
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "word": {
+            "type": "string",
+            "pattern": "^\\d{1,3}:\\d{1,3}:\\d{1,3}$"
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "mistake",
+             "tajweed",
+             "note"
+            ]
+           },
+           "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+           }
+          },
+          "required": [
+           "word",
+           "kind",
+           "text"
+          ],
+          "additionalProperties": false
          }
         }
        }
