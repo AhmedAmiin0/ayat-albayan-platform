@@ -4248,6 +4248,7 @@
     "teacherLessonMinutes": "{n} minutes",
     "teacherReminderCrm": "{when} · {students} · Lesson link: {join} · Lesson report: {report}",
     "teacherReminderCrmStudent": "{name} ({code})",
+    "teacherBackupLink": "{room} · Backup link: {link}",
     "teacherNewStudentKind": {
       "trial": "Trial",
       "subscription": "Subscription"

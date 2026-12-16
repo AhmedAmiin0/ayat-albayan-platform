@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { joinTarget, storedLink, type JoinLesson } from './join-target';
+import { joinTarget, storedLink, teacherRoom, type JoinLesson } from './join-target';
 
 const T = '00000000-0000-4000-8000-0000000000b1';
 const OTHER = '00000000-0000-4000-8000-0000000000b2';
@@ -50,5 +50,27 @@ describe('joinTarget (GET /join/:token)', () => {
     expect(joinTarget(lesson({ status: 'rescheduled' }), ctx)).toBeNull();
     expect(joinTarget(lesson(), { ...ctx, now: new Date('2026-11-06T14:30:00Z') })).toBeNull();
     expect(joinTarget(lesson(), { ...ctx, origin: '' })).toBeNull();
+  });
+});
+
+describe('teacherRoom (the room in the teacher’s messages)', () => {
+  const room = 'https://app.example/classroom/L1';
+  const meet = 'https://meet.google.com/abc-defg-hij';
+  const both = `${room} · الرابط الاحتياطي: ${meet}`;
+
+  it('a platform lesson: our classroom, then its stored Meet link as the backup', () => {
+    expect(teacherRoom(lesson({ meeting_mode: 'platform' }), ctx)).toBe(both);
+    expect(teacherRoom(lesson({ meeting_mode: null }), { ...ctx, auto: true })).toBe(both);
+  });
+
+  it('a static lesson keeps its own link alone', () => {
+    expect(teacherRoom(lesson(), ctx)).toBe(meet);
+    expect(teacherRoom(lesson({ meeting_mode: null }), ctx)).toBe(meet);
+  });
+
+  it('a platform lesson without a usable stored link: the classroom alone', () => {
+    expect(teacherRoom(lesson({ meeting_mode: 'platform', meeting_link: null }), ctx)).toBe(room);
+    const evil = lesson({ meeting_mode: 'platform', meeting_link: 'https://u:p@evil.example/x' });
+    expect(teacherRoom(evil, ctx)).toBe(room);
   });
 });

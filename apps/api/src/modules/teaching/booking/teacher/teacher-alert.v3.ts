@@ -1,5 +1,5 @@
 import { Logger } from '@nestjs/common';
-import { lessonRoom, type TeacherLessonLinks } from '@/modules/teaching/lesson-links';
+import { teacherRoom, type TeacherLessonLinks } from '@/modules/teaching/lesson-links';
 import type { AlertV3 } from './teacher-alert.plan';
 import type { AlertLessonRow } from './teacher-alert.repo';
 
@@ -30,9 +30,9 @@ function firstPerTeacher(lessons: readonly AlertLessonRow[]): AlertLessonRow[] {
 
 const why = (e: unknown): string => (e instanceof Error ? e.message : String(e));
 
-/** The lesson's room ({{6}}): its teacher's mode, else the academy default (lessonRoom). */
+/** {{6}}: the lesson's room, then a platform lesson's stored link as the backup. */
 const roomOf = (lesson: AlertLessonRow, deps: AlertV3Deps): string =>
-  lessonRoom(
+  teacherRoom(
     {
       id: lesson.id,
       meeting_link: lesson.meeting_link ?? null,
