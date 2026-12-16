@@ -72,6 +72,12 @@ describe('moneyKeys', () => {
     const other = [moneyKeys.earningsBalance('t2')];
     expect(await staleAfter([...mine, ...other], moneyKeys.earnings('me'))).toEqual(mine);
   });
+
+  it('a new price version marks every package quote stale and leaves the balances', async () => {
+    const quotes = [moneyKeys.quote('s1', { tier: 'p8' }), moneyKeys.quote('s2', { tier: 'p4' })];
+    const kept = [moneyKeys.balance('s1')];
+    expect(await staleAfter([...quotes, ...kept], moneyKeys.quotes())).toEqual(quotes);
+  });
 });
 
 describe('financeFileKeys and pricingKeys', () => {
