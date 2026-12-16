@@ -34,5 +34,5 @@ Nothing here is fetched at build or test time; `SHA256SUMS` pins every byte.
 The KFGQPC font's licence (embedded in the font) allows use, copying and distribution but forbids
 modifying or altering it, which rules out our woff2 conversion; its text files carry no licence.
 Its word numbering is still the reference for word keys: Tanzil and KFGQPC agree on the word count
-of 6233 ayahs, and the three where KFGQPC writes one word (15:7 لوما, 27:20 مالي, 36:22 ومالي)
+of 6233 ayahs, and the three where KFGQPC writes one word (15:7:1 لوما, 27:20:4 مالي, 36:22:1 ومالي)
 are joined by the generator, so keys match.
