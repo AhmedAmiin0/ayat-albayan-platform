@@ -5,7 +5,9 @@ import { createHttp } from '@/common/infra/http/http';
 import type { Http } from '@/common/infra/http/http.types';
 import type { GraphEnv } from '@/config/env/env';
 import type { WaError } from '@/modules/messaging/whatsapp/whatsapp.types';
-import { byDriver, metaErrorSchema, PLAIN, SENT_SHAPE, waErrorFrom } from './graph-errors';
+import {
+  byDriver, driverError, kapsoErrorSchema, metaErrorSchema, PLAIN, SENT_SHAPE,
+} from './graph-errors';
 
 // The Graph API profiles (docs/36 h8, h8b, docs/12 §3.2): auth by driver, JSON, one deadline per
 // call, and Meta's error body → WaError as a table (graph-errors.ts).
@@ -25,7 +27,7 @@ export interface GraphConn {
   timeoutMs: number;
 }
 
-/** The credential by driver (docs/19): Meta's bearer token, or Kapso's project key (never a bearer). */
+/** The credential by driver (docs/19): Meta's bearer token, or Kapso's project key (no bearer). */
 export function authHeaders(env: GraphEnv): Record<string, string> {
   return env.provider === 'kapso'
     ? { 'x-api-key': env.apiKey }
@@ -45,21 +47,30 @@ const KEYED_REDIRECT = z
 
 type KeyEntries = (env: GraphEnv) => Partial<ErrorTable<WaError>>;
 
-/** Only a request that carried the key can have the key refused: byDriver on 401 / 403. */
-const refusedKey: KeyEntries = (env) => {
-  const refused = (f: HttpFailure): WaError => byDriver(env, waErrorFrom(f));
-  return { 401: refused, 403: refused };
+/**
+ * Only a request that carried the key can have the key refused (401 / 403) or be refused for
+ * Kapso's empty balance (402): byDriver on those.
+ */
+const kapsoKeyed: KeyEntries = (env) => {
+  const own = (f: HttpFailure): WaError => driverError(env, f);
+  return { 401: own, 402: own, 403: own };
 };
 
 const KEY_ENTRIES = {
-  kapso: refusedKey,
+  kapso: kapsoKeyed,
   meta: () => ({}),
 } satisfies Record<Provider, KeyEntries>;
+
+const ERROR_BODY = {
+  kapso: kapsoErrorSchema,
+  meta: metaErrorSchema,
+} satisfies Record<Provider, z.ZodType>;
 
 interface Profile {
   name: string;
   headers: Record<string, string>;
   redirect: Redirect;
+  errorBody: z.ZodType;
   errors: ErrorTable<WaError>;
 }
 
@@ -70,7 +81,7 @@ function profileHttp(conn: GraphConn, p: Profile): Http {
     headers: () => Promise.resolve(p.headers),
     timeoutMs: conn.timeoutMs,
     redirect: p.redirect,
-    errorBody: metaErrorSchema,
+    errorBody: p.errorBody,
     errors: p.errors,
     fetch: conn.fetch,
   });
@@ -81,7 +92,8 @@ function keyedHttp(conn: GraphConn, extra: Partial<ErrorTable<WaError>>): Http {
   const name = providerOf(conn.env);
   const errors = { ...PLAIN, ...KEY_ENTRIES[name](conn.env), ...extra };
   const redirect = KEYED_REDIRECT[name];
-  return profileHttp(conn, { name, headers: authHeaders(conn.env), redirect, errors });
+  const headers = authHeaders(conn.env);
+  return profileHttp(conn, { name, headers, redirect, errorBody: ERROR_BODY[name], errors });
 }
 
 /** Every Graph call of a line but the message send. */
@@ -101,5 +113,6 @@ export function graphSend(conn: GraphConn): Http {
  */
 export function graphDownload(conn: GraphConn): Http {
   const name = `${providerOf(conn.env)} download`;
-  return profileHttp(conn, { name, headers: {}, redirect: 'follow', errors: PLAIN });
+  const errorBody = metaErrorSchema;
+  return profileHttp(conn, { name, headers: {}, redirect: 'follow', errorBody, errors: PLAIN });
 }
