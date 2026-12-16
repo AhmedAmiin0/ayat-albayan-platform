@@ -2299,6 +2299,60 @@
    ]
   }
  },
+ "GET /.well-known/assetlinks.json": {
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "minItems": 1,
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "relation": {
+      "type": "array",
+      "prefixItems": [
+       {
+        "type": "string",
+        "const": "delegate_permission/common.handle_all_urls"
+       }
+      ],
+      "items": false,
+      "minItems": 1,
+      "maxItems": 1
+     },
+     "target": {
+      "type": "object",
+      "properties": {
+       "namespace": {
+        "type": "string",
+        "const": "android_app"
+       },
+       "package_name": {
+        "type": "string",
+        "minLength": 1
+       },
+       "sha256_cert_fingerprints": {
+        "minItems": 1,
+        "type": "array",
+        "items": {
+         "type": "string",
+         "pattern": "^([0-9A-F]{2}:){31}[0-9A-F]{2}$"
+        }
+       }
+      },
+      "required": [
+       "namespace",
+       "package_name",
+       "sha256_cert_fingerprints"
+      ]
+     }
+    },
+    "required": [
+     "relation",
+     "target"
+    ]
+   }
+  }
+ },
  "GET /activity": {
   "query": {
    "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -36318,6 +36372,73 @@
     "currency",
     "rows",
     "totals"
+   ]
+  }
+ },
+ "GET /teacher/join-links/:token": {
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "token": {
+     "type": "string",
+     "minLength": 10,
+     "maxLength": 100,
+     "pattern": "^[\\w-]+\\.[\\w-]+$"
+    }
+   },
+   "required": [
+    "token"
+   ]
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "oneOf": [
+    {
+     "type": "object",
+     "properties": {
+      "where": {
+       "type": "string",
+       "const": "classroom"
+      },
+      "lesson_id": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      },
+      "url": {
+       "type": "null"
+      }
+     },
+     "required": [
+      "where",
+      "lesson_id",
+      "url"
+     ]
+    },
+    {
+     "type": "object",
+     "properties": {
+      "where": {
+       "type": "string",
+       "const": "external"
+      },
+      "lesson_id": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      },
+      "url": {
+       "type": "string",
+       "format": "uri"
+      }
+     },
+     "required": [
+      "where",
+      "lesson_id",
+      "url"
+     ]
+    }
    ]
   }
  },

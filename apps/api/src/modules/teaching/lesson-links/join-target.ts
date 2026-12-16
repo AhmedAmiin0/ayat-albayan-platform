@@ -1,5 +1,6 @@
 import type { LessonStatus } from '@ab/catalog';
 import { meetingModeOf, usesPlatform } from '@ab/schedule';
+import type { TeacherJoinTarget } from '@ab/shared';
 import { z } from 'zod';
 import { ar } from '@/common/infra/i18n/server-text';
 import { JOIN_GRACE_MS } from './join-token';
@@ -58,17 +59,23 @@ interface RoomContext {
   origin: string;
 }
 
+type RoomLesson = Pick<JoinLesson, 'id' | 'meeting_link' | 'meeting_mode'>;
+
 /**
- * The lesson's own room: our classroom when its teacher's mode (else the academy default) holds it
- * on the platform, else its stored link, else our classroom.
+ * Where a lesson is held: our classroom when its teacher's mode (else the academy default `auto`)
+ * holds it on the platform, else its stored link, else our classroom.
  */
-function lessonRoom(
-  lesson: Pick<JoinLesson, 'id' | 'meeting_link' | 'meeting_mode'>,
-  ctx: RoomContext,
-): string {
-  const classroom = `${ctx.origin}/classroom/${lesson.id}`;
-  const platform = usesPlatform(meetingModeOf(lesson.meeting_mode), ctx.auto);
-  return platform ? classroom : (storedLink(lesson.meeting_link) ?? classroom);
+export function heldIn(lesson: RoomLesson, auto: boolean): TeacherJoinTarget {
+  const platform = usesPlatform(meetingModeOf(lesson.meeting_mode), auto);
+  const url = platform ? null : storedLink(lesson.meeting_link);
+  return url
+    ? { where: 'external', lesson_id: lesson.id, url }
+    : { where: 'classroom', lesson_id: lesson.id, url: null };
+}
+
+/** The lesson's own room as a web address: heldIn's link, else our classroom page. */
+function lessonRoom(lesson: RoomLesson, ctx: RoomContext): string {
+  return heldIn(lesson, ctx.auto).url ?? `${ctx.origin}/classroom/${lesson.id}`;
 }
 
 /** The room, then a usable stored link as its backup (templates.teacherBackupLink). */
@@ -82,10 +89,7 @@ export function withBackup(room: string, backup: string | null | undefined): str
  * lessonRoom as the teacher's messages name it: a platform lesson adds its stored link (the
  * teacher's Meet), so the teacher still has a way in when the classroom fails.
  */
-export function teacherRoom(
-  lesson: Pick<JoinLesson, 'id' | 'meeting_link' | 'meeting_mode'>,
-  ctx: RoomContext,
-): string {
+export function teacherRoom(lesson: RoomLesson, ctx: RoomContext): string {
   const platform = usesPlatform(meetingModeOf(lesson.meeting_mode), ctx.auto);
   return withBackup(lessonRoom(lesson, ctx), platform ? lesson.meeting_link : null);
 }
@@ -96,4 +100,12 @@ export function teacherRoom(
  */
 export function joinTarget(lesson: JoinLesson | null, ctx: JoinContext): string | null {
   return lesson && joinable(lesson, ctx) ? lessonRoom(lesson, ctx) : null;
+}
+
+/** The staff app's answer (teacherJoinRoutes.target): heldIn, refused as joinTarget refuses. */
+export function teacherTarget(
+  lesson: JoinLesson | null,
+  ctx: JoinContext,
+): TeacherJoinTarget | null {
+  return lesson && joinable(lesson, ctx) ? heldIn(lesson, ctx.auto) : null;
 }

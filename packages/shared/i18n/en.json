@@ -10447,5 +10447,13 @@
     "overlapFrom": "The student has a running package. Start the new one from {from}.",
     "startFrom": "Start from {from}",
     "cancelUnpaid": "Cancel the unpaid package"
+  },
+  "appLinks": {
+    "invalidTitle": "This link cannot open in the app",
+    "invalidBody": "The link may be old or expired. You can try it in the browser or go back to home.",
+    "wrongAccountBody": "This link belongs to another account. Sign in with the right account or open it in the browser.",
+    "openInBrowser": "Open in browser",
+    "home": "Back to home",
+    "signOut": "Sign out"
   }
 }
