@@ -114,6 +114,9 @@
     "tools/migrate": {
       "entry": ["src/cli.ts", "lint.blocks.mjs"]
     },
+    "tools/mushaf": {
+      "entry": ["src/cli.ts", "screens/render.mjs", "lint.blocks.mjs"]
+    },
     "tools/wa-stub": {
       "entry": ["src/server.ts", "lint.blocks.mjs"]
     },
