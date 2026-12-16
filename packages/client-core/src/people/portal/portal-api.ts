@@ -1,12 +1,14 @@
 import { routePath } from '@ab/core';
 import {
   channelUnreadSchema,
+  portalJoinRoutes,
   portalRoutes,
   reportPageViewSchema,
   type ChannelUnread,
   type PortalHistory,
   type PortalHistoryStatus,
   type PortalHome,
+  type PortalJoinTarget,
   type PortalLessons,
   type PortalPackageView,
   type PortalReports,
@@ -57,6 +59,13 @@ export interface PortalQueries {
   reportPageByIdQuery: (reportId: string) => PortalRead<ReportPageView> & { retry: false };
   portalHistoryQuery: (input: PortalHistoryInput) => PortalHistoryPages;
   portalUnreadQuery: (studentId: string) => PortalRead<ChannelUnread> & { refetchInterval: number };
+  portalJoinTargetQuery: (lessonId: string) => PortalRead<PortalJoinTarget> & PolledOnce;
+}
+
+/** Re-read on the lessons' beat; a 404 (not this family's lesson) is final. */
+interface PolledOnce {
+  refetchInterval: number;
+  retry: false;
 }
 
 interface Schema<T> {
@@ -110,6 +119,14 @@ export function portalQueries(call: Call): PortalQueries {
     portalUnreadQuery: (studentId: string) => ({
       ...read(portalUnreadPath(studentId), channelUnreadSchema),
       refetchInterval: PORTAL_REFRESH_MS,
+    }),
+    /** docs/71 Part 3: the lesson's way in from a join link, by lesson only. */
+    portalJoinTargetQuery: (lessonId: string) => ({
+      ...keyed(routePath(portalJoinRoutes.target, { lessonId }), () =>
+        call({ route: portalJoinRoutes.target, params: { lessonId } }),
+      ),
+      refetchInterval: PORTAL_REFRESH_MS,
+      retry: false as const,
     }),
     portalHistoryQuery: (input: PortalHistoryInput): PortalHistoryPages => ({
       queryKey: listKey(routePath(portalRoutes.history, of(input.studentId)), {

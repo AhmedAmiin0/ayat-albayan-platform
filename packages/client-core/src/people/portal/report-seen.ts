@@ -33,5 +33,4 @@ export const isNewReport = (id: string, seen: readonly string[]): boolean => !se
 export const newReportCount = (
   reports: readonly { id: string }[],
   seen: readonly string[],
-): number =>
-  reports.filter((r) => isNewReport(r.id, seen)).length;
+): number => reports.filter((r) => isNewReport(r.id, seen)).length;

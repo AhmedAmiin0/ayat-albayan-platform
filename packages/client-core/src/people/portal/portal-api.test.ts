@@ -3,6 +3,7 @@ import { PORTAL_KEY, PORTAL_REFRESH_MS, portalQueries } from './portal-api';
 import { portalSends } from './portal-sends';
 import { parsedCall } from '../../core/http/testing/answering-call';
 
+const L = '22222222-2222-4222-8222-222222222222';
 const answers: Record<string, unknown> = {
   '/portal/me': { kind: 'guardian', students: [], renew_url: null },
   '/portal/students/s1/lessons': { lessons: [] },
@@ -10,6 +11,17 @@ const answers: Record<string, unknown> = {
   '/portal/students/s1/package': { package: null },
   '/portal/students/s1/history?status=absent': { rows: [], next_cursor: 'c1' },
   '/portal/students/s1/history?status=absent&cursor=c1': { rows: [], next_cursor: null },
+  [`/portal/lessons/${L}/join-target`]: {
+    lesson_id: L,
+    student_id: L,
+    tz: 'Africa/Cairo',
+    starts_at: '2026-12-17T16:00:00.000Z',
+    ends_at: '2026-12-17T16:30:00.000Z',
+    opens_at: '2026-12-17T15:45:00.000Z',
+    state: 'early',
+    url: null,
+    server_now: '2026-12-17T15:00:00.000Z',
+  },
 };
 const api = parsedCall();
 api.onRead(({ path }) => answers[path]);
@@ -65,6 +77,15 @@ describe('portal reads', () => {
 });
 
 const LESSON = '/portal/students/s1/lessons/l1';
+
+describe('the join target read (docs/71 Part 3)', () => {
+  it('the join target by lesson: polled so the window opens by itself, a 404 not retried', async () => {
+    const target = q.portalJoinTargetQuery(L);
+    expect(target.queryKey).toEqual(['portal', 'lessons', L, 'join-target']);
+    expect([target.refetchInterval, target.retry]).toEqual([PORTAL_REFRESH_MS, false]);
+    await expect(target.queryFn()).resolves.toMatchObject({ state: 'early', url: null });
+  });
+});
 
 describe('portal sends', () => {
   const sends = portalSends(api.call);
