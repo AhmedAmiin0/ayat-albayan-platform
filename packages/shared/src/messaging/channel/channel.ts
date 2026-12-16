@@ -45,6 +45,11 @@ export const CHANNEL_SENDER_ROLES = ['teacher', 'guardian', 'student', 'sales'] 
 export const channelSenderRoleSchema = z.enum(CHANNEL_SENDER_ROLES);
 export type ChannelSenderRole = z.infer<typeof channelSenderRoleSchema>;
 
+/** Who a stored row says sent it: a person's role, or 'system' for a lesson flow card. */
+export const CHANNEL_MESSAGE_SENDERS = [...CHANNEL_SENDER_ROLES, 'system'] as const;
+export const channelMessageSenderSchema = z.enum(CHANNEL_MESSAGE_SENDERS);
+export type ChannelMessageSender = z.infer<typeof channelMessageSenderSchema>;
+
 /** POST …/read: read up to the newest message shown (never later than now); now when absent. */
 export const channelReadSchema = z.object({
   at: z.iso.datetime({ offset: true }).optional(),

@@ -11,6 +11,7 @@ const ICONS: Readonly<Record<ChannelMessageKind, ComponentType<ChatIconProps> | 
   photo: GalleryIcon,
   pdf: DocumentIcon,
   voice: MicIcon,
+  card: null,
 };
 
 /** A quoted file's icon before its kind word: 14pt, ink-3; nothing for a text or a deleted one. */

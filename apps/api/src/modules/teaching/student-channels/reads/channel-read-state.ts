@@ -8,6 +8,7 @@ import {
   toParticipants,
   toReads,
 } from '@/modules/teaching/student-channels/views/reads-view';
+import { namesFor } from '@/modules/teaching/student-channels/views/viewer';
 import { ChannelMembers } from './channel-members';
 import { ChannelReadsRepo } from './channel-reads.repo';
 
@@ -16,6 +17,8 @@ export interface ChannelViewer {
   profileId: string;
   studentId: string;
   channelId: string;
+  /** A teacher: names lose their phone-like runs (views/viewer). */
+  masked?: boolean;
 }
 
 /** A page's read state: ✓✓ on my messages, the chat's people and my own read mark. */
@@ -50,7 +53,7 @@ export class ChannelReadState {
   async page(viewer: ChannelViewer, rows: readonly ChannelMessageRow[]): Promise<PageReads> {
     const me = viewer.profileId;
     const { members, marks } = await this.load(viewer);
-    const names = await this.people.names(members.map((m) => m.profileId));
+    const names = namesFor(await this.people.names(members.map((m) => m.profileId)), viewer);
     return {
       readByAll: readByAll(mineOf(rows, me), { me, members, marks }),
       participants: toParticipants(me, { members, names }),
@@ -61,7 +64,7 @@ export class ChannelReadState {
   /** Who of the chat (its sender aside) has read this message, by name and role. */
   async of(message: ChannelMessageRow, viewer: ChannelViewer): Promise<ChannelReads> {
     const { members, marks } = await this.load(viewer);
-    const names = await this.people.names(members.map((m) => m.profileId));
+    const names = namesFor(await this.people.names(members.map((m) => m.profileId)), viewer);
     return toReads(message, { members, marks, names });
   }
 

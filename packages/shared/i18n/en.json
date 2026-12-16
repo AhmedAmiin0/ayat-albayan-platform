@@ -9040,7 +9040,8 @@
       "guardian": "Guardian",
       "student": "Student",
       "sales": "Follow-up owner",
-      "unknown": "Chat member"
+      "unknown": "Chat member",
+      "system": "Academy"
     },
     "listEmpty": "No current students yet",
     "listEmptyHint": "The chat of every student you teach now appears here.",
@@ -9062,7 +9063,8 @@
       "text": "Message",
       "photo": "Photo",
       "pdf": "PDF file",
-      "voice": "Voice message"
+      "voice": "Voice message",
+      "card": "Lesson notice"
     },
     "media": {
       "attach": "Attach a photo or a PDF",
@@ -9177,6 +9179,58 @@
       "request": "The family asked to change the lesson time.",
       "accepted": "The request to change the lesson time was accepted.",
       "declined": "The request to change the lesson time was declined; the time stays the same."
+    },
+    "cards": {
+      "label": "Notice from the academy",
+      "rescheduleRequest": "Lesson reschedule request",
+      "proposed": "Proposed time: {time}",
+      "accept": "Accept",
+      "decline": "Decline",
+      "rescheduleAccepted": "Reschedule accepted",
+      "rescheduleDeclined": "Reschedule declined",
+      "newTime": "New time: {time}",
+      "keptTime": "Time unchanged: {time}",
+      "lessonStarted": "The lesson has started",
+      "endsAt": "Ends {time}",
+      "lessonEnded": "The lesson has ended · {n} min",
+      "lessonResource": "New lesson resource",
+      "resourceKinds": {
+        "file": "File",
+        "link": "Link",
+        "voice": "Voice note"
+      },
+      "meetingInvite": "Meeting invitation",
+      "meetingAt": "Time: {time}",
+      "now": "Now",
+      "open": "Open"
+    },
+    "mediaTabs": {
+      "open": "Media and links",
+      "title": "Media and links",
+      "tabsLabel": "Media type",
+      "tabs": {
+        "photos": "Photos",
+        "files": "Files",
+        "links": "Links",
+        "voices": "Voice notes"
+      },
+      "groupLabel": "Group by",
+      "groupings": {
+        "by_lesson": "By lesson",
+        "by_date": "By date"
+      },
+      "lessonOf": "Lesson {date}",
+      "noLesson": "Outside lessons",
+      "resource": "From the lesson resources",
+      "empty": {
+        "photos": "No photos in this chat yet.",
+        "files": "No files in this chat yet.",
+        "links": "No links in this chat yet.",
+        "voices": "No voice notes in this chat yet."
+      },
+      "more": "Show more",
+      "loadFailed": "Could not load the media. Try again.",
+      "back": "Back to the chat"
     }
   },
   "packagePayment": {

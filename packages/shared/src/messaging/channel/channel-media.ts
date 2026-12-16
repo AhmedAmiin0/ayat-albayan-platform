@@ -5,10 +5,10 @@ import { cleanFileName } from '../chat/chat-files';
 // the private channel-media bucket ({channel_id}/{uuid}.{ext}), the app PUTs the file, then posts
 // the message with that path. The limits here = the bucket's (migration 20261117090300).
 
-/** channel_messages.kind (migration 20261117090300). */
-export const CHANNEL_MESSAGE_KINDS = ['text', 'photo', 'pdf', 'voice'] as const;
+/** channel_messages.kind (migrations 20261117090300, 20261218000210: a lesson flow card). */
+export const CHANNEL_MESSAGE_KINDS = ['text', 'photo', 'pdf', 'voice', 'card'] as const;
 export type ChannelMessageKind = (typeof CHANNEL_MESSAGE_KINDS)[number];
-export type ChannelFileKind = Exclude<ChannelMessageKind, 'text'>;
+export type ChannelFileKind = Exclude<ChannelMessageKind, 'text' | 'card'>;
 
 /** A stored or received kind; text when absent or unknown (a row from before files). */
 export const channelMessageKindOf = (k: string | null | undefined): ChannelMessageKind =>
