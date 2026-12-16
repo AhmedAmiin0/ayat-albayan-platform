@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "generate": "node --import tsx src/cli.ts",
+    "screens": "node --import tsx screens/render.mjs",
     "build": "tsgo --noEmit",
     "typecheck": "tsgo --noEmit",
     "test": "vitest run"
