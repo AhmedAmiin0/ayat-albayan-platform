@@ -8,7 +8,7 @@ import { doneHtml, homeworkHtml, noteHtml, progressHtml } from './family-section
 
 const v = AR.reports.v2;
 const f = v.family;
-const CONTACT_WHATSAPP = '+966 56 610 1447';
+const CONTACT_WHATSAPP = '+966 53 690 0446';
 
 /** In the guardian's zone. */
 const day = (at: Date, tz: string) => `${esc(weekdayName(at, tz))} ${ltr(localDate(at, tz))}`;
