@@ -529,6 +529,9 @@ POST /teachers/me/channels/:studentId/messages access=self.teacher guards=- code
 POST /teachers/me/channels/:studentId/read access=self.teacher guards=- code=204 TeacherChannelsController.read
 POST /teachers/me/lessons/:id/cancel access=self.teacher guards=- code=200 TeacherLessonController.cancel
 POST /teachers/me/lessons/:id/confirm-attendance access=self.teacher guards=- code=200 TeacherLessonController.confirm
+POST /teachers/me/lessons/:id/reschedule access=self.teacher guards=- code=200 TeacherRescheduleController.reschedule
+POST /teachers/me/requests/:id/accept access=self.teacher guards=- code=200 TeacherRequestsController.accept
+POST /teachers/me/requests/:id/decline access=self.teacher guards=- code=200 TeacherRequestsController.decline
 POST /threads/:phone/file access=inbox.send guards=- code=201 ThreadFileSendController.send
 POST /threads/:phone/file-upload-url access=inbox.send guards=- code=201 ThreadFileSendController.uploadUrl
 POST /threads/:phone/gif access=inbox.send guards=- code=201 StickersController.gif
