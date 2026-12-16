@@ -55,7 +55,7 @@ jest.mock('@ab/mobile-kit/auth/use-auth-gate', () => ({
 }));
 
 export const LESSON = '7f0c2b9e-6f4a-4c1d-9a51-2f3c8e1d4b60';
-export const TOKEN = 'abcDEF1234.sig-9';
+export const TOKEN = 'aaaaaaaaaa.bbbb';
 
 const signIn = (role: UserRole) => {
   mockAnswers.me = fullAccessMe(role);
