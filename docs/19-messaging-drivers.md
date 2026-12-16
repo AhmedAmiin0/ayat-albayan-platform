@@ -520,7 +520,8 @@ same-origin path (`/…`, not `//` or `/\`) is followed. Tokens sent before keep
 answering links already sent; `short_links` stays; the report PDF's feedback link still uses it).
 `teacher_lesson_v3` (migration `20261106001300`, UTILITY, ar, notifications line, not_submitted until the admin
 submits it): body {{1}} teacher, {{2}} students, {{3}} codes, {{4}} time in the teacher's tz, {{5}} duration,
-{{6}} the meeting link (also in the text); URL buttons «ادخل الحلقة» `https://api.ayatalbayan.com/join/{{1}}` and
+{{6}} the meeting link (also in the text; a platform lesson names `/classroom/<id>`, then its stored
+link as «الرابط الاحتياطي», and so do the older reminder's {{2}} and the CRM line: `withBackup`); URL buttons «ادخل الحلقة» `https://api.ayatalbayan.com/join/{{1}}` and
 «تقرير الحلقة» `https://app.ayatalbayan.com/teacher-report/{{1}}` (a button only; {{1}} = the lesson id since 2026-11-14). Definition:
 `packages/shared/src/messaging/templates/teacher-lesson-v3.ts`; a send fills each URL button from
 `template_params.buttons` by URL order. Once approved, the same-day teacher reminder and the new-student alert

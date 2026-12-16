@@ -1,6 +1,6 @@
 import { joinNames, lessonWhenText, meetingLinkParts, type CrmValues } from '@ab/shared';
 import { ar } from '@/common/infra/i18n/server-text';
-import type { TeacherLessonTokens } from '@/modules/teaching/lesson-links';
+import { withBackup, type TeacherLessonTokens } from '@/modules/teaching/lesson-links';
 import { classroomUrl, teacherReportUrl } from './reminders.links';
 
 // A teacher's lesson as the CRM's own templates (docs/19 «crm driver»), in template_params.crm:
@@ -100,6 +100,7 @@ interface TeacherReminderInput {
     id: string;
     starts_at: string;
     meeting_link: string | null;
+    fixed_link?: string | null;
     students: TeacherLessonInput['students'];
   };
   /** The web origin (firstWebOrigin): both links absolute; '' = no CRM values. */
@@ -121,7 +122,7 @@ export const ownJoin = (
 function lineLinks(input: TeacherReminderInput): { join: string; report: string } {
   const { origin, links, lesson } = input;
   const report = links?.report.url ?? teacherReportUrl(origin, lesson.id);
-  return { join: ownJoin(lesson, origin), report };
+  return { join: withBackup(ownJoin(lesson, origin), lesson.fixed_link), report };
 }
 
 /** Direct links, no short links; null when a value is missing (Meta values only). */

@@ -4247,6 +4247,7 @@
     "teacherLessonMinutes": "{n} دقيقة",
     "teacherReminderCrm": "{when} · {students} · رابط الحلقة: {join} · تقرير الحلقة: {report}",
     "teacherReminderCrmStudent": "{name} ({code})",
+    "teacherBackupLink": "{room} · الرابط الاحتياطي: {link}",
     "teacherNewStudentKind": {
       "trial": "تجريبية",
       "subscription": "اشتراك"
