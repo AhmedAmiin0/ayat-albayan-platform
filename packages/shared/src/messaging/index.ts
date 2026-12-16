@@ -74,6 +74,7 @@ export * from './channel/channel-message.routes';
 export * from './channel/channel-media';
 export * from './channel/channel-instant';
 export * from './channel/cards';
+export * from './channel/lesson-live';
 export type * from './channel/channel-views';
 export * from './message-actions';
 export * from './payload';

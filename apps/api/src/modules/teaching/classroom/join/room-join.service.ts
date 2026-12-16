@@ -1,12 +1,12 @@
 import type { TestFlags } from '@ab/shared';
-import type { RoomJoinResult } from '@ab/schedule';
+import type { JoinRole, RoomJoinResult } from '@ab/schedule';
 import { joinWindowConfig } from '@ab/schedule';
 import { Inject, Injectable, Optional } from '@nestjs/common';
 import { TestFlagReader } from '@/common/auth/test-flag';
 import { ClassroomSettings } from '@/modules/teaching/classroom/classroom.settings';
 import type { AuthUser } from '@/common/auth/verify-token';
 import type { JoinLesson } from '@/modules/teaching/classroom/classroom.repo';
-import { assertNotEnded, windowCheckFor } from './join-gate';
+import { assertNotEnded, lessonWindowCheckFor, windowCheckFor } from './join-gate';
 import { LessonRoleService } from './lesson-role.service';
 import { RoomAdmission } from './room-admission';
 
@@ -17,12 +17,23 @@ import { RoomAdmission } from './room-admission';
  * binds teachers, assistants and salespeople; an admin may always enter, to supervise or to help,
  * until the lesson is ended for everyone (410 lesson_ended, admin too). Someone removed from this
  * lesson's room is refused 403 removed_from_room. A test login on a lesson whose students are all
- * test students skips the window (docs/56); its role check and lesson_ended stay.
+ * test students skips the window (docs/56); its role check and lesson_ended stay. The teacher is
+ * also held to the lesson window (403 outside_lesson_window, docs/72 Part 7 item 3), checked before
+ * LiveKit so the refusal is the same on a server without a classroom.
  */
 interface JoinInput {
   user: AuthUser;
   lessonId: string;
 }
+
+interface WindowCtx {
+  user: AuthUser;
+  lesson: JoinLesson;
+  role: JoinRole;
+}
+
+/** Teacher-student contact only inside the lesson; other staff keep the classroom window. */
+const lessonBound = (role: JoinRole): boolean => role === 'teacher';
 
 @Injectable()
 export class RoomJoinService {
@@ -34,18 +45,19 @@ export class RoomJoinService {
   ) {}
 
   async join(input: JoinInput, now = new Date()): Promise<RoomJoinResult> {
-    this.admission.livekit();
     const { lesson, role } = await this.roles.resolve(input.user, input.lessonId);
     assertNotEnded(lesson);
-    if (role !== 'admin') await this.assertWindow({ user: input.user, lesson }, now);
+    if (role !== 'admin') await this.assertWindow({ user: input.user, lesson, role }, now);
+    this.admission.livekit();
     const name = await this.roles.nameOf(input.user, { role, lesson });
     const principal = { userId: input.user.id };
     return this.admission.admit({ lessonId: lesson.id, role, name, principal }, now);
   }
 
-  private async assertWindow(ctx: { user: AuthUser; lesson: JoinLesson }, now: Date): Promise<void> {
-    const check = windowCheckFor(await this.testFlagsOf(ctx.user, ctx.lesson.id));
-    check(ctx.lesson, now, joinWindowConfig(await this.settings.read()));
+  private async assertWindow(ctx: WindowCtx, now: Date): Promise<void> {
+    const flags = await this.testFlagsOf(ctx.user, ctx.lesson.id);
+    if (lessonBound(ctx.role)) lessonWindowCheckFor(flags)(ctx.lesson, now);
+    windowCheckFor(flags)(ctx.lesson, now, joinWindowConfig(await this.settings.read()));
   }
 
   /** The student half is read only for a test login (a real one never skips). */

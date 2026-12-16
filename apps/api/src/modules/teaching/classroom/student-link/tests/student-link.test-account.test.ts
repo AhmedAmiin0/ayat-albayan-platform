@@ -34,14 +34,14 @@ describe('portalJoin before the window (join_window)', () => {
     await expect(service().portalJoin(input(true), EARLY)).resolves.toMatchObject({ role: 'guest' });
   });
 
-  it('a test login on a real student is refused join_not_open_yet', async () => {
+  it('a test login on a real student is refused outside_lesson_window', async () => {
     studentIs(false);
-    expect(await codeOf(service().portalJoin(input(true), EARLY))).toMatchObject({ code: 'join_not_open_yet' });
+    expect(await codeOf(service().portalJoin(input(true), EARLY))).toMatchObject({ code: 'outside_lesson_window' });
   });
 
-  it('a real login on a test student is refused join_not_open_yet', async () => {
+  it('a real login on a test student is refused outside_lesson_window', async () => {
     studentIs(true);
-    expect(await codeOf(service().portalJoin(input(false), EARLY))).toMatchObject({ code: 'join_not_open_yet' });
+    expect(await codeOf(service().portalJoin(input(false), EARLY))).toMatchObject({ code: 'outside_lesson_window' });
   });
 });
 
