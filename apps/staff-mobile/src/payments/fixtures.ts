@@ -1,4 +1,10 @@
-import { quote, type PaymentView, type StudentBalanceView, type SubscriptionView } from '@ab/money';
+import {
+  quote,
+  type PaymentView,
+  type StudentBalanceView,
+  type SubscriptionView,
+  PRICE_TABLE_V1,
+} from '@ab/money';
 
 // Test-only API answers in the docs/11 shapes. The package is e2e/support/money.ts's: the weekly
 // catalog package for Saudi Arabia (4 lessons, priced by the shared quote, not typed here).
@@ -7,7 +13,17 @@ export const STUDENT = { id: 's1', code: 'AB-0183', name: 'هدى' };
 export const SUB_ID = '6f1c2a8e-3b4d-4e5f-9a0b-1c2d3e4f5a6b';
 export const OLD_SUB_ID = '0a9b8c7d-6e5f-4a3b-8c1d-2e3f4a5b6c7d';
 
-const weekly = { ...quote({ tier: 'weekly', duration: 90, country: 'SA', students: 1, discount: 0 }), fx: null };
+const weekly = {
+  ...quote({
+    table: PRICE_TABLE_V1,
+    tier: 'weekly',
+    duration: 90,
+    country: 'SA',
+    students: 1,
+    discount: 0,
+  }),
+  fx: null,
+};
 
 export function subscription(over: Partial<SubscriptionView> = {}): SubscriptionView {
   const id = over.id ?? SUB_ID;
