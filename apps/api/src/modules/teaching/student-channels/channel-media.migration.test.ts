@@ -18,7 +18,8 @@ const quoted = (list: string) => [...list.matchAll(/'([a-z0-9/]+)'/g)].map((m) =
 
 describe('migration 20261117090300: files, replies, client ids, forward-only read marks', () => {
   it('the kinds and the body rule match the shared contract; empty only with a file', () => {
-    expect(quoted(/check \(kind in \(([^)]*)\)/.exec(sql)?.[1] ?? '')).toEqual([...CHANNEL_MESSAGE_KINDS]);
+    const kinds = CHANNEL_MESSAGE_KINDS.filter((k) => k !== 'card');
+    expect(quoted(/check \(kind in \(([^)]*)\)/.exec(sql)?.[1] ?? '')).toEqual(kinds);
     expect(sql).toContain(
       `check (char_length(body) between 0 and ${CHANNEL_BODY_MAX} and (body <> '' or attachment_path is not null))`,
     );

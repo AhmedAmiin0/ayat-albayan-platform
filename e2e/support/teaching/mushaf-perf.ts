@@ -8,7 +8,7 @@ import { z } from 'zod';
 // timed series is dropped (the first message also opens the publisher's data channel); nothing
 // else is excluded.
 
-export const PERF_FILE = process.env.MUSHAF_PERF_FILE ?? 'test-results/mushaf-perf.json';
+const PERF_FILE = process.env.MUSHAF_PERF_FILE ?? 'test-results/mushaf-perf.json';
 
 const entry = z.object({
   p50: z.number(),
@@ -23,7 +23,7 @@ type Entry = z.infer<typeof entry>;
 const perfFile = z.record(z.string(), entry);
 
 /** Nearest-rank percentile of sorted values (0 for none). */
-export function percentile(sorted: number[], p: number): number {
+function percentile(sorted: number[], p: number): number {
   const rank = Math.max(1, Math.ceil(p * sorted.length));
   return sorted[rank - 1] ?? 0;
 }

@@ -11,6 +11,6 @@ export default {
   coverageAnalysis: 'perTest',
   reporters: ['clear-text', 'progress'],
   thresholds: { high: 90, low: 80, break: 80 },
-  tempDirName: '.stryker-tmp',
+  tempDirName: 'stryker-tmp',
   cleanTempDir: 'always',
 };

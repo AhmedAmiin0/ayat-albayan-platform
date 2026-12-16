@@ -7,6 +7,7 @@ import { ChannelRepo, type ChannelMessageRow } from '@/modules/teaching/student-
 import type { ChannelViewer } from '@/modules/teaching/student-channels/reads/channel-read-state';
 import { ChannelViews } from '@/modules/teaching/student-channels/views/channel-views.service';
 import { toMessageView } from '@/modules/teaching/student-channels/views/message-view';
+import { viewerOf } from '@/modules/teaching/student-channels/views/viewer';
 import { ChannelSendInputs } from './channel-send-inputs';
 
 type Participant = Extract<ChannelActor, { mode: 'participant' }>;
@@ -33,7 +34,7 @@ export class ChannelSender {
     if (actor.mode !== 'participant') throw new ForbiddenException();
     if (!actor.open) throw conflict(CHANNEL_NOT_OPEN);
     const channelId = await this.queries.channelOf(actor.studentId);
-    const viewer = { profileId: actor.profileId, studentId: actor.studentId, channelId };
+    const viewer = viewerOf(actor, channelId);
     const stored = await this.resent(viewer, post.client_id);
     const row = stored ?? (await this.store(actor, viewer, post));
     return toMessageView(row, await this.views.safeContext(row, viewer));

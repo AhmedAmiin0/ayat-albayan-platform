@@ -8,7 +8,7 @@
     "dev": "node --env-file-if-exists=.env --watch -r @swc-node/register src/main.ts",
     "typecheck": "tsgo --noEmit",
     "test": "vitest run",
-    "mutation:word-marks": "stryker run stryker.word-marks.config.mjs",
+    "mutation:word-marks": "stryker run",
     "config:import-env": "node --env-file-if-exists=.env dist/scripts/config-import-env.js"
   },
   "dependencies": {
@@ -44,8 +44,6 @@
     "@ab/config": "workspace:*",
     "@ab/testing": "workspace:*",
     "@nestjs/testing": "^10.4.22",
-    "@stryker-mutator/core": "10.1.1",
-    "@stryker-mutator/vitest-runner": "10.1.1",
     "@swc-node/register": "^1.11.0",
     "@swc/core": "^1.16.13",
     "@types/node": "^24.0.0",

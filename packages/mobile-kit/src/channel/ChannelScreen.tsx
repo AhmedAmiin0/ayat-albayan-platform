@@ -11,6 +11,7 @@ import { Screen } from '../ui/layout/Screen';
 import { ChannelThread } from './ChannelThread';
 import { useChannel } from './channel-api';
 import { ChannelHeader } from './header/ChannelHeader';
+import { ChannelMediaButton } from './header/ChannelMediaButton';
 import type { ChannelMediaPort } from './media-port';
 
 interface ChannelScreenProps {
@@ -59,7 +60,12 @@ export function ChannelScreen({ refs, title, media, banner, trailing }: ChannelS
         title={titleOf(title, student)}
         avatarName={avatar}
         names={line.join(t.studentChannel.namesJoin)}
-        trailing={trailing}
+        trailing={
+          <>
+            {trailing}
+            <ChannelMediaButton refs={refs} />
+          </>
+        }
       />
       {banner}
       <ChannelThread refs={refs} media={media} />

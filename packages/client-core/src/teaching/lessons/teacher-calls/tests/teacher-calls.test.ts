@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ApiError, callWith } from '../../../core/http';
-import { teacherLessonCalls } from '.';
+import { ApiError, callWith } from '../../../../core/http';
+import { teacherLessonCalls } from '..';
 
 const LESSON = '00000000-0000-4000-8000-000000000001';
 

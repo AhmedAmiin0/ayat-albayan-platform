@@ -11,4 +11,5 @@ export const ROLE_INK: Readonly<Record<ChannelSenderLabel, keyof Palette>> = {
   guardian: 'ink2',
   student: 'ink2',
   unknown: 'ink2',
+  system: 'ink2',
 };

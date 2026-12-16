@@ -2,7 +2,6 @@
 // store, which decide what every participant sees.
 const MUSHAF = 'src/teaching/lesson-room/mushaf';
 
-/** @type {import('@stryker-mutator/api/core').PartialStrykerOptions} */
 export default {
   testRunner: 'vitest',
   plugins: ['@stryker-mutator/vitest-runner'],

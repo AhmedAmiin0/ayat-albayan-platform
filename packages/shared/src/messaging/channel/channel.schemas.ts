@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { channelCardSchema } from './cards';
 import { CHANNEL_MESSAGE_KINDS, type ChannelMessageKind } from './channel-media';
 import type {
   ChannelMessageView,
@@ -7,7 +8,7 @@ import type {
   ChannelSenderLabel,
   TeacherChannelRow,
 } from './channel-views';
-import { CHANNEL_CLOSED_REASONS, CHANNEL_SENDER_ROLES, type ChannelClosedReason } from './channel';
+import { CHANNEL_CLOSED_REASONS, CHANNEL_MESSAGE_SENDERS, type ChannelClosedReason } from './channel';
 
 // The apps' parse of the channel's answers (docs/36 Z-5). Typed by the views, so a field added
 // there fails to compile here until the schema reads it too. Lenient on purpose (an app and the
@@ -18,7 +19,7 @@ import { CHANNEL_CLOSED_REASONS, CHANNEL_SENDER_ROLES, type ChannelClosedReason 
 const oneOf = <T extends string, F extends string>(list: readonly T[], fallback: F) =>
   z.string().transform((v): T | F => list.find((x) => x === v) ?? fallback);
 
-const senderRole: z.ZodType<ChannelSenderLabel> = oneOf(CHANNEL_SENDER_ROLES, 'unknown');
+const senderRole: z.ZodType<ChannelSenderLabel> = oneOf(CHANNEL_MESSAGE_SENDERS, 'unknown');
 const kind: z.ZodType<ChannelMessageKind> = oneOf(CHANNEL_MESSAGE_KINDS, 'text');
 
 const attachmentSchema = z.object({
@@ -52,6 +53,7 @@ export const channelMessageViewSchema: z.ZodType<ChannelMessageView> = z.object(
   reply_to: replySchema.nullable().catch(null),
   read_by_all: z.boolean().catch(false),
   client_id: z.string().nullable().catch(null),
+  card: channelCardSchema.nullable().catch(null),
 });
 
 const closedReason: z.ZodType<ChannelClosedReason | null> = z

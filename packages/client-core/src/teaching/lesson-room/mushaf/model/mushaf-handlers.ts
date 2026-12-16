@@ -4,7 +4,7 @@ import { withLeader } from './mushaf-state';
 import type { MushafSender, MushafState } from './mushaf.types';
 
 /** A copy of `record` without `key`, or the same record when it has no such key. */
-export function without<V>(
+function without<V>(
   record: Readonly<Record<string, V>>,
   key: string,
 ): Readonly<Record<string, V>> {

@@ -1,8 +1,7 @@
+import { CANCEL_BY, cancelBySchema } from '@ab/catalog';
 import { describe, expect, it } from 'vitest';
 import {
-  CANCEL_BY,
   CANCEL_STATUS,
-  cancelBySchema,
   LESSON_EVENT_TARGET,
   LESSON_EVENTS,
   lessonEventSchema,
