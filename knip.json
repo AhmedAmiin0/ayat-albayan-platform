@@ -88,7 +88,7 @@
       "ignore": ["src/types.ts", "supabase/**"]
     },
     "packages/client-core": {
-      "entry": ["src/index.ts", "lint.blocks.mjs"],
+      "entry": ["src/index.ts", "lint.blocks.mjs", "vitest.mushaf.config.mts"],
       "ignoreDependencies": ["zod"]
     },
     "packages/mobile-kit": {

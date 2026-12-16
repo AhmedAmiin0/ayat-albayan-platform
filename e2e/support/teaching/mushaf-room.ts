@@ -14,7 +14,7 @@ import { installProbe } from './mushaf-probe';
 
 export const MEET_LINK = 'https://meet.jit.si/ayat-e2e-abrar';
 
-export interface LiveLesson {
+interface LiveLesson {
   lessonId: string;
   studentId: string;
 }
@@ -85,7 +85,7 @@ const joinAnswer = z.object({ token: z.string(), role: z.string() });
 const claims = z.object({ video: z.object({ canPublishData: z.boolean().optional() }) });
 
 /** What the join answer granted: the role and whether its token may publish data. */
-export interface Grant {
+interface Grant {
   role: string;
   canPublishData: boolean;
 }
