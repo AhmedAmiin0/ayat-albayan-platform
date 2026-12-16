@@ -36,6 +36,10 @@ export function FamilyStack({ gate, boot }: FamilyStackProps) {
             <Stack.Screen name="room/[id]" options={ROOM_SCREEN} />
             <Stack.Screen name="room-chat/[id]" options={ROOM_CHAT_SCREEN} />
           </Stack.Protected>
+          {/* App Links (docs/72 Part 6) sign in on their own route, then show their screen. */}
+          <Stack.Screen name="link/report/[id]" />
+          <Stack.Screen name="link/join/[id]" />
+          <Stack.Screen name="link/lesson/[id]" />
           <Stack.Protected guard={gate === 'out'}>
             <Stack.Screen name="login" />
           </Stack.Protected>

@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, type Href } from 'expo-router';
 import { Linking } from 'react-native';
 import { handOff, liveKitNative } from '@ab/mobile-kit/room';
 import type { RoomTarget } from '@ab/schedule';
@@ -19,6 +19,11 @@ interface OpenOptions extends RoomEntry {
    * window above the new room screen.
    */
   closeSheet?: (() => void) | undefined;
+  /**
+   * The press sits on a screen that must not stay (a link opened from a cold start): this replaces
+   * it once the join succeeds, so the room's back and the browser's return land there.
+   */
+  beneath?: Href;
 }
 
 const afterSheet = (): Promise<void> => new Promise((r) => setTimeout(r, SHEET_CLOSE_MS));
@@ -26,6 +31,7 @@ const afterSheet = (): Promise<void> => new Promise((r) => setTimeout(r, SHEET_C
 /** Falls back to the browser when LiveKit is missing, never a room screen that cannot start. */
 export async function openRoom(target: RoomTarget, inApp: boolean, options: OpenOptions = {}) {
   const answer = await sendJoin(target);
+  if (options.beneath !== undefined) router.replace(options.beneath);
   if (roomMode(inApp, (await liveKitNative()) !== null) === 'browser') {
     await Linking.openURL(roomWebUrl(target));
     return;
