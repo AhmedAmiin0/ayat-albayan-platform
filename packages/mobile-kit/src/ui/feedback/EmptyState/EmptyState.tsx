@@ -1,7 +1,7 @@
 import { View } from 'react-native';
-import { shape, type, useTheme } from '../../../theme';
-import { AppText } from '../../primitives/AppText';
+import { shape, useTheme } from '../../../theme';
 import { EmptyMark } from './EmptyMark';
+import { EmptyTitle } from './EmptyTitle';
 
 /** docs/07 §10: dashed box, the empty-state mark, Amiri title. */
 export function EmptyState({ title }: { title: string }) {
@@ -20,18 +20,7 @@ export function EmptyState({ title }: { title: string }) {
       }}
     >
       <EmptyMark />
-      <AppText
-        accessibilityRole="header"
-        style={{
-          fontFamily: type.display,
-          fontSize: type.size.h3,
-          lineHeight: type.lineHeight(type.size.h3, true),
-          color: color.ink,
-          textAlign: 'center',
-        }}
-      >
-        {title}
-      </AppText>
+      <EmptyTitle>{title}</EmptyTitle>
     </View>
   );
 }
