@@ -14,10 +14,13 @@ import {
   usePricingBody,
   useSubscriptionQuote,
 } from '@/features/finance/subscriptions/create/use-subscription-quote';
-import { dialogView } from './create-subscription-dialog.helpers';
+import { cancelControls, dialogView } from './create-subscription-dialog.helpers';
 import type { CreateSubscriptionDialogProps } from './CreateSubscriptionDialog.types';
 
-/** One request id per open form; the price sent is the one shown (expectedPrice). */
+/**
+ * One request id per open form; the price sent is the one shown (expectedPrice). A refused price
+ * belongs to the package it quoted, so a pricing change drops it before it can be confirmed.
+ */
 export function useCreateSubscriptionDialog(props: CreateSubscriptionDialogProps) {
   const [student, setStudent] = useState<StudentLabel | null>(() => props.student ?? null);
   const [form, setForm] = useState<PricingForm>(() => props.initial ?? INITIAL_PRICING);
@@ -45,7 +48,10 @@ export function useCreateSubscriptionDialog(props: CreateSubscriptionDialogProps
     fixedStudent: props.student !== undefined,
     saving: save.isPending,
     pricing,
-    setPricing: (patch: Partial<PricingForm>) => setForm((f) => ({ ...f, ...patch })),
+    setPricing: (patch: Partial<PricingForm>) => {
+      save.reset();
+      setForm((f) => ({ ...f, ...patch }));
+    },
     form,
     notes,
     setNotes,
@@ -56,15 +62,11 @@ export function useCreateSubscriptionDialog(props: CreateSubscriptionDialogProps
     failure,
     cancelId,
     setCancelId,
-    closeCancel: () => setCancelId(null),
+    ...cancelControls(setCancelId, save.reset),
     submit: (e: SubmitEvent) => {
       e.preventDefault();
       send(quote.data?.afterDiscount);
     },
     confirmNewPrice: () => send(changed?.afterDiscount),
-    cancelled: () => {
-      setCancelId(null);
-      save.reset();
-    },
   };
 }

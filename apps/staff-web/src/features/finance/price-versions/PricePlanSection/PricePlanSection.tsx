@@ -8,9 +8,9 @@ export function PricePlanSection(props: PricePlanSectionProps) {
   const v = usePricePlanSection(props);
   if (!v.allowed) return null;
   return (
-    <section aria-labelledby="price-plan" className="grid gap-2 border-b border-rule pb-4">
+    <section aria-labelledby={v.headingId} className="grid gap-2 border-b border-rule pb-4">
       <SectionHeader
-        id="price-plan"
+        id={v.headingId}
         title={t.priceVersions.plan.title}
         action={
           <Button
@@ -33,6 +33,7 @@ export function PricePlanSection(props: PricePlanSectionProps) {
           <dd className="text-ink">{v.latest}</dd>
         </dl>
       )}
+      {v.unpinned && <p className="text-sm text-ink-3">{t.priceVersions.plan.notPinnedHint}</p>}
       {v.open && v.plan && (
         <ChangePlanDialog
           studentId={props.studentId}

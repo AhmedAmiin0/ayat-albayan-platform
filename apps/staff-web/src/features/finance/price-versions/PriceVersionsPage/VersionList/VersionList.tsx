@@ -1,11 +1,11 @@
-import { Button, SectionHeader, StatusChip, cn, t } from '@ab/web-kit';
+import { Button, SectionHeader, StatusChip, cn } from '@ab/web-kit';
 import { publishedLine, versionText } from '@/features/finance/price-versions/version-text';
 import type { VersionListProps } from './VersionList.types';
+import { useVersionList } from './use-version-list';
 
 /** Read-only: a published version is only shown, never edited or deleted. */
 export function VersionList({ versions, shownId, onPick }: VersionListProps) {
-  const w = t.priceVersions;
-  const headingId = 'price-versions-list';
+  const { w, headingId } = useVersionList();
   return (
     <section aria-labelledby={headingId} className="grid content-start gap-2">
       <SectionHeader id={headingId} title={w.listTitle} />

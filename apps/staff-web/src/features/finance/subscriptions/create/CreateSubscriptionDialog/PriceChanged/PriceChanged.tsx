@@ -1,17 +1,18 @@
-import { Button, t } from '@ab/web-kit';
+import { Button } from '@ab/web-kit';
 import { Amount } from '@/features/finance/subscriptions/balance/Amount';
 import type { PriceChangedProps } from './PriceChanged.types';
+import { usePriceChanged } from './use-price-changed';
 
 /** Nothing is saved at a price the admin did not see: the new one is shown and confirmed. */
 export function PriceChanged({ quote, busy, onConfirm }: PriceChangedProps) {
-  const pc = t.priceVersions.priceChanged;
+  const { pc, titleId } = usePriceChanged();
   return (
     <div
       role="alert"
-      aria-labelledby="price-changed-title"
+      aria-labelledby={titleId}
       className="grid gap-2 rounded-md border border-act/25 bg-act-soft p-3"
     >
-      <p id="price-changed-title" className="font-semibold text-ink">
+      <p id={titleId} className="font-semibold text-ink">
         {pc.title}
       </p>
       <p className="text-sm text-pretty text-ink-2">{pc.body}</p>

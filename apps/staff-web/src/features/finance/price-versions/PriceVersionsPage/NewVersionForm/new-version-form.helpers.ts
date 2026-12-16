@@ -1,3 +1,4 @@
+import { hasBigChange, type PriceChange } from '@ab/client-core';
 import type { WeeklyDuration } from '@ab/money';
 import { t } from '@ab/web-kit';
 import { durationLabel } from '@/features/finance/pricing';
@@ -16,4 +17,17 @@ export const priceInput = (minutes: WeeklyDuration): PriceInputProps => ({
   inputMode: 'numeric',
   required: true,
   messages: draftMessages(),
+});
+
+const changeLine = (c: PriceChange): string =>
+  t.priceVersions.changeLine
+    .replace('{package}', t.pricing.packages[c.pkg].name)
+    .replace('{minutes}', durationLabel(c.minutes))
+    .replace('{from}', String(c.from))
+    .replace('{to}', String(c.to));
+
+/** The confirmation's list of changed prices, and whether one moved enough to look like a typo. */
+export const changeSummary = (changes: readonly PriceChange[]) => ({
+  lines: changes.map(changeLine),
+  big: hasBigChange(changes),
 });

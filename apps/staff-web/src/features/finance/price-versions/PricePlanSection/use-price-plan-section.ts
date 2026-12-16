@@ -1,11 +1,11 @@
 import type { StudentPricePlan } from '@ab/shared';
 import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { t } from '@ab/web-kit';
 import { usePermissions } from '@/features/people/auth';
 import { studentPlanQuery } from '@/features/finance/price-versions/api';
 import { versionText } from '@/features/finance/price-versions/version-text';
-import { planVersionLabel } from './price-plan.helpers';
+import { planLabels } from './price-plan.helpers';
 import type { PricePlanSectionProps } from './PricePlanSection.types';
 
 /** Admins only (pricing.manage): others never read the plan. */
@@ -15,12 +15,13 @@ export function usePricePlanSection({ studentId }: PricePlanSectionProps) {
   const [open, setOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const data = plan.data ?? null;
+  const headingId = useId();
   return {
+    headingId,
     allowed,
     plan: data,
     failed: plan.isError,
-    pinned: planVersionLabel(data?.pinned ?? null),
-    latest: planVersionLabel(data?.current ?? null),
+    ...planLabels(data),
     open,
     openDialog: () => setOpen(true),
     closeDialog: () => setOpen(false),

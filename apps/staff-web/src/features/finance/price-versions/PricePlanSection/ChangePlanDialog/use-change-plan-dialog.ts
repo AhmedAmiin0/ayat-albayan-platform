@@ -20,7 +20,7 @@ export function useChangePlanDialog({ studentId, plan, onChanged }: ChangePlanDi
   const choice = picked ?? plan.current.id;
   const same = choice === plan.pinned?.id;
   return {
-    options: versionOptions(versions.data),
+    options: versionOptions(versions.data, plan),
     choice,
     same,
     blocked: same || change.isPending || !versions.isSuccess,

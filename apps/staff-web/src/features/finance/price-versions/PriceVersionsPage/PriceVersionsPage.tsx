@@ -32,7 +32,9 @@ export function PriceVersionsPage() {
           />
         )}
       </PageHead>
-      <p className="mb-4 max-w-prose text-body text-pretty text-ink-2">{t.priceVersions.subtitle}</p>
+      <p className="mb-4 max-w-prose text-body text-pretty text-ink-2">
+        {t.priceVersions.subtitle}
+      </p>
       {v.failed && <FormAlert>{t.common.loadFailed}</FormAlert>}
       {v.loading && <ListSkeleton />}
       {v.empty && <EmptyState title={t.priceVersions.empty} />}

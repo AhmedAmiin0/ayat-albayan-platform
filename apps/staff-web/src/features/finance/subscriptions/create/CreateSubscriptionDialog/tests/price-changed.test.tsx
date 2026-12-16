@@ -74,6 +74,16 @@ describe('the price the admin saw is the price saved (docs/71 Part 4)', () => {
     expect(confirmed?.clientRequestId).toBe(refused?.clientRequestId);
   });
 
+  it('changing the package after a price_changed drops the old new price', async () => {
+    const refusal = () => Promise.reject(new ApiError(409, { code: 'price_changed', quote: NEWER }));
+    const { dialog, save } = await open(refusal);
+    save();
+    await dialog.findByRole('alert', { name: pc.title });
+    const pkg = dialog.getByLabelText(t.subscriptions.package);
+    fireEvent.change(pkg, { target: { value: 'starter' } });
+    expect(dialog.queryByRole('alert', { name: pc.title })).toBeNull();
+  });
+
   it('another refusal still reads as the save failure, not as a price change', async () => {
     const refusal = () => Promise.reject(new ApiError(409, { code: 'open_package' }));
     const { dialog, save } = await open(refusal);

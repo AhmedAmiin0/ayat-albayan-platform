@@ -33,7 +33,9 @@ export const priceTableColumns = col.columns([
     cell: (c) => (
       <div className="grid">
         <span className="font-semibold text-ink">{c.getValue()}</span>
-        <span className="text-2xs text-ink-3">{t.pricing.packages[c.row.original.id].sessions}</span>
+        <span className="text-2xs text-ink-3">
+          {t.pricing.packages[c.row.original.id].sessions}
+        </span>
       </div>
     ),
   }),

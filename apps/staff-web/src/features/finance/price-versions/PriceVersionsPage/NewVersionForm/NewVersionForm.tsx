@@ -43,8 +43,9 @@ export function NewVersionForm(props: NewVersionFormProps) {
       </section>
       {v.confirming && (
         <PublishConfirm
-          version={v.next}
+          changes={v.changes}
           busy={v.busy}
+          stale={v.stale}
           failed={v.failed}
           onConfirm={v.confirm}
           onBack={v.back}

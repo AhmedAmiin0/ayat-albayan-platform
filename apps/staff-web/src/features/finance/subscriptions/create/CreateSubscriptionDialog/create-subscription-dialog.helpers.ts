@@ -14,3 +14,15 @@ export function dialogView(student: StudentLabel | null, saving: boolean) {
     saveLabel: saving ? t.common.saving : t.common.save,
   };
 }
+
+/**
+ * The open-package cancel sheet: closing it, or a cancel that went through, which also clears
+ * the refused save so the admin can save again.
+ */
+export const cancelControls = (setCancelId: (id: string | null) => void, reset: () => void) => ({
+  closeCancel: () => setCancelId(null),
+  cancelled: () => {
+    setCancelId(null);
+    reset();
+  },
+});

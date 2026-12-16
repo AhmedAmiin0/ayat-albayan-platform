@@ -64,6 +64,18 @@ describe('«تغيير الخطة» on the student file (docs/71 Part 4)', () =>
   it('a student with no package yet reads «غير مثبّت بعد»', async () => {
     open(null);
     expect(await screen.findByText(p.notPinned)).toBeTruthy();
+    expect(screen.getByText(p.notPinnedHint)).toBeTruthy();
+  });
+
+  it('the picker marks the current version and the student own one', async () => {
+    open();
+    const dialog = await openDialog();
+    const marked = (mark: string, v: number) =>
+      mark.replace('{version}', n(t.priceVersions.version, v)).replace(/[()]/g, '\\$&');
+    const own = new RegExp(marked(p.optionOwn, 1));
+    expect(dialog.getByRole('option', { name: own })).toBeTruthy();
+    const current = new RegExp(marked(p.optionCurrent, 2));
+    expect(dialog.getByRole('option', { name: current })).toBeTruthy();
   });
 
   it('moves the student to the picked version, says it is recorded, then refreshes prices', async () => {
