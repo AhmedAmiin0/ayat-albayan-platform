@@ -9,6 +9,7 @@ import type { ChannelMessageView } from '@ab/shared';
 import { View } from 'react-native';
 import { DayChip } from '../../../chat-ui/days/DayChip';
 import { ChannelBubble } from '../../bubble/ChannelBubble';
+import { ChannelCardRow } from '../ChannelCardRow';
 import { UnreadBand } from '../UnreadBand';
 
 /** What a row's gestures open in the thread. */
@@ -40,17 +41,21 @@ export function ChannelRowItem({ row, audience, mode, clock, lit, actions }: Cha
     <View style={{ paddingTop: row.space }}>
       {row.opensDay ? <DayChip label={row.dayText} /> : null}
       {row.unread === null ? null : <UnreadBand count={row.unread} />}
-      <ChannelBubble
-        message={m}
-        tz={clock.tz}
-        now={clock.now}
-        highlight={lit}
-        followUp={row.followUp}
-        onLongPress={offersAny(offers) ? () => actions.onHold(m, offers) : undefined}
-        onReply={offers.reply ? () => actions.onReply(m) : undefined}
-        onReads={offers.reads ? () => actions.onReads(m) : undefined}
-        onJump={actions.onJump}
-      />
+      {m.card ? (
+        <ChannelCardRow message={m} card={m.card} clock={clock} />
+      ) : (
+        <ChannelBubble
+          message={m}
+          tz={clock.tz}
+          now={clock.now}
+          highlight={lit}
+          followUp={row.followUp}
+          onLongPress={offersAny(offers) ? () => actions.onHold(m, offers) : undefined}
+          onReply={offers.reply ? () => actions.onReply(m) : undefined}
+          onReads={offers.reads ? () => actions.onReads(m) : undefined}
+          onJump={actions.onJump}
+        />
+      )}
     </View>
   );
 }

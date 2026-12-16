@@ -15,7 +15,6 @@ export const BUCKETS = {
   waMedia: 'wa-media',
   /** Lesson recordings, written by the LiveKit egress through the S3 endpoint (migration 189). */
   recordings: 'recordings',
-  /** Profile photos (migration 20261012000370, R-ACC-05). */
   avatars: 'avatars',
   channelMedia: 'channel-media',
   lessonResources: 'lesson-resources',

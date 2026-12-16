@@ -1,0 +1,1 @@
+export { ChannelMediaDialog } from './ChannelMediaDialog';

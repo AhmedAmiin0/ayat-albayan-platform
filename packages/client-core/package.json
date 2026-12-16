@@ -10,13 +10,11 @@
     "dev": "tsgo --noEmit --watch",
     "typecheck": "tsgo --noEmit",
     "test": "vitest run",
-    "mutation:mushaf": "stryker run stryker.mushaf.config.mjs"
+    "mutation:mushaf": "stryker run"
   },
   "devDependencies": {
     "@ab/config": "workspace:*",
     "@ab/testing": "workspace:*",
-    "@stryker-mutator/core": "10.1.1",
-    "@stryker-mutator/vitest-runner": "10.1.1",
     "@tanstack/react-query": "^5.104.0",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",

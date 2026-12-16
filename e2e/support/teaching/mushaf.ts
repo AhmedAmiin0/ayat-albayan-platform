@@ -5,10 +5,10 @@ import { setSetting } from '../core/messages';
 // Every selector of the shared Quran page (docs/73): the data-testid contract of the web room, so a
 // renamed hook changes here only. The probe and the room helpers build on these strings.
 
-export const MUSHAF_SETTING = 'classroom_mushaf_enabled';
+const MUSHAF_SETTING = 'classroom_mushaf_enabled';
 
-export const TOOLS = ['mistake', 'tajweed', 'note', 'shade', 'erase', 'point'] as const;
-export type Tool = (typeof TOOLS)[number];
+const TOOLS = ['mistake', 'tajweed', 'note', 'shade', 'erase', 'point'] as const;
+type Tool = (typeof TOOLS)[number];
 
 export const SEL = {
   share: '[data-testid="mushaf-share"]',

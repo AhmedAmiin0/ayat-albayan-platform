@@ -12,7 +12,7 @@ import type { Page } from '@playwright/test';
  * 3 Mbit/s up, 20 ms latency. Applied with CDP Network.emulateNetworkConditions, so every
  * request of the page, the app bundle included, goes through it.
  */
-export const REGULAR_4G = {
+const REGULAR_4G = {
   offline: false,
   latency: 20,
   downloadThroughput: (4 * 1024 * 1024) / 8,
@@ -42,7 +42,7 @@ export const mostRequests = (counts: Map<string, number>): number =>
   Math.max(0, ...counts.values());
 
 const SET_DIR = join(import.meta.dirname, '../../../apps/staff-web/public/mushaf', MUSHAF_SET);
-export const FONT_FILE = join(SET_DIR, 'amiri-quran.woff2');
+const FONT_FILE = join(SET_DIR, 'amiri-quran.woff2');
 
 /** The largest gzip size (bytes) of the generated page files, and how many there are. */
 export function largestPageGz(): { bytes: number; files: number } {

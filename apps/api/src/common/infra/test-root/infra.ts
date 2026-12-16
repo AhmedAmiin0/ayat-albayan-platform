@@ -5,6 +5,7 @@ import { ConfigStoreModule } from '@/common/configuration/config-store/config-st
 import { IntegrationConfigModule } from '@/common/configuration/integrations/integration-config.module';
 import { DbModule } from '@/common/db/db.module';
 import { CacheModule } from '@/common/infra/cache/cache.module';
+import { EventListenersModule } from '@/common/infra/domain-events';
 import { LessonEventsModule } from '@/common/infra/events/lesson-events';
 import { PushModule } from '@/common/push/push.module';
 import { SettingsModule } from '@/common/settings/settings.module';
@@ -15,4 +16,5 @@ import { StorageOpsModule } from '@/common/storage/probe';
 export const INFRA: readonly Type[] = [
   ...[DbModule, CacheModule, IntegrationConfigModule, ConfigStoreModule, AuditModule],
   ...[AuthModule, SettingsModule, StorageOpsModule, AvatarsModule, LessonEventsModule, PushModule],
+  EventListenersModule,
 ];

@@ -9,6 +9,7 @@ import {
   type PageReads,
 } from '@/modules/teaching/student-channels/reads/channel-read-state';
 import type { ViewContext } from './message-view';
+import { namesFor } from './viewer';
 
 const paths = (rows: readonly ChannelMessageRow[]): string[] =>
   rows.flatMap((r) => (r.attachment_path && !r.deleted_at ? [r.attachment_path] : []));
@@ -66,7 +67,8 @@ export class ChannelViews {
       this.media.urls(paths(rows)),
       this.messages.deletedIds(quoted(rows)),
     ]);
-    return { me: viewer.profileId, names, urls, goneQuotes };
+    const masked = viewer.masked === true;
+    return { me: viewer.profileId, names: namesFor(names, viewer), urls, goneQuotes, masked };
   }
 
   /** One message just sent or changed: never fails (a lookup failure shows less, not a 500). */
@@ -75,7 +77,7 @@ export class ChannelViews {
       return await this.context([row], viewer);
     } catch (e) {
       this.warn('message view', e);
-      return { me: viewer.profileId, names: new Map<string, string>() };
+      return { me: viewer.profileId, names: new Map<string, string>(), masked: viewer.masked };
     }
   }
 
