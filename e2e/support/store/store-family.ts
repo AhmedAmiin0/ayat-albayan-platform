@@ -1,4 +1,4 @@
-import { quote } from '@ab/money';
+import { PRICE_TABLE_V1, quote } from '@ab/money';
 import { createClient } from '@supabase/supabase-js';
 import { addDays, resetAbrar, riyadh, seedFamily, withSql } from '../core/schedule';
 import { DEMO } from './store-demo';
@@ -73,7 +73,8 @@ async function addReport(ids: { lessonId: string; studentId: string; teacherId: 
 }
 
 async function addPackage(studentId: string, now: Date): Promise<void> {
-  const offer = quote({ tier: 'starter', duration: 45, country: 'SA', students: 1, discount: 0 });
+  const asked = { tier: 'starter', duration: 45, country: 'SA', students: 1, discount: 0 } as const;
+  const offer = quote({ ...asked, table: PRICE_TABLE_V1 });
   const priced = { ...offer, fx: null };
   await withSql(async (sql) => {
     const [sub] = await sql<{ id: string }[]>`insert into public.subscriptions
