@@ -1,3 +1,4 @@
+import { PRICE_TABLE_V1 } from '../../price-table';
 import { describe, expect, it } from 'vitest';
 import { quote, type QuoteOptions } from '../quote';
 import { roundPrice } from '../rounding';
@@ -66,41 +67,45 @@ describe('roundPrice', () => {
 
 describe('quote — rounding the price after the discount', () => {
   it('bulk 30 min at 5 % is 261.25: 261 nearest, 262 up, 261 down', () => {
-    expect(afterByMode({ ...base, tier: 'bulk', duration: 30, discount: 5 })).toEqual([
-      261, 262, 261,
-    ]);
+    expect(
+      afterByMode({ table: PRICE_TABLE_V1, ...base, tier: 'bulk', duration: 30, discount: 5 }),
+    ).toEqual([261, 262, 261]);
   });
 
   it('a divisor country with students: KW standard × 3 at 10 % is 48.6', () => {
     const o = { ...base, tier: 'standard', country: 'KW', students: 3, discount: 10 } as const;
-    expect(afterByMode(o)).toEqual([49, 49, 48]);
+    expect(afterByMode({ ...o, table: PRICE_TABLE_V1 })).toEqual([49, 49, 48]);
   });
 
   it('a fractional percent: standard at 12.5 % is 157.5', () => {
-    expect(afterByMode({ ...base, tier: 'standard', discount: 12.5 })).toEqual([158, 158, 157]);
+    expect(
+      afterByMode({ table: PRICE_TABLE_V1, ...base, tier: 'standard', discount: 12.5 }),
+    ).toEqual([158, 158, 157]);
   });
 
   it('USD: starter at 0.25 with 5 % is 28.5', () => {
     const o = { ...base, tier: 'starter', country: 'EG', usdRate: 0.25, discount: 5 } as const;
-    expect(afterByMode(o)).toEqual([29, 29, 28]);
+    expect(afterByMode({ ...o, table: PRICE_TABLE_V1 })).toEqual([29, 29, 28]);
   });
 
   it('float noise in the product moves neither up nor down', () => {
     const starter = { ...base, tier: 'starter', duration: 30 } as const;
-    expect(afterByMode({ ...starter, discount: 70 })).toEqual([27, 27, 27]);
-    expect(afterByMode({ ...starter, discount: 30 })).toEqual([63, 63, 63]);
-    expect(afterByMode({ ...starter, students: 2, discount: 45 })).toEqual([99, 99, 99]);
+    expect(afterByMode({ table: PRICE_TABLE_V1, ...starter, discount: 70 })).toEqual([27, 27, 27]);
+    expect(afterByMode({ table: PRICE_TABLE_V1, ...starter, discount: 30 })).toEqual([63, 63, 63]);
+    expect(afterByMode({ table: PRICE_TABLE_V1, ...starter, students: 2, discount: 45 })).toEqual([
+      99, 99, 99,
+    ]);
   });
 
   it('with no discount every mode is the total', () => {
     const o = { ...base, tier: 'premium', country: 'OM', students: 4 } as const;
-    expect(afterByMode(o)).toEqual([96, 96, 96]);
+    expect(afterByMode({ ...o, table: PRICE_TABLE_V1 })).toEqual([96, 96, 96]);
   });
 
   it('changes afterDiscount only', () => {
     const o = { ...base, tier: 'bulk', duration: 30, discount: 5 } as const;
-    const { afterDiscount: _nearest, ...nearest } = quote(o);
-    const { afterDiscount: _up, ...up } = quote({ ...o, rounding: 'up' });
+    const { afterDiscount: _nearest, ...nearest } = quote({ ...o, table: PRICE_TABLE_V1 });
+    const { afterDiscount: _up, ...up } = quote({ table: PRICE_TABLE_V1, ...o, rounding: 'up' });
     expect(up).toEqual(nearest);
   });
 });

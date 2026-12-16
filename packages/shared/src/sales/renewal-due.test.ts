@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_RENEWAL_PRICING, quote, type QuoteOptions, type QuoteResponse } from '@ab/money';
+import { DEFAULT_RENEWAL_PRICING, quote, type QuoteOptions, type QuoteResponse, PRICE_TABLE_V1 } from '@ab/money';
 import { salesRenewal, type RenewalPackage, type SalesRenewalInput } from './renewal-due';
 
 const source = (o: QuoteOptions): QuoteResponse => ({ ...quote(o), fx: null });
@@ -9,7 +9,7 @@ const pkg = (o: QuoteOptions, price = 145): RenewalPackage => ({
   price,
   price_source: source(o),
 });
-const PREMIUM = pkg({ tier: 'premium', duration: 60, country: 'AE', students: 1, discount: 10 });
+const PREMIUM = pkg({ table: PRICE_TABLE_V1, tier: 'premium', duration: 60, country: 'AE', students: 1, discount: 10 });
 const base: SalesRenewalInput = {
   status: 'active',
   remaining: 6,
@@ -49,8 +49,8 @@ describe('salesRenewal: the seed (renewalPricing of the last priced package)', (
   });
 
   it('the last PRICED package: a later trial (price 0) is skipped', () => {
-    const trial = pkg({ count: 1, duration: 30, country: 'SA', students: 1, discount: 0 }, 0);
-    const custom = pkg({ count: 14, duration: 45, country: 'KW', students: 1, discount: 5 });
+    const trial = pkg({ table: PRICE_TABLE_V1, count: 1, duration: 30, country: 'SA', students: 1, discount: 0 }, 0);
+    const custom = pkg({ table: PRICE_TABLE_V1, count: 14, duration: 45, country: 'KW', students: 1, discount: 5 });
     expect(salesRenewal({ ...base, packages: [PREMIUM, custom, trial] }).renewal).toEqual({
       pkg: 'custom',
       count: 14,
@@ -61,7 +61,7 @@ describe('salesRenewal: the seed (renewalPricing of the last priced package)', (
   });
 
   it('a free-field discount (not a pill) is dropped; the rest stays', () => {
-    const odd = pkg({ tier: 'standard', duration: 45, country: 'SA', students: 1, discount: 12.5 });
+    const odd = pkg({ table: PRICE_TABLE_V1, tier: 'standard', duration: 45, country: 'SA', students: 1, discount: 12.5 });
     expect(salesRenewal({ ...base, packages: [odd] }).renewal).toMatchObject({
       pkg: 'standard',
       duration: 45,

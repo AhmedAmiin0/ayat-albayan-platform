@@ -8,9 +8,13 @@ const eventOf = <K extends string, P extends z.ZodObject>(kind: K, payload: P) =
 
 // Payloads carry ids only, never personal data: a listener reads the rest itself (docs/57 §4.4).
 const probe = z.strictObject({ probe_id: z.uuid() });
+const priceListPublished = z.strictObject({ price_list_id: z.uuid() });
 
 /** One schema per kind. `events.probe` only proves the transport end to end. */
-const CATALOGUE = [eventOf('events.probe', probe)] as const;
+const CATALOGUE = [
+  eventOf('events.probe', probe),
+  eventOf('pricing.price_list_published', priceListPublished),
+] as const;
 
 export const domainEvent = z.discriminatedUnion('kind', CATALOGUE);
 export type DomainEvent = z.infer<typeof domainEvent>;

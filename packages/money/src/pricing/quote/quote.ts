@@ -1,14 +1,12 @@
 // One calculator result (docs/08 §3): package or custom count → price in the guardian's currency.
 import {
-  basePrice,
   lessonsOf,
-  TIERS,
   WEEKLY,
   type PackageId,
   type PricedPackage,
   type PricingDuration,
-  type Tier,
 } from '../catalog';
+import { basePrice, type PriceTable } from '../price-table';
 import { currencyForCountry, siteCountry, type CurrencyIso, type SiteCountry } from '../currency';
 import { customBase, priceIn, roundCents, starterRateBase } from '../price';
 import { roundPrice } from './rounding';
@@ -20,6 +18,8 @@ export type QuotePackage =
   | { tier?: undefined; count: number; duration: PricingDuration };
 
 export type QuoteOptions = QuotePackage & {
+  /** The price version this quote reads: the student's pinned one, else the current one. */
+  table: PriceTable;
   country?: string | null | undefined;
   students: number;
   /** Percent, 0–100 (the site's pills or its free field). */
@@ -56,15 +56,23 @@ export interface Quote {
 }
 
 function packageOf(o: QuoteOptions): { id: Quote['package']; lessons: number; base: number } {
-  if (o.tier !== undefined) return { id: o.tier, lessons: lessonsOf(o.tier), base: basePrice(o) };
-  return { id: 'custom', lessons: o.count, base: customBase(o.count, o.duration) };
+  if (o.tier !== undefined) {
+    return { id: o.tier, lessons: lessonsOf(o.tier), base: basePrice(o.table, o) };
+  }
+  return { id: 'custom', lessons: o.count, base: customBase(o.table, o.count, o.duration) };
 }
 
 /** The featured tier's lessons at the starter rate; never weekly, so never 90 minutes. */
-function starterBaseOf(o: QuoteOptions, tier: Tier | undefined): number | null {
+function starterBaseOf(o: QuoteOptions, tier: QuotedTier | undefined): number | null {
   if (o.tier === WEEKLY.id || !tier?.featured) return null;
-  return starterRateBase(tier.lessons, o.duration);
+  return starterRateBase(o.table, tier.lessons, o.duration);
 }
+
+type QuotedTier = PriceTable['tiers'][number];
+
+/** The tier a quote is for; weekly, monthly and a custom count have none. */
+const quotedTier = (o: QuoteOptions, id: Quote['package']): QuotedTier | undefined =>
+  o.table.tiers.find((t) => t.id === id);
 
 export function quote(o: QuoteOptions): Quote {
   const { id, lessons, base } = packageOf(o);
@@ -72,7 +80,7 @@ export function quote(o: QuoteOptions): Quote {
   const price = priceIn({ base, ...at });
   const total = price * o.students;
   const keep = 1 - o.discount / 100;
-  const tier: Tier | undefined = TIERS.find((t) => t.id === id);
+  const tier = quotedTier(o, id);
   const starter = starterBaseOf(o, tier);
   const insteadOf = starter === null ? null : priceIn({ base: starter, ...at });
   return {

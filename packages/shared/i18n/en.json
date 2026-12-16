@@ -6678,6 +6678,7 @@
       "lessons.cancel": "Cancel one lesson of their own students (sales)",
       "lessons.confirm": "Confirm any scheduled lesson (sales)",
       "pricing.read": "View pricing",
+      "pricing.manage": "Publish prices and change a student plan",
       "tasks.manage": "Admin tasks",
       "classroom.join": "Join the online classroom",
       "classroom.kick": "Remove a participant from the room",
