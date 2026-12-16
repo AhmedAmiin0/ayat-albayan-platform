@@ -5,7 +5,7 @@ import { MIGRATIONS_DIR } from '@/common/db/repo-paths.test-util';
 
 // Read as text: no database in unit tests; the e2e invite spec runs the trigger in CI.
 const strip = (s: string) => s.split('\n').filter((l) => !l.trim().startsWith('--')).join('\n');
-const raw = readFileSync(join(MIGRATIONS_DIR, '20261218000260_meeting_invite_events.sql'), 'utf8');
+const raw = readFileSync(join(MIGRATIONS_DIR, '20261218000260_student_invited_events.sql'), 'utf8');
 const sql = strip(raw);
 
 describe('migration 20261218000260: meeting invite events', () => {

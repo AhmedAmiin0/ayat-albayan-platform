@@ -50,7 +50,8 @@ export class ChannelCardsRepo {
       .maybeSingle());
     const studentId = data?.student_id ?? null;
     if (!data || studentId === null) return null;
-    return { student_id: studentId, meeting_id: data.meeting.id, starts_at: data.meeting.starts_at };
+    const { id: meeting_id, starts_at } = data.meeting;
+    return { student_id: studentId, meeting_id, starts_at };
   }
 
   async insert(rows: readonly NewChannelCard[]): Promise<void> {
