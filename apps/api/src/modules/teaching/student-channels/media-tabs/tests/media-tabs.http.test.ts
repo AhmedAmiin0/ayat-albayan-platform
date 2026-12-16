@@ -42,7 +42,10 @@ describe('GET …/media: a chat saved media over HTTP', () => {
     const [group] = res.json().groups;
     expect([group.key, group.lesson.id]).toEqual([`l:${LESSON}`, LESSON]);
     expect(group.items.map((i: { id: string }) => i.id)).toEqual(['r1', 'm1']);
-    expect(t.repo.resources).toHaveBeenCalledWith(expect.objectContaining({ studentId: ST }), 'file');
+    expect(t.repo.resources).toHaveBeenCalledWith(
+      expect.objectContaining({ studentId: ST }),
+      'file',
+    );
   });
 
   it('the cursor is passed on; a bad tab or zone is 400', async () => {

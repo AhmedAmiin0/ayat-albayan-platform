@@ -1,6 +1,9 @@
 import type { ChannelMediaItem } from '@ab/shared';
 import { describe, expect, it } from 'vitest';
-import { groupItems, lessonFinder } from '@/modules/teaching/student-channels/media-tabs/media-groups';
+import {
+  groupItems,
+  lessonFinder,
+} from '@/modules/teaching/student-channels/media-tabs/media-groups';
 import { at } from './media.builder';
 
 const L1 = 'b1000000-0000-4000-8000-000000000001';

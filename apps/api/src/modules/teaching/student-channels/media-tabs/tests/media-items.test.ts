@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { itemsOf } from '@/modules/teaching/student-channels/media-tabs/media-items';
-import type { ItemContext, MediaEntry } from '@/modules/teaching/student-channels/media-tabs/media-tabs.types';
+import type {
+  ItemContext,
+  MediaEntry,
+} from '@/modules/teaching/student-channels/media-tabs/media-tabs.types';
 import { at, LESSON, messageAt, resourceAt } from './media.builder';
 
 const lesson = { id: LESSON, starts_at: at(0) };
@@ -48,8 +51,15 @@ describe('the items of a saved media page', () => {
   });
 
   it('a link resource keeps its address; a text message gives one item per link', () => {
-    const link = resourceAt('r2', 7, { kind: 'link', url: 'https://quran.com', storage_path: null });
-    const text = messageAt('m2', 8, { kind: 'text', body: 'https://a.example و https://b.example' });
+    const link = resourceAt('r2', 7, {
+      kind: 'link',
+      url: 'https://quran.com',
+      storage_path: null,
+    });
+    const text = messageAt('m2', 8, {
+      kind: 'text',
+      body: 'https://a.example و https://b.example',
+    });
     const items = itemsOf([resource(link), message(text)], { ...ctx, tab: 'links' });
     expect(items.map((i) => [i.id, i.url, i.title])).toEqual([
       ['r2', 'https://quran.com', 'r2.pdf'],
@@ -60,7 +70,10 @@ describe('the items of a saved media page', () => {
 
   it('a teacher: a phone in a file name is masked, a link holding one is left out', () => {
     const named = messageAt('m1', 5, { attachment_name: '+201001234567.jpg' });
-    const wa = messageAt('m3', 6, { kind: 'text', body: 'https://wa.me/201001234567 https://x.io' });
+    const wa = messageAt('m3', 6, {
+      kind: 'text',
+      body: 'https://wa.me/201001234567 https://x.io',
+    });
     const masked = { ...ctx, masked: true };
     const [photo] = itemsOf([message(named)], masked);
     const links = itemsOf([message(wa)], { ...masked, tab: 'links' });

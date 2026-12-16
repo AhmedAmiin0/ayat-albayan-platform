@@ -2,12 +2,7 @@ import type { LessonResourceKind } from '@ab/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { rows } from '@/common/db/errors';
-import type {
-  LessonRef,
-  MediaMessageRow,
-  MediaRead,
-  MediaResourceRow,
-} from './media-tabs.types';
+import type { LessonRef, MediaMessageRow, MediaRead, MediaResourceRow } from './media-tabs.types';
 
 const MESSAGE_COLUMNS =
   'id, body, kind, created_at, attachment_path, attachment_mime, attachment_size, attachment_name, attachment_duration_ms' as const;

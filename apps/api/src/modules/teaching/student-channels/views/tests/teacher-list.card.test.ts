@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { toTeacherRows, UNREAD_COUNT_ROLES } from '@/modules/teaching/student-channels/channel.mapper';
+import {
+  toTeacherRows,
+  UNREAD_COUNT_ROLES,
+} from '@/modules/teaching/student-channels/channel.mapper';
 
 const AT = '2026-12-16T10:00:00.000Z';
 const summary = { student_id: '1', unread: 0, last_at: AT };

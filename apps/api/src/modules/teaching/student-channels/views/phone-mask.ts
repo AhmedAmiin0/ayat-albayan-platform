@@ -12,7 +12,6 @@ const MASK = '•••';
 
 const masked = (run: string): string => (DAY.test(run) ? run : MASK);
 
-export const maskPhones = (text: string): string =>
-  text.replace(new RegExp(RUN, 'gu'), masked);
+export const maskPhones = (text: string): string => text.replace(new RegExp(RUN, 'gu'), masked);
 
 export const hasPhone = (text: string): boolean => maskPhones(text) !== text;

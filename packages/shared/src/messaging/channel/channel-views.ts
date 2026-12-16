@@ -60,8 +60,11 @@ export interface ChannelMessageView {
   read_by_all: boolean;
   /** The sender app's id for this send (a resend with the same id returns the stored message). */
   client_id: string | null;
-  /** Kind 'card' only: the lesson flow card; null otherwise or for a card this app cannot read. */
-  card: ChannelCard | null;
+  /**
+   * Kind 'card' only: the lesson flow card; null otherwise or for a card this app cannot read.
+   * Optional for the apps' own rows (a pending send has none); the API always sends it.
+   */
+  card?: ChannelCard | null;
 }
 
 /** A thread page: oldest first within the page. */

@@ -39,7 +39,12 @@ describe('a teacher never reads a family phone in the chat or its saved media', 
   beforeEach(() => {
     vi.clearAllMocks();
     t.queries.isOpen.mockResolvedValue(true);
-    t.people.names.mockResolvedValue(new Map([['p-g', `أم سلمى ${E164_PHONE}`], ['p-t1', 'أبرار']]));
+    t.people.names.mockResolvedValue(
+      new Map([
+        ['p-g', `أم سلمى ${E164_PHONE}`],
+        ['p-t1', 'أبرار'],
+      ]),
+    );
   });
 
   const leaks = (json: string): string[] => [

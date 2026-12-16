@@ -1,10 +1,12 @@
-import type { MediaMessageRow, MediaResourceRow } from '@/modules/teaching/student-channels/media-tabs/media-tabs.types';
+import type {
+  MediaMessageRow,
+  MediaResourceRow,
+} from '@/modules/teaching/student-channels/media-tabs/media-tabs.types';
 
 const LESSON = 'b1000000-0000-4000-8000-000000000001';
 
 /** `min` minutes after 10:00 on 2026-12-16 (UTC). */
-export const at = (min: number): string =>
-  new Date(Date.UTC(2026, 11, 16, 10, min)).toISOString();
+export const at = (min: number): string => new Date(Date.UTC(2026, 11, 16, 10, min)).toISOString();
 
 export const messageAt = (id: string, min: number, over: Partial<MediaMessageRow> = {}) => ({
   ...{ id, body: '', kind: 'photo', created_at: at(min) },
