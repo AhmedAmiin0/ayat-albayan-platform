@@ -5,7 +5,7 @@ import type {
   PublishPriceListInput,
   StudentPricePlan,
 } from '@ab/shared';
-import type { RouteQueryContext } from '../../core/query';
+import type { RouteQueryContext } from '../../../core/query';
 
 interface Read<T> {
   queryKey: unknown[];

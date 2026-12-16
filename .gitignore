@@ -46,3 +46,4 @@ service-account*.json
 *.ics
 calendar-diff.sql
 oxlint-report.json
+.stryker-tmp/

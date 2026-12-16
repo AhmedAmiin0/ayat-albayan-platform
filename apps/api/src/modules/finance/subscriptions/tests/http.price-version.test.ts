@@ -1,4 +1,4 @@
-import { priceChangedSchema } from '@ab/shared';
+import { priceChangedSchema } from '@ab/money';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { V1, V2 } from '@/modules/finance/price-lists/tests/price-tables.fakes';

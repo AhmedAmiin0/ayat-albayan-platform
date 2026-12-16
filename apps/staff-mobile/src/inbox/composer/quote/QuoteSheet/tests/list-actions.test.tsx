@@ -1,4 +1,4 @@
-import { priceList, priceListText } from '@ab/money';
+import { priceList, priceListText, PRICE_TABLE_V1 } from '@ab/money';
 import ar from '@ab/shared/i18n/ar.json';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
@@ -24,7 +24,10 @@ jest.mock('@/core/lib/clipboard', () => ({
 }));
 
 const PHONE = '+966501234567';
-const LIST = { ...priceList({ country: 'SA', students: 1, discount: 0 }), fx: null };
+const LIST = {
+  ...priceList({ table: PRICE_TABLE_V1, country: 'SA', students: 1, discount: 0 }),
+  fx: null,
+};
 const TEXT = priceListText(LIST, ar.pricing);
 const q = t.inbox.quote;
 const button = (name: string) => screen.getByRole('button', { name });

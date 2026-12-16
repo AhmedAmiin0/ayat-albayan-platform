@@ -17,7 +17,6 @@ export * from './finance/start-date-edit';
 export * from './finance/quote-custom';
 export * from './finance/price-list';
 export * from './finance/pricing';
-export * from './finance/price-versions';
 export * from './finance/stripe-feature';
 export * from './finance/receivables';
 export * from './finance/expenses';

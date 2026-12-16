@@ -111,7 +111,15 @@ revoke execute on function public.publish_price_list(jsonb, text, uuid, uuid)
   from public, anon, authenticated;
 grant execute on function public.publish_price_list(jsonb, text, uuid, uuid) to service_role;
 
+-- pricing.manage (publish a version, change a student's plan) is the system admin's only, as in
+-- the catalog: the admin holds every grantable key whatever its rows say, and gets the row so the
+-- seed test reads it.
+insert into public.role_permissions (role_id, permission)
+select r.id, 'pricing.manage' from public.roles r where r.is_system and r.key in ('admin')
+on conflict do nothing;
+
 -- MANUAL ROLLBACK (only after the code rollback):
+--   delete from public.role_permissions where permission = 'pricing.manage';
 --   drop function public.publish_price_list(jsonb, text, uuid, uuid);
 --   alter table public.subscriptions drop column price_list_id;
 --   alter table public.students drop column price_list_id;

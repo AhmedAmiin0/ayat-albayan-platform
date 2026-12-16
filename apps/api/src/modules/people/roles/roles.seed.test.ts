@@ -31,6 +31,7 @@ const LATER = [
   '20261103000999_subscriptions_edit_terms_permission.sql',
   '20261114000100_templates_author.sql',
   '20261117130300_short_link_codes_template.sql',
+  '20261217000400_price_lists.sql',
 ]
   .map((file) => readFileSync(join(MIGRATIONS, file), 'utf8'))
   .join('\n');
@@ -42,7 +43,6 @@ function addedLater(key: string): string[] {
   const inserts = LATER.matchAll(/select r\.id, '([a-z_.]+)' from public\.roles r where [^;]*?r\.key in \(([^)]*)\)/g);
   return [...[...inserts].filter((m) => [...(m[2] ?? '').matchAll(/'([a-z_]+)'/g)].some((k) => k[1] === key)).map((m) => m[1] ?? ''), ...byHand(key)];
 }
-
 describe('migration 20261005000220 seed (+ 240, 274, 281, 300, 360, 380, 430, 521, 620, 631, 671, 760, 800, 890, 936, 958, 970, 975, 990, 999)', () => {
   it.each(['admin', 'teacher', 'assistant', 'sales'] as const)('%s gets exactly its catalog grants', (key) => {
     const rows = [...seeded(key), ...addedLater(key)];

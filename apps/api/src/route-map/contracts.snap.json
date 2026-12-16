@@ -5775,6 +5775,7 @@
        "students.change_teacher",
        "courses.reschedule",
        "pricing.read",
+       "pricing.manage",
        "tasks.manage",
        "classroom.join",
        "classroom.kick",
@@ -16762,6 +16763,7 @@
         "students.change_teacher",
         "courses.reschedule",
         "pricing.read",
+        "pricing.manage",
         "tasks.manage",
         "classroom.join",
         "classroom.kick",
@@ -18467,6 +18469,375 @@
    ]
   }
  },
+ "GET /price-lists": {
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "versions": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+       },
+       "version": {
+        "type": "integer",
+        "exclusiveMinimum": 0,
+        "maximum": 9007199254740991
+       },
+       "data": {
+        "type": "object",
+        "properties": {
+         "tiers": {
+          "type": "array",
+          "prefixItems": [
+           {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "string",
+              "const": "starter"
+             },
+             "lessons": {
+              "type": "number",
+              "const": 8
+             },
+             "base": {
+              "type": "object",
+              "properties": {
+               "30": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+               },
+               "45": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+               },
+               "60": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+               }
+              },
+              "required": [
+               "30",
+               "45",
+               "60"
+              ]
+             },
+             "popular": {
+              "type": "boolean",
+              "const": true
+             },
+             "featured": {
+              "type": "boolean",
+              "const": true
+             }
+            },
+            "required": [
+             "id",
+             "lessons",
+             "base"
+            ]
+           },
+           {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "string",
+              "const": "standard"
+             },
+             "lessons": {
+              "type": "number",
+              "const": 12
+             },
+             "base": {
+              "type": "object",
+              "properties": {
+               "30": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+               },
+               "45": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+               },
+               "60": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+               }
+              },
+              "required": [
+               "30",
+               "45",
+               "60"
+              ]
+             },
+             "popular": {
+              "type": "boolean",
+              "const": true
+             },
+             "featured": {
+              "type": "boolean",
+              "const": true
+             }
+            },
+            "required": [
+             "id",
+             "lessons",
+             "base"
+            ]
+           },
+           {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "string",
+              "const": "premium"
+             },
+             "lessons": {
+              "type": "number",
+              "const": 16
+             },
+             "base": {
+              "type": "object",
+              "properties": {
+               "30": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+               },
+               "45": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+               },
+               "60": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+               }
+              },
+              "required": [
+               "30",
+               "45",
+               "60"
+              ]
+             },
+             "popular": {
+              "type": "boolean",
+              "const": true
+             },
+             "featured": {
+              "type": "boolean",
+              "const": true
+             }
+            },
+            "required": [
+             "id",
+             "lessons",
+             "base"
+            ]
+           },
+           {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "string",
+              "const": "bulk"
+             },
+             "lessons": {
+              "type": "number",
+              "const": 28
+             },
+             "base": {
+              "type": "object",
+              "properties": {
+               "30": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+               },
+               "45": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+               },
+               "60": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+               }
+              },
+              "required": [
+               "30",
+               "45",
+               "60"
+              ]
+             },
+             "popular": {
+              "type": "boolean",
+              "const": true
+             },
+             "featured": {
+              "type": "boolean",
+              "const": true
+             }
+            },
+            "required": [
+             "id",
+             "lessons",
+             "base"
+            ]
+           }
+          ],
+          "items": false,
+          "minItems": 4,
+          "maxItems": 4
+         },
+         "weekly": {
+          "type": "object",
+          "properties": {
+           "lessons": {
+            "type": "number",
+            "const": 4
+           },
+           "duration": {
+            "type": "number",
+            "const": 90
+           },
+           "base": {
+            "type": "object",
+            "properties": {
+             "30": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+             },
+             "45": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+             },
+             "60": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+             },
+             "90": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+             }
+            },
+            "required": [
+             "30",
+             "45",
+             "60",
+             "90"
+            ]
+           }
+          },
+          "required": [
+           "lessons",
+           "duration",
+           "base"
+          ]
+         },
+         "monthly": {
+          "type": "object",
+          "properties": {
+           "lessons": {
+            "type": "number",
+            "const": 20
+           },
+           "base": {
+            "type": "object",
+            "properties": {
+             "30": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+             },
+             "45": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+             },
+             "60": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+             }
+            },
+            "required": [
+             "30",
+             "45",
+             "60"
+            ]
+           }
+          },
+          "required": [
+           "lessons",
+           "base"
+          ]
+         }
+        },
+        "required": [
+         "tiers",
+         "weekly",
+         "monthly"
+        ]
+       },
+       "published_at": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+       },
+       "created_by": {
+        "anyOf": [
+         {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "note": {
+        "type": [
+         "string",
+         "null"
+        ]
+       }
+      },
+      "required": [
+       "id",
+       "version",
+       "data",
+       "published_at",
+       "created_by",
+       "note"
+      ]
+     }
+    }
+   },
+   "required": [
+    "versions"
+   ]
+  }
+ },
  "GET /pricing/catalog": {
   "query": {
    "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -19408,6 +19779,147 @@
     "state",
     "starts_at",
     "opens_at"
+   ]
+  }
+ },
+ "GET /public/pricing": {
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "version": {
+     "type": "integer",
+     "minimum": -9007199254740991,
+     "maximum": 9007199254740991
+    },
+    "published_at": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+    },
+    "tiers": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string",
+        "enum": [
+         "starter",
+         "standard",
+         "premium",
+         "bulk"
+        ]
+       },
+       "sessions": {
+        "type": "integer",
+        "minimum": -9007199254740991,
+        "maximum": 9007199254740991
+       },
+       "popular": {
+        "type": "boolean",
+        "const": true
+       },
+       "featured": {
+        "type": "boolean",
+        "const": true
+       },
+       "base": {
+        "type": "object",
+        "properties": {
+         "30": {
+          "type": "number"
+         },
+         "45": {
+          "type": "number"
+         },
+         "60": {
+          "type": "number"
+         }
+        },
+        "required": [
+         "30",
+         "45",
+         "60"
+        ]
+       }
+      },
+      "required": [
+       "id",
+       "sessions",
+       "base"
+      ]
+     }
+    },
+    "weekly": {
+     "type": "object",
+     "properties": {
+      "sessions": {
+       "type": "integer",
+       "minimum": -9007199254740991,
+       "maximum": 9007199254740991
+      },
+      "minutes": {
+       "type": "integer",
+       "minimum": -9007199254740991,
+       "maximum": 9007199254740991
+      },
+      "base": {
+       "type": "number"
+      }
+     },
+     "required": [
+      "sessions",
+      "minutes",
+      "base"
+     ]
+    },
+    "monthly": {
+     "type": "object",
+     "properties": {
+      "sessions": {
+       "type": "integer",
+       "minimum": -9007199254740991,
+       "maximum": 9007199254740991
+      },
+      "daysPerWeek": {
+       "type": "integer",
+       "minimum": -9007199254740991,
+       "maximum": 9007199254740991
+      },
+      "base": {
+       "type": "object",
+       "properties": {
+        "30": {
+         "type": "number"
+        },
+        "45": {
+         "type": "number"
+        },
+        "60": {
+         "type": "number"
+        }
+       },
+       "required": [
+        "30",
+        "45",
+        "60"
+       ]
+      }
+     },
+     "required": [
+      "sessions",
+      "daysPerWeek",
+      "base"
+     ]
+    }
+   },
+   "required": [
+    "version",
+    "published_at",
+    "tiers",
+    "weekly",
+    "monthly"
    ]
   }
  },
@@ -24144,6 +24656,7 @@
         "students.change_teacher",
         "courses.reschedule",
         "pricing.read",
+        "pricing.manage",
         "tasks.manage",
         "classroom.join",
         "classroom.kick",
@@ -34933,6 +35446,83 @@
     "page",
     "pageSize",
     "series"
+   ]
+  }
+ },
+ "GET /students/:studentId/price-plan": {
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "studentId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    }
+   },
+   "required": [
+    "studentId"
+   ]
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "student_id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    },
+    "pinned": {
+     "anyOf": [
+      {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string",
+         "format": "uuid",
+         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+        },
+        "version": {
+         "type": "integer",
+         "exclusiveMinimum": 0,
+         "maximum": 9007199254740991
+        }
+       },
+       "required": [
+        "id",
+        "version"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "current": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+      },
+      "version": {
+       "type": "integer",
+       "exclusiveMinimum": 0,
+       "maximum": 9007199254740991
+      }
+     },
+     "required": [
+      "id",
+      "version"
+     ]
+    }
+   },
+   "required": [
+    "student_id",
+    "pinned",
+    "current"
    ]
   }
  },
@@ -51069,7 +51659,7 @@
      ]
     },
     "permissions": {
-     "maxItems": 93,
+     "maxItems": 94,
      "type": "array",
      "items": {
       "type": "string",
@@ -51109,6 +51699,7 @@
        "students.change_teacher",
        "courses.reschedule",
        "pricing.read",
+       "pricing.manage",
        "tasks.manage",
        "classroom.join",
        "classroom.kick",
@@ -51245,6 +51836,7 @@
        "students.change_teacher",
        "courses.reschedule",
        "pricing.read",
+       "pricing.manage",
        "tasks.manage",
        "classroom.join",
        "classroom.kick",
@@ -77931,6 +78523,699 @@
    ]
   }
  },
+ "POST /price-lists": {
+  "body": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "data": {
+     "type": "object",
+     "properties": {
+      "tiers": {
+       "type": "array",
+       "prefixItems": [
+        {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string",
+           "const": "starter"
+          },
+          "lessons": {
+           "type": "number",
+           "const": 8
+          },
+          "base": {
+           "type": "object",
+           "properties": {
+            "30": {
+             "type": "integer",
+             "exclusiveMinimum": 0,
+             "maximum": 9007199254740991
+            },
+            "45": {
+             "type": "integer",
+             "exclusiveMinimum": 0,
+             "maximum": 9007199254740991
+            },
+            "60": {
+             "type": "integer",
+             "exclusiveMinimum": 0,
+             "maximum": 9007199254740991
+            }
+           },
+           "required": [
+            "30",
+            "45",
+            "60"
+           ]
+          },
+          "popular": {
+           "type": "boolean",
+           "const": true
+          },
+          "featured": {
+           "type": "boolean",
+           "const": true
+          }
+         },
+         "required": [
+          "id",
+          "lessons",
+          "base"
+         ]
+        },
+        {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string",
+           "const": "standard"
+          },
+          "lessons": {
+           "type": "number",
+           "const": 12
+          },
+          "base": {
+           "type": "object",
+           "properties": {
+            "30": {
+             "type": "integer",
+             "exclusiveMinimum": 0,
+             "maximum": 9007199254740991
+            },
+            "45": {
+             "type": "integer",
+             "exclusiveMinimum": 0,
+             "maximum": 9007199254740991
+            },
+            "60": {
+             "type": "integer",
+             "exclusiveMinimum": 0,
+             "maximum": 9007199254740991
+            }
+           },
+           "required": [
+            "30",
+            "45",
+            "60"
+           ]
+          },
+          "popular": {
+           "type": "boolean",
+           "const": true
+          },
+          "featured": {
+           "type": "boolean",
+           "const": true
+          }
+         },
+         "required": [
+          "id",
+          "lessons",
+          "base"
+         ]
+        },
+        {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string",
+           "const": "premium"
+          },
+          "lessons": {
+           "type": "number",
+           "const": 16
+          },
+          "base": {
+           "type": "object",
+           "properties": {
+            "30": {
+             "type": "integer",
+             "exclusiveMinimum": 0,
+             "maximum": 9007199254740991
+            },
+            "45": {
+             "type": "integer",
+             "exclusiveMinimum": 0,
+             "maximum": 9007199254740991
+            },
+            "60": {
+             "type": "integer",
+             "exclusiveMinimum": 0,
+             "maximum": 9007199254740991
+            }
+           },
+           "required": [
+            "30",
+            "45",
+            "60"
+           ]
+          },
+          "popular": {
+           "type": "boolean",
+           "const": true
+          },
+          "featured": {
+           "type": "boolean",
+           "const": true
+          }
+         },
+         "required": [
+          "id",
+          "lessons",
+          "base"
+         ]
+        },
+        {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string",
+           "const": "bulk"
+          },
+          "lessons": {
+           "type": "number",
+           "const": 28
+          },
+          "base": {
+           "type": "object",
+           "properties": {
+            "30": {
+             "type": "integer",
+             "exclusiveMinimum": 0,
+             "maximum": 9007199254740991
+            },
+            "45": {
+             "type": "integer",
+             "exclusiveMinimum": 0,
+             "maximum": 9007199254740991
+            },
+            "60": {
+             "type": "integer",
+             "exclusiveMinimum": 0,
+             "maximum": 9007199254740991
+            }
+           },
+           "required": [
+            "30",
+            "45",
+            "60"
+           ]
+          },
+          "popular": {
+           "type": "boolean",
+           "const": true
+          },
+          "featured": {
+           "type": "boolean",
+           "const": true
+          }
+         },
+         "required": [
+          "id",
+          "lessons",
+          "base"
+         ]
+        }
+       ],
+       "items": false,
+       "minItems": 4,
+       "maxItems": 4
+      },
+      "weekly": {
+       "type": "object",
+       "properties": {
+        "lessons": {
+         "type": "number",
+         "const": 4
+        },
+        "duration": {
+         "type": "number",
+         "const": 90
+        },
+        "base": {
+         "type": "object",
+         "properties": {
+          "30": {
+           "type": "integer",
+           "exclusiveMinimum": 0,
+           "maximum": 9007199254740991
+          },
+          "45": {
+           "type": "integer",
+           "exclusiveMinimum": 0,
+           "maximum": 9007199254740991
+          },
+          "60": {
+           "type": "integer",
+           "exclusiveMinimum": 0,
+           "maximum": 9007199254740991
+          },
+          "90": {
+           "type": "integer",
+           "exclusiveMinimum": 0,
+           "maximum": 9007199254740991
+          }
+         },
+         "required": [
+          "30",
+          "45",
+          "60",
+          "90"
+         ]
+        }
+       },
+       "required": [
+        "lessons",
+        "duration",
+        "base"
+       ]
+      },
+      "monthly": {
+       "type": "object",
+       "properties": {
+        "lessons": {
+         "type": "number",
+         "const": 20
+        },
+        "base": {
+         "type": "object",
+         "properties": {
+          "30": {
+           "type": "integer",
+           "exclusiveMinimum": 0,
+           "maximum": 9007199254740991
+          },
+          "45": {
+           "type": "integer",
+           "exclusiveMinimum": 0,
+           "maximum": 9007199254740991
+          },
+          "60": {
+           "type": "integer",
+           "exclusiveMinimum": 0,
+           "maximum": 9007199254740991
+          }
+         },
+         "required": [
+          "30",
+          "45",
+          "60"
+         ]
+        }
+       },
+       "required": [
+        "lessons",
+        "base"
+       ]
+      }
+     },
+     "required": [
+      "tiers",
+      "weekly",
+      "monthly"
+     ]
+    },
+    "note": {
+     "anyOf": [
+      {
+       "type": "string",
+       "minLength": 1
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "clientRequestId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    }
+   },
+   "required": [
+    "data",
+    "clientRequestId"
+   ]
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    },
+    "version": {
+     "type": "integer",
+     "exclusiveMinimum": 0,
+     "maximum": 9007199254740991
+    },
+    "data": {
+     "type": "object",
+     "properties": {
+      "tiers": {
+       "type": "array",
+       "prefixItems": [
+        {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string",
+           "const": "starter"
+          },
+          "lessons": {
+           "type": "number",
+           "const": 8
+          },
+          "base": {
+           "type": "object",
+           "properties": {
+            "30": {
+             "type": "integer",
+             "exclusiveMinimum": 0,
+             "maximum": 9007199254740991
+            },
+            "45": {
+             "type": "integer",
+             "exclusiveMinimum": 0,
+             "maximum": 9007199254740991
+            },
+            "60": {
+             "type": "integer",
+             "exclusiveMinimum": 0,
+             "maximum": 9007199254740991
+            }
+           },
+           "required": [
+            "30",
+            "45",
+            "60"
+           ]
+          },
+          "popular": {
+           "type": "boolean",
+           "const": true
+          },
+          "featured": {
+           "type": "boolean",
+           "const": true
+          }
+         },
+         "required": [
+          "id",
+          "lessons",
+          "base"
+         ]
+        },
+        {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string",
+           "const": "standard"
+          },
+          "lessons": {
+           "type": "number",
+           "const": 12
+          },
+          "base": {
+           "type": "object",
+           "properties": {
+            "30": {
+             "type": "integer",
+             "exclusiveMinimum": 0,
+             "maximum": 9007199254740991
+            },
+            "45": {
+             "type": "integer",
+             "exclusiveMinimum": 0,
+             "maximum": 9007199254740991
+            },
+            "60": {
+             "type": "integer",
+             "exclusiveMinimum": 0,
+             "maximum": 9007199254740991
+            }
+           },
+           "required": [
+            "30",
+            "45",
+            "60"
+           ]
+          },
+          "popular": {
+           "type": "boolean",
+           "const": true
+          },
+          "featured": {
+           "type": "boolean",
+           "const": true
+          }
+         },
+         "required": [
+          "id",
+          "lessons",
+          "base"
+         ]
+        },
+        {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string",
+           "const": "premium"
+          },
+          "lessons": {
+           "type": "number",
+           "const": 16
+          },
+          "base": {
+           "type": "object",
+           "properties": {
+            "30": {
+             "type": "integer",
+             "exclusiveMinimum": 0,
+             "maximum": 9007199254740991
+            },
+            "45": {
+             "type": "integer",
+             "exclusiveMinimum": 0,
+             "maximum": 9007199254740991
+            },
+            "60": {
+             "type": "integer",
+             "exclusiveMinimum": 0,
+             "maximum": 9007199254740991
+            }
+           },
+           "required": [
+            "30",
+            "45",
+            "60"
+           ]
+          },
+          "popular": {
+           "type": "boolean",
+           "const": true
+          },
+          "featured": {
+           "type": "boolean",
+           "const": true
+          }
+         },
+         "required": [
+          "id",
+          "lessons",
+          "base"
+         ]
+        },
+        {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string",
+           "const": "bulk"
+          },
+          "lessons": {
+           "type": "number",
+           "const": 28
+          },
+          "base": {
+           "type": "object",
+           "properties": {
+            "30": {
+             "type": "integer",
+             "exclusiveMinimum": 0,
+             "maximum": 9007199254740991
+            },
+            "45": {
+             "type": "integer",
+             "exclusiveMinimum": 0,
+             "maximum": 9007199254740991
+            },
+            "60": {
+             "type": "integer",
+             "exclusiveMinimum": 0,
+             "maximum": 9007199254740991
+            }
+           },
+           "required": [
+            "30",
+            "45",
+            "60"
+           ]
+          },
+          "popular": {
+           "type": "boolean",
+           "const": true
+          },
+          "featured": {
+           "type": "boolean",
+           "const": true
+          }
+         },
+         "required": [
+          "id",
+          "lessons",
+          "base"
+         ]
+        }
+       ],
+       "items": false,
+       "minItems": 4,
+       "maxItems": 4
+      },
+      "weekly": {
+       "type": "object",
+       "properties": {
+        "lessons": {
+         "type": "number",
+         "const": 4
+        },
+        "duration": {
+         "type": "number",
+         "const": 90
+        },
+        "base": {
+         "type": "object",
+         "properties": {
+          "30": {
+           "type": "integer",
+           "exclusiveMinimum": 0,
+           "maximum": 9007199254740991
+          },
+          "45": {
+           "type": "integer",
+           "exclusiveMinimum": 0,
+           "maximum": 9007199254740991
+          },
+          "60": {
+           "type": "integer",
+           "exclusiveMinimum": 0,
+           "maximum": 9007199254740991
+          },
+          "90": {
+           "type": "integer",
+           "exclusiveMinimum": 0,
+           "maximum": 9007199254740991
+          }
+         },
+         "required": [
+          "30",
+          "45",
+          "60",
+          "90"
+         ]
+        }
+       },
+       "required": [
+        "lessons",
+        "duration",
+        "base"
+       ]
+      },
+      "monthly": {
+       "type": "object",
+       "properties": {
+        "lessons": {
+         "type": "number",
+         "const": 20
+        },
+        "base": {
+         "type": "object",
+         "properties": {
+          "30": {
+           "type": "integer",
+           "exclusiveMinimum": 0,
+           "maximum": 9007199254740991
+          },
+          "45": {
+           "type": "integer",
+           "exclusiveMinimum": 0,
+           "maximum": 9007199254740991
+          },
+          "60": {
+           "type": "integer",
+           "exclusiveMinimum": 0,
+           "maximum": 9007199254740991
+          }
+         },
+         "required": [
+          "30",
+          "45",
+          "60"
+         ]
+        }
+       },
+       "required": [
+        "lessons",
+        "base"
+       ]
+      }
+     },
+     "required": [
+      "tiers",
+      "weekly",
+      "monthly"
+     ]
+    },
+    "published_at": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+    },
+    "created_by": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "note": {
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   },
+   "required": [
+    "id",
+    "version",
+    "data",
+    "published_at",
+    "created_by",
+    "note"
+   ]
+  }
+ },
  "POST /pricing/list-pdf": {
   "body": {
    "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -83966,7 +85251,7 @@
      ]
     },
     "permissions": {
-     "maxItems": 93,
+     "maxItems": 94,
      "type": "array",
      "items": {
       "type": "string",
@@ -84006,6 +85291,7 @@
        "students.change_teacher",
        "courses.reschedule",
        "pricing.read",
+       "pricing.manage",
        "tasks.manage",
        "classroom.join",
        "classroom.kick",
@@ -84147,6 +85433,7 @@
        "students.change_teacher",
        "courses.reschedule",
        "pricing.read",
+       "pricing.manage",
        "tasks.manage",
        "classroom.join",
        "classroom.kick",
@@ -84323,6 +85610,7 @@
        "students.change_teacher",
        "courses.reschedule",
        "pricing.read",
+       "pricing.manage",
        "tasks.manage",
        "classroom.join",
        "classroom.kick",
@@ -93023,6 +94311,11 @@
      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
     },
     "customPrice": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "maximum": 9999999999
+    },
+    "expectedPrice": {
      "type": "number",
      "exclusiveMinimum": 0,
      "maximum": 9999999999
@@ -112537,6 +113830,97 @@
      "updated_at"
     ]
    }
+  }
+ },
+ "PUT /students/:studentId/price-plan": {
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "studentId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    }
+   },
+   "required": [
+    "studentId"
+   ]
+  },
+  "body": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "priceListId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    }
+   },
+   "required": [
+    "priceListId"
+   ]
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "student_id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    },
+    "pinned": {
+     "anyOf": [
+      {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string",
+         "format": "uuid",
+         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+        },
+        "version": {
+         "type": "integer",
+         "exclusiveMinimum": 0,
+         "maximum": 9007199254740991
+        }
+       },
+       "required": [
+        "id",
+        "version"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "current": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+      },
+      "version": {
+       "type": "integer",
+       "exclusiveMinimum": 0,
+       "maximum": 9007199254740991
+      }
+     },
+     "required": [
+      "id",
+      "version"
+     ]
+    }
+   },
+   "required": [
+    "student_id",
+    "pinned",
+    "current"
+   ]
   }
  },
  "PUT /teachers/:id/availability": {

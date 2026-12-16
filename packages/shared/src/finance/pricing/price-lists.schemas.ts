@@ -3,7 +3,7 @@ import { priceTableSchema } from '@ab/money';
 import { z } from 'zod';
 
 // Versioned price lists (docs/71 Part 4). A version is published once and never edited or
-// deleted: "new version" copies the current table on the client and publishes it as the next one.
+// deleted: a new version copies the current table on the client and publishes it as the next one.
 
 export const priceListVersionSchema = z.object({
   id: id(),
@@ -42,6 +42,6 @@ export const studentPricePlanSchema = z.object({
 });
 export type StudentPricePlan = z.infer<typeof studentPricePlanSchema>;
 
-/** PUT /students/:studentId/price-plan (change plan, audited). */
+/** PUT /students/:studentId/price-plan: the admin plan change, audited. */
 export const changePricePlanSchema = z.object({ priceListId: id() });
 export type ChangePricePlan = z.output<typeof changePricePlanSchema>;

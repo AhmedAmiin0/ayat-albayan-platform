@@ -33,7 +33,7 @@ export const subscriptionCreateSchema = z.object({
   clientRequestId, // rule 8: a retry of the same form returns its package
   /** The custom price, in the quote's currency (kept in price_source). */
   customPrice: moneyAmount.optional(),
-  /** The quote's afterDiscount the form showed: a different server price is 409 price_changed. */
+  /** The quote's afterDiscount the user saw; a newer price version answers 409 price_changed. */
   expectedPrice: moneyAmount.optional(),
 });
 

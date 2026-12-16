@@ -1,5 +1,5 @@
 import { priceListRoutes, pricingRoutes } from '@ab/shared';
-import type { Call } from '../../core/http';
+import type { Call } from '../../../core/http';
 import type { PriceVersionsCalls } from './price-versions.types';
 
 export function priceVersionsCalls(call: Call): PriceVersionsCalls {
