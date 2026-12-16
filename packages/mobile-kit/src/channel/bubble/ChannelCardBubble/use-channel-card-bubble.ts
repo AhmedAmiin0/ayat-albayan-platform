@@ -6,7 +6,8 @@ import { locale } from '../../../lib/i18n/locale';
 import { useTheme } from '../../../theme';
 import { ICON_PATHS } from '../../../chat-ui/icons/card-paths';
 import { CARD_TONES } from './channel-card-bubble.helpers';
-import type { CardBubbleView, ChannelCardBubbleProps } from './ChannelCardBubble.types';
+import type { ChannelCardBubbleProps } from '@ab/client-core';
+import type { CardBubbleView } from './ChannelCardBubble.types';
 
 const FIELDS = { weekday: 'short', day: 'numeric', month: 'short' } as const;
 

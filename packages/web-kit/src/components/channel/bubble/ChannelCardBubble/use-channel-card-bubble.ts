@@ -4,7 +4,8 @@ import { useClock } from '@ab/web-kit/lib/clock';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { cn } from '@ab/web-kit/lib/utils';
 import { CARD_BADGE, CARD_GLYPH, CARD_TONE } from './channel-card-bubble.helpers';
-import type { CardBubbleView, ChannelCardBubbleProps } from './ChannelCardBubble.types';
+import type { ChannelCardBubbleProps } from '@ab/client-core';
+import type { CardBubbleView } from './ChannelCardBubble.types';
 
 const FIELDS = { weekday: 'short', day: 'numeric', month: 'short' } as const;
 
