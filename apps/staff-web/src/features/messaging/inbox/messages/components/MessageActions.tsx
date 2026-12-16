@@ -2,7 +2,7 @@ import type { MessageView } from '@ab/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { MouseEvent } from 'react';
 import { Button, buttonVariants, t } from '@ab/web-kit';
-import { apiErrorCode } from '@ab/client-core';
+import { apiErrorCode, retryRefusalText } from '@ab/client-core';
 import { handOffMessage, markSentManually, retryMessage } from '@/features/messaging/inbox/api/api';
 import { refreshAnchored } from '@/features/messaging/inbox/api/anchored';
 import { rereadSentChat, showAnswer } from '@/features/messaging/inbox/api/send-cache';
@@ -31,6 +31,7 @@ export function MessageActions({ message: m }: { message: MessageView }) {
   const asking = isHandedOff(m);
   const busy = retry.isPending || manual.isPending;
   const sending = apiErrorCode(handOff.error) === 'not_manual';
+  const failure = retry.isError ? retryRefusalText(retry.error, t) : t.common.error;
   const sendByHand = (e: MouseEvent<HTMLAnchorElement>) => {
     if (asking || !m.click_to_chat) return; // already held: the link just opens WhatsApp again
     e.preventDefault();
@@ -80,7 +81,7 @@ export function MessageActions({ message: m }: { message: MessageView }) {
       {retry.isSuccess && !asking && <p className="text-2xs text-ink-2">{t.messages.retryQueued}</p>}
       {(retry.isError || manual.isError || handOff.isError) && (
         <p role="alert" className="text-2xs text-danger">
-          {sending ? t.messages.alreadySending : t.common.error}
+          {sending ? t.messages.alreadySending : failure}
         </p>
       )}
     </div>

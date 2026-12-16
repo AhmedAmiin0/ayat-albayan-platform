@@ -1,22 +1,29 @@
-import { APP_SEND_UNCONFIRMED, isHoldFailure, type MessageView } from '@ab/shared';
+import { isHoldFailure, type MessageView } from '@ab/shared';
+import { WA_LINES } from '@ab/catalog';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { MessageSender } from '@/modules/messaging/whatsapp/sender/message.sender';
+import { overlayNumbers } from '@/common/configuration/integrations/numbers-overlay';
+import { lineEnvs, loadEnv } from '@/config/env/env';
 import { MessageViews } from './message.views';
 import { needsManualSend, type MessageRow } from './message.mapper';
 import { MessagesRepo } from './messages.repo';
-import { AUTO_OFF } from '@/modules/messaging/whatsapp/sender/send-stale';
+import { refusalOf, type RetryRow } from './retry-refusal';
 import { httpError } from '@/common/http/errors';
 
 /** A held text that failed (reopen_*): its 7-day hold starts again from this retry (11-06). */
 const restartOf = (code: string | null): Date | null => (isHoldFailure(code) ? new Date() : null);
-/** It may have gone out from the app, so it is never put back to automatic sending (docs/19). */
-const handedToWhatsApp = (code: string | null): boolean => code === APP_SEND_UNCONFIRMED;
-/** Not failed, a calls-number row (docs/28 §10: staff ask again) or handed to WhatsApp. */
-const closed = (r: MessageRow): boolean =>
-  r.status !== 'failed' || r.line === 'calls' || handedToWhatsApp(r.error_code);
+function lineEnv(line: MessageRow['line']) {
+  const sending = WA_LINES.find((l) => l === line);
+  return sending ? lineEnvs(loadEnv())[sending] : null;
+}
+/** As crm-confirm decides it (crmPlaces): the row's number's driver when known, else its line's. */
+function viaCrm(row: Pick<MessageRow, 'line' | 'number_id'>): boolean {
+  const number = overlayNumbers()?.find((n) => n.id === row.number_id);
+  return (number ? number.env : lineEnv(row.line))?.provider === 'crm';
+}
 
 export interface MessageChange {
-  before: MessageRow;
+  before: RetryRow;
   view: MessageView;
 }
 
@@ -30,15 +37,15 @@ export class MessagesService {
   ) {}
 
   /**
-   * Only a failed row goes back to the queue (attempts 0, error cleared); the sender runs now.
-   * A held row (auto_off) while automatic messages are still OFF: 409 auto_off, it would be held again.
+   * Only a failed row that can still succeed goes back to the queue (attempts 0, error cleared) and
+   * the sender runs now; otherwise 409 with the refusal (retry-refusal) and nothing is touched.
    */
   async retry(id: string, opts: { automaticOn: boolean }): Promise<MessageChange> {
     const before = await this.row(id);
     const notRetryable = () => httpError(409, 'not_retryable', { status: before.status });
-    if (closed(before)) throw notRetryable();
-    if (before.error_code === AUTO_OFF.code && !opts.automaticOn)
-      throw httpError(409, AUTO_OFF.code);
+    const ctx = { ...opts, now: new Date(), viaCrm: viaCrm(before) };
+    const refusal = refusalOf(before, ctx);
+    if (refusal) throw httpError(409, refusal, { status: before.status });
     const after = await this.queries.requeue(id, restartOf(before.error_code));
     if (!after) throw notRetryable();
     void this.sender.kick();
@@ -69,7 +76,7 @@ export class MessagesService {
     return { before, view: await this.views.view(after) };
   }
 
-  private async row(id: string): Promise<MessageRow> {
+  private async row(id: string): Promise<RetryRow> {
     const row = await this.queries.get(id);
     if (!row) throw new NotFoundException({ code: 'message_not_found', message: 'message_not_found' });
     return row;

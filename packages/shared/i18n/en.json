@@ -4518,6 +4518,10 @@
       "openAgain": "Open WhatsApp again",
       "alreadySent": "This message was already sent, so there is no need to send it from WhatsApp.",
       "notNow": "This message can no longer be sent from WhatsApp. Refresh the chat."
+    },
+    "retryRefusal": {
+      "stale": "This message no longer fits: the lesson time changed or it was cancelled",
+      "uncertain_checking": "The message may have arrived, and we are checking it now. Try again in a few minutes"
     }
   },
   "mobileLeads": {
