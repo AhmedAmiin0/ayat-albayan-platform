@@ -23,7 +23,7 @@ const USERS: Record<string, AuthUser> = {
   admin: { id: 'ad-1', email: null, role: 'admin' },
   guardian: { id: 'gu-1', email: null, role: 'guardian' },
 };
-export type Who = keyof typeof USERS;
+type Who = keyof typeof USERS;
 
 export const saveBody = (over: object = {}) => ({
   idempotency_key: KEY,
@@ -32,7 +32,7 @@ export const saveBody = (over: object = {}) => ({
   ...over,
 });
 
-export function fakes() {
+function fakes() {
   const repo = {
     lessonOf: vi.fn(async (): Promise<WordMarksLesson | null> => LESSON),
     save: vi.fn(async () => ({ saved: 1, replayed: false })),
