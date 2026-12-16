@@ -1,4 +1,4 @@
-import { DURATIONS, type Duration } from '@ab/catalog';
+import { cancelPolicyOf, DURATIONS, type Duration } from '@ab/catalog';
 
 // Executable specification of the ONE teacher-pay rule (migration 20261005000200): which lessons
 // count (public.lesson_counts_for_pay) and what a lesson pays (public.teacher_rate_for). The ledger
@@ -17,13 +17,22 @@ export interface PayLesson {
   isTrial: boolean;
 }
 
+const OUTCOME_PAID: ReadonlyMap<string, (s: PayRuleSettings) => boolean> = new Map([
+  ['completed', () => true],
+  ['late', (s: PayRuleSettings) => s.countLate],
+  ['no_show', (s: PayRuleSettings) => s.countNoShow],
+]);
+
+/** A cancellation pays as CANCEL_POLICY (@ab/catalog) says; an outcome as the settings say. */
+const statusPaid = (status: string, s: PayRuleSettings): boolean =>
+  cancelPolicyOf(status)?.paysTeacher ?? OUTCOME_PAID.get(status)?.(s) ?? false;
+
 /**
  * Decided from the lesson alone, never from the student's CURRENT status: a student who churns
  * later does not shrink the teacher's history.
  */
 export function lessonCountsForPay(l: PayLesson, s: PayRuleSettings): boolean {
-  const status = l.status === 'completed' || (l.status === 'late' && s.countLate) || (l.status === 'no_show' && s.countNoShow);
-  return status && (!l.isTrial || s.countTrials);
+  return statusPaid(l.status, s) && (!l.isTrial || s.countTrials);
 }
 
 export type Rates = Record<Duration, number | null>;
