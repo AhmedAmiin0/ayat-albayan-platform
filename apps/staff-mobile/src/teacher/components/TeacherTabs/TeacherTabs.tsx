@@ -16,7 +16,7 @@ interface TabGates {
 const tabItems = ({ messagesOn, chatsOn }: TabGates): TabItem[] => [
   { name: 'today', title: t.teacherNav.today, icon: 'today' },
   { name: 'schedule', title: t.teacherNav.calendar, icon: 'teacherSchedule' },
-  { name: 'messages', title: t.teacherNav.messages, icon: 'inbox', hidden: !messagesOn },
+  { name: 'messages', title: t.teacherNav.messagesTab, icon: 'inbox', hidden: !messagesOn },
   { name: 'students', title: t.teacherNav.students, icon: 'students' },
   { name: 'more', title: t.mobile.more, icon: 'more' },
   { name: 'reports', title: t.teacherNav.reports, icon: 'reports', under: 'students' },
