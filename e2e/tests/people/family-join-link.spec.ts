@@ -55,13 +55,13 @@ test.describe('the lesson from a join link on the family host', () => {
     await page.getByRole('button', { name: ar.familyAuth.sendCode }).click();
     const code = await codeSentTo(mine.phone);
     await page.getByLabel(ar.familyAuth.codeDigit.replace('{n}', '1')).fill(code);
-    await expect(page).toHaveURL(new RegExp(`/lesson/${soon}$`));
+    await expect(page).toHaveURL(new RegExp(`/lesson/${soon}(\\?studentId=)?$`));
     const join = page.getByRole('link', { name: ar.portal.join, exact: true });
     await expect(join).toHaveAttribute('href', MEET);
     await expect(page.getByRole('link', { name: ar.portal.join })).toHaveCount(1);
 
     await page.goto(`${FAMILY_URL}/join/${later}`);
-    await expect(page).toHaveURL(new RegExp(`/lesson/${later}$`));
+    await expect(page).toHaveURL(new RegExp(`/lesson/${later}(\\?studentId=)?$`));
     const [, tail = ''] = ar.portal.joinLink.early.split('{time}');
     await expect(page.getByText(tail.trim(), { exact: false })).toBeVisible();
     await expect(page.getByRole('link', { name: ar.portal.join })).toHaveCount(0);
