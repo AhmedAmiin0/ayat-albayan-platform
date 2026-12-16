@@ -12,6 +12,7 @@ export const teacherJoinRoutes = {
     path: '/teacher/join-links/:token',
     params: z.object({ token: teacherJoinTokenSchema }),
     response: teacherJoinTargetSchema,
+    permissions: ['self.teacher'],
     tags: ['lessons'],
   }),
 };
