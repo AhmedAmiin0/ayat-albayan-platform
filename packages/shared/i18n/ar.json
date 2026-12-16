@@ -10476,7 +10476,7 @@
     "surah": "السورة",
     "where": "الجزء {juz} · الصفحة {page} من {count}",
     "riwaya": "رواية حفص عن عاصم",
-    "surahTitle": "Surah {name}",
+    "surahTitle": "سورة {name}",
     "credit": "نص المصحف: مشروع تنزيل tanzil.net · خط Amiri Quran",
     "loading": "جارٍ تحميل الصفحة…",
     "failed": "تعذّر تحميل الصفحة. تحقّق من الاتصال ثم أعد المحاولة.",
