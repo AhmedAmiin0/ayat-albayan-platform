@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { messageRow } from '@/modules/messaging/whatsapp/sender/sender.fakes';
-import { refusalOf, type RetryRow } from '@/modules/messaging/whatsapp/messages/retry-refusal';
+import { refusalOf, type RetryRow } from '@/modules/messaging/whatsapp/sender/retry-refusal';
 
 const now = new Date('2026-12-16T15:29:24Z');
 const at = (min: number) => new Date(now.getTime() + min * 60_000).toISOString();

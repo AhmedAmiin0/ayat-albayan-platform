@@ -4,7 +4,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { MESSAGE_SELECT, type ThreadMessageRow } from './message.mapper';
 import { stampDelivered } from './delivered';
-import type { RetryRow } from './retry-refusal';
+import type { RetryRow } from '@/modules/messaging/whatsapp/sender/retry-refusal';
 import { HANDED_OFF, SENDING } from '@/modules/messaging/whatsapp/sender/send-plan';
 import { pgError } from '@/common/db/errors';
 

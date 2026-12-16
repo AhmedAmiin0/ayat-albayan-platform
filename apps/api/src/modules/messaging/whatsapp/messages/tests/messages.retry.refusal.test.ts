@@ -5,7 +5,7 @@ import { fakeDb } from '@/common/db/testing/fake-db';
 import type { MessageViews } from '@/modules/messaging/whatsapp/messages/message.views';
 import { MessagesRepo } from '@/modules/messaging/whatsapp/messages/messages.repo';
 import { MessagesService } from '@/modules/messaging/whatsapp/messages/messages.service';
-import type { RetryRow } from '@/modules/messaging/whatsapp/messages/retry-refusal';
+import type { RetryRow } from '@/modules/messaging/whatsapp/sender/retry-refusal';
 
 // A retry that cannot succeed is refused with its reason before the row is touched or the sender
 // runs (prod 09971900: a reminder retried after its lesson began went straight to expired).

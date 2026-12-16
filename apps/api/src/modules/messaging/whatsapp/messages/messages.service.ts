@@ -7,7 +7,7 @@ import { lineEnvs, loadEnv } from '@/config/env/env';
 import { MessageViews } from './message.views';
 import { needsManualSend, type MessageRow } from './message.mapper';
 import { MessagesRepo } from './messages.repo';
-import { refusalOf, type RetryRow } from './retry-refusal';
+import { refusalOf, type RetryRow } from '@/modules/messaging/whatsapp/sender/retry-refusal';
 import { httpError } from '@/common/http/errors';
 
 /** A held text that failed (reopen_*): its 7-day hold starts again from this retry (11-06). */
