@@ -66,7 +66,11 @@ export function StaffClassroomPage({ lessonId, make, join: joiner = joinRoom, pr
   const [attempt, setAttempt] = useState(0);
   const queryClient = useQueryClient();
   const join = useJoin(lessonId, attempt, joiner);
-  const mushaf = useClassroomMushaf({ lessonId, role: join.data?.role, lesson: joiner === joinRoom });
+  const mushaf = useClassroomMushaf({
+    lessonId,
+    role: join.data?.role,
+    lesson: joiner === joinRoom,
+  });
   const retry = () => {
     queryClient.removeQueries({ queryKey: classroomKeys.joins(lessonId) });
     setAttempt((n) => n + 1);
