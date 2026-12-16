@@ -39,6 +39,7 @@ export const BUCKET_RULES: Record<Bucket, BucketRule> = {
   avatars: { maxBytes: 2 * MiB, mimes: ['image/jpeg', 'image/png', 'image/webp'] },
   /** The student chat's files (migration 20261117090300); the API checks each type's own cap. */
   'channel-media': { maxBytes: CHANNEL_MEDIA_MAX_BYTES, mimes: CHANNEL_MEDIA_MIMES },
+  'lesson-resources': { maxBytes: 25 * MiB, mimes: [...DOCS, ...AUDIO] },
 };
 
 /** «image/jpeg; charset=…» → «image/jpeg». */

@@ -8,6 +8,7 @@ import { ChannelRepo, type ChannelMessageRow } from './channel.repo';
 import { ChannelBell } from '@/modules/teaching/student-channels/notify/channel-bell';
 import { ChannelViews } from '@/modules/teaching/student-channels/views/channel-views.service';
 import { toMessageView } from '@/modules/teaching/student-channels/views/message-view';
+import { viewerOf } from '@/modules/teaching/student-channels/views/viewer';
 
 interface ChannelEditInput {
   actor: ChannelActor;
@@ -117,8 +118,7 @@ export class ChannelEdits {
       after: { at: at ?? null, moderator: input.moderator === true },
     });
     await this.after.bell.changed(saved);
-    const { profileId, studentId } = input.actor;
-    const viewer = { profileId, studentId, channelId };
+    const viewer = viewerOf(input.actor, channelId);
     return toMessageView(saved, await this.views.safeContext(saved, viewer));
   }
 }

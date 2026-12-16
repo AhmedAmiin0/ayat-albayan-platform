@@ -137,6 +137,7 @@ GET /people/guardians access=students.attach_guardian guards=- code=- PeopleRole
 GET /people/students/:id access=people.edit guards=- code=- PeopleEditController.view
 GET /permissions access=roles.manage guards=- code=- RolesController.catalog
 GET /portal/me access=self.portal guards=- code=- PortalController.me
+GET /portal/students/:id/channel/media access=self.portal guards=- code=- ChannelMediaTabsController.portal
 GET /portal/students/:id/channel/messages access=self.portal guards=- code=- PortalChannelController.messages
 GET /portal/students/:id/channel/messages/:messageId/reads access=self.portal guards=- code=- ChannelFilesController.familyReads
 GET /portal/students/:id/channel/presence access=self.portal guards=- code=- ChannelPresenceController.portal
@@ -254,6 +255,7 @@ GET /teachers/:id/time-off access=availability.read guards=OwnTeacherGuard code=
 GET /teachers/me access=self.teacher guards=- code=- TeacherMeController.me
 GET /teachers/me/channels access=self.teacher guards=- code=- TeacherChannelsController.mine
 GET /teachers/me/channels/:id/presence access=self.teacher guards=- code=- ChannelPresenceController.teacher
+GET /teachers/me/channels/:studentId/media access=self.teacher guards=- code=- ChannelMediaTabsController.teacher
 GET /teachers/me/channels/:studentId/messages access=self.teacher guards=- code=- TeacherChannelsController.messages
 GET /teachers/me/channels/:studentId/messages/:messageId/reads access=self.teacher guards=- code=- ChannelFilesController.teacherReads
 GET /teachers/me/earnings access=self.teacher guards=- code=- TeacherMyEarningsController.balance

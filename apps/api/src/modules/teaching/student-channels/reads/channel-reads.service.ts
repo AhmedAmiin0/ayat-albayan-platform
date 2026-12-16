@@ -4,6 +4,7 @@ import { conflict, notFound } from '@/common/http/errors';
 import type { ChannelActor } from '@/modules/teaching/student-channels/channel-access';
 import { ChannelEditsRepo } from '@/modules/teaching/student-channels/channel-edits.repo';
 import { ChannelRepo } from '@/modules/teaching/student-channels/channel.repo';
+import { viewerOf } from '@/modules/teaching/student-channels/views/viewer';
 import { ChannelReadState } from './channel-read-state';
 
 /** A participant's view of a closed channel has no messages (ChannelService.page). */
@@ -23,7 +24,6 @@ export class ChannelReadsService {
     const channelId = await this.queries.channelOf(actor.studentId);
     const message = await this.messages.message({ channelId, id: messageId });
     if (!message) throw notFound('message_not_found');
-    const viewer = { profileId: actor.profileId, studentId: actor.studentId, channelId };
-    return this.state.of(message, viewer);
+    return this.state.of(message, viewerOf(actor, channelId));
   }
 }

@@ -60,5 +60,6 @@ import { ChannelViews } from './views/channel-views.service';
     ChannelSeatRepo,
     ChannelSeatService,
   ],
+  exports: [ChannelAccess, ChannelMedia, ChannelRepo],
 })
 export class StudentChannelsModule {}

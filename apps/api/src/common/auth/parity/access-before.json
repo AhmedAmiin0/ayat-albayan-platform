@@ -59,6 +59,8 @@
   "CallsController.list": ["admin","sales","teacher"],
   "CallsController.reject": ["admin","sales","teacher"],
   "CallsController.start": ["admin","sales","teacher"],
+  "ChannelMediaTabsController.portal": ["guardian","student"],
+  "ChannelMediaTabsController.teacher": ["teacher"],
   "ChannelPresenceController.monitor": ["admin"],
   "ChannelPresenceController.portal": ["guardian","student"],
   "ChannelPresenceController.sales": ["sales"],
