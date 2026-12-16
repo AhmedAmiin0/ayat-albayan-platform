@@ -7,14 +7,22 @@
 set local lock_timeout = '5s';
 
 insert into public.role_permissions (role_id, permission)
-select r.id, k.permission
-from public.roles r
+select r.id, 'meetings.instant' from public.roles r where r.is_system and r.key in ('admin', 'teacher', 'sales')
+on conflict do nothing;
+insert into public.role_permissions (role_id, permission)
+select r.id, 'meetings.invite_staff' from public.roles r where r.is_system and r.key in ('admin', 'teacher', 'sales')
+on conflict do nothing;
+insert into public.role_permissions (role_id, permission)
+select r.id, 'meetings.invite_students' from public.roles r where r.is_system and r.key in ('admin', 'teacher', 'sales')
+on conflict do nothing;
+
+insert into public.role_permissions (role_id, permission)
+select rp.role_id, k.permission
+from public.role_permissions rp
+join public.roles r on r.id = rp.role_id and not r.is_system
 cross join (values ('meetings.instant'), ('meetings.invite_staff'), ('meetings.invite_students'))
   as k (permission)
-where (r.is_system and r.key in ('admin', 'teacher', 'sales'))
-   or (not r.is_system and exists (
-     select 1 from public.role_permissions rp
-     where rp.role_id = r.id and rp.permission = 'meetings.write'))
+where rp.permission = 'meetings.write'
 on conflict do nothing;
 
 -- MANUAL ROLLBACK (after the code rollback):
