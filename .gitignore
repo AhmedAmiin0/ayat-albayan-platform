@@ -46,3 +46,7 @@ service-account*.json
 *.ics
 calendar-diff.sql
 oxlint-report.json
+
+# Stryker mutation runs (pnpm --filter <pkg> mutate)
+.stryker-tmp/
+**/reports/mutation/

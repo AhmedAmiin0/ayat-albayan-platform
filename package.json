@@ -57,6 +57,8 @@
   },
   "devDependencies": {
     "@ab/config": "workspace:*",
+    "@stryker-mutator/core": "10.1.1",
+    "@stryker-mutator/vitest-runner": "10.1.1",
     "jscpd": "4.0.5",
     "knip": "5.88.1",
     "oxfmt": "0.80.0",
