@@ -10370,5 +10370,77 @@
     "overlapFrom": "The student has a running package. Start the new one from {from}.",
     "startFrom": "Start from {from}",
     "cancelUnpaid": "Cancel the unpaid package"
+  },
+  "mushaf": {
+    "share": {
+      "start": "Share the mushaf",
+      "on": "Mushaf shared"
+    },
+    "stage": "Shared mushaf page",
+    "prev": "Previous page",
+    "next": "Next page",
+    "surah": "Surah",
+    "where": "Juz {juz} · Page {page} of {count}",
+    "riwaya": "Hafs from Asim",
+    "surahTitle": "Surah {name}",
+    "credit": "Mushaf text: Tanzil project, tanzil.net · Amiri Quran font",
+    "loading": "Loading the page…",
+    "failed": "The page could not be loaded. Check the connection and try again.",
+    "retry": "Try again",
+    "word": "{word}, verse {ayah}",
+    "ayahEnd": "End of verse {ayah}",
+    "shadeAyah": "Shade verse {ayah}",
+    "kinds": {
+      "mistake": "Memorisation mistake",
+      "tajweed": "Tajweed note",
+      "note": "Reminder"
+    },
+    "shaded": "Shaded verse",
+    "tools": {
+      "title": "Teaching tool",
+      "mistake": "Memorisation mistake",
+      "tajweed": "Tajweed note",
+      "note": "Reminder",
+      "shade": "Shade a whole verse",
+      "erase": "Eraser",
+      "point": "Point"
+    },
+    "hint": "Tap a word to mark it, or a verse number to shade the whole verse.",
+    "studentHint": "Your teacher lets you point. Tap any word so your teacher sees it.",
+    "perms": {
+      "title": "Student permissions",
+      "student": "May shade and point",
+      "follow": "Always follows my page",
+      "on": "On",
+      "off": "Off"
+    },
+    "marks": {
+      "title": "Marks in this lesson · {count}",
+      "empty": "No marks yet.",
+      "row": "{kind} · verse {ayah}",
+      "save": "Add the marks to the lesson report",
+      "saving": "Saving…",
+      "saved": "The marks were added to the lesson report.",
+      "failed": "The marks could not be saved. Please try again."
+    },
+    "follow": {
+      "following": "Following your teacher's page · tap to stop",
+      "browsing": "Browsing on your own · tap to return to your teacher"
+    },
+    "pointer": {
+      "me": "You are here",
+      "teacher": "Teacher",
+      "other": "Student"
+    },
+    "watch": {
+      "status": "The teacher marked «{word}» as {kind}",
+      "kinds": {
+        "mistake": "a memorisation mistake",
+        "tajweed": "a tajweed note",
+        "note": "a reminder"
+      },
+      "legend": "Mark colours",
+      "note": "You see the marks as they are made, and they reach you in the lesson report afterwards."
+    }
   }
 }
