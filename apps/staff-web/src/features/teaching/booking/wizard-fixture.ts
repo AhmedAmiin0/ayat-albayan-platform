@@ -1,4 +1,4 @@
-import { quote } from '@ab/money';
+import { PRICE_TABLE_V1, quote } from '@ab/money';
 import { studentProfileFixture } from '@ab/shared/testing';
 import type { BookingTeacherOption } from '@ab/schedule';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
@@ -38,7 +38,7 @@ const PROFILE = studentProfileFixture({
 });
 
 const SAR = { tier: 'standard', duration: 45, country: 'SA', students: 2, discount: 0 } as const;
-const QUOTE = { ...quote(SAR), total: 1080, fx: null };
+const QUOTE = { ...quote({ ...SAR, table: PRICE_TABLE_V1 }), total: 1080, fx: null };
 
 const AT = '2026-10-03T09:00:00.000Z';
 const GUARDIAN = { ...FAMILY, country: 'SA', tz: 'Asia/Riyadh', source: null, notes: null };

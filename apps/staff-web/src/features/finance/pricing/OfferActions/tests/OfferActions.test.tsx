@@ -1,11 +1,18 @@
-import { offerText, quote } from '@ab/money';
+import { offerText, PRICE_TABLE_V1, quote } from '@ab/money';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { OfferActions } from '@/features/finance/pricing/OfferActions/OfferActions';
 
 // A server-shaped quote (the shared function the API itself calls), not a client-side price.
-const KW = quote({ tier: 'standard', duration: 45, country: 'KW', students: 2, discount: 10 });
+const KW = quote({
+  tier: 'standard',
+  duration: 45,
+  country: 'KW',
+  students: 2,
+  discount: 10,
+  table: PRICE_TABLE_V1,
+});
 
 afterEach(() => vi.unstubAllGlobals());
 
