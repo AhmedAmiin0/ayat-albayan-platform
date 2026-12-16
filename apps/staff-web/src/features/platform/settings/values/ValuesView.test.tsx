@@ -48,7 +48,7 @@ describe('«القيم» — one group per view', () => {
     const owned = within(nav)
       .getAllByRole('tab')
       .filter((tab) => tab.hasAttribute('aria-label'));
-    expect(owned).toHaveLength(3);
+    expect(owned).toHaveLength(4);
   });
 
   it('search lists «الكل» with the group name under each label; «امسح البحث» returns to the group', async () => {

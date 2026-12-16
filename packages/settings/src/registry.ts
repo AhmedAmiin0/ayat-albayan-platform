@@ -17,6 +17,7 @@ import { REPORT_SETTINGS } from './domains/teaching/reports';
 import { SALES_SETTINGS } from './domains/sales';
 import { SCHEDULING_SETTINGS } from './domains/teaching/scheduling';
 import { SUBSCRIPTION_SETTINGS } from './domains/finance/subscriptions';
+import { TEACHER_CHAT_SETTINGS } from './domains/teaching/teacher-chat';
 import { TEACHER_PAGE_SETTINGS } from './domains/teaching/teacher-pages';
 import { UPLOAD_SETTINGS } from './domains/uploads';
 
@@ -46,6 +47,7 @@ export const SETTINGS_REGISTRY = {
   ...FAMILY_APP_SETTINGS,
   ...PRESENCE_SETTINGS,
   ...TEACHER_PAGE_SETTINGS,
+  ...TEACHER_CHAT_SETTINGS,
 } as const satisfies Record<string, SettingDef>;
 
 type Registry = typeof SETTINGS_REGISTRY;

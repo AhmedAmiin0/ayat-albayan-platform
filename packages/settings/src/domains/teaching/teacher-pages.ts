@@ -1,4 +1,5 @@
 import type { SettingDef } from '../../defs';
+import type { TeacherChatMode } from './teacher-chat';
 
 // One switch per teacher page or button, off by default and turned on from the admin portal.
 // UI only: the teacher stops seeing and reaching the page on web and mobile; the API, the data
@@ -56,11 +57,18 @@ const TEACHER_GATE_PAGES = {
 } as const satisfies Record<string, readonly TeacherPage[]>;
 export type TeacherGate = keyof typeof TEACHER_GATE_PAGES;
 
-type TeacherSwitches = Readonly<Record<(typeof TEACHER_PAGE_KEYS)[number], boolean>>;
+type TeacherSwitches = Readonly<Record<(typeof TEACHER_PAGE_KEYS)[number], boolean>> & {
+  readonly teacher_student_chat_mode: TeacherChatMode;
+};
+
+/** The chat mode decides the two chat tabs; the old switches stay for old phone bundles. */
+const MODE_TAB: Partial<Record<TeacherPage, TeacherChatMode>> = { chats: 'whatsapp', messages: 'app' };
 
 /** Is this teacher page (or meetings button) on in these settings? */
-export const teacherPageOn = (config: TeacherSwitches, page: TeacherPage): boolean =>
-  config[TEACHER_PAGE_SWITCH[page]];
+export const teacherPageOn = (config: TeacherSwitches, page: TeacherPage): boolean => {
+  const mode = MODE_TAB[page];
+  return mode ? config.teacher_student_chat_mode === mode : config[TEACHER_PAGE_SWITCH[page]];
+};
 
 /** Does this gated route open: any of its switches on? */
 export const teacherGateOpen = (config: TeacherSwitches, gate: TeacherGate): boolean =>

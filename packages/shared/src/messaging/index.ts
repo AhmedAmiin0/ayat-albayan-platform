@@ -32,6 +32,8 @@ export * from './templates/author';
 export * from './templates/teacher-lesson-v3';
 export * from './chat/thread-reopen/thread-reopen';
 export * from './chat/thread-reopen/thread-reopen.schemas';
+export * from './chat/thread-ref';
+export * from './chat/teacher-chat';
 export * from './chat/thread-reopen/thread-reopen.routes';
 export * from './chat/ticks';
 export * from './message-actions/whatsapp-send/whatsapp-send';
