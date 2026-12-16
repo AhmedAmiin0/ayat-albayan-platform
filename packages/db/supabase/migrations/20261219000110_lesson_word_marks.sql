@@ -1,8 +1,9 @@
 -- Shared Quran page (docs/73 «Saving and the report»): the words the lesson teacher marked in
--- the room, saved in one batch from «أضيفي العلامات إلى تقرير الحلقة». The report form pre-fills them;
+-- the room, saved in one batch from the panel's save button. The report form pre-fills them;
 -- what the teacher keeps is copied into the report content, so these rows are never edited.
 --   lesson_word_marks: one row per (lesson, student, word, kind); a word key is surah:ayah:word.
---   word_mark_batches: the idempotency record of a save (rule 8); a replayed key writes nothing.
+--   word_mark_batches: the idempotency record of a save (rule 8); a replayed key writes nothing,
+--   and a key reused for another lesson or student raises word_mark_key_reused (409).
 -- save_word_marks writes both and enqueues lesson.word_marks.saved in one transaction (the outbox
 -- of 20261123000100), service role only. Times UTC. Expand-only, idempotent.
 --
@@ -48,10 +49,9 @@ create policy lesson_word_marks_admin on public.lesson_word_marks for all to aut
 drop policy if exists lesson_word_marks_teacher_read on public.lesson_word_marks;
 create policy lesson_word_marks_teacher_read on public.lesson_word_marks for select
   to authenticated using (public.is_my_lesson(lesson_id));
+-- Writes go only through save_word_marks (service role), so a client can never skip the batch,
+-- its idempotency record or its event: no insert policy and no insert grant.
 drop policy if exists lesson_word_marks_teacher_write on public.lesson_word_marks;
-create policy lesson_word_marks_teacher_write on public.lesson_word_marks for insert
-  to authenticated
-  with check (public.is_my_lesson(lesson_id) and marked_by = (select auth.uid()));
 drop policy if exists lesson_word_marks_family_read on public.lesson_word_marks;
 create policy lesson_word_marks_family_read on public.lesson_word_marks for select
   to authenticated using (
@@ -61,8 +61,9 @@ create policy lesson_word_marks_family_read on public.lesson_word_marks for sele
                   and r.student_id = lesson_word_marks.student_id));
 
 revoke all on public.lesson_word_marks from anon;
-revoke update, delete, truncate, references, trigger on public.lesson_word_marks from authenticated;
-grant select, insert on public.lesson_word_marks to authenticated;
+revoke insert, update, delete, truncate, references, trigger on public.lesson_word_marks
+  from authenticated;
+grant select on public.lesson_word_marks to authenticated;
 -- The idempotency record is the API's alone: RLS on, no policy, no client grant.
 revoke all on public.word_mark_batches from anon, authenticated;
 
@@ -77,6 +78,13 @@ begin
   values (p_key, p_lesson, p_student, 0)
   on conflict (idempotency_key) do nothing;
   if not found then
+    -- A replay is the same save only: a key reused for another lesson or student is refused,
+    -- so it can neither report that save's count nor hide that nothing was written.
+    if not exists (select 1 from public.word_mark_batches b
+                   where b.idempotency_key = p_key and b.lesson_id = p_lesson
+                     and b.student_id = p_student) then
+      raise exception 'word_mark_key_reused' using errcode = 'P0001';
+    end if;
     return query select b.saved, true from public.word_mark_batches b
       where b.idempotency_key = p_key;
     return;

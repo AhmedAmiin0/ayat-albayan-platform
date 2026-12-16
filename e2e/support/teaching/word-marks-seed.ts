@@ -27,6 +27,8 @@ export interface WordMarksSeed {
   admin: string;
   lessonId: string;
   studentId: string;
+  /** The lesson's second student. */
+  otherStudentId: string;
   teacherId: string;
 }
 
@@ -48,7 +50,7 @@ export async function seedWordMarks(tx: Tx): Promise<WordMarksSeed> {
     values (${l.id}, ${studentId}), (${l.id}, ${otherKid})`;
   const admin = await userId(tx, USERS.admin.email);
   const people = { teacher, otherTeacher, guardian, otherGuardian, admin };
-  return { ...people, lessonId: l.id, studentId, teacherId: t.id };
+  return { ...people, lessonId: l.id, studentId, otherStudentId: otherKid, teacherId: t.id };
 }
 
 /** The lesson's report reached the family: submitted, sent, its PDF ready (portal_reports). */

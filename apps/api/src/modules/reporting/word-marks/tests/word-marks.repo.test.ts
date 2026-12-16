@@ -37,6 +37,16 @@ describe('WordMarksRepo', () => {
     await expect(new WordMarksRepo(db).save(input)).rejects.toBeTruthy();
   });
 
+  it('a key reused for another lesson or student is a 409 conflict, never a replay', async () => {
+    const error = { code: 'P0001', message: 'word_mark_key_reused' };
+    const { db } = fakeDb({ 'rpc:save_word_marks': [{ error }] });
+    const input = { key: KEY, lessonId: LESSON_ID, studentId: STUDENT, by: 'te-1', marks: MARKS };
+    await expect(new WordMarksRepo(db).save(input)).rejects.toMatchObject({
+      status: 409,
+      response: { code: 'word_mark_key_reused' },
+    });
+  });
+
   it('lists the lesson marks with explicit columns, bounded', async () => {
     const row = { student_id: STUDENT, word: '1:1:1', kind: 'note' };
     const { db, argsOf } = fakeDb({ lesson_word_marks: [{ data: [row] }] });

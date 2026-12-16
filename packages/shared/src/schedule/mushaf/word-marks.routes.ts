@@ -9,7 +9,8 @@ const tags = ['reports'] as const;
 export const wordMarksRoutes = {
   /**
    * The lesson's teacher only (403 otherwise); 400 student_not_on_lesson. A replayed idempotency
-   * key answers the first save's count with replayed: true and writes nothing.
+   * key answers the first save's count with replayed: true and writes nothing; the same key sent
+   * for another lesson or student is 409 word_mark_key_reused.
    */
   save: defineRoute({
     method: 'POST',

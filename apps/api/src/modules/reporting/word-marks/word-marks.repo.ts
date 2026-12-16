@@ -1,12 +1,18 @@
 import type { LessonWordMarksList, SavedWordMarks } from '@ab/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
-import { maybe, rows } from '@/common/db/errors';
+import { maybe, rows, type PgErrorMap } from '@/common/db/errors';
+import { conflict } from '@/common/http/errors';
 import { toSaved, toWordMarksList } from './word-marks.mapper';
 import type { WordMarksBatch, WordMarksLesson } from './word-marks.types';
 
 /** Every student's marks of one lesson stay far below this (WORD_MARKS_MAX per save). */
 const LIST_MAX = 3000;
+
+/** A key already used by another lesson or student is refused, not replayed as that save. */
+const SAVE_ERRORS: PgErrorMap = {
+  raised: { word_mark_key_reused: () => conflict('word_mark_key_reused') },
+};
 
 /** lesson_word_marks through save_word_marks (one transaction with its batch and event). */
 @Injectable()
@@ -27,7 +33,7 @@ export class WordMarksRepo {
     };
   }
 
-  /** A replayed key writes nothing and answers the first save's count. */
+  /** A replayed key writes nothing and answers the first save's count (same lesson and student). */
   async save(batch: WordMarksBatch): Promise<SavedWordMarks> {
     const data = rows(await this.db.rpc('save_word_marks', {
       p_key: batch.key,
@@ -35,7 +41,7 @@ export class WordMarksRepo {
       p_student: batch.studentId,
       p_by: batch.by,
       p_marks: [...batch.marks],
-    }));
+    }), SAVE_ERRORS);
     return toSaved(data);
   }
 
