@@ -59,6 +59,7 @@ export function numberView(row: NumberRow, status: SecretStatus): NumberView {
     phone_number_id: row.phone_number_id,
     waba_id: row.waba_id,
     app_id: row.app_id,
+    meta_app_id: row.meta_app_id,
     display_phone_e164: row.display_phone_e164,
     enabled: row.enabled,
     is_default: row.is_default,

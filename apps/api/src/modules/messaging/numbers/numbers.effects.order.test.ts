@@ -9,6 +9,7 @@ import { ConfigStore } from '@/common/configuration/config-store/store/config-st
 import type { Db } from '@/common/db/db.module';
 import { SettingsService } from '@/common/settings/settings.service';
 import { NumbersConfig } from './config/numbers.config';
+import type { MetaAppsLinks } from '@/modules/messaging/numbers/meta-apps/store';
 import type { NumbersSecrets } from './config/numbers.secrets';
 import { NumbersEffects } from './numbers.effects';
 import type { NumbersRepo } from './numbers.repo';
@@ -29,6 +30,7 @@ function copy(redis: ReturnType<typeof fakeRedis>, source: () => string) {
     new NumbersSettings(svc),
     {} as NumbersRepo,
     {} as NumbersSecrets,
+    {} as MetaAppsLinks,
   );
   const seen: string[] = [];
   vi.spyOn(config, 'reload').mockImplementation(async () => (seen.push(await config.source()), true));

@@ -2,7 +2,7 @@ import { WA_LINES } from '@ab/catalog';
 import { Global, Logger, Module, type OnModuleInit } from '@nestjs/common';
 import { IntegrationConfigModule } from '@/common/configuration/integrations/integration-config.module';
 import { bootGaps, lineProvider, loadEnv } from '@/config/env/env';
-import { NumbersModule } from '@/modules/messaging/numbers';
+import { MetaAppsModule, NumbersModule } from '@/modules/messaging/numbers';
 import { EvolutionConfigModule } from '@/modules/messaging/whatsapp/drivers/evolution/config';
 import { WhatsappGateModule } from '@/modules/messaging/whatsapp/gate';
 import { WhatsappLinesModule } from '@/modules/messaging/whatsapp/lines';
@@ -26,7 +26,7 @@ import { TemplateAuthorModule } from '@/modules/messaging/whatsapp/templates/aut
   imports: [
     ...[IntegrationConfigModule, NumbersModule, WhatsappSharedModule, WhatsappMessagesModule],
     ...[WhatsappLinesModule, WhatsappGateModule, WhatsappTemplatesModule, TemplateAuthorModule],
-    EvolutionConfigModule,
+    ...[EvolutionConfigModule, MetaAppsModule],
   ],
   exports: [WhatsappSharedModule, WhatsappMessagesModule, WhatsappLinesModule],
 })

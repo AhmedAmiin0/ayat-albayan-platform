@@ -45,6 +45,9 @@ const WHITELIST = new Set([
   'modules/messaging/numbers/config/numbers.env.ts',
   'modules/messaging/whatsapp/numbers/number-clients.ts',
   'modules/messaging/whatsapp/whatsapp.client.ts',
+  // docs/71 part 1: read-only Graph debug_token and phone status of the Meta apps (check, expiry).
+  'modules/messaging/numbers/meta-apps/check/meta-apps.check.ts',
+  'modules/messaging/numbers/meta-apps/expiry/token-expiry.ts',
   // The crm driver (docs/19): the one client factory and the CRM's REST client, used only through the line clients.
   'modules/messaging/whatsapp/client-factory.ts',
   'modules/messaging/whatsapp/drivers/crm/crm.client.ts',

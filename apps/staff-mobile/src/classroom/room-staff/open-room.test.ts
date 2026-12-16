@@ -10,7 +10,13 @@ jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   call: (request: unknown) => mockApi.call(request),
 }));
 const mockPush = jest.fn();
-jest.mock('expo-router', () => ({ router: { push: (...a: unknown[]) => mockPush(...a) } }));
+const mockReplace = jest.fn();
+jest.mock('expo-router', () => ({
+  router: {
+    push: (...a: unknown[]) => mockPush(...a),
+    replace: (...a: unknown[]) => mockReplace(...a),
+  },
+}));
 let mockNative: unknown = {};
 jest.mock('@ab/mobile-kit/room', () => ({
   ...jest.requireActual('@ab/mobile-kit/room'),
@@ -66,9 +72,26 @@ test('from a page sheet (#bug: the room hid under the Modal): the sheet closes, 
   expect(mockPush).toHaveBeenCalledWith(`/room/lesson/${ID}?student=s1`);
 });
 
+test('from a link screen: the landing replaces it, then the room opens above it', async () => {
+  const order: string[] = [];
+  mockReplace.mockImplementationOnce((href: string) => order.push(`replace ${href}`));
+  mockPush.mockImplementationOnce((href: string) => order.push(`push ${href}`));
+  await openRoom({ kind: 'lesson', id: ID }, true, { beneath: '/teacher/today' });
+  expect(order).toEqual(['replace /teacher/today', `push /room/lesson/${ID}`]);
+});
+
+test('from a link screen with the setting off: the landing beneath the browser', async () => {
+  await openRoom({ kind: 'lesson', id: ID }, false, { beneath: '/teacher/today' });
+  expect(mockReplace).toHaveBeenCalledWith('/teacher/today');
+  expect(Linking.openURL).toHaveBeenCalledWith(`https://app.ayatalbayan.com/classroom/${ID}`);
+});
+
 test('a refusal throws before anything opens', async () => {
   mockApi.onWrite(() => Promise.reject(new ApiError(409, { code: 'meeting_ended' })));
-  await expect(openRoom(meeting, true)).rejects.toBeInstanceOf(ApiError);
+  await expect(openRoom(meeting, true, { beneath: '/teacher/today' })).rejects.toBeInstanceOf(
+    ApiError,
+  );
   expect(mockPush).not.toHaveBeenCalled();
+  expect(mockReplace).not.toHaveBeenCalled();
   expect(Linking.openURL).not.toHaveBeenCalled();
 });

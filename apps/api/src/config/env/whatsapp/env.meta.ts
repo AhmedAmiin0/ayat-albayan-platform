@@ -1,3 +1,4 @@
+import type { WaLine } from '@ab/catalog';
 import type { Env } from '@/config/env/env';
 import type { MetaLineEnv } from './env.whatsapp';
 
@@ -17,13 +18,17 @@ const chatToken = (env: Env): string | undefined =>
     ? env.WA_CHAT_ACCESS_TOKEN
     : (env.WA_CHAT_ACCESS_TOKEN ?? env.WA_ACCESS_TOKEN);
 
+/** A module-mode role's linked app version, else WA_API_VERSION (legacy never has one). */
+const versionOf = (env: Env, line: WaLine): string =>
+  env.lineVersions?.[line] ?? env.WA_API_VERSION;
+
 export function chatEnv(env: Env, base: string | undefined): MetaLineEnv | null {
   const phoneNumberId = env.WA_CHAT_PHONE_NUMBER_ID;
   const wabaId = env.WA_CHAT_WABA_ID;
   const accessToken = chatToken(env);
   if (!base || !phoneNumberId || !wabaId || !accessToken) return null;
   if (phoneNumberId === env.WA_PHONE_NUMBER_ID) return null;
-  const conn = { base, version: env.WA_API_VERSION, phoneNumberId, wabaId, accessToken };
+  const conn = { base, version: versionOf(env, 'chat'), phoneNumberId, wabaId, accessToken };
   // Sample uploads belong to the app that owns the chat WABA's token (a document template on chat).
   return env.WA_CHAT_APP_ID ? { ...conn, appId: env.WA_CHAT_APP_ID } : conn;
 }
@@ -35,7 +40,8 @@ export function metaNotifications(env: Env, base: string | undefined): MetaLineE
     WA_ACCESS_TOKEN: accessToken,
   } = env;
   if (!base || !phoneNumberId || !wabaId || !accessToken) return null;
-  const conn = { base, version: env.WA_API_VERSION, phoneNumberId, wabaId, accessToken };
+  const version = versionOf(env, 'notifications');
+  const conn = { base, version, phoneNumberId, wabaId, accessToken };
   return env.WA_APP_ID ? { ...conn, appId: env.WA_APP_ID } : conn;
 }
 

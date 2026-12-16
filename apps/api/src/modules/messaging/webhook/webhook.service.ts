@@ -14,6 +14,8 @@ export interface WebhookConfig {
   appSecrets: readonly string[];
   /** WA_VERIFY_TOKEN: GET subscribe handshake (one token for both Meta apps). Unset → 403. */
   verifyToken: string | undefined;
+  /** Module mode: linked Meta apps' verify tokens, also accepted (docs/71 part 1). */
+  appVerifyTokens?: readonly string[];
   /** Each line's phone-number id: changes for any other number are ignored. */
   numbers: LineNumbers;
   /** KAPSO_WEBHOOK_SECRET: POST /webhooks/kapso only (docs/19). Unset → every Kapso POST is 401. */
