@@ -7,7 +7,7 @@ export const V1_ID = '7a000000-0000-4000-8000-000000000001';
 export const V2_ID = '7a000000-0000-4000-8000-000000000002';
 export const STUDENT = '44444444-4444-4444-8444-444444444444';
 
-export const v1: PriceListVersion = {
+const v1: PriceListVersion = {
   id: V1_ID,
   version: 1,
   data: aPriceTable().build(),

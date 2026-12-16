@@ -4,7 +4,7 @@ import type { PriceListVersion } from '@ab/shared';
 
 const minutesText: Readonly<Record<string, string | undefined>> = t.pricing.durations;
 
-export const minutesOf = (minutes: string): string => minutesText[minutes] ?? minutes;
+const minutesOf = (minutes: string): string => minutesText[minutes] ?? minutes;
 
 const linesOf = (row: PriceRow) => ({
   key: row.group,
