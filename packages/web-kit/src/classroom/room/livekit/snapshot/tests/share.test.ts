@@ -20,6 +20,7 @@ describe('mayShareScreen', () => {
   it('no permission yet: staff may, a guest may not', () => {
     expect(mayShareScreen({ metadata: participantMeta('teacher') })).toBe(true);
     expect(mayShareScreen({ metadata: guestMeta })).toBe(false);
+    expect(mayShareScreen({ metadata: participantMeta('guardian') })).toBe(false);
   });
 
   it('empty sources = everything; a guest list without SCREEN_SHARE (3) may not; after «سماح» may', () => {

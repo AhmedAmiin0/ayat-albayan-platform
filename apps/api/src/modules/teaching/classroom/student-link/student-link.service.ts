@@ -25,12 +25,14 @@ import { RoomAdmission } from '@/modules/teaching/classroom/join/room-admission'
 import { toStudentLinkView } from './student-link.mapper';
 import { flagsOf, type LinkStudent, type PortalLessonInput } from './student-link.flags';
 import { StudentLinkRepo, type StudentLesson } from './student-link.repo';
+import type { FamilyJoinRole } from './student-link.types';
 
 const MS = 1000;
 const ONE_DAY_S = 86_400;
 type PublicCall = { token: string; ip: string };
 type PortalLesson = Omit<Resolved, 'lesson'> & { lesson: StudentLesson };
 type Resolved = { student: LinkStudent; lesson: StudentLesson | null; win: JoinWindowConfig };
+type Admit = Omit<Resolved, 'lesson'> & { lesson: StudentLesson; now: Date; name?: string; role?: FamilyJoinRole };
 
 /** The token is the whole credential; a rotated link is 404 like an unknown one; removal holds. */
 @Injectable()
@@ -65,7 +67,7 @@ export class StudentLinkService {
     this.limit.assert(key, now.getTime());
     const { student, lesson, win } = await this.portalLesson(input, now);
     windowCheckFor(flagsOf(input, student))(lesson, now, win);
-    return this.admitTo({ lesson, student, win, now });
+    return this.admitTo({ lesson, student, win, now, role: input.role ?? 'guest' });
   }
 
   /**
@@ -105,13 +107,13 @@ export class StudentLinkService {
     }
   }
 
-  private async admitTo(input: { lesson: StudentLesson; student: LinkStudent; win: JoinWindowConfig; now: Date; name?: string }): Promise<RoomJoinResult> {
-    const { lesson, student, win, now } = input;
+  private async admitTo(input: Admit): Promise<RoomJoinResult> {
+    const { lesson, student, win, now, role = 'guest' } = input;
     const joinLinkId = await this.queries.lessonLinkId({ lesson, studentId: student.id });
     const closesS = Math.floor(Date.parse(joinWindow(lesson, now, win).closes_at) / MS) - Math.floor(now.getTime() / MS);
     const shown = input.name?.slice(0, 30) ?? roomNameOfStudent(student.name);
     return this.admission.admit(
-      { lessonId: lesson.id, role: 'guest', name: shown, principal: { joinLinkId }, ttlSeconds: Math.min(closesS, ONE_DAY_S) },
+      { lessonId: lesson.id, role, name: shown, principal: { joinLinkId }, ttlSeconds: Math.min(closesS, ONE_DAY_S) },
       now,
     );
   }

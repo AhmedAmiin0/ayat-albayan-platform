@@ -5463,7 +5463,8 @@
       "admin": "Admin",
       "assistant": "Classroom assistant",
       "guest": "Guest",
-      "sales": "Sales"
+      "sales": "Sales",
+      "guardian": "Guardian"
     },
     "guest": {
       "title": "Join the lesson",
