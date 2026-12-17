@@ -24,20 +24,18 @@ import {
   looksLikeLinkToken,
 } from '@/modules/teaching/classroom/join/join-link.token';
 import { RoomAdmission } from '@/modules/teaching/classroom/join/room-admission';
-import type { Principal } from '@/modules/teaching/classroom/moderation/moderation.repo';
 import { toStudentLinkView } from './student-link.mapper';
 import { flagsOf, type LinkStudent, type PortalLessonInput } from './student-link.flags';
 import { StudentLinkRepo, type StudentLesson } from './student-link.repo';
 import { guardianName, guardianPrincipal, isGuardianSeat, seatOf } from './student-link.seat';
-import type { FamilySeat } from './student-link.types';
+import type { AdmitExtra, FamilySeat, Seated } from './student-link.types';
 
 const MS = 1000;
 const ONE_DAY_S = 86_400;
 type PublicCall = { token: string; ip: string };
 type PortalLesson = Omit<Resolved, 'lesson'> & { lesson: StudentLesson };
 type Resolved = { student: LinkStudent; lesson: StudentLesson | null; win: JoinWindowConfig };
-type Admit = Omit<Resolved, 'lesson'> & { lesson: StudentLesson; now: Date; name?: string; seat?: FamilySeat };
-type Seated = { principal: Principal; shown: string };
+type Admit = Omit<Resolved, 'lesson'> & AdmitExtra;
 
 /** The token is the whole credential; a rotated link is 404 like an unknown one; removal holds. */
 @Injectable()
@@ -129,9 +127,11 @@ export class StudentLinkService {
   /** The student enters by the (lesson, student) link; a guardian by their own login. */
   private async seated(input: Admit, seat: FamilySeat): Promise<Seated> {
     const { lesson, student } = input;
-    if (isGuardianSeat(seat)) return { principal: guardianPrincipal(seat), shown: guardianName(student.name) };
+    const guardian = isGuardianSeat(seat);
+    if (guardian) return { principal: guardianPrincipal(seat), shown: guardianName(student.name) };
     const joinLinkId = await this.queries.lessonLinkId({ lesson, studentId: student.id });
-    return { principal: { joinLinkId }, shown: input.name?.slice(0, 30) ?? roomNameOfStudent(student.name) };
+    const shown = input.name?.slice(0, 30) ?? roomNameOfStudent(student.name);
+    return { principal: { joinLinkId }, shown };
   }
 
   private async resolve(call: PublicCall, now: Date, read = true): Promise<Resolved> {

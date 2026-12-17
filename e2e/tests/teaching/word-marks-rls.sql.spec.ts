@@ -87,7 +87,7 @@ test.describe('lesson_word_marks RLS (docs/73)', () => {
       const s = await seedWordMarks(tx);
       await save(tx, s);
       const reuse = () => save(tx, s, s.otherStudentId);
-      const failure = await tx.savepoint(reuse).then(() => null, (e: Error) => e.message);
+      const failure = await tx.savepoint(reuse).then(() => null, (e: unknown) => String(e));
       expect(failure).toContain('word_mark_key_reused');
       const [n] = await tx<{ n: number }[]>`select count(*)::int as n from public.lesson_word_marks
         where student_id = ${s.otherStudentId}`;
