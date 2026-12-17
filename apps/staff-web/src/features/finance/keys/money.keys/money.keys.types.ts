@@ -21,6 +21,7 @@ export interface MoneyKeys {
   tasks: () => QueryKeyParts;
   usedBefore: One<string>;
   quote: Two<string, unknown>;
+  quotes: () => QueryKeyParts;
   earnings: One<string>;
   earningsBalance: One<string>;
   earningsSessions: Two<string, unknown>;

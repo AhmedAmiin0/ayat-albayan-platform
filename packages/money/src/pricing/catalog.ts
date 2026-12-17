@@ -1,5 +1,7 @@
-// Package catalog, copied from ayatalbayan.com/calculator (docs/08 §2). Every price the platform
-// quotes comes from these numbers. `base` is SAR. Names/taglines live in ar.json `pricing.tiers`.
+// Package catalog, copied from ayatalbayan.com/calculator (docs/08 §2). The package set and lesson
+// counts are fixed here; the prices are version 1 of price_lists (docs/71 Part 4), and every
+// price is read from a PriceTable, never from these constants. `base` is SAR. Names live in
+// ar.json `pricing.tiers`.
 
 import { asciiDigits } from '@ab/core';
 
@@ -19,8 +21,11 @@ export type PackageId = (typeof PACKAGE_IDS)[number];
 export const DISCOUNTS = [0, 5, 10, 15] as const;
 export const DISCOUNT_MAX = 100;
 
+/** The four lesson-count tiers, in site order (the website's plan grid reads the same ids). */
+export const TIER_IDS = ['starter', 'standard', 'premium', 'bulk'] as const;
+
 export interface Tier {
-  id: 'starter' | 'standard' | 'premium' | 'bulk';
+  id: (typeof TIER_IDS)[number];
   lessons: number;
   base: Readonly<Record<PricingDuration, number>>;
   popular?: true;
@@ -62,10 +67,18 @@ export const CUSTOM_COUNT_DEFAULT = 10;
 export const STUDENTS_MIN = 1;
 export const STUDENTS_MAX = 6;
 
+const LESSONS: Readonly<Record<PackageId, number>> = {
+  starter: TIERS[0].lessons,
+  standard: TIERS[1].lessons,
+  premium: TIERS[2].lessons,
+  bulk: TIERS[3].lessons,
+  weekly: WEEKLY.lessons,
+  monthly: MONTHLY.lessons,
+};
+
+/** The same in every price version: priceTableSchema keeps the catalog's lesson counts. */
 export function lessonsOf(id: PackageId): number {
-  if (id === 'weekly') return WEEKLY.lessons;
-  if (id === 'monthly') return MONTHLY.lessons;
-  return tierOf(id).lessons;
+  return LESSONS[id];
 }
 
 /** A package and a lesson length it has a price for: only weekly has 90. */
@@ -73,22 +86,8 @@ export type PricedPackage =
   | { tier: typeof WEEKLY.id; duration: WeeklyDuration }
   | { tier: Exclude<PackageId, typeof WEEKLY.id>; duration: PricingDuration };
 
-const basesOf = (id: Exclude<PackageId, typeof WEEKLY.id>): Tier['base'] =>
-  id === 'monthly' ? MONTHLY.base : tierOf(id).base;
-
-/** Site xA: the SAR base of a package for a duration. */
-export function basePrice(p: PricedPackage): number {
-  return p.tier === WEEKLY.id ? WEEKLY.base[p.duration] : basesOf(p.tier)[p.duration];
-}
-
 /** The site's discount field clamped to 0-100, accepting Arabic keypad digits and decimals. */
 export function parseDiscount(text: string): number {
   const western = asciiDigits(text.trim()).replace(/[٫,]/g, '.');
   return Math.min(DISCOUNT_MAX, Math.max(0, Number(western) || 0));
-}
-
-function tierOf(id: Tier['id']): Tier {
-  const tier: Tier | undefined = TIERS.find((t) => t.id === id);
-  if (!tier) throw new Error(`unknown tier ${id}`);
-  return tier;
 }

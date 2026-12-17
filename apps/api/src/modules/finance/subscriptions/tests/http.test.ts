@@ -1,3 +1,4 @@
+import { V1 } from '@/modules/finance/price-lists/tests/price-tables.fakes';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { REQUEST_ID, STUDENT_ID, SUB_ID, subRow, WEEKLY_SA } from '@/modules/finance/subscriptions/money/tests/money.fakes';
@@ -21,7 +22,10 @@ describe('subscriptions routes (S1–S6, R-SUB-01)', () => {
     m.subs.get.mockResolvedValue(subRow());
     const res = await call({ method: 'POST', url: '/subscriptions', body: { ...create, price: 1 } });
     expect(res.statusCode).toBe(201);
-    expect(m.pricing.quote).toHaveBeenCalledWith({ tier: 'weekly', duration: 90, discount: 0, students: 1, country: 'SA' });
+    expect(m.pricing.quote).toHaveBeenCalledWith(
+      { tier: 'weekly', duration: 90, discount: 0, students: 1, country: 'SA' },
+      V1,
+    );
     expect(m.subs.insert).toHaveBeenCalledWith(
       expect.objectContaining({ package: '4', lessons_total: 4, duration: 90, price: 145, currency: 'SAR', status: 'unpaid' }),
     );
@@ -44,6 +48,7 @@ describe('subscriptions routes (S1–S6, R-SUB-01)', () => {
     expect((await call({ method: 'POST', url: '/subscriptions', body })).statusCode).toBe(201);
     expect(m.pricing.quote).toHaveBeenCalledWith(
       expect.objectContaining({ count: 10, country: 'EG', duration: 30 }),
+      V1,
     );
     expect(m.subs.insert).toHaveBeenCalledWith(
       expect.objectContaining({ package: null, lessons_total: 10 }),
@@ -64,7 +69,10 @@ describe('subscriptions routes (S1–S6, R-SUB-01)', () => {
     m.pricing.quote.mockResolvedValue(WEEKLY_SA);
     const res = await call({ method: 'POST', url: '/subscriptions/quote', body: { studentId: STUDENT_ID, pricing: { tier: 'weekly' } } });
     expect(res.statusCode).toBe(200);
-    expect(m.pricing.quote).toHaveBeenCalledWith(expect.objectContaining({ tier: 'weekly', country: undefined }));
+    expect(m.pricing.quote).toHaveBeenCalledWith(
+      expect.objectContaining({ tier: 'weekly', country: undefined }),
+      V1,
+    );
     expect(res.json()).toMatchObject({ afterDiscount: 145, currency: 'SAR' });
     expect(m.subs.insert).not.toHaveBeenCalled();
   });

@@ -14,6 +14,13 @@ describe('pagePermission', () => {
     expect(pagePermission('/admin/roles')).toBe('roles.manage');
   });
 
+  it('the price versions page needs pricing.manage; the calculator stays on pricing.read', () => {
+    expect(pagePermission('/admin/price-lists')).toBe('pricing.manage');
+    expect(pagePermission('/admin/pricing')).toBe('pricing.read');
+    expect(adminRedirect(me('pricing.read'), '/admin/price-lists')).toBe('/admin/pricing');
+    expect(adminRedirect(me('pricing.manage'), '/admin/price-lists')).toBeNull();
+  });
+
   it('«التواصل» at /admin/communications needs what /admin/settings needs', () => {
     expect(pagePermission('/admin/communications')).toBe(pagePermission('/admin/settings/communications'));
     expect(pagePermission('/admin/communications')).toBe('settings.read');

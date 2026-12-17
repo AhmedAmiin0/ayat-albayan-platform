@@ -4,7 +4,7 @@ import type { QuoteOptions } from '../quote';
 /** What the staff member chooses for a list: no duration and no package, the list has them all. */
 export type PriceListOptions = Pick<
   QuoteOptions,
-  'country' | 'students' | 'discount' | 'rounding' | 'usdRate'
+  'table' | 'country' | 'students' | 'discount' | 'rounding' | 'usdRate'
 >;
 
 type SharedWithOffer =

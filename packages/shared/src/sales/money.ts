@@ -47,6 +47,8 @@ export const salesSubscriptionCreateSchema = z.strictObject({
   teacherId: z.uuid().optional(),
   /** The package price, not the quote's (the link's cap). */
   customPrice: moneyAmount.optional(),
+  /** The quote's afterDiscount the form showed: a newer price answers 409 price_changed. */
+  expectedPrice: moneyAmount.optional(),
   clientRequestId,
   phone: chatPhone,
 });

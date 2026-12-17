@@ -88,9 +88,9 @@ describe('system-role parity with the old @Roles table', () => {
     expect(WHO.filter((who) => who !== null && systemPermissionsOf(who).includes('inbox.lists'))).toEqual(['admin', 'sales']);
   });
 
-  it('pricing.read gates the pricing routes only, for admin and sales', () => {
+  it('pricing.read gates the pricing and price-version reads only, for admin and sales', () => {
     const gated = routes.filter((r) => permissionKeys(r).join('|') === 'pricing.read').map((r) => r.key).sort();
-    expect(gated).toEqual(['catalog', 'list', 'listPdf', 'quote'].map((h) => `PricingController.${h}`));
+    expect(gated).toEqual(['PriceListsController.studentPlan', 'PriceListsController.versions', ...['catalog', 'list', 'listPdf', 'quote'].map((h) => `PricingController.${h}`)]);
     expect(WHO.filter((who) => who !== null && systemPermissionsOf(who).includes('pricing.read'))).toEqual(['admin', 'sales']);
   });
 

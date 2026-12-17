@@ -1,4 +1,6 @@
+import { z } from 'zod';
 import type { Db } from '@/common/db/db.module';
+import type { ListPage, ObjectPage } from './object-store';
 
 // Supabase Storage lists one folder at a time (a folder is a row with no id); walk them all.
 
@@ -39,4 +41,32 @@ export async function listAll(api: BucketApi, prefix: string): Promise<string[]>
     folders.push(...got.folders);
   }
   return out;
+}
+
+/** A folder row has no id; a row without updated_at was written once, at created_at. */
+const rowSchema = z.object({
+  id: z.string().nullable(),
+  name: z.string(),
+  created_at: z.string().nullable(),
+  updated_at: z.string().nullable(),
+});
+type Row = z.infer<typeof rowSchema>;
+const offsetSchema = z.coerce.number().int().min(0);
+
+const listedIn = (folder: string) => (r: Row) => {
+  const modifiedAt = r.updated_at ?? r.created_at;
+  const listed = r.id !== null && modifiedAt !== null;
+  return listed ? [{ key: `${folder}/${r.name}`, modifiedAt }] : [];
+};
+
+/** One folder page by offset (the cursor is the next offset), by name so pages stay stable. */
+export async function listPageOf(api: BucketApi, input: ListPage): Promise<ObjectPage> {
+  const folder = input.prefix.replace(/\/+$/, '');
+  const offset = offsetSchema.parse(input.after ?? 0);
+  const sortBy = { column: 'name', order: 'asc' };
+  const { data, error } = await api.list(folder, { limit: input.limit, offset, sortBy });
+  if (error) throw fail('list', error);
+  const objects = z.array(rowSchema).parse(data).flatMap(listedIn(folder));
+  const next = data.length === input.limit ? String(offset + input.limit) : null;
+  return { objects, next };
 }

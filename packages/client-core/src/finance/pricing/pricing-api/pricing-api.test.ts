@@ -1,9 +1,16 @@
-import { quote } from '@ab/money';
+import { quote, PRICE_TABLE_V1 } from '@ab/money';
 import { describe, expect, it, vi } from 'vitest';
 import { ApiError, callWith } from '../../../core/http';
 import { pricingCalls } from './pricing-api';
 
-const sar = quote({ tier: 'standard', duration: 45, country: 'SA', students: 1, discount: 0 });
+const sar = quote({
+  table: PRICE_TABLE_V1,
+  tier: 'standard',
+  duration: 45,
+  country: 'SA',
+  students: 1,
+  discount: 0,
+});
 
 const clientAnswering = (answer: unknown) => {
   const request = vi.fn(async () => answer);

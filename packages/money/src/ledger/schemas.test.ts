@@ -62,6 +62,15 @@ describe('subscriptionCreateSchema (R-SUB-01: priced from the catalog, never typ
     }
   });
 
+  it('expectedPrice: the quote the form showed, optional, a positive amount (docs/71 Part 4)', () => {
+    const pricing = { tier: 'standard' } as const;
+    const parse = (extra: object) =>
+      subscriptionCreateSchema.safeParse({ ...base, pricing, ...extra });
+    expect(parse({ expectedPrice: 180 }).data?.expectedPrice).toBe(180);
+    expect(parse({}).data).not.toHaveProperty('expectedPrice');
+    expect(parse({ expectedPrice: 0 }).success).toBe(false);
+  });
+
   it('update: dates and notes only; no pause flag (the course pause, docs/11 §7b)', () => {
     expect(subscriptionUpdateSchema.parse({ paused: true })).toEqual({});
     expect(subscriptionUpdateSchema.parse({ renewsOn: null })).toEqual({ renewsOn: null });

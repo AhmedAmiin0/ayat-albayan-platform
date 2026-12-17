@@ -22,10 +22,21 @@ describe('parseDomainEvent', () => {
     });
   });
 
+  it('reads a published price list with its id only', () => {
+    const payload = { price_list_id: PROBE };
+    const parsed = parseDomainEvent(row({ kind: 'pricing.price_list_published', payload }));
+    expect(parsed.ok && parsed.event.kind).toBe('pricing.price_list_published');
+    const extra = row({ kind: 'pricing.price_list_published', payload: { ...payload, data: {} } });
+    expect(parseDomainEvent(extra).ok).toBe(false);
+  });
+
   it.each([
     ['an unknown kind', row({ kind: 'lesson.nope' })],
     ['a payload of the wrong shape', row({ payload: { probe_id: 'not-a-uuid' } })],
-    ['a payload with personal data beside the ids', row({ payload: { probe_id: PROBE, name: 'x' } })],
+    [
+      'a payload with personal data beside the ids',
+      row({ payload: { probe_id: PROBE, name: 'x' } }),
+    ],
     ['an id that is not a uuid', row({ id: '42' })],
     ['an instant without an offset', row({ occurred_at: '2026-11-23T08:00:00' })],
     ['not an object', 'events.probe'],
@@ -44,5 +55,6 @@ describe('parseDomainEvent', () => {
 describe('EVENT_KINDS', () => {
   it('lists every catalogued kind once', () => {
     expect(new Set(EVENT_KINDS).size).toBe(EVENT_KINDS.length);
+    expect(EVENT_KINDS).toContain('pricing.price_list_published');
   });
 });

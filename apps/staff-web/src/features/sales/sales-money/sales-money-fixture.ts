@@ -4,7 +4,7 @@ import type {
   SalesPaymentView,
   SalesQuoteView,
 } from '@ab/shared';
-import { DEFAULT_RENEWAL_PRICING, quote } from '@ab/money';
+import { DEFAULT_RENEWAL_PRICING, PRICE_TABLE_V1, quote } from '@ab/money';
 
 // Test rows shaped like the sales money endpoints (docs/16). Not imported by app code.
 
@@ -27,7 +27,14 @@ export function student(patch: Partial<SalesFamilyStudent> = {}): SalesFamilyStu
 }
 
 export const SALES_QUOTE: SalesQuoteView = (() => {
-  const q = quote({ tier: 'standard', duration: 45, country: 'SA', students: 1, discount: 0 });
+  const q = quote({
+    tier: 'standard',
+    duration: 45,
+    country: 'SA',
+    students: 1,
+    discount: 0,
+    table: PRICE_TABLE_V1,
+  });
   return {
     package: q.package,
     lessons: q.lessons,

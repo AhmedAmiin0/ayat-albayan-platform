@@ -40,6 +40,13 @@ export const ADMIN_NAV_GROUPS = [
       permission: 'pricing.read',
     },
     {
+      key: 'priceLists',
+      to: '/admin/price-lists',
+      label: t.priceVersions.nav,
+      icon: 'copy',
+      permission: 'pricing.manage',
+    },
+    {
       key: 'settings',
       to: '/admin/settings',
       label: t.settings.title,

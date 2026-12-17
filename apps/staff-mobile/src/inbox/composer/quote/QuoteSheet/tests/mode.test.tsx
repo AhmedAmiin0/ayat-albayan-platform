@@ -1,4 +1,4 @@
-import { offerText, priceList, priceListText } from '@ab/money';
+import { offerText, priceList, priceListText, PRICE_TABLE_V1 } from '@ab/money';
 import ar from '@ab/shared/i18n/ar.json';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { currencyName, t } from '@ab/mobile-kit';
@@ -13,7 +13,10 @@ jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   call: (request: unknown) => mockApi.call(request),
 }));
 
-const LIST = { ...priceList({ country: 'SA', students: 1, discount: 0 }), fx: null };
+const LIST = {
+  ...priceList({ table: PRICE_TABLE_V1, country: 'SA', students: 1, discount: 0 }),
+  fx: null,
+};
 const LIST_TEXT = priceListText(LIST, ar.pricing);
 const OFFER = offerText(bulkSa, ar.pricing);
 const p = t.pricing;

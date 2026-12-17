@@ -1438,16 +1438,6 @@
       "count": 2
     }
   },
-  "src/modules/finance/pricing/pricing.module.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/modules/finance/pricing/pricing.service.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/modules/finance/receivables/receivables.module.ts": {
     "ab/module-boundaries": {
       "count": 1

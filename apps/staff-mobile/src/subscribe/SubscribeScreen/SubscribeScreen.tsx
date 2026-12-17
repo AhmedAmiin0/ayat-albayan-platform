@@ -27,6 +27,7 @@ import { formFrom, type FormPrefill } from '@/subscribe/form-prefill';
 import { pricingOf, startDays, subscribeErrorText } from '@/subscribe/subscribe-form';
 import { PriceSection, SavedPanel, StartDayField, StudentPills } from '@/subscribe/SubscribeParts';
 import { useCreateSubscription, useSubscriptionQuote } from '@/subscribe/use-subscribe';
+import { expectedPriceOf } from '@/subscribe/price-changed';
 import { usePastUsedBefore } from '@/subscribe/UsedBeforeField';
 import type { StudentProfileView, StudentRef } from '@ab/shared';
 
@@ -122,7 +123,10 @@ export function SubscribeScreen() {
             busy={save.isPending}
             disabled={!priced || !custom.ok}
             onPress={() =>
-              save.mutate({ studentId, pricing, startsOn, ...used.body, ...custom.body })
+              save.mutate({
+                ...{ studentId, pricing, startsOn, ...used.body, ...custom.body },
+                ...expectedPriceOf(quote.data),
+              })
             }
           />
         )}

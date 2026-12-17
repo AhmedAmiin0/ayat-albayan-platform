@@ -164,11 +164,13 @@ GET /portal/students/:id/recordings access=self.portal guards=- code=- PortalAss
 GET /portal/students/:id/reports access=self.portal guards=- code=- PortalRecordsController.reportList
 GET /presence/me access=signed-in guards=- code=- PresenceController.me
 GET /presence/staff access=users.read guards=- code=- PresenceController.staff
+GET /price-lists access=pricing.read guards=- code=- PriceListsController.versions
 GET /pricing/catalog access=pricing.read guards=- code=- PricingController.catalog
 GET /pricing/list access=pricing.read guards=- code=- PricingController.list
 GET /pricing/quote access=pricing.read guards=- code=- PricingController.quote
 GET /public/feedback/:token access=public guards=- code=- FeedbackPublicController.form
 GET /public/meetings/:token access=public guards=- code=- InternalMeetingsPublicController.view
+GET /public/pricing access=public guards=- code=- PublicPricingController.current
 GET /public/report-pages/:publicId access=public guards=ReportPublicLimit code=- ReportPublicController.view
 GET /public/report-pages/:publicId/access access=public guards=ReportPublicLimit code=- ReportPublicController.access
 GET /public/short-links/:code access=public guards=GateLimit code=- GatePublicController.view
@@ -251,6 +253,7 @@ GET /students/:id/lessons access=students.read guards=- code=- StudentLessonsCon
 GET /students/:id/recorded-lesson-ids access=recordings.read guards=- code=- StudentRecordingsController.recordedLessonIds
 GET /students/:id/recordings access=recordings.read guards=- code=- StudentRecordingsController.list
 GET /students/:id/reports access=reports.read guards=- code=- ReportEntryController.student
+GET /students/:studentId/price-plan access=pricing.read guards=- code=- PriceListsController.studentPlan
 GET /students/status-counts access=students.read guards=- code=- StudentsController.statusCounts
 GET /students/teacher-options access=students.read guards=- code=- StudentsController.teacherOptions
 GET /subscriptions access=subscriptions.read guards=- code=- SubscriptionsController.list
@@ -473,6 +476,7 @@ POST /portal/students/:id/lessons/:lessonId/withdraw access=self.portal guards=-
 POST /portal/students/:id/meetings/:meetingId/join access=self.portal guards=- code=200 PortalMeetingsController.join
 POST /portal/students/:id/recordings/:recordingId/url access=self.portal guards=- code=200 PortalRecordsController.recordingUrl
 POST /portal/students/:id/reports/:reportId/url access=self.portal guards=- code=200 PortalRecordsController.reportUrl
+POST /price-lists access=pricing.manage guards=- code=- PriceListsController.publish
 POST /pricing/list-pdf access=pricing.read guards=- code=201 PricingController.listPdf
 POST /public/feedback/:token access=public guards=- code=200 FeedbackPublicController.submit
 POST /public/join/:linkToken access=public guards=- code=200 ClassroomPublicController.join
@@ -613,6 +617,7 @@ PUT /sales/booking/course/draft access=self.sales_money guards=- code=- SalesCou
 PUT /sales/students/:id/channel/seat access=self.sales guards=- code=- SalesChannelController.takeSeat
 PUT /settings/integrations access=settings.write guards=- code=- IntegrationConfigController.put
 PUT /settings/integrations/secrets/:key access=settings.write guards=- code=- IntegrationConfigController.putSecret
+PUT /students/:studentId/price-plan access=pricing.manage guards=- code=- PriceListsController.changePlan
 PUT /teachers/:id/availability access=availability.write guards=OwnTeacherGuard code=- AvailabilityController.replaceGrid
 PUT /teachers/:id/avatar access=teachers.write guards=- code=- StaffPhotoController.teacherSet
 PUT /teachers/:id/time-off/:timeOffId access=availability.write guards=OwnTeacherGuard code=- AvailabilityController.editTimeOff

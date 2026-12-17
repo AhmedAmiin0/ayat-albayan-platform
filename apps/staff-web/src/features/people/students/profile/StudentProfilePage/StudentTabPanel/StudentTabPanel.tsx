@@ -3,6 +3,7 @@ import { EntityActivity } from '@/features/reporting/activity';
 import { BroughtByField } from '@/features/people/assistants';
 import { AssistantsManager, StudentJoinLink } from '@/features/teaching/classroom';
 import { BalanceCard } from '@/features/finance/subscriptions';
+import { PricePlanSection } from '@/features/finance/price-versions';
 import { StudentInvoices } from '@/features/people/students/profile/StudentInvoices';
 import { StudentPayments } from '@/features/people/students/profile/StudentPayments';
 import { StudentProfileForm } from '@/features/people/students/profile/StudentProfileForm';
@@ -27,6 +28,7 @@ const PANELS: Readonly<Record<StudentTab, (p: StudentTabPanelProps) => ReactNode
   ),
   payments: ({ student }) => (
     <>
+      <PricePlanSection studentId={student.id} />
       <StudentPayments studentId={student.id} />
       <StudentInvoices studentId={student.id} />
     </>

@@ -3,14 +3,16 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./testing": "./src/testing/index.ts"
   },
   "scripts": {
     "build": "tsgo --noEmit",
     "dev": "tsgo --noEmit --watch",
     "typecheck": "tsgo --noEmit",
     "test": "vitest run",
-    "mutate": "stryker run"
+    "mutate": "stryker run",
+    "mutation": "stryker run"
   },
   "devDependencies": {
     "@ab/config": "workspace:*",

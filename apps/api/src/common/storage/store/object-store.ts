@@ -51,6 +51,27 @@ export interface SignedPut {
   signedUrl: string;
 }
 
+/** A bounded read of one folder; `after` is the cursor the previous page returned. */
+export interface ListPage {
+  bucket: Bucket;
+  /** A folder path ending in «/». */
+  prefix: string;
+  limit: number;
+  after: string | null;
+}
+
+export interface ListedObject {
+  key: string;
+  /** ISO instant of its last write. */
+  modifiedAt: string;
+}
+
+/** `next` is null on the last page. */
+export interface ObjectPage {
+  objects: ListedObject[];
+  next: string | null;
+}
+
 export interface ObjectStore {
   /** Writes (overwrites) an object; throws when the store refused it. */
   put(o: PutObject): Promise<void>;
@@ -65,6 +86,8 @@ export interface ObjectStore {
   remove(input: { bucket: Bucket; keys: readonly string[] }): Promise<void>;
   /** Every key under a prefix (recursive). */
   list(input: { bucket: Bucket; prefix: string }): Promise<string[]>;
+  /** One page of the objects directly under a folder (its sub-folders are left out). */
+  listPage(input: ListPage): Promise<ObjectPage>;
   /** Server-side copy inside this store. */
   copy(input: { from: ObjectKey; to: ObjectKey }): Promise<void>;
   signedGet(o: SignedGet): Promise<string>;

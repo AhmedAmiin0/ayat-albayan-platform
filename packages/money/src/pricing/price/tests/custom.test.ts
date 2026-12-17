@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { PRICE_TABLE_V1 } from '../../price-table';
 import { customBase, priceIn, starterRateBase } from '../price';
 
 // docs/08 §3: n lessons at starter's rate (base/8) below 28, bulk's (base/28) from 28 up.
@@ -21,16 +22,22 @@ describe('custom lesson count (docs/08 §3)', () => {
       ]),
     ),
   )('$n lessons × $d min in $country = $expected', ({ n, d, country, expected }) => {
-    expect(priceIn({ base: customBase(n, d), country })).toBe(expected);
+    expect(priceIn({ base: customBase(PRICE_TABLE_V1, n, d), country })).toBe(expected);
   });
 
   it('28 custom lessons cost the same as the bulk package', () => {
-    expect(DURATIONS.map((d) => customBase(28, d))).toEqual([275, 385, expect.closeTo(495)]);
+    expect(DURATIONS.map((d) => customBase(PRICE_TABLE_V1, 28, d))).toEqual([
+      275,
+      385,
+      expect.closeTo(495),
+    ]);
   });
 
   it('starter-rate reference for 28 lessons («بدلاً من»): 315 / 420 / 560 SAR', () => {
-    expect(DURATIONS.map((d) => priceIn({ base: starterRateBase(28, d), country: 'SA' }))).toEqual([
-      315, 420, 560,
-    ]);
+    expect(
+      DURATIONS.map((d) =>
+        priceIn({ base: starterRateBase(PRICE_TABLE_V1, 28, d), country: 'SA' }),
+      ),
+    ).toEqual([315, 420, 560]);
   });
 });

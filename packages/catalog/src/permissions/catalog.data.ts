@@ -53,6 +53,8 @@ export const PERMISSION_ROWS = [
   { key: 'courses.reschedule', area: 'schedule', grants: ['sales'] },
   // Price calculator routes: sales by default (migration 760).
   { key: 'pricing.read', area: 'schedule', grants: ['sales'] },
+  // Publishing a price version and moving a student to another one (docs/71 Part 4): admin only.
+  { key: 'pricing.manage', area: 'finance', grants: [] },
   { key: 'tasks.manage', area: 'schedule', grants: [] },
   { key: 'classroom.join', area: 'classroom', grants: TAS },
   { key: 'classroom.kick', area: 'classroom', grants: TAS },

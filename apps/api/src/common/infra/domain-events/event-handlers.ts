@@ -1,5 +1,11 @@
 import type { EventKind, EventOf } from '@ab/shared';
-import type { EventHandler, EventHandlers, EventListener } from './event-handlers.types';
+import type {
+  EventHandler,
+  EventHandlerDeps,
+  EventHandlers,
+  EventListener,
+} from './event-handlers.types';
+import type { EventListeners } from './event-listeners';
 
 /** Runs every registered listener of `kind` one after the other; none is a no-op. */
 const fanOut =
@@ -15,6 +21,7 @@ const fanOut =
  * fans out to the listeners the feature modules registered, read at delivery time.
  */
 export const handlersOf = (listeners: readonly EventListener[]): EventHandlers => ({
+  'pricing.price_list_published': fanOut('pricing.price_list_published', listeners),
   'events.probe': fanOut('events.probe', listeners),
   'reschedule_request.created': fanOut('reschedule_request.created', listeners),
   'reschedule_request.answered': fanOut('reschedule_request.answered', listeners),
@@ -25,7 +32,15 @@ export const handlersOf = (listeners: readonly EventListener[]): EventHandlers =
   'meeting_invite.created': fanOut('meeting_invite.created', listeners),
 });
 
-export const EVENT_HANDLER_MAP: EventHandlers = handlersOf([]);
+export function eventHandlerMap(listeners: EventListeners, { prices }: EventHandlerDeps): EventHandlers {
+  listeners.register({
+    'pricing.price_list_published': () => {
+      prices.reset();
+      return Promise.resolve();
+    },
+  });
+  return listeners.handlers();
+}
 
 export function runHandler<K extends EventKind>(
   handlers: EventHandlers,

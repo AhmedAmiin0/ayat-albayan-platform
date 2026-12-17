@@ -1,5 +1,5 @@
 import { priceListKeys } from '@ab/client-core';
-import { priceList, priceListText } from '@ab/money';
+import { priceList, priceListText, PRICE_TABLE_V1 } from '@ab/money';
 import ar from '@ab/shared/i18n/ar.json';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
@@ -16,7 +16,7 @@ jest.mock('@ab/mobile-kit/lib/http/api', () => ({
 }));
 
 const listOf = (discount: number) => ({
-  ...priceList({ country: 'SA', students: 1, discount }),
+  ...priceList({ table: PRICE_TABLE_V1, country: 'SA', students: 1, discount }),
   fx: null,
 });
 const TEXT = priceListText(listOf(0), ar.pricing);

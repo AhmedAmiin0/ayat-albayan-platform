@@ -1,12 +1,12 @@
 import { LOCALE_STORAGE_KEY } from '@ab/core';
-import { offerText, quote } from '@ab/money';
+import { offerText, quote, PRICE_TABLE_V1 } from '@ab/money';
 import en from '@ab/shared/i18n/en.json' with { type: 'json' };
 import type { Page } from '@playwright/test';
 import { ar, expect, test } from '../../support/core/fixtures';
 
 // docs/08 §3: the offer text is Arabic even in an English UI; KWD needs no FX rate.
 
-const KW = quote({ tier: 'standard', duration: 45, country: 'KW', students: 1, discount: 0 });
+const KW = quote({ table: PRICE_TABLE_V1, tier: 'standard', duration: 45, country: 'KW', students: 1, discount: 0 });
 const EXPECTED = offerText(KW, ar.pricing);
 
 async function pick(page: Page, step: string, option: string): Promise<void> {

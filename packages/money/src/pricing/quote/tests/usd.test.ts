@@ -1,3 +1,4 @@
+import { PRICE_TABLE_V1 } from '../../price-table';
 import { describe, expect, it } from 'vitest';
 import { SAR_PER_USD_PEG } from '../../currency';
 import { quote, type QuoteOptions } from '../quote';
@@ -18,7 +19,7 @@ describe('quote in USD (docs/08 §1, §4)', () => {
     { tier: 'standard', duration: 45, usdRate: 0.266667, price: 48 },
     { tier: 'bulk', duration: 45, usdRate: 0.266667, price: 103 },
   ] as const)('$tier $duration min at $usdRate = $$price', ({ tier, duration, usdRate, price }) => {
-    const q = quote({ ...base, tier, duration, country: 'EG', usdRate });
+    const q = quote({ table: PRICE_TABLE_V1, ...base, tier, duration, country: 'EG', usdRate });
     expect([q.currency, q.country, q.price]).toEqual(['USD', null, price]);
   });
 
@@ -27,25 +28,48 @@ describe('quote in USD (docs/08 §1, §4)', () => {
     { duration: 90, usdRate: 0.25, price: 37 },
     { duration: 90, usdRate: 0.266667, price: 39 },
   ] as const)('weekly $duration min at $usdRate = $$price', ({ duration, usdRate, price }) => {
-    const q = quote({ ...base, tier: 'weekly', duration, country: 'EG', usdRate });
+    const q = quote({
+      table: PRICE_TABLE_V1,
+      ...base,
+      tier: 'weekly',
+      duration,
+      country: 'EG',
+      usdRate,
+    });
     expect(q.price).toBe(price);
   });
 
   it('unknown and missing countries are USD too', () => {
     for (const country of [null, undefined, '', 'GB', 'Oman']) {
-      expect(quote({ ...base, tier: 'starter', country, usdRate: 0.25 }).currency).toBe('USD');
+      expect(
+        quote({ table: PRICE_TABLE_V1, ...base, tier: 'starter', country, usdRate: 0.25 }).currency,
+      ).toBe('USD');
     }
   });
 
   it('featured savings and custom counts convert the same way', () => {
-    const bulk = quote({ ...base, tier: 'bulk', country: 'US', usdRate: 0.25 });
+    const bulk = quote({
+      table: PRICE_TABLE_V1,
+      ...base,
+      tier: 'bulk',
+      country: 'US',
+      usdRate: 0.25,
+    });
     expect([bulk.price, bulk.insteadOf, bulk.savingsPct]).toEqual([97, 105, 8]);
-    const custom = quote({ ...base, count: 60, duration: 60, country: 'US', usdRate: 0.25 });
+    const custom = quote({
+      table: PRICE_TABLE_V1,
+      ...base,
+      count: 60,
+      duration: 60,
+      country: 'US',
+      usdRate: 0.25,
+    });
     expect(custom.price).toBe(266);
   });
 
   it('students and discount apply to the USD price', () => {
     const q = quote({
+      table: PRICE_TABLE_V1,
       ...base,
       tier: 'premium',
       country: 'EG',
@@ -57,6 +81,8 @@ describe('quote in USD (docs/08 §1, §4)', () => {
   });
 
   it('throws without a rate', () => {
-    expect(() => quote({ ...base, tier: 'starter', country: 'EG' })).toThrow(/usdRate/);
+    expect(() => quote({ table: PRICE_TABLE_V1, ...base, tier: 'starter', country: 'EG' })).toThrow(
+      /usdRate/,
+    );
   });
 });
