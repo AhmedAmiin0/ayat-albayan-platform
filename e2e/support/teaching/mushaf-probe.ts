@@ -100,12 +100,6 @@ export const sentPackets = (page: Page): Promise<z.infer<typeof packet>[]> =>
 export const replayPacket = (page: Page, raw: string): Promise<boolean> =>
   inPage(page, `replay(${arg(raw)})`, z.boolean());
 
-const resource = z.object({ name: z.string(), end: z.number() });
-
-/** Resource Timing of every mushaf file `page` fetched: URL and epoch time of its last byte. */
-export const mushafResources = (page: Page): Promise<z.infer<typeof resource>[]> =>
-  inPage(page, 'resources()', z.array(resource));
-
 /** Durations (ms) of the performance measures named `name` that the page recorded. */
 export const measures = (page: Page, name: string): Promise<number[]> =>
   inPage(page, `measures(${arg(name)})`, z.array(z.number()));

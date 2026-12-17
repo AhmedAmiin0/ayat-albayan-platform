@@ -2,9 +2,9 @@ import { firstPageOfSurah } from '@ab/shared/mushaf';
 import type { Browser, Page } from '@playwright/test';
 import { ar, expect } from '../core/fixtures';
 import { expectConnected } from './classroom-live';
-import { mushaf, SEL, stagePage } from './mushaf';
+import { expectStageReady, mushaf, SEL, stagePage } from './mushaf';
 import { throttle4g } from './mushaf-net';
-import { measures, mushafResources, pageArrival, pageNow, tapAt } from './mushaf-probe';
+import { measures, pageArrival, pageNow, tapAt } from './mushaf-probe';
 import { closeAll, openStudent } from './mushaf-room';
 
 // Timed series of the loading budgets (docs/73 «Performance tests»).
@@ -54,23 +54,27 @@ export async function jumpTo(pair: { teacher: Page; student: Page }, surah: numb
 }
 
 /**
- * Render time of each jump to a page never opened: the UI's own `mushaf-render` measures when it
- * records one per jump, else the page file's last byte (Resource Timing) to the page drawn.
+ * Render time of each page the teacher opens alone in a shared room: the UI's own `mushaf-render`
+ * measure. One client per runner, as in a lesson where each side has its own device; with the
+ * student's tab rendering the same page at the same moment, a sample also timed the other tab.
  */
-export async function renderTimes(
-  pair: { teacher: Page; student: Page },
+export async function soloRenderTimes(
+  teacher: Page,
   surahs: readonly number[],
 ): Promise<{ samples: number[]; note: string }> {
-  const fallback: number[] = [];
+  const ui = mushaf(teacher);
+  await ui.share.click();
+  await expectStageReady(teacher);
+  const before = (await measures(teacher, RENDER_MEASURE)).length;
   for (const surah of surahs) {
-    const { since, pageNo, drawn } = await jumpTo(pair, surah);
-    const files = await mushafResources(pair.student);
-    const file = files.findLast((r) => r.name.endsWith(`/${pageNo}.json`));
-    fallback.push(drawn - (file?.end ?? since));
+    await ui.surah.selectOption(String(surah));
+    await expectStageReady(teacher, firstPageOfSurah(surah));
   }
-  const own = await measures(pair.student, RENDER_MEASURE);
-  const fromUi = own.length >= surahs.length;
-  return fromUi
-    ? { samples: own, note: `the UI measure ${RENDER_MEASURE}` }
-    : { samples: fallback, note: 'page file last byte to page drawn' };
+  const all = () => measures(teacher, RENDER_MEASURE);
+  await expect
+    .poll(async () => (await all()).length)
+    .toBeGreaterThanOrEqual(before + surahs.length);
+  await ui.share.click();
+  await expect(ui.share).toHaveAttribute('aria-pressed', 'false');
+  return { samples: (await all()).slice(before), note: `the UI measure ${RENDER_MEASURE}, alone` };
 }

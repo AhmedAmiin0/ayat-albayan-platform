@@ -19,11 +19,11 @@ import {
   seedLiveLesson,
   shareMushaf,
 } from '../../support/teaching/mushaf-room';
-import { coldFirstPage, renderTimes } from '../../support/teaching/mushaf-samples-load';
+import { coldFirstPage, jumpTo, soloRenderTimes } from '../../support/teaching/mushaf-samples-load';
 
 // docs/73 «Performance tests», loading part: the first page cold on throttled 4G (3 fresh
-// contexts), page render (10 jumps to pages never opened), page files ≤ 8 KB gzip, the font
-// ≤ 200 KB under a content-hash path, and the caching, each check proving one thing:
+// contexts), page render (34 pages never opened, on the teacher alone), page files ≤ 8 KB gzip,
+// the font ≤ 200 KB under a content-hash path, and the caching, each check proving one thing:
 // - cache-header-*: the server (vite preview here, with the production hosts' rule) answers a page
 //   file and the font with Cache-Control immutable, max-age a year;
 // - near-revisit-requests: back on a page within ±1 of the open one, the browser makes no request
@@ -55,13 +55,14 @@ test.describe('shared page performance: loading and files', () => {
     const link = await guestLink(lessonId);
     const teacher = await openTeacher(browser, lessonId);
     const cold = await coldFirstPage(browser, { teacher, link, runs: COLD_RUNS });
+    const render = await soloRenderTimes(teacher, JUMPS);
 
     const student = await openStudent(browser, { link, name: 'طالبة العرض' });
     const headers = cacheHeaders(student);
     const loads = await watchMushafLoads(student);
     await shareMushaf(teacher, [student]);
     const pair = { teacher, student };
-    const render = await renderTimes(pair, JUMPS);
+    for (const surah of [FIRST_JUMP, LAST_JUMP]) await jumpTo(pair, surah);
     const surahs = { nearSurah: LAST_JUMP, farSurah: FIRST_JUMP };
     const cache = await revisits(pair, { loads, headers, ...surahs });
     const pages = largestPageGz();
