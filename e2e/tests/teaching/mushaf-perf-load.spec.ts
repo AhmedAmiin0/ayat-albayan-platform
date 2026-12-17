@@ -34,13 +34,17 @@ import { coldFirstPage, renderTimes } from '../../support/teaching/mushaf-sample
 const COLD_RUNS = 3;
 const FIRST_JUMP = 10;
 const LAST_JUMP = 110;
-const JUMPS = [FIRST_JUMP, 18, 26, 36, 50, 60, 70, 80, 95, LAST_JUMP];
+// Over thirty page renders, so the p95 is a percentile and not the single slowest sample.
+const STEPS = 33;
+const JUMPS = [...Array.from({ length: STEPS }, (_, i) => FIRST_JUMP + 3 * i), LAST_JUMP];
 /** A missing file is a missed budget. */
 const NO_FILE = Number.MAX_SAFE_INTEGER;
 
 test.use({ launchOptions: { args: MEDIA_FLAGS } });
 
 test.describe('shared page performance: loading and files', () => {
+  // A retry would overwrite a missed budget with a lucky sample, so a miss fails at once.
+  test.describe.configure({ retries: 0 });
   test.skip(!LIVE, 'needs a LiveKit server (LIVEKIT_URL)');
   test.beforeEach(() => setMushafEnabled(true));
   test.afterEach(() => setMushafEnabled(false));

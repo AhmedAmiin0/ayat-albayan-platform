@@ -1,5 +1,5 @@
 import { renderHook } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useRenderMeasure } from '@ab/web-kit/classroom/room/mushaf/stage/use-render-measure';
 
 function frames() {
@@ -20,16 +20,21 @@ function frames() {
 }
 
 describe('the page render measure', () => {
-  afterEach(() => vi.restoreAllMocks());
+  beforeEach(() => vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] }));
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
 
-  it('ends after the frame that paints the page, not at commit', () => {
+  it('ends in a task right after the painting frame, not at commit or a frame later', () => {
     const measure = vi.spyOn(performance, 'measure');
     const { next } = frames();
     renderHook(() => useRenderMeasure());
     expect(measure).not.toHaveBeenCalled();
-    next();
     expect(measure).not.toHaveBeenCalled();
     next();
+    expect(measure).not.toHaveBeenCalled();
+    vi.runAllTimers();
     expect(measure).toHaveBeenCalledOnce();
     expect(measure.mock.calls[0]?.[0]).toBe('mushaf-render');
   });
@@ -38,9 +43,9 @@ describe('the page render measure', () => {
     const measure = vi.spyOn(performance, 'measure');
     const { next } = frames();
     const { unmount } = renderHook(() => useRenderMeasure());
+    next();
     unmount();
-    next();
-    next();
+    vi.runAllTimers();
     expect(measure).not.toHaveBeenCalled();
   });
 });
