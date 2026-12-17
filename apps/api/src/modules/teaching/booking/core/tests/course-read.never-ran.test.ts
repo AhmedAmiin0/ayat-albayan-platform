@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { bookedCourse, type CourseRuleRow } from '@/modules/teaching/booking/core/course-read';
 
 // An 8-lesson Sun + Tue course booked from Sun 7 Feb 2027, moved to start Sun 20 Dec 2026 with a
-// new teacher at 13:00: the old rules never ran and are stored ended on 7 Feb, after the new end.
+// new teacher at 13:00: the old rules never ran and end the day before they start (6 Feb).
 
 const NOW = new Date('2026-12-17T09:00:00Z');
 const rule = (o: Partial<CourseRuleRow>): CourseRuleRow => ({
@@ -14,7 +14,7 @@ const rule = (o: Partial<CourseRuleRow>): CourseRuleRow => ({
   tz: 'Asia/Riyadh',
   byday: [0],
   starts_on: '2027-02-07',
-  ends_on: '2027-02-07',
+  ends_on: '2027-02-06',
   status: 'ended',
   first_rule_id: null,
   sub: { package: '8', lessons_total: 8 },
@@ -22,24 +22,33 @@ const rule = (o: Partial<CourseRuleRow>): CourseRuleRow => ({
   ...o,
 });
 const moved = { teacher_id: 't2', start_time_local: '13:00:00', status: 'active' as const };
-const RULES = [
+const span = { starts_on: '2026-12-20', ends_on: '2027-01-12' };
+const newRules = (o: Partial<CourseRuleRow> = {}) => [
+  rule({ ...moved, ...span, id: 'newSun', ...o }),
+  rule({ ...moved, ...span, id: 'newTue', byday: [2], ...o }),
+];
+const OLD = [
   rule({}),
   rule({ id: 'oldTue', byday: [2], start_time_local: '19:30:00', first_rule_id: 'oldSun' }),
-  rule({ ...moved, id: 'newSun', starts_on: '2026-12-20', ends_on: '2027-01-12' }),
-  rule({ ...moved, id: 'newTue', byday: [2], starts_on: '2026-12-20', ends_on: '2027-01-12' }),
 ];
+const MOVED = {
+  teacherId: 't2',
+  startsOn: '2026-12-20',
+  endsOn: '2027-01-12',
+  days: [
+    { weekday: 0, startTimeLocal: '13:00' },
+    { weekday: 2, startTimeLocal: '13:00' },
+  ],
+};
 
-describe('bookedCourse — rules that never ran do not decide the course', () => {
-  it('the live rules give the end, the days and the teacher', () => {
-    expect(bookedCourse(RULES, NOW)).toMatchObject({
-      teacherId: 't2',
-      startsOn: '2026-12-20',
-      endsOn: '2027-01-12',
-      days: [
-        { weekday: 0, startTimeLocal: '13:00' },
-        { weekday: 2, startTimeLocal: '13:00' },
-      ],
-    });
+describe('bookedCourse — rules that never ran hold no day and never decide the course', () => {
+  it('the new rules give the end, the days and the teacher', () => {
+    expect(bookedCourse([...OLD, ...newRules()], NOW)).toMatchObject(MOVED);
+  });
+
+  it('still so once the new rules end too (the daily job, a stop): status does not decide', () => {
+    const ended = newRules({ status: 'ended' });
+    expect(bookedCourse([...OLD, ...ended], NOW)).toMatchObject(MOVED);
   });
 
   it('a finished or stopped course (every rule ended) reads its latest rules', () => {
@@ -53,8 +62,15 @@ describe('bookedCourse — rules that never ran do not decide the course', () =>
     });
   });
 
-  it('an open-ended live rule beside ended capped ones still leaves a course', () => {
+  it('an old rule ended on its own first day (before the fix, no backfill) still holds it', () => {
     const open = rule({ ...moved, id: 'open', starts_on: '2026-12-20', ends_on: null });
-    expect(bookedCourse([rule({}), open], NOW)?.endsOn).toBe('2027-02-07');
+    const legacy = rule({ ends_on: '2027-02-07' });
+    expect(bookedCourse([legacy, open], NOW)?.endsOn).toBe('2027-02-07');
+  });
+
+  it('no capped rule holding a day (only never-ran or open-ended rules): no course', () => {
+    const open = rule({ ...moved, id: 'open', starts_on: '2026-12-20', ends_on: null });
+    expect(bookedCourse([...OLD, open], NOW)).toBeNull();
+    expect(bookedCourse(OLD, NOW)).toBeNull();
   });
 });

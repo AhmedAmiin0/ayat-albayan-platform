@@ -15,10 +15,12 @@ import { HttpStatus } from '@nestjs/common';
 export type CourseRule = { starts_on: string; ends_on: string | null; package: PackageSize | null };
 
 /**
- * A weekly course: not a trial and not a one-day rule (a makeup or an instant lesson ends the day
- * it starts). An imported rule may have no package: it still counts.
+ * A weekly course: not a trial and more than one day (a makeup or an instant lesson ends the day
+ * it starts; a rule ended before its first day holds none, migration 20261219000300).
+ * An imported rule may have no package: it still counts.
  */
-export const isCourseRule = (r: CourseRule): boolean => r.package !== 'trial' && r.starts_on !== r.ends_on;
+export const isCourseRule = (r: CourseRule): boolean =>
+  r.package !== 'trial' && (r.ends_on === null || r.ends_on > r.starts_on);
 
 export type CourseFacts = {
   req: Pick<BookingRequest, 'durationMin' | 'startsOn' | 'byday'>;

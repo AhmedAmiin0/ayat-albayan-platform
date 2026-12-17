@@ -1,4 +1,3 @@
-import { SCHEDULE_RULE_STATUSES } from '@ab/catalog';
 import type { Tables } from '@ab/db';
 import type { BalanceView } from '@ab/money';
 import { Inject, Injectable } from '@nestjs/common';
@@ -63,12 +62,12 @@ export class BalanceRepo {
     return data.map(toBalance).filter((r) => r !== null);
   }
 
-  /** The last day of each package's course (the latest ends_on of its deciding rules). */
+  /** The last day of each package's course (the latest ends_on of its rules that hold a day). */
   async courseEnds(ids: readonly string[]): Promise<Map<string, string>> {
     const data = await readChunked(ids, (chunk) =>
       this.db
         .from('schedule_rules')
-        .select('subscription_id, ends_on, status')
+        .select('subscription_id, starts_on, ends_on')
         .in('subscription_id', chunk)
         .not('ends_on', 'is', null),
     );
@@ -79,12 +78,13 @@ export class BalanceRepo {
 /** A capped course rule; rows without a package or an end day are not a course's end. */
 const ruleEnd = z.object({
   subscription_id: z.string().min(1),
+  starts_on: z.iso.date(),
   ends_on: z.iso.date(),
-  status: z.enum(SCHEDULE_RULE_STATUSES),
 });
 type RuleEnd = z.infer<typeof ruleEnd>;
 
-const isLive = (r: RuleEnd): boolean => r.status !== 'ended';
+/** A rule ended before its first day ends the day before it (migration 20261219000300). */
+const holdsDays = (r: RuleEnd): boolean => r.ends_on >= r.starts_on;
 
 const capped = (rows: readonly unknown[]): RuleEnd[] =>
   rows.flatMap((r) => {
@@ -92,16 +92,10 @@ const capped = (rows: readonly unknown[]): RuleEnd[] =>
     return parsed.success ? [parsed.data] : [];
   });
 
-/**
- * A change stores a rule that never ran as ended on its own first day, which can fall after the
- * course's new end: a package's rules still live decide, else all of them (a finished course).
- */
-const lastDays = (rows: readonly unknown[]): Map<string, string> => {
-  const rules = capped(rows);
-  const live = new Set(rules.filter(isLive).map((r) => r.subscription_id));
-  const deciding = (r: RuleEnd): boolean => isLive(r) || !live.has(r.subscription_id);
-  return rules.filter(deciding).reduce((ends, r) => {
-    const later = r.ends_on > (ends.get(r.subscription_id) ?? '');
-    return later ? ends.set(r.subscription_id, r.ends_on) : ends;
-  }, new Map<string, string>());
-};
+const lastDays = (rows: readonly unknown[]): Map<string, string> =>
+  capped(rows)
+    .filter(holdsDays)
+    .reduce((ends, r) => {
+      const later = r.ends_on > (ends.get(r.subscription_id) ?? '');
+      return later ? ends.set(r.subscription_id, r.ends_on) : ends;
+    }, new Map<string, string>());
