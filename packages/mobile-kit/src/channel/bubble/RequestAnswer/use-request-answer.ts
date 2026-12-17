@@ -1,28 +1,7 @@
-import { useState } from 'react';
-import type {
-  RequestAnswerProps,
-  RequestAnswerStep,
-  RequestAnswerView,
-} from './RequestAnswer.types';
+import { useRequestAnswerState } from '@ab/client-core';
+import type { RequestAnswerProps, RequestAnswerView } from './RequestAnswer.types';
 
-/** One step at a time: accept asks once, decline takes an optional note; either then sends. */
+/** The shared answer steps (useRequestAnswerState); the phone's input keeps its own focus. */
 export function useRequestAnswer(p: RequestAnswerProps): RequestAnswerView {
-  const [step, setStep] = useState<RequestAnswerStep>('choose');
-  const [note, setNote] = useState('');
-  const back = () => setStep('choose');
-  return {
-    step,
-    note,
-    setNote,
-    ask: setStep,
-    back,
-    accept: () => {
-      back();
-      p.onAccept();
-    },
-    decline: () => {
-      back();
-      p.onDecline(note.trim());
-    },
-  };
+  return useRequestAnswerState(p);
 }
