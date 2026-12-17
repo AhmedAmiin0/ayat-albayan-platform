@@ -5,7 +5,7 @@ import { BalanceRepo } from '@/modules/finance/subscriptions/money/balance.repo'
 const RULES = 'schedule_rules';
 
 describe('BalanceRepo.courseEnds: the last rule day of each package’s course', () => {
-  it('reads two columns of the capped rules and keeps the latest day per package', async () => {
+  it('reads three columns of the capped rules and keeps the latest day per package', async () => {
     const data = [
       { subscription_id: 's1', ends_on: '2026-12-10', status: 'active' },
       { subscription_id: 's1', ends_on: '2026-12-20', status: 'active' },
@@ -17,7 +17,9 @@ describe('BalanceRepo.courseEnds: the last rule day of each package’s course',
     const { db, calls, trips } = fakeDb({ [RULES]: [{ data }] });
     const out = await new BalanceRepo(db).courseEnds(['s1', 's2', 's3']);
     expect(trips).toEqual([RULES]);
-    expect(calls.find((c) => c.method === 'select')?.args).toEqual(['subscription_id, ends_on, status']);
+    expect(calls.find((c) => c.method === 'select')?.args).toEqual([
+      'subscription_id, ends_on, status',
+    ]);
     expect(calls.find((c) => c.method === 'in')?.args).toEqual([
       'subscription_id',
       ['s1', 's2', 's3'],
