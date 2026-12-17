@@ -134,3 +134,11 @@ test('the teacher tree opens her own screens', async () => {
   );
   expect(mockPush).toHaveBeenCalledWith('/teacher/schedule');
 });
+
+test('«سأحضر» on a ring in the teacher tree opens Today (the confirm goes out beside it)', async () => {
+  const client = createTestQueryClient();
+  await renderHook(() => useNotificationHandling('teacher'), { wrapper: queryWrapper(client) });
+  const data = { kind: 'lesson_attend_ring', lessonId: '5a000000-0000-4000-8000-000000000002' };
+  await act(async () => mockListeners.response?.({ ...tap(data), actionIdentifier: 'attend_yes' }));
+  expect(mockPush).toHaveBeenCalledWith('/teacher/today');
+});

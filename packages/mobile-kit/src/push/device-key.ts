@@ -21,11 +21,15 @@ export const pushTokens = pushTokenCalls(call);
  * the API, without its key): the OS stops delivering here (silencePush), so this phone never shows
  * that person's alerts; the next start asks again. Other failures throw (registerPush says why).
  */
-export async function putPushToken(token: string): Promise<void> {
+/** docs/76 §5: only a phone with the lesson_ring channel says so; the API rings default else. */
+const ringOf = (on: boolean) => (on ? { ringChannel: true } : {});
+
+export async function putPushToken(token: string, ringChannel = false): Promise<void> {
   const deviceKey = await AsyncStorage.getItem(DEVICE_KEY);
+  const ring = ringOf(ringChannel);
   let res: { deviceKey: string };
   try {
-    res = await pushTokens.add(deviceKey ? { token, deviceKey } : { token });
+    res = await pushTokens.add(deviceKey ? { token, deviceKey, ...ring } : { token, ...ring });
   } catch (error) {
     if (!(error instanceof ApiError && error.status === 409)) throw error;
     await silencePush();

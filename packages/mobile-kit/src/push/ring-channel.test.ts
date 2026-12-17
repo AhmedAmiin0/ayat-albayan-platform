@@ -1,0 +1,77 @@
+import * as Notifications from 'expo-notifications';
+import { Platform } from 'react-native';
+import { t } from '../lib/i18n/i18n';
+import {
+  ATTEND_CATEGORY,
+  ATTEND_NO,
+  ATTEND_YES,
+  ensureAttendCategory,
+  ensureRingChannel,
+  RING_CHANNEL,
+} from './ring-channel';
+
+jest.mock('expo-notifications', () => ({
+  setNotificationChannelAsync: jest.fn(),
+  getNotificationChannelAsync: jest.fn(),
+  setNotificationCategoryAsync: jest.fn(),
+  AndroidImportance: { MAX: 5 },
+  AndroidAudioUsage: { ALARM: 4 },
+  AndroidAudioContentType: { SONIFICATION: 4 },
+  AndroidNotificationVisibility: { PUBLIC: 1 },
+}));
+
+const setChannel = jest.mocked(Notifications.setNotificationChannelAsync);
+const getChannel = jest.mocked(Notifications.getNotificationChannelAsync);
+const setCategory = jest.mocked(Notifications.setNotificationCategoryAsync);
+const onAndroid = (yes: boolean) =>
+  jest.replaceProperty(Platform, 'OS', yes ? 'android' : 'ios');
+
+const OPENS = { opensAppToForeground: true };
+
+beforeEach(() => jest.clearAllMocks());
+afterEach(() => jest.restoreAllMocks());
+
+test('Android: a loud but short channel, one sound as an alarm, never looping (docs/76 §4)', async () => {
+  onAndroid(true);
+  getChannel.mockResolvedValue({ id: RING_CHANNEL } as Notifications.NotificationChannel);
+  expect(await ensureRingChannel()).toBe(true);
+  const [id, input] = setChannel.mock.calls[0] ?? [];
+  expect(id).toBe('lesson_ring');
+  expect(input).toMatchObject({
+    name: t.mobile.ringChannel,
+    importance: 5,
+    sound: 'default',
+    bypassDnd: true,
+    enableVibrate: true,
+    lockscreenVisibility: 1,
+    audioAttributes: { usage: 4 },
+  });
+  const pattern = input?.vibrationPattern ?? [];
+  expect(pattern.length).toBeGreaterThan(0);
+  expect(pattern.reduce((a, b) => a + b, 0)).toBeLessThanOrEqual(1000);
+});
+
+test('the channel is reported only once the phone has it', async () => {
+  onAndroid(true);
+  getChannel.mockResolvedValue(null);
+  expect(await ensureRingChannel()).toBe(false);
+  setChannel.mockRejectedValueOnce(new Error('no'));
+  expect(await ensureRingChannel()).toBe(false);
+});
+
+test('iOS (no ringing there): no channel, nothing reported', async () => {
+  onAndroid(false);
+  expect(await ensureRingChannel()).toBe(false);
+  expect(setChannel).not.toHaveBeenCalled();
+});
+
+test('the attend buttons both open the app; a failure is swallowed', async () => {
+  await ensureAttendCategory();
+  expect(setCategory).toHaveBeenCalledWith(ATTEND_CATEGORY, [
+    { identifier: ATTEND_YES, buttonTitle: t.mobile.attendYes, options: OPENS },
+    { identifier: ATTEND_NO, buttonTitle: t.mobile.attendNo, options: OPENS },
+  ]);
+  expect([ATTEND_CATEGORY, ATTEND_YES, ATTEND_NO]).toEqual(['lesson_attend', 'attend_yes', 'attend_no']);
+  setCategory.mockRejectedValueOnce(new Error('no'));
+  await expect(ensureAttendCategory()).resolves.toBeUndefined();
+});
