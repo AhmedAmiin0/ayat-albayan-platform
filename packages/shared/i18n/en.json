@@ -9732,7 +9732,6 @@
       "no_occurrences": "No lessons fall on the picked days",
       "override_not_allowed": "Only an admin can override a clash",
       "same_teacher": "This is already the student's teacher",
-      "starts_before_course": "The date is before the course starts",
       "starts_before_subscription": "The date is before the subscription starts",
       "teacher_inactive": "This teacher is inactive",
       "teacher_not_found": "Teacher not found",

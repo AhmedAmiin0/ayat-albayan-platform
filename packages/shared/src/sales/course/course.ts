@@ -64,3 +64,14 @@ export const continueFits = (view: Pick<SalesCourseView, 'previous' | 'perWeek'>
   !!view.previous &&
   view.perWeek !== null &&
   courseDaysFit(view.perWeek, view.previous.days.length);
+
+/**
+ * A weekly course rule (a schedule_rules row): not a trial and more than one day (a makeup or an
+ * instant lesson ends the day it starts; a rule ended before its first day holds none, migration
+ * 20261219000300). An imported rule may have no package: it still counts.
+ */
+export const isCourseRule = (r: {
+  starts_on: string;
+  ends_on: string | null;
+  package: string | null;
+}): boolean => r.package !== 'trial' && (r.ends_on === null || r.ends_on > r.starts_on);

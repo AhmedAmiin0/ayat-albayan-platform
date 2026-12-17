@@ -1,11 +1,11 @@
-import type { CourseSubscription, SalesCourseView } from '@ab/shared';
+import { isCourseRule, type CourseSubscription, type SalesCourseView } from '@ab/shared';
 import { DURATIONS } from '@ab/catalog';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { notFound } from '@/common/http/errors';
 import { maybe, rows } from '@/common/db/errors';
 import type { CourseRuleRow } from '@/modules/teaching/booking/core/course-read';
-import { isCourseRule, type CourseRule } from './sales-course.rules';
+import type { CourseRule } from './sales-course.rules';
 
 type SubscriptionRow = Omit<CourseSubscription, 'duration'> & { duration: number };
 

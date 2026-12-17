@@ -70,6 +70,27 @@ test.describe('stop_course (991)', () => {
     });
   });
 
+  test('a rule that never ran ends the day before it starts; a running one on the stop day', async () => {
+    await rolledBack(async (tx) => {
+      const a = await assistant(tx, 'stop-ahead');
+      const c = await importedCourse(tx, { phone: '+966500000927' });
+      const ahead = await rule(tx, {
+        teacher: await teacher(tx),
+        students: [c.student],
+        from: 4,
+        subscriptionId: c.sub,
+      });
+      expect((await stop(tx, { ...c, actor: a })).ended_rules).toContain(ahead);
+      const ends = await tx`select id = ${ahead} as ahead, status, ends_on = starts_on - 1 as never_ran,
+          ends_on = (now() at time zone tz)::date as today
+        from public.schedule_rules where id in (${c.rule}, ${ahead}) order by 1`;
+      expect([...ends]).toEqual([
+        { ahead: false, status: 'ended', never_ran: false, today: true },
+        { ahead: true, status: 'ended', never_ran: true, today: false },
+      ]);
+    });
+  });
+
   test('an open course pause is closed; its paused rule ends', async () => {
     await rolledBack(async (tx) => {
       const a = await assistant(tx, 'stop-pause');
