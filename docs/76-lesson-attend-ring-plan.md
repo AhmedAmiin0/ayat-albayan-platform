@@ -63,7 +63,7 @@ the settings domain file holding `lesson_confirmation_required` in `packages/set
 **Produces:**
 - `interface AttendLesson { id; starts_at; status: LessonStatus; group: boolean;
   teacher: { profile_id: string | null; tz: string } | null; teacher_confirmed_at: string | null;
-  teacher_entered: boolean; family_request_pending: boolean;
+  teacher_entered: boolean; family_acted: boolean;
   students: readonly (FamilyStudent & { entered: boolean })[] }`
 - `type AttendTiming = { now: Date; askLeadMin: number; firstMin: number; secondMin: number }`
 - `attendSlot(startsAt: string, t: AttendTiming): 'ask' | 'ring1' | 'ring2' | null`
@@ -77,7 +77,8 @@ the settings domain file holding `lesson_confirmation_required` in `packages/set
     subject: 'lesson:<id>:1', profileIds: [teacherProfile] }` plus one family target per login.
   - at 11:00 → kind `lesson_attend_ask`, subject `lesson:<id>`.
   - `teacher_confirmed_at` set, or `teacher_entered` → no teacher target, family targets stay.
-  - status `confirmed`, or `family_request_pending` → no family targets, teacher target stays.
+  - status `confirmed`, or `family_acted` (any family request, even rejected) → no family
+    targets, teacher target stays.
   - one student `entered` → that student's logins dropped only.
   - `group: true` → teacher only. Status not open (`isOpenLesson` false) → `[]`.
   - teacher `null` or `profile_id: null` → family targets only, no throw.
@@ -100,8 +101,9 @@ bounded); `LessonAttendJob` (`@BackgroundJob({ name: 'lesson-attend' })`, Ticker
 
 - [ ] Failing job tests with fakes: switch off → repo not read, nothing sent; rules unread → nothing
   sent; on → `notifyProfiles` called once per target of the plan; a repo error is logged, never
-  thrown. Repo mapper test: a pending family proposal sets `family_request_pending`, a rejected one
-  does not; a teacher participant row with `entered_at` sets `teacher_entered`.
+  thrown. Repo mapper test: a family proposal of ANY status (pending, approved,
+  rejected, withdrawn) sets `family_acted`, a teacher proposal does not; a teacher participant
+  row with `entered_at` sets `teacher_entered`.
 - [ ] Red; implement; green. Add an index only if EXPLAIN in CI asks for one.
 - [ ] Commit `feat(api/messaging): ask and ring both sides before a lesson`.
 

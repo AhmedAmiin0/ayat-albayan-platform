@@ -82,10 +82,11 @@ first = `lesson_ring_first_min` (default 10), second = `lesson_ring_second_min` 
 - **Answered** (stops that side's notices):
   - teacher: `teacher_confirmed_at` set, OR the teacher's `classroom_participants.entered_at` set,
     OR the lesson is no longer open (teacher cancel included).
-  - family (per student): the lesson's status is `confirmed`, OR a `lesson_proposals` row with
-    `requested_by = 'family'` and `status = 'pending'` for the lesson, OR that student's
-    `entered_at` set, OR the lesson is no longer open. A rejected or withdrawn request does not count
-    (the lesson stands and still needs an answer). Family confirm works whether
+  - family (per student): the lesson's status is `confirmed`, OR any `lesson_proposals` row with
+    `requested_by = 'family'` for the lesson, whatever its status (pending, approved, rejected or
+    withdrawn), OR that student's `entered_at` set, OR the lesson is no longer open. Owner
+    2026-12-18: «if the family took action dont rering»: any family action on the lesson stops its
+    rings, even a request staff later rejected. Family confirm works whether
     `lesson_confirmation_required` is on or off (`portal-actions.service.ts`).
   - «Joined» is known only for platform (LiveKit) lessons. On Meet lessons only a tap answers, so
     someone already in Meet who never tapped still rings (accepted; see §6 on when to switch on).
@@ -131,8 +132,8 @@ first = `lesson_ring_first_min` (default 10), second = `lesson_ring_second_min` 
 - `packages/shared`: catalogue rows, push kinds, kind permissions, `ar.json` texts;
   `packages/settings`: the three keys.
 - `apps/api`: a new per-minute `lesson-attend` job (pure `lesson-attend.plan.ts` decides who is due;
-  a repo reads upcoming open lessons with both answers, pending family requests and `entered_at` in
-  one batched query; sends through `PushService.notifyProfiles`); the push device registration
+  a repo reads upcoming open lessons with both answers, family requests (any status) and
+  `entered_at` in one batched query; sends through `PushService.notifyProfiles`); the push device registration
   accepts `ringChannel: boolean`; the dispatch layer picks `channelId` per device and `categoryId`
   per kind from lookup tables (default stays `default`).
 - One migration: `push_device_sessions.ring_channel boolean not null default false`; and
