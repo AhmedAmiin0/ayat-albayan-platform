@@ -1,11 +1,12 @@
-import { defineRoute, phoneE164 } from '@ab/core';
+import { defineRoute } from '@ab/core';
 import { z } from 'zod';
+import { threadKeySchema } from '../../chat/thread-ref';
 import { textSendAnswerSchema } from './thread-send.schemas';
 import { messageViewSchema } from '../../chat/message-view';
 import { threadTemplateSchema, threadTextSchema } from '../../schemas';
 
 const sender = { permissions: ['inbox.send'], tags: ['inbox'] } as const;
-const byPhone = z.object({ phone: phoneE164 });
+const byPhone = z.object({ phone: threadKeySchema });
 
 /**
  * A session text or an approved template into a chat (docs/12 §4 H3, H4); a bad body is 400

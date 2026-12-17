@@ -5808,11 +5808,6 @@
       "count": 2
     }
   },
-  "src/routes/teacher/inbox.tsx": {
-    "ab/module-boundaries": {
-      "count": 3
-    }
-  },
   "src/routes/teacher/messages.tsx": {
     "typescript/dot-notation": {
       "count": 3

@@ -3,7 +3,7 @@ import { canOpen, tabOpen, type TabRoute } from '@/core/auth/route-permissions';
 import type { Can } from '@ab/mobile-kit';
 import { threadHref } from '@/inbox/thread/hooks/thread-cache';
 import { assistantRouteFor, salesRouteFor } from '@/core/push/notification-route.roles';
-import { pushKind, pushPhone, pushStudentId } from '@/core/push/push-data';
+import { pushKind, pushPhone, pushStudentId, pushThreadRef } from '@/core/push/push-data';
 
 // Where a tapped push (or a bell row) opens (R-MOB-01, R-NOT-01); the data is checked in push-data.
 
@@ -85,12 +85,12 @@ const toTeacherChannel = (data: unknown) => {
 
 const toTeacherThread = (data: unknown, can: Can) => {
   if (!canOpen(can, 'chats')) return TEACHER_TODAY;
-  const phone = pushPhone(data);
-  return phone ? `/teacher/chats/${encodeURIComponent(phone)}` : '/teacher/chats';
+  const ref = pushThreadRef(data);
+  return ref ? `/teacher/chats/${ref}` : '/teacher/chats';
 };
 
 /**
- * The teacher tree's own routes: a message → her chat with that number (Today without inbox.read);
+ * The teacher tree's own routes: a message → that chat by its ref (Today without inbox.read);
  * a new student → her calendar (the new lesson is on it); a report → her reports; a meeting
  * invite → her meetings; anything about a lesson or a package → Today. Never an admin URL.
  */

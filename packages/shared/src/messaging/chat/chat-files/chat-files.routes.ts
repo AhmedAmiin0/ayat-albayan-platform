@@ -1,5 +1,6 @@
-import { defineRoute, phoneE164 } from '@ab/core';
+import { defineRoute } from '@ab/core';
 import { z } from 'zod';
+import { threadKeySchema } from '../thread-ref';
 import {
   chatFileParamsSchema,
   chatFileQuerySchema,
@@ -15,7 +16,7 @@ import { messageViewSchema } from '../message-view';
 const bubble = { permissions: ['inbox.read'], tags: ['inbox'] } as const;
 const picker = { permissions: ['inbox.media'], tags: ['inbox'] } as const;
 const sender = { permissions: ['inbox.send'], tags: ['inbox'] } as const;
-const byPhone = z.object({ phone: phoneE164 });
+const byPhone = z.object({ phone: threadKeySchema });
 
 /**
  * A chat bubble's file: admin and sales; a teacher, even of that family, is 403 media_forbidden.

@@ -12,12 +12,14 @@ import { InboundMediaRepo } from '@/modules/messaging/whatsapp/messages/inbound-
 import { WHATSAPP_CLIENT, WHATSAPP_LINES } from '@/modules/messaging/whatsapp/whatsapp.types';
 import { TeacherThreadsRepo } from '@/modules/messaging/inbox/teacher-threads/teacher-threads.repo';
 import { ADMIN, SALES, TEACHER } from '@/modules/messaging/inbox/test-app';
+import { refOf, teacherNumber, withTeacherRefs } from '@/modules/messaging/inbox/teacher-ref.fakes';
 
 // A photo imported from the old CRM opens in the bubble (web and mobile): fetched
 // once from the configured CRM storage host, cached in wa-media, then signed like any inbound file.
 const PHONE = '+966552147730';
 const M1 = 'b1111111-1111-4111-8111-111111111111';
 const URL = `/threads/${encodeURIComponent(PHONE)}/messages/${M1}/file`;
+const MINE = URL.replace(encodeURIComponent(PHONE), refOf(PHONE));
 const USERS = { admin: ADMIN, sales: SALES, teacher: TEACHER };
 const verify: TokenVerifier = async (token) => {
   const user = USERS[token as keyof typeof USERS];
@@ -34,7 +36,8 @@ describe('W6 file of a message imported from the old CRM', () => {
   const call = (token: string, url = URL) => app.inject({ method: 'GET', url, headers: { authorization: `Bearer ${token}` } });
 
   beforeAll(async () => {
-    const mod = await Test.createTestingModule({ imports: [messagingRoot(InboxModule)] })
+    const root = Test.createTestingModule({ imports: [messagingRoot(InboxModule)] });
+    const mod = await withTeacherRefs(root, teacherNumber())
       .overrideProvider(PERMISSION_RESOLVER)
       .useValue(systemResolver)
       .overrideProvider(TOKEN_VERIFIER)
@@ -94,7 +97,7 @@ describe('W6 file of a message imported from the old CRM', () => {
 
   it('a teacher is 403 media_forbidden, the message never read, nothing fetched', async () => {
     const fetch = stubFetch(async () => crmResponse(4));
-    const res = await call('teacher');
+    const res = await call('teacher', MINE);
     expect([res.statusCode, res.json().code]).toEqual([403, 'media_forbidden']);
     expect([queries.message.mock.calls.length, fetch.mock.calls.length]).toEqual([0, 0]);
   });

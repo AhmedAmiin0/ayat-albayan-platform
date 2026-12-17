@@ -12,10 +12,16 @@ const teacherSwitch = (name: string) =>
     labelKey: `settings.${name}`, hintKey: `settings.hints.${name}`,
   }) as const satisfies SettingDef;
 
+/** Old phone bundles still read these two; PUT /admin/teacher-chat writes them with the mode. */
+const chatSwitch = (name: string) =>
+  ({
+    ...teacherSwitch(name), ownedBy: 'teacher_chat', form: false, patch: false,
+  }) as const satisfies SettingDef;
+
 /** Teacher page switches; a missing row reads as off (the seeder stores JSON null). */
 export const TEACHER_PAGE_SETTINGS = {
-  teacher_chats_enabled: teacherSwitch('teacherChatsEnabled'),
-  teacher_student_messages_enabled: teacherSwitch('teacherStudentMessagesEnabled'),
+  teacher_chats_enabled: chatSwitch('teacherChatsEnabled'),
+  teacher_student_messages_enabled: chatSwitch('teacherStudentMessagesEnabled'),
   teacher_earnings_enabled: teacherSwitch('teacherEarningsEnabled'),
   teacher_statements_enabled: teacherSwitch('teacherStatementsEnabled'),
   teacher_feedback_enabled: teacherSwitch('teacherFeedbackEnabled'),
@@ -34,14 +40,21 @@ export const TEACHER_PAGE_SWITCH = {
 } as const satisfies Record<string, keyof typeof TEACHER_PAGE_SETTINGS>;
 export type TeacherPage = keyof typeof TEACHER_PAGE_SWITCH;
 
-/** The five keys in values-page and /admin/settings order (value-groups.ts, layout.ts). */
-export const TEACHER_PAGE_KEYS = [
+/** The two switches the chat mode owns (OWNED_VALUE_GROUPS.teacher_chat). */
+export const TEACHER_CHAT_SWITCH_KEYS = [
   'teacher_chats_enabled',
   'teacher_student_messages_enabled',
+] as const satisfies readonly (keyof typeof TEACHER_PAGE_SETTINGS)[];
+
+/** The three switches the values page edits, in order (value-groups.ts). */
+export const TEACHER_VALUE_KEYS = [
   'teacher_earnings_enabled',
   'teacher_statements_enabled',
   'teacher_feedback_enabled',
 ] as const satisfies readonly (keyof typeof TEACHER_PAGE_SETTINGS)[];
+
+/** The five keys in /admin/settings order (layout.ts). */
+export const TEACHER_PAGE_KEYS = [...TEACHER_CHAT_SWITCH_KEYS, ...TEACHER_VALUE_KEYS] as const;
 
 /** A gated teacher route or row → the switches that open it. */
 const TEACHER_GATE_PAGES = {

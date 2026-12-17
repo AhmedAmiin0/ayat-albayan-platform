@@ -18,7 +18,12 @@ const ACCOUNT_TITLE = { to: '/account', label: t.account.title };
 
 /** The booking wizard opens from several pages, so it needs its own title. */
 const ADMIN_TITLES = [...ADMIN_NAV_ITEMS, { to: '/admin/book', label: t.booking.title }, ACCOUNT_TITLE];
-const TEACHER_TITLES = [...TEACHER_NAV_ITEMS, { to: '/teacher/report', label: t.reports.formTitle }, ACCOUNT_TITLE];
+const TEACHER_TITLES = [
+  ...TEACHER_NAV_ITEMS,
+  { to: '/teacher/report', label: t.reports.formTitle },
+  { to: '/teacher/chats', label: t.teacherNav.chats },
+  ACCOUNT_TITLE,
+];
 const SALES_TITLES = [...SALES_NAV_ITEMS, ACCOUNT_TITLE];
 
 /** One permission-filtered nav for sidebar and sheet; a skeleton until /auth/me (docs/27 E2). */

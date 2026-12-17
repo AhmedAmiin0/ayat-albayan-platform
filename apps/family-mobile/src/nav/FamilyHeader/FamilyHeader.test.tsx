@@ -6,7 +6,9 @@ import { student } from '@/portal/portal.fixtures';
 import { FamilyHeader } from './FamilyHeader';
 import { mockCall } from '@ab/testing/mock-call';
 
-jest.mock('expo-router', () => ({ router: { back: jest.fn(), push: jest.fn() } }));
+jest.mock('expo-router', () => ({
+  router: { back: jest.fn(), push: jest.fn(), replace: jest.fn(), canGoBack: jest.fn(() => true) },
+}));
 const mockApi = mockCall();
 mockApi.onRead(async () => ({ items: [], total: 0, page: 1, pageSize: 20, unread: 0 }));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
@@ -26,6 +28,15 @@ test('a pushed screen: its title and subtitle, back goes back, no bell', async (
   expect(screen.queryByRole('button', { name: t.bell.open })).toBeNull();
   await fireEvent.press(screen.getByRole('button', { name: t.common.back }));
   expect(router.back).toHaveBeenCalledTimes(1);
+  expect(router.replace).not.toHaveBeenCalled();
+});
+
+test('opened cold from a link, nothing beneath: back goes home instead of nowhere', async () => {
+  jest.mocked(router.canGoBack).mockReturnValueOnce(false);
+  await show(<FamilyHeader title="سارة" back />);
+  await fireEvent.press(screen.getByRole('button', { name: t.common.back }));
+  expect(router.replace).toHaveBeenCalledWith('/');
+  expect(router.back).not.toHaveBeenCalled();
 });
 
 test('a tab screen: the bell opens the alerts, no switch without a child', async () => {

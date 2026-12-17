@@ -1,7 +1,7 @@
 import { ar, expect, test } from '../../support/core/fixtures';
-import { inWhatsappTeacherChatMode } from '../../support/messaging/teacher-chat-mode';
 import { resetAbrar, seedFamily, withSql } from '../../support/core/schedule';
 import { stubInbound, stubReset } from '../../support/core/wa-stub';
+import { teacherChatPath } from '../../support/core/thread-ref';
 
 // Trial students and teachers cannot chat; the family is reached through sales.
 
@@ -19,8 +19,6 @@ async function assign(input: { studentId: string; guardianId: string; teacherId:
 }
 
 test.describe('trial students: no direct chat between the teacher and the family', () => {
-  inWhatsappTeacherChatMode();
-
   test('the trial family is not in my chats and is refused by URL; the active family stays', async ({ asRole }) => {
     test.setTimeout(120_000);
     await stubReset();
@@ -41,8 +39,8 @@ test.describe('trial students: no direct chat between the teacher and the family
     await expect(teacher.getByRole('link', { name: openThread(`أم جنى ${tag}`) })).toBeVisible({ timeout: 30_000 });
     await expect(teacher.getByRole('link', { name: openThread(`أم سلمى ${tag}`) })).toHaveCount(0);
 
-    // By URL: the API answers 403 not_your_thread (react-query retries before it shows the error).
-    await teacher.goto(`/teacher/inbox?phone=${encodeURIComponent(trialPhone)}`);
+    // By its ref: out of her scope, so 403 not_your_thread (shown after react-query retries).
+    await teacher.goto(teacherChatPath(trialPhone));
     await expect(teacher.getByText(ar.inbox.error.not_your_thread)).toBeVisible({
       timeout: 20_000,
     });

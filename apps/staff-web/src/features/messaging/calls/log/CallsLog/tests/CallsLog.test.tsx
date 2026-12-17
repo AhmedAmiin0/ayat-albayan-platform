@@ -5,6 +5,7 @@ import { t } from '@ab/web-kit';
 import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing/test-utils';
 import { CallsLog } from '@/features/messaging/calls/log/CallsLog/CallsLog';
 import { byPath, mockCall } from '@ab/testing/mock-call';
+import { InboxModeContext } from '@/features/messaging/inbox';
 
 const ID1 = 'c0000000-0000-4000-8000-000000000001';
 const ID2 = 'c0000000-0000-4000-8000-000000000002';
@@ -69,5 +70,18 @@ describe('«المكالمات»', () => {
     routeFetch(apiFetch, [['/calls?limit=100', []]]);
     renderWithClient(<CallsLog />);
     expect(await screen.findByText(t.calls.log.empty)).toBeTruthy();
+  });
+
+  it('a teacher row links nowhere: a call carries a phone, never a chat ref', async () => {
+    routeFetch(apiFetch, [['/calls?limit=100', [call({ display_name: null })]]]);
+    renderWithClient(
+      <InboxModeContext.Provider value="teacher">
+        <CallsLog />
+      </InboxModeContext.Provider>,
+    );
+    const list = await screen.findByRole('list', { name: t.calls.log.title });
+    expect(list.querySelector('a')).toBeNull();
+    expect(list.textContent).toContain(t.inbox.unknownNumber);
+    expect(list.textContent).not.toContain('966');
   });
 });

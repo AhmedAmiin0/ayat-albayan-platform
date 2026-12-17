@@ -53,7 +53,8 @@
     "imports:extensionless": "node tools/scripts/imports/extensionless.mjs",
     "imports:kit-entries": "node tools/scripts/imports/kit-entries.mjs",
     "shared-types:inventory": "node tools/scripts/units/shared-types/inventory.mjs",
-    "shared-types:move": "node tools/scripts/units/shared-types/move/run.mjs"
+    "shared-types:move": "node tools/scripts/units/shared-types/move/run.mjs",
+    "links:assetlinks": "node --import tsx tools/scripts/env/write-assetlinks.mjs"
   },
   "devDependencies": {
     "@ab/config": "workspace:*",

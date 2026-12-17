@@ -37,10 +37,6 @@ const service = () => {
 const input = { text: 'السلام عليكم', clientRequestId: REQ };
 const text = (scope: TeacherScope | null = null) =>
   service().text({ phone: PHONE, input, actorId: ACTOR, scope }, NOW);
-const refused = (e: unknown) => {
-  const x = e as { getStatus(): number; getResponse(): { code: string } };
-  return [x.getStatus(), x.getResponse().code];
-};
 const chatOn = (provider: 'meta' | 'kapso') => {
   for (const [k, v] of Object.entries({ ...LINES, WA_CHAT_PROVIDER: provider })) vi.stubEnv(k, v);
 };
@@ -66,12 +62,18 @@ describe('ThreadSendService.text after the window', () => {
     );
   });
 
-  it('teacher mode (docs/19: unchanged): 409 session_closed, nothing queued, no template', async () => {
+  it('teacher mode (docs/71 Part 2): held behind the reopen template, never a 409', async () => {
     chatOn('kapso');
     const scope = { teacherId: 't1', teacherName: 'أ', phones: new Set([PHONE]), ownPhone: null };
-    const e = await text(scope).catch((x: unknown) => x);
-    expect(refused(e)).toEqual([409, 'session_closed']);
-    expect(outbox.queue).not.toHaveBeenCalled();
+    await text(scope);
+    expect(outbox.queue).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        line: 'chat',
+        error_code: 'awaiting_reply',
+        sent_by_teacher_id: 't1',
+        dedup_key: `teacher:t1:${PHONE}:${REQ}`,
+      }),
+    );
   });
 
   it('a text forward to a closed chat (owner 2026-11-01): queued as a held text', async () => {

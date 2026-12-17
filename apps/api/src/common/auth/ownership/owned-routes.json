@@ -72,6 +72,7 @@
   "GET /students/:id/recorded-lesson-ids": "apps/api/src/modules/teaching/student-recordings/student-recordings.foreign-id.http.test.ts",
   "GET /students/:id/recordings": "apps/api/src/modules/teaching/student-recordings/student-recordings.http.test.ts",
   "GET /students/:id/reports": "apps/api/src/modules/reporting/reports/history/tests/http.test.ts",
+  "GET /teacher/join-links/:token": "apps/api/src/modules/teaching/lesson-links/tests/lesson-links.teacher.http.test.ts",
   "GET /teachers/:id/availability": "apps/api/src/modules/people/teachers/availability/availability.controller.test.ts",
   "GET /teachers/:id/time-off": "apps/api/src/modules/people/teachers/availability/availability.time-off.foreign-id.test.ts",
   "GET /teachers/me/channels/:id/lesson-window": "apps/api/src/modules/teaching/student-channels/lesson-live/tests/channel-lesson.http.test.ts",

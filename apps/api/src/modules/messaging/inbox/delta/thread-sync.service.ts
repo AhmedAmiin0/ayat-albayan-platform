@@ -2,6 +2,7 @@ import { encodeSyncCursor, type ThreadSync, type ThreadSyncQuery } from '@ab/sha
 import type { KeysetCursor as SyncCursor } from '@ab/core';
 import { Inject, Injectable, Optional } from '@nestjs/common';
 import type { AuthUser } from '@/common/auth/verify-token';
+import { ThreadRefs } from '@/common/infra/crypto/thread-ref';
 import { OwnNumbers } from '@/modules/messaging/numbers';
 import { ThreadReads } from '@/modules/messaging/inbox/reads/thread-reads';
 import { SYNC_START, SyncRepo } from './sync.repo';
@@ -28,6 +29,8 @@ const cursorOf = (c: SyncCursor | undefined): string | null => (c ? encodeSyncCu
 export class ThreadSyncService {
   /** The academy's own numbers (property-injected: the constructor is at its 4-parameter limit). */
   @Optional() @Inject(OwnNumbers) private readonly own?: OwnNumbers;
+  /** Its mark keys a teacher's scope to the ref secret. */
+  @Optional() @Inject(ThreadRefs) private readonly refs?: ThreadRefs;
 
   constructor(
     private readonly reads: ThreadReads,
@@ -38,7 +41,7 @@ export class ThreadSyncService {
 
   async sync(q: ThreadSyncQuery, user: AuthUser): Promise<ThreadSync> {
     const caller = await this.callerOf(user);
-    const scope = syncScope(caller, await this.ownPhones());
+    const scope = syncScope(caller, await this.ownPhones(), this.refMark());
     const after = q.since ?? SYNC_START;
     const scan =
       scope.phones?.length === 0 ? EMPTY_SCAN : await this.scan(scope, { after, limit: q.limit });
@@ -77,6 +80,10 @@ export class ThreadSyncService {
     if (sales) return { kind: 'sales' };
     const scope = await this.reads.scope(user);
     return scope ? { kind: 'teacher', scope } : { kind: 'admin' };
+  }
+
+  private refMark(): string | null {
+    return this.refs?.mark() ?? null;
   }
 
   private async ownPhones(): Promise<ReadonlySet<string>> {

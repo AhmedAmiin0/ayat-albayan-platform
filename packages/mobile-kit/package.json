@@ -29,6 +29,7 @@
     "@supabase/supabase-js": "^2.117.2",
     "@tanstack/query-async-storage-persister": "^5.104.0",
     "@tanstack/react-form": "^1.33.5",
+    "expo-web-browser": "~57.0.3",
     "zod": "^4.6.5"
   },
   "peerDependencies": {
@@ -66,6 +67,8 @@
     "react-native-worklets": "0.10.1"
   },
   "devDependencies": {
+    "@ab/config": "workspace:*",
+    "@ab/testing": "workspace:*",
     "@expo-google-fonts/noto-sans-arabic": "^0.4.3",
     "@expo/ui": "~57.0.26",
     "@livekit/react-native": "3.0.0",
@@ -74,6 +77,10 @@
     "@shopify/flash-list": "2.0.2",
     "@tanstack/react-query": "^5.104.0",
     "@tanstack/react-query-persist-client": "^5.104.0",
+    "@testing-library/react-native": "^14.0.1",
+    "@types/jest": "^30.0.0",
+    "@types/react": "catalog:",
+    "@typescript/native-preview": "7.0.0-dev.20260707.2",
     "expo": "~57.0.26",
     "expo-audio": "~57.0.5",
     "expo-constants": "~57.0.20",
@@ -90,6 +97,8 @@
     "expo-secure-store": "~57.0.4",
     "expo-status-bar": "~57.0.1",
     "expo-updates": "~57.0.24",
+    "jest": "^30.5.2",
+    "jest-expo": "~57.0.5",
     "livekit-client": "2.22.3",
     "react": "19.2.3",
     "react-native": "0.86.3",
@@ -98,14 +107,6 @@
     "react-native-safe-area-context": "~5.7.0",
     "react-native-svg": "15.15.4",
     "react-native-worklets": "0.10.1",
-    "@ab/config": "workspace:*",
-    "@ab/testing": "workspace:*",
-    "@testing-library/react-native": "^14.0.1",
-    "@types/jest": "^30.0.0",
-    "@types/react": "catalog:",
-    "@typescript/native-preview": "7.0.0-dev.20260707.2",
-    "jest": "^30.5.2",
-    "jest-expo": "~57.0.5",
     "react-test-renderer": "19.2.3",
     "typescript": "~6.0.3"
   }

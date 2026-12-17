@@ -1,7 +1,6 @@
 export {
   notificationsHref,
   pushKind,
-  pushPhone,
   type PushTree,
   routeFor,
   routeIn,

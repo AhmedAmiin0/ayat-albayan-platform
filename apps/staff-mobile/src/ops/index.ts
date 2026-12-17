@@ -4,6 +4,7 @@ export { GoogleSyncScreen } from './google-sync/GoogleSyncScreen';
 export { AdminReportScreen } from './reports/AdminReportScreen';
 export { AdminStudentReportsScreen } from './reports/AdminStudentReportsScreen';
 export { ReportPageScreen } from './reports/ReportPageScreen';
+export { RoleScreen, RolesScreen } from './roles';
 export { type CommsTab, commsTabs, CommunicationsScreen } from './settings/CommunicationsScreen';
 export { SETTINGS_HREF, SettingsScreen } from './settings/SettingsScreen';
 export { SharedRepliesScreen } from './settings/SharedRepliesScreen';

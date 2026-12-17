@@ -11,7 +11,8 @@ export type SettingOwner = z.infer<typeof settingOwnerSchema>;
  * writes them: they come back in `moved`. messaging_enabled / auto_messages_enabled / crm_cutover_done
  * → PUT /messages/gate/*; comms_source → POST /admin/communications/source; Google → PUT /admin/google/settings;
  * the 8 notification keys (RULE_SETTING_KEYS, docs/23 phase 4) → PATCH /admin/notifications/:key;
- * the teacher chat mode and number → PUT /admin/teacher-chat (docs/71 Part 2).
+ * the teacher chat mode, number and the two chat switches → PUT /admin/teacher-chat
+ * (docs/71 Part 2).
  */
 export const OWNED_SETTING_KEYS = {
   messaging_enabled: 'messages_gate',
@@ -33,6 +34,8 @@ export const OWNED_SETTING_KEYS = {
   feedback_mode: 'notifications',
   teacher_student_chat_mode: 'teacher_chat',
   teacher_chat_number_id: 'teacher_chat',
+  teacher_chats_enabled: 'teacher_chat',
+  teacher_student_messages_enabled: 'teacher_chat',
 } as const satisfies Record<string, SettingOwner>;
 
 export type OwnedSettingKey = keyof typeof OWNED_SETTING_KEYS;

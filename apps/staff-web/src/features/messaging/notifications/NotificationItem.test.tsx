@@ -60,12 +60,13 @@ describe('NotificationItem', () => {
     expect(onPick).toHaveBeenCalled();
   });
 
-  it('the kind decides the path (inbox ?phone= for a teacher); a read row posts nothing', () => {
+  it('the kind decides the path (a teacher chat by its ref); a read row posts nothing', () => {
     role.current = 'teacher';
-    const msg = { ...READ_ITEM, kind: 'new_message' as const, data: { phone: '+966500000001' } };
+    const ref = `t_${'a'.repeat(43)}`;
+    const msg = { ...READ_ITEM, kind: 'new_message' as const, data: { thread_ref: ref } };
     row(msg);
     fireEvent.click(screen.getByRole('button'));
-    expect(navigate).toHaveBeenCalledWith({ href: '/teacher/inbox?phone=%2B966500000001' });
+    expect(navigate).toHaveBeenCalledWith({ href: `/teacher/chats/${ref}` });
     expect(bellWrite).not.toHaveBeenCalled();
     expect(screen.getByRole('button').textContent).not.toContain(t.bell.unread);
   });

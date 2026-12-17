@@ -9,10 +9,12 @@ import { InboundMediaRepo, type MediaMessage } from '@/modules/messaging/whatsap
 import { WHATSAPP_CLIENT, WHATSAPP_LINES } from '@/modules/messaging/whatsapp/whatsapp.types';
 import { TeacherThreadsRepo } from '@/modules/messaging/inbox/teacher-threads/teacher-threads.repo';
 import { ADMIN, SALES, TEACHER } from '@/modules/messaging/inbox/test-app';
+import { refOf, teacherNumber, withTeacherRefs } from '@/modules/messaging/inbox/teacher-ref.fakes';
 
 const PHONE = '+966552147730';
 const M1 = 'b1111111-1111-4111-8111-111111111111';
 const URL = `/threads/${encodeURIComponent(PHONE)}/messages/${M1}/file`;
+const MINE = URL.replace(encodeURIComponent(PHONE), refOf(PHONE));
 const USERS = { admin: ADMIN, sales: SALES, teacher: TEACHER, guardian: { id: 'g9', email: null, role: 'guardian' as const } };
 const verify: TokenVerifier = async (token) => {
   const user = USERS[token as keyof typeof USERS];
@@ -41,7 +43,8 @@ describe('W6 GET /threads/:phone/messages/:id/file: bubble media for admin and s
   const call = (token: string, url = URL) => app.inject({ method: 'GET', url, headers: { authorization: `Bearer ${token}` } });
 
   beforeAll(async () => {
-    const mod = await Test.createTestingModule({ imports: [messagingRoot(InboxModule)] })
+    const root = Test.createTestingModule({ imports: [messagingRoot(InboxModule)] });
+    const mod = await withTeacherRefs(root, teacherNumber())
       .overrideProvider(PERMISSION_RESOLVER).useValue(systemResolver).overrideProvider(TOKEN_VERIFIER).useValue(verify)
       .overrideProvider(InboundMediaRepo).useValue(queries)
       .overrideProvider(TeacherThreadsRepo).useValue(teachers)
@@ -89,7 +92,7 @@ describe('W6 GET /threads/:phone/messages/:id/file: bubble media for admin and s
   });
 
   it('?download=1 keeps the same rules: a teacher is still 403 media_forbidden', async () => {
-    const res = await call('teacher', `${URL}?download=1`);
+    const res = await call('teacher', `${MINE}?download=1`);
     expect([res.statusCode, res.json().code]).toEqual([403, 'media_forbidden']);
     expect(storage.signedDownload).not.toHaveBeenCalled();
   });
@@ -103,7 +106,7 @@ describe('W6 GET /threads/:phone/messages/:id/file: bubble media for admin and s
   });
 
   it('a teacher (even of this family) gets 403 media_forbidden, and the message is never read', async () => {
-    const res = await call('teacher');
+    const res = await call('teacher', MINE);
     expect([res.statusCode, res.json().code]).toEqual([403, 'media_forbidden']);
     expect(queries.message).not.toHaveBeenCalled();
   });

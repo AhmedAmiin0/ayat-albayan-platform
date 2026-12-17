@@ -1,0 +1,1 @@
+export { TeacherLinkGate } from './TeacherLinkGate';

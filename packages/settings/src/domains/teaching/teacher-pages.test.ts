@@ -13,7 +13,11 @@ describe('teacher page switches (owner 2026-11-13)', () => {
       expect(SETTINGS_REGISTRY[key]).toMatchObject({ type: 'bool', default: false, public: true, group: 'teachers' });
       expect(PUBLIC_SETTING_DEFAULTS[key]).toBe(false);
     }
-    expect(VALUE_GROUPS.teachers).toEqual(TEACHER_PAGE_KEYS);
+    expect(VALUE_GROUPS.teachers).toEqual([
+      'teacher_earnings_enabled',
+      'teacher_statements_enabled',
+      'teacher_feedback_enabled',
+    ]);
   });
 
   it('each page reads its own switch only', () => {

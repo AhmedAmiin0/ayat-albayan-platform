@@ -2166,9 +2166,6 @@
     "no-nested-ternary": {
       "count": 2
     },
-    "typescript/no-useless-default-assignment": {
-      "count": 1
-    },
     "typescript/no-unnecessary-condition": {
       "count": 2
     }
@@ -3104,14 +3101,6 @@
   "src/ops/notif-rules/testing/rules-fixtures.ts": {
     "stylistic/max-len": {
       "count": 2
-    }
-  },
-  "src/ops/numbers/NumbersList.test.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    },
-    "typescript/no-floating-promises": {
-      "count": 1
     }
   },
   "src/ops/numbers/NumbersList.tsx": {
