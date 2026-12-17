@@ -2,12 +2,13 @@ import { PAGE_COUNT } from '@ab/shared';
 import { expect, test } from '../../support/core/fixtures';
 import { LIVE, MEDIA_FLAGS } from '../../support/teaching/classroom-live';
 import { setMushafEnabled } from '../../support/teaching/mushaf';
+import { revisits } from '../../support/teaching/mushaf-cache';
 import {
-  countMushafRequests,
+  cacheHeaders,
   fontBytes,
   largestPageGz,
-  mostRequests,
   setIsHashed,
+  watchMushafLoads,
 } from '../../support/teaching/mushaf-net';
 import { measured, missed, timed, writePerf } from '../../support/teaching/mushaf-perf';
 import {
@@ -18,14 +19,22 @@ import {
   seedLiveLesson,
   shareMushaf,
 } from '../../support/teaching/mushaf-room';
-import { coldFirstPage, jumpTo, renderTimes } from '../../support/teaching/mushaf-samples-load';
+import { coldFirstPage, renderTimes } from '../../support/teaching/mushaf-samples-load';
 
 // docs/73 «Performance tests», loading part: the first page cold on throttled 4G (3 fresh
-// contexts), page render (10 jumps to pages never opened), each file fetched once and then served
-// from the app's cache, page files ≤ 8 KB gzip, the font ≤ 200 KB under a content-hash path.
+// contexts), page render (10 jumps to pages never opened), page files ≤ 8 KB gzip, the font
+// ≤ 200 KB under a content-hash path, and the caching, each check proving one thing:
+// - cache-header-*: the server (vite preview here, with the production hosts' rule) answers a page
+//   file and the font with Cache-Control immutable, max-age a year;
+// - near-revisit-requests: back on a page within ±1 of the open one, the browser makes no request
+//   at all (the app keeps those pages in memory);
+// - far-revisit-network: back on a page that left the ±1 window, the app asks again, and every such
+//   request is answered by the browser's HTTP cache (CDP), never by the server.
 
 const COLD_RUNS = 3;
-const JUMPS = [10, 18, 26, 36, 50, 60, 70, 80, 95, 110];
+const FIRST_JUMP = 10;
+const LAST_JUMP = 110;
+const JUMPS = [FIRST_JUMP, 18, 26, 36, 50, 60, 70, 80, 95, LAST_JUMP];
 /** A missing file is a missed budget. */
 const NO_FILE = Number.MAX_SAFE_INTEGER;
 
@@ -44,12 +53,13 @@ test.describe('shared page performance: loading and files', () => {
     const cold = await coldFirstPage(browser, { teacher, link, runs: COLD_RUNS });
 
     const student = await openStudent(browser, { link, name: 'طالبة العرض' });
-    const requests = countMushafRequests(student);
+    const headers = cacheHeaders(student);
+    const loads = await watchMushafLoads(student);
     await shareMushaf(teacher, [student]);
     const pair = { teacher, student };
     const render = await renderTimes(pair, JUMPS);
-    // Back to a page opened before: nothing may be fetched again.
-    await jumpTo(pair, JUMPS[0] ?? 1);
+    const surahs = { nearSurah: LAST_JUMP, farSurah: FIRST_JUMP };
+    const cache = await revisits(pair, { loads, headers, ...surahs });
     const pages = largestPageGz();
     const font = fontBytes();
 
@@ -68,11 +78,15 @@ test.describe('shared page performance: loading and files', () => {
         n: pages.files,
       }),
       'page-files-missing': measured({ value: PAGE_COUNT - pages.files, limit: 0, unit: 'files' }),
-      'requests-per-file': measured({
-        value: mostRequests(requests),
+      'cache-header-page': measured({ value: cache.pageHeaderMissing, limit: 0, unit: 'missing' }),
+      'cache-header-font': measured({ value: cache.fontHeaderMissing, limit: 0, unit: 'missing' }),
+      'near-revisit-requests': measured({ value: cache.nearAgain, limit: 0, unit: 'requests' }),
+      'far-revisit-network': measured({
+        value: cache.farNetwork,
         limit: 1,
         unit: 'requests',
-        n: requests.size,
+        n: cache.farRequests,
+        note: 'the first load only; a revisit past ±1 is served by the HTTP cache',
       }),
       'font-bytes': measured({
         value: font > 0 ? font : NO_FILE,
