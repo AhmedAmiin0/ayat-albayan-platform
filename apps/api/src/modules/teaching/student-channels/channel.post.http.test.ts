@@ -3,7 +3,7 @@ import { channelApp, CH, messageRow, ST } from './channel.fakes';
 
 type App = Awaited<ReturnType<typeof channelApp>>;
 /** A text message: no file, no quote, nobody else has read it yet, no client id. */
-const NEW_FIELDS = { kind: 'text', attachment: null, reply_to: null, read_by_all: false, client_id: null };
+const NEW_FIELDS = { kind: 'text', attachment: null, reply_to: null, read_by_all: false, client_id: null, card: null };
 const TEACHER = `/teachers/me/channels/${ST}`;
 const PORTAL = `/portal/students/${ST}/channel`;
 

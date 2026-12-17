@@ -12,6 +12,8 @@ import {
 
 export const T = t.teacherChatAdmin;
 export const SALES = 'a0000000-0000-4000-8000-000000000001';
+/** A number's own name is data the admin typed, not a UI string. */
+const SALES_LABEL = 'Sales line';
 export const STOPPED = 'b0000000-0000-4000-8000-000000000002';
 const SALES_LABEL = t.settings.sections.sales;
 export const VIEW: TeacherChatView = {

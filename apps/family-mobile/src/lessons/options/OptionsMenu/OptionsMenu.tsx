@@ -1,4 +1,3 @@
-import { lessonOptions } from '@ab/client-core';
 import { AppText, Button, ErrorLine, Sheet, type, useTheme } from '@ab/mobile-kit';
 import { DeclineForm } from '@/lessons/options/DeclineForm';
 import type { OptionsMenuProps } from './OptionsMenu.types';
@@ -10,7 +9,7 @@ export function OptionsMenu(props: OptionsMenuProps) {
   const {
     lesson,
     title,
-    now,
+    options,
     open,
     busy,
     error,
@@ -37,7 +36,7 @@ export function OptionsMenu(props: OptionsMenuProps) {
           onBack={() => setDeclining(false)}
         />
       ) : (
-        lessonOptions(lesson, now).map((o) => (
+        options.map((o) => (
           <Button
             key={o}
             variant={VARIANT[o]}

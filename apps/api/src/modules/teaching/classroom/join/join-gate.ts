@@ -3,6 +3,7 @@ import {
   DEFAULT_JOIN_WINDOW,
   isClosedLesson,
   joinWindow,
+  lessonWindow,
   roomEnded,
   type JoinWindowConfig,
   type WindowLesson,
@@ -52,6 +53,28 @@ const windowSkipped: WindowCheck = (lesson) => assertNotEnded(lesson);
  */
 export const windowCheckFor = (flags: TestFlags): WindowCheck =>
   canSkip('join_window', flags) ? windowSkipped : assertWindowOpen;
+
+/**
+ * 403 outside_lesson_window (docs/72 Part 7 item 3): a teacher and a student reach each other only
+ * from 15 minutes before the start to the end; the edges come back for the button's message.
+ */
+export function assertInLessonWindow(lesson: GateLesson, now: Date): void {
+  const w = lessonWindow(lesson, now);
+  if (w.state === 'open') return;
+  const code = 'outside_lesson_window';
+  const refusal = { code, message: code, opens_at: w.opens_at, closes_at: w.closes_at };
+  throw new HttpException(refusal, HttpStatus.FORBIDDEN);
+}
+
+type LessonCheck = (lesson: GateLesson, now: Date) => void;
+const lessonChecked: LessonCheck = (lesson, now) => {
+  assertNotEnded(lesson);
+  assertInLessonWindow(lesson, now);
+};
+
+/** The lesson window for these flags: a test login on a test lesson skips it (docs/56). */
+export const lessonWindowCheckFor = (flags: TestFlags): LessonCheck =>
+  canSkip('join_window', flags) ? assertNotEnded : lessonChecked;
 
 /** 503 classroom_not_configured: LIVEKIT_* are not set on this server. */
 export const notConfigured = (): HttpException =>

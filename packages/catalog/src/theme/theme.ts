@@ -104,6 +104,8 @@ export const type = {
 export const shape = {
   radius: { xs: 2, sm: 6, md: 8, lg: 12, pill: 999 },
   control: { dense: 32, default: 40, comfort: 48, touch: 44 },
+  /** Border widths: a rule, and a frame or an underline that must read at a glance. */
+  stroke: { thin: 1, bold: 2 },
 } as const;
 export const space = [0, 4, 8, 12, 16, 24, 32, 48] as const;
 export const motion = { fast: 120, base: 200 } as const;

@@ -4,10 +4,11 @@ import type { LiveKitNative } from './livekit-native';
 
 type Handler = (...args: unknown[]) => void;
 
-export function fakeParticipant(identity: string) {
+export function fakeParticipant(identity: string, metadata?: string) {
   const pubs = new Map<string, unknown>();
   return {
     identity,
+    metadata,
     name: identity,
     isSpeaking: false,
     isMicrophoneEnabled: false,
@@ -16,6 +17,7 @@ export function fakeParticipant(identity: string) {
     getTrackPublication: (source: string) => pubs.get(source),
     setMicrophoneEnabled: jest.fn((_on: boolean) => Promise.resolve()),
     setCameraEnabled: jest.fn(() => Promise.resolve()),
+    publishData: jest.fn((_bytes: Uint8Array, _options: unknown) => Promise.resolve()),
   };
 }
 
@@ -28,6 +30,13 @@ export function fakeLivekit() {
     isRecording: false,
     on(ev: string, h: Handler) {
       handlers.set(ev, [...(handlers.get(ev) ?? []), h]);
+      return room;
+    },
+    off(ev: string, h: Handler) {
+      handlers.set(
+        ev,
+        (handlers.get(ev) ?? []).filter((x) => x !== h),
+      );
       return room;
     },
     connect: jest.fn(() => Promise.resolve()),

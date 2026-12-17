@@ -9,6 +9,8 @@ import { RequestButton } from '@ab/web-kit/classroom/share/RequestButton';
 import { ShareButton } from '@ab/web-kit/classroom/share/ShareButton';
 import type { ShareRequests } from '@ab/web-kit/classroom/share/use-share-requests';
 import type { RoomController } from '@ab/web-kit/classroom/room/livekit/use-room';
+import { MushafShareButton } from '@ab/web-kit/classroom/room/mushaf/room/MushafShareButton';
+import type { RoomMushaf } from '@ab/web-kit/classroom/room/mushaf/room/room-mushaf.types';
 
 /** The family's chat: unread count, whether open, and how to open it. */
 export interface ChatControl {
@@ -20,6 +22,8 @@ export interface ChatControl {
 interface Props {
   room: RoomController;
   board: BoardController;
+  /** The shared mushaf page: its share button for a leader. */
+  mushaf?: RoomMushaf | undefined;
   role: JoinRole;
   share: ShareRequests;
   onPeople: () => void;
@@ -110,6 +114,7 @@ export function ControlBar(props: Props) {
     >
       <MediaButtons room={room} round={round} />
       <BoardButtons {...props} />
+      {props.mushaf && <MushafShareButton room={props.mushaf} />}
       {chat && <ChatButton unread={chat.unread} on={chat.on} round={round} onClick={chat.open} />}
       <RoomButton
         icon="people"

@@ -89,6 +89,21 @@ export interface RoomClient {
   setBoardTrack(track: MediaStreamTrack | null): Promise<void>;
   /** A staff member muted my mic or camera; returns the unsubscribe. */
   onModerated(listener: (e: ModeratedEvent) => void): () => void;
+  /** The other participants now. */
+  participants(): RoomSender[];
+  /** Each participant who connects or disconnects from now on; returns the unsubscribe. */
+  onPresence(listener: (e: RoomPresence) => void): () => void;
+}
+
+/** Another participant: the LiveKit identity and the role from its token metadata. */
+export interface RoomSender {
+  identity: string;
+  role: JoinRole | null;
+}
+
+export interface RoomPresence {
+  t: 'joined' | 'left';
+  who: RoomSender;
 }
 
 export interface ModeratedEvent {
@@ -103,7 +118,7 @@ export interface DataSendOptions {
 export interface DataPacketIn {
   bytes: Uint8Array;
   topic: string | undefined;
-  from: { identity: string; role: JoinRole | null };
+  from: RoomSender;
 }
 
 export const EMPTY_SNAPSHOT: RoomSnapshot = {

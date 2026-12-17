@@ -13,6 +13,7 @@ import {
   UploadError,
 } from '@ab/client-core';
 import { useQuery, type QueryClient } from '@tanstack/react-query';
+import { reportFormQuery } from '@/core/lib/query/report-form';
 import { Linking } from 'react-native';
 import { ApiError, t, pathKey, call } from '@ab/mobile-kit';
 import { signedUpload } from '@/core/lib/http/upload-slot';
@@ -24,18 +25,8 @@ import type { Receipt } from '@/core/lib/receipts/receipt';
 /** Under ['reports'], so a submit's invalidation reaches the form, the pending list and history. */
 const reports = reportCalls(call);
 
-export const reportFormKey = (lessonId: string) => [...pathKey('/reports'), 'form', lessonId];
-
-/**
- * R1: GET /lessons/:id/report-form — creates the drafts on first open. Persisted for offline; no
- * retries, so an offline open falls back to the saved form at once (as the web).
- */
 export function useReportForm(lessonId: string) {
-  return useQuery({
-    queryKey: reportFormKey(lessonId),
-    queryFn: () => reports.form({ id: lessonId }),
-    retry: false,
-  });
+  return useQuery(reportFormQuery(lessonId));
 }
 
 /** The saved form with this report replaced by the server's copy (after an autosave). */

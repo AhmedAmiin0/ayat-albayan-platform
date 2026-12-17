@@ -32,6 +32,8 @@ export interface ChannelMessageRow
   kind?: string;
   reply_to_id?: string | null;
   client_id?: string | null;
+  /** Kind 'card' only (migration 20261218000210); parsed with channelCardOf when shown. */
+  card?: unknown;
 }
 
 /** One insert; a key left out keeps the column's default (text, no file, no reply). */

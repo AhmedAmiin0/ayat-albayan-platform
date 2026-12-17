@@ -8,8 +8,11 @@ const MEETING_PREFIX = 'meeting-';
 /** The LiveKit room of an internal meeting (migration 193): derived, not stored. */
 export const meetingRoomName = (meetingId: string): string => `${MEETING_PREFIX}${meetingId}`;
 
-/** Who a token was minted for. Staff roles join with their own login, `guest` with a link. */
-export const JOIN_ROLES = ['teacher', 'admin', 'assistant', 'sales', 'guest'] as const;
+/**
+ * Who a token was minted for. Staff roles join with their own login, `guest` with a link or as the
+ * student, `guardian` as a family portal guardian who watches only (docs/73).
+ */
+export const JOIN_ROLES = ['teacher', 'admin', 'assistant', 'sales', 'guest', 'guardian'] as const;
 export type JoinRole = (typeof JOIN_ROLES)[number];
 
 /** The data topic of the in-room text chat: never sent, and dropped on arrival, while chat is off. */

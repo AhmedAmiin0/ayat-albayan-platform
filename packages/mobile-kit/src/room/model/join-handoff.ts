@@ -15,6 +15,7 @@ export const credentialsOf = (join: RoomJoinResult): RoomCredentials => ({
   token: join.token,
   role: join.role,
   chat: chatOpen(join),
+  meet: join.meet === true,
 });
 
 export function handOff(target: RoomTarget, join: RoomJoinResult): void {

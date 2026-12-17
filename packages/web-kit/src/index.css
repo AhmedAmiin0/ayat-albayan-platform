@@ -18,6 +18,8 @@
   /* One legible face for everything (owner, 2026-10-05): titles are the same sans at 700. */
   --font-sans: 'Noto Sans Arabic', 'Segoe UI', Tahoma, sans-serif;
   --font-display: 'Noto Sans Arabic', 'Segoe UI', Tahoma, sans-serif;
+  /* The shared mushaf page: MUSHAF_FONT_FAMILY, loaded from the text set at runtime (docs/73). */
+  --font-mushaf: 'AB Mushaf', 'Amiri Quran', serif;
 
   /* Noto Sans Arabic reads larger and needs air: 16px body, 1.65 line-height (owner, 2026-10-05). */
   --text-2xs: 12px;     --text-2xs--line-height: 1.55;

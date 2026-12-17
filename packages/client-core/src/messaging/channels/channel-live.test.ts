@@ -4,9 +4,9 @@ import { CHANNEL_REFRESH_MS } from './channels';
 
 /** A fake supabase client: records the filter, lets the test fire the status and an insert. */
 function fakeRealtime() {
-  const fired: { status?: (s: string) => void; insert?: () => void; filter?: unknown; topic?: string } = {};
+  const fired: { status?: (s: string) => void; insert?: (payload?: unknown) => void; filter?: unknown; topic?: string } = {};
   const channel = {
-    on: vi.fn((_type: string, filter: unknown, cb: () => void) => {
+    on: vi.fn((_type: string, filter: unknown, cb: (payload?: unknown) => void) => {
       fired.filter = filter;
       fired.insert = cb;
       return channel;
@@ -44,6 +44,17 @@ describe('subscribeChannelMessages (owner 2026-10-29: the socket, never WhatsApp
     expect(onLive).toHaveBeenLastCalledWith(false);
     leave();
     expect(raw.removeChannel).toHaveBeenCalledTimes(1);
+  });
+
+  it('hands over the card of a new card row (the lesson flow events), null for any other change', () => {
+    const { realtime, fired } = fakeRealtime();
+    const onMessage = vi.fn();
+    subscribeChannelMessages(realtime, { channelId: 'c1', onMessage, onLive: vi.fn() });
+    const card = { type: 'lesson_ended', lesson_id: 'a1111111-1111-4111-8111-111111111111', minutes: 30 };
+    fired.insert?.({ eventType: 'INSERT', new: { kind: 'card', card } });
+    fired.insert?.({ eventType: 'INSERT', new: { kind: 'text', card: null } });
+    fired.insert?.();
+    expect(onMessage.mock.calls).toEqual([[card], [null], [null]]);
   });
 
   it('no realtime or no channel id: nothing joined, the poll carries on', () => {

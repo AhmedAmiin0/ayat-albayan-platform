@@ -47,6 +47,7 @@ test('with LiveKit in the binary and the setting on: the room route, the token i
     token: 'tok',
     role: 'admin',
     chat: true,
+    meet: false,
   });
 });
 

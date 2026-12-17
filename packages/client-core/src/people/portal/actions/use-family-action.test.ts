@@ -6,7 +6,12 @@ import { createUseFamilyAction, type FamilyActionPorts } from './use-family-acti
 
 const words = { errors: { group_lesson: 'جماعية' } as never, failed: 'تعذّر' };
 const mutation = (over: object = {}) => ({
-  mutate: vi.fn(), reset: vi.fn(), isPending: false, isError: false, error: null, ...over,
+  mutate: vi.fn(),
+  reset: vi.fn(),
+  isPending: false,
+  isError: false,
+  error: null,
+  ...over,
 });
 
 const hookWith = (m: ReturnType<typeof mutation>) => {
@@ -28,13 +33,15 @@ describe('useFamilyAction, made once for both apps (owner 2026-11-17)', () => {
     const done = vi.fn();
     const state = h.use();
     state.send({ kind: 'confirm', studentId: 's1', lessonId: 'l1' }, done);
-    expect(m.mutate).toHaveBeenCalledWith(expect.objectContaining({ kind: 'confirm' }), { onSuccess: done });
+    expect(m.mutate).toHaveBeenCalledWith(expect.objectContaining({ kind: 'confirm' }), {
+      onSuccess: done,
+    });
     await h.useMutation.mock.calls[0]?.[0].onSuccess();
     expect(h.invalidateQueries).toHaveBeenCalledWith({ queryKey: PORTAL_KEY });
     expect([state.busy, state.error]).toEqual([false, null]);
   });
 
-  it('a refusal in the family\'s words', () => {
+  it("a refusal in the family's words", () => {
     const refused = new ApiError(409, { code: 'group_lesson' });
     expect(hookWith(mutation({ isError: true, error: refused })).use().error).toBe('جماعية');
     expect(hookWith(mutation({ isError: true, error: new Error('x') })).use().error).toBe('تعذّر');

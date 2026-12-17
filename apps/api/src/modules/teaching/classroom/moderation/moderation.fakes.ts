@@ -1,6 +1,9 @@
 // Test fixtures for classroom moderation and recordings (not shipped; excluded from the build).
 import { createHash } from 'node:crypto';
+import type { AcademySettings } from '@ab/settings';
 import { vi } from 'vitest';
+import { readerOf } from '@/common/settings/settings.fakes';
+import { ClassroomSettings } from '@/modules/teaching/classroom/classroom.settings';
 import type { TeachersRepo } from '@/modules/people/teachers/teachers.repo';
 import type { ClassroomConfig, RecordingConfig } from '@/modules/teaching/classroom/classroom.config';
 import type { ClassroomRepo } from '@/modules/teaching/classroom/classroom.repo';
@@ -53,13 +56,13 @@ export const recordingRow = (over: Partial<RecordingRow> = {}): RecordingRow => 
   ...over,
 });
 
-/** Mocked ModerationQueries: nobody blocked, the guest participant found. */
+/** Mocked ModerationQueries: nobody blocked, the guest participant found, a plain lesson. */
 export function moderation() {
   return {
     addParticipant: vi.fn().mockResolvedValue(undefined),
     participant: vi.fn().mockResolvedValue(participantRow()),
     isBlocked: vi.fn().mockResolvedValue(false),
-    isTrialLesson: vi.fn().mockResolvedValue(false),
+    roomFlags: vi.fn().mockResolvedValue({ trial: false, mode: null, link: null }),
     block: vi.fn().mockResolvedValue(undefined),
   };
 }
@@ -99,6 +102,7 @@ interface JoinDeps {
   rec?: ReturnType<typeof recorder>;
   teachers?: { idByProfile: ReturnType<typeof vi.fn> };
   config?: ClassroomConfig;
+  settings?: Partial<AcademySettings>;
 }
 
 /** Real LessonRoleService over the mocked queries. */
@@ -111,6 +115,7 @@ export const admissionOf = (d: JoinDeps): RoomAdmission =>
     d.config === undefined ? CONFIG : d.config,
     (d.mod ?? moderation()) as unknown as ModerationRepo,
     (d.rec ?? recorder()) as unknown as RecordingStarter,
+    readerOf(ClassroomSettings, d.settings),
   );
 
 /** The Authorization header LiveKit sends with a webhook body (bare JWT, sha256 claim of the body). */

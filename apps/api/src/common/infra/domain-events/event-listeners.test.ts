@@ -1,0 +1,37 @@
+import { describe, expect, it, vi } from 'vitest';
+import { EventListeners } from './event-listeners';
+
+const event = {
+  id: '7d3f6a52-8f4e-4c55-9f0e-5a2b1c3d4e5f',
+  occurred_at: '2026-12-18T08:00:00.000Z',
+  kind: 'lesson_room.started' as const,
+  payload: { lesson_id: '0b6c1d2e-3f40-4a51-8b62-7c8d9e0f1a2b' },
+};
+
+describe('EventListeners', () => {
+  it('runs every listener of the kind, in registration order', async () => {
+    const listeners = new EventListeners();
+    const calls: string[] = [];
+    const handlers = listeners.handlers();
+    listeners.register({ 'lesson_room.started': () => Promise.resolve(void calls.push('a')) });
+    listeners.register({ 'lesson_room.ended': () => Promise.resolve(void calls.push('x')) });
+    listeners.register({ 'lesson_room.started': () => Promise.resolve(void calls.push('b')) });
+    await handlers['lesson_room.started'](event);
+    expect(calls).toEqual(['a', 'b']);
+  });
+
+  it('is a no-op for a kind nobody listens to', async () => {
+    await expect(new EventListeners().handlers()['lesson_room.started'](event)).resolves.toBe(
+      undefined,
+    );
+  });
+
+  it('fails the delivery when a listener throws, so the outbox retries it', async () => {
+    const listeners = new EventListeners();
+    const after = vi.fn(() => Promise.resolve());
+    listeners.register({ 'lesson_room.started': () => Promise.reject(new Error('down')) });
+    listeners.register({ 'lesson_room.started': after });
+    await expect(listeners.handlers()['lesson_room.started'](event)).rejects.toThrow('down');
+    expect(after).not.toHaveBeenCalled();
+  });
+});

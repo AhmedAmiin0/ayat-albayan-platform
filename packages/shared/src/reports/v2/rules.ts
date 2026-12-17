@@ -84,6 +84,7 @@ export function keptContent(
       tajweed: content.tajweed,
       quick: content.quick,
       notes: content.notes,
+      wordMarks: content.wordMarks,
     };
   if (program === 'arabic') return { ...empty, arabic: content.arabic, quick: content.quick };
   return { ...empty, islamic: content.islamic, quick: content.quick };

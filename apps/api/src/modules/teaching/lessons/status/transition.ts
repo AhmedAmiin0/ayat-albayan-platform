@@ -1,12 +1,5 @@
-import type { LessonStatus } from '@ab/catalog';
-import {
-  CANCEL_STATUS,
-  cancelBySchema,
-  isChargeable,
-  lessonEventSchema,
-  type CancelBy,
-  type LessonEvent,
-} from '@ab/schedule';
+import { cancelBySchema, type CancelBy, type LessonStatus } from '@ab/catalog';
+import { CANCEL_STATUS, isChargeable, lessonEventSchema, type LessonEvent } from '@ab/schedule';
 import { z } from 'zod';
 import type { LessonChange } from '@/modules/teaching/scheduling/change-set';
 import { conflict } from '@/common/http/errors';

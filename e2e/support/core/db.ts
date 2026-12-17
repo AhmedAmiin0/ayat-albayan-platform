@@ -87,8 +87,6 @@ export async function seedSettings(): Promise<void> {
         ('teacher_chats_enabled', 'true'::jsonb), ('teacher_student_messages_enabled', 'true'::jsonb),
         ('teacher_earnings_enabled', 'true'::jsonb), ('teacher_statements_enabled', 'true'::jsonb),
         ('teacher_feedback_enabled', 'true'::jsonb),
-        ('teacher_internal_meetings_enabled', 'true'::jsonb),
-        ('teacher_scheduled_meetings_enabled', 'true'::jsonb),
         ('teacher_student_chat_mode', '"whatsapp"'::jsonb)
       on conflict (key) do update set value = excluded.value`;
   } finally {

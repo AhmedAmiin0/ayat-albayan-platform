@@ -19,28 +19,26 @@ describe('POST /portal/students/:id/lessons/:lessonId/join', () => {
     t.lessons.one.mockResolvedValue(lessonRow({ teacher: PLATFORM }));
   });
 
-  it('inside the window: admitted as a guest through THE (lesson, student) link row; no token is handed out', async () => {
+  it('inside the window: the guardian is admitted as the student\'s guardian by login; no token is handed out', async () => {
     const res = await t.call('POST', JOIN, 'guardianA');
     expect(res.statusCode).toBe(200);
     expect(res.json()).toEqual({ url: 'wss://lk.example.org', token: 'room-token', role: 'guest' });
     expect(t.lessons.one).toHaveBeenCalledWith({ studentId: S1, lessonId: L1 });
-    expect(t.classroom.lessonLinkId).toHaveBeenCalledWith({
-      lesson: expect.objectContaining({ id: L1 }),
-      studentId: S1,
-    });
+    expect(t.classroom.lessonLinkId).not.toHaveBeenCalled();
     expect(t.admission.admit).toHaveBeenCalledWith(
-      expect.objectContaining({ lessonId: L1, role: 'guest', name: 'سلمى', principal: { joinLinkId: 'jl-1' }, ttlSeconds: 3000 }),
+      expect.objectContaining({ lessonId: L1, role: 'guardian', name: 'ولي أمر سلمى', principal: { userId: 'g-a' }, ttlSeconds: 3000 }),
       expect.any(Date),
     );
     vi.useRealTimers();
   });
 
-  it('before the window 403 join_not_open_yet with opens_at; after it 410; nobody is admitted', async () => {
+  it('outside the lesson window 403 outside_lesson_window with its edges; nobody is admitted', async () => {
     vi.setSystemTime(new Date('2026-10-27T15:00:00.000Z'));
     const early = await t.call('POST', JOIN, 'guardianA');
-    expect([early.statusCode, early.json().code, early.json().opens_at]).toEqual([403, 'join_not_open_yet', '2026-10-27T15:50:00.000Z']);
+    expect([early.statusCode, early.json().code, early.json().opens_at]).toEqual([403, 'outside_lesson_window', '2026-10-27T15:45:00.000Z']);
     vi.setSystemTime(new Date('2026-10-27T16:50:00.000Z'));
-    expect((await t.call('POST', JOIN, 'guardianA')).statusCode).toBe(410);
+    const late = await t.call('POST', JOIN, 'guardianA');
+    expect([late.statusCode, late.json().closes_at]).toEqual([403, '2026-10-27T16:30:00.000Z']);
     expect(t.admission.admit).not.toHaveBeenCalled();
     vi.useRealTimers();
   });

@@ -15,11 +15,8 @@ import { fakePresence } from '@/modules/people/presence/presence.fakes';
 import { ChannelPeopleRepo } from './channel-people.repo';
 import { type ChannelMessageRow, type ChannelSummaryRow, ChannelRepo } from './channel.repo';
 import { FamilyChatSettings, TeacherChatSettings } from './family-chat.settings';
-import { channelExtras } from './testing/channel-extras.fakes';
-import { ChannelBellRepo } from './notify/channel-bell.repo';
-import { ChannelReadsRepo } from './reads/channel-reads.repo';
+import { channelExtras, extraOverrides } from './testing/channel-extras.fakes';
 import type { ClientSend, NewChannelMessage } from './send/channel-row';
-import { StorageService } from '@/common/storage/storage.service';
 import type { ChannelClosedReason } from '@ab/shared';
 import { ChannelSeatRepo } from './seat/channel-seat.repo';
 import { fakeSeats } from './seat/seat.fakes';
@@ -56,7 +53,8 @@ export const messageRow = (over: Partial<ChannelMessageRow> = {}): ChannelMessag
   ...over,
 });
 
-export async function channelApp() {
+/** `overrides`: another feature's faked providers (its module sits on the channel's). */
+export async function channelApp(extra: { overrides?: [unknown, unknown][] } = {}) {
   // The student's current teacher is t1 (p-t1); t2 taught them before and no longer does.
   const queries = {
     channelOf: vi.fn(async () => CH),
@@ -68,9 +66,7 @@ export async function channelApp() {
     })),
     byClientId: vi.fn(async (_send: ClientSend): Promise<ChannelMessageRow | null> => null),
     closedReason: vi.fn(async (): Promise<ChannelClosedReason | null> => 'not_subscribed'),
-    setReadMark: vi.fn(
-      async (_row: { channelId: string; profileId: string; at: string }) => undefined,
-    ),
+    setReadMark: vi.fn(async (_row: Parameters<ChannelRepo['setReadMark']>[0]) => undefined),
     teacherIds: vi.fn(async (): Promise<string[]> => ['t1']),
     teacherStudentIds: vi.fn(async () => [ST]),
     summaries: vi.fn(async (_in: SummaryInput): Promise<ChannelSummaryRow[]> => [
@@ -131,8 +127,8 @@ export async function channelApp() {
     [TeachersRepo, teachers], [PushService, push], [ChannelEditsRepo, edits],
     [AuditService, audit], [PresenceRepo, presence.repo], [PresenceSettings, presence.settings],
     [FamilyChatSettings, familyChat], [TeacherChatSettings, teacherChat],
-    [ChannelReadsRepo, extras.reads],
-    [ChannelBellRepo, extras.bell], [StorageService, extras.storage], [ChannelSeatRepo, seats.repo],
+    [ChannelSeatRepo, seats.repo], ...extraOverrides(extras),
+    ...(extra.overrides ?? []),
   ];
   const builder = overrides.reduce(
     (b, [token, value]) => b.overrideProvider(token).useValue(value),
@@ -143,8 +139,7 @@ export async function channelApp() {
     app.inject({ method, url, headers: { authorization: `Bearer ${who}` } });
   const send = (method: 'POST' | 'PATCH' | 'PUT') => (url: string, who: Who, payload: object) =>
     app.inject({ method, url, headers: { authorization: `Bearer ${who}` }, payload });
-  const fakes = { queries, people, scope, teachers, push, edits, audit, presence, familyChat,
-    teacherChat };
+  const fakes = { queries, people, scope, teachers, push, edits, audit, presence };
   const writes = { post: send('POST'), patch: send('PATCH'), put: send('PUT') };
-  return { app, call, ...writes, ...fakes, seats, ...extras };
+  return { app, call, ...writes, ...fakes, familyChat, teacherChat, seats, ...extras };
 }

@@ -31,6 +31,7 @@ interface RoomControlsProps {
 export function RoomControls({ state, actions }: RoomControlsProps) {
   return (
     <View
+      testID="room-controls"
       style={{
         flexDirection: 'row',
         justifyContent: 'space-evenly',

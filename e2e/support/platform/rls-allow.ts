@@ -13,6 +13,7 @@ export const ANON_DEFINERS: Record<string, string> = {
   'is_admin()': POLICY_HELPER,
   'is_my_assisted_lesson(p_lesson uuid)': POLICY_HELPER,
   'is_my_lesson(p_lesson uuid)': POLICY_HELPER,
+  'is_my_portal_lesson(p_lesson uuid)': POLICY_HELPER,
   'is_my_report(p_report uuid)': POLICY_HELPER,
   'is_my_report_pdf(p_name text)': STORAGE_HELPER,
   'my_assisted_student_ids()': POLICY_HELPER,

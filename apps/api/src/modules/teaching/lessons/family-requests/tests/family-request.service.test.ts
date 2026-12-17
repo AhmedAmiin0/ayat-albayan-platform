@@ -1,18 +1,27 @@
+import { HttpException } from '@nestjs/common';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FAMILY_USER, fakeStore, LESSON_ID, lessonRow, TEACHER_ID } from '@/modules/teaching/lessons/lessons.fakes';
 import type { LessonProposalRepo } from '@/modules/teaching/lessons/proposals/lesson-proposals.repo';
 import { FamilyRequestService } from '@/modules/teaching/lessons/family-requests/family-request.service';
+import type { ConflictChecker } from '@/modules/teaching/scheduling/conflicts/conflict-checker';
+import { STUDENT_ID } from '@/modules/teaching/scheduling/scheduling.fakes';
 
 const proposals = { create: vi.fn(), withdraw: vi.fn() };
+const checker = { check: vi.fn() };
 const NOW = new Date('2026-10-02T10:00:00Z');
 const LATER = '2026-10-05T15:00:00.000Z';
 const service = (row = lessonRow()) =>
-  new FamilyRequestService(proposals as unknown as LessonProposalRepo, fakeStore(row).store);
+  new FamilyRequestService(
+    proposals as unknown as LessonProposalRepo,
+    fakeStore(row).store,
+    checker as unknown as ConflictChecker,
+  );
 
 describe('FamilyRequestService: «اطلب موعدًا آخر» and «سحب الطلب» (owner 2026-11-17)', () => {
   beforeEach(() => {
     vi.resetAllMocks();
     vi.useFakeTimers({ now: NOW });
+    checker.check.mockResolvedValue([]);
   });
   afterEach(() => vi.useRealTimers());
 
@@ -52,5 +61,36 @@ describe('FamilyRequestService: «اطلب موعدًا آخر» and «سحب ا
     await expect(service().withdraw(LESSON_ID, FAMILY_USER)).rejects.toMatchObject({
       response: { code: 'no_request' },
     });
+  });
+
+  it("checks the proposed time against the teacher's lessons, leaving the lesson itself out", async () => {
+    await service().request({ lessonId: LESSON_ID, body: { startsAt: LATER }, actor: FAMILY_USER });
+    expect(checker.check).toHaveBeenCalledWith({
+      teacherId: TEACHER_ID,
+      studentIds: [STUDENT_ID],
+      proposed: [{ starts_at: new Date(LATER), ends_at: new Date('2026-10-05T15:45:00.000Z') }],
+      excludeIds: [LESSON_ID],
+    });
+  });
+
+  it('a clash → 409 conflict with the clashes, no other lesson or student named; nothing stored', async () => {
+    const at = { startsAt: LATER, endsAt: '2026-10-05T15:45:00.000Z' };
+    checker.check.mockResolvedValue([{ kind: 'teacher_busy', ...at, lessonId: 'x', studentId: 'y' }]);
+    const call = { lessonId: LESSON_ID, body: { startsAt: LATER }, actor: FAMILY_USER };
+    const asked = service().request(call);
+    await expect(asked).rejects.toMatchObject({
+      response: { code: 'conflict', conflicts: [{ kind: 'teacher_busy', ...at }] },
+    });
+    const answer = await asked.then(
+      () => null,
+      (e: unknown) => (e instanceof HttpException ? e.getResponse() : null),
+    );
+    expect(answer).toMatchObject({ conflicts: [expect.not.objectContaining({ lessonId: 'x' })] });
+    expect(proposals.create).not.toHaveBeenCalled();
+  });
+
+  it('keeps no reason as null and a typed one as the note', async () => {
+    await service().request({ lessonId: LESSON_ID, body: { startsAt: LATER, note: '' }, actor: FAMILY_USER });
+    expect(proposals.create).toHaveBeenCalledWith(expect.objectContaining({ note: null }));
   });
 });

@@ -1,0 +1,17 @@
+export { reduce } from './mushaf-reducer';
+export { dropPointer } from './mushaf-handlers';
+export { answererOf } from './mushaf-roster';
+export { isLeader, isStudent, mayApply } from './mushaf-permissions';
+export { mergeSync, syncMessages } from './mushaf-sync';
+export { clampPage, initialMushafState, viewPage } from './mushaf-state';
+export type {
+  MarkedWord,
+  MushafInput,
+  MushafLastMark,
+  MushafLocal,
+  MushafPointer,
+  MushafSender,
+  MushafState,
+  MushafWordView,
+  PointedBy,
+} from './mushaf.types';

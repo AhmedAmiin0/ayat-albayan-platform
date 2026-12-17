@@ -44,6 +44,12 @@ describe('createLivekitRoom', () => {
     fake.cam.mockResolvedValue(undefined);
   });
 
+  it('redraws once a remote track is unpublished, so a stopped share leaves no tile', () => {
+    createLivekitRoom();
+    expect(fake.handlers.has('TrackUnpublished')).toBe(true);
+    expect(fake.handlers.has('TrackPublished')).toBe(true);
+  });
+
   it('connects, starts mic then camera, and reports the ones that failed', async () => {
     const denied = new Error('no');
     fake.mic.mockRejectedValue(denied);
@@ -52,6 +58,16 @@ describe('createLivekitRoom', () => {
     expect(fake.connect).toHaveBeenCalledWith('wss://x', 'tok');
     expect(failures).toEqual([{ device: 'mic', error: denied }]);
     expect(c.snapshot().status).toBe('connected');
+  });
+
+  it('is connected before the mic and camera start, so the data channel listens at once', async () => {
+    let statusAtMic = '';
+    const c = createLivekitRoom();
+    fake.mic.mockImplementation(async () => {
+      statusAtMic = c.snapshot().status;
+    });
+    await c.connect('wss://x', 'tok');
+    expect(statusAtMic).toBe('connected');
   });
 
   it('starts only what the device check left on, on the chosen device', async () => {

@@ -3,12 +3,18 @@ import { describe, expect, it } from 'vitest';
 import { familyPick, picksChild } from './family-pick';
 
 const kid = (id: string): PortalStudent => ({
-  id, code: `AB-${id}`, name: id, tz: 'Asia/Riyadh', contact_is_self: false,
+  id,
+  code: `AB-${id}`,
+  name: id,
+  tz: 'Asia/Riyadh',
+  contact_is_self: false,
 });
 const a = kid('a');
 const b = kid('b');
 const me = (kind: PortalHome['kind'], students: PortalStudent[]): PortalHome => ({
-  kind, students, renew_url: null,
+  kind,
+  students,
+  renew_url: null,
 });
 
 describe('familyPick', () => {

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { AYAH_COUNTS } from './quran-ayahs';
 import { JUZ_NAMES, JUZ_STARTS, PAGE_STARTS, SURAHS } from './quran-data';
 import {
   ayahCount,
@@ -17,7 +18,8 @@ import {
 describe('quran data (Madani mushaf, Hafs)', () => {
   it('has 114 surahs, 6236 ayahs, 604 ascending page starts and 30 juz starts', () => {
     expect(SURAHS).toHaveLength(114);
-    expect(SURAHS.reduce((n, s) => n + s[2], 0)).toBe(6236);
+    expect(AYAH_COUNTS).toHaveLength(114);
+    expect(AYAH_COUNTS.reduce((n, c) => n + c, 0)).toBe(6236);
     expect(PAGE_STARTS).toHaveLength(604);
     expect(PAGE_STARTS.every((p, i) => i === 0 || p > (PAGE_STARTS[i - 1] ?? 0))).toBe(true);
     expect(JUZ_STARTS).toHaveLength(30);

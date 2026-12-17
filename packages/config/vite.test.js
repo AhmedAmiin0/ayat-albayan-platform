@@ -26,3 +26,8 @@ test('the dev server keeps its port in every mode', () => {
   assert.equal(webConfig({ ...base, mode: 'e2e' }).server.port, 5173);
   assert.equal(webConfig(base).server.port, 5173);
 });
+
+test('every web app serves the mushaf files with the immutable cache header', () => {
+  const names = webConfig(base).plugins.flat().map((p) => p && p.name);
+  assert.ok(names.includes('ab:mushaf-cache'));
+});

@@ -39,6 +39,7 @@ function Live({ screen, platform }: RoomBodyProps) {
       controls={controls}
       chatUnread={screen.chat ? screen.chat.unread : null}
       sheet={sheet}
+      mushaf={screen.mushaf}
     />
   );
 }

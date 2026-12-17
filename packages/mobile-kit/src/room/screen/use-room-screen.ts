@@ -3,6 +3,7 @@ import { useState } from 'react';
 import type { RoomHost } from '../host/host-types';
 import { useHostPanel } from '../host/use-host-panel';
 import type { SheetName } from '../live/LiveSheet';
+import { useRoomMushaf, type MushafRoomOptions, type RoomMushafInput } from '../mushaf';
 import { useRoomSession, type RoomSessionInput } from '../state/use-room-session';
 import { useLeaveGuard, type BackSource } from './use-leave-guard';
 
@@ -23,12 +24,33 @@ export interface RoomScreenInput extends RoomSessionInput {
   onBrowser?: (() => void) | undefined;
   /** The navigator's `beforeRemove`: Android's back asks first while in the room. */
   backSource?: BackSource | undefined;
+  /** The shared mushaf page: the admin switch and, for the lesson teacher, the save. */
+  mushaf?: MushafRoomOptions | undefined;
 }
+
+const NO_SHARE: MushafRoomOptions = { enabled: false };
 
 type Joined = ReturnType<typeof useRoomSession>['joined'];
 const roleOf = (joined: Joined) => joined?.role ?? null;
 /** The join answer turned the chat off: a trial lesson. */
 const lockedChat = (joined: Joined): boolean => joined?.chat === false;
+
+const isMeet = (joined: Joined): boolean => joined?.meet === true;
+
+/** The shared page rides on this session's room; one saved page per lesson or meeting. */
+const mushafInput = (
+  session: ReturnType<typeof useRoomSession>,
+  options: MushafRoomOptions | undefined,
+): RoomMushafInput => ({
+  room: session.client,
+  snap: session.snap,
+  join: {
+    role: roleOf(session.joined),
+    meet: isMeet(session.joined),
+    key: `${session.target.kind}-${session.target.id}`,
+  },
+  options: options ?? NO_SHARE,
+});
 
 /** Null when this room shows no chat control. */
 function chatControl(chat: RoomChat | null, locked: boolean, explain: () => void) {
@@ -38,8 +60,9 @@ function chatControl(chat: RoomChat | null, locked: boolean, explain: () => void
 
 /** Leaving stays on the screen; only back exits. */
 export function useRoomScreen(props: RoomScreenInput) {
-  const { onExit, host, chat, presence, backSource, onBrowser, ...input } = props;
+  const { onExit, host, chat, presence, backSource, onBrowser, mushaf, ...input } = props;
   const session = useRoomSession(input);
+  const page = useRoomMushaf(mushafInput(session, mushaf));
   const [sheet, setSheet] = useState<SheetName | null>(null);
   const live = session.phase.step === 'live';
   const panel = useHostPanel({
@@ -57,6 +80,7 @@ export function useRoomScreen(props: RoomScreenInput) {
     session,
     live,
     panel,
+    mushaf: page,
     presence: presence ?? [],
     sheet: live ? sheet : null,
     openSheet: setSheet,

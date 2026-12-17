@@ -9,7 +9,10 @@ const WORDS: ChildTabWords = {
     packageTab: 'package',
     app: {
       child: {
-        attendedSelf: 'attended-self', absentSelf: 'absent-self', chat: 'chat', chatUnread: 'chat {n}',
+        attendedSelf: 'attended-self',
+        absentSelf: 'absent-self',
+        chat: 'chat',
+        chatUnread: 'chat {n}',
       },
     },
   },

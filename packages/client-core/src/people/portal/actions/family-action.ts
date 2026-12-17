@@ -45,6 +45,7 @@ const FAMILY_ERRORS = [
   'no_request',
   'date_in_past',
   'group_lesson',
+  'conflict',
 ] as const;
 type FamilyError = (typeof FAMILY_ERRORS)[number];
 

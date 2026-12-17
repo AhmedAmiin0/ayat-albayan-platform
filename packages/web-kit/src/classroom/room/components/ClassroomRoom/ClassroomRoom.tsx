@@ -11,6 +11,8 @@ import { createLivekitRoom } from '@ab/web-kit/classroom/room/livekit/livekit-ro
 import { useRoom } from '@ab/web-kit/classroom/room/livekit/use-room';
 import { LiveRoom } from '@ab/web-kit/classroom/room/components/LiveRoom';
 import type { MediaChoice, RoomClient } from '@ab/web-kit/classroom/room/components/room-types';
+import type { MushafRoomOptions } from '@ab/web-kit/classroom/room/mushaf/room/room-mushaf.types';
+import { useForgetEndedMushaf } from '@ab/web-kit/classroom/room/mushaf/room/use-forget-ended-mushaf';
 
 export interface ClassroomRoomProps {
   join: RoomJoinResult;
@@ -27,6 +29,8 @@ export interface ClassroomRoomProps {
   onBack?: () => void;
   /** The parent's rejoin state; 410 lesson_ended makes the end final. */
   rejoin?: RejoinState & { endedForAll: boolean };
+  /** The shared mushaf page (docs/73): the admin switch and the teacher's save to the report. */
+  mushaf?: MushafRoomOptions;
 }
 
 interface CallProps extends ClassroomRoomProps {
@@ -38,6 +42,7 @@ interface CallProps extends ClassroomRoomProps {
 /** Connected (or connecting) with the chosen devices, until a closing screen takes over. */
 function Call({ join, make = createLivekitRoom, kit, media, onRejoin, onBack, rejoin }: CallProps) {
   const room = useRoom(join, make, media);
+  useForgetEndedMushaf({ status: room.snap.status, room: join.room, options: kit.mushaf });
   const endedForAll = rejoin?.endedForAll ?? false;
   const kind = closingOf({ status: room.snap.status, failure: room.failure, endedForAll });
   if (kind === null) return <LiveRoom room={room} join={join} kit={kit} />;

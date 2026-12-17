@@ -11,6 +11,7 @@ import { PortalHistoryRepo } from './history/portal-history.repo';
 import { PortalHistoryService } from './history/portal-history.service';
 import { PortalGuardianRepo } from './home/portal-guardian.repo';
 import { PortalHomeService } from './home/portal-home.service';
+import { PortalJoinController, PortalJoinRepo, PortalJoinService } from './join';
 import { PortalLessonExtras } from './lessons/portal-lesson-extras';
 import { PortalLessonsRepo } from './lessons/portal-lessons.repo';
 import { PortalLessonsService } from './lessons/portal-lessons.service';
@@ -29,7 +30,12 @@ import { PortalScopeRepo } from './scope/portal-scope.repo';
  */
 @Module({
   imports: [ClassroomModule, LessonsModule, SubscriptionsModule, BookingModule],
-  controllers: [PortalController, PortalRecordsController, PortalLessonActionsController],
+  controllers: [
+    PortalController,
+    PortalRecordsController,
+    PortalLessonActionsController,
+    PortalJoinController,
+  ],
   providers: [
     PortalScopeRepo,
     PortalScopes,
@@ -49,6 +55,8 @@ import { PortalScopeRepo } from './scope/portal-scope.repo';
     PortalActionDeps,
     PortalLessonActions,
     PortalSlotsService,
+    PortalJoinRepo,
+    PortalJoinService,
   ],
   exports: [PortalScopes, PortalReportsRepo],
 })

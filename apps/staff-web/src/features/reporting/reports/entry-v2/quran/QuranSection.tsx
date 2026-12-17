@@ -4,6 +4,7 @@ import { t } from '@ab/web-kit';
 import type { ReportEntryV2State } from '@/features/reporting/reports/entry-v2/use-report-entry-v2';
 import { ToggleChips } from '@/features/reporting/reports/entry-v2/ToggleChips';
 import { CARD, CARD_TITLE, OPTIONAL } from '@/features/reporting/reports/entry-v2/v2-classes';
+import { WordMarksCard } from '@/features/reporting/reports/entry-v2/WordMarksCard';
 import { pickTarget, surahRoom, type PickTarget } from './picker-state';
 import { SegmentCard } from './SegmentCard';
 import { SurahPicker } from './SurahPicker';
@@ -45,6 +46,7 @@ export function QuranSection({ s, memory }: QuranSectionProps) {
           onToggle={(k) => s.setContent((c) => ({ ...c, tajweed: c.tajweed === k ? null : k }))}
         />
       </section>
+      <WordMarksCard s={s} />
       {target && (
         <SurahPicker
           title={v2.segment[target.kind]}

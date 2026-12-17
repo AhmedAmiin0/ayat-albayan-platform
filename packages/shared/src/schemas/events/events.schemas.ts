@@ -8,9 +8,25 @@ const eventOf = <K extends string, P extends z.ZodObject>(kind: K, payload: P) =
 
 // Payloads carry ids only, never personal data: a listener reads the rest itself (docs/57 §4.4).
 const probe = z.strictObject({ probe_id: z.uuid() });
+const request = z.strictObject({ request_id: z.uuid(), lesson_id: z.uuid() });
+const answered = request.extend({ accepted: z.boolean() });
+const lessonRoom = z.strictObject({ lesson_id: z.uuid() });
+const resource = z.strictObject({ resource_id: z.uuid(), lesson_id: z.uuid() });
+const wordMarks = z.strictObject({ lesson_id: z.uuid(), student_id: z.uuid(), batch_id: z.uuid() });
+/** A student invited to a teacher's meeting (docs/72 Part 7 item 8): the chat card follows. */
+const invited = z.strictObject({ invitee_id: z.uuid(), meeting_id: z.uuid() });
 
 /** One schema per kind. `events.probe` only proves the transport end to end. */
-const CATALOGUE = [eventOf('events.probe', probe)] as const;
+const CATALOGUE = [
+  eventOf('events.probe', probe),
+  eventOf('reschedule_request.created', request),
+  eventOf('reschedule_request.answered', answered),
+  eventOf('lesson_room.started', lessonRoom),
+  eventOf('lesson_room.ended', lessonRoom),
+  eventOf('lesson_resource.added', resource),
+  eventOf('lesson.word_marks.saved', wordMarks),
+  eventOf('meeting_invite.created', invited),
+] as const;
 
 export const domainEvent = z.discriminatedUnion('kind', CATALOGUE);
 export type DomainEvent = z.infer<typeof domainEvent>;

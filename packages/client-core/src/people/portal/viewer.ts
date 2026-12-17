@@ -64,7 +64,14 @@ export const FAMILY_MEETINGS_SETTING = 'family_meetings_in_app';
 export const familyMeetingsOn = publicFlag(FAMILY_MEETINGS_SETTING);
 
 /** The child screen's tabs, in order (docs/50 §6). */
-export const CHILD_TABS = ['upcoming', 'attended', 'absent', 'recordings', 'package', 'chat'] as const;
+export const CHILD_TABS = [
+  'upcoming',
+  'attended',
+  'absent',
+  'recordings',
+  'package',
+  'chat',
+] as const;
 export type ChildTab = (typeof CHILD_TABS)[number];
 
 export interface ChildTabsInput {

@@ -1,12 +1,14 @@
 import { routePath } from '@ab/core';
 import {
   channelUnreadSchema,
+  portalJoinRoutes,
   portalRoutes,
   reportPageViewSchema,
   type ChannelUnread,
   type PortalHistory,
   type PortalHistoryStatus,
   type PortalHome,
+  type PortalJoinTarget,
   type PortalLessons,
   type PortalPackageView,
   type PortalReports,
@@ -15,6 +17,7 @@ import {
 import type { Call } from '../../core/http';
 import { listKey, pathKey } from '../../core/keys';
 import { portalUnreadPath } from '../../messaging/channels';
+import { untilOpen } from './lesson-window';
 
 // The family portal's reads (docs/31, docs/50 §7), shared by web and the family app: plain TanStack
 // Query options (no React), every answer parsed with the shared schema (rule 12). The API scopes
@@ -57,6 +60,13 @@ export interface PortalQueries {
   reportPageByIdQuery: (reportId: string) => PortalRead<ReportPageView> & { retry: false };
   portalHistoryQuery: (input: PortalHistoryInput) => PortalHistoryPages;
   portalUnreadQuery: (studentId: string) => PortalRead<ChannelUnread> & { refetchInterval: number };
+  portalJoinTargetQuery: (lessonId: string) => PortalRead<PortalJoinTarget> & PolledOnce;
+}
+
+/** A 404 (not this family's lesson) is final. */
+interface PolledOnce {
+  refetchInterval: typeof untilOpen;
+  retry: false;
 }
 
 interface Schema<T> {
@@ -110,6 +120,14 @@ export function portalQueries(call: Call): PortalQueries {
     portalUnreadQuery: (studentId: string) => ({
       ...read(portalUnreadPath(studentId), channelUnreadSchema),
       refetchInterval: PORTAL_REFRESH_MS,
+    }),
+    /** docs/71 Part 3: the lesson's way in from a join link, by lesson only. */
+    portalJoinTargetQuery: (lessonId: string) => ({
+      ...keyed(routePath(portalJoinRoutes.target, { lessonId }), () =>
+        call({ route: portalJoinRoutes.target, params: { lessonId } }),
+      ),
+      refetchInterval: untilOpen,
+      retry: false as const,
     }),
     portalHistoryQuery: (input: PortalHistoryInput): PortalHistoryPages => ({
       queryKey: listKey(routePath(portalRoutes.history, of(input.studentId)), {
