@@ -126,4 +126,14 @@ describe('portal sends', () => {
     api.answer('POST', `${LESSON}/room-link`, { url: 'x' });
     await expect(sends.roomLink({ studentId: 's1', lessonId: 'l1' })).rejects.toThrow();
   });
+
+  it('asks for a guest seat in a meeting the student was invited to, and checks it', async () => {
+    const path = '/portal/students/s1/meetings/m1/join';
+    const room = { url: 'wss://lk.example.org', token: 't', room: 'meeting-m1', role: 'guest' };
+    api.answer('POST', path, room);
+    await expect(sends.meetingJoin({ studentId: 's1', meetingId: 'm1' })).resolves.toEqual(room);
+    expect(lastWrite()).toEqual(posted(path));
+    api.answer('POST', path, { ...room, token: 1 });
+    await expect(sends.meetingJoin({ studentId: 's1', meetingId: 'm1' })).rejects.toThrow();
+  });
 });

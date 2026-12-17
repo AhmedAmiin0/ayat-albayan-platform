@@ -1,12 +1,19 @@
-// Test fixtures (test-only): a family chat's lesson reads and the lesson's way in.
+// Test fixtures (test-only): a family chat's reads, the lesson's way in and a fake browser tab.
+import { vi } from 'vitest';
+
 export const STUDENT = '11111111-1111-4111-8111-111111111111';
-const LESSON = '22222222-2222-4222-8222-222222222222';
+export const LESSON = '22222222-2222-4222-8222-222222222222';
+export const MEETING = '33333333-3333-4333-8333-333333333333';
+export const RESOURCE = '44444444-4444-4444-8444-444444444444';
 export const MEET = 'https://meet.google.com/abc-defg-hij';
 export const SERVER_NOW = '2026-12-17T16:12:00.000Z';
 const CHAT = `/portal/students/${STUDENT}/channel`;
+export const MESSAGES_PATH = `${CHAT}/messages`;
 export const RUNNING_PATH = `${CHAT}/running-lesson`;
 export const WINDOW_PATH = `${CHAT}/lesson-window`;
 export const TARGET_PATH = `/portal/lessons/${LESSON}/join-target`;
+export const MEETING_JOIN_PATH = `/portal/students/${STUDENT}/meetings/${MEETING}/join`;
+export const RESOURCES_PATH = `/portal/students/${STUDENT}/lessons/${LESSON}/resources`;
 
 export const running = (over: object = {}) => ({
   running: {
@@ -20,6 +27,7 @@ export const running = (over: object = {}) => ({
 });
 
 export const IDLE = { running: null, server_now: SERVER_NOW };
+export const NO_WINDOW = { next: null, server_now: SERVER_NOW };
 
 /** The next lesson at 18:00Z, its window opening at 17:45Z. */
 export const windowOf = (over: object = {}) => ({
@@ -47,3 +55,10 @@ export const target = (over: object = {}) => ({
   server_now: SERVER_NOW,
   ...over,
 });
+
+/** window.open's tab: the page points it at the link once the link arrives. */
+export function fakeTab() {
+  const tab = { opener: {}, location: { href: '' }, close: vi.fn() };
+  const open = vi.spyOn(window, 'open').mockReturnValue(tab as unknown as Window);
+  return { tab, open };
+}
