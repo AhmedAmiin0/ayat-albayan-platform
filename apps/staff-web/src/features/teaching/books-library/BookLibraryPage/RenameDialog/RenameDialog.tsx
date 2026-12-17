@@ -2,15 +2,13 @@ import { Button, Dialog, Field, FormAlert, Input, t } from '@ab/web-kit';
 import type { RenameDialogProps } from './RenameDialog.types';
 import { useRenameDialog } from './use-rename-dialog';
 
-const r = t.bookLibrary.renameDialog;
-
 /** The book's title as teachers see it in the lesson's books sheet. */
 export function RenameDialog(props: RenameDialogProps) {
   const v = useRenameDialog(props);
   return (
     <Dialog
       layout="sheet"
-      title={r.title}
+      title={t.bookLibrary.renameDialog.title}
       onClose={props.onClose}
       actions={
         <>
@@ -24,7 +22,7 @@ export function RenameDialog(props: RenameDialogProps) {
       }
     >
       <div className="grid gap-3">
-        <Field label={r.label} required error={v.error}>
+        <Field label={t.bookLibrary.renameDialog.label} required error={v.error}>
           {(field) => (
             <Input
               {...field}

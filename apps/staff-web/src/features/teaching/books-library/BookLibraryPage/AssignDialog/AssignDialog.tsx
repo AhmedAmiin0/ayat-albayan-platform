@@ -2,8 +2,6 @@ import { Button, Checkbox, Dialog, FormAlert, RadioChips, t } from '@ab/web-kit'
 import type { AssignDialogProps } from './AssignDialog.types';
 import { useAssignDialog } from './use-assign-dialog';
 
-const a = t.bookLibrary.assignDialog;
-
 /** Who may open the book in their lessons. */
 export function AssignDialog(props: AssignDialogProps) {
   const v = useAssignDialog(props);
@@ -32,7 +30,9 @@ export function AssignDialog(props: AssignDialogProps) {
         />
         {v.choosing && (
           <fieldset className="grid gap-1">
-            <legend className="mb-1 text-sm font-semibold text-ink">{a.teachers}</legend>
+            <legend className="mb-1 text-sm font-semibold text-ink">
+              {t.bookLibrary.assignDialog.teachers}
+            </legend>
             {v.teachers.map((tc) => (
               <Checkbox
                 key={tc.id}

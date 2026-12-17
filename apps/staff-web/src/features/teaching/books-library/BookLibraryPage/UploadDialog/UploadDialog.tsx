@@ -2,15 +2,12 @@ import { Button, Dialog, Field, FilePickButton, FormAlert, Input, t } from '@ab/
 import type { UploadDialogProps } from './UploadDialog.types';
 import { useUploadDialog } from './use-upload-dialog';
 
-const d = t.bookLibrary.uploadDialog;
-const PDF = 'application/pdf';
-
 /** A PDF for the library: refused here when it is not a PDF or over books_max_mb. */
 export function UploadDialog({ onClose }: UploadDialogProps) {
   const v = useUploadDialog();
   return (
     <Dialog
-      title={d.title}
+      title={t.bookLibrary.uploadDialog.title}
       onClose={onClose}
       actions={
         <>
@@ -19,14 +16,14 @@ export function UploadDialog({ onClose }: UploadDialogProps) {
           </Button>
           {!v.done && (
             <Button type="button" disabled={v.blocked} aria-busy={v.busy} onClick={v.submit}>
-              {d.submit}
+              {t.bookLibrary.uploadDialog.submit}
             </Button>
           )}
         </>
       }
     >
       <div className="grid gap-4">
-        <Field label={d.titleLabel} required>
+        <Field label={t.bookLibrary.uploadDialog.titleLabel} required>
           {(field) => (
             <Input
               {...field}
@@ -38,7 +35,12 @@ export function UploadDialog({ onClose }: UploadDialogProps) {
           )}
         </Field>
         <div className="grid justify-items-start gap-1">
-          <FilePickButton label={d.pick} accept={PDF} onFile={v.pick} disabled={v.pickOff} />
+          <FilePickButton
+            label={t.bookLibrary.uploadDialog.pick}
+            accept={v.accept}
+            onFile={v.pick}
+            disabled={v.pickOff}
+          />
           {v.fileName && <span className="text-sm text-ink-2">{v.fileName}</span>}
           <span className="text-xs text-ink-3">{v.hint}</span>
         </div>

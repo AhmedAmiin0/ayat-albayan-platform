@@ -18,6 +18,7 @@ export function useUploadDialog() {
     ...sendingView({ maxMb, refused, stage, send: upload }),
     title,
     titleMax: BOOK_TITLE_MAX,
+    accept: 'application/pdf',
     fileName: file?.name ?? null,
     blocked: sendBlocked(file, title, upload.isPending),
     setTitle,

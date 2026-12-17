@@ -14,40 +14,38 @@ import { RenameDialog } from './RenameDialog';
 import { UploadDialog } from './UploadDialog';
 import { useBookLibraryPage } from './use-book-library-page';
 
-const w = t.bookLibrary;
-
 /** The lesson library (docs/74 «Library»): nothing is deleted; a book switched off is hidden. */
 export function BookLibraryPage() {
   const v = useBookLibraryPage();
   return (
     <>
       <PageHead className="mb-2">
-        <Cartouche>{w.title}</Cartouche>
+        <Cartouche>{t.bookLibrary.title}</Cartouche>
         <HeadActions
           primary={
             <Button type="button" onClick={v.openUpload}>
-              {w.upload}
+              {t.bookLibrary.upload}
             </Button>
           }
         />
       </PageHead>
-      <p className="mb-4 max-w-prose text-body text-pretty text-ink-2">{w.subtitle}</p>
+      <p className="mb-4 max-w-prose text-body text-pretty text-ink-2">{t.bookLibrary.subtitle}</p>
       {v.failed && <FormAlert>{t.common.loadFailed}</FormAlert>}
       {v.loading && <ListSkeleton />}
       {v.empty && (
         <EmptyState
-          title={w.empty}
+          title={t.bookLibrary.empty}
           action={
             <Button type="button" onClick={v.openUpload}>
-              {w.upload}
+              {t.bookLibrary.upload}
             </Button>
           }
         >
-          {w.emptyHint}
+          {t.bookLibrary.emptyHint}
         </EmptyState>
       )}
       {v.books.length > 0 && (
-        <ul aria-label={w.listLabel} className="grid gap-3">
+        <ul aria-label={t.bookLibrary.listLabel} className="grid gap-3">
           {v.books.map((book) => (
             <BookRow key={book.id} book={book} onAssign={v.assign} onRename={v.rename} />
           ))}

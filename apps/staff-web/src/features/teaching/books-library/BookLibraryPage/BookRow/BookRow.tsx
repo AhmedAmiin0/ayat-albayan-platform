@@ -2,8 +2,6 @@ import { Button, FormAlert, StatusChip, Switch, t } from '@ab/web-kit';
 import type { BookRowProps } from './BookRow.types';
 import { useBookRow } from './use-book-row';
 
-const w = t.bookLibrary;
-
 /** One book: what it is, who opens it, its switch and what the admin may do with it. */
 export function BookRow(props: BookRowProps) {
   const v = useBookRow(props);
@@ -20,25 +18,25 @@ export function BookRow(props: BookRowProps) {
           <span aria-hidden="true"> · </span>
           <span>{v.audienceText}</span>
         </p>
-        {v.saveFailed && <FormAlert>{w.saveFailed}</FormAlert>}
+        {v.saveFailed && <FormAlert>{t.bookLibrary.saveFailed}</FormAlert>}
       </div>
       <div className="flex flex-wrap items-center gap-2 sm:justify-end">
         <Switch
           checked={props.book.enabled}
           onCheckedChange={v.toggle}
-          words={w.switch}
+          words={t.bookLibrary.switch}
           label={v.switchLabel}
           disabled={v.busy}
         />
         <Button type="button" variant="secondary" onClick={v.assign}>
-          {w.actions.assign}
+          {t.bookLibrary.actions.assign}
         </Button>
         <Button type="button" variant="ghost" onClick={v.rename}>
-          {w.actions.rename}
+          {t.bookLibrary.actions.rename}
         </Button>
         {v.failed && (
           <Button type="button" variant="secondary" disabled={v.busy} onClick={v.retry}>
-            {w.actions.retry}
+            {t.bookLibrary.actions.retry}
           </Button>
         )}
       </div>
