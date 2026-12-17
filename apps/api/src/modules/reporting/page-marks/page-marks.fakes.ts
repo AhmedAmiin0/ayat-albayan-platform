@@ -18,7 +18,7 @@ export const TEACHER_ID = '7e000000-0000-4000-8000-000000000002';
 export const KEY = 'ab000000-0000-4000-8000-000000000002';
 export const BOOK = 'b0000000-0000-4000-8000-000000000001';
 export const OTHER_BOOK = 'b0000000-0000-4000-8000-000000000002';
-export const VERSION = 'a'.repeat(64);
+const VERSION = 'a'.repeat(64);
 export const LESSON: PageMarksLesson = { teacher_id: TEACHER_ID, student_ids: [STUDENT] };
 
 export const TEACHER_LOGIN = 'pm-teacher';
