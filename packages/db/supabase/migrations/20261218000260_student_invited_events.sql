@@ -18,7 +18,7 @@ begin
   perform public.enqueue_domain_event(
     'meeting_invite.created',
     jsonb_build_object('invitee_id', new.id, 'meeting_id', new.meeting_id),
-    md5('meeting_invite.created:' || new.id::text)::uuid);
+    public.domain_event_id('meeting_invite.created:' || new.id::text));
   return null;
 end;
 $$;

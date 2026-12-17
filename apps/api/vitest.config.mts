@@ -3,13 +3,13 @@ import { fileURLToPath } from 'node:url';
 import swc from 'unplugin-swc';
 import { mergeConfig } from 'vitest/config';
 
-// swc keeps Nest decorator metadata that esbuild/oxc would drop.
-export default mergeConfig(testConfig(), {
+/** What every API vitest run adds to the shared config (vitest.word-marks.config.mts too). */
+export const API_TEST = {
+  // swc keeps Nest decorator metadata that esbuild/oxc would drop.
   plugins: [swc.vite({ module: { type: 'es6' } })],
   // `@/x` → src/x, as the root tsconfig.base.json `paths`.
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   test: {
-    include: ['bundle/**/*.test.mjs', 'lint.blocks.test.mjs'],
     // Dummy values so AppModule boots in tests; createClient makes no network call on construction.
     env: {
       SUPABASE_URL: 'http://127.0.0.1:54321',
@@ -20,4 +20,9 @@ export default mergeConfig(testConfig(), {
       API_CHECK_RESPONSES: '1',
     },
   },
+};
+
+export default mergeConfig(testConfig(), {
+  ...API_TEST,
+  test: { ...API_TEST.test, include: ['bundle/**/*.test.mjs', 'lint.blocks.test.mjs'] },
 });
