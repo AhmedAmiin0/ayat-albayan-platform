@@ -128,6 +128,7 @@ export class ChannelMediaTabs {
     const newest = entries.find((e) => e.source === 'message');
     if (!newest) return [];
     const upTo = new Date(Date.parse(newest.at) + WINDOW_MS).toISOString();
-    return this.repo.lessons({ studentId: read.studentId, upTo, limit: LESSONS_READ });
+    const { studentId, teacherId } = read;
+    return this.repo.lessons({ studentId, teacherId, upTo, limit: LESSONS_READ });
   }
 }

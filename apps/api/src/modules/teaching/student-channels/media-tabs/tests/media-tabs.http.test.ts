@@ -53,9 +53,13 @@ describe('GET …/media: a chat saved media over HTTP', () => {
     });
   });
 
-  it("a teacher's resources read keeps her own lessons only", async () => {
+  it("a teacher's resources and lesson spans keep her own lessons only", async () => {
+    t.repo.messages.mockResolvedValueOnce([messageAt('m1', 10, { kind: 'pdf' })]);
     await t.call('GET', `${TEACHER}?tab=links`, 'teacher');
     expect(t.repo.resourceLessons).toHaveBeenCalledWith(
+      expect.objectContaining({ studentId: ST, teacherId: T1 }),
+    );
+    expect(t.repo.lessons).toHaveBeenCalledWith(
       expect.objectContaining({ studentId: ST, teacherId: T1 }),
     );
   });

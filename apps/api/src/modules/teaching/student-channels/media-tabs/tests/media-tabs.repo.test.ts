@@ -43,6 +43,17 @@ describe("ChannelMediaTabsRepo: the resources tab's reads", () => {
     expect(f.trips).toEqual([]);
   });
 
+  it("a teacher's lesson spans keep her own lessons; another teacher's never come back", async () => {
+    const span = { id: LESSON, starts_at: at(0), ends_at: at(45), own: [{ student_id: ST }] };
+    const f = fakeDb({ lessons: [{ data: [span] }, { data: [span] }] });
+    const repo = new ChannelMediaTabsRepo(f.db);
+    const window = { studentId: ST, upTo: at(60), limit: 5 };
+    await repo.lessons({ ...window, teacherId: 't1' });
+    await repo.lessons({ ...window, teacherId: undefined });
+    const teacherEq = f.calls.filter((c) => c.method === 'eq' && c.args[0] === 'teacher_id');
+    expect(teacherEq.map((c) => c.args)).toEqual([['teacher_id', 't1']]);
+  });
+
   it('messages page on (created_at, id) too', async () => {
     const f = fakeDb({ channel_messages: [{ data: [] }] });
     await new ChannelMediaTabsRepo(f.db).messages(read({ before: EDGE }), {

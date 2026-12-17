@@ -6,6 +6,7 @@ import { afterCursor, type KeysetSpec } from '@/common/db/page';
 import type {
   LessonRef,
   LessonSpan,
+  LessonsRead,
   MediaMessageRow,
   MediaRead,
   MediaResourceRow,
@@ -81,16 +82,20 @@ export class ChannelMediaTabsRepo {
     return rows(await afterCursor(live, NEWEST_FIRST, read.before).limit(read.limit + 1));
   }
 
-  /** The student's latest lessons that start by `upTo` (a page's messages fall among them). */
-  async lessons(input: { studentId: string; upTo: string; limit: number }): Promise<LessonSpan[]> {
-    const res = await this.db
+  /**
+   * The student's latest lessons that start by `upTo` (a page's messages fall among them); a
+   * teacher's read keeps her own, so no other teacher's lesson id or time reaches her.
+   */
+  async lessons(input: LessonsRead): Promise<LessonSpan[]> {
+    const lessons = this.db
       .from('lessons')
       .select(LESSON_COLUMNS)
       .eq('own.student_id', input.studentId)
       .lte('starts_at', input.upTo)
-      .not('status', 'in', NOT_HELD)
-      .order('starts_at', { ascending: false })
-      .limit(input.limit);
+      .not('status', 'in', NOT_HELD);
+    const { teacherId } = input;
+    const mine = teacherId === undefined ? lessons : lessons.eq('teacher_id', teacherId);
+    const res = await mine.order('starts_at', { ascending: false }).limit(input.limit);
     return rows(res).map((l) => ({ id: l.id, starts_at: l.starts_at, ends_at: l.ends_at }));
   }
 }

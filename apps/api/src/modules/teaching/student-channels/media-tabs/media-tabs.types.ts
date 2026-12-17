@@ -70,3 +70,9 @@ export interface MediaRead {
   before: ChannelMediaCursor | undefined;
   limit: number;
 }
+
+/** The lessons a page's messages may fall in: up to `upTo`, a teacher's own only. */
+export interface LessonsRead extends Pick<MediaRead, 'studentId' | 'teacherId'> {
+  upTo: string;
+  limit: number;
+}
