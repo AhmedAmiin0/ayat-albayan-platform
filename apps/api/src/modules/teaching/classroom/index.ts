@@ -34,3 +34,6 @@ export {
   RecordingRepo,
   type RecordingRow,
 } from './recordings/recording.repo';
+export { studentBack } from './join/join-gate';
+export type { RoomLesson } from './max-duration/kept-rooms.types';
+export { readRoomLessons } from './max-duration/max-duration.repo';

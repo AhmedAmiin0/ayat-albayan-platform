@@ -24,6 +24,24 @@ const beforeCap = (l: RoomLesson, at: KeepAt): boolean =>
 const inUse = (l: RoomLesson, at: KeepAt): boolean =>
   held(l) && beforeCap(l, at) && teacherIn(l) && studentIn(l);
 
+/** Past ends_at: the lesson window (docs/72 Part 7 item 3) has closed. */
+export const pastEnd = (l: { ends_at: string }, at: Pick<KeepAt, 'now'>): boolean =>
+  at.now.getTime() > Date.parse(l.ends_at);
+
+const afterEndKept = (l: RoomLesson, at: KeepAt): boolean =>
+  pastEnd(l, at) && held(l) && beforeCap(l, at);
+
+/**
+ * A side whose connection dropped after the end may join again while the other side keeps the
+ * room, up to the classroom window close: the teacher while a student is inside...
+ */
+export const teacherMayRejoin = (l: RoomLesson, at: KeepAt): boolean =>
+  afterEndKept(l, at) && studentIn(l);
+
+/** ...and the student side (their link, a guardian) while the teacher is inside. */
+export const studentMayRejoin = (l: RoomLesson, at: KeepAt): boolean =>
+  afterEndKept(l, at) && teacherIn(l);
+
 /**
  * The lesson rooms the max-duration sweep leaves open this run: their teacher and a student are
  * still talking. Every other due room closes as before, so one side alone or an empty room keeps

@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { rows } from '@/common/db/errors';
+import { readRoomLessons, type RoomLesson } from '@/modules/teaching/classroom';
 import {
   PORTAL_LESSON_SELECT,
   type PortalLessonRow,
@@ -35,5 +36,10 @@ export class PortalJoinRepo {
         .overrideTypes<Embed[], { merge: false }>(),
     );
     return row?.lesson ? { studentId: row.student_id, lesson: row.lesson } : null;
+  }
+
+  /** The lesson with who is inside its room now: after the end the family may come back. */
+  roomLessons(ids: readonly string[]): Promise<RoomLesson[]> {
+    return readRoomLessons(this.db, ids);
   }
 }

@@ -59,7 +59,7 @@ describe('the chat list top bar', () => {
     expect(screen.queryByRole('region', { name: mine })).toBeNull();
   });
 
-  it('a lesson past its end that she is not inside leaves the bar', async () => {
+  it('a lesson past its end the server still lists stays: she may join again', async () => {
     mockApi.answer('GET', '/teachers/me/running-lessons', {
       items: [running('s1')],
       server_now: '2026-12-18T14:45:00.001Z',
@@ -70,8 +70,10 @@ describe('the chat list top bar', () => {
         <TeacherLiveBar rows={[row('s1', 'سلمى')]} tz="Asia/Riyadh" />
       </QueryClientProvider>,
     );
-    await vi.waitFor(() => expect(mockApi.reads()).toHaveLength(1));
-    expect(screen.queryByRole('region', { name: t.lessonLive.liveBar })).toBeNull();
+    const name = t.lessonLive.runningWith.replace('{name}', 'سلمى');
+    const banner = await screen.findByRole('region', { name });
+    expect(banner.textContent).toContain(t.lessonLive.timeUp);
+    expect(screen.getByRole('button', { name: t.lessonLive.join })).toBeTruthy();
   });
 
   it('nothing running, or a student no longer listed: no bar at all', async () => {

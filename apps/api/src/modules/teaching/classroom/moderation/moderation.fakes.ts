@@ -60,6 +60,7 @@ export const recordingRow = (over: Partial<RecordingRow> = {}): RecordingRow => 
 export function moderation() {
   return {
     addParticipant: vi.fn().mockResolvedValue(undefined),
+    roomLessons: vi.fn<ModerationRepo['roomLessons']>().mockResolvedValue([]),
     participant: vi.fn().mockResolvedValue(participantRow()),
     isBlocked: vi.fn().mockResolvedValue(false),
     roomFlags: vi.fn().mockResolvedValue({ trial: false, mode: null, link: null }),

@@ -69,20 +69,28 @@ test('no live room: the call button of the lesson window instead', async () => {
   expect(screen.queryByTestId('running-lesson-banner')).toBeNull();
 });
 
-test('past ends_at outside the room: no banner, the call button says no lesson', async () => {
+test('past ends_at, still listed: time is up and the join stays (the server decides)', async () => {
   const outside = { running: { ...RUNNING.running, inside: false }, server_now: LATE };
   answer(outside, { ...WINDOW, server_now: LATE });
-  await draw();
-  expect(await screen.findByText(t.lessonLive.call.noLesson)).toBeOnTheScreen();
-  expect(screen.queryByTestId('running-lesson-banner')).toBeNull();
+  const onJoin = await draw();
+  expect(await screen.findByLabelText(new RegExp(t.lessonLive.timeUp))).toBeOnTheScreen();
+  await fireEvent.press(screen.getByText(t.lessonLive.join));
+  expect(onJoin).toHaveBeenCalledWith(LESSON);
 });
 
-test('past ends_at inside the room: the banner says time is up, with no button', async () => {
+test('past ends_at inside the room: time is up, and the way back stays', async () => {
   const inside = { running: { ...RUNNING.running, inside: true }, server_now: LATE };
   answer(inside, { ...WINDOW, server_now: LATE });
   await draw();
   expect(await screen.findByLabelText(new RegExp(t.lessonLive.timeUp))).toBeOnTheScreen();
-  expect(screen.queryByText(t.lessonLive.back)).toBeNull();
+  expect(screen.getByText(t.lessonLive.back)).toBeOnTheScreen();
+});
+
+test('past ends_at with no live room listed: the call button says no lesson', async () => {
+  answer({ running: null, server_now: LATE }, { ...WINDOW, server_now: LATE });
+  await draw();
+  expect(await screen.findByText(t.lessonLive.call.noLesson)).toBeOnTheScreen();
+  expect(screen.queryByTestId('running-lesson-banner')).toBeNull();
 });
 
 test('a refused join reads under the bar', async () => {

@@ -11,10 +11,9 @@ import { notFound } from '@/common/http/errors';
 import { parseOrThrow } from '@/common/http/http';
 import { FamilyJoinLinks } from '@/modules/teaching/classroom/family-link/family-join.links';
 import {
-  assertInLessonWindow,
   assertNotEnded,
+  assertStudentWindow,
   assertWindowOpen,
-  lessonWindowCheckFor,
   windowCheckFor,
 } from '@/modules/teaching/classroom/join/join-gate';
 import { PublicJoinLimit } from '@/modules/teaching/classroom/join/join-limit';
@@ -61,7 +60,7 @@ export class StudentLinkService {
     const { student, lesson, win } = await this.resolve(call, now, false);
     if (!lesson) throw notFound('no_lesson');
     assertNotEnded(lesson);
-    assertInLessonWindow(lesson, now);
+    await assertStudentWindow({ lesson, now, win, rooms: this.admission });
     assertWindowOpen(lesson, now, win);
     return this.admitTo({ lesson, student, win, now, ...(name && { name }) });
   }
@@ -72,7 +71,7 @@ export class StudentLinkService {
     this.limit.assert(key, now.getTime());
     const { student, lesson, win } = await this.portalLesson(input, now);
     const flags = flagsOf(input, student);
-    lessonWindowCheckFor(flags)(lesson, now);
+    await assertStudentWindow({ lesson, now, win, flags, rooms: this.admission });
     windowCheckFor(flags)(lesson, now, win);
     return this.admitTo({ lesson, student, win, now, seat: seatOf(input) });
   }

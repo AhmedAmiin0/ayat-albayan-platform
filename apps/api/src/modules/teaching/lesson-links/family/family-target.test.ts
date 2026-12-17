@@ -15,6 +15,7 @@ const at = (iso: string, over: Partial<FamilyTargetContext> = {}): FamilyTargetC
   auto: false,
   inApp: false,
   classroom: true,
+  back: false,
   now: new Date(iso),
   ...over,
 });
@@ -41,6 +42,15 @@ describe('familyTarget: the window, decided on the server', () => {
 
   it('a lesson already marked held keeps its window', () => {
     expect(familyTarget(lesson({ status: 'completed' }), OPEN).state).toBe('open');
+  });
+
+  it('after the end, open again on our classroom while the teacher keeps it (docs/72)', () => {
+    const back = at('2026-12-17T16:40:00.000Z', { inApp: true, back: true });
+    expect(familyTarget(PLATFORM, back)).toMatchObject({ state: 'open', way: 'classroom' });
+    expect(familyTarget(PLATFORM, { ...back, back: false }).state).toBe('ended');
+    expect(familyTarget(lesson(), back).state).toBe('ended');
+    const moved = lesson({ meeting_mode: 'platform', status: 'rescheduled' });
+    expect(familyTarget(moved, back).state).toBe('cancelled');
   });
 });
 

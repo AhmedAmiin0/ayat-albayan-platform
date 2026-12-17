@@ -7,7 +7,7 @@ it('draws every state in every direction and theme', () => {
   render(<RunningLessonBannerShowcase />);
   for (const key of ['rtl-light', 'rtl-dark', 'ltr-light', 'ltr-dark']) {
     const frame = screen.getByRole('region', { name: key });
-    expect(within(frame).getAllByRole('button', { name: t.lessonLive.join })).toHaveLength(3);
+    expect(within(frame).getAllByRole('button', { name: t.lessonLive.join })).toHaveLength(4);
     expect(within(frame).getAllByRole('button', { name: t.lessonLive.back })).toHaveLength(1);
     expect(frame.getAttribute('dir')).toBe(key.slice(0, 3));
   }

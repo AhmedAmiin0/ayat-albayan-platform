@@ -46,11 +46,12 @@ describe('the running lesson banner on the web', () => {
     );
   });
 
-  it('past ends_at while inside: time is up, and no button to join or go back', () => {
+  it('past ends_at: time is up and the way in stays (the server decides a join back)', () => {
     const late = { serverNow: '2026-12-18T14:45:00.001Z', elapsedMs: 0 };
-    draw({ lesson: { ...LESSON, inside: true }, at: late });
+    const onJoin = draw({ at: late });
     expect(screen.getByRole('region', { name: w.running }).textContent).toContain(w.timeUp);
-    expect(screen.queryByRole('button')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: w.join }));
+    expect(onJoin).toHaveBeenCalledWith(LESSON.lesson_id);
   });
 
   it('at ends_at exactly the way in is still offered', () => {

@@ -6,7 +6,7 @@ import { TestFlagReader } from '@/common/auth/test-flag';
 import { ClassroomSettings } from '@/modules/teaching/classroom/classroom.settings';
 import type { AuthUser } from '@/common/auth/verify-token';
 import type { JoinLesson } from '@/modules/teaching/classroom/classroom.repo';
-import { assertNotEnded, lessonWindowCheckFor, windowCheckFor } from './join-gate';
+import { assertNotEnded, assertTeacherWindow, windowCheckFor } from './join-gate';
 import { LessonRoleService } from './lesson-role.service';
 import { RoomAdmission } from './room-admission';
 
@@ -19,7 +19,8 @@ import { RoomAdmission } from './room-admission';
  * lesson's room is refused 403 removed_from_room. A test login on a lesson whose students are all
  * test students skips the window (docs/56); its role check and lesson_ended stay. The teacher is
  * also held to the lesson window (403 outside_lesson_window, docs/72 Part 7 item 3), checked before
- * LiveKit so the refusal is the same on a server without a classroom.
+ * LiveKit so the refusal is the same on a server without a classroom; after the end the teacher may
+ * join again while a student is still inside (assertTeacherWindow).
  */
 interface JoinInput {
   user: AuthUser;
@@ -56,8 +57,10 @@ export class RoomJoinService {
 
   private async assertWindow(ctx: WindowCtx, now: Date): Promise<void> {
     const flags = await this.testFlagsOf(ctx.user, ctx.lesson.id);
-    if (lessonBound(ctx.role)) lessonWindowCheckFor(flags)(ctx.lesson, now);
-    windowCheckFor(flags)(ctx.lesson, now, joinWindowConfig(await this.settings.read()));
+    const win = joinWindowConfig(await this.settings.read());
+    const gate = { lesson: ctx.lesson, now, win, flags, rooms: this.admission };
+    if (lessonBound(ctx.role)) await assertTeacherWindow(gate);
+    windowCheckFor(flags)(ctx.lesson, now, win);
   }
 
   /** The student half is read only for a test login (a real one never skips). */

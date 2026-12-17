@@ -65,7 +65,10 @@ Applies to both apps and both web apps. Server time decides every window (rule 2
 3. **Calls only inside a scheduled lesson**: teacher↔student calls and room joins are allowed from
    15 minutes before start to the end (docs/71 Part 3's window); the API answers 403
    `outside_lesson_window` otherwise. Outside the window the call button is disabled with the next
-   lesson's time. Chat stays as the admin's chat mode sets it.
+   lesson's time. Chat stays as the admin's chat mode sets it. After the end, until the classroom
+   window closes, the teacher may join again while a student (by their link, or a guardian) is
+   inside, and the student side while the teacher is: a dropped connection must not lock a side
+   out of a lesson the other is still holding. Nobody else, and never a room ended for everyone.
 4. **Running lesson in chat**: when a lesson's room is live, the chat shows a pinned banner
    («الحلقة جارية الآن», elapsed and end time, «انضم» / «عودة إلى الحلقة»), the chat list shows the
    row's live pill and a top bar, and the thread gets system bubbles «بدأت الحلقة» and «انتهت

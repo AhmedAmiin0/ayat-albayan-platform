@@ -11,12 +11,14 @@ interface Times {
   now: number;
   opens: number;
   ends: number;
+  /** Past the end, our classroom stays open while the teacher keeps it (docs/72 Part 7 item 3). */
+  kept: boolean;
 }
 
 /** The first matching state wins; none matching is 'open' (both edges inclusive). */
 const STATES: readonly (readonly [FamilyJoinState, (t: Times) => boolean])[] = [
   ['early', (t) => t.now < t.opens],
-  ['ended', (t) => t.now > t.ends],
+  ['ended', (t) => t.now > t.ends && !t.kept],
 ];
 
 interface WayInput {
@@ -27,6 +29,10 @@ interface WayInput {
 
 const inClassroom = ({ lesson, ctx }: WayInput): boolean =>
   ctx.inApp && ctx.classroom && usesPlatform(meetingModeOf(lesson.meeting_mode), ctx.auto);
+
+/** Only our own classroom is kept: a Meet link's room is not ours to see. */
+const keptOpen = (ctx: FamilyTargetContext, way: FamilyWay): boolean =>
+  ctx.back && way === 'classroom';
 
 /** The first matching way wins; none matching is 'none'. */
 const WAYS: readonly (readonly [FamilyWay, (w: WayInput) => boolean])[] = [
@@ -46,9 +52,10 @@ function stateOf(lesson: FamilyLesson, times: Times): FamilyJoinState {
  */
 export function familyTarget(lesson: FamilyLesson, ctx: FamilyTargetContext): FamilyTarget {
   const opens = Date.parse(lesson.starts_at) - OPENS_BEFORE_MS;
-  const times = { now: ctx.now.getTime(), opens, ends: Date.parse(lesson.ends_at) };
   const input = { lesson, ctx, link: storedLink(lesson.meeting_link) };
   const way = WAYS.find(([, applies]) => applies(input))?.[0] ?? 'none';
+  const ends = Date.parse(lesson.ends_at);
+  const times = { now: ctx.now.getTime(), opens, ends, kept: keptOpen(ctx, way) };
   return {
     state: stateOf(lesson, times),
     opens_at: new Date(opens).toISOString(),

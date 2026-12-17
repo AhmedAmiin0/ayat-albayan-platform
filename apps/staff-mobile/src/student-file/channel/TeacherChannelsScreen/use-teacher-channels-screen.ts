@@ -1,6 +1,6 @@
 import { runningByStudent, teacherRunningLessonsQueryOptions } from '@ab/client-core';
 import { useQuery } from '@tanstack/react-query';
-import { call, useCardLive, useElapsedSince } from '@ab/mobile-kit';
+import { call, useCardLive } from '@ab/mobile-kit';
 import { useTeacherChannels } from '@/student-file/channel/channel-queries';
 import type { TeacherChannelsScreenView } from './TeacherChannelsScreen.types';
 
@@ -12,6 +12,5 @@ export function useTeacherChannelsScreen(): TeacherChannelsScreenView {
   useCardLive();
   const list = useTeacherChannels();
   const running = useQuery(teacherRunningLessonsQueryOptions(call));
-  const elapsedMs = useElapsedSince(running.dataUpdatedAt);
-  return { list, rows: list.data ?? [], live: runningByStudent(running.data, elapsedMs) };
+  return { list, rows: list.data ?? [], live: runningByStudent(running.data) };
 }
