@@ -1,4 +1,5 @@
-import { Button, Checkbox, Dialog, FormAlert, RadioChips, t } from '@ab/web-kit';
+import { Checkbox, Dialog, FormAlert, RadioChips, t } from '@ab/web-kit';
+import { SaveActions } from '@/features/teaching/books-library/BookLibraryPage/SaveActions';
 import type { AssignDialogProps } from './AssignDialog.types';
 import { useAssignDialog } from './use-assign-dialog';
 
@@ -9,16 +10,7 @@ export function AssignDialog(props: AssignDialogProps) {
     <Dialog
       title={v.title}
       onClose={props.onClose}
-      actions={
-        <>
-          <Button type="button" variant="ghost" onClick={props.onClose}>
-            {t.common.cancel}
-          </Button>
-          <Button type="button" disabled={v.busy} aria-busy={v.busy} onClick={v.submit}>
-            {t.common.save}
-          </Button>
-        </>
-      }
+      actions={<SaveActions onCancel={props.onClose} onSave={v.submit} busy={v.busy} />}
     >
       <div className="grid gap-4">
         <RadioChips
