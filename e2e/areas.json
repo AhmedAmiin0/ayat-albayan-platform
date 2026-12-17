@@ -594,6 +594,7 @@
     "sales/assistant-scope.sql.spec.ts",
     "finance/assistant-statements.sql.spec.ts",
     "sales/assistant-terms.sql.spec.ts",
+    "teaching/attend-keys.sql.spec.ts",
     "people/avatars.sql.spec.ts",
     "teaching/booking-day-times.sql.spec.ts",
     "finance/change-course.sql.spec.ts",

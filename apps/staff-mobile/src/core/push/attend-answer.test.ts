@@ -3,7 +3,7 @@ import { createTestQueryClient } from '@/test/query';
 import { answerAttend } from '@/core/push/attend-answer';
 import { bySend, mockCall } from '@ab/testing/mock-call';
 
-// docs/76 §5: «سأحضر» on the teacher's ask or ring is her own confirm, then her lessons refresh.
+// docs/76 §5: the attend button on the teacher's ask or ring is her own confirm, then a refresh.
 const mockSend = jest.fn(async () => ({}));
 const mockApi = mockCall();
 mockApi.onWrite(bySend((...args: unknown[]) => mockSend(...(args as []))));

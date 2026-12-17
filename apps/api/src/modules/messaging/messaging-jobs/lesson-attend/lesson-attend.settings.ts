@@ -8,7 +8,7 @@ const KEYS = [
   'lesson_ring_first_min',
   'lesson_ring_second_min',
 ] as const satisfies readonly SettingKey[];
-export type LessonAttendSettingsValues = SettingsSlice<(typeof KEYS)[number]>;
+type LessonAttendSettingsValues = SettingsSlice<(typeof KEYS)[number]>;
 
 /** The attendance ask and ring switch and its two ring times (docs/76 §6). */
 @Injectable()

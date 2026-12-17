@@ -5,8 +5,9 @@ import type * as Notifications from 'expo-notifications';
 import { portalLessonSend } from '@/portal';
 
 /**
- * «سأحضر» on the ask or a ring (docs/76 §5) is the family's own confirm of that student's lesson;
- * the tap still opens the child's page. A refusal (started, moved, a group lesson) stays silent.
+ * The attend button on the ask or a ring (docs/76 §5) is the family's own confirm of that
+ * student's lesson; the tap still opens the child's page. A refusal (started, moved, a group
+ * lesson) stays silent.
  */
 export function answerAttend(
   response: Notifications.NotificationResponse | null,

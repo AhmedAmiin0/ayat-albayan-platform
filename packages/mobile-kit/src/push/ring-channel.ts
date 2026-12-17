@@ -40,7 +40,7 @@ export async function ensureRingChannel(): Promise<boolean> {
 
 const OPENS = { opensAppToForeground: true };
 
-/** «سأحضر» / «لن أحضر» on the banner, both opening the app: nothing answers on the lock screen. */
+/** The attend and decline buttons on the banner both open the app: none answers on its own. */
 export async function ensureAttendCategory(): Promise<void> {
   try {
     await Notifications.setNotificationCategoryAsync(ATTEND_CATEGORY, [

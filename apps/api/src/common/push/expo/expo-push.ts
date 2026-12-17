@@ -38,7 +38,7 @@ export interface ExpoMessage {
   priority?: 'high';
   /** …and a background wake-up (iOS content-available; the app's task syncs its store). */
   _contentAvailable?: true;
-  /** The «سأحضر» / «لن أحضر» buttons the apps register (docs/76 §5). */
+  /** The attend and decline buttons the apps register (docs/76 §5). */
   categoryId?: string;
 }
 

@@ -1,7 +1,7 @@
 import { QueryClient } from '@tanstack/react-query';
 import { answerAttend } from './attend-answer';
 
-// docs/76 §5: «سأحضر» on the family's ask or ring is the portal's own confirm, then a refresh.
+// docs/76 §5: the attend button on the family's ask or ring is the portal confirm, then a refresh.
 const mockConfirm = jest.fn(async (_input: unknown) => ({}));
 jest.mock('@/portal', () => ({ portalLessonSend: { confirm: (i: unknown) => mockConfirm(i) } }));
 

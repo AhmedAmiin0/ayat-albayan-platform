@@ -8,7 +8,7 @@ const attendData = z.object({
   studentId: z.uuid().optional(),
 });
 
-/** A «سأحضر» button tap on the ask or a ring (docs/76 §5): what it confirms, else null. */
+/** A tap on the attend button of the ask or a ring (docs/76 §5): what it confirms, else null. */
 export function attendYes(action: string, data: unknown) {
   const parsed = attendData.safeParse(data);
   return action === ATTEND_YES && parsed.success ? parsed.data : null;

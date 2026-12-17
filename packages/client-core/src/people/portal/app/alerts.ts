@@ -50,7 +50,7 @@ const TARGETS: Partial<Record<AnyPushKind, Reader>> = {
   lesson_cancelled: toStudent('child'),
   course_paused: toStudent('child'),
   course_resumed: toStudent('child'),
-  // docs/76: the child's page holds the lesson card with «سأحضر» / «لن أحضر».
+  // docs/76: the child's page holds the lesson card with the attend / decline buttons.
   lesson_attend_ask: toStudent('child'),
   lesson_attend_ring: toStudent('child'),
   payment_received: toStudent('package'),
