@@ -6,7 +6,7 @@ import { seedFamily, seedLesson, withSql } from '../core/schedule';
 // docs/72 Part 7 against the real API and database: a fresh teacher per spec (no clash with the
 // shared e2e teacher's lessons), their own student, and a bearer token for API calls.
 
-export const API = 'http://localhost:3100';
+const API = 'http://localhost:3100';
 const env = (name: string) => process.env[name] ?? '';
 const PASSWORD = 'Lesson-flow-e2e-123';
 
