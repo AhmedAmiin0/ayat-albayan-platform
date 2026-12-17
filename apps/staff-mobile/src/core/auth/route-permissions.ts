@@ -13,6 +13,8 @@ export const ROUTE_PERMISSION = {
   payouts: 'payouts.read',
   expenses: 'expenses.read',
   invoices: 'invoices.read',
+  // Versions are published and plans changed by the admin only (docs/71 Part 4).
+  prices: 'pricing.manage',
   summary: 'dashboard.read',
   dashboard: 'dashboard.read',
   settings: 'settings.read',

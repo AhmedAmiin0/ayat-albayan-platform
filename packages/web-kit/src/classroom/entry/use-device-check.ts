@@ -56,7 +56,7 @@ export interface DeviceCheckController {
 }
 
 /** Microphone and camera, each on or off and on which device. */
-export function useDeviceCheck(initial: MediaChoice): DeviceCheckController {
+export function useDeviceControls(initial: MediaChoice): DeviceCheckController {
   const mic = useDevice('mic', { on: initial.mic, id: initial.micId });
   const cam = useDevice('cam', { on: initial.cam, id: initial.camId });
   return {

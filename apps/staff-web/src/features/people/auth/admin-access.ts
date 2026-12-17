@@ -22,6 +22,7 @@ export const ADMIN_PAGES: readonly (readonly [prefix: string, permission: Permis
   ['/admin/receivables', 'receivables.read'],
   ['/admin/finance', 'dashboard.read'],
   ['/admin/pricing', 'pricing.read'],
+  ['/admin/price-lists', 'pricing.manage'],
   ['/admin/settings', 'settings.read'],
   // It opens /admin/settings/communications, so it needs the same permission (docs/23 §2d).
   ['/admin/communications', 'settings.read'],

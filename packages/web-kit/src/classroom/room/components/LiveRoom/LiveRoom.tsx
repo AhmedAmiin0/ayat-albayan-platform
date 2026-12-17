@@ -1,5 +1,4 @@
 import type { RoomJoinResult } from '@ab/schedule';
-import { BoardStage } from '@ab/web-kit/classroom/board/BoardStage';
 import { ControlBar, type ChatControl } from '@ab/web-kit/classroom/room/components/ControlBar';
 import { STAFF_KIT, type RoomKit } from '@ab/web-kit/classroom/flow/room-kit';
 import { RoomMain } from '@ab/web-kit/classroom/flow/RoomMain';
@@ -11,6 +10,7 @@ import { PeopleList } from '@ab/web-kit/classroom/panel/PeopleList';
 import { RoomPanel, type PanelTab } from '@ab/web-kit/classroom/panel/RoomPanel';
 import { RoomTop } from '@ab/web-kit/classroom/room/components/RoomTop';
 import type { RoomController } from '@ab/web-kit/classroom/room/livekit/use-room';
+import { SharedStage } from '@ab/web-kit/classroom/room/mushaf/room/SharedStage';
 
 interface Props {
   room: RoomController;
@@ -33,10 +33,10 @@ const chatControl = (kit: RoomKit, ui: RoomUi): ChatControl | undefined =>
 /** A trial lesson's room has no text chat (join.chat false). */
 export function LiveRoom({ room, join, kit = STAFF_KIT }: Props) {
   const { snap } = room;
-  const tools = useRoomTools(room, join);
+  const tools = useRoomTools(room, join, kit.mushaf);
   const ui = useRoomUi(kit.features, room.leave);
-  const { board, share } = tools;
-  const layout = roomLayout(snap.tiles, board.visible, kit.features.spotlightTeacher);
+  const { board, share, mushaf } = tools;
+  const layout = roomLayout(snap.tiles, tools.staged, kit.features.spotlightTeacher);
   const tab = ui.panel === null ? null : PANEL_TAB[ui.panel];
   const people = snap.tiles.filter((x) => x.kind === 'camera').length;
   const waiting = kit.features.waitStage && isAlone(snap.tiles);
@@ -49,7 +49,7 @@ export function LiveRoom({ room, join, kit = STAFF_KIT }: Props) {
             layout={layout}
             tiles={snap.tiles}
             slots={tools.slots}
-            board={<BoardStage board={board} room={room} requests={share} />}
+            board={<SharedStage room={room} board={board} requests={share} mushaf={mushaf} />}
             waiting={{ on: waiting, note: kit.context?.waiting }}
             wideStrip={kit.features.wideStrip}
           />
@@ -68,6 +68,7 @@ export function LiveRoom({ room, join, kit = STAFF_KIT }: Props) {
       <ControlBar
         room={room}
         board={board}
+        mushaf={mushaf}
         role={join.role}
         share={share}
         onPeople={ui.people}

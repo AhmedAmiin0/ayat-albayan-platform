@@ -4,7 +4,7 @@ import { t } from '@ab/mobile-kit';
 import type { OptionsMenuProps } from './OptionsMenu.types';
 
 export function useOptionsMenu(props: OptionsMenuProps) {
-  const { lesson, title, now, open, busy, error, onClose, onPick, onDecline } = props;
+  const { lesson, title, options, open, busy, error, onClose, onPick, onDecline } = props;
   const [declining, setDeclining] = useState(false);
   const close = () => {
     setDeclining(false);
@@ -15,7 +15,7 @@ export function useOptionsMenu(props: OptionsMenuProps) {
   return {
     lesson,
     title,
-    now,
+    options,
     open,
     busy,
     error,

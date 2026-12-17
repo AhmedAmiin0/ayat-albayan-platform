@@ -10,10 +10,11 @@ export function LessonOptions({
   student,
   now,
   title,
+  options,
   onNotice,
   children,
 }: LessonOptionsProps) {
-  const o = useLessonOptions({ lesson, student, now, onNotice });
+  const o = useLessonOptions({ lesson, student, now, onNotice, options });
   if (!o.openMenu) return <OptionsTrigger open={null} render={children} />;
   return (
     <>
@@ -21,7 +22,7 @@ export function LessonOptions({
       <OptionsMenu
         lesson={lesson}
         title={title}
-        now={now}
+        options={o.offered}
         open={o.sheet === 'menu'}
         busy={o.busy}
         error={o.error}

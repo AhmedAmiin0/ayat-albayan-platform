@@ -4,7 +4,7 @@ import { mediaWish } from '../model/cam-mic';
 import { takeHandoff } from '../model/join-handoff';
 import type { PhaseEvent } from '../model/room-phase';
 import type { CamMicAnswer, MediaWish, RoomClient, RoomCredentials, RoomPlatform } from '../model/room-types';
-import type { RoomTarget } from '@ab/schedule';
+import type { JoinRole, RoomTarget } from '@ab/schedule';
 import { roomFailure } from './room-failure';
 
 interface JoinInput {
@@ -13,14 +13,15 @@ interface JoinInput {
   target: RoomTarget;
   dispatch: ActionDispatch<[PhaseEvent]>;
   fetchJoin: (target: RoomTarget) => Promise<RoomCredentials>;
+  onJoinedAs?: ((role: JoinRole | null) => void) | undefined;
   /** Before connecting: the controls start over (the front camera). */
   onJoining: () => void;
   /** Connected: the controls read the output LiveKit chose. */
   onJoined: () => void;
 }
 
-/** One's role and the chat flag of the current join (null before the first one). */
-type JoinedAs = Pick<RoomCredentials, 'role' | 'chat'>;
+/** One's role, the chat flag and the Meet flag of the current join (null before the first one). */
+type JoinedAs = Pick<RoomCredentials, 'role' | 'chat' | 'meet'>;
 
 /** A refusal that means the lesson was ended for everyone (410 lesson_ended): no way back. */
 const endedForAll = (e: unknown): boolean => apiErrorCode(e) === 'lesson_ended';
@@ -38,7 +39,8 @@ export function useRoomJoin(input: JoinInput) {
     input.onJoining();
     try {
       const creds = takeHandoff(target) ?? (await fetchJoin(target));
-      setJoined({ role: creds.role, chat: creds.chat });
+      setJoined({ role: creds.role, chat: creds.chat, meet: creds.meet });
+      input.onJoinedAs?.(creds.role);
       await platform.audio.start();
       await client.connect(creds, mediaWish(answer, wanted));
       dispatch({ type: 'joined' });

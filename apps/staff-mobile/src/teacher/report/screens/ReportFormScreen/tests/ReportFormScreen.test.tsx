@@ -2,7 +2,7 @@ import type { ReportFormResponse } from '@ab/shared';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { t, ltr } from '@ab/mobile-kit';
 import { createTestQueryClient, renderWithQuery } from '@/test/query';
-import { reportFormKey } from '@/teacher/report/hooks/api';
+import { reportFormKey } from '@/core/lib/query/report-form';
 import { formResponse } from '@/teacher/report/testing/fixtures';
 import { ReportFormScreen } from '@/teacher/report/screens/ReportFormScreen/ReportFormScreen';
 import { mockCall } from '@ab/testing/mock-call';

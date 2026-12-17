@@ -1,5 +1,6 @@
 import { liquidGlassReady } from '../../surface/LiquidGlass';
-import type { RoundLook, RoundLookInput, RoundTone } from './RoundButton.types';
+import type { RoundTone } from './round-button.schemas';
+import type { RoundLook, RoundLookInput } from './RoundButton.types';
 
 type RoundKind = 'end' | 'accept' | 'on' | 'off';
 

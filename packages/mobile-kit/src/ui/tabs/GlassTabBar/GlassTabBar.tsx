@@ -1,23 +1,13 @@
-import type { BottomTabBarProps } from 'expo-router/js-tabs';
-import { I18nManager, Platform, useWindowDimensions, View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { t } from '../../../lib/i18n/i18n';
-import { useTheme } from '../../../theme';
-import { BAR_HEIGHT, BAR_SIDE, barBottom } from '../../layout/tab-bar-inset';
+import { BAR_HEIGHT, BAR_SIDE } from '../../layout/tab-bar-inset';
 import { GlassGradient } from '../../primitives/GlassGradient';
-import { useA11yPref } from '../../primitives/use-a11y-pref';
-import type { TabItem } from '../AppNativeTabs';
-import { barRoutes } from '../bar-routes';
 import { TabEdge } from '../TabEdge';
 import { TabPill } from '../TabPill';
 import { TabRoutes } from '../TabRoutes';
-import { usePillOffset } from '../use-pill-offset';
-import { useReportBarHeight } from '../use-report-bar-height';
-import { capsuleSurface } from './capsule-surface';
 import { LiquidGlass } from '../../surface/LiquidGlass';
-
-interface GlassTabBarProps extends BottomTabBarProps {
-  tabs: readonly TabItem[];
-}
+import type { GlassTabBarProps } from './GlassTabBar.types';
+import { useGlassTabBar } from './use-glass-tab-bar';
 
 /**
  * The bottom tabs as a floating glass capsule «like iOS» (docs/29 §7): 20pt from
@@ -30,17 +20,7 @@ interface GlassTabBarProps extends BottomTabBarProps {
  * Reduce Transparency: an opaque fill.
  */
 export function GlassTabBar({ state, navigation, insets, tabs }: GlassTabBarProps) {
-  const { color, glass } = useTheme();
-  const width = useWindowDimensions().width;
-  const opaque = useA11yPref('reduceTransparency');
-  const reduceMotion = useA11yPref('reduceMotion');
-  const bottom = barBottom(insets.bottom);
-  const bar = barRoutes({ routes: state.routes, index: state.index, tabs });
-  const tabWidth = (width - 2 * BAR_SIDE - 8) / bar.routes.length;
-  const x = usePillOffset({ index: bar.index, tabWidth, rtl: I18nManager.isRTL, reduceMotion });
-  useReportBarHeight(bottom + BAR_HEIGHT);
-  const sheen = glass.sheen;
-  const surface = capsuleSurface({ opaque, color, glass });
+  const { bottom, tabWidth, x, sheen, surface } = useGlassTabBar({ state, insets, tabs });
 
   return (
     <>

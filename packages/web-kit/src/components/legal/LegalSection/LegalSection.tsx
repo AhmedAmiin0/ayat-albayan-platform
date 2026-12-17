@@ -1,4 +1,4 @@
-import { Card } from '@ab/web-kit/components/ui/surface/card';
+import { Card } from '@ab/web-kit/components/ui/surface/Card';
 import { LEGAL_LIST_CLASS } from '@ab/web-kit/components/legal/legal-look';
 import type { LegalSectionProps } from './LegalSection.types';
 

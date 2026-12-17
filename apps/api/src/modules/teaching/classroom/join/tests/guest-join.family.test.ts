@@ -55,8 +55,13 @@ describe('guest join with the family join token', () => {
     expect(mod.isBlocked).toHaveBeenCalledWith(LESSON_ID, { joinLinkId: LESSON_LINK_ID });
   });
 
-  it("keeps today's checks: early 403 join_not_open_yet, a revoked row 410 link_expired", async () => {
-    expect((await fail(join(TOKEN, EARLY))).getResponse()).toMatchObject({ code: 'join_not_open_yet' });
+  it("the student's side only inside the lesson window: early or after the end 403 outside_lesson_window", async () => {
+    expect((await fail(join(TOKEN, EARLY))).getResponse()).toMatchObject({ code: 'outside_lesson_window' });
+    const late = await fail(join(TOKEN, new Date('2026-10-05T17:10:00Z')));
+    expect([late.getStatus(), late.getResponse()]).toMatchObject([403, { code: 'outside_lesson_window' }]);
+  });
+
+  it("keeps today's checks: a revoked row 410 link_expired", async () => {
     q.linkById.mockResolvedValueOnce(linkRow({ revoked_at: '2026-10-05T10:00:00Z' }));
     expect((await fail(join())).getResponse()).toMatchObject({ code: 'link_expired' });
   });

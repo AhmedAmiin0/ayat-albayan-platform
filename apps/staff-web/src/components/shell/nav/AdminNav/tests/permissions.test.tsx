@@ -26,7 +26,13 @@ describe('AdminNav — dynamic roles', () => {
   });
 
   it('shows everything to the system admin (default)', () => {
-    expect(visibleGroups(() => true).flat()).toHaveLength(23);
+    expect(visibleGroups(() => true).flat()).toHaveLength(24);
+  });
+
+  it('«الأسعار» (price versions) is for pricing.manage; sales keep only the calculator', () => {
+    render(<AdminNav can={only('pricing.read')} />);
+    expect(screen.getByRole('link', { name: t.pricing.title })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: t.priceVersions.nav })).toBeNull();
   });
 
   it('gives every item the same permission the /admin route guard checks for its page', () => {

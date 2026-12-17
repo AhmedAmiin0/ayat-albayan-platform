@@ -43,7 +43,7 @@ describe('meeting routes: open the room, the student link', () => {
   it('POST /public/student/:token/join: 403 before the window, 200 a guest token once open', async () => {
     const early = await h.call({ method: 'POST', url: `${page}/join`, token: null, body: {}, ip: '2.2.2.2' });
     expect(early.statusCode).toBe(403);
-    expect(early.json()).toMatchObject({ code: 'join_not_open_yet' });
+    expect(early.json()).toMatchObject({ code: 'outside_lesson_window' });
     vi.setSystemTime(OPEN);
     const res = await h.call({ method: 'POST', url: `${page}/join`, token: null, body: {}, ip: '2.2.2.3' });
     expect(res.statusCode).toBe(200);

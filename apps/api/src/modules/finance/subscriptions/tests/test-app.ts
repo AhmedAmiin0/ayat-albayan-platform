@@ -20,6 +20,7 @@ import { PayoutsRepo } from '@/modules/finance/payouts/payouts.repo';
 import { CorrectionsRepo } from '@/modules/finance/teacher-earnings/summary/corrections.repo';
 import { EarningsRepo } from '@/modules/finance/teacher-earnings/earnings.repo';
 import { PricingService } from '@/modules/finance/pricing/pricing.service';
+import { PriceTables } from '@/modules/finance/price-lists';
 import { SalesRepo } from '@/modules/sales/sales/shared';
 import { SalesFamilyRepo } from '@/modules/sales/sales-money/shared/sales-family.repo';
 import { InboundMedia } from '@/modules/messaging/whatsapp/messages/inbound-media/inbound-media.service';
@@ -105,6 +106,7 @@ export async function moneyAppOf(
     .overrideProvider(SettingsService).useValue(m.settings)
     .overrideProvider(StorageService).useValue(m.storage)
     .overrideProvider(PricingService).useValue(m.pricing)
+    .overrideProvider(PriceTables).useValue(m.tables)
     .overrideProvider(SalesRepo).useValue(m.sales)
     .overrideProvider(SalesFamilyRepo).useValue(m.family)
     .overrideProvider(InboundMedia).useValue(m.media)

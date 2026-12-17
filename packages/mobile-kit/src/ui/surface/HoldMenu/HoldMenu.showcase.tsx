@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { View } from 'react-native';
-import { ReplyIcon } from '../../../chat-ui/icons/chat-glyphs';
+import { ReplyIcon } from '../../../chat-ui/icons/ReplyIcon';
 import { t } from '../../../lib/i18n/i18n';
 import { space, type, useTheme } from '../../../theme';
 import { AppText } from '../../primitives/AppText';

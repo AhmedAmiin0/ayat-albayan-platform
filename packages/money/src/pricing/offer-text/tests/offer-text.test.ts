@@ -1,3 +1,4 @@
+import { PRICE_TABLE_V1 } from '../../price-table';
 import { describe, expect, it } from 'vitest';
 import { durationWords, packageLine, packageWords } from '../offer-text';
 import { quote } from '../../quote';
@@ -22,7 +23,7 @@ const base = { duration: 45, country: 'SA', students: 1, discount: 0 } as const;
 
 describe('packageWords', () => {
   it('a package says its own name and lesson count', () => {
-    expect(packageWords(quote({ ...base, tier: 'bulk' }), labels)).toEqual({
+    expect(packageWords(quote({ table: PRICE_TABLE_V1, ...base, tier: 'bulk' }), labels)).toEqual({
       name: 'Bulk',
       sessions: '28 lessons',
     });
@@ -34,7 +35,10 @@ describe('packageWords', () => {
     [7, '7 few'],
     [20, '20 many'],
   ])('a custom count of %i is counted by the plural rules', (count, sessions) => {
-    expect(packageWords(quote({ ...base, count }), labels)).toEqual({ name: 'Custom', sessions });
+    expect(packageWords(quote({ table: PRICE_TABLE_V1, ...base, count }), labels)).toEqual({
+      name: 'Custom',
+      sessions,
+    });
   });
 });
 
@@ -47,23 +51,23 @@ describe('durationWords', () => {
 
 describe('packageLine', () => {
   it('name, lessons and the minutes of one lesson', () => {
-    expect(packageLine(quote({ ...base, tier: 'standard' }), labels)).toBe(
+    expect(packageLine(quote({ table: PRICE_TABLE_V1, ...base, tier: 'standard' }), labels)).toBe(
       'Standard (12 lessons - 45 min each)',
     );
   });
 
   it('weekly says the length it was quoted at', () => {
-    expect(packageLine(quote({ ...base, tier: 'weekly', duration: 45 }), labels)).toBe(
-      'Weekly (4 lessons - 45 min each)',
-    );
-    expect(packageLine(quote({ ...base, tier: 'weekly', duration: 90 }), labels)).toBe(
-      'Weekly (4 lessons - 90 min each)',
-    );
+    expect(
+      packageLine(quote({ table: PRICE_TABLE_V1, ...base, tier: 'weekly', duration: 45 }), labels),
+    ).toBe('Weekly (4 lessons - 45 min each)');
+    expect(
+      packageLine(quote({ table: PRICE_TABLE_V1, ...base, tier: 'weekly', duration: 90 }), labels),
+    ).toBe('Weekly (4 lessons - 90 min each)');
   });
 
   it('a custom count', () => {
-    expect(packageLine(quote({ ...base, count: 3, duration: 60 }), labels)).toBe(
-      'Custom (3 few - 60 each)',
-    );
+    expect(
+      packageLine(quote({ table: PRICE_TABLE_V1, ...base, count: 3, duration: 60 }), labels),
+    ).toBe('Custom (3 few - 60 each)');
   });
 });

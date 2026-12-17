@@ -1,12 +1,16 @@
 import { Tabs, t } from '@ab/web-kit';
 import { ChildPanel } from '@ab/web-kit/room';
+import { FamilyChat } from '@/features/children/FamilyChat';
 import type { Props } from './ChildBody.types';
 import { PREFIX, END_GAP } from './child-body.helpers';
 import { useChildBody } from './use-child-body';
 
-/** docs/50 §6: package tab only for a viewer who sees money; only the shown panel mounts. */
+/**
+ * docs/50 §6: package tab only for a viewer who sees money; only the shown panel mounts. The chat
+ * is the family's own: its cards open meetings and files, its lesson bar the join target.
+ */
 export function ChildBody({ student, kind, tab, onTab, exceptNext }: Props) {
-  const { tabs, shown, ids, open, openLesson } = useChildBody({ student, kind, tab });
+  const { tabs, shown, ids, open, openLesson, chat } = useChildBody({ student, kind, tab });
   return (
     <div className="grid gap-4">
       <Tabs
@@ -22,15 +26,19 @@ export function ChildBody({ student, kind, tab, onTab, exceptNext }: Props) {
         role="tabpanel"
         id={ids.panel}
         aria-labelledby={ids.tab}
-        className={`animate-fade-up ${END_GAP}`}
+        className={`grid animate-fade-up gap-3 ${END_GAP}`}
       >
-        <ChildPanel
-          tab={shown}
-          student={student}
-          onOpenReport={open}
-          onOpenLesson={openLesson}
-          exceptNext={exceptNext}
-        />
+        {chat ? (
+          <FamilyChat student={student} />
+        ) : (
+          <ChildPanel
+            tab={shown}
+            student={student}
+            onOpenReport={open}
+            onOpenLesson={openLesson}
+            exceptNext={exceptNext}
+          />
+        )}
       </div>
     </div>
   );

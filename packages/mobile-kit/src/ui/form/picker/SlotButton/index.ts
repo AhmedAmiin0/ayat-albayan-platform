@@ -1,1 +1,2 @@
-export { SlotButton, type SlotButtonProps } from './SlotButton';
+export { SlotButton } from './SlotButton';
+export type { SlotButtonProps } from './SlotButton.types';

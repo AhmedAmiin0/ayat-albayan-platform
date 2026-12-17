@@ -6,12 +6,13 @@ import { inputClass, hitClass, trackClass, knobClass } from './switch.helpers';
  * keeps the native keyboard and form behaviour. The hit area is 44 px at every width.
  */
 export function Switch(props: SwitchProps) {
-  const { checked, onCheckedChange, words, label, labelledBy, disabled, id } = props;
+  const { checked, onCheckedChange, words, label, labelledBy, disabled, id, testId } = props;
   return (
     <span className="inline-flex items-center gap-2">
       <span data-switch-hit className={hitClass}>
         <input
           id={id}
+          data-testid={testId}
           type="checkbox"
           role="switch"
           checked={checked}

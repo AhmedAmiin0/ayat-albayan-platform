@@ -63,7 +63,10 @@ export class SalesMoney {
     // alreadyStarted is not a column
     const { studentId, pricing, clientRequestId, lessonsUsedBefore, customPrice } = input;
     const { startsOn } = at;
-    const create = { studentId, pricing, clientRequestId, startsOn, lessonsUsedBefore };
+    const create = {
+      ...{ studentId, pricing, clientRequestId, startsOn, lessonsUsedBefore },
+      expectedPrice: input.expectedPrice,
+    };
     if (customPrice === undefined) return this.services.creator.create(create, at.actorId);
     await this.assertCustomPrice(input, customPrice);
     return this.services.creator.create({ ...create, customPrice }, at.actorId);

@@ -26,6 +26,10 @@ describe('presenceRole', () => {
     ]);
   });
 
+  it("a guardian by the student's link is the guardian, not the student", () => {
+    expect(presenceRole(row({ role: 'guardian' }))).toBe('guardian');
+  });
+
   it("a guest by a student's link is the student; by a bare link a guest", () => {
     expect(presenceRole(row())).toBe('student');
     expect(presenceRole(row({ link: { student_id: null } }))).toBe('guest');

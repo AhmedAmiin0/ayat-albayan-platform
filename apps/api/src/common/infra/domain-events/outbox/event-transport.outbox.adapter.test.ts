@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { eventTransportContract } from '@/common/infra/domain-events/testing/event-transport.contract';
+import { handlersOf } from '@/common/infra/domain-events/event-handlers';
 import { OutboxTickerTransport } from './event-transport.outbox.adapter';
 import { FakeOutboxStore } from './outbox.fake';
 
@@ -7,7 +8,7 @@ import { FakeOutboxStore } from './outbox.fake';
 
 const NOW = new Date('2026-11-23T08:00:00Z');
 const PROBE = { probe_id: '0b6c1d2e-3f40-4a51-8b62-7c8d9e0f1a2b' };
-const noop = { 'events.probe': () => Promise.resolve() };
+const noop = handlersOf([]);
 
 eventTransportContract('outbox ticker (fake store)', ({ maxAttempts }) => {
   const store = new FakeOutboxStore(() => NOW);
@@ -30,7 +31,7 @@ describe('OutboxTickerTransport', () => {
       retry: { maxAttempts: 5, delayMs: (attempt) => attempt * 1_000 },
       now: () => NOW,
     });
-    transport.start({ 'events.probe': () => Promise.reject(new Error('down')) });
+    transport.start(handlersOf([{ 'events.probe': () => Promise.reject(new Error('down')) }]));
     await expect(transport.drainOnce()).resolves.toEqual({
       claimed: 1,
       done: 0,

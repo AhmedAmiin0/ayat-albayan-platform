@@ -1,8 +1,9 @@
+import { PRICE_TABLE_V1 } from '../../price-table';
 import { describe, expect, it } from 'vitest';
 import { priceList } from '../price-list';
 import { priceListResponseSchema, priceListSchema } from '../price-list.schemas';
 
-const list = priceList({ country: 'SA', students: 2, discount: 10 });
+const list = priceList({ table: PRICE_TABLE_V1, country: 'SA', students: 2, discount: 10 });
 const fx = {
   quote: 'USD',
   rate: 0.25,
@@ -44,7 +45,13 @@ describe('priceListResponseSchema (GET /pricing/list)', () => {
   });
 
   it('takes a USD list with the rate it used', () => {
-    const usd = priceList({ country: null, students: 1, discount: 0, usdRate: fx.rate });
+    const usd = priceList({
+      table: PRICE_TABLE_V1,
+      country: null,
+      students: 1,
+      discount: 0,
+      usdRate: fx.rate,
+    });
     expect(priceListResponseSchema.parse({ ...usd, fx })).toEqual({ ...usd, fx });
   });
 

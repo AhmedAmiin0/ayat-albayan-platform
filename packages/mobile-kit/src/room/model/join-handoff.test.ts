@@ -8,8 +8,19 @@ test('the handed-over token is read once', () => {
   const join = { url: 'wss://x', token: 't', room: 'r', role: 'admin' as const };
   handOff(lesson, join);
   expect(takeHandoff(meeting)).toBeNull();
-  expect(takeHandoff(lesson)).toEqual({ url: 'wss://x', token: 't', role: 'admin', chat: true });
+  expect(takeHandoff(lesson)).toEqual({
+    url: 'wss://x',
+    token: 't',
+    role: 'admin',
+    chat: true,
+    meet: false,
+  });
   handOff(lesson, { ...join, role: 'guest', chat: false });
   expect(takeHandoff(lesson)).toMatchObject({ role: 'guest', chat: false });
   expect(takeHandoff(lesson)).toBeNull();
+});
+
+test('a Google Meet lesson is carried to the room, which then offers no shared mushaf page', () => {
+  handOff(lesson, { url: 'wss://x', token: 't', room: 'r', role: 'teacher', meet: true });
+  expect(takeHandoff(lesson)).toMatchObject({ meet: true });
 });

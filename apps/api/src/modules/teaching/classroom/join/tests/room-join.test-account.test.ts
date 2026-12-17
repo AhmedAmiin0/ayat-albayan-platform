@@ -36,14 +36,14 @@ describe('the staff room join before the window', () => {
     expect(lessonIsTest).toHaveBeenCalledWith(LESSON_ID);
   });
 
-  it('a test teacher on a real lesson is refused join_not_open_yet', async () => {
+  it('a test teacher on a real lesson is refused outside_lesson_window', async () => {
     lessonIsTest.mockResolvedValue(false);
-    expect(await codeOf(join({ ...TEACHER, isTest: true }))).toMatchObject({ code: 'join_not_open_yet' });
+    expect(await codeOf(join({ ...TEACHER, isTest: true }))).toMatchObject({ code: 'outside_lesson_window' });
   });
 
   it('a real teacher on a test lesson is refused, and the lesson is not even read', async () => {
     lessonIsTest.mockResolvedValue(true);
-    expect(await codeOf(join(TEACHER))).toMatchObject({ code: 'join_not_open_yet' });
+    expect(await codeOf(join(TEACHER))).toMatchObject({ code: 'outside_lesson_window' });
     expect(lessonIsTest).not.toHaveBeenCalled();
   });
 

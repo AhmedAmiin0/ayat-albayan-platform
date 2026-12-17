@@ -19,6 +19,7 @@ export const {
   portalPackageQuery,
   portalHistoryQuery,
   portalUnreadQuery,
+  portalJoinTargetQuery,
 } = portalQueries(client);
 
 export const portalApi = portalSends(client);

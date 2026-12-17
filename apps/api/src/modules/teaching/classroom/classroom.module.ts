@@ -25,7 +25,7 @@ import { RoomOpenModule } from './room-open.module';
  * Online classrooms on self-hosted LiveKit (docs/09): staff, family links, internal meetings. The
  * student file's recordings (modules/student-recordings) sign links and read rows the same way and
  * the family portal (modules/people/portal) admits its own student like the student's link does,
- * so the shared, recordings and student-link modules are re-exported.
+ * and opens a meeting its student was invited to, so those modules are re-exported.
  */
 @Module({
   imports: [
@@ -38,6 +38,6 @@ import { RoomOpenModule } from './room-open.module';
     ...[RoomJoinService, JoinLinkService, JoinLinkCopyService, JoinLinkStaffService],
     ...[GuestJoinService, JoinLinkResolver],
   ],
-  exports: [ClassroomSharedModule, RecordingsModule, StudentLinkModule],
+  exports: [ClassroomSharedModule, RecordingsModule, StudentLinkModule, InternalMeetingsModule],
 })
 export class ClassroomModule {}

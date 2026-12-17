@@ -1,3 +1,4 @@
+import { PRICE_TABLE_V1 } from '../../price-table';
 import { describe, expect, it } from 'vitest';
 import { PACKAGE_IDS, PRICING_DURATIONS } from '../../catalog';
 import { quote, type QuoteOptions } from '../quote';
@@ -17,7 +18,14 @@ function choices(): QuoteOptions[] {
     PRICING_DURATIONS.flatMap((duration) =>
       PLACES.flatMap((place) =>
         STUDENTS.flatMap((students) =>
-          DISCOUNTS.map((discount) => ({ ...place, tier, duration, students, discount })),
+          DISCOUNTS.map((discount) => ({
+            ...place,
+            table: PRICE_TABLE_V1,
+            tier,
+            duration,
+            students,
+            discount,
+          })),
         ),
       ),
     ),
@@ -39,7 +47,14 @@ describe('quote — the default rounding is unchanged', () => {
 
   it('keeps the half-unit results the calculator already gives', () => {
     // 90 × 0.45 is 40.49999999999999 in floating point: 40 today, and it stays 40.
-    const q = quote({ tier: 'starter', duration: 30, country: 'SA', students: 1, discount: 55 });
+    const q = quote({
+      table: PRICE_TABLE_V1,
+      tier: 'starter',
+      duration: 30,
+      country: 'SA',
+      students: 1,
+      discount: 55,
+    });
     expect(q.afterDiscount).toBe(40);
   });
 });

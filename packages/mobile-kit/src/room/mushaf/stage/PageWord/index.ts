@@ -1,0 +1,1 @@
+export { PageWord } from './PageWord';

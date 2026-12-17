@@ -558,6 +558,7 @@ export type Database = {
       channel_messages: {
         Row: {
           attachment_duration_ms: number | null;
+          card: Json | null;
           attachment_mime: string | null;
           attachment_name: string | null;
           attachment_path: string | null;
@@ -581,6 +582,7 @@ export type Database = {
         };
         Insert: {
           attachment_duration_ms?: number | null;
+          card?: Json | null;
           attachment_mime?: string | null;
           attachment_name?: string | null;
           attachment_path?: string | null;
@@ -604,6 +606,7 @@ export type Database = {
         };
         Update: {
           attachment_duration_ms?: number | null;
+          card?: Json | null;
           attachment_mime?: string | null;
           attachment_name?: string | null;
           attachment_path?: string | null;
@@ -2637,6 +2640,79 @@ export type Database = {
           },
         ];
       };
+      lesson_resources: {
+        Row: {
+          card_posted_at: string | null;
+          created_at: string;
+          created_by: string | null;
+          deleted_at: string | null;
+          duration_ms: number | null;
+          id: string;
+          kind: string;
+          lesson_id: string;
+          mime: string | null;
+          size_bytes: number | null;
+          storage_path: string | null;
+          teacher_id: string;
+          title: string;
+          url: string | null;
+        };
+        Insert: {
+          card_posted_at?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+          duration_ms?: number | null;
+          id?: string;
+          kind: string;
+          lesson_id: string;
+          mime?: string | null;
+          size_bytes?: number | null;
+          storage_path?: string | null;
+          teacher_id: string;
+          title: string;
+          url?: string | null;
+        };
+        Update: {
+          card_posted_at?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+          duration_ms?: number | null;
+          id?: string;
+          kind?: string;
+          lesson_id?: string;
+          mime?: string | null;
+          size_bytes?: number | null;
+          storage_path?: string | null;
+          teacher_id?: string;
+          title?: string;
+          url?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'lesson_resources_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'lesson_resources_lesson_id_fkey';
+            columns: ['lesson_id'];
+            isOneToOne: false;
+            referencedRelation: 'lessons';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'lesson_resources_teacher_id_fkey';
+            columns: ['teacher_id'];
+            isOneToOne: false;
+            referencedRelation: 'teachers';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       lesson_students: {
         Row: {
           attendance: Database['public']['Enums']['attendance'] | null;
@@ -2676,6 +2752,44 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: 'students';
             referencedColumns: ['id'];
+          },
+        ];
+      };
+      lesson_word_marks: {
+        Row: {
+          id: string;
+          kind: string;
+          lesson_id: string;
+          marked_at: string;
+          marked_by: string;
+          student_id: string;
+          word: string;
+        };
+        Insert: {
+          id?: string;
+          kind: string;
+          lesson_id: string;
+          marked_at?: string;
+          marked_by: string;
+          student_id: string;
+          word: string;
+        };
+        Update: {
+          id?: string;
+          kind?: string;
+          lesson_id?: string;
+          marked_at?: string;
+          marked_by?: string;
+          student_id?: string;
+          word?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'lesson_word_marks_lesson_id_student_id_fkey';
+            columns: ['lesson_id', 'student_id'];
+            isOneToOne: false;
+            referencedRelation: 'lesson_students';
+            referencedColumns: ['lesson_id', 'student_id'];
           },
         ];
       };
@@ -3626,6 +3740,44 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: 'v_subscription_balance';
             referencedColumns: ['subscription_id'];
+          },
+        ];
+      };
+      price_lists: {
+        Row: {
+          client_request_id: string | null;
+          created_by: string | null;
+          data: Json;
+          id: string;
+          note: string | null;
+          published_at: string;
+          version: number;
+        };
+        Insert: {
+          client_request_id?: string | null;
+          created_by?: string | null;
+          data: Json;
+          id?: string;
+          note?: string | null;
+          published_at?: string;
+          version: number;
+        };
+        Update: {
+          client_request_id?: string | null;
+          created_by?: string | null;
+          data?: Json;
+          id?: string;
+          note?: string | null;
+          published_at?: string;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'price_lists_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
           },
         ];
       };
@@ -4635,6 +4787,7 @@ export type Database = {
           name: string;
           name_normalized: string;
           notes: string | null;
+          price_list_id: string | null;
           profile_id: string | null;
           program: Database['public']['Enums']['program'];
           riwaya: string | null;
@@ -4664,6 +4817,7 @@ export type Database = {
           name: string;
           name_normalized: string;
           notes?: string | null;
+          price_list_id?: string | null;
           profile_id?: string | null;
           program?: Database['public']['Enums']['program'];
           riwaya?: string | null;
@@ -4693,6 +4847,7 @@ export type Database = {
           name?: string;
           name_normalized?: string;
           notes?: string | null;
+          price_list_id?: string | null;
           profile_id?: string | null;
           program?: Database['public']['Enums']['program'];
           riwaya?: string | null;
@@ -4703,6 +4858,13 @@ export type Database = {
           updated_at?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: 'students_price_list_id_fkey';
+            columns: ['price_list_id'];
+            isOneToOne: false;
+            referencedRelation: 'price_lists';
+            referencedColumns: ['id'];
+          },
           {
             foreignKeyName: 'students_brought_by_fkey';
             columns: ['brought_by'];
@@ -4803,6 +4965,7 @@ export type Database = {
           notes: string | null;
           package: Database['public']['Enums']['package_size'] | null;
           price: number;
+          price_list_id: string | null;
           price_source: NonNullable<Json>;
           renews_on: string | null;
           starts_on: string;
@@ -4832,6 +4995,7 @@ export type Database = {
           notes?: string | null;
           package?: Database['public']['Enums']['package_size'] | null;
           price: number;
+          price_list_id?: string | null;
           price_source: NonNullable<Json>;
           renews_on?: string | null;
           starts_on: string;
@@ -4861,6 +5025,7 @@ export type Database = {
           notes?: string | null;
           package?: Database['public']['Enums']['package_size'] | null;
           price?: number;
+          price_list_id?: string | null;
           price_source?: NonNullable<Json>;
           renews_on?: string | null;
           starts_on?: string;
@@ -4872,6 +5037,13 @@ export type Database = {
           updated_at?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: 'subscriptions_price_list_id_fkey';
+            columns: ['price_list_id'];
+            isOneToOne: false;
+            referencedRelation: 'price_lists';
+            referencedColumns: ['id'];
+          },
           {
             foreignKeyName: 'subscriptions_student_id_fkey';
             columns: ['student_id'];
@@ -5774,6 +5946,38 @@ export type Database = {
           },
         ];
       };
+      word_mark_batches: {
+        Row: {
+          created_at: string;
+          idempotency_key: string;
+          lesson_id: string;
+          saved: number;
+          student_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          idempotency_key: string;
+          lesson_id: string;
+          saved: number;
+          student_id: string;
+        };
+        Update: {
+          created_at?: string;
+          idempotency_key?: string;
+          lesson_id?: string;
+          saved?: number;
+          student_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'word_mark_batches_lesson_id_fkey';
+            columns: ['lesson_id'];
+            isOneToOne: false;
+            referencedRelation: 'lessons';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
     };
     Views: {
       v_activity_log: {
@@ -6467,6 +6671,16 @@ export type Database = {
       presence_install: { Args: Record<PropertyKey, never>; Returns: boolean };
       presence_topic_profile: { Args: { p_topic: string }; Returns: string };
       presence_touch: { Args: { p_profiles: string[] }; Returns: undefined };
+      publish_price_list: {
+        Args: {
+          p_actor: string;
+          p_based_on: string;
+          p_data: Json;
+          p_note: string;
+          p_request: string;
+        };
+        Returns: Database['public']['Tables']['price_lists']['Row'];
+      };
       push_live_sessions: { Args: { p_ids: string[] }; Returns: string[] };
       rate_limit_take: {
         Args: { p_buckets: string[]; p_maxes: number[]; p_window_ms: number };
@@ -6635,6 +6849,10 @@ export type Database = {
       unpay_assistant_statement: {
         Args: { p_actor: string; p_reason: string; p_statement: string };
         Returns: Json;
+      };
+      save_word_marks: {
+        Args: { p_by: string; p_key: string; p_lesson: string; p_marks: Json; p_student: string };
+        Returns: { replayed: boolean; saved: number }[];
       };
     };
     Enums: {

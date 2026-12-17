@@ -1,6 +1,5 @@
 import { currentServerNow } from '@ab/client-core';
-import { useEffect, useState } from 'react';
-import { AppState } from 'react-native';
+import { useTicker } from './use-ticker';
 
 const MINUTE = 60_000;
 
@@ -11,17 +10,5 @@ const MINUTE = 60_000;
  * next tick). The timer and the AppState listener are removed on unmount.
  */
 export function useNow(everyMs = MINUTE): Date {
-  const [now, setNow] = useState(currentServerNow);
-  useEffect(() => {
-    const tick = () => setNow(currentServerNow());
-    const id = setInterval(tick, everyMs);
-    const sub = AppState.addEventListener('change', (state) => {
-      if (state === 'active') tick();
-    });
-    return () => {
-      clearInterval(id);
-      sub.remove();
-    };
-  }, [everyMs]);
-  return now;
+  return useTicker(currentServerNow, everyMs);
 }

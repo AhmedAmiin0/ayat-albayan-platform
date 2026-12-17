@@ -23,6 +23,7 @@ export {
   subscribeChannelMessages,
 } from './channel-live';
 export { type TeacherPick, teacherChoice } from './teacher-pick';
+export * from './lesson-live';
 export {
   channelSeatKey,
   channelSeats,
@@ -89,3 +90,34 @@ export {
   teacherChannelCalls,
   teacherChannelWrites,
 } from './channel-calls';
+export {
+  type ChannelCardContext,
+  type ChannelCardIcon,
+  type ChannelCardLines,
+  type ChannelCardTone,
+  type ChannelCardWords,
+  type ChannelCardBubbleProps,
+  type CardActionContext,
+  type CardBubbleActions,
+  type RequestAnswerProps,
+  type RequestAnswerState,
+  type RequestAnswerStep,
+  useRequestAnswerState,
+  type ChannelCardActions,
+  answeredRequestIds,
+  cardBubbleActions,
+  cardLines,
+  CHANNEL_CARD_ICONS,
+  CHANNEL_CARD_SAMPLES,
+  CHANNEL_CARD_TONES,
+  channelCardIconSchema,
+  channelCardToneSchema,
+} from './channel-cards';
+export {
+  type ChannelMediaAsk,
+  type ChannelMediaPagesOptions,
+  channelMediaKeys,
+  channelMediaPages,
+  hasChannelMedia,
+  mediaGroups,
+} from './media-tabs';

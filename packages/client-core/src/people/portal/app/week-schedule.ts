@@ -87,8 +87,10 @@ export interface WeekSummary {
 }
 
 /** A lesson awaits the family while confirm is still among its options (lessonOptions). */
-const awaits = (now: Date) => (entry: WeekLesson): boolean =>
-  lessonOptions(entry.lesson, now).includes('confirm');
+const awaits =
+  (now: Date) =>
+  (entry: WeekLesson): boolean =>
+    lessonOptions(entry.lesson, now).includes('confirm');
 
 /** The summary of the week's days (weekSchedule); each teacher once, by Arabic name. */
 export function weekSummary(days: readonly WeekDay[], now: Date): WeekSummary {

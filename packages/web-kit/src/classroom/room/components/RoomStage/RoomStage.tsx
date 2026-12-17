@@ -26,7 +26,9 @@ export function RoomStage({ stage, board, strip, attach, actionFor, wideStrip = 
   const S = t.classroom.stage;
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2 lg:flex-row">
-      <div className="min-h-0 flex-1">
+      {/* The stage region is the one scroller: a shared mushaf page taller than the room scrolls
+          here, while the board and a shared screen fill it exactly. */}
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         {stage ? (
           <StageScreen screen={stage} strip={strip} attach={attach} actionFor={actionFor} />
         ) : (

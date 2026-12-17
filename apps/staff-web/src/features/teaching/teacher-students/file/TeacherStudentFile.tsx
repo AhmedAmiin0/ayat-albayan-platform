@@ -6,6 +6,7 @@ import { AttendanceLog } from '@/features/teaching/teacher-board';
 import { teacherStudentHeadQuery } from './api';
 import { CourseLine } from './CourseLine';
 import { FileHead } from './FileHead';
+import { LessonPanel } from './LessonPanel';
 import { UpcomingLessons } from './UpcomingLessons';
 
 /** Not hers (404) or not a teacher (403): the page is not hers to open. */
@@ -16,7 +17,10 @@ export interface TeacherStudentFileProps {
   studentId: string;
 }
 
-/** No tabs (docs/47, docs/49): each lesson row opens its own report and recording. */
+/**
+ * No tabs (docs/47, docs/49): the lesson part first (next lesson, actions, materials, chat,
+ * docs/72 Part 7 item 7), then the course, the reports due and the lessons.
+ */
 export function TeacherStudentFile({ studentId }: TeacherStudentFileProps) {
   const head = useQuery(teacherStudentHeadQuery(studentId));
   const me = useQuery(teacherMeQuery);
@@ -31,6 +35,7 @@ export function TeacherStudentFile({ studentId }: TeacherStudentFileProps) {
     <>
       <FileHead head={data} />
       <TrialChatNote status={data.status} />
+      <LessonPanel studentId={studentId} tz={tz} />
       <CourseLine course={data.course} tz={tz} />
       <PendingReports tz={tz} studentId={studentId} />
       <UpcomingLessons rows={data.upcoming} studentId={studentId} tz={tz} />

@@ -20,6 +20,7 @@ const page: ChannelPage = {
       },
       read_by_all: false,
       client_id: 'a1000000-0000-4000-8000-000000000001',
+      card: null,
     },
   ],
   has_more: false,
@@ -65,6 +66,7 @@ describe('a thread page as the apps read it (docs/31 §2)', () => {
     expect(parsed.messages[0]).toEqual({
       ...message,
       ...{ kind: 'text', attachment: null, reply_to: null, read_by_all: false, client_id: null },
+      card: null,
     });
   });
 

@@ -1,0 +1,28 @@
+import { ChannelLessonBar, ChannelThread } from '@ab/web-kit';
+import { RoomOverlay } from '@ab/web-kit/room';
+import type { Props } from './FamilyChat.types';
+import { useFamilyChat } from './use-family-chat';
+
+/** A child's chat with the teacher, its lesson bar pinned on top; a joined meeting covers it. */
+export function FamilyChat({ student }: Props) {
+  const v = useFamilyChat({ student });
+  return (
+    <>
+      <ChannelThread
+        refs={v.refs}
+        tz={student.tz}
+        cards={v.cards}
+        bar={
+          <ChannelLessonBar
+            refs={v.refs}
+            tz={student.tz}
+            onJoin={v.join}
+            busy={v.busy}
+            error={v.error}
+          />
+        }
+      />
+      {v.room && <RoomOverlay join={v.room} onRejoin={v.leave} />}
+    </>
+  );
+}

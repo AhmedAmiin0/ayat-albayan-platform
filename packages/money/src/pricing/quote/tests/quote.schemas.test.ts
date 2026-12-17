@@ -1,3 +1,4 @@
+import { PRICE_TABLE_V1 } from '../../price-table';
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import type { z } from 'zod';
 import { quote, type Quote } from '../quote';
@@ -9,7 +10,14 @@ import {
   type QuoteResponse,
 } from '../quote.schemas';
 
-const sample = quote({ tier: 'bulk', duration: 45, country: 'KW', students: 2, discount: 10 });
+const sample = quote({
+  table: PRICE_TABLE_V1,
+  tier: 'bulk',
+  duration: 45,
+  country: 'KW',
+  students: 2,
+  discount: 10,
+});
 
 describe('quoteSchema — a quote as it travels (GET /pricing/*)', () => {
   it('is exactly the Quote quote() builds', () => {
@@ -19,6 +27,7 @@ describe('quoteSchema — a quote as it travels (GET /pricing/*)', () => {
 
   it('takes a custom count and a USD quote', () => {
     const custom = quote({
+      table: PRICE_TABLE_V1,
       count: 20,
       duration: 30,
       country: 'EG',

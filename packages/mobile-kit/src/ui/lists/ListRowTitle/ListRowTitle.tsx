@@ -1,8 +1,7 @@
-import { Pressable, View } from 'react-native';
-import { space } from '../../../theme';
-import { AppText } from '../../primitives/AppText';
-import { Ltr } from '../../primitives/Ltr';
+import { Pressable } from 'react-native';
+import { linkPressStyle } from './list-row-title.helpers';
 import type { ListRowTitleProps } from './ListRowTitle.types';
+import { TitleLine } from './TitleLine';
 import { useListRowTitle } from './use-list-row-title';
 
 /**
@@ -12,24 +11,16 @@ import { useListRowTitle } from './use-list-row-title';
  */
 export function ListRowTitle({ title, meta, metaStrong = false, link }: ListRowTitleProps) {
   const look = useListRowTitle({ linked: link !== undefined, metaStrong });
-  const line = (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[2] }}>
-      <AppText numberOfLines={1} style={look.title}>
-        {title}
-      </AppText>
-      {meta ? <Ltr style={look.meta}>{meta}</Ltr> : null}
-    </View>
-  );
-  if (!link) return line;
+  if (!link) return <TitleLine title={title} meta={meta} look={look} />;
   return (
     <Pressable
       accessibilityRole="link"
       accessibilityLabel={link.label}
       onPress={link.onPress}
       hitSlop={{ top: look.slop, bottom: look.slop }}
-      style={({ pressed }) => ({ alignSelf: 'stretch', opacity: pressed ? 0.6 : 1 })}
+      style={linkPressStyle}
     >
-      {line}
+      <TitleLine title={title} meta={meta} look={look} />
     </Pressable>
   );
 }

@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
-import { FilterPills, type FilterPill } from '../FilterPills';
+import type { FilterPill } from '../../PillButton';
+import { FilterPills } from '../FilterPills';
 
 type Tab = 'upcoming' | 'attended' | 'absent' | 'package' | 'chat';
 const words: Record<Tab, string> = {

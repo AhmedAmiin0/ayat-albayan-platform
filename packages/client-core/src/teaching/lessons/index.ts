@@ -33,7 +33,19 @@ export { SESSION_GROUPS, type SessionGroup } from './session-groups';
 export { lessonListCalls, type LessonListCalls } from './list-calls';
 export { lessonActionCalls, type LessonActionCalls } from './action-calls';
 export { lessonMoveCalls, type LessonMoveCalls } from './move-calls';
-export { teacherLessonCalls, type TeacherLessonCalls } from './teacher-calls';
+export {
+  TEACHER_LESSON_WRITE_KEYS,
+  teacherLessonCalls,
+  teacherLessonKeys,
+  teacherLessonsQueryOptions,
+  teacherLessonWrites,
+  type RequestAnswerInput,
+  type TeacherCancelInput,
+  type TeacherLessonCalls,
+  type TeacherLessonWrites,
+  type TeacherMoveInput,
+  type TeacherWritePorts,
+} from './teacher-calls';
 export {
   familyRequestCalls,
   proposalDecisionCalls,
@@ -42,3 +54,40 @@ export {
   type ProposalDecisionCalls,
   type TeacherProposalCalls,
 } from './proposal-calls';
+export {
+  moveFloorDate,
+  moveInput,
+  moveStartsAt,
+  moveValueOf,
+  quarterHours,
+  TEACHER_LESSON_PROBLEMS,
+  teacherLessonProblem,
+  teacherLessonProblemSchema,
+  type MoveForm,
+  type MoveValue,
+  type TeacherLessonProblem,
+} from './lesson-moves';
+export {
+  familyRequestsOf,
+  lastHeldOf,
+  lessonStarted,
+  materialLessons,
+  panelLessonsWindow,
+  pickedMaterial,
+  teacherPanelLessonsQueryOptions,
+  MATERIAL_LESSON_KINDS,
+  materialLessonKindSchema,
+  type MaterialLessonKind,
+  useFamilyRequests,
+  useMaterialLessons,
+  type FamilyRequest,
+  type FamilyRequestItem,
+  type FamilyRequestsInput,
+  type FamilyRequestsView,
+  type FamilyRequestWords,
+  type MaterialLesson,
+  type MaterialLessonsInput,
+  type MaterialLessonsView,
+  type MaterialLessonWords,
+  type PanelWindow,
+} from './teacher-panel';

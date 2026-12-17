@@ -10,6 +10,7 @@ const rows = () =>
     { route: 'assistants', title: t.assistants.nav, href: '/more/finance/assistants' },
     { route: 'expenses', title: t.mobileFinance.rows.expenses, href: '/more/finance/expenses' },
     { route: 'invoices', title: t.mobileFinance.rows.invoices, href: '/more/finance/invoices' },
+    { route: 'prices', title: t.mobilePriceLists.row, href: '/more/finance/prices' },
   ] as const;
 
 /** Admin only. */

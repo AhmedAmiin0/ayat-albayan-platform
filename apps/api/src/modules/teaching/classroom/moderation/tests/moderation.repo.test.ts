@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { AuditService } from '@/common/audit/audit.service';
 import { fakeDb, type FakeResult } from '@/common/db/testing/fake-db';
-import { ModerationRepo, principalColumns, principalOf } from '@/modules/teaching/classroom/moderation/moderation.repo';
+import { ModerationRepo, principalColumns, principalOf, ROOM_FLAG_COLUMNS } from '@/modules/teaching/classroom/moderation/moderation.repo';
 import { RecordingRepo } from '@/modules/teaching/classroom/recordings/recording.repo';
 
 const setup = (results: Record<string, FakeResult[]>) => {
@@ -46,14 +46,22 @@ describe('ModerationQueries', () => {
     expect(audit.record).not.toHaveBeenCalled();
   });
 
-  it('isTrialLesson reads the package of the lesson rule (no rule = not a trial)', async () => {
-    const trial = { data: { rule: { package: 'trial' } } };
-    const { q, argsOf } = setup({ lessons: [trial, { data: { rule: { package: 'p8' } } }, { data: { rule: null } }, { data: null }] });
-    expect(await q.isTrialLesson('L')).toBe(true);
+  it('roomFlags reads the rule package, the lesson link and the teacher mode in one query', async () => {
+    const row = { meeting_link: 'https://meet.google.com/x', rule: { package: 'trial' }, teacher: { meeting_mode: 'static' } };
+    const { q, argsOf } = setup({ lessons: [{ data: row }] });
+    expect(await q.roomFlags('L')).toEqual({ trial: true, mode: 'static', link: 'https://meet.google.com/x' });
     expect(argsOf('lessons', 'eq')).toEqual(['id', 'L']);
-    expect(await q.isTrialLesson('L')).toBe(false);
-    expect(await q.isTrialLesson('L')).toBe(false);
-    expect(await q.isTrialLesson('L')).toBe(false);
+    expect(argsOf('lessons', 'select')?.[0]).toBe(ROOM_FLAG_COLUMNS);
+  });
+
+  it('roomFlags: no rule is no trial, an unknown mode follows the academy, no row is none', async () => {
+    const other = { meeting_link: null, rule: { package: 'p8' }, teacher: { meeting_mode: 'zoom' } };
+    const bare = { meeting_link: null, rule: null, teacher: { meeting_mode: null } };
+    const { q } = setup({ lessons: [{ data: other }, { data: bare }, { data: null }] });
+    const none = { trial: false, mode: null, link: null };
+    expect(await q.roomFlags('L')).toEqual(none);
+    expect(await q.roomFlags('L')).toEqual(none);
+    expect(await q.roomFlags('L')).toEqual(none);
   });
 
   it('participant matches lesson and identity together', async () => {

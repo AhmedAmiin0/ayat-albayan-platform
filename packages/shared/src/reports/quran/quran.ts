@@ -1,33 +1,17 @@
 import { normalizeArabic } from '@ab/core';
+import { AYAH_COUNTS, ayahCount, isAyah, isSurah, SURAH_COUNT, type AyahRef } from './quran-ayahs';
 import { JUZ_STARTS, PAGE_STARTS, SURAHS } from './quran-data';
+
+export { ayahCount, isAyah, isSurah, SURAH_COUNT, type AyahRef };
 
 // Lookups over the mushaf metadata (quran-data.ts): the v2 lesson report's surah/ayah picker,
 // its page and juz hints, and the family report's juz progress.
 
-export const SURAH_COUNT = 114;
 export const PAGE_COUNT = 604;
 export const JUZ_COUNT = 30;
 
-/** A place in the mushaf: surah 1–114, ayah 1–its count. */
-export interface AyahRef {
-  surah: number;
-  ayah: number;
-}
-
 /** Ayahs before each surah: OFFSETS[s - 1] + ayah = the global position. */
-const OFFSETS = SURAHS.reduce<number[]>((acc, s, i) => [...acc, (acc[i] ?? 0) + s[2]], [0]);
-
-export const isSurah = (surah: number): boolean =>
-  Number.isInteger(surah) && surah >= 1 && surah <= SURAH_COUNT;
-
-/** Ayah count of a surah; 0 when the number is not a surah. */
-export function ayahCount(surah: number): number {
-  return isSurah(surah) ? (SURAHS[surah - 1]?.[2] ?? 0) : 0;
-}
-
-export function isAyah(ref: AyahRef): boolean {
-  return Number.isInteger(ref.ayah) && ref.ayah >= 1 && ref.ayah <= ayahCount(ref.surah);
-}
+const OFFSETS = AYAH_COUNTS.reduce<number[]>((acc, n, i) => [...acc, (acc[i] ?? 0) + n], [0]);
 
 /** '' when the number is not a surah. */
 export function surahName(surah: number, lang: 'ar' | 'en' = 'ar'): string {

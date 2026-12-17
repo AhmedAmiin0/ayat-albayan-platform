@@ -1,0 +1,1 @@
+export { PickedStudent } from './PickedStudent';

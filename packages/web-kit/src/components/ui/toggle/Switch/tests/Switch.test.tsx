@@ -17,6 +17,13 @@ describe('Switch', () => {
     expect(onCheckedChange).toHaveBeenCalledWith(true);
   });
 
+  it('carries a test id on the switch itself, for end-to-end selectors', () => {
+    render(
+      <Switch label="الإذن" testId="perm" words={WORDS} checked onCheckedChange={vi.fn()} />,
+    );
+    expect(screen.getByTestId('perm')).toBe(screen.getByRole('switch', { name: 'الإذن' }));
+  });
+
   it('can be named by a row label instead of its own', () => {
     render(
       <>

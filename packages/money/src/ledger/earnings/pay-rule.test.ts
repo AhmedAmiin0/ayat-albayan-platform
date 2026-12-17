@@ -25,6 +25,21 @@ describe('lessonCountsForPay (public.lesson_counts_for_pay)', () => {
   });
 });
 
+describe('lessonCountsForPay reads the cancel policy (docs/72 Part 7 item 1)', () => {
+  const all = { countLate: true, countNoShow: true, countTrials: true };
+
+  it("a teacher's cancel is unpaid, a trial or not, whatever the settings", () => {
+    for (const isTrial of [false, true]) {
+      expect(lessonCountsForPay({ status: 'cancelled_by_teacher', isTrial }, all)).toBe(false);
+    }
+  });
+
+  it('an unknown or moved status is never paid', () => {
+    for (const status of ['rescheduled', 'nonsense', '', 'toString'])
+      expect(lessonCountsForPay({ status, isTrial: false }, all)).toBe(false);
+  });
+});
+
 describe('teacherRateFor (public.teacher_rate_for)', () => {
   it('uses the rate of a standard length, null when the teacher has none for it', () => {
     expect(teacherRateFor(45, RATES)).toBe(70);

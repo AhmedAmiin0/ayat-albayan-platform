@@ -2,6 +2,7 @@ import { DisconnectReason, Room, RoomEvent, type Participant, type Track } from 
 import { boardSharer } from '@ab/web-kit/classroom/room/livekit/livekit-board-share';
 import { listenData, sendData } from '@ab/web-kit/classroom/room/livekit/livekit-data';
 import { watchModeration } from '@ab/web-kit/classroom/room/livekit/livekit-moderated';
+import { listenPresence, presentIn } from '@ab/web-kit/classroom/room/livekit/livekit-presence';
 import { attachTrack } from '@ab/web-kit/classroom/room/livekit/media-attach';
 import { BOTH_ON, EMPTY_SNAPSHOT, type MediaFailure, type RoomClient, type RoomSnapshot, type RoomStatus } from '@ab/web-kit/classroom/room/components/room-types';
 import { stopRevokedShare } from '@ab/web-kit/classroom/share/stop-revoked';
@@ -10,6 +11,10 @@ import { snapshotOf } from '@ab/web-kit/classroom/room/livekit/snapshot';
 const REFRESH: readonly RoomEvent[] = [
   RoomEvent.TrackSubscribed,
   RoomEvent.TrackUnsubscribed,
+  // A remote unpublish fires Unsubscribed while publication.track is still set; only
+  // TrackUnpublished comes after the publication is gone (a stopped share's tile).
+  RoomEvent.TrackPublished,
+  RoomEvent.TrackUnpublished,
   RoomEvent.LocalTrackPublished,
   RoomEvent.LocalTrackUnpublished,
   RoomEvent.TrackMuted,
@@ -86,6 +91,9 @@ export function createLivekitRoom(): RoomClient {
   return {
     async connect(url, token, media = BOTH_ON) {
       await room.connect(url, token);
+      // Connected before the devices start: a mic or camera prompt must not hold back the data
+      // channel, or a page a leader pushes on our arrival would find no listener.
+      setStatus('connected');
       room.startAudio().catch(() => undefined);
       const me = room.localParticipant;
       // Only what the device check left on starts (staff: both); a chosen device is asked for by id.
@@ -95,7 +103,7 @@ export function createLivekitRoom(): RoomClient {
         ...(media.mic ? await attempt('mic', () => me.setMicrophoneEnabled(true, mic)) : []),
         ...(media.cam ? await attempt('cam', () => me.setCameraEnabled(true, cam)) : []),
       ];
-      setStatus('connected');
+      emit();
       return failures;
     },
     disconnect: () => void room.disconnect(),
@@ -122,6 +130,8 @@ export function createLivekitRoom(): RoomClient {
     },
     sendData: (bytes, opts) => sendData(room, bytes, opts),
     onData: (listener) => listenData(room, listener),
+    participants: () => presentIn(room),
+    onPresence: (listener) => listenPresence(room, listener),
     startAudio: async () => {
       await room.startAudio();
       emit();

@@ -1,0 +1,68 @@
+import { fireEvent, screen } from '@testing-library/react-native';
+import { router } from 'expo-router';
+import { Linking } from 'react-native';
+import { t } from '@ab/mobile-kit';
+import { freshQueryClient, renderWithQuery } from '@ab/mobile-kit/testing';
+import { FamilyChatScreen } from '@/chat';
+import { useRoomsInApp } from '@/room';
+import { mockCall } from '@ab/testing/mock-call';
+import {
+  ME,
+  MESSAGES_PATH,
+  RUNNING_PATH,
+  STUDENT,
+  WINDOW_PATH,
+  cardRow,
+  idle,
+  pageOf,
+} from './family-chat.fixtures';
+
+const mockApi = mockCall();
+jest.mock('expo-router', () => ({
+  router: { back: jest.fn(), push: jest.fn() },
+  useLocalSearchParams: () => ({ id: '11111111-1111-4111-8111-111111111111' }),
+}));
+jest.mock('expo-document-picker', () => ({ getDocumentAsync: jest.fn() }));
+jest.mock('expo-image-picker', () => ({}));
+jest.mock('@ab/mobile-kit/lib/http/api', () => ({
+  ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
+  call: (request: unknown) => mockApi.call(request),
+}));
+jest.mock('@/room', () => ({
+  ...jest.requireActual('@/room'),
+  useRoomsInApp: jest.fn(() => true),
+}));
+
+const MEETING = '33333333-3333-4333-8333-333333333333';
+const invite = { type: 'meeting_invite', meeting_id: MEETING, starts_at: null };
+const show = async () => {
+  const answers: Record<string, unknown> = {
+    [MESSAGES_PATH]: pageOf([cardRow(invite)]),
+    [RUNNING_PATH]: idle(),
+    [WINDOW_PATH]: { next: null, server_now: idle().server_now },
+    '/portal/me': ME,
+  };
+  mockApi.onRead(async ({ path }) => answers[path] ?? { enabled: false, peers: [] });
+  await renderWithQuery(<FamilyChatScreen />, freshQueryClient());
+  return screen.findByRole('button', { name: t.studentChannel.cards.open });
+};
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  mockApi.reset();
+});
+
+test('lessons open in the app: an invite card opens the meeting’s room screen', async () => {
+  await fireEvent.press(await show());
+  expect(router.push).toHaveBeenCalledWith(`/meeting/${MEETING}?student=${STUDENT}`);
+});
+
+test('no in-app room: the invite opens the child’s chat on the family web', async () => {
+  jest.mocked(useRoomsInApp).mockReturnValue(false);
+  const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
+  await fireEvent.press(await show());
+  expect(openURL).toHaveBeenCalledWith(
+    `https://family.ayatalbayan.com/children/${STUDENT}?tab=chat`,
+  );
+  expect(router.push).not.toHaveBeenCalled();
+});

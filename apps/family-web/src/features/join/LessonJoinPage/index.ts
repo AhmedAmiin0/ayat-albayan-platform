@@ -1,0 +1,1 @@
+export { LessonJoinPage } from './LessonJoinPage';

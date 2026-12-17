@@ -1,26 +1,8 @@
 import { closedReasonKey, closedSteps } from '@ab/client-core';
-import type { ChannelClosedReason } from '@ab/shared';
-import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { ClosedSteps } from '@ab/web-kit/components/channel/closed/ClosedSteps';
-
-const c = t.studentChannel;
-
-interface Props {
-  label: string;
-  /** The heading above the card ('' = none). */
-  name: string;
-  /** ChannelPage.closed_reason; absent = before the subscription (closedReasonKey). */
-  reason?: ChannelClosedReason | null | undefined;
-}
-
-/** The gold diamond over the card's title. */
-function Diamond() {
-  return (
-    <svg viewBox="0 0 20 20" aria-hidden="true" className="size-5 justify-self-center text-gold">
-      <path d="M10 2 18 10 10 18 2 10Z" fill="currentColor" />
-    </svg>
-  );
-}
+import type { Props } from './ClosedChannel.types';
+import { c } from './closed-channel.helpers';
+import { Diamond } from './Diamond';
 
 /**
  * Before the subscription and the teacher's assignment, the card of what is

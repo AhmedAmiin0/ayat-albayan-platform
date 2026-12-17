@@ -2,9 +2,11 @@ import type { ActiveCallView } from '@ab/shared';
 import { Injectable, Logger } from '@nestjs/common';
 import { conflict, notFound } from '@/common/http/errors';
 import { assertMayCall, type CallActor } from '@/modules/messaging/calls/access/call-access';
+import { assertCallWindow } from '@/modules/messaging/calls/access/call-window';
 import { CallsGate } from '@/modules/messaging/calls/access/calls-gate';
 import type { CallingLine } from '@/modules/messaging/calls/kapso/calling-line';
 import { toActiveView } from '@/modules/messaging/calls/store/calls.mapper';
+import { CallLessonsRepo } from '@/modules/messaging/calls/store/call-lessons.repo';
 import type { CallRow } from '@/modules/messaging/calls/store/call-row';
 import { callFailed, logCallError } from './call-errors';
 import { CallsKit } from './call-kit';
@@ -27,6 +29,7 @@ export class OutboundCalls {
     private readonly kit: CallsKit,
     private readonly gate: CallsGate,
     private readonly sweeper: CallsSweeper,
+    private readonly lessons: CallLessonsRepo,
   ) {}
 
   async start(
@@ -111,13 +114,25 @@ export class OutboundCalls {
     return row;
   }
 
-  /** Calls on, the chat line on Kapso, this chat theirs to write in and the number on the allow-list. */
+  /**
+   * Calls on, the chat line on Kapso, this chat theirs to write in, the number on the allow-list,
+   * and for a teacher a lesson window open with this family's student.
+   */
   private async allowed(actor: CallActor, phone: string): Promise<CallingLine> {
     await this.gate.assertOn();
     const line = this.gate.line();
     assertMayCall(actor, phone);
     this.gate.assertRecipient(phone);
+    await this.inLessonWindow(actor, phone);
     return line;
+  }
+
+  /** Staff ring at any time; a teacher only inside a lesson window (call-window.ts). */
+  private async inLessonWindow(actor: CallActor, phone: string): Promise<void> {
+    if (!actor.teacher) return;
+    const now = new Date();
+    const q = { teacherId: actor.teacher.teacherId, phone, now };
+    assertCallWindow(await this.lessons.lessonsNear(q), now);
   }
 
   private async mustGet(userId: string, requestId: string): Promise<CallRow> {

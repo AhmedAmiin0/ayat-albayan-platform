@@ -1,4 +1,5 @@
 import { sendChecked, useDraftSave, withServerWindow } from '@ab/client-core';
+import { withKeptMarks } from '@ab/client-core/mushaf';
 import {
   effective,
   v2DraftBody,
@@ -18,6 +19,7 @@ import { BUNDLES, t } from '@ab/web-kit';
 import { REPORTS_KEY } from '@/features/reporting/reports/api';
 import { useReportApi } from '@/features/reporting/reports/report-api';
 import { useReportMode } from '@/features/reporting/reports/send/use-report-mode';
+import { useKeptMarks } from './use-kept-marks';
 
 const words = () => t.reports.v2.suggest;
 // A sent report stores untouched suggestions in Arabic (the bundle, or its overrides).
@@ -33,9 +35,12 @@ export function useReportEntryV2(initial: ReportView, studentProgram: Program, o
   const [own, setReport] = useState(initial);
   // The refetched window (can_edit, sent_at, pdf_status) reaches this open card (review 11-11).
   const report = withServerWindow(own, initial);
-  const [values, setValues] = useState<V2Values>(() =>
+  const [ownValues, setValues] = useState<V2Values>(() =>
     v2ValuesOf(initial, studentProgram, storedWords()),
   );
+  // docs/73: an untouched form shows and sends the saved word marks; the teacher may drop any.
+  const stored = useKeptMarks(initial);
+  const values = { ...ownValues, content: withKeptMarks(ownValues.content, stored) };
   const [problem, setProblem] = useState<string | null>(null);
   const mode = useReportMode(report, opened);
   const submit = useMutation({
@@ -63,7 +68,7 @@ export function useReportEntryV2(initial: ReportView, studentProgram: Program, o
   };
   const setContent = (change: (c: ReportContent) => ReportContent) => {
     setProblem(null);
-    setValues((v) => ({ ...v, content: change(v.content) }));
+    setValues((v) => ({ ...v, content: change(withKeptMarks(v.content, stored)) }));
   };
   // One request at a time: a second tap or Enter while pending does nothing (the guard).
   const send = () => {

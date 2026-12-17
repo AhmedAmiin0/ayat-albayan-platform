@@ -1,1 +1,2 @@
-export { Field, type FieldControlProps } from './Field';
+export { Field } from './Field';
+export type { FieldControlProps } from './Field.types';

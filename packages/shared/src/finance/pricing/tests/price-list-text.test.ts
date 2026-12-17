@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import ar from '../../../../i18n/ar.json' with { type: 'json' };
 import en from '../../../../i18n/en.json' with { type: 'json' };
-import { priceList, priceListText, quote } from '@ab/money';
+import { priceList, priceListText, quote, PRICE_TABLE_V1 } from '@ab/money';
 
 const TRIAL = 'جميع الباقات تبدأ بجلسة تجريبية مجانية بالكامل — جرّب أولاً ثم قرّر.';
 
 describe('priceListText with the real Arabic labels (docs/08 §3b)', () => {
   it('SA, two students, 10 %: the whole message', () => {
-    const list = priceList({ country: 'SA', students: 2, discount: 10 });
+    const list = priceList({ table: PRICE_TABLE_V1, country: 'SA', students: 2, discount: 10 });
     expect(priceListText(list, ar.pricing).split('\n')).toEqual([
       'السلام عليكم، هذه أسعار باقاتنا:',
       'الأسعار بعد خصم 10%',
@@ -44,7 +44,10 @@ describe('priceListText with the real Arabic labels (docs/08 §3b)', () => {
   });
 
   it('one student and no discount: the greeting stands alone', () => {
-    const text = priceListText(priceList({ country: 'QA', students: 1, discount: 0 }), ar.pricing);
+    const text = priceListText(
+      priceList({ table: PRICE_TABLE_V1, country: 'QA', students: 1, discount: 0 }),
+      ar.pricing,
+    );
     expect(text.split('\n').slice(0, 4)).toEqual([
       'السلام عليكم، هذه أسعار باقاتنا:',
       '',
@@ -55,7 +58,13 @@ describe('priceListText with the real Arabic labels (docs/08 §3b)', () => {
   });
 
   it('a free-field percent is written as entered, rounded as asked', () => {
-    const list = priceList({ country: 'KW', students: 1, discount: 12.5, rounding: 'up' });
+    const list = priceList({
+      table: PRICE_TABLE_V1,
+      country: 'KW',
+      students: 1,
+      discount: 12.5,
+      rounding: 'up',
+    });
     const lines = priceListText(list, ar.pricing).split('\n');
     expect(lines[1]).toBe('الأسعار بعد خصم 12.5%');
     expect(lines[3]).toBe('مدة الحلقة 30 دقيقة:');
@@ -63,7 +72,13 @@ describe('priceListText with the real Arabic labels (docs/08 §3b)', () => {
   });
 
   it('another country is listed in dollars', () => {
-    const list = priceList({ country: 'EG', students: 1, discount: 0, usdRate: 0.25 });
+    const list = priceList({
+      table: PRICE_TABLE_V1,
+      country: 'EG',
+      students: 1,
+      discount: 0,
+      usdRate: 0.25,
+    });
     const lines = priceListText(list, ar.pricing).split('\n');
     expect(lines.slice(10, 12)).toEqual([
       'مدة الحلقة 45 دقيقة:',
@@ -74,15 +89,15 @@ describe('priceListText with the real Arabic labels (docs/08 §3b)', () => {
 
   it('every listed price is the single offer price for the same choice', () => {
     const o = { country: 'OM', students: 3, discount: 15, rounding: 'down' } as const;
-    const text = priceListText(priceList(o), ar.pricing);
-    const single = quote({ ...o, tier: 'premium', duration: 60 });
+    const text = priceListText(priceList({ ...o, table: PRICE_TABLE_V1 }), ar.pricing);
+    const single = quote({ table: PRICE_TABLE_V1, ...o, tier: 'premium', duration: 60 });
     expect(single.afterDiscount).toBe(81);
     expect(text).toContain('مدة الحلقة 60 دقيقة:\n• الباقة الأساسية (8 حلقات): 40\u00A0ر.ع');
     expect(text).toContain('• الباقة الشاملة (16 حلقة): 81\u00A0ر.ع');
   });
 
   it('the English labels fill the same slots', () => {
-    const list = priceList({ country: 'SA', students: 2, discount: 5 });
+    const list = priceList({ table: PRICE_TABLE_V1, country: 'SA', students: 2, discount: 5 });
     expect(priceListText(list, en.pricing).split('\n').slice(0, 5)).toEqual([
       'Assalamu alaikum, here are our package prices:',
       'Prices after a 5% discount',

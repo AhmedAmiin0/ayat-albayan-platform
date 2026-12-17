@@ -1,0 +1,1 @@
+export { PersonGlyph } from './PersonGlyph';

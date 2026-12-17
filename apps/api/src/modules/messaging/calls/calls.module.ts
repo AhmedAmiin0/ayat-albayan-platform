@@ -17,6 +17,7 @@ import { CallPermissionController } from './http/call-permission.controller';
 import { CallsController } from './http/calls.controller';
 import { CALLS_API } from './kapso/calls-api';
 import { KapsoCallsApi } from './kapso/kapso-calls';
+import { CallLessonsRepo } from './store/call-lessons.repo';
 import { CallsNumberRepo } from './store/calls-number.repo';
 import { CallsRepo } from './store/calls.repo';
 
@@ -41,6 +42,7 @@ import { CallsRepo } from './store/calls.repo';
       CallsSweeper,
       CallsNumberPermission,
       CallsNumberRepo,
+      CallLessonsRepo,
     ],
   ],
   exports: [CALL_EVENTS],

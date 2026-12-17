@@ -21,6 +21,8 @@ import { ChatNumber } from './home/chat-number';
 import { PortalGuardianRepo } from './home/portal-guardian.repo';
 import type { PortalLessonRow, PortalRequestRow } from './lessons/portal-lessons.repo';
 import { PortalLessonsRepo } from './lessons/portal-lessons.repo';
+import { PortalJoinRepo } from './join/portal-join.repo';
+import type { PortalJoinRow } from './join/portal-join.types';
 import { PortalPackageRepo } from './package/portal-package.repo';
 import { PortalReportsRepo } from './reports/portal-reports.repo';
 import { familyFakes } from './portal.family.fakes';
@@ -79,6 +81,7 @@ export async function portalApp() {
       meeting_link_auto: false,
       join_opens_before_min: 10,
       join_closes_after_min: 120,
+      family_meetings_in_app: false,
     })),
     ahead: vi.fn(async () => [lessonRow()]),
     one: vi.fn(async (): Promise<PortalLessonRow | null> => lessonRow()),
@@ -94,6 +97,7 @@ export async function portalApp() {
     texts: vi.fn(async () => ({ homework: ' سورة الملك ', next_plan: '' })),
   };
   const { money, packages, history } = familyFakes();
+  const join = { oneOfAny: vi.fn(async (): Promise<PortalJoinRow | null> => null) };
   const classroom = {
     student: vi.fn(async () => ({ id: S1, name: 'سلمى أحمد' })),
     joinWindow: vi.fn(async () => ({ opensBeforeMin: 10, closesAfterMin: 15 })),
@@ -112,6 +116,7 @@ export async function portalApp() {
   })
     .overrideProvider(PortalScopeRepo).useValue(scope)
     .overrideProvider(PortalLessonsRepo).useValue(lessons)
+    .overrideProvider(PortalJoinRepo).useValue(join)
     .overrideProvider(PortalReportsRepo).useValue(reports)
     .overrideProvider(PortalPackageRepo).useValue(packages)
     .overrideProvider(PackagesService).useValue(money)
@@ -128,7 +133,7 @@ export async function portalApp() {
   const app = await bootWith(builder, USERS);
   const call = (method: 'GET' | 'POST', url: string, who?: Who) =>
     app.inject({ method, url, headers: who ? { authorization: `Bearer ${who}` } : {} });
-  const fakes = { scope, lessons, reports, packages, money, history, classroom, admission };
+  const fakes = { scope, lessons, join, reports, packages, money, history, classroom, admission };
   return { app, call, ...fakes, storage, chat, guardian };
 }
 

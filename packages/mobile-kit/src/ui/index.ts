@@ -36,6 +36,7 @@ export { AppText, type AppTextNode } from './primitives/AppText';
 export { Avatar } from './primitives/Avatar';
 export { Button, type ButtonVariant, pressScale } from './primitives/Button';
 export { Chevron } from './primitives/Chevron';
+export { LivePill, type LivePillProps } from './primitives/LivePill';
 export { SquareButton } from './form/picker/SquareButton';
 export { ContentText } from './primitives/ContentText';
 export { IconButton } from './primitives/IconButton';

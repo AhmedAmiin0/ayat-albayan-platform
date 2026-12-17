@@ -4,8 +4,13 @@ import { describe, expect, it } from 'vitest';
 import { readerOf } from '@/common/settings/settings.fakes';
 import { ClassroomSettings } from '@/modules/teaching/classroom/classroom.settings';
 
-/** What the four classroom consumers read before the reader existed: the reader lists exactly these. */
-const BEFORE = ['join_opens_before_min', 'join_closes_after_min', 'default_meeting_title'] as const;
+/** The classroom keys: the join window, the default meeting title and the academy meeting mode. */
+const BEFORE = [
+  'join_opens_before_min',
+  'join_closes_after_min',
+  'default_meeting_title',
+  'meeting_link_auto',
+] as const;
 
 describe('ClassroomSettings', () => {
   it('reads exactly its keys, in order, with the registry defaults', async () => {

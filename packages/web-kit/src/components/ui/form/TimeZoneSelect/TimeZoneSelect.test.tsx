@@ -2,7 +2,8 @@ import { TZ_OPTIONS } from '@ab/shared';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
-import { TimeZoneSelect, tzCity } from './TimeZoneSelect';
+import { TimeZoneSelect } from './TimeZoneSelect';
+import { tzCity } from './time-zone-select.helpers';
 
 describe('TimeZoneSelect (rule 6)', () => {
   it('lists the curated zones by city with the id as an LTR island', () => {

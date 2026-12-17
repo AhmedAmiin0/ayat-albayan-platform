@@ -1,1 +1,2 @@
-export { tzCity } from './TimeZoneSelect';
+export { TimeZoneSelect } from './TimeZoneSelect';
+export { tzCity } from './time-zone-select.helpers';

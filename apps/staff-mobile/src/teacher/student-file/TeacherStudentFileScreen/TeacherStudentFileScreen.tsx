@@ -20,6 +20,7 @@ import { useTeacherStudentHead } from '@/teacher/board/teacher-board-api';
 import { TrialChatNote } from '@/teacher/components/TrialChatNote';
 import { useTeacherMe } from '@/teacher/lib/queries';
 import { CourseLine } from '@/teacher/student-file/CourseLine';
+import { LessonPanel } from '@/teacher/student-file/LessonPanel';
 import { LogPane } from '@/teacher/student-file/LogPane';
 import { PendingBlock } from '@/teacher/student-file/PendingBlock';
 import { ReportsPane } from '@/teacher/student-file/ReportsPane';
@@ -66,13 +67,17 @@ interface FileBodyProps {
   teacherId: string | undefined;
 }
 
-/** The trial note, the course, the pending reports, then the two panes. */
+/**
+ * The trial note, the lesson part (next lesson, actions, materials, chat: docs/72 Part 7 item 7),
+ * the course, the pending reports, then the two panes.
+ */
 function FileBody({ head, tz, teacherId }: FileBodyProps) {
   const [pane, setPane] = useState<Pane>('lessons');
   const reports = <ReportsPane id={head.id} who={{ admin: false, teacherId }} tz={tz} />;
   return (
     <>
       <TrialChatNote status={head.status} />
+      <LessonPanel studentId={head.id} tz={tz} />
       <CourseLine course={head.course} tz={tz} />
       <PendingBlock studentId={head.id} tz={tz} />
       <FilterPills

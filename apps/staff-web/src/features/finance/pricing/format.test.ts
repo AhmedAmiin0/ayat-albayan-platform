@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { t } from '@ab/web-kit';
 import type { FxRate } from './api';
-import { quote } from '@ab/money';
+import { PRICE_TABLE_V1, quote } from '@ab/money';
 import { durationLabel, fxLine, quoteSummary, sessionsOf, waLink } from './format';
 
 const FX: FxRate = {
@@ -42,7 +42,14 @@ describe('pricing display text', () => {
   });
 
   it('sums a quote up for screen readers: price, then the final total when it differs', () => {
-    const one = quote({ tier: 'standard', duration: 45, country: 'SA', students: 1, discount: 0 });
+    const one = quote({
+      tier: 'standard',
+      duration: 45,
+      country: 'SA',
+      students: 1,
+      discount: 0,
+      table: PRICE_TABLE_V1,
+    });
     expect(quoteSummary(one)).toBe(
       `${t.pricing.packages.standard.name} (12 حلقة): 180\u00A0ر.س`,
     );

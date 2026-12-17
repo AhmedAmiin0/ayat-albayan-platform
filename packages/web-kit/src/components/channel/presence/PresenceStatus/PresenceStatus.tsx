@@ -1,11 +1,5 @@
 import { cn } from '@ab/web-kit/lib/utils';
-
-interface Props {
-  online: boolean;
-  /** '' shows nothing. */
-  text: string;
-  className?: string;
-}
+import type { Props } from './PresenceStatus.types';
 
 /** One quiet line: a small success-toned dot when online, then the text. */
 export function PresenceStatus({ online, text, className }: Props) {

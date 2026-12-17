@@ -1,11 +1,8 @@
-import { DEFAULT_PASSWORD_MIN } from '@ab/shared';
 import { t } from '../../lib/i18n/i18n';
 import { AccountCard } from '../AccountCard';
 import { passwordInput } from '../AccountField';
 import { usePasswordSection } from './use-password-section';
-
-const hint = t.account.password.hint.replace('{n}', String(DEFAULT_PASSWORD_MIN));
-const fresh = { autoComplete: 'new-password', textContentType: 'newPassword' } as const;
+import { hint, fresh } from './password-section.helpers';
 
 /** R-ACC-04: the session stays signed in after a password change. */
 export function PasswordSection() {

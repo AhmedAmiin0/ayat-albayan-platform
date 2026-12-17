@@ -7,6 +7,7 @@ import {
   AppText,
   Avatar,
   ListRow,
+  LivePill,
   chatRowTime,
   phoneTz,
   useClockCycle,
@@ -15,7 +16,8 @@ import {
 import { CountBadge } from './CountBadge';
 import { previewOf } from './teacher-row';
 
-export function TeacherChannelItem({ item }: { item: TeacherChannelRow }) {
+/** `live`: the student's lesson runs now (the row's live pill). */
+export function TeacherChannelItem({ item, live }: { item: TeacherChannelRow; live: boolean }) {
   const { color } = useTheme();
   const cycle = useClockCycle();
   const now = useNow();
@@ -36,6 +38,7 @@ export function TeacherChannelItem({ item }: { item: TeacherChannelRow }) {
         <View style={{ alignItems: 'flex-end', gap: 4 }}>
           {time ? <AppText style={timeStyle}>{time}</AppText> : null}
           {unread ? <CountBadge n={item.unread} /> : null}
+          {live ? <LivePill /> : null}
         </View>
       }
       onPress={() => router.push(`/teacher/messages/${item.student_id}`)}

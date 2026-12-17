@@ -1,3 +1,4 @@
+import { V1 } from '@/modules/finance/price-lists/tests/price-tables.fakes';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { STUDENT_ID, SUB_ID, subRow, WEEKLY_SA } from '@/modules/finance/subscriptions/money/tests/money.fakes';
@@ -25,7 +26,10 @@ describe('POST /sales/subscriptions(/quote): her student, the admin’s Subscrip
     expect(res.statusCode).toBe(200);
     expect(Object.keys(res.json()).sort()).toEqual(['afterDiscount', 'currency', 'discount', 'duration', 'lessons', 'package', 'perLesson']);
     expect(res.json()).toMatchObject({ afterDiscount: 145, currency: 'SAR', lessons: 4 });
-    expect(m.pricing.quote).toHaveBeenCalledWith(expect.objectContaining({ tier: 'weekly', country: 'SA', students: 1 }));
+    expect(m.pricing.quote).toHaveBeenCalledWith(
+      expect.objectContaining({ tier: 'weekly', country: 'SA', students: 1 }),
+      V1,
+    );
   });
 
   it('create: priced by the API, created_by = her, audited, the lead converted; the view keeps only the whitelisted keys', async () => {

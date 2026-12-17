@@ -49,6 +49,13 @@ describe('RoomAdmission', () => {
     expect(decode(r.token).exp).toBe(OPEN.getTime() / 1000 + GUEST_TOKEN_TTL_S);
   });
 
+  it('a guardian is capped like a guest and recorded with its role', async () => {
+    const r = await admission().admit({ ...guest, role: 'guardian' }, OPEN);
+    expect(mod.addParticipant).toHaveBeenCalledWith(expect.objectContaining({ role: 'guardian' }));
+    expect(decode(r.token).exp).toBe(OPEN.getTime() / 1000 + GUEST_TOKEN_TTL_S);
+    expect(roleOfMeta(decode(r.token).metadata)).toBe('guardian');
+  });
+
   it('every join, staff or guest, makes sure the lesson is recorded and says whether it can be', async () => {
     expect((await admission().admit(staff, OPEN)).recording).toBe('on');
     expect(rec.startFor).toHaveBeenCalledWith({ kind: 'lesson', id: LESSON_ID }, OPEN);

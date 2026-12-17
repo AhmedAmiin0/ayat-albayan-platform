@@ -1,0 +1,1 @@
+export { FamilyChat } from './FamilyChat';

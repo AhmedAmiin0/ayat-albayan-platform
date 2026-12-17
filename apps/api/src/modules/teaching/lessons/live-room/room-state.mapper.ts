@@ -10,12 +10,13 @@ import type { PresenceRow } from './room-inside.repo';
 
 // Presence rows → the `room` of a lesson payload (lessonRoomStateSchema). Pure.
 
-/** A staff login is named by what it is to the family: the teacher, or the academy's staff. */
-const STAFF_ROLE = z.record(z.string(), roomPresenceRoleSchema).readonly().decode({
+/** A login is named by what it is to the family: the teacher, the academy's staff, the guardian. */
+const LOGIN_ROLE = z.record(z.string(), roomPresenceRoleSchema).readonly().decode({
   teacher: 'teacher',
   admin: 'staff',
   assistant: 'staff',
   sales: 'staff',
+  guardian: 'guardian',
 });
 
 /** A guest by a student's link (the family app, the student's link) is the student's side. */
@@ -23,7 +24,7 @@ const guestRole = (row: PresenceRow): RoomPresenceRole =>
   row.link?.student_id ? 'student' : 'guest';
 
 export const presenceRole = (row: PresenceRow): RoomPresenceRole =>
-  own(STAFF_ROLE, row.role) ?? guestRole(row);
+  own(LOGIN_ROLE, row.role) ?? guestRole(row);
 
 /** Who may be named to the viewer; staff see everyone's name. */
 export type Named = (row: PresenceRow) => boolean;

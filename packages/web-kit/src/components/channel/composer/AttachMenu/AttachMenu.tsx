@@ -1,46 +1,10 @@
-import type { ChangeEvent, KeyboardEvent, ReactNode } from 'react';
 import { ChatGlyph } from '@ab/web-kit/components/channel/bubble/ChatGlyph';
-import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { escapeCloses } from '@ab/web-kit/components/channel/composer/use-composer';
+import type { AttachMenuProps } from './AttachMenu.types';
+import { m } from './attach-menu.helpers';
+import { Source } from './Source';
 
-const m = t.studentChannel.media;
-
-interface Props {
-  onFile: (file: File) => void;
-  onClose: () => void;
-}
-
-interface SourceProps {
-  accept: string;
-  label: string;
-  glyph: ReactNode;
-  onFile: (file: File) => void;
-  onKeyDown: (e: KeyboardEvent) => void;
-}
-
-/** One source: a label over its hidden file input (the browser's own picker). */
-function Source({ accept, label, glyph, onFile, onKeyDown }: SourceProps) {
-  const picked = (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (file) onFile(file);
-  };
-  return (
-    <label className="ab-press grid cursor-pointer justify-items-center gap-1.5 rounded-md p-2 text-sm font-semibold text-ink hover:bg-sunk has-focus-visible:outline-2 has-focus-visible:outline-lapis">
-      <span className="grid size-12 place-items-center rounded-full bg-accent text-lapis">{glyph}</span>
-      {label}
-      <input
-        type="file"
-        accept={accept}
-        className="sr-only"
-        onChange={picked}
-        onKeyDown={onKeyDown}
-      />
-    </label>
-  );
-}
-
-export function AttachMenu({ onFile, onClose }: Props) {
+export function AttachMenu({ onFile, onClose }: AttachMenuProps) {
   const onKeyDown = escapeCloses(onClose);
   return (
     <div
