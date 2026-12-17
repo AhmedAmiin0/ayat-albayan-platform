@@ -1,10 +1,20 @@
 import { attendanceStyle, packageProgress } from '@ab/money';
 import type { PdfAssets } from '@/modules/reporting/report-pdf/pdf-assets';
-import { AR, esc, fill, localDate, ltr, stamp, timeWithZone, weekdayName } from '@/modules/reporting/report-pdf/render/pdf-text';
+import {
+  AR,
+  esc,
+  fill,
+  localDate,
+  ltr,
+  stamp,
+  timeWithZone,
+  weekdayName,
+} from '@/modules/reporting/report-pdf/render/pdf-text';
 import { FAMILY_CSS } from './family-css';
 import { filesHtml } from './family-files';
 import { marksHtml } from './family-marks';
 import type { FamilyModel } from './family-model';
+import { pagesHtml } from './family-pages';
 import { doneHtml, homeworkHtml, noteHtml, progressHtml } from './family-sections';
 
 const v = AR.reports.v2;
@@ -22,7 +32,11 @@ function lessonText(m: FamilyModel): string {
 
 function headerHtml(m: FamilyModel, logo: string): string {
   const tone = attendanceStyle[m.attendance].tone;
-  const meta = [day(m.startsAt, m.tz), lessonText(m), esc(fill(v.teacherChip, { name: m.teacherName }))].join(' · ');
+  const meta = [
+    day(m.startsAt, m.tz),
+    lessonText(m),
+    esc(fill(v.teacherChip, { name: m.teacherName })),
+  ].join(' · ');
   return [
     '<header class="head">',
     `<p class="brand"><img src="${logo}" alt=""><span>${esc(AR.app.name)}</span></p>`,
@@ -34,7 +48,9 @@ function headerHtml(m: FamilyModel, logo: string): string {
 }
 
 function nextHtml(m: FamilyModel): string {
-  const when = m.nextLessonAt ? `${day(m.nextLessonAt, m.tz)} ${timeWithZone(m.nextLessonAt, m.tz)}` : '';
+  const when = m.nextLessonAt
+    ? `${day(m.nextLessonAt, m.tz)} ${timeWithZone(m.nextLessonAt, m.tz)}`
+    : '';
   const text = [when, m.nextPlan ? esc(m.nextPlan) : ''].filter(Boolean).join(' · ');
   return text ? `<section><h2>${esc(v.nextTitle)}</h2><p class="muted">${text}</p></section>` : '';
 }
@@ -63,7 +79,7 @@ export function familyHtml(m: FamilyModel, assets: PdfAssets): string {
   const attended = m.attendance === 'on_time' || m.attendance === 'late';
   const absent = esc(fill(f.absentLine, { attendance: v.attendance[m.attendance] }));
   const lesson = attended
-    ? [doneHtml(m), marksHtml(m), progressHtml(m), homeworkHtml(m)]
+    ? [doneHtml(m), marksHtml(m), pagesHtml(m), progressHtml(m), homeworkHtml(m)]
     : [`<p class="text">${absent}</p>`];
   const sections = [...lesson, noteHtml(m), filesHtml(m), nextHtml(m)];
   return [

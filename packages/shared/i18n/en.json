@@ -6856,6 +6856,18 @@
       "row": "Page {page} · {kind}"
     }
   },
+  "bookReport": {
+    "title": "Notes on book pages",
+    "hint": "Marked on the book's pages in the lesson. Remove any you do not want to send in this report.",
+    "page": "{book}, page {page}",
+    "line": "{page}: {details}",
+    "mistake": "mistakes {n}",
+    "tajweed": "tajweed {n}",
+    "note": "note: {text}",
+    "separator": ", ",
+    "noteSeparator": "; ",
+    "remove": "Remove «{line}» from the report"
+  },
   "permissions": {
     "areas": {
       "people": "Leads and hiring",

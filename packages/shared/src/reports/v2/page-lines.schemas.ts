@@ -10,7 +10,7 @@ export const REPORT_PAGE_LINES_MAX = 200;
 /**
  * One book page's marks the teacher kept in the lesson report (docs/74 «Report»), with the book's
  * title as it was then, so a disabled or renamed book never changes an old report. The PDF prints
- * it as «نور البيان، صفحة 14: خطأ 2، ملاحظة: …».
+ * it as the book and page, then the non-zero counts and the notes (bookReport in ar.json).
  */
 export const reportPageLine = z.strictObject({
   book_id: z.uuid(),
