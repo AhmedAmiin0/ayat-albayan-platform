@@ -57,4 +57,5 @@ headings and the one-verse chapter 34 are display choices and are kept.
 
 ## For the teacher
 
-None. The evidence above settles every listed tie. The variants are recorded for reference only.
+- Jazariyya 88: ظُلَّةٍ (critical edition, scans) or شُعَرَا (the text most students memorise).
+  Changing a memorised word needs a teacher's yes; every other tie is settled above.
