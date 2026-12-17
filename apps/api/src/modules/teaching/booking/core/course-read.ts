@@ -44,16 +44,27 @@ const opensFrom = (rows: readonly CourseRuleRow[], today: string): string =>
     .sort()[0] ?? today;
 
 /**
+ * Capped rules still live, else all capped ones (a finished or stopped course): a change stores a
+ * rule that never ran as ended on its own first day, which can fall after the new course end.
+ */
+const endRules = (rows: readonly CourseRuleRow[]): CourseRuleRow[] => {
+  const capped = rows.filter((r) => r.ends_on !== null);
+  const live = capped.filter((r) => r.status !== 'ended');
+  return live.length > 0 ? live : capped;
+};
+
+/**
  * A course from its rules: the latest set (the rules ending on its last day; a rescheduled or
  * changed rule ended earlier), led by the first one (no first_rule_id); `running` when one of its
  * active rules (of any set: a pending change keeps the old ones) covers today in its zone; opensOn
  * from opensFrom. null without a capped rule.
  */
 export function bookedCourse(rows: readonly CourseRuleRow[], now: Date): BookedCourse | null {
-  const ends = rows.map((r) => r.ends_on).filter((d): d is string => d !== null);
+  const deciding = endRules(rows);
+  const ends = deciding.map((r) => r.ends_on).filter((d): d is string => d !== null);
   const endsOn = ends.sort().at(-1);
   if (!endsOn) return null;
-  const latest = rows.filter((r) => r.ends_on === endsOn);
+  const latest = deciding.filter((r) => r.ends_on === endsOn);
   const head = latest.find((r) => r.first_rule_id === null) ?? latest[0];
   if (!head) return null;
   const durationMin = DURATIONS.find((d) => d === head.duration_min);
