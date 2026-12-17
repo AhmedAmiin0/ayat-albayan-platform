@@ -49,6 +49,7 @@ const NEW_LABEL: Partial<Record<ValuesGroupId, string>> = {
   google: g.google,
   family: g.family,
   system: g.system,
+  attend: g.attend,
 };
 
 /** The group's name (today's section words where they exist). */

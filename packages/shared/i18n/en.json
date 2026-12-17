@@ -367,6 +367,9 @@
     "pushAllow": "Turn on notifications",
     "pushLater": "Not now",
     "pushChannel": "Admin alerts",
+    "ringChannel": "Lesson ring",
+    "attendYes": "I will attend",
+    "attendNo": "I cannot attend",
     "today": "Today",
     "more": "More",
     "retry": "Try again",
@@ -4810,6 +4813,14 @@
     "lesson_request_declined": {
       "title": "{student}'s lesson time did not change",
       "body": "The lesson on {when} keeps its time.{note}"
+    },
+    "lesson_attend_ask": {
+      "title": "Will you attend the lesson?",
+      "body": "{student}'s lesson {when}: confirm or excuse yourself."
+    },
+    "lesson_attend_ring": {
+      "title": "The lesson starts soon",
+      "body": "{student}'s lesson {when} and we have no answer yet: confirm now."
     }
   },
   "bell": {
@@ -5055,7 +5066,9 @@
       "lesson_starting": "Lesson starting soon",
       "report_sent": "Lesson report received",
       "lesson_live": "Lesson started",
-      "lesson_request_declined": "Time change request not accepted"
+      "lesson_request_declined": "Time change request not accepted",
+      "lesson_attend_ask": "Attendance question before a lesson",
+      "lesson_attend_ring": "Attendance ring before a lesson"
     },
     "paymentKind": {
       "payment": "Payment",
@@ -5142,6 +5155,9 @@
       "presenceEnabled": "When on, «Online now» or «Last seen» shows in the platform chats between teachers and families, and the admin sees the team's online status. Each user sees only the people they can already message. When off, no online status or last seen is recorded or shown.",
       "lessonConfirmationRequired": "When on (the default) a lesson shows \"Needs confirmation\" until the family replies \"Yes\" or the admin team confirms it. Every lesson that has ended is deducted from the package, confirmed or not. After the grace period a confirmed lesson is recorded as held; an unconfirmed one is recorded as absent when the platform sent the family's reminder and no reply came, and otherwise stays \"Needs confirmation\" for an assistant to resolve. When off, no lesson shows \"Needs confirmation\" and a lesson counts as held after the grace period unless another status was recorded.",
       "lessonOutcomeGraceMinutes": "Minutes after a lesson's end before its status is recorded automatically (held or absent). Default: 30 minutes.",
+      "lessonAttendRingEnabled": "When on, the teacher and the family are each asked before a lesson whether they will attend; whoever has not answered gets a short ring twice before it starts. It stops for whoever confirmed, excused or joined. Off by default.",
+      "lessonRingFirstMin": "Minutes before the start for the first ring to whoever has not answered (6 to 30). Default 10.",
+      "lessonRingSecondMin": "Minutes before the start for the second ring to whoever still has not answered (1 to 5). Default 5.",
       "shortLinkBase": "The address the platform's short links start with, e.g. https://example.com/r/ (must start with https:// and end with /). Empty = the platform API's address followed by /r/.",
       "shortLinkDefaultDays": "How many days a short link made by the admin or sales team stays valid when no expiry is given. Default: 7 days.",
       "shortLinkPurgeDays": "This many days after a short link expires, it is deleted with its user list and visits. Default: 30 days.",
@@ -5188,6 +5204,9 @@
     "presenceEnabled": "Show online status and last seen",
     "lessonConfirmationRequired": "Require the family or the admin team to confirm each lesson",
     "lessonOutcomeGraceMinutes": "Grace after a lesson ends before its status is recorded (minutes)",
+    "lessonAttendRingEnabled": "Ask the teacher and the family to confirm before a lesson",
+    "lessonRingFirstMin": "First ring before the lesson (minutes)",
+    "lessonRingSecondMin": "Second ring before the lesson (minutes)",
     "shortLinkBase": "Short links base",
     "shortLinkDefaultDays": "Short link lifetime (days)",
     "shortLinkPurgeDays": "Delete short links after expiry (days)",
@@ -7909,6 +7928,14 @@
       "lesson_request_declined": {
         "name": "Time change request declined",
         "trigger": "When the academy declines a family's request to move a lesson, to whoever asked in the family app"
+      },
+      "lesson_attend_ask": {
+        "name": "Attendance question before a lesson",
+        "trigger": "At the lesson reminder lead time, to the teacher and the family if they have not confirmed or excused"
+      },
+      "lesson_attend_ring": {
+        "name": "Attendance ring before a lesson",
+        "trigger": "Ten and then five minutes before a lesson, a short ring to whichever side has not answered"
       }
     }
   },
@@ -8548,7 +8575,8 @@
       "notifications": "Notifications",
       "sending": "Sending and safety",
       "teachers": "Teacher pages",
-      "system": "System"
+      "system": "System",
+      "attend": "Attendance before a lesson"
     }
   },
   "settingsValues": {
@@ -8586,7 +8614,8 @@
       "teachers": "Teacher pages",
       "family": "Family app",
       "system": "System",
-      "teacherChat": "Teacher chats"
+      "teacherChat": "Teacher chats",
+      "attend": "Attendance before a lesson"
     },
     "all": "All",
     "clearSearch": "Clear search",
@@ -8809,7 +8838,8 @@
       "teacher_chat": "Teacher chats (view only)",
       "teachers": "Teacher pages",
       "family": "Family app",
-      "system": "System"
+      "system": "System",
+      "attend": "Attendance before a lesson"
     },
     "name": "Name",
     "value": "Value",

@@ -3875,6 +3875,7 @@ export type Database = {
           created_at: string;
           device_key_hash: string | null;
           profile_id: string;
+          ring_channel: boolean;
           session_id: string;
           token: string;
         };
@@ -3883,6 +3884,7 @@ export type Database = {
           created_at?: string;
           device_key_hash?: string | null;
           profile_id: string;
+          ring_channel?: boolean;
           session_id: string;
           token: string;
         };
@@ -3891,6 +3893,7 @@ export type Database = {
           created_at?: string;
           device_key_hash?: string | null;
           profile_id?: string;
+          ring_channel?: boolean;
           session_id?: string;
           token?: string;
         };
@@ -6921,7 +6924,9 @@ export type Database = {
         | 'lesson_starting'
         | 'report_sent'
         | 'lesson_live'
-        | 'lesson_request_declined';
+        | 'lesson_request_declined'
+        | 'lesson_attend_ask'
+        | 'lesson_attend_ring';
       report_status: 'draft' | 'submitted';
       schedule_rule_status: 'active' | 'paused' | 'ended';
       student_status:
@@ -7128,6 +7133,8 @@ export const Constants = {
         'report_sent',
         'lesson_live',
         'lesson_request_declined',
+        'lesson_attend_ask',
+        'lesson_attend_ring',
       ],
       report_status: ['draft', 'submitted'],
       schedule_rule_status: ['active', 'paused', 'ended'],
