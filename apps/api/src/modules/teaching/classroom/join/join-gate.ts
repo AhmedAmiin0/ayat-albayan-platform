@@ -68,7 +68,7 @@ export const windowCheckFor = (flags: TestFlags): WindowCheck =>
  * from 15 minutes before the start to the end (after it, see assertTeacherWindow); the edges come
  * back for the button's message.
  */
-export function assertInLessonWindow(lesson: GateLesson, now: Date): void {
+function assertInLessonWindow(lesson: GateLesson, now: Date): void {
   const w = lessonWindow(lesson, now);
   if (w.state === 'open') return;
   const code = 'outside_lesson_window';

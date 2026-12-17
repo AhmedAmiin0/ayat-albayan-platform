@@ -7,12 +7,16 @@ import {
   LESSON,
   LESSON_ID,
   queries,
-  STUDENT_ID,
   TEACHER,
 } from '@/modules/teaching/classroom/classroom.fakes';
 import { ClassroomSettings } from '@/modules/teaching/classroom/classroom.settings';
 import { RoomJoinService } from '@/modules/teaching/classroom/join/room-join.service';
 import type { Inside } from '@/modules/teaching/classroom/max-duration/kept-rooms.types';
+import {
+  roomLesson,
+  seat,
+  STUDENT,
+} from '@/modules/teaching/classroom/max-duration/tests/max-duration.fakes';
 import {
   admissionOf,
   moderation,
@@ -22,7 +26,6 @@ import {
 
 // The teacher's connection dropped after the end (17:00): back while a student keeps the room.
 const AFTER = new Date('2026-10-05T17:10:00Z');
-const STUDENT: Inside = { role: 'guest', link: { student_id: STUDENT_ID } };
 
 let q: ReturnType<typeof queries>;
 let mod: ReturnType<typeof moderation>;
@@ -35,10 +38,10 @@ const service = () =>
 const join = (now: Date, user = TEACHER) => service().join({ user, lessonId: LESSON_ID }, now);
 const refusal = async (p: Promise<unknown>) =>
   ((await p.catch((e: unknown) => e)) as HttpException).getResponse();
-const inside = (people: readonly Inside[]) => {
-  const room = { id: LESSON_ID, ends_at: LESSON.ends_at, room_ended_at: null, inside: people };
-  mod.roomLessons.mockResolvedValue([{ ...room, status: 'scheduled' }]);
-};
+const inside = (people: readonly Inside[]) =>
+  mod.roomLessons.mockResolvedValue([
+    roomLesson(LESSON_ID, { ends_at: LESSON.ends_at, inside: people }),
+  ]);
 
 beforeEach(() => {
   q = queries();
@@ -53,13 +56,13 @@ describe('the teacher after the end of the lesson', () => {
   });
 
   it('a guardian inside counts as the student side', async () => {
-    inside([{ role: 'guardian', link: null }]);
+    inside([seat('guardian')]);
     await expect(join(AFTER)).resolves.toMatchObject({ role: 'teacher' });
   });
 
   it('is refused 403 outside_lesson_window with nobody inside, or only other staff', async () => {
     expect(await refusal(join(AFTER))).toMatchObject({ code: 'outside_lesson_window' });
-    inside([{ role: 'assistant', link: null }, { role: 'admin', link: null }]);
+    inside([seat('assistant'), seat('admin')]);
     expect(await refusal(join(AFTER))).toMatchObject({ code: 'outside_lesson_window' });
     expect(mod.addParticipant).not.toHaveBeenCalled();
   });

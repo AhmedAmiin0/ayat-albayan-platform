@@ -8,6 +8,11 @@ import type {
   Inside,
   RoomLesson,
 } from '@/modules/teaching/classroom/max-duration/kept-rooms.types';
+import {
+  roomLesson,
+  STUDENT,
+  TEACHER,
+} from '@/modules/teaching/classroom/max-duration/tests/max-duration.fakes';
 import type { ModerationRepo } from '@/modules/teaching/classroom/moderation/moderation.repo';
 
 // A connection that dropped after the end may come back while the other side keeps the room.
@@ -15,17 +20,13 @@ const ID = '00000000-0000-4000-8000-0000000000c7';
 const ENDS = '2026-12-18T10:30:00.000Z';
 const LESSON = { id: ID, starts_at: '2026-12-18T10:00:00.000Z', ends_at: ENDS };
 const WIN = { opensBeforeMin: 15, closesAfterMin: 120 };
-const TEACHER: Inside = { role: 'teacher', link: null };
-const S1 = '00000000-0000-4000-8000-0000000000d1';
-const STUDENT: Inside = { role: 'guest', link: { student_id: S1 } };
 const at = (iso: string) => new Date(iso);
 const AFTER = at('2026-12-18T10:40:00Z');
 
-const roomWith = (inside: readonly Inside[]): RoomLesson => ({
-  id: ID, ends_at: ENDS, status: 'scheduled', room_ended_at: null, inside,
-});
 const reader = (inside: readonly Inside[], over: Partial<RoomLesson> = {}) => ({
-  roomLessons: vi.fn<ModerationRepo['roomLessons']>(async () => [{ ...roomWith(inside), ...over }]),
+  roomLessons: vi.fn<ModerationRepo['roomLessons']>(async () => [
+    roomLesson(ID, { ends_at: ENDS, inside, ...over }),
+  ]),
 });
 const gate = (now: Date, rooms = reader([])) => ({ lesson: LESSON, now, win: WIN, rooms });
 
