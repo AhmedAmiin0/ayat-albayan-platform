@@ -12,7 +12,8 @@ const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 const PUBLIC = join(ROOT, 'apps/staff-web/public/mushaf');
 const PAGES = [1, 2, 50, 255, 562, 604];
 const OUT = process.argv[2] ?? fileURLToPath(new URL('out', import.meta.url));
-const { chromium } = createRequire(import.meta.url)('playwright');
+// The e2e workspace owns the Playwright dependency; CI installs no global copy.
+const { chromium } = createRequire(join(ROOT, 'e2e/package.json'))('@playwright/test');
 
 const decodeJson = JSON.parse;
 const pageFile = z.string().transform(decodeJson).pipe(mushafPage);
