@@ -15,6 +15,7 @@ export interface WordMarksCardView {
   groups: AyahGroupView[];
   kindOf: (kind: MarkRef['kind']) => string;
   textOf: (mark: ReportWordMark) => string;
+  wordClass: (mark: ReportWordMark) => string;
   removeLabel: (mark: ReportWordMark) => string;
   remove: (ref: MarkRef) => void;
 }

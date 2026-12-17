@@ -44,7 +44,7 @@ describe('WordMarksCard (docs/73): the saved marks in the report form', () => {
     await openWithMarks();
     const card = await screen.findByRole('region', { name: r.title });
     expect(within(card).getByText('سورة الفاتحة · الآية 2')).toBeTruthy();
-    expect(within(card).getByText('ٱلْحَمْدُ')).toBeTruthy();
+    expect(within(card).getByText('ٱلْحَمْدُ').className).toContain('font-mushaf');
     expect(within(card).getByText(r.kinds.tajweed)).toBeTruthy();
   });
 
@@ -53,6 +53,14 @@ describe('WordMarksCard (docs/73): the saved marks in the report form', () => {
     const card = await screen.findByRole('region', { name: r.title });
     expect(within(card).getByText(r.wordN.replace('{n}', '1'))).toBeTruthy();
     expect(within(card).queryByText('2:1:1')).toBeNull();
+  });
+
+  it('carries the test ids the report journey reads', async () => {
+    await openWithMarks();
+    const card = await screen.findByTestId('report-word-marks');
+    const items = within(card).getAllByTestId('report-word-mark');
+    expect(items.map((li) => li.dataset.key)).toEqual(['1:2:1', '1:2:2', '2:1:1']);
+    expect(within(items[0] ?? card).getByTestId('report-word-mark-remove')).toBeTruthy();
   });
 
   it('removes one mark from this report only, keeping the others', async () => {

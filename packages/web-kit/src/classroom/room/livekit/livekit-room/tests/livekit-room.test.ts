@@ -54,6 +54,16 @@ describe('createLivekitRoom', () => {
     expect(c.snapshot().status).toBe('connected');
   });
 
+  it('is connected before the mic and camera start, so the data channel listens at once', async () => {
+    let statusAtMic = '';
+    const c = createLivekitRoom();
+    fake.mic.mockImplementation(async () => {
+      statusAtMic = c.snapshot().status;
+    });
+    await c.connect('wss://x', 'tok');
+    expect(statusAtMic).toBe('connected');
+  });
+
   it('starts only what the device check left on, on the chosen device', async () => {
     const c = createLivekitRoom();
     const failures = await c.connect('wss://x', 'tok', { mic: true, cam: false, micId: 'usb' });

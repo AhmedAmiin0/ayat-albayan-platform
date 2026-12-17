@@ -87,6 +87,9 @@ export function createLivekitRoom(): RoomClient {
   return {
     async connect(url, token, media = BOTH_ON) {
       await room.connect(url, token);
+      // Connected before the devices start: a mic or camera prompt must not hold back the data
+      // channel, or a page a leader pushes on our arrival would find no listener.
+      setStatus('connected');
       room.startAudio().catch(() => undefined);
       const me = room.localParticipant;
       // Only what the device check left on starts (staff: both); a chosen device is asked for by id.
@@ -96,7 +99,7 @@ export function createLivekitRoom(): RoomClient {
         ...(media.mic ? await attempt('mic', () => me.setMicrophoneEnabled(true, mic)) : []),
         ...(media.cam ? await attempt('cam', () => me.setCameraEnabled(true, cam)) : []),
       ];
-      setStatus('connected');
+      emit();
       return failures;
     },
     disconnect: () => void room.disconnect(),

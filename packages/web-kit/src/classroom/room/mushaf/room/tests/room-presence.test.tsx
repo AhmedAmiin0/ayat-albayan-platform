@@ -2,8 +2,10 @@ import { act, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import {
   memoryStorage,
+  mushafFrom,
   mushafSent,
   openMushafRoom,
+  TEACHER,
 } from '@ab/web-kit/classroom/room/mushaf/testing/mushaf-room.fixture';
 import { renderWithClient } from '@ab/web-kit/testing/query-render';
 import { ClassroomRoom } from '@ab/web-kit/classroom/room/components/ClassroomRoom';
@@ -37,6 +39,19 @@ describe('the room page: joins and reloads', () => {
     const broadcast = mushafSent(client).filter((x) => x.msg?.t === 'sync' && !x.to);
     const pushed = broadcast.map((x) => x.msg);
     expect(pushed).toEqual([expect.objectContaining({ first: true, on: true })]);
+  });
+
+  it('a page pushed before this viewer is known in the room waits for its store', async () => {
+    const client = fakeClient({ status: 'connecting', tiles: [] });
+    const join = { url: 'wss://lk.test', token: 'tok', room: 'lesson-L1' };
+    const storage = memoryStorage();
+    const options = { enabled: true, files: fakeFiles(), font: fakeFont(), storage };
+    renderWithClient(
+      <ClassroomRoom join={{ ...join, role: 'guardian' }} make={() => client} mushaf={options} />,
+    );
+    act(() => mushafFrom(client, TEACHER)({ t: 'open', on: true, p: 4 }));
+    act(() => client.push({ status: 'connected', tiles: [tile({ key: 'g-1', isLocal: true })] }));
+    expect((await screen.findByTestId('mushaf-stage')).dataset.page).toBe('4');
   });
 
   it('forgets the saved page once the room is ended for everyone', () => {

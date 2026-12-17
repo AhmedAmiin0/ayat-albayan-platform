@@ -7,6 +7,10 @@ import type { WordMarksCardProps, WordMarksCardView } from './WordMarksCard.type
 const textOf = (m: ReportWordMark): string =>
   m.text ?? fillSlots(t.mushaf.report.wordN, { n: wordParts(m.word)[2] });
 
+/** A Uthmani word is drawn in the mushaf face, as the page showed it; a placeholder is not. */
+const wordClass = (m: ReportWordMark): string =>
+  m.text === undefined ? 'text-body font-semibold' : 'font-mushaf text-lg leading-normal';
+
 /** The kept marks by ayah; removing one changes only what this report sends (docs/73). */
 export function wordMarksCardView({ s }: WordMarksCardProps): WordMarksCardView {
   const r = t.mushaf.report;
@@ -21,6 +25,7 @@ export function wordMarksCardView({ s }: WordMarksCardProps): WordMarksCardView 
     groups,
     kindOf: (kind) => r.kinds[kind],
     textOf,
+    wordClass,
     removeLabel: (m) => fillSlots(r.remove, { text: textOf(m) }),
     remove,
   };
