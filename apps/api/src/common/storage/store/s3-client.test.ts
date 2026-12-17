@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { minioStore } from './s3-client';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { minioStore, signingWindowStart } from './s3-client';
 
 const ENV = {
   endpoint: 'http://ayat-minio:9000',
@@ -56,5 +56,66 @@ describe('MinIO signed URLs (docs/45)', () => {
     expect(keys).not.toContain('x-amz-sdk-checksum-algorithm');
     const signed = url.searchParams.get('X-Amz-SignedHeaders') ?? '';
     expect(signed).not.toMatch(/checksum/);
+  });
+});
+
+// Lifetime, a mid-window instant, its window's start and the next window's start (windows are a
+// quarter of the lifetime, counted from the epoch): portal, ui and WhatsApp links.
+const WINDOWS = [
+  [300, '2026-12-17T10:04:10.000Z', '2026-12-17T10:03:45.000Z', '2026-12-17T10:05:00.000Z'],
+  [3600, '2026-12-17T10:44:10.000Z', '2026-12-17T10:30:00.000Z', '2026-12-17T10:45:00.000Z'],
+  [604800, '2026-12-21T09:00:00.000Z', '2026-12-20T12:00:00.000Z', '2026-12-22T06:00:00.000Z'],
+] as const;
+
+const amzDate = (iso: string): string => iso.replace(/[-:]|\.\d{3}/g, '');
+const dateOf = (url: string): string | null => new URL(url).searchParams.get('X-Amz-Date');
+const clockAt = (iso: string) => vi.useFakeTimers({ now: new Date(iso), toFake: ['Date'] });
+const secondBefore = (iso: string): Date => new Date(Date.parse(iso) - 1000);
+
+describe('signingWindowStart', () => {
+  it.each(WINDOWS)('%i s at %s: the window starts at %s', (seconds, now, start) => {
+    const at = signingWindowStart(new Date(now), seconds);
+    expect(at.toISOString()).toBe(start);
+    const left = at.getTime() + seconds * 1000 - Date.parse(now);
+    expect(left).toBeGreaterThanOrEqual(seconds * 750);
+  });
+
+  it('an instant on a window start is its own start; a 1 s lifetime still has a window', () => {
+    const start = new Date('2026-12-17T10:30:00.000Z');
+    expect(signingWindowStart(start, 3600)).toEqual(start);
+    const now = new Date('2026-12-17T10:30:00.400Z');
+    expect(signingWindowStart(now, 1)).toEqual(start);
+  });
+});
+
+describe('a MinIO download link stays the same between reads', () => {
+  afterEach(() => vi.useRealTimers());
+  const get = (seconds: number) =>
+    minioStore(ENV).signedGet({ bucket: 'reports', key: 's1/a.jpg', seconds });
+
+  it.each(WINDOWS)('%i s from %s: one URL until the window ends, then a new one', async (...w) => {
+    const [seconds, now, , next] = w;
+    clockAt(now);
+    const first = await get(seconds);
+    vi.setSystemTime(secondBefore(next));
+    expect(await get(seconds)).toBe(first);
+    vi.setSystemTime(new Date(next));
+    const renewed = await get(seconds);
+    expect(renewed).not.toBe(first);
+    expect(dateOf(renewed)).toBe(amzDate(next));
+  });
+
+  it.each(WINDOWS)('%i s at %s: signed at %s, whole lifetime', async (seconds, now, start) => {
+    clockAt(now);
+    const url = new URL(await get(seconds));
+    expect(url.searchParams.get('X-Amz-Date')).toBe(amzDate(start));
+    expect(url.searchParams.get('X-Amz-Expires')).toBe(String(seconds));
+  });
+
+  it('an upload slot is still signed now', async () => {
+    clockAt('2026-12-17T10:44:10.000Z');
+    const file = { size: 900, mime: 'image/jpeg' };
+    const slot = await minioStore(ENV).signedPut({ bucket: 'receipts', key: 's1/a.jpg', file });
+    expect(dateOf(slot.signedUrl)).toBe('20261217T104410Z');
   });
 });
