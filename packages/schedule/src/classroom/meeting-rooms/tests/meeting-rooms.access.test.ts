@@ -2,8 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { meetingRoomRoutes as routes } from '..';
 
 describe('meetingRoomRoutes access', () => {
+  it('create lets in meetings.write or meetings.instant (the api decides by kind)', () => {
+    expect(routes.create.permissions).toEqual(['meetings.write', 'meetings.instant']);
+    expect(routes.create.tags).toEqual(['classroom']);
+  });
+
   it.each([
-    ['create', 'meetings.write'],
     ['list', 'meetings.read'],
     ['byLink', 'meetings.read'],
     ['end', 'meetings.write'],
