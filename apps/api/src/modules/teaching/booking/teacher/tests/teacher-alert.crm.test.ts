@@ -21,9 +21,12 @@ describe('teacherAlerts on a crm line', () => {
   });
 });
 
+interface Row {
+  template_params: { crm?: { buttons?: string[] } };
+}
+
 describe('TeacherAlert as teacher_lesson_v2 on a crm line: the join button', () => {
   const MEET = 'https://meet.google.com/abc-defg-hij';
-  type Row = { template_params: { crm?: { buttons?: string[] } } };
   const buttons = async (meeting_mode: string) => {
     const lesson = { ...LESSON, meeting_link: MEET, teacher: { ...TEACHER, meeting_mode } };
     const fake = fakeTeacherAlert({ lessons: [lesson] });

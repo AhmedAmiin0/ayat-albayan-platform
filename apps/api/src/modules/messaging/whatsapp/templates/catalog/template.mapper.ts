@@ -21,7 +21,7 @@ export function toTemplateView(row: TemplateRow, numbers?: readonly ApprovalRow[
     header_format: row.header_format === 'document' ? 'document' : null,
     body_ar: row.body_ar,
     footer_ar: row.footer_ar,
-    params: boundParams(row.key, paramNames(row.params)),
+    params: [...boundParams(row.key, paramNames(row.params))],
     buttons: templateButtons(row.buttons),
     display: templateDisplay(row.display),
     status: row.status,
