@@ -1,4 +1,4 @@
-import type { ChannelAudience, ChannelRow, MenuOffers } from '@ab/client-core';
+import type { CardActionContext, ChannelAudience, ChannelRow, MenuOffers } from '@ab/client-core';
 import type { ChannelMessageView } from '@ab/shared';
 
 /** What a row's gestures open in the thread. */
@@ -17,4 +17,5 @@ export interface ChannelRowItemProps {
   /** Jumped to, or held for its menu: its brand edge. */
   lit: boolean;
   actions: RowActions;
+  cards: CardActionContext;
 }

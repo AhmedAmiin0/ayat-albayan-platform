@@ -1,3 +1,4 @@
+import { PRICE_TABLE_V1 } from '../../price-table';
 import { describe, expect, it } from 'vitest';
 import { PRICING_DURATIONS } from '../../catalog';
 import { quote } from '../../quote';
@@ -5,7 +6,12 @@ import { ROUNDING_MODES } from '../../quote/rounding.schemas';
 import { priceList } from '../price-list';
 import type { PriceListOptions } from '../price-list.types';
 
-const base = { country: 'SA', students: 1, discount: 0 } satisfies PriceListOptions;
+const base = {
+  table: PRICE_TABLE_V1,
+  country: 'SA',
+  students: 1,
+  discount: 0,
+} satisfies PriceListOptions;
 const PER_DURATION = ['starter', 'standard', 'premium', 'bulk', 'weekly', 'monthly'] as const;
 
 const after = (o: PriceListOptions): number[][] =>
@@ -13,14 +19,14 @@ const after = (o: PriceListOptions): number[][] =>
 
 describe('priceList — the whole list of one country (docs/08 §3b)', () => {
   it('SA: 30, 45 and 60 minutes, all six packages each in site order, then weekly at 90', () => {
-    const list = priceList(base);
+    const list = priceList({ ...base, table: PRICE_TABLE_V1 });
     expect(list).toMatchObject({ country: 'SA', currency: 'SAR', students: 1, discount: 0 });
     expect(list.groups.map((g) => g.duration)).toEqual([...PRICING_DURATIONS]);
     for (const group of list.groups) {
       expect(group.packages.map((q) => q.package)).toEqual([...PER_DURATION]);
       expect(group.packages.map((q) => q.duration)).toEqual(Array(6).fill(group.duration));
     }
-    expect(after(base)).toEqual([
+    expect(after({ ...base, table: PRICE_TABLE_V1 })).toEqual([
       [90, 135, 175, 275, 45, 210],
       [120, 180, 240, 385, 60, 285],
       [160, 235, 315, 495, 80, 375],
@@ -28,7 +34,7 @@ describe('priceList — the whole list of one country (docs/08 §3b)', () => {
   });
 
   it('weekly is also listed at 90 minutes, the one length no group has', () => {
-    const list = priceList(base);
+    const list = priceList({ ...base, table: PRICE_TABLE_V1 });
     expect(list.weekly).toMatchObject({ package: 'weekly', lessons: 4, duration: 90, price: 145 });
     const grouped = list.groups.flatMap((g) => g.packages.map((q) => q.package));
     expect(grouped.filter((id) => id === 'weekly')).toHaveLength(3);
@@ -54,15 +60,17 @@ describe('priceList — the whole list of one country (docs/08 §3b)', () => {
 
   it('no country at all is USD too, and needs the rate', () => {
     expect(priceList({ ...base, country: null, usdRate: 0.25 }).currency).toBe('USD');
-    expect(priceList({ students: 1, discount: 0, usdRate: 0.25 }).currency).toBe('USD');
+    expect(
+      priceList({ table: PRICE_TABLE_V1, students: 1, discount: 0, usdRate: 0.25 }).currency,
+    ).toBe('USD');
     expect(() => priceList({ ...base, country: 'EG' })).toThrow(/usdRate/);
   });
 
   it('students multiply and the discount applies, on every price', () => {
     const o = { ...base, students: 2, discount: 10 };
-    const list = priceList(o);
+    const list = priceList({ ...o, table: PRICE_TABLE_V1 });
     expect([list.students, list.discount]).toEqual([2, 10]);
-    expect(after(o)).toEqual([
+    expect(after({ ...o, table: PRICE_TABLE_V1 })).toEqual([
       [162, 243, 315, 495, 81, 378],
       [216, 324, 432, 693, 108, 513],
       [288, 423, 567, 891, 144, 675],
@@ -92,7 +100,9 @@ describe('priceList — rounding', () => {
   });
 
   it('no rounding given is nearest', () => {
-    expect(priceList(o)).toEqual(priceList({ ...o, rounding: 'nearest' }));
+    expect(priceList({ ...o, table: PRICE_TABLE_V1 })).toEqual(
+      priceList({ ...o, rounding: 'nearest' }),
+    );
   });
 
   it('with no discount every mode gives the same list', () => {
@@ -114,11 +124,15 @@ describe('priceList — a list price is the single quote for the same choice', (
   );
 
   it.each(choices)('$country, $students at $discount %, rounding $rounding', (o) => {
-    const list = priceList(o);
+    const list = priceList({ ...o, table: PRICE_TABLE_V1 });
     for (const { duration, packages } of list.groups) {
-      expect(packages).toEqual(PER_DURATION.map((tier) => quote({ ...o, tier, duration })));
+      expect(packages).toEqual(
+        PER_DURATION.map((tier) => quote({ ...o, table: PRICE_TABLE_V1, tier, duration })),
+      );
     }
-    expect(list.weekly).toEqual(quote({ ...o, tier: 'weekly', duration: 90 }));
+    expect(list.weekly).toEqual(
+      quote({ table: PRICE_TABLE_V1, ...o, tier: 'weekly', duration: 90 }),
+    );
   });
 
   it('covers every rounding mode, place and pick', () => {

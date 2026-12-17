@@ -25,6 +25,7 @@ const student: Tables<'students'> = {
   memorized: null,
   name_normalized: 'سهيله',
   notes: null,
+  price_list_id: null,
   profile_id: null,
   program: 'quran',
   riwaya: null,

@@ -1,6 +1,6 @@
 import type { ChannelMessageView, ChannelPage } from '@ab/shared';
-import { useState } from 'react';
-import type { ChannelRef } from '@ab/client-core';
+import { useState, type ReactNode } from 'react';
+import type { ChannelCardActions, ChannelRef } from '@ab/client-core';
 import { BubbleToolsContext } from '@ab/web-kit/components/channel/bubble/bubble-tools';
 import { ChannelComposer } from '@ab/web-kit/components/channel/composer/ChannelComposer';
 import { draftKey } from '@ab/web-kit/components/channel/composer/draft-store';
@@ -25,10 +25,12 @@ interface Props {
   refs: ChannelRef;
   tz: string;
   head: { label: string; heading: string };
+  /** The page's lesson bar under the head, and its card actions. */
+  live: { bar?: ReactNode; cards?: ChannelCardActions | undefined };
 }
 
 /** A failed re-read is one inline line: the thread and the draft stay. */
-export function OpenThread({ thread, pages, refs, tz, head }: Props) {
+export function OpenThread({ thread, pages, refs, tz, head, live }: Props) {
   const { query, first, mode, send, now } = thread;
   const [replyTo, setReplyTo] = useState<ChannelMessageView | null>(null);
   const [info, setInfo] = useState<ChannelMessageView | null>(null);
@@ -41,11 +43,12 @@ export function OpenThread({ thread, pages, refs, tz, head }: Props) {
   return (
     <section aria-label={head.label} className="grid gap-3">
       <ThreadHead title={head.heading} {...{ pages, refs, tz, now }} />
+      {live.bar}
       <ConnectionBar />
       {mode === 'read' && <p className={NOTE}>{readOnlyText(first?.open)}</p>}
       {query.isError && <ChannelLoadFailed onRetry={() => void query.refetch()} inline />}
       <BubbleToolsContext value={{ reply: setReplyTo, info: setInfo }}>
-        <ChannelMessages {...{ pages, refs, tz, now, mode, older }} />
+        <ChannelMessages {...{ pages, refs, tz, now, mode, older }} cards={live.cards} />
       </BubbleToolsContext>
       <div ref={end} className="scroll-mb-[var(--chat-end-gap,0px)]" />
       {mode === 'write' && (

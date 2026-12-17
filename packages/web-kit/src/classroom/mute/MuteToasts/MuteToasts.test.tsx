@@ -1,7 +1,10 @@
 import { act, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
-import { EMPTY_SNAPSHOT, type ModeratedEvent } from '@ab/web-kit/classroom/room/components/room-types';
+import {
+  EMPTY_SNAPSHOT,
+  type ModeratedEvent,
+} from '@ab/web-kit/classroom/room/components/room-types';
 import type { RoomController } from '@ab/web-kit/classroom/room/livekit/use-room';
 import type { MuteController, MuteToast } from '@ab/web-kit/classroom/mute/use-mute';
 import { MuteToasts } from './MuteToasts';
@@ -22,6 +25,8 @@ function setup(toast: MuteToast | null = null) {
     attach: vi.fn(() => () => undefined),
     sendData: vi.fn(),
     onData: vi.fn(() => () => undefined),
+    participants: () => [],
+    onPresence: vi.fn(() => () => undefined),
     onModerated: (l) => {
       listeners.push(l);
       return () => undefined;

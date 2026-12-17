@@ -6,6 +6,7 @@ import tailwindcss from '@tailwindcss/vite';
 import { tanstackRouter } from '@tanstack/router-plugin/vite';
 import react, { reactCompilerPreset } from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
+import { mushafCache } from './vite-mushaf-cache.js';
 import { kitPublic } from './vite-public.js';
 
 // The e2e dev server runs without Vite's socket: when that socket dropped, Vite's client polled
@@ -33,6 +34,7 @@ export function webConfig(options) {
       babel({ presets: [reactCompilerPreset()] }),
       tailwindcss(),
       kitPublic({ kitDir, brandDir, icons }),
+      mushafCache(),
     ],
     ...(cacheDir ? { cacheDir } : {}),
     resolve: {

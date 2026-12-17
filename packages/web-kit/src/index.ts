@@ -1,4 +1,4 @@
-// Public api: LiveKit stays behind ./room and test data behind ./testing (docs/64 PR 5).
+// The apps' kit (docs/64 PR 5): LiveKit and test data stay behind ./room and ./testing.
 export * from './auth/MeTestChip/MeTestChip';
 export * from './auth/PasswordInput/PasswordInput';
 export * from './auth/TestChip/TestChip';
@@ -36,7 +36,7 @@ export * from './classroom/recordings/recording-format';
 export * from './classroom/room/components/room-types';
 export * from './classroom/room/livekit/errors';
 export * from './classroom/room/livekit/window-hint';
-export * from './components/channel/ChannelThread';
+export * from './components/channel/channel-kit';
 export * from './components/channel/api';
 export * from './components/channel/presence/PresenceStatus/PresenceStatus';
 export * from './components/channel/presence/presence-pick';
@@ -86,7 +86,8 @@ export * from './components/ui/layout/tab-panel/TabPanel';
 export * from './components/ui/layout/sticky-bar/StickyBar';
 export * from './components/ui/layout/ThemeToggle';
 export * from './components/ui/layout/use-narrow';
-export * from './components/ui/overlay/ConfirmSwitchDialog/ConfirmSwitchDialog';
+export * from './components/ui/overlay/ConfirmSwitchDialog';
+export * from './components/ui/feedback/InlineConfirm';
 export * from './components/ui/overlay/Drawer';
 export * from './components/ui/overlay/RouteLeaveGuard';
 export * from './components/ui/overlay/Dialog';
@@ -122,11 +123,11 @@ export * from './lib/time/use-now';
 export * from './lib/utils';
 export * from './lib/viewer-tz';
 export * from './portal/api';
+export * from './portal/lessons/JoinLink/JoinLink';
 export * from './portal/lessons/LessonAction/LessonAction';
 export * from './portal/lessons/LessonCountdown/LessonCountdown';
 export * from './portal/lessons/LessonWhen/LessonWhen';
-export * from './portal/lessons/options/FamilyChip/FamilyChip';
-export * from './portal/lessons/options/LessonOptionsBar/LessonOptionsBar';
+export * from './portal/lessons/options';
 export * from './portal/lessons/room/CardRoomLine/CardRoomLine';
 export * from './portal/open-file';
 export * from './portal/package/PackagePanel/PackagePanel';

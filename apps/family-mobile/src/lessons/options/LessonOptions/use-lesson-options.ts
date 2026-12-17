@@ -9,9 +9,9 @@ import { t } from '@ab/mobile-kit';
 import { useFamilyAction } from '@/portal';
 import type { LessonOptionsProps, Sheet } from './LessonOptions.types';
 
-type Setup = Pick<LessonOptionsProps, 'lesson' | 'student' | 'now' | 'onNotice'>;
+type Setup = Pick<LessonOptionsProps, 'lesson' | 'student' | 'now' | 'onNotice' | 'options'>;
 
-export function useLessonOptions({ lesson, student, now, onNotice }: Setup) {
+export function useLessonOptions({ lesson, student, now, onNotice, options }: Setup) {
   const [sheet, setSheet] = useState<Sheet>(null);
   const action = useFamilyAction();
   const ids = { studentId: student.id, lessonId: lesson.id };
@@ -23,12 +23,13 @@ export function useLessonOptions({ lesson, student, now, onNotice }: Setup) {
     setSheet(null);
     onNotice(t.portal.actions[FAMILY_NOTICE[kind]]);
   };
-  const hasOptions = lessonOptions(lesson, now).length > 0;
+  const offered = options ?? lessonOptions(lesson, now);
   return {
     sheet,
     busy: action.busy,
     error: action.error,
-    openMenu: hasOptions ? () => open('menu') : null,
+    offered,
+    openMenu: offered.length > 0 ? () => open('menu') : null,
     close: () => setSheet(null),
     pick: (o: Exclude<LessonOption, 'decline'>) =>
       o === 'request' ? open('ask') : action.send({ kind: o, ...ids }, finish(o)),

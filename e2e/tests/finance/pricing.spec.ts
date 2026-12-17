@@ -1,4 +1,4 @@
-import { basePrice } from '@ab/money';
+import { basePrice, PRICE_TABLE_V1 } from '@ab/money';
 import type { Page } from '@playwright/test';
 import { ar, expect, test } from '../../support/core/fixtures';
 
@@ -34,7 +34,7 @@ test.describe('price calculator (docs/08)', () => {
     await expect(price).toContainText(`18 ${ar.pricing.currencies.KWD}`); // ceil(180 / 10)
 
     // docs/08 §1: USD = ceil(round2(base × rate)); the standard package at 45 minutes is 180 SAR.
-    const base = basePrice({ tier: 'standard', duration: 45 });
+    const base = basePrice(PRICE_TABLE_V1, { tier: 'standard', duration: 45 });
     const usd = Math.ceil(Math.round(base * SEEDED_USD_RATE * 100) / 100);
     await pick(page, ar.pricing.steps.country, ar.pricing.otherCountry);
     await expect(price).toContainText(`${usd} ${ar.pricing.currencies.USD}`);

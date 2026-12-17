@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { PricingModule } from '@/modules/finance/pricing';
+import { PriceTablesModule } from '@/modules/finance/price-lists';
 import { AlertsRepo } from '@/modules/finance/subscriptions/alerts/alerts.repo';
 import {
   AlertsEnv,
@@ -28,6 +29,7 @@ import { StudentTrialRepo } from '@/modules/finance/subscriptions/trial/student-
 import { UsedBeforeEditRepo } from '@/modules/finance/subscriptions/used-before-edit/used-before-edit.repo';
 import { UsedBeforeEdit } from '@/modules/finance/subscriptions/used-before-edit/used-before-edit.service';
 import { SubscriptionCreator } from './subscription-creator';
+import { CreatorDeps } from './subscription-creator.deps';
 import { SubscriptionsRepo } from './subscriptions.repo';
 import { SubscriptionsService } from './subscriptions.service';
 import { SubscriptionsSettings } from './subscriptions.settings';
@@ -37,7 +39,7 @@ import { SubscriptionsSettings } from './subscriptions.settings';
  * statuses and alerts recompute one another (R-SUB-02), so they stay one provider graph.
  */
 @Module({
-  imports: [PricingModule],
+  imports: [PricingModule, PriceTablesModule],
   providers: [
     AlertsEnv,
     AlertsRepo,
@@ -45,6 +47,7 @@ import { SubscriptionsSettings } from './subscriptions.settings';
     CommissionBell,
     CourseDue,
     CourseDueRepo,
+    CreatorDeps,
     FollowUpEnv,
     LeadConversion,
     MoneyFollowUps,

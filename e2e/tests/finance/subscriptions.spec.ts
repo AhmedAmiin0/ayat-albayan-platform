@@ -1,4 +1,4 @@
-import { formatAmount, quote } from '@ab/money';
+import { formatAmount, quote, PRICE_TABLE_V1 } from '@ab/money';
 import type { Page } from '@playwright/test';
 import { ar, expect, test } from '../../support/core/fixtures';
 import { API, bearer } from '../../support/core/messages';
@@ -35,8 +35,8 @@ test.describe('subscriptions (R-SUB-01/02)', () => {
     const studentId = family.studentIds[0] ?? '';
     const phone = await guardianPhoneOf(family.guardianId);
     const input = { tier: 'starter', duration: 45, country: 'SA', students: 1 } as const;
-    const full = quote({ ...input, discount: 0 });
-    const cut = quote({ ...input, discount: 10 });
+    const full = quote({ table: PRICE_TABLE_V1, ...input, discount: 0 });
+    const cut = quote({ table: PRICE_TABLE_V1, ...input, discount: 10 });
     const startsOn = addDays(riyadhToday(), 1);
 
     const page = await asRole('admin');

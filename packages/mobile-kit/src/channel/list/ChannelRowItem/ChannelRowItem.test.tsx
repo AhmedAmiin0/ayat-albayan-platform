@@ -30,6 +30,7 @@ const show = async (row: ChannelRow, mode: 'write' | 'read' | 'closed' = 'write'
       clock={{ tz: 'Asia/Riyadh', now: NOW }}
       lit={false}
       actions={a}
+      cards={{ answered: new Set() }}
     />,
   );
   return a;

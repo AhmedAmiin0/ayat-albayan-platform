@@ -83,6 +83,31 @@
     "code": "Student code: {code}",
     "nextLesson": "Next lesson",
     "now": "The lesson is on now",
+    "lessonScreen": {
+      "resources": "Lesson materials",
+      "resourcesEmpty": "The teacher has not added materials to this lesson yet.",
+      "previousResources": "Materials of the previous lesson",
+      "resourceKinds": {
+        "file": "File",
+        "link": "Link",
+        "voice": "Voice note"
+      },
+      "resourceOpen": "Open {title}",
+      "resourceMissing": "This file is not ready right now. Try again in a moment.",
+      "lastReport": "Last report",
+      "lastReportOf": "Report of the {date} lesson",
+      "reschedule": "Ask to change the time",
+      "rescheduleHint": "Pick another time that suits you. The lesson keeps its time until your request is answered.",
+      "pendingHint": "Your request is waiting for an answer. You can withdraw it until it is answered."
+    },
+    "lessonLive": {
+      "endsAt": "Ends {time}",
+      "join": "Join",
+      "back": "Back to the lesson",
+      "nextAt": "Next lesson {when}",
+      "opensNote": "You can enter 15 minutes before the lesson starts.",
+      "noLesson": "No lesson ahead"
+    },
     "opensIn": "You can join in {time}",
     "startsIn": "The lesson starts in {time}",
     "days": {
@@ -324,10 +349,17 @@
         "lesson_started": "The lesson has started or closed, so it can no longer change.",
         "no_request": "No request is waiting on this lesson.",
         "date_in_past": "That time has passed; pick another one.",
-        "group_lesson": "This is a group lesson; contact the academy to change it."
+        "group_lesson": "This is a group lesson; contact the academy to change it.",
+        "conflict": "This time is not free for the teacher. Pick another time."
       }
     },
-    "roomTitle": "Lesson room"
+    "roomTitle": "Lesson room",
+    "joinLink": {
+      "title": "Join the lesson",
+      "early": "The lesson starts {time}. You can join 15 minutes before it starts.",
+      "newTab": "(opens in a new tab)",
+      "noLink": "This lesson has no link yet. Please contact the academy."
+    }
   },
   "mobile": {
     "pushTitle": "Turn on notifications",
@@ -2121,6 +2153,65 @@
       "prices": "All plan prices"
     }
   },
+  "priceVersions": {
+    "nav": "Prices",
+    "title": "Prices",
+    "kicker": "Published price versions",
+    "subtitle": "Every price change is published as a new version. New students and the website get the current version; each existing student keeps their version until their plan is changed.",
+    "listTitle": "Published versions",
+    "version": "Version {n}",
+    "current": "Current",
+    "publishedAt": "Published on {date}",
+    "noNote": "No note",
+    "empty": "No version has been published yet.",
+    "show": "Show the prices of version {n}",
+    "showShort": "Show",
+    "readOnly": "A published version is never edited or deleted; to change prices, publish a new version.",
+    "tableTitle": "Version {n} prices in SAR",
+    "packageColumn": "Package",
+    "noPrice": "—",
+    "newVersion": "New version",
+    "draftTitle": "New version (draft)",
+    "draftHint": "The current version's prices were copied. Change any SAR price, then publish.",
+    "note": "Version note",
+    "noteHint": "Optional, such as the reason for the change.",
+    "publish": "Publish",
+    "discard": "Discard draft",
+    "invalidPrice": "Enter a SAR price: a whole number above zero.",
+    "unchanged": "No price differs from the current version.",
+    "confirmTitle": "Publish a new version?",
+    "confirmBody": "The new prices apply to new students and the website. Existing students keep their prices until their plan is changed from the student file.",
+    "confirmFinal": "A version cannot be edited or deleted once published.",
+    "changesTitle": "Prices that change:",
+    "changeLine": "{package}, {minutes}: from {from} to {to} SAR",
+    "bigChange": "Some prices change by more than 30%. Check they are written as you intend before publishing.",
+    "publishing": "Publishing…",
+    "published": "Version {n} published",
+    "error": "Could not publish. Try again.",
+    "stale": "A newer version was published after this draft was opened, so it was not published. Open «New version» again to start from the current prices.",
+    "plan": {
+      "title": "Price plan",
+      "pinned": "Student's version",
+      "latest": "Current version",
+      "notPinned": "Not pinned yet",
+      "notPinnedHint": "The student is pinned to the current version with their first package.",
+      "change": "Change plan",
+      "pick": "Move the student to",
+      "optionCurrent": "{version} (current)",
+      "optionOwn": "{version} (the student's)",
+      "recorded": "The change is recorded in the activity log, and the student's next packages and renewals are priced from the chosen version. Saved packages keep their price.",
+      "confirm": "Change plan",
+      "changing": "Changing…",
+      "changed": "The student moved to version {n}",
+      "same": "The student is already on this version.",
+      "error": "Could not change the plan. Try again."
+    },
+    "priceChanged": {
+      "title": "The price changed",
+      "body": "This package's price changed since it was shown. The new price:",
+      "confirm": "Confirm at the new price"
+    }
+  },
   "studentRecordings": {
     "title": "Lesson recordings",
     "hint": "Every lesson held in the online room is recorded automatically and listed here for review.",
@@ -2641,7 +2732,8 @@
     "country": "Pricing country",
     "guardianCountry": "Guardian's country",
     "mobile": {
-      "offline": "The connection dropped before we got a reply, so we're not sure the subscription was saved. Try again when you're back online; we'll check first so it isn't saved twice."
+      "offline": "The connection dropped before we got a reply, so we're not sure the subscription was saved. Try again when you're back online; we'll check first so it isn't saved twice.",
+      "priceChanged": "This package's price changed since it was shown; it is now {price}. Check it, then tap «Create the subscription» again."
     },
     "customPrice": {
       "label": "Package price ({currency})",
@@ -3955,6 +4047,48 @@
       "noRates": "{count} lessons without a calculated rate"
     }
   },
+  "mobilePriceLists": {
+    "row": "Prices",
+    "title": "Prices",
+    "subtitle": "Each version is published once and never edited",
+    "versionN": "Version {n}",
+    "current": "Current",
+    "publishedOn": "Published on {date}",
+    "empty": "No price versions yet",
+    "openHint": "Shows this version's prices",
+    "pricesTitle": "Version {n} prices in SAR",
+    "newVersion": "New version",
+    "newTitle": "New price version",
+    "newHint": "Copied from the current version {n}. Change what you need, then publish.",
+    "note": "Note (optional)",
+    "notePlaceholder": "e.g. New year prices",
+    "publish": "Publish",
+    "publishing": "Publishing…",
+    "confirm": "Publish this version? Current students keep their prices until their plan is changed, and new students get this version's prices. A version cannot be edited or deleted once published.",
+    "confirmPublish": "Yes, publish",
+    "changesTitle": "Prices that change:",
+    "changeLine": "{package}, {minutes}: from {from} to {to} SAR",
+    "bigChange": "Some prices change by more than 30%. Check they are written as you intend before publishing.",
+    "invalid": "Enter a whole SAR price above zero in every marked field",
+    "fieldInvalid": "A whole number above zero",
+    "unchanged": "No price differs from the current version",
+    "published": "Version {n} published",
+    "failed": "Could not publish, try again",
+    "stale": "A newer version was published after this form was opened, so it was not published. Open «New version» again to start from the current prices.",
+    "plan": {
+      "title": "Price plan",
+      "pinned": "Student's version",
+      "current": "Current version",
+      "notPinned": "Not pinned yet",
+      "notPinnedHint": "The student is pinned to the current version with their first package",
+      "change": "Change plan",
+      "pick": "Pick a version",
+      "confirm": "Move the student to version {n}? Their next packages and renewals use its prices; packages already recorded do not change.",
+      "confirmButton": "Yes, change the plan",
+      "saved": "Student moved to version {n}",
+      "failed": "Could not change the plan, try again"
+    }
+  },
   "templates": {
     "title": "WhatsApp templates",
     "intro": "No message goes to a guardian or lead without a Meta-approved template, unless they messaged us in the last 24 hours.",
@@ -4989,6 +5123,7 @@
       "meetingMaxMinutes": "Every five minutes, meetings and lesson rooms open longer than this are closed automatically; their recording is kept. A lesson's status, attendance and the teacher's earnings never change. 0 turns the automatic close off.",
       "meetingLinkAuto": "This is the default for teachers whose lesson attendance is set to «Follow the academy setting»; it can be changed per teacher from the teacher's page. When on, the platform's online classroom links replace the teacher's fixed link: the guardian gets a personal join link with the reminder before the lesson, not with the booking confirmation, and the teacher gets the lesson's classroom page. Without the classroom server configured no link is sent; until Meta approves the «Online classroom link» template, the guardian's reminder carries no link.",
       "meetingsInApp": "When on, online lessons and internal meetings open inside the mobile app with audio and video. When off, they open in the browser as before. Needs app version 0.4.0 or later; older versions always open the browser. Nothing changes on the website.",
+      "classroomMushafEnabled": "When on, the teacher can share a Quran page in the platform lesson room and mark the words the student got wrong, which then reach the lesson report. When off, the «Share the Quran page» button is hidden in every app. Google Meet lessons never show it.",
       "fxFreshHours": "After this, a new rate is fetched from the provider.",
       "uploadMaxMb": "For receipts, booking invoices and files sent from the chat, up to 10 MB.",
       "academyWhatsapp": "International format, e.g. +966500000000; shown on public pages for guardians to reach us.",
@@ -5009,8 +5144,6 @@
       "teacherEarningsEnabled": "When on, teachers see the «My earnings» page. When off, it is hidden on the website and in the mobile app and teachers cannot open it; earnings and their calculation do not change.",
       "teacherStatementsEnabled": "When on, teachers see «Monthly statements» and its link in «My earnings». When off, the page and the link are hidden and teachers cannot open them; the statements stay as they are.",
       "teacherFeedbackEnabled": "When on, teachers see the ratings and feedback of their students. When off, the page is hidden on the website and in the mobile app and teachers cannot open it; the feedback stays saved.",
-      "teacherInternalMeetingsEnabled": "When on, teachers can start an instant internal meeting from their page. When off, the button is hidden on the website and in the mobile app; admins, sales and assistants keep it.",
-      "teacherScheduledMeetingsEnabled": "When on, teachers can schedule an internal meeting from their page. When off, the button is hidden on the website and in the mobile app. With both meeting buttons off, the teacher's meetings list is hidden too.",
       "maintenanceMode": "When on, an \"under maintenance\" screen shows to everyone on both websites and both apps except administrators, who can still sign in to check things and turn it off. WhatsApp messages and payment notices keep arriving, reminders and other automatic jobs keep running, and a lesson in progress is not stopped. When turned off, the platform reopens for everyone within about a minute.",
       "teacherStudentChatMode": "«In the app»: teachers message families in «Family messages». «WhatsApp»: teachers message their students' families on WhatsApp from the academy number without seeing their numbers.",
       "teacherChatNumberId": "The number teacher WhatsApp messages leave from. If no number is chosen, messages leave from the usual chat number."
@@ -5032,6 +5165,7 @@
     "meetingMaxMinutes": "Longest open meeting or lesson room (minutes)",
     "meetingLinkAuto": "Default: lessons in the academy platform",
     "meetingsInApp": "Lessons and meetings inside the mobile app",
+    "classroomMushafEnabled": "Share the Quran page in lessons",
     "fxFreshHours": "Reuse a stored exchange rate for (hours)",
     "uploadMaxMb": "Maximum upload size (MB)",
     "academyWhatsapp": "Academy WhatsApp number",
@@ -5054,8 +5188,6 @@
     "teacherEarningsEnabled": "Teacher «My earnings» page",
     "teacherStatementsEnabled": "Teacher «Monthly statements» page",
     "teacherFeedbackEnabled": "Teacher «Student feedback» page",
-    "teacherInternalMeetingsEnabled": "Teacher «Internal meeting» button",
-    "teacherScheduledMeetingsEnabled": "Teacher «Scheduled meeting» button",
     "maintenanceMode": "Maintenance mode",
     "teacherStudentChatMode": "How teachers talk to families",
     "teacherChatNumberId": "WhatsApp number for teacher chats"
@@ -5247,7 +5379,7 @@
     "teacherConfirmed": "Teacher confirmed attendance",
     "cancel": "Cancel lesson",
     "cancelTitle": "Cancel this lesson",
-    "cancelHint": "Only this lesson is cancelled and it is not charged to the student. The family is told it is cancelled; the admins are told the reason.",
+    "cancelHint": "Only this lesson is cancelled and it returns to the student's package, so it is not charged. The family is told it is cancelled; the admins are told the reason.",
     "reason": "Reason for cancelling",
     "reasonRequired": "Write the reason for cancelling",
     "cancelSubmit": "Confirm cancellation",
@@ -5259,7 +5391,8 @@
     "offline": "The connection dropped before the reply came. Try again when you are back online.",
     "push": {
       "title": "Teacher {teacher} cancelled a lesson",
-      "reason": "Reason: {reason}"
+      "reason": "Reason: {reason}",
+      "familyRequest": "A family asks to move a lesson"
     },
     "search": "Search by name or code",
     "searchLabel": "Search students",
@@ -5465,7 +5598,8 @@
       "admin": "Admin",
       "assistant": "Classroom assistant",
       "guest": "Guest",
-      "sales": "Sales"
+      "sales": "Sales",
+      "guardian": "Guardian"
     },
     "guest": {
       "title": "Join the lesson",
@@ -5660,7 +5794,8 @@
       }
     },
     "recordedNotice": "This session is recorded",
-    "chatClosedTrial": "Text chat is closed in trial lessons."
+    "chatClosedTrial": "Text chat is closed in trial lessons.",
+    "guardianOf": "{name}'s guardian"
   },
   "sales": {
     "title": "Sales",
@@ -6686,6 +6821,7 @@
       "lessons.cancel": "Cancel one lesson of their own students (sales)",
       "lessons.confirm": "Confirm any scheduled lesson (sales)",
       "pricing.read": "View pricing",
+      "pricing.manage": "Publish prices and change a student plan",
       "tasks.manage": "Admin tasks",
       "classroom.join": "Join the online classroom",
       "classroom.kick": "Remove a participant from the room",
@@ -6696,6 +6832,9 @@
       "recordings.manage": "Show, hide and delete lesson recordings (deleting is for admin-base roles only)",
       "meetings.read": "View internal meetings",
       "meetings.write": "Create and run internal meetings",
+      "meetings.instant": "Create an instant meeting link",
+      "meetings.invite_staff": "Invite the academy team to meetings",
+      "meetings.invite_students": "Invite students to meetings",
       "reports.read": "View lesson reports",
       "reports.write": "Write and submit lesson reports",
       "reports.resend": "Regenerate a report PDF",
@@ -8656,10 +8795,10 @@
       "notifications": "Notifications (view only)",
       "sending": "Sending and safety (view only)",
       "google": "Google sync (view only)",
+      "teacher_chat": "Teacher chats (view only)",
       "teachers": "Teacher pages",
       "family": "Family app",
-      "system": "System",
-      "teacher_chat": "Teacher chats (view only)"
+      "system": "System"
     },
     "name": "Name",
     "value": "Value",
@@ -9144,7 +9283,8 @@
       "guardian": "Guardian",
       "student": "Student",
       "sales": "Follow-up owner",
-      "unknown": "Chat member"
+      "unknown": "Chat member",
+      "system": "Academy"
     },
     "listEmpty": "No current students yet",
     "listEmptyHint": "The chat of every student you teach now appears here.",
@@ -9166,7 +9306,8 @@
       "text": "Message",
       "photo": "Photo",
       "pdf": "PDF file",
-      "voice": "Voice message"
+      "voice": "Voice message",
+      "card": "Lesson notice"
     },
     "media": {
       "attach": "Attach a photo or a PDF",
@@ -9276,6 +9417,72 @@
       "two": "Chat with the teacher, 2 unread messages",
       "few": "Chat with the teacher, {n} unread messages",
       "other": "Chat with the teacher, {n} unread messages"
+    },
+    "rescheduleCards": {
+      "request": "The family asked to change the lesson time.",
+      "accepted": "The request to change the lesson time was accepted.",
+      "declined": "The request to change the lesson time was declined; the time stays the same."
+    },
+    "cards": {
+      "label": "Notice from the academy",
+      "rescheduleRequest": "Lesson reschedule request",
+      "proposed": "Proposed time: {time}",
+      "accept": "Accept",
+      "confirmAccept": "Accept the proposed time and move the lesson to it?",
+      "declineNote": "Note to the guardian (optional)",
+      "declineSend": "Send the decline",
+      "decline": "Decline",
+      "rescheduleAccepted": "Reschedule accepted",
+      "rescheduleDeclined": "Reschedule declined",
+      "newTime": "New time: {time}",
+      "keptTime": "Time unchanged: {time}",
+      "lessonStarted": "The lesson has started",
+      "endsAt": "Ends {time}",
+      "lessonEnded": {
+        "one": "The lesson has ended · 1 minute",
+        "two": "The lesson has ended · 2 minutes",
+        "few": "The lesson has ended · {n} minutes",
+        "other": "The lesson has ended · {n} minutes"
+      },
+      "lessonResource": "New lesson material",
+      "resourceKinds": {
+        "file": "File",
+        "link": "Link",
+        "voice": "Voice note"
+      },
+      "meetingInvite": "Meeting invitation",
+      "meetingAt": "Time: {time}",
+      "now": "Now",
+      "open": "Open"
+    },
+    "mediaTabs": {
+      "open": "Media and links",
+      "title": "Media and links",
+      "tabsLabel": "Media type",
+      "tabs": {
+        "photos": "Photos",
+        "files": "Files",
+        "links": "Links",
+        "voices": "Voice notes"
+      },
+      "groupLabel": "Group by",
+      "groupings": {
+        "by_lesson": "By lesson",
+        "by_date": "By date"
+      },
+      "lessonOf": "Lesson {date}",
+      "noLesson": "Outside lessons",
+      "resource": "From the lesson materials",
+      "empty": {
+        "photos": "No photos in this chat yet.",
+        "files": "No files in this chat yet.",
+        "links": "No links in this chat yet.",
+        "voices": "No voice notes in this chat yet."
+      },
+      "more": "Show more",
+      "photoMissing": "The photo cannot be shown now",
+      "loadFailed": "Could not load the media. Try again.",
+      "back": "Back to the chat"
     }
   },
   "packagePayment": {
@@ -10262,6 +10469,9 @@
     "size": "Size: {size}",
     "waiting": "Waiting"
   },
+  "lessonResources": {
+    "cardBody": "The teacher added new material to the lesson"
+  },
   "familyFiles": {
     "download": "Download",
     "openTab": "Open in a new tab",
@@ -10473,6 +10683,200 @@
     "startFrom": "Start from {from}",
     "cancelUnpaid": "Cancel the unpaid package"
   },
+  "mushaf": {
+    "share": {
+      "start": "Share the mushaf",
+      "on": "Mushaf shared",
+      "note": "Students now see this page in place of the video, and it turns with you when you turn the page."
+    },
+    "stage": "Shared mushaf page",
+    "prev": "Previous page",
+    "next": "Next page",
+    "surah": "Surah",
+    "where": "Juz {juz} · Page {page} of {count}",
+    "riwaya": "Hafs from Asim",
+    "surahTitle": "Surah {name}",
+    "credit": "Mushaf text: Tanzil project, tanzil.net · Amiri Quran font",
+    "loading": "Loading the page…",
+    "failed": "The page could not be loaded. Check the connection and try again.",
+    "retry": "Try again",
+    "word": "{word}, verse {ayah}",
+    "ayahEnd": "End of verse {ayah}",
+    "shadeAyah": "Shade verse {ayah}",
+    "kinds": {
+      "mistake": "Memorisation mistake",
+      "tajweed": "Tajweed note",
+      "note": "Reminder"
+    },
+    "shaded": "Shaded verse",
+    "tools": {
+      "title": "Teaching tool",
+      "mistake": "Memorisation mistake",
+      "tajweed": "Tajweed note",
+      "note": "Reminder",
+      "shade": "Shade a whole verse",
+      "erase": "Eraser",
+      "point": "Point"
+    },
+    "hint": "Tap a word to mark it, or a verse number to shade the whole verse.",
+    "studentHint": "Your teacher lets you point. Tap any word so your teacher sees it.",
+    "perms": {
+      "title": "Student permissions",
+      "student": "May shade and point",
+      "follow": "Always follows my page",
+      "on": "On",
+      "off": "Off"
+    },
+    "marks": {
+      "title": "Marks in this lesson · {count}",
+      "empty": "No marks yet.",
+      "row": "{kind} · verse {ayah}",
+      "student": "Whose report gets these marks?",
+      "save": "Add the marks to the lesson report",
+      "saving": "Saving…",
+      "saved": "The marks were added to the lesson report.",
+      "failed": "The marks could not be saved. Please try again."
+    },
+    "follow": {
+      "following": "Following your teacher's page · tap to stop",
+      "browsing": "Browsing on your own · tap to return to your teacher"
+    },
+    "pointer": {
+      "me": "You are here",
+      "teacher": "Teacher",
+      "other": "Student"
+    },
+    "watch": {
+      "status": "The teacher marked «{word}» as {kind}",
+      "kinds": {
+        "mistake": "a memorisation mistake",
+        "tajweed": "a tajweed note",
+        "note": "a reminder"
+      },
+      "legend": "Mark colours",
+      "note": "You see the marks as they are made, and they reach you in the lesson report afterwards."
+    },
+    "report": {
+      "title": "Words the teacher marked in the lesson",
+      "line": "Surah {surah} · verse {ayah} · word \"{text}\" · {kind}",
+      "lineAyah": "Surah {surah} · verse {ayah} · {kind}",
+      "kinds": {
+        "mistake": "Memorization mistake",
+        "tajweed": "Tajweed note",
+        "note": "Note"
+      },
+      "hint": "Marked on the shared Quran page. Remove any you do not want to send in this report.",
+      "remove": "Remove «{text}» from the report",
+      "ayah": "Surah {surah} · verse {ayah}",
+      "wordN": "Word {n}"
+    },
+    "header": "Surah {name} · page {page}",
+    "pickSurah": "Choose a surah",
+    "surahs": "Surahs of the mushaf",
+    "fontFailed": "The mushaf font could not be loaded. Check the connection and try again.",
+    "notes": {
+      "title": "Marks on this page: {list}",
+      "empty": "No marks on this page."
+    },
+    "comma": ", "
+  },
+  "lessonLive": {
+    "running": "The lesson is running now",
+    "runningWith": "The lesson with {name} is running now",
+    "elapsed": {
+      "one": "1 min in",
+      "two": "2 min in",
+      "few": "{n} min in",
+      "other": "{n} min in"
+    },
+    "timeUp": "The lesson time is over",
+    "endsAt": "Ends {time}",
+    "join": "Join",
+    "back": "Back to the lesson",
+    "pill": "Live lesson",
+    "liveBar": "Lessons running now",
+    "joinFailed": "Could not enter the lesson. Try again.",
+    "outsideWindow": "The lesson is not open now. Entry opens 15 minutes before it starts.",
+    "call": {
+      "call": "Call",
+      "nextLesson": "Next lesson {time}",
+      "noLesson": "No lesson ahead",
+      "openUntil": "Open until {time}",
+      "hint": "Calls are open from 15 minutes before the lesson until it ends."
+    }
+  },
+  "teacherLessonPanel": {
+    "title": "Next lesson",
+    "noLesson": "No lesson ahead with this student.",
+    "actions": "Lesson actions",
+    "reschedule": "Reschedule",
+    "rescheduleTitle": "Reschedule the lesson",
+    "rescheduleHint": "Pick the day and time in your zone ({tz}). The family is told the new time.",
+    "current": "Current time: {time}",
+    "date": "Day",
+    "time": "Time",
+    "reason": "Reason (optional)",
+    "submit": "Save the new time",
+    "moved": "The lesson time changed.",
+    "cancel": "Cancel the lesson",
+    "pickBoth": "Pick the day and the time.",
+    "answered": "Your answer was sent to the family.",
+    "request": "The guardian asked to move the lesson of {time}",
+    "requestTo": "Proposed time: {time}",
+    "requestNote": "Guardian's note: {note}",
+    "startedHint": "The lesson has started, so it cannot be moved or cancelled.",
+    "errors": {
+      "conflict": "This time clashes with another of your lessons. Pick another time.",
+      "lesson_started": "The lesson has started, so it cannot be changed now.",
+      "date_in_past": "This time has passed. Pick a later time.",
+      "proposal_decided": "This request was already answered.",
+      "outside_lesson_window": "The lesson is not open now. Entry opens 15 minutes before it starts.",
+      "invalid_transition": "This lesson is closed, so it cannot be changed now.",
+      "request_not_found": "This request no longer exists.",
+      "forbidden": "You may not change this lesson.",
+      "failed": "The request failed. Try again."
+    },
+    "resources": {
+      "title": "Lesson materials",
+      "forLesson": "Materials for which lesson",
+      "nextLesson": "Next lesson · {time}",
+      "lastLesson": "Last held lesson · {time}",
+      "recordStarted": "Recording started",
+      "recordStopped": "Recording stopped",
+      "hint": "Photos, PDF files, voice notes and links the student and guardian can see.",
+      "empty": "No materials for this lesson yet.",
+      "addFile": "Add a file",
+      "addPdf": "Add a PDF file",
+      "addPhoto": "Add a photo",
+      "record": "Voice note",
+      "stop": "Stop and save",
+      "cancelRecord": "Cancel recording",
+      "recording": "Recording… {s} s",
+      "voiceTitle": "Voice note",
+      "addLink": "Add a link",
+      "linkTitle": "Link title",
+      "linkUrl": "Link",
+      "linkHint": "Starts with https://",
+      "linkInvalid": "Enter a link that starts with https://",
+      "save": "Add",
+      "remove": "Delete",
+      "removeOf": "Delete {title}",
+      "open": "Open",
+      "uploading": "Uploading…",
+      "added": "The material was added and a notice went to the chat.",
+      "micDenied": "Recording needs microphone access.",
+      "problems": {
+        "type": "This file type is not supported. Allowed: photos, PDF files and audio.",
+        "too_large": "The file is larger than allowed.",
+        "failed": "The upload failed. Try again."
+      }
+    },
+    "chat": {
+      "title": "Chat",
+      "hint": "The student's and guardian's messages with you, in one chat.",
+      "open": "Open the chat"
+    }
+  },
   "appLinks": {
     "invalidTitle": "This link cannot open in the app",
     "invalidBody": "The link may be old or expired. You can try it in the browser or go back to home.",
@@ -10505,5 +10909,10 @@
       "whatsapp": "Teachers message families on WhatsApp from the academy number; the «Family messages» page is hidden."
     },
     "staleNumber": "The saved number is turned off or deleted, so the usual chat number is picked instead. Save to confirm."
+  },
+  "chatCards": {
+    "lessonStarted": "The lesson started",
+    "lessonEnded": "The lesson ended · {minutes} min",
+    "meetingInvite": "Meeting invitation"
   }
 }

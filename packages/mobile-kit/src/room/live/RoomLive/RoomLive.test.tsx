@@ -1,7 +1,10 @@
+import { createMushafStore } from '@ab/client-core/mushaf';
 import { render, screen } from '@testing-library/react-native';
 import { Text } from 'react-native';
 import { t } from '../../../lib/i18n/i18n';
 import { EMPTY_SNAPSHOT, type RoomSnapshot } from '../../model/room-types';
+import { fakeFiles, fakeFont } from '../../mushaf/testing/mushaf-pages.fixture';
+import { LEAD } from '../../mushaf/testing/mushaf-stage.fixture';
 import { fakePlatform, tile } from '../../state/room-test-kit';
 import { RoomLive } from './RoomLive';
 
@@ -28,6 +31,15 @@ function draw(snap: Partial<RoomSnapshot>, mutedByStaff = false) {
       Video={Video}
       controls={controls(mutedByStaff)}
       chatUnread={null}
+      mushaf={{
+        mushaf: createMushafStore(LEAD),
+        open: false,
+        canShare: false,
+        onSaveMarks: null,
+        students: [],
+        files: fakeFiles(),
+        font: fakeFont(),
+      }}
       sheet={<Text>sheet</Text>}
     />,
   );

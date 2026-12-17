@@ -1,4 +1,4 @@
-import { quote } from '@ab/money';
+import { quote, PRICE_TABLE_V1 } from '@ab/money';
 import { describe, expect, it } from 'vitest';
 import { pricingRoutes } from '../pricing.routes';
 
@@ -14,7 +14,14 @@ describe('pricingRoutes (docs/08)', () => {
 
   it('answers a quote with the rate a USD price used', () => {
     const sar = {
-      ...quote({ tier: 'bulk', duration: 45, country: 'SA', students: 1, discount: 0 }),
+      ...quote({
+        table: PRICE_TABLE_V1,
+        tier: 'bulk',
+        duration: 45,
+        country: 'SA',
+        students: 1,
+        discount: 0,
+      }),
     };
     expect(pricingRoutes.quote.response.parse({ ...sar, fx: null })).toEqual({ ...sar, fx: null });
     expect(pricingRoutes.quote.response.safeParse(sar).success).toBe(false);
@@ -22,7 +29,14 @@ describe('pricingRoutes (docs/08)', () => {
 
   it('answers the catalog with every package of one duration', () => {
     const packages = [
-      quote({ tier: 'starter', duration: 30, country: 'KW', students: 1, discount: 0 }),
+      quote({
+        table: PRICE_TABLE_V1,
+        tier: 'starter',
+        duration: 30,
+        country: 'KW',
+        students: 1,
+        discount: 0,
+      }),
     ];
     const catalog = { country: 'KW', currency: 'KWD', duration: 30, packages, fx: null };
     expect(pricingRoutes.catalog.response.parse(catalog)).toEqual(catalog);

@@ -38,7 +38,14 @@
     },
     {
       "name": "tools",
-      "packages": ["@ab/scripts", "@ab/migrate", "wa-stub", "google-stub", "@ab/brand-tools"]
+      "packages": [
+        "@ab/scripts",
+        "@ab/migrate",
+        "@ab/mushaf-tools",
+        "wa-stub",
+        "google-stub",
+        "@ab/brand-tools"
+      ]
     },
     {
       "name": "harness",
@@ -187,6 +194,7 @@
       "@ab/schedule",
       "@ab/money"
     ],
+    "@ab/mushaf-tools": ["@ab/shared"],
     "wa-stub": [],
     "google-stub": [],
     "@ab/brand-tools": []
@@ -197,6 +205,7 @@
   "pathReach": {
     "@ab/scripts": "*",
     "@ab/migrate": "*",
+    "@ab/mushaf-tools": ["staff-web", "family-web", "@ab/shared"],
     "wa-stub": "*",
     "google-stub": "*",
     "@ab/brand-tools": "*",

@@ -1,0 +1,1 @@
+export { SurahPicker } from './SurahPicker';

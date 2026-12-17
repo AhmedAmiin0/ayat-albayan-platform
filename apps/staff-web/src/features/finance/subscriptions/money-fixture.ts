@@ -1,4 +1,5 @@
 import {
+  PRICE_TABLE_V1,
   quote,
   type PaymentView,
   type PayoutView,
@@ -18,7 +19,7 @@ export const WEEKLY: SubscriptionView = {
   currency: 'SAR',
   fx_rate: null,
   fx_date: null,
-  price_source: { ...quote({ tier: 'weekly', duration: 90, country: 'SA', students: 1, discount: 0 }), fx: null },
+  price_source: { ...quote({ tier: 'weekly', duration: 90, country: 'SA', students: 1, discount: 0, table: PRICE_TABLE_V1 }), fx: null },
   starts_on: '2026-09-25',
   status: 'unpaid',
   renews_on: null,

@@ -98,11 +98,6 @@
       "count": 1
     }
   },
-  "src/ledger/earnings/pay-rule.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/ledger/schemas.ts": {
     "stylistic/max-len": {
       "count": 5

@@ -10,6 +10,7 @@ export function Live({ screen, platform }: LiveProps) {
       Video={platform.Video}
       controls={liveControls(screen)}
       chatUnread={screen.chat ? screen.chat.unread : null}
+      mushaf={screen.mushaf}
       sheet={
         <LiveSheet
           which={screen.sheet}

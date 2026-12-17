@@ -13,13 +13,14 @@ import {
 export const T = t.teacherChatAdmin;
 export const SALES = 'a0000000-0000-4000-8000-000000000001';
 export const STOPPED = 'b0000000-0000-4000-8000-000000000002';
+const SALES_LABEL = t.settings.sections.sales;
 export const VIEW: TeacherChatView = {
   mode: 'app',
   number_id: null,
   ref_ready: true,
-  numbers: [{ id: SALES, label: 'رقم المبيعات', purpose: 'chat' }],
+  numbers: [{ id: SALES, label: SALES_LABEL, purpose: 'chat' }],
 };
-export const SALES_OPTION = `رقم المبيعات · ${t.numbers.purpose.chat}`;
+export const SALES_OPTION = `${SALES_LABEL} · ${t.numbers.purpose.chat}`;
 export const HIDE = 'hide-tab';
 
 /** The page body's part: it holds the draft, so the tab can leave and come back. */

@@ -1,4 +1,4 @@
-import type { ChannelAudience, ChannelRef } from '@ab/client-core';
+import type { ChannelAudience } from '@ab/client-core';
 import type { ChannelPage } from '@ab/shared';
 import { ListSkeleton } from '@ab/web-kit/components/ui/display/ListSkeleton';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
@@ -6,6 +6,7 @@ import { ClosedChannel } from '@ab/web-kit/components/channel/closed/ClosedChann
 import { ChannelLoadFailed } from '@ab/web-kit/components/channel/thread/ChannelLoadFailed';
 import { OpenThread } from '@ab/web-kit/components/channel/thread/OpenThread';
 import { useChannelThread } from '@ab/web-kit/components/channel/thread/use-channel-thread';
+import type { ChannelThreadProps } from './ChannelThread.types';
 
 const c = t.studentChannel;
 
@@ -27,15 +28,8 @@ function threadHead(audience: ChannelAudience, first: ChannelPage | undefined, n
   return { label, heading: named ? name : family };
 }
 
-interface Props {
-  refs: ChannelRef;
-  tz: string;
-  /** The student's name above the thread (the teacher's page, where nothing else names it). */
-  named?: boolean;
-}
-
 /** docs/31 §2; live over the socket with polling fallback; reads only in a visible tab. */
-export function ChannelThread({ refs, tz, named = false }: Props) {
+export function ChannelThread({ refs, tz, named = false, bar, cards }: ChannelThreadProps) {
   const thread = useChannelThread(refs);
   const { query, first, mode } = thread;
   const data = query.data;
@@ -45,5 +39,7 @@ export function ChannelThread({ refs, tz, named = false }: Props) {
   if (mode === 'closed') {
     return <ClosedChannel label={head.label} name={head.heading} reason={first?.closed_reason} />;
   }
-  return <OpenThread {...{ refs, tz, head, pages: data.pages }} thread={{ ...thread, mode }} />;
+  const live = { bar, cards };
+  const pages = data.pages;
+  return <OpenThread {...{ refs, tz, head, live, pages }} thread={{ ...thread, mode }} />;
 }

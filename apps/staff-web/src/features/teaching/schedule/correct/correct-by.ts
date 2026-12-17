@@ -1,4 +1,4 @@
-import type { CancelBy } from '@ab/schedule';
+import type { CancelBy } from '@ab/catalog';
 import { t } from '@ab/web-kit';
 
 /** Teacher cancels are not counted; a student excuse follows the late-cancel rule. */

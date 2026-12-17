@@ -9,7 +9,7 @@ import type { PriceListOptions } from './price-list.types';
  * rounding.
  */
 export function priceList(o: PriceListOptions): PriceList {
-  const weekly = quote({ ...o, tier: WEEKLY.id, duration: WEEKLY.duration });
+  const weekly = quote({ ...o, tier: WEEKLY.id, duration: o.table.weekly.duration });
   return {
     country: weekly.country,
     currency: weekly.currency,

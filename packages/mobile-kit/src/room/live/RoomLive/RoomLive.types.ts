@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { AudioOutput } from '../../model/audio-output';
 import type { RoomPlatform, RoomSnapshot } from '../../model/room-types';
+import type { RoomMushaf } from '../../mushaf';
 import type { RoomControlsActions } from '../RoomControls';
 
 export interface LiveControls extends RoomControlsActions {
@@ -19,4 +20,5 @@ export interface RoomLiveProps {
   chatUnread: number | null;
   /** The panel over the foot: the participants, the leave question, the chat notice. */
   sheet: ReactNode;
+  mushaf: RoomMushaf;
 }

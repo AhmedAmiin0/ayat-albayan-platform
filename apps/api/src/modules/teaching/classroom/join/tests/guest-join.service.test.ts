@@ -58,6 +58,10 @@ describe('guest join', () => {
     expect((await join({ now: new Date('2026-10-05T15:45:00Z') })).role).toBe('guest');
   });
 
+  it('a guest link with no student keeps the classroom window, not the lesson one', async () => {
+    expect(await join({ now: new Date('2026-10-05T17:10:00Z') })).toMatchObject({ role: 'guest' });
+  });
+
   it('and until 2 hours after it: 410 join_closed later', async () => {
     const link = linkRow({ expires_at: '2026-10-05T23:00:00.000Z' });
     q.linkByHash.mockResolvedValue(link);

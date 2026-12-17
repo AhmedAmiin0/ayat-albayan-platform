@@ -1438,16 +1438,6 @@
       "count": 2
     }
   },
-  "src/modules/finance/pricing/pricing.module.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/modules/finance/pricing/pricing.service.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/modules/finance/receivables/receivables.module.ts": {
     "ab/module-boundaries": {
       "count": 1
@@ -2060,7 +2050,7 @@
       "count": 1
     },
     "stylistic/max-len": {
-      "count": 3
+      "count": 2
     }
   },
   "src/modules/messaging/calls/flow/outbound.test.ts": {
@@ -7214,12 +7204,7 @@
   },
   "src/modules/teaching/classroom/join/room-admission.ts": {
     "stylistic/max-len": {
-      "count": 4
-    }
-  },
-  "src/modules/teaching/classroom/join/room-join.service.ts": {
-    "stylistic/max-len": {
-      "count": 1
+      "count": 2
     }
   },
   "src/modules/teaching/classroom/join/room-open.service.ts": {
@@ -7562,7 +7547,7 @@
   },
   "src/modules/teaching/classroom/meetings/schedule/meeting-services.fakes.ts": {
     "stylistic/max-len": {
-      "count": 3
+      "count": 2
     }
   },
   "src/modules/teaching/classroom/meetings/schedule/tests/meeting-create.service.test.ts": {
@@ -7728,7 +7713,7 @@
   },
   "src/modules/teaching/classroom/tests/classroom.settings.test.ts": {
     "stylistic/max-len": {
-      "count": 2
+      "count": 1
     }
   },
   "src/modules/teaching/course-pause/course-pause.fakes.ts": {

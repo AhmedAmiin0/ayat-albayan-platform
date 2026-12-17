@@ -3,21 +3,29 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./mushaf": "./src/teaching/lesson-room/mushaf/index.ts",
+    "./mushaf/testing": "./src/teaching/lesson-room/mushaf/testing/index.ts"
   },
   "scripts": {
     "build": "tsgo --noEmit",
     "dev": "tsgo --noEmit --watch",
     "typecheck": "tsgo --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "mutation:mushaf": "stryker run"
   },
   "devDependencies": {
     "@ab/config": "workspace:*",
     "@ab/testing": "workspace:*",
     "@tanstack/react-query": "^5.104.0",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
     "@types/react": "catalog:",
+    "@types/react-dom": "~19.2.7",
     "@typescript/native-preview": "7.0.0-dev.20260707.2",
+    "jsdom": "^30.1.1",
     "react": "19.2.3",
+    "react-dom": "19.2.3",
     "typescript": "~6.0.3",
     "vitest": "^5.0.3"
   },

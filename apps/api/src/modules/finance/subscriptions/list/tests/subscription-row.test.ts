@@ -2,6 +2,8 @@ import type { FxRate, SubscriptionCreate } from '@ab/money';
 import { describe, expect, it, vi } from 'vitest';
 import type { FxService } from '@/modules/finance/fx/fx.service';
 import { PricingService } from '@/modules/finance/pricing/pricing.service';
+import type { PriceTables } from '@/modules/finance/price-lists';
+import { fakePriceTables } from '@/modules/finance/price-lists/tests/price-tables.fakes';
 import { subscriptionRow } from '@/modules/finance/subscriptions/list/subscription-row';
 import { quoteQueryFor } from '@/modules/finance/subscriptions/subscriptions.dto';
 
@@ -25,7 +27,8 @@ const USD_RATE: FxRate = {
 /** S2's pricing path: the catalog quote for the country (real PricingService over a fake FX). */
 async function rowFor(country: string, rate: FxRate = USD_RATE) {
   const fx = { rateSarTo: vi.fn().mockResolvedValue(rate) };
-  const pricing = new PricingService(fx as unknown as FxService);
+  const tables = fakePriceTables() as unknown as PriceTables;
+  const pricing = new PricingService(fx as unknown as FxService, tables);
   const quote = await pricing.quote(quoteQueryFor(input.pricing, country));
   return { row: subscriptionRow(input, quote, ACTOR), fx };
 }
@@ -40,7 +43,8 @@ describe('subscription FX snapshot (docs/08 §1, §4; R-SUB-01)', () => {
   });
 
   it('weekly is stored at the length chosen, priced for it', async () => {
-    const pricing = new PricingService({ rateSarTo: vi.fn() } as unknown as FxService);
+    const fx = { rateSarTo: vi.fn() } as unknown as FxService;
+    const pricing = new PricingService(fx, fakePriceTables() as unknown as PriceTables);
     const short: SubscriptionCreate = { ...input, pricing: { tier: 'weekly', duration: 45, discount: 0 } };
     const quote = await pricing.quote(quoteQueryFor(short.pricing, 'SA'));
     expect(subscriptionRow(short, quote, ACTOR)).toMatchObject({ package: '4', duration: 45, price: 60 });

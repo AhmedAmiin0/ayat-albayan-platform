@@ -10,6 +10,8 @@ import type {
   PageViewContext,
 } from '@/modules/teaching/student-channels/views/channel-views.service';
 import { roleOf, toMessageView } from '@/modules/teaching/student-channels/views/message-view';
+import { maskBody } from '@/modules/teaching/student-channels/views/phone-link';
+import { maskPhones } from '@/modules/teaching/student-channels/views/phone-mask';
 import type { ChannelStudent } from './channel-people.repo';
 import type { ChannelMessageRow, ChannelSummaryRow } from './channel.repo';
 
@@ -45,7 +47,10 @@ export function toPage(rows: readonly ChannelMessageRow[], ctx: PageContext): Ch
  */
 export const UNREAD_COUNT_ROLES: readonly ChannelSenderRole[] = CHANNEL_SENDER_ROLES;
 
-/** The teacher's list: newest activity first, then by name (Arabic collation). */
+/**
+ * The teacher's list: newest activity first, then by name (Arabic collation). A teacher reads no
+ * phone: the name and the preview lose their phone-like runs. A card's preview is its plain body.
+ */
 export function toTeacherRows(
   students: readonly ChannelStudent[],
   summaries: readonly ChannelSummaryRow[],
@@ -60,7 +65,7 @@ export function toTeacherRows(
           : null;
       return {
         student_id: s.id,
-        student_name: s.name,
+        student_name: maskPhones(s.name),
         student_code: s.code,
         last_message: last,
         unread: sum?.unread ?? 0,
@@ -79,7 +84,7 @@ function lastMessage(
 ): TeacherChannelRow['last_message'] {
   const deleted = sum.last_deleted === true;
   return {
-    body: deleted ? '' : sum.last_body,
+    body: deleted ? '' : maskBody(sum.last_body),
     sender_role: roleOf(sum.last_role),
     created_at: sum.last_at,
     deleted,

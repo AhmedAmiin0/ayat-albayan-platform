@@ -1,5 +1,5 @@
 // Test fixtures for the money modules (test-only, excluded from the build).
-import { quote, type QuoteResponse } from '@ab/money';
+import { PRICE_TABLE_V1, quote, type QuoteResponse } from '@ab/money';
 import type { ExpenseRow } from '@/modules/finance/expenses/expenses.repo';
 import type { PaymentRow } from '@/modules/finance/payments/payments.repo';
 import type { PayoutRow } from '@/modules/finance/payouts/payouts.repo';
@@ -15,7 +15,14 @@ export const REQUEST_ID = '6a000000-0000-4000-8000-000000000001';
 
 /** The weekly package at the catalog price in Saudi Arabia (SAR 145, 4 × 90 min). */
 export const WEEKLY_SA: QuoteResponse = {
-  ...quote({ tier: 'weekly', duration: 90, country: 'SA', students: 1, discount: 0 }),
+  ...quote({
+    table: PRICE_TABLE_V1,
+    tier: 'weekly',
+    duration: 90,
+    country: 'SA',
+    students: 1,
+    discount: 0,
+  }),
   fx: null,
 };
 
@@ -49,6 +56,7 @@ export function subRow(patch: Partial<SubRow> = {}): SubRow {
     stop_owed_amount: null,
     stop_owed_choice: null,
     lessons_used_at_stop: null,
+    price_list_id: null,
     ...patch,
   };
 }

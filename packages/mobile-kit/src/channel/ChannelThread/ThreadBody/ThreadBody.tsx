@@ -8,7 +8,7 @@ import { ReadsSheet } from '../../reads/ReadsSheet';
 import type { ThreadBodyProps } from './ThreadBody.types';
 import { useThreadBody } from './use-thread-body';
 
-export function ThreadBody({ refs, query, mode, first, frame = 'screen' }: ThreadBodyProps) {
+export function ThreadBody({ refs, query, mode, first, frame = 'screen', cards }: ThreadBodyProps) {
   const body = useThreadBody({ mode, first });
   return (
     <KeyboardFrame style={{ flex: 1 }} inScreen={frame === 'screen'}>
@@ -18,6 +18,7 @@ export function ThreadBody({ refs, query, mode, first, frame = 'screen' }: Threa
         query={query}
         mode={mode}
         actions={body.actions}
+        cards={cards}
         heldId={body.held?.message.id ?? null}
       />
       {body.writes ? (

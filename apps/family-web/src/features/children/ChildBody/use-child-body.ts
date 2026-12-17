@@ -23,5 +23,5 @@ export function useChildBody({ student, kind, tab }: Pick<Props, 'student' | 'ki
       params: { lessonId },
       search: { studentId: student.id },
     });
-  return { tabs, shown, ids, open, openLesson };
+  return { tabs, shown, ids, open, openLesson, chat: shown === 'chat' };
 }

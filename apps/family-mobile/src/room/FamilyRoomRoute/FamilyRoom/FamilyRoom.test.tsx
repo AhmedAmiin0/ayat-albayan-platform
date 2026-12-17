@@ -2,7 +2,7 @@ import { currentServerNow } from '@ab/client-core';
 import { screen, waitFor } from '@testing-library/react-native';
 import type * as Room from '@ab/mobile-kit/room';
 import { Linking } from 'react-native';
-import { freshQueryClient, renderWithQuery } from '@ab/mobile-kit/testing';
+import { freshQueryClient, renderWithQuery, seedPublicConfig } from '@ab/mobile-kit/testing';
 import { portalSend } from '@/portal';
 import { lesson } from '@/portal/portal.fixtures';
 import { FamilyRoom } from './FamilyRoom';
@@ -68,8 +68,25 @@ test('the browser, the join again and leaving by back all go through the family 
   expect(roomLink).toHaveBeenCalledWith(expect.objectContaining({ studentId: S, lessonId: L }));
   const credentials = await props?.fetchJoin({ kind: 'lesson', id: L });
   expect(join).toHaveBeenCalledWith({ studentId: S, lessonId: L });
-  expect(credentials).toEqual({ url: joined.url, token: 'tk', role: 'guest', chat: true });
+  expect(credentials).toEqual({
+    url: joined.url,
+    token: 'tk',
+    role: 'guest',
+    chat: true,
+    meet: false,
+  });
   expect(openURL).toHaveBeenCalledWith(url);
   props?.backSource?.(() => undefined);
   expect(mockAddListener).toHaveBeenCalledWith('beforeRemove', expect.any(Function));
+});
+
+test('the shared mushaf page follows the admin switch (off by default)', async () => {
+  const link = { studentId: S, lessonId: L, direct: false };
+  await renderWithQuery(<FamilyRoom link={link} />, freshQueryClient());
+  expect(lastProps()?.mushaf).toEqual({ enabled: false });
+  await screen.unmount();
+  const client = freshQueryClient();
+  seedPublicConfig(client, { classroom_mushaf_enabled: true });
+  await renderWithQuery(<FamilyRoom link={link} />, client);
+  expect(lastProps()?.mushaf).toEqual({ enabled: true });
 });

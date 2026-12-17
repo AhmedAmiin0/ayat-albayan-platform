@@ -1,0 +1,1 @@
+export { MediaVoice } from './MediaVoice';

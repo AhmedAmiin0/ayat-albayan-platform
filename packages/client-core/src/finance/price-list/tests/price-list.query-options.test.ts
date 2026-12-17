@@ -1,4 +1,4 @@
-import { priceList } from '@ab/money';
+import { priceList, PRICE_TABLE_V1 } from '@ab/money';
 import { describe, expect, it } from 'vitest';
 import { ApiError } from '../../../core/http';
 import { answeringCall, parsedCall } from '../../../core/http/testing/answering-call';
@@ -6,7 +6,7 @@ import { priceListParams, priceListQueryOptions } from '../price-list.query-opti
 import type { PriceListChoice } from '../price-list.types';
 
 const choice: PriceListChoice = { country: 'SA', students: 2, discount: 10, rounding: 'down' };
-const answer = { ...priceList({ ...choice }), fx: null };
+const answer = { ...priceList({ table: PRICE_TABLE_V1, ...choice }), fx: null };
 
 describe('priceListParams', () => {
   it('sends the site country and the whole pricing choice', () => {
@@ -39,7 +39,10 @@ describe('priceListQueryOptions', () => {
   });
 
   it('sends no country at all for another country, and a fractional percent as it is', async () => {
-    const usd = { ...priceList({ students: 1, discount: 12.5, usdRate: 0.25 }), fx: null };
+    const usd = {
+      ...priceList({ table: PRICE_TABLE_V1, students: 1, discount: 12.5, usdRate: 0.25 }),
+      fx: null,
+    };
     const api = answeringCall(usd);
     const other = { country: 'other', students: 1, discount: 12.5, rounding: 'nearest' } as const;
     await priceListQueryOptions(api.call, other).queryFn();

@@ -7,6 +7,7 @@ import { ReportSubmitModule } from '@/modules/reporting/reports/submit';
 import { TeacherReportsModule } from '@/modules/reporting/reports/teacher';
 import { TeacherLinkModule } from '@/modules/reporting/reports/teacher-link';
 import { ReportV2Module } from '@/modules/reporting/reports/v2';
+import { WordMarksModule } from '@/modules/reporting/word-marks';
 import { ReportEntryController } from './report-entry.controller';
 import { ReportsController } from './reports.controller';
 
@@ -17,12 +18,14 @@ import { ReportsController } from './reports.controller';
  * (report_form_v2).
  * teacher-link/: the teacher's no-login report link for one lesson (docs/19), and its issuer for
  * the reminders. ReportPageModule: the report's live page (/report/<public_id>).
+ * WordMarksModule: the words marked on the shared Quran page that pre-fill a report (docs/73).
  * The one place the report modules are wired: AppModule imports this.
  */
 @Module({
   imports: [
     ...[ReportsSharedModule, ReportSubmitModule, ReportFilesModule, ReportHistoryModule],
     ...[TeacherReportsModule, ReportV2Module, TeacherLinkModule, ReportPageModule],
+    WordMarksModule,
   ],
   controllers: [ReportsController, ReportEntryController],
 })

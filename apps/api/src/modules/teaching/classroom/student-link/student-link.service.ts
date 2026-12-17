@@ -11,8 +11,10 @@ import { notFound } from '@/common/http/errors';
 import { parseOrThrow } from '@/common/http/http';
 import { FamilyJoinLinks } from '@/modules/teaching/classroom/family-link/family-join.links';
 import {
+  assertInLessonWindow,
   assertNotEnded,
   assertWindowOpen,
+  lessonWindowCheckFor,
   windowCheckFor,
 } from '@/modules/teaching/classroom/join/join-gate';
 import { PublicJoinLimit } from '@/modules/teaching/classroom/join/join-limit';
@@ -25,12 +27,15 @@ import { RoomAdmission } from '@/modules/teaching/classroom/join/room-admission'
 import { toStudentLinkView } from './student-link.mapper';
 import { flagsOf, type LinkStudent, type PortalLessonInput } from './student-link.flags';
 import { StudentLinkRepo, type StudentLesson } from './student-link.repo';
+import { guardianName, guardianPrincipal, isGuardianSeat, seatOf } from './student-link.seat';
+import type { AdmitExtra, FamilySeat, Seated } from './student-link.types';
 
 const MS = 1000;
 const ONE_DAY_S = 86_400;
 type PublicCall = { token: string; ip: string };
 type PortalLesson = Omit<Resolved, 'lesson'> & { lesson: StudentLesson };
 type Resolved = { student: LinkStudent; lesson: StudentLesson | null; win: JoinWindowConfig };
+type Admit = Omit<Resolved, 'lesson'> & AdmitExtra;
 
 /** The token is the whole credential; a rotated link is 404 like an unknown one; removal holds. */
 @Injectable()
@@ -48,24 +53,28 @@ export class StudentLinkService {
     return toStudentLinkView({ name: student.name, lesson, win, now });
   }
 
-  /** POST /public/student/:token/join. 404 link_invalid / no_lesson, 403 join_not_open_yet (opens_at) / removed_from_room, 410, 429, 503. */
+  /** POST /public/student/:token/join. 404 link_invalid / no_lesson, 403 outside_lesson_window (opens_at) / removed_from_room, 410, 429, 503. */
   async join(call: PublicCall & { body: unknown }, now = new Date()): Promise<RoomJoinResult> {
     this.limit.assert({ ip: call.ip, token: call.token }, now.getTime());
     this.admission.livekit();
     const { name } = parseOrThrow(studentJoinSchema, call.body ?? {});
     const { student, lesson, win } = await this.resolve(call, now, false);
     if (!lesson) throw notFound('no_lesson');
+    assertNotEnded(lesson);
+    assertInLessonWindow(lesson, now);
     assertWindowOpen(lesson, now, win);
     return this.admitTo({ lesson, student, win, now, ...(name && { name }) });
   }
 
-  /** Family portal join (docs/31): ownership checked by caller; test logins skip window. */
+  /** Family portal join (docs/31): ownership checked by caller; test logins skip the windows. */
   async portalJoin(input: PortalLessonInput, now = new Date()): Promise<RoomJoinResult> {
     const key = { ip: `portal:${input.profileId}`, token: input.lessonId, userIsTest: input.userIsTest };
     this.limit.assert(key, now.getTime());
     const { student, lesson, win } = await this.portalLesson(input, now);
-    windowCheckFor(flagsOf(input, student))(lesson, now, win);
-    return this.admitTo({ lesson, student, win, now });
+    const flags = flagsOf(input, student);
+    lessonWindowCheckFor(flags)(lesson, now);
+    windowCheckFor(flags)(lesson, now, win);
+    return this.admitTo({ lesson, student, win, now, seat: seatOf(input) });
   }
 
   /**
@@ -105,15 +114,24 @@ export class StudentLinkService {
     }
   }
 
-  private async admitTo(input: { lesson: StudentLesson; student: LinkStudent; win: JoinWindowConfig; now: Date; name?: string }): Promise<RoomJoinResult> {
-    const { lesson, student, win, now } = input;
-    const joinLinkId = await this.queries.lessonLinkId({ lesson, studentId: student.id });
+  private async admitTo(input: Admit): Promise<RoomJoinResult> {
+    const { lesson, win, now, seat = { role: 'guest' } } = input;
+    const { principal, shown } = await this.seated(input, seat);
     const closesS = Math.floor(Date.parse(joinWindow(lesson, now, win).closes_at) / MS) - Math.floor(now.getTime() / MS);
-    const shown = input.name?.slice(0, 30) ?? roomNameOfStudent(student.name);
     return this.admission.admit(
-      { lessonId: lesson.id, role: 'guest', name: shown, principal: { joinLinkId }, ttlSeconds: Math.min(closesS, ONE_DAY_S) },
+      { lessonId: lesson.id, role: seat.role, name: shown, principal, ttlSeconds: Math.min(closesS, ONE_DAY_S) },
       now,
     );
+  }
+
+  /** The student enters by the (lesson, student) link; a guardian by their own login. */
+  private async seated(input: Admit, seat: FamilySeat): Promise<Seated> {
+    const { lesson, student } = input;
+    const guardian = isGuardianSeat(seat);
+    if (guardian) return { principal: guardianPrincipal(seat), shown: guardianName(student.name) };
+    const joinLinkId = await this.queries.lessonLinkId({ lesson, studentId: student.id });
+    const shown = input.name?.slice(0, 30) ?? roomNameOfStudent(student.name);
+    return { principal: { joinLinkId }, shown };
   }
 
   private async resolve(call: PublicCall, now: Date, read = true): Promise<Resolved> {

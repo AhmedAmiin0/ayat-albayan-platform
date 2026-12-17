@@ -12,6 +12,7 @@ const GLYPHS: Readonly<Record<ChannelMessageKind, ReactNode>> = {
   photo: <ChatGlyph name="photo" className="size-3.5" />,
   pdf: <ChatGlyph name="page" className="size-3.5" />,
   voice: <ChatGlyph name="play" className="size-3.5" />,
+  card: <ChatGlyph name="calendar" className="size-3.5" />,
 };
 
 const quoted = (r: ChannelReplyView): string =>

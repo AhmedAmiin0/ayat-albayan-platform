@@ -1,6 +1,7 @@
-import { lessonRoomName, type JoinRole, type RoomJoinResult, type RoomTarget } from '@ab/schedule';
+import { heldOnMeet, isFamilySide, lessonRoomName, type JoinRole, type RoomJoinResult, type RoomTarget } from '@ab/schedule';
 import { HttpException, HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
 import type { LivekitEnv } from '@/config/env/env';
+import { ClassroomSettings } from '@/modules/teaching/classroom/classroom.settings';
 import { CLASSROOM_CONFIG, classroomConfigOf, type ClassroomConfigSource } from '@/modules/teaching/classroom/classroom.config';
 import { notConfigured } from './join-gate';
 import { mintToken, newIdentity } from '@/modules/teaching/classroom/livekit/livekit-token';
@@ -22,9 +23,11 @@ interface Admission {
  */
 export const GUEST_TOKEN_TTL_S = 15 * 60;
 
-/** The guest's lifetime is capped; a staff login's is what the caller asked (else the default). */
+/** A guest's or guardian's lifetime is capped; staff get what they asked (else the default). */
 const ttlOf = (input: Admission): number | undefined =>
-  input.role === 'guest' ? Math.min(input.ttlSeconds ?? GUEST_TOKEN_TTL_S, GUEST_TOKEN_TTL_S) : input.ttlSeconds;
+  isFamilySide(input.role)
+    ? Math.min(input.ttlSeconds ?? GUEST_TOKEN_TTL_S, GUEST_TOKEN_TTL_S)
+    : input.ttlSeconds;
 
 /** 403 removed_from_room: this login or link was removed from the lesson's room. */
 const removedFromRoom = (): HttpException =>
@@ -32,8 +35,9 @@ const removedFromRoom = (): HttpException =>
 
 /**
  * The last step of every join, staff and guest alike, once the caller is known to belong: refuse
- * a removed principal, tell a trial lesson's room it has no text chat, mint the token (fresh identity), record the participant (a removal finds
- * them by identity), and make sure the lesson is being recorded.
+ * a removed principal, tell a trial lesson's room it has no text chat and a Meet lesson's room it
+ * has no shared mushaf page, mint the token (fresh identity), record the participant (a removal
+ * finds them by identity), and make sure the lesson is being recorded.
  */
 @Injectable()
 export class RoomAdmission {
@@ -43,6 +47,7 @@ export class RoomAdmission {
     @Inject(CLASSROOM_CONFIG) private readonly source: ClassroomConfigSource,
     private readonly moderation: ModerationRepo,
     private readonly recorder: RecordingStarter,
+    private readonly settings: ClassroomSettings,
   ) {}
 
   /** 503 classroom_not_configured when LIVEKIT_* are not set. */
@@ -54,9 +59,10 @@ export class RoomAdmission {
 
   async admit(input: Admission, now: Date): Promise<RoomJoinResult> {
     const config = this.livekit();
-    const [blocked, trial] = await Promise.all([
+    const [blocked, flags, settings] = await Promise.all([
       this.moderation.isBlocked(input.lessonId, input.principal),
-      this.moderation.isTrialLesson(input.lessonId),
+      this.moderation.roomFlags(input.lessonId),
+      this.settings.read(),
     ]);
     if (blocked) throw removedFromRoom();
     const room = lessonRoomName(input.lessonId);
@@ -72,7 +78,10 @@ export class RoomAdmission {
     });
     this.record(lessonTarget(input.lessonId), now);
     // chat: false in a trial lesson; the clients hide and drop the text chat (tools/livekit/README.md).
-    return { url: config.url, token, room, role: input.role, recording: this.recordingState, chat: !trial };
+    // meet ignores a student's own link override: a staff join belongs to no single student.
+    const meet = heldOnMeet(flags.mode, flags.link, settings.meeting_link_auto);
+    const recording = this.recordingState;
+    return { url: config.url, token, room, role: input.role, recording, chat: !flags.trial, meet };
   }
 
   /** 'off' when RECORDING_S3_* or LiveKit are missing: the room warns the admin. */

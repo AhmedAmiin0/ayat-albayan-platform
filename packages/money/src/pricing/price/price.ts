@@ -1,18 +1,25 @@
 // Price rules of ayatalbayan.com/calculator (docs/08 §1, §3). Same arithmetic order as the site's
 // bundle (rate = base / lessons; rate × n; ceil(÷ divisor)) so float results match it exactly.
-import { BULK, STARTER, type PricingDuration } from '../catalog';
+import type { PricingDuration } from '../catalog';
+import { tierOf, type PriceTable } from '../price-table';
 import { currencyForCountry } from '../currency';
 
 /** Site lE, before the currency step: n lessons at bulk's per-lesson rate from 28 up, else starter's. */
-export function customBase(count: number, duration: PricingDuration): number {
-  const tier = count >= BULK.lessons ? BULK : STARTER;
+export function customBase(table: PriceTable, count: number, duration: PricingDuration): number {
+  const bulk = tierOf(table, 'bulk');
+  const tier = count >= bulk.lessons ? bulk : tierOf(table, 'starter');
   const rate = tier.base[duration] / tier.lessons;
   return rate * count;
 }
 
 /** Site aE, before the currency step: `lessons` at the starter per-lesson rate. */
-export function starterRateBase(lessons: number, duration: PricingDuration): number {
-  const rate = STARTER.base[duration] / STARTER.lessons;
+export function starterRateBase(
+  table: PriceTable,
+  lessons: number,
+  duration: PricingDuration,
+): number {
+  const starter = tierOf(table, 'starter');
+  const rate = starter.base[duration] / starter.lessons;
   return rate * lessons;
 }
 

@@ -10,10 +10,11 @@ import { GUTTER } from './channel-list.helpers';
 import { useChannelList } from './use-channel-list';
 
 /** Inverted to open on the newest; `now` ticks per minute, closing the 15-minute edit window. */
-export function ChannelList({ refs, query, mode, actions, heldId }: ChannelListProps) {
-  const { rows, clock, listRef, lit, jump, onScrollToIndexFailed, floating } = useChannelList({
-    query,
-  });
+export function ChannelList({ refs, query, mode, actions, heldId, cards }: ChannelListProps) {
+  const { rows, clock, listRef, lit, jump, onScrollToIndexFailed, floating, answered } =
+    useChannelList({
+      query,
+    });
   if (rows.length === 0) {
     return (
       <View style={{ flex: 1 }}>
@@ -40,6 +41,7 @@ export function ChannelList({ refs, query, mode, actions, heldId }: ChannelListP
               clock={clock}
               lit={lit === item.message.id || heldId === item.message.id}
               actions={{ ...actions, onJump: jump }}
+              cards={{ actions: cards, answered }}
             />
           )}
           ListFooterComponent={<OlderButton query={query} />}

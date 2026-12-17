@@ -18,6 +18,7 @@ import { ChannelRepo } from './channel.repo';
 import { TeachersRepo } from '@/modules/people/teachers';
 import { ChannelSender } from '@/modules/teaching/student-channels/send/channel-sender';
 import { ChannelViews } from '@/modules/teaching/student-channels/views/channel-views.service';
+import { viewerOf } from '@/modules/teaching/student-channels/views/viewer';
 
 /** A participant's write on a closed channel (before the subscription or the assignment). */
 const closed = (actor: ChannelActor): boolean => actor.mode === 'participant' && !actor.open;
@@ -45,8 +46,7 @@ export class ChannelService {
       actor.open ? null : this.queries.closedReason(actor.studentId),
     ]);
     const shown = rows.slice(0, CHANNEL_PAGE_SIZE);
-    const viewer = { profileId: actor.profileId, studentId: actor.studentId, channelId };
-    const ctx = await this.views.page(shown, viewer);
+    const ctx = await this.views.page(shown, viewerOf(actor, channelId));
     const readOnly = actor.mode === 'monitor';
     const page = { readOnly, studentName: student?.name ?? '', closedReason, channelId };
     return toPage(rows, { ...ctx, ...page, open: actor.open });

@@ -29,6 +29,10 @@ vi.mock('@/features/finance/subscriptions/balance/BalanceCard/BalanceCard', stub
 vi.mock('@/features/teaching/course-actions', stub('CourseCardPanel'));
 vi.mock('@/features/people/students/profile/StudentPayments', stub('StudentPayments'));
 vi.mock('@/features/people/students/profile/StudentInvoices', stub('StudentInvoices'));
+vi.mock(
+  '@/features/finance/price-versions/PricePlanSection/PricePlanSection',
+  stub('PricePlanSection'),
+);
 vi.mock('@/features/people/students/recordings/StudentRecordings', stub('StudentRecordings'));
 vi.mock(
   '@/features/people/students/profile/StudentProfileForm/StudentProfileForm',
@@ -65,12 +69,14 @@ describe('StudentProfilePage tabs (UX-R2-17)', () => {
     expect(await screen.findByText('CourseCardPanel')).toBeTruthy();
     expect(screen.getByText('BalanceCard')).toBeTruthy();
     expect(screen.queryByText('StudentPayments')).toBeNull();
+    expect(screen.queryByText('PricePlanSection')).toBeNull();
     expect(screen.queryByText('StudentProfileForm')).toBeNull();
   });
 
-  it('the payments tab holds payments and invoices only', async () => {
+  it('the payments tab holds the price plan, payments and invoices only', async () => {
     renderTab('payments');
     expect(await screen.findByText('StudentPayments')).toBeTruthy();
+    expect(screen.getByText('PricePlanSection')).toBeTruthy();
     expect(screen.getByText('StudentInvoices')).toBeTruthy();
     expect(screen.queryByText('CourseCardPanel')).toBeNull();
   });

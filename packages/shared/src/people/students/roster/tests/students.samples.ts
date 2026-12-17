@@ -24,6 +24,7 @@ export const row = {
   memorized: null,
   name_normalized: 'سهيله',
   notes: null,
+  price_list_id: null,
   profile_id: null,
   program: 'quran' as const,
   riwaya: null,

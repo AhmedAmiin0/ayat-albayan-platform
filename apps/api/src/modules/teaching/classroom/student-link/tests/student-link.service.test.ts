@@ -72,9 +72,14 @@ describe('POST /public/student/:token/join', () => {
     expect(decode((await join({ body: { name: 'أم سهيلة' } })).token).name).toBe('أم سهيلة');
   });
 
-  it('403 join_not_open_yet with opens_at before the window', async () => {
-    expect(await body(join({ now: EARLY }))).toMatchObject({ code: 'join_not_open_yet', opens_at: '2026-10-05T15:45:00.000Z' });
+  it('403 outside_lesson_window with opens_at before the window', async () => {
+    expect(await body(join({ now: EARLY }))).toMatchObject({ code: 'outside_lesson_window', opens_at: '2026-10-05T15:45:00.000Z' });
     expect(q.lessonLinkId).not.toHaveBeenCalled();
+  });
+
+  it('403 outside_lesson_window once the lesson has ended, though its room is still open', async () => {
+    const late = new Date('2026-10-05T17:10:00Z');
+    expect(await body(join({ now: late }))).toMatchObject({ code: 'outside_lesson_window', closes_at: '2026-10-05T17:00:00.000Z' });
   });
 
   it('a room opened early by staff lets the student in', async () => {

@@ -1,7 +1,7 @@
 import { storageKeyOf, storageProviderOf, type StorageProvider } from '@ab/shared';
 import type { Bucket } from '@/common/storage/storage.paths';
 import type { ObjectKey, ObjectStore, SlotFile } from './object-store';
-import { StorageNotConfigured } from './store-source';
+import { StorageNotConfigured, type StoreSource } from './store-source';
 
 // StorageService's helpers (docs/45), beside it for its 150-line cap.
 
@@ -61,7 +61,7 @@ export const byProvider = (paths: readonly string[]): Map<StorageProvider, strin
 };
 
 /** Stored path → url, from the store's key → url; a key it could not sign is left out. */
-export const urlsByPath = (
+const urlsByPath = (
   paths: readonly string[],
   urls: Map<string, string>,
 ): [string, string][] =>
@@ -69,6 +69,21 @@ export const urlsByPath = (
     const url = urls.get(storageKeyOf(path));
     return url ? [[path, url] as [string, string]] : [];
   });
+
+/** Many GET URLs of one bucket, one call per store; an unsignable path is left out. */
+export async function signMany(
+  stores: StoreSource,
+  input: ManyPaths & { seconds: number },
+): Promise<Map<string, string>> {
+  const out = new Map<string, string>();
+  for (const [provider, paths] of byProvider(input.paths)) {
+    const keys = paths.map((path) => storageKeyOf(path));
+    const sign = { bucket: input.bucket, keys, seconds: input.seconds };
+    const urls = await stores.store(provider).signedGets(sign);
+    for (const [path, url] of urlsByPath(paths, urls)) out.set(path, url);
+  }
+  return out;
+}
 
 /** The bulk copy's twin of a removed Supabase object (docs/45 §6): best effort, never fails it. */
 export async function dropCopies(

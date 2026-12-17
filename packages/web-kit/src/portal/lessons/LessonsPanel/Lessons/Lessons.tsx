@@ -6,12 +6,12 @@ import { NoMore } from '@ab/web-kit/portal/lessons/LessonsPanel/NoMore';
 import type { Props } from './Lessons.types';
 import { shownLessons } from './lessons.helpers';
 
-export function Lessons({ lessons, student, skip }: Props) {
+export function Lessons({ lessons, student, skip, exceptNext }: Props) {
   const shown = shownLessons(lessons, skip);
   const None = skip ? NoMore : Empty;
   return (
     <div className="grid gap-3">
-      <PrepareCard lessons={lessons} />
+      {!exceptNext && <PrepareCard lessons={lessons} />}
       {shown.length === 0 ? (
         <None />
       ) : (

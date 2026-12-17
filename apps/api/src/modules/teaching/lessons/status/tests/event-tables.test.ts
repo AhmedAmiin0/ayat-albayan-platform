@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { ATTENDANCES } from '@ab/catalog';
+import { ATTENDANCES, CANCEL_BY } from '@ab/catalog';
 import {
-  CANCEL_BY,
   CANCEL_STATUS,
   CORRECT_TO,
   LESSON_EVENT_TARGET,

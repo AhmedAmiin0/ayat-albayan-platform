@@ -1,0 +1,1 @@
+export { WordMarksCard } from './WordMarksCard';

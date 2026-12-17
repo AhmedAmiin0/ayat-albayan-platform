@@ -47,10 +47,17 @@ export function meetingServices() {
     m,
     post,
     meetings,
-    create: new MeetingCreateService(queries, new MeetingCreateDeps(resolver, flow, invitees)),
+    create: new MeetingCreateService(
+      queries,
+      new MeetingCreateDeps(resolver, flow, invitees),
+    ),
     list: new MeetingListService(queries, m.lists as unknown as MeetingListRepo),
     schedule: new MeetingScheduleService(meetings, queries, new MeetingScheduleDeps(invitees, sender, resolver)),
-    invites: new MeetingInvitesService(meetings, flow, new MeetingInvitesDeps(resolver, picks, invitees)),
+    invites: new MeetingInvitesService(
+      meetings,
+      flow,
+      new MeetingInvitesDeps(resolver, picks, invitees),
+    ),
   };
 }
 export type MeetingServices = ReturnType<typeof meetingServices>;

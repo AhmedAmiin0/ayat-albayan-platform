@@ -8,7 +8,14 @@ export function LessonsPanel(props: Props) {
   const { query, skipOf } = useLessonsPanel(props);
   return (
     <QueryState query={query}>
-      {(read) => <Lessons lessons={read} student={props.student} skip={skipOf(read)} />}
+      {(read) => (
+        <Lessons
+          lessons={read}
+          student={props.student}
+          skip={skipOf(read)}
+          exceptNext={props.exceptNext ?? false}
+        />
+      )}
     </QueryState>
   );
 }

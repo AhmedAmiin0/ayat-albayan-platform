@@ -1,0 +1,1 @@
+export { ResourceVoice } from './ResourceVoice';

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CallWebhookEvent } from '@/modules/messaging/webhook/webhook.events';
-import { ADMIN_ACTOR, FAMILY, LINE, fakeGate, fakeKit } from '@/modules/messaging/calls/calls.fakes';
+import { ADMIN_ACTOR, FAMILY, LINE, fakeGate, fakeKit, openLessons } from '@/modules/messaging/calls/calls.fakes';
 import { CallEvents, machineEvent } from './call-events.service';
 import { fakeNumberStore } from '@/modules/messaging/calls/calls-number.fakes';
 import { CallsSweeper } from './calls.sweeper';
@@ -18,7 +18,7 @@ const ev = (over: Partial<CallWebhookEvent>): CallWebhookEvent => ({
 async function placed(on = true) {
   const t = fakeKit();
   const gate = fakeGate({ on });
-  const view = await new OutboundCalls(t.kit, fakeGate(), new CallsSweeper(t.kit)).start(ADMIN_ACTOR, { phone: FAMILY, sdp: 'v=0 o', clientRequestId: '33333333-3333-4333-8333-333333333333' });
+  const view = await new OutboundCalls(t.kit, fakeGate(), new CallsSweeper(t.kit), openLessons()).start(ADMIN_ACTOR, { phone: FAMILY, sdp: 'v=0 o', clientRequestId: '33333333-3333-4333-8333-333333333333' });
   return {
     ...t,
     events: new CallEvents(t.kit, gate, new CallsSweeper(t.kit), fakeNumberStore()),

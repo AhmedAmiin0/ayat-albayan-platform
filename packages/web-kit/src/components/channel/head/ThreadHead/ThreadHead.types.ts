@@ -1,7 +1,7 @@
-import type { ChannelPage } from '@ab/shared';
 import type { ChannelRef } from '@ab/client-core';
+import type { ChannelPage } from '@ab/shared';
 
-export interface Props {
+export interface ThreadHeadProps {
   /** The heading ('' = none: the page around it names the chat). */
   title: string;
   pages: readonly ChannelPage[];

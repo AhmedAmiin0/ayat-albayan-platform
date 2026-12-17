@@ -33,6 +33,8 @@ export const subscriptionCreateSchema = z.object({
   clientRequestId, // rule 8: a retry of the same form returns its package
   /** The custom price, in the quote's currency (kept in price_source). */
   customPrice: moneyAmount.optional(),
+  /** The quote's afterDiscount the user saw; a newer price version answers 409 price_changed. */
+  expectedPrice: moneyAmount.optional(),
 });
 
 /** PATCH /subscriptions/:id: no price, size or `paused` (a pause is the course pause, docs/11 §7b; the key is dropped). */

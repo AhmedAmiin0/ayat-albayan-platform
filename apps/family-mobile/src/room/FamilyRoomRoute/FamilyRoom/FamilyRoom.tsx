@@ -32,6 +32,7 @@ export function FamilyRoom({ link }: FamilyRoomProps) {
       chat={room.chat}
       onBrowser={room.onBrowser}
       backSource={room.backSource}
+      mushaf={room.mushaf}
     />
   );
 }

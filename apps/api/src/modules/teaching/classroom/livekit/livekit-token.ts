@@ -1,5 +1,6 @@
 import { createHmac, randomBytes } from 'node:crypto';
-import { participantMeta, type JoinRole } from '@ab/schedule';
+import { joinRoleSchema, participantMeta, type JoinRole } from '@ab/schedule';
+import { z } from 'zod';
 import type { LivekitEnv } from '@/config/env/env';
 
 // LiveKit join tokens are plain HS256 JWTs (tools/livekit/token-server.mjs is the reference), so
@@ -10,7 +11,8 @@ export const TOKEN_TTL_S = 4 * 3600;
 const MIN_TTL_S = 300;
 const SKEW_S = 10;
 
-type Source = 'camera' | 'microphone' | 'screen_share' | 'screen_share_audio';
+const SOURCES = ['camera', 'microphone', 'screen_share', 'screen_share_audio'] as const;
+type Source = (typeof SOURCES)[number];
 
 interface VideoGrant {
   roomJoin: true;
@@ -21,13 +23,31 @@ interface VideoGrant {
   canPublishSources?: Source[];
 }
 
+const CAMERA_AND_MIC: Source[] = ['camera', 'microphone'];
+
+const grantLimit = z.strictObject({
+  canPublishSources: z.array(z.enum(SOURCES)).optional(),
+  canPublishData: z.boolean().optional(),
+});
+
+/** What a role's token takes from a staff grant. */
+const LIMITS = z.record(joinRoleSchema, grantLimit).readonly().decode({
+  teacher: {},
+  admin: {},
+  assistant: {},
+  sales: {},
+  guest: { canPublishSources: CAMERA_AND_MIC },
+  // docs/73: the guardian only watches, so no board, chat or shared page message from them.
+  guardian: { canPublishSources: CAMERA_AND_MIC, canPublishData: false },
+});
+
 /**
  * Staff (teacher, admin, assistant) may publish everything. A guest holding a link may publish
- * camera and microphone but not share a screen into the room.
+ * camera and microphone but not share a screen into the room; a guardian publishes no data either.
  */
 export function grantsFor(role: JoinRole, room: string): VideoGrant {
   const base: VideoGrant = { roomJoin: true, room, canPublish: true, canSubscribe: true, canPublishData: true };
-  return role === 'guest' ? { ...base, canPublishSources: ['camera', 'microphone'] } : base;
+  return { ...base, ...LIMITS[role] };
 }
 
 /** One token = one identity (the same identity in two windows kicks the first), so every call gets a fresh one. */

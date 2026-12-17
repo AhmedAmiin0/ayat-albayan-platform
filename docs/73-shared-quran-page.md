@@ -28,7 +28,7 @@ saving, report, CI LiveKit job), then PR B (both phone apps).
 - The teacher leads (classroom.host). Each receiver checks who sent a message from the LiveKit identity, never from the message itself. The student may point or mark only when the teacher allows it. The guardian only watches.
 
 ## Saving and the report
-- «أضيفي العلامات إلى تقرير الحلقة» → POST /lessons/:id/word-marks: one batch, idempotency key, lesson teacher only.
+- «أضف العلامات إلى تقرير الحلقة» → POST /lessons/:id/word-marks: one batch, idempotency key, lesson teacher only.
 - Table `lesson_word_marks` (lesson, student, word, kind, by, at UTC): RLS, index on lesson_id, unique (lesson, student, word, kind).
 - Event `lesson.word_marks.saved` → the report form pre-fills the marked words; the teacher can remove any; the PDF lists them by surah and verse.
 

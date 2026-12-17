@@ -1,4 +1,4 @@
-export { portalSend } from './api';
+export { portalResources, portalSend } from './api';
 export { ownPage, ownStudent, studentOf, usePortalMe } from './use-portal-me';
 export {
   useChildHistory,
@@ -6,7 +6,9 @@ export {
   useChildPackage,
   useChildrenLessons,
   useChildReports,
+  useJoinTarget,
   useChildUnread,
+  useLessonResources,
   useReportPage,
 } from './use-child-reads';
 export { markReportSeen, useSeenReports } from './use-seen';

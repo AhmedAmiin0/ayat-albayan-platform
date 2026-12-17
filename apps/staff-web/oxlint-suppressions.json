@@ -688,17 +688,6 @@
       "count": 1
     }
   },
-  "src/features/finance/subscriptions/create/CreateSubscriptionDialog/CreateSubscriptionDialog.tsx": {
-    "typescript/consistent-type-definitions": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/features/finance/subscriptions/create/NoCommissionNote.tsx": {
     "typescript/consistent-type-definitions": {
       "count": 1
@@ -5351,14 +5340,6 @@
   },
   "src/features/teaching/schedule/reschedule/reschedule.ts": {
     "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/features/teaching/student-channel/TeacherMessagesPage.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "stylistic/max-len": {
       "count": 1
     }
   },

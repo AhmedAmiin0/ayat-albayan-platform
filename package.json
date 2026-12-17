@@ -24,6 +24,7 @@
     "migrate": "pnpm --filter @ab/migrate cli",
     "migrate:dry": "pnpm --filter @ab/migrate cli dry-run",
     "migrate:apply": "pnpm --filter @ab/migrate cli apply",
+    "mushaf:generate": "pnpm --filter @ab/mushaf-tools generate",
     "test:all": "pnpm lint && turbo typecheck test e2e --force",
     "guard:dup": "jscpd && node tools/scripts/ci-checks/jscpd-gate.mjs",
     "guard:knip": "knip --reporter json --no-exit-code | node tools/scripts/ci-checks/knip-gate.mjs",
@@ -58,6 +59,8 @@
   },
   "devDependencies": {
     "@ab/config": "workspace:*",
+    "@stryker-mutator/core": "10.1.1",
+    "@stryker-mutator/vitest-runner": "10.1.1",
     "jscpd": "4.0.5",
     "knip": "5.88.1",
     "oxfmt": "0.80.0",

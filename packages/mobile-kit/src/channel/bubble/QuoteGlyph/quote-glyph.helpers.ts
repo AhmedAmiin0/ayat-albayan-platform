@@ -7,6 +7,7 @@ import type { ChatIconProps } from '../../../chat-ui/icons/IconLine';
 /** Each file kind's drawn icon in a quote (ChatXReply); a text has none. */
 export const ICONS: Readonly<Record<ChannelMessageKind, ComponentType<ChatIconProps> | null>> = {
   text: null,
+  card: null,
   photo: GalleryIcon,
   pdf: DocumentIcon,
   voice: MicIcon,

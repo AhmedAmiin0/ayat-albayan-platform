@@ -82,6 +82,11 @@ describe('keptContent: what a send stores', () => {
     expect(keptContent('on_time', 'quran', noted).notes.new).toBe('من الآية ١');
     expect(keptContent('on_time', 'arabic', noted).notes.new).toBeNull();
   });
+  it('attended Quran keeps the shared page word marks; the other programs drop them', () => {
+    const marked = content({ ...mixed, wordMarks: [{ word: '2:1:1', kind: 'mistake', text: 'الٓمٓ' }] });
+    expect(keptContent('on_time', 'quran', marked).wordMarks).toEqual(marked.wordMarks);
+    expect(keptContent('on_time', 'arabic', marked).wordMarks).toBeUndefined();
+  });
   it('absent / excused: nothing', () => {
     expect(keptContent('absent', 'quran', mixed)).toEqual(content({}));
     expect(keptContent('excused', 'quran', mixed)).toEqual(content({}));

@@ -1,0 +1,73 @@
+import { describe, expect, it } from 'vitest';
+import { linkHoldsPhone, maskBody } from '@/modules/teaching/student-channels/views/phone-link';
+
+describe('a chat link that holds a phone (docs/72 Part 7 item 6)', () => {
+  it('a meeting link, a short id, a date or a uuid is no phone', () => {
+    for (const url of [
+      'https://zoom.us/j/81234567890',
+      'https://us02web.zoom.us/j/81234567890?pwd=abc',
+      'https://quran.com/2/255',
+      'https://site.example/orders/1234567',
+      'https://news.example/2026/12/16/lesson',
+      'https://site.example/f/0b6c1d2e-3f40-4a51-8b62-7c8d9e0f1a2b',
+    ])
+      expect(linkHoldsPhone(url)).toBe(false);
+  });
+
+  it('a phone-length number anywhere in the link is a phone, however it is cut', () => {
+    for (const url of [
+      'https://pay.example/?phone=966501234567',
+      'https://x.com/+966/50/123/4567',
+      'https://x.com/page#966501234567',
+      'https://x.com/?n=966%2B50%2B123%2B4567',
+      'https://x.com/?n=966+50+123+4567',
+      'https://x.com/966%2050%20123%204567',
+      'https://x.com/966.50.123.4567',
+      'https://zoom.us/j/81234567890?tel=966501234567',
+    ])
+      expect(linkHoldsPhone(url)).toBe(true);
+  });
+
+  it('a + or leading-0 number in the path or the query is a phone', () => {
+    for (const url of [
+      'https://site.example/u/01001234567',
+      'https://site.example/call?n=%2B201001234567',
+      'https://site.example/call?n=+201001234567&x=1',
+      'https://site.example/a/b/0100-123-4567',
+    ])
+      expect(linkHoldsPhone(url)).toBe(true);
+  });
+
+  it('any long number of a WhatsApp link is a phone', () => {
+    expect(linkHoldsPhone('https://wa.me/966501234567')).toBe(true);
+    expect(linkHoldsPhone('https://api.whatsapp.com/send?phone=966501234567')).toBe(true);
+    expect(linkHoldsPhone('https://wa.me/')).toBe(false);
+  });
+
+  it('a number in the host is not read as a path', () => {
+    expect(linkHoldsPhone('https://01001234567.example/x')).toBe(false);
+  });
+});
+
+describe("a message's text as a teacher reads it", () => {
+  it('keeps a link without a phone whole, masks the rest', () => {
+    const body = 'الحلقة https://zoom.us/j/81234567890 أو اتصل 0100 123 4567';
+    expect(maskBody(body)).toBe('الحلقة https://zoom.us/j/81234567890 أو اتصل •••');
+  });
+
+  it('masks the number inside a phone link', () => {
+    expect(maskBody('كلمني https://wa.me/201001234567')).toBe('كلمني https://wa.me/•••');
+    expect(maskBody('ادفع https://pay.example/?phone=966501234567')).toBe(
+      'ادفع https://pay.example/?phone=•••',
+    );
+    expect(maskBody('https://x.com/+966/50/123/4567')).toBe('https://x.com/•••');
+  });
+
+  it('leaves no digit group of a number cut by an encoded plus or space', () => {
+    for (const body of [
+      'https://x.com/?n=966%2B50%2B123%2B4567',
+      'https://x.com/966%2050%20123%204567',
+    ])
+      expect(maskBody(body)).not.toMatch(/4567|123/u);
+  });
+});

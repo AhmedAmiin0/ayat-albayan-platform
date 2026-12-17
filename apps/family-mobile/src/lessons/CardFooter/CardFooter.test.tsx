@@ -1,5 +1,5 @@
 import { PUBLIC_CONFIG_QUERY_KEY, PUBLIC_SETTING_DEFAULTS } from '@ab/settings';
-import { screen } from '@testing-library/react-native';
+import { fireEvent, screen } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
 import { freshQueryClient, renderWithQuery } from '@ab/mobile-kit/testing';
 import { lesson, student } from '@/portal/portal.fixtures';
@@ -62,4 +62,12 @@ test('a lesson outside our classroom: no room note', async () => {
   );
   expect(screen.queryByText(N.roomNote)).toBeNull();
   expect(screen.queryByText(N.roomNoteLive)).toBeNull();
+});
+
+test('the next lesson’s menu leaves the time change to its own section below', async () => {
+  await show(ownLesson(), false);
+  await fireEvent.press(screen.getByRole('button', { name: t.portal.actions.menuTitle }));
+  expect(screen.getByRole('button', { name: t.portal.actions.confirm })).toBeTruthy();
+  expect(screen.getByRole('button', { name: t.portal.actions.decline })).toBeTruthy();
+  expect(screen.queryByRole('button', { name: t.portal.actions.request })).toBeNull();
 });

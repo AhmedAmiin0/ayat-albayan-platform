@@ -14,6 +14,7 @@ export const message = {
   sender_role: 'guardian',
   mine: false,
   client_id: null,
+  card: null,
   read_by_all: false,
   edited: false,
   deleted: false,

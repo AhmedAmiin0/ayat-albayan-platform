@@ -20,6 +20,7 @@ import { Route as FamilyPortalRouteImport } from './routes/_family/portal'
 import { Route as FamilyProfileRouteImport } from './routes/_family/profile'
 import { Route as FamilyReportsRouteImport } from './routes/_family/reports'
 import { Route as FamilyScheduleRouteImport } from './routes/_family/schedule'
+import { Route as JoinLessonIdRouteImport } from './routes/join.$lessonId'
 import { Route as FamilyChildrenIndexRouteImport } from './routes/_family/children/index'
 import { Route as FamilyChildrenStudentIdRouteImport } from './routes/_family/children/$studentId'
 import { Route as FamilyLessonLessonIdRouteImport } from './routes/_family/lesson.$lessonId'
@@ -81,6 +82,11 @@ const FamilyScheduleRoute = FamilyScheduleRouteImport.update({
   path: '/schedule',
   getParentRoute: () => FamilyRoute,
 } as any)
+const JoinLessonIdRoute = JoinLessonIdRouteImport.update({
+  id: '/join/$lessonId',
+  path: '/join/$lessonId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FamilyChildrenIndexRoute = FamilyChildrenIndexRouteImport.update({
   id: '/children/',
   path: '/children/',
@@ -124,6 +130,7 @@ export interface FileRoutesByFullPath {
   '/profile': typeof FamilyProfileRoute
   '/reports': typeof FamilyReportsRoute
   '/schedule': typeof FamilyScheduleRoute
+  '/join/$lessonId': typeof JoinLessonIdRoute
   '/children/$studentId': typeof FamilyChildrenStudentIdRoute
   '/lesson/$lessonId': typeof FamilyLessonLessonIdRoute
   '/package/$studentId': typeof FamilyPackageStudentIdRoute
@@ -142,6 +149,7 @@ export interface FileRoutesByTo {
   '/profile': typeof FamilyProfileRoute
   '/reports': typeof FamilyReportsRoute
   '/schedule': typeof FamilyScheduleRoute
+  '/join/$lessonId': typeof JoinLessonIdRoute
   '/children/$studentId': typeof FamilyChildrenStudentIdRoute
   '/lesson/$lessonId': typeof FamilyLessonLessonIdRoute
   '/package/$studentId': typeof FamilyPackageStudentIdRoute
@@ -162,6 +170,7 @@ export interface FileRoutesById {
   '/_family/profile': typeof FamilyProfileRoute
   '/_family/reports': typeof FamilyReportsRoute
   '/_family/schedule': typeof FamilyScheduleRoute
+  '/join/$lessonId': typeof JoinLessonIdRoute
   '/_family/children/$studentId': typeof FamilyChildrenStudentIdRoute
   '/_family/lesson/$lessonId': typeof FamilyLessonLessonIdRoute
   '/_family/package/$studentId': typeof FamilyPackageStudentIdRoute
@@ -182,6 +191,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/reports'
     | '/schedule'
+    | '/join/$lessonId'
     | '/children/$studentId'
     | '/lesson/$lessonId'
     | '/package/$studentId'
@@ -200,6 +210,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/reports'
     | '/schedule'
+    | '/join/$lessonId'
     | '/children/$studentId'
     | '/lesson/$lessonId'
     | '/package/$studentId'
@@ -219,6 +230,7 @@ export interface FileRouteTypes {
     | '/_family/profile'
     | '/_family/reports'
     | '/_family/schedule'
+    | '/join/$lessonId'
     | '/_family/children/$studentId'
     | '/_family/lesson/$lessonId'
     | '/_family/package/$studentId'
@@ -233,6 +245,7 @@ export interface RootRouteChildren {
   DeleteAccountRoute: typeof DeleteAccountRoute
   LoginRoute: typeof LoginRoute
   PrivacyRoute: typeof PrivacyRoute
+  JoinLessonIdRoute: typeof JoinLessonIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -313,6 +326,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/schedule'
       preLoaderRoute: typeof FamilyScheduleRouteImport
       parentRoute: typeof FamilyRoute
+    }
+    '/join/$lessonId': {
+      id: '/join/$lessonId'
+      path: '/join/$lessonId'
+      fullPath: '/join/$lessonId'
+      preLoaderRoute: typeof JoinLessonIdRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_family/children/': {
       id: '/_family/children/'
@@ -398,6 +418,7 @@ const rootRouteChildren: RootRouteChildren = {
   DeleteAccountRoute: DeleteAccountRoute,
   LoginRoute: LoginRoute,
   PrivacyRoute: PrivacyRoute,
+  JoinLessonIdRoute: JoinLessonIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

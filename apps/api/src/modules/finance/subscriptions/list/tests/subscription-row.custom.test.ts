@@ -1,5 +1,7 @@
 import type { FxService } from '@/modules/finance/fx/fx.service';
 import { PricingService } from '@/modules/finance/pricing/pricing.service';
+import type { PriceTables } from '@/modules/finance/price-lists';
+import { fakePriceTables } from '@/modules/finance/price-lists/tests/price-tables.fakes';
 import { renewalPricing, type SubscriptionCreate } from '@ab/money';
 import { describe, expect, it, vi } from 'vitest';
 import { quoteQueryFor } from '@/modules/finance/subscriptions/subscriptions.dto';
@@ -14,7 +16,10 @@ const input: SubscriptionCreate = {
 };
 
 async function rowFor(customPrice?: number) {
-  const pricing = new PricingService({ rateSarTo: vi.fn() } as unknown as FxService);
+  const pricing = new PricingService(
+    { rateSarTo: vi.fn() } as unknown as FxService,
+    fakePriceTables() as unknown as PriceTables,
+  );
   const quote = await pricing.quote(quoteQueryFor(input.pricing, 'SA'));
   const body = customPrice === undefined ? input : { ...input, customPrice };
   return { row: subscriptionRow(body, quote, ACTOR), quote };

@@ -11,6 +11,7 @@ import {
   type RoomSnapshot,
   type RoomTile,
 } from '../model/room-types';
+import type { DataPacketIn, PeerEvent, RoomSender } from '../model/room-data.types';
 
 export interface FakeClient extends RoomClient {
   /** Replace the snapshot and tell the screen, as LiveKit's events do. */
@@ -21,6 +22,31 @@ export interface FakeClient extends RoomClient {
   setMic: jest.Mock;
   setCamera: jest.Mock;
   switchCamera: jest.Mock;
+  sendData: jest.Mock;
+  /** A data packet arrives from another participant. */
+  deliver: (packet: DataPacketIn) => void;
+  /** Someone connects or disconnects; `here` replaces who is in the room. */
+  peer: (event: PeerEvent) => void;
+  here: (who: RoomSender[]) => void;
+}
+
+function fakeData() {
+  const data = new Set<(packet: DataPacketIn) => void>();
+  const peers = new Set<(event: PeerEvent) => void>();
+  let others: RoomSender[] = [];
+  const add = <T,>(set: Set<T>, l: T) => {
+    set.add(l);
+    return () => void set.delete(l);
+  };
+  return {
+    sendData: jest.fn(),
+    onData: (l: (packet: DataPacketIn) => void) => add(data, l),
+    participants: () => others,
+    onPeers: (l: (event: PeerEvent) => void) => add(peers, l),
+    deliver: (packet: DataPacketIn) => data.forEach((l) => l(packet)),
+    peer: (event: PeerEvent) => peers.forEach((l) => l(event)),
+    here: (who: RoomSender[]) => void (others = who),
+  };
 }
 
 function fakeClient(): FakeClient {
@@ -42,6 +68,7 @@ function fakeClient(): FakeClient {
     setMic: jest.fn(() => Promise.resolve()),
     setCamera: jest.fn(() => Promise.resolve()),
     switchCamera: jest.fn(() => Promise.resolve(false)),
+    ...fakeData(),
   };
 }
 
@@ -105,6 +132,7 @@ export const CREDS = {
   token: 'tok-1',
   role: 'teacher',
   chat: true,
+  meet: false,
 } as const;
 
 const METRICS = {

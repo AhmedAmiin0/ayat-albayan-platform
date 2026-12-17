@@ -1,3 +1,4 @@
+import { PRICE_TABLE_V1 } from '../../price-table';
 import { describe, expect, it } from 'vitest';
 import { quote, type QuoteOptions } from '../quote';
 
@@ -10,7 +11,9 @@ const base = {
 
 describe('quote — students, discount, per lesson (docs/08 §3)', () => {
   it('standard 45 min, 3 students, 10 %', () => {
-    expect(quote({ ...base, tier: 'standard', students: 3, discount: 10 })).toEqual({
+    expect(
+      quote({ table: PRICE_TABLE_V1, ...base, tier: 'standard', students: 3, discount: 10 }),
+    ).toEqual({
       package: 'standard',
       lessons: 12,
       duration: 45,
@@ -35,19 +38,32 @@ describe('quote — students, discount, per lesson (docs/08 §3)', () => {
     [10, 486, 13.5],
     [15, 459, 12.75],
   ] as const)('discount %i%% → after %i, per lesson %d', (discount, after, perLesson) => {
-    const q = quote({ ...base, tier: 'standard', students: 3, discount });
+    const q = quote({ table: PRICE_TABLE_V1, ...base, tier: 'standard', students: 3, discount });
     expect([q.afterDiscount, q.perLesson]).toEqual([after, perLesson]);
   });
 
   it('rounds after-discount to a whole unit and per lesson to 2 decimals', () => {
-    const q = quote({ ...base, tier: 'starter', duration: 30, country: 'KW', discount: 15 });
+    const q = quote({
+      table: PRICE_TABLE_V1,
+      ...base,
+      tier: 'starter',
+      duration: 30,
+      country: 'KW',
+      discount: 15,
+    });
     expect([q.price, q.afterDiscount, q.perLesson, q.currency]).toEqual([9, 8, 0.96, 'KWD']);
-    const bulk = quote({ ...base, tier: 'bulk', duration: 30, discount: 5 });
+    const bulk = quote({ table: PRICE_TABLE_V1, ...base, tier: 'bulk', duration: 30, discount: 5 });
     expect([bulk.afterDiscount, bulk.perLesson]).toEqual([261, 9.33]);
   });
 
   it('weekly is 4 lessons of the chosen length', () => {
-    const q = quote({ ...base, tier: 'weekly', duration: 30, country: 'QA' });
+    const q = quote({
+      table: PRICE_TABLE_V1,
+      ...base,
+      tier: 'weekly',
+      duration: 30,
+      country: 'QA',
+    });
     expect(q).toMatchObject({
       lessons: 4,
       duration: 30,
@@ -58,12 +74,25 @@ describe('quote — students, discount, per lesson (docs/08 §3)', () => {
   });
 
   it('weekly at 90 minutes keeps its old price', () => {
-    const q = quote({ ...base, tier: 'weekly', duration: 90, country: 'QA' });
+    const q = quote({
+      table: PRICE_TABLE_V1,
+      ...base,
+      tier: 'weekly',
+      duration: 90,
+      country: 'QA',
+    });
     expect(q).toMatchObject({ lessons: 4, duration: 90, price: 145, perLesson: 36.25 });
   });
 
   it('a custom count is package "custom" with the site rate', () => {
-    const q = quote({ ...base, count: 60, duration: 60, country: 'AE', students: 2 });
+    const q = quote({
+      table: PRICE_TABLE_V1,
+      ...base,
+      count: 60,
+      duration: 60,
+      country: 'AE',
+      students: 2,
+    });
     expect(q).toMatchObject({
       package: 'custom',
       lessons: 60,
@@ -86,7 +115,7 @@ describe('quote — featured savings badge (docs/08 §3)', () => {
   ] as const)(
     'bulk in $country at $duration min: [price, instead of, save %] = $want',
     ({ country, duration, want }) => {
-      const q = quote({ ...base, tier: 'bulk', country, duration });
+      const q = quote({ table: PRICE_TABLE_V1, ...base, tier: 'bulk', country, duration });
       expect([q.price, q.insteadOf, q.savingsPct, q.featured]).toEqual([...want, true]);
     },
   );

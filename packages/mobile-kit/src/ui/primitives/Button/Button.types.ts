@@ -15,6 +15,7 @@ export interface ButtonProps {
   disabled?: boolean;
   /** The spoken name when the label repeats down a list. */
   accessibilityLabel?: string;
+  accessibilityHint?: string | undefined;
   /** A leading icon in the label's colour; decorative, the icon set hides it from readers. */
   icon?: (color: string) => ReactNode;
   /** The pressable, e.g. to move screen-reader focus to it (focusNode). */

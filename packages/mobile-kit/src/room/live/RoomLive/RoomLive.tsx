@@ -2,11 +2,12 @@ import { View } from 'react-native';
 import { t } from '../../../lib/i18n/i18n';
 import { AppText, Notice } from '../../../ui';
 import { type, useTheme } from '../../../theme';
+import { MushafShareButton, MushafStage } from '../../mushaf';
 import { ParticipantGrid } from '../ParticipantGrid';
 import { RoomControls } from '../RoomControls';
 import type { RoomLiveProps } from './RoomLive.types';
 
-export function RoomLive({ snap, Video, controls, chatUnread, sheet }: RoomLiveProps) {
+export function RoomLive({ snap, Video, controls, chatUnread, sheet, mushaf }: RoomLiveProps) {
   const { color } = useTheme();
   return (
     <View style={{ flex: 1 }}>
@@ -30,7 +31,12 @@ export function RoomLive({ snap, Video, controls, chatUnread, sheet }: RoomLiveP
           <Notice message={`${t.classroom.mute.byStaff}\n${t.mobileRoom.mutedHint}`} />
         </View>
       ) : null}
-      <ParticipantGrid tiles={snap.tiles} Video={Video} actions={controls} />
+      {mushaf.open ? (
+        <MushafStage room={mushaf} />
+      ) : (
+        <ParticipantGrid tiles={snap.tiles} Video={Video} actions={controls} />
+      )}
+      <MushafShareButton room={mushaf} />
       <RoomControls
         state={{ micOn: snap.micOn, camOn: snap.camOn, output: controls.output, chatUnread }}
         actions={controls}

@@ -22,16 +22,28 @@ export function roleOfMeta(metadata: string | undefined | null): JoinRole | null
   }
 }
 
-/** Admin removes anyone but an admin; the teacher removes guests, assistants and sales. */
+const FAMILY_SIDE: ReadonlySet<JoinRole> = new Set<JoinRole>(['guest', 'guardian']);
+
+/** A guest or a guardian: camera and microphone only, muted by «mute all», capped token. */
+export const isFamilySide = (role: JoinRole | null): boolean =>
+  role !== null && FAMILY_SIDE.has(role);
+
+const TEACHER_REMOVES: ReadonlySet<JoinRole> = new Set<JoinRole>([
+  'guest',
+  'guardian',
+  'assistant',
+  'sales',
+]);
+
+/** Admin removes anyone but an admin; the teacher removes the family side, assistants and sales. */
 export function canRemove(actor: JoinRole, target: JoinRole): boolean {
   if (actor === 'admin') return target !== 'admin';
-  if (actor === 'teacher') return target === 'guest' || target === 'assistant' || target === 'sales';
-  return false;
+  return actor === 'teacher' && TEACHER_REMOVES.has(target);
 }
 
 const SHARE_GRANTORS: ReadonlySet<JoinRole> = new Set<JoinRole>(['teacher', 'admin', 'assistant']);
 
-/** A guest's token allows camera and mic only; staff above may grant screen share. */
+/** A guest's token allows camera and mic only; staff may grant it a share, never a guardian. */
 export function canGrantShare(actor: JoinRole | null, target: JoinRole | null): boolean {
   return actor !== null && SHARE_GRANTORS.has(actor) && target === 'guest';
 }
@@ -43,6 +55,7 @@ const RANK: Readonly<Record<JoinRole, number>> = {
   assistant: 2,
   sales: 1,
   guest: 0,
+  guardian: 0,
 };
 
 /** Mutes lower ranks only (admin > teacher > assistant > sales > guest). */

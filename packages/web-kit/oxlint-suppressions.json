@@ -231,12 +231,12 @@
       "count": 1
     }
   },
-  "src/classroom/room/livekit/use-room.chat.test.ts": {
+  "src/classroom/room/livekit/use-room/tests/chat.test.ts": {
     "stylistic/max-len": {
       "count": 1
     }
   },
-  "src/classroom/room/livekit/use-room.ts": {
+  "src/classroom/room/livekit/use-room/use-room.ts": {
     "max-lines-per-function": {
       "count": 1
     },

@@ -68,7 +68,9 @@ export function pickStore(storage: SeenStorage): PickStore {
     update({ saved: choice });
     const save = () => storage.setItem(PICKED_CHILD_KEY, JSON.stringify(choice));
     // A failed write keeps this run's pick only.
-    void read().then(save).catch(() => undefined);
+    void read()
+      .then(save)
+      .catch(() => undefined);
   };
   const subscribe = (listener: () => void): (() => void) => {
     void read();

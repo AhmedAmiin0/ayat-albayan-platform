@@ -1,4 +1,4 @@
-import { canMute, canMuteAll, canRemove, type JoinRole } from '@ab/schedule';
+import { canMute, canMuteAll, canRemove, isFamilySide, type JoinRole } from '@ab/schedule';
 
 // The API checks the same host rules again.
 
@@ -25,9 +25,9 @@ export const mayStopCam = (me: JoinRole | null, p: HostPerson): boolean =>
 export const mayRemove = (me: JoinRole | null, p: HostPerson): boolean =>
   other(p) && me !== null && p.role !== null && canRemove(me, p.role);
 
-/** Mutes every guest whose microphone is on. */
+/** Mutes every guest and guardian whose microphone is on. */
 export const muteAllTargets = (me: JoinRole | null, people: readonly HostPerson[]): HostPerson[] =>
-  canMuteAll(me) ? people.filter((p) => p.role === 'guest' && mayMuteMic(me, p)) : [];
+  canMuteAll(me) ? people.filter((p) => isFamilySide(p.role) && mayMuteMic(me, p)) : [];
 
 /** Ending for all is the teacher's or an admin's, like mute all. */
 export const mayEndForAll = (me: JoinRole | null): boolean => canMuteAll(me);

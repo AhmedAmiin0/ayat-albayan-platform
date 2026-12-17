@@ -1,16 +1,19 @@
 import {
-  CHANNEL_SENDER_ROLES,
+  CHANNEL_MESSAGE_SENDERS,
+  channelCardOf,
   channelMessageKindOf,
   type ChannelAttachmentView,
+  type ChannelMessageSender,
   type ChannelMessageView,
   type ChannelReplyView,
-  type ChannelSenderRole,
 } from '@ab/shared';
 import type { ChannelMessageRow } from '@/modules/teaching/student-channels/channel.repo';
+import { maskBody } from './phone-link';
+import { maskPhones } from './phone-mask';
 
-/** A stored role the shared list knows; a guardian otherwise (as before). */
-export const roleOf = (r: string | null | undefined): ChannelSenderRole =>
-  CHANNEL_SENDER_ROLES.find((x) => x === r) ?? 'guardian';
+/** A stored role the shared list knows (a card's 'system' too); a guardian otherwise. */
+export const roleOf = (r: string | null | undefined): ChannelMessageSender =>
+  CHANNEL_MESSAGE_SENDERS.find((x) => x === r) ?? 'guardian';
 
 const kindOf = channelMessageKindOf;
 const text = (v: string | null | undefined): string => v ?? '';
@@ -27,7 +30,13 @@ export interface ViewContext {
   readByAll?: ReadonlySet<string>;
   /** Quoted messages deleted for everyone since. */
   goneQuotes?: ReadonlySet<string>;
+  /** A teacher reads: every name, file name and text loses its phone-like runs. */
+  masked?: boolean;
 }
+
+const sayer = (ctx: ViewContext) => (v: string): string => (ctx.masked ? maskPhones(v) : v);
+/** A text keeps its links without a phone whole: masking would break a meeting link. */
+const texter = (ctx: ViewContext) => (v: string): string => (ctx.masked ? maskBody(v) : v);
 
 const isDeleted = (row: ChannelMessageRow): boolean => Boolean(row.deleted_at);
 
@@ -41,7 +50,7 @@ function attachmentOf(row: ChannelMessageRow, ctx: ViewContext): ChannelAttachme
   return {
     mime: text(row.attachment_mime),
     size: orNull(row.attachment_size) ?? 0,
-    name: text(row.attachment_name),
+    name: sayer(ctx)(text(row.attachment_name)),
     duration_ms: orNull(row.attachment_duration_ms),
     url: linkOf(row, ctx, path),
   };
@@ -52,22 +61,24 @@ function replyOf(row: ChannelMessageRow, ctx: ViewContext): ChannelReplyView | n
   if (!row.quote_kind) return null;
   const id = text(row.reply_to_id);
   const gone = id === '' || has(ctx.goneQuotes, id);
+  const say = sayer(ctx);
   return {
     id,
-    sender_name: text(row.quote_sender_name),
+    sender_name: say(text(row.quote_sender_name)),
     sender_role: roleOf(row.quote_sender_role),
-    body: gone ? '' : text(row.quote_body),
+    body: gone ? '' : texter(ctx)(text(row.quote_body)),
     kind: kindOf(row.quote_kind),
     deleted: gone,
   };
 }
 
+/** A card has no sender login: no name (the apps show the system label). */
 const nameOf = (ctx: ViewContext, sender: string | null): string =>
-  sender ? text(ctx.names.get(sender)) : '';
+  sender ? sayer(ctx)(text(ctx.names.get(sender))) : '';
 
 /**
  * Whitelist: the text, its file and quote, who (role and name), mine or not, when, edited /
- * deleted, read by all (mine only). Never a profile id or a storage path.
+ * deleted, read by all (mine only), a card's ids. Never a profile id or a storage path.
  */
 export function toMessageView(row: ChannelMessageRow, ctx: ViewContext): ChannelMessageView {
   const sender = row.sender_profile_id;
@@ -75,7 +86,7 @@ export function toMessageView(row: ChannelMessageRow, ctx: ViewContext): Channel
   const mine = sender !== null && sender === ctx.me;
   return {
     id: row.id,
-    body: deleted ? '' : row.body,
+    body: deleted ? '' : texter(ctx)(row.body),
     sender_role: roleOf(row.sender_role),
     sender_name: nameOf(ctx, sender),
     mine,
@@ -87,5 +98,6 @@ export function toMessageView(row: ChannelMessageRow, ctx: ViewContext): Channel
     reply_to: replyOf(row, ctx),
     read_by_all: mine && has(ctx.readByAll, row.id),
     client_id: orNull(row.client_id),
+    card: deleted ? null : channelCardOf(row.card),
   };
 }

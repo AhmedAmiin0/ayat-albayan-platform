@@ -1,3 +1,4 @@
+import { answeredRequestIds, threadMessages } from '@ab/client-core';
 import { useFloatingDay } from '../use-floating-day';
 import { useChannelRows } from '../use-channel-rows';
 import { useJump } from '../use-jump';
@@ -10,5 +11,6 @@ export function useChannelList({ query }: Pick<ChannelListProps, 'query'>) {
   });
   const { listRef, lit, jump, onScrollToIndexFailed } = useJump(rows);
   const floating = useFloatingDay();
-  return { rows, clock, listRef, lit, jump, onScrollToIndexFailed, floating };
+  const answered = answeredRequestIds(threadMessages(query.data?.pages));
+  return { rows, clock, listRef, lit, jump, onScrollToIndexFailed, floating, answered };
 }
