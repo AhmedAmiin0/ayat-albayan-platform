@@ -34,13 +34,6 @@ export function rowBounds(opens: string): RowBounds {
 /** The week the rows fall in: from their earliest date (else `opens`). */
 const weekOf = (rows: readonly LessonRow[], opens: string): string => filledDates(rows)[0] ?? opens;
 
-/** Indexes of rows more than six days after the earliest one (each lesson day once a week). */
-export function farRows(rows: readonly LessonRow[]): number[] {
-  const first = filledDates(rows)[0];
-  const last = first === undefined ? '' : addCalendarDays(first, 6);
-  return rows.map((r, i) => (last !== '' && r.date > last ? i : -1)).filter((i) => i >= 0);
-}
-
 interface WindowAt {
   opens: string;
   tz: string;

@@ -6492,10 +6492,10 @@
       "count": 4
     },
     "complexity": {
-      "count": 2
+      "count": 1
     },
     "stylistic/max-len": {
-      "count": 6
+      "count": 3
     }
   },
   "src/modules/teaching/booking/course-change/course-change.planner.ts": {
@@ -6503,7 +6503,7 @@
       "count": 2
     },
     "stylistic/max-len": {
-      "count": 6
+      "count": 5
     }
   },
   "src/modules/teaching/booking/course-change/course-change.projection.ts": {

@@ -10,10 +10,11 @@ import { bookedCourse, type CourseRuleRow } from '@/modules/teaching/booking/cor
 
 const TZ = 'Asia/Riyadh';
 const SUB = '00000000-0000-4000-8000-000000000001';
+const TEACHER = '00000000-0000-4000-8000-000000000002';
 const rule = (id: string, o: Pick<CourseRuleRow, 'byday' | 'starts_on' | 'ends_on'>): CourseRuleRow => ({
   id,
   subscription_id: SUB,
-  teacher_id: '00000000-0000-4000-8000-000000000002',
+  teacher_id: TEACHER,
   duration_min: 45,
   start_time_local: '17:00:00',
   tz: TZ,
@@ -34,7 +35,7 @@ const bodyOf = (course: BookedCourse, from: string | null, now: Date): CourseCha
 
 const refusal = (req: CourseChangeRequest, rows: CourseRuleRow[]): string | undefined => {
   try {
-    assertStart(req, { subStartsOn: '2026-10-01', rules: rows });
+    assertStart(req, { subStartsOn: '2026-10-01', rules: rows, teacherId: TEACHER });
     return undefined;
   } catch (e) {
     return errorCode(e);

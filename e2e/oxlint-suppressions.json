@@ -721,7 +721,7 @@
   },
   "tests/teaching/schedule-series.spec.ts": {
     "stylistic/max-len": {
-      "count": 3
+      "count": 1
     }
   },
   "tests/teaching/schedule-stale.spec.ts": {

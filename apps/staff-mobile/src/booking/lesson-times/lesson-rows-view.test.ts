@@ -21,10 +21,17 @@ test('a course: one up to its days a week, on distinct weekdays; a row removes d
     progress: null,
     picks: ['2026-10-04T14:00:00.000Z', '2026-10-08T15:00:00.000Z'],
   });
-  expect(rowsView([sun, { ...sun, date: '2026-10-11' }], course)).toMatchObject({
-    ready: false,
-    repeated: [1],
-  });
+  const twice = rowsView([sun, { ...sun, date: '2026-10-11' }], course);
+  expect(twice.ready).toBe(false);
+  expect([...twice.errors]).toEqual([[1, t.lessonTimes.sameDay]]);
+});
+
+test('no last day: a course may start weeks ahead, its days within one week of the earliest', () => {
+  const later = { date: '2026-11-01', time: '17:00' };
+  expect(rowsView([later, { ...thu, date: '2026-11-05' }], course)).toMatchObject({ ready: true });
+  const far = rowsView([later, thu], course);
+  expect(far.ready).toBe(false);
+  expect([...far.errors]).toEqual([[0, t.lessonTimes.farDay]]);
 });
 
 test('a course of two days: one day books with the quiet fewer-days note; an untouched row is left out', () => {
@@ -71,11 +78,12 @@ test('Sunday + Tuesday 16:30 in Muscat on Sunday 18:30: Sunday rolls to next wee
     { date: '2026-12-06', time: '16:30' },
     { date: '2026-12-01', time: '16:30' },
   ];
-  expect(rowsView(rows, { most: 2, tz: 'Asia/Muscat', now })).toMatchObject({
+  const view = rowsView(rows, { most: 2, tz: 'Asia/Muscat', now });
+  expect(view).toMatchObject({
     ready: true,
-    repeated: [],
     picks: ['2026-12-01T12:30:00.000Z', '2026-12-06T12:30:00.000Z'],
   });
+  expect(view.errors.size).toBe(0);
   const passed = [{ date: '2026-11-29', time: '16:30' }, rows[1] ?? sun];
   expect(rowsView(passed, { most: 2, tz: 'Asia/Muscat', now }).ready).toBe(false);
 });

@@ -1,5 +1,5 @@
 import '@/test/warm-rn';
-import { screen, waitFor } from '@testing-library/react-native';
+import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { slot } from '@/booking/testing/fixtures';
 import { dayStartUtc } from '@/booking/shared/slots';
 import { dayLine } from '@/booking/shared/picks';
@@ -67,7 +67,7 @@ test('the save refused with course_changed: its own line, nothing done', async (
   expect(screen.queryByText(t.booking.courseChange.done)).toBeNull();
 });
 
-test('a course booked ahead (a renewal) is changed from its own first week: the slots are read from it', async () => {
+test('a course booked ahead (a renewal) is prefilled from its own first week: the slots are read from it', async () => {
   const ahead = { ...runningCourse, startsOn: '2026-10-11', opensOn: '2026-10-11', endsOn: '2026-11-05', running: false };
   const api = changeApi(courseView({ blocked: 'course_exists', current: ahead }));
   // Its own week's slots: Sunday 11 Oct 17:00, Monday 12 Oct 19:00, Thursday 15 Oct 18:00 (Riyadh).
@@ -85,6 +85,19 @@ test('a course booked ahead (a renewal) is changed from its own first week: the 
   await changeSundayToMonday({ row: 0, monday: '2026-10-12' }); // Sunday 11 Oct → Monday 12 Oct 19:00
   const [check] = mockApiSend.mock.calls.filter((c: unknown[]) => c[1] === `${CHANGE}/check`);
   expect((check?.[2] as { startsOn: string }).startsOn >= ahead.startsOn).toBe(true);
+});
+
+test('a course booked ahead may start today: the dates run from today, with no last day', async () => {
+  const ahead = { ...runningCourse, startsOn: '2026-10-11', opensOn: '2026-10-11', running: false };
+  const api = changeApi(courseView({ blocked: 'course_exists', current: ahead }));
+  mockApiFetch.mockImplementation(api.fetch);
+  await renderWithQuery(<CourseScreen />);
+  await press('button', t.booking.courseChange.changeDays);
+  await fireEvent.press(await screen.findByTestId('lesson-date-0'));
+  const picker = screen.getByTestId('native-date-time-picker');
+  const dialog = picker.props as { minimumDate: Date; maximumDate?: Date };
+  expect(dialog.minimumDate.getDate()).toBe(1); // Thursday 1 Oct, today in Riyadh
+  expect(dialog.maximumDate).toBeUndefined();
 });
 
 const slotsFrom = () => {

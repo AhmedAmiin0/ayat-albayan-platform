@@ -46,24 +46,41 @@ type StartFacts = {
   /** subscriptions.starts_on. */
   subStartsOn: string;
   /** Every rule of the course (any status). */
-  rules: readonly { status: string; starts_on: string; ends_on: string | null; byday: readonly number[]; start_time_local: string }[];
+  rules: readonly { status: string; teacher_id: string; starts_on: string; ends_on: string | null; byday: readonly number[]; start_time_local: string }[];
   /** Same days still count as a change when the teacher changes. */
   teacherChanged?: boolean;
+  /** The teacher the new rules get: the request's, else the course's (changePayload's head). */
+  teacherId?: string | undefined;
 };
 
+type StartRule = StartFacts['rules'][number];
+
 /**
- * 400 starts_before_subscription (before the subscription starts), 400 starts_before_course (before the
- * course's first rule starts), 400 no_change (the same weekdays and times as the rules running at the
- * change point, for a client that did not stop it; a new teacher is a change on the same days).
+ * Rules starting after the change point leave days before them that the change books, unless
+ * they are another teacher's: a pending teacher move the same days must not undo.
+ */
+const booksDaysBefore = (later: readonly StartRule[], teacherId: string | undefined): boolean =>
+  later.length > 0 && later.every((r) => r.teacher_id === teacherId);
+
+/**
+ * 400 starts_before_subscription (before the subscription starts), 400 no_change (the same
+ * weekdays and times as the rules running at the change point, for a client that did not stop it;
+ * a new teacher is a change on the same days, and so are the same days before the course's own
+ * later rules: booksDaysBefore). A course may start on any day from today on, also before its
+ * first booked day.
  */
 export function assertStart(req: CourseChangeRequest, facts: StartFacts): void {
   if (req.startsOn < facts.subStartsOn) throw httpError(HttpStatus.BAD_REQUEST, 'starts_before_subscription');
-  const first = facts.rules.map((r) => r.starts_on).sort()[0];
-  if (first !== undefined && req.startsOn < first) throw httpError(HttpStatus.BAD_REQUEST, 'starts_before_course');
-  const days = facts.rules
-    .filter((r) => r.status === 'active' && (r.ends_on === null || r.ends_on >= req.startsOn))
-    .flatMap((r) => r.byday.map((weekday) => ({ weekday, startTimeLocal: r.start_time_local.slice(0, 5) })));
-  if (days.length > 0 && facts.teacherChanged !== true && sameDays(req, days)) throw httpError(HttpStatus.BAD_REQUEST, 'no_change');
+  const reaching = facts.rules.filter(
+    (r) => r.status === 'active' && (r.ends_on === null || r.ends_on >= req.startsOn),
+  );
+  const later = reaching.filter((r) => r.starts_on > req.startsOn);
+  const days = reaching.flatMap((r) =>
+    r.byday.map((weekday) => ({ weekday, startTimeLocal: r.start_time_local.slice(0, 5) })),
+  );
+  const ahead = booksDaysBefore(later, facts.teacherId);
+  const same = days.length > 0 && !ahead && facts.teacherChanged !== true && sameDays(req, days);
+  if (same) throw httpError(HttpStatus.BAD_REQUEST, 'no_change');
 }
 
 export type ChangePlan = {

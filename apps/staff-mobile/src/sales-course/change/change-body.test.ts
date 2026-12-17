@@ -1,5 +1,5 @@
 import { changePicks, sameDays, type PrefilledPick } from '@ab/shared';
-import { changeDaysMost, changeRequest } from './change-body';
+import { changeDaysMost, changeRequest, changeSlotsDay } from './change-body';
 
 const RIYADH = 'Asia/Riyadh';
 const SUB = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd';
@@ -76,5 +76,16 @@ describe('changeDaysMost: the most days a week a change picks (one at least)', (
   });
   it('a custom count: the course’s own days, so the review matches the days step', () => {
     expect(changeDaysMost({ perWeek: null, days })).toBe(2);
+  });
+});
+
+describe('changeSlotsDay: the slots are read from the prefill, or from an earlier pick', () => {
+  const sun11 = '2026-10-11T14:00:00.000Z';
+  it('a pick before a course booked ahead (today, Thu 1 Oct) opens the read on its day', () => {
+    expect(changeSlotsDay([sun11, '2026-10-01T15:00:00.000Z'], RIYADH, '2026-10-11')).toBe('2026-10-01');
+  });
+  it('picks from the prefill on, or none, keep the prefill', () => {
+    expect(changeSlotsDay([sun11, '2026-10-12T16:00:00.000Z'], RIYADH, '2026-10-11')).toBe('2026-10-11');
+    expect(changeSlotsDay([], RIYADH, '2026-10-11')).toBe('2026-10-11');
   });
 });

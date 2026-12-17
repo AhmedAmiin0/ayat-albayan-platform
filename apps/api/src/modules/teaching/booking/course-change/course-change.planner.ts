@@ -30,6 +30,12 @@ function inPeriod<T extends { rule_id: string | null; local_date: string | null 
   });
 }
 
+/** The teacher the new rules get: the request's, else the course's (changePayload's head). */
+const bookedTeacher = (
+  req: { teacherId?: string },
+  active: readonly ChangeRule[],
+): string | undefined => req.teacherId ?? active[0]?.teacher_id;
+
 /** A lesson an old rule will still generate before the change point: booked, chargeable. */
 const PROJECTED: CourseLessonFact = { status: 'scheduled', chargeable: true, makeup: false, instant: false };
 
@@ -43,8 +49,8 @@ export class CourseChangePlanner {
   ) {}
 
   /**
-   * 400 starts_at_mismatch / date_in_past / starts_before_subscription / starts_before_course /
-   * no_change / days_count_mismatch / no_occurrences, 403 override_not_allowed, 409 custom_count_admin /
+   * 400 starts_at_mismatch / date_in_past / starts_before_subscription / no_change /
+   * days_count_mismatch / no_occurrences, 403 override_not_allowed, 409 custom_count_admin /
    * course_finished / course_exists (the new days overlap another weekly course of the student).
    */
   async planned(
@@ -61,7 +67,8 @@ export class CourseChangePlanner {
     const facts = { role, perWeek: courseDaysPerWeek(sub), lessonsTotal: courseLessonCount(sub), durationMin, tz };
     assertChange(req, { ...facts, before: [] }, now);
     const teacherChanged = req.teacherId !== undefined && req.teacherId !== active[0]?.teacher_id;
-    assertStart(req, { subStartsOn: sub.starts_on, rules: all, teacherChanged });
+    const teacherId = bookedTeacher(req, active);
+    assertStart(req, { subStartsOn: sub.starts_on, rules: all, teacherChanged, teacherId });
     const cutoff = new Date(Math.max(startOfLocalDay(req.startsOn, tz).getTime(), now.getTime()));
     const moved = await this.lessons.openFrom(all.map((r) => r.id), cutoff);
     const before = await this.used({ loaded, moved, req, now });

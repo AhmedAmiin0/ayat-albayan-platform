@@ -13,12 +13,6 @@ export interface LessonRow {
   time: string;
 }
 
-/** The days a row's date may take: the course's first day through the same weekday a week on. */
-export interface DayBounds {
-  min: string;
-  max: string;
-}
-
 const EMPTY_ROW: LessonRow = { date: '', time: '' };
 const isFilled = (row: LessonRow): boolean => row.date !== '' && row.time !== '';
 
@@ -47,15 +41,13 @@ export function rowsFromPicks(picks: readonly string[], tz: string, need: number
 }
 
 /**
- * The date bounds: from the course's first day `opens` through `opens + 7`, so the opening
- * weekday can take its next date once today's time has passed (repeatedDays still allows each
- * weekday once, so the picks never span more than six days). Stretched to keep a prefilled date
- * already later than that (a course change rolled a week on).
+ * Indexes of rows more than six days after the earliest one: the dates have no last day (a
+ * course may start on any day), and only the earliest date counts, the others by their weekday.
  */
-export function weekBounds(opens: string, rows: readonly LessonRow[] = []): DayBounds {
-  const latest = rows.map((r) => r.date).filter((d) => d !== '');
-  const max = [addCalendarDays(opens, 7), ...latest].sort().at(-1) ?? opens;
-  return { min: opens, max };
+export function farRows(rows: readonly LessonRow[]): number[] {
+  const first = rows.map((r) => r.date).filter((d) => d !== '').sort()[0];
+  const last = first === undefined ? '' : addCalendarDays(first, 6);
+  return rows.map((r, i) => (last !== '' && r.date > last ? i : -1)).filter((i) => i >= 0);
 }
 
 /** Indexes of rows whose weekday an earlier row already has (each weekday once a week). */

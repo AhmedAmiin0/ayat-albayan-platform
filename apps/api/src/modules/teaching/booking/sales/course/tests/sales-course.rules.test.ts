@@ -82,6 +82,13 @@ describe('isCourseRule / courseOverlaps', () => {
     expect(isCourseRule(rule({ starts_on: '2026-10-13', ends_on: '2026-10-13' }))).toBe(false);
   });
 
+  it('a rule a change ended before its first day (it never ran) is not a course', () => {
+    const never = rule({ package: null, starts_on: '2026-10-13', ends_on: '2026-10-12' });
+    expect(isCourseRule(never)).toBe(false);
+    expect(isCourseRule(rule({ starts_on: '2026-10-13', ends_on: '2026-10-14' }))).toBe(true);
+    expect(courseOverlaps([never], { from: '2026-10-01', to: null })).toBe(false);
+  });
+
   it('an open span overlaps every course that has not ended before it', () => {
     expect(courseOverlaps([rule({ starts_on: '2027-01-01' })], { from: '2026-10-18', to: null })).toBe(true);
     expect(courseOverlaps([rule({ ends_on: '2026-10-17' })], { from: '2026-10-18', to: null })).toBe(false);

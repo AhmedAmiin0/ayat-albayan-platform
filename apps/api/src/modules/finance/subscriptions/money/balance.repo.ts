@@ -62,12 +62,12 @@ export class BalanceRepo {
     return data.map(toBalance).filter((r) => r !== null);
   }
 
-  /** The last day of each package's course (the latest ends_on of its schedule rules). */
+  /** The last day of each package's course (the latest ends_on of its rules that hold a day). */
   async courseEnds(ids: readonly string[]): Promise<Map<string, string>> {
     const data = await readChunked(ids, (chunk) =>
       this.db
         .from('schedule_rules')
-        .select('subscription_id, ends_on')
+        .select('subscription_id, starts_on, ends_on')
         .in('subscription_id', chunk)
         .not('ends_on', 'is', null),
     );
@@ -76,8 +76,15 @@ export class BalanceRepo {
 }
 
 /** A capped course rule; rows without a package or an end day are not a course's end. */
-const ruleEnd = z.object({ subscription_id: z.string().min(1), ends_on: z.iso.date() });
+const ruleEnd = z.object({
+  subscription_id: z.string().min(1),
+  starts_on: z.iso.date(),
+  ends_on: z.iso.date(),
+});
 type RuleEnd = z.infer<typeof ruleEnd>;
+
+/** A rule ended before its first day ends the day before it (migration 20261219000300). */
+const holdsDays = (r: RuleEnd): boolean => r.ends_on >= r.starts_on;
 
 const capped = (rows: readonly unknown[]): RuleEnd[] =>
   rows.flatMap((r) => {
@@ -86,7 +93,9 @@ const capped = (rows: readonly unknown[]): RuleEnd[] =>
   });
 
 const lastDays = (rows: readonly unknown[]): Map<string, string> =>
-  capped(rows).reduce((ends, r) => {
-    const later = r.ends_on > (ends.get(r.subscription_id) ?? '');
-    return later ? ends.set(r.subscription_id, r.ends_on) : ends;
-  }, new Map<string, string>());
+  capped(rows)
+    .filter(holdsDays)
+    .reduce((ends, r) => {
+      const later = r.ends_on > (ends.get(r.subscription_id) ?? '');
+      return later ? ends.set(r.subscription_id, r.ends_on) : ends;
+    }, new Map<string, string>());

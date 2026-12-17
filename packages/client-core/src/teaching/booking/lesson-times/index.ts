@@ -1,5 +1,5 @@
 export {
-  type DayBounds,
+  farRows,
   lessonAt,
   type LessonRow,
   partialRows,
@@ -8,6 +8,5 @@ export {
   picksFromRows,
   repeatedDays,
   rowsFromPicks,
-  weekBounds,
 } from './rows';
 export { nearestFree, type NearestInput, type PickCheckInput, type PickState, pickState } from './pick-check';
