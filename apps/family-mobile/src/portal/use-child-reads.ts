@@ -1,7 +1,7 @@
 import { useInfiniteQuery, useQueries, useQuery } from '@tanstack/react-query';
 import type { PortalHistoryStatus, PortalStudent } from '@ab/shared';
 import { useScreenFocused } from '@ab/mobile-kit';
-import { chatLessonQueries, portal, portalResources } from './api';
+import { portal, portalResources } from './api';
 
 // One child's reads (docs/50 §6), each re-read when its screen is focused again (a hidden screen
 // stops listening: TanStack's `subscribed`), and the lessons every 30 s for the join window.
@@ -56,16 +56,6 @@ export function useLessonResources(studentId: string, lessonId: string) {
     ...portalResources.portalListQuery({ studentId, lessonId }),
     subscribed: useScreenFocused(),
   });
-}
-
-/** The chat's running lesson and next call window; lesson cards over Realtime refresh both. */
-export function useChatLesson(studentId: string) {
-  const reads = chatLessonQueries(studentId);
-  const subscribed = useScreenFocused();
-  return {
-    running: useQuery({ ...reads.running, subscribed }),
-    window: useQuery({ ...reads.window, subscribed }),
-  };
 }
 
 /** Every child's lessons at once (the week across children); empty lists while they load. */

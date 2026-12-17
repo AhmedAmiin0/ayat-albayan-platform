@@ -23,9 +23,25 @@ const PREPARE = {
 const own = () =>
   lesson({ status: 'scheduled', family: { group: false, counts: false, request: null } });
 
-function show(lessons: object) {
-  const portal = portalApi({ lessons });
-  mockApi.onRead(async ({ path }) => (path.endsWith('/resources') ? { items: [] } : portal(path)));
+const HELD = 'l0';
+const held = {
+  ...{ lesson_id: HELD, starts_at: '2026-10-25T16:00:00.000Z', ends_at: '2026-10-25T16:30:00.000Z' },
+  ...{ teacher: { display_name_ar: 'أبرار', display_name_en: null }, outcome: 'attended' },
+  ...{ absence_reason: null, report_id: null, recording_id: null },
+};
+const resource = (lessonId: string) => ({
+  ...{ id: `${lessonId}-r`, lesson_id: lessonId, kind: 'link', title: `ورد ${lessonId}` },
+  ...{ url: 'https://example.org/w', mime: null, size_bytes: null, duration_ms: null },
+  created_at: '2026-10-25T16:10:00.000Z',
+});
+const resourcesOf = (path: string) => {
+  const id = /lessons\/([^/]+)\/resources$/.exec(path)?.[1] ?? '';
+  return { items: id === HELD ? [resource(HELD)] : [] };
+};
+
+function show(lessons: object, attended?: object) {
+  const portal = portalApi({ lessons, ...(attended && { attended }) });
+  mockApi.onRead(async ({ path }) => (path.endsWith('/resources') ? resourcesOf(path) : portal(path)));
   renderAt(<LessonScreen student={kid()} own={false} />);
 }
 
@@ -56,5 +72,18 @@ describe('the student lesson screen (docs/72 Part 7 item 7)', () => {
     expect(await screen.findByText(t.portal.lessonsEmpty)).toBeTruthy();
     expect(screen.getAllByRole('heading')).toHaveLength(1);
     expect(mockApi.reads().some((r) => r.path.endsWith('/resources'))).toBe(false);
+  });
+
+  it('after a lesson: the last held lesson’s materials stay, under «مواد الحلقة السابقة»', async () => {
+    show({ lessons: [own()] }, { rows: [held], next_cursor: null });
+    expect(await screen.findByRole('heading', { name: S.previousResources })).toBeTruthy();
+    expect(await screen.findByText(`ورد ${HELD}`)).toBeTruthy();
+    const names = screen.getAllByRole('heading').map((h) => h.textContent);
+    expect(names.slice(0, 3)).toEqual([t.portal.nextLesson, S.resources, S.previousResources]);
+  });
+
+  it('no lesson ahead: the last held lesson’s materials still show', async () => {
+    show({ lessons: [] }, { rows: [held], next_cursor: null });
+    expect(await screen.findByText(`ورد ${HELD}`)).toBeTruthy();
   });
 });

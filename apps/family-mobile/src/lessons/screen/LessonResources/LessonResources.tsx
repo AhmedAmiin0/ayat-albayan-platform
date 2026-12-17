@@ -4,11 +4,15 @@ import type { LessonResourcesProps } from './LessonResources.types';
 import { ResourceRow } from './ResourceRow';
 import { useLessonResources } from './use-lesson-resources';
 
-/** What the teacher attached to the next lesson: files, links and voice notes, newest first. */
-export function LessonResources({ studentId, lessonId }: LessonResourcesProps) {
-  const { read } = useLessonResources({ studentId, lessonId });
+/**
+ * What the teacher attached to a lesson: files, links and voice notes, newest first. The last held
+ * lesson's stay after it ends, under their own title (docs/72 Part 7 item 7).
+ */
+export function LessonResources(props: LessonResourcesProps) {
+  const { read, title, hidden } = useLessonResources(props);
+  if (hidden) return null;
   return (
-    <Section title={t.portal.lessonScreen.resources}>
+    <Section title={title}>
       <LoadState query={read}>
         {({ items }) =>
           items.length === 0 ? (

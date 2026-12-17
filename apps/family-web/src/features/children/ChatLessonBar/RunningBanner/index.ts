@@ -1,1 +1,0 @@
-export { RunningBanner } from './RunningBanner';

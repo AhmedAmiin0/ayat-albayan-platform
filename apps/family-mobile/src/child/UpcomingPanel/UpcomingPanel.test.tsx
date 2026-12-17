@@ -22,11 +22,35 @@ const answer = (lessons: unknown[], prepare: object | null = null) => ({
   prepare,
   month: { attended: 0, absent: 0 },
 });
-/** The lessons read, and an empty resources list for the next lesson. */
-const reads = (lessons: unknown[], prepare: object | null = null) =>
-  mockApi.onRead(({ path }) =>
-    path.endsWith('/resources') ? { items: [] } : answer(lessons, prepare),
-  );
+const HELD = '44444444-4444-4444-8444-444444444444';
+const heldRow = {
+  ...{ lesson_id: HELD, starts_at: '2026-11-10T16:00:00.000Z', ends_at: '2026-11-10T16:30:00.000Z' },
+  ...{ teacher: { display_name_ar: 'أبرار', display_name_en: null }, outcome: 'attended' },
+  ...{ absence_reason: null, report_id: null, recording_id: null },
+};
+const heldItem = {
+  ...{ id: '55555555-5555-4555-8555-555555555555', lesson_id: HELD, kind: 'link', title: 'ورد' },
+  ...{ url: 'https://example.org/w', mime: null, size_bytes: null, duration_ms: null },
+  created_at: '2026-11-10T16:10:00.000Z',
+};
+/** The held lesson has one resource; the next lesson none. */
+const resourcesOf = (path: string) => ({ items: path.includes(HELD) ? [heldItem] : [] });
+const READS: [RegExp, (path: string, given: Given) => unknown][] = [
+  [/\/resources$/, (path) => resourcesOf(path)],
+  [/\/history\?/, (_path, given) => ({ rows: given.held ? [heldRow] : [], next_cursor: null })],
+];
+interface Given {
+  lessons: unknown[];
+  prepare: object | null;
+  held: boolean;
+}
+/** The lessons read, the attended list and each lesson's resources. */
+const reads = (lessons: unknown[], prepare: object | null = null, held = false) =>
+  mockApi.onRead(({ path }) => {
+    const given = { lessons, prepare, held };
+    const read = READS.find(([pattern]) => pattern.test(path))?.[1];
+    return read ? read(path, given) : answer(lessons, prepare);
+  });
 const show = () =>
   renderWithQuery(<UpcomingPanel student={student()} own={false} />, freshQueryClient());
 
@@ -70,4 +94,19 @@ test('the lesson screen’s order: next lesson, resources, last report, then the
   expect(mockApi.reads().map((r) => r.path)).toContainEqual(
     expect.stringMatching(/\/lessons\/22222222-2222-4222-8222-222222222222\/resources$/),
   );
+});
+
+test('after a lesson: the last held lesson’s materials stay under their own title', async () => {
+  reads([], null, true);
+  await show();
+  const S = t.portal.lessonScreen;
+  expect(await screen.findByRole('header', { name: S.previousResources })).toBeTruthy();
+  expect(await screen.findByText('ورد')).toBeTruthy();
+});
+
+test('no lesson held yet: no section for it', async () => {
+  reads([lesson(currentServerNow(), 30)]);
+  await show();
+  expect(await screen.findByText(t.portal.app.lesson.roomNote)).toBeTruthy();
+  expect(screen.queryByRole('header', { name: t.portal.lessonScreen.previousResources })).toBeNull();
 });

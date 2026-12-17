@@ -11,6 +11,7 @@ export {
 export { ClassroomModule } from './classroom.module';
 export { ClassroomSettings, type ClassroomSettingsValues } from './classroom.settings';
 export { StudentLinkService } from './student-link/student-link.service';
+export { InternalMeetingJoinService } from './internal-meetings';
 export {
   hashLinkToken,
   linkExpiry,
