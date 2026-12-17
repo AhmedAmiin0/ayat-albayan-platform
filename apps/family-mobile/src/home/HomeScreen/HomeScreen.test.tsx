@@ -24,6 +24,7 @@ const READS: Record<string, unknown> = {
   lessons: { lessons: [], prepare: null, month: { attended: 1, absent: 0 } },
   reports: { reports: [] },
   package: { package: null, payments: [], payment_instructions: '' },
+  history: { rows: [], next_cursor: null },
 };
 const mockAnswer = (path: string): unknown => {
   const answers: Record<string, unknown> = {

@@ -70,5 +70,5 @@ test('what the teacher attached to the lesson stays on its page after it ends', 
   const view = { ...lessonPage(), lesson_id: L };
   await renderWithQuery(<LessonBody view={view} studentId={S} />, freshQueryClient());
   expect(await screen.findByRole('header', { name: t.portal.lessonScreen.resources })).toBeTruthy();
-  expect(screen.getByText('ورد')).toBeTruthy();
+  expect(await screen.findByText('ورد')).toBeTruthy();
 });
