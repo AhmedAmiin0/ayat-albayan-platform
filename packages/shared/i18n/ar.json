@@ -6793,6 +6793,18 @@
     "editOnValues": "عدّله من «القيم»",
     "arabicOnValues": "النص العربي لهذا الوصف يُعدَّل من «القيم»."
   },
+  "bookReport": {
+    "title": "ملاحظات على صفحات الكتب",
+    "hint": "علّمها المعلم/ة على صفحات الكتاب في الحلقة. احذف ما لا تريد إرساله في هذا التقرير.",
+    "page": "{book}، صفحة {page}",
+    "line": "{page}: {details}",
+    "mistake": "خطأ {n}",
+    "tajweed": "تجويد {n}",
+    "note": "ملاحظة: {text}",
+    "separator": "، ",
+    "noteSeparator": "؛ ",
+    "remove": "احذف «{line}» من التقرير"
+  },
   "permissions": {
     "areas": {
       "people": "العملاء والتوظيف",

@@ -37,6 +37,7 @@ export * from './sales/teacher-student';
 export * from './sales/lesson-actions';
 export * from './people/assistants';
 export * from './reporting/dashboard';
+export * from './reporting/page-marks';
 export * from './reporting/report-page';
 export * from './reporting/reports';
 export * from './teaching/reports';
