@@ -83,6 +83,30 @@
     "code": "Student code: {code}",
     "nextLesson": "Next lesson",
     "now": "The lesson is on now",
+    "lessonScreen": {
+      "resources": "Lesson materials",
+      "resourcesEmpty": "The teacher has not added materials to this lesson yet.",
+      "resourceKinds": {
+        "file": "File",
+        "link": "Link",
+        "voice": "Voice note"
+      },
+      "resourceOpen": "Open {title}",
+      "resourceMissing": "This file is not ready right now. Try again in a moment.",
+      "lastReport": "Last report",
+      "lastReportOf": "Report of the {date} lesson",
+      "reschedule": "Ask to change the time",
+      "rescheduleHint": "Pick another time that suits you. The lesson keeps its time until your request is answered.",
+      "pendingHint": "Your request is waiting for an answer. You can withdraw it until it is answered."
+    },
+    "lessonLive": {
+      "endsAt": "Ends {time}",
+      "join": "Join",
+      "back": "Back to the lesson",
+      "nextAt": "Next lesson {when}",
+      "opensNote": "You can enter 15 minutes before the lesson starts.",
+      "noLesson": "No lesson ahead"
+    },
     "opensIn": "You can join in {time}",
     "startsIn": "The lesson starts in {time}",
     "days": {
