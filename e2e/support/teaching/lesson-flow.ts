@@ -6,7 +6,7 @@ import { seedFamily, seedLesson, withSql } from '../core/schedule';
 // docs/72 Part 7 against the real API and database: a fresh teacher per spec (no clash with the
 // shared e2e teacher's lessons), their own student, and a bearer token for API calls.
 
-export const API = 'http://localhost:3100';
+const API = 'http://localhost:3100';
 const env = (name: string) => process.env[name] ?? '';
 const PASSWORD = 'Lesson-flow-e2e-123';
 
@@ -73,4 +73,16 @@ export const cardsOf = (studentId: string, type: string) =>
       join public.student_channels c on c.id = m.channel_id
       where c.student_id = ${studentId} and m.kind = 'card' and m.card->>'type' = ${type}`;
     return rows.map((r) => r.card);
+  });
+
+/**
+ * A lesson's domain event in the outbox: 'done', 'pending', or its last_error, so a card that never
+ * comes shows why (handler errors are kept in the row, not logged).
+ */
+export const outboxOf = (kind: string, lessonId: string) =>
+  withSql(async (sql) => {
+    const [row] = await sql<{ processed_at: string | null; last_error: string | null }[]>`
+      select processed_at, last_error from public.domain_events
+      where kind = ${kind} and payload->>'lesson_id' = ${lessonId}`;
+    return row?.last_error ?? (row?.processed_at ? 'done' : 'pending');
   });

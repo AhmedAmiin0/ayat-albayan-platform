@@ -1,6 +1,13 @@
 import { expect, test } from '@playwright/test';
 import { withSql } from '../../support/core/schedule';
-import { apiAs, cardsOf, lessonIn, seedFlowTeacher, type FlowTeacher } from '../../support/teaching/lesson-flow';
+import {
+  apiAs,
+  cardsOf,
+  lessonIn,
+  outboxOf,
+  seedFlowTeacher,
+  type FlowTeacher,
+} from '../../support/teaching/lesson-flow';
 
 // docs/72 Part 7 item 4, API level (the screens add the UI part): the teacher entering the room
 // (the LiveKit webhook's presence stamp, written here directly) makes the lesson running and posts
@@ -32,12 +39,14 @@ test.describe('the running lesson in the chat', () => {
     const list = await (await call('get', '/teachers/me/running-lessons')).json();
     const item = expect.objectContaining({ lesson_id: lessonId, student_id: t.studentId });
     expect(list.items).toEqual([item]);
+    await expect.poll(() => outboxOf('lesson_room.started', lessonId), OUTBOX).toBe('done');
     await expect.poll(() => cardsOf(t.studentId, 'lesson_started'), OUTBOX).toEqual([
       expect.objectContaining({ lesson_id: lessonId }),
     ]);
 
     expect((await call('post', `/lessons/${lessonId}/end`)).status()).toBe(200);
     expect(await running()).toBeNull();
+    await expect.poll(() => outboxOf('lesson_room.ended', lessonId), OUTBOX).toBe('done');
     await expect.poll(() => cardsOf(t.studentId, 'lesson_ended'), OUTBOX).toEqual([
       expect.objectContaining({ lesson_id: lessonId }),
     ]);

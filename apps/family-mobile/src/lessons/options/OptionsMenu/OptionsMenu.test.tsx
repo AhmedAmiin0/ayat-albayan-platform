@@ -20,7 +20,7 @@ const show = (error: string | null = null) => {
     <OptionsMenu
       lesson={open}
       title={title}
-      now={now}
+      options={['confirm', 'decline']}
       open
       busy={false}
       error={error}
@@ -36,6 +36,7 @@ test('the heading, the subline and one button per option', async () => {
   expect(screen.getByText(title.subline)).toBeTruthy();
   expect(screen.getByRole('button', { name: A.confirm })).toBeTruthy();
   expect(screen.getByRole('button', { name: A.decline })).toBeTruthy();
+  expect(screen.queryByRole('button', { name: A.request })).toBeNull();
 });
 
 test('an option other than decline is handed over', async () => {

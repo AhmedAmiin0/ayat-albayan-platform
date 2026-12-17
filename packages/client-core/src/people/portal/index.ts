@@ -57,3 +57,4 @@ export { lessonWaitText, type WaitTextInput, type WaitWords } from './wait-text'
 export * from './actions';
 export * from './app';
 export * from './profile';
+export * from './lesson-screen';

@@ -17,7 +17,8 @@ describe('migration 20261218000260: meeting invite events', () => {
   it('carries ids only, never the phone, under an id derived from the invitee row', () => {
     expect(sql).toContain("jsonb_build_object('invitee_id', new.id, 'meeting_id', new.meeting_id)");
     expect(sql).not.toContain('phone_e164');
-    expect(sql).toContain("md5('meeting_invite.created:' || new.id::text)::uuid");
+    expect(sql).toContain("public.domain_event_id('meeting_invite.created:' || new.id::text)");
+    expect(sql).not.toContain('::uuid);');
   });
 
   it('is closed to clients and re-runnable', () => {

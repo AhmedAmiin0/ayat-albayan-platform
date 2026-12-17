@@ -1,3 +1,4 @@
+import { cardOptions } from '@ab/client-core';
 import { AppText } from '@ab/mobile-kit';
 import { optionsTitle } from '@/lessons/lesson-text';
 import { LessonOptions } from '@/lessons/options/LessonOptions';
@@ -15,6 +16,7 @@ export function CardFooter({ lesson, student, clock, now, live, onNotice }: Card
         lesson={lesson}
         student={student}
         now={now}
+        options={cardOptions(lesson, now)}
         title={optionsTitle(lesson, clock, now)}
         onNotice={onNotice}
       />

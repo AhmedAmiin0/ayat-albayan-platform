@@ -1,0 +1,1 @@
+export { LastReport } from './LastReport';

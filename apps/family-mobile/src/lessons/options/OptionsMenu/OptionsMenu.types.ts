@@ -10,7 +10,8 @@ export interface OptionsTitle {
 export interface OptionsMenuProps {
   lesson: PortalLesson;
   title: OptionsTitle;
-  now: Date;
+  /** The options to offer, in the menu's order. */
+  options: readonly LessonOption[];
   open: boolean;
   busy: boolean;
   error: string | null;

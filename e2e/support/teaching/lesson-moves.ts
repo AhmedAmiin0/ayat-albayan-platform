@@ -9,11 +9,12 @@ import {
   withSql,
 } from '../core/schedule';
 import { USERS } from '../core/users';
-import { API, tokenOf } from './lesson-flow';
+import { tokenOf } from './lesson-flow';
 
 // The real API and database around a teacher's moves and a family's reschedule request
 // (docs/72 Part 7 items 1, 2): logins, tokens and the rows the specs read back.
 
+const API = 'http://localhost:3100';
 const DAY_MS = 86_400_000;
 
 export interface MovesWorld {
