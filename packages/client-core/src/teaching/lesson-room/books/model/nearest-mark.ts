@@ -2,7 +2,7 @@ import { onOpenBook } from './book-state';
 import type { BookMark, BookState, PageBox, PagePoint } from './book.types';
 
 /** The eraser reaches a ring this close on the screen (docs/74 «In the room»). */
-export const ERASER_REACH_PX = 24;
+const ERASER_REACH_PX = 24;
 
 interface EraserAt {
   /** The tap in page units. */

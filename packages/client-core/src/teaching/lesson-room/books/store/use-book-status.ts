@@ -1,8 +1,8 @@
 import { useStore } from 'zustand';
 import { isLeader } from '../../mushaf';
 import { mayApplyBook, type PageRing } from '../model';
-import { lessonRings, pageRings } from './book-selectors';
-import type { BookStatus, LessonRing } from './book-status.types';
+import { lessonRings, pagePointers, pageRings } from './book-selectors';
+import type { BookStatus, LessonRing, PagePointer } from './book-status.types';
 import type { BookStore } from './book-store.types';
 
 export function useBookStatus(store: BookStore): BookStatus {
@@ -29,4 +29,12 @@ export function useBookMarks(store: BookStore): LessonRing[] {
   const marks = useStore(store.state, (s) => s.marks);
   const notes = useStore(store.state, (s) => s.notes);
   return lessonRings({ marks, notes });
+}
+
+/** The pointers on the page on screen. */
+export function usePagePointers(store: BookStore): PagePointer[] {
+  const book = useStore(store.state, (s) => s.book);
+  const page = useStore(store.state, (s) => s.page);
+  const pointers = useStore(store.state, (s) => s.pointers);
+  return pagePointers({ book, page, pointers }, store.me.identity);
 }

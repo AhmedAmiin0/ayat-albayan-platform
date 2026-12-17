@@ -9,15 +9,6 @@ export const initialBookState = (): BookState => ({
   notes: {},
 });
 
-/** A copy of `record` without `key`, or the same record when it has no such key. */
-export function without<V>(
-  record: Readonly<Record<string, V>>,
-  key: string,
-): Readonly<Record<string, V>> {
-  if (record[key] === undefined) return record;
-  return Object.fromEntries(Object.entries(record).filter(([k]) => k !== key));
-}
-
 /** The book open now is the one `mark` was put on. */
 export const onOpenBook = (
   state: Pick<BookState, 'book'>,

@@ -10,7 +10,7 @@ import {
   VERSION,
 } from '../../testing/book-state.builder';
 import { createBookStore } from '../book-store';
-import { useBookMarks, useBookStatus, usePageRings } from '../use-book-status';
+import { useBookMarks, useBookStatus, usePagePointers, usePageRings } from '../use-book-status';
 
 const book = { id: BOOK_ID, version: VERSION };
 
@@ -58,5 +58,23 @@ describe('book status hooks', () => {
       [OTHER_MARK_ID, 1, null],
       [MARK_ID, 3, 'مد لازم'],
     ]);
+  });
+});
+
+describe('book pointers on the page', () => {
+  it("shows the pointers of the page on screen, this viewer's own as mine", () => {
+    const store = createBookStore(STUDENT);
+    const { result } = renderHook(() => usePagePointers(store));
+    expect(result.current).toEqual([]);
+    act(() => store.receive({ t: 'open', b: BOOK_ID, v: VERSION, p: 1 }, TEACHER));
+    act(() => store.receive({ t: 'perm', student: true }, TEACHER));
+    act(() => store.receive({ t: 'point', p: 1, x: 0.1, y: 0.2 }, TEACHER));
+    act(() => store.point({ p: 1, x: 0.3, y: 0.4 }));
+    expect(result.current).toEqual([
+      { who: TEACHER.identity, x: 0.1, y: 0.2, lead: true, mine: false },
+      { who: STUDENT.identity, x: 0.3, y: 0.4, lead: false, mine: true },
+    ]);
+    act(() => store.receive({ t: 'goto', p: 2 }, TEACHER));
+    expect(result.current).toEqual([]);
   });
 });

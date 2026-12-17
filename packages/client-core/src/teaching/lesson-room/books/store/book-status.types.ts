@@ -15,3 +15,12 @@ export interface LessonRing extends BookMark {
   id: string;
   note: string | null;
 }
+
+/** A pointer on the page on screen. */
+export interface PagePointer {
+  who: string;
+  x: number;
+  y: number;
+  lead: boolean;
+  mine: boolean;
+}

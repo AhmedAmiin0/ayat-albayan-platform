@@ -1,6 +1,6 @@
 import { onOpenBook } from '../model/book-state';
 import type { BookState, PageRing } from '../model';
-import type { LessonRing } from './book-status.types';
+import type { LessonRing, PagePointer } from './book-status.types';
 
 /** The rings of the page on screen. */
 export const pageRings = (state: Pick<BookState, 'book' | 'page' | 'marks'>): PageRing[] =>
@@ -16,3 +16,14 @@ export const lessonRings = (state: Pick<BookState, 'marks' | 'notes'>): LessonRi
   Object.entries(state.marks)
     .map(([id, m]) => ({ id, ...m, note: state.notes[id] ?? null }))
     .toSorted(byPlace);
+
+/** Who points on the page on screen: this viewer's own pointer is `mine`. */
+export const pagePointers = (
+  state: Pick<BookState, 'book' | 'page' | 'pointers'>,
+  me: string,
+): PagePointer[] =>
+  state.book === null
+    ? []
+    : Object.entries(state.pointers)
+        .filter(([, p]) => p.p === state.page)
+        .map(([who, p]) => ({ who, x: p.x, y: p.y, lead: p.lead, mine: who === me }));

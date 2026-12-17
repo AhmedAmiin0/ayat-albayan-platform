@@ -29,7 +29,7 @@ export function useBookPage(
   return read;
 }
 
-/** The teacher's books for the «الكتب» sheet, read only while `on` (the sheet is open). */
+/** The teacher's books for the books sheet, read only while `on` (the sheet is open). */
 export function useLessonBooks(input: {
   call: Call;
   lessonId: string;

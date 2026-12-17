@@ -5,7 +5,7 @@ import { failureOf, tooLarge, uploadOwnBook } from './book-upload';
 import type { BookUpload, BookUploadInput, BookUploadState, PickedFile } from './book-upload.types';
 
 /**
- * The «رفع ملف PDF» line of the sheet: a file over the size setting is refused at once; an
+ * The upload line of the sheet: a file over the size setting is refused at once; an
  * uploaded one is processing until the render job makes it ready, and the list is read again.
  */
 export function useBookUpload(input: BookUploadInput): BookUpload {

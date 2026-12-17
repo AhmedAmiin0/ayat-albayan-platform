@@ -1,12 +1,11 @@
 import { BOOK_NOTE_MAX, type BookMessage } from '@ab/shared';
 import { createStore, type StoreApi } from 'zustand/vanilla';
-import { isLeader } from '../../mushaf';
+import { isLeader, without } from '../../mushaf';
 import {
   dropPointer,
   initialBookState,
   nearestMark,
   reduceBook,
-  without,
   type BookSender,
   type BookState,
 } from '../model';
@@ -42,11 +41,15 @@ function wire(me: BookSender, sinks: Set<BookSink>): Core {
 }
 
 function pageActions({ state, act }: Core) {
+  const goto = (page: number) => void act({ t: 'goto', p: Math.max(1, page) });
+  const turn = (by: 1 | -1) => goto(state.getState().page + by);
   return {
+    goto,
+    next: () => turn(1),
+    prev: () => turn(-1),
     open: (book: { id: string; version: string }, page = 1) =>
       void act({ t: 'open', b: book.id, v: book.version, p: page }),
     close: () => void act({ t: 'close' }),
-    goto: (page: number) => void act({ t: 'goto', p: Math.max(1, page) }),
     setStudentPerm: (on: boolean) => void act({ t: 'perm', student: on }),
     point: (at: { p: number; x: number; y: number }) => void act({ t: 'point', ...at }),
     unmark: (id: string) => void act({ t: 'unmark', id }),

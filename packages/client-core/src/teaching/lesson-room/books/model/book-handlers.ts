@@ -1,6 +1,6 @@
 import type { BookMessageOf } from '@ab/shared';
-import { isLeader } from '../../mushaf';
-import { onOpenBook, without } from './book-state';
+import { isLeader, without } from '../../mushaf';
+import { onOpenBook } from './book-state';
 import type { BookPointer, BookSender, BookState } from './book.types';
 
 export function open(state: BookState, msg: BookMessageOf<'open'>): BookState {

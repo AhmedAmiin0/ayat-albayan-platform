@@ -28,6 +28,9 @@ export interface BookStore extends ChannelStore<BookMessage> {
   close(): void;
   /** Leader: turns everyone's page. */
   goto(page: number): void;
+  /** Leader: the next page (the page view stops at the last one). */
+  next(): void;
+  prev(): void;
   setStudentPerm(on: boolean): void;
   /** Puts a ring; its id, or null when this viewer may not mark now. */
   mark(at: MarkAt): string | null;

@@ -30,7 +30,12 @@ describe('book store: the teacher', () => {
     const { store } = leader();
     store.open(book, 1);
     store.goto(0);
+    store.prev();
     expect(store.state.getState().page).toBe(1);
+    store.next();
+    store.next();
+    store.prev();
+    expect(store.state.getState().page).toBe(2);
   });
 
   it('puts a ring and answers its id, then erases the nearest one', () => {
