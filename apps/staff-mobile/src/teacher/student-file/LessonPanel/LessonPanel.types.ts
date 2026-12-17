@@ -16,6 +16,10 @@ export interface LessonPanelView {
   next: LessonWindowView | null;
   /** «Thursday 18 December 17:00», or that no lesson is ahead. */
   when: string;
+  /** The window read's server_now: it decides the days the lesson read covers. */
+  serverNow: string | undefined;
+  /** Why move and cancel are closed (the lesson started); null while open. */
+  closedReason: string | null;
   form: PanelForm;
   open: (form: PanelForm) => void;
   join: (lessonId: string) => void;

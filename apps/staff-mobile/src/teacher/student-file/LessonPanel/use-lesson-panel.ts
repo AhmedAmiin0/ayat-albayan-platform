@@ -1,8 +1,8 @@
-import { lessonLiveKeys, lessonWindowQueryOptions } from '@ab/client-core';
+import { lessonLiveKeys, lessonStarted, lessonWindowQueryOptions } from '@ab/client-core';
 import { dateClockText } from '@ab/time';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { call, locale, pathKey, t, useClockCycle } from '@ab/mobile-kit';
+import { call, locale, pathKey, t, useClockCycle, useElapsedSince } from '@ab/mobile-kit';
 import { useOpenLessonRoom } from '@/student-file';
 import type { LessonPanelProps, LessonPanelView, PanelForm } from './LessonPanel.types';
 
@@ -18,7 +18,9 @@ export function useLessonPanel({ studentId, tz }: LessonPanelProps): LessonPanel
   const [form, setForm] = useState<PanelForm>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const refs = { audience: 'teacher', studentId } as const;
-  const next = useQuery(lessonWindowQueryOptions(call, refs)).data?.next ?? null;
+  const window = useQuery(lessonWindowQueryOptions(call, refs));
+  const next = window.data?.next ?? null;
+  const started = lessonStarted(window.data, useElapsedSince(window.dataUpdatedAt));
   const room = useOpenLessonRoom(() => studentId);
   const done = (message: string) => {
     setForm(null);
@@ -32,6 +34,8 @@ export function useLessonPanel({ studentId, tz }: LessonPanelProps): LessonPanel
     refs,
     next,
     when: next ? at(next.starts_at) : t.teacherLessonPanel.noLesson,
+    serverNow: window.data?.server_now,
+    closedReason: started ? t.teacherLessonPanel.startedHint : null,
     form,
     open: (f) => {
       setNotice(null);

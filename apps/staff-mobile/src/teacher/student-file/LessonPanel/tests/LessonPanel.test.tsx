@@ -1,8 +1,7 @@
 import { fireEvent, screen, within } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
-import { freshQueryClient, renderWithQuery } from '@ab/mobile-kit/testing';
 import { mockCall } from '@ab/testing/mock-call';
-import { LessonPanel } from '@/teacher/student-file/LessonPanel';
+import { NEXT, STUDENT, showPanel } from './lesson-panel.testing';
 
 const mockPush = jest.fn();
 const mockApi = mockCall();
@@ -17,21 +16,7 @@ jest.mock('@ab/mobile-kit/lib/http/api', () => ({
 jest.mock('@/classroom', () => ({ openRoom: jest.fn(), useRoomsInApp: () => true }));
 
 const w = t.teacherLessonPanel;
-const STUDENT = 'b1111111-1111-4111-8111-111111111111';
-const LESSON = 'a1111111-1111-4111-8111-111111111111';
-const NOW = '2026-12-18T10:00:00.000Z';
-const NEXT = {
-  ...{ lesson_id: LESSON, state: 'early' },
-  ...{ starts_at: '2026-12-18T14:00:00.000Z', ends_at: '2026-12-18T14:45:00.000Z' },
-  ...{ opens_at: '2026-12-18T13:45:00.000Z', closes_at: '2026-12-18T14:45:00.000Z' },
-};
-const base = `/teachers/me/channels/${STUDENT}`;
-const show = async (next: unknown) => {
-  mockApi.answer('GET', `${base}/lesson-window`, { next, server_now: NOW });
-  mockApi.answer('GET', `${base}/running-lesson`, { running: null, server_now: NOW });
-  mockApi.answer('GET', `/teachers/me/lessons/${LESSON}/resources`, { items: [] });
-  await renderWithQuery(<LessonPanel studentId={STUDENT} tz="Asia/Riyadh" />, freshQueryClient());
-};
+const show = (next: unknown) => showPanel(mockApi, { next });
 
 afterEach(() => mockApi.reset());
 
@@ -62,4 +47,11 @@ test('no lesson ahead: says so, no actions or materials, the chat link opens the
   expect(screen.queryByTestId('lesson-resources')).toBeNull();
   await fireEvent.press(screen.getByText(w.chat.open));
   expect(mockPush).toHaveBeenCalledWith(`/teacher/messages/${STUDENT}`);
+});
+
+test('from the start on the server clock, move and cancel are closed with the reason', async () => {
+  await showPanel(mockApi, { next: NEXT, now: NEXT.starts_at });
+  expect(await screen.findByText(w.startedHint)).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: w.reschedule })).toBeDisabled();
+  expect(screen.getByRole('button', { name: w.cancel })).toBeDisabled();
 });

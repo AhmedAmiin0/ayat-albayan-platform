@@ -1,6 +1,6 @@
 import { cardAnswerActions, requestAnswerOptions } from '@ab/client-core';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { call, t } from '@ab/mobile-kit';
 import { useViewerTz } from '@/core/lib/clock';
 import { useOpenLessonRoom } from '@/student-file/channel/lesson-live';
@@ -8,7 +8,8 @@ import { useStaffChannelMedia } from '@/student-file/channel/media/use-staff-cha
 
 /**
  * The teacher's chat (/teacher/messages/:studentId): the staff phone's media, the lesson bar's
- * way into the room, and her answers to the family's request cards (a refusal under the bar).
+ * way into the room, her answers to the family's request cards (a refusal under the bar), and a
+ * lesson resource card that opens the student file holding the lesson's materials.
  */
 export function useTeacherChannelScreen() {
   const params = useLocalSearchParams<{ id?: string; studentId?: string }>();
@@ -24,7 +25,10 @@ export function useTeacherChannelScreen() {
     media: useStaffChannelMedia(),
     tz: useViewerTz(),
     room,
-    cards: answers.cards,
+    cards: {
+      ...answers.cards,
+      onOpenResource: () => router.push(`/teacher/students/${studentId}`),
+    },
     error: room.error ?? refused,
   };
 }

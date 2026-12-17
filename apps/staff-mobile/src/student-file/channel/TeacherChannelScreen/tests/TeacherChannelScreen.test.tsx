@@ -3,6 +3,7 @@ import { fireEvent, screen } from '@testing-library/react-native';
 import { ApiError, t } from '@ab/mobile-kit';
 import { freshQueryClient, renderWithQuery } from '@ab/mobile-kit/testing';
 import { mockCall } from '@ab/testing/mock-call';
+import { router } from 'expo-router';
 import { TeacherChannelScreen } from '@/student-file/channel/TeacherChannelScreen';
 
 const mockOpenRoom = jest.fn();
@@ -28,13 +29,35 @@ const request: ChannelCard = {
   ...{ type: 'reschedule_request', request_id: REQ, lesson_id: LESSON },
   proposed_starts_at: '2026-12-20T15:00:00.000Z',
 };
+const resource: ChannelCard = {
+  ...{ type: 'lesson_resource', resource_id: REQ, lesson_id: LESSON, kind: 'file' },
+};
 const page = {
   ...{ student_name: 'سلمى', has_more: false, read_only: false, open: true },
   ...{ closed_reason: null, channel_id: '', participants: [], my_last_read_at: null },
   messages: [
     {
-      ...{ id: 'k1', client_id: null, kind: 'card', card: request, body: '', sender_role: 'system' },
+      ...{
+        id: 'k1',
+        client_id: null,
+        kind: 'card',
+        card: request,
+        body: '',
+        sender_role: 'system',
+      },
       ...{ sender_name: '', created_at: '2026-12-17T10:00:00.000Z', edited: false },
+      ...{ deleted: false, reply_to: null, attachment: null, mine: false, read_by_all: false },
+    },
+    {
+      ...{
+        id: 'k2',
+        client_id: null,
+        kind: 'card',
+        card: resource,
+        body: '',
+        sender_role: 'system',
+      },
+      ...{ sender_name: '', created_at: '2026-12-17T10:01:00.000Z', edited: false },
       ...{ deleted: false, reply_to: null, attachment: null, mine: false, read_by_all: false },
     },
   ],
@@ -78,7 +101,14 @@ test('accept answers the family request on her own route', async () => {
   mockApi.onWrite(async () => ({ id: LESSON }));
   await renderWithQuery(<TeacherChannelScreen />, freshQueryClient());
   await fireEvent.press(await screen.findByText(t.studentChannel.cards.accept));
+  await fireEvent.press(screen.getByText(t.studentChannel.cards.accept));
   expect(mockApi.writes()).toContainEqual(
     expect.objectContaining({ method: 'POST', path: `/teachers/me/requests/${REQ}/accept` }),
   );
+});
+
+test('a lesson resource card opens the student file, where the lesson materials are', async () => {
+  await renderWithQuery(<TeacherChannelScreen />, freshQueryClient());
+  await fireEvent.press(await screen.findByText(t.studentChannel.cards.open));
+  expect(router.push).toHaveBeenCalledWith(`/teacher/students/${STUDENT}`);
 });
