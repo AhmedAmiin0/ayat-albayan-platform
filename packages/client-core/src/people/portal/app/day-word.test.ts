@@ -12,7 +12,9 @@ describe('dayWord', () => {
   });
 
   it('minutes of a lesson', () => {
-    expect(lessonMinutes({ starts_at: '2026-11-15T15:30:00Z', ends_at: '2026-11-15T16:15:00Z' })).toBe(45);
+    expect(
+      lessonMinutes({ starts_at: '2026-11-15T15:30:00Z', ends_at: '2026-11-15T16:15:00Z' }),
+    ).toBe(45);
   });
 });
 

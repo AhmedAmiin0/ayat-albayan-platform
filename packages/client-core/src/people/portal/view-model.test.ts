@@ -5,9 +5,15 @@ import { packageSummary, paymentInstructions, signedAmount } from './package-vie
 import { prepareCard } from './prepare';
 
 const row = (over: Partial<PortalHistoryRow> = {}): PortalHistoryRow => ({
-  lesson_id: 'l1', starts_at: '2026-10-31T22:30:00.000Z', ends_at: '2026-10-31T23:00:00.000Z',
-  teacher: { display_name_ar: 'أبرار', display_name_en: null }, outcome: 'attended',
-  absence_reason: null, report_id: null, recording_id: null, ...over,
+  lesson_id: 'l1',
+  starts_at: '2026-10-31T22:30:00.000Z',
+  ends_at: '2026-10-31T23:00:00.000Z',
+  teacher: { display_name_ar: 'أبرار', display_name_en: null },
+  outcome: 'attended',
+  absence_reason: null,
+  report_id: null,
+  recording_id: null,
+  ...over,
 });
 const page = (rows: PortalHistoryRow[], next: string | null = null): PortalHistory => ({
   rows,
@@ -31,20 +37,33 @@ describe('historyRows / historyMonths', () => {
       ['2026-11', 1],
       ['2026-10', 1],
     ]);
-    expect(historyMonths(rows, 'UTC').map((m) => [m.month, m.rows.length])).toEqual([['2026-10', 2]]);
+    expect(historyMonths(rows, 'UTC').map((m) => [m.month, m.rows.length])).toEqual([
+      ['2026-10', 2],
+    ]);
   });
 });
 
 const pkg = (over: Partial<PortalPackage> = {}): PortalPackage => ({
-  package: '12', duration: 30, lessons_total: 12, lessons_used: 8, remaining: 4,
-  starts_on: '2026-10-01', renews_on: '2026-11-01', status: 'active',
-  amount_due: { amount: 150, currency: 'SAR' }, ...over,
+  package: '12',
+  duration: 30,
+  lessons_total: 12,
+  lessons_used: 8,
+  remaining: 4,
+  starts_on: '2026-10-01',
+  renews_on: '2026-11-01',
+  status: 'active',
+  amount_due: { amount: 150, currency: 'SAR' },
+  ...over,
 });
 
 describe('packageSummary', () => {
   it('«8 من 12», what is left, the renewal and the amount due', () => {
     expect(packageSummary(pkg())).toEqual({
-      used: 8, total: 12, remaining: 4, renewsOn: '2026-11-01', amountDue: { amount: 150, currency: 'SAR' },
+      used: 8,
+      total: 12,
+      remaining: 4,
+      renewsOn: '2026-11-01',
+      amountDue: { amount: 150, currency: 'SAR' },
     });
   });
 
@@ -53,7 +72,9 @@ describe('packageSummary', () => {
       pkg({ lessons_used: undefined, amount_due: undefined, remaining: 14 }),
     );
     expect([old.used, old.amountDue]).toEqual([0, null]);
-    expect(packageSummary(pkg({ amount_due: { amount: 0, currency: 'SAR' } })).amountDue).toBeNull();
+    expect(
+      packageSummary(pkg({ amount_due: { amount: 0, currency: 'SAR' } })).amountDue,
+    ).toBeNull();
     expect(packageSummary(pkg({ amount_due: null })).amountDue).toBeNull();
   });
 
@@ -68,9 +89,18 @@ describe('packageSummary', () => {
 });
 
 describe('prepareCard «ما المطلوب»', () => {
-  const prepare = { homework: 'سورة الملك', next_plan: '  ', report_id: 'r1', lesson_starts_at: null };
+  const prepare = {
+    homework: 'سورة الملك',
+    next_plan: '  ',
+    report_id: 'r1',
+    lesson_starts_at: null,
+  };
   it('keeps the filled texts and hides the empty ones', () => {
-    expect(prepareCard({ prepare })).toEqual({ homework: 'سورة الملك', nextPlan: null, reportId: 'r1' });
+    expect(prepareCard({ prepare })).toEqual({
+      homework: 'سورة الملك',
+      nextPlan: null,
+      reportId: 'r1',
+    });
   });
 
   it('no sent report, an older API, or both texts empty: no card', () => {

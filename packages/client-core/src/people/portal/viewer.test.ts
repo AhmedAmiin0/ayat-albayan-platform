@@ -17,7 +17,11 @@ describe('who sees money (docs/50 §4)', () => {
     expect(portalViewer('guardian', child)).toBe('guardian');
     expect(portalViewer('student', self)).toBe('adult');
     expect(portalViewer('student', child)).toBe('child');
-    expect(['guardian', 'adult', 'child'].map((v) => seesMoney(v as 'child'))).toEqual([true, true, false]);
+    expect(['guardian', 'adult', 'child'].map((v) => seesMoney(v as 'child'))).toEqual([
+      true,
+      true,
+      false,
+    ]);
   });
 });
 
@@ -27,7 +31,7 @@ describe('contact_is_self first (owner 2026-11-16, canvas Adult)', () => {
     expect(portalViewer('student', self)).toBe('adult');
   });
 
-  it('own words for the adult and a child\'s own login, never for a guardian', () => {
+  it("own words for the adult and a child's own login, never for a guardian", () => {
     expect(readsOwn(portalViewer('guardian', self))).toBe(true);
     expect(readsOwn(portalViewer('student', child))).toBe(true);
     expect(readsOwn(portalViewer('guardian', child))).toBe(false);
@@ -44,7 +48,10 @@ describe('childTabs', () => {
   it('a guardian: the package; the chat only while the setting is on', () => {
     const base = ['upcoming', 'attended', 'absent', 'recordings', 'package'];
     expect(childTabs({ kind: 'guardian', student: child, chatOn: false })).toEqual(base);
-    expect(childTabs({ kind: 'guardian', student: child, chatOn: true })).toEqual([...base, 'chat']);
+    expect(childTabs({ kind: 'guardian', student: child, chatOn: true })).toEqual([
+      ...base,
+      'chat',
+    ]);
     expect(childTabs({ kind: 'student', student: self, chatOn: true })).toEqual([...base, 'chat']);
     expect(childTabs({ kind: 'guardian', student: self, chatOn: false })).toEqual(base);
   });
@@ -80,7 +87,12 @@ describe('«جديد» on reports not opened on this device', () => {
 
   it('adds an id once, newest last, and counts the new ones', () => {
     expect(withSeen(['r1', 'r2'], 'r1')).toEqual(['r2', 'r1']);
-    expect(withSeen(Array.from({ length: 500 }, (_, i) => `r${i}`), 'x')).toHaveLength(500);
+    expect(
+      withSeen(
+        Array.from({ length: 500 }, (_, i) => `r${i}`),
+        'x',
+      ),
+    ).toHaveLength(500);
     expect(isNewReport('r3', ['r1'])).toBe(true);
     expect(newReportCount([{ id: 'r1' }, { id: 'r3' }], ['r1'])).toBe(1);
   });

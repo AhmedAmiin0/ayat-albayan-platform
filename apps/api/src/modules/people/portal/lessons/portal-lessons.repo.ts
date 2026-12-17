@@ -47,7 +47,7 @@ interface Embed {
   lesson: PortalLessonRow | null;
 }
 
-const LESSON =
+export const PORTAL_LESSON_SELECT =
   'id, teacher_id, starts_at, ends_at, status, room_opened_at, room_ended_at, meeting_link, teacher:teachers(display_name_ar, display_name_en, meeting_mode), lesson_students(student_id, chargeable)';
 /** The family's own words and the academy's answer to them; never a teacher's proposal. */
 const REQUEST =
@@ -78,7 +78,7 @@ export class PortalLessonsRepo {
     const data = rows(
       await this.db
         .from('lesson_students')
-        .select(`lesson:lessons!inner(${LESSON})`)
+        .select(`lesson:lessons!inner(${PORTAL_LESSON_SELECT})`)
         .eq('student_id', input.studentId)
         .gte('lesson.ends_at', input.since)
         .lt('lesson.starts_at', input.until)
@@ -96,7 +96,7 @@ export class PortalLessonsRepo {
     const data = maybe(
       await this.db
         .from('lesson_students')
-        .select(`lesson:lessons!inner(${LESSON})`)
+        .select(`lesson:lessons!inner(${PORTAL_LESSON_SELECT})`)
         .match({ student_id: input.studentId, lesson_id: input.lessonId })
         .maybeSingle()
         .overrideTypes<Embed | null, { merge: false }>(),
