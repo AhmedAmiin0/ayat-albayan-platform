@@ -8,7 +8,7 @@ import { SEL } from './mushaf';
 //   message inside it (the LiveKit envelope around it is not the app's message).
 // - `tap` / `burst`: a click stamped in the same task, so a latency holds no test-runner delay.
 // - `replay`: sends raw packet bytes on this page's reliable channel (a forged message).
-// - `resources` / `measures`: Resource Timing of the mushaf files, the UI's own measures.
+// - `measures`: the UI's own performance measures.
 export const PROBE_JS = `(() => {
   const now = () => performance.timeOrigin + performance.now();
   const WORD = ${JSON.stringify(SEL.word)};
@@ -105,9 +105,6 @@ export const PROBE_JS = `(() => {
     arrival: (q) => after(q)?.t ?? null,
     keys: () => Array.from(document.querySelectorAll(WORD), (el) => el.getAttribute('data-key')),
     marked: () => document.querySelectorAll(WORD + '[data-mark]').length,
-    resources: () => performance.getEntriesByType('resource')
-      .filter((e) => e.name.includes('/mushaf/'))
-      .map((e) => ({ name: e.name, end: performance.timeOrigin + e.responseEnd })),
     measures: (name) => performance.getEntriesByName(name, 'measure').map((e) => e.duration),
     // Drops DataPacket.sequence (field 16): a replayed number would make receivers drop this
     // sender's later real packets as duplicates (livekit-client's reliable dedup).
