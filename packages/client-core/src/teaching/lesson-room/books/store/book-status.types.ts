@@ -1,0 +1,17 @@
+import type { BookMark, OpenBook } from '../model';
+
+/** Everything around the page except its rings: toolbar, chip, tools. */
+export interface BookStatus {
+  book: OpenBook | null;
+  page: number;
+  studentPerm: boolean;
+  leads: boolean;
+  /** This viewer may put and erase rings now. */
+  canMark: boolean;
+}
+
+/** One ring of the lesson as the save and the marks list read it. */
+export interface LessonRing extends BookMark {
+  id: string;
+  note: string | null;
+}

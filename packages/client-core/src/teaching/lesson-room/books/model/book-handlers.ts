@@ -1,0 +1,69 @@
+import type { BookMessageOf } from '@ab/shared';
+import { isLeader } from '../../mushaf';
+import { onOpenBook, without } from './book-state';
+import type { BookPointer, BookSender, BookState } from './book.types';
+
+export function open(state: BookState, msg: BookMessageOf<'open'>): BookState {
+  const same = onOpenBook(state, msg) && state.page === msg.p;
+  return same
+    ? state
+    : { ...state, book: { id: msg.b, version: msg.v }, page: msg.p, pointers: {} };
+}
+
+export function close(state: BookState): BookState {
+  return state.book === null ? state : { ...state, book: null, pointers: {} };
+}
+
+export function goto(state: BookState, msg: BookMessageOf<'goto'>): BookState {
+  return state.book === null || state.page === msg.p ? state : { ...state, page: msg.p };
+}
+
+const isLeadPointer = ([, p]: [string, BookPointer]): boolean => p.lead;
+
+/** Without permission no student points, so their pointers go; their rings stay. */
+export function studentPointersOff(state: BookState): BookState {
+  const kept = Object.entries(state.pointers).filter(isLeadPointer);
+  const same = kept.length === Object.keys(state.pointers).length;
+  return same ? state : { ...state, pointers: Object.fromEntries(kept) };
+}
+
+export function perm(state: BookState, msg: BookMessageOf<'perm'>): BookState {
+  if (state.studentPerm === msg.student) return state;
+  const next = { ...state, studentPerm: msg.student };
+  return msg.student ? next : studentPointersOff(next);
+}
+
+const sameMark = (state: BookState, msg: BookMessageOf<'mark'>): boolean => {
+  const had = state.marks[msg.id];
+  return had?.p === msg.p && had.x === msg.x && had.y === msg.y && had.k === msg.k;
+};
+
+/** A ring goes on the open book; none is open, nothing to put it on. */
+export function mark(state: BookState, msg: BookMessageOf<'mark'>): BookState {
+  const { book } = state;
+  if (book === null || sameMark(state, msg)) return state;
+  const ring = { b: book.id, v: book.version, p: msg.p, x: msg.x, y: msg.y, k: msg.k };
+  return { ...state, marks: { ...state.marks, [msg.id]: ring } };
+}
+
+export function unmark(state: BookState, msg: BookMessageOf<'unmark'>): BookState {
+  const marks = without(state.marks, msg.id);
+  return marks === state.marks ? state : { ...state, marks, notes: without(state.notes, msg.id) };
+}
+
+/** Someone's pointer gone (they left the room); the same state when they had none. */
+export function dropPointer(state: BookState, identity: string): BookState {
+  const pointers = without(state.pointers, identity);
+  return pointers === state.pointers ? state : { ...state, pointers };
+}
+
+const samePointer = (had: BookPointer | undefined, msg: BookMessageOf<'point'>): boolean =>
+  had?.p === msg.p && had.x === msg.x && had.y === msg.y;
+
+/** Each sender has one pointer on the open book. */
+export function point(state: BookState, msg: BookMessageOf<'point'>, from: BookSender): BookState {
+  const had = state.pointers[from.identity];
+  if (state.book === null || samePointer(had, msg)) return state;
+  const at = { p: msg.p, x: msg.x, y: msg.y, lead: isLeader(from.role) };
+  return { ...state, pointers: { ...state.pointers, [from.identity]: at } };
+}
