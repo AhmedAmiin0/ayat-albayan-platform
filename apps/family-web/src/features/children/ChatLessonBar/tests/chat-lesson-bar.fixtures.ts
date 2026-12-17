@@ -1,6 +1,6 @@
 // Test fixtures (test-only): a family chat's lesson reads and the lesson's way in.
 export const STUDENT = '11111111-1111-4111-8111-111111111111';
-export const LESSON = '22222222-2222-4222-8222-222222222222';
+const LESSON = '22222222-2222-4222-8222-222222222222';
 export const MEET = 'https://meet.google.com/abc-defg-hij';
 export const SERVER_NOW = '2026-12-17T16:12:00.000Z';
 const CHAT = `/portal/students/${STUDENT}/channel`;
