@@ -2,6 +2,7 @@ import { PRICE_TABLE_V1 } from '@ab/money';
 import { priceListVersionsSchema } from '@ab/shared';
 import type { Page } from '@playwright/test';
 import { isDeepStrictEqual } from 'node:util';
+import type postgres from 'postgres';
 import { API, bearer } from '../core/messages';
 import { withSql } from '../core/schedule';
 
@@ -38,4 +39,22 @@ export async function restoreFirstPrices(page: Page): Promise<void> {
   };
   const published = await page.request.post(`${API}/price-lists`, { headers, data });
   if (!published.ok()) throw new Error(`restore publish failed: ${published.status()}`);
+}
+
+/**
+ * resetDb's wipe: price_lists refuses every change (20261217000400), so its triggers are off only
+ * for the truncate and version 1, seeded by that migration, is put back; later versions are gone.
+ */
+export async function truncateKeepingFirstPrices(
+  sql: postgres.Sql,
+  tables: string[],
+): Promise<void> {
+  await sql.begin(async (tx) => {
+    await tx`alter table public.price_lists disable trigger user`;
+    await tx`create temp table kept_price_list on commit drop as
+      select * from public.price_lists where version = 1`;
+    if (tables.length) await tx.unsafe(`truncate ${tables.join(', ')} restart identity cascade`);
+    await tx`insert into public.price_lists select * from kept_price_list`;
+    await tx`alter table public.price_lists enable trigger user`;
+  });
 }
