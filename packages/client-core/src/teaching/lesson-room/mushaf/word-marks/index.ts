@@ -10,8 +10,6 @@ export type {
   ReportMarksInput,
   SaveWordMarksInput,
   WordMarksKeys,
-  BatchKeyInput,
-  FormStudents,
   MarksStudent,
   SaveMarks,
   SaveMarksInput,
