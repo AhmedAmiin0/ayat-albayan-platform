@@ -1,10 +1,14 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { t } from '../../lib/i18n/i18n';
 import { AppText } from '../../ui/primitives/AppText';
 import { RootFrame } from './RootFrame';
 
-const cover: { view: 'open' | 'maintenance' } = { view: 'open' };
+const cover: { view: 'open' | 'maintenance'; outdated: boolean } = {
+  view: 'open',
+  outdated: false,
+};
 jest.mock('../use-maintenance', () => ({
   useMaintenance: () => ({ view: cover.view, checking: false, retry: jest.fn() }),
 }));
@@ -14,8 +18,13 @@ const metrics = {
   insets: { top: 47, left: 0, right: 0, bottom: 34 },
 };
 
+jest.mock('../force-update/use-outdated-build', () => ({
+  useOutdatedBuild: () => cover.outdated,
+}));
+
 afterEach(() => {
   cover.view = 'open';
+  cover.outdated = false;
 });
 
 async function open(ready: boolean) {
@@ -46,5 +55,14 @@ test('under maintenance: the cover lies over a mounted stack hidden from screen 
   await open(true);
   expect(screen.getByTestId('maintenance-screen')).toBeOnTheScreen();
   expect(screen.getByText('الشاشة', { includeHiddenElements: true })).toBeTruthy();
+  expect(screen.queryByText('الشاشة')).toBeNull();
+});
+
+test('an outdated build: the update cover wins over maintenance, with the store button', async () => {
+  cover.view = 'maintenance';
+  cover.outdated = true;
+  await open(true);
+  expect(screen.getByRole('header', { name: t.maintenance.update.title })).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: t.maintenance.updateButton })).toBeOnTheScreen();
   expect(screen.queryByText('الشاشة')).toBeNull();
 });

@@ -81,6 +81,8 @@ export const SETTINGS_LAYOUT = {
     ...TEACHER_PAGE_KEYS,
     ...TEACHER_CHAT_KEYS,
     'maintenance_mode',
+    'app_min_build_staff',
+    'app_min_build_family',
   ],
   sales: ['sales_auto_assign', 'sales_require_assignee', 'renewal_commission_enabled', 'renewal_commission_percent'],
   appearance: [],

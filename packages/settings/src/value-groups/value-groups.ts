@@ -5,7 +5,7 @@ import { TEACHER_CHAT_SWITCH_KEYS, TEACHER_VALUE_KEYS } from '../domains/teachin
 
 // Values page (docs/26b §2): small groups, one per view; kept apart from layout.ts.
 
-/** The editable values-page groups, in list order (60 keys). */
+/** The editable values-page groups, in list order (61 keys). */
 export const VALUE_GROUPS = {
   schedule: SCHEDULE_KEYS,
   classroom: ['join_opens_before_min', 'join_closes_after_min', 'default_meeting_title', 'meeting_max_minutes',
@@ -37,7 +37,7 @@ export const VALUE_GROUPS = {
   retention: ['recording_retention_days', 'activity_retention_days'],
   teachers: TEACHER_VALUE_KEYS,
   family: ['family_chat_enabled', 'family_meetings_in_app', 'family_payment_instructions'],
-  system: ['maintenance_mode'],
+  system: ['maintenance_mode', 'app_min_build_staff', 'app_min_build_family'],
 } as const satisfies Record<string, readonly SettingKey[]>;
 export type ValueGroupId = keyof typeof VALUE_GROUPS;
 export const VALUE_GROUP_IDS = Object.keys(VALUE_GROUPS) as ValueGroupId[];
@@ -84,4 +84,6 @@ export const VALUE_CONFIRM: Partial<Record<SettingKey, 'typed' | 'plain'>> = {
   family_chat_enabled: 'plain',
   report_form_v2: 'plain',
   maintenance_mode: 'plain',
+  app_min_build_staff: 'plain',
+  app_min_build_family: 'plain',
 };

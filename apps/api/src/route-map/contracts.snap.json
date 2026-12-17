@@ -32928,6 +32928,16 @@
     "maintenance_mode": {
      "type": "boolean"
     },
+    "app_min_build_staff": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 100000
+    },
+    "app_min_build_family": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 100000
+    },
     "sales_auto_assign": {
      "type": "boolean"
     },
@@ -33059,6 +33069,8 @@
     "academy_timezone",
     "academy_contact",
     "maintenance_mode",
+    "app_min_build_staff",
+    "app_min_build_family",
     "sales_auto_assign",
     "sales_require_assignee",
     "renewal_commission_enabled",
@@ -56801,6 +56813,16 @@
     "maintenance_mode": {
      "type": "boolean"
     },
+    "app_min_build_staff": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 100000
+    },
+    "app_min_build_family": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 100000
+    },
     "sales_auto_assign": {
      "type": "boolean"
     },
@@ -56935,6 +56957,8 @@
        "academy_timezone",
        "academy_contact",
        "maintenance_mode",
+       "app_min_build_staff",
+       "app_min_build_family",
        "sales_auto_assign",
        "sales_require_assignee",
        "renewal_commission_enabled",
@@ -57024,6 +57048,8 @@
        "academy_timezone",
        "academy_contact",
        "maintenance_mode",
+       "app_min_build_staff",
+       "app_min_build_family",
        "sales_auto_assign",
        "sales_require_assignee",
        "renewal_commission_enabled",
@@ -57104,6 +57130,8 @@
     "academy_timezone",
     "academy_contact",
     "maintenance_mode",
+    "app_min_build_staff",
+    "app_min_build_family",
     "sales_auto_assign",
     "sales_require_assignee",
     "renewal_commission_enabled",
@@ -114066,6 +114094,16 @@
     "maintenance_mode": {
      "type": "boolean"
     },
+    "app_min_build_staff": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 100000
+    },
+    "app_min_build_family": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 100000
+    },
     "sales_auto_assign": {
      "type": "boolean"
     },
@@ -114197,6 +114235,8 @@
     "academy_timezone",
     "academy_contact",
     "maintenance_mode",
+    "app_min_build_staff",
+    "app_min_build_family",
     "sales_auto_assign",
     "sales_require_assignee",
     "renewal_commission_enabled",
@@ -114528,6 +114568,16 @@
     "maintenance_mode": {
      "type": "boolean"
     },
+    "app_min_build_staff": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 100000
+    },
+    "app_min_build_family": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 100000
+    },
     "sales_auto_assign": {
      "type": "boolean"
     },
@@ -114659,6 +114709,8 @@
     "academy_timezone",
     "academy_contact",
     "maintenance_mode",
+    "app_min_build_staff",
+    "app_min_build_family",
     "sales_auto_assign",
     "sales_require_assignee",
     "renewal_commission_enabled",
@@ -114991,6 +115043,16 @@
     "maintenance_mode": {
      "type": "boolean"
     },
+    "app_min_build_staff": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 100000
+    },
+    "app_min_build_family": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 100000
+    },
     "sales_auto_assign": {
      "type": "boolean"
     },
@@ -115122,6 +115184,8 @@
     "academy_timezone",
     "academy_contact",
     "maintenance_mode",
+    "app_min_build_staff",
+    "app_min_build_family",
     "sales_auto_assign",
     "sales_require_assignee",
     "renewal_commission_enabled",

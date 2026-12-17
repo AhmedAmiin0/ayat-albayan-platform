@@ -33,6 +33,17 @@ export const ACADEMY_SETTINGS = {
     module: 'academy', group: 'system', confirm: 'simple', reachesFamilies: true, public: true,
     type: 'bool', default: false, labelKey: 'settings.maintenanceMode', hintKey: `${h}.maintenanceMode`,
   },
+  /** Android builds below this see «update the app» with a Google Play button; 0 = off. */
+  app_min_build_staff: {
+    module: 'academy', group: 'system', confirm: 'simple', public: true,
+    type: 'int', default: 0, min: 0, max: 100000,
+    labelKey: 'settings.appMinBuildStaff', hintKey: `${h}.appMinBuildStaff`,
+  },
+  app_min_build_family: {
+    module: 'academy', group: 'system', confirm: 'simple', reachesFamilies: true, public: true,
+    type: 'int', default: 0, min: 0, max: 100000,
+    labelKey: 'settings.appMinBuildFamily', hintKey: `${h}.appMinBuildFamily`,
+  },
 } as const satisfies Record<string, SettingDef>;
 
 /** https://wa.me/<digits> for the academy's WhatsApp number. */
