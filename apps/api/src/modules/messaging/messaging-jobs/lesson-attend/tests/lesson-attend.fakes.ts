@@ -1,0 +1,46 @@
+import { SETTING_DEFAULTS, type AcademySettings } from '@ab/settings';
+import { RULE_SETTING_KEYS, type RuleSettings } from '@ab/shared';
+import { vi } from 'vitest';
+import type { PushService, PushTarget } from '@/common/push/push.service';
+import { readerOf } from '@/common/settings/settings.fakes';
+import type { NotificationPolicy, RulesSnapshot } from '@/modules/messaging/notification-rules';
+import { LessonAttendSettings } from '../lesson-attend.settings';
+import { LessonAttendService } from '../lesson-attend.service';
+import type { LessonAttendRepo } from '../lesson-attend.repo';
+import type { AttendLesson } from '../lesson-attend.types';
+
+// Tests only: LessonAttendService over a fake repo, settings, rules and PushService.
+
+const ruleSettings = (over: Partial<RuleSettings>): RuleSettings => ({
+  ...(Object.fromEntries(RULE_SETTING_KEYS.map((k) => [k, SETTING_DEFAULTS[k]])) as RuleSettings),
+  ...over,
+});
+
+export const snapshotOf = (over: Partial<RuleSettings> = {}): RulesSnapshot => ({
+  mode: 'legacy',
+  rows: new Map(),
+  settings: ruleSettings(over),
+});
+
+interface FakeOptions {
+  settings?: Partial<AcademySettings>;
+  snapshot?: RulesSnapshot | null;
+  lessons?: AttendLesson[] | Error;
+}
+
+export function fakeAttend(o: FakeOptions = {}) {
+  const lessons = o.lessons ?? [];
+  const upcoming = vi.fn(async () => {
+    if (lessons instanceof Error) throw lessons;
+    return lessons;
+  });
+  const snapshot = vi.fn(async () => (o.snapshot === undefined ? snapshotOf() : o.snapshot));
+  const notifyProfiles = vi.fn(async (_target: PushTarget) => undefined);
+  const service = new LessonAttendService(
+    { upcoming } as unknown as LessonAttendRepo,
+    readerOf(LessonAttendSettings, { lesson_attend_ring_enabled: true, ...o.settings }),
+    { snapshot } as unknown as NotificationPolicy,
+    { notifyProfiles } as unknown as PushService,
+  );
+  return { service, upcoming, snapshot, notifyProfiles };
+}

@@ -28,3 +28,29 @@ export interface AttendTiming {
 }
 
 export type AttendSlot = 'ask' | 'ring1' | 'ring2';
+
+/** A classroom_participants row of the lesson, with the guest link's student. */
+export interface ParticipantRow {
+  role: string;
+  user_id: string | null;
+  entered_at: string | null;
+  link: { student_id: string | null } | null;
+}
+
+/** A lesson_proposals row of the lesson. */
+export interface ProposalRow {
+  status: string;
+  requested_by: string;
+}
+
+/** LessonAttendRepo's select of one lesson. */
+export interface AttendRow {
+  id: string;
+  starts_at: string;
+  status: LessonStatus;
+  teacher_confirmed_at: string | null;
+  teacher: { profile_id: string | null; tz: string } | null;
+  lesson_students: { student: FamilyStudent | null }[];
+  participants: ParticipantRow[];
+  proposals: ProposalRow[];
+}
