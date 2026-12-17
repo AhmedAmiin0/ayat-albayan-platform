@@ -30,6 +30,14 @@ describe('a teacher never reads a phone number (docs/72 Part 7 item 6)', () => {
     expect(maskPhones('')).toBe('');
   });
 
+  it('keeps only a real calendar day; a number shaped like one is masked', () => {
+    for (const day of ['1999-01-31', '31-12-2026', '12/31/2026', '2100.1.1', '1/1/1900'])
+      expect(maskPhones(day)).toBe(day);
+    for (const fake of ['رقمي 91-23-4567', '9123-45-67', '50-12-3456', '2026-13-40', '00/00/2026'])
+      expect(maskPhones(fake)).toContain('•••');
+    expect(maskPhones('٩١-٢٣-٤٥٦٧')).toBe('•••');
+  });
+
   it('tells whether a text holds a phone-like run', () => {
     expect([hasPhone('https://wa.me/966501234567'), hasPhone('https://quran.com/2/255')]).toEqual([
       true,
