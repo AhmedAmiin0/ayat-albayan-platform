@@ -13,6 +13,7 @@ const answered = request.extend({ accepted: z.boolean() });
 const lessonRoom = z.strictObject({ lesson_id: z.uuid() });
 const resource = z.strictObject({ resource_id: z.uuid(), lesson_id: z.uuid() });
 const wordMarks = z.strictObject({ lesson_id: z.uuid(), student_id: z.uuid(), batch_id: z.uuid() });
+const pageMarks = wordMarks;
 /** A student invited to a teacher's meeting (docs/72 Part 7 item 8): the chat card follows. */
 const invited = z.strictObject({ invitee_id: z.uuid(), meeting_id: z.uuid() });
 const priceListPublished = z.strictObject({ price_list_id: z.uuid() });
@@ -26,6 +27,7 @@ const CATALOGUE = [
   eventOf('lesson_room.ended', lessonRoom),
   eventOf('lesson_resource.added', resource),
   eventOf('lesson.word_marks.saved', wordMarks),
+  eventOf('lesson.page_marks.saved', pageMarks),
   eventOf('meeting_invite.created', invited),
   eventOf('pricing.price_list_published', priceListPublished),
 ] as const;
