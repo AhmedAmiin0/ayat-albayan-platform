@@ -9,16 +9,15 @@ describe('attendLessonOf', () => {
       id: 'l-1',
       group: false,
       teacher_entered: false,
-      family_request_pending: false,
+      family_acted: false,
       teacher: { profile_id: 'p-teacher', tz: 'Asia/Riyadh' },
     });
     expect(lesson.students.map((s) => [s.id, s.entered])).toEqual([[STUDENT_ID, false]]);
   });
 
-  it('a pending family proposal is an answer; a rejected one or a teacher’s is not', () => {
-    expect(attendLessonOf(aRow().proposal('pending', 'family').build()).family_request_pending).toBe(true);
-    for (const [status, by] of [['rejected', 'family'], ['withdrawn', 'family'], ['pending', 'teacher']])
-      expect(attendLessonOf(aRow().proposal(status ?? '', by ?? '').build()).family_request_pending).toBe(false);
+  it('any family proposal is an answer, whatever came of it; a teacher’s is not (docs/76 §5)', () => {
+    expect(attendLessonOf(aRow().proposal('family').build()).family_acted).toBe(true);
+    expect(attendLessonOf(aRow().proposal('teacher').build()).family_acted).toBe(false);
   });
 
   it('a teacher row with entered_at: the teacher is in; one never entered is not', () => {

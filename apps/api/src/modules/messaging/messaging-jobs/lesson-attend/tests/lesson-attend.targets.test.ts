@@ -45,7 +45,7 @@ describe('attendTargets', () => {
   });
 
   it('a family that confirmed or asked to move hears nothing; the teacher still does', () => {
-    const answered = [aLesson().familyConfirmed(), aLesson().familyRequestPending()].map(
+    const answered = [aLesson().familyConfirmed(), aLesson().familyActed()].map(
       (b) => b.build(),
     );
     for (const lesson of answered)

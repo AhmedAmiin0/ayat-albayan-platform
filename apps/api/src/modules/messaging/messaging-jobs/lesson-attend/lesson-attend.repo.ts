@@ -9,7 +9,7 @@ import type { AttendLesson, AttendRow } from './lesson-attend.types';
 const PEOPLE = `teacher:teachers(profile_id, tz), lesson_students(student:students(${FAMILY_STUDENT_SELECT}))`;
 const ANSWERS =
   'participants:classroom_participants(role, user_id, entered_at, link:lesson_join_links(student_id)), ' +
-  'proposals:lesson_proposals!lesson_proposals_lesson_id_fkey(status, requested_by)';
+  'proposals:lesson_proposals!lesson_proposals_lesson_id_fkey(requested_by)';
 const SELECT = `id, starts_at, status, teacher_confirmed_at, ${PEOPLE}, ${ANSWERS}`;
 /** A minute's sweep: far more than the lessons starting within the lead time. */
 const LIMIT = 1000;

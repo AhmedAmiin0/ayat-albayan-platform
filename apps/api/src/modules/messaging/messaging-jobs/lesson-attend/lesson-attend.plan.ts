@@ -35,9 +35,8 @@ export function attendSlot(startsAt: string, t: AttendTiming): AttendSlot | null
 const teacherAnswered = (l: AttendLesson): boolean =>
   l.teacher_confirmed_at !== null || l.teacher_entered;
 
-/** Confirmed, or a move asked for: the family has answered (docs/76 §5). */
-const familyAnswered = (l: AttendLesson): boolean =>
-  l.status === 'confirmed' || l.family_request_pending;
+/** Confirmed, or any request of theirs on the lesson: the family has answered (docs/76 §5). */
+const familyAnswered = (l: AttendLesson): boolean => l.status === 'confirmed' || l.family_acted;
 
 type Event = Omit<PushTarget, 'vars' | 'profileIds'>;
 

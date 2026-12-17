@@ -14,7 +14,7 @@ const participant = (over: Partial<ParticipantRow>): ParticipantRow => ({
   ...over,
 });
 
-/** aRow().teacherIn().proposal('pending', 'family').build() */
+/** aRow().teacherIn().proposal('family').build() */
 export function aRow(over: Partial<AttendRow> = {}) {
   const row: AttendRow = {
     id: 'l-1',
@@ -46,8 +46,8 @@ export function aRow(over: Partial<AttendRow> = {}) {
       row.participants = [...row.participants, participant(over)];
       return builder;
     },
-    proposal: (status: string, requested_by: string) => {
-      row.proposals = [...row.proposals, { status, requested_by } satisfies ProposalRow];
+    proposal: (requested_by: string) => {
+      row.proposals = [...row.proposals, { requested_by } satisfies ProposalRow];
       return builder;
     },
     build: () => row,

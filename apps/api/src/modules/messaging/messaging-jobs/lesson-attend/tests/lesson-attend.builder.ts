@@ -40,7 +40,7 @@ export function aLesson(over: Partial<AttendLesson> = {}) {
     teacher: { profile_id: TEACHER_PROFILE, tz: 'Asia/Riyadh' },
     teacher_confirmed_at: null,
     teacher_entered: false,
-    family_request_pending: false,
+    family_acted: false,
     students: [aStudent()],
     ...over,
   };
@@ -52,7 +52,7 @@ export function aLesson(over: Partial<AttendLesson> = {}) {
     teacherConfirmed: () => set({ teacher_confirmed_at: '2026-12-21T10:00:00Z' }),
     teacherEntered: () => set({ teacher_entered: true }),
     familyConfirmed: () => set({ status: 'confirmed' }),
-    familyRequestPending: () => set({ family_request_pending: true }),
+    familyActed: () => set({ family_acted: true }),
     group: () => set({ group: true }),
     with: (patch: Partial<AttendLesson>) => set(patch),
     build: () => lesson,

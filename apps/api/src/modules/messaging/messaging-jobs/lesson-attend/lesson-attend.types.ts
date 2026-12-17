@@ -14,8 +14,8 @@ export interface AttendLesson {
   teacher: { profile_id: string | null; tz: string } | null;
   teacher_confirmed_at: string | null;
   teacher_entered: boolean;
-  /** A family request to move the lesson is pending: their answer is in. */
-  family_request_pending: boolean;
+  /** The family asked to move the lesson, whatever came of it: their answer is in. */
+  family_acted: boolean;
   students: readonly AttendStudent[];
 }
 
@@ -37,9 +37,8 @@ export interface ParticipantRow {
   link: { student_id: string | null } | null;
 }
 
-/** A lesson_proposals row of the lesson. */
+/** A lesson_proposals row of the lesson: who asked (any status is an answer). */
 export interface ProposalRow {
-  status: string;
   requested_by: string;
 }
 
