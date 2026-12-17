@@ -1,6 +1,7 @@
 import { useNativeRoom, type BackSource } from '@ab/mobile-kit/room';
 import { useLocalSearchParams, useNavigation } from 'expo-router';
 import {
+  NOTICES,
   meetingJoinFor,
   meetingNotice,
   parseMeetingParams,
@@ -21,5 +22,5 @@ export function useFamilyMeetingRoute() {
           fetchJoin: meetingJoinFor(link.studentId),
         }
       : null;
-  return { notice: notice ?? 'missing', room, backSource };
+  return { notice: NOTICES[notice ?? 'missing'], room, backSource };
 }

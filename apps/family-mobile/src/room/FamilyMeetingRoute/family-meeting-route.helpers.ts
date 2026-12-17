@@ -1,7 +1,10 @@
-import { credentialsOf, type RoomPlatform } from '@ab/mobile-kit/room';
+import { t } from '@ab/mobile-kit';
+import { credentialsOf, type RoomNotice, type RoomPlatform } from '@ab/mobile-kit/room';
+import type { ComponentProps } from 'react';
 import type { RoomTarget } from '@ab/schedule';
 import { z } from 'zod';
 import { portalSend } from '@/portal';
+import { back } from '@/room/FamilyRoomRoute/family-room-route.helpers';
 import type { MeetingLink, MeetingNotice } from './FamilyMeetingRoute.types';
 
 const enc = encodeURIComponent;
@@ -33,3 +36,10 @@ export function meetingNotice(link: MeetingLink | null, native: NativeRead): Mee
   if (native.isPending) return 'loading';
   return native.data ? null : 'sdkFailed';
 }
+
+/** Each notice's words and way back. */
+export const NOTICES: Readonly<Record<MeetingNotice, ComponentProps<typeof RoomNotice>>> = {
+  missing: { testID: 'room-unavailable', message: t.mobileRoom.missing, onBack: back },
+  loading: { testID: 'room-loading', message: t.mobileRoom.connecting, busy: true },
+  sdkFailed: { testID: 'room-sdk-failed', message: t.mobileRoom.sdkFailed, onBack: back },
+};

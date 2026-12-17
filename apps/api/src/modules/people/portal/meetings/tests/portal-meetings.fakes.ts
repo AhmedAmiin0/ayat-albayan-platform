@@ -40,7 +40,7 @@ const USERS: Record<string, AuthUser> = {
   guardianB: { id: 'g-b', email: null, role: 'guardian' },
   admin: { id: 'ad', email: null, role: 'admin' },
 };
-export type Who = keyof typeof USERS;
+type Who = keyof typeof USERS;
 
 export async function portalMeetingsApp() {
   const scope = {

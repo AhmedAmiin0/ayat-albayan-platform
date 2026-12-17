@@ -16,7 +16,7 @@ interface MeetingOpen {
 type Way = 'room' | 'browser';
 
 /** A child's chat on the family web, whose card opens the meeting where the app has no room. */
-export const familyChatUrl = (studentId: string): string =>
+const familyChatUrl = (studentId: string): string =>
   `${FAMILY_WEB_ORIGIN}/children/${encodeURIComponent(studentId)}?tab=chat`;
 
 const MEETING_WAY: Readonly<Record<Way, (open: MeetingOpen) => void>> = {

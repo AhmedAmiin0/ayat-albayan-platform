@@ -8,7 +8,6 @@ export {
   useChildReports,
   useJoinTarget,
   useChildUnread,
-  useChatLesson,
   useLessonResources,
   useReportPage,
 } from './use-child-reads';
