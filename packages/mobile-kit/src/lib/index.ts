@@ -48,4 +48,5 @@ export {
 } from './time/slots/slot-text';
 export { weekLabel } from './time/slots/week';
 export { useNow } from './time/use-now';
+export { LIVE_TICK_MS, useElapsedSince } from './time/use-elapsed-since';
 export { installMobileErrorReporting } from './log/error-report';

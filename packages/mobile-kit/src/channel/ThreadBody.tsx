@@ -7,7 +7,7 @@ import { KeyboardFrame } from '../ui/layout/KeyboardFrame';
 import type { useChannel } from './channel-api';
 import { ChannelComposer } from './compose/ChannelComposer';
 import { ChannelMessageMenu } from './edits/ChannelMessageMenu';
-import type { MenuOffers, ChannelRef } from '@ab/client-core';
+import type { ChannelCardActions, MenuOffers, ChannelRef } from '@ab/client-core';
 import { ChannelList } from './list/ChannelList';
 import { ReadsSheet } from './reads/ReadsSheet';
 
@@ -19,6 +19,7 @@ interface ThreadBodyProps {
   first: ChannelPage | undefined;
   /** In a sheet (the lesson room): its frame starts at the window's top, not under the inset. */
   frame?: ThreadFrame;
+  cards?: ChannelCardActions | undefined;
 }
 
 /** Where the thread is mounted: a screen of its own, or a sheet over another one. */
@@ -32,7 +33,8 @@ const readOnlyText = (page: ChannelPage | undefined): string =>
 
 type Held = { message: ChannelMessageView; offers: MenuOffers } | null;
 
-export function ThreadBody({ refs, query, mode, first, frame = 'screen' }: ThreadBodyProps) {
+export function ThreadBody(props: ThreadBodyProps) {
+  const { refs, query, mode, first, frame = 'screen', cards } = props;
   const [held, setHeld] = useState<Held>(null);
   const [replyTo, setReplyTo] = useState<ChannelMessageView | null>(null);
   const [readsOf, setReadsOf] = useState<string | null>(null);
@@ -51,6 +53,7 @@ export function ThreadBody({ refs, query, mode, first, frame = 'screen' }: Threa
         mode={mode}
         actions={actions}
         heldId={held?.message.id ?? null}
+        cards={cards}
       />
       {writes ? (
         <View style={{ paddingTop: 4, paddingBottom: 8 }}>
