@@ -5,7 +5,7 @@ import { type, useTheme } from '../../../theme';
 import { AppText } from '../../../ui/primitives/AppText';
 import { Button } from '../../../ui/primitives/Button';
 import { LIVE_BAR as S } from '../live-bar.styles';
-import type { RunningLessonBannerProps } from './RunningLessonBanner.types';
+import type { RunningLessonBannerProps } from '@ab/client-core';
 import { useRunningLessonBanner } from './use-running-lesson-banner';
 
 /**

@@ -1,14 +1,10 @@
+import { LESSON_BAR_SAMPLES } from '@ab/client-core';
 import { SHOWCASE_FRAMES } from '@ab/web-kit/components/ui/showcase-frames';
 import { RunningLessonBanner } from './RunningLessonBanner';
 
 const noop = () => undefined;
-const LESSON = {
-  lesson_id: 'a1111111-1111-4111-8111-111111111111',
-  started_at: '2026-12-18T14:00:00.000Z',
-  ends_at: '2026-12-18T14:45:00.000Z',
-  inside: false,
-};
-const AT = { serverNow: '2026-12-18T14:12:00.000Z', elapsedMs: 0 };
+const { running: LESSON, at: AT } = LESSON_BAR_SAMPLES;
+const BACK = { ...LESSON, inside: true };
 
 /**
  * At 360 px in RTL and LTR, light and dark: the chat's own banner with «join», the viewer back in
@@ -27,12 +23,7 @@ export function RunningLessonBannerShowcase() {
           className="grid max-w-90 gap-2 bg-raised p-3"
         >
           <RunningLessonBanner lesson={LESSON} at={AT} tz="Asia/Riyadh" onJoin={noop} />
-          <RunningLessonBanner
-            lesson={{ ...LESSON, inside: true }}
-            at={AT}
-            tz="Africa/Cairo"
-            onJoin={noop}
-          />
+          <RunningLessonBanner lesson={BACK} at={AT} tz="Africa/Cairo" onJoin={noop} />
           <RunningLessonBanner
             lesson={LESSON}
             at={AT}

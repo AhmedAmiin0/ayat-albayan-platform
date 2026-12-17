@@ -1,12 +1,9 @@
-import { runningLessonClock } from '@ab/client-core';
+import { runningLessonClock, type RunningLessonBannerProps } from '@ab/client-core';
 import { clockOf } from '@ab/time';
 import { useClockCycle } from '../../../lib/clock/clock-store/clock-store';
 import { t } from '../../../lib/i18n/i18n';
 import { locale } from '../../../lib/i18n/locale';
-import type {
-  RunningLessonBannerProps,
-  RunningLessonBannerView,
-} from './RunningLessonBanner.types';
+import type { RunningLessonBannerView } from './RunningLessonBanner.types';
 
 /** The banner's words: whose lesson, the minutes since its start, its end, the way back in. */
 export function useRunningLessonBanner(p: RunningLessonBannerProps): RunningLessonBannerView {

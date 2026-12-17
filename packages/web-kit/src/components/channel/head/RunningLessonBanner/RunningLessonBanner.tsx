@@ -1,6 +1,6 @@
 import { ChatGlyph } from '@ab/web-kit/components/channel/bubble/ChatGlyph';
 import { Button } from '@ab/web-kit/components/ui/form/Button';
-import type { RunningLessonBannerProps } from './RunningLessonBanner.types';
+import type { RunningLessonBannerProps } from '@ab/client-core';
 import { useRunningLessonBanner } from './use-running-lesson-banner';
 
 /**
