@@ -18,3 +18,10 @@ export function runningLessonView({ read, elapsedMs }: RunningViewInput): Runnin
     inside: running.inside,
   };
 }
+
+/**
+ * Milliseconds shown since a read, on the server's clock that read came with: `now` is the
+ * screen's server-corrected tick (useNow), so the two clocks never mix. Zero before the read.
+ */
+export const elapsedSince = (now: Date, serverNow: string | undefined): number =>
+  serverNow ? Math.max(0, now.getTime() - Date.parse(serverNow)) : 0;

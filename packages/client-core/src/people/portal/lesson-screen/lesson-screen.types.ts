@@ -1,4 +1,5 @@
-import type { ChannelRunningLesson } from '@ab/shared';
+import type { ChannelLessonWindow, ChannelRunningLesson } from '@ab/shared';
+import type { CallButtonState } from '../../../messaging/channels';
 
 /**
  * The student lesson screen's last section: nothing to offer, a request to make, or one waiting
@@ -24,4 +25,17 @@ export interface RunningViewInput {
   read: ChannelRunningLesson | undefined;
   /** Milliseconds since that read arrived (a UI timer): added to its server_now. */
   elapsedMs: number;
+}
+
+export interface ChatLessonInput {
+  running: ChannelRunningLesson | undefined;
+  window: ChannelLessonWindow | undefined;
+  /** The screen's tick (useNow): the server's clock as this device knows it. */
+  now: Date;
+}
+
+/** The running lesson's banner when one is live; the call button's state otherwise. */
+export interface ChatLessonState {
+  view: RunningLessonView | null;
+  button: CallButtonState;
 }

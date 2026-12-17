@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { runningLessonView } from '../running-lesson-view';
+import { elapsedSince, runningLessonView } from '../running-lesson-view';
 import { aRunningRead } from './lesson-screen.builder';
 
 describe('the running lesson banner (docs/72 Part 7 item 4)', () => {
@@ -28,5 +28,18 @@ describe('the running lesson banner (docs/72 Part 7 item 4)', () => {
   it('carries whether the viewer is already inside (back to the lesson)', () => {
     const read = aRunningRead().startedMinutesAgo(3).inside().build();
     expect(runningLessonView({ read, elapsedMs: 0 })?.inside).toBe(true);
+  });
+});
+
+describe('the time shown since a read', () => {
+  const read = '2026-12-17T16:20:00.000Z';
+
+  it('the screen tick minus the read’s server_now', () => {
+    expect(elapsedSince(new Date('2026-12-17T16:21:30.000Z'), read)).toBe(90_000);
+  });
+
+  it('zero with no read yet, or a tick behind the read', () => {
+    expect(elapsedSince(new Date(read), undefined)).toBe(0);
+    expect(elapsedSince(new Date('2026-12-17T16:19:00.000Z'), read)).toBe(0);
   });
 });
