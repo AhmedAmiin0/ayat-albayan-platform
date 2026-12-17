@@ -9,7 +9,7 @@ import { TeacherAnswerService } from './teacher-answer.service';
 
 type In<K extends 'acceptRequest' | 'declineRequest'> = RouteInputOf<(typeof routes)[K]>;
 
-/** The teacher's «قبول» / «رفض» on a family request for her own lesson. */
+/** The teacher's accept / decline on a family request for her own lesson. */
 @ApiBearerAuth()
 @Controller()
 export class TeacherRequestsController {

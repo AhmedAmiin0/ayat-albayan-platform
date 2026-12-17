@@ -1,4 +1,4 @@
-import type { PortalLesson } from '@ab/shared';
+import type { PortalJoinTarget, PortalLesson } from '@ab/shared';
 import { isOpenLesson, type JoinState, type JoinWindow } from '@ab/schedule';
 
 // The join window as the screen's own clock reads it (moved from the web's student link and portal
@@ -49,3 +49,14 @@ export const isAhead = (lesson: PortalLesson, now: Date): boolean =>
 /** The home card's lesson: the first one still ahead (the API sends them by start). */
 export const nextLesson = (lessons: readonly PortalLesson[], now: Date): PortalLesson | null =>
   lessons.find((l) => isAhead(l, now)) ?? null;
+
+/** The lessons' own beat (PORTAL_REFRESH_MS); not imported from portal-api, which imports this. */
+const JOIN_TARGET_POLL_MS = 30_000;
+
+/**
+ * The join target's re-read: only an early window needs it to open by itself; an open one would
+ * mint a new signed classroom link on every read and spend the family's join rate limit.
+ */
+export const untilOpen = (query: {
+  state: { data?: Pick<PortalJoinTarget, 'state'> | undefined };
+}): number | false => (query.state.data?.state === 'early' ? JOIN_TARGET_POLL_MS : false);

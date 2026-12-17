@@ -45,6 +45,11 @@ export function useReportPage(reportId: string) {
   return useQuery(portal.reportPageByIdQuery(reportId));
 }
 
+/** The lesson's way in by lesson only; a 404 (not this login's lesson) leaves `data` empty. */
+export function useJoinTarget(lessonId: string) {
+  return useQuery({ ...portal.portalJoinTargetQuery(lessonId), subscribed: useScreenFocused() });
+}
+
 /** Every child's lessons at once (the week across children); empty lists while they load. */
 export function useChildrenLessons(students: readonly PortalStudent[]) {
   const subscribed = useScreenFocused();

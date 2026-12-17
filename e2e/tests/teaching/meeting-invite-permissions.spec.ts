@@ -39,6 +39,8 @@ test.describe('teacher meeting invitations by permission', () => {
   });
 
   test('a teacher holding it invites their student, who gets a meeting_invite card', async ({ request }) => {
+    // The outbox first ticks 30 s after boot, then every 5 s; the cards wait for it.
+    test.setTimeout(120_000);
     const t = await seedFlowTeacher(`mo${tag}`);
     const call = apiAs(request, t.token);
     const id = await idOf(await call('post', '/meetings', SCHEDULED()));

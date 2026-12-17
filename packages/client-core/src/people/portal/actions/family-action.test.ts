@@ -20,7 +20,9 @@ describe('a family lesson action (owner 2026-11-17)', () => {
     expect((await run({ kind: 'cancel', ...ids, reason: 'سفر' })).counts).toBe(true);
     expect(s.cancel).toHaveBeenCalledWith(expect.objectContaining({ reason: 'سفر' }));
     await run({ kind: 'request', ...ids, startsAt: '2026-11-18T14:30:00.000Z' });
-    expect(s.request).toHaveBeenCalledWith(expect.objectContaining({ startsAt: '2026-11-18T14:30:00.000Z' }));
+    expect(s.request).toHaveBeenCalledWith(
+      expect.objectContaining({ startsAt: '2026-11-18T14:30:00.000Z' }),
+    );
     await run({ kind: 'withdraw', ...ids });
     expect(s.withdraw).toHaveBeenCalled();
   });
@@ -42,7 +44,11 @@ describe('a family lesson action (owner 2026-11-17)', () => {
 describe('familyFailureText', () => {
   const words = {
     errors: {
-      proposal_pending: 'p', lesson_started: 's', no_request: 'n', date_in_past: 'd', group_lesson: 'g',
+      proposal_pending: 'p',
+      lesson_started: 's',
+      no_request: 'n',
+      date_in_past: 'd',
+      group_lesson: 'g',
       conflict: 'c',
     },
     failed: 'f',

@@ -35,9 +35,7 @@ export const clockParts = (p: CountdownParts): string =>
  * The card's clock: `now` while it runs, `opensIn` until the window opens, `startsIn` from the
  * window to the start; null for a cancelled or finished lesson.
  */
-export type LessonClock =
-  | { kind: 'now' }
-  | { kind: 'opensIn' | 'startsIn'; parts: CountdownParts };
+export type LessonClock = { kind: 'now' } | { kind: 'opensIn' | 'startsIn'; parts: CountdownParts };
 
 type ClockKind = 'opensIn' | 'startsIn';
 

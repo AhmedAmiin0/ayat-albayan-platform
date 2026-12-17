@@ -6,6 +6,7 @@ export {
   useChildPackage,
   useChildrenLessons,
   useChildReports,
+  useJoinTarget,
   useChildUnread,
   useReportPage,
 } from './use-child-reads';

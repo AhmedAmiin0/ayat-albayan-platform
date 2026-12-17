@@ -16,7 +16,7 @@ describe('a guardian who also studies (canvas Adult)', () => {
     expect(me.students.map((s) => s.id)).toEqual(['1', '2', '3']);
   });
 
-  it('names only a guardian\'s own row «أنا»', () => {
+  it("names only a guardian's own row «أنا»", () => {
     expect(isSelfChild('guardian', kid('1', true))).toBe(true);
     expect(isSelfChild('guardian', kid('1'))).toBe(false);
     expect(isSelfChild('student', kid('1', true))).toBe(false);

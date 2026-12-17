@@ -24,8 +24,9 @@ export const PROBE_JS = `(() => {
       do { byte = u[i++]; v += (byte & 0x7f) * 2 ** sh; sh += 7; } while (byte & 0x80);
       return v;
     };
-    const skip = { 0: () => varint(), 1: () => { i += 8; }, 2: () => { i += varint(); },
-      5: () => { i += 4; } };
+    // The length is read before it is added: i += varint() would add to the old index.
+    const skipBytes = () => { const n = varint(); i += n; };
+    const skip = { 0: () => varint(), 1: () => { i += 8; }, 2: skipBytes, 5: () => { i += 4; } };
     while (i < u.length) {
       const start = i;
       const key = varint();
