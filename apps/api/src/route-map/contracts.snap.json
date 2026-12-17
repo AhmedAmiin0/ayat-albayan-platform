@@ -73306,6 +73306,9 @@
     },
     "chat": {
      "type": "boolean"
+    },
+    "meet": {
+     "type": "boolean"
     }
    },
    "required": [
@@ -74827,6 +74830,9 @@
      ]
     },
     "chat": {
+     "type": "boolean"
+    },
+    "meet": {
      "type": "boolean"
     }
    },
@@ -82037,6 +82043,9 @@
     },
     "chat": {
      "type": "boolean"
+    },
+    "meet": {
+     "type": "boolean"
     }
    },
    "required": [
@@ -82460,6 +82469,9 @@
     },
     "chat": {
      "type": "boolean"
+    },
+    "meet": {
+     "type": "boolean"
     }
    },
    "required": [
@@ -82529,6 +82541,9 @@
      ]
     },
     "chat": {
+     "type": "boolean"
+    },
+    "meet": {
      "type": "boolean"
     }
    },
@@ -82803,6 +82818,9 @@
      ]
     },
     "chat": {
+     "type": "boolean"
+    },
+    "meet": {
      "type": "boolean"
     }
    },
