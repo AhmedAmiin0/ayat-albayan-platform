@@ -86,6 +86,7 @@
     "lessonScreen": {
       "resources": "مواد الحلقة",
       "resourcesEmpty": "لم يُضف المعلم/ة موادَّ لهذه الحلقة بعد.",
+      "previousResources": "مواد الحلقة السابقة",
       "resourceKinds": {
         "file": "ملف",
         "link": "رابط",

@@ -54,3 +54,10 @@ export function monthsOf<T>(
 /** The rows under their month (on `tz`), in the order they came (newest first). */
 export const historyMonths = (rows: readonly PortalHistoryRow[], tz: string): HistoryMonth[] =>
   monthsOf(rows, (row) => row.starts_at, tz);
+
+/**
+ * The last lesson the student attended, from the attended list's first page (newest first): its
+ * materials stay on the lesson screen once the lesson is over (docs/72 Part 7 item 7).
+ */
+export const lastHeldLessonId = (pages: readonly PortalHistory[] | undefined): string | null =>
+  pages?.[0]?.rows.find((row) => row.outcome === 'attended')?.lesson_id ?? null;

@@ -1,4 +1,5 @@
 import { Section, t } from '@ab/mobile-kit';
+import { LessonResources } from '@/lessons';
 import { ReportBody } from '@/report';
 import { LoadState } from '@/ui';
 import { LessonFiles } from '@/recordings/LessonFiles';
@@ -7,7 +8,10 @@ import type { LessonBodyProps } from './LessonBody.types';
 import { partTitle } from './lesson-body.helpers';
 import { useLessonBody } from './use-lesson-body';
 
-/** The lesson page's body: the recording(s), the report, then its files. */
+/**
+ * The lesson page's body: the recording(s), the report, its files, then what the teacher attached
+ * to it, which stays after the lesson ends (docs/72 Part 7 item 7).
+ */
 export function LessonBody({ view, studentId }: LessonBodyProps) {
   const { reportId, report, parts } = useLessonBody({ view });
   return (
@@ -24,6 +28,7 @@ export function LessonBody({ view, studentId }: LessonBodyProps) {
         <LoadState query={report}>{(data) => <ReportBody view={data} />}</LoadState>
       </Section>
       <LessonFiles studentId={studentId} reportId={reportId} files={view.files} />
+      <LessonResources studentId={studentId} lessonId={view.lesson_id} quiet />
     </>
   );
 }

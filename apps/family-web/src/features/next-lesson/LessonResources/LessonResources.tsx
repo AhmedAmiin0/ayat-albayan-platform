@@ -3,13 +3,17 @@ import { ResourceRow } from './ResourceRow';
 import type { Props } from './LessonResources.types';
 import { useLessonResources } from './use-lesson-resources';
 
-/** What the teacher attached to the next lesson: files, links and voice notes, newest first. */
-export function LessonResources({ studentId, lessonId }: Props) {
-  const { read, titleId } = useLessonResources({ studentId, lessonId });
+/**
+ * What the teacher attached to a lesson: files, links and voice notes, newest first. The last held
+ * lesson's stay after it ends, under their own title (docs/72 Part 7 item 7).
+ */
+export function LessonResources(props: Props) {
+  const { read, titleId, title, hidden } = useLessonResources(props);
+  if (hidden) return null;
   return (
     <Card asChild className="grid gap-3 p-4 sm:p-5">
       <section aria-labelledby={titleId}>
-        <SectionHeader title={t.portal.lessonScreen.resources} id={titleId} />
+        <SectionHeader title={title} id={titleId} />
         <QueryState query={read} rows={2}>
           {({ items }) =>
             items.length === 0 ? (

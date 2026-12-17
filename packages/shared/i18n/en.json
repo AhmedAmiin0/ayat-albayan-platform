@@ -86,6 +86,7 @@
     "lessonScreen": {
       "resources": "Lesson materials",
       "resourcesEmpty": "The teacher has not added materials to this lesson yet.",
+      "previousResources": "Materials of the previous lesson",
       "resourceKinds": {
         "file": "File",
         "link": "Link",
