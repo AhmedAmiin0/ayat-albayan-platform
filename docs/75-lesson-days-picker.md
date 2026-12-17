@@ -10,7 +10,7 @@ already lets a change start before the course's first booked day, so that fix is
 | A tap on a picked weekday moves that pick; picks 7+ days apart drop; no message | web change days: `togglePick` (`day-times.ts`), `ChangePicker.tsx` | Day toggles stop at the plan's count and say why; nothing is replaced |
 | Dated slots, not weekdays; only the earliest date counts; grid columns use the viewer's day, picks the family's | `ChangePicker` grid (`use-slot-grid.ts`), web `LessonRowFields`, mobile `LessonTimesStep` | Weekday rows in the course zone, the teacher's and viewer's clocks beside each time; the start date is one field |
 | Busy marks cover one week; a clash in week 3 shows only at review | `slots.service.ts` (14-day cap), `ChangeReview.tsx` | The weekly read covers the whole course: each time is free every week or busy on named dates, before the pick |
-| Times typed on a native input or dial, any minute; one bad or half-filled row clears every pick and greys Next with no reason | `LessonRowFields.tsx`, `TimePickerField.tsx`, `row-state.ts`, `lesson-rows-view.ts` | Times are chips from the server's grid; each day keeps its own time; Next names what is missing |
+| Times typed on a native input or dial, any minute; one bad or half-filled web row clears every pick and greys Next with no reason; mobile Next stays on over a busy time | `LessonRowFields.tsx`, `TimePickerField.tsx`, `row-state.ts`, `lesson-rows-view.ts` | Times are chips from the server's grid; each day keeps its own time; Next names what is missing |
 | 48 half-hour buttons a day, about 330 in the 460 px drawer; a busy slot grows a line and misaligns rows | `SlotGrid`, `SlotDay.tsx`, `LessonDrawer.tsx` | No dated grid; times grouped by part of the day, one group open |
 | Admin days a week ignored (1 row, up to 7); admin packages run past lesson N | `use-lesson-rows.ts`, `booking.plan.ts` | The plan's count by default (call 4); a count-based end (call 2) |
 | The change grid reads the course's own unlinked lessons as busy | `busy.repo.ts` `courseLessonIds` | Both reads skip the course through `course_rules_of`, as the change check does |
@@ -56,7 +56,7 @@ Sunday        morning  [afternoon]  evening  night
 | Routes | In `bookingRoutesAt`, beside `slots`: `/booking/weekly-slots` (`booking.write`) and `/sales/booking/weekly-slots` (`self.sales`: her students; any with `sales.renew_any`) |
 | Request | `weeklySlotsQuerySchema` in `packages/shared/src/schedule/booking/weekly-slots.schemas.ts`: `teacherId`, `durationMin`, `studentIds?`, `excludeCourse?`, `stepMin?` (as `GET slots`), `tz` (`timeZone`: the course zone), `from` (local date of the first lesson), `weeks` (1–28) |
 | Response | `weeklySlotsResponseSchema`: `server_now`, `from` (never before today in `tz`), `to`, `teacher_tz`, `step_min`, `days: [{ weekday 0–6, times: [{ time 'HH:MM', busy: [{ date, kinds }] }] }]`; `busy: []` = free every week; types by `z.infer` |
-| Errors | 400 `validation_failed`, `range_too_large` (over 28 weeks); 404 `teacher_not_found`; the sales scope codes of `GET slots` |
+| Errors | 400 `validation_failed` (also `weeks` over 28); 404 `teacher_not_found`; the sales scope codes of `GET slots` |
 | Client | Asks `weeks` = min(N, 28), the longest the course runs at one day a week (a change sends `lessonsTotal`); counts busy dates only up to the current picks' last lesson (`courseDates`), so adding a day needs no new read |
 
 `WeeklySlotsService` (beside `SlotsService`) decides «now» and today on the server clock:
@@ -75,7 +75,7 @@ Sunday        morning  [afternoon]  evening  night
 | `packages/web-kit/src/schedule/WeekdayTimePicker/` | `DayToggles/`, `DayTimeRow/`, `LessonDates/` on kit `Checkbox`, `SegmentedControl`, `RadioChips` |
 | `packages/mobile-kit/src/ui/form/picker/WeekdayTimePicker/` | The same split plus a `.style.ts` (tokens); `DayToggles` on `PillButton` (checkbox role); `DayTimeRow` opens a kit `Sheet` with a `LazyList`; JS only |
 | Showcase (both kits) | Empty, one day, count reached, locked day, free every week, busy later, busy this week, sales blocked, admin overridable, loading, error, long Arabic, English LTR; RTL/LTR × light/dark, reduced motion, 44 px, roles and names |
-| Start date (screen, not kit) | Web `Input type=date`, mobile `DatePickerField`; min = server today in the course zone; no max |
+| Start date (screen, not kit) | Web `Input type=date`, mobile `DatePickerField`; min = server today in the course zone (a renewal: `courseOpensOn`; until call 1 lands, never before the subscription's start); no max |
 
 | Flow (old picker → new) | staff-web | staff-mobile |
 |---|---|---|
@@ -113,7 +113,7 @@ Sunday        morning  [afternoon]  evening  night
 | Level | Cases |
 |---|---|
 | Unit, `week-plan.ts` | A toggle past the count is refused and replaces nothing; the count lowers to 1; `setDayTime` keeps the other days; weekday and part of day in the course zone (Riyadh, Cairo, a DST zone, a :45 zone); busy dates only up to the course end; `courseDates` ends on `courseEndsOn`'s day; `openPart` fallbacks. Mutation: `week-plan.ts` joins `mutate` in `packages/schedule/stryker.config.json` |
-| API | Free every week; busy dates from a teacher lesson, a student lesson, time off; `excludeCourse` with an unlinked rule; `from` raised to server today; passed starts dropped; a DST week; always-available on and off; 29 weeks → 400; the sales scope; one context load |
+| API | Free every week; busy dates from a teacher lesson, a student lesson, time off; `excludeCourse` with an unlinked rule; `from` raised to server today; passed starts dropped; a DST week; always-available on and off; 29 weeks → 400 `validation_failed`; the sales scope; one context load |
 | Kits | Every showcase state renders (axe on web, jest-expo + RNTL on mobile); 44 px; arrow keys in a chip group; a refused toggle announced; sales busy chips disabled with the reason, admin ones selectable |
 | e2e (CI) | A sales course with a time busy in week 3: the badge shows, she picks another and books; the admin changes days over a busy time with an override reason; a renewal on the same days |
 
