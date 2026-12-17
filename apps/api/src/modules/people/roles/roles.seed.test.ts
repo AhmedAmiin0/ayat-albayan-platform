@@ -4,8 +4,7 @@ import { defaultGrantsOf, isGrantable } from '@ab/catalog';
 import { describe, expect, it } from 'vitest';
 import { MIGRATIONS_DIR as MIGRATIONS } from '@/common/db/repo-paths.test-util';
 import { byHand } from './roles.by-hand.test-util';
-// The migrations seed the system roles' grants by hand; this keeps them equal to the catalog
-// (packages/shared defaultGrantsOf), which the parity test proves equal to the old @Roles table.
+// Check the grants seeded by hand against the catalog for each system role.
 const SQL = readFileSync(join(MIGRATIONS, '20261005000220_roles_permissions.sql'), 'utf8');
 // Keys added later by an idempotent insert: select r.id, '<key>' from public.roles r where ... r.key in ('admin', 'teacher')
 const LATER = [
