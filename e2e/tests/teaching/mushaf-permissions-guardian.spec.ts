@@ -48,6 +48,7 @@ test.describe('the guardian watches only', () => {
     const { page: guardian, grant } = await openGuardian(browser, family);
     expect(grant).toEqual({ role: 'guardian', canPublishData: false });
     await expectConnected(teacher, 2);
+    await expectConnected(guardian, 2);
     await shareMushaf(teacher, [guardian]);
     const G = mushaf(guardian);
     const T = mushaf(teacher);

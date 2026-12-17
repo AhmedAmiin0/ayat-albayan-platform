@@ -34,6 +34,9 @@ test.describe('the share button: admin switch and Meet lessons', () => {
 
     // The same room with the switch on: the button is there, so its absence above was the switch.
     await setMushafEnabled(true);
+    // GET /settings/public is served with max-age=60; a reload alone reads the cached answer.
+    const cdp = await teacher.context().newCDPSession(teacher);
+    await cdp.send('Network.clearBrowserCache');
     await teacher.reload();
     await expectConnected(teacher, 2);
     await expect(mushaf(teacher).share).toBeVisible();

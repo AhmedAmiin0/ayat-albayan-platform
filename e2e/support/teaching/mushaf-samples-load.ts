@@ -1,6 +1,6 @@
 import { firstPageOfSurah } from '@ab/shared';
 import type { Browser, Page } from '@playwright/test';
-import { expect } from '../core/fixtures';
+import { ar, expect } from '../core/fixtures';
 import { expectConnected } from './classroom-live';
 import { mushaf, SEL, stagePage } from './mushaf';
 import { throttle4g } from './mushaf-net';
@@ -21,6 +21,9 @@ export async function coldFirstPage(
 ): Promise<number[]> {
   const share = mushaf(input.teacher).share;
   const out: number[] = [];
+  // Each cold run starts in a room of two: the teacher waits alone first.
+  const alone = input.teacher.getByText(ar.classroom.waiting);
+  await expect(alone).toBeVisible({ timeout: 45_000 });
   for (let i = 0; i < input.runs; i += 1) {
     const student = await openStudent(browser, { link: input.link, name: `طالبة ${i + 1}` });
     await throttle4g(student);
@@ -31,7 +34,11 @@ export async function coldFirstPage(
     out.push((await pageArrival(student, pageNo, { since, timeout: 20_000 })) - since);
     await share.click();
     await expect(share).toHaveAttribute('aria-pressed', 'false');
+    // livekit-client sends Leave only on beforeunload/pagehide; a bare context close leaves the
+    // student in the room until its timeout and the next run would count three.
+    await student.close({ runBeforeUnload: true });
     await closeAll([student]);
+    await expect(alone).toBeVisible({ timeout: 45_000 });
   }
   return out;
 }
