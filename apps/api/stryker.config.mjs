@@ -9,6 +9,8 @@ export default {
   mutate: [`${UNIT}/word-marks.rules.ts`, `${UNIT}/word-marks.service.ts`],
   plugins: ['@stryker-mutator/vitest-runner'],
   coverageAnalysis: 'perTest',
+  // The related API tests boot Nest test apps; a cold CI runner needs more than the 5 min default.
+  dryRunTimeoutMinutes: 15,
   reporters: ['clear-text', 'progress'],
   thresholds: { high: 90, low: 80, break: 80 },
   tempDirName: 'stryker-tmp',
