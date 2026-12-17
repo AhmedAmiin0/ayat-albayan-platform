@@ -72,13 +72,21 @@ describe('the items of a saved media page', () => {
     const named = messageAt('m1', 5, { attachment_name: '+201001234567.jpg' });
     const wa = messageAt('m3', 6, {
       kind: 'text',
-      body: 'https://wa.me/201001234567 https://x.io',
+      body: 'https://wa.me/201001234567 https://x.io https://pay.example/?phone=966501234567',
     });
     const masked = { ...ctx, masked: true };
     const [photo] = itemsOf([message(named)], masked);
     const links = itemsOf([message(wa)], { ...masked, tab: 'links' });
     expect(photo?.title).toBe('•••.jpg');
     expect(links.map((i) => i.url)).toEqual(['https://x.io']);
+  });
+
+  it('a teacher keeps a meeting link and every link resource the teacher wrote', () => {
+    const zoom = 'https://zoom.us/j/81234567890';
+    const own = resourceAt('r3', 7, { kind: 'link', url: 'https://wa.me/201001234567' });
+    const chat = messageAt('m4', 8, { kind: 'text', body: `${zoom} https://x.io/u/01001234567` });
+    const items = itemsOf([resource(own), message(chat)], { ...ctx, masked: true, tab: 'links' });
+    expect(items.map((i) => i.url)).toEqual([own.url, zoom]);
   });
 
   it('a message sent outside any lesson has none', () => {

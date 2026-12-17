@@ -6,8 +6,9 @@ import type { ChannelCardWords } from '../card-lines.types';
 const words: ChannelCardWords = {
   ...{ rescheduleRequest: 'طلب', proposed: 'مقترح {time}', rescheduleAccepted: 'قبل' },
   ...{ rescheduleDeclined: 'رفض', newTime: 'جديد {time}', keptTime: 'كما هو {time}' },
-  ...{ lessonStarted: 'بدأت', endsAt: 'تنتهي {time}', lessonEnded: 'انتهت · {n} دقيقة' },
-  ...{ lessonResource: 'مورد', meetingInvite: 'دعوة', meetingAt: 'الموعد {time}', now: 'الآن' },
+  ...{ lessonStarted: 'بدأت', endsAt: 'تنتهي {time}' },
+  lessonEnded: { one: 'دقيقة واحدة', two: 'دقيقتان', few: '{n} دقائق', other: '{n} دقيقة' },
+  ...{ lessonResource: 'مادة', meetingInvite: 'دعوة', meetingAt: 'الموعد {time}', now: 'الآن' },
   resourceKinds: { file: 'ملف', link: 'رابط', voice: 'صوت' },
 };
 const ID = 'b1000000-0000-4000-8000-000000000001';
@@ -47,7 +48,23 @@ describe('a chat card in the viewer words and zone', () => {
     const started = lines({ type: 'lesson_started', lesson_id: ID, ends_at: AT });
     const ended = lines({ type: 'lesson_ended', lesson_id: ID, minutes: 45 });
     expect([started.title, started.detail]).toEqual(['بدأت', 'تنتهي [18:00]']);
-    expect([ended.title, ended.detail, ended.icon]).toEqual(['انتهت · 45 دقيقة', null, 'stop']);
+    expect([ended.title, ended.detail, ended.icon]).toEqual(['45 دقيقة', null, 'stop']);
+  });
+
+  it('an end counts its minutes with the Arabic count forms (3–10 take the few form)', () => {
+    const of = (minutes: number) => lines({ type: 'lesson_ended', lesson_id: ID, minutes }).title;
+    expect([of(1), of(2), of(3), of(10), of(11)]).toEqual([
+      'دقيقة واحدة',
+      'دقيقتان',
+      '3 دقائق',
+      '10 دقائق',
+      '11 دقيقة',
+    ]);
+  });
+
+  it('a resource opens (its file or link)', () => {
+    const card = { type: 'lesson_resource', resource_id: ID, lesson_id: ID, kind: 'link' } as const;
+    expect([lines(card).opens, lines(card).decides]).toEqual([true, false]);
   });
 
   it('a resource shows its kind glyph and word', () => {

@@ -1,4 +1,4 @@
-import type { ChannelMediaGrouping, ChannelMediaTab } from '@ab/shared';
+import type { ChannelMediaCursor, ChannelMediaGrouping, ChannelMediaTab } from '@ab/shared';
 
 /** The columns a media tab reads of channel_messages (never a profile id). */
 export interface MediaMessageRow {
@@ -13,7 +13,7 @@ export interface MediaMessageRow {
   attachment_duration_ms: number | null;
 }
 
-/** A lesson_resources row of one of the student's lessons, with the lesson's start. */
+/** A lesson_resources row of one of the student's lessons. */
 export interface MediaResourceRow {
   id: string;
   lesson_id: string;
@@ -25,12 +25,16 @@ export interface MediaResourceRow {
   size_bytes: number | null;
   duration_ms: number | null;
   created_at: string;
-  lesson: { starts_at: string };
 }
 
 export interface LessonRef {
   id: string;
   starts_at: string;
+}
+
+/** A lesson with its end, to tell which of its messages it holds. */
+export interface LessonSpan extends LessonRef {
+  ends_at: string;
 }
 
 /** One row of either source, newest first in a page. */
@@ -43,7 +47,7 @@ export interface ItemContext {
   tab: ChannelMediaTab;
   /** Signed GETs by stored path: the chat's files and the resources' files. */
   urls: ReadonlyMap<string, string>;
-  /** A message's lesson: the latest lesson whose window had opened when it was sent. */
+  /** A message's lesson: the lesson whose messages window held its sending; null for none. */
   lessonOf: (at: string) => LessonRef | null;
   /** A teacher reads: no phone-like run in a title, no link that holds one. */
   masked: boolean;
@@ -55,10 +59,20 @@ export interface GroupContext {
   lessons: ReadonlyMap<string, LessonRef>;
 }
 
-/** One page's read: the tab, its cursor and size, for one channel and student. */
+/**
+ * One page's read: its cursor and size, for one channel and student; `teacherId` when a teacher
+ * reads, who sees only her own lessons' resources.
+ */
 export interface MediaRead {
   channelId: string;
   studentId: string;
-  before: string | undefined;
+  teacherId: string | undefined;
+  before: ChannelMediaCursor | undefined;
+  limit: number;
+}
+
+/** The lessons a page's messages may fall in: up to `upTo`, a teacher's own only. */
+export interface LessonsRead extends Pick<MediaRead, 'studentId' | 'teacherId'> {
+  upTo: string;
   limit: number;
 }

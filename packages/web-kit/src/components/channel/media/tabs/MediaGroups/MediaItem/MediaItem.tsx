@@ -1,7 +1,8 @@
-import { MEDIA_BODIES } from './media-item.helpers';
+import { MEDIA_BODIES } from './media-bodies';
 import type { MediaItemProps } from './MediaItem.types';
 
-/** One saved item: a photo thumbnail, a file or link row, or a voice note with its player. */
-export function MediaItem({ item }: MediaItemProps) {
-  return MEDIA_BODIES[item.tab](item);
+/** One saved item, drawn the way its tab shows it. */
+export function MediaItem(p: MediaItemProps) {
+  const Body = MEDIA_BODIES[p.item.tab];
+  return <Body {...p} />;
 }

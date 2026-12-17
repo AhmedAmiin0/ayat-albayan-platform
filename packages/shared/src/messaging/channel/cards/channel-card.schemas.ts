@@ -23,6 +23,9 @@ export type LessonResourceKind = z.infer<typeof lessonResourceKindSchema>;
 const card = <T extends ChannelCardType, S extends z.ZodRawShape>(type: T, shape: S) =>
   z.strictObject({ type: z.literal(type), ...shape });
 
+/** The lesson's start when its room ran: a lesson moved and run again gets its own cards. */
+const run = { starts_at: instant.optional() };
+
 export const channelCardSchema = z.discriminatedUnion('type', [
   card('reschedule_request', {
     request_id: z.uuid(),
@@ -35,8 +38,8 @@ export const channelCardSchema = z.discriminatedUnion('type', [
     accepted: z.boolean(),
     starts_at: instant,
   }),
-  card('lesson_started', { lesson_id: z.uuid(), ends_at: instant }),
-  card('lesson_ended', { lesson_id: z.uuid(), minutes: z.int().min(0) }),
+  card('lesson_started', { lesson_id: z.uuid(), ...run, ends_at: instant }),
+  card('lesson_ended', { lesson_id: z.uuid(), ...run, minutes: z.int().min(0) }),
   card('lesson_resource', {
     resource_id: z.uuid(),
     lesson_id: z.uuid(),

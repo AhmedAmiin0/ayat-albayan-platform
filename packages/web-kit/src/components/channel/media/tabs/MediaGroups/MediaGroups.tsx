@@ -15,7 +15,7 @@ export function MediaGroups(p: MediaGroupsProps) {
           <ul className={cn('grid gap-1', p.tab === 'photos' && 'grid-cols-3 gap-1.5')}>
             {group.items.map((item) => (
               <li key={item.id}>
-                <MediaItem item={item} />
+                <MediaItem item={item} onStale={p.onStale} />
               </li>
             ))}
           </ul>

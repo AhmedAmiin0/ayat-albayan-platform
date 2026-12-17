@@ -1,1 +1,0 @@
-export { LessonWayIn } from './LessonWayIn';

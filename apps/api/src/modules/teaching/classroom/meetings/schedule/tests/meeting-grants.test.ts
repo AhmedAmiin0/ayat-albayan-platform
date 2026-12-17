@@ -42,6 +42,24 @@ describe('assertMayCreateMeeting', () => {
     expect(refusal(() => assertMayCreateMeeting(t, SCHEDULED))).toBe('allowed');
   });
 
+  it('a role holding only meetings.instant: an instant meeting, never a scheduled one', () => {
+    const instantOnly: AuthUser = { ...ASSISTANT, permissions: ['meetings.instant'] };
+    expect(refusal(() => assertMayCreateMeeting(instantOnly, {}))).toBe('allowed');
+    expect(refusal(() => assertMayCreateMeeting(instantOnly, SCHEDULED))).toMatchObject({
+      status: 403,
+      permission: 'meetings.write',
+    });
+    const teacher = { ...TEACHER, permissions: ['meetings.instant'] } satisfies AuthUser;
+    expect(refusal(() => assertMayCreateMeeting(teacher, SCHEDULED))).toMatchObject({
+      permission: 'meetings.write',
+    });
+  });
+
+  it('a role holding meetings.write (the assistant) keeps instant meetings without the key', () => {
+    expect(refusal(() => assertMayCreateMeeting(ASSISTANT, {}))).toBe('allowed');
+    expect(refusal(() => assertMayCreateMeeting(ASSISTANT, SCHEDULED))).toBe('allowed');
+  });
+
   it('checks the invitees it is created with', () => {
     const t = without(TEACHER, 'meetings.invite_students');
     const body = { ...SCHEDULED, invitees: [{ kind: 'student' as const, studentId: 'x' }] };

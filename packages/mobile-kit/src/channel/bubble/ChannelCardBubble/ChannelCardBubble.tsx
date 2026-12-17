@@ -3,8 +3,9 @@ import { IconLine } from '../../../chat-ui/icons/icon-line';
 import { type, useTheme } from '../../../theme';
 import { AppText } from '../../../ui/primitives/AppText';
 import { Button } from '../../../ui/primitives/Button';
+import { RequestAnswer } from '../RequestAnswer';
 import { CARD_STYLE as S } from './channel-card-bubble.helpers';
-import type { ChannelCardBubbleProps } from '@ab/client-core';
+import type { ChannelCardBubbleProps } from './ChannelCardBubble.types';
 import { useChannelCardBubble } from './use-channel-card-bubble';
 
 /**
@@ -33,21 +34,7 @@ export function ChannelCardBubble(p: ChannelCardBubbleProps) {
         </View>
         <AppText style={{ color: color.ink3, fontSize: type.size.xs }}>{p.time}</AppText>
       </View>
-      {answers ? (
-        <View style={S.actions}>
-          <View style={S.action}>
-            <Button label={words.accept} onPress={() => p.onAccept?.()} disabled={p.pending} />
-          </View>
-          <View style={S.action}>
-            <Button
-              label={words.decline}
-              variant="secondary"
-              onPress={() => p.onDecline?.()}
-              disabled={p.pending}
-            />
-          </View>
-        </View>
-      ) : null}
+      {answers ? <RequestAnswer {...answers} pending={p.pending} /> : null}
       {opens ? (
         <Button label={words.open} variant="secondary" onPress={() => p.onOpen?.()} />
       ) : null}

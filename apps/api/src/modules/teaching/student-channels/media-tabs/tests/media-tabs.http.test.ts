@@ -4,6 +4,7 @@ import { at, LESSON, messageAt, resourceAt } from './media.builder';
 import { mediaApp } from './media-tabs.fakes';
 
 type App = Awaited<ReturnType<typeof mediaApp>>;
+const T1 = 't1';
 const TEACHER = `/teachers/me/channels/${ST}/media`;
 const PORTAL = `/portal/students/${ST}/channel/media`;
 
@@ -27,33 +28,51 @@ describe('GET …/media: a chat saved media over HTTP', () => {
     expect(body.groups.map((g: { key: string }) => g.key)).toEqual(['d:2026-12-16']);
     expect(body.groups[0].items.map((i: { id: string }) => i.id)).toEqual(['m3', 'm2']);
     expect(body.groups[0].items[0].url).toBe('https://storage.test/get/c1/m3.jpg');
-    expect([body.next_before, typeof body.server_now]).toEqual([at(20), 'string']);
-    const read = { channelId: CH, studentId: ST, before: undefined, limit: 2 };
+    expect([body.next_before, typeof body.server_now]).toEqual([`${at(20)}~m2`, 'string']);
+    const read = { channelId: CH, studentId: ST, teacherId: T1, before: undefined, limit: 2 };
     expect(t.repo.messages).toHaveBeenCalledWith(read, expect.objectContaining({ kind: 'photo' }));
     expect(t.repo.resources).not.toHaveBeenCalled();
   });
 
   it('the family reads its files by lesson: a chat PDF and a lesson resource', async () => {
     t.repo.messages.mockResolvedValueOnce([messageAt('m1', 10, { kind: 'pdf' })]);
+    t.repo.resourceLessons.mockResolvedValueOnce([{ id: LESSON, starts_at: at(0) }]);
     t.repo.resources.mockResolvedValueOnce([resourceAt('r1', 20)]);
-    t.repo.lessons.mockResolvedValueOnce([{ id: LESSON, starts_at: at(0) }]);
+    t.repo.lessons.mockResolvedValueOnce([{ id: LESSON, starts_at: at(0), ends_at: at(45) }]);
     const res = await t.call('GET', `${PORTAL}?tab=files&group=by_lesson`, 'guardian');
     expect(res.statusCode).toBe(200);
     const [group] = res.json().groups;
     expect([group.key, group.lesson.id]).toEqual([`l:${LESSON}`, LESSON]);
     expect(group.items.map((i: { id: string }) => i.id)).toEqual(['r1', 'm1']);
-    expect(t.repo.resources).toHaveBeenCalledWith(
-      expect.objectContaining({ studentId: ST }),
-      'file',
+    expect(t.repo.resourceLessons).toHaveBeenCalledWith(
+      expect.objectContaining({ studentId: ST, teacherId: undefined }),
+    );
+    expect(t.repo.resources).toHaveBeenCalledWith(expect.objectContaining({ studentId: ST }), {
+      kind: 'file',
+      lessonIds: [LESSON],
+    });
+  });
+
+  it("a teacher's resources and lesson spans keep her own lessons only", async () => {
+    t.repo.messages.mockResolvedValueOnce([messageAt('m1', 10, { kind: 'pdf' })]);
+    await t.call('GET', `${TEACHER}?tab=links`, 'teacher');
+    expect(t.repo.resourceLessons).toHaveBeenCalledWith(
+      expect.objectContaining({ studentId: ST, teacherId: T1 }),
+    );
+    expect(t.repo.lessons).toHaveBeenCalledWith(
+      expect.objectContaining({ studentId: ST, teacherId: T1 }),
     );
   });
 
-  it('the cursor is passed on; a bad tab or zone is 400', async () => {
-    await t.call('GET', `${TEACHER}?tab=voices&before=${encodeURIComponent(at(5))}`, 'teacher');
+  it('the cursor (instant and id) is passed on; a bad tab, zone or cursor is 400', async () => {
+    const before = encodeURIComponent(`${at(5)}~${LESSON}`);
+    await t.call('GET', `${TEACHER}?tab=voices&before=${before}`, 'teacher');
     expect(t.repo.messages).toHaveBeenCalledWith(
-      expect.objectContaining({ before: at(5) }),
+      expect.objectContaining({ before: { at: at(5), id: LESSON } }),
       expect.objectContaining({ kind: 'voice' }),
     );
+    const bare = `${TEACHER}?tab=voices&before=${encodeURIComponent(at(5))}`;
+    expect((await t.call('GET', bare, 'teacher')).statusCode).toBe(400);
     expect((await t.call('GET', `${TEACHER}?tab=videos`, 'teacher')).statusCode).toBe(400);
     expect((await t.call('GET', `${TEACHER}?tab=links&tz=Mars`, 'teacher')).statusCode).toBe(400);
   });

@@ -29,7 +29,13 @@ export {
   type CountdownParts,
   type LessonClock,
 } from './countdown';
-export { historyMonths, historyRows, monthsOf, type HistoryMonth } from './history';
+export {
+  historyMonths,
+  historyRows,
+  lastHeldLessonId,
+  monthsOf,
+  type HistoryMonth,
+} from './history';
 export {
   packageSummary,
   paymentInstructions,
@@ -58,3 +64,4 @@ export * from './actions';
 export * from './app';
 export * from './profile';
 export * from './lesson-screen';
+export * from './card-open';

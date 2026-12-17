@@ -1,3 +1,4 @@
+import { counted } from '@ab/core';
 import type { ChannelCard, ChannelCardType } from '@ab/shared';
 import type {
   ChannelCardContext,
@@ -28,14 +29,14 @@ const LINES: ChannelCardLinesFns = {
     ...plain,
   }),
   lesson_ended: (card, { words }) => ({
-    ...{ title: fill(words.lessonEnded, String(card.minutes)), detail: null },
+    ...{ title: counted(words.lessonEnded, card.minutes), detail: null },
     ...{ icon: 'stop', tone: 'neutral' },
     ...plain,
   }),
   lesson_resource: (card, { words }) => ({
     ...{ title: words.lessonResource, detail: words.resourceKinds[card.kind] },
     ...{ icon: card.kind === 'file' ? 'file' : card.kind, tone: 'brand' },
-    ...plain,
+    ...{ decides: false, opens: true },
   }),
   meeting_invite: (card, { words, timeText }) => ({
     title: words.meetingInvite,

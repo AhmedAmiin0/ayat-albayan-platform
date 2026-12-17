@@ -431,7 +431,7 @@ POST /lessons/instant access=lessons.write guards=- code=- InstantController.cre
 POST /livekit/webhook access=public guards=- code=200 LivekitWebhookController.receive
 POST /me/avatar/upload-url access=signed-in guards=- code=- AccountController.avatarUploadUrl
 POST /me/notifications/read access=notifications.push guards=- code=204 NotificationsController.read
-POST /meetings access=meetings.write guards=- code=- InternalMeetingsController.create
+POST /meetings access=meetings.write|meetings.instant guards=- code=- InternalMeetingsController.create
 POST /meetings/:id/cancel access=meetings.write guards=- code=204 MeetingInvitesController.cancel
 POST /meetings/:id/end access=meetings.write guards=- code=204 InternalMeetingsController.end
 POST /meetings/:id/invitees access=meetings.write guards=- code=200 MeetingInvitesController.add
@@ -470,6 +470,7 @@ POST /portal/students/:id/lessons/:lessonId/join access=self.portal guards=- cod
 POST /portal/students/:id/lessons/:lessonId/request access=self.portal guards=- code=200 PortalLessonActionsController.request
 POST /portal/students/:id/lessons/:lessonId/room-link access=self.portal guards=- code=200 PortalController.roomLink
 POST /portal/students/:id/lessons/:lessonId/withdraw access=self.portal guards=- code=200 PortalLessonActionsController.withdraw
+POST /portal/students/:id/meetings/:meetingId/join access=self.portal guards=- code=200 PortalMeetingsController.join
 POST /portal/students/:id/recordings/:recordingId/url access=self.portal guards=- code=200 PortalRecordsController.recordingUrl
 POST /portal/students/:id/reports/:reportId/url access=self.portal guards=- code=200 PortalRecordsController.reportUrl
 POST /pricing/list-pdf access=pricing.read guards=- code=201 PricingController.listPdf

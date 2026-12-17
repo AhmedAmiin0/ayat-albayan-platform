@@ -1,5 +1,6 @@
 import { channelLinksOf, type ChannelMediaItem } from '@ab/shared';
-import { hasPhone, maskPhones } from '@/modules/teaching/student-channels/views/phone-mask';
+import { linkHoldsPhone } from '@/modules/teaching/student-channels/views/phone-link';
+import { maskPhones } from '@/modules/teaching/student-channels/views/phone-mask';
 import type {
   ItemContext,
   MediaEntry,
@@ -28,8 +29,11 @@ function fileOf(row: MediaMessageRow, ctx: ItemContext): Item[] {
   ];
 }
 
-/** A link that holds a phone is never shown to a teacher: masking it would break it anyway. */
-const shownLink = (ctx: ItemContext) => (url: string) => !(ctx.masked && hasPhone(url));
+/**
+ * A chat link that holds a phone (linkHoldsPhone) is never shown to a teacher: masking it would
+ * break it anyway. A meeting link with a long id is no phone and stays.
+ */
+const shownLink = (ctx: ItemContext) => (url: string) => !(ctx.masked && linkHoldsPhone(url));
 
 function linksOf(row: MediaMessageRow, ctx: ItemContext): Item[] {
   const lessonId = ctx.lessonOf(row.created_at)?.id ?? null;
@@ -46,7 +50,11 @@ function linksOf(row: MediaMessageRow, ctx: ItemContext): Item[] {
 const messageItems = (row: MediaMessageRow, ctx: ItemContext): Item[] =>
   ctx.tab === 'links' ? linksOf(row, ctx) : fileOf(row, ctx);
 
-/** A link resource is its address; a file or a voice note is signed from its stored path. */
+/**
+ * A link resource is its address; a file or a voice note is signed from its stored path. The
+ * lesson's teacher wrote the address (a teacher reads only her own lessons' resources), so it is
+ * never masked or left out; only its title loses phone-like runs, as every title does.
+ */
 function resourceItems(row: MediaResourceRow, ctx: ItemContext): Item[] {
   const url = row.kind === 'link' ? row.url : signed(ctx, row.storage_path);
   const item: Item = {
@@ -54,7 +62,7 @@ function resourceItems(row: MediaResourceRow, ctx: ItemContext): Item[] {
     ...{ mime: row.mime, size_bytes: row.size_bytes, duration_ms: row.duration_ms },
     ...{ created_at: row.created_at, lesson_id: row.lesson_id },
   };
-  return url !== null && !shownLink(ctx)(url) ? [] : [item];
+  return [item];
 }
 
 /** The page's items in its order; never a storage path, a profile id or (for a teacher) a phone. */

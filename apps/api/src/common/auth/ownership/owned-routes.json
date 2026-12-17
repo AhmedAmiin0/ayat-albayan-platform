@@ -146,6 +146,7 @@
   "POST /portal/students/:id/lessons/:lessonId/request": "apps/api/src/modules/people/portal/portal.foreign-id.http.test.ts",
   "POST /portal/students/:id/lessons/:lessonId/room-link": "apps/api/src/modules/people/portal/portal.room-link.http.test.ts",
   "POST /portal/students/:id/lessons/:lessonId/withdraw": "apps/api/src/modules/people/portal/portal.foreign-id.http.test.ts",
+  "POST /portal/students/:id/meetings/:meetingId/join": "apps/api/src/modules/people/portal/meetings/tests/portal-meetings.foreign-id.http.test.ts",
   "POST /portal/students/:id/recordings/:recordingId/url": "apps/api/src/modules/people/portal/portal.foreign-id.http.test.ts",
   "POST /portal/students/:id/reports/:reportId/url": "apps/api/src/modules/people/portal/portal.scope.http.test.ts",
   "POST /public/short-links/:code/open": "apps/api/src/modules/platform/short-links-admin/gate/gate.foreign-id.http.test.ts",

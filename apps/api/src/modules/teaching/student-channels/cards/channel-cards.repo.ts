@@ -1,7 +1,10 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
-import { maybe, pgError } from '@/common/db/errors';
+import { maybe, pgError, uniqueViolationOn } from '@/common/db/errors';
 import type { CardMatch, NewChannelCard, StudentInvitee } from './channel-cards.types';
+
+/** One card per chat and subject (migration 20261218000360). */
+const CARD_ONCE = 'channel_messages_card_once_idx';
 
 /** The lesson's student channels and the card inserts (service role). */
 @Injectable()
@@ -55,9 +58,13 @@ export class ChannelCardsRepo {
     return { student_id: studentId, meeting_id, starts_at };
   }
 
+  /**
+   * A refusal by the one-card index means another delivery of the same event posted these
+   * cards in the same moment (it reads the same channels), so they are already there.
+   */
   async insert(rows: readonly NewChannelCard[]): Promise<void> {
     if (rows.length === 0) return;
     const { error } = await this.db.from('channel_messages').insert([...rows]);
-    if (error) throw pgError(error);
+    if (error && !uniqueViolationOn(error, CARD_ONCE)) throw pgError(error);
   }
 }

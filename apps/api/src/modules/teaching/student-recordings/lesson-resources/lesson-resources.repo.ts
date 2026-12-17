@@ -2,10 +2,15 @@ import type { TablesInsert } from '@ab/db';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { done, maybe, one } from '@/common/db/errors';
+import { ownershipOf } from '@/modules/sales/sales';
+import { salesOwnsLesson } from './lesson-resources.mapper';
 import type { LessonResourceRow, ResourceLesson } from './lesson-resources.types';
 
 const COLUMNS =
   'id, lesson_id, teacher_id, kind, title, url, storage_path, mime, size_bytes, duration_ms, created_at, deleted_at';
+
+const SALES_FACTS =
+  'rule:schedule_rules!lessons_rule_id_fkey(created_from_lead_id), lesson_students(student_id)';
 
 /** A lesson's resources are few; the list is still bounded. */
 const LIST_MAX = 200;
@@ -30,6 +35,15 @@ export class LessonResourcesRepo {
         .maybeSingle(),
     );
     return row !== null;
+  }
+
+  /** is_my_sales_lesson (migration 187) for the service role: booked from her lead or hers. */
+  async salesOwns(input: { profileId: string; lessonId: string }): Promise<boolean> {
+    const [own, facts] = await Promise.all([
+      ownershipOf(this.db, input.profileId),
+      this.db.from('lessons').select(SALES_FACTS).eq('id', input.lessonId).maybeSingle(),
+    ]);
+    return salesOwnsLesson(own, maybe(facts));
   }
 
   /** Live resources of the lesson, newest first (lesson_resources_lesson_idx). */

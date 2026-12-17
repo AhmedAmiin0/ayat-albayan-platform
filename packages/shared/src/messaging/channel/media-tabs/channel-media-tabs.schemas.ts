@@ -21,6 +21,23 @@ export type ChannelMediaSource = z.infer<typeof channelMediaSourceSchema>;
 export const CHANNEL_MEDIA_PAGE_DEFAULT = 30;
 export const CHANNEL_MEDIA_PAGE_MAX = 60;
 
+/** Between a page edge's instant and its id in a cursor; neither ever holds it. */
+const CURSOR_EDGE = '~';
+
+/**
+ * A page edge: the last row's instant and the id that breaks ties at that instant, so rows
+ * sharing the edge's instant are not lost between pages. Opaque to the apps.
+ */
+export const channelMediaCursorSchema = z
+  .string()
+  .transform((raw) => raw.split(CURSOR_EDGE))
+  .pipe(z.tuple([instant, id()]))
+  .transform(([at, rowId]) => ({ at, id: rowId }));
+export type ChannelMediaCursor = z.output<typeof channelMediaCursorSchema>;
+
+export const channelMediaCursorOf = (edge: ChannelMediaCursor): string =>
+  `${edge.at}${CURSOR_EDGE}${edge.id}`;
+
 /**
  * GET …/media: one tab, newest first, `before` the previous page's next_before. `tz` is the
  * viewer's zone, so the server cuts the days of by_date.
@@ -29,7 +46,7 @@ export const channelMediaQuerySchema = z.object({
   tab: channelMediaTabSchema,
   group: channelMediaGroupingSchema.default('by_date'),
   tz: timeZone.default('UTC'),
-  before: instant.optional(),
+  before: channelMediaCursorSchema.optional(),
   limit: z.coerce
     .number()
     .int()

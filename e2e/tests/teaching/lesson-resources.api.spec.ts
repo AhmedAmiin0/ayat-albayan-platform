@@ -13,7 +13,7 @@ import {
 
 // docs/72 Part 7 item 5 against the real API, database and storage: a resource uploaded by the
 // teacher is visible to the student's family and refused to another family; the teacher's list
-// never carries the family's phone; the insert enqueues lesson_resource.added.
+// never carries the family's phone; the insert enqueues lesson_resource.added; clients only read.
 
 test.describe.serial('lesson resources (real API + database + storage)', () => {
   test.beforeEach(() => test.skip(test.info().project.name !== 'desktop', 'API only: one run'));
@@ -108,6 +108,19 @@ test.describe.serial('lesson resources (real API + database + storage)', () => {
     );
     expect(rows.map((r) => ({ kind: r.kind, lesson: r.lesson }))).toEqual([
       { kind: 'lesson_resource.added', lesson: lessonId },
+    ]);
+  });
+
+  test('clients only read the table: the API is its one writer', async () => {
+    const rows = await withSql(
+      (sql) => sql<{ op: string; may: boolean }[]>`select op,
+        has_any_column_privilege('authenticated', 'public.lesson_resources', op) as may
+        from unnest(array['SELECT', 'INSERT', 'UPDATE']) as op`,
+    );
+    expect(rows.map((r) => [r.op, r.may])).toEqual([
+      ['SELECT', true],
+      ['INSERT', false],
+      ['UPDATE', false],
     ]);
   });
 

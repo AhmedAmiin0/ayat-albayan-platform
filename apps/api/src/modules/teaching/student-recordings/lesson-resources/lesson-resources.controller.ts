@@ -65,8 +65,9 @@ export class LessonResourcesController {
   @Route(staff.list)
   async staffList(
     @RouteInput() { params }: RouteInputOf<typeof staff.list>,
+    @CurrentUser() user: AuthUser,
   ): Promise<LessonResourceList> {
-    const lesson = await this.access.staff(params.id);
+    const lesson = await this.access.staff({ user, lessonId: params.id });
     return this.reads.list(lesson.id);
   }
 

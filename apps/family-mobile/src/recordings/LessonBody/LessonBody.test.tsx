@@ -57,3 +57,18 @@ test('no report yet: the report pdf sends no request without a report id', async
     .map(([, path]: unknown[]) => path);
   expect(asked).toEqual([]);
 });
+
+test('what the teacher attached to the lesson stays on its page after it ends', async () => {
+  const S = '11111111-1111-4111-8111-111111111111';
+  const L = '22222222-2222-4222-8222-222222222222';
+  const item = {
+    ...{ id: '33333333-3333-4333-8333-333333333333', lesson_id: L, kind: 'link', title: 'ورد' },
+    ...{ url: 'https://example.org/w', mime: null, size_bytes: null, duration_ms: null },
+    created_at: '2026-11-10T16:10:00.000Z',
+  };
+  mockApi.answer('GET', `/portal/students/${S}/lessons/${L}/resources`, { items: [item] });
+  const view = { ...lessonPage(), lesson_id: L };
+  await renderWithQuery(<LessonBody view={view} studentId={S} />, freshQueryClient());
+  expect(await screen.findByRole('header', { name: t.portal.lessonScreen.resources })).toBeTruthy();
+  expect(await screen.findByText('ورد')).toBeTruthy();
+});

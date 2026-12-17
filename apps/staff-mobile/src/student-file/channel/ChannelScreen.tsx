@@ -12,8 +12,8 @@ const TITLE: Readonly<Record<StaffAudience, 'monitorTitle' | null>> = {
 };
 
 /**
- * A student channel screen (the shared kit's): the teacher's thread
- * (/teacher/messages/:studentId) and the admin's read-only view (/students/channel/:id). The
+ * A student channel screen (the shared kit's): the admin's read-only view
+ * (/students/channel/:id). The teacher's thread has its lesson bar: TeacherChannelScreen. The
  * assistant's (/sales/students/channel/:id) reads her seat first: SalesChannelScreen. The staff
  * phone gives the chat its pickers, microphone and player.
  */
@@ -31,5 +31,4 @@ function StaffChannelScreen({ audience }: { audience: StaffAudience }) {
   );
 }
 
-export const TeacherChannelScreen = () => <StaffChannelScreen audience="teacher" />;
 export const AdminChannelScreen = () => <StaffChannelScreen audience="admin" />;

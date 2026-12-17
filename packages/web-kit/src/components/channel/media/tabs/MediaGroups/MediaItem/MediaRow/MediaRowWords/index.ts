@@ -1,0 +1,1 @@
+export { MediaRowWords } from './MediaRowWords';

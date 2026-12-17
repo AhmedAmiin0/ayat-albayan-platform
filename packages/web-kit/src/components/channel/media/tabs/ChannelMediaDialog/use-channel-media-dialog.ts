@@ -24,5 +24,6 @@ export function useChannelMediaDialog({ refs, tz }: ChannelMediaDialogProps) {
   };
   const empty = query.isSuccess && groups.length === 0;
   const choice = { tabs: TABS, groupings: GROUPINGS, tab, setTab, group, setGroup };
-  return { ...choice, words: m, query, groups, more, empty };
+  const retry = () => void query.refetch();
+  return { ...choice, words: m, query, groups, more, empty, retry, retryLabel: t.common.retry };
 }

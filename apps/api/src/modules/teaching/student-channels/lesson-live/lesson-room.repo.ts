@@ -3,7 +3,7 @@ import { DB, type Db } from '@/common/db/db.module';
 import { maybe } from '@/common/db/errors';
 import type { RoomTimes } from './lesson-room.types';
 
-const ROOM = 'id, ends_at, room_ended_at, people:classroom_participants(role, entered_at)';
+const ROOM = 'id, starts_at, ends_at, room_ended_at, people:classroom_participants(role, entered_at)';
 
 /** The lesson's times for its room cards (service role). */
 @Injectable()

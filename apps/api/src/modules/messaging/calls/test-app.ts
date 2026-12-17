@@ -13,7 +13,8 @@ import { TeacherThreadsRepo } from '@/modules/messaging/inbox/teacher-threads/te
 import { ThreadsRepo } from '@/modules/messaging/inbox/threads/threads.repo';
 import { ThreadMessagesRepo, ThreadReadsRepo } from '@/modules/messaging/inbox';
 import { CallsSettings } from './calls.settings';
-import { FakeCallsRepo, fakeApi, FAMILY } from './calls.fakes';
+import { FakeCallsRepo, fakeApi, fakeLessons, FAMILY } from './calls.fakes';
+import { CallLessonsRepo } from './store/call-lessons.repo';
 import { CALLS_API } from './kapso/calls-api';
 import { CallsRepo } from './store/calls.repo';
 
@@ -58,6 +59,8 @@ export async function callsApp(input: { on: boolean }) {
     .useValue(threads)
     .overrideProvider(TeacherThreadsRepo)
     .useValue(teacher)
+    .overrideProvider(CallLessonsRepo)
+    .useValue(fakeLessons())
     .overrideProvider(AuditService)
     .useValue({ record: vi.fn() })
     .compile();

@@ -86,6 +86,7 @@
     "lessonScreen": {
       "resources": "Lesson materials",
       "resourcesEmpty": "The teacher has not added materials to this lesson yet.",
+      "previousResources": "Materials of the previous lesson",
       "resourceKinds": {
         "file": "File",
         "link": "Link",
@@ -5276,7 +5277,7 @@
     "teacherConfirmed": "Teacher confirmed attendance",
     "cancel": "Cancel lesson",
     "cancelTitle": "Cancel this lesson",
-    "cancelHint": "Only this lesson is cancelled and it is not charged to the student. The family is told it is cancelled; the admins are told the reason.",
+    "cancelHint": "Only this lesson is cancelled and it returns to the student's package, so it is not charged. The family is told it is cancelled; the admins are told the reason.",
     "reason": "Reason for cancelling",
     "reasonRequired": "Write the reason for cancelling",
     "cancelSubmit": "Confirm cancellation",
@@ -5288,7 +5289,8 @@
     "offline": "The connection dropped before the reply came. Try again when you are back online.",
     "push": {
       "title": "Teacher {teacher} cancelled a lesson",
-      "reason": "Reason: {reason}"
+      "reason": "Reason: {reason}",
+      "familyRequest": "A family asks to move a lesson"
     },
     "search": "Search by name or code",
     "searchLabel": "Search students",
@@ -9323,6 +9325,9 @@
       "rescheduleRequest": "Lesson reschedule request",
       "proposed": "Proposed time: {time}",
       "accept": "Accept",
+      "confirmAccept": "Accept the proposed time and move the lesson to it?",
+      "declineNote": "Note to the guardian (optional)",
+      "declineSend": "Send the decline",
       "decline": "Decline",
       "rescheduleAccepted": "Reschedule accepted",
       "rescheduleDeclined": "Reschedule declined",
@@ -9330,8 +9335,13 @@
       "keptTime": "Time unchanged: {time}",
       "lessonStarted": "The lesson has started",
       "endsAt": "Ends {time}",
-      "lessonEnded": "The lesson has ended · {n} min",
-      "lessonResource": "New lesson resource",
+      "lessonEnded": {
+        "one": "The lesson has ended · 1 minute",
+        "two": "The lesson has ended · 2 minutes",
+        "few": "The lesson has ended · {n} minutes",
+        "other": "The lesson has ended · {n} minutes"
+      },
+      "lessonResource": "New lesson material",
       "resourceKinds": {
         "file": "File",
         "link": "Link",
@@ -9359,7 +9369,7 @@
       },
       "lessonOf": "Lesson {date}",
       "noLesson": "Outside lessons",
-      "resource": "From the lesson resources",
+      "resource": "From the lesson materials",
       "empty": {
         "photos": "No photos in this chat yet.",
         "files": "No files in this chat yet.",
@@ -9367,6 +9377,7 @@
         "voices": "No voice notes in this chat yet."
       },
       "more": "Show more",
+      "photoMissing": "The photo cannot be shown now",
       "loadFailed": "Could not load the media. Try again.",
       "back": "Back to the chat"
     }
@@ -10665,6 +10676,103 @@
       "empty": "No marks on this page."
     },
     "comma": ", "
+  },
+  "lessonLive": {
+    "running": "The lesson is running now",
+    "runningWith": "The lesson with {name} is running now",
+    "elapsed": {
+      "one": "1 min in",
+      "two": "2 min in",
+      "few": "{n} min in",
+      "other": "{n} min in"
+    },
+    "timeUp": "The lesson time is over",
+    "endsAt": "Ends {time}",
+    "join": "Join",
+    "back": "Back to the lesson",
+    "pill": "Live lesson",
+    "liveBar": "Lessons running now",
+    "joinFailed": "Could not enter the lesson. Try again.",
+    "outsideWindow": "The lesson is not open now. Entry opens 15 minutes before it starts.",
+    "call": {
+      "call": "Call",
+      "nextLesson": "Next lesson {time}",
+      "noLesson": "No lesson ahead",
+      "openUntil": "Open until {time}",
+      "hint": "Calls are open from 15 minutes before the lesson until it ends."
+    }
+  },
+  "teacherLessonPanel": {
+    "title": "Next lesson",
+    "noLesson": "No lesson ahead with this student.",
+    "actions": "Lesson actions",
+    "reschedule": "Reschedule",
+    "rescheduleTitle": "Reschedule the lesson",
+    "rescheduleHint": "Pick the day and time in your zone ({tz}). The family is told the new time.",
+    "current": "Current time: {time}",
+    "date": "Day",
+    "time": "Time",
+    "reason": "Reason (optional)",
+    "submit": "Save the new time",
+    "moved": "The lesson time changed.",
+    "cancel": "Cancel the lesson",
+    "pickBoth": "Pick the day and the time.",
+    "answered": "Your answer was sent to the family.",
+    "request": "The guardian asked to move the lesson of {time}",
+    "requestTo": "Proposed time: {time}",
+    "requestNote": "Guardian's note: {note}",
+    "startedHint": "The lesson has started, so it cannot be moved or cancelled.",
+    "errors": {
+      "conflict": "This time clashes with another of your lessons. Pick another time.",
+      "lesson_started": "The lesson has started, so it cannot be changed now.",
+      "date_in_past": "This time has passed. Pick a later time.",
+      "proposal_decided": "This request was already answered.",
+      "outside_lesson_window": "The lesson is not open now. Entry opens 15 minutes before it starts.",
+      "invalid_transition": "This lesson is closed, so it cannot be changed now.",
+      "request_not_found": "This request no longer exists.",
+      "forbidden": "You may not change this lesson.",
+      "failed": "The request failed. Try again."
+    },
+    "resources": {
+      "title": "Lesson materials",
+      "forLesson": "Materials for which lesson",
+      "nextLesson": "Next lesson · {time}",
+      "lastLesson": "Last held lesson · {time}",
+      "recordStarted": "Recording started",
+      "recordStopped": "Recording stopped",
+      "hint": "Photos, PDF files, voice notes and links the student and guardian can see.",
+      "empty": "No materials for this lesson yet.",
+      "addFile": "Add a file",
+      "addPdf": "Add a PDF file",
+      "addPhoto": "Add a photo",
+      "record": "Voice note",
+      "stop": "Stop and save",
+      "cancelRecord": "Cancel recording",
+      "recording": "Recording… {s} s",
+      "voiceTitle": "Voice note",
+      "addLink": "Add a link",
+      "linkTitle": "Link title",
+      "linkUrl": "Link",
+      "linkHint": "Starts with https://",
+      "linkInvalid": "Enter a link that starts with https://",
+      "save": "Add",
+      "remove": "Delete",
+      "removeOf": "Delete {title}",
+      "open": "Open",
+      "uploading": "Uploading…",
+      "added": "The material was added and a notice went to the chat.",
+      "micDenied": "Recording needs microphone access.",
+      "problems": {
+        "type": "This file type is not supported. Allowed: photos, PDF files and audio.",
+        "too_large": "The file is larger than allowed.",
+        "failed": "The upload failed. Try again."
+      }
+    },
+    "chat": {
+      "title": "Chat",
+      "hint": "The student's and guardian's messages with you, in one chat.",
+      "open": "Open the chat"
+    }
   },
   "appLinks": {
     "invalidTitle": "This link cannot open in the app",

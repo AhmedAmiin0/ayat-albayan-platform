@@ -10,6 +10,7 @@ import type {
   PageViewContext,
 } from '@/modules/teaching/student-channels/views/channel-views.service';
 import { roleOf, toMessageView } from '@/modules/teaching/student-channels/views/message-view';
+import { maskBody } from '@/modules/teaching/student-channels/views/phone-link';
 import { maskPhones } from '@/modules/teaching/student-channels/views/phone-mask';
 import type { ChannelStudent } from './channel-people.repo';
 import type { ChannelMessageRow, ChannelSummaryRow } from './channel.repo';
@@ -83,7 +84,7 @@ function lastMessage(
 ): TeacherChannelRow['last_message'] {
   const deleted = sum.last_deleted === true;
   return {
-    body: deleted ? '' : maskPhones(sum.last_body),
+    body: deleted ? '' : maskBody(sum.last_body),
     sender_role: roleOf(sum.last_role),
     created_at: sum.last_at,
     deleted,

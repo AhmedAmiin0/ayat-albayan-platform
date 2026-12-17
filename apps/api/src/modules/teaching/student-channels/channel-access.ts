@@ -20,8 +20,9 @@ export function requireAdmin(user: AuthUser, refusal: string): void {
   if (!isAdmin(user)) throw forbidden(refusal);
 }
 
+/** `teacherId`: a teacher's own id, set when she is the participant. */
 export type ChannelActor =
-  | { mode: 'participant'; studentId: string; profileId: string; role: ChannelSenderRole; open: boolean }
+  | { mode: 'participant'; studentId: string; profileId: string; role: ChannelSenderRole; open: boolean; teacherId?: string }
   | { mode: 'monitor'; studentId: string; profileId: string; open: boolean };
 
 /** ChannelAccess's people lookups and the family chat switch, grouped (max-params). */
@@ -55,7 +56,7 @@ export class ChannelAccess {
     const teacherId = await this.deps.teachers.idByProfile(user.id);
     if (!teacherId) throw notFound('teacher_not_linked');
     if (!(await this.queries.teacherIds(studentId)).includes(teacherId)) throw notFound('student_not_found');
-    return { mode: 'participant', studentId, profileId: user.id, role: 'teacher', open: await this.queries.isOpen(studentId) };
+    return { mode: 'participant', studentId, profileId: user.id, role: 'teacher', open: await this.queries.isOpen(studentId), teacherId };
   }
 
   async family(user: AuthUser, studentId: string): Promise<ChannelActor> {

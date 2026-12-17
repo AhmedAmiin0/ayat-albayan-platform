@@ -2,6 +2,7 @@ import { channelCardSchema, type ChannelCard } from '@ab/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { ChannelCardsRepo } from './channel-cards.repo';
 import type {
+  CardMatch,
   CardPost,
   InviteCardPost,
   NewChannelCard,
@@ -19,6 +20,12 @@ const rowsOf = (channels: readonly string[], v: { card: ChannelCard; body: strin
       body: v.body,
     }),
   );
+
+/** A lesson room card repeats once per run of the lesson (its start then), others once. */
+const runOf = (card: ChannelCard): CardMatch =>
+  card.type === 'lesson_started' || card.type === 'lesson_ended'
+    ? { starts_at: card.starts_at ?? '' }
+    : {};
 
 /**
  * Posts a lesson flow card into student channels (docs/72 Part 7). Realtime already tells the
@@ -44,7 +51,7 @@ export class ChannelCards {
     const parsed = channelCardSchema.parse(card);
     const channels = await this.repo.lessonChannelIds(lessonId);
     if (channels.length === 0) return 0;
-    const match = { type: parsed.type, lesson_id: lessonId };
+    const match = { type: parsed.type, lesson_id: lessonId, ...runOf(parsed) };
     const carded = new Set(await this.repo.channelsWithCard(channels, match));
     const fresh = channels.filter((c) => !carded.has(c));
     await this.repo.insert(rowsOf(fresh, { card: parsed, body }));

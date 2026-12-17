@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { WaError } from '@/modules/messaging/whatsapp/whatsapp.types';
-import { ADMIN_ACTOR, FAMILY, fakeApi, fakeGate, fakeKit, teacherActor } from '@/modules/messaging/calls/calls.fakes';
+import { ADMIN_ACTOR, FAMILY, fakeApi, fakeGate, fakeKit, openLessons, teacherActor } from '@/modules/messaging/calls/calls.fakes';
 import { CallsSweeper } from './calls.sweeper';
 import { OutboundCalls } from './outbound.service';
 
@@ -9,7 +9,8 @@ const input = { phone: FAMILY, sdp: 'v=0 offer', clientRequestId: REQ };
 
 function setup(opts: { on?: boolean; refuse?: string } = {}) {
   const t = fakeKit();
-  return { ...t, calls: new OutboundCalls(t.kit, fakeGate(opts), new CallsSweeper(t.kit)) };
+  const calls = new OutboundCalls(t.kit, fakeGate(opts), new CallsSweeper(t.kit), openLessons());
+  return { ...t, calls };
 }
 
 describe('OutboundCalls.start (staff → family)', () => {
@@ -56,7 +57,7 @@ describe('OutboundCalls.start (staff → family)', () => {
     const api = fakeApi();
     api.permission.mockResolvedValue({ canCall: false, canRequest: true, expiresAt: null });
     const t = fakeKit({ api });
-    const calls = new OutboundCalls(t.kit, fakeGate(), new CallsSweeper(t.kit));
+    const calls = new OutboundCalls(t.kit, fakeGate(), new CallsSweeper(t.kit), openLessons());
     await expect(calls.start(ADMIN_ACTOR, input)).rejects.toMatchObject({ response: { code: 'no_permission' } });
     expect(t.queries.rows.size).toBe(0);
     expect(api.connect).not.toHaveBeenCalled();
@@ -66,7 +67,7 @@ describe('OutboundCalls.start (staff → family)', () => {
     const t = fakeKit();
     const sweeper = new CallsSweeper(t.kit);
     const wake = vi.spyOn(sweeper, 'wake');
-    const calls = new OutboundCalls(t.kit, fakeGate(), sweeper);
+    const calls = new OutboundCalls(t.kit, fakeGate(), sweeper, openLessons());
     await calls.start(ADMIN_ACTOR, input);
     await calls.start(ADMIN_ACTOR, input);
     expect(wake).toHaveBeenCalledTimes(1);

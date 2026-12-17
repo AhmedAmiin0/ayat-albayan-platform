@@ -5,10 +5,10 @@ import { useChannelCardRow } from './use-channel-card-row';
 
 /** A card in the thread: centred, no menu, no ticks (the academy sent it, not a person). */
 export function ChannelCardRow(p: ChannelCardRowProps) {
-  const time = useChannelCardRow(p);
+  const { time, actions } = useChannelCardRow(p);
   return (
     <li {...rowAttrs(p.message.id)} className="flex justify-center py-1">
-      <ChannelCardBubble card={p.card} tz={p.tz} time={time} />
+      <ChannelCardBubble card={p.card} tz={p.tz} time={time} {...actions} />
     </li>
   );
 }

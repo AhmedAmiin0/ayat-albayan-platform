@@ -26,7 +26,13 @@ export type CallButtonState =
   | { kind: 'loading' }
   | { kind: 'enabled'; lessonId: string; endsAt: string }
   | { kind: 'disabled'; reason: 'no_lesson' }
-  | { kind: 'disabled'; reason: 'before_window'; lessonId: string; startsAt: string; opensAt: string };
+  | {
+      kind: 'disabled';
+      reason: 'before_window';
+      lessonId: string;
+      startsAt: string;
+      opensAt: string;
+    };
 
 export interface CallButtonInput {
   /** The last read of the chat's lesson window (undefined while loading). */
@@ -46,4 +52,45 @@ export interface CardKeyBuilders {
   rescheduleRequests: (lessonId: string) => Key[];
   lessonResources: (lessonId: string) => Key[];
   meetings: () => Key[];
+}
+
+/** The server read a live clock counts from, and the UI time shown since it arrived. */
+export interface LiveReadAt {
+  serverNow: string;
+  elapsedMs: number;
+}
+
+/** A running lesson as the banner shows it (docs/72 Part 7 item 4). */
+export interface RunningLessonClock {
+  lessonId: string;
+  /** The viewer is in the room: «back to the lesson» rather than «join». */
+  inside: boolean;
+  elapsedMin: number;
+  endsAt: string;
+  /** Now is past ends_at: the room no longer takes a join, so the banner says time is up. */
+  over: boolean;
+}
+
+/** The call button's words (lessonLive.call of ar.json / en.json). */
+export interface CallButtonWords {
+  call: string;
+  /** «{time}»: the next lesson's start. */
+  nextLesson: string;
+  noLesson: string;
+  /** «{time}»: when the window closes. */
+  openUntil: string;
+}
+
+export interface CallButtonContext {
+  words: CallButtonWords;
+  /** An instant in the viewer's zone (packages/time formatters in each kit). */
+  timeText: (iso: string) => string;
+}
+
+/** What the call button shows: its label, the line beside it, the lesson it opens (enabled). */
+export interface CallButtonLines {
+  enabled: boolean;
+  label: string;
+  note: string | null;
+  lessonId: string | null;
 }

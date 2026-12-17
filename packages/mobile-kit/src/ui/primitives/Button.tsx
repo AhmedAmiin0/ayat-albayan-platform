@@ -16,6 +16,8 @@ interface ButtonProps {
   disabled?: boolean;
   /** The spoken name when the label repeats down a list. */
   accessibilityLabel?: string;
+  /** Why it is disabled, or what it opens, read after the name. */
+  accessibilityHint?: string | undefined;
   /** A leading icon in the label's colour (decorative: hidden from screen readers by the icon set). */
   icon?: (color: string) => ReactNode;
   /** The pressable, e.g. to move screen-reader focus to it (focusNode). */
@@ -53,6 +55,7 @@ export function Button({ label, onPress, variant = 'primary', busy = false, ref,
       ref={ref}
       accessibilityRole="button"
       accessibilityLabel={p.accessibilityLabel}
+      accessibilityHint={p.accessibilityHint}
       accessibilityState={{ disabled: off, busy }}
       disabled={off}
       onPress={onPress}

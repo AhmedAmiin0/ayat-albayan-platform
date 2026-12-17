@@ -60,8 +60,18 @@ describe('lesson resources: create', () => {
     expect(view).not.toHaveProperty('storage_path');
   });
 
+  it('stores a MinIO upload (the «minio:» marked path) of this lesson', async () => {
+    const w = wiredResources();
+    const path = `minio:${file.path}`;
+    await w.service.create(create({ ...file, path }));
+    expect(w.storage.info).toHaveBeenCalledWith({ bucket: 'lesson-resources', path });
+    expect(w.repo.insert).toHaveBeenCalledWith(expect.objectContaining({ storage_path: path }));
+  });
+
   const cases: [string, Partial<typeof file>, StoredObject | undefined][] = [
     ['outside the lesson folder', { path: 'other-lesson/a.pdf' }, undefined],
+    ['in another lesson folder in MinIO', { path: 'minio:other-lesson/a.pdf' }, undefined],
+    ['behind a doubled MinIO marker', { path: `minio:minio:${file.path}` }, undefined],
     ['never uploaded', {}, null],
     ['of another type', {}, { size: 900, contentType: 'image/png' }],
     ['of another size', {}, { size: 901, contentType: 'application/pdf' }],

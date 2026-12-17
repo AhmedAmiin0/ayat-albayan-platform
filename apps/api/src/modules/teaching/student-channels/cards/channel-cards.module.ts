@@ -3,7 +3,7 @@ import { ChannelCardsRepo } from './channel-cards.repo';
 import { ChannelCards } from './channel-cards.service';
 import { MeetingInviteListener } from './meeting-invite.listener';
 import { RescheduleCardsRepo } from './reschedule-cards.repo';
-import { RescheduleRequestListener } from './reschedule-request.listener';
+import { RescheduleListenerDeps, RescheduleRequestListener } from './reschedule-request.listener';
 
 /**
  * Lesson flow cards for the student channel and the listeners that post them (reschedule
@@ -15,6 +15,7 @@ import { RescheduleRequestListener } from './reschedule-request.listener';
     ChannelCardsRepo,
     ChannelCards,
     RescheduleCardsRepo,
+    RescheduleListenerDeps,
     RescheduleRequestListener,
     MeetingInviteListener,
   ],

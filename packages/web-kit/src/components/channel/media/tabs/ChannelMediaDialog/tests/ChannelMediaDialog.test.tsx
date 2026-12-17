@@ -65,4 +65,21 @@ describe('the chat saved media on the web', () => {
     show();
     expect(await screen.findByText(m.loadFailed)).toBeTruthy();
   });
+
+  it('a failed read offers a retry that reads again', async () => {
+    mockApi.onRead(() => {
+      throw new Error('down');
+    });
+    show();
+    fireEvent.click(await screen.findByRole('button', { name: t.common.retry }));
+    await vi.waitFor(() => expect(mockApi.reads()).toHaveLength(2));
+  });
+
+  it('a photo whose signed link expired reads the tab again for fresh links', async () => {
+    const group = { key: 'l:none', day: null, lesson: null, items: [photo] };
+    mockApi.onRead(() => page([group], null));
+    show();
+    fireEvent.error(await screen.findByRole('img', { name: 'صفحة.jpg' }));
+    await vi.waitFor(() => expect(mockApi.reads()).toHaveLength(2));
+  });
 });

@@ -5354,14 +5354,6 @@
       "count": 1
     }
   },
-  "src/features/teaching/student-channel/TeacherMessagesPage.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
   "src/features/teaching/teacher/MyPayouts.tsx": {
     "stylistic/max-len": {
       "count": 1

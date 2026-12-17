@@ -4,9 +4,10 @@ import { ForbiddenException } from '@nestjs/common';
 import { z } from 'zod';
 import type { AuthUser } from '@/common/auth/verify-token';
 
-// docs/72 Part 7 item 8: a teacher's meetings follow three grantable keys; meetings.write (the
-// route's key) stays the scheduled meeting. Other roles keep what they had: the system assistant
-// role holds none of these keys, and gating it would take away its meetings.
+// docs/72 Part 7 item 8: a teacher's meetings follow three grantable keys; meetings.write stays
+// the scheduled meeting for every role. POST /meetings lets in meetings.write or meetings.instant,
+// so this gate decides by kind. Other roles keep what they had: the system assistant role holds
+// meetings.write but none of the teacher keys, and gating it would take away its meetings.
 
 /** The key that lets a teacher invite this kind; a typed phone is the resolver's (admin, sales). */
 const INVITE_KEY = z
@@ -18,6 +19,7 @@ const INVITE_KEY = z
     phone: null,
   });
 const INSTANT: Permission = 'meetings.instant';
+const SCHEDULED: Permission = 'meetings.write';
 
 const keyBound = (user: Pick<AuthUser, 'role'>): boolean => user.role === 'teacher';
 
@@ -41,12 +43,20 @@ export function assertMayInvite(user: AuthUser, kinds: readonly MeetingInviteeKi
   if (key) throw missing(key);
 }
 
-/** POST /meetings: no startsAt is an instant meeting (meetings.instant), then its invitees. */
+/** The key a meeting's kind needs, or null when the route's own key is enough. */
+const instantKey = (user: AuthUser): Permission | null => (keyBound(user) ? INSTANT : null);
+const kindKey = (user: AuthUser, instant: boolean): Permission | null =>
+  instant ? instantKey(user) : SCHEDULED;
+
+/**
+ * POST /meetings: a scheduled meeting needs meetings.write, an instant one (no startsAt) a
+ * teacher's meetings.instant; then its invitees.
+ */
 export function assertMayCreateMeeting(
   user: AuthUser,
   body: { startsAt?: string | undefined; invitees?: readonly MeetingInviteeInput[] | undefined },
 ): void {
-  const instant = body.startsAt === undefined;
-  if (instant && keyBound(user) && !holds(user, INSTANT)) throw missing(INSTANT);
+  const key = kindKey(user, body.startsAt === undefined);
+  if (key !== null && !holds(user, key)) throw missing(key);
   assertMayInvite(user, (body.invitees ?? []).map((i) => i.kind));
 }

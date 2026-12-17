@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { EventListeners } from '@/common/infra/domain-events';
+import { ar } from '@/common/infra/i18n/server-text';
 import type { ChannelCards } from '@/modules/teaching/student-channels/cards';
 import { endedCard, lessonMinutes, startedCard } from '@/modules/teaching/student-channels/lesson-live/lesson-room.cards';
 import { LessonRoomListener } from '@/modules/teaching/student-channels/lesson-live/lesson-room.listener';
@@ -10,6 +11,7 @@ const LESSON = '7d3f6a52-8f4e-4c55-9f0e-5a2b1c3d4e5f';
 const EVENT_ID = '0b6c1d2e-3f40-4a51-8b62-7c8d9e0f1a2b';
 const TIMES: RoomTimes = {
   id: LESSON,
+  starts_at: '2026-12-18T10:00:00+00:00',
   ends_at: '2026-12-18T10:30:00+00:00',
   started_at: '2026-12-18T10:01:00+00:00',
   room_ended_at: '2026-12-18T10:29:40+00:00',
@@ -42,8 +44,9 @@ describe('lesson room cards (pure)', () => {
   });
 
   it('the started card carries the end; the ended card the minutes, or none before a start', () => {
-    expect(startedCard(TIMES)).toEqual({ type: 'lesson_started', lesson_id: LESSON, ends_at: '2026-12-18T10:30:00.000Z' });
-    expect(endedCard(TIMES)).toEqual({ type: 'lesson_ended', lesson_id: LESSON, minutes: 29 });
+    const run = { lesson_id: LESSON, starts_at: '2026-12-18T10:00:00.000Z' };
+    expect(startedCard(TIMES)).toEqual({ type: 'lesson_started', ...run, ends_at: '2026-12-18T10:30:00.000Z' });
+    expect(endedCard(TIMES)).toEqual({ type: 'lesson_ended', ...run, minutes: 29 });
     expect(endedCard({ ...TIMES, started_at: null })).toBeNull();
     expect(endedCard({ ...TIMES, room_ended_at: null })).toBeNull();
   });
@@ -62,8 +65,8 @@ describe('LessonRoomListener', () => {
     await handlers['lesson_room.ended'](event('lesson_room.ended'));
     expect(cards.postOnce).toHaveBeenCalledWith({
       lessonId: LESSON,
-      card: { type: 'lesson_ended', lesson_id: LESSON, minutes: 29 },
-      body: 'انتهت الحلقة · 29 دقيقة',
+      card: { type: 'lesson_ended', lesson_id: LESSON, starts_at: '2026-12-18T10:00:00.000Z', minutes: 29 },
+      body: ar.chatCards.lessonEnded.replace('{minutes}', '29'),
     });
   });
 
