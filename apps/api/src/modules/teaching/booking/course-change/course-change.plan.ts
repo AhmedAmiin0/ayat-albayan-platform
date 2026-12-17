@@ -52,18 +52,23 @@ type StartFacts = {
 };
 
 /**
- * 400 starts_before_subscription (before the subscription starts), 400 starts_before_course (before the
- * course's first rule starts), 400 no_change (the same weekdays and times as the rules running at the
- * change point, for a client that did not stop it; a new teacher is a change on the same days).
+ * 400 starts_before_subscription (before the subscription starts), 400 no_change (the same
+ * weekdays and times as the rules running at the change point, for a client that did not stop it;
+ * a new teacher is a change on the same days). A course may start on any day from today on, also
+ * before its first booked day.
  */
 export function assertStart(req: CourseChangeRequest, facts: StartFacts): void {
   if (req.startsOn < facts.subStartsOn) throw httpError(HttpStatus.BAD_REQUEST, 'starts_before_subscription');
-  const first = facts.rules.map((r) => r.starts_on).sort()[0];
-  if (first !== undefined && req.startsOn < first) throw httpError(HttpStatus.BAD_REQUEST, 'starts_before_course');
-  const days = facts.rules
-    .filter((r) => r.status === 'active' && (r.ends_on === null || r.ends_on >= req.startsOn))
-    .flatMap((r) => r.byday.map((weekday) => ({ weekday, startTimeLocal: r.start_time_local.slice(0, 5) })));
-  if (days.length > 0 && facts.teacherChanged !== true && sameDays(req, days)) throw httpError(HttpStatus.BAD_REQUEST, 'no_change');
+  const reaching = facts.rules.filter(
+    (r) => r.status === 'active' && (r.ends_on === null || r.ends_on >= req.startsOn),
+  );
+  // A rule starting after the change point leaves days before it that the change books.
+  const later = reaching.some((r) => r.starts_on > req.startsOn);
+  const days = reaching.flatMap((r) =>
+    r.byday.map((weekday) => ({ weekday, startTimeLocal: r.start_time_local.slice(0, 5) })),
+  );
+  const same = days.length > 0 && !later && facts.teacherChanged !== true && sameDays(req, days);
+  if (same) throw httpError(HttpStatus.BAD_REQUEST, 'no_change');
 }
 
 export type ChangePlan = {

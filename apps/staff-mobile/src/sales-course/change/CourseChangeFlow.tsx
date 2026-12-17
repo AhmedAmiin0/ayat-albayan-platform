@@ -1,4 +1,5 @@
 import { useServerNow } from '@ab/client-core';
+import { wallParts } from '@ab/schedule';
 import { changePicks, changePrefillFrom, type BookedCourse, type SalesCourseView } from '@ab/shared';
 import { useState } from 'react';
 import { ScrollView } from 'react-native';
@@ -6,7 +7,13 @@ import { bookFailure, dayStartUtc, LessonTimesStep } from '@/booking';
 import { t, AppText, BackButton, ScreenHeader, type, useTheme } from '@ab/mobile-kit';
 import { requestId as newRequestId } from '@/core/lib/http/request-id';
 import { daysText } from '@/sales-course/lib/course-days';
-import { changeDaysMost, changeRequest, withOverride, type ChangeTarget } from './change-body';
+import {
+  changeDaysMost,
+  changeRequest,
+  changeSlotsDay,
+  withOverride,
+  type ChangeTarget,
+} from './change-body';
 import { useChangeCourse } from './change-queries';
 import { CourseChangeDone } from './CourseChangeDone';
 import { CourseChangeReview } from './CourseChangeReview';
@@ -23,7 +30,7 @@ interface CourseChangeFlowProps {
   target?: ChangeTarget | undefined;
 }
 
-/** No paging, so a pending change's old days before startsOn cannot be picked; rule 8 id. */
+/** A change may start on any day from today, also before a course booked ahead; rule 8 id. */
 export function CourseChangeFlow({
   student,
   course,
@@ -38,9 +45,10 @@ export function CourseChangeFlow({
   const [step, setStep] = useState<'slot' | 'review'>(target?.review ? 'review' : 'slot');
   const now = useServerNow();
   const [first] = useState(() => changePicks(course, now));
-  const [opens] = useState(() => changePrefillFrom(course, now));
-  const from = dayStartUtc(opens, course.tz).toISOString();
+  const [prefill] = useState(() => changePrefillFrom(course, now));
   const [picks, setPicks] = useState(() => first.map((p) => p.at));
+  const today = wallParts(now.toISOString(), course.tz).date;
+  const from = dayStartUtc(changeSlotsDay(picks, course.tz, prefill), course.tz).toISOString();
   const [requestId] = useState(newRequestId);
   const change = useChangeCourse(target?.calls);
   const draft = { subscriptionId: course.subscriptionId, picks, tz: course.tz, requestId };
@@ -71,7 +79,7 @@ export function CourseChangeFlow({
           <AppText style={note}>{t.booking.courseChange.changeHint}</AppText>
           <LessonTimesStep
             teacherId={target?.teacherId ?? course.teacherId}
-            opens={opens}
+            opens={today}
             tz={course.tz}
             durationMin={course.durationMin}
             from={from}

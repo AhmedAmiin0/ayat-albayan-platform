@@ -1,4 +1,4 @@
-import type { DayBounds, LessonRow } from '@ab/client-core';
+import type { LessonRow } from '@ab/client-core';
 import { View } from 'react-native';
 import { t, AppText, Button, shape, type, useTheme } from '@ab/mobile-kit';
 import { Note } from '@/core/ui/feedback/Note';
@@ -10,9 +10,10 @@ interface LessonTimeRowProps {
   /** 0-based; numbers the day label and the fields' test ids. */
   index: number;
   row: LessonRow;
-  bounds: DayBounds;
-  /** Another row already has this weekday. */
-  repeated: boolean;
+  /** The earliest day the date may take; there is no last day. */
+  opens: string;
+  /** The date's error (rowsView), if any. */
+  error: string | undefined;
   check: RowCheck;
   /** The student's zone (the row's wall clock). */
   tz: string;
@@ -29,7 +30,7 @@ const border = (rule: string) => ({
 
 /** One lesson day: its date and its time (Expo's dialogs), the other clocks, then what is known. */
 export function LessonTimeRow(props: LessonTimeRowProps) {
-  const { index, row, bounds, repeated, check, tz, onChange, onRemove } = props;
+  const { index, row, opens, error, check, tz, onChange, onRemove } = props;
   const { color } = useTheme();
   const lt = t.lessonTimes;
   return (
@@ -44,10 +45,10 @@ export function LessonTimeRow(props: LessonTimeRowProps) {
         <DatePickerField
           label={lt.date}
           day={row.date}
-          range={bounds}
+          range={{ min: opens }}
           note={null}
           required
-          error={repeated ? lt.sameDay : undefined}
+          error={error}
           testID={`lesson-date-${index}`}
           onChange={(date) => onChange({ date })}
         />

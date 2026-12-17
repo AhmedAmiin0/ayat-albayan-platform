@@ -1,4 +1,5 @@
 import {
+  farRows,
   lessonAt,
   type LessonRow,
   nearestFree,
@@ -11,7 +12,6 @@ import {
 } from '@ab/client-core';
 import type { SlotsResponse } from '@ab/schedule';
 import { t } from '@ab/web-kit';
-import { farRows } from './row-window';
 import type { ZonedClock as RowsAt } from '@ab/time';
 
 // Each row's date error and what the slot data says of its time. Pure.
