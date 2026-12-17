@@ -6793,6 +6793,66 @@
     "editOnValues": "Edit it in «Values»",
     "arabicOnValues": "The Arabic text of this description is edited in «Values»."
   },
+  "bookLibrary": {
+    "nav": "Lesson library",
+    "title": "Lesson library",
+    "subtitle": "PDF books a teacher opens in the live lesson. Nothing is deleted; switch a book off to hide it from teachers.",
+    "upload": "Upload a book",
+    "empty": "No books yet",
+    "emptyHint": "Upload a PDF so teachers can open it in the lesson.",
+    "listLabel": "Library books",
+    "pages": "{n} pages",
+    "noPages": "Pages not counted yet",
+    "status": {
+      "processing": "Processing",
+      "ready": "Ready",
+      "failed": "Failed"
+    },
+    "audience": {
+      "all_teachers": "All teachers",
+      "chosen": "Chosen teachers",
+      "owner": "One teacher's own"
+    },
+    "switch": {
+      "label": "Show “{title}” to teachers",
+      "on": "On",
+      "off": "Off"
+    },
+    "actions": {
+      "assign": "Teachers",
+      "rename": "Rename",
+      "retry": "Retry"
+    },
+    "uploadDialog": {
+      "title": "Upload a book",
+      "titleLabel": "Book title",
+      "pick": "Choose a PDF file",
+      "hint": "PDF only, up to {n} MB.",
+      "submit": "Upload",
+      "stage": {
+        "hashing": "Preparing the file…",
+        "uploading": "Uploading the file…",
+        "processing": "Uploaded. The pages are being prepared; the book shows “Ready” when done."
+      },
+      "problem": {
+        "type": "This is not a PDF. Choose a PDF file.",
+        "too_large": "The file is larger than {n} MB.",
+        "failed": "The upload failed. Try again."
+      }
+    },
+    "assignDialog": {
+      "title": "Who opens “{title}”?",
+      "all": "All teachers",
+      "chosen": "Chosen teachers",
+      "teachers": "Teachers",
+      "needTeacher": "Choose at least one teacher."
+    },
+    "renameDialog": {
+      "title": "Rename the book",
+      "label": "New title"
+    },
+    "saveFailed": "Saving failed. Try again."
+  },
   "permissions": {
     "areas": {
       "people": "Leads and hiring",

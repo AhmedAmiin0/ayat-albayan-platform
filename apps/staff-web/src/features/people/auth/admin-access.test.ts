@@ -28,6 +28,13 @@ describe('pagePermission', () => {
     expect(adminRedirect(me('settings.read'), '/admin/communications')).toBeNull();
   });
 
+  it('the lesson library needs books.manage, apart from the booking page', () => {
+    expect(pagePermission('/admin/lesson-books')).toBe('books.manage');
+    expect(pagePermission('/admin/book')).toBe('booking.write');
+    expect(adminRedirect(me('lessons.read'), '/admin/lesson-books')).toBe('/admin/schedule');
+    expect(adminRedirect(me('books.manage'), '/admin/lesson-books')).toBeNull();
+  });
+
   it('does not confuse prefixes and leaves unknown paths open', () => {
     expect(pagePermission('/admin/paymentsx')).toBeNull();
     expect(pagePermission('/teacher')).toBeNull();

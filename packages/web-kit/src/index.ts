@@ -98,6 +98,8 @@ export * from './components/ui/overlay/use-dismiss';
 export * from './components/ui/overlay/use-focus-on-change';
 export * from './components/ui/overlay/use-focus-trap';
 export * from './components/ui/surface';
+export * from './components/ui/toggle/Checkbox';
+export * from './components/ui/toggle/Switch';
 export { AudioPlayer } from './lesson-files/AudioPlayer';
 export * from './lesson-files/file-words';
 export * from './lib/clock';
