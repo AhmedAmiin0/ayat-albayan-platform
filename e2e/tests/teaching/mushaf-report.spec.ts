@@ -11,7 +11,7 @@ import {
 } from '../../support/teaching/mushaf';
 import { wordsOf } from '../../support/teaching/mushaf-probe';
 import {
-  matchable,
+  pdfHas,
   reportMarks,
   reportPdfText,
   savedMarkCount,
@@ -85,8 +85,8 @@ test.describe('word marks reach the report', () => {
     await expect(teacher.getByText(ar.reports.submitted)).toBeVisible();
 
     const pdf = await reportPdfText(lessonId);
-    expect(pdf).toContain(matchable(surahName(2)));
-    expect(pdf).not.toContain(matchable(surahName(1)));
+    expect(pdfHas(pdf, surahName(2))).toBe(true);
+    expect(pdfHas(pdf, surahName(1))).toBe(false);
     await closeAll([teacher]);
   });
 });

@@ -51,5 +51,14 @@ export async function reportPdfText(lessonId: string): Promise<string> {
 }
 
 /** Folded and normalised text, without spaces, for substring checks. */
-export const matchable = (text: string): string =>
+const matchable = (text: string): string =>
   normalizeArabic(text.normalize('NFKC')).replaceAll(String.fromCharCode(0), '').replace(/\s/g, '');
+
+/**
+ * Does the extracted PDF text hold `text`? The PDF stores shaped Arabic in visual order, so a
+ * line may come out reversed; both orders count.
+ */
+export const pdfHas = (pdf: string, text: string): boolean => {
+  const want = matchable(text);
+  return pdf.includes(want) || pdf.includes(want.split('').reverse().join(''));
+};
