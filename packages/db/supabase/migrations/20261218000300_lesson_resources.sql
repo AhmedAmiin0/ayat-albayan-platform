@@ -5,9 +5,10 @@
 -- 1. lesson_resources: one row per resource; kind decides which columns are set (checks below).
 --    Deleting is soft (deleted_at), so a card already posted to the chat keeps a row to point at.
 --    card_posted_at makes the chat card listener idempotent (it claims the row before posting).
--- 2. RLS: the lesson's teacher reads and writes; the lesson's students and their guardians read the
---    live rows; admins and the lesson's salesperson read. The API (service role) is the real
---    writer and enforces the same rules, and it checks the uploaded object before a file row.
+-- 2. RLS: the lesson's teacher, admins and the lesson's salesperson read; the lesson's students
+--    and their guardians read the live rows. Clients never write: the API (service role) is the
+--    only writer, as it checks the uploaded object (path, type, size) before a file row and
+--    keeps a delete final, so authenticated holds no insert or update grant or policy.
 -- 3. An insert enqueues lesson_resource.added {resource_id, lesson_id} in the same transaction;
 --    the event id is the resource id, so a repeat is a no-op (rule 8).
 -- 4. Bucket lesson-resources: no storage.objects policy, as channel-media (20261117090300): the
@@ -94,15 +95,7 @@ create policy lesson_resources_teacher_read on public.lesson_resources for selec
   using (public.is_my_lesson(lesson_id));
 
 drop policy if exists lesson_resources_teacher_insert on public.lesson_resources;
-create policy lesson_resources_teacher_insert on public.lesson_resources for insert to authenticated
-  with check (public.is_my_lesson(lesson_id)
-    and teacher_id = (select public.my_teacher_id())
-    and created_by = (select auth.uid()));
-
 drop policy if exists lesson_resources_teacher_delete on public.lesson_resources;
-create policy lesson_resources_teacher_delete on public.lesson_resources for update to authenticated
-  using (public.is_my_lesson(lesson_id))
-  with check (public.is_my_lesson(lesson_id));
 
 drop policy if exists lesson_resources_family_read on public.lesson_resources;
 create policy lesson_resources_family_read on public.lesson_resources for select to authenticated
@@ -110,9 +103,6 @@ create policy lesson_resources_family_read on public.lesson_resources for select
 
 revoke all on public.lesson_resources from anon, authenticated;
 grant select on public.lesson_resources to authenticated;
-grant insert (lesson_id, teacher_id, kind, title, url, storage_path, mime, size_bytes,
-  duration_ms, created_by) on public.lesson_resources to authenticated;
-grant update (deleted_at) on public.lesson_resources to authenticated;
 grant all on public.lesson_resources to service_role;
 
 create or replace function public.lesson_resource_added() returns trigger
