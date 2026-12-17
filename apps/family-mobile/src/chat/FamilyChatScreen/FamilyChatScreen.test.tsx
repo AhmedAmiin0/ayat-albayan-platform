@@ -37,10 +37,18 @@ const page: ChannelPage = {
   my_last_read_at: null,
 };
 const PRESENCE = { enabled: false, peers: [] };
+const SERVER_NOW = '2026-11-16T10:00:00.000Z';
+/** The other reads of the screen: presence off, no lesson running or ahead, the login. */
+const OTHER: Record<string, unknown> = {
+  '/portal/students/s1/channel/presence': PRESENCE,
+  '/portal/students/s1/channel/running-lesson': { running: null, server_now: SERVER_NOW },
+  '/portal/students/s1/channel/lesson-window': { next: null, server_now: SERVER_NOW },
+  '/portal/me': { kind: 'guardian', students: [], renew_url: null },
+};
 
 beforeEach(() => {
   jest.clearAllMocks();
-  mockApi.onRead(async ({ path }) => (path.endsWith('/presence') ? PRESENCE : page));
+  mockApi.onRead(async ({ path }) => OTHER[path] ?? page);
   mockApi.onWrite(() => ({}));
 });
 
@@ -60,6 +68,11 @@ test("a guardian's chat: the child's thread on the portal routes, and a reply", 
   await waitFor(() =>
     expect(mockApi.writes()).toContainEqual({ method: 'POST', path: path, body: body }),
   );
+});
+
+test('the lesson bar under the header: no lesson ahead, so the call button is disabled', async () => {
+  await renderWithQuery(<FamilyChatScreen />, freshQueryClient());
+  expect(await screen.findByRole('button', { name: t.portal.lessonLive.noLesson })).toBeDisabled();
 });
 
 test('refused by the API (the chat off): the load error, no composer', async () => {

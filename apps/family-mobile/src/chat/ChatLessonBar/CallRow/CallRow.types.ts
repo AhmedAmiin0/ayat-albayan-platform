@@ -3,7 +3,7 @@ import type { ClockOptions } from '@ab/time';
 
 export interface CallRowProps {
   state: CallButtonState;
-  /** The viewer's clock. */
+  /** The student's clock. */
   clock: ClockOptions;
   studentId: string;
 }

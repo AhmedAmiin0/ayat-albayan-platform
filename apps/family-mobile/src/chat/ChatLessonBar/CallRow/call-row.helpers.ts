@@ -5,7 +5,7 @@ import { t } from '@ab/mobile-kit';
 
 type Disabled = Extract<CallButtonState, { kind: 'disabled' }>;
 
-/** The disabled button's words: the next lesson on the viewer's clock, or none ahead. */
+/** The disabled button's words: the next lesson on the student's clock, or none ahead. */
 export function disabledLabel(state: Disabled, clock: ClockOptions): string {
   const words = t.portal.lessonLive;
   return state.reason === 'before_window'
