@@ -1,5 +1,5 @@
-import { globalAyah, isAyah, type AyahRef } from './quran';
-import { AYAH_WORD_COUNTS } from './quran-word-counts';
+import { globalAyah, isAyah, type AyahRef } from '../../reports';
+import { AYAH_WORD_COUNTS } from './mushaf-word-counts';
 
 const DIGITS = 2;
 

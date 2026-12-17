@@ -1,17 +1,29 @@
 import { z } from 'zod';
-import { PAGE_COUNT } from '../../reports';
+import { PAGE_COUNT, wordKey as anyWordKey } from '../../reports';
+import { wordParts } from './mushaf-keys';
+import { ayahWordCount } from './mushaf-words';
 
-// The word and ayah keys and the mark kinds sit beside the Quran data, so the v2 report's
-// content can hold kept marks without the reports folder importing this one.
+// The ayah key and the mark kinds sit beside the Quran data, so the v2 report's content can hold
+// kept marks without the reports folder importing this one.
 export {
   ayahKey,
   MARK_KINDS,
   markKind,
-  wordKey,
   type AyahKey,
   type MarkKind,
   type WordKey,
 } from '../../reports';
+
+const inAyah = (key: string): boolean => {
+  const [surah, ayah, word] = wordParts(key);
+  return word <= ayahWordCount({ surah, ayah });
+};
+
+/**
+ * A word key of the shared page and its saved marks: never past its ayah's last word, so the
+ * server refuses a word that does not exist (the room's messages and the save body use it).
+ */
+export const wordKey = anyWordKey.refine(inAyah, 'not a word');
 
 export const pageNumber = z.int().min(1).max(PAGE_COUNT);
 

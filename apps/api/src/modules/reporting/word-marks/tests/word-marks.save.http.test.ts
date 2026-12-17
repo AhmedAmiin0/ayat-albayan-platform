@@ -53,4 +53,12 @@ describe('POST /lessons/:id/word-marks', () => {
     expect((await t.call({ method: 'POST', who: 'teacher', body: bad })).statusCode).toBe(400);
     expect(t.repo.save).not.toHaveBeenCalled();
   });
+
+  it("a word past its ayah's last word is 400; the ayah's last word saves", async () => {
+    const past = saveBody({ marks: [{ word: '1:1:5', kind: 'mistake' }] });
+    expect((await t.call({ method: 'POST', who: 'teacher', body: past })).statusCode).toBe(400);
+    expect(t.repo.save).not.toHaveBeenCalled();
+    const last = saveBody({ marks: [{ word: '1:1:4', kind: 'mistake' }] });
+    expect((await t.call({ method: 'POST', who: 'teacher', body: last })).statusCode).toBe(200);
+  });
 });

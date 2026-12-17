@@ -1,6 +1,6 @@
 import type { MushafPage } from '@ab/shared/mushaf';
 
-export const WORD_COUNTS_MODULE = 'packages/shared/src/reports/quran/quran-word-counts.ts';
+export const WORD_COUNTS_MODULE = 'packages/shared/src/schedule/mushaf/mushaf-word-counts.ts';
 
 /** Two base-36 digits hold up to 1295 words, far above the longest ayah (2:282, 128 words). */
 const DIGITS = 2;

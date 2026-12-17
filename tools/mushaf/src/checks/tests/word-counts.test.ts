@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ayahWordCount } from '@ab/shared';
+import { ayahWordCount } from '@ab/shared/mushaf';
 import { describe, expect, it } from 'vitest';
 import { REPO_ROOT, WORD_COUNTS_MODULE, wordCountsModule } from '../../output/index.ts';
 import { ayahBlocks, bundle } from '../load.ts';

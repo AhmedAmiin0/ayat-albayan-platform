@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ayahWordCount } from '../../../reports';
-import { ayahKey, ayahOfWord, compareWordKeys, toAyahKey, toWordKey, wordKey, wordParts } from '..';
+import { ayahKey, ayahOfWord, ayahWordCount, compareWordKeys, toAyahKey, toWordKey, wordKey, wordParts } from '..';
 
 describe('word keys', () => {
   it('builds and splits surah:ayah:word', () => {
