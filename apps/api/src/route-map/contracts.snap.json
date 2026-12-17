@@ -13622,8 +13622,7 @@
                },
                "required": [
                 "word",
-                "kind",
-                "text"
+                "kind"
                ],
                "additionalProperties": false
               }
@@ -22165,8 +22164,7 @@
             },
             "required": [
              "word",
-             "kind",
-             "text"
+             "kind"
             ],
             "additionalProperties": false
            }
@@ -23263,8 +23261,7 @@
                },
                "required": [
                 "word",
-                "kind",
-                "text"
+                "kind"
                ],
                "additionalProperties": false
               }
@@ -24541,8 +24538,7 @@
             },
             "required": [
              "word",
-             "kind",
-             "text"
+             "kind"
             ],
             "additionalProperties": false
            }
@@ -25335,8 +25331,7 @@
             },
             "required": [
              "word",
-             "kind",
-             "text"
+             "kind"
             ],
             "additionalProperties": false
            }
@@ -26082,8 +26077,7 @@
           },
           "required": [
            "word",
-           "kind",
-           "text"
+           "kind"
           ],
           "additionalProperties": false
          }
@@ -84323,8 +84317,7 @@
           },
           "required": [
            "word",
-           "kind",
-           "text"
+           "kind"
           ],
           "additionalProperties": false
          }
@@ -84917,8 +84910,7 @@
         },
         "required": [
          "word",
-         "kind",
-         "text"
+         "kind"
         ],
         "additionalProperties": false
        }
@@ -85605,8 +85597,7 @@
           },
           "required": [
            "word",
-           "kind",
-           "text"
+           "kind"
           ],
           "additionalProperties": false
          }
@@ -86538,8 +86529,7 @@
           },
           "required": [
            "word",
-           "kind",
-           "text"
+           "kind"
           ],
           "additionalProperties": false
          }
@@ -87559,8 +87549,7 @@
           },
           "required": [
            "word",
-           "kind",
-           "text"
+           "kind"
           ],
           "additionalProperties": false
          }
@@ -88147,8 +88136,7 @@
         },
         "required": [
          "word",
-         "kind",
-         "text"
+         "kind"
         ],
         "additionalProperties": false
        }
@@ -88835,8 +88823,7 @@
           },
           "required": [
            "word",
-           "kind",
-           "text"
+           "kind"
           ],
           "additionalProperties": false
          }
@@ -115691,8 +115678,7 @@
           },
           "required": [
            "word",
-           "kind",
-           "text"
+           "kind"
           ],
           "additionalProperties": false
          }
@@ -116284,8 +116270,7 @@
         },
         "required": [
          "word",
-         "kind",
-         "text"
+         "kind"
         ],
         "additionalProperties": false
        }
@@ -116963,8 +116948,7 @@
           },
           "required": [
            "word",
-           "kind",
-           "text"
+           "kind"
           ],
           "additionalProperties": false
          }
@@ -117976,8 +117960,7 @@
           },
           "required": [
            "word",
-           "kind",
-           "text"
+           "kind"
           ],
           "additionalProperties": false
          }
@@ -118563,8 +118546,7 @@
         },
         "required": [
          "word",
-         "kind",
-         "text"
+         "kind"
         ],
         "additionalProperties": false
        }
@@ -119242,8 +119224,7 @@
           },
           "required": [
            "word",
-           "kind",
-           "text"
+           "kind"
           ],
           "additionalProperties": false
          }
