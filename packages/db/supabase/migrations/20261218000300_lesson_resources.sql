@@ -46,11 +46,13 @@ create table if not exists public.lesson_resources (
     and (url is null or (url ~ '^https://' and char_length(url) <= 2000))
     and (kind <> 'link' or (storage_path is null and mime is null and size_bytes is null))
   ),
-  -- A file or voice row holds its whole object, inside its own lesson's folder.
+  -- A file or voice row holds its whole object, inside its own lesson's folder, in Supabase or
+  -- in MinIO, whose paths carry the «minio:» marker (docs/45).
   constraint lesson_resources_file_check check (
     (kind = 'link') = (storage_path is null)
     and (storage_path is null or (
-      storage_path like lesson_id::text || '/%'
+      (storage_path like lesson_id::text || '/%'
+        or storage_path like 'minio:' || lesson_id::text || '/%')
       and mime is not null and size_bytes between 1 and 20971520))
   ),
   constraint lesson_resources_voice_check check (
