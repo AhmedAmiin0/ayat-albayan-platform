@@ -14,7 +14,7 @@ export async function setBooksEnabled(on: boolean): Promise<void> {
   await setSetting(BOOKS_SETTING, on);
 }
 
-/** «مكتبة الحلقات»: its list, one book's row and the upload and assign dialogs. */
+/** The lesson library page: its list, one book's row and the upload and assign dialogs. */
 export function library(page: Page) {
   const list = page.getByRole('list', { name: L.listLabel });
   const row = (title: string): Locator =>

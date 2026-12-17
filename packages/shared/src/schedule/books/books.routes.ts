@@ -14,7 +14,7 @@ import {
 const byId = z.object({ id: z.uuid() });
 const manage = { permissions: ['books.manage'], tags: ['books'] } as const;
 
-/** «مكتبة الحلقات» (docs/74): the admin's library. Nothing is ever deleted. */
+/** The lesson library (docs/74): the admin's books. Nothing is ever deleted. */
 export const bookLibraryRoutes = {
   list: defineRoute({ method: 'GET', path: '/books', response: lessonBookListSchema, ...manage }),
   /** A new book (processing) and a signed PUT for <id>/<version>/source.pdf. */
@@ -60,7 +60,7 @@ export const bookLibraryRoutes = {
   }),
 };
 
-/** A teacher's own upload from the room's «الكتب» sheet: only that teacher sees it. */
+/** A teacher's own upload from the room's books sheet: only that teacher sees it. */
 export const ownBookRoutes = {
   uploadUrl: defineRoute({
     method: 'POST',
