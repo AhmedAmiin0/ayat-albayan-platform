@@ -16,10 +16,10 @@ export const NEXT = {
   ...{ opens_at: '2026-12-18T13:45:00.000Z', closes_at: '2026-12-18T14:45:00.000Z' },
 };
 const student = {
-  ...{ id: STUDENT, code: 'AB-0183', name: 'يوسف', tz: 'Asia/Riyadh' },
+  ...{ id: STUDENT, code: 'AB-0183', name: 'Yusuf', tz: 'Asia/Riyadh' },
   ...{ attendance: null, chargeable: true, seq: null },
 };
-const teacher = { id: 't1', display_name_ar: 'أبرار', tz: 'Africa/Cairo' };
+const teacher = { id: 't1', display_name_ar: 'Abrar', tz: 'Africa/Cairo' };
 
 /** A lesson of this student as her week read gives it; only the panel's fields vary. */
 const lesson = (over: Partial<LessonView> & Pick<LessonView, 'id' | 'starts_at'>): LessonView => ({
@@ -35,7 +35,7 @@ export const asked = (requested_by: 'family' | 'teacher') =>
   lesson({
     ...{ id: LESSON, starts_at: NEXT.starts_at },
     pending_proposal: {
-      ...{ id: REQ, proposed_starts_at: '2026-12-19T15:00:00.000Z', note: 'سفر' },
+      ...{ id: REQ, proposed_starts_at: '2026-12-19T15:00:00.000Z', note: 'Travel' },
       ...{ created_at: '2026-12-17T10:00:00.000Z', requested_by },
     },
   });

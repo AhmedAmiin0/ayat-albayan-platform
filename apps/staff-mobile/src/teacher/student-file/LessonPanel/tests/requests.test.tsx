@@ -23,7 +23,7 @@ test('a family request shows with its proposed time and note; accept asks once',
   mockApi.onWrite(async () => asked('family'));
   await showPanel(mockApi, { next: NEXT, lessons: [asked('family')] });
   expect(await screen.findByTestId('panel-request')).toBeOnTheScreen();
-  expect(screen.getByText(w.requestNote.replace('{note}', 'سفر'))).toBeOnTheScreen();
+  expect(screen.getByText(w.requestNote.replace('{note}', 'Travel'))).toBeOnTheScreen();
   await fireEvent.press(screen.getByText(cards.accept));
   await fireEvent.press(screen.getByText(cards.accept));
   await waitFor(() =>
