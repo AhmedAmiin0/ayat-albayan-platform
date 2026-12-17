@@ -6801,6 +6801,61 @@
       "missing": "The file did not reach the server; upload it again"
     }
   },
+  "bookRoom": {
+    "chip": {
+      "none": "Books",
+      "label": "Choose what the lesson shows: {title}"
+    },
+    "button": {
+      "start": "Books",
+      "on": "Book shown"
+    },
+    "sheet": {
+      "title": "Books",
+      "quran": "The Holy Quran",
+      "quranNote": "The shared mushaf page",
+      "stop": "Stop showing",
+      "search": "Search for a book",
+      "loading": "Loading books…",
+      "failed": "Could not load the books. Check the connection and try again.",
+      "retry": "Try again",
+      "empty": "No books are available to you yet.",
+      "noMatch": "No book by that name.",
+      "pages": "{count} pages",
+      "shown": "Shown now"
+    },
+    "upload": {
+      "pick": "Upload a PDF",
+      "busy": "Uploading the file…",
+      "processing": "The book is being prepared and appears in the list when ready.",
+      "too_large": "The file is over the limit ({mb} MB).",
+      "not_pdf": "This file is not a PDF.",
+      "failed": "Could not upload the file. Try again."
+    },
+    "stage": "Shared book page",
+    "where": "Page {page} of {count}",
+    "prev": "Previous page",
+    "next": "Next page",
+    "loading": "Loading the page…",
+    "failed": "Could not load the page. Check the connection and try again.",
+    "retry": "Try again",
+    "page": "Book page {page}",
+    "canvas": "Book page: tap a spot to mark it",
+    "follow": "Following the teacher's page",
+    "hint": "Pick a kind of mark, then tap its spot on the page; the eraser removes the nearest mark.",
+    "studentHint": "Your teacher lets you point and mark on the page.",
+    "perm": "The student may point and mark",
+    "watch": "You see the page and its marks as they are made; they reach the lesson report after it ends.",
+    "note": {
+      "label": "Note on the mark",
+      "save": "Save the note",
+      "hint": "One line, 80 characters at most."
+    },
+    "marks": {
+      "title": "Book marks in this lesson · {count}",
+      "row": "Page {page} · {kind}"
+    }
+  },
   "permissions": {
     "areas": {
       "people": "Leads and hiring",
