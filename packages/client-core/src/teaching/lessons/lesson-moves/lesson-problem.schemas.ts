@@ -7,6 +7,8 @@ export const TEACHER_LESSON_PROBLEMS = [
   'date_in_past',
   'proposal_decided',
   'outside_lesson_window',
+  'invalid_transition',
+  'request_not_found',
   'forbidden',
   'failed',
 ] as const;

@@ -10613,6 +10613,8 @@
       "date_in_past": "This time has passed. Pick a later time.",
       "proposal_decided": "This request was already answered.",
       "outside_lesson_window": "The lesson is not open now. Entry opens 15 minutes before it starts.",
+      "invalid_transition": "This lesson is closed, so it cannot be changed now.",
+      "request_not_found": "This request no longer exists.",
       "forbidden": "You may not change this lesson.",
       "failed": "The request failed. Try again."
     },
