@@ -66,7 +66,7 @@ test('the lesson screen’s order: next lesson, resources, last report, then the
   expect(at(S.resources)).toBeGreaterThan(-1);
   expect(at(S.resources)).toBeLessThan(at(S.lastReport));
   expect(at(S.lastReport)).toBeLessThan(at(S.reschedule));
-  expect(screen.getByText(S.resourcesEmpty)).toBeTruthy();
+  expect(await screen.findByText(S.resourcesEmpty)).toBeTruthy();
   expect(mockApi.reads().map((r) => r.path)).toContainEqual(
     expect.stringMatching(/\/lessons\/22222222-2222-4222-8222-222222222222\/resources$/),
   );
