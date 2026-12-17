@@ -5,6 +5,7 @@ import type { RoomPlatform, RoomSnapshot } from '../../model/room-types';
 import { t } from '../../../lib/i18n/i18n';
 import { AppText, Notice } from '../../../ui';
 import { type, useTheme } from '../../../theme';
+import { MushafShareButton, MushafStage, type RoomMushaf } from '../../mushaf';
 import { ParticipantGrid } from '../ParticipantGrid';
 import { RoomControls, type RoomControlsActions } from '../RoomControls';
 
@@ -24,9 +25,11 @@ interface RoomLiveProps {
   chatUnread: number | null;
   /** The panel over the foot: the participants, the leave question, the chat notice. */
   sheet: ReactNode;
+  /** The shared mushaf page: while it is open it takes the videos' place. */
+  mushaf: RoomMushaf;
 }
 
-export function RoomLive({ snap, Video, controls, chatUnread, sheet }: RoomLiveProps) {
+export function RoomLive({ snap, Video, controls, chatUnread, sheet, mushaf }: RoomLiveProps) {
   const { color } = useTheme();
   return (
     <View style={{ flex: 1 }}>
@@ -50,10 +53,15 @@ export function RoomLive({ snap, Video, controls, chatUnread, sheet }: RoomLiveP
           <Notice message={`${t.classroom.mute.byStaff}\n${t.mobileRoom.mutedHint}`} />
         </View>
       ) : null}
-      <ParticipantGrid tiles={snap.tiles} Video={Video} actions={controls} />
+      {mushaf.open ? (
+        <MushafStage room={mushaf} />
+      ) : (
+        <ParticipantGrid tiles={snap.tiles} Video={Video} actions={controls} />
+      )}
       <RoomControls
         state={{ micOn: snap.micOn, camOn: snap.camOn, output: controls.output, chatUnread }}
         actions={controls}
+        share={<MushafShareButton room={mushaf} />}
       />
       {sheet}
     </View>

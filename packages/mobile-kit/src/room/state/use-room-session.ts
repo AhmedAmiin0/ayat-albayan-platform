@@ -54,6 +54,8 @@ export function useRoomSession(input: RoomSessionInput) {
   };
   return {
     target,
+    /** The room's data channel (the shared mushaf page rides on it). */
+    client,
     phase,
     snap,
     preview,

@@ -51,6 +51,8 @@ export interface RoomCredentials {
   role: JoinRole | null;
   /** false on a trial lesson: no chat between the family and the teacher yet. */
   chat: boolean;
+  /** The lesson is held on Google Meet: no shared mushaf page (absent: our own classroom). */
+  meet?: boolean | undefined;
 }
 
 export interface MediaWish {

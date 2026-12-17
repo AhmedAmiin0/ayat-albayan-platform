@@ -1,0 +1,1 @@
+export { AyahRun } from './AyahRun';
