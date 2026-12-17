@@ -8,8 +8,19 @@ import type {
 import type { RoomJoinResult } from '@ab/schedule';
 import type { RoomController } from '@ab/web-kit/classroom/room/livekit/use-room';
 
-/** The lesson teacher's save of the room's marks to the lesson report. */
-export type SaveMarks = (marks: MarkedWord[]) => Promise<unknown>;
+/** A student of the lesson, as the save picks whose report gets the marks. */
+export interface MarksStudent {
+  id: string;
+  name: string;
+}
+
+export interface SaveMarksInput {
+  marks: MarkedWord[];
+  studentId: string;
+}
+
+/** The lesson teacher's save of the room's marks to one student's lesson report. */
+export type SaveMarks = (input: SaveMarksInput) => Promise<unknown>;
 
 /** What the page that opened the room says about the shared mushaf page. */
 export interface MushafRoomOptions {
@@ -17,6 +28,8 @@ export interface MushafRoomOptions {
   enabled: boolean;
   /** The save to the report; absent: no save button (a meeting, an admin's visit). */
   onSaveMarks?: SaveMarks | undefined;
+  /** The lesson's students: a group lesson asks which one's report gets the marks. */
+  students?: readonly MarksStudent[] | undefined;
   /** Test seams: the page files and the font (the web host's by default). */
   files?: MushafFilesPort | undefined;
   font?: MushafFontPort | undefined;
@@ -32,6 +45,7 @@ export interface RoomMushaf {
   /** A leader, the switch on, our own classroom (not a Meet lesson). */
   canShare: boolean;
   onSaveMarks: SaveMarks | null;
+  students: readonly MarksStudent[];
   files: MushafFilesPort;
   font: MushafFontPort;
 }

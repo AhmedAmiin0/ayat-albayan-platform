@@ -43,6 +43,7 @@ const mayShare = ({ join, options }: RoomMushafInput): boolean =>
 
 const portsOf = (options: MushafRoomOptions) => ({
   onSaveMarks: options.onSaveMarks ?? null,
+  students: options.students ?? [],
   files: options.files ?? webMushafFiles,
   font: options.font ?? webMushafFont,
 });

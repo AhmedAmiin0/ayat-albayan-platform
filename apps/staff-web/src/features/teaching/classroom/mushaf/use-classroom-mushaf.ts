@@ -1,10 +1,10 @@
-import { useSaveWordMarks, type MarkedWord } from '@ab/client-core';
-import { useQueryClient } from '@tanstack/react-query';
+import { useSaveWordMarks } from '@ab/client-core';
+import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { call, usePublicConfig } from '@ab/web-kit';
-import type { MushafRoomOptions } from '@ab/web-kit/room';
+import type { MushafRoomOptions, SaveMarksInput } from '@ab/web-kit/room';
 import { reportFormQuery } from '@/features/reporting/reports';
-import { batchKey, marksBody } from './classroom-mushaf';
+import { batchKey, marksBody, studentsOf } from './classroom-mushaf';
 import type { ClassroomMushafInput } from './classroom-mushaf.types';
 
 const savesToReport = (input: ClassroomMushafInput): boolean =>
@@ -12,25 +12,23 @@ const savesToReport = (input: ClassroomMushafInput): boolean =>
 
 /**
  * The shared mushaf page of a staff room: the admin switch, and for the lesson's teacher the
- * save to the report, one batch per student of the lesson (their report form lists them).
+ * lesson's students and the save to one student's report (the panel asks which in a group).
  */
 export function useClassroomMushaf(input: ClassroomMushafInput): MushafRoomOptions {
   const enabled = usePublicConfig().classroom_mushaf_enabled;
-  const client = useQueryClient();
+  const saves = savesToReport(input);
+  const form = useQuery({ ...reportFormQuery(input.lessonId), enabled: saves });
   const save = useSaveWordMarks(call);
   const [keys] = useState(() => new Map<string, string>());
   const { lessonId } = input;
-  const onSaveMarks = async (marks: MarkedWord[]) => {
-    const form = await client.query(reportFormQuery(lessonId));
+  const onSaveMarks = async ({ marks, studentId }: SaveMarksInput) => {
     const make = () => crypto.randomUUID();
-    const body = (student: string) => ({
-      idempotency_key: batchKey(keys, { student, marks, make }),
-      student_id: student,
+    const body = {
+      idempotency_key: batchKey(keys, { student: studentId, marks, make }),
+      student_id: studentId,
       marks: marksBody(marks),
-    });
-    await Promise.all(
-      form.entries.map((e) => save.mutateAsync({ lessonId, body: body(e.student.id) })),
-    );
+    };
+    await save.mutateAsync({ lessonId, body });
   };
-  return savesToReport(input) ? { enabled, onSaveMarks } : { enabled };
+  return saves ? { enabled, onSaveMarks, students: studentsOf(form.data) } : { enabled };
 }

@@ -12,11 +12,18 @@ vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
 }));
 
 const MARKS = [{ word: '1:1:2', kind: 'mistake', ayah: '1:1' }] as const;
-const entry = (id: string) => ({ student: { id } });
+const entry = (id: string, name = 'سارة') => ({ student: { id, name } });
 
-function setup(input: { role: string; lesson?: boolean; enabled?: boolean }) {
+interface Setup {
+  role: string;
+  lesson?: boolean;
+  enabled?: boolean;
+  entries?: ReturnType<typeof entry>[];
+}
+
+function setup(input: Setup) {
   api.answer('GET', '/settings/public', { classroom_mushaf_enabled: input.enabled ?? true });
-  api.answer('GET', '/lessons/l-1/report-form', { entries: [entry('s-1')] });
+  api.answer('GET', '/lessons/l-1/report-form', { entries: input.entries ?? [entry('s-1')] });
   api.answer('POST', '/lessons/l-1/word-marks', { saved: 1, replayed: false });
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const wrapper = ({ children }: { children: ReactNode }) => (
@@ -34,15 +41,25 @@ describe('useClassroomMushaf', () => {
     await waitFor(() => expect(result.current.enabled).toBe(true));
   });
 
-  it('the lesson teacher saves the marks for the lesson student, the same batch once', async () => {
+  it('the lesson teacher saves the marks for the chosen student, the same batch once', async () => {
     const { result } = setup({ role: 'teacher' });
-    await result.current.onSaveMarks?.([...MARKS]);
-    await result.current.onSaveMarks?.([...MARKS]);
+    await waitFor(() => expect(result.current.students).toEqual([{ id: 's-1', name: 'سارة' }]));
+    await result.current.onSaveMarks?.({ marks: [...MARKS], studentId: 's-1' });
+    await result.current.onSaveMarks?.({ marks: [...MARKS], studentId: 's-1' });
     const saves = api.writes().filter((w) => w.path === '/lessons/l-1/word-marks');
     expect(saves).toHaveLength(2);
     const [first, second] = saves.map((w) => w.body);
     expect(first).toMatchObject({ student_id: 's-1', marks: [{ word: '1:1:2', kind: 'mistake' }] });
     expect(second).toEqual(first);
+  });
+
+  it('a group lesson lists every student and saves only for the one chosen', async () => {
+    const entries = [entry('s-1'), entry('s-2', 'مريم')];
+    const { result } = setup({ role: 'teacher', entries });
+    await waitFor(() => expect(result.current.students).toHaveLength(2));
+    await result.current.onSaveMarks?.({ marks: [...MARKS], studentId: 's-2' });
+    const saves = api.writes().filter((w) => w.path === '/lessons/l-1/word-marks');
+    expect(saves.map((w) => w.body)).toEqual([expect.objectContaining({ student_id: 's-2' })]);
   });
 
   it('an admin, or a meeting room, gets no save', () => {

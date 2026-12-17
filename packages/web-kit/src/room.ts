@@ -3,4 +3,9 @@ export * from './classroom/room/components/ClassroomRoom';
 export * from './portal/ChildPanel/ChildPanel';
 export * from './portal/home/ChildCard/ChildCard';
 export * from './portal/lessons/RoomOverlay/RoomOverlay';
-export type { MushafRoomOptions, SaveMarks } from './classroom/room/mushaf/room/room-mushaf.types';
+export type {
+  MarksStudent,
+  MushafRoomOptions,
+  SaveMarks,
+  SaveMarksInput,
+} from './classroom/room/mushaf/room/room-mushaf.types';

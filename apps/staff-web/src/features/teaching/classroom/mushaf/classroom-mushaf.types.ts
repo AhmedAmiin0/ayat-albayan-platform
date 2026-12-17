@@ -14,3 +14,8 @@ export interface ClassroomMushafInput {
   /** A lesson's room (a meeting has no report). */
   lesson: boolean;
 }
+
+/** What the save needs of the report form: its students. */
+export interface FormStudents {
+  entries: readonly { student: { id: string; name: string } }[];
+}

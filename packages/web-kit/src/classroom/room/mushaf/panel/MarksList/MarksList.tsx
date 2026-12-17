@@ -1,4 +1,5 @@
 import { Button } from '@ab/web-kit/components/ui/form/Button';
+import { RadioChips } from '@ab/web-kit/components/ui/form/RadioChips';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { cn } from '@ab/web-kit/lib/utils';
 import { MARK_LOOK } from '@ab/web-kit/classroom/room/mushaf/stage/mushaf-look';
@@ -31,6 +32,15 @@ export function MarksList(props: MarksListProps) {
           </li>
         ))}
       </ul>
+      {m.canSave && m.pick.length > 0 && (
+        <RadioChips
+          name={m.pickName}
+          legend={t.mushaf.marks.student}
+          options={m.pick}
+          value={m.studentId}
+          onChange={m.setStudent}
+        />
+      )}
       {m.canSave && (
         <Button
           type="button"

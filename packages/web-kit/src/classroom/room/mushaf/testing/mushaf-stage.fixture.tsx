@@ -1,7 +1,7 @@
 import { createMushafStore, type MushafFilesPort, type MushafSender } from '@ab/client-core';
 import { act, screen, waitFor } from '@testing-library/react';
 import { expect } from 'vitest';
-import type { RoomMushaf, SaveMarks } from '@ab/web-kit/classroom/room/mushaf/room/room-mushaf.types';
+import type { MarksStudent, RoomMushaf, SaveMarks } from '@ab/web-kit/classroom/room/mushaf/room/room-mushaf.types';
 import { MushafStage } from '@ab/web-kit/classroom/room/mushaf/stage/MushafStage';
 import { renderWithClient } from '@ab/web-kit/testing/query-render';
 import { fakeFiles, fakeFont } from './mushaf-pages.fixture';
@@ -13,19 +13,24 @@ export const LEAD: MushafSender = { identity: 'teacher-1', role: 'teacher' };
 export const PUPIL: MushafSender = { identity: 'student-1', role: 'guest' };
 export const GUARDIAN: MushafSender = { identity: 'guardian-1', role: null };
 
+const ONE: readonly MarksStudent[] = [{ id: 's-1', name: 'سارة' }];
+
 export interface StageInput {
   me: MushafSender;
   files?: MushafFilesPort;
   onSaveMarks?: SaveMarks;
+  /** The lesson's students (one by default). */
+  students?: readonly MarksStudent[];
 }
 
-export function openStage({ me, files = fakeFiles(), onSaveMarks }: StageInput) {
+export function openStage({ me, files = fakeFiles(), onSaveMarks, students = ONE }: StageInput) {
   const mushaf = createMushafStore(me);
   const room: RoomMushaf = {
     mushaf,
     open: true,
     canShare: true,
     onSaveMarks: onSaveMarks ?? null,
+    students,
     files,
     font: fakeFont(),
   };

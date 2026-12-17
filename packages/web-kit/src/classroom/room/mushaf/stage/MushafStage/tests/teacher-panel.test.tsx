@@ -34,7 +34,11 @@ describe('the teacher panel', () => {
     fireEvent.click(word('1:1:2'));
     fireEvent.click(save());
     expect(await screen.findByText(t.mushaf.marks.saved)).toBeTruthy();
-    expect(onSaveMarks).toHaveBeenCalledWith([{ word: '1:1:2', kind: 'mistake', ayah: '1:1' }]);
+    expect(onSaveMarks).toHaveBeenCalledWith({
+      marks: [{ word: '1:1:2', kind: 'mistake', ayah: '1:1' }],
+      studentId: 's-1',
+    });
+    expect(screen.queryByRole('group', { name: t.mushaf.marks.student })).toBeNull();
     fireEvent.click(word('1:1:3'));
     expect(screen.queryByText(t.mushaf.marks.saved)).toBeNull();
   });

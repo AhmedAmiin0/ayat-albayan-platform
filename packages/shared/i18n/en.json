@@ -10571,6 +10571,7 @@
       "title": "Marks in this lesson · {count}",
       "empty": "No marks yet.",
       "row": "{kind} · verse {ayah}",
+      "student": "Whose report gets these marks?",
       "save": "Add the marks to the lesson report",
       "saving": "Saving…",
       "saved": "The marks were added to the lesson report.",
