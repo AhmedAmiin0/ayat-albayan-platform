@@ -6,7 +6,7 @@ import { at, fakeJob, sampleLesson } from './reminders.fakes';
 // with direct links. No short link is made on this path.
 
 const PAGE = 'https://app.example/teacher/report/L1';
-const LINKS = { join: 'join-tok', report: { suffix: 'L1', url: PAGE } };
+const LINKS = { join: 'join-tok', meet: 'meet-tok', report: { suffix: 'L1', url: PAGE } };
 const coded = sampleLesson({
   meeting_link: 'https://meet.google.com/abc-defg-hij',
   students: [

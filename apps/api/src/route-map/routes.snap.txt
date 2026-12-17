@@ -126,6 +126,7 @@ GET /lessons/overview access=lessons.read guards=- code=- LessonsController.over
 GET /me/notifications access=notifications.push guards=- code=- NotificationsController.list
 GET /me/profile access=signed-in guards=- code=- AccountController.profile
 GET /me/web-push/key access=notifications.push guards=- code=- WebPushController.key
+GET /meet/:token access=public guards=- code=- TeacherMeetController.go
 GET /meetings access=meetings.read guards=- code=- InternalMeetingsController.list
 GET /meetings/:id/invitees access=meetings.write guards=- code=- MeetingInvitesController.invitees
 GET /meetings/:id/recordings access=meetings.read guards=- code=- MeetingRecordingsController.list

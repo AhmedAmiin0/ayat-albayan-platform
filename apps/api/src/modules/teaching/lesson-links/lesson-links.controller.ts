@@ -30,6 +30,25 @@ export class TeacherJoinController {
   }
 }
 
+/** The Meet button's signed token redirects to the lesson's stored link; invalid: error page. */
+@Controller()
+export class TeacherMeetController {
+  constructor(
+    private readonly join: TeacherJoin,
+    private readonly limit: LessonLinksLimit,
+  ) {}
+
+  @Route(routes.meet)
+  async go(
+    @RouteInput() { params }: RouteInputOf<typeof routes.meet>,
+    @Ip() ip: string,
+    @Res({ passthrough: true }) res: LinkReply,
+  ): Promise<string> {
+    await this.limit.check('meet', { ip, link: params.token });
+    return answerLink(res, await this.join.meet(params.token, new Date()));
+  }
+}
+
 /**
  * The staff app opened with a join link: where the lesson is held, for the teacher the token names
  * only. Unknown, expired, foreign and gone are one 404, so the answer tells nothing more.

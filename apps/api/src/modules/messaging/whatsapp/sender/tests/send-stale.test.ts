@@ -97,5 +97,6 @@ describe('dropReason (before the claim)', () => {
     expect(dropReason(reminder, NOW)).toBeNull();
     // The alert sent as teacher_lesson_v3: its dedup key still names it.
     expect(dropReason({ ...moved, template_key: 'teacher_lesson_v3' }, NOW)).toMatchObject({ code: 'stale' });
+    expect(dropReason({ ...moved, template_key: 'teacher_lesson_v4' }, NOW)).toMatchObject({ code: 'stale' });
   });
 });

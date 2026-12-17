@@ -18,8 +18,9 @@ describe('staff alerts at send time (send-stale)', () => {
   const T = 'a0000000-0000-4000-8000-000000000001';
   const on = { status: 'active', phone_e164: '+966500000001', profile: null } as const;
 
-  it('the three teacher templates only; guardians, families and leads are not staff alerts', () => {
+  it('the teacher templates only; guardians, families and leads are not staff alerts', () => {
     for (const k of ['teacher_new_student', 'teacher_lesson_reminder', 'teacher_lesson_reminder_meet']) expect(isStaffAlert(k)).toBe(true);
+    expect(['teacher_lesson_v3', 'teacher_lesson_v4'].every(isStaffAlert)).toBe(true);
     for (const k of ['lesson_reminder', 'booking_confirmation', 'follow_up_slots', null]) expect(isStaffAlert(k)).toBe(false);
   });
 

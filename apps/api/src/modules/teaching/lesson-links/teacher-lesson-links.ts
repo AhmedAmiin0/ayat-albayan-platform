@@ -5,14 +5,16 @@ import {
   type TeacherLinkConfig,
   type TeacherReportLink,
 } from '@/modules/reporting/reports';
-import { joinExpiry, signTeacherJoin } from './join-token';
+import { joinExpiry, signTeacherJoin, signTeacherMeet } from './join-token';
 
-/** One lesson's two teacher links (teacher_lesson_v3's button suffixes). */
+/** One lesson's teacher links (teacher_lesson_v3's and _v4's button suffixes). */
 export interface TeacherLessonTokens {
   /** The signed-in report page and its button suffix, the lesson id. */
   report: TeacherReportLink;
   /** Valid until the lesson end + 2 h. */
   join: string;
+  /** GET /meet/<token> (teacher_lesson_v4), its own purpose; the same expiry as join. */
+  meet: string;
 }
 
 interface LinkLesson {
@@ -22,8 +24,8 @@ interface LinkLesson {
 }
 
 /**
- * The teacher's two links of one lesson: the /join token, signed with FEEDBACK_TOKEN_SECRET and
- * stored nowhere, and the signed-in report page (no report token any more). null
+ * The teacher's links of one lesson: the /join and /meet tokens, signed with FEEDBACK_TOKEN_SECRET
+ * and stored nowhere, and the signed-in report page (no report token any more). null
  * when the secret or the web origin is not configured: the producers then keep their fallbacks.
  */
 @Injectable()
@@ -43,7 +45,7 @@ export class TeacherLessonLinks {
     const { secret } = this.config;
     if (!report || !secret) return null;
     const exp = joinExpiry(lesson.ends_at);
-    const join = signTeacherJoin(secret, { lessonId: lesson.id, teacherId: lesson.teacherId, exp });
-    return { report, join };
+    const pair = { lessonId: lesson.id, teacherId: lesson.teacherId, exp };
+    return { report, join: signTeacherJoin(secret, pair), meet: signTeacherMeet(secret, pair) };
   }
 }

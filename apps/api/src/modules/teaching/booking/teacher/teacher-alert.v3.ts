@@ -1,10 +1,10 @@
 import { Logger } from '@nestjs/common';
-import { teacherRoom, type TeacherLessonLinks } from '@/modules/teaching/lesson-links';
+import { meetParts, teacherRoom, type TeacherLessonLinks } from '@/modules/teaching/lesson-links';
 import type { AlertV3 } from './teacher-alert.plan';
 import type { AlertLessonRow } from './teacher-alert.repo';
 
-// teacher_lesson_v3's parts for the new-student alert: each teacher's first
-// lesson of the booking with its room ({{6}}), its signed join token and lesson id (the buttons).
+// teacher_lesson_v3's and _v4's parts for the new-student alert: each teacher's first lesson of
+// the booking with its room ({{6}}), v4's place, its signed tokens and lesson id (the buttons).
 
 const log = new Logger('TeacherAlertV3');
 
@@ -30,16 +30,11 @@ function firstPerTeacher(lessons: readonly AlertLessonRow[]): AlertLessonRow[] {
 
 const why = (e: unknown): string => (e instanceof Error ? e.message : String(e));
 
-/** {{6}}: the lesson's room, then a platform lesson's stored link as the backup. */
-const roomOf = (lesson: AlertLessonRow, deps: AlertV3Deps): string =>
-  teacherRoom(
-    {
-      id: lesson.id,
-      meeting_link: lesson.meeting_link ?? null,
-      meeting_mode: lesson.teacher?.meeting_mode ?? null,
-    },
-    deps,
-  );
+const roomLesson = (lesson: AlertLessonRow) => ({
+  id: lesson.id,
+  meeting_link: lesson.meeting_link ?? null,
+  meeting_mode: lesson.teacher?.meeting_mode ?? null,
+});
 
 async function signed(
   lesson: AlertLessonRow & { teacher: { id: string }; ends_at: string },
@@ -62,7 +57,8 @@ const signable = (
 
 async function one(lesson: AlertLessonRow, deps: AlertV3Deps): Promise<AlertV3 | null> {
   const links = signable(lesson) ? await signed(lesson, deps) : null;
-  return links ? { links, room: roomOf(lesson, deps) } : null;
+  const room = roomLesson(lesson);
+  return links ? { links, room: teacherRoom(room, deps), place: meetParts(room, deps) } : null;
 }
 
 /** Per lesson id; a lesson without its links is absent (the alert then keeps its own template). */
