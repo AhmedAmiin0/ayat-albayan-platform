@@ -6,4 +6,5 @@ import { readSources } from './source/index.ts';
 
 const bundle = buildBundle(readSources(join(REPO_ROOT, SOURCE_DIR)));
 writeBundle(bundle, REPO_ROOT);
-console.log(`mushaf set ${bundle.set}: ${bundle.pages.length} pages, ${bundle.files.size} files`);
+const summary = `${bundle.pages.length} pages, ${bundle.files.size} files`;
+process.stdout.write(`mushaf set ${bundle.set}: ${summary}\n`);

@@ -81,7 +81,7 @@ async function main() {
     await page.setContent(html(data, font));
     await page.evaluate('document.fonts.ready');
     writeFileSync(join(OUT, `page-${number}.png`), await page.screenshot({ fullPage: true }));
-    console.log(`page ${number} → ${join(OUT, `page-${number}.png`)}`);
+    process.stdout.write(`page ${number} → ${join(OUT, `page-${number}.png`)}\n`);
   }
   await browser.close();
 }

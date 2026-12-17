@@ -292,7 +292,7 @@
         "apps/staff-web/src/routes/teacher/students.$studentId.tsx",
         "apps/staff-web/src/routes/admin/students/$studentId_.reports.tsx",
         "apps/staff-web/src/routes/admin/students/$studentId_.reports.$lessonId.tsx",
-        "apps/api/src/modules/reporting/reports/",
+        "apps/api/src/modules/reporting/reports/", "apps/api/src/modules/reporting/word-marks/",
         "apps/api/src/modules/reporting/report-pdf/",
         "apps/api/src/modules/teaching/lesson-rating/",
         "apps/api/src/modules/sales/sales-students/attendance/"
@@ -311,7 +311,7 @@
         "reporting/teacher-report-edit-window.spec.ts",
         "reporting/teacher-report-form-fields.spec.ts",
         "reporting/teacher-week-history.spec.ts",
-        "reporting/teacher-student-file.spec.ts",
+        "reporting/teacher-student-file.spec.ts", "teaching/word-marks-rls.sql.spec.ts",
         "messaging/trial-no-teacher-chat.spec.ts"
       ]
     },
