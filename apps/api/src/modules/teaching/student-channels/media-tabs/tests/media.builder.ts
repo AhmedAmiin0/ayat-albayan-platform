@@ -22,7 +22,7 @@ export const resourceAt = (
 ): MediaResourceRow => ({
   ...{ id, lesson_id: LESSON, kind: 'file', title: `${id}.pdf`, url: null },
   ...{ storage_path: `${LESSON}/${id}.pdf`, mime: 'application/pdf', size_bytes: 20 },
-  ...{ duration_ms: null, created_at: at(min), lesson: { starts_at: at(0) } },
+  ...{ duration_ms: null, created_at: at(min) },
   ...over,
 });
 

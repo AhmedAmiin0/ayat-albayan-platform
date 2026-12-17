@@ -1,7 +1,6 @@
 import type { LessonResourceList } from '@ab/shared';
-import { Inject, Injectable, Logger } from '@nestjs/common';
-import { BUCKETS, SIGNED_URL_SECONDS } from '@/common/storage/storage.paths';
-import { StorageService } from '@/common/storage/storage.service';
+import { Inject, Injectable } from '@nestjs/common';
+import { LessonResourceSigner } from './lesson-resource-signer';
 import { resourceView, storedPaths } from './lesson-resources.mapper';
 import { LessonResourcesRepo } from './lesson-resources.repo';
 import type { LessonResourceRow } from './lesson-resources.types';
@@ -12,11 +11,9 @@ import type { LessonResourceRow } from './lesson-resources.types';
  */
 @Injectable()
 export class LessonResourceReads {
-  private readonly log = new Logger(LessonResourceReads.name);
-
   constructor(
     @Inject(LessonResourcesRepo) private readonly repo: LessonResourcesRepo,
-    @Inject(StorageService) private readonly storage: StorageService,
+    @Inject(LessonResourceSigner) private readonly signer: LessonResourceSigner,
   ) {}
 
   async list(lessonId: string): Promise<LessonResourceList> {
@@ -25,14 +22,7 @@ export class LessonResourceReads {
     return { items: rows.map((row) => resourceView(row, signed)) };
   }
 
-  /** One signing call per page; a storage failure leaves the links out (the list still loads). */
-  async sign(rows: readonly LessonResourceRow[]): Promise<Map<string, string>> {
-    const paths = storedPaths(rows);
-    if (paths.length === 0) return new Map<string, string>();
-    const sign = { bucket: BUCKETS.lessonResources, paths, seconds: SIGNED_URL_SECONDS.ui };
-    return this.storage.signedDownloads(sign).catch((e: unknown) => {
-      this.log.warn(`lesson resource signing failed: ${String(e)}`);
-      return new Map<string, string>();
-    });
+  sign(rows: readonly LessonResourceRow[]): Promise<Map<string, string>> {
+    return this.signer.urls(storedPaths(rows));
   }
 }
