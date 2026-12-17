@@ -38,7 +38,7 @@ export class MaxDurationRepo {
       readChunked(ids, (chunk) =>
         this.db
           .from('classroom_participants')
-          .select('lesson_id, role')
+          .select('lesson_id, role, link:lesson_join_links(student_id)')
           .in('lesson_id', chunk)
           .not('entered_at', 'is', null)
           .is('left_at', null)),

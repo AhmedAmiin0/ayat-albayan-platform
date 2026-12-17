@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { keptRooms, lessonIdsOf } from '@/modules/teaching/classroom/max-duration/kept-rooms';
 import type { RoomLesson } from '@/modules/teaching/classroom/max-duration/kept-rooms.types';
 import type { OwnedRoom } from '@/modules/teaching/classroom/max-duration/max-duration.rule';
-import { L1, L2, M1, NOW, roomLesson } from './max-duration.fakes';
+import { L1, L2, M1, NOW, roomLesson, seat, STUDENT, TEACHER } from './max-duration.fakes';
 
 const WIN = { opensBeforeMin: 15, closesAfterMin: 120 };
 const minutesFromNow = (min: number): string =>
@@ -17,16 +17,22 @@ describe('keptRooms: after the end', () => {
   });
 
   it('closes it as before with only the teacher, only the student, or nobody inside', () => {
-    expect(kept({ inside: ['teacher'] })).toBe(false);
-    expect(kept({ inside: ['guest'] })).toBe(false);
+    expect(kept({ inside: [TEACHER] })).toBe(false);
+    expect(kept({ inside: [STUDENT] })).toBe(false);
     expect(kept({ inside: [] })).toBe(false);
   });
 
   it('counts a guardian as the student side; other staff count as neither side', () => {
-    expect(kept({ inside: ['teacher', 'guardian'] })).toBe(true);
-    expect(kept({ inside: ['teacher', 'assistant', 'admin', 'sales'] })).toBe(false);
-    expect(kept({ inside: ['admin', 'guest'] })).toBe(false);
-    expect(kept({ inside: ['teacher', 'robot'] })).toBe(false);
+    expect(kept({ inside: [TEACHER, seat('guardian')] })).toBe(true);
+    const staff = ['assistant', 'admin', 'sales'].map((role) => seat(role));
+    expect(kept({ inside: [TEACHER, ...staff] })).toBe(false);
+    expect(kept({ inside: [seat('admin'), STUDENT] })).toBe(false);
+    expect(kept({ inside: [TEACHER, seat('robot')] })).toBe(false);
+  });
+
+  it('a guest by a link of no student is not the student side', () => {
+    expect(kept({ inside: [TEACHER, seat('guest')] })).toBe(false);
+    expect(kept({ inside: [TEACHER, { role: 'guest', link: { student_id: null } }] })).toBe(false);
   });
 });
 
@@ -47,7 +53,7 @@ describe('keptRooms: the hard cap', () => {
 describe('keptRooms: before the end and closed lessons', () => {
   it('before the end, both inside keeps the room too; one side alone closes as before', () => {
     expect(kept({ ends_at: minutesFromNow(20) })).toBe(true);
-    expect(kept({ ends_at: minutesFromNow(20), inside: ['teacher'] })).toBe(false);
+    expect(kept({ ends_at: minutesFromNow(20), inside: [TEACHER] })).toBe(false);
   });
 
   it('never keeps a lesson ended for everyone, cancelled or moved', () => {
@@ -58,7 +64,7 @@ describe('keptRooms: before the end and closed lessons', () => {
   });
 
   it('answers the room names of the kept lessons only', () => {
-    const lessons = [roomLesson(L1), roomLesson(L2, { inside: ['teacher'] })];
+    const lessons = [roomLesson(L1), roomLesson(L2, { inside: [TEACHER] })];
     expect([...keptRooms(lessons, { now: NOW, win: WIN })]).toEqual([`lesson-${L1}`]);
     expect(keptRooms([], { now: NOW, win: WIN }).size).toBe(0);
   });

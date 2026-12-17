@@ -7,7 +7,7 @@ import type { FetchLike } from '@/common/infra/http/failure';
 import { LivekitApi } from '@/modules/teaching/classroom/livekit/livekit-api';
 import { sentBody, twirpAnswer } from '@/modules/teaching/classroom/livekit/tests/livekit.fakes';
 import type { RecordingRepo } from '@/modules/teaching/classroom/recordings/recording.repo';
-import type { RoomLesson } from '@/modules/teaching/classroom/max-duration/kept-rooms.types';
+import type { Inside, RoomLesson } from '@/modules/teaching/classroom/max-duration/kept-rooms.types';
 import type { MaxDurationRepo, OverdueMeeting } from '@/modules/teaching/classroom/max-duration/max-duration.repo';
 import type { MaxDurationSettings } from '@/modules/teaching/classroom/max-duration/max-duration.settings';
 import { MeetingAutoEnd } from '@/modules/teaching/classroom/max-duration/meeting-auto-end';
@@ -78,10 +78,17 @@ export const overdue = (id: string, over: Partial<OverdueMeeting> = {}): Overdue
   id, created_at: '2026-10-30T09:00:00.000Z', starts_at: null, ends_at: null, cancelled_at: null, ...over,
 });
 
+export const S1 = '00000000-0000-4000-8000-0000000000c1';
+/** Inside a room by a role with no join link (staff, a guardian's login). */
+export const seat = (role: string): Inside => ({ role, link: null });
+export const TEACHER = seat('teacher');
+/** The student, by their lesson link. */
+export const STUDENT: Inside = { role: 'guest', link: { student_id: S1 } };
+
 /** A lesson that ended ten minutes before NOW, its teacher and its student still inside. */
 export const roomLesson = (id: string, over: Partial<RoomLesson> = {}): RoomLesson => ({
   id, ends_at: '2026-10-30T11:50:00.000Z', status: 'scheduled', room_ended_at: null,
-  inside: ['teacher', 'guest'], ...over,
+  inside: [TEACHER, STUDENT], ...over,
 });
 
 interface JobParts {
@@ -95,6 +102,15 @@ interface JobParts {
   closesAfterMin?: number;
 }
 
+const settingsOf = (parts: JobParts) => {
+  const values = {
+    meeting_max_minutes: parts.minutes ?? 120,
+    join_opens_before_min: 15,
+    join_closes_after_min: parts.closesAfterMin ?? 120,
+  };
+  return { read: vi.fn(async () => values) };
+};
+
 export function jobWith(parts: JobParts = {}) {
   const lk = fakeLivekit(parts.rooms ?? []);
   const store = fakeMeetingStore();
@@ -102,12 +118,7 @@ export function jobWith(parts: JobParts = {}) {
   const audit = { record: vi.fn(async () => undefined) };
   const egress = parts.egress ?? {};
   const recordings = { runningEgress: vi.fn(async (t: { id: string }) => egress[t.id] ?? null) };
-  const values = {
-    meeting_max_minutes: parts.minutes ?? 120,
-    join_opens_before_min: 15,
-    join_closes_after_min: parts.closesAfterMin ?? 120,
-  };
-  const settings = { read: vi.fn(async () => values) };
+  const settings = settingsOf(parts);
   const ender = new MeetingAutoEnd(
     store as unknown as InternalMeetingsRepo,
     audit as unknown as AuditService,

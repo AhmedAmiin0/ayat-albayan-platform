@@ -2,14 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { answerOfRejection, PG_ERRORS } from '@/common/db/testing/db-answer';
 import { fakeDb } from '@/common/db/testing/fake-db';
 import { MaxDurationRepo } from '@/modules/teaching/classroom/max-duration/max-duration.repo';
-import { L1, L2 } from './max-duration.fakes';
+import { L1, L2, S1 } from './max-duration.fakes';
 
 const ENDS = '2026-10-30T11:50:00.000Z';
 const LESSON = { id: L1, ends_at: ENDS, status: 'scheduled', room_ended_at: null };
+const STUDENT_LINK = { student_id: S1 };
 const INSIDE = [
-  { lesson_id: L1, role: 'teacher' },
-  { lesson_id: L2, role: 'guest' },
-  { lesson_id: L1, role: 'guest' },
+  { lesson_id: L1, role: 'teacher', link: null },
+  { lesson_id: L2, role: 'guest', link: STUDENT_LINK },
+  { lesson_id: L1, role: 'guest', link: STUDENT_LINK },
 ];
 
 describe('MaxDurationRepo.roomLessons', () => {
@@ -19,11 +20,13 @@ describe('MaxDurationRepo.roomLessons', () => {
       classroom_participants: [{ data: INSIDE }],
     });
     const out = await new MaxDurationRepo(db).roomLessons([L1, L2]);
-    expect(out).toEqual([{ ...LESSON, inside: ['teacher', 'guest'] }]);
+    const inside = [{ role: 'teacher', link: null }, { role: 'guest', link: STUDENT_LINK }];
+    expect(out).toEqual([{ ...LESSON, inside }]);
     expect(trips.toSorted()).toEqual(['classroom_participants', 'lessons']);
     expect(argsOf('lessons', 'select')).toEqual(['id, ends_at, status, room_ended_at']);
     expect(argsOf('lessons', 'in')).toEqual(['id', [L1, L2]]);
-    expect(argsOf('classroom_participants', 'select')).toEqual(['lesson_id, role']);
+    const columns = 'lesson_id, role, link:lesson_join_links(student_id)';
+    expect(argsOf('classroom_participants', 'select')).toEqual([columns]);
     expect(argsOf('classroom_participants', 'in')).toEqual(['lesson_id', [L1, L2]]);
     expect(argsOf('classroom_participants', 'not')).toEqual(['entered_at', 'is', null]);
     expect(argsOf('classroom_participants', 'is')).toEqual(['left_at', null]);

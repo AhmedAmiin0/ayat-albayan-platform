@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { jobWith, L1, L2, M1, NOW, roomLesson } from './max-duration.fakes';
+import { jobWith, L1, L2, M1, NOW, roomLesson, TEACHER } from './max-duration.fakes';
 
 const NEXT_RUN = new Date(NOW.getTime() + 5 * 60_000);
 const due = (name: string) => ({ name, minutesAgo: 121 });
@@ -9,7 +9,7 @@ describe('MeetingMaxDurationJob: a lesson room with its teacher and a student in
     const t = jobWith({ rooms: [due(`lesson-${L1}`)], lessons: [roomLesson(L1)] });
     expect(await t.job.runOnce(NOW)).toEqual({ ended: 0, closed: 0, failed: 0 });
     expect(t.lk.deleted).toEqual([]);
-    t.repo.roomLessons.mockResolvedValueOnce([roomLesson(L1, { inside: ['teacher'] })]);
+    t.repo.roomLessons.mockResolvedValueOnce([roomLesson(L1, { inside: [TEACHER] })]);
     expect(await t.job.runOnce(NEXT_RUN)).toEqual({ ended: 0, closed: 1, failed: 0 });
     expect(t.lk.deleted).toEqual([`lesson-${L1}`]);
   });

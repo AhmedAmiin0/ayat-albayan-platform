@@ -1,21 +1,19 @@
-import {
-  isClosedLesson,
-  isFamilySide,
-  joinRoleSchema,
-  lessonRoomName,
-  roomClosesAt,
-  roomEnded,
-  type JoinRole,
-} from '@ab/schedule';
-import type { InsideRow, KeepAt, RoomLesson, RoomLessonRow } from './kept-rooms.types';
+import { isClosedLesson, lessonRoomName, roomClosesAt, roomEnded } from '@ab/schedule';
+import type { Inside, InsideRow, KeepAt, RoomLesson, RoomLessonRow } from './kept-rooms.types';
 import type { OwnedRoom } from './max-duration.rule';
 
-const roleOf = (role: string): JoinRole | null => joinRoleSchema.safeParse(role).data ?? null;
+const isTeacher = (p: Inside): boolean => p.role === 'teacher';
 
-const teacherIn = (l: RoomLesson): boolean => l.inside.includes('teacher');
+/** A guest link without a student is not the student's side (docs/72 Part 7 item 3). */
+const byStudentLink = (p: Inside): boolean =>
+  p.role === 'guest' && typeof p.link?.student_id === 'string';
 
-/** The student by the lesson link, or a guardian joined to watch with them. */
-const studentIn = (l: RoomLesson): boolean => l.inside.some((r) => isFamilySide(roleOf(r)));
+const isGuardian = (p: Inside): boolean => p.role === 'guardian';
+
+const teacherIn = (l: RoomLesson): boolean => l.inside.some(isTeacher);
+
+const studentIn = (l: RoomLesson): boolean =>
+  l.inside.some((p) => byStudentLink(p) || isGuardian(p));
 
 const held = (l: RoomLesson): boolean => !roomEnded(l) && !isClosedLesson(l.status);
 
@@ -43,5 +41,5 @@ export const withInside = (
 ): RoomLesson[] =>
   lessons.map((l) => ({
     ...l,
-    inside: inside.filter((p) => p.lesson_id === l.id).map((p) => p.role),
+    inside: inside.filter((p) => p.lesson_id === l.id).map(({ role, link }) => ({ role, link })),
   }));
