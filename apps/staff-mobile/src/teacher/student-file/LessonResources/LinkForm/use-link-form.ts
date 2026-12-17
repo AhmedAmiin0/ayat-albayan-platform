@@ -1,27 +1,25 @@
-import { lessonResourceCreateSchema, type LessonResourceCreate } from '@ab/shared';
-import { useMutation } from '@tanstack/react-query';
+import { linkBody } from '@ab/client-core';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { t } from '@ab/mobile-kit';
-import { resourcesApi } from '@/teacher/student-file/LessonResources/resources-api';
+import { resourceWrites } from '@/teacher/student-file/LessonResources/resources-api';
 import type { LinkFormProps, LinkFormView } from './LinkForm.types';
 
 /** A link with its title, checked as the API checks it (https only) before it is sent. */
 export function useLinkForm({ lessonId, onAdded }: LinkFormProps): LinkFormView {
-  const [title, setTitle] = useState('');
-  const [url, setUrl] = useState('');
+  const create = useMutation(resourceWrites(useQueryClient()).link);
   const [invalid, setInvalid] = useState(false);
-  const create = useMutation({
-    mutationFn: (body: LessonResourceCreate) => resourcesApi.create({ lessonId, body }),
-    onSuccess: () => {
-      setTitle('');
-      setUrl('');
-      onAdded();
-    },
-  });
+  const [url, setUrl] = useState('');
+  const [title, setTitle] = useState('');
+  const clear = () => {
+    setTitle('');
+    setUrl('');
+    onAdded();
+  };
   const submit = () => {
-    const parsed = lessonResourceCreateSchema.safeParse({ kind: 'link', title, url: url.trim() });
-    setInvalid(!parsed.success);
-    if (parsed.success) create.mutate(parsed.data);
+    const body = linkBody(title, url);
+    setInvalid(!body);
+    if (body) create.mutate({ lessonId, body }, { onSuccess: clear });
   };
   const failed = create.isError ? t.teacherLessonPanel.errors.failed : null;
   return {

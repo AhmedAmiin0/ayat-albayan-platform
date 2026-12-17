@@ -1,6 +1,6 @@
 import {
   moveFloorDate,
-  moveStartsAt,
+  moveInput,
   moveValueOf,
   teacherLessonProblem,
   teacherLessonWrites,
@@ -18,15 +18,17 @@ const w = t.teacherLessonPanel;
 export function useMoveForm(p: MoveFormProps): MoveFormView {
   const client = useQueryClient();
   const now = useServerNow();
-  const [value, setValue] = useState<MoveValue>(() => moveValueOf(p.startsAt, p.tz));
   const [reason, setReason] = useState('');
-  const invalidate = (queryKey: readonly unknown[]) => client.invalidateQueries({ queryKey });
-  const move = useMutation(teacherLessonWrites({ call, invalidate }).reschedule);
-  const startsAt = moveStartsAt(value, p.tz);
+  const [value, setValue] = useState<MoveValue>(() => moveValueOf(p.startsAt, p.tz));
+  const writes = teacherLessonWrites({
+    call,
+    invalidate: (queryKey) => client.invalidateQueries({ queryKey }),
+  });
+  const move = useMutation(writes.reschedule);
+  const input = moveInput({ lessonId: p.lessonId, value, tz: p.tz, reason });
+  const ready = input !== null && !move.isPending;
   const submit = () => {
-    if (startsAt === null || move.isPending) return;
-    const input = { id: p.lessonId, startsAt, reason: reason.trim() };
-    move.mutate(input, { onSuccess: () => p.onDone(w.moved) });
+    if (ready) move.mutate(input, { onSuccess: () => p.onDone(w.moved) });
   };
   return {
     ...{ value, reason, setReason, submit },
@@ -34,7 +36,7 @@ export function useMoveForm(p: MoveFormProps): MoveFormView {
     floor: moveFloorDate(now, p.tz),
     hint: w.rescheduleHint.replace('{tz}', p.tz),
     pending: move.isPending,
-    canSave: startsAt !== null && !move.isPending,
+    canSave: ready,
     error: move.isError ? w.errors[teacherLessonProblem(move.error)] : null,
   };
 }

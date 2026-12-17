@@ -1,10 +1,13 @@
-import { lessonResourceKeys, lessonResourcesApi } from '@ab/client-core';
+import { lessonResourceWrites, lessonResourcesApi } from '@ab/client-core';
 import type { QueryClient } from '@tanstack/react-query';
 import { call } from '@ab/mobile-kit';
+import { uploadSigned } from '@/core/lib/http/upload-slot';
 
-/** Her lesson's resources: the list, the slot, the row and the delete (docs/72 Part 7 item 5). */
+/** Her lesson's resource list (docs/72 Part 7 item 5). */
 export const resourcesApi = lessonResourcesApi(call);
 
-/** Every list of the lesson's resources: hers, the staff's and the family's. */
-export const refreshResources = (client: QueryClient, lessonId: string) =>
-  client.invalidateQueries({ queryKey: lessonResourceKeys.ofLesson(lessonId) });
+/** Her writes from the phone; each refreshes every list of the lesson. */
+export function resourceWrites(client: QueryClient) {
+  const invalidate = (queryKey: readonly unknown[]) => client.invalidateQueries({ queryKey });
+  return lessonResourceWrites({ call, invalidate, upload: uploadSigned });
+}

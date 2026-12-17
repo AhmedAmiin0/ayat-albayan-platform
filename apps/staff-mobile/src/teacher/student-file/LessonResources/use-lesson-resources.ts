@@ -1,60 +1,45 @@
-import {
-  ResourceUploadError,
-  uploadLessonResource,
-  type ResourceUploadInput,
-} from '@ab/client-core';
-import type { ChannelPickedFile } from '@ab/mobile-kit';
-import { t } from '@ab/mobile-kit';
+import { uploadProblem } from '@ab/client-core';
+import { t, type ChannelPickedFile } from '@ab/mobile-kit';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { uploadSigned } from '@/core/lib/http/upload-slot';
 import { useStaffChannelMedia } from '@/student-file';
-import { refreshResources, resourcesApi } from './resources-api';
+import { resourcesApi, resourceWrites } from './resources-api';
 import type { LessonResourcesProps, LessonResourcesView } from './LessonResources.types';
 
 const r = t.teacherLessonPanel.resources;
-const deps = { api: resourcesApi, upload: uploadSigned };
-const bodyOf = (f: ChannelPickedFile) => ({
+const fileOf = (f: ChannelPickedFile) => ({
   name: f.name,
   mime: f.mime,
   size: f.size,
   body: f.bytes,
 });
-const problemText = (error: unknown): string =>
-  r.problems[error instanceof ResourceUploadError ? error.problem : 'failed'];
+type Pick = (() => Promise<ChannelPickedFile | null>) | undefined;
 
 /** Her materials on the lesson from the phone's pickers and microphone; each posts a chat card. */
 export function useLessonResources({ lessonId }: LessonResourcesProps): LessonResourcesView {
-  const client = useQueryClient();
   const media = useStaffChannelMedia();
   const [notice, setNotice] = useState<string | null>(null);
-  const list = useQuery(resourcesApi.teacherListQuery(lessonId));
-  const added = async () => {
-    setNotice(r.added);
-    await refreshResources(client, lessonId);
-  };
+  const { data } = useQuery(resourcesApi.teacherListQuery(lessonId));
   const upload = useMutation({
-    mutationFn: (input: ResourceUploadInput) => uploadLessonResource(deps, input),
+    ...resourceWrites(useQueryClient()).upload,
     onMutate: () => setNotice(null),
-    onSuccess: added,
   });
-  const fromPicker = (pick: (() => Promise<ChannelPickedFile | null>) | undefined) =>
-    pick
-      ? () =>
-          void pick().then((f) => f && upload.mutate({ lessonId, kind: 'file', file: bodyOf(f) }))
-      : null;
+  const done = { onSuccess: () => setNotice(r.added) };
+  const picked = (f: ChannelPickedFile | null) => {
+    if (f) upload.mutate({ lessonId, kind: 'file', file: fileOf(f) }, done);
+  };
+  const fromPicker = (pick: Pick) => (pick ? () => void pick().then(picked) : null);
   return {
-    items: list.data?.items ?? [],
+    items: data?.items ?? [],
     busy: upload.isPending,
-    error: upload.isError ? problemText(upload.error) : null,
+    error: upload.isError ? r.problems[uploadProblem(upload.error)] : null,
     notice,
     pickPdf: fromPicker(media.pickPdf),
     pickPhoto: fromPicker(media.pickPhoto),
-    addVoice: (note) =>
-      upload.mutate({
-        ...{ lessonId, kind: 'voice', title: r.voiceTitle, durationMs: note.durationMs ?? 0 },
-        file: bodyOf(note),
-      }),
-    onLinkAdded: () => void added(),
+    addVoice: (note) => {
+      const voice = { title: r.voiceTitle, durationMs: note.durationMs ?? 0 };
+      upload.mutate({ lessonId, kind: 'voice', ...voice, file: fileOf(note) }, done);
+    },
+    onLinkAdded: () => setNotice(r.added),
   };
 }
