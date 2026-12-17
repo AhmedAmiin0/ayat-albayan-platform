@@ -35,7 +35,8 @@ describe('loading the page file', () => {
     const measure = vi.spyOn(performance, 'measure');
     openStage({ me: LEAD });
     await drawn();
-    expect(measure.mock.calls.filter(([name]) => name === 'mushaf-render')).toHaveLength(1);
+    const renders = () => measure.mock.calls.filter(([name]) => name === 'mushaf-render');
+    await waitFor(() => expect(renders()).toHaveLength(1));
     measure.mockRestore();
   });
 });
