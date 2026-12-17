@@ -5361,7 +5361,8 @@
     "chats": "WhatsApp chats",
     "students": "Students",
     "statements": "Monthly statements",
-    "messages": "Family messages"
+    "messages": "Family messages",
+    "messagesTab": "Messages"
   },
   "teacherBoard": {
     "tab": "My students",

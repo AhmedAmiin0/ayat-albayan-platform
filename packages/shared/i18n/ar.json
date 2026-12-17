@@ -5361,7 +5361,8 @@
     "chats": "محادثات واتساب",
     "students": "الطلاب",
     "statements": "كشوف الشهر",
-    "messages": "رسائل الأسر"
+    "messages": "رسائل الأسر",
+    "messagesTab": "الرسائل"
   },
   "teacherBoard": {
     "tab": "طلابي",
