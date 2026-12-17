@@ -26,7 +26,7 @@ test.describe('teacher and student around a lesson (docs/72 Part 7)', () => {
   // Each test (and each retry) seeds its own logins: an auth email exists only once.
   test.beforeEach(async () => {
     const { testId, retry } = test.info();
-    w = await seedMovesWorld(`${TAG}-${testId.slice(0, 8)}-${retry}`);
+    w = await seedMovesWorld(`${TAG}-${testId}-${retry}`);
   });
 
   test('a teacher cancels and reschedules', async ({ request }) => {

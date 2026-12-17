@@ -74,3 +74,15 @@ export const cardsOf = (studentId: string, type: string) =>
       where c.student_id = ${studentId} and m.kind = 'card' and m.card->>'type' = ${type}`;
     return rows.map((r) => r.card);
   });
+
+/**
+ * A lesson's domain event in the outbox: 'done', 'pending', or its last_error, so a card that never
+ * comes shows why (handler errors are kept in the row, not logged).
+ */
+export const outboxOf = (kind: string, lessonId: string) =>
+  withSql(async (sql) => {
+    const [row] = await sql<{ processed_at: string | null; last_error: string | null }[]>`
+      select processed_at, last_error from public.domain_events
+      where kind = ${kind} and payload->>'lesson_id' = ${lessonId}`;
+    return row?.last_error ?? (row?.processed_at ? 'done' : 'pending');
+  });

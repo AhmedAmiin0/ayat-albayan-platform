@@ -8,14 +8,15 @@ import type { CardMatch, NewChannelCard, StudentInvitee } from './channel-cards.
 export class ChannelCardsRepo {
   constructor(@Inject(DB) private readonly db: Db) {}
 
-  /** One channel per student of the lesson, in one read. */
+  /** One channel per student of the lesson: the lesson's students, then their channels. */
   async lessonChannelIds(lessonId: string): Promise<string[]> {
     const { data, error } = await this.db
       .from('lesson_students')
-      .select('student:students!inner(channel:student_channels(id))')
+      .select('student_id')
       .eq('lesson_id', lessonId);
     if (error) throw pgError(error);
-    return data.flatMap((r) => (r.student.channel ? [r.student.channel.id] : []));
+    const ids = data.map((r) => r.student_id);
+    return ids.length === 0 ? [] : this.studentChannelIds(ids);
   }
 
   /** Each student's channel, in one read (a student without one is left out). */
