@@ -13,7 +13,7 @@
       "entry": ["build.mjs", "check.mjs", "lint.blocks.mjs"]
     },
     "apps/api": {
-      "entry": ["src/main.ts", "src/scripts/*.ts", "src/modules/messaging/inbox/files/pdf/pdf-sandbox.ts", "lint.blocks.mjs"],
+      "entry": ["src/main.ts", "src/scripts/*.ts", "src/modules/messaging/inbox/files/pdf/pdf-sandbox.ts", "lint.blocks.mjs", "vitest.word-marks.config.mts"],
       "project": ["src/**/*.ts"],
       "ignore": ["src/modules/*/*/index.ts"],
       "ignoreDependencies": ["@fontsource/amiri", "@fontsource/ibm-plex-sans-arabic"]
