@@ -4,7 +4,7 @@ import { ar } from '@/common/infra/i18n/server-text';
 import type { PushTarget } from '@/common/push/push.service';
 import { queuedRow, type QueuedMessage } from '@/modules/messaging/reminders/queued-row';
 import { staffReachable, type StaffOnRecord } from '@/modules/messaging/reminders/plan/staff-reachable';
-import { teacherLessonCrm, teacherLessonV3 } from '@/modules/messaging/reminders';
+import { teacherLessonCrm, teacherLessonV3, teacherLessonV4 } from '@/modules/messaging/reminders';
 import type { TeacherLessonTokens } from '@/modules/teaching/lesson-links';
 
 // R-NOT-03: after a booking, the teacher hears about the new student in the bell
@@ -32,10 +32,12 @@ export interface AlertLesson {
   teacher: AlertTeacher | null;
 }
 
-/** teacher_lesson_v3's parts of one lesson: its room and its signed links. */
+/** teacher_lesson_v3's and _v4's parts of one lesson: its room, v4's place, its signed links. */
 export interface AlertV3 {
   room: string;
   links: TeacherLessonTokens;
+  /** v4's {{6}} classroom (a platform lesson only) and the stored link its Meet button opens. */
+  place: { classroom: string | null; stored: string | null };
 }
 
 interface AlertInput {
@@ -43,8 +45,9 @@ interface AlertInput {
   students: readonly { id: string; name: string; code?: string | null }[];
   kind: BookingKind;
   now: Date;
-  /** Per lesson, when teacher_lesson_v3 is approved: the alert goes as it. */
+  /** Per lesson, when teacher_lesson_v3 / _v4 is approved: the alert goes as the newest. */
   v3?: ReadonlyMap<string, AlertV3>;
+  v4?: ReadonlyMap<string, AlertV3>;
 }
 
 /**
@@ -90,6 +93,13 @@ function v3Template({ teacher, lesson, input }: AlertParts): OutboundTemplate | 
   return v3 ? teacherLessonV3({ teacher, lesson, students: input.students, ...v3 }) : null;
 }
 
+/** teacher_lesson_v4 when approved, complete and the lesson has a usable stored link. */
+function v4Template({ teacher, lesson, input }: AlertParts): OutboundTemplate | null {
+  const v4 = input.v4?.get(lesson.id);
+  const students = input.students;
+  return v4 ? teacherLessonV4({ teacher, lesson, students, links: v4.links, ...v4.place }) : null;
+}
+
 /** teacher_new_student with the CRM's teacher_lesson_v2 values beside Meta's. */
 function olderTemplate({ teacher, lesson, input, names }: AlertParts): OutboundTemplate {
   const startsAt = new Date(lesson.starts_at);
@@ -98,8 +108,11 @@ function olderTemplate({ teacher, lesson, input, names }: AlertParts): OutboundT
   return crm ? { ...meta, params: { ...meta.params, crm } } : meta;
 }
 
+/** Newest first: each one answers null unless approved and complete. */
+const VERSIONS = [v4Template, v3Template] as const;
+
 const alertTemplate = (parts: AlertParts): OutboundTemplate =>
-  v3Template(parts) ?? olderTemplate(parts);
+  VERSIONS.map((build) => build(parts)).find((t) => t !== null) ?? olderTemplate(parts);
 
 export function teacherAlerts(input: AlertInput): TeacherAlertPlan[] {
   const names = input.students.map((s) => s.name).filter((n) => n.trim() !== '');

@@ -15,7 +15,7 @@ const LESSON = {
 };
 const ORIGIN = 'https://app.example';
 const PAGE = `${ORIGIN}/teacher/report/L1`;
-const links = { join: 'join-tok', report: { suffix: 'L1', url: PAGE } };
+const links = { join: 'join-tok', meet: 'meet-tok', report: { suffix: 'L1', url: PAGE } };
 
 describe('teacherReminderCrm with direct links (the WABA {{2}} on either driver)', () => {
   it('«تقرير الحلقة: <the portal page>» next to the Meet link, still one line', () => {

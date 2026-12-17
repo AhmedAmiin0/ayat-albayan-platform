@@ -19,6 +19,7 @@ const filled = (url: string): string => url.replace('{{1}}', 'Ab12Cd34Ef');
 
 const AUDIENCES: Record<string, LinkAudience> = {
   'https://api.ayatalbayan.com/join/{{1}}': 'staff',
+  'https://api.ayatalbayan.com/meet/{{1}}': 'shared',
   'https://app.ayatalbayan.com/feedback/{{1}}': 'customer',
   'https://app.ayatalbayan.com/join/{{1}}': 'shared',
   'https://app.ayatalbayan.com/l/{{1}}': 'shared',

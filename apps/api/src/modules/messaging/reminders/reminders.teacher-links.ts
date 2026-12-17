@@ -1,3 +1,4 @@
+import { TEACHER_LESSON_KEYS } from '@ab/shared';
 import { Injectable, Logger } from '@nestjs/common';
 import { TeacherLessonLinks } from '@/modules/teaching/lesson-links';
 import { isOpen, type ReminderLesson } from './plan/reminders.plan';
@@ -39,11 +40,12 @@ export class ReminderTeacherLinks {
   }
 }
 
-/** teacher_lesson_v3 approved: read only when a teacher reminder with its links is due. */
-export async function v3Approved(
+/** teacher_lesson_v3 / _v4 approved: read once, only when a teacher reminder with links is due. */
+export async function lessonVersionsApproved(
   repo: Pick<RemindersRepo, 'approved'>,
   links: ReadonlyMap<string, unknown> | undefined,
-): Promise<boolean> {
+): Promise<{ v3: boolean; v4: boolean }> {
   const due = (links?.size ?? 0) > 0;
-  return due && (await repo.approved(['teacher_lesson_v3'])).has('teacher_lesson_v3');
+  const approved = due ? await repo.approved(TEACHER_LESSON_KEYS) : new Set<string>();
+  return { v3: approved.has('teacher_lesson_v3'), v4: approved.has('teacher_lesson_v4') };
 }

@@ -1,11 +1,13 @@
 import { teacherReminderMessage, type OutboundTemplate } from '@ab/shared';
-import { withBackup } from '@/modules/teaching/lesson-links';
+import { storedLink, withBackup } from '@/modules/teaching/lesson-links';
+import { classroomUrl } from './reminders.links';
 import { ownJoin, teacherReminderCrm, type TeacherLinks } from './teacher-lesson.crm';
 import { teacherLessonV3 } from './teacher-lesson.v3';
+import { teacherLessonV4 } from './teacher-lesson.v4';
 
-// Which template the teacher's same-day reminder goes as: teacher_lesson_v3 once
-// its row is approved and the lesson's signed links were made; else teacher_lesson_reminder(_meet)
-// with the CRM's one-line {{2}} carrying the direct links (no short links).
+// Which template the teacher's same-day reminder goes as: teacher_lesson_v4, else _v3, once its
+// row is approved and the lesson's signed links were made (v4 also needs a usable stored link);
+// else teacher_lesson_reminder(_meet) with the CRM's one-line {{2}} carrying the direct links.
 
 interface TeacherTemplateInput {
   teacher: { display_name_ar: string; tz: string };
@@ -24,6 +26,29 @@ interface TeacherTemplateInput {
   links?: TeacherLinks;
   /** teacher_lesson_v3 is approved in the registry. */
   v3: boolean;
+  /** teacher_lesson_v4 is approved in the registry. */
+  v4?: boolean;
+}
+
+type Lesson = TeacherTemplateInput['lesson'];
+
+/**
+ * As sentLinks names the room: our classroom when the lesson's link is that page; the stored link
+ * is a platform lesson's fixed_link, else a static lesson's own link (never our classroom).
+ */
+function reminderPlace(lesson: Lesson, origin: string) {
+  const room = classroomUrl(origin, lesson.id);
+  const classroom = lesson.meeting_link === room ? room : null;
+  const own = classroom ? null : lesson.meeting_link;
+  return { classroom, stored: storedLink(lesson.fixed_link ?? own) };
+}
+
+function v4Template(input: TeacherTemplateInput): OutboundTemplate | null {
+  const { teacher, lesson, origin, links } = input;
+  const ready = input.v4 === true && links !== undefined && origin !== '';
+  if (!ready) return null;
+  const place = reminderPlace(lesson, origin);
+  return teacherLessonV4({ teacher, lesson, students: lesson.students, links, ...place });
 }
 
 function v3Template(input: TeacherTemplateInput): OutboundTemplate | null {
@@ -50,6 +75,11 @@ function olderTemplate(input: TeacherTemplateInput): OutboundTemplate {
   return crm ? { ...meta, params: { ...meta.params, crm } } : meta;
 }
 
-/** teacher_lesson_v3 when approved and complete, else the older reminder (never nothing). */
+type Version = (input: TeacherTemplateInput) => OutboundTemplate | null;
+
+/** Newest first: each one answers null unless approved and complete. */
+const VERSIONS: readonly Version[] = [v4Template, v3Template];
+
+/** The newest approved and complete lesson template, else the older reminder (never nothing). */
 export const teacherTemplate = (input: TeacherTemplateInput): OutboundTemplate =>
-  v3Template(input) ?? olderTemplate(input);
+  VERSIONS.map((build) => build(input)).find((t) => t !== null) ?? olderTemplate(input);
