@@ -6,7 +6,7 @@ import { compactLessons } from './compact-lessons';
 
 export function useCompactDay({ query, search, onSearch }: CompactDayProps) {
   const { required } = useLessonStatusText();
-  const tab = search.tab ?? 'all';
+  const tab: ScheduleStatus = search.tab ?? 'all';
   const day = compactLessons(query.data, search.teachers);
   const shown = byScheduleStatus(day ?? [], tab);
   return {

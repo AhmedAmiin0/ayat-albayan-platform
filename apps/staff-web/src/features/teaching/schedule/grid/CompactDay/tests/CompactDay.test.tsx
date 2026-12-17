@@ -29,7 +29,7 @@ const s = t.sales.academySchedule;
 const kid = (name: string) => [{ ...SUHAILA, id: `s-${name}`, name }];
 const at = (hourUtc: number) => `2026-10-04T${String(hourUtc).padStart(2, '0')}:00:00.000Z`;
 const DAY = [
-  lesson({ id: 'a', status: 'scheduled' }), // Sunday 5:00 PM Riyadh, Abrar, سهيلة
+  lesson({ id: 'a', status: 'scheduled' }), // Sunday 5:00 PM Riyadh, Abrar with Suhaila
   lesson({ id: 'b', status: 'confirmed', teacher: FATMA, students: [JOUD], starts_at: at(10) }),
   lesson({ id: 'c', status: 'cancelled_by_admin', students: kid('هدى'), starts_at: at(16) }),
   lesson({ id: 'd', status: 'rescheduled', students: kid('زيد'), starts_at: at(12) }),

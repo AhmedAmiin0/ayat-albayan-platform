@@ -8,7 +8,8 @@ const byName = (a: TeacherDay<DayLesson>, b: TeacherDay<DayLesson>) =>
 export function byTeacher<L extends DayLesson>(lessons: readonly L[]): TeacherDay<L>[] {
   const rows = new Map<string, TeacherDay<L>>();
   for (const lesson of lessons) {
-    const row = rows.get(lesson.teacher.id) ?? { teacher: lesson.teacher, lessons: [] };
+    const fresh: TeacherDay<L> = { teacher: lesson.teacher, lessons: [] };
+    const row = rows.get(lesson.teacher.id) ?? fresh;
     row.lessons.push(lesson);
     rows.set(lesson.teacher.id, row);
   }

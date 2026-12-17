@@ -6,7 +6,7 @@ import type { DayLesson } from './TeacherDayBoard/TeacherDayBoard.types';
 
 export interface CompactBoardProps<L extends DayLesson> {
   /** The day's read: its loading and error states show inside the tab. */
-  query: UseQueryResult<unknown>;
+  query: UseQueryResult;
   errorText: string;
   tabs: TabOption<ScheduleStatus>[];
   tab: ScheduleStatus;

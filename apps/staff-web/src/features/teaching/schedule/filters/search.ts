@@ -15,6 +15,9 @@ const teacherIds = z
   .optional()
   .catch(undefined);
 
+/** `Object.entries` types optional keys without `undefined`, yet a dropped value is undefined. */
+const isSet = (entry: readonly [string, unknown]) => entry[1] !== undefined;
+
 const closed = z.union([z.literal(true), z.literal('true')]).transform((): true => true);
 
 /** /admin/schedule URL state; defaults (this week, everyone, open lessons) stay out of the URL. */
@@ -53,5 +56,5 @@ export function parseScheduleSearch(raw: Record<string, unknown>): ScheduleSearc
     week: dayView ? undefined : s.week,
     tab: s.view === 'compact' ? s.tab : undefined,
   };
-  return Object.fromEntries(Object.entries(search).filter(([, v]) => v !== undefined));
+  return Object.fromEntries(Object.entries(search).filter(isSet));
 }
