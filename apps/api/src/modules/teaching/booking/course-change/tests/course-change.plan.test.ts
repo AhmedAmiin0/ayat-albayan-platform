@@ -95,11 +95,13 @@ describe('assertChange — the guard', () => {
 });
 
 describe('assertStart — a change may start on any day of its subscription', () => {
-  const start = (rules: { starts_on: string; byday: number[]; start_time_local: string }[]) =>
+  type Rule = { starts_on: string; byday: number[]; start_time_local: string; teacher_id?: string };
+  const start = (rules: Rule[]) =>
     code(() =>
       assertStart(REQ, {
         subStartsOn: '2026-10-01',
-        rules: rules.map((r) => ({ ...r, status: 'active', ends_on: '2026-11-30' })),
+        teacherId: 't1',
+        rules: rules.map((r) => ({ teacher_id: 't1', ...r, status: 'active', ends_on: '2026-11-30' })),
       }),
     );
   const sunday = { byday: [0], start_time_local: '17:00:00' };
@@ -116,5 +118,14 @@ describe('assertStart — a change may start on any day of its subscription', ()
   it('the same days from a day the rules already run: no_change', () => {
     const from = { starts_on: '2026-10-25' };
     expect(start([{ ...sunday, ...from }, { ...tuesday, ...from }])).toBe('no_change');
+  });
+  it('the same days before a pending move to another teacher (from 1 Nov): no_change, kept', () => {
+    const now = { starts_on: '2026-10-04' };
+    const moving = { starts_on: '2026-11-01', teacher_id: 't2' };
+    const running = [{ ...sunday, ...now }, { ...tuesday, ...now }];
+    const moved = [{ ...sunday, ...moving }, { ...tuesday, ...moving }];
+    const half = [{ ...sunday, ...moving }, { ...tuesday, starts_on: '2026-11-01' }];
+    expect(start([...running, ...moved])).toBe('no_change');
+    expect(start([...running, ...half])).toBe('no_change');
   });
 });

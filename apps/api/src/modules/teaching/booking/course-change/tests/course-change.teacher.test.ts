@@ -44,6 +44,7 @@ describe('assertStart with a new teacher', () => {
   const rules = [
     {
       status: 'active',
+      teacher_id: 't1',
       starts_on: '2026-10-01',
       ends_on: null,
       byday: [0, 2],
