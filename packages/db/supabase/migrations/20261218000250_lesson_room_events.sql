@@ -4,15 +4,16 @@
 -- (classroom_participants.entered_at set by the LiveKit webhook, migration 20261117100110).
 -- lesson_room.ended: lessons.room_ended_at set (end for everyone, migration 20261117100100).
 -- Enqueued in the same transaction as the change (enqueue_domain_event, migration 20261123000100).
--- The event id is derived from (kind, lesson), so each lesson has one of each kind: a rejoin, a
--- second teacher window or a retried webhook enqueues nothing new.
+-- The event id is derived from (kind, lesson, the lesson's start), so each run of a lesson has one
+-- of each kind: a rejoin, a second teacher window or a retried webhook enqueues nothing new, while
+-- a lesson moved by edit_lesson_time (room_ended_at reset) starts and ends again at its new time.
 -- Triggers only; RLS and grants unchanged (the functions are security definer, owned by postgres,
 -- callable by no client). Idempotent, expand-only.
 --
 -- MANUAL ROLLBACK (after the code rollback):
 --   drop trigger if exists classroom_participants_room_started on public.classroom_participants;
 --   drop trigger if exists lessons_room_ended on public.lessons;
---   drop function if exists public.lesson_room_event_id(text, uuid);
+--   drop function if exists public.lesson_room_event_id(text, uuid, timestamptz);
 --   drop function if exists public.domain_event_id(text);  (after 20261218000260 is rolled back)
 --   drop function if exists public.enqueue_lesson_room_started();
 --   drop function if exists public.enqueue_lesson_room_ended();
@@ -28,9 +29,12 @@ create or replace function public.domain_event_id(p_key text) returns uuid
   from (select md5(p_key) as h) d;
 $$;
 
-create or replace function public.lesson_room_event_id(p_kind text, p_lesson_id uuid) returns uuid
+-- The start as epoch seconds: one text per instant whatever the session's time zone or datestyle.
+create or replace function public.lesson_room_event_id(
+  p_kind text, p_lesson_id uuid, p_starts_at timestamptz) returns uuid
   language sql immutable set search_path = '' as $$
-  select public.domain_event_id(p_kind || ':' || p_lesson_id::text);
+  select public.domain_event_id(
+    p_kind || ':' || p_lesson_id::text || ':' || extract(epoch from p_starts_at)::text);
 $$;
 
 create or replace function public.enqueue_lesson_room_started() returns trigger
@@ -39,7 +43,8 @@ begin
   perform public.enqueue_domain_event(
     'lesson_room.started',
     jsonb_build_object('lesson_id', new.lesson_id),
-    public.lesson_room_event_id('lesson_room.started', new.lesson_id));
+    public.lesson_room_event_id('lesson_room.started', new.lesson_id, l.starts_at))
+  from public.lessons l where l.id = new.lesson_id;
   return null;
 end;
 $$;
@@ -50,13 +55,14 @@ begin
   perform public.enqueue_domain_event(
     'lesson_room.ended',
     jsonb_build_object('lesson_id', new.id),
-    public.lesson_room_event_id('lesson_room.ended', new.id));
+    public.lesson_room_event_id('lesson_room.ended', new.id, new.starts_at));
   return null;
 end;
 $$;
 
 revoke execute on function public.domain_event_id(text) from public, anon, authenticated;
-revoke execute on function public.lesson_room_event_id(text, uuid) from public, anon, authenticated;
+revoke execute on function public.lesson_room_event_id(text, uuid, timestamptz)
+  from public, anon, authenticated;
 revoke execute on function public.enqueue_lesson_room_started() from public, anon, authenticated;
 revoke execute on function public.enqueue_lesson_room_ended() from public, anon, authenticated;
 

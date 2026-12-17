@@ -23,3 +23,29 @@ describe('ChannelCardsRepo.lessonChannelIds', () => {
     expect(f.trips).toEqual(['lesson_students']);
   });
 });
+
+describe('ChannelCardsRepo.insert (index channel_messages_card_once_idx)', () => {
+  const row = {
+    ...{ channel_id: 'ch-1', sender_profile_id: null, sender_role: 'system' as const },
+    ...{ kind: 'card' as const, body: 'b' },
+    card: { type: 'lesson_ended' as const, lesson_id: LESSON, minutes: 3 },
+  };
+  const dup = (constraint: string) => ({
+    code: '23505',
+    message: `duplicate key value violates unique constraint "${constraint}"`,
+  });
+
+  it('a card another delivery already posted is no error', async () => {
+    const f = fakeDb({ channel_messages: [{ error: dup('channel_messages_card_once_idx') }] });
+    await expect(new ChannelCardsRepo(f.db).insert([row])).resolves.toBeUndefined();
+  });
+
+  it('any other failure still fails', async () => {
+    const f = fakeDb({
+      channel_messages: [{ error: dup('channel_messages_pkey') }, { error: { message: 'down' } }],
+    });
+    const repo = new ChannelCardsRepo(f.db);
+    await expect(repo.insert([row])).rejects.toThrow();
+    await expect(repo.insert([row])).rejects.toThrow();
+  });
+});
