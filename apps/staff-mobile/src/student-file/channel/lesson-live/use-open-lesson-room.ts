@@ -2,13 +2,7 @@ import { teacherLessonProblem } from '@ab/client-core';
 import { useRef, useState } from 'react';
 import { t } from '@ab/mobile-kit';
 import { openRoom, useRoomsInApp } from '@/classroom';
-
-export interface OpenLessonRoom {
-  join: (lessonId: string) => void;
-  busy: boolean;
-  /** Why the last join was refused (outside the window, or anything else). */
-  error: string | null;
-}
+import type { OpenLessonRoom } from './use-open-lesson-room.types';
 
 /**
  * The lesson's room on the phone (in the app, or the browser), API first so a refusal shows;

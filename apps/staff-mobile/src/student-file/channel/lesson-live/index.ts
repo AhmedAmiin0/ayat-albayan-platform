@@ -1,1 +1,1 @@
-export { useOpenLessonRoom, type OpenLessonRoom } from './use-open-lesson-room';
+export { useOpenLessonRoom } from './use-open-lesson-room';
