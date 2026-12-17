@@ -17,7 +17,8 @@ export const TEACHER_LESSON_V4_PARAMS = [
   'meeting_place',
 ] as const;
 
-// {{6}} names our classroom only on a platform lesson; a lesson held on Meet names the button.
+// {{6}} names the Meet button: v4 goes only on a lesson held on Meet. The meeting_place sample
+// is pinned to migration 20261217000500.
 const BODY = [
   'السلام عليكم ورحمة الله وبركاته',
   'الأستاذ/ة {{1}}، تحية طيبة من أكاديمية آيات البيان.',

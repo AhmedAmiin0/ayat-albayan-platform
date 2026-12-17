@@ -32,12 +32,12 @@ export interface AlertLesson {
   teacher: AlertTeacher | null;
 }
 
-/** teacher_lesson_v3's and _v4's parts of one lesson: its room, v4's place, its signed links. */
+/** teacher_lesson_v3's and _v4's parts of one lesson: its room, v4's Meet link, signed links. */
 export interface AlertV3 {
   room: string;
   links: TeacherLessonTokens;
-  /** v4's {{6}} classroom (a platform lesson only) and the stored link its Meet button opens. */
-  place: { classroom: string | null; stored: string | null };
+  /** The stored link v4's Meet button opens: a static lesson's only (meetLink). */
+  stored: string | null;
 }
 
 interface AlertInput {
@@ -96,8 +96,8 @@ function v3Template({ teacher, lesson, input }: AlertParts): OutboundTemplate | 
 /** teacher_lesson_v4 when approved, complete and the lesson has a usable stored link. */
 function v4Template({ teacher, lesson, input }: AlertParts): OutboundTemplate | null {
   const v4 = input.v4?.get(lesson.id);
-  const students = input.students;
-  return v4 ? teacherLessonV4({ teacher, lesson, students, links: v4.links, ...v4.place }) : null;
+  const { students } = input;
+  return v4 ? teacherLessonV4({ teacher, lesson, students, ...v4 }) : null;
 }
 
 /** teacher_new_student with the CRM's teacher_lesson_v2 values beside Meta's. */

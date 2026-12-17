@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   followUpSlotsMessage,
+  lessonJoinLinkMessage,
   lessonReminder24hMessage,
   lessonReminderMessage,
   teacherReminderMessage,
@@ -31,6 +32,24 @@ describe('lessonReminderMessage (same day, R-MSG-02)', () => {
 
   it('wall-clock follows the guardian tz (New York sees 10:00)', () => {
     expect(lessonReminderMessage({ ...base, tz: 'America/New_York' }).params['2']).toBe('10:00');
+  });
+});
+
+describe('lessonJoinLinkMessage (the family classroom link, sent by the job or by hand)', () => {
+  const link = { name: 'سهيلة', startsAt, tz: 'Asia/Riyadh', token: 'tok-1' };
+
+  it('{{1}} the student, {{2}} weekday, date and time as booking_confirmation has it, the token', () => {
+    expect(lessonJoinLinkMessage(link)).toEqual({
+      key: 'lesson_join_link',
+      params: { '1': 'سهيلة', '2': 'الأحد 4 أكتوبر 17:00', button: 'tok-1' },
+    });
+  });
+
+  it("{{2}} is in the guardian's tz, its own weekday and date included", () => {
+    const ny = lessonJoinLinkMessage({ ...link, tz: 'America/New_York' });
+    expect(ny.params['2']).toBe('الأحد 4 أكتوبر 10:00');
+    const late = { ...link, startsAt: new Date('2026-10-04T22:30:00Z') };
+    expect(lessonJoinLinkMessage(late).params['2']).toBe('الاثنين 5 أكتوبر 01:30');
   });
 });
 

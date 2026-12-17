@@ -30,6 +30,25 @@ export function lessonReminderMessage(input: LessonMessageInput): OutboundTempla
   return { key, params: withButton(params, button) };
 }
 
+interface JoinLinkInput {
+  name: string;
+  startsAt: Date;
+  /** The guardian's. */
+  tz: string;
+  /** The one-lesson join token (the URL button's suffix). */
+  token: string;
+}
+
+/**
+ * lesson_join_link: {{1}} the student, {{2}} the lesson's weekday, date and time (also sent by hand
+ * for any day, so never «today»), the token.
+ */
+export function lessonJoinLinkMessage(input: JoinLinkInput): OutboundTemplate {
+  const when = lessonWhenText(input.startsAt, input.tz);
+  const params = { '1': input.name, '2': when, button: input.token };
+  return { key: 'lesson_join_link', params };
+}
+
 /**
  * lesson_reminder_24h (R-MSG-02, R-SCH-03): {{1}} names, {{2}} «17:00»; the two quick replies
  * carry «confirm:<lesson id>» and «reschedule:<lesson id>».

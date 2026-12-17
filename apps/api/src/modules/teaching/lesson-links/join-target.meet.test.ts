@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { meetParts, meetTarget, type JoinLesson } from './join-target';
+import { meetLink, meetTarget, type JoinLesson } from './join-target';
 
 const T = '00000000-0000-4000-8000-0000000000b1';
 const MEET = 'https://meet.google.com/abc-defg-hij';
@@ -35,23 +35,19 @@ describe('meetTarget (GET /meet/:token)', () => {
   });
 });
 
-describe('meetParts (teacher_lesson_v4’s place and Meet button)', () => {
-  const room = { auto: false, origin: 'https://app.example' };
-
-  it('a platform lesson names our classroom and keeps its stored link for the button', () => {
-    const parts = meetParts(lesson(), room);
-    expect(parts).toEqual({ classroom: 'https://app.example/classroom/L1', stored: MEET });
+describe('meetLink (teacher_lesson_v4’s Meet button)', () => {
+  it('a static lesson: its usable stored link', () => {
+    expect(meetLink(lesson({ meeting_mode: 'static' }), false)).toBe(MEET);
+    expect(meetLink(lesson({ meeting_mode: null }), false)).toBe(MEET);
   });
 
-  it('a static lesson names no classroom', () => {
-    expect(meetParts(lesson({ meeting_mode: 'static' }), room)).toEqual({
-      classroom: null,
-      stored: MEET,
-    });
-    expect(meetParts(lesson({ meeting_mode: null }), room).classroom).toBeNull();
+  it('a platform lesson: none, so no Meet button goes and v3 names our classroom', () => {
+    expect(meetLink(lesson(), false)).toBeNull();
+    expect(meetLink(lesson({ meeting_mode: null }), true)).toBeNull();
   });
 
-  it('no usable stored link: stored is null (the caller keeps v3)', () => {
-    expect(meetParts(lesson({ meeting_link: 'ftp://x.example' }), room).stored).toBeNull();
+  it('no usable stored link: null (the caller keeps v3)', () => {
+    const ftp = lesson({ meeting_mode: 'static', meeting_link: 'ftp://x.example' });
+    expect(meetLink(ftp, false)).toBeNull();
   });
 });

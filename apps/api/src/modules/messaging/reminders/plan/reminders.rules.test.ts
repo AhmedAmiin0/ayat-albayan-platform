@@ -65,10 +65,11 @@ describe('RemindersJob reads NotificationPolicy', () => {
     vi.stubEnv('LIVEKIT_API_KEY', 'key');
     vi.stubEnv('LIVEKIT_API_SECRET', 'secret');
     const opts = { ...module([{ key: 'lesson_join_link', enabled: false }]), settings: { meeting_link_auto: true }, approved: ['lesson_join_link'] };
-    const { job, queries } = fakeJob(opts);
+    const { job, queries, queued } = fakeJob(opts);
     await job.runOnce(NOW);
     expect(queries.approved).not.toHaveBeenCalled();
     expect(queries.roomLinks).toHaveBeenCalledWith([], NOW);
+    expect(queued.filter((r) => r.template_key === 'lesson_reminder_plain')).toHaveLength(2);
   });
 
   it('lesson_needs_confirmation off: no push, reminders unchanged', async () => {

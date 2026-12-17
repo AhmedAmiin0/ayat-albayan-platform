@@ -26,11 +26,8 @@ describe('RemindersJob — per-teacher meeting mode', () => {
       await job.runOnce(NOW);
       const keys = (id: string) =>
         queued.filter((r) => r.lesson_id === id).map((r) => r.template_key);
-      expect(keys('lesson-p')).toEqual([
-        'lesson_reminder_plain',
-        'lesson_reminder_plain',
-        'teacher_lesson_reminder',
-      ]);
+      // lesson-p's families get lesson_join_link instead of the plain reminder (none minted here).
+      expect(keys('lesson-p')).toEqual(['teacher_lesson_reminder']);
       expect(keys('lesson-s')).toEqual([
         'lesson_reminder',
         'lesson_reminder',
@@ -41,6 +38,7 @@ describe('RemindersJob — per-teacher meeting mode', () => {
       expect(teacherRow('lesson-p')?.template_params['2']).toContain(
         'https://app.example/classroom/lesson-p',
       );
+      expect(JSON.stringify(teacherRow('lesson-p')?.template_params)).not.toContain('meet.jit.si');
       expect(JSON.stringify(teacherRow('lesson-s')?.template_params)).toContain('meet.jit.si');
       const families = queries.roomLinks.mock.calls[0]?.[0] ?? [];
       expect([...new Set(families.map((c) => c.lessonId))]).toEqual(['lesson-p']);

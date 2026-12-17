@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { fakeTeacherAlert } from '@/modules/teaching/booking/teacher/teacher-alert.fakes';
 import { teacherAlerts, type AlertLesson } from '@/modules/teaching/booking/teacher/teacher-alert.plan';
 
 // docs/19 «crm driver»: teacher_new_student on a crm line = the CRM's teacher_lesson_v2 (the old script's).
@@ -17,5 +18,26 @@ describe('teacherAlerts on a crm line', () => {
       '3': 'تجريبية',
       crm: { buttons: ['classroom/L1', 'teacher/report/L1'] },
     });
+  });
+});
+
+describe('TeacherAlert as teacher_lesson_v2 on a crm line: the join button', () => {
+  const MEET = 'https://meet.google.com/abc-defg-hij';
+  type Row = { template_params: { crm?: { buttons?: string[] } } };
+  const buttons = async (meeting_mode: string) => {
+    const lesson = { ...LESSON, meeting_link: MEET, teacher: { ...TEACHER, meeting_mode } };
+    const fake = fakeTeacherAlert({ lessons: [lesson] });
+    fake.queries.students.mockImplementation(async () => STUDENTS);
+    await fake.alert.toTeachers({ lessonIds: ['L1'], studentIds: ['s1', 's2'], kind: 'trial' });
+    const [row] = (fake.queries.queue.mock.calls[0]?.[0] ?? []) as readonly Row[];
+    return row?.template_params.crm?.buttons;
+  };
+
+  it('a platform lesson: never the Meet code', async () => {
+    expect(await buttons('platform')).toEqual(['classroom/L1', 'teacher/report/L1']);
+  });
+
+  it('a static lesson: the Meet code as before', async () => {
+    expect(await buttons('static')).toEqual(['abc-defg-hij', 'teacher/report/L1']);
   });
 });

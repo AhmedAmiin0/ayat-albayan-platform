@@ -1,4 +1,6 @@
-import type { RenderableTemplate, TemplateNumberApproval, TemplateView } from '@ab/shared';
+import {
+  boundParams, type RenderableTemplate, type TemplateNumberApproval, type TemplateView,
+} from '@ab/shared';
 import type { HttpException } from '@nestjs/common';
 import { paramNames, templateButtons, templateDisplay } from '@/modules/messaging/whatsapp/messages/wa-json';
 import { CRM_AUTH, EVOLUTION_AUTH, KAPSO_AUTH } from '@/modules/messaging/whatsapp/sender/send-plan';
@@ -19,7 +21,7 @@ export function toTemplateView(row: TemplateRow, numbers?: readonly ApprovalRow[
     header_format: row.header_format === 'document' ? 'document' : null,
     body_ar: row.body_ar,
     footer_ar: row.footer_ar,
-    params: paramNames(row.params),
+    params: boundParams(row.key, paramNames(row.params)),
     buttons: templateButtons(row.buttons),
     display: templateDisplay(row.display),
     status: row.status,
