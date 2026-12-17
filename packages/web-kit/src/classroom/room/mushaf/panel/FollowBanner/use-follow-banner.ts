@@ -1,4 +1,4 @@
-import { isStudent, useMushafStatus } from '@ab/client-core';
+import { isStudent, useMushafStatus } from '@ab/client-core/mushaf';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import type { FollowBannerProps } from './FollowBanner.types';
 

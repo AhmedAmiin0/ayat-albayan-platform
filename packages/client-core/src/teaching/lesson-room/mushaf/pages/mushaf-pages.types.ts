@@ -1,4 +1,4 @@
-import type { MushafPage } from '@ab/shared';
+import type { MushafPage } from '@ab/shared/mushaf';
 import type { DataTag, UseQueryOptions } from '@tanstack/react-query';
 
 export type MushafPagesKey = readonly ['mushaf', string, 'page'];

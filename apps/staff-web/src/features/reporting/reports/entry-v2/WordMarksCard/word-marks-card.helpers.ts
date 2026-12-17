@@ -1,5 +1,7 @@
-import { byAyah, fillSlots, withoutMark, type MarkRef } from '@ab/client-core';
-import { surahName, wordParts, type ReportWordMark } from '@ab/shared';
+import { fillSlots } from '@ab/client-core';
+import { byAyah, withoutMark, type MarkRef } from '@ab/client-core/mushaf';
+import { surahName, type ReportWordMark } from '@ab/shared';
+import { wordParts } from '@ab/shared/mushaf';
 import { t } from '@ab/web-kit';
 import type { WordMarksCardProps, WordMarksCardView } from './WordMarksCard.types';
 

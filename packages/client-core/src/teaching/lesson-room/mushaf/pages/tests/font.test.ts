@@ -1,4 +1,4 @@
-import { MUSHAF_FONT_FAMILY, MUSHAF_FONT_PATH } from '@ab/shared';
+import { MUSHAF_FONT_FAMILY, MUSHAF_FONT_PATH } from '@ab/shared/mushaf';
 import { describe, expect, it, vi } from 'vitest';
 import { loadMushafFont } from '../mushaf-font';
 import type { MushafFontPort } from '../mushaf-files.port';

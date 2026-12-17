@@ -1,4 +1,4 @@
-import { MUSHAF_TOPIC, type MushafMessage } from '@ab/shared';
+import { MUSHAF_TOPIC, type MushafMessage } from '@ab/shared/mushaf';
 import { describe, expect, it, vi } from 'vitest';
 import { STUDENT, TEACHER, ADMIN } from '../../testing/mushaf-state.builder';
 import { createMemoryMushafRoom } from '../mushaf-room.memory.adapter';

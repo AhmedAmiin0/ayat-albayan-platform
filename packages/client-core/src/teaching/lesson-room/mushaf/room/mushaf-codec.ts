@@ -3,7 +3,7 @@ import {
   MUSHAF_SYNC_MAX_BYTES,
   mushafMessage,
   type MushafMessage,
-} from '@ab/shared';
+} from '@ab/shared/mushaf';
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();

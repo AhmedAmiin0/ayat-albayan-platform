@@ -1,4 +1,4 @@
-import { MUSHAF_SYNC_MAX_BYTES } from '@ab/shared';
+import { MUSHAF_SYNC_MAX_BYTES } from '@ab/shared/mushaf';
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../support/core/fixtures';
 import { LIVE, MEDIA_FLAGS } from '../../support/teaching/classroom-live';

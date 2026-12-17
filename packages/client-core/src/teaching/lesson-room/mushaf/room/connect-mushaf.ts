@@ -1,4 +1,4 @@
-import type { MushafMessage } from '@ab/shared';
+import type { MushafMessage } from '@ab/shared/mushaf';
 import { answererOf, isLeader, syncMessages, type MushafSender } from '../model';
 import type { MushafStore } from '../store';
 import type { MushafListener, MushafPresence, MushafRoomPort } from './mushaf-room.port';

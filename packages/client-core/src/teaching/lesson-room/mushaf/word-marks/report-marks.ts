@@ -1,13 +1,11 @@
+import { mushafPageOf, type ReportContent, type ReportWordMark } from '@ab/shared';
 import {
   compareWordKeys,
-  mushafPageOf,
   wordParts,
   type LessonWordMark,
   type MushafPage,
-  type ReportContent,
-  type ReportWordMark,
   type WordMarkInput,
-} from '@ab/shared';
+} from '@ab/shared/mushaf';
 import type { AyahMarks, MarkRef } from './report-marks.types';
 
 // docs/73: the report form pre-fills the lesson's marks with each word's text; the teacher may

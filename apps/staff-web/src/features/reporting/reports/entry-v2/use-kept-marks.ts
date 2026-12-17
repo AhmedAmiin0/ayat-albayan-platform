@@ -1,4 +1,4 @@
-import { useReportWordMarks } from '@ab/client-core';
+import { useReportWordMarks } from '@ab/client-core/mushaf';
 import type { ReportView, ReportWordMark } from '@ab/shared';
 import { call } from '@ab/web-kit';
 import { webMushafFiles } from './mushaf-files.web.adapter';

@@ -1,5 +1,5 @@
 import type { JoinRole } from '@ab/schedule';
-import { MUSHAF_TOPIC } from '@ab/shared';
+import { MUSHAF_TOPIC } from '@ab/shared/mushaf';
 import type { MushafSender } from '../model';
 import { decodeMushaf } from './mushaf-codec';
 import { mushafRoomOver } from './mushaf-room-over';

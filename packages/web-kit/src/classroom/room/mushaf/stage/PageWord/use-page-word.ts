@@ -1,4 +1,4 @@
-import { useMushafCanPoint, useMushafWord } from '@ab/client-core';
+import { useMushafCanPoint, useMushafWord } from '@ab/client-core/mushaf';
 import type { PageWordProps } from './PageWord.types';
 import { pointerTag, wordClass, wordLabel } from './page-word.helpers';
 

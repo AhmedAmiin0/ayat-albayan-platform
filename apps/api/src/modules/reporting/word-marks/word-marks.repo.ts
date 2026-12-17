@@ -1,4 +1,4 @@
-import type { LessonWordMarksList, SavedWordMarks } from '@ab/shared';
+import type { LessonWordMarksList, SavedWordMarks } from '@ab/shared/mushaf';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { maybe, rows, type PgErrorMap } from '@/common/db/errors';

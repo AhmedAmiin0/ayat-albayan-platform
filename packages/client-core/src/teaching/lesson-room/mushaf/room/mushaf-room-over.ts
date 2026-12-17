@@ -1,4 +1,4 @@
-import { MUSHAF_TOPIC, type MushafMessage } from '@ab/shared';
+import { MUSHAF_TOPIC, type MushafMessage } from '@ab/shared/mushaf';
 import type { MushafSender } from '../model';
 import { decodeMushaf, encodeMushaf } from './mushaf-codec';
 import type {

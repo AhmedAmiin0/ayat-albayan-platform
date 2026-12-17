@@ -1,5 +1,6 @@
-import { mushafPage, mushafPageOf, PAGE_COUNT } from '@ab/shared';
-import type { MushafBlock, MushafPage } from '@ab/shared';
+import { mushafPageOf, PAGE_COUNT } from '@ab/shared';
+import { mushafPage } from '@ab/shared/mushaf';
+import type { MushafBlock, MushafPage } from '@ab/shared/mushaf';
 import type { Ayah } from '../text/index.ts';
 
 /** A surah's first ayah brings its title (every surah) and its basmala heading (if any). */

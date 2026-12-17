@@ -1,5 +1,5 @@
-import type { MarkedWord } from '@ab/client-core';
-import type { WordMarkInput } from '@ab/shared';
+import type { MarkedWord } from '@ab/client-core/mushaf';
+import type { WordMarkInput } from '@ab/shared/mushaf';
 import type { BatchKeyInput, FormStudents } from './classroom-mushaf.types';
 
 /** The save body's marks: the word and its kind (the ayah is read from the key again). */

@@ -1,6 +1,6 @@
-import { decodeMushaf, encodeMushaf, type MushafStorage } from '@ab/client-core';
+import { decodeMushaf, encodeMushaf, type MushafStorage } from '@ab/client-core/mushaf';
 import type { JoinRole } from '@ab/schedule';
-import { MUSHAF_TOPIC, type MushafMessage } from '@ab/shared';
+import { MUSHAF_TOPIC, type MushafMessage } from '@ab/shared/mushaf';
 import { ClassroomRoom } from '@ab/web-kit/classroom/room/components/ClassroomRoom';
 import { fakeClient, tile, type FakeClient } from '@ab/web-kit/classroom/room/livekit/fake-client';
 import type { MushafRoomOptions } from '@ab/web-kit/classroom/room/mushaf/room/room-mushaf.types';

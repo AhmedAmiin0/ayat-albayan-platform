@@ -1,4 +1,4 @@
-import { MUSHAF_SET, mushafPagePath } from '@ab/shared';
+import { MUSHAF_SET, mushafPagePath } from '@ab/shared/mushaf';
 import { QueryClient } from '@tanstack/react-query';
 import { describe, expect, it } from 'vitest';
 import { aPageFile, fakeMushafFiles } from '../../testing/mushaf-files.fake';

@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient, type UseQueryResult } from '@tanstack/react-query';
-import type { MushafPage } from '@ab/shared';
+import type { MushafPage } from '@ab/shared/mushaf';
 import { useEffect } from 'react';
 import { useMushafPage, type MushafStore } from '../store';
 import { keepPagesAround } from './keep-pages-around';

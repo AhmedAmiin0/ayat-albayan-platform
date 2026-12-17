@@ -1,4 +1,4 @@
-import { MUSHAF_FONT_FAMILY, MUSHAF_FONT_PATH } from '@ab/shared';
+import { MUSHAF_FONT_FAMILY, MUSHAF_FONT_PATH } from '@ab/shared/mushaf';
 import type { MushafFontPort } from './mushaf-files.port';
 
 const loads = new WeakMap<MushafFontPort, Promise<void>>();

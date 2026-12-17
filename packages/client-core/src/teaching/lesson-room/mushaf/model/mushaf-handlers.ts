@@ -1,4 +1,5 @@
-import type { MushafMessageOf, WordKey } from '@ab/shared';
+import type { WordKey } from '@ab/shared';
+import type { MushafMessageOf } from '@ab/shared/mushaf';
 import { isLeader } from './mushaf-permissions';
 import { withLeader } from './mushaf-state';
 import type { MushafPointer, MushafSender, MushafState } from './mushaf.types';

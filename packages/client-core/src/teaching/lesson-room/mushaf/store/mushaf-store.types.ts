@@ -1,4 +1,5 @@
-import type { AyahKey, MarkKind, MushafMessage, WordKey } from '@ab/shared';
+import type { AyahKey, MarkKind, WordKey } from '@ab/shared';
+import type { MushafMessage } from '@ab/shared/mushaf';
 import type { StateStorage } from 'zustand/middleware';
 import type { StoreApi } from 'zustand/vanilla';
 import type { MushafSender, MushafState } from '../model';

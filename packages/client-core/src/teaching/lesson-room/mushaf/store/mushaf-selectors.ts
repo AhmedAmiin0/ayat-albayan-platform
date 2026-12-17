@@ -1,4 +1,5 @@
-import { ayahOfWord, compareWordKeys, type MarkKind, type WordKey } from '@ab/shared';
+import { type MarkKind, type WordKey } from '@ab/shared';
+import { ayahOfWord, compareWordKeys } from '@ab/shared/mushaf';
 import type { MarkedWord, MushafPointer, MushafState, PointedBy } from '../model';
 
 export const markOf = (state: MushafState, word: WordKey): MarkKind | null =>

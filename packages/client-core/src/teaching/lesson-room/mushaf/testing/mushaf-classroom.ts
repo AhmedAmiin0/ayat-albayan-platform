@@ -2,7 +2,7 @@ import { connectMushaf, createMemoryMushafRoom } from '../room';
 import { createMushafStore, type MushafSaved, type MushafStore } from '../store';
 import type { MushafSender } from '../model';
 
-export interface JoinOptions {
+interface JoinOptions {
   page?: number;
   saved?: MushafSaved;
 }

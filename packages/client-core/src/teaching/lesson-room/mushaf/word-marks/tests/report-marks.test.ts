@@ -1,4 +1,5 @@
-import { emptyContent, type LessonWordMark, type MushafPage } from '@ab/shared';
+import { emptyContent } from '@ab/shared';
+import { type LessonWordMark, type MushafPage } from '@ab/shared/mushaf';
 import { describe, expect, it } from 'vitest';
 import {
   byAyah,

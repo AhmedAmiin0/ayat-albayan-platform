@@ -1,12 +1,5 @@
-import {
-  firstPageOfSurah,
-  JUZ_COUNT,
-  juzPages,
-  SURAH_COUNT,
-  type MushafPage,
-  wordParts,
-  type WordKey,
-} from '@ab/shared';
+import { JUZ_COUNT, juzPages, SURAH_COUNT, type WordKey } from '@ab/shared';
+import { firstPageOfSurah, type MushafPage, wordParts } from '@ab/shared/mushaf';
 
 const SURAHS = Array.from({ length: SURAH_COUNT }, (_, i) => i + 1);
 const JUZ = Array.from({ length: JUZ_COUNT }, (_, i) => i + 1);

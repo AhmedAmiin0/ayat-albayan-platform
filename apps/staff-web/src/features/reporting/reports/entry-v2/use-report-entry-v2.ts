@@ -1,4 +1,5 @@
-import { sendChecked, useDraftSave, withKeptMarks, withServerWindow } from '@ab/client-core';
+import { sendChecked, useDraftSave, withServerWindow } from '@ab/client-core';
+import { withKeptMarks } from '@ab/client-core/mushaf';
 import {
   effective,
   v2DraftBody,

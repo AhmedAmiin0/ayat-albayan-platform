@@ -1,4 +1,4 @@
-import type { MushafMessageOf } from '@ab/shared';
+import type { MushafMessageOf } from '@ab/shared/mushaf';
 import { describe, expect, it } from 'vitest';
 import { aMushafState, STUDENT, TEACHER } from '../../testing/mushaf-state.builder';
 import { reduce } from '../mushaf-reducer';

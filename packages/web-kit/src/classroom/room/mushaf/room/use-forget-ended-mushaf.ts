@@ -1,4 +1,4 @@
-import { forgetSavedMushaf } from '@ab/client-core';
+import { forgetSavedMushaf } from '@ab/client-core/mushaf';
 import { useEffect } from 'react';
 import type { RoomStatus } from '@ab/web-kit/classroom/room/components/room-types';
 import { webMushafStorage } from '@ab/web-kit/classroom/room/mushaf/mushaf-storage.web.adapter';

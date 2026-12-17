@@ -1,5 +1,5 @@
 import type { JoinRole } from '@ab/schedule';
-import type { MushafMessageType } from '@ab/shared';
+import type { MushafMessageType } from '@ab/shared/mushaf';
 import type { MushafState } from './mushaf.types';
 
 type Role = JoinRole | null;

@@ -1,4 +1,4 @@
-import type { MushafPage } from '@ab/shared';
+import type { MushafPage } from '@ab/shared/mushaf';
 import type { MushafFilesPort } from '../pages';
 
 /** A tiny valid page file for `page`. */

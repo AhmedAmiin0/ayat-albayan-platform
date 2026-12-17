@@ -1,4 +1,4 @@
-import type { SavedWordMarks } from '@ab/shared';
+import type { SavedWordMarks } from '@ab/shared/mushaf';
 import {
   useMutation,
   useQueries,

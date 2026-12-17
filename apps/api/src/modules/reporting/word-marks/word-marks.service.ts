@@ -1,4 +1,4 @@
-import type { LessonWordMarksList, SaveWordMarksBody, SavedWordMarks } from '@ab/shared';
+import type { LessonWordMarksList, SaveWordMarksBody, SavedWordMarks } from '@ab/shared/mushaf';
 import { ForbiddenException, Injectable } from '@nestjs/common';
 import { isAdmin } from '@/common/auth/roles';
 import { httpError, notFound } from '@/common/http/errors';

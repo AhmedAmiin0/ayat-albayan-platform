@@ -1,4 +1,5 @@
-import { ayahKey, markKind, pageNumber, wordKey } from '@ab/shared';
+import { ayahKey, markKind, wordKey } from '@ab/shared';
+import { pageNumber } from '@ab/shared/mushaf';
 import { z } from 'zod';
 
 /** What a leader keeps of the page across a reload (docs/73): no pointers, no own browsing. */

@@ -1,6 +1,6 @@
-import { useMushafAyah } from '@ab/client-core';
+import { useMushafAyah } from '@ab/client-core/mushaf';
 import { indicDigits } from '@ab/core';
-import { toAyahKey } from '@ab/shared';
+import { toAyahKey } from '@ab/shared/mushaf';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { cn } from '@ab/web-kit/lib/utils';
 import { SHADED_LOOK } from '@ab/web-kit/classroom/room/mushaf/stage/mushaf-look';

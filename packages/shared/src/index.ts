@@ -8,7 +8,6 @@ export * from '@ab/money';
 export * from '@ab/schedule';
 export * from './messaging';
 export * from './reports';
-export * from './schedule/mushaf';
 export * from './schemas';
 export * from './settings/backup';
 export * from './settings/activity';

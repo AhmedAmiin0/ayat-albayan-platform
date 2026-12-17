@@ -1,4 +1,4 @@
-import type { MushafMessage } from '@ab/shared';
+import type { MushafMessage } from '@ab/shared/mushaf';
 import { describe, expect, it, vi } from 'vitest';
 import { ADMIN, STUDENT, TEACHER } from '../../testing/mushaf-state.builder';
 import { createMemoryMushafRoom } from '../mushaf-room.memory.adapter';

@@ -1,4 +1,4 @@
-import { pagesAround } from '@ab/shared';
+import { pagesAround } from '@ab/shared/mushaf';
 import type { QueryClient } from '@tanstack/react-query';
 import type { MushafFilesPort } from './mushaf-files.port';
 import { mushafPageQuery } from './mushaf-page.query-options';

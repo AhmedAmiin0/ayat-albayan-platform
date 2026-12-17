@@ -1,4 +1,4 @@
-import type { MushafMessageOf, MushafMessageType } from '@ab/shared';
+import type { MushafMessageOf, MushafMessageType } from '@ab/shared/mushaf';
 import { follow, goto, mark, open, perm, point, shade, unmark } from './mushaf-handlers';
 import { mayApply } from './mushaf-permissions';
 import { mergeSync } from './mushaf-sync';

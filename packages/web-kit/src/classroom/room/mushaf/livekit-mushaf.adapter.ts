@@ -1,5 +1,5 @@
-import { mushafRoomOver, type MushafRoomPort } from '@ab/client-core';
-import { MUSHAF_TOPIC } from '@ab/shared';
+import { mushafRoomOver, type MushafRoomPort } from '@ab/client-core/mushaf';
+import { MUSHAF_TOPIC } from '@ab/shared/mushaf';
 import type { RoomController } from '@ab/web-kit/classroom/room/livekit/use-room';
 
 type DataRoom = Pick<RoomController, 'sendData' | 'onData' | 'participants' | 'onPresence'>;

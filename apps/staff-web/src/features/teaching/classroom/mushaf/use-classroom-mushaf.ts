@@ -1,4 +1,4 @@
-import { useSaveWordMarks } from '@ab/client-core';
+import { useSaveWordMarks } from '@ab/client-core/mushaf';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { call, usePublicConfig } from '@ab/web-kit';

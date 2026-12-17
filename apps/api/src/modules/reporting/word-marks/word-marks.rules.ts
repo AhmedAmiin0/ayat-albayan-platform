@@ -1,4 +1,4 @@
-import type { WordMarkInput } from '@ab/shared';
+import type { WordMarkInput } from '@ab/shared/mushaf';
 import { z } from 'zod';
 import { saveRefusalSchema, type SaveRefusal } from './word-marks.schemas';
 import type { ReadCheck, SaveCheck } from './word-marks.types';

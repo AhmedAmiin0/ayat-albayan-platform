@@ -1,4 +1,5 @@
-import type { ReportWordMark, WordMarkInput } from '@ab/shared';
+import type { ReportWordMark } from '@ab/shared';
+import type { WordMarkInput } from '@ab/shared/mushaf';
 
 /** One ayah's kept marks, as the report form shows them. */
 export interface AyahMarks {

@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { MUSHAF_SET } from '@ab/shared';
+import { MUSHAF_SET } from '@ab/shared/mushaf';
 import { describe, expect, it } from 'vitest';
 import { PUBLIC_DIRS, REPO_ROOT, SET_MODULE, setModule } from '../../output/index.ts';
 import { bundle } from '../load.ts';

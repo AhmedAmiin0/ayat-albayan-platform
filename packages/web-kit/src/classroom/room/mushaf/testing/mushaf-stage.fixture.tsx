@@ -1,4 +1,4 @@
-import { createMushafStore, type MushafFilesPort, type MushafSender } from '@ab/client-core';
+import { createMushafStore, type MushafFilesPort, type MushafSender } from '@ab/client-core/mushaf';
 import { act, screen, waitFor } from '@testing-library/react';
 import { expect } from 'vitest';
 import type { MarksStudent, RoomMushaf, SaveMarks } from '@ab/web-kit/classroom/room/mushaf/room/room-mushaf.types';

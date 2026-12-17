@@ -5,7 +5,7 @@ import {
   useMushafSync,
   type MushafRoomPort,
   type MushafStore,
-} from '@ab/client-core';
+} from '@ab/client-core/mushaf';
 import { useState } from 'react';
 import type { TileView } from '@ab/web-kit/classroom/room/components/room-types';
 import type { RoomController } from '@ab/web-kit/classroom/room/livekit/use-room';

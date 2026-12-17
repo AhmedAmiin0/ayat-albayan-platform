@@ -1,4 +1,5 @@
-import { firstPageOfSurah, surahName } from '@ab/shared';
+import { surahName } from '@ab/shared';
+import { firstPageOfSurah } from '@ab/shared/mushaf';
 import { ar, expect, test } from '../../support/core/fixtures';
 import { fillAttended } from '../../support/reporting/teacher-extra';
 import { LIVE, MEDIA_FLAGS, shot } from '../../support/teaching/classroom-live';

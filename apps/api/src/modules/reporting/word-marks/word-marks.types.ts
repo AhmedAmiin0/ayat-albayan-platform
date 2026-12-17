@@ -1,4 +1,4 @@
-import type { WordMarkInput } from '@ab/shared';
+import type { WordMarkInput } from '@ab/shared/mushaf';
 import type { AuthUser } from '@/common/auth/verify-token';
 
 /** What the save and read checks need of a lesson. */

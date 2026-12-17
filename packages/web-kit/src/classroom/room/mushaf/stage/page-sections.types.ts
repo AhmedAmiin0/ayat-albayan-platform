@@ -1,4 +1,4 @@
-import type { MushafBlock } from '@ab/shared';
+import type { MushafBlock } from '@ab/shared/mushaf';
 
 export type AyahBlock = Extract<MushafBlock, { t: 'ayah' }>;
 

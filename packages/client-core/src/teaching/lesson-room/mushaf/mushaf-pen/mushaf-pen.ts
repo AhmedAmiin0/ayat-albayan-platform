@@ -1,4 +1,5 @@
-import { ayahOfWord, type AyahKey, type MarkKind, type WordKey } from '@ab/shared';
+import { type AyahKey, type MarkKind, type WordKey } from '@ab/shared';
+import { ayahOfWord } from '@ab/shared/mushaf';
 import { createStore } from 'zustand/vanilla';
 import { isLeader } from '../model';
 import { markOf, type MushafStore } from '../store';

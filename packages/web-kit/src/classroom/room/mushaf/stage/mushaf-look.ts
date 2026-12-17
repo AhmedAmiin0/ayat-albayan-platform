@@ -1,5 +1,5 @@
 import { markKind } from '@ab/shared';
-import { mushafTool } from '@ab/client-core';
+import { mushafTool } from '@ab/client-core/mushaf';
 import { z } from 'zod';
 
 // Each mark kind has its own underline style as well as its tint, so no kind rests on colour alone

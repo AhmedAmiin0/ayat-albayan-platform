@@ -1,4 +1,8 @@
-import { lessonWordMarksList, type LessonWordMarksList, type SavedWordMarks } from '@ab/shared';
+import {
+  lessonWordMarksList,
+  type LessonWordMarksList,
+  type SavedWordMarks,
+} from '@ab/shared/mushaf';
 import { savedRows } from './word-marks.schemas';
 
 /** Stored rows → the list the report form reads; a kind the contract does not know throws. */

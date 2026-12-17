@@ -1,5 +1,5 @@
-import type { MushafFilesPort, MushafFontPort } from '@ab/client-core';
-import type { MushafPage } from '@ab/shared';
+import type { MushafFilesPort, MushafFontPort } from '@ab/client-core/mushaf';
+import type { MushafPage } from '@ab/shared/mushaf';
 import { vi } from 'vitest';
 
 // Test data only: two small page files in the shape of the generated set, and fake ports.

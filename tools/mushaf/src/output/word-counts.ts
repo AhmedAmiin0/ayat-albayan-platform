@@ -1,4 +1,4 @@
-import type { MushafPage } from '@ab/shared';
+import type { MushafPage } from '@ab/shared/mushaf';
 
 export const WORD_COUNTS_MODULE = 'packages/shared/src/reports/quran/quran-word-counts.ts';
 

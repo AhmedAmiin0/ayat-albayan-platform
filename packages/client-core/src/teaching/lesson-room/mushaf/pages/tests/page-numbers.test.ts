@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { MushafPage } from '@ab/shared';
+import type { MushafPage } from '@ab/shared/mushaf';
 import { juzOfPage, surahOnPage, wordTextOf } from '../page-numbers';
 
 describe('the surah and juz of a page', () => {

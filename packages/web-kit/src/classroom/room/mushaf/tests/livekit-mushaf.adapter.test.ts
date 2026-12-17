@@ -1,4 +1,4 @@
-import { MUSHAF_TOPIC } from '@ab/shared';
+import { MUSHAF_TOPIC } from '@ab/shared/mushaf';
 import { describe, expect, it, vi } from 'vitest';
 import type { DataPacketIn, RoomPresence } from '@ab/web-kit/classroom/room/components/room-types';
 import { livekitMushafPort } from '@ab/web-kit/classroom/room/mushaf/livekit-mushaf.adapter';

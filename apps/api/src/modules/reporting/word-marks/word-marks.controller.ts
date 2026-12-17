@@ -1,4 +1,8 @@
-import { wordMarksRoutes as routes, type LessonWordMarksList, type SavedWordMarks } from '@ab/shared';
+import {
+  wordMarksRoutes as routes,
+  type LessonWordMarksList,
+  type SavedWordMarks,
+} from '@ab/shared/mushaf';
 import { Controller, HttpCode } from '@nestjs/common';
 import { ApiBearerAuth } from '@nestjs/swagger';
 import { CurrentUser } from '@/common/auth/decorators';

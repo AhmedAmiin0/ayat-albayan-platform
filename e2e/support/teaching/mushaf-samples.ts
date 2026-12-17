@@ -1,4 +1,4 @@
-import { MUSHAF_MESSAGE_MAX_BYTES } from '@ab/shared';
+import { MUSHAF_MESSAGE_MAX_BYTES } from '@ab/shared/mushaf';
 import type { Page } from '@playwright/test';
 import { expect } from '../core/fixtures';
 import { mushaf, turn, turnSel, wordSel } from './mushaf';

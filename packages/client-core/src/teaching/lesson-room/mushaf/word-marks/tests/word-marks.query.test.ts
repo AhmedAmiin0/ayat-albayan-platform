@@ -1,4 +1,4 @@
-import { wordMarksRoutes } from '@ab/shared';
+import { wordMarksRoutes } from '@ab/shared/mushaf';
 import { describe, expect, it } from 'vitest';
 import { answeringCall } from '../../../../../core/http/testing/answering-call';
 import { lessonWordMarksQuery, saveWordMarks, wordMarksKeys } from '..';

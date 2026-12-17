@@ -1,4 +1,4 @@
-import type { MushafStorage } from '@ab/client-core';
+import type { MushafStorage } from '@ab/client-core/mushaf';
 
 /** Private windows and blocked site data throw on access: the page then goes on unsaved. */
 function safely<T>(run: (storage: Storage) => T, fallback: T): T {

@@ -1,4 +1,4 @@
-import { useMushafStatus } from '@ab/client-core';
+import { useMushafStatus } from '@ab/client-core/mushaf';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import type { MushafShareButtonProps } from './MushafShareButton.types';
 

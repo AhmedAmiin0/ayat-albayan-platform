@@ -1,5 +1,6 @@
 import type { RouteKey } from '@ab/core';
-import type { ReportWordMark, SaveWordMarksBody, wordMarksRoutes } from '@ab/shared';
+import type { ReportWordMark } from '@ab/shared';
+import type { SaveWordMarksBody, wordMarksRoutes } from '@ab/shared/mushaf';
 import type { Call } from '../../../../core/http';
 import type { RouteQueryOptions } from '../../../../core/query';
 import type { MushafFilesPort } from '../pages';

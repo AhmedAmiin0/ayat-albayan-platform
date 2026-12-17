@@ -1,4 +1,4 @@
-import { MUSHAF_MESSAGE_MAX_BYTES, type MushafMessage } from '@ab/shared';
+import { MUSHAF_MESSAGE_MAX_BYTES, type MushafMessage } from '@ab/shared/mushaf';
 import { describe, expect, it } from 'vitest';
 import { aMushafState } from '../../testing/mushaf-state.builder';
 import { syncMessages } from '../../model';

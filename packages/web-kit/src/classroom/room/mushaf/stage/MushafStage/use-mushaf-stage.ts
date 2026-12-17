@@ -3,7 +3,7 @@ import {
   useMushafFont,
   useMushafPageText,
   useMushafStatus,
-} from '@ab/client-core';
+} from '@ab/client-core/mushaf';
 import { useState } from 'react';
 import type { MushafStageProps } from './MushafStage.types';
 

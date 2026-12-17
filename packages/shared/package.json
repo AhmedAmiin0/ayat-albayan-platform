@@ -4,6 +4,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./mushaf": "./src/schedule/mushaf/index.ts",
     "./testing": "./src/testing/index.ts",
     "./i18n/ar.json": "./i18n/ar.json",
     "./i18n/en.json": "./i18n/en.json",

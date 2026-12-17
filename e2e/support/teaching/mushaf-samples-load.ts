@@ -1,4 +1,4 @@
-import { firstPageOfSurah } from '@ab/shared';
+import { firstPageOfSurah } from '@ab/shared/mushaf';
 import type { Browser, Page } from '@playwright/test';
 import { ar, expect } from '../core/fixtures';
 import { expectConnected } from './classroom-live';

@@ -1,5 +1,6 @@
-import { isStudent, juzOfPage, surahOnPage, useMushafStatus } from '@ab/client-core';
-import { firstPageOfSurah, PAGE_COUNT, SURAH_COUNT, surahName } from '@ab/shared';
+import { isStudent, juzOfPage, surahOnPage, useMushafStatus } from '@ab/client-core/mushaf';
+import { PAGE_COUNT, SURAH_COUNT, surahName } from '@ab/shared';
+import { firstPageOfSurah } from '@ab/shared/mushaf';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { locale } from '@ab/web-kit/lib/i18n/locale';
 import { mushafNumber } from '@ab/web-kit/classroom/room/mushaf/stage/mushaf-numbers';

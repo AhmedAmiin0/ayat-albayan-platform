@@ -1,4 +1,4 @@
-import type { MushafBlock, MushafPage } from '@ab/shared';
+import type { MushafBlock, MushafPage } from '@ab/shared/mushaf';
 import type { PageSection } from './page-sections.types';
 
 type BlockOf<T extends MushafBlock['t']> = Extract<MushafBlock, { t: T }>;

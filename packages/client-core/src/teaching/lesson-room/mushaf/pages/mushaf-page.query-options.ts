@@ -1,4 +1,4 @@
-import { mushafPage, mushafPagePath } from '@ab/shared';
+import { mushafPage, mushafPagePath } from '@ab/shared/mushaf';
 import { queryOptions } from '@tanstack/react-query';
 import type { MushafFilesPort } from './mushaf-files.port';
 import type { MushafPageQuery } from './mushaf-pages.types';

@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
-import { MUSHAF_SET } from '@ab/shared';
+import { MUSHAF_SET } from '@ab/shared/mushaf';
 import type { Page } from '@playwright/test';
 
 // Network side of the performance budgets: a throttled mobile link, the mushaf requests a page

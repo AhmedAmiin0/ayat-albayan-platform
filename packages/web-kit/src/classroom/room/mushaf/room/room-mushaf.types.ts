@@ -4,7 +4,7 @@ import type {
   MushafFontPort,
   MushafStorage,
   MushafStore,
-} from '@ab/client-core';
+} from '@ab/client-core/mushaf';
 import type { RoomJoinResult } from '@ab/schedule';
 import type { RoomController } from '@ab/web-kit/classroom/room/livekit/use-room';
 

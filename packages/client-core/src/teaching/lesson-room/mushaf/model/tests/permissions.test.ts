@@ -1,5 +1,5 @@
 import type { JoinRole } from '@ab/schedule';
-import type { MushafMessage, MushafMessageType } from '@ab/shared';
+import type { MushafMessage, MushafMessageType } from '@ab/shared/mushaf';
 import { describe, expect, it } from 'vitest';
 import { aMushafState, ASSISTANT, NOBODY, STUDENT } from '../../testing/mushaf-state.builder';
 import { isLeader, isStudent, mayApply } from '../mushaf-permissions';

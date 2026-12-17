@@ -1,5 +1,6 @@
-import { isStudent, useMushafLastMark, useMushafStatus, wordTextOf } from '@ab/client-core';
-import { surahName, wordParts, type MushafPage, type WordKey } from '@ab/shared';
+import { isStudent, useMushafLastMark, useMushafStatus, wordTextOf } from '@ab/client-core/mushaf';
+import { surahName, type WordKey } from '@ab/shared';
+import { wordParts, type MushafPage } from '@ab/shared/mushaf';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { locale } from '@ab/web-kit/lib/i18n/locale';
 import { mushafNumber } from '@ab/web-kit/classroom/room/mushaf/stage/mushaf-numbers';

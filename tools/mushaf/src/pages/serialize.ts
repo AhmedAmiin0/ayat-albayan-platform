@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import type { MushafPage } from '@ab/shared';
+import type { MushafPage } from '@ab/shared/mushaf';
 
 const SET_HASH_LENGTH = 10;
 

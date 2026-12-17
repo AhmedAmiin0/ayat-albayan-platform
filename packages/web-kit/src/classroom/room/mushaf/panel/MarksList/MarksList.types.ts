@@ -1,4 +1,5 @@
-import type { MarkKind, MushafPage, WordKey } from '@ab/shared';
+import type { MarkKind, WordKey } from '@ab/shared';
+import type { MushafPage } from '@ab/shared/mushaf';
 import type { RoomMushaf } from '@ab/web-kit/classroom/room/mushaf/room/room-mushaf.types';
 
 export interface MarksListProps {

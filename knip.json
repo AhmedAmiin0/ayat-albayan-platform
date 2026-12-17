@@ -72,7 +72,7 @@
       "entry": ["src/index.ts", "src/seed/index.ts", "lint.blocks.mjs"]
     },
     "packages/shared": {
-      "entry": ["src/index.ts", "src/testing/index.ts", "lint.blocks.mjs"]
+      "entry": ["src/index.ts", "src/testing/index.ts", "src/schedule/mushaf/index.ts", "lint.blocks.mjs"]
     },
     "packages/time": {
       "entry": ["src/index.ts", "lint.blocks.mjs"]
@@ -88,7 +88,12 @@
       "ignore": ["src/types.ts", "supabase/**"]
     },
     "packages/client-core": {
-      "entry": ["src/index.ts", "lint.blocks.mjs", "vitest.mushaf.config.mts"],
+      "entry": [
+        "src/index.ts",
+        "src/teaching/lesson-room/mushaf/index.ts",
+        "lint.blocks.mjs",
+        "vitest.mushaf.config.mts"
+      ],
       "ignoreDependencies": ["zod"]
     },
     "packages/mobile-kit": {

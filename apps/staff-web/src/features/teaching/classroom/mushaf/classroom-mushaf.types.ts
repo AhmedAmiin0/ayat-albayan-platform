@@ -1,4 +1,4 @@
-import type { MarkedWord } from '@ab/client-core';
+import type { MarkedWord } from '@ab/client-core/mushaf';
 
 export interface BatchKeyInput {
   student: string;

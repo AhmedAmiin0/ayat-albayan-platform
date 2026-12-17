@@ -1,4 +1,4 @@
-import { firstPageOfSurah, MUSHAF_FONT_PATH, mushafPagePath } from '@ab/shared';
+import { firstPageOfSurah, MUSHAF_FONT_PATH, mushafPagePath } from '@ab/shared/mushaf';
 import type { Page } from '@playwright/test';
 import { turn } from './mushaf';
 import { isImmutable, networkLoads, type watchMushafLoads } from './mushaf-net';

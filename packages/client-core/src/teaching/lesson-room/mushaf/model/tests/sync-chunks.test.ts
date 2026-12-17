@@ -1,4 +1,5 @@
-import { MARK_KINDS, MUSHAF_SYNC_MAX_BYTES, mushafMessage } from '@ab/shared';
+import { MARK_KINDS } from '@ab/shared';
+import { MUSHAF_SYNC_MAX_BYTES, mushafMessage } from '@ab/shared/mushaf';
 import { describe, expect, it } from 'vitest';
 import { aMushafState } from '../../testing/mushaf-state.builder';
 import { initialMushafState } from '../mushaf-state';

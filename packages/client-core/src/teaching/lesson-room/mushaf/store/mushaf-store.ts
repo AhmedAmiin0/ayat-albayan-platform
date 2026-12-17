@@ -1,10 +1,5 @@
-import {
-  ayahOfWord,
-  type AyahKey,
-  type MarkKind,
-  type MushafMessage,
-  type WordKey,
-} from '@ab/shared';
+import { type AyahKey, type MarkKind, type WordKey } from '@ab/shared';
+import { ayahOfWord, type MushafMessage } from '@ab/shared/mushaf';
 import type { StoreApi } from 'zustand/vanilla';
 import { clampPage, dropPointer, isLeader, reduce, viewPage } from '../model';
 import type { MushafSender, MushafState } from '../model';

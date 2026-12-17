@@ -1,4 +1,4 @@
-import { MUSHAF_TOPIC } from '@ab/shared';
+import { MUSHAF_TOPIC } from '@ab/shared/mushaf';
 import { describe, expect, it } from 'vitest';
 import { aClassroom } from '../../testing/mushaf-classroom';
 import { STUDENT, TEACHER } from '../../testing/mushaf-state.builder';

@@ -1,4 +1,4 @@
-import type { MushafMessage } from '@ab/shared';
+import type { MushafMessage } from '@ab/shared/mushaf';
 import type { MushafSender } from '../model';
 
 export type MushafListener = (msg: MushafMessage, from: MushafSender) => void;

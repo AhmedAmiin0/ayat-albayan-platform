@@ -1,4 +1,5 @@
-import { compareWordKeys, surahName, wordParts, type ReportWordMark } from '@ab/shared';
+import { surahName, type ReportWordMark } from '@ab/shared';
+import { compareWordKeys, wordParts } from '@ab/shared/mushaf';
 import { AR, esc, fill } from '@/modules/reporting/report-pdf/render/pdf-text';
 import type { FamilyModel } from './family-model';
 

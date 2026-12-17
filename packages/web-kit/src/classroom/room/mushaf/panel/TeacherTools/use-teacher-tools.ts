@@ -1,4 +1,4 @@
-import { useMushafStatus } from '@ab/client-core';
+import { useMushafStatus } from '@ab/client-core/mushaf';
 import { useId } from 'react';
 import type { TeacherToolsProps } from './TeacherTools.types';
 

@@ -1,4 +1,4 @@
-import { wordMarksRoutes, type SavedWordMarks } from '@ab/shared';
+import { wordMarksRoutes, type SavedWordMarks } from '@ab/shared/mushaf';
 import type { Call } from '../../../../core/http';
 import { routeQuery } from '../../../../core/query';
 import type { LessonWordMarksQuery, SaveWordMarksInput } from './word-marks.types';

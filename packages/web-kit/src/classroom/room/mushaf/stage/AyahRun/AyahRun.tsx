@@ -1,4 +1,4 @@
-import { toWordKey } from '@ab/shared';
+import { toWordKey } from '@ab/shared/mushaf';
 import { AyahEnd } from '@ab/web-kit/classroom/room/mushaf/stage/AyahEnd';
 import { PageWord } from '@ab/web-kit/classroom/room/mushaf/stage/PageWord';
 import type { AyahRunProps } from './AyahRun.types';

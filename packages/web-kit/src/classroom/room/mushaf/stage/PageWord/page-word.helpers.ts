@@ -1,5 +1,6 @@
-import type { MushafWordView } from '@ab/client-core';
-import { wordParts, type WordKey } from '@ab/shared';
+import type { MushafWordView } from '@ab/client-core/mushaf';
+import { type WordKey } from '@ab/shared';
+import { wordParts } from '@ab/shared/mushaf';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { cn } from '@ab/web-kit/lib/utils';
 import { MARK_LOOK, SHADED_LOOK } from '@ab/web-kit/classroom/room/mushaf/stage/mushaf-look';

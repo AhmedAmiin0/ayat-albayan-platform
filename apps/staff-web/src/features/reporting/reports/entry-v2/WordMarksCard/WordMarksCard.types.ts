@@ -1,4 +1,4 @@
-import type { AyahMarks, MarkRef } from '@ab/client-core';
+import type { AyahMarks, MarkRef } from '@ab/client-core/mushaf';
 import type { ReportWordMark } from '@ab/shared';
 import type { ReportEntryV2State } from '@/features/reporting/reports/entry-v2/use-report-entry-v2';
 

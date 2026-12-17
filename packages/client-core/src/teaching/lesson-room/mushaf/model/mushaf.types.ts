@@ -1,5 +1,6 @@
 import type { JoinRole } from '@ab/schedule';
-import type { AyahKey, MarkKind, MushafMessage, WordKey } from '@ab/shared';
+import type { AyahKey, MarkKind, WordKey } from '@ab/shared';
+import type { MushafMessage } from '@ab/shared/mushaf';
 
 /** Who sent a message: the LiveKit identity and the role from the token, never the payload. */
 export interface MushafSender {

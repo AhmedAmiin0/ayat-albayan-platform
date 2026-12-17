@@ -1,4 +1,4 @@
-import { isStudent, useMushafStatus } from '@ab/client-core';
+import { isStudent, useMushafStatus } from '@ab/client-core/mushaf';
 import type { StudentToolsProps } from './StudentTools.types';
 
 /** Only while the teacher allows it: marking mistakes stays the teacher's. */
