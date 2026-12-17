@@ -1,5 +1,7 @@
 export { callButtonState } from './call-button';
 export { callButtonLines } from './call-button-lines';
+export { cardAnswerActions, requestAnswerOptions } from './card-answers';
+export type { AnswerMutation, CardAnswers, RequestAnswerOptions } from './card-answers.types';
 export { runningByStudent, runningLessonClock } from './running-lesson';
 export { cardQueryKeys, DEFAULT_CARD_KEYS, realtimeCardOf } from './card-keys';
 export { lessonLiveKeys } from './lesson-live.keys';
