@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الدردشات · الهاتف</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#047857}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button{font-family:inherit;cursor:pointer}
+.hit{position:relative}
+.hit::after{content:'';position:absolute;inset:-4px 0}
+.strip{display:flex;gap:6px;padding:4px 16px 10px;overflow-x:auto;scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.ib{width:44px;height:44px;border-radius:999px;border:0;display:flex;align-items:center;justify-content:center}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: #f3f7f5; font-family: 'Noto Sans Arabic', system-ui, sans-serif; color: #17201c; display: flex; flex-direction: column">
+<header style="padding: 20px 16px 8px; display: flex; align-items: center; gap: 8px">
+<h1 style="margin: 0; font-size: 28px; font-weight: 700; flex: 1">الدردشات</h1>
+<button type="button" class="ib" aria-label="بحث" style="background: #ffffff; color: #17201c"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+<button type="button" class="ib" onClick="{{toggleDense}}" aria-pressed="{{denseAria}}" aria-label="عرض مضغوط" style="{{denseBtn}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 10h16M4 15h16M4 20h16"/></svg></button>
+<button type="button" class="ib" aria-label="الحالة والقوائم" style="background: #ffffff; color: #17201c"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg></button>
+</header>
+<div class="strip">
+<sc-for list="{{channels}}" as="c" hint-placeholder-count="4">
+<button type="button" class="hit" onClick="{{c.pick}}" style="{{c.style}}"><span style="{{c.dot}}"></span>{{c.label}}</button>
+</sc-for>
+</div>
+<sc-if value="{{hasTabs}}" hint-placeholder-val="{{ true }}">
+<div role="tablist" aria-label="من يتولى المحادثة" style="display: flex; margin: 0 16px 8px; background: #e2e8e5; border-radius: 12px; padding: 3px">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
+<button type="button" role="tab" onClick="{{t.pick}}" style="{{t.style}}">{{t.label}} {{t.count}}</button>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{isAdmin}}" hint-placeholder-val="{{ true }}">
+<div class="strip" aria-label="الفريق" style="padding-top: 0">
+<sc-for list="{{team}}" as="a" hint-placeholder-count="5">
+<button type="button" class="hit" onClick="{{a.pick}}" aria-pressed="{{a.on}}" style="{{a.style}}"><span style="{{a.dot}}"></span>{{a.name}}<span style="font-weight: 700">{{a.count}}</span></button>
+</sc-for>
+</div>
+</sc-if>
+<div style="flex: 1; overflow: hidden; background: #ffffff; border-radius: 16px 16px 0 0">
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="6">
+<a href="InboxPhoneChat.dc.html" style="{{rowStyle}}">
+<div style="position: relative; flex: none">
+<div style="{{avatarStyle}}">{{r.initial}}</div>
+<span style="{{r.chanDot}}"></span>
+</div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+<div style="display: flex; gap: 6px; align-items: center">
+<span style="font-weight: 600; font-size: 16px; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.name}}</span>
+<span style="font-size: 12px; color: #4f5b55">{{r.time}}</span>
+</div>
+<div style="display: flex; gap: 6px; align-items: center">
+<span style="font-size: 14px; color: #4f5b55; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.preview}}</span>
+<sc-if value="{{r.hasWarn}}" hint-placeholder-val="{{ false }}"><span style="height: 22px; display: flex; align-items: center; padding: 0 8px; border-radius: 999px; background: #fdf1e1; color: #a14b06; font-size: 12px; font-weight: 600; white-space: nowrap">{{r.warn}}</span></sc-if>
+<sc-if value="{{r.hasUnread}}" hint-placeholder-val="{{ true }}"><span style="min-width: 22px; height: 22px; border-radius: 999px; background: #047857; color: #ffffff; font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center; padding: 0 6px; box-sizing: border-box">{{r.unread}}</span></sc-if>
+</div>
+<sc-if value="{{showMeta}}" hint-placeholder-val="{{ true }}"><span style="font-size: 12px; color: #4f5b55">{{r.meta}}</span></sc-if>
+</div>
+</a>
+</sc-for>
+</div>
+<nav aria-label="التبويبات" style="position: absolute; bottom: 16px; left: 16px; right: 16px; height: 64px; border-radius: 999px; background: rgba(255,255,255,0.94); box-shadow: 0 0 0 0.5px rgba(23,32,28,0.08), 0 10px 30px rgba(23,32,28,0.14); display: flex; align-items: center; justify-content: space-around; padding: 0 8px">
+<a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; color: #2f3a35; text-decoration: none; min-width: 64px; min-height: 48px; justify-content: center"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>اليوم</a>
+<a href="InboxPhoneList.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; font-weight: 600; color: #047857; text-decoration: none; min-width: 72px; min-height: 48px; justify-content: center; border-radius: 999px; background: #ebf0ed"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>الدردشات</a>
+<sc-if value="{{showSales}}" hint-placeholder-val="{{ true }}"><a href="PipelinePhone.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; color: #2f3a35; text-decoration: none; min-width: 64px; min-height: 48px; justify-content: center"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="10" rx="1"/><rect x="17" y="4" width="4" height="13" rx="1"/></svg>المبيعات</a></sc-if>
+<a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; color: #2f3a35; text-decoration: none; min-width: 64px; min-height: 48px; justify-content: center"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>المزيد</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"viewAs":{"editor":"enum","default":"admin","options":["admin","sales","teacher"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const view = props.viewAs ?? 'admin';
+    this.state = { tab: { admin: 'all', sales: 'mine', teacher: 'mine' }[view], agent: 'all', chan: 'all', dense: false };
+  }
+  renderVals() {
+    const s = this.state;
+    const view = this.props.viewAs ?? 'admin';
+    const ROLE = {
+      admin: { me: 'المدير', tabs: [['all', 'الكل'], ['unassigned', 'غير مسندة'], ['mine', 'محادثاتي']], sales: true },
+      sales: { me: 'زهراء', tabs: [['mine', 'محادثاتي'], ['unassigned', 'غير مسندة'], ['all', 'الكل']], sales: true },
+      teacher: { me: 'مريم', tabs: [], sales: false }
+    };
+    const role = ROLE[view] ?? ROLE.admin;
+    const DOT = { wa: '#047857', ig: '#b7891f', fb: '#2f3a35' };
+    const NAME = { wa: 'واتساب', ig: 'إنستغرام', fb: 'فيسبوك' };
+    const crm = [
+      { name: 'أم يوسف', ch: 'wa', preview: 'هل يمكن تغيير موعد الحلقة التجريبية إلى المغرب؟', time: '10:52', unread: 2, owner: 'زهراء', tag: 'تجريبية محجوزة' },
+      { name: 'عبدالله الشهري', ch: 'ig', preview: 'السلام عليكم، كم سعر باقة الحفظ؟', time: '10:40', unread: 1, owner: '', tag: 'جديد' },
+      { name: 'أبو ريان', ch: 'wa', preview: 'تم التحويل، وأرسلت الإيصال', time: '10:18', unread: 0, owner: 'زهراء', tag: 'مشترك' },
+      { name: 'سارة محمود', ch: 'fb', preview: 'هل الحلقات للبنات مع معلمة؟', time: '09:55', unread: 1, owner: '', tag: '', warn: 'تبقّى ساعتان' },
+      { name: 'خالد العتيبي', ch: 'wa', preview: 'أريد إيقاف الاشتراك شهرًا', time: 'أمس', unread: 0, owner: 'زهراء', tag: 'يحتاج تأكيد' },
+      { name: 'نورة', ch: 'ig', preview: 'ردّت على قصتك: ما شاء الله', time: 'أمس', unread: 0, owner: '', tag: '' },
+      { name: 'أم عمر', ch: 'wa', preview: 'جزاكم الله خيرًا', time: 'أمس', unread: 0, owner: 'أحمد', tag: 'مشترك' }
+    ];
+    const taught = [
+      { name: 'أم يوسف', ch: 'wa', preview: 'هل يمكن تغيير موعد الحلقة التجريبية إلى المغرب؟', time: '10:52', unread: 2, owner: 'مريم', tag: 'يوسف · تجريبية' },
+      { name: 'أم سلمى', ch: 'wa', preview: 'سلمى أكملت مراجعة سورة الملك', time: '09:20', unread: 1, owner: 'مريم', tag: 'سلمى' },
+      { name: 'أبو حمزة', ch: 'wa', preview: 'أنت: تقرير حلقة اليوم جاهز', time: 'أمس', unread: 0, owner: 'مريم', tag: 'حمزة' }
+    ];
+    const all = view === 'teacher' ? taught : crm;
+    const byTab = { mine: (r) => r.owner === role.me, unassigned: (r) => r.owner === '', all: () => true };
+    const byAgent = (r) => view !== 'admin' || s.agent === 'all' || (s.agent === 'none' ? r.owner === '' : r.owner === s.agent);
+    const inChan = (r) => s.chan === 'all' || r.ch === s.chan;
+    const tabFn = view === 'teacher' ? byTab.all : byTab[s.tab];
+    const rows = all.filter((r) => tabFn(r) && inChan(r) && byAgent(r)).map((r) => ({
+      ...r,
+      initial: r.name.charAt(0),
+      hasUnread: r.unread > 0,
+      hasWarn: Boolean(r.warn),
+      meta: [NAME[r.ch], view === 'teacher' ? '' : (r.owner === '' ? 'غير مسندة' : r.owner), r.tag].filter(Boolean).join(' · '),
+      chanDot: 'position: absolute; bottom: 0; left: 0; width: 14px; height: 14px; border-radius: 999px; border: 2px solid #ffffff; background: ' + DOT[r.ch]
+    }));
+    const count = (k) => all.filter((r) => byTab[k](r) && inChan(r)).length;
+    const tabs = role.tabs.map(([k, label]) => ({
+      label, count: count(k),
+      pick: () => this.setState({ tab: k, agent: 'all' }),
+      style: 'flex: 1; height: 44px; border: 0; border-radius: 10px; font-size: 14px; ' + (s.tab === k ? 'background: #ffffff; color: #17201c; font-weight: 600;' : 'background: transparent; color: #2f3a35;')
+    }));
+    const AGENTS = [['all', 'كل الفريق', ''], ['زهراء', 'زهراء', '#15803d'], ['أحمد', 'أحمد', '#15803d'], ['ليلى', 'ليلى', '#77857d'], ['none', 'غير مسندة', '#a14b06']];
+    const team = AGENTS.map(([k, name, dot]) => {
+      const on = s.agent === k;
+      return {
+        name, on: String(on),
+        count: k === 'all' ? crm.length : crm.filter((r) => (k === 'none' ? r.owner === '' : r.owner === k)).length,
+        pick: () => this.setState({ agent: k, tab: 'all' }),
+        dot: dot ? 'width: 8px; height: 8px; border-radius: 999px; background: ' + dot : 'display: none',
+        style: 'height: 36px; flex: none; display: flex; align-items: center; gap: 6px; padding: 0 12px; border-radius: 999px; font-size: 13px; white-space: nowrap; ' + (on ? 'border: 1px solid #047857; background: #ffffff; color: #047857;' : 'border: 1px solid #c8d2cd; background: #ffffff; color: #17201c;')
+      };
+    });
+    const channels = [['all', 'كل القنوات', '#17201c'], ['wa', 'واتساب', DOT.wa], ['ig', 'إنستغرام', DOT.ig], ['fb', 'فيسبوك', DOT.fb]].map(([k, label, dot]) => ({
+      label,
+      pick: () => this.setState({ chan: k }),
+      dot: 'width: 8px; height: 8px; border-radius: 999px; background: ' + dot,
+      style: 'height: 36px; flex: none; display: flex; align-items: center; gap: 6px; padding: 0 12px; border-radius: 999px; font-size: 13px; white-space: nowrap; ' + (s.chan === k ? 'border: 1px solid #047857; background: #ecfdf5; color: #047857; font-weight: 600;' : 'border: 1px solid #c8d2cd; background: #ffffff; color: #2f3a35;')
+    }));
+    const dense = s.dense;
+    return {
+      rows, tabs, channels, team,
+      hasTabs: role.tabs.length > 0,
+      isAdmin: view === 'admin',
+      showSales: role.sales,
+      showMeta: !dense,
+      denseAria: String(dense),
+      toggleDense: () => this.setState({ dense: !dense }),
+      denseBtn: dense ? 'background: #047857; color: #ffffff;' : 'background: #ffffff; color: #17201c;',
+      rowStyle: 'display: flex; align-items: center; width: 100%; box-sizing: border-box; border-bottom: 1px solid #e2e8e5; background: #ffffff; color: inherit; text-decoration: none; ' + (dense ? 'gap: 10px; padding: 6px 16px; min-height: 56px;' : 'gap: 12px; padding: 12px 16px; min-height: 76px;'),
+      avatarStyle: 'border-radius: 999px; background: #ebf0ed; color: #2f3a35; display: flex; align-items: center; justify-content: center; font-weight: 600; ' + (dense ? 'width: 36px; height: 36px; font-size: 15px;' : 'width: 48px; height: 48px; font-size: 18px;')
+    };
+  }
+}
+</script>
+</body>
+</html>
