@@ -45,7 +45,7 @@ describe('public settings', () => {
         'makeup_window_days', 'meeting_link_auto', 'meetings_in_app', 'recording_consent_notice', 'upload_max_mb',
         ...TEACHER_PAGE_KEYS,
         'family_chat_enabled', 'family_meetings_in_app', 'maintenance_mode', 'teacher_student_chat_mode',
-        'classroom_mushaf_enabled',
+        'classroom_mushaf_enabled', 'app_min_build_staff', 'app_min_build_family',
       ].sort(),
     );
     expect(publicSettings({ ...SETTING_DEFAULTS, messaging_enabled: true })).toEqual(

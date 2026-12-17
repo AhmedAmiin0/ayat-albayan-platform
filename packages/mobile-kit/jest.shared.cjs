@@ -48,6 +48,11 @@ jest.mock('./src/root/use-maintenance', () => ({
   useMaintenance: () => ({ view: 'open', checking: false, retry: () => undefined }),
 }));
 
+// The force-update gate would fetch the public settings in every suite mounting the root.
+jest.mock('./src/root/force-update/use-outdated-build', () => ({
+  useOutdatedBuild: () => false,
+}));
+
 // The connection probe loop would call fetch (stealing a test's mocked responses) and flip TanStack's
 // onlineManager: a still store here. The connectivity tests build their own with createConnectivity.
 jest.mock('./src/lib/connectivity/connectivity', () => {

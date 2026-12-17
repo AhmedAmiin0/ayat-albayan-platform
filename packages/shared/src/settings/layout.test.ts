@@ -84,6 +84,8 @@ const LEGACY_PAGE_ORDER = [
   'teacher_student_chat_mode',
   'teacher_chat_number_id',
   'maintenance_mode',
+  'app_min_build_staff',
+  'app_min_build_family',
   'sales_auto_assign',
   'sales_require_assignee',
   'renewal_commission_enabled',

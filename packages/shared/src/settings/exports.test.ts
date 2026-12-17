@@ -74,7 +74,7 @@ const DEFAULTS_LITERAL = Object.freeze({
   academy_contact: { site: 'ayatalbayan.com' }, recording_consent_notice: null, recording_retention_days: null,
   activity_retention_days: 180,
   family_login_enabled: false, login_code_ttl_minutes: 10, login_code_max_attempts: 5,
-  presence_enabled: true, maintenance_mode: false,
+  presence_enabled: true, maintenance_mode: false, app_min_build_staff: 0, app_min_build_family: 0,
   teacher_chats_enabled: false, teacher_student_messages_enabled: false,
   teacher_earnings_enabled: false,
   teacher_statements_enabled: false, teacher_feedback_enabled: false,
@@ -89,9 +89,9 @@ describe('@ab/shared export surface (settings, custom config, integrations, goog
     expect(surface[name]).toBeDefined();
   });
 
-  it('SETTING_DEFAULTS holds the 75 keys with today\'s values', () => {
-    expect(Object.keys(DEFAULTS_LITERAL)).toHaveLength(75);
-    expect(root.SETTING_KEYS).toHaveLength(75);
+  it('SETTING_DEFAULTS holds the 77 keys with today\'s values', () => {
+    expect(Object.keys(DEFAULTS_LITERAL)).toHaveLength(77);
+    expect(root.SETTING_KEYS).toHaveLength(77);
     expect(root.SETTING_DEFAULTS).toEqual(DEFAULTS_LITERAL);
   });
 
@@ -121,6 +121,7 @@ describe('@ab/shared export surface (settings, custom config, integrations, goog
       | 'teacher_feedback_enabled'
       | 'family_chat_enabled' | 'family_meetings_in_app'
       | 'maintenance_mode' | 'teacher_student_chat_mode' | 'classroom_mushaf_enabled'
+      | 'app_min_build_staff' | 'app_min_build_family'
     >();
     expectTypeOf<PublicSettings>().toEqualTypeOf<Pick<AcademySettings, PublicSettingKey>>();
     expectTypeOf<keyof PublicConfig>().toEqualTypeOf<PublicSettingKey | 'custom'>();

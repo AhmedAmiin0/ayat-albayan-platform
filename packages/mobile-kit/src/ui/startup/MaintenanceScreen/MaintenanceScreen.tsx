@@ -4,13 +4,12 @@ import { type, useTheme } from '../../../theme';
 import type { MaintenanceScreenProps } from './MaintenanceScreen.types';
 import { RetryButton } from '../RetryButton';
 import { StartupEmblem } from '../StartupEmblem';
-import { S } from './maintenance-screen.helpers';
 import { MaintenanceWords } from './MaintenanceWords';
 import { useMaintenanceScreen } from './use-maintenance-screen';
 
 export function MaintenanceScreen(props: MaintenanceScreenProps) {
   const { color } = useTheme();
-  const { checking, onRetry, font, still, words, outage } = useMaintenanceScreen(props);
+  const { onRetry, font, still, words, outage, label } = useMaintenanceScreen(props);
   return (
     <View
       testID="maintenance-screen"
@@ -28,7 +27,7 @@ export function MaintenanceScreen(props: MaintenanceScreenProps) {
         {outage ? <ConnectingDots color={color.gold} still={still} /> : null}
       </View>
       <RetryButton
-        label={checking ? S.checking : S.retry}
+        label={label}
         onPress={onRetry}
         fontFamily={font(type.ui[600])}
       />

@@ -11,6 +11,7 @@ import { audience } from '../auth/audience';
 import type { AppSide as Audience } from '@ab/catalog';
 import { useRootGate } from '../auth/root-gate';
 import type { GateStatus } from '../auth/use-auth-gate';
+import { inRoom } from './in-room';
 import { phoneProbes } from './phone-probes';
 import { useReopen } from './use-reopen';
 
@@ -33,15 +34,13 @@ const PASSES: Record<Audience, readonly GateStatus[]> = {
   staff: ['admin', 'out', 'booting'],
   family: ['booting'],
 };
-/** The lesson room and its chat are never covered. */
-const ROOM = /^\/room(-chat)?\//;
 
 export function useMaintenance(): MaintenanceState {
   const facts = useQuery(maintenanceQuery);
   const gate = useRootGate();
-  const inRoom = ROOM.test(usePathname());
+  const room = inRoom(usePathname());
   const bypass = PASSES[audience()].includes(gate);
-  const view = maintenanceView(facts.data, { bypass, inRoom });
+  const view = maintenanceView(facts.data, { bypass, inRoom: room });
   useReopen(view !== 'open');
   return { view, checking: facts.isFetching, retry: () => void facts.refetch() };
 }
