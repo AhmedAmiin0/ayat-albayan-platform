@@ -16,12 +16,15 @@ const repo = readFileSync(
 );
 
 describe('migration 20261219000200: indexes for the hot reads', () => {
-  it('indexes the newest inbound message of a line the way newestInbound reads it', () => {
+  it.each([
+    ['line', "query.eq('line', scope.line)"],
+    ['number_id', "query.eq('number_id', scope.numberId)"],
+  ])('indexes the newest inbound message by %s the way newestInbound reads it', (key, filter) => {
     expect(repo).toContain(".eq('direction', 'inbound')");
-    expect(repo).toContain("query.eq('line', scope.line)");
+    expect(repo).toContain(filter);
     expect(repo).toContain(".order('created_at', { ascending: false })");
     expect(code).toContain(
-      "on public.messages (line, created_at desc) where direction = 'inbound';",
+      `on public.messages (${key}, created_at desc) where direction = 'inbound';`,
     );
   });
 
@@ -42,7 +45,7 @@ describe('migration 20261219000200: indexes for the hot reads', () => {
 
   it('only adds indexes, re-runnably, under a short lock timeout', () => {
     expect(code).not.toMatch(/\b(drop|alter|insert|update|delete|truncate)\b/i);
-    expect([...code.matchAll(/create index if not exists/g)]).toHaveLength(8);
+    expect([...code.matchAll(/create index if not exists/g)]).toHaveLength(9);
     expect(code).not.toMatch(/create index (?!if not exists)/);
     expect(code).toContain("set local lock_timeout = '5s';");
     expect(sql).toContain('MANUAL ROLLBACK');
