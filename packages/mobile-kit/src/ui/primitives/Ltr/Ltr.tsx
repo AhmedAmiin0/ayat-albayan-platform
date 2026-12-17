@@ -1,5 +1,5 @@
 import { AppText } from '../AppText';
-import { ltr } from './ltr';
+import { ltr } from './ltr.helpers';
 import type { LtrProps } from './Ltr.types';
 
 /** docs/07 §14.4 LTR island: isolated, tabular digits, never wrapped. Style it like any Text. */

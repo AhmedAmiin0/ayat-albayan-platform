@@ -1,5 +1,8 @@
 import { vi } from 'vitest';
-import { EMPTY_SNAPSHOT, type RoomSnapshot } from '@ab/web-kit/classroom/room/components/room-types';
+import {
+  EMPTY_SNAPSHOT,
+  type RoomSnapshot,
+} from '@ab/web-kit/classroom/room/components/room-types';
 import type { RoomController } from '@ab/web-kit/classroom/room/livekit/use-room';
 import { EMPTY_SHARE } from './share-messages';
 import type { ShareRequests } from './use-share-requests';
@@ -38,6 +41,8 @@ export function fakeRoom(snap: Partial<RoomSnapshot> = {}): RoomController {
     attach: vi.fn(() => () => undefined),
     sendData: vi.fn(),
     onData: vi.fn(() => () => undefined),
+    participants: () => [],
+    onPresence: vi.fn(() => () => undefined),
     onModerated: vi.fn(() => () => undefined),
     setBoardTrack: vi.fn(),
   };

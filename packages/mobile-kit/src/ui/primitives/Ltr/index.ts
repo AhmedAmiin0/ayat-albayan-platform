@@ -1,2 +1,2 @@
-export { isolate, ltr } from './ltr';
+export { isolate, ltr } from './ltr.helpers';
 export { Ltr } from './Ltr';

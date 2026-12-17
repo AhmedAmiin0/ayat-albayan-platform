@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 import { ICON_PATHS } from '../../../chat-ui/icons/card-paths';
-import { IconLine } from '../../../chat-ui/icons/icon-line';
+import { IconLine } from '../../../chat-ui/icons/IconLine';
 import { t } from '../../../lib/i18n/i18n';
 import { type, useTheme } from '../../../theme';
 import { AppText } from '../../../ui/primitives/AppText';

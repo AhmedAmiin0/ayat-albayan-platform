@@ -2,7 +2,7 @@ import { InlineConfirm } from '@ab/web-kit/components/ui/feedback/InlineConfirm'
 import { Button } from '@ab/web-kit/components/ui/form/Button';
 import { Field } from '@ab/web-kit/components/ui/form/Field';
 import { Input } from '@ab/web-kit/components/ui/form/Input';
-import { ButtonRow } from '@ab/web-kit/components/ui/layout/button-row';
+import { ButtonRow } from '@ab/web-kit/components/ui/layout/ButtonRow';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import type { RequestStepProps } from './RequestStep.types';
 

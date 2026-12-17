@@ -1,11 +1,11 @@
 import { MediaGroups } from '@ab/web-kit/components/channel/media/tabs/MediaGroups';
-import { EmptyState } from '@ab/web-kit/components/ui/display/empty-state';
-import { ListSkeleton } from '@ab/web-kit/components/ui/display/skeleton';
+import { EmptyState } from '@ab/web-kit/components/ui/display/EmptyState';
+import { ListSkeleton } from '@ab/web-kit/components/ui/display/ListSkeleton';
 import { Button } from '@ab/web-kit/components/ui/form/Button';
 import { FormAlert } from '@ab/web-kit/components/ui/form/FormAlert';
 import { SegmentedControl } from '@ab/web-kit/components/ui/form/SegmentedControl';
 import { Tabs } from '@ab/web-kit/components/ui/layout/tabs';
-import { Dialog } from '@ab/web-kit/components/ui/overlay/dialog';
+import { Dialog } from '@ab/web-kit/components/ui/overlay/Dialog';
 import type { ChannelMediaDialogProps } from './ChannelMediaDialog.types';
 import { useChannelMediaDialog } from './use-channel-media-dialog';
 

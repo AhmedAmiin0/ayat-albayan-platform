@@ -1,5 +1,5 @@
 import { Button } from '@ab/web-kit/components/ui/form/Button';
-import { ButtonRow } from '@ab/web-kit/components/ui/layout/button-row';
+import { ButtonRow } from '@ab/web-kit/components/ui/layout/ButtonRow';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import type { InlineConfirmProps } from './InlineConfirm.types';
 
