@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { batchKey, marksBody } from '@/features/teaching/classroom/mushaf/classroom-mushaf';
+import { batchKey, marksBody, studentsOf } from '../room-marks-save';
 
 const MARKS = [
   { word: '1:1:2', kind: 'mistake', ayah: '1:1' },
@@ -22,5 +22,11 @@ describe('the room marks as one save', () => {
     expect(batchKey(keys, { student: 's-1', marks: [...MARKS], make })).toBe(first);
     expect(batchKey(keys, { student: 's-2', marks: [...MARKS], make })).not.toBe(first);
     expect(batchKey(keys, { student: 's-1', marks: [MARKS[0]], make })).not.toBe(first);
+  });
+
+  it('offers the report form students as the save picks them, none before the form is read', () => {
+    const entries = [{ student: { id: 's-1', name: 'سارة', extra: 1 } }];
+    expect(studentsOf({ entries })).toEqual([{ id: 's-1', name: 'سارة' }]);
+    expect(studentsOf(undefined)).toEqual([]);
   });
 });

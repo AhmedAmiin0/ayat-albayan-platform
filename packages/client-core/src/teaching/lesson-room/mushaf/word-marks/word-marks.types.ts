@@ -1,6 +1,7 @@
 import type { RouteKey } from '@ab/core';
 import type { ReportWordMark } from '@ab/shared';
 import type { SaveWordMarksBody, wordMarksRoutes } from '@ab/shared/mushaf';
+import type { MarkedWord } from '../model';
 import type { Call } from '../../../../core/http';
 import type { RouteQueryOptions } from '../../../../core/query';
 import type { MushafFilesPort } from '../pages';
@@ -27,3 +28,29 @@ export interface ReportMarks {
   marks: ReportWordMark[] | undefined;
   failed: boolean;
 }
+
+export interface BatchKeyInput {
+  student: string;
+  marks: readonly MarkedWord[];
+  /** A new idempotency key (a uuid). */
+  make: () => string;
+}
+
+/** What the save needs of the report form: its students. */
+export interface FormStudents {
+  entries: readonly { student: { id: string; name: string } }[];
+}
+
+/** A student of the lesson, as the save picks whose report gets the marks. */
+export interface MarksStudent {
+  id: string;
+  name: string;
+}
+
+export interface SaveMarksInput {
+  marks: MarkedWord[];
+  studentId: string;
+}
+
+/** The lesson teacher's save of the room's marks to one student's lesson report. */
+export type SaveMarks = (input: SaveMarksInput) => Promise<unknown>;

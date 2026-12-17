@@ -1,6 +1,6 @@
-import type { MarkedWord } from '@ab/client-core/mushaf';
 import type { WordMarkInput } from '@ab/shared/mushaf';
-import type { BatchKeyInput, FormStudents } from './classroom-mushaf.types';
+import type { MarkedWord } from '../model';
+import type { BatchKeyInput, FormStudents, MarksStudent } from './word-marks.types';
 
 /** The save body's marks: the word and its kind (the ayah is read from the key again). */
 export const marksBody = (marks: readonly MarkedWord[]): WordMarkInput[] =>
@@ -20,5 +20,5 @@ export function batchKey(keys: Map<string, string>, input: BatchKeyInput): strin
 }
 
 /** The lesson's students as the save picks them; none until the report form is read. */
-export const studentsOf = (form: FormStudents | undefined) =>
+export const studentsOf = (form: FormStudents | undefined): MarksStudent[] =>
   (form?.entries ?? []).map((e) => ({ id: e.student.id, name: e.student.name }));
