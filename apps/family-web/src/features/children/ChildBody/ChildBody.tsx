@@ -1,12 +1,13 @@
 import { Tabs, t } from '@ab/web-kit';
 import { ChildPanel } from '@ab/web-kit/room';
+import { ChatLessonBar } from '@/features/children/ChatLessonBar';
 import type { Props } from './ChildBody.types';
 import { PREFIX, END_GAP } from './child-body.helpers';
 import { useChildBody } from './use-child-body';
 
 /** docs/50 §6: package tab only for a viewer who sees money; only the shown panel mounts. */
 export function ChildBody({ student, kind, tab, onTab, exceptNext }: Props) {
-  const { tabs, shown, ids, open, openLesson } = useChildBody({ student, kind, tab });
+  const { tabs, shown, ids, open, openLesson, chat } = useChildBody({ student, kind, tab });
   return (
     <div className="grid gap-4">
       <Tabs
@@ -22,8 +23,9 @@ export function ChildBody({ student, kind, tab, onTab, exceptNext }: Props) {
         role="tabpanel"
         id={ids.panel}
         aria-labelledby={ids.tab}
-        className={`animate-fade-up ${END_GAP}`}
+        className={`grid animate-fade-up gap-3 ${END_GAP}`}
       >
+        {chat && <ChatLessonBar student={student} />}
         <ChildPanel
           tab={shown}
           student={student}

@@ -12,7 +12,10 @@ import { PrepareCard } from '@ab/web-kit/portal/lessons/PrepareCard';
 
 interface Props {
   student: PortalStudent;
-  /** The page shows the next lesson above the tabs already (the family home): not twice. */
+  /**
+   * The page shows the next lesson and the last report above the tabs already (the family
+   * home): not twice.
+   */
   exceptNext?: boolean;
 }
 
@@ -20,6 +23,7 @@ interface ListProps {
   lessons: PortalLessons;
   student: PortalStudent;
   skip: PortalLesson | null;
+  exceptNext: boolean;
 }
 
 /** Only the next lesson, and it is shown above: one quiet line, not an empty box. */
@@ -29,12 +33,12 @@ const Empty = () => (
   <EmptyState title={t.portal.lessonsEmpty}>{t.portal.lessonsEmptyHint}</EmptyState>
 );
 
-function Lessons({ lessons, student, skip }: ListProps) {
+function Lessons({ lessons, student, skip, exceptNext }: ListProps) {
   const shown = lessons.lessons.filter((lesson) => lesson.id !== skip?.id);
   const None = skip ? NoMore : Empty;
   return (
     <div className="grid gap-3">
-      <PrepareCard lessons={lessons} />
+      {!exceptNext && <PrepareCard lessons={lessons} />}
       {shown.length === 0 ? (
         <None />
       ) : (
@@ -63,6 +67,7 @@ export function LessonsPanel({ student, exceptNext = false }: Props) {
           lessons={read}
           student={student}
           skip={exceptNext ? nextLesson(read.lessons, now) : null}
+          exceptNext={exceptNext}
         />
       )}
     </QueryState>
