@@ -7,9 +7,10 @@ it('draws every card in every direction and theme, answers only where given', ()
   render(<ChannelCardBubbleShowcase />);
   for (const key of ['rtl-light', 'rtl-dark', 'ltr-light', 'ltr-dark']) {
     const frame = screen.getByRole('region', { name: key });
-    expect(
-      within(frame).getAllByRole('region', { name: t.studentChannel.cards.label }),
-    ).toHaveLength(8);
+    const cards = within(frame)
+      .getAllByRole('group')
+      .filter((g) => g.parentElement === frame);
+    expect(cards).toHaveLength(8);
     expect(
       within(frame).getAllByRole('button', { name: t.studentChannel.cards.accept }),
     ).toHaveLength(2);

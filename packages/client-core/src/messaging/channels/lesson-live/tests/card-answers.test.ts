@@ -23,6 +23,17 @@ describe('cardAnswerActions', () => {
     expect(decline.mutate).toHaveBeenCalledWith({ requestId: REQ });
   });
 
+  it('a decline carries the note typed for the family; an empty one is left out', () => {
+    const decline = idle();
+    const { cards } = cardAnswerActions({ accept: idle(), decline });
+    cards.onDecline?.(card, 'الموعد غير مناسب');
+    cards.onDecline?.(card, '');
+    expect(decline.mutate.mock.calls).toEqual([
+      [{ requestId: REQ, note: 'الموعد غير مناسب' }],
+      [{ requestId: REQ }],
+    ]);
+  });
+
   it('the request whose answer is on its way waits; nothing waits when idle', () => {
     const busy = { ...idle(), isPending: true, variables: { requestId: REQ } };
     expect(cardAnswerActions({ accept: idle(), decline: busy }).cards.pendingRequestId).toBe(REQ);

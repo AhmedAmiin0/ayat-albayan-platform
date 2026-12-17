@@ -3,7 +3,7 @@ import { space } from '../../../theme';
 import { ErrorLine } from '../../../ui/feedback/ErrorLine';
 import { LessonCallButton } from '../LessonCallButton';
 import { RunningLessonBanner } from '../RunningLessonBanner';
-import type { ChannelLessonBarProps } from '@ab/client-core';
+import type { ChannelLessonBarProps } from './ChannelLessonBar.types';
 import { useChannelLessonBar } from './use-channel-lesson-bar';
 
 /**

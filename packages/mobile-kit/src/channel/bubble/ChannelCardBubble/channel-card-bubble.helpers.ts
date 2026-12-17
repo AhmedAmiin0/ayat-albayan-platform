@@ -1,15 +1,20 @@
-import type { ChannelCardTone } from '@ab/client-core';
-import { shape, space, type Palette } from '../../../theme';
+import { channelCardToneSchema } from '@ab/client-core';
+import { z } from 'zod';
+import { shape, space } from '../../../theme';
+
+const TONE_KEYS = ['lapisWash', 'lapis', 'okSoft', 'ok', 'badSoft', 'bad', 'sunk', 'ink2'] as const;
+const toneKey = z.enum(TONE_KEYS);
 
 /** Each tone's badge as palette keys, so dark mode follows. */
-export const CARD_TONES: Readonly<
-  Record<ChannelCardTone, { bg: keyof Palette; ink: keyof Palette }>
-> = {
-  brand: { bg: 'lapisWash', ink: 'lapis' },
-  success: { bg: 'okSoft', ink: 'ok' },
-  danger: { bg: 'badSoft', ink: 'bad' },
-  neutral: { bg: 'sunk', ink: 'ink2' },
-};
+export const CARD_TONES = z
+  .record(channelCardToneSchema, z.object({ bg: toneKey, ink: toneKey }))
+  .readonly()
+  .decode({
+    brand: { bg: 'lapisWash', ink: 'lapis' },
+    success: { bg: 'okSoft', ink: 'ok' },
+    danger: { bg: 'badSoft', ink: 'bad' },
+    neutral: { bg: 'sunk', ink: 'ink2' },
+  });
 
 /** The badge is 36pt: the glyph's 22 with 7 of air each side. */
 const BADGE = space[5] + space[3];
@@ -33,6 +38,4 @@ export const CARD_STYLE = {
     justifyContent: 'center',
   },
   words: { flex: 1, gap: space[1] },
-  actions: { flexDirection: 'row', gap: space[2] },
-  action: { flex: 1 },
 } as const;

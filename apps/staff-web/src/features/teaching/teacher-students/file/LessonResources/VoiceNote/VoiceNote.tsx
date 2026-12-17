@@ -17,10 +17,13 @@ export function VoiceNote(p: VoiceNoteProps) {
         </Button>
       )}
       {v.recording && (
-        <span role="status" className="text-xs text-ink-2 tabular-nums">
+        <span aria-live="off" className="text-xs text-ink-2 tabular-nums">
           {v.clock}
         </span>
       )}
+      <span role="status" className="sr-only">
+        {v.announce}
+      </span>
       {v.denied && (
         <span role="alert" className="text-xs text-danger">
           {v.words.micDenied}

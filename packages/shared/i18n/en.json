@@ -9322,6 +9322,9 @@
       "rescheduleRequest": "Lesson reschedule request",
       "proposed": "Proposed time: {time}",
       "accept": "Accept",
+      "confirmAccept": "Accept the proposed time and move the lesson to it?",
+      "declineNote": "Note to the guardian (optional)",
+      "declineSend": "Send the decline",
       "decline": "Decline",
       "rescheduleAccepted": "Reschedule accepted",
       "rescheduleDeclined": "Reschedule declined",
@@ -9329,8 +9332,13 @@
       "keptTime": "Time unchanged: {time}",
       "lessonStarted": "The lesson has started",
       "endsAt": "Ends {time}",
-      "lessonEnded": "The lesson has ended · {n} min",
-      "lessonResource": "New lesson resource",
+      "lessonEnded": {
+        "one": "The lesson has ended · 1 minute",
+        "two": "The lesson has ended · 2 minutes",
+        "few": "The lesson has ended · {n} minutes",
+        "other": "The lesson has ended · {n} minutes"
+      },
+      "lessonResource": "New lesson material",
       "resourceKinds": {
         "file": "File",
         "link": "Link",
@@ -9358,7 +9366,7 @@
       },
       "lessonOf": "Lesson {date}",
       "noLesson": "Outside lessons",
-      "resource": "From the lesson resources",
+      "resource": "From the lesson materials",
       "empty": {
         "photos": "No photos in this chat yet.",
         "files": "No files in this chat yet.",
@@ -9366,6 +9374,7 @@
         "voices": "No voice notes in this chat yet."
       },
       "more": "Show more",
+      "photoMissing": "The photo cannot be shown now",
       "loadFailed": "Could not load the media. Try again.",
       "back": "Back to the chat"
     }
@@ -10576,7 +10585,13 @@
   "lessonLive": {
     "running": "The lesson is running now",
     "runningWith": "The lesson with {name} is running now",
-    "elapsed": "{n} min in",
+    "elapsed": {
+      "one": "1 min in",
+      "two": "2 min in",
+      "few": "{n} min in",
+      "other": "{n} min in"
+    },
+    "timeUp": "The lesson time is over",
     "endsAt": "Ends {time}",
     "join": "Join",
     "back": "Back to the lesson",
@@ -10608,6 +10623,10 @@
     "cancel": "Cancel the lesson",
     "pickBoth": "Pick the day and the time.",
     "answered": "Your answer was sent to the family.",
+    "request": "The guardian asked to move the lesson of {time}",
+    "requestTo": "Proposed time: {time}",
+    "requestNote": "Guardian's note: {note}",
+    "startedHint": "The lesson has started, so it cannot be moved or cancelled.",
     "errors": {
       "conflict": "This time clashes with another of your lessons. Pick another time.",
       "lesson_started": "The lesson has started, so it cannot be changed now.",
@@ -10621,6 +10640,11 @@
     },
     "resources": {
       "title": "Lesson materials",
+      "forLesson": "Materials for which lesson",
+      "nextLesson": "Next lesson · {time}",
+      "lastLesson": "Last held lesson · {time}",
+      "recordStarted": "Recording started",
+      "recordStopped": "Recording stopped",
       "hint": "Photos, PDF files, voice notes and links the student and guardian can see.",
       "empty": "No materials for this lesson yet.",
       "addFile": "Add a file",

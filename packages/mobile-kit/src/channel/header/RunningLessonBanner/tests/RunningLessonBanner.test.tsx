@@ -1,3 +1,4 @@
+import { counted } from '@ab/core';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { t } from '../../../../lib/i18n/i18n';
 import { RunningLessonBanner } from '../RunningLessonBanner';
@@ -22,7 +23,7 @@ const draw = async (more: object = {}) => {
 test('says the lesson runs, its minutes and its end in the viewer zone, read as one line', async () => {
   await draw();
   const line = screen.getByLabelText(new RegExp(w.running));
-  expect(line.props.accessibilityLabel).toContain(w.elapsed.replace('{n}', '13'));
+  expect(line.props.accessibilityLabel).toContain(counted(w.elapsed, 13));
   expect(line.props.accessibilityLabel).toMatch(/17:45|5:45/);
 });
 
@@ -38,8 +39,26 @@ test('back in the room it offers the way back; a list row names the student', as
   expect(screen.getByText(w.runningWith.replace('{name}', 'سهيلة'))).toBeOnTheScreen();
 });
 
-test('the showcase: join, back, a named row, busy, and an LTR row', async () => {
+test('minutes take the Arabic count forms: 3 to 10 read in the few form', async () => {
+  await draw({ at: { serverNow: '2026-12-18T14:05:00.000Z', elapsedMs: 0 } });
+  const line = screen.getByLabelText(new RegExp(w.running));
+  expect(line.props.accessibilityLabel).toContain(w.elapsed.few.replace('{n}', '5'));
+});
+
+test('past ends_at while inside: time is up, and no button', async () => {
+  const late = { serverNow: '2026-12-18T14:45:00.001Z', elapsedMs: 0 };
+  await draw({ lesson: { ...LESSON, inside: true }, at: late });
+  expect(screen.getByLabelText(new RegExp(w.timeUp))).toBeOnTheScreen();
+  expect(screen.queryByRole('button')).toBeNull();
+});
+
+test('at ends_at exactly the way in is still offered', async () => {
+  await draw({ at: { serverNow: '2026-12-18T14:45:00.000Z', elapsedMs: 0 } });
+  expect(screen.getByText(w.join)).toBeOnTheScreen();
+});
+
+test('the showcase: join, back, a named row, busy, time up, and an LTR row', async () => {
   await render(<RunningLessonBannerShowcase />);
-  expect(screen.getAllByTestId('running-lesson-banner')).toHaveLength(5);
+  expect(screen.getAllByTestId('running-lesson-banner')).toHaveLength(6);
   expect(screen.getByTestId('showcase-ltr')).toHaveStyle({ direction: 'ltr' });
 });

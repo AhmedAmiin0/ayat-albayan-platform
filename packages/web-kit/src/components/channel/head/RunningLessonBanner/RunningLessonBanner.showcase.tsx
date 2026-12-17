@@ -5,11 +5,12 @@ import { RunningLessonBanner } from './RunningLessonBanner';
 const noop = () => undefined;
 const { running: LESSON, at: AT } = LESSON_BAR_SAMPLES;
 const BACK = { ...LESSON, inside: true };
+const TIME_UP = { serverNow: '2026-12-18T14:50:00.000Z', elapsedMs: 0 };
 
 /**
  * At 360 px in RTL and LTR, light and dark: the chat's own banner with «join», the viewer back in
- * the room, a named row of the chat list's top bar, and a join on its way. The 44 px button is the
- * only target; nothing moves, so reduced motion changes nothing.
+ * the room, a named row of the chat list's top bar, a join on its way, and time up while inside.
+ * The 44 px button is the only target; nothing moves, so reduced motion changes nothing.
  */
 export function RunningLessonBannerShowcase() {
   return (
@@ -32,6 +33,7 @@ export function RunningLessonBannerShowcase() {
             onJoin={noop}
           />
           <RunningLessonBanner lesson={LESSON} at={AT} tz="Asia/Riyadh" onJoin={noop} busy />
+          <RunningLessonBanner lesson={BACK} at={TIME_UP} tz="Asia/Riyadh" onJoin={noop} />
         </section>
       ))}
     </div>

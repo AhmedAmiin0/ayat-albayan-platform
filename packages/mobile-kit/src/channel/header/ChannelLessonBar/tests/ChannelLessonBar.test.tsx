@@ -29,10 +29,11 @@ const RUNNING = {
   server_now: NOW,
 };
 const base = `/teachers/me/channels/${STUDENT}`;
-const answer = (running: unknown) => {
+const answer = (running: unknown, window: unknown = WINDOW) => {
   mockApi.answer('GET', `${base}/running-lesson`, running);
-  mockApi.answer('GET', `${base}/lesson-window`, WINDOW);
+  mockApi.answer('GET', `${base}/lesson-window`, window);
 };
+const LATE = '2026-12-18T14:46:00.000Z';
 const draw = async (more: object = {}) => {
   const onJoin = jest.fn();
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -66,6 +67,22 @@ test('no live room: the call button of the lesson window instead', async () => {
   await fireEvent.press(screen.getByRole('button', { name: new RegExp(t.lessonLive.call.call) }));
   expect(onJoin).toHaveBeenCalledWith(LESSON);
   expect(screen.queryByTestId('running-lesson-banner')).toBeNull();
+});
+
+test('past ends_at outside the room: no banner, the call button says no lesson', async () => {
+  const outside = { running: { ...RUNNING.running, inside: false }, server_now: LATE };
+  answer(outside, { ...WINDOW, server_now: LATE });
+  await draw();
+  expect(await screen.findByText(t.lessonLive.call.noLesson)).toBeOnTheScreen();
+  expect(screen.queryByTestId('running-lesson-banner')).toBeNull();
+});
+
+test('past ends_at inside the room: the banner says time is up, with no button', async () => {
+  const inside = { running: { ...RUNNING.running, inside: true }, server_now: LATE };
+  answer(inside, { ...WINDOW, server_now: LATE });
+  await draw();
+  expect(await screen.findByLabelText(new RegExp(t.lessonLive.timeUp))).toBeOnTheScreen();
+  expect(screen.queryByText(t.lessonLive.back)).toBeNull();
 });
 
 test('a refused join reads under the bar', async () => {

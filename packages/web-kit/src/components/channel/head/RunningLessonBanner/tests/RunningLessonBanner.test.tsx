@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import { counted } from '@ab/core';
 import { describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { RunningLessonBanner } from '@ab/web-kit/components/channel/head/RunningLessonBanner';
@@ -23,7 +24,7 @@ describe('the running lesson banner on the web', () => {
   it('says the lesson runs, its minutes from the server read and its end in the viewer zone', () => {
     draw();
     const banner = screen.getByRole('region', { name: w.running });
-    expect(banner.textContent).toContain(w.elapsed.replace('{n}', '13'));
+    expect(banner.textContent).toContain(counted(w.elapsed, 13));
     expect(banner.textContent).toMatch(/5:45|٥:٤٥/);
   });
 
@@ -36,6 +37,25 @@ describe('the running lesson banner on the web', () => {
   it('back in the room it offers the way back; a join on its way waits', () => {
     draw({ lesson: { ...LESSON, inside: true }, busy: true });
     expect(screen.getByRole('button', { name: w.back }).hasAttribute('disabled')).toBe(true);
+  });
+
+  it('minutes take the Arabic count forms: 3 to 10 read in the few form', () => {
+    draw({ at: { serverNow: '2026-12-18T14:05:00.000Z', elapsedMs: 0 } });
+    expect(screen.getByRole('region', { name: w.running }).textContent).toContain(
+      w.elapsed.few.replace('{n}', '5'),
+    );
+  });
+
+  it('past ends_at while inside: time is up, and no button to join or go back', () => {
+    const late = { serverNow: '2026-12-18T14:45:00.001Z', elapsedMs: 0 };
+    draw({ lesson: { ...LESSON, inside: true }, at: late });
+    expect(screen.getByRole('region', { name: w.running }).textContent).toContain(w.timeUp);
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+
+  it('at ends_at exactly the way in is still offered', () => {
+    draw({ at: { serverNow: '2026-12-18T14:45:00.000Z', elapsedMs: 0 } });
+    expect(screen.getByRole('button', { name: w.join })).toBeTruthy();
   });
 
   it('a list row names the student', () => {

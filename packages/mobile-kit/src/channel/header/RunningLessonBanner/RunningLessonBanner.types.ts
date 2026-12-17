@@ -1,10 +1,7 @@
-export interface RunningLessonBannerView {
-  title: string;
-  /** «N min in · ends 5:45 pm». */
-  meta: string;
-  /** The words read as one line. */
-  label: string;
-  /** «Join», or «Back to the lesson» when the viewer is in the room. */
-  action: string;
-  join: () => void;
-}
+import type { RunningBannerLines, RunningLessonBannerProps as SharedProps } from '@ab/client-core';
+
+/** The shared banner contract (the web kit takes the same). */
+export type RunningLessonBannerProps = SharedProps;
+
+/** The shared banner words, read as one line on the phone, and its one way in. */
+export type RunningLessonBannerView = RunningBannerLines & { join: () => void };

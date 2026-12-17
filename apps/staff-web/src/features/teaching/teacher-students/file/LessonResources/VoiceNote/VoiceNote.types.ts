@@ -12,8 +12,10 @@ export interface VoiceNoteView {
   /** This browser can record (a microphone and MediaRecorder). */
   supported: boolean;
   recording: boolean;
-  /** «Recording… 12 s». */
+  /** «Recording… 12 s»: shown, never announced (it changes every second). */
   clock: string;
+  /** What a screen reader hears: the start, then the stop; empty before any recording. */
+  announce: string;
   denied: boolean;
   toggle: () => void;
   cancel: () => void;

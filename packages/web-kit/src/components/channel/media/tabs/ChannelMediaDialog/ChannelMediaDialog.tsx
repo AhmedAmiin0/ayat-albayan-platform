@@ -26,9 +26,16 @@ export function ChannelMediaDialog(p: ChannelMediaDialogProps) {
           onChange={v.setGroup}
         />
         {v.query.isPending && <ListSkeleton />}
-        {v.query.isError && <FormAlert>{v.words.loadFailed}</FormAlert>}
+        {v.query.isError && (
+          <div className="grid justify-items-start gap-2">
+            <FormAlert>{v.words.loadFailed}</FormAlert>
+            <Button variant="secondary" size="sm" onClick={v.retry}>
+              {v.retryLabel}
+            </Button>
+          </div>
+        )}
         {v.empty && <EmptyState title={v.words.empty[v.tab]} />}
-        <MediaGroups groups={v.groups} tab={v.tab} tz={p.tz} />
+        <MediaGroups groups={v.groups} tab={v.tab} tz={p.tz} onStale={v.retry} />
         {v.more.has && (
           <Button variant="secondary" size="sm" disabled={v.more.loading} onClick={v.more.load}>
             {v.words.more}

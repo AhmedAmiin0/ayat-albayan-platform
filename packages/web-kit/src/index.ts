@@ -85,6 +85,7 @@ export * from './components/ui/layout/sticky-bar/StickyBar';
 export * from './components/ui/layout/ThemeToggle';
 export * from './components/ui/layout/use-narrow';
 export * from './components/ui/overlay/ConfirmSwitchDialog';
+export * from './components/ui/feedback/InlineConfirm';
 export * from './components/ui/overlay/Drawer';
 export * from './components/ui/overlay/RouteLeaveGuard';
 export * from './components/ui/overlay/dialog';

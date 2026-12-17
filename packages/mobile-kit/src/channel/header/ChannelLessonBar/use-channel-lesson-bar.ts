@@ -2,12 +2,11 @@ import {
   lessonBarView,
   lessonWindowQueryOptions,
   runningLessonQueryOptions,
-  type ChannelLessonBarProps,
-  type ChannelLessonBarView,
 } from '@ab/client-core';
 import { useQuery } from '@tanstack/react-query';
 import { call } from '../../../lib/http/api';
 import { useElapsedSince } from '../../../lib/time/use-elapsed-since';
+import type { ChannelLessonBarProps, ChannelLessonBarView } from './ChannelLessonBar.types';
 
 /** Both reads refresh on the lesson cards over Realtime, never polled (docs/72 Part 7 item 4). */
 export function useChannelLessonBar({ refs }: ChannelLessonBarProps): ChannelLessonBarView {

@@ -35,10 +35,11 @@ const RUNNING = {
   server_now: NOW,
 };
 const base = `/teachers/me/channels/${STUDENT}`;
-const answer = (running: unknown) => {
+const answer = (running: unknown, window: unknown = WINDOW) => {
   mockApi.answer('GET', `${base}/running-lesson`, running);
-  mockApi.answer('GET', `${base}/lesson-window`, WINDOW);
+  mockApi.answer('GET', `${base}/lesson-window`, window);
 };
+const LATE = '2026-12-18T14:46:00.000Z';
 const draw = (more: object = {}) => {
   const onJoin = vi.fn();
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -73,6 +74,23 @@ describe('the chat lesson bar on the web', () => {
     fireEvent.click(screen.getByRole('button', { name: new RegExp(t.lessonLive.call.call) }));
     expect(onJoin).toHaveBeenCalledWith(LESSON);
     expect(screen.queryByRole('region', { name: t.lessonLive.running })).toBeNull();
+  });
+
+  it('past ends_at outside the room: no banner and no join, the call button says no lesson', async () => {
+    answer({ ...RUNNING, server_now: LATE }, { ...WINDOW, server_now: LATE });
+    draw();
+    expect(await screen.findByText(t.lessonLive.call.noLesson)).toBeTruthy();
+    expect(screen.queryByRole('region', { name: t.lessonLive.running })).toBeNull();
+    expect(screen.queryByRole('button', { name: t.lessonLive.join })).toBeNull();
+  });
+
+  it('past ends_at inside the room: the banner says time is up, with no button', async () => {
+    const inside = { running: { ...RUNNING.running, inside: true }, server_now: LATE };
+    answer(inside, { ...WINDOW, server_now: LATE });
+    draw();
+    const banner = await screen.findByRole('region', { name: t.lessonLive.running });
+    expect(banner.textContent).toContain(t.lessonLive.timeUp);
+    expect(screen.queryByRole('button', { name: t.lessonLive.back })).toBeNull();
   });
 
   it('a refused join reads under the bar', async () => {

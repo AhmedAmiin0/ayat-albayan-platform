@@ -1,0 +1,1 @@
+export { MediaPhoto } from './MediaPhoto';

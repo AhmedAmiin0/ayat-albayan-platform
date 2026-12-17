@@ -30,9 +30,13 @@ const request: ChannelCard = {
 const card = channelMessage({
   ...{ id: 'k1', kind: 'card', card: request, body: '', sender_role: 'system', sender_name: '' },
 });
+const resource = channelMessage({
+  ...{ id: 'k2', kind: 'card', body: '', sender_role: 'system', sender_name: '' },
+  card: { type: 'lesson_resource', resource_id: REQ, lesson_id: LESSON, kind: 'file' },
+});
 const base = `/teachers/me/channels/${STUDENT}`;
 const READS: Record<string, unknown> = {
-  [`${base}/messages`]: channelPage({ messages: [card] }),
+  [`${base}/messages`]: channelPage({ messages: [card, resource] }),
   [`${base}/running-lesson`]: {
     running: {
       ...{ lesson_id: LESSON, started_at: NOW, inside: true },
@@ -73,6 +77,7 @@ describe('the teacher thread on the web', () => {
     mockApi.onWrite(async () => ({ id: LESSON }));
     show();
     fireEvent.click(await screen.findByRole('button', { name: words.accept }));
+    fireEvent.click(screen.getByRole('button', { name: words.accept }));
     await vi.waitFor(() =>
       expect(mockApi.writes()).toContainEqual(
         expect.objectContaining({ method: 'POST', path: `/teachers/me/requests/${REQ}/accept` }),
@@ -87,12 +92,23 @@ describe('the teacher thread on the web', () => {
     });
     show();
     fireEvent.click(await screen.findByRole('button', { name: words.accept }));
+    fireEvent.click(screen.getByRole('button', { name: words.accept }));
     expect(await screen.findByText(t.teacherLessonPanel.errors.conflict)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: words.decline }));
+    fireEvent.click(screen.getByRole('button', { name: words.declineSend }));
     await vi.waitFor(() =>
       expect(mockApi.writes()).toContainEqual(
         expect.objectContaining({ path: `/teachers/me/requests/${REQ}/decline` }),
       ),
     );
+  });
+
+  it('a lesson resource card opens the student file, where the lesson materials are', async () => {
+    show();
+    fireEvent.click(await screen.findByRole('button', { name: words.open }));
+    expect(navigate).toHaveBeenCalledWith({
+      to: '/teacher/students/$studentId',
+      params: { studentId: STUDENT },
+    });
   });
 });

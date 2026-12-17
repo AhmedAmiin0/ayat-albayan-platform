@@ -5,12 +5,13 @@ import { type, useTheme } from '../../../theme';
 import { AppText } from '../../../ui/primitives/AppText';
 import { Button } from '../../../ui/primitives/Button';
 import { LIVE_BAR as S } from '../live-bar.styles';
-import type { RunningLessonBannerProps } from '@ab/client-core';
+import type { RunningLessonBannerProps } from './RunningLessonBanner.types';
 import { useRunningLessonBanner } from './use-running-lesson-banner';
 
 /**
  * A live lesson (docs/72 Part 7 item 4), pinned over its chat or listed on the chat list: whose,
- * how long it has run, when it ends, and the one filled way in; its words read as one line.
+ * how long it has run, when it ends, and the one filled way in (none once its time is up); its
+ * words read as one line.
  */
 export function RunningLessonBanner(p: RunningLessonBannerProps) {
   const { color } = useTheme();
@@ -29,9 +30,11 @@ export function RunningLessonBanner(p: RunningLessonBannerProps) {
         </AppText>
         <AppText style={{ color: color.ink2, fontSize: type.size.xs }}>{meta}</AppText>
       </View>
-      <View style={S.action}>
-        <Button label={action} onPress={join} busy={p.busy} />
-      </View>
+      {action ? (
+        <View style={S.action}>
+          <Button label={action} onPress={join} busy={p.busy} />
+        </View>
+      ) : null}
     </View>
   );
 }

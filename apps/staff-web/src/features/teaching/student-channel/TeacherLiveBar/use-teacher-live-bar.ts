@@ -5,14 +5,16 @@ import { useOpenLesson } from '@/features/teaching/student-channel/use-open-less
 import type { TeacherLiveBarProps, TeacherLiveBarView } from './TeacherLiveBar.types';
 
 /**
- * Her running lessons named from the list's rows. The read is refreshed by a lesson card in an
- * open thread (useChannelLive), on focus and on mount.
+ * Her running lessons still offered, named from the list's rows, minus the open thread's student
+ * (her own banner shows there). The read is refreshed by any lesson card she may read (the list
+ * page's card socket), never polled.
  */
-export function useTeacherLiveBar({ rows }: TeacherLiveBarProps): TeacherLiveBarView {
+export function useTeacherLiveBar({ rows, selected }: TeacherLiveBarProps): TeacherLiveBarView {
   const running = useQuery(teacherRunningLessonsQueryOptions(call));
   const elapsedMs = useElapsedSince(running.dataUpdatedAt);
+  const listed = rows.filter((r) => r.student_id !== selected);
   return {
-    items: namedRunning(running.data, rows),
+    items: namedRunning(running.data, listed, elapsedMs),
     at: { serverNow: running.data?.server_now ?? '', elapsedMs },
     join: useOpenLesson(),
   };

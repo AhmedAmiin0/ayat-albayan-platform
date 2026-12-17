@@ -39,6 +39,29 @@ describe('lessonBarView', () => {
   });
 });
 
+describe('lessonBarView past ends_at', () => {
+  const after = (inside: boolean, runningMs: number) =>
+    lessonBarView({
+      running: { running: { ...RUNNING, inside }, server_now: '2026-12-18T14:44:00.000Z' },
+      window: { ...WINDOW, server_now: '2026-12-18T14:44:00.000Z' },
+      ...{ runningMs, windowMs: runningMs },
+    });
+
+  it('at ends_at the banner still offers the room', () => {
+    expect(after(false, 60_000).running).not.toBeNull();
+  });
+
+  it('a ms after ends_at, outside: no banner, and the call button closes too', () => {
+    const view = after(false, 60_001);
+    expect(view.running).toBeNull();
+    expect(view.call).toEqual({ kind: 'disabled', reason: 'no_lesson' });
+  });
+
+  it('after ends_at, inside: the banner stays for the time-up state', () => {
+    expect(after(true, 5 * 60_000).running?.lesson.inside).toBe(true);
+  });
+});
+
 describe('namedRunning', () => {
   it('names each running lesson from the rows; an unlisted student is left out', () => {
     const read = {
@@ -49,7 +72,15 @@ describe('namedRunning', () => {
       server_now: NOW,
     };
     const rows = [{ student_id: 's1', student_name: 'سلمى' }];
-    expect(namedRunning(read, rows)).toEqual([{ lesson: read.items[0], name: 'سلمى' }]);
-    expect(namedRunning(undefined, rows)).toEqual([]);
+    expect(namedRunning(read, rows, 0)).toEqual([{ lesson: read.items[0], name: 'سلمى' }]);
+    expect(namedRunning(undefined, rows, 0)).toEqual([]);
+  });
+
+  it('leaves out a lesson past its end that she is not inside', () => {
+    const read = {
+      items: [{ ...RUNNING, student_id: 's1' }],
+      server_now: '2026-12-18T14:46:00.000Z',
+    };
+    expect(namedRunning(read, [{ student_id: 's1', student_name: 'سلمى' }], 0)).toEqual([]);
   });
 });
