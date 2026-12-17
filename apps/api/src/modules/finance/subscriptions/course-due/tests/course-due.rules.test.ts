@@ -35,4 +35,9 @@ describe('course due rules (owner 2026-11-06)', () => {
     );
     expect([...set]).toEqual(['running', 'today']);
   });
+
+  it('a rule ended before its first day (it never ran) keeps nobody out', () => {
+    const never = { student_id: 'never', starts_on: '2026-11-10', ends_on: '2026-11-09', package: '8' };
+    expect([...legacyStudents([never], '2026-11-06')]).toEqual([]);
+  });
 });

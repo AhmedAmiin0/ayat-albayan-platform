@@ -64,6 +64,17 @@ test.describe('cancel_unused_package (20261129000100)', () => {
     });
   });
 
+  test('a rule that never ran ends the day before it starts (20261219000400)', async () => {
+    await rolledBack(async (tx) => {
+      const b = await booked(tx, { phone: '+966500001109', days: WEEK });
+      await tx`update public.schedule_rules set starts_on = current_date + 4 where id = ${b.rule}`;
+      await cancelUnused(tx, b);
+      const [row] = await tx`select status, ends_on = starts_on - 1 as never_ran
+        from public.schedule_rules where id = ${b.rule}`;
+      expect(row).toEqual({ status: 'ended', never_ran: true });
+    });
+  });
+
   test('a cancelled package is already_cancelled; an unknown one is not found', async () => {
     await rolledBack(async (tx) => {
       const b = await booked(tx, { phone: '+966500001104', days: [5] });

@@ -46,9 +46,15 @@ describe('bookedCourse — rules that never ran hold no day and never decide the
     expect(bookedCourse([...OLD, ...newRules()], NOW)).toMatchObject(MOVED);
   });
 
-  it('still so once the new rules end too (the daily job, a stop): status does not decide', () => {
+  it('still so once the daily job ends the new rules: status does not decide', () => {
     const ended = newRules({ status: 'ended' });
     expect(bookedCourse([...OLD, ...ended], NOW)).toMatchObject(MOVED);
+  });
+
+  it('a stop on Tue 29 Dec ends the new rules that day: the course ends then', () => {
+    const stopped = newRules({ status: 'ended', ends_on: '2026-12-29' });
+    const at = new Date('2026-12-29T09:00:00Z');
+    expect(bookedCourse([...OLD, ...stopped], at)).toMatchObject({ ...MOVED, endsOn: '2026-12-29' });
   });
 
   it('a finished or stopped course (every rule ended) reads its latest rules', () => {
