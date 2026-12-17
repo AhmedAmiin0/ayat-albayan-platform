@@ -52,7 +52,6 @@ import { ReceivablesModule } from './modules/finance/receivables/receivables.mod
 import { DriveBackupModule } from '@/modules/platform/drive-backup';
 import { ReportPdfModule } from './modules/reporting/report-pdf/report-pdf.module';
 import { ReportsModule } from './modules/reporting/reports/reports.module';
-import { WordMarksModule } from './modules/reporting/word-marks';
 import { RolesModule } from './modules/people/roles/roles.module';
 import { SalesModule } from './modules/sales/sales/sales.module';
 import { SalesRegistrationModule } from './modules/sales/sales-registration/sales-registration.module';
@@ -115,7 +114,6 @@ import { ScriptRelayModule } from './modules/messaging/whatsapp';
     CourseStopModule,
     ScheduleNoticesModule,
     ReportsModule,
-    WordMarksModule,
     RolesModule,
     UsersModule,
     SignInModule,
