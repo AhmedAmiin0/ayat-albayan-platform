@@ -9,7 +9,7 @@ export const STUDENT = 'b1111111-1111-4111-8111-111111111111';
 export const LESSON = 'a1111111-1111-4111-8111-111111111111';
 export const HELD = 'c1111111-1111-4111-8111-111111111111';
 export const REQ = 'e1111111-1111-4111-8111-111111111111';
-export const NOW = '2026-12-18T10:00:00.000Z';
+const NOW = '2026-12-18T10:00:00.000Z';
 export const NEXT = {
   ...{ lesson_id: LESSON, state: 'early' },
   ...{ starts_at: '2026-12-18T14:00:00.000Z', ends_at: '2026-12-18T14:45:00.000Z' },

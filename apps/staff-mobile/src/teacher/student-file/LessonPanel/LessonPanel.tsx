@@ -27,16 +27,16 @@ export function LessonPanel(p: LessonPanelProps) {
         <ChannelLessonBar refs={v.refs} tz={p.tz} onJoin={v.join} busy={v.busy} error={v.error} />
         {v.next ? (
           <LessonActions
+            closedReason={v.closedReason}
             onMove={() => v.open('move')}
             onCancel={() => v.open('cancel')}
-            closedReason={v.closedReason}
           />
         ) : null}
-        <PanelRequests studentId={p.studentId} tz={p.tz} serverNow={v.serverNow} onDone={v.done} />
+        <PanelRequests onDone={v.done} serverNow={v.serverNow} studentId={p.studentId} tz={p.tz} />
         {v.notice ? <Note>{v.notice}</Note> : null}
         <LessonForms lesson={v.next} form={v.form} tz={p.tz} open={v.open} done={v.done} />
       </View>
-      <LessonMaterials studentId={p.studentId} tz={p.tz} next={v.next} serverNow={v.serverNow} />
+      <LessonMaterials next={v.next} serverNow={v.serverNow} studentId={p.studentId} tz={p.tz} />
       <StudentChatLink studentId={p.studentId} />
     </View>
   );

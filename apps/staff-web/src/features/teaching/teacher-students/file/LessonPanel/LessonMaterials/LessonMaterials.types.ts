@@ -1,4 +1,4 @@
-import type { MaterialLesson, MaterialLessonKind } from '@ab/client-core';
+import type { MaterialLessonsView } from '@ab/client-core';
 
 export interface LessonMaterialsProps {
   studentId: string;
@@ -9,11 +9,4 @@ export interface LessonMaterialsProps {
   serverNow: string | undefined;
 }
 
-export interface LessonMaterialsView {
-  /** The lessons she may pick, with their words; empty: no materials block. */
-  options: { value: MaterialLessonKind; label: string }[];
-  /** The lesson the materials go to; null with none to pick. */
-  picked: MaterialLesson | null;
-  pick: (kind: MaterialLessonKind) => void;
-  label: string;
-}
+export type LessonMaterialsView = MaterialLessonsView;
