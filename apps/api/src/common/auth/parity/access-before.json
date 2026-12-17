@@ -601,6 +601,7 @@
   "ManagedLinksController.revoke": ["admin","sales"],
   "ManagedLinksController.resend": ["admin","sales"],
   "TeacherJoinController.go": "public",
+  "TeacherMeetController.go": "public",
   "TeacherJoinLinkController.target": ["teacher"],
   "LegacyReportLinkController.go": "public",
   "PortalLessonActionsController.cancel": ["guardian","student"],

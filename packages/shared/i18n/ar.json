@@ -4094,6 +4094,7 @@
       "lesson_rating": "تقييم الحلقة بالأزرار",
       "teacher_new_student": "تنبيه المعلم/ة بطالب جديد",
       "teacher_lesson_v3": "تذكير المعلم/ة بالحلقة — زرّا الدخول والتقرير",
+      "teacher_lesson_v4": "تذكير المعلم/ة بالحلقة — زرّا Google Meet والتقرير",
       "lesson_rescheduled": "تغيير موعد حلقة",
       "lesson_cancelled": "إلغاء حلقة",
       "course_paused": "إيقاف الحلقات مؤقتًا",
@@ -4257,6 +4258,8 @@
     "teacherReminderCrm": "{when} · {students} · رابط الحلقة: {join} · تقرير الحلقة: {report}",
     "teacherReminderCrmStudent": "{name} ({code})",
     "teacherBackupLink": "{room} · الرابط الاحتياطي: {link}",
+    "teacherMeetClassroom": "غرفة الأكاديمية: {room} · وزر «Google Meet» رابط احتياطي",
+    "teacherMeetOnly": "عبر زر «Google Meet» أدناه",
     "teacherNewStudentKind": {
       "trial": "تجريبية",
       "subscription": "اشتراك"
