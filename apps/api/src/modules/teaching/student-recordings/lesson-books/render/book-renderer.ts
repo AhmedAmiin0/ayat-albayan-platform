@@ -1,0 +1,94 @@
+import { bookManifestSchema, type BookPageSize } from '@ab/shared';
+import { Inject, Injectable } from '@nestjs/common';
+import { createHash } from 'node:crypto';
+import { ar } from '@/common/infra/i18n/server-text';
+import { BUCKETS } from '@/common/storage/storage.paths';
+import { StorageService } from '@/common/storage/storage.service';
+import { PdfToolError } from '@/modules/messaging/inbox';
+import { bookFiles, bookRoot } from '@/modules/teaching/student-recordings/lesson-books/store';
+import { BOOK_SANDBOX, type BookSandbox } from './book-sandbox.port';
+import type { RenderClaim, RenderInput, RenderOutcome } from './render.types';
+
+const BUCKET = BUCKETS.lessonBooks;
+type Reason = keyof typeof ar.bookApi.failure;
+
+/** Ends the render as failed, with the admin's reason (read when it is written). */
+class BookFailed extends Error {
+  constructor(readonly reason: Reason) {
+    super(`book render failed: ${reason}`);
+  }
+}
+
+const fail = (reason: Reason): never => {
+  throw new BookFailed(reason);
+};
+
+/** poppler could not read the file or a page: the file, not the sandbox. */
+const asBroken = (e: unknown): never => {
+  throw e instanceof PdfToolError && e.reason === 'failed' ? new BookFailed('locked') : e;
+};
+
+const sha256 = (bytes: Uint8Array): string => createHash('sha256').update(bytes).digest('hex');
+
+/**
+ * One book version to pages (docs/74): the stored PDF checked against its version (sha256), its
+ * page count from ayat-pdf, then each page and thumbnail rendered one at a time and stored under
+ * <id>/<version>, then manifest.json with each page's size. Rendering again writes the same keys.
+ */
+@Injectable()
+export class BookRenderer {
+  constructor(
+    @Inject(StorageService) private readonly storage: StorageService,
+    @Inject(BOOK_SANDBOX) private readonly sandbox: BookSandbox,
+  ) {}
+
+  async render(input: RenderInput): Promise<RenderOutcome> {
+    try {
+      return await this.pages(input);
+    } catch (e) {
+      if (!(e instanceof BookFailed)) throw e;
+      return { status: 'failed', reason: ar.bookApi.failure[e.reason] };
+    }
+  }
+
+  private async pages({ claim, maxPages }: RenderInput): Promise<RenderOutcome> {
+    const pdf = await this.source(claim);
+    const count = await this.sandbox.info(pdf).catch(asBroken);
+    if (count === 0) fail('locked');
+    if (count > maxPages) fail('tooManyPages');
+    const root = bookRoot(claim.id, claim.version);
+    const sizes: BookPageSize[] = [];
+    for (let page = 1; page <= count; page += 1) {
+      sizes.push(await this.page({ pdf, root, page }));
+    }
+    const manifest = bookManifestSchema.parse({ v: 1, version: claim.version, pages: sizes });
+    const body = new TextEncoder().encode(JSON.stringify(manifest));
+    await this.put({ path: bookFiles(root).manifest, body, contentType: 'application/json' });
+    return { status: 'ready', pageCount: count, filesPath: this.storage.storedPathFor(root) };
+  }
+
+  private async source(claim: RenderClaim): Promise<Uint8Array> {
+    const ref = { bucket: BUCKET, path: claim.sourcePath };
+    const pdf = (await this.storage.download(ref)) ?? fail('missing');
+    if (sha256(pdf) !== claim.version) fail('mismatch');
+    return pdf;
+  }
+
+  /** One page at a time: a 400-page book never holds more than one page's images. */
+  private async page(input: {
+    pdf: Uint8Array;
+    root: string;
+    page: number;
+  }): Promise<BookPageSize> {
+    const img = await this.sandbox.page(input.pdf, input.page).catch(asBroken);
+    const files = bookFiles(input.root);
+    const jpeg = 'image/jpeg';
+    await this.put({ path: files.page(input.page), body: img.jpg, contentType: jpeg });
+    await this.put({ path: files.thumb(input.page), body: img.thumb, contentType: jpeg });
+    return { w: img.w, h: img.h };
+  }
+
+  private put(o: { path: string; body: Uint8Array; contentType: string }): Promise<string> {
+    return this.storage.upload({ bucket: BUCKET, ...o });
+  }
+}

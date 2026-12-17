@@ -6793,6 +6793,14 @@
     "editOnValues": "Edit it in «Values»",
     "arabicOnValues": "The Arabic text of this description is edited in «Values»."
   },
+  "bookApi": {
+    "failure": {
+      "locked": "The file is protected or damaged",
+      "tooManyPages": "The file has more pages than the settings allow",
+      "mismatch": "The stored file does not match the uploaded one; upload it again",
+      "missing": "The file did not reach the server; upload it again"
+    }
+  },
   "permissions": {
     "areas": {
       "people": "Leads and hiring",

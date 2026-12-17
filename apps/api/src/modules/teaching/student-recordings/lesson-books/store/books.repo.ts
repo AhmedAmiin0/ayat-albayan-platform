@@ -1,0 +1,86 @@
+import type { BookAssign, BookPatch, LessonRoomBookList } from '@ab/shared';
+import { Inject, Injectable } from '@nestjs/common';
+import { DB, type Db } from '@/common/db/db.module';
+import { done, maybe, one, rows, type PgErrorMap } from '@/common/db/errors';
+import { conflict, notFound } from '@/common/http/errors';
+import { toRoomBooks } from './books.mapper';
+import type { BookRow, NewBook } from './books.types';
+
+const COLUMNS =
+  'id, title, kind, status, failure_reason, page_count, version, audience, owner_teacher_id, enabled, created_at, updated_at, source_path, files_path, lesson_book_teachers(teacher_id)';
+/** The library stays far below this (a few dozen books). */
+const LIST_MAX = 500;
+
+const ASSIGN_ERRORS: PgErrorMap = {
+  raised: {
+    book_not_found: () => notFound('book_not_found'),
+    book_is_own: () => conflict('book_is_own'),
+  },
+};
+
+/** lesson_books and lesson_book_teachers (migrations 20261220000100, 20261220000130). */
+@Injectable()
+export class BooksRepo {
+  constructor(@Inject(DB) private readonly db: Db) {}
+
+  async list(): Promise<BookRow[]> {
+    const q = this.db.from('lesson_books').select(COLUMNS);
+    return rows(await q.order('created_at', { ascending: false }).range(0, LIST_MAX - 1));
+  }
+
+  async byId(id: string): Promise<BookRow | null> {
+    return maybe(await this.db.from('lesson_books').select(COLUMNS).eq('id', id).maybeSingle());
+  }
+
+  /** A library upload starts «chosen» with no teacher yet; a teacher's own one is «owner». */
+  async create(book: NewBook): Promise<BookRow> {
+    const row = {
+      id: book.id,
+      title: book.title,
+      version: book.version,
+      source_path: book.sourcePath,
+      audience: book.ownerTeacherId === null ? 'chosen' : 'owner',
+      owner_teacher_id: book.ownerTeacherId,
+      created_by: book.createdBy,
+    };
+    return one(await this.db.from('lesson_books').insert(row).select(COLUMNS).single());
+  }
+
+  async patch(id: string, values: BookPatch, now: Date): Promise<BookRow | null> {
+    const update = { ...values, updated_at: now.toISOString() };
+    const q = this.db.from('lesson_books').update(update).eq('id', id);
+    return maybe(await q.select(COLUMNS).maybeSingle());
+  }
+
+  /** «uploaded»: into the render queue once; null when it is not waiting for its file. */
+  async queueUploaded(id: string, now: Date): Promise<BookRow | null> {
+    const at = now.toISOString();
+    const q = this.db.from('lesson_books').update({ render_queued_at: at, updated_at: at });
+    const only = q.eq('id', id).eq('status', 'processing').is('render_queued_at', null);
+    return maybe(await only.select(COLUMNS).maybeSingle());
+  }
+
+  /** «retry»: a failed book back to processing, queued again; null unless it was failed. */
+  async requeueFailed(id: string, now: Date): Promise<BookRow | null> {
+    const at = now.toISOString();
+    const values = { status: 'processing', failure_reason: null, render_queued_at: at };
+    const update = { ...values, render_claimed_at: null, updated_at: at };
+    const q = this.db.from('lesson_books').update(update).eq('id', id).eq('status', 'failed');
+    return maybe(await q.select(COLUMNS).maybeSingle());
+  }
+
+  async assign(id: string, body: BookAssign): Promise<void> {
+    const args = { p_book: id, p_audience: body.audience, p_teachers: body.teacher_ids };
+    done(await this.db.rpc('assign_lesson_book', args), ASSIGN_ERRORS);
+  }
+
+  /** Ready, enabled and open to this teacher (may_open_book), newest first. */
+  async roomBooks(teacherId: string): Promise<LessonRoomBookList> {
+    return toRoomBooks(rows(await this.db.rpc('lesson_room_books', { p_teacher: teacherId })));
+  }
+
+  async mayOpen(bookId: string, teacherId: string): Promise<boolean> {
+    const res = await this.db.rpc('may_open_book', { p_book: bookId, p_teacher: teacherId });
+    return maybe(res);
+  }
+}

@@ -1,0 +1,84 @@
+// Test fixtures and HTTP harness of the room's book routes (test-only, excluded by *.fakes.ts).
+import { lessonRoomName } from '@ab/schedule';
+import type { LessonRoomBookList } from '@ab/shared';
+import { Test } from '@nestjs/testing';
+import { vi } from 'vitest';
+import { featureRoot } from '@/common/infra/test-root';
+import { StorageService } from '@/common/storage/storage.service';
+import { TeachersRepo } from '@/modules/people/teachers';
+import { CLASSROOM_CONFIG, ClassroomRepo, type JoinLesson } from '@/modules/teaching/classroom';
+import { mintToken } from '@/modules/teaching/classroom/livekit/livekit-token';
+import { BooksRepo, type BookRow } from '@/modules/teaching/student-recordings/lesson-books/store';
+import {
+  aBook,
+  LESSON_TEACHER,
+  TEACHER_OF,
+  VERSION,
+} from '@/modules/teaching/student-recordings/lesson-books/testing';
+import { bootBooks } from '@/modules/teaching/student-recordings/lesson-books/testing/book-boot.fakes';
+import { RoomBooksModule } from './room-books.module';
+
+export const LESSON_ID = 'e1000000-0000-4000-8000-000000000001';
+export const OTHER_LESSON = 'e1000000-0000-4000-8000-000000000002';
+export const CFG = { url: 'wss://lk.test', apiKey: 'APIkey', apiSecret: 'a-long-livekit-secret' };
+const start = new Date(Date.now() - 10 * 60_000);
+export const LESSON: JoinLesson = {
+  id: LESSON_ID,
+  teacher_id: LESSON_TEACHER,
+  starts_at: start.toISOString(),
+  ends_at: new Date(start.getTime() + 30 * 60_000).toISOString(),
+  status: 'scheduled',
+  room_opened_at: null,
+  room_ended_at: null,
+};
+
+/** A family's join token for a lesson's room, as the classroom mints it. */
+export const roomToken = (lessonId = LESSON_ID, role: 'guest' | 'guardian' = 'guest') =>
+  mintToken(
+    CFG,
+    { room: lessonRoomName(lessonId), role, name: 'x', identity: `${role}-1` },
+    new Date(),
+  );
+
+const manifest = {
+  v: 1,
+  version: VERSION,
+  pages: [1, 2, 3, 4].map((n) => ({ w: 1280, h: 1800 + n })),
+};
+
+function fakes() {
+  const books = {
+    roomBooks: vi.fn(async (): Promise<LessonRoomBookList> => ({ books: [] })),
+    mayOpen: vi.fn(async () => true),
+    byId: vi.fn(async (): Promise<BookRow | null> => aBook().ready(4).build()),
+  };
+  const classroom = {
+    lesson: vi.fn(async (): Promise<JoinLesson | null> => LESSON),
+    joinWindow: vi.fn(async () => ({ opensBeforeMin: 15, closesAfterMin: 120 })),
+  };
+  const storage = {
+    download: vi.fn(async () => new TextEncoder().encode(JSON.stringify(manifest))),
+    signedDownloads: vi.fn(
+      async (input: { paths: readonly string[] }) =>
+        new Map(input.paths.map((p) => [p, `https://files.test/${p}?sig`])),
+    ),
+  };
+  const teachers = { idByProfile: vi.fn(async (id: string) => TEACHER_OF[id] ?? null) };
+  return { books, classroom, storage, teachers };
+}
+
+export async function roomApp(config: typeof CFG | null = CFG) {
+  const f = fakes();
+  const builder = Test.createTestingModule({ imports: [featureRoot(RoomBooksModule)] })
+    .overrideProvider(BooksRepo)
+    .useValue(f.books)
+    .overrideProvider(ClassroomRepo)
+    .useValue(f.classroom)
+    .overrideProvider(StorageService)
+    .useValue(f.storage)
+    .overrideProvider(TeachersRepo)
+    .useValue(f.teachers)
+    .overrideProvider(CLASSROOM_CONFIG)
+    .useValue(config);
+  return { ...(await bootBooks(builder)), ...f };
+}

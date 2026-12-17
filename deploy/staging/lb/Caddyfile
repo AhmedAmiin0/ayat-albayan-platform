@@ -52,6 +52,12 @@ http://files.ayatalbayan.com:8080 {
 		max_size 64MB
 	}
 
+	# A lesson book's page key holds the book's version (docs/74), so its bytes never change: the
+	# browser keeps it a year. Private: only the signed viewer's own cache, never a shared one.
+	# Deferred (>), so it is set once MinIO has answered. The bucket may carry MINIO_BUCKET_PREFIX.
+	@lesson_books path_regexp ^/[A-Za-z0-9._-]*lesson-books/
+	header @lesson_books >Cache-Control "private, max-age=31536000, immutable"
+
 	reverse_proxy ayat-minio:9000 {
 		# Replace MinIO's own: a stored file is never sniffed into HTML, runs no script and sends no Referer.
 		# No CSP sandbox: Chrome refuses to show a PDF in a sandboxed page (the report links).

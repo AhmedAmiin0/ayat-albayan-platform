@@ -260,6 +260,7 @@
         "teaching/meeting-invite-permissions.spec.ts",
         "sales/journey-7-assistant-cycle.spec.ts",
         "teaching/lesson-resources.api.spec.ts",
+        "teaching/books-rls.sql.spec.ts",
         "teaching/meeting-link-auto.spec.ts",
         "teaching/meetings.spec.ts",
         "teaching/mushaf-late-join.spec.ts",

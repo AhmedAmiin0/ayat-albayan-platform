@@ -34,3 +34,7 @@ export {
   RecordingRepo,
   type RecordingRow,
 } from './recordings/recording.repo';
+export { ClassroomSharedModule } from './classroom-shared.module';
+export { ClassroomRepo, type JoinLesson } from './classroom.repo';
+export { notConfigured } from './join/join-gate';
+export { signedClaims } from './livekit/livekit-webhook';

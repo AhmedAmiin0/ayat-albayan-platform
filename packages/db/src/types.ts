@@ -2093,6 +2093,95 @@ export type Database = {
           },
         ];
       };
+      lesson_book_teachers: {
+        Row: { book_id: string; teacher_id: string };
+        Insert: { book_id: string; teacher_id: string };
+        Update: { book_id?: string; teacher_id?: string };
+        Relationships: [
+          {
+            foreignKeyName: 'lesson_book_teachers_book_id_fkey';
+            columns: ['book_id'];
+            isOneToOne: false;
+            referencedRelation: 'lesson_books';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'lesson_book_teachers_teacher_id_fkey';
+            columns: ['teacher_id'];
+            isOneToOne: false;
+            referencedRelation: 'teachers';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      lesson_books: {
+        Row: {
+          audience: string;
+          created_at: string;
+          created_by: string | null;
+          enabled: boolean;
+          failure_reason: string | null;
+          files_path: string | null;
+          id: string;
+          kind: string;
+          owner_teacher_id: string | null;
+          page_count: number | null;
+          render_claimed_at: string | null;
+          render_queued_at: string | null;
+          source_path: string | null;
+          status: string;
+          title: string;
+          updated_at: string;
+          version: string | null;
+        };
+        Insert: {
+          audience?: string;
+          created_at?: string;
+          created_by?: string | null;
+          enabled?: boolean;
+          failure_reason?: string | null;
+          files_path?: string | null;
+          id?: string;
+          kind?: string;
+          owner_teacher_id?: string | null;
+          page_count?: number | null;
+          render_claimed_at?: string | null;
+          render_queued_at?: string | null;
+          source_path?: string | null;
+          status?: string;
+          title: string;
+          updated_at?: string;
+          version?: string | null;
+        };
+        Update: {
+          audience?: string;
+          created_at?: string;
+          created_by?: string | null;
+          enabled?: boolean;
+          failure_reason?: string | null;
+          files_path?: string | null;
+          id?: string;
+          kind?: string;
+          owner_teacher_id?: string | null;
+          page_count?: number | null;
+          render_claimed_at?: string | null;
+          render_queued_at?: string | null;
+          source_path?: string | null;
+          status?: string;
+          title?: string;
+          updated_at?: string;
+          version?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'lesson_books_owner_teacher_id_fkey';
+            columns: ['owner_teacher_id'];
+            isOneToOne: false;
+            referencedRelation: 'teachers';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       lesson_feedback: {
         Row: {
           contact_phone: string | null;
@@ -6853,6 +6942,21 @@ export type Database = {
       save_word_marks: {
         Args: { p_by: string; p_key: string; p_lesson: string; p_marks: Json; p_student: string };
         Returns: { replayed: boolean; saved: number }[];
+      };
+      may_open_book: { Args: { p_book: string; p_teacher: string }; Returns: boolean };
+      assign_lesson_book: {
+        Args: { p_audience: string; p_book: string; p_teachers: string[] };
+        Returns: undefined;
+      };
+      lesson_room_books: {
+        Args: { p_teacher: string };
+        Returns: {
+          created_at: string;
+          id: string;
+          page_count: number;
+          title: string;
+          version: string;
+        }[];
       };
     };
     Enums: {

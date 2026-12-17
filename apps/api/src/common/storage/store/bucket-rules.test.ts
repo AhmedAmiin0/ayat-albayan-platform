@@ -22,6 +22,10 @@ describe('MinIO applies the Supabase bucket limits (docs/45)', () => {
     ['lesson-resources', 20 * 1024 * 1024, 'application/pdf', true],
     ['lesson-resources', 20 * 1024 * 1024 + 1, 'application/pdf', false],
     ['lesson-resources', 1000, 'text/html', false],
+    ['lesson-books', 60 * 1024 * 1024, 'application/pdf', true],
+    ['lesson-books', 60 * 1024 * 1024 + 1, 'application/pdf', false],
+    ['lesson-books', 1000, 'image/jpeg', false],
+    ['lesson-books', 1000, 'application/json', false],
   ] as const)('%s, %i bytes, %s → %s', (...row) => {
     const [bucket, size, contentType, ok] = row;
     expect(withinBucketRule(bucket, { size, contentType })).toBe(ok);
