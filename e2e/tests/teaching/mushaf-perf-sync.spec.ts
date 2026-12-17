@@ -49,6 +49,8 @@ async function syncRequestAt(student: Page): Promise<number> {
 test.use({ launchOptions: { args: MEDIA_FLAGS } });
 
 test.describe('shared page performance: late joiner sync', () => {
+  // A retry would overwrite a missed budget with a lucky sample, so a miss fails at once.
+  test.describe.configure({ retries: 0 });
   test.skip(!LIVE, 'needs a LiveKit server (LIVEKIT_URL)');
   test.beforeEach(() => setMushafEnabled(true));
   test.afterEach(() => setMushafEnabled(false));
