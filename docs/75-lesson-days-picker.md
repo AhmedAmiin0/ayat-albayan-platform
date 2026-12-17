@@ -1,7 +1,8 @@
 # 75 · Lesson-days picker: weekdays with times free every week
 
 Owner, 2026-12-17, on the component that picks a course's lesson days: «have alot of bugs and i
-dont think its a good fit». He chose approach C the same day; three PRs build it (Order). #1565
+dont think its a good fit». The owner chose approach C the same day and approved this design and its four
+calls on 2026-12-18; three PRs build it (Order). #1565
 already lets a change start before the course's first booked day, so that fix is out of scope.
 
 ## Why
@@ -94,7 +95,7 @@ Sunday        morning  [afternoon]  evening  night
 | `preview.{count,clash}` | «{n} حلقات، أولها {first} وآخرها {last}» · «يتعارض مع حلقة أخرى في {date}» |
 | Reused | `enums.weekday`, `lessonTimes.teacherTime`/`viewerTime`, `booking.fewerDaysNote`, `booking.courseChange.*`, `booking.error.*` |
 
-## My calls (for the owner to check)
+## Owner calls (approved 2026-12-18)
 1. **Start date.** The first lesson may be on any date from the server's today; the picker never
    caps it, and the course's end follows its lesson count. The server still refuses a day before
    the subscription's start (`starts_before_subscription`): PR 1 moves that start back instead
