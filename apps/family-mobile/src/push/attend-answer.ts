@@ -13,8 +13,7 @@ export function answerAttend(
   response: Notifications.NotificationResponse | null,
   client: QueryClient,
 ): void {
-  const data = response?.notification.request.content.data;
-  const yes = attendYes(response?.actionIdentifier ?? '', data);
+  const yes = attendYes(response);
   if (!yes?.studentId) return;
   const refresh = () => client.invalidateQueries({ queryKey: PORTAL_KEY });
   void portalLessonSend
