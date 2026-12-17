@@ -468,6 +468,7 @@ POST /portal/students/:id/lessons/:lessonId/join access=self.portal guards=- cod
 POST /portal/students/:id/lessons/:lessonId/request access=self.portal guards=- code=200 PortalLessonActionsController.request
 POST /portal/students/:id/lessons/:lessonId/room-link access=self.portal guards=- code=200 PortalController.roomLink
 POST /portal/students/:id/lessons/:lessonId/withdraw access=self.portal guards=- code=200 PortalLessonActionsController.withdraw
+POST /portal/students/:id/meetings/:meetingId/join access=self.portal guards=- code=200 PortalMeetingsController.join
 POST /portal/students/:id/recordings/:recordingId/url access=self.portal guards=- code=200 PortalRecordsController.recordingUrl
 POST /portal/students/:id/reports/:reportId/url access=self.portal guards=- code=200 PortalRecordsController.reportUrl
 POST /pricing/list-pdf access=pricing.read guards=- code=201 PricingController.listPdf

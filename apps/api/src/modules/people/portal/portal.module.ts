@@ -12,6 +12,7 @@ import { PortalHistoryService } from './history/portal-history.service';
 import { PortalGuardianRepo } from './home/portal-guardian.repo';
 import { PortalHomeService } from './home/portal-home.service';
 import { PortalJoinController, PortalJoinRepo, PortalJoinService } from './join';
+import { PortalMeetingsController, PortalMeetingsRepo, PortalMeetingsService } from './meetings';
 import { PortalLessonExtras } from './lessons/portal-lesson-extras';
 import { PortalLessonsRepo } from './lessons/portal-lessons.repo';
 import { PortalLessonsService } from './lessons/portal-lessons.service';
@@ -35,6 +36,7 @@ import { PortalScopeRepo } from './scope/portal-scope.repo';
     PortalRecordsController,
     PortalLessonActionsController,
     PortalJoinController,
+    PortalMeetingsController,
   ],
   providers: [
     PortalScopeRepo,
@@ -57,6 +59,8 @@ import { PortalScopeRepo } from './scope/portal-scope.repo';
     PortalSlotsService,
     PortalJoinRepo,
     PortalJoinService,
+    PortalMeetingsRepo,
+    PortalMeetingsService,
   ],
   exports: [PortalScopes, PortalReportsRepo],
 })

@@ -14,5 +14,6 @@ import { InternalMeetingKickService } from './internal-meetings.kick.service';
   imports: [ClassroomSharedModule, MeetingsModule],
   controllers: [InternalMeetingsController, InternalMeetingsPublicController],
   providers: [InternalMeetingRoutes, InternalMeetingJoinService, InternalMeetingKickService],
+  exports: [InternalMeetingJoinService],
 })
 export class InternalMeetingsModule {}

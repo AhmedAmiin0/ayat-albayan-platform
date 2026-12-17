@@ -21,6 +21,12 @@ import { mintToken, newIdentity } from '@/modules/teaching/classroom/livekit/liv
 import { meetingTarget } from '@/modules/teaching/classroom/recordings/recording-target';
 import { RoomAdmission } from '@/modules/teaching/classroom/join/room-admission';
 
+interface InviteeJoin {
+  meetingId: string;
+  name: string;
+  key: string;
+}
+
 /** 410 meeting_ended: the meeting was ended or the row was revoked. */
 export const meetingEnded = (): HttpException =>
   new HttpException({ code: 'meeting_ended', message: 'meeting_ended' }, HttpStatus.GONE);
@@ -79,6 +85,21 @@ export class InternalMeetingJoinService {
     const meeting = await this.byToken(input.token);
     await this.assertOpen(meeting, now);
     return this.mint({ meeting, role: 'guest', name }, now);
+  }
+
+  /**
+   * An invited student from the family app (docs/72 Part 7 item 8): the caller checked the login
+   * owns the student and the student is on the meeting's list; `key` is the login's limit bucket.
+   * A guest like the personal link's, since the link's token is never stored in clear.
+   * 429, 503 classroom_not_configured, 404 meeting_not_found, 410 meeting_ended | join_closed, 403.
+   */
+  async invitee(input: InviteeJoin, now = new Date()): Promise<RoomJoinResult> {
+    this.limit.assert({ ip: input.key, token: input.meetingId }, now.getTime());
+    this.admission.livekit();
+    const meeting = await this.queries.byId(input.meetingId);
+    if (!meeting) throw notFound('meeting_not_found');
+    await this.assertOpen(meeting, now);
+    return this.mint({ meeting, role: 'guest', name: input.name.slice(0, 30) }, now);
   }
 
   /**
