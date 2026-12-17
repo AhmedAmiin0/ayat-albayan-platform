@@ -1,9 +1,9 @@
-import { Cartouche, EmptyState, PageHead, QueryState, TabPanel, Tabs, t } from '@ab/web-kit';
-import { SalesDayBoard } from '@/features/sales/sales/schedule/SalesDayBoard';
+import { Cartouche, PageHead, t } from '@ab/web-kit';
 import { SalesDayNav } from '@/features/sales/sales/schedule/SalesDayNav';
+import { ScheduleLessonItem } from '@/features/sales/sales/schedule/ScheduleLessonItem';
 import { TeacherSelect } from '@/features/sales/sales/teachers/TeacherSelect';
+import { CompactBoard } from '@/features/teaching/schedule';
 import type { SalesScheduleProps } from './SalesSchedule.types';
-import { SCHEDULE_TABS_ID } from './schedule-tabs';
 import { useSalesSchedule } from './use-sales-schedule';
 
 /** The academy's day by teacher, one status tab at a time (docs/66 UX-R2-64). */
@@ -23,29 +23,17 @@ export function SalesSchedule(props: SalesScheduleProps) {
           onChange={(id) => s.patch({ teacherId: id || undefined })}
         />
       </div>
-      <Tabs
-        label={t.sales.academySchedule.status.label}
+      <CompactBoard
+        query={s.day}
+        errorText={t.sales.loadFailed}
         tabs={s.tabs}
-        value={s.tab}
-        onChange={s.setTab}
-        idPrefix={SCHEDULE_TABS_ID}
-      />
-      <TabPanel idPrefix={SCHEDULE_TABS_ID} value={s.tab}>
-        <QueryState query={s.day} errorText={t.sales.loadFailed}>
-          {() =>
-            s.empty ? (
-              <EmptyState title={s.empty} />
-            ) : (
-              <div
-                className={s.day.isPlaceholderData ? 'opacity-60' : undefined}
-                aria-busy={s.day.isPlaceholderData || undefined}
-              >
-                <SalesDayBoard lessons={s.shown} now={s.now} />
-              </div>
-            )
-          }
-        </QueryState>
-      </TabPanel>
+        tab={s.tab}
+        onTab={s.setTab}
+        empty={s.empty}
+        lessons={s.shown}
+      >
+        {(lesson) => <ScheduleLessonItem lesson={lesson} now={s.now} />}
+      </CompactBoard>
     </>
   );
 }

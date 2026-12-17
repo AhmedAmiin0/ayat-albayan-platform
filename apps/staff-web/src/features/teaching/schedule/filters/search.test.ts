@@ -19,6 +19,21 @@ describe('parseScheduleSearch (/admin/schedule)', () => {
     expect(parseScheduleSearch({ view: 'month', day: '2026-10-05' })).toEqual({});
   });
 
+  it('keeps the day and the status tab of the compact view and drops the week there', () => {
+    expect(
+      parseScheduleSearch({ view: 'compact', day: '2026-10-05', week: '2026-10-03', tab: 'cancelled' }),
+    ).toEqual({ view: 'compact', day: '2026-10-05', tab: 'cancelled' });
+    expect(parseScheduleSearch({ view: 'compact', tab: 'all' })).toEqual({ view: 'compact' });
+    expect(parseScheduleSearch({ view: 'compact', tab: 'held' })).toEqual({ view: 'compact' });
+  });
+
+  it('keeps the status tab only in the compact view', () => {
+    expect(parseScheduleSearch({ view: 'day', tab: 'confirmed' })).toEqual({ view: 'day' });
+    expect(parseScheduleSearch({ week: '2026-10-10', tab: 'confirmed' })).toEqual({
+      week: '2026-10-10',
+    });
+  });
+
   it('drops unknown values and leaves defaults out', () => {
     expect(
       parseScheduleSearch({ week: '7/10/2026', program: 'math', gender: 'x', status: 'done', closed: 'no', teacher: '', teachers: [1, ''] }),

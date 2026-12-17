@@ -1,8 +1,9 @@
-import type { SalesScheduleLesson } from '@ab/shared';
+import type { LessonStatus } from '@ab/catalog';
 import { SCHEDULE_STATUSES, scheduleStatusCounts, type ScheduleStatus } from '@ab/schedule';
 import { t, type TabOption } from '@ab/web-kit';
 
-export const SCHEDULE_TABS_ID = 'sales-schedule-status';
+/** The compact day's tab strip; a page shows one. */
+export const SCHEDULE_TABS_ID = 'schedule-status';
 
 /** The pending tab reads "needs confirmation" only while it is required, else "upcoming". */
 const pendingWord = (required: boolean): string =>
@@ -10,7 +11,7 @@ const pendingWord = (required: boolean): string =>
 
 /** The counts come from the whole loaded day; none while it loads. */
 export function scheduleTabs(
-  lessons: readonly SalesScheduleLesson[] | undefined,
+  lessons: readonly { status: LessonStatus }[] | undefined,
   required: boolean,
 ): TabOption<ScheduleStatus>[] {
   const words = { ...t.sales.academySchedule.status, scheduled: pendingWord(required) };
@@ -22,13 +23,16 @@ export function scheduleTabs(
   }));
 }
 
-/** The day's own empty line, else the tab's, else null when there is a board to show. */
+/**
+ * The day's own empty line (one picked teacher: hers), else the tab's, else null when there is a
+ * board to show.
+ */
 export function emptyTitle(view: {
-  day: { lessons: readonly SalesScheduleLesson[] } | undefined;
+  day: readonly unknown[] | undefined;
   shown: number;
-  teacher: string | undefined;
+  oneTeacher: boolean;
 }): string | null {
   const s = t.sales.academySchedule;
-  if (view.day?.lessons.length === 0) return view.teacher ? s.emptyTeacher : s.empty;
+  if (view.day?.length === 0) return view.oneTeacher ? s.emptyTeacher : s.empty;
   return view.shown === 0 ? s.status.empty : null;
 }

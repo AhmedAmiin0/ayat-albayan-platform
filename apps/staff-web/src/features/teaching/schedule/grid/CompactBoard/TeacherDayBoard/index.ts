@@ -1,0 +1,1 @@
+export { TeacherDayBoard } from './TeacherDayBoard';

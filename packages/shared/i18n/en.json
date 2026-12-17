@@ -974,6 +974,7 @@
     "viewLabel": "View",
     "viewDay": "Day",
     "viewWeek": "Week",
+    "viewCompact": "Compact",
     "prevDay": "Previous day",
     "nextDay": "Next day",
     "free": "Free {from} – {to}",
