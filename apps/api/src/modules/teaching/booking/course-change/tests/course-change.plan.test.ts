@@ -94,8 +94,14 @@ describe('assertChange — the guard', () => {
   });
 });
 
+interface Rule {
+  starts_on: string;
+  byday: number[];
+  start_time_local: string;
+  teacher_id?: string;
+}
+
 describe('assertStart — a change may start on any day of its subscription', () => {
-  type Rule = { starts_on: string; byday: number[]; start_time_local: string; teacher_id?: string };
   const start = (rules: Rule[]) =>
     code(() =>
       assertStart(REQ, {
