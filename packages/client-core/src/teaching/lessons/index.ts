@@ -67,3 +67,18 @@ export {
   type MoveValue,
   type TeacherLessonProblem,
 } from './lesson-moves';
+export {
+  familyRequestsOf,
+  lastHeldOf,
+  lessonStarted,
+  materialLessons,
+  panelLessonsWindow,
+  pickedMaterial,
+  teacherPanelLessonsQueryOptions,
+  MATERIAL_LESSON_KINDS,
+  materialLessonKindSchema,
+  type MaterialLessonKind,
+  type FamilyRequest,
+  type MaterialLesson,
+  type PanelWindow,
+} from './teacher-panel';

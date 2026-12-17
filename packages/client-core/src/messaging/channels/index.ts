@@ -103,7 +103,11 @@ export {
   answeredRequestIds,
   cardBubbleActions,
   cardLines,
+  CHANNEL_CARD_ICONS,
   CHANNEL_CARD_SAMPLES,
+  CHANNEL_CARD_TONES,
+  channelCardIconSchema,
+  channelCardToneSchema,
 } from './channel-cards';
 export {
   type ChannelMediaAsk,

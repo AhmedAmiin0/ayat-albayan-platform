@@ -14,7 +14,7 @@ function requestActions(card: Of<'reschedule_request'>, ctx: CardActionContext) 
   if (!onAccept || !onDecline || ctx.answered.has(card.request_id)) return NONE;
   return {
     onAccept: () => onAccept(card),
-    onDecline: () => onDecline(card),
+    onDecline: (...note: [string?]) => onDecline(card, ...note),
     pending: pendingRequestId === card.request_id,
   };
 }
@@ -24,13 +24,18 @@ function inviteActions(card: Of<'meeting_invite'>, ctx: CardActionContext) {
   return open ? { onOpen: () => open(card) } : NONE;
 }
 
+function resourceActions(card: Of<'lesson_resource'>, ctx: CardActionContext) {
+  const open = ctx.actions?.onOpenResource;
+  return open ? { onOpen: () => open(card) } : NONE;
+}
+
 const ACTIONS: Strategy = {
   reschedule_request: requestActions,
   meeting_invite: inviteActions,
   reschedule_answer: none,
   lesson_started: none,
   lesson_ended: none,
-  lesson_resource: none,
+  lesson_resource: resourceActions,
 };
 
 const run = <T extends ChannelCardType>(type: T, card: Of<T>, ctx: CardActionContext) =>

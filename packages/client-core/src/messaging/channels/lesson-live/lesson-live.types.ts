@@ -26,7 +26,13 @@ export type CallButtonState =
   | { kind: 'loading' }
   | { kind: 'enabled'; lessonId: string; endsAt: string }
   | { kind: 'disabled'; reason: 'no_lesson' }
-  | { kind: 'disabled'; reason: 'before_window'; lessonId: string; startsAt: string; opensAt: string };
+  | {
+      kind: 'disabled';
+      reason: 'before_window';
+      lessonId: string;
+      startsAt: string;
+      opensAt: string;
+    };
 
 export interface CallButtonInput {
   /** The last read of the chat's lesson window (undefined while loading). */
@@ -61,6 +67,8 @@ export interface RunningLessonClock {
   inside: boolean;
   elapsedMin: number;
   endsAt: string;
+  /** Now is past ends_at: the room no longer takes a join, so the banner says time is up. */
+  over: boolean;
 }
 
 /** The call button's words (lessonLive.call of ar.json / en.json). */

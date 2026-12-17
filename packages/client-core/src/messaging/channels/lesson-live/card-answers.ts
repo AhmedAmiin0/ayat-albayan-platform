@@ -29,7 +29,8 @@ export function cardAnswerActions(m: {
   return {
     cards: {
       onAccept: (card) => m.accept.mutate({ requestId: card.request_id }),
-      onDecline: (card) => m.decline.mutate({ requestId: card.request_id }),
+      onDecline: (card, note) =>
+        m.decline.mutate({ requestId: card.request_id, ...(note ? { note } : {}) }),
       pendingRequestId: waiting,
     },
     problem: failed ? teacherLessonProblem(failed) : null,

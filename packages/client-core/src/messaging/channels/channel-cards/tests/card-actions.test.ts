@@ -15,6 +15,9 @@ const answer: ChannelCard = {
 };
 const invite: ChannelCard = { type: 'meeting_invite', meeting_id: LESSON, starts_at: null };
 const started: ChannelCard = { type: 'lesson_started', lesson_id: LESSON, ends_at: AT };
+const resource: ChannelCard = {
+  ...{ type: 'lesson_resource', resource_id: OTHER, lesson_id: LESSON, kind: 'file' },
+};
 const NONE = new Set<string>();
 
 describe('answeredRequestIds', () => {
@@ -38,6 +41,14 @@ describe('cardBubbleActions', () => {
     expect(onAccept).toHaveBeenCalledWith(request);
     expect(onDecline).toHaveBeenCalledWith(request);
     expect(got.pending).toBe(false);
+  });
+
+  it('a decline passes on the note typed for the family', () => {
+    const onDecline = vi.fn();
+    const actions = { onAccept: vi.fn(), onDecline };
+    cardBubbleActions(request, { actions, answered: NONE }).onDecline?.('ليس مناسبًا');
+    cardBubbleActions(request, { actions, answered: NONE }).onDecline?.();
+    expect(onDecline.mock.calls).toEqual([[request, 'ليس مناسبًا'], [request]]);
   });
 
   it('a request already answered in the thread offers no buttons', () => {
@@ -67,7 +78,15 @@ describe('cardBubbleActions', () => {
     expect(cardBubbleActions(invite, { actions: {}, answered: NONE })).toEqual({});
   });
 
-  it('notices (start, end, resource, answer) never carry actions', () => {
+  it('a resource opens only with onOpenResource, which gets the card', () => {
+    const onOpenResource = vi.fn();
+    cardBubbleActions(resource, { actions: { onOpenResource }, answered: NONE }).onOpen?.();
+    expect(onOpenResource).toHaveBeenCalledWith(resource);
+    const onOpen = vi.fn();
+    expect(cardBubbleActions(resource, { actions: { onOpen }, answered: NONE })).toEqual({});
+  });
+
+  it('notices (start, end, answer) never carry actions', () => {
     const actions = { onAccept: vi.fn(), onDecline: vi.fn(), onOpen: vi.fn() };
     for (const card of [started, answer]) {
       expect(cardBubbleActions(card, { actions, answered: NONE })).toEqual({});
