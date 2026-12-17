@@ -12,6 +12,12 @@ import {
 const save = () => screen.getByTestId('mushaf-save-marks');
 
 describe('the teacher panel', () => {
+  it('tells the teacher, while sharing, that the students see this page and follow it', async () => {
+    openStage({ me: LEAD });
+    await drawn();
+    expect(screen.getByTestId('mushaf-share-note').textContent).toBe(t.mushaf.share.note);
+  });
+
   it('lets the student point and shade, and makes the students follow her page', async () => {
     const { mushaf } = openStage({ me: LEAD });
     await drawn();

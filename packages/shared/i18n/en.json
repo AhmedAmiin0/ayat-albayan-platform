@@ -10527,7 +10527,8 @@
   "mushaf": {
     "share": {
       "start": "Share the mushaf",
-      "on": "Mushaf shared"
+      "on": "Mushaf shared",
+      "note": "Students now see this page in place of the video, and it turns with you when you turn the page."
     },
     "stage": "Shared mushaf page",
     "prev": "Previous page",

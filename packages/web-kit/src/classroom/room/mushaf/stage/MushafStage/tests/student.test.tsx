@@ -19,6 +19,7 @@ describe('the student on the shared page', () => {
     expect(word('1:1:1')).toHaveProperty('disabled', true);
     expect(screen.queryByTestId('mushaf-perm-student')).toBeNull();
     expect(screen.queryByTestId('mushaf-save-marks')).toBeNull();
+    expect(screen.queryByTestId('mushaf-share-note')).toBeNull();
   });
 
   it('once allowed: point and shade only, her own pointer named «أنتِ هنا»', async () => {
