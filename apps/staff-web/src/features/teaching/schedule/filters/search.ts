@@ -1,54 +1,60 @@
-import {
-  type Gender,
-  GENDERS,
-  LESSON_STATUSES,
-  type LessonStatus,
-  type Program,
-  PROGRAMS,
-} from '@ab/catalog';
+import { GENDERS, lessonStatusSchema, PROGRAMS } from '@ab/catalog';
+import { scheduleStatusSchema } from '@ab/schedule';
 import { weekStart } from '@ab/time';
-/** /admin/schedule URL state; defaults (this week, everyone, open lessons) stay out of the URL. */
-export type ScheduleSearch = {
-  /** The day board instead of the week grid. */
-  view?: 'day' | undefined;
-  /** Riyadh day of the day board, "YYYY-MM-DD"; none = today. */
-  day?: string | undefined;
-  /** Saturday of the Riyadh week shown. */
-  week?: string | undefined;
-  /** Picked teachers; none = everyone. `?teacher=<id>` (older links, journeys 1 and 4) reads as one. */
-  teachers?: string[] | undefined;
-  gender?: Gender | undefined;
-  program?: Program | undefined;
-  status?: LessonStatus | undefined;
-  closed?: true | undefined;
-};
+import { z } from 'zod';
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const isRealDay = (date: string) => !Number.isNaN(Date.parse(date));
+const date = z.string().regex(DATE).refine(isRealDay);
 
-const dateOf = (v: unknown): string | undefined =>
-  typeof v === 'string' && DATE.test(v) && !Number.isNaN(Date.parse(v)) ? v : undefined;
+/** The router JSON-encodes arrays; a typed URL may say `teachers=a,b`. Blank ids are dropped. */
+const teacherIds = z
+  .union([z.array(z.string().catch('')), z.string().transform((list) => list.split(','))])
+  .transform((list) => [...new Set(list.map((x) => x.trim()).filter((x) => x !== ''))])
+  .refine((list) => list.length > 0)
+  .optional()
+  .catch(undefined);
 
-/** The router JSON-encodes arrays; a typed URL may say `teachers=a,b`. */
-function idsOf(s: Record<string, unknown>): string[] | undefined {
-  const raw = s['teachers'] ?? s['teacher'];
-  const list = Array.isArray(raw) ? raw : typeof raw === 'string' ? raw.split(',') : [];
-  const ids = [...new Set(list.filter((x): x is string => typeof x === 'string' && x.trim() !== '').map((x) => x.trim()))];
-  return ids.length > 0 ? ids : undefined;
-}
+/** `Object.entries` types optional keys without `undefined`, yet a dropped value is undefined. */
+const isSet = (entry: readonly [string, unknown]) => entry[1] !== undefined;
 
-/** Route `validateSearch`: bad values are dropped, any week date snaps to its Saturday. */
-export function parseScheduleSearch(s: Record<string, unknown>): ScheduleSearch {
-  const out: ScheduleSearch = {};
-  if (s['view'] === 'day') {
-    out.view = 'day';
-    out.day = dateOf(s['day']);
-  }
-  const week = dateOf(s['week']);
-  if (week && out.view !== 'day') out.week = weekStart(week);
-  out.teachers = idsOf(s);
-  out.gender = GENDERS.find((g) => g === s['gender']);
-  out.program = PROGRAMS.find((p) => p === s['program']);
-  out.status = LESSON_STATUSES.find((x) => x === s['status']);
-  if (s['closed'] === true || s['closed'] === 'true') out.closed = true;
-  return Object.fromEntries(Object.entries(out).filter(([, v]) => v !== undefined));
+const closed = z.union([z.literal(true), z.literal('true')]).transform((): true => true);
+
+/** /admin/schedule URL state; defaults (this week, everyone, open lessons) stay out of the URL. */
+const searchSchema = z.object({
+  /** One day instead of the week grid: the day board or the compact day. */
+  view: z.enum(['day', 'compact']).optional().catch(undefined),
+  /** The day of a day view, "YYYY-MM-DD"; none = today. */
+  day: date.optional().catch(undefined),
+  /** Saturday of the week shown. */
+  week: date
+    .transform((d) => weekStart(d))
+    .optional()
+    .catch(undefined),
+  /** Picked teachers; none = everyone. */
+  teachers: teacherIds,
+  gender: z.enum(GENDERS).optional().catch(undefined),
+  program: z.enum(PROGRAMS).optional().catch(undefined),
+  status: lessonStatusSchema.optional().catch(undefined),
+  closed: closed.optional().catch(undefined),
+  /** The compact day's status tab; none = all. */
+  tab: scheduleStatusSchema.exclude(['all']).optional().catch(undefined),
+});
+export type ScheduleSearch = z.infer<typeof searchSchema>;
+
+/**
+ * Route `validateSearch`: bad values are dropped, any week date snaps to its Saturday. The old
+ * `?teacher=<id>` (journeys 1 and 4) reads as one picked teacher.
+ */
+export function parseScheduleSearch(raw: Record<string, unknown>): ScheduleSearch {
+  const s = searchSchema.parse(raw);
+  const dayView = s.view !== undefined;
+  const search: ScheduleSearch = {
+    ...s,
+    teachers: s.teachers ?? teacherIds.parse(raw.teacher),
+    day: dayView ? s.day : undefined,
+    week: dayView ? undefined : s.week,
+    tab: s.view === 'compact' ? s.tab : undefined,
+  };
+  return Object.fromEntries(Object.entries(search).filter(isSet));
 }

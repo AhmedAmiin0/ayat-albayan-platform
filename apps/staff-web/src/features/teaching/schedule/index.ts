@@ -32,6 +32,8 @@ export {
 } from './api';
 export { lessonKeys } from './lesson.keys';
 export { WeekGrid, type WeekGridProps } from './grid/WeekGrid';
+export { CompactBoard } from './grid/CompactBoard';
+export { emptyTitle, scheduleTabs } from './grid/status-tabs';
 export { CORRECT_BY_LABEL, type CorrectBy } from './correct/correct-by';
 export { CorrectLessonChoice } from './correct/CorrectLessonChoice';
 export { CorrectOutcome } from './correct/CorrectOutcome';

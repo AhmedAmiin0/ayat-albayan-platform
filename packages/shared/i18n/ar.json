@@ -974,6 +974,7 @@
     "viewLabel": "طريقة العرض",
     "viewDay": "يوم",
     "viewWeek": "أسبوع",
+    "viewCompact": "مختصر",
     "prevDay": "اليوم السابق",
     "nextDay": "اليوم التالي",
     "free": "متاح {from} – {to}",

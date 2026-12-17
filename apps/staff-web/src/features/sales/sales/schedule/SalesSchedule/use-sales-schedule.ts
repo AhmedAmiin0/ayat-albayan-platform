@@ -6,8 +6,8 @@ import { t, useNow, usePublicConfig } from '@ab/web-kit';
 import { usePermissions } from '@/features/people/auth';
 import { salesScheduleQuery, salesTeachersQuery } from '@/features/sales/sales/academy-api';
 import type { SalesScheduleSearch } from '@/features/sales/sales/schedule/schedule-search.schemas';
+import { emptyTitle, scheduleTabs } from '@/features/teaching/schedule';
 import type { SalesScheduleProps } from './SalesSchedule.types';
-import { emptyTitle, scheduleTabs } from './schedule-tabs';
 
 const LESSON_RIGHTS = ['lessons.confirm', 'lessons.reschedule', 'lessons.cancel'] as const;
 
@@ -34,7 +34,8 @@ export function useSalesSchedule({ search, onSearch }: SalesScheduleProps) {
   const day = useQuery(salesScheduleQuery({ date, teacherId: search.teacherId }));
   const teachers = useQuery(salesTeachersQuery);
   const tab: ScheduleStatus = search.tab ?? 'all';
-  const shown = byScheduleStatus(day.data?.lessons ?? [], tab);
+  const lessons = day.data?.lessons;
+  const shown = byScheduleStatus(lessons ?? [], tab);
   const patch = (next: SalesScheduleSearch) => onSearch(setOnly({ ...search, ...next }));
   return {
     now,
@@ -43,9 +44,13 @@ export function useSalesSchedule({ search, onSearch }: SalesScheduleProps) {
     day,
     teachers: teachers.data,
     tab,
-    tabs: scheduleTabs(day.data?.lessons, required),
+    tabs: scheduleTabs(lessons, required),
     shown,
-    empty: emptyTitle({ day: day.data, shown: shown.length, teacher: search.teacherId }),
+    empty: emptyTitle({
+      day: lessons,
+      shown: shown.length,
+      oneTeacher: search.teacherId !== undefined,
+    }),
     headLine: headLine(can),
     patch,
     setTab: (next: ScheduleStatus) => patch(tabSearch(next)),
