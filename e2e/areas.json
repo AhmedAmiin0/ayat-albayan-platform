@@ -266,7 +266,7 @@
         "teaching/mushaf-perf-load.spec.ts",
         "teaching/mushaf-perf-sync.spec.ts",
         "teaching/mushaf-perf.spec.ts",
-        "teaching/mushaf-permissions-guardian.spec.ts",
+        "teaching/mushaf-permissions-guardian.spec.ts", "teaching/mushaf-late-guardian.spec.ts",
         "teaching/mushaf-permissions.spec.ts",
         "teaching/mushaf-report.spec.ts",
         "teaching/mushaf-share.spec.ts",
