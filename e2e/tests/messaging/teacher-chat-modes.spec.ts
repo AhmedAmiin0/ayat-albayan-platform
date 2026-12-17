@@ -3,6 +3,7 @@ import { setSetting } from '../../support/core/messages';
 import { resetAbrar, seedFamily, withSql } from '../../support/core/schedule';
 import { stubInboundAnswerable } from '../../support/messaging/wa-lines';
 import { stubReset } from '../../support/core/wa-stub';
+import { openNav } from '../../support/core/nav';
 
 // docs/71 Part 2: the chat mode decides the teacher's tab; a teacher never sees a family number.
 
@@ -64,7 +65,10 @@ test.describe('teacher chat modes (docs/71 Part 2)', () => {
     await setSetting(MODE, 'app');
     const teacher = await asRole('teacher');
     await teacher.goto('/teacher');
-    const nav = teacher.getByRole('navigation', { name: ar.teacherNav.label });
+    const nav =
+      test.info().project.name === 'desktop'
+        ? teacher.getByRole('navigation', { name: ar.teacherNav.label })
+        : await openNav(teacher);
     await expect(nav.getByRole('link', { name: ar.teacherNav.messages })).toBeVisible();
     await expect(nav.getByRole('link', { name: ar.teacherNav.chats })).toHaveCount(0);
     await teacher.goto('/teacher/inbox');
