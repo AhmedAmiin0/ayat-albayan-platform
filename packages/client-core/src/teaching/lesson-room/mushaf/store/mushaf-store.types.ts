@@ -1,8 +1,26 @@
 import type { AyahKey, MarkKind, MushafMessage, WordKey } from '@ab/shared';
+import type { StateStorage } from 'zustand/middleware';
 import type { StoreApi } from 'zustand/vanilla';
 import type { MushafSender, MushafState } from '../model';
 
 export type MushafSink = (msg: MushafMessage) => void;
+
+/** A key-value storage, sync (localStorage on the web) or async (the phone's storage). */
+export type MushafStorage = StateStorage;
+
+/** Where a leader keeps the room's page across a reload: one key per room. */
+export interface MushafSaved {
+  key: string;
+  storage: MushafStorage;
+}
+
+/** The store's state with its saving, when there is one. */
+export interface SavedPage {
+  state: StoreApi<MushafState>;
+  /** Runs `run` once the saved page is read (at once when nothing is saved); returns the cancel. */
+  whenReady(run: () => void): () => void;
+  forget(): void;
+}
 
 /**
  * One room's shared page for one viewer. An action applies locally first (only what this
@@ -32,6 +50,12 @@ export interface MushafStore {
   browse(page: number): void;
   /** Local only: back to the leader's page. */
   rejoinTeacher(): void;
+  /** Local only: someone left the room, their pointer goes. */
+  forget(identity: string): void;
+  /** Runs `run` once a saved page is read (at once without one); returns the cancel. */
+  whenReady(run: () => void): () => void;
+  /** Drops the saved page (the room ended). */
+  forgetSaved(): void;
   /** A message another participant sent (the sync engine calls it). */
   receive(msg: MushafMessage, from: MushafSender): void;
   /** What this viewer sends; returns the unsubscribe. */

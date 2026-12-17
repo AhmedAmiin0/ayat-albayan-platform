@@ -1,6 +1,6 @@
 import { MUSHAF_TOPIC } from '@ab/shared';
 import { describe, expect, it, vi } from 'vitest';
-import type { DataPacketIn } from '@ab/web-kit/classroom/room/components/room-types';
+import type { DataPacketIn, RoomPresence } from '@ab/web-kit/classroom/room/components/room-types';
 import { livekitMushafPort } from '@ab/web-kit/classroom/room/mushaf/livekit-mushaf.adapter';
 
 const TEACHER = { identity: 't-1', role: 'teacher' as const };
@@ -14,7 +14,14 @@ function fakeRoom() {
     return () => void listeners.delete(listener);
   };
   const emit = (packet: DataPacketIn) => listeners.forEach((l) => l(packet));
-  return { room: { sendData, onData }, sendData, emit };
+  const watchers = new Set<(e: RoomPresence) => void>();
+  const onPresence = (l: (e: RoomPresence) => void) => {
+    watchers.add(l);
+    return () => void watchers.delete(l);
+  };
+  const participants = () => [TEACHER];
+  const arrive = (e: RoomPresence) => watchers.forEach((l) => l(e));
+  return { room: { sendData, onData, participants, onPresence }, sendData, emit, arrive };
 }
 
 describe('livekit mushaf adapter', () => {
@@ -45,5 +52,18 @@ describe('livekit mushaf adapter', () => {
     off();
     emit({ bytes: bytes({ t: 'goto', p: 4 }), topic: MUSHAF_TOPIC, from: TEACHER });
     expect(heard).toHaveBeenCalledOnce();
+  });
+
+  it('tells who is here, then who joins and leaves', () => {
+    const { room, arrive } = fakeRoom();
+    const seen = vi.fn();
+    const off = livekitMushafPort(room).presence(seen);
+    arrive({ t: 'joined', who: { identity: 'g-1', role: 'guardian' } });
+    off();
+    arrive({ t: 'left', who: { identity: 'g-1', role: 'guardian' } });
+    expect(seen.mock.calls.map(([e]) => [e.t, e.who.identity])).toEqual([
+      ['here', 't-1'],
+      ['joined', 'g-1'],
+    ]);
   });
 });

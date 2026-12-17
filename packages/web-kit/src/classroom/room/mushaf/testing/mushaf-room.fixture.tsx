@@ -1,4 +1,4 @@
-import { decodeMushaf, encodeMushaf } from '@ab/client-core';
+import { decodeMushaf, encodeMushaf, type MushafStorage } from '@ab/client-core';
 import type { JoinRole } from '@ab/schedule';
 import { MUSHAF_TOPIC, type MushafMessage } from '@ab/shared';
 import { ClassroomRoom } from '@ab/web-kit/classroom/room/components/ClassroomRoom';
@@ -18,10 +18,22 @@ export interface MushafRoomInput {
   meet?: boolean;
 }
 
+/** A storage in memory, so no test reads a page another test saved. */
+export function memoryStorage(): MushafStorage & { items: Map<string, string> } {
+  const items = new Map<string, string>();
+  return {
+    items,
+    getItem: (key) => items.get(key) ?? null,
+    setItem: (key, value) => void items.set(key, value),
+    removeItem: (key) => void items.delete(key),
+  };
+}
+
 /** The viewer in a connected room, its LiveKit identity `me-1`. */
 export function openMushafRoom({ role, mushaf, meet }: MushafRoomInput) {
   const client = fakeClient({ tiles: [tile({ key: 'me-1', isLocal: true, role })] });
-  const options = { enabled: true, files: fakeFiles(), font: fakeFont(), ...mushaf };
+  const storage = memoryStorage();
+  const options = { enabled: true, files: fakeFiles(), font: fakeFont(), storage, ...mushaf };
   const join = { url: 'wss://lk.test', token: 'tok', room: 'lesson-L1', role, meet };
   const view = renderWithClient(
     <ClassroomRoom join={join} make={() => client} mushaf={options} />,

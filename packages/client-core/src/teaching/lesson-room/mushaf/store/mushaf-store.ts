@@ -5,11 +5,12 @@ import {
   type MushafMessage,
   type WordKey,
 } from '@ab/shared';
-import { createStore, type StoreApi } from 'zustand/vanilla';
-import { clampPage, initialMushafState, isLeader, reduce, viewPage } from '../model';
+import type { StoreApi } from 'zustand/vanilla';
+import { clampPage, dropPointer, isLeader, reduce, viewPage } from '../model';
 import type { MushafSender, MushafState } from '../model';
 import { browseTo, rejoin } from './mushaf-local';
-import type { MushafSink, MushafStore } from './mushaf-store.types';
+import { pageState } from './mushaf-saved';
+import type { MushafSaved, MushafSink, MushafStore } from './mushaf-store.types';
 
 interface Core {
   me: MushafSender;
@@ -17,13 +18,23 @@ interface Core {
   act: (msg: MushafMessage) => void;
 }
 
+const isClear = (msg: MushafMessage): boolean =>
+  msg.t === 'unmark' || (msg.t === 'shade' && !msg.on);
+
+/**
+ * A leader's clear goes out even when its own page has nothing to clear: a student may still
+ * show a mark the leader's page lost (a reload, a missed message).
+ */
+const clearsForAll = (me: MushafSender, msg: MushafMessage): boolean =>
+  isLeader(me.role) && isClear(msg);
+
 function wire(me: MushafSender, state: StoreApi<MushafState>, sinks: Set<MushafSink>): Core {
   // Own actions pass the same permission check as a receiver's, so what is refused here would
   // be dropped by every receiver too: it is neither applied nor sent.
   const act = (msg: MushafMessage) => {
     const before = state.getState();
     const after = reduce(before, { msg, from: me });
-    if (after === before) return;
+    if (after === before && !clearsForAll(me, msg)) return;
     state.setState(after);
     sinks.forEach((sink) => sink(msg));
   };
@@ -61,9 +72,13 @@ function teachingActions({ act }: Core) {
   };
 }
 
-/** One store per room instance and viewer; `page` is where a leader starts. */
-export function createMushafStore(me: MushafSender, page = 1): MushafStore {
-  const state = createStore<MushafState>()(() => initialMushafState(page));
+/**
+ * One store per room instance and viewer; `page` is where a leader starts, `saved` keeps a
+ * leader's page across a reload.
+ */
+export function createMushafStore(me: MushafSender, page = 1, saved?: MushafSaved): MushafStore {
+  const kept = pageState(me, page, saved);
+  const { state } = kept;
   const sinks = new Set<MushafSink>();
   const core = wire(me, state, sinks);
   return {
@@ -72,6 +87,9 @@ export function createMushafStore(me: MushafSender, page = 1): MushafStore {
     ...pageActions(core),
     ...teachingActions(core),
     receive: (msg, from) => state.setState((s) => reduce(s, { msg, from })),
+    forget: (identity) => state.setState((s) => dropPointer(s, identity)),
+    whenReady: (run) => kept.whenReady(run),
+    forgetSaved: () => kept.forget(),
     onSend: (sink) => {
       sinks.add(sink);
       return () => void sinks.delete(sink);

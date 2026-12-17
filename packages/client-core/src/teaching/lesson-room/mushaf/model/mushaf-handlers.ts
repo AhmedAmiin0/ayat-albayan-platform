@@ -1,7 +1,7 @@
 import type { MushafMessageOf, WordKey } from '@ab/shared';
 import { isLeader } from './mushaf-permissions';
 import { withLeader } from './mushaf-state';
-import type { MushafSender, MushafState } from './mushaf.types';
+import type { MushafPointer, MushafSender, MushafState } from './mushaf.types';
 
 /** A copy of `record` without `key`, or the same record when it has no such key. */
 function without<V>(
@@ -32,8 +32,22 @@ export function follow(state: MushafState, msg: MushafMessageOf<'follow'>): Mush
   return { ...state, follow: msg.on, local };
 }
 
+const isLeadPointer = ([, p]: [string, MushafPointer]): boolean => p.lead;
+
+/**
+ * Without permission no student points, so their pointers go; their shading stays, because it
+ * is page shading the teacher sees and can erase like their own.
+ */
+export function studentPointersOff(state: MushafState): MushafState {
+  const kept = Object.entries(state.pointers).filter(isLeadPointer);
+  const same = kept.length === Object.keys(state.pointers).length;
+  return same ? state : { ...state, pointers: Object.fromEntries(kept) };
+}
+
 export function perm(state: MushafState, msg: MushafMessageOf<'perm'>): MushafState {
-  return state.studentPerm === msg.student ? state : { ...state, studentPerm: msg.student };
+  if (state.studentPerm === msg.student) return state;
+  const next = { ...state, studentPerm: msg.student };
+  return msg.student ? next : studentPointersOff(next);
 }
 
 export function mark(state: MushafState, msg: MushafMessageOf<'mark'>): MushafState {
@@ -55,8 +69,9 @@ export function shade(state: MushafState, msg: MushafMessageOf<'shade'>): Mushaf
   return { ...state, shades };
 }
 
-function clearPointer(state: MushafState, from: MushafSender): MushafState {
-  const pointers = without(state.pointers, from.identity);
+/** Someone's pointer gone (they cleared it or left the room); the same state when they had none. */
+export function dropPointer(state: MushafState, identity: string): MushafState {
+  const pointers = without(state.pointers, identity);
   return pointers === state.pointers ? state : { ...state, pointers };
 }
 
@@ -75,5 +90,5 @@ export function point(
   msg: MushafMessageOf<'point'>,
   from: MushafSender,
 ): MushafState {
-  return msg.w === null ? clearPointer(state, from) : setPointer(state, { w: msg.w, from });
+  return msg.w === null ? dropPointer(state, from.identity) : setPointer(state, { w: msg.w, from });
 }

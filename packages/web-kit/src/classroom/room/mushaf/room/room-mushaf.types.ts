@@ -1,4 +1,10 @@
-import type { MarkedWord, MushafFilesPort, MushafFontPort, MushafStore } from '@ab/client-core';
+import type {
+  MarkedWord,
+  MushafFilesPort,
+  MushafFontPort,
+  MushafStorage,
+  MushafStore,
+} from '@ab/client-core';
 import type { RoomJoinResult } from '@ab/schedule';
 import type { RoomController } from '@ab/web-kit/classroom/room/livekit/use-room';
 
@@ -14,6 +20,8 @@ export interface MushafRoomOptions {
   /** Test seams: the page files and the font (the web host's by default). */
   files?: MushafFilesPort | undefined;
   font?: MushafFontPort | undefined;
+  /** Where a leader keeps the page across a reload (this browser's localStorage by default). */
+  storage?: MushafStorage | undefined;
 }
 
 /** The room's shared page for this viewer. */
@@ -30,6 +38,6 @@ export interface RoomMushaf {
 
 export interface RoomMushafInput {
   room: RoomController;
-  join: Pick<RoomJoinResult, 'role' | 'meet'>;
+  join: Pick<RoomJoinResult, 'role' | 'meet' | 'room'>;
   options: MushafRoomOptions;
 }

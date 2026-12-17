@@ -1,5 +1,5 @@
 import { vi } from 'vitest';
-import { EMPTY_SNAPSHOT, type DataPacketIn, type MediaFailure, type ModeratedEvent, type RoomClient, type RoomSnapshot, type TileView } from '@ab/web-kit/classroom/room/components/room-types';
+import { EMPTY_SNAPSHOT, type DataPacketIn, type MediaFailure, type ModeratedEvent, type RoomClient, type RoomPresence, type RoomSender, type RoomSnapshot, type TileView } from '@ab/web-kit/classroom/room/components/room-types';
 
 // Test data only: a RoomClient whose state the test drives (livekit-client does not run in jsdom).
 
@@ -18,10 +18,33 @@ export const tile = (o: Partial<TileView> & { key: string }): TileView => ({
   ...o,
 });
 
+const ROSTER: Record<RoomPresence['t'], (present: Map<string, RoomSender>, who: RoomSender) => void> = {
+  joined: (present, who) => void present.set(who.identity, who),
+  left: (present, who) => void present.delete(who.identity),
+};
+
+function fakePresence(): Pick<FakeClient, 'presence' | 'participants' | 'onPresence'> {
+  const watchers = new Set<(e: RoomPresence) => void>();
+  const present = new Map<string, RoomSender>();
+  return {
+    presence: (e) => {
+      ROSTER[e.t](present, e.who);
+      watchers.forEach((l) => l(e));
+    },
+    participants: () => [...present.values()],
+    onPresence(l) {
+      watchers.add(l);
+      return () => void watchers.delete(l);
+    },
+  };
+}
+
 export interface FakeClient extends RoomClient {
   push: (patch: Partial<RoomSnapshot>) => void;
   /** Delivers a data packet as if another participant sent it. */
   receive: (packet: DataPacketIn) => void;
+  /** Another participant connects (`joined`) or disconnects (`left`). */
+  presence: (e: RoomPresence) => void;
   /** As if a staff member muted my microphone or camera. */
   moderate: (e: ModeratedEvent) => void;
   sendData: ReturnType<typeof vi.fn<RoomClient['sendData']>>;
@@ -44,6 +67,7 @@ export function fakeClient(
   const data = new Set<(p: DataPacketIn) => void>();
   const moderated = new Set<(e: ModeratedEvent) => void>();
   const client: FakeClient = {
+    ...fakePresence(),
     push(patch) {
       snap = { ...snap, ...patch };
       listeners.forEach((l) => l(snap));

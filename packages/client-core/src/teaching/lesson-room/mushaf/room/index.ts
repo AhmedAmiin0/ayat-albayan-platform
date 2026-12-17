@@ -6,6 +6,9 @@ export { useMushafSync } from './use-mushaf-sync';
 export type {
   MemoryMushafRoom,
   MemoryRoomStats,
+  MemorySent,
+  MushafPresence,
+  PresenceListener,
   MushafListener,
   MushafPacket,
   MushafRoomPort,

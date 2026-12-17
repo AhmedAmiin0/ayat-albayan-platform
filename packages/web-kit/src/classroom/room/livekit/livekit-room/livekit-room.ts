@@ -2,6 +2,7 @@ import { DisconnectReason, Room, RoomEvent, type Participant, type Track } from 
 import { boardSharer } from '@ab/web-kit/classroom/room/livekit/livekit-board-share';
 import { listenData, sendData } from '@ab/web-kit/classroom/room/livekit/livekit-data';
 import { watchModeration } from '@ab/web-kit/classroom/room/livekit/livekit-moderated';
+import { listenPresence, presentIn } from '@ab/web-kit/classroom/room/livekit/livekit-presence';
 import { attachTrack } from '@ab/web-kit/classroom/room/livekit/media-attach';
 import { BOTH_ON, EMPTY_SNAPSHOT, type MediaFailure, type RoomClient, type RoomSnapshot, type RoomStatus } from '@ab/web-kit/classroom/room/components/room-types';
 import { stopRevokedShare } from '@ab/web-kit/classroom/share/stop-revoked';
@@ -122,6 +123,8 @@ export function createLivekitRoom(): RoomClient {
     },
     sendData: (bytes, opts) => sendData(room, bytes, opts),
     onData: (listener) => listenData(room, listener),
+    participants: () => presentIn(room),
+    onPresence: (listener) => listenPresence(room, listener),
     startAudio: async () => {
       await room.startAudio();
       emit();

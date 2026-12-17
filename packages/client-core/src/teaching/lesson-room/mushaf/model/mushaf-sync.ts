@@ -6,6 +6,7 @@ import {
   type MushafMessageOf,
   type WordKey,
 } from '@ab/shared';
+import { studentPointersOff } from './mushaf-handlers';
 import { withLeader } from './mushaf-state';
 import type { MushafLocal, MushafState } from './mushaf.types';
 
@@ -25,6 +26,10 @@ const FIELDS = ['open', 'page', 'follow', 'studentPerm', 'marks', 'shades'] as c
 const sameLocal = (a: MushafLocal, b: MushafLocal): boolean =>
   a.browsing === b.browsing && a.browsePage === b.browsePage;
 
+/** A sync that turns student permission off takes the students' pointers with it. */
+const withoutStudentsIfOff = (state: MushafState): MushafState =>
+  state.studentPerm ? state : studentPointersOff(state);
+
 /**
  * One chunk of a leader's answer: the first replaces the marks and shades, later ones add to
  * them; the flags come with every chunk.
@@ -42,8 +47,9 @@ export function mergeSync(state: MushafState, msg: Sync): MushafState {
   const local = msg.f ? withLeader(msg.p) : state.local;
   const next = { open: msg.on, page: msg.p, follow: msg.f, studentPerm: msg.st, marks, shades };
   const same = FIELDS.every((k) => next[k] === state[k]) && sameLocal(local, state.local);
-  return same ? state : { ...state, ...next, local };
+  return withoutStudentsIfOff(same ? state : { ...state, ...next, local });
 }
+
 
 interface Chunk {
   m: [WordKey, MarkKind][];
