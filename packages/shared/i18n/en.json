@@ -10597,6 +10597,7 @@
     "report": {
       "title": "Words the teacher marked in the lesson",
       "line": "Surah {surah} · verse {ayah} · word \"{text}\" · {kind}",
+      "lineAyah": "Surah {surah} · verse {ayah} · {kind}",
       "kinds": {
         "mistake": "Memorization mistake",
         "tajweed": "Tajweed note",
@@ -10604,7 +10605,8 @@
       },
       "hint": "Marked on the shared Quran page. Remove any you do not want to send in this report.",
       "remove": "Remove «{text}» from the report",
-      "ayah": "Surah {surah} · verse {ayah}"
+      "ayah": "Surah {surah} · verse {ayah}",
+      "wordN": "Word {n}"
     }
   },
   "appLinks": {

@@ -25,7 +25,7 @@ describe('mushaf sync: late joiners', () => {
     teacher.setFollow(true);
     teacher.setStudentPerm(true);
     Array.from({ length: 200 }, (_, i) =>
-      teacher.mark(`2:${(i % 100) + 1}:${Math.floor(i / 100) + 1}`, MARK_KINDS[i % 3] ?? 'note'),
+      teacher.mark(`2:${(i % 100) + 2}:${Math.floor(i / 100) + 1}`, MARK_KINDS[i % 3] ?? 'note'),
     );
     teacher.shade('2:255', true);
     const before = room.stats().packets;
@@ -45,9 +45,9 @@ describe('mushaf sync: late joiners', () => {
     const teacher = join(TEACHER);
     const student = join(STUDENT);
     teacher.mark('2:1:1', 'note');
-    student.receive({ t: 'mark', w: '2:1:2', k: 'note' }, TEACHER);
+    student.receive({ t: 'mark', w: '2:2:2', k: 'note' }, TEACHER);
     const guardian = join(GUARDIAN);
     expect(snapshot(guardian).marks).toEqual({ '2:1:1': 'note' });
-    expect(snapshot(student).marks).toEqual({ '2:1:1': 'note', '2:1:2': 'note' });
+    expect(snapshot(student).marks).toEqual({ '2:1:1': 'note', '2:2:2': 'note' });
   });
 });

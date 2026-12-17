@@ -40,12 +40,14 @@ const textOn = (pages: readonly MushafPage[], word: string): string | undefined 
   return block?.t === 'ayah' ? block.w[n - 1] : undefined;
 };
 
-/** Each mark with its word's text from the loaded pages; a word not found keeps its key. */
+const markWithText = (m: WordMarkInput, text: string | undefined): ReportWordMark =>
+  text === undefined ? { word: m.word, kind: m.kind } : { word: m.word, kind: m.kind, text };
+
+/** Each mark with its word's text from the loaded pages; a word not found has no text. */
 export const withText = (
   marks: readonly WordMarkInput[],
   pages: readonly MushafPage[],
-): ReportWordMark[] =>
-  marks.map((m) => ({ word: m.word, kind: m.kind, text: textOn(pages, m.word) ?? m.word }));
+): ReportWordMark[] => marks.map((m) => markWithText(m, textOn(pages, m.word)));
 
 const ayahOf = (m: ReportWordMark): string => m.word.slice(0, m.word.lastIndexOf(':'));
 

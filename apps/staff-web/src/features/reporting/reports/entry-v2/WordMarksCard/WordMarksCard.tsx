@@ -5,7 +5,7 @@ import { wordMarksCardView } from './word-marks-card.helpers';
 
 /** The shared page's marks, each removable before sending. */
 export function WordMarksCard(props: WordMarksCardProps) {
-  const { groups, kindOf, removeLabel, remove } = wordMarksCardView(props);
+  const { groups, kindOf, textOf, removeLabel, remove } = wordMarksCardView(props);
   if (groups.length === 0) return null;
   return (
     <section aria-label={t.mushaf.report.title} className={CARD}>
@@ -17,9 +17,9 @@ export function WordMarksCard(props: WordMarksCardProps) {
           <ul className="grid gap-1">
             {g.marks.map((m) => (
               <li key={`${m.word}|${m.kind}`} className="flex items-center gap-2">
-                <span lang="ar" className="text-body font-semibold">{m.text}</span>
+                <span lang="ar" className="text-body font-semibold">{textOf(m)}</span>
                 <span className="text-sm text-ink-3">{kindOf(m.kind)}</span>
-                <IconButton label={removeLabel(m.text)} className="ms-auto" onClick={() => remove(m)}>
+                <IconButton label={removeLabel(m)} className="ms-auto" onClick={() => remove(m)}>
                   <Icon name="x" />
                 </IconButton>
               </li>

@@ -22,6 +22,7 @@ const MARKS = {
   marks: [
     { word: '1:2:2', kind: 'tajweed', student_id: STUDENT },
     { word: '1:2:1', kind: 'mistake', student_id: STUDENT },
+    { word: '2:1:1', kind: 'note', student_id: STUDENT },
   ],
 };
 
@@ -45,6 +46,13 @@ describe('WordMarksCard (docs/73): the saved marks in the report form', () => {
     expect(within(card).getByText('سورة الفاتحة · الآية 2')).toBeTruthy();
     expect(within(card).getByText('ٱلْحَمْدُ')).toBeTruthy();
     expect(within(card).getByText(r.kinds.tajweed)).toBeTruthy();
+  });
+
+  it('names a word whose page was not read by its place, never by its key', async () => {
+    await openWithMarks();
+    const card = await screen.findByRole('region', { name: r.title });
+    expect(within(card).getByText(r.wordN.replace('{n}', '1'))).toBeTruthy();
+    expect(within(card).queryByText('2:1:1')).toBeNull();
   });
 
   it('removes one mark from this report only, keeping the others', async () => {

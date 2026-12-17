@@ -12,7 +12,7 @@ function busy(n: number): MushafState {
   let builder = aMushafState().opened(40).following().studentsAllowed();
   for (let i = 0; i < n; i++) {
     builder = builder.marked(
-      `2:${(i % 280) + 1}:${Math.floor(i / 280) + 1}`,
+      `2:${(i % 280) + 2}:${Math.floor(i / 280) + 1}`,
       MARK_KINDS[i % 3] ?? 'note',
     );
   }

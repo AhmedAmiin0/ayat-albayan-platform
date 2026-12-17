@@ -5,15 +5,16 @@ import type { FamilyModel } from './family-model';
 const r = AR.mushaf.report;
 const INDIC = new Intl.NumberFormat('ar-EG', { useGrouping: false });
 
+/** Older reports kept the key as the text when the page was not read; neither is a word. */
+const wordTextOf = (mark: ReportWordMark): string | undefined =>
+  mark.text === mark.word ? undefined : mark.text;
+
 function markLine(mark: ReportWordMark): string {
   const [surah, ayah] = wordParts(mark.word);
-  const text = fill(r.line, {
-    surah: surahName(surah),
-    ayah: INDIC.format(ayah),
-    text: mark.text,
-    kind: r.kinds[mark.kind],
-  });
-  return `<p class="muted">${esc(text)}</p>`;
+  const text = wordTextOf(mark);
+  const slots = { surah: surahName(surah), ayah: INDIC.format(ayah), kind: r.kinds[mark.kind] };
+  const line = text === undefined ? fill(r.lineAyah, slots) : fill(r.line, { ...slots, text });
+  return `<p class="muted">${esc(line)}</p>`;
 }
 
 /** docs/73: the shared Quran page's marks the teacher kept, in mushaf order. */

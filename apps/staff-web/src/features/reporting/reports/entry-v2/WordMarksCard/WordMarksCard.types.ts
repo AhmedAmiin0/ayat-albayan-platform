@@ -1,4 +1,5 @@
 import type { AyahMarks, MarkRef } from '@ab/client-core';
+import type { ReportWordMark } from '@ab/shared';
 import type { ReportEntryV2State } from '@/features/reporting/reports/entry-v2/use-report-entry-v2';
 
 export interface WordMarksCardProps {
@@ -13,6 +14,7 @@ export interface AyahGroupView extends AyahMarks {
 export interface WordMarksCardView {
   groups: AyahGroupView[];
   kindOf: (kind: MarkRef['kind']) => string;
-  removeLabel: (text: string) => string;
+  textOf: (mark: ReportWordMark) => string;
+  removeLabel: (mark: ReportWordMark) => string;
   remove: (ref: MarkRef) => void;
 }

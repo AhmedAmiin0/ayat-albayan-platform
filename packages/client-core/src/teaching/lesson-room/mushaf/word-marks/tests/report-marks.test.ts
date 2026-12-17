@@ -35,11 +35,11 @@ describe('the report form’s marks (docs/73)', () => {
     ]);
   });
 
-  it('reads each word’s text from its page; a word not on a loaded page keeps its key', () => {
+  it('reads each word’s text from its page; a word not on a loaded page has no text', () => {
     const marks = [stored('2:255:2', 'mistake'), stored('3:1:1', 'note')];
     expect(withText(marks, [PAGE_42])).toEqual([
       { word: '2:255:2', kind: 'mistake', text: 'لَآ' },
-      { word: '3:1:1', kind: 'note', text: '3:1:1' },
+      { word: '3:1:1', kind: 'note' },
     ]);
   });
 

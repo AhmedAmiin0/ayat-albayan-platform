@@ -16,6 +16,19 @@ describe('the kept word marks in the v2 family PDF (docs/73)', () => {
     expect(html).toContain('سورة البقرة · الآية ٢٥٥ · كلمة &quot;لَا&quot; · خطأ في الحفظ');
   });
 
+  it('a mark with no word text, or only its key, prints surah and verse, never the raw key', () => {
+    const html = marksHtml(
+      withMarks([
+        { word: '2:255:3', kind: 'mistake' },
+        { word: '2:255:4', kind: 'note', text: '2:255:4' },
+      ]),
+    );
+    expect(html).toContain('سورة البقرة · الآية ٢٥٥ · خطأ في الحفظ');
+    expect(html).toContain('سورة البقرة · الآية ٢٥٥ · تنبيه');
+    expect(html).not.toContain('2:255');
+    expect(html).not.toContain('كلمة');
+  });
+
   it('orders the marks as the mushaf does, whatever order they were kept in', () => {
     const html = marksHtml(
       withMarks([
