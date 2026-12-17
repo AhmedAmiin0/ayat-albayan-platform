@@ -21,11 +21,22 @@ export function RunningLessonBannerShowcase() {
   return (
     <View style={{ gap: space[2], padding: space[4], backgroundColor: color.margin }}>
       <RunningLessonBanner lesson={LESSON} at={AT} tz="Asia/Riyadh" onJoin={noop} />
-      <RunningLessonBanner lesson={{ ...LESSON, inside: true }} at={AT} tz="Africa/Cairo" onJoin={noop} />
+      <RunningLessonBanner
+        lesson={{ ...LESSON, inside: true }}
+        at={AT}
+        tz="Africa/Cairo"
+        onJoin={noop}
+      />
       <RunningLessonBanner lesson={LESSON} at={AT} tz="Asia/Riyadh" name="سهيلة" onJoin={noop} />
       <RunningLessonBanner lesson={LESSON} at={AT} tz="Asia/Riyadh" onJoin={noop} busy />
       <View testID="showcase-ltr" style={{ direction: 'ltr' }}>
-        <RunningLessonBanner lesson={LESSON} at={AT} tz="Asia/Riyadh" name="Suhaila" onJoin={noop} />
+        <RunningLessonBanner
+          lesson={LESSON}
+          at={AT}
+          tz="Asia/Riyadh"
+          name="Suhaila"
+          onJoin={noop}
+        />
       </View>
     </View>
   );

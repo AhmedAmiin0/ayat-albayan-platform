@@ -7,7 +7,10 @@ describe('teacherLessonProblem', () => {
     ['conflict', new ApiError(409, { code: 'conflict', conflicts: [] })],
     ['lesson_started', new ApiError(409, { code: 'lesson_started' })],
     ['date_in_past', new ApiError(400, { code: 'date_in_past' })],
-    ['date_in_past', new ApiError(400, { code: 'validation_failed', issues: [{ message: 'date_in_past' }] })],
+    [
+      'date_in_past',
+      new ApiError(400, { code: 'validation_failed', issues: [{ message: 'date_in_past' }] }),
+    ],
     ['proposal_decided', new ApiError(409, { code: 'proposal_decided' })],
     ['outside_lesson_window', new ApiError(403, { code: 'outside_lesson_window' })],
   ])('reads %s from the API answer', (problem, error) => {
