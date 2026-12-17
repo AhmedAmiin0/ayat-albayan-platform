@@ -23,7 +23,7 @@ Owner 12-16 chose «Meet + Report buttons». WhatsApp allows two link buttons, s
 - Part 1: `20261217000100` – `20261217000199`
 - Part 2: `20261217000200` – `20261217000299`
 - Part 3: `20261217000300` – `20261217000399` (none expected)
-- Part 4: `20261217000400` – `20261217000499`
+- Part 4: `20261217000600` – `20261217000699`
 
 ## Part 1 · Reusable Meta (Facebook) settings for numbers — branch `feat/wa-meta-apps`
 

@@ -4,11 +4,11 @@ import { PRICE_TABLE_V1, priceTableSchema } from '@ab/money';
 import { describe, expect, it } from 'vitest';
 import { MIGRATIONS_DIR } from '@/common/db/repo-paths.test-util';
 
-const raw = readFileSync(join(MIGRATIONS_DIR, '20261217000400_price_lists.sql'), 'utf8');
+const raw = readFileSync(join(MIGRATIONS_DIR, '20261217000600_price_lists.sql'), 'utf8');
 const sql = raw.replace(/--.*$/gm, '');
 const seed = /insert into public\.price_lists \(version, data, note\)\s+values \(1, '([^']+)'::jsonb/;
 
-describe('migration 20261217000400 price_lists', () => {
+describe('migration 20261217000600 price_lists', () => {
   it('seeds v1 with exactly PRICE_TABLE_V1 (catalog.ts before versions)', () => {
     const json = seed.exec(sql)?.[1] ?? '';
     const data = priceTableSchema.parse(JSON.parse(json));

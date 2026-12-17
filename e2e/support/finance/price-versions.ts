@@ -42,7 +42,7 @@ export async function restoreFirstPrices(page: Page): Promise<void> {
 }
 
 /**
- * resetDb's wipe: price_lists refuses every change (20261217000400), so its triggers are off only
+ * resetDb's wipe: price_lists refuses every change (20261217000600), so its triggers are off only
  * for the truncate and version 1, seeded by that migration, is put back; later versions are gone.
  */
 export async function truncateKeepingFirstPrices(
