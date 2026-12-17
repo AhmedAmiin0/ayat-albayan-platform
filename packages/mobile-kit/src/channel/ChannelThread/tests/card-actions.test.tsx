@@ -1,16 +1,15 @@
 import type { ChannelCard } from '@ab/shared';
 import { fireEvent, screen } from '@testing-library/react-native';
-import { t } from '../lib/i18n/i18n';
-import { freshQueryClient, renderWithQuery } from '../testing/query';
-import { ChannelScreen } from './ChannelScreen';
-import { channelMessage, channelPage } from './testing/channel-fixtures';
+import { t } from '../../../lib/i18n/i18n';
+import { freshQueryClient, renderWithQuery } from '../../../testing/query';
+import { ChannelThread } from '../ChannelThread';
+import { channelMessage, channelPage } from '../../testing/channel-fixtures';
 import { mockCall } from '@ab/testing/mock-call';
 
 const mockApi = mockCall();
 mockApi.onWrite(async () => ({}));
-jest.mock('expo-router', () => ({ router: { back: jest.fn() } }));
-jest.mock('../lib/http/api', () => ({
-  ...jest.requireActual('../lib/http/api'),
+jest.mock('../../../lib/http/api', () => ({
+  ...jest.requireActual('../../../lib/http/api'),
   call: (request: unknown) => mockApi.call(request),
 }));
 
@@ -48,18 +47,20 @@ test('the teacher answers the open request; an answered one keeps no buttons', a
   const onDecline = jest.fn();
   const refs = { audience: 'teacher', studentId: 's1' } as const;
   const cards = { onAccept, onDecline };
-  await renderWithQuery(<ChannelScreen refs={refs} cards={cards} />, freshQueryClient());
+  await renderWithQuery(<ChannelThread refs={refs} cards={cards} />, freshQueryClient());
   await screen.findAllByTestId('channel-card');
   expect(screen.getAllByText(words.accept)).toHaveLength(1);
   await fireEvent.press(screen.getByText(words.accept));
+  await fireEvent.press(screen.getByText(words.accept));
   await fireEvent.press(screen.getByText(words.decline));
+  await fireEvent.press(screen.getByText(words.declineSend));
   expect(onAccept.mock.calls[0]?.[0]).toMatchObject({ request_id: REQ });
   expect(onDecline.mock.calls[0]?.[0]).toMatchObject({ request_id: REQ });
 });
 
 test('without card actions (the family) a request shows no buttons', async () => {
   const refs = { audience: 'portal', studentId: 's1' } as const;
-  await renderWithQuery(<ChannelScreen refs={refs} />, freshQueryClient());
+  await renderWithQuery(<ChannelThread refs={refs} />, freshQueryClient());
   await screen.findAllByTestId('channel-card');
   expect(screen.queryByText(words.accept)).toBeNull();
 });

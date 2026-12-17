@@ -6,10 +6,12 @@ import { RunningLessonBanner } from './RunningLessonBanner';
 const noop = () => undefined;
 const { running, at } = LESSON_BAR_SAMPLES;
 const one = { at, onJoin: noop };
+const timeUp = { serverNow: '2026-12-18T14:50:00.000Z', elapsedMs: 0 };
 
 /**
  * The current scheme (flip the device to dark) and an LTR row: «join», back in the room, a named
- * row of the chat list's top bar, a join on its way. The 48pt button is the only target; no motion.
+ * row of the chat list's top bar, a join on its way, time up while inside. The 48pt button is
+ * the only target; no motion.
  */
 export function RunningLessonBannerShowcase() {
   const { color } = useTheme();
@@ -19,6 +21,12 @@ export function RunningLessonBannerShowcase() {
       <RunningLessonBanner {...one} lesson={{ ...running, inside: true }} tz="Africa/Cairo" />
       <RunningLessonBanner {...one} lesson={running} tz="Asia/Riyadh" name="سهيلة" />
       <RunningLessonBanner {...one} lesson={running} tz="Asia/Riyadh" busy />
+      <RunningLessonBanner
+        {...one}
+        at={timeUp}
+        lesson={{ ...running, inside: true }}
+        tz="Asia/Riyadh"
+      />
       <View testID="showcase-ltr" style={{ direction: 'ltr' }}>
         <RunningLessonBanner {...one} lesson={running} tz="Asia/Riyadh" name="Suhaila" />
       </View>

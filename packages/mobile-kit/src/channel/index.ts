@@ -16,3 +16,5 @@ export type {
 export { ChannelLessonBar } from './header/ChannelLessonBar';
 export { LessonCallButton } from './header/LessonCallButton';
 export { RunningLessonBanner } from './header/RunningLessonBanner';
+export { RequestAnswer } from './bubble/RequestAnswer';
+export { useCardLive } from './use-card-live';

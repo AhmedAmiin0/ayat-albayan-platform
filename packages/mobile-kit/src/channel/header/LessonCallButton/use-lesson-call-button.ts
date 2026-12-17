@@ -1,9 +1,9 @@
-import { callButtonLines, callPress, type LessonCallButtonProps } from '@ab/client-core';
+import { callButtonLines, callPress } from '@ab/client-core';
 import { dateClockText } from '@ab/time';
 import { useClockCycle } from '../../../lib/clock/clock-store/clock-store';
 import { t } from '../../../lib/i18n/i18n';
 import { locale } from '../../../lib/i18n/locale';
-import type { LessonCallButtonView } from './LessonCallButton.types';
+import type { LessonCallButtonProps, LessonCallButtonView } from './LessonCallButton.types';
 
 const FIELDS = { weekday: 'short', day: 'numeric', month: 'short' } as const;
 

@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react-native';
+import { fireEvent, screen } from '@testing-library/react-native';
 import { Text } from 'react-native';
 import { t } from '../lib/i18n/i18n';
 import { freshQueryClient, renderWithQuery } from '../testing/query';
@@ -67,4 +67,22 @@ test('a banner slot under the head (the room’s live lesson)', async () => {
   const banner = <Text testID="live-banner">الحلقة الآن</Text>;
   await renderWithQuery(<ChannelScreen refs={refs} banner={banner} />, freshQueryClient());
   expect(await screen.findByTestId('live-banner')).toBeTruthy();
+});
+
+test('the card actions reach the thread: a request offers the teacher her answers', async () => {
+  const card = { type: 'reschedule_request', request_id: 'r1', lesson_id: 'l1' } as const;
+  const row = channelMessage({
+    ...{ id: 'k1', kind: 'card', body: '', sender_role: 'system' },
+    card: { ...card, proposed_starts_at: '2026-12-20T15:00:00.000Z' },
+  });
+  mockApi.onRead(async ({ path }) =>
+    path.endsWith('/presence') ? { enabled: false, peers: [] } : { ...page, messages: [row] },
+  );
+  const onAccept = jest.fn();
+  const cards = { onAccept, onDecline: jest.fn() };
+  const refs = { audience: 'teacher', studentId: 's1' } as const;
+  await renderWithQuery(<ChannelScreen refs={refs} cards={cards} />, freshQueryClient());
+  await fireEvent.press(await screen.findByText(t.studentChannel.cards.accept));
+  await fireEvent.press(screen.getByText(t.studentChannel.cards.accept));
+  expect(onAccept).toHaveBeenCalledTimes(1);
 });
