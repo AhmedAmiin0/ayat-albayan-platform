@@ -22,14 +22,21 @@ describe('migration 20261218000250: lesson room events', () => {
   });
 
   it('derives the event id from kind and lesson, so a repeat is a no-op in the outbox', () => {
-    expect(sql).toContain("select md5(p_kind || ':' || p_lesson_id::text)::uuid;");
+    expect(sql).toContain("select public.domain_event_id(p_kind || ':' || p_lesson_id::text);");
+  });
+
+  it('shapes derived ids as RFC 4122 version 5 uuids, which the API event schema accepts', () => {
+    expect(sql).toContain('create or replace function public.domain_event_id(p_key text)');
+    expect(sql).toContain("overlay(h placing '5' from 13 for 1)");
+    expect(sql).toContain("& 63) | 128)");
+    expect(sql).not.toMatch(/md5\([^)]*\)::uuid/);
   });
 
   it('payloads carry ids only, functions are closed to clients, and it is re-runnable', () => {
     expect(sql.match(/jsonb_build_object\('lesson_id', [a-z_.]+\)/g)).toHaveLength(2);
-    expect(sql.match(/revoke execute on function/g)).toHaveLength(3);
+    expect(sql.match(/revoke execute on function/g)).toHaveLength(4);
     expect(sql.match(/drop trigger if exists/g)).toHaveLength(2);
-    expect(sql.match(/set search_path = ''/g)).toHaveLength(3);
+    expect(sql.match(/set search_path = ''/g)).toHaveLength(4);
     expect(raw).toContain('MANUAL ROLLBACK');
   });
 });

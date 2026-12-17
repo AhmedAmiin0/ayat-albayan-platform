@@ -13,14 +13,24 @@
 --   drop trigger if exists classroom_participants_room_started on public.classroom_participants;
 --   drop trigger if exists lessons_room_ended on public.lessons;
 --   drop function if exists public.lesson_room_event_id(text, uuid);
+--   drop function if exists public.domain_event_id(text);  (after 20261218000260 is rolled back)
 --   drop function if exists public.enqueue_lesson_room_started();
 --   drop function if exists public.enqueue_lesson_room_ended();
 
 set local lock_timeout = '5s';
 
+-- A derived event id: md5 of the key with version nibble 5 and variant bits 10xx, because the API
+-- parses event ids as RFC 4122 uuids and parks any other id unread.
+create or replace function public.domain_event_id(p_key text) returns uuid
+  language sql immutable set search_path = '' as $$
+  select overlay(overlay(h placing '5' from 13 for 1)
+    placing to_hex((('x' || substr(h, 17, 2))::bit(8)::int & 63) | 128) from 17 for 2)::uuid
+  from (select md5(p_key) as h) d;
+$$;
+
 create or replace function public.lesson_room_event_id(p_kind text, p_lesson_id uuid) returns uuid
   language sql immutable set search_path = '' as $$
-  select md5(p_kind || ':' || p_lesson_id::text)::uuid;
+  select public.domain_event_id(p_kind || ':' || p_lesson_id::text);
 $$;
 
 create or replace function public.enqueue_lesson_room_started() returns trigger
@@ -45,6 +55,7 @@ begin
 end;
 $$;
 
+revoke execute on function public.domain_event_id(text) from public, anon, authenticated;
 revoke execute on function public.lesson_room_event_id(text, uuid) from public, anon, authenticated;
 revoke execute on function public.enqueue_lesson_room_started() from public, anon, authenticated;
 revoke execute on function public.enqueue_lesson_room_ended() from public, anon, authenticated;
