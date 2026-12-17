@@ -16,3 +16,9 @@ export type {
   ChannelCardActions,
   ChannelCardBubbleProps,
 } from './card-bubble.types';
+export type {
+  RequestAnswerProps,
+  RequestAnswerState,
+  RequestAnswerStep,
+} from './request-answer.types';
+export { useRequestAnswerState } from './use-request-answer';
