@@ -79,7 +79,8 @@ test.describe('word marks reach the report', () => {
     // Attendance is all the new form needs to send.
     const v2 = ar.reports.v2;
     const attendance = teacher.getByRole('group', { name: v2.attendanceTitle });
-    await attendance.getByRole('radio', { name: v2.attendance.on_time }).click();
+    // The radio itself is visually hidden behind its chip; a person taps the chip's label.
+    await attendance.getByText(v2.attendance.on_time, { exact: true }).click();
     await teacher.getByRole('button', { name: v2.send }).click();
     await expect(teacher.getByText(ar.reports.submitted)).toBeVisible();
 
