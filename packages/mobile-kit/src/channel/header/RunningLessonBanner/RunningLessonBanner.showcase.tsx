@@ -1,0 +1,27 @@
+import { LESSON_BAR_SAMPLES } from '@ab/client-core';
+import { View } from 'react-native';
+import { space, useTheme } from '../../../theme';
+import { RunningLessonBanner } from './RunningLessonBanner';
+
+const noop = () => undefined;
+const { running, at } = LESSON_BAR_SAMPLES;
+const one = { at, onJoin: noop };
+
+/**
+ * The current scheme (flip the device to dark) and an LTR row: «join», back in the room, a named
+ * row of the chat list's top bar, a join on its way. The 48pt button is the only target; no motion.
+ */
+export function RunningLessonBannerShowcase() {
+  const { color } = useTheme();
+  return (
+    <View style={{ gap: space[2], padding: space[4], backgroundColor: color.margin }}>
+      <RunningLessonBanner {...one} lesson={running} tz="Asia/Riyadh" />
+      <RunningLessonBanner {...one} lesson={{ ...running, inside: true }} tz="Africa/Cairo" />
+      <RunningLessonBanner {...one} lesson={running} tz="Asia/Riyadh" name="سهيلة" />
+      <RunningLessonBanner {...one} lesson={running} tz="Asia/Riyadh" busy />
+      <View testID="showcase-ltr" style={{ direction: 'ltr' }}>
+        <RunningLessonBanner {...one} lesson={running} tz="Asia/Riyadh" name="Suhaila" />
+      </View>
+    </View>
+  );
+}

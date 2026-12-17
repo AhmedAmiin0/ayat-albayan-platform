@@ -7,4 +7,10 @@ export type {
   ChannelCardWords,
 } from './card-lines.types';
 export { CHANNEL_CARD_SAMPLES } from './card-samples';
-export type { ChannelCardBubbleProps } from './card-bubble.types';
+export { answeredRequestIds, cardBubbleActions } from './card-actions';
+export type {
+  CardActionContext,
+  CardBubbleActions,
+  ChannelCardActions,
+  ChannelCardBubbleProps,
+} from './card-bubble.types';

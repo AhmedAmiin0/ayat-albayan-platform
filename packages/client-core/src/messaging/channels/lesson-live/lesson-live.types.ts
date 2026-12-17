@@ -47,3 +47,42 @@ export interface CardKeyBuilders {
   lessonResources: (lessonId: string) => Key[];
   meetings: () => Key[];
 }
+
+/** The server read a live clock counts from, and the UI time shown since it arrived. */
+export interface LiveReadAt {
+  serverNow: string;
+  elapsedMs: number;
+}
+
+/** A running lesson as the banner shows it (docs/72 Part 7 item 4). */
+export interface RunningLessonClock {
+  lessonId: string;
+  /** The viewer is in the room: «back to the lesson» rather than «join». */
+  inside: boolean;
+  elapsedMin: number;
+  endsAt: string;
+}
+
+/** The call button's words (lessonLive.call of ar.json / en.json). */
+export interface CallButtonWords {
+  call: string;
+  /** «{time}»: the next lesson's start. */
+  nextLesson: string;
+  noLesson: string;
+  /** «{time}»: when the window closes. */
+  openUntil: string;
+}
+
+export interface CallButtonContext {
+  words: CallButtonWords;
+  /** An instant in the viewer's zone (packages/time formatters in each kit). */
+  timeText: (iso: string) => string;
+}
+
+/** What the call button shows: its label, the line beside it, the lesson it opens (enabled). */
+export interface CallButtonLines {
+  enabled: boolean;
+  label: string;
+  note: string | null;
+  lessonId: string | null;
+}

@@ -3,7 +3,7 @@ import { t } from '../../lib/i18n/i18n';
 import { useTheme } from '../../theme';
 import { ErrorState } from '../../ui/feedback/ErrorState';
 import { ChannelClosed } from '../closed/ChannelClosed';
-import type { ChannelRef } from '@ab/client-core';
+import type { ChannelCardActions, ChannelRef } from '@ab/client-core';
 import { ChannelMediaContext, NO_MEDIA, type ChannelMediaPort } from '../media-port';
 import { ThreadBody, type ThreadFrame } from '../ThreadBody';
 import { useChannelThread } from '../use-channel-thread';
@@ -14,10 +14,12 @@ interface ChannelThreadProps {
   media?: ChannelMediaPort;
   /** 'sheet' in the lesson room (no top-inset keyboard offset); a screen of its own otherwise. */
   frame?: ThreadFrame;
+  /** This viewer's card buttons; absent: none. */
+  cards?: ChannelCardActions | undefined;
 }
 
 /** docs/31 §2: live over the socket, polled as fallback; monitors are read-only. */
-export function ChannelThread({ refs, media, frame }: ChannelThreadProps) {
+export function ChannelThread({ refs, media, frame, cards }: ChannelThreadProps) {
   const { color } = useTheme();
   const { query, mode, first } = useChannelThread(refs);
   if (!query.data) {
@@ -34,7 +36,7 @@ export function ChannelThread({ refs, media, frame }: ChannelThreadProps) {
   if (mode === 'closed') return <ChannelClosed reason={first?.closed_reason ?? null} />;
   return (
     <ChannelMediaContext value={media ?? NO_MEDIA}>
-      <ThreadBody refs={refs} query={query} mode={mode} first={first} frame={frame} />
+      <ThreadBody {...{ refs, query, mode, first, frame, cards }} />
     </ChannelMediaContext>
   );
 }

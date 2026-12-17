@@ -1,0 +1,19 @@
+import { namedRunning, teacherRunningLessonsQueryOptions } from '@ab/client-core';
+import { useQuery } from '@tanstack/react-query';
+import { call, useElapsedSince } from '@ab/mobile-kit';
+import { useViewerTz } from '@/core/lib/clock';
+import { useOpenLessonRoom } from '@/student-file/channel/lesson-live';
+import type { TeacherLiveBarProps, TeacherLiveBarView } from './TeacherLiveBar.types';
+
+/** Her running lessons named from the list's rows; a join opens the room with that chat. */
+export function useTeacherLiveBar({ rows }: TeacherLiveBarProps): TeacherLiveBarView {
+  const { data, dataUpdatedAt } = useQuery(teacherRunningLessonsQueryOptions(call));
+  const items = namedRunning(data, rows);
+  const studentOf = (id: string) => items.find((i) => i.lesson.lesson_id === id)?.lesson.student_id;
+  return {
+    items,
+    at: { serverNow: data?.server_now ?? '', elapsedMs: useElapsedSince(dataUpdatedAt) },
+    tz: useViewerTz(),
+    ...useOpenLessonRoom(studentOf),
+  };
+}

@@ -12,3 +12,7 @@ export type {
   ChannelVoicePlayer,
   ChannelVoiceStatus,
 } from './media-port';
+// The lesson around a chat (docs/72 Part 7): the bar under its header and its two rows.
+export { ChannelLessonBar } from './header/ChannelLessonBar';
+export { LessonCallButton } from './header/LessonCallButton';
+export { RunningLessonBanner } from './header/RunningLessonBanner';

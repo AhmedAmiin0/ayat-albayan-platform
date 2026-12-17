@@ -2,6 +2,7 @@ import {
   headerPeople,
   threadMessages,
   type ChannelAudience,
+  type ChannelCardActions,
   type ChannelRef,
 } from '@ab/client-core';
 import type { ChannelPage, ChannelParticipantView } from '@ab/shared';
@@ -20,8 +21,11 @@ interface ChannelScreenProps {
   title?: string;
   /** The app's picker, recorder and player; absent → text only. */
   media?: ChannelMediaPort;
+  /** Under the header: the lesson bar (banner or call button). */
   banner?: ReactNode;
   trailing?: ReactNode;
+  /** What this viewer may do with the thread's cards; absent: no card buttons. */
+  cards?: ChannelCardActions | undefined;
 }
 
 /** The family sees who they talk to (the first teacher); staff see the student. */
@@ -43,7 +47,8 @@ const participantsOf = (pages: readonly ChannelPage[] | undefined): ChannelParti
  * A student channel screen (docs/31 §2), the same in both apps: the head (avatar, title, the
  * people, presence), then the thread. The app reads the student from its route.
  */
-export function ChannelScreen({ refs, title, media, banner, trailing }: ChannelScreenProps) {
+export function ChannelScreen(props: ChannelScreenProps) {
+  const { refs, title, media, banner, trailing, cards } = props;
   // The same query the thread reads (one request): it names the student and the people.
   const pages = useChannel(refs).data?.pages;
   const student = pages?.[0]?.student_name ?? '';
@@ -68,7 +73,7 @@ export function ChannelScreen({ refs, title, media, banner, trailing }: ChannelS
         }
       />
       {banner}
-      <ChannelThread refs={refs} media={media} />
+      <ChannelThread refs={refs} media={media} cards={cards} />
     </Screen>
   );
 }

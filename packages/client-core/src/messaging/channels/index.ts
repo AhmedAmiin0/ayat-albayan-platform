@@ -97,6 +97,11 @@ export {
   type ChannelCardTone,
   type ChannelCardWords,
   type ChannelCardBubbleProps,
+  type CardActionContext,
+  type CardBubbleActions,
+  type ChannelCardActions,
+  answeredRequestIds,
+  cardBubbleActions,
   cardLines,
   CHANNEL_CARD_SAMPLES,
 } from './channel-cards';

@@ -2,7 +2,12 @@ import type { ChannelPage } from '@ab/shared';
 import { Fragment } from 'react';
 import { EmptyState } from '@ab/web-kit/components/ui/display/empty-state';
 import { Button } from '@ab/web-kit/components/ui/form/Button';
-import type { ChannelRef } from '@ab/client-core';
+import {
+  answeredRequestIds,
+  threadMessages,
+  type ChannelCardActions,
+  type ChannelRef,
+} from '@ab/client-core';
 import { ChannelBubble } from '@ab/web-kit/components/channel/ChannelBubble';
 import { ChannelCardRow } from '@ab/web-kit/components/channel/thread/ChannelCardRow';
 import { threadAttrs } from '@ab/web-kit/components/channel/bubble/jump';
@@ -19,11 +24,14 @@ interface Props {
   /** This viewer's mode: only a writer is told how to start, only it is offered edits. */
   mode: 'write' | 'read';
   older: { has: boolean; loading: boolean; load: () => void };
+  /** This viewer's card buttons; absent: none. */
+  cards?: ChannelCardActions | undefined;
 }
 
 /** Keys come from client_id so my pending row becomes the stored message without fading twice. */
-export function ChannelMessages({ pages, refs, tz, now, mode, older }: Props) {
+export function ChannelMessages({ pages, refs, tz, now, mode, older, cards }: Props) {
   const rows = useThreadRows({ pages, tz, now, more: older.has });
+  const answered = answeredRequestIds(threadMessages(pages));
   return (
     <>
       {older.has && (
@@ -49,7 +57,7 @@ export function ChannelMessages({ pages, refs, tz, now, mode, older }: Props) {
               {opensDay && <DayChip text={dayText} />}
               {unread !== null && <UnreadBand count={unread} />}
               {m.card ? (
-                <ChannelCardRow message={m} card={m.card} tz={tz} now={now} />
+                <ChannelCardRow {...{ message: m, card: m.card, tz, now, cards, answered }} />
               ) : (
                 <ChannelBubble {...{ message: m, tz, refs, now, mode, followUp, arrived }} />
               )}
