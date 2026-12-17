@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { MIGRATIONS_DIR } from '@/common/db/repo-paths.test-util';
 
 const sql = readFileSync(
-  join(MIGRATIONS_DIR, '20261218000390_meeting_invitees_student_idx.sql'),
+  join(MIGRATIONS_DIR, '20261218000390_portal_invitation_lookup_idx.sql'),
   'utf8',
 );
 
