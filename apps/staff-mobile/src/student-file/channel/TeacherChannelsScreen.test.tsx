@@ -45,7 +45,7 @@ test('«رسائل الطلاب»: my current students with the last message and
   expect(screen.getByLabelText(c.unread.replace('{n}', '2'))).toHaveTextContent('2');
   expect(screen.getByText(c.noMessageYet)).toBeTruthy();
   expect(mockApi.reads()).toContainEqual({ method: 'GET', path: '/teachers/me/channels' });
-  fireEvent.press(screen.getByText('سلمى'));
+  await fireEvent.press(screen.getByText('سلمى'));
   expect(mockPush).toHaveBeenCalledWith('/teacher/messages/s1');
 });
 
@@ -60,4 +60,25 @@ test('a tab root: no back arrow', async () => {
   await renderWithQuery(<TeacherChannelsScreen />);
   expect(await screen.findByText(c.listEmpty)).toBeTruthy();
   expect(screen.queryByLabelText(t.common.back)).toBeNull();
+});
+
+test('a running lesson: its row carries the live pill and its named banner sits on top', async () => {
+  const row = (student_id: string, student_name: string) => ({
+    ...{ student_id, student_name, student_code: 'AB-0201', unread: 0, last_message: null },
+  });
+  const running = {
+    items: [
+      {
+        ...{ lesson_id: 'a1111111-1111-4111-8111-111111111111', student_id: 's1', inside: false },
+        ...{ started_at: '2026-12-18T14:00:00.000Z', ends_at: '2026-12-18T14:45:00.000Z' },
+      },
+    ],
+    server_now: '2026-12-18T14:10:00.000Z',
+  };
+  mockApi.onRead(({ path }) =>
+    path === '/teachers/me/running-lessons' ? running : [row('s1', 'سلمى'), row('s2', 'يوسف')],
+  );
+  await renderWithQuery(<TeacherChannelsScreen />);
+  expect(await screen.findByText(t.lessonLive.runningWith.replace('{name}', 'سلمى'))).toBeTruthy();
+  expect(screen.getAllByText(t.lessonLive.pill)).toHaveLength(1);
 });

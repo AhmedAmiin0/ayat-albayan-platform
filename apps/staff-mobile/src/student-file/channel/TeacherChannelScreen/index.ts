@@ -1,0 +1,1 @@
+export { TeacherChannelScreen } from './TeacherChannelScreen';

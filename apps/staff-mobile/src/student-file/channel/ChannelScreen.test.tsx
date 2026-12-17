@@ -1,7 +1,7 @@
 import { screen } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
 import { freshQueryClient, renderWithQuery } from '@ab/mobile-kit/testing';
-import { TeacherChannelScreen } from './ChannelScreen';
+import { TeacherChannelScreen } from './TeacherChannelScreen';
 import { SalesChannelScreen } from './SalesChannelScreen';
 import { mockCall } from '@ab/testing/mock-call';
 

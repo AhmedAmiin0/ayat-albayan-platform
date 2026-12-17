@@ -10593,6 +10593,8 @@
       "hint": "Photos, PDF files, voice notes and links the student and guardian can see.",
       "empty": "No materials for this lesson yet.",
       "addFile": "Add a file",
+      "addPdf": "Add a PDF file",
+      "addPhoto": "Add a photo",
       "record": "Voice note",
       "stop": "Stop and save",
       "cancelRecord": "Cancel recording",
