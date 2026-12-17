@@ -232,6 +232,7 @@
       "about": "live classrooms, internal meetings, student links and recordings",
       "paths": [
         "apps/staff-web/src/routes/admin/(ops)/classrooms.tsx",
+        "apps/staff-web/src/routes/admin/(ops)/lesson-books.tsx",
         "apps/staff-web/src/routes/classroom.$lessonId.tsx",
         "apps/staff-web/src/routes/meeting.$id.tsx",
         "apps/staff-web/src/routes/(public)/join.$linkToken.tsx",
@@ -261,6 +262,9 @@
         "sales/journey-7-assistant-cycle.spec.ts",
         "teaching/lesson-resources.api.spec.ts",
         "teaching/books-rls.sql.spec.ts",
+        "teaching/books-journey.spec.ts",
+        "teaching/books-journey-report.spec.ts",
+        "teaching/classroom-live.books.spec.ts",
         "teaching/meeting-link-auto.spec.ts",
         "teaching/meetings.spec.ts",
         "teaching/mushaf-late-join.spec.ts",
@@ -315,6 +319,7 @@
         "reporting/teacher-week-history.spec.ts",
         "reporting/teacher-student-file.spec.ts", "teaching/word-marks-rls.sql.spec.ts",
         "teaching/page-marks-rls.sql.spec.ts",
+        "teaching/books-journey-report.spec.ts",
         "messaging/trial-no-teacher-chat.spec.ts"
       ]
     },
