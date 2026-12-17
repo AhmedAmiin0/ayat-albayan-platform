@@ -5287,7 +5287,8 @@
     "offline": "The connection dropped before the reply came. Try again when you are back online.",
     "push": {
       "title": "Teacher {teacher} cancelled a lesson",
-      "reason": "Reason: {reason}"
+      "reason": "Reason: {reason}",
+      "familyRequest": "A family asks to move a lesson"
     },
     "search": "Search by name or code",
     "searchLabel": "Search students",
@@ -10613,6 +10614,8 @@
       "date_in_past": "This time has passed. Pick a later time.",
       "proposal_decided": "This request was already answered.",
       "outside_lesson_window": "The lesson is not open now. Entry opens 15 minutes before it starts.",
+      "invalid_transition": "This lesson is closed, so it cannot be changed now.",
+      "request_not_found": "This request no longer exists.",
       "forbidden": "You may not change this lesson.",
       "failed": "The request failed. Try again."
     },

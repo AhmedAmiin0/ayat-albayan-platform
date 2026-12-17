@@ -47,12 +47,23 @@ describe('saved media groups', () => {
 });
 
 describe('the lesson of a chat message', () => {
-  const find = lessonFinder([...lessons.values()]);
+  const spans = [
+    { id: L1, starts_at: at(0), ends_at: at(45) },
+    { id: L2, starts_at: at(120), ends_at: at(165) },
+  ];
+  const find = lessonFinder(spans);
 
   it('the latest lesson whose window had opened (15 minutes before its start)', () => {
     expect(find(at(130))?.id).toBe(L2);
     expect(find(at(106))?.id).toBe(L2);
-    expect(find(at(104))?.id).toBe(L1);
+    expect(find(at(74))?.id).toBe(L1);
+  });
+
+  it('up to 30 minutes after its end, never later: «outside the lessons»', () => {
+    expect(find(at(75))?.id).toBe(L1);
+    expect(find(at(76))).toBeNull();
+    expect(find(at(104))).toBeNull();
+    expect(find(at(196))).toBeNull();
   });
 
   it('before every known lesson: none', () => {

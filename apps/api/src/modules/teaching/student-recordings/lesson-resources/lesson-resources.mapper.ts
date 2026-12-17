@@ -6,7 +6,8 @@ import {
   type LessonResourceCreate,
   type LessonResourceView,
 } from '@ab/shared';
-import type { InsertContext, LessonResourceRow } from './lesson-resources.types';
+import type { SalesOwnership } from '@/modules/sales/sales';
+import type { InsertContext, LessonResourceRow, SalesLessonFacts } from './lesson-resources.types';
 
 type Insert = TablesInsert<'lesson_resources'>;
 type StoredCreate = Exclude<LessonResourceCreate, { kind: 'link' }>;
@@ -61,3 +62,12 @@ export function resourceView(row: LessonResourceRow, signed: ReadonlyMap<string,
 /** The stored objects to sign for a page of rows. */
 export const storedPaths = (rows: readonly LessonResourceRow[]): string[] =>
   rows.flatMap((r) => (r.storage_path === null ? [] : [r.storage_path]));
+
+const NO_FACTS: SalesLessonFacts = { rule: null, lesson_students: [] };
+
+/** is_my_sales_lesson: booked from one of her leads, or a lesson of one of her students. */
+export function salesOwnsLesson(own: SalesOwnership, lesson: SalesLessonFacts | null): boolean {
+  const { rule, lesson_students } = lesson ?? NO_FACTS;
+  const fromLead = own.leadIds.some((id) => id === rule?.created_from_lead_id);
+  return fromLead || lesson_students.some((s) => own.studentIds.includes(s.student_id));
+}

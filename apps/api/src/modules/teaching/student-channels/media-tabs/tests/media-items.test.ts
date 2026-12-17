@@ -81,6 +81,14 @@ describe('the items of a saved media page', () => {
     expect(links.map((i) => i.url)).toEqual(['https://x.io']);
   });
 
+  it('a teacher keeps a meeting link and every link resource the teacher wrote', () => {
+    const zoom = 'https://zoom.us/j/81234567890';
+    const own = resourceAt('r3', 7, { kind: 'link', url: 'https://wa.me/201001234567' });
+    const chat = messageAt('m4', 8, { kind: 'text', body: `${zoom} https://x.io/u/01001234567` });
+    const items = itemsOf([resource(own), message(chat)], { ...ctx, masked: true, tab: 'links' });
+    expect(items.map((i) => i.url)).toEqual([own.url, zoom]);
+  });
+
   it('a message sent outside any lesson has none', () => {
     const [item] = itemsOf([message(messageAt('m1', 5))], { ...ctx, lessonOf: () => null });
     expect(item?.lesson_id).toBeNull();

@@ -9,6 +9,9 @@ const BY_CODE = z.record(z.string(), teacherLessonProblemSchema).readonly().deco
   date_in_past: 'date_in_past',
   proposal_decided: 'proposal_decided',
   outside_lesson_window: 'outside_lesson_window',
+  invalid_transition: 'invalid_transition',
+  lesson_closed: 'invalid_transition',
+  request_not_found: 'request_not_found',
 });
 
 const isForbidden = (error: unknown): boolean => error instanceof ApiError && error.status === 403;

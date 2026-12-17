@@ -2,22 +2,36 @@ import type { LessonResourceKind } from '@ab/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { rows } from '@/common/db/errors';
-import type { LessonRef, MediaMessageRow, MediaRead, MediaResourceRow } from './media-tabs.types';
+import { afterCursor, type KeysetSpec } from '@/common/db/page';
+import type {
+  LessonRef,
+  LessonSpan,
+  MediaMessageRow,
+  MediaRead,
+  MediaResourceRow,
+} from './media-tabs.types';
 
 const MESSAGE_COLUMNS =
   'id, body, kind, created_at, attachment_path, attachment_mime, attachment_size, attachment_name, attachment_duration_ms' as const;
 const RESOURCE_COLUMNS =
-  'id, lesson_id, kind, title, url, storage_path, mime, size_bytes, duration_ms, created_at, lesson:lessons!inner(starts_at, own:lesson_students!inner(student_id))' as const;
-const LESSON_COLUMNS = 'id, starts_at, own:lesson_students!inner(student_id)' as const;
+  'id, lesson_id, kind, title, url, storage_path, mime, size_bytes, duration_ms, created_at' as const;
+const LESSON_COLUMNS = 'id, starts_at, ends_at, own:lesson_students!inner(student_id)' as const;
 /** A lesson that never took place holds no chat. */
 const NOT_HELD = '(cancelled_by_teacher,cancelled_by_admin,rescheduled)';
 
-/** No cursor: every row is older than infinity (no branch on a missing `before`). */
-const NEWEST = 'infinity';
+/** Newest first on (created_at, id): rows sharing an instant are never lost at a page edge. */
+const NEWEST_FIRST: KeysetSpec = { column: 'created_at', ascending: false };
+
+/**
+ * The resources tab reads the student's latest lessons' resources: about two years of weekly
+ * lessons, and an id list that still fits one request.
+ */
+const RESOURCE_LESSONS = 150;
 
 /**
  * Saved media reads (service role; ChannelAccess decided who asks). Every read is bounded
- * (limit + 1 = more to read) and newest first; messages walk channel_messages_kind_idx.
+ * (limit + 1 = more to read) and newest first; messages walk channel_messages_kind_idx,
+ * resources lesson_resources (lesson_id, created_at desc).
  */
 @Injectable()
 export class ChannelMediaTabsRepo {
@@ -28,38 +42,47 @@ export class ChannelMediaTabsRepo {
     read: MediaRead,
     filter: { kind: string; bodyLike: string },
   ): Promise<MediaMessageRow[]> {
-    const res = await this.db
+    const live = this.db
       .from('channel_messages')
       .select(MESSAGE_COLUMNS)
       .eq('channel_id', read.channelId)
       .eq('kind', filter.kind)
       .is('deleted_at', null)
-      .ilike('body', filter.bodyLike)
-      .lt('created_at', read.before ?? NEWEST)
-      .order('created_at', { ascending: false })
-      .limit(read.limit + 1);
-    return rows(res);
+      .ilike('body', filter.bodyLike);
+    return rows(await afterCursor(live, NEWEST_FIRST, read.before).limit(read.limit + 1));
   }
 
-  /** The live resources of one kind on the student's lessons, with each lesson's start. */
-  async resources(read: MediaRead, kind: LessonResourceKind): Promise<MediaResourceRow[]> {
-    const res = await this.db
+  /**
+   * The student's latest lessons that may hold resources; a teacher's read keeps her own
+   * lessons only (another teacher of the student gets none of hers).
+   */
+  async resourceLessons(read: MediaRead): Promise<LessonRef[]> {
+    const lessons = this.db
+      .from('lessons')
+      .select(LESSON_COLUMNS)
+      .eq('own.student_id', read.studentId);
+    const mine = read.teacherId === undefined ? lessons : lessons.eq('teacher_id', read.teacherId);
+    const res = await mine.order('starts_at', { ascending: false }).limit(RESOURCE_LESSONS);
+    return rows(res).map((l) => ({ id: l.id, starts_at: l.starts_at }));
+  }
+
+  /** The live resources of one kind on the given lessons. */
+  async resources(
+    read: MediaRead,
+    scope: { kind: LessonResourceKind; lessonIds: readonly string[] },
+  ): Promise<MediaResourceRow[]> {
+    if (scope.lessonIds.length === 0) return [];
+    const live = this.db
       .from('lesson_resources')
       .select(RESOURCE_COLUMNS)
-      .eq('lesson.own.student_id', read.studentId)
-      .eq('kind', kind)
-      .is('deleted_at', null)
-      .lt('created_at', read.before ?? NEWEST)
-      .order('created_at', { ascending: false })
-      .limit(read.limit + 1);
-    return rows(res).map(({ lesson, ...row }) => ({
-      ...row,
-      lesson: { starts_at: lesson.starts_at },
-    }));
+      .in('lesson_id', scope.lessonIds)
+      .eq('kind', scope.kind)
+      .is('deleted_at', null);
+    return rows(await afterCursor(live, NEWEST_FIRST, read.before).limit(read.limit + 1));
   }
 
   /** The student's latest lessons that start by `upTo` (a page's messages fall among them). */
-  async lessons(input: { studentId: string; upTo: string; limit: number }): Promise<LessonRef[]> {
+  async lessons(input: { studentId: string; upTo: string; limit: number }): Promise<LessonSpan[]> {
     const res = await this.db
       .from('lessons')
       .select(LESSON_COLUMNS)
@@ -68,6 +91,6 @@ export class ChannelMediaTabsRepo {
       .not('status', 'in', NOT_HELD)
       .order('starts_at', { ascending: false })
       .limit(input.limit);
-    return rows(res).map((l) => ({ id: l.id, starts_at: l.starts_at }));
+    return rows(res).map((l) => ({ id: l.id, starts_at: l.starts_at, ends_at: l.ends_at }));
   }
 }

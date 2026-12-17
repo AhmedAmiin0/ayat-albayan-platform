@@ -1,20 +1,26 @@
 import type { ChannelMediaGroup, ChannelMediaItem } from '@ab/shared';
-import { LESSON_WINDOW } from '@ab/schedule';
+import { joinWindow, LESSON_WINDOW, type JoinWindowConfig } from '@ab/schedule';
 import { localDateIn } from '@ab/time';
-import type { GroupContext, LessonRef } from './media-tabs.types';
+import type { GroupContext, LessonRef, LessonSpan } from './media-tabs.types';
 
-const MINUTE_MS = 60_000;
 const NO_LESSON = 'l:none';
 
-/** A lesson's messages start when its window opens (docs/72 Part 7 item 3). */
-const opensAt = (lesson: LessonRef): number =>
-  Date.parse(lesson.starts_at) - LESSON_WINDOW.opensBeforeMin * MINUTE_MS;
+/**
+ * A lesson's messages: from its window's opening (docs/72 Part 7 item 3) to 30 minutes after its
+ * end, the time a family takes to send the homework photo; later ones are outside the lessons.
+ */
+const MESSAGES_WINDOW: JoinWindowConfig = { ...LESSON_WINDOW, closesAfterMin: 30 };
 
-/** The latest lesson whose window had opened at `at`; null before every lesson given. */
-export function lessonFinder(lessons: readonly LessonRef[]) {
-  const latestFirst = lessons.toSorted((a, b) => opensAt(b) - opensAt(a));
-  return (at: string): LessonRef | null =>
-    latestFirst.find((l) => opensAt(l) <= Date.parse(at)) ?? null;
+const holds = (at: Date) => (lesson: LessonSpan) =>
+  joinWindow(lesson, at, MESSAGES_WINDOW).state === 'open';
+
+/** The latest-starting lesson whose messages window holds `at`; null outside every one. */
+export function lessonFinder(lessons: readonly LessonSpan[]) {
+  const latestFirst = lessons.toSorted((a, b) => Date.parse(b.starts_at) - Date.parse(a.starts_at));
+  return (at: string): LessonRef | null => {
+    const found = latestFirst.find(holds(new Date(at)));
+    return found ? { id: found.id, starts_at: found.starts_at } : null;
+  };
 }
 
 type Head = Omit<ChannelMediaGroup, 'items'>;

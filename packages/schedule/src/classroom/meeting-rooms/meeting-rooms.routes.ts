@@ -20,6 +20,8 @@ const tags = ['classroom'] as const;
 const reads = { permissions: ['meetings.read'], tags } as const;
 const writes = { permissions: ['meetings.write'], tags } as const;
 const open = { isPublic: true, tags } as const;
+/** Either key lets a caller in; the api decides by kind (scheduled: write, instant: instant). */
+const creates = { permissions: ['meetings.write', 'meetings.instant'], tags } as const;
 
 /** Internal meetings (R-MEET-01/02): staff routes, then the link's door with no login. */
 export const meetingRoomRoutes = {
@@ -29,7 +31,7 @@ export const meetingRoomRoutes = {
     path: '/meetings',
     body: createMeetingSchema.default({}),
     response: meetingCreateResultSchema,
-    ...writes,
+    ...creates,
   }),
   /** Created or invited (an admin: all): the coming scheduled ones first, then the newest. */
   list: defineRoute({

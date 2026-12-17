@@ -8,6 +8,7 @@ import {
   type ChannelReplyView,
 } from '@ab/shared';
 import type { ChannelMessageRow } from '@/modules/teaching/student-channels/channel.repo';
+import { maskBody } from './phone-link';
 import { maskPhones } from './phone-mask';
 
 /** A stored role the shared list knows (a card's 'system' too); a guardian otherwise. */
@@ -34,6 +35,8 @@ export interface ViewContext {
 }
 
 const sayer = (ctx: ViewContext) => (v: string): string => (ctx.masked ? maskPhones(v) : v);
+/** A text keeps its links without a phone whole: masking would break a meeting link. */
+const texter = (ctx: ViewContext) => (v: string): string => (ctx.masked ? maskBody(v) : v);
 
 const isDeleted = (row: ChannelMessageRow): boolean => Boolean(row.deleted_at);
 
@@ -63,7 +66,7 @@ function replyOf(row: ChannelMessageRow, ctx: ViewContext): ChannelReplyView | n
     id,
     sender_name: say(text(row.quote_sender_name)),
     sender_role: roleOf(row.quote_sender_role),
-    body: gone ? '' : say(text(row.quote_body)),
+    body: gone ? '' : texter(ctx)(text(row.quote_body)),
     kind: kindOf(row.quote_kind),
     deleted: gone,
   };
@@ -83,7 +86,7 @@ export function toMessageView(row: ChannelMessageRow, ctx: ViewContext): Channel
   const mine = sender !== null && sender === ctx.me;
   return {
     id: row.id,
-    body: deleted ? '' : sayer(ctx)(row.body),
+    body: deleted ? '' : texter(ctx)(row.body),
     sender_role: roleOf(row.sender_role),
     sender_name: nameOf(ctx, sender),
     mine,

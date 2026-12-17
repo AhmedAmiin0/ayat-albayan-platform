@@ -7,14 +7,13 @@ const LESSON = '00000000-0000-4000-8000-0000000000d1';
 
 describe('RescheduleCardsRepo', () => {
   it('reads the request with its lesson and moved lesson starts in one trip', async () => {
-    const row = {
-      id: ID,
-      lesson_id: LESSON,
-      proposed_starts_at: 'P',
-      lesson: { starts_at: 'L' },
-      moved: { starts_at: 'M' },
-    };
-    const f = fakeDb({ lesson_proposals: [{ data: row }] });
+    const student = (id: string, own: string | null, guardian: string | null) => ({
+      student: { id, name: id, profile_id: own, guardian: { profile_id: guardian } },
+    });
+    const people = [student('s1', null, 'p-mum'), student('s2', 'p-s2', 'p-dad')];
+    const lesson = { starts_at: 'L', teacher: { profile_id: 'p-t', tz: 'Asia/Riyadh' }, people };
+    const row = { id: ID, lesson_id: LESSON, proposed_starts_at: 'P', created_by: 'p-mum' };
+    const f = fakeDb({ lesson_proposals: [{ data: { ...row, lesson, moved: { starts_at: 'M' } } }] });
     const times = await new RescheduleCardsRepo(f.db).request(ID);
     expect(times).toEqual({
       id: ID,
@@ -22,6 +21,9 @@ describe('RescheduleCardsRepo', () => {
       proposedStartsAt: 'P',
       lessonStartsAt: 'L',
       movedStartsAt: 'M',
+      askerStudentIds: ['s1'],
+      studentNames: ['s1', 's2'],
+      teacher: { profileId: 'p-t', tz: 'Asia/Riyadh' },
     });
     expect(f.trips).toEqual(['lesson_proposals']);
     expect(String(f.argsOf('lesson_proposals', 'select')?.[0])).toContain(
@@ -38,7 +40,8 @@ describe('RescheduleCardsRepo', () => {
             id: ID,
             lesson_id: LESSON,
             proposed_starts_at: 'P',
-            lesson: { starts_at: 'L' },
+            created_by: null,
+            lesson: { starts_at: 'L', teacher: { profile_id: null, tz: 'UTC' }, people: [] },
             moved: null,
           },
         },
@@ -46,7 +49,12 @@ describe('RescheduleCardsRepo', () => {
     });
     const repo = new RescheduleCardsRepo(f.db);
     expect(await repo.request(ID)).toBeNull();
-    expect((await repo.request(ID))?.movedStartsAt).toBeNull();
+    const later = await repo.request(ID);
+    expect([later?.movedStartsAt, later?.askerStudentIds, later?.teacher.profileId]).toEqual([
+      null,
+      [],
+      null,
+    ]);
   });
 
   it('finds a posted card by request and type, one row at most', async () => {

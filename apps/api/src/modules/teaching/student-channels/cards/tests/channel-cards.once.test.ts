@@ -31,13 +31,15 @@ function cardsWith(v: { lesson?: string[]; carded?: string[]; students?: Record<
 }
 
 describe('ChannelCards.postOnce', () => {
-  const card = { type: 'lesson_started', lesson_id: LESSON, ends_at: AT } as const;
+  const START = '2026-12-18T07:30:00.000Z';
+  const card = { type: 'lesson_started', lesson_id: LESSON, starts_at: START, ends_at: AT } as const;
 
-  it('skips every channel that already has this card of this lesson (a redelivered event)', async () => {
+  it('skips every channel that already has this card of this run of the lesson', async () => {
     const { cards, inserted, asked } = cardsWith({ lesson: ['ch-1', 'ch-2'], carded: ['ch-1'] });
     await expect(cards.postOnce({ lessonId: LESSON, card, body: 'b' })).resolves.toBe(1);
     expect(inserted.map((r) => r.channel_id)).toEqual(['ch-2']);
-    expect(asked.carded).toEqual([[['ch-1', 'ch-2'], { type: 'lesson_started', lesson_id: LESSON }]]);
+    const match = { type: 'lesson_started', lesson_id: LESSON, starts_at: START };
+    expect(asked.carded).toEqual([[['ch-1', 'ch-2'], match]]);
   });
 
   it('posts nothing the second time, and nothing for a lesson without a channel', async () => {

@@ -429,7 +429,7 @@ POST /lessons/instant access=lessons.write guards=- code=- InstantController.cre
 POST /livekit/webhook access=public guards=- code=200 LivekitWebhookController.receive
 POST /me/avatar/upload-url access=signed-in guards=- code=- AccountController.avatarUploadUrl
 POST /me/notifications/read access=notifications.push guards=- code=204 NotificationsController.read
-POST /meetings access=meetings.write guards=- code=- InternalMeetingsController.create
+POST /meetings access=meetings.write|meetings.instant guards=- code=- InternalMeetingsController.create
 POST /meetings/:id/cancel access=meetings.write guards=- code=204 MeetingInvitesController.cancel
 POST /meetings/:id/end access=meetings.write guards=- code=204 InternalMeetingsController.end
 POST /meetings/:id/invitees access=meetings.write guards=- code=200 MeetingInvitesController.add

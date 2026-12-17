@@ -1,4 +1,5 @@
-import { cancelPolicyOf, DURATIONS, type Duration } from '@ab/catalog';
+import { cancelPolicyOf, DURATIONS, lessonStatusSchema, type Duration } from '@ab/catalog';
+import { z } from 'zod';
 
 // Executable specification of the ONE teacher-pay rule (migration 20261005000200): which lessons
 // count (public.lesson_counts_for_pay) and what a lesson pays (public.teacher_rate_for). The ledger
@@ -17,15 +18,35 @@ export interface PayLesson {
   isTrial: boolean;
 }
 
-const OUTCOME_PAID: ReadonlyMap<string, (s: PayRuleSettings) => boolean> = new Map([
-  ['completed', () => true],
-  ['late', (s: PayRuleSettings) => s.countLate],
-  ['no_show', (s: PayRuleSettings) => s.countNoShow],
-]);
+/** What lets an outcome pay: always, or the payout setting that names it. */
+const OUTCOME_GATES = ['paid', 'countLate', 'countNoShow'] as const;
+const outcomeGateSchema = z.enum(OUTCOME_GATES);
+
+const OUTCOME_PAID = z
+  .record(lessonStatusSchema, outcomeGateSchema.nullable())
+  .readonly()
+  .decode({
+    scheduled: null,
+    confirmed: null,
+    completed: 'paid',
+    late: 'countLate',
+    no_show: 'countNoShow',
+    rescheduled: null,
+    cancelled_by_teacher: null,
+    cancelled_by_admin: null,
+    excused: null,
+  });
+
+function outcomePaid(status: string, s: PayRuleSettings): boolean {
+  const known = lessonStatusSchema.safeParse(status);
+  const gate = known.success ? OUTCOME_PAID[known.data] : null;
+  const open = { paid: true, countLate: s.countLate, countNoShow: s.countNoShow };
+  return gate !== null && open[gate];
+}
 
 /** A cancellation pays as CANCEL_POLICY (@ab/catalog) says; an outcome as the settings say. */
 const statusPaid = (status: string, s: PayRuleSettings): boolean =>
-  cancelPolicyOf(status)?.paysTeacher ?? OUTCOME_PAID.get(status)?.(s) ?? false;
+  cancelPolicyOf(status)?.paysTeacher ?? outcomePaid(status, s);
 
 /**
  * Decided from the lesson alone, never from the student's CURRENT status: a student who churns

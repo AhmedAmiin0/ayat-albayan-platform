@@ -13,6 +13,9 @@ describe('teacherLessonProblem', () => {
     ],
     ['proposal_decided', new ApiError(409, { code: 'proposal_decided' })],
     ['outside_lesson_window', new ApiError(403, { code: 'outside_lesson_window' })],
+    ['invalid_transition', new ApiError(409, { code: 'invalid_transition', from: 'cancelled_by_admin' })],
+    ['invalid_transition', new ApiError(409, { code: 'lesson_closed' })],
+    ['request_not_found', new ApiError(404, { code: 'request_not_found' })],
   ])('reads %s from the API answer', (problem, error) => {
     expect(teacherLessonProblem(error)).toBe(problem);
   });

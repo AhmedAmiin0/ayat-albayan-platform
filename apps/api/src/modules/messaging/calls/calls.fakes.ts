@@ -9,6 +9,7 @@ import { CallsKit } from './flow/call-kit';
 import type { CallingLine } from './kapso/calling-line';
 import type { CallsApi } from './kapso/calls-api';
 import type { CallMove, CallRow, NewCall } from './store/call-row';
+import type { CallLessonsRepo } from './store/call-lessons.repo';
 import type { CallsRepo } from './store/calls.repo';
 
 export const LINE: CallingLine = {
@@ -133,3 +134,17 @@ export function fakeKit(input: { api?: CallsApi; thread?: Parameters<typeof fake
   const kit = new CallsKit(repo, api, threads as never, threads as never);
   return { kit, queries, api, threads };
 }
+
+const MIN_MS = 60_000;
+const at = (min: number): string => new Date(Date.now() + min * MIN_MS).toISOString();
+
+/** A teacher's lessons with that phone's students, near now: open now unless `open` is false. */
+export function fakeLessons(open = true) {
+  const lesson = open
+    ? { starts_at: at(-10), ends_at: at(35), room_opened_at: null }
+    : { starts_at: at(120), ends_at: at(165), room_opened_at: null };
+  return { lessonsNear: vi.fn(async (_q: object) => [lesson]) };
+}
+
+/** The lessons port with a lesson open now, typed for the OutboundCalls constructor. */
+export const openLessons = (): CallLessonsRepo => fakeLessons() as unknown as CallLessonsRepo;
