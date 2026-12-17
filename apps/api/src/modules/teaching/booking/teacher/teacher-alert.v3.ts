@@ -32,12 +32,12 @@ function firstPerTeacher(lessons: readonly AlertLessonRow[]): AlertLessonRow[] {
 const why = (e: unknown): string => (e instanceof Error ? e.message : String(e));
 
 /**
- * The lesson as every alert version names its link: a platform lesson's stored link goes to no
- * message, so teacher_lesson_v2's join button never carries its Meet code.
+ * The lesson as every alert version names it: a platform lesson's stored link goes to no message,
+ * and it is marked so it never goes as teacher_lesson_v2 (its join button is Meet only).
  */
 export function teacherNamed(lesson: AlertLessonRow, auto: boolean): AlertLessonRow {
   const platform = usesPlatform(meetingModeOf(lesson.teacher?.meeting_mode), auto);
-  return platform ? { ...lesson, meeting_link: null } : lesson;
+  return platform ? { ...lesson, meeting_link: null, platform } : lesson;
 }
 
 const roomLesson = (lesson: AlertLessonRow) => ({

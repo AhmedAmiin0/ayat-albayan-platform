@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fakeTeacherAlert } from '@/modules/teaching/booking/teacher/teacher-alert.fakes';
 import { teacherAlerts, type AlertLesson } from '@/modules/teaching/booking/teacher/teacher-alert.plan';
 
@@ -22,25 +22,45 @@ describe('teacherAlerts on a crm line', () => {
 });
 
 interface Row {
-  template_params: { crm?: { buttons?: string[] } };
+  template_key: string;
+  template_params: { '6'?: string; buttons?: string[]; crm?: { buttons?: string[] } };
 }
 
-describe('TeacherAlert as teacher_lesson_v2 on a crm line: the join button', () => {
+describe('TeacherAlert on a crm line: v2 carries a Meet code or does not go', () => {
   const MEET = 'https://meet.google.com/abc-defg-hij';
-  const buttons = async (meeting_mode: string) => {
+  afterEach(() => vi.unstubAllEnvs());
+  const alert = async (meeting_mode: string, v3: boolean) => {
+    vi.stubEnv('WA_PROVIDER', 'crm');
+    vi.stubEnv('WEB_ORIGIN', 'https://app.example');
     const lesson = { ...LESSON, meeting_link: MEET, teacher: { ...TEACHER, meeting_mode } };
-    const fake = fakeTeacherAlert({ lessons: [lesson] });
+    const fake = fakeTeacherAlert({ lessons: [lesson], v3 });
     fake.queries.students.mockImplementation(async () => STUDENTS);
     await fake.alert.toTeachers({ lessonIds: ['L1'], studentIds: ['s1', 's2'], kind: 'trial' });
-    const [row] = (fake.queries.queue.mock.calls[0]?.[0] ?? []) as readonly Row[];
-    return row?.template_params.crm?.buttons;
+    const rows = (fake.queries.queue.mock.calls[0]?.[0] ?? []) as readonly Row[];
+    return { rows, push: fake.push };
   };
 
-  it('a platform lesson: never the Meet code', async () => {
-    expect(await buttons('platform')).toEqual(['classroom/L1', 'teacher/report/L1']);
+  it('a platform lesson goes as v3: the classroom in {{6}}, the /join token, no v2 values', async () => {
+    const { rows } = await alert('platform', true);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.template_key).toBe('teacher_lesson_v3');
+    expect(rows[0]?.template_params).toMatchObject({
+      '6': 'https://app.example/classroom/L1',
+      buttons: ['join-L1', 'L1'],
+    });
+    expect(rows[0]?.template_params.crm).toBeUndefined();
+    expect(JSON.stringify(rows)).not.toContain('abc-defg-hij');
   });
 
-  it('a static lesson: the Meet code as before', async () => {
-    expect(await buttons('static')).toEqual(['abc-defg-hij', 'teacher/report/L1']);
+  it('a platform lesson without v3: never v2, no WhatsApp alert; the bell still rings', async () => {
+    const { rows, push } = await alert('platform', false);
+    expect(rows).toEqual([]);
+    expect(push.notifyProfiles).toHaveBeenCalledTimes(1);
+  });
+
+  it('a static lesson without v3: v2 with the Meet code, as before', async () => {
+    const { rows } = await alert('static', false);
+    expect(rows[0]?.template_key).toBe('teacher_new_student');
+    expect(rows[0]?.template_params.crm?.buttons).toEqual(['abc-defg-hij', 'teacher/report/L1']);
   });
 });

@@ -29,6 +29,8 @@ export interface AlertLesson {
   ends_at?: string | null;
   /** The lesson's own link: a Meet one fills the v2 join button with its code. */
   meeting_link?: string | null;
+  /** Held in our classroom (teacherNamed): it goes as v3 or not at all, never v2. */
+  platform?: boolean;
   teacher: AlertTeacher | null;
 }
 
@@ -50,10 +52,7 @@ interface AlertInput {
   v4?: ReadonlyMap<string, AlertV3>;
 }
 
-/**
- * One teacher's alert: the bell row (a profile to show it to) and the WhatsApp row (a phone to send
- * to).
- */
+/** One teacher's alert: the bell row (a profile to show it to), the WhatsApp row (a phone). */
 interface TeacherAlertPlan {
   push: PushTarget | null;
   message: QueuedMessage | null;
@@ -100,8 +99,12 @@ function v4Template({ teacher, lesson, input }: AlertParts): OutboundTemplate | 
   return v4 ? teacherLessonV4({ teacher, lesson, students, ...v4 }) : null;
 }
 
-/** teacher_new_student with the CRM's teacher_lesson_v2 values beside Meta's. */
-function olderTemplate({ teacher, lesson, input, names }: AlertParts): OutboundTemplate {
+/**
+ * teacher_new_student with the CRM's teacher_lesson_v2 values beside Meta's. None on a platform
+ * lesson: v2's join button is meet.google.com/{{1}} (docs/19), which cannot open our classroom.
+ */
+function olderTemplate({ teacher, lesson, input, names }: AlertParts): OutboundTemplate | null {
+  if (lesson.platform) return null;
   const startsAt = new Date(lesson.starts_at);
   const meta = teacherNewStudentMessage({ names, startsAt, tz: teacher.tz, kind: input.kind });
   const crm = teacherLessonCrm({ teacher, lesson, students: input.students });
@@ -111,7 +114,7 @@ function olderTemplate({ teacher, lesson, input, names }: AlertParts): OutboundT
 /** Newest first: each one answers null unless approved and complete. */
 const VERSIONS = [v4Template, v3Template] as const;
 
-const alertTemplate = (parts: AlertParts): OutboundTemplate =>
+const alertTemplate = (parts: AlertParts): OutboundTemplate | null =>
   VERSIONS.map((build) => build(parts)).find((t) => t !== null) ?? olderTemplate(parts);
 
 export function teacherAlerts(input: AlertInput): TeacherAlertPlan[] {
@@ -130,7 +133,7 @@ export function teacherAlerts(input: AlertInput): TeacherAlertPlan[] {
       : null;
     const template = alertTemplate({ teacher, lesson, input, names });
     // Only the lesson's teacher's number on record, and only while they are still on staff.
-    const message = teacher.phone_e164 && staffReachable(teacher)
+    const message = template && teacher.phone_e164 && staffReachable(teacher)
       ? queuedRow({
           phone: teacher.phone_e164,
           lessonId: lesson.id,
