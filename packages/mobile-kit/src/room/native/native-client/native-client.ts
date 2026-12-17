@@ -2,6 +2,7 @@ import type { RoomClient } from '../../model/room-types';
 import type { LiveKitNative } from '../livekit-native';
 import { localControls } from '../native-local';
 import { roomStore } from '../native-store';
+import { nativeData } from './native-data';
 
 /**
  * The real client: one livekit-client Room behind RoomClient (the web's livekit-room.ts, for the
@@ -42,5 +43,6 @@ export function createNativeClient({ lk }: LiveKitNative): RoomClient {
     setMic: local.setMic,
     setCamera: local.setCamera,
     switchCamera: local.switchCamera,
+    ...nativeData({ lk }, room),
   };
 }

@@ -1,6 +1,7 @@
 import type { JoinRole } from '@ab/schedule';
 import type { ComponentType } from 'react';
 import type { AudioOutput } from './audio-output';
+import type { RoomData } from './room-data.types';
 
 /**
  * The LiveKit connection as the room screen sees it (the client maps LiveKit's events to these).
@@ -57,7 +58,7 @@ export interface MediaWish {
   cam: boolean;
 }
 
-export interface RoomClient {
+export interface RoomClient extends RoomData {
   /**
    * Connects, then turns on what `media` asks for; a refused device stays off (never a failed
    * join).
