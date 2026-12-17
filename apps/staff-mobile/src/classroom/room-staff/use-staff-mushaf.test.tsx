@@ -1,0 +1,54 @@
+import { act, renderHook, waitFor } from '@testing-library/react-native';
+import type { ReactNode } from 'react';
+import { RootGateProvider } from '@ab/mobile-kit';
+import { freshQueryClient, queryWrapper, seedPublicConfig } from '@ab/mobile-kit/testing';
+import { mockCall } from '@ab/testing/mock-call';
+import { useStaffMushaf } from './use-staff-mushaf';
+
+const mockApi = mockCall();
+jest.mock('@ab/mobile-kit/lib/http/api', () => ({
+  ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
+  call: (request: unknown) => mockApi.call(request),
+}));
+
+const L = '0a5c2b1e-6c3e-4d61-9a43-1b2f9b8e7d10';
+const LESSON = { kind: 'lesson', id: L } as const;
+const MARKS = [{ word: '1:1:2', kind: 'mistake', ayah: '1:1' }] as const;
+type Gate = 'teacher' | 'admin';
+
+function setup(target: { kind: 'lesson' | 'meeting'; id: string }, gate: Gate = 'teacher') {
+  mockApi.reset();
+  mockApi.answer('GET', `/lessons/${L}/report-form`, {
+    entries: [{ student: { id: 's-1', name: 'سارة' } }],
+  });
+  mockApi.answer('POST', `/lessons/${L}/word-marks`, { saved: 1, replayed: false });
+  const client = freshQueryClient();
+  seedPublicConfig(client, { classroom_mushaf_enabled: true });
+  const Query = queryWrapper(client);
+  const wrapper = ({ children }: { children: ReactNode }) => (
+    <RootGateProvider value={gate}>
+      <Query>{children}</Query>
+    </RootGateProvider>
+  );
+  return renderHook(() => useStaffMushaf(target), { wrapper });
+}
+
+test('the lesson teacher saves the room marks to the picked report, once per batch', async () => {
+  const { result } = await setup(LESSON);
+  expect(result.current.enabled).toBe(true);
+  await waitFor(() => expect(result.current.students).toEqual([{ id: 's-1', name: 'سارة' }]));
+  await act(async () => result.current.onSaveMarks?.({ marks: [...MARKS], studentId: 's-1' }));
+  await act(async () => result.current.onSaveMarks?.({ marks: [...MARKS], studentId: 's-1' }));
+  const posts = mockApi.writes().map((w) => w.body as { idempotency_key: string });
+  expect(posts).toHaveLength(2);
+  expect(posts[0]).toMatchObject({ student_id: 's-1', marks: [{ word: '1:1:2', kind: 'mistake' }] });
+  expect(posts[1]?.idempotency_key).toBe(posts[0]?.idempotency_key);
+});
+
+test('a meeting, or staff who are not the teacher, get the switch only and read no report', async () => {
+  const meeting = await setup({ kind: 'meeting', id: L });
+  expect(meeting.result.current).toEqual({ enabled: true });
+  const admin = await setup(LESSON, 'admin');
+  expect(admin.result.current).toEqual({ enabled: true });
+  expect(mockApi.reads().filter((r) => r.path.includes('report-form'))).toEqual([]);
+});

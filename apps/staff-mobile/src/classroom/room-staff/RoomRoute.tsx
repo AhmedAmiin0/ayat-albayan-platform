@@ -7,6 +7,7 @@ import { t } from '@ab/mobile-kit';
 import { fetchJoin } from './fetch-join';
 import { staffHost } from './staff-host';
 import { useRoomChat } from './use-room-chat';
+import { useStaffMushaf } from './use-staff-mushaf';
 
 const back = () => {
   if (router.canGoBack()) router.back();
@@ -42,6 +43,7 @@ export function RoomRoute() {
   const target = parseTarget(params.kind, params.id);
   const native = useNativeRoom();
   const chat = useRoomChat(params.student ?? null);
+  const mushaf = useStaffMushaf(target);
   const navigation = useNavigation();
   const backSource: BackSource = (listener) => navigation.addListener('beforeRemove', listener);
   const platform = native.data;
@@ -59,6 +61,7 @@ export function RoomRoute() {
       chat={chat}
       backSource={backSource}
       fetchJoin={fetchJoin}
+      mushaf={mushaf}
       onBrowser={() => void Linking.openURL(roomWebUrl(target))}
     />
   );
