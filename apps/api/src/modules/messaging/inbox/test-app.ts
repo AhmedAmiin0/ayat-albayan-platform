@@ -41,6 +41,7 @@ const inboxSettings = () => ({
   read: async (): Promise<InboxSettingsValues> => ({
     upload_max_mb: SETTING_DEFAULTS.upload_max_mb,
     renewal_alert_remaining: SETTING_DEFAULTS.renewal_alert_remaining,
+    meeting_link_auto: SETTING_DEFAULTS.meeting_link_auto,
   }),
 });
 

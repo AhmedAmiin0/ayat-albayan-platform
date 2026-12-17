@@ -4,6 +4,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { BalanceRepo } from '@/modules/finance/subscriptions/money/balance.repo';
 import { PackagesService } from '@/modules/finance/subscriptions/money/packages.service';
+import { InboxSettings } from '@/modules/messaging/inbox/inbox.settings';
 import { knownNumber, type KnownNumber } from './known-number';
 import type { ThreadWindow } from '@/modules/messaging/inbox/send/send-number';
 import { upcomingLessons, type LessonsOf } from './thread-lessons';
@@ -28,6 +29,7 @@ export class ThreadsRepo {
     @Inject(DB) private readonly db: Db,
     private readonly packages: PackagesService,
     private readonly balances: BalanceRepo,
+    private readonly settings: InboxSettings,
   ) {}
 
   /** H1 (docs/22): default order is newest message first; the caller marks unsupported rows. */
@@ -71,8 +73,9 @@ export class ThreadsRepo {
   }
 
   /** The guardian's / teacher's next open lessons (thread-lessons.ts); with `teacherId` only theirs. */
-  lessons(thread: LessonsOf, now: Date, teacherId?: string): Promise<ThreadLesson[]> {
-    return upcomingLessons(this.db, { thread, now, teacherId });
+  async lessons(thread: LessonsOf, now: Date, teacherId?: string): Promise<ThreadLesson[]> {
+    const { meeting_link_auto: auto } = await this.settings.read();
+    return upcomingLessons(this.db, { thread, now, teacherId, auto });
   }
 
   /** The guardian, lead and the guardian's students with their packages (thread-people.ts). */
