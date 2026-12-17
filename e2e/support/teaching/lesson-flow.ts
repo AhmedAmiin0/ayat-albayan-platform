@@ -34,7 +34,8 @@ export async function seedFlowTeacher(tag: string): Promise<FlowTeacher> {
   const teacherId = await seedTeacherRow(profileId, name);
   const family = await seedFamily(`أم ${tag}`, [`طالبة ${tag}`]);
   const studentId = family.studentIds[0] ?? '';
-  await withSql((sql) => sql`update public.students set teacher_id = ${teacherId} where id = ${studentId}`);
+  await withSql((sql) => sql`update public.students set teacher_id = ${teacherId}, status = 'active'
+    where id = ${studentId}`);
   return { profileId, teacherId, studentId, token: await tokenOf(email, PASSWORD) };
 }
 

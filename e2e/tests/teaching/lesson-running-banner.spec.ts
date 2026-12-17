@@ -19,6 +19,8 @@ test.describe('the running lesson in the chat', () => {
   });
 
   test('appears when the room starts and goes when it ends', async ({ request }) => {
+    // The outbox first ticks 30 s after boot, then every 5 s; the cards wait for it.
+    test.setTimeout(180_000);
     const call = apiAs(request, t.token);
     const running = async () => (await (await call('get', `/teachers/me/channels/${t.studentId}/running-lesson`)).json()).running;
     expect(await running()).toBeNull();
