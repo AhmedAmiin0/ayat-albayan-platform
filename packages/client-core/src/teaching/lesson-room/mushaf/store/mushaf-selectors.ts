@@ -1,4 +1,4 @@
-import { type MarkKind, type WordKey } from '@ab/shared';
+import type { MarkKind, WordKey } from '@ab/shared';
 import { ayahOfWord, compareWordKeys } from '@ab/shared/mushaf';
 import type { MarkedWord, MushafPointer, MushafState, PointedBy } from '../model';
 

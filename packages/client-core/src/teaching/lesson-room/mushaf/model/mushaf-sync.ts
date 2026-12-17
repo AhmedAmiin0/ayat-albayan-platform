@@ -1,4 +1,4 @@
-import { type AyahKey, type MarkKind, type WordKey } from '@ab/shared';
+import type { AyahKey, MarkKind, WordKey } from '@ab/shared';
 import { compareWordKeys, MUSHAF_SYNC_MAX_BYTES, type MushafMessageOf } from '@ab/shared/mushaf';
 import { studentPointersOff } from './mushaf-handlers';
 import { withLeader } from './mushaf-state';
