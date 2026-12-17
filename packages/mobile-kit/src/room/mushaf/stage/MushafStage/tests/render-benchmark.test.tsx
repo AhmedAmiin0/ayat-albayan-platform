@@ -10,11 +10,11 @@ import { PageText } from '../../PageText';
 // docs/73 «Phone: page parse and layout ≤ 30 ms», second half: the page text of the longest page
 // (133 words) rendered by React into the jest-expo host tree. This is React's render and commit
 // in Node, not native layout or drawing on a phone: the staged lesson measures that.
-const RENDERS = 11;
+const RENDERS = 21;
 const decodeJson: (text: string) => unknown = JSON.parse;
 
-// Jest runs suites side by side, so a warm render's time also measures the other workers: the
-// fastest warm render is held to the budget, and the median and slowest are printed beside it.
+// Run in band, yet other packages may test at the same time on CI: the fastest warm render is held
+// to the budget, and the median and slowest are printed beside it.
 test('the longest page text renders within 30 ms (fastest warm render)', async () => {
   const page = mushafPage.parse(decodeJson(pageFile(LONGEST_PAGE)));
   const mushaf = createMushafStore(LEAD);

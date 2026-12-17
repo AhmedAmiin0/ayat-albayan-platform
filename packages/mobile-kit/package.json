@@ -14,7 +14,7 @@
     "build": "tsgo --noEmit",
     "dev": "tsgo --noEmit --watch",
     "typecheck": "tsgo --noEmit",
-    "test": "jest"
+    "test": "jest && jest -c jest.bench.config.cjs --runInBand"
   },
   "dependencies": {
     "@ab/catalog": "workspace:*",
