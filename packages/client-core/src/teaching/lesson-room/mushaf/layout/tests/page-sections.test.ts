@@ -1,6 +1,26 @@
+import type { MushafPage } from '@ab/shared/mushaf';
 import { describe, expect, it } from 'vitest';
-import { PAGE_ONE, PAGE_TWO } from '@ab/web-kit/classroom/room/mushaf/testing/mushaf-pages.fixture';
-import { pageSections } from '@ab/web-kit/classroom/room/mushaf/stage/page-sections';
+import { pageSections } from '../page-sections';
+
+const PAGE_ONE: MushafPage = {
+  v: 1,
+  p: 1,
+  b: [
+    { t: 'surah', s: 1 },
+    { t: 'ayah', s: 1, a: 1, w: ['بِسْمِ', 'ٱللَّهِ', 'ٱلرَّحْمَٰنِ', 'ٱلرَّحِيمِ'] },
+  ],
+};
+
+const PAGE_TWO: MushafPage = {
+  v: 1,
+  p: 2,
+  b: [
+    { t: 'surah', s: 2 },
+    { t: 'basmala', text: 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ' },
+    { t: 'ayah', s: 2, a: 1, w: ['الٓمٓ'] },
+    { t: 'ayah', s: 2, a: 2, w: ['ذَٰلِكَ', 'ٱلْكِتَٰبُ'] },
+  ],
+};
 
 describe('pageSections', () => {
   it('opens a section at each surah heading, with its basmala line', () => {

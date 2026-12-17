@@ -1,4 +1,4 @@
-import { pageSections } from '@ab/web-kit/classroom/room/mushaf/stage/page-sections';
+import { pageSections } from '@ab/client-core/mushaf';
 import { useRenderMeasure } from '@ab/web-kit/classroom/room/mushaf/stage/use-render-measure';
 import type { PageTextProps } from './PageText.types';
 

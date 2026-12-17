@@ -1,4 +1,4 @@
-import { MUSHAF_FONT_FAMILY, MUSHAF_FONT_PATH } from '@ab/shared/mushaf';
+import { MUSHAF_FONT_FAMILY, MUSHAF_FONT_PATH, MUSHAF_FONT_TTF_PATH } from '@ab/shared/mushaf';
 import type { MushafFontPort } from './mushaf-files.port';
 
 const loads = new WeakMap<MushafFontPort, Promise<void>>();
@@ -7,7 +7,8 @@ const loads = new WeakMap<MushafFontPort, Promise<void>>();
 export function loadMushafFont(port: MushafFontPort): Promise<void> {
   const known = loads.get(port);
   if (known) return known;
-  const loading = port.load({ family: MUSHAF_FONT_FAMILY, path: MUSHAF_FONT_PATH });
+  const face = { family: MUSHAF_FONT_FAMILY, path: MUSHAF_FONT_PATH, ttf: MUSHAF_FONT_TTF_PATH };
+  const loading = port.load(face);
   loads.set(port, loading);
   loading.catch(() => loads.delete(port));
   return loading;

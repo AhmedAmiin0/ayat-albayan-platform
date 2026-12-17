@@ -9,7 +9,10 @@ export interface MushafFilesPort {
 
 export interface MushafFontFace {
   family: string;
+  /** The woff2 the web loads. */
   path: string;
+  /** The same font as TrueType: phone font loaders read no woff2. */
+  ttf: string;
 }
 
 /** Makes the mushaf font usable for drawing (FontFace on the web, the native loader on a phone). */

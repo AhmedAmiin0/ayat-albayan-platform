@@ -18,7 +18,8 @@ describe('web mushaf font', () => {
       },
     );
     Object.defineProperty(document, 'fonts', { value: { add }, configurable: true });
-    await webMushafFont.load({ family: 'AB Mushaf', path: '/mushaf/x/amiri-quran.woff2' });
+    const ttf = '/mushaf/x/amiri-quran.ttf';
+    await webMushafFont.load({ family: 'AB Mushaf', path: '/mushaf/x/amiri-quran.woff2', ttf });
     expect(created).toEqual([
       ['AB Mushaf', 'url(/mushaf/x/amiri-quran.woff2)', { display: 'block' }],
     ]);
