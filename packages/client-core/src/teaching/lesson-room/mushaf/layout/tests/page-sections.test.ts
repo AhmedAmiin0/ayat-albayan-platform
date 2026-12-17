@@ -1,6 +1,6 @@
 import type { MushafPage } from '@ab/shared/mushaf';
 import { describe, expect, it } from 'vitest';
-import { pageSections } from '../page-sections';
+import { ayahWords, pageSections } from '../page-sections';
 
 const PAGE_ONE: MushafPage = {
   v: 1,
@@ -48,6 +48,16 @@ describe('pageSections', () => {
     expect(pageSections(page).map((x) => [x.key, x.surah, x.ayat.length])).toEqual([
       ['2:286', null, 1],
       ['3:1', 3, 1],
+    ]);
+  });
+});
+
+describe('ayahWords', () => {
+  it('keys each word of a verse by surah, ayah and its 1-based place', () => {
+    const ayah = { t: 'ayah' as const, s: 2, a: 2, w: ['ذَٰلِكَ', 'ٱلْكِتَٰبُ'] };
+    expect(ayahWords(ayah)).toEqual([
+      { key: '2:2:1', text: 'ذَٰلِكَ' },
+      { key: '2:2:2', text: 'ٱلْكِتَٰبُ' },
     ]);
   });
 });

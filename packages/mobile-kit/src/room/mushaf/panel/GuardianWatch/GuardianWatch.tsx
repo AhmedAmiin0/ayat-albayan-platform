@@ -11,9 +11,7 @@ export function GuardianWatch(props: GuardianWatchProps) {
   const w = useGuardianWatch(props);
   if (!w.shown) return null;
   return (
-    <View
-      style={{ gap: space[2], padding: space[4], ...raisedCard(color, shape.radius.lg) }}
-    >
+    <View style={{ gap: space[2], padding: space[4], ...raisedCard(color, shape.radius.lg) }}>
       <AppText
         testID="mushaf-watch-status"
         accessibilityLiveRegion="polite"

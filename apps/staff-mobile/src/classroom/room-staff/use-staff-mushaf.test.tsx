@@ -41,7 +41,10 @@ test('the lesson teacher saves the room marks to the picked report, once per bat
   await act(async () => result.current.onSaveMarks?.({ marks: [...MARKS], studentId: 's-1' }));
   const posts = mockApi.writes().map((w) => w.body as { idempotency_key: string });
   expect(posts).toHaveLength(2);
-  expect(posts[0]).toMatchObject({ student_id: 's-1', marks: [{ word: '1:1:2', kind: 'mistake' }] });
+  expect(posts[0]).toMatchObject({
+    student_id: 's-1',
+    marks: [{ word: '1:1:2', kind: 'mistake' }],
+  });
   expect(posts[1]?.idempotency_key).toBe(posts[0]?.idempotency_key);
 });
 

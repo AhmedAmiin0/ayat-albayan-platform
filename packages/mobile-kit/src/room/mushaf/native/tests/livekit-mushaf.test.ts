@@ -25,7 +25,11 @@ test('hands on only valid packets of its topic, with the sender from the transpo
   const heard = jest.fn();
   const off = port.subscribe(heard);
   client.deliver({ bytes: bytes({ t: 'goto', p: 3 }), topic: 'chat', from: TEACHER });
-  client.deliver({ bytes: bytes({ t: 'goto', p: 3, by: 'x' }), topic: MUSHAF_TOPIC, from: TEACHER });
+  client.deliver({
+    bytes: bytes({ t: 'goto', p: 3, by: 'x' }),
+    topic: MUSHAF_TOPIC,
+    from: TEACHER,
+  });
   client.deliver({ bytes: new TextEncoder().encode('{'), topic: MUSHAF_TOPIC, from: TEACHER });
   expect(heard).not.toHaveBeenCalled();
   client.deliver({ bytes: bytes({ t: 'goto', p: 3 }), topic: MUSHAF_TOPIC, from: TEACHER });
@@ -37,7 +41,11 @@ test('hands on only valid packets of its topic, with the sender from the transpo
 
 test('a page pushed before anyone subscribes waits for the page store', () => {
   const { client, port } = setup();
-  client.deliver({ bytes: bytes({ t: 'open', on: true, p: 5 }), topic: MUSHAF_TOPIC, from: TEACHER });
+  client.deliver({
+    bytes: bytes({ t: 'open', on: true, p: 5 }),
+    topic: MUSHAF_TOPIC,
+    from: TEACHER,
+  });
   const heard = jest.fn();
   port.subscribe(heard);
   expect(heard).toHaveBeenCalledWith({ t: 'open', on: true, p: 5 }, TEACHER);

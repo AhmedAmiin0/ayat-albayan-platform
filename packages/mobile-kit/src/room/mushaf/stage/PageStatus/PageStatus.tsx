@@ -18,7 +18,12 @@ export function PageStatus({ failed, onRetry }: PageStatusProps) {
   return (
     <AppText
       accessibilityLiveRegion="polite"
-      style={{ textAlign: 'center', paddingVertical: space[5], color: color.ink2, fontSize: type.size.sm }}
+      style={{
+        textAlign: 'center',
+        paddingVertical: space[5],
+        color: color.ink2,
+        fontSize: type.size.sm,
+      }}
     >
       {t.mushaf.loading}
     </AppText>

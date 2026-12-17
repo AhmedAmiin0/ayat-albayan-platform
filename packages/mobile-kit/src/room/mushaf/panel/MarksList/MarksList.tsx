@@ -35,7 +35,10 @@ export function MarksList(props: MarksListProps) {
       {m.canSave ? (
         <Button label={t.mushaf.marks.save} busy={m.busy} disabled={m.disabled} onPress={m.save} />
       ) : null}
-      <AppText accessibilityLiveRegion="polite" style={{ fontSize: type.size.xs, color: color.ink2 }}>
+      <AppText
+        accessibilityLiveRegion="polite"
+        style={{ fontSize: type.size.xs, color: color.ink2 }}
+      >
         {m.note}
       </AppText>
     </Section>

@@ -1,24 +1,8 @@
-import {
-  createMushafPen,
-  useMushafFont,
-  useMushafPageText,
-  useMushafStatus,
-} from '@ab/client-core/mushaf';
-import { useState } from 'react';
+import { useMushafStageState } from '@ab/client-core/mushaf';
 import type { MushafStageProps } from './MushafStage.types';
 
 /** Ready once the page text is read and the font is settled (loaded, or failed to a fallback). */
 export function useMushafStage({ room }: MushafStageProps) {
-  const status = useMushafStatus(room.mushaf);
-  const [pen] = useState(() => createMushafPen(room.mushaf));
-  const text = useMushafPageText(room.mushaf, room.files);
-  const font = useMushafFont(room.font);
-  return {
-    page: status.page,
-    pen,
-    text: text.data,
-    ready: text.isSuccess && !font.isPending,
-    failed: text.isError,
-    retry: () => void text.refetch(),
-  };
+  const { page, pen, text, ready, failed, retry } = useMushafStageState(room);
+  return { page, pen, text, ready, failed, retry };
 }

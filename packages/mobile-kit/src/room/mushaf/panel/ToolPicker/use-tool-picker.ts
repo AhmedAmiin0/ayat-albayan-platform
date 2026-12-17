@@ -1,9 +1,4 @@
-import {
-  toolsFor,
-  useMushafStatus,
-  useMushafTool,
-  type MushafTool,
-} from '@ab/client-core/mushaf';
+import { toolsFor, useMushafStatus, useMushafTool, type MushafTool } from '@ab/client-core/mushaf';
 import { t } from '../../../../lib/i18n/i18n';
 import type { ToolPickerProps } from './ToolPicker.types';
 

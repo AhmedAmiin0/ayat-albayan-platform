@@ -1,3 +1,4 @@
+import type { WordKey } from '@ab/shared';
 import type { MushafBlock } from '@ab/shared/mushaf';
 
 export type AyahBlock = Extract<MushafBlock, { t: 'ayah' }>;
@@ -11,4 +12,9 @@ export interface PageSection {
   surah: number | null;
   basmala: string | null;
   ayat: AyahBlock[];
+}
+
+export interface AyahWord {
+  key: WordKey;
+  text: string;
 }

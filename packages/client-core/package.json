@@ -4,7 +4,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./mushaf": "./src/teaching/lesson-room/mushaf/index.ts"
+    "./mushaf": "./src/teaching/lesson-room/mushaf/index.ts",
+    "./mushaf/testing": "./src/teaching/lesson-room/mushaf/testing/index.ts"
   },
   "scripts": {
     "build": "tsgo --noEmit",

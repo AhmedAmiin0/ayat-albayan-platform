@@ -13,11 +13,14 @@ const markLook = z.object({
 
 // Each mark kind has its own underline style as well as its tint, so no kind rests on colour alone
 // (docs/73 canvas: mistake solid, tajweed dashed, note dotted).
-const MARK_LOOK = z.record(markKind, markLook).readonly().decode({
-  mistake: { tint: 'badSoft', line: 'bad', style: 'solid' },
-  tajweed: { tint: 'actSoft', line: 'act', style: 'dashed' },
-  note: { tint: 'neutralSoft', line: 'read', style: 'dotted' },
-});
+const MARK_LOOK = z
+  .record(markKind, markLook)
+  .readonly()
+  .decode({
+    mistake: { tint: 'badSoft', line: 'bad', style: 'solid' },
+    tajweed: { tint: 'actSoft', line: 'act', style: 'dashed' },
+    note: { tint: 'neutralSoft', line: 'read', style: 'dotted' },
+  });
 
 const swatchTone = z.enum(['badSoft', 'actSoft', 'neutralSoft', 'okSoft', 'page', 'lapisWash']);
 

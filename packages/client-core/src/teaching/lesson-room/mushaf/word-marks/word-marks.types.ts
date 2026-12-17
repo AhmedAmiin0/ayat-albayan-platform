@@ -54,3 +54,10 @@ export interface SaveMarksInput {
 
 /** The lesson teacher's save of the room's marks to one student's lesson report. */
 export type SaveMarks = (input: SaveMarksInput) => Promise<unknown>;
+
+export interface RoomMarksSaveInput {
+  call: Call;
+  lessonId: string;
+  /** A new idempotency key (a uuid). */
+  make: () => string;
+}

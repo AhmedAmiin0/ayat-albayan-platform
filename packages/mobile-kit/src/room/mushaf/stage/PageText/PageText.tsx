@@ -1,7 +1,8 @@
 import { View } from 'react-native';
 import { AppText } from '../../../../ui';
 import { space } from '../../../../theme';
-import { AyahRun } from '../AyahRun';
+import { AyahEnd } from '../AyahEnd';
+import { PageWord } from '../PageWord';
 import { SurahTitle } from '../SurahTitle';
 import type { PageTextProps } from './PageText.types';
 import { usePageText } from './use-page-text';
@@ -18,9 +19,25 @@ export function PageText(props: PageTextProps) {
             <AppText style={[p.text, { textAlign: 'center' }]}>{section.basmala}</AppText>
           )}
           <AppText style={[p.text, { textAlign: 'justify' }]}>
-            {section.ayat.map((ayah) => (
-              <AyahRun key={`${ayah.s}:${ayah.a}`} room={props.room} pen={props.pen} ayah={ayah} />
-            ))}
+            {section.items.map((item) =>
+              item.type === 'word' ? (
+                <PageWord
+                  key={item.key}
+                  room={props.room}
+                  pen={props.pen}
+                  word={item.key}
+                  text={item.text}
+                />
+              ) : (
+                <AyahEnd
+                  key={item.key}
+                  room={props.room}
+                  pen={props.pen}
+                  surah={item.surah}
+                  ayah={item.ayah}
+                />
+              ),
+            )}
           </AppText>
         </View>
       ))}

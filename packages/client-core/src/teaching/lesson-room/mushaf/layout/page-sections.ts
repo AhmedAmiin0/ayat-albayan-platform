@@ -1,5 +1,5 @@
-import type { MushafBlock, MushafPage } from '@ab/shared/mushaf';
-import type { PageSection } from './page-sections.types';
+import { toWordKey, type MushafBlock, type MushafPage } from '@ab/shared/mushaf';
+import type { AyahBlock, AyahWord, PageSection } from './page-sections.types';
 
 type BlockOf<T extends MushafBlock['t']> = Extract<MushafBlock, { t: T }>;
 type Steps = { [T in MushafBlock['t']]: (sections: PageSection[], b: BlockOf<T>) => PageSection[] };
@@ -37,3 +37,7 @@ function step<T extends MushafBlock['t']>(sections: PageSection[], b: BlockOf<T>
 /** The page's blocks grouped into what the page draws: heading, basmala line, verse paragraph. */
 export const pageSections = (page: MushafPage): PageSection[] =>
   page.b.reduce<PageSection[]>(step, []);
+
+/** A verse's words with their keys, in reading order. */
+export const ayahWords = (ayah: AyahBlock): AyahWord[] =>
+  ayah.w.map((text, i) => ({ key: toWordKey(ayah.s, ayah.a, i + 1), text }));

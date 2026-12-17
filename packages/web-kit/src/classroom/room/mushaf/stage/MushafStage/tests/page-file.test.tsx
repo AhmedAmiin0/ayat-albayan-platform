@@ -1,10 +1,8 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
-import {
-  PAGE_ONE,
-  pendingFiles,
-} from '@ab/web-kit/classroom/room/mushaf/testing/mushaf-pages.fixture';
+import { PAGE_ONE } from '@ab/client-core/mushaf/testing';
+import { pendingFiles } from '@ab/web-kit/classroom/room/mushaf/testing/mushaf-pages.fixture';
 import {
   drawn,
   LEAD,

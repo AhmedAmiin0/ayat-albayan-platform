@@ -1,16 +1,9 @@
 import { newClientId } from '@ab/client-core';
-import {
-  batchKey,
-  marksBody,
-  studentsOf,
-  useSaveWordMarks,
-  type SaveMarksInput,
-} from '@ab/client-core/mushaf';
+import { studentsOf, useRoomMarksSave } from '@ab/client-core/mushaf';
 import { call, usePublicConfig, useRootGate } from '@ab/mobile-kit';
 import type { MushafRoomOptions } from '@ab/mobile-kit/room';
 import type { RoomTarget } from '@ab/schedule';
 import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
 import { reportFormQuery } from '@/core/lib/query/report-form';
 
 /** Only the lesson's teacher saves to its report (a meeting has none; the API checks again). */
@@ -26,15 +19,6 @@ export function useStaffMushaf(target: RoomTarget | null): MushafRoomOptions {
   const saves = savesToReport(target, useRootGate());
   const lessonId = target?.id ?? '';
   const form = useQuery({ ...reportFormQuery(lessonId), enabled: saves });
-  const save = useSaveWordMarks(call);
-  const [keys] = useState(() => new Map<string, string>());
-  const onSaveMarks = async ({ marks, studentId }: SaveMarksInput) => {
-    const body = {
-      idempotency_key: batchKey(keys, { student: studentId, marks, make: newClientId }),
-      student_id: studentId,
-      marks: marksBody(marks),
-    };
-    await save.mutateAsync({ lessonId, body });
-  };
+  const onSaveMarks = useRoomMarksSave({ call, lessonId, make: newClientId });
   return saves ? { enabled, onSaveMarks, students: studentsOf(form.data) } : { enabled };
 }

@@ -17,7 +17,9 @@ const CODE = /\.(?:ts|tsx|js)$/;
 // Tests never reach a bundle (and this one names the files it looks for).
 const TEST = /\.test\.tsx?$/;
 const FILE = String.raw`(?:public\/mushaf|\/mushaf\/[0-9a-f]{10}\/|amiri|\.woff2|\.ttf)`;
-const BUNDLED = new RegExp(String.raw`(?:from\s*|require\(\s*|import\(\s*)['"][^'"]*${FILE}[^'"]*['"]`);
+const BUNDLED = new RegExp(
+  String.raw`(?:from\s*|require\(\s*|import\(\s*)['"][^'"]*${FILE}[^'"]*['"]`,
+);
 
 const codeIn = (dir: string): string[] =>
   fs

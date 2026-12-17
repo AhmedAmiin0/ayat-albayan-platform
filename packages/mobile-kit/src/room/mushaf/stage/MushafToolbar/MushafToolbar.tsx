@@ -12,10 +12,20 @@ export function MushafToolbar(props: MushafToolbarProps) {
   return (
     <View
       accessibilityRole="toolbar"
-      style={{ flexDirection: 'row', alignItems: 'center', gap: space[2], paddingHorizontal: space[3] }}
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: space[2],
+        paddingHorizontal: space[3],
+      }}
     >
       <View style={{ display: bar.turn }}>
-        <IconButton label={t.mushaf.prev} testID="mushaf-prev" disabled={bar.atFirst} onPress={bar.prev}>
+        <IconButton
+          label={t.mushaf.prev}
+          testID="mushaf-prev"
+          disabled={bar.atFirst}
+          onPress={bar.prev}
+        >
           <Chevron to="prev" color={color.coverInk} />
         </IconButton>
       </View>
@@ -27,7 +37,12 @@ export function MushafToolbar(props: MushafToolbarProps) {
         {bar.where}
       </AppText>
       <View style={{ display: bar.turn }}>
-        <IconButton label={t.mushaf.next} testID="mushaf-next" disabled={bar.atLast} onPress={bar.next}>
+        <IconButton
+          label={t.mushaf.next}
+          testID="mushaf-next"
+          disabled={bar.atLast}
+          onPress={bar.next}
+        >
           <Chevron to="next" color={color.coverInk} />
         </IconButton>
       </View>
