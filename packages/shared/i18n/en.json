@@ -5660,7 +5660,8 @@
       }
     },
     "recordedNotice": "This session is recorded",
-    "chatClosedTrial": "Text chat is closed in trial lessons."
+    "chatClosedTrial": "Text chat is closed in trial lessons.",
+    "guardianOf": "{name}'s guardian"
   },
   "sales": {
     "title": "Sales",

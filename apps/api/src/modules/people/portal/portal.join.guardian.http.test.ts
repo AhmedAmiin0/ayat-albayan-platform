@@ -20,12 +20,13 @@ describe('POST /portal/students/:id/lessons/:lessonId/join: who joins as what', 
     t.lessons.one.mockResolvedValue(lessonRow({ teacher: PLATFORM }));
   });
 
-  it('a guardian login is admitted as guardian through the same student link row', async () => {
+  it("a guardian login is admitted as guardian under its own login, not the student's link", async () => {
     expect((await t.call('POST', joinOf(S1), 'guardianA')).statusCode).toBe(200);
     expect(t.admission.admit).toHaveBeenCalledWith(
-      expect.objectContaining({ role: 'guardian', principal: { joinLinkId: 'jl-1' } }),
+      expect.objectContaining({ role: 'guardian', principal: { userId: 'g-a' } }),
       expect.any(Date),
     );
+    expect(t.classroom.lessonLinkId).not.toHaveBeenCalled();
     vi.useRealTimers();
   });
 
