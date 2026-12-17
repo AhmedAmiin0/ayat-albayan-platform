@@ -1,20 +1,20 @@
-# 74 · Lesson books: Nour Al-Bayan and uploaded PDFs in the live lesson
+# 74 · Lesson books: uploaded PDFs and typed classics in the live lesson
 
 Owner asks of 2026-12-17: add Nour Al-Bayan to the lesson room like the Quran page (docs/73); let
 staff upload a PDF and add it to the teacher's lesson options; a teacher may have several books.
+Owner decision of 2026-12-18: public domain classics are typed into the platform in the academy's
+style, so a teacher marks a word or a letter; books that need permission stay PDFs.
 Every phone change after staff 0.9.0 (versionCode 9) and family versionCode 13 ships by OTA.
 Canvas: https://claude.ai/artifact/UQYWRz1EBKicMBf5bHzZTn
 
 Migration stamps `20261220000100–199`. Branch `feat/lesson-books`: PR A (db, api, render job,
-admin library and room on web), then PR B (both phone apps, OTA only).
+admin library and room on web), then PR B (both phone apps, OTA only). Phase 2 adds PR C and PR D.
 
 ## Phases
 1. **Book library with PDF pages** (this build). Nour Al-Bayan arrives first as the academy's own
    PDF through it; any other book or worksheet the same way.
-2. **Retyped Nour Al-Bayan**, marks on one letter or syllable: only once the academy sends its copy
-   as the source, typed, proofread by a teacher, its switch OFF until checked. The book is
-   copyrighted: its text lives in the DB (`lesson_book_pages`, cells as jsonb), never in this
-   public repo or on a static web host. Not built now.
+2. **Typed public domain books** (Phase 2 below). Nour Al-Bayan and every other modern book stay
+   PDFs: the academy uploads its own copy; no modern book is ever typed or kept in this repo.
 
 ## Library
 - `lesson_books`: id, title, kind (`pdf`; `text` in phase 2), status (`processing`, `ready`,
@@ -86,10 +86,58 @@ admin library and room on web), then PR B (both phone apps, OTA only).
 - Performance (docs/73's classroom job): page turn on the student p95 ≤ 400 ms with ± 1 page
   prefetched; mark p95 ≤ 250 ms; a page image ≤ 250 KB.
 
+## Phase 2: typed public domain books
+- Only classics whose authors died centuries ago, and only their verses (the matn): never a modern
+  edition's notes, explanations or layout. First two, in `docs/books/`: «تحفة الأطفال والغلمان في
+  تجويد القرآن» (al-Jamzuri, 61 verses) and «المقدمة الجزرية» (Ibn al-Jazari, 109 verses in the
+  count and order of the Dar al-Mughni edition). Each reading is the majority of six public copies,
+  listed in `source_urls`. Retyping Nour Al-Bayan is dropped: it stays a PDF.
+- File shape: `{ title, author, died_hijri, source_urls[], chapters: [{ title, verses: [{ n, sadr,
+  ajuz }] }] }`. A verse (bayt) is two halves, sadr and ajuz, with full tashkeel, NFC, no tatweel;
+  chapters are the headings («باب …»). The text is public domain, so it lives in the repo as data;
+  a migration seeds each book into the DB, and a unit test proves the migration matches the file.
+- A typed book is a `lesson_books` row with `kind = 'text'`: no file, bucket or render job. It
+  reuses PR A's audience, `lesson_book_teachers`, enable switch, «الكتب» sheet, LiveKit topic
+  `book`, `classroom_books_enabled` and the marks → report flow. `version` is the sha256 of the
+  book's text, so a proofreading fix is a new version and old versions stay.
+- Pages: at most N verses each, headings inline, a heading never last on a page (some chapters
+  are one verse long); numbering comes from the version, so teacher and student agree. `open`,
+  `goto` and `sync` are unchanged.
+- A mark targets a word, and optionally one letter in it, by a stable locator instead of x/y:
+  book, version, verse `n`, half (0 sadr, 1 ajuz), word index, letter index. Indices start at 0;
+  the letter index counts base letters, never tashkeel. Message `mark {id, p, n, h, w, l?, k}`
+  stays ≤ 200 bytes; `k` is docs/73's `markKind`.
+- Report line: «تحفة الأطفال، البيت 12، العجز: كَرِّرَنَّهْ — خطأ». The word is read from the mark's
+  own version, so a later fix never moves an old mark.
+- Academy style, tokens only (`packages/catalog/src/theme`): verses in the mushaf font of docs/73
+  (Amiri Quran, family `AB Mushaf`), headings, verse numbers and UI in the theme's UI font. Wide
+  screens put the two halves side by side, sadr at the start; phones stack them, ajuz indented.
+  Verse numbers before each verse, chapter headings as sections, verse text always RTL inside a
+  UI that follows the profile's direction (start/end), dark mode from tokens, every word a 44 px
+  target (`shape.control.touch`); on a phone the letter choice opens the word large in a sheet.
+- Every book ends with a source and credit line («المصدر: …») from `source_urls`, in ar.json.
+- Proofreading: a book is seeded with its switch OFF. A teacher reads it in the app; fixes land as
+  a new file version and migration; the admin turns it on only after that check.
+- Tests: zod schema for the book files (verse counts, contiguous `n`, NFC, no tatweel), the
+  migration matches the file, page split, locator round trip (letter index skips tashkeel), marks
+  reducer and report line from an old version; Stryker on locator and page split. API and RLS as
+  PR A for `kind = 'text'`. e2e: the teacher opens «تحفة الأطفال», the student follows, a word mark
+  and a letter mark show live and reach the report. jest-expo for the phone view. Design review
+  with the three skills.
+- Order: PR C (db, api, web) after PR A merges; PR D (both phone apps, OTA only, no native
+  package) after PR B.
+- Left to the builder: N verses per page; text storage (jsonb per version or one row per verse);
+  the locator columns on `lesson_page_marks` (nullable x/y plus verse, half, word, letter, with a
+  check that one of the two is set); PR C's migration stamp range; colouring one letter without
+  breaking Arabic joining (web spans, RN nested `Text`; check Chrome, Safari, Android, iOS);
+  extending docs/73's font-coverage test (`tools/mushaf/src/checks`) to every code point in
+  `docs/books/`.
+
 ## Order
 1. This doc merged. 2. Routine: PR A, then PR B. 3. The academy uploads its Nour Al-Bayan PDF; a
    staged lesson with the test teacher and test student on two devices. 4. Switch ON.
-5. Phase 2 only after the academy's copy arrives.
+5. Phase 2: PR C after PR A merges, PR D after PR B; each typed book is switched on only after a
+   teacher proofreads it.
 
 ## Defaults the owner can change
 - Teachers cannot upload until the admin grants `books.upload_own`.
