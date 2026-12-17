@@ -1,15 +1,13 @@
 import type { RunningLesson, TeacherRunningLesson, TeacherRunningLessons } from '@ab/shared';
 import { callButtonState } from './call-button';
-import { runningShown, shownRunning } from './running-lesson';
 import type { ChannelLessonBarView, LessonBarReads } from './lesson-bar.types';
 import type { CallButtonState, LiveReadAt } from './lesson-live.types';
 
-/** The live lesson with its read clock, while it is still offered (runningShown). */
+/** The live lesson with its read clock, while the server lists it (past ends_at too). */
 function shownLive(r: LessonBarReads): ChannelLessonBarView['running'] {
   const live = r.running?.running;
   if (!r.running || !live) return null;
-  const at = { serverNow: r.running.server_now, elapsedMs: r.runningMs };
-  return runningShown(live, at) ? { lesson: live, at } : null;
+  return { lesson: live, at: { serverNow: r.running.server_now, elapsedMs: r.runningMs } };
 }
 
 /** What the bar shows from its reads: the live lesson with its clock, and the call's state. */
@@ -20,17 +18,13 @@ export function lessonBarView(r: LessonBarReads): ChannelLessonBarView {
   };
 }
 
-/**
- * Her running lessons still offered, named from the chat list's rows; a student no longer listed
- * is left out. `elapsedMs`: the UI time since the read, added to its server_now.
- */
+/** Her running lessons, named from the chat list's rows; a student no longer listed is left out. */
 export function namedRunning(
   read: TeacherRunningLessons | undefined,
   rows: readonly { student_id: string; student_name: string }[],
-  elapsedMs: number,
 ): { lesson: TeacherRunningLesson; name: string }[] {
   const names = new Map(rows.map((r) => [r.student_id, r.student_name]));
-  return shownRunning(read, elapsedMs).flatMap((lesson) => {
+  return (read?.items ?? []).flatMap((lesson) => {
     const name = names.get(lesson.student_id);
     return name === undefined ? [] : [{ lesson, name }];
   });

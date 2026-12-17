@@ -42,3 +42,17 @@ describe('PortalJoinRepo.oneOfAny: the lesson among the login students, one roun
     expect((await answerOfRejection(read)).status).toBe(500);
   });
 });
+
+describe('PortalJoinRepo.roomLessons: after the end, who is still inside the room', () => {
+  it('reads the lesson and its present people, entered and not left', async () => {
+    const lesson = { id: 'l1', ends_at: 'E', status: 'scheduled', room_ended_at: null };
+    const f = fakeDb({
+      lessons: [{ data: [lesson] }],
+      classroom_participants: [{ data: [{ lesson_id: 'l1', role: 'teacher', link: null }] }],
+    });
+    const out = await new PortalJoinRepo(f.db).roomLessons(['l1']);
+    expect(out).toEqual([{ ...lesson, inside: [{ role: 'teacher', link: null }] }]);
+    expect(f.argsOf('classroom_participants', 'in')).toEqual(['lesson_id', ['l1']]);
+    expect(f.argsOf('classroom_participants', 'is')).toEqual(['left_at', null]);
+  });
+});

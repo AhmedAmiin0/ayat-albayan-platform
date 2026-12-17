@@ -51,9 +51,9 @@ describe('lessonBarView past ends_at', () => {
     expect(after(false, 60_000).running).not.toBeNull();
   });
 
-  it('a ms after ends_at, outside: no banner, and the call button closes too', () => {
+  it('a ms after ends_at, outside: the banner stays as the server lists it; no call', () => {
     const view = after(false, 60_001);
-    expect(view.running).toBeNull();
+    expect(view.running?.lesson.inside).toBe(false);
     expect(view.call).toEqual({ kind: 'disabled', reason: 'no_lesson' });
   });
 
@@ -72,15 +72,16 @@ describe('namedRunning', () => {
       server_now: NOW,
     };
     const rows = [{ student_id: 's1', student_name: 'سلمى' }];
-    expect(namedRunning(read, rows, 0)).toEqual([{ lesson: read.items[0], name: 'سلمى' }]);
-    expect(namedRunning(undefined, rows, 0)).toEqual([]);
+    expect(namedRunning(read, rows)).toEqual([{ lesson: read.items[0], name: 'سلمى' }]);
+    expect(namedRunning(undefined, rows)).toEqual([]);
   });
 
-  it('leaves out a lesson past its end that she is not inside', () => {
+  it('keeps a lesson past its end that the server still lists: she may join again', () => {
     const read = {
       items: [{ ...RUNNING, student_id: 's1' }],
       server_now: '2026-12-18T14:46:00.000Z',
     };
-    expect(namedRunning(read, [{ student_id: 's1', student_name: 'سلمى' }], 0)).toEqual([]);
+    const named = namedRunning(read, [{ student_id: 's1', student_name: 'سلمى' }]);
+    expect(named).toEqual([{ lesson: read.items[0], name: 'سلمى' }]);
   });
 });

@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { fireEvent, screen } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
 import { TeacherChannelsScreen } from '@/student-file/channel/TeacherChannelsScreen';
@@ -83,7 +83,7 @@ test('a running lesson: its row carries the live pill and its named banner sits 
   expect(screen.getAllByText(t.lessonLive.pill)).toHaveLength(1);
 });
 
-test('a lesson past its end that she is not inside loses its pill and banner', async () => {
+test('a lesson past its end the server still lists keeps its pill and banner', async () => {
   const row = { student_id: 's1', student_name: 'سلمى', student_code: 'AB-0201', unread: 0 };
   const running = {
     items: [
@@ -98,12 +98,7 @@ test('a lesson past its end that she is not inside loses its pill and banner', a
     path === '/teachers/me/running-lessons' ? running : [{ ...row, last_message: null }],
   );
   await renderWithQuery(<TeacherChannelsScreen />);
-  expect(await screen.findByText('سلمى')).toBeTruthy();
-  const paths = () => mockApi.reads().map((r) => r.path);
-  await waitFor(() => expect(paths()).toContain('/teachers/me/running-lessons'));
-  await act(async () => {
-    await Promise.resolve();
-  });
-  expect(screen.queryByText(t.lessonLive.pill)).toBeNull();
-  expect(screen.queryByTestId('teacher-live-bar')).toBeNull();
+  expect(await screen.findByText(t.lessonLive.runningWith.replace('{name}', 'سلمى'))).toBeTruthy();
+  expect(screen.getAllByText(t.lessonLive.pill)).toHaveLength(1);
+  expect(screen.getByText(t.lessonLive.join)).toBeTruthy();
 });

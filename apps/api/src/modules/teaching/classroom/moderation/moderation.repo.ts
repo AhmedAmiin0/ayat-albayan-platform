@@ -4,6 +4,8 @@ import { Inject, Injectable } from '@nestjs/common';
 import { AuditService } from '@/common/audit/audit.service';
 import { DB, type Db } from '@/common/db/db.module';
 import { done, isUniqueViolation, maybe, pgError, rows } from '@/common/db/errors';
+import { readRoomLessons } from '@/modules/teaching/classroom/max-duration/max-duration.repo';
+import type { RoomLesson } from '@/modules/teaching/classroom/max-duration/kept-rooms.types';
 
 export type ParticipantRow = Tables<'classroom_participants'>;
 
@@ -42,6 +44,11 @@ export class ModerationRepo {
 
   async addParticipant(row: TablesInsert<'classroom_participants'>): Promise<void> {
     done(await this.db.from('classroom_participants').insert(row));
+  }
+
+  /** The lesson with who is inside its room now, read as the max-duration sweep reads it. */
+  roomLessons(ids: readonly string[]): Promise<RoomLesson[]> {
+    return readRoomLessons(this.db, ids);
   }
 
   /**
