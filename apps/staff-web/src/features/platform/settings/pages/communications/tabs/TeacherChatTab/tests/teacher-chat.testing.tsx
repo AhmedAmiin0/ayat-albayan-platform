@@ -17,9 +17,9 @@ export const VIEW: TeacherChatView = {
   mode: 'app',
   number_id: null,
   ref_ready: true,
-  numbers: [{ id: SALES, label: 'رقم المبيعات', purpose: 'chat' }],
+  numbers: [{ id: SALES, label: 'Sales line', purpose: 'chat' }],
 };
-export const SALES_OPTION = `رقم المبيعات · ${t.numbers.purpose.chat}`;
+export const SALES_OPTION = `Sales line · ${t.numbers.purpose.chat}`;
 export const HIDE = 'hide-tab';
 
 /** The page body's part: it holds the draft, so the tab can leave and come back. */
