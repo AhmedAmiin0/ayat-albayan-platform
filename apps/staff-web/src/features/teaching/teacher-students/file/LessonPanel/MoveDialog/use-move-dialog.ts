@@ -1,6 +1,6 @@
 import {
   moveFloorDate,
-  moveStartsAt,
+  moveInput,
   moveValueOf,
   quarterHours,
   teacherLessonProblem,
@@ -26,11 +26,9 @@ export function useMoveDialog(p: MoveDialogProps): MoveDialogView {
   const [reason, setReason] = useState('');
   const invalidate = (queryKey: readonly unknown[]) => client.invalidateQueries({ queryKey });
   const move = useMutation(teacherLessonWrites({ call, invalidate }).reschedule);
-  const startsAt = moveStartsAt(value, p.tz);
+  const input = moveInput({ lessonId: p.lessonId, value, tz: p.tz, reason });
   const submit = () => {
-    if (startsAt === null) return;
-    const input = { id: p.lessonId, startsAt, reason: reason.trim() };
-    move.mutate(input, { onSuccess: () => p.onDone(w.moved) });
+    if (input) move.mutate(input, { onSuccess: () => p.onDone(w.moved) });
   };
   const when = dateClockText(new Date(p.startsAt), { tz: p.tz, ...clock }, FIELDS);
   return {
@@ -44,7 +42,7 @@ export function useMoveDialog(p: MoveDialogProps): MoveDialogView {
     current: w.current.replace('{time}', when),
     hint: w.rescheduleHint.replace('{tz}', tzCity(p.tz) ?? p.tz),
     pending: move.isPending,
-    canSave: startsAt !== null && !move.isPending,
+    canSave: input !== null && !move.isPending,
     error: move.isError ? w.errors[teacherLessonProblem(move.error)] : null,
     submit,
   };
