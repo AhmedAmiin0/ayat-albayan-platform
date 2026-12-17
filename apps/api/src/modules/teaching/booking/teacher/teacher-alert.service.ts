@@ -1,4 +1,4 @@
-import type { BookingRequest } from '@ab/shared';
+import { TEACHER_LESSON_KEYS, type BookingRequest } from '@ab/shared';
 import { bookingKindOf, type BookingKind, type BookingResult } from '@ab/schedule';
 import { Injectable, Logger } from '@nestjs/common';
 import { PushService } from '@/common/push/push.service';
@@ -75,15 +75,18 @@ export class TeacherAlert {
     for (const { push } of teacherAlerts(base)) if (push) await this.deps.push.notifyProfiles(push);
     if (!(await this.deps.policy.isOn('teacher_new_student'))) return;
     const sendable = await this.queries.sendable();
-    const v3 = sendable.has('teacher_lesson_v3') ? await this.v3(lessons) : undefined;
-    // Only rows whose template can go (teacher_lesson_v3 or teacher_new_student, as the sender).
-    const rows = teacherAlerts({ ...base, v3 }).flatMap((p) =>
+    const wanted = TEACHER_LESSON_KEYS.some((k) => sendable.has(k));
+    const parts = wanted ? await this.v3(lessons) : undefined;
+    const only = (key: string) => (sendable.has(key) ? parts : undefined);
+    const versions = { v3: only('teacher_lesson_v3'), v4: only('teacher_lesson_v4') };
+    // Only rows whose template can go, as the sender decides.
+    const rows = teacherAlerts({ ...base, ...versions }).flatMap((p) =>
       p.message && sendable.has(p.message.template_key) ? [p.message] : [],
     );
     if (rows.length > 0) await this.queries.queue(rows);
   }
 
-  /** teacher_lesson_v3's room and signed links per first lesson. */
+  /** teacher_lesson_v3's / _v4's room, place and signed links per first lesson. */
   private async v3(lessons: readonly AlertLessonRow[]) {
     const auto = await this.queries.academyAuto();
     const origin = firstOrigin(loadEnv().WEB_ORIGIN);

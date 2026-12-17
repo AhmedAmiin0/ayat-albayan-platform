@@ -16,6 +16,7 @@ import {
   InsetGroup,
 } from '@ab/mobile-kit';
 import { Note } from '@/core/ui/feedback/Note';
+import { RolesLink } from '@/ops/roles';
 import { StripeSwitchRow } from '@/ops/settings/stripe/StripeSwitchRow';
 import { useSettings } from '@/ops/settings/use-settings';
 
@@ -78,6 +79,7 @@ export function SettingsScreen() {
             onPress={() => router.push(SETTINGS_HREF.savedReplies)}
           />
         ) : null}
+        <RolesLink />
         {google ? (
           <ListRow
             title={t.googleSync.mobile.title}

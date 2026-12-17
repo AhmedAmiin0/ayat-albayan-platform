@@ -9,7 +9,7 @@ const REGISTRY_GROUP: Record<ValueGroupId | keyof typeof OWNED_VALUE_GROUPS, Set
   schedule: 'schedule', classroom: 'classroom', reports: 'reports', accounts: 'accounts', payouts: 'payouts',
   uploads: 'uploads', academy: 'academy', messages: 'messaging', sales: 'sales', retention: 'retention', teachers: 'teachers',
   family: 'family', system: 'system',
-  notifications: 'notifications', sending: 'safety',
+  notifications: 'notifications', sending: 'safety', teacher_chat: 'teachers',
 };
 
 const groups = { ...VALUE_GROUPS, ...OWNED_VALUE_GROUPS } as Record<string, readonly SettingKey[]>;

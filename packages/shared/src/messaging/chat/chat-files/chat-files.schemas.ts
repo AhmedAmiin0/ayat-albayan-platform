@@ -1,10 +1,11 @@
-import { id, instant, phoneE164 } from '@ab/core';
+import { id, instant } from '@ab/core';
 import { z } from 'zod';
+import { threadKeySchema } from '../thread-ref';
 import { signedDownloadSchema } from '../../../reports';
 import { PDF_PREVIEW_PAGES } from './chat-files';
 
-/** One chat and one of its messages: `:phone` any spelling of an E.164 number, the id a uuid. */
-export const chatFileParamsSchema = z.object({ phone: phoneE164, messageId: id() });
+/** One chat and one of its messages: `:phone` its key (E.164, a teacher's ref), the id a uuid. */
+export const chatFileParamsSchema = z.object({ phone: threadKeySchema, messageId: id() });
 export type ChatFileParams = z.infer<typeof chatFileParamsSchema>;
 
 /** `?download=1` signs the URL to save under the file's name; any other value does not. */

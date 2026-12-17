@@ -15,4 +15,5 @@ export const NUMBERS_QUERY_KEYS = {
   numbers: ['admin', 'numbers'],
   parity: ['admin', 'communications', 'parity'],
   ownTraffic: ['admin', 'numbers', 'own-traffic'],
+  metaApps: ['admin', 'meta-apps'],
 } as const;

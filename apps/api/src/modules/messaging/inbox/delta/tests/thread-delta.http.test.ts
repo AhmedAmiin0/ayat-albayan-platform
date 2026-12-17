@@ -2,6 +2,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import { messageRow } from '@/modules/messaging/whatsapp/sender/sender.fakes';
 import { PHONE, threadRow } from '@/modules/messaging/inbox/inbox.fakes';
 import { inboxApp } from '@/modules/messaging/inbox/test-app';
+import { refUrl } from '@/modules/messaging/inbox/teacher-ref.fakes';
 
 // GET /threads/:phone?after= («delta refresh»): only newer rows plus the pending
 // statuses, two reads, nothing written unless a new inbound arrived; every caller's scope kept.
@@ -97,11 +98,12 @@ describe('GET /threads/:phone?after= — the delta refresh', () => {
   it('teacher: another family’s chat is 403 before any read; a new row stamps their own read only', async () => {
     t.teacher.teacher.mockResolvedValue({ id: 'tch-1', display_name_ar: 'أبرار', phone_e164: '+201001234567' });
     t.teacher.phones.mockResolvedValue(['+966559999999']);
-    expect((await t.call({ method: 'GET', url: URL, token: 'teacher' })).statusCode).toBe(403);
+    const mine = refUrl(PHONE, `?after=${encodeURIComponent(AFTER)}`);
+    expect((await t.call({ method: 'GET', url: mine, token: 'teacher' })).statusCode).toBe(403);
     expect(t.delta.newer).not.toHaveBeenCalled();
     t.teacher.phones.mockResolvedValue([PHONE]);
     t.delta.newer.mockResolvedValue([inbound('in1')]);
-    const body = (await t.call({ method: 'GET', url: URL, token: 'teacher' })).json();
+    const body = (await t.call({ method: 'GET', url: mine, token: 'teacher' })).json();
     expect(t.teacher.stampRead).toHaveBeenCalledWith(expect.objectContaining({ teacherId: 'tch-1', phone: PHONE }));
     expect(t.queries.markInboundRead).not.toHaveBeenCalled();
     expect(body.thread.unread_count).toBe(0);

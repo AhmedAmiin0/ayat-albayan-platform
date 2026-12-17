@@ -1,5 +1,9 @@
 import { CONFIG_QUERY_KEYS } from '@/lib/settings/query-keys';
-import type { DriveBackupKeys, GoogleKeys, TranslationKeys } from './platform.keys.types';
+import type {
+  DriveBackupKeys,
+  GoogleKeys,
+  TranslationKeys,
+} from './platform.keys.types';
 
 const google = ['google'] as const;
 const translations = ['translations'] as const;

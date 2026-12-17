@@ -19,17 +19,20 @@ describe('config ownership (decided in code)', () => {
     for (const e of SEED_ENTRIES) if (e.ownedBy) expect(isModuleOwned(e.key)).toBe(true);
     expect(isModuleOwned('comms_source')).toBe(true);
     expect(isModuleOwned('upload_max_mb')).toBe(false);
+    expect(isModuleOwned('teacher_chats_enabled')).toBe(true);
+    expect(isModuleOwned('teacher_student_messages_enabled')).toBe(true);
     expect(ownerOf('no_such_key')).toBeNull();
   });
 
   it('description permission per owner (exhaustive map)', () => {
-    expect(Object.keys(OWNER_MAY_DESCRIBE).sort()).toEqual(['communications', 'google_sync', 'messages_gate', 'notifications']);
+    expect(Object.keys(OWNER_MAY_DESCRIBE).sort()).toEqual(['communications', 'google_sync', 'messages_gate', 'notifications', 'teacher_chat']);
     const editor = user('sales', ['settings.write']);
     const numbers = user('sales', ['settings.write', 'numbers.manage']);
     const admin = user('admin', ['settings.write', 'numbers.manage']);
     expect([mayDescribe(editor, 'messaging_enabled'), mayDescribe(editor, 'comms_source'), mayDescribe(editor, 'google_sync_mode')]).toEqual([true, false, false]);
     expect([mayDescribe(numbers, 'comms_source'), mayDescribe(numbers, 'google_sync_mode')]).toEqual([true, false]);
     expect([mayDescribe(admin, 'google_sync_mode'), mayDescribe(editor, 'upload_max_mb')]).toEqual([true, true]);
+    expect([mayDescribe(editor, 'teacher_chat_number_id'), mayDescribe(user('sales', []), 'teacher_chat_number_id')]).toEqual([true, false]);
     const rules = user('sales', ['settings.write', 'notifications.manage']);
     expect([mayDescribe(editor, 'follow_up_hours'), mayDescribe(rules, 'follow_up_hours')]).toEqual([false, true]);
   });

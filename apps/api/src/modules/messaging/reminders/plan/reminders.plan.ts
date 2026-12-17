@@ -55,8 +55,8 @@ export interface ReminderPlanInput {
   origin: string;
   /** Per lesson: the teacher's signed join and report links (the job makes them). */
   teacherLinks?: ReadonlyMap<string, TeacherLinks>;
-  /** teacher_lesson_v3 approved: the teacher's reminder goes as it. */
-  teacherV3?: boolean;
+  /** teacher_lesson_v3 / _v4 approved: the teacher's reminder goes as the newest that fits. */
+  teacherVersions?: { v3: boolean; v4: boolean };
   /** Lesson id → when its teacher's new-student alert was queued (teacher-due.ts). */
   teacherAlerted?: ReadonlyMap<string, string>;
   now: Date;
@@ -105,8 +105,8 @@ function teacherRow(lesson: ReminderLesson, input: ReminderPlanInput): QueuedMes
   if (!teacher?.phone_e164 || !teacherReminderDue(lesson, input)) return [];
   const startsAt = new Date(lesson.starts_at);
   const links = input.teacherLinks?.get(lesson.id);
-  const v3 = input.teacherV3 === true;
-  const template = teacherTemplate({ teacher, lesson, origin: input.origin, links, v3 });
+  const v = input.teacherVersions ?? { v3: false, v4: false };
+  const template = teacherTemplate({ teacher, lesson, origin: input.origin, links, ...v });
   const dedupKey = `teacher_lesson_reminder:${lesson.id}:${teacher.id}`;
   const to = { phone: teacher.phone_e164, lessonId: lesson.id, now: input.now, expiresAt: startsAt };
   return [queuedRow({ ...to, template, dedupKey })];

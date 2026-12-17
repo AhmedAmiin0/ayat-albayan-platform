@@ -2,11 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { INBOX_PAGE, INBOX_PAGE_TOPBAR, isInboxPath, WIDE_PAGE_TOPBAR } from './inbox-route';
 
 describe('isInboxPath', () => {
-  it.each(['/admin/inbox', '/sales/inbox', '/teacher/inbox', '/admin/inbox/'])('%s is an inbox', (p) => {
+  const chat = `/teacher/chats/t_${'a'.repeat(43)}`;
+  it.each(['/admin/inbox', '/sales/inbox', '/teacher/inbox', '/admin/inbox/', chat])('%s is an inbox', (p) => {
     expect(isInboxPath(p)).toBe(true);
   });
 
-  it.each(['/admin', '/admin/leads', '/admin/inbox-settings', '/portal/inbox', undefined])('%s is not', (p) => {
+  it.each(['/admin', '/admin/leads', '/admin/inbox-settings', '/portal/inbox', '/teacher/chats', undefined])('%s is not', (p) => {
     expect(isInboxPath(p)).toBe(false);
   });
 });

@@ -20,18 +20,24 @@ function evolutionFields(before: NumberRow, body: Body): Partial<NumberPatch> {
   return {};
 }
 
-/** Cached facts about a driver or a phone id stop being true once that field changes. */
-const RESETS: readonly (readonly ['phone_number_id' | 'provider', Partial<NumberPatch>])[] = [
+type ResetKey = 'phone_number_id' | 'provider' | 'meta_app_id';
+
+/**
+ * Cached facts about a driver, a phone id or the credentials stop being true once that field
+ * changes; a linked app supplies the token and app secret (docs/71 part 1).
+ */
+const RESETS: readonly (readonly [ResetKey, Partial<NumberPatch>])[] = [
   [
     'phone_number_id',
     { display_phone_e164: null, health: null, checked_at: null, evolution_sync: null },
   ],
   ['provider', { health: null, checked_at: null }],
+  ['meta_app_id', { health: null, checked_at: null }],
 ];
 
 /**
- * So a row never lies: a new phone id or provider drops cached health; a role change unsets
- * is_default.
+ * So a row never lies: a new phone id, provider or app link drops cached health; a role change
+ * unsets is_default.
  */
 export function numberPatch(before: NumberRow, body: Body): NumberPatch {
   const changed = RESETS.filter(([key]) => body[key] !== undefined && body[key] !== before[key]);

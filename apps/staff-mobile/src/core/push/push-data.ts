@@ -1,4 +1,5 @@
 import { PUSH_KINDS, type PushKind } from '@ab/catalog';
+import { threadRefSchema } from '@ab/shared';
 import { z } from 'zod';
 
 // A push's `data` is PushService's { kind, ...event.data } (docs/12 §6): untrusted JSON, so every
@@ -30,3 +31,15 @@ export function pushStudentId(data: unknown): string | null {
   const parsed = pushStudentSchema.safeParse(data);
   return parsed.success ? parsed.data.studentId : null;
 }
+
+/** A teacher's chat push carries the chat's opaque ref, never the number (docs/71 §2). */
+const pushThreadRefSchema = z.object({ thread_ref: threadRefSchema });
+
+export function pushThreadRef(data: unknown): string | null {
+  const parsed = pushThreadRefSchema.safeParse(data);
+  return parsed.success ? parsed.data.thread_ref : null;
+}
+
+/** The key of the chat a message push is about: a teacher's ref, else staff's number. */
+export const pushThreadKey = (data: unknown): string | null =>
+  pushThreadRef(data) ?? pushPhone(data);

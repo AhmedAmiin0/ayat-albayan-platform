@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PHONE } from '@/modules/messaging/inbox/inbox.fakes';
 import { ADMIN, inboxApp, TEACHER } from '@/modules/messaging/inbox/test-app';
+import { refUrl } from '@/modules/messaging/inbox/teacher-ref.fakes';
 
 type App = Awaited<ReturnType<typeof inboxApp>>;
 const M1 = 'b1111111-1111-4111-8111-111111111111';
@@ -68,10 +69,10 @@ describe('stickers and GIFs routes', () => {
     expect([res.statusCode, res.json()]).toEqual([200, { configured: false, items: [] }]);
   });
 
-  it('POST …/sticker | gif: a bad body is 400 first, then a teacher is 403 on a bad phone', async () => {
+  it('POST …/sticker | gif: a bad body is 400 first, then a teacher is 403 files_forbidden', async () => {
     const req = 'c0000000-0000-4000-8000-000000000001';
     const send = (url: string, body: object) =>
-      t.call({ method: 'POST', url: `/threads/abc/${url}`, token: 'teacher', body });
+      t.call({ method: 'POST', url: refUrl(PHONE, `/${url}`), token: 'teacher', body });
     const badBody = await send('sticker', { messageId: 'x', clientRequestId: req });
     expect(badBody.statusCode).toBe(400);
     const res = await send('gif', { gifId: 'abc1', clientRequestId: req });

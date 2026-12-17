@@ -5,6 +5,7 @@ import { messageRow } from '@/modules/messaging/whatsapp/sender/sender.fakes';
 import { PHONE, threadRow } from '@/modules/messaging/inbox/inbox.fakes';
 import { InboxSettings } from '@/modules/messaging/inbox/inbox.settings';
 import { SALES, TEACHER, inboxApp } from '@/modules/messaging/inbox/test-app';
+import { refUrl } from '@/modules/messaging/inbox/teacher-ref.fakes';
 
 type App = Awaited<ReturnType<typeof inboxApp>>;
 const URL = `/threads/${encodeURIComponent(PHONE)}`;
@@ -79,8 +80,9 @@ describe('POST /threads/:phone/file-upload-url and /file (owner 2026-10-19 #2)',
   });
 
   it('a teacher: 403 files_forbidden on both routes, nothing signed or queued', async () => {
-    const up = await t.call({ method: 'POST', url: `${URL}/file-upload-url`, token: 'teacher', body: { clientRequestId: REQ, mime: 'image/png', size: 1 } });
-    const send = await t.call({ method: 'POST', url: `${URL}/file`, token: 'teacher', body: sendBody() });
+    const body = { clientRequestId: REQ, mime: 'image/png', size: 1 };
+    const up = await t.call({ method: 'POST', url: refUrl(PHONE, '/file-upload-url'), token: 'teacher', body });
+    const send = await t.call({ method: 'POST', url: refUrl(PHONE, '/file'), token: 'teacher', body: sendBody() });
     expect([up.statusCode, up.json().code, send.statusCode, send.json().code]).toEqual([403, 'files_forbidden', 403, 'files_forbidden']);
     expect(storage.signedUpload).not.toHaveBeenCalled();
     expect(t.queries.enqueue).not.toHaveBeenCalled();
@@ -95,12 +97,12 @@ describe('POST /threads/:phone/file-upload-url and /file (owner 2026-10-19 #2)',
   it('another role (a guardian) is stopped by the guard', async () => {
     expect((await t.call({ method: 'POST', url: `${URL}/file`, token: 'guardian', body: sendBody() })).statusCode).toBe(403);
   });
-  it('a teacher on a bad phone is still 403; sales on a bad phone is 400 invalid_phone', async () => {
+  it('a teacher on a bad key is 403 not_your_thread; sales on a bad phone is 400 invalid_phone', async () => {
     const bad = '/threads/abc/file';
     const teacher = await t.call({ method: 'POST', url: bad, token: 'teacher', body: sendBody() });
     const sales = await t.call({ method: 'POST', url: bad, token: 'sales', body: sendBody() });
     const codes = [teacher.statusCode, teacher.json().code, sales.statusCode, sales.json().code];
-    expect(codes).toEqual([403, 'files_forbidden', 400, 'invalid_phone']);
+    expect(codes).toEqual([403, 'not_your_thread', 400, 'invalid_phone']);
   });
 
   it('a bad body wins over a bad phone on the upload', async () => {

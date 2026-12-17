@@ -39,12 +39,14 @@ test('«التواصل» opens on the overview: the send state is read-only, wit
 
 const tab = (name: string) => screen.getByRole('tab', { name });
 
-test('«التواصل» is three tabs (نظرة عامة · الإشعارات · الأرقام), one shown at a time', async () => {
+test('«التواصل» is five tabs, one shown at a time', async () => {
   await renderWithQuery(<CommunicationsScreen />);
   const tabs = t.settingsPages.communicationsTabs;
   expect(tab(tabs.overview).props.accessibilityState).toEqual({ selected: true });
   expect(screen.getAllByRole('tab').map((el) => el.props.accessibilityState)).toEqual([
     { selected: true },
+    { selected: false },
+    { selected: false },
     { selected: false },
     { selected: false },
   ]);
@@ -60,12 +62,18 @@ test('«التواصل» is three tabs (نظرة عامة · الإشعارات 
   expect(screen.queryByText(t.notificationCatalogue.entries.report_ready.name)).toBeNull();
   expect(tab(tabs.numbers).props.accessibilityState).toEqual({ selected: true });
   expect(await screen.findByRole('header', { name: t.numbers.title })).toBeTruthy();
+  await fireEvent.press(tab(t.metaApps.tabs.apps));
+  expect(tab(t.metaApps.tabs.apps).props.accessibilityState).toEqual({ selected: true });
+  expect(screen.queryByRole('header', { name: t.numbers.title })).toBeNull();
+  expect(await screen.findByText(t.metaApps.empty)).toBeTruthy();
 });
 
 test('the API down with nothing cached: error with retry', async () => {
   mockApiFetch.mockRejectedValue(new Error('offline'));
   await renderWithQuery(<CommunicationsScreen />);
-  expect((await screen.findAllByRole('button', { name: t.mobile.retry })).length).toBeGreaterThan(0);
+  expect((await screen.findAllByRole('button', { name: t.mobile.retry })).length).toBeGreaterThan(
+    0,
+  );
 });
 
 const audiencePill = (label: string) => screen.findByRole('tab', { name: new RegExp(`^${label}`) });
@@ -100,4 +108,16 @@ test('«افتح «الأرقام»» on the overview switches to the numbers ta
     selected: true,
   });
   expect(await screen.findByRole('header', { name: t.numbers.title })).toBeTruthy();
+});
+
+test('«محادثات المعلمين» shows the teacher chat mode from GET /admin/teacher-chat', async () => {
+  mockApiFetch.mockImplementation(async (p: string) =>
+    p === '/admin/teacher-chat'
+      ? { mode: 'app', number_id: null, ref_ready: true, numbers: [] }
+      : overviewAnswer(p),
+  );
+  await renderWithQuery(<CommunicationsScreen />);
+  await fireEvent.press(tab(t.settingsValues.groups.teacherChat));
+  const app = await screen.findByRole('radio', { name: t.teacherChatAdmin.modes.app });
+  expect(app.props.accessibilityState.checked).toBe(true);
 });

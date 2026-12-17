@@ -34,7 +34,6 @@ export const AUTHENTICATED_DEFINERS: Record<string, string> = {
   'my_sales_lead_ids()': POLICY_HELPER,
   'my_sales_phones()': POLICY_HELPER,
   'my_sales_student_ids()': POLICY_HELPER,
-  'my_thread_phones()': POLICY_HELPER,
   'portal_student_ids()': POLICY_HELPER,
   'presence_can_watch(p_target uuid)': REALTIME_HELPER,
   'presence_enabled()': REALTIME_HELPER,

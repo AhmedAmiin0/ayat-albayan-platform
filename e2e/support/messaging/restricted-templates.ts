@@ -50,7 +50,7 @@ export async function listedKeys(token: string): Promise<string[]> {
   return ((await res.json()) as { key: string }[]).map((r) => r.key);
 }
 
-/** POST /threads/:phone/template as one user; the status and error code. */
+/** POST /threads/:phone/template as one user (a teacher passes the thread ref); status, code. */
 export async function sendAs(input: {
   token: string;
   phone: string;

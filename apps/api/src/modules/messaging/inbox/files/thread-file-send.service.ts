@@ -63,7 +63,7 @@ export class ThreadFileSender {
   async uploadUrl(s: ThreadSend<ThreadFileUpload>, now = new Date()): Promise<SignedUpload> {
     assertSendable({ mime: s.input.mime, size: s.input.size, maxBytes: await this.maxBytes() });
     const windows = () => this.queries.numberWindows(s.phone);
-    const teacher = !!s.scope;
+    const teacher = s.scope;
     await chatLine(await this.queries.thread(s.phone), { now, windows, teacher });
     const path = chatOutPath({
       actorId: s.actorId,
@@ -84,7 +84,7 @@ export class ThreadFileSender {
     const key = dedupKey(s);
     const thread = await this.queries.thread(s.phone);
     const windows = () => this.queries.numberWindows(s.phone);
-    const at = { now, windows, teacher: !!s.scope };
+    const at = { now, windows, teacher: s.scope };
     const line = await chatLine(thread, at);
     const { path, clientRequestId, filename, caption } = s.input;
     if (!isChatOutPathOf(path, { actorId: s.actorId, requestId: clientRequestId }))

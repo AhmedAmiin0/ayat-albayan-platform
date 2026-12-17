@@ -1,5 +1,6 @@
-import { defineRoute, id, phoneE164 } from '@ab/core';
+import { defineRoute, id } from '@ab/core';
 import { z } from 'zod';
+import { threadKeySchema } from '../chat/thread-ref';
 import {
   gifListSchema,
   gifQuerySchema,
@@ -12,7 +13,7 @@ import { messageViewSchema } from '../chat/message-view';
 
 const access = { permissions: ['inbox.read'], tags: ['inbox'] } as const;
 const sender = { permissions: ['inbox.send'], tags: ['inbox'] } as const;
-const byPhone = z.object({ phone: phoneE164 });
+const byPhone = z.object({ phone: threadKeySchema });
 
 /** The emoji panel's stickers and GIFs; the admin and sales only, a teacher is 403. */
 export const stickerPanelRoutes = {

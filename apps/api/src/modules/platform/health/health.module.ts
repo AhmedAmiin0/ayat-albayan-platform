@@ -3,6 +3,7 @@ import type { CacheStore } from '@/common/infra/cache/cache-store';
 import { CACHE_STORE } from '@/common/infra/cache/shared-cache';
 import { BeatReader, BeatsModule, jobBeats } from '@/common/jobs/beats';
 import { StorageOpsModule } from '@/common/storage/probe';
+import { AppLinksModule } from '@/modules/platform/app-links';
 import { HealthController } from './health.controller';
 import { JobsStatusController, JobWatchJob, StaleAlerts, WATCH_SOURCE } from './jobs';
 import { readinessDeps } from './readiness.deps';
@@ -12,10 +13,11 @@ import { ReadyController } from './ready.controller';
 
 /**
  * /health (liveness, the load balancer's), /ready (readiness: deploy gate, uptime monitor) and the
- * background jobs' heartbeats: GET /admin/jobs and the stale-job bell alert.
+ * background jobs' heartbeats: GET /admin/jobs and the stale-job bell alert. AppLinksModule rides
+ * along: app.module is at its line cap and both are public probes read by outside services.
  */
 @Module({
-  imports: [StorageOpsModule, BeatsModule],
+  imports: [StorageOpsModule, BeatsModule, AppLinksModule],
   controllers: [HealthController, ReadyController, JobsStatusController],
   providers: [
     ReadinessRepo,

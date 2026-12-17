@@ -30,9 +30,16 @@ const ACTION_LABEL: Record<ShareKind, (name: string) => string> = {
   files: (name) => s.sendTo.replace('{name}', name),
 };
 
-function footerLabel(step: ShareStep | null, kind: ShareKind, picked: ThreadView | null): string {
+interface Footer {
+  step: ShareStep | null;
+  kind: ShareKind;
+  picked: ThreadView | null;
+  teacher: boolean;
+}
+
+function footerLabel({ step, kind, picked, teacher }: Footer): string {
   if (step) return sendingText(step);
-  return picked ? ACTION_LABEL[kind](chatName(picked)) : s.pickHint;
+  return picked ? ACTION_LABEL[kind](chatName(picked, teacher)) : s.pickHint;
 }
 
 /**
@@ -45,7 +52,8 @@ export function ShareChooser({ items }: { items: SharedItems }) {
   const maxBytes = useUploadMaxBytes();
   const [picked, setPicked] = useState<ThreadView | null>(null);
   const share = useShareGo(items);
-  const problem = shareProblem({ items, teacher: mode.kind === 'teacher', maxBytes });
+  const teacher = mode.kind === 'teacher';
+  const problem = shareProblem({ items, teacher, maxBytes });
   const busy = share.step !== null;
   const failed = share.outcome?.failed ?? [];
   if (failed.length > 0) {
@@ -73,7 +81,7 @@ export function ShareChooser({ items }: { items: SharedItems }) {
         )}
       />
       <Button
-        label={footerLabel(share.step, shareKind(items), picked)}
+        label={footerLabel({ step: share.step, kind: shareKind(items), picked, teacher })}
         busy={busy}
         disabled={!picked || problem !== null}
         onPress={go}
