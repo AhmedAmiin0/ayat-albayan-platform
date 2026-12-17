@@ -10,6 +10,10 @@ import { snapshotOf } from '@ab/web-kit/classroom/room/livekit/snapshot';
 const REFRESH: readonly RoomEvent[] = [
   RoomEvent.TrackSubscribed,
   RoomEvent.TrackUnsubscribed,
+  // A remote unpublish fires Unsubscribed while publication.track is still set; only
+  // TrackUnpublished comes after the publication is gone (a stopped share's tile).
+  RoomEvent.TrackPublished,
+  RoomEvent.TrackUnpublished,
   RoomEvent.LocalTrackPublished,
   RoomEvent.LocalTrackUnpublished,
   RoomEvent.TrackMuted,

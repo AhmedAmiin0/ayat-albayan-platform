@@ -44,6 +44,12 @@ describe('createLivekitRoom', () => {
     fake.cam.mockResolvedValue(undefined);
   });
 
+  it('redraws once a remote track is unpublished, so a stopped share leaves no tile', () => {
+    createLivekitRoom();
+    expect(fake.handlers.has('TrackUnpublished')).toBe(true);
+    expect(fake.handlers.has('TrackPublished')).toBe(true);
+  });
+
   it('connects, starts mic then camera, and reports the ones that failed', async () => {
     const denied = new Error('no');
     fake.mic.mockRejectedValue(denied);
