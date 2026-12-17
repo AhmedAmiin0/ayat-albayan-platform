@@ -1,6 +1,6 @@
 import { Outlet, useChildMatches, useRouterState } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
-import { Cartouche } from '@ab/web-kit';
+import { Cartouche, WebPushBanner } from '@ab/web-kit';
 import { usePresenceSelf } from '@/features/platform/presence';
 import { RouteFade } from './RouteFade';
 import { AdminLayout } from './AdminLayout';
@@ -36,8 +36,15 @@ export function AppShell(props: AppShellProps) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const bar = { home, title: isHome ? title : titleFor(pathname, titles, title) };
   useTabTitle(bar.title, props.unread);
+  // The banner sits outside RouteFade so «later» survives navigation; the wrapper collapses
+  // while the banner renders nothing, leaving no gap above the page.
   const content = (
-    <RouteFade>{isHome ? (homePage ?? <Cartouche>{title}</Cartouche>) : <Outlet />}</RouteFade>
+    <>
+      <div className="shrink-0 pb-3 empty:hidden">
+        <WebPushBanner />
+      </div>
+      <RouteFade>{isHome ? (homePage ?? <Cartouche>{title}</Cartouche>) : <Outlet />}</RouteFade>
+    </>
   );
   if (nav)
     return (

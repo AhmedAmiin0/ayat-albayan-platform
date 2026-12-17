@@ -1,4 +1,4 @@
-import { MeTestChip } from '@ab/web-kit';
+import { MeTestChip, WebPushBanner } from '@ab/web-kit';
 import { Bell } from '@/features/shell/Bell';
 import { ChildSwitch } from '@/features/shell/ChildSwitch';
 import { TabBar } from '@/features/shell/TabBar';
@@ -31,6 +31,7 @@ export function FamilyShell({ children }: FamilyShellProps) {
           </div>
         </header>
         <main className="mx-auto grid w-full max-w-3xl gap-5 px-4 pt-4 pb-8 shell:px-8">
+          <WebPushBanner />
           {children}
         </main>
       </div>

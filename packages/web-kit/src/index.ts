@@ -137,6 +137,7 @@ export { RecordingsPanel as PortalRecordingsPanel } from './portal/recordings/Re
 export { ReportView, type OpenReport } from './portal/report/ReportView';
 export * from './portal/use-family-chat';
 export * from './portal/use-seen-reports';
+export { WebPushBanner } from './push/WebPushBanner';
 export { WebPushToggle } from './push/WebPushToggle';
 export * from './push/notifications-api';
 export * from './push/web-push';
