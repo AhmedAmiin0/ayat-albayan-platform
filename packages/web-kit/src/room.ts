@@ -9,3 +9,4 @@ export type {
   SaveMarks,
   SaveMarksInput,
 } from './classroom/room/mushaf/room/room-mushaf.types';
+export type { BookRoomOptions } from './classroom/room/books/room/room-books.types';

@@ -11,6 +11,7 @@ import { createLivekitRoom } from '@ab/web-kit/classroom/room/livekit/livekit-ro
 import { useRoom } from '@ab/web-kit/classroom/room/livekit/use-room';
 import { LiveRoom } from '@ab/web-kit/classroom/room/components/LiveRoom';
 import type { MediaChoice, RoomClient } from '@ab/web-kit/classroom/room/components/room-types';
+import type { BookRoomOptions } from '@ab/web-kit/classroom/room/books/room/room-books.types';
 import type { MushafRoomOptions } from '@ab/web-kit/classroom/room/mushaf/room/room-mushaf.types';
 import { useForgetEndedMushaf } from '@ab/web-kit/classroom/room/mushaf/room/use-forget-ended-mushaf';
 
@@ -31,6 +32,8 @@ export interface ClassroomRoomProps {
   rejoin?: RejoinState & { endedForAll: boolean };
   /** The shared mushaf page (docs/73): the admin switch and the teacher's save to the report. */
   mushaf?: MushafRoomOptions;
+  /** The lesson's books (docs/74): the admin switch, the lesson, upload and the save. */
+  books?: BookRoomOptions;
 }
 
 interface CallProps extends ClassroomRoomProps {
