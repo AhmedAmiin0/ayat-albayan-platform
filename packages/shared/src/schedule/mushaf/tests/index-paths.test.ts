@@ -1,10 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { firstPageOfSurah, lastPageOfSurah, MUSHAF_FONT_PATH, MUSHAF_SET, mushafPagePath, pagesAround } from '..';
+import {
+  firstPageOfSurah,
+  lastPageOfSurah,
+  MUSHAF_FONT_PATH,
+  MUSHAF_FONT_TTF_PATH,
+  MUSHAF_SET,
+  mushafPagePath,
+  pagesAround,
+} from '..';
 
 describe('mushaf page index', () => {
   it('puts every file under the set hash', () => {
     expect(mushafPagePath(7)).toBe(`/mushaf/${MUSHAF_SET}/7.json`);
     expect(MUSHAF_FONT_PATH).toBe(`/mushaf/${MUSHAF_SET}/amiri-quran.woff2`);
+    expect(MUSHAF_FONT_TTF_PATH).toBe(`/mushaf/${MUSHAF_SET}/amiri-quran.ttf`);
   });
 
   it('finds where surahs start and end', () => {

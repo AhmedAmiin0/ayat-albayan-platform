@@ -15,6 +15,7 @@ export function readSources(dir: string): SourceFiles {
   return {
     text: read(SOURCE_NAMES.text),
     font: read(SOURCE_NAMES.font),
+    ttf: read(SOURCE_NAMES.ttf),
     ofl: read(SOURCE_NAMES.ofl),
     sums: read(SOURCE_NAMES.sums).toString('utf8'),
   };

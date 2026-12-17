@@ -8,9 +8,9 @@ const KEY_ORDER = ['v', 'p', 'b', 't', 's', 'a', 'w', 'text', 'c'];
 
 export const pageJson = (page: MushafPage): string => JSON.stringify(page, KEY_ORDER);
 
-/** The set name in every file path: page bytes in page order, then the font. */
-export function setHash(pages: readonly Uint8Array[], font: Uint8Array): string {
+/** The set name in every file path: page bytes in page order, then the font files. */
+export function setHash(pages: readonly Uint8Array[], fonts: readonly Uint8Array[]): string {
   const hash = createHash('sha256');
-  for (const page of pages) hash.update(page);
-  return hash.update(font).digest('hex').slice(0, SET_HASH_LENGTH);
+  for (const bytes of [...pages, ...fonts]) hash.update(bytes);
+  return hash.digest('hex').slice(0, SET_HASH_LENGTH);
 }

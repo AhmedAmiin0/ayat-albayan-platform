@@ -13,10 +13,13 @@ import { noticeFile } from './notice.ts';
 
 export const FONT_FILE = 'amiri-quran.woff2';
 
+export const PHONE_FONT_FILE = 'amiri-quran.ttf';
+
 function assertSources(src: SourceFiles): void {
   const sums = parseSums(src.sums);
   assertPinned(sums, { name: SOURCE_NAMES.text, bytes: src.text });
   assertPinned(sums, { name: SOURCE_NAMES.font, bytes: src.font });
+  assertPinned(sums, { name: SOURCE_NAMES.ttf, bytes: src.ttf });
   assertPinned(sums, { name: SOURCE_NAMES.ofl, bytes: src.ofl });
 }
 
@@ -29,8 +32,9 @@ export function buildBundle(src: SourceFiles): MushafBundle {
   const files = new Map<string, Buffer>([
     ...bytes.map((b, i): [string, Buffer] => [`${i + 1}.json`, b]),
     [FONT_FILE, src.font],
+    [PHONE_FONT_FILE, src.ttf],
     ['NOTICE.txt', Buffer.from(noticeFile(notice))],
     ['OFL.txt', src.ofl],
   ]);
-  return { set: setHash(bytes, src.font), pages, files };
+  return { set: setHash(bytes, [src.font, src.ttf]), pages, files };
 }

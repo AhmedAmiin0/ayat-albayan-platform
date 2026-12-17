@@ -26,6 +26,7 @@ describe('pinned sources', () => {
     changed[0] = 0x20;
     expect(() => buildBundle({ ...sources, text: changed })).toThrow(/not the pinned/);
     expect(() => buildBundle({ ...sources, font: Buffer.from('x') })).toThrow(/woff2/);
+    expect(() => buildBundle({ ...sources, ttf: Buffer.from('x') })).toThrow(/ttf/);
     expect(() => buildBundle({ ...sources, ofl: Buffer.from('x') })).toThrow(/OFL/);
   });
 });

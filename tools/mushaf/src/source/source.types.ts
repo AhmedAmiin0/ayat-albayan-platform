@@ -1,6 +1,8 @@
 export interface SourceFiles {
   text: Buffer;
   font: Buffer;
+  /** The same font as TrueType: phone font loaders read no woff2. */
+  ttf: Buffer;
   ofl: Buffer;
   sums: string;
 }

@@ -26,11 +26,16 @@ describe('pageJson', () => {
 describe('setHash', () => {
   const bytes = (s: string): Uint8Array => new TextEncoder().encode(s);
 
-  it('is the first 10 hex of sha256 over the pages in order, then the font', () => {
-    expect(setHash([bytes('a'), bytes('b')], bytes('c'))).toBe('ba7816bf8f');
+  it('is the first 10 hex of sha256 over the pages in order, then the fonts', () => {
+    expect(setHash([bytes('a'), bytes('b')], [bytes('c')])).toBe('ba7816bf8f');
+    expect(setHash([bytes('a')], [bytes('b'), bytes('c')])).toBe('ba7816bf8f');
   });
 
   it('changes with page order', () => {
-    expect(setHash([bytes('b'), bytes('a')], bytes('c'))).not.toBe('ba7816bf8f');
+    expect(setHash([bytes('b'), bytes('a')], [bytes('c')])).not.toBe('ba7816bf8f');
+  });
+
+  it('changes when the phone copy of the font changes', () => {
+    expect(setHash([bytes('a')], [bytes('b'), bytes('d')])).not.toBe('ba7816bf8f');
   });
 });

@@ -25,7 +25,8 @@ Nothing here is fetched at build or test time; `SHA256SUMS` pins every byte.
 - Licence: SIL Open Font License 1.1 (`AmiriQuran-OFL.txt`), no Reserved Font Name: use,
   redistribution and conversion (woff2) are allowed; the licence travels with the font.
 - `amiri-quran.woff2` is that TTF re-wrapped as WOFF2 (fontTools, same glyphs, 62376 bytes);
-  the apps serve it, the TTF stays as the source.
+  the web apps load it. The TTF itself is served too, as `amiri-quran.ttf` beside it: the phone
+  apps' font loaders (Android Typeface, iOS CoreText through expo-font) read TrueType, not woff2.
 - Credit: «Amiri Quran © The Amiri Project Authors, SIL OFL 1.1».
 - Every code point of the text above has a glyph in it (checked by `tests/font-coverage`).
 

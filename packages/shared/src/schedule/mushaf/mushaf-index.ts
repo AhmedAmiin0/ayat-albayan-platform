@@ -8,6 +8,9 @@ export const mushafPagePath = (page: number): string => `${ROOT}/${page}.json`;
 
 export const MUSHAF_FONT_PATH = `${ROOT}/amiri-quran.woff2`;
 
+/** The same font as TrueType, for the phones: their font loaders read no woff2. */
+export const MUSHAF_FONT_TTF_PATH = `${ROOT}/amiri-quran.ttf`;
+
 export const MUSHAF_FONT_FAMILY = 'AB Mushaf';
 
 /** The page a surah starts on (its first ayah). */
