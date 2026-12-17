@@ -2093,6 +2093,69 @@ export type Database = {
           },
         ];
       };
+      lesson_books: {
+        Row: {
+          audience: string;
+          created_at: string;
+          created_by: string | null;
+          enabled: boolean;
+          failure_reason: string | null;
+          id: string;
+          kind: string;
+          owner_teacher_id: string | null;
+          page_count: number | null;
+          status: string;
+          title: string;
+          updated_at: string;
+          version: string | null;
+        };
+        Insert: {
+          audience?: string;
+          created_at?: string;
+          created_by?: string | null;
+          enabled?: boolean;
+          failure_reason?: string | null;
+          id?: string;
+          kind?: string;
+          owner_teacher_id?: string | null;
+          page_count?: number | null;
+          status?: string;
+          title: string;
+          updated_at?: string;
+          version?: string | null;
+        };
+        Update: {
+          audience?: string;
+          created_at?: string;
+          created_by?: string | null;
+          enabled?: boolean;
+          failure_reason?: string | null;
+          id?: string;
+          kind?: string;
+          owner_teacher_id?: string | null;
+          page_count?: number | null;
+          status?: string;
+          title?: string;
+          updated_at?: string;
+          version?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'lesson_books_owner_teacher_id_fkey';
+            columns: ['owner_teacher_id'];
+            isOneToOne: false;
+            referencedRelation: 'teachers';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'lesson_books_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       lesson_feedback: {
         Row: {
           contact_phone: string | null;
@@ -2318,6 +2381,66 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: 'students';
             referencedColumns: ['id'];
+          },
+        ];
+      };
+      lesson_page_marks: {
+        Row: {
+          book_id: string;
+          book_version: string;
+          id: string;
+          kind: string;
+          lesson_id: string;
+          marked_at: string;
+          marked_by: string;
+          note: string | null;
+          page: number;
+          student_id: string;
+          x: number;
+          y: number;
+        };
+        Insert: {
+          book_id: string;
+          book_version: string;
+          id: string;
+          kind: string;
+          lesson_id: string;
+          marked_at?: string;
+          marked_by: string;
+          note?: string | null;
+          page: number;
+          student_id: string;
+          x: number;
+          y: number;
+        };
+        Update: {
+          book_id?: string;
+          book_version?: string;
+          id?: string;
+          kind?: string;
+          lesson_id?: string;
+          marked_at?: string;
+          marked_by?: string;
+          note?: string | null;
+          page?: number;
+          student_id?: string;
+          x?: number;
+          y?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'lesson_page_marks_book_id_fkey';
+            columns: ['book_id'];
+            isOneToOne: false;
+            referencedRelation: 'lesson_books';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'lesson_page_marks_lesson_id_student_id_fkey';
+            columns: ['lesson_id', 'student_id'];
+            isOneToOne: false;
+            referencedRelation: 'lesson_students';
+            referencedColumns: ['lesson_id', 'student_id'];
           },
         ];
       };
@@ -6854,6 +6977,11 @@ export type Database = {
         Args: { p_by: string; p_key: string; p_lesson: string; p_marks: Json; p_student: string };
         Returns: { replayed: boolean; saved: number }[];
       };
+      save_page_marks: {
+        Args: { p_by: string; p_key: string; p_lesson: string; p_marks: Json; p_student: string };
+        Returns: { replayed: boolean; saved: number }[];
+      };
+      open_books_of: { Args: { p_books: string[]; p_teacher: string }; Returns: string[] };
     };
     Enums: {
       admin_task_kind: 'renewal_due' | 'subscription_unpaid';

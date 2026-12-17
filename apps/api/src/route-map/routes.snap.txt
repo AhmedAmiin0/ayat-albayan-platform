@@ -117,6 +117,7 @@ GET /leads access=leads.read guards=- code=- LeadsController.list
 GET /lesson-proposals access=lessons.write guards=- code=- LessonProposalsController.pending
 GET /lessons access=lessons.read guards=- code=- LessonsController.list
 GET /lessons/:id/files access=recordings.read guards=- code=- LessonFilesController.list
+GET /lessons/:id/page-marks access=reports.read guards=- code=- PageMarksController.list
 GET /lessons/:id/recordings access=recordings.read guards=- code=- ModerationController.recordingsOf
 GET /lessons/:id/report-form access=reports.read guards=- code=- ReportEntryController.form
 GET /lessons/:id/resources access=lessons.read guards=- code=- LessonResourcesController.staffList
@@ -421,6 +422,7 @@ POST /lessons/:id/files access=recordings.manage guards=- code=- LessonFilesCont
 POST /lessons/:id/files/upload-url access=recordings.manage guards=- code=200 LessonFilesController.uploadUrl
 POST /lessons/:id/join-link access=classroom.links guards=- code=200 ClassroomController.sendLink
 POST /lessons/:id/join-link/url access=classroom.host guards=- code=200 ClassroomController.linkUrl
+POST /lessons/:id/page-marks access=reports.write guards=- code=200 PageMarksController.save
 POST /lessons/:id/propose access=self.teacher guards=- code=- LessonProposalsController.propose
 POST /lessons/:id/reschedule access=lessons.write guards=- code=200 LessonRescheduleController.reschedule
 POST /lessons/:id/room/join access=classroom.join guards=- code=200 ClassroomController.join
