@@ -85,8 +85,9 @@ export type ChangeSet = {
   /** auth.users id stored as created_by; null for jobs / guardian replies. */
   actor: string | null;
   /**
-   * ends_on = greatest(starts_on, ends_on); the rule ends now when that day is past in its tz,
-   * else stays active until the daily job ends it. 409 rule_not_active when it isn't active.
+   * ends_on = greatest(starts_on − 1, ends_on): a rule ended before its first day holds none
+   * (migration 20261219000300). The rule ends now when that day is past in its tz, else stays
+   * active until the daily job ends it. 409 rule_not_active when it isn't active.
    */
   end_rule?: { id: string; ends_on: string };
   changes?: LessonChange[];

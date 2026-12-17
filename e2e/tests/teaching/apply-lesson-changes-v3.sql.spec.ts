@@ -5,7 +5,8 @@ import { iso, BASE, rolledBack, type Tx } from '../../support/edit-time';
 
 // apply_lesson_changes v3 (migration 20261018000475, PR #113 review): the replacement rule of a
 // whole-rule reschedule stores the course's subscription_id, so a second reschedule keeps its last
-// day. Rolled back; new_rule has the shape planNewRule builds.
+// day. Rolled back; new_rule has the shape planNewRule builds. An end_rule before the rule's first
+// day ends it the day before (migration 20261219000300): it holds no day.
 
 async function subscriptionOf(tx: Tx, s: DaySeed): Promise<string> {
   const [row] = await tx<{ id: string }[]>`insert into public.subscriptions
@@ -56,6 +57,24 @@ test.describe('apply_lesson_changes keeps the course tie of a replacement rule (
       const s = await seedSiblings(tx);
       const [row] = await applyAndRead(tx, s, null);
       expect(row?.subscription_id).toBeNull();
+    });
+  });
+});
+
+test.describe('apply_lesson_changes ends a rule that never ran the day before it starts', () => {
+  test.beforeEach(() => test.skip(test.info().project.name !== 'desktop', 'database only: one run'));
+
+  test('end_rule before starts_on stores starts_on - 1, ended', async () => {
+    await rolledBack(async (tx) => {
+      const s = await seedSiblings(tx);
+      const rule = newRule(s, null);
+      await tx`select public.apply_lesson_changes(${tx.json({ actor: s.actor, new_rule: rule })})`;
+      const end = { id: rule.id, ends_on: iso(BASE - 3 * 864e5).slice(0, 10) };
+      await tx`select public.apply_lesson_changes(${tx.json({ actor: s.actor, end_rule: end })})`;
+      const [row] = await tx<{ ends_on: string; status: string }[]>`
+        select ends_on::text as ends_on, status::text as status
+          from public.schedule_rules where id = ${rule.id}`;
+      expect(row).toEqual({ ends_on: iso(BASE - 864e5).slice(0, 10), status: 'ended' });
     });
   });
 });

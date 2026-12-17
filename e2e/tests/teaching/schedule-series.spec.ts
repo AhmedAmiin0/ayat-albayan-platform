@@ -41,9 +41,9 @@ test.describe('reschedule a whole series (R-SCH-07)', () => {
     await drawer.getByRole('button', { name: ar.lessons.rescheduleSubmit }).click();
     await expect(page.getByRole('status').filter({ hasText: ar.lessons.rescheduled })).toBeVisible();
 
-    // The tapped lesson is the rule's first: the day before it is before the rule starts, so nothing
-    // is left (apply_lesson_changes) and the rule ends at once on its start day; all three old lessons are closed.
-    expect(await ruleStateOf(rule.ruleId)).toEqual({ status: 'ended', ends_on: sunday });
+    // The tapped lesson is the rule's first: nothing is left, so the rule ends the day before it
+    // starts and holds no day (migration 20261219000300); all three old lessons are closed.
+    expect(await ruleStateOf(rule.ruleId)).toEqual({ status: 'ended', ends_on: addDays(sunday, -1) });
     const lessons = await lessonsOf(studentId);
     const old = lessons.filter((l) => l.status === 'rescheduled');
     const fresh = lessons.filter((l) => l.status === 'scheduled');
