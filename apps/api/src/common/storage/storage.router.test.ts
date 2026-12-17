@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { StorageEnv } from '@/config/env/env.storage';
 import type { Db } from '@/common/db/db.module';
 import { withUploadClient } from './slots/upload-client';
@@ -122,5 +122,18 @@ describe('StorageService routes by the stored path’s marker (docs/45)', () => 
       }),
     ).rejects.toThrow('storage_not_configured');
     expect(t.supabase.objects.size).toBe(0);
+  });
+
+  describe('a signed link reports when it really ends', () => {
+    afterEach(() => vi.useRealTimers());
+
+    it('MinIO: the end of the window it was signed in; Supabase: an hour from now', async () => {
+      vi.useFakeTimers({ now: new Date('2026-12-17T10:20:00.000Z'), toFake: ['Date'] });
+      const t = setup({ driver: 'minio', minio: MINIO, recordings: false, driveBackup: false });
+      const minio = await t.storage.signedDownload({ bucket: 'reports', path: 'minio:s/l.pdf' });
+      const old = await t.storage.signedDownload({ bucket: 'reports', path: 's/l.pdf' });
+      expect(minio.expires_at).toBe('2026-12-17T11:00:00.000Z');
+      expect(old.expires_at).toBe('2026-12-17T11:20:00.000Z');
+    });
   });
 });

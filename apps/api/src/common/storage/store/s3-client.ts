@@ -1,8 +1,22 @@
-import { S3Client } from '@aws-sdk/client-s3';
+import { GetObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import type { MinioEnv } from '@/config/env/env.storage';
 import { SLOT_SIGNED_HEADERS } from './s3-slot';
 import { S3Store, type S3Command } from './s3-store';
+
+/**
+ * A download is signed at the start of a window half its lifetime long, not now: every read in
+ * the window gets the same URL, so clients keep the file they hold, and it still lives half its
+ * lifetime. SigV4 caps the lifetime at 7 days, so the window moves the start, never the expiry.
+ */
+export function signingWindowStart(now: Date, seconds: number): Date {
+  const windowMs = Math.max(1, Math.floor(seconds / 2)) * 1000;
+  return new Date(Math.floor(now.getTime() / windowMs) * windowMs);
+}
+
+const downloadDate = (seconds: number) => ({
+  signingDate: signingWindowStart(new Date(), seconds),
+});
 
 /** One S3 client per host: path-style (MinIO), checksums only where S3 requires them. */
 export function s3Client(m: MinioEnv, endpoint: string): S3Client {
@@ -30,8 +44,10 @@ export function minioStore(m: MinioEnv): S3Store {
   return new S3Store({
     send: (command: S3Command) => internal.send(command as Parameters<S3Client['send']>[0]),
     // A slot's size and type stay request headers MinIO checks (absent on a GET: nothing to sign).
+    // An upload slot is one-off: signed now, it keeps its full 15 minutes.
     sign: (command, seconds) => {
-      const options = { expiresIn: seconds, signableHeaders: SLOT_SIGNED_HEADERS };
+      const at = command instanceof GetObjectCommand ? downloadDate(seconds) : {};
+      const options = { expiresIn: seconds, signableHeaders: SLOT_SIGNED_HEADERS, ...at };
       return getSignedUrl(publicHost, command, options);
     },
     bucketOf: (bucket) => `${m.bucketPrefix}${bucket}`,
