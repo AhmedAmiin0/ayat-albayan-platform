@@ -1,5 +1,5 @@
 import type { FamilyStudent } from '@/common/push/family-readers';
-import type { AttendLesson, AttendStudent, AttendTiming } from '../lesson-attend.types';
+import type { AttendLesson, AttendStudent, AttendTiming } from '@/modules/messaging/messaging-jobs/lesson-attend/lesson-attend.types';
 
 // Test data (not a test): a lesson at 12:00 UTC, its teacher and one student with a guardian.
 

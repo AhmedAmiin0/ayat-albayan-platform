@@ -1,4 +1,4 @@
-import type { AttendRow, ParticipantRow, ProposalRow } from '../lesson-attend.types';
+import type { AttendRow, ParticipantRow, ProposalRow } from '@/modules/messaging/messaging-jobs/lesson-attend/lesson-attend.types';
 
 // Test data (not a test): LessonAttendRepo's raw row of one open lesson with one student.
 

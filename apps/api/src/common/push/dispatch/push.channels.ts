@@ -8,7 +8,7 @@ export const PUSH_TRANSPORT = Symbol('PUSH_TRANSPORT');
 
 /** One new bell row to carry to the profile's browsers and app devices. */
 interface ChannelDelivery {
-  profile: { id: string; push_tokens: string[] };
+  profile: { id: string; push_tokens: string[]; ring_tokens?: string[] };
   rowId: string;
   text: PushText;
   data: Record<string, string>;

@@ -11,6 +11,8 @@ export const deviceKeySchema = z.string().regex(/^[\w-]{43}$/, { message: 'inval
 export const pushTokenBodySchema = z.object({
   token: pushTokenSchema,
   deviceKey: deviceKeySchema.optional(),
+  /** The phone created the lesson_ring channel (docs/76 §5): only then may a ring name it. */
+  ringChannel: z.boolean().optional(),
 });
 export type PushTokenBody = z.infer<typeof pushTokenBodySchema>;
 

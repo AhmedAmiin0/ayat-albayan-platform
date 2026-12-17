@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { attendSlot } from '../lesson-attend.plan';
+import { attendSlot } from '@/modules/messaging/messaging-jobs/lesson-attend/lesson-attend.plan';
 import { STARTS_AT, timing } from './lesson-attend.builder';
 
 // docs/76 §5: T = 12:00, lead 60, first 10, second 5.

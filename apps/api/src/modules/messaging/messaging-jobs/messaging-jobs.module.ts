@@ -12,6 +12,12 @@ import { LessonAttendModule } from './lesson-attend';
  * ask and rings before a lesson (docs/76).
  */
 @Module({
-  imports: [RemindersModule, FollowUpsModule, PushReceiptsModule, FamilyPushModule, LessonAttendModule],
+  imports: [
+    RemindersModule,
+    FollowUpsModule,
+    PushReceiptsModule,
+    FamilyPushModule,
+    LessonAttendModule,
+  ],
 })
 export class MessagingJobsModule {}

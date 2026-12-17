@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { attendTargets } from '../lesson-attend.plan';
+import { attendTargets } from '@/modules/messaging/messaging-jobs/lesson-attend/lesson-attend.plan';
 import {
   aLesson,
   aStudent,
@@ -30,7 +30,8 @@ describe('attendTargets', () => {
     const ask = attendTargets(aLesson().build(), timing('11:00:00'));
     expect(brief(ask)[0]).toEqual(['lesson_attend_ask', `lesson:${LESSON_ID}`, [TEACHER_PROFILE]]);
     const ring2 = attendTargets(aLesson().build(), timing('11:56:00'));
-    expect(brief(ring2)[0]).toEqual(['lesson_attend_ring', `lesson:${LESSON_ID}:2`, [TEACHER_PROFILE]]);
+    const second = ['lesson_attend_ring', `lesson:${LESSON_ID}:2`, [TEACHER_PROFILE]];
+    expect(brief(ring2)[0]).toEqual(second);
   });
 
   it('outside every window: nothing', () => {
@@ -44,13 +45,19 @@ describe('attendTargets', () => {
   });
 
   it('a family that confirmed or asked to move hears nothing; the teacher still does', () => {
-    for (const lesson of [aLesson().familyConfirmed().build(), aLesson().familyRequestPending().build()])
+    const answered = [aLesson().familyConfirmed(), aLesson().familyRequestPending()].map(
+      (b) => b.build(),
+    );
+    for (const lesson of answered)
       expect(brief(attendTargets(lesson, RING1)).map((b) => b[2])).toEqual([[TEACHER_PROFILE]]);
   });
 
   it('a student who entered drops only their own logins', () => {
-    const students = [aStudent('s-1', { entered: true, guardian: { profile_id: 'g-a', tz: 'UTC' } }),
-      aStudent('s-2', { guardian: { profile_id: 'g-b', tz: 'UTC' } })];
+    const guardian = (profile_id: string) => ({ profile_id, tz: 'UTC' });
+    const students = [
+      aStudent('s-1', { entered: true, guardian: guardian('g-a') }),
+      aStudent('s-2', { guardian: guardian('g-b') }),
+    ];
     const ids = brief(attendTargets(aLesson({ students }).build(), RING1)).map((b) => b[2]);
     expect(ids).toEqual([[TEACHER_PROFILE], ['g-b']]);
   });

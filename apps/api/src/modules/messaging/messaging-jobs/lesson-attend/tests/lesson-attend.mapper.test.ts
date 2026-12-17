@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { attendLessonOf } from '../lesson-attend.mapper';
+import { attendLessonOf } from '@/modules/messaging/messaging-jobs/lesson-attend/lesson-attend.mapper';
 import { aRow, GUARDIAN_LOGIN, STUDENT_ID, STUDENT_LOGIN } from './lesson-attend.row.builder';
 
 describe('attendLessonOf', () => {
@@ -27,7 +27,8 @@ describe('attendLessonOf', () => {
   });
 
   it('a student is in by their own login, their guardian’s or their join link', () => {
-    const joins = [{ user_id: STUDENT_LOGIN }, { user_id: GUARDIAN_LOGIN }, { link: { student_id: STUDENT_ID } }];
+    const link = { link: { student_id: STUDENT_ID } };
+    const joins = [{ user_id: STUDENT_LOGIN }, { user_id: GUARDIAN_LOGIN }, link];
     for (const join of joins)
       expect(attendLessonOf(aRow().joined(join).build()).students[0]?.entered).toBe(true);
   });

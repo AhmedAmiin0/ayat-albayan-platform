@@ -14,8 +14,9 @@ describe('the lesson attendance rows (docs/76 §6)', () => {
     for (const e of ATTEND_ENTRIES) {
       expect(e).toMatchObject({ pushKind: e.key, audience: 'guardian', templates: [] });
       expect([...e.channels]).toEqual(['bell', 'push']);
-      expect([...(e.alsoTo ?? [])]).toEqual(['teacher']);
-      expect([e.automatic, e.manual, e.locked, e.defaults.enabled]).toEqual([false, false, false, true]);
+      expect([...e.alsoTo]).toEqual(['teacher']);
+      const flags = [e.automatic, e.manual, e.locked, e.defaults.enabled];
+      expect(flags).toEqual([false, false, false, true]);
     }
   });
 

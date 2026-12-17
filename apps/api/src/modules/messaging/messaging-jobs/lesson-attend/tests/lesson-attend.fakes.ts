@@ -4,10 +4,10 @@ import { vi } from 'vitest';
 import type { PushService, PushTarget } from '@/common/push/push.service';
 import { readerOf } from '@/common/settings/settings.fakes';
 import type { NotificationPolicy, RulesSnapshot } from '@/modules/messaging/notification-rules';
-import { LessonAttendSettings } from '../lesson-attend.settings';
-import { LessonAttendService } from '../lesson-attend.service';
-import type { LessonAttendRepo } from '../lesson-attend.repo';
-import type { AttendLesson } from '../lesson-attend.types';
+import { LessonAttendSettings } from '@/modules/messaging/messaging-jobs/lesson-attend/lesson-attend.settings';
+import { LessonAttendService } from '@/modules/messaging/messaging-jobs/lesson-attend/lesson-attend.service';
+import type { LessonAttendRepo } from '@/modules/messaging/messaging-jobs/lesson-attend/lesson-attend.repo';
+import type { AttendLesson } from '@/modules/messaging/messaging-jobs/lesson-attend/lesson-attend.types';
 
 // Tests only: LessonAttendService over a fake repo, settings, rules and PushService.
 

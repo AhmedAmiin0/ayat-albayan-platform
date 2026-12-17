@@ -8,6 +8,8 @@ export interface DeviceClaim {
   token: string;
   /** The key this device got on its last registration (registerPush keeps it); absent = none yet. */
   deviceKey?: string | undefined;
+  /** The device created the lesson_ring channel (docs/76 §5). */
+  ringChannel?: boolean | undefined;
 }
 
 /**

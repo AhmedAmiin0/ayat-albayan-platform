@@ -30,6 +30,7 @@ type FakeBinding = {
   profile_id: string;
   session_id: string;
   contested_at?: string | null;
+  ring_channel?: boolean;
 };
 
 interface FakePushOptions {
@@ -145,6 +146,5 @@ export function pushService(
     channels,
   );
 }
-
-/** The browser and app pushes run after notify*() returns (off the request path): let them finish. */
+/** The browser and app pushes run after notify*() returns (off the request path): let them end. */
 export const flushPushes = () => new Promise((resolve) => setTimeout(resolve, 0));

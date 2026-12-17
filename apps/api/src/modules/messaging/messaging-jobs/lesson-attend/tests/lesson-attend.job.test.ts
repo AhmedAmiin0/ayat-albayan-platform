@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { LessonAttendJob } from '../lesson-attend.job';
-import type { LessonAttendService } from '../lesson-attend.service';
+import { LessonAttendJob } from '@/modules/messaging/messaging-jobs/lesson-attend/lesson-attend.job';
+import type { LessonAttendService } from '@/modules/messaging/messaging-jobs/lesson-attend/lesson-attend.service';
 
 describe('LessonAttendJob', () => {
   it('one pass returns the summary; a failure (a repo error) is logged, never thrown', async () => {

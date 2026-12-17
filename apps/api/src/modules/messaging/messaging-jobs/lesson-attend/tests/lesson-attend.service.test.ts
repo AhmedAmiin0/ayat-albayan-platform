@@ -3,10 +3,12 @@ import { aLesson, timing } from './lesson-attend.builder';
 import { fakeAttend, snapshotOf } from './lesson-attend.fakes';
 
 const NOW = timing('11:50:00').now;
+const after = (min: number) => new Date(NOW.getTime() + min * 60_000);
 
 describe('LessonAttendService.runOnce', () => {
   it('switched off: the repo is not read and nothing is sent', async () => {
-    const f = fakeAttend({ settings: { lesson_attend_ring_enabled: false }, lessons: [aLesson().build()] });
+    const off = { lesson_attend_ring_enabled: false };
+    const f = fakeAttend({ settings: off, lessons: [aLesson().build()] });
     expect(await f.service.runOnce(NOW)).toEqual({ lessons: 0, targets: 0 });
     expect(f.upcoming).not.toHaveBeenCalled();
     expect(f.notifyProfiles).not.toHaveBeenCalled();
@@ -28,14 +30,15 @@ describe('LessonAttendService.runOnce', () => {
   it('reads up to the longer of the reminder lead and the first ring', async () => {
     const f = fakeAttend({ snapshot: snapshotOf({ reminder_minutes_before: 45 }) });
     await f.service.runOnce(NOW);
-    expect(f.upcoming).toHaveBeenCalledWith({ now: NOW, until: new Date(NOW.getTime() + 45 * 60_000) });
+    expect(f.upcoming).toHaveBeenCalledWith({ now: NOW, until: after(45) });
     const short = fakeAttend({ snapshot: snapshotOf({ reminder_minutes_before: 5 }) });
     await short.service.runOnce(NOW);
-    expect(short.upcoming).toHaveBeenCalledWith({ now: NOW, until: new Date(NOW.getTime() + 10 * 60_000) });
+    expect(short.upcoming).toHaveBeenCalledWith({ now: NOW, until: after(10) });
   });
 
-  it('the reminder lead decides the ask: at 45 minutes, a lesson an hour away is not asked yet', async () => {
-    const f = fakeAttend({ snapshot: snapshotOf({ reminder_minutes_before: 45 }), lessons: [aLesson().build()] });
+  it('the reminder lead decides the ask: at 45, a lesson an hour away is not asked yet', async () => {
+    const snapshot = snapshotOf({ reminder_minutes_before: 45 });
+    const f = fakeAttend({ snapshot, lessons: [aLesson().build()] });
     expect(await f.service.runOnce(timing('11:00:00').now)).toEqual({ lessons: 1, targets: 0 });
   });
 });
