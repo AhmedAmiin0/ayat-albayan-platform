@@ -23,7 +23,6 @@ export function MoreMenu({ children, label = t.common.more }: MoreMenuProps) {
       <div
         ref={m.panel}
         hidden={!m.open}
-        onClick={m.onPanelClick}
         className="absolute end-0 top-full z-30 mt-1.5 grid w-max max-w-[calc(100vw-2rem)] min-w-48 gap-1 rounded-md border border-rule bg-card p-1.5 shadow-pop [&>*]:w-full [&>*]:justify-start [&[hidden]]:hidden"
       >
         {children}

@@ -22,7 +22,7 @@ const sheet = (messageId: string | null, onClose = jest.fn()) =>
 
 test('lists who read the message with their role, then who has not', async () => {
   mockApiFetch.mockResolvedValue({
-    read: [{ name: 'Abrar', role: 'teacher', at: new Date().toISOString() }],
+    read: [{ name: 'Abrar', role: 'teacher', at: '2026-01-04T10:00:00.000Z' }],
     unread: [{ name: 'Mona', role: 'guardian' }],
   });
   await sheet('m1');
