@@ -1,4 +1,10 @@
+import { lessonParams, type TemplateButton } from '@ab/shared';
 import { describe, expect, it } from 'vitest';
+import { readerOf } from '@/common/settings/settings.fakes';
+import type { BalanceRepo } from '@/modules/finance/subscriptions/money/balance.repo';
+import type { PackagesService } from '@/modules/finance/subscriptions/money/packages.service';
+import { InboxSettings } from '@/modules/messaging/inbox/inbox.settings';
+import { ThreadsRepo } from '@/modules/messaging/inbox/threads/threads.repo';
 import { callsOf, chainDb } from '@/modules/messaging/reminders/chain-db.fake';
 import { threadRow } from '@/modules/messaging/inbox/inbox.fakes';
 import { upcomingLessons } from '@/modules/messaging/inbox/threads/thread-lessons';
@@ -13,7 +19,7 @@ describe('upcomingLessons (template composer, rule 6; the reply note’s actions
     const students = [{ student: { name: 'سهيلة' } }, { student: null }];
     const { db, log } = chainDb({ lessons: [{ data: [{ ...row, lesson_students: students }] }] });
     const thread = view({ guardian_id: 'c0000000-0000-4000-8000-000000000001', guardian_tz: 'Europe/London', teacher_id: null });
-    expect(await upcomingLessons(db, { thread, now: NOW })).toEqual([
+    expect(await upcomingLessons(db, { thread, now: NOW, auto: false })).toEqual([
       { id: 'l1', starts_at: row.starts_at, meeting_link: null, student_names: ['سهيلة'], tz: 'Europe/London', status: 'scheduled', ends_at: row.ends_at },
     ]);
     expect(callsOf(log, 'lessons')).toEqual(
@@ -28,14 +34,14 @@ describe('upcomingLessons (template composer, rule 6; the reply note’s actions
   it('a teacher: their lessons in their own tz', async () => {
     const { db, log } = chainDb({ lessons: [{ data: [{ ...row, lesson_students: [{ student: { name: 'ياسين' } }] }] }] });
     const thread = view({ guardian_id: null, teacher_id: 'd0000000-0000-4000-8000-000000000001' });
-    expect(await upcomingLessons(db, { thread, now: NOW })).toMatchObject([{ student_names: ['ياسين'], tz: 'Africa/Cairo' }]);
+    expect(await upcomingLessons(db, { thread, now: NOW, auto: false })).toMatchObject([{ student_names: ['ياسين'], tz: 'Africa/Cairo' }]);
     expect(callsOf(log, 'lessons')).toContainEqual(['eq', ['teacher_id', 'd0000000-0000-4000-8000-000000000001']]);
   });
 
   it('teacher mode: a guardian thread lists only the signed-in teacher’s lessons', async () => {
     const { db, log } = chainDb({ lessons: [{ data: [] }] });
     const thread = view({ guardian_id: 'c0000000-0000-4000-8000-000000000001', teacher_id: null });
-    await upcomingLessons(db, { thread, now: NOW, teacherId: 't-me' });
+    await upcomingLessons(db, { thread, now: NOW, teacherId: 't-me', auto: false });
     expect(callsOf(log, 'lessons')).toEqual(
       expect.arrayContaining([
         ['eq', ['lesson_students.student.guardian_id', 'c0000000-0000-4000-8000-000000000001']],
@@ -50,8 +56,52 @@ describe('upcomingLessons (template composer, rule 6; the reply note’s actions
       await upcomingLessons(db, {
         thread: view({ guardian_id: null, teacher_id: null }),
         now: NOW,
+        auto: false,
       }),
     ).toEqual([]);
     expect(log).toHaveLength(0);
+  });
+});
+
+const MEET = 'https://meet.google.com/abc-defg-hij';
+const MEET_BUTTON: TemplateButton = { type: 'url', url: 'https://meet.google.com/{{1}}' };
+const MEET_TEMPLATE = { params: ['student_name'], buttons: [MEET_BUTTON] };
+const GUARDIAN = 'c0000000-0000-4000-8000-000000000001';
+
+describe('upcomingLessons: a lesson in our classroom gives a hand-picked `_meet` template no Meet code', () => {
+  const thread = view({ guardian_id: GUARDIAN, guardian_tz: 'Africa/Cairo', teacher_id: null });
+  const dbWith = (meetingMode: string | null) => {
+    const teacher = { tz: 'Africa/Cairo', meeting_mode: meetingMode };
+    const data = [{ ...row, meeting_link: MEET, teacher, lesson_students: [{ student: { name: 'سهيلة' } }] }];
+    return chainDb({ lessons: [{ data }] }).db;
+  };
+  const picked = async (meetingMode: string | null, auto: boolean) =>
+    upcomingLessons(dbWith(meetingMode), { thread, now: NOW, auto });
+
+  it.each([
+    ['platform', false],
+    [null, true],
+  ] as const)('mode %s, academy default %s: no stored link, so no button code', async (mode, auto) => {
+    const lessons = await picked(mode, auto);
+    expect(lessons.map((l) => l.meeting_link)).toEqual([null]);
+    expect(lessons.map((l) => lessonParams(MEET_TEMPLATE, l))).toEqual([{ '1': 'سهيلة' }]);
+  });
+
+  it.each([
+    ['static', true],
+    [null, false],
+  ] as const)('mode %s, academy default %s: the stored link and its Meet code, unchanged', async (mode, auto) => {
+    const lessons = await picked(mode, auto);
+    expect(lessons.map((l) => l.meeting_link)).toEqual([MEET]);
+    expect(lessons.map((l) => lessonParams(MEET_TEMPLATE, l))).toEqual([{ '1': 'سهيلة', button: 'abc-defg-hij' }]);
+  });
+
+  it('ThreadsRepo.lessons decides by settings.meeting_link_auto', async () => {
+    const repo = (auto: boolean) => {
+      const settings = readerOf(InboxSettings, { meeting_link_auto: auto });
+      return new ThreadsRepo(dbWith(null), {} as PackagesService, {} as BalanceRepo, settings);
+    };
+    expect((await repo(true).lessons(thread, NOW)).map((l) => l.meeting_link)).toEqual([null]);
+    expect((await repo(false).lessons(thread, NOW)).map((l) => l.meeting_link)).toEqual([MEET]);
   });
 });

@@ -60,7 +60,7 @@ export function queries() {
     salesOwnsLesson: vi.fn().mockResolvedValue(true),
     sendContext: vi.fn().mockResolvedValue({
       student: { id: STUDENT_ID, name: 'سهيلة' },
-      guardian: { id: '00000000-0000-4000-8000-0000000000a1', phone: '+966501234567' },
+      guardian: { id: '00000000-0000-4000-8000-0000000000a1', phone: '+966501234567', tz: 'Asia/Riyadh' },
     }),
     insertLink: vi.fn().mockResolvedValue(linkRow()),
     linkByHash: vi.fn().mockResolvedValue(linkRow()),

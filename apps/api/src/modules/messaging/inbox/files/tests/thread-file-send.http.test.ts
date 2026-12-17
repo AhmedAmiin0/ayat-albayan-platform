@@ -30,6 +30,7 @@ describe('POST /threads/:phone/file-upload-url and /file (owner 2026-10-19 #2)',
     vi.spyOn(settings, 'read').mockResolvedValue({
       upload_max_mb: SETTING_DEFAULTS.upload_max_mb,
       renewal_alert_remaining: SETTING_DEFAULTS.renewal_alert_remaining,
+      meeting_link_auto: SETTING_DEFAULTS.meeting_link_auto,
     });
     vi.spyOn(storage, 'info').mockResolvedValue({ size: 2048, contentType: 'image/png' });
     vi.spyOn(storage, 'head').mockResolvedValue(PNG);

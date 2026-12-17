@@ -48,14 +48,10 @@ describe('per-teacher meeting mode', () => {
     expect(sentLinks([bare], { ...ON, joinOk: false })[0]?.meeting_link).toBeNull();
   });
 
-  it('a platform lesson keeps its stored link for the teacher’s backup; a static one carries none', () => {
-    const kept = (ctx: RoomContext) =>
-      Object.fromEntries(
-        sentLinks([platform, fixed, academy], ctx).map((l) => [l.id, l.fixed_link]),
-      );
-    expect(kept(ON)).toEqual({ 'lesson-p': FIXED, 'lesson-a': FIXED });
-    expect(kept(OFF)).toEqual({ 'lesson-p': FIXED });
-    expect(kept({ ...ON, livekit: false })).toEqual({ 'lesson-p': FIXED, 'lesson-a': FIXED });
+  it('a platform lesson hands its stored link to no message, with or without LiveKit', () => {
+    for (const ctx of [ON, OFF, { ...ON, livekit: false }]) {
+      expect(JSON.stringify(sentLinks([platform], ctx))).not.toContain(FIXED);
+    }
   });
 
   it('a lesson without a teacher (or an unknown mode) follows the academy switch', () => {

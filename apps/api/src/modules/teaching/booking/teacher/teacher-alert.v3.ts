@@ -1,10 +1,11 @@
+import { meetingModeOf, usesPlatform } from '@ab/schedule';
 import { Logger } from '@nestjs/common';
-import { meetParts, teacherRoom, type TeacherLessonLinks } from '@/modules/teaching/lesson-links';
+import { lessonRoom, meetLink, type TeacherLessonLinks } from '@/modules/teaching/lesson-links';
 import type { AlertV3 } from './teacher-alert.plan';
 import type { AlertLessonRow } from './teacher-alert.repo';
 
 // teacher_lesson_v3's and _v4's parts for the new-student alert: each teacher's first lesson of
-// the booking with its room ({{6}}), v4's place, its signed tokens and lesson id (the buttons).
+// the booking with its room ({{6}}), v4's Meet link, its signed tokens and lesson id (the buttons).
 
 const log = new Logger('TeacherAlertV3');
 
@@ -29,6 +30,15 @@ function firstPerTeacher(lessons: readonly AlertLessonRow[]): AlertLessonRow[] {
 }
 
 const why = (e: unknown): string => (e instanceof Error ? e.message : String(e));
+
+/**
+ * The lesson as every alert version names it: a platform lesson's stored link goes to no message,
+ * and it is marked so it never goes as teacher_lesson_v2 (its join button is Meet only).
+ */
+export function teacherNamed(lesson: AlertLessonRow, auto: boolean): AlertLessonRow {
+  const platform = usesPlatform(meetingModeOf(lesson.teacher?.meeting_mode), auto);
+  return platform ? { ...lesson, meeting_link: null, platform } : lesson;
+}
 
 const roomLesson = (lesson: AlertLessonRow) => ({
   id: lesson.id,
@@ -58,7 +68,7 @@ const signable = (
 async function one(lesson: AlertLessonRow, deps: AlertV3Deps): Promise<AlertV3 | null> {
   const links = signable(lesson) ? await signed(lesson, deps) : null;
   const room = roomLesson(lesson);
-  return links ? { links, room: teacherRoom(room, deps), place: meetParts(room, deps) } : null;
+  return links ? { links, room: lessonRoom(room, deps), stored: meetLink(room, deps.auto) } : null;
 }
 
 /** Per lesson id; a lesson without its links is absent (the alert then keeps its own template). */

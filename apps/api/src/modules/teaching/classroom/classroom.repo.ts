@@ -16,7 +16,7 @@ export type JoinLinkRow = Tables<'lesson_join_links'>;
 /** Who the family's link goes to: the student's guardian. */
 interface SendContext {
   student: { id: string; name: string };
-  guardian: { id: string; phone: string };
+  guardian: { id: string; phone: string; tz: string };
 }
 
 /** Reads and writes of the classroom routes (service role; the services guard). */
@@ -81,10 +81,11 @@ export class ClassroomRepo {
     const student = await this.db.from('students').select('id, name, guardian_id').eq('id', studentId).maybeSingle();
     if (student.error) throw pgError(student.error);
     if (!student.data) return null;
-    const g = await this.db.from('guardians').select('id, phone_e164').eq('id', student.data.guardian_id).maybeSingle();
+    const g = await this.db.from('guardians').select('id, phone_e164, tz').eq('id', student.data.guardian_id).maybeSingle();
     if (g.error) throw pgError(g.error);
     if (!g.data?.phone_e164) return null;
-    return { student: { id: student.data.id, name: student.data.name }, guardian: { id: g.data.id, phone: g.data.phone_e164 } };
+    const guardian = { id: g.data.id, phone: g.data.phone_e164, tz: g.data.tz };
+    return { student: { id: student.data.id, name: student.data.name }, guardian };
   }
 
   async insertLink(row: TablesInsert<'lesson_join_links'>): Promise<JoinLinkRow> {

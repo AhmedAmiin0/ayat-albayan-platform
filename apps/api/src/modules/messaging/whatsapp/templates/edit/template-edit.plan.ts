@@ -1,6 +1,6 @@
 import type { Json } from '@ab/db';
 import {
-  codeBoundProblem, editLimitReason, editRoute, isCodeBound, nextEditAt, recentEdits,
+  boundParams, codeBoundProblem, editLimitReason, editRoute, isCodeBound, nextEditAt, recentEdits,
   type EditRoute, type TemplateEditInput,
 } from '@ab/shared';
 import { templateProblem } from '@/modules/messaging/whatsapp/template-review';
@@ -47,10 +47,14 @@ function gate(row: TemplateRow, now: Date): EditRefusal | null {
   return hasForeignButtons(row) ? { refused: 'buttons_unsupported' } : null;
 }
 
-/** A code-bound template: same number of variables, same buttons (types, order, links). */
+/** The variables the producer fills (boundParams): the code's list where the row is behind. */
+const filledParams = (row: TemplateRow): readonly string[] =>
+  boundParams(row.key, paramNames(row.params));
+
+/** A code-bound template: the variables its producer fills, same buttons (types, order, links). */
 function boundRefusal(row: TemplateRow, input: TemplateEditInput): EditRefusal | null {
   if (!isCodeBound(row.key)) return null;
-  const before = { params: paramNames(row.params).length, buttons: shownButtons(row) };
+  const before = { params: filledParams(row).length, buttons: shownButtons(row) };
   const refused = codeBoundProblem(before, { params: input.params.length, buttons: input.buttons });
   return refused ? { refused } : null;
 }
@@ -60,7 +64,7 @@ function rowAfter(row: TemplateRow, input: TemplateEditInput): TemplateRow | nul
   const bound = isCodeBound(row.key);
   const buttons = bound ? reworded(row, input.buttons) : registryAfter(row, input.buttons);
   if (!buttons) return null;
-  const names = bound ? paramNames(row.params) : input.params.map((p) => p.name);
+  const names = bound ? [...filledParams(row)] : input.params.map((p) => p.name);
   return {
     ...row,
     body_ar: input.body,

@@ -2,7 +2,6 @@ import type { LessonStatus } from '@ab/catalog';
 import { meetingModeOf, usesPlatform } from '@ab/schedule';
 import type { TeacherJoinTarget } from '@ab/shared';
 import { z } from 'zod';
-import { ar } from '@/common/infra/i18n/server-text';
 import { JOIN_GRACE_MS } from './join-token';
 
 // Where GET /join/:token sends the teacher. Never an open redirect: the only
@@ -76,38 +75,20 @@ export function heldIn(lesson: RoomLesson, auto: boolean): TeacherJoinTarget {
     : { where: 'classroom', lesson_id: lesson.id, url: null };
 }
 
-/** The lesson's own room as a web address: heldIn's link, else our classroom page. */
-function lessonRoom(lesson: RoomLesson, ctx: RoomContext): string {
+/**
+ * The lesson's own room as a web address, as the teacher's messages and GET /join name it: heldIn's
+ * link, else our classroom page. A platform lesson names our classroom alone.
+ */
+export function lessonRoom(lesson: RoomLesson, ctx: RoomContext): string {
   return heldIn(lesson, ctx.auto).url ?? `${ctx.origin}/classroom/${lesson.id}`;
 }
 
-/** The room, then a usable stored link as its backup (templates.teacherBackupLink). */
-export function withBackup(room: string, backup: string | null | undefined): string {
-  const link = storedLink(backup ?? null);
-  const text = ar.templates.teacherBackupLink;
-  return link ? text.replace('{room}', () => room).replace('{link}', () => link) : room;
-}
-
 /**
- * lessonRoom as the teacher's messages name it: a platform lesson adds its stored link (the
- * teacher's Meet), so the teacher still has a way in when the classroom fails.
+ * The usable stored link teacher_lesson_v4's Meet button opens: a static lesson's only. A platform
+ * lesson has none, so its messages never carry the Meet link (null: the producers keep v3).
  */
-export function teacherRoom(lesson: RoomLesson, ctx: RoomContext): string {
-  const platform = usesPlatform(meetingModeOf(lesson.meeting_mode), ctx.auto);
-  return withBackup(lessonRoom(lesson, ctx), platform ? lesson.meeting_link : null);
-}
-
-/**
- * teacher_lesson_v4's two room parts: our classroom only on a platform lesson ({{6}} names it), and
- * the usable stored link the Meet button opens (null: the producers keep teacher_lesson_v3).
- */
-export function meetParts(
-  lesson: Pick<JoinLesson, 'id' | 'meeting_link' | 'meeting_mode'>,
-  ctx: RoomContext,
-): { classroom: string | null; stored: string | null } {
-  const platform = usesPlatform(meetingModeOf(lesson.meeting_mode), ctx.auto);
-  const classroom = platform ? `${ctx.origin}/classroom/${lesson.id}` : null;
-  return { classroom, stored: storedLink(lesson.meeting_link) };
+export function meetLink(lesson: RoomLesson, auto: boolean): string | null {
+  return heldIn(lesson, auto).url;
 }
 
 /**

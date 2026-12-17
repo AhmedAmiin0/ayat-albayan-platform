@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { sampleLesson } from '@/modules/messaging/reminders/reminders.fakes';
+import { sentLinks } from './reminders.links';
 import { teacherReminderCrm } from './teacher-lesson.crm';
 import { teacherTemplate } from './teacher-template';
 
@@ -41,40 +43,55 @@ describe('teacherReminderCrm with direct links (the WABA {{2}} on either driver)
   });
 });
 
-describe('a platform lesson: the teacher gets our classroom and the Meet link', () => {
+describe('a platform lesson: our classroom alone, never the Meet link (meta and crm drivers)', () => {
   const MEET = LESSON.meeting_link;
-  const ROOM = `${ORIGIN}/classroom/L1`;
-  const BOTH = `${ROOM} · الرابط الاحتياطي: ${MEET}`;
-  const lesson = { ...LESSON, ends_at: '2026-10-04T14:45:00Z', meeting_link: ROOM };
-  const platform = { ...lesson, fixed_link: MEET };
+  const ROOM = `${ORIGIN}/classroom/lesson-1`;
+  const teacher = { ...TEACHER, id: 't-1', phone_e164: '+966500000201' };
+  const students = [{ id: 's-1', name: 'سهيلة', code: 'AB-0101', guardian: null }];
+  const ctx = { auto: false, livekit: true, joinOk: false, origin: ORIGIN };
+  /** The lesson as sentLinks hands it to the teacher's reminder. */
+  const sent = (meeting_mode: string, livekit = true) => {
+    const over = { meeting_link: MEET, students, teacher: { ...teacher, meeting_mode } };
+    const lesson = sampleLesson(over);
+    return sentLinks([lesson], { ...ctx, livekit })[0] ?? lesson;
+  };
   type Lesson = Parameters<typeof teacherTemplate>[0]['lesson'];
-  const template = (over: { v3: boolean; lesson?: Lesson }) =>
-    teacherTemplate({ teacher: TEACHER, lesson: platform, origin: ORIGIN, links, ...over });
+  const template = (lesson: Lesson, approved: { v3: boolean; v4?: boolean }) =>
+    teacherTemplate({ teacher, lesson, origin: ORIGIN, links, ...approved });
 
-  it('teacher_lesson_v3: {{6}} names both, the join button stays the signed token', () => {
-    expect(template({ v3: true })).toMatchObject({
-      key: 'teacher_lesson_v3',
-      params: { '6': BOTH, buttons: ['join-tok', 'L1'] },
-    });
+  it('teacher_lesson_v3: {{6}} is our classroom alone, the join button the signed token', () => {
+    const t = template(sent('platform'), { v3: true });
+    expect(t).toMatchObject({ key: 'teacher_lesson_v3', params: { '6': ROOM, buttons: ['join-tok', 'L1'] } });
+    expect(JSON.stringify(t.params)).not.toContain(MEET);
   });
 
-  it('the older reminder: the plain template with both links, never the Meet button variant', () => {
-    const t = template({ v3: false });
+  it('teacher_lesson_v4 approved: no Meet button, the reminder goes as v3', () => {
+    expect(template(sent('platform'), { v3: true, v4: true }).key).toBe('teacher_lesson_v3');
+  });
+
+  it('the older reminder (meta driver): the plain template naming our classroom alone', () => {
+    const t = template(sent('platform'), { v3: false });
     expect(t.key).toBe('teacher_lesson_reminder');
-    expect(t.params['2']).toContain(`رابط الحلقة: ${BOTH}`);
+    expect(t.params['2']).toContain(`رابط الحلقة: ${ROOM}`);
+    expect(JSON.stringify(t.params)).not.toContain(MEET);
   });
 
-  it('the CRM line names both before the report page', () => {
-    const crm = teacherReminderCrm({ teacher: TEACHER, lesson: platform, origin: ORIGIN, links });
-    expect(crm?.body?.[1]).toContain(`رابط الحلقة: ${BOTH} · تقرير الحلقة: ${PAGE}`);
+  it('the CRM line (crm driver): our classroom alone before the report page', () => {
+    const crm = teacherReminderCrm({ teacher, lesson: sent('platform'), origin: ORIGIN, links });
+    expect(crm?.body?.[1]).toContain(`رابط الحلقة: ${ROOM} · تقرير الحلقة: ${PAGE}`);
+    expect(JSON.stringify(crm)).not.toContain(MEET);
   });
 
-  it('a static lesson (no stored link kept): its own link alone, as before', () => {
-    expect(template({ v3: true, lesson: { ...lesson, meeting_link: MEET } }).params['6']).toBe(MEET);
+  it('without LiveKit: v3 still names our classroom, never the Meet link', () => {
+    expect(template(sent('platform', false), { v3: true }).params['6']).toBe(ROOM);
   });
 
-  it('a platform lesson without LiveKit (no classroom link sent): v3 still names both', () => {
-    const bare = { ...platform, meeting_link: null };
-    expect(template({ v3: true, lesson: bare }).params['6']).toBe(BOTH);
+  it('a static lesson keeps its Meet link as before, in every version', () => {
+    const fixed = sent('static');
+    expect(template(fixed, { v3: true }).params['6']).toBe(MEET);
+    expect(template(fixed, { v3: false }).key).toBe('teacher_lesson_reminder_meet');
+    expect(template(fixed, { v3: true, v4: true }).key).toBe('teacher_lesson_v4');
+    const crm = teacherReminderCrm({ teacher, lesson: fixed, origin: ORIGIN, links });
+    expect(crm?.body?.[1]).toContain(`رابط الحلقة: ${MEET} · تقرير الحلقة: ${PAGE}`);
   });
 });

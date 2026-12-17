@@ -1,6 +1,7 @@
 import { reminderDue } from '@ab/shared';
 import { meetingModeOf, usesPlatform, type JoinWindowConfig } from '@ab/schedule';
 import { linkExpiry } from '@/modules/teaching/classroom/join/join-link.token';
+import type { QueuedMessage } from '@/modules/messaging/reminders/queued-row';
 import { isOpen, type ReminderLesson } from './reminders.plan';
 
 // Which link the reminders carry, per lesson: its teacher's meeting_mode (migration 490), else the
@@ -38,17 +39,15 @@ export const teacherReportUrl = (origin: string, lessonId: string): string => `$
 
 /**
  * The lessons as the reminders should name their link. A room lesson gets the classroom page, a
- * host no template button knows, so the guardian's reminder is lesson_reminder_plain (the family's
- * own link follows as lesson_join_link) and the teacher's is teacher_lesson_reminder with the URL in
- * {{2}}. A platform lesson never falls back to the fixed link: without LiveKit its reminders carry none.
- * It keeps that link as fixed_link instead, which only the teacher's messages name, after our
- * classroom (withBackup).
+ * host no template button knows, so the guardian's reminder is lesson_reminder_plain (beside or,
+ * on a platform lesson, replaced by lesson_join_link: withoutPlain) and the teacher's is
+ * teacher_lesson_reminder with the URL in {{2}}. A platform lesson never names its stored link to
+ * anyone: our classroom, or without LiveKit no link at all.
  */
 export function sentLinks(lessons: readonly ReminderLesson[], ctx: RoomContext): ReminderLesson[] {
   return lessons.map((l) => {
-    const kept = platformLesson(l, ctx) ? { ...l, fixed_link: l.meeting_link } : l;
-    if (roomFor(l, ctx)) return { ...kept, meeting_link: classroomUrl(ctx.origin, l.id) };
-    return platformLesson(l, ctx) ? { ...kept, meeting_link: null } : l;
+    if (roomFor(l, ctx)) return { ...l, meeting_link: classroomUrl(ctx.origin, l.id) };
+    return platformLesson(l, ctx) ? { ...l, meeting_link: null } : l;
   });
 }
 
@@ -63,6 +62,11 @@ export interface RoomCandidate {
   dedupKey: string;
   /** The room's close (linkExpiry): the token and its message both die then. */
   expiresAt: string;
+  /** The lesson's start and the guardian's tz: {{2}} of lesson_join_link. */
+  startsAt: string;
+  tz: string;
+  /** A platform lesson: this link stands for the family's same-day reminder (withoutPlain). */
+  platform: boolean;
 }
 
 export interface CandidateTiming {
@@ -72,7 +76,11 @@ export interface CandidateTiming {
   win: JoinWindowConfig;
 }
 
-function lessonCandidates(lesson: ReminderLesson, at: CandidateTiming): RoomCandidate[] {
+function lessonCandidates(
+  lesson: ReminderLesson,
+  at: CandidateTiming,
+  platform: boolean,
+): RoomCandidate[] {
   const startsAt = new Date(lesson.starts_at);
   const expiresAt = linkExpiry(lesson, at.win);
   return lesson.students.flatMap((s) => {
@@ -90,6 +98,9 @@ function lessonCandidates(lesson: ReminderLesson, at: CandidateTiming): RoomCand
         guardianId: g.id,
         dedupKey,
         expiresAt,
+        startsAt: lesson.starts_at,
+        tz: g.tz,
+        platform,
       },
     ];
   });
@@ -104,5 +115,24 @@ export function joinCandidates(
   if (!ctx.joinOk) return [];
   return lessons
     .filter((l) => isOpen(l.status) && roomFor(l, ctx))
-    .flatMap((l) => lessonCandidates(l, at));
+    .flatMap((l) => lessonCandidates(l, at, platformLesson(l, ctx)));
+}
+
+const familyOf = (lessonId: string | null, guardianId: string | null): string =>
+  [lessonId, guardianId].join(':');
+
+/**
+ * The planned rows once the families' links are queued: a platform lesson's lesson_join_link names
+ * the time and our classroom, so that family gets no lesson_reminder_plain beside it. A static
+ * lesson's family keeps both.
+ */
+export function withoutPlain(
+  rows: readonly QueuedMessage[],
+  links: readonly RoomCandidate[],
+): QueuedMessage[] {
+  const platform = links.filter((c) => c.platform);
+  const families = new Set(platform.map((c) => familyOf(c.lessonId, c.guardianId)));
+  const replaced = (r: QueuedMessage): boolean =>
+    r.template_key === 'lesson_reminder_plain' && families.has(familyOf(r.lesson_id, r.guardian_id));
+  return rows.filter((r) => !replaced(r));
 }

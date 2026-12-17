@@ -1,4 +1,4 @@
-import type { OutboundTemplate } from '@ab/shared';
+import { lessonJoinLinkMessage } from '@ab/shared';
 import type { Db } from '@/common/db/db.module';
 import { hashLinkToken, newLinkToken } from '@/modules/teaching/classroom/join/join-link.token';
 import { isUniqueViolation, maybe, pgError } from '@/common/db/errors';
@@ -62,7 +62,8 @@ export async function roomLinkRows(
   for (const c of candidates.filter((x) => !done.has(x.dedupKey))) {
     const token = newLinkToken();
     await saveToken(db, c, hashLinkToken(token));
-    const template: OutboundTemplate = { key: 'lesson_join_link', params: { '1': c.name, button: token } };
+    const startsAt = new Date(c.startsAt);
+    const template = lessonJoinLinkMessage({ name: c.name, startsAt, tz: c.tz, token });
     const to = { phone: c.phone, guardianId: c.guardianId, lessonId: c.lessonId };
     rows.push(
       queuedRow({ ...to, template, dedupKey: c.dedupKey, now, expiresAt: new Date(c.expiresAt) }),

@@ -3,6 +3,8 @@ import { fakeDb } from '@/common/db/testing/fake-db';
 import type { BalanceRepo } from '@/modules/finance/subscriptions/money/balance.repo';
 import type { PackagesService } from '@/modules/finance/subscriptions/money/packages.service';
 import { isUnreadBadge, unreadThreadCount } from '@/modules/messaging/inbox/threads/threads-unread.repo';
+import { readerOf } from '@/common/settings/settings.fakes';
+import { InboxSettings } from '@/modules/messaging/inbox/inbox.settings';
 import { ThreadsRepo } from '@/modules/messaging/inbox/threads/threads.repo';
 
 const badge = { page: 1, pageSize: 1, unread: true };
@@ -11,6 +13,7 @@ const queries = (f: ReturnType<typeof fakeDb>) =>
     f.db,
     undefined as unknown as PackagesService,
     undefined as unknown as BalanceRepo,
+    readerOf(InboxSettings),
   );
 
 describe('the unread badge fast path (GET /threads?unread=true&pageSize=1)', () => {

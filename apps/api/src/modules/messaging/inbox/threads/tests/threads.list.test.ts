@@ -3,11 +3,13 @@ import type { BalanceRepo } from '@/modules/finance/subscriptions/money/balance.
 import type { PackagesService } from '@/modules/finance/subscriptions/money/packages.service';
 import { fakeDb } from '@/common/db/testing/fake-db';
 import { teacherListFilter } from '@/modules/messaging/inbox/threads/threads.list';
+import { readerOf } from '@/common/settings/settings.fakes';
+import { InboxSettings } from '@/modules/messaging/inbox/inbox.settings';
 import { ThreadsRepo } from '@/modules/messaging/inbox/threads/threads.repo';
 
 const V = 'v_threads';
 const queriesOn = (db: ReturnType<typeof fakeDb>['db']) =>
-  new ThreadsRepo(db, {} as PackagesService, {} as BalanceRepo);
+  new ThreadsRepo(db, {} as PackagesService, {} as BalanceRepo, readerOf(InboxSettings));
 
 describe('ThreadsQueries.list order and filters', () => {
   const page = { page: 2, pageSize: 10 };

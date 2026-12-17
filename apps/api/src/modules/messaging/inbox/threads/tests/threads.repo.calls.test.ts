@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { fakeDb } from '@/common/db/testing/fake-db';
 import type { BalanceRepo } from '@/modules/finance/subscriptions/money/balance.repo';
 import type { PackagesService } from '@/modules/finance/subscriptions/money/packages.service';
+import { readerOf } from '@/common/settings/settings.fakes';
+import { InboxSettings } from '@/modules/messaging/inbox/inbox.settings';
 import { ThreadsRepo } from '@/modules/messaging/inbox/threads/threads.repo';
 
 // A family's message to the calls number (docs/28 §10) lands in their thread but never becomes a
@@ -9,7 +11,7 @@ import { ThreadsRepo } from '@/modules/messaging/inbox/threads/threads.repo';
 
 const PHONE = '+201001234567';
 const queries = (db: ReturnType<typeof fakeDb>['db']) =>
-  new ThreadsRepo(db, {} as PackagesService, {} as BalanceRepo);
+  new ThreadsRepo(db, {} as PackagesService, {} as BalanceRepo, readerOf(InboxSettings));
 
 describe('ThreadsRepo and the calls number', () => {
   it('numberWindows: a calls window is dropped; chat and unstamped history stay', async () => {
