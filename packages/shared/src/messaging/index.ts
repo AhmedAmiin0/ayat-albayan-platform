@@ -75,6 +75,7 @@ export * from './channel/channel-media';
 export * from './channel/channel-instant';
 export * from './channel/cards';
 export * from './channel/media-tabs';
+export * from './channel/lesson-live';
 export type * from './channel/channel-views';
 export * from './message-actions';
 export * from './payload';

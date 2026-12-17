@@ -5008,8 +5008,6 @@
       "teacherEarningsEnabled": "When on, teachers see the «My earnings» page. When off, it is hidden on the website and in the mobile app and teachers cannot open it; earnings and their calculation do not change.",
       "teacherStatementsEnabled": "When on, teachers see «Monthly statements» and its link in «My earnings». When off, the page and the link are hidden and teachers cannot open them; the statements stay as they are.",
       "teacherFeedbackEnabled": "When on, teachers see the ratings and feedback of their students. When off, the page is hidden on the website and in the mobile app and teachers cannot open it; the feedback stays saved.",
-      "teacherInternalMeetingsEnabled": "When on, teachers can start an instant internal meeting from their page. When off, the button is hidden on the website and in the mobile app; admins, sales and assistants keep it.",
-      "teacherScheduledMeetingsEnabled": "When on, teachers can schedule an internal meeting from their page. When off, the button is hidden on the website and in the mobile app. With both meeting buttons off, the teacher's meetings list is hidden too.",
       "maintenanceMode": "When on, an \"under maintenance\" screen shows to everyone on both websites and both apps except administrators, who can still sign in to check things and turn it off. WhatsApp messages and payment notices keep arriving, reminders and other automatic jobs keep running, and a lesson in progress is not stopped. When turned off, the platform reopens for everyone within about a minute.",
       "teacherStudentChatMode": "«In the app»: teachers message families in «Family messages». «WhatsApp»: teachers message their students' families on WhatsApp from the academy number without seeing their numbers.",
       "teacherChatNumberId": "The number teacher WhatsApp messages leave from. If no number is chosen, messages leave from the usual chat number."
@@ -5054,8 +5052,6 @@
     "teacherEarningsEnabled": "Teacher «My earnings» page",
     "teacherStatementsEnabled": "Teacher «Monthly statements» page",
     "teacherFeedbackEnabled": "Teacher «Student feedback» page",
-    "teacherInternalMeetingsEnabled": "Teacher «Internal meeting» button",
-    "teacherScheduledMeetingsEnabled": "Teacher «Scheduled meeting» button",
     "maintenanceMode": "Maintenance mode",
     "teacherStudentChatMode": "How teachers talk to families",
     "teacherChatNumberId": "WhatsApp number for teacher chats"
@@ -10655,5 +10651,10 @@
       "whatsapp": "Teachers message families on WhatsApp from the academy number; the «Family messages» page is hidden."
     },
     "staleNumber": "The saved number is turned off or deleted, so the usual chat number is picked instead. Save to confirm."
+  },
+  "chatCards": {
+    "lessonStarted": "The lesson started",
+    "lessonEnded": "The lesson ended · {minutes} min",
+    "meetingInvite": "Meeting invitation"
   }
 }

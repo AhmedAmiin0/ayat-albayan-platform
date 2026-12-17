@@ -11,6 +11,7 @@ import { ChannelService, TeacherChannelList } from './channel.service';
 import { ChannelCoreModule } from './core';
 import { TeacherChatSettings } from './family-chat.settings';
 import { ChannelMediaTabsModule } from './media-tabs';
+import { ChannelLessonRepo, ChannelLessonService, LessonRoomListener, LessonRoomRepo } from './lesson-live';
 import { ChannelBell } from './notify/channel-bell';
 import { ChannelBellRepo } from './notify/channel-bell.repo';
 import { ChannelMembers } from './reads/channel-members';
@@ -59,6 +60,10 @@ import { ChannelViews } from './views/channel-views.service';
     ChannelViews,
     ChannelSeatRepo,
     ChannelSeatService,
+    ChannelLessonRepo,
+    ChannelLessonService,
+    LessonRoomRepo,
+    LessonRoomListener,
   ],
 })
 export class StudentChannelsModule {}

@@ -4,7 +4,7 @@ import { type, useTheme } from '../../../theme';
 import { AppText } from '../../../ui/primitives/AppText';
 import { Button } from '../../../ui/primitives/Button';
 import { CARD_STYLE as S } from './channel-card-bubble.helpers';
-import type { ChannelCardBubbleProps } from './ChannelCardBubble.types';
+import type { ChannelCardBubbleProps } from '@ab/client-core';
 import { useChannelCardBubble } from './use-channel-card-bubble';
 
 /**

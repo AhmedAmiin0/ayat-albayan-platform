@@ -22,6 +22,7 @@ export const handlersOf = (listeners: readonly EventListener[]): EventHandlers =
   'lesson_room.ended': fanOut('lesson_room.ended', listeners),
   'lesson_resource.added': fanOut('lesson_resource.added', listeners),
   'lesson.word_marks.saved': fanOut('lesson.word_marks.saved', listeners),
+  'meeting_invite.created': fanOut('meeting_invite.created', listeners),
 });
 
 export const EVENT_HANDLER_MAP: EventHandlers = handlersOf([]);

@@ -71,16 +71,26 @@ describe('who may join', () => {
 });
 
 describe('the window', () => {
-  it('teachers and assistants wait for 15 minutes before the start (403 with opens_at)', async () => {
-    for (const user of [TEACHER, ASSISTANT]) {
-      expect(await code(join(user, EARLY))).toMatchObject({ code: 'join_not_open_yet', opens_at: '2026-10-05T15:45:00.000Z' });
-    }
+  it('assistants wait for 15 minutes before the start (403 with opens_at)', async () => {
+    expect(await code(join(ASSISTANT, EARLY))).toMatchObject({ code: 'join_not_open_yet', opens_at: '2026-10-05T15:45:00.000Z' });
   });
 
   it('and are turned away 2 hours after the lesson ends (410)', async () => {
-    const err = (await join(TEACHER, CLOSED).catch((e: HttpException) => e)) as HttpException;
+    const err = (await join(ASSISTANT, CLOSED).catch((e: HttpException) => e)) as HttpException;
     expect(err.getStatus()).toBe(410);
     expect(err.getResponse()).toMatchObject({ code: 'join_closed' });
+  });
+
+  it('the teacher only inside the lesson window: 403 outside_lesson_window before and after', async () => {
+    const edges = { opens_at: '2026-10-05T15:45:00.000Z', closes_at: '2026-10-05T17:00:00.000Z' };
+    for (const at of [EARLY, new Date('2026-10-05T17:00:01Z'), CLOSED]) {
+      expect(await code(join(TEACHER, at))).toEqual({ code: 'outside_lesson_window', message: 'outside_lesson_window', ...edges });
+    }
+    expect((await join(TEACHER, new Date('2026-10-05T17:00:00Z'))).role).toBe('teacher');
+  });
+
+  it('refuses outside the window before asking whether the classroom is configured', async () => {
+    expect(await code(join(TEACHER, EARLY, service(null)))).toMatchObject({ code: 'outside_lesson_window' });
   });
 
   it('an admin may enter at any time', async () => {
