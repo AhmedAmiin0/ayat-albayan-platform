@@ -1,37 +1,10 @@
-import {
-  menuOffers,
-  offersAny,
-  type CardActionContext,
-  type ChannelAudience,
-  type ChannelRow,
-  type MenuOffers,
-} from '@ab/client-core';
-import type { ChannelMessageView } from '@ab/shared';
+import { menuOffers, offersAny } from '@ab/client-core';
 import { View } from 'react-native';
 import { DayChip } from '../../../chat-ui/days/DayChip';
 import { ChannelBubble } from '../../bubble/ChannelBubble';
 import { ChannelCardRow } from '../ChannelCardRow';
 import { UnreadBand } from '../UnreadBand';
-
-/** What a row's gestures open in the thread. */
-export interface RowActions {
-  onHold: (message: ChannelMessageView, offers: MenuOffers) => void;
-  onReply: (message: ChannelMessageView) => void;
-  onReads: (message: ChannelMessageView) => void;
-  onJump: (id: string) => void;
-}
-
-interface ChannelRowItemProps {
-  row: ChannelRow;
-  audience: ChannelAudience;
-  mode: 'write' | 'read' | 'closed';
-  clock: { tz: string; now: Date };
-  /** Jumped to, or held for its menu: its brand edge. */
-  lit: boolean;
-  actions: RowActions;
-  /** The viewer's card buttons and the requests already answered. */
-  cards: CardActionContext;
-}
+import type { ChannelRowItemProps } from './ChannelRowItem.types';
 
 /**
  * One row: its day chip, the unread band, the bubble with the gestures its offers allow, the air

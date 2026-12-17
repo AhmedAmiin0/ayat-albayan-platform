@@ -1,5 +1,5 @@
 import { SegmentedControl } from '@ab/web-kit/components/ui/form/SegmentedControl';
-import { ScrollX } from '@ab/web-kit/components/ui/layout/scroll-x';
+import { ScrollX } from '@ab/web-kit/components/ui/layout/ScrollX';
 import type { ChartFigureProps } from './ChartFigure.types';
 import { useChartFigure } from './use-chart-figure';
 import { ChartTable } from './ChartTable';

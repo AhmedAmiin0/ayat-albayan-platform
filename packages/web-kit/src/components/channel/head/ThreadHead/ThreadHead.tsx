@@ -3,7 +3,7 @@ import { ChannelMediaDialog } from '@ab/web-kit/components/channel/media/tabs/Ch
 import { ChannelPresenceLine } from '@ab/web-kit/components/channel/presence/ChannelPresenceLine';
 import { Avatar } from '@ab/web-kit/components/ui/display/avatar';
 import { IconButton } from '@ab/web-kit/components/ui/form/IconButton';
-import { t } from '@ab/web-kit/lib/i18n/i18n';
+import { c } from './thread-head.helpers';
 import type { ThreadHeadProps } from './ThreadHead.types';
 import { useThreadHead } from './use-thread-head';
 
@@ -13,7 +13,6 @@ import { useThreadHead } from './use-thread-head';
  */
 export function ThreadHead(p: ThreadHeadProps) {
   const { people, face, media, mediaOpen, openMedia, closeMedia } = useThreadHead(p);
-  const c = t.studentChannel;
   return (
     <header className="flex items-center gap-3 border-b border-rule pb-3">
       {face && <Avatar name={face} size="md" decorative />}

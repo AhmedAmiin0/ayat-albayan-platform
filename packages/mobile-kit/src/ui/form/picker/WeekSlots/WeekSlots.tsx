@@ -1,41 +1,22 @@
-import { useState } from 'react';
 import { View } from 'react-native';
 import { t } from '../../../../lib/i18n/i18n';
-import { freeSlotDays, zoneNote, type ViewerClock } from '../../../../lib/time/slots/slot-text';
-import { type, useTheme } from '../../../../theme';
+import { zoneNote } from '../../../../lib/time/slots/slot-text';
 import { FilterPills } from '../../FilterPills';
 import { FormLabel } from '../../FormLabel';
 import { AppText } from '../../../primitives/AppText';
 import { SlotButton } from '../SlotButton';
-
-export interface WeekSlotsProps {
-  /** The week's slots; a slot with clashes is left out. */
-  slots: readonly { starts_at: string; conflicts?: readonly unknown[] }[];
-  tz: string;
-  viewer: ViewerClock;
-  value: string | null;
-  onPick: (startsAt: string) => void;
-}
+import type { WeekSlotsProps } from './WeekSlots.types';
+import { useWeekSlots } from './use-week-slots';
 
 /** The week's days with free starts (pills), then the chosen day's free starts. */
 export function WeekSlots({ slots, tz, viewer, value, onPick }: WeekSlotsProps) {
-  const { color } = useTheme();
-  const days = freeSlotDays(slots, viewer.tz);
-  const [chosen, setChosen] = useState<string | null>(null);
-  const day = days.find((d) => d.date === chosen) ?? days[0];
-  const size = type.size.sm;
-  const note = {
-    fontFamily: type.ui[500],
-    fontSize: size,
-    lineHeight: type.lineHeight(size),
-    color: color.ink2,
-  };
+  const { pills, setChosen, day, note } = useWeekSlots({ slots, viewer });
   if (!day) return <AppText style={note}>{t.reschedule.noSlots}</AppText>;
   return (
     <>
       <FormLabel>{t.reschedule.pickDay}</FormLabel>
       <FilterPills
-        items={days.map((d) => ({ value: d.date, label: d.label }))}
+        items={pills}
         value={day.date}
         onChange={setChosen}
         accessibilityLabel={t.reschedule.pickDay}

@@ -1,17 +1,7 @@
-import type { ChannelMessageView } from '@ab/shared';
 import { Icon } from '@ab/web-kit/components/ui/display/icon';
 import { IconButton } from '@ab/web-kit/components/ui/form/IconButton';
-import { t } from '@ab/web-kit/lib/i18n/i18n';
-
-const c = t.studentChannel;
-
-interface Props {
-  to: ChannelMessageView;
-  onCancel: () => void;
-}
-
-/** Mine uses my name too, since replying to "you" reads wrong. */
-const writer = (m: ChannelMessageView): string => m.sender_name || c.roles[m.sender_role];
+import type { Props } from './ReplyBar.types';
+import { c, writer } from './reply-bar.helpers';
 
 export function ReplyBar({ to, onCancel }: Props) {
   const words = to.body || c.kinds[to.kind];

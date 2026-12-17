@@ -13,11 +13,6 @@
       "count": 1
     }
   },
-  "src/auth/forgot/AuthAlert/AuthAlert.tsx": {
-    "stylistic/max-len": {
-      "count": 2
-    }
-  },
   "src/auth/forgot/auth-errors.ts": {
     "stylistic/max-len": {
       "count": 1
@@ -199,14 +194,6 @@
       "count": 1
     }
   },
-  "src/ui/connecting/ConnectingBar/ConnectingBar.tsx": {
-    "stylistic/max-len": {
-      "count": 2
-    },
-    "ab/no-restricted-syntax": {
-      "count": 2
-    }
-  },
   "src/ui/connecting/HeaderConnectingBar/HeaderConnectingBar.tsx": {
     "stylistic/max-len": {
       "count": 1
@@ -248,24 +235,11 @@
   },
   "src/ui/feedback/StatusChip/StatusChip.tsx": {
     "stylistic/max-len": {
-      "count": 2
+      "count": 1
     }
   },
   "src/ui/form/Field/tests/Field.test.tsx": {
     "stylistic/max-len": {
-      "count": 1
-    }
-  },
-  "src/ui/layout/ListRow/ListRow.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 4
-    }
-  },
-  "src/ui/layout/tab-bar-inset.ts": {
-    "ab/no-restricted-syntax": {
       "count": 1
     }
   },
@@ -274,93 +248,19 @@
       "count": 1
     }
   },
-  "src/ui/primitives/AppText.tsx": {
+  "src/ui/startup/StartupEmblem/StartupEmblem.test.tsx": {
     "stylistic/max-len": {
       "count": 1
     }
   },
-  "src/ui/primitives/Avatar.tsx": {
+  "src/ui/startup/StartupScreen/StartupScreen.test.tsx": {
     "stylistic/max-len": {
-      "count": 7
-    },
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "src/ui/primitives/Button.tsx": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
-  "src/ui/primitives/Chevron.tsx": {
-    "stylistic/max-len": {
-      "count": 2
-    }
-  },
-  "src/ui/primitives/IconButton.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
-  "src/ui/primitives/Ltr.tsx": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
-  "src/ui/primitives/Mark.tsx": {
-    "stylistic/max-len": {
-      "count": 2
-    }
-  },
-  "src/ui/primitives/NuqtaGlyph.tsx": {
-    "stylistic/max-len": {
-      "count": 3
-    }
-  },
-  "src/ui/startup/RetryButton.tsx": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
-  "src/ui/startup/StartupEmblem.test.tsx": {
-    "stylistic/max-len": {
-      "count": 1
-    },
-    "typescript/no-unnecessary-boolean-literal-compare": {
-      "count": 1
-    }
-  },
-  "src/ui/startup/StartupOverlay.tsx": {
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "src/ui/startup/StartupScreen.test.tsx": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
-  "src/ui/startup/StartupScreen.tsx": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
-  "src/ui/startup/StartupStatus.tsx": {
-    "ab/no-restricted-syntax": {
       "count": 1
     }
   },
   "src/ui/surface/Inset/Inset.test.tsx": {
     "typescript/no-unnecessary-condition": {
       "count": 1
-    }
-  },
-  "src/ui/surface/Inset/Inset.tsx": {
-    "stylistic/max-len": {
-      "count": 3
-    },
-    "ab/no-restricted-syntax": {
-      "count": 3
     }
   }
 }

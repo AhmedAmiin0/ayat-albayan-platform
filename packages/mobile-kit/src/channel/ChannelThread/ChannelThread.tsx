@@ -2,21 +2,11 @@ import { ActivityIndicator } from 'react-native';
 import { t } from '../../lib/i18n/i18n';
 import { useTheme } from '../../theme';
 import { ErrorState } from '../../ui/feedback/ErrorState';
-import { ChannelClosed } from '../closed/ChannelClosed';
-import type { ChannelCardActions, ChannelRef } from '@ab/client-core';
-import { ChannelMediaContext, NO_MEDIA, type ChannelMediaPort } from '../media-port';
-import { ThreadBody, type ThreadFrame } from '../ThreadBody';
-import { useChannelThread } from '../use-channel-thread';
-
-interface ChannelThreadProps {
-  refs: ChannelRef;
-  /** The app's picker, recorder and player; absent → text only. */
-  media?: ChannelMediaPort;
-  /** 'sheet' in the lesson room (no top-inset keyboard offset); a screen of its own otherwise. */
-  frame?: ThreadFrame;
-  /** This viewer's card buttons; absent: none. */
-  cards?: ChannelCardActions | undefined;
-}
+import { ChannelClosed } from './closed/ChannelClosed';
+import { ChannelMediaContext, NO_MEDIA } from '../media-port';
+import { ThreadBody } from './ThreadBody';
+import { useChannelThread } from './use-channel-thread';
+import type { ChannelThreadProps } from './ChannelThread.types';
 
 /** docs/31 §2: live over the socket, polled as fallback; monitors are read-only. */
 export function ChannelThread({ refs, media, frame, cards }: ChannelThreadProps) {

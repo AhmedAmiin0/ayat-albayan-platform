@@ -1,16 +1,9 @@
-import type { ReactNode } from 'react';
 import { Modal, ScrollView } from 'react-native';
 import { t } from '../../../../lib/i18n/i18n';
 import { Screen } from '../../../layout/Screen';
 import { ScreenHeader } from '../../../layout/ScreenHeader';
 import { Button } from '../../../primitives/Button';
-
-interface RescheduleFrameProps {
-  open: boolean;
-  onClose: () => void;
-  title?: string;
-  children: ReactNode;
-}
+import type { RescheduleFrameProps } from './RescheduleFrame.types';
 
 /**
  * A page sheet around a move form (the admin's, sales' one-lesson form, the family's request),
@@ -18,7 +11,12 @@ interface RescheduleFrameProps {
  */
 export function RescheduleFrame({ open, onClose, title, children }: RescheduleFrameProps) {
   return (
-    <Modal visible={open} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
+    <Modal
+      visible={open}
+      animationType="slide"
+      presentationStyle="pageSheet"
+      onRequestClose={onClose}
+    >
       <Screen sheet>
         <ScreenHeader
           size="h2"

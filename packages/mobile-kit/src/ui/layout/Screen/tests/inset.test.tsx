@@ -21,7 +21,9 @@ test('list: the frame adds nothing, its list runs under the bar and pads itself'
 
 test('scroll: the rows run under the bar and the last one ends 24pt above it', async () => {
   await underBar(<Screen scroll>{row}</Screen>);
-  expect(screen.getByTestId('screen-scroll').props.contentContainerStyle).toMatchObject({ paddingBottom: 124 });
+  expect(screen.getByTestId('screen-scroll').props.contentContainerStyle).toMatchObject({
+    paddingBottom: 124,
+  });
 });
 
 test('chat: no bar inset (a chat hides the bar)', async () => {

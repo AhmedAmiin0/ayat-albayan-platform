@@ -1,6 +1,8 @@
+import { createRef } from 'react';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { Button, buttonVariants } from './Button';
+import { Button } from './Button';
+import { buttonVariants } from './button.helpers';
 
 describe('Button (docs/07 §6)', () => {
   it('defaults to the lapis primary at 40px', () => {
@@ -56,5 +58,24 @@ describe('Button (docs/07 §6)', () => {
   it('renders a native button and forwards props', () => {
     render(<Button disabled>حفظ</Button>);
     expect(screen.getByRole('button', { name: 'حفظ' })).toHaveProperty('disabled', true);
+  });
+
+  it('forwards the ref to the native button', () => {
+    const ref = createRef<HTMLButtonElement>();
+    render(<Button ref={ref}>حفظ</Button>);
+    expect(ref.current).toBe(screen.getByRole('button', { name: 'حفظ' }));
+  });
+
+  it('as a child styles the given element instead of a button and forwards the ref to it', () => {
+    const ref = createRef<HTMLButtonElement>();
+    render(
+      <Button asChild variant="secondary" ref={ref}>
+        <a href="/students">الطلاب</a>
+      </Button>,
+    );
+    const link = screen.getByRole('link', { name: 'الطلاب' });
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(link.className).toContain('border-input');
+    expect(ref.current).toBe(link);
   });
 });

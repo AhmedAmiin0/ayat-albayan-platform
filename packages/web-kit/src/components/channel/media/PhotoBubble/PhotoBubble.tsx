@@ -1,21 +1,13 @@
-import type { ChannelAttachmentView } from '@ab/shared';
-import { useState } from 'react';
-import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { PhotoViewer } from '@ab/web-kit/components/channel/media/PhotoViewer';
-
-interface Props {
-  file: ChannelAttachmentView & { url: string };
-  /** The caption under the photo ('' = none): the viewer's title. */
-  caption: string;
-}
+import type { Props } from './PhotoBubble.types';
+import { usePhotoBubble } from './use-photo-bubble';
 
 /**
  * A chat photo (FamChatWebThread): 240px wide at its own ratio on the sunk tone while it loads;
  * a click opens it at full size. The caption shows under it as the bubble's text.
  */
 export function PhotoBubble({ file, caption }: Props) {
-  const [open, setOpen] = useState(false);
-  const name = caption || t.studentChannel.kinds.photo;
+  const { open, setOpen, name } = usePhotoBubble({ caption });
   return (
     <>
       <button

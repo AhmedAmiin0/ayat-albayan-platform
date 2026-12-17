@@ -1,1 +1,2 @@
-export { SlotPicker, type SlotPickerProps, type SlotsRead } from './SlotPicker';
+export { SlotPicker } from './SlotPicker';
+export type { SlotPickerProps, SlotsRead } from './SlotPicker.types';

@@ -32,7 +32,10 @@ export const handlersOf = (listeners: readonly EventListener[]): EventHandlers =
   'meeting_invite.created': fanOut('meeting_invite.created', listeners),
 });
 
-export function eventHandlerMap(listeners: EventListeners, { prices }: EventHandlerDeps): EventHandlers {
+export function eventHandlerMap(
+  listeners: EventListeners,
+  { prices }: EventHandlerDeps,
+): EventHandlers {
   listeners.register({
     'pricing.price_list_published': () => {
       prices.reset();

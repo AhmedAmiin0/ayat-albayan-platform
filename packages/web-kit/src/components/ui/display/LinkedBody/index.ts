@@ -1,0 +1,1 @@
+export { LinkedBody } from './LinkedBody';

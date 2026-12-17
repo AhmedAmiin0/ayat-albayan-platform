@@ -1,6 +1,6 @@
 import type { ChannelPage } from '@ab/shared';
 import { Fragment } from 'react';
-import { EmptyState } from '@ab/web-kit/components/ui/display/empty-state';
+import { EmptyState } from '@ab/web-kit/components/ui/display/EmptyState';
 import { Button } from '@ab/web-kit/components/ui/form/Button';
 import {
   answeredRequestIds,

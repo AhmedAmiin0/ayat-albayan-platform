@@ -1,21 +1,12 @@
-import { partChoices } from '@ab/client-core';
-import type { PortalRecording, PortalStudent } from '@ab/shared';
-import { useState } from 'react';
 import { RadioChips } from '@ab/web-kit/components/ui/form/RadioChips';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { RecordingPlayer } from '@ab/web-kit/portal/recordings/RecordingPlayer';
-
-interface Props {
-  student: Pick<PortalStudent, 'id' | 'code'>;
-  /** Newest first, as the API sends them. */
-  recordings: readonly PortalRecording[];
-}
+import type { Props } from './LessonParts.types';
+import { useLessonParts } from './use-lesson-parts';
 
 /** A lesson recorded in parts picks one. */
 export function LessonParts({ student, recordings }: Props) {
-  const choices = partChoices(recordings, t.lessonFiles);
-  const [picked, setPicked] = useState(choices[0]?.value ?? '');
-  const shown = choices.find((c) => c.value === picked)?.row;
+  const { choices, picked, setPicked, shown } = useLessonParts({ recordings });
   if (!shown) return null;
   return (
     <div className="grid gap-3">

@@ -1,4 +1,5 @@
 import { ApiError } from '@ab/client-core';
+import { DEFAULT_PASSWORD_MIN } from '@ab/shared';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { t } from '../../../lib/i18n/i18n';
@@ -29,6 +30,13 @@ beforeEach(() => sent.mockReset());
 test('an empty form cannot save', async () => {
   await type('', '');
   expect(save()).toBeDisabled();
+});
+
+test('the new password names the minimum length under it and as its hint', async () => {
+  await type('', '');
+  const hint = P.hint.replace('{n}', String(DEFAULT_PASSWORD_MIN));
+  expect(screen.getByText(hint)).toBeTruthy();
+  expect(field(P.new)).toHaveProp('accessibilityHint', hint);
 });
 
 test('each client issue shows under its field and nothing is sent', async () => {

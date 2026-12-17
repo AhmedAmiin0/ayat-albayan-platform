@@ -1,4 +1,3 @@
-import type { ChannelMessageView } from '@ab/shared';
 import { View } from 'react-native';
 import { QuoteBar } from '../../../chat-ui/quote/QuoteBar';
 import { Spinner } from '../../../chat-ui/voice/Spinner';
@@ -8,16 +7,7 @@ import { AppText } from '../../../ui/primitives/AppText';
 import { QuoteGlyph } from '../../bubble/QuoteGlyph';
 import { quoteSender, quoteText } from '../../bubble/quote-text';
 import { ROLE_INK } from '../../bubble/role-ink';
-
-interface ComposerAboveProps {
-  /** A refusal or a failure in words, or null. */
-  problem: string | null;
-  uploading: boolean;
-  recording: boolean;
-  /** The message being answered: its quote bar with ✕. */
-  replyTo: ChannelMessageView | null;
-  onCancelReply: () => void;
-}
+import type { ComposerAboveProps } from './ComposerAbove.types';
 
 export function ComposerAbove(p: ComposerAboveProps) {
   const { color } = useTheme();

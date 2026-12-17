@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import type { Palette } from '../../../theme';
-
-export type RoundTone = 'plain' | 'accept' | 'end';
+import type { RoundTone } from './round-button.schemas';
 
 export interface RoundButtonProps {
   label: string;

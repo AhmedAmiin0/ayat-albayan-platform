@@ -1,6 +1,4 @@
-import { type ChannelAttachmentView, fileSizeText } from '@ab/shared';
 import { Pressable, View } from 'react-native';
-import { useSmallText } from '../../../chat-ui/bubble/use-small-text';
 import { PdfBadge } from '../../../chat-ui/pdf/PdfBadge';
 import { PdfStrip } from '../../../chat-ui/pdf/PdfStrip';
 import { t } from '../../../lib/i18n/i18n';
@@ -9,20 +7,13 @@ import { AppText } from '../../../ui/primitives/AppText';
 import { ContentText } from '../../../ui/primitives/ContentText';
 import { menuA11y } from '../../bubble/menu-a11y';
 import { openOutside } from '../open-outside';
-
-interface PdfBubbleProps {
-  file: ChannelAttachmentView;
-  url: string;
-  /** The message's menu. */
-  onLongPress?: () => void;
-}
+import type { PdfBubbleProps } from './PdfBubble.types';
+import { usePdfBubble } from './use-pdf-bubble';
 
 /** The channel has no page preview yet: a tap opens the file in the phone's viewer. */
 export function PdfBubble({ file, url, onLongPress }: PdfBubbleProps) {
   const { color } = useTheme();
-  const small = useSmallText('ink3');
-  const name = file.name || t.inbox.pdf.untitled;
-  const meta = `${t.inbox.pdf.type} · ${fileSizeText(file.size, t.inbox.pdf)}`;
+  const { small, name, meta } = usePdfBubble({ file });
   return (
     <Pressable
       testID="channel-pdf"

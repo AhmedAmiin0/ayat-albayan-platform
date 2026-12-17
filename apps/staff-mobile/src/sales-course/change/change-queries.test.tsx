@@ -73,5 +73,7 @@ test('a saved change the route does not describe fails instead of showing a brok
     await result.current.mutateAsync(body).catch(() => undefined);
   });
   expect(mockApiSend).toHaveBeenCalledWith('POST', '/sales/booking/course/change', body);
-  expect(result.current.error).toMatchObject({ body: { code: 'bad_response' } });
+  await waitFor(() =>
+    expect(result.current.error).toMatchObject({ body: { code: 'bad_response' } }),
+  );
 });

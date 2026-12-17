@@ -1,1 +1,2 @@
-export { RecordingPlayer, VoiceNotePlayer } from './RecordingPlayer';
+export { RecordingPlayer } from './RecordingPlayer';
+export { VoiceNotePlayer } from './VoiceNotePlayer';

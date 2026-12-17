@@ -1,1 +1,2 @@
-export { LessonHead, ReportBlock } from './LessonHead';
+export { LessonHead } from './LessonHead';
+export { ReportBlock } from './ReportBlock';

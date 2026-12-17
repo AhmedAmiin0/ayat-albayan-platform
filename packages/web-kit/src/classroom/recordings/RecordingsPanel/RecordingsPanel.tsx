@@ -2,7 +2,7 @@ import type { LessonRecordingView, RoomTarget as RecordingSource } from '@ab/sch
 import { useQuery } from '@tanstack/react-query';
 import { FormAlert } from '@ab/web-kit/components/ui/form/FormAlert';
 import { Icon } from '@ab/web-kit/components/ui/display/icon';
-import { StatusChip } from '@ab/web-kit/components/ui/display/status-chip';
+import { StatusChip } from '@ab/web-kit/components/ui/display/StatusChip';
 import { buttonVariants } from '@ab/web-kit/components/ui/form/Button';
 import { Drawer } from '@ab/web-kit/components/ui/overlay/Drawer';
 import { t } from '@ab/web-kit/lib/i18n/i18n';

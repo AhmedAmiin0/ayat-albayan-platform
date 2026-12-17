@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { Button } from '@ab/web-kit/components/ui/form/Button';
-import { Dialog } from './dialog';
+import { Dialog } from './Dialog';
 import { bottomSheetLayout, pickLayout, sheetLayout } from './dialog-classes';
 
 describe('Dialog layout="sheet"', () => {

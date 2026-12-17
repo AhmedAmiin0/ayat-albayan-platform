@@ -1,0 +1,1 @@
+export { jadwalClass } from './Page';

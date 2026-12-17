@@ -20,7 +20,12 @@ export {
   type Separator,
   type Viewport,
 } from './days/top-band';
-export { CloseIcon, MicIcon, PauseIcon, PlayIcon, ReplyIcon, SendIcon } from './icons/chat-glyphs';
+export { CloseIcon } from './icons/CloseIcon';
+export { MicIcon } from './icons/MicIcon';
+export { PauseIcon } from './icons/PauseIcon';
+export { PlayIcon } from './icons/PlayIcon';
+export { ReplyIcon } from './icons/ReplyIcon';
+export { SendIcon } from './icons/SendIcon';
 export {
   AttachIcon,
   CameraIcon,
@@ -28,7 +33,7 @@ export {
   EmojiIcon,
   GalleryIcon,
 } from './icons/composer-icons';
-export { type ChatIconProps, hiddenIcon, IconLine } from './icons/icon-line';
+export { type ChatIconProps, hiddenIcon, IconLine } from './icons/IconLine';
 export { PhotoViewer } from './photo/PhotoViewer';
 export { ViewerClose } from './photo/ViewerClose';
 export { QuoteBar, type QuoteBarProps } from './quote/QuoteBar';

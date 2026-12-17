@@ -1,10 +1,11 @@
 import { normalizePhone } from '@ab/core';
 import { Icon } from '@ab/web-kit/components/ui/display/icon';
-import { Ltr } from '@ab/web-kit/components/ui/display/ltr';
+import { Ltr } from '@ab/web-kit/components/ui/display/Ltr';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
+import type { PhonePreviewProps } from './PhonePreview.types';
 
 /** Live E.164 preview under the phone input (docs/07 §6, R-STU-02). */
-export function PhonePreview({ value }: { value: string }) {
+export function PhonePreview({ value }: PhonePreviewProps) {
   const r = normalizePhone(value);
   if (!r.ok) return null;
   return (

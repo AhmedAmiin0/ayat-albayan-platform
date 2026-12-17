@@ -1,4 +1,4 @@
-import { type ChatIconProps, IconLine } from './icon-line';
+import { type ChatIconProps, IconLine } from './IconLine';
 
 // The typing bar's own icons (as WhatsApp), drawn with IconLine. Never mirrored
 // (a microphone, a camera and a face read the same both ways); hidden from screen readers. The

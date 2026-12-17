@@ -1,4 +1,4 @@
-import { ButtonRow } from '@ab/web-kit/components/ui/layout/button-row';
+import { ButtonRow } from '@ab/web-kit/components/ui/layout/ButtonRow';
 import type { FrameActionsProps } from './FrameActions.types';
 
 /** The submit button, in one row with the form's other actions when it has any. */

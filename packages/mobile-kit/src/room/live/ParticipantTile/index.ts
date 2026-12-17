@@ -1,1 +1,2 @@
-export { ParticipantTile, type TileActions } from './ParticipantTile';
+export { ParticipantTile } from './ParticipantTile';
+export type { TileActions } from './ParticipantTile.types';

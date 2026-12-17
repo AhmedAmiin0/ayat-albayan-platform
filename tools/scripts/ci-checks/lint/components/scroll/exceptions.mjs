@@ -24,13 +24,14 @@ export const EXCEPTIONS = new Map([
   [`${WK}/components/channel/composer/EmojiPanel/EmojiPanel.tsx`, POPOVER],
   [`${WK}/components/ui/layout/rail.ts`, 'defines paneScroll and railThread'],
   [`${WK}/components/ui/overlay/dialog-classes.ts`, 'modal overlay: the dialog body scrolls'],
-  [`${WK}/components/ui/overlay/Drawer.tsx`, 'modal overlay: the drawer scrolls'],
+  [`${WK}/components/ui/overlay/Drawer/Drawer.tsx`, 'modal overlay: the drawer scrolls'],
   [`${WK}/components/shell/MaintenanceScreen/MaintenanceScreen.tsx`, 'full-screen overlay'],
   [`${WK}/portal/lessons/RoomOverlay/RoomOverlay.tsx`, ROOM],
   [`${WK}/classroom/room/components/ParticipantGrid/ParticipantGrid.tsx`, ROOM],
   [`${WK}/classroom/room/components/RoomStage/RoomStage.tsx`, ROOM],
   [`${WK}/classroom/stage/StageScreen/StageScreen.tsx`, ROOM],
-  [`${WK}/classroom/panel/RoomPanel/RoomPanel.tsx`, ROOM],
+  [`${WK}/classroom/panel/RoomPanel/PanelBody/PanelBody.tsx`, ROOM],
+  [`${WK}/classroom/panel/RoomPanel/PanelBody/panel-body.helpers.ts`, ROOM],
   [`${WK}/portal/recordings/viewer/ImageView/ImageView.tsx`, 'image viewer: pans a zoomed image'],
 ]);
 
