@@ -1,6 +1,8 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PHONE } from '@/modules/messaging/inbox/inbox.fakes';
 import { inboxApp } from '@/modules/messaging/inbox/test-app';
+import { teachesOwnFamily } from '@/modules/messaging/inbox/foreign-id.fakes';
+import { refUrl } from '@/modules/messaging/inbox/teacher-ref.fakes';
 
 type App = Awaited<ReturnType<typeof inboxApp>>;
 const M1 = 'b1111111-1111-4111-8111-111111111111';
@@ -44,9 +46,10 @@ describe('POST/DELETE /threads/:phone/messages/:id/hide', () => {
   });
 
   it('a teacher (teacher mode) and a guardian cannot hide: 403, nothing changes', async () => {
-    for (const token of ['teacher', 'guardian']) {
-      expect((await t.call({ method: 'POST', url: URL, token })).statusCode).toBe(403);
-    }
+    teachesOwnFamily(t);
+    const mine = refUrl(PHONE, `/messages/${M1}/hide`);
+    expect((await t.call({ method: 'POST', url: mine, token: 'teacher' })).statusCode).toBe(403);
+    expect((await t.call({ method: 'POST', url: URL, token: 'guardian' })).statusCode).toBe(403);
     expect(t.hides.set).not.toHaveBeenCalled();
   });
 

@@ -29,6 +29,9 @@ const guardian: ThreadView = {
   unread_count: 2,
 };
 
+// A teacher's chats are keyed by an opaque ref where the number used to be (docs/71 §2).
+const REF = `t_${'p'.repeat(43)}`;
+
 function renderAs(teacher: boolean) {
   const mode = teacher
     ? ({ kind: 'teacher', teacherId: 't-abrar' } as const)
@@ -46,9 +49,11 @@ beforeEach(() => {
 });
 
 test('teacher mode: her threads with their unread count, no tags, rows open /teacher/chats', async () => {
+  const items = [{ ...guardian, phone_e164: REF }];
+  mockApi.onRead(() => ({ items, total: 1, page: 1, pageSize: 25 }));
   await renderAs(true);
   await fireEvent.press(await screen.findByText('أم يوسف'));
-  expect(mockPush).toHaveBeenCalledWith('/teacher/chats/%2B966552147730');
+  expect(mockPush).toHaveBeenCalledWith(`/teacher/chats/${REF}`);
   expect(screen.queryByText(t.inbox.kind.guardian)).toBeNull();
   expect(screen.getByLabelText(t.inbox.unread.two)).toBeTruthy();
   expect(mockApi.reads()).toContainEqual(
@@ -61,4 +66,17 @@ test('admin mode: no tags either (owner 2026-11-06), the admin thread route', as
   await fireEvent.press(await screen.findByText('أم يوسف'));
   expect(mockPush).toHaveBeenCalledWith('/inbox/thread/%2B966552147730');
   expect(screen.queryByText(t.inbox.kind.guardian)).toBeNull();
+});
+
+test('teacher mode: search by name or message text, never by number', async () => {
+  await renderAs(true);
+  await screen.findByText('أم يوسف');
+  expect(screen.getByLabelText(t.inbox.searchPlaceholderTeacher)).toBeTruthy();
+  expect(screen.queryByLabelText(t.inbox.searchPlaceholder)).toBeNull();
+});
+
+test('admin mode keeps the number search', async () => {
+  await renderAs(false);
+  await screen.findByText('أم يوسف');
+  expect(screen.getByLabelText(t.inbox.searchPlaceholder)).toBeTruthy();
 });

@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import { uid } from '@/features/messaging/inbox/testing/uid';
 import type { ThreadDetail } from '@ab/shared';
 import type { TeacherMe } from '@ab/schedule';
@@ -29,6 +30,8 @@ vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
 vi.mock('@tanstack/react-router', async () => ({
   Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink,
 }));
+
+const REF = `t_${'e'.repeat(43)}`;
 
 const ME = {
   id: uid('t-abr'),
@@ -102,18 +105,16 @@ describe('teacher mode in the chat (R-TCH-03, R-MSG-05)', () => {
     expect(screen.queryByRole('textbox', { name: t.inbox.composer.messageLabel })).toBeNull();
   });
 
-  it('a thread row opens /teacher/inbox and carries no lead source or «مشترك»', () => {
-    const th = thread({ ...FAMILY, subscribed: true, lead_source: 'facebook_ad' });
+  it('a thread row opens /teacher/chats/<ref> and carries no lead source or «مشترك»', () => {
+    const th = thread({ ...FAMILY, phone_e164: REF, subscribed: true, lead_source: 'facebook_ad' });
     render(
       'teacher',
       <ul>
-        <ThreadRow thread={th} search={{ page: 1 }} active={false} now={new Date()} />
+        <ThreadRow thread={th} search={{ page: 1 }} active={false} now={currentServerNow()} />
       </ul>,
     );
     const link = screen.getByRole('link');
-    expect(link.getAttribute('href')).toBe(
-      `/teacher/inbox?page=1&phone=${encodeURIComponent(PHONE)}`,
-    );
+    expect(link.getAttribute('href')).toBe(`/teacher/chats/${REF}?page=1`);
     expect(within(link).queryByText(t.enums.leadSource.facebook_ad)).toBeNull();
     expect(within(link).queryByText(t.inbox.subscription.badge.subscribed)).toBeNull();
   });

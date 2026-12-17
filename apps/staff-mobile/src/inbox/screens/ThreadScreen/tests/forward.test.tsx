@@ -3,7 +3,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react-nativ
 import { t } from '@ab/mobile-kit';
 import { createTestQueryClient, renderWithQuery } from '@/test/query';
 import { selectedLine } from '@/inbox/thread/hooks/forward-text';
-import { detail, message, thread, uid } from '@/inbox/shared/thread-fixtures';
+import { detail, message, minutesAgo, thread, uid } from '@/inbox/shared/thread-fixtures';
 import { ThreadScreen } from '@/inbox/screens/ThreadScreen/ThreadScreen';
 import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
@@ -23,7 +23,6 @@ jest.mock('expo-router', () => ({
 }));
 
 const UUID = /^[0-9a-f-]{36}$/;
-const minutesAgo = (n: number) => new Date(Date.now() - n * 60_000).toISOString();
 const link = message({ id: uid('m1'), direction: 'inbound', status: 'delivered', body: 'رابط الحلقة', forwardable: true, created_at: minutesAgo(9) });
 const chat = (n: number, fields: Partial<ThreadView> = {}): ThreadView => ({
   ...thread,

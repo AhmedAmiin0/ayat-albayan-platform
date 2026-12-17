@@ -1,4 +1,4 @@
-import { parseResponse } from '@ab/client-core';
+import { parseResponse, currentServerNow } from '@ab/client-core';
 import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 import { screen } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
@@ -26,7 +26,7 @@ jest.mock('expo-router', () => ({
   useLocalSearchParams: () => ({ phone: '+966552147730' }),
 }));
 
-const minutesAgo = (n: number) => new Date(Date.now() - n * 60_000).toISOString();
+const minutesAgo = (n: number) => new Date(currentServerNow().getTime() - n * 60_000).toISOString();
 const CLOSED = { ...thread, last_inbound_at: minutesAgo(3 * 24 * 60), session_open: false };
 const GATE = { open: true, reason: null, queued: 0 };
 

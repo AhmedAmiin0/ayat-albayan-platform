@@ -1,9 +1,11 @@
+import { id } from '@ab/core';
 import { CONFLICT_KINDS, type Conflict } from '@ab/schedule';
 import type { ClockCycle } from '@ab/time';
 import { whenIn } from '@/core/lib/clock';
 import { ApiError, t } from '@ab/mobile-kit';
 import { isOffline } from '@/core/lib/money/payment-errors';
 import type { StudentLabel as Candidate } from '@ab/shared';
+import { z } from 'zod';
 
 // What a failed POST /booking means for the trial wizard (docs/10 §3: clients switch on `code`).
 
@@ -14,12 +16,21 @@ export type BookFailure =
   | { kind: 'duplicate'; candidates: Candidate[] }
   /** The invoice is missing, unusable or gone from WhatsApp: back to the invoice step. */
   | { kind: 'invoice'; text: string }
+  /** Another family's invoice was refused: fixed beside that family's receipt on the review. */
+  | { kind: 'familyInvoice'; studentId: string; text: string }
   | { kind: 'error'; text: string };
 
 // Every booking/lesson domain code (booking.error.*, lessons.error.*), like web's ERROR_TEXT: the course
 // guard also answers date_in_past, no_occurrences, not_your_student, student_not_found.
 const messages: Record<string, string | undefined> = { ...t.lessons.error, ...t.booking.error };
-const isInvoiceCode = (code: string) => code.startsWith('invoice_') || code === 'media_expired';
+// A group's other-family invoices are picked on the review, so their refusals stay there.
+const FAMILY_CODES: ReadonlySet<string> = new Set([
+  'invoice_family',
+  'invoice_family_missing',
+  'invoice_family_twice',
+]);
+const isInvoiceCode = (code: string) =>
+  !FAMILY_CODES.has(code) && (code.startsWith('invoice_') || code === 'media_expired');
 
 function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null;
@@ -44,11 +55,20 @@ export function conflictLine(c: Conflict, cycle: ClockCycle, tz: string): string
   );
 }
 
+// The API names another family's refused file by one of its booked students, beside `code`.
+const codedBody = z.object({ code: z.string(), studentId: id().optional().catch(undefined) });
+
+const invoiceFailure = (text: string, studentId?: string): BookFailure =>
+  studentId === undefined ? { kind: 'invoice', text } : { kind: 'familyInvoice', studentId, text };
+
 /** The API's own refusal (invoice, makeup, the course guard): its code has a line in messages. */
-function codedFailure(code: unknown): BookFailure | null {
-  const text = typeof code === 'string' ? messages[code] : undefined;
-  if (typeof code !== 'string' || text === undefined) return null;
-  return { kind: isInvoiceCode(code) ? 'invoice' : 'error', text };
+function codedFailure(body: unknown): BookFailure | null {
+  const coded = codedBody.safeParse(body).data;
+  const text = messages[coded?.code ?? ''];
+  if (coded === undefined || text === undefined) return null;
+  return isInvoiceCode(coded.code)
+    ? invoiceFailure(text, coded.studentId)
+    : { kind: 'error', text };
 }
 
 /** The 409s that carry data: the clashes, or the similar-named children. */
@@ -76,7 +96,7 @@ function conflictFailure(
 
 /** The API refused on purpose with a code it explains (a guard: course_exists…), not a failure to retry. */
 export function isCodedRefusal(error: unknown): boolean {
-  return error instanceof ApiError && isRecord(error.body) && codedFailure(error.body['code']) !== null;
+  return error instanceof ApiError && codedFailure(error.body) !== null;
 }
 
 /** `cycle`, `tz`: the screen's (useClockCycle, useViewerTz), for the clash lines. */
@@ -85,7 +105,7 @@ export function bookFailure(error: unknown, cycle: ClockCycle, tz: string): Book
   if (!(error instanceof ApiError) || !isRecord(error.body)) {
     return { kind: 'error', text: t.common.error };
   }
-  const coded = codedFailure(error.body['code']);
+  const coded = codedFailure(error.body);
   if (coded) return coded;
   const data = error.status === 409 ? conflictFailure(error.body, cycle, tz) : null;
   return data ?? { kind: 'error', text: t.common.error };

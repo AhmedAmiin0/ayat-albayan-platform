@@ -1,1 +1,6 @@
-export type { BookingStudent, BookingTeacher, MakeupOriginalRow } from './booking.repo.types';
+export type {
+  BookingStudent,
+  BookingTeacher,
+  FamilyMember,
+  MakeupOriginalRow,
+} from './booking.repo.types';

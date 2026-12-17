@@ -1,4 +1,4 @@
-import { parseResponse } from '@ab/client-core';
+import { parseResponse, currentServerNow } from '@ab/client-core';
 import { byPath, mockCall } from '@ab/testing/mock-call';
 import { ApiError } from '@ab/mobile-kit';
 import { createTestQueryClient } from '@/test/query';
@@ -47,7 +47,10 @@ test('a ["threads"] invalidation (a send, an opened chat) leaves the signed file
 });
 
 test('a second tap within the signed hour reuses the signed URL', async () => {
-  const fresh = { ...FILE, expires_at: new Date(Date.now() + 60 * 60_000).toISOString() };
+  const fresh = {
+    ...FILE,
+    expires_at: new Date(currentServerNow().getTime() + 60 * 60_000).toISOString(),
+  };
   mockApiFetch.mockResolvedValue(fresh);
   const client = createTestQueryClient();
   await expect(client.fetchQuery(threadFileQuery(PHONE, 'm1'))).resolves.toEqual(fresh);

@@ -54,7 +54,8 @@ describe('GET /pricing/list', () => {
     const want = priceList({ country: 'SA', students: 2, discount: 10, rounding: 'down' });
     expect(body).toEqual({ ...want, fx: null });
     expect(body.groups.map((g) => g.duration)).toEqual([30, 45, 60]);
-    expect(body.groups[1]?.packages.map((q) => q.afterDiscount)).toEqual([216, 324, 432, 693, 513]);
+    const at45 = body.groups[1]?.packages.map((q) => q.afterDiscount);
+    expect(at45).toEqual([216, 324, 432, 693, 108, 513]);
     expect(body.weekly).toMatchObject({ package: 'weekly', duration: 90, afterDiscount: 261 });
     expect(h.queries.newest).not.toHaveBeenCalled();
   });
@@ -66,9 +67,9 @@ describe('GET /pricing/list', () => {
   });
 
   it.each([
-    ['nearest', [86, 128, 166, 261, 200]],
-    ['up', [86, 129, 167, 262, 200]],
-    ['down', [85, 128, 166, 261, 199]],
+    ['nearest', [86, 128, 166, 261, 43, 200]],
+    ['up', [86, 129, 167, 262, 43, 200]],
+    ['down', [85, 128, 166, 261, 42, 199]],
   ])('rounding=%s rounds each price after the discount', async (rounding, thirty) => {
     const body = await list(`?country=SA&discount=5&rounding=${rounding}`);
     expect(body.groups[0]?.packages.map((q) => q.afterDiscount)).toEqual(thirty);

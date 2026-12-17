@@ -53,6 +53,13 @@ describe('planChange — the remaining lessons on the new days', () => {
       ['19:30', 0],
     ]);
   });
+  it('fewer days: 8 left on Sunday only end on the 8th Sunday, past the horizon', () => {
+    const sunday = { ...REQ, byday: [0], dayTimes: [] };
+    const plan = planChange({ req: sunday, facts: FACTS, now: NOW, horizonWeeks: 5 });
+    expect(plan.remaining).toBe(8);
+    expect(plan.endsOn).toBe('2026-12-13');
+    expect(plan.plans.flatMap((p) => p.occurrences)).toHaveLength(8);
+  });
   it('nothing left → 409 course_finished', () => {
     const before = Array.from({ length: 8 }, () => held());
     expect(code(() => planChange({ req: REQ, facts: { ...FACTS, before }, now: NOW, horizonWeeks: 5 }))).toBe('course_finished');
@@ -63,10 +70,17 @@ describe('assertChange — the guard', () => {
   it('the first new lesson must be in the future', () => {
     expect(code(() => assertChange(REQ, FACTS, new Date('2026-10-25T14:00:00Z')))).toBe('date_in_past');
   });
-  it('exactly the plan’s days a week, for the assistant and the admin', () => {
+  it('one up to the plan’s days a week, for the assistant and the admin', () => {
     const one = { ...REQ, byday: [0], dayTimes: [] };
-    expect(code(() => assertChange(one, FACTS, NOW))).toBe('days_count_mismatch');
-    expect(code(() => assertChange(one, { ...FACTS, role: 'admin' }, NOW))).toBe('days_count_mismatch');
+    expect(code(() => assertChange(one, FACTS, NOW))).toBeUndefined();
+    expect(code(() => assertChange(one, { ...FACTS, role: 'admin' }, NOW))).toBeUndefined();
+  });
+  it('no day, or more than the plan’s days a week: days_count_mismatch', () => {
+    const none = { ...REQ, byday: [], dayTimes: [] };
+    const three = { ...REQ, byday: [0, 2, 4], dayTimes: [] };
+    expect(code(() => assertChange(none, FACTS, NOW))).toBe('days_count_mismatch');
+    expect(code(() => assertChange(three, FACTS, NOW))).toBe('days_count_mismatch');
+    expect(code(() => assertChange(three, { ...FACTS, role: 'admin' }, NOW))).toBe('days_count_mismatch');
   });
   it('the assistant never overrides; a custom count is the admin’s', () => {
     expect(code(() => assertChange({ ...REQ, override: { reason: 'x' } }, FACTS, NOW))).toBe('override_not_allowed');

@@ -16,6 +16,7 @@ import { PINS, pinnedId, useReplayed } from '@/inbox/thread/send/pinned-send';
 import { chatSendError } from '@/inbox/thread/send/send-error';
 import { usePriceList } from './use-price-list';
 import { useQuoteCustom } from './use-quote-custom';
+import { quotePdfSendKey } from './quote.keys';
 import type { QuoteOffer } from './use-quote-sheet.types';
 import { sendKey, useSendMessage } from '@/inbox/thread/hooks/use-thread';
 
@@ -84,10 +85,13 @@ export function useQuoteSend(phone: string, onSent: () => void) {
   const send = useSendMessage(phone);
   const busy = useRef(false);
   const pending = useIsMutating({ mutationKey: sendKey(phone) }) > 0;
+  const pdfSending = useIsMutating({ mutationKey: quotePdfSendKey(phone) }) > 0;
   const replayed = useReplayed('quote', phone);
   const error = send.isError ? chatSendError(send.error) : null;
   return {
     pending,
+    /** A text or the PDF is on its way: the sheet stays open so its answer shows. */
+    locked: pending || pdfSending,
     error: replayed ? t.inbox.error.send_replayed : error,
     send: (text: string) => {
       if (busy.current || pending) return;

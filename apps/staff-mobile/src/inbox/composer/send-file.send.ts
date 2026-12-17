@@ -63,7 +63,9 @@ export function useSendFile(phone: string) {
 
 /**
  * A chat file send's cache steps (this chat's file, a saved reply's file): a send from this device
- * (an anchored window goes live, docs/37), the API's row in the thread, then the refetch.
+ * (an anchored window goes live, docs/37), the API's row in the thread, then the refetch. The
+ * send is done once the API queued the row: the refetch is not awaited, as a slow line would hold
+ * the send's spinner for every loaded page it reads again.
  */
 export function fileSendSteps(client: QueryClient, phone: string) {
   const add = (row: MessageView) => (old: ThreadCache | undefined) =>
@@ -74,7 +76,9 @@ export function fileSendSteps(client: QueryClient, phone: string) {
       client.setQueryData<ThreadCache>(threadKey(phone), add(row));
       await touchInbox(client, row);
     },
-    onSettled: () => refreshSent(client, phone),
+    onSettled: () => {
+      void refreshSent(client, phone);
+    },
   };
 }
 
@@ -87,4 +91,3 @@ export function fileError(error: unknown): string {
   const code = fileRefusalCode(error);
   return code ? t.inbox.error[code] : sendError(error);
 }
-

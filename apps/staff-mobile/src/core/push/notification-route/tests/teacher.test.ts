@@ -3,9 +3,14 @@ import { isThreadHref } from '@/core/nav/chat-groups';
 import { notificationsHref, routeIn, teacherRouteFor } from '@/core/push/notification-route/notification-route';
 
 const PHONE = '+966552147730';
+const REF = `t_${'Ab9-_'.repeat(8)}xyz`;
 
 test.each([
-  [{ kind: 'new_message', phone: PHONE }, '/teacher/chats/%2B966552147730'],
+  [{ kind: 'new_message', thread_ref: REF }, `/teacher/chats/${REF}`],
+  [{ kind: 'reminder_failed', thread_ref: REF }, `/teacher/chats/${REF}`],
+  // docs/71 §2: a teacher push never carries the number; an old one opens the list, not the chat.
+  [{ kind: 'new_message', phone: PHONE }, '/teacher/chats'],
+  [{ kind: 'new_message', thread_ref: 'not-a-ref' }, '/teacher/chats'],
   [{ kind: 'new_lead' }, '/teacher/chats'],
   [{ kind: 'lesson_needs_confirmation', lessonId: 'l1' }, '/teacher/today'],
   [{ kind: 'report_submitted', studentId: '5a000000-0000-4000-8000-000000000001' }, '/teacher/reports'],
@@ -18,12 +23,21 @@ test.each([
   expect(teacherRouteFor(data)).toBe(href);
 });
 
+test('a teacher chat href opens in its chat group', () => {
+  expect(isThreadHref(`/teacher/chats/${REF}`)).toBe(true);
+});
+
 test('every kind opens a teacher route, never an admin one', () => {
-  for (const kind of PUSH_KINDS) expect(teacherRouteFor({ kind, studentId: '5a000000-0000-4000-8000-000000000001' })).toMatch(/^\/teacher\//);
+  for (const kind of PUSH_KINDS)
+    expect(teacherRouteFor({ kind, studentId: '5a000000-0000-4000-8000-000000000001' })).toMatch(
+      /^\/teacher\//,
+    );
 });
 
 test('a message push without inbox.read opens her Today, not a hidden tab', () => {
-  expect(teacherRouteFor({ kind: 'new_message', phone: PHONE }, () => false)).toBe('/teacher/today');
+  expect(teacherRouteFor({ kind: 'new_message', thread_ref: REF }, () => false)).toBe(
+    '/teacher/today',
+  );
 });
 
 test('anything that is not our push: stay put', () => {

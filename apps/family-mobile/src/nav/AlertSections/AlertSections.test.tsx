@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import type { NotificationItem, NotificationsPage } from '@ab/shared';
 import { mockCall } from '@ab/testing/mock-call';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
@@ -22,7 +23,7 @@ const item = (over: Partial<NotificationItem> = {}): NotificationItem => ({
   title: 'أُلغيت الحلقة',
   body: '',
   data: {},
-  created_at: new Date().toISOString(),
+  created_at: currentServerNow().toISOString(),
   read_at: null,
   ...over,
 });
@@ -55,7 +56,11 @@ test("today's unread alert under «اليوم»: a tap marks it read and opens i
 });
 
 test('a read alert with nothing to open: no mark, no navigation', async () => {
-  const read = item({ kind: 'report_sent', title: 'تقرير', read_at: new Date().toISOString() });
+  const read = item({
+    kind: 'report_sent',
+    title: 'تقرير',
+    read_at: currentServerNow().toISOString(),
+  });
   await show(page([read]));
   await fireEvent.press(screen.getByRole('button', { name: 'تقرير' }));
   expect(mockSend).not.toHaveBeenCalled();
@@ -65,7 +70,7 @@ test('a read alert with nothing to open: no mark, no navigation', async () => {
 
 test('older alerts sit under «أمس», «هذا الأسبوع» and «أقدم»', async () => {
   const DAY = 86_400_000;
-  const ago = (days: number) => new Date(Date.now() - days * DAY).toISOString();
+  const ago = (days: number) => new Date(currentServerNow().getTime() - days * DAY).toISOString();
   const A = t.portal.app.alerts;
   await show(
     page([

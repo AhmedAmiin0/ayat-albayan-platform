@@ -1,10 +1,11 @@
 import { z } from 'zod';
 import { asciiDigits } from '@ab/core';
 
-// The report page's WhatsApp code: a viewer who is not signed in asks for a code
-// sent to a phone ON FILE (the lesson's teacher or the student's family), never a typed number.
+// The report page's WhatsApp code: a viewer who is not signed in asks for a code sent to the
+// family's phone ON FILE, never a typed number. A teacher's phone is for admins only (docs/21),
+// so the page never offers it, even masked.
 
-export const REPORT_CODE_TARGETS = ['teacher', 'family'] as const;
+export const REPORT_CODE_TARGETS = ['family'] as const;
 export type ReportCodeTarget = (typeof REPORT_CODE_TARGETS)[number];
 
 /** POST /public/report-pages/:publicId/code */

@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -11,7 +12,8 @@ vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
   call: (request: unknown) => mockApi.call(request),
 }));
 
-const iso = (offsetMin: number) => new Date(Date.now() + offsetMin * 60_000).toISOString();
+const iso = (offsetMin: number) =>
+  new Date(currentServerNow().getTime() + offsetMin * 60_000).toISOString();
 const row = (id: string, start: number, status = 'confirmed') => ({
   lesson_id: id,
   starts_at: iso(start),

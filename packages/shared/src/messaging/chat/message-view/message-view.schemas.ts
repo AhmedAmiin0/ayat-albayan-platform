@@ -1,6 +1,7 @@
-import { id, instant, phoneE164 } from '@ab/core';
+import { id, instant } from '@ab/core';
 import { messageDirectionSchema, messageStatusSchema, numberPurposeSchema } from '@ab/catalog';
 import { z } from 'zod';
+import { threadKeySchema } from '../thread-ref';
 import {
   messageHiddenSchema,
   messageLessonSchema,
@@ -32,7 +33,7 @@ export const messageViewSchema = z.object({
   id: id(),
   direction: messageDirectionSchema,
   status: messageStatusSchema,
-  phone_e164: phoneE164,
+  phone_e164: threadKeySchema,
   lead_id: id().nullable(),
   guardian_id: id().nullable(),
   lesson_id: id().nullable(),

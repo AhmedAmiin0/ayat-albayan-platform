@@ -1,3 +1,4 @@
+import { deviceNowMs } from '@ab/client-core';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { ApiError, t } from '@ab/mobile-kit';
 import { createTestQueryClient, renderWithQuery } from '@/test/query';
@@ -40,7 +41,9 @@ test('nothing entered: amount and method are required, nothing is sent', async (
 
 test('offline: the saved package shows but saving is blocked until «حاول مرة أخرى» gets through', async () => {
   const client = createTestQueryClient();
-  client.setQueryData(balanceKey, balanceOf(subscription()), { updatedAt: Date.now() - 600_000 });
+  client.setQueryData(balanceKey, balanceOf(subscription()), {
+    updatedAt: deviceNowMs() - 600_000,
+  });
   mockApi.onRead(() => Promise.reject(offline));
   await renderWithQuery(<PaymentScreen />, client);
   expect(await screen.findByText(m.offline)).toBeTruthy();

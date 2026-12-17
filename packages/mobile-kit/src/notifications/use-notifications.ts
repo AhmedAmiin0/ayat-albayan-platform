@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import { meNotificationRoutes, type NotificationsPage } from '@ab/shared';
 import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { call } from '../lib/http/api';
@@ -35,7 +36,7 @@ export function useMarkRead() {
     onMutate: async (ids?: readonly string[]) => {
       await client.cancelQueries({ queryKey: NOTIFICATIONS_LIST_KEY });
       const before = client.getQueryData<NotificationsPage>(NOTIFICATIONS_LIST_KEY);
-      const mark = { ids, at: new Date().toISOString() };
+      const mark = { ids, at: currentServerNow().toISOString() };
       client.setQueryData(NOTIFICATIONS_LIST_KEY, markedRead(before, mark));
       return { before };
     },

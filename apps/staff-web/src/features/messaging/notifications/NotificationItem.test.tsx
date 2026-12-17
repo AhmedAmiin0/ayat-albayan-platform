@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { mockCall, type CallHandler } from '@ab/testing/mock-call';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -26,7 +27,7 @@ vi.mock('@ab/web-kit/auth/me/me', async () => {
 const row = (item = ITEM, onPick = vi.fn()) =>
   renderWithClient(
     <ul>
-      <NotificationItem item={item} onPick={onPick} now={new Date()} />
+      <NotificationItem item={item} onPick={onPick} now={currentServerNow()} />
     </ul>,
   );
 
@@ -54,19 +55,18 @@ describe('NotificationItem', () => {
     const onPick = vi.fn();
     row(ITEM, onPick);
     fireEvent.click(screen.getByRole('button'));
-    await waitFor(() =>
-      expect(bellWrite).toHaveBeenCalledWith(markRead({ ids: [ITEM.id] })),
-    );
+    await waitFor(() => expect(bellWrite).toHaveBeenCalledWith(markRead({ ids: [ITEM.id] })));
     expect(navigate).toHaveBeenCalledWith({ href: `/admin/students/${STUDENT_ID}` });
     expect(onPick).toHaveBeenCalled();
   });
 
-  it('the kind decides the path (inbox ?phone= for a teacher); a read row posts nothing', () => {
+  it('the kind decides the path (a teacher chat by its ref); a read row posts nothing', () => {
     role.current = 'teacher';
-    const msg = { ...READ_ITEM, kind: 'new_message' as const, data: { phone: '+966500000001' } };
+    const ref = `t_${'a'.repeat(43)}`;
+    const msg = { ...READ_ITEM, kind: 'new_message' as const, data: { thread_ref: ref } };
     row(msg);
     fireEvent.click(screen.getByRole('button'));
-    expect(navigate).toHaveBeenCalledWith({ href: '/teacher/inbox?phone=%2B966500000001' });
+    expect(navigate).toHaveBeenCalledWith({ href: `/teacher/chats/${ref}` });
     expect(bellWrite).not.toHaveBeenCalled();
     expect(screen.getByRole('button').textContent).not.toContain(t.bell.unread);
   });

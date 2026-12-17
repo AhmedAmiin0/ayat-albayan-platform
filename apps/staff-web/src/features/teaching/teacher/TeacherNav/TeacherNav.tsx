@@ -1,8 +1,7 @@
-import type { Permission } from '@ab/catalog';
-import type { TeacherPage } from '@ab/settings';
-import { SectionLinks, type SectionLink } from '@/components/shell/nav/SectionLinks';
+import { SectionLinks } from '@/components/shell/nav/SectionLinks';
 import { t } from '@ab/web-kit';
-import { useTeacherPageOn } from '@/lib/settings/teacher-pages';
+import type { TeacherNavItem, TeacherNavProps } from './TeacherNav.types';
+import { useTeacherNav } from './use-teacher-nav';
 
 // The teacher's own pages (R-TCH-03), the same order as the mobile tabs.
 export const TEACHER_NAV_ITEMS = [
@@ -23,25 +22,10 @@ export const TEACHER_NAV_ITEMS = [
   { to: '/teacher/earnings', label: t.teacherNav.payouts, icon: 'wallet', permission: 'self.teacher' },
   { to: '/teacher/payouts', label: t.teacherNav.statements, icon: 'receipt', permission: 'self.teacher' },
   { to: '/teacher/feedback', label: t.teacherNav.feedback, icon: 'star', permission: 'self.teacher' },
-] as const satisfies readonly SectionLink[];
-
-type NavPath = (typeof TEACHER_NAV_ITEMS)[number]['to'];
-
-const NAV_PAGE: Partial<Record<NavPath, TeacherPage>> = {
-  '/teacher/inbox': 'chats',
-  '/teacher/messages': 'messages',
-  '/teacher/earnings': 'earnings',
-  '/teacher/payouts': 'statements',
-  '/teacher/feedback': 'feedback',
-};
+] as const satisfies readonly TeacherNavItem[];
 
 /** Shows only pages her role's permissions and the academy switches open (docs/07 §7). */
-export function TeacherNav({ can }: { can?: (permission: Permission) => boolean }) {
-  const pageOn = useTeacherPageOn();
-  const switchedOn = (to: NavPath): boolean => {
-    const page = NAV_PAGE[to];
-    return page === undefined || pageOn(page);
-  };
-  const items = TEACHER_NAV_ITEMS.filter((item) => switchedOn(item.to));
+export function TeacherNav({ can }: TeacherNavProps) {
+  const items = useTeacherNav(TEACHER_NAV_ITEMS);
   return <SectionLinks label={t.teacherNav.label} items={items} can={can} />;
 }

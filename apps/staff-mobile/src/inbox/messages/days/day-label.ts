@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import { chatDayKey, type ClockCycle } from '@ab/time';
 import { chatDayLabel, chatRowTime } from '@ab/mobile-kit';
 import { deviceTimeZone } from '@/inbox/messages/hooks/message-text';
@@ -12,14 +13,14 @@ interface DayOptions {
 /** The separator's words for the day of `iso` (the kit's chatDayLabel, in the device's zone). */
 export function dayLabel(
   iso: string,
-  { now = new Date(), tz = deviceTimeZone() }: DayOptions = {},
+  { now = currentServerNow(), tz = deviceTimeZone() }: DayOptions = {},
 ): string {
   return chatDayLabel(iso, { now, tz });
 }
 
 /**
  * A chat row's time, as WhatsApp's chat list: the clock today, else the day's words (dayLabel); ''
- * without a valid time. `now` is the list's one clock (useToday): no hidden `new Date()` that the
+ * without a valid time. `now` is the list's one clock (useToday): no hidden clock read that the
  * React Compiler would keep from the first render.
  */
 export function rowTime(

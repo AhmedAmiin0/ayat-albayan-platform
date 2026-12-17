@@ -39,9 +39,21 @@ describe('courseProblem — what the assistant may book for her subscription (ow
     expect(result({ req: { ...REQ, startsOn: '2026-10-09' } })).toEqual({ status: 400, code: 'starts_before_subscription' });
   });
 
-  it('400 days_count_mismatch: 8 lessons = exactly 2 days a week', () => {
-    expect(result({ req: { ...REQ, byday: [0] } })).toEqual({ status: 400, code: 'days_count_mismatch' });
-    expect(result({ req: { ...REQ, byday: [0, 2, 4] } })).toEqual({ status: 400, code: 'days_count_mismatch' });
+  it('fewer days than the plan: 8 lessons (2 a week) on Saturday only run over more weeks', () => {
+    expect(result({ req: { ...REQ, byday: [6] } })).toBeNull();
+  });
+
+  it('a custom count of 8 lessons (2 a week) books one day, never three (AB-1120)', () => {
+    const custom = { ...SUB, package: null, lessons_total: 8 };
+    expect(result({ sub: custom, req: { ...REQ, byday: [6] } })).toBeNull();
+    const three = result({ sub: custom, req: { ...REQ, byday: [0, 2, 6] } });
+    expect(three).toEqual({ status: 400, code: 'days_count_mismatch' });
+  });
+
+  it('400 days_count_mismatch: no day, or more days than the plan’s 2 a week', () => {
+    const mismatch = { status: 400, code: 'days_count_mismatch' };
+    expect(result({ req: { ...REQ, byday: [] } })).toEqual(mismatch);
+    expect(result({ req: { ...REQ, byday: [0, 2, 4] } })).toEqual(mismatch);
   });
 
   it('409 custom_count_admin: a lesson count with no whole days a week is the admin’s', () => {

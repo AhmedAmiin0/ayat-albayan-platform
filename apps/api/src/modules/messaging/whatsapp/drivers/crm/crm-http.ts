@@ -6,6 +6,7 @@ import { createHttp } from '@/common/infra/http/http';
 import { reachInfo, TIMEOUT_INFO } from '@/modules/messaging/whatsapp/drivers/transport-info';
 import { WaError } from '@/modules/messaging/whatsapp/whatsapp.types';
 import { recordingFetch } from '@/modules/messaging/whatsapp/drivers/crm/crm-fetch';
+import { metaTokenRefused } from '@/modules/messaging/whatsapp/drivers/crm/crm-meta-auth';
 
 // One call to the academy CRM's public REST API (docs/19 «crm driver»): Bearer key, JSON, timeout, and the
 // CRM's envelope ({data} / {error:{code,message}}) → WaError. The CRM has no idempotency key, so an answer
@@ -32,7 +33,7 @@ const errorSchema = z.object({
 const NOT_SENT_5XX = new Set(['meta_error', 'template_malformed']);
 /** A proxy's 503 page (no envelope): the CRM itself is down, so the lane is held, not the row. */
 const CRM_DOWN = 'http_503';
-/** The CRM's own WhatsApp connection is down (400): the line, not the message, so held like a refused key. */
+/** The CRM's WhatsApp link is down (400, or Meta refused its token): held like a refused key. */
 const LINE_DOWN = 'whatsapp_not_configured';
 const RETRY_DEFAULT_MS = 60_000;
 const RETRY_MAX_MS = 60 * 60_000;
@@ -83,11 +84,8 @@ function crmErrorOf(res: CrmAnswer): WaError {
   const refused = { ...base, credential: 'crm' as const, ...missingScope(res.status, said) };
   if (res.status === 401 || res.status === 403)
     return new WaError(`CRM refused the API key: ${message}`, refused);
-  if (crmCode === LINE_DOWN)
-    return new WaError(`CRM has no WhatsApp connection: ${message}`, {
-      ...base,
-      credential: 'crm',
-    });
+  if (crmCode === LINE_DOWN || metaTokenRefused(crmCode, said))
+    return new WaError(`CRM has no WhatsApp connection: ${message}`, refused);
   if (res.status === 429)
     return new WaError(message, { ...base, retryAfterMs: retryAfterMs(res.retryAfter) });
   if (crmCode === CRM_DOWN) return new WaError(message, { ...base, lineDown: true });

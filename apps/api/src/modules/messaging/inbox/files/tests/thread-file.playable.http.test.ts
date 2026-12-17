@@ -9,12 +9,14 @@ import { InboundMediaRepo, type MediaMessage } from '@/modules/messaging/whatsap
 import { WHATSAPP_CLIENT, WHATSAPP_LINES } from '@/modules/messaging/whatsapp/whatsapp.types';
 import { TeacherThreadsRepo } from '@/modules/messaging/inbox/teacher-threads/teacher-threads.repo';
 import { ADMIN, SALES, TEACHER } from '@/modules/messaging/inbox/test-app';
+import { refOf, teacherNumber, withTeacherRefs } from '@/modules/messaging/inbox/teacher-ref.fakes';
 
 // docs/21 D1/D2: W6 serves voice notes, videos and files staff sent; the admin picker does not.
 
 const PHONE = '+966552147730';
 const M1 = 'b1111111-1111-4111-8111-111111111111';
 const URL = `/threads/${encodeURIComponent(PHONE)}/messages/${M1}/file`;
+const MINE = URL.replace(encodeURIComponent(PHONE), refOf(PHONE));
 const USERS = { admin: ADMIN, sales: SALES, teacher: TEACHER };
 const verify: TokenVerifier = async (token) => {
   const user = USERS[token as keyof typeof USERS];
@@ -36,7 +38,8 @@ describe('W6 bubble files: audio, video and sent files (docs/21 §4)', () => {
   const call = (token: string, url = URL) => app.inject({ method: 'GET', url, headers: { authorization: `Bearer ${token}` } });
 
   beforeAll(async () => {
-    const mod = await Test.createTestingModule({ imports: [messagingRoot(InboxModule)] })
+    const root = Test.createTestingModule({ imports: [messagingRoot(InboxModule)] });
+    const mod = await withTeacherRefs(root, teacherNumber())
       .overrideProvider(PERMISSION_RESOLVER)
       .useValue(systemResolver)
       .overrideProvider(TOKEN_VERIFIER)
@@ -109,7 +112,7 @@ describe('W6 bubble files: audio, video and sent files (docs/21 §4)', () => {
 
   it('a teacher still gets 403 media_forbidden for a voice note', async () => {
     queries.message.mockResolvedValue(row());
-    const res = await call('teacher');
+    const res = await call('teacher', MINE);
     expect([res.statusCode, res.json().code]).toEqual([403, 'media_forbidden']);
     expect(queries.message).not.toHaveBeenCalled();
   });

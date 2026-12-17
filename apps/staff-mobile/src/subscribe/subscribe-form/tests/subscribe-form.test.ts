@@ -29,6 +29,13 @@ test('a custom count, another country and an Arabic-keypad discount: a valid POS
   expect(subscriptionCreateSchema.safeParse(body).success).toBe(true);
 });
 
+test('weekly is sent at the length picked, 90 included; another plan never at 90', () => {
+  expect(pricingOf({ ...INITIAL_FORM, plan: 'weekly', duration: '90' })).toMatchObject({ tier: 'weekly', duration: 90 });
+  expect(pricingOf({ ...INITIAL_FORM, plan: 'weekly', duration: '30' })).toMatchObject({ tier: 'weekly', duration: 30 });
+  expect(pricingOf({ ...INITIAL_FORM, duration: '90' })).toMatchObject({ tier: 'standard', duration: 45 });
+  expect(pricingOf({ ...INITIAL_FORM, plan: 'custom', duration: '90' })).toMatchObject({ duration: 45 });
+});
+
 test('start days: today and the next 6 in the family zone; the booked day leads when outside', () => {
   const days = startDays(NOW, 'Asia/Riyadh');
   expect(days).toEqual([

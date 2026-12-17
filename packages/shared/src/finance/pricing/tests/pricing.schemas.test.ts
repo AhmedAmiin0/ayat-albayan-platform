@@ -28,6 +28,18 @@ describe('quoteQuerySchema (GET /pricing/quote)', () => {
     });
   });
 
+  it('weekly opens on 90 minutes and is sold at 30 to 90', () => {
+    expect(quoteQuerySchema.parse({ tier: 'weekly' }).duration).toBe(90);
+    for (const d of ['30', '45', '60', '90']) {
+      expect(quoteQuerySchema.parse({ tier: 'weekly', duration: d }).duration).toBe(Number(d));
+    }
+  });
+
+  it('refuses 90 minutes for any other package or a custom count', () => {
+    expect(quoteQuerySchema.safeParse({ tier: 'starter', duration: '90' }).success).toBe(false);
+    expect(quoteQuerySchema.safeParse({ count: '10', duration: '90' }).success).toBe(false);
+  });
+
   it('reads a custom count and keeps rounding left out', () => {
     const q = quoteQuerySchema.parse({ count: '20', duration: '30', rounding: 'up' });
     expect(q).toEqual({ count: 20, duration: 30, students: 1, discount: 0, rounding: 'up' });

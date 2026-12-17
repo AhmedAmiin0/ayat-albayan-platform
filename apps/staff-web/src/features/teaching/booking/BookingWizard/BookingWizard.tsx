@@ -2,7 +2,7 @@ import type { StudentRef, TrialDateResult, StudentLabel as PickedStudent } from 
 import type { BookingResult } from '@ab/schedule';
 import { useEffect, useRef, useState } from 'react';
 import { Button, useFocusOnChange, t } from '@ab/web-kit';
-import { chatPhone, subscribeTarget } from '@/features/teaching/booking/steps/review/booked';
+import { chatPhone, subscribeTargets } from '@/features/teaching/booking/steps/review/booked';
 import { BookedPanel } from '@/features/teaching/booking/steps/review/BookedPanel';
 import { GapChip } from '@/features/teaching/booking/steps/slots/GapChip';
 import {
@@ -45,7 +45,12 @@ type BackProps = { first: boolean; exit: BookingWizardProps['exit']; onBack: () 
 function BackButton({ first, exit, onBack }: BackProps) {
   const leave = first ? exit : undefined;
   return (
-    <Button type="button" variant="ghost" disabled={first && !leave} onClick={leave ? leave.onExit : onBack}>
+    <Button
+      type="button"
+      variant="ghost"
+      disabled={first && !leave}
+      onClick={leave ? leave.onExit : onBack}
+    >
       {leave ? leave.label : t.booking.back}
     </Button>
   );
@@ -94,7 +99,7 @@ export function BookingWizard(props: BookingWizardProps) {
         teacherId={draft.teacher.id}
         tz={draft.tz}
         kind={draft.kind}
-        subscribeFor={subscribeTarget(draft, booked)}
+        subscribeFor={subscribeTargets(draft, booked)}
         chatPhone={chatPhone(draft)}
       />
     );
@@ -104,7 +109,12 @@ export function BookingWizard(props: BookingWizardProps) {
     <>
       {hint?.startsAt && <GapChip startsAt={hint.startsAt} />}
       <WizardSteps steps={steps} step={step} />
-      <section ref={section} tabIndex={-1} aria-label={t.booking.steps[step]} className="outline-none">
+      <section
+        ref={section}
+        tabIndex={-1}
+        aria-label={t.booking.steps[step]}
+        className="outline-none"
+      >
         <WizardBody
           step={step}
           draft={draft}

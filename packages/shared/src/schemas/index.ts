@@ -12,3 +12,4 @@ export * from './short-links.routes';
 export * from './outside-slots';
 export * from './readiness';
 export * from './events';
+export * from './links';

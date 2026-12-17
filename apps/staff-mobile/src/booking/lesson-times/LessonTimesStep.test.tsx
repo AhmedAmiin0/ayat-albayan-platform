@@ -22,8 +22,9 @@ const slots = [
 ];
 
 async function renderStep(onChange = jest.fn()) {
-  const multi = { picks: [], onChange, onNext: jest.fn(), need: 1 };
-  const step = { teacherId: 't1', tz: 'Asia/Riyadh', durationMin: 45, opens: '2026-10-02', multi };
+  const multi = { picks: [], onChange, onNext: jest.fn() };
+  const at = { teacherId: 't1', tz: 'Asia/Riyadh', durationMin: 45, opens: '2026-10-02' };
+  const step = { ...at, most: 1, multi };
   await renderWithQuery(<LessonTimesStep {...step} />);
   return onChange;
 }

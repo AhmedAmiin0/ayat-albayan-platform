@@ -37,7 +37,7 @@ export function QuoteSheet({ phone, open, onClose }: QuoteSheetProps) {
     onClose();
   };
   return (
-    <ReplySheetFrame onClose={() => !sender.pending && onClose()} tall>
+    <ReplySheetFrame onClose={() => !sender.locked && onClose()} tall>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={CONTENT}>
         <AppText accessibilityRole="header" style={{ ...TITLE, color: color.ink }}>
           {q.title}

@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
@@ -20,7 +21,7 @@ vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
 }));
 
 const S = t.savedReplies;
-const OPEN = { session_open: true, last_inbound_at: new Date().toISOString() };
+const OPEN = { session_open: true, last_inbound_at: currentServerNow().toISOString() };
 
 function show() {
   routeFetch(apiFetch, [

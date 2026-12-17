@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { mockCall, type CallHandler } from '@ab/testing/mock-call';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -14,13 +15,17 @@ vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
 }));
 const markRead = (body: object) => ({ method: 'POST', path: '/me/notifications/read', body });
 
-const ago = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString();
+const ago = (days: number) =>
+  new Date(currentServerNow().getTime() - days * 86_400_000).toISOString();
 const row = (id: string, days: number, read: boolean) => ({
   id,
   kind: 'report_sent',
   title: `title ${id}`,
   body: 'body',
-  data: { studentId: '0b0c53a6-6f0e-4f56-9d5d-0d6a3a0e6a11', reportId: '1b0c53a6-6f0e-4f56-9d5d-0d6a3a0e6a11' },
+  data: {
+    studentId: '0b0c53a6-6f0e-4f56-9d5d-0d6a3a0e6a11',
+    reportId: '1b0c53a6-6f0e-4f56-9d5d-0d6a3a0e6a11',
+  },
   created_at: ago(days),
   read_at: read ? ago(days) : null,
 });
@@ -47,9 +52,7 @@ describe('«الإشعارات» of the family pages', () => {
     bellRead.mockResolvedValue({ items: [row('a', 0, false)], unread: 1 });
     renderAt(<AlertsPage kind="guardian" />);
     fireEvent.click(await screen.findByRole('button', { name: /title a/ }));
-    await waitFor(() =>
-      expect(bellWrite).toHaveBeenCalledWith(markRead({ ids: ['a'] })),
-    );
+    await waitFor(() => expect(bellWrite).toHaveBeenCalledWith(markRead({ ids: ['a'] })));
   });
 
   it('an unread row is told apart by more than a tint: its bar, its dot and a semibold title', async () => {

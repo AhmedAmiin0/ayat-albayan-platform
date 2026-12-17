@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import type {
   MessageView,
   TemplateView,
@@ -13,6 +14,10 @@ import type { ThreadListCache } from '@/inbox/thread/hooks/thread-list-cache';
 
 export const PHONE = '+966552147730';
 export const NOW = new Date('2026-10-02T09:00:00Z');
+
+/** An instant `n` minutes before the server's «now», the clock the screens judge it by. */
+export const minutesAgo = (n: number): string =>
+  new Date(currentServerNow().getTime() - n * 60_000).toISOString();
 
 const hexOf = (label: string): string =>
   Array.from(label, (c) => c.charCodeAt(0).toString(16).padStart(2, '0')).join('');

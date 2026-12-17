@@ -40,7 +40,7 @@ describe('subscriptionCreateSchema (R-SUB-01: priced from the catalog, never typ
   it.each([
     ['both tier and count', { tier: 'starter', count: 8 }],
     ['neither', {}],
-    ['a 90-minute duration (only weekly is 90, fixed)', { tier: 'starter', duration: 90 }],
+    ['a 90-minute duration (only weekly has one)', { tier: 'starter', duration: 90 }],
     ['a discount over 100', { tier: 'starter', discount: 101 }],
     ['an unknown tier', { tier: 'gold' }],
   ])('rejects %s', (_name, pricing) => {

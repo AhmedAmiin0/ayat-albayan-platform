@@ -62,6 +62,7 @@ describe('«إضافة رقم»', () => {
         phone_number_id: '1000000005',
         waba_id: null,
         app_id: null,
+        meta_app_id: null,
         enabled: false,
       }),
     );

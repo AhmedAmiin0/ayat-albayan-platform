@@ -5,7 +5,12 @@ import { t } from '@ab/web-kit';
 import { teacherPagesWrapper } from '@/lib/settings/teacher-pages-testing';
 import { TeacherNav } from '@/features/teaching/teacher/TeacherNav/TeacherNav';
 
-vi.mock('@tanstack/react-router', async () => ({ Link: (await import('@/features/reporting/dashboard/link-mock')).Link }));
+vi.mock('@tanstack/react-router', async () => ({
+  Link: (await import('@/features/reporting/dashboard/link-mock')).Link,
+  useRouterState: () => '/teacher',
+}));
+
+const WHATSAPP = { teacher_student_chat_mode: 'whatsapp' } as const;
 
 const links = () =>
   within(screen.getByRole('navigation', { name: t.teacherNav.label }))
@@ -13,28 +18,36 @@ const links = () =>
     .map((a) => [a.textContent, a.getAttribute('href')]);
 
 describe('TeacherNav — the teacher top bar (R-TCH-03)', () => {
-  it('only my pages, in order: today, my schedule, availability, chats, students, student messages, «أرباحي», «كشوف الشهر», feedback', () => {
-    render(<TeacherNav />, { wrapper: teacherPagesWrapper(true) });
+  it('WhatsApp mode: today, schedule, availability, chats, students, «أرباحي», statements, feedback', () => {
+    render(<TeacherNav />, { wrapper: teacherPagesWrapper(true, WHATSAPP) });
     expect(links()).toEqual([
       [t.teacherNav.today, '/teacher'],
       [t.teacherNav.calendar, '/teacher/calendar'],
       [t.availability.title, '/teacher/availability'],
       [t.teacherNav.chats, '/teacher/inbox'],
       [t.teacherNav.students, '/teacher/students'],
-      [t.teacherNav.messages, '/teacher/messages'],
       [t.teacherNav.payouts, '/teacher/earnings'],
       [t.teacherNav.statements, '/teacher/payouts'],
       [t.teacherNav.feedback, '/teacher/feedback'],
     ]);
   });
 
-  it('the academy switches off (the default): the five switched pages are hidden', () => {
-    render(<TeacherNav />, { wrapper: teacherPagesWrapper(false) });
+  it('app mode (the default): the in-app messages tab shows, the WhatsApp chats tab does not', () => {
+    render(<TeacherNav />, { wrapper: teacherPagesWrapper(true) });
+    const hrefs = links().map(([, href]) => href);
+    expect(hrefs).toContain('/teacher/messages');
+    expect(hrefs).not.toContain('/teacher/inbox');
+  });
+
+  it('the old chat switches no longer decide the tabs: the mode does', () => {
+    const wrapper = teacherPagesWrapper(false, { teacher_chats_enabled: true });
+    render(<TeacherNav />, { wrapper });
     expect(links()).toEqual([
       [t.teacherNav.today, '/teacher'],
       [t.teacherNav.calendar, '/teacher/calendar'],
       [t.availability.title, '/teacher/availability'],
       [t.teacherNav.students, '/teacher/students'],
+      [t.teacherNav.messages, '/teacher/messages'],
     ]);
   });
 
@@ -45,10 +58,10 @@ describe('TeacherNav — the teacher top bar (R-TCH-03)', () => {
     expect(links().map(([, href]) => href)).not.toContain('/teacher/earnings');
   });
 
-  it('«المحادثات» needs both its switch and inbox.read', () => {
+  it('«المحادثات» needs both WhatsApp mode and inbox.read', () => {
     const noInbox = (p: Permission) => p !== 'inbox.read';
-    render(<TeacherNav can={noInbox} />, { wrapper: teacherPagesWrapper(true) });
+    render(<TeacherNav can={noInbox} />, { wrapper: teacherPagesWrapper(true, WHATSAPP) });
     expect(links().map(([, href]) => href)).not.toContain('/teacher/inbox');
-    expect(links().map(([, href]) => href)).toContain('/teacher/messages');
+    expect(links().map(([, href]) => href)).toContain('/teacher/students');
   });
 });

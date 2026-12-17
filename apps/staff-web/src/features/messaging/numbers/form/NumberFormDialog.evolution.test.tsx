@@ -76,6 +76,7 @@ describe('«إضافة رقم» on Evolution', () => {
         phone_number_id: 'academy-staff',
         waba_id: null,
         app_id: null,
+        meta_app_id: null,
         enabled: false,
         evolution_mode: 'baileys',
         evolution_auto_sends: true,

@@ -102,4 +102,22 @@ describe('InboundMediaQueries retention reads (owner 2026-10-19 #2)', () => {
     await new InboundMediaRepo(db).message('m1');
     expect(calls.find((c) => c.method === 'select')?.args[0]).toContain('media_refusal');
   });
+
+  it("messages: many ids in one read, with message's columns; no ids = no query", async () => {
+    const { db, calls, trips, argsOf } = fakeDb({ [M]: [{ data: null }, { data: [{ id: 'm1' }] }] });
+    const q = new InboundMediaRepo(db);
+    await q.message('m1');
+    const one = argsOf(M, 'select');
+    expect(await q.messages([])).toEqual([]);
+    expect(trips).toHaveLength(1);
+    expect(await q.messages(['m1', 'm2'])).toEqual([{ id: 'm1' }]);
+    expect(trips).toHaveLength(2);
+    expect(calls.filter((c) => c.method === 'select').map((c) => c.args)).toEqual([one, one]);
+    expect(argsOf(M, 'in')).toEqual(['id', ['m1', 'm2']]);
+  });
+
+  it('messages: a read error throws', async () => {
+    const { db } = fakeDb({ [M]: [{ error: { message: 'denied' } }] });
+    await expect(new InboundMediaRepo(db).messages(['m1'])).rejects.toThrow('denied');
+  });
 });

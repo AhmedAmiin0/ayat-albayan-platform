@@ -1828,6 +1828,7 @@ export type Database = {
           client_request_id: string;
           created_at: string;
           created_by: string | null;
+          guardian_id: string | null;
           id: string;
           kind: Database['public']['Enums']['booking_kind'];
           message_id: string | null;
@@ -1841,6 +1842,7 @@ export type Database = {
           client_request_id: string;
           created_at?: string;
           created_by?: string | null;
+          guardian_id?: string | null;
           id?: string;
           kind: Database['public']['Enums']['booking_kind'];
           message_id?: string | null;
@@ -1854,6 +1856,7 @@ export type Database = {
           client_request_id?: string;
           created_at?: string;
           created_by?: string | null;
+          guardian_id?: string | null;
           id?: string;
           kind?: Database['public']['Enums']['booking_kind'];
           message_id?: string | null;
@@ -1864,6 +1867,13 @@ export type Database = {
           storage_path?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: 'invoices_guardian_id_fkey';
+            columns: ['guardian_id'];
+            isOneToOne: false;
+            referencedRelation: 'guardians';
+            referencedColumns: ['id'];
+          },
           {
             foreignKeyName: 'invoices_message_id_fkey';
             columns: ['message_id'];
@@ -5583,6 +5593,42 @@ export type Database = {
         };
         Relationships: [];
       };
+      wa_meta_apps: {
+        Row: {
+          api_version: string;
+          app_id: string;
+          business_id: string | null;
+          created_at: string;
+          enabled: boolean;
+          id: string;
+          label: string;
+          updated_at: string;
+          updated_by: string | null;
+        };
+        Insert: {
+          api_version: string;
+          app_id: string;
+          business_id?: string | null;
+          created_at?: string;
+          enabled?: boolean;
+          id?: string;
+          label: string;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Update: {
+          api_version?: string;
+          app_id?: string;
+          business_id?: string | null;
+          created_at?: string;
+          enabled?: boolean;
+          id?: string;
+          label?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Relationships: [];
+      };
       wa_numbers: {
         Row: {
           app_id: string | null;
@@ -5602,6 +5648,7 @@ export type Database = {
           id: string;
           is_default: boolean;
           label: string;
+          meta_app_id: string | null;
           phone_number_id: string;
           provider: string;
           purpose: Database['public']['Enums']['wa_line'];
@@ -5627,6 +5674,7 @@ export type Database = {
           id?: string;
           is_default?: boolean;
           label: string;
+          meta_app_id?: string | null;
           phone_number_id: string;
           provider?: string;
           purpose: Database['public']['Enums']['wa_line'];
@@ -5652,6 +5700,7 @@ export type Database = {
           id?: string;
           is_default?: boolean;
           label?: string;
+          meta_app_id?: string | null;
           phone_number_id?: string;
           provider?: string;
           purpose?: Database['public']['Enums']['wa_line'];
@@ -5659,7 +5708,15 @@ export type Database = {
           updated_by?: string | null;
           waba_id?: string | null;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: 'wa_numbers_meta_app_id_fkey';
+            columns: ['meta_app_id'];
+            isOneToOne: false;
+            referencedRelation: 'wa_meta_apps';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       wa_template_line_syncs: {
         Row: {
@@ -6259,6 +6316,26 @@ export type Database = {
       trial_ahead: { Args: { p_students: string[] }; Returns: boolean };
       trial_date_replay: { Args: { p_request: string; p_student: string }; Returns: Json };
       trial_date_result: { Args: { p_lesson: string }; Returns: Json };
+      wa_meta_app_delete: { Args: { p_id: string }; Returns: boolean };
+      wa_meta_app_secret_clear: { Args: { p_id: string; p_name: string }; Returns: boolean };
+      wa_meta_app_secret_name_ok: { Args: { p_name: string }; Returns: boolean };
+      wa_meta_app_secret_read: {
+        Args: { p_ids: string[] };
+        Returns: { meta_app_id: string; name: string; value: string }[];
+      };
+      wa_meta_app_secret_set: {
+        Args: { p_id: string; p_name: string; p_value: string };
+        Returns: undefined;
+      };
+      wa_meta_app_secret_status: {
+        Args: Record<PropertyKey, never>;
+        Returns: { meta_app_id: string; name: string; updated_at: string }[];
+      };
+      wa_meta_app_secret_vault_name: { Args: { p_id: string; p_name: string }; Returns: string };
+      wa_number_access_tokens: {
+        Args: { p_ids: string[] | null };
+        Returns: { number_id: string; value: string }[];
+      };
       wa_number_delete: { Args: { p_id: string }; Returns: boolean };
       wa_number_make_default: { Args: { p_id: string; p_actor: string | null }; Returns: boolean };
       wa_number_secret_clear: { Args: { p_id: string; p_name: string }; Returns: boolean };

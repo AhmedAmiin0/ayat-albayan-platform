@@ -55,8 +55,13 @@ export function outbound(over: Partial<OutboundRow> = {}): OutboundRow {
     delivered_at: null,
     read_at: null,
     attempts: 1,
+    expires_at: null,
     guardians: { name: 'أم سهيلة' },
     leads: null,
+    line: null,
+    created_by: null,
+    sent_by_teacher_id: null,
+    interactive_payload: null,
     ...over,
   };
 }

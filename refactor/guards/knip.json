@@ -29,7 +29,6 @@
   "apps/api/src/modules/messaging/reminders/reminders.job.ts types ReminderSummary",
   "apps/api/src/modules/messaging/webhook/parse/webhook.parse.ts types ParseOptions",
   "apps/api/src/modules/messaging/webhook/parse/webhook.signature.ts types SignedRequest",
-  "apps/api/src/modules/messaging/webhook/shared/webhook.repo.ts types StatusMove",
   "apps/api/src/modules/messaging/webhook/shared/webhook.settings.ts types WebhookSettingsValues",
   "apps/api/src/modules/messaging/whatsapp/messages/inbound-media/inbound-media.service.ts exports CRM_NO_MEDIA",
   "apps/api/src/modules/messaging/whatsapp/messages/inbound-media/inbound-media.service.ts exports MEDIA_FETCH_DAYS",

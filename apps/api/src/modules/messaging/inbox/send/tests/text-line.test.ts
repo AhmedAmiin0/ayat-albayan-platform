@@ -5,7 +5,7 @@ import type { ThreadWindow } from '@/modules/messaging/inbox/send/send-number';
 import { NUMBERS } from '@/modules/messaging/inbox/send/send-number.fakes';
 import { textLine } from '@/modules/messaging/inbox/send/text-line';
 
-// After the 24 h window a staff text on a Kapso chat line is queued marked
+// After the 24 h window a staff text on a Graph chat line (meta or kapso) is queued marked
 // awaiting_reply (the sender sends the reopen template first). Fakes only: no Kapso, no WhatsApp.
 
 const NOW = new Date('2026-10-31T10:00:00Z');
@@ -39,9 +39,10 @@ afterEach(() => {
 });
 
 describe('textLine', () => {
-  it('kapso chat line, every window closed: the chat line, marked to wait for the reopen template', async () => {
-    chatOn('kapso');
-    expect(await textLine(closed, at)).toEqual({ line: 'chat', error_code: 'awaiting_reply' });
+  it.each(['kapso', 'meta'] as const)('%s chat line, every window closed: held on chat', async (p) => {
+    chatOn(p);
+    const want = { line: 'chat', error_code: 'awaiting_reply' };
+    expect(await textLine(closed, at)).toEqual(want);
   });
 
   it('an open window: the usual line, never marked (a plain send)', async () => {
@@ -49,8 +50,8 @@ describe('textLine', () => {
     expect(await textLine(openChat, at)).toEqual({ line: 'chat' });
   });
 
-  it.each(['meta', 'crm'] as const)('a %s chat line keeps 409 session_closed', async (p) => {
-    chatOn(p);
+  it('a crm chat line keeps 409 session_closed', async () => {
+    chatOn('crm');
     const e = await textLine(closed, at).catch((x: unknown) => x);
     expect([status(e), code(e)]).toEqual([409, 'session_closed']);
   });
@@ -61,9 +62,12 @@ describe('textLine', () => {
     expect([status(e), code(e)]).toEqual([409, 'session_closed']);
   });
 
-  it('module mode: the default chat number is stamped, as the claim would', async () => {
-    chatOn('kapso');
+  it.each(['kapso', 'meta'] as const)('module mode, %s: the default chat number', async (p) => {
+    chatOn(p);
+    // A meta chat number has its own token in module mode (no borrowing from the other line).
+    vi.stubEnv('WA_CHAT_ACCESS_TOKEN', 'chat-token-fake');
     setNumbersOverlay({ values: {}, numberIds: { chat: 'num-chat' }, numbers: NUMBERS });
-    expect(await textLine(closed, at)).toEqual({ line: 'chat', number_id: 'num-chat', error_code: 'awaiting_reply' });
+    const want = { line: 'chat', number_id: 'num-chat', error_code: 'awaiting_reply' };
+    expect(await textLine(closed, at)).toEqual(want);
   });
 });

@@ -22,10 +22,20 @@ interface CrmClientOpts {
   allowed?: readonly string[] | null;
 }
 
-const DEFAULT_TIMEOUT_MS = 15_000;
+/** Every CRM call but the send. */
+const CALL_TIMEOUT_MS = 15_000;
+/**
+ * POST /messages: the CRM completes a send after the request was aborted (stalls near 35 s), so
+ * a shorter deadline turns a sent message into a false `uncertain` failure. A report_ready's two
+ * POSTs (90 s) plus signing its PDF link stay under the sender's CLAIM_LEASE_MS (2 min).
+ */
+const SEND_TIMEOUT_MS = 45_000;
 
 /** The runtime fetch for CRM calls: this file's one global use (H-1). */
 export const crmFetch: FetchLike = fetch;
+
+const connOf = (env: CrmLineEnv, opts: CrmClientOpts): CrmConn =>
+  ({ env, fetch: opts.fetch ?? crmFetch, timeoutMs: opts.timeoutMs ?? CALL_TIMEOUT_MS });
 
 /** POST /messages answers 201 {data:{message_id, whatsapp_message_id, …}}; only the wamid is kept. */
 const sentSchema = z.object({ whatsapp_message_id: z.string().min(1) });
@@ -53,12 +63,12 @@ const sentAs = (e: unknown, body: CrmBody): unknown => {
 export class CrmWhatsappClient implements WhatsappClient {
   private readonly conn: CrmConn | null;
   private readonly allowed: readonly string[] | null;
+  private readonly sendTimeoutMs: number;
 
   constructor(env: CrmLineEnv | null, opts: CrmClientOpts = {}) {
-    this.conn = env
-      ? { env, fetch: opts.fetch ?? crmFetch, timeoutMs: opts.timeoutMs ?? DEFAULT_TIMEOUT_MS }
-      : null;
+    this.conn = env && connOf(env, opts);
     this.allowed = opts.allowed ?? null;
+    this.sendTimeoutMs = opts.timeoutMs ?? SEND_TIMEOUT_MS;
   }
 
   configured(): boolean {
@@ -121,7 +131,7 @@ export class CrmWhatsappClient implements WhatsappClient {
   }
 
   private async send(to: string, build: () => CrmBody): Promise<WaSent> {
-    const c = this.connection();
+    const c = { ...this.connection(), timeoutMs: this.sendTimeoutMs };
     if (!recipientAllowed(this.allowed, to)) throw new WaError('recipient not allowed', { code: WA_ERROR.recipientNotAllowed, status: 0 });
     const body = build();
     const data = await crmJson(c, { path: 'messages', method: 'POST', body }).catch((e: unknown) => {

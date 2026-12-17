@@ -2,13 +2,12 @@ import {
   CUSTOM_COUNT_MAX,
   CUSTOM_COUNT_MIN,
   DISCOUNTS,
-  PRICING_DURATIONS,
   SITE_COUNTRIES,
 } from '@ab/money';
 import type { ReactNode } from 'react';
 import { t, FilterPills, type FilterPill, Section } from '@ab/mobile-kit';
-import { Note } from '@/core/ui/feedback/Note';
 import { DiscountField } from '@/finance/pricing/DiscountField';
+import { DurationPills, planPatch } from '@/finance';
 import type { PlanChoice } from '@/finance/pricing/selection';
 import { Stepper } from '@/finance/pricing/Stepper';
 import type { SubscribeForm } from './subscribe-form';
@@ -20,10 +19,6 @@ const COUNTRIES: readonly FilterPill<SubscribeForm['country']>[] = [
   { value: 'guardian', label: s.guardianCountry },
   ...SITE_COUNTRIES.map((c) => ({ value: c, label: p.countries[c] })),
 ];
-const DURATIONS = PRICING_DURATIONS.map((d) => {
-  const value = `${d}` as const;
-  return { value, label: p.durations[value] };
-});
 const BY_SIZE = ['weekly', 'starter', 'standard', 'premium', 'monthly', 'bulk'] as const;
 const PLANS: readonly FilterPill<PlanChoice>[] = [
   ...BY_SIZE.map((id) => ({ value: id, label: p.packages[id].sessions })),
@@ -60,7 +55,7 @@ export function PricingInputs(props: PricingInputsProps) {
         <FilterPills
           items={PLANS}
           value={form.plan}
-          onChange={(plan) => onChange({ plan })}
+          onChange={(plan) => onChange(planPatch(plan, form.duration))}
           accessibilityLabel={s.package}
           role="radiogroup"
         />
@@ -74,19 +69,12 @@ export function PricingInputs(props: PricingInputsProps) {
           />
         ) : null}
       </Section>
-      <Section title={s.duration}>
-        {form.plan === 'weekly' ? (
-          <Note>{p.fixedDuration}</Note>
-        ) : (
-          <FilterPills
-            items={DURATIONS}
-            value={form.duration}
-            onChange={(duration) => onChange({ duration })}
-            accessibilityLabel={s.duration}
-            role="radiogroup"
-          />
-        )}
-      </Section>
+      <DurationPills
+        title={s.duration}
+        plan={form.plan}
+        value={form.duration}
+        onChange={(duration) => onChange({ duration })}
+      />
       <Section title={s.discount}>
         <FilterPills
           items={DISCOUNT_PILLS}

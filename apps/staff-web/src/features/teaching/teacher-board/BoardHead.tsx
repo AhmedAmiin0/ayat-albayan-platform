@@ -17,7 +17,7 @@ export function BoardHead({ segment, counts, onSegment, search }: BoardHeadProps
     count: counts[value],
   }));
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2">
+    <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
       <SegmentedControl
         label={t.teacherBoard.kinds}
         options={options}

@@ -33,7 +33,7 @@ describe('settingsUpdateSchema (generated from the registry)', () => {
 
   it('the academy WhatsApp must be E.164', () => {
     expect(ok({ academyWhatsappE164: '+201001234567' })).toBe(true);
-    expect(ok({ academyWhatsappE164: '0566101447' })).toBe(false);
+    expect(ok({ academyWhatsappE164: '0536900446' })).toBe(false);
     expect(ok({ academyWhatsappE164: '+0123' })).toBe(false);
   });
 

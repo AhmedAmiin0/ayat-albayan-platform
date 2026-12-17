@@ -52,6 +52,31 @@ describe('shownNumbers', () => {
     expect(ids).toEqual(['n-high', 'n-def', 'n-low', 'n-chat']);
   });
 
+  it('drops a disabled number and a non-default evolution number of the role', () => {
+    const off = numberView({ id: 'n-off', purpose: 'notifications', enabled: false });
+    const evo = numberView({ id: 'n-evo', purpose: 'notifications', provider: 'evolution' });
+    const ids = shownNumbers(tpl(), [...ALL, off, { ...evo, is_default: false }]).map((n) => n.id);
+    expect(ids).toEqual(['n-def', 'n-low', 'n-high']);
+  });
+
+  it('keeps such a number when it is the template’s own or has a synced row', () => {
+    const off = numberView({ id: 'n-off', purpose: 'notifications', enabled: false });
+    const evo = numberView({
+      id: 'n-evo',
+      purpose: 'notifications',
+      provider: 'evolution',
+      is_default: false,
+    });
+    const shown = (t: Tpl) => shownNumbers(t, [DEF, off, evo]).map((n) => n.id);
+    expect(shown(tpl({ number_id: 'n-off' }))).toEqual(['n-off', 'n-def']);
+    expect(shown(tpl({ numbers: [row('n-evo', 'approved')] }))).toEqual(['n-def', 'n-evo']);
+  });
+
+  it('keeps the role’s default evolution number', () => {
+    const evo = numberView({ id: 'n-evo', purpose: 'chat', provider: 'evolution', is_default: true });
+    expect(shownNumbers(tpl({ line: 'chat' }), [evo]).map((n) => n.id)).toEqual(['n-evo']);
+  });
+
   it('works on an older API without numbers[]', () => {
     expect(shownNumbers({ line: 'chat', status: 'approved' }, ALL).map((n) => n.id)).toEqual([
       'n-chat',

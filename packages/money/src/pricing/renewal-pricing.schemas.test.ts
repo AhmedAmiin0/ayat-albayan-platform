@@ -17,7 +17,15 @@ describe('renewalPricingSchema', () => {
   it('refuses a tier, duration or country the calculator does not offer', () => {
     expect(accepts({ ...DEFAULT_RENEWAL_PRICING, pkg: 'gold' })).toBe(false);
     expect(accepts({ ...DEFAULT_RENEWAL_PRICING, duration: 50 })).toBe(false);
+    expect(accepts({ ...DEFAULT_RENEWAL_PRICING, duration: 90 })).toBe(false);
+    expect(accepts({ ...DEFAULT_RENEWAL_PRICING, pkg: 'custom', duration: 90 })).toBe(false);
     expect(accepts({ ...DEFAULT_RENEWAL_PRICING, country: 'EG' })).toBe(false);
+  });
+
+  it('accepts weekly at every length it is sold at, 90 included', () => {
+    for (const duration of [30, 45, 60, 90]) {
+      expect(accepts({ ...DEFAULT_RENEWAL_PRICING, pkg: 'weekly', duration })).toBe(true);
+    }
   });
 
   it('refuses a lesson count or a discount outside the calculator range', () => {

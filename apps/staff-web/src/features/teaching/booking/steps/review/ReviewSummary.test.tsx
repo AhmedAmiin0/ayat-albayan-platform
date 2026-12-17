@@ -1,7 +1,7 @@
 import { counted } from '@ab/core';
 import type { BookingTeacherOption } from '@ab/schedule';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { emptyDraft, type BookingDraft } from '@/features/teaching/booking/draft/draft';
@@ -66,5 +66,17 @@ describe('ReviewSummary: each day with its time (owner 2026-10-18)', () => {
     expect(
       screen.getByText(new RegExp(counted(t.booking.courseEnds, 8).split('{date}')[0] ?? '')),
     ).toBeTruthy();
+  });
+});
+
+describe('ReviewSummary: the price of a group lesson of two families (R-PAY-03)', () => {
+  it('quotes the first family for its own children, not the other family’s', async () => {
+    const reem = { id: 's2', name: 'ريم', code: null };
+    const guests = [{ id: reem.id, guardianName: 'أم ريم', guardianPhone: '+201001234567' }];
+    mockApi.clear('read');
+    renderSummary({ students: [{ id: 's1', name: 'سهيلة', code: null }, reem], guests });
+    const quotes = () => mockApi.reads().filter((r) => r.path.startsWith('/pricing/quote'));
+    await waitFor(() => expect(quotes()).toHaveLength(1));
+    expect(quotes()[0]?.path).toContain('students=1&');
   });
 });

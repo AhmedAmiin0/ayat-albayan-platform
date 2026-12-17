@@ -83,8 +83,6 @@ export function pageFacts(over: Partial<PageFacts> = {}): PageFacts {
       id: 't1',
       display_name_ar: 'أبرار',
       profile_id: 'teacher-profile',
-      phone_e164: '+15550000002',
-      status: 'active',
     },
     packageN: 2,
     packages: [{ id: 'p1', lessonsTotal: 8, startsOn: '2026-10-01', createdAt: '2026-10-01T08:00:00Z' }],

@@ -8,6 +8,7 @@ import { StorageService } from '@/common/storage/storage.service';
 import { InboundMediaRepo, type MediaMessage } from '@/modules/messaging/whatsapp/messages/inbound-media/inbound-media.repo';
 import { WHATSAPP_CLIENT, WHATSAPP_LINES } from '@/modules/messaging/whatsapp/whatsapp.types';
 import { ADMIN, TEACHER } from '@/modules/messaging/inbox/test-app';
+import { refOf, teacherNumber, withTeacherRefs } from '@/modules/messaging/inbox/teacher-ref.fakes';
 
 const PHONE = '+966552147730';
 const URL_PHONE = encodeURIComponent(PHONE);
@@ -42,7 +43,8 @@ describe('thread media routes (R-MSG-06): admin only', () => {
     app.inject({ method: 'GET', url, headers: { authorization: `Bearer ${token}` } });
 
   beforeAll(async () => {
-    const mod = await Test.createTestingModule({ imports: [messagingRoot(InboxModule)] })
+    const root = Test.createTestingModule({ imports: [messagingRoot(InboxModule)] });
+    const mod = await withTeacherRefs(root, teacherNumber())
       .overrideProvider(PERMISSION_RESOLVER)
       .useValue(systemResolver)
       .overrideProvider(TOKEN_VERIFIER)
@@ -90,8 +92,8 @@ describe('thread media routes (R-MSG-06): admin only', () => {
   });
 
   it('a teacher gets 403 on both routes, and nothing is read', async () => {
-    expect((await call(`/threads/${URL_PHONE}/media`, 'teacher')).statusCode).toBe(403);
-    expect((await call(`/threads/${URL_PHONE}/media/${M1}`, 'teacher')).statusCode).toBe(403);
+    expect((await call(`/threads/${refOf(PHONE)}/media`, 'teacher')).statusCode).toBe(403);
+    expect((await call(`/threads/${refOf(PHONE)}/media/${M1}`, 'teacher')).statusCode).toBe(403);
     expect(queries.receipts).not.toHaveBeenCalled();
     expect(queries.message).not.toHaveBeenCalled();
   });

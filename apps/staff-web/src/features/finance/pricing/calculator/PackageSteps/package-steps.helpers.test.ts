@@ -1,15 +1,22 @@
-import { DEFAULT_DURATION, PRICING_DURATIONS } from '@ab/money';
 import { describe, expect, it } from 'vitest';
-import { durationOf, PACKAGE_OPTIONS } from './package-steps.helpers';
+import { durationOptions, packagePatch, PACKAGE_OPTIONS } from './package-steps.helpers';
 
-describe('durationOf', () => {
-  it('reads each offered duration back from its option value', () => {
-    for (const d of PRICING_DURATIONS) expect(durationOf(String(d))).toBe(d);
+describe('durationOptions', () => {
+  it('weekly offers 90 minutes too; the rest offer 30, 45 and 60', () => {
+    expect(durationOptions('weekly').map((o) => o.value)).toEqual(['30', '45', '60', '90']);
+    expect(durationOptions('premium').map((o) => o.value)).toEqual(['30', '45', '60']);
+    expect(durationOptions('custom').map((o) => o.value)).toEqual(['30', '45', '60']);
+  });
+});
+
+describe('packagePatch', () => {
+  it('picking weekly opens on 90 minutes', () => {
+    expect(packagePatch('weekly', 45)).toEqual({ pkg: 'weekly', duration: 90 });
   });
 
-  it('falls back to the default duration for a value that is not offered', () => {
-    expect(durationOf('7')).toBe(DEFAULT_DURATION);
-    expect(durationOf('')).toBe(DEFAULT_DURATION);
+  it('leaving weekly at 90 falls back to 45; any other length is kept', () => {
+    expect(packagePatch('standard', 90)).toEqual({ pkg: 'standard', duration: 45 });
+    expect(packagePatch('custom', 30)).toEqual({ pkg: 'custom', duration: 30 });
   });
 });
 

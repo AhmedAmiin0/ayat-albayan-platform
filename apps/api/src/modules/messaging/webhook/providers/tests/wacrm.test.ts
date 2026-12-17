@@ -15,6 +15,15 @@ describe('parseWacrm', () => {
     });
   });
 
+  it('a failed status carries Meta’s error code and title when the CRM passes them on', () => {
+    const error = { error_code: 131000, error_title: 'Something went wrong' };
+    const data = { whatsapp_message_id: 'wamid.1', status: 'failed', ...error };
+    expect(parseWacrm(env('message.status_updated', data), NOW)).toMatchObject({
+      kind: 'status',
+      status: { status: 'failed', errorCode: '131000', errorText: 'Something went wrong' },
+    });
+  });
+
   it('message.received → the CRM ids, content type and text, at occurred_at', () => {
     const data = { conversation_id: 'cv-1', contact_id: 'ct-1', whatsapp_message_id: 'wamid.in', content_type: 'image', text: 'تم' };
     expect(parseWacrm(env('message.received', data), NOW)).toEqual({

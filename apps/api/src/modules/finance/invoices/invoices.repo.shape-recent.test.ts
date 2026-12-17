@@ -7,7 +7,7 @@ const on = (calls: Call[], table: string) => (method: string) =>
   calls.filter((c) => c.table === table && c.method === method).map((c) => c.args);
 
 const SELECT =
-  'id, rule_id, kind, storage_path, mime, size_bytes, source, created_at, rule:schedule_rules(schedule_rule_students(student:students(id, name, code)))';
+  'id, rule_id, kind, guardian_id, storage_path, mime, size_bytes, source, created_at, rule:schedule_rules(schedule_rule_students(student:students(id, name, code, guardian_id)), invoices(guardian_id))';
 const page = { page: 3, pageSize: 5 };
 
 describe('InvoicesRepo.recent shape', () => {

@@ -1,4 +1,4 @@
-export { TeacherCodeSignIn, useStaffCodes } from './code';
+export { StaffLogin } from './StaffLogin';
 export { AccountSetupScreen, useNeedsSetup } from './setup';
 export {
   allowedRows,

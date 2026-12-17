@@ -94,6 +94,13 @@ describe('ReportPdfSource — one report and everything around it', () => {
     expect((await new ReportPdfSource(fakeDb(tables(lesson(null))).db).load('r1', EPOCH))?.lesson.trial).toBe(false);
   });
 
+  it('reads the report\'s files with it, for the PDF\'s links', async () => {
+    const { db, calls } = fakeDb(tables({}));
+    await new ReportPdfSource(db).load('r1', EPOCH);
+    const select = calls.find((c) => c.table === 'lesson_reports' && c.method === 'select');
+    expect(select?.args[0]).toContain('attachments:report_attachments(id, mime, size, created_at)');
+  });
+
   it('a deleted report → null; a missing student or a read error → throws', async () => {
     await expect(new ReportPdfSource(fakeDb(tables({ lesson_reports: [{ data: null }] })).db).load('r1', EPOCH)).resolves.toBeNull();
     await expect(new ReportPdfSource(fakeDb(tables({ students: [{ data: null }] })).db).load('r1', EPOCH)).rejects.toThrow(

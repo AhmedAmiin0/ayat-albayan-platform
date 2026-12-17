@@ -65,7 +65,7 @@ export async function seedPackageStudent(input: {
   const family = await seedFamily(input.guardian, [input.student]);
   const studentId = family.studentIds[0];
   if (!studentId) throw new Error('student not written');
-  const offer = { ...quote({ tier: 'weekly', duration: 45, country: 'SA', students: 1, discount: 0 }), fx: null };
+  const offer = { ...quote({ tier: 'weekly', duration: 90, country: 'SA', students: 1, discount: 0 }), fx: null };
   const now = new Date();
   const today = startedToday(now);
   const past = new Date(dayStart('Asia/Riyadh', now).getTime() - 3 * DAY + 10 * 60 * MINUTE);

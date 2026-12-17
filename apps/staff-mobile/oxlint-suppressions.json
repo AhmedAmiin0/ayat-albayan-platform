@@ -368,7 +368,7 @@
       "count": 3
     },
     "typescript/dot-notation": {
-      "count": 12
+      "count": 10
     }
   },
   "src/booking/shared/booking-mode.tsx": {
@@ -453,9 +453,6 @@
       "count": 1
     },
     "stylistic/max-len": {
-      "count": 1
-    },
-    "ab/no-shape-checks": {
       "count": 1
     }
   },
@@ -1653,9 +1650,6 @@
     }
   },
   "src/inbox/messages/components/MessageList/MessageList.tsx": {
-    "react/purity": {
-      "count": 1
-    },
     "max-lines-per-function": {
       "count": 1
     },
@@ -2171,9 +2165,6 @@
     },
     "no-nested-ternary": {
       "count": 2
-    },
-    "typescript/no-useless-default-assignment": {
-      "count": 1
     },
     "typescript/no-unnecessary-condition": {
       "count": 2
@@ -3110,14 +3101,6 @@
   "src/ops/notif-rules/testing/rules-fixtures.ts": {
     "stylistic/max-len": {
       "count": 2
-    }
-  },
-  "src/ops/numbers/NumbersList.test.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    },
-    "typescript/no-floating-promises": {
-      "count": 1
     }
   },
   "src/ops/numbers/NumbersList.tsx": {

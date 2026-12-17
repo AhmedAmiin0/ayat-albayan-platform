@@ -6,13 +6,14 @@ import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import { Button, buttonVariants, NuqtaGlyph, t, useClock, useViewerTz } from '@ab/web-kit';
 import { RecordPaymentDialog } from '@/features/finance/payments/record/RecordPaymentDialog';
-import { CreateSubscriptionDialog } from '@/features/finance/subscriptions/create/CreateSubscriptionDialog';
 import { invoicesQuery } from '@/features/teaching/booking/invoice/api.invoice';
 import type { BookingKind } from '@/features/teaching/booking/draft/contract';
 import type { StudentLabel as PickedStudent } from '@ab/shared';
 import { InvoiceButton } from '@/features/teaching/booking/invoice/InvoiceDialog';
 import { useBookingMode, useChatReturn } from '@/features/teaching/booking/mode';
 import { pickedText } from '@/features/teaching/booking/steps/slots/SlotStep';
+import { SubscribeOffers } from '@/features/teaching/booking/steps/review/SubscribeOffers';
+import { bookedReceipts } from './booked';
 
 export interface BookedPanelProps {
   result: BookingResult;
@@ -21,8 +22,8 @@ export interface BookedPanelProps {
   tz: string;
   /** The booking type: a subscription or makeup shows its invoice; a makeup never offers a subscription. */
   kind?: BookingKind;
-  /** A regular package offers subscribing this student (R-SUB-01). */
-  subscribeFor?: PickedStudent | null;
+  /** A regular package offers subscribing each booked student (R-SUB-01). */
+  subscribeFor?: readonly PickedStudent[];
   /** Booked from a lead: returning opens their WhatsApp thread. */
   chatPhone?: string | null;
 }
@@ -45,21 +46,29 @@ export function BookedPanel({
   teacherId,
   tz,
   kind,
-  subscribeFor,
+  subscribeFor = [],
   chatPhone,
 }: BookedPanelProps) {
   const clock = { ...useClock(), tz: useViewerTz() };
   const sales = useBookingMode() === 'sales';
   const backToChat = useChatReturn();
-  const [dialog, setDialog] = useState(false);
-  const [subscribed, setSubscribed] = useState(false);
+  const [subscribed, setSubscribed] = useState<readonly PickedStudent[]>([]);
   const [paying, setPaying] = useState(false);
   const [paid, setPaid] = useState(false);
   const { first, week } = firstLesson(result, clock.tz);
-  const offer = !!subscribeFor && !subscribed;
+  const open = subscribeFor.filter((s) => !subscribed.some((x) => x.id === s.id));
+  const offer = open.length > 0;
+  // The payment is recorded for the first student subscribed, from their family's invoice.
+  const payer = subscribed[0];
   // The assistant never has an invoice (her course follows the subscription she made).
-  const invoices = useQuery({ ...invoicesQuery({ ruleId: result.rule_id }), enabled: !sales && !!kind && kind !== 'trial' });
-  const invoice = invoices.data?.[0];
+  const invoices = useQuery({
+    ...invoicesQuery({ ruleId: result.rule_id }),
+    enabled: !sales && !!kind && kind !== 'trial',
+  });
+  const { shown: invoice, payerInvoice } = bookedReceipts(invoices.data ?? [], {
+    payer,
+    firstId: result.invoice_id,
+  });
   return (
     <section aria-labelledby="booked-title" className="grid justify-items-start gap-3 py-2">
       <div role="status">
@@ -67,17 +76,23 @@ export function BookedPanel({
           <NuqtaGlyph shape="fill" className="text-ok" />
           <span>{kind === 'makeup' ? t.booking.makeup.booked : t.booking.booked}</span>
         </h2>
-        {subscribed && <p className="mt-1 font-semibold text-ok">{t.subscriptions.saved}</p>}
+        {payer && <p className="mt-1 font-semibold text-ok">{t.subscriptions.saved}</p>}
       </div>
-      {first && <p>{t.booking.firstLesson.replace('{when}', pickedText(first.starts_at, tz, clock))}</p>}
-      <p className="text-sm text-ink-2 tabular-nums">{counted(t.schedule.lessonCount, result.lessons.length)}</p>
-      {result.message_ids.length > 0 && <p className="text-sm text-ink-2">{t.booking.confirmationNote}</p>}
+      {first && (
+        <p>{t.booking.firstLesson.replace('{when}', pickedText(first.starts_at, tz, clock))}</p>
+      )}
+      <p className="text-sm text-ink-2 tabular-nums">
+        {counted(t.schedule.lessonCount, result.lessons.length)}
+      </p>
+      {result.message_ids.length > 0 && (
+        <p className="text-sm text-ink-2">{t.booking.confirmationNote}</p>
+      )}
       <div className="flex flex-wrap gap-2">
-        {offer && (
-          <Button type="button" onClick={() => setDialog(true)}>
-            {t.inbox.subscription.make}
-          </Button>
-        )}
+        <SubscribeOffers
+          targets={open}
+          named={subscribeFor.length > 1}
+          onSubscribed={(s) => setSubscribed((all) => [...all, s])}
+        />
         {sales ? (
           <Link to="/sales/students" search={{ view: 'mine' }} className={buttonVariants()}>
             {t.assistantPortal.register.openMyStudents}
@@ -92,7 +107,7 @@ export function BookedPanel({
           </Link>
         )}
         {invoice && <InvoiceButton invoice={invoice} />}
-        {kind === 'package' && subscribed && invoice && subscribeFor && !paid && (
+        {kind === 'package' && payer && payerInvoice && !paid && (
           <Button type="button" variant="secondary" onClick={() => setPaying(true)}>
             {t.finance.recordFromInvoice}
           </Button>
@@ -103,30 +118,24 @@ export function BookedPanel({
           </Button>
         )}
         {chatPhone && !backToChat && (
-          <Link to={sales ? '/sales/inbox' : '/admin/inbox'} search={{ phone: chatPhone, page: 1 }} className={buttonVariants({ variant: 'ghost' })}>
+          <Link
+            to={sales ? '/sales/inbox' : '/admin/inbox'}
+            search={{ phone: chatPhone, page: 1 }}
+            className={buttonVariants({ variant: 'ghost' })}
+          >
             {t.inbox.subscription.backToChat}
           </Link>
         )}
       </div>
-      {paying && invoice && subscribeFor && (
+      {paying && payerInvoice && payer && (
         <RecordPaymentDialog
-          invoiceId={invoice.id}
-          student={subscribeFor}
+          invoiceId={payerInvoice.id}
+          student={payer}
           onClose={() => setPaying(false)}
           onSaved={() => (setPaying(false), setPaid(true))}
         />
       )}
       {paid && <p className="font-semibold text-ok">{t.payments.saved}</p>}
-      {dialog && subscribeFor && (
-        <CreateSubscriptionDialog
-          student={subscribeFor}
-          onClose={() => setDialog(false)}
-          onSaved={() => {
-            setDialog(false);
-            setSubscribed(true);
-          }}
-        />
-      )}
     </section>
   );
 }

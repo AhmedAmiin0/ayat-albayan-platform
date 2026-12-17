@@ -2,13 +2,15 @@ import type { Attendance, Grade, Program } from '@ab/catalog';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { packageNOf, slotPackagesOf } from './file-name';
+import type { PdfAttachmentRow } from './render/pdf-files.types';
 import type { SlotPackage } from './render/pdf-model';
 import { loadFamilyExtras, type FamilyExtras } from './v2/family-source';
 
 const REPORT_COLUMNS =
   'id, lesson_id, student_id, teacher_id, attendance, program, recited, new_memorization, revision, theory, ' +
   'grade_recitation, grade_memorization, grade_revision, grade_tajweed, grade_engagement, ' +
-  'grade_commitment, grade_overall, notes, homework, next_plan, version, form_version, content, submitted_at, sent_at, public_id';
+  'grade_commitment, grade_overall, notes, homework, next_plan, version, form_version, content, submitted_at, sent_at, public_id, ' +
+  'attachments:report_attachments(id, mime, size, created_at)';
 
 export interface ReportRow {
   id: string;
@@ -40,6 +42,8 @@ export interface ReportRow {
   sent_at: string | null;
   /** The live page's opaque id (/report/<public_id>), the link templates' button. */
   public_id: string;
+  /** The teacher's files, linked from the PDF; absent in fixtures that predate them. */
+  attachments?: PdfAttachmentRow[];
 }
 
 /** Everything one report PDF and its message need, read with the service role. */

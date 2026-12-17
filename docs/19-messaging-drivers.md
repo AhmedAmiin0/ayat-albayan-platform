@@ -65,7 +65,7 @@ web chat records no voice notes.
 
 Owner: «try to send a request to the chat on message if last conversation was older than 24 hour», then «dont use templates just reopen the conversation with kapso on submit if the last message was older 24h».
 
-- **Kapso chat line only.** When no window is open and the chat line runs on kapso (legacy `WA_CHAT_PROVIDER`, or the default chat number in module mode), `POST /threads/:phone/text` no longer answers 409: `textLine` (`inbox/send/text-line.ts`) queues the text from the chat line (module mode stamps its default number). meta and crm chat lines, and a number that never wrote (no thread), keep the 409 `session_closed`. Since 2026-11-01 every staff send is tried the same way (below); teacher mode (`scope`) and reactions keep `sendLine` and its 409, with no Kapso call.
+- **Kapso chat line only.** When no window is open and the chat line runs on kapso (legacy `WA_CHAT_PROVIDER`, or the default chat number in module mode), `POST /threads/:phone/text` no longer answers 409: `textLine` (`inbox/send/text-line.ts`) queues the text from the chat line (module mode stamps its default number). meta and crm chat lines, and a number that never wrote (no thread), keep the 409 `session_closed`. Since 2026-11-01 every staff send is tried the same way (below); reactions keep `sendLine` and its 409, with no Kapso call; teacher mode is held like staff since docs/71 Part 2 («Teacher chat modes» below).
 - **Kapso's record first.** Before the enqueue, `KapsoReopener` (the same one as «إعادة فتح المحادثة») lists the phone's Kapso conversations on that phone_number_id (`GET /platform/v1/whatsapp/conversations?phone_number=…&phone_number_id=…`, `X-API-Key`), takes the newest and PATCHes `{ whatsapp_conversation: { status: 'active' } }` only when that newest one is `ended` (already active: no PATCH, so a second reopen never wakes an older thread). Bounded to 5 s and never thrown: a failure is logged with the phone's last 4 digits only, and the text is still queued.
 - **Meta's rule still applies.** The PATCH changes Kapso's own inbox record only; it does not open WhatsApp's 24 h window. WhatsApp decides: a refused text fails at once with 131047 («مضى أكثر من 24 ساعة على آخر رسالة منه»), which is final (no retry, no «حاول مرة أخرى»). The row shows its failed text only: no template action under it (web bubble, mobile FailedSheet).
 - **The gates are unchanged:** `messaging_enabled`, `WA_ALLOWED_RECIPIENTS`, the rate limits and the dedup key (`admin:<phone>:<request id>` / `sales:<id>:<phone>:<request id>`).
@@ -73,7 +73,7 @@ Owner: «try to send a request to the chat on message if last conversation was o
 
 **Every staff send follows the text rule (owner 2026-11-01).** Owner: «also dont check do the same as the messages for the 24 h validation call kapso».
 
-- **Server.** One helper, `chatLine` (`inbox/send/text-line.ts`): `textLine` for staff, `sendLine` in teacher mode. It picks the line of a text, a reply («رد»), a forward (text or file), a file or receipt (`ThreadFileSender`: the upload URL picks the line without the Kapso call, the send reopens), a sticker (`StickersService` then `ForwardFiles.send`) and a GIF (`GifService`). Each still queues one row through the same `Outbox` and dedup key; WhatsApp's 131047 fails that row at once, as for a text. Reactions, templates, automatic notifications (reminders, report PDFs, invitations) and the notifications line keep their own rules.
+- **Server.** One helper, `chatLine` (`inbox/send/text-line.ts`): `textLine` for staff and teachers (a teacher's from `teacher_chat_number_id` when it can send: `pinnedLine`, «Teacher chat modes» below). It picks the line of a text, a reply («رد»), a forward (text or file), a file or receipt (`ThreadFileSender`: the upload URL picks the line without the Kapso call, the send reopens), a sticker (`StickersService` then `ForwardFiles.send`) and a GIF (`GifService`). Each still queues one row through the same `Outbox` and dedup key; WhatsApp's 131047 fails that row at once, as for a text. Reactions, templates, automatic notifications (reminders, report PDFs, invitations) and the notifications line keep their own rules.
 - **Payment links.** «إرسال في المحادثة» (web `CreatedLink`, mobile `LinkCreated`) puts the link's message into the chat's box, which sends it as any text: after the window too on a Kapso chat line, its refusal (131047) on its own bubble. There is no separate 24 h check and no «send a template first» note: only where no text can go at all (a meta or crm chat line after the window, or teacher mode) is the button off, with the composer's own `inbox.sessionClosed` note.
 - **Clients.** One predicate, `staffMaySend` (`@ab/client-core`), read by the web `useMaySend` / `useTriesAfterWindow` and the mobile `sendState` / `chatMaySend`: the composer (paperclip, saved replies, «رد» strip), «عرض سعر», the forward picker's hint, «رد» on a bubble and the payment link all use it.
 
@@ -122,6 +122,28 @@ Owner: «I don't want to have this limitation of 24h» → «go build it» (the 
 - On a computer, use **WhatsApp Web** (web.whatsapp.com) linked the same way. **WhatsApp for Windows is not supported** with coexistence: do not use it for the academy number.
 - Messages sent from the app have **no 24 h window and cost nothing** on the Cloud API; they come back to the platform as echoes and show in the chat.
 
+## Teacher chat modes (docs/71 Part 2)
+
+- **Mode.** `teacher_student_chat_mode` (`app` | `whatsapp`) and `teacher_chat_number_id` are written
+  only by `PUT /admin/teacher-chat` (`modules/messaging/numbers/teacher-chat`), which also writes
+  `teacher_chats_enabled` / `teacher_student_messages_enabled` for old phone bundles in the same
+  settings write, audited as `teacher_chat`. 409 `thread_ref_secret_missing` (WhatsApp without the
+  secret), `number_not_found` (no row, or the calls number), `number_disabled`.
+- **Thread refs.** A teacher never receives a phone: `TeacherRefInterceptor`
+  (`inbox/teacher-threads/refs`) runs on every `/threads…` route for role `teacher`. It answers 503
+  `thread_ref_secret_missing` without `TEACHER_THREAD_REF_SECRET`; turns the `:phone` ref (and each
+  forward target) into the scope phone before the pipes (a raw phone, junk or a ref outside the scope
+  is 403 `not_your_thread`; an out-of-scope forward target ref is skipped per target as before); and
+  masks the answer: every E.164 value becomes its ref (`t_` + base64url HMAC-SHA256), wamids,
+  `reply_to_wa_id`, `wa_message_id` and `click_to_chat` become null, a phone-only name is «•••».
+  Staff sending a ref get 400 `invalid_phone`. A digit search finds nothing for a teacher.
+- **Sends.** A teacher's text, file, sticker, GIF and forward leave from `teacher_chat_number_id`
+  when it can send (module comms: that number and its purpose line; legacy comms: its purpose
+  line); after the window they are held behind the reopen template (`awaiting_reply`) like a staff
+  text. No chosen number, or one that cannot send: the usual pick, held the same way.
+- **Database.** Migration `20261217000200_teacher_chat_ref.sql`: teachers no longer read
+  `public.messages`, `teacher_thread_reads` or `my_thread_phones()` directly.
+
 ## Keys
 
 | Key | Kind | Group in «التكاملات» |
@@ -168,9 +190,9 @@ line stays off (`duplicate_chat_phone`, boot log `WA_CHAT_PROVIDER (crm, same as
 | markRead | no-op (the CRM owns the conversation) |
 | Template list / submit | through the CRM's `/templates` (docs/39, «Templates through the CRM» below): status only, nothing imported, never marked missing by the sync; a document header, a row the CRM knows by another name, or a rejected row with a `meta_id` is 409 `crm_managed`; a CRM without `/templates` (404) answers `crm_managed` and touches no row; a number's sync (module mode) still `crm_managed` |
 | Samples / inbound media | `WaError {unsupported:'crm'}`: inbound media 409 `crm_no_media`; `canUploadSamples()` false |
-| 401 / 403, 400 `whatsapp_not_configured` | `credential: 'crm'` (the key, or the CRM's own WhatsApp connection, is down: the line, not the message): the queue is held 15 min, uncounted, line paused, one push a day; rows read `crm_auth` («رفض نظام CRM مفتاح الواجهة…»). A 403 naming a scope («missing the 'templates:read' scope») also keeps it as `missingScope`: «مزامنة» / «إرسال إلى ميتا» read `crm_scope_missing` with that scope (docs/39) |
+| 401 / 403, 400 `whatsapp_not_configured`, 502 `meta_error` where Meta refused the CRM's own token («Authentication Error», «access token», #0 / #10 / #190 / #200: `crm-meta-auth.ts`) | `credential: 'crm'` (the key, or the CRM's own WhatsApp connection, is down: the line, not the message; incident 2026-12-16, every notification failed one by one until the token was renewed in the CRM): the queue is held 15 min, uncounted, line paused, one push a day; rows read `crm_auth` («رفض نظام CRM مفتاح الواجهة…»). A 403 naming a scope («missing the 'templates:read' scope») also keeps it as `missingScope`: «مزامنة» / «إرسال إلى ميتا» read `crm_scope_missing` with that scope (docs/39) |
 | 429 | queued until `Retry-After` (default 1 min, max 1 h), uncounted, `crm_rate_limited` (120 req/min per key); the line pauses for the rest of the pass, **no** «token refused» push |
-| 502 `meta_error`, 500 `template_malformed`, any other 4xx, a 3xx | failed at once with `crm_<code>` and the CRM's message (nothing was sent). Redirects are never followed (`redirect: 'manual'`); a body that is not the CRM's envelope is kept as `http_<status>` only |
+| any other 502 `meta_error`, 500 `template_malformed`, any other 4xx, a 3xx | failed at once with `crm_<code>` and the CRM's message (nothing was sent). Redirects are never followed (`redirect: 'manual'`); a body that is not the CRM's envelope is kept as `http_<status>` only |
 | 500 `internal`, other 5xx, a timeout (15 s, `DEFAULT_TIMEOUT_MS`, kept), a connection lost after the request left | `uncertain` (the CRM may have reached Meta before failing its own insert, or sent it after our abort: incident 2026-11-15). **No idempotency key: never resent automatically.** Staff read «لم يتأكد الإرسال بعد»; the CRM's status webhook (or the 5-minute sweep) confirms it with the read scopes `conversations:read`, `messages:read`, `contacts:read` («Confirming an uncertain send» below) |
 
 The `WA_ALLOWED_RECIPIENTS` allow-list and `messaging_enabled` gate are unchanged and run before any client.
@@ -520,7 +542,8 @@ same-origin path (`/…`, not `//` or `/\`) is followed. Tokens sent before keep
 answering links already sent; `short_links` stays; the report PDF's feedback link still uses it).
 `teacher_lesson_v3` (migration `20261106001300`, UTILITY, ar, notifications line, not_submitted until the admin
 submits it): body {{1}} teacher, {{2}} students, {{3}} codes, {{4}} time in the teacher's tz, {{5}} duration,
-{{6}} the meeting link (also in the text); URL buttons «ادخل الحلقة» `https://api.ayatalbayan.com/join/{{1}}` and
+{{6}} the meeting link (also in the text; a platform lesson names `/classroom/<id>`, then its stored
+link as «الرابط الاحتياطي», and so do the older reminder's {{2}} and the CRM line: `withBackup`); URL buttons «ادخل الحلقة» `https://api.ayatalbayan.com/join/{{1}}` and
 «تقرير الحلقة» `https://app.ayatalbayan.com/teacher-report/{{1}}` (a button only; {{1}} = the lesson id since 2026-11-14). Definition:
 `packages/shared/src/messaging/templates/teacher-lesson-v3.ts`; a send fills each URL button from
 `template_params.buttons` by URL order. Once approved, the same-day teacher reminder and the new-student alert

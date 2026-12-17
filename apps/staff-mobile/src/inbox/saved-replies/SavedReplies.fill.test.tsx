@@ -3,7 +3,7 @@ import type { SavedReply } from '@ab/shared';
 import { t } from '@ab/mobile-kit';
 import { savedProfile } from '@/test/account';
 import { createTestQueryClient, renderWithQuery } from '@/test/query';
-import { detail, inbound, thread } from '@/inbox/shared/thread-fixtures';
+import { detail, inbound, minutesAgo, thread } from '@/inbox/shared/thread-fixtures';
 import { ThreadScreen } from '@/inbox/screens/ThreadScreen';
 import { REPLIES, WELCOME } from './testing/fixtures';
 import { clearComposerDrafts } from '@/inbox/composer/draft-store';
@@ -35,7 +35,7 @@ jest.mock('expo-router', () => ({
 
 async function open() {
   const th = detail([inbound], {
-    thread: { ...thread, last_inbound_at: new Date(Date.now() - 5 * 60_000).toISOString() },
+    thread: { ...thread, last_inbound_at: minutesAgo(5) },
   });
   mockApi.onRead(async ({ path: p }) =>
     p === '/saved-replies'

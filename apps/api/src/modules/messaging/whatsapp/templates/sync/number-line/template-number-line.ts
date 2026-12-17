@@ -1,7 +1,11 @@
 import type { TemplateLineSync, TemplateNumberSyncView } from '@ab/shared';
 import { isWaLine, type WaLine } from '@ab/catalog';
 import type { OverlayNumber } from '@/common/configuration/integrations/numbers-overlay';
-import { CRM_MANAGED } from '@/modules/messaging/whatsapp/templates/catalog/template.mapper';
+import { lineProvider, loadEnv } from '@/config/env/env';
+import {
+  CRM_MANAGED, EVOLUTION_NO_TEMPLATES,
+} from '@/modules/messaging/whatsapp/templates/catalog/template.mapper';
+import type { NumberRef } from '@/modules/messaging/whatsapp/templates/catalog/types';
 import type { TemplatesRepo } from '@/modules/messaging/whatsapp/templates/catalog/templates.repo';
 import { httpError } from '@/common/http/errors';
 
@@ -11,6 +15,18 @@ import { httpError } from '@/common/http/errors';
  * A calls-only number (docs/28 §10) has no line and no templates: nothing read, nothing written.
  */
 const CALLS_NO_TEMPLATES = 'calls_no_templates';
+
+/**
+ * The line syncs from its env driver, so only a number on that driver may answer for it: a
+ * disabled one, an Evolution one (no templates) or another driver's would claim a list not its own.
+ */
+const REFUSALS: readonly (readonly [string, (ref: NumberRef, line: WaLine) => boolean])[] = [
+  ['not_configured', (ref) => !ref.enabled],
+  [EVOLUTION_NO_TEMPLATES, (ref) => ref.provider === 'evolution'],
+  ['not_line_number', (ref, line) => ref.provider !== lineProvider(loadEnv(), line)],
+];
+const refusal = (ref: NumberRef, line: WaLine): string | undefined =>
+  REFUSALS.find(([, refused]) => refused(ref, line))?.[0];
 
 export interface NumberLineDeps {
   queries: Pick<TemplatesRepo, 'numberRef'>;
@@ -57,7 +73,8 @@ export async function syncByLine(
   const ref = await deps.queries.numberRef(numberId);
   if (!ref) throw httpError(404, 'unknown_number');
   const line = isWaLine(ref.purpose) ? ref.purpose : null;
-  if (!line) return { ...unread(numberId, now), ok: false, error: CALLS_NO_TEMPLATES };
+  const error = line ? refusal(ref, line) : CALLS_NO_TEMPLATES;
+  if (!line || error) return { ...unread(numberId, now), ok: false, error };
   return lineAsNumber(await deps.syncLine(line, now), numberId);
 }
 

@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 // Test fixtures for the family portal (test-only). Example data only.
 import type {
   PortalHistoryRow,
@@ -25,7 +26,7 @@ export const lesson = (over: Partial<PortalLesson> = {}): PortalLesson => ({
   ...over,
 });
 
-const inMinutes = (n: number) => new Date(Date.now() + n * 60_000).toISOString();
+const inMinutes = (n: number) => new Date(currentServerNow().getTime() + n * 60_000).toISOString();
 
 /** A lesson starting in 5 minutes on the real clock: its window is open now. */
 export const soonLesson = (over: Partial<PortalLesson> = {}): PortalLesson =>

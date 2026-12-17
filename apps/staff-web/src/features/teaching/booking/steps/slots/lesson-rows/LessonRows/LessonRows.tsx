@@ -4,10 +4,10 @@ import type { LessonRowsProps } from './LessonRows.types';
 import { useLessonRows } from './use-lesson-rows';
 
 /**
- * A package's lesson days: per day a date and a
- * time in the family's zone. A course has exactly its days a week; the admin adds and removes
- * days. Each time is read against the slot grid's data (free, busy, outside the availability,
- * past) with the nearest free times to take; the series check below decides (SeriesCheck).
+ * A package's lesson days: per day a date and a time in the family's zone. A course has a row
+ * per day a week and keeps one at least; the admin adds and removes days. Each time is read
+ * against the slot grid's data (free, busy, outside the availability, past) with the nearest
+ * free times to take; the series check below decides (SeriesCheck).
  */
 export function LessonRows(props: LessonRowsProps) {
   const { intro, failed, rows, ctx, errorAt, handlersAt, canAdd, add } = useLessonRows(props);

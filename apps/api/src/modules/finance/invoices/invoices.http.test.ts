@@ -7,7 +7,8 @@ import { PERMISSION_RESOLVER, systemResolver, TOKEN_VERIFIER, type TokenVerifier
 import type { AuthUser } from '@/common/auth/verify-token';
 import { ResponseCheckInterceptor } from '@/common/http/returns';
 import { StorageService } from '@/common/storage/storage.service';
-import { InvoicesRepo, type InvoiceRowOut } from './invoices.repo';
+import { InvoicesRepo } from './invoices.repo';
+import type { InvoiceRowOut } from './invoices.types';
 
 const RULE = 'e1111111-1111-4111-8111-111111111111';
 const STUDENT = 'e2222222-2222-4222-8222-222222222222';

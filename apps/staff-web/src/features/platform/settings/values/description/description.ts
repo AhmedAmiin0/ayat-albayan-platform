@@ -50,6 +50,7 @@ const OWNER_RIGHT: Record<SettingOwner, (r: DescribeRights) => boolean> = {
   communications: (r) => r.can('numbers.manage'),
   google_sync: (r) => r.baseAdmin,
   notifications: (r) => r.can('notifications.manage'),
+  teacher_chat: (r) => r.can('settings.write'),
 };
 
 /** Can this user edit the row's description? Never without an API row (nothing to write to). */

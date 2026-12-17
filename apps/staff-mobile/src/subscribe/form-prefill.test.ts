@@ -4,8 +4,11 @@ import { INITIAL_FORM } from './subscribe-form';
 test('after a booking: its package size and lesson length prefill the plan', () => {
   expect(formFrom({ pkg: '12', minutes: '60' })).toMatchObject({ plan: 'standard', duration: '60' });
   expect(formFrom({ pkg: '28', minutes: '30' })).toMatchObject({ plan: 'bulk', duration: '30' });
-  // The weekly package has a fixed length, so the pill keeps the default.
-  expect(formFrom({ pkg: '4', minutes: '90' })).toMatchObject({ plan: 'weekly', duration: '45' });
+  expect(formFrom({ pkg: '4', minutes: '90' })).toMatchObject({ plan: 'weekly', duration: '90' });
+  expect(formFrom({ pkg: '4', minutes: '30' })).toMatchObject({ plan: 'weekly', duration: '30' });
+  // Only weekly has 90 minutes; another plan opens on its default.
+  expect(formFrom({ pkg: '12', minutes: '90' })).toMatchObject({ plan: 'standard', duration: '45' });
+  expect(formFrom({ plan: 'weekly' })).toMatchObject({ plan: 'weekly', duration: '90' });
   expect(formFrom({})).toEqual(INITIAL_FORM);
 });
 

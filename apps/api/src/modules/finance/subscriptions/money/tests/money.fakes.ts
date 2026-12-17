@@ -15,7 +15,7 @@ export const REQUEST_ID = '6a000000-0000-4000-8000-000000000001';
 
 /** The weekly package at the catalog price in Saudi Arabia (SAR 145, 4 × 90 min). */
 export const WEEKLY_SA: QuoteResponse = {
-  ...quote({ tier: 'weekly', duration: 45, country: 'SA', students: 1, discount: 0 }),
+  ...quote({ tier: 'weekly', duration: 90, country: 'SA', students: 1, discount: 0 }),
   fx: null,
 };
 

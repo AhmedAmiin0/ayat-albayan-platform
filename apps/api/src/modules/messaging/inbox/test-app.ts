@@ -34,6 +34,7 @@ import { MessageHideRepo } from './hide/message-hide.repo';
 import { StickerRepo } from '@/modules/messaging/inbox/stickers/sticker.repo';
 import { ChatSearchRepo, MessageSearchRepo } from './reads/search';
 import { InboxSettings, type InboxSettingsValues } from './inbox.settings';
+import { teacherNumber, withTeacherRefs } from './teacher-ref.fakes';
 
 /** The inbox settings at the registry defaults, no DB read (the ring threshold, file size). */
 const inboxSettings = () => ({
@@ -94,6 +95,7 @@ function mocks() {
     },
     // Plain functions (vi.resetAllMocks keeps them): no reopen read, the thread as it is.
     reopenPick: { thread: async <T>(view: T): Promise<T> => view, stamp: async () => null },
+    teacherNumber: teacherNumber(),
     hides: { target: vi.fn(), set: vi.fn(async () => true) },
     delta: { newer: vi.fn(), pending: vi.fn() },
     sync: { page: vi.fn(), tombstones: vi.fn() },
@@ -112,26 +114,23 @@ export async function inboxApp(resolve: PermissionResolver = systemResolver) {
   // MessageViews reads TemplatesQueries.cached: the test's `get` mock, never a copy kept between tests.
   const templates = { ...m.templates, cached: (key: string) => m.templates.get(key) };
   const root = messagingRoot(InboxModule, LessonRatingModule);
-  const mod = await Test.createTestingModule({ imports: [root] })
+  const mod = await withTeacherRefs(Test.createTestingModule({ imports: [root] }), m.teacherNumber)
     .overrideProvider(PERMISSION_RESOLVER).useValue(resolve).overrideProvider(TOKEN_VERIFIER).useValue(verify)
     .overrideProvider(ThreadsRepo).useValue(m.queries)
     .overrideProvider(ThreadMessagesRepo).useValue(m.queries)
     .overrideProvider(ThreadReadsRepo).useValue(m.queries)
     .overrideProvider(TeacherThreadsRepo).useValue(m.teacher)
-    .overrideProvider(SalesRepo).useValue(m.sales)
-    .overrideProvider(ChatListsRepo).useValue(m.lists)
+    .overrideProvider(SalesRepo).useValue(m.sales).overrideProvider(ChatListsRepo).useValue(m.lists)
     .overrideProvider(TemplatesRepo).useValue(templates)
     .overrideProvider(WHATSAPP_CLIENT).useValue(m.client)
     .overrideProvider(WHATSAPP_LINES).useValue({ notifications: m.client, chat: m.chatClient })
-    .overrideProvider(SendGate).useValue(m.gate)
-    .overrideProvider(MessageSender).useValue(m.sender)
+    .overrideProvider(SendGate).useValue(m.gate).overrideProvider(MessageSender).useValue(m.sender)
     .overrideProvider(AuditService).useValue(m.audit)
     .overrideProvider(ReopenRequest).useValue(m.reopenRequest)
     .overrideProvider(ReopenPick).useValue(m.reopenPick)
     .overrideProvider(InboxSettings).useValue(inboxSettings())
     .overrideProvider(MessageHideRepo).useValue(m.hides)
-    .overrideProvider(DeltaRepo).useValue(m.delta)
-    .overrideProvider(SyncRepo).useValue(m.sync)
+    .overrideProvider(DeltaRepo).useValue(m.delta).overrideProvider(SyncRepo).useValue(m.sync)
     .overrideProvider(StickerRepo).useValue(m.stickers)
     .overrideProvider(ChatSearchRepo).useValue(m.search)
     .overrideProvider(MessageSearchRepo).useValue(m.messageSearch)

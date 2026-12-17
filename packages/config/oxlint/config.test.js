@@ -36,6 +36,15 @@ test('packageOverrides: the React flavour adds the hooks rules and browser globa
   assert.deepEqual(level(react, 'typescript/no-misused-promises'), misused);
 });
 
+test('packageOverrides: the device clock is banned in the client workspaces only', () => {
+  const first = (dir) => packageOverrides({ dir, react: false, blocks: [] }).overrides[0];
+  for (const dir of ['apps/staff-web', 'apps/family-mobile', 'packages/client-core']) {
+    assert.equal(level(first(dir), 'ab/no-client-now'), 'error');
+  }
+  assert.equal(level(first('apps/api'), 'ab/no-client-now'), 'off');
+  assert.equal(level(first('e2e'), 'ab/no-client-now'), 'off');
+});
+
 test('compose: the core rules first, type-aware, every package scoped, plugins registered', () => {
   const packages = [
     { dir: 'packages/db', react: false, blocks: [{ ignores: ['src/types.ts'] }] },

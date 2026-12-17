@@ -1,3 +1,4 @@
+import { deviceNowMs } from '@ab/client-core';
 import type { ThreadView } from '@ab/shared';
 import type { MessageStatus } from '@ab/catalog';
 import { renderHook } from '@testing-library/react-native';
@@ -68,7 +69,7 @@ test('back on screen it reads though no mark was set while hidden (a lost event)
   const client = createTestQueryClient();
   const refetch = jest.spyOn(client, 'refetchQueries').mockResolvedValue(undefined);
   const listReads = () => refetch.mock.calls.filter(([f]) => f?.queryKey?.[1] === 'list');
-  const t0 = Date.now();
+  const t0 = deviceNowMs();
   const now = jest.spyOn(Date, 'now').mockReturnValue(t0);
   const hook = await catchUp(client); // hidden: chat A on top
   refreshLists(client); // opening A marks the hidden list at t0…
@@ -84,7 +85,7 @@ test('a return right after a read adds no second read', async () => {
   const client = createTestQueryClient();
   const refetch = jest.spyOn(client, 'refetchQueries').mockResolvedValue(undefined);
   const hook = await catchUp(client);
-  client.setQueryData(KEY, listCache([row('queued')]), { updatedAt: Date.now() });
+  client.setQueryData(KEY, listCache([row('queued')]), { updatedAt: deviceNowMs() });
   await hook.rerender({ focused: true });
   expect(refetch).not.toHaveBeenCalled();
 });

@@ -4,6 +4,7 @@ import { Field, RequiredMark, Select, t, cn } from '@ab/web-kit';
 import { quoteQuery } from '@/features/finance/pricing/api';
 import { Money } from '@/features/finance/pricing/Money';
 import type { BookingDraft } from '@/features/teaching/booking/draft/draft';
+import { firstFamilyCount } from '@/features/teaching/booking/draft/draft.families';
 import { quoteSelection, type PriceInput } from './price';
 
 export interface PackageStepProps {
@@ -22,7 +23,7 @@ const ORDER = ['4', '8', '12', '16'] as const satisfies readonly PackageSize[];
  * step knows whether to offer repeat days.
  */
 export function PackageStep({ draft, onChange }: PackageStepProps) {
-  const students = Math.max(1, draft.students.length);
+  const students = firstFamilyCount(draft);
   return (
     <div className="grid gap-5">
       <div className="sm:max-w-[220px]">

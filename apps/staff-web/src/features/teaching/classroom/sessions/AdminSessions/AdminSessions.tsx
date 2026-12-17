@@ -5,13 +5,14 @@ import { useQuery } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
 import { TableBox } from '@/components/data-table/TableBox';
 import {
-  Button,
   Cartouche,
   EmptyState,
   FormAlert,
-  Icon,
   PageHead,
   ListSkeleton,
+  TabPanel,
+  Tabs,
+  type TabOption,
   t,
   locale,
   useJoinWindow,
@@ -24,10 +25,18 @@ import { InternalMeetingsList } from '@/features/teaching/meetings/internal/Inte
 import { NewMeetingMenu } from '@/features/teaching/meetings/NewMeetingMenu';
 import { SessionCard } from '@/features/teaching/classroom/sessions/SessionCard';
 import { groupSessions } from '@/features/teaching/classroom/sessions/sessions';
+import type { AdminSessionsProps } from './AdminSessions.types';
+import { DaySwitcher } from './DaySwitcher';
+import type { ClassroomsTab } from './classrooms-tab.schemas';
 
 // The day in the UI language with Western digits, not English.
 const DAY = { weekday: 'long', day: 'numeric', month: 'long' } as const;
 const dayText = (iso: string): string => dateText(new Date(iso), { tz: viewerZone(), locale }, DAY);
+const TABS_ID = 'classrooms';
+const TABS: TabOption<ClassroomsTab>[] = [
+  { value: 'lessons', label: t.classroom.admin.tabs.lessons },
+  { value: 'meetings', label: t.classroom.admin.tabs.meetings },
+];
 
 function Group({ group, lessons }: { group: SessionGroup; lessons: LessonView[] }) {
   const id = `sessions-${group}`;
@@ -38,7 +47,9 @@ function Group({ group, lessons }: { group: SessionGroup; lessons: LessonView[] 
         <span className="text-sm font-normal text-ink-3 tabular-nums">{lessons.length}</span>
       </h3>
       {lessons.length === 0 ? (
-        <p className="rounded-md border border-dashed border-rule px-4 py-3 text-sm text-ink-3">{t.classroom.admin.groupEmpty[group]}</p>
+        <p className="rounded-md border border-dashed border-rule px-4 py-3 text-sm text-ink-3">
+          {t.classroom.admin.groupEmpty[group]}
+        </p>
       ) : (
         <ul className="grid gap-2.5">
           {lessons.map((l) => (
@@ -50,36 +61,19 @@ function Group({ group, lessons }: { group: SessionGroup; lessons: LessonView[] 
   );
 }
 
-/** Previous / today / next and the day itself: one compact row. */
-function DaySwitcher({
-  offset,
-  onOffset,
-  day,
-}: {
-  offset: number;
-  onOffset: (n: number) => void;
-  day: string;
-}) {
-  return (
-    <div className="mb-4 flex flex-wrap items-center gap-2">
-      <Button type="button" variant="secondary" size="sm" aria-label={t.schedule.prevDay} onClick={() => onOffset(offset - 1)}>
-        <Icon name="chevron-right" />
-      </Button>
-      <Button type="button" variant="secondary" size="sm" onClick={() => onOffset(0)} disabled={offset === 0}>
-        {t.schedule.today}
-      </Button>
-      <Button type="button" variant="secondary" size="sm" aria-label={t.schedule.nextDay} onClick={() => onOffset(offset + 1)}>
-        <Icon name="chevron-left" />
-      </Button>
-      <h2 className="ms-1 text-lg font-bold">
-        {day}
-      </h2>
-    </div>
-  );
+function sessionsBody(
+  lessons: { isError: boolean; isSuccess: boolean },
+  groups: Record<SessionGroup, LessonView[]>,
+  none: boolean,
+): ReactNode {
+  if (lessons.isError) return <FormAlert>{t.common.error}</FormAlert>;
+  if (!lessons.isSuccess) return <ListSkeleton />;
+  if (none) return <EmptyState title={t.classroom.admin.empty} />;
+  return SESSION_GROUPS.map((g) => <Group key={g} group={g} lessons={groups[g]} />);
 }
 
-/** A day's lessons in now, upcoming and ended groups; `actions` adds header entries. */
-export function AdminSessions({ actions }: { actions?: ReactNode }) {
+/** A day's lessons in now, upcoming and ended groups, or the internal meetings, one per tab. */
+export function AdminSessions({ actions, tab = 'lessons', onTab }: AdminSessionsProps) {
   const [offset, setOffset] = useState(0);
   const now = useNow();
   const win = useJoinWindow();
@@ -87,11 +81,7 @@ export function AdminSessions({ actions }: { actions?: ReactNode }) {
   const lessons = useQuery(adminDayQuery(day));
   const groups = groupSessions(lessons.data ?? [], now, win);
   const none = SESSION_GROUPS.every((g) => groups[g].length === 0);
-  let body: ReactNode = <ListSkeleton />;
-  if (lessons.isError) body = <FormAlert>{t.common.error}</FormAlert>;
-  else if (lessons.isSuccess && none) body = <EmptyState title={t.classroom.admin.empty} />;
-  else if (lessons.isSuccess)
-    body = SESSION_GROUPS.map((g) => <Group key={g} group={g} lessons={groups[g]} />);
+  const body = sessionsBody(lessons, groups, none);
   return (
     <section aria-label={t.classroom.admin.title} className="flex flex-1 flex-col">
       <PageHead>
@@ -101,11 +91,25 @@ export function AdminSessions({ actions }: { actions?: ReactNode }) {
           <NewMeetingMenu />
         </div>
       </PageHead>
-      <DaySwitcher offset={offset} onOffset={setOffset} day={dayText(day.from)} />
-      <TableBox center={lessons.isSuccess && none} className="gap-6 border-0 p-0.5">
-        {body}
-      </TableBox>
-      <InternalMeetingsList />
+      <Tabs
+        label={t.classroom.admin.tabs.label}
+        tabs={TABS}
+        value={tab}
+        onChange={(v) => onTab?.(v)}
+        idPrefix={TABS_ID}
+      />
+      <TabPanel idPrefix={TABS_ID} value={tab}>
+        {tab === 'lessons' ? (
+          <>
+            <DaySwitcher offset={offset} onOffset={setOffset} day={dayText(day.from)} />
+            <TableBox center={lessons.isSuccess && none} className="gap-6 border-0 p-0.5">
+              {body}
+            </TableBox>
+          </>
+        ) : (
+          <InternalMeetingsList />
+        )}
+      </TabPanel>
     </section>
   );
 }

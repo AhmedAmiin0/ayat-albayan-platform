@@ -14,6 +14,7 @@ import { badRequest, conflict } from '@/common/http/errors';
 import { ReportAttachmentsRepo } from './report-attachments.repo';
 import type { ReportRow } from '@/modules/reporting/reports/report-row';
 import { ReportGate } from '@/modules/reporting/reports/shared/report-gate';
+import { ReportsRepo } from '@/modules/reporting/reports/shared/reports.repo';
 import { callerActor, type ReportCaller } from '@/modules/reporting/reports/shared/report-access';
 
 /** A signed-in user, or the lesson's teacher through their report link. */
@@ -27,6 +28,7 @@ export class ReportFilesService {
     private readonly gate: ReportGate,
     private readonly files: ReportAttachmentsRepo,
     private readonly storage: StorageService,
+    private readonly reports: ReportsRepo,
   ) {}
 
   /** R6: 1 h signed URL saved under the name the guardian gets; 409 pdf_not_ready before. */
@@ -73,6 +75,7 @@ export class ReportFilesService {
   /**
    * R8: registers an uploaded object; the path must be under this report and exist (400
    * attachment_path), and its first bytes must be the mime it was sent as (400 attachment_type).
+   * A submitted report's PDF is built again to link it (the PDF job's next poll).
    */
   async register({
     id,
@@ -87,22 +90,25 @@ export class ReportFilesService {
     );
     if (!head) throw badRequest('attachment_path');
     if (sniffMime(head) !== file.mime) throw badRequest('attachment_type');
-    return this.files.add({
+    const saved = await this.files.add({
       report_id: id,
       storage_path: file.path,
       mime: file.mime,
       size: file.size,
       created_by: callerActor(user),
     });
+    await this.reports.rerenderPdf(id);
+    return saved;
   }
 
-  /** R9: the row and its object. */
+  /** R9: the row and its object; the PDF that linked it is built again. */
   async remove({ id, attachmentId, user }: AttachmentRef): Promise<void> {
     await this.gate.editable(id, user);
     const file = await this.files.get(id, attachmentId);
     if (!file) throw new NotFoundException();
     await this.storage.remove({ bucket: BUCKETS.attachments, path: file.storage_path });
     await this.files.remove(file.id);
+    await this.reports.rerenderPdf(id);
   }
 
   /** R10: 1 h signed URL to one attachment. */

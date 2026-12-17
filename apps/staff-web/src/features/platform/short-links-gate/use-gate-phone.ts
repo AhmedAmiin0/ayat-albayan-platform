@@ -1,6 +1,6 @@
 import {
   codeStepError, type GateCodeError, type GatePhoneError, type GateStep, phoneStepError,
-  resendSecondsLeft,
+  currentServerNow, resendSecondsLeft,
 } from '@ab/client-core';
 import type { ShortLinkOpenResult } from '@ab/shared';
 import { useMutation } from '@tanstack/react-query';
@@ -58,7 +58,7 @@ export function useGatePhone({ code, onStep, onResult }: Options): GatePhone {
     mutationFn: gateCalls.otpStart,
     onMutate: () => setError(null),
     onSuccess: (_, call) => {
-      setSent({ phone: call.phone, at: Date.now() });
+      setSent({ phone: call.phone, at: currentServerNow().getTime() });
       setDigits(emptyCode());
       onStep('code');
     },

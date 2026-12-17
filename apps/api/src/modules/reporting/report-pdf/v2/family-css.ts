@@ -1,4 +1,5 @@
 import { palette } from '@ab/catalog';
+import { FILES_CSS } from '@/modules/reporting/report-pdf/render/pdf-files-html';
 
 // The v2 family report's stylesheet (docs/design/report-form/ParentReport.dc.html): the light
 // tokens, A4 portrait, one calm column, 1em = 14px and nothing below 12px (docs/07 principle 5).
@@ -41,4 +42,4 @@ const body = `section{display:flex;flex-direction:column;gap:8px;break-inside:av
 .foot{margin-top:8px;padding-top:12px;border-top:1px solid var(--rule);font-size:12px;line-height:1.6;color:var(--ink3);
 display:flex;flex-direction:column;gap:2px}`;
 
-export const FAMILY_CSS = [tokens, base, head, body].join('\n');
+export const FAMILY_CSS = [tokens, base, head, body, FILES_CSS].join('\n');

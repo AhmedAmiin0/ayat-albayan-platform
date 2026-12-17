@@ -42,7 +42,8 @@ export class WebhookController {
   @Route(routes.metaChallenge)
   challenge(@Query() q: HubQuery, @Res({ passthrough: true }) reply: TypedReply): string {
     const query = { mode: q['hub.mode'], token: q['hub.verify_token'], challenge: q['hub.challenge'] };
-    const challenge = verifyChallenge(query, this.config.verifyToken);
+    const tokens = [this.config.verifyToken, ...(this.config.appVerifyTokens ?? [])];
+    const challenge = tokens.map((t) => verifyChallenge(query, t)).find((c) => c !== null) ?? null;
     if (challenge === null) throw new ForbiddenException();
     reply.type('text/plain');
     return challenge;

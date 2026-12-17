@@ -1,0 +1,145 @@
+# 71 · Reusable Meta settings, teacher chat modes, student join, versioned prices
+
+Owner requests of 2026-12-16, with his answers. Each part is one branch and one PR into `develop`.
+CLAUDE.md binds every part (file and function size, params, zod, few ifs, TDD, imports, comments,
+i18n in clear Modern Standard Arabic, no suppressions, Angular commits, owner git identity).
+
+Already done on 12-16: #1543 (teacher WhatsApp names our classroom first and the teacher's Google
+Meet link second, in the approved templates) and #1542 (retry refusals, Kapso 402 = payment hold).
+
+## Part 0 · Teacher template v4 (Meet + report buttons) — branch `feat/teacher-lesson-v4`
+
+Owner 12-16 chose «Meet + Report buttons». WhatsApp allows two link buttons, so:
+
+- `teacher_lesson_v4`: buttons «Google Meet» (`https://api.ayatalbayan.com/meet/{{1}}`, a signed
+  token like `/join`, answered by a 302 to the lesson's stored link, or the invalid-link page) and
+  «تقرير الحلقة» (as in v3). Our classroom link goes in the body text, only on a platform lesson.
+- Used for the same-day reminder and the new-student alert once its status is `approved` on the
+  sending line; until then v3 stays. The CRM line maps it by `crm_name` like v3.
+- After merge an admin submits it to Meta from the templates page; nothing is sent before approval.
+
+## Migration stamps (merge in ascending order)
+
+- Part 1: `20261217000100` – `20261217000199`
+- Part 2: `20261217000200` – `20261217000299`
+- Part 3: `20261217000300` – `20261217000399` (none expected)
+- Part 4: `20261217000400` – `20261217000499`
+
+## Part 1 · Reusable Meta (Facebook) settings for numbers — branch `feat/wa-meta-apps`
+
+Why: every number needs the same Meta app id, app secret, API version and system-user token typed
+again. The owner wants them saved once, in their own table, and picked per number.
+
+- New table `wa_meta_apps`: `id`, `label` (1–60 chars), `business_id`, `app_id`, `api_version`
+  (`vNN.N`), `enabled`, timestamps, `updated_by`. RLS: admin only. Zod-checked ids like `wa_numbers`.
+- Secrets in Vault, never returned by any API, the same way as `numbers.secrets.ts` (migration
+  20261023000621): RPCs `wa_meta_app_secret_set/clear` for `app_secret`, `verify_token`,
+  `access_token`. Responses carry only `has_<name>` booleans.
+- `wa_numbers.meta_app_id` (nullable FK, `on delete restrict`). A linked number reads app id, app
+  secret, verify token, API version and token from its app; a token saved on the number itself
+  still wins over the app's (a number in another business). `waba_id` and `phone_number_id` stay
+  per number.
+- «Check» on an app: Graph `debug_token` → token type, `expires_at` (0 = never), scopes; plus the
+  status of each linked number. Show «لا تنتهي» or the expiry date in the viewer's tz.
+- Expiry warning: a daily job (dedup key per app and threshold) puts a bell notice to admins at
+  14, 3 and 1 days before `expires_at` for every token the platform stores (apps, numbers,
+  integration `WA_ACCESS_TOKEN`). The CRM keeps its own token (crm.ayatalbayan.com); it is out of
+  scope here.
+- Admin web: a «إعدادات فيسبوك» tab beside the numbers (list, add, edit, check), and a picker on
+  the number form. Admin phone: the same list, add/edit and the picker (mobile parity).
+- Sends today read the legacy single setting (`settings.comms_source = legacy`). This part changes
+  the numbers module only; turning module mode on stays the owner's switch.
+
+## Part 2 · Teacher ↔ student chat modes — branch `feat/teacher-chat-modes`
+
+App chat is live on prod (12-16: `family_chat_enabled` and `teacher_student_messages_enabled` on,
+all 37 active students have a channel). Keep it working; add the WhatsApp mode.
+
+- Setting `teacher_student_chat_mode`: `z.enum(['app', 'whatsapp'])`, default `app`, admin group,
+  public. Setting `teacher_chat_number_id`: a `wa_numbers` id or null (owner: «sends from whatever
+  I choose»). The picker lists enabled numbers; in legacy comms the number's `purpose` line sends.
+- The mode decides the teacher's tab: `app` → «رسائل الطلاب» (in-app channel), `whatsapp` → the
+  WhatsApp chats (`TeacherThreadsService` scope: families of the teacher's subscribed students).
+  Old phone bundles read `teacher_chats_enabled` / `teacher_student_messages_enabled`: saving the
+  mode writes both (whatsapp → chats on, messages off; app → the reverse) in the same request.
+- The teacher never sees a phone number, enforced on the server:
+  - teacher responses key a thread by an opaque `thread_ref` (HMAC of the E.164 phone with a
+    server secret from env/Vault), never `phone_e164`, wamids or contact numbers;
+  - teacher routes use the ref (`/teacher/chats/:ref` on web, `teacher/chats/[ref]` on the phone);
+  - phone search is off for teachers; a contact name that is only digits is shown masked;
+  - Realtime for teachers carries ids only (rule 20); check RLS on `messages` for the teacher role;
+  - a contract test fails if any teacher-facing response contains an E.164-looking string.
+- Sends: from the chosen number. Outside the 24 h window the text enters the existing
+  `AWAITING_REPLY` hold and the reopen template goes out (#1542), never a 409. Families see the
+  academy number, not the teacher's. Routing stays as today: one family thread shared with sales.
+- Admin phone app: «الأدوار والصلاحيات» (list roles, edit grants, restore defaults) on the existing
+  roles API, plus the mode switch and the number picker in settings.
+
+## Part 3 · Student opens the lesson from a link — branch `feat/family-web-join`
+
+Owner: «keep Google links to the student for now» and «the student logs in via OTP on the website
+if he doesn't have the app, then opens the meeting».
+
+- WhatsApp reminders to families stay unchanged (Google Meet link).
+- Family web: `/join/$lessonId` sends a signed-out visitor to `/login?redirect=/lesson/$lessonId`
+  (the WhatsApp code login that exists), then the lesson page shows «ادخل الحلقة».
+- API: a family endpoint returns the lesson's join target for a caller who is that lesson's
+  guardian or student: the stored link (Google Meet) today, our classroom when the lesson is a
+  platform lesson and `family_meetings_in_app` is on. Open from 15 min before start to the end,
+  decided on the server (`server_now`, rule 22); outside it a clear message.
+- Popups are blocked after a redirect: show one large button, never auto-open.
+- Opening the family app when installed needs Android App Links (native + Play build): not here.
+
+## Part 4 · Versioned prices and cached price PDFs — branch `feat/price-lists`
+
+Prices live in code today (`packages/money/src/pricing/catalog.ts`). Owner: «save the plans and
+prices… a change creates a new pricing… old users stay on old prices, new users get new prices»;
+«old students keep old pricing until I change their plan»; «plans reflect on the website».
+
+- Table `price_lists`: `id`, `version` (int, unique, increasing), `data` (jsonb, the whole price
+  table, parsed by one zod schema in `@ab/money`), `published_at`, `created_by`, `note`. Never
+  updated or deleted (trigger). The newest published row is current. Seed v1 with today's numbers
+  exactly; a test pins the seed to `catalog.ts`.
+- `@ab/money` stays pure (rule 23): price functions take the price table as input. `catalog.ts`
+  becomes the v1 data and the type; grep every importer (api, staff-web, staff-mobile, shared).
+- `students.price_list_id`: the student's pinned version. Backfill: every student with a paid
+  subscription → v1. A student's first subscription pins the current version. Quotes, renewals and
+  the subscribe forms read the pinned version; new leads and the site read the current one.
+- «تغيير الخطة» on the student (admin, audited) moves a student to another version.
+- `subscriptions.price_list_id` records the version used; stored `price` and `price_source` stay
+  the money truth for old rows.
+- Admin web «الأسعار»: view versions, «نسخة جديدة» = copy current, edit, publish. Admin phone: view
+  and publish.
+- Price-list PDF cache: key = hash of (price list id, currency/country, FX date for USD lists,
+  contact settings, template version). Stored once; the chat send copies the cached object to its
+  `out/{actor}/{request}/price-list.pdf` path. A new version (or FX day, or contact change) is a
+  new key, so old files are never served; a cleanup job removes keys older than 30 days.
+- Publishing emits a domain event (outbox, ids only); the API's in-memory price cache and clients
+  invalidate from it.
+- Public contract for the website: `GET /public/pricing` (no auth, throttled) → zod schema
+  `publicPricingSchema` in `packages/shared/src/finance/pricing/public-pricing.schemas.ts`, the SAR
+  base table in the exact shape of the site's `data/pricing.ts` (the site keeps its own country
+  divisors):
+  `{ version: int, published_at: ISO, tiers: [{ id: 'starter'|'standard'|'premium'|'bulk',
+  sessions: int, popular?: true, featured?: true, base: { '30': n, '45': n, '60': n } }],
+  weekly: { sessions: int, minutes: int, base: n }, monthly: { sessions: int, daysPerWeek: int,
+  base: { '30': n, '45': n, '60': n } } }`.
+  `Cache-Control: public, max-age=60, s-maxage=60, stale-while-revalidate=600`, `ETag` = version.
+
+## Part 4b · Website reads the current prices — repo `AhmedAmiin0/ayatalbayan`, branch `feat/live-pricing`
+
+- `apps/landing-page`: a server function fetches `${PLATFORM_API_ORIGIN}/public/pricing`
+  (`https://api.ayatalbayan.com`), validates it with a copy of the Part 4 zod contract (above)
+  plus a fixture test,
+  and keeps the last good answer. Only when no answer was ever received does it use the bundled
+  `data/pricing.ts`. Calculator, plan grid and checkout read it.
+- The owner has local, uncommitted edits in `app/i18n/content.ts` and `routeTree.gen.ts`: work from
+  `origin/master`, touch those files as little as possible, open a PR only, never deploy.
+
+## Part 5 · Tests and chat/call speed — after Part 2 merges
+
+- Every part: failing test first; unit next to code; e2e for the changed journeys; mutation tests
+  for money and price-version logic.
+- Measure first, with numbers in the PR: chat send → visible on the other side (API timing,
+  Realtime), thread list and delta queries (EXPLAIN in CI), LiveKit room join time. Fix the top
+  three.

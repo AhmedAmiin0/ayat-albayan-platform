@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, renderHook, screen, waitFor } from '@testing-library/react-native';
-import { parseResponse, PICKED_CHILD_KEY } from '@ab/client-core';
+import { parseResponse, currentServerNow, PICKED_CHILD_KEY } from '@ab/client-core';
 import { pathKey, t } from '@ab/mobile-kit';
 import { freshQueryClient, renderWithQuery } from '@ab/mobile-kit/testing';
 import { closeChildSwitch, openChildSwitch, useChildSwitch } from '@/nav';
@@ -30,7 +30,7 @@ const report = {
 const mockAnswers: Record<string, unknown> = {
   '/auth/me': ME,
   '/portal/me': { kind: 'guardian', students: [sara, yusuf, self], renew_url: null },
-  '/portal/students/s1/lessons': { lessons: [lesson(new Date(), 60 * 26)] },
+  '/portal/students/s1/lessons': { lessons: [lesson(currentServerNow(), 60 * 26)] },
   '/portal/students/s1/reports': { reports: [{ ...report, teacher: null, recording_id: null }] },
 };
 

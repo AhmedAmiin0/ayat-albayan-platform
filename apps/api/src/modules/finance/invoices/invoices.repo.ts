@@ -5,21 +5,12 @@ import { ilikeContains } from '@/common/db/or-filter';
 import type { SortSpec } from '@/common/db/list-sort';
 import { maybe, pgError } from '@/common/db/errors';
 import type { InvoiceSortKey, RecentFilter } from './invoices.dto';
+import { toRow } from './invoices.mapper';
+import type { InvoiceRowOut } from './invoices.types';
 
-export type InvoiceRowOut = {
-  id: string;
-  rule_id: string | null;
-  kind: 'package' | 'makeup';
-  storage_path: string;
-  mime: string;
-  size_bytes: number;
-  source: 'upload' | 'whatsapp';
-  created_at: string;
-  students: { id: string; name: string; code: string }[];
-};
-
+// The rule's students and its invoices' families, so each receipt lists only its own family.
 const SELECT =
-  'id, rule_id, kind, storage_path, mime, size_bytes, source, created_at, rule:schedule_rules(schedule_rule_students(student:students(id, name, code)))';
+  'id, rule_id, kind, guardian_id, storage_path, mime, size_bytes, source, created_at, rule:schedule_rules(schedule_rule_students(student:students(id, name, code, guardian_id)), invoices(guardian_id))';
 
 const RECENT_SORT: SortSpec<InvoiceSortKey> = {
   columns: { created_at: { column: 'created_at' }, kind: { column: 'kind' } },
@@ -89,39 +80,4 @@ export class InvoicesRepo {
     if (error) throw pgError(error);
     return data.map((r) => r.rule_id);
   }
-}
-
-type Fetched = {
-  id: string;
-  rule_id: string | null;
-  kind: 'trial' | 'package' | 'makeup';
-  storage_path: string;
-  mime: string;
-  size_bytes: number;
-  source: string;
-  created_at: string;
-  rule: {
-    schedule_rule_students: { student: { id: string; name: string; code: string | null } | null }[];
-  } | null;
-};
-
-/** A trial never has an invoice (check constraint), so a trial row cannot occur and is skipped. */
-function toRow(r: Fetched): InvoiceRowOut[] {
-  if (r.kind === 'trial') return [];
-  const students = (r.rule?.schedule_rule_students ?? []).flatMap((s) =>
-    s.student ? [{ id: s.student.id, name: s.student.name, code: s.student.code ?? '' }] : [],
-  );
-  return [
-    {
-      id: r.id,
-      rule_id: r.rule_id,
-      kind: r.kind,
-      storage_path: r.storage_path,
-      mime: r.mime,
-      size_bytes: r.size_bytes,
-      source: r.source === 'whatsapp' ? 'whatsapp' : 'upload',
-      created_at: r.created_at,
-      students,
-    },
-  ];
 }

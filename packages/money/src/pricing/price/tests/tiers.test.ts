@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { basePrice, PACKAGE_IDS, PRICING_DURATIONS, type PackageId } from '../../catalog';
+import {
+  basePrice,
+  PACKAGE_IDS,
+  PRICING_DURATIONS,
+  WEEKLY_DURATIONS,
+  type PackageId,
+} from '../../catalog';
 import { priceIn } from '../price';
 
 // docs/08 §1–2: every price ayatalbayan.com/calculator shows, per package × duration × country.
@@ -9,7 +15,7 @@ const SITE: [PackageId, number[], number[]][] = [
   ['standard', [135, 180, 235], [14, 18, 24]],
   ['premium', [175, 240, 315], [18, 24, 32]],
   ['bulk', [275, 385, 495], [28, 39, 50]],
-  ['weekly', [145, 145, 145], [15, 15, 15]],
+  ['weekly', [45, 60, 80], [5, 6, 8]],
   ['monthly', [210, 285, 375], [21, 29, 38]],
 ];
 const ROWS = SITE.flatMap(([id, base, tenth]) =>
@@ -26,11 +32,14 @@ describe('site package prices (docs/08 §2)', () => {
   });
 
   it.each(ROWS)('$id $d min in $country = $expected', ({ id, d, country, expected }) => {
-    expect(priceIn({ base: basePrice(id, d), country })).toBe(expected);
+    expect(priceIn({ base: basePrice({ tier: id, duration: d }), country })).toBe(expected);
   });
 
-  it('weekly is 145 SAR whatever duration is asked', () => {
-    expect(PRICING_DURATIONS.map((d) => basePrice('weekly', d))).toEqual([145, 145, 145]);
+  it('weekly at 30/45/60 is four starter lessons; its 90-minute lesson, which no tier has, is 145', () => {
+    expect(WEEKLY_DURATIONS.map((d) => basePrice({ tier: 'weekly', duration: d }))).toEqual([
+      45, 60, 80, 145,
+    ]);
+    expect(priceIn({ base: basePrice({ tier: 'weekly', duration: 90 }), country: 'KW' })).toBe(15);
   });
 
   it('country codes are matched case-insensitively', () => {

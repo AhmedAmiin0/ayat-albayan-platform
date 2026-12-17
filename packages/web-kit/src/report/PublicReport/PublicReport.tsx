@@ -10,12 +10,12 @@ import { usePublicReport } from './use-public-report';
  * The page for a browser that is not one of the report's signed-in readers: this report's cookie
  * opens it; without one (401 code_required) the WhatsApp code; an unknown report says «not found».
  */
-export function PublicReport({ publicId }: PublicReportProps) {
+export function PublicReport({ publicId, file }: PublicReportProps) {
   const { page, gate } = usePublicReport({ publicId });
   return (
     <>
       {page.isPending && <ListSkeleton />}
-      {page.data && <ReportPageBody view={page.data} />}
+      {page.data && <ReportPageBody view={page.data} file={file} />}
       {gate && <CodeGate publicId={publicId} onVerified={() => void page.refetch()} />}
       {page.isError && !gate && <FormAlert>{t.reportPage.notFound}</FormAlert>}
     </>

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ApiError, createApiClient, serverNow } from '../../../..';
+import { ApiError, createApiClient, deviceNowMs, serverNow } from '../../../..';
 import { serverClock } from '../../../clock/server-clock.store';
 
 const fetchMock = vi.fn<typeof fetch>();
@@ -31,7 +31,7 @@ describe('server time from the answers (docs/57 R16)', () => {
   it('a skewed device reads «now» as the server time an answer carried', async () => {
     answer(200, 'Sat, 03 Oct 2026 12:30:00 GMT');
     await client.request({ path: '/booking/slots' });
-    expect(serverNow(Date.now()).toISOString()).toBe('2026-10-03T12:30:00.000Z');
+    expect(serverNow(deviceNowMs()).toISOString()).toBe('2026-10-03T12:30:00.000Z');
   });
 
   it('learns from a refusal too', async () => {
@@ -39,12 +39,12 @@ describe('server time from the answers (docs/57 R16)', () => {
     await expect(client.request({ path: '/booking', method: 'POST' })).rejects.toBeInstanceOf(
       ApiError,
     );
-    expect(serverNow(Date.now()).toISOString()).toBe('2026-10-03T08:00:00.000Z');
+    expect(serverNow(deviceNowMs()).toISOString()).toBe('2026-10-03T08:00:00.000Z');
   });
 
   it('keeps the device time when no Date header can be read (a cross-origin answer)', async () => {
     answer(200);
     await client.request({ path: '/me' });
-    expect(serverNow(Date.now()).toISOString()).toBe('2026-10-03T10:00:00.000Z');
+    expect(serverNow(deviceNowMs()).toISOString()).toBe('2026-10-03T10:00:00.000Z');
   });
 });

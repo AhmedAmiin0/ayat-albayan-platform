@@ -1,6 +1,7 @@
 import { ar, expect, test } from '../../support/core/fixtures';
 import { freshDigits } from '../../support/core/messages';
 import { resetAbrar } from '../../support/core/schedule';
+import { threadRefOf } from '../../support/core/thread-ref';
 import { bubble, openThread } from '../../support/messaging/inbox';
 import {
   addMessage, familyOf, hitPhones, messageHit, openMessageHits, searchChats, seedChat,
@@ -67,7 +68,10 @@ test.describe('inbox — message search (docs/37)', () => {
     await addMessage(mine, `واجب ${word}`);
     const other = await seedChat({ label: 'خارج النطاق', count: 1, oldest: `واجب ${word}` });
     const teacher = await asRole('teacher');
-    expect(await hitPhones(teacher, word)).toEqual([mine]);
+    // A teacher's hit is keyed by the chat's thread ref; no phone reaches her (docs/71 Part 2).
+    const hers = await hitPhones(teacher, word);
+    expect(hers).toEqual([threadRefOf(mine)]);
+    expect(hers.some((key) => key.includes('+'))).toBe(false);
     expect(await hitPhones(await asRole('admin'), word)).toEqual(expect.arrayContaining([mine, other.phone]));
   });
 });

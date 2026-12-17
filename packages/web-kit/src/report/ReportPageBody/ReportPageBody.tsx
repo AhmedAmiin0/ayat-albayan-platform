@@ -3,7 +3,7 @@ import type { ReportPageBodyProps } from './ReportPageBody.types';
 import { useReportPageBody } from './use-report-page-body';
 
 /** The saved report, read-only: who and when, its lines, the teacher's files and the PDF. */
-export function ReportPageBody({ view, head = true }: ReportPageBodyProps) {
+export function ReportPageBody({ view, head = true, file }: ReportPageBodyProps) {
   const { s, when, lines } = useReportPageBody({ view });
   return (
     <article className="grid gap-4" aria-label={s.title}>
@@ -27,7 +27,7 @@ export function ReportPageBody({ view, head = true }: ReportPageBodyProps) {
         ))}
       </dl>
       {view.report.edited_at && <p className="text-xs text-ink-3">{s.edited}</p>}
-      <ReportPageFiles view={view} />
+      <ReportPageFiles view={view} file={file} />
     </article>
   );
 }

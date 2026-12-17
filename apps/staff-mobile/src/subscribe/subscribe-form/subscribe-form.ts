@@ -2,15 +2,17 @@ import {
   CUSTOM_COUNT_DEFAULT,
   DEFAULT_DURATION,
   parseDiscount,
-  PRICING_DURATIONS,
-  type PricingDuration,
+  pricedPackage,
+  tierDuration,
   type SiteCountry,
   type SubscriptionPricing,
+  type WeeklyDuration,
 } from '@ab/money';
 import { addCalendarDays } from '@ab/time';
 import { apiErrorCode } from '@ab/client-core';
 import { t } from '@ab/mobile-kit';
 import { isOffline } from '@/core/lib/money/payment-errors';
+import { minutesOf } from '@/finance';
 import type { PlanChoice } from '@/finance/pricing/selection';
 import { localDate } from '@/today/lib/timeline';
 
@@ -19,8 +21,8 @@ import { localDate } from '@/today/lib/timeline';
 export interface SubscribeForm {
   /** 'guardian' = left out, so the API prices in the guardian's country (USD outside the five). */
   country: SiteCountry | 'guardian';
-  /** Ignored for the weekly package. */
-  duration: `${PricingDuration}`;
+  /** 90 only with weekly: PricingInputs resets it on a plan change (planPatch). */
+  duration: `${WeeklyDuration}`;
   plan: PlanChoice;
   /** Lessons for 'custom' only. */
   count: number;
@@ -39,11 +41,13 @@ export const INITIAL_FORM: SubscribeForm = {
 /** The `pricing` of POST /subscriptions(/quote): `tier` xor `count`; no `country` = the guardian's. */
 export function pricingOf(f: SubscribeForm): SubscriptionPricing {
   const common = {
-    duration: PRICING_DURATIONS.find((d) => `${d}` === f.duration) ?? DEFAULT_DURATION,
     discount: parseDiscount(f.discount),
     ...(f.country === 'guardian' ? {} : { country: f.country }),
   };
-  return f.plan === 'custom' ? { ...common, count: f.count } : { ...common, tier: f.plan };
+  const minutes = minutesOf(f.duration);
+  return f.plan === 'custom'
+    ? { ...common, count: f.count, duration: tierDuration(minutes) }
+    : { ...common, ...pricedPackage(f.plan, minutes) };
 }
 
 /**

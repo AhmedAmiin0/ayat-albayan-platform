@@ -7,7 +7,7 @@ const base = { country: 'SA', students: 1, discount: 0 };
 const blocks = (text: string): string[][] => text.split('\n\n').map((b) => b.split('\n'));
 
 describe('priceListText — one message with every price', () => {
-  it('intro, a block per duration, weekly, then the trial note, a blank line between', () => {
+  it('intro, a block per duration, weekly at 90, then the trial note, a blank line between', () => {
     expect(priceListText(priceList(base), labels)).toBe(
       [
         'Our prices:',
@@ -17,6 +17,7 @@ describe('priceListText — one message with every price', () => {
         '• Standard (12 lessons): 135\u00A0SR',
         '• Premium (16 lessons): 175\u00A0SR',
         '• Bulk (28 lessons): 275\u00A0SR',
+        '• Weekly (4 lessons): 45\u00A0SR',
         '• Monthly (20 lessons): 210\u00A0SR',
         '',
         'Lessons of 45 min:',
@@ -24,6 +25,7 @@ describe('priceListText — one message with every price', () => {
         '• Standard (12 lessons): 180\u00A0SR',
         '• Premium (16 lessons): 240\u00A0SR',
         '• Bulk (28 lessons): 385\u00A0SR',
+        '• Weekly (4 lessons): 60\u00A0SR',
         '• Monthly (20 lessons): 285\u00A0SR',
         '',
         'Lessons of 60 min:',
@@ -31,6 +33,7 @@ describe('priceListText — one message with every price', () => {
         '• Standard (12 lessons): 235\u00A0SR',
         '• Premium (16 lessons): 315\u00A0SR',
         '• Bulk (28 lessons): 495\u00A0SR',
+        '• Weekly (4 lessons): 80\u00A0SR',
         '• Monthly (20 lessons): 375\u00A0SR',
         '',
         'Weekly (4 lessons - 90 min each): 145\u00A0SR',

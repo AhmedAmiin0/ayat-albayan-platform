@@ -6,7 +6,7 @@ import type { PackageSize } from '@ab/catalog';
 
 /** The assistant's course of a subscription she sold (R-ASST-01). */
 export interface CourseDraft {
-  /** Days a week to pick, exactly (courseDaysPerWeek). */
+  /** The most days a week to pick, one at least (courseDaysPerWeek, courseDaysFit). */
   perWeek: number;
   /** Hold mode: unpaid with an open link, booking saves a draft; absent means false. */
   hold?: boolean;

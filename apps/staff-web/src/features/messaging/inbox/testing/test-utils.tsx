@@ -9,16 +9,19 @@ import type { Mock } from 'vitest';
 export function MockLink({
   to,
   search,
+  params,
   children,
   ...rest
 }: {
   to: string;
   search?: object;
+  params?: Record<string, string>;
   children: ReactNode;
 }) {
-  const params = new URLSearchParams(Object.entries(search ?? {}).map(([k, v]) => [k, String(v)]));
+  const query = new URLSearchParams(Object.entries(search ?? {}).map(([k, v]) => [k, String(v)]));
+  const path = Object.entries(params ?? {}).reduce((at, [k, v]) => at.replace(`$${k}`, v), to);
   return (
-    <a href={`${to}?${params}`} {...rest}>
+    <a href={`${path}?${query}`} {...rest}>
       {children}
     </a>
   );

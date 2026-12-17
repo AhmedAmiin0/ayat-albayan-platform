@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import type { ThreadDetail } from '@ab/shared';
 import { screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -48,7 +49,7 @@ function renderRow(mode: InboxMode) {
           thread={thread({ display_name: 'أم سهيلة' })}
           search={{ page: 1 }}
           active={false}
-          now={new Date()}
+          now={currentServerNow()}
         />
       </ul>
     </InboxModeContext.Provider>,

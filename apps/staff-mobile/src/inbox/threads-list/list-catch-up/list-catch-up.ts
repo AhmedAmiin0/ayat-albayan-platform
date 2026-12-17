@@ -1,4 +1,4 @@
-import { LIVE_LIST_THROTTLE_MS, overlayPages } from '@ab/client-core';
+import { deviceNowMs, LIVE_LIST_THROTTLE_MS, overlayPages } from '@ab/client-core';
 import { type QueryClient, type QueryKey, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 import { missedChange, rereadList, showList } from '@/inbox/thread/live';
@@ -17,7 +17,7 @@ function liftTicks(client: QueryClient, queryKey: QueryKey): void {
 
 /** Read within the live throttle window: a return right after a read adds no second one. */
 const justRead = (client: QueryClient, queryKey: QueryKey): boolean =>
-  Date.now() - updatedAt(client, queryKey) < LIVE_LIST_THROTTLE_MS;
+  deviceNowMs() - updatedAt(client, queryKey) < LIVE_LIST_THROTTLE_MS;
 
 /**
  * Back on screen (the chat closed): the ticks the chat merged show at once, and a list that was

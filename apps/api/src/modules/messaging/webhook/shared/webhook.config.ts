@@ -33,6 +33,11 @@ export function signatureSecrets(env: Env, numbers: readonly OverlayNumber[] | n
   return [...new Set([...base, ...own])];
 }
 
+/** Each linked app's verify token once; none under legacy (numbers null). */
+function appVerifyTokens(numbers: readonly OverlayNumber[] | null): string[] {
+  return [...new Set((numbers ?? []).flatMap((n) => (n.verifyToken ? [n.verifyToken] : [])))];
+}
+
 /**
  * The provider's value: the same fields, read per access from `read()` (loadEnv: env + the
  * database's integration config), so a secret or number the admin saves applies without a restart.
@@ -45,6 +50,9 @@ export function liveWebhookConfig(read: () => Env): WebhookConfig {
     },
     get verifyToken() {
       return read().WA_VERIFY_TOKEN;
+    },
+    get appVerifyTokens() {
+      return appVerifyTokens(overlayNumbers());
     },
     get numbers() {
       return lineNumbers(read());

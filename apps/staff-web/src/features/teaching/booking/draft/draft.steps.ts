@@ -1,5 +1,7 @@
+import { courseDaysFit } from '@ab/shared';
 import type { BookingKind } from './contract';
 import { days } from './draft.days';
+import { familiesReady } from './draft.families';
 import type { BookingDraft, StepKey } from './draft';
 import { isNewStudent, newStudentReady } from '@/features/teaching/booking/steps/who/new-student';
 
@@ -21,15 +23,17 @@ const TRIAL_DATE_FLOW: readonly StepKey[] = ['teacher', 'package', 'slot', 'revi
 export const stepsFor = (kind: BookingKind): readonly StepKey[] => FLOWS[kind];
 
 /** The steps of this draft: the reduced flow when it books a subscription's course or a new trial date. */
-export function stepsOf(d: Pick<BookingDraft, 'kind' | 'course' | 'trialDate'>): readonly StepKey[] {
+export function stepsOf(
+  d: Pick<BookingDraft, 'kind' | 'course' | 'trialDate'>,
+): readonly StepKey[] {
   if (d.course) return COURSE_FLOW;
   return d.trialDate ? TRIAL_DATE_FLOW : FLOWS[d.kind];
 }
 
-/** A course needs exactly its days a week; any other booking one picked slot at least. */
+/** A course takes one up to its days a week; any other booking one picked slot at least. */
 function slotReady(d: BookingDraft): boolean {
   if (d.startsAt === null) return false;
-  return !d.course || days(d).length === d.course.perWeek;
+  return !d.course || courseDaysFit(d.course.perWeek, days(d).length);
 }
 
 export function stepReady(d: BookingDraft, step: StepKey): boolean {
@@ -42,7 +46,7 @@ export function stepReady(d: BookingDraft, step: StepKey): boolean {
     case 'missed':
       return d.missed !== null;
     case 'invoice':
-      return d.invoice !== null;
+      return d.invoice !== null && familiesReady(d);
     case 'teacher':
       return d.teacher?.has_availability === true;
     case 'slot':

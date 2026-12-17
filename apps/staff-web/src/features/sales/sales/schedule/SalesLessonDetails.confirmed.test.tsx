@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { t } from '@ab/web-kit';
@@ -5,7 +6,7 @@ import { scheduleLesson } from '@/features/sales/sales/academy.fixtures';
 import { renderWithQuery } from '@/features/sales/sales/academy.test-utils';
 import { SalesLessonDetails } from './SalesLessonDetails';
 
-const AHEAD = new Date(Date.now() + 3_600_000).toISOString();
+const AHEAD = new Date(currentServerNow().getTime() + 3_600_000).toISOString();
 
 describe('SalesLessonDetails — «أكّد المعلم الحضور» (docs/46 C4)', () => {
   it('shows the chip once the teacher said «سأحضر»', () => {

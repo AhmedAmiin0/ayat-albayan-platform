@@ -17,6 +17,12 @@ describe('parseInboxSearch', () => {
     expect(parseInboxSearch({ phone: '+1234567890123456' })).toEqual({ page: 1 });
   });
 
+  it('keeps a teacher chat ref (docs/71 Part 2) and drops a malformed one', () => {
+    const ref = `t_${'a'.repeat(43)}`;
+    expect(parseInboxSearch({ phone: ref })).toEqual({ phone: ref, page: 1 });
+    expect(parseInboxSearch({ phone: `t_${'a'.repeat(42)}` })).toEqual({ page: 1 });
+  });
+
   it('accepts unread as the string the URL gives back', () => {
     expect(parseInboxSearch({ unread: 'true' })).toEqual({ unread: true, page: 1 });
   });

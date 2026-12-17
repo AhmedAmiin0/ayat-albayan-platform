@@ -74,27 +74,39 @@ export type DropInput = StaleInput & {
   staff?: readonly StaffAtSend[];
 };
 
+interface Drop {
+  code: 'expired' | 'stale';
+  text: string;
+}
+
+const staffGone = (row: DropInput): string | null =>
+  row.staff && isStaffAlert(row.template_key) ? staffStale(row.staff, row.phone_e164 ?? '') : null;
+
+const STALE_CHECKS: readonly ((row: DropInput) => string | null)[] = [
+  staffGone,
+  (row) => (newStudentRetimed(row) ? 'lesson retimed' : null),
+  staleReason,
+];
+
 /**
- * A queued row the worker drops before claiming it: past its send window, a staff alert whose
- * teacher may no longer hear from the academy (staffStale), or stale (above).
+ * Why a queued row is no longer right to send (its time aside): a staff alert whose teacher may no
+ * longer hear from the academy (staffStale), a retimed new-student alert, or stale (above).
+ * A staff retry asks it too, so a retried row is refused instead of dropped at send time.
  */
-export function dropReason(row: DropInput, now: Date): { code: 'expired' | 'stale'; text: string } | null {
-  const lessonStartsAt = row.lesson?.starts_at ?? null;
-  if (
-    messageExpired({
-      templateKey: row.template_key,
-      expiresAt: row.expires_at,
-      lessonStartsAt,
-      now,
-    })
-  ) {
-    return { code: 'expired', text: 'expired before it was sent' };
-  }
-  const staff = row.staff && isStaffAlert(row.template_key) ? staffStale(row.staff, row.phone_e164 ?? '') : null;
-  if (staff) return { code: 'stale', text: staff };
-  if (newStudentRetimed(row)) return { code: 'stale', text: 'lesson retimed' };
-  const stale = staleReason(row);
-  return stale ? { code: 'stale', text: stale } : null;
+export function staleDrop(row: DropInput): Drop | null {
+  const text = STALE_CHECKS.reduce<string | null>((found, check) => found ?? check(row), null);
+  return text === null ? null : { code: 'stale', text };
+}
+
+/** A queued row the worker drops before claiming it: past its send window, or staleDrop. */
+export function dropReason(row: DropInput, now: Date): Drop | null {
+  const expired = messageExpired({
+    templateKey: row.template_key,
+    expiresAt: row.expires_at,
+    lessonStartsAt: row.lesson?.starts_at ?? null,
+    now,
+  });
+  return expired ? { code: 'expired', text: 'expired before it was sent' } : staleDrop(row);
 }
 
 function followUpStale({ lead, dedup_key }: StaleInput): string | null {

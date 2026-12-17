@@ -29,6 +29,7 @@ export const KAPSO_SHAPE = {
 };
 
 type KapsoLine = 'notifications' | 'chat';
+type KapsoIds = Pick<KapsoLineEnv, 'phoneNumberId' | 'wabaId'>;
 
 /** The per-line ids a kapso line reuses (the same WA_* / WA_CHAT_* keys as under meta), by key name. */
 function idsOf(env: Env, line: KapsoLine) {
@@ -49,10 +50,16 @@ const sameNumber = (env: Env, line: KapsoLine) => line === 'chat' && duplicateCh
  */
 export function kapsoLine(env: Env, line: KapsoLine): KapsoLineEnv | null {
   const [phoneNumberId, wabaId] = Object.values(idsOf(env, line));
+  if (!phoneNumberId || !wabaId || sameNumber(env, line)) return null;
+  return kapsoAt(env, { phoneNumberId, wabaId });
+}
+
+/** Kapso's base, version and project key around a number's own ids; null while a key is unset. */
+export function kapsoAt(env: Env, ids: KapsoIds): KapsoLineEnv | null {
   const base = env.KAPSO_API_BASE?.replace(/\/+$/, '');
   const apiKey = env.KAPSO_API_KEY;
-  if (!base || !phoneNumberId || !wabaId || !apiKey || sameNumber(env, line)) return null;
-  return { provider: 'kapso', base, version: env.KAPSO_API_VERSION, phoneNumberId, wabaId, apiKey };
+  const version = env.KAPSO_API_VERSION;
+  return base && apiKey ? { provider: 'kapso', base, version, ...ids, apiKey } : null;
 }
 
 /** NAMES (never values) of what a kapso line still lacks (a duplicate chat id is duplicateChatPhone, not a gap). */

@@ -25,14 +25,16 @@ export const SEND_TIMEOUT_MS = 30_000;
 
 /**
  * The slow deadline: writes that wait for a sender pass (Outbox.send: up to 30 s + 5 s), a chat
- * file (ffmpeg and a Storage check: a retry with its id fails on the existing object), and admin
- * writes that call Meta or Google or walk every row. Cutting them at 30 s would report a send that
- * is still going, and a retry could send twice (the join link's dedup bucket is 5 minutes).
+ * file (ffmpeg and a Storage check: a retry with its id fails on the existing object), the price
+ * list PDF (a cold browser per list, then its render), and admin writes that call Meta or Google
+ * or walk every row. Cutting them at 30 s would report a send that is still going, and a retry
+ * could send twice (the join link's dedup bucket is 5 minutes).
  */
 export const SLOW_SEND_TIMEOUT_MS = 120_000;
 const SLOW_SENDS = [
   /^\/lessons\/[^/]+\/(join-link|feedback-request)$/,
   /^\/threads\/[^/]+\/(file|messages\/[^/]+\/reaction)$/,
+  /^\/pricing\/list-pdf$/,
   /^\/calls\/permission\/[^/]+\/request$/,
   /^\/messaging\/templates(\/[^/]+\/submit)?$/,
   /^\/admin\/google\/(reconcile|discover|drive|items\/[^/]+\/retry)$/,

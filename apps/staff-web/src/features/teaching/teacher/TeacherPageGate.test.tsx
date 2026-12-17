@@ -1,4 +1,4 @@
-import { PUBLIC_SETTING_DEFAULTS } from '@ab/settings';
+import { PUBLIC_SETTING_DEFAULTS, type TeacherPage } from '@ab/settings';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -20,10 +20,10 @@ vi.mock('@tanstack/react-router', () => ({
   },
 }));
 
-function renderGate(client: QueryClient) {
+function renderGate(client: QueryClient, page: TeacherPage = 'earnings') {
   render(
     <QueryClientProvider client={client}>
-      <TeacherPageGate page="earnings">
+      <TeacherPageGate page={page}>
         <p>the page</p>
       </TeacherPageGate>
     </QueryClientProvider>,
@@ -71,5 +71,17 @@ describe('TeacherPageGate (settings «صفحات المعلم»)', () => {
   it('another switch on does not open this page', () => {
     renderGate(setTeacherPages(freshClient(), false, { teacher_feedback_enabled: true }));
     expect(navigateTo).toHaveBeenCalledWith('/teacher');
+  });
+
+  it.each([
+    ['whatsapp', 'chats', true],
+    ['whatsapp', 'messages', false],
+    ['app', 'messages', true],
+    ['app', 'chats', false],
+  ] as const)('mode %s: the %s page opens = %s', (mode, page, opens) => {
+    const client = setTeacherPages(freshClient(), true, { teacher_student_chat_mode: mode });
+    renderGate(client, page);
+    expect(screen.queryByText('the page') !== null).toBe(opens);
+    expect(navigateTo.mock.calls.length > 0).toBe(!opens);
   });
 });

@@ -1,10 +1,11 @@
 import { courseStopLessonsText, datesText } from '@ab/client-core';
-import { COURSE_STOP_REASON_MAX, type CourseStopPreview } from '@ab/shared';
-import { Field, Input, t, useViewerTz } from '@ab/web-kit';
+import type { CourseStopPreview } from '@ab/shared';
+import { t, useViewerTz } from '@ab/web-kit';
+import type { ReactNode } from 'react';
 import { Amount } from '@/features/finance/subscriptions';
 import { dateLabel, dayIn } from '@/features/teaching/schedule';
 import { StopMoneyChoice } from './refund/StopMoneyChoice';
-import type { StopMoneyView } from './refund/use-stop-money';
+import type { StopMoneyView } from './refund/stop-money-view';
 
 /** What a stop does: N future lessons cancelled, the schedule ends, the money and history kept. */
 function StopSummary({ preview, keeps }: { preview: CourseStopPreview; keeps: boolean }) {
@@ -51,34 +52,19 @@ function StoppedLine({ stopped }: { stopped: NonNullable<CourseStopPreview['stop
 
 interface BodyProps {
   preview: CourseStopPreview;
-  /** `missing` shows the required error after confirm. */
-  reason: { value: string; onChange: (v: string) => void; missing: boolean };
+  /** The reason field, bound to the form that holds it. */
+  reason: ReactNode;
   /** The money choice. */
   money: StopMoneyView;
 }
 
 export function StopBody({ preview, reason, money }: BodyProps) {
-  const words = t.courseActions.stop;
   if (preview.stopped) return <StoppedLine stopped={preview.stopped} />;
   return (
     <>
       <StopSummary preview={preview} keeps={money.state.mode !== 'refund'} />
       {money.money && <StopMoneyChoice preview={preview} view={money} money={money.money} />}
-      <Field
-        label={words.reason}
-        hint={words.reasonHint}
-        error={reason.missing ? words.reasonRequired : undefined}
-      >
-        {(p) => (
-          <Input
-            {...p}
-            value={reason.value}
-            required
-            maxLength={COURSE_STOP_REASON_MAX}
-            onChange={(e) => reason.onChange(e.target.value)}
-          />
-        )}
-      </Field>
+      {reason}
     </>
   );
 }

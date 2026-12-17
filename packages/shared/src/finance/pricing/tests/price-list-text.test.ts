@@ -18,6 +18,7 @@ describe('priceListText with the real Arabic labels (docs/08 §3b)', () => {
       '• الباقة المتقدمة (12 حلقة): 243\u00A0ر.س',
       '• الباقة الشاملة (16 حلقة): 315\u00A0ر.س',
       '• باقة الـ28 حلقة: 495\u00A0ر.س',
+      '• باقة الحلقة الأسبوعية (4 حلقات): 81\u00A0ر.س',
       '• الاشتراك الشهري المكثّف (20 حلقة في الشهر): 378\u00A0ر.س',
       '',
       'مدة الحلقة 45 دقيقة:',
@@ -25,6 +26,7 @@ describe('priceListText with the real Arabic labels (docs/08 §3b)', () => {
       '• الباقة المتقدمة (12 حلقة): 324\u00A0ر.س',
       '• الباقة الشاملة (16 حلقة): 432\u00A0ر.س',
       '• باقة الـ28 حلقة: 693\u00A0ر.س',
+      '• باقة الحلقة الأسبوعية (4 حلقات): 108\u00A0ر.س',
       '• الاشتراك الشهري المكثّف (20 حلقة في الشهر): 513\u00A0ر.س',
       '',
       'مدة الحلقة 60 دقيقة:',
@@ -32,6 +34,7 @@ describe('priceListText with the real Arabic labels (docs/08 §3b)', () => {
       '• الباقة المتقدمة (12 حلقة): 423\u00A0ر.س',
       '• الباقة الشاملة (16 حلقة): 567\u00A0ر.س',
       '• باقة الـ28 حلقة: 891\u00A0ر.س',
+      '• باقة الحلقة الأسبوعية (4 حلقات): 144\u00A0ر.س',
       '• الاشتراك الشهري المكثّف (20 حلقة في الشهر): 675\u00A0ر.س',
       '',
       'باقة الحلقة الأسبوعية (4 حلقات - 90 دقيقة للحلقة): 261\u00A0ر.س',
@@ -62,11 +65,11 @@ describe('priceListText with the real Arabic labels (docs/08 §3b)', () => {
   it('another country is listed in dollars', () => {
     const list = priceList({ country: 'EG', students: 1, discount: 0, usdRate: 0.25 });
     const lines = priceListText(list, ar.pricing).split('\n');
-    expect(lines.slice(9, 11)).toEqual([
+    expect(lines.slice(10, 12)).toEqual([
       'مدة الحلقة 45 دقيقة:',
       '• الباقة الأساسية (8 حلقات): 30\u00A0$',
     ]);
-    expect(lines[23]).toBe('باقة الحلقة الأسبوعية (4 حلقات - 90 دقيقة للحلقة): 37\u00A0$');
+    expect(lines[26]).toBe('باقة الحلقة الأسبوعية (4 حلقات - 90 دقيقة للحلقة): 37\u00A0$');
   });
 
   it('every listed price is the single offer price for the same choice', () => {

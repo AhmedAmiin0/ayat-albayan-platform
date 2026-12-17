@@ -14,8 +14,7 @@ import { useBookingMode, useCourseHeld } from '@/features/teaching/booking/mode'
 import { ReviewSummary } from '@/features/teaching/booking/steps/review/ReviewSummary';
 import { OutsideNote } from '@/features/teaching/booking/steps/slots/other-time';
 import { isSeriesClean, useSeriesCheck } from '@/features/teaching/booking/steps/review/SeriesCheck';
-
-const INVOICE_ERRORS = new Set(['invoice_required', 'invoice_type', 'invoice_too_large', 'invoice_path', 'invoice_message', 'media_expired']);
+import { isInvoiceError } from '@/features/teaching/booking/steps/review/invoice-errors';
 
 export interface ReviewStepProps {
   draft: BookingDraft;
@@ -59,8 +58,7 @@ export function ReviewStep({
   const failed = course && (series.check.isError || (series.check.data !== undefined && !clean));
   const conflicts = conflictsOf(book.error);
   const duplicates = duplicateCandidates(book.error);
-  // A missing, wrong or expired invoice is fixed on the invoice step, not here.
-  const backToInvoice = INVOICE_ERRORS.has(apiErrorCode(book.error) ?? '');
+  const backToInvoice = isInvoiceError(book.error);
   // The first lesson passed while the review was open (or in a resumed draft): back to the slot step.
   const past = apiErrorCode(book.error) === 'date_in_past';
 

@@ -95,6 +95,11 @@ describe('TeacherBoard «طلابي» (docs/46 C1, docs/48)', () => {
     });
   });
 
+  it('the head row never widens the board: the segment strip scrolls in itself (docs/66 §1.3)', () => {
+    renderBoard(ME);
+    expect(kinds().parentElement?.className).toContain('min-w-0');
+  });
+
   it('an empty segment says so with one hint sentence; no window caption', () => {
     renderBoard({ ...ME, students: [kid('s-3', 'ريم', 'churned')] });
     expect(screen.getByText(t.teacherBoard.noStudents)).toBeTruthy();

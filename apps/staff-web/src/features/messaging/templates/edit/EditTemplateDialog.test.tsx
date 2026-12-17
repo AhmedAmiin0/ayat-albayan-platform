@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { template } from '@/features/messaging/inbox/testing/inbox-fixture';
@@ -51,7 +52,7 @@ describe('EditTemplateDialog', () => {
   });
 
   it('an approved template edited today waits: the save is disabled, the next time shown', () => {
-    open(template({ key: 'offer', approved_edits: [new Date().toISOString()] }));
+    open(template({ key: 'offer', approved_edits: [currentServerNow().toISOString()] }));
     expect(screen.getByRole<HTMLButtonElement>('button', { name: S.save }).disabled).toBe(true);
     expect(screen.getByRole('status').textContent).toContain(S.nextAt.split('{when}')[0]);
   });

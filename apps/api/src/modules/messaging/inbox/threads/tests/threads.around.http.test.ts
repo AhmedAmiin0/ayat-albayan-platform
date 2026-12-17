@@ -2,6 +2,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import { messageRow } from '@/modules/messaging/whatsapp/sender/sender.fakes';
 import { PHONE, threadRow } from '@/modules/messaging/inbox/inbox.fakes';
 import { inboxApp, NO_PEOPLE } from '@/modules/messaging/inbox/test-app';
+import { refUrl } from '@/modules/messaging/inbox/teacher-ref.fakes';
 
 type App = Awaited<ReturnType<typeof inboxApp>>;
 const HIT = 'b0000000-0000-4000-8000-000000000042';
@@ -28,7 +29,8 @@ describe('GET /threads/:phone?around=', () => {
 
   for (const token of ['admin', 'sales', 'teacher']) {
     it(`${token}: the window is read, nothing stamped, no people / lessons / lists`, async () => {
-      const res = await t.call({ method: 'GET', url: `${URL}?around=${HIT}`, token });
+      const base = token === 'teacher' ? refUrl(PHONE) : URL;
+      const res = await t.call({ method: 'GET', url: `${base}?around=${HIT}`, token });
       expect(res.statusCode).toBe(200);
       expect(res.json().messages.map((m: { id: string }) => m.id)).toEqual([HIT]);
       const read = expect.objectContaining({ around: HIT, limit: 50 });

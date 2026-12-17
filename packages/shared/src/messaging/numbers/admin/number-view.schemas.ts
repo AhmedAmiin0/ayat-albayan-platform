@@ -50,6 +50,8 @@ export const numberViewSchema = z.object({
   phone_number_id: z.string(),
   waba_id: z.string().nullable(),
   app_id: z.string().nullable(),
+  /** The linked Meta app (docs/71 part 1); null = the number carries its own settings. */
+  meta_app_id: z.string().nullable(),
   display_phone_e164: z.string().nullable(),
   enabled: z.boolean(),
   is_default: z.boolean(),

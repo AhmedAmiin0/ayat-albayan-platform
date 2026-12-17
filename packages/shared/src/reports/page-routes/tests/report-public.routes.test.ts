@@ -34,7 +34,7 @@ describe('reportPublicRoutes', () => {
   });
 
   it('answers the masked numbers, and nothing for the code steps', () => {
-    const access = { available: true, to: [{ to: 'teacher', masked: '••••01' }] };
+    const access = { available: true, to: [{ to: 'family', masked: '••••01' }] };
     expect(routes.access.response.parse(access)).toEqual(access);
     expect(routes.access.response.safeParse({ to: [] }).success).toBe(false);
     expect([routes.code.response, routes.verify.response]).toEqual(['empty', 'empty']);

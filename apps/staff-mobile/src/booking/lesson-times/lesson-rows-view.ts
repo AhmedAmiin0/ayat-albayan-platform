@@ -1,6 +1,7 @@
 import { pastRows, picksFromRows, repeatedDays, type LessonRow } from '@ab/client-core';
 import { counted } from '@ab/core';
-import { pickProgress } from '@ab/schedule';
+import { courseDaysFit } from '@ab/shared';
+import { pickUpToProgress } from '@ab/schedule';
 import { t } from '@ab/mobile-kit';
 
 // A past time keeps next shut because the API refuses or silently skips it; pure.
@@ -18,30 +19,55 @@ interface RowsView {
   removable: boolean;
 }
 
-const headingOf = (fixed: boolean, count: number): string =>
-  fixed ? counted(t.booking.pickNDays, count) : t.booking.pickDayTimes;
-
 interface ViewAt {
-  fixed: boolean;
+  /** A course's days a week: it books one up to that many; null = a free count up to seven. */
+  most: number | null;
   tz: string;
   now: Date;
 }
 
-/** Every row filled, none repeated or past. */
+const isFewer = (most: number, picked: number): boolean => picked >= 1 && picked < most;
+const fewerNote = (most: number, picked: number): string | null =>
+  isFewer(most, picked) ? t.booking.fewerDaysNote : null;
+
+/**
+ * A course's day count line (courseDaysFit): what to pick while nothing is, the days to remove
+ * above `most`, and below it that the same lessons run over more weeks; null for a custom count.
+ */
+export function courseDaysLine(most: number | null, picked: number): string | null {
+  if (most === null) return null;
+  return pickUpToProgress(t.booking, picked, most) ?? fewerNote(most, picked);
+}
+
+const headingOf = (most: number | null): string =>
+  most === null ? t.booking.pickDayTimes : counted(t.booking.pickUpToNDays, most);
+
+/** The heading already asks for the days, so the line waits for a first pick. */
+const progressOf = (most: number | null, picked: number): string | null =>
+  picked > 0 ? courseDaysLine(most, picked) : null;
+
+const isTouched = (row: LessonRow): boolean => row.date !== '' || row.time !== '';
+
+/** A course leaves an untouched row out (fewer days); a free count fills every row. */
+const rowsToFill = (rows: readonly LessonRow[], most: number | null): readonly LessonRow[] =>
+  most === null ? rows : rows.filter(isTouched);
+
+/** Every row to fill is filled, none repeated or past, and the count fits. */
 const isReady = (p: { rows: readonly LessonRow[]; picks: string[]; blocked: number[] }): boolean =>
   p.picks.length > 0 && p.picks.length === p.rows.length && p.blocked.length === 0;
 
-export function rowsView(rows: readonly LessonRow[], { fixed, tz, now }: ViewAt): RowsView {
+export function rowsView(rows: readonly LessonRow[], { most, tz, now }: ViewAt): RowsView {
   const picks = picksFromRows(rows, tz);
   const past = pastRows(rows, { tz, now });
   const repeated = repeatedDays(rows);
+  const filled = isReady({ rows: rowsToFill(rows, most), picks, blocked: [...repeated, ...past] });
   return {
     picks,
     repeated,
-    ready: isReady({ rows, picks, blocked: [...repeated, ...past] }),
-    heading: headingOf(fixed, rows.length),
-    progress: fixed ? pickProgress(t.booking, picks.length, rows.length) : null,
-    canAdd: !fixed && rows.length < MAX_ROWS,
-    removable: !fixed && rows.length > 1,
+    ready: filled && courseDaysFit(most, picks.length),
+    heading: headingOf(most),
+    progress: progressOf(most, picks.length),
+    canAdd: rows.length < (most ?? MAX_ROWS),
+    removable: rows.length > 1,
   };
 }

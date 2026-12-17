@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react-native';
 import { ApiError, t } from '@ab/mobile-kit';
 import { createTestQueryClient, renderWithQuery } from '@/test/query';
@@ -19,7 +20,7 @@ jest.mock('expo-router', () => ({
 }));
 
 const PATH = '/threads/%2B966552147730/text';
-const minutesAgo = (n: number) => new Date(Date.now() - n * 60_000).toISOString();
+const minutesAgo = (n: number) => new Date(currentServerNow().getTime() - n * 60_000).toISOString();
 const ME = { id: uid('u1'), role: 'sales', permissions: ['inbox.read', 'inbox.send'] };
 const OWN_ID = uid('o1');
 const own = message({

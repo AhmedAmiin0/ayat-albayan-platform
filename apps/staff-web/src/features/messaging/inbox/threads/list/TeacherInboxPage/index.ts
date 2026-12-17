@@ -1,0 +1,1 @@
+export { TeacherInboxPage } from './TeacherInboxPage';

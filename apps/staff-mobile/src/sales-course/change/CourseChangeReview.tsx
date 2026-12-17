@@ -1,12 +1,12 @@
-import type { BookedCourse } from '@ab/shared';
+import { courseDaysFit, type BookedCourse } from '@ab/shared';
 import { counted } from '@ab/core';
 import { View } from 'react-native';
-import { type BookFailure, ConflictNotice } from '@/booking';
-import { t, AppText, Button, type, useTheme, ErrorLine, whenText } from '@ab/mobile-kit';
+import { type BookFailure, ConflictNotice, courseDaysLine } from '@/booking';
+import { t, AppText, Button, type, useTheme, ErrorLine, Note, whenText } from '@ab/mobile-kit';
 import { localDay } from '@/core/lib/money/format';
 import { CourseCheckNotice } from '@/sales-course/components/CourseCheckNotice';
 import { daysText, requestDays } from '@/sales-course/lib/course-days';
-import type { ChangeTarget } from './change-body';
+import { changeDaysMost, type ChangeTarget } from './change-body';
 import type { ChangeBody } from './change-calls.types';
 import { useCourseChangeCheck } from './change-queries';
 import { useOverride } from './OverrideField';
@@ -31,9 +31,10 @@ export function CourseChangeReview(props: CourseChangeReviewProps) {
   const viewer = { tz, cycle };
   const { color } = useTheme();
   const check = useCourseChangeCheck(body, target?.calls);
-  const need = course.perWeek ?? course.days.length;
   const override = useOverride({ target, check });
-  const ready = body !== null && picks.length === need && !override.blocked;
+  const most = changeDaysMost(course);
+  const ready = body !== null && courseDaysFit(most, picks.length) && !override.blocked;
+  const daysLine = courseDaysLine(most, picks.length);
   const line = { fontFamily: type.ui[500], fontSize: type.size.sm, lineHeight: type.lineHeight(type.size.sm), color: color.ink };
   const texts = t.booking.courseChange;
   return (
@@ -46,6 +47,7 @@ export function CourseChangeReview(props: CourseChangeReviewProps) {
         ))}
         <AppText style={{ ...line, color: color.ink2 }}>{texts.currentDays.replace('{days}', daysText(course.days, course.tz, viewer))}</AppText>
         {body ? <AppText style={line}>{texts.newDays.replace('{days}', daysText(requestDays(body), course.tz, viewer))}</AppText> : null}
+        {daysLine ? <Note>{daysLine}</Note> : null}
       </View>
       {check.isSuccess ? (
         <View style={{ gap: 4 }}>

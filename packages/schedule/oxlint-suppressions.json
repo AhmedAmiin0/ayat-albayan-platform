@@ -127,7 +127,7 @@
       "count": 1
     }
   },
-  "src/schemas/booking-extras.ts": {
+  "src/schemas/booking-extras/booking-extras.ts": {
     "complexity": {
       "count": 2
     },

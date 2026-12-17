@@ -27,6 +27,7 @@ export const OWNER_MAY_DESCRIBE: Readonly<Record<SettingOwner, (user: AuthUser) 
   communications: (user) => can(user, 'numbers.manage'),
   google_sync: isAdmin,
   notifications: (user) => can(user, 'notifications.manage'),
+  teacher_chat: (user) => can(user, 'settings.write'),
 };
 
 /** settings.write is checked by the route; this adds the owner's permission for an owned key. */
