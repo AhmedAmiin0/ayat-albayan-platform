@@ -3,7 +3,7 @@ import type { ChannelFileToSend } from '@ab/client-core';
 import type { LessonResourceView } from '@ab/shared';
 
 export interface LessonResourcesProps {
-  /** The lesson the materials belong to (the panel's next lesson). */
+  /** The lesson the materials belong to (the one picked in the panel). */
   lessonId: string;
 }
 

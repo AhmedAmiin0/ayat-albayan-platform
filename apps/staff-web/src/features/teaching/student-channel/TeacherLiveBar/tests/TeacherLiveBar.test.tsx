@@ -25,12 +25,12 @@ const running = (student_id: string) => ({
   ...{ lesson_id: LESSON, student_id, inside: false },
   ...{ started_at: '2026-12-18T14:00:00.000Z', ends_at: '2026-12-18T14:45:00.000Z' },
 });
-const show = (items: unknown[]) => {
+const show = (items: unknown[], more: object = {}) => {
   mockApi.answer('GET', '/teachers/me/running-lessons', { items, server_now: NOW });
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={client}>
-      <TeacherLiveBar rows={[row('s1', 'سلمى'), row('s2', 'آية')]} tz="Asia/Riyadh" />
+      <TeacherLiveBar rows={[row('s1', 'سلمى'), row('s2', 'آية')]} tz="Asia/Riyadh" {...more} />
     </QueryClientProvider>,
   );
 };
@@ -47,6 +47,31 @@ describe('the chat list top bar', () => {
       to: '/classroom/$lessonId',
       params: { lessonId: LESSON },
     });
+  });
+
+  it("the open thread's student is left out: her chat pins its own banner", async () => {
+    show([running('s1'), { ...running('s2'), lesson_id: 'b2222222-2222-4222-8222-222222222222' }], {
+      selected: 's1',
+    });
+    const other = t.lessonLive.runningWith.replace('{name}', 'آية');
+    expect(await screen.findByRole('region', { name: other })).toBeTruthy();
+    const mine = t.lessonLive.runningWith.replace('{name}', 'سلمى');
+    expect(screen.queryByRole('region', { name: mine })).toBeNull();
+  });
+
+  it('a lesson past its end that she is not inside leaves the bar', async () => {
+    mockApi.answer('GET', '/teachers/me/running-lessons', {
+      items: [running('s1')],
+      server_now: '2026-12-18T14:45:00.001Z',
+    });
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={client}>
+        <TeacherLiveBar rows={[row('s1', 'سلمى')]} tz="Asia/Riyadh" />
+      </QueryClientProvider>,
+    );
+    await vi.waitFor(() => expect(mockApi.reads()).toHaveLength(1));
+    expect(screen.queryByRole('region', { name: t.lessonLive.liveBar })).toBeNull();
   });
 
   it('nothing running, or a student no longer listed: no bar at all', async () => {

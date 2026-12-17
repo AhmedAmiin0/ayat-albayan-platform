@@ -3,7 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { channelPage } from '@ab/web-kit/testing';
-import { TeacherMessagesPage } from './TeacherMessagesPage';
+import { TeacherMessagesPage } from '@/features/teaching/student-channel/TeacherMessagesPage';
 import { mockCall } from '@ab/testing/mock-call';
 
 const mockApi = mockCall();

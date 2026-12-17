@@ -1,9 +1,8 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { mockCall } from '@ab/testing/mock-call';
-import { LessonPanel } from '@/features/teaching/teacher-students/file/LessonPanel';
+import { NEXT, showPanel } from './lesson-panel.testing';
 
 const navigate = vi.hoisted(() => vi.fn());
 const mockApi = mockCall();
@@ -17,32 +16,25 @@ vi.mock('@tanstack/react-router', async (orig) => ({
 }));
 
 const w = t.teacherLessonPanel;
-const STUDENT = 'b1111111-1111-4111-8111-111111111111';
-const LESSON = 'a1111111-1111-4111-8111-111111111111';
-const NOW = '2026-12-18T10:00:00.000Z';
-const NEXT = {
-  lesson_id: LESSON,
-  starts_at: '2026-12-18T14:00:00.000Z',
-  ends_at: '2026-12-18T14:45:00.000Z',
-  opens_at: '2026-12-18T13:45:00.000Z',
-  closes_at: '2026-12-18T14:45:00.000Z',
-  state: 'early',
-};
-const base = `/teachers/me/channels/${STUDENT}`;
-const show = (next: unknown) => {
-  mockApi.answer('GET', `${base}/lesson-window`, { next, server_now: NOW });
-  mockApi.answer('GET', `${base}/running-lesson`, { running: null, server_now: NOW });
-  mockApi.answer('GET', `/teachers/me/lessons/${LESSON}/resources`, { items: [] });
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  render(
-    <QueryClientProvider client={client}>
-      <LessonPanel studentId={STUDENT} tz="Asia/Riyadh" />
-    </QueryClientProvider>,
-  );
-};
+const show = (next: unknown) => showPanel(mockApi, { next });
 const headings = () => screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
 
 describe('the lesson part of the teacher student file', () => {
+  it('from the start on the server clock, move and cancel are closed with the reason', async () => {
+    showPanel(mockApi, { next: NEXT, now: NEXT.starts_at });
+    const move = await screen.findByRole('button', { name: w.reschedule });
+    expect(move.hasAttribute('disabled')).toBe(true);
+    expect(screen.getByRole('button', { name: w.cancel }).hasAttribute('disabled')).toBe(true);
+    expect(screen.getByText(w.startedHint)).toBeTruthy();
+  });
+
+  it('before the start both are open, with no reason', async () => {
+    show(NEXT);
+    const move = await screen.findByRole('button', { name: w.reschedule });
+    expect(move.hasAttribute('disabled')).toBe(false);
+    expect(screen.queryByText(w.startedHint)).toBeNull();
+  });
+
   afterEach(() => mockApi.reset());
 
   it('orders the next lesson, its actions, its materials, then the chat', async () => {

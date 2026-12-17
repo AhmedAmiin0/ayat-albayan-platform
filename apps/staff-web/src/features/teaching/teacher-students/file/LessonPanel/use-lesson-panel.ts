@@ -1,8 +1,8 @@
-import { lessonLiveKeys, lessonWindowQueryOptions } from '@ab/client-core';
+import { lessonLiveKeys, lessonStarted, lessonWindowQueryOptions } from '@ab/client-core';
 import { dateClockText } from '@ab/time';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useId, useState } from 'react';
-import { call, t, useClock } from '@ab/web-kit';
+import { call, t, useClock, useElapsedSince } from '@ab/web-kit';
 import { LESSONS_KEY } from '@/features/teaching/schedule';
 import { useOpenLesson } from '@/features/teaching/student-channel';
 import type { LessonPanelProps, LessonPanelView, PanelDialog } from './LessonPanel.types';
@@ -21,6 +21,7 @@ export function useLessonPanel({ studentId, tz }: LessonPanelProps): LessonPanel
   const refs = { audience: 'teacher', studentId } as const;
   const window = useQuery(lessonWindowQueryOptions(call, refs));
   const next = window.data?.next ?? null;
+  const started = lessonStarted(window.data, useElapsedSince(window.dataUpdatedAt));
   const done = (message: string) => {
     setDialog(null);
     setNotice(message);
@@ -35,6 +36,8 @@ export function useLessonPanel({ studentId, tz }: LessonPanelProps): LessonPanel
     when: next
       ? dateClockText(new Date(next.starts_at), { tz, ...clock }, FIELDS)
       : t.teacherLessonPanel.noLesson,
+    serverNow: window.data?.server_now,
+    closedReason: started ? t.teacherLessonPanel.startedHint : null,
     dialog,
     open: (d) => {
       setNotice(null);

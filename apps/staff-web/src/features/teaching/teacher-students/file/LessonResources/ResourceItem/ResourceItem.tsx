@@ -1,5 +1,4 @@
-import { Button } from '@ab/web-kit';
-import { ConfirmDialog } from '@/features/finance/payments';
+import { Button, FormAlert, InlineConfirm } from '@ab/web-kit';
 import type { ResourceItemProps } from './ResourceItem.types';
 import { useResourceItem } from './use-resource-item';
 
@@ -29,14 +28,17 @@ export function ResourceItem(p: ResourceItemProps) {
         {v.words.remove}
       </Button>
       {v.asking && (
-        <ConfirmDialog
-          title={v.removeLabel}
-          confirmLabel={v.words.remove}
-          pending={v.removing}
-          error={v.error}
-          onConfirm={v.confirm}
-          onClose={v.close}
-        />
+        <div className="grid w-full gap-2">
+          <InlineConfirm
+            message={v.removeLabel}
+            confirmLabel={v.words.remove}
+            tone="danger"
+            busy={v.removing}
+            onConfirm={v.confirm}
+            onCancel={v.close}
+          />
+          {v.error && <FormAlert>{v.error}</FormAlert>}
+        </div>
       )}
     </li>
   );
