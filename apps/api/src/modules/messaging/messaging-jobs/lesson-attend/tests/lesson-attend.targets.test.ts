@@ -1,0 +1,87 @@
+import { describe, expect, it } from 'vitest';
+import { attendTargets } from '../lesson-attend.plan';
+import {
+  aLesson,
+  aStudent,
+  GUARDIAN_PROFILE,
+  LESSON_ID,
+  TEACHER_PROFILE,
+  timing,
+} from './lesson-attend.builder';
+
+const RING1 = timing('11:50:00');
+const brief = (targets: ReturnType<typeof attendTargets>) =>
+  targets.map((t) => [t.kind, t.subject, t.profileIds]);
+
+describe('attendTargets', () => {
+  it('ring 1, nothing answered: the teacher and each family login', () => {
+    const targets = attendTargets(aLesson().build(), RING1);
+    expect(brief(targets)).toEqual([
+      ['lesson_attend_ring', `lesson:${LESSON_ID}:1`, [TEACHER_PROFILE]],
+      ['lesson_attend_ring', `lesson:${LESSON_ID}:1`, [GUARDIAN_PROFILE]],
+    ]);
+    expect(targets[0]?.data).toEqual({ lessonId: LESSON_ID });
+    expect(targets[0]?.vars.student).toBe('طالب s-1');
+    expect(targets[1]?.data).toEqual({ lessonId: LESSON_ID, studentId: 's-1' });
+    expect(targets[0]?.vars.when).not.toBe(targets[1]?.vars.when);
+  });
+
+  it('the ask before the rings, ring 2 after ring 1', () => {
+    const ask = attendTargets(aLesson().build(), timing('11:00:00'));
+    expect(brief(ask)[0]).toEqual(['lesson_attend_ask', `lesson:${LESSON_ID}`, [TEACHER_PROFILE]]);
+    const ring2 = attendTargets(aLesson().build(), timing('11:56:00'));
+    expect(brief(ring2)[0]).toEqual(['lesson_attend_ring', `lesson:${LESSON_ID}:2`, [TEACHER_PROFILE]]);
+  });
+
+  it('outside every window: nothing', () => {
+    expect(attendTargets(aLesson().build(), timing('10:00:00'))).toEqual([]);
+    expect(attendTargets(aLesson().build(), timing('12:00:00'))).toEqual([]);
+  });
+
+  it('a teacher who confirmed or entered hears nothing; the family still does', () => {
+    for (const lesson of [aLesson().teacherConfirmed().build(), aLesson().teacherEntered().build()])
+      expect(brief(attendTargets(lesson, RING1)).map((b) => b[2])).toEqual([[GUARDIAN_PROFILE]]);
+  });
+
+  it('a family that confirmed or asked to move hears nothing; the teacher still does', () => {
+    for (const lesson of [aLesson().familyConfirmed().build(), aLesson().familyRequestPending().build()])
+      expect(brief(attendTargets(lesson, RING1)).map((b) => b[2])).toEqual([[TEACHER_PROFILE]]);
+  });
+
+  it('a student who entered drops only their own logins', () => {
+    const students = [aStudent('s-1', { entered: true, guardian: { profile_id: 'g-a', tz: 'UTC' } }),
+      aStudent('s-2', { guardian: { profile_id: 'g-b', tz: 'UTC' } })];
+    const ids = brief(attendTargets(aLesson({ students }).build(), RING1)).map((b) => b[2]);
+    expect(ids).toEqual([[TEACHER_PROFILE], ['g-b']]);
+  });
+
+  it('a group lesson: the teacher only', () => {
+    expect(brief(attendTargets(aLesson().group().build(), RING1)).map((b) => b[2])).toEqual([
+      [TEACHER_PROFILE],
+    ]);
+  });
+
+  it('a lesson no longer open: nothing for anyone', () => {
+    for (const status of ['cancelled_by_teacher', 'completed', 'excused', 'rescheduled'] as const)
+      expect(attendTargets(aLesson({ status }).build(), RING1)).toEqual([]);
+  });
+
+  it('a lesson confirmed and the teacher in: nothing', () => {
+    const lesson = aLesson().familyConfirmed().teacherEntered().build();
+    expect(attendTargets(lesson, RING1)).toEqual([]);
+  });
+
+  it('no teacher or no teacher login: the family only, nothing throws', () => {
+    const none = aLesson({ teacher: null }).build();
+    const noLogin = aLesson({ teacher: { profile_id: null, tz: 'UTC' } }).build();
+    for (const lesson of [none, noLogin])
+      expect(brief(attendTargets(lesson, RING1)).map((b) => b[2])).toEqual([[GUARDIAN_PROFILE]]);
+  });
+
+  it('a student without a family login: the teacher only', () => {
+    const students = [aStudent('s-1', { guardian: null })];
+    expect(brief(attendTargets(aLesson({ students }).build(), RING1)).map((b) => b[2])).toEqual([
+      [TEACHER_PROFILE],
+    ]);
+  });
+});
