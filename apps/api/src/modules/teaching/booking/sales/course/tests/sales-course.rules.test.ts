@@ -1,6 +1,6 @@
 import type { CourseSubscription } from '@ab/shared';
 import { describe, expect, it } from 'vitest';
-import { courseBlock, courseOverlaps, courseProblem, isCourseRule, type CourseFacts, type CourseRule } from '@/modules/teaching/booking/sales/course/sales-course.rules';
+import { courseBlock, courseOverlaps, courseProblem, type CourseFacts, type CourseRule } from '@/modules/teaching/booking/sales/course/sales-course.rules';
 
 const SUB: CourseSubscription = { id: 'sub1', package: '8', duration: 45, lessons_total: 8, starts_on: '2026-10-10' };
 const REQ: CourseFacts['req'] = { durationMin: 45, startsOn: '2026-10-11', byday: [0, 2] };
@@ -76,17 +76,12 @@ describe('courseProblem — what the assistant may book for her subscription (ow
   });
 });
 
-describe('isCourseRule / courseOverlaps', () => {
-  it('an imported rule with no package is a course; a makeup (one day) is not', () => {
-    expect(isCourseRule(rule({ package: null }))).toBe(true);
-    expect(isCourseRule(rule({ starts_on: '2026-10-13', ends_on: '2026-10-13' }))).toBe(false);
-  });
-
-  it('a rule a change ended before its first day (it never ran) is not a course', () => {
+describe('courseOverlaps', () => {
+  it('only weekly courses (isCourseRule): an imported one counts, a makeup or a never-ran one not', () => {
     const never = rule({ package: null, starts_on: '2026-10-13', ends_on: '2026-10-12' });
-    expect(isCourseRule(never)).toBe(false);
-    expect(isCourseRule(rule({ starts_on: '2026-10-13', ends_on: '2026-10-14' }))).toBe(true);
-    expect(courseOverlaps([never], { from: '2026-10-01', to: null })).toBe(false);
+    const makeup = rule({ starts_on: '2026-10-13', ends_on: '2026-10-13' });
+    expect(courseOverlaps([never, makeup], { from: '2026-10-01', to: null })).toBe(false);
+    expect(courseOverlaps([rule({ package: null })], { from: '2026-10-01', to: null })).toBe(true);
   });
 
   it('an open span overlaps every course that has not ended before it', () => {

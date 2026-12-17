@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { codeBoundProblem, isCodeBound } from './code-bound';
+import { boundParams, codeBoundProblem, isCodeBound } from './code-bound';
 
 const link = { type: 'url', url: 'https://meet.google.com/{{1}}' };
 const reply = { type: 'quick_reply' };
@@ -33,5 +33,20 @@ describe('code-bound templates', () => {
       [{ type: 'url', url: 'https://example.org/{{1}}' }, reply],
     ];
     for (const buttons of cases) expect(codeBoundProblem(before, { params: 1, buttons })).toBe('code_bound_buttons');
+  });
+});
+
+describe('boundParams: the variables the code fills', () => {
+  it("lesson_join_link: the student and the lesson's weekday, date and time, whatever its row says", () => {
+    const declared = ['student_name', 'lesson_when'];
+    expect(boundParams('lesson_join_link', ['student_name'])).toEqual(declared);
+    expect(boundParams('lesson_join_link', declared)).toEqual(declared);
+  });
+
+  it("any other template keeps its row's own list", () => {
+    expect(boundParams('booking_confirmation', ['student_names', 'lesson_when']))
+      .toEqual(['student_names', 'lesson_when']);
+    expect(boundParams('summer_offer', ['var_1'])).toEqual(['var_1']);
+    expect(boundParams('toString', ['var_1'])).toEqual(['var_1']);
   });
 });

@@ -5,6 +5,7 @@ import {
   courseDaysFit,
   courseDaysPerWeek,
   courseOpensOn,
+  isCourseRule,
 } from './course';
 
 describe('courseDaysPerWeek', () => {
@@ -93,5 +94,21 @@ describe('courseDaysFit', () => {
     expect(courseDaysFit(null, 1)).toBe(true);
     expect(courseDaysFit(null, 5)).toBe(true);
     expect(courseDaysFit(null, 0)).toBe(false);
+  });
+});
+
+describe('isCourseRule', () => {
+  const rule = { starts_on: '2026-10-13', ends_on: null, package: '8' };
+
+  it('a weekly rule, also an imported one with no package; never a trial', () => {
+    expect(isCourseRule(rule)).toBe(true);
+    expect(isCourseRule({ ...rule, package: null })).toBe(true);
+    expect(isCourseRule({ ...rule, package: 'trial' })).toBe(false);
+  });
+
+  it('a makeup (one day) or a rule ended before its first day (it never ran) is not', () => {
+    expect(isCourseRule({ ...rule, ends_on: '2026-10-13' })).toBe(false);
+    expect(isCourseRule({ ...rule, ends_on: '2026-10-12' })).toBe(false);
+    expect(isCourseRule({ ...rule, ends_on: '2026-10-14' })).toBe(true);
   });
 });

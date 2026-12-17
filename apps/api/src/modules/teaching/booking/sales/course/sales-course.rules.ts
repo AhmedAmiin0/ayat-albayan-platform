@@ -1,6 +1,7 @@
 import {
   courseDaysFit,
   courseDaysPerWeek,
+  isCourseRule,
   type BookingRequest,
   type CourseBlock,
   type CourseSubscription,
@@ -13,14 +14,6 @@ import { HttpStatus } from '@nestjs/common';
 
 /** An active schedule_rules row of the student (schedule_rule_students). */
 export type CourseRule = { starts_on: string; ends_on: string | null; package: PackageSize | null };
-
-/**
- * A weekly course: not a trial and more than one day (a makeup or an instant lesson ends the day
- * it starts; a rule ended before its first day holds none, migration 20261219000300).
- * An imported rule may have no package: it still counts.
- */
-export const isCourseRule = (r: CourseRule): boolean =>
-  r.package !== 'trial' && (r.ends_on === null || r.ends_on > r.starts_on);
 
 export type CourseFacts = {
   req: Pick<BookingRequest, 'durationMin' | 'startsOn' | 'byday'>;

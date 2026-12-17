@@ -15,6 +15,9 @@ const candidate = (studentId: string): RoomCandidate => ({
   guardianId: 'g-riyadh',
   dedupKey: `lesson_reminder:lesson-1:${studentId}:room`,
   expiresAt: '2026-10-04T16:45:00.000Z',
+  startsAt: '2026-10-04T14:00:00Z',
+  tz: 'Asia/Riyadh',
+  platform: true,
 });
 const L = 'lesson_join_links';
 
@@ -49,7 +52,7 @@ describe('roomLinkRows', () => {
     ]);
     expect(row).toMatchObject({
       template_key: 'lesson_join_link',
-      template_params: { '1': 'سهيلة', button: token },
+      template_params: { '1': 'سهيلة', '2': 'الأحد 4 أكتوبر 17:00', button: token },
       phone_e164: '+966500000101',
       guardian_id: 'g-riyadh',
       lesson_id: 'lesson-1',

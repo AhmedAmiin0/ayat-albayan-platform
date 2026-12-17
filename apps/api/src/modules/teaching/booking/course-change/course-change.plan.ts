@@ -46,7 +46,14 @@ type StartFacts = {
   /** subscriptions.starts_on. */
   subStartsOn: string;
   /** Every rule of the course (any status). */
-  rules: readonly { status: string; teacher_id: string; starts_on: string; ends_on: string | null; byday: readonly number[]; start_time_local: string }[];
+  rules: readonly {
+    status: string;
+    teacher_id: string;
+    starts_on: string;
+    ends_on: string | null;
+    byday: readonly number[];
+    start_time_local: string;
+  }[];
   /** Same days still count as a change when the teacher changes. */
   teacherChanged?: boolean;
   /** The teacher the new rules get: the request's, else the course's (changePayload's head). */

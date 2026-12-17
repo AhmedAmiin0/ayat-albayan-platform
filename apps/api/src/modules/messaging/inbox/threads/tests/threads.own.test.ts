@@ -3,12 +3,15 @@ import type { BalanceRepo } from '@/modules/finance/subscriptions/money/balance.
 import type { PackagesService } from '@/modules/finance/subscriptions/money/packages.service';
 import { fakeDb } from '@/common/db/testing/fake-db';
 import { teacherListFilter } from '@/modules/messaging/inbox/threads/threads.list';
+import { readerOf } from '@/common/settings/settings.fakes';
+import { InboxSettings } from '@/modules/messaging/inbox/inbox.settings';
 import { ThreadsRepo } from '@/modules/messaging/inbox/threads/threads.repo';
 
 // The academy's own numbers leave the list in SQL, so total and pages agree. Example numbers.
 const OWN = ['+966500000009', '+966500000008'];
 const page = { page: 1, pageSize: 25 };
-const queriesOn = (db: ReturnType<typeof fakeDb>['db']) => new ThreadsRepo(db, {} as PackagesService, {} as BalanceRepo);
+const queriesOn = (db: ReturnType<typeof fakeDb>['db']) =>
+  new ThreadsRepo(db, {} as PackagesService, {} as BalanceRepo, readerOf(InboxSettings));
 
 describe('ThreadsQueries.list — hide', () => {
   it('one exact not-in on phone_e164 (v_threads and a chat list alike)', async () => {

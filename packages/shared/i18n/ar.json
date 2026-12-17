@@ -4388,8 +4388,6 @@
     "teacherLessonMinutes": "{n} دقيقة",
     "teacherReminderCrm": "{when} · {students} · رابط الحلقة: {join} · تقرير الحلقة: {report}",
     "teacherReminderCrmStudent": "{name} ({code})",
-    "teacherBackupLink": "{room} · الرابط الاحتياطي: {link}",
-    "teacherMeetClassroom": "غرفة الأكاديمية: {room} · وزر «Google Meet» رابط احتياطي",
     "teacherMeetOnly": "عبر زر «Google Meet» أدناه",
     "teacherNewStudentKind": {
       "trial": "تجريبية",
@@ -9764,7 +9762,6 @@
       "no_occurrences": "لا توجد حلقات في الأيام المختارة",
       "override_not_allowed": "تجاوز التعارض للمدير فقط",
       "same_teacher": "هذا هو معلم الطالب الحالي",
-      "starts_before_course": "التاريخ قبل بداية الدورة",
       "starts_before_subscription": "التاريخ قبل بداية الاشتراك",
       "teacher_inactive": "هذا المعلم غير نشط",
       "teacher_not_found": "لم يُعثر على المعلم",

@@ -51,7 +51,6 @@ const MOVE_CODES = [
   'no_occurrences',
   'override_not_allowed',
   'same_teacher',
-  'starts_before_course',
   'starts_before_subscription',
   'subscription_not_found',
   'teacher_inactive',

@@ -1,3 +1,5 @@
+import { isCourseRule } from '@ab/shared';
+
 // Pure rules for paid packages that have no weekly course.
 
 /** How long a package stays active without its course before the staff are told. */
@@ -29,9 +31,9 @@ interface LegacyRule {
   package: string | null;
 }
 
-/** A weekly course still running from `today` (not a trial, not a one-day makeup). */
+/** A weekly course (isCourseRule) still running from `today`. */
 const runs = (r: LegacyRule, today: string): boolean =>
-  r.package !== 'trial' && r.starts_on !== r.ends_on && (r.ends_on === null || r.ends_on >= today);
+  isCourseRule(r) && (r.ends_on === null || r.ends_on >= today);
 
 /**
  * The students with an imported weekly course still running: their days live on that course (the

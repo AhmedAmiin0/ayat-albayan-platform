@@ -36,19 +36,22 @@ const run = async (over: { v3?: boolean; v4?: boolean; auto?: boolean; link?: st
 describe('TeacherAlert with teacher_lesson_v4', () => {
   afterEach(() => vi.unstubAllEnvs());
 
-  it('approved, a platform lesson: {{6}} names our classroom; buttons [meet token, lesson id]', async () => {
-    const row = await run({ v4: true, auto: true });
-    expect([row?.template_key, row?.dedup_key]).toEqual(['teacher_lesson_v4', 'teacher_new_student:L1:T1']);
+  it('approved, a platform lesson: never v4 (no Meet button); v3 names our classroom alone', async () => {
+    const row = await run({ v3: true, v4: true, auto: true });
+    expect([row?.template_key, row?.dedup_key]).toEqual(['teacher_lesson_v3', 'teacher_new_student:L1:T1']);
     expect(row?.template_params).toMatchObject({
-      '6': 'غرفة الأكاديمية: https://app.example/classroom/L1 · وزر «Google Meet» رابط احتياطي',
-      buttons: ['meet-L1', 'L1'],
+      '6': 'https://app.example/classroom/L1',
+      buttons: ['join-L1', 'L1'],
     });
+    expect(JSON.stringify(row?.template_params)).not.toContain(MEET);
+    expect(await run({ v4: true, auto: true })).toBeUndefined();
   });
 
   it('approved, a static lesson: {{6}} points at the Meet button, no classroom', async () => {
     const row = await run({ v3: true, v4: true });
-    expect(row?.template_key).toBe('teacher_lesson_v4');
+    expect([row?.template_key, row?.dedup_key]).toEqual(['teacher_lesson_v4', 'teacher_new_student:L1:T1']);
     expect(row?.template_params['6']).toBe('عبر زر «Google Meet» أدناه');
+    expect(row?.template_params.buttons).toEqual(['meet-L1', 'L1']);
   });
 
   it('v4 not approved: v3 as today', async () => {

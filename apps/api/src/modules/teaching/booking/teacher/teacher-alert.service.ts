@@ -9,7 +9,7 @@ import { TeacherLessonLinks } from '@/modules/teaching/lesson-links';
 import { loadEnv } from '@/config/env/env';
 import { teacherAlerts } from './teacher-alert.plan';
 import { TeacherAlertRepo, type AlertLessonRow } from './teacher-alert.repo';
-import { alertV3 } from './teacher-alert.v3';
+import { alertV3, teacherNamed } from './teacher-alert.v3';
 
 /** The shared services TeacherAlert talks to (one injectable: constructors stay at ≤ 4 params). */
 @Injectable()
@@ -75,20 +75,21 @@ export class TeacherAlert {
     for (const { push } of teacherAlerts(base)) if (push) await this.deps.push.notifyProfiles(push);
     if (!(await this.deps.policy.isOn('teacher_new_student'))) return;
     const sendable = await this.queries.sendable();
+    const auto = await this.queries.academyAuto();
+    const named = lessons.map((l) => teacherNamed(l, auto));
     const wanted = TEACHER_LESSON_KEYS.some((k) => sendable.has(k));
-    const parts = wanted ? await this.v3(lessons) : undefined;
+    const parts = wanted ? await this.v3(named, auto) : undefined;
     const only = (key: string) => (sendable.has(key) ? parts : undefined);
     const versions = { v3: only('teacher_lesson_v3'), v4: only('teacher_lesson_v4') };
     // Only rows whose template can go, as the sender decides.
-    const rows = teacherAlerts({ ...base, ...versions }).flatMap((p) =>
+    const rows = teacherAlerts({ ...base, lessons: named, ...versions }).flatMap((p) =>
       p.message && sendable.has(p.message.template_key) ? [p.message] : [],
     );
     if (rows.length > 0) await this.queries.queue(rows);
   }
 
-  /** teacher_lesson_v3's / _v4's room, place and signed links per first lesson. */
-  private async v3(lessons: readonly AlertLessonRow[]) {
-    const auto = await this.queries.academyAuto();
+  /** teacher_lesson_v3's / _v4's room, Meet link and signed links per first lesson. */
+  private async v3(lessons: readonly AlertLessonRow[], auto: boolean) {
     const origin = firstOrigin(loadEnv().WEB_ORIGIN);
     return alertV3(lessons, { links: this.deps.links, auto, origin });
   }

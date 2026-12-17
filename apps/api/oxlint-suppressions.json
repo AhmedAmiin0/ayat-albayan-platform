@@ -3183,7 +3183,7 @@
   },
   "src/modules/messaging/reminders/plan/reminders.links.ts": {
     "stylistic/max-len": {
-      "count": 3
+      "count": 1
     },
     "ab/module-boundaries": {
       "count": 1
@@ -3252,7 +3252,7 @@
       "count": 1
     },
     "stylistic/max-len": {
-      "count": 15
+      "count": 13
     },
     "ab/module-boundaries": {
       "count": 1
@@ -6495,7 +6495,7 @@
       "count": 1
     },
     "stylistic/max-len": {
-      "count": 3
+      "count": 2
     }
   },
   "src/modules/teaching/booking/course-change/course-change.planner.ts": {
@@ -7081,7 +7081,7 @@
       "count": 1
     },
     "stylistic/max-len": {
-      "count": 2
+      "count": 1
     },
     "ab/module-boundaries": {
       "count": 1

@@ -1,5 +1,5 @@
 import { teacherReminderMessage, type OutboundTemplate } from '@ab/shared';
-import { storedLink, withBackup } from '@/modules/teaching/lesson-links';
+import { storedLink } from '@/modules/teaching/lesson-links';
 import { classroomUrl } from './reminders.links';
 import { ownJoin, teacherReminderCrm, type TeacherLinks } from './teacher-lesson.crm';
 import { teacherLessonV3 } from './teacher-lesson.v3';
@@ -17,8 +17,6 @@ interface TeacherTemplateInput {
     starts_at: string;
     ends_at: string;
     meeting_link: string | null;
-    /** A platform lesson's stored link, named after our classroom as the backup. */
-    fixed_link?: string | null;
     students: { name: string; code?: string | null }[];
   };
   /** The web origin (firstWebOrigin); '' = no CRM values and no v3. */
@@ -33,41 +31,35 @@ interface TeacherTemplateInput {
 type Lesson = TeacherTemplateInput['lesson'];
 
 /**
- * As sentLinks names the room: our classroom when the lesson's link is that page; the stored link
- * is a platform lesson's fixed_link, else a static lesson's own link (never our classroom).
+ * v4's Meet link: a static lesson's own usable link. sentLinks gives a platform lesson our
+ * classroom or nothing, so it never has one.
  */
-function reminderPlace(lesson: Lesson, origin: string) {
-  const room = classroomUrl(origin, lesson.id);
-  const classroom = lesson.meeting_link === room ? room : null;
-  const own = classroom ? null : lesson.meeting_link;
-  return { classroom, stored: storedLink(lesson.fixed_link ?? own) };
-}
+const storedOf = (lesson: Lesson, origin: string): string | null =>
+  lesson.meeting_link === classroomUrl(origin, lesson.id) ? null : storedLink(lesson.meeting_link);
 
 function v4Template(input: TeacherTemplateInput): OutboundTemplate | null {
   const { teacher, lesson, origin, links } = input;
   const ready = input.v4 === true && links !== undefined && origin !== '';
   if (!ready) return null;
-  const place = reminderPlace(lesson, origin);
-  return teacherLessonV4({ teacher, lesson, students: lesson.students, links, ...place });
+  const stored = storedOf(lesson, origin);
+  return teacherLessonV4({ teacher, lesson, students: lesson.students, links, stored });
 }
 
 function v3Template(input: TeacherTemplateInput): OutboundTemplate | null {
   const { teacher, lesson, origin, links } = input;
   const ready = input.v3 && links !== undefined && origin !== '';
   if (!ready) return null;
-  const room = withBackup(ownJoin(lesson, origin), lesson.fixed_link);
+  const room = ownJoin(lesson, origin);
   return teacherLessonV3({ teacher, lesson, students: lesson.students, room, links });
 }
 
 function olderTemplate(input: TeacherTemplateInput): OutboundTemplate {
   const { teacher, lesson, origin, links } = input;
-  // Starting with our classroom, the two links keep the plain template (the URL rides in {{2}}).
-  const meetingLink = lesson.meeting_link && withBackup(lesson.meeting_link, lesson.fixed_link);
   const meta = teacherReminderMessage({
     names: lesson.students.map((s) => s.name),
     startsAt: new Date(lesson.starts_at),
     tz: teacher.tz,
-    meetingLink,
+    meetingLink: lesson.meeting_link,
     teacherName: teacher.display_name_ar,
   });
   // The CRM's own teacher_lesson_reminder values beside Meta's (docs/19); null: Meta's only.
