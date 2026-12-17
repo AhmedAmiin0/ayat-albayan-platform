@@ -29,7 +29,7 @@ export function useFamilyChatScreen() {
     refs: { audience: 'portal', studentId: id } as const,
     media,
     tz,
-    cards: { onOpen },
+    cards: { onOpen, onOpenResource: onOpen },
     join: (lessonId: string) => enterLesson(id, lessonId),
     error: resource.error ? t.portal.fileFailed : null,
   };

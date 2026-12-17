@@ -1,3 +1,4 @@
+import { counted } from '@ab/core';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
@@ -97,7 +98,7 @@ describe('the running lesson in the family chat: the kit’s banner (item 4)', (
     const { tab } = fakeTab();
     show({ running: running() });
     const banner = await screen.findByRole('region', { name: W.running });
-    expect(banner.textContent).toContain(W.elapsed.replace('{n}', '12'));
+    expect(banner.textContent).toContain(counted(W.elapsed, 12));
     fireEvent.click(screen.getByRole('button', { name: W.join }));
     await waitFor(() => expect(tab.location.href).toBe(MEET));
   });

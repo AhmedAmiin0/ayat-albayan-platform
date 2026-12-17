@@ -1,3 +1,4 @@
+import { counted } from '@ab/core';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
 import { freshQueryClient, renderWithQuery } from '@ab/mobile-kit/testing';
@@ -67,7 +68,7 @@ test('inside the window: the call goes into the lesson the way its push does', a
 
 test('a running lesson: the kit’s banner, its minutes, and «انضم» into the lesson', async () => {
   await show({ running: running() });
-  expect(await screen.findByText(W.elapsed.replace('{n}', '12'), { exact: false })).toBeTruthy();
+  expect(await screen.findByText(counted(W.elapsed, 12), { exact: false })).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: W.join }));
   expect(openAlert).toHaveBeenCalledWith({ screen: 'live', studentId: STUDENT, lessonId: LESSON });
 });

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { EventListeners } from '@/common/infra/domain-events';
+import { ar } from '@/common/infra/i18n/server-text';
 import type { ChannelCards } from '@/modules/teaching/student-channels/cards';
 import { endedCard, lessonMinutes, startedCard } from '@/modules/teaching/student-channels/lesson-live/lesson-room.cards';
 import { LessonRoomListener } from '@/modules/teaching/student-channels/lesson-live/lesson-room.listener';
@@ -65,7 +66,7 @@ describe('LessonRoomListener', () => {
     expect(cards.postOnce).toHaveBeenCalledWith({
       lessonId: LESSON,
       card: { type: 'lesson_ended', lesson_id: LESSON, starts_at: '2026-12-18T10:00:00.000Z', minutes: 29 },
-      body: 'انتهت الحلقة · 29 دقيقة',
+      body: ar.chatCards.lessonEnded.replace('{minutes}', '29'),
     });
   });
 
