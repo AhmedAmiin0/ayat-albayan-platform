@@ -13,7 +13,7 @@ export const PAGE_ONE: MushafPage = {
   c: 'Tanzil Quran Text, tanzil.net',
 };
 
-export const PAGE_TWO: MushafPage = {
+const PAGE_TWO: MushafPage = {
   v: 1,
   p: 2,
   b: [

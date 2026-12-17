@@ -23,12 +23,13 @@ describe('the student on the phone', () => {
     expect(sent).toEqual([]);
   });
 
-  it('once allowed: points and shades, never marks a mistake; her pointer is «أنت هنا»', async () => {
+  it('once allowed: points and shades; marking stays the teacher’s, shown locked', async () => {
     const { sent, fromLead } = await openStage({ me: PUPIL });
     await word('1:1:1');
     await fromLead({ t: 'perm', student: true });
     expect(screen.getByText(t.mushaf.studentHint)).toBeTruthy();
-    expect(screen.queryByRole('radio', { name: t.mushaf.tools.mistake })).toBeNull();
+    const locked = screen.getByRole('radio', { name: t.mushaf.tools.mistake });
+    expect(locked.props.accessibilityState).toMatchObject({ disabled: true });
     await fireEvent.press(await word('1:2:3'));
     expect(sent).toEqual([{ t: 'point', w: '1:2:3' }]);
     expect(labelOf(await word('1:2:3'))).toContain(t.mushaf.pointer.me);
@@ -50,7 +51,7 @@ describe('the student on the phone', () => {
     await word('1:1:1');
     await fireEvent.press(screen.getByRole('button', { name: F.following }));
     await fromLead({ t: 'goto', p: 2 });
-    expect(screen.getByTestId('mushaf-where')).toHaveTextContent('الجزء ١ · الصفحة ١ من ٦٠٤');
+    expect(screen.getByTestId('mushaf-where')).toHaveTextContent('سورة الفاتحة · الصفحة ١');
     await fireEvent.press(screen.getByRole('button', { name: F.browsing }));
     expect(await screen.findByRole('header', { name: 'سورة البقرة' })).toBeTruthy();
   });

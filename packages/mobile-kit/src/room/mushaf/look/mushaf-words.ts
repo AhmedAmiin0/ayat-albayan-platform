@@ -1,6 +1,6 @@
-import { mushafWordLabel, type MushafTool, type MushafWordView } from '@ab/client-core/mushaf';
+import { mushafWordLabel, type MushafWordView } from '@ab/client-core/mushaf';
 import { indicDigits } from '@ab/core';
-import { MARK_KINDS, type WordKey } from '@ab/shared';
+import { MARK_KINDS, type MarkKind, type WordKey } from '@ab/shared';
 import { t } from '../../../lib/i18n/i18n';
 import { locale } from '../../../lib/i18n/locale';
 
@@ -13,7 +13,7 @@ export const wordLabel = (view: MushafWordView, at: { word: WordKey; text: strin
   mushafWordLabel(view, at, { ...t.mushaf, number: mushafNumber });
 
 /** What each tint means: the mark kinds, then a shaded verse. */
-export const LEGEND: readonly { key: string; label: string; look: MushafTool }[] = [
-  ...MARK_KINDS.map((kind) => ({ key: kind, label: t.mushaf.kinds[kind], look: kind })),
-  { key: 'shade', label: t.mushaf.shaded, look: 'shade' },
+export const LEGEND: readonly { key: string; label: string; kind: MarkKind | null }[] = [
+  ...MARK_KINDS.map((kind) => ({ key: kind, label: t.mushaf.kinds[kind], kind })),
+  { key: 'shade', label: t.mushaf.shaded, kind: null },
 ];

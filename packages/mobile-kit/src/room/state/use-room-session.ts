@@ -1,7 +1,7 @@
-import { useReducer, useState, useSyncExternalStore } from 'react';
-import { nextPhase, type RoomPhase } from '../model/room-phase';
+import { useReducer, useState, useSyncExternalStore, type ActionDispatch } from 'react';
+import { nextPhase, type PhaseEvent, type RoomPhase } from '../model/room-phase';
 import type { MediaWish, RoomCredentials, RoomPlatform } from '../model/room-types';
-import type { RoomTarget } from '@ab/schedule';
+import type { JoinRole, RoomTarget } from '@ab/schedule';
 import { useAutoJoin } from './use-auto-join';
 import { useRoomControls } from './use-room-controls';
 import { useRoomJoin } from './use-room-join';
@@ -17,9 +17,26 @@ export interface RoomSessionInput {
   direct?: boolean;
   /** Keep the device choice and skip the preview next time (the family's room only). */
   rememberChoice?: boolean;
+  /** One's role in this room, once the join answers (a staff app decides the report save by it). */
+  onJoinedAs?: (role: JoinRole | null) => void;
 }
 
 const START: RoomPhase = { step: 'checking' };
+
+interface AnswerPorts {
+  platform: RoomPlatform;
+  preview: Pick<ReturnType<typeof useRoomPreview>, 'setAnswer'>;
+  dispatch: ActionDispatch<[PhaseEvent]>;
+}
+
+/** The permission step's answer: ask the phone (or skip), keep a grant, move the phase on. */
+const answerWith =
+  ({ platform, preview, dispatch }: AnswerPorts) =>
+  async (ask: boolean) => {
+    const got = ask ? await platform.media.ask() : null;
+    if (got) preview.setAnswer(got);
+    dispatch({ type: 'answered', answer: got });
+  };
 
 /** The room screen's whole state: its phase, LiveKit's snapshot, the preview and the controls. */
 export function useRoomSession(input: RoomSessionInput) {
@@ -36,6 +53,7 @@ export function useRoomSession(input: RoomSessionInput) {
     target,
     dispatch,
     fetchJoin,
+    onJoinedAs: input.onJoinedAs,
     onJoining: controls.reset,
     onJoined: () => void controls.syncOutput(),
   });
@@ -47,14 +65,9 @@ export function useRoomSession(input: RoomSessionInput) {
     remember: rememberChoice,
     join: (w) => void joinWith(w),
   });
-  const answer = async (ask: boolean) => {
-    const got = ask ? await platform.media.ask() : null;
-    if (got) preview.setAnswer(got);
-    dispatch({ type: 'answered', answer: got });
-  };
+  const answer = answerWith({ platform, preview, dispatch });
   return {
     target,
-    /** The room's data channel (the shared mushaf page rides on it). */
     client,
     phase,
     snap,

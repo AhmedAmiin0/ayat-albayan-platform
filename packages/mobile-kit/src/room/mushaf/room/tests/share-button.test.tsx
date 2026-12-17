@@ -1,8 +1,12 @@
-import { fireEvent, screen } from '@testing-library/react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { fireEvent, screen, within } from '@testing-library/react-native';
 import { t } from '../../../../lib/i18n/i18n';
 import { fromTeacher, liveRoom, mushafSent } from '../../testing/share-room.fixture';
 
 const S = t.mushaf.share;
+// The leader's shared page is kept per room on the phone: each test starts from none.
+beforeEach(() => AsyncStorage.clear());
+
 const share = () => screen.queryByRole('button', { name: S.start });
 
 describe('the share button of the shared mushaf page on the phone', () => {
@@ -10,9 +14,8 @@ describe('the share button of the shared mushaf page on the phone', () => {
     const p = await liveRoom({ role: 'teacher' });
     await fireEvent.press(screen.getByRole('button', { name: S.start }));
     expect(await screen.findByTestId('mushaf-stage')).toBeTruthy();
-    const on = screen.getByRole('button', { name: S.on });
-    expect(on.props.accessibilityState).toMatchObject({ selected: true });
-    await fireEvent.press(on);
+    expect(share()).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: S.on }));
     expect(screen.queryByTestId('mushaf-stage')).toBeNull();
     const opens = mushafSent(p).filter((m) => (m as { t: string }).t === 'open');
     expect(opens).toEqual([
@@ -64,5 +67,16 @@ describe('the share button of the shared mushaf page on the phone', () => {
     expect(screen.queryByTestId('mushaf-stage')).toBeNull();
     await fromTeacher(p, { t: 'open', on: true, p: 2 });
     expect(await screen.findByTestId('mushaf-watch-status')).toBeTruthy();
+  });
+
+  it('the share button keeps the round controls within a 360 pt phone', async () => {
+    await liveRoom({ role: 'teacher' });
+    const controls = screen.getByTestId('room-controls');
+    const round = within(controls).getAllByRole('button');
+    expect(round).toHaveLength(5);
+    const ROUND_WIDTH = 72;
+    expect(round.length * ROUND_WIDTH).toBeLessThanOrEqual(360);
+    expect(within(controls).queryByRole('button', { name: S.start })).toBeNull();
+    expect(share()).toBeTruthy();
   });
 });

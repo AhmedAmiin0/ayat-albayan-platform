@@ -14,5 +14,7 @@ export function mushafPageQuery(files: MushafFilesPort, page: number): MushafPag
     queryFn: async ({ signal }) => mushafPage.parse(await files.json(mushafPagePath(page), signal)),
     staleTime: Infinity,
     gcTime: MUSHAF_PAGE_GC_MS,
+    // Only the open page and its neighbours are kept, in memory: never in a phone's disk cache.
+    meta: { noPersist: true },
   });
 }

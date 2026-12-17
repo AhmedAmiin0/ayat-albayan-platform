@@ -1,6 +1,7 @@
 import { View } from 'react-native';
 import { Button } from '../../../../ui';
 import { space } from '../../../../theme';
+import { FollowDot } from './FollowDot';
 import type { FollowBannerProps } from './FollowBanner.types';
 import { useFollowBanner } from './use-follow-banner';
 
@@ -10,7 +11,12 @@ export function FollowBanner(props: FollowBannerProps) {
   if (!banner.shown) return null;
   return (
     <View style={{ paddingHorizontal: space[3] }}>
-      <Button label={banner.text} variant={banner.variant} onPress={banner.toggle} />
+      <Button
+        label={banner.text}
+        variant="secondary"
+        onPress={banner.toggle}
+        icon={() => <FollowDot browsing={banner.browsing} />}
+      />
     </View>
   );
 }

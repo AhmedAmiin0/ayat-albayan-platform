@@ -8,11 +8,13 @@ import type { MarksStudent, SaveMarks } from '../word-marks';
 
 /** What a word's spoken label is made of, in the viewer's language. */
 export interface WordLabelWords {
-  /** «{word}، الآية {ayah}». */
+  /** The word and its verse: «{word}, verse {ayah}» in the viewer's language. */
   word: string;
   kinds: Readonly<Record<MarkKind, string>>;
   shaded: string;
   pointer: Readonly<Record<PointedBy, string>>;
+  /** The list separator of the viewer's language (the Arabic comma in Arabic). */
+  comma: string;
   /** Verse numbers as the UI writes them (Arabic-Indic digits in Arabic). */
   number: (value: number) => string;
 }
@@ -39,6 +41,9 @@ export interface MushafStageState {
   text: MushafPage | undefined;
   /** The mushaf font is usable for drawing. */
   fontReady: boolean;
+  /** The font could not be loaded: a phone shows a notice rather than the system face. */
+  fontFailed: boolean;
+  retryFont: () => void;
   /** The text is read and the font settled (loaded, or failed to a fallback). */
   ready: boolean;
   failed: boolean;
@@ -53,11 +58,6 @@ export interface SaveRoom {
 }
 
 export type SaveStatus = 'idle' | 'pending' | 'success' | 'error';
-
-export interface StudentChoice {
-  value: string;
-  label: string;
-}
 
 export interface MushafFollow {
   shown: boolean;
@@ -80,11 +80,20 @@ export interface MarksSave {
   /** The report the marks go to; null until a group lesson's teacher picks. */
   studentId: string | null;
   setStudent: (id: string) => void;
-  choices: StudentChoice[];
+  /** A group lesson's students as picker options (value: id, label: name). */
+  choices: { value: string; label: string }[];
   canSave: boolean;
   busy: boolean;
   /** No marks, or no student picked yet. */
   empty: boolean;
   status: SaveStatus;
   save: () => void;
+}
+
+/** A word of the page on screen with a mark or a pointer on it. */
+export interface PageNote {
+  word: WordKey;
+  text: string;
+  kind: MarkKind | null;
+  pointer: PointedBy | null;
 }

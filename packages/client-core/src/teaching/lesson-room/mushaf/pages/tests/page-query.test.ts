@@ -22,6 +22,11 @@ describe('mushaf page query', () => {
     expect(options.gcTime).toBe(MUSHAF_PAGE_GC_MS);
   });
 
+  it('stays off a phone disk cache: only the open page and its neighbours live, in memory', () => {
+    const { files } = fakeMushafFiles();
+    expect(mushafPageQuery(files, 5).meta).toEqual({ noPersist: true });
+  });
+
   it('reads the page file and parses it', async () => {
     const { files, reads } = fakeMushafFiles();
     const client = new QueryClient();

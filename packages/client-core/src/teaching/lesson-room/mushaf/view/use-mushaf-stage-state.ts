@@ -15,6 +15,8 @@ export function useMushafStageState(room: StageRoom): MushafStageState {
     pen,
     text: text.data,
     fontReady: font.isSuccess,
+    fontFailed: font.isError,
+    retryFont: () => void font.refetch(),
     ready: text.isSuccess && !font.isPending,
     failed: text.isError,
     retry: () => void text.refetch(),

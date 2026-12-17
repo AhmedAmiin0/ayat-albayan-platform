@@ -33,6 +33,7 @@ export async function liveRoom(input: LiveInput): Promise<FakePlatform> {
       target={LESSON}
       onExit={jest.fn()}
       fetchJoin={fetchJoin}
+      chat={{ unread: 0, open: jest.fn(), whenLocked: 'hide' }}
       mushaf={mushaf}
     />
   );

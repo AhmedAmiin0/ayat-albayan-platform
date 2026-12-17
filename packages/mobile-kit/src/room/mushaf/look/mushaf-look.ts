@@ -1,8 +1,8 @@
 import { mushafTool, type MushafTool, type MushafWordView } from '@ab/client-core/mushaf';
-import { markKind } from '@ab/shared';
+import { markKind, type MarkKind } from '@ab/shared';
 import type { TextStyle, ViewStyle } from 'react-native';
 import { z } from 'zod';
-import { shape, space, type Palette } from '../../../theme';
+import { shape, space, type, type Palette } from '../../../theme';
 
 const tone = z.enum(['bad', 'badSoft', 'act', 'actSoft', 'read', 'neutralSoft', 'okSoft']);
 const markLook = z.object({
@@ -68,4 +68,36 @@ export const SWATCH_BOX: ViewStyle = {
 export const toolSwatch = (tool: MushafTool, color: Palette): ViewStyle => ({
   backgroundColor: color[TOOL_SWATCH[tool]],
   borderColor: color.ruleStrong,
+});
+
+// Android draws every text underline solid, so each kind also carries a sign after its word.
+const MARK_SIGN = z.record(markKind, z.string()).readonly().decode({
+  mistake: '×',
+  tajweed: '≈',
+  note: '!',
+});
+
+export const markSign = (kind: MarkKind): string => MARK_SIGN[kind];
+
+/** The sign after a marked word: the kind's line colour, in the bold UI face. */
+export const signStyle = (kind: MarkKind, color: Palette): TextStyle => ({
+  color: color[MARK_LOOK[kind].line],
+  fontFamily: type.ui[700],
+  fontSize: type.size.sm,
+});
+
+/** The pointer's name beside the word it points at. */
+export const tagStyle = (color: Palette): TextStyle => ({
+  color: color.onLapis,
+  backgroundColor: color.lapisFill,
+  fontFamily: type.ui[600],
+  fontSize: type.size['2xs'],
+});
+
+/** A legend or list swatch: a mark kind's swatch has its own underline style beneath it. */
+export const kindSwatch = (kind: MarkKind, color: Palette): ViewStyle => ({
+  ...toolSwatch(kind, color),
+  borderBottomWidth: shape.stroke.bold,
+  borderBottomColor: color[MARK_LOOK[kind].line],
+  borderStyle: MARK_LOOK[kind].style,
 });

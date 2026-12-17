@@ -4,6 +4,7 @@ import {
   createMushafStore,
   type MarksStudent,
   type MushafFilesPort,
+  type MushafFontPort,
   type MushafSender,
   type SaveMarks,
 } from '@ab/client-core/mushaf';
@@ -25,6 +26,7 @@ interface StageInput {
   files?: MushafFilesPort;
   onSaveMarks?: SaveMarks;
   students?: readonly MarksStudent[];
+  font?: MushafFontPort;
 }
 
 const clients = new Set<ReturnType<typeof freshQueryClient>>();
@@ -44,7 +46,7 @@ export async function openStage(input: StageInput) {
     onSaveMarks: input.onSaveMarks ?? null,
     students: input.students ?? ONE,
     files: input.files ?? fakeFiles(),
-    font: fakeFont(),
+    font: input.font ?? fakeFont(),
   };
   const sent: unknown[] = [];
   mushaf.onSend((msg) => void sent.push(msg));

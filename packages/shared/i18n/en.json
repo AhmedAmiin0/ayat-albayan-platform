@@ -10655,7 +10655,16 @@
       "remove": "Remove «{text}» from the report",
       "ayah": "Surah {surah} · verse {ayah}",
       "wordN": "Word {n}"
-    }
+    },
+    "header": "Surah {name} · page {page}",
+    "pickSurah": "Choose a surah",
+    "surahs": "Surahs of the mushaf",
+    "fontFailed": "The mushaf font could not be loaded. Check the connection and try again.",
+    "notes": {
+      "title": "Marks on this page: {list}",
+      "empty": "No marks on this page."
+    },
+    "comma": ", "
   },
   "appLinks": {
     "invalidTitle": "This link cannot open in the app",

@@ -4,7 +4,8 @@ import { usePageWord } from './use-page-word';
 
 /**
  * A word of the shared page, nested in its paragraph so the line stays justified; a finger tap
- * runs the picked tool. Its mark, shade and pointer are spoken in its label.
+ * runs the picked tool. Its mark's sign and the pointer's name follow it; a screen reader hears
+ * them in its label and in the page's notes line.
  */
 export function PageWord(props: PageWordProps) {
   const w = usePageWord(props);
@@ -19,7 +20,25 @@ export function PageWord(props: PageWordProps) {
         style={w.style}
       >
         {props.text}
-      </AppText>{' '}
+      </AppText>
+      {w.sign ? (
+        <AppText
+          testID={`mushaf-sign-${props.word}`}
+          importantForAccessibility="no"
+          style={w.sign.style}
+        >
+          {w.sign.text}
+        </AppText>
+      ) : null}
+      {w.tag ? (
+        <AppText
+          testID={`mushaf-tag-${props.word}`}
+          importantForAccessibility="no"
+          style={w.tag.style}
+        >
+          {w.tag.text}
+        </AppText>
+      ) : null}{' '}
     </>
   );
 }

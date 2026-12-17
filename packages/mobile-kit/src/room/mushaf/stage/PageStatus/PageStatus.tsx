@@ -4,14 +4,14 @@ import { AppText, Button, Notice } from '../../../../ui';
 import { space, type, useTheme } from '../../../../theme';
 import type { PageStatusProps } from './PageStatus.types';
 
-/** While the page file loads, or when it could not be read. */
-export function PageStatus({ failed, onRetry }: PageStatusProps) {
+/** While the page file and the font load, or when one of them could not be read. */
+export function PageStatus({ problem }: PageStatusProps) {
   const { color } = useTheme();
-  if (failed) {
+  if (problem) {
     return (
       <View style={{ gap: space[3], paddingVertical: space[5] }}>
-        <Notice message={t.mushaf.failed} />
-        <Button label={t.mushaf.retry} variant="secondary" onPress={onRetry} />
+        <Notice message={problem.message} />
+        <Button label={t.mushaf.retry} variant="secondary" onPress={problem.retry} />
       </View>
     );
   }

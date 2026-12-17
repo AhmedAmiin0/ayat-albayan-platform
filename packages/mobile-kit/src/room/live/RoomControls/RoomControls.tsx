@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import type { AudioOutput } from '../../model/audio-output';
 import { t } from '../../../lib/i18n/i18n';
@@ -26,14 +25,13 @@ export interface RoomControlsActions {
 interface RoomControlsProps {
   state: RoomControlsState;
   actions: RoomControlsActions;
-  /** The leader's share-the-mushaf toggle (renders nothing for anyone else). */
-  share?: ReactNode;
 }
 
 /** docs/35 §3: switch camera sits on one's own tile. */
-export function RoomControls({ state, actions, share }: RoomControlsProps) {
+export function RoomControls({ state, actions }: RoomControlsProps) {
   return (
     <View
+      testID="room-controls"
       style={{
         flexDirection: 'row',
         justifyContent: 'space-evenly',
@@ -44,7 +42,6 @@ export function RoomControls({ state, actions, share }: RoomControlsProps) {
       <MicButton on={state.micOn} onPress={actions.toggleMic} />
       <CameraButton on={state.camOn} onPress={actions.toggleCam} />
       <AudioButton output={state.output} onPress={actions.nextOutput} />
-      {share}
       {state.chatUnread === null ? null : (
         <ChatButton unread={state.chatUnread} onPress={actions.openChat} />
       )}

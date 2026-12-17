@@ -1,2 +1,10 @@
-export { SWATCH_BOX, toolSwatch, wordStyle } from './mushaf-look';
+export {
+  kindSwatch,
+  markSign,
+  signStyle,
+  SWATCH_BOX,
+  tagStyle,
+  toolSwatch,
+  wordStyle,
+} from './mushaf-look';
 export { LEGEND, mushafNumber, wordLabel } from './mushaf-words';

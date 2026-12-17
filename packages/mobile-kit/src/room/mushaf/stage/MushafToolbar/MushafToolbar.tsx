@@ -2,10 +2,11 @@ import { View } from 'react-native';
 import { t } from '../../../../lib/i18n/i18n';
 import { AppText, Chevron, IconButton } from '../../../../ui';
 import { space, type, useTheme } from '../../../../theme';
+import { SurahPicker } from '../SurahPicker';
 import type { MushafToolbarProps } from './MushafToolbar.types';
 import { useMushafToolbar } from './use-mushaf-toolbar';
 
-/** Page turns, where the page is, and the riwaya. */
+/** Page turns, the surah and page on screen, and the surah picker. */
 export function MushafToolbar(props: MushafToolbarProps) {
   const { color } = useTheme();
   const bar = useMushafToolbar(props);
@@ -34,8 +35,9 @@ export function MushafToolbar(props: MushafToolbarProps) {
         accessibilityLiveRegion="polite"
         style={{ flex: 1, textAlign: 'center', fontSize: type.size.sm, color: color.coverInk }}
       >
-        {bar.where}
+        {bar.header}
       </AppText>
+      {bar.turns ? <SurahPicker room={props.room} /> : null}
       <View style={{ display: bar.turn }}>
         <IconButton
           label={t.mushaf.next}

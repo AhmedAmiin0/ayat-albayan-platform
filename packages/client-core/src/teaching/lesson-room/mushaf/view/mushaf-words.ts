@@ -18,7 +18,7 @@ export function mushafWordLabel(
   const mark = view.mark === null ? null : words.kinds[view.mark];
   const shaded = view.shaded ? words.shaded : null;
   const pointer = view.pointer === null ? null : words.pointer[view.pointer];
-  return [where, mark, shaded, pointer].filter(present).join('، ');
+  return [where, mark, shaded, pointer].filter(present).join(words.comma);
 }
 
 /** The teacher's latest mark said for the guardian; empty before the first one. */

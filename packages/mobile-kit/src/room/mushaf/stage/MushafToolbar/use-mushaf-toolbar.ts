@@ -1,6 +1,7 @@
-import { isStudent, juzOfPage, useMushafStatus } from '@ab/client-core/mushaf';
-import { PAGE_COUNT } from '@ab/shared';
+import { isStudent, surahOnPage, useMushafStatus } from '@ab/client-core/mushaf';
+import { PAGE_COUNT, surahName } from '@ab/shared';
 import { t } from '../../../../lib/i18n/i18n';
+import { locale } from '../../../../lib/i18n/locale';
 import { mushafNumber } from '../../look';
 import type { MushafToolbarProps } from './MushafToolbar.types';
 
@@ -12,10 +13,10 @@ export function useMushafToolbar({ room }: MushafToolbarProps) {
   const { mushaf } = room;
   const status = useMushafStatus(mushaf);
   return {
-    where: t.mushaf.where
-      .replace('{juz}', mushafNumber(juzOfPage(status.page)))
-      .replace('{page}', mushafNumber(status.page))
-      .replace('{count}', mushafNumber(PAGE_COUNT)),
+    header: t.mushaf.header
+      .replace('{name}', surahName(surahOnPage(status.page), locale))
+      .replace('{page}', mushafNumber(status.page)),
+    turns: status.leads || isStudent(mushaf.me.role),
     turn: status.leads || isStudent(mushaf.me.role) ? ('flex' as const) : ('none' as const),
     atFirst: status.page <= 1,
     atLast: status.page >= PAGE_COUNT,

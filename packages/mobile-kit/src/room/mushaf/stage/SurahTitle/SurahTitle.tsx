@@ -12,7 +12,7 @@ export function SurahTitle({ surah, face }: SurahTitleProps) {
   return (
     <View
       style={{
-        borderWidth: shape.radius.xs,
+        borderWidth: shape.stroke.bold,
         borderColor: color.gold,
         borderRadius: shape.radius.md,
         paddingVertical: space[1],

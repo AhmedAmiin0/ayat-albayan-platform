@@ -7,6 +7,7 @@ const WORDS = {
   word: '{word} · {ayah}',
   kinds: { mistake: 'M', tajweed: 'T', note: 'N' },
   shaded: 'S',
+  comma: '، ',
   pointer: { me: 'me', teacher: 'teacher', other: 'other' },
   number: (n: number) => `#${n}`,
 };
@@ -14,6 +15,12 @@ const WORDS = {
 describe('a word spoken label', () => {
   it('names the word and its verse only when nothing is on it', () => {
     expect(mushafWordLabel(PLAIN, { word: '2:255:3', text: 'w' }, WORDS)).toBe('w · #255');
+  });
+
+  it('separates the parts with the comma of the viewer language', () => {
+    const view = { mark: 'note', shaded: false, pointer: null } as const;
+    const english = { ...WORDS, comma: ', ' };
+    expect(mushafWordLabel(view, { word: '1:1:1', text: 'w' }, english)).toBe('w · #1, N');
   });
 
   it('adds its mark, its shade and who points at it', () => {

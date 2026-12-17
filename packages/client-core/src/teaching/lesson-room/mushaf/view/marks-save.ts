@@ -1,6 +1,6 @@
 import type { MarkedWord } from '../model';
 import type { MarksStudent, SaveMarks, SaveMarksInput } from '../word-marks';
-import type { SaveStatus, StudentChoice } from './view.types';
+import type { MarksSave, SaveStatus } from './view.types';
 
 const signature = (input: SaveMarksInput): string =>
   [input.studentId, ...input.marks.map((m) => `${m.word}=${m.kind}`)].join('|');
@@ -21,7 +21,7 @@ export const chosenStudent = (
 ): string | null => (students.length === 1 ? (students.at(0)?.id ?? null) : picked);
 
 /** A group lesson asks whose report; with one student there is nothing to ask. */
-export const studentChoices = (students: readonly MarksStudent[]): StudentChoice[] =>
+export const studentChoices = (students: readonly MarksStudent[]): MarksSave['choices'] =>
   students.length > 1 ? students.map((s) => ({ value: s.id, label: s.name })) : [];
 
 export const canSaveMarks = (save: SaveMarks | null, students: readonly MarksStudent[]): boolean =>

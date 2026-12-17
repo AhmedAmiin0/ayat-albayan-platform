@@ -3,7 +3,7 @@ import type { MushafFilesPort } from '@ab/client-core/mushaf';
 import { env } from '../../../lib/http/env';
 
 /**
- * The page files on the family web host (hashed paths, cached as immutable there); the pages
+ * The page files on the family web host, under the text set's hash in their paths; the pages
  * query keeps them in memory, so nothing of the text ships inside the app.
  */
 export const mushafFilesFrom = (origin: string): MushafFilesPort => ({

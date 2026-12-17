@@ -4,7 +4,7 @@ import { mediaWish } from '../model/cam-mic';
 import { takeHandoff } from '../model/join-handoff';
 import type { PhaseEvent } from '../model/room-phase';
 import type { CamMicAnswer, MediaWish, RoomClient, RoomCredentials, RoomPlatform } from '../model/room-types';
-import type { RoomTarget } from '@ab/schedule';
+import type { JoinRole, RoomTarget } from '@ab/schedule';
 import { roomFailure } from './room-failure';
 
 interface JoinInput {
@@ -13,6 +13,7 @@ interface JoinInput {
   target: RoomTarget;
   dispatch: ActionDispatch<[PhaseEvent]>;
   fetchJoin: (target: RoomTarget) => Promise<RoomCredentials>;
+  onJoinedAs?: ((role: JoinRole | null) => void) | undefined;
   /** Before connecting: the controls start over (the front camera). */
   onJoining: () => void;
   /** Connected: the controls read the output LiveKit chose. */
@@ -39,6 +40,7 @@ export function useRoomJoin(input: JoinInput) {
     try {
       const creds = takeHandoff(target) ?? (await fetchJoin(target));
       setJoined({ role: creds.role, chat: creds.chat, meet: creds.meet });
+      input.onJoinedAs?.(creds.role);
       await platform.audio.start();
       await client.connect(creds, mediaWish(answer, wanted));
       dispatch({ type: 'joined' });

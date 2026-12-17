@@ -13,7 +13,7 @@ describe('the page files in memory on the phone', () => {
     await word('1:1:1');
     for (const page of [2, 3, 4, 5]) {
       await fireEvent.press(screen.getByRole('button', { name: t.mushaf.next }));
-      await screen.findByText(`الجزء ١ · الصفحة ${mushafNumber(page)} من ٦٠٤`);
+      await screen.findByText(`سورة البقرة · الصفحة ${mushafNumber(page)}`);
     }
     const cached = () =>
       client

@@ -58,10 +58,10 @@ export function RoomLive({ snap, Video, controls, chatUnread, sheet, mushaf }: R
       ) : (
         <ParticipantGrid tiles={snap.tiles} Video={Video} actions={controls} />
       )}
+      <MushafShareButton room={mushaf} />
       <RoomControls
         state={{ micOn: snap.micOn, camOn: snap.camOn, output: controls.output, chatUnread }}
         actions={controls}
-        share={<MushafShareButton room={mushaf} />}
       />
       {sheet}
     </View>

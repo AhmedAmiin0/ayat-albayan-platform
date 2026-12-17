@@ -1,9 +1,23 @@
-import { useMushafStageState } from '@ab/client-core/mushaf';
+import { useMushafStageState, type MushafStageState } from '@ab/client-core/mushaf';
 import { MUSHAF_FONT_FAMILY } from '@ab/shared/mushaf';
+import { t } from '../../../../lib/i18n/i18n';
+import type { PageProblem } from '../PageStatus';
 import type { MushafStageProps } from './MushafStage.types';
 
-/** The page state, with the mushaf font's family once it is usable (the system face before). */
+/** The page file first, then the font: Quran text is never drawn in the system face. */
+const problemOf = (stage: MushafStageState): PageProblem | null =>
+  [
+    { on: stage.failed, message: t.mushaf.failed, retry: stage.retry },
+    { on: stage.fontFailed, message: t.mushaf.fontFailed, retry: stage.retryFont },
+  ].find((p) => p.on) ?? null;
+
+/** The page state; the text shows only once both the page file and the mushaf font are ready. */
 export function useMushafStage({ room }: MushafStageProps) {
   const stage = useMushafStageState(room);
-  return { ...stage, face: stage.fontReady ? MUSHAF_FONT_FAMILY : undefined };
+  return {
+    ...stage,
+    face: MUSHAF_FONT_FAMILY,
+    shown: stage.fontReady ? stage.text : undefined,
+    problem: problemOf(stage),
+  };
 }

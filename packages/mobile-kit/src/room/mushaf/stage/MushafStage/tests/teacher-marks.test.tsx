@@ -13,7 +13,7 @@ describe('the teacher marks the shared page with a finger', () => {
     expect(labelOf(await word('1:1:1'))).toContain('بِسْمِ');
     expect(screen.getByTestId('mushaf-ayah-end-1:3')).toHaveTextContent('\u06DD٣');
     expect(screen.getByText(t.mushaf.credit)).toBeTruthy();
-    expect(screen.getByTestId('mushaf-where')).toHaveTextContent('الجزء ١ · الصفحة ١ من ٦٠٤');
+    expect(screen.getByTestId('mushaf-where')).toHaveTextContent('سورة الفاتحة · الصفحة ١');
   });
 
   it('marks a word with the picked tool, lists it, and a second tap clears it', async () => {
