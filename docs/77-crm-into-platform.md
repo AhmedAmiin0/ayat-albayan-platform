@@ -69,9 +69,13 @@ phone routes stay alive for installed apps until the next store build has replac
   as today; the line stays on each message.
 - `messages.conversation_id` (new column, backfilled from the phone), and `thread_summaries` kept
   in step by the same trigger until clients read `conversations`.
-- `contacts` (new): the person. `contact_identities (contact_id, channel, external_id, unique
-  (channel, external_id))`. A contact links to at most one of `lead_id`, `guardian_id`,
-  `teacher_id`, so nobody is entered twice.
+- `contacts` (new): one row per person, with `contact_identities (contact_id, channel,
+  external_id, unique (channel, external_id))`. A guardian with a second number is one contact
+  with two identities. `lead_id`, `guardian_id` and `teacher_id` are each nullable and unique, and
+  a contact may hold several (a guardian who started as a lead keeps both). When a phone matches
+  several records the order is guardian (second numbers included), then teacher, then lead. The
+  name comes from the first match. `crm_conversation_parity()` must read zero on staging before
+  production.
 - `wa_numbers` becomes the channel-account table: `channel` (default `whatsapp`), plus `page_id`
   and `ig_user_id` for Messenger and Instagram. Tokens stay in Vault, as today.
 - Small new tables:
@@ -88,27 +92,33 @@ phone routes stay alive for installed apps until the next store build has replac
 
 ## 5. Permissions and switches
 
-- One setting per section, `crm_<section>_enabled`, default **false**. Off follows the calls
-  pattern: hidden on web and phone, its routes answer 404, its jobs skip. Turning a section off
-  never deletes data.
+- Today's inbox is never gated. Its routes, screens, sending, lists and quick replies keep working
+  whatever the switches say. A switch gates only what its own phase adds.
+- One setting per section, `crm_<section>_enabled`, default **false**. `crm_inbox_enabled` gates
+  only the new inbox features of phase 2 (statuses, notes, the team strip, the channel filter).
+  Off follows the calls pattern: hidden on web and phone, the new routes answer 404, the jobs skip.
+  Turning a section off never deletes data.
 - One page, «أقسام التواصل», shows the switches. Instagram and Messenger stay locked until a
   channel account is connected (§7).
 - The inbox improvements in §6 apply to every role. Permissions decide only who may do what.
+- `inbox.read`, `inbox.send`, `inbox.media` and `inbox.lists` keep their meaning and grants.
+  The new keys only add rights: no role sees less than today.
 
-| Key | Admin | Sales | Teacher |
-|---|---|---|---|
-| `inbox.read` (assigned to me), `inbox.send` (exist) | ✓ | ✓ | ✓ |
-| `inbox.read_all` | ✓ | ✓ | |
-| `inbox.claim` (take an unassigned chat) | ✓ | ✓ | |
-| `inbox.assign` (to a colleague) | ✓ | | |
-| `inbox.notes`, `inbox.close` (close and snooze), `inbox.ai_suggest` | ✓ | ✓ | ✓ |
-| `inbox.template_after_window` | ✓ | ✓ | |
-| `inbox.preview_as` | ✓ | | |
-| `contacts.read`, `contacts.edit` | ✓ | ✓ | |
-| `contacts.import`, `contacts.merge`, `tags.manage`, `fields.manage` | ✓ | | |
-| `pipeline.read`, `pipeline.move` | ✓ | ✓ | |
-| `pipeline.manage`, `broadcast.send`, `automation.manage`, `ai.manage` | ✓ | | |
-| `crm.dashboard`, `channels.manage`, `api.manage` | ✓ | | |
+| New key | Admin | Sales | Teacher | Assistant |
+|---|---|---|---|---|
+| `inbox.read_all` | ✓ | ✓ | | |
+| `inbox.claim` (take an unassigned chat) | ✓ | ✓ | | |
+| `inbox.assign` (to a colleague) | ✓ | | | |
+| `inbox.notes`, `inbox.close` (close and snooze), `inbox.ai_suggest` | ✓ | ✓ | ✓ | ✓ |
+| `inbox.template_after_window` | ✓ | ✓ | | |
+| `inbox.preview_as` | ✓ | | | |
+| `contacts.read`, `contacts.edit` | ✓ | ✓ | | |
+| `contacts.import`, `contacts.merge`, `tags.manage`, `fields.manage` | ✓ | | | |
+| `pipeline.read`, `pipeline.move` | ✓ | ✓ | | |
+| `pipeline.manage`, `broadcast.send`, `automation.manage`, `ai.manage` | ✓ | | | |
+| `crm.dashboard`, `channels.manage`, `api.manage` | ✓ | | | |
+
+Assistants keep today's rule: they see and act only in their own chats.
 
 Fixed privacy rules, not keys: a teacher never sees a family's number, account handle, deals or
 money, whatever the keys say.
