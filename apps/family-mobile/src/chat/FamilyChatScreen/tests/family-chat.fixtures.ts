@@ -30,3 +30,19 @@ export const windowIn = (inMin: number) => ({
   },
   server_now: at(0),
 });
+
+export const MESSAGES_PATH = `${CHAT}/messages`;
+export const ME = { kind: 'guardian', students: [], renew_url: null };
+
+/** A thread page with these rows (cards included). */
+export const pageOf = (messages: readonly object[] = []) => ({
+  ...{ student_name: 'سلمى', messages, has_more: false, read_only: false, open: true },
+  ...{ closed_reason: null, channel_id: '', participants: [], my_last_read_at: null },
+});
+
+/** A system card row of the thread. */
+export const cardRow = (card: object) => ({
+  ...{ id: 'k1', body: '', sender_role: 'system', sender_name: '', mine: false },
+  ...{ created_at: at(-1), edited: false, deleted: false, kind: 'card', card },
+  ...{ attachment: null, reply_to: null, read_by_all: false, client_id: null },
+});

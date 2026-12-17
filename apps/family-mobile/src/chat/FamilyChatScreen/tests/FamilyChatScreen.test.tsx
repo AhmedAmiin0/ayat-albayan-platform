@@ -3,7 +3,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import * as DocumentPicker from 'expo-document-picker';
 import { t } from '@ab/mobile-kit';
 import { freshQueryClient, renderWithQuery } from '@ab/mobile-kit/testing';
-import { FamilyChatScreen } from './FamilyChatScreen';
+import { FamilyChatScreen } from '@/chat';
 import { mockCall } from '@ab/testing/mock-call';
 
 const mockApi = mockCall();
@@ -70,9 +70,10 @@ test("a guardian's chat: the child's thread on the portal routes, and a reply", 
   );
 });
 
-test('the lesson bar under the header: no lesson ahead, so the call button is disabled', async () => {
+test('the kit’s lesson bar under the header: no lesson ahead, so the call is disabled', async () => {
   await renderWithQuery(<FamilyChatScreen />, freshQueryClient());
-  expect(await screen.findByRole('button', { name: t.portal.lessonLive.noLesson })).toBeDisabled();
+  expect(await screen.findByText(t.lessonLive.call.noLesson)).toBeTruthy();
+  expect(screen.getByRole('button', { name: t.lessonLive.call.call })).toBeDisabled();
 });
 
 test('refused by the API (the chat off): the load error, no composer', async () => {

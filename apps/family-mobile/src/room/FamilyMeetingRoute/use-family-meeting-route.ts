@@ -1,0 +1,25 @@
+import { useNativeRoom, type BackSource } from '@ab/mobile-kit/room';
+import { useLocalSearchParams, useNavigation } from 'expo-router';
+import {
+  meetingJoinFor,
+  meetingNotice,
+  parseMeetingParams,
+} from './family-meeting-route.helpers';
+
+export function useFamilyMeetingRoute() {
+  const link = parseMeetingParams(useLocalSearchParams());
+  const native = useNativeRoom();
+  const navigation = useNavigation();
+  const backSource: BackSource = (listener) => navigation.addListener('beforeRemove', listener);
+  const notice = meetingNotice(link, native);
+  const platform = native.data ?? null;
+  const room =
+    link && platform && !notice
+      ? {
+          platform,
+          target: { kind: 'meeting', id: link.meetingId } as const,
+          fetchJoin: meetingJoinFor(link.studentId),
+        }
+      : null;
+  return { notice: notice ?? 'missing', room, backSource };
+}
