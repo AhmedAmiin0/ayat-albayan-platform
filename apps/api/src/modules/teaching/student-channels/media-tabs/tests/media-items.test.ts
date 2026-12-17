@@ -72,7 +72,7 @@ describe('the items of a saved media page', () => {
     const named = messageAt('m1', 5, { attachment_name: '+201001234567.jpg' });
     const wa = messageAt('m3', 6, {
       kind: 'text',
-      body: 'https://wa.me/201001234567 https://x.io',
+      body: 'https://wa.me/201001234567 https://x.io https://pay.example/?phone=966501234567',
     });
     const masked = { ...ctx, masked: true };
     const [photo] = itemsOf([message(named)], masked);

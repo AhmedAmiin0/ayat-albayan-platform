@@ -2,14 +2,30 @@ import { describe, expect, it } from 'vitest';
 import { linkHoldsPhone, maskBody } from '@/modules/teaching/student-channels/views/phone-link';
 
 describe('a chat link that holds a phone (docs/72 Part 7 item 6)', () => {
-  it('a meeting or page link with a long number is no phone', () => {
+  it('a meeting link, a short id, a date or a uuid is no phone', () => {
     for (const url of [
       'https://zoom.us/j/81234567890',
-      'https://zoom.us/j/81234567890?pwd=abc',
+      'https://us02web.zoom.us/j/81234567890?pwd=abc',
       'https://quran.com/2/255',
-      'https://site.example/orders/123456789',
+      'https://site.example/orders/1234567',
+      'https://news.example/2026/12/16/lesson',
+      'https://site.example/f/0b6c1d2e-3f40-4a51-8b62-7c8d9e0f1a2b',
     ])
       expect(linkHoldsPhone(url)).toBe(false);
+  });
+
+  it('a phone-length number anywhere in the link is a phone, however it is cut', () => {
+    for (const url of [
+      'https://pay.example/?phone=966501234567',
+      'https://x.com/+966/50/123/4567',
+      'https://x.com/page#966501234567',
+      'https://x.com/?n=966%2B50%2B123%2B4567',
+      'https://x.com/?n=966+50+123+4567',
+      'https://x.com/966%2050%20123%204567',
+      'https://x.com/966.50.123.4567',
+      'https://zoom.us/j/81234567890?tel=966501234567',
+    ])
+      expect(linkHoldsPhone(url)).toBe(true);
   });
 
   it('a + or leading-0 number in the path or the query is a phone', () => {
@@ -41,5 +57,17 @@ describe("a message's text as a teacher reads it", () => {
 
   it('masks the number inside a phone link', () => {
     expect(maskBody('كلمني https://wa.me/201001234567')).toBe('كلمني https://wa.me/•••');
+    expect(maskBody('ادفع https://pay.example/?phone=966501234567')).toBe(
+      'ادفع https://pay.example/?phone=•••',
+    );
+    expect(maskBody('https://x.com/+966/50/123/4567')).toBe('https://x.com/•••');
+  });
+
+  it('leaves no digit group of a number cut by an encoded plus or space', () => {
+    for (const body of [
+      'https://x.com/?n=966%2B50%2B123%2B4567',
+      'https://x.com/966%2050%20123%204567',
+    ])
+      expect(maskBody(body)).not.toMatch(/4567|123/u);
   });
 });
