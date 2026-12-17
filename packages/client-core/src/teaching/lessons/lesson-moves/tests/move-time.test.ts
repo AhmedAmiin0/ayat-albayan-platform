@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { moveFloorDate, moveStartsAt, moveValueOf, quarterHours } from '../move-time';
+import { moveFloorDate, moveInput, moveStartsAt, moveValueOf, quarterHours } from '../move-time';
 
 describe('quarterHours', () => {
   it('a whole day in 15-minute steps', () => {
@@ -43,5 +43,20 @@ describe('moveFloorDate', () => {
     expect(moveFloorDate(new Date('2026-12-17T22:30:00.000Z'), 'America/New_York')).toBe(
       '2026-12-17',
     );
+  });
+});
+
+describe('moveInput', () => {
+  const form = { lessonId: 'l1', tz: 'Africa/Cairo', reason: '  سفر ' };
+  it('the picked wall clock as UTC, the reason trimmed', () => {
+    expect(moveInput({ ...form, value: { date: '2026-12-20', time: '18:30' } })).toEqual({
+      id: 'l1',
+      startsAt: '2026-12-20T16:30:00.000Z',
+      reason: 'سفر',
+    });
+  });
+
+  it('nothing to send until both parts are picked', () => {
+    expect(moveInput({ ...form, value: { date: '', time: '18:30' } })).toBeNull();
   });
 });

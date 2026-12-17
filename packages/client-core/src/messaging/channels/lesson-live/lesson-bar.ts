@@ -1,0 +1,52 @@
+import type { RunningLesson, TeacherRunningLesson, TeacherRunningLessons } from '@ab/shared';
+import { callButtonState } from './call-button';
+import type { ChannelLessonBarView, LessonBarReads } from './lesson-bar.types';
+import type { CallButtonState, LiveReadAt } from './lesson-live.types';
+
+/** What the bar shows from its reads: the live lesson with its clock, and the call's state. */
+export function lessonBarView(r: LessonBarReads): ChannelLessonBarView {
+  const live = r.running?.running ?? null;
+  const at = { serverNow: r.running?.server_now ?? '', elapsedMs: r.runningMs };
+  return {
+    running: live ? { lesson: live, at } : null,
+    call: callButtonState({ window: r.window, elapsedMs: r.windowMs }),
+  };
+}
+
+/** Her running lessons named from the chat list's rows; a student no longer listed is left out. */
+export function namedRunning(
+  read: TeacherRunningLessons | undefined,
+  rows: readonly { student_id: string; student_name: string }[],
+): { lesson: TeacherRunningLesson; name: string }[] {
+  const names = new Map(rows.map((r) => [r.student_id, r.student_name]));
+  return (read?.items ?? []).flatMap((lesson) => {
+    const name = names.get(lesson.student_id);
+    return name === undefined ? [] : [{ lesson, name }];
+  });
+}
+
+const SAMPLE_LESSON = 'a1111111-1111-4111-8111-111111111111';
+
+/** A running lesson, its read and every call state, for the web and phone showcases. */
+export const LESSON_BAR_SAMPLES: {
+  running: RunningLesson;
+  at: LiveReadAt;
+  calls: readonly CallButtonState[];
+} = {
+  running: {
+    lesson_id: SAMPLE_LESSON,
+    started_at: '2026-12-18T14:00:00.000Z',
+    ends_at: '2026-12-18T14:45:00.000Z',
+    inside: false,
+  },
+  at: { serverNow: '2026-12-18T14:12:00.000Z', elapsedMs: 0 },
+  calls: [
+    { kind: 'enabled', lessonId: SAMPLE_LESSON, endsAt: '2026-12-18T14:45:00.000Z' },
+    {
+      ...{ kind: 'disabled', reason: 'before_window', lessonId: SAMPLE_LESSON },
+      ...{ startsAt: '2026-12-18T14:00:00.000Z', opensAt: '2026-12-18T13:45:00.000Z' },
+    },
+    { kind: 'disabled', reason: 'no_lesson' },
+    { kind: 'loading' },
+  ],
+};

@@ -1,5 +1,6 @@
 import { wallInstant, zonedPartsIn } from '@ab/time';
-import type { MoveValue } from './move-time.types';
+import type { TeacherMoveInput } from '../teacher-calls';
+import type { MoveForm, MoveValue } from './move-time.types';
 
 // A lesson's new time is a day and a 15-minute wall clock picked in the viewer's zone (rule 6:
 // never free text), sent as the UTC instant; the server decides whether it is in the past.
@@ -30,3 +31,9 @@ export function moveStartsAt(value: MoveValue, tz: string): string | null {
 /** The first day the picker offers: the server's today in the viewer's zone. */
 export const moveFloorDate = (serverNow: Date, tz: string): string =>
   zonedPartsIn(serverNow, tz).date;
+
+/** The move to send: the picked time as UTC and the reason trimmed; null until both are picked. */
+export function moveInput(form: MoveForm): TeacherMoveInput | null {
+  const startsAt = moveStartsAt(form.value, form.tz);
+  return startsAt === null ? null : { id: form.lessonId, startsAt, reason: form.reason.trim() };
+}

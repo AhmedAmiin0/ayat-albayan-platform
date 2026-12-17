@@ -17,7 +17,8 @@ export {
 } from './file-viewer';
 export {
   lessonResourceKeys, lessonResourcesApi, RESOURCE_PROBLEMS, resourceProblem, resourceProblemSchema,
-  ResourceUploadError, uploadLessonResource,
+  ResourceUploadError, uploadLessonResource, lessonResourceWrites, linkBody, uploadProblem,
+  type LessonResourceWrites, type LinkInput, type ResourceWritePorts,
   type LessonResourcesApi, type PickedResource, type ResourceCreateInput, type ResourceListQuery,
   type ResourceProblem, type ResourceSlotInput, type ResourceUploadDeps, type ResourceUploadInput,
 } from './lesson-resources';

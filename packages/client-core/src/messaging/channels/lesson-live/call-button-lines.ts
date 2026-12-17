@@ -36,3 +36,14 @@ const run = <K extends Kind>(kind: K, state: Of<K>, ctx: CallButtonContext) =>
  */
 export const callButtonLines = (state: CallButtonState, ctx: CallButtonContext): CallButtonLines =>
   run(state.kind, state, ctx);
+
+const noop = (): void => undefined;
+
+/** The button's press: opens the lesson it names; a disabled one names none and does nothing. */
+export const callPress = (
+  lines: CallButtonLines,
+  onCall: (lessonId: string) => void,
+): (() => void) => {
+  const lessonId = lines.lessonId;
+  return lessonId === null ? noop : (): void => onCall(lessonId);
+};

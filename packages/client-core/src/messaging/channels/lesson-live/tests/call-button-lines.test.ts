@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { callButtonLines } from '../call-button-lines';
+import { describe, expect, it, vi } from 'vitest';
+import { callButtonLines, callPress } from '../call-button-lines';
 
 const LESSON = 'a1111111-1111-4111-8111-111111111111';
 const words = {
@@ -45,5 +45,15 @@ describe('callButtonLines', () => {
   it('no lesson ahead: disabled, says so', () => {
     const state = { kind: 'disabled' as const, reason: 'no_lesson' as const };
     expect(callButtonLines(state, ctx)).toMatchObject({ enabled: false, note: 'No lesson ahead' });
+  });
+});
+
+describe('callPress', () => {
+  it('opens the lesson an enabled button names; a disabled one does nothing', () => {
+    const onCall = vi.fn();
+    const state = { kind: 'enabled' as const, lessonId: LESSON, endsAt: 'E' };
+    callPress(callButtonLines(state, ctx), onCall)();
+    callPress(callButtonLines({ kind: 'loading' }, ctx), onCall)();
+    expect(onCall.mock.calls).toEqual([[LESSON]]);
   });
 });

@@ -5,3 +5,11 @@ export interface MoveValue {
   /** "HH:MM" (24 h), '' until picked. */
   time: string;
 }
+
+/** The move form's state: the lesson, the picked value in `tz`, the typed reason. */
+export interface MoveForm {
+  lessonId: string;
+  value: MoveValue;
+  tz: string;
+  reason: string;
+}

@@ -56,12 +56,14 @@ export {
 } from './proposal-calls';
 export {
   moveFloorDate,
+  moveInput,
   moveStartsAt,
   moveValueOf,
   quarterHours,
   TEACHER_LESSON_PROBLEMS,
   teacherLessonProblem,
   teacherLessonProblemSchema,
+  type MoveForm,
   type MoveValue,
   type TeacherLessonProblem,
 } from './lesson-moves';
