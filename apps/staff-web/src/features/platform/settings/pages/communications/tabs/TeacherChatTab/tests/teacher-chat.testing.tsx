@@ -12,14 +12,16 @@ import {
 
 export const T = t.teacherChatAdmin;
 export const SALES = 'a0000000-0000-4000-8000-000000000001';
+/** A number's own name is data the admin typed, not a UI string. */
+const SALES_LABEL = 'Sales line';
 export const STOPPED = 'b0000000-0000-4000-8000-000000000002';
 export const VIEW: TeacherChatView = {
   mode: 'app',
   number_id: null,
   ref_ready: true,
-  numbers: [{ id: SALES, label: 'رقم المبيعات', purpose: 'chat' }],
+  numbers: [{ id: SALES, label: SALES_LABEL, purpose: 'chat' }],
 };
-export const SALES_OPTION = `رقم المبيعات · ${t.numbers.purpose.chat}`;
+export const SALES_OPTION = `${SALES_LABEL} · ${t.numbers.purpose.chat}`;
 export const HIDE = 'hide-tab';
 
 /** The page body's part: it holds the draft, so the tab can leave and come back. */
