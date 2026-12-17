@@ -132,7 +132,7 @@ describe('StorageService routes by the stored path’s marker (docs/45)', () => 
       const t = setup({ driver: 'minio', minio: MINIO, recordings: false, driveBackup: false });
       const minio = await t.storage.signedDownload({ bucket: 'reports', path: 'minio:s/l.pdf' });
       const old = await t.storage.signedDownload({ bucket: 'reports', path: 's/l.pdf' });
-      expect(minio.expires_at).toBe('2026-12-17T11:00:00.000Z');
+      expect(minio.expires_at).toBe('2026-12-17T11:15:00.000Z');
       expect(old.expires_at).toBe('2026-12-17T11:20:00.000Z');
     });
   });

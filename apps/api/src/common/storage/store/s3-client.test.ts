@@ -59,24 +59,25 @@ describe('MinIO signed URLs (docs/45)', () => {
   });
 });
 
-// Lifetime, a mid-window instant, and the window start (windows are half the lifetime, counted
-// from the epoch): portal, ui and WhatsApp links.
+// Lifetime, a mid-window instant, its window's start and the next window's start (windows are a
+// quarter of the lifetime, counted from the epoch): portal, ui and WhatsApp links.
 const WINDOWS = [
-  [300, '2026-12-17T10:04:10.000Z', '2026-12-17T10:02:30.000Z'],
-  [3600, '2026-12-17T10:44:10.000Z', '2026-12-17T10:30:00.000Z'],
-  [604800, '2026-12-21T09:00:00.000Z', '2026-12-20T12:00:00.000Z'],
+  [300, '2026-12-17T10:04:10.000Z', '2026-12-17T10:03:45.000Z', '2026-12-17T10:05:00.000Z'],
+  [3600, '2026-12-17T10:44:10.000Z', '2026-12-17T10:30:00.000Z', '2026-12-17T10:45:00.000Z'],
+  [604800, '2026-12-21T09:00:00.000Z', '2026-12-20T12:00:00.000Z', '2026-12-22T06:00:00.000Z'],
 ] as const;
 
 const amzDate = (iso: string): string => iso.replace(/[-:]|\.\d{3}/g, '');
 const dateOf = (url: string): string | null => new URL(url).searchParams.get('X-Amz-Date');
 const clockAt = (iso: string) => vi.useFakeTimers({ now: new Date(iso), toFake: ['Date'] });
+const secondBefore = (iso: string): Date => new Date(Date.parse(iso) - 1000);
 
 describe('signingWindowStart', () => {
   it.each(WINDOWS)('%i s at %s: the window starts at %s', (seconds, now, start) => {
     const at = signingWindowStart(new Date(now), seconds);
     expect(at.toISOString()).toBe(start);
     const left = at.getTime() + seconds * 1000 - Date.parse(now);
-    expect(left).toBeGreaterThanOrEqual((seconds / 2) * 1000);
+    expect(left).toBeGreaterThanOrEqual(seconds * 750);
   });
 
   it('an instant on a window start is its own start; a 1 s lifetime still has a window', () => {
@@ -92,15 +93,16 @@ describe('a MinIO download link stays the same between reads', () => {
   const get = (seconds: number) =>
     minioStore(ENV).signedGet({ bucket: 'reports', key: 's1/a.jpg', seconds });
 
-  it('two reads in one window get the identical URL; the next window a new one', async () => {
-    clockAt('2026-12-17T10:30:00.000Z');
-    const first = await get(3600);
-    vi.setSystemTime(new Date('2026-12-17T10:59:59.000Z'));
-    expect(await get(3600)).toBe(first);
-    vi.setSystemTime(new Date('2026-12-17T11:00:00.000Z'));
-    const next = await get(3600);
-    expect(next).not.toBe(first);
-    expect(dateOf(next)).toBe('20261217T110000Z');
+  it.each(WINDOWS)('%i s from %s: one URL until the window ends, then a new one', async (...w) => {
+    const [seconds, now, , next] = w;
+    clockAt(now);
+    const first = await get(seconds);
+    vi.setSystemTime(secondBefore(next));
+    expect(await get(seconds)).toBe(first);
+    vi.setSystemTime(new Date(next));
+    const renewed = await get(seconds);
+    expect(renewed).not.toBe(first);
+    expect(dateOf(renewed)).toBe(amzDate(next));
   });
 
   it.each(WINDOWS)('%i s at %s: signed at %s, whole lifetime', async (seconds, now, start) => {

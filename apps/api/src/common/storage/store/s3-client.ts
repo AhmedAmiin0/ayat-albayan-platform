@@ -5,12 +5,13 @@ import { SLOT_SIGNED_HEADERS } from './s3-slot';
 import { S3Store, type S3Command } from './s3-store';
 
 /**
- * A download is signed at the start of a window half its lifetime long, not now: every read in
- * the window gets the same URL, so clients keep the file they hold, and it still lives half its
- * lifetime. SigV4 caps the lifetime at 7 days, so the window moves the start, never the expiry.
+ * A download is signed at the start of a window a quarter of its lifetime long, not now: every
+ * read in the window gets the same URL, so clients keep the file they hold, and it still lives
+ * three quarters of its lifetime, longer than any client caches it. SigV4 caps the lifetime at
+ * 7 days, so the window moves the start, never the expiry.
  */
 export function signingWindowStart(now: Date, seconds: number): Date {
-  const windowMs = Math.max(1, Math.floor(seconds / 2)) * 1000;
+  const windowMs = Math.max(1, Math.floor(seconds / 4)) * 1000;
   return new Date(Math.floor(now.getTime() / windowMs) * windowMs);
 }
 
