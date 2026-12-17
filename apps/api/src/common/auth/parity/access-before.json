@@ -466,6 +466,8 @@
   "TeacherChannelsController.mine": ["teacher"],
   "TeacherChannelsController.post": ["teacher"],
   "TeacherChannelsController.read": ["teacher"],
+  "TeacherChatController.save": ["admin"],
+  "TeacherChatController.view": ["admin"],
   "TeacherEarningsController.balance": ["admin"],
   "TeacherEarningsController.payments": ["admin"],
   "TeacherEarningsController.receipt": ["admin"],

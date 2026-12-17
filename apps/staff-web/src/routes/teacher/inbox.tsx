@@ -1,8 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { InboxPage } from '@/features/messaging/inbox/threads/list/InboxPage';
-import { InboxModeContext } from '@/features/messaging/inbox/shared/mode';
-import { parseInboxSearch } from '@/features/messaging/inbox/shared/search';
-import { TeacherPageGate } from '@/features/teaching/teacher';
+import { parseInboxSearch, TeacherInboxPage } from '@/features/messaging/inbox';
 
 export const Route = createFileRoute('/teacher/inbox')({
   validateSearch: parseInboxSearch,
@@ -11,15 +8,5 @@ export const Route = createFileRoute('/teacher/inbox')({
 
 function TeacherInboxRoute() {
   const search = Route.useSearch();
-  const navigate = Route.useNavigate();
-  return (
-    <TeacherPageGate page="chats">
-      <InboxModeContext.Provider value="teacher">
-        <InboxPage
-          search={search}
-          onSearch={(next, how) => void navigate({ search: next, ...how })}
-        />
-      </InboxModeContext.Provider>
-    </TeacherPageGate>
-  );
+  return <TeacherInboxPage search={search} />;
 }

@@ -10,7 +10,7 @@ import { ChatHeader } from '@/inbox/thread/components/ChatHeader';
 import { ChatNotice } from '@/inbox/thread/components/ChatNotice';
 import { CallButton } from '@/inbox/thread/calls/entries/CallButton';
 import { Composer } from '@/inbox/composer/Composer';
-import { clockAt, kindLabel } from '@/inbox/shared/format';
+import { clockAt, kindLabel, shownName } from '@/inbox/shared/format';
 import { MessageList } from '@/inbox/messages/components/MessageList';
 import { ReplyActionsProvider } from '@/inbox/messages/reply-actions';
 import { OwnThreadNote } from '@/inbox/thread/components/OwnThreadNote';
@@ -23,9 +23,11 @@ import { useHeaderStudents } from '@/inbox/thread/components/HeaderStudents';
 import {
   isOwnThread,
   threadBase,
+  threadParam,
   useThreadMode,
   type ThreadMode,
 } from '@/inbox/thread/hooks/thread-mode';
+import { contactName } from '@/inbox/thread/hooks/forward-text';
 import { useInboxRead } from '@/inbox/thread/hooks/inbox-sync';
 import { useThread } from '@/inbox/thread/hooks/use-thread';
 import { useLastMessageLine } from '@/inbox/thread/hooks/use-last-message';
@@ -33,7 +35,6 @@ import { useClockCycle, useViewerTz } from '@/core/lib/clock';
 import type { ClockCycle } from '@ab/time';
 
 type ThreadQuery = ReturnType<typeof useThread>;
-
 const NO_LESSONS: ThreadLesson[] = [];
 
 /** The phone icon: only on a loaded chat (no flash), never in a teacher's own chat (docs/28). */
@@ -41,8 +42,8 @@ const callable = (mode: ThreadMode, thread: ThreadView | null): boolean =>
   thread !== null && !isOwnThread(mode, thread);
 
 /** The contact's initials (contacts never carry a photo), toned by the number as in the list. */
-const contactAvatar = (thread: ThreadView | null, phone: string) => (
-  <Avatar name={thread?.display_name ?? ''} id={phone} decorative />
+const contactAvatar = (thread: ThreadView | null, phone: string, teacher: boolean) => (
+  <Avatar name={shownName(thread?.display_name, teacher) ?? ''} id={phone} decorative />
 );
 
 /** Offline: when the saved thread was fetched. Else who the number is, then the number if named. */
@@ -64,8 +65,8 @@ function subtitleOf(
 export function ThreadScreen() {
   const cycle = useClockCycle();
   const tz = useViewerTz();
-  const { phone = '' } = useLocalSearchParams<{ phone: string }>();
   const mode = useThreadMode();
+  const phone = threadParam(useLocalSearchParams<{ phone?: string; ref?: string }>(), mode);
   const now = useServerNow();
   const base = useTreeBase();
   const teacher = mode.kind === 'teacher';
@@ -76,7 +77,7 @@ export function ThreadScreen() {
   const thread = query.data?.pages[0]?.thread ?? null;
   const lastMessage = useLastMessageLine(thread?.last_inbound_at);
   // Pushed from the tabs, back pops the whole chat group; a cold start on the chat opens its list.
-  const title = thread?.display_name ?? (teacher ? kindLabel(thread) : ltr(formatPhone(phone)));
+  const title = contactName(thread, phone, teacher);
   const call = <CallButton phone={phone} name={title} canSend={callable(mode, thread)} />;
   const students = useHeaderStudents(
     mode.kind === 'admin' ? (query.data?.pages[0]?.people?.students ?? []) : [],
@@ -91,7 +92,7 @@ export function ThreadScreen() {
           subtitle={subtitleOf(phone, query, { teacher, cycle, tz })}
           status={lastMessage}
           onBack={back}
-          avatar={contactAvatar(thread, phone)}
+          avatar={contactAvatar(thread, phone, teacher)}
           onTitlePress={students.onPress}
           trailing={
             mode.kind === 'admin' ? (

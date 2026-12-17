@@ -2219,7 +2219,15 @@
    "type": "object",
    "properties": {
     "phone": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     },
     "messageId": {
      "type": "string",
@@ -4964,6 +4972,71 @@
    ]
   }
  },
+ "GET /admin/teacher-chat": {
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "mode": {
+     "type": "string",
+     "enum": [
+      "app",
+      "whatsapp"
+     ]
+    },
+    "number_id": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "ref_ready": {
+     "type": "boolean"
+    },
+    "numbers": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+       },
+       "label": {
+        "type": "string"
+       },
+       "purpose": {
+        "type": "string",
+        "enum": [
+         "notifications",
+         "chat",
+         "calls"
+        ]
+       }
+      },
+      "required": [
+       "id",
+       "label",
+       "purpose"
+      ]
+     }
+    }
+   },
+   "required": [
+    "mode",
+    "number_id",
+    "ref_ready",
+    "numbers"
+   ]
+  }
+ },
  "GET /assistant-pay/brought-by/:studentId": {
   "params": {
    "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -7539,7 +7612,8 @@
            "messages_gate",
            "communications",
            "google_sync",
-           "notifications"
+           "notifications",
+           "teacher_chat"
           ]
          },
          {
@@ -30740,6 +30814,18 @@
     },
     "teacher_scheduled_meetings_enabled": {
      "type": "boolean"
+    },
+    "teacher_student_chat_mode": {
+     "type": "string",
+     "enum": [
+      "app",
+      "whatsapp"
+     ]
+    },
+    "teacher_chat_number_id": {
+     "type": "string",
+     "minLength": 0,
+     "maxLength": 36
     }
    },
    "required": [
@@ -30816,7 +30902,9 @@
     "teacher_statements_enabled",
     "teacher_feedback_enabled",
     "teacher_internal_meetings_enabled",
-    "teacher_scheduled_meetings_enabled"
+    "teacher_scheduled_meetings_enabled",
+    "teacher_student_chat_mode",
+    "teacher_chat_number_id"
    ]
   }
  },
@@ -40869,7 +40957,15 @@
         "type": "string"
        },
        "phone_e164": {
-        "type": "string"
+        "anyOf": [
+         {
+          "type": "string",
+          "pattern": "^t_[A-Za-z0-9_-]{43}$"
+         },
+         {
+          "type": "string"
+         }
+        ]
        },
        "display_name": {
         "type": [
@@ -41100,7 +41196,15 @@
    "type": "object",
    "properties": {
     "phone": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     }
    },
    "required": [
@@ -41336,7 +41440,15 @@
            "type": "string"
           },
           "phone_e164": {
-           "type": "string"
+           "anyOf": [
+            {
+             "type": "string",
+             "pattern": "^t_[A-Za-z0-9_-]{43}$"
+            },
+            {
+             "type": "string"
+            }
+           ]
           },
           "display_name": {
            "type": [
@@ -41627,7 +41739,15 @@
           ]
          },
          "phone_e164": {
-          "type": "string"
+          "anyOf": [
+           {
+            "type": "string",
+            "pattern": "^t_[A-Za-z0-9_-]{43}$"
+           },
+           {
+            "type": "string"
+           }
+          ]
          },
          "lead_id": {
           "anyOf": [
@@ -42621,7 +42741,15 @@
           ]
          },
          "phone_e164": {
-          "type": "string"
+          "anyOf": [
+           {
+            "type": "string",
+            "pattern": "^t_[A-Za-z0-9_-]{43}$"
+           },
+           {
+            "type": "string"
+           }
+          ]
          },
          "lead_id": {
           "anyOf": [
@@ -43297,7 +43425,15 @@
           ]
          },
          "phone_e164": {
-          "type": "string"
+          "anyOf": [
+           {
+            "type": "string",
+            "pattern": "^t_[A-Za-z0-9_-]{43}$"
+           },
+           {
+            "type": "string"
+           }
+          ]
          },
          "lead_id": {
           "anyOf": [
@@ -43983,7 +44119,15 @@
    "type": "object",
    "properties": {
     "phone": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     }
    },
    "required": [
@@ -44036,7 +44180,15 @@
    "type": "object",
    "properties": {
     "phone": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     },
     "messageId": {
      "type": "string",
@@ -44078,7 +44230,15 @@
    "type": "object",
    "properties": {
     "phone": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     },
     "messageId": {
      "type": "string",
@@ -44129,7 +44289,15 @@
    "type": "object",
    "properties": {
     "phone": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     },
     "messageId": {
      "type": "string",
@@ -44190,7 +44358,15 @@
    "type": "object",
    "properties": {
     "phone": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     }
    },
    "required": [
@@ -44360,7 +44536,15 @@
         "type": "string"
        },
        "phone_e164": {
-        "type": "string"
+        "anyOf": [
+         {
+          "type": "string",
+          "pattern": "^t_[A-Za-z0-9_-]{43}$"
+         },
+         {
+          "type": "string"
+         }
+        ]
        },
        "display_name": {
         "type": [
@@ -47091,7 +47275,8 @@
           "messages_gate",
           "communications",
           "google_sync",
-          "notifications"
+          "notifications",
+          "teacher_chat"
          ]
         },
         {
@@ -53158,6 +53343,18 @@
     "teacher_scheduled_meetings_enabled": {
      "type": "boolean"
     },
+    "teacher_student_chat_mode": {
+     "type": "string",
+     "enum": [
+      "app",
+      "whatsapp"
+     ]
+    },
+    "teacher_chat_number_id": {
+     "type": "string",
+     "minLength": 0,
+     "maxLength": 36
+    },
     "saved": {
      "type": "array",
      "items": {
@@ -53236,7 +53433,9 @@
        "teacher_statements_enabled",
        "teacher_feedback_enabled",
        "teacher_internal_meetings_enabled",
-       "teacher_scheduled_meetings_enabled"
+       "teacher_scheduled_meetings_enabled",
+       "teacher_student_chat_mode",
+       "teacher_chat_number_id"
       ]
      }
     },
@@ -53324,7 +53523,9 @@
        "teacher_statements_enabled",
        "teacher_feedback_enabled",
        "teacher_internal_meetings_enabled",
-       "teacher_scheduled_meetings_enabled"
+       "teacher_scheduled_meetings_enabled",
+       "teacher_student_chat_mode",
+       "teacher_chat_number_id"
       ]
      }
     }
@@ -53404,6 +53605,8 @@
     "teacher_feedback_enabled",
     "teacher_internal_meetings_enabled",
     "teacher_scheduled_meetings_enabled",
+    "teacher_student_chat_mode",
+    "teacher_chat_number_id",
     "saved",
     "moved",
     "invalid"
@@ -63068,7 +63271,15 @@
      ]
     },
     "phone_e164": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     },
     "lead_id": {
      "anyOf": [
@@ -72198,7 +72409,15 @@
      ]
     },
     "phone_e164": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     },
     "lead_id": {
      "anyOf": [
@@ -72885,7 +73104,15 @@
      ]
     },
     "phone_e164": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     },
     "lead_id": {
      "anyOf": [
@@ -73572,7 +73799,15 @@
      ]
     },
     "phone_e164": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     },
     "lead_id": {
      "anyOf": [
@@ -74259,7 +74494,15 @@
      ]
     },
     "phone_e164": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     },
     "lead_id": {
      "anyOf": [
@@ -98052,7 +98295,15 @@
    "type": "object",
    "properties": {
     "phone": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     }
    },
    "required": [
@@ -98179,7 +98430,15 @@
      ]
     },
     "phone_e164": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     },
     "lead_id": {
      "anyOf": [
@@ -98772,7 +99031,15 @@
    "type": "object",
    "properties": {
     "phone": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     }
    },
    "required": [
@@ -98840,7 +99107,15 @@
    "type": "object",
    "properties": {
     "phone": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     }
    },
    "required": [
@@ -98951,7 +99226,15 @@
      ]
     },
     "phone_e164": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     },
     "lead_id": {
      "anyOf": [
@@ -99544,7 +99827,15 @@
    "type": "object",
    "properties": {
     "phone": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     },
     "messageId": {
      "type": "string",
@@ -99565,7 +99856,15 @@
    "type": "object",
    "properties": {
     "phone": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     }
    },
    "required": [
@@ -99671,7 +99970,15 @@
      ]
     },
     "phone_e164": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     },
     "lead_id": {
      "anyOf": [
@@ -100264,7 +100571,15 @@
    "type": "object",
    "properties": {
     "phone": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     }
    },
    "required": [
@@ -100298,7 +100613,15 @@
    "type": "object",
    "properties": {
     "phone": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     }
    },
    "required": [
@@ -100410,7 +100733,15 @@
      ]
     },
     "phone_e164": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     },
     "lead_id": {
      "anyOf": [
@@ -101003,7 +101334,15 @@
    "type": "object",
    "properties": {
     "phone": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     }
    },
    "required": [
@@ -101177,7 +101516,15 @@
      ]
     },
     "phone_e164": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     },
     "lead_id": {
      "anyOf": [
@@ -101770,7 +102117,15 @@
    "type": "object",
    "properties": {
     "phone": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     }
    },
    "required": [
@@ -101891,7 +102246,15 @@
      ]
     },
     "phone_e164": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     },
     "lead_id": {
      "anyOf": [
@@ -102501,8 +102864,16 @@
      "maxItems": 5,
      "type": "array",
      "items": {
-      "type": "string",
-      "pattern": "^\\+[1-9][0-9]{7,14}$"
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^t_[A-Za-z0-9_-]{43}$"
+       },
+       {
+        "type": "string",
+        "pattern": "^\\+[1-9][0-9]{7,14}$"
+       }
+      ]
      }
     },
     "clientRequestId": {
@@ -105539,6 +105910,100 @@
    ]
   }
  },
+ "PUT /admin/teacher-chat": {
+  "body": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "mode": {
+     "type": "string",
+     "enum": [
+      "app",
+      "whatsapp"
+     ]
+    },
+    "number_id": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "required": [
+    "mode",
+    "number_id"
+   ]
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "mode": {
+     "type": "string",
+     "enum": [
+      "app",
+      "whatsapp"
+     ]
+    },
+    "number_id": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "ref_ready": {
+     "type": "boolean"
+    },
+    "numbers": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+       },
+       "label": {
+        "type": "string"
+       },
+       "purpose": {
+        "type": "string",
+        "enum": [
+         "notifications",
+         "chat",
+         "calls"
+        ]
+       }
+      },
+      "required": [
+       "id",
+       "label",
+       "purpose"
+      ]
+     }
+    }
+   },
+   "required": [
+    "mode",
+    "number_id",
+    "ref_ready",
+    "numbers"
+   ]
+  }
+ },
  "PUT /assistant-pay/terms/:assistantId": {
   "params": {
    "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -106085,7 +106550,8 @@
           "messages_gate",
           "communications",
           "google_sync",
-          "notifications"
+          "notifications",
+          "teacher_chat"
          ]
         },
         {
@@ -106890,6 +107356,18 @@
     },
     "teacher_scheduled_meetings_enabled": {
      "type": "boolean"
+    },
+    "teacher_student_chat_mode": {
+     "type": "string",
+     "enum": [
+      "app",
+      "whatsapp"
+     ]
+    },
+    "teacher_chat_number_id": {
+     "type": "string",
+     "minLength": 0,
+     "maxLength": 36
     }
    },
    "required": [
@@ -106966,7 +107444,9 @@
     "teacher_statements_enabled",
     "teacher_feedback_enabled",
     "teacher_internal_meetings_enabled",
-    "teacher_scheduled_meetings_enabled"
+    "teacher_scheduled_meetings_enabled",
+    "teacher_student_chat_mode",
+    "teacher_chat_number_id"
    ]
   }
  },
@@ -107342,6 +107822,18 @@
     },
     "teacher_scheduled_meetings_enabled": {
      "type": "boolean"
+    },
+    "teacher_student_chat_mode": {
+     "type": "string",
+     "enum": [
+      "app",
+      "whatsapp"
+     ]
+    },
+    "teacher_chat_number_id": {
+     "type": "string",
+     "minLength": 0,
+     "maxLength": 36
     }
    },
    "required": [
@@ -107418,7 +107910,9 @@
     "teacher_statements_enabled",
     "teacher_feedback_enabled",
     "teacher_internal_meetings_enabled",
-    "teacher_scheduled_meetings_enabled"
+    "teacher_scheduled_meetings_enabled",
+    "teacher_student_chat_mode",
+    "teacher_chat_number_id"
    ]
   }
  },
@@ -107795,6 +108289,18 @@
     },
     "teacher_scheduled_meetings_enabled": {
      "type": "boolean"
+    },
+    "teacher_student_chat_mode": {
+     "type": "string",
+     "enum": [
+      "app",
+      "whatsapp"
+     ]
+    },
+    "teacher_chat_number_id": {
+     "type": "string",
+     "minLength": 0,
+     "maxLength": 36
     }
    },
    "required": [
@@ -107871,7 +108377,9 @@
     "teacher_statements_enabled",
     "teacher_feedback_enabled",
     "teacher_internal_meetings_enabled",
-    "teacher_scheduled_meetings_enabled"
+    "teacher_scheduled_meetings_enabled",
+    "teacher_student_chat_mode",
+    "teacher_chat_number_id"
    ]
   }
  },
@@ -114955,7 +115463,15 @@
    "type": "object",
    "properties": {
     "phone": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     },
     "id": {
      "type": "string",
@@ -115077,7 +115593,15 @@
        ]
       },
       "phone_e164": {
-       "type": "string"
+       "anyOf": [
+        {
+         "type": "string",
+         "pattern": "^t_[A-Za-z0-9_-]{43}$"
+        },
+        {
+         "type": "string"
+        }
+       ]
       },
       "lead_id": {
        "anyOf": [

@@ -55,11 +55,11 @@ describe('GET /threads/:phone/messages/:id/file | pdf/:page with another chat\'s
     expect(pdfs.doc).not.toHaveBeenCalled();
   };
 
-  it('a teacher on another teacher\'s family is 403 and the message is never read', async () => {
+  it('a teacher on another teacher\'s family is 403 not_your_thread, the message never read', async () => {
     for (const route of ROUTES) {
       const url = urlOf(FOREIGN_PHONE, route);
       const res = await t.call({ method: 'GET', url, token: 'teacher' });
-      expect([res.statusCode, res.json().code]).toEqual([403, 'media_forbidden']);
+      expect([res.statusCode, res.json().code]).toEqual([403, 'not_your_thread']);
     }
     expect(media.message).not.toHaveBeenCalled();
     nothingRead();

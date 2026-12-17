@@ -47,7 +47,7 @@ export class GifService {
     const key = dedupKey(s);
     const thread = await this.threads.thread(s.phone);
     const windows = () => this.threads.numberWindows(s.phone);
-    const at = { now, windows, teacher: !!s.scope };
+    const at = { now, windows, teacher: s.scope };
     const line = await chatLine(thread, at);
     const giphy = this.giphy();
     if (!giphy) throw httpError(HttpStatus.SERVICE_UNAVAILABLE, 'giphy_not_configured');

@@ -3,7 +3,7 @@ import { Link } from '@tanstack/react-router';
 import { Avatar, NuqtaGlyph, t, cn, useClock } from '@ab/web-kit';
 import { DeliveryTicks } from '@/features/messaging/inbox/messages/components/DeliveryTicks';
 import { fullTime, listTime, previewText, threadTitle, unreadLabel } from '@/features/messaging/inbox/format';
-import { inboxBase, showsPhone, useInboxMode } from '@/features/messaging/inbox/shared/mode';
+import { chatLink, showsPhone, useInboxMode } from '@/features/messaging/inbox/shared/mode';
 import { openChat, type InboxSearch } from '@/features/messaging/inbox/shared/search';
 import { AvatarRing, ringWord } from './AvatarRing';
 
@@ -57,8 +57,7 @@ export function ThreadRow({ thread: th, search, active, now }: ThreadRowProps) {
   return (
     <li>
       <Link
-        to={inboxBase(mode)}
-        search={openChat(search, th.phone_e164)}
+        {...chatLink(mode, openChat(search, th.phone_e164))}
         aria-label={rowLabel(th, name, failed)}
         aria-current={active ? 'page' : undefined}
         className={cn(

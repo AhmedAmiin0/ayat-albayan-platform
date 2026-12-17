@@ -12,7 +12,7 @@ import { t } from '@ab/web-kit';
 
 export type ValuesGroupId = ValueGroupId | 'custom' | OwnedValueGroupId;
 
-export const OWNED_GROUP_IDS: readonly OwnedValueGroupId[] = ['notifications', 'sending', 'google'];
+export const OWNED_GROUP_IDS: readonly OwnedValueGroupId[] = ['notifications', 'sending', 'teacher_chat', 'google'];
 
 /** Every group in list order. */
 export const GROUP_IDS: readonly ValuesGroupId[] = [...VALUE_GROUP_IDS, 'custom', ...OWNED_GROUP_IDS];
@@ -45,6 +45,7 @@ const NEW_LABEL: Partial<Record<ValuesGroupId, string>> = {
   teachers: g.teachers,
   notifications: g.notifications,
   sending: g.sending,
+  teacher_chat: g.teacherChat,
   google: g.google,
   family: g.family,
   system: g.system,
@@ -53,10 +54,13 @@ const NEW_LABEL: Partial<Record<ValuesGroupId, string>> = {
 /** The group's name (today's section words where they exist). */
 export const groupLabel = (id: ValuesGroupId): string => SECTION_LABEL[id] ?? NEW_LABEL[id] ?? id;
 
+const isOwnedRows = (id: ValuesGroupId): id is keyof typeof OWNED_VALUE_GROUPS =>
+  Object.hasOwn(OWNED_VALUE_GROUPS, id);
+
 /** None for custom values and Google, which are not settings rows. */
 export function groupKeys(id: ValuesGroupId): readonly SettingKey[] {
   if (id === 'custom' || id === 'google') return [];
-  if (id === 'notifications' || id === 'sending') return OWNED_VALUE_GROUPS[id];
+  if (isOwnedRows(id)) return OWNED_VALUE_GROUPS[id];
   return VALUE_GROUPS[id];
 }
 
@@ -71,6 +75,11 @@ export const OWNER_PAGE: Record<
     label: t.settingsValues.editFrom.communications,
   },
   sending: { to: '/admin/settings/communications', label: t.settingsValues.editFrom.communications },
+  teacher_chat: {
+    to: '/admin/settings/communications',
+    search: { tab: 'teacher-chat' },
+    label: t.settingsValues.editFrom.communications,
+  },
   google: { to: '/admin/settings/google', label: t.settingsValues.editFrom.google },
 };
 

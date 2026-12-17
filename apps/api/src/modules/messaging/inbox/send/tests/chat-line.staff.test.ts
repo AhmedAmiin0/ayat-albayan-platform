@@ -36,7 +36,6 @@ const store = storage as unknown as StorageService;
 const file = { path: `out/${ACTOR}/${REQ}/r.png`, mime: 'image/png', name: 'r.png', caption: null };
 const forwardFiles = () => new ForwardFiles(repo, box, store);
 const teacher = { teacherId: 't1', teacherName: 'أ', phones: new Set([PHONE]), ownPhone: null };
-const code = (e: unknown) => (e as { getResponse(): { code: string } }).getResponse().code;
 
 describe('a staff file after the 24 h window, as a text', () => {
   beforeEach(() => {
@@ -61,12 +60,13 @@ describe('a staff file after the 24 h window, as a text', () => {
     );
   });
 
-  it('teacher mode keeps 409 session_closed (docs/19)', async () => {
+  it('teacher mode is held the same way, never a 409 (docs/71 Part 2)', async () => {
     chatOn('kapso');
     const s = { phone: PHONE, input: { clientRequestId: REQ }, actorId: ACTOR, scope: teacher };
-    const e = await forwardFiles().send(s, file, NOW).catch((x: unknown) => x);
-    expect(code(e)).toBe('session_closed');
-    expect(outbox.queue).not.toHaveBeenCalled();
+    await forwardFiles().send(s, file, NOW);
+    expect(outbox.queue).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ line: 'chat', error_code: 'awaiting_reply' }),
+    );
   });
 
   it('the upload URL is signed after the window on Kapso, nothing queued yet', async () => {

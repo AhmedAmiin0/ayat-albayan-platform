@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { memo, useCallback } from 'react';
 import { inTree, type TreeBase } from '@/core/nav/tree-base';
 import { Avatar, ltr } from '@ab/mobile-kit';
-import { kindLabel } from '@/inbox/shared/format';
+import { kindLabel, shownName } from '@/inbox/shared/format';
 import { useComposerDraft } from '@/inbox/composer/draft-store';
 import { ThreadTime, TurnBadge } from './ThreadTrailing';
 import { AvatarRing, ChatRow, ThreadPreview, ringHint } from './row';
@@ -24,7 +24,7 @@ interface ThreadRowProps {
 const ThreadRow = memo(function ThreadRow({ thread: th, teacher, onOpen, now }: ThreadRowProps) {
   const draft = useComposerDraft(th.phone_e164);
   const open = useCallback(() => onOpen(th.phone_e164), [onOpen, th.phone_e164]);
-  const name = th.display_name;
+  const name = shownName(th.display_name, teacher);
   return (
     <ChatRow
       leading={

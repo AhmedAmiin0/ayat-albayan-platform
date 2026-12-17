@@ -1,5 +1,6 @@
 import type { SettingKey } from './registry';
 import { SCHEDULE_KEYS } from './domains/teaching/schedule-keys';
+import { TEACHER_CHAT_KEYS } from './domains/teaching/teacher-chat';
 import { TEACHER_PAGE_KEYS } from './domains/teaching/teacher-pages';
 
 // Where each setting shows on /admin/settings, kept apart from who owns it (domains/*.ts). The
@@ -78,6 +79,7 @@ export const SETTINGS_LAYOUT = {
     'recording_retention_days',
     'activity_retention_days',
     ...TEACHER_PAGE_KEYS,
+    ...TEACHER_CHAT_KEYS,
     'maintenance_mode',
   ],
   sales: ['sales_auto_assign', 'sales_require_assignee', 'renewal_commission_enabled', 'renewal_commission_percent'],

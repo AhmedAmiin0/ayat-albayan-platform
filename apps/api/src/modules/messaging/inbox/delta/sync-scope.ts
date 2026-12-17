@@ -33,10 +33,26 @@ export const visibleTo = (kind: Kind, row: Row): boolean => VISIBLE[kind](row);
 const phonesOf = (caller: DeltaCaller): string[] | null =>
   caller.kind === 'teacher' ? [...caller.scope.phones].sort() : null;
 
-/** The scope from the caller and the own numbers; the key hashes both (no phone in the payload). */
-export function syncScope(caller: DeltaCaller, own: ReadonlySet<string>): SyncScope {
+/** r1: teacher rows carry thread refs (docs/71 Part 2), so stores of the phone format wipe. */
+const keyParts = (caller: DeltaCaller, mark: string | null) =>
+  caller.kind === 'teacher'
+    ? { prefix: 'teacher:r1', refs: { mark } }
+    : { prefix: caller.kind, refs: {} };
+
+/**
+ * The scope from the caller and the own numbers; the key hashes both (no phone in the payload).
+ * A teacher's also hashes the ref secret's mark: a rotation changes every ref, so the store wipes.
+ */
+export function syncScope(
+  caller: DeltaCaller,
+  own: ReadonlySet<string>,
+  mark: string | null,
+): SyncScope {
   const phones = phonesOf(caller);
   const hide = [...own].sort();
-  const digest = createHash('sha256').update(JSON.stringify({ phones, hide })).digest('hex');
-  return { phones, hide, key: `${caller.kind}:${digest.slice(0, 16)}` };
+  const { prefix, refs } = keyParts(caller, mark);
+  const digest = createHash('sha256')
+    .update(JSON.stringify({ phones, hide, ...refs }))
+    .digest('hex');
+  return { phones, hide, key: `${prefix}:${digest.slice(0, 16)}` };
 }

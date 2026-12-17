@@ -2,6 +2,7 @@ import { ar, expect, test } from '../../support/core/fixtures';
 import { accessToken } from '../../support/core/messages';
 import { dropChatRows, importChatRows, listedKeys, pickerLabel, RESTRICTED, sendAs } from '../../support/messaging/restricted-templates';
 import { resetAbrar, seedFamily, withSql } from '../../support/core/schedule';
+import { teacherChatPath, threadRefOf } from '../../support/core/thread-ref';
 import { CHAT_PN, sentVia, SINGLE_LINE } from '../../support/messaging/wa-lines';
 import { setMessaging, stubInbound, stubReset } from '../../support/core/wa-stub';
 
@@ -42,9 +43,14 @@ test.describe('teacher mode: the restricted templates (owner 2026-10-12)', () =>
     const teacher = await asRole('teacher');
     const token = await accessToken(teacher);
     expect([...(await listedKeys(token))].sort()).toEqual([...RESTRICTED].sort());
-    expect(await sendAs({ token, phone, key: 'lesson_reminder_plain' })).toEqual({ status: 403, code: 'template_not_allowed' });
+    // A teacher names the chat by its ref (docs/71 Part 2); a raw phone is refused before the key.
+    const ref = threadRefOf(phone);
+    expect(await sendAs({ token, phone: ref, key: 'lesson_reminder_plain' })).toEqual({
+      status: 403,
+      code: 'template_not_allowed',
+    });
 
-    await teacher.goto(`/teacher/inbox?phone=${encodeURIComponent(phone)}`);
+    await teacher.goto(teacherChatPath(phone));
     await expect(teacher.getByRole('log', { name: ar.messages.log })).toContainText('السلام عليكم');
     await teacher.getByRole('button', { name: composer.modeTemplate }).click();
     const select = teacher.getByLabel(composer.chooseTemplate);

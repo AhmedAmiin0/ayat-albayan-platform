@@ -2,7 +2,15 @@
 import { NOTIFICATION_AUDIENCES, type NotificationAudience } from '@ab/shared';
 
 /** docs/23 §2d; the default tab has no `?tab=`. */
-export const COMMUNICATIONS_TABS = ['overview', 'numbers', 'catalogue', 'templates', 'savedReplies', 'safety'] as const;
+export const COMMUNICATIONS_TABS = [
+  'overview',
+  'numbers',
+  'catalogue',
+  'templates',
+  'savedReplies',
+  'safety',
+  'teacher-chat',
+] as const;
 export type CommunicationsTab = (typeof COMMUNICATIONS_TABS)[number];
 
 /** Removed in docs/23 phase 6; kept only to redirect old links. */

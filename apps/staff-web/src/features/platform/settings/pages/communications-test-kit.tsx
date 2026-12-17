@@ -29,6 +29,8 @@ export interface RenderCommunications {
   integrations?: unknown;
   /** Stands in for the route's LeaveGuard (gets the unsaved names). */
   renderGuard?: (names: readonly string[]) => ReactNode;
+  /** More answers, matched before the page's own. */
+  routes?: readonly (readonly [string, unknown])[];
 }
 
 /** The page with its tab held in state (as the route holds it in `?tab=`). */
@@ -59,6 +61,7 @@ export function renderCommunications(input: RenderCommunications): QueryClient {
     queued: 0,
   };
   routeFetch(input.read, [
+    ...(input.routes ?? []),
     ['/config/meta', { meta: {} }],
     ['/settings/integrations', input.integrations ?? []],
     ['/settings', settings],

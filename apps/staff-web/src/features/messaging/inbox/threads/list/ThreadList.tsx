@@ -2,7 +2,7 @@ import type { ThreadView } from '@ab/shared';
 import { ColumnFilterText } from '@/components/data-table/ColumnFilterText';
 import { TableToolbar } from '@/components/table-toolbar/TableToolbar';
 import { SegmentedControl, t } from '@ab/web-kit';
-import { useInboxMode } from '@/features/messaging/inbox/shared/mode';
+import { showsPhone, useInboxMode } from '@/features/messaging/inbox/shared/mode';
 import type { InboxSearch } from '@/features/messaging/inbox/shared/search';
 import { ThreadFilterFields } from './ThreadFilterFields';
 import { ThreadResults } from './ThreadResults';
@@ -18,6 +18,10 @@ export interface ThreadListProps {
 
 export function ThreadList({ search, threads, onFilter, total }: ThreadListProps) {
   const options = { search, mode: useInboxMode(), onFilter };
+  // A teacher cannot search by number (the API ignores it), so the box does not offer it.
+  const placeholder = showsPhone(options.mode)
+    ? t.inbox.searchPlaceholder
+    : t.inbox.searchPlaceholderTeacher;
   return (
     <>
       <TableToolbar
@@ -25,7 +29,7 @@ export function ThreadList({ search, threads, onFilter, total }: ThreadListProps
         search={
           <ColumnFilterText
             ariaLabel={t.common.search}
-            placeholder={t.inbox.searchPlaceholder}
+            placeholder={placeholder}
             value={search.q ?? ''}
             onChange={(q) => onFilter({ q })}
           />

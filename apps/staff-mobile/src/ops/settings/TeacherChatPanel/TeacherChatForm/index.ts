@@ -1,0 +1,1 @@
+export { TeacherChatForm } from './TeacherChatForm';

@@ -2,6 +2,8 @@ import { ForbiddenException, Injectable } from '@nestjs/common';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { httpError, notFound } from '@/common/http/errors';
 import { TeacherThreadsRepo } from './teacher-threads.repo';
+import { TeacherChatNumber } from './teacher-chat-number';
+import type { ChatNumber } from '@/modules/messaging/inbox/send/send-line.types';
 import { isAdmin } from '@/common/auth/roles';
 
 /**
@@ -17,6 +19,8 @@ export interface TeacherScope {
   phones: ReadonlySet<string>;
   /** The teacher's own number: visible, read-only. */
   ownPhone: string | null;
+  /** teacher_chat_number_id, read when a send needs it (docs/71 Part 2); absent: none chosen. */
+  chatNumber?: () => Promise<ChatNumber | null>;
 }
 
 /** 403 not_your_thread for any phone outside the teacher's scope (rule 9, server-side). */
@@ -30,13 +34,27 @@ export function assertCanSend(scope: TeacherScope, phone: string): void {
   if (phone === scope.ownPhone) throw httpError(403, 'own_thread_read_only');
 }
 
-/** Resolves the caller's scope once per request. */
+/**
+ * Resolves the caller's scope once per request: the auth guard builds a new req.user per
+ * request, so a memo keyed by it lets the ref interceptor and the route share one read.
+ */
 @Injectable()
 export class TeacherScopes {
-  constructor(private readonly queries: TeacherThreadsRepo) {}
+  private readonly memo = new WeakMap<AuthUser, Promise<TeacherScope | null>>();
+
+  constructor(
+    private readonly queries: TeacherThreadsRepo,
+    private readonly number: TeacherChatNumber,
+  ) {}
 
   /** null for an admin (everything); a teacher's scope, 404 teacher_not_linked without a row. */
-  async of(user: AuthUser): Promise<TeacherScope | null> {
+  of(user: AuthUser): Promise<TeacherScope | null> {
+    const scope = this.memo.get(user) ?? this.read(user);
+    this.memo.set(user, scope);
+    return scope;
+  }
+
+  private async read(user: AuthUser): Promise<TeacherScope | null> {
     if (isAdmin(user)) return null;
     if (user.role !== 'teacher') throw new ForbiddenException();
     const teacher = await this.queries.teacher(user.id);
@@ -47,6 +65,7 @@ export class TeacherScopes {
       teacherName: teacher.display_name_ar,
       phones: new Set(phones),
       ownPhone: teacher.phone_e164,
+      chatNumber: () => this.number.pinned(),
     };
   }
 }
