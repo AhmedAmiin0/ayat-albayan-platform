@@ -22,7 +22,7 @@ describe('the student on the shared page', () => {
     expect(screen.queryByTestId('mushaf-share-note')).toBeNull();
   });
 
-  it('once allowed: point and shade only, her own pointer named «أنتِ هنا»', async () => {
+  it('once allowed: point and shade only, their own pointer named «أنت هنا»', async () => {
     const { fromLead, mushaf } = openStage({ me: PUPIL });
     await drawn();
     fromLead({ t: 'perm', student: true });

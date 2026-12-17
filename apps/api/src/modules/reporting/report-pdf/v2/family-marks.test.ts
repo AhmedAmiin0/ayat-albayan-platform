@@ -5,7 +5,7 @@ import { content, familyModel, QURAN_CONTENT } from './family.fakes';
 import { marksHtml } from './family-marks';
 import { familyHtml } from './family-template';
 
-const TITLE = 'كلمات علّمتها المعلمة في الحلقة';
+const TITLE = 'كلمات علّمها المعلم/ة في الحلقة';
 const withMarks = (wordMarks: ReportWordMark[]) =>
   familyModel({ content: content({ ...QURAN_CONTENT, wordMarks }) });
 

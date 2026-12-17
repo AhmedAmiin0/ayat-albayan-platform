@@ -27,7 +27,7 @@ describe('the guardian watches the shared page', () => {
     const status = screen.getByTestId('mushaf-watch-status');
     expect(status.textContent).toBe('');
     fromLead({ t: 'mark', w: '1:2:3', k: 'mistake' });
-    expect(status.textContent).toBe('علّمت المعلمة «رَبِّ» خطأً في الحفظ');
+    expect(status.textContent).toBe('علامة من المعلم/ة على «رَبِّ»: خطأ في الحفظ');
     expect(word('1:2:3').dataset.mark).toBe('mistake');
     expect(screen.getByRole('list', { name: t.mushaf.watch.legend })).toBeTruthy();
   });
@@ -37,7 +37,7 @@ describe('the guardian watches the shared page', () => {
     await drawn();
     fromLead({ t: 'mark', w: '2:255:3', k: 'note' });
     expect(screen.getByTestId('mushaf-watch-status').textContent).toBe(
-      'علّمت المعلمة «البقرة ٢٥٥» تنبيهًا',
+      'علامة من المعلم/ة على «البقرة ٢٥٥»: تنبيه',
     );
   });
 });
