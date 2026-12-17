@@ -83424,7 +83424,8 @@
       "admin",
       "assistant",
       "sales",
-      "guest"
+      "guest",
+      "guardian"
      ]
     },
     "recording": {
@@ -83435,6 +83436,9 @@
      ]
     },
     "chat": {
+     "type": "boolean"
+    },
+    "meet": {
      "type": "boolean"
     }
    },

@@ -55,6 +55,8 @@ describe('ThreadHead: the chat header', () => {
   it('nobody else known: no face and no people line', () => {
     const { container } = show('Chat', []);
     expect(screen.queryByTestId('channel-people')).toBeNull();
-    expect(container.querySelector('header')?.children).toHaveLength(1);
+    expect(container.querySelector('header [data-avatar-tone]')).toBeNull();
+    expect(screen.getByRole('button', { name: c.mediaTabs.open })).toBeTruthy();
+    expect(container.querySelector('header')?.children).toHaveLength(2);
   });
 });
