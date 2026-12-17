@@ -54,3 +54,14 @@ export {
   type ProposalDecisionCalls,
   type TeacherProposalCalls,
 } from './proposal-calls';
+export {
+  moveFloorDate,
+  moveStartsAt,
+  moveValueOf,
+  quarterHours,
+  TEACHER_LESSON_PROBLEMS,
+  teacherLessonProblem,
+  teacherLessonProblemSchema,
+  type MoveValue,
+  type TeacherLessonProblem,
+} from './lesson-moves';

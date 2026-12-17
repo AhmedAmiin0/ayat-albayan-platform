@@ -1,4 +1,6 @@
 export { callButtonState } from './call-button';
+export { callButtonLines } from './call-button-lines';
+export { runningByStudent, runningLessonClock } from './running-lesson';
 export { cardQueryKeys, DEFAULT_CARD_KEYS, realtimeCardOf } from './card-keys';
 export { lessonLiveKeys } from './lesson-live.keys';
 export {
@@ -8,10 +10,15 @@ export {
   teacherRunningLessonsQueryOptions,
 } from './lesson-live.query-options';
 export type {
+  CallButtonContext,
   CallButtonInput,
+  CallButtonLines,
   CallButtonState,
+  CallButtonWords,
   CardKeyBuilders,
   LessonAudience,
   LessonChatRef,
   LessonLiveQuery,
+  LiveReadAt,
+  RunningLessonClock,
 } from './lesson-live.types';
