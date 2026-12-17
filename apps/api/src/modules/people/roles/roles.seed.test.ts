@@ -41,7 +41,6 @@ function seeded(key: string): string[] {
   return block?.[1] ? [...block[1].matchAll(/'([a-z_.]+)'/g)].map((m) => m[1] ?? '') : [];
 }
 function addedLater(key: string): string[] {
-  // One role (r.key = 'admin') or several (r.key in ('admin', 'teacher')).
   const inserts = LATER.matchAll(/select r\.id, '([a-z_.]+)' from public\.roles r where [^;]*?r\.key (?:in \(([^)]*)\)|= ('[a-z_]+'))/g);
   return [...[...inserts].filter((m) => [...(m[2] ?? m[3] ?? '').matchAll(/'([a-z_]+)'/g)].some((k) => k[1] === key)).map((m) => m[1] ?? ''), ...byHand(key)];
 }
@@ -50,7 +49,6 @@ describe('migration 20261005000220 seed (+ 240, 274, 281, 300, 360, 380, 430, 52
     const rows = [...seeded(key), ...addedLater(key)];
     expect(rows.sort()).toEqual([...defaultGrantsOf(key)].sort());
   });
-
   it('seeds recordings.manage for the admin and the teacher only', () => {
     expect(['admin', 'teacher', 'assistant', 'sales'].filter((k) => addedLater(k).includes('recordings.manage'))).toEqual(['admin', 'teacher']);
   });

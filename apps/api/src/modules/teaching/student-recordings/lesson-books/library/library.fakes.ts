@@ -14,7 +14,7 @@ import { aBook, TEACHER_OF } from '@/modules/teaching/student-recordings/lesson-
 import { bootBooks } from '@/modules/teaching/student-recordings/lesson-books/testing/book-boot.fakes';
 import { BookLibraryModule } from './library.module';
 
-export const PDF_HEAD = new TextEncoder().encode('%PDF-');
+const PDF_HEAD = new TextEncoder().encode('%PDF-');
 
 function fakes() {
   const book = aBook().build();

@@ -6,7 +6,7 @@ import type { BookSandbox } from '@/modules/teaching/student-recordings/lesson-b
 // Test doubles of the render job: an object store in memory and a sandbox that renders pages of
 // a known size, without poppler.
 
-export const PDF = new TextEncoder().encode('%PDF-1.4 three pages');
+const PDF = new TextEncoder().encode('%PDF-1.4 three pages');
 export const PDF_SHA = createHash('sha256').update(PDF).digest('hex');
 export const BOOK = 'b0000000-0000-4000-8000-000000000001';
 export const SOURCE = `${BOOK}/${PDF_SHA}/source.pdf`;

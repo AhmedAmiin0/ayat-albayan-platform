@@ -1,6 +1,4 @@
 export {
-  BOOK_PAGE_PX,
-  BOOK_THUMB_PX,
   bookPageArgs,
   bookPagesOf,
   isBookOp,

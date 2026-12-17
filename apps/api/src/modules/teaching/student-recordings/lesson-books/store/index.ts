@@ -9,4 +9,4 @@ export {
 export { BooksRepo } from './books.repo';
 export { BooksSettings } from './books.settings';
 export { BooksStoreModule } from './store.module';
-export type { BookRow, NewBook, ReadyBook } from './books.types';
+export type { BookRow, ReadyBook } from './books.types';

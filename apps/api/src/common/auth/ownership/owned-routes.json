@@ -17,6 +17,7 @@
   "DELETE /threads/stickers/favourites/:messageId": "apps/api/src/modules/messaging/inbox/stickers/tests/stickers.foreign-id.http.test.ts",
   "GET /calls/permission/:phone": "apps/api/src/modules/messaging/calls/http/call-permission.foreign-id.http.test.ts",
   "GET /join-links/:token/lesson": "apps/api/src/modules/teaching/classroom/join/tests/staff-by-link.http.test.ts",
+  "GET /lessons/:id/books": "apps/api/src/modules/teaching/student-recordings/lesson-books/room/tests/room-books.list.http.test.ts",
   "GET /lessons/:id/files": "apps/api/src/modules/teaching/student-recordings/lesson-files/lesson-files.foreign-id.test.ts",
   "GET /lessons/:id/recordings": "apps/api/src/modules/teaching/classroom/moderation/tests/moderation.http.test.ts",
   "GET /lessons/:id/report-form": "apps/api/src/modules/reporting/reports/submit/tests/form.http.test.ts",

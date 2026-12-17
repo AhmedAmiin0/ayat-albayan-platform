@@ -15,7 +15,7 @@ const FIRST_RUN_MS = 45_000;
 /** A 400-page book renders in minutes; a claim this old was left by a crash or a deploy. */
 const STALE_MS = 30 * 60_000;
 
-export interface RenderSummary {
+interface RenderSummary {
   ready: number;
   failed: number;
   retry: number;
