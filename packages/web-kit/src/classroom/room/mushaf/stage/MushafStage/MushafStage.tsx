@@ -23,12 +23,12 @@ export function MushafStage(props: MushafStageProps) {
       data-ready={s.ready}
       aria-label={t.mushaf.stage}
       aria-busy={!s.ready}
-      className="flex size-full min-h-0 flex-col gap-3 lg:flex-row"
+      className="flex min-h-full w-full flex-col gap-3 lg:flex-row"
     >
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2">
+      <div className="flex min-w-0 flex-1 flex-col gap-2">
         <MushafToolbar room={props.room} />
         <FollowBanner room={props.room} />
-        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto rounded-lg border border-gold-soft bg-page px-4 py-5 shadow-page sm:px-10">
+        <div className="flex flex-1 flex-col gap-4 rounded-lg border border-gold-soft bg-page px-4 py-5 shadow-page sm:px-10">
           {s.text ? (
             <PageText key={s.text.p} room={props.room} pen={s.pen} page={s.text} />
           ) : (
@@ -40,9 +40,7 @@ export function MushafStage(props: MushafStageProps) {
           </div>
         </div>
       </div>
-      <aside
-        className="flex shrink-0 flex-col gap-3 overflow-y-auto empty:hidden lg:w-72"
-      >
+      <aside className="flex shrink-0 flex-col gap-3 empty:hidden lg:w-72">
         <TeacherTools room={props.room} pen={s.pen} page={s.text} />
         <StudentTools room={props.room} pen={s.pen} />
         <GuardianWatch room={props.room} page={s.text} />
