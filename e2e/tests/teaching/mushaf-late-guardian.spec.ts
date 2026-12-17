@@ -1,5 +1,6 @@
 import { expect, test } from '../../support/core/fixtures';
 import { stubReset } from '../../support/core/wa-stub';
+import { familyClassroomOff, familyClassroomOn } from '../../support/teaching/family-classroom';
 import { SINGLE_LINE } from '../../support/messaging/wa-lines';
 import { seedPortalFamily } from '../../support/people/family-portal';
 import { closeCodes, openCodes } from '../../support/people/family-sign-in';
@@ -38,6 +39,7 @@ test.describe('a guardian who joins late', () => {
   test.afterEach(async () => {
     await closeCodes();
     await setMushafEnabled(false);
+    await familyClassroomOff();
   });
 
   test('gets the shared page and its marks unasked', async ({ browser }) => {
@@ -45,6 +47,7 @@ test.describe('a guardian who joins late', () => {
     const family = await seedPortalFamily();
     const lessonId = await runningLessonOf(family.first.id);
     await setMeetLink(lessonId, null);
+    await familyClassroomOn(lessonId);
     const teacher = await openTeacher(browser, lessonId);
     await shareMushaf(teacher, []);
     const pageNo = await turn(teacher, 'next');

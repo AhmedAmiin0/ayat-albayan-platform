@@ -1,5 +1,6 @@
 import { expect, test } from '../../support/core/fixtures';
 import { stubReset } from '../../support/core/wa-stub';
+import { familyClassroomOff, familyClassroomOn } from '../../support/teaching/family-classroom';
 import { SINGLE_LINE } from '../../support/messaging/wa-lines';
 import { seedPortalFamily } from '../../support/people/family-portal';
 import { closeCodes, openCodes } from '../../support/people/family-sign-in';
@@ -43,6 +44,7 @@ test.describe('the shared Quran page: teacher, student and guardian', () => {
   test.afterEach(async () => {
     await closeCodes();
     await setMushafEnabled(false);
+    await familyClassroomOff();
   });
 
   test('share, mark and turn: the student and the guardian follow live', async ({ browser }) => {
@@ -50,6 +52,7 @@ test.describe('the shared Quran page: teacher, student and guardian', () => {
     const family = await seedPortalFamily();
     const lessonId = await runningLessonOf(family.first.id);
     await setMeetLink(lessonId, null);
+    await familyClassroomOn(lessonId);
     const teacher = await openTeacher(browser, lessonId);
     const student = await openStudent(browser, { link: await guestLink(lessonId), name: 'سهيلة' });
     const { page: guardian } = await openGuardian(browser, family);

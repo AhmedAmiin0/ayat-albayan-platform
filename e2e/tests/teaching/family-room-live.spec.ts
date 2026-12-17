@@ -5,6 +5,8 @@ import { SINGLE_LINE } from '../../support/messaging/wa-lines';
 import { closeCodes, openCodes } from '../../support/people/family-sign-in';
 import { guardianSignIn, seedPortalFamily } from '../../support/people/family-portal';
 import { LIVE, MEDIA_FLAGS, roomPage, shot } from '../../support/teaching/classroom-live';
+import { familyClassroomOff, familyClassroomOn } from '../../support/teaching/family-classroom';
+import { runningLessonOf } from '../../support/teaching/mushaf-room';
 
 // Family live room; needs LIVEKIT_URL, skipped in CI without it.
 
@@ -21,15 +23,19 @@ test.describe('the family room on the family host', () => {
     await stubReset();
     await openCodes();
   });
-  test.afterEach(closeCodes);
+  test.afterEach(async () => {
+    await closeCodes();
+    await familyClassroomOff();
+  });
 
   test('device check, waiting for the teacher, leave asks first, «رجوع» to the card', async ({ browser }) => {
     test.setTimeout(120_000);
     const family = await seedPortalFamily();
-    // The running lesson without its own link: our classroom is the way in.
+    // A running platform lesson without its own link, families let in: our classroom is the way in.
     await withSql((sql) => sql`update public.lessons set meeting_link = null
       where id in (select lesson_id from public.lesson_students where student_id = ${family.first.id})
         and starts_at <= now() and ends_at > now()`);
+    await familyClassroomOn(await runningLessonOf(family.first.id));
     const page = await roomPage(browser, null);
     await guardianSignIn(page, family.phone);
     const open = ar.portal.app.home.open.replace('{name}', family.first.name);
