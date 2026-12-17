@@ -65,9 +65,10 @@ export function sameDays(
 }
 
 /**
- * The earliest day a change can start: today in the course's zone while it runs, else its opensOn
- * (the first lesson day of its active rules, the old ones too while a change is pending), never
- * before today. Only changePrefillFrom reads it; the forms open on the prefill, not on this day.
+ * The earliest day the change form prefills from: today in the course's zone while it runs, else
+ * its opensOn (the first lesson day of its active rules, the old ones too while a change is
+ * pending), never before today. Only changePrefillFrom reads it. A change itself may start on any
+ * day from today, also before a course booked ahead: the forms set no last day.
  */
 export function changeOpensOn(
   course: Pick<BookedCourse, 'tz' | 'opensOn' | 'running'>,

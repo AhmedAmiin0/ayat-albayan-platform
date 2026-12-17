@@ -67,7 +67,7 @@ test('the save refused with course_changed: its own line, nothing done', async (
   expect(screen.queryByText(t.booking.courseChange.done)).toBeNull();
 });
 
-test('a course booked ahead (a renewal) is changed from its own first week: the slots are read from it', async () => {
+test('a course booked ahead (a renewal) is prefilled from its own first week: the slots are read from it', async () => {
   const ahead = { ...runningCourse, startsOn: '2026-10-11', opensOn: '2026-10-11', endsOn: '2026-11-05', running: false };
   const api = changeApi(courseView({ blocked: 'course_exists', current: ahead }));
   // Its own week's slots: Sunday 11 Oct 17:00, Monday 12 Oct 19:00, Thursday 15 Oct 18:00 (Riyadh).
