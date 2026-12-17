@@ -3,7 +3,7 @@ import { ar } from '@/common/infra/i18n/server-text';
 import type { CardPost } from './channel-cards.types';
 import type { RequestTimes } from './reschedule-cards.types';
 
-/** The teacher's chat card with «قبول» / «رفض» (docs/72 Part 7 item 2). */
+/** The teacher's chat card with accept / decline buttons (docs/72 Part 7 item 2). */
 export function requestCardPost(r: RequestTimes): CardPost {
   const card: ChannelCard = {
     type: 'reschedule_request',
