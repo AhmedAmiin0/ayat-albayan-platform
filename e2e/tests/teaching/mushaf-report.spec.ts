@@ -1,7 +1,7 @@
 import { surahName } from '@ab/shared';
 import { firstPageOfSurah } from '@ab/shared/mushaf';
 import { ar, expect, test } from '../../support/core/fixtures';
-import { fillAttended } from '../../support/reporting/teacher-extra';
+import { setSetting } from '../../support/core/messages';
 import { LIVE, MEDIA_FLAGS, shot } from '../../support/teaching/classroom-live';
 import {
   expectStageReady,
@@ -32,8 +32,15 @@ test.use({ launchOptions: { args: MEDIA_FLAGS } });
 
 test.describe('word marks reach the report', () => {
   test.skip(!LIVE, 'needs a LiveKit server (LIVEKIT_URL)');
-  test.beforeEach(() => setMushafEnabled(true));
-  test.afterEach(() => setMushafEnabled(false));
+  // The marks card is part of the new report form; a draft takes the form chosen when it is made.
+  test.beforeEach(async () => {
+    await setMushafEnabled(true);
+    await setSetting('report_form_v2', true);
+  });
+  test.afterEach(async () => {
+    await setMushafEnabled(false);
+    await setSetting('report_form_v2', false);
+  });
 
   test('saved, listed in the form, one removed, the rest in the PDF', async ({ browser }) => {
     test.setTimeout(240_000);
@@ -69,8 +76,11 @@ test.describe('word marks reach the report', () => {
     await expect(form.items).toHaveCount(2);
     await expect(form.item(fatiha)).toHaveCount(0);
 
-    await fillAttended(teacher, { recited: 'سورة الملك' });
-    await teacher.getByRole('button', { name: ar.reports.submit }).click();
+    // Attendance is all the new form needs to send.
+    const v2 = ar.reports.v2;
+    const attendance = teacher.getByRole('group', { name: v2.attendanceTitle });
+    await attendance.getByRole('radio', { name: v2.attendance.on_time }).click();
+    await teacher.getByRole('button', { name: v2.send }).click();
     await expect(teacher.getByText(ar.reports.submitted)).toBeVisible();
 
     const pdf = await reportPdfText(lessonId);
