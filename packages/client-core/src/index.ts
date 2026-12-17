@@ -76,6 +76,7 @@ export * from './teaching/instant-lesson';
 export * from './teaching/booking-extras';
 export * from './teaching/audio-player';
 export * from './teaching/lesson-files';
+export * from './teaching/books-library';
 export * from './teaching/lesson-room';
 export * from './teaching/feedback';
 export * from './platform/legal';

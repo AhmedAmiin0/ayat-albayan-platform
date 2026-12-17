@@ -1,0 +1,29 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { t } from '@ab/web-kit';
+import { bookWrites } from '@/features/teaching/books-library/api';
+import { pagesText, STATUS_STYLE } from './book-row.helpers';
+import type { BookRowProps } from './BookRow.types';
+
+const w = t.bookLibrary;
+
+/** The row's switch and retry; assign and rename open the page's dialogs. */
+export function useBookRow({ book, onAssign, onRename }: BookRowProps) {
+  const writes = bookWrites(useQueryClient());
+  const patch = useMutation(writes.patch);
+  const retry = useMutation(writes.retry);
+  return {
+    style: STATUS_STYLE[book.status],
+    statusText: w.status[book.status],
+    audienceText: w.audience[book.audience],
+    pagesText: pagesText(book),
+    switchLabel: w.switch.label.replace('{title}', book.title),
+    failed: book.status === 'failed',
+    reason: book.failure_reason,
+    busy: patch.isPending || retry.isPending,
+    saveFailed: patch.isError || retry.isError,
+    toggle: (enabled: boolean) => patch.mutate({ id: book.id, body: { enabled } }),
+    retry: () => retry.mutate(book.id),
+    assign: () => onAssign(book),
+    rename: () => onRename(book),
+  };
+}
