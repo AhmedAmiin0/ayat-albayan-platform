@@ -21,8 +21,9 @@ export const CLASSROOM_SETTINGS = {
     labelKey: 'settings.defaultMeetingTitle', hintKey: 'settings.hints.defaultMeetingTitle',
   },
   /**
-   * MeetingMaxDurationJob closes a
-   * meeting or lesson room open longer than this. 0 = the job is off. No message to anyone.
+   * MeetingMaxDurationJob closes a meeting or lesson room open longer than this, except a lesson
+   * room its teacher and a student are still in, kept until join_closes_after_min after the end.
+   * 0 = the job is off. No message to anyone.
    */
   meeting_max_minutes: {
     module: 'classroom', group: 'classroom',

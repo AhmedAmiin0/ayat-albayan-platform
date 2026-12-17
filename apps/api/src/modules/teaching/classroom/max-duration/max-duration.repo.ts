@@ -1,6 +1,9 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { rows } from '@/common/db/errors';
+import { readChunked } from '@/common/db/read-all';
+import { withInside } from './kept-rooms';
+import type { RoomLesson } from './kept-rooms.types';
 import type { MeetingTimes } from './max-duration.rule';
 
 export type OverdueMeeting = MeetingTimes & { id: string };
@@ -8,7 +11,7 @@ export type OverdueMeeting = MeetingTimes & { id: string };
 /** A run's ceiling: the rest waits five minutes for the next one. */
 export const RUN_CAP = 200;
 
-/** What MeetingMaxDurationJob reads (service role): meetings only, never lessons. */
+/** What MeetingMaxDurationJob reads (service role); it never writes a lesson. */
 @Injectable()
 export class MaxDurationRepo {
   constructor(@Inject(DB) private readonly db: Db) {}
@@ -25,5 +28,21 @@ export class MaxDurationRepo {
       .order('created_at', { ascending: true })
       .limit(RUN_CAP));
     return data;
+  }
+
+  /** The lessons of due lesson rooms, each with the roles inside its room now. */
+  async roomLessons(ids: readonly string[]): Promise<RoomLesson[]> {
+    const [lessons, inside] = await Promise.all([
+      readChunked(ids, (chunk) =>
+        this.db.from('lessons').select('id, ends_at, status, room_ended_at').in('id', chunk)),
+      readChunked(ids, (chunk) =>
+        this.db
+          .from('classroom_participants')
+          .select('lesson_id, role')
+          .in('lesson_id', chunk)
+          .not('entered_at', 'is', null)
+          .is('left_at', null)),
+    ]);
+    return withInside(lessons, inside);
   }
 }

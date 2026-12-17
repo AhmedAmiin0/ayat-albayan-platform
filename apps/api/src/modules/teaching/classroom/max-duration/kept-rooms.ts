@@ -1,0 +1,47 @@
+import {
+  isClosedLesson,
+  isFamilySide,
+  joinRoleSchema,
+  lessonRoomName,
+  roomClosesAt,
+  roomEnded,
+  type JoinRole,
+} from '@ab/schedule';
+import type { InsideRow, KeepAt, RoomLesson, RoomLessonRow } from './kept-rooms.types';
+import type { OwnedRoom } from './max-duration.rule';
+
+const roleOf = (role: string): JoinRole | null => joinRoleSchema.safeParse(role).data ?? null;
+
+const teacherIn = (l: RoomLesson): boolean => l.inside.includes('teacher');
+
+/** The student by the lesson link, or a guardian joined to watch with them. */
+const studentIn = (l: RoomLesson): boolean => l.inside.some((r) => isFamilySide(roleOf(r)));
+
+const held = (l: RoomLesson): boolean => !roomEnded(l) && !isClosedLesson(l.status);
+
+/** A forgotten open tab must not keep a room alive forever: the classroom window caps it. */
+const beforeCap = (l: RoomLesson, at: KeepAt): boolean =>
+  at.now.getTime() <= Date.parse(roomClosesAt(l, at.win));
+
+const inUse = (l: RoomLesson, at: KeepAt): boolean =>
+  held(l) && beforeCap(l, at) && teacherIn(l) && studentIn(l);
+
+/**
+ * The lesson rooms the max-duration sweep leaves open this run: their teacher and a student are
+ * still talking. Every other due room closes as before, so one side alone or an empty room keeps
+ * the meeting_max_minutes limit.
+ */
+export const keptRooms = (lessons: readonly RoomLesson[], at: KeepAt): Set<string> =>
+  new Set(lessons.filter((l) => inUse(l, at)).map((l) => lessonRoomName(l.id)));
+
+export const lessonIdsOf = (rooms: readonly OwnedRoom[]): string[] =>
+  rooms.flatMap((r) => (r.target.kind === 'lesson' ? [r.target.id] : []));
+
+export const withInside = (
+  lessons: readonly RoomLessonRow[],
+  inside: readonly InsideRow[],
+): RoomLesson[] =>
+  lessons.map((l) => ({
+    ...l,
+    inside: inside.filter((p) => p.lesson_id === l.id).map((p) => p.role),
+  }));

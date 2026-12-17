@@ -7,6 +7,7 @@ import type { FetchLike } from '@/common/infra/http/failure';
 import { LivekitApi } from '@/modules/teaching/classroom/livekit/livekit-api';
 import { sentBody, twirpAnswer } from '@/modules/teaching/classroom/livekit/tests/livekit.fakes';
 import type { RecordingRepo } from '@/modules/teaching/classroom/recordings/recording.repo';
+import type { RoomLesson } from '@/modules/teaching/classroom/max-duration/kept-rooms.types';
 import type { MaxDurationRepo, OverdueMeeting } from '@/modules/teaching/classroom/max-duration/max-duration.repo';
 import type { MaxDurationSettings } from '@/modules/teaching/classroom/max-duration/max-duration.settings';
 import { MeetingAutoEnd } from '@/modules/teaching/classroom/max-duration/meeting-auto-end';
@@ -53,9 +54,12 @@ function fakeLivekit(rooms: FakeRoom[]) {
   return { api: new LivekitApi(() => CONFIG, http), http, deleted, stopped, failOn };
 }
 
-/** MaxDurationRepo over `meetings`: one in `ended` is no longer selected (ends_at is null). */
-function fakeRepo(meetings: OverdueMeeting[], ended: Map<string, string>) {
-  return { overdueMeetings: vi.fn(async () => meetings.filter((m) => !ended.has(m.id))) };
+/** MaxDurationRepo over `meetings` (one in `ended` is no longer selected) and `lessons`. */
+function fakeRepo(meetings: OverdueMeeting[], ended: Map<string, string>, lessons: RoomLesson[]) {
+  return {
+    overdueMeetings: vi.fn(async () => meetings.filter((m) => !ended.has(m.id))),
+    roomLessons: vi.fn<MaxDurationRepo['roomLessons']>(async () => lessons),
+  };
 }
 
 /** InternalMeetingsQueries.end as the database answers it: stamped once, then kept. */
@@ -74,21 +78,36 @@ export const overdue = (id: string, over: Partial<OverdueMeeting> = {}): Overdue
   id, created_at: '2026-10-30T09:00:00.000Z', starts_at: null, ends_at: null, cancelled_at: null, ...over,
 });
 
+/** A lesson that ended ten minutes before NOW, its teacher and its student still inside. */
+export const roomLesson = (id: string, over: Partial<RoomLesson> = {}): RoomLesson => ({
+  id, ends_at: '2026-10-30T11:50:00.000Z', status: 'scheduled', room_ended_at: null,
+  inside: ['teacher', 'guest'], ...over,
+});
+
 interface JobParts {
   minutes?: number;
   meetings?: OverdueMeeting[];
   rooms?: FakeRoom[];
   egress?: Record<string, string>;
+  /** What roomLessons answers (default: no lesson, so nobody inside). */
+  lessons?: RoomLesson[];
+  /** settings.join_closes_after_min. */
+  closesAfterMin?: number;
 }
 
 export function jobWith(parts: JobParts = {}) {
   const lk = fakeLivekit(parts.rooms ?? []);
   const store = fakeMeetingStore();
-  const repo = fakeRepo(parts.meetings ?? [], store.ended);
+  const repo = fakeRepo(parts.meetings ?? [], store.ended, parts.lessons ?? []);
   const audit = { record: vi.fn(async () => undefined) };
   const egress = parts.egress ?? {};
   const recordings = { runningEgress: vi.fn(async (t: { id: string }) => egress[t.id] ?? null) };
-  const settings = { read: vi.fn(async () => ({ meeting_max_minutes: parts.minutes ?? 120 })) };
+  const values = {
+    meeting_max_minutes: parts.minutes ?? 120,
+    join_opens_before_min: 15,
+    join_closes_after_min: parts.closesAfterMin ?? 120,
+  };
+  const settings = { read: vi.fn(async () => values) };
   const ender = new MeetingAutoEnd(
     store as unknown as InternalMeetingsRepo,
     audit as unknown as AuditService,
