@@ -1,7 +1,7 @@
 import { FormAlert } from '@ab/web-kit/components/ui/form/FormAlert';
 import { LessonCallButton } from '@ab/web-kit/components/channel/head/LessonCallButton';
 import { RunningLessonBanner } from '@ab/web-kit/components/channel/head/RunningLessonBanner';
-import type { ChannelLessonBarProps } from '@ab/client-core';
+import type { ChannelLessonBarProps } from './ChannelLessonBar.types';
 import { useChannelLessonBar } from './use-channel-lesson-bar';
 
 /**

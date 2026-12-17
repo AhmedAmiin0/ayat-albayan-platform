@@ -11,3 +11,5 @@ export {
   type RecorderState,
 } from '@ab/web-kit/components/channel/composer/use-recorder';
 export { LIVE_TICK_MS, useElapsedSince } from '@ab/web-kit/lib/time/use-elapsed-since';
+export { useCardLive } from '@ab/web-kit/components/channel/use-card-live';
+export * from '@ab/web-kit/components/channel/bubble/RequestAnswer';

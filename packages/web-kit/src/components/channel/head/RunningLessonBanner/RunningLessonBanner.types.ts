@@ -1,8 +1,13 @@
+import type { RunningLessonBannerProps as SharedBannerProps } from '@ab/client-core';
+
+/** The shared banner contract (the phone kit takes the same). */
+export type RunningLessonBannerProps = SharedBannerProps;
+
 export interface RunningLessonBannerView {
   title: string;
-  /** «N min in · ends 5:45 pm». */
+  /** «N min in · ends 5:45 pm», or «N min in · the lesson time is over» past ends_at. */
   meta: string;
-  /** «Join», or «Back to the lesson» when the viewer is in the room. */
-  action: string;
+  /** «Join», «Back to the lesson» when inside, or null (no button) past ends_at. */
+  action: string | null;
   join: () => void;
 }

@@ -49,10 +49,12 @@ describe('card actions through the web thread', () => {
     const onAccept = vi.fn();
     const onDecline = vi.fn();
     showThread('teacher', { cards: { onAccept, onDecline } });
-    await screen.findAllByRole('region', { name: words.label });
+    await screen.findAllByRole('group', { name: words.rescheduleRequest });
     expect(screen.getAllByRole('button', { name: words.accept })).toHaveLength(1);
     fireEvent.click(screen.getByRole('button', { name: words.accept }));
+    fireEvent.click(screen.getByRole('button', { name: words.accept }));
     fireEvent.click(screen.getByRole('button', { name: words.decline }));
+    fireEvent.click(screen.getByRole('button', { name: words.declineSend }));
     expect(onAccept.mock.calls[0]?.[0]).toMatchObject({ request_id: REQ });
     expect(onDecline.mock.calls[0]?.[0]).toMatchObject({ request_id: REQ });
   });
@@ -61,7 +63,7 @@ describe('card actions through the web thread', () => {
     mockApi.onRead(() => channelPage({ messages: THREAD }));
     mockApi.onWrite(() => ({}));
     showThread('portal');
-    await screen.findAllByRole('region', { name: words.label });
+    await screen.findAllByRole('group', { name: words.rescheduleRequest });
     expect(screen.queryByRole('button', { name: words.accept })).toBeNull();
   });
 

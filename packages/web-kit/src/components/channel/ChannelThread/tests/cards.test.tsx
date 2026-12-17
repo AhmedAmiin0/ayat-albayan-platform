@@ -1,5 +1,6 @@
 import { currentServerNow } from '@ab/client-core';
 import { screen, within } from '@testing-library/react';
+import { counted } from '@ab/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { channelMessage, channelPage } from '@ab/web-kit/components/channel/channel.fixtures';
@@ -33,8 +34,9 @@ describe('a lesson card in the web thread', () => {
     mockApi.onRead(() => channelPage({ messages }));
     mockApi.onWrite(() => ({}));
     showThread('portal');
-    const card = await screen.findByRole('region', { name: t.studentChannel.cards.label });
-    expect(card.textContent).toContain(t.studentChannel.cards.lessonEnded.replace('{n}', '45'));
+    const title = counted(t.studentChannel.cards.lessonEnded, 45);
+    const card = await screen.findByRole('group', { name: title });
+    expect(card.textContent).toContain(title);
     expect(within(card).queryByText(t.studentChannel.roles.system)).toBeNull();
     expect(screen.getByText('السلام عليكم')).toBeTruthy();
   });

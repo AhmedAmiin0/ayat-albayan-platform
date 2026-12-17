@@ -1,7 +1,7 @@
 import { ChatGlyph } from '@ab/web-kit/components/channel/bubble/ChatGlyph';
 import { Button } from '@ab/web-kit/components/ui/form/Button';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
-import type { LessonCallButtonProps } from '@ab/client-core';
+import type { LessonCallButtonProps } from './LessonCallButton.types';
 import { useLessonCallButton } from './use-lesson-call-button';
 
 /**
