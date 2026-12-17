@@ -1,4 +1,3 @@
-import { createClient } from '@supabase/supabase-js';
 import type { APIRequestContext, APIResponse } from '@playwright/test';
 import { seedTeacherRow, seedUser } from '../core/db';
 import {
@@ -10,22 +9,13 @@ import {
   withSql,
 } from '../core/schedule';
 import { USERS } from '../core/users';
+import { tokenOf } from './lesson-flow';
 
 // The real API and database around a teacher's moves and a family's reschedule request
 // (docs/72 Part 7 items 1, 2): logins, tokens and the rows the specs read back.
 
 const API = 'http://localhost:3100';
 const DAY_MS = 86_400_000;
-const env = (name: string) => process.env[name] ?? '';
-
-async function tokenOf(email: string, password: string): Promise<string> {
-  const client = createClient(env('SUPABASE_URL'), env('SUPABASE_SERVICE_ROLE_KEY'), {
-    auth: { persistSession: false },
-  });
-  const { data, error } = await client.auth.signInWithPassword({ email, password });
-  if (error) throw error;
-  return data.session.access_token;
-}
 
 export interface MovesWorld {
   teacherId: string;
