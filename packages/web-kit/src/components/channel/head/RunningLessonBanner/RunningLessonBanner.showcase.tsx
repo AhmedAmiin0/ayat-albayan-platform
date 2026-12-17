@@ -33,7 +33,13 @@ export function RunningLessonBannerShowcase() {
             tz="Africa/Cairo"
             onJoin={noop}
           />
-          <RunningLessonBanner lesson={LESSON} at={AT} tz="Asia/Riyadh" name="سهيلة" onJoin={noop} />
+          <RunningLessonBanner
+            lesson={LESSON}
+            at={AT}
+            tz="Asia/Riyadh"
+            name="سهيلة"
+            onJoin={noop}
+          />
           <RunningLessonBanner lesson={LESSON} at={AT} tz="Asia/Riyadh" onJoin={noop} busy />
         </section>
       ))}

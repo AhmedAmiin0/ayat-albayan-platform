@@ -7,7 +7,9 @@ it('draws every state in every direction and theme, open only inside the window'
   render(<LessonCallButtonShowcase />);
   for (const key of ['rtl-light', 'rtl-dark', 'ltr-light', 'ltr-dark']) {
     const frame = screen.getByRole('region', { name: key });
-    const buttons = within(frame).getAllByRole('button', { name: new RegExp(t.lessonLive.call.call) });
+    const buttons = within(frame).getAllByRole('button', {
+      name: new RegExp(t.lessonLive.call.call),
+    });
     expect(buttons.map((b) => b.hasAttribute('disabled'))).toEqual([false, true, true, true]);
     expect(frame.getAttribute('dir')).toBe(key.slice(0, 3));
   }

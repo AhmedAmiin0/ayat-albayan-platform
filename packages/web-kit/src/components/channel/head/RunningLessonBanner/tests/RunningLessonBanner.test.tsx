@@ -13,7 +13,9 @@ const LESSON = {
 const draw = (more: object = {}) => {
   const onJoin = vi.fn();
   const at = { serverNow: '2026-12-18T14:12:00.000Z', elapsedMs: 60_000 };
-  render(<RunningLessonBanner lesson={LESSON} at={at} tz="Asia/Riyadh" onJoin={onJoin} {...more} />);
+  render(
+    <RunningLessonBanner lesson={LESSON} at={at} tz="Asia/Riyadh" onJoin={onJoin} {...more} />,
+  );
   return onJoin;
 };
 
@@ -38,6 +40,8 @@ describe('the running lesson banner on the web', () => {
 
   it('a list row names the student', () => {
     draw({ name: 'سهيلة' });
-    expect(screen.getByRole('region', { name: w.runningWith.replace('{name}', 'سهيلة') })).toBeTruthy();
+    expect(
+      screen.getByRole('region', { name: w.runningWith.replace('{name}', 'سهيلة') }),
+    ).toBeTruthy();
   });
 });
