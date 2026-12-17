@@ -5,17 +5,24 @@ import { externalLink, toPortalLesson, wayIn } from './portal-lessons.mapper';
 const win = { opensBeforeMin: 10, closesAfterMin: 15 };
 const ctx = (
   now: string,
-  over: Partial<{ academyAuto: boolean; override: string | null; classroom: boolean }> = {},
+  over: Partial<{
+    academyAuto: boolean;
+    inApp: boolean;
+    override: string | null;
+    classroom: boolean;
+  }> = {},
 ) => ({
   academyAuto: false,
+  inApp: true,
   override: null,
   classroom: true,
   win,
   now: new Date(now),
   ...over,
 });
-const way = (over: { academyAuto?: boolean; classroom?: boolean } = {}) => ({
+const way = (over: { academyAuto?: boolean; inApp?: boolean; classroom?: boolean } = {}) => ({
   academyAuto: false,
+  inApp: true,
   override: null,
   classroom: true,
   ...over,
@@ -27,17 +34,27 @@ const teacher = (meeting_mode: string | null) => ({
 });
 
 describe('portal lessons mapper', () => {
-  it('the way in is the reminders’ rule: the teacher mode, else the academy default; our room for a lesson without a link', () => {
+  it('family_meetings_in_app on + LiveKit: a platform lesson (teacher mode, else academy) is our classroom', () => {
     expect(wayIn(lessonRow({ teacher: teacher('platform') }), way())).toBe('classroom');
     expect(wayIn(lessonRow({ teacher: teacher(null) }), way({ academyAuto: true }))).toBe('classroom');
     expect(wayIn(lessonRow({ teacher: teacher('static') }), way({ academyAuto: true }))).toBe('external');
-    expect(wayIn(lessonRow({ teacher: teacher('static'), meeting_link: '  ' }), way())).toBe('classroom');
   });
 
-  it('without LiveKit: a platform lesson has no way in (never the fixed link), a static one keeps its link', () => {
-    expect(wayIn(lessonRow({ teacher: teacher('platform') }), way({ classroom: false }))).toBe('none');
+  it('family_meetings_in_app off: a platform lesson keeps its stored link (docs/71 Part 3)', () => {
+    const platform = lessonRow({ teacher: teacher('platform') });
+    expect(wayIn(platform, way({ inApp: false }))).toBe('external');
+    expect(wayIn(lessonRow({ teacher: teacher(null) }), way({ academyAuto: true, inApp: false }))).toBe('external');
+    expect(wayIn(lessonRow({ teacher: teacher('platform'), meeting_link: null }), way({ inApp: false }))).toBe('none');
+  });
+
+  it('without LiveKit: every lesson keeps its stored link, never our classroom', () => {
+    expect(wayIn(lessonRow({ teacher: teacher('platform') }), way({ classroom: false }))).toBe('external');
     expect(wayIn(lessonRow({ teacher: teacher('static') }), way({ classroom: false }))).toBe('external');
     expect(wayIn(lessonRow({ teacher: teacher('static'), meeting_link: null }), way({ classroom: false }))).toBe('none');
+  });
+
+  it('a static lesson without a link has no way in: our classroom is only for platform lessons', () => {
+    expect(wayIn(lessonRow({ teacher: teacher('static'), meeting_link: '  ' }), way())).toBe('none');
   });
 
   it("the student's override wins on a one-student lesson only", () => {
@@ -57,8 +74,14 @@ describe('portal lessons mapper', () => {
     expect([cancelled.way_in, cancelled.meeting_url]).toEqual(['none', null]);
   });
 
-  it('a platform lesson never carries a URL (the join endpoint admits the student)', () => {
+  it('a classroom lesson never carries a URL (the join endpoint admits the student)', () => {
     const row = lessonRow({ teacher: teacher('platform') });
     expect(toPortalLesson(row, ctx('2026-10-27T16:05:00.000Z'))).toMatchObject({ way_in: 'classroom', meeting_url: null });
+  });
+
+  it('a platform lesson with the family setting off carries its Meet link while open', () => {
+    const row = lessonRow({ teacher: teacher('platform') });
+    const at = ctx('2026-10-27T16:05:00.000Z', { inApp: false });
+    expect(toPortalLesson(row, at)).toMatchObject({ way_in: 'external', meeting_url: 'https://meet.example.org/abc' });
   });
 });

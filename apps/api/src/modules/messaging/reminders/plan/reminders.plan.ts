@@ -10,13 +10,13 @@ import type { LessonStatus } from '@ab/catalog';
 import { RIYADH_TZ } from '@ab/time';
 import type { PushEvent } from '@/common/push/push.service';
 import { queuedRow, type QueuedMessage } from '@/modules/messaging/reminders/queued-row';
+import { familyLink } from './family-link';
 import type { StaffOnRecord } from './staff-reachable';
 import { teacherReminderDue } from './teacher-due';
 import type { TeacherLinks } from './teacher-lesson.crm';
 import { teacherTemplate } from './teacher-template';
 
-// R-MSG-02 reminder planning (docs/12 §7). Pure: the job calls it every tick; the dedup keys
-// (docs/12 §2.2, one per lesson + recipient + type) make a repeated tick a no-op (rule 8).
+// R-MSG-02 (docs/12 §7). Pure, every tick; dedup keys (docs/12 §2.2) make a repeat a no-op.
 
 export interface ReminderGuardian {
   id: string;
@@ -84,7 +84,7 @@ function guardianRows(lesson: ReminderLesson, input: ReminderPlanInput): QueuedM
   const { minutesBefore, now } = input;
   const rows: QueuedMessage[] = [];
   for (const { guardian, names } of byGuardian(lesson)) {
-    const message = { names, startsAt, tz: guardian.tz, meetingLink: lesson.meeting_link };
+    const message = { names, startsAt, tz: guardian.tz, meetingLink: familyLink(lesson) };
     const to = { phone: guardian.phone_e164, guardianId: guardian.id, lessonId: lesson.id, now, expiresAt: startsAt };
     if (input.sameDay !== false && reminderDue({ kind: 'same_day', startsAt, tz: guardian.tz, minutesBefore, now })) {
       const template = lessonReminderMessage(message);

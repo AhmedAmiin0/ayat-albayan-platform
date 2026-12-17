@@ -33,13 +33,13 @@ describe('«عدّل الوقت» guardian notice (admin action, R-MSG-01 bookin
     expect(retimed(writer).messages).toHaveLength(1);
   });
 
-  it("the lesson's teacher holds it in our classroom: the notice names no fixed link (plain); the lesson keeps it", async () => {
-    const { run, writer, queries } = timeSetup();
-    queries.meetingLinkAuto.mockResolvedValue(true);
+  it("whatever the teacher's meeting mode: the notice names the stored link", async () => {
+    const { run, writer } = timeSetup();
     await run(body());
-    expect(queries.meetingLinkAuto).toHaveBeenCalledWith({ teacherId: lessonRow().teacher_id });
-    expect(retimed(writer).messages[0]).toMatchObject({ template_key: 'booking_confirmation_plain' });
-    expect(retimed(writer).messages[0]?.template_params).not.toHaveProperty('button');
+    expect(retimed(writer).messages[0]).toMatchObject({
+      template_key: 'booking_confirmation',
+      template_params: { button: 'abrar' },
+    });
   });
 
   it('notify: false queues nothing and does not even load the contacts', async () => {

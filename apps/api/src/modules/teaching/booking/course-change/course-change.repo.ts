@@ -1,5 +1,4 @@
 import type { LessonStatus, PackageSize } from '@ab/catalog';
-import { meetingModeOf, type TeacherMeetingMode } from '@ab/schedule';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import type { Contact } from '@/modules/teaching/lessons/status/confirmation-messages';
@@ -133,11 +132,5 @@ export class CourseChangeRepo {
   async teacherLink(teacherId: string): Promise<string | null> {
     const data = maybe(await this.db.from('teachers').select('meeting_link').eq('id', teacherId).maybeSingle());
     return data?.meeting_link ?? null;
-  }
-
-  /** The course teacher's teachers.meeting_mode (migration 490): null = the academy default. */
-  async teacherMode(teacherId: string): Promise<TeacherMeetingMode | null> {
-    const data = maybe(await this.db.from('teachers').select('meeting_mode').eq('id', teacherId).maybeSingle());
-    return meetingModeOf(data?.meeting_mode);
   }
 }

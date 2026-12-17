@@ -1,16 +1,13 @@
 import type { PortalLesson, PortalWayIn } from '@ab/shared';
-import {
-  isOpenLesson,
-  joinWindow,
-  meetingModeOf,
-  usesPlatform,
-  type JoinWindowConfig,
-} from '@ab/schedule';
+import { isOpenLesson, joinWindow, type JoinWindowConfig } from '@ab/schedule';
+import { familyInClassroom } from '@/modules/teaching/lesson-links';
 import type { PortalLessonRow } from './portal-lessons.repo';
 
 interface WayContext {
   /** settings.meeting_link_auto: the academy default for a teacher whose meeting_mode is null. */
   academyAuto: boolean;
+  /** settings.family_meetings_in_app: off keeps families on the stored link (docs/71 Part 3). */
+  inApp: boolean;
   /** students.meeting_link_override of the caller's student. */
   override: string | null;
   /** LIVEKIT_* configured: without it our classroom cannot open. */
@@ -28,15 +25,20 @@ export function externalLink(row: PortalLessonRow, override: string | null): str
   return own || row.meeting_link?.trim() || null;
 }
 
-/**
- * The reminders' rule (reminders.links.ts roomFor): our room for a platform lesson, or for a lesson with
- * no link of its own, once LiveKit is configured; a platform lesson never falls back to a fixed link.
- */
-export function wayIn(row: PortalLessonRow, ctx: Pick<WayContext, 'academyAuto' | 'override' | 'classroom'>): PortalWayIn {
-  const platform = usesPlatform(meetingModeOf(row.teacher?.meeting_mode), ctx.academyAuto);
-  const link = externalLink(row, ctx.override);
-  if (ctx.classroom && (platform || !link)) return 'classroom';
-  return !platform && link ? 'external' : 'none';
+type WayInput = Pick<WayContext, 'academyAuto' | 'inApp' | 'override' | 'classroom'>;
+
+const inClassroom = (row: PortalLessonRow, ctx: WayInput): boolean =>
+  familyInClassroom({ ...ctx, auto: ctx.academyAuto, meetingMode: row.teacher?.meeting_mode });
+
+/** The first matching way wins; none matching is 'none'. */
+const WAYS: readonly (readonly [PortalWayIn, (row: PortalLessonRow, ctx: WayInput) => boolean])[] = [
+  ['classroom', inClassroom],
+  ['external', (row, ctx) => externalLink(row, ctx.override) !== null],
+];
+
+/** The join route's rule (familyTarget): our classroom only via familyInClassroom, else the link. */
+export function wayIn(row: PortalLessonRow, ctx: WayInput): PortalWayIn {
+  return WAYS.find(([, applies]) => applies(row, ctx))?.[0] ?? 'none';
 }
 
 /** Whitelist: time, status, the teacher's display names, the way in. The URL only while the room is open. */

@@ -46,14 +46,15 @@ describe('RescheduleOneService — move one occurrence (R-SCH-07, docs/10 route 
     expect(record).toHaveBeenCalledWith(expect.objectContaining({ entity: 'lessons', action: 'reschedule' }));
   });
 
-  it('a platform teacher (meetingLinkAuto, the academy default included): the confirmation is plain while the new row keeps the fixed link', async () => {
-    const { service, writer, queries } = setup();
-    queries.meetingLinkAuto.mockResolvedValue(true);
+  it('whatever the teacher\'s meeting mode: the confirmation names the fixed link the row keeps', async () => {
+    const { service, writer } = setup();
     await service.reschedule({ lessonId: LESSON_ID, body: one(), actor: ADMIN });
     const change = appliedChange(writer);
     expect(change?.lessons[0]?.meeting_link).toBe('https://meet.jit.si/abrar');
-    expect(change?.messages[0]).toMatchObject({ template_key: 'booking_confirmation_plain' });
-    expect(change?.messages[0]?.template_params).not.toHaveProperty('button');
+    expect(change?.messages[0]).toMatchObject({
+      template_key: 'booking_confirmation',
+      template_params: { button: 'abrar' },
+    });
   });
 
   it('checks conflicts without the lesson being moved', async () => {

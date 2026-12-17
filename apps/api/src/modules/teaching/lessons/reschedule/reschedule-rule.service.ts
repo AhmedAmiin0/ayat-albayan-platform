@@ -5,7 +5,7 @@ import type { AuthUser } from '@/common/auth/verify-token';
 import { ConflictChecker } from '@/modules/teaching/scheduling/conflicts/conflict-checker';
 import { badRequest, conflict } from '@/common/http/errors';
 import { ruleStudents } from '@/modules/teaching/scheduling/schedule.repo';
-import { confirmationMessages, forMessages } from '@/modules/teaching/lessons/status/confirmation-messages';
+import { confirmationMessages } from '@/modules/teaching/lessons/status/confirmation-messages';
 import type { LessonRow } from '@/modules/teaching/lessons/store/lesson-row';
 import { LessonStore } from '@/modules/teaching/lessons/store/lesson-store';
 import { planLessons } from './rule-plan';
@@ -67,7 +67,6 @@ export class RescheduleRuleService {
     const [first] = lessons;
     if (!first) throw badRequest('no_occurrences');
     const contacts = await this.store.queries.contacts(plan.rule.student_ids);
-    const auto = await this.store.queries.meetingLinkAuto({ teacherId: plan.rule.teacher_id });
     await this.store.commit({
       change: {
         actor: actor.id,
@@ -75,7 +74,7 @@ export class RescheduleRuleService {
         changes: moved.map((m) => ({ id: m.id, from_status: m.status, to_status: 'rescheduled', chargeable: false })),
         new_rule: plan.rule,
         lessons,
-        messages: confirmationMessages(forMessages(first, auto), contacts),
+        messages: confirmationMessages(first, contacts),
       },
       audit: {
         entity: 'schedule_rules',

@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakePlanner, leadRequest, NOW, TEACHER } from '@/modules/teaching/booking/booking.fakes';
 
-// settings.meeting_link_auto: the booking confirmation follows the mode; the
-// lesson rows always keep the resolved fixed link (turning the switch off brings it straight back).
+// settings.meeting_link_auto never changes what the family is sent: the lesson's stored link
+// (docs/71 Part 3); the lesson rows keep it either way.
 
 describe('BookingPlanner — meeting link mode', () => {
   beforeEach(() => vi.useFakeTimers({ now: NOW, toFake: ['Date'] }));
@@ -14,15 +14,15 @@ describe('BookingPlanner — meeting link mode', () => {
     expect(payload.lessons[0]?.meeting_link).toBe(TEACHER.meeting_link);
   });
 
-  it('auto: booking_confirmation_plain with no button, while the lesson still holds the fixed link', async () => {
+  it('auto: the same confirmation with the fixed link, which the lesson still holds', async () => {
     const { planner } = fakePlanner({ meeting_link_auto: true });
     const { payload, invoiceMaxBytes } = await planner.prepare(leadRequest());
     expect(payload.messages).toEqual([
       {
         guardian_id: null,
         phone_e164: '+966501234567',
-        template_key: 'booking_confirmation_plain',
-        template_params: { '1': 'رِيم', '2': 'الأحد 4 أكتوبر 17:00' },
+        template_key: 'booking_confirmation',
+        template_params: { '1': 'رِيم', '2': 'الأحد 4 أكتوبر 17:00', button: 'ab-abrar' },
       },
     ]);
     expect(payload.lessons[0]?.meeting_link).toBe(TEACHER.meeting_link);
@@ -30,10 +30,10 @@ describe('BookingPlanner — meeting link mode', () => {
     expect(invoiceMaxBytes).toBe(10 * 1024 * 1024);
   });
 
-  it('auto: an explicit Meet link of the booking is kept on the lessons, not sent', async () => {
+  it('auto: an explicit Meet link of the booking is kept on the lessons and sent', async () => {
     const link = 'https://meet.google.com/abc-defg-hij';
     const { payload } = await fakePlanner({ meeting_link_auto: true }).planner.prepare(leadRequest({ meetingLink: link }));
-    expect(payload.messages[0]?.template_key).toBe('booking_confirmation_plain');
+    expect(payload.messages[0]?.template_key).toBe('booking_confirmation_meet');
     expect(payload.lessons[0]?.meeting_link).toBe(link);
     expect(payload.rule.meeting_link).toBe(link);
   });

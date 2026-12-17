@@ -20,7 +20,7 @@ export function item(over: Partial<SyncItem> = {}): SyncItem {
 export function eventLesson(over: Partial<EventLesson> = {}): EventLesson {
   return {
     id: LESSON_ID, startsAt: '2026-10-25T14:00:00Z', endsAt: '2026-10-25T14:45:00Z', status: 'confirmed', teacherName: 'Teacher A',
-    students: [{ name: 'طالب تجربة', phone: '+966500000001' }], link: 'https://meet.google.com/abc-defg-hij', kind: 'package', byday: [0], ...over,
+    students: [{ name: 'طالب تجربة', phone: '+966500000001' }], link: 'https://meet.google.com/abc-defg-hij', classroom: null, kind: 'package', byday: [0], ...over,
   };
 }
 

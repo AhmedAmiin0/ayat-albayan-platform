@@ -13,7 +13,6 @@ export {
   confirmationMessages,
   type ConfirmedLesson,
   type Contact,
-  forMessages,
 } from './status/confirmation-messages';
 export { LessonCancelService } from './status/lesson-cancel.service';
 export {

@@ -21,14 +21,14 @@ describe('RemindersJob — per-teacher meeting mode', () => {
   afterEach(() => vi.unstubAllEnvs());
 
   for (const auto of [false, true]) {
-    it(`academy ${auto ? 'ON' : 'OFF'}: the platform lesson goes out with the classroom, the static one with its fixed link`, async () => {
+    it(`academy ${auto ? 'ON' : 'OFF'}: the platform lesson's teacher gets the classroom, its families and the static one the fixed link`, async () => {
       const { job, queries, queued } = fakeJob({ settings: { meeting_link_auto: auto }, approved: ['lesson_join_link'], lessons });
       await job.runOnce(NOW);
       const keys = (id: string) =>
         queued.filter((r) => r.lesson_id === id).map((r) => r.template_key);
       expect(keys('lesson-p')).toEqual([
-        'lesson_reminder_plain',
-        'lesson_reminder_plain',
+        'lesson_reminder',
+        'lesson_reminder',
         'teacher_lesson_reminder',
       ]);
       expect(keys('lesson-s')).toEqual([

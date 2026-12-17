@@ -10,6 +10,8 @@ describe('POST /portal/students/:id/lessons/:lessonId/join', () => {
   let t: App;
   beforeAll(async () => {
     t = await portalApp();
+    const values = await t.lessons.readSettings();
+    t.lessons.readSettings.mockResolvedValue({ ...values, family_meetings_in_app: true });
   });
   afterAll(() => t.app.close());
   beforeEach(() => {
@@ -73,13 +75,13 @@ describe('POST /portal/students/:id/lessons/:lessonId/join', () => {
     vi.useRealTimers();
   });
 
-  it('without LiveKit a platform lesson offers no way in (like its reminders), and the join is 503', async () => {
+  it('without LiveKit a platform lesson keeps its stored link (like its reminders)', async () => {
     t.admission.livekit.mockImplementation(() => {
       throw Object.assign(new Error('x'), { getStatus: () => 503 });
     });
     t.lessons.ahead.mockResolvedValueOnce([lessonRow({ teacher: PLATFORM })]);
     const res = await t.call('GET', `/portal/students/${S1}/lessons`, 'guardianA');
-    expect(res.json().lessons[0].way_in).toBe('none');
+    expect(res.json().lessons[0].way_in).toBe('external');
     t.admission.livekit.mockReset().mockReturnValue({ url: 'wss://lk.example.org' });
     vi.useRealTimers();
   });

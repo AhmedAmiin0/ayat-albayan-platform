@@ -6,7 +6,7 @@ import type { ScheduleChange } from '@/common/infra/events/lesson-events';
 import { ConflictChecker } from '@/modules/teaching/scheduling/conflicts/conflict-checker';
 import { conflict } from '@/common/http/errors';
 import { TeachersRepo } from '@/modules/people/teachers/teachers.repo';
-import { confirmationMessages, forMessages } from '@/modules/teaching/lessons/status/confirmation-messages';
+import { confirmationMessages } from '@/modules/teaching/lessons/status/confirmation-messages';
 import { studentIdsOf, type LessonRow } from '@/modules/teaching/lessons/store/lesson-row';
 import { LessonStore } from '@/modules/teaching/lessons/store/lesson-store';
 import { invalidTransition } from '@/modules/teaching/lessons/status/transition';
@@ -86,13 +86,12 @@ export class RescheduleOneService {
       student_ids: studentIds,
     };
     const contacts = await this.store.queries.contacts(studentIds);
-    const auto = await this.store.queries.meetingLinkAuto({ teacherId });
     await this.store.commit({
       change: {
         actor: actor.id,
         changes: [movedAway(old, body.reason)],
         lessons: [next],
-        messages: confirmationMessages(forMessages(next, auto), contacts),
+        messages: confirmationMessages(next, contacts),
       },
       audit: {
         entity: 'lessons',

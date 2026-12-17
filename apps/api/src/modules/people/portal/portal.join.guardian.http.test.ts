@@ -11,6 +11,8 @@ describe('POST /portal/students/:id/lessons/:lessonId/join: who joins as what', 
   let t: App;
   beforeAll(async () => {
     t = await portalApp();
+    const values = await t.lessons.readSettings();
+    t.lessons.readSettings.mockResolvedValue({ ...values, family_meetings_in_app: true });
   });
   afterAll(() => t.app.close());
   beforeEach(() => {

@@ -4602,7 +4602,7 @@
   },
   "src/modules/people/portal/lessons/portal-lessons.mapper.ts": {
     "complexity": {
-      "count": 2
+      "count": 1
     },
     "stylistic/max-len": {
       "count": 3
@@ -6554,9 +6554,6 @@
   "src/modules/teaching/booking/course-change/tests/course-change.meeting-mode.test.ts": {
     "no-unsafe-optional-chaining": {
       "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 1
     }
   },
   "src/modules/teaching/booking/course-change/tests/course-change.payload.ends.test.ts": {
@@ -6732,11 +6729,6 @@
     }
   },
   "src/modules/teaching/booking/plan/tests/booking.planner.makeup.test.ts": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
-  "src/modules/teaching/booking/plan/tests/booking.planner.teacher-mode.test.ts": {
     "stylistic/max-len": {
       "count": 1
     }
@@ -8056,7 +8048,7 @@
       "count": 1
     },
     "stylistic/max-len": {
-      "count": 4
+      "count": 3
     }
   },
   "src/modules/teaching/lessons/overview/free-windows.ts": {
@@ -8209,7 +8201,7 @@
   },
   "src/modules/teaching/lessons/reschedule/tests/reschedule.meeting-mode.test.ts": {
     "stylistic/max-len": {
-      "count": 5
+      "count": 4
     }
   },
   "src/modules/teaching/lessons/reschedule/tests/rule-plan.test.ts": {
@@ -8219,9 +8211,6 @@
   },
   "src/modules/teaching/lessons/status/confirmation-messages.ts": {
     "typescript/consistent-type-definitions": {
-      "count": 2
-    },
-    "stylistic/max-len": {
       "count": 2
     },
     "ab/module-boundaries": {
@@ -8342,7 +8331,7 @@
       "count": 1
     },
     "stylistic/max-len": {
-      "count": 6
+      "count": 5
     }
   },
   "src/modules/teaching/lessons/tests/lessons.controller.test.ts": {
@@ -8367,7 +8356,7 @@
   },
   "src/modules/teaching/lessons/tests/lessons.repo.test.ts": {
     "stylistic/max-len": {
-      "count": 4
+      "count": 1
     }
   },
   "src/modules/teaching/lessons/tests/lessons.settings.test.ts": {
@@ -8440,7 +8429,7 @@
       "count": 2
     },
     "stylistic/max-len": {
-      "count": 6
+      "count": 4
     },
     "ab/module-boundaries": {
       "count": 2

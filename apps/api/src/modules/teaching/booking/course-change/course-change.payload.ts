@@ -2,7 +2,6 @@ import type { Conflict, CourseChangeRequest } from '@ab/schedule';
 import { randomUUID } from 'node:crypto';
 import {
   confirmationMessages,
-  forMessages,
   type Contact,
 } from '@/modules/teaching/lessons/status/confirmation-messages';
 import { planLessons } from '@/modules/teaching/lessons/reschedule/rule-plan';
@@ -24,7 +23,7 @@ export type PayloadInput = {
   moved: readonly (OpenCourseLesson & { rule_id: string | null })[];
   plan: ChangePlan;
   conflicts: readonly Conflict[];
-  link: { teacherLink: string | null; auto: boolean };
+  link: { teacherLink: string | null };
   contacts: readonly Contact[];
   /** Lessons of the course before the change point that count (lessons_total − remaining). */
   counted: number;
@@ -116,9 +115,7 @@ export function changePayload(input: PayloadInput): Record<string, unknown> {
     end_rules: ending,
     changes: input.moved.filter((m) => m.rule_id === null || !ended.has(m.rule_id)).map(moveOf),
     new_rules: rules,
-    messages: first
-      ? confirmationMessages(forMessages(first, input.link.auto), input.contacts)
-      : [],
+    messages: first ? confirmationMessages(first, input.contacts) : [],
     audit: {
       entity: 'subscriptions',
       entity_id: input.subscriptionId,

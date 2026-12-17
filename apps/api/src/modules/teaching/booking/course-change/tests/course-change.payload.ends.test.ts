@@ -18,7 +18,7 @@ const base: PayloadInput = {
   moved: [],
   plan,
   conflicts: [],
-  link: { teacherLink: null, auto: false },
+  link: { teacherLink: null },
   contacts: [],
   counted: 0,
 };

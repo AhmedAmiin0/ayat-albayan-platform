@@ -1,5 +1,5 @@
 import type { LessonStatus } from '@ab/catalog';
-import { meetingModeOf, OPEN_LESSON_STATUSES, usesPlatform } from '@ab/schedule';
+import { OPEN_LESSON_STATUSES } from '@ab/schedule';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { readAll } from '@/common/db/read-all';
@@ -67,19 +67,6 @@ export class LessonsRepo {
     const lessons = await this.byIds(ids.map((r) => r.id));
     lessons.sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
     return toPage(lessons, total, input);
-  }
-
-  /**
-   * The teacher's lessons go out with our classroom: usesPlatform(teachers.meeting_mode,
-   * settings.meeting_link_auto) (migration 490). true = a confirmation names no fixed link (forMessages).
-   */
-  async meetingLinkAuto(opts: { teacherId: string }): Promise<boolean> {
-    const [auto, { data, error }] = await Promise.all([
-      this.academyAuto(),
-      this.db.from('teachers').select('meeting_mode').eq('id', opts.teacherId).maybeSingle(),
-    ]);
-    if (error) throw pgError(error);
-    return usesPlatform(meetingModeOf(data?.meeting_mode), auto);
   }
 
   /** settings.meeting_link_auto: the default for a teacher whose meeting_mode is null. */

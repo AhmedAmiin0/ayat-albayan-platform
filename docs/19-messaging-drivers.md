@@ -568,6 +568,11 @@ to its stored link (`storedLink`: http(s), no credentials), else the same «inva
 newest first) for a lesson with a usable stored link; a lesson without one keeps v3. On a crm line it goes by its
 `crm_name`, else `meta_name`, as v3.
 
+**Families keep the stored link on a platform lesson** (docs/71 Part 3): only the teacher's messages name our
+classroom. The guardian's same-day reminder (`familyLink`), every booking / reschedule / time-edit / course-change
+confirmation, the portal lesson cards and the Google Calendar event (which names the classroom first, `withBackup`)
+carry `lessons.meeting_link` as for a static lesson; the classroom reaches families only as `lesson_join_link`.
+
 ### Report flow: report_ready → session_report_pdf (owner 2026-11-05)
 
 `report_ready` goes as the WABA's approved `session_report_pdf` (ar, Utility) on the notifications line, the same

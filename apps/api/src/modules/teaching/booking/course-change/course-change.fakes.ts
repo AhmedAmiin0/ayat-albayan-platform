@@ -78,7 +78,6 @@ export function setup(o: { rules?: ChangeRule[]; owned?: string[] } = {}) {
         },
       ]),
     teacherLink: vi.fn().mockResolvedValue('https://meet.google.com/abc-defg-hij'),
-    teacherMode: vi.fn().mockResolvedValue(null),
   };
   // Every Mon/Wed lesson up to the change point exists (none to project); the course used none yet.
   const lessons = {

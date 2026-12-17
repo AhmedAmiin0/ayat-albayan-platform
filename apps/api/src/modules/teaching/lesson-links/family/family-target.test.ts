@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { familyTarget } from './family-target';
+import { familyInClassroom, familyTarget } from './family-target';
 import type { FamilyLesson, FamilyTargetContext } from './family-target.types';
 
 const MEET = 'https://meet.google.com/abc-defg-hij';
@@ -76,5 +76,22 @@ describe('familyTarget: the way in', () => {
     const bad = ['https://u:p@evil.example/x', 'javascript:alert(1)', 'ftp://x.example', null];
     const ways = bad.map((meeting_link) => familyTarget(lesson({ meeting_link }), OPEN));
     expect(ways.map((t) => [t.way, t.link])).toEqual(bad.map(() => ['none', null]));
+  });
+});
+
+describe('familyInClassroom: one rule for the join route and the portal cards', () => {
+  const room = { meetingMode: 'platform', auto: false, inApp: true, classroom: true };
+  it('a platform lesson with the family setting on and LiveKit ready', () => {
+    expect(familyInClassroom(room)).toBe(true);
+    expect(familyInClassroom({ ...room, meetingMode: null, auto: true })).toBe(true);
+  });
+
+  it.each([
+    ['the family setting off', { inApp: false }],
+    ['no LiveKit', { classroom: false }],
+    ['a static teacher', { meetingMode: 'static', auto: true }],
+    ['the academy default off', { meetingMode: null }],
+  ])('%s: the stored link', (_name, over) => {
+    expect(familyInClassroom({ ...room, ...over })).toBe(false);
   });
 });

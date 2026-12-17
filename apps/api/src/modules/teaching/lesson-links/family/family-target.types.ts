@@ -12,6 +12,18 @@ export interface FamilyLesson {
   meeting_mode: string | null;
 }
 
+/** What decides whether a family joins our classroom instead of the stored link. */
+export interface FamilyRoomInput {
+  /** teachers.meeting_mode: null = the academy default. */
+  meetingMode: string | null | undefined;
+  /** settings.meeting_link_auto. */
+  auto: boolean;
+  /** settings.family_meetings_in_app. */
+  inApp: boolean;
+  /** LiveKit configured. */
+  classroom: boolean;
+}
+
 export interface FamilyTargetContext {
   /** settings.meeting_link_auto. */
   auto: boolean;

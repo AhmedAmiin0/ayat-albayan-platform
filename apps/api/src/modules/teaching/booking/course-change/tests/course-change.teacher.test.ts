@@ -25,7 +25,7 @@ const input = (over: Partial<PayloadInput> = {}): PayloadInput => ({
   moved: [{ id: 'l1', status: 'scheduled', rule_id: 'ra' }],
   plan,
   conflicts: [],
-  link: { teacherLink: 'https://meet.google.com/new-teacher', auto: false },
+  link: { teacherLink: 'https://meet.google.com/new-teacher' },
   contacts: [],
   counted: 2,
   ...over,

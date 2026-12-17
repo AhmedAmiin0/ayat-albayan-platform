@@ -30,14 +30,8 @@ type PayloadInput = {
   /** plan.occurrences[0], which the caller checked exists. */
   first: Occurrence;
   conflicts: Conflict[];
-  /** The resolved meeting link copied onto every lesson. */
+  /** The resolved meeting link copied onto every lesson and named by the confirmation. */
   meetingLink: string | null;
-  /**
-   * The link the confirmation names: meetingLink, or null for a teacher who holds lessons in our
-   * classroom (usesPlatform(meeting_mode, settings.meeting_link_auto); booking_confirmation_plain;
-   * the classroom link goes with the same-day reminder).
-   */
-  confirmationLink: string | null;
   /** The missed lesson, for a makeup. */
   makeupOf: string | null;
   /** The assistant's course: the subscription's label and id on every rule, whatever was sent. */
@@ -120,7 +114,7 @@ export function bookingPayload(input: PayloadInput): BookingPayload {
     messages: confirmationDrafts({
       students: who.booked,
       firstStart: input.first.starts_at,
-      meetingLink: input.confirmationLink,
+      meetingLink: input.meetingLink,
       kind,
     }),
     makeup_of: input.makeupOf,

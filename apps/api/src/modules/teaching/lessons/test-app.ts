@@ -53,7 +53,7 @@ function mocks() {
   return {
     lessons: {
       get: vi.fn(), byIds: vi.fn(), window: vi.fn(), studentPage: vi.fn(), studentExists: vi.fn(),
-      openOfRule: vi.fn(), contacts: vi.fn(), seq: vi.fn(), meetingLinkAuto: vi.fn(), academyAuto: vi.fn(),
+      openOfRule: vi.fn(), contacts: vi.fn(), seq: vi.fn(), academyAuto: vi.fn(),
       reportMinutes: vi.fn(),
     },
     writer: { apply: vi.fn(), generate: vi.fn(), retime: vi.fn() },
@@ -126,7 +126,6 @@ export async function lessonsApp() {
     m.lessons.window.mockResolvedValue([lessonRow()]);
     m.lessons.openOfRule.mockResolvedValue([]);
     m.lessons.contacts.mockResolvedValue([CONTACT]);
-    m.lessons.meetingLinkAuto.mockResolvedValue(false);
     m.lessons.academyAuto.mockResolvedValue(false);
     m.lessons.reportMinutes.mockResolvedValue(30);
     m.lessons.seq.mockResolvedValue(new Map());

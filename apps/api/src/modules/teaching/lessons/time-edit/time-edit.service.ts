@@ -14,7 +14,6 @@ import { studentIdsOf, type LessonRow } from '@/modules/teaching/lessons/store/l
 import { LessonStore } from '@/modules/teaching/lessons/store/lesson-store';
 import { TimeEditPayout } from './time-edit.payout';
 import { isSameTime, planTimeEdit, type TimeEditInput, type TimeEditPlan } from './time-edit.plan';
-import { forMessages } from '@/modules/teaching/lessons/status/confirmation-messages';
 import { timeEditMessages } from './time-edit.messages';
 
 type TimeEditArgs = { lessonId: string; body: LessonTimeEdit; actor: AuthUser };
@@ -65,12 +64,11 @@ export class LessonTimeService {
 
   /**
    * One confirmation per guardian for the NEW start (admin-initiated: queued even with auto messages
-   * off), naming no fixed link when the lesson's teacher holds it in our classroom (meetingLinkAuto).
+   * off), naming the lesson's stored link whatever its teacher's meeting mode (docs/71 Part 3).
    */
   private async notices(row: LessonRow, plan: TimeEditPlan): Promise<TimeEditChange['messages']> {
     const contacts = await this.store.queries.contacts(studentIdsOf(row));
-    const lesson = forMessages({ ...row, starts_at: iso(plan.start) }, await this.store.queries.meetingLinkAuto({ teacherId: row.teacher_id }));
-    return timeEditMessages(lesson, contacts);
+    return timeEditMessages({ ...row, starts_at: iso(plan.start) }, contacts);
   }
 
   private async clashes(row: LessonRow, plan: TimeEditPlan): Promise<Conflict[]> {

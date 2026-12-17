@@ -45,7 +45,7 @@ describe('POST /sales/booking/course/change[/check] with sales.renew_any', () =>
   const writer = { replay: vi.fn(), apply: vi.fn() };
   const queries = {
     subscription: vi.fn(), rules: vi.fn(), others: vi.fn(),
-    contacts: vi.fn(), teacherLink: vi.fn(), teacherMode: vi.fn(),
+    contacts: vi.fn(), teacherLink: vi.fn(),
   };
   const lessons = { ofCourse: vi.fn(), openFrom: vi.fn(), held: vi.fn() };
   const post = (token: string, url: string, body: object) =>
@@ -83,7 +83,6 @@ describe('POST /sales/booking/course/change[/check] with sales.renew_any', () =>
     lessons.held.mockResolvedValue(new Set(['ra:2026-10-19', 'rb:2026-10-21']));
     queries.contacts.mockResolvedValue([]);
     queries.teacherLink.mockResolvedValue(null);
-    queries.teacherMode.mockResolvedValue(null);
   });
 
   it.each([

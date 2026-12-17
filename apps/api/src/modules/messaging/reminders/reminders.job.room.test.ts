@@ -28,13 +28,13 @@ describe('RemindersJob — meeting link mode', () => {
   });
   afterEach(() => vi.unstubAllEnvs());
 
-  it('auto: plain reminders, the teacher gets the classroom page, each family its own link', async () => {
+  it('auto: families keep the fixed link, the teacher gets the classroom page, each family its own link', async () => {
     livekit();
     const { job, queries, queued } = fakeJob({ settings: { meeting_link_auto: true }, approved: ['lesson_join_link'], room: [familyLink] });
     await job.runOnce(NOW);
     expect(queries.approved).toHaveBeenCalledWith(['lesson_join_link']);
-    expect(queued.map((r) => r.template_key)).toEqual(['lesson_reminder_plain', 'lesson_reminder_plain', 'teacher_lesson_reminder', 'lesson_join_link']);
-    expect(queued[0]?.template_params.button).toBeUndefined();
+    expect(queued.map((r) => r.template_key)).toEqual(['lesson_reminder', 'lesson_reminder', 'teacher_lesson_reminder', 'lesson_join_link']);
+    expect(queued[0]?.template_params.button).toBe('ab-room-7');
     expect(queued[2]?.template_params['2']).toContain(ROOM);
     expect(queries.roomLinks).toHaveBeenCalledWith(expect.any(Array), NOW);
     expect(queries.roomLinks.mock.calls[0]?.[0].map((c) => c.studentId)).toEqual(['s-1', 's-2', 's-3']);
@@ -44,17 +44,17 @@ describe('RemindersJob — meeting link mode', () => {
     livekit();
     const { job, queries, queued } = fakeJob({ settings: { meeting_link_auto: true } });
     await job.runOnce(NOW);
-    expect(queued.map((r) => r.template_key)).toEqual(['lesson_reminder_plain', 'lesson_reminder_plain', 'teacher_lesson_reminder']);
+    expect(queued.map((r) => r.template_key)).toEqual(['lesson_reminder', 'lesson_reminder', 'teacher_lesson_reminder']);
     expect(queued[2]?.template_params['2']).toContain(ROOM);
     expect(queries.roomLinks).toHaveBeenCalledWith([], NOW);
   });
 
-  it('auto without LiveKit: never the fixed link, and no template lookup', async () => {
+  it('auto without LiveKit: families keep the fixed link, and no template lookup', async () => {
     const { job, queries, queued } = fakeJob({ settings: { meeting_link_auto: true } });
     await job.runOnce(NOW);
     expect(queries.approved).not.toHaveBeenCalled();
-    expect(queued.map((r) => r.template_key)).toEqual(['lesson_reminder_plain', 'lesson_reminder_plain', 'teacher_lesson_reminder']);
-    expect(queued.some((r) => JSON.stringify(r.template_params).includes('meet.jit.si'))).toBe(false);
+    expect(queued.map((r) => r.template_key)).toEqual(['lesson_reminder', 'lesson_reminder', 'teacher_lesson_reminder']);
+    expect(queued[0]?.template_params.button).toBe('ab-room-7');
   });
 
   it('static: the fixed link as before; a lesson without one gets the classroom once its template is approved', async () => {
@@ -75,7 +75,7 @@ describe('RemindersJob — meeting link mode', () => {
     const { job, queries, queued, push } = fakeJob({ settings: { meeting_link_auto: true }, approved: ['lesson_join_link'] });
     queries.roomLinks.mockRejectedValueOnce(new Error('lesson_join_links write failed'));
     expect(await job.runOnce(NOW)).toMatchObject({ queued: 3, pushed: 1 });
-    expect(queued.map((r) => r.template_key)).toEqual(['lesson_reminder_plain', 'lesson_reminder_plain', 'teacher_lesson_reminder']);
+    expect(queued.map((r) => r.template_key)).toEqual(['lesson_reminder', 'lesson_reminder', 'teacher_lesson_reminder']);
     expect(push.notifyAdmins).toHaveBeenCalledTimes(1);
   });
 

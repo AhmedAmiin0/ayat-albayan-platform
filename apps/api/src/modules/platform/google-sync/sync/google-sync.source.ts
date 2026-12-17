@@ -82,9 +82,8 @@ export class GoogleSyncSource {
         name: s.student?.name ?? '',
         phone: s.student?.guardians?.phone_e164 ?? null,
       })),
-      link: platform
-        ? classroomUrl(firstWebOrigin(loadEnv().WEB_ORIGIN), row.id)
-        : row.meeting_link,
+      link: row.meeting_link,
+      classroom: platform ? classroomUrl(firstWebOrigin(loadEnv().WEB_ORIGIN), row.id) : null,
       kind,
       byday: row.rule?.byday ?? null,
     };

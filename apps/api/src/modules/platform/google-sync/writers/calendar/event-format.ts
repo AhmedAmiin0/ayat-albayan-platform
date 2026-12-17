@@ -2,6 +2,7 @@ import type { LessonStatus } from '@ab/catalog';
 import { isClosedLesson } from '@ab/schedule';
 import { ar } from '@/common/infra/i18n/server-text';
 import type { GoogleEventBody } from '@/modules/platform/google-sync/google-client.port';
+import { withBackup } from '@/modules/teaching/lesson-links';
 import { EVENT, isJitsi, PLATFORM_SOURCE, POPUP_MINUTES, TZ } from '@/modules/platform/google-sync/google-format';
 
 /** Which copy: the teacher's calendar (no family phone) or the academy's main calendar (with it). */
@@ -16,8 +17,10 @@ export interface EventLesson {
   status: LessonStatus;
   teacherName: string;
   students: { name: string; phone: string | null }[];
-  /** The lesson's own join URL (classroom page or the teacher's fixed link), already chosen. */
+  /** The lesson's stored link (the teacher's Meet), also on a platform lesson (docs/71 Part 3). */
   link: string | null;
+  /** Our classroom page on a platform lesson, named before the stored link; null otherwise. */
+  classroom: string | null;
   kind: LessonKind;
   /** 0 is Sunday; null for a one-off lesson. */
   byday: readonly number[] | null;
@@ -37,12 +40,16 @@ export function eventTitle(l: EventLesson): string {
 /** Never a meet.jit.si link (§2.3). */
 const safeLink = (link: string | null): string | null => (link && !isJitsi(link) ? link : null);
 
+/** As the teacher's messages name it: the classroom first, the stored link as its backup. */
+const shownLink = (l: EventLesson): string | null =>
+  l.classroom ? withBackup(l.classroom, safeLink(l.link)) : safeLink(l.link);
+
 const repeatOf = (byday: readonly number[]): string =>
   byday.map((d) => ar.enums.weekday[String(d) as keyof typeof ar.enums.weekday]).join('/');
 
 /** The script's description lines, top to bottom; the main copy adds the family lines under the link. */
 export function eventDescription(l: EventLesson, copy: EventCopy): string {
-  const link = safeLink(l.link);
+  const link = shownLink(l);
   const phones = l.students.map((s) => s.phone).filter((p): p is string => !!p);
   const lines = [
     ...(link ? [`${EVENT.link}${link}`] : []),
@@ -63,7 +70,7 @@ export function eventBody(l: EventLesson, copy: EventCopy): GoogleEventBody {
   return {
     summary: eventTitle(l),
     description: eventDescription(l, copy),
-    location: safeLink(l.link) ?? EVENT.onlineFallback,
+    location: safeLink(l.link) ?? l.classroom ?? EVENT.onlineFallback,
     start: { dateTime: new Date(l.startsAt).toISOString(), timeZone: TZ },
     end: { dateTime: new Date(l.endsAt).toISOString(), timeZone: TZ },
     reminders: { useDefault: false, overrides: [{ method: 'popup', minutes: POPUP_MINUTES }] },

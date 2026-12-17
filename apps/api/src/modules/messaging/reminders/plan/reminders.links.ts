@@ -37,12 +37,11 @@ export const classroomUrl = (origin: string, lessonId: string): string => `${ori
 export const teacherReportUrl = (origin: string, lessonId: string): string => `${origin}/teacher/report/${lessonId}`;
 
 /**
- * The lessons as the reminders should name their link. A room lesson gets the classroom page, a
- * host no template button knows, so the guardian's reminder is lesson_reminder_plain (the family's
- * own link follows as lesson_join_link) and the teacher's is teacher_lesson_reminder with the URL in
- * {{2}}. A platform lesson never falls back to the fixed link: without LiveKit its reminders carry none.
- * It keeps that link as fixed_link instead, which only the teacher's messages name, after our
- * classroom (withBackup).
+ * The lessons as the reminders should name their link. A room lesson gets the classroom page for
+ * the teacher (teacher_lesson_reminder with the URL in {{2}}, or v3/v4). A platform lesson keeps its
+ * stored link as fixed_link: the teacher's messages name it after our classroom (withBackup), and
+ * the guardian's reminder carries it alone (familyLink, docs/71 Part 3), with or without LiveKit.
+ * Our classroom reaches the family only as lesson_join_link, sent beside the reminder once approved.
  */
 export function sentLinks(lessons: readonly ReminderLesson[], ctx: RoomContext): ReminderLesson[] {
   return lessons.map((l) => {

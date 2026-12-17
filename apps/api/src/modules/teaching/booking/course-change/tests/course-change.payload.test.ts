@@ -23,7 +23,7 @@ const INPUT: PayloadInput = {
   ],
   plan,
   conflicts: [],
-  link: { teacherLink: 'https://meet.google.com/abc-defg-hij', auto: false },
+  link: { teacherLink: 'https://meet.google.com/abc-defg-hij' },
   contacts: [{ id: 's1', name: 'سهيلة', guardian: { id: 'g1', phone_e164: '+966500000001', tz: 'Asia/Riyadh' } }],
   counted: 0,
 };

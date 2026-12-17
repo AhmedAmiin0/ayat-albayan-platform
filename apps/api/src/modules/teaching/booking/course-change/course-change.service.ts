@@ -1,5 +1,5 @@
 import type { CourseChangeCheck, CourseChangeResult } from '@ab/shared';
-import { usesPlatform, type Conflict, type CourseChangeRequest } from '@ab/schedule';
+import type { Conflict, CourseChangeRequest } from '@ab/schedule';
 import { HttpStatus, Injectable } from '@nestjs/common';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { addedLessons, type CourseTold } from './notices/course-change.notice-plan';
@@ -112,15 +112,13 @@ export class CourseChange {
     });
   }
 
-  /** The confirmation's link and contacts: the (new) teacher's link and mode, the guardians. */
+  /** The confirmation's link and contacts: the (new) teacher's link, the guardians. */
   private async messaging(active: readonly ChangeRule[], newTeacher: string | undefined) {
     const [head] = active;
     const teacher = newTeacher ?? head?.teacher_id;
     const teacherLink = teacher ? await this.queries.teacherLink(teacher) : null;
-    const mode = teacher ? await this.queries.teacherMode(teacher) : null;
-    const auto = usesPlatform(mode, (await this.deps.planner.settings.read()).meeting_link_auto);
     const contacts = await this.queries.contacts(head ? head.schedule_rule_students.map((s) => s.student_id) : []);
-    return { link: { teacherLink, auto }, contacts };
+    return { link: { teacherLink }, contacts };
   }
 }
 

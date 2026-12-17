@@ -11,6 +11,7 @@ const LESSON: EventLesson = {
   teacherName: 'Teacher A',
   students: [{ name: 'طالب تجربة', phone: '+966500000001' }],
   link: 'https://meet.google.com/abc-defg-hij',
+  classroom: null,
   kind: 'package',
   byday: [6, 2, 4],
 };

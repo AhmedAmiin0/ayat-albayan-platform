@@ -47,7 +47,7 @@ function mocks() {
       others: vi.fn(),
       contacts: vi.fn(),
       teacherLink: vi.fn(),
-      teacherMode: vi.fn(),
+     
     },
     lessons: { ofCourse: vi.fn(), openFrom: vi.fn(), held: vi.fn() },
     repo: {
@@ -82,7 +82,6 @@ function reset(m: ReturnType<typeof mocks>): void {
   m.queries.others.mockResolvedValue([]);
   m.queries.contacts.mockResolvedValue([]);
   m.queries.teacherLink.mockResolvedValue(null);
-  m.queries.teacherMode.mockResolvedValue(null);
   m.lessons.ofCourse.mockResolvedValue([]);
   m.lessons.openFrom.mockResolvedValue([{ id: 'l9', status: 'scheduled', rule_id: 'ra' }]);
   m.lessons.held.mockResolvedValue(new Set(['ra:2026-10-19', 'rb:2026-10-21']));

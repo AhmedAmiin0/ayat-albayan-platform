@@ -80,12 +80,13 @@ all 37 active students have a channel). Keep it working; add the WhatsApp mode.
 Owner: «keep Google links to the student for now» and «the student logs in via OTP on the website
 if he doesn't have the app, then opens the meeting».
 
-- WhatsApp reminders to families stay unchanged (Google Meet link).
+- WhatsApp reminders and confirmations to families stay unchanged (Google Meet link), on a platform
+  lesson too: only the teacher's messages name our classroom (docs/19).
 - Family web: `/join/$lessonId` sends a signed-out visitor to `/login?redirect=/lesson/$lessonId`
   (the WhatsApp code login that exists), then the lesson page shows «ادخل الحلقة».
 - API: a family endpoint returns the lesson's join target for a caller who is that lesson's
   guardian or student: the stored link (Google Meet) today, our classroom when the lesson is a
-  platform lesson and `family_meetings_in_app` is on. Open from 15 min before start to the end,
+  platform lesson, `family_meetings_in_app` is on and LiveKit is ready (the portal cards follow the same rule). Open from 15 min before start to the end,
   decided on the server (`server_now`, rule 22); outside it a clear message.
 - Popups are blocked after a redirect: show one large button, never auto-open.
 - Opening the family app when installed needs Android App Links (native + Play build): not here.

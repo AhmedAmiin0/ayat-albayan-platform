@@ -1,7 +1,12 @@
 import { isClosedLesson, meetingModeOf, usesPlatform } from '@ab/schedule';
 import type { FamilyJoinState } from '@ab/shared';
 import { storedLink } from '@/modules/teaching/lesson-links/join-target';
-import type { FamilyLesson, FamilyTarget, FamilyTargetContext } from './family-target.types';
+import type {
+  FamilyLesson,
+  FamilyRoomInput,
+  FamilyTarget,
+  FamilyTargetContext,
+} from './family-target.types';
 import type { FamilyWay } from './family-way.schemas';
 
 /** docs/71 Part 3: the family's window opens 15 minutes before the start. */
@@ -25,8 +30,16 @@ interface WayInput {
   link: string | null;
 }
 
+/**
+ * The family's way in is our classroom only on a platform lesson while family_meetings_in_app is
+ * on and LiveKit is ready (docs/71 Part 3); every other case keeps the stored link. The join route
+ * and the portal lesson cards both decide by it.
+ */
+export const familyInClassroom = (input: FamilyRoomInput): boolean =>
+  input.inApp && input.classroom && usesPlatform(meetingModeOf(input.meetingMode), input.auto);
+
 const inClassroom = ({ lesson, ctx }: WayInput): boolean =>
-  ctx.inApp && ctx.classroom && usesPlatform(meetingModeOf(lesson.meeting_mode), ctx.auto);
+  familyInClassroom({ ...ctx, meetingMode: lesson.meeting_mode });
 
 /** The first matching way wins; none matching is 'none'. */
 const WAYS: readonly (readonly [FamilyWay, (w: WayInput) => boolean])[] = [
