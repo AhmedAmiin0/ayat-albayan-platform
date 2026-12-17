@@ -83,6 +83,7 @@ const insertedAs = (row: Parameters<LessonResourcesRepo['insert']>[0]) => ({
 export const repoFake = () => ({
   lesson: vi.fn((id: string) => Promise.resolve(id === LESSON ? lessonRef() : null)),
   attends: vi.fn((i: { studentId: string }) => Promise.resolve(i.studentId === STUDENT)),
+  salesOwns: vi.fn((_: { profileId: string; lessonId: string }) => Promise.resolve(true)),
   ofLesson: vi.fn(() => Promise.resolve([aResource().build(), aResource().file().build()])),
   byId: vi.fn(() => Promise.resolve<LessonResourceRow | null>(aResource().file().build())),
   insert: vi.fn((row: Parameters<LessonResourcesRepo['insert']>[0]) =>

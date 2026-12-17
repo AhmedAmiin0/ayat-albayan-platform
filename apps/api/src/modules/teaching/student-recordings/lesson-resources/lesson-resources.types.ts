@@ -43,3 +43,9 @@ export interface InsertContext {
   lesson: ResourceLesson;
   profileId: string;
 }
+
+/** What decides a salesperson's lesson: its rule's lead and its students. */
+export interface SalesLessonFacts {
+  rule: { created_from_lead_id: string | null } | null;
+  lesson_students: { student_id: string }[];
+}
