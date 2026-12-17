@@ -4839,7 +4839,13 @@
       "iosInstall": "On iPhone and iPad: first add the platform to the Home Screen (Share, then “Add to Home Screen”), open it from there, then turn notifications on.",
       "denied": "Notifications are blocked for this site. Allow them in the browser settings, then try again.",
       "notConfigured": "Browser notifications aren’t set up on the server yet.",
-      "failed": "Couldn’t change browser notifications. Please try again."
+      "failed": "Couldn’t change browser notifications. Please try again.",
+      "banner": {
+        "label": "Notification setup",
+        "body": "Turn on notifications to get messages and lessons on this device.",
+        "enable": "Turn on notifications",
+        "later": "Later"
+      }
     },
     "mobile": {
       "screenTitle": "Notifications",
