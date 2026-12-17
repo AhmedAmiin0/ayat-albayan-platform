@@ -1,3 +1,4 @@
+import { runningByStudent, teacherRunningLessonsQueryOptions } from '@ab/client-core';
 import { useQuery } from '@tanstack/react-query';
 import {
   Cartouche,
@@ -9,9 +10,11 @@ import {
   t,
   useViewerTz,
   teacherChannelsQuery,
-  ChannelThread,
+  call,
 } from '@ab/web-kit';
 import { TeacherChannelList } from './TeacherChannelList';
+import { TeacherLiveBar } from './TeacherLiveBar';
+import { TeacherThread } from './TeacherThread';
 
 interface Props {
   /** ?student= (a push opens it); null = the list only on a phone, the first prompt on a wide screen. */
@@ -25,6 +28,7 @@ export function TeacherMessagesPage({ studentId, onPick }: Props) {
   const list = useQuery(teacherChannelsQuery);
   const rows = list.data ?? [];
   const picked = rows.some((r) => r.student_id === studentId) ? studentId : null;
+  const live = runningByStudent(useQuery(teacherRunningLessonsQueryOptions(call)).data);
   return (
     <>
       <PageHead>
@@ -35,18 +39,25 @@ export function TeacherMessagesPage({ studentId, onPick }: Props) {
       {list.data?.length === 0 && (
         <EmptyState title={t.studentChannel.listEmpty}>{t.studentChannel.listEmptyHint}</EmptyState>
       )}
+      <TeacherLiveBar rows={rows} tz={tz} />
       {rows.length > 0 && (
         <div className="grid gap-4 shell:grid-cols-[280px_1fr]">
           <div className={picked ? 'max-shell:hidden' : undefined}>
-            <TeacherChannelList rows={rows} selected={picked} onPick={onPick} />
+            <TeacherChannelList rows={rows} selected={picked} onPick={onPick} live={live} />
           </div>
           <div className={picked ? undefined : 'max-shell:hidden'}>
             {picked ? (
               <div className="grid gap-3">
-                <Button type="button" variant="ghost" size="sm" className="justify-self-start shell:hidden" onClick={() => onPick(null)}>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="justify-self-start shell:hidden"
+                  onClick={() => onPick(null)}
+                >
                   {t.studentChannel.back}
                 </Button>
-                <ChannelThread key={picked} refs={{ audience: 'teacher', studentId: picked }} tz={tz} named />
+                <TeacherThread key={picked} studentId={picked} tz={tz} />
               </div>
             ) : (
               <EmptyState title={t.studentChannel.pick} />

@@ -11,6 +11,10 @@ vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
   ...(await orig<object>()),
   call: (request: unknown) => mockApi.call(request),
 }));
+vi.mock('@tanstack/react-router', async (orig) => ({
+  ...(await orig<object>()),
+  useNavigate: () => vi.fn(),
+}));
 
 const c = t.studentChannel;
 const ROWS = [
