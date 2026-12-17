@@ -14,6 +14,8 @@ const RENDER_MEASURE = 'mushaf-render';
 /**
  * A fresh student context on REGULAR_4G (HTTP cache off) per run, timed from the teacher's share
  * click to the student's first page drawn. Sharing is turned off again after each run.
+ * Throttling starts once the student app is loaded and connected, so a sample times the lazy
+ * page stage, the page file and the font, not the app's own first load.
  */
 export async function coldFirstPage(
   browser: Browser,
