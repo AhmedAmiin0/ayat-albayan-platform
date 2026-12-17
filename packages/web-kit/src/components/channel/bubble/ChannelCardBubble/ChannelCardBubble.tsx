@@ -2,7 +2,7 @@ import { ChatGlyph } from '@ab/web-kit/components/channel/bubble/ChatGlyph';
 import { Button } from '@ab/web-kit/components/ui/form/Button';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { CARD_SHELL } from './channel-card-bubble.helpers';
-import type { ChannelCardBubbleProps } from './ChannelCardBubble.types';
+import type { ChannelCardBubbleProps } from '@ab/client-core';
 import { useChannelCardBubble } from './use-channel-card-bubble';
 
 /**

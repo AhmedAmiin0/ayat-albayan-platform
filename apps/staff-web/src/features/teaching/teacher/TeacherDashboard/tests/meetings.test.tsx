@@ -3,7 +3,9 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
+import type { Permission } from '@ab/catalog';
 import { setTeacherPages } from '@/lib/settings/teacher-pages-testing';
+import { type Me, meQuery } from '@/features/people/auth';
 import { TeacherDashboard } from '@/features/teaching/teacher/TeacherDashboard/TeacherDashboard';
 import { mockCall } from '@ab/testing/mock-call';
 
@@ -32,9 +34,11 @@ const ME: TeacherMe = {
 const INSTANT = t.meetings.internal.item;
 const SCHEDULED = t.meetingInvites.scheduledItem;
 
-function renderDash(patch: Record<string, boolean>) {
+function renderDash(permissions: Permission[]) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  setTeacherPages(client, false, patch);
+  setTeacherPages(client, false);
+  const me: Me = { id: 'p-t', email: null, role: 'teacher', permissions };
+  client.setQueryData(meQuery.queryKey, me);
   render(
     <QueryClientProvider client={client}>
       <TeacherDashboard />
@@ -44,14 +48,14 @@ function renderDash(patch: Record<string, boolean>) {
 
 const button = (name: string) => screen.queryByRole('button', { name: new RegExp(name) });
 
-describe('TeacherDashboard meetings follow «صفحات المعلم» (owner 2026-11-13)', () => {
+describe('TeacherDashboard meetings follow the meetings.* permissions (docs/72 Part 7 item 8)', () => {
   beforeEach(() => {
     mockApi.reset('read');
     mockApi.onRead(({ path }) => Promise.resolve(path === '/teachers/me' ? ME : []));
   });
 
-  it('both switches off: no meeting button and no meetings list', async () => {
-    renderDash({});
+  it('neither key: no meeting button and no meetings list', async () => {
+    renderDash([]);
     await screen.findByText(t.teacherDash.noLessonsToday);
     expect(button(INSTANT)).toBeNull();
     expect(button(SCHEDULED)).toBeNull();
@@ -64,8 +68,8 @@ describe('TeacherDashboard meetings follow «صفحات المعلم» (owner 20
     ).toBe(false);
   });
 
-  it('only «اجتماع داخلي» on: the instant button and the list, no scheduled button', async () => {
-    renderDash({ teacher_internal_meetings_enabled: true });
+  it('meetings.instant only: the instant button and the list, no scheduled button', async () => {
+    renderDash(['meetings.instant']);
     await screen.findByText(t.teacherDash.noLessonsToday);
     expect(button(INSTANT)).toBeTruthy();
     expect(button(SCHEDULED)).toBeNull();
@@ -79,8 +83,8 @@ describe('TeacherDashboard meetings follow «صفحات المعلم» (owner 20
     );
   });
 
-  it('only «اجتماع مجدول» on: the scheduled button alone', async () => {
-    renderDash({ teacher_scheduled_meetings_enabled: true });
+  it('meetings.write only: the scheduled button alone', async () => {
+    renderDash(['meetings.write']);
     await screen.findByText(t.teacherDash.noLessonsToday);
     expect(button(INSTANT)).toBeNull();
     expect(button(SCHEDULED)).toBeTruthy();

@@ -12,6 +12,7 @@ import type { LineMode } from './whatsapp/env.whatsapp';
 import { WEB_PUSH_SHAPE } from './env.web-push';
 import { CALLS_SHAPE } from './env.calls';
 import { LOGIN_CODE_SHAPE } from './env.login-code';
+import { THREAD_REF_SHAPE } from './env.thread-ref';
 import { LIVEKIT_SHAPE, overlayPinned } from './env.livekit';
 import { RECORDING_SHAPE } from './env.recording';
 import { STRIPE_SHAPE } from './env.stripe';
@@ -86,7 +87,7 @@ const schema = z.object({
   ...CALLS_SHAPE, ...GOOGLE_SHAPE,
   /** HMAC key of feedback links (>= 32 chars); unset means 503 and every public link is refused. */
   FEEDBACK_TOKEN_SECRET: z.preprocess(blankIsUnset, z.string().min(32).optional()),
-  ...LOGIN_CODE_SHAPE, ...LIVEKIT_SHAPE,
+  ...LOGIN_CODE_SHAPE, ...LIVEKIT_SHAPE, ...THREAD_REF_SHAPE,
   GIPHY_API_KEY: optionalSecret,
   ...STRIPE_SHAPE,
   ...STORAGE_SHAPE, ...SENDER_SHAPE, ...RECORDING_SHAPE, ...EVENTS_SHAPE,

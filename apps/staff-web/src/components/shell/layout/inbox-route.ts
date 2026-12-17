@@ -1,11 +1,13 @@
 import { cn } from '@ab/web-kit';
 
-// The chat inbox routes (/admin/inbox, /sales/inbox, /teacher/inbox): on phones (< 640px) their
-// frame is tighter.
+// The chat inbox routes (/admin/inbox, /sales/inbox, /teacher/inbox, /teacher/chats/<ref>): on
+// phones (< 640px) their frame is tighter.
 
-/** True on an inbox route (the list or an open thread: the thread is a search param). */
+const INBOX_PATH = /^\/((admin|sales|teacher)\/inbox|teacher\/chats\/[^/]+)\/?$/;
+
+/** True on an inbox route: the list, an open thread (a search param) or a teacher's chat path. */
 export function isInboxPath(pathname: string | undefined): boolean {
-  return !!pathname && /^\/(admin|sales|teacher)\/inbox\/?$/.test(pathname);
+  return !!pathname && INBOX_PATH.test(pathname);
 }
 
 /** The work page's phone padding on the inbox: the chat gets nearly the whole screen (no toast room). */

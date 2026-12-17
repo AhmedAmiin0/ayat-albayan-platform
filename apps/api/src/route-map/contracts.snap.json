@@ -3016,7 +3016,15 @@
    "type": "object",
    "properties": {
     "phone": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     },
     "messageId": {
      "type": "string",
@@ -5758,6 +5766,71 @@
    },
    "required": [
     "inbound_7d"
+   ]
+  }
+ },
+ "GET /admin/teacher-chat": {
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "mode": {
+     "type": "string",
+     "enum": [
+      "app",
+      "whatsapp"
+     ]
+    },
+    "number_id": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "ref_ready": {
+     "type": "boolean"
+    },
+    "numbers": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+       },
+       "label": {
+        "type": "string"
+       },
+       "purpose": {
+        "type": "string",
+        "enum": [
+         "notifications",
+         "chat",
+         "calls"
+        ]
+       }
+      },
+      "required": [
+       "id",
+       "label",
+       "purpose"
+      ]
+     }
+    }
+   },
+   "required": [
+    "mode",
+    "number_id",
+    "ref_ready",
+    "numbers"
    ]
   }
  },
@@ -15541,6 +15614,22 @@
    ]
   }
  },
+ "GET /meet/:token": {
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "token": {
+     "type": "string",
+     "maxLength": 100
+    }
+   },
+   "required": [
+    "token"
+   ]
+  },
+  "response": "redirect"
+ },
  "GET /meetings": {
   "response": {
    "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -18165,6 +18254,92 @@
    ]
   }
  },
+ "GET /portal/students/:id/channel/lesson-window": {
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    }
+   },
+   "required": [
+    "id"
+   ]
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "next": {
+     "anyOf": [
+      {
+       "type": "object",
+       "properties": {
+        "lesson_id": {
+         "type": "string",
+         "format": "uuid",
+         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+        },
+        "starts_at": {
+         "type": "string",
+         "format": "date-time",
+         "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+        },
+        "ends_at": {
+         "type": "string",
+         "format": "date-time",
+         "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+        },
+        "opens_at": {
+         "type": "string",
+         "format": "date-time",
+         "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+        },
+        "closes_at": {
+         "type": "string",
+         "format": "date-time",
+         "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+        },
+        "state": {
+         "type": "string",
+         "enum": [
+          "early",
+          "open",
+          "closed"
+         ]
+        }
+       },
+       "required": [
+        "lesson_id",
+        "starts_at",
+        "ends_at",
+        "opens_at",
+        "closes_at",
+        "state"
+       ],
+       "additionalProperties": false
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "server_now": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+    }
+   },
+   "required": [
+    "next",
+    "server_now"
+   ],
+   "additionalProperties": false
+  }
+ },
  "GET /portal/students/:id/channel/media": {
   "params": {
    "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -18953,6 +19128,75 @@
     "enabled",
     "peers"
    ]
+  }
+ },
+ "GET /portal/students/:id/channel/running-lesson": {
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    }
+   },
+   "required": [
+    "id"
+   ]
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "running": {
+     "anyOf": [
+      {
+       "type": "object",
+       "properties": {
+        "lesson_id": {
+         "type": "string",
+         "format": "uuid",
+         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+        },
+        "started_at": {
+         "type": "string",
+         "format": "date-time",
+         "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+        },
+        "ends_at": {
+         "type": "string",
+         "format": "date-time",
+         "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+        },
+        "inside": {
+         "type": "boolean"
+        }
+       },
+       "required": [
+        "lesson_id",
+        "started_at",
+        "ends_at",
+        "inside"
+       ],
+       "additionalProperties": false
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "server_now": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+    }
+   },
+   "required": [
+    "running",
+    "server_now"
+   ],
+   "additionalProperties": false
   }
  },
  "GET /portal/students/:id/channel/unread": {
@@ -32094,12 +32338,6 @@
     "teacher_feedback_enabled": {
      "type": "boolean"
     },
-    "teacher_internal_meetings_enabled": {
-     "type": "boolean"
-    },
-    "teacher_scheduled_meetings_enabled": {
-     "type": "boolean"
-    },
     "teacher_student_chat_mode": {
      "type": "string",
      "enum": [
@@ -32187,8 +32425,6 @@
     "teacher_earnings_enabled",
     "teacher_statements_enabled",
     "teacher_feedback_enabled",
-    "teacher_internal_meetings_enabled",
-    "teacher_scheduled_meetings_enabled",
     "teacher_student_chat_mode",
     "teacher_chat_number_id"
    ]
@@ -39301,6 +39537,92 @@
    }
   }
  },
+ "GET /teachers/me/channels/:id/lesson-window": {
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    }
+   },
+   "required": [
+    "id"
+   ]
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "next": {
+     "anyOf": [
+      {
+       "type": "object",
+       "properties": {
+        "lesson_id": {
+         "type": "string",
+         "format": "uuid",
+         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+        },
+        "starts_at": {
+         "type": "string",
+         "format": "date-time",
+         "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+        },
+        "ends_at": {
+         "type": "string",
+         "format": "date-time",
+         "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+        },
+        "opens_at": {
+         "type": "string",
+         "format": "date-time",
+         "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+        },
+        "closes_at": {
+         "type": "string",
+         "format": "date-time",
+         "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+        },
+        "state": {
+         "type": "string",
+         "enum": [
+          "early",
+          "open",
+          "closed"
+         ]
+        }
+       },
+       "required": [
+        "lesson_id",
+        "starts_at",
+        "ends_at",
+        "opens_at",
+        "closes_at",
+        "state"
+       ],
+       "additionalProperties": false
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "server_now": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+    }
+   },
+   "required": [
+    "next",
+    "server_now"
+   ],
+   "additionalProperties": false
+  }
+ },
  "GET /teachers/me/channels/:id/presence": {
   "params": {
    "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -39361,6 +39683,75 @@
     "enabled",
     "peers"
    ]
+  }
+ },
+ "GET /teachers/me/channels/:id/running-lesson": {
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    }
+   },
+   "required": [
+    "id"
+   ]
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "running": {
+     "anyOf": [
+      {
+       "type": "object",
+       "properties": {
+        "lesson_id": {
+         "type": "string",
+         "format": "uuid",
+         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+        },
+        "started_at": {
+         "type": "string",
+         "format": "date-time",
+         "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+        },
+        "ends_at": {
+         "type": "string",
+         "format": "date-time",
+         "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+        },
+        "inside": {
+         "type": "boolean"
+        }
+       },
+       "required": [
+        "lesson_id",
+        "started_at",
+        "ends_at",
+        "inside"
+       ],
+       "additionalProperties": false
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "server_now": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+    }
+   },
+   "required": [
+    "running",
+    "server_now"
+   ],
+   "additionalProperties": false
   }
  },
  "GET /teachers/me/channels/:studentId/media": {
@@ -41897,6 +42288,63 @@
    ]
   }
  },
+ "GET /teachers/me/running-lessons": {
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "items": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "lesson_id": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+       },
+       "started_at": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+       },
+       "ends_at": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+       },
+       "inside": {
+        "type": "boolean"
+       },
+       "student_id": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+       }
+      },
+      "required": [
+       "lesson_id",
+       "started_at",
+       "ends_at",
+       "inside",
+       "student_id"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "server_now": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+    }
+   },
+   "required": [
+    "items",
+    "server_now"
+   ],
+   "additionalProperties": false
+  }
+ },
  "GET /teachers/me/students": {
   "query": {
    "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -42862,7 +43310,15 @@
         "type": "string"
        },
        "phone_e164": {
-        "type": "string"
+        "anyOf": [
+         {
+          "type": "string",
+          "pattern": "^t_[A-Za-z0-9_-]{43}$"
+         },
+         {
+          "type": "string"
+         }
+        ]
        },
        "display_name": {
         "type": [
@@ -43093,7 +43549,15 @@
    "type": "object",
    "properties": {
     "phone": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     }
    },
    "required": [
@@ -43329,7 +43793,15 @@
            "type": "string"
           },
           "phone_e164": {
-           "type": "string"
+           "anyOf": [
+            {
+             "type": "string",
+             "pattern": "^t_[A-Za-z0-9_-]{43}$"
+            },
+            {
+             "type": "string"
+            }
+           ]
           },
           "display_name": {
            "type": [
@@ -43620,7 +44092,15 @@
           ]
          },
          "phone_e164": {
-          "type": "string"
+          "anyOf": [
+           {
+            "type": "string",
+            "pattern": "^t_[A-Za-z0-9_-]{43}$"
+           },
+           {
+            "type": "string"
+           }
+          ]
          },
          "lead_id": {
           "anyOf": [
@@ -44614,7 +45094,15 @@
           ]
          },
          "phone_e164": {
-          "type": "string"
+          "anyOf": [
+           {
+            "type": "string",
+            "pattern": "^t_[A-Za-z0-9_-]{43}$"
+           },
+           {
+            "type": "string"
+           }
+          ]
          },
          "lead_id": {
           "anyOf": [
@@ -45290,7 +45778,15 @@
           ]
          },
          "phone_e164": {
-          "type": "string"
+          "anyOf": [
+           {
+            "type": "string",
+            "pattern": "^t_[A-Za-z0-9_-]{43}$"
+           },
+           {
+            "type": "string"
+           }
+          ]
          },
          "lead_id": {
           "anyOf": [
@@ -45976,7 +46472,15 @@
    "type": "object",
    "properties": {
     "phone": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     }
    },
    "required": [
@@ -46029,7 +46533,15 @@
    "type": "object",
    "properties": {
     "phone": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     },
     "messageId": {
      "type": "string",
@@ -46071,7 +46583,15 @@
    "type": "object",
    "properties": {
     "phone": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     },
     "messageId": {
      "type": "string",
@@ -46122,7 +46642,15 @@
    "type": "object",
    "properties": {
     "phone": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     },
     "messageId": {
      "type": "string",
@@ -46183,7 +46711,15 @@
    "type": "object",
    "properties": {
     "phone": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     }
    },
    "required": [
@@ -46353,7 +46889,15 @@
         "type": "string"
        },
        "phone_e164": {
-        "type": "string"
+        "anyOf": [
+         {
+          "type": "string",
+          "pattern": "^t_[A-Za-z0-9_-]{43}$"
+         },
+         {
+          "type": "string"
+         }
+        ]
        },
        "display_name": {
         "type": [
@@ -55543,12 +56087,6 @@
     "teacher_feedback_enabled": {
      "type": "boolean"
     },
-    "teacher_internal_meetings_enabled": {
-     "type": "boolean"
-    },
-    "teacher_scheduled_meetings_enabled": {
-     "type": "boolean"
-    },
     "teacher_student_chat_mode": {
      "type": "string",
      "enum": [
@@ -55639,8 +56177,6 @@
        "teacher_earnings_enabled",
        "teacher_statements_enabled",
        "teacher_feedback_enabled",
-       "teacher_internal_meetings_enabled",
-       "teacher_scheduled_meetings_enabled",
        "teacher_student_chat_mode",
        "teacher_chat_number_id"
       ]
@@ -55730,8 +56266,6 @@
        "teacher_earnings_enabled",
        "teacher_statements_enabled",
        "teacher_feedback_enabled",
-       "teacher_internal_meetings_enabled",
-       "teacher_scheduled_meetings_enabled",
        "teacher_student_chat_mode",
        "teacher_chat_number_id"
       ]
@@ -55812,8 +56346,6 @@
     "teacher_earnings_enabled",
     "teacher_statements_enabled",
     "teacher_feedback_enabled",
-    "teacher_internal_meetings_enabled",
-    "teacher_scheduled_meetings_enabled",
     "teacher_student_chat_mode",
     "teacher_chat_number_id",
     "saved",
@@ -65668,7 +66200,15 @@
      ]
     },
     "phone_e164": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     },
     "lead_id": {
      "anyOf": [
@@ -73129,6 +73669,9 @@
     },
     "chat": {
      "type": "boolean"
+    },
+    "meet": {
+     "type": "boolean"
     }
    },
    "required": [
@@ -74651,6 +75194,9 @@
     },
     "chat": {
      "type": "boolean"
+    },
+    "meet": {
+     "type": "boolean"
     }
    },
    "required": [
@@ -74884,7 +75430,15 @@
      ]
     },
     "phone_e164": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     },
     "lead_id": {
      "anyOf": [
@@ -75571,7 +76125,15 @@
      ]
     },
     "phone_e164": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     },
     "lead_id": {
      "anyOf": [
@@ -76258,7 +76820,15 @@
      ]
     },
     "phone_e164": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     },
     "lead_id": {
      "anyOf": [
@@ -76945,7 +77515,15 @@
      ]
     },
     "phone_e164": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     },
     "lead_id": {
      "anyOf": [
@@ -81828,6 +82406,9 @@
     },
     "chat": {
      "type": "boolean"
+    },
+    "meet": {
+     "type": "boolean"
     }
    },
    "required": [
@@ -82251,6 +82832,9 @@
     },
     "chat": {
      "type": "boolean"
+    },
+    "meet": {
+     "type": "boolean"
     }
    },
    "required": [
@@ -82320,6 +82904,9 @@
      ]
     },
     "chat": {
+     "type": "boolean"
+    },
+    "meet": {
      "type": "boolean"
     }
    },
@@ -82594,6 +83181,9 @@
      ]
     },
     "chat": {
+     "type": "boolean"
+    },
+    "meet": {
      "type": "boolean"
     }
    },
@@ -102877,7 +103467,15 @@
    "type": "object",
    "properties": {
     "phone": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     }
    },
    "required": [
@@ -103004,7 +103602,15 @@
      ]
     },
     "phone_e164": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     },
     "lead_id": {
      "anyOf": [
@@ -103597,7 +104203,15 @@
    "type": "object",
    "properties": {
     "phone": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     }
    },
    "required": [
@@ -103665,7 +104279,15 @@
    "type": "object",
    "properties": {
     "phone": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     }
    },
    "required": [
@@ -103776,7 +104398,15 @@
      ]
     },
     "phone_e164": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     },
     "lead_id": {
      "anyOf": [
@@ -104369,7 +104999,15 @@
    "type": "object",
    "properties": {
     "phone": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     },
     "messageId": {
      "type": "string",
@@ -104390,7 +105028,15 @@
    "type": "object",
    "properties": {
     "phone": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     }
    },
    "required": [
@@ -104496,7 +105142,15 @@
      ]
     },
     "phone_e164": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     },
     "lead_id": {
      "anyOf": [
@@ -105089,7 +105743,15 @@
    "type": "object",
    "properties": {
     "phone": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     }
    },
    "required": [
@@ -105123,7 +105785,15 @@
    "type": "object",
    "properties": {
     "phone": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     }
    },
    "required": [
@@ -105235,7 +105905,15 @@
      ]
     },
     "phone_e164": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     },
     "lead_id": {
      "anyOf": [
@@ -105828,7 +106506,15 @@
    "type": "object",
    "properties": {
     "phone": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     }
    },
    "required": [
@@ -106002,7 +106688,15 @@
      ]
     },
     "phone_e164": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     },
     "lead_id": {
      "anyOf": [
@@ -106595,7 +107289,15 @@
    "type": "object",
    "properties": {
     "phone": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     }
    },
    "required": [
@@ -106716,7 +107418,15 @@
      ]
     },
     "phone_e164": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     },
     "lead_id": {
      "anyOf": [
@@ -107326,8 +108036,16 @@
      "maxItems": 5,
      "type": "array",
      "items": {
-      "type": "string",
-      "pattern": "^\\+[1-9][0-9]{7,14}$"
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^t_[A-Za-z0-9_-]{43}$"
+       },
+       {
+        "type": "string",
+        "pattern": "^\\+[1-9][0-9]{7,14}$"
+       }
+      ]
      }
     },
     "clientRequestId": {
@@ -110364,6 +111082,100 @@
    ]
   }
  },
+ "PUT /admin/teacher-chat": {
+  "body": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "mode": {
+     "type": "string",
+     "enum": [
+      "app",
+      "whatsapp"
+     ]
+    },
+    "number_id": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "required": [
+    "mode",
+    "number_id"
+   ]
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "mode": {
+     "type": "string",
+     "enum": [
+      "app",
+      "whatsapp"
+     ]
+    },
+    "number_id": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "ref_ready": {
+     "type": "boolean"
+    },
+    "numbers": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+       },
+       "label": {
+        "type": "string"
+       },
+       "purpose": {
+        "type": "string",
+        "enum": [
+         "notifications",
+         "chat",
+         "calls"
+        ]
+       }
+      },
+      "required": [
+       "id",
+       "label",
+       "purpose"
+      ]
+     }
+    }
+   },
+   "required": [
+    "mode",
+    "number_id",
+    "ref_ready",
+    "numbers"
+   ]
+  }
+ },
  "PUT /assistant-pay/terms/:assistantId": {
   "params": {
    "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -111714,12 +112526,6 @@
     "teacher_feedback_enabled": {
      "type": "boolean"
     },
-    "teacher_internal_meetings_enabled": {
-     "type": "boolean"
-    },
-    "teacher_scheduled_meetings_enabled": {
-     "type": "boolean"
-    },
     "teacher_student_chat_mode": {
      "type": "string",
      "enum": [
@@ -111807,8 +112613,6 @@
     "teacher_earnings_enabled",
     "teacher_statements_enabled",
     "teacher_feedback_enabled",
-    "teacher_internal_meetings_enabled",
-    "teacher_scheduled_meetings_enabled",
     "teacher_student_chat_mode",
     "teacher_chat_number_id"
    ]
@@ -112184,12 +112988,6 @@
     "teacher_feedback_enabled": {
      "type": "boolean"
     },
-    "teacher_internal_meetings_enabled": {
-     "type": "boolean"
-    },
-    "teacher_scheduled_meetings_enabled": {
-     "type": "boolean"
-    },
     "teacher_student_chat_mode": {
      "type": "string",
      "enum": [
@@ -112277,8 +113075,6 @@
     "teacher_earnings_enabled",
     "teacher_statements_enabled",
     "teacher_feedback_enabled",
-    "teacher_internal_meetings_enabled",
-    "teacher_scheduled_meetings_enabled",
     "teacher_student_chat_mode",
     "teacher_chat_number_id"
    ]
@@ -112655,12 +113451,6 @@
     "teacher_feedback_enabled": {
      "type": "boolean"
     },
-    "teacher_internal_meetings_enabled": {
-     "type": "boolean"
-    },
-    "teacher_scheduled_meetings_enabled": {
-     "type": "boolean"
-    },
     "teacher_student_chat_mode": {
      "type": "string",
      "enum": [
@@ -112748,8 +113538,6 @@
     "teacher_earnings_enabled",
     "teacher_statements_enabled",
     "teacher_feedback_enabled",
-    "teacher_internal_meetings_enabled",
-    "teacher_scheduled_meetings_enabled",
     "teacher_student_chat_mode",
     "teacher_chat_number_id"
    ]
@@ -119936,7 +120724,15 @@
    "type": "object",
    "properties": {
     "phone": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
     },
     "id": {
      "type": "string",
@@ -120058,7 +120854,15 @@
        ]
       },
       "phone_e164": {
-       "type": "string"
+       "anyOf": [
+        {
+         "type": "string",
+         "pattern": "^t_[A-Za-z0-9_-]{43}$"
+        },
+        {
+         "type": "string"
+        }
+       ]
       },
       "lead_id": {
        "anyOf": [

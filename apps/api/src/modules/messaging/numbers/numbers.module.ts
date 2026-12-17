@@ -12,6 +12,7 @@ import { NumbersService } from './numbers.service';
 import { NumbersSettings } from './numbers.settings';
 import { NumbersEvolution } from './evolution/numbers-evolution';
 import { EvolutionNumbersRepo } from './evolution/evolution-numbers.repo';
+import { TeacherChatModule } from './teacher-chat';
 import { MetaAppSecretsRepo, MetaAppsLinks, MetaAppsRepo } from './meta-apps/store';
 
 /**
@@ -19,8 +20,10 @@ import { MetaAppSecretsRepo, MetaAppsLinks, MetaAppsRepo } from './meta-apps/sto
  * and the comms_source switch. Exports NumbersConfig (the line config port) and NumbersHealth (the line
  * check's per-number store) to WhatsappModule, which imports this module so the config loads first.
  * DB, settings and audit come from the global modules; RulesParity from the global NotificationRulesModule.
+ * TeacherChatModule: the teacher chat mode and its number (docs/71 Part 2).
  */
 @Module({
+  imports: [TeacherChatModule],
   controllers: [NumbersController, CommunicationsController],
   providers: [
     NumbersSettings,

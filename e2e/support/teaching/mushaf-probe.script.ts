@@ -16,6 +16,24 @@ export const PROBE_JS = `(() => {
   const log = [];
   const sent = [];
   const channels = [];
+  const withoutSequence = (u) => {
+    const out = [];
+    let i = 0;
+    const varint = () => {
+      let v = 0, sh = 0, byte;
+      do { byte = u[i++]; v += (byte & 0x7f) * 2 ** sh; sh += 7; } while (byte & 0x80);
+      return v;
+    };
+    const skip = { 0: () => varint(), 1: () => { i += 8; }, 2: () => { i += varint(); },
+      5: () => { i += 4; } };
+    while (i < u.length) {
+      const start = i;
+      const key = varint();
+      skip[key & 7]();
+      if (key >>> 3 !== 16) out.push(...u.subarray(start, i));
+    }
+    return Uint8Array.from(out);
+  };
   const stateOf = (el, a, t) => el.matches(STAGE)
     ? { k: 'stage', a, v: el.getAttribute('data-page'), r: el.getAttribute('data-ready'), t }
     : { k: el.getAttribute('data-key'), a, v: el.getAttribute(a), r: null, t };
@@ -90,10 +108,12 @@ export const PROBE_JS = `(() => {
       .filter((e) => e.name.includes('/mushaf/'))
       .map((e) => ({ name: e.name, end: performance.timeOrigin + e.responseEnd })),
     measures: (name) => performance.getEntriesByName(name, 'measure').map((e) => e.duration),
+    // Drops DataPacket.sequence (field 16): a replayed number would make receivers drop this
+    // sender's later real packets as duplicates (livekit-client's reliable dedup).
     replay: (raw) => {
       const ch = channels.find((c) => c.label === '_reliable' && c.readyState === 'open');
       if (!ch) return false;
-      send.call(ch, Uint8Array.from(atob(raw), (c) => c.charCodeAt(0)));
+      send.call(ch, withoutSequence(Uint8Array.from(atob(raw), (c) => c.charCodeAt(0))));
       return true;
     },
   };

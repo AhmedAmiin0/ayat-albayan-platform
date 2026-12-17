@@ -1,10 +1,13 @@
+import type { ChannelCard } from '@ab/shared';
 import type { ChannelAudience } from './channels';
 import { CHANNEL_REFRESH_MS, CHANNEL_WRITES } from './channels';
+import { realtimeCardOf } from './lesson-live/card-keys';
 
 // Realtime for the student channel (the teacher-student chat runs on the socket, never WhatsApp):
 // Supabase Realtime postgres_changes on channel_messages, filtered by the channel, told only to
 // the viewers RLS lets read it (can_read_channel, migration 971). A nudge, not a data path: a new
-// row, an edit or a delete for everyone (an UPDATE) makes the thread re-read through the API. The
+// row, an edit or a delete for everyone (an UPDATE) makes the thread re-read through the API. A new
+// card row also hands its card over, so the reads it makes stale refresh too (cardQueryKeys). The
 // poll stays as the fallback.
 
 /**
@@ -31,7 +34,7 @@ interface LiveChannelLike {
   on(
     type: 'postgres_changes',
     filter: ReturnType<typeof changesOf>,
-    callback: () => void,
+    callback: (payload?: unknown) => void,
   ): LiveChannelLike;
   subscribe(callback?: (status: string) => void): LiveChannelLike;
 }
@@ -43,8 +46,11 @@ export interface ChannelRealtimeLike {
 
 interface LiveInput {
   channelId: string;
-  /** A message was sent, edited or deleted in this channel (re-read the thread). */
-  onMessage: () => void;
+  /**
+   * A message was sent, edited or deleted in this channel (re-read the thread); `card` is the card
+   * of a new card row, else null.
+   */
+  onMessage: (card: ChannelCard | null) => void;
   /** Joined (true) or down (false): the poll's interval follows it. */
   onLive: (live: boolean) => void;
 }
@@ -64,7 +70,9 @@ export function subscribeChannelMessages(
     const topic = `channel_messages:${input.channelId}:${Math.random().toString(36).slice(2)}`;
     channel = realtime
       .channel(topic)
-      .on('postgres_changes', changesOf(input.channelId), input.onMessage)
+      .on('postgres_changes', changesOf(input.channelId), (payload) =>
+        input.onMessage(realtimeCardOf(payload)),
+      )
       .subscribe((status) => input.onLive(status === 'SUBSCRIBED'));
   } catch {
     channel = null;

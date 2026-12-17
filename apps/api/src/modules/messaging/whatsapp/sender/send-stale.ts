@@ -4,6 +4,7 @@ import {
   followUpKeyCycle,
   isLessonTimed,
   messageExpired,
+  TEACHER_LESSON_KEYS,
   type TemplateKey,
 } from '@ab/shared';
 import type { LeadStatus, LessonStatus } from '@ab/catalog';
@@ -49,7 +50,7 @@ export function staleReason(row: StaleInput): string | null {
   return row.template_key === 'follow_up_slots' && row.lead_id ? followUpStale(row) : null;
 }
 
-/** The new-student alert, also when it goes as teacher_lesson_v3 (its dedup key names it). */
+/** The new-student alert, also when it goes as teacher_lesson_v3 / _v4 (its dedup key names it). */
 const isNewStudentAlert = (row: { template_key: string | null; dedup_key: string | null }) =>
   row.template_key === 'teacher_new_student' ||
   (row.dedup_key ?? '').startsWith('teacher_new_student:');
@@ -131,11 +132,11 @@ interface AutoRow {
 }
 
 /**
- * teacher_lesson_v3 carries the same-day reminder (automatic) and the new-student alert (a booking):
- * the reminder's dedup key names it, so only that one is held while the switch is OFF.
+ * teacher_lesson_v3 / _v4 carry the same-day reminder (automatic) and the new-student alert (a
+ * booking): the reminder's dedup key names it, so only that one is held while the switch is OFF.
  */
-const isV3Reminder = (row: AutoRow): boolean =>
-  row.template_key === 'teacher_lesson_v3' &&
+const remindsTeacher = (row: AutoRow): boolean =>
+  TEACHER_LESSON_KEYS.some((k) => k === row.template_key) &&
   (row.dedup_key ?? '').startsWith('teacher_lesson_reminder:');
 
 /**
@@ -145,5 +146,5 @@ const isV3Reminder = (row: AutoRow): boolean =>
  * are never automatic here.
  */
 export function isAutomatic(row: AutoRow): boolean {
-  return row.created_by === null && (AUTOMATIC.has(row.template_key ?? '') || isV3Reminder(row));
+  return row.created_by === null && (AUTOMATIC.has(row.template_key ?? '') || remindsTeacher(row));
 }

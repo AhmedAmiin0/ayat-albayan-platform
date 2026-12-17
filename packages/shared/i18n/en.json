@@ -3902,7 +3902,8 @@
         "correction_other_number": "This correction would go from another academy number, so it cannot reply to the original; send it as a new message",
         "too_long": "The correction with «Correction:» is longer than WhatsApp allows; shorten it"
       }
-    }
+    },
+    "searchPlaceholderTeacher": "Search by name or message text"
   },
   "mobileFinance": {
     "section": "Payouts and expenses",
@@ -4087,6 +4088,7 @@
       "lesson_rating": "Lesson rating (buttons)",
       "teacher_new_student": "Teacher: new student alert",
       "teacher_lesson_v3": "Teacher lesson notice — join and report buttons",
+      "teacher_lesson_v4": "Teacher lesson notice — Google Meet and report buttons",
       "lesson_rescheduled": "Lesson time changed",
       "lesson_cancelled": "Lesson cancelled",
       "course_paused": "Lessons paused",
@@ -4250,6 +4252,8 @@
     "teacherReminderCrm": "{when} · {students} · Lesson link: {join} · Lesson report: {report}",
     "teacherReminderCrmStudent": "{name} ({code})",
     "teacherBackupLink": "{room} · Backup link: {link}",
+    "teacherMeetClassroom": "Academy room: {room} · and the «Google Meet» button as a backup link",
+    "teacherMeetOnly": "Through the «Google Meet» button below",
     "teacherNewStudentKind": {
       "trial": "Trial",
       "subscription": "Subscription"
@@ -5007,11 +5011,9 @@
       "teacherEarningsEnabled": "When on, teachers see the «My earnings» page. When off, it is hidden on the website and in the mobile app and teachers cannot open it; earnings and their calculation do not change.",
       "teacherStatementsEnabled": "When on, teachers see «Monthly statements» and its link in «My earnings». When off, the page and the link are hidden and teachers cannot open them; the statements stay as they are.",
       "teacherFeedbackEnabled": "When on, teachers see the ratings and feedback of their students. When off, the page is hidden on the website and in the mobile app and teachers cannot open it; the feedback stays saved.",
-      "teacherInternalMeetingsEnabled": "When on, teachers can start an instant internal meeting from their page. When off, the button is hidden on the website and in the mobile app; admins, sales and assistants keep it.",
-      "teacherScheduledMeetingsEnabled": "When on, teachers can schedule an internal meeting from their page. When off, the button is hidden on the website and in the mobile app. With both meeting buttons off, the teacher's meetings list is hidden too.",
       "maintenanceMode": "When on, an \"under maintenance\" screen shows to everyone on both websites and both apps except administrators, who can still sign in to check things and turn it off. WhatsApp messages and payment notices keep arriving, reminders and other automatic jobs keep running, and a lesson in progress is not stopped. When turned off, the platform reopens for everyone within about a minute.",
-      "teacherStudentChatMode": "«In the app»: teachers message students in «Student messages». «WhatsApp»: teachers message their students' families on WhatsApp from the academy number without seeing their numbers.",
-      "teacherChatNumberId": "The number teacher WhatsApp messages leave from. Without a choice they leave from the usual chat number."
+      "teacherStudentChatMode": "«In the app»: teachers message families in «Family messages». «WhatsApp»: teachers message their students' families on WhatsApp from the academy number without seeing their numbers.",
+      "teacherChatNumberId": "The number teacher WhatsApp messages leave from. If no number is chosen, messages leave from the usual chat number."
     },
     "theme": "Interface theme",
     "themeHint": "Light, dark or the device setting; saved for this browser.",
@@ -5053,10 +5055,8 @@
     "teacherEarningsEnabled": "Teacher «My earnings» page",
     "teacherStatementsEnabled": "Teacher «Monthly statements» page",
     "teacherFeedbackEnabled": "Teacher «Student feedback» page",
-    "teacherInternalMeetingsEnabled": "Teacher «Internal meeting» button",
-    "teacherScheduledMeetingsEnabled": "Teacher «Scheduled meeting» button",
     "maintenanceMode": "Maintenance mode",
-    "teacherStudentChatMode": "How teachers talk to students",
+    "teacherStudentChatMode": "How teachers talk to families",
     "teacherChatNumberId": "WhatsApp number for teacher chats"
   },
   "language": {
@@ -6837,6 +6837,20 @@
         "not_staff": "This user is not staff.",
         "generic": "Could not save, try again.",
         "not_system_role": "Only built-in roles can be restored."
+      }
+    },
+    "mobile": {
+      "intro": "Pick a role to edit its permissions. Roles are created, deleted and renamed on the website.",
+      "openHint": "Opens the role's permissions",
+      "notFound": "This role was not found; it may have been deleted.",
+      "unsaved": "You have unsaved changes.",
+      "saving": "Saving…",
+      "resetting": "Restoring…",
+      "discard": {
+        "title": "Discard changes?",
+        "body": "Your changes to this role's permissions are not saved.",
+        "yes": "Discard changes",
+        "keep": "Keep editing"
       }
     }
   },
@@ -8620,7 +8634,8 @@
       "templates": "Templates",
       "overview": "Overview",
       "safety": "Safety",
-      "savedReplies": "Quick replies"
+      "savedReplies": "Quick replies",
+      "teacherChat": "Teacher chats"
     },
     "sendingNow": "Sending right now",
     "sendingState": "Message sending: {state}",
@@ -8645,7 +8660,7 @@
       "notifications": "Notifications (view only)",
       "sending": "Sending and safety (view only)",
       "google": "Google sync (view only)",
-      "teacher_chat": "Teacher chat (view only)",
+      "teacher_chat": "Teacher chats (view only)",
       "teachers": "Teacher pages",
       "family": "Family app",
       "system": "System"
@@ -10619,5 +10634,35 @@
     "openInBrowser": "Open in browser",
     "home": "Back to home",
     "signOut": "Sign out"
+  },
+  "teacherChatAdmin": {
+    "modes": {
+      "app": "In the app",
+      "whatsapp": "WhatsApp"
+    },
+    "usualNumber": "The usual chat number",
+    "refNotReady": "WhatsApp cannot be chosen yet: the server has no key for hiding family numbers from teachers. Ask your technical contact to set it, then come back to this page.",
+    "readOnly": "This page shows the current setting only; changing it needs the permission to edit settings.",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "How teachers talk to families was saved.",
+    "loadError": "Could not load the teacher chat setting.",
+    "errors": {
+      "thread_ref_secret_missing": "WhatsApp cannot be turned on: the key for hiding family numbers is not set on the server.",
+      "number_not_found": "The chosen number no longer exists. Pick another number or the usual one.",
+      "number_disabled": "The chosen number is turned off. Pick an enabled number or the usual one.",
+      "generic": "Could not save, try again."
+    },
+    "intro": "Choose where teachers message their students' families. Either way, teachers never see family numbers.",
+    "modeHints": {
+      "app": "Teachers message families on the in-app «Family messages» page; the WhatsApp chats page is hidden.",
+      "whatsapp": "Teachers message families on WhatsApp from the academy number; the «Family messages» page is hidden."
+    },
+    "staleNumber": "The saved number is turned off or deleted, so the usual chat number is picked instead. Save to confirm."
+  },
+  "chatCards": {
+    "lessonStarted": "The lesson started",
+    "lessonEnded": "The lesson ended · {minutes} min",
+    "meetingInvite": "Meeting invitation"
   }
 }

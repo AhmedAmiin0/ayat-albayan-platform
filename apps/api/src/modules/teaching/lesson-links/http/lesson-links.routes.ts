@@ -16,6 +16,14 @@ export const lessonLinkRoutes = {
     response: 'redirect',
     ...open,
   }),
+  /** teacher_lesson_v4's Meet button: a meet-purpose token, else the same «invalid link» page. */
+  meet: defineRoute({
+    method: 'GET',
+    path: '/meet/:token',
+    params: z.object({ token: z.string().max(100) }),
+    response: 'redirect',
+    ...open,
+  }),
   /** The old report redirector forwards every /r/<path> here; the handler reads the raw path. */
   legacyReport: defineRoute({
     method: 'GET',

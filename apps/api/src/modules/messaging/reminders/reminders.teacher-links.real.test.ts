@@ -11,7 +11,7 @@ const SECRET = 's'.repeat(40);
 const TEACHER = '00000000-0000-4000-8000-0000000000b1';
 const LESSON = '00000000-0000-4000-8000-0000000000d1';
 const TEACHER_ROW = { display_name_ar: 'هدى', phone_e164: '+966500000201', tz: 'Asia/Riyadh' };
-const NONE = { join: '', report: { suffix: 'x', url: '' } };
+const NONE = { join: '', meet: '', report: { suffix: 'x', url: '' } };
 
 describe('the reminder’s teacher links, wired for real', () => {
   afterEach(() => vi.unstubAllEnvs());
@@ -27,6 +27,8 @@ describe('the reminder’s teacher links, wired for real', () => {
     expect(links.report).toEqual({ suffix: LESSON, url: `https://app.example/teacher/report/${LESSON}` });
     expect(links.join).toHaveLength(71);
     expect(links.join).not.toBe(LESSON);
+    expect(links.meet).toHaveLength(71);
+    expect(links.meet).not.toBe(links.join);
     expect(JSON.stringify(links)).not.toContain('/r/');
   });
 });

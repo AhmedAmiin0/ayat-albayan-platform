@@ -1,8 +1,12 @@
+import { teacherPageOn } from '@ab/settings';
 import { useEffect } from 'react';
-import { useHolds, registerPush } from '@ab/mobile-kit';
+import { useHolds, registerPush, usePublicConfig } from '@ab/mobile-kit';
 import { useInboxStore } from '@/inbox';
 import type { PushTree } from '@/core/push/notification-route';
 import { useNotificationHandling } from '@/core/push/useNotificationHandling';
+
+const readsChats = (tree: PushTree, teacherChatsOn: boolean): boolean =>
+  tree !== 'teacher' || teacherChatsOn;
 
 /**
  * Mount once in each signed-in tree (app/(tabs)/_layout.tsx for admins, the teacher, sales and
@@ -13,8 +17,10 @@ import { useNotificationHandling } from '@/core/push/useNotificationHandling';
  */
 export function usePushRegistration(tree: PushTree = 'admin'): void {
   useNotificationHandling(tree);
-  // The phone's message store (docs/43 43-7) for every tree that reads chats.
-  useInboxStore(useHolds('inbox.read'));
+  // The phone's message store (docs/43 43-7) for every tree that reads WhatsApp chats; a teacher
+  // reads them only in the whatsapp chat mode (docs/71 Part 2).
+  const chatsOn = teacherPageOn(usePublicConfig(), 'chats');
+  useInboxStore(useHolds('inbox.read') && readsChats(tree, chatsOn));
   const allowed = useHolds('notifications.push');
   useEffect(() => {
     if (allowed) void registerPush();

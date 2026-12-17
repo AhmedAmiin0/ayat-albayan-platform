@@ -1,4 +1,11 @@
-import { channelKey, subscribeChannelMessages, type ChannelRef } from '@ab/client-core';
+import {
+  cardQueryKeys,
+  channelKey,
+  DEFAULT_CARD_KEYS,
+  subscribeChannelMessages,
+  type ChannelRef,
+} from '@ab/client-core';
+import type { ChannelCard } from '@ab/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { supabase } from '../lib/http/supabase';
@@ -14,7 +21,8 @@ interface Live {
 
 /**
  * The thread's socket: Supabase Realtime on this channel's channel_messages
- * (RLS decides who is told); a new message re-reads the thread through the API. Joined only while
+ * (RLS decides who is told); a new message re-reads the thread through the API, and a card
+ * also refreshes the reads it makes stale (cardQueryKeys). Joined only while
  * the screen is shown and the app is in the foreground; on the way back the poll (and TanStack's
  * focus refetch) catch up.
  */
@@ -26,8 +34,10 @@ export function useChannelLive(ref: ChannelRef, { channelId, onLive }: Live): vo
   const { audience, studentId } = ref;
   useEffect(() => {
     if (!on) return;
-    const onMessage = () =>
-      void client.invalidateQueries({ queryKey: channelKey(audience, studentId) });
+    const onMessage = (card: ChannelCard | null) => {
+      const stale = [channelKey(audience, studentId), ...cardQueryKeys(card, DEFAULT_CARD_KEYS)];
+      for (const queryKey of stale) void client.invalidateQueries({ queryKey });
+    };
     return subscribeChannelMessages(supabase, { channelId, onMessage, onLive });
   }, [on, channelId, audience, studentId, client, onLive]);
 }

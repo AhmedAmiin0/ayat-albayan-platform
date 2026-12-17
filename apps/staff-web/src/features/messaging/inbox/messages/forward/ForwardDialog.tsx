@@ -1,3 +1,4 @@
+import type { StaffTree as InboxMode } from '@ab/client-core';
 import { FORWARD_MAX_TARGETS, type ForwardResponse, type MessageView, type ThreadView } from '@ab/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
@@ -6,6 +7,8 @@ import { useDebounced } from '@/features/finance/pricing/use-debounced';
 import { threadsQuery } from '@/features/messaging/inbox/api/api';
 import { forwardMessage } from '@/features/messaging/inbox/api/api.forward';
 import { ForwardList } from './ForwardList';
+import { threadTitle } from '@/features/messaging/inbox/format';
+import { showsPhone, useInboxMode } from '@/features/messaging/inbox/shared/mode';
 import { refreshSentLists } from '@/features/messaging/inbox/api/send-cache';
 
 export interface ForwardDialogProps {
@@ -19,9 +22,14 @@ export interface ForwardDialogProps {
 
 const max = String(FORWARD_MAX_TARGETS);
 
+/** A teacher's key is an opaque ref, so the toast keeps the title she saw (a kind label). */
+const pickedName = (th: ThreadView, mode: InboxMode): string | null =>
+  showsPhone(mode) ? th.display_name : threadTitle(th, mode);
+
 /** An out-of-window chat can be picked and the server skips it; retries reuse the id (rule 8). */
 export function ForwardDialog({ message, from, onClose, onDone }: ForwardDialogProps) {
   const queryClient = useQueryClient();
+  const mode = useInboxMode();
   const [q, setQ] = useState('');
   const search = useDebounced(q.trim(), 300);
   const list = useQuery(threadsQuery(search ? { page: 1, q: search } : { page: 1 }));
@@ -38,7 +46,7 @@ export function ForwardDialog({ message, from, onClose, onDone }: ForwardDialogP
   const toggle = (th: ThreadView) => {
     const next = new Map(picked);
     if (next.has(th.phone_e164)) next.delete(th.phone_e164);
-    else if (!full) next.set(th.phone_e164, th.display_name);
+    else if (!full) next.set(th.phone_e164, pickedName(th, mode));
     setPicked(next);
   };
   const submit = () => {

@@ -84,7 +84,7 @@ export class ThreadSendService {
 
   /**
    * H3: free text from the chat line (window open) or notifications; after every window it is held
-   * behind the reopen template (chatLine, 2026-11-03). Teacher mode keeps 409 (sendLine).
+   * behind the reopen template (chatLine); a teacher's too, from teacher_chat_number_id when set.
    */
   async text(s: ThreadSend<ThreadText>, now = new Date()): Promise<Sent> {
     if (s.scope) assertCanSend(s.scope, s.phone);
@@ -94,7 +94,7 @@ export class ThreadSendService {
     const thread = await this.queries.thread(s.phone);
     const at = { now, windows: () => this.queries.numberWindows(s.phone) };
     const fix = await correctionOf(this.corrections, s);
-    const from = await chatLine(thread, { ...at, teacher: !!s.scope });
+    const from = await chatLine(thread, { ...at, teacher: s.scope });
     const reply = await replyOf(this.quotes, fix.send, from);
     assertRepliesToOriginal(fix.row.corrects_id, reply);
     const body = fix.send.input.text;

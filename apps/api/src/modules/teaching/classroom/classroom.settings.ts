@@ -3,8 +3,16 @@ import { Injectable } from '@nestjs/common';
 import { readSlice, type SettingsSlice } from '@/common/settings/settings-slice';
 import { SettingsService } from '@/common/settings/settings.service';
 
-/** The lesson join window (joinWindowConfig) and the title of a meeting created without one. */
-const KEYS = ['join_opens_before_min', 'join_closes_after_min', 'default_meeting_title'] as const satisfies readonly SettingKey[];
+/**
+ * The lesson join window (joinWindowConfig), the title of a meeting created without one, and the
+ * academy meeting mode of a teacher with none (RoomAdmission: is the lesson held on Meet).
+ */
+const KEYS = [
+  'join_opens_before_min',
+  'join_closes_after_min',
+  'default_meeting_title',
+  'meeting_link_auto',
+] as const satisfies readonly SettingKey[];
 export type ClassroomSettingsValues = SettingsSlice<(typeof KEYS)[number]>;
 
 /**

@@ -2,6 +2,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import { messageRow } from '@/modules/messaging/whatsapp/sender/sender.fakes';
 import { threadRow } from '@/modules/messaging/inbox/inbox.fakes';
 import { inboxApp, TEACHER } from '@/modules/messaging/inbox/test-app';
+import { refUrl } from '@/modules/messaging/inbox/teacher-ref.fakes';
 
 type App = Awaited<ReturnType<typeof inboxApp>>;
 type Status = 'trial' | 'active' | 'paused' | 'churned';
@@ -23,7 +24,7 @@ const MINE: { phone: string; status: Status }[] = [
 /** Migration 20261007000001 in miniature: guardians through non-trial students, plus my own number. */
 const scopePhones = (): string[] => [...new Set([...MINE.filter((s) => s.status !== 'trial').map((s) => s.phone), OWN])];
 
-const url = (phone: string) => `/threads/${encodeURIComponent(phone)}`;
+const url = (phone: string) => refUrl(phone);
 const send = (phone: string) =>
   ({ method: 'POST' as const, url: `${url(phone)}/text`, token: 'teacher', body: { text: 'أهلًا', clientRequestId: REQ } });
 

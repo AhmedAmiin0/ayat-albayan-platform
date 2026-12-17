@@ -2,6 +2,7 @@ import type { ThreadView } from '@ab/shared';
 import { formatPhone } from '@ab/core';
 import { useId } from 'react';
 import { Ltr, t } from '@ab/web-kit';
+import { threadTitle } from '@/features/messaging/inbox/format';
 import { useMaySend } from '@/features/messaging/inbox/shared/may-send';
 import { showsPhone, useInboxMode } from '@/features/messaging/inbox/shared/mode';
 
@@ -27,7 +28,8 @@ function Row({
   onToggle: () => void;
 }) {
   const hintId = useId();
-  const phone = showsPhone(useInboxMode());
+  const mode = useInboxMode();
+  const phone = showsPhone(mode);
   const may = useMaySend(th);
   return (
     <li>
@@ -43,7 +45,7 @@ function Row({
         <span className="min-w-0 flex-1">
           <span className="flex min-w-0 items-baseline gap-2">
             <span className="min-w-0 truncate text-sm font-semibold text-ink" dir="auto">
-              {th.display_name ?? formatPhone(th.phone_e164)}
+              {threadTitle(th, mode)}
             </span>
             {phone && th.display_name && <Ltr className="shrink-0 text-2xs text-ink-3">{formatPhone(th.phone_e164)}</Ltr>}
           </span>

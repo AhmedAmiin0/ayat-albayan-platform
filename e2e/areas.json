@@ -13,6 +13,7 @@
         "apps/staff-web/src/routes/admin/(people)/inbox.tsx",
         "apps/staff-web/src/routes/sales/inbox.tsx",
         "apps/staff-web/src/routes/teacher/inbox.tsx",
+        "apps/staff-web/src/routes/teacher/chats/",
         "apps/staff-web/src/routes/teacher/messages.tsx",
         "apps/api/src/modules/messaging/inbox/",
         "apps/api/src/modules/messaging/chat-lists/",
@@ -55,6 +56,7 @@
         "people/teacher-mode.spec.ts",
         "messaging/teacher-restricted-templates.spec.ts",
         "messaging/trial-no-teacher-chat.spec.ts",
+        "messaging/teacher-chat-modes.spec.ts",
         "messaging/wa-two-lines.reply.spec.ts",
         "messaging/wa-two-lines.spec.ts"
       ]
@@ -252,6 +254,9 @@
         "platform/config-parity.api.spec.ts",
         "platform/google-sync.spec.ts",
         "teaching/internal-meeting.spec.ts",
+        "teaching/lesson-call-window.spec.ts",
+        "teaching/lesson-running-banner.spec.ts",
+        "teaching/meeting-invite-permissions.spec.ts",
         "sales/journey-7-assistant-cycle.spec.ts",
         "teaching/lesson-resources.api.spec.ts",
         "teaching/meeting-link-auto.spec.ts",

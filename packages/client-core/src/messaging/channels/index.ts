@@ -23,6 +23,7 @@ export {
   subscribeChannelMessages,
 } from './channel-live';
 export { type TeacherPick, teacherChoice } from './teacher-pick';
+export * from './lesson-live';
 export {
   channelSeatKey,
   channelSeats,
@@ -95,7 +96,9 @@ export {
   type ChannelCardLines,
   type ChannelCardTone,
   type ChannelCardWords,
+  type ChannelCardBubbleProps,
   cardLines,
+  CHANNEL_CARD_SAMPLES,
 } from './channel-cards';
 export {
   type ChannelMediaAsk,

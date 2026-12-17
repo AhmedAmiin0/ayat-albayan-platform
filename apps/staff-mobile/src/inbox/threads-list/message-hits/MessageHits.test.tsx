@@ -61,7 +61,9 @@ test('the href per tree: admin, sales and teacher', () => {
   expect(hitHref(HIT, { mode: ADMIN, base: '/sales' })).toBe(
     `/sales/inbox/thread/${phone}?msg=${HIT.id}`,
   );
-  expect(hitHref(HIT, { mode: TEACHER, base: '' })).toBe(`/teacher/chats/${phone}?msg=${HIT.id}`);
+  const ref = `t_${'h'.repeat(43)}`;
+  const teacherHit = { ...HIT, phone_e164: ref };
+  expect(hitHref(teacherHit, { mode: TEACHER, base: '' })).toBe(`/teacher/chats/${ref}?msg=${HIT.id}`);
 });
 
 test('1–2 characters: no section under the chats (the hint is the list header)', async () => {

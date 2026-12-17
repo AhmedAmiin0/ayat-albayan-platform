@@ -1,22 +1,9 @@
-import type { ChannelCard } from '@ab/shared';
+import { CHANNEL_CARD_SAMPLES } from '@ab/client-core';
 import { SHOWCASE_FRAMES } from '@ab/web-kit/components/ui/showcase-frames';
 import { ChannelCardBubble } from './ChannelCardBubble';
 
-const ID = 'b1000000-0000-4000-8000-000000000001';
-const AT = '2026-12-16T18:00:00.000Z';
 const noop = () => undefined;
-
-const CARDS: readonly ChannelCard[] = [
-  { type: 'reschedule_answer', request_id: ID, lesson_id: ID, accepted: true, starts_at: AT },
-  { type: 'reschedule_answer', request_id: ID, lesson_id: ID, accepted: false, starts_at: AT },
-  { type: 'lesson_started', lesson_id: ID, ends_at: AT },
-  { type: 'lesson_ended', lesson_id: ID, minutes: 45 },
-  { type: 'lesson_resource', resource_id: ID, lesson_id: ID, kind: 'voice' },
-];
-const REQUEST: ChannelCard = {
-  ...{ type: 'reschedule_request', request_id: ID, lesson_id: ID, proposed_starts_at: AT },
-};
-const INVITE: ChannelCard = { type: 'meeting_invite', meeting_id: ID, starts_at: null };
+const { answers: CARDS, request: REQUEST, invite: INVITE } = CHANNEL_CARD_SAMPLES;
 
 /**
  * Every card at 360 px in RTL and LTR, light and dark: the teacher's request with its two 44 px

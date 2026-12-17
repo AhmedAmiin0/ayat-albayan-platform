@@ -7,8 +7,9 @@ import { NotificationCatalogue } from './NotificationCatalogue';
 import { NumbersList } from '@/ops/numbers/NumbersList';
 import { MetaAppsTab } from '@/ops/meta-apps';
 import { SubScreenHeader } from '@/ops/shared/SubScreenHeader';
+import { TeacherChatPanel } from './TeacherChatPanel';
 
-export type CommsTab = 'overview' | 'notifications' | 'numbers' | 'apps';
+export type CommsTab = 'overview' | 'notifications' | 'numbers' | 'apps' | 'teacherChat';
 
 /** Read at render so admins' label overrides apply. */
 export const commsTabs = (): { value: CommsTab; label: string }[] => [
@@ -16,6 +17,7 @@ export const commsTabs = (): { value: CommsTab; label: string }[] => [
   { value: 'notifications', label: t.settingsValues.groups.notifications },
   { value: 'numbers', label: t.settingsPages.communicationsTabs.numbers },
   { value: 'apps', label: t.metaApps.tabs.apps },
+  { value: 'teacherChat', label: t.settingsValues.groups.teacherChat },
 ];
 
 /**
@@ -60,6 +62,7 @@ export function CommunicationsScreen() {
         ) : null}
         {tab === 'numbers' ? <NumbersList /> : null}
         {tab === 'apps' ? <MetaAppsTab /> : null}
+        {tab === 'teacherChat' ? <TeacherChatPanel /> : null}
       </ScrollView>
     </Screen>
   );

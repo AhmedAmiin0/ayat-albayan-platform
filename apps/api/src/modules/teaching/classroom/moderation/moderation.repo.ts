@@ -1,4 +1,5 @@
 import type { Tables, TablesInsert } from '@ab/db';
+import { meetingModeOf, type TeacherMeetingMode } from '@ab/schedule';
 import { Inject, Injectable } from '@nestjs/common';
 import { AuditService } from '@/common/audit/audit.service';
 import { DB, type Db } from '@/common/db/db.module';
@@ -9,6 +10,8 @@ export type ParticipantRow = Tables<'classroom_participants'>;
 /** Who is (or was) let in: a staff login, or the guest link a family came by. */
 export type Principal = { userId: string } | { joinLinkId: string };
 
+export const ROOM_FLAG_COLUMNS =
+  'meeting_link, rule:schedule_rules!lessons_rule_id_fkey(package), teacher:teachers(meeting_mode)';
 
 /** classroom_participants / classroom_blocks columns of a principal. */
 export const principalColumns = (p: Principal): { user_id: string | null; join_link_id: string | null } =>
@@ -41,14 +44,23 @@ export class ModerationRepo {
     done(await this.db.from('classroom_participants').insert(row));
   }
 
-  /** A trial lesson (its rule's package is 'trial'): the room has no text chat. */
-  async isTrialLesson(lessonId: string): Promise<boolean> {
+  /**
+   * What the room needs of the lesson: a trial (its rule's package is 'trial') has no text chat;
+   * the teacher's mode and the lesson's own link decide whether it is held on Meet (heldOnMeet).
+   */
+  async roomFlags(
+    lessonId: string,
+  ): Promise<{ trial: boolean; mode: TeacherMeetingMode | null; link: string | null }> {
     const data = maybe(await this.db
       .from('lessons')
-      .select('rule:schedule_rules!lessons_rule_id_fkey(package)')
+      .select(ROOM_FLAG_COLUMNS)
       .eq('id', lessonId)
       .maybeSingle());
-    return data?.rule?.package === 'trial';
+    return {
+      trial: data?.rule?.package === 'trial',
+      mode: meetingModeOf(data?.teacher.meeting_mode),
+      link: data?.meeting_link ?? null,
+    };
   }
 
   /** The participant behind an identity, only within this lesson. */

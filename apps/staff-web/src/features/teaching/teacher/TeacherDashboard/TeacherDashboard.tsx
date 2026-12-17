@@ -9,12 +9,12 @@ import {
   ListSkeleton,
   t,
   useNow,
+  usePermissions,
   usePlatformClassroom,
 } from '@ab/web-kit';
 import { apiErrorCode } from '@ab/client-core';
 import { InternalMeetingButton } from '@/features/teaching/meetings/internal/InternalMeetingButton';
 import { InternalMeetingsList } from '@/features/teaching/meetings/internal/InternalMeetingsList';
-import { useTeacherPageOn } from '@/lib/settings/teacher-pages';
 import { myLessonsQuery, teacherMeQuery } from '@/features/teaching/teacher/api';
 import { DashboardPanel } from '@/features/teaching/teacher/DashboardPanel';
 import { LoadRetry } from '@/features/teaching/teacher/LoadRetry';
@@ -33,9 +33,9 @@ const ME_ERROR_FALLBACK = { text: t.teacherDash.loadError, retry: true };
 /** /teacher home (R-TCH-03, R-SCH-08). The teachers row comes from GET /teachers/me. */
 export function TeacherDashboard() {
   const me = useQuery(teacherMeQuery);
-  const pageOn = useTeacherPageOn();
-  const instant = pageOn('internalMeetings');
-  const scheduled = pageOn('scheduledMeetings');
+  const { can } = usePermissions();
+  const instant = can('meetings.instant');
+  const scheduled = can('meetings.write');
   const meetingsShown = instant || scheduled;
   const head = (
     <PageHead>

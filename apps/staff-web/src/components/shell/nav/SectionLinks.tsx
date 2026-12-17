@@ -10,6 +10,8 @@ export interface SectionLink {
   exact?: boolean;
   /** Overrides `exact`: e.g. a home whose tabs write ?tab= stays active (TanStack options). */
   activeOptions?: { exact?: boolean; includeSearch?: boolean };
+  /** Current although the path is another one (a page that lives outside the link's path). */
+  current?: boolean;
   /** Dynamic roles: the permission that opens the page. */
   permission: Permission;
   /** The count is part of the link's name. */
@@ -32,6 +34,7 @@ export function SectionLinks({ label, items, can = () => true }: SectionLinksPro
             <Link
               to={item.to}
               activeOptions={item.activeOptions ?? { exact: item.exact ?? false }}
+              aria-current={item.current ? 'page' : undefined}
               className={cn(
                 'group flex min-h-11 items-center gap-2.5 rounded-md border-s-[3px] border-transparent px-2.5 font-medium whitespace-nowrap text-ink-2 hover:bg-sunk hover:text-ink',
                 'aria-[current=page]:border-lapis aria-[current=page]:bg-sunk aria-[current=page]:font-semibold aria-[current=page]:text-ink',

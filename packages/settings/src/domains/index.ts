@@ -8,8 +8,8 @@ export {
   TEACHER_CHAT_MODES,
   teacherChatModeSchema,
   teacherChatSwitches,
-  type TeacherChatMode,
 } from './teaching/teacher-chat';
+export type { TeacherChatMode } from './teaching/teacher-chat';
 export {
   TEACHER_PAGE_SWITCH,
   teacherGateOpen,

@@ -6,6 +6,7 @@ import type { MessageRow } from '@/modules/messaging/whatsapp/messages/message.m
 import { messageRow } from '@/modules/messaging/whatsapp/sender/sender.fakes';
 import { PHONE, threadRow } from '@/modules/messaging/inbox/inbox.fakes';
 import { ADMIN, inboxApp } from '@/modules/messaging/inbox/test-app';
+import { refOf } from '@/modules/messaging/inbox/teacher-ref.fakes';
 
 type App = Awaited<ReturnType<typeof inboxApp>>;
 const SRC = 'a0000000-0000-4000-8000-0000000000f2';
@@ -14,7 +15,8 @@ const A = '+966500000001';
 const B = '+966500000003';
 const FRESH = new Date(Date.now() - 3_600_000).toISOString();
 const COPY = `out/${ADMIN.id}/${REQ}/fwd-${SRC}`;
-const forward = (token = 'admin') => ({ method: 'POST' as const, url: '/threads/forward', token, body: { messageId: SRC, targets: [A, B], clientRequestId: REQ } });
+const forward = (token = 'admin', targets = [A, B]) =>
+  ({ method: 'POST' as const, url: '/threads/forward', token, body: { messageId: SRC, targets, clientRequestId: REQ } });
 
 describe('POST /threads/forward with a file: re-sent from our storage, never uploaded again', () => {
   let t: App;
@@ -79,10 +81,10 @@ describe('POST /threads/forward with a file: re-sent from our storage, never upl
 
   it('a teacher never sends files: every target skipped as files_forbidden, nothing copied or queued', async () => {
     src = messageRow({ id: SRC, phone_e164: PHONE, template_key: null, body: null, media_path: 'out/x/y/a.png', media_mime: 'image/png' });
-    const res = await t.call(forward('teacher'));
+    const res = await t.call(forward('teacher', [refOf(A), refOf(B)]));
     expect(res.json().results).toEqual([
-      { phone: A, sent: false, reason: 'files_forbidden' },
-      { phone: B, sent: false, reason: 'files_forbidden' },
+      { phone: refOf(A), sent: false, reason: 'files_forbidden' },
+      { phone: refOf(B), sent: false, reason: 'files_forbidden' },
     ]);
     expect(storage.copy).not.toHaveBeenCalled();
     expect(t.queries.enqueue).not.toHaveBeenCalled();

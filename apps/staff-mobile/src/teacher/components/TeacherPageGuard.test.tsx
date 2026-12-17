@@ -1,7 +1,7 @@
 import { PUBLIC_SETTING_DEFAULTS } from '@ab/settings';
 import { screen, waitFor } from '@testing-library/react-native';
 import { Text } from 'react-native';
-import { t } from '@ab/mobile-kit';
+import { pathKey, t } from '@ab/mobile-kit';
 import { renderWithQuery, teacherPagesClient } from '@/test/query';
 import { guardedTeacherRoute, TeacherPageGuard } from './TeacherPageGuard';
 import { mockCall } from '@ab/testing/mock-call';
@@ -57,13 +57,24 @@ test('settings that cannot be read: an error with retry, never a silent redirect
   expect(mockRedirect).not.toHaveBeenCalled();
 });
 
-test('the meetings routes open with either meetings switch', async () => {
-  const client = teacherPagesClient(false, { teacher_internal_meetings_enabled: true });
+const meetingsAs = async (permissions: string[]) => {
+  const client = teacherPagesClient(false);
+  client.setQueryData(pathKey('/auth/me'), { role: 'teacher', permissions });
   await renderWithQuery(
     <TeacherPageGuard gate="meetings">
       <Page />
     </TeacherPageGuard>,
     client,
   );
+};
+
+test('the meetings routes open with meetings.instant or meetings.write, every switch off', async () => {
+  await meetingsAs(['meetings.instant']);
   expect(screen.getByText('the page')).toBeTruthy();
+});
+
+test('without either key the meetings routes land on today', async () => {
+  await meetingsAs(['inbox.read']);
+  expect(screen.queryByText('the page')).toBeNull();
+  expect(mockRedirect).toHaveBeenCalledWith('/teacher/today');
 });

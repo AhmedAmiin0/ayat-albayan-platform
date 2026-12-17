@@ -1,5 +1,6 @@
-import { defineRoute, id, phoneE164 } from '@ab/core';
+import { defineRoute, id } from '@ab/core';
 import { z } from 'zod';
+import { threadKeySchema } from '../chat/thread-ref';
 import { threadReactionSchema } from './reactions';
 import { reactionResultSchema } from './reactions.schemas';
 
@@ -12,7 +13,7 @@ export const messageReactionRoutes = {
   react: defineRoute({
     method: 'PUT',
     path: '/threads/:phone/messages/:id/reaction',
-    params: z.object({ phone: phoneE164, id: id() }),
+    params: z.object({ phone: threadKeySchema, id: id() }),
     body: threadReactionSchema,
     response: reactionResultSchema,
     permissions: ['inbox.send'],

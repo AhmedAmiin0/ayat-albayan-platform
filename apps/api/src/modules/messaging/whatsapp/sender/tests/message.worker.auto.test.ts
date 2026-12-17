@@ -66,8 +66,8 @@ describe('isAutomatic: job-made reminders, classroom links, follow-ups, renewals
     onAction.push('lesson_rescheduled', 'lesson_cancelled', 'course_paused', 'course_resumed');
     // The report's link to the family and the teacher, after a teacher submitted it.
     onAction.push('report_ready_family', 'report_ready_teacher', 'report_ready_v2');
-    // teacher_lesson_v3 also carries the new-student alert (a booking): never held.
-    onAction.push('teacher_lesson_v3');
+    // teacher_lesson_v3 / _v4 also carry the new-student alert (a booking): never held.
+    onAction.push('teacher_lesson_v3', 'teacher_lesson_v4');
     expect([...AUTOMATIC_KEYS, ...onAction].sort()).toEqual([...TEMPLATE_KEYS].sort());
   });
 
@@ -75,6 +75,12 @@ describe('isAutomatic: job-made reminders, classroom links, follow-ups, renewals
     const v3 = { template_key: 'teacher_lesson_v3', created_by: null };
     expect(isAutomatic({ ...v3, dedup_key: 'teacher_lesson_reminder:l1:t1' })).toBe(true);
     expect(isAutomatic({ ...v3, dedup_key: 'teacher_new_student:l1:t1' })).toBe(false);
+  });
+
+  it('teacher_lesson_v4: the same rule as v3', () => {
+    const v4 = { template_key: 'teacher_lesson_v4', created_by: null };
+    expect(isAutomatic({ ...v4, dedup_key: 'teacher_lesson_reminder:l1:t1' })).toBe(true);
+    expect(isAutomatic({ ...v4, dedup_key: 'teacher_new_student:l1:t1' })).toBe(false);
   });
 
   it('the schedule-change notices are not automatic, even job-made (a resume by the daily job)', () => {

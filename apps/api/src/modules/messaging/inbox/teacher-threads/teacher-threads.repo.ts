@@ -1,8 +1,10 @@
+import { isWaLine } from '@ab/catalog';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { TeacherMeRepo } from '@/modules/teaching/lessons/teacher-me/teacher-me.repo';
 import { done, maybe, pgError, rows } from '@/common/db/errors';
 import type { PeopleStudentRow } from '@/modules/messaging/inbox/people/thread-people.mapper';
+import type { ChatNumber } from '@/modules/messaging/inbox/send/send-line.types';
 
 interface ScopeTeacher {
   id: string;
@@ -68,6 +70,18 @@ export class TeacherThreadsRepo {
   /** Ids of the teacher's own students (TeacherMeQueries.students: assigned + active rules). */
   async myStudentIds(teacherId: string): Promise<Set<string>> {
     return new Set((await this.me.students(teacherId)).map((s) => s.id));
+  }
+
+  /** An enabled wa_numbers row on a messaging line (teacher_chat_number_id); else null. */
+  async chatNumber(numberId: string): Promise<ChatNumber | null> {
+    const row = maybe(
+      await this.db
+        .from('wa_numbers')
+        .select('id, purpose, enabled')
+        .eq('id', numberId)
+        .maybeSingle(),
+    );
+    return row?.enabled && isWaLine(row.purpose) ? { id: row.id, purpose: row.purpose } : null;
   }
 
   /** The guardian's students, oldest first, without packages (no money in teacher mode). */

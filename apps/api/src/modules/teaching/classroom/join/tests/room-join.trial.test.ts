@@ -33,10 +33,10 @@ beforeEach(() => {
 
 describe('the join payload says whether the room has text chat', () => {
   it('a trial lesson: chat false for the staff join and the guest join', async () => {
-    mod.isTrialLesson.mockResolvedValue(true);
+    mod.roomFlags.mockResolvedValue({ trial: true, mode: null, link: null });
     expect((await staffJoin()).chat).toBe(false);
     expect((await guestJoin()).chat).toBe(false);
-    expect(mod.isTrialLesson).toHaveBeenCalledWith(LESSON_ID);
+    expect(mod.roomFlags).toHaveBeenCalledWith(LESSON_ID);
   });
 
   it('any other lesson: chat true, everything else unchanged', async () => {
@@ -46,7 +46,7 @@ describe('the join payload says whether the room has text chat', () => {
   });
 
   it('the token still lets everyone publish data (the whiteboard and the requests ride on it)', async () => {
-    mod.isTrialLesson.mockResolvedValue(true);
+    mod.roomFlags.mockResolvedValue({ trial: true, mode: null, link: null });
     expect(decode((await staffJoin()).token).video.canPublishData).toBe(true);
     expect(decode((await guestJoin()).token).video.canPublishData).toBe(true);
   });
