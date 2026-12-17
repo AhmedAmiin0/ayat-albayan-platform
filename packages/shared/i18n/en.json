@@ -4087,6 +4087,7 @@
       "lesson_rating": "Lesson rating (buttons)",
       "teacher_new_student": "Teacher: new student alert",
       "teacher_lesson_v3": "Teacher lesson notice — join and report buttons",
+      "teacher_lesson_v4": "Teacher lesson notice — Google Meet and report buttons",
       "lesson_rescheduled": "Lesson time changed",
       "lesson_cancelled": "Lesson cancelled",
       "course_paused": "Lessons paused",
@@ -4250,6 +4251,8 @@
     "teacherReminderCrm": "{when} · {students} · Lesson link: {join} · Lesson report: {report}",
     "teacherReminderCrmStudent": "{name} ({code})",
     "teacherBackupLink": "{room} · Backup link: {link}",
+    "teacherMeetClassroom": "Academy room: {room} · and the «Google Meet» button as a backup link",
+    "teacherMeetOnly": "Through the «Google Meet» button below",
     "teacherNewStudentKind": {
       "trial": "Trial",
       "subscription": "Subscription"

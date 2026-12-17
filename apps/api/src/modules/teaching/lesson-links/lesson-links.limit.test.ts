@@ -11,6 +11,7 @@ const setup = () => {
 describe('LessonLinksLimit', () => {
   it.each([
     ['join', 60],
+    ['meet', 60],
     ['legacy', 10],
   ] as const)('%s allows %i a minute per IP and 20 per IP and link', async (route, perIp) => {
     const { limit, takeOrThrow } = setup();

@@ -18,6 +18,7 @@ type AlertOver = {
   lessons?: AlertLesson[];
   approved?: boolean;
   v3?: boolean;
+  v4?: boolean;
   settings?: Partial<AcademySettings>;
   rules?: Omit<FakePolicyInput, 'settings'>;
 };
@@ -34,6 +35,7 @@ export function fakeTeacherAlert(over: AlertOver = {}) {
         new Set([
           ...((over.approved ?? true) ? ['teacher_new_student'] : []),
           ...(over.v3 ? ['teacher_lesson_v3'] : []),
+          ...(over.v4 ? ['teacher_lesson_v4'] : []),
         ]),
     ),
     academyAuto: vi.fn(async () => false),
@@ -45,6 +47,7 @@ export function fakeTeacherAlert(over: AlertOver = {}) {
   const links = {
     forLesson: vi.fn(async (l: { id: string }) => ({
       join: `join-${l.id}`,
+      meet: `meet-${l.id}`,
       report: { suffix: l.id, url: `https://app.example/teacher/report/${l.id}` },
     })),
   };

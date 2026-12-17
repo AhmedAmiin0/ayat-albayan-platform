@@ -4150,7 +4150,7 @@
   },
   "src/modules/messaging/whatsapp/sender/send-stale.ts": {
     "stylistic/max-len": {
-      "count": 4
+      "count": 3
     },
     "ab/module-boundaries": {
       "count": 2

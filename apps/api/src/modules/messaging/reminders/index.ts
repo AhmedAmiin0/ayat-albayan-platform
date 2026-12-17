@@ -20,6 +20,7 @@ export {
 } from './plan/staff-reachable';
 export { teacherLessonCrm } from './plan/teacher-lesson.crm';
 export { teacherLessonV3 } from './plan/teacher-lesson.v3';
+export { teacherLessonV4 } from './plan/teacher-lesson.v4';
 export {
   type QueuedMessage,
   type QueuedParams,
