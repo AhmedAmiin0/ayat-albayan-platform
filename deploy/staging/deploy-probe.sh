@@ -83,13 +83,13 @@ totals() {
 stop() {
   [ -f $D/pid ] || { echo 'probe: not running'; totals /dev/null; return 0; }
   touch $D/stop
+  # Waits for the loop's last pass; never kills: an ended loop's pid may be another process by now.
   pid=$(cat $D/pid)
   i=0
-  while [ $i -lt 40 ] && kill -0 "$pid" 2> /dev/null; do
+  while [ $i -lt 60 ] && kill -0 "$pid" 2> /dev/null; do
     sleep 0.25
     i=$((i + 1))
   done
-  if kill -0 "$pid" 2> /dev/null; then kill "$pid" || true; fi
   totals $D/log
 }
 

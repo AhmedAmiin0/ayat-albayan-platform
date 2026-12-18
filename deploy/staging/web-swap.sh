@@ -10,6 +10,7 @@
 set -eu
 export LC_ALL=C
 dir=$1
+case $dir in /*) ;; *) dir=$PWD/$dir ;; esac
 new=$dir.new
 keep=${KEEP_DAYS:-7}
 [ -d "$new" ] || { echo "web-swap.sh: $new missing"; exit 2; }
@@ -17,11 +18,12 @@ mkdir -p "$new/assets"
 (cd "$new/assets" && find . -type f) | sort > "$new/.own-assets"
 
 # link <list>: the listed live files into the new build as hard links, so a file kept by several
-# build folders (web, web.old, the next build) is on disk once and nothing is copied.
-link() { while IFS= read -r f; do ln "$dir/assets/$f" "$new/assets/$f" || return 1; done < "$1"; }
+# build folders (web, web.old, the next build) is on disk once and nothing is copied. One process
+# per list (GNU xargs and cp, as on the VPS): the carried set can reach thousands of files.
+link() { (cd "$dir/assets" && xargs -d '\n' -r cp -l --parents -t "$new/assets" --) < "$1"; }
 
 # stamp <list>: the files' age starts now (the build they belong to is being replaced).
-stamp() { while IFS= read -r f; do touch "$new/assets/$f" || return 1; done < "$1"; }
+stamp() { (cd "$new/assets" && xargs -d '\n' -r touch --) < "$1"; }
 
 # Chained with &&: set -e does not apply inside a function run before ||. A carry that fails only
 # warns, since the API has already rolled and this build must go live.
