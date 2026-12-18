@@ -69,6 +69,7 @@ export {
   createInboxDensity,
   INBOX_DENSITY_KEY,
   type InboxDensity,
+  type InboxDensityStore,
 } from './chat-lists';
 export {
   savedReplyCalls,
