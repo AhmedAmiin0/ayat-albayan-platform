@@ -6,3 +6,4 @@ export { OwnNumbersModule } from './own/own-numbers.module';
 export { NumbersEvolution } from './evolution/numbers-evolution';
 export { EVOLUTION_NUMBER_OFF, EVOLUTION_SEND_ERROR } from './evolution/evolution-numbers.repo';
 export { MetaAppsModule } from './meta-apps/admin';
+export { CrmInboxModule } from './crm/inbox';

@@ -53,7 +53,9 @@ describe('migration 20261223000140: the inbox writes and their events', () => {
   it('every function is security definer, search_path empty and service role only', () => {
     expect(sql.match(/security definer set search_path = ''/g)).toHaveLength(FUNCTIONS.length);
     for (const f of FUNCTIONS) {
-      expect(flat).toContain(`revoke all on function public.${f} from public, anon, authenticated;`);
+      expect(flat).toContain(
+        `revoke all on function public.${f} from public, anon, authenticated;`,
+      );
       expect(flat).toContain(`grant execute on function public.${f} to service_role;`);
     }
   });
