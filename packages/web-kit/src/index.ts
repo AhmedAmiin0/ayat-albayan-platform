@@ -122,7 +122,7 @@ export * from './lib/time/use-now';
 export * from './lib/utils';
 export * from './lib/viewer-tz';
 export * from './portal/api';
-export { LessonBookPages } from './portal/book-pages/LessonBookPages';
+export { LazyLessonBookPages } from './portal/book-pages/lesson-book-pages.lazy';
 export * from './portal/lessons/JoinLink/JoinLink';
 export * from './portal/lessons/LessonAction/LessonAction';
 export * from './portal/lessons/LessonCountdown/LessonCountdown';

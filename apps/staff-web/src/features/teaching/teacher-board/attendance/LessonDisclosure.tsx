@@ -1,7 +1,7 @@
 import type { AttendanceTableRow } from '@ab/shared';
 import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
-import { Icon, buttonVariants, LessonBookPages, LessonReportView, t } from '@ab/web-kit';
+import { Suspense, useState } from 'react';
+import { Icon, buttonVariants, LazyLessonBookPages, LessonReportView, t } from '@ab/web-kit';
 import { LessonRecording, recordedLessonIdsQuery } from '@/features/people/students';
 import { revealOnMount } from '@/lib/dom/mount-refs';
 
@@ -50,7 +50,9 @@ export function LessonDisclosure({ row, studentId }: LessonDisclosureProps) {
               startsAt={row.starts_at}
             />
           )}
-          <LessonBookPages lessonId={row.lesson_id} />
+          <Suspense fallback={null}>
+            <LazyLessonBookPages lessonId={row.lesson_id} />
+          </Suspense>
         </div>
       )}
     </details>

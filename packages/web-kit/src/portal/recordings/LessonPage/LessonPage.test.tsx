@@ -48,7 +48,7 @@ describe('LessonPage (`/lesson/<id>`, board FamFilesWebNoRec)', () => {
     expect(onOpenReport).toHaveBeenCalledWith({ reportId: 'r-L1', recordingId: null });
     fireEvent.click(screen.getByRole('button', { name: t.common.back }));
     expect(onBack).toHaveBeenCalled();
-    expect(mockApi.reads().map((r) => r.path)).toContain(BOOK_PAGES);
+    await vi.waitFor(() => expect(mockApi.reads().map((r) => r.path)).toContain(BOOK_PAGES));
     const pagesHeading = () => screen.queryByRole('heading', { name: t.bookPages.tab });
     await vi.waitFor(() => expect(pagesHeading()).toBeNull());
   });

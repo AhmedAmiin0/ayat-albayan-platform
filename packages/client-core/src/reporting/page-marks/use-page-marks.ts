@@ -1,19 +1,14 @@
-import type { LessonBookPages, ReportPageLine, SavedPageMarks } from '@ab/shared';
+import type { ReportPageLine, SavedPageMarks } from '@ab/shared';
 import {
   useMutation,
   useQuery,
   useQueryClient,
   type UseMutationResult,
-  type UseQueryResult,
 } from '@tanstack/react-query';
 import type { Call } from '../../core/http';
 import { pageLinesOf } from './page-lines';
 import { pageMarksKeys } from './page-marks.keys';
-import {
-  lessonBookPagesQuery,
-  lessonPageMarksQuery,
-  savePageMarks,
-} from './page-marks.query-options';
+import { lessonPageMarksQuery, savePageMarks } from './page-marks.query-options';
 import type { ReportPageLinesInput, SavePageMarksInput } from './page-marks.types';
 
 /** The room's save-to-report button for book marks; the report form then reads them fresh. */
@@ -32,9 +27,4 @@ export function useReportPageLines(input: ReportPageLinesInput): ReportPageLine[
   const list = useQuery(lessonPageMarksQuery(input.call, input.lessonId));
   const marks = list.data?.marks;
   return marks && pageLinesOf(marks, input.studentId);
-}
-
-/** The lesson's marked book pages for the Pages tab (docs/78 later view). */
-export function useLessonBookPages(call: Call, lessonId: string): UseQueryResult<LessonBookPages> {
-  return useQuery(lessonBookPagesQuery(call, lessonId));
 }

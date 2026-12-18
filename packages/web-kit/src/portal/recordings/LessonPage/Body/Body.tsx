@@ -2,8 +2,9 @@ import { Card } from '@ab/web-kit/components/ui/surface/Card';
 import { LessonHead, ReportBlock } from '@ab/web-kit/portal/recordings/LessonHead';
 import { PortalFileList } from '@ab/web-kit/portal/recordings/PortalFileList';
 import { LessonParts } from '@ab/web-kit/portal/recordings/LessonParts';
-import { LessonBookPages } from '@ab/web-kit/portal/book-pages/LessonBookPages';
+import { Suspense } from 'react';
 import { CARD } from './body.helpers';
+import { LazyLessonBookPages } from '@ab/web-kit/portal/book-pages/lesson-book-pages.lazy';
 import type { Props } from './Body.types';
 
 export function Body({ view, student, onOpenReport }: Props) {
@@ -27,7 +28,9 @@ export function Body({ view, student, onOpenReport }: Props) {
           <PortalFileList studentId={student.id} reportId={view.report_id} files={view.files} />
         </Card>
       </div>
-      <LessonBookPages lessonId={view.lesson_id} />
+      <Suspense fallback={null}>
+        <LazyLessonBookPages lessonId={view.lesson_id} />
+      </Suspense>
     </>
   );
 }
