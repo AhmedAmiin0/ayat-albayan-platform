@@ -59,6 +59,23 @@ export const CLASSROOM_SETTINGS = {
     type: 'bool', default: false, public: true,
     labelKey: 'settings.classroomMushafEnabled', hintKey: 'settings.hints.classroomMushafEnabled',
   },
+  /** ON: the teacher opens lesson books in our LiveKit room (docs/74); OFF hides them. */
+  classroom_books_enabled: {
+    module: 'classroom', group: 'classroom', confirm: 'simple', reachesFamilies: true,
+    type: 'bool', default: false, public: true,
+    labelKey: 'settings.classroomBooksEnabled', hintKey: 'settings.hints.classroomBooksEnabled',
+  },
+  /** The largest book PDF; the ceiling is what the PDF sandbox holds (BOOK_MAX_MB_CEILING). */
+  books_max_mb: {
+    module: 'classroom', group: 'uploads',
+    type: 'int', default: 15, min: 1, max: 15, public: true,
+    labelKey: 'settings.booksMaxMb', hintKey: 'settings.hints.booksMaxMb',
+  },
+  books_max_pages: {
+    module: 'classroom', group: 'uploads',
+    type: 'int', default: 400, min: 1, max: 2000,
+    labelKey: 'settings.booksMaxPages', hintKey: 'settings.hints.booksMaxPages',
+  },
   /**
    * ON: a teacher may play a video by link for the whole room (docs/78 Part 2); OFF hides the
    * video entry everywhere. Off until a staged lesson passes.

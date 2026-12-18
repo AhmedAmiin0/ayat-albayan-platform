@@ -46,7 +46,7 @@ const QUEUE_MAX = 8;
  * no stdin, no stderr, an env with PATH alone, SIGKILLed after TIMEOUT_MS. `child.killed` is set only
  * by that timeout kill: a kill from outside (the OOM killer, the address-space cap) is a crash, not a hang.
  */
-const spawnPoppler: PdfRun = (tool, args) =>
+export const spawnPoppler: PdfRun = (tool, args) =>
   new Promise((resolve, reject) => {
     const argv = ['-n', '10', 'choom', '-n', '1000', '--', 'prlimit', `--as=${AS_BYTES}`, '--', tool, ...args];
     const child = spawn('/usr/bin/nice', argv, {
@@ -87,7 +87,10 @@ export async function inSlot<T>(fn: () => Promise<T>): Promise<T> {
 }
 
 /** The PDF in a temp folder (removed afterwards, whatever happens), for one tool run. */
-const withPdf = <T>(bytes: Uint8Array, fn: (pdf: string, dir: string) => Promise<T>): Promise<T> =>
+export const withPdf = <T>(
+  bytes: Uint8Array,
+  fn: (pdf: string, dir: string) => Promise<T>,
+): Promise<T> =>
   inTempDir('pdf-', async (dir) => {
     const pdf = join(dir, 'in.pdf');
     await writeFile(pdf, bytes);
@@ -100,10 +103,14 @@ const withPdf = <T>(bytes: Uint8Array, fn: (pdf: string, dir: string) => Promise
  * cannot be trusted). Any other end (99, a crash, the memory cap) may pass next time:
  * PdfToolError('failed'), nothing stored.
  */
-export function pdfPageCount(bytes: Uint8Array, run: PdfRun = spawnPoppler): Promise<number> {
+export function pdfPageCount(
+  bytes: Uint8Array,
+  run: PdfRun = spawnPoppler,
+  pagesOf: (stdout: string) => number = pdfinfoPages,
+): Promise<number> {
   return withPdf(bytes, async (pdf) => {
     const r = await run('pdfinfo', [pdf]);
-    if (r.code === 0) return r.stdout.length >= STDOUT_MAX ? 0 : pdfinfoPages(r.stdout);
+    if (r.code === 0) return r.stdout.length >= STDOUT_MAX ? 0 : pagesOf(r.stdout);
     if (r.timedOut || (r.code !== null && NEVER_OPENS.has(r.code))) return 0;
     throw new PdfToolError('failed');
   });

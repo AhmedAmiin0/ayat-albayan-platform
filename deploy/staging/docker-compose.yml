@@ -82,6 +82,9 @@ services:
       # internal kick route only, on the project network (no host port).
       APP_ROLE: worker
       NODE_OPTIONS: --max-old-space-size=512
+    # The book-render job asks ayat-pdf for lesson book pages (docs/74); read-only as in the copies.
+    volumes:
+      - pdf-sock:/run/pdf:ro
     deploy:
       resources:
         limits:
@@ -139,9 +142,9 @@ services:
 
   # Chat PDF previews (docs/09 «PDF sandbox»): pdfinfo / pdftoppm parse a stranger's bytes HERE, never in an
   # API copy. Same image (poppler-utils), its own command, and nothing worth stealing: no env_file (no
-  # secret), no network at all, a read-only root, no capabilities, no setuid. The API copies reach it only
-  # through the unix socket /run/pdf/pdf.sock on the pdf-sock volume (read-only on their side). Not `<<: *app`:
-  # that anchor carries env_file.
+  # secret), no network at all, a read-only root, no capabilities, no setuid. The API copies and the worker
+  # reach it only through the unix socket /run/pdf/pdf.sock on the pdf-sock volume (read-only on their
+  # side). Not `<<: *app`: that anchor carries env_file.
   ayat-pdf:
     image: ayat-api:staging
     pull_policy: never

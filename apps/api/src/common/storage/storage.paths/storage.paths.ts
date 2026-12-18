@@ -4,7 +4,6 @@ import { storageKeyOf } from '@ab/shared';
 // Private buckets and object paths (migration 122). The storage.objects policies parse these
 // paths, so build them only here. A stored path may carry the «minio:» marker (docs/45): every
 // check below reads the path without it.
-
 export const BUCKETS = {
   reports: 'reports',
   attachments: 'report-attachments',
@@ -19,6 +18,7 @@ export const BUCKETS = {
   avatars: 'avatars',
   channelMedia: 'channel-media',
   lessonResources: 'lesson-resources',
+  lessonBooks: 'lesson-books',
 } as const;
 export type Bucket = (typeof BUCKETS)[keyof typeof BUCKETS];
 /**

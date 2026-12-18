@@ -70,6 +70,7 @@ import { Route as AdminopsActivityRouteImport } from './routes/admin/(ops)/activ
 import { Route as AdminopsBookRouteImport } from './routes/admin/(ops)/book'
 import { Route as AdminopsClassroomsRouteImport } from './routes/admin/(ops)/classrooms'
 import { Route as AdminopsFeedbackRouteImport } from './routes/admin/(ops)/feedback'
+import { Route as AdminopsLessonBooksRouteImport } from './routes/admin/(ops)/lesson-books'
 import { Route as AdminopsScheduleRouteImport } from './routes/admin/(ops)/schedule'
 import { Route as AdminopsTranslationsRouteImport } from './routes/admin/(ops)/translations'
 import { Route as AdminpeopleInboxRouteImport } from './routes/admin/(people)/inbox'
@@ -408,6 +409,11 @@ const AdminopsFeedbackRoute = AdminopsFeedbackRouteImport.update({
   path: '/feedback',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminopsLessonBooksRoute = AdminopsLessonBooksRouteImport.update({
+  id: '/(ops)/lesson-books',
+  path: '/lesson-books',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminopsScheduleRoute = AdminopsScheduleRouteImport.update({
   id: '/(ops)/schedule',
   path: '/schedule',
@@ -630,6 +636,7 @@ export interface FileRoutesByFullPath {
   '/admin/book': typeof AdminopsBookRoute
   '/admin/classrooms': typeof AdminopsClassroomsRoute
   '/admin/feedback': typeof AdminopsFeedbackRoute
+  '/admin/lesson-books': typeof AdminopsLessonBooksRoute
   '/admin/schedule': typeof AdminopsScheduleRoute
   '/admin/translations': typeof AdminopsTranslationsRoute
   '/admin/inbox': typeof AdminpeopleInboxRoute
@@ -717,6 +724,7 @@ export interface FileRoutesByTo {
   '/admin/book': typeof AdminopsBookRoute
   '/admin/classrooms': typeof AdminopsClassroomsRoute
   '/admin/feedback': typeof AdminopsFeedbackRoute
+  '/admin/lesson-books': typeof AdminopsLessonBooksRoute
   '/admin/schedule': typeof AdminopsScheduleRoute
   '/admin/translations': typeof AdminopsTranslationsRoute
   '/admin/inbox': typeof AdminpeopleInboxRoute
@@ -811,6 +819,7 @@ export interface FileRoutesById {
   '/admin/(ops)/book': typeof AdminopsBookRoute
   '/admin/(ops)/classrooms': typeof AdminopsClassroomsRoute
   '/admin/(ops)/feedback': typeof AdminopsFeedbackRoute
+  '/admin/(ops)/lesson-books': typeof AdminopsLessonBooksRoute
   '/admin/(ops)/schedule': typeof AdminopsScheduleRoute
   '/admin/(ops)/translations': typeof AdminopsTranslationsRoute
   '/admin/(people)/inbox': typeof AdminpeopleInboxRoute
@@ -906,6 +915,7 @@ export interface FileRouteTypes {
     | '/admin/book'
     | '/admin/classrooms'
     | '/admin/feedback'
+    | '/admin/lesson-books'
     | '/admin/schedule'
     | '/admin/translations'
     | '/admin/inbox'
@@ -993,6 +1003,7 @@ export interface FileRouteTypes {
     | '/admin/book'
     | '/admin/classrooms'
     | '/admin/feedback'
+    | '/admin/lesson-books'
     | '/admin/schedule'
     | '/admin/translations'
     | '/admin/inbox'
@@ -1086,6 +1097,7 @@ export interface FileRouteTypes {
     | '/admin/(ops)/book'
     | '/admin/(ops)/classrooms'
     | '/admin/(ops)/feedback'
+    | '/admin/(ops)/lesson-books'
     | '/admin/(ops)/schedule'
     | '/admin/(ops)/translations'
     | '/admin/(people)/inbox'
@@ -1570,6 +1582,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminopsFeedbackRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/(ops)/lesson-books': {
+      id: '/admin/(ops)/lesson-books'
+      path: '/lesson-books'
+      fullPath: '/admin/lesson-books'
+      preLoaderRoute: typeof AdminopsLessonBooksRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/(ops)/schedule': {
       id: '/admin/(ops)/schedule'
       path: '/schedule'
@@ -1887,6 +1906,7 @@ interface AdminRouteChildren {
   AdminopsBookRoute: typeof AdminopsBookRoute
   AdminopsClassroomsRoute: typeof AdminopsClassroomsRoute
   AdminopsFeedbackRoute: typeof AdminopsFeedbackRoute
+  AdminopsLessonBooksRoute: typeof AdminopsLessonBooksRoute
   AdminopsScheduleRoute: typeof AdminopsScheduleRoute
   AdminopsTranslationsRoute: typeof AdminopsTranslationsRoute
   AdminpeopleInboxRoute: typeof AdminpeopleInboxRoute
@@ -1918,6 +1938,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminopsBookRoute: AdminopsBookRoute,
   AdminopsClassroomsRoute: AdminopsClassroomsRoute,
   AdminopsFeedbackRoute: AdminopsFeedbackRoute,
+  AdminopsLessonBooksRoute: AdminopsLessonBooksRoute,
   AdminopsScheduleRoute: AdminopsScheduleRoute,
   AdminopsTranslationsRoute: AdminopsTranslationsRoute,
   AdminpeopleInboxRoute: AdminpeopleInboxRoute,

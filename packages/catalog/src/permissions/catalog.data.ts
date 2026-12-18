@@ -3,6 +3,7 @@
 // it by default (seeded in 20261005000220 and later migrations); the system admin holds every grantable permission.
 // Adding one: a row here, its i18n labels (permissions.items), a seed migration for its system roles, @Permissions('…').
 import { PEOPLE_EDIT_ROWS } from './catalog.people-edit';
+import { BOOK_ROWS } from './catalog.books';
 import { MEETING_ROWS } from './catalog.meetings';
 import { SHORT_LINK_ROWS } from './catalog.short-links';
 /** Matrix sections, in display order. `self` is never shown: it follows the base role. */
@@ -66,6 +67,7 @@ export const PERMISSION_ROWS = [
   { key: 'meetings.read', area: 'classroom', grants: TAS },
   { key: 'meetings.write', area: 'classroom', grants: TAS },
   ...MEETING_ROWS,
+  ...BOOK_ROWS,
   { key: 'reports.read', area: 'reports', grants: T },
   { key: 'reports.write', area: 'reports', grants: T },
   { key: 'reports.resend', area: 'reports', grants: [] },

@@ -16,6 +16,7 @@ import {
 import { ClassroomRoom } from '@ab/web-kit/room';
 import type { RoomClient } from '@ab/web-kit';
 import { classroomKeys } from '@/features/teaching/classroom/api/classroom.keys';
+import { useClassroomBooks } from '@/features/teaching/classroom/books';
 import { useClassroomMushaf } from '@/features/teaching/classroom/mushaf';
 import { useVideoSwitch } from '@/features/teaching/classroom/video-switch';
 
@@ -67,11 +68,9 @@ export function StaffClassroomPage({ lessonId, make, join: joiner = joinRoom, pr
   const [attempt, setAttempt] = useState(0);
   const queryClient = useQueryClient();
   const join = useJoin(lessonId, attempt, joiner);
-  const mushaf = useClassroomMushaf({
-    lessonId,
-    role: join.data?.role,
-    lesson: joiner === joinRoom,
-  });
+  const shared = { lessonId, role: join.data?.role, lesson: joiner === joinRoom };
+  const mushaf = useClassroomMushaf(shared);
+  const books = useClassroomBooks(shared);
   const video = useVideoSwitch();
   const retry = () => {
     queryClient.removeQueries({ queryKey: classroomKeys.joins(lessonId) });
@@ -94,6 +93,7 @@ export function StaffClassroomPage({ lessonId, make, join: joiner = joinRoom, pr
       {...(make && { make })}
       onRejoin={retry}
       mushaf={mushaf}
+      books={books}
       video={video}
     />
   );

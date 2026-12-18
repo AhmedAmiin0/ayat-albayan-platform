@@ -6,7 +6,9 @@ import {
   dropsChat,
   guestJoinSchema,
   JOIN_ROLES,
+  lessonOfRoom,
   lessonRoomName,
+  meetingRoomName,
 } from '@ab/schedule';
 import ar from '../../../i18n/ar.json' with { type: 'json' };
 import en from '../../../i18n/en.json' with { type: 'json' };
@@ -14,6 +16,20 @@ import en from '../../../i18n/en.json' with { type: 'json' };
 describe('lessonRoomName', () => {
   it('is lesson-<id>', () => {
     expect(lessonRoomName('0b1c2d3e-0000-4000-8000-000000000001')).toBe('lesson-0b1c2d3e-0000-4000-8000-000000000001');
+  });
+});
+
+describe('lessonOfRoom: the lesson a LiveKit room belongs to', () => {
+  const lesson = 'f47ac10b-58cc-4372-a567-0e02b2c3d479';
+
+  it('reads the lesson back from its own room name', () => {
+    expect(lessonOfRoom(lessonRoomName(lesson))).toBe(lesson);
+  });
+
+  it('is null for a meeting room, a bare prefix or anything that is not a lesson id', () => {
+    for (const room of [meetingRoomName(lesson), 'lesson-', 'lesson-42', lesson, '']) {
+      expect(lessonOfRoom(room)).toBeNull();
+    }
   });
 });
 

@@ -64,6 +64,11 @@ test('the runtime keeps its user, workdir, port, health check and command', () =
   assert.match(dockerfile, /PLAYWRIGHT_BROWSERS_PATH=\/ms-playwright/);
 });
 
+test('the runtime image says its worker takes the worker lease (roll.sh hands over only then)', () => {
+  const final = dockerfile.slice(dockerfile.lastIndexOf('\nFROM '));
+  assert.match(final, /^LABEL ayat\.worker-lease="1"$/m);
+});
+
 test('IMAGE_PATHS: what the Dockerfile installs from, itself and deploy/ build the image; source does not', () => {
   const yes = [
     'apps/api/Dockerfile',

@@ -66,6 +66,7 @@ const DEFAULTS_LITERAL = Object.freeze({
   lesson_confirmation_required: true, lesson_outcome_grace_minutes: 30,
   join_opens_before_min: 15, join_closes_after_min: 120, default_meeting_title: 'اجتماع', meeting_link_auto: false,
   meetings_in_app: true, meeting_max_minutes: 120, classroom_mushaf_enabled: false,
+  classroom_books_enabled: false, books_max_mb: 15, books_max_pages: 400,
   classroom_video_enabled: false, classroom_phone_share_enabled: false,
   report_teacher_edit_minutes: 30, report_teacher_edit_hours: 24, report_form_v2: false, reporting_currency: 'SAR', renewal_alert_remaining: 2, subscription_expiry_days: 7,
   flag_future_lessons_when_unpaid: true, refund_attended_rate_percent: 100,
@@ -90,9 +91,9 @@ describe('@ab/shared export surface (settings, custom config, integrations, goog
     expect(surface[name]).toBeDefined();
   });
 
-  it('SETTING_DEFAULTS holds the 79 keys with today\'s values', () => {
-    expect(Object.keys(DEFAULTS_LITERAL)).toHaveLength(79);
-    expect(root.SETTING_KEYS).toHaveLength(79);
+  it('SETTING_DEFAULTS holds the 82 keys with today\'s values', () => {
+    expect(Object.keys(DEFAULTS_LITERAL)).toHaveLength(82);
+    expect(root.SETTING_KEYS).toHaveLength(82);
     expect(root.SETTING_DEFAULTS).toEqual(DEFAULTS_LITERAL);
   });
 
@@ -122,7 +123,8 @@ describe('@ab/shared export surface (settings, custom config, integrations, goog
       | 'teacher_feedback_enabled'
       | 'family_chat_enabled' | 'family_meetings_in_app'
       | 'maintenance_mode' | 'teacher_student_chat_mode' | 'classroom_mushaf_enabled'
-      | 'app_min_build_staff' | 'app_min_build_family' | 'classroom_video_enabled'
+      | 'app_min_build_staff' | 'app_min_build_family'
+      | 'classroom_books_enabled' | 'books_max_mb' | 'classroom_video_enabled'
       | 'classroom_phone_share_enabled'
     >();
     expectTypeOf<PublicSettings>().toEqualTypeOf<Pick<AcademySettings, PublicSettingKey>>();

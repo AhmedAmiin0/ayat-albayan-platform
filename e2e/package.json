@@ -8,7 +8,7 @@
     "screens": "node --import tsx scripts/screens.ts",
     "compare-screens": "node --import tsx scripts/compare-screens.ts",
     "mushaf-bundle": "node --import tsx scripts/mushaf-bundle.ts",
-    "test": "node --import tsx --test support/screens/tests/*.test.ts support/core/*/*.test.ts support/finance/*.test.ts support/durations-reporter.test.ts"
+    "test": "node --import tsx --test support/screens/tests/*.test.ts support/core/*/*.test.ts support/finance/*.test.ts support/teaching/*/*.test.ts support/durations-reporter.test.ts"
   },
   "devDependencies": {
     "@ab/catalog": "workspace:*",

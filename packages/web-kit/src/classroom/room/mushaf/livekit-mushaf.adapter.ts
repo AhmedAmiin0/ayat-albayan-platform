@@ -1,8 +1,26 @@
-import { mushafRoomOver, type MushafRoomPort } from '@ab/client-core/mushaf';
+import {
+  mushafRoomOver,
+  type MushafRoomPort,
+  type MushafTransport,
+} from '@ab/client-core/mushaf';
 import { MUSHAF_TOPIC } from '@ab/shared/mushaf';
-import { livekitTopic, type DataRoom } from '@ab/web-kit/classroom/room/livekit/livekit-topic';
+import type { DataRoom } from '@ab/web-kit/classroom/room/mushaf/room/room-mushaf.types';
 
-/** The shared page on the LiveKit data channel (topic `mushaf`, reliable). */
-export function livekitMushafPort(room: DataRoom): MushafRoomPort {
-  return mushafRoomOver(livekitTopic(room, MUSHAF_TOPIC));
+/**
+ * One shared page's topic on the LiveKit data channel (reliable). The sender of each packet is
+ * the LiveKit participant with the role from its token metadata, never the payload.
+ */
+export function livekitTransport(room: DataRoom, topic: string): MushafTransport {
+  return {
+    send: (bytes, to) => room.sendData(bytes, { topic, ...(to && { to }) }),
+    listen: (listener) => room.onData(listener),
+    presence: (listener) => {
+      room.participants().forEach((who) => listener({ t: 'here', who }));
+      return room.onPresence(listener);
+    },
+  };
 }
+
+/** The shared mushaf page on topic `mushaf`. */
+export const livekitMushafPort = (room: DataRoom): MushafRoomPort =>
+  mushafRoomOver(livekitTransport(room, MUSHAF_TOPIC));

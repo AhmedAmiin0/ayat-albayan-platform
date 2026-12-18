@@ -1,4 +1,7 @@
 export { ThreadMediaService } from './files/thread-media.service';
+export { askBookInfo, askBookPage, type BookPageImages } from './files/pdf/book';
+export { sandboxReady } from './files/pdf/pdf-client';
+export { PdfToolError } from './files/pdf/pdf-render';
 export { InboxModule } from './inbox.module';
 export { Outbox, type Sent } from './send/outbox';
 export { dedupKey, outboundBase } from './send/thread-send.service';
