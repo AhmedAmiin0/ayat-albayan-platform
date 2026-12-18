@@ -6690,10 +6690,19 @@ export type Database = {
           teacher_id: string;
         }[];
       };
+      crm_inbox_add_note: {
+        Args: { p_conversation: string; p_author: string; p_body: string; p_mentions: string[] };
+        Returns: { id: string; created_at: string }[];
+      };
+      crm_inbox_assign: {
+        Args: { p_conversation: string; p_profile: string | null; p_by: string };
+        Returns: boolean;
+      };
       crm_inbox_claim: {
         Args: { p_conversation: string; p_profile: string };
         Returns: boolean;
       };
+      crm_inbox_claim_many: { Args: { p_pairs: Json }; Returns: string[] };
       crm_inbox_holds: { Args: { p_key: string; p_role: string }; Returns: boolean };
       crm_inbox_page: {
         Args: {
@@ -6728,6 +6737,20 @@ export type Database = {
         }[];
       };
       crm_inbox_role: { Args: { p_as_role: string | null; p_viewer: string }; Returns: string };
+      crm_inbox_seers: {
+        Args: { p_conversation: string; p_profiles: string[]; p_as_role: string | null };
+        Returns: string[];
+      };
+      crm_inbox_set_status: {
+        Args: {
+          p_conversation: string;
+          p_from: Database['public']['Enums']['conversation_status'];
+          p_to: Database['public']['Enums']['conversation_status'];
+          p_until: string | null;
+        };
+        Returns: boolean;
+      };
+      crm_inbox_take: { Args: { p_conversation: string; p_profile: string }; Returns: boolean };
       crm_inbox_team: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -6738,7 +6761,16 @@ export type Database = {
           profile_id: string;
         }[];
       };
+      crm_inbox_tell: {
+        Args: { p_kind: string; p_payload: Json; p_id: string | null };
+        Returns: undefined;
+      };
+      crm_inbox_turns: {
+        Args: Record<PropertyKey, never>;
+        Returns: { profile_id: string; available: boolean; last_assigned_at: string | null }[];
+      };
       crm_inbox_wake: { Args: { p_now: string }; Returns: string[] };
+      crm_inbox_wake_tell: { Args: { p_now: string }; Returns: string[] };
       crm_media_copy_batch: {
         Args: { p_host: string; p_limit: number; p_max_attempts: number };
         Returns: { id: string }[];
@@ -7246,7 +7278,8 @@ export type Database = {
         | 'lesson_starting'
         | 'report_sent'
         | 'lesson_live'
-        | 'lesson_request_declined';
+        | 'lesson_request_declined'
+        | 'inbox_mention';
       report_status: 'draft' | 'submitted';
       schedule_rule_status: 'active' | 'paused' | 'ended';
       student_status:
@@ -7455,6 +7488,7 @@ export const Constants = {
         'report_sent',
         'lesson_live',
         'lesson_request_declined',
+        'inbox_mention',
       ],
       report_status: ['draft', 'submitted'],
       schedule_rule_status: ['active', 'paused', 'ended'],

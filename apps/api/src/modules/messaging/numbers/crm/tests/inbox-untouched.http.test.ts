@@ -47,6 +47,23 @@ describe("today's inbox with every crm_* switch off", () => {
     expect(t.queries.list).toHaveBeenCalled();
   });
 
+  it('GET /threads makes exactly the same repo calls with crm_inbox_enabled off and on', async () => {
+    const callsWith = async (on: boolean) => {
+      vi.mocked(t.app.get(SettingsService).all).mockResolvedValue({
+        ...SETTING_DEFAULTS,
+        crm_inbox_enabled: on,
+      });
+      vi.clearAllMocks();
+      for (const token of ['admin', 'sales'])
+        expect((await t.call({ method: 'GET', url: '/threads', token })).statusCode).toBe(200);
+      const repos = [t.queries, t.teacher, t.lists, t.sales];
+      return repos.map((r) => Object.entries(r).map(([k, fn]) => [k, vi.mocked(fn).mock.calls]));
+    };
+    const off = await callsWith(false);
+    expect(await callsWith(true)).toEqual(off);
+    expect(t.queries.list).toHaveBeenCalledTimes(2);
+  });
+
   it("no file of today's inbox asks the CRM gate", () => {
     for (const dir of TODAY)
       for (const text of sources(dir))

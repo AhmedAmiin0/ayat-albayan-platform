@@ -58,6 +58,7 @@ const SALES_ROUTES: Record<PushKind, (data: unknown, can: Can) => string> = {
   course_resumed: toSalesStudents,
   // A payment for her student opens students.
   payment_received: toSalesStudents,
+  inbox_mention: toSalesThread,
 };
 
 /** A package paid with no course opens that student's course wizard; null when not one. */
