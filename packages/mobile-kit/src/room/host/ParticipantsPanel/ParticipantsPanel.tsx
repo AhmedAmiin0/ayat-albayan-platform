@@ -1,4 +1,5 @@
 import { ScrollView, View } from 'react-native';
+import { isFamilySide } from '@ab/client-core/video';
 import { t } from '../../../lib/i18n/i18n';
 import { Button, Notice, Sheet } from '../../../ui';
 import { PersonRow } from '../PersonRow';
@@ -8,7 +9,8 @@ import { KickConfirm } from './KickConfirm';
 
 /** Host controls only; read-only for everyone else. */
 export function ParticipantsPanel(props: ParticipantsPanelProps) {
-  const { panel, onClose, presence, onBrowser } = props;
+  const { panel, onClose, presence, onBrowser, video } = props;
+  const group = panel.people.filter((p) => isFamilySide(p.role)).length > 1;
   const title = `${t.classroom.people} · ${panel.people.length}`;
   return (
     <Sheet
@@ -26,7 +28,7 @@ export function ParticipantsPanel(props: ParticipantsPanelProps) {
       ) : null}
       <ScrollView style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 12 }}>
         {panel.people.map((p) => (
-          <PersonRow key={p.key} person={p} panel={panel} presence={presence} />
+          <PersonRow key={p.key} {...{ panel, presence, video, group }} person={p} />
         ))}
       </ScrollView>
       <View style={{ gap: 8 }}>

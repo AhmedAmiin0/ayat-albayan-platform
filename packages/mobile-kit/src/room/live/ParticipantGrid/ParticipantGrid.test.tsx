@@ -50,3 +50,16 @@ test('the zoom ends when the share stops', async () => {
   expect(screen.getByTestId('room-tile-me:camera')).toBeTruthy();
   expect(screen.getByText(t.classroom.waiting)).toBeTruthy();
 });
+
+test('tapping a camera makes it big for this viewer; «إرجاع» returns to the grid', async () => {
+  const teacher = tile({ key: 't:camera', identity: 't', name: 'أبرار', role: 'teacher' });
+  await draw([ME, teacher]);
+  const hint = t.classroom.video.enlarge.replace('{name}', 'أبرار');
+  const body = screen.getAllByRole('button').find((b) => b.props.accessibilityHint === hint);
+  if (!body) throw new Error('the teacher tile is not pressable');
+  await fireEvent.press(body);
+  expect(screen.queryByTestId('room-tile-me:camera')).toBeNull();
+  expect(screen.getByTestId('room-tile-t:camera')).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: t.classroom.video.back }));
+  expect(screen.getByTestId('room-tile-me:camera')).toBeTruthy();
+});

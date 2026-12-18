@@ -1,4 +1,5 @@
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { t } from '../../../lib/i18n/i18n';
 import { Avatar } from '../../../ui';
 import { shape, useTheme } from '../../../theme';
 import { TileCaption } from '../TileCaption';
@@ -15,6 +16,7 @@ export function ParticipantTile({ tile, Video, actions }: ParticipantTileProps) 
   const name = tileName(tile);
   const muted = !tile.micOn && !tile.screen;
   const mirror = tile.local && !tile.screen && actions.front;
+  const big = actions.zoomed === tile.key;
   return (
     <View
       testID={`room-tile-${tile.key}`}
@@ -27,7 +29,16 @@ export function ParticipantTile({ tile, Video, actions }: ParticipantTileProps) 
         borderColor: tile.speaking ? color.gold : 'transparent',
       }}
     >
-      <View accessible accessibilityLabel={tileLabel(tile, name)} style={{ flex: 1 }}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={tileLabel(tile, name)}
+        accessibilityHint={
+          big ? t.classroom.video.back : t.classroom.video.enlarge.replace('{name}', name)
+        }
+        accessibilityState={{ selected: big }}
+        onPress={() => actions.zoom(tile.key)}
+        style={{ flex: 1 }}
+      >
         {tile.video ? (
           <Video video={tile.video} mirror={mirror} fit={tile.screen ? 'contain' : 'cover'} />
         ) : (
@@ -36,7 +47,7 @@ export function ParticipantTile({ tile, Video, actions }: ParticipantTileProps) 
           </View>
         )}
         <TileCaption name={name} muted={muted} />
-      </View>
+      </Pressable>
       <Corner tile={tile} actions={actions} />
     </View>
   );

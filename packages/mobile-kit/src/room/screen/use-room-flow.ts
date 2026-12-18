@@ -5,6 +5,7 @@ import { useHostPanel } from '../host/use-host-panel';
 import type { SheetName } from '../live/LiveSheet';
 import { useRoomMushaf, type MushafRoomOptions, type RoomMushafInput } from '../mushaf';
 import { useRoomSession, type RoomSessionInput } from '../state/use-room-session';
+import { usePhoneRoomVideo, type RoomVideoInput, type VideoRoomOptions } from '../video';
 import { useLeaveGuard, type BackSource } from './use-leave-guard';
 
 export interface RoomChat {
@@ -26,9 +27,12 @@ export interface RoomScreenInput extends RoomSessionInput {
   backSource?: BackSource | undefined;
   /** The shared mushaf page: the admin switch and, for the lesson teacher, the save. */
   mushaf?: MushafRoomOptions | undefined;
+  /** The watch-together video: the admin switch. */
+  video?: VideoRoomOptions | undefined;
 }
 
 const NO_SHARE: MushafRoomOptions = { enabled: false };
+const NO_VIDEO: VideoRoomOptions = { enabled: false };
 
 type Joined = ReturnType<typeof useRoomSession>['joined'];
 const roleOf = (joined: Joined) => joined?.role ?? null;
@@ -52,6 +56,12 @@ const mushafInput = (
   options: options ?? NO_SHARE,
 });
 
+/** The video rides on the same room and join as the shared page. */
+const videoInput = (
+  session: ReturnType<typeof useRoomSession>,
+  options: VideoRoomOptions | undefined,
+): RoomVideoInput => ({ ...mushafInput(session, undefined), options: options ?? NO_VIDEO });
+
 /** Null when this room shows no chat control. */
 function chatControl(chat: RoomChat | null, locked: boolean, explain: () => void) {
   if (!chat || (locked && chat.whenLocked === 'hide')) return null;
@@ -60,9 +70,10 @@ function chatControl(chat: RoomChat | null, locked: boolean, explain: () => void
 
 /** Leaving stays on the screen; only back exits. */
 export function useRoomFlow(props: RoomScreenInput) {
-  const { onExit, host, chat, presence, backSource, onBrowser, mushaf, ...input } = props;
+  const { onExit, host, chat, presence, backSource, onBrowser, mushaf, video, ...input } = props;
   const session = useRoomSession(input);
   const page = useRoomMushaf(mushafInput(session, mushaf));
+  const shared = usePhoneRoomVideo(videoInput(session, video));
   const [sheet, setSheet] = useState<SheetName | null>(null);
   const live = session.phase.step === 'live';
   const panel = useHostPanel({
@@ -81,6 +92,7 @@ export function useRoomFlow(props: RoomScreenInput) {
     live,
     panel,
     mushaf: page,
+    video: shared,
     presence: presence ?? [],
     sheet: live ? sheet : null,
     openSheet: setSheet,

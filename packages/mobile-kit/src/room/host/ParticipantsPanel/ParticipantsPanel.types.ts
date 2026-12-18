@@ -1,5 +1,6 @@
 import type { RoomPresence } from '@ab/schedule';
 import type { useHostPanel } from '../use-host-panel';
+import type { RoomVideo } from '../../video';
 
 export interface ParticipantsPanelProps {
   panel: ReturnType<typeof useHostPanel>;
@@ -10,4 +11,6 @@ export interface ParticipantsPanelProps {
   onBrowser: (() => void) | null;
   /** The sheet is up (kept mounted, so it slides in and out). */
   open: boolean;
+  /** The room's video: a family seat's row gets the «تشغيل فيديو للجميع» switch. */
+  video?: RoomVideo | undefined;
 }
