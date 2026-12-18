@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { appRole, peerUrls, runsJobs, servesPublicHttp, trustProxyHops, workerUrl } from './app-role';
+import {
+  appRole,
+  peerUrls,
+  runsJobs,
+  servesPublicHttp,
+  takesLease,
+  trustProxyHops,
+  workerUrl,
+} from './app-role';
 
 describe('appRole (APP_ROLE)', () => {
   it('unset or blank is `all`: local dev and tests behave as before', () => {
@@ -28,6 +36,10 @@ describe('appRole (APP_ROLE)', () => {
       false,
       true,
     ]);
+  });
+
+  it('only a worker waits for the worker lease: all is one process, api runs no job', () => {
+    expect([takesLease('api'), takesLease('worker'), takesLease('all')]).toEqual([false, true, false]);
   });
 });
 

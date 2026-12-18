@@ -83,11 +83,21 @@ describe('ConfigSeeder (boot)', () => {
     const a = dbAnswering({ data: { applied: 1, failed: [] } });
     const seeder = new ConfigSeeder(a.db, { invalidate: vi.fn() } as unknown as ConfigStore);
     seeder.onApplicationBootstrap();
-    seeder.onModuleDestroy();
+    seeder.beforeApplicationShutdown();
     await vi.advanceTimersByTimeAsync(SEED_DELAY_MS * 2);
     expect(a.rpc).not.toHaveBeenCalled();
     const store = { invalidate: vi.fn() } as unknown as ConfigStore;
     await new ConfigSeeder(a.db, store).run();
     expect(store.invalidate).toHaveBeenCalledTimes(1);
+  });
+
+  it('a second boot (the worker lease taken again) leaves one pending seed, not two', async () => {
+    vi.useFakeTimers();
+    const { db, rpc } = dbAnswering({ data: { applied: 0, failed: [] } });
+    const seeder = new ConfigSeeder(db, { invalidate: vi.fn() } as unknown as ConfigStore);
+    seeder.onApplicationBootstrap();
+    seeder.onApplicationBootstrap();
+    await vi.advanceTimersByTimeAsync(SEED_DELAY_MS * 2);
+    expect(rpc).toHaveBeenCalledTimes(1);
   });
 });
