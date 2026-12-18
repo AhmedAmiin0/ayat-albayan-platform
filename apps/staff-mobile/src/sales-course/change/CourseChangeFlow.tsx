@@ -1,16 +1,15 @@
 import { useServerNow } from '@ab/client-core';
 import { wallParts } from '@ab/schedule';
-import { changePicks, changePrefillFrom, type BookedCourse, type SalesCourseView } from '@ab/shared';
+import { changePicks, type BookedCourse, type SalesCourseView } from '@ab/shared';
 import { useState } from 'react';
 import { ScrollView } from 'react-native';
-import { bookFailure, dayStartUtc, LessonTimesStep } from '@/booking';
+import { bookFailure, CourseDaysStep } from '@/booking';
 import { t, AppText, BackButton, ScreenHeader, type, useTheme } from '@ab/mobile-kit';
 import { requestId as newRequestId } from '@/core/lib/http/request-id';
 import { daysText } from '@/sales-course/lib/course-days';
 import {
   changeDaysMost,
   changeRequest,
-  changeSlotsDay,
   withOverride,
   type ChangeTarget,
 } from './change-body';
@@ -45,10 +44,8 @@ export function CourseChangeFlow({
   const [step, setStep] = useState<'slot' | 'review'>(target?.review ? 'review' : 'slot');
   const now = useServerNow();
   const [first] = useState(() => changePicks(course, now));
-  const [prefill] = useState(() => changePrefillFrom(course, now));
   const [picks, setPicks] = useState(() => first.map((p) => p.at));
   const today = wallParts(now.toISOString(), course.tz).date;
-  const from = dayStartUtc(changeSlotsDay(picks, course.tz, prefill), course.tz).toISOString();
   const [requestId] = useState(newRequestId);
   const change = useChangeCourse(target?.calls);
   const draft = { subscriptionId: course.subscriptionId, picks, tz: course.tz, requestId };
@@ -77,15 +74,19 @@ export function CourseChangeFlow({
             {t.booking.courseChange.currentDays.replace('{days}', daysText(course.days, course.tz, viewer))}
           </AppText>
           <AppText style={note}>{t.booking.courseChange.changeHint}</AppText>
-          <LessonTimesStep
+          <CourseDaysStep
             teacherId={target?.teacherId ?? course.teacherId}
             opens={today}
             tz={course.tz}
             durationMin={course.durationMin}
-            from={from}
             exclude={{ course: course.subscriptionId, studentIds: [student.id] }}
             most={changeDaysMost(course)}
-            multi={{ picks, onChange: setPicks, onNext: () => go('review') }}
+            lessonsTotal={course.lessonsTotal}
+            blockBusy={target?.override !== true}
+            usual={course.days[0]?.startTimeLocal ?? null}
+            picks={picks}
+            onChange={setPicks}
+            onNext={() => go('review')}
           />
         </>
       );

@@ -1,11 +1,11 @@
 export { DurationPills } from './trial/components/DurationPills';
 export { SlotStep } from './trial/components/SlotStep';
-export { courseDaysLine, LessonTimesStep } from './lesson-times';
+export { CourseDaysStep, courseDaysLine } from './course-days';
 export { MakeupScreen } from './makeup/MakeupScreen';
 export { BookTrialScreen } from './screens/BookTrialScreen';
 export { ConflictNotice } from './shared/ConflictNotice';
 export { BookingModeProvider } from './shared/booking-mode';
-export { dayStartUtc, ruleFromSlot } from './shared/slots';
+export { ruleFromSlot } from './shared/slots';
 export {
   bookFailure,
   type BookFailure,
