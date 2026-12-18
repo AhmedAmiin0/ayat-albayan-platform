@@ -32,6 +32,7 @@ type FakeBinding = {
   contested_at?: string | null;
   unregistered_at?: string | null;
   ring_channel?: boolean;
+  call_screen?: boolean;
 };
 
 interface FakePushOptions {
@@ -51,7 +52,6 @@ interface FakeStudent {
   profile_id: string;
   contact_is_self: boolean;
 }
-
 /** students .in('profile_id', ids).eq('contact_is_self', v). */
 const studentsIn = (rows: FakeStudent[], ids: string[]) => ({
   eq: async (_c: string, v: boolean) => ({

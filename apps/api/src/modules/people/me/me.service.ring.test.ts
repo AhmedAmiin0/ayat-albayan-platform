@@ -17,7 +17,7 @@ describe('MeService.addPushToken: the ring channel', () => {
     await new MeService(db).addPushToken({ userId: 'u-1', token: A, sessionId: 's-1', ringChannel: true });
     const ring = calls.filter((c) => c.table === 'push_device_sessions').map((c) => [c.method, c.args]);
     expect(ring).toEqual([
-      ['update', [{ ring_channel: true }]],
+      ['update', [{ ring_channel: true, call_screen: false, full_screen_ok: false }]],
       ['eq', ['token', A]],
       ['eq', ['profile_id', 'u-1']],
     ]);
@@ -27,7 +27,9 @@ describe('MeService.addPushToken: the ring channel', () => {
     for (const ringChannel of [undefined, false]) {
       const { db, argsOf } = fakeDb(answers());
       await new MeService(db).addPushToken({ userId: 'u-1', token: A, sessionId: 's-1', ringChannel });
-      expect(argsOf('push_device_sessions', 'update')).toEqual([{ ring_channel: false }]);
+      expect(argsOf('push_device_sessions', 'update')).toEqual([
+        { ring_channel: false, call_screen: false, full_screen_ok: false },
+      ]);
     }
   });
 });
