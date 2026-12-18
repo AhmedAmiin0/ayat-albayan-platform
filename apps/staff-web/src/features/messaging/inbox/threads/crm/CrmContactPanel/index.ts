@@ -1,0 +1,1 @@
+export { CrmContactPanel } from './CrmContactPanel';

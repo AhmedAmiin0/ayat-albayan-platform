@@ -16,6 +16,12 @@ import { ThreadPane } from '@/features/messaging/inbox/threads/pane/ThreadPane';
 import { CallsLog } from '@/features/messaging/calls';
 import { CallsTabs } from '@/features/messaging/calls';
 import { useCallsEnabled } from '@/features/messaging/calls';
+import {
+  CrmInboxList,
+  CrmInboxScope,
+  CrmLogNotes,
+  useCrmInboxOn,
+} from '@/features/messaging/inbox/threads/crm';
 
 export interface InboxPageProps {
   search: InboxSearch;
@@ -35,6 +41,8 @@ export function InboxPage({ search, onSearch, head }: InboxPageProps) {
   useInboxLive(); // a realtime connect / drop re-reads the poll interval (docs/12 §15)
   const threads = useThreads(shown); // Calls log (docs/28) replaces chats only while calls are on.
   const callsLog = useCallsEnabled() && !!shown.calls;
+  // docs/77-crm-inbox-plan Task 6: with crm_inbox_enabled off nothing below changes.
+  const crmList = useCrmInboxOn() && !callsLog;
   const { phone, msg, ...listSearch } = shown;
   const pagesChats = resultTab(shown, (threads.data?.total ?? 0) > 0) !== 'messages';
   const filter = (patch: Record<string, unknown>) =>
@@ -45,10 +53,37 @@ export function InboxPage({ search, onSearch, head }: InboxPageProps) {
     open: (to) => onSearch({ ...listSearch, ...to }),
   };
 
+  const today = (
+    <>
+      {lists && <ChatListsBar active={list} onPick={(next) => filter({ list: next })} />}
+      <QueryState query={threads} rows={6}>
+        {(data) => (
+          <>
+            <ThreadList
+              search={shown}
+              threads={data.items}
+              onFilter={filter}
+              total={threads.isPlaceholderData ? undefined : data.total}
+            />
+            {pagesChats && (
+              <Pager
+                page={shown.page}
+                total={data.total}
+                pageSize={data.pageSize}
+                onPage={(page) => onSearch({ ...shown, page })}
+              />
+            )}
+          </>
+        )}
+      </QueryState>
+    </>
+  );
+
   return (
     /* From 900px the inbox is exactly the frame's height: the browser page never scrolls, the
        list, the log and the side panel each scroll on their own. Phones: one pane, it flows. */
     <ChatAnchorContext value={anchor}>
+    <CrmInboxScope>
     <div
       data-testid="inbox-layout"
       className="grid flex-auto gap-4 shell:h-0 shell:min-h-[400px] shell:grid-cols-[clamp(300px,30%,400px)_minmax(0,1fr)] shell:grid-rows-[minmax(0,1fr)]"
@@ -65,38 +100,19 @@ export function InboxPage({ search, onSearch, head }: InboxPageProps) {
         <InboxListHead total={threads.data?.total} head={head} onOpen={(next) => onSearch({ ...listSearch, phone: next })} />
         <CallsTabs calls={callsLog} onPick={(calls) => filter({ calls: calls || undefined })} />
         {callsLog && <CallsLog />}
-        {!callsLog && lists && <ChatListsBar active={list} onPick={(next) => filter({ list: next })} />}
-        {!callsLog && (
-          <QueryState query={threads} rows={6}>
-            {(data) => (
-              <>
-                <ThreadList
-                  search={shown}
-                  threads={data.items}
-                  onFilter={filter}
-                  total={threads.isPlaceholderData ? undefined : data.total}
-                />
-                {pagesChats && (
-                  <Pager
-                    page={shown.page}
-                    total={data.total}
-                    pageSize={data.pageSize}
-                    onPage={(page) => onSearch({ ...shown, page })}
-                  />
-                )}
-              </>
-            )}
-          </QueryState>
-        )}
+        {!callsLog && (crmList ? <CrmInboxList search={shown} today={today} /> : today)}
       </div>
       {phone ? (
-        <ThreadPane key={phone} phone={phone} listSearch={listSearch} />
+        <CrmLogNotes key={phone} phone={phone}>
+          <ThreadPane phone={phone} listSearch={listSearch} />
+        </CrmLogNotes>
       ) : (
         <EmptyState title={t.inbox.pickThread} className="self-start max-shell:hidden">
           {t.inbox.pickThreadHint}
         </EmptyState>
       )}
     </div>
+    </CrmInboxScope>
     </ChatAnchorContext>
   );
 }

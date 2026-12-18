@@ -11127,6 +11127,49 @@
       },
       "density": {
         "compact": "عرض مضغوط"
+      },
+      "screen": {
+        "listLabel": "قائمة المحادثات",
+        "loadMore": "عرض المزيد",
+        "unread": "{count} رسائل غير مقروءة",
+        "teamAll": "كل الفريق",
+        "online": "متصل الآن",
+        "away": "غير متصل الآن",
+        "personFilter": "تصفية حسب الشخص",
+        "channels": "القنوات",
+        "unassign": "بلا إسناد",
+        "claimTaken": "استلم {name} المحادثة قبلك",
+        "claimTakenSomeone": "استلم زميل المحادثة قبلك",
+        "statusRefused": "لا يمكن تغيير حالة المحادثة الآن",
+        "writeFailed": "تعذّر الحفظ. حاول مرة أخرى.",
+        "snoozedUntil": "مؤجلة حتى {time}",
+        "snoozeFor": "تأجيل لمدة",
+        "snoozePick": "اختر المدة",
+        "snooze": {
+          "hour": "ساعة",
+          "threeHours": "3 ساعات",
+          "day": "يوم",
+          "week": "أسبوع"
+        },
+        "roles": {
+          "admin": "المدير",
+          "sales": "المبيعات",
+          "teacher": "المعلم"
+        },
+        "previewBanner": "معاينة كما يراها {role}: للعرض فقط، ولا يُحفظ أي تغيير.",
+        "composerModes": "نوع الكتابة",
+        "noteFrom": "ملاحظة داخلية من {name}",
+        "mention": "الإشارة إلى زميل",
+        "contactTitle": "بيانات جهة الاتصال",
+        "linkedChannels": "القنوات المرتبطة",
+        "hiddenNumber": "الرقم مخفي للمعلمين",
+        "leadOwner": "مسؤول العميل: {name}",
+        "notesTitle": "الملاحظات",
+        "lessonsTitle": "الحلقات",
+        "noNotes": "لا توجد ملاحظات بعد.",
+        "noLessons": "لا توجد حلقات قادمة.",
+        "availOn": "متاحة",
+        "availOff": "غير متاحة"
       }
     }
   },

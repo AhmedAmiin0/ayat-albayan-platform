@@ -11,6 +11,7 @@ import { supabase } from '@ab/web-kit';
 import { patchLiveCaches } from '@/features/messaging/inbox/api/live-patch';
 import { rereadChat, rereadList } from '@/features/messaging/inbox/api/reread';
 import { threadKeys } from '@/features/messaging/inbox/api/keys';
+import { refreshCrm } from '@/features/messaging/inbox/threads/crm';
 
 /**
  * The inbox's realtime nudge on the web (docs/12 §15), shared logic in @ab/client-core: the private
@@ -68,6 +69,8 @@ export function useInboxRealtime(enabled: boolean): void {
         // docs/44 K1: the event's ticks into the caches at once (a visual patch); the re-reads
         // above still run and land as the server sent them.
         rows: (phone, rows) => patchLiveCaches(client, phone, rows),
+        // The gated inbox's writes on the same channel: their keys go stale (no polling).
+        crm: (payload) => void refreshCrm(client, payload),
       });
     const session = createLiveSession(open, inboxLive.resync);
     const shown = () =>

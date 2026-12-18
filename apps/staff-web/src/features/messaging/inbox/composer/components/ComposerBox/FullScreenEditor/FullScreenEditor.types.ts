@@ -7,6 +7,6 @@ export interface FullScreenEditorProps {
   field: Pick<GrowingFieldProps, Shared> & { value: string };
   /** The reply form its send button submits. */
   formId: string;
-  send: { disabled: boolean; busy: boolean };
+  send: { disabled: boolean; busy: boolean; label?: string | undefined };
   onClose: () => void;
 }

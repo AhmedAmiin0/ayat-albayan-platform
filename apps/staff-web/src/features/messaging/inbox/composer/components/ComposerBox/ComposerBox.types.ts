@@ -4,6 +4,8 @@ import type { ReactNode, RefObject } from 'react';
 export interface ComposerSend {
   disabled: boolean;
   busy: boolean;
+  /** The send button's name; the send word unless the composer saves instead (an internal note). */
+  label?: string;
 }
 
 export interface ComposerBoxProps {

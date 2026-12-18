@@ -1272,9 +1272,6 @@
     "complexity": {
       "count": 1
     },
-    "no-nested-ternary": {
-      "count": 2
-    },
     "stylistic/max-len": {
       "count": 5
     }
@@ -1603,7 +1600,7 @@
       "count": 1
     },
     "stylistic/max-len": {
-      "count": 2
+      "count": 1
     }
   },
   "src/features/messaging/inbox/threads/list/NewChatForm.tsx": {
@@ -1662,9 +1659,6 @@
     },
     "ab/module-boundaries": {
       "count": 2
-    },
-    "ab/no-restricted-syntax": {
-      "count": 1
     }
   },
   "src/features/messaging/inbox/threads/pane/ThreadPane/tests/focus.test.tsx": {

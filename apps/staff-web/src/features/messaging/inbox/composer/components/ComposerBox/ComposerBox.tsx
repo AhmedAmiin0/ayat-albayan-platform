@@ -29,7 +29,7 @@ export function ComposerBox(props: ComposerBoxProps) {
         </IconButton>
         <IconButton
           type="submit"
-          label={t.inbox.composer.send}
+          label={props.send.label ?? t.inbox.composer.send}
           disabled={props.send.disabled}
           aria-busy={props.send.busy || undefined}
           className={SEND_CLASS}

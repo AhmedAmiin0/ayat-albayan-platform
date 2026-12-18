@@ -11122,6 +11122,49 @@
       },
       "density": {
         "compact": "Compact view"
+      },
+      "screen": {
+        "listLabel": "Conversations",
+        "loadMore": "Show more",
+        "unread": "{count} unread messages",
+        "teamAll": "Whole team",
+        "online": "Online now",
+        "away": "Offline now",
+        "personFilter": "Filter by person",
+        "channels": "Channels",
+        "unassign": "Unassigned",
+        "claimTaken": "{name} took this conversation first",
+        "claimTakenSomeone": "A colleague took this conversation first",
+        "statusRefused": "The conversation's status cannot change now",
+        "writeFailed": "Could not save. Try again.",
+        "snoozedUntil": "Snoozed until {time}",
+        "snoozeFor": "Snooze for",
+        "snoozePick": "Pick a duration",
+        "snooze": {
+          "hour": "1 hour",
+          "threeHours": "3 hours",
+          "day": "1 day",
+          "week": "1 week"
+        },
+        "roles": {
+          "admin": "Admin",
+          "sales": "Sales",
+          "teacher": "Teacher"
+        },
+        "previewBanner": "Previewing as {role} sees it: view only, nothing is saved.",
+        "composerModes": "Writing mode",
+        "noteFrom": "Internal note from {name}",
+        "mention": "Mention a colleague",
+        "contactTitle": "Contact details",
+        "linkedChannels": "Linked channels",
+        "hiddenNumber": "The number is hidden from teachers",
+        "leadOwner": "Lead owner: {name}",
+        "notesTitle": "Notes",
+        "lessonsTitle": "Lessons",
+        "noNotes": "No notes yet.",
+        "noLessons": "No upcoming lessons.",
+        "availOn": "Available",
+        "availOff": "Away"
       }
     }
   },

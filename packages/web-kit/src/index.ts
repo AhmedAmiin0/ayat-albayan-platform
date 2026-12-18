@@ -76,6 +76,7 @@ export * from './components/ui/form/Select/Select';
 export * from './components/ui/form/TimeZoneSelect';
 export * from './components/ui/layout/ButtonRow';
 export * from './components/ui/layout/HeadActions';
+export * from './components/ui/layout/lazy-row';
 export * from './components/ui/layout/Page/Page';
 export * from './components/ui/layout/Pager/Pager';
 export * from './components/ui/layout/rail';

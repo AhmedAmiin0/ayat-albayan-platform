@@ -34,4 +34,10 @@ describe('ComposerBox layout', () => {
     expect(send.className).toContain('bg-primary');
     expect(send.hasAttribute('disabled')).toBe(true);
   });
+
+  it('a composer may name its send (the note tab saves, it does not send)', () => {
+    render(<Harness start="x" sendLabel={t.crm.inbox.notes.save} />);
+    expect(screen.getByRole('button', { name: t.crm.inbox.notes.save })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: C.send })).toBeNull();
+  });
 });

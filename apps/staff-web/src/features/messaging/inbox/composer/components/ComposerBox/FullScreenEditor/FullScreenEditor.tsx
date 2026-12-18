@@ -19,7 +19,7 @@ export function FullScreenEditor({ field, formId, send, onClose }: FullScreenEdi
             {t.crm.inbox.composer.collapse}
           </Button>
           <Button type="submit" form={formId} disabled={send.disabled} aria-busy={send.busy}>
-            {t.inbox.composer.send}
+            {send.label ?? t.inbox.composer.send}
           </Button>
         </>
       }

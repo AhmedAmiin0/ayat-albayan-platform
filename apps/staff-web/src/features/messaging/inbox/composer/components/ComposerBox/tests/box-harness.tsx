@@ -8,7 +8,13 @@ export const LABEL = t.inbox.composer.messageLabel;
 export const onSubmit = vi.fn();
 
 /** A reply form around the box, its text in state as TextComposer keeps it in the draft store. */
-export function Harness({ start = '', busy = false }: { start?: string; busy?: boolean }) {
+interface HarnessProps {
+  start?: string;
+  busy?: boolean;
+  sendLabel?: string;
+}
+
+export function Harness({ start = '', busy = false, sendLabel }: HarnessProps) {
   const [text, setText] = useState(start);
   const ref = useRef<HTMLTextAreaElement>(null);
   return (
@@ -24,7 +30,7 @@ export function Harness({ start = '', busy = false }: { start?: string; busy?: b
         fieldRef={ref}
         onText={setText}
         tools={<IconButton label={t.inbox.composer.attach}>+</IconButton>}
-        send={{ disabled: !text.trim(), busy }}
+        send={{ disabled: !text.trim(), busy, ...(sendLabel ? { label: sendLabel } : {}) }}
         formId="reply-form"
         invalid={false}
       />
