@@ -1,4 +1,4 @@
-import { Icon, IconButton, cn, t } from '@ab/web-kit';
+import { Icon, IconButton, cn } from '@ab/web-kit';
 import type { SelectMarkProps } from './SelectMark.types';
 import { useSelectMark } from './use-select-mark';
 
@@ -7,7 +7,7 @@ export function SelectMark(props: SelectMarkProps) {
   const mark = useSelectMark(props);
   return (
     <IconButton
-      label={t.inbox.multi.pick}
+      label={mark.label}
       aria-pressed={mark.picked}
       onClick={mark.toggle}
       className={cn(

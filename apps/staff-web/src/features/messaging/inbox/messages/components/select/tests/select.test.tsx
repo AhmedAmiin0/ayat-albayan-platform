@@ -1,8 +1,9 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { counted } from '@ab/core';
 import { t } from '@ab/web-kit';
 import { mockCall } from '@ab/testing/mock-call';
-import { bar, marks, renderChat, startSelecting } from './select-harness';
+import { bar, FIRST, marks, renderChat, SECOND, startSelecting } from './select-harness';
 
 const mockApi = mockCall();
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
@@ -11,7 +12,7 @@ vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
 }));
 
 const writeText = vi.fn();
-const count = (n: number) => t.inbox.multi.count.replace('{count}', String(n));
+const count = (n: number) => counted(t.inbox.select.count, n);
 
 beforeEach(() => {
   writeText.mockReset().mockResolvedValue(undefined);
@@ -38,11 +39,21 @@ describe('«تحديد عدة رسائل»', () => {
     expect(screen.queryByRole('button', { name: t.inbox.reply.menu })).toBeNull();
   });
 
+  it('each mark is named by its message, so a screen reader knows which one it picks', () => {
+    renderChat();
+    startSelecting();
+    expect(marks().map((b) => b.getAttribute('aria-label'))).toEqual([
+      `${t.inbox.select.check}: ${FIRST.body ?? ''}`,
+      `${t.inbox.select.check}: ${SECOND.body ?? ''}`,
+    ]);
+  });
+
   it('a tap on a mark picks or drops that message', () => {
     renderChat();
     startSelecting();
     fireEvent.click(marks()[1] as HTMLElement);
     expect(bar().getByText(count(2))).toBeTruthy();
+    expect(count(2)).toBe(t.inbox.select.count.two);
     fireEvent.click(marks()[0] as HTMLElement);
     expect(bar().getByText(count(1))).toBeTruthy();
   });

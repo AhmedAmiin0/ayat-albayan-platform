@@ -27,7 +27,9 @@ const CHATS = Array.from({ length: 7 }, (_, i) =>
   thread({ phone_e164: phoneOf(i), display_name: `محادثة ${String(i)}`, session_open: i !== 1 }),
 );
 const chat = (dialog: HTMLElement, i: number) =>
-  within(dialog).getByRole<HTMLInputElement>('checkbox', { name: new RegExp(`محادثة ${String(i)}`) });
+  within(dialog).getByRole<HTMLInputElement>('checkbox', {
+    name: new RegExp(`محادثة ${String(i)}`),
+  });
 
 async function openForward() {
   routeFetch(apiFetch, [['/threads?', { items: CHATS, total: 7, page: 1, pageSize: 30 }]]);
@@ -35,7 +37,7 @@ async function openForward() {
   startSelecting();
   fireEvent.click(marks()[1] as HTMLElement);
   fireEvent.click(bar().getByRole('button', { name: t.inbox.forward.action }));
-  const dialog = await screen.findByRole('dialog', { name: t.inbox.multi.forwardTitle });
+  const dialog = await screen.findByRole('dialog', { name: t.inbox.forward.titleMany.two });
   await within(dialog).findByText('محادثة 0');
   return dialog;
 }

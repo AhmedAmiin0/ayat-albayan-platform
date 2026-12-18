@@ -1,3 +1,4 @@
+import { counted } from '@ab/core';
 import { canForward, copyMessages, type ForwardResponse } from '@ab/shared';
 import { useState } from 'react';
 import { t, useClock, useViewerTz } from '@ab/web-kit';
@@ -20,10 +21,13 @@ export function useSelectionBar() {
   const picked = [...selection.picked.values()];
   const forwardable = picked.filter(canForward);
   const copy = () => {
-    const text = copyMessages(picked.map((m) => copyOf(m, chat)), {
-      clock,
-      mediaLabel: t.inbox.media.other,
-    });
+    const text = copyMessages(
+      picked.map((m) => copyOf(m, chat)),
+      {
+        clock,
+        mediaLabel: t.inbox.media.other,
+      },
+    );
     void copyText(text).then((ok) => {
       const tone = ok ? 'info' : 'error';
       selection.finish({ text: COPIED[tone], tone });
@@ -37,7 +41,7 @@ export function useSelectionBar() {
   return {
     on: selection.on,
     phone: chat.phone,
-    count: t.inbox.multi.count.replace('{count}', String(picked.length)),
+    count: counted(t.inbox.select.count, picked.length),
     empty: picked.length === 0,
     forwardable,
     forwarding,

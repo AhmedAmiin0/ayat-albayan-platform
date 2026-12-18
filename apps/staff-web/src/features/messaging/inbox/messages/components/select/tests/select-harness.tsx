@@ -52,4 +52,6 @@ export function startSelecting() {
 
 export const bar = () => within(screen.getByRole('toolbar', { name: t.inbox.multi.bar }));
 
-export const marks = () => screen.getAllByRole('button', { name: t.inbox.multi.pick });
+const MARK = new RegExp(`^${t.inbox.select.check}: `);
+
+export const marks = () => screen.getAllByRole('button', { name: MARK });

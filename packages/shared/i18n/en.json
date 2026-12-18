@@ -4008,10 +4008,7 @@
     },
     "searchPlaceholderTeacher": "Search by name or message text",
     "multi": {
-      "pick": "Select message",
-      "count": "Selected: {count}",
-      "bar": "Selected messages",
-      "forwardTitle": "Forward the selected messages"
+      "bar": "Selected messages"
     },
     "select": {
       "check": "Select message",

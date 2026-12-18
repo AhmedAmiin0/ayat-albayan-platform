@@ -68,7 +68,7 @@ describe('internal notes in the log are never selectable', () => {
     expect(within(note).queryByRole('button')).toBeNull();
     startSelecting();
     expect(marks()).toHaveLength(2);
-    expect(within(note).queryByRole('button', { name: t.inbox.multi.pick })).toBeNull();
+    expect(within(note).queryByRole('button')).toBeNull();
     fireEvent.click(marks()[1] as HTMLElement);
     fireEvent.click(bar().getByRole('button', { name: t.inbox.copy.action }));
     await waitFor(() => expect(writeText).toHaveBeenCalledTimes(1));
