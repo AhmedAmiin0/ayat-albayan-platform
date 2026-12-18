@@ -2,13 +2,13 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { migrationPath } from '@/common/db/repo-paths.test-util';
 
-// Migration 20261223000100 (docs/77-crm-inbox-plan Task 2) read as text; the rows and the policies
+// Migration 20261224000100 (docs/77-crm-inbox-plan Task 2) read as text; the rows and the policies
 // run on a real database in e2e/tests/messaging/crm-inbox*.sql.spec.ts.
-const raw = readFileSync(migrationPath('20261223000100_inbox_tables.sql'), 'utf8');
+const raw = readFileSync(migrationPath('20261224000100_inbox_tables.sql'), 'utf8');
 const sql = raw.replace(/--.*$/gm, '');
 const flat = sql.replace(/\s+/g, ' ');
 
-describe('migration 20261223000100: inbox tables and columns (expand only)', () => {
+describe('migration 20261224000100: inbox tables and columns (expand only)', () => {
   it('has a lock timeout and a manual rollback, and drops or deletes nothing', () => {
     expect(sql).toContain("set local lock_timeout = '5s';");
     expect(raw).toContain('MANUAL ROLLBACK');

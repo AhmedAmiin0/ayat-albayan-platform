@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { migrationPath } from '@/common/db/repo-paths.test-util';
 
-// Migration 20261223000140 read as text; CI's e2e job applies it to a real stack.
-const raw = readFileSync(migrationPath('20261223000140_inbox_writes.sql'), 'utf8');
+// Migration 20261224000140 read as text; CI's e2e job applies it to a real stack.
+const raw = readFileSync(migrationPath('20261224000140_inbox_writes.sql'), 'utf8');
 const sql = raw.replace(/--.*$/gm, '');
 const flat = sql.replace(/\s+/g, ' ');
 
@@ -19,7 +19,7 @@ const FUNCTIONS = [
   'crm_inbox_claim_many(jsonb)',
 ];
 
-describe('migration 20261223000140: the inbox writes and their events', () => {
+describe('migration 20261224000140: the inbox writes and their events', () => {
   it('has a lock timeout and a manual rollback', () => {
     expect(sql).toContain("set local lock_timeout = '5s';");
     expect(raw).toContain('MANUAL ROLLBACK');

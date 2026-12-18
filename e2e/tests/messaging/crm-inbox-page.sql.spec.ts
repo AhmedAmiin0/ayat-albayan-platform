@@ -12,7 +12,7 @@ import {
   inboxWorld,
 } from '../../support/messaging/crm-inbox/world';
 
-// docs/77-crm-inbox-plan read path (migration 20261223000130): the admin and sales see every
+// docs/77-crm-inbox-plan read path (migration 20261224000130): the admin and sales see every
 // WhatsApp chat as today, plus their tabs; keys come from role_permissions, never from the
 // caller. Rolled back; database only.
 
@@ -20,7 +20,7 @@ const ALL = [LEAD, PUPIL, OTHER, ASSIGNED];
 const seen = (tx: Parameters<typeof phonesSeen>[0], q: Omit<PageQuery, 'hide'>) =>
   phonesSeen(tx, { query: { ...q, hide: [OWN] }, phones: PHONES });
 
-test.describe('crm_inbox_page: admin and sales (20261223000130)', () => {
+test.describe('crm_inbox_page: admin and sales (20261224000130)', () => {
   test.beforeEach(() =>
     test.skip(test.info().project.name !== 'desktop', 'database only: one run'),
   );

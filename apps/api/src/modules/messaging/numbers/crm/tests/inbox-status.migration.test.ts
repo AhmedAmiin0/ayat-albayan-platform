@@ -2,9 +2,9 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { migrationPath } from '@/common/db/repo-paths.test-util';
 
-// Migration 20261223000110 read as text; the trigger, the claim race and the wake run on a real
+// Migration 20261224000110 read as text; the trigger, the claim race and the wake run on a real
 // database in e2e/tests/messaging/crm-inbox-status.sql.spec.ts.
-const raw = readFileSync(migrationPath('20261223000110_inbox_status.sql'), 'utf8');
+const raw = readFileSync(migrationPath('20261224000110_inbox_status.sql'), 'utf8');
 const sql = raw.replace(/--.*$/gm, '');
 
 const FUNCTIONS = [
@@ -13,7 +13,7 @@ const FUNCTIONS = [
   'crm_inbox_wake(timestamptz)',
 ];
 
-describe('migration 20261223000110: the status trigger, claim and wake', () => {
+describe('migration 20261224000110: the status trigger, claim and wake', () => {
   it('has a lock timeout and a manual rollback', () => {
     expect(sql).toContain("set local lock_timeout = '5s';");
     expect(raw).toContain('MANUAL ROLLBACK');

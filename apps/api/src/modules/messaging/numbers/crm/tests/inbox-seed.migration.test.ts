@@ -2,12 +2,12 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { migrationPath } from '@/common/db/repo-paths.test-util';
 
-// Migration 20261223000120 read as text; run twice on a real database in
+// Migration 20261224000120 read as text; run twice on a real database in
 // e2e/tests/messaging/crm-inbox-seed.sql.spec.ts.
-const raw = readFileSync(migrationPath('20261223000120_inbox_seed.sql'), 'utf8');
+const raw = readFileSync(migrationPath('20261224000120_inbox_seed.sql'), 'utf8');
 const sql = raw.replace(/--.*$/gm, '');
 
-describe('migration 20261223000120: the first switch-on state', () => {
+describe('migration 20261224000120: the first switch-on state', () => {
   it('has a lock timeout and a manual rollback, and deletes nothing', () => {
     expect(sql).toContain("set local lock_timeout = '5s';");
     expect(raw).toContain('MANUAL ROLLBACK');

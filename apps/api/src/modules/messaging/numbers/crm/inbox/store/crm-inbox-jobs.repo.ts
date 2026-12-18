@@ -6,7 +6,7 @@ import type { CrmClaimPair, CrmTurnRow } from './store.types';
 /** The auto-assign batch: unassigned open or pending chats (conversations_status_assignee_idx). */
 const BATCH = 50;
 
-/** The two inbox jobs' reads and writes (migration 20261223000140). */
+/** The two inbox jobs' reads and writes (migration 20261224000140). */
 @Injectable()
 export class CrmInboxJobsRepo {
   constructor(@Inject(DB) private readonly db: Db) {}

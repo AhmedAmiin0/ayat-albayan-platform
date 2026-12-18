@@ -4,14 +4,14 @@ import { USERS } from '../../support/core/users';
 import { staffUser } from '../../support/messaging/crm';
 import { conversationOf, message, reaction } from '../../support/messaging/crm-inbox/rows';
 
-// docs/77-crm-inbox-plan (migration 20261223000110): a family message moves the chat to pending
+// docs/77-crm-inbox-plan (migration 20261224000110): a family message moves the chat to pending
 // from any status; our reply moves pending to open; one of two claims wins; the wake job reopens
 // only due snoozes. Rolled back; database only, nothing is sent.
 
 const PHONE = '+966500007801';
 const SECOND = '+966500007802';
 
-test.describe('crm inbox status (20261223000110)', () => {
+test.describe('crm inbox status (20261224000110)', () => {
   test.beforeEach(() =>
     test.skip(test.info().project.name !== 'desktop', 'database only: one run'),
   );

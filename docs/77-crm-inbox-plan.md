@@ -14,7 +14,7 @@ density and a new composer whose text box grows without an inner scrollbar.
 **Architecture:** phase 1 keeps one `conversations` row per WhatsApp phone, filled by the trigger
 path that keeps `thread_summaries`. Phase 2 adds `conversation_notes`, `conversation_reads`, an
 `assigned_at` on `conversations`, `profiles.inbox_available`, `profile_presence.viewing_id` and an
-`inbox_mention` bell kind (migrations `20261223000100`–`199`). A trigger on `messages` moves the
+`inbox_mention` bell kind (migrations `20261224000100`–`199`). A trigger on `messages` moves the
 status (inbound → pending, our reply → open) through the same rules as the pure state machine in
 `@ab/shared`. One security-definer RPC, `crm_inbox_page(…)`, answers the gated list: it joins
 `v_threads` to `conversations` on `channel = 'whatsapp' and external_id = phone_e164` and to
@@ -72,7 +72,7 @@ specs, Stryker.
   assignment, notes, reads, presence, the channel filter, «معاينة كـ», the contact panel's new
   parts. **B** (everyone): copy, multi-select, the reply-window hint, compact density, the
   composer. A never changes a route or screen that exists today.
-- Expand only: no drop, rename or delete. Migrations `20261223000100`–`199` (free on every open
+- Expand only: no drop, rename or delete. Migrations `20261224000100`–`199` (free on every open
   branch), each with `lock_timeout`, a MANUAL ROLLBACK header and safe to run twice.
 - A note is never sent, forwarded or copied by multi-select. A teacher never sees a number, handle,
   deal or money. «معاينة كـ» writes nothing (no send, read mark or claim).
@@ -96,7 +96,7 @@ specs, Stryker.
 
 ### Task 2: DB (expand only)
 
-**Files:** `packages/db/supabase/migrations/20261223000100_inbox_tables.sql` (tables, columns,
+**Files:** `packages/db/supabase/migrations/20261224000100_inbox_tables.sql` (tables, columns,
 kind, RLS, indexes), `…110_inbox_status.sql` (status trigger on `messages`, `crm_inbox_claim`),
 `…120_inbox_seed.sql`, `…130_inbox_page.sql` (`crm_inbox_page`, `crm_inbox_team`);
 `packages/db/src/types.ts`; text tests in `apps/api/src/modules/messaging/numbers/crm/tests/`;

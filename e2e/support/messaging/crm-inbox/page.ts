@@ -1,6 +1,6 @@
 import type { Tx } from '../../core/rls';
 
-// crm_inbox_page (migration 20261223000130) called as the API does, with the service role's
+// crm_inbox_page (migration 20261224000130) called as the API does, with the service role's
 // rights (the spec's owner connection).
 
 export interface PageQuery {

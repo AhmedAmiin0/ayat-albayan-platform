@@ -1,7 +1,7 @@
 -- The CRM inbox writes (docs/77-crm-inbox-plan Task 4). Each write and its domain event commit in
 -- one transaction (enqueue_domain_event), so an event exists iff the change did:
 --   * crm_inbox_seers(conversation, profiles, as_role): which of these people may see the chat, by
---     the rules of crm_inbox_page (migration 20261223000130); the API checks every read and
+--     the rules of crm_inbox_page (migration 20261224000130); the API checks every read and
 --     write by id.
 --   * crm_inbox_tell(kind, payload, id): the outbox row, and a broadcast of {kind, payload} (ids
 --     only) on the staff inbox topic, so open screens refresh. No Realtime schema (CI): no send.
