@@ -59,4 +59,13 @@ export const CLASSROOM_SETTINGS = {
     type: 'bool', default: false, public: true,
     labelKey: 'settings.classroomMushafEnabled', hintKey: 'settings.hints.classroomMushafEnabled',
   },
+  /**
+   * ON: a teacher may play a video by link for the whole room (docs/78 Part 2); OFF hides the
+   * video entry everywhere. Off until a staged lesson passes.
+   */
+  classroom_video_enabled: {
+    module: 'classroom', group: 'classroom', confirm: 'simple', reachesFamilies: true,
+    type: 'bool', default: false, public: true,
+    labelKey: 'settings.classroomVideoEnabled', hintKey: 'settings.hints.classroomVideoEnabled',
+  },
 } as const satisfies Record<string, SettingDef>;
