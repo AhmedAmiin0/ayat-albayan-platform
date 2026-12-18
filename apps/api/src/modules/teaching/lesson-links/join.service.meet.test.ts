@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { TeacherJoin } from './join.service';
 import { joinExpiry, signTeacherJoin, signTeacherMeet } from './join-token';
 import type { JoinLesson } from './join-target';
@@ -22,6 +22,7 @@ const row = (over: Partial<JoinLesson> = {}): JoinLesson => ({
 });
 
 function setup(lesson: JoinLesson | null) {
+  vi.stubEnv('WEB_ORIGIN', 'https://app.example');
   const repo = { joinLesson: vi.fn(async () => lesson) };
   const settings = { read: vi.fn(async () => ({ meeting_link_auto: false })) };
   const join = new TeacherJoin(
@@ -34,10 +35,18 @@ function setup(lesson: JoinLesson | null) {
 }
 
 describe('TeacherJoin.meet (GET /meet/:token)', () => {
-  it('a valid token: the lesson’s stored link, read now', async () => {
-    const { join, repo } = setup(row());
+  afterEach(() => vi.unstubAllEnvs());
+
+  it('a valid token, a static lesson: its stored link, read now', async () => {
+    const { join, repo } = setup(row({ meeting_mode: 'static' }));
     expect(await join.meet(signTeacherMeet(SECRET, pair), NOW)).toBe(MEET);
     expect(repo.joinLesson).toHaveBeenCalledWith(LESSON);
+  });
+
+  it('a platform lesson: our classroom, never its stored Meet link', async () => {
+    const { join } = setup(row());
+    const room = `https://app.example/classroom/${LESSON}`;
+    expect(await join.meet(signTeacherMeet(SECRET, pair), NOW)).toBe(room);
   });
 
   it('an expired token is refused before any read', async () => {
@@ -56,8 +65,9 @@ describe('TeacherJoin.meet (GET /meet/:token)', () => {
     expect(await setup(lesson).join.meet(signTeacherMeet(SECRET, pair), NOW)).toBeNull();
   });
 
-  it('refused when the lesson has no stored link', async () => {
+  it('refused when a static lesson has no stored link', async () => {
     const token = signTeacherMeet(SECRET, pair);
-    expect(await setup(row({ meeting_link: null })).join.meet(token, NOW)).toBeNull();
+    const none = row({ meeting_mode: 'static', meeting_link: null });
+    expect(await setup(none).join.meet(token, NOW)).toBeNull();
   });
 });

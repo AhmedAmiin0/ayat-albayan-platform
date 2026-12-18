@@ -63,13 +63,16 @@ interface RoomContext {
 
 type RoomLesson = Pick<JoinLesson, 'id' | 'meeting_link' | 'meeting_mode'>;
 
+/** Its teacher's mode, else the academy default `auto`, holds it in our classroom. */
+const onPlatform = (lesson: RoomLesson, auto: boolean): boolean =>
+  usesPlatform(meetingModeOf(lesson.meeting_mode), auto);
+
 /**
- * Where a lesson is held: our classroom when its teacher's mode (else the academy default `auto`)
- * holds it on the platform, else its stored link, else our classroom.
+ * Where a lesson is held: our classroom when it is on the platform, else its stored link, else our
+ * classroom.
  */
 export function heldIn(lesson: RoomLesson, auto: boolean): TeacherJoinTarget {
-  const platform = usesPlatform(meetingModeOf(lesson.meeting_mode), auto);
-  const url = platform ? null : storedLink(lesson.meeting_link);
+  const url = onPlatform(lesson, auto) ? null : storedLink(lesson.meeting_link);
   return url
     ? { where: 'external', lesson_id: lesson.id, url }
     : { where: 'classroom', lesson_id: lesson.id, url: null };
@@ -100,14 +103,14 @@ export function joinTarget(lesson: JoinLesson | null, ctx: JoinContext): string 
 }
 
 /**
- * GET /meet/:token's answer: only the lesson's stored link as read now (never another host, never
- * our classroom); null when there is none or the lesson is not open to the token's teacher.
+ * GET /meet/:token's answer, as read now: a static lesson's stored link only (never another host);
+ * a platform lesson's classroom (joinTarget), never Meet, even if a v4 message from before its
+ * teacher moved to the platform still carries the token. null when the lesson is not open to the
+ * token's teacher, or a static one has no usable link.
  */
-export function meetTarget(
-  lesson: JoinLesson | null,
-  ctx: Pick<JoinContext, 'teacherId' | 'now'>,
-): string | null {
-  return lesson && stillOpen(lesson, ctx) ? storedLink(lesson.meeting_link) : null;
+export function meetTarget(lesson: JoinLesson | null, ctx: JoinContext): string | null {
+  if (!lesson || !stillOpen(lesson, ctx)) return null;
+  return onPlatform(lesson, ctx.auto) ? joinTarget(lesson, ctx) : storedLink(lesson.meeting_link);
 }
 
 /** The staff app's answer (teacherJoinRoutes.target): heldIn, refused as joinTarget refuses. */
