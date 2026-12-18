@@ -20,9 +20,12 @@
     },
     "android": {
       "package": "com.ayatalbayan.admin",
+      "permissions": [
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION"
+      ],
       "blockedPermissions": [
         "android.permission.SYSTEM_ALERT_WINDOW",
-        "android.permission.FOREGROUND_SERVICE",
         "android.permission.READ_MEDIA_IMAGES"
       ],
       "intentFilters": [
