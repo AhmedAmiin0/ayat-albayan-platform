@@ -14,7 +14,7 @@ import { MentionSheet } from './MentionSheet';
 import type { NoteComposerProps } from './NoteComposer.types';
 import { useNoteComposer } from './use-note-composer';
 
-/** «ملاحظة داخلية»: for the team only, with @ mentions; never sent to the contact. */
+/** An internal note: for the team only, with @ mentions; never sent to the contact. */
 export function NoteComposer(props: NoteComposerProps) {
   const { color } = useTheme();
   const note = useNoteComposer(props);

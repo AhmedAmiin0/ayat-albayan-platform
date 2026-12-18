@@ -25,7 +25,7 @@ const VIEWS: FilterPill<string>[] = [
 const mineIn = (team: CrmInboxTeam | undefined, me: string | null): boolean =>
   team?.people.find((p) => p.id === me)?.available ?? true;
 
-/** «متاحة لاستلام محادثات جديدة»: for who claims or assigns, never in a preview. */
+/** The availability switch: for who claims or assigns, never in a preview. */
 function useAvailability(viewer: CrmViewer, preview: boolean) {
   const client = useQueryClient();
   const allowed = !preview && (viewer.can('inbox.claim') || viewer.can('inbox.assign'));
@@ -43,7 +43,7 @@ function useAvailability(viewer: CrmViewer, preview: boolean) {
   return allowed ? { value, busy: save.isPending, change } : null;
 }
 
-/** «معاينة كـ» and the availability switch: each only for who holds its keys. */
+/** The preview choice and the availability switch: each only for who holds its keys. */
 export function useCrmListMenu() {
   const viewer = useCrmViewer();
   const preview = useCrmPreview();

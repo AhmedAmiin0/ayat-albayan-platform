@@ -3,7 +3,7 @@ import { FilterPills, Sheet, space, t } from '@ab/mobile-kit';
 import type { AssignSheetProps } from './AssignSheet.types';
 import { useAssignSheet } from './use-assign-sheet';
 
-/** «من يتولى المحادثة»: assign, reassign or hand back; never the lead's owner. */
+/** The owner picker: assign, reassign or hand back; never the lead's owner. */
 export function AssignSheet(props: AssignSheetProps) {
   const sheet = useAssignSheet(props);
   return (

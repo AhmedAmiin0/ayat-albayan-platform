@@ -9,7 +9,7 @@ const S = t.crm.inbox.screen;
 const ALL = 'all';
 const NONE = 'none';
 
-/** «كل الفريق», each person (open chats, a filled dot while online), then the unassigned. */
+/** The whole team, each person (open chats, a filled dot while online), then the unassigned. */
 function pillsOf(team: CrmInboxTeam | undefined): FilterPill<string>[] {
   const people = (team?.people ?? []).map((p): FilterPill<string> => ({
     value: p.id,
@@ -27,7 +27,7 @@ function pillsOf(team: CrmInboxTeam | undefined): FilterPill<string>[] {
   return [{ value: ALL, label: S.teamAll }, ...people, none];
 }
 
-/** «الفريق الآن», then «أقدم رسالة بلا رد: N د» while a message waits (server clock). */
+/** The strip's title, then the oldest unanswered wait in minutes (server clock). */
 const headingOf = (team: CrmInboxTeam | undefined): string => {
   const minutes = team ? oldestMinutes(team) : null;
   const title = t.crm.inbox.team.title;

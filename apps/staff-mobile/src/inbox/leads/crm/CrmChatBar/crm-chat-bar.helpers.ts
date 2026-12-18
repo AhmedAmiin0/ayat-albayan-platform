@@ -7,7 +7,7 @@ import { assignedText, statusChip } from '@/inbox/leads/crm/crm-words';
 const S = t.crm.inbox.screen;
 const ACTIVE: ReadonlySet<ConversationStatus> = new Set(['open', 'pending']);
 
-/** «{name} يشاهد هذه المحادثة الآن» for everyone else who has it open. */
+/** Who else is viewing the chat now: everyone else who has it open. */
 function viewingLine(viewers: readonly CrmInboxPerson[], me: string | null): string | null {
   const others = viewers.filter((v) => v.id !== me).map((v) => v.name);
   return others.length === 0

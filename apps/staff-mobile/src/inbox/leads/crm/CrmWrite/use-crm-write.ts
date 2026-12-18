@@ -4,7 +4,7 @@ import type { CrmChat } from '@/inbox/leads/crm/crm.types';
 import { useCrmChat } from '@/inbox/leads/crm/use-crm-chat';
 import type { CrmWriteProps, WriteMode } from './CrmWrite.types';
 
-/** «رد» and «ملاحظة داخلية» over the box. */
+/** The reply and internal-note tabs over the box. */
 function writeTabs(mode: WriteMode, setMode: (next: WriteMode) => void): ComposerTab[] {
   const tab = (key: WriteMode, label: string): ComposerTab => ({
     key,
@@ -23,7 +23,7 @@ function writeRights(chat: CrmChat) {
 }
 
 /**
- * A chat opened from the gated list: a «ملاحظة داخلية» tab beside the reply for who holds
+ * A chat opened from the gated list: an internal-note tab beside the reply for who holds
  * inbox.notes; a preview writes nothing at all. Any other chat keeps today's composer untouched.
  */
 export function useCrmWrite({ thread }: Pick<CrmWriteProps, 'thread'>) {

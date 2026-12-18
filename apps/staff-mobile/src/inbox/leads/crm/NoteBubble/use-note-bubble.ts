@@ -5,7 +5,7 @@ import type { NoteBubbleProps } from './NoteBubble.types';
 
 const N = t.crm.inbox.notes;
 
-/** «ملاحظة داخلية · لا يراها العميل», then who wrote it and when, in the viewer's zone. */
+/** The internal-note label and hint, then who wrote it and when, in the viewer's zone. */
 export function useNoteBubble({ note }: NoteBubbleProps) {
   const cycle = useClockCycle();
   const tz = useViewerTz();

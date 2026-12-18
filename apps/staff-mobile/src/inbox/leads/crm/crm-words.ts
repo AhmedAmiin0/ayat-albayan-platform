@@ -47,7 +47,7 @@ export const statusChip = (status: ConversationStatus) => ({
   label: t.crm.inbox.status[status],
 });
 
-/** Only WhatsApp is connected in this phase; the other channels show locked, «غير متصل». */
+/** Only WhatsApp is connected in this phase; the other channels show locked as not connected. */
 const LOCKED: ReadonlySet<ChannelChoice> = new Set(['instagram', 'messenger']);
 
 const channelPill = (value: ChannelChoice): FilterPill<ChannelChoice> =>
@@ -57,7 +57,7 @@ const channelPill = (value: ChannelChoice): FilterPill<ChannelChoice> =>
 
 export const CHANNEL_PILLS = channelChoiceSchema.options.map(channelPill);
 
-/** «مسندة إليكِ», «مسندة إلى: X» or «غير مسندة». */
+/** Assigned to me, assigned to someone by name, or unassigned. */
 export function assignedText(assignee: CrmInboxPerson | null, me: string | null): string {
   if (assignee === null) return T.unassigned;
   return assignee.id === me ? A.assignedToMe : A.assignedTo.replace('{name}', assignee.name);
