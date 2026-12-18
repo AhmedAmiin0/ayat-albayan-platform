@@ -1,11 +1,10 @@
 import { View } from 'react-native';
 import { t } from '../../../../../lib/i18n/i18n';
-import { space, useTheme } from '../../../../../theme';
+import { useTheme } from '../../../../../theme';
 import { EraserIcon } from '../../../../live/room-icons';
 import { Swatch } from '../Swatch';
+import { dotOf } from './pen-picker.helpers';
 import type { PenPickerProps } from './PenPicker.types';
-
-const DOT = space[5];
 
 /** The five pen colours and the eraser: one picked at a time, read out as a radio group. */
 export function PenPicker({ pens, eraser, pick, erase }: PenPickerProps) {
@@ -24,9 +23,7 @@ export function PenPicker({ pens, eraser, pick, erase }: PenPickerProps) {
           selected={p.selected}
           onPress={() => pick(p.pen)}
         >
-          <View
-            style={{ width: DOT, height: DOT, borderRadius: DOT / 2, backgroundColor: p.ink }}
-          />
+          <View style={dotOf(p.ink)} />
         </Swatch>
       ))}
       <Swatch

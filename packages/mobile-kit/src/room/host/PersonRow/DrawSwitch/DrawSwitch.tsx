@@ -4,8 +4,6 @@ import { type, useTheme } from '../../../../theme';
 import { coveredByAll, drawsNow, showsDrawSwitch } from './draw-switch.helpers';
 import type { DrawSwitchProps } from './DrawSwitch.types';
 
-const B = t.classroom.board;
-
 /** The board writing switch under a family seat in the people sheet (the `allow` message). */
 export function DrawSwitch(props: DrawSwitchProps) {
   const { color } = useTheme();
@@ -13,14 +11,16 @@ export function DrawSwitch(props: DrawSwitchProps) {
   if (!showsDrawSwitch(props)) return null;
   return (
     <SwitchRow
-      label={B.drawRowOf.replace('{name}', props.person.name)}
+      label={t.classroom.board.drawRowOf.replace('{name}', props.person.name)}
       testID={`room-draw-${props.person.identity}`}
       value={drawsNow(props)}
       disabled={all}
       onChange={(on) => props.board.store.allow(props.person.identity, on)}
     >
       {all ? (
-        <AppText style={{ fontSize: type.size.xs, color: color.ink3 }}>{B.drawAll}</AppText>
+        <AppText style={{ fontSize: type.size.xs, color: color.ink3 }}>
+          {t.classroom.board.drawAll}
+        </AppText>
       ) : null}
     </SwitchRow>
   );

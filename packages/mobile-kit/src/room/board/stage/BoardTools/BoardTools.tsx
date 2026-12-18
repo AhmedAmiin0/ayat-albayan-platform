@@ -7,8 +7,6 @@ import type { BoardToolsProps } from './BoardTools.types';
 import { PenPicker } from './PenPicker';
 import { useBoardTools } from './use-board-tools';
 
-const B = t.classroom.board;
-
 /** Under the board: the pens for whoever may draw, undo, and the staff's clear and close. */
 export function BoardTools(props: BoardToolsProps) {
   const { color } = useTheme();
@@ -17,7 +15,7 @@ export function BoardTools(props: BoardToolsProps) {
     <View
       testID="board-tools"
       accessibilityRole="toolbar"
-      accessibilityLabel={B.tools}
+      accessibilityLabel={t.classroom.board.tools}
       style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space[1] }}
     >
       {tools.canDraw ? (
@@ -27,21 +25,21 @@ export function BoardTools(props: BoardToolsProps) {
           accessibilityLiveRegion="polite"
           style={{ flex: 1, fontSize: type.size.sm, color: color.coverInk }}
         >
-          {B.readOnly}
+          {t.classroom.board.readOnly}
         </AppText>
       )}
       {tools.canDraw ? (
-        <IconButton label={B.undo} testID="board-undo" onPress={tools.undo}>
+        <IconButton label={t.classroom.board.undo} testID="board-undo" onPress={tools.undo}>
           <UndoIcon color={color.coverInk} />
         </IconButton>
       ) : null}
       {tools.canManage ? (
-        <IconButton label={B.clear} testID="board-clear" onPress={tools.clear}>
+        <IconButton label={t.classroom.board.clear} testID="board-clear" onPress={tools.clear}>
           <ClearIcon color={color.bad} />
         </IconButton>
       ) : null}
       {tools.canManage ? (
-        <IconButton label={B.close} testID="board-close" onPress={tools.close}>
+        <IconButton label={t.classroom.board.close} testID="board-close" onPress={tools.close}>
           <CloseIcon color={color.coverInk} />
         </IconButton>
       ) : null}

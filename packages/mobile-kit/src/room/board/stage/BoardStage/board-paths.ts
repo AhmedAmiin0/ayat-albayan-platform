@@ -1,6 +1,9 @@
 import { BOARD_SIZE } from '@ab/client-core/board';
 import type { Stroke } from '@ab/shared/board';
 
+/** The web canvas' own grid, which every phone scales to fit. */
+export const BOARD_VIEW_BOX = `0 0 ${BOARD_SIZE.width} ${BOARD_SIZE.height}`;
+
 const at = (n: number | undefined, size: number): string => ((n ?? 0) * size).toFixed(1);
 
 const pointsOf = (pts: readonly number[]): string[] =>

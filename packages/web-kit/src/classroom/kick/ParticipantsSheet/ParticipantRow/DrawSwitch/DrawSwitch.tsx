@@ -3,20 +3,21 @@ import { t } from '@ab/web-kit/lib/i18n/i18n';
 import type { DrawSwitchProps } from './DrawSwitch.types';
 import { coveredByAll, drawsNow, showsDrawSwitch } from './draw-switch.helpers';
 
-const B = t.classroom.board;
-
 /** The per-person board writing row of the people sheet (the board's `allow` message). */
 export function DrawSwitch(props: DrawSwitchProps) {
-  if (!showsDrawSwitch(props)) return null;
   const all = coveredByAll(props);
+  if (!showsDrawSwitch(props)) return null;
   return (
     <span className="flex w-full items-center justify-between gap-2 text-sm text-ink-2">
-      <span>{B.drawRow}</span>
+      <span>{t.classroom.board.drawRow}</span>
       <Switch
         checked={drawsNow(props)}
         disabled={all}
-        label={B.drawRowOf.replace('{name}', props.tile.name)}
-        words={{ on: all ? B.drawAll : B.drawOn, off: B.drawOff }}
+        label={t.classroom.board.drawRowOf.replace('{name}', props.tile.name)}
+        words={{
+          on: all ? t.classroom.board.drawAll : t.classroom.board.drawOn,
+          off: t.classroom.board.drawOff,
+        }}
         onCheckedChange={(on) => props.board.allowDrawer(props.tile.identity, on)}
       />
     </span>

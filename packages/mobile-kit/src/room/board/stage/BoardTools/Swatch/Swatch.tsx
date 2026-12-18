@@ -1,14 +1,12 @@
 import { Pressable, View } from 'react-native';
-import { shape, space, useTheme } from '../../../../../theme';
-import { pressScale } from '../../../../../ui';
+import { useTheme } from '../../../../../theme';
+import { swatchHit, swatchRing } from './swatch.helpers';
 import type { SwatchProps } from './Swatch.types';
-
-const TARGET = shape.control.touch;
-const RING = TARGET - space[2];
 
 /** One choice of the board's tool row: a radio, ringed when picked, so it never rests on colour. */
 export function Swatch({ label, selected, onPress, testID, children }: SwatchProps) {
   const { color } = useTheme();
+  const ring = swatchRing(selected ? color.coverInk : null);
   return (
     <Pressable
       testID={testID}
@@ -16,27 +14,9 @@ export function Swatch({ label, selected, onPress, testID, children }: SwatchPro
       accessibilityLabel={label}
       accessibilityState={{ checked: selected }}
       onPress={onPress}
-      style={({ pressed }) => ({
-        width: TARGET,
-        height: TARGET,
-        alignItems: 'center',
-        justifyContent: 'center',
-        transform: [{ scale: pressScale(pressed, false) }],
-      })}
+      style={swatchHit}
     >
-      <View
-        style={{
-          width: RING,
-          height: RING,
-          borderRadius: RING / 2,
-          borderWidth: shape.stroke.bold,
-          borderColor: selected ? color.coverInk : 'transparent',
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        {children}
-      </View>
+      <View style={ring}>{children}</View>
     </Pressable>
   );
 }

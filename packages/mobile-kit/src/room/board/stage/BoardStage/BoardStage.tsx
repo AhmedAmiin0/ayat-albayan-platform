@@ -6,8 +6,6 @@ import { BoardCanvas } from './BoardCanvas';
 import type { BoardStageProps } from './BoardStage.types';
 import { useBoardStage } from './use-board-stage';
 
-const B = t.classroom.board;
-
 /** The shared board in place of the videos: the strokes drawn here, the tools under it. */
 export function BoardStage(props: BoardStageProps) {
   const { color } = useTheme();
@@ -23,7 +21,7 @@ export function BoardStage(props: BoardStageProps) {
           testID="board-surface"
           accessible
           accessibilityRole="image"
-          accessibilityLabel={B.title}
+          accessibilityLabel={t.classroom.board.title}
           accessibilityHint={stage.hint}
           {...stage.handlers}
           style={{
