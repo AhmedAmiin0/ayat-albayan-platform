@@ -26,6 +26,12 @@ describe('studentRoutes (R-STU-01..05)', () => {
     expect(studentRoutes.update.response.parse(row)).toEqual(row);
   });
 
+  it('answers a classroom teacher’s profile, and one from an older API without the flag', () => {
+    const classroom = { ...profile, meeting_link: null, platform_classroom: true };
+    expect(studentRoutes.get.response.parse(classroom)).toEqual(classroom);
+    expect(studentRoutes.get.response.safeParse(profile).success).toBe(true);
+  });
+
   it('reads the list filters, the column sort and 20 a page', () => {
     const query = studentRoutes.list.query.parse({ status: 'trial,active', teacher: 'none' });
     expect(query).toMatchObject({ search: '', page: 1, pageSize: 20 });

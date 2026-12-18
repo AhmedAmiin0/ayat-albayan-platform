@@ -65,13 +65,15 @@ describe('students answers from complete rows (docs/62 part 2)', () => {
     });
   });
 
-  it('a profile answers the whole row, its family, teacher, link and siblings', () => {
-    const row = { ...student, guardian: { ...guardian, students: [ref, sibling] }, teacher };
-    expect(toProfile(row)).toEqual({
+  it('a profile answers the row, family, teacher without its mode, link and siblings', () => {
+    const family = { ...guardian, students: [ref, sibling] };
+    const row = { ...student, guardian: family, teacher: { ...teacher, meeting_mode: 'static' } };
+    expect(toProfile(row, true)).toEqual({
       ...student,
-      guardian: { ...guardian, students: [ref, sibling] },
+      guardian: family,
       teacher,
       meeting_link: LINK,
+      platform_classroom: false,
       siblings: [sibling],
     });
   });
@@ -89,6 +91,7 @@ describe('students answers from complete rows (docs/62 part 2)', () => {
       teacher_id: null,
     };
     const row = { ...nulls, guardian: { ...guardian, students: [] }, teacher: null };
-    expect(toProfile(row)).toEqual({ ...row, meeting_link: null, siblings: [] });
+    const out = { ...row, meeting_link: null, platform_classroom: false, siblings: [] };
+    expect(toProfile(row, false)).toEqual(out);
   });
 });

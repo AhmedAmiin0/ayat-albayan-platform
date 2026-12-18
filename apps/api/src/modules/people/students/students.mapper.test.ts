@@ -54,25 +54,48 @@ describe('students mapper', () => {
   });
 
   describe('profile (R-STU-05)', () => {
+    const MEET = 'https://meet.google.com/abc';
+    const OWN = 'https://zoom.us/j/1';
     const sib = (id: string) => ({ id, code: `AB-${id}`, name: id, status: 'trial' as const });
+    const teacher = {
+      id: 't1',
+      display_name_ar: 'أبرار',
+      display_name_en: null,
+      meeting_link: MEET,
+      meeting_mode: null,
+    };
     const base: StudentProfileRow = {
       ...studentRow('s1'),
       guardian: { ...family, students: [sib('s1'), sib('s2')] },
-      teacher: { id: 't1', display_name_ar: 'أبرار', display_name_en: null, meeting_link: 'https://meet.google.com/abc' },
+      teacher,
     };
+    const inMode = (meeting_mode: string) => ({ ...base, teacher: { ...teacher, meeting_mode } });
 
-    it("meeting link defaults to the teacher's", () => {
-      expect(toProfile(base).meeting_link).toBe('https://meet.google.com/abc');
+    it("a static teacher keeps the teacher's Meet link, even with the academy default on", () => {
+      const out = toProfile(inMode('static'), true);
+      expect(out).toMatchObject({ meeting_link: MEET, platform_classroom: false });
     });
 
-    it('the override wins; no teacher and no override is null', () => {
-      const own = { ...base, meeting_link_override: 'https://zoom.us/j/1' };
-      expect(toProfile(own).meeting_link).toBe('https://zoom.us/j/1');
-      expect(toProfile({ ...base, teacher: null }).meeting_link).toBeNull();
+    it('a static teacher: the override wins; no teacher and no override is null', () => {
+      const own = toProfile({ ...inMode('static'), meeting_link_override: OWN }, true);
+      expect(own.meeting_link).toBe(OWN);
+      expect(toProfile({ ...base, teacher: null }, false).meeting_link).toBeNull();
+    });
+
+    it('a classroom teacher shows no fixed link, not even the override (sentLinks)', () => {
+      const out = toProfile({ ...inMode('platform'), meeting_link_override: OWN }, false);
+      expect(out).toMatchObject({ meeting_link: null, platform_classroom: true });
+    });
+
+    it('no meeting mode, or no teacher, follows settings.meeting_link_auto', () => {
+      expect(toProfile(base, true)).toMatchObject({ meeting_link: null, platform_classroom: true });
+      const off = toProfile(base, false);
+      expect(off).toMatchObject({ meeting_link: MEET, platform_classroom: false });
+      expect(toProfile({ ...base, teacher: null }, true).platform_classroom).toBe(true);
     });
 
     it('siblings exclude the student itself (R-STU-04)', () => {
-      expect(toProfile(base).siblings.map((s) => s.id)).toEqual(['s2']);
+      expect(toProfile(base, false).siblings.map((s) => s.id)).toEqual(['s2']);
     });
   });
 
