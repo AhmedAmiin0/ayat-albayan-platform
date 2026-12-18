@@ -24,8 +24,10 @@ export const seatOf = (input: { role?: FamilySeat['role']; profileId: string }):
   input.role === 'guardian' ? { role: 'guardian', profileId: input.profileId } : { role: 'guest' };
 
 /**
- * Who asks to come back after the end (docs/72 Part 7 item 3): a guardian by their own login,
- * anyone else as the student, by any link of theirs.
+ * Who of the family asks to come back after the end (docs/72 Part 7 item 3): the viewer's own
+ * login (a guardian seated by it) or the student, by any link of theirs. The portal join, the
+ * join target and the chat banner all ask with it, so none offers what another refuses.
  */
-export const whoOf = (input: PortalLessonInput): RoomPerson =>
-  input.role === 'guardian' ? { user_id: input.profileId } : { student_id: input.studentId };
+export const familyWho = (
+  ids: Pick<PortalLessonInput, 'profileId' | 'studentId'>,
+): RoomPerson => ({ user_id: ids.profileId, student_id: ids.studentId });

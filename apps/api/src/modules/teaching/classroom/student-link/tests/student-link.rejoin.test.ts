@@ -100,12 +100,18 @@ describe('after the end, never a first join', () => {
     expect(mod.addParticipant).not.toHaveBeenCalled();
   });
 
-  it('a guardian whose login never reached the room is refused, the student was in', async () => {
+  it('the family side is one: the guardian login or the student, either counts', async () => {
+    inside([TEACHER], [{ user_id: 'g-1' }]);
+    await expect(byPortal(AFTER, 'guardian')).resolves.toMatchObject({ role: 'guardian' });
     inside([TEACHER], [{ student_id: STUDENT_ID }]);
+    await expect(byPortal(AFTER, 'guardian')).resolves.toMatchObject({ role: 'guardian' });
+  });
+
+  it('another login of the family, the student never in: refused', async () => {
+    inside([TEACHER], [{ user_id: 'g-2' }]);
     expect(await refusal(byPortal(AFTER, 'guardian'))).toMatchObject({
       code: 'outside_lesson_window',
     });
-    await expect(byPortal(AFTER)).resolves.toMatchObject({ role: 'guest' });
   });
 });
 

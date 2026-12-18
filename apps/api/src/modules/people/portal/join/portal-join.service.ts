@@ -6,7 +6,7 @@ import { asResponse } from '@/common/http/returns';
 import { externalLink } from '@/modules/people/portal/lessons/portal-lessons.mapper';
 import { PortalLessonsRepo } from '@/modules/people/portal/lessons/portal-lessons.repo';
 import { PortalScopes } from '@/modules/people/portal/scope/portal-scope';
-import { StudentLinkService, studentBack } from '@/modules/teaching/classroom';
+import { familyWho, StudentLinkService, studentBack } from '@/modules/teaching/classroom';
 import { familyTarget, type FamilyTarget, type FamilyWay } from '@/modules/teaching/lesson-links';
 import { PortalJoinRepo } from './portal-join.repo';
 import type { PortalJoinCall, PortalJoinRow } from './portal-join.types';
@@ -45,7 +45,7 @@ export class PortalJoinService {
     const found = await this.repo.oneOfAny({ studentIds: ids, lessonId: call.lessonId });
     const student = students.find((s) => s.id === found?.studentId);
     if (!found || !student) throw notFound('lesson_not_found');
-    const target = await this.decide(found, now);
+    const target = await this.decide(found, now, call.user.id);
     const { lesson } = found;
     const open = target.state === 'open';
     return asResponse(portalJoinTargetSchema, {
@@ -61,14 +61,14 @@ export class PortalJoinService {
     });
   }
 
-  private async decide(found: PortalJoinRow, now: Date): Promise<FamilyTarget> {
+  private async decide(found: PortalJoinRow, now: Date, profileId: string): Promise<FamilyTarget> {
     const { lesson, studentId } = found;
     const [values, override] = await Promise.all([
       this.lessons.readSettings(),
       this.lessons.override(studentId),
     ]);
     const win = joinWindowConfig(values);
-    const who = { student_id: studentId };
+    const who = familyWho({ profileId, studentId });
     const ctx = {
       auto: values.meeting_link_auto,
       inApp: values.family_meetings_in_app,

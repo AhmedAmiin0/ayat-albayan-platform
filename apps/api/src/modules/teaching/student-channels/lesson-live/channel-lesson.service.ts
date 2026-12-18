@@ -6,6 +6,7 @@ import { notFound } from '@/common/http/errors';
 import { TeachersRepo } from '@/modules/people/teachers';
 import {
   ClassroomSettings,
+  familyWho,
   linkStudentOf,
   type RoomPerson,
   studentMayRejoin,
@@ -58,7 +59,8 @@ export class ChannelLessonService {
   async portalRunning(a: Asked, now = new Date()): Promise<ChannelRunningLesson> {
     const q = await this.familyLessons(a);
     const mine: InsideTest = (p) => linkStudentOf(p.link) === a.studentId;
-    const back = await this.backOf(studentMayRejoin, { student_id: a.studentId });
+    const who = familyWho({ profileId: a.user.id, studentId: a.studentId });
+    const back = await this.backOf(studentMayRejoin, who);
     return this.running({ q, mine, back }, now);
   }
 

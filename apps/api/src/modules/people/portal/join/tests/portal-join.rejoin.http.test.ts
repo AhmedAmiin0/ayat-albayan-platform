@@ -57,10 +57,17 @@ describe('GET /portal/lessons/:lessonId/join-target: the classroom way, after th
     expect([res.state, res.url]).toEqual(['ended', null]);
   });
 
+  it('a guardian whose own login was in: the same way back as the student (one family side)', async () => {
+    const held = { ...ROOM, status: 'completed' as const, inside: TEACHER };
+    t.join.roomLessons.mockResolvedValueOnce([{ ...held, entered: [{ user_id: 'g-a' }] }]);
+    expect((await t.call('GET', URL, 'guardianA')).json().state).toBe('open');
+    t.join.roomLessons.mockResolvedValueOnce([{ ...held, entered: [{ user_id: 'g-b' }] }]);
+    expect((await t.call('GET', URL, 'guardianA')).json().state).toBe('ended');
+  });
+
   it('a failed presence read: ended with no link, never a 500', async () => {
     t.join.roomLessons.mockRejectedValueOnce(new Error('db down'));
     const res = await t.call('GET', URL, 'guardianA');
     expect([res.statusCode, res.json().state, res.json().url]).toEqual([200, 'ended', null]);
   });
-
 });

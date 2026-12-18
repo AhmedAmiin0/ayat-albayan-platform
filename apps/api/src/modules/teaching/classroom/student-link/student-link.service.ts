@@ -21,7 +21,7 @@ import { RoomAdmission } from '@/modules/teaching/classroom/join/room-admission'
 import { toStudentLinkView } from './student-link.mapper';
 import { flagsOf, type LinkStudent, type PortalLessonInput } from './student-link.flags';
 import { StudentLinkRepo, type StudentLesson } from './student-link.repo';
-import { guardianName, guardianPrincipal, isGuardianSeat, seatOf, whoOf } from './student-link.seat';
+import { familyWho, guardianName, guardianPrincipal, isGuardianSeat, seatOf } from './student-link.seat';
 import type { AdmitExtra, FamilySeat, Seated } from './student-link.types';
 
 const MS = 1000;
@@ -66,7 +66,7 @@ export class StudentLinkService {
     const key = { ip: `portal:${input.profileId}`, token: input.lessonId, userIsTest: input.userIsTest };
     this.limit.assert(key, now.getTime());
     const { student, lesson, win } = await this.portalLesson(input, now);
-    const gate = { lesson, now, win, flags: flagsOf(input, student), who: whoOf(input) };
+    const gate = { lesson, now, win, flags: flagsOf(input, student), who: familyWho(input) };
     await assertStudentWindow({ ...gate, rooms: this.admission });
     windowCheckFor(gate.flags)(lesson, now, win);
     return this.admitTo({ lesson, student, win, now, seat: seatOf(input) });

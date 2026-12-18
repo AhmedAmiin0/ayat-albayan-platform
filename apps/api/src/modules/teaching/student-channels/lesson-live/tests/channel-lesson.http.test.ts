@@ -2,11 +2,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import { channelApp, OTHER, ST } from '@/modules/teaching/student-channels/channel.fakes';
 
 const L1 = '61000000-0000-4000-8000-000000000001';
-const LESSON = {
-  id: L1,
-  starts_at: '2026-12-18T10:00:00+00:00',
-  ends_at: '2026-12-18T10:30:00+00:00',
-};
+const LESSON = { id: L1, starts_at: '2026-12-18T10:00:00+00:00', ends_at: '2026-12-18T10:30:00+00:00' };
 const TEACHER_IN = { role: 'teacher', user_id: 'p-t1', join_link_id: null, entered_at: '2026-12-18T10:01:00+00:00', left_at: null, link: null };
 const LINK = { student_id: ST, sent_for_student_id: null };
 const STUDENT_IN = { role: 'guest', user_id: null, join_link_id: 'jl-1', entered_at: '2026-12-18T10:02:00+00:00', left_at: null, link: LINK };
@@ -134,11 +130,14 @@ describe('the running lesson past the end: can_join (docs/72 Part 7 item 3)', ()
     expect(list.json().items[0]).toMatchObject({ student_id: ST, can_join: false });
   });
 
-  it('the family: refused when the student never came, back by a link staff sent', async () => {
+  it('the family: refused when nobody of it came, back by a sent link or its own login', async () => {
     h.lessons.liveOfStudent.mockResolvedValue([{ ...ROOM, people: [TEACHER_IN] }]);
     expect(await familyRead()).toMatchObject({ inside: false, can_join: false });
     const gone = { ...STUDENT_IN, left_at: LEFT, link: SENT };
     h.lessons.liveOfStudent.mockResolvedValue([{ ...ROOM, people: [TEACHER_IN, gone] }]);
+    expect(await familyRead()).not.toHaveProperty('can_join');
+    const mine = { ...TEACHER_IN, role: 'guardian', user_id: 'p-g', left_at: LEFT };
+    h.lessons.liveOfStudent.mockResolvedValue([{ ...ROOM, people: [TEACHER_IN, mine] }]);
     expect(await familyRead()).not.toHaveProperty('can_join');
   });
 
