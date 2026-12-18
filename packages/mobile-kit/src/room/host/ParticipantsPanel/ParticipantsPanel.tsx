@@ -9,7 +9,7 @@ import { isGroup } from './participants-panel.helpers';
 
 /** Host controls only; read-only for everyone else. */
 export function ParticipantsPanel(props: ParticipantsPanelProps) {
-  const { panel, onClose, presence, onBrowser, video } = props;
+  const { panel, onClose, presence, onBrowser, video, board } = props;
   const title = `${t.classroom.people} · ${panel.people.length}`;
   const group = isGroup(panel.people);
   return (
@@ -33,6 +33,7 @@ export function ParticipantsPanel(props: ParticipantsPanelProps) {
             {...{ panel, presence, video, group }}
             person={p}
             bookPerm={props.bookPerm}
+            board={board}
           />
         ))}
       </ScrollView>

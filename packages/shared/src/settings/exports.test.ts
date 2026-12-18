@@ -71,7 +71,7 @@ const DEFAULTS_LITERAL = Object.freeze({
   classroom_books_enabled: false, books_max_mb: 15, books_max_pages: 400,
   classroom_video_enabled: false, report_teacher_edit_minutes: 30, report_teacher_edit_hours: 24, report_form_v2: false, reporting_currency: 'SAR', renewal_alert_remaining: 2, subscription_expiry_days: 7,
   flag_future_lessons_when_unpaid: true, refund_attended_rate_percent: 100,
-  payout_count_late: false, payout_count_no_show: false,
+  payout_count_late: false, payout_count_no_show: false, classroom_phone_board_enabled: false,
   payout_count_trials: false, fx_fresh_hours: 24, upload_max_mb: 10, academy_whatsapp_e164: '+966536900446',
   academy_timezone: 'Asia/Riyadh', feedback_rate_window_min: 10, sales_auto_assign: true, sales_require_assignee: false, renewal_commission_enabled: true, renewal_commission_percent: 50,
   academy_contact: { site: 'ayatalbayan.com' }, recording_consent_notice: null, recording_retention_days: null,
@@ -92,9 +92,9 @@ describe('@ab/shared export surface (settings, custom config, integrations, goog
     expect(surface[name]).toBeDefined();
   });
 
-  it('SETTING_DEFAULTS holds the 94 keys with today\'s values', () => {
-    expect(Object.keys(DEFAULTS_LITERAL)).toHaveLength(94);
-    expect(root.SETTING_KEYS).toHaveLength(94);
+  it('SETTING_DEFAULTS holds the 95 keys with today\'s values', () => {
+    expect(Object.keys(DEFAULTS_LITERAL)).toHaveLength(95);
+    expect(root.SETTING_KEYS).toHaveLength(95);
     expect(root.SETTING_DEFAULTS).toEqual(DEFAULTS_LITERAL);
   });
 
@@ -120,12 +120,12 @@ describe('@ab/shared export surface (settings, custom config, integrations, goog
       | 'lesson_confirmation_required' | 'makeup_window_days' | 'meeting_link_auto' | 'meetings_in_app'
       | 'recording_consent_notice' | 'upload_max_mb' | 'teacher_chats_enabled'
       | 'teacher_student_messages_enabled' | 'teacher_earnings_enabled'
-      | 'teacher_statements_enabled'
-      | 'teacher_feedback_enabled'
+      | 'teacher_statements_enabled' | 'teacher_feedback_enabled'
       | 'family_chat_enabled' | 'family_meetings_in_app'
       | 'maintenance_mode' | 'teacher_student_chat_mode' | 'classroom_mushaf_enabled'
       | 'app_min_build_staff' | 'app_min_build_family'
       | 'classroom_books_enabled' | 'books_max_mb' | CrmSettingKey | 'classroom_video_enabled'
+      | 'classroom_phone_board_enabled'
     >();
     expectTypeOf<PublicSettings>().toEqualTypeOf<Pick<AcademySettings, PublicSettingKey>>();
     expectTypeOf<keyof PublicConfig>().toEqualTypeOf<PublicSettingKey | 'custom'>();

@@ -2,7 +2,7 @@ import { useEffect, useRef, type PointerEvent, type RefObject } from 'react';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { cn } from '@ab/web-kit/lib/utils';
 import { paintBoard, tokenColor } from '@ab/web-kit/classroom/board/model/draw';
-import { BOARD_SIZE, normalize } from '@ab/web-kit/classroom/board/model/model';
+import { BOARD_SIZE, normalize } from '@ab/client-core/board';
 import type { BoardController } from '@ab/web-kit/classroom/board/use-board';
 
 interface Props {

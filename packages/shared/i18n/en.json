@@ -5201,7 +5201,8 @@
       "appMinBuildFamily": "Every phone running the family app with a lower build number than this sees an «Update the app» screen with a Google Play button and cannot use the app until it updates. The build number is the first number in Google Play Console, e.g. 12 in «12 (1.0.0)». Raise it only after the new version is available on Google Play. 0 turns forced updates off; a running lesson is never covered. Versions older than the one that added this setting are not covered.",
       "maintenanceMode": "When on, an \"under maintenance\" screen shows to everyone on both websites and both apps except administrators, who can still sign in to check things and turn it off. WhatsApp messages and payment notices keep arriving, reminders and other automatic jobs keep running, and a lesson in progress is not stopped. When turned off, the platform reopens for everyone within about a minute.",
       "teacherStudentChatMode": "«In the app»: teachers message families in «Family messages». «WhatsApp»: teachers message their students' families on WhatsApp from the academy number without seeing their numbers.",
-      "teacherChatNumberId": "The number teacher WhatsApp messages leave from. If no number is chosen, messages leave from the usual chat number."
+      "teacherChatNumberId": "The number teacher WhatsApp messages leave from. If no number is chosen, messages leave from the usual chat number.",
+      "classroomPhoneBoardEnabled": "When on, the lesson room on both phone apps shows the whiteboard: the teacher writes on it from the staff app, and a student or guardian writes from the family app when the teacher allows it. When off, phones see the board as a video, as before. The board is not saved."
     },
     "theme": "Interface theme",
     "themeHint": "Light, dark or the device setting; saved for this browser.",
@@ -5254,7 +5255,8 @@
     "appMinBuildFamily": "Lowest Android build of the family app",
     "maintenanceMode": "Maintenance mode",
     "teacherStudentChatMode": "How teachers talk to families",
-    "teacherChatNumberId": "WhatsApp number for teacher chats"
+    "teacherChatNumberId": "WhatsApp number for teacher chats",
+    "classroomPhoneBoardEnabled": "The whiteboard on both phone apps"
   },
   "language": {
     "label": "Language",
@@ -5807,7 +5809,14 @@
         "cinnabar": "Red",
         "saffron": "Orange",
         "gold": "Gold"
-      }
+      },
+      "drawRow": "Write on the board",
+      "drawRowOf": "Write on the board: {name}",
+      "drawOn": "Allowed",
+      "drawOff": "Not allowed",
+      "drawAll": "Allowed for every student",
+      "close": "Close the board",
+      "boardHint": "Write on the board with your finger"
     },
     "kick": {
       "action": "Remove from lesson",

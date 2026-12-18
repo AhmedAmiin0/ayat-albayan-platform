@@ -1,3 +1,4 @@
+import type { RoomBoard } from '@ab/client-core/board';
 import type { RoomPresence } from '@ab/schedule';
 import type { RoomTile } from '../../model/room-types';
 import type { RoomBookPerm } from '../host-types';
@@ -14,4 +15,5 @@ export interface PersonRowProps {
   video?: RoomVideo | undefined;
   /** More than one family seat in the room. */
   group?: boolean;
+  board?: RoomBoard | null | undefined;
 }

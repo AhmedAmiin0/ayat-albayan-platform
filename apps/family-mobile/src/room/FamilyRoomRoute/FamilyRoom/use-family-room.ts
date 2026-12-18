@@ -27,6 +27,8 @@ export function useFamilyRoom({ link }: FamilyRoomProps) {
     books: { enabled: config.classroom_books_enabled },
     /** The watch-together video: the family follows, and may start one when allowed. */
     video: { enabled: config.classroom_video_enabled },
+    /** The whiteboard drawn on the phone; off: the web's board video, as before. */
+    board: { enabled: config.classroom_phone_board_enabled },
     fetchJoin: joinFor(link),
     onBrowser: () => void browser(),
     again: { label: t.mobileRoom.openInBrowser, onPress: () => void browser().then(back) },

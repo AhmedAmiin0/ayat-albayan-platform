@@ -1,6 +1,6 @@
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { RoomButton } from '@ab/web-kit/classroom/room/components/RoomButton';
-import { PEN_COLORS } from '@ab/web-kit/classroom/board/model/model';
+import { PEN_COLORS } from '@ab/shared/board';
 import { Swatch } from './Swatch';
 import type { PenToolsProps } from './PenTools.types';
 

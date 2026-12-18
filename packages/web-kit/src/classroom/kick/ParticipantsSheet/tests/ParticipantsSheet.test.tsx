@@ -4,6 +4,7 @@ import type { KickController } from '@ab/web-kit/classroom/kick/use-kick';
 import type { MuteController } from '@ab/web-kit/classroom/mute/use-mute';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { aKickController, tile } from '@ab/web-kit/testing';
+import { fakeBoard } from '@ab/web-kit/classroom/board/board-controller-fixture';
 import { ParticipantsSheet } from '@ab/web-kit/classroom/kick/ParticipantsSheet';
 
 const M = t.classroom.mute;
@@ -30,7 +31,13 @@ function sheet(o: { kick?: KickController; mute?: MuteController } = {}) {
   const mute = o.mute ?? muteOf();
   const onClose = vi.fn();
   render(
-    <ParticipantsSheet tiles={[me, ali, aliScreen]} kick={kick} mute={mute} onClose={onClose} />,
+    <ParticipantsSheet
+      tiles={[me, ali, aliScreen]}
+      kick={kick}
+      mute={mute}
+      board={fakeBoard()}
+      onClose={onClose}
+    />,
   );
   return { kick, mute, onClose };
 }

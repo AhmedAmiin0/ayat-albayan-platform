@@ -1,4 +1,4 @@
-import type { PenColor, Stroke } from './model';
+import type { PenColor, Stroke } from '@ab/shared/board';
 
 /** The slice of CanvasRenderingContext2D the board uses (a stub in tests). */
 export interface CtxLike {
