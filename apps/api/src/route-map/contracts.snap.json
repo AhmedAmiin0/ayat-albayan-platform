@@ -9058,6 +9058,12 @@
          "string",
          "null"
         ]
+       },
+       "last_preview": {
+        "type": [
+         "string",
+         "null"
+        ]
        }
       },
       "required": [
@@ -9069,7 +9075,8 @@
        "snoozed_until",
        "last_message_at",
        "my_unread",
-       "display_name"
+       "display_name",
+       "last_preview"
       ]
      }
     },

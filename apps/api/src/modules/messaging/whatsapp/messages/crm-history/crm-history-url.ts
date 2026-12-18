@@ -40,6 +40,10 @@ const underPrefix = (path: string): boolean => {
 export const looksCrmHistory = (row: CrmHistoryShape): boolean =>
   row.direction === 'inbound' && !!row.media_mime && crmMediaUrl(row.body) !== null;
 
+/** The text a chat list shows for a message: an old-CRM file's body is only its link, so none. */
+export const shownBody = (row: CrmHistoryShape): string | null =>
+  looksCrmHistory(row) ? null : row.body;
+
 /**
  * As looksCrmHistory, on a row with no Meta media id. Still true once cached (media_path set): the
  * body stays the link (stored rows are never edited), so it is never shown as text.

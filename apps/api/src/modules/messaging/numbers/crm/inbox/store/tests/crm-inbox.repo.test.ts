@@ -15,6 +15,13 @@ const ASK = {
   limit: 50,
 };
 
+const CHAT = {
+  display_name: null,
+  last_body: 'السلام عليكم',
+  last_direction: 'inbound',
+  last_media_mime: null,
+};
+
 describe('CrmInboxRepo', () => {
   it('asks crm_inbox_page with every argument, null for none', async () => {
     const f = fakeDb({ 'rpc:crm_inbox_page': [{ data: [] }] });
@@ -56,11 +63,14 @@ describe('CrmInboxRepo', () => {
   it('names and display names are one read each; none asked, no read', async () => {
     const f = fakeDb({
       profiles: [{ data: [{ id: 'p1', full_name: 'سارة' }] }],
-      v_threads: [{ data: [{ phone_e164: '+966500000001', display_name: null }] }],
+      v_threads: [{ data: [{ phone_e164: '+966500000001', ...CHAT }] }],
     });
     const repo = new CrmInboxRepo(f.db);
     expect(await repo.names(['p1', 'p1'])).toEqual(new Map([['p1', 'سارة']]));
-    expect(await repo.displayNames(['+966500000001'])).toEqual(new Map([['+966500000001', null]]));
+    expect(await repo.chats(['+966500000001'])).toEqual(new Map([['+966500000001', CHAT]]));
+    expect(f.argsOf('v_threads', 'select')).toEqual([
+      'phone_e164, display_name, last_body, last_direction, last_media_mime',
+    ]);
     expect(await repo.names([])).toEqual(new Map());
     expect(f.trips).toEqual(['profiles', 'v_threads']);
   });

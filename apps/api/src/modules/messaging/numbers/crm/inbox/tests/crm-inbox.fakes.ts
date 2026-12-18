@@ -39,7 +39,7 @@ function crmMocks() {
   return {
     inbox: {
       ...{ page: vi.fn(), team: vi.fn(), queue: vi.fn(), seers: vi.fn() },
-      ...{ phoneOf: vi.fn(), names: vi.fn(), displayNames: vi.fn(), staff: vi.fn() },
+      ...{ phoneOf: vi.fn(), names: vi.fn(), chats: vi.fn(), staff: vi.fn() },
     },
     state: {
       ...{ conversation: vi.fn(), viewers: vi.fn(), leadOwner: vi.fn() },
@@ -64,7 +64,7 @@ export const inboxOn = (m: CrmMocks, on = true): void => {
 export function seesEverything(m: CrmMocks): void {
   m.inbox.seers.mockImplementation(async (i: { profiles: string[] }) => new Set(i.profiles));
   m.inbox.names.mockResolvedValue(new Map());
-  m.inbox.displayNames.mockResolvedValue(new Map());
+  m.inbox.chats.mockResolvedValue(new Map());
   m.inbox.page.mockResolvedValue([]);
   m.state.conversation.mockResolvedValue({
     id: ID,

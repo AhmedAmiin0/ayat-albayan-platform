@@ -61,13 +61,33 @@ describe('CrmInboxAccess', () => {
       last_message_at: '2026-12-18T08:00:00.000Z',
       my_unread: 0,
       display_name: '+966 50 123 4567',
+      last_preview: 'رقمي الجديد +966 50 123 4567 للتواصل',
     };
     const out = access().row(access().viewer(userOf('teacher')), row);
     expect(out.thread).toMatch(/^t_/);
     expect(out.display_name).toBeNull();
+    expect(out.last_preview).toBe('رقمي الجديد ••• للتواصل');
     expect(JSON.stringify(out)).not.toContain('501234567');
     expect(access().row(access().viewer(userOf('admin')), row)).toEqual(row);
     expect(code(() => access(null).row(access(null).viewer(userOf('teacher')), row))).toBe(503);
+  });
+
+  it("a teacher's preview keeps its words and a file's empty preview stays null", () => {
+    const row = {
+      conversation_id: ID,
+      thread: PHONE,
+      channel: 'whatsapp' as const,
+      status: 'open' as const,
+      assignee: null,
+      snoozed_until: null,
+      last_message_at: '2026-12-18T08:00:00.000Z',
+      my_unread: 0,
+      display_name: 'أم ياسمين',
+      last_preview: 'الحلقة الساعة 5',
+    };
+    const teacher = access().viewer(userOf('teacher'));
+    expect(access().row(teacher, row).last_preview).toBe('الحلقة الساعة 5');
+    expect(access().row(teacher, { ...row, last_preview: null }).last_preview).toBeNull();
   });
 
   it('a real name stays for a teacher', () => {

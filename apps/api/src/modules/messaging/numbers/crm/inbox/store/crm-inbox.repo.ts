@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { maybe, rows } from '@/common/db/errors';
-import type { CrmPageAsk, CrmPageRow, CrmQueueRow, CrmTeamRow } from './store.types';
+import type { CrmChatRow, CrmPageAsk, CrmPageRow, CrmQueueRow, CrmTeamRow } from './store.types';
 
 const STAFF_ROLES = ['admin', 'sales', 'teacher'] as const;
 
@@ -70,17 +70,19 @@ export class CrmInboxRepo {
     return new Map(found.map((p) => [p.id, p.full_name]));
   }
 
-  /** v_threads' display name by phone, one read (null = an unknown number). */
-  async displayNames(phones: readonly string[]): Promise<Map<string, string | null>> {
+  /** v_threads' name and last message by phone, one read (a display_name null: unknown number). */
+  async chats(phones: readonly string[]): Promise<Map<string, CrmChatRow>> {
     if (phones.length === 0) return new Map();
     const found = rows(
       await this.db
         .from('v_threads')
-        .select('phone_e164, display_name')
+        .select('phone_e164, display_name, last_body, last_direction, last_media_mime')
         .in('phone_e164', [...phones])
         .limit(phones.length),
     );
-    return new Map(found.flatMap((r) => (r.phone_e164 ? [[r.phone_e164, r.display_name]] : [])));
+    return new Map(
+      found.flatMap(({ phone_e164, ...chat }) => (phone_e164 ? [[phone_e164, chat]] : [])),
+    );
   }
 
   /** The enabled admins, salespeople and teachers among `ids`. */

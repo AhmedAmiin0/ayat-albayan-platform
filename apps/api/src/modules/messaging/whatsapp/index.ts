@@ -3,6 +3,7 @@ export {
   crmMediaUrl,
   isCrmHistoryRow,
   looksCrmHistory,
+  shownBody,
 } from './messages/crm-history/crm-history-url';
 export { crmFetch } from './drivers/crm/crm.client';
 export { type CrmConn, crmJson } from './drivers/crm/crm-http';

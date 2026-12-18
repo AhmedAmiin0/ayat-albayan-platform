@@ -1,5 +1,5 @@
 import type { ConversationChannel, ConversationStatus } from '@ab/catalog';
-import type { Database } from '@ab/db';
+import type { Database, Tables } from '@ab/db';
 
 type Fns = Database['public']['Functions'];
 
@@ -8,6 +8,12 @@ export type CrmPageRow = Fns['crm_inbox_page']['Returns'][number];
 export type CrmTeamRow = Fns['crm_inbox_team']['Returns'][number];
 export type CrmQueueRow = Fns['crm_inbox_queue']['Returns'][number];
 export type CrmTurnRow = Fns['crm_inbox_turns']['Returns'][number];
+
+/** A chat's name and last message from v_threads, read with the page (one batched read). */
+export type CrmChatRow = Pick<
+  Tables<'v_threads'>,
+  'display_name' | 'last_body' | 'last_direction' | 'last_media_mime'
+>;
 
 /** crm_inbox_page's filters; `after` is the keyset of the previous page's last row. */
 export interface CrmPageAsk {

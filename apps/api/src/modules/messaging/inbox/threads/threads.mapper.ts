@@ -15,7 +15,7 @@ import { searchDigits } from '@ab/core';
 import { lineEnvs, loadEnv } from '@/config/env/env';
 import { asResponse } from '@/common/http/returns';
 import { orFilterTerm } from '@/common/db/or-filter';
-import { looksCrmHistory, onGraph, windowless } from '@/modules/messaging/whatsapp';
+import { onGraph, shownBody, windowless } from '@/modules/messaging/whatsapp';
 import type { FamilyTag } from '@/modules/messaging/inbox/people/thread-people.mapper';
 
 export type ThreadRow = Tables<'v_threads'>;
@@ -27,7 +27,11 @@ interface ThreadViewOpts {
 }
 
 /** A thread exists only with a message, so last-message fields are set despite nullable types. */
-export function toThreadView(row: ThreadRow & ThreadNote & { last_unsupported?: boolean }, now: Date, opts: ThreadViewOpts = {}): ThreadView {
+export function toThreadView(
+  row: ThreadRow & ThreadNote & { last_unsupported?: boolean },
+  now: Date,
+  opts: ThreadViewOpts = {},
+): ThreadView {
   const chat = lineEnvs(loadEnv()).chat;
   const tag = opts.tag ?? null;
   return asResponse(threadViewSchema, {
@@ -70,8 +74,11 @@ const tryAfterWindow = (choice: ReopenChoice | null) =>
 
 /** An old-CRM file's last body is only its storage link: the list shows the media label instead. */
 function lastBody(row: ThreadRow): string | null {
-  const shape = { direction: row.last_direction, media_mime: row.last_media_mime, body: row.last_body };
-  return looksCrmHistory(shape) ? null : row.last_body;
+  return shownBody({
+    direction: row.last_direction,
+    media_mime: row.last_media_mime,
+    body: row.last_body,
+  });
 }
 
 /**
@@ -96,8 +103,14 @@ export function messagingWindowOpen(
 }
 
 /** replyLine() over the view's two per-line windows (docs/12 §13.3 rule 2). */
-export function threadReplyLine(row: ThreadRow, opts: { chatConfigured: boolean; now: Date }): WaLine | null {
-  const { last_chat_inbound_at: lastChatInboundAt, last_notifications_inbound_at: lastNotificationsInboundAt } = row;
+export function threadReplyLine(
+  row: ThreadRow,
+  opts: { chatConfigured: boolean; now: Date },
+): WaLine | null {
+  const {
+    last_chat_inbound_at: lastChatInboundAt,
+    last_notifications_inbound_at: lastNotificationsInboundAt,
+  } = row;
   return replyLine({ lastChatInboundAt, lastNotificationsInboundAt, ...opts });
 }
 
@@ -138,7 +151,9 @@ export function threadSearchFilter(term: string): string | null {
  * suffix when its url has a {{1}} (the meeting code). Names are the TemplateParams keys.
  */
 export function missingParams(template: TemplateView, params: TemplateParamsInput): string[] {
-  const missing = template.params.map((_, i) => String(i + 1)).filter((k) => !params[k as BodySlot]);
+  const missing = template.params
+    .map((_, i) => String(i + 1))
+    .filter((k) => !params[k as BodySlot]);
   const needsButton = template.buttons.some((b) => b.type === 'url' && b.url.includes('{{1}}'));
   return needsButton && !params.button ? [...missing, 'button'] : missing;
 }

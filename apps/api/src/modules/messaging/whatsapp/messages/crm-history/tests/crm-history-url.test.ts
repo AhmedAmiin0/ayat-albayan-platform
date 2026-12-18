@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { allowedCrmUrl, crmMediaUrl, isCrmHistoryRow, looksCrmHistory } from '@/modules/messaging/whatsapp/messages/crm-history/crm-history-url';
-import { CRM_HOST, crmLink, crmRow } from '@/modules/messaging/whatsapp/messages/crm-history/crm-history.fakes';
+import {
+  allowedCrmUrl,
+  crmMediaUrl,
+  isCrmHistoryRow,
+  looksCrmHistory,
+  shownBody,
+} from '@/modules/messaging/whatsapp/messages/crm-history/crm-history-url';
+import {
+  CRM_HOST,
+  crmLink,
+  crmRow,
+} from '@/modules/messaging/whatsapp/messages/crm-history/crm-history.fakes';
 
 // An imported CRM file's body is only its storage link. Only that exact shape, on
 // exactly the configured host, is ever fetched (SSRF guard); everything else is refused before fetch.
@@ -74,7 +84,25 @@ describe('isCrmHistoryRow / looksCrmHistory', () => {
   });
 
   it('looksCrmHistory reads a v_threads last message (no media columns)', () => {
-    expect(looksCrmHistory({ direction: 'inbound', media_mime: 'audio/ogg; codecs=opus', body: crmLink('v.ogg') })).toBe(true);
-    expect(looksCrmHistory({ direction: 'inbound', media_mime: null, body: crmLink() })).toBe(false);
+    expect(
+      looksCrmHistory({
+        direction: 'inbound',
+        media_mime: 'audio/ogg; codecs=opus',
+        body: crmLink('v.ogg'),
+      }),
+    ).toBe(true);
+    expect(looksCrmHistory({ direction: 'inbound', media_mime: null, body: crmLink() })).toBe(
+      false,
+    );
+  });
+});
+
+describe('shownBody', () => {
+  it('a text stays; an old-CRM file shows no text; a file with no caption has none', () => {
+    expect(shownBody({ direction: 'inbound', media_mime: null, body: 'شكرًا' })).toBe('شكرًا');
+    expect(
+      shownBody({ direction: 'inbound', media_mime: 'image/jpeg', body: crmLink() }),
+    ).toBeNull();
+    expect(shownBody({ direction: 'outbound', media_mime: 'image/jpeg', body: null })).toBeNull();
   });
 });

@@ -63,12 +63,12 @@ export class CrmInboxListService {
     };
   }
 
-  /** Display and assignee names: one read each, in parallel. */
+  /** Assignee names, and each chat's name and last message: one read each, in parallel. */
   private async named(found: CrmPageRow[], limit: number): Promise<CrmInboxPage> {
     const assignees = found.flatMap((r) => (r.assignee_id ? [r.assignee_id] : []));
     const [people, chats] = await Promise.all([
       this.repo.names(assignees),
-      this.repo.displayNames(found.map((r) => r.phone_e164)),
+      this.repo.chats(found.map((r) => r.phone_e164)),
     ]);
     const last = found.at(-1);
     const full = last !== undefined && found.length >= limit;

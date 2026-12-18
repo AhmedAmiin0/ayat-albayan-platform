@@ -12,7 +12,13 @@ const ROW = {
   last_message_at: '2026-12-18T10:00:00.000Z',
   my_unread: 2,
 };
-const names = { people: new Map<string, string>(), chats: new Map([[ROW.phone_e164, 'أم يوسف']]) };
+const CHAT = {
+  display_name: 'أم يوسف',
+  last_body: 'هل الحلقة اليوم؟',
+  last_direction: 'inbound' as const,
+  last_media_mime: null,
+};
+const names = { people: new Map<string, string>(), chats: new Map([[ROW.phone_e164, CHAT]]) };
 
 describe('toInboxRow', () => {
   it('maps a page row to the list contract', () => {
@@ -22,6 +28,25 @@ describe('toInboxRow', () => {
       assignee: null,
       my_unread: 2,
       display_name: 'أم يوسف',
+      last_preview: 'هل الحلقة اليوم؟',
+    });
+  });
+
+  it('a file with no caption, an old-CRM file link or an unknown chat has no preview', () => {
+    const file = { ...CHAT, last_body: null, last_media_mime: 'image/jpeg' };
+    const at = (chat: typeof CHAT | typeof file) => ({
+      ...names,
+      chats: new Map([[ROW.phone_e164, chat]]),
+    });
+    expect(toInboxRow(ROW, at(file)).last_preview).toBeNull();
+    const old = {
+      ...file,
+      last_body: 'https://crm.example.com/storage/v1/object/public/chat-media/a.jpg',
+    };
+    expect(toInboxRow(ROW, at(old)).last_preview).toBeNull();
+    expect(toInboxRow(ROW, { ...names, chats: new Map() })).toMatchObject({
+      display_name: null,
+      last_preview: null,
     });
   });
 

@@ -23,6 +23,12 @@ const row = {
   last_message_at: AT,
   my_unread: 3,
 };
+const chat = (name: string, body = 'متى الحلقة؟') => ({
+  display_name: name,
+  last_body: body,
+  last_direction: 'inbound',
+  last_media_mime: null,
+});
 const list = (query: string, token: 'admin' | 'sales' | 'teacher' | 'assistant' = 'admin') => ({
   method: 'GET' as const,
   url: `/crm/inbox/conversations?${query}`,
@@ -41,7 +47,7 @@ describe('GET /crm/inbox/conversations', () => {
     inboxOn(t);
     t.inbox.page.mockResolvedValue([row]);
     t.inbox.names.mockResolvedValue(new Map([[USERS.sales.id, 'سارة']]));
-    t.inbox.displayNames.mockResolvedValue(new Map([[PHONE, 'أم ياسمين']]));
+    t.inbox.chats.mockResolvedValue(new Map([[PHONE, chat('أم ياسمين')]]));
   });
 
   it('answers the page with names joined, the server time and no cursor on a short page', async () => {
@@ -59,13 +65,14 @@ describe('GET /crm/inbox/conversations', () => {
           last_message_at: AT,
           my_unread: 3,
           display_name: 'أم ياسمين',
+          last_preview: 'متى الحلقة؟',
         },
       ],
       next_cursor: null,
       server_now: expect.any(String),
     });
     expect(t.inbox.names).toHaveBeenCalledTimes(1);
-    expect(t.inbox.displayNames).toHaveBeenCalledTimes(1);
+    expect(t.inbox.chats).toHaveBeenCalledTimes(1);
   });
 
   it('passes the viewer, the tab, the filters and the own numbers to the page', async () => {
@@ -107,11 +114,12 @@ describe('GET /crm/inbox/conversations', () => {
   });
 
   it("a teacher's page carries refs, never a phone, and «محادثات طلابي» is the SQL tab all", async () => {
-    t.inbox.displayNames.mockResolvedValue(new Map([[PHONE, PHONE]]));
+    t.inbox.chats.mockResolvedValue(new Map([[PHONE, chat(PHONE, `اتصل على ${PHONE}`)]]));
     const res = await t.call(list('tab=students', 'teacher'));
     expect(res.statusCode).toBe(200);
     expect(res.json().items[0].thread).toMatch(/^t_/);
     expect(res.json().items[0].display_name).toBeNull();
+    expect(res.json().items[0].last_preview).toBe('اتصل على •••');
     expect(res.body).not.toContain('501234567');
     expect(t.inbox.page).toHaveBeenCalledWith(expect.objectContaining({ tab: 'all' }));
   });
