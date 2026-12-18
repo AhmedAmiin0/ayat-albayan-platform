@@ -19,6 +19,7 @@ export function useBooksSheet({ books, access, mushaf }: BooksSheetProps) {
   };
   return {
     read,
+    retry: () => void read.refetch(),
     isEmpty: (data: LessonRoomBookList) => data.books.length === 0,
     list: sheetBooks(read.data?.books ?? [], query),
     query,
