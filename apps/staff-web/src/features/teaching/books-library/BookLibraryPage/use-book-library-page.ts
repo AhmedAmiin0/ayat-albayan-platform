@@ -1,7 +1,9 @@
-import type { LessonBook } from '@ab/shared';
+import type { LessonBook, LessonBookList } from '@ab/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { bookLibraryQuery } from '@/features/teaching/books-library/api';
+
+const isEmpty = (data: LessonBookList): boolean => data.books.length === 0;
 
 /** The list and which dialog is open: upload, or assign / rename for one book. */
 export function useBookLibraryPage() {
@@ -9,12 +11,9 @@ export function useBookLibraryPage() {
   const [uploading, setUploading] = useState(false);
   const [assigning, setAssigning] = useState<LessonBook | null>(null);
   const [renaming, setRenaming] = useState<LessonBook | null>(null);
-  const books = list.data?.books ?? [];
   return {
-    books,
-    loading: list.isPending,
-    failed: list.isError,
-    empty: list.isSuccess && books.length === 0,
+    list,
+    isEmpty,
     uploading,
     assigning,
     renaming,

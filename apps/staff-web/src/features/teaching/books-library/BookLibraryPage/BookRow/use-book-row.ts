@@ -17,6 +17,7 @@ export function useBookRow({ book, onAssign, onRename }: BookRowProps) {
     audienceText: w.audience[book.audience],
     pagesText: pagesText(book),
     switchLabel: w.switch.label.replace('{title}', book.title),
+    actionsLabel: t.common.rowActions.replace('{name}', book.title),
     failed: book.status === 'failed',
     reason: book.failure_reason,
     busy: patch.isPending || retry.isPending,

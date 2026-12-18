@@ -23,7 +23,7 @@ export function BookPageArea(props: BookPageAreaProps) {
             <Icon name="chevron-right" />
           </IconButton>
         )}
-        <p data-testid="book-where" className="text-sm text-ink-2">
+        <p data-testid="book-where" aria-live="polite" className="text-sm text-ink-2">
           {a.where}
         </p>
         {a.turns && (

@@ -23,6 +23,7 @@ export function useAssignDialog({ book, onClose }: AssignDialogProps) {
     options: AUDIENCE_OPTIONS,
     audience,
     choosing: audience === 'chosen',
+    teacherList: teachers,
     teachers: (teachers.data ?? []).map((tc) => ({
       id: tc.id,
       label: teacherLabel(tc),

@@ -1,3 +1,4 @@
+import { counted } from '@ab/core';
 import { fireEvent, screen, within } from '@testing-library/react';
 import { aLibraryBook } from '@ab/shared/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -48,7 +49,7 @@ describe('«مكتبة الحلقات»: the list', () => {
     showLibrary([READY, BROKEN, NEW]);
     const ready = await rowOf('نور البيان');
     expect(ready.getByText(w.status.ready)).toBeTruthy();
-    expect(ready.getByText(w.pages.replace('{n}', '40'))).toBeTruthy();
+    expect(ready.getByText(counted(w.pages, 40))).toBeTruthy();
     expect(ready.getByText(w.audience.all_teachers)).toBeTruthy();
     const broken = await rowOf('ورقة');
     expect(broken.getByText(w.status.failed)).toBeTruthy();

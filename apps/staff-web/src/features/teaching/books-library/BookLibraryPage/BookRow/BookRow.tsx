@@ -9,7 +9,7 @@ export function BookRow(props: BookRowProps) {
     <li className="flex flex-col gap-3 rounded-md border border-rule bg-raised p-4 sm:flex-row sm:justify-between">
       <div className="grid min-w-0 gap-1">
         <div className="flex flex-wrap items-center gap-2">
-          <h3 className="text-body font-semibold text-pretty text-ink">{props.book.title}</h3>
+          <h2 className="text-body font-semibold text-pretty text-ink">{props.book.title}</h2>
           <StatusChip size="sm" label={v.statusText} {...v.style} />
         </div>
         {v.failed && v.reason && <p className="text-sm text-ink-2">{v.reason}</p>}
@@ -20,7 +20,11 @@ export function BookRow(props: BookRowProps) {
         </p>
         {v.saveFailed && <FormAlert>{t.bookLibrary.saveFailed}</FormAlert>}
       </div>
-      <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+      <div
+        role="group"
+        aria-label={v.actionsLabel}
+        className="flex flex-wrap items-center gap-2 sm:justify-end"
+      >
         <Switch
           checked={props.book.enabled}
           onCheckedChange={v.toggle}

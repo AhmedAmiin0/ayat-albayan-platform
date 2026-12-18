@@ -4,7 +4,7 @@ export { dropPointer } from './book-handlers';
 export { reduceBook } from './book-reducer';
 export { bookSyncMessages } from './book-sync';
 export { nearestMark } from './nearest-mark';
-export { toPageUnits } from './page-units';
+export { toPageUnits, toScreen } from './page-units';
 export type {
   BookMark,
   BookSender,

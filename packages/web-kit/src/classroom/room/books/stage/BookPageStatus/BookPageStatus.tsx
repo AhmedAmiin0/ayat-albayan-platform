@@ -13,7 +13,7 @@ export function BookPageStatus({ failed, onRetry }: BookPageStatusProps) {
           <Button
             type="button"
             variant="secondary"
-            className="justify-self-start"
+            className="min-h-11 justify-self-start"
             onClick={onRetry}
           >
             {t.bookRoom.retry}

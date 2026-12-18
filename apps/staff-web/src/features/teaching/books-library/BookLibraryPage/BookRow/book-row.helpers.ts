@@ -1,3 +1,4 @@
+import { counted } from '@ab/core';
 import { bookStatusSchema, type LessonBook } from '@ab/shared';
 import { t } from '@ab/web-kit';
 import { z } from 'zod';
@@ -18,4 +19,4 @@ export const STATUS_STYLE = z
   });
 
 export const pagesText = (book: LessonBook): string =>
-  book.page_count === null ? w.noPages : w.pages.replace('{n}', String(book.page_count));
+  book.page_count === null ? w.noPages : counted(w.pages, book.page_count);
