@@ -4,12 +4,12 @@ import { Button, ErrorLine } from '../../../ui';
 import { shape, space, useTheme } from '../../../theme';
 import { AskRow } from './AskRow';
 import type { ShareAskBannerProps } from './ShareAskBanner.types';
-import { useShareAskBanner } from './use-share-ask-banner';
+import { askBannerView } from './share-ask-banner.helpers';
 
 /** The teacher's banner: who asks to share the screen, and whose share she may stop. */
 export function ShareAskBanner(props: ShareAskBannerProps) {
   const { color } = useTheme();
-  const b = useShareAskBanner(props);
+  const b = askBannerView(props);
   if (!b.shown) return null;
   return (
     <View

@@ -4,11 +4,10 @@ import { AppText, Button } from '../../../../ui';
 import { space, type, useTheme } from '../../../../theme';
 import type { AskRowProps } from './AskRow.types';
 
-const P = t.classroom.phoneShare;
-
-/** One screen request by name, with «سماح» and «ليس الآن». */
+/** One screen request by name, with allow and not now. */
 export function AskRow({ person, grants }: AskRowProps) {
   const { color } = useTheme();
+  const P = t.classroom.phoneShare;
   const asks = P.asks.replace('{name}', person.name);
   return (
     <View testID={`share-ask-${person.identity}`} style={{ gap: space[2] }}>

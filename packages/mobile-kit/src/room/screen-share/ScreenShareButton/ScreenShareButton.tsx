@@ -8,7 +8,7 @@ import { ShareNotice } from './ShareNotice';
 import { useScreenShareButton } from './use-screen-share-button';
 
 /**
- * «مشاركة الشاشة» in its own row over the round controls, like the video's: a leader always, the
+ * The screen share in its own row over the round controls, like the video's: a leader always, the
  * family side once the teacher allows it; a guest who may not yet asks for it.
  */
 export function ScreenShareButton(props: ScreenShareButtonProps) {

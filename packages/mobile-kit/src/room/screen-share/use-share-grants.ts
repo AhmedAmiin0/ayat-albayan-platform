@@ -15,7 +15,7 @@ const personOf = ({ identity, name }: RoomTile): Person => ({ identity, name });
 const isCamera = (x: RoomTile): boolean => !x.screen && !x.local;
 const isFamilyShare = (x: RoomTile): boolean => x.screen && !x.local && isFamilySide(x.role);
 
-/** The teacher's answers: «سماح» grants through the API, «ليس الآن» tells the room. */
+/** The teacher's answers: allow grants through the API, not now tells the room. */
 export function useShareGrants({ input, asks, enabled }: GrantsInput): ShareGrants {
   const [error, setError] = useState<string | null>(null);
   const grant = enabled && canGrantShare(input.join.role, 'guest') ? input.grant : null;

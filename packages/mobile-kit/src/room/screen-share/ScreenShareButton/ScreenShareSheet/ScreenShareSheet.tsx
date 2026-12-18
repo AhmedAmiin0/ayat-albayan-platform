@@ -4,11 +4,10 @@ import { AppText, Button, Sheet } from '../../../../ui';
 import { space, type, useTheme } from '../../../../theme';
 import type { ScreenShareSheetProps } from './ScreenShareSheet.types';
 
-const P = t.classroom.phoneShare;
-
 /** What the room will see, said before the phone's own capture question. */
 export function ScreenShareSheet({ open, family, onStart, onClose }: ScreenShareSheetProps) {
   const { color } = useTheme();
+  const P = t.classroom.phoneShare;
   const hint = family ? P.hintFamily : P.hint;
   return (
     <Sheet
