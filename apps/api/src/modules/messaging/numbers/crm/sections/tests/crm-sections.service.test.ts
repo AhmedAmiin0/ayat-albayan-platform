@@ -4,9 +4,9 @@ import { describe, expect, it, vi } from 'vitest';
 import type { AuditService } from '@/common/audit/audit.service';
 import { SINGLETON_ENTITY_ID } from '@/common/audit/singleton-entity';
 import { fakeSettings } from '@/common/settings/settings.fakes';
-import type { CrmSectionsRepo } from '@/modules/messaging/crm/sections/crm-sections.repo';
-import { CrmSectionsService } from '@/modules/messaging/crm/sections/crm-sections.service';
-import { CrmSectionsSettings } from '@/modules/messaging/crm/sections/crm-sections.settings';
+import type { CrmSectionsRepo } from '@/modules/messaging/numbers/crm/sections/crm-sections.repo';
+import { CrmSectionsService } from '@/modules/messaging/numbers/crm/sections/crm-sections.service';
+import { CrmSectionsSettings } from '@/modules/messaging/numbers/crm/sections/crm-sections.settings';
 
 // docs/77 §5: PUT /admin/crm/sections/:section writes only its own switch, audited; Instagram and
 // Messenger refuse to turn on while no enabled account of their channel exists.

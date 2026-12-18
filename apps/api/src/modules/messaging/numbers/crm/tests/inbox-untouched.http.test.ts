@@ -50,6 +50,6 @@ describe("today's inbox with every crm_* switch off", () => {
   it("no file of today's inbox asks the CRM gate", () => {
     for (const dir of TODAY)
       for (const text of sources(dir))
-        expect(text).not.toMatch(/modules\/messaging\/crm|CrmSection/);
+        expect(text).not.toMatch(/modules\/messaging\/numbers\/crm|CrmSection/);
   });
 });

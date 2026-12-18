@@ -3,8 +3,8 @@ import { CRM_SECTIONS, type CrmSection } from '@ab/settings';
 import { HttpException } from '@nestjs/common';
 import { describe, expect, it } from 'vitest';
 import { readerOf } from '@/common/settings/settings.fakes';
-import { CrmSectionGate } from '@/modules/messaging/crm/gate/crm-gate';
-import { CrmSettings } from '@/modules/messaging/crm/gate/crm.settings';
+import { CrmSectionGate } from '@/modules/messaging/numbers/crm/gate/crm-gate';
+import { CrmSettings } from '@/modules/messaging/numbers/crm/gate/crm.settings';
 
 const gate = (over: object = {}) => new CrmSectionGate(readerOf(CrmSettings, over));
 

@@ -45,7 +45,7 @@ export * from './teaching/booking';
 export * from './core/errors';
 export * from './messaging/channels';
 export * from './messaging/calls';
-export * from './messaging/crm';
+export * from './messaging/templates/crm';
 export * from './messaging/inbox';
 export * from './messaging/live-rejoin';
 export { replyConfirm } from './messaging/reply-confirm';

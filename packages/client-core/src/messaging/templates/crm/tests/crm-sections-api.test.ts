@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { callWith } from '../../../core/http';
+import { callWith } from '../../../../core/http';
 import { crmSectionCalls, crmSectionsQuery } from '../crm-sections-api';
 
 const VIEW = {

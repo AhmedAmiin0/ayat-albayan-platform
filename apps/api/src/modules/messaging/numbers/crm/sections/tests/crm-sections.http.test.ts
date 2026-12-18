@@ -4,8 +4,8 @@ import { Test } from '@nestjs/testing';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PERMISSION_RESOLVER, systemResolver, TOKEN_VERIFIER } from '@/common/auth/auth.guard';
 import { messagingRoot } from '@/common/infra/test-root';
-import { CrmSectionsModule } from '@/modules/messaging/crm/sections';
-import { CrmSectionsService } from '@/modules/messaging/crm/sections/crm-sections.service';
+import { CrmSectionsModule } from '@/modules/messaging/numbers/crm/sections';
+import { CrmSectionsService } from '@/modules/messaging/numbers/crm/sections/crm-sections.service';
 import { verifyAs, type CrmApp } from './crm-sections.test-util';
 
 // GET / PUT /admin/crm/sections through the real guards and route schemas; the service is spied on.

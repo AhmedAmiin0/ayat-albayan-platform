@@ -12,7 +12,7 @@ import { NumbersService } from './numbers.service';
 import { NumbersSettings } from './numbers.settings';
 import { NumbersEvolution } from './evolution/numbers-evolution';
 import { EvolutionNumbersRepo } from './evolution/evolution-numbers.repo';
-import { CrmSectionsModule } from '@/modules/messaging/crm';
+import { CrmSectionsModule } from './crm';
 import { TeacherChatModule } from './teacher-chat';
 import { MetaAppSecretsRepo, MetaAppsLinks, MetaAppsRepo } from './meta-apps/store';
 

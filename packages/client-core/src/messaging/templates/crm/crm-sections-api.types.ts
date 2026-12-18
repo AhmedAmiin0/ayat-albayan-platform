@@ -1,5 +1,5 @@
 import type { crmSectionRoutes, CrmSectionsView, CrmSectionToggle } from '@ab/shared';
-import type { RouteQueryOptions } from '../../core/query';
+import type { RouteQueryOptions } from '../../../core/query';
 
 export interface CrmSectionCalls {
   view: () => Promise<CrmSectionsView>;

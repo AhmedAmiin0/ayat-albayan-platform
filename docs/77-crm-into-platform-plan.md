@@ -68,7 +68,7 @@ columns, RLS, indexes), `20261222000110_crm_conversation_ensure.sql` (resolver, 
 extended `thread_summary_refresh`), `20261222000120_crm_backfill.sql`,
 `20261222000130_crm_parity.sql`; `packages/db/src/types.ts` (generated shape, by hand where CI
 regenerates); SQL specs `e2e/tests/messaging/crm-conversations*.sql.spec.ts`; text tests
-`apps/api/src/modules/messaging/crm/tests/crm-*.migration.test.ts`.
+`apps/api/src/modules/messaging/numbers/crm/tests/crm-*.migration.test.ts`.
 
 **Produces:** enums `conversation_channel`, `conversation_status`; tables `conversations`,
 `contacts`, `contact_identities`; `messages.conversation_id`; `wa_numbers.channel`, `page_id`,
@@ -94,7 +94,7 @@ regenerates); SQL specs `e2e/tests/messaging/crm-conversations*.sql.spec.ts`; te
 
 **Files:** create `packages/settings/src/domains/crm/crm.ts` (+ `crm-sections.ts`, tests);
 modify `registry.ts`, `ownership.ts`, `layout.ts`, `value-groups.ts` and their pinned tests;
-`packages/shared/src/messaging/crm/contact-links.ts` (pure precedence, mirrors the SQL).
+`packages/shared/src/messaging/chat/crm/contact-links.ts` (pure precedence, mirrors the SQL).
 
 **Produces:** `CRM_SETTINGS` (ten bool keys, default false, module `crm`, `ownedBy:
 'crm_sections'`, `patch: false`, `public: true`); `CRM_SECTIONS`, `crmSectionSchema`,
@@ -125,10 +125,10 @@ nothing else, so no custom role reads beyond its own chats.
 
 ### Task 5: API: sections endpoint and the gate
 
-**Files:** `packages/shared/src/messaging/crm/sections/*` (schemas, routes, errors);
-`apps/api/src/modules/messaging/crm/sections/*` (module, controller, service, repo, settings
-store); `apps/api/src/modules/messaging/crm/gate/*` (`CrmSectionGate`, `@CrmSection()` guard);
-`packages/client-core/src/messaging/crm/*` (query options, keys, calls).
+**Files:** `packages/shared/src/messaging/chat/crm/sections/*` (schemas, routes, errors);
+`apps/api/src/modules/messaging/numbers/crm/sections/*` (module, controller, service, repo, settings
+store); `apps/api/src/modules/messaging/numbers/crm/gate/*` (`CrmSectionGate`, `@CrmSection()` guard);
+`packages/client-core/src/messaging/templates/crm/*` (query options, keys, calls).
 
 **Produces:** `GET /admin/crm/sections` (`settings.read`) → `{ sections: [{ section, on,
 locked }] }`; `PUT /admin/crm/sections/:section` (`settings.write`) body `{ on }` → the view; 409

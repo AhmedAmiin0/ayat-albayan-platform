@@ -4,7 +4,7 @@ import { Test } from '@nestjs/testing';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { SettingsService } from '@/common/settings/settings.service';
 import { fakeSettings } from '@/common/settings/settings.fakes';
-import { CrmGateModule, CrmSection } from '@/modules/messaging/crm/gate';
+import { CrmGateModule, CrmSection } from '@/modules/messaging/numbers/crm/gate';
 
 // A later phase's route behind @CrmSection: 404 while its switch is off, served once it is on.
 @Controller()
