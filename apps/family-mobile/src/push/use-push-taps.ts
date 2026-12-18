@@ -41,8 +41,8 @@ const QUIET: Notifications.NotificationBehavior = {
 };
 
 /** With the app open only the ask and the rings show (docs/76 §5); other kinds stay as before. */
-const inForeground = async (n: Notifications.Notification) =>
-  isAttendPush(n.request.content.data) ? SHOWN : QUIET;
+const inForeground = (n: Notifications.Notification) =>
+  Promise.resolve(isAttendPush(n.request.content.data) ? SHOWN : QUIET);
 
 /** R-MOB-01: also when the tap started the app; mounted by the tabs so the router is ready. */
 export function usePushTaps(): void {

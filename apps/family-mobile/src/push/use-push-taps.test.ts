@@ -6,7 +6,10 @@ const mockOpen = jest.fn();
 const mockAnswer = jest.fn();
 const mockClient = { invalidateQueries: jest.fn() };
 jest.mock('@/nav', () => ({ openAlert: (target: unknown) => mockOpen(target) }));
-jest.mock('@tanstack/react-query', () => ({ useQueryClient: () => mockClient }));
+jest.mock('@tanstack/react-query', () => ({
+  ...jest.requireActual('@tanstack/react-query'),
+  useQueryClient: () => mockClient,
+}));
 jest.mock('./attend-answer', () => ({
   answerAttend: (...args: unknown[]) => mockAnswer(...args),
 }));
@@ -54,13 +57,15 @@ test('every tap is offered to the «سأحضر» answer first (docs/76 §5), the
 test('with the app open an ask or a ring still shows and sounds; other kinds stay quiet', async () => {
   const hook = await renderHook(() => usePushTaps());
   const handler = mocked.setNotificationHandler.mock.calls[0]?.[0];
-  const arrived = (kind: string) =>
-    ({ request: { content: { data: { kind, lessonId: L } } } }) as Notifications.Notification;
+  const arrived = (kind: string) => {
+    const n = { request: { content: { data: { kind, lessonId: L } } } };
+    return n as unknown as Notifications.Notification;
+  };
   const ring = await handler?.handleNotification(arrived('lesson_attend_ring'));
   expect(ring).toMatchObject({ shouldShowBanner: true, shouldPlaySound: true });
   const other = await handler?.handleNotification(arrived('lesson_starting'));
   const quiet = { shouldShowBanner: false, shouldShowList: false, shouldPlaySound: false };
   expect(other).toMatchObject(quiet);
-  hook.unmount();
+  await hook.unmount();
   expect(mocked.setNotificationHandler).toHaveBeenLastCalledWith(null);
 });
