@@ -35,8 +35,9 @@ test('to the single container: build, stop+rm the worker and the LB, THEN compos
   assert.equal(r.text('rollback.sh'), readFileSync(root('deploy/staging/rollback.sh'), 'utf8'), 'never rewrites itself');
 });
 
-test('to this layout: the previous roll.sh rolls it again', () => {
-  const r = run('rollback.sh', { files: old(LAYOUT) });
+test('to this layout: the previous roll.sh rolls it again (code with the worker lease hands over itself)', () => {
+  const lease = { 'src.old/apps/api/Dockerfile': 'FROM runtime-base\nLABEL ayat.worker-lease="1"\n' };
+  const r = run('rollback.sh', { up: ['ayat-worker'], files: { ...old(LAYOUT), ...lease } });
   assert.equal(r.code, 0, r.out);
   assert.deepEqual(r.log.slice(0, 1), ['old roll.sh']);
   assert.ok(at(r.log, 'stop') < 0);

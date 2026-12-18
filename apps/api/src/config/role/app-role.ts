@@ -24,6 +24,12 @@ export function appRole(source: NodeJS.ProcessEnv = process.env): AppRole {
 /** Background jobs, pollers and their «run now» kicks run in this process. */
 export const runsJobs = (role: AppRole): boolean => role !== 'api';
 
+/**
+ * Its jobs wait for the worker lease (docs/09 «Worker handover»). Not `all`: one process (local
+ * dev, tests, e2e) has no second job runner to exclude, and its boot must not reach the database.
+ */
+export const takesLease = (role: AppRole): boolean => role === 'worker';
+
 /** The public routes (everything but /health and the internal kick route) are served. */
 export const servesPublicHttp = (role: AppRole): boolean => role !== 'worker';
 
