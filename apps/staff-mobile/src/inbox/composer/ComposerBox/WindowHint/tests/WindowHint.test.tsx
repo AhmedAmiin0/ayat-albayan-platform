@@ -9,20 +9,29 @@ const ago = (minutes: number) => ({
   ...thread,
   last_inbound_at: new Date(currentServerNow().getTime() - minutes * 60_000).toISOString(),
 });
-const said = (hours: number, minutes: number) =>
-  t.crm.inbox.window.open.replace('{hours}', String(hours)).replace('{minutes}', String(minutes));
+const W = t.crm.inbox.window;
+const n = (form: string, count: number) => form.replace('{n}', String(count));
+const said = (hours: string, minutes: string) =>
+  W.open.replace('{hours}', hours).replace('{minutes}', minutes);
+const chip = (hours: string) => W.chip.replace('{hours}', hours);
 
-test('open window: «تبقّى N س للرد», read whole with the minutes and the template rule', async () => {
+test('open window: «تبقّى 21 ساعة للرد», read whole with the minutes and the template rule', async () => {
   await render(<WindowHint thread={ago(3 * 60 - 15)} />);
-  expect(screen.getByText(t.crm.inbox.window.chip.replace('{hours}', '21'))).toBeTruthy();
-  expect(screen.getByLabelText(said(21, 15))).toBeTruthy();
+  expect(screen.getByText(chip(n(W.hours.other, 21)))).toBeTruthy();
+  expect(screen.getByLabelText(said(n(W.hours.other, 21), n(W.minutes.other, 15)))).toBeTruthy();
   expect(screen.getByTestId('window-dot')).toHaveStyle({ backgroundColor: palette.light.ok });
 });
 
 test('under two hours left the dot turns to the act colour', async () => {
   await render(<WindowHint thread={ago(23 * 60 - 0.5)} />);
-  expect(screen.getByText(t.crm.inbox.window.chip.replace('{hours}', '1'))).toBeTruthy();
+  expect(screen.getByText(chip(W.hours.one))).toBeTruthy();
   expect(screen.getByTestId('window-dot')).toHaveStyle({ backgroundColor: palette.light.act });
+});
+
+test('two hours and two minutes take the dual forms', async () => {
+  await render(<WindowHint thread={ago(24 * 60 - 122)} />);
+  expect(screen.getByText(chip(W.hours.two))).toBeTruthy();
+  expect(screen.getByLabelText(said(W.hours.two, W.minutes.two))).toBeTruthy();
 });
 
 test('after 24 h: an approved template only', async () => {
@@ -37,6 +46,6 @@ test('the window is read from the server’s clock, not the phone’s', async ()
   // The phone runs ten hours behind the server: by the server, ten hours of the window are gone.
   learnServerTime(new Date(phone + 10 * 3_600_000).toUTCString(), phone);
   await render(<WindowHint thread={inbound} />);
-  expect(screen.getByText(t.crm.inbox.window.chip.replace('{hours}', '14'))).toBeTruthy();
+  expect(screen.getByText(chip(n(W.hours.other, 14)))).toBeTruthy();
   learnServerTime(new Date(phone).toUTCString(), phone);
 });

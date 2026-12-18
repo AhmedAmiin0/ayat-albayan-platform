@@ -11281,8 +11281,20 @@
         "forwarded": "Forwarded"
       },
       "window": {
-        "open": "Reply window open: {hours} h {minutes} min left. After that only an approved template can be sent.",
-        "chip": "{hours} h left to reply"
+        "open": "Reply window open: {hours} {minutes} left. After that only an approved template can be sent.",
+        "chip": "{hours} left to reply",
+        "hours": {
+          "one": "1 hour",
+          "two": "2 hours",
+          "few": "{n} hours",
+          "other": "{n} hours"
+        },
+        "minutes": {
+          "one": "1 minute",
+          "two": "2 minutes",
+          "few": "{n} minutes",
+          "other": "{n} minutes"
+        }
       },
       "composer": {
         "placeholder": "Write your reply",
@@ -11300,7 +11312,12 @@
       "screen": {
         "listLabel": "Conversations",
         "loadMore": "Show more",
-        "unread": "{count} unread messages",
+        "unread": {
+          "one": "1 unread message",
+          "two": "2 unread messages",
+          "few": "{n} unread messages",
+          "other": "{n} unread messages"
+        },
         "teamAll": "Whole team",
         "online": "Online now",
         "away": "Offline now",

@@ -25,6 +25,8 @@ const SOON = { ...thread, last_direction: 'inbound' as const, last_inbound_at: a
 const COMPACT = t.crm.inbox.density.compact;
 const toggle = () => screen.getByRole('button', { name: COMPACT });
 const rowStyle = () => screen.getByTestId('chat-row');
+const W = t.crm.inbox.window;
+const ONE_HOUR = W.chip.replace('{hours}', W.hours.one);
 
 beforeEach(() => {
   inboxDensity.getState().setCompact(false);
@@ -49,7 +51,7 @@ test('«عرض مضغوط»: 56pt rows, the reply-deadline chip kept, the choice
   await fireEvent.press(toggle());
   expect(toggle().props.accessibilityState).toMatchObject({ selected: true });
   expect(rowStyle()).toHaveStyle({ minHeight: 56 });
-  expect(screen.getByText(t.crm.inbox.window.chip.replace('{hours}', '1'))).toBeTruthy();
+  expect(screen.getByText(ONE_HOUR)).toBeTruthy();
   await waitFor(async () =>
     expect(await AsyncStorage.getItem('ab.inbox.density')).toContain('"compact":true'),
   );
@@ -57,7 +59,20 @@ test('«عرض مضغوط»: 56pt rows, the reply-deadline chip kept, the choice
 
 test('a chat whose window closes within two hours shows the deadline chip in either density', async () => {
   await show();
-  expect(screen.getByText(t.crm.inbox.window.chip.replace('{hours}', '1'))).toBeTruthy();
+  expect(screen.getByText(ONE_HOUR)).toBeTruthy();
+});
+
+test('under an hour left the chip counts the minutes: «تبقّى 45 دقيقة للرد»', async () => {
+  mockApi.onRead(async () => ({
+    items: [{ ...SOON, last_inbound_at: ago(24 * 60 - 45) }],
+    total: 1,
+    page: 1,
+    pageSize: 25,
+  }));
+  await show();
+  expect(
+    screen.getByText(W.chip.replace('{hours}', W.minutes.other.replace('{n}', '45'))),
+  ).toBeTruthy();
 });
 
 test('no chip while the window has hours left, nor once it closed', async () => {
@@ -72,7 +87,5 @@ test('no chip while the window has hours left, nor once it closed', async () => 
   }));
   await renderWithQuery(<ThreadsList />, createTestQueryClient());
   await screen.findAllByTestId('chat-row');
-  expect(
-    screen.queryByText(new RegExp(t.crm.inbox.window.chip.replace('{hours}', '\\d+'))),
-  ).toBeNull();
+  expect(screen.queryByText(new RegExp(W.chip.replace('{hours}', '.+')))).toBeNull();
 });

@@ -1,8 +1,8 @@
-import { currentServerNow } from '@ab/client-core';
+import { crmWindowChipText, currentServerNow } from '@ab/client-core';
 import { shape, space, t, type, useTheme } from '@ab/mobile-kit';
 import type { TextStyle } from 'react-native';
 import type { DeadlineChipProps } from './DeadlineChip.types';
-import { deadlineHours } from './deadline-chip.helpers';
+import { deadlineLeft } from './deadline-chip.helpers';
 
 /**
  * Read by the server's clock each time the row draws (a poll or a live change redraws it): the
@@ -10,10 +10,10 @@ import { deadlineHours } from './deadline-chip.helpers';
  */
 export function useDeadlineChip({ thread }: DeadlineChipProps) {
   const { color } = useTheme();
-  const hours = deadlineHours(thread, currentServerNow().toISOString());
+  const left = deadlineLeft(thread, currentServerNow().toISOString());
   return {
-    hours,
-    text: t.crm.inbox.window.chip.replace('{hours}', String(hours ?? 0)),
+    left,
+    text: left === null ? '' : crmWindowChipText(t.crm.inbox.window, left),
     style: {
       paddingHorizontal: space[2],
       borderRadius: shape.radius.pill,

@@ -1,3 +1,4 @@
+import { crmWindowOpenText } from '@ab/client-core';
 import { replyWindow } from '@ab/shared';
 import { t, useNow } from '@ab/web-kit';
 import type { ReplyWindowHintProps } from './ReplyWindowHint.types';
@@ -6,9 +7,5 @@ import type { ReplyWindowHintProps } from './ReplyWindowHint.types';
 export function useReplyWindowHint({ thread }: ReplyWindowHintProps): string | null {
   const inbound = thread.session_open ? thread.last_inbound_at : null;
   const left = replyWindow(inbound, useNow().toISOString());
-  return left.kind === 'open'
-    ? t.crm.inbox.window.open
-        .replace('{hours}', String(left.hoursLeft))
-        .replace('{minutes}', String(left.minutesLeft))
-    : null;
+  return left.kind === 'open' ? crmWindowOpenText(t.crm.inbox.window, left) : null;
 }

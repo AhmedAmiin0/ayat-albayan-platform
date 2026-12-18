@@ -1,3 +1,4 @@
+import { crmWindowChipText, crmWindowOpenText } from '@ab/client-core';
 import type { ReplyWindow } from '@ab/shared';
 import { t } from '@ab/mobile-kit';
 
@@ -15,15 +16,11 @@ const templateOnly = (): HintWords => {
   return { short: only, spoken: only, soon: true };
 };
 
-const open = (w: Extract<ReplyWindow, { kind: 'open' }>): HintWords => {
-  const hours = String(w.hoursLeft);
-  const words = t.crm.inbox.window;
-  return {
-    short: words.chip.replace('{hours}', hours),
-    spoken: words.open.replace('{hours}', hours).replace('{minutes}', String(w.minutesLeft)),
-    soon: w.hoursLeft < SOON_HOURS,
-  };
-};
+const open = (w: Extract<ReplyWindow, { kind: 'open' }>): HintWords => ({
+  short: crmWindowChipText(t.crm.inbox.window, w),
+  spoken: crmWindowOpenText(t.crm.inbox.window, w),
+  soon: w.hoursLeft < SOON_HOURS,
+});
 
 /** The short chip and the whole sentence a screen reader hears; after 24 h a template only. */
 export const hintWords = (w: ReplyWindow): HintWords =>

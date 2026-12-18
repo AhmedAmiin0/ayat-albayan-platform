@@ -8,15 +8,21 @@ import { ReplyWindowHint } from '@/features/messaging/inbox/composer/components/
 const ago = (minutes: number) =>
   new Date(currentServerNow().getTime() - minutes * 60_000).toISOString();
 
-const words = (hours: number, minutes: number) =>
-  t.crm.inbox.window.open
-    .replace('{hours}', String(hours))
-    .replace('{minutes}', String(minutes));
+const w = t.crm.inbox.window;
+const words = (hours: string, minutes: string) =>
+  w.open.replace('{hours}', hours).replace('{minutes}', minutes);
 
 describe('ReplyWindowHint', () => {
   it('an open window says the hours and minutes left, then template only', () => {
     render(<ReplyWindowHint thread={thread({ session_open: true, last_inbound_at: ago(172) })} />);
-    expect(screen.getByText(words(21, 8))).toBeTruthy();
+    const said = words(w.hours.other.replace('{n}', '21'), w.minutes.few.replace('{n}', '8'));
+    expect(screen.getByText(said)).toBeTruthy();
+  });
+
+  it('two hours and one minute take the dual and the singular forms', () => {
+    const left = 24 * 60 - 121;
+    render(<ReplyWindowHint thread={thread({ session_open: true, last_inbound_at: ago(left) })} />);
+    expect(screen.getByText(words(w.hours.two, w.minutes.one))).toBeTruthy();
   });
 
   it('a closed window says nothing here (the reopen bar speaks)', () => {

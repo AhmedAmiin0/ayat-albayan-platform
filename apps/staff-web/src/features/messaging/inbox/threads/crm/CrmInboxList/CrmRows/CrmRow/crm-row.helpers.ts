@@ -1,5 +1,5 @@
 import type { StaffTree } from '@ab/client-core';
-import { formatPhone } from '@ab/core';
+import { counted, formatPhone } from '@ab/core';
 import type { CrmInboxRow } from '@ab/shared';
 import { t } from '@ab/web-kit';
 import { showsPhone } from '@/features/messaging/inbox/shared/mode';
@@ -7,7 +7,7 @@ import type { RowName } from './CrmRow.types';
 
 /** The unread count in words for the row's name; nothing when all is read. */
 export const unreadWords = (count: number): string =>
-  count > 0 ? t.crm.inbox.screen.unread.replace('{count}', String(count)) : '';
+  count > 0 ? counted(t.crm.inbox.screen.unread, count) : '';
 
 /**
  * The chat's name. An unnamed chat shows its number left to right for staff; a teacher's row

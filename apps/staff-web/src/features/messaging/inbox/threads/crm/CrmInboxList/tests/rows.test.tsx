@@ -29,8 +29,19 @@ describe('the gated rows', () => {
     expect(within(link).getByText(W.status.pending)).toBeTruthy();
     expect(within(link).getByText(HIND.name)).toBeTruthy();
     expect(within(link).getByText('2')).toBeTruthy();
-    expect(link.getAttribute('aria-label')).toContain('2 رسائل غير مقروءة');
+    expect(link.getAttribute('aria-label')).toContain(W.screen.unread.two);
     expect(link.getAttribute('href')).toContain(encodeURIComponent(row.thread));
+  });
+
+  it('the unread count in its count form: 3 takes the plural, 11 the singular', async () => {
+    const rows = [
+      aConversationRow().withThread('+966500000003').unread(3).build(),
+      aConversationRow().withThread('+966500000011').unread(11).build(),
+    ];
+    showList({ api: mockApi, role: 'admin', keys: ADMIN_KEYS, rows });
+    const [few, other] = within(await list()).getAllByRole('link');
+    expect(few?.getAttribute('aria-label')).toContain(W.screen.unread.few.replace('{n}', '3'));
+    expect(other?.getAttribute('aria-label')).toContain(W.screen.unread.other.replace('{n}', '11'));
   });
 
   it('an unassigned chat says so; an empty tab says «لا توجد محادثات هنا الآن.»', async () => {
