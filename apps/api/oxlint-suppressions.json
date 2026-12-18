@@ -899,7 +899,7 @@
   },
   "src/config/role/background-job/background-job.ts": {
     "stylistic/max-len": {
-      "count": 6
+      "count": 1
     }
   },
   "src/config/role/worker-kick.ts": {
@@ -5372,11 +5372,6 @@
     },
     "ab/zod-inputs": {
       "count": 2
-    }
-  },
-  "src/modules/platform/process-role/process-role.module.ts": {
-    "stylistic/max-len": {
-      "count": 1
     }
   },
   "src/modules/platform/process-role/role-http.ts": {

@@ -412,7 +412,7 @@
       "count": 1
     },
     "stylistic/max-len": {
-      "count": 5
+      "count": 4
     }
   },
   "ci-checks/roll.test.mjs": {

@@ -63,7 +63,7 @@ test('roll.sh and the deploy touch only this project (no global prune, no CRM, n
   // Comment lines may sit between the rolls; the order may not change.
   assert.match(
     roll,
-    /\n {2}roll ayat-worker\n(\s*#.*\n)* {2}roll ayat-pdf \|\| echo [^\n]*\n {2}roll ayat-api-a\n {2}roll ayat-api-b\n {2}roll ayat-api-c\n {2}roll ayat-api-d\n {2}lb\n/,
+    /\n {2}worker\n(\s*#.*\n)* {2}roll ayat-pdf \|\| echo [^\n]*\n {2}roll ayat-api-a\n {2}roll ayat-api-b\n {2}roll ayat-api-c\n {2}roll ayat-api-d\n {2}lb\n/,
     'worker → pdf sandbox → api-a → api-b → api-c → api-d → lb',
   );
   assert.match(
