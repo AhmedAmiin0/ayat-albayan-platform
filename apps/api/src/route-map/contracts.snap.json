@@ -33111,6 +33111,9 @@
     "classroom_mushaf_enabled": {
      "type": "boolean"
     },
+    "classroom_phone_board_enabled": {
+     "type": "boolean"
+    },
     "recording_consent_notice": {
      "anyOf": [
       {
@@ -33350,6 +33353,7 @@
     "meeting_link_auto",
     "meetings_in_app",
     "classroom_mushaf_enabled",
+    "classroom_phone_board_enabled",
     "recording_consent_notice",
     "recording_retention_days",
     "report_teacher_edit_minutes",
@@ -57002,6 +57006,9 @@
     "classroom_mushaf_enabled": {
      "type": "boolean"
     },
+    "classroom_phone_board_enabled": {
+     "type": "boolean"
+    },
     "recording_consent_notice": {
      "anyOf": [
       {
@@ -57244,6 +57251,7 @@
        "meeting_link_auto",
        "meetings_in_app",
        "classroom_mushaf_enabled",
+       "classroom_phone_board_enabled",
        "recording_consent_notice",
        "recording_retention_days",
        "report_teacher_edit_minutes",
@@ -57335,6 +57343,7 @@
        "meeting_link_auto",
        "meetings_in_app",
        "classroom_mushaf_enabled",
+       "classroom_phone_board_enabled",
        "recording_consent_notice",
        "recording_retention_days",
        "report_teacher_edit_minutes",
@@ -57417,6 +57426,7 @@
     "meeting_link_auto",
     "meetings_in_app",
     "classroom_mushaf_enabled",
+    "classroom_phone_board_enabled",
     "recording_consent_notice",
     "recording_retention_days",
     "report_teacher_edit_minutes",
@@ -114283,6 +114293,9 @@
     "classroom_mushaf_enabled": {
      "type": "boolean"
     },
+    "classroom_phone_board_enabled": {
+     "type": "boolean"
+    },
     "recording_consent_notice": {
      "anyOf": [
       {
@@ -114522,6 +114535,7 @@
     "meeting_link_auto",
     "meetings_in_app",
     "classroom_mushaf_enabled",
+    "classroom_phone_board_enabled",
     "recording_consent_notice",
     "recording_retention_days",
     "report_teacher_edit_minutes",
@@ -114757,6 +114771,9 @@
     "classroom_mushaf_enabled": {
      "type": "boolean"
     },
+    "classroom_phone_board_enabled": {
+     "type": "boolean"
+    },
     "recording_consent_notice": {
      "anyOf": [
       {
@@ -114996,6 +115013,7 @@
     "meeting_link_auto",
     "meetings_in_app",
     "classroom_mushaf_enabled",
+    "classroom_phone_board_enabled",
     "recording_consent_notice",
     "recording_retention_days",
     "report_teacher_edit_minutes",
@@ -115232,6 +115250,9 @@
     "classroom_mushaf_enabled": {
      "type": "boolean"
     },
+    "classroom_phone_board_enabled": {
+     "type": "boolean"
+    },
     "recording_consent_notice": {
      "anyOf": [
       {
@@ -115471,6 +115492,7 @@
     "meeting_link_auto",
     "meetings_in_app",
     "classroom_mushaf_enabled",
+    "classroom_phone_board_enabled",
     "recording_consent_notice",
     "recording_retention_days",
     "report_teacher_edit_minutes",

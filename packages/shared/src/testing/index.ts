@@ -10,3 +10,4 @@ export * from './students';
 export * from './messaging';
 export * from './sales';
 export * from './weekly-slots.builder';
+export * from './board-stroke.builder';

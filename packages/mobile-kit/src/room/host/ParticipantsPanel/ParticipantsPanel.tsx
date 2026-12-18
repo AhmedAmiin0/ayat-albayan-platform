@@ -8,7 +8,7 @@ import { KickConfirm } from './KickConfirm';
 
 /** Host controls only; read-only for everyone else. */
 export function ParticipantsPanel(props: ParticipantsPanelProps) {
-  const { panel, onClose, presence, onBrowser } = props;
+  const { panel, onClose, presence, onBrowser, board } = props;
   const title = `${t.classroom.people} · ${panel.people.length}`;
   return (
     <Sheet
@@ -26,7 +26,7 @@ export function ParticipantsPanel(props: ParticipantsPanelProps) {
       ) : null}
       <ScrollView style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 12 }}>
         {panel.people.map((p) => (
-          <PersonRow key={p.key} person={p} panel={panel} presence={presence} />
+          <PersonRow key={p.key} person={p} panel={panel} presence={presence} board={board} />
         ))}
       </ScrollView>
       <View style={{ gap: 8 }}>

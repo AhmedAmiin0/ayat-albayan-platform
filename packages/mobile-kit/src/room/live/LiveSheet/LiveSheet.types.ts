@@ -1,3 +1,4 @@
+import type { RoomBoard } from '@ab/client-core/board';
 import type { RoomPresence } from '@ab/schedule';
 import type { useHostPanel } from '../../host/use-host-panel';
 
@@ -11,4 +12,6 @@ export interface LiveSheetProps {
   onLeave: () => void;
   presence: readonly RoomPresence[];
   onBrowser: (() => void) | null;
+  /** The board whose writers the staff pick per person; null with the switch off. */
+  board: RoomBoard | null;
 }

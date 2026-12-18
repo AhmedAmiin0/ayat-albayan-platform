@@ -1,9 +1,10 @@
 import { Button } from '@ab/web-kit/components/ui/form/Button';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
+import { DrawSwitch } from './DrawSwitch';
 import type { ParticipantRowProps } from './ParticipantRow.types';
 import { K, M, ofName, shownName } from './participant-row.helpers';
 
-export function ParticipantRow({ tile, kick, mute }: ParticipantRowProps) {
+export function ParticipantRow({ tile, kick, mute, board }: ParticipantRowProps) {
   return (
     <li className="flex min-h-11 flex-wrap items-center gap-2 border-b border-rule py-2 last:border-b-0">
       <span className="min-w-0 flex-1">
@@ -43,6 +44,7 @@ export function ParticipantRow({ tile, kick, mute }: ParticipantRowProps) {
           {K.action}
         </Button>
       )}
+      <DrawSwitch tile={tile} board={board} />
     </li>
   );
 }

@@ -3,7 +3,8 @@ import { render } from '@testing-library/react';
 import { vi } from 'vitest';
 import { ClassroomRoom } from '@ab/web-kit/classroom/room/components/ClassroomRoom';
 import { fakeClient, tile, type FakeClient } from '@ab/web-kit/classroom/room/livekit/fake-client';
-import { BOARD_TOPIC, decodeMessage, encodeMessage, type BoardMessage } from './model/messages';
+import { decodeBoard, encodeBoard } from '@ab/client-core/board';
+import { BOARD_TOPIC, type BoardMessage } from '@ab/shared/board';
 
 // Test data only: a room with the board, driven through the fake client's data channel.
 
@@ -20,11 +21,11 @@ export function openRoom(role: JoinRole, client: FakeClient = fakeClient({ tiles
 export function sent(c: FakeClient): { msg: BoardMessage | null; to: string[] | undefined }[] {
   return c.sendData.mock.calls
     .filter(([, o]) => o.topic === BOARD_TOPIC)
-    .map(([bytes, o]) => ({ msg: decodeMessage(bytes), to: o.to }));
+    .map(([bytes, o]) => ({ msg: decodeBoard(bytes), to: o.to }));
 }
 
 /** A board message from another participant. */
 export function from(c: FakeClient, who: { identity: string; role: JoinRole }) {
   return (msg: BoardMessage) =>
-    c.receive({ bytes: encodeMessage(msg), topic: BOARD_TOPIC, from: who });
+    c.receive({ bytes: encodeBoard(msg), topic: BOARD_TOPIC, from: who });
 }

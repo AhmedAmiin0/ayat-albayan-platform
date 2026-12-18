@@ -1,3 +1,4 @@
+import type { RoomBoard } from '@ab/client-core/board';
 import type { RoomPresence } from '@ab/schedule';
 import type { useHostPanel } from '../use-host-panel';
 
@@ -10,4 +11,6 @@ export interface ParticipantsPanelProps {
   onBrowser: (() => void) | null;
   /** The sheet is up (kept mounted, so it slides in and out). */
   open: boolean;
+  /** The per-person board writing switch; null with the phone board switch off. */
+  board: RoomBoard | null;
 }

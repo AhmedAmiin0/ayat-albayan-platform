@@ -2,12 +2,14 @@ import { View } from 'react-native';
 import { t } from '../../../lib/i18n/i18n';
 import { AppText, Notice } from '../../../ui';
 import { type, useTheme } from '../../../theme';
-import { MushafShareButton, MushafStage } from '../../mushaf';
-import { ParticipantGrid } from '../ParticipantGrid';
+import { BoardShareButton } from '../../board';
+import { MushafShareButton } from '../../mushaf';
 import { RoomControls } from '../RoomControls';
+import { stageOf } from './room-live.helpers';
 import type { RoomLiveProps } from './RoomLive.types';
 
-export function RoomLive({ snap, Video, controls, chatUnread, sheet, mushaf }: RoomLiveProps) {
+export function RoomLive(props: RoomLiveProps) {
+  const { snap, controls, chatUnread, sheet, mushaf, board } = props;
   const { color } = useTheme();
   return (
     <View style={{ flex: 1 }}>
@@ -31,12 +33,9 @@ export function RoomLive({ snap, Video, controls, chatUnread, sheet, mushaf }: R
           <Notice message={`${t.classroom.mute.byStaff}\n${t.mobileRoom.mutedHint}`} />
         </View>
       ) : null}
-      {mushaf.open ? (
-        <MushafStage room={mushaf} />
-      ) : (
-        <ParticipantGrid tiles={snap.tiles} Video={Video} actions={controls} />
-      )}
-      <MushafShareButton room={mushaf} />
+      {stageOf(props)}
+      {board.shown ? null : <MushafShareButton room={mushaf} />}
+      <BoardShareButton phone={board} />
       <RoomControls
         state={{ micOn: snap.micOn, camOn: snap.camOn, output: controls.output, chatUnread }}
         actions={controls}

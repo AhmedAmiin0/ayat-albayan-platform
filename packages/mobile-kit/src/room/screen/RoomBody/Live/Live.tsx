@@ -11,6 +11,7 @@ export function Live({ screen, platform }: LiveProps) {
       controls={liveControls(screen)}
       chatUnread={screen.chat ? screen.chat.unread : null}
       mushaf={screen.mushaf}
+      board={screen.board}
       sheet={
         <LiveSheet
           which={screen.sheet}
@@ -19,6 +20,7 @@ export function Live({ screen, platform }: LiveProps) {
           onLeave={screen.leave}
           presence={screen.presence}
           onBrowser={screen.browser}
+          board={screen.board.canOpen ? screen.board.board : null}
         />
       }
     />

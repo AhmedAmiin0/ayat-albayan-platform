@@ -1,5 +1,6 @@
 import type { RoomPresence } from '@ab/schedule';
 import { useState } from 'react';
+import { usePhoneBoard, type BoardRoomOptions, type PhoneBoardInput } from '../board';
 import type { RoomHost } from '../host/host-types';
 import { useHostPanel } from '../host/use-host-panel';
 import type { SheetName } from '../live/LiveSheet';
@@ -26,9 +27,12 @@ export interface RoomScreenInput extends RoomSessionInput {
   backSource?: BackSource | undefined;
   /** The shared mushaf page: the admin switch and, for the lesson teacher, the save. */
   mushaf?: MushafRoomOptions | undefined;
+  /** The whiteboard drawn on the phone: the admin switch. */
+  board?: BoardRoomOptions | undefined;
 }
 
 const NO_SHARE: MushafRoomOptions = { enabled: false };
+const NO_BOARD: BoardRoomOptions = { enabled: false };
 
 type Joined = ReturnType<typeof useRoomSession>['joined'];
 const roleOf = (joined: Joined) => joined?.role ?? null;
@@ -52,6 +56,16 @@ const mushafInput = (
   options: options ?? NO_SHARE,
 });
 
+const boardInput = (
+  session: ReturnType<typeof useRoomSession>,
+  options: BoardRoomOptions | undefined,
+): PhoneBoardInput => ({
+  room: session.client,
+  snap: session.snap,
+  role: roleOf(session.joined),
+  options: options ?? NO_BOARD,
+});
+
 /** Null when this room shows no chat control. */
 function chatControl(chat: RoomChat | null, locked: boolean, explain: () => void) {
   if (!chat || (locked && chat.whenLocked === 'hide')) return null;
@@ -60,9 +74,10 @@ function chatControl(chat: RoomChat | null, locked: boolean, explain: () => void
 
 /** Leaving stays on the screen; only back exits. */
 export function useRoomFlow(props: RoomScreenInput) {
-  const { onExit, host, chat, presence, backSource, onBrowser, mushaf, ...input } = props;
+  const { onExit, host, chat, presence, backSource, onBrowser, mushaf, board, ...input } = props;
   const session = useRoomSession(input);
   const page = useRoomMushaf(mushafInput(session, mushaf));
+  const phoneBoard = usePhoneBoard(boardInput(session, board));
   const [sheet, setSheet] = useState<SheetName | null>(null);
   const live = session.phase.step === 'live';
   const panel = useHostPanel({
@@ -81,6 +96,7 @@ export function useRoomFlow(props: RoomScreenInput) {
     live,
     panel,
     mushaf: page,
+    board: phoneBoard,
     presence: presence ?? [],
     sheet: live ? sheet : null,
     openSheet: setSheet,

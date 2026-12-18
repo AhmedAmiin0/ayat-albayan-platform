@@ -5,6 +5,8 @@ import { t } from '../../../lib/i18n/i18n';
 import { EMPTY_SNAPSHOT, type RoomSnapshot } from '../../model/room-types';
 import { fakeFiles, fakeFont } from '../../mushaf/testing/mushaf-pages.fixture';
 import { LEAD } from '../../mushaf/testing/mushaf-stage.fixture';
+import type { PhoneBoard } from '../../board';
+import { aPhoneBoard } from '../../board/testing/phone-board.fixture';
 import { fakePlatform, tile } from '../../state/room-test-kit';
 import { RoomLive } from './RoomLive';
 
@@ -23,7 +25,11 @@ const controls = (mutedByStaff: boolean) => ({
   mutedByStaff,
 });
 
-function draw(snap: Partial<RoomSnapshot>, mutedByStaff = false) {
+function draw(
+  snap: Partial<RoomSnapshot>,
+  mutedByStaff = false,
+  board: PhoneBoard = aPhoneBoard(),
+) {
   const shown: RoomSnapshot = { ...EMPTY_SNAPSHOT, status: 'connected', tiles: [tile()], ...snap };
   return render(
     <RoomLive
@@ -41,6 +47,7 @@ function draw(snap: Partial<RoomSnapshot>, mutedByStaff = false) {
         font: fakeFont(),
       }}
       sheet={<Text>sheet</Text>}
+      board={board}
     />,
   );
 }
@@ -62,4 +69,23 @@ test('reconnecting: a banner says so', async () => {
 test('muted by the teacher: a notice says how to turn the mic back on', async () => {
   await draw({}, true);
   expect(screen.getByText(MUTED_LINE)).toBeTruthy();
+});
+
+test('the board the staff opened takes the stage in place of the videos', async () => {
+  await draw({}, false, aPhoneBoard({ board: { open: true } }));
+  expect(screen.getByTestId('board-stage')).toBeTruthy();
+  expect(screen.queryByTestId('room-grid')).toBeNull();
+});
+
+test('switch off: an open board stays the web\'s board video in the grid, as today', async () => {
+  await draw({}, false, aPhoneBoard({ enabled: false, board: { open: true } }));
+  expect(screen.getByTestId('room-grid')).toBeTruthy();
+  expect(screen.queryByTestId('board-stage')).toBeNull();
+  expect(screen.queryByRole('button', { name: t.classroom.board.shareOn })).toBeNull();
+});
+
+test('while the board holds the stage, the hidden page offers no share button', async () => {
+  await draw({}, false, aPhoneBoard({ board: { open: true } }));
+  expect(screen.queryByRole('button', { name: t.mushaf.share.start })).toBeNull();
+  expect(screen.queryByRole('button', { name: t.classroom.board.shareOn })).toBeNull();
 });

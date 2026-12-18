@@ -5,6 +5,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./mushaf": "./src/teaching/lesson-room/mushaf/index.ts",
+    "./board": "./src/teaching/lesson-room/board/index.ts",
     "./mushaf/testing": "./src/teaching/lesson-room/mushaf/testing/index.ts"
   },
   "scripts": {
