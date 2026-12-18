@@ -3,7 +3,7 @@ import type { Call } from '../../core/http';
 import { routeQuery } from '../../core/query';
 import type { CrmSectionCalls, CrmSectionsQuery } from './crm-sections-api.types';
 
-/** The «أقسام التواصل» switches (docs/77 §5) on one api client. */
+/** The the communication sections page switches (docs/77 §5) on one api client. */
 export function crmSectionCalls(call: Call): CrmSectionCalls {
   return {
     view: () => call({ route: crmSectionRoutes.view }),

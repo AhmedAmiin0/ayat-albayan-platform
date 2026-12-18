@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import type { CrmSettingKey, CrmSwitches } from './crm.types';
 
-/** The CRM sections of docs/77 §5, in the order of «أقسام التواصل». */
+/** The CRM sections of docs/77 §5, in the order of the communication sections page. */
 export const CRM_SECTIONS = [
   'inbox',
   'contacts',

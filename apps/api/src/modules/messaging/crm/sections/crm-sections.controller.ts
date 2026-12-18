@@ -6,7 +6,7 @@ import type { AuthUser } from '@/common/auth/verify-token';
 import { Route, RouteInput, type RouteInputOf } from '@/common/http/route';
 import { CrmSectionsService } from './crm-sections.service';
 
-/** «أقسام التواصل»: the CRM section switches (docs/77 §5, R-LEAD-02). */
+/** the communication sections page: the CRM section switches (docs/77 §5, R-LEAD-02). */
 @ApiBearerAuth()
 @Controller()
 export class CrmSectionsController {

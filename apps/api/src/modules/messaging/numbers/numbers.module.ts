@@ -22,7 +22,7 @@ import { MetaAppSecretsRepo, MetaAppsLinks, MetaAppsRepo } from './meta-apps/sto
  * check's per-number store) to WhatsappModule, which imports this module so the config loads first.
  * DB, settings and audit come from the global modules; RulesParity from the global NotificationRulesModule.
  * TeacherChatModule: the teacher chat mode and its number (docs/71 Part 2); CrmSectionsModule:
- * the «أقسام التواصل» switches (docs/77 §5).
+ * the the communication sections page switches (docs/77 §5).
  */
 @Module({
   imports: [TeacherChatModule, CrmSectionsModule],

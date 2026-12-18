@@ -1,7 +1,7 @@
 import { crmSectionSchema } from '@ab/settings';
 import { z } from 'zod';
 
-/** One row of «أقسام التواصل»: its switch, and whether it may be turned on yet. */
+/** One row of the communication sections page: its switch, and whether it may be turned on yet. */
 export const crmSectionStateSchema = z.object({
   section: crmSectionSchema,
   on: z.boolean(),

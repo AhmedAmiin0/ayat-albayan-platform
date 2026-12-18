@@ -5,7 +5,7 @@ import {
   crmSectionsViewSchema,
 } from './crm-sections.schemas';
 
-/** docs/77 §5: the «أقسام التواصل» switches. Turning a section off never deletes data. */
+/** docs/77 §5: the the communication sections page switches. Turning a section off never deletes data. */
 export const crmSectionRoutes = {
   view: defineRoute({
     method: 'GET',
