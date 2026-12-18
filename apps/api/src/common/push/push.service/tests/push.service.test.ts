@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PushChannels } from '@/common/push/dispatch/push.channels';
 import {
   fakePushDb,
@@ -18,6 +18,8 @@ const admins = [
 ];
 
 describe('PushService.notifyAdmins (R-MOB-01, rule 8)', () => {
+  afterEach(() => vi.restoreAllMocks());
+
   it('logs one row per admin keyed kind:subject:profile and pushes to their devices and browsers', async () => {
     const { db, writes } = fakePushDb(admins);
     const transport = vi.fn<PushTransport>(async (m) => okTickets(m.length));
@@ -76,7 +78,6 @@ describe('PushService.notifyAdmins (R-MOB-01, rule 8)', () => {
     expect(send).toHaveBeenCalledWith(
       expect.objectContaining({ row: { id: expect.any(String), created_at: ROW_CREATED_AT } }),
     );
-    send.mockRestore();
   });
 
   it('never throws: a transport failure is only logged', async () => {
