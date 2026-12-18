@@ -2,6 +2,7 @@ import { describe, expect, expectTypeOf, it } from 'vitest';
 import ar from '../../i18n/ar.json' with { type: 'json' };
 import en from '../../i18n/en.json' with { type: 'json' };
 import {
+  CRM_SETTING_KEYS,
   SETTING_KEYS,
   type SettingKey,
   SETTINGS_LAYOUT,
@@ -36,6 +37,7 @@ const LEGACY_PAGE_ORDER = [
   'short_link_extra_hosts',
   'whatsapp_calls_enabled',
   'calls_permission_template',
+  ...CRM_SETTING_KEYS,
   'booking_horizon_weeks',
   'late_cancel_hours',
   'makeup_window_days',

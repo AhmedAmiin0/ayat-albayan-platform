@@ -1,6 +1,7 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import * as root from '..';
 import type {
+  CrmSettingKey,
   AcademySettings,
   CamelKey,
   CustomConfigUpsert,
@@ -75,6 +76,10 @@ const DEFAULTS_LITERAL = Object.freeze({
   activity_retention_days: 180,
   family_login_enabled: false, login_code_ttl_minutes: 10, login_code_max_attempts: 5,
   presence_enabled: true, maintenance_mode: false, app_min_build_staff: 0, app_min_build_family: 0,
+  crm_inbox_enabled: false, crm_contacts_enabled: false, crm_pipeline_enabled: false,
+  crm_broadcasts_enabled: false, crm_automations_enabled: false, crm_ai_enabled: false,
+  crm_dashboard_enabled: false, crm_instagram_enabled: false, crm_messenger_enabled: false,
+  crm_api_enabled: false,
   teacher_chats_enabled: false, teacher_student_messages_enabled: false,
   teacher_earnings_enabled: false,
   teacher_statements_enabled: false, teacher_feedback_enabled: false,
@@ -89,9 +94,9 @@ describe('@ab/shared export surface (settings, custom config, integrations, goog
     expect(surface[name]).toBeDefined();
   });
 
-  it('SETTING_DEFAULTS holds the 77 keys with today\'s values', () => {
-    expect(Object.keys(DEFAULTS_LITERAL)).toHaveLength(77);
-    expect(root.SETTING_KEYS).toHaveLength(77);
+  it('SETTING_DEFAULTS holds the 87 keys with today\'s values', () => {
+    expect(Object.keys(DEFAULTS_LITERAL)).toHaveLength(87);
+    expect(root.SETTING_KEYS).toHaveLength(87);
     expect(root.SETTING_DEFAULTS).toEqual(DEFAULTS_LITERAL);
   });
 
@@ -121,7 +126,7 @@ describe('@ab/shared export surface (settings, custom config, integrations, goog
       | 'teacher_feedback_enabled'
       | 'family_chat_enabled' | 'family_meetings_in_app'
       | 'maintenance_mode' | 'teacher_student_chat_mode' | 'classroom_mushaf_enabled'
-      | 'app_min_build_staff' | 'app_min_build_family'
+      | 'app_min_build_staff' | 'app_min_build_family' | CrmSettingKey
     >();
     expectTypeOf<PublicSettings>().toEqualTypeOf<Pick<AcademySettings, PublicSettingKey>>();
     expectTypeOf<keyof PublicConfig>().toEqualTypeOf<PublicSettingKey | 'custom'>();
