@@ -17,7 +17,7 @@ const fewerLine = (most: number | null, count: number): string | null =>
 
 const isBusy = (dates: readonly string[]): boolean => dates.length > 0;
 
-export function pickerPlan(p: WeekdayTimePickerProps): PickerPlan {
+function pickerPlan(p: WeekdayTimePickerProps): PickerPlan {
   const dates = lessonDates(p.days, p.course);
   const span = spanOf(dates, p.course.startsOn);
   const rows: DayRow[] = p.days.map((pick) => ({
