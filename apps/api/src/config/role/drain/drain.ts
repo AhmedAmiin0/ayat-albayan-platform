@@ -1,3 +1,4 @@
+import { errorMessage } from '@ab/core';
 import { Logger } from '@nestjs/common';
 import type { StopDeps } from './drain.types';
 
@@ -16,15 +17,13 @@ export const pause = (ms: number, cut: AbortSignal): Promise<void> =>
     );
   });
 
-const reasonOf = (e: unknown): string => (e instanceof Error ? (e.stack ?? e.message) : String(e));
-
 async function stop(deps: StopDeps, cut: AbortSignal): Promise<void> {
   deps.state.draining = true;
   await deps.wait(deps.drainMs, cut);
   await deps.close().then(
     () => deps.exit(0),
     (e: unknown) => {
-      log.error(`shutdown failed: ${reasonOf(e)}`);
+      log.error(`shutdown failed: ${errorMessage(e)}`);
       deps.exit(1);
     },
   );
