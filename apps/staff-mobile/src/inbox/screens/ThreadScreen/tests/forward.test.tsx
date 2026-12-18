@@ -26,17 +26,19 @@ const UUID = /^[0-9a-f-]{36}$/;
 const link = message({ id: uid('m1'), direction: 'inbound', status: 'delivered', body: 'رابط الحلقة', forwardable: true, created_at: minutesAgo(9) });
 const chat = (n: number, fields: Partial<ThreadView> = {}): ThreadView => ({
   ...thread,
+  last_inbound_at: minutesAgo(30),
   phone_e164: `+96650000000${n}`,
   display_name: `ولي أمر ${n}`,
   ...fields,
 });
 const chats = [
   chat(1),
-  chat(2, { session_open: false }),
+  chat(2, { session_open: false, last_inbound_at: minutesAgo(25 * 60) }),
   chat(3),
   chat(4),
   chat(5),
   chat(6, { display_name: null }),
+  chat(7),
 ];
 
 async function openPicker() {
@@ -61,19 +63,21 @@ beforeEach(() => {
   mockApiSend.mockReset();
 });
 
-test('the picker lists the newest chats; outside the window a chat says so but stays selectable', async () => {
+test('the picker lists the newest chats; outside the window a chat cannot be picked and says why', async () => {
   await openPicker();
-  expect(screen.getByText(selectedLine(0, 5))).toBeTruthy();
+  expect(screen.getByText(t.crm.inbox.select.forwardPick.replace('{max}', '5'))).toBeTruthy();
   expect(sendButton().props.accessibilityState).toMatchObject({ disabled: true });
-  expect(row('ولي أمر 2').props.accessibilityHint).toBe(t.inbox.forward.skip.session_closed);
+  expect(row('ولي أمر 2').props.accessibilityHint).toBe(t.crm.inbox.select.windowPassed);
   await pick('ولي أمر 2');
-  expect(row('ولي أمر 2').props.accessibilityState).toMatchObject({ checked: true });
+  expect(row('ولي أمر 2').props.accessibilityState).toMatchObject({ checked: false, disabled: true });
+  await pick('ولي أمر 1');
+  expect(row('ولي أمر 1').props.accessibilityState).toMatchObject({ checked: true });
   expect(screen.getByText(selectedLine(1, 5))).toBeTruthy();
 });
 
 test('up to five: the sixth is off and the counter says why; unpicking one frees it', async () => {
   await openPicker();
-  for (const n of [1, 2, 3, 4, 5]) await pick(`ولي أمر ${n}`);
+  for (const n of [1, 3, 4, 5, 7]) await pick(`ولي أمر ${n}`);
   expect(screen.getByText(t.inbox.forward.max.replace('{max}', '5'))).toBeTruthy();
   expect(screen.getByRole('checkbox', { name: /0006/ }).props.accessibilityState).toMatchObject({ disabled: true });
   await pick('ولي أمر 1');
@@ -84,21 +88,21 @@ test('«أرسل» posts the message, the picks in order and an id; the chat sho
   mockApiSend.mockResolvedValue({
     results: [
       { phone: '+966500000003', sent: true, message_id: uid('c3') },
-      { phone: '+966500000002', sent: false, reason: 'session_closed' },
+      { phone: '+966500000004', sent: false, reason: 'session_closed' },
     ],
   });
   await openPicker();
   await pick('ولي أمر 3');
-  await pick('ولي أمر 2');
+  await pick('ولي أمر 4');
   await fireEvent.press(sendButton());
   expect(mockApiSend).toHaveBeenCalledWith('POST', '/threads/forward', {
     messageId: link.id,
-    targets: ['+966500000003', '+966500000002'],
+    targets: ['+966500000003', '+966500000004'],
     clientRequestId: expect.stringMatching(UUID),
   });
   const notice = await screen.findByTestId('chat-notice');
   expect(within(notice).getByText(t.inbox.forward.result.replace('{sent}', '1').replace('{skipped}', '1'))).toBeTruthy();
-  expect(within(notice).getByText(`ولي أمر 2: ${t.inbox.forward.skip.session_closed}`)).toBeTruthy();
+  expect(within(notice).getByText(`ولي أمر 4: ${t.inbox.forward.skip.session_closed}`)).toBeTruthy();
   expect(screen.queryByTestId('forward-list')).toBeNull();
   await fireEvent.press(within(notice).getByRole('button', { name: t.inbox.forward.close }));
   expect(screen.queryByTestId('chat-notice')).toBeNull();
@@ -119,7 +123,7 @@ test('a failed post keeps the picks and says so; sending again reuses the same c
     (c) => (c[2] as { clientRequestId: string }).clientRequestId,
   );
   expect(ids[1]).toBe(ids[0]);
-  expect(await screen.findByText(t.inbox.forward.result.replace('{sent}', '1').replace('{skipped}', '0'))).toBeTruthy();
+  expect(await screen.findByText(t.crm.inbox.select.forwarded)).toBeTruthy();
 });
 
 test('the search goes to GET /threads?search=', async () => {
