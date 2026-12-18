@@ -1,3 +1,4 @@
+import { BOOK_MAX_BYTES_CEILING } from '@ab/shared';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -35,8 +36,9 @@ describe('migration 20261220000100: lesson books', () => {
     expect(policy).toContain('(select public.my_teacher_id()) is not null and');
   });
 
-  it('the bucket is private and capped at 60 MiB', () => {
-    expect(books).toMatch(/\('lesson-books', 'lesson-books', false, 62914560/u);
+  it('the bucket is private and capped at 15 MiB, the ceiling the sandbox holds', () => {
+    expect(books).toMatch(/\('lesson-books', 'lesson-books', false, 15728640/u);
+    expect(15728640).toBe(BOOK_MAX_BYTES_CEILING);
   });
 });
 

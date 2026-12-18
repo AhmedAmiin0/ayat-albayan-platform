@@ -33,8 +33,8 @@ admin library and room on web), then PR B (both phone apps, OTA only). Phase 2 a
 ## PDF to pages (server only)
 - Upload: a new private bucket `lesson-books` (docs/45; its cap and type list in
   `store/bucket-rules.ts`, `application/pdf` only); the API signs a PUT to
-  `<id>/<version>/source.pdf`. `books_max_mb` (default 60, under the files host's 64 MB wall) and
-  `books_max_pages` (default 400) are settings. On «uploaded» the API reads the first bytes
+  `<id>/<version>/source.pdf`. `books_max_mb` (default and ceiling 15: what the PDF sandbox
+  holds, docs/09) and `books_max_pages` (default 400) are settings. On «uploaded» the API reads the first bytes
   (`%PDF-`), never trusting the name or the client's type, then queues the job.
 - Job `books.render` (pg-boss, singleton key `book:<id>:<version>`, so a repeat does nothing new):
   `pdfinfo` for the page count, then `pdftoppm -jpeg -jpegopt quality=80 -scale-to-x 1280
@@ -141,4 +141,4 @@ admin library and room on web), then PR B (both phone apps, OTA only). Phase 2 a
 
 ## Defaults the owner can change
 - Teachers cannot upload until the admin grants `books.upload_own`.
-- 60 MB and 400 pages per PDF; pages as 1280 px JPEG.
+- 15 MB and 400 pages per PDF; pages as 1280 px JPEG.

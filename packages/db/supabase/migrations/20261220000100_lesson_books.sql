@@ -12,8 +12,8 @@
 -- 4. RLS: admins read everything; a teacher (only a teacher) reads the ready, enabled books open
 --    to them. Clients never write: the API (service role) checks permissions, the upload and
 --    the job's results.
--- 5. Bucket lesson-books: private, 60 MiB (books_max_mb's ceiling, under the files host's 64 MB
---    wall). A client uploads application/pdf only (the API signs source.pdf alone and checks its
+-- 5. Bucket lesson-books: private, 15 MiB (books_max_mb's ceiling: what the PDF sandbox holds,
+--    docs/09). A client uploads application/pdf only (the API signs source.pdf alone and checks its
 --    first bytes); the JPEG pages and manifest.json are the job's own writes. No storage.objects
 --    policy: the API signs every upload and every page read with the service role.
 --
@@ -117,7 +117,7 @@ grant all on public.lesson_books to service_role;
 grant all on public.lesson_book_teachers to service_role;
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types) values
-  ('lesson-books', 'lesson-books', false, 62914560, array['application/pdf', 'image/jpeg',
+  ('lesson-books', 'lesson-books', false, 15728640, array['application/pdf', 'image/jpeg',
    'application/json'])
 on conflict (id) do update set public = false, file_size_limit = excluded.file_size_limit,
   allowed_mime_types = excluded.allowed_mime_types;

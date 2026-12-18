@@ -23,7 +23,9 @@ export function readCapped(stream: Readable, max: number): Promise<Buffer | null
       }
       chunks.push(chunk);
     });
-    stream.once('end', () => resolve(Buffer.concat(chunks)));
+    // Emptied as it is joined: the 'data' listener keeps `chunks` alive until the answer goes out,
+    // and ayat-pdf's 128 MB should hold the PDF twice at most (the body, its /tmp copy).
+    stream.once('end', () => resolve(Buffer.concat(chunks.splice(0))));
     stream.once('close', () => resolve(null));
     stream.once('error', reject);
   });

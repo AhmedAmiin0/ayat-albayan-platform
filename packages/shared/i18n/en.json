@@ -5132,7 +5132,7 @@
       "meetingsInApp": "When on, online lessons and internal meetings open inside the mobile app with audio and video. When off, they open in the browser as before. Needs app version 0.4.0 or later; older versions always open the browser. Nothing changes on the website.",
       "classroomMushafEnabled": "When on, the teacher can share a Quran page in the platform lesson room and mark the words the student got wrong, which then reach the lesson report. When off, the «Share the Quran page» button is hidden in every app. Google Meet lessons never show it.",
       "classroomBooksEnabled": "When on, the teacher opens lesson books (such as Nour Al-Bayan) in the platform lesson room and marks the page; the marks reach the lesson report. When off, books are hidden in every app.",
-      "booksMaxMb": "The largest PDF uploaded to the lesson library, in megabytes (60 at most).",
+      "booksMaxMb": "The largest PDF uploaded to the lesson library, in megabytes (15 at most).",
       "booksMaxPages": "The most pages a lesson library book may have; a longer file is refused.",
       "fxFreshHours": "After this, a new rate is fetched from the provider.",
       "uploadMaxMb": "For receipts, booking invoices and files sent from the chat, up to 10 MB.",
