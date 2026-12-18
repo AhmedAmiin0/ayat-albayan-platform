@@ -1,7 +1,7 @@
 import { Logger } from '@nestjs/common';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { jobGate } from '@/config/role/background-job';
-import { WorkerLeaseRepo } from '@/modules/platform/worker-lease/worker-lease.repo';
+import type { WorkerLeaseRepo } from '@/modules/platform/worker-lease/worker-lease.repo';
 import { WorkerLease } from '@/modules/platform/worker-lease/worker-lease.service';
 
 function leaseWith(held: boolean) {
