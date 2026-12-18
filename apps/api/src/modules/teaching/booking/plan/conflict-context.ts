@@ -3,7 +3,8 @@ import type { ConflictInput } from '@ab/schedule';
 import { BusyRepo } from '@/modules/teaching/scheduling/conflicts/busy.repo';
 import { AvailabilityRepo } from '@/modules/people/teachers/availability/availability.repo';
 import { RuleProjectionRepo } from '@/modules/teaching/scheduling';
-import type { UtcRange as Range } from '@ab/time';
+import { DAY_MS, type UtcRange as Range } from '@ab/time';
+import { BookingSettings } from '@/modules/teaching/booking/booking.settings';
 
 type ContextQuery = Range & {
   teacherId: string;
@@ -16,6 +17,9 @@ type ContextQuery = Range & {
 type ConflictContextRows = Omit<ConflictInput, 'proposed'>;
 
 const NO_COURSE = { ruleIds: [], lessonIds: [] };
+const NOT_PROJECTED = { teacher: [], students: [] };
+/** HorizonJob runs once a day; a missed run or two must not hide an occurrence. */
+const JOB_SLACK_MS = 2 * DAY_MS;
 
 /**
  * Loads what findConflicts checks against (R-SCH-04, issue B3): the teacher's bookable grid and
@@ -29,6 +33,7 @@ export class ConflictContext {
     private readonly availability: AvailabilityRepo,
     private readonly busy: BusyRepo,
     private readonly projection: RuleProjectionRepo,
+    private readonly settings: BookingSettings,
   ) {}
 
   async load(q: ContextQuery): Promise<ConflictContextRows> {
@@ -50,7 +55,7 @@ export class ConflictContext {
     };
   }
 
-  /** The course that moves, then the projection without its rules. */
+  /** The course that moves, then the projection without its rules (past the horizon only). */
   private async moving(q: ContextQuery) {
     const span = { from: q.from, to: q.to };
     const { teacherId, studentIds } = q;
@@ -58,7 +63,15 @@ export class ConflictContext {
       ? await this.busy.courseLessons({ subscriptionId: q.excludeCourse, studentIds, span })
       : NO_COURSE;
     const excludeRuleIds = course.ruleIds;
-    const projected = await this.projection.busy({ teacherId, studentIds, span, excludeRuleIds });
+    const projected = (await this.generated(span))
+      ? NOT_PROJECTED
+      : await this.projection.busy({ teacherId, studentIds, span, excludeRuleIds });
     return { course, projected };
+  }
+
+  /** Every occurrence of the span is a lesson row already: it ends inside the horizon. */
+  private async generated(span: Range): Promise<boolean> {
+    const weeks = (await this.settings.read()).booking_horizon_weeks;
+    return span.to.getTime() <= new Date().getTime() + weeks * 7 * DAY_MS - JOB_SLACK_MS;
   }
 }

@@ -1,4 +1,4 @@
-import { ConflictException } from '@nestjs/common';
+import { BadRequestException, ConflictException } from '@nestjs/common';
 import type { PostgrestError } from '@supabase/supabase-js';
 import { describe, expect, it } from 'vitest';
 import type { Db } from '@/common/db/db.module';
@@ -17,6 +17,14 @@ describe('rpcError — lesson RPC errors → HTTP (docs/10 §3)', () => {
       expect(errorCode(e)).toBe(code);
       expect((e as ConflictException).getResponse()).toEqual({ code, message: code });
     }
+  });
+
+  it('the start change_course moves back (migration 20261219000700): 409 moved, 400 counted', () => {
+    const changed = rpcError(pgError('P0001', 'start_date_changed'));
+    expect([changed instanceof ConflictException, errorCode(changed)]).toEqual([true, 'start_date_changed']);
+    const counted = rpcError(pgError('P0001', 'starts_before_subscription'));
+    expect(counted).toBeInstanceOf(BadRequestException);
+    expect(errorCode(counted)).toBe('starts_before_subscription');
   });
 
   it('a unique violation on a generated slot → 409 slot_taken; other unique keys are not', () => {

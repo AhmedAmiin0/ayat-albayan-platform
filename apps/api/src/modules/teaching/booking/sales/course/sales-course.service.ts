@@ -13,7 +13,10 @@ import { HttpStatus, Injectable } from '@nestjs/common';
 import { can } from '@/common/auth/permissions';
 import { StartBack } from '@/modules/finance/subscriptions';
 import type { AuthUser } from '@/common/auth/verify-token';
-import { plannedCourseEnd } from '@/modules/teaching/booking/core/booking.course-end';
+import {
+  plannedCourseEnd,
+  plannedCourseFirstDay,
+} from '@/modules/teaching/booking/core/booking.course-end';
 import { courseFacts } from '@/modules/teaching/booking/core/course-read';
 import type { PrepareOptions } from '@/modules/teaching/booking/plan/booking.planner';
 import { SalesBookingScope } from '@/modules/teaching/booking/sales/booking/sales-booking.ownership';
@@ -68,7 +71,8 @@ export class SalesCourse {
     // The audit names the course a renewal follows, whichever days were picked.
     const { previous } = courseFacts({ rows, now, subscriptionId: sub.id, booked });
     const course = { package: sub.package, subscriptionId: sub.id, follows: previous?.subscriptionId ?? null };
-    const back = await this.start.back(sub, req.startsOn);
+    const firstDay = plannedCourseFirstDay({ rule: { ...req, single: false }, now });
+    const back = await this.start.back(sub, firstDay ?? req.startsOn);
     return { invoiceWaived: true, endsOn, course, ...back };
   }
 

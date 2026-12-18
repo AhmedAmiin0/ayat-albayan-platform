@@ -40,20 +40,22 @@ describe('WeeklySlotsService: the dates a time clashes on, and why', () => {
     const { service, projection } = setup();
     const later = { id: 'p1', ...span('2026-11-01T15:00:00Z', '2026-11-01T15:45:00Z') }; // 18:00
     projection.busy.mockResolvedValue({ teacher: [later], students: [] });
-    const res = await service.weekly(query());
+    const res = await service.weekly(query({ weeks: 6 }));
     expect(timeOn(res, 0, '18:00')?.busy).toEqual(on('2026-11-01', 'teacher_busy'));
   });
 
-  it('excludeCourse: the moving course’s lessons and rules block nothing', async () => {
+  it('excludeCourse: its student’s course lessons and rules block nothing, hers or the teacher’s', async () => {
     const { service, availability, busy, projection } = setup();
     availability.listBusyLessons.mockResolvedValue([TEACHER_LESSON]);
+    busy.studentLessons.mockResolvedValue([{ ...TEACHER_LESSON, student_id: IDS.s1 }]);
     busy.courseLessons.mockResolvedValue({ ruleIds: ['r1'], lessonIds: ['lt'] });
-    const res = await service.weekly(query({ excludeCourse: COURSE }));
+    const moving = { studentIds: IDS.s1, excludeCourse: COURSE, weeks: 6 };
+    const res = await service.weekly(query(moving));
     expect(timeOn(res, 0, '17:00')?.busy).toEqual([]);
-    const range = { from: new Date('2026-10-24T21:00:00Z'), to: new Date('2026-11-07T21:45:00Z') };
-    const course = { subscriptionId: COURSE, studentIds: [], span: range };
+    const range = { from: new Date('2026-10-24T21:00:00Z'), to: new Date('2026-12-05T21:45:00Z') };
+    const course = { subscriptionId: COURSE, studentIds: [IDS.s1], span: range };
     expect(busy.courseLessons).toHaveBeenCalledWith(course);
-    const who = { teacherId: IDS.teacher, studentIds: [], span: range, excludeRuleIds: ['r1'] };
+    const who = { teacherId: IDS.teacher, studentIds: [IDS.s1], span: range, excludeRuleIds: ['r1'] };
     expect(projection.busy).toHaveBeenCalledWith(who);
   });
 

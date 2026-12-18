@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readerOf } from '@/common/settings/settings.fakes';
 import type { SlotsQuery } from '@ab/schedule';
 import { fakeContext, IDS } from '@/modules/teaching/booking/booking.fakes';
@@ -6,7 +6,9 @@ import type { BookingRepo } from '@/modules/teaching/booking/core/booking.repo';
 import { BookingSettings } from '@/modules/teaching/booking/booking.settings';
 import { SlotsService } from '@/modules/teaching/booking/plan/slots.service';
 
-// The course's own lessons move, so the grid shows their time free.
+// The course's own lessons move, so the grid shows their time free. Read on 1 Aug, the 4 Oct
+// window is past the 5-week horizon: its rules' occurrences are projected, not lessons yet.
+const NOW = new Date('2026-08-01T00:00:00Z');
 const SUB = '00000000-0000-4000-8000-000000000001';
 const query = (over: Partial<SlotsQuery> = {}): SlotsQuery => ({
   teacherId: IDS.teacher,
@@ -19,6 +21,9 @@ const query = (over: Partial<SlotsQuery> = {}): SlotsQuery => ({
 });
 
 describe('SlotsService — excludeCourse', () => {
+  beforeEach(() => vi.useFakeTimers({ now: NOW, toFake: ['Date'] }));
+  afterEach(() => vi.useRealTimers());
+
   it('the course’s lessons are not busy, teacher or student side; other lessons still are', async () => {
     const deps = fakeContext();
     const service = new SlotsService(deps.queries as unknown as BookingRepo, deps.context, readerOf(BookingSettings, { teachers_always_available: false }));

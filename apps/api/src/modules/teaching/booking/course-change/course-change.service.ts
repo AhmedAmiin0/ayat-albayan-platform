@@ -57,7 +57,7 @@ export class CourseChange {
     if (conflicts.length > 0 && (isSales(actor) || !req.override)) {
       throw httpError(HttpStatus.CONFLICT, 'conflict', { conflicts });
     }
-    const payload = changePayload({
+    const change = changePayload({
       req,
       actor: { id: actor.user.id, role: actor.role },
       subscriptionId: sub.id,
@@ -68,9 +68,11 @@ export class CourseChange {
       ...(await this.messaging(planned.active, req.teacherId)),
       counted: planned.counted,
     });
+    const payload = { ...change, ...this.deps.planner.moving(planned) };
     const told = toldOf({ planned, payload, actorId: actor.user.id, teacherId: req.teacherId });
-    await this.deps.planner.moveStart(planned, actor.user.id);
-    return this.deps.writer.apply({ payload, subscriptionId: sub.id, told });
+    const result = await this.deps.writer.apply({ payload, subscriptionId: sub.id, told });
+    await this.deps.planner.moved(planned, actor.user.id);
+    return result;
   }
 
   /** 404 subscription_not_found, then ownsStudent. Public: the profile's GET reads through it. */

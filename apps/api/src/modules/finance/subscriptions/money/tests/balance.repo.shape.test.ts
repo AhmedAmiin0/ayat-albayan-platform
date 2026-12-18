@@ -3,6 +3,7 @@ import { fakeDb } from '@/common/db/testing/fake-db';
 import { BalanceRepo } from '@/modules/finance/subscriptions/money/balance.repo';
 
 const VIEW = 'v_subscription_balance';
+const COLUMNS = 'subscription_id, student_id, lessons_total, lessons_used, remaining, is_last, ended_at, projected_end_at';
 const ids = (n: number, p: string) => Array.from({ length: n }, (_, i) => `${p}${String(i)}`);
 const row = (sub: string | null, student: string | null, over: Record<string, unknown> = {}) => ({
   subscription_id: sub,
@@ -19,14 +20,15 @@ const nulls = { lessons_total: null, lessons_used: null, remaining: null, is_las
 const zeroed = { lessons_total: 0, lessons_used: 0, remaining: 0, is_last: false };
 
 describe('BalanceRepo.forSubscriptions: the view by subscription id, 100 ids per trip', () => {
-  it('150 ids are two trips (100 + 50) on subscription_id, select *, keyed by subscription', async () => {
+  it('150 ids are two trips (100 + 50) on subscription_id, its columns, keyed by subscription', async () => {
     const all = ids(150, 's');
     const { db, calls, trips } = fakeDb({
       [VIEW]: [{ data: [row('s0', 'st1')] }, { data: [row('s149', 'st2', nulls)] }],
     });
     const out = await new BalanceRepo(db).forSubscriptions(all);
     expect(trips).toEqual([VIEW, VIEW]);
-    expect(calls.filter((c) => c.method === 'select').map((c) => c.args)).toEqual([['*'], ['*']]);
+    const selects = calls.filter((c) => c.method === 'select').map((c) => c.args);
+    expect(selects).toEqual([[COLUMNS], [COLUMNS]]);
     const ins = calls.filter((c) => c.method === 'in').map((c) => c.args);
     expect(ins).toEqual([
       ['subscription_id', all.slice(0, 100)],

@@ -47,11 +47,7 @@ export const STUDENTS = [
 ];
 /** Sun + Tue 16:00–22:00 Cairo: Sun 17:00 Riyadh (14:00Z) fits both before and after DST. */
 const GRID = [0, 2].map((weekday) => ({
-  id: `a${weekday}`,
-  weekday,
-  start_time: '16:00',
-  end_time: '22:00',
-  tz: 'Africa/Cairo',
+  id: `a${weekday}`, weekday, start_time: '16:00', end_time: '22:00', tz: 'Africa/Cairo',
 }));
 
 export function fakeQueries() {
@@ -86,7 +82,7 @@ function fakeBusy() {
 /** BookingCourse passing the caller's options through: no course read, no start moved. */
 export function passCourse(): BookingCourse {
   const options = vi.fn(async (_req: unknown, given?: PrepareOptions) => given);
-  return { options, startBack: vi.fn() } as unknown as BookingCourse;
+  return { options, moving: (p: unknown) => p, moved: vi.fn() } as unknown as BookingCourse;
 }
 
 export function fakeContext() {
@@ -97,6 +93,7 @@ export function fakeContext() {
     availability as unknown as AvailabilityRepo,
     busy as unknown as BusyRepo,
     projection as unknown as RuleProjectionRepo,
+    readerOf(BookingSettings), // the seeded 5-week horizon
   );
   return { queries, availability, busy, projection, context };
 }

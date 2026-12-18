@@ -1,24 +1,18 @@
 import { riyadhToday } from '@ab/time';
 import { Injectable } from '@nestjs/common';
-import { badRequest, conflict } from '@/common/http/errors';
+import { badRequest } from '@/common/http/errors';
 import { BalanceRepo } from '@/modules/finance/subscriptions/money/balance.repo';
 import { MoneyWrites } from '@/modules/finance/subscriptions/money/money-writes';
 import {
   SubscriptionsRepo,
   type SubRow,
 } from '@/modules/finance/subscriptions/shared/subscriptions.repo';
-import { StartDateEditRepo } from './start-date-edit.repo';
-
-interface StartsBack {
-  startsBack?: string;
-}
-
-interface StartBackMove {
-  id: string;
-  /** The first lesson's local day, YYYY-MM-DD. */
-  to: string;
-  actorId: string;
-}
+import type {
+  StartBackDone,
+  StartsBack,
+  StartsBackInput,
+  StartsBackRow,
+} from './start-back.types';
 
 /**
  * The start stays once a lesson of the package counted (lessons_used includes the ones used before
@@ -28,17 +22,25 @@ interface StartBackMove {
 const isFixed = (row: SubRow, used: number, to: string): boolean =>
   used > 0 || to < riyadhToday(new Date(row.created_at));
 
+/** The starts_back key of the booking RPCs: they move the start in their own transaction. */
+export const startsBackRow = (input: StartsBackInput): StartsBackRow => ({
+  subscription_id: input.subscriptionId,
+  from: input.back.from,
+  to: input.back.to,
+  tz: input.tz,
+});
+
 /**
  * A first lesson before the package's start moves that start back instead of being refused
- * (docs/75 call 1), while none of its lessons counted; the balance FIFO follows starts_on, so the
- * write recomputes it (MoneyWrites) and is audited as a start-date edit.
+ * (docs/75 call 1), while none of its lessons counted. The API checks it here; create_booking and
+ * change_course move it inside their transaction (migration 20261219000700) and write its audit
+ * row; after the commit the balance FIFO, which follows starts_on, is recomputed (recorded).
  */
 @Injectable()
 export class StartBack {
   constructor(
     private readonly rows: SubscriptionsRepo,
     private readonly balance: BalanceRepo,
-    private readonly repo: StartDateEditRepo,
     private readonly writes: MoneyWrites,
   ) {}
 
@@ -52,27 +54,21 @@ export class StartBack {
   }
 
   /**
-   * A first lesson on `startsOn`: {} on or after the package's start; before it, the day the start
-   * moves back to while it may, else 400 starts_before_subscription.
+   * A first lesson on `firstDay`: {} on or after the package's start; before it, the move from the
+   * start to that day while it may, else 400 starts_before_subscription.
    */
-  async back(sub: { id: string; starts_on: string }, startsOn: string): Promise<StartsBack> {
-    if (startsOn >= sub.starts_on) return {};
-    if (await this.fixed(sub.id, startsOn)) throw badRequest('starts_before_subscription');
-    return { startsBack: startsOn };
+  async back(
+    sub: { id: string; starts_on: string },
+    firstDay: string,
+  ): Promise<{ startsBack?: StartsBack }> {
+    if (firstDay >= sub.starts_on) return {};
+    if (await this.fixed(sub.id, firstDay)) throw badRequest('starts_before_subscription');
+    return { startsBack: { from: sub.starts_on, to: firstDay } };
   }
 
-  /**
-   * starts_on → `to` when later (a retry finds it moved and writes nothing), compare-and-set on the
-   * day read; 400 starts_before_subscription once fixed, 409 start_date_changed on a race.
-   */
-  async move(input: StartBackMove): Promise<void> {
-    const before = await this.rows.get(input.id);
-    if (before === null || before.starts_on <= input.to) return;
-    if (await this.fixed(input.id, input.to)) throw badRequest('starts_before_subscription');
-    const write = { id: before.id, from: before.starts_on, to: input.to };
-    const after = await this.repo.setStartsOn(write);
-    if (!after) throw conflict('start_date_changed');
-    const audit = { entity: 'subscriptions', entityId: after.id, action: 'update' };
-    await this.writes.done({ actorId: input.actorId, ...audit, before, after }, before.student_id);
+  /** After the commit: statuses and alerts follow the moved start (the RPC audited it). */
+  async recorded(done: StartBackDone): Promise<void> {
+    const entry = { entity: 'subscriptions', entityId: done.subscriptionId, action: 'update' };
+    await this.writes.recorded({ actorId: done.actorId, ...entry }, done.studentId);
   }
 }

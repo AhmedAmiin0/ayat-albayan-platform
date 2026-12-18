@@ -8,15 +8,16 @@ import { asResponse } from '@/common/http/returns';
 import { BookingRepo } from '@/modules/teaching/booking/core/booking.repo';
 import { ConflictContext } from '@/modules/teaching/booking/plan/conflict-context';
 import { ALWAYS_STEP_MIN } from '@/modules/teaching/booking/plan/slots.service';
-import { weekStarts, weeklyDays } from './weekly-grid';
+import { inHours, weekStarts, weeklyDays } from './weekly-grid';
 
 const laterDay = (a: string, b: string): string => (a > b ? a : b);
 
 /**
  * GET /booking/weekly-slots (docs/75, R-SCH-04, R-SCH-06): each weekday's times over `weeks`
  * weeks from the first lesson's day, with every date a time clashes on. Today and «now» are the
- * server's; the step runs from midnight on the course zone's clock (30 min unless asked), and a
- * time outside the teacher's hours every week is left out (none while she is always available).
+ * server's; the step runs from midnight on the course zone's clock (30 min unless asked, never
+ * less: 9,408 starts at most), and a time outside the teacher's hours every week is left out
+ * before the conflict check (none while she is always available).
  */
 @Injectable()
 export class WeeklySlotsService {
@@ -40,7 +41,8 @@ export class WeeklySlotsService {
     };
     const who = { teacherId: teacher.id, studentIds: q.studentIds ?? [] };
     const rows = await this.context.load({ ...who, ...span, excludeCourse: q.excludeCourse });
-    const days = weeklyDays(starts, findConflicts({ proposed: starts, ...rows }));
+    const offered = inHours(starts, rows.availability);
+    const days = weeklyDays(offered, findConflicts({ proposed: offered, ...rows }));
     const server_now = now.toISOString();
     const body = { server_now, from, to, teacher_tz: teacher.tz, step_min: stepMin, days };
     return asResponse(weeklySlotsResponseSchema, body);

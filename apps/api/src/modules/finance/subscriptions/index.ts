@@ -11,7 +11,12 @@ export { PackagesService, type StudentState } from './money/packages.service';
 export { SubscriptionCancelRepo } from './cancel/subscription-cancel.repo';
 export { SubscriptionCancel } from './cancel/subscription-cancel.service';
 export { SubscriptionCreator } from './shared/subscription-creator';
-export { StartBack } from './start-date-edit';
+export {
+  StartBack,
+  startsBackRow,
+  type StartsBack,
+  type StartsBackRow,
+} from './start-date-edit';
 export { assertUsedBefore } from './used-before';
 export { UsedBeforeEdit } from './used-before-edit/used-before-edit.service';
 export {
