@@ -1,4 +1,5 @@
 export { lastMarkLine, mushafWordLabel } from './mushaf-words';
+export { chosenStudent, studentChoices } from './marks-save';
 export { useMarksSave } from './use-marks-save';
 export { useMushafPageNotes } from './use-mushaf-page-notes';
 export { useMushafStageState } from './use-mushaf-stage-state';

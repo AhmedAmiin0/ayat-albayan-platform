@@ -1,5 +1,4 @@
 import { sendChecked, useDraftSave, withServerWindow } from '@ab/client-core';
-import { withKeptMarks } from '@ab/client-core/mushaf';
 import {
   effective,
   v2DraftBody,
@@ -38,9 +37,10 @@ export function useReportEntryV2(initial: ReportView, studentProgram: Program, o
   const [ownValues, setValues] = useState<V2Values>(() =>
     v2ValuesOf(initial, studentProgram, storedWords()),
   );
-  // docs/73: an untouched form shows and sends the saved word marks; the teacher may drop any.
-  const stored = useKeptMarks(initial);
-  const values = { ...ownValues, content: withKeptMarks(ownValues.content, stored) };
+  // docs/73, docs/74: an untouched form shows and sends the room's saved marks; the teacher may
+  // drop any.
+  const keep = useKeptMarks(initial);
+  const values = { ...ownValues, content: keep(ownValues.content) };
   const [problem, setProblem] = useState<string | null>(null);
   const mode = useReportMode(report, opened);
   const submit = useMutation({
@@ -68,7 +68,7 @@ export function useReportEntryV2(initial: ReportView, studentProgram: Program, o
   };
   const setContent = (change: (c: ReportContent) => ReportContent) => {
     setProblem(null);
-    setValues((v) => ({ ...v, content: change(withKeptMarks(v.content, stored)) }));
+    setValues((v) => ({ ...v, content: change(keep(v.content)) }));
   };
   // One request at a time: a second tap or Enter while pending does nothing (the guard).
   const send = () => {

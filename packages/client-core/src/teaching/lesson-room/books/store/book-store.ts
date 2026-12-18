@@ -1,0 +1,95 @@
+import { BOOK_NOTE_MAX, type BookMessage } from '@ab/shared';
+import type { StoreApi } from 'zustand/vanilla';
+import { isLeader, without, type MushafSaved } from '../../mushaf';
+import { dropPointer, nearestMark, reduceBook, type BookSender, type BookState } from '../model';
+import { bookState } from './book-saved';
+import type { BookSink, BookStore } from './book-store.types';
+
+interface Core {
+  me: BookSender;
+  state: StoreApi<BookState>;
+  /** Applies and sends; false when this viewer's role may not. */
+  act: (msg: BookMessage) => boolean;
+}
+
+/**
+ * A leader's unmark goes out even when its own page has no such ring: a student may still show
+ * a ring the leader's page lost (a reload, a missed message).
+ */
+const clearsForAll = (me: BookSender, msg: BookMessage): boolean =>
+  isLeader(me.role) && msg.t === 'unmark';
+
+function wire(me: BookSender, state: StoreApi<BookState>, sinks: Set<BookSink>): Core {
+  // Own actions pass the same permission check as a receiver's: what every receiver would drop
+  // is neither applied nor sent.
+  const act = (msg: BookMessage) => {
+    const before = state.getState();
+    const after = reduceBook(before, { msg, from: me });
+    if (after === before && !clearsForAll(me, msg)) return false;
+    state.setState(after);
+    sinks.forEach((sink) => sink(msg));
+    return true;
+  };
+  return { me, state, act };
+}
+
+function pageActions({ state, act }: Core) {
+  const goto = (page: number) => void act({ t: 'goto', p: Math.max(1, page) });
+  const turn = (by: 1 | -1) => goto(state.getState().page + by);
+  return {
+    goto,
+    next: () => turn(1),
+    prev: () => turn(-1),
+    open: (book: { id: string; version: string }, page = 1) =>
+      void act({ t: 'open', b: book.id, v: book.version, p: page }),
+    close: () => void act({ t: 'close' }),
+    setStudentPerm: (on: boolean) => void act({ t: 'perm', student: on }),
+    point: (at: { p: number; x: number; y: number }) => void act({ t: 'point', ...at }),
+    unmark: (id: string) => void act({ t: 'unmark', id }),
+    erase: (at: { x: number; y: number }, box: { w: number; h: number }) => {
+      const id = nearestMark(state.getState(), { at, box });
+      if (id !== null) act({ t: 'unmark', id });
+    },
+  };
+}
+
+const noteOf = (text: string): string => text.trim().slice(0, BOOK_NOTE_MAX);
+
+function withNote(s: BookState, at: { id: string; text: string }): BookState {
+  const rest = without(s.notes, at.id);
+  const note = noteOf(at.text);
+  const ringed = s.marks[at.id] !== undefined && note !== '';
+  return { ...s, notes: ringed ? { ...rest, [at.id]: note } : rest };
+}
+
+/**
+ * One store per room instance and viewer; `newId` names each ring (a uuid), `saved` keeps a
+ * leader's book across a reload.
+ */
+export function createBookStore(
+  me: BookSender,
+  newId: () => string = () => crypto.randomUUID(),
+  saved?: MushafSaved,
+): BookStore {
+  const sinks = new Set<BookSink>();
+  const kept = bookState(me, saved);
+  const core = wire(me, kept.state, sinks);
+  const { state } = core;
+  return {
+    me,
+    state,
+    ...pageActions(core),
+    mark: (at) => {
+      const id = newId();
+      return core.act({ t: 'mark', id, ...at }) ? id : null;
+    },
+    setNote: (id, text) => state.setState((s) => withNote(s, { id, text })),
+    receive: (msg, from) => state.setState((s) => reduceBook(s, { msg, from })),
+    forget: (identity) => state.setState((s) => dropPointer(s, identity)),
+    whenReady: (run) => kept.whenReady(run),
+    onSend: (sink) => {
+      sinks.add(sink);
+      return () => void sinks.delete(sink);
+    },
+  };
+}

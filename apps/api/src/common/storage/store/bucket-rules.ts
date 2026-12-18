@@ -1,4 +1,5 @@
 import {
+  BOOK_MAX_BYTES_CEILING,
   CHANNEL_MEDIA_MAX_BYTES,
   CHANNEL_MEDIA_MIMES,
   LESSON_RESOURCE_MAX_BYTES,
@@ -46,6 +47,11 @@ export const BUCKET_RULES: Record<Bucket, BucketRule> = {
   'channel-media': { maxBytes: CHANNEL_MEDIA_MAX_BYTES, mimes: CHANNEL_MEDIA_MIMES },
   /** A lesson's files and voice notes (migration 20261218000300); the API checks each cap. */
   'lesson-resources': { maxBytes: LESSON_RESOURCE_MAX_BYTES, mimes: LESSON_RESOURCE_MIMES },
+  /**
+   * A book's PDF is the only client upload; its pages and manifest.json are the render job's own
+   * writes (migration 20261220000100, docs/74).
+   */
+  'lesson-books': { maxBytes: BOOK_MAX_BYTES_CEILING, mimes: ['application/pdf'] },
 };
 
 /** «image/jpeg; charset=…» → «image/jpeg». */
