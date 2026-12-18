@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { jobGate } from '@/config/role/background-job';
 import { DriveBackupJob } from './drive-backup.job';
 import type { DriveBackupRunner, RunOutcome } from './drive-backup.runner';
 
@@ -48,7 +49,11 @@ describe('DriveBackupJob deadline', () => {
 });
 
 describe('DriveBackupJob weekly timer', () => {
-  afterEach(() => vi.useRealTimers());
+  afterEach(() => {
+    jobGate.reset();
+    vi.unstubAllEnvs();
+    vi.useRealTimers();
+  });
 
   it('a second boot (the worker lease taken again) re-arms the one timer, never a second', () => {
     vi.useFakeTimers();
@@ -56,7 +61,18 @@ describe('DriveBackupJob weekly timer', () => {
     job.onApplicationBootstrap();
     job.onApplicationBootstrap();
     expect(vi.getTimerCount()).toBe(1);
-    job.onModuleDestroy();
+    job.beforeApplicationShutdown();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('a lost worker lease clears the weekly timer: no backup starts beside the next holder', async () => {
+    vi.useFakeTimers();
+    vi.stubEnv('APP_ROLE', 'worker');
+    await jobGate.open();
+    const job = jobOf(() => Promise.resolve('ran' as const));
+    job.onApplicationBootstrap();
+    expect(vi.getTimerCount()).toBe(1);
+    await jobGate.close();
     expect(vi.getTimerCount()).toBe(0);
   });
 });

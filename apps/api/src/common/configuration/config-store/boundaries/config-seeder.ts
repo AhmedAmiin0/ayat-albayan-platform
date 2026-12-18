@@ -1,7 +1,13 @@
 import type { Json } from '@ab/db';
 import { bundleText, REGISTRY_VERSION, seedPayload } from '@ab/settings';
 import arBundle from '@ab/shared/i18n/ar.json';
-import { Inject, Injectable, Logger, type OnApplicationBootstrap, type OnModuleDestroy } from '@nestjs/common';
+import {
+  type BeforeApplicationShutdown,
+  Inject,
+  Injectable,
+  Logger,
+  type OnApplicationBootstrap,
+} from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { ConfigStore } from '@/common/configuration/config-store/store/config-store.service';
 import { BackgroundJob } from '@/config/role/background-job';
@@ -56,7 +62,7 @@ export async function runConfigSeed(db: Db, log: SeedLog = new Logger('ConfigSee
 /** Seeds the settings metadata once per boot (shortly after it), then drops the store's cache. */
 @BackgroundJob({ name: 'config-seed' })
 @Injectable()
-export class ConfigSeeder implements OnApplicationBootstrap, OnModuleDestroy {
+export class ConfigSeeder implements OnApplicationBootstrap, BeforeApplicationShutdown {
   private readonly log = new Logger(ConfigSeeder.name);
   private timer: NodeJS.Timeout | null = null;
 
@@ -67,11 +73,12 @@ export class ConfigSeeder implements OnApplicationBootstrap, OnModuleDestroy {
 
   /** Again after the worker lease comes back: one pending seed at most. */
   onApplicationBootstrap(): void {
-    this.onModuleDestroy();
+    clearTimeout(this.timer ?? undefined);
     this.timer = setTimeout(() => void this.run(), SEED_DELAY_MS).unref();
   }
 
-  onModuleDestroy(): void {
+  /** SIGTERM, or the worker lease lost (docs/09 «Worker handover»): the pending seed is dropped. */
+  beforeApplicationShutdown(): void {
     clearTimeout(this.timer ?? undefined);
   }
 

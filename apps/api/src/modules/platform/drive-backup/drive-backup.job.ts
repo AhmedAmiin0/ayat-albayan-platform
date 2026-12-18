@@ -1,10 +1,10 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 import {
+  type BeforeApplicationShutdown,
   Inject,
   Injectable,
   Logger,
   type OnApplicationBootstrap,
-  type OnModuleDestroy,
 } from '@nestjs/common';
 import { BackgroundJob } from '@/config/role/background-job';
 import { msUntilUtcWeekly } from './plan/labels';
@@ -43,7 +43,7 @@ const aborted = (signal: AbortSignal): Promise<'failed'> =>
  */
 @BackgroundJob({ name: 'drive-backup', kick: 'kick' })
 @Injectable()
-export class DriveBackupJob implements OnApplicationBootstrap, OnModuleDestroy {
+export class DriveBackupJob implements OnApplicationBootstrap, BeforeApplicationShutdown {
   private readonly log = new Logger(DriveBackupJob.name);
   private timer: NodeJS.Timeout | null = null;
   private running: Promise<RunOutcome> | null = null;
@@ -61,7 +61,11 @@ export class DriveBackupJob implements OnApplicationBootstrap, OnModuleDestroy {
     this.timer = setTimeout(weekly, msUntilUtcWeekly(new Date(), RUN_AT)).unref();
   }
 
-  onModuleDestroy(): void {
+  /**
+   * SIGTERM, or the worker lease lost (docs/09 «Worker handover»): no weekly run starts here. A run
+   * in flight (up to RUN_DEADLINE_MS) is not awaited: it ends with the process, as before.
+   */
+  beforeApplicationShutdown(): void {
     clearTimeout(this.timer ?? undefined);
   }
 

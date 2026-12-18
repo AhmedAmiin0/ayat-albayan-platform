@@ -83,7 +83,7 @@ describe('ConfigSeeder (boot)', () => {
     const a = dbAnswering({ data: { applied: 1, failed: [] } });
     const seeder = new ConfigSeeder(a.db, { invalidate: vi.fn() } as unknown as ConfigStore);
     seeder.onApplicationBootstrap();
-    seeder.onModuleDestroy();
+    seeder.beforeApplicationShutdown();
     await vi.advanceTimersByTimeAsync(SEED_DELAY_MS * 2);
     expect(a.rpc).not.toHaveBeenCalled();
     const store = { invalidate: vi.fn() } as unknown as ConfigStore;
