@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { ROOM_VARIANTS, type RoomFeatures } from './room-variant';
 import type { AppSide as RoomVariant } from '@ab/catalog';
+import type { BookRoomOptions } from '@ab/web-kit/classroom/room/books/room/room-books.types';
 import type { MushafRoomOptions } from '@ab/web-kit/classroom/room/mushaf/room/room-mushaf.types';
 
 /** What the page that opened the room knows about the lesson (the portal card; staff: nothing). */
@@ -28,6 +29,8 @@ export interface RoomKit {
   chat: RoomChatSlot | null;
   /** The shared mushaf page: off unless the page passes the admin switch. */
   mushaf: MushafRoomOptions;
+  /** The lesson's books (docs/74): off unless the page passes the admin switch. */
+  books: BookRoomOptions;
 }
 
 export interface RoomKitInput {
@@ -35,11 +38,14 @@ export interface RoomKitInput {
   context?: RoomContext | undefined;
   chat?: RoomChatSlot | null | undefined;
   mushaf?: MushafRoomOptions | undefined;
+  books?: BookRoomOptions | undefined;
 }
 
 const MUSHAF_OFF: MushafRoomOptions = { enabled: false };
+const BOOKS_OFF: BookRoomOptions = { enabled: false };
 
-export function roomKit({ variant = 'staff', context, chat, mushaf }: RoomKitInput): RoomKit {
+export function roomKit(input: RoomKitInput): RoomKit {
+  const { variant = 'staff', context, chat, mushaf, books } = input;
   const features = ROOM_VARIANTS[variant];
   return {
     variant,
@@ -47,6 +53,7 @@ export function roomKit({ variant = 'staff', context, chat, mushaf }: RoomKitInp
     context: context ?? null,
     chat: chat ?? null,
     mushaf: mushaf ?? MUSHAF_OFF,
+    books: books ?? BOOKS_OFF,
   };
 }
 

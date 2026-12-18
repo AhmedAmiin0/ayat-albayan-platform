@@ -8,3 +8,4 @@ export * from './form';
 export * from './track-edit';
 export * from './juz-parts';
 export * from './word-marks.schemas';
+export * from './page-lines.schemas';

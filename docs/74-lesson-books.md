@@ -33,8 +33,8 @@ admin library and room on web), then PR B (both phone apps, OTA only). Phase 2 a
 ## PDF to pages (server only)
 - Upload: a new private bucket `lesson-books` (docs/45; its cap and type list in
   `store/bucket-rules.ts`, `application/pdf` only); the API signs a PUT to
-  `<id>/<version>/source.pdf`. `books_max_mb` (default 60, under the files host's 64 MB wall) and
-  `books_max_pages` (default 400) are settings. On «uploaded» the API reads the first bytes
+  `<id>/<version>/source.pdf`. `books_max_mb` (default and ceiling 15: what the PDF sandbox
+  holds, docs/09) and `books_max_pages` (default 400) are settings. On «uploaded» the API reads the first bytes
   (`%PDF-`), never trusting the name or the client's type, then queues the job.
 - Job `books.render` (pg-boss, singleton key `book:<id>:<version>`, so a repeat does nothing new):
   `pdfinfo` for the page count, then `pdftoppm -jpeg -jpegopt quality=80 -scale-to-x 1280
@@ -66,8 +66,10 @@ admin library and room on web), then PR B (both phone apps, OTA only). Phase 2 a
 - Switch `classroom_books_enabled`, default OFF; turned on after the staged lesson below.
 
 ## Report
-- `lesson_page_marks`: id (the mark's uuid, so a repeated batch saves once), lesson_id,
-  student_id, book_id, book_version, page, x, y, kind, note, by, at UTC. RLS, index on lesson_id.
+- `lesson_page_marks`: id (the mark's uuid), lesson_id, student_id, book_id, book_version, page,
+  x, y, kind, note, by, at UTC; keyed by (lesson_id, student_id, id) like the mushaf's word marks,
+  so in a group lesson a ring may go to each student's report, a repeated batch saves once and a
+  ring saved again keeps its newest kind and note. RLS.
 - «أضف العلامات إلى تقرير الحلقة» → `POST /lessons/:id/page-marks`: one batch (≤ 500), idempotency
   key, lesson teacher only. Event `lesson.page_marks.saved` → the report form pre-fills one line per
   book page («نور البيان، صفحة 14: خطأ 2، ملاحظة: …»); the teacher can remove any; the PDF report
@@ -141,4 +143,4 @@ admin library and room on web), then PR B (both phone apps, OTA only). Phase 2 a
 
 ## Defaults the owner can change
 - Teachers cannot upload until the admin grants `books.upload_own`.
-- 60 MB and 400 pages per PDF; pages as 1280 px JPEG.
+- 15 MB and 400 pages per PDF; pages as 1280 px JPEG.

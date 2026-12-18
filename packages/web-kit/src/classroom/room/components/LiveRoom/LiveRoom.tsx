@@ -33,12 +33,11 @@ const chatControl = (kit: RoomKit, ui: RoomUi): ChatControl | undefined =>
 /** A trial lesson's room has no text chat (join.chat false). */
 export function LiveRoom({ room, join, kit = STAFF_KIT }: Props) {
   const { snap } = room;
-  const tools = useRoomTools(room, join, kit.mushaf);
+  const tools = useRoomTools(room, join, kit);
   const ui = useRoomUi(kit.features, room.leave);
-  const { board, share, mushaf } = tools;
+  const { board, share } = tools;
   const layout = roomLayout(snap.tiles, tools.staged, kit.features.spotlightTeacher);
   const tab = ui.panel === null ? null : PANEL_TAB[ui.panel];
-  const people = snap.tiles.filter((x) => x.kind === 'camera').length;
   const waiting = kit.features.waitStage && isAlone(snap.tiles);
   return (
     <main className="flex h-dvh flex-col gap-2 overflow-hidden bg-page px-3 pt-3 sm:gap-3 sm:px-4 sm:pt-4">
@@ -49,7 +48,7 @@ export function LiveRoom({ room, join, kit = STAFF_KIT }: Props) {
             layout={layout}
             tiles={snap.tiles}
             slots={tools.slots}
-            board={<SharedStage room={room} board={board} requests={share} mushaf={mushaf} />}
+            board={<SharedStage room={room} tools={tools} />}
             waiting={{ on: waiting, note: kit.context?.waiting }}
             wideStrip={kit.features.wideStrip}
           />
@@ -60,7 +59,7 @@ export function LiveRoom({ room, join, kit = STAFF_KIT }: Props) {
             onTab={ui.open}
             onClose={ui.close}
             chat={kit.chat}
-            count={people}
+            count={snap.tiles.filter((x) => x.kind === 'camera').length}
             people={<PeopleList tiles={snap.tiles} variant={kit.variant} />}
           />
         )}
@@ -68,7 +67,7 @@ export function LiveRoom({ room, join, kit = STAFF_KIT }: Props) {
       <ControlBar
         room={room}
         board={board}
-        mushaf={mushaf}
+        stage={tools}
         role={join.role}
         share={share}
         onPeople={ui.people}

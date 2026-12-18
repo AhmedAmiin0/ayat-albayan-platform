@@ -15,13 +15,15 @@ export interface MushafSaved {
   storage: MushafStorage;
 }
 
-/** The store's state with its saving, when there is one. */
-export interface SavedPage {
-  state: StoreApi<MushafState>;
+/** A store's state with its saving, when there is one. */
+export interface SavedState<S> {
+  state: StoreApi<S>;
   /** Runs `run` once the saved page is read (at once when nothing is saved); returns the cancel. */
   whenReady(run: () => void): () => void;
   forget(): void;
 }
+
+export type SavedPage = SavedState<MushafState>;
 
 /**
  * One room's shared page for one viewer. An action applies locally first (only what this

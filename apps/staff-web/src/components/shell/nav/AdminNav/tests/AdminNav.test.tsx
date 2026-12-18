@@ -30,6 +30,7 @@ describe('AdminNav', () => {
     [t.nav.shortLinks, '/admin/short-links'],
     [t.nav.feedback, '/admin/feedback'],
     [t.classroom.admin.nav, '/admin/classrooms'],
+    [t.bookLibrary.nav, '/admin/lesson-books'],
     [t.settings.title, '/admin/settings'],
     [t.translations.nav, '/admin/translations'],
     [t.nav.activity, '/admin/activity'],
@@ -44,7 +45,7 @@ describe('AdminNav', () => {
 
   it('links only the routes that exist (Phase 1 screens, money, inbox, short links, admin)', () => {
     render(<AdminNav />);
-    expect(screen.getAllByRole('link')).toHaveLength(24);
+    expect(screen.getAllByRole('link')).toHaveLength(25);
   });
 
   it('groups the money pages under «المالية»', () => {

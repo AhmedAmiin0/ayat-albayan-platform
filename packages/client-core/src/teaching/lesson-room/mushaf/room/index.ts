@@ -1,10 +1,17 @@
-export { connectMushaf } from './connect-mushaf';
+export { channelCodec } from './channel-codec';
+export { connectChannel, connectMushaf } from './connect-mushaf';
 export { decodeMushaf, encodeMushaf } from './mushaf-codec';
-export { createMemoryMushafRoom } from './mushaf-room.memory.adapter';
-export { mushafRoomOver } from './mushaf-room-over';
+export { createMemoryMushafRoom, createMemoryRoom } from './mushaf-room.memory.adapter';
+export { channelOver, mushafRoomOver } from './mushaf-room-over';
 export { useMushafSync } from './use-mushaf-sync';
 export type {
+  ChannelCodec,
+  ChannelLink,
+  ChannelListener,
+  ChannelPort,
+  ChannelStore,
   MemoryMushafRoom,
+  MemoryRoom,
   MemoryRoomStats,
   MemorySent,
   MushafPresence,
