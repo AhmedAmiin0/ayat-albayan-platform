@@ -107,6 +107,15 @@ test.describe('claim_push_device: the DeviceNotRegistered mark (migration 202612
     });
   });
 
+  test('a new token through the 6-argument claim: bound, its fingerprint stored', async () => {
+    await rolledBack(async (tx) => {
+      const user = await userId(tx, USERS.teacher.email);
+      const d = { user, own: await session(tx, user) };
+      expect(await claim(tx, d, { presented: null, fp: FP1 })).toBe('bound');
+      expect(await state(tx)).toEqual({ muted: false, renewed: true, fp: FP1 });
+    });
+  });
+
   test('in_use (another person’s live device, no key) writes nothing of the mark', async () => {
     await rolledBack(async (tx) => {
       await device(tx);
