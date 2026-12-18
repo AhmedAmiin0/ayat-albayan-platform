@@ -9,7 +9,7 @@ const quiet = async (on: () => Promise<unknown>): Promise<boolean> =>
     () => false,
   );
 
-/** One's own microphone and camera in the room: on / off, and the front ↔ back camera. */
+/** One's own microphone, camera and screen in the room, and the front ↔ back camera. */
 export function localControls({ lk }: Pick<LiveKitNative, 'lk'>, room: Room, emit: () => void) {
   let front = true;
   const me = () => room.localParticipant;
@@ -27,6 +27,11 @@ export function localControls({ lk }: Pick<LiveKitNative, 'lk'>, room: Room, emi
     setCamera: async (on: boolean) => {
       await quiet(() => me().setCameraEnabled(on, { facingMode: facing() }));
       emit();
+    },
+    setScreenShare: async (on: boolean) => {
+      const done = await quiet(() => me().setScreenShareEnabled(on));
+      emit();
+      return done;
     },
     switchCamera: async () => {
       const track = me().getTrackPublication(lk.Track.Source.Camera)?.videoTrack;

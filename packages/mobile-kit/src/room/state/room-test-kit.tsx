@@ -68,6 +68,7 @@ function fakeClient(): FakeClient {
     setMic: jest.fn(() => Promise.resolve()),
     setCamera: jest.fn(() => Promise.resolve()),
     switchCamera: jest.fn(() => Promise.resolve(false)),
+    setScreenShare: jest.fn(() => Promise.resolve(true)),
     ...fakeData(),
   };
 }

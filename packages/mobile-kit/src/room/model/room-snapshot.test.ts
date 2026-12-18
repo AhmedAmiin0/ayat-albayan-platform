@@ -70,3 +70,27 @@ test('each tile names its identity and role (the token metadata), and the record
   ]);
   expect(snap.recording).toBe(true);
 });
+
+describe('one’s own screen share (docs/78 Part 3)', () => {
+  const staff = '{"role":"teacher"}';
+  const guest = '{"role":"guest"}';
+  const snapOf = (me: P) => snapshotOf(roomOf(me, []), 'connected');
+  const perm = (sources: number[], canPublish = true) => ({ canPublish, canPublishSources: sources });
+
+  it('is on while one’s screen publication shows', () => {
+    expect(snapOf(person('me', { pubs: { screen_share: on } })).shareOn).toBe(true);
+    expect(snapOf(person('me')).shareOn).toBe(false);
+  });
+
+  it('staff may share before the server says anything; the family side may not', () => {
+    expect(snapOf(person('me', { metadata: staff })).shareAllowed).toBe(true);
+    expect(snapOf(person('me', { metadata: guest })).shareAllowed).toBe(false);
+  });
+
+  it('reads the live grant: every source, the screen named, or no publish at all', () => {
+    expect(snapOf(person('me', { metadata: guest, permissions: perm([]) })).shareAllowed).toBe(true);
+    expect(snapOf(person('me', { metadata: guest, permissions: perm([1, 2, 3]) })).shareAllowed).toBe(true);
+    expect(snapOf(person('me', { metadata: guest, permissions: perm([1, 2]) })).shareAllowed).toBe(false);
+    expect(snapOf(person('me', { metadata: staff, permissions: perm([], false) })).shareAllowed).toBe(false);
+  });
+});
