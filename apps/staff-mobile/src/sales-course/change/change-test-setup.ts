@@ -1,8 +1,7 @@
-import type { SlotView } from '@ab/schedule';
 import { screen } from '@testing-library/react-native';
-import { MON_19, slot } from '@/booking/testing/fixtures';
+import { dropDay, pickDay } from '@/booking/testing/course-days';
 import { t } from '@ab/mobile-kit';
-import { fakeCourseApi, pickLesson, press } from '@/sales-course/testing/course-test-utils';
+import { fakeCourseApi, pressEnabled } from '@/sales-course/testing/course-test-utils';
 import { bookedCourse, courseView, SUB_ID } from '@/sales-course/testing/fixtures';
 
 export const TZ = 'Asia/Riyadh';
@@ -14,39 +13,24 @@ export const SUN_4 = '2026-10-04T14:00:00.000Z';
 
 export const runningCourse = bookedCourse({ subscriptionId: SUB_ID, endsOn: '2026-10-29' });
 
-/** GET answers: course_exists with the running course; her teachers and free slots (Monday 19:00 too). */
-export function changeApi(view = courseView({ blocked: 'course_exists', current: runningCourse })) {
-  const api = fakeCourseApi(view);
-  api.api.slots.push(slot(MON_19));
-  return api;
-}
+const runningView = () => courseView({ blocked: 'course_exists', current: runningCourse });
 
-/** A GET answerer that honours the slot read's from/to (only the slots inside its window come back). */
-export function windowed(fetch: (path: string) => Promise<unknown>) {
-  return async (path: string): Promise<unknown> => {
-    const answer = await fetch(path);
-    if (!path.startsWith('/sales/booking/slots')) return answer;
-    const q = new URLSearchParams(path.split('?')[1] ?? '');
-    const [from, to] = [Date.parse(q.get('from') ?? ''), Date.parse(q.get('to') ?? '')];
-    const res = answer as { slots: SlotView[] };
-    return {
-      ...res,
-      slots: res.slots.filter(
-        (s) => Date.parse(s.starts_at) >= from && Date.parse(s.starts_at) < to,
-      ),
-    };
-  };
-}
+/** GET answers: course_exists with the running course; her teachers and their weekly times. */
+export const changeApi = (view = runningView()) => fakeCourseApi(view);
 
-export async function changeSundayToMonday(sunday = { row: 1, monday: '2026-10-05' }) {
-  await pickLesson(sunday.row, { date: sunday.monday, time: '19:00' });
-  await press('button', t.booking.next);
-}
+/** A day's row as the picker names it: the weekday at its course-zone time (24 h). */
+export const dayRow = (weekday: number, time: string): string => {
+  const weekdays: Record<string, string> = t.enums.weekday;
+  return t.booking.dayAt.replace('{day}', weekdays[String(weekday)] ?? '').replace('{time}', time);
+};
 
-/** The change point is the earliest pick (today 18:00); Monday keeps its own 19:00. */
-export const rowTime = async (row: number): Promise<unknown> =>
-  (await screen.findByTestId(`lesson-time-${row}`)).props.accessibilityLabel;
-export const timeLabel = (time: string): string => `${t.lessonTimes.time}: ${time}`;
+/** Sunday dropped, Monday 19:00 picked, then Next once the times are read. */
+export async function changeSundayToMonday() {
+  await screen.findByRole('checkbox', { name: t.enums.weekday['0'], checked: true });
+  await dropDay(0);
+  await pickDay(1, '19:00');
+  await pressEnabled(t.booking.next);
+}
 
 export const changeBody = {
   subscriptionId: SUB_ID,

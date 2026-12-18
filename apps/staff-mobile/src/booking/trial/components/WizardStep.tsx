@@ -14,7 +14,7 @@ import { kindPatch } from '@/booking/trial/lib/package-choice';
 import { PackageStep } from './PackageStep';
 import { fromPicks, NO_PICKS, picksOf } from '@/booking/shared/picks';
 import { SlotStep, type SlotStepProps } from './SlotStep';
-import { LessonTimesStep } from '@/booking/lesson-times';
+import { CourseDaysStep } from '@/booking/course-days';
 import type { Step } from '@/booking/trial/lib/steps';
 import { TeacherStep } from './TeacherStep';
 import type { DraftUpdate } from '@/booking/group';
@@ -138,12 +138,12 @@ interface PackageTimesProps {
   onNext: () => void;
 }
 
-/** A package: a date and a time per day, from today in the family's zone. */
+/** A package: its days a week and times from the server's today in the family's zone (docs/75). */
 function PackageTimes({ slot, draft, patch, onNext }: PackageTimesProps) {
   const now = useServerNow().toISOString();
   const onChange = (picks: string[]) => patch(fromPicks(picks));
-  const multi = { picks: picksOf(draft), onChange, onNext };
-  const opens = wallParts(now, draft.tz).date;
-  const start = packagePerWeek(draft.pkg) ?? 1;
-  return <LessonTimesStep {...slot} opens={opens} startRows={start} multi={multi} />;
+  const lessonsTotal = draft.pkg === 'trial' ? 1 : Number(draft.pkg);
+  const course = { most: packagePerWeek(draft.pkg), lessonsTotal };
+  const step = { ...slot, ...course, opens: wallParts(now, draft.tz).date, onChange, onNext };
+  return <CourseDaysStep {...step} blockBusy={false} picks={picksOf(draft)} />;
 }

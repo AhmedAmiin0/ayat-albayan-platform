@@ -1,6 +1,4 @@
 import { useServerNow } from '@ab/client-core';
-import { counted } from '@ab/core';
-import { togglePick } from '@ab/schedule';
 import { View } from 'react-native';
 import { useViewerClock, zoneNote } from '@/core/lib/clock';
 import {
@@ -13,32 +11,20 @@ import {
   FormLabel,
   freeSlotDays,
 } from '@ab/mobile-kit';
-import { MultiFooter } from './MultiFooter';
 import { OtherTime } from '@/booking/other-time';
 import { useSlots } from '@/booking/shared/queries';
 import { slotWindow, windowStart } from '@/booking/shared/slots';
 
-/** A weekly package: one slot per weekday of the family's zone, each with its own time. */
-export interface SlotMulti {
-  picks: readonly string[];
-  onChange: (picks: string[]) => void;
-  onNext: () => void;
-  /** Days a week the course needs; next waits for exactly that many. */
-  need?: number;
-}
-
 export interface SlotStepProps {
   teacherId: string;
-  /** The family's zone: the small clock under each viewer's time, and the picks' weekdays. */
+  /** The family's zone: the small clock under each viewer's time. */
   tz: string;
   /** The lesson length the slot must fit. */
   durationMin: number;
-  /** One slot (a trial, a makeup): picking it moves on. */
+  /** Picking a slot (a trial, a makeup) moves on. */
   onPick?: (startsAt: string) => void;
-  /** One slot only: a start of the server's fortnight, outside the hours or not. */
+  /** A start of the server's fortnight, outside the hours or not. */
   onPickOther?: (startsAt: string, outside: boolean) => void;
-  /** Several slots for a package: toggled, then next. */
-  multi?: SlotMulti;
   /** The earliest start (an instant), when later than now: a subscription that starts ahead. */
   from?: string;
   /** This course's own lessons of these students are not busy because they move. */
@@ -49,13 +35,11 @@ export interface SlotStepProps {
 
 /**
  * The slot step (R-SCH-06): the teacher's free starts over the next 7 days, by the viewer's day.
- * Each is a button with the viewer's time and the student's own; nothing is typed (rule 6). A
- * package picks one start per weekday (togglePick: the same one again removes it, another on that
- * day replaces it). Mounting again (after a clash) asks the API afresh from now (or `from`, when
- * later).
+ * Each is a button with the viewer's time and the student's own; nothing is typed (rule 6).
+ * Mounting again (after a clash) asks the API afresh from now (or `from`, when later).
  */
 export function SlotStep(props: SlotStepProps) {
-  const { teacherId, tz, durationMin, onPick, multi, from, exclude, excludeLessonId } = props;
+  const { teacherId, tz, durationMin, onPick, from, exclude, excludeLessonId } = props;
   const { onPickOther } = props;
   const other = { teacherId, tz, durationMin, ...excludeParams(exclude, excludeLessonId) };
   const { color } = useTheme();
@@ -65,17 +49,14 @@ export function SlotStep(props: SlotStepProps) {
   const slots = useSlots({ teacherId, ...slotWindow(windowStart(now, from)), durationMin, ...excludeParams(exclude, excludeLessonId) });
   const days = slots.data ? freeSlotDays(slots.data.slots, viewerZone) : [];
   const note = { fontFamily: type.ui[500], fontSize: type.size.sm, color: color.ink2 };
-  const picks = multi?.picks ?? [];
-  const tap = (slot: string) =>
-    multi ? multi.onChange(togglePick({ picks: multi.picks, slot, tz })) : onPick?.(slot);
+  const tap = (slot: string) => onPick?.(slot);
 
   return (
     <View style={{ gap: 12 }}>
-      <FormLabel required>{multi ? t.booking.pickDayTimes : t.booking.pickTime}</FormLabel>
-      {multi?.need ? <AppText style={{ ...note, color: color.ink }}>{counted(t.booking.pickNDays, multi.need)}</AppText> : null}
+      <FormLabel required>{t.booking.pickTime}</FormLabel>
       <AppText style={note}>{zoneNote(viewerZone)}</AppText>
       <SlotsStatus slots={slots} empty={days.length === 0} />
-      {days.length > 0 && !multi ? <FormLabel>{t.booking.startsOn}</FormLabel> : null}
+      {days.length > 0 ? <FormLabel>{t.booking.startsOn}</FormLabel> : null}
       {days.map((day) => (
         <View key={day.date} style={{ gap: 8 }}>
           <AppText
@@ -91,16 +72,15 @@ export function SlotStep(props: SlotStepProps) {
                 startsAt={slot.starts_at}
                 tz={tz}
                 viewer={viewer}
-                role={multi ? 'checkbox' : 'button'}
-                selected={picks.includes(slot.starts_at)}
+                role="button"
+                selected={false}
                 onPick={tap}
               />
             ))}
           </View>
         </View>
       ))}
-      {multi ? <MultiFooter multi={multi} tz={tz} /> : null}
-      {onPickOther && !multi ? <OtherTime {...other} onPick={onPickOther} /> : null}
+      {onPickOther ? <OtherTime {...other} onPick={onPickOther} /> : null}
     </View>
   );
 }
@@ -108,7 +88,7 @@ export function SlotStep(props: SlotStepProps) {
 type ExcludeParams = { studentIds?: string; excludeCourse?: string; excludeLessonId?: string };
 
 /** GET /booking/slots `studentIds` + `excludeCourse` when a course's own lessons move; `excludeLessonId` a trial. */
-export function excludeParams(exclude: SlotStepProps['exclude'], excludeLessonId?: string): ExcludeParams {
+function excludeParams(exclude: SlotStepProps['exclude'], excludeLessonId?: string): ExcludeParams {
   const lesson = excludeLessonId ? { excludeLessonId } : {};
   return exclude ? { studentIds: exclude.studentIds.join(','), excludeCourse: exclude.course, ...lesson } : lesson;
 }

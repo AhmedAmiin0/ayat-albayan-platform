@@ -1,6 +1,6 @@
 import { fireEvent, screen } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
-import { pickLesson } from '@/booking/testing/lesson-times';
+import { pickDay, weeklyAsked } from '@/booking/testing/course-days';
 import { pickReceipt } from '@/core/lib/receipts/receipt';
 import { renderWithQuery } from '@/test/query';
 import { BookTrialScreen } from './BookTrialScreen';
@@ -75,17 +75,16 @@ test('a lead from the chat books a package: size, a time per day, the required i
   await press('radio', t.enums.packageSize['12']);
   await press('radio', t.enums.duration['60']);
   await press('button', t.booking.next);
-  expect(await screen.findByTestId('lesson-date-2')).toBeTruthy(); // 12 a month = 3 rows; one dropped
+  expect(await screen.findByText(t.courseDays.title)).toBeTruthy();
   expect(isOff(t.booking.next)).toBe(true);
-  await pickLesson(0, { date: '2026-10-04', time: '17:00' });
-  await pickLesson(1, { date: '2026-10-08', time: '18:00' });
-  await press('button', t.lessonTimes.removeRow.replace('{n}', '3'));
-  expect(screen.getByText(dayLine(THU_18, 'Asia/Riyadh', R24))).toBeTruthy();
+  // 12 a month = 3 days a week at most; two keep the 12 lessons over more weeks.
+  await pickDay(0, '17:00');
+  await pickDay(4, '18:00');
+  expect(screen.getAllByText(dayLine(THU_18, 'Asia/Riyadh', R24)).length).toBeGreaterThan(0);
   await press('button', t.booking.next);
-  const slotsPath = mockApiFetch.mock.calls
-    .map((c: unknown[]) => String(c[0]))
-    .find((p) => p.startsWith('/booking/slots'));
-  expect(slotsPath).toContain('durationMin=60');
+  const weekly = weeklyAsked(mockApiFetch.mock.calls.map((c: unknown[]) => String(c[0])));
+  expect(weekly.get('durationMin')).toBe('60');
+  expect(weekly.get('weeks')).toBe('12');
 
   // The invoice is required to continue; the photo uploads under the wizard's request id.
   expect(screen.getByText(`خطوة 5 من 6 · ${t.booking.invoice.label}`)).toBeTruthy();
