@@ -24,9 +24,8 @@ test('a picked time clashes only on the course dates; no time, no clash', () => 
   const read = aWeeklyRead().busy(0, '17:00', ['2026-10-11', '2026-11-29']).build();
   const times = timesOf(read, 0);
   const span = { from: '2026-10-04', to: '2026-10-25' };
-  expect(pickedBusy({ pick: { weekday: 0, time: '17:00' }, times, firstDate: null }, span)).toEqual([
-    '2026-10-11',
-  ]);
-  expect(pickedBusy({ pick: { weekday: 0, time: null }, times, firstDate: null }, span)).toEqual([]);
+  const row = (time: string | null) => ({ pick: { weekday: 0, time }, times, firstDate: null });
+  expect(pickedBusy(row('17:00'), span)).toEqual(['2026-10-11']);
+  expect(pickedBusy(row(null), span)).toEqual([]);
   expect(timesOf(undefined, 0)).toEqual([]);
 });

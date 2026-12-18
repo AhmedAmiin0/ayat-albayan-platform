@@ -1,7 +1,7 @@
 import type { Glyph, Tone } from '@ab/money';
-import type { CourseDate, DayPick, WeekTimeInput } from '@ab/schedule';
+import type { DayPick, WeekTimeInput } from '@ab/schedule';
 import type { WeeklySlotsResponse } from '@ab/shared';
-import type { ClockCycle } from '@ab/time';
+import type { LessonDatesView } from './LessonDates/LessonDates.types';
 import type { ViewerClock } from '../../../../lib/time/slots/slot-text';
 
 /** The screen's GET /booking/weekly-slots: the kit never fetches. */
@@ -66,26 +66,6 @@ export interface DayRow {
   pick: DayPick;
   times: readonly WeekTimeInput[];
   firstDate: string | null;
-}
-
-export interface DateLine {
-  weekday: number;
-  heading: string;
-  dates: string;
-  clash: string | null;
-}
-
-export interface LessonDatesView {
-  title: string;
-  lines: DateLine[];
-}
-
-export interface DatesInput {
-  dates: readonly CourseDate[];
-  days: readonly DayPick[];
-  /** Per weekday, the dates its picked time clashes on. */
-  busy: ReadonlyMap<number, readonly string[]>;
-  cycle: ClockCycle;
 }
 
 /** Whether next opens and the line that says what is missing. */

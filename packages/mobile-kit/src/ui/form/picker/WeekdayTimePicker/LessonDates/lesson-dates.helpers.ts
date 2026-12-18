@@ -4,7 +4,7 @@ import { calendarDayText, clockOfHhmm, type ClockCycle } from '@ab/time';
 import { t } from '../../../../../lib/i18n/i18n';
 import { locale } from '../../../../../lib/i18n/locale';
 import { weekdayName } from '../week-rows';
-import type { DateLine, DatesInput, LessonDatesView } from '../WeekdayTimePicker.types';
+import type { DateLine, DatesInput, LessonDatesView } from './LessonDates.types';
 
 const CLASH = '▲ ';
 const sep = t.common.listSeparator;
