@@ -17,7 +17,7 @@ export function CrmContactPanel(props: CrmContactPanelProps) {
           <span className="rounded-full bg-lapis-wash px-2 text-2xs text-lapis">
             {t.crm.inbox.channel.whatsapp}
           </span>
-          <span dir="auto" className="tabular-nums text-ink">
+          <span dir={v.identityDir} className="tabular-nums text-ink">
             {v.identity}
           </span>
         </p>

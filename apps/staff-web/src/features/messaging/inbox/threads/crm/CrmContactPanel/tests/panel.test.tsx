@@ -57,7 +57,7 @@ describe('the contact panel', () => {
     show('admin', '+966598917071');
     const p = await panel();
     expect(within(p).getByText(t.crm.inbox.channel.whatsapp)).toBeTruthy();
-    expect(within(p).getByText('+966 59 891 7071')).toBeTruthy();
+    expect(within(p).getByText('+966 59 891 7071').getAttribute('dir')).toBe('ltr');
     expect(await within(p).findByText(S.leadOwner.replace('{name}', OWNER.name))).toBeTruthy();
     expect(await within(p).findByText('تفضّل معلمة')).toBeTruthy();
     expect(within(p).getByText(/يوسف/)).toBeTruthy();
@@ -66,7 +66,7 @@ describe('the contact panel', () => {
   it('a teacher sees no number, no handle, no owner, no deal and no money', async () => {
     show('teacher', 't_abcdef');
     const p = await panel();
-    expect(within(p).getByText(S.hiddenNumber)).toBeTruthy();
+    expect(within(p).getByText(S.hiddenNumber).getAttribute('dir')).toBeNull();
     expect(await within(p).findByText('تفضّل معلمة')).toBeTruthy();
     expect(p.textContent).not.toMatch(/\+?\d{6,}|t_abcdef|@/);
     expect(within(p).queryByText(/مسؤول العميل/)).toBeNull();

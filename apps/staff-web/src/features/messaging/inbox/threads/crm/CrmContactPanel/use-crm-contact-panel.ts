@@ -20,11 +20,13 @@ export function useCrmContactPanel({ phone, lessons }: CrmContactPanelProps) {
   const state = useQuery({ ...ask, enabled: chat.id !== null });
   const owner = state.data?.lead_owner ?? null;
   const notes = useLogNotes();
+  const phoneShown = showsPhone(mode);
   return {
     shown: chat.id !== null,
     noNotes: notes.length === 0,
     noLessons: lessons.length === 0,
-    identity: showsPhone(mode) ? formatPhone(phone) : S.hiddenNumber,
+    identity: phoneShown ? formatPhone(phone) : S.hiddenNumber,
+    identityDir: phoneShown ? ('ltr' as const) : undefined,
     owner: owner ? S.leadOwner.replace('{name}', owner.name) : null,
     notes: notes.map((n) => ({
       id: n.id,
