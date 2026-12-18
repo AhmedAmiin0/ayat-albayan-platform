@@ -1,7 +1,7 @@
 import { counted } from '@ab/core';
 import { pickUpToProgress } from '@ab/schedule';
 import { t } from '@ab/mobile-kit';
-import { courseDaysLine } from '../course-days-line';
+import { courseDaysLine } from '@/booking/course-days/course-days-line';
 
 test('nothing picked asks for one up to the plan’s days', () => {
   expect(courseDaysLine(2, 0)).toBe(counted(t.booking.pickUpToNDays, 2));

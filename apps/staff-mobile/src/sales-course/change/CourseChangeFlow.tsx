@@ -8,6 +8,7 @@ import { t, AppText, BackButton, ScreenHeader, type, useTheme } from '@ab/mobile
 import { requestId as newRequestId } from '@/core/lib/http/request-id';
 import { daysText } from '@/sales-course/lib/course-days';
 import {
+  changeDaysAsk,
   changeDaysMost,
   changeRequest,
   withOverride,
@@ -75,15 +76,13 @@ export function CourseChangeFlow({
           </AppText>
           <AppText style={note}>{t.booking.courseChange.changeHint}</AppText>
           <CourseDaysStep
-            teacherId={target?.teacherId ?? course.teacherId}
             opens={today}
             tz={course.tz}
             durationMin={course.durationMin}
             exclude={{ course: course.subscriptionId, studentIds: [student.id] }}
             most={changeDaysMost(course)}
             lessonsTotal={course.lessonsTotal}
-            blockBusy={target?.override !== true}
-            usual={course.days[0]?.startTimeLocal ?? null}
+            {...changeDaysAsk(course, target)}
             picks={picks}
             onChange={setPicks}
             onNext={() => go('review')}

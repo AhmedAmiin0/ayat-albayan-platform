@@ -42,7 +42,7 @@ async function toReview() {
 const readFrom = () =>
   weeklyAsked(mockApiFetch.mock.calls.map((c: unknown[]) => String(c[0]))).get('from');
 const checkBody = () =>
-  mockApiSend.mock.calls.filter((c: unknown[]) => c[1] === `${CHANGE}/check`)[0]?.[2];
+  mockApiSend.mock.calls.find((c: unknown[]) => c[1] === `${CHANGE}/check`)?.[2];
 const shown = (weekday: number, time: string) => screen.findAllByText(dayRow(weekday, time));
 
 test.each(['no_change', 'starts_at_mismatch', 'starts_before_course', 'course_changed'])(

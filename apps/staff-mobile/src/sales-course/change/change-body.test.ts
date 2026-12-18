@@ -1,5 +1,5 @@
 import { changePicks, sameDays, type PrefilledPick } from '@ab/shared';
-import { changeDaysMost, changeRequest } from './change-body';
+import { changeDaysAsk, changeDaysMost, changeRequest } from './change-body';
 
 const RIYADH = 'Asia/Riyadh';
 const SUB = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd';
@@ -76,5 +76,17 @@ describe('changeDaysMost: the most days a week a change picks (one at least)', (
   });
   it('a custom count: the course’s own days, so the review matches the days step', () => {
     expect(changeDaysMost({ perWeek: null, days })).toBe(2);
+  });
+});
+
+describe('changeDaysAsk: what the days step reads and allows on a change', () => {
+  const booked = { teacherId: 'maryam', days };
+  it('the course’s own teacher and first day’s time; a busy time is refused', () => {
+    expect(changeDaysAsk(booked)).toEqual({ teacherId: 'maryam', blockBusy: true, usual: '17:00' });
+  });
+  it('the admin’s target: its teacher, and a busy time allowed with a reason', () => {
+    const target = { teacherId: 'huda', override: true };
+    const ask = { teacherId: 'huda', blockBusy: false, usual: '17:00' };
+    expect(changeDaysAsk(booked, target)).toEqual(ask);
   });
 });

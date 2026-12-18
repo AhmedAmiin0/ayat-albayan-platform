@@ -55,3 +55,13 @@ export interface ChangeTarget {
 export function withOverride(body: ChangeBody, reason: string | undefined): ChangeBody {
   return reason ? { ...body, override: { reason } } : body;
 }
+
+/** The days step on a change: the target's teacher; a busy time is refused unless overridden. */
+export const changeDaysAsk = (
+  course: Pick<BookedCourse, 'teacherId' | 'days'>,
+  target?: Pick<ChangeTarget, 'teacherId' | 'override'>,
+) => ({
+  teacherId: target?.teacherId ?? course.teacherId,
+  blockBusy: target?.override !== true,
+  usual: course.days[0]?.startTimeLocal,
+});

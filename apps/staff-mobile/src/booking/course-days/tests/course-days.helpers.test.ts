@@ -1,4 +1,9 @@
-import { coursePlanOf, firstLessonOn, planPicks, weeklyQuery } from '../course-days.helpers';
+import {
+  coursePlanOf,
+  firstLessonOn,
+  planPicks,
+  weeklyQuery,
+} from '@/booking/course-days/course-days.helpers';
 
 const TZ = 'Asia/Riyadh';
 /** Thursday 1 Oct 2026, 09:00 Riyadh. */
