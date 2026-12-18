@@ -17,12 +17,13 @@ export async function savedPageMarkCount(lessonId: string): Promise<number> {
   return z.number().parse(rows[0]?.n);
 }
 
-type MarkSpec = Pick<PageMarkInput, 'book_id' | 'book_version' | 'page' | 'kind'> & {
+type RingInput = Exclude<PageMarkInput, { kind: 'highlight' }>;
+type MarkSpec = Pick<RingInput, 'book_id' | 'book_version' | 'page' | 'kind'> & {
   note?: string;
 };
 
 /** Rings at distinct spots of their page, each with the room's own mark id. */
-export const pageMarks = (specs: MarkSpec[]): PageMarkInput[] =>
+export const pageMarks = (specs: MarkSpec[]): RingInput[] =>
   specs.map((m, i) => ({ id: randomUUID(), x: 0.2 + i * 0.1, y: 0.3, ...m }));
 
 /** POST /lessons/:id/page-marks as the room's «save to the report» sends it; the HTTP status. */
