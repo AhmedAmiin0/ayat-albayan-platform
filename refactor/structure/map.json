@@ -76,7 +76,10 @@
     {
       "domain": "reporting",
       "groups": [],
-      "features": ["activity", "dashboard", "exports", "report-page", "report-pdf", "reports", "word-marks"]
+      "features": [
+        "activity", "dashboard", "exports", "page-marks", "report-page", "report-pdf", "reports",
+        "word-marks"
+      ]
     },
     {
       "domain": "sales",

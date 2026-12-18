@@ -8,7 +8,7 @@ export interface CrmFiltersProps {
   onTab: (tab: CrmListTab) => void;
   channel: ChannelChoice;
   onChannel: (channel: ChannelChoice) => void;
-  /** The admin's «الفريق الآن» strip, with its person filter. */
+  /** The admin's team-now strip, with its person filter. */
   teamStrip: boolean;
   assignee: string | undefined;
   onPerson: (who: string | undefined) => void;

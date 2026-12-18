@@ -41,6 +41,18 @@ test('the image is kept only when plan and the server name the same commit', () 
   assert.equal(argsFor(A, { API_BASE: A }), '', 'the .env merge said nothing');
 });
 
+test('stop_first (by hand) adds --stop-first to any mode; unset or false adds nothing', () => {
+  const env = { API_BASE: A, ENV_CHANGED: 'false' };
+  assert.equal(argsFor(A, { ...env, STOP_FIRST: 'true' }), '--no-build --stop-first');
+  assert.equal(argsFor(B, { ...env, STOP_FIRST: 'true' }), '--stop-first', 'with a build');
+  assert.equal(argsFor(A, { ...env, STOP_FIRST: 'false' }), '--no-build');
+  assert.equal(argsFor(A, { ...env, STOP_FIRST: '' }), '--no-build', 'an automatic run');
+  assert.equal(step.env.STOP_FIRST, '${{ inputs.stop_first }}');
+  const input = parse(read('.github/workflows/deploy-staging.yml')).on.workflow_dispatch.inputs;
+  assert.equal(input.stop_first.type, 'boolean');
+  assert.equal(input.stop_first.default, false);
+});
+
 test('wiring: plan → api_base, the .env merge → changed, the roll gets the args', () => {
   assert.equal(deploy.plan.outputs.api_base, '${{ steps.api.outputs.api_base }}');
   const api = deploy.plan.steps.find((s) => s.id === 'api');

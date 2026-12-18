@@ -8,6 +8,9 @@ import type {
 import type { RoomJoinResult } from '@ab/schedule';
 import type { RoomController } from '@ab/web-kit/classroom/room/livekit/use-room';
 
+/** The parts of the room a shared page's data channel uses. */
+export type DataRoom = Pick<RoomController, 'sendData' | 'onData' | 'participants' | 'onPresence'>;
+
 /** A student of the lesson, as the save picks whose report gets the marks. */
 export interface MarksStudent {
   id: string;

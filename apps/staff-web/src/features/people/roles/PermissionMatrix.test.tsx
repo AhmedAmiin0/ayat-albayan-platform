@@ -1,5 +1,5 @@
 import { permissionGroups, type Permission } from '@ab/catalog';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { PermissionMatrix } from './PermissionMatrix';
@@ -27,5 +27,15 @@ describe('PermissionMatrix «تحديد الكل»', () => {
     view.rerender(show([]));
     expect(selectAll().indeterminate).toBe(false);
     expect(selectAll().checked).toBe(false);
+  });
+});
+
+describe('PermissionMatrix: the lesson books keys (docs/74)', () => {
+  it('lists books.manage and books.upload_own under the classroom area', () => {
+    render(show([]));
+    const classroom = screen.getByRole('group', { name: areas.classroom });
+    const items: Record<string, string> = t.permissions.items;
+    for (const key of ['books.manage', 'books.upload_own'])
+      expect(within(classroom).getByRole('checkbox', { name: items[key] })).toBeTruthy();
   });
 });

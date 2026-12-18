@@ -6,7 +6,7 @@ import type { AssignSheetProps } from './AssignSheet.types';
 
 const NONE = 'none';
 
-/** The team (inbox.assign) as one choice each, then «بلا إسناد»; read only while it is open. */
+/** The team (inbox.assign) one choice each, then no owner; read only while it is open. */
 export function useAssignSheet({ open, assignee, onPick }: AssignSheetProps) {
   const team = useQuery({ ...crmInboxTeamQuery(crmCalls), enabled: open });
   const people = (team.data?.people ?? []).map((p): FilterPill<string> => ({

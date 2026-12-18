@@ -1,7 +1,21 @@
+import { z } from 'zod';
+
 const PREFIX = 'lesson-';
 
 /** The LiveKit room of a lesson (migration 181: derived, not stored). */
 export const lessonRoomName = (lessonId: string): string => `${PREFIX}${lessonId}`;
+
+const lessonRoom = z
+  .string()
+  .startsWith(PREFIX)
+  .transform((room) => room.slice(PREFIX.length))
+  .pipe(z.uuid());
+
+/** The lesson whose room this is (a room opened from a link knows no lesson card); else null. */
+export const lessonOfRoom = (room: string): string | null => {
+  const parsed = lessonRoom.safeParse(room);
+  return parsed.success ? parsed.data : null;
+};
 
 const MEETING_PREFIX = 'meeting-';
 

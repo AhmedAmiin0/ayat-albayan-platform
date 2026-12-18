@@ -11,8 +11,8 @@ const summary = (n: number, modified: number, open: number) =>
   [counted(H.valuesCount, n), fill(H.valuesModified, { n: modified }), fill(H.valuesPublic, { n: open })].join(' · ');
 
 describe('valuesSummary («القيم» — N قيمة · M معدَّلة · K عامة)', () => {
-  it('the seeded defaults: 61 values, none changed, 19 public', () => {
-    expect(valuesSummary({ ...SETTING_DEFAULTS })).toBe(summary(61, 0, 19));
+  it('the seeded defaults: 64 values, none changed, 21 public', () => {
+    expect(valuesSummary({ ...SETTING_DEFAULTS })).toBe(summary(64, 0, 21));
   });
 
   it('counts only editable values that differ from the default', () => {
@@ -21,12 +21,12 @@ describe('valuesSummary («القيم» — N قيمة · M معدَّلة · K 
       upload_max_mb: 99,
       messaging_enabled: !SETTING_DEFAULTS.messaging_enabled,
     });
-    expect(valuesSummary(s)).toBe(summary(61, 2, 19));
+    expect(valuesSummary(s)).toBe(summary(64, 2, 21));
   });
 
   it('an object value is compared by content, not by identity', () => {
     const contact = { ...SETTING_DEFAULTS.academy_contact };
-    expect(valuesSummary(settingsWith({ academy_contact: contact }))).toBe(summary(61, 0, 19));
+    expect(valuesSummary(settingsWith({ academy_contact: contact }))).toBe(summary(64, 0, 21));
   });
 });
 

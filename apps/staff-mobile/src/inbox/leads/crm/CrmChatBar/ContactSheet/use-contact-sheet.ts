@@ -28,7 +28,7 @@ const noteLine = (n: CrmInboxNote, clock: (ms: number) => string): ContactLine =
   text: `${n.author.name} · ${whenOf(n.created_at, clock)}: ${n.body}`,
 });
 
-/** «واتساب» and the number; a teacher only learns that it is hidden. */
+/** The channel and the number; a teacher only learns that it is hidden. */
 const identityOf = (teacher: boolean, thread: string): string =>
   `${t.crm.inbox.channel.whatsapp} · ${teacher ? S.hiddenNumber : ltr(formatPhone(thread))}`;
 

@@ -4,7 +4,7 @@ import { Button, Sheet, space, t } from '@ab/mobile-kit';
 import { SNOOZE_WORDS } from '@/inbox/leads/crm/crm-words';
 import type { SnoozeSheetProps } from './SnoozeSheet.types';
 
-/** «تأجيل»: a preset length, never a typed time. */
+/** Snooze: a preset length, never a typed time. */
 export function SnoozeSheet({ open, onPick, onClose }: SnoozeSheetProps) {
   return (
     <Sheet

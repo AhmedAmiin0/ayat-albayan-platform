@@ -41,7 +41,7 @@ export const statusChip = (status: ConversationStatus) => ({
   label: t.crm.inbox.status[status],
 });
 
-/** Only WhatsApp is connected in this phase; the other channels show locked, «غير متصل». */
+/** Only WhatsApp is connected in this phase; the other channels show locked as not connected. */
 const LOCKED: ReadonlySet<ChannelChoice> = new Set(['instagram', 'messenger']);
 
 const channelPill = (value: ChannelChoice): FilterPill<ChannelChoice> =>
@@ -51,7 +51,7 @@ const channelPill = (value: ChannelChoice): FilterPill<ChannelChoice> =>
 
 export const CHANNEL_PILLS = channelChoiceSchema.options.map(channelPill);
 
-/** Who owns the chat: me, a named colleague, or nobody. */
+/** Assigned to me, assigned to someone by name, or unassigned. */
 export const assignedText = (assignee: CrmInboxPerson | null, me: string | null): string =>
   crmAssignedText(t.crm.inbox, assignee, me);
 

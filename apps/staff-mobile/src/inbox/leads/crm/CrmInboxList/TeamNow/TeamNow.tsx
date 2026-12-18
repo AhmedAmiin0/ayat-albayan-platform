@@ -3,7 +3,7 @@ import { AppText, FilterPills, space, t, type, useTheme } from '@ab/mobile-kit';
 import type { TeamNowProps } from './TeamNow.types';
 import { useTeamNow } from './use-team-now';
 
-/** The admin's «الفريق الآن»: open chats and presence per person, and the oldest wait. */
+/** The admin's team-now strip: open chats and presence per person, and the oldest wait. */
 export function TeamNow(props: TeamNowProps) {
   const { color } = useTheme();
   const team = useTeamNow(props);
