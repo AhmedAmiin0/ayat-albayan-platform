@@ -17,6 +17,8 @@ export interface Recipient {
   id: string;
   role: UserRole | null;
   push_tokens: string[];
+  /** The live tokens whose phone created the ring channel (docs/76 §5). */
+  ring_tokens?: string[];
 }
 
 /**

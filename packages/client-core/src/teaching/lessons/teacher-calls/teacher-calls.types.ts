@@ -15,7 +15,8 @@ export interface TeacherLessonCalls {
   lessons: (window: RouteQuery<Routes['lessons']>) => Answer<'lessons'>;
   cancel: (lesson: Lesson, body: RouteBody<Routes['cancel']>) => Answer<'cancel'>;
   reschedule: (lesson: Lesson, body: RouteBody<Routes['reschedule']>) => Answer<'reschedule'>;
-  confirm: (lesson: Lesson) => Answer<'confirm'>;
+  /** `body.expectedStartsAt`: the time a push asked about; a lesson moved since is 409. */
+  confirm: (lesson: Lesson, body?: RouteBody<Routes['confirm']>) => Answer<'confirm'>;
   acceptRequest: (request: Request) => Answer<'acceptRequest'>;
   declineRequest: (request: Request, body: Decline) => Answer<'declineRequest'>;
 }

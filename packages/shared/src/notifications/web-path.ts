@@ -101,6 +101,9 @@ const ROUTES: Record<AnyPushKind, (area: Area, data: Data) => string> = {
   course_resumed: lessonPath,
   // A payment came in: the student (their balance).
   payment_received: student,
+  // The teacher's home holds the lesson's confirm and cancel; the family's is the portal.
+  lesson_attend_ask: (area) => HOME_BY_ROLE[area],
+  lesson_attend_ring: (area) => HOME_BY_ROLE[area],
   // The family app's kinds (docs/50 §5.6) reach only portal logins (their home, '/portal'); a
   // staff area never gets them, so it opens its home.
   lesson_starting: (area) => HOME_BY_ROLE[area],

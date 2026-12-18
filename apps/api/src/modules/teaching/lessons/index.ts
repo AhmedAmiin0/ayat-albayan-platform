@@ -23,6 +23,7 @@ export {
 } from './status/lesson-status.service';
 export { ATTENDANCE, outcomeChange, type OutcomeInput } from './status/outcomes';
 export { TeacherMeRepo } from './teacher-me/teacher-me.repo';
+export { assertNotMoved } from './teacher-me/teacher-lesson.rules';
 export { LessonRoomStates, type RoomLesson, type RoomStates, withRoom } from './live-room/lesson-room-states';
 export { RoomInsideRepo } from './live-room/room-inside.repo';
 export { familyNamed } from './live-room/room-state.mapper';

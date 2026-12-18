@@ -15,11 +15,19 @@ export const DEVICE_KEY = 'push.deviceKey';
 /** PUT and DELETE /me/push-tokens on the app's api client. */
 export const pushTokens = pushTokenCalls(call);
 
-/** The PUT body: the key and the FCM / APNs token only when this device has them. */
-const bodyOf = (token: string, deviceKey: string | null, devicePushToken?: string) => ({
+/** The device facts PUT /me/push-tokens carries beside the Expo token. */
+interface DeviceFacts {
+  devicePushToken?: string | undefined;
+  /** docs/76 §5: only a phone with the lesson_ring channel says so; the API rings default else. */
+  ringChannel?: boolean;
+}
+
+/** The PUT body: the key, the FCM / APNs token and the ring channel when this device has them. */
+const bodyOf = (token: string, deviceKey: string | null, facts: DeviceFacts) => ({
   token,
   ...(deviceKey ? { deviceKey } : {}),
-  ...(devicePushToken ? { devicePushToken } : {}),
+  ...(facts.devicePushToken ? { devicePushToken: facts.devicePushToken } : {}),
+  ...(facts.ringChannel ? { ringChannel: true } : {}),
 });
 
 /**
@@ -29,11 +37,11 @@ const bodyOf = (token: string, deviceKey: string | null, devicePushToken?: strin
  * OS stops delivering here (silencePush), so this phone never shows that person's alerts; the next
  * start asks again. Other failures throw (registerPush says why).
  */
-export async function putPushToken(token: string, devicePushToken?: string): Promise<void> {
+export async function putPushToken(token: string, facts: DeviceFacts = {}): Promise<void> {
   const deviceKey = await AsyncStorage.getItem(DEVICE_KEY);
   let res: { deviceKey: string };
   try {
-    res = await pushTokens.add(bodyOf(token, deviceKey, devicePushToken));
+    res = await pushTokens.add(bodyOf(token, deviceKey, facts));
   } catch (error) {
     if (!(error instanceof ApiError && error.status === 409)) throw error;
     await silencePush();

@@ -4633,6 +4633,8 @@
          "report_sent",
          "lesson_live",
          "lesson_request_declined",
+         "lesson_attend_ask",
+         "lesson_attend_ring",
          "new_lead",
          "new_message",
          "lesson_needs_confirmation",
@@ -4848,6 +4850,8 @@
            "report_sent",
            "lesson_live",
            "lesson_request_declined",
+           "lesson_attend_ask",
+           "lesson_attend_ring",
            "new_lead",
            "new_message",
            "lesson_needs_confirmation",
@@ -8702,6 +8706,7 @@
            "teachers",
            "family",
            "system",
+           "attend",
            "notifications",
            "safety",
            "google"
@@ -16001,6 +16006,8 @@
          "course_paused",
          "course_resumed",
          "payment_received",
+         "lesson_attend_ask",
+         "lesson_attend_ring",
          "lesson_starting",
          "report_sent",
          "lesson_live",
@@ -33784,6 +33791,19 @@
      "minimum": 0,
      "maximum": 720
     },
+    "lesson_attend_ring_enabled": {
+     "type": "boolean"
+    },
+    "lesson_ring_first_min": {
+     "type": "integer",
+     "minimum": 6,
+     "maximum": 30
+    },
+    "lesson_ring_second_min": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 5
+    },
     "join_opens_before_min": {
      "type": "integer",
      "minimum": 0,
@@ -34088,6 +34108,9 @@
     "teachers_always_available",
     "lesson_confirmation_required",
     "lesson_outcome_grace_minutes",
+    "lesson_attend_ring_enabled",
+    "lesson_ring_first_min",
+    "lesson_ring_second_min",
     "join_opens_before_min",
     "join_closes_after_min",
     "default_meeting_title",
@@ -49492,6 +49515,8 @@
       "report_sent",
       "lesson_live",
       "lesson_request_declined",
+      "lesson_attend_ask",
+      "lesson_attend_ring",
       "new_lead",
       "new_message",
       "lesson_needs_confirmation",
@@ -49707,6 +49732,8 @@
         "report_sent",
         "lesson_live",
         "lesson_request_declined",
+        "lesson_attend_ask",
+        "lesson_attend_ring",
         "new_lead",
         "new_message",
         "lesson_needs_confirmation",
@@ -50109,6 +50136,8 @@
       "report_sent",
       "lesson_live",
       "lesson_request_declined",
+      "lesson_attend_ask",
+      "lesson_attend_ring",
       "new_lead",
       "new_message",
       "lesson_needs_confirmation",
@@ -50324,6 +50353,8 @@
         "report_sent",
         "lesson_live",
         "lesson_request_declined",
+        "lesson_attend_ask",
+        "lesson_attend_ring",
         "new_lead",
         "new_message",
         "lesson_needs_confirmation",
@@ -51504,6 +51535,7 @@
           "teachers",
           "family",
           "system",
+          "attend",
           "notifications",
           "safety",
           "google"
@@ -57923,6 +57955,19 @@
      "minimum": 0,
      "maximum": 720
     },
+    "lesson_attend_ring_enabled": {
+     "type": "boolean"
+    },
+    "lesson_ring_first_min": {
+     "type": "integer",
+     "minimum": 6,
+     "maximum": 30
+    },
+    "lesson_ring_second_min": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 5
+    },
     "join_opens_before_min": {
      "type": "integer",
      "minimum": 0,
@@ -58230,6 +58275,9 @@
        "teachers_always_available",
        "lesson_confirmation_required",
        "lesson_outcome_grace_minutes",
+       "lesson_attend_ring_enabled",
+       "lesson_ring_first_min",
+       "lesson_ring_second_min",
        "join_opens_before_min",
        "join_closes_after_min",
        "default_meeting_title",
@@ -58334,6 +58382,9 @@
        "teachers_always_available",
        "lesson_confirmation_required",
        "lesson_outcome_grace_minutes",
+       "lesson_attend_ring_enabled",
+       "lesson_ring_first_min",
+       "lesson_ring_second_min",
        "join_opens_before_min",
        "join_closes_after_min",
        "default_meeting_title",
@@ -58429,6 +58480,9 @@
     "teachers_always_available",
     "lesson_confirmation_required",
     "lesson_outcome_grace_minutes",
+    "lesson_attend_ring_enabled",
+    "lesson_ring_first_min",
+    "lesson_ring_second_min",
     "join_opens_before_min",
     "join_closes_after_min",
     "default_meeting_title",
@@ -85319,6 +85373,17 @@
     "lessonId"
    ]
   },
+  "body": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "expectedStartsAt": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+    }
+   }
+  },
   "response": {
    "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
@@ -105108,6 +105173,17 @@
     "id"
    ]
   },
+  "body": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "expectedStartsAt": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+    }
+   }
+  },
   "response": {
    "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
@@ -116099,6 +116175,7 @@
           "teachers",
           "family",
           "system",
+          "attend",
           "notifications",
           "safety",
           "google"
@@ -116552,6 +116629,9 @@
      "type": "string",
      "minLength": 1,
      "maxLength": 4096
+    },
+    "ringChannel": {
+     "type": "boolean"
     }
    },
    "required": [
@@ -116796,6 +116876,19 @@
      "minimum": 0,
      "maximum": 720
     },
+    "lesson_attend_ring_enabled": {
+     "type": "boolean"
+    },
+    "lesson_ring_first_min": {
+     "type": "integer",
+     "minimum": 6,
+     "maximum": 30
+    },
+    "lesson_ring_second_min": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 5
+    },
     "join_opens_before_min": {
      "type": "integer",
      "minimum": 0,
@@ -117100,6 +117193,9 @@
     "teachers_always_available",
     "lesson_confirmation_required",
     "lesson_outcome_grace_minutes",
+    "lesson_attend_ring_enabled",
+    "lesson_ring_first_min",
+    "lesson_ring_second_min",
     "join_opens_before_min",
     "join_closes_after_min",
     "default_meeting_title",
@@ -117326,6 +117422,19 @@
      "minimum": 0,
      "maximum": 720
     },
+    "lesson_attend_ring_enabled": {
+     "type": "boolean"
+    },
+    "lesson_ring_first_min": {
+     "type": "integer",
+     "minimum": 6,
+     "maximum": 30
+    },
+    "lesson_ring_second_min": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 5
+    },
     "join_opens_before_min": {
      "type": "integer",
      "minimum": 0,
@@ -117630,6 +117739,9 @@
     "teachers_always_available",
     "lesson_confirmation_required",
     "lesson_outcome_grace_minutes",
+    "lesson_attend_ring_enabled",
+    "lesson_ring_first_min",
+    "lesson_ring_second_min",
     "join_opens_before_min",
     "join_closes_after_min",
     "default_meeting_title",
@@ -117857,6 +117969,19 @@
      "minimum": 0,
      "maximum": 720
     },
+    "lesson_attend_ring_enabled": {
+     "type": "boolean"
+    },
+    "lesson_ring_first_min": {
+     "type": "integer",
+     "minimum": 6,
+     "maximum": 30
+    },
+    "lesson_ring_second_min": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 5
+    },
     "join_opens_before_min": {
      "type": "integer",
      "minimum": 0,
@@ -118161,6 +118286,9 @@
     "teachers_always_available",
     "lesson_confirmation_required",
     "lesson_outcome_grace_minutes",
+    "lesson_attend_ring_enabled",
+    "lesson_ring_first_min",
+    "lesson_ring_second_min",
     "join_opens_before_min",
     "join_closes_after_min",
     "default_meeting_title",

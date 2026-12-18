@@ -65,6 +65,7 @@ const DEFAULTS_LITERAL = Object.freeze({
   short_link_default_days: 7, short_link_purge_days: 30, short_link_extra_hosts: '',
   booking_horizon_weeks: 5, late_cancel_hours: null, makeup_window_days: 60, teachers_always_available: true,
   lesson_confirmation_required: true, lesson_outcome_grace_minutes: 30,
+  lesson_attend_ring_enabled: false, lesson_ring_first_min: 10, lesson_ring_second_min: 5,
   join_opens_before_min: 15, join_closes_after_min: 120, default_meeting_title: 'اجتماع', meeting_link_auto: false,
   meetings_in_app: true, meeting_max_minutes: 120, classroom_mushaf_enabled: false,
   classroom_books_enabled: false, books_max_mb: 15, books_max_pages: 400,
@@ -92,9 +93,9 @@ describe('@ab/shared export surface (settings, custom config, integrations, goog
     expect(surface[name]).toBeDefined();
   });
 
-  it('SETTING_DEFAULTS holds the 90 keys with today\'s values', () => {
-    expect(Object.keys(DEFAULTS_LITERAL)).toHaveLength(90);
-    expect(root.SETTING_KEYS).toHaveLength(90);
+  it('SETTING_DEFAULTS holds the 93 keys with today\'s values', () => {
+    expect(Object.keys(DEFAULTS_LITERAL)).toHaveLength(93);
+    expect(root.SETTING_KEYS).toHaveLength(93);
     expect(root.SETTING_DEFAULTS).toEqual(DEFAULTS_LITERAL);
   });
 

@@ -27,6 +27,7 @@ export class MeService {
     const { userId, token, sessionId } = input;
     if (!sessionId) throw new UnauthorizedException('no_session');
     const deviceKey = await claimDevice(this.db, { ...input, sessionId });
+    await this.markRingChannel(input);
     const tokens = await this.pushTokens(userId);
     const next = withPushToken(tokens, token);
     if (next !== tokens) await this.savePushTokens(userId, next);
@@ -69,6 +70,17 @@ export class MeService {
     );
     for (const p of data ?? [])
       await this.savePushTokens(p.id, withoutPushToken(p.push_tokens, token));
+  }
+
+  /** Expo drops a push naming a channel the phone lacks: a ring names it only where it exists. */
+  private async markRingChannel(input: DeviceClaim): Promise<void> {
+    done(
+      await this.db
+        .from('push_device_sessions')
+        .update({ ring_channel: input.ringChannel === true })
+        .eq('token', input.token)
+        .eq('profile_id', input.userId),
+    );
   }
 
   private async savePushTokens(userId: string, tokens: string[]): Promise<void> {

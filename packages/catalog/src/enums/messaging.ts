@@ -46,6 +46,8 @@ export const PUSH_KINDS = [
   'course_paused',
   'course_resumed',
   'payment_received',
+  'lesson_attend_ask',
+  'lesson_attend_ring',
 ] as const;
 /** Family app kinds (docs/50 §5 item 6), apart since staff apps map PUSH_KINDS exhaustively. */
 export const FAMILY_PUSH_KINDS = [
