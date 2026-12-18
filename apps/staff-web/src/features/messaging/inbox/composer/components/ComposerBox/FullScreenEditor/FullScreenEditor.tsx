@@ -4,7 +4,7 @@ import { caretToEnd } from './full-screen-editor.helpers';
 
 /**
  * The same draft in a tall panel (a full-screen sheet on phones) for a long reply: the same keys
- * send, «تصغير» goes back to the chat, and only the panel's body scrolls.
+ * send, shrink goes back to the chat, and only the panel's body scrolls.
  */
 export function FullScreenEditor({ field, formId, send, onClose }: FullScreenEditorProps) {
   const { label, value, onChange, onKeyDown, placeholder } = field;

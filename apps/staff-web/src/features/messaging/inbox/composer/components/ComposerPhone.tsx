@@ -14,6 +14,7 @@ import { SendRatingButton } from '@/features/messaging/inbox/sales/SendRatingBut
 import { TemplateComposer } from './TemplateComposer';
 import { TextComposer } from './TextComposer';
 import { ReplyWindowHint } from '@/features/messaging/inbox/composer/components/ReplyWindowHint';
+import { SelectionBar, useSelection } from '@/features/messaging/inbox/messages/components/select';
 import type { PrefillContext } from '@/features/messaging/inbox/composer/lib/template-params';
 import { useChatAccess } from '@/features/messaging/inbox/shared/use-chat-access';
 import { useTriesAfterWindow } from '@/features/messaging/inbox/shared/may-send';
@@ -80,6 +81,7 @@ export function ComposerPhone({
   const noneAllowed = useNoneAllowed(teacher);
   const notes = noticeLines({ thread, gateNote, mode });
   const access = useChatAccess(inbox);
+  const selecting = useSelection().on;
   const { files, replies } = access;
   const [picked, setPicked] = useState<{ phone: string; file: File } | null>(null);
   const [problem, setProblem] = useState<ChatFileProblem | null>(null);
@@ -108,6 +110,8 @@ export function ComposerPhone({
     />
   );
 
+  // While messages are picked the bar takes the reply box's place (board Main).
+  if (selecting) return <SelectionBar />;
   return (
     <div className="grid shrink-0 gap-1.5 border-t border-rule bg-page px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] max-h-[70dvh] overflow-y-auto ab-quiet-scroll">
       <Notices notes={notes} />
