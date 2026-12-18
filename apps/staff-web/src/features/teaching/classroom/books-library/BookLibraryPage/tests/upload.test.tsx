@@ -1,4 +1,5 @@
 import { fireEvent, screen, within } from '@testing-library/react';
+import { BOOK_MAX_MB_CEILING } from '@ab/shared';
 import { aLibraryBook } from '@ab/shared/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
@@ -53,8 +54,9 @@ describe('«رفع كتاب»', () => {
 
   it('refuses a PDF over books_max_mb before any request', async () => {
     const dialog = await openDialog();
-    pick(dialog, fileOf({ name: 'كبير.pdf', type: 'application/pdf', size: 61 * MiB }));
-    expect(await dialog.findByText(d.problem.too_large.replace('{n}', '60'))).toBeTruthy();
+    pick(dialog, fileOf({ name: 'كبير.pdf', type: 'application/pdf', size: (BOOK_MAX_MB_CEILING + 1) * MiB }));
+    const cap = String(BOOK_MAX_MB_CEILING);
+    expect(await dialog.findByText(d.problem.too_large.replace('{n}', cap))).toBeTruthy();
     expect(libraryApi.writes()).toEqual([]);
     expect(upload).not.toHaveBeenCalled();
   });

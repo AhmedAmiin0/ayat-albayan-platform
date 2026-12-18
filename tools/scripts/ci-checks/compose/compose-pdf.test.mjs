@@ -1,5 +1,6 @@
-// Guards for ayat-pdf, the PDF sandbox (docs/09 «PDF sandbox»): poppler parses strangers' PDFs there, so it
-// must hold no secret, reach no network and share only its socket with the API copies and the worker.
+// Guards for ayat-pdf, the PDF sandbox (docs/09 «PDF sandbox»): poppler parses strangers' PDFs
+// there, so it must hold no secret, reach no network and share only its socket with the API
+// copies and the worker.
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -50,8 +51,8 @@ test('locked down: read-only root, no capability, no setuid, non-root, tmpfs /tm
   assert.deepEqual(pdf.logging, { driver: 'json-file', options: { 'max-size': '1m', 'max-file': '2' } });
 });
 
-// The worker asks it for lesson book pages (book-render, docs/74); a client of the socket gains nothing
-// the sandbox holds, so read-only there as in the copies.
+// The worker asks it for lesson book pages (book-render, docs/74); a client of the socket gains
+// nothing the sandbox holds, so read-only there as in the copies.
 test('the socket volume: a 64 KB tmpfs, only ayat-pdf, the API copies and the worker (read-only there)', () => {
   // Never on the host disk the CRM shares: the one path ayat-pdf can write besides its /tmp, bounded.
   assert.deepEqual(compose.volumes['pdf-sock'], {
