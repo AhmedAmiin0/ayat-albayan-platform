@@ -64,3 +64,20 @@ test('sales never see the strip nor ask for the team', async () => {
   expect(screen.queryByTestId('team-now')).toBeNull();
   expect(crmRequests(mockApi).some((r) => r.path.startsWith('/crm/inbox/team'))).toBe(false);
 });
+
+test('under the header, as the board: the channels, then the tabs, then the team strip', async () => {
+  await renderWithQuery(<CrmInboxList />, crmClient({ role: 'admin' }));
+  const team = await screen.findByTestId('team-now');
+  type Node = typeof team;
+  const flat = (node: Node): Node[] => [
+    node,
+    ...node.children.flatMap((c) => (typeof c === 'string' ? [] : flat(c))),
+  ];
+  const order = flat(screen.getByTestId('crm-filters'));
+  const at = (node: Node) => order.indexOf(node);
+  const channels = screen.getByLabelText(t.crm.inbox.screen.channels);
+  const tabs = screen.getByLabelText(t.crm.inbox.screen.listLabel);
+  expect(at(channels)).toBeGreaterThan(-1);
+  expect(at(channels)).toBeLessThan(at(tabs));
+  expect(at(tabs)).toBeLessThan(at(team));
+});

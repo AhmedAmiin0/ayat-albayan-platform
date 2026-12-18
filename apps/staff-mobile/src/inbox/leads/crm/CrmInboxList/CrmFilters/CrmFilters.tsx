@@ -6,19 +6,19 @@ import { CrmListMenu } from '@/inbox/leads/crm/CrmInboxList/CrmListMenu';
 import { TeamNow } from '@/inbox/leads/crm/CrmInboxList/TeamNow';
 import type { CrmFiltersProps } from './CrmFilters.types';
 
-/** Under the header: the preview banner, the team strip, the tabs and the channel chips. */
+/** Under the header, as the board: the preview banner, channels, tabs, then the team strip. */
 export function CrmFilters(p: CrmFiltersProps) {
   return (
     <View testID="crm-filters" style={{ gap: space[2] }}>
       <PreviewBanner as={p.preview} />
-      {p.teamStrip ? (
-        <TeamNow
-          assignee={p.assignee}
-          unassigned={p.tab === 'unassigned'}
-          onPerson={p.onPerson}
-          onUnassigned={() => p.onTab('unassigned')}
+      {p.tab === 'today' ? null : (
+        <FilterPills
+          items={CHANNEL_PILLS}
+          value={p.channel}
+          onChange={p.onChannel}
+          accessibilityLabel={t.crm.inbox.screen.channels}
         />
-      ) : null}
+      )}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[1] }}>
         <View style={{ flex: 1 }}>
           <FilterPills
@@ -31,14 +31,14 @@ export function CrmFilters(p: CrmFiltersProps) {
         </View>
         <CrmListMenu />
       </View>
-      {p.tab === 'today' ? null : (
-        <FilterPills
-          items={CHANNEL_PILLS}
-          value={p.channel}
-          onChange={p.onChannel}
-          accessibilityLabel={t.crm.inbox.screen.channels}
+      {p.teamStrip ? (
+        <TeamNow
+          assignee={p.assignee}
+          unassigned={p.tab === 'unassigned'}
+          onPerson={p.onPerson}
+          onUnassigned={() => p.onTab('unassigned')}
         />
-      )}
+      ) : null}
     </View>
   );
 }
