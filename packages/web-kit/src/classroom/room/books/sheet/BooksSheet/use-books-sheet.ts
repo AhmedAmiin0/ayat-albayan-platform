@@ -4,6 +4,8 @@ import type { LessonRoomBookList } from '@ab/shared';
 import { useState } from 'react';
 import type { BooksSheetProps } from './BooksSheet.types';
 
+const keep = (): void => undefined;
+
 /**
  * The teacher's books sheet: the Quran first when its switch is on, then every ready book
  * open to them, most recent first. One thing is on the stage at a time.
@@ -16,6 +18,12 @@ export function useBooksSheet({ books, access, mushaf }: BooksSheetProps) {
   const done = (show: () => void) => {
     show();
     books.sheet.hide();
+  };
+  // Opening the shown book again would send everyone back to its first page.
+  const isShown = (next: OpenBook) => book?.id === next.id && book.version === next.version;
+  const putUp = (next: OpenBook) => {
+    mushaf.mushaf.close();
+    books.store.open(next);
   };
   return {
     read,
@@ -33,11 +41,7 @@ export function useBooksSheet({ books, access, mushaf }: BooksSheetProps) {
         books.store.close();
         mushaf.mushaf.open();
       }),
-    showBook: (next: OpenBook) =>
-      done(() => {
-        mushaf.mushaf.close();
-        books.store.open(next);
-      }),
+    showBook: (next: OpenBook) => done(isShown(next) ? keep : () => putUp(next)),
     stop: () =>
       done(() => {
         books.store.close();

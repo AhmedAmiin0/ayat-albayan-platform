@@ -6,8 +6,14 @@ import type { BookStore } from '../../store';
 import { BOOK_TOOLS, type BookTool } from './book-pen.schemas';
 import type { BookPen, BookPenState } from './book-pen.types';
 
-/** Whoever may mark has every tool; anyone else watches. */
-export const toolsForBook = (canMark: boolean): readonly BookTool[] => (canMark ? BOOK_TOOLS : []);
+/** A note stays in its writer's store and only the leader saves it, so a student gets none. */
+const STUDENT_TOOLS = BOOK_TOOLS.filter((tool) => tool !== 'note');
+
+const toolsOf = (leads: boolean): readonly BookTool[] => (leads ? BOOK_TOOLS : STUDENT_TOOLS);
+
+/** Whoever may mark gets the tools of their part; anyone else watches. */
+export const toolsForBook = (who: { canMark: boolean; leads: boolean }): readonly BookTool[] =>
+  who.canMark ? toolsOf(who.leads) : [];
 
 interface TapAt {
   store: BookStore;

@@ -13,9 +13,11 @@ function teacherPen() {
 }
 
 describe('book pen', () => {
-  it('gives every tool to whoever may mark, none to anyone else', () => {
-    expect(toolsForBook(true)).toEqual(BOOK_TOOLS);
-    expect(toolsForBook(false)).toEqual([]);
+  it('gives the leader every tool, an allowed student all but the note, anyone else none', () => {
+    expect(toolsForBook({ canMark: true, leads: true })).toEqual(BOOK_TOOLS);
+    const student = toolsForBook({ canMark: true, leads: false });
+    expect(student).toEqual(['mistake', 'tajweed', 'erase', 'point']);
+    expect(toolsForBook({ canMark: false, leads: false })).toEqual([]);
   });
 
   it('a tap with a kind puts a ring of that kind on the page on screen', () => {

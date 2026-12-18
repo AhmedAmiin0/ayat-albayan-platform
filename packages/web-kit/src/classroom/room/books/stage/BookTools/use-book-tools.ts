@@ -8,7 +8,7 @@ export function useBookTools({ room, pen }: BookToolsProps) {
   const status = useBookStatus(room.store);
   return {
     titleId: useId(),
-    tools: toolsForBook(status.canMark),
+    tools: toolsForBook(status),
     picked: useBookTool(pen),
     noteFor: useBookNoteFor(pen),
     leads: status.leads,
