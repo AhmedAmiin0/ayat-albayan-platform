@@ -1,5 +1,5 @@
 import { Image, StyleSheet, View } from 'react-native';
-import { palette, shape, useTheme } from '../../theme';
+import { palette, shape, useTheme } from '../../../../theme';
 import { markedPageView } from './marked-page.helpers';
 import type { MarkedPageProps } from './MarkedPage.types';
 import { PageMarks } from './PageMarks';

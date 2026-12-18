@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react-native';
-import { t } from '../../lib/i18n/i18n';
+import { t } from '../../../../lib/i18n/i18n';
 import { aBookPage, MARKED_LINE } from '../testing';
 import { BookPages } from './BookPages';
 

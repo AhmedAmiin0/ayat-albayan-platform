@@ -1,10 +1,10 @@
 import { View } from 'react-native';
-import { t } from '../../lib/i18n/i18n';
-import { space, useTheme } from '../../theme';
-import { Note } from '../../ui/feedback/Note';
-import { AppText } from '../../ui/primitives/AppText';
-import { InsetGroup } from '../../ui/surface/Inset';
-import { Section } from '../../ui/surface/Section';
+import { t } from '../../../../lib/i18n/i18n';
+import { space, useTheme } from '../../../../theme';
+import { Note } from '../../../../ui/feedback/Note';
+import { AppText } from '../../../../ui/primitives/AppText';
+import { InsetGroup } from '../../../../ui/surface/Inset';
+import { Section } from '../../../../ui/surface/Section';
 import { MarkedPage } from '../MarkedPage';
 import { bookPagesView } from './book-pages.helpers';
 import type { BookPagesProps } from './BookPages.types';

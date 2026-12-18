@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { space, useTheme } from '../../theme';
+import { space, useTheme } from '../../../../theme';
 import { aBookPage } from '../testing';
 import { MarkedPage } from './MarkedPage';
 

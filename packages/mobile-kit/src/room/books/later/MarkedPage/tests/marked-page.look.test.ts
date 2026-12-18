@@ -1,4 +1,4 @@
-import { palette } from '../../../theme';
+import { palette } from '../../../../../theme';
 import { bandFill, ringLook } from '../marked-page.look';
 
 const light = palette.light;

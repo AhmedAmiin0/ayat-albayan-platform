@@ -1,6 +1,6 @@
 import { bandColor, markKind, type BandColor, type MarkKind } from '@ab/shared';
 import { z } from 'zod';
-import { palette } from '../../theme';
+import { palette } from '../../../../theme';
 
 // The page image stays light in a dark scheme, so its marks keep the light palette's contrast.
 const onPage = palette.light;
