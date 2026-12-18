@@ -7,8 +7,8 @@ import { detail, inbound, thread } from '@/inbox/shared/thread-fixtures';
 import { ThreadScreen } from '@/inbox/screens/ThreadScreen';
 import { mockCall } from '@ab/testing/mock-call';
 
-// The typing bar on an Arabic phone (jest.setup: RTL): the row is mirrored, the round button on the
-// physical left, the box on the right. Only the price tag and the paperclip stay in it.
+// The composer on an Arabic phone (jest.setup: RTL): the text box on its own row, the tools row
+// under it mirrored, emoji on the physical right and the round button on the physical left.
 const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
@@ -37,25 +37,32 @@ async function show(lastInbound: string, permissions?: string[]) {
 
 const shown = (names: string[]) => names.filter((n) => n !== '?');
 
-test('open window with pricing.read: [round] [paperclip] [price tag] [text] [emoji], left → right; nothing else', async () => {
+const box = () => screen.getByTestId('composer-box');
+
+test('open window with pricing.read: the box on its own row; tools right → left: emoji, replies, paperclip, camera, price tag; the round button on the left', async () => {
   await show(ago(5));
-  expect(leftToRight(screen.getByTestId('open-row'), true)).toEqual([
-    'round-action',
-    'composer-pill',
-  ]);
-  expect(shown(leftToRight(screen.getByTestId('composer-pill'), true))).toEqual([
-    t.inbox.composer.attach,
+  const [field, tools] = box().children;
+  expect(tools).toBe(screen.getByTestId('composer-tools'));
+  const inBox = within(screen.getByTestId('composer-box'));
+  expect(inBox.getAllByLabelText(t.inbox.composer.placeholder)).toHaveLength(1);
+  expect(field).not.toBe(tools);
+  expect(shown(leftToRight(screen.getByTestId('composer-tools'), true))).toEqual([
+    t.inbox.composer.send,
     'quote-button',
-    t.inbox.composer.placeholder,
+    t.inbox.composer.camera,
+    t.inbox.composer.attach,
+    t.savedReplies.open,
     t.inbox.composer.emoji,
   ]);
 });
 
-test('open window without pricing.read: [round] [paperclip] [text] [emoji]', async () => {
+test('open window without pricing.read: no price tag', async () => {
   await show(ago(5), ['inbox.read', 'inbox.send']);
-  expect(shown(leftToRight(screen.getByTestId('composer-pill'), true))).toEqual([
+  expect(shown(leftToRight(screen.getByTestId('composer-tools'), true))).toEqual([
+    t.inbox.composer.send,
+    t.inbox.composer.camera,
     t.inbox.composer.attach,
-    t.inbox.composer.placeholder,
+    t.savedReplies.open,
     t.inbox.composer.emoji,
   ]);
 });

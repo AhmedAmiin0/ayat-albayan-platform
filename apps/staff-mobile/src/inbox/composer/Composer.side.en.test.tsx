@@ -8,7 +8,7 @@ import { detail, inbound, thread } from '@/inbox/shared/thread-fixtures';
 import { ThreadScreen } from '@/inbox/screens/ThreadScreen';
 import { mockCall } from '@ab/testing/mock-call';
 
-// An English phone (LTR): the box on the left, the price tag and paperclip, the round button on the right.
+// An English phone (LTR): the tools row runs from emoji on the left to the round button.
 jest.mock('react-native/Libraries/ReactNative/I18nManager', () => {
   const actual = jest.requireActual('react-native/Libraries/ReactNative/I18nManager').default;
   const getConstants = () => ({ ...actual.getConstants(), isRTL: false });
@@ -43,27 +43,27 @@ async function show(lastInbound: string, permissions?: string[]) {
 
 const shown = (names: string[]) => names.filter((n) => n !== '?');
 
-test('open window with pricing.read: [emoji] [text] [price tag] [paperclip] [round], left → right; nothing else', async () => {
+test('open window with pricing.read: emoji, replies, paperclip, camera, price tag, round button, left → right', async () => {
   await show(ago(5));
-  expect(leftToRight(screen.getByTestId('open-row'), false)).toEqual([
-    'composer-pill',
-    'round-action',
-  ]);
-  expect(shown(leftToRight(screen.getByTestId('composer-pill'), false))).toEqual([
+  expect(shown(leftToRight(screen.getByTestId('composer-tools'), false))).toEqual([
     c.emoji,
-    c.placeholder,
-    'quote-button',
+    en.savedReplies.open,
     c.attach,
+    c.camera,
+    'quote-button',
+    c.send,
   ]);
 });
 
-test('open window without pricing.read: [emoji] [text] [paperclip] [round]; no camera; typing shows «Send»', async () => {
+test('open window without pricing.read: no price tag; typing keeps «Send»', async () => {
   await show(ago(5), ['inbox.read', 'inbox.send']);
   await fireEvent.changeText(screen.getByLabelText(c.placeholder), 'Hello');
-  expect(shown(leftToRight(screen.getByTestId('composer-pill'), false))).toEqual([
+  expect(shown(leftToRight(screen.getByTestId('composer-tools'), false))).toEqual([
     c.emoji,
-    c.placeholder,
+    en.savedReplies.open,
     c.attach,
+    c.camera,
+    c.send,
   ]);
   expect(screen.getByRole('button', { name: c.send })).toBeTruthy();
 });
