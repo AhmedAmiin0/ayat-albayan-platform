@@ -2,14 +2,45 @@
 export type ThemeName = 'light' | 'dark';
 
 const light = {
-  margin: '#f3f7f5', page: '#ffffff', raised: '#ffffff', sunk: '#f1f5f3', ink: '#17201c', ink2: '#2f3a35',
-  ink3: '#4f5b55', rule: '#e2e8e5', ruleStrong: '#c8d2cd', ruleInput: '#77857d', gold: '#b7891f',
-  goldSoft: '#e4c97e', goldWash: '#eef7f1', lapis: '#047857', lapisFill: '#047857', lapisHover: '#065f46',
-  lapisWash: '#ecfdf5', onLapis: '#ffffff', ok: '#15803d', okSoft: '#eaf7ee', act: '#a14b06', actSoft: '#fdf1e1',
-  bad: '#b91c1c', badSoft: '#fde8e8', badSolid: '#b91c1c', onBad: '#ffffff', neutralSoft: '#ebf0ed',
-  inverse: '#17201c', onInverse: '#f5f8f6', inverseGold: '#e4c97e', cover: '#ecfdf5', leather: '#ecfdf5',
-  leatherDeep: '#d1fae5', leatherLift: '#f0fdf8', goldOnCover: '#064e3b', coverInk: '#064e3b',
-  scrim: 'rgba(15, 30, 22, 0.42)', read: '#0284c7', tick: '#55615b',
+  margin: '#f3f7f5',
+  page: '#ffffff',
+  raised: '#ffffff',
+  sunk: '#f1f5f3',
+  ink: '#17201c',
+  ink2: '#2f3a35',
+  ink3: '#4f5b55',
+  rule: '#e2e8e5',
+  ruleStrong: '#c8d2cd',
+  ruleInput: '#77857d',
+  gold: '#b7891f',
+  goldSoft: '#e4c97e',
+  goldWash: '#eef7f1',
+  lapis: '#047857',
+  lapisFill: '#047857',
+  lapisHover: '#065f46',
+  lapisWash: '#ecfdf5',
+  onLapis: '#ffffff',
+  ok: '#15803d',
+  okSoft: '#eaf7ee',
+  act: '#a14b06',
+  actSoft: '#fdf1e1',
+  bad: '#b91c1c',
+  badSoft: '#fde8e8',
+  badSolid: '#b91c1c',
+  onBad: '#ffffff',
+  neutralSoft: '#ebf0ed',
+  inverse: '#17201c',
+  onInverse: '#f5f8f6',
+  inverseGold: '#e4c97e',
+  cover: '#ecfdf5',
+  leather: '#ecfdf5',
+  leatherDeep: '#d1fae5',
+  leatherLift: '#f0fdf8',
+  goldOnCover: '#064e3b',
+  coverInk: '#064e3b',
+  scrim: 'rgba(15, 30, 22, 0.42)',
+  read: '#0284c7',
+  tick: '#55615b',
   // The family app's tile and icon ground (LogoGreen): one green in both themes.
   brandTile: '#064e3b',
 };
@@ -17,14 +48,45 @@ const light = {
 export type Palette = Record<keyof typeof light, string>;
 
 const dark: Palette = {
-  margin: '#1a211e', page: '#1e2623', raised: '#27312d', sunk: '#222b27', ink: '#e9efec', ink2: '#cfd8d3',
-  ink3: '#adbab3', rule: '#35413c', ruleStrong: '#45524c', ruleInput: '#74837c', gold: '#e0b95a',
-  goldSoft: '#6b5a2c', goldWash: '#2a3a31', lapis: '#5eead4', lapisFill: '#047857', lapisHover: '#065f46',
-  lapisWash: '#213a2c', onLapis: '#ffffff', ok: '#7ee2a6', okSoft: '#20372b', act: '#fd9f68', actSoft: '#3d2b1c',
-  bad: '#fca5a5', badSoft: '#432628', badSolid: '#dc4b4b', onBad: '#0f1512', neutralSoft: '#2c3632',
-  inverse: '#e2ebe5', onInverse: '#1e2623', inverseGold: '#8a6a1c', cover: '#18201d', leather: '#18201d',
-  leatherDeep: '#141b18', leatherLift: '#26302c', goldOnCover: '#ecd18c', coverInk: '#e9efec',
-  scrim: 'rgba(10, 16, 13, 0.5)', read: '#53bdeb', tick: '#7f8e88',
+  margin: '#1a211e',
+  page: '#1e2623',
+  raised: '#27312d',
+  sunk: '#222b27',
+  ink: '#e9efec',
+  ink2: '#cfd8d3',
+  ink3: '#adbab3',
+  rule: '#35413c',
+  ruleStrong: '#45524c',
+  ruleInput: '#74837c',
+  gold: '#e0b95a',
+  goldSoft: '#6b5a2c',
+  goldWash: '#2a3a31',
+  lapis: '#5eead4',
+  lapisFill: '#047857',
+  lapisHover: '#065f46',
+  lapisWash: '#213a2c',
+  onLapis: '#ffffff',
+  ok: '#7ee2a6',
+  okSoft: '#20372b',
+  act: '#fd9f68',
+  actSoft: '#3d2b1c',
+  bad: '#fca5a5',
+  badSoft: '#432628',
+  badSolid: '#dc4b4b',
+  onBad: '#0f1512',
+  neutralSoft: '#2c3632',
+  inverse: '#e2ebe5',
+  onInverse: '#1e2623',
+  inverseGold: '#8a6a1c',
+  cover: '#18201d',
+  leather: '#18201d',
+  leatherDeep: '#141b18',
+  leatherLift: '#26302c',
+  goldOnCover: '#ecd18c',
+  coverInk: '#e9efec',
+  scrim: 'rgba(10, 16, 13, 0.5)',
+  read: '#53bdeb',
+  tick: '#7f8e88',
   brandTile: '#064e3b',
 };
 
@@ -72,17 +134,35 @@ export interface Glass {
 export const glass: Record<ThemeName, Glass> = {
   light: {
     fill: 'rgba(255, 255, 255, 0.92)',
-    sheen: { color: '#ffffff', stops: [[0, 0.62], [0.5, 0.22], [1, 0.36]] },
+    sheen: {
+      color: '#ffffff',
+      stops: [
+        [0, 0.62],
+        [0.5, 0.22],
+        [1, 0.36],
+      ],
+    },
     border: 'rgba(255, 255, 255, 0.75)',
-    shadow: '0 0 0 0.5px rgba(23, 32, 28, 0.08), 0 10px 30px rgba(23, 32, 28, 0.14), 0 2px 6px rgba(23, 32, 28, 0.06)',
+    shadow:
+      '0 0 0 0.5px rgba(23, 32, 28, 0.08), 0 10px 30px rgba(23, 32, 28, 0.14), 0 2px 6px rgba(23, 32, 28, 0.06)',
     pill: { fill: 'rgba(120, 120, 128, 0.14)', shadow: 'inset 0 0.5px 0 rgba(255, 255, 255, 0.9)' },
   },
   dark: {
     fill: 'rgba(39, 49, 45, 0.92)',
-    sheen: { color: '#ffffff', stops: [[0, 0.12], [0.5, 0.03], [1, 0.07]] },
+    sheen: {
+      color: '#ffffff',
+      stops: [
+        [0, 0.12],
+        [0.5, 0.03],
+        [1, 0.07],
+      ],
+    },
     border: 'rgba(255, 255, 255, 0.14)',
     shadow: '0 12px 32px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.3)',
-    pill: { fill: 'rgba(255, 255, 255, 0.12)', shadow: 'inset 0 0.5px 0 rgba(255, 255, 255, 0.18)' },
+    pill: {
+      fill: 'rgba(255, 255, 255, 0.12)',
+      shadow: 'inset 0 0.5px 0 rgba(255, 255, 255, 0.18)',
+    },
   },
 };
 
@@ -106,6 +186,10 @@ export const shape = {
   control: { dense: 32, default: 40, comfort: 48, touch: 44 },
   /** Border widths: a rule, and a frame or an underline that must read at a glance. */
   stroke: { thin: 1, bold: 2 },
+  /** Phone list rows (roomy and compact, the density switch) and the bar over a chat. */
+  row: { roomy: 76, compact: 56, bar: 52 },
+  /** Icon glyphs: small, the default in a toolbar, and a menu row's. */
+  icon: { sm: 16, md: 18, lg: 20 },
 } as const;
 export const space = [0, 4, 8, 12, 16, 24, 32, 48] as const;
 export const motion = { fast: 120, base: 200 } as const;
