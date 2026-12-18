@@ -1,7 +1,6 @@
 import { Button, FormAlert, t } from '@ab/web-kit';
 import { AccountSection } from '@/features/people/account/sections/AccountSection';
 import { McpToken } from './McpToken';
-import { McpToken } from './McpToken';
 import { useMcpSection } from './use-mcp-section';
 
 export function McpSection() {

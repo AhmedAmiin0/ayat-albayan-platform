@@ -1,7 +1,6 @@
 import { createInterface } from 'node:readline';
 import { z } from 'zod';
 import { parseJson } from '../../ci-checks/lint/json-file.mjs';
-import { parseJson } from '../../ci-checks/lint/json-file.mjs';
 import { createTools } from './tools.mjs';
 
 const tools = createTools();
@@ -50,7 +49,6 @@ async function receive(line) {
     reply(id, { result: await handler(message.params) });
   } catch (cause) {
     if (cause instanceof SyntaxError) return error(null, -32700, 'Parse error');
-    if (id === null) return error(null, -32600, 'Invalid request');
     if (id === null) return error(null, -32600, 'Invalid request');
     error(id, -32602, 'Invalid parameters');
   }
