@@ -78,3 +78,4 @@ export const TextSelectIcon = (p: IconProps) => <Line {...p} d="M4 7V4h16v3M9 20
 export const SelectManyIcon = (p: IconProps) => (
   <Line {...p} d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM8 12l3 3 5-6" />
 );
+export const DensityIcon = (p: IconProps) => <Line {...p} d="M4 6h16M4 12h16M4 18h16" />;

@@ -64,7 +64,7 @@ test('«محادثة جديدة» is a named 56pt round button in the bottom inl
 test('the header keeps only the sales bell: no «محادثة جديدة» up there', async () => {
   await renderWithQuery(
     <TreeBaseProvider value="/sales">
-      <InboxHeaderActions base="/sales" />
+      <InboxHeaderActions base="/sales" admin />
     </TreeBaseProvider>,
   );
   expect(screen.queryByRole('button', { name: t.inbox.newChat.title })).toBeNull();
