@@ -21,11 +21,17 @@ const list = () => screen.findByRole('list', { name: W.screen.listLabel });
 afterEach(() => mockApi.reset());
 
 describe('the gated rows', () => {
-  it('a row shows its channel, status, owner and my unread count, and links to its chat', async () => {
-    const row = aConversationRow().assignedTo(HIND).withStatus('pending').unread(2).build();
+  it('a row shows its last message, channel, status, owner and my unread count, and links to its chat', async () => {
+    const row = aConversationRow()
+      .assignedTo(HIND)
+      .withStatus('pending')
+      .unread(2)
+      .previewing('متى الحلقة؟')
+      .build();
     showList({ api: mockApi, role: 'admin', keys: ADMIN_KEYS, rows: [row] });
     const link = within(await list()).getByRole('link');
     expect(within(link).getByText(W.channel.whatsapp)).toBeTruthy();
+    expect(within(link).getByText('متى الحلقة؟').getAttribute('dir')).toBe('auto');
     expect(within(link).getByText(W.status.pending)).toBeTruthy();
     expect(within(link).getByText(HIND.name)).toBeTruthy();
     expect(within(link).getByText('2')).toBeTruthy();
@@ -52,11 +58,22 @@ describe('the gated rows', () => {
     expect(await screen.findByText(W.empty)).toBeTruthy();
   });
 
-  it('a teacher never sees a number: an unnamed chat by its ref reads as unknown', async () => {
+  it('a file with no caption has no preview line', async () => {
+    showList({
+      api: mockApi,
+      role: 'admin',
+      keys: ADMIN_KEYS,
+      rows: [aConversationRow().previewing(null).build()],
+    });
+    const link = within(await list()).getByRole('link');
+    expect(within(link).queryByTestId('crm-row-preview')).toBeNull();
+  });
+
+  it('a teacher never sees a number: an unnamed chat by its ref says the number is hidden', async () => {
     const row = aConversationRow().withThread('t_abcdef').named(null).build();
     showList({ api: mockApi, role: 'teacher', keys: ['inbox.read'], rows: [row] });
     const link = within(await list()).getByRole('link');
-    expect(link.textContent).toContain(t.inbox.unknownNumber);
+    expect(link.textContent).toContain(W.screen.hiddenNumber);
     expect(document.body.textContent).not.toMatch(/\+?9665/);
     expect(link.getAttribute('href')).toContain('/teacher/chats/t_abcdef');
   });

@@ -11,13 +11,13 @@ export const unreadWords = (count: number): string =>
 
 /**
  * The chat's name. An unnamed chat shows its number left to right for staff; a teacher's row
- * carries a ref, never a number, so it says the number is unknown instead.
+ * carries a ref, never a number, so it says the number is hidden from teachers instead.
  */
 export function rowName(row: CrmInboxRow, mode: StaffTree): RowName {
   if (row.display_name) return { name: row.display_name, dir: undefined };
   return showsPhone(mode)
     ? { name: formatPhone(row.thread), dir: 'ltr' }
-    : { name: t.inbox.unknownNumber, dir: undefined };
+    : { name: t.crm.inbox.screen.hiddenNumber, dir: undefined };
 }
 
 /** The chat's owner for staff; a teacher sees only their own families, so no owner. */
