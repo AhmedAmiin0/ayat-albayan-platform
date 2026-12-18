@@ -203,6 +203,34 @@ Owner rule (2026-10-28): «dont make stripe available for the normal production 
 - Keys are entered on the web: «التكاملات» › «الدفع الإلكتروني (Stripe)» (Vault `integration:STRIPE_API_KEY` / `integration:STRIPE_WEBHOOK_SECRET`; a live key only with `FEATURE_STRIPE=live`, a sandbox key only without, else refused). The server env `STRIPE_API_KEY` / `STRIPE_WEBHOOK_SECRET` is only a fallback, and a key of the other mode there fails the boot (a sandbox one under `live`: keep the VPS `.env` free of it).
 - **To switch it all off:** delete the `FEATURE_STRIPE` and `API_PUBLIC_URL` lines from `deploy/staging/docker-compose.yml` and redeploy (every Stripe URL is 404 again; the test app's Stripe screens then show nothing).
 
+## Migrations and the rolling deploy
+
+A deploy applies the migrations first (`deploy-staging` job `migrate`), then rolls the API copies one at a time (`deploy/staging/roll.sh`). Until the roll ends, copies still on the old code serve against the new schema, so a migration only **expands** it: new tables, nullable columns or columns with a default, new functions and signatures, new enum values, indexes, policies, triggers. A code rollback then needs no SQL.
+
+Removing or changing something the code uses takes three steps:
+
+1. **Expand:** add the new thing beside the old one (a new column kept in step, a new function signature, a view under the new name).
+2. **Deploy** the code that no longer uses the old one.
+3. **Contract**, in a later release: a migration that drops or renames the old thing, with the line `-- contract: <why>, code stopped using it in #<PR>` in its leading comment block. A contract step that drops a table, a column or a schema, or renames anything, needs **both** lines: this header for `guard:expand-only` and `-- destructive: <reason>` for `db-migrate`'s own check (`tools/scripts/ci-checks/migration-check.mjs`).
+
+`pnpm guard:expand-only` (ci job `guards`, `tools/scripts/ci-checks/deploy/expand-only/`) reads only the migrations a PR adds, never the ones the base branch has. It refuses:
+
+- `drop table`, `drop column`, `drop view` and `drop materialized view`, `drop function` and `drop procedure`, `drop type`, `drop schema`;
+- any `rename` and `set schema` (indexes, policies and triggers excepted);
+- `alter column … type`, `set not null`, and a new `not null` column without a default;
+- `truncate`, and `drop … cascade`.
+
+It allows:
+
+- drops of indexes, policies, triggers, constraints and defaults;
+- any change to a table that the same file created earlier;
+- a drop of a view, type or schema that the same file creates, or of a function that the same file creates again with the same argument types (a replace; more arguments, even with defaults, is a new signature).
+
+Each refusal names the file, the line and the statement, says what breaks and how to make the change instead. A file with the contract header passes with a notice naming it; a header without a reason and a PR number waives nothing. Comments and strings are not read. The body of a top-level `do $$ … $$` block runs at migrate time, so its statements are checked like the file's own; function and procedure bodies run later and are not read. Not caught, so review them by hand:
+
+- DDL built as text and run with `execute` (in a `do` block or a function);
+- a replace that renames a function parameter: the drop names only the argument types, but PostgREST calls a function by its parameter names, so the old copies' calls fail.
+
 ## Roll back
 
 - API: on the VPS `cd /opt/ayat-albayan-staging && flock -n .deploy.lock sh rollback.sh` (see «Two API copies + one worker» → «Roll back»).
