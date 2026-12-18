@@ -6854,9 +6854,9 @@
     "page": "Book page {page}",
     "canvas": "Book page: tap a spot to mark it, or move the cursor with the arrow keys and press Enter",
     "follow": "Following the teacher's page",
-    "hint": "Pick a kind of mark, then tap its spot on the page; the eraser removes the nearest mark.",
+    "hint": "Pick a tool, then touch the page; to highlight, drag along the line. The eraser removes the highlight under your finger or the nearest mark.",
     "studentHint": "Your teacher lets you point and mark on the page.",
-    "perm": "The student may point and mark",
+    "perm": "Highlighting on the page",
     "watch": "You see the page and its marks as they are made; they reach the lesson report after it ends.",
     "note": {
       "label": "Note on the mark",
@@ -6866,7 +6866,25 @@
     "marks": {
       "title": "Book marks in this lesson ({count})",
       "row": "Page {page}: {kind}"
-    }
+    },
+    "tools": {
+      "title": "Page tools",
+      "highlight": "Highlight",
+      "mistake": "Mistake",
+      "tajweed": "Tajweed",
+      "note": "Note",
+      "erase": "Eraser",
+      "point": "Point"
+    },
+    "colors": {
+      "title": "Highlight colour",
+      "yellow": "Yellow",
+      "green": "Green",
+      "pink": "Pink"
+    },
+    "band": "{color} highlight",
+    "anchor": "Highlight start set: move the cursor to its end, then press Enter",
+    "permAll": "For every student"
   },
   "bookReport": {
     "title": "Notes on book pages",
@@ -6875,10 +6893,21 @@
     "line": "{page}: {details}",
     "mistake": "mistakes {n}",
     "tajweed": "tajweed {n}",
+    "highlight": "highlights {n}",
     "note": "note: {text}",
     "separator": ", ",
     "noteSeparator": "; ",
     "remove": "Remove «{line}» from the report"
+  },
+  "bookPages": {
+    "tab": "Pages",
+    "title": "Book pages in this lesson",
+    "marked": "What the teacher marked",
+    "loading": "Loading the pages…",
+    "failed": "The pages could not be loaded. Check the connection and try again.",
+    "retry": "Try again",
+    "empty": "No book pages were marked in this lesson.",
+    "legend": "A circle is a mark; a coloured band is a highlight."
   },
   "bookLibrary": {
     "nav": "Lesson library",
