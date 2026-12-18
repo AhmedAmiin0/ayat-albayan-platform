@@ -2929,6 +2929,20 @@ export type Database = {
           },
         ];
       };
+      mcp_sessions: {
+        Row: { expires_at: string; profile_id: string; token_hash: string };
+        Insert: { expires_at: string; profile_id: string; token_hash: string };
+        Update: { expires_at?: string; profile_id?: string; token_hash?: string };
+        Relationships: [
+          {
+            foreignKeyName: 'mcp_sessions_profile_id_fkey';
+            columns: ['profile_id'];
+            isOneToOne: true;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       meeting_invitees: {
         Row: {
           channel: string;

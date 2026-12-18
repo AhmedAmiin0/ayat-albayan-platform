@@ -3,6 +3,7 @@ DELETE /admin/meta-apps/:id access=numbers.manage guards=- code=204 MetaAppsCont
 DELETE /admin/meta-apps/:id/secrets/:name access=numbers.manage guards=- code=- MetaAppsController.clearSecret
 DELETE /admin/numbers/:id access=numbers.manage guards=- code=204 NumbersController.remove
 DELETE /admin/numbers/:id/secrets/:name access=numbers.manage guards=- code=- NumbersController.clearSecret
+DELETE /auth/mcp access=mcp.use guards=- code=204 McpController.revoke
 DELETE /chat-lists/:id access=inbox.lists guards=ListsUserGuard code=204 ChatListsController.remove
 DELETE /chat-lists/:id/threads/:phone access=inbox.lists guards=ListsUserGuard code=204 ChatListsController.drop
 DELETE /config/custom/:key access=settings.write guards=- code=204 CustomConfigController.remove
@@ -69,6 +70,7 @@ GET /assistant-pay/terms/:assistantId access=assistantpay.read guards=- code=- A
 GET /assistants access=assistants.read guards=- code=- AssistantsController.all
 GET /assistants/me/lessons access=self.assistant guards=- code=- AssistantsController.mine
 GET /auth/code/status access=public guards=- code=- SignInController.status
+GET /auth/mcp access=mcp.use guards=- code=- McpController.status
 GET /auth/me access=signed-in guards=- code=- AuthController.me
 GET /booking/course/change access=lessons.write guards=- code=- CourseChangeController.view
 GET /booking/makeup-candidates access=booking.write guards=- code=- BookingExtrasController.makeupCandidates
@@ -379,6 +381,7 @@ POST /assistant-pay/statements/:id/unpay access=assistantpay.approve guards=- co
 POST /auth/code/request access=public guards=- code=202 SignInController.request
 POST /auth/code/verify access=public guards=- code=200 SignInController.verify
 POST /auth/login access=public guards=- code=200 SignInController.login
+POST /auth/mcp access=mcp.use guards=- code=- McpController.issue
 POST /auth/password/forgot access=public guards=- code=202 SignInController.forgot
 POST /auth/password/reset access=public guards=- code=204 SignInController.reset
 POST /auth/staff-code/request access=public guards=- code=202 SignInController.staffRequest

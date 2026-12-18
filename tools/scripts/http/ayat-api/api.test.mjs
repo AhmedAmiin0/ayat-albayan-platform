@@ -2,18 +2,24 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createTools } from './tools.mjs';
 
-const session = 'test-session-only';
+const session = 'ab_mcp_' + 'a'.repeat(43);
+const admin = { role: 'admin', permissions: ['mcp.use'] };
 const origin = 'https://api.ayatalbayan.com';
 
-function fixture(body, status = 200, token = session) {
+function fixture(body, status = 200, { token = session, me = admin } = {}) {
   const calls = [];
+  const checks = [];
   const send = async (url, init) => {
+    if (url === origin + '/auth/me') {
+      checks.push(init);
+      return Response.json(me);
+    }
     calls.push({ url: String(url), ...init });
     return Response.json(body, { status });
   };
   const api = createTools({ send, token: async () => token });
   const call = (name, args = {}) => api.call({ name, arguments: args });
-  return { calls, call, api };
+  return { calls, call, api, checks };
 }
 
 test('private tools attach the session only to the fixed API and encode query values', async () => {
@@ -33,7 +39,7 @@ test('private tools attach the session only to the fixed API and encode query va
 });
 
 test('no session, malformed inputs and unapproved operations fail before network access', async () => {
-  const { call, calls } = fixture({}, 200, '');
+  const { call, calls } = fixture({}, 200, { token: '' });
   assert.match((await call('get_teachers')).content[0].text, /sign in/i);
   assert.equal(calls.length, 0);
   const signed = fixture({});
@@ -72,15 +78,16 @@ test('HTTP failures and identity answers never echo tokens, email or raw error b
     assert.match(error.content[0].text, new RegExp(String(status)));
     assert.ok(!JSON.stringify(error).includes(session));
   }
-  const { call } = fixture({
-    role: 'teacher',
-    permissions: [],
-    sessionId: session,
-    email: session,
+  const { call } = fixture({}, 200, {
+    me: {
+      ...admin,
+      sessionId: session,
+      email: session,
+    },
   });
   const me = await call('call_api', { path: '/auth/me' });
   assert.equal(me.isError, false);
-  assert.deepEqual(JSON.parse(me.content[0].text), { role: 'teacher', permissions: [] });
+  assert.deepEqual(JSON.parse(me.content[0].text), admin);
 });
 
 test('approved detail reads need a UUID, and oversized answers are rejected', async () => {
@@ -115,4 +122,23 @@ test('named reads send the expected day, range and filtered lists', async () => 
       '/teachers?status=active',
     ],
   );
+});
+
+test('every tool requires an MCP token and both admin status and permission', async () => {
+  for (const me of [
+    { role: 'teacher', permissions: ['mcp.use'] },
+    { role: 'admin', permissions: [] },
+  ]) {
+    const { checks, calls, call } = fixture({}, 200, { me });
+    for (const name of ['whoami', 'get_students', 'check_health', 'search_endpoints']) {
+      assert.equal((await call(name)).isError, true);
+    }
+    assert.equal(checks.length, 4);
+    assert.ok(checks.every((r) => r.headers.authorization === 'Bearer ' + session));
+    assert.equal(calls.length, 0);
+  }
+  const other = fixture({}, 200, { token: 'ordinary-session' });
+  assert.equal((await other.call('get_payments')).isError, true);
+  assert.equal(other.checks.length, 0);
+  assert.equal(other.calls.length, 0);
 });

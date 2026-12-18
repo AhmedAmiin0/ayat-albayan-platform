@@ -14,6 +14,8 @@ export interface AuthUser {
   permissions?: readonly Permission[];
   /** profiles.is_test, set by the AuthGuard from the database (never from the token); docs/56. */
   isTest?: boolean;
+  /** Only the server's restricted credential verifier sets this flag. */
+  mcp?: true;
 }
 
 interface VerifierOptions {

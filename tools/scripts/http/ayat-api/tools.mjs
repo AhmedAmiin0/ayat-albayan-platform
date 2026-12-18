@@ -1,13 +1,14 @@
 import { z } from 'zod';
-import { HttpStatusError, httpJson } from '../http/http-json.mjs';
-import { boundedFetch } from '../http/bounded-fetch.mjs';
+import { HttpStatusError, httpJson } from '../http-json.mjs';
+import { boundedFetch } from '../bounded-fetch.mjs';
 import { discover, endpointQuery, publicPaths, routes, searchQuery } from './routes.mjs';
 import { accessToken } from './session.mjs';
 
 const origin = 'https://api.ayatalbayan.com';
 const identity = z.object({ role: z.string().nullable(), permissions: z.array(z.string()) });
 const data = z.union([z.record(z.string(), z.unknown()), z.array(z.unknown())]);
-const signIn = 'Sign in locally with tools/scripts/ayat-api/login.ps1 or set AYAT_API_TOKEN.';
+const signIn =
+  'Sign in at https://app.ayatalbayan.com/account?tab=security and run tools/scripts/http/ayat-api/login.ps1.';
 
 const shortcuts = [
   ['check_health', '/health', 'Check the live API. Use call_api /ready for dependency checks.'],
@@ -50,22 +51,35 @@ function failure(error) {
   return answer('API request failed. Check connectivity or request a smaller page.', true);
 }
 
+async function authorize(request, credential) {
+  if (!/^ab_mcp_[A-Za-z0-9_-]{43}$/.test(credential)) throw new RequestError(signIn);
+  const headers = { authorization: 'Bearer ' + credential };
+  const me = await httpJson(
+    { name: 'Ayat', headers, fetch: request },
+    { url: origin + '/auth/me', schema: identity },
+  );
+  if (me.role !== 'admin' || !me.permissions.includes('mcp.use')) {
+    throw new RequestError('An admin account with mcp.use is required.');
+  }
+  return { me, headers };
+}
+
+function requestUrl(path, id, query) {
+  const params = path === '/docs-json' ? {} : routes.get(path).parse(query);
+  if (path.includes('{id}') !== Boolean(id)) throw new RequestError('Check the route ID.');
+  const url = new URL(path.replace('{id}', id), origin);
+  for (const [key, value] of Object.entries(params)) url.searchParams.set(key, String(value));
+  return url.href;
+}
+
 function reader({ send, token = accessToken }) {
   const request = boundedFetch(send);
   return async ({ path, id, query = {} }) => {
-    const catalog = path === '/docs-json';
-    const params = catalog ? {} : routes.get(path).parse(query);
-    if (path.includes('{id}') !== Boolean(id)) throw new RequestError('Check the route ID.');
-    const url = new URL(path.replace('{id}', id), origin);
-    for (const [key, value] of Object.entries(params)) url.searchParams.set(key, String(value));
-    const secured = !catalog && !publicPaths.has(path);
-    const credential = secured ? await token() : '';
-    if (secured && !credential) throw new RequestError(signIn);
-    const headers = secured ? { authorization: 'Bearer ' + credential } : {};
-    return httpJson(
-      { name: 'Ayat', headers, fetch: request },
-      { url: url.href, schema: path === '/auth/me' ? identity : data },
-    );
+    const url = requestUrl(path, id, query);
+    const auth = await authorize(request, await token());
+    if (path === '/auth/me') return auth.me;
+    const headers = path === '/docs-json' || publicPaths.has(path) ? {} : auth.headers;
+    return httpJson({ name: 'Ayat', headers, fetch: request }, { url, schema: data });
   };
 }
 

@@ -40,8 +40,12 @@ export function dbPermissionResolver(input: ResolverDeps): PermissionResolver {
       allGrantable: row.is_system && row.key === 'admin',
     });
   };
-  const resolve = (user: AuthUser) =>
-    user.role ? cache.get(user.id, () => load(user.id)) : Promise.resolve([]);
+  const resolve = (user: AuthUser) => {
+    if (!user.role) return Promise.resolve([]);
+    // Revocation and role changes must take effect on the next MCP request.
+    if (user.mcp) return load(user.id);
+    return cache.get(user.id, () => load(user.id));
+  };
   return Object.assign(resolve, { isTest: (user: AuthUser) => flags.ofUser(user.id) });
 }
 

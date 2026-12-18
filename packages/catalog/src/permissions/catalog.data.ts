@@ -121,6 +121,7 @@ export const PERMISSION_ROWS = [
   { key: 'notifications.manage', area: 'system', grants: [] },
   { key: 'activity.read', area: 'system', grants: [] },
   { key: 'roles.manage', area: 'system', grants: [] },
+  { key: 'mcp.use', area: 'system', grants: [] },
   // The bell (R-NOT-01): every staff portal reads its own notifications and registers its devices.
   { key: 'notifications.push', area: 'system', grants: TAS },
   { key: 'translations.manage', area: 'system', grants: [] },

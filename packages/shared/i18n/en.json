@@ -6913,7 +6913,8 @@
       "people.switch_role": "Convert between student and guardian",
       "templates.author": "Write chat templates",
       "short_links.manage": "Short links",
-      "short_links.all": "All short links"
+      "short_links.all": "All short links",
+      "mcp.use": "Use MCP"
     },
     "hints": {
       "students.check_registration": "Search by the guardian's phone or the student's name or code; shows only the name, code, status and teacher.",
@@ -6936,7 +6937,8 @@
       "people.switch_role": "«The student is the guardian», converting a guardian into a student of their family, and converting a student record with no history into the family's guardian. Also needs «Edit students' and families' details».",
       "templates.author": "Create new templates sent to Meta from the chat number (they join the allowed list once approved) and edit that list's templates the platform does not send by itself. Does not grant managing every template.",
       "short_links.manage": "Create short links to platform pages, Google Meet or allowed hosts, choose who may open them, how many users and for how long, and send them by WhatsApp. Without «All short links» a user sees only their own links.",
-      "short_links.all": "See, edit and revoke the short links the whole team made, not only one's own."
+      "short_links.all": "See, edit and revoke the short links the whole team made, not only one's own.",
+      "mcp.use": "Admins only. Allow read-only access through MCP within the permissions of this role."
     },
     "page": {
       "title": "Roles and permissions",
@@ -7364,6 +7366,23 @@
     }
   },
   "account": {
+    "mcp": {
+      "title": "MCP access",
+      "description": "Connect a trusted tool to the academy for one hour. It can only read records your account can access.",
+      "create": "Create access token",
+      "revoke": "Revoke access",
+      "loadError": "Could not check MCP access.",
+      "failed": "Could not update MCP access. Try again.",
+      "active": "Access expires {time}",
+      "copy": "Copy token",
+      "copied": "Token copied",
+      "hide": "Hide token",
+      "token": "MCP access token",
+      "once": "Copy this token now. Paste it into the local sign-in prompt. Never share it in chat.",
+      "copyError": "Copy failed. Select the token and copy it manually.",
+      "loading": "Checking access…",
+      "revoked": "Access revoked."
+    },
     "title": "My account",
     "nav": "My account",
     "subtitle": "Your personal details and how you sign in",

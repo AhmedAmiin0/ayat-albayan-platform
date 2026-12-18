@@ -62,7 +62,8 @@ export function effectivePermissions(input: EffectiveInput): Permission[] {
   const grants = input.allGrantable
     ? GRANTABLE_PERMISSIONS
     : GRANTABLE_PERMISSIONS.filter((p) => input.granted.includes(p));
-  return [...grants, ...fixedGrantsOf(input.baseRole), ...selfPermissionsOf(input.baseRole)];
+  const allowed = input.baseRole === 'admin' ? grants : grants.filter((key) => key !== 'mcp.use');
+  return [...allowed, ...fixedGrantsOf(input.baseRole), ...selfPermissionsOf(input.baseRole)];
 }
 
 /** The system roles' effective sets: what the parity test compares with the old @Roles table. */

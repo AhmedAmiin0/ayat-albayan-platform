@@ -6,3 +6,4 @@ export * from './sign-in';
 export * from './sign-in.routes';
 export * from './auth-me.schemas';
 export * from './auth-me.routes';
+export * from './mcp.routes';
