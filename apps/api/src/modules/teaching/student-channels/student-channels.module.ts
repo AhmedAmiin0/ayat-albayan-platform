@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { PortalModule } from '@/modules/people/portal';
 import { PresenceModule } from '@/modules/people/presence';
 import { TeachersModule } from '@/modules/people/teachers';
+import { ClassroomSettings } from '@/modules/teaching/classroom';
 import { ChannelCardsModule } from './cards';
 import { CHANNEL_CONTROLLERS } from './controllers/channel.controllers';
 import { ChannelEditsRepo } from './channel-edits.repo';
@@ -60,6 +61,7 @@ import { ChannelViews } from './views/channel-views.service';
     ChannelViews,
     ChannelSeatRepo,
     ChannelSeatService,
+    ClassroomSettings,
     ChannelLessonRepo,
     ChannelLessonService,
     LessonRoomRepo,

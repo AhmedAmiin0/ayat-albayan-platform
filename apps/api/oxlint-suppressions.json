@@ -3206,7 +3206,7 @@
   },
   "src/modules/messaging/reminders/plan/reminders.room.ts": {
     "stylistic/max-len": {
-      "count": 3
+      "count": 2
     },
     "ab/forbidden-imports": {
       "count": 1
@@ -3241,7 +3241,7 @@
       "count": 1
     },
     "stylistic/max-len": {
-      "count": 2
+      "count": 1
     }
   },
   "src/modules/messaging/reminders/reminders.job.ts": {
@@ -7670,7 +7670,7 @@
   },
   "src/modules/teaching/classroom/student-link/student-link.repo.ts": {
     "stylistic/max-len": {
-      "count": 7
+      "count": 6
     }
   },
   "src/modules/teaching/classroom/student-link/student-link.service.ts": {

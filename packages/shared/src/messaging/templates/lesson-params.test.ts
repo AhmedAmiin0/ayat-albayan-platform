@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { forAudience, lessonButtonSlug, lessonParams, lessonParamValue, needsLesson } from './lesson-params';
+import {
+  forAudience,
+  isMeetingButton,
+  lessonButtonSlug,
+  lessonParams,
+  lessonParamValue,
+  needsLesson,
+  templateForLesson,
+} from './lesson-params';
 import type { ThreadLesson } from '../chat/thread-reads';
 
 const lesson: ThreadLesson = {
@@ -46,5 +54,24 @@ describe('lesson template variables (rule 6: never free-text times)', () => {
     expect(forAudience('teacher_lesson_reminder', false)).toBe(false);
     expect(forAudience('booking_confirmation', false)).toBe(true);
     expect(forAudience('booking_confirmation', true)).toBe(false);
+  });
+});
+
+describe('templateForLesson: no meeting button on a lesson held in our classroom', () => {
+  const meet = { type: 'url' as const, text: 'انضم', url: 'https://meet.google.com/{{1}}' };
+  const site = { type: 'url' as const, text: 'الموقع', url: 'https://ayatalbayan.com/{{1}}' };
+  const template = { key: 'k', buttons: [meet, site] };
+
+  it('drops the Meet or Jitsi button for a platform lesson, keeps any other', () => {
+    expect(templateForLesson(template, { platform: true }).buttons).toEqual([site]);
+    const jitsi = { ...meet, url: 'https://meet.jit.si/{{1}}' };
+    expect(isMeetingButton(jitsi)).toBe(true);
+    expect(isMeetingButton(site)).toBe(false);
+  });
+
+  it('a lesson held elsewhere, or none picked: the template as it is', () => {
+    expect(templateForLesson(template, { platform: false })).toBe(template);
+    expect(templateForLesson(template, {})).toBe(template);
+    expect(templateForLesson(template, undefined)).toBe(template);
   });
 });

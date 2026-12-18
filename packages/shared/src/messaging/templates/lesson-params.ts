@@ -67,3 +67,19 @@ export function lessonParams(
 export function forAudience(key: string, teacher: boolean): boolean {
   return key.startsWith('teacher_') === teacher;
 }
+
+/** A URL button whose {{1}} is a meeting code (meet.google.com/{{1}}, meet.jit.si/{{1}}). */
+export const isMeetingButton = (b: TemplateButton): boolean =>
+  b.type === 'url' && meetingLinkParts(b.url).host !== null;
+
+/**
+ * The template as the composers (web and app) offer it for the picked lesson: a lesson held in
+ * our classroom takes no meeting button, since the send refuses a Meet or Jitsi code for it.
+ */
+export function templateForLesson<T extends { buttons: readonly TemplateButton[] }>(
+  template: T,
+  lesson: Pick<ThreadLesson, 'platform'> | undefined,
+): T {
+  if (!lesson?.platform) return template;
+  return { ...template, buttons: template.buttons.filter((b) => !isMeetingButton(b)) };
+}

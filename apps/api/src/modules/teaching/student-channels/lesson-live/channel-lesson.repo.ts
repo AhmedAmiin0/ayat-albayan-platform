@@ -11,8 +11,9 @@ const LIVE = 20;
 const LIVE_BACK_MS = 6 * 60 * MIN_MS;
 const OPEN = [...OPEN_LESSON_STATUSES];
 const WINDOW = 'id, starts_at, ends_at, room_opened_at, lesson_students!inner(student_id)';
-const PEOPLE = 'people:classroom_participants(role, user_id, entered_at, left_at, link:lesson_join_links(student_id))';
-const ROOM = `id, starts_at, ends_at, room_ended_at, ${PEOPLE}, lesson_students!inner(student_id)`;
+const LINK = 'link:lesson_join_links(student_id, sent_for_student_id)';
+const PEOPLE = `people:classroom_participants(role, user_id, join_link_id, entered_at, left_at, ${LINK})`;
+const ROOM = `id, starts_at, ends_at, status, room_ended_at, ${PEOPLE}, lesson_students!inner(student_id)`;
 
 type RoomEmbed = Omit<RoomLessonRow, 'students'> & { lesson_students: { student_id: string }[] };
 const toRoom = ({ lesson_students: links, ...lesson }: RoomEmbed): RoomLessonRow => ({
