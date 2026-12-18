@@ -1,5 +1,5 @@
 import type { StoreApi } from 'zustand/vanilla';
-import type { PageBox, PagePoint } from '../model';
+import type { PageBox, PagePoint } from '../../model';
 import type { BookTool } from './book-pen.schemas';
 
 export interface BookPenState {

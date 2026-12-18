@@ -1,6 +1,6 @@
 import { useStore } from 'zustand';
-import type { BookTool } from './book-pen.schemas';
-import type { BookPen } from './book-pen.types';
+import type { BookTool } from './book-pen';
+import type { BookPen } from './book-pen';
 
 /** The tool this viewer has picked. */
 export function useBookTool(pen: BookPen): BookTool {

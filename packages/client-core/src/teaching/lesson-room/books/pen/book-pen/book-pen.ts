@@ -1,8 +1,8 @@
 import type { MarkKind } from '@ab/shared';
 import { createStore, type StoreApi } from 'zustand/vanilla';
-import { isLeader } from '../../mushaf';
-import { toPageUnits, type PageBox, type PagePoint } from '../model';
-import type { BookStore } from '../store';
+import { isLeader } from '../../../mushaf';
+import { toPageUnits, type PageBox, type PagePoint } from '../../model';
+import type { BookStore } from '../../store';
 import { BOOK_TOOLS, type BookTool } from './book-pen.schemas';
 import type { BookPen, BookPenState } from './book-pen.types';
 
