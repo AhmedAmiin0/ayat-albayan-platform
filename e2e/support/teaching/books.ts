@@ -69,12 +69,35 @@ export function reportPageLines(page: Page) {
   };
 }
 
+const PAGES_CALL = /\/lessons\/[^/]+\/books\/[^/]+\/pages$/;
+const lastPagesAnswer = new WeakMap<Page, string>();
+
+/** Keeps the room's last pages answer, so a page that never shows says why. */
+export function watchBookPages(page: Page): void {
+  page.on('response', (res) => {
+    if (!PAGES_CALL.test(new URL(res.url()).pathname)) return;
+    void res.text().then(
+      (body) => lastPagesAnswer.set(page, `${res.status()} ${body.slice(0, 300)}`),
+      () => lastPagesAnswer.set(page, `${res.status()} (no body)`),
+    );
+  });
+}
+
 /** The shared book page on `page`, on `pageNo`, its image decoded. */
 export async function expectBookPage(page: Page, pageNo: number): Promise<void> {
   const ui = bookRoom(page);
   await expect(ui.stage).toHaveAttribute('data-page', String(pageNo), { timeout: 20_000 });
+  const why = () => `pages call: ${lastPagesAnswer.get(page) ?? 'none seen'}`;
+  await expect(ui.image, { message: why() })
+    .toBeVisible({ timeout: 15_000 })
+    .catch(() => {
+      throw new Error(`book page ${pageNo} has no image; ${why()}`);
+    });
   const decoded = () => ui.image.evaluate((img) => Number(Reflect.get(img, 'naturalWidth')));
-  await expect.poll(decoded, { timeout: 15_000 }).toBeGreaterThan(0);
+  const src = await ui.image.getAttribute('src');
+  await expect
+    .poll(decoded, { timeout: 15_000, message: `image ${src ?? ''} never decoded; ${why()}` })
+    .toBeGreaterThan(0);
 }
 
 /** The leader taps the page at (x, y) in page units, with the kind tool picked. */

@@ -8,6 +8,7 @@ import {
   reportPageLines,
   setBooksEnabled,
   tapBookPage,
+  watchBookPages,
 } from '../../support/teaching/books';
 import { savedPageMarkCount } from '../../support/teaching/books-api';
 import { seedRenderedBook } from '../../support/teaching/books-seed';
@@ -46,6 +47,8 @@ test.describe('a lesson book in the live room', () => {
     const student = await openStudent(browser, { link: await guestLink(lessonId), name: 'سالم' });
     await expectConnected(teacher, 2);
     await expectConnected(student, 2);
+    watchBookPages(teacher);
+    watchBookPages(student);
     const T = bookRoom(teacher);
     const S = bookRoom(student);
 
