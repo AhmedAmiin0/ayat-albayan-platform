@@ -21,6 +21,7 @@ jest.mock('expo-constants', () => ({
 }));
 jest.mock('expo-notifications', () => ({
   getExpoPushTokenAsync: jest.fn(async () => ({ type: 'expo', data: 'ExponentPushToken[x]' })),
+  getDevicePushTokenAsync: jest.fn(async () => ({ type: 'android', data: 'fcm-token-1' })),
   setNotificationChannelAsync: jest.fn(),
   AndroidImportance: { HIGH: 4 },
 }));
@@ -38,7 +39,7 @@ beforeEach(async () => {
 test('the channel exists: PUT says ringChannel true; the buttons are set before the token', async () => {
   jest.mocked(ensureRingChannel).mockResolvedValueOnce(true);
   await registerPush();
-  expect(mockApiSend).toHaveBeenCalledWith('PUT', '/me/push-tokens', { token: TOKEN, ringChannel: true });
+  expect(mockApiSend).toHaveBeenCalledWith('PUT', '/me/push-tokens', { token: TOKEN, devicePushToken: 'fcm-token-1', ringChannel: true });
   const category = jest.mocked(ensureAttendCategory).mock.invocationCallOrder[0] ?? 0;
   const token = jest.mocked(Notifications.getExpoPushTokenAsync).mock.invocationCallOrder[0] ?? 0;
   expect(category).toBeLessThan(token);
@@ -46,5 +47,8 @@ test('the channel exists: PUT says ringChannel true; the buttons are set before 
 
 test('no channel (iOS, or not made): the PUT says nothing of it', async () => {
   await registerPush();
-  expect(mockApiSend).toHaveBeenCalledWith('PUT', '/me/push-tokens', { token: TOKEN });
+  expect(mockApiSend).toHaveBeenCalledWith('PUT', '/me/push-tokens', {
+    token: TOKEN,
+    devicePushToken: 'fcm-token-1',
+  });
 });

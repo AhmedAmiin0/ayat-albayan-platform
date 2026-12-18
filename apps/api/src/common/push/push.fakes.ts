@@ -30,6 +30,7 @@ type FakeBinding = {
   profile_id: string;
   session_id: string;
   contested_at?: string | null;
+  unregistered_at?: string | null;
   ring_channel?: boolean;
 };
 
@@ -58,6 +59,11 @@ const studentsIn = (rows: FakeStudent[], ids: string[]) => ({
     error: null,
   }),
 });
+
+export const ROW_CREATED_AT = '2026-12-17T18:16:00.000Z';
+const answer = (ok: (v: unknown) => void) => ok({ data: [], error: null });
+/** Any builder chain (.eq, .in, .lte, .is, .select…): awaited, no rows and no error. */
+const noRows: object = new Proxy({}, { get: (_t, p) => (p === 'then' ? answer : () => noRows) });
 
 /**
  * A minimal supabase-js double: profiles select (eq role / in ids, then .is('disabled_at', null)),
@@ -93,18 +99,12 @@ export function fakePushDb(profiles: FakeProfile[], opts: FakePushOptions = {}) 
       const repeat = opts.duplicate === true || (opts.dedup === true && keys.has(value.dedup_key));
       keys.add(value.dedup_key);
       writes.push({ table, op: 'upsert', value });
-      const data = repeat ? [] : [{ id: `row-${writes.length}` }];
+      const data = repeat ? [] : [{ id: `row-${writes.length}`, created_at: ROW_CREATED_AT }];
       return { select: async () => ({ data, error: null }) };
     },
-    delete: () => ({
-      in: async (_c: string, value: unknown) => (
-        writes.push({ table, op: 'delete', value }),
-        { error: null }
-      ),
-    }),
     update: (value: unknown) => {
       writes.push({ table, op: 'update', value });
-      return { eq: async () => ({ error: null }) };
+      return noRows;
     },
   }));
   return { db: { from, rpc } as unknown as Db, writes, rpc };

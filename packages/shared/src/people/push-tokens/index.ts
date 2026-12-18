@@ -1,5 +1,6 @@
 export {
   deviceKeySchema,
+  devicePushTokenSchema,
   pushTokenAnswerSchema,
   pushTokenBodySchema,
   pushTokenSchema,

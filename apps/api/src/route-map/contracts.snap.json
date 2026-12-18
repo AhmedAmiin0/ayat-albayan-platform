@@ -116211,6 +116211,11 @@
      "type": "string",
      "pattern": "^[\\w-]{43}$"
     },
+    "devicePushToken": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 4096
+    },
     "ringChannel": {
      "type": "boolean"
     }
