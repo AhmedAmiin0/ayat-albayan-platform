@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { createVideoStore, useRoomVideo } from '../..';
+import { createVideoStore, useRoomVideo, useVideoOpen } from '../..';
 
 const YT = { k: 'yt' as const, id: 'dQw4w9WgXcQ' };
 
@@ -34,5 +34,17 @@ describe('useRoomVideo', () => {
     expect(store.position()).toBe(4.2);
     store.setProbe(null);
     expect(store.position()).toBe(5);
+  });
+});
+
+describe('useVideoOpen', () => {
+  it('is true while a video is on the stage', () => {
+    const store = createVideoStore({ identity: 't', role: 'teacher' }, () => 0);
+    const { result } = renderHook(() => useVideoOpen(store));
+    expect(result.current).toBe(false);
+    act(() => store.open(YT));
+    expect(result.current).toBe(true);
+    act(() => store.stop());
+    expect(result.current).toBe(false);
   });
 });
