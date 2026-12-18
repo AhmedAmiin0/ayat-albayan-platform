@@ -211,7 +211,7 @@ Removing or changing something the code uses takes three steps:
 
 1. **Expand:** add the new thing beside the old one (a new column kept in step, a new function signature, a view under the new name).
 2. **Deploy** the code that no longer uses the old one.
-3. **Contract**, in a later release: a migration that drops or renames the old thing, with the line `-- contract: <why>, code stopped using it in #<PR>` in its leading comment block. A drop or rename of a table, column or schema also keeps the `-- destructive: <reason>` line that `db-migrate`'s check asks for.
+3. **Contract**, in a later release: a migration that drops or renames the old thing, with the line `-- contract: <why>, code stopped using it in #<PR>` in its leading comment block. A contract step that drops a table, a column or a schema, or renames anything, needs **both** lines: this header for `guard:expand-only` and `-- destructive: <reason>` for `db-migrate`'s own check (`tools/scripts/ci-checks/migration-check.mjs`).
 
 `pnpm guard:expand-only` (ci job `guards`, `tools/scripts/ci-checks/deploy/expand-only/`) reads only the migrations a PR adds, never the ones the base branch has. It refuses:
 
@@ -226,7 +226,10 @@ It allows:
 - any change to a table that the same file created earlier;
 - a drop of a view, type or schema that the same file creates, or of a function that the same file creates again with the same argument types (a replace; more arguments, even with defaults, is a new signature).
 
-Each refusal names the file, the line and the statement, says what breaks and how to make the change instead. A file with the contract header passes with a notice naming it; a header without a reason and a PR number waives nothing. Comments, strings and every `$$ … $$` body are not read, so DDL inside a `do $$ … $$` block or an `execute` string is not checked: review it by hand.
+Each refusal names the file, the line and the statement, says what breaks and how to make the change instead. A file with the contract header passes with a notice naming it; a header without a reason and a PR number waives nothing. Comments and strings are not read. The body of a top-level `do $$ … $$` block runs at migrate time, so its statements are checked like the file's own; function and procedure bodies run later and are not read. Not caught, so review them by hand:
+
+- DDL built as text and run with `execute` (in a `do` block or a function);
+- a replace that renames a function parameter: the drop names only the argument types, but PostgREST calls a function by its parameter names, so the old copies' calls fail.
 
 ## Roll back
 
