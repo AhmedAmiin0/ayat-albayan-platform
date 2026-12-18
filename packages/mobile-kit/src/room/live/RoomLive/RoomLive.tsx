@@ -4,12 +4,13 @@ import { AppText, Notice } from '../../../ui';
 import { type, useTheme } from '../../../theme';
 import { BooksButton } from '../../books';
 import { MushafShareButton } from '../../mushaf';
+import { VideoShareButton, VideoStage } from '../../video';
 import { RoomControls } from '../RoomControls';
 import type { RoomLiveProps } from './RoomLive.types';
 import { RoomStage } from './RoomStage';
 
 export function RoomLive(props: RoomLiveProps) {
-  const { snap, controls, chatUnread, sheet, mushaf, books } = props;
+  const { snap, controls, chatUnread, sheet, mushaf, books, video } = props;
   const { color } = useTheme();
   return (
     <View style={{ flex: 1 }}>
@@ -33,9 +34,11 @@ export function RoomLive(props: RoomLiveProps) {
           <Notice message={`${t.classroom.mute.byStaff}\n${t.mobileRoom.mutedHint}`} />
         </View>
       ) : null}
+      {video?.open ? <VideoStage room={video} /> : null}
       <RoomStage {...props} />
       {books.canShare ? <BooksButton books={books} mushaf={mushaf} /> : null}
       {books.canShare ? null : <MushafShareButton room={mushaf} />}
+      {video ? <VideoShareButton room={video} /> : null}
       <RoomControls
         state={{ micOn: snap.micOn, camOn: snap.camOn, output: controls.output, chatUnread }}
         actions={controls}

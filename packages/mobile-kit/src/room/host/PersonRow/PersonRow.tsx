@@ -1,3 +1,4 @@
+import { isFamilySide } from '@ab/schedule';
 import { View } from 'react-native';
 import { t } from '../../../lib/i18n/i18n';
 import { type, useTheme } from '../../../theme';
@@ -7,9 +8,11 @@ import { BookPermSwitch } from './BookPermSwitch';
 import { HostActions } from './HostActions';
 import type { PersonRowProps } from './PersonRow.types';
 import { StateIcons } from './StateIcons';
+import { VideoPermSwitch } from '../../video';
 
-export function PersonRow({ person, panel, presence, bookPerm }: PersonRowProps) {
+export function PersonRow(props: PersonRowProps) {
   const { color } = useTheme();
+  const { person, panel, presence, bookPerm, video, group = false } = props;
   const name = person.local ? `${person.name} (${t.classroom.you})` : person.name;
   const role = roleWord(person, presence);
   return (
@@ -28,6 +31,7 @@ export function PersonRow({ person, panel, presence, bookPerm }: PersonRowProps)
         <HostActions person={person} panel={panel} />
       </View>
       <BookPermSwitch perm={bookPerm ?? null} role={person.role} />
+      {video && isFamilySide(person.role) ? <VideoPermSwitch room={video} group={group} /> : null}
     </View>
   );
 }

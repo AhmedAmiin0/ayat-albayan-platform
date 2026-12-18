@@ -61,6 +61,13 @@ test('an admin, a meeting, or the switch off get no save and read no report', as
   expect(formReads()).toEqual([]);
 });
 
+test('the watch-together video follows its own admin switch', async () => {
+  const off = await setup(LESSON);
+  expect(off.result.current.video).toEqual({ enabled: false });
+  const on = await setup(LESSON, { classroom_video_enabled: true });
+  expect(on.result.current.video).toEqual({ enabled: true });
+});
+
 test('the books switch alone lets the lesson teacher save book marks with their bands', async () => {
   const config = { classroom_mushaf_enabled: false, classroom_books_enabled: true };
   const { result } = await setup(LESSON, config);

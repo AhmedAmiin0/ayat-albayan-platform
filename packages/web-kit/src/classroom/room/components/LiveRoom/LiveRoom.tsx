@@ -36,7 +36,8 @@ export function LiveRoom({ room, join, kit = STAFF_KIT }: Props) {
   const tools = useRoomTools(room, join, kit);
   const ui = useRoomUi(kit.features, room.leave);
   const { board, share } = tools;
-  const layout = roomLayout(snap.tiles, tools.staged, kit.features.spotlightTeacher);
+  const view = { spotlight: kit.features.spotlightTeacher, focused: ui.focused };
+  const layout = roomLayout(snap.tiles, tools.staged, view);
   const tab = ui.panel === null ? null : PANEL_TAB[ui.panel];
   const waiting = kit.features.waitStage && isAlone(snap.tiles);
   return (
@@ -47,7 +48,7 @@ export function LiveRoom({ room, join, kit = STAFF_KIT }: Props) {
           <RoomMain
             layout={layout}
             tiles={snap.tiles}
-            slots={tools.slots}
+            slots={{ ...tools.slots, enlarge: ui.enlarge }}
             board={<SharedStage room={room} tools={tools} />}
             waiting={{ on: waiting, note: kit.context?.waiting }}
             wideStrip={kit.features.wideStrip}
@@ -65,11 +66,10 @@ export function LiveRoom({ room, join, kit = STAFF_KIT }: Props) {
         )}
       </div>
       <ControlBar
-        room={room}
-        board={board}
+        {...{ room, board, share }}
         stage={tools}
+        video={tools.video}
         role={join.role}
-        share={share}
         onPeople={ui.people}
         onRecordings={tools.recordingsFor === null ? undefined : () => ui.open('recordings')}
         chat={chatControl(kit, ui)}

@@ -1,0 +1,1 @@
+export { VideoPermSwitch } from './VideoPermSwitch';

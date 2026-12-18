@@ -29,6 +29,7 @@ export const EXCEPTIONS = new Map([
   [`${WK}/portal/lessons/RoomOverlay/RoomOverlay.tsx`, ROOM],
   [`${WK}/classroom/room/components/ParticipantGrid/ParticipantGrid.tsx`, ROOM],
   [`${WK}/classroom/room/components/RoomStage/RoomStage.tsx`, ROOM],
+  [`${WK}/classroom/room/components/RoomStage/StageStrip/StageStrip.tsx`, ROOM],
   [`${WK}/classroom/stage/StageScreen/StageScreen.tsx`, ROOM],
   [`${WK}/classroom/panel/RoomPanel/PanelBody/PanelBody.tsx`, ROOM],
   [`${WK}/classroom/panel/RoomPanel/PanelBody/panel-body.helpers.ts`, ROOM],

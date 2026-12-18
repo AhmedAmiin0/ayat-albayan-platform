@@ -90,3 +90,14 @@ test('the shared mushaf page follows the admin switch (off by default)', async (
   await renderWithQuery(<FamilyRoom link={link} />, client);
   expect(lastProps()?.mushaf).toEqual({ enabled: true });
 });
+
+test('the watch-together video follows its own admin switch (off by default)', async () => {
+  const link = { studentId: S, lessonId: L, direct: false };
+  await renderWithQuery(<FamilyRoom link={link} />, freshQueryClient());
+  expect(lastProps()?.video).toEqual({ enabled: false });
+  await screen.unmount();
+  const client = freshQueryClient();
+  seedPublicConfig(client, { classroom_video_enabled: true });
+  await renderWithQuery(<FamilyRoom link={link} />, client);
+  expect(lastProps()?.video).toEqual({ enabled: true });
+});
