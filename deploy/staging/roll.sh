@@ -1,23 +1,29 @@
 #!/bin/sh
 # Rolling deploy of the staging API (docs/09 «Two API copies + one worker»). Run in /opt/ayat-albayan-staging:
-#   sh roll.sh             build the image once, roll ayat-worker → ayat-pdf → ayat-api-a … ayat-api-d (each healthy
-#                          before the next; ayat-lb keeps serving from the other copies), reload ayat-lb if its config changed
+#   sh roll.sh             build the image once, hand the jobs to a new ayat-worker, then roll ayat-pdf → ayat-api-a …
+#                          ayat-api-d (each healthy before the next; ayat-lb keeps serving from the other copies), reload
+#                          ayat-lb if its config changed
 #   sh roll.sh --env-only  no build: recreate the same way so every container reads the new .env
 #   sh roll.sh --no-build  no build: the same roll, recreating only what compose sees changed (deploy-staging, when
 #                          nothing the image depends on changed since the commit in .api.sha and the .env did not)
+#   --stop-first           with any mode: the old worker stops before the new one starts (a release that changes which
+#                          jobs run or their dedup keys); without it a worker with the lease code hands over with no pause
 # .api.sha: the commit the running image was built from (src/.release-sha, shipped by the workflow). Removed before
 # anything changes, written again only after a good roll: a failed or interrupted one leaves it unknown (= build next).
 # Touches only this compose project (ayat-albayan-staging): never another container, image, the host Caddy or /opt/wacrm.
 set -eu
 cd "$(dirname "$0")"
 PROJECT=ayat-albayan-staging
-MODE="${1:-}"
-case "$MODE" in
-  '') BUILD=yes RECREATE='' ;;
-  --env-only) BUILD=no RECREATE=--force-recreate ;;
-  --no-build) BUILD=no RECREATE='' ;;
-  *) echo "roll.sh: unknown mode $MODE"; exit 2 ;;
-esac
+BUILD=yes RECREATE='' STOP_FIRST=no
+for arg in "$@"; do
+  case "$arg" in
+    '') ;;
+    --env-only) BUILD=no RECREATE=--force-recreate ;;
+    --no-build) BUILD=no ;;
+    --stop-first) STOP_FIRST=yes ;;
+    *) echo "roll.sh: unknown mode $arg"; exit 2 ;;
+  esac
+done
 dc() { docker compose -p "$PROJECT" "$@"; }
 # The load balancer's image, as pinned in docker-compose.yml (compose.test.mjs keeps them equal).
 LB_IMAGE=caddy:2.10.2-alpine
@@ -30,11 +36,11 @@ LB_IMAGE=caddy:2.10.2-alpine
 }
 rm -f .api.sha
 
-# Waits for the service's Docker health check (up to ~3 minutes).
+# Waits for the service's Docker health check (up to ~3 minutes); $2: one container of it, while there are two.
 healthy() {
   i=0
   while [ "$i" -lt 90 ]; do
-    id=$(dc ps -q "$1" || true)
+    id=${2:-$(dc ps -q "$1" || true)}
     state=""
     [ -z "$id" ] || state=$(docker inspect -f '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' "$id" || true)
     if [ "$state" = healthy ]; then echo "$1 healthy"; return 0; fi
@@ -50,6 +56,55 @@ roll() {
   # shellcheck disable=SC2086
   dc up -d --no-deps $RECREATE "$1"
   healthy "$1"
+}
+
+# The worker's running containers: two only while one hands the jobs over to the next.
+workers() { dc ps -q ayat-worker || true; }
+
+# Runs code with the worker lease (apps/api/Dockerfile's label; docs/09 «Worker handover»).
+leased() { [ "$(docker inspect -f '{{index .Config.Labels "ayat.worker-lease"}}' "$1" || true)" = 1 ]; }
+
+# A worker without the lease looks healthy and runs no job (a migration not applied, no database): wait up to
+# ~1 minute for it to log the lease taken after $2 (Unix time), or fail the roll (the rollback follows).
+took_lease() {
+  i=0
+  while [ "$i" -lt 30 ]; do
+    if docker logs --since "$2" "$1" 2>&1 | grep -q 'worker lease taken'; then echo 'ayat-worker took the lease'; return 0; fi
+    i=$((i + 1))
+    sleep 2
+  done
+  echo '::error::ayat-worker never took the worker lease: no background job runs'
+  docker logs --tail 80 "$1" || true
+  return 1
+}
+
+# No pause in the jobs: the new worker starts beside the old one and waits for the lease; the old one stops (its
+# timers stop, its runs in flight end, then it lets go) and the new one takes it within ~2 s. Compose keeps one
+# ayat-worker (the new container), still reached by that name. A new one never healthy is removed: the old one
+# keeps the jobs and the roll fails.
+handover() {
+  dc up -d --no-deps --no-recreate --scale ayat-worker=2 ayat-worker
+  new=$(workers | grep -vx "$1" || true)
+  [ -n "$new" ] || { echo '::error::no second ayat-worker started'; return 1; }
+  healthy ayat-worker "$new" || { docker stop -t 30 "$new" >/dev/null; docker rm "$new" >/dev/null; return 1; }
+  docker stop -t 30 "$1" >/dev/null || { echo '::error::the old ayat-worker did not stop'; return 1; }
+  docker rm "$1" >/dev/null
+  took_lease "$new" "$2"
+}
+
+# The one job runner. A handover when exactly one worker runs and it has the lease code; otherwise (the first
+# deploy with the lease, --stop-first, none or two running) every running worker stops before the new one starts,
+# so code without the lease never runs jobs beside it.
+worker() {
+  since=$(date +%s)
+  old=$(workers)
+  if [ "$STOP_FIRST" = no ] && [ "$(echo "$old" | grep -c .)" = 1 ] && leased "$old"; then
+    handover "$old" "$since"
+    return
+  fi
+  for c in $old; do docker stop -t 30 "$c" >/dev/null; done
+  roll ayat-worker
+  took_lease "$(workers)" "$since"
 }
 
 # Is lb/Caddyfile valid? Always in a throwaway container of the same image, never inside the running LB: a second
@@ -103,9 +158,9 @@ if [ -n "$legacy" ]; then
   # shellcheck disable=SC2086
   docker stop -t 30 $legacy >/dev/null && docker rm $legacy >/dev/null
   lb
-  roll ayat-worker
+  worker
 else
-  roll ayat-worker
+  worker
   # The PDF sandbox before the copies that ask it (docs/09 «PDF sandbox»); while it restarts they answer 503
   # pdf_unavailable and the apps ask again. One that never gets healthy only warns: previews never gate a deploy.
   roll ayat-pdf || echo '::warning::ayat-pdf not healthy: chat PDF previews answer pdf_unavailable'
