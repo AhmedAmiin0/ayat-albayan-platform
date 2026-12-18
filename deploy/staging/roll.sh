@@ -74,12 +74,14 @@ current() {
   [ "$hash" = "$(dc config --hash ayat-worker | cut -d' ' -f2)" ]
 }
 
-# A worker without the lease looks healthy and runs no job (a migration not applied, no database): wait up to
-# ~1 minute for it to log the lease taken after $2 (Unix time), or fail the roll (the rollback follows).
-took_lease() {
+# A worker without the lease looks healthy and runs no job (a migration not applied, no database): ask the
+# container's own /health, the way its health check does, up to ~1 minute for `lease: held`, or fail the roll
+# (the rollback follows).
+LEASE_HELD="fetch('http://127.0.0.1:3000/health').then(r=>r.json()).then(b=>process.exit(b.lease==='held'?0:1)).catch(()=>process.exit(1))"
+holds_lease() {
   i=0
   while [ "$i" -lt 30 ]; do
-    if docker logs --since "$2" "$1" 2>&1 | grep -q 'worker lease taken'; then echo 'ayat-worker took the lease'; return 0; fi
+    if docker exec "$1" node -e "$LEASE_HELD" >/dev/null 2>&1; then echo 'ayat-worker holds the lease'; return 0; fi
     i=$((i + 1))
     sleep 2
   done
@@ -99,14 +101,13 @@ handover() {
   healthy ayat-worker "$new" || { docker stop -t 30 "$new" >/dev/null; docker rm "$new" >/dev/null; return 1; }
   docker stop -t 30 "$1" >/dev/null || { echo '::error::the old ayat-worker did not stop'; return 1; }
   docker rm "$1" >/dev/null
-  took_lease "$new" "$2"
+  holds_lease "$new"
 }
 
 # The one job runner. Left alone when exactly one runs and it is current (unless --stop-first); a handover
 # when it has the lease code; otherwise (the first deploy with the lease, --stop-first, none or two running)
 # every running worker stops before the new one starts, so code without the lease never runs jobs beside it.
 worker() {
-  since=$(date +%s)
   old=$(workers)
   one=no
   [ "$(echo "$old" | grep -c .)" != 1 ] || one=yes
@@ -115,12 +116,12 @@ worker() {
     return
   fi
   if [ "$one" = yes ] && [ "$STOP_FIRST" = no ] && leased "$old"; then
-    handover "$old" "$since"
+    handover "$old"
     return
   fi
   for c in $old; do docker stop -t 30 "$c" >/dev/null; done
   roll ayat-worker
-  took_lease "$(workers)" "$since"
+  holds_lease "$(workers)"
 }
 
 # Is lb/Caddyfile valid? Always in a throwaway container of the same image, never inside the running LB: a second

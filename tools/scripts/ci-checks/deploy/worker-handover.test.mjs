@@ -2,13 +2,17 @@
 // with no pause when the running worker holds the worker lease, stop-then-start otherwise, so code
 // without the lease never runs jobs beside it. Runs the real scripts against roll-fake.mjs.
 import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { createServer } from 'node:http';
 import { test } from 'node:test';
+import { promisify } from 'node:util';
 import { at, root, run } from '../roll-fake.mjs';
 
 const UP = ['ayat-worker', 'ayat-pdf', 'ayat-api-a', 'ayat-api-b', 'ayat-lb'];
 const OLD = 'docker stop -t 30 id-ayat-worker';
 const NEW_HEALTH = '{{end}} id-ayat-worker-new';
+const ASK_NEW = 'exec id-ayat-worker-new node -e';
 const inOrder = (log, parts) => {
   const idx = parts.map((p) => at(log, p));
   return idx.every((i, n) => i >= 0 && (n === 0 || i > idx[n - 1]));
@@ -23,36 +27,59 @@ test('a worker with the lease code: the new one starts beside it and is healthy 
     NEW_HEALTH,
     OLD,
     'rm id-ayat-worker',
-    'logs --since',
+    ASK_NEW,
     'up -d --no-deps ayat-pdf',
   ];
   assert.ok(inOrder(r.log, steps), r.log.join('\n'));
   assert.ok(at(r.log, 'up -d --no-deps ayat-worker') < 0, 'compose never recreates the old one');
   assert.ok(at(r.log, 'stop -t 30 id-ayat-worker-new') < 0);
-  assert.match(r.out, /ayat-worker took the lease/);
+  assert.match(r.out, /ayat-worker holds the lease/);
+});
+
+test('the roll goes on once the new worker says held, after a few «waiting» answers', () => {
+  const r = run('roll.sh', { up: UP, waits: 3 });
+  assert.equal(r.code, 0, r.out);
+  assert.equal(r.log.filter((l) => l.includes(ASK_NEW)).length, 4);
+  assert.ok(at(r.log, ASK_NEW) < at(r.log, 'up -d --no-deps ayat-pdf'));
 });
 
 test('an unchanged worker (same image, same compose definition) is left alone', () => {
   const r = run('roll.sh', { args: ['--no-build'], up: UP, same: true });
   assert.equal(r.code, 0, r.out);
   assert.match(r.out, /ayat-worker unchanged/);
-  for (const call of ['--scale', ' stop ', 'up -d --no-deps ayat-worker', 'logs --since'])
+  for (const call of ['--scale', ' stop ', 'up -d --no-deps ayat-worker', ' exec '])
     assert.ok(at(r.log, call) < 0, call);
   const env = run('roll.sh', { args: ['--env-only'], up: UP, same: true });
   assert.ok(at(env.log, '--scale ayat-worker=2') >= 0, '--env-only replaces it to read the new .env');
 });
 
-test('the line roll.sh waits for is the one the lease loop logs', () => {
-  const line = 'worker lease taken';
-  const loop = 'apps/api/src/modules/platform/worker-lease/lease-loop.ts';
-  assert.ok(readFileSync(root(loop), 'utf8').includes(`log.log('${line}')`));
-  assert.ok(readFileSync(root('deploy/staging/roll.sh'), 'utf8').includes(`grep -q '${line}'`));
+test('the lease ask passes on a /health that says held, and on nothing else', async () => {
+  const script = /^LEASE_HELD="(.+)"$/m.exec(readFileSync(root('deploy/staging/roll.sh'), 'utf8'))?.[1];
+  assert.ok(script?.includes("fetch('http://127.0.0.1:3000/health')"), 'the port the healthcheck asks');
+  let body = '';
+  const server = createServer((_, res) => res.end(body));
+  await new Promise((done) => server.listen(0, '127.0.0.1', done));
+  const ask = async (answer) => {
+    body = answer;
+    const url = `http://127.0.0.1:${server.address().port}/health`;
+    const node = promisify(execFile)(process.execPath, ['-e', script.replace(/http:[^']+/, url)]);
+    return node.then(() => 0, (e) => e.code);
+  };
+  try {
+    const live = { status: 'ok', storage: { driver: 'minio', status: 'ok' } };
+    assert.equal(await ask(JSON.stringify({ ...live, lease: 'held' })), 0);
+    assert.equal(await ask(JSON.stringify({ ...live, lease: 'waiting' })), 1);
+    assert.equal(await ask(JSON.stringify(live)), 1, 'not a worker');
+    assert.equal(await ask('not json'), 1);
+  } finally {
+    server.close();
+  }
 });
 
 test('first deploy with the lease (old worker without the label): it stops, THEN the new starts', () => {
   const r = run('roll.sh', { up: UP, lease: '' });
   assert.equal(r.code, 0, r.out);
-  assert.ok(inOrder(r.log, [OLD, 'up -d --no-deps ayat-worker', 'logs --since']), r.log.join('\n'));
+  assert.ok(inOrder(r.log, [OLD, 'up -d --no-deps ayat-worker', 'exec id-ayat-worker node -e']), r.log.join('\n'));
   assert.ok(at(r.log, '--scale') < 0);
 });
 
@@ -84,9 +111,10 @@ test('a new worker never healthy is removed; the old one keeps the jobs and the 
 
 test('a worker that never takes the lease fails the roll: never a silent stop of every job', () => {
   for (const lease of ['1', '']) {
-    const r = run('roll.sh', { up: UP, lease, fail: ['logs --since'] });
+    const r = run('roll.sh', { up: UP, lease, fail: [' exec '] });
     assert.notEqual(r.code, 0);
     assert.match(r.out, /::error::ayat-worker never took the worker lease/);
+    assert.equal(r.log.filter((l) => l.includes(' exec ')).length, 30, 'about a minute of asks');
     assert.ok(at(r.log, 'up -d --no-deps ayat-pdf') < 0);
   }
 });
