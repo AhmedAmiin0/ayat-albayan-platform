@@ -2,9 +2,15 @@ import type { JoinRole } from '@ab/schedule';
 import { useCallback, useEffect, useRef, type RefObject } from 'react';
 import type { DataPacketIn, RoomStatus } from '@ab/web-kit/classroom/room/components/room-types';
 import type { RoomController } from '@ab/web-kit/classroom/room/livekit/use-room';
-import { BOARD_TOPIC, decodeMessage, encodeMessage, syncMessages, type BoardMessage } from './model/messages';
-import type { BoardState } from './model/model';
-import { shouldAnswerSync, type BoardInput } from './model/reducer';
+import {
+  decodeBoard,
+  encodeBoard,
+  shouldAnswerSync,
+  syncMessages,
+  type BoardInput,
+  type BoardState,
+} from '@ab/client-core/board';
+import { BOARD_TOPIC, type BoardMessage } from '@ab/shared/board';
 
 export interface BoardSyncOptions {
   room: Pick<RoomController, 'sendData' | 'onData'>;
@@ -23,7 +29,7 @@ export type BoardSend = (msg: BoardMessage, to?: string[]) => void;
 export function useBoardSync({ room, status, me, state, dispatch }: BoardSyncOptions): BoardSend {
   const { sendData, onData } = room;
   const send = useCallback<BoardSend>(
-    (msg, to) => sendData(encodeMessage(msg), { topic: BOARD_TOPIC, ...(to && { to }) }),
+    (msg, to) => sendData(encodeBoard(msg), { topic: BOARD_TOPIC, ...(to && { to }) }),
     [sendData],
   );
   const role = me.role;
@@ -31,7 +37,7 @@ export function useBoardSync({ room, status, me, state, dispatch }: BoardSyncOpt
   useEffect(() => {
     const handle = (packet: DataPacketIn) => {
       if (packet.topic !== BOARD_TOPIC) return;
-      const msg = decodeMessage(packet.bytes);
+      const msg = decodeBoard(packet.bytes);
       if (!msg) return;
       if (msg.t !== 'sync-request') return dispatch({ msg, from: packet.from });
       const now = state.current;

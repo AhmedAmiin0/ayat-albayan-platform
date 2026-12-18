@@ -36,6 +36,7 @@ const AFTER_COPY: readonly string[] = [
   'classroom_books_enabled', 'books_max_mb', 'books_max_pages',
   'lesson_attend_ring_enabled', 'lesson_ring_first_min', 'lesson_ring_second_min',
   'classroom_video_enabled',
+  'classroom_phone_board_enabled',
 ];
 
 describe('migration config_describe', () => {

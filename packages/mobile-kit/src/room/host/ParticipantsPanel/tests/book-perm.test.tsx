@@ -21,6 +21,7 @@ const show = (bookPerm?: RoomBookPerm | null) =>
       presence={[]}
       onBrowser={null}
       bookPerm={bookPerm}
+      board={null}
     />,
   );
 

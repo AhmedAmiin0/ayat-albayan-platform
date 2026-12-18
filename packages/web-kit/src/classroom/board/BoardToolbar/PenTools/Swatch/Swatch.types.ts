@@ -1,4 +1,4 @@
-import type { PenColor } from '@ab/web-kit/classroom/board/model/model';
+import type { PenColor } from '@ab/shared/board';
 import type { BoardController } from '@ab/web-kit/classroom/board/use-board';
 
 export interface SwatchProps {

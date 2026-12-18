@@ -34069,6 +34069,9 @@
     "classroom_video_enabled": {
      "type": "boolean"
     },
+    "classroom_phone_board_enabled": {
+     "type": "boolean"
+    },
     "recording_consent_notice": {
      "anyOf": [
       {
@@ -34345,6 +34348,7 @@
     "books_max_mb",
     "books_max_pages",
     "classroom_video_enabled",
+    "classroom_phone_board_enabled",
     "recording_consent_notice",
     "recording_retention_days",
     "report_teacher_edit_minutes",
@@ -58237,6 +58241,9 @@
     "classroom_video_enabled": {
      "type": "boolean"
     },
+    "classroom_phone_board_enabled": {
+     "type": "boolean"
+    },
     "recording_consent_notice": {
      "anyOf": [
       {
@@ -58516,6 +58523,7 @@
        "books_max_mb",
        "books_max_pages",
        "classroom_video_enabled",
+       "classroom_phone_board_enabled",
        "recording_consent_notice",
        "recording_retention_days",
        "report_teacher_edit_minutes",
@@ -58624,6 +58632,7 @@
        "books_max_mb",
        "books_max_pages",
        "classroom_video_enabled",
+       "classroom_phone_board_enabled",
        "recording_consent_notice",
        "recording_retention_days",
        "report_teacher_edit_minutes",
@@ -58723,6 +58732,7 @@
     "books_max_mb",
     "books_max_pages",
     "classroom_video_enabled",
+    "classroom_phone_board_enabled",
     "recording_consent_notice",
     "recording_retention_days",
     "report_teacher_edit_minutes",
@@ -117279,6 +117289,9 @@
     "classroom_video_enabled": {
      "type": "boolean"
     },
+    "classroom_phone_board_enabled": {
+     "type": "boolean"
+    },
     "recording_consent_notice": {
      "anyOf": [
       {
@@ -117555,6 +117568,7 @@
     "books_max_mb",
     "books_max_pages",
     "classroom_video_enabled",
+    "classroom_phone_board_enabled",
     "recording_consent_notice",
     "recording_retention_days",
     "report_teacher_edit_minutes",
@@ -117829,6 +117843,9 @@
     "classroom_video_enabled": {
      "type": "boolean"
     },
+    "classroom_phone_board_enabled": {
+     "type": "boolean"
+    },
     "recording_consent_notice": {
      "anyOf": [
       {
@@ -118105,6 +118122,7 @@
     "books_max_mb",
     "books_max_pages",
     "classroom_video_enabled",
+    "classroom_phone_board_enabled",
     "recording_consent_notice",
     "recording_retention_days",
     "report_teacher_edit_minutes",
@@ -118380,6 +118398,9 @@
     "classroom_video_enabled": {
      "type": "boolean"
     },
+    "classroom_phone_board_enabled": {
+     "type": "boolean"
+    },
     "recording_consent_notice": {
      "anyOf": [
       {
@@ -118656,6 +118677,7 @@
     "books_max_mb",
     "books_max_pages",
     "classroom_video_enabled",
+    "classroom_phone_board_enabled",
     "recording_consent_notice",
     "recording_retention_days",
     "report_teacher_edit_minutes",

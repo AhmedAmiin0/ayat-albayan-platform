@@ -1,3 +1,4 @@
+import type { BoardController } from '@ab/web-kit/classroom/board/use-board';
 import type { KickController } from '@ab/web-kit/classroom/kick/use-kick';
 import type { MuteController } from '@ab/web-kit/classroom/mute/use-mute';
 import type { RoomBooks } from '@ab/web-kit/classroom/room/books/room/room-books.types';
@@ -9,6 +10,7 @@ export interface ParticipantsSheetProps {
   tiles: TileView[];
   kick: KickController;
   mute: MuteController;
+  board: BoardController;
   onClose: () => void;
   /** The room's shared book: its student switch on the family's rows. */
   books?: RoomBooks | undefined;

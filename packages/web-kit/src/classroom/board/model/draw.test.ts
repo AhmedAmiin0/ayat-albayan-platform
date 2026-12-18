@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { paintBoard, tokenColor, type CtxLike } from './draw';
-import type { Stroke } from './model';
+import type { Stroke } from '@ab/shared/board';
 
 function stubCtx() {
   const calls: string[] = [];

@@ -85,4 +85,14 @@ export const CLASSROOM_SETTINGS = {
     type: 'bool', default: false, public: true,
     labelKey: 'settings.classroomVideoEnabled', hintKey: 'settings.hints.classroomVideoEnabled',
   },
+  /**
+   * ON: the phone apps draw the shared whiteboard themselves and may write on it (docs/78
+   * Part 4); OFF: phones show the board as the web's board video. Never saved.
+   */
+  classroom_phone_board_enabled: {
+    module: 'classroom', group: 'classroom', confirm: 'simple', reachesFamilies: true,
+    type: 'bool', default: false, public: true,
+    labelKey: 'settings.classroomPhoneBoardEnabled',
+    hintKey: 'settings.hints.classroomPhoneBoardEnabled',
+  },
 } as const satisfies Record<string, SettingDef>;
