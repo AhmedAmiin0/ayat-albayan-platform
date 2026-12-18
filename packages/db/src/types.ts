@@ -5978,6 +5978,24 @@ export type Database = {
           },
         ];
       };
+      worker_lease: {
+        Row: {
+          expires_at: string;
+          holder: string;
+          id: number;
+        };
+        Insert: {
+          expires_at: string;
+          holder: string;
+          id?: number;
+        };
+        Update: {
+          expires_at?: string;
+          holder?: string;
+          id?: number;
+        };
+        Relationships: [];
+      };
     };
     Views: {
       v_activity_log: {
@@ -6687,6 +6705,7 @@ export type Database = {
         Returns: boolean;
       };
       record_teacher_payment: { Args: { p: Json }; Returns: Json };
+      release_worker_lease: { Args: { p_holder: string }; Returns: undefined };
       reopen_assistant_statement: { Args: { p_actor: string; p_statement: string }; Returns: Json };
       report_of_path: { Args: { p_name: string }; Returns: string };
       resync_teacher_earnings: { Args: { p_teacher?: string }; Returns: number };
@@ -6723,6 +6742,7 @@ export type Database = {
         Returns: Json;
       };
       settings_kind_ok: { Args: { value: Json; value_type: string }; Returns: boolean };
+      take_worker_lease: { Args: { p_holder: string; p_ttl_ms: number }; Returns: string };
       teacher_rate_for: {
         Args: { p_minutes: number; r30: number; r45: number; r60: number; r90: number };
         Returns: number;
