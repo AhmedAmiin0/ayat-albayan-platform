@@ -29,6 +29,14 @@ const TIMEOUT_MS = 15_000;
 export const twirpBase = (url: string): string =>
   url.replace(/^wss:/i, 'https:').replace(/^ws:/i, 'http:').replace(/\/+$/, '');
 
+interface ScreenShareInput {
+  room: string;
+  identity: string;
+  allow: boolean;
+  /** The target's token's canPublishData. */
+  data: boolean;
+}
+
 interface TwirpCall {
   /** e.g. livekit.RoomService/RemoveParticipant */
   method: string;
@@ -104,13 +112,16 @@ export class LivekitApi {
     await this.removeParticipant(input);
   }
 
-  /** UpdateParticipant replaces the whole permission, so subscribe and data stay on. */
-  async setScreenShare(input: { room: string; identity: string; allow: boolean }): Promise<void> {
+  /**
+   * UpdateParticipant replaces the whole permission, so subscribe stays on and data stays what the
+   * target's token had (a guardian publishes none).
+   */
+  async setScreenShare(input: ScreenShareInput): Promise<void> {
     const screen = input.allow ? ['SCREEN_SHARE', 'SCREEN_SHARE_AUDIO'] : [];
     const permission = {
       can_subscribe: true,
       can_publish: true,
-      can_publish_data: true,
+      can_publish_data: input.data,
       can_publish_sources: ['CAMERA', 'MICROPHONE', ...screen],
     };
     const body = { room: input.room, identity: input.identity, permission };

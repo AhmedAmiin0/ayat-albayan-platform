@@ -8,7 +8,7 @@ import { classroomApp } from '@/modules/teaching/classroom/test-app';
 const lesson = (identity = 'guest-0123456789ab') => `/lessons/${LESSON_ID}/room/participants/${identity}/share`;
 const meeting = (identity = 'guest-0123456789ab') => `/meetings/${MEETING_ID}/participants/${identity}/share`;
 interface Permission {
-  permission: { can_publish_sources: string[]; can_subscribe: boolean };
+  permission: { can_publish_sources: string[]; can_subscribe: boolean; can_publish_data: boolean };
 }
 const sentBody = (h: { http: { mock: { calls: [string, RequestInit][] } } }) =>
   bodyOf(h.http.mock.calls.at(-1)?.[1]) as Permission;
@@ -27,6 +27,15 @@ describe('screen share grant routes', () => {
     expect(sentBody(h).permission).toMatchObject({ can_subscribe: true, can_publish_sources: ['CAMERA', 'MICROPHONE', 'SCREEN_SHARE', 'SCREEN_SHARE_AUDIO'] });
     expect((await h.call({ method: 'POST', url: lesson(), token: 'assistant', body: { allow: false } })).statusCode).toBe(204);
     expect(sentBody(h).permission.can_publish_sources).toEqual(['CAMERA', 'MICROPHONE']);
+  });
+
+  it('lesson: a guardian may be granted the screen, and still publishes no data (docs/73, 78)', async () => {
+    const identity = 'guardian-0123456789ab';
+    h.moderation.participant.mockResolvedValueOnce(participantRow({ role: 'guardian', identity }));
+    expect((await h.call({ method: 'POST', url: lesson(identity), body: { allow: true } })).statusCode).toBe(204);
+    expect(sentBody(h).permission).toMatchObject({ can_publish_data: false, can_publish_sources: ['CAMERA', 'MICROPHONE', 'SCREEN_SHARE', 'SCREEN_SHARE_AUDIO'] });
+    expect((await h.call({ method: 'POST', url: lesson(), body: { allow: true } })).statusCode).toBe(204);
+    expect(sentBody(h).permission.can_publish_data).toBe(true);
   });
 
   it('lesson: 403 for sales or a guardian, 403 cannot_grant_share for a staff target, 404, 400 body', async () => {
