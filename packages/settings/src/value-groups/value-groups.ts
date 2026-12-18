@@ -5,12 +5,12 @@ import { TEACHER_CHAT_SWITCH_KEYS, TEACHER_VALUE_KEYS } from '../domains/teachin
 
 // Values page (docs/26b §2): small groups, one per view; kept apart from layout.ts.
 
-/** The editable values-page groups, in list order (64 keys). */
+/** The editable values-page groups, in list order (67 keys). */
 export const VALUE_GROUPS = {
   schedule: SCHEDULE_KEYS,
   attend: ATTEND_KEYS,
   classroom: ['join_opens_before_min', 'join_closes_after_min', 'default_meeting_title', 'meeting_max_minutes',
-    'meeting_link_auto', 'meetings_in_app', 'classroom_mushaf_enabled'],
+    'meeting_link_auto', 'meetings_in_app', 'classroom_mushaf_enabled', 'classroom_books_enabled'],
   reports: ['report_teacher_edit_minutes', 'report_teacher_edit_hours', 'report_form_v2', 'short_link_base',
     'short_link_default_days', 'short_link_purge_days', 'short_link_extra_hosts'],
   accounts: [
@@ -22,7 +22,7 @@ export const VALUE_GROUPS = {
     'fx_fresh_hours',
   ],
   payouts: ['payout_count_late', 'payout_count_no_show', 'payout_count_trials'],
-  uploads: ['upload_max_mb'],
+  uploads: ['upload_max_mb', 'books_max_mb', 'books_max_pages'],
   academy: [
     'academy_whatsapp_e164',
     'academy_timezone',
@@ -78,6 +78,7 @@ export const VALUE_CONFIRM: Partial<Record<SettingKey, 'typed' | 'plain'>> = {
   lesson_attend_ring_enabled: 'plain',
   meeting_link_auto: 'plain',
   classroom_mushaf_enabled: 'plain',
+  classroom_books_enabled: 'plain',
   sales_auto_assign: 'plain',
   sales_require_assignee: 'plain',
   whatsapp_calls_enabled: 'plain',

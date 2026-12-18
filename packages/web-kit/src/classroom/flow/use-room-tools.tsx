@@ -11,6 +11,8 @@ import type { TileView } from '@ab/web-kit/classroom/room/components/room-types'
 import type { RoomController } from '@ab/web-kit/classroom/room/livekit/use-room';
 import { grantShareFor } from '@ab/web-kit/classroom/share/share-api';
 import { useShareRequests } from '@ab/web-kit/classroom/share/use-share-requests';
+import type { BookRoomOptions } from '@ab/web-kit/classroom/room/books/room/room-books.types';
+import { useRoomBooks } from '@ab/web-kit/classroom/room/books/room/use-room-books';
 import type { MushafRoomOptions } from '@ab/web-kit/classroom/room/mushaf/room/room-mushaf.types';
 import { useRoomMushaf } from '@ab/web-kit/classroom/room/mushaf/room/use-room-mushaf';
 
@@ -18,17 +20,20 @@ import { useRoomMushaf } from '@ab/web-kit/classroom/room/mushaf/room/use-room-m
 const actsOn = (tile: TileView, kick: KickController, mute: MuteController): boolean =>
   kick.canKick(tile) || mute.canMute(tile, 'microphone') || mute.canMute(tile, 'camera');
 
+/** What the page that opened the room passed for the shared pages. */
+interface SharedOptions {
+  mushaf: MushafRoomOptions;
+  books: BookRoomOptions;
+}
+
 /** The room's tools by the join's role; a guest's tools only ask. */
-export function useRoomTools(
-  room: RoomController,
-  join: RoomJoinResult,
-  mushafOf: MushafRoomOptions,
-) {
+export function useRoomTools(room: RoomController, join: RoomJoinResult, shared: SharedOptions) {
   const board = useBoard({ room, role: join.role });
   const kick = useKick({ ...kickScope(join.room), role: join.role });
   const share = useShareRequests({ room, role: join.role, grant: grantShareFor(join.room), board });
   const mute = useMute({ role: join.role, tiles: room.snap.tiles, call: muteFor(join.room) });
-  const mushaf = useRoomMushaf({ room, join, options: mushafOf });
+  const mushaf = useRoomMushaf({ room, join, options: shared.mushaf });
+  const books = useRoomBooks({ room, join, options: shared.books });
   const staffLead = join.role === 'teacher' || join.role === 'admin';
   const slots: TileSlots = {
     attach: room.attach,
@@ -41,8 +46,8 @@ export function useRoomTools(
       ),
   };
   const recordingsFor = staffLead ? recordingSourceOf(join.room) : null;
-  const staged = board.visible || mushaf.open;
-  return { board, kick, share, mute, mushaf, staged, slots, recordingsFor };
+  const staged = board.visible || mushaf.open || books.open;
+  return { board, kick, share, mute, mushaf, books, staged, slots, recordingsFor };
 }
 
 export type RoomTools = ReturnType<typeof useRoomTools>;

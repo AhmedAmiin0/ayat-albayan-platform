@@ -33,6 +33,7 @@ const AFTER_COPY: readonly string[] = [
   'family_chat_enabled', 'family_payment_instructions', 'family_meetings_in_app',
   'short_link_default_days', 'short_link_purge_days', 'short_link_extra_hosts',
   'maintenance_mode', 'classroom_mushaf_enabled', 'app_min_build_staff', 'app_min_build_family',
+  'classroom_books_enabled', 'books_max_mb', 'books_max_pages',
   'lesson_attend_ring_enabled', 'lesson_ring_first_min', 'lesson_ring_second_min',
 ];
 

@@ -1,3 +1,4 @@
+import { usePublicConfig } from '@ab/web-kit/lib/settings/public-config';
 import { useRoomContext } from '@ab/web-kit/portal/lessons/room/use-room-context';
 import { useRoomChat } from '@ab/web-kit/portal/lessons/room/use-room-chat';
 import { useRoomRejoin } from '@ab/web-kit/portal/lessons/room/use-room-rejoin';
@@ -9,5 +10,7 @@ export function useRoomOverlay({ join, about }: Pick<Props, 'join' | 'about'>) {
   const entry = useRoomRejoin({ first: join, ids });
   const context = useRoomContext(lesson);
   const chat = useRoomChat(lesson?.student ?? null, entry.join);
-  return { entry, context, chat };
+  // The family only follows a shared book: the switch rides along, the pages need the lesson.
+  const books = { enabled: usePublicConfig().classroom_books_enabled, lessonId: ids?.lessonId };
+  return { entry, context, chat, books };
 }

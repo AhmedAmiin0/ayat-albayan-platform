@@ -1,0 +1,1 @@
+export { PageMarksCard } from './PageMarksCard';

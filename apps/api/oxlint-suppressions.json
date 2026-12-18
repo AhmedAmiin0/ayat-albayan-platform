@@ -2304,7 +2304,7 @@
   },
   "src/modules/messaging/inbox/files/pdf/pdf-wire.ts": {
     "stylistic/max-len": {
-      "count": 3
+      "count": 2
     }
   },
   "src/modules/messaging/inbox/files/pdf/tests/pdf-client.test.ts": {
