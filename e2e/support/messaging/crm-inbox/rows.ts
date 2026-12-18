@@ -28,16 +28,20 @@ export async function conversationOf(tx: Tx, phone: string): Promise<Conversatio
   return c;
 }
 
-/** One message; `ago` in minutes before the transaction's now() (rows of one tx share now()). */
+/**
+ * One message; `ago` in minutes before the transaction's now() (rows of one tx share now()).
+ * `by` is the staff profile that sent it (created_by); without it an outbound is automated.
+ */
 export async function message(
   tx: Tx,
-  input: { phone: string; direction: 'inbound' | 'outbound'; ago?: number },
+  input: { phone: string; direction: 'inbound' | 'outbound'; ago?: number; by?: string },
 ): Promise<void> {
   const ago = input.ago ?? 0;
-  await tx`insert into public.messages (direction, phone_e164, body, line, status, created_at)
+  await tx`insert into public.messages
+      (direction, phone_e164, body, line, status, created_at, created_by)
     values (${input.direction}::public.message_direction, ${input.phone}, 'x', 'chat',
       ${input.direction === 'inbound' ? 'delivered' : 'sent'}::public.message_status,
-      now() - make_interval(mins => ${ago}))`;
+      now() - make_interval(mins => ${ago}), ${input.by ?? null})`;
 }
 
 /** An inbound reaction row: a marker, not a message. */

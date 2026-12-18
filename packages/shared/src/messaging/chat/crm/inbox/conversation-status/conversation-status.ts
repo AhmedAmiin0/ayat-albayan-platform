@@ -4,7 +4,7 @@ import { conversationStatusEventKindSchema } from './conversation-status.schemas
 import type { ConversationStatusEvent, ConversationStatusStep } from './conversation-status.types';
 
 // docs/77-crm-inbox-plan Task 3: null = refused. The messages trigger (migration
-// 20261224000110) mirrors the inbound and outbound rows exactly.
+// 20261224000110) mirrors the four message rows exactly.
 const STATUS_TABLE = z
   .record(
     conversationStatusEventKindSchema,
@@ -14,6 +14,8 @@ const STATUS_TABLE = z
   .decode({
     inbound: { open: 'pending', pending: 'pending', snoozed: 'pending', closed: 'pending' },
     outbound: { open: 'open', pending: 'open', snoozed: 'snoozed', closed: 'closed' },
+    automated: { open: 'open', pending: 'pending', snoozed: 'snoozed', closed: 'closed' },
+    backdated: { open: 'open', pending: 'pending', snoozed: 'snoozed', closed: 'closed' },
     close: { open: 'closed', pending: 'closed', snoozed: 'closed', closed: null },
     snooze: { open: 'snoozed', pending: 'snoozed', snoozed: null, closed: null },
     reopen: { open: null, pending: null, snoozed: 'open', closed: 'open' },

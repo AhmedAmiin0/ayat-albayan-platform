@@ -14,12 +14,20 @@ const snooze = (until: string): ConversationStatusEvent => ({
   server_now: NOW,
 });
 
-describe('nextStatus: messages move the status (the SQL trigger mirrors these two)', () => {
+describe('nextStatus: messages move the status (the SQL trigger mirrors these four)', () => {
   it.each(CONVERSATION_STATUSES)('an inbound message makes %s pending', (from) => {
     expect(nextStatus(from, { kind: 'inbound' })).toEqual(to('pending'));
   });
 
-  it('our reply opens a pending chat and leaves the others as they are', () => {
+  it.each(CONVERSATION_STATUSES)('an automated send leaves %s as it is', (from) => {
+    expect(nextStatus(from, { kind: 'automated' })).toEqual(to(from));
+  });
+
+  it.each(CONVERSATION_STATUSES)('a backdated message leaves %s as it is', (from) => {
+    expect(nextStatus(from, { kind: 'backdated' })).toEqual(to(from));
+  });
+
+  it('a staff reply opens a pending chat and leaves the others as they are', () => {
     expect(nextStatus('pending', { kind: 'outbound' })).toEqual(to('open'));
     expect(nextStatus('open', { kind: 'outbound' })).toEqual(to('open'));
     expect(nextStatus('snoozed', { kind: 'outbound' })).toEqual(to('snoozed'));

@@ -33,10 +33,18 @@ describe('migration 20261224000110: the status trigger, claim and wake', () => {
     );
   });
 
-  it('outbound → open only from pending', () => {
+  it("a person's reply → open only from pending; an automated send moves nothing", () => {
     expect(sql).toMatch(
-      /set status = 'open'\s+where c\.id = new\.conversation_id and c\.status = 'pending'/,
+      /set status = 'open'\s+where c\.id = new\.conversation_id and c\.status = 'pending' and new\.created_by is not null;/,
     );
+  });
+
+  it('a message created more than a day ago moves nothing', () => {
+    expect(sql).toContain("new.created_at < now() - interval '1 day'");
+  });
+
+  it('a failure never aborts the message insert: it warns and returns', () => {
+    expect(sql).toMatch(/exception when others then\s+raise warning 'crm_inbox_status_follow/);
   });
 
   it('a claim wins only while nobody holds the chat', () => {

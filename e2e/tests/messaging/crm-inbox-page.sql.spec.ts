@@ -31,7 +31,7 @@ test.describe('crm_inbox_page: admin and sales (20261224000130)', () => {
       expect(await seen(tx, { viewer: w.admin, tab: 'all' })).toEqual(ALL);
       expect(await seen(tx, { viewer: w.admin, tab: 'mine' })).toEqual([OTHER]);
       expect(await seen(tx, { viewer: w.admin, tab: 'unassigned' })).toEqual([LEAD, PUPIL]);
-      await message(tx, { phone: OTHER, direction: 'outbound', ago: -35 });
+      await message(tx, { phone: OTHER, direction: 'outbound', ago: -35, by: w.admin });
       expect(await seen(tx, { viewer: w.admin, tab: 'all', status: 'open' })).toEqual([OTHER]);
       expect(await seen(tx, { viewer: w.admin, tab: 'all', assignee: w.teacher })).toEqual([
         ASSIGNED,
