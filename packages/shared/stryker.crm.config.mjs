@@ -1,0 +1,15 @@
+// Mutation tests of the CRM decisions (docs/77 §4, §5; rule 14): `pnpm --filter @ab/shared
+// mutation:crm`. Only these files are mutated; their own tests run.
+const UNIT = 'src/messaging/crm';
+
+export default {
+  testRunner: 'vitest',
+  vitest: { configFile: 'vitest.config.mts' },
+  mutate: [`${UNIT}/contacts/contact-links.ts`, `${UNIT}/sections/crm-sections.ts`],
+  plugins: ['@stryker-mutator/vitest-runner'],
+  coverageAnalysis: 'perTest',
+  reporters: ['clear-text', 'progress'],
+  thresholds: { high: 90, low: 80, break: 80 },
+  tempDirName: 'stryker-tmp',
+  cleanTempDir: 'always',
+};
