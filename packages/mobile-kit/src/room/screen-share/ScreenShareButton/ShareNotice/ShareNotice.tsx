@@ -9,7 +9,12 @@ export function ShareNotice({ message, onDismiss }: ShareNoticeProps) {
   return (
     <View style={{ gap: space[1] }}>
       <Notice message={message} />
-      <Button variant="ghost" label={t.common.close} onPress={onDismiss} />
+      <Button
+        variant="ghost"
+        label={t.common.close}
+        accessibilityLabel={t.classroom.phoneShare.closeNotice}
+        onPress={onDismiss}
+      />
     </View>
   );
 }

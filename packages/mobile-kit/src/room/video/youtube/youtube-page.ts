@@ -15,7 +15,7 @@ export const staysInPlayer = (url: string): boolean => url === 'about:blank' || 
 // page reports it twice a second. Its src is built from the parsed id, never from pasted text.
 const page = (src: string): string => `<!doctype html>
 <html><head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<style>html,body{margin:0;height:100%;background:black}
+<style>html,body{margin:0;height:100%;background:transparent}
 iframe{border:0;width:100%;height:100%}</style>
 </head><body>
 <iframe id="p" src="${src}" allow="autoplay; encrypted-media" allowfullscreen></iframe>

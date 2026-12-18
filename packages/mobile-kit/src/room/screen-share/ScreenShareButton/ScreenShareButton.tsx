@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 import { t } from '../../../lib/i18n/i18n';
-import { AppText, Button, ErrorLine } from '../../../ui';
+import { AppText, Button, Note } from '../../../ui';
 import { space, type, useTheme } from '../../../theme';
 import type { ScreenShareButtonProps } from './ScreenShareButton.types';
 import { ScreenShareSheet } from './ScreenShareSheet';
@@ -20,13 +20,20 @@ export function ScreenShareButton(props: ScreenShareButtonProps) {
       {s.sharing ? (
         <AppText
           accessibilityLiveRegion="polite"
-          style={{ fontSize: type.size.sm, color: color.ink, textAlign: 'center' }}
+          style={{
+            fontFamily: type.ui[500],
+            fontSize: type.size.sm,
+            lineHeight: type.lineHeight(type.size.sm),
+            color: color.ink,
+            textAlign: 'center',
+          }}
         >
           {t.classroom.phoneShare.sharing}
         </AppText>
       ) : null}
+      {s.waiting ? <Note>{t.classroom.phoneShare.waiting}</Note> : null}
       {s.notice ? <ShareNotice message={s.notice} onDismiss={s.dismiss} /> : null}
-      {s.failed ? <ErrorLine message={t.classroom.phoneShare.failed} /> : null}
+      {s.failed ? <Note>{t.classroom.phoneShare.failed}</Note> : null}
       <Button
         label={s.look.label}
         variant={s.look.variant}

@@ -5594,16 +5594,18 @@
       "start": "Start sharing",
       "cancel": "Cancel",
       "sharing": "You are sharing your screen",
-      "failed": "Sharing did not start. Try again.",
+      "failed": "Screen sharing did not start. You can try again any time.",
       "request": "Ask to share the screen",
       "pending": "Waiting for the teacher to allow it…",
-      "allowed": "The teacher allowed you to share your screen",
+      "allowed": "The teacher allowed you to share your screen; press «Share screen» to start.",
       "denied": "The teacher did not allow sharing for now",
       "asks": "{name} asks to share the screen",
       "allow": "Allow",
       "notNow": "Not now",
       "stopOf": "Stop {name}'s share",
-      "requests": "Screen share requests"
+      "requests": "Screen share requests",
+      "waiting": "Your request was sent to the teacher; her answer shows here.",
+      "closeNotice": "Close the notice"
     },
     "video": {
       "share": "Video by link",
@@ -5629,7 +5631,8 @@
       "permOff": "Not allowed",
       "enlarge": "Enlarge {name}",
       "back": "Back",
-      "bigView": "Enlarged view: {name}"
+      "bigView": "Enlarged view: {name}",
+      "loading": "Loading the video…"
     },
     "title": "Online classroom",
     "enter": "Join the lesson",

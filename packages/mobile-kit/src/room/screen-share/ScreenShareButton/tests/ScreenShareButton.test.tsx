@@ -52,6 +52,7 @@ test('a guest asks once, then waits on a disabled button', async () => {
   await fireEvent.press(screen.getByRole('button', { name: P.request }));
   expect(mine.request).toHaveBeenCalledTimes(1);
   await view.rerender(<ScreenShareButton own={own({ offer: 'pending' })} />);
+  expect(screen.getByText(P.waiting)).toBeTruthy();
   expect(screen.getByRole('button', { name: P.pending }).props.accessibilityState).toMatchObject({
     disabled: true,
   });
@@ -62,6 +63,6 @@ test('the teacher’s answer shows until closed; a refused start says so', async
   await render(<ScreenShareButton own={mine} />);
   expect(screen.getByText(P.denied)).toBeTruthy();
   expect(screen.getByText(P.failed)).toBeTruthy();
-  await fireEvent.press(screen.getByRole('button', { name: t.common.close }));
+  await fireEvent.press(screen.getByRole('button', { name: P.closeNotice }));
   expect(mine.dismiss).toHaveBeenCalledTimes(1);
 });

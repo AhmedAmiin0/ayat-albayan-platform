@@ -15,6 +15,7 @@ export function ShareAskBanner(props: ShareAskBannerProps) {
     <View
       testID="share-asks"
       accessibilityLabel={t.classroom.phoneShare.requests}
+      accessibilityLiveRegion="polite"
       style={{
         marginHorizontal: space[3],
         marginTop: space[2],

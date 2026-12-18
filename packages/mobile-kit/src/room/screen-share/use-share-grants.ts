@@ -35,6 +35,7 @@ export function useShareGrants({ input, asks, enabled }: GrantsInput): ShareGran
       apply(identity, true);
     },
     notNow: (identity) => {
+      setError(null);
       settle(identity);
       asks.send({ t: 'deny', who: identity, what: 'screen' });
     },

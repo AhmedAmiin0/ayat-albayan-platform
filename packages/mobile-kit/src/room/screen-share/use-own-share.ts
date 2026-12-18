@@ -46,7 +46,10 @@ export function useOwnShare({ input, asks, enabled }: OwnInput): OwnShare {
       setFailed(false);
       void client.setScreenShare(true).then((ok) => setFailed(!ok));
     },
-    stop: () => void client.setScreenShare(false),
+    stop: () => {
+      setFailed(false);
+      void client.setScreenShare(false);
+    },
     request: () => {
       asks.dispatch({ kind: 'asked' });
       asks.send({ t: 'request', what: 'screen' });

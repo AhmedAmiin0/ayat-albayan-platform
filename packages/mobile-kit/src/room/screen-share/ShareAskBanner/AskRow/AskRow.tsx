@@ -6,13 +6,20 @@ import type { AskRowProps } from './AskRow.types';
 
 const P = t.classroom.phoneShare;
 
-/** «{name} يطلب مشاركة الشاشة» with «سماح» and «ليس الآن». */
+/** One screen request by name, with «سماح» and «ليس الآن». */
 export function AskRow({ person, grants }: AskRowProps) {
   const { color } = useTheme();
   const asks = P.asks.replace('{name}', person.name);
   return (
     <View testID={`share-ask-${person.identity}`} style={{ gap: space[2] }}>
-      <AppText accessibilityRole="alert" style={{ fontSize: type.size.sm, color: color.ink }}>
+      <AppText
+        style={{
+          fontFamily: type.ui[500],
+          fontSize: type.size.sm,
+          lineHeight: type.lineHeight(type.size.sm),
+          color: color.ink,
+        }}
+      >
         {asks}
       </AppText>
       <View style={{ flexDirection: 'row', gap: space[2] }}>
