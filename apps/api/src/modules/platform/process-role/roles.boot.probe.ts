@@ -92,8 +92,9 @@ export async function bootIn(role: string, hours = 0, lease = true): Promise<Boo
     released: 0,
   };
   vi.spyOn(WorkerLeaseRepo.prototype, 'take').mockResolvedValue(lease);
-  vi.spyOn(WorkerLeaseRepo.prototype, 'release').mockImplementation(async () => {
+  vi.spyOn(WorkerLeaseRepo.prototype, 'release').mockImplementation(() => {
     probe.released += 1;
+    return Promise.resolve();
   });
   vi.useFakeTimers({ toFake: ['setTimeout', 'setInterval', 'clearTimeout', 'clearInterval'] });
   const current = watchJobs(probe);
