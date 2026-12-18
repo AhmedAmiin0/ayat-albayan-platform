@@ -1,5 +1,5 @@
-import type { Glyph, Tone } from '@ab/money';
-import type { DayPick, WeekTimeInput } from '@ab/schedule';
+import type { Tone } from '@ab/money';
+import type { DayPick, WeekTimeInput, WeekTimesInput } from '@ab/schedule';
 import type { WeeklySlotsResponse } from '@ab/shared';
 import type { LessonDatesView } from './LessonDates/LessonDates.types';
 import type { ViewerClock } from '../../../../lib/time/slots/slot-text';
@@ -43,12 +43,6 @@ export interface WeekdayTimePickerProps {
   next: PickerNext;
 }
 
-/** The first and the last lesson dates, both included. */
-export interface DateSpan {
-  from: string;
-  to: string;
-}
-
 /** What every day's row and time sheet share. */
 export interface RowContext {
   tz: string;
@@ -57,7 +51,7 @@ export interface RowContext {
   blockBusy: boolean;
   usual: string | null;
   days: readonly DayPick[];
-  span: DateSpan;
+  span: WeekTimesInput['span'];
   loading: boolean;
 }
 
@@ -128,10 +122,4 @@ export interface ChipView {
   checked: boolean;
   busy: boolean;
   disabled: boolean;
-}
-
-export interface StatusView {
-  tone: Tone;
-  glyph: Glyph;
-  label: string;
 }
