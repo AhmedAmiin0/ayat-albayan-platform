@@ -46,10 +46,16 @@ describe('process roles on the real AppModule (docs/09)', () => {
     expect([...probe.otherTimers].filter((file) => !(file in PER_COPY))).toEqual([]);
   }, 60_000);
 
-  it('worker: every registered job starts its timers', async () => {
+  it('worker holding the worker lease: every registered job starts its timers at boot', async () => {
     const probe = await bootIn('worker');
     expect(timed.filter((name) => !probe.jobTimers.has(name))).toEqual([]);
     expect(probe.tickers).not.toContain('outside a job');
+  }, 60_000);
+
+  it('worker while another holds the lease: no job starts a timer (docs/09 «Worker handover»)', async () => {
+    const probe = await bootIn('worker', 0, false);
+    expect([...probe.jobTimers.keys()]).toEqual([]);
+    expect(probe.tickers).toEqual([]);
   }, 60_000);
 
   it('all (unset, local dev and tests): every registered job starts, as one process did before', async () => {

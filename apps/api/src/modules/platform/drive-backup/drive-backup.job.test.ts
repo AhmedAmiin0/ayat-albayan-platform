@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DriveBackupJob } from './drive-backup.job';
 import type { DriveBackupRunner, RunOutcome } from './drive-backup.runner';
 
@@ -44,5 +44,19 @@ describe('DriveBackupJob deadline', () => {
   it('a run that throws is a failed night, never a thrown kick', async () => {
     const job = jobOf(() => Promise.reject(new Error('boom')));
     expect(await job.kick()).toBe('failed');
+  });
+});
+
+describe('DriveBackupJob weekly timer', () => {
+  afterEach(() => vi.useRealTimers());
+
+  it('a second boot (the worker lease taken again) re-arms the one timer, never a second', () => {
+    vi.useFakeTimers();
+    const job = jobOf(() => Promise.resolve('ran' as const));
+    job.onApplicationBootstrap();
+    job.onApplicationBootstrap();
+    expect(vi.getTimerCount()).toBe(1);
+    job.onModuleDestroy();
+    expect(vi.getTimerCount()).toBe(0);
   });
 });
