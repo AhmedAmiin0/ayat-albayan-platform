@@ -27,6 +27,10 @@ export interface VideoStore {
   readonly forget: (identity: string) => void;
   /** Nobody answered this viewer's sync-request: its stage clears. */
   readonly clear: () => void;
+  /** This viewer asked the room for its video: only then may a family seat answer it. */
+  readonly asked: () => void;
+  /** The wait for an answer is over: no later family answer is taken. */
+  readonly settled: () => void;
   readonly onSend: (sink: VideoSink) => () => void;
   /** The player registers its real position; null when it goes away. */
   readonly setProbe: (probe: VideoProbe | null) => void;

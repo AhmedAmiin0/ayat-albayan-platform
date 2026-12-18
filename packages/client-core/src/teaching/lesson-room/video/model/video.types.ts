@@ -12,6 +12,8 @@ export interface VideoInput {
   msg: VideoMessage;
   from: VideoSender;
   now: number;
+  /** The receiver is a leader: a family seat's answer never raises its permission. */
+  leadsHere?: boolean;
 }
 
 /**
@@ -29,4 +31,6 @@ export interface VideoState {
   ownerLeads: boolean;
   /** The leader lets the family side play a video. */
   studentPerm: boolean;
+  /** This viewer asked the room for its video and is waiting for the answer (local only). */
+  awaiting: boolean;
 }
