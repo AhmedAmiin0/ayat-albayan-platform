@@ -43,6 +43,9 @@ describe('lesson flow events (docs/72 Part 7)', () => {
       'lesson.word_marks.saved',
       'meeting_invite.created',
       'pricing.price_list_published',
+      'conversation.assigned',
+      'conversation.status_changed',
+      'conversation.note_added',
     ]);
   });
 });

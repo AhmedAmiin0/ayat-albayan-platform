@@ -5,7 +5,15 @@ const UNIT = 'src/messaging/chat/crm';
 export default {
   testRunner: 'vitest',
   vitest: { configFile: 'vitest.config.mts' },
-  mutate: [`${UNIT}/contacts/contact-links.ts`, `${UNIT}/sections/crm-sections.ts`],
+  mutate: [
+    `${UNIT}/contacts/contact-links.ts`,
+    `${UNIT}/sections/crm-sections.ts`,
+    `${UNIT}/inbox/status/conversation-status.ts`,
+    `${UNIT}/inbox/turn/assign-turn.ts`,
+    `${UNIT}/inbox/copy/multi-copy.ts`,
+    `${UNIT}/inbox/tabs/inbox-tabs.ts`,
+    'src/messaging/reply-window/reply-window.ts',
+  ],
   plugins: ['@stryker-mutator/vitest-runner'],
   coverageAnalysis: 'perTest',
   reporters: ['clear-text', 'progress'],
