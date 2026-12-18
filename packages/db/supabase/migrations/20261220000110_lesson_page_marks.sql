@@ -1,8 +1,10 @@
 -- Lesson book marks (docs/74 «Report»): the rings the lesson teacher placed on a book page in the
 -- room, saved in one batch from «أضف العلامات إلى تقرير الحلقة». The report form pre-fills one line
 -- per book page; what the teacher keeps is copied into the report content (with the book's title),
--- so these rows are never edited and a disabled book's old reports keep its title.
---   lesson_page_marks: id is the mark's own uuid from the room, so a repeated batch saves once.
+-- so a disabled book's old reports keep its title.
+--   lesson_page_marks: keyed by (lesson, student, the ring's own uuid from the room), as word
+--   marks are per student: in a group lesson the same ring may go to each student's report, and
+--   saving a ring again stores its newer kind and note.
 --   x, y are 0–1 on the page image (any screen size); book_version pins the page's bytes.
 --   page_mark_batches: the idempotency record of a save (rule 8); a replayed key writes nothing,
 --   and a key reused for another lesson or student raises page_mark_key_reused (409).
@@ -15,7 +17,7 @@
 set local lock_timeout = '5s';
 
 create table if not exists public.lesson_page_marks (
-  id uuid primary key,
+  id uuid not null,
   lesson_id uuid not null,
   student_id uuid not null,
   book_id uuid not null references public.lesson_books (id),
@@ -27,15 +29,15 @@ create table if not exists public.lesson_page_marks (
   note text check (note is null or char_length(note) between 1 and 200),
   marked_by uuid not null references auth.users (id),
   marked_at timestamptz not null default now(),
+  -- The report form reads a lesson's marks (by lesson, then student) and the composite FK
+  -- cascades use the same leading columns: the key serves both.
+  primary key (lesson_id, student_id, id),
   -- The student must be on the lesson; merge_students re-points lesson_students and marks follow.
   foreign key (lesson_id, student_id) references public.lesson_students (lesson_id, student_id)
     on delete cascade on update cascade
 );
 
--- The report form reads a lesson's marks (by lesson, then student); the composite FK cascades
--- use the same leading columns. The book and author FKs get their own.
-create index if not exists lesson_page_marks_lesson_idx
-  on public.lesson_page_marks (lesson_id, student_id);
+-- The book and author FKs get their own index.
 create index if not exists lesson_page_marks_book_idx on public.lesson_page_marks (book_id);
 create index if not exists lesson_page_marks_marked_by_idx on public.lesson_page_marks (marked_by);
 
@@ -93,14 +95,18 @@ begin
       where b.idempotency_key = p_key;
     return;
   end if;
-  -- A mark already saved by an earlier batch (same uuid) is skipped, never moved.
-  insert into public.lesson_page_marks
+  -- A ring this student already has keeps its place; a newer kind or note replaces the old one,
+  -- and an unchanged ring is not counted again.
+  insert into public.lesson_page_marks as pm
     (id, lesson_id, student_id, book_id, book_version, page, x, y, kind, note, marked_by)
   select m.id, p_lesson, p_student, m.book_id, m.book_version, m.page, m.x, m.y, m.kind,
          nullif(m.note, ''), p_by
   from jsonb_to_recordset(p_marks)
     m (id uuid, book_id uuid, book_version text, page int, x real, y real, kind text, note text)
-  on conflict (id) do nothing;
+  on conflict (lesson_id, student_id, id) do update
+    set kind = excluded.kind, note = excluded.note, marked_by = excluded.marked_by,
+        marked_at = now()
+    where (pm.kind, pm.note) is distinct from (excluded.kind, excluded.note);
   get diagnostics n = row_count;
   update public.page_mark_batches b set saved = n where b.idempotency_key = p_key;
   perform public.enqueue_domain_event('lesson.page_marks.saved',

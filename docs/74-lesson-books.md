@@ -66,8 +66,10 @@ admin library and room on web), then PR B (both phone apps, OTA only). Phase 2 a
 - Switch `classroom_books_enabled`, default OFF; turned on after the staged lesson below.
 
 ## Report
-- `lesson_page_marks`: id (the mark's uuid, so a repeated batch saves once), lesson_id,
-  student_id, book_id, book_version, page, x, y, kind, note, by, at UTC. RLS, index on lesson_id.
+- `lesson_page_marks`: id (the mark's uuid), lesson_id, student_id, book_id, book_version, page,
+  x, y, kind, note, by, at UTC; keyed by (lesson_id, student_id, id) like the mushaf's word marks,
+  so in a group lesson a ring may go to each student's report, a repeated batch saves once and a
+  ring saved again keeps its newest kind and note. RLS.
 - «أضف العلامات إلى تقرير الحلقة» → `POST /lessons/:id/page-marks`: one batch (≤ 500), idempotency
   key, lesson teacher only. Event `lesson.page_marks.saved` → the report form pre-fills one line per
   book page («نور البيان، صفحة 14: خطأ 2، ملاحظة: …»); the teacher can remove any; the PDF report
