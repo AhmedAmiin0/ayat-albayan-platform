@@ -1,7 +1,7 @@
 import type { RouteBody, RouteResult, RouteSpec } from '@ab/core';
 import type { bookLibraryRoutes, LessonBook, LessonBookList } from '@ab/shared';
-import type { Call } from '../../core/http';
-import type { RouteQueryContext } from '../../core/query';
+import type { Call } from '../../../core/http';
+import type { RouteQueryContext } from '../../../core/query';
 import type { BookUploadDeps, BookUploadInput } from './book-upload/book-upload.types';
 
 type Routes = typeof bookLibraryRoutes;

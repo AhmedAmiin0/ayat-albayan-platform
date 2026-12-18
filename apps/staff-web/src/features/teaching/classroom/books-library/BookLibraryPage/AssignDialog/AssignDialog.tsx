@@ -1,5 +1,5 @@
 import { Dialog, FormAlert, QueryState, RadioChips, t } from '@ab/web-kit';
-import { SaveActions } from '@/features/teaching/books-library/BookLibraryPage/SaveActions';
+import { SaveActions } from '@/features/teaching/classroom/books-library/BookLibraryPage/SaveActions';
 import type { AssignDialogProps } from './AssignDialog.types';
 import { TeacherChecks } from './TeacherChecks';
 import { useAssignDialog } from './use-assign-dialog';

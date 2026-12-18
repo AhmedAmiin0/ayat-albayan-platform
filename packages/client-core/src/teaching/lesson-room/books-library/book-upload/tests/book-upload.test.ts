@@ -1,6 +1,6 @@
 import { aLibraryBook } from '@ab/shared/testing';
 import { describe, expect, it, vi } from 'vitest';
-import { ApiError } from '../../../../core/http';
+import { ApiError } from '../../../../../core/http';
 import { bookFileProblem, bookUploadProblem, uploadBook, type BookUploadDeps } from '..';
 
 const MiB = 1024 * 1024;

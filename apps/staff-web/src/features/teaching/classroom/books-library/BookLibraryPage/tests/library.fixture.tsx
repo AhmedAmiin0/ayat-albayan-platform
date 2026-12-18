@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render } from '@testing-library/react';
 import type { LessonBook } from '@ab/shared';
 import { mockCall } from '@ab/testing/mock-call';
-import { BookLibraryPage } from '@/features/teaching/books-library';
+import { BookLibraryPage } from '@/features/teaching/classroom/books-library';
 import { TEACHERS } from './library-teachers';
 
 export const libraryApi = mockCall();

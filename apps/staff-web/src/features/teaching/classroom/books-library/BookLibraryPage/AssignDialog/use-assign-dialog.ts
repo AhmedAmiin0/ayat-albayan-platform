@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { t, teacherLabel } from '@ab/web-kit';
 import { teacherOptionsQuery } from '@/features/people/students';
-import { bookWrites } from '@/features/teaching/books-library/api';
+import { bookWrites } from '@/features/teaching/classroom/books-library/api';
 import { AUDIENCE_OPTIONS, startAudience, startTeachers } from './assign-dialog.helpers';
 import type { AssignDialogProps } from './AssignDialog.types';
 

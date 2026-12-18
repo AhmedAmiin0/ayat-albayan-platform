@@ -46,5 +46,6 @@ export { GuestJoinPage } from './join/GuestJoinPage';
 export { EnterButton, type JoinableLesson, JoinButton } from './join/JoinButton';
 export { StaffJoinButton } from './join/StaffJoinButton';
 export { AssistantLessonRow } from './sessions/AssistantLessonRow';
+export { BookLibraryPage } from './books-library';
 export { AssistantsManager } from './sessions/AssistantsManager';
 export { StudentJoinLink } from './student-link/StudentJoinLink';

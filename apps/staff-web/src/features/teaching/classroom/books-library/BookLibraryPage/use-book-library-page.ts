@@ -1,7 +1,7 @@
 import type { LessonBook, LessonBookList } from '@ab/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { bookLibraryQuery } from '@/features/teaching/books-library/api';
+import { bookLibraryQuery } from '@/features/teaching/classroom/books-library/api';
 
 const isEmpty = (data: LessonBookList): boolean => data.books.length === 0;
 

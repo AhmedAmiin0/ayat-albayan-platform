@@ -1,6 +1,6 @@
 import { bookLibraryRoutes, type LessonBookList } from '@ab/shared';
-import type { Call } from '../../core/http';
-import { routeQuery } from '../../core/query';
+import type { Call } from '../../../core/http';
+import { routeQuery } from '../../../core/query';
 import type { BookLibraryQuery } from './book-library.types';
 
 /** Rows change only by the admin's own writes, which invalidate, or by the render job. */

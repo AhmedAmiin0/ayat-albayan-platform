@@ -1,5 +1,5 @@
 import type { SignedUpload } from '@ab/shared';
-import type { SlotUploadResult, UploadFile } from '../../../core/http';
+import type { SlotUploadResult, UploadFile } from '../../../../core/http';
 import type { BookLibraryCalls } from '../book-library.types';
 import type { BookUploadStage } from './book-upload.schemas';
 import type { Sha256 } from './sha256.port';

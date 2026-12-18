@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { t } from '@ab/web-kit';
-import { bookWrites } from '@/features/teaching/books-library/api';
+import { bookWrites } from '@/features/teaching/classroom/books-library/api';
 import { pagesText, STATUS_STYLE } from './book-row.helpers';
 import type { BookRowProps } from './BookRow.types';
 

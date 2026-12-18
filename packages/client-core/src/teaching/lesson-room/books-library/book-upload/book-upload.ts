@@ -1,6 +1,6 @@
 import { BOOK_MAX_MB_CEILING, type LessonBook } from '@ab/shared';
 import { z } from 'zod';
-import { knownApiCode } from '../../../core/http';
+import { knownApiCode } from '../../../../core/http';
 import { bookUploadProblemSchema, type BookUploadProblem } from './book-upload.schemas';
 import type { BookUploadDeps, BookUploadInput, PickedBook } from './book-upload.types';
 

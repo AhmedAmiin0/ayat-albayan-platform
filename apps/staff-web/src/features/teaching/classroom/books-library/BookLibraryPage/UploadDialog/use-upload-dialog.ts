@@ -3,7 +3,7 @@ import { BOOK_TITLE_MAX } from '@ab/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { usePublicConfig } from '@ab/web-kit';
-import { bookWrites } from '@/features/teaching/books-library/api';
+import { bookWrites } from '@/features/teaching/classroom/books-library/api';
 import { pickedBook, sendBlocked, sendingView, titleFromName } from './upload-dialog.helpers';
 
 /** Title and PDF, checked here before anything is sent, then hashed, uploaded and processing. */
