@@ -12,6 +12,8 @@ import { at, root, run } from '../roll-fake.mjs';
 const UP = ['ayat-worker', 'ayat-pdf', 'ayat-api-a', 'ayat-api-b', 'ayat-lb'];
 const OLD = 'docker stop -t 30 id-ayat-worker';
 const NEW_HEALTH = '{{end}} id-ayat-worker-new';
+// The /health lease ask; `docker compose exec -T ayat-lb` reloads the LB, a different call.
+const ASK = 'exec id-ayat-worker';
 const ASK_NEW = 'exec id-ayat-worker-new node -e';
 const inOrder = (log, parts) => {
   const idx = parts.map((p) => at(log, p));
@@ -47,7 +49,7 @@ test('an unchanged worker (same image, same compose definition) is left alone', 
   const r = run('roll.sh', { args: ['--no-build'], up: UP, same: true });
   assert.equal(r.code, 0, r.out);
   assert.match(r.out, /ayat-worker unchanged/);
-  for (const call of ['--scale', ' stop ', 'up -d --no-deps ayat-worker', ' exec '])
+  for (const call of ['--scale', ' stop ', 'up -d --no-deps ayat-worker', ASK])
     assert.ok(at(r.log, call) < 0, call);
   const env = run('roll.sh', { args: ['--env-only'], up: UP, same: true });
   assert.ok(at(env.log, '--scale ayat-worker=2') >= 0, '--env-only replaces it to read the new .env');
@@ -111,10 +113,10 @@ test('a new worker never healthy is removed; the old one keeps the jobs and the 
 
 test('a worker that never takes the lease fails the roll: never a silent stop of every job', () => {
   for (const lease of ['1', '']) {
-    const r = run('roll.sh', { up: UP, lease, fail: [' exec '] });
+    const r = run('roll.sh', { up: UP, lease, fail: [ASK] });
     assert.notEqual(r.code, 0);
     assert.match(r.out, /::error::ayat-worker never took the worker lease/);
-    assert.equal(r.log.filter((l) => l.includes(' exec ')).length, 30, 'about a minute of asks');
+    assert.equal(r.log.filter((l) => l.includes(ASK)).length, 30, 'about a minute of asks');
     assert.ok(at(r.log, 'up -d --no-deps ayat-pdf') < 0);
   }
 });
