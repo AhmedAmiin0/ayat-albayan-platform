@@ -17,7 +17,7 @@ export function FilterPills<V extends string>({
   fit = false,
 }: FilterPillsProps<V>) {
   const Row = wrap ? WrapRow : ScrollRow;
-  const radio = role === 'radiogroup';
+  const pill = role === 'radiogroup' ? 'radio' : 'tab';
   return (
     <Row role={role} accessibilityLabel={accessibilityLabel} fit={fit}>
       {items.map((item) => (
@@ -25,7 +25,7 @@ export function FilterPills<V extends string>({
           key={item.value}
           item={item}
           selected={item.value === value}
-          radio={radio}
+          role={pill}
           tight={fit}
           onPress={onChange}
         />
