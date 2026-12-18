@@ -1,6 +1,13 @@
 import { roundPosition, type VideoMessage } from '@ab/shared/video';
 import { createStore } from 'zustand/vanilla';
-import { initialVideoState, ownerLeft, positionAt, reduceVideo, type VideoSender } from '../model';
+import {
+  initialVideoState,
+  isLeader,
+  ownerLeft,
+  positionAt,
+  reduceVideo,
+  type VideoSender,
+} from '../model';
 import type { VideoProbe, VideoSink, VideoStore } from './video-store.types';
 
 const performanceClock = (): number => performance.now();
@@ -29,10 +36,14 @@ export function createVideoStore(me: VideoSender, clock = performanceClock): Vid
     seek: (pos) => act({ t: 'seek', pos: at(pos) }),
     stop: () => act({ t: 'stop' }),
     setStudentPerm: (on) => act({ t: 'perm', student: on }),
-    receive: (msg, from) =>
-      state.setState((s) => reduceVideo(s, { msg, from, now: clock() }), true),
+    receive: (msg, from) => {
+      const input = { msg, from, now: clock(), leadsHere: isLeader(me.role) };
+      state.setState((s) => reduceVideo(s, input), true);
+    },
     forget: (identity) => state.setState((s) => ownerLeft(s, identity), true),
     clear: () => state.setState((s) => initialVideoState(s.studentPerm), true),
+    asked: () => state.setState((s) => ({ ...s, awaiting: true }), true),
+    settled: () => state.setState((s) => (s.awaiting ? { ...s, awaiting: false } : s), true),
     onSend: (sink) => {
       sinks.add(sink);
       return () => void sinks.delete(sink);

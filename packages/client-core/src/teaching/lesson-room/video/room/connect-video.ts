@@ -51,9 +51,16 @@ const presenceOf =
  */
 function ask(wire: Wire): () => void {
   if (answererFor(wire, wire.video.me.identity) === null) return () => undefined;
+  wire.video.asked();
   wire.port.send({ t: 'sync-request' });
-  const wait = setTimeout(() => wire.video.clear(), SYNC_WAIT_MS);
-  const offChange = wire.video.state.subscribe(() => clearTimeout(wait));
+  let changed = false;
+  const offChange = wire.video.state.subscribe(() => void (changed = true));
+  // The window for a family seat's answer closes either way, so a later sync is never taken.
+  const wait = setTimeout(() => {
+    offChange();
+    if (changed) wire.video.settled();
+    else wire.video.clear();
+  }, SYNC_WAIT_MS);
   return () => {
     clearTimeout(wait);
     offChange();

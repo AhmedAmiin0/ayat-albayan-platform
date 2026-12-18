@@ -1,1 +1,2 @@
-export { ParticipantGrid, type TileEnlarge, type TileSlots } from './ParticipantGrid';
+export { ParticipantGrid, type TileSlots } from './ParticipantGrid';
+export type { TileEnlarge } from './ParticipantGrid.types';

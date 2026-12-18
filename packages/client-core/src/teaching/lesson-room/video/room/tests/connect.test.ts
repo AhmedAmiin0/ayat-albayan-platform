@@ -57,7 +57,17 @@ describe('connectVideo: the teacher reloads mid-video', () => {
     connectVideo(store, room.port);
     room.hear({ t: 'sync', s: YT, pos: 40, on: true, st: true }, guest);
     vi.advanceTimersByTime(6_000);
-    expect(store.state.getState()).toMatchObject({ source: YT, owner: 'g', studentPerm: true });
+    // The student's word shows the video but never sets the teacher's permission.
+    expect(store.state.getState()).toMatchObject({ source: YT, owner: 'g', studentPerm: false });
+  });
+
+  it('ignores a student’s sync it did not ask for', () => {
+    const room = fakePort([admin]);
+    const store = createVideoStore(teacher, clock);
+    connectVideo(store, room.port);
+    vi.advanceTimersByTime(6_000);
+    room.hear({ t: 'sync', s: YT, pos: 0, on: true, st: true }, guest);
+    expect(store.state.getState()).toMatchObject({ source: null, studentPerm: false });
   });
 
   it('takes it from another leader', () => {

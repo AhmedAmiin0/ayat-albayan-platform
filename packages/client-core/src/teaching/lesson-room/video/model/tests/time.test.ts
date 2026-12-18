@@ -28,8 +28,14 @@ describe('videoAnswererOf', () => {
     { identity: 'c-guardian', role: 'guardian' as const },
   ];
 
-  it('the opener answers while present', () => {
-    expect(videoAnswererOf(room, { asker: 'z-teacher', owner: 'b-guest' })).toBe('b-guest');
+  it('a leader answers before a student opener, so the permission comes from a leader', () => {
+    expect(videoAnswererOf(room, { asker: 'b-guest', owner: 'b-guest' })).toBe('z-teacher');
+    expect(videoAnswererOf(room, { asker: 'c-guardian', owner: 'b-guest' })).toBe('z-teacher');
+  });
+
+  it('with no leader left, the student opener answers', () => {
+    const noLeader = room.slice(2);
+    expect(videoAnswererOf(noLeader, { asker: 'z-teacher', owner: 'b-guest' })).toBe('b-guest');
   });
 
   it('else the teacher, then an admin, then anyone but a guardian', () => {

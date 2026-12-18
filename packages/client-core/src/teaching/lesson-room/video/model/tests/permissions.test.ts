@@ -80,13 +80,15 @@ describe('video rules by token role', () => {
     expect(mayApplyVideo({ msg: tick, from: who('guest') }, left)).toBe(false);
   });
 
-  it('a family seat’s sync fills only an empty stage, and only while it says allowed', () => {
+  it('a family seat’s sync counts only as the answer this viewer asked for', () => {
     const sync = (st: boolean): VideoMessage => ({ t: 'sync', s: YT, pos: 3, on: true, st });
+    const asked = { ...initialVideoState(), awaiting: true };
     const guest = who('guest');
-    expect(mayApplyVideo({ msg: sync(true), from: guest }, initialVideoState())).toBe(true);
-    expect(mayApplyVideo({ msg: sync(false), from: guest }, initialVideoState())).toBe(false);
-    expect(mayApplyVideo({ msg: sync(true), from: guest }, playing('teacher-1', true))).toBe(false);
-    expect(mayApplyVideo({ msg: sync(true), from: who('sales') }, initialVideoState())).toBe(false);
+    expect(mayApplyVideo({ msg: sync(true), from: guest }, initialVideoState())).toBe(false);
+    expect(mayApplyVideo({ msg: sync(true), from: guest }, asked)).toBe(true);
+    expect(mayApplyVideo({ msg: sync(false), from: who('guardian') }, asked)).toBe(true);
+    expect(mayApplyVideo({ msg: sync(true), from: who('sales') }, asked)).toBe(false);
+    expect(mayApplyVideo({ msg: sync(true), from: who('admin') }, initialVideoState())).toBe(true);
   });
 
   it('anyone may ask; a refused message returns the very same state', () => {

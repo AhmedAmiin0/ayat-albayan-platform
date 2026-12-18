@@ -4,7 +4,7 @@ import { isLeader } from '../../mushaf/model';
 import type { VideoInput, VideoState } from './video.types';
 
 type Role = JoinRole | null;
-type Rule = (input: Omit<VideoInput, 'now'>, state: VideoState) => boolean;
+type Rule = (input: Pick<VideoInput, 'msg' | 'from'>, state: VideoState) => boolean;
 
 const allowedStudent = (role: Role, state: VideoState): boolean =>
   isFamilySide(role) && state.studentPerm;
@@ -25,11 +25,10 @@ const theOwner: Rule = ({ from }, state) =>
     ? isLeader(from.role)
     : from.identity === state.owner && (isLeader(from.role) || allowedStudent(from.role, state));
 const leaders: Rule = ({ from }) => isLeader(from.role);
-// A family seat that opened the video answers a reloaded teacher; only an empty stage takes
-// its word, and only while it says the permission is on.
-const syncs: Rule = ({ from, msg }, state) =>
-  isLeader(from.role) ||
-  (isFamilySide(from.role) && state.source === null && msg.t === 'sync' && msg.st);
+// A family seat's sync is only ever an answer to this viewer's own sync-request (a reloaded
+// teacher with no other leader in the room); unprompted, it could grant itself the permission.
+const syncs: Rule = ({ from }, state) =>
+  isLeader(from.role) || (isFamilySide(from.role) && state.awaiting);
 const anyone: Rule = () => true;
 
 const RULES: Readonly<Record<VideoMessageType, Rule>> = {
@@ -48,5 +47,5 @@ const RULES: Readonly<Record<VideoMessageType, Rule>> = {
  * May this message change the video? Decided by every receiver from the sender's token role,
  * and by the sender before its own optimistic apply.
  */
-export const mayApply = (input: Omit<VideoInput, 'now'>, state: VideoState): boolean =>
+export const mayApply = (input: Pick<VideoInput, 'msg' | 'from'>, state: VideoState): boolean =>
   RULES[input.msg.t](input, state);

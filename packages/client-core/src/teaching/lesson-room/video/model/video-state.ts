@@ -16,6 +16,7 @@ export const initialVideoState = (studentPerm = false): VideoState => ({
   owner: null,
   ownerLeads: false,
   studentPerm,
+  awaiting: false,
 });
 
 /** Where the video is at the local clock reading `now` (ms). */

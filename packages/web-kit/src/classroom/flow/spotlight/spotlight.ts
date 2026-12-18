@@ -1,5 +1,6 @@
 import type { TileView } from '@ab/web-kit/classroom/room/components/room-types';
 import { layoutOf, type RoomLayout } from '@ab/web-kit/classroom/room/livekit/stage';
+import type { RoomView } from './spotlight.types';
 
 const isTeacherCamera = (x: TileView): boolean =>
   !x.isLocal && x.kind === 'camera' && x.role === 'teacher';
@@ -7,13 +8,6 @@ const isTeacherCamera = (x: TileView): boolean =>
 /** Nothing shared yet and more than one person: the grid could give the teacher the stage. */
 const canSpotlight = (base: RoomLayout, tiles: readonly TileView[]): boolean =>
   base.mode === 'grid' && tiles.length > 1;
-
-/** How this viewer sees the room: the family's teacher spotlight and the tile they enlarged. */
-export interface RoomView {
-  spotlight: boolean;
-  /** The key of the tile this viewer tapped big (docs/78 «Big view»), or null. */
-  focused: string | null;
-}
 
 const onStage = (stage: TileView, tiles: readonly TileView[]): RoomLayout => ({
   mode: 'stage',

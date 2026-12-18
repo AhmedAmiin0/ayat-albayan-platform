@@ -6,7 +6,12 @@ import type { VideoSender, VideoState } from './video.types';
 interface At {
   from: VideoSender;
   now: number;
+  leadsHere?: boolean | undefined;
 }
+
+/** Only a leader's word sets a leader's permission; a family answer keeps what this leader had. */
+const permFrom = (state: VideoState, msg: VideoMessageOf<'sync'>, at: At): boolean =>
+  isLeader(at.from.role) || at.leadsHere !== true ? msg.st : state.studentPerm;
 
 /** The video playing (or paused) at `pos` from `now`; the same state when nothing moves. */
 function moveTo(state: VideoState, next: { on: boolean; pos: number; now: number }): VideoState {
@@ -44,10 +49,11 @@ export function perm(state: VideoState, msg: VideoMessageOf<'perm'>): VideoState
 
 /** A late joiner (or a reloaded leader) takes the room's video from whoever answered. */
 export function sync(state: VideoState, msg: VideoMessageOf<'sync'>, at: At): VideoState {
-  if (msg.s === null) return initialVideoState(msg.st);
+  const studentPerm = permFrom(state, msg, at);
+  if (msg.s === null) return initialVideoState(studentPerm);
   const owner = { owner: at.from.identity, ownerLeads: isLeader(at.from.role) };
   const playing = { source: msg.s, on: msg.on, pos: msg.pos, at: at.now };
-  return { ...state, ...owner, ...playing, studentPerm: msg.st };
+  return { ...state, ...owner, ...playing, studentPerm, awaiting: false };
 }
 
 /** The opener left: the video stays, and the room's leaders hold it from now on. */
