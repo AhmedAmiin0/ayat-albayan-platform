@@ -24,7 +24,7 @@ export function useForward() {
  * The clientRequestId of a forward (rule 8): the same message to the same chats again (after an error)
  * reuses it, so a lost answer never sends twice; another pick gets a new one.
  */
-export function useForwardId(): (messageId: string, targets: readonly string[]) => string {
+function useForwardId(): (messageId: string, targets: readonly string[]) => string {
   const ids = useRef(new Map<string, string>());
   return (messageId, targets) => {
     const key = JSON.stringify([messageId, targets]);
