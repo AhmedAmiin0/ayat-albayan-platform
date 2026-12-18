@@ -7,7 +7,7 @@ import { LazyDirectPlayer } from './direct-player.lazy';
 import { StageControls } from './StageControls';
 import type { VideoStageProps } from './VideoStage.types';
 import { useVideoStage } from './use-video-stage';
-import { YouTubeCard } from './YouTubeCard';
+import { LazyYouTubePlayer } from './youtube-player.lazy';
 
 /** The shared video over the cameras; whoever may control it gets play, pause and stop. */
 export function VideoStage(props: VideoStageProps) {
@@ -35,7 +35,15 @@ export function VideoStage(props: VideoStageProps) {
             />
           </Suspense>
         ) : (
-          <YouTubeCard />
+          <Suspense fallback={null}>
+            <LazyYouTubePlayer
+              key={source.id}
+              id={source.id}
+              events={follow.events}
+              onPlayer={onPlayer}
+              onFailed={onFailed}
+            />
+          </Suspense>
         )}
       </View>
       {failed ? <ErrorLine message={t.classroom.video.failed} /> : null}

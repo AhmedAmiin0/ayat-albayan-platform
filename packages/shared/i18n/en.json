@@ -5623,7 +5623,6 @@
       "stopHint": "The video stops for everyone",
       "tapToPlay": "Tap to play the video",
       "failed": "This video could not be played",
-      "webOnly": "This video plays on the web for now",
       "perm": "Play a video for everyone",
       "permAll": "For all students",
       "permOn": "Allowed",
@@ -7733,7 +7732,6 @@
       "state": "State: {state}",
       "lastError": "Last error: {error}",
       "noError": "No errors",
-      "webOnly": "Sync and the account link are managed from the web admin.",
       "loadError": "Could not load the Google status.",
       "counts": "Pending {pending} · Failed {failed}",
       "sync": "Sync: {state}"
@@ -8982,7 +8980,6 @@
     "ownTrafficCount": "In the last 7 days: {n}",
     "ownTrafficHint": "Messages that reached one academy number from another, such as the old system's reminders. They are kept for review, never shown in chats or the leads list, and never raise an alert.",
     "ownTrafficError": "Could not read the count.",
-    "webOnly": "Numbers, templates and safety are managed on the website.",
     "safetyIntro": "Settings that keep messages from reaching the wrong people while testing.",
     "safetyDrivers": {
       "label": "Safety section shown",
