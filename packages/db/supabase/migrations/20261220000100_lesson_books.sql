@@ -63,7 +63,7 @@ create index if not exists lesson_books_created_by_idx on public.lesson_books (c
 
 create table if not exists public.lesson_book_teachers (
   book_id uuid not null references public.lesson_books (id) on delete cascade,
-  teacher_id uuid not null references public.teachers (id) on delete cascade,
+  teacher_id uuid not null references public.teachers (id),
   primary key (book_id, teacher_id)
 );
 -- «Books open to this teacher» reads by teacher; the primary key serves the reads by book.
