@@ -100,9 +100,12 @@ describe('after the end, never a first join', () => {
     expect(mod.addParticipant).not.toHaveBeenCalled();
   });
 
-  it('the family side is one: the guardian login or the student, either counts', async () => {
+  it('the family side is one: a guardian whose own login was in comes back', async () => {
     inside([TEACHER], [{ user_id: 'g-1' }]);
     await expect(byPortal(AFTER, 'guardian')).resolves.toMatchObject({ role: 'guardian' });
+  });
+
+  it('the family side is one: the student was in, so the guardian login comes back too', async () => {
     inside([TEACHER], [{ student_id: STUDENT_ID }]);
     await expect(byPortal(AFTER, 'guardian')).resolves.toMatchObject({ role: 'guardian' });
   });
