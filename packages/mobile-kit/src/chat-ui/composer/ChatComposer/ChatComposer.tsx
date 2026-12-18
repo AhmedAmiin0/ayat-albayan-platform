@@ -11,7 +11,7 @@ import { FullScreenEditor } from './FullScreenEditor';
 import { useChatComposer } from './use-chat-composer';
 
 /**
- * The chat's typing area: a head row (the write modes, a hint, «الكتابة بملء الشاشة»), the text
+ * The chat's typing area: a head row (the write modes, a hint, the full-screen button), the text
  * box full width on its own row, growing with the text, and the tools row under it ending with
  * the round button. Presentational: the caller fills the tools, the action and the text.
  */

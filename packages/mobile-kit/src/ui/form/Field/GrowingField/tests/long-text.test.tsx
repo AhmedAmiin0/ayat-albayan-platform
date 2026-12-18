@@ -17,18 +17,21 @@ function Box({ onSend }: { onSend: (text: string) => void }) {
   );
 }
 
-test.each(['ios', 'android'] as const)('%s: 5,000 characters on 200 lines stay whole', async (os) => {
-  jest.replaceProperty(Platform, 'OS', os);
-  expect(LONG.length).toBeGreaterThanOrEqual(5000);
-  expect(LONG.split('\n')).toHaveLength(200);
-  const onSend = jest.fn();
-  await render(<Box onSend={onSend} />);
-  await fireEvent.changeText(screen.getByLabelText(label), LONG);
-  expect(screen.getByLabelText(label)).toHaveDisplayValue(LONG);
-  await fireEvent.press(screen.getByText('send'));
-  expect(onSend).toHaveBeenCalledWith(LONG);
-  jest.restoreAllMocks();
-});
+test.each(['ios', 'android'] as const)(
+  '%s: 5,000 characters on 200 lines stay whole',
+  async (os) => {
+    jest.replaceProperty(Platform, 'OS', os);
+    expect(LONG.length).toBeGreaterThanOrEqual(5000);
+    expect(LONG.split('\n')).toHaveLength(200);
+    const onSend = jest.fn();
+    await render(<Box onSend={onSend} />);
+    await fireEvent.changeText(screen.getByLabelText(label), LONG);
+    expect(screen.getByLabelText(label)).toHaveDisplayValue(LONG);
+    await fireEvent.press(screen.getByText('send'));
+    expect(onSend).toHaveBeenCalledWith(LONG);
+    jest.restoreAllMocks();
+  },
+);
 
 test('native: the box stops growing at the tallest box and scrolls with the caret in view', async () => {
   const props = { label, maxHeight: 278, onChangeText: jest.fn() };

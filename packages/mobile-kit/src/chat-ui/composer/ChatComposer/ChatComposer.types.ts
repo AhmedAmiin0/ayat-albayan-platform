@@ -22,7 +22,7 @@ export interface ComposerText {
   fieldRef?: Ref<GrowingFieldHandle | null>;
 }
 
-/** The full-screen editor's own «أرسل»: it sends, then the editor closes. */
+/** The full-screen editor's own send button: it sends, then the editor closes. */
 export interface ComposerSend {
   onSend: () => void;
   disabled: boolean;
@@ -35,7 +35,7 @@ export interface ChatComposerProps {
   /** The round button at the tools row's end (send, or the microphone). */
   action: ReactNode;
   send: ComposerSend;
-  /** The full-screen editor's title («رد على …»). */
+  /** The full-screen editor's title (a reply to the chat's name). */
   fullTitle: string;
   /** At the head row's end, before the full-screen button (the reply window). */
   hint?: ReactNode;

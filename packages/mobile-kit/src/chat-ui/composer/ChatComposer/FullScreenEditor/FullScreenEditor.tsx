@@ -10,8 +10,8 @@ import type { FullScreenEditorProps } from '../ChatComposer.types';
 import { useFullScreenEditor } from './use-full-screen-editor';
 
 /**
- * «الكتابة بملء الشاشة»: the composer's text in the same field, larger and as tall as the screen;
- * «تصغير» brings it back to the box unchanged, «أرسل» sends it and closes.
+ * The full-screen editor: the composer's text in the same field, larger and as tall as the screen;
+ * minimising brings it back to the box unchanged, sending sends it and closes.
  */
 export function FullScreenEditor(props: FullScreenEditorProps) {
   const e = useFullScreenEditor();
