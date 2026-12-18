@@ -17,3 +17,5 @@ export {
   type SentText,
   type TextAnswer,
 } from './unconfirmed';
+export { windowLeft } from './window-left';
+export type { WindowLeft } from './window-left.types';
