@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Pressable, View, type TextStyle, type ViewStyle } from 'react-native';
-import { AppText, useInset, type, useTheme } from '@ab/mobile-kit';
+import { AppText, shape, space, useInset, type, useTheme } from '@ab/mobile-kit';
+import { ROW_DENSITY } from './chat-row.style';
 
 interface ChatRowProps {
   /** The avatar, centred on the row's height. */
@@ -21,12 +22,7 @@ interface ChatRowProps {
   onPress: () => void;
 }
 
-const line: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: 8 };
-
-const DENSITY: Readonly<Record<'roomy' | 'compact', ViewStyle>> = {
-  roomy: { minHeight: 76, gap: 12, paddingVertical: 12 },
-  compact: { minHeight: 56, gap: 10, paddingVertical: 6 },
-};
+const line: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space[2] };
 
 /** The pressable row's frame: its own fill and rule unless an inset group draws them. */
 function useRowStyle(compact: boolean): (state: { pressed: boolean }) => ViewStyle[] {
@@ -35,11 +31,15 @@ function useRowStyle(compact: boolean): (state: { pressed: boolean }) => ViewSty
   const row: ViewStyle = {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 16,
-    ...DENSITY[compact ? 'compact' : 'roomy'],
+    paddingHorizontal: space[4],
+    ...ROW_DENSITY[compact ? 'compact' : 'roomy'],
     ...(inset
       ? null
-      : { borderBottomWidth: 1, borderBottomColor: color.rule, backgroundColor: color.raised }),
+      : {
+          borderBottomWidth: shape.stroke.thin,
+          borderBottomColor: color.rule,
+          backgroundColor: color.raised,
+        }),
   };
   const down: ViewStyle = { backgroundColor: color.sunk, opacity: 0.85 };
   return ({ pressed }) => (pressed ? [row, down] : [row]);
@@ -85,7 +85,7 @@ export function ChatRow(p: ChatRowProps) {
           {p.time}
         </View>
         <View style={line}>
-          <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+          <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: space[1] }}>
             {p.preview}
           </View>
           {p.badge}

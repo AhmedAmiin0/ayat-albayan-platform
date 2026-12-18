@@ -1,5 +1,15 @@
 import { View } from 'react-native';
-import { AppText, Button, CloseIcon, IconButton, space, t, type, useTheme } from '@ab/mobile-kit';
+import {
+  AppText,
+  Button,
+  CloseIcon,
+  IconButton,
+  shape,
+  space,
+  t,
+  type,
+  useTheme,
+} from '@ab/mobile-kit';
 import { useSelectBar } from './use-select-bar';
 
 /** Over the chat while messages are picked: how many, copy and forward. */
@@ -9,7 +19,12 @@ export function SelectBar() {
   return (
     <View
       testID="select-bar"
-      style={{ flexDirection: 'row', alignItems: 'center', gap: space[1], minHeight: 52 }}
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: space[1],
+        minHeight: shape.row.bar,
+      }}
     >
       <IconButton label={t.crm.inbox.select.clear} onPress={bar.cancel}>
         <CloseIcon color={color.ink} />
