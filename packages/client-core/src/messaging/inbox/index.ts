@@ -68,6 +68,7 @@ export {
   type ChatListThread,
   createInboxDensity,
   INBOX_DENSITY_KEY,
+  useInboxCompact,
   type InboxDensity,
   type InboxDensityStore,
 } from './chat-lists';
