@@ -5131,6 +5131,9 @@
       "meetingLinkAuto": "This is the default for teachers whose lesson attendance is set to «Follow the academy setting»; it can be changed per teacher from the teacher's page. When on, the platform's online classroom links replace the teacher's fixed link: the guardian gets a personal join link with the reminder before the lesson, not with the booking confirmation, and the teacher gets the lesson's classroom page. Without the classroom server configured no link is sent; until Meta approves the «Online classroom link» template, the guardian's reminder carries no link.",
       "meetingsInApp": "When on, online lessons and internal meetings open inside the mobile app with audio and video. When off, they open in the browser as before. Needs app version 0.4.0 or later; older versions always open the browser. Nothing changes on the website.",
       "classroomMushafEnabled": "When on, the teacher can share a Quran page in the platform lesson room and mark the words the student got wrong, which then reach the lesson report. When off, the «Share the Quran page» button is hidden in every app. Google Meet lessons never show it.",
+      "classroomBooksEnabled": "When on, the teacher opens lesson books (such as Nour Al-Bayan) in the platform lesson room and marks the page; the marks reach the lesson report. When off, books are hidden in every app.",
+      "booksMaxMb": "The largest PDF uploaded to the lesson library, in megabytes (15 at most).",
+      "booksMaxPages": "The most pages a lesson library book may have; a longer file is refused.",
       "classroomVideoEnabled": "When on, the teacher can play a video by link (YouTube or a direct video link) that everyone in the lesson watches at the same second, and stop it at any time. A student plays one only with the teacher's permission. When off, «Video by link» is hidden in every app.",
       "fxFreshHours": "After this, a new rate is fetched from the provider.",
       "uploadMaxMb": "For receipts, booking invoices and files sent from the chat, up to 10 MB.",
@@ -5176,6 +5179,9 @@
     "meetingLinkAuto": "Default: lessons in the academy platform",
     "meetingsInApp": "Lessons and meetings inside the mobile app",
     "classroomMushafEnabled": "Share the Quran page in lessons",
+    "classroomBooksEnabled": "Lesson books in the lesson room",
+    "booksMaxMb": "Largest book PDF (MB)",
+    "booksMaxPages": "Most pages in a book",
     "classroomVideoEnabled": "Watch a video together in lessons",
     "fxFreshHours": "Reuse a stored exchange rate for (hours)",
     "uploadMaxMb": "Maximum upload size (MB)",
@@ -6823,6 +6829,154 @@
     "editOnValues": "Edit it in «Values»",
     "arabicOnValues": "The Arabic text of this description is edited in «Values»."
   },
+  "bookApi": {
+    "failure": {
+      "locked": "The file is protected or damaged",
+      "tooManyPages": "The file has more pages than the settings allow",
+      "mismatch": "The stored file does not match the uploaded one; upload it again",
+      "missing": "The file did not reach the server; upload it again",
+      "unreadable": "The file could not be read; retry, and if it fails again upload a smaller copy",
+      "notPdf": "The uploaded file is not a PDF",
+      "tooLarge": "The file is larger than the settings allow"
+    }
+  },
+  "bookRoom": {
+    "chip": {
+      "none": "Books",
+      "label": "Choose what the lesson shows: {title}"
+    },
+    "button": {
+      "start": "Books",
+      "on": "Book shown"
+    },
+    "sheet": {
+      "title": "Books",
+      "quran": "The Holy Quran",
+      "quranNote": "The shared mushaf page",
+      "stop": "Stop showing",
+      "search": "Search for a book",
+      "loading": "Loading books…",
+      "failed": "Could not load the books. Check the connection and try again.",
+      "retry": "Try again",
+      "empty": "No books are available to you yet.",
+      "noMatch": "No book by that name.",
+      "pages": {
+        "one": "1 page",
+        "two": "2 pages",
+        "few": "{n} pages",
+        "other": "{n} pages"
+      },
+      "shown": "Shown now"
+    },
+    "upload": {
+      "pick": "Upload a PDF",
+      "busy": "Uploading the file…",
+      "processing": "The book is being prepared and appears in the list when ready.",
+      "too_large": "The file is over the limit ({mb} MB).",
+      "not_pdf": "This file is not a PDF.",
+      "failed": "Could not upload the file. Try again."
+    },
+    "stage": "Shared book page",
+    "where": "Page {page} of {count}",
+    "prev": "Previous page",
+    "next": "Next page",
+    "loading": "Loading the page…",
+    "failed": "Could not load the page. Check the connection and try again.",
+    "retry": "Try again",
+    "page": "Book page {page}",
+    "canvas": "Book page: tap a spot to mark it, or move the cursor with the arrow keys and press Enter",
+    "follow": "Following the teacher's page",
+    "hint": "Pick a kind of mark, then tap its spot on the page; the eraser removes the nearest mark.",
+    "studentHint": "Your teacher lets you point and mark on the page.",
+    "perm": "The student may point and mark",
+    "watch": "You see the page and its marks as they are made; they reach the lesson report after it ends.",
+    "note": {
+      "label": "Note on the mark",
+      "save": "Save the note",
+      "hint": "One line, 80 characters at most."
+    },
+    "marks": {
+      "title": "Book marks in this lesson ({count})",
+      "row": "Page {page}: {kind}"
+    }
+  },
+  "bookReport": {
+    "title": "Notes on book pages",
+    "hint": "Marked on the book's pages in the lesson. Remove any you do not want to send in this report.",
+    "page": "{book}, page {page}",
+    "line": "{page}: {details}",
+    "mistake": "mistakes {n}",
+    "tajweed": "tajweed {n}",
+    "note": "note: {text}",
+    "separator": ", ",
+    "noteSeparator": "; ",
+    "remove": "Remove «{line}» from the report"
+  },
+  "bookLibrary": {
+    "nav": "Lesson library",
+    "title": "Lesson library",
+    "subtitle": "PDF books a teacher opens in the live lesson. Nothing is deleted; switch a book off to hide it from teachers.",
+    "upload": "Upload a book",
+    "empty": "No books yet",
+    "emptyHint": "Upload a PDF so teachers can open it in the lesson.",
+    "listLabel": "Library books",
+    "pages": {
+      "one": "1 page",
+      "two": "2 pages",
+      "few": "{n} pages",
+      "other": "{n} pages"
+    },
+    "noPages": "Pages not counted yet",
+    "status": {
+      "processing": "Processing",
+      "ready": "Ready",
+      "failed": "Failed"
+    },
+    "audience": {
+      "all_teachers": "All teachers",
+      "chosen": "Chosen teachers",
+      "owner": "One teacher's own"
+    },
+    "switch": {
+      "label": "Show “{title}” to teachers",
+      "on": "On",
+      "off": "Off"
+    },
+    "actions": {
+      "assign": "Choose teachers",
+      "rename": "Rename",
+      "retry": "Retry"
+    },
+    "uploadDialog": {
+      "title": "Upload a book",
+      "titleLabel": "Book title",
+      "pick": "Choose a PDF file",
+      "hint": "PDF only, up to {n} MB.",
+      "submit": "Upload",
+      "stage": {
+        "hashing": "Preparing the file…",
+        "uploading": "Uploading the file…",
+        "processing": "Uploaded. The pages are being prepared; the book shows “Ready” when done."
+      },
+      "problem": {
+        "type": "This is not a PDF. Choose a PDF file.",
+        "too_large": "The file is larger than {n} MB.",
+        "failed": "The upload failed. Try again."
+      }
+    },
+    "assignDialog": {
+      "title": "Who opens “{title}”?",
+      "all": "All teachers",
+      "chosen": "Chosen teachers",
+      "teachers": "Teachers",
+      "needTeacher": "Choose at least one teacher."
+    },
+    "renameDialog": {
+      "title": "Rename the book",
+      "label": "New title"
+    },
+    "saveFailed": "Saving failed. Try again."
+  },
   "permissions": {
     "areas": {
       "people": "Leads and hiring",
@@ -6876,6 +7030,8 @@
       "meetings.instant": "Create an instant meeting link",
       "meetings.invite_staff": "Invite the academy team to meetings",
       "meetings.invite_students": "Invite students to meetings",
+      "books.manage": "Manage the lesson library",
+      "books.upload_own": "Upload the teacher's own books",
       "reports.read": "View lesson reports",
       "reports.write": "Write and submit lesson reports",
       "reports.resend": "Regenerate a report PDF",
@@ -8607,6 +8763,7 @@
     "groupsNav": "Value groups",
     "ownedTab": "{name} ({count}), managed on another page",
     "groups": {
+      "roomTools": "Lesson room tools",
       "payouts": "Teacher payouts",
       "messages": "Messages",
       "retention": "Logs and retention",
@@ -8830,6 +8987,7 @@
     "integrationsHint": "Numbers, credentials and templates are edited on the website only.",
     "groupsLabel": "Value groups",
     "groups": {
+      "room_tools": "Lesson room tools",
       "payouts": "Teacher payouts",
       "messages": "Messages",
       "retention": "Logs and retention",

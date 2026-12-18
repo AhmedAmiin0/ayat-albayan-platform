@@ -1,21 +1,21 @@
 import {
   VIDEO_MESSAGE_MAX_BYTES,
   VIDEO_OPEN_MAX_BYTES,
+  VIDEO_TOPIC,
   videoMessage,
-  type VideoMessage,
 } from '@ab/shared/video';
-import { topicCodec } from '../../room-topic';
+import { channelCodec } from '../../mushaf/room';
 
-const CARRIES_LINK: ReadonlySet<VideoMessage['t']> = new Set<VideoMessage['t']>(['open', 'sync']);
-
-const codec = topicCodec<VideoMessage>({
+export const VIDEO_CODEC = channelCodec({
+  topic: VIDEO_TOPIC,
   schema: videoMessage,
-  limitOf: (msg) => (CARRIES_LINK.has(msg.t) ? VIDEO_OPEN_MAX_BYTES : VIDEO_MESSAGE_MAX_BYTES),
-  max: VIDEO_OPEN_MAX_BYTES,
+  max: VIDEO_MESSAGE_MAX_BYTES,
+  syncMax: VIDEO_OPEN_MAX_BYTES,
+  large: ['open', 'sync'],
 });
 
 /** A message as bytes, or null when it is over its budget (nothing over it is ever sent). */
-export const encodeVideo = codec.encode;
+export const encodeVideo = VIDEO_CODEC.encode;
 
 /** Bytes from the channel → a message, or null for anything malformed or oversized. */
-export const decodeVideo = codec.decode;
+export const decodeVideo = VIDEO_CODEC.decode;

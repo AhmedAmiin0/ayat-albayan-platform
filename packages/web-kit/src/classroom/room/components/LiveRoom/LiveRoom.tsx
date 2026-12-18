@@ -35,11 +35,10 @@ export function LiveRoom({ room, join, kit = STAFF_KIT }: Props) {
   const { snap } = room;
   const tools = useRoomTools(room, join, kit);
   const ui = useRoomUi(kit.features, room.leave);
-  const { board, share, mushaf, video } = tools;
+  const { board, share } = tools;
   const view = { spotlight: kit.features.spotlightTeacher, focused: ui.focused };
   const layout = roomLayout(snap.tiles, tools.staged, view);
   const tab = ui.panel === null ? null : PANEL_TAB[ui.panel];
-  const people = snap.tiles.filter((x) => x.kind === 'camera').length;
   const waiting = kit.features.waitStage && isAlone(snap.tiles);
   return (
     <main className="flex h-dvh flex-col gap-2 overflow-hidden bg-page px-3 pt-3 sm:gap-3 sm:px-4 sm:pt-4">
@@ -50,7 +49,7 @@ export function LiveRoom({ room, join, kit = STAFF_KIT }: Props) {
             layout={layout}
             tiles={snap.tiles}
             slots={{ ...tools.slots, enlarge: ui.enlarge }}
-            board={<SharedStage {...{ room, board, mushaf, video }} requests={share} />}
+            board={<SharedStage room={room} tools={tools} />}
             waiting={{ on: waiting, note: kit.context?.waiting }}
             wideStrip={kit.features.wideStrip}
           />
@@ -61,13 +60,15 @@ export function LiveRoom({ room, join, kit = STAFF_KIT }: Props) {
             onTab={ui.open}
             onClose={ui.close}
             chat={kit.chat}
-            count={people}
+            count={snap.tiles.filter((x) => x.kind === 'camera').length}
             people={<PeopleList tiles={snap.tiles} variant={kit.variant} />}
           />
         )}
       </div>
       <ControlBar
-        {...{ room, board, mushaf, video, share }}
+        {...{ room, board, share }}
+        stage={tools}
+        video={tools.video}
         role={join.role}
         onPeople={ui.people}
         onRecordings={tools.recordingsFor === null ? undefined : () => ui.open('recordings')}

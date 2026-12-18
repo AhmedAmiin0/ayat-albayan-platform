@@ -7,6 +7,7 @@ import { AbsentCard } from '@/features/reporting/reports/entry-v2/AbsentCard';
 import { AfterLesson } from '@/features/reporting/reports/entry-v2/after/AfterLesson';
 import { ArabicSection } from '@/features/reporting/reports/entry-v2/programs/ArabicSection';
 import { IslamicSection } from '@/features/reporting/reports/entry-v2/programs/IslamicSection';
+import { PageMarksCard } from '@/features/reporting/reports/entry-v2/PageMarksCard';
 import { QuranSection } from '@/features/reporting/reports/entry-v2/quran/QuranSection';
 import { useReportEntryV2 } from '@/features/reporting/reports/entry-v2/use-report-entry-v2';
 import { V2Footer } from '@/features/reporting/reports/entry-v2/V2Footer';
@@ -50,6 +51,7 @@ export function ReportEntryV2({ form, entry, titled, tz, opened }: ReportEntryV2
             {values.program === 'quran' && <QuranSection s={s} memory={entry.memory} />}
             {values.program === 'arabic' && <ArabicSection s={s} />}
             {values.program === 'islamic_studies' && <IslamicSection s={s} />}
+            <PageMarksCard s={s} />
             <AfterLesson s={s} />
           </>
         )}

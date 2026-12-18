@@ -39,6 +39,7 @@ const SECTION_LABEL: Partial<Record<ValuesGroupId, string>> = {
 
 const g = t.settingsValues.groups;
 const NEW_LABEL: Partial<Record<ValuesGroupId, string>> = {
+  room_tools: g.roomTools,
   payouts: g.payouts,
   messages: g.messages,
   retention: g.retention,

@@ -6,7 +6,9 @@
     ".": "./src/index.ts",
     "./mushaf": "./src/teaching/lesson-room/mushaf/index.ts",
     "./mushaf/testing": "./src/teaching/lesson-room/mushaf/testing/index.ts",
-    "./video": "./src/teaching/lesson-room/video/index.ts"
+    "./video": "./src/teaching/lesson-room/video/index.ts",
+    "./books": "./src/teaching/lesson-room/books/index.ts",
+    "./books/testing": "./src/teaching/lesson-room/books/testing/index.ts"
   },
   "scripts": {
     "build": "tsgo --noEmit",

@@ -53,6 +53,14 @@ export const NOT_MOVED: readonly { at: string; why: string }[] = [
     at: 'wa-media pdf/{message_id}/{page}.jpg',
     why: 'derived page previews (no column): rendered again into the active store on demand',
   },
+  {
+    at: 'lesson_books.source_path',
+    why: "a book version's PDF, read only by its render; its marker keeps it readable where it is",
+  },
+  {
+    at: 'lesson_books.files_path',
+    why: "a book version's folder of pages (many objects, no row each): read where it was written",
+  },
 ];
 
 /** The table names --table accepts. */

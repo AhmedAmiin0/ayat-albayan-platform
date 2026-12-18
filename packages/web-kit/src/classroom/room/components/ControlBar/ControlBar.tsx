@@ -9,8 +9,10 @@ import { RequestButton } from '@ab/web-kit/classroom/share/RequestButton';
 import { ShareButton } from '@ab/web-kit/classroom/share/ShareButton';
 import type { ShareRequests } from '@ab/web-kit/classroom/share/use-share-requests';
 import type { RoomController } from '@ab/web-kit/classroom/room/livekit/use-room';
-import { MushafShareButton } from '@ab/web-kit/classroom/room/mushaf/room/MushafShareButton';
-import type { RoomMushaf } from '@ab/web-kit/classroom/room/mushaf/room/room-mushaf.types';
+import {
+  StageShareButton,
+  type StageShareButtonProps,
+} from '@ab/web-kit/classroom/room/books/room/StageShareButton';
 import type { RoomVideo } from '@ab/web-kit/classroom/room/video/room-video.types';
 import { VideoShareButton } from '@ab/web-kit/classroom/room/video/VideoShareButton';
 
@@ -24,8 +26,8 @@ export interface ChatControl {
 interface Props {
   room: RoomController;
   board: BoardController;
-  /** The shared mushaf page: its share button for a leader. */
-  mushaf?: RoomMushaf | undefined;
+  /** The shared pages: the mushaf's share button, or with books on the books button. */
+  stage?: StageShareButtonProps | undefined;
   /** The watch-together video: «Video by link» for whoever may open one. */
   video?: RoomVideo | undefined;
   role: JoinRole;
@@ -118,7 +120,7 @@ export function ControlBar(props: Props) {
     >
       <MediaButtons room={room} round={round} />
       <BoardButtons {...props} />
-      {props.mushaf && <MushafShareButton room={props.mushaf} />}
+      {props.stage && <StageShareButton mushaf={props.stage.mushaf} books={props.stage.books} />}
       {props.video && <VideoShareButton room={props.video} />}
       {chat && <ChatButton unread={chat.unread} on={chat.on} round={round} onClick={chat.open} />}
       <RoomButton

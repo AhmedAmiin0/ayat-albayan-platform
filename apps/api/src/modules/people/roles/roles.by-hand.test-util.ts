@@ -4,9 +4,11 @@ import type { Permission } from '@ab/catalog';
 const PEOPLE_EDIT: Permission[] = ['people.edit', 'students.attach_guardian', 'people.switch_role'];
 /** Admin only, no migration (allGrantable). */
 const REFUND: Permission[] = ['subscriptions.refund'];
+/** Admin only (allGrantable), seeded to no role (docs/74). */
+const BOOKS: Permission[] = ['books.upload_own'];
 
 export const GRANTED_BY_HAND: Record<'admin' | 'teacher' | 'assistant' | 'sales', Permission[]> = {
-  admin: [...PEOPLE_EDIT, ...REFUND],
+  admin: [...PEOPLE_EDIT, ...REFUND, ...BOOKS],
   teacher: [],
   assistant: [],
   sales: PEOPLE_EDIT,
