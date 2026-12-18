@@ -34,3 +34,10 @@ test('filled fields appear in form order, trimmed', () => {
   expect(facts[1]?.value).toBe('مبتدئ');
   expect(facts.at(-1)?.value).toBe('أ. منى');
 });
+
+test('a classroom teacher ends the facts with the per-lesson platform link', () => {
+  const classroom = { label: t.students.meetingLink, value: t.students.classroomLink };
+  expect(profileFacts({ ...base, platform_classroom: true }).at(-1)).toEqual(classroom);
+  const labels = profileFacts({ ...base, platform_classroom: false }).map((f) => f.label);
+  expect(labels).not.toContain(t.students.meetingLink);
+});

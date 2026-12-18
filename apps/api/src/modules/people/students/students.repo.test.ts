@@ -66,23 +66,26 @@ describe('students queries (R-STU-01, R-NFR-08)', () => {
 
   it('profile: 404 when missing', async () => {
     const { db } = fakeDb({ students: [{ data: null }] });
-    await expect(getStudentProfile(db, 'nope')).rejects.toBeInstanceOf(NotFoundException);
+    await expect(getStudentProfile(db, 'nope', false)).rejects.toBeInstanceOf(NotFoundException);
   });
 
   it('profile: adds the effective meeting link and siblings (R-STU-05)', async () => {
     const guardian = { ...family, students: [siblingRef('s1'), siblingRef('s2')] };
-    const teacher = { id: 't1', display_name_ar: 'أبرار', display_name_en: null, meeting_link: 'https://meet.google.com/x' };
-    const { db } = fakeDb({ students: [{ data: { ...studentRow('s1'), guardian, teacher } }] });
-    const p = await getStudentProfile(db, 's1');
-    expect(p.meeting_link).toBe('https://meet.google.com/x');
+    const link = 'https://meet.google.com/x';
+    const teacher = { id: 't1', display_name_ar: 'أبرار', display_name_en: null, meeting_link: link };
+    const row = { ...studentRow('s1'), guardian, teacher: { ...teacher, meeting_mode: null } };
+    const { db, argsOf } = fakeDb({ students: [{ data: row }] });
+    const p = await getStudentProfile(db, 's1', false);
+    expect(p.meeting_link).toBe(link);
     expect(p.siblings.map((s) => s.id)).toEqual(['s2']);
+    expect(String(argsOf('students', 'select')?.[0])).toContain('meeting_link, meeting_mode)');
   });
 
   it('profile: the family numbers ride on the guardian (main and second, for the admin page)', async () => {
     const phones = [{ phone_e164: '+966501234567', is_primary: true }, { phone_e164: '+966552220000', is_primary: false }];
     const guardian = { ...family, students: [siblingRef('s1')], phones };
     const { db, argsOf } = fakeDb({ students: [{ data: { ...studentRow('s1'), guardian, teacher: null } }] });
-    expect((await getStudentProfile(db, 's1')).guardian.phones).toEqual(phones);
+    expect((await getStudentProfile(db, 's1', false)).guardian.phones).toEqual(phones);
     expect(String(argsOf('students', 'select')?.[0])).toContain('phones:guardian_phones(phone_e164, is_primary)');
     // A student's own number is not one of the family's numbers.
     expect(argsOf('students', 'is')).toEqual(['guardian.phones.student_id', null]);

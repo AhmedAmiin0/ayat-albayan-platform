@@ -26,7 +26,7 @@ import type { Page } from '@ab/core';
 
 // One literal each: supabase-js infers the row type from the select string.
 const LIST_COLUMNS = `id, code, name, status, program, tz, created_at, package_remaining, has_weekly, guardian:guardians!inner(name, phone_e164), teacher:teachers(display_name_ar)`;
-const PROFILE_COLUMNS = `*, guardian:guardians!inner(id, name, phone_e164, students(id, code, name, status), phones:guardian_phones(phone_e164, is_primary)), teacher:teachers(id, display_name_ar, display_name_en, meeting_link)`;
+const PROFILE_COLUMNS = `*, guardian:guardians!inner(id, name, phone_e164, students(id, code, name, status), phones:guardian_phones(phone_e164, is_primary)), teacher:teachers(id, display_name_ar, display_name_en, meeting_link, meeting_mode)`;
 
 type StudentListQuery = PeopleListQuery &
   StudentListFilters &
@@ -111,8 +111,12 @@ export async function countStudentsByStatus(db: Db, f: StudentListFilters): Prom
   return Object.fromEntries(counts) as StatusCounts;
 }
 
-/** Profile with guardian (+ siblings) and teacher (R-STU-04, R-STU-05). */
-export async function getStudentProfile(db: Db, id: string): Promise<StudentProfileView> {
+/** Profile, family, siblings, teacher (R-STU-04/05); academyAuto: settings.meeting_link_auto. */
+export async function getStudentProfile(
+  db: Db,
+  id: string,
+  academyAuto: boolean,
+): Promise<StudentProfileView> {
   const data = maybe(
     await db
       .from('students')
@@ -124,7 +128,7 @@ export async function getStudentProfile(db: Db, id: string): Promise<StudentProf
     peopleErrors(),
   );
   if (!data) throw new NotFoundException();
-  return toProfile(data);
+  return toProfile(data, academyAuto);
 }
 
 /** Active teachers for the profile's teacher picker. ponytail: move to teachers module later. */
