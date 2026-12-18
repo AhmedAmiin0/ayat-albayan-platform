@@ -1,15 +1,10 @@
-import type { JoinRole } from '@ab/schedule';
+import { isFamilySide, type JoinRole } from '@ab/schedule';
 import type { VideoMessageType } from '@ab/shared/video';
 import { isLeader } from '../../mushaf/model';
 import type { VideoInput, VideoState } from './video.types';
 
 type Role = JoinRole | null;
 type Rule = (input: Omit<VideoInput, 'now'>, state: VideoState) => boolean;
-
-/** A guest (a lesson link) and a guardian (a family-app login) sit on the student's side. */
-const FAMILY: ReadonlySet<Role> = new Set<Role>(['guest', 'guardian']);
-
-export const isFamilySide = (role: Role): boolean => FAMILY.has(role);
 
 const allowedStudent = (role: Role, state: VideoState): boolean =>
   isFamilySide(role) && state.studentPerm;

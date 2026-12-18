@@ -62,6 +62,7 @@ export function RoomRoute() {
       backSource={backSource}
       fetchJoin={fetchJoin}
       mushaf={mushaf.options}
+      books={mushaf.books}
       video={mushaf.video}
       share={mushaf.share}
       onJoinedAs={mushaf.onJoinedAs}

@@ -1,7 +1,8 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
+import { MARKED_LINE, lessonBookPages } from '@ab/web-kit/testing';
 import { LessonDisclosure } from './LessonDisclosure';
 import { mockCall } from '@ab/testing/mock-call';
 
@@ -41,6 +42,9 @@ const byReportCalls = () =>
     .map(([p]) => p)
     .filter((p) => p.includes('by-report'));
 
+const BOOK_PAGES = '/lessons/l-9/book-pages';
+beforeEach(() => mockApi.answer('GET', BOOK_PAGES, lessonBookPages([])));
+
 afterEach(() => {
   mockApi.reset('read');
   window.location.hash = '';
@@ -57,6 +61,18 @@ describe('LessonDisclosure: the report and recording inside the lesson row (docs
     fireEvent.click(summary);
     expect(await screen.findByText('report r-9')).toBeTruthy();
     expect(screen.queryByText('recording l-9')).toBeNull();
+  });
+
+  it('opened: the lesson’s marked book pages under the report, read only then', async () => {
+    mockApi.answer('GET', BOOK_PAGES, lessonBookPages());
+    mockApi.onRead(() => []);
+    show(ROW);
+    const summary = await screen.findByText(t.reports.view);
+    expect(mockApi.reads().map((r) => r.path)).not.toContain(BOOK_PAGES);
+    fireEvent.click(summary);
+    expect(await screen.findByRole('heading', { name: t.bookPages.tab })).toBeTruthy();
+    expect(await screen.findByText(MARKED_LINE)).toBeTruthy();
+    expect(screen.getByText('report r-9')).toBeTruthy();
   });
 
   it('a recording only: «تسجيل الحلقة», and it opens the recording', async () => {

@@ -32,9 +32,10 @@ export class TeacherLessonController {
   @Route(routes.confirm)
   @HttpCode(200)
   async confirm(
-    @RouteInput() { params }: In<'confirm'>,
+    @RouteInput() { params, body }: In<'confirm'>,
     @CurrentUser() user: AuthUser,
   ): Promise<LessonView> {
-    return this.views.one(await this.lessons.confirm(params.id, user), user.role);
+    const lessonId = await this.lessons.confirm(params.id, user, body.expectedStartsAt);
+    return this.views.one(lessonId, user.role);
   }
 }

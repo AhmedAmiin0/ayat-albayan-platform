@@ -33,6 +33,7 @@ export function FamilyRoom({ link }: FamilyRoomProps) {
       onBrowser={room.onBrowser}
       backSource={room.backSource}
       mushaf={room.mushaf}
+      books={room.books}
       video={room.video}
       share={room.share}
     />

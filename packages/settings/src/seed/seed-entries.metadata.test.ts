@@ -11,6 +11,7 @@ const keysWhere = (pick: (e: (typeof SEED_ENTRIES)[number]) => boolean): string[
 const CONFIG_GROUPS: Record<string, string[]> = {
   schedule: ['booking_horizon_weeks', 'late_cancel_hours', 'makeup_window_days', 'teachers_always_available',
     'lesson_confirmation_required', 'lesson_outcome_grace_minutes'],
+  attend: ['lesson_attend_ring_enabled', 'lesson_ring_first_min', 'lesson_ring_second_min'],
   classroom: ['join_opens_before_min', 'join_closes_after_min', 'default_meeting_title', 'meeting_max_minutes',
     'meeting_link_auto', 'meetings_in_app', 'classroom_mushaf_enabled', 'classroom_books_enabled',
     'classroom_video_enabled'],
@@ -44,9 +45,9 @@ describe('registry metadata (docs/26 §1, §2b; owner defaults 2026-10-23)', () 
     expect(missing).toEqual([]);
   });
 
-  it('the 66 CONFIG keys (28 + chat_reopen_template + whatsapp_calls_enabled + calls_permission_template + renewal_commission_percent, docs/28, + renewal_commission_enabled, + the 3 family login keys, docs/30, + crm_media_host, crm_media_copy_all, + report_form_v2, + meetings_in_app, docs/35, + meeting_max_minutes, + presence_enabled, docs/33, + sales_require_assignee, docs/16 row 39, + lesson_confirmation_required, lesson_outcome_grace_minutes, + short_link_base, + refund_attended_rate_percent, + report_teacher_edit_minutes, docs/46, + the 3 teacher page switches, + the 3 family app keys, docs/50, + the 3 managed short link keys, docs/19, + maintenance_mode, + classroom_mushaf_enabled, docs/73, + the 2 app minimum builds, + the 3 lesson book keys, docs/74) sit in their «القيم» group, scope config', () => {
+  it('the 69 CONFIG keys (28 + chat_reopen_template + whatsapp_calls_enabled + calls_permission_template + renewal_commission_percent, docs/28, + renewal_commission_enabled, + the 3 family login keys, docs/30, + crm_media_host, crm_media_copy_all, + report_form_v2, + meetings_in_app, docs/35, + meeting_max_minutes, + presence_enabled, docs/33, + sales_require_assignee, docs/16 row 39, + lesson_confirmation_required, lesson_outcome_grace_minutes, + short_link_base, + refund_attended_rate_percent, + report_teacher_edit_minutes, docs/46, + the 3 teacher page switches, + the 3 family app keys, docs/50, + the 3 managed short link keys, docs/19, + maintenance_mode, + classroom_mushaf_enabled, docs/73, + the 2 app minimum builds, + the 3 lesson book keys, docs/74, + the 3 attendance ring keys, docs/76) sit in their «القيم» group, scope config', () => {
     const config = Object.values(CONFIG_GROUPS).flat();
-    expect(config).toHaveLength(66);
+    expect(config).toHaveLength(69);
     for (const [group, keys] of Object.entries(CONFIG_GROUPS))
       expect([group, keysWhere((e) => e.group === group && e.scope === 'config')]).toEqual([group, [...keys].sort()]);
     expect(keysWhere((e) => e.scope === 'config')).toEqual([...config].sort());
@@ -78,7 +79,7 @@ describe('registry metadata (docs/26 §1, §2b; owner defaults 2026-10-23)', () 
 
   it('confirmations are exactly the owner defaults', () => {
     expect(keysWhere((e) => e.confirm === 'typed')).toEqual(['activity_retention_days', 'recording_retention_days']);
-    expect(keysWhere((e) => e.confirm === 'simple')).toEqual(['app_min_build_family', 'app_min_build_staff', 'classroom_books_enabled', 'classroom_mushaf_enabled', 'classroom_phone_share_enabled', 'classroom_video_enabled', 'crm_media_copy_all', 'family_chat_enabled', 'family_login_enabled', 'maintenance_mode', 'meeting_link_auto', 'report_form_v2', 'sales_auto_assign', 'sales_require_assignee', 'teachers_always_available', 'whatsapp_calls_enabled']);
+    expect(keysWhere((e) => e.confirm === 'simple')).toEqual(['app_min_build_family', 'app_min_build_staff', 'classroom_books_enabled', 'classroom_mushaf_enabled', 'classroom_phone_share_enabled', 'classroom_video_enabled', 'crm_media_copy_all', 'family_chat_enabled', 'family_login_enabled', 'lesson_attend_ring_enabled', 'maintenance_mode', 'meeting_link_auto', 'report_form_v2', 'sales_auto_assign', 'sales_require_assignee', 'teachers_always_available', 'whatsapp_calls_enabled']);
   });
 
   it('reachesFamilies marks what families see or receive, and only that', () => {

@@ -54,7 +54,7 @@ describe('book marks save (docs/74 «Report»)', () => {
   });
 
   it('shows «saved» only while the rings and student are still what was saved', () => {
-    const now = { studentId: STUDENT_ID, rings: [ring(MARK_ID)] };
+    const now = { studentId: STUDENT_ID, rings: [ring(MARK_ID)], bands: [] };
     expect(bookSaveStatus('success', { last: now, now })).toBe('success');
     const changed = { ...now, rings: [ring(MARK_ID, 'مد')] };
     expect(bookSaveStatus('success', { last: now, now: changed })).toBe('idle');

@@ -24,6 +24,11 @@ describe('page marks mapper', () => {
     expect(toPageMarksList([stored({ note: null })]).marks[0]?.note).toBeNull();
   });
 
+  it('lists a highlighter band like a ring, so the report counts it (docs/78)', () => {
+    const band = toPageMarksList([stored({ kind: 'highlight', note: null })]).marks[0];
+    expect(band?.kind).toBe('highlight');
+  });
+
   it('refuses a stored kind the contract does not know, or a mark without its book', () => {
     expect(() => toPageMarksList([stored({ kind: 'shade' })])).toThrow();
     expect(() => toPageMarksList([stored({ lesson_books: null })])).toThrow();

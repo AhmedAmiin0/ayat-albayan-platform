@@ -1,0 +1,1 @@
+export { BookPermSwitch } from './BookPermSwitch';

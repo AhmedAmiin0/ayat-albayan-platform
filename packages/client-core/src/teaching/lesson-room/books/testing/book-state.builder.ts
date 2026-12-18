@@ -1,4 +1,4 @@
-import type { MarkKind } from '@ab/shared';
+import type { BandColor, MarkKind } from '@ab/shared';
 import { initialBookState } from '../model/book-state';
 import type { BookSender, BookState } from '../model/book.types';
 
@@ -21,6 +21,16 @@ interface MarkAt {
   k?: MarkKind;
 }
 
+interface BandAt {
+  id: string;
+  p: number;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  c?: BandColor;
+}
+
 /** A book state for tests: `aBookState().opened(3).marked({ id, p: 3, x, y }).build()`. */
 export function aBookState(base: BookState = initialBookState()) {
   const next = (patch: Partial<BookState>) => aBookState({ ...base, ...patch });
@@ -30,6 +40,8 @@ export function aBookState(base: BookState = initialBookState()) {
     studentsAllowed: () => next({ studentPerm: true }),
     marked: ({ id, p, x, y, k = 'mistake' }: MarkAt) =>
       next({ marks: { ...base.marks, [id]: { b: book.id, v: book.version, p, x, y, k } } }),
+    banded: ({ id, c = 'yellow', ...at }: BandAt) =>
+      next({ bands: { ...base.bands, [id]: { b: book.id, v: book.version, ...at, c } } }),
     noted: (id: string, text: string) => next({ notes: { ...base.notes, [id]: text } }),
     pointed: (who: string, at: { p: number; x: number; y: number; lead?: boolean }) =>
       next({ pointers: { ...base.pointers, [who]: { lead: false, ...at } } }),

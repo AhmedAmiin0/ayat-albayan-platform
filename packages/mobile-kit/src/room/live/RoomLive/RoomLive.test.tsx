@@ -1,3 +1,4 @@
+import { createBookStore } from '@ab/client-core/books';
 import { createMushafStore } from '@ab/client-core/mushaf';
 import { render, screen } from '@testing-library/react-native';
 import { Text } from 'react-native';
@@ -47,6 +48,15 @@ function draw(snap: Partial<RoomSnapshot>, mutedByStaff = false, share = QUIET) 
         students: [],
         files: fakeFiles(),
         font: fakeFont(),
+      }}
+      books={{
+        store: createBookStore(LEAD),
+        open: false,
+        canShare: false,
+        access: null,
+        onSaveMarks: null,
+        students: [],
+        sheet: { shown: false, show: jest.fn(), hide: jest.fn() },
       }}
       sheet={<Text>sheet</Text>}
       screen={share}

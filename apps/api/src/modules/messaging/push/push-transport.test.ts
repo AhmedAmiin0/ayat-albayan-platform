@@ -50,7 +50,7 @@ describe('PushModule Expo transport (R-MOB-01 push sending)', () => {
     vi.stubEnv('EXPO_API_BASE', 'https://exp.host');
     const { fetchMock, bodies } = stubFetch();
     const tokens = Array.from({ length: 150 }, (_, i) => `ExponentPushToken[d${i}]`);
-    const tickets = await (await transport())(expoMessages(tokens, { title: 't', body: 'b' }, { kind: 'new_lead' }));
+    const tickets = await (await transport())(expoMessages({ tokens, text: { title: 't', body: 'b' }, data: { kind: 'new_lead' } }));
     expect(bodies.map((b) => b.length)).toEqual([100, 50]);
     expect(fetchMock.mock.calls[0]?.[0]).toBe('https://exp.host/--/api/v2/push/send');
     expect(fetchMock.mock.calls[0]?.[1].headers).toMatchObject({
@@ -65,7 +65,7 @@ describe('PushModule Expo transport (R-MOB-01 push sending)', () => {
   it('EXPO_API_BASE unset (local, e2e): nothing leaves the server, every message gets an error ticket', async () => {
     vi.stubEnv('EXPO_API_BASE', '');
     const { fetchMock } = stubFetch();
-    const tickets = await (await transport())(expoMessages(['ExponentPushToken[a]'], { title: 't', body: 'b' }, {}));
+    const tickets = await (await transport())(expoMessages({ tokens: ['ExponentPushToken[a]'], text: { title: 't', body: 'b' }, data: {} }));
     expect(fetchMock).not.toHaveBeenCalled();
     expect(tickets).toEqual([{ status: 'error', message: 'push off: EXPO_API_BASE is not set' }]);
   });
@@ -74,7 +74,7 @@ describe('PushModule Expo transport (R-MOB-01 push sending)', () => {
     vi.stubEnv('EXPO_API_BASE', 'https://exp.host');
     vi.stubGlobal('fetch', vi.fn(async () => new Response('down', { status: 502 })));
     const send = await transport();
-    await expect(send(expoMessages(['ExponentPushToken[a]'], { title: 't', body: 'b' }, {}))).rejects.toThrow(
+    await expect(send(expoMessages({ tokens: ['ExponentPushToken[a]'], text: { title: 't', body: 'b' }, data: {} }))).rejects.toThrow(
       'expo push HTTP 502',
     );
   });

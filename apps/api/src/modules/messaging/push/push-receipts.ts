@@ -4,7 +4,7 @@
 
 import { z } from 'zod';
 
-/** A receipt Expo sent in a shape we do not know: an error naming no token (nothing is pruned). */
+/** A receipt Expo sent in a shape we do not know: an error naming no token (nothing is marked). */
 const UNREADABLE = { status: 'error', message: 'unreadable receipt' } as const;
 
 /** One receipt of POST /--/api/v2/push/getReceipts (`data[ticketId]`). */
@@ -48,7 +48,7 @@ interface ReceiptOutcome {
   pending: string[];
   /** The ticket → token map of the pending tickets only: the row keeps what it still needs. */
   pendingTokens: Record<string, string>;
-  /** Tokens whose session bindings to delete. */
+  /** Tokens whose session bindings to mark unregistered. */
   deadTokens: string[];
   /** The first receipt error, or null. */
   error: string | null;
@@ -59,7 +59,7 @@ const only = (sentTo: Readonly<Record<string, string>>, ids: readonly string[]) 
 
 /**
  * One push_notifications row's tickets against the receipts Expo returned. `sentTo`: the row's
- * ticket_tokens ({} on rows sent before it existed: only a receipt naming its token prunes).
+ * ticket_tokens ({} on rows sent before it existed: only a receipt naming its token marks).
  */
 export function readReceipts(
   ticketIds: readonly string[],

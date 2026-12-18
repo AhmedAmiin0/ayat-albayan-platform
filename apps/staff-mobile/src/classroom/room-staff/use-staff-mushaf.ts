@@ -1,7 +1,8 @@
 import { newClientId } from '@ab/client-core';
+import { useRoomBookMarksSave } from '@ab/client-core/books';
 import { studentsOf, useRoomMarksSave } from '@ab/client-core/mushaf';
 import { call, usePublicConfig } from '@ab/mobile-kit';
-import type { MushafRoomOptions } from '@ab/mobile-kit/room';
+import type { BookRoomOptions, MushafRoomOptions } from '@ab/mobile-kit/room';
 import type { JoinRole, RoomTarget } from '@ab/schedule';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -18,25 +19,28 @@ const savesToReport = ({ target, role, enabled }: SaveGate): boolean =>
   enabled && target?.kind === 'lesson' && role === 'teacher';
 
 /**
- * The shared mushaf page of a staff room: the admin switch and, once the join says this user is
- * the lesson's teacher, the lesson's students and the save to one student's report; and the
- * watch-together video's and the phone screen share's switches (docs/78).
+ * The shared mushaf page and the lesson's books in a staff room: each admin switch and, once the
+ * join says this user is the lesson's teacher, the lesson's students and each save to one
+ * student's report (docs/73, docs/74); and the watch-together video's and the phone screen share's
+ * switches (docs/78).
  */
 export function useStaffMushaf(target: RoomTarget | null) {
   const config = usePublicConfig();
   const enabled = config.classroom_mushaf_enabled;
+  const booksOn = config.classroom_books_enabled;
   const [role, setRole] = useState<JoinRole | null>(null);
-  const saves = savesToReport({ target, role, enabled });
+  const saves = savesToReport({ target, role, enabled: enabled || booksOn });
   const lessonId = target?.id ?? '';
   const form = useQuery({ ...reportFormQuery(lessonId), enabled: saves });
-  const onSaveMarks = useRoomMarksSave({ call, lessonId, make: newClientId });
-  const options: MushafRoomOptions = saves
-    ? { enabled, onSaveMarks, students: studentsOf(form.data) }
-    : { enabled };
-  return {
-    options,
-    onJoinedAs: setRole,
-    video: { enabled: config.classroom_video_enabled },
-    share: { enabled: config.classroom_phone_share_enabled },
-  };
+  const make = newClientId;
+  const onSaveMarks = useRoomMarksSave({ call, lessonId, make });
+  const onSaveBookMarks = useRoomBookMarksSave({ call, lessonId, make });
+  const students = studentsOf(form.data);
+  const options: MushafRoomOptions = saves ? { enabled, onSaveMarks, students } : { enabled };
+  const books: BookRoomOptions = saves
+    ? { enabled: booksOn, onSaveMarks: onSaveBookMarks, students }
+    : { enabled: booksOn };
+  const video = { enabled: config.classroom_video_enabled };
+  const share = { enabled: config.classroom_phone_share_enabled };
+  return { options, books, video, share, onJoinedAs: setRole };
 }

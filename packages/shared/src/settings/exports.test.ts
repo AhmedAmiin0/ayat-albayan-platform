@@ -1,6 +1,7 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import * as root from '..';
 import type {
+  CrmSettingKey,
   AcademySettings,
   CamelKey,
   CustomConfigUpsert,
@@ -64,11 +65,11 @@ const DEFAULTS_LITERAL = Object.freeze({
   short_link_default_days: 7, short_link_purge_days: 30, short_link_extra_hosts: '',
   booking_horizon_weeks: 5, late_cancel_hours: null, makeup_window_days: 60, teachers_always_available: true,
   lesson_confirmation_required: true, lesson_outcome_grace_minutes: 30,
+  lesson_attend_ring_enabled: false, lesson_ring_first_min: 10, lesson_ring_second_min: 5,
   join_opens_before_min: 15, join_closes_after_min: 120, default_meeting_title: 'اجتماع', meeting_link_auto: false,
   meetings_in_app: true, meeting_max_minutes: 120, classroom_mushaf_enabled: false,
   classroom_books_enabled: false, books_max_mb: 15, books_max_pages: 400,
-  classroom_video_enabled: false, classroom_phone_share_enabled: false,
-  report_teacher_edit_minutes: 30, report_teacher_edit_hours: 24, report_form_v2: false, reporting_currency: 'SAR', renewal_alert_remaining: 2, subscription_expiry_days: 7,
+  classroom_video_enabled: false, classroom_phone_share_enabled: false, report_teacher_edit_minutes: 30, report_teacher_edit_hours: 24, report_form_v2: false, reporting_currency: 'SAR', renewal_alert_remaining: 2, subscription_expiry_days: 7,
   flag_future_lessons_when_unpaid: true, refund_attended_rate_percent: 100,
   payout_count_late: false, payout_count_no_show: false,
   payout_count_trials: false, fx_fresh_hours: 24, upload_max_mb: 10, academy_whatsapp_e164: '+966536900446',
@@ -77,9 +78,9 @@ const DEFAULTS_LITERAL = Object.freeze({
   activity_retention_days: 180,
   family_login_enabled: false, login_code_ttl_minutes: 10, login_code_max_attempts: 5,
   presence_enabled: true, maintenance_mode: false, app_min_build_staff: 0, app_min_build_family: 0,
-  teacher_chats_enabled: false, teacher_student_messages_enabled: false,
-  teacher_earnings_enabled: false,
-  teacher_statements_enabled: false, teacher_feedback_enabled: false,
+  ...Object.fromEntries(root.CRM_SETTING_KEYS.map((k) => [k, false])),
+  teacher_chats_enabled: false, teacher_earnings_enabled: false, teacher_statements_enabled: false,
+  teacher_student_messages_enabled: false, teacher_feedback_enabled: false,
   family_chat_enabled: false, family_payment_instructions: '', family_meetings_in_app: false,
   teacher_student_chat_mode: 'app', teacher_chat_number_id: '',
 });
@@ -91,9 +92,9 @@ describe('@ab/shared export surface (settings, custom config, integrations, goog
     expect(surface[name]).toBeDefined();
   });
 
-  it('SETTING_DEFAULTS holds the 82 keys with today\'s values', () => {
-    expect(Object.keys(DEFAULTS_LITERAL)).toHaveLength(82);
-    expect(root.SETTING_KEYS).toHaveLength(82);
+  it('SETTING_DEFAULTS holds the 95 keys with today\'s values', () => {
+    expect(Object.keys(DEFAULTS_LITERAL)).toHaveLength(95);
+    expect(root.SETTING_KEYS).toHaveLength(95);
     expect(root.SETTING_DEFAULTS).toEqual(DEFAULTS_LITERAL);
   });
 
@@ -124,8 +125,7 @@ describe('@ab/shared export surface (settings, custom config, integrations, goog
       | 'family_chat_enabled' | 'family_meetings_in_app'
       | 'maintenance_mode' | 'teacher_student_chat_mode' | 'classroom_mushaf_enabled'
       | 'app_min_build_staff' | 'app_min_build_family'
-      | 'classroom_books_enabled' | 'books_max_mb' | 'classroom_video_enabled'
-      | 'classroom_phone_share_enabled'
+      | 'classroom_books_enabled' | 'books_max_mb' | CrmSettingKey | 'classroom_video_enabled' | 'classroom_phone_share_enabled'
     >();
     expectTypeOf<PublicSettings>().toEqualTypeOf<Pick<AcademySettings, PublicSettingKey>>();
     expectTypeOf<keyof PublicConfig>().toEqualTypeOf<PublicSettingKey | 'custom'>();

@@ -109,6 +109,14 @@ describe('webNotificationPath (R-NOT-01)', () => {
     }
   });
 
+  it('the attendance ask and ring open the teacher home or the family portal (docs/76 §5)', () => {
+    for (const kind of ['lesson_attend_ask', 'lesson_attend_ring']) {
+      expect(webNotificationPath({ kind, lessonId: STUDENT }, 'teacher')).toBe('/teacher');
+      expect(webNotificationPath({ kind, studentId: STUDENT }, 'guardian')).toBe('/portal');
+      expect(webNotificationPath({ kind }, 'admin')).toBe('/admin');
+    }
+  });
+
   it('every kind maps to a same-origin path for every staff role', () => {
     for (const kind of ALL_PUSH_KINDS) {
       for (const role of ['admin', 'teacher', 'sales', 'assistant'] as const) {

@@ -50,6 +50,7 @@ const NEW_LABEL: Partial<Record<ValuesGroupId, string>> = {
   google: g.google,
   family: g.family,
   system: g.system,
+  attend: g.attend,
 };
 
 /** The group's name (today's section words where they exist). */
@@ -64,6 +65,8 @@ export function groupKeys(id: ValuesGroupId): readonly SettingKey[] {
   if (isOwnedRows(id)) return OWNED_VALUE_GROUPS[id];
   return VALUE_GROUPS[id];
 }
+
+const CRM_PAGE = { to: '/admin/settings/crm-sections', label: t.crmSections.title };
 
 /** Where a module-owned group is edited (the page, and its tab when it has one), and the link's words. */
 export const OWNER_PAGE: Record<
@@ -82,6 +85,8 @@ export const OWNER_PAGE: Record<
     label: t.settingsValues.editFrom.communications,
   },
   google: { to: '/admin/settings/google', label: t.settingsValues.editFrom.google },
+  crm: CRM_PAGE,
+  crm_connections: CRM_PAGE,
 };
 
 export function groupOfKey(key: SettingKey): ValuesGroupId | undefined {

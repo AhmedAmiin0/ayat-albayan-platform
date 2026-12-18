@@ -15,7 +15,7 @@ describe('receiptsSchema', () => {
     expect(receiptsSchema.parse({})).toEqual({});
   });
 
-  it('an unknown receipt is an error that names no token (nothing pruned)', () => {
+  it('an unknown receipt is an error that names no token (nothing marked)', () => {
     expect(receiptsSchema.parse({ data: { a: { status: 'pending' } } })).toEqual({
       a: { status: 'error', message: 'unreadable receipt' },
     });

@@ -1,4 +1,4 @@
-import type { BookMark, OpenBook } from '../model';
+import type { BookBand, BookMark, OpenBook } from '../model';
 
 /** Everything around the page except its rings: toolbar, chip, tools. */
 export interface BookStatus {
@@ -14,6 +14,11 @@ export interface BookStatus {
 export interface LessonRing extends BookMark {
   id: string;
   note: string | null;
+}
+
+/** One band of the lesson as the save reads it. */
+export interface LessonBand extends BookBand {
+  id: string;
 }
 
 /** A pointer on the page on screen. */

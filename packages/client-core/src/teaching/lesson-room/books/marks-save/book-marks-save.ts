@@ -1,30 +1,50 @@
 import { pageMarksRoutes, type PageMarkInput, type SavedPageMarks } from '@ab/shared';
 import type { Call } from '../../../../core/http';
 import type { SaveStatus } from '../../mushaf';
-import type { LessonRing } from '../store';
+import type { LessonBand, LessonRing } from '../store';
 import type {
   BookBatchKeyInput,
   BookMarksInput,
   SaveBookMarksInput,
 } from './book-marks-save.types';
 
-/** The save body's rings: each with its book and version, so the report names the book. */
-export const pageMarksBody = (rings: readonly LessonRing[]): PageMarkInput[] =>
-  rings.map(({ id, b, v, p, x, y, k, note }) => ({
-    id,
-    book_id: b,
-    book_version: v,
-    page: p,
-    x,
-    y,
-    kind: k,
-    ...(note !== null && { note }),
-  }));
+const ringBody = ({ id, b, v, p, x, y, k, note }: LessonRing): PageMarkInput => ({
+  id,
+  book_id: b,
+  book_version: v,
+  page: p,
+  x,
+  y,
+  kind: k,
+  ...(note !== null && { note }),
+});
+
+const bandBody = ({ id, b, v, p, x, y, w, h, c }: LessonBand): PageMarkInput => ({
+  id,
+  book_id: b,
+  book_version: v,
+  page: p,
+  x,
+  y,
+  kind: 'highlight',
+  w,
+  h,
+  color: c,
+});
+
+/** The save body: rings then bands, each with its book and version, so the report names it. */
+export const pageMarksBody = (
+  rings: readonly LessonRing[],
+  bands: readonly LessonBand[] = [],
+): PageMarkInput[] => [...rings.map(ringBody), ...bands.map(bandBody)];
+
+const markSignature = (m: PageMarkInput): string =>
+  m.kind === 'highlight'
+    ? [m.id, m.kind, m.page, m.x, m.y, m.w, m.h, m.color].join(':')
+    : [m.id, m.kind, m.page, m.x, m.y, m.note ?? ''].join(':');
 
 const ringsSignature = (student: string, marks: readonly PageMarkInput[]): string =>
-  [student, ...marks.map((m) => [m.id, m.kind, m.page, m.x, m.y, m.note ?? ''].join(':'))].join(
-    '|',
-  );
+  [student, ...marks.map(markSignature)].join('|');
 
 /**
  * The same student with the same rings keeps its idempotency key, so a second press replays
@@ -38,7 +58,7 @@ export function bookBatchKey(keys: Map<string, string>, input: BookBatchKeyInput
 }
 
 const savedSignature = (input: BookMarksInput): string =>
-  ringsSignature(input.studentId, pageMarksBody(input.rings));
+  ringsSignature(input.studentId, pageMarksBody(input.rings, input.bands));
 
 /** «Saved» only while the rings and the student are still what was saved. */
 export function bookSaveStatus(

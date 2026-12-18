@@ -28,6 +28,9 @@ describe('classroom moderation', () => {
     expect(['teacher', 'admin', 'assistant'].map((a) => canGrantShare(a as 'teacher', 'guest'))).toEqual([true, true, true]);
     expect(canGrantShare('sales', 'guest')).toBe(false);
     expect(canGrantShare('guest', 'guest')).toBe(false);
+    expect(canGrantShare('teacher', 'guardian')).toBe(true);
+    expect(canGrantShare('teacher', 'assistant')).toBe(false);
+    expect(canGrantShare('teacher', null)).toBe(false);
     expect(canGrantShare('teacher', 'assistant')).toBe(false);
     expect(canGrantShare(null, 'guest')).toBe(false);
     expect(canGrantShare('teacher', 'guardian')).toBe(true);

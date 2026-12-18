@@ -16,7 +16,7 @@ describe('book pen', () => {
   it('gives the leader every tool, an allowed student all but the note, anyone else none', () => {
     expect(toolsForBook({ canMark: true, leads: true })).toEqual(BOOK_TOOLS);
     const student = toolsForBook({ canMark: true, leads: false });
-    expect(student).toEqual(['mistake', 'tajweed', 'erase', 'point']);
+    expect(student).toEqual(['highlight', 'mistake', 'tajweed', 'erase', 'point']);
     expect(toolsForBook({ canMark: false, leads: false })).toEqual([]);
   });
 

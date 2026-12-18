@@ -38,4 +38,10 @@ describe('the book page lines a send stores (docs/74 «Report»)', () => {
     const bad = { ...lined.pageLines?.[0], page: 0 };
     expect(reportContentSchema.safeParse({ pageLines: [bad] }).success).toBe(false);
   });
+
+  it('counts highlighter bands, and an older line without the count reads as none', () => {
+    expect(lined.pageLines?.[0]?.highlight).toBe(0);
+    const banded = { ...lined.pageLines?.[0], highlight: 2 };
+    expect(reportContentSchema.parse({ pageLines: [banded] }).pageLines?.[0]?.highlight).toBe(2);
+  });
 });

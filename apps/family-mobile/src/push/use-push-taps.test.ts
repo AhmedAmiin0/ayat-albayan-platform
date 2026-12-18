@@ -3,8 +3,18 @@ import * as Notifications from 'expo-notifications';
 import { usePushTaps } from './use-push-taps';
 
 const mockOpen = jest.fn();
+const mockAnswer = jest.fn();
+const mockClient = { invalidateQueries: jest.fn() };
 jest.mock('@/nav', () => ({ openAlert: (target: unknown) => mockOpen(target) }));
+jest.mock('@tanstack/react-query', () => ({
+  ...jest.requireActual('@tanstack/react-query'),
+  useQueryClient: () => mockClient,
+}));
+jest.mock('./attend-answer', () => ({
+  answerAttend: (...args: unknown[]) => mockAnswer(...args),
+}));
 jest.mock('expo-notifications', () => ({
+  setNotificationHandler: jest.fn(),
   getLastNotificationResponse: jest.fn(() => null),
   clearLastNotificationResponse: jest.fn(),
   addNotificationResponseReceivedListener: jest.fn(() => ({ remove: jest.fn() })),
@@ -33,4 +43,29 @@ test('a tap while running opens its target; an unknown push opens nothing', asyn
   expect(mockOpen).toHaveBeenLastCalledWith({ screen: 'child', studentId: S });
   listener?.(tap({ kind: 'nope' }) as never);
   expect(mockOpen).toHaveBeenCalledTimes(1);
+});
+
+test('every tap is offered to the «سأحضر» answer first (docs/76 §5), the child’s page still opens', async () => {
+  await renderHook(() => usePushTaps());
+  const listener = mocked.addNotificationResponseReceivedListener.mock.calls[0]?.[0];
+  const ring = { ...tap({ kind: 'lesson_attend_ring', studentId: S, lessonId: L }), actionIdentifier: 'attend_yes' };
+  listener?.(ring as never);
+  expect(mockAnswer).toHaveBeenLastCalledWith(ring, mockClient);
+  expect(mockOpen).toHaveBeenLastCalledWith({ screen: 'child', studentId: S });
+});
+
+test('with the app open an ask or a ring still shows and sounds; other kinds stay quiet', async () => {
+  const hook = await renderHook(() => usePushTaps());
+  const handler = mocked.setNotificationHandler.mock.calls[0]?.[0];
+  const arrived = (kind: string) => {
+    const n = { request: { content: { data: { kind, lessonId: L } } } };
+    return n as unknown as Notifications.Notification;
+  };
+  const ring = await handler?.handleNotification(arrived('lesson_attend_ring'));
+  expect(ring).toMatchObject({ shouldShowBanner: true, shouldPlaySound: true });
+  const other = await handler?.handleNotification(arrived('lesson_starting'));
+  const quiet = { shouldShowBanner: false, shouldShowList: false, shouldPlaySound: false };
+  expect(other).toMatchObject(quiet);
+  await hook.unmount();
+  expect(mocked.setNotificationHandler).toHaveBeenLastCalledWith(null);
 });

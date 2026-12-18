@@ -1,6 +1,6 @@
 export { reduceVideo } from './video-reducer';
 export { ownerLeft } from './video-handlers';
-export { isFamilySide, mayApply as mayApplyVideo, mayControl } from './video-permissions';
+export { mayApply as mayApplyVideo, mayControl } from './video-permissions';
 export { videoAnswererOf } from './video-roster';
 export { isLeader } from '../../mushaf/model';
 export {

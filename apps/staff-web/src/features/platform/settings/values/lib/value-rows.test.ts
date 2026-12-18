@@ -45,7 +45,7 @@ describe('«القيم» rows', () => {
 
   it('counts the editable values', () => {
     const counts = valueCounts({ ...SETTINGS, booking_horizon_weeks: 4 });
-    expect(counts.total).toBe(66);
+    expect(counts.total).toBe(69);
     expect(counts.modified).toBe(1);
     expect(counts.public).toBeGreaterThan(0);
     const [row] = groupRows('schedule', []);

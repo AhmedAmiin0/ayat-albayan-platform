@@ -68,6 +68,16 @@ test('the watch-together video follows its own admin switch', async () => {
   expect(on.result.current.video).toEqual({ enabled: true });
 });
 
+test('the books switch alone lets the lesson teacher save book marks with their bands', async () => {
+  const config = { classroom_mushaf_enabled: false, classroom_books_enabled: true };
+  const { result } = await setup(LESSON, config);
+  expect(result.current.books).toEqual({ enabled: true });
+  await act(async () => result.current.onJoinedAs('teacher'));
+  await waitFor(() => expect(result.current.books.students).toHaveLength(1));
+  expect(result.current.books.onSaveMarks).toBeDefined();
+  expect(result.current.options.enabled).toBe(false);
+});
+
 test('the phone screen share follows its own admin switch (off by default)', async () => {
   const off = await setup(LESSON);
   expect(off.result.current.share).toEqual({ enabled: false });

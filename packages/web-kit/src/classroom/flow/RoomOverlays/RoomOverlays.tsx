@@ -25,6 +25,7 @@ export function RoomOverlays({ room, kit, tools, ui }: Props) {
         <ParticipantsSheet
           {...{ kick, mute, video, share }}
           tiles={room.snap.tiles}
+          books={tools.books}
           onClose={ui.close}
         />
       )}

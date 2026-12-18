@@ -1,4 +1,4 @@
-import { markKind } from '@ab/shared';
+import { pageMarkKind } from '@ab/shared';
 import { z } from 'zod';
 
 /** Why a save is refused, in the order the checks run. */
@@ -19,7 +19,7 @@ export const storedPageMark = z.object({
   student_id: z.uuid(),
   book_id: z.uuid(),
   page: z.int(),
-  kind: markKind,
+  kind: pageMarkKind,
   note: z.string().nullable(),
   lesson_books: z.object({ title: z.string() }),
 });
