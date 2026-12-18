@@ -14,6 +14,7 @@ export * from './teacher-lessons';
 export * from './teacher-name';
 export * from './makeup-offer';
 export * from './series/day-times';
+export * from './series/week-plan';
 export * from './pick-progress';
 export * from './auto-held';
 export * from './lesson-outcome';
