@@ -52,9 +52,13 @@ describe('TeacherAlert on a crm line: v2 carries a Meet code or does not go', ()
     expect(JSON.stringify(rows)).not.toContain('abc-defg-hij');
   });
 
-  it('a platform lesson without v3: never v2, no WhatsApp alert; the bell still rings', async () => {
+  it('a platform lesson without v3: teacher_new_student with no link, never v2 or Meet', async () => {
     const { rows, push } = await alert('platform', false);
-    expect(rows).toEqual([]);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.template_key).toBe('teacher_new_student');
+    expect(rows[0]?.template_params).toMatchObject({ '1': 'سهيلة ومريم', '3': 'تجريبية' });
+    expect(rows[0]?.template_params.crm).toBeUndefined();
+    expect(JSON.stringify(rows)).not.toContain('abc-defg-hij');
     expect(push.notifyProfiles).toHaveBeenCalledTimes(1);
   });
 
