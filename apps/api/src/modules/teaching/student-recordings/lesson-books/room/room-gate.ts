@@ -14,6 +14,12 @@ import {
 import { joinOfToken } from './room-token';
 import { roomOpen } from './room.rules';
 
+interface PagesCaller {
+  lessonId: string;
+  token: string;
+  now: Date;
+}
+
 /** One answer for every refusal: the caller learns nothing about other lessons or books. */
 export const refused = () => forbidden('book_pages_refused');
 const deny = (): never => {
@@ -33,11 +39,8 @@ export class RoomGate {
     private readonly moderation: ModerationRepo,
   ) {}
 
-  async lessonOf(input: { lessonId: string; token: string; now: Date }): Promise<JoinLesson> {
-    const cfg = classroomConfigOf(this.config);
-    if (!cfg) throw notConfigured();
-    const join = joinOfToken(cfg, input.token, input.now);
-    if (join?.room !== lessonRoomName(input.lessonId)) return deny();
+  async lessonOf(input: PagesCaller): Promise<JoinLesson> {
+    const join = this.joinOf(input);
     const [lesson, win, admitted] = await Promise.all([
       this.classroom.lesson(input.lessonId),
       this.classroom.joinWindow(),
@@ -45,6 +48,14 @@ export class RoomGate {
     ]);
     const open = lesson !== null && admitted && roomOpen({ lesson, now: input.now, win });
     return open ? lesson : deny();
+  }
+
+  /** The token's room and identity when it was minted for this lesson's room. */
+  private joinOf(input: PagesCaller): { room: string; identity: string } {
+    const cfg = classroomConfigOf(this.config);
+    if (!cfg) throw notConfigured();
+    const join = joinOfToken(cfg, input.token, input.now);
+    return join?.room === lessonRoomName(input.lessonId) ? join : deny();
   }
 
   /** The room let this identity in, and its login or link was not removed from it since. */

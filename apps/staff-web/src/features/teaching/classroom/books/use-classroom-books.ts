@@ -1,7 +1,7 @@
 import { useRoomBookMarksSave } from '@ab/client-core/books';
 import { studentsOf } from '@ab/client-core/mushaf';
 import { useQuery } from '@tanstack/react-query';
-import { call, usePermissions, usePublicConfig } from '@ab/web-kit';
+import { call, publicConfigQuery, usePermissions, usePublicConfig } from '@ab/web-kit';
 import type { BookRoomOptions } from '@ab/web-kit/room';
 import { reportFormQuery } from '@/features/reporting/reports';
 import type { ClassroomMushafInput } from '@/features/teaching/classroom/mushaf';
@@ -18,12 +18,14 @@ const newKey = () => crypto.randomUUID();
  */
 export function useClassroomBooks(input: ClassroomMushafInput): BookRoomOptions {
   const config = usePublicConfig();
+  const known = useQuery(publicConfigQuery).isSuccess;
   const canUpload = usePermissions().can('books.upload_own');
   const saves = savesToReport(input);
   const form = useQuery({ ...reportFormQuery(input.lessonId), enabled: saves });
   const onSaveMarks = useRoomBookMarksSave({ call, lessonId: input.lessonId, make: newKey });
   const base = {
     enabled: config.classroom_books_enabled,
+    known,
     lessonId: input.lesson ? input.lessonId : null,
     canUpload,
     maxMb: config.books_max_mb,

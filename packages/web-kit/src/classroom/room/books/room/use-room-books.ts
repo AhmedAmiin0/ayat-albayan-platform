@@ -64,11 +64,12 @@ export function useRoomBooks(input: RoomBooksInput): RoomBooks {
   const live = held.identity !== null && room.snap.status === 'connected';
   useBookSync(held.store, live ? port : null);
   const { book } = useBookStatus(held.store);
-  const sharing = live && isLeader(input.join.role) && book !== null;
-  useCloseBookWhenOff({ store: held.store, sharing, enabled: input.options.enabled });
+  const showing = live && book !== null;
+  const { enabled, known } = input.options;
+  useCloseBookWhenOff({ store: held.store, showing, enabled, known });
   return {
     store: held.store,
-    open: live && book !== null,
+    open: showing,
     canShare: live && mayShare(input),
     access: accessOf(input),
     ...portsOf(input.options),

@@ -9,6 +9,11 @@ import type { MarksStudent } from '@ab/web-kit/classroom/room/mushaf/room/room-m
 export interface BookRoomOptions {
   /** settings.classroom_books_enabled: off hides every book control and closes a shared book. */
   enabled: boolean;
+  /**
+   * `enabled` is the server's value (the settings answered), not the default while they load,
+   * so a reload never closes a restored book on the default. Absent: known.
+   */
+  known?: boolean | undefined;
   /** The lesson whose pages the room reads; absent in a meeting. */
   lessonId?: string | null | undefined;
   /** books.upload_own: the PDF upload at the end of the sheet. */

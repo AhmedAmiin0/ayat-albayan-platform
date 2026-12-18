@@ -42,4 +42,13 @@ describe("the teacher's shared book across a reload", () => {
     await waitFor(() => expect(bookSent(client)).toContainEqual({ t: 'close' }));
     expect(screen.queryByTestId('book-stage')).toBeNull();
   });
+
+  it('a switch still on its default while the settings load never closes the book', async () => {
+    const storage = memoryStorage();
+    (await teacherOnPage2(storage)).view.unmount();
+    const books = { storage, enabled: false, known: false };
+    const { client } = openBookRoom({ role: 'teacher', books });
+    expect((await screen.findByTestId('book-stage')).dataset.page).toBe('2');
+    expect(bookSent(client)).not.toContainEqual({ t: 'close' });
+  });
 });
