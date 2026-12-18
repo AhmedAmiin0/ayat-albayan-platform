@@ -5,7 +5,8 @@ import { ActivityIndicator, FlatList, View } from 'react-native';
 import { t, useTheme, EmptyState, FloatingDay, useNow } from '@ab/mobile-kit';
 import { useStableHandler } from '@/core/lib/stable-handler';
 import { logRows, type LogRow } from '@/inbox/thread/calls/entries/log-rows';
-import { useCallBack, useThreadCalls } from '@/inbox/thread/calls/entries/use-thread-calls';
+import { useCallBack } from '@/inbox/thread/calls/entries/use-thread-calls';
+import { useLogExtras } from '@/inbox/messages/hooks/log-extras';
 import { messageGap } from '@/inbox/messages/hooks/list-gap';
 import { SeenRowsContext, useSeenRows } from '@/inbox/messages/hooks/seen-rows';
 import { deviceTimeZone } from '@/inbox/messages/hooks/message-text';
@@ -55,15 +56,13 @@ export function MessageList({ phone, query: live }: { phone: string; query: Thre
   // `?msg=` (a search hit): the live chat, or the window around the hit (docs/37).
   const { query, anchored, target, to } = useThreadLog(phone, live);
   const list = useRef<FlatList<LogRow>>(null);
-  // Her own pull only: a background refetch (open, send, push) must not spin over the
-  // newest bubble.
+  // Her own pull only: a refetch (open, send, push) never spins over the newest bubble.
   const [pulling, setPulling] = useState(false);
-  // Calls merged in by time (docs/28 §5); none while calls are off. One array per change: a new one
-  // each render would reset the list's viewability (the floating day).
-  const calls = useThreadCalls(phone);
+  // Calls (docs/28 §5) and notes merged by time; one array per change keeps the floating day.
+  const { calls, notes } = useLogExtras(phone);
   const callBack = useCallBack({ phone, thread: query.data?.pages[0]?.thread ?? null });
   const more = query.hasNextPage;
-  const rows = useMemo(() => logRows(threadMessages(query.data), { calls, hasMore: more, to }), [query.data, calls, more, to]);
+  const rows = useMemo(() => logRows(threadMessages(query.data), { calls, notes, hasMore: more, to }), [query.data, calls, notes, more, to]);
   const corrections = rowCorrections(rows);
   const newest = rows[0]?.message;
   const ours = newest?.direction === 'outbound' && !senderLine(newest) ? newest.id : undefined;
@@ -85,6 +84,7 @@ export function MessageList({ phone, query: live }: { phone: string; query: Thre
         id={item.id}
         message={item.message}
         call={item.call}
+        note={item.note}
         gap={messageGap(rows[index + 1], item)}
         day={hasDayChip(rows, index, more) ? dayLabel(item.created_at) : null}
         phone={phone}

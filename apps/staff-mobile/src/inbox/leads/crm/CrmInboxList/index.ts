@@ -1,0 +1,1 @@
+export { CrmInboxList } from './CrmInboxList';
