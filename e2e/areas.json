@@ -233,6 +233,7 @@
       "about": "live classrooms, internal meetings, student links and recordings",
       "paths": [
         "apps/staff-web/src/routes/admin/(ops)/classrooms.tsx",
+        "apps/staff-web/src/routes/admin/(ops)/lesson-books.tsx",
         "apps/staff-web/src/routes/classroom.$lessonId.tsx",
         "apps/staff-web/src/routes/meeting.$id.tsx",
         "apps/staff-web/src/routes/(public)/join.$linkToken.tsx",
@@ -261,6 +262,10 @@
         "teaching/meeting-invite-permissions.spec.ts",
         "sales/journey-7-assistant-cycle.spec.ts",
         "teaching/lesson-resources.api.spec.ts",
+        "teaching/books-rls.sql.spec.ts",
+        "teaching/books-journey.spec.ts",
+        "teaching/books-journey-report.spec.ts",
+        "teaching/classroom-live.books.spec.ts",
         "teaching/meeting-link-auto.spec.ts",
         "teaching/meetings.spec.ts",
         "teaching/mushaf-late-join.spec.ts",
@@ -294,6 +299,7 @@
         "apps/staff-web/src/routes/admin/students/$studentId_.reports.tsx",
         "apps/staff-web/src/routes/admin/students/$studentId_.reports.$lessonId.tsx",
         "apps/api/src/modules/reporting/reports/", "apps/api/src/modules/reporting/word-marks/",
+        "apps/api/src/modules/reporting/page-marks/",
         "apps/api/src/modules/reporting/report-pdf/",
         "apps/api/src/modules/teaching/lesson-rating/",
         "apps/api/src/modules/sales/sales-students/attendance/"
@@ -313,6 +319,8 @@
         "reporting/teacher-report-form-fields.spec.ts",
         "reporting/teacher-week-history.spec.ts",
         "reporting/teacher-student-file.spec.ts", "teaching/word-marks-rls.sql.spec.ts",
+        "teaching/page-marks-rls.sql.spec.ts",
+        "teaching/books-journey-report.spec.ts",
         "messaging/trial-no-teacher-chat.spec.ts"
       ]
     },
@@ -667,6 +675,7 @@
     "platform/rls-catalogue.sql.spec.ts",
     "messaging/wa-line-health.sql.spec.ts",
     "messaging/whatsapp-lines.sql.spec.ts",
-    "messaging/whatsapp-lines.windows.sql.spec.ts"
+    "messaging/whatsapp-lines.windows.sql.spec.ts",
+    "platform/worker-lease.sql.spec.ts"
   ]
 }

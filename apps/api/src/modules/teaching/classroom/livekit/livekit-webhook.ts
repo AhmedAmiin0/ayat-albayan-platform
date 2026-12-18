@@ -24,7 +24,7 @@ function claimsOf(part: string): Record<string, unknown> | null {
 }
 
 /** The claims of an HS256 token signed with `secret`; null when the signature does not hold. */
-function signedClaims(token: string, secret: string): Record<string, unknown> | null {
+export function signedClaims(token: string, secret: string): Record<string, unknown> | null {
   const [head = '', body = '', sig = ''] = token.split('.');
   if (claimsOf(head)?.alg !== 'HS256') return null;
   const expected = createHmac('sha256', secret).update(`${head}.${body}`).digest('base64url');

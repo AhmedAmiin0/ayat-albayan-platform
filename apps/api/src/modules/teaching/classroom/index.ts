@@ -35,7 +35,11 @@ export {
   RecordingRepo,
   type RecordingRow,
 } from './recordings/recording.repo';
-export { studentBack } from './join/join-gate';
+export { ClassroomSharedModule } from './classroom-shared.module';
+export { ClassroomRepo, type JoinLesson } from './classroom.repo';
+export { ModerationRepo, principalOf } from './moderation/moderation.repo';
+export { signedClaims } from './livekit/livekit-webhook';
+export { notConfigured, studentBack } from './join/join-gate';
 export {
   linkStudentOf,
   roomOf,

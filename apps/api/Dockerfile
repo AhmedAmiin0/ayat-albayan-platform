@@ -34,8 +34,8 @@ RUN npx -y "playwright-core@${PLAYWRIGHT_CORE}" install --with-deps --only-shell
  && apt-get install -y --no-install-recommends fonts-hosny-amiri fonts-noto-color-emoji ffmpeg poppler-utils util-linux \
  && rm -rf /var/lib/apt/lists/* /root/.npm
 # The smoke step renders a one-page PDF through the exact chain, env and pdftoppm flags of
-# pdf-pages.ts pdftoppmArgs (change both together), so a missing tool, flag or a too-small address
-# space fails the image build, never a family's first PDF.
+# pdf-pages.ts pdftoppmArgs and pdf/book bookPageArgs (change both together), so a missing tool,
+# flag or a too-small address space fails the image build, never a family's first PDF or book.
 RUN printf '%s\n' '%PDF-1.4' \
       '1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj' \
       '2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj' \
@@ -48,7 +48,11 @@ RUN printf '%s\n' '%PDF-1.4' \
  && env -i PATH=/usr/bin:/bin nice -n 10 choom -n 1000 -- prlimit --as=268435456 -- \
       pdftoppm -jpeg -jpegopt quality=70 -scale-to 1600 -f 1 -l 1 /tmp/smoke.pdf /tmp/smoke \
  && test -s /tmp/smoke-1.jpg \
- && rm -f /tmp/smoke.pdf /tmp/smoke-1.jpg
+ && env -i PATH=/usr/bin:/bin nice -n 10 choom -n 1000 -- prlimit --as=268435456 -- \
+      pdftoppm -jpeg -jpegopt quality=80 -scale-to-x 1280 -scale-to-y -1 -f 1 -l 1 -singlefile \
+      /tmp/smoke.pdf /tmp/smoke-book \
+ && test -s /tmp/smoke-book.jpg \
+ && rm -f /tmp/smoke.pdf /tmp/smoke-1.jpg /tmp/smoke-book.jpg
 # Those runs happen in ayat-pdf on staging (docs/09 «PDF sandbox»), never in an API copy. Its socket
 # folder: the pdf-sock tmpfs mounted here sets the same owner (uid 1000 = node) and mode itself, so
 # ayat-pdf listens and the API copies (uid node too) connect; nobody else.
@@ -92,6 +96,9 @@ RUN --mount=type=cache,id=ayat-pnpm-store,target=/pnpm/store \
  && pnpm install --prefer-offline --frozen-lockfile --prod --store-dir /pnpm/store --filter "api..."
 
 FROM runtime-base
+# deploy/staging/roll.sh hands the jobs over with no pause only from a worker that holds the worker
+# lease; an image without this label stops before the next one starts (docs/09 «Worker handover»).
+LABEL ayat.worker-lease="1"
 COPY --from=build --chown=node:node /repo /repo
 USER node
 WORKDIR /repo/apps/api

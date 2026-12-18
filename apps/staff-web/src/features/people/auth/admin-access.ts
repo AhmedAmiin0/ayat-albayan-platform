@@ -12,6 +12,7 @@ export const ADMIN_PAGES: readonly (readonly [prefix: string, permission: Permis
   ['/admin/schedule', 'lessons.read'],
   ['/admin/book', 'booking.write'],
   ['/admin/classrooms', 'lessons.read'],
+  ['/admin/lesson-books', 'books.manage'],
   ['/admin/feedback', 'feedback.read'],
   ['/admin/payments', 'payments.read'],
   ['/admin/subscriptions', 'subscriptions.read'],

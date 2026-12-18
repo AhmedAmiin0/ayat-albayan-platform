@@ -899,7 +899,7 @@
   },
   "src/config/role/background-job/background-job.ts": {
     "stylistic/max-len": {
-      "count": 6
+      "count": 1
     }
   },
   "src/config/role/worker-kick.ts": {
@@ -909,7 +909,7 @@
   },
   "src/main.ts": {
     "stylistic/max-len": {
-      "count": 6
+      "count": 5
     },
     "ab/module-boundaries": {
       "count": 1
@@ -2304,7 +2304,7 @@
   },
   "src/modules/messaging/inbox/files/pdf/pdf-wire.ts": {
     "stylistic/max-len": {
-      "count": 3
+      "count": 2
     }
   },
   "src/modules/messaging/inbox/files/pdf/tests/pdf-client.test.ts": {
@@ -5372,11 +5372,6 @@
     },
     "ab/zod-inputs": {
       "count": 2
-    }
-  },
-  "src/modules/platform/process-role/process-role.module.ts": {
-    "stylistic/max-len": {
-      "count": 1
     }
   },
   "src/modules/platform/process-role/role-http.ts": {

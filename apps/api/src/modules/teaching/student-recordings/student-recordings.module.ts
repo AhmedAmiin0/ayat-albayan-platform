@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ClassroomModule } from '@/modules/teaching/classroom/classroom.module';
 import { TeachersModule } from '@/modules/people/teachers/teachers.module';
+import { LessonBooksModule } from './lesson-books';
 import { LessonResourcesModule } from './lesson-resources';
 import { LessonFilesModule } from './lesson-files';
 import { RecordingAdminRepo } from './recording-admin.repo';
@@ -22,8 +23,11 @@ import { StudentRecordingsService } from './student-recordings.service';
  * Settings, Storage and Audit are global modules; RecordingViews comes from ClassroomModule.
  */
 @Module({
-  // Lesson files and resources ride along here because app.module is at its line cap.
-  imports: [ClassroomModule, TeachersModule, LessonFilesModule, LessonResourcesModule],
+  // Lesson files, resources and books ride along here because app.module is at its line cap.
+  imports: [
+    ...[ClassroomModule, TeachersModule],
+    ...[LessonFilesModule, LessonResourcesModule, LessonBooksModule],
+  ],
   controllers: [StudentRecordingsController],
   providers: [
     StudentRecordingRepo,

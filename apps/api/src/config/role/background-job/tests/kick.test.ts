@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BackgroundJob } from '@/config/role/background-job/background-job';
+import { jobGate } from '@/config/role/background-job/job-gate';
 import { kickWorker } from '@/config/role/worker-kick';
 
 // docs/42 42-7 / 42-8: on an API copy a kick's options (lane, wait) travel to the worker's route.
@@ -16,7 +17,10 @@ class LanedJob {
   }
 }
 
-afterEach(() => vi.unstubAllEnvs());
+afterEach(() => {
+  jobGate.reset();
+  vi.unstubAllEnvs();
+});
 
 describe('@BackgroundJob kick options', () => {
   it('an api process sends the lane and the wait to the worker', async () => {
@@ -29,8 +33,9 @@ describe('@BackgroundJob kick options', () => {
     ]);
   });
 
-  it('where jobs run, the local kick gets them as they are', async () => {
+  it('where jobs run (a worker holding the lease), the local kick gets them as they are', async () => {
     vi.stubEnv('APP_ROLE', 'worker');
+    await jobGate.open();
     await expect(new LanedJob().kick({ lane: 'chat' })).resolves.toEqual({ lane: 'chat' });
   });
 });

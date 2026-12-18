@@ -6979,6 +6979,8 @@
        "meetings.instant",
        "meetings.invite_staff",
        "meetings.invite_students",
+       "books.manage",
+       "books.upload_own",
        "reports.read",
        "reports.write",
        "reports.resend",
@@ -7994,6 +7996,130 @@
     "teacher_tz",
     "step_min",
     "days"
+   ]
+  }
+ },
+ "GET /books": {
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "books": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+       },
+       "title": {
+        "type": "string"
+       },
+       "kind": {
+        "type": "string",
+        "const": "pdf"
+       },
+       "status": {
+        "type": "string",
+        "enum": [
+         "processing",
+         "ready",
+         "failed"
+        ]
+       },
+       "failure_reason": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "page_count": {
+        "anyOf": [
+         {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "version": {
+        "anyOf": [
+         {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "audience": {
+        "type": "string",
+        "enum": [
+         "all_teachers",
+         "chosen",
+         "owner"
+        ]
+       },
+       "owner_teacher_id": {
+        "anyOf": [
+         {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "teacher_ids": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "format": "uuid",
+         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+        }
+       },
+       "enabled": {
+        "type": "boolean"
+       },
+       "created_at": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+       },
+       "updated_at": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+       }
+      },
+      "required": [
+       "id",
+       "title",
+       "kind",
+       "status",
+       "failure_reason",
+       "page_count",
+       "version",
+       "audience",
+       "owner_teacher_id",
+       "teacher_ids",
+       "enabled",
+       "created_at",
+       "updated_at"
+      ]
+     }
+    }
+   },
+   "required": [
+    "books"
    ]
   }
  },
@@ -11069,6 +11195,13 @@
       "driver",
       "status"
      ]
+    },
+    "lease": {
+     "type": "string",
+     "enum": [
+      "held",
+      "waiting"
+     ]
     }
    },
    "required": [
@@ -13317,6 +13450,68 @@
    }
   }
  },
+ "GET /lessons/:id/books": {
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    }
+   },
+   "required": [
+    "id"
+   ]
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "books": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+       },
+       "title": {
+        "type": "string"
+       },
+       "version": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+       },
+       "page_count": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 9007199254740991
+       },
+       "created_at": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+       }
+      },
+      "required": [
+       "id",
+       "title",
+       "version",
+       "page_count",
+       "created_at"
+      ]
+     }
+    }
+   },
+   "required": [
+    "books"
+   ]
+  }
+ },
  "GET /lessons/:id/files": {
   "params": {
    "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -13537,6 +13732,81 @@
     "reports",
     "files"
    ]
+  }
+ },
+ "GET /lessons/:id/page-marks": {
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    }
+   },
+   "required": [
+    "id"
+   ]
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "marks": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "student_id": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+       },
+       "book_id": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+       },
+       "book_title": {
+        "type": "string"
+       },
+       "page": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 2000
+       },
+       "kind": {
+        "type": "string",
+        "enum": [
+         "mistake",
+         "tajweed",
+         "note"
+        ]
+       },
+       "note": {
+        "type": [
+         "string",
+         "null"
+        ]
+       }
+      },
+      "required": [
+       "student_id",
+       "book_id",
+       "book_title",
+       "page",
+       "kind",
+       "note"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "required": [
+    "marks"
+   ],
+   "additionalProperties": false
   }
  },
  "GET /lessons/:id/recordings": {
@@ -14388,6 +14658,58 @@
                "required": [
                 "word",
                 "kind"
+               ],
+               "additionalProperties": false
+              }
+             },
+             "pageLines": {
+              "maxItems": 200,
+              "type": "array",
+              "items": {
+               "type": "object",
+               "properties": {
+                "book_id": {
+                 "type": "string",
+                 "format": "uuid",
+                 "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "book": {
+                 "type": "string",
+                 "minLength": 1,
+                 "maxLength": 120
+                },
+                "page": {
+                 "type": "integer",
+                 "minimum": 1,
+                 "maximum": 2000
+                },
+                "mistake": {
+                 "type": "integer",
+                 "minimum": 0,
+                 "maximum": 500
+                },
+                "tajweed": {
+                 "type": "integer",
+                 "minimum": 0,
+                 "maximum": 500
+                },
+                "notes": {
+                 "maxItems": 10,
+                 "type": "array",
+                 "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                 }
+                }
+               },
+               "required": [
+                "book_id",
+                "book",
+                "page",
+                "mistake",
+                "tajweed",
+                "notes"
                ],
                "additionalProperties": false
               }
@@ -18858,6 +19180,8 @@
         "meetings.instant",
         "meetings.invite_staff",
         "meetings.invite_students",
+        "books.manage",
+        "books.upload_own",
         "reports.read",
         "reports.write",
         "reports.resend",
@@ -23477,6 +23801,58 @@
             ],
             "additionalProperties": false
            }
+          },
+          "pageLines": {
+           "maxItems": 200,
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "book_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+             },
+             "book": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+             },
+             "page": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2000
+             },
+             "mistake": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 500
+             },
+             "tajweed": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 500
+             },
+             "notes": {
+              "maxItems": 10,
+              "type": "array",
+              "items": {
+               "type": "string",
+               "minLength": 1,
+               "maxLength": 200
+              }
+             }
+            },
+            "required": [
+             "book_id",
+             "book",
+             "page",
+             "mistake",
+             "tajweed",
+             "notes"
+            ],
+            "additionalProperties": false
+           }
           }
          }
         },
@@ -24571,6 +24947,58 @@
                "required": [
                 "word",
                 "kind"
+               ],
+               "additionalProperties": false
+              }
+             },
+             "pageLines": {
+              "maxItems": 200,
+              "type": "array",
+              "items": {
+               "type": "object",
+               "properties": {
+                "book_id": {
+                 "type": "string",
+                 "format": "uuid",
+                 "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "book": {
+                 "type": "string",
+                 "minLength": 1,
+                 "maxLength": 120
+                },
+                "page": {
+                 "type": "integer",
+                 "minimum": 1,
+                 "maximum": 2000
+                },
+                "mistake": {
+                 "type": "integer",
+                 "minimum": 0,
+                 "maximum": 500
+                },
+                "tajweed": {
+                 "type": "integer",
+                 "minimum": 0,
+                 "maximum": 500
+                },
+                "notes": {
+                 "maxItems": 10,
+                 "type": "array",
+                 "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                 }
+                }
+               },
+               "required": [
+                "book_id",
+                "book",
+                "page",
+                "mistake",
+                "tajweed",
+                "notes"
                ],
                "additionalProperties": false
               }
@@ -25851,6 +26279,58 @@
             ],
             "additionalProperties": false
            }
+          },
+          "pageLines": {
+           "maxItems": 200,
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "book_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+             },
+             "book": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+             },
+             "page": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2000
+             },
+             "mistake": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 500
+             },
+             "tajweed": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 500
+             },
+             "notes": {
+              "maxItems": 10,
+              "type": "array",
+              "items": {
+               "type": "string",
+               "minLength": 1,
+               "maxLength": 200
+              }
+             }
+            },
+            "required": [
+             "book_id",
+             "book",
+             "page",
+             "mistake",
+             "tajweed",
+             "notes"
+            ],
+            "additionalProperties": false
+           }
           }
          }
         },
@@ -26644,6 +27124,58 @@
             ],
             "additionalProperties": false
            }
+          },
+          "pageLines": {
+           "maxItems": 200,
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "book_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+             },
+             "book": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+             },
+             "page": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2000
+             },
+             "mistake": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 500
+             },
+             "tajweed": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 500
+             },
+             "notes": {
+              "maxItems": 10,
+              "type": "array",
+              "items": {
+               "type": "string",
+               "minLength": 1,
+               "maxLength": 200
+              }
+             }
+            },
+            "required": [
+             "book_id",
+             "book",
+             "page",
+             "mistake",
+             "tajweed",
+             "notes"
+            ],
+            "additionalProperties": false
+           }
           }
          }
         },
@@ -27390,6 +27922,58 @@
           ],
           "additionalProperties": false
          }
+        },
+        "pageLines": {
+         "maxItems": 200,
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "book_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+           },
+           "book": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+           },
+           "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2000
+           },
+           "mistake": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 500
+           },
+           "tajweed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 500
+           },
+           "notes": {
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+             "type": "string",
+             "minLength": 1,
+             "maxLength": 200
+            }
+           }
+          },
+          "required": [
+           "book_id",
+           "book",
+           "page",
+           "mistake",
+           "tajweed",
+           "notes"
+          ],
+          "additionalProperties": false
+         }
         }
        }
       },
@@ -27695,6 +28279,8 @@
         "meetings.instant",
         "meetings.invite_staff",
         "meetings.invite_students",
+        "books.manage",
+        "books.upload_own",
         "reports.read",
         "reports.write",
         "reports.resend",
@@ -33733,6 +34319,19 @@
     "classroom_mushaf_enabled": {
      "type": "boolean"
     },
+    "classroom_books_enabled": {
+     "type": "boolean"
+    },
+    "books_max_mb": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 15
+    },
+    "books_max_pages": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 2000
+    },
     "recording_consent_notice": {
      "anyOf": [
       {
@@ -34002,6 +34601,9 @@
     "meeting_link_auto",
     "meetings_in_app",
     "classroom_mushaf_enabled",
+    "classroom_books_enabled",
+    "books_max_mb",
+    "books_max_pages",
     "recording_consent_notice",
     "recording_retention_days",
     "report_teacher_edit_minutes",
@@ -51142,6 +51744,147 @@
    ]
   }
  },
+ "PATCH /books/:id": {
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    }
+   },
+   "required": [
+    "id"
+   ]
+  },
+  "body": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "title": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 120
+    },
+    "enabled": {
+     "type": "boolean"
+    }
+   }
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    },
+    "title": {
+     "type": "string"
+    },
+    "kind": {
+     "type": "string",
+     "const": "pdf"
+    },
+    "status": {
+     "type": "string",
+     "enum": [
+      "processing",
+      "ready",
+      "failed"
+     ]
+    },
+    "failure_reason": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "page_count": {
+     "anyOf": [
+      {
+       "type": "integer",
+       "minimum": -9007199254740991,
+       "maximum": 9007199254740991
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "version": {
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^[0-9a-f]{64}$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "audience": {
+     "type": "string",
+     "enum": [
+      "all_teachers",
+      "chosen",
+      "owner"
+     ]
+    },
+    "owner_teacher_id": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "teacher_ids": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+     }
+    },
+    "enabled": {
+     "type": "boolean"
+    },
+    "created_at": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+    },
+    "updated_at": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+    }
+   },
+   "required": [
+    "id",
+    "title",
+    "kind",
+    "status",
+    "failure_reason",
+    "page_count",
+    "version",
+    "audience",
+    "owner_teacher_id",
+    "teacher_ids",
+    "enabled",
+    "created_at",
+    "updated_at"
+   ]
+  }
+ },
  "PATCH /chat-lists/:id": {
   "params": {
    "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -56574,7 +57317,7 @@
      ]
     },
     "permissions": {
-     "maxItems": 120,
+     "maxItems": 122,
      "type": "array",
      "items": {
       "type": "string",
@@ -56628,6 +57371,8 @@
        "meetings.instant",
        "meetings.invite_staff",
        "meetings.invite_students",
+       "books.manage",
+       "books.upload_own",
        "reports.read",
        "reports.write",
        "reports.resend",
@@ -56791,6 +57536,8 @@
        "meetings.instant",
        "meetings.invite_staff",
        "meetings.invite_students",
+       "books.manage",
+       "books.upload_own",
        "reports.read",
        "reports.write",
        "reports.resend",
@@ -57715,6 +58462,19 @@
     "classroom_mushaf_enabled": {
      "type": "boolean"
     },
+    "classroom_books_enabled": {
+     "type": "boolean"
+    },
+    "books_max_mb": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 15
+    },
+    "books_max_pages": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 2000
+    },
     "recording_consent_notice": {
      "anyOf": [
       {
@@ -57987,6 +58747,9 @@
        "meeting_link_auto",
        "meetings_in_app",
        "classroom_mushaf_enabled",
+       "classroom_books_enabled",
+       "books_max_mb",
+       "books_max_pages",
        "recording_consent_notice",
        "recording_retention_days",
        "report_teacher_edit_minutes",
@@ -58088,6 +58851,9 @@
        "meeting_link_auto",
        "meetings_in_app",
        "classroom_mushaf_enabled",
+       "classroom_books_enabled",
+       "books_max_mb",
+       "books_max_pages",
        "recording_consent_notice",
        "recording_retention_days",
        "report_teacher_edit_minutes",
@@ -58180,6 +58946,9 @@
     "meeting_link_auto",
     "meetings_in_app",
     "classroom_mushaf_enabled",
+    "classroom_books_enabled",
+    "books_max_mb",
+    "books_max_pages",
     "recording_consent_notice",
     "recording_retention_days",
     "report_teacher_edit_minutes",
@@ -67355,6 +68124,600 @@
    ]
   }
  },
+ "POST /books/:id/retry": {
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    }
+   },
+   "required": [
+    "id"
+   ]
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    },
+    "title": {
+     "type": "string"
+    },
+    "kind": {
+     "type": "string",
+     "const": "pdf"
+    },
+    "status": {
+     "type": "string",
+     "enum": [
+      "processing",
+      "ready",
+      "failed"
+     ]
+    },
+    "failure_reason": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "page_count": {
+     "anyOf": [
+      {
+       "type": "integer",
+       "minimum": -9007199254740991,
+       "maximum": 9007199254740991
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "version": {
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^[0-9a-f]{64}$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "audience": {
+     "type": "string",
+     "enum": [
+      "all_teachers",
+      "chosen",
+      "owner"
+     ]
+    },
+    "owner_teacher_id": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "teacher_ids": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+     }
+    },
+    "enabled": {
+     "type": "boolean"
+    },
+    "created_at": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+    },
+    "updated_at": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+    }
+   },
+   "required": [
+    "id",
+    "title",
+    "kind",
+    "status",
+    "failure_reason",
+    "page_count",
+    "version",
+    "audience",
+    "owner_teacher_id",
+    "teacher_ids",
+    "enabled",
+    "created_at",
+    "updated_at"
+   ]
+  }
+ },
+ "POST /books/:id/uploaded": {
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    }
+   },
+   "required": [
+    "id"
+   ]
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    },
+    "title": {
+     "type": "string"
+    },
+    "kind": {
+     "type": "string",
+     "const": "pdf"
+    },
+    "status": {
+     "type": "string",
+     "enum": [
+      "processing",
+      "ready",
+      "failed"
+     ]
+    },
+    "failure_reason": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "page_count": {
+     "anyOf": [
+      {
+       "type": "integer",
+       "minimum": -9007199254740991,
+       "maximum": 9007199254740991
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "version": {
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^[0-9a-f]{64}$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "audience": {
+     "type": "string",
+     "enum": [
+      "all_teachers",
+      "chosen",
+      "owner"
+     ]
+    },
+    "owner_teacher_id": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "teacher_ids": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+     }
+    },
+    "enabled": {
+     "type": "boolean"
+    },
+    "created_at": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+    },
+    "updated_at": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+    }
+   },
+   "required": [
+    "id",
+    "title",
+    "kind",
+    "status",
+    "failure_reason",
+    "page_count",
+    "version",
+    "audience",
+    "owner_teacher_id",
+    "teacher_ids",
+    "enabled",
+    "created_at",
+    "updated_at"
+   ]
+  }
+ },
+ "POST /books/own/upload-url": {
+  "body": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "title": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 120
+    },
+    "version": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    },
+    "size": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 15728640
+    }
+   },
+   "required": [
+    "title",
+    "version",
+    "size"
+   ]
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "book": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+      },
+      "title": {
+       "type": "string"
+      },
+      "kind": {
+       "type": "string",
+       "const": "pdf"
+      },
+      "status": {
+       "type": "string",
+       "enum": [
+        "processing",
+        "ready",
+        "failed"
+       ]
+      },
+      "failure_reason": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "page_count": {
+       "anyOf": [
+        {
+         "type": "integer",
+         "minimum": -9007199254740991,
+         "maximum": 9007199254740991
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "version": {
+       "anyOf": [
+        {
+         "type": "string",
+         "pattern": "^[0-9a-f]{64}$"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "audience": {
+       "type": "string",
+       "enum": [
+        "all_teachers",
+        "chosen",
+        "owner"
+       ]
+      },
+      "owner_teacher_id": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid",
+         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "teacher_ids": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+       }
+      },
+      "enabled": {
+       "type": "boolean"
+      },
+      "created_at": {
+       "type": "string",
+       "format": "date-time",
+       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+      },
+      "updated_at": {
+       "type": "string",
+       "format": "date-time",
+       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+      }
+     },
+     "required": [
+      "id",
+      "title",
+      "kind",
+      "status",
+      "failure_reason",
+      "page_count",
+      "version",
+      "audience",
+      "owner_teacher_id",
+      "teacher_ids",
+      "enabled",
+      "created_at",
+      "updated_at"
+     ]
+    },
+    "upload": {
+     "type": "object",
+     "properties": {
+      "bucket": {
+       "type": "string"
+      },
+      "path": {
+       "type": "string"
+      },
+      "token": {
+       "type": "string"
+      },
+      "signed_url": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "bucket",
+      "path",
+      "token",
+      "signed_url"
+     ]
+    }
+   },
+   "required": [
+    "book",
+    "upload"
+   ]
+  }
+ },
+ "POST /books/upload-url": {
+  "body": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "title": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 120
+    },
+    "version": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    },
+    "size": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 15728640
+    }
+   },
+   "required": [
+    "title",
+    "version",
+    "size"
+   ]
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "book": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+      },
+      "title": {
+       "type": "string"
+      },
+      "kind": {
+       "type": "string",
+       "const": "pdf"
+      },
+      "status": {
+       "type": "string",
+       "enum": [
+        "processing",
+        "ready",
+        "failed"
+       ]
+      },
+      "failure_reason": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "page_count": {
+       "anyOf": [
+        {
+         "type": "integer",
+         "minimum": -9007199254740991,
+         "maximum": 9007199254740991
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "version": {
+       "anyOf": [
+        {
+         "type": "string",
+         "pattern": "^[0-9a-f]{64}$"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "audience": {
+       "type": "string",
+       "enum": [
+        "all_teachers",
+        "chosen",
+        "owner"
+       ]
+      },
+      "owner_teacher_id": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid",
+         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "teacher_ids": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+       }
+      },
+      "enabled": {
+       "type": "boolean"
+      },
+      "created_at": {
+       "type": "string",
+       "format": "date-time",
+       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+      },
+      "updated_at": {
+       "type": "string",
+       "format": "date-time",
+       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+      }
+     },
+     "required": [
+      "id",
+      "title",
+      "kind",
+      "status",
+      "failure_reason",
+      "page_count",
+      "version",
+      "audience",
+      "owner_teacher_id",
+      "teacher_ids",
+      "enabled",
+      "created_at",
+      "updated_at"
+     ]
+    },
+    "upload": {
+     "type": "object",
+     "properties": {
+      "bucket": {
+       "type": "string"
+      },
+      "path": {
+       "type": "string"
+      },
+      "token": {
+       "type": "string"
+      },
+      "signed_url": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "bucket",
+      "path",
+      "token",
+      "signed_url"
+     ]
+    }
+   },
+   "required": [
+    "book",
+    "upload"
+   ]
+  }
+ },
  "POST /calls": {
   "body": {
    "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -72678,6 +74041,124 @@
    ]
   }
  },
+ "POST /lessons/:id/books/:bookId/pages": {
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    },
+    "bookId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    }
+   },
+   "required": [
+    "id",
+    "bookId"
+   ]
+  },
+  "body": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "room_token": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 4096
+    },
+    "from": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 2000
+    },
+    "to": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 2000
+    }
+   },
+   "required": [
+    "room_token",
+    "from",
+    "to"
+   ]
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "book_id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    },
+    "version": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    },
+    "page_count": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 9007199254740991
+    },
+    "pages": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "page": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 2000
+       },
+       "url": {
+        "type": "string",
+        "format": "uri"
+       },
+       "thumb_url": {
+        "type": "string",
+        "format": "uri"
+       },
+       "w": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 9007199254740991
+       },
+       "h": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 9007199254740991
+       }
+      },
+      "required": [
+       "page",
+       "url",
+       "thumb_url",
+       "w",
+       "h"
+      ]
+     }
+    },
+    "expires_at": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+    }
+   },
+   "required": [
+    "book_id",
+    "version",
+    "page_count",
+    "pages",
+    "expires_at"
+   ]
+  }
+ },
  "POST /lessons/:id/cancel": {
   "params": {
    "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -74828,6 +76309,125 @@
     "url",
     "expires_at"
    ]
+  }
+ },
+ "POST /lessons/:id/page-marks": {
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    }
+   },
+   "required": [
+    "id"
+   ]
+  },
+  "body": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "idempotency_key": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    },
+    "student_id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    },
+    "marks": {
+     "minItems": 1,
+     "maxItems": 500,
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+       },
+       "book_id": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+       },
+       "book_version": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+       },
+       "page": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 2000
+       },
+       "x": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+       },
+       "y": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+       },
+       "kind": {
+        "type": "string",
+        "enum": [
+         "mistake",
+         "tajweed",
+         "note"
+        ]
+       },
+       "note": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+       }
+      },
+      "required": [
+       "id",
+       "book_id",
+       "book_version",
+       "page",
+       "x",
+       "y",
+       "kind"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "required": [
+    "idempotency_key",
+    "student_id",
+    "marks"
+   ],
+   "additionalProperties": false
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "saved": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 9007199254740991
+    },
+    "replayed": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "saved",
+    "replayed"
+   ],
+   "additionalProperties": false
   }
  },
  "POST /lessons/:id/propose": {
@@ -87500,6 +89100,58 @@
           ],
           "additionalProperties": false
          }
+        },
+        "pageLines": {
+         "maxItems": 200,
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "book_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+           },
+           "book": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+           },
+           "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2000
+           },
+           "mistake": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 500
+           },
+           "tajweed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 500
+           },
+           "notes": {
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+             "type": "string",
+             "minLength": 1,
+             "maxLength": 200
+            }
+           }
+          },
+          "required": [
+           "book_id",
+           "book",
+           "page",
+           "mistake",
+           "tajweed",
+           "notes"
+          ],
+          "additionalProperties": false
+         }
         }
        }
       },
@@ -88090,6 +89742,58 @@
         "required": [
          "word",
          "kind"
+        ],
+        "additionalProperties": false
+       }
+      },
+      "pageLines": {
+       "maxItems": 200,
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "book_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         },
+         "book": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+         },
+         "page": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2000
+         },
+         "mistake": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 500
+         },
+         "tajweed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 500
+         },
+         "notes": {
+          "maxItems": 10,
+          "type": "array",
+          "items": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 200
+          }
+         }
+        },
+        "required": [
+         "book_id",
+         "book",
+         "page",
+         "mistake",
+         "tajweed",
+         "notes"
         ],
         "additionalProperties": false
        }
@@ -88777,6 +90481,58 @@
           "required": [
            "word",
            "kind"
+          ],
+          "additionalProperties": false
+         }
+        },
+        "pageLines": {
+         "maxItems": 200,
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "book_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+           },
+           "book": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+           },
+           "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2000
+           },
+           "mistake": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 500
+           },
+           "tajweed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 500
+           },
+           "notes": {
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+             "type": "string",
+             "minLength": 1,
+             "maxLength": 200
+            }
+           }
+          },
+          "required": [
+           "book_id",
+           "book",
+           "page",
+           "mistake",
+           "tajweed",
+           "notes"
           ],
           "additionalProperties": false
          }
@@ -89709,6 +91465,58 @@
           "required": [
            "word",
            "kind"
+          ],
+          "additionalProperties": false
+         }
+        },
+        "pageLines": {
+         "maxItems": 200,
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "book_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+           },
+           "book": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+           },
+           "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2000
+           },
+           "mistake": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 500
+           },
+           "tajweed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 500
+           },
+           "notes": {
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+             "type": "string",
+             "minLength": 1,
+             "maxLength": 200
+            }
+           }
+          },
+          "required": [
+           "book_id",
+           "book",
+           "page",
+           "mistake",
+           "tajweed",
+           "notes"
           ],
           "additionalProperties": false
          }
@@ -90732,6 +92540,58 @@
           ],
           "additionalProperties": false
          }
+        },
+        "pageLines": {
+         "maxItems": 200,
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "book_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+           },
+           "book": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+           },
+           "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2000
+           },
+           "mistake": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 500
+           },
+           "tajweed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 500
+           },
+           "notes": {
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+             "type": "string",
+             "minLength": 1,
+             "maxLength": 200
+            }
+           }
+          },
+          "required": [
+           "book_id",
+           "book",
+           "page",
+           "mistake",
+           "tajweed",
+           "notes"
+          ],
+          "additionalProperties": false
+         }
         }
        }
       },
@@ -91316,6 +93176,58 @@
         "required": [
          "word",
          "kind"
+        ],
+        "additionalProperties": false
+       }
+      },
+      "pageLines": {
+       "maxItems": 200,
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "book_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         },
+         "book": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+         },
+         "page": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2000
+         },
+         "mistake": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 500
+         },
+         "tajweed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 500
+         },
+         "notes": {
+          "maxItems": 10,
+          "type": "array",
+          "items": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 200
+          }
+         }
+        },
+        "required": [
+         "book_id",
+         "book",
+         "page",
+         "mistake",
+         "tajweed",
+         "notes"
         ],
         "additionalProperties": false
        }
@@ -92006,6 +93918,58 @@
           ],
           "additionalProperties": false
          }
+        },
+        "pageLines": {
+         "maxItems": 200,
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "book_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+           },
+           "book": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+           },
+           "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2000
+           },
+           "mistake": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 500
+           },
+           "tajweed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 500
+           },
+           "notes": {
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+             "type": "string",
+             "minLength": 1,
+             "maxLength": 200
+            }
+           }
+          },
+          "required": [
+           "book_id",
+           "book",
+           "page",
+           "mistake",
+           "tajweed",
+           "notes"
+          ],
+          "additionalProperties": false
+         }
         }
        }
       },
@@ -92180,7 +94144,7 @@
      ]
     },
     "permissions": {
-     "maxItems": 120,
+     "maxItems": 122,
      "type": "array",
      "items": {
       "type": "string",
@@ -92234,6 +94198,8 @@
        "meetings.instant",
        "meetings.invite_staff",
        "meetings.invite_students",
+       "books.manage",
+       "books.upload_own",
        "reports.read",
        "reports.write",
        "reports.resend",
@@ -92402,6 +94368,8 @@
        "meetings.instant",
        "meetings.invite_staff",
        "meetings.invite_students",
+       "books.manage",
+       "books.upload_own",
        "reports.read",
        "reports.write",
        "reports.resend",
@@ -92605,6 +94573,8 @@
        "meetings.instant",
        "meetings.invite_staff",
        "meetings.invite_students",
+       "books.manage",
+       "books.upload_own",
        "reports.read",
        "reports.write",
        "reports.resend",
@@ -114801,6 +116771,159 @@
    ]
   }
  },
+ "PUT /books/:id/teachers": {
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    }
+   },
+   "required": [
+    "id"
+   ]
+  },
+  "body": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "audience": {
+     "type": "string",
+     "enum": [
+      "all_teachers",
+      "chosen"
+     ]
+    },
+    "teacher_ids": {
+     "maxItems": 500,
+     "type": "array",
+     "items": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+     }
+    }
+   },
+   "required": [
+    "audience",
+    "teacher_ids"
+   ]
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    },
+    "title": {
+     "type": "string"
+    },
+    "kind": {
+     "type": "string",
+     "const": "pdf"
+    },
+    "status": {
+     "type": "string",
+     "enum": [
+      "processing",
+      "ready",
+      "failed"
+     ]
+    },
+    "failure_reason": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "page_count": {
+     "anyOf": [
+      {
+       "type": "integer",
+       "minimum": -9007199254740991,
+       "maximum": 9007199254740991
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "version": {
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^[0-9a-f]{64}$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "audience": {
+     "type": "string",
+     "enum": [
+      "all_teachers",
+      "chosen",
+      "owner"
+     ]
+    },
+    "owner_teacher_id": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "teacher_ids": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+     }
+    },
+    "enabled": {
+     "type": "boolean"
+    },
+    "created_at": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+    },
+    "updated_at": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+    }
+   },
+   "required": [
+    "id",
+    "title",
+    "kind",
+    "status",
+    "failure_reason",
+    "page_count",
+    "version",
+    "audience",
+    "owner_teacher_id",
+    "teacher_ids",
+    "enabled",
+    "created_at",
+    "updated_at"
+   ]
+  }
+ },
  "PUT /chat-lists/:id/threads/:phone": {
   "params": {
    "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -115817,6 +117940,19 @@
     "classroom_mushaf_enabled": {
      "type": "boolean"
     },
+    "classroom_books_enabled": {
+     "type": "boolean"
+    },
+    "books_max_mb": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 15
+    },
+    "books_max_pages": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 2000
+    },
     "recording_consent_notice": {
      "anyOf": [
       {
@@ -116086,6 +118222,9 @@
     "meeting_link_auto",
     "meetings_in_app",
     "classroom_mushaf_enabled",
+    "classroom_books_enabled",
+    "books_max_mb",
+    "books_max_pages",
     "recording_consent_notice",
     "recording_retention_days",
     "report_teacher_edit_minutes",
@@ -116331,6 +118470,19 @@
     "classroom_mushaf_enabled": {
      "type": "boolean"
     },
+    "classroom_books_enabled": {
+     "type": "boolean"
+    },
+    "books_max_mb": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 15
+    },
+    "books_max_pages": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 2000
+    },
     "recording_consent_notice": {
      "anyOf": [
       {
@@ -116600,6 +118752,9 @@
     "meeting_link_auto",
     "meetings_in_app",
     "classroom_mushaf_enabled",
+    "classroom_books_enabled",
+    "books_max_mb",
+    "books_max_pages",
     "recording_consent_notice",
     "recording_retention_days",
     "report_teacher_edit_minutes",
@@ -116846,6 +119001,19 @@
     "classroom_mushaf_enabled": {
      "type": "boolean"
     },
+    "classroom_books_enabled": {
+     "type": "boolean"
+    },
+    "books_max_mb": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 15
+    },
+    "books_max_pages": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 2000
+    },
     "recording_consent_notice": {
      "anyOf": [
       {
@@ -117115,6 +119283,9 @@
     "meeting_link_auto",
     "meetings_in_app",
     "classroom_mushaf_enabled",
+    "classroom_books_enabled",
+    "books_max_mb",
+    "books_max_pages",
     "recording_consent_notice",
     "recording_retention_days",
     "report_teacher_edit_minutes",
@@ -119234,6 +121405,58 @@
           ],
           "additionalProperties": false
          }
+        },
+        "pageLines": {
+         "maxItems": 200,
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "book_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+           },
+           "book": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+           },
+           "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2000
+           },
+           "mistake": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 500
+           },
+           "tajweed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 500
+           },
+           "notes": {
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+             "type": "string",
+             "minLength": 1,
+             "maxLength": 200
+            }
+           }
+          },
+          "required": [
+           "book_id",
+           "book",
+           "page",
+           "mistake",
+           "tajweed",
+           "notes"
+          ],
+          "additionalProperties": false
+         }
         }
        }
       },
@@ -119823,6 +122046,58 @@
         "required": [
          "word",
          "kind"
+        ],
+        "additionalProperties": false
+       }
+      },
+      "pageLines": {
+       "maxItems": 200,
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "book_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         },
+         "book": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+         },
+         "page": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2000
+         },
+         "mistake": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 500
+         },
+         "tajweed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 500
+         },
+         "notes": {
+          "maxItems": 10,
+          "type": "array",
+          "items": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 200
+          }
+         }
+        },
+        "required": [
+         "book_id",
+         "book",
+         "page",
+         "mistake",
+         "tajweed",
+         "notes"
         ],
         "additionalProperties": false
        }
@@ -120501,6 +122776,58 @@
           "required": [
            "word",
            "kind"
+          ],
+          "additionalProperties": false
+         }
+        },
+        "pageLines": {
+         "maxItems": 200,
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "book_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+           },
+           "book": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+           },
+           "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2000
+           },
+           "mistake": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 500
+           },
+           "tajweed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 500
+           },
+           "notes": {
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+             "type": "string",
+             "minLength": 1,
+             "maxLength": 200
+            }
+           }
+          },
+          "required": [
+           "book_id",
+           "book",
+           "page",
+           "mistake",
+           "tajweed",
+           "notes"
           ],
           "additionalProperties": false
          }
@@ -121516,6 +123843,58 @@
           ],
           "additionalProperties": false
          }
+        },
+        "pageLines": {
+         "maxItems": 200,
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "book_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+           },
+           "book": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+           },
+           "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2000
+           },
+           "mistake": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 500
+           },
+           "tajweed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 500
+           },
+           "notes": {
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+             "type": "string",
+             "minLength": 1,
+             "maxLength": 200
+            }
+           }
+          },
+          "required": [
+           "book_id",
+           "book",
+           "page",
+           "mistake",
+           "tajweed",
+           "notes"
+          ],
+          "additionalProperties": false
+         }
         }
        }
       },
@@ -122099,6 +124478,58 @@
         "required": [
          "word",
          "kind"
+        ],
+        "additionalProperties": false
+       }
+      },
+      "pageLines": {
+       "maxItems": 200,
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "book_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         },
+         "book": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+         },
+         "page": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2000
+         },
+         "mistake": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 500
+         },
+         "tajweed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 500
+         },
+         "notes": {
+          "maxItems": 10,
+          "type": "array",
+          "items": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 200
+          }
+         }
+        },
+        "required": [
+         "book_id",
+         "book",
+         "page",
+         "mistake",
+         "tajweed",
+         "notes"
         ],
         "additionalProperties": false
        }
@@ -122777,6 +125208,58 @@
           "required": [
            "word",
            "kind"
+          ],
+          "additionalProperties": false
+         }
+        },
+        "pageLines": {
+         "maxItems": 200,
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "book_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+           },
+           "book": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+           },
+           "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2000
+           },
+           "mistake": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 500
+           },
+           "tajweed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 500
+           },
+           "notes": {
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+             "type": "string",
+             "minLength": 1,
+             "maxLength": 200
+            }
+           }
+          },
+          "required": [
+           "book_id",
+           "book",
+           "page",
+           "mistake",
+           "tajweed",
+           "notes"
           ],
           "additionalProperties": false
          }
