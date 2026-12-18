@@ -2,11 +2,11 @@
 // compose file is valid for the Docker CLI.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { caddy, composePath, deploy, roll, rollback, services } from './compose.fixture.mjs';
+import { caddy, composePath, deploy, roll, rollback, root, services } from './compose.fixture.mjs';
 
 test('the load balancer: a pinned image, its own config only, every copy with active health checks', () => {
   assert.match(services['ayat-lb'].image, /^caddy:\d+\.\d+\.\d+-alpine$/);
@@ -20,6 +20,13 @@ test('the load balancer: a pinned image, its own config only, every copy with ac
   ]) {
     assert.ok(caddy.includes(d), d);
   }
+  // docs/09 «Draining a copy»: the API answers 503 only to a /health call carrying this header.
+  assert.match(caddy, /health_headers \{\n\t+X-AB-LB-Check 1\n\t+\}/, 'the LB check names itself');
+  assert.match(
+    readFileSync(root('apps/api/src/config/role/drain/lb-check.ts'), 'utf8'),
+    /LB_CHECK_HEADER = 'x-ab-lb-check'/,
+    'the API listens for the header the LB sends',
+  );
   assert.match(caddy, /admin localhost:2019/, 'the admin API stays inside the container');
   assert.match(caddy, /@internal path \/internal \/internal\/\*\n\s*respond @internal 404/, '/internal never reaches a copy from outside');
   assert.ok(caddy.indexOf('respond @internal 404') < caddy.indexOf('reverse_proxy'));
