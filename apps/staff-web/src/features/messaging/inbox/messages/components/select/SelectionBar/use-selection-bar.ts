@@ -21,13 +21,10 @@ export function useSelectionBar() {
   const picked = [...selection.picked.values()];
   const forwardable = picked.filter(canForward);
   const copy = () => {
-    const text = copyMessages(
-      picked.map((m) => copyOf(m, chat)),
-      {
-        clock,
-        mediaLabel: t.inbox.media.other,
-      },
-    );
+    const text = copyMessages(picked.map((m) => copyOf(m, chat)), {
+      clock,
+      mediaLabel: t.inbox.media.other,
+    });
     void copyText(text).then((ok) => {
       const tone = ok ? 'info' : 'error';
       selection.finish({ text: COPIED[tone], tone });

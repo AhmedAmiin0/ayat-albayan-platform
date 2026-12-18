@@ -1,11 +1,6 @@
 import type { StaffTree as InboxMode } from '@ab/client-core';
 import { counted } from '@ab/core';
-import {
-  FORWARD_MAX_TARGETS,
-  type ForwardResponse,
-  type MessageView,
-  type ThreadView,
-} from '@ab/shared';
+import { FORWARD_MAX_TARGETS, type ForwardResponse, type MessageView, type ThreadView } from '@ab/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Button, Dialog, FormAlert, SearchInput, t } from '@ab/web-kit';
@@ -54,9 +49,7 @@ export function ForwardDialog(props: ForwardDialogProps) {
     setPicked(next);
   };
   const threads = (list.data?.items ?? []).filter((th) => th.phone_e164 !== from);
-  const counter = t.inbox.forward.selected
-    .replace('{count}', String(picked.size))
-    .replace('{max}', max);
+  const counter = t.inbox.forward.selected.replace('{count}', String(picked.size)).replace('{max}', max);
 
   return (
     <Dialog
@@ -66,9 +59,7 @@ export function ForwardDialog(props: ForwardDialogProps) {
       className="sm:max-w-[480px]"
       hint={
         <span aria-live="polite">
-          {many && (
-            <span className="block">{t.crm.inbox.select.forwardPick.replace('{max}', max)}</span>
-          )}
+          {many && <span className="block">{t.crm.inbox.select.forwardPick.replace('{max}', max)}</span>}
           {counter}
           {full && <span className="block">{t.inbox.forward.max.replace('{max}', max)}</span>}
         </span>

@@ -11,6 +11,12 @@ import type { CrmContactPanelProps } from './CrmContactPanel.types';
 
 const S = t.crm.inbox.screen;
 
+/** Staff see the number left to right; a teacher's key is a ref, so the words say it is hidden. */
+const identityOf = (phone: string, shown: boolean) =>
+  shown
+    ? { identity: formatPhone(phone), identityDir: 'ltr' as const }
+    : { identity: S.hiddenNumber, identityDir: undefined };
+
 /** A teacher's chat key is a ref, and the API sends them no lead owner: neither is shown. */
 export function useCrmContactPanel({ phone, lessons }: CrmContactPanelProps) {
   const chat = useCrmChat(phone);
@@ -20,13 +26,11 @@ export function useCrmContactPanel({ phone, lessons }: CrmContactPanelProps) {
   const state = useQuery({ ...ask, enabled: chat.id !== null });
   const owner = state.data?.lead_owner ?? null;
   const notes = useLogNotes();
-  const phoneShown = showsPhone(mode);
   return {
     shown: chat.id !== null,
     noNotes: notes.length === 0,
     noLessons: lessons.length === 0,
-    identity: phoneShown ? formatPhone(phone) : S.hiddenNumber,
-    identityDir: phoneShown ? ('ltr' as const) : undefined,
+    ...identityOf(phone, showsPhone(mode)),
     owner: owner ? S.leadOwner.replace('{name}', owner.name) : null,
     notes: notes.map((n) => ({
       id: n.id,
