@@ -71,4 +71,26 @@ describe('RadioChips', () => {
     expect(screen.getByRole('group').hasAttribute('aria-invalid')).toBe(false);
     expect(screen.getByRole('group').querySelector('legend')?.textContent).toBe('الجنس');
   });
+
+  it('a detail line joins the label in the name; an act chip is told apart by edge and wash', () => {
+    const times = [
+      { value: '13:00', label: '1:00 م' },
+      { value: '13:30', label: '1:30 م', detail: '▲ أسبوعان', tone: 'act' as const },
+    ];
+    render(<RadioChips name="t" legend="ظهرًا" options={times} value={null} onChange={vi.fn()} />);
+    const busy = screen.getByRole('radio', { name: '1:30 م ▲ أسبوعان' });
+    const chip = busy.nextElementSibling;
+    expect(chip?.className).toMatch(/border-act/);
+    expect(chip?.className).toMatch(/bg-act-soft/);
+    expect(chip?.className).toMatch(/flex-col/);
+    const free = screen.getByRole('radio', { name: '1:00 م' }).nextElementSibling;
+    expect(free?.className).toMatch(/border-input/);
+    expect(free?.className).not.toMatch(/flex-col/);
+  });
+
+  it('one name for every chip: one tab stop, the arrow keys move between them natively', () => {
+    render(<RadioChips name="t" legend="ظهرًا" options={OPTIONS} value="male" onChange={vi.fn()} />);
+    const names = screen.getAllByRole('radio').map((r) => r.getAttribute('name'));
+    expect(new Set(names)).toEqual(new Set(['t']));
+  });
 });

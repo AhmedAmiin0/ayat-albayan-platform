@@ -1,4 +1,5 @@
-import { fireEvent, screen } from '@testing-library/react';
+import { counted } from '@ab/core';
+import { fireEvent, screen, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
@@ -11,7 +12,6 @@ import {
   pickSlot,
   pickTeacher,
   pickWednesday,
-  rowInputs,
   routeSend,
   SISTER_ID,
   SLOT,
@@ -92,14 +92,15 @@ describe('BookingWizard from a student profile (R-SCH-06)', () => {
 
     await pickSlot();
     expect(
-      String(apiFetch.mock.calls.find(([p]) => String(p).startsWith('/booking/slots'))?.[0]),
+      String(apiFetch.mock.calls.find(([p]) => String(p).startsWith('/booking/weekly-slots'))?.[0]),
     ).toContain(`studentIds=${STUDENT_ID}%2C${SISTER_ID}`);
-    // The paid package came first, so a second day at its own time is set right in a second lesson
-    // row (date + time), and the whole series is checked there before the review.
-    expect(screen.getByText(t.booking.pickDayTimes)).toBeTruthy();
-    pickWednesday();
-    const second = await rowInputs(2);
-    expect(second.time).toHaveProperty('value', '19:30');
+    // The paid package came first, so a second day at its own time is picked right on the days
+    // picker (up to the package's two days a week), and the whole series is checked there.
+    expect(screen.getByText(counted(t.booking.pickUpToNDays, 2))).toBeTruthy();
+    await pickWednesday();
+    const wednesday = t.courseDays.timeFor.replace('{day}', t.enums.weekday[3]);
+    const row = screen.getByRole('region', { name: wednesday });
+    expect(within(row).getByText(t.courseDays.status.free)).toBeTruthy();
     expect(await screen.findByText(t.booking.seriesFree)).toBeTruthy();
     const dayTimes = [{ weekday: 3, startTimeLocal: '19:30' }];
     expect(apiSend).toHaveBeenCalledWith(

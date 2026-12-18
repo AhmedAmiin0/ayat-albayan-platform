@@ -1,4 +1,5 @@
 import { formErrorText, MoveReason, t } from '@ab/web-kit';
+import { AdminCourseChange } from '@/features/teaching/booking';
 import { ScopeRadios } from '@/features/teaching/schedule/reschedule/ScopeRadios';
 import { MoveActions } from './MoveActions';
 import { NewTime } from './NewTime';
@@ -7,6 +8,7 @@ import { useRescheduleForm } from './use-reschedule-form';
 
 export function RescheduleForm(props: RescheduleFormProps) {
   const { form, formId, draft, messages, ...move } = useRescheduleForm(props);
+  if (move.courseChange) return <AdminCourseChange {...move.courseChange} />;
   return (
     <form.AppForm>
       <section aria-label={t.lessons.rescheduleTitle} className="grid gap-4">

@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
@@ -6,7 +6,6 @@ import {
   ABRAR,
   next,
   pickTeacherAndSlot,
-  rowInputs,
   routeSend,
 } from '@/features/teaching/booking/wizard-fixture';
 import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
@@ -60,7 +59,9 @@ describe('BookingWizard steps wait for a choice (R-SCH-06)', () => {
       true,
     );
     await pickTeacherAndSlot();
-    expect((await rowInputs(1)).time).toHaveProperty('value', '17:00');
+    const sunday = t.courseDays.timeFor.replace('{day}', t.enums.weekday[0]);
+    const row = await screen.findByRole('region', { name: sunday });
+    expect(within(row).getByRole('radio', { name: /^5:00 م/, checked: true })).toBeTruthy();
     await waitFor(() =>
       expect(screen.getByRole('button', { name: t.booking.next }).hasAttribute('disabled')).toBe(
         false,

@@ -7,4 +7,5 @@ export * from '@ab/web-kit/portal/portal.api-fixture';
 export * from '@ab/web-kit/portal/portal.fixtures';
 export * from '@ab/web-kit/portal/portal.render';
 export * from '@ab/web-kit/portal/recordings/recordings.fixtures';
+export * from '@ab/web-kit/schedule/WeekdayTimePicker/weekly.fixtures';
 export type * as HttpEnv from '@ab/web-kit/lib/http/env/env';

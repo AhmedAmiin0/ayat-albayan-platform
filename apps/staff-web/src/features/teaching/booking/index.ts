@@ -69,8 +69,7 @@ export {
   useBookingMode,
   useChatReturn,
 } from './mode';
-export { ByDayPicker, type ByDayPickerProps } from './steps/slots/ByDayPicker';
-export { dayAtText, DayTimesList, type DayTimesListProps } from './steps/slots/DayTimesList';
-export { courseNear, pickedText, SlotStep, type SlotStepProps } from './steps/slots/SlotStep';
+export { dayAtText } from './steps/slots/day-at';
+export { pickedText, SlotStep, type SlotStepProps } from './steps/slots/SlotStep';
 export { TrialDatesSection } from './trial-date/TrialDatesSection';
 export { TrialDateDialog, type TrialDateDialogProps } from './trial-date/dialog/TrialDateDialog';

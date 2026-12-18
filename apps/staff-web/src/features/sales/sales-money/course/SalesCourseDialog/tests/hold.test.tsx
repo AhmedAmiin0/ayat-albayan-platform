@@ -50,7 +50,7 @@ describe('«أيام الحلقات» before the payment', () => {
     const abrar = await screen.findByRole('radio', { name: new RegExp(ABRAR.display_name_ar) });
     await waitFor(() => expect(abrar).toHaveProperty('checked', true));
     await pickSlot();
-    pickWednesday();
+    await pickWednesday();
     await screen.findByText(t.booking.seriesFree);
     next();
     const submit = screen.getByRole('button', { name: t.booking.submit });

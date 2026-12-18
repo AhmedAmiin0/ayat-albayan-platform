@@ -38,17 +38,16 @@ describe('picks of a package (one slot per weekday, each with its time)', () => 
     expect(draftPicks(ready({ startsAt: null, extra: [TUE_1930] }))).toEqual([]);
   });
 
-  it('tapping adds, a tap on an earlier day moves startsAt, the same slot again removes it', () => {
-    const one = ready({ extra: [] });
-    const two = { ...one, ...pickPatch(one, TUE_1930) };
-    expect(two).toMatchObject({ startsAt: SUN_17, extra: [TUE_1930] });
-    expect(pickPatch(two, SAT_10)).toEqual({ startsAt: SAT_10, extra: [SUN_17, TUE_1930] });
-    expect(pickPatch(two, SUN_17)).toEqual({ startsAt: TUE_1930, extra: [] });
-    expect(pickPatch(ready({ extra: [] }), SUN_17)).toEqual({ startsAt: null, extra: [] });
+  it('a package’s picks in any order: the earliest leads, adding a day keeps the others', () => {
+    expect(withPicks([TUE_1930, SAT_10, SUN_17])).toEqual({
+      startsAt: SAT_10,
+      extra: [SUN_17, TUE_1930],
+    });
+    expect(withPicks([TUE_1930])).toEqual({ startsAt: TUE_1930, extra: [] });
   });
 
   it('a trial or a makeup is one lesson: the tap replaces it, extra never counts', () => {
-    expect(pickPatch(ready({ kind: 'trial', pkg: 'trial' }), TUE_1930)).toEqual({ startsAt: TUE_1930, extra: [] });
+    expect(pickPatch(TUE_1930)).toEqual({ startsAt: TUE_1930, extra: [] });
     expect(days(ready({ kind: 'trial', pkg: 'trial', extra: [TUE_1930] }))).toEqual([0]);
     expect(days(ready({ extra: [TUE_1930] }))).toEqual([0, 2]);
     expect(days(ready({ startsAt: null }))).toEqual([]);

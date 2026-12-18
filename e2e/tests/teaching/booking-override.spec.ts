@@ -1,7 +1,7 @@
 import { ar, expect, test } from '../../support/core/fixtures';
 import { uploadInvoice } from '../../support/finance/invoice';
 import { addDays, nextWeekSaturday, resetAbrar, riyadh, ruleOf, seedFamily, seedLesson, setAvailability, withSql } from '../../support/core/schedule';
-import { fillLessonRow } from '../../support/teaching/lesson-rows';
+import { lessonDayRow, pickLessonDay } from '../../support/teaching/lesson-days';
 
 // Booking over a clash (R-SCH-04): the override reason lands on the clashing lessons only.
 
@@ -27,8 +27,10 @@ test.describe('booking override with a reason (R-SCH-04)', () => {
     await next();
     await next(); // package 8, 45 min
     const step = admin.getByRole('region', { name: ar.booking.steps.slot });
-    await fillLessonRow(step, 1, { weekday: 0, time: '16:00' });
-    await expect(step.getByText(ar.booking.conflictTitle)).toBeVisible(); // busy at once
+    await pickLessonDay(step, { weekday: 0, time: '16:00' });
+    // Busy at once: the day says which week, the admin may still pick it.
+    const busyOne = new RegExp(`^${ar.courseDays.status.busyOn.one}:`);
+    await expect(lessonDayRow(step, 0).getByText(busyOne)).toBeVisible();
     await expect(step.getByText(ar.booking.seriesCheck.replace('{n}', '1'))).toBeVisible(); // the check sees the clash early
     await next();
     await uploadInvoice(admin);

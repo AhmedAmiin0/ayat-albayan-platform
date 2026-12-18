@@ -42,7 +42,6 @@ async function toReview(mode: BookingMode, onDone = vi.fn()) {
       <CourseChangeForm view={CHANGE_VIEW} onDone={onDone} />
     </BookingModeContext.Provider>,
   );
-  await screen.findAllByRole('button', { name: /5:00 م/ });
   await swapSundayForMonday();
   fireEvent.click(screen.getByRole('button', { name: t.booking.next }));
   return onDone;

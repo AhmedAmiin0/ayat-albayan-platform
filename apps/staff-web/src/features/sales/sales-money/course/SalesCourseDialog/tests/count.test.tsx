@@ -1,13 +1,7 @@
 import { counted } from '@ab/core';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import {
-  ABRAR,
-  fillRow,
-  next,
-  pickSlot,
-  pickWednesday,
-} from '@/features/teaching/booking/wizard-fixture';
+import { ABRAR, next, pickSlot, pickWednesday } from '@/features/teaching/booking/wizard-fixture';
 import { dateLabel } from '@/features/teaching/schedule';
 import { t } from '@ab/web-kit';
 import { renderWithClient } from '@/features/messaging/inbox/testing/test-utils';
@@ -66,7 +60,7 @@ describe('the assistant’s course: one up to the plan’s days, each with its t
     expect(screen.getByText(t.booking.fewerDaysNote)).toBeTruthy();
     expect(await screen.findByText(t.booking.seriesFree)).toBeTruthy();
     expect(nextButton().hasAttribute('disabled')).toBe(false);
-    pickWednesday();
+    await pickWednesday();
     await waitFor(() => expect(screen.queryByText(t.booking.fewerDaysNote)).toBeNull());
     expect(await screen.findByText(t.booking.seriesFree)).toBeTruthy();
     expect(nextButton().hasAttribute('disabled')).toBe(false);
@@ -126,16 +120,16 @@ describe('the assistant’s course: one up to the plan’s days, each with its t
     expect(body).not.toHaveProperty('dayTimes');
   });
 
-  it('clearing a day’s time: no day is kept half-picked, «التالي» waits; removing it goes on', async () => {
+  it('a day with no time yet: no day is kept half-picked, «التالي» waits; unticking it goes on', async () => {
     routeCourseSend(apiSend);
     await toSlotStep();
-    pickWednesday();
-    fillRow(2, '2026-10-07', '');
-    expect(nextButton().hasAttribute('disabled')).toBe(true);
+    expect(await screen.findByText(t.booking.seriesFree)).toBeTruthy();
+    const wednesday = { name: t.enums.weekday[3] };
+    fireEvent.click(screen.getByRole('checkbox', wednesday));
+    await waitFor(() => expect(nextButton().hasAttribute('disabled')).toBe(true));
     expect(screen.queryByText(t.booking.seriesFree)).toBeNull(); // no picks, so no series check
-    const second = screen.getByRole('group', { name: t.lessonTimes.row.replace('{n}', '2') });
-    const remove = new RegExp(t.booking.removeDay.replace('{day}', ''));
-    fireEvent.click(within(second).getByRole('button', { name: remove }));
+    expect(screen.getByText(t.booking.pickDayTimes)).toBeTruthy();
+    fireEvent.click(screen.getByRole('checkbox', wednesday));
     expect(await screen.findByText(t.booking.seriesFree)).toBeTruthy();
     expect(nextButton().hasAttribute('disabled')).toBe(false);
   });

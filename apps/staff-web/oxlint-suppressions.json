@@ -4527,14 +4527,6 @@
       "count": 2
     }
   },
-  "src/features/teaching/booking/course-change/ChangePicker.tsx": {
-    "stylistic/max-len": {
-      "count": 2
-    },
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/features/teaching/booking/course-change/ChangeReview.tsx": {
     "max-lines-per-function": {
       "count": 1
@@ -4566,7 +4558,7 @@
   },
   "src/features/teaching/booking/draft/draft.days.ts": {
     "stylistic/max-len": {
-      "count": 3
+      "count": 2
     }
   },
   "src/features/teaching/booking/draft/draft.flows.ts": {
@@ -4722,15 +4714,7 @@
       "count": 1
     }
   },
-  "src/features/teaching/booking/steps/slots/ByDayPicker.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/features/teaching/booking/steps/slots/SlotStep/SlotStep.tsx": {
-    "stylistic/max-len": {
-      "count": 2
-    },
     "ab/module-boundaries": {
       "count": 1
     }

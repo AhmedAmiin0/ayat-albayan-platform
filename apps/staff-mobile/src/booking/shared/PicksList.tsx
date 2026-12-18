@@ -1,6 +1,5 @@
-import { wallParts } from '@ab/schedule';
 import { View } from 'react-native';
-import { t, AppText, Button, type, useTheme } from '@ab/mobile-kit';
+import { t, AppText, type, useTheme } from '@ab/mobile-kit';
 import { SectionLabel } from '@/core/ui/surface/SectionLabel';
 import { dayLine } from './picks';
 import { useViewerClock } from '@/core/lib/clock';
@@ -9,14 +8,10 @@ interface PicksListProps {
   picks: readonly string[];
   /** The family's zone: each day's weekday and time. */
   tz: string;
-  /** Unpicks one day; without it the list is read-only (the review). */
-  onRemove?: (pick: string) => void;
 }
 
-const weekdays: Record<string, string | undefined> = t.enums.weekday;
-
-/** Earliest first. */
-export function PicksList({ picks, tz, onRemove }: PicksListProps) {
+/** The review's picked days, earliest first. */
+export function PicksList({ picks, tz }: PicksListProps) {
   const viewer = useViewerClock();
   const { color } = useTheme();
   const text = {
@@ -34,15 +29,6 @@ export function PicksList({ picks, tz, onRemove }: PicksListProps) {
       {picks.map((pick) => (
         <View key={pick} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 }}>
           <AppText style={{ ...text, flex: 1 }}>{dayLine(pick, tz, viewer)}</AppText>
-          {onRemove ? (
-            <View testID="pick-remove" style={{ flex: 1 }}>
-              <Button
-                variant="danger"
-                label={t.booking.removeDay.replace('{day}', weekdays[String(wallParts(pick, tz).weekday)] ?? '')}
-                onPress={() => onRemove(pick)}
-              />
-            </View>
-          ) : null}
         </View>
       ))}
     </View>

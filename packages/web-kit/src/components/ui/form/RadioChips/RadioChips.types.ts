@@ -1,8 +1,20 @@
+/** A chip that needs a look: `act` for a time the course cannot always have (busy in a week). */
+export type ChipTone = 'act';
+
+export interface ChipOption<V extends string> {
+  value: V;
+  label: string;
+  disabled?: boolean;
+  /** A second, smaller line inside the chip; part of the radio's name. */
+  detail?: string | undefined;
+  tone?: ChipTone | undefined;
+}
+
 export interface RadioChipsProps<V extends string> {
   /** Radio group name (unique per form). */
   name: string;
   legend: string;
-  options: readonly { value: V; label: string; disabled?: boolean }[];
+  options: readonly ChipOption<V>[];
   value: V | null;
   onChange: (value: V) => void;
   required?: boolean;
@@ -17,4 +29,8 @@ export interface RadioChipsProps<V extends string> {
   describedBy?: string | undefined;
 }
 
-export type ChipLook = Pick<RadioChipsProps<string>, 'equal' | 'scroll' | 'invalid'>;
+export type ChipLook = Pick<RadioChipsProps<string>, 'equal' | 'scroll' | 'invalid'> & {
+  tone?: ChipTone | undefined;
+  /** The chip carries a detail line under its label. */
+  stacked?: boolean;
+};

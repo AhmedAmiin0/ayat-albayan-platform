@@ -50,7 +50,8 @@ test('a clash: only «اختر موعدًا آخر», no override, nothing saved
   expect(screen.queryByRole('button', { name: t.booking.override })).toBeNull();
   expect(isDisabled(t.booking.courseChange.submit)).toBe(true);
   await press('button', t.booking.changeSlot);
-  expect(await screen.findByTestId('lesson-date-0')).toBeTruthy();
+  const monday = { name: t.enums.weekday['1'], checked: true };
+  expect(await screen.findByRole('checkbox', monday)).toBeTruthy(); // the picks stay
   expect(sent(CHANGE)).toHaveLength(0);
 });
 

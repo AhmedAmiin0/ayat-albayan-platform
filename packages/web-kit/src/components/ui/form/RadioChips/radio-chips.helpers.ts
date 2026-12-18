@@ -7,14 +7,21 @@ const PHONE_SCROLL =
 const PHONE_EQUAL_CHIP =
   'max-[480px]:flex max-[480px]:h-full max-[480px]:justify-center max-[480px]:px-2 max-[480px]:py-2 max-[480px]:text-center';
 
+// The act edge and wash (5.15:1, docs/07) say «not every week» before the text is read.
+const EDGE = {
+  plain: 'border-input',
+  act: 'border-act bg-act-soft text-act',
+} as const;
+
 export const rowClass = ({ equal, scroll }: ChipLook) =>
   cn('flex flex-wrap gap-2', equal && PHONE_GRID, scroll && PHONE_SCROLL);
 
-export const chipClass = ({ equal, invalid }: ChipLook) =>
+export const chipClass = ({ equal, invalid, tone, stacked }: ChipLook) =>
   cn(
     'inline-flex min-h-12 items-center rounded-md border px-4 text-sm font-medium text-ink-2',
     equal && PHONE_EQUAL_CHIP,
-    invalid ? 'border-danger' : 'border-input',
+    stacked && 'flex-col justify-center py-1 leading-tight',
+    invalid ? 'border-danger' : EDGE[tone ?? 'plain'],
     // Selected: the lapis edge doubled by an inset ring (≥ 3:1 in both themes, stronger
     // than the unselected input edge) on the green wash, the label in semibold ink.
     'peer-checked:border-lapis peer-checked:bg-lapis-wash peer-checked:ring-1 peer-checked:ring-inset',
