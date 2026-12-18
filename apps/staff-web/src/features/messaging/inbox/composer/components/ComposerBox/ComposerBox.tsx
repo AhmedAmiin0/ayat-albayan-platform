@@ -1,7 +1,8 @@
 import { ChatGlyph, EmojiPanel, GrowingField, Icon, IconButton, cn, t } from '@ab/web-kit';
 import type { ComposerBoxProps } from './ComposerBox.types';
-import { BOX_CLASS, SEND_CLASS } from './composer-box.helpers';
+import { BOX_CLASS } from './composer-box.helpers';
 import { FullScreenEditor } from './FullScreenEditor';
+import { SendButton } from './SendButton';
 import { useComposerBox } from './use-composer-box';
 
 /**
@@ -27,15 +28,7 @@ export function ComposerBox(props: ComposerBoxProps) {
         <IconButton label={t.crm.inbox.composer.expand} onClick={box.openFull}>
           <Icon name="expand" className="size-5" />
         </IconButton>
-        <IconButton
-          type="submit"
-          label={props.send.label ?? t.crm.inbox.composer.send}
-          disabled={props.send.disabled}
-          aria-busy={props.send.busy || undefined}
-          className={SEND_CLASS}
-        >
-          <Icon name="send" className="size-5" />
-        </IconButton>
+        <SendButton send={props.send} />
       </div>
       {box.full && (
         <FullScreenEditor

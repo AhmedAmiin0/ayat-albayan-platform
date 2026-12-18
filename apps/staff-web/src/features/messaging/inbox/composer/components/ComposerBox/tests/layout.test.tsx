@@ -38,9 +38,12 @@ describe('ComposerBox layout', () => {
     expect(send.hasAttribute('disabled')).toBe(true);
   });
 
-  it('a composer may name its send (the note tab saves, it does not send)', () => {
+  it('a composer may name its send: a text button (the note tab saves, it does not send)', () => {
     render(<Harness start="x" sendLabel={t.crm.inbox.notes.save} />);
-    expect(screen.getByRole('button', { name: t.crm.inbox.notes.save })).toBeTruthy();
+    const save = screen.getByRole('button', { name: t.crm.inbox.notes.save });
+    expect(save.textContent).toBe(t.crm.inbox.notes.save);
+    expect(save.getAttribute('type')).toBe('submit');
+    expect(save.querySelector('svg')).toBeNull();
     expect(screen.queryByRole('button', { name: B.send })).toBeNull();
   });
 });
