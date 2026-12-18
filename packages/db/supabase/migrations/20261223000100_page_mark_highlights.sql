@@ -58,8 +58,9 @@ begin
       where b.idempotency_key = p_key;
     return;
   end if;
-  -- A mark already saved by an earlier batch (same uuid) is skipped, never moved.
-  insert into public.lesson_page_marks
+  -- A mark this student already has keeps its place; a newer kind, note, size or colour replaces
+  -- the old one, and an unchanged mark is not counted again (20261220000110).
+  insert into public.lesson_page_marks as pm
     (id, lesson_id, student_id, book_id, book_version, page, x, y, kind, note, w, h, color,
      marked_by)
   select m.id, p_lesson, p_student, m.book_id, m.book_version, m.page, m.x, m.y, m.kind,
@@ -67,7 +68,11 @@ begin
   from jsonb_to_recordset(p_marks)
     m (id uuid, book_id uuid, book_version text, page int, x real, y real, kind text, note text,
        w real, h real, color text)
-  on conflict (id) do nothing;
+  on conflict (lesson_id, student_id, id) do update
+    set kind = excluded.kind, note = excluded.note, w = excluded.w, h = excluded.h,
+        color = excluded.color, marked_by = excluded.marked_by, marked_at = now()
+    where (pm.kind, pm.note, pm.w, pm.h, pm.color)
+      is distinct from (excluded.kind, excluded.note, excluded.w, excluded.h, excluded.color);
   get diagnostics n = row_count;
   update public.page_mark_batches b set saved = n where b.idempotency_key = p_key;
   perform public.enqueue_domain_event('lesson.page_marks.saved',

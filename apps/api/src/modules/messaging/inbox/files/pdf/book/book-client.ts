@@ -6,7 +6,7 @@ import type { BookPageImages, BookSandboxOpts } from './book.types';
 // pages come back; this process never runs poppler. Its errors are pdf-client's: 'unavailable'
 // and 'busy' are worth a retry, 'failed' is the file.
 
-/** Up to 60 MiB in, two renders, and a chat preview's run that may be ahead in the queue. */
+/** Up to 15 MiB in, two renders, and a chat preview's run that may be ahead in the queue. */
 const BOOK_TIMEOUT_MS = 120_000;
 
 const infoAnswer = z.object({ pages: z.int().min(0) });

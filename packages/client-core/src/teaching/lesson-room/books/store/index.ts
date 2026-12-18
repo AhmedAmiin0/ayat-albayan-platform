@@ -1,4 +1,5 @@
 export { createBookStore } from './book-store';
+export { forgetSavedBook } from './book-saved';
 export {
   useBookBands,
   useBookMarks,

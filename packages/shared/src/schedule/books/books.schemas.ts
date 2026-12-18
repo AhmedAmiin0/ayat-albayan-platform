@@ -18,8 +18,11 @@ export const assignedAudienceSchema = bookAudienceSchema.exclude(['owner']);
 export type AssignedAudience = z.infer<typeof assignedAudienceSchema>;
 
 export const BOOK_TITLE_MAX = 120;
-/** The hard ceiling of books_max_mb and books_max_pages (the files host's 64 MB wall). */
-export const BOOK_MAX_MB_CEILING = 60;
+/**
+ * The hard ceiling of books_max_mb and books_max_pages. ayat-pdf (128 MB, docs/09 «PDF sandbox»)
+ * holds a book's PDF twice in memory and once in its /tmp beside poppler, so 15 MB is what fits.
+ */
+export const BOOK_MAX_MB_CEILING = 15;
 export const BOOK_MAX_PAGES_CEILING = 2000;
 /** One pages call signs at most this many pages. */
 export const BOOK_PAGES_PER_CALL = 5;

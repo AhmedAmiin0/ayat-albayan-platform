@@ -32,9 +32,11 @@ export function BookRow(props: BookRowProps) {
           label={v.switchLabel}
           disabled={v.busy}
         />
-        <Button type="button" variant="secondary" onClick={v.assign}>
-          {t.bookLibrary.actions.assign}
-        </Button>
+        {v.shareable && (
+          <Button type="button" variant="secondary" onClick={v.assign}>
+            {t.bookLibrary.actions.assign}
+          </Button>
+        )}
         <Button type="button" variant="ghost" onClick={v.rename}>
           {t.bookLibrary.actions.rename}
         </Button>

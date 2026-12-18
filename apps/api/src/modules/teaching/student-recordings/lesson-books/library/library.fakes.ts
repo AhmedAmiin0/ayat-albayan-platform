@@ -26,6 +26,7 @@ function fakes() {
     queueUploaded: vi.fn(async (): Promise<BookRow | null> => book),
     requeueFailed: vi.fn(async (): Promise<BookRow | null> => book),
     assign: vi.fn(async () => undefined),
+    failWaiting: vi.fn(async () => undefined),
   };
   const storage = {
     signedUpload: vi.fn(async (slot: { bucket: string; path: string }) => ({

@@ -27,6 +27,11 @@
 		lb_try_interval 250ms
 		fail_duration 10s
 		health_uri /health
+		# Only this check hears that a copy is draining (503): a header, not a new path, so old code
+		# (a rollback) ignores it and answers 200 (docs/09 «Draining a copy»).
+		health_headers {
+			X-AB-LB-Check 1
+		}
 		health_interval 2s
 		health_timeout 2s
 		health_fails 2

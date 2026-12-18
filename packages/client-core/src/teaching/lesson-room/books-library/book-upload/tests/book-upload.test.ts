@@ -31,7 +31,7 @@ const deps = (error: Error | null = null) =>
 
 describe('bookFileProblem', () => {
   it('lets a PDF within the setting through', () => {
-    expect(bookFileProblem({ mime: 'application/pdf', size: 60 * MiB }, 60)).toBeNull();
+    expect(bookFileProblem({ mime: 'application/pdf', size: 15 * MiB }, 15)).toBeNull();
   });
 
   it('refuses another type, an empty file and one over the setting', () => {
@@ -40,8 +40,9 @@ describe('bookFileProblem', () => {
     expect(bookFileProblem({ mime: 'application/pdf', size: 5 * MiB + 1 }, 5)).toBe('too_large');
   });
 
-  it('never lets the setting pass the files host ceiling', () => {
-    expect(bookFileProblem({ mime: 'application/pdf', size: 61 * MiB }, 500)).toBe('too_large');
+  it('never lets the setting pass the ceiling the PDF sandbox holds (15 MB)', () => {
+    expect(bookFileProblem({ mime: 'application/pdf', size: 15 * MiB }, 500)).toBeNull();
+    expect(bookFileProblem({ mime: 'application/pdf', size: 15 * MiB + 1 }, 500)).toBe('too_large');
   });
 });
 

@@ -52,6 +52,13 @@ describe('«المعلمون»: who opens a book', () => {
     await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 
+  it("a teacher's own book has no «المعلمون» button (only its owner opens it)", async () => {
+    const own = aLibraryBook({ title: 'ورقة المعلمة' }).ready().ownedBy(SARA?.id ?? '').build();
+    showLibrary([own]);
+    expect(await screen.findByText('ورقة المعلمة')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: w.actions.assign })).toBeNull();
+  });
+
   it('«كل المعلمين» clears the list', async () => {
     const dialog = await openAssign();
     fireEvent.click(dialog.getByRole('radio', { name: a.all }));

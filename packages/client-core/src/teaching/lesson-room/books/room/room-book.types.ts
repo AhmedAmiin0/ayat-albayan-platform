@@ -1,6 +1,6 @@
 import type { JoinRole } from '@ab/schedule';
 import type { BookMessage } from '@ab/shared';
-import type { ChannelPort } from '../../mushaf';
+import type { ChannelPort, MushafSaved } from '../../mushaf';
 import type { BookStore } from '../store';
 
 export interface RoomBookInput {
@@ -9,6 +9,8 @@ export interface RoomBookInput {
   role: JoinRole | null;
   port: ChannelPort<BookMessage>;
   connected: boolean;
+  /** Where a leader's book is kept across a reload (one key per room); absent: not kept. */
+  saved?: MushafSaved | undefined;
 }
 
 export interface RoomBook {

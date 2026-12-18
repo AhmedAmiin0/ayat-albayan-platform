@@ -31,7 +31,8 @@ describe('migration 20261223000100: highlighter bands in lesson_page_marks', () 
 
   it('saves a band through the same batch function, still service role only', () => {
     expect(sql).toMatch(/w real, h real, color text\)/u);
-    expect(sql).toContain('on conflict (id) do nothing;');
+    expect(sql).toContain('on conflict (lesson_id, student_id, id) do update');
+    expect(sql).toMatch(/is distinct from \(excluded\.kind, excluded\.note, excluded\.w/u);
     expect(sql).toContain('from public, anon, authenticated;');
   });
 });

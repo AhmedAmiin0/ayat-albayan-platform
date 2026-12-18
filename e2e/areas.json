@@ -667,6 +667,7 @@
     "platform/rls-catalogue.sql.spec.ts",
     "messaging/wa-line-health.sql.spec.ts",
     "messaging/whatsapp-lines.sql.spec.ts",
-    "messaging/whatsapp-lines.windows.sql.spec.ts"
+    "messaging/whatsapp-lines.windows.sql.spec.ts",
+    "platform/worker-lease.sql.spec.ts"
   ]
 }

@@ -29,4 +29,13 @@ describe('the books sheet choices: one thing on the stage at a time', () => {
     expect(s.mushaf.close).toHaveBeenCalledTimes(2);
     expect(s.hide).toHaveBeenCalledTimes(3);
   });
+
+  it('picking the shown book again keeps its page and only closes the sheet', () => {
+    const s = setup();
+    s.act.showBook({ id: BOOK_ID, version: VERSION });
+    s.books.goto(4);
+    s.act.showBook({ id: BOOK_ID, version: VERSION });
+    expect(s.books.state.getState().page).toBe(4);
+    expect(s.hide).toHaveBeenCalledTimes(2);
+  });
 });

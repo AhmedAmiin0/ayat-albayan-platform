@@ -59,6 +59,12 @@ describe('useClassroomBooks', () => {
     expect(result.current).toMatchObject({ enabled: true, lessonId: LESSON, canUpload: false });
   });
 
+  it('says the switch is only a default until the settings answer', async () => {
+    const { result } = setup({ role: 'teacher' });
+    expect(result.current.known).toBe(false);
+    await waitFor(() => expect(result.current.known).toBe(true));
+  });
+
   it('keeps everything off while the switch is off', async () => {
     const { result } = setup({ role: 'teacher', enabled: false });
     await waitFor(() => expect(result.current.maxMb).toBe(25));

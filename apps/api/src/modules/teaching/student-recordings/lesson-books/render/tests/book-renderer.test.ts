@@ -13,7 +13,9 @@ function renderer(over: { storage?: ReturnType<typeof fakeStorage>; pages?: numb
   const storage = over.storage ?? fakeStorage();
   const sandbox = fakeSandbox(over.pages);
   const r = new BookRenderer(storage as unknown as StorageService, sandbox);
-  return { storage, sandbox, render: (maxPages = 400) => r.render({ claim, maxPages }) };
+  const stopping = vi.fn(() => false);
+  const render = (maxPages = 400) => r.render({ claim, maxPages, stopping });
+  return { storage, sandbox, stopping, render };
 }
 
 describe('BookRenderer (docs/74 «PDF to pages»)', () => {
@@ -66,10 +68,22 @@ describe('BookRenderer (docs/74 «PDF to pages»)', () => {
     expect(t.sandbox.calls).toEqual([]);
   });
 
-  it('a page poppler cannot render fails the book as damaged', async () => {
+  it('a call the sandbox could not finish fails as unreadable, never as protected', async () => {
     const t = renderer();
     vi.mocked(t.sandbox.page).mockRejectedValueOnce(new PdfToolError('failed'));
-    expect(await t.render()).toEqual({ status: 'failed', reason: F.locked });
+    expect(await t.render()).toEqual({ status: 'failed', reason: F.unreadable });
+    const u = renderer();
+    vi.mocked(u.sandbox.info).mockRejectedValueOnce(new PdfToolError('failed'));
+    expect(await u.render()).toEqual({ status: 'failed', reason: F.unreadable });
+    expect(F.unreadable).not.toBe(F.locked);
+  });
+
+  it('a worker stopping between pages throws, so the job leaves the book queued', async () => {
+    const t = renderer();
+    t.stopping.mockReturnValueOnce(false).mockReturnValue(true);
+    await expect(t.render()).rejects.toThrow(/stopping/);
+    expect(t.sandbox.calls).toEqual([1]);
+    expect(t.storage.objects.has(`${BOOK}/${PDF_SHA}/manifest.json`)).toBe(false);
   });
 
   it('a busy or absent sandbox throws: the job retries later, the book stays processing', async () => {

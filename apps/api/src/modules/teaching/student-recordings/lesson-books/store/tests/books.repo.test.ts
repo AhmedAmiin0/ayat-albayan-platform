@@ -55,6 +55,22 @@ describe('BooksRepo', () => {
     ]);
   });
 
+  it('fails a refused upload only while it still waits for its file', async () => {
+    const { db, argsOf, calls } = fakeDb({ lesson_books: [{ data: null }] });
+    await new BooksRepo(db).failWaiting(BOOK_ID, { reason: 'ليس PDF', now: NOW });
+    expect(argsOf('lesson_books', 'update')?.[0]).toEqual({
+      status: 'failed',
+      failure_reason: 'ليس PDF',
+      updated_at: NOW.toISOString(),
+    });
+    const filters = calls.filter((c) => ['eq', 'is'].includes(c.method)).map((c) => c.args);
+    expect(filters).toEqual([
+      ['id', BOOK_ID],
+      ['status', 'processing'],
+      ['render_queued_at', null],
+    ]);
+  });
+
   it('requeues a failed book only, clearing its reason and claim', async () => {
     const { db, argsOf, calls } = fakeDb({ lesson_books: [{ data: aBook().build() }] });
     await new BooksRepo(db).requeueFailed(BOOK_ID, NOW);

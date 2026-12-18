@@ -10,7 +10,7 @@ import type { BookToolsProps } from './BookTools.types';
 export function useBookTools({ room, pen }: BookToolsProps) {
   const status = useBookStatus(room.store);
   const picked = useBookTool(pen);
-  const tools = toolsForBook(status.canMark);
+  const tools = toolsForBook(status);
   const { color } = useTheme();
   return {
     note: { fontSize: type.size.xs, color: color.ink2 },

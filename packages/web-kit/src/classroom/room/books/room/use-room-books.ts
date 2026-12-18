@@ -7,8 +7,10 @@ import type { TileView } from '@ab/web-kit/classroom/room/components/room-types'
 import type { RoomController } from '@ab/web-kit/classroom/room/livekit/use-room';
 import { livekitBookPort } from '@ab/web-kit/classroom/room/books/livekit-book.adapter';
 import { webBookUpload } from '@ab/web-kit/classroom/room/books/web-book-upload.adapter';
+import { webMushafStorage } from '@ab/web-kit/classroom/room/mushaf/mushaf-storage.web.adapter';
 import { call as apiCall } from '@ab/web-kit/lib/http/api/api';
 import type { BookAccess, BookRoomOptions, RoomBooks, RoomBooksInput } from './room-books.types';
+import { useCloseBookWhenOff } from './use-close-book-when-off';
 
 const isMe = (tile: TileView): boolean => tile.isLocal;
 
@@ -36,15 +38,20 @@ function accessOf({ join, options }: RoomBooksInput): BookAccess | null {
 
 /**
  * One book store per LiveKit identity (a rejoin is a new identity, so a new store), on the room
- * while connected. Every viewer follows a shared book whatever the switch; the switch only
- * decides whether a leader may share one.
+ * while connected. Every viewer follows a shared book whatever its own switch (a link student's
+ * page passes none); the switch decides whether a leader may share one, and turned off it makes
+ * the leader close the shared book for everyone.
  */
 export function useRoomBooks(input: RoomBooksInput): RoomBooks {
   const { room } = input;
   const [port] = useState(() => livekitBookPort(room));
   const identity = identityIn(room);
   const connected = room.snap.status === 'connected';
-  const core = useRoomBook({ identity, role: input.join.role, port, connected });
+  // A leader's book is kept per room in this browser, so a reload keeps its page and rings.
+  const saved = { key: input.join.room, storage: input.options.storage ?? webMushafStorage };
+  const core = useRoomBook({ identity, role: input.join.role, port, connected, saved });
+  const { enabled, known } = input.options;
+  useCloseBookWhenOff({ store: core.store, showing: core.open, enabled, known });
   return {
     store: core.store,
     open: core.open,

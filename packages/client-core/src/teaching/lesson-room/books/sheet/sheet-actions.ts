@@ -9,6 +9,11 @@ interface SheetActionsInput {
   hide: () => void;
 }
 
+const isShown = (books: BookStore, next: OpenBook): boolean => {
+  const { book } = books.state.getState();
+  return book?.id === next.id && book.version === next.version;
+};
+
 /** The sheet's three choices. */
 interface SheetActions {
   showQuran: () => void;
@@ -28,8 +33,10 @@ export function sheetActions({ books, mushaf, hide }: SheetActionsInput): SheetA
         books.close();
         mushaf.open();
       }),
+    // Opening the shown book again would send everyone back to its first page.
     showBook: (next: OpenBook) =>
       done(() => {
+        if (isShown(books, next)) return;
         mushaf.close();
         books.open(next);
       }),

@@ -10621,6 +10621,13 @@
       "driver",
       "status"
      ]
+    },
+    "lease": {
+     "type": "string",
+     "enum": [
+      "held",
+      "waiting"
+     ]
     }
    },
    "required": [
@@ -33916,7 +33923,7 @@
     "books_max_mb": {
      "type": "integer",
      "minimum": 1,
-     "maximum": 60
+     "maximum": 15
     },
     "books_max_pages": {
      "type": "integer",
@@ -57968,7 +57975,7 @@
     "books_max_mb": {
      "type": "integer",
      "minimum": 1,
-     "maximum": 60
+     "maximum": 15
     },
     "books_max_pages": {
      "type": "integer",
@@ -67835,7 +67842,7 @@
     "size": {
      "type": "integer",
      "minimum": 1,
-     "maximum": 62914560
+     "maximum": 15728640
     }
    },
    "required": [
@@ -68005,7 +68012,7 @@
     "size": {
      "type": "integer",
      "minimum": 1,
-     "maximum": 62914560
+     "maximum": 15728640
     }
    },
    "required": [
@@ -116740,7 +116747,7 @@
     "books_max_mb": {
      "type": "integer",
      "minimum": 1,
-     "maximum": 60
+     "maximum": 15
     },
     "books_max_pages": {
      "type": "integer",
@@ -117230,7 +117237,7 @@
     "books_max_mb": {
      "type": "integer",
      "minimum": 1,
-     "maximum": 60
+     "maximum": 15
     },
     "books_max_pages": {
      "type": "integer",
@@ -117721,7 +117728,7 @@
     "books_max_mb": {
      "type": "integer",
      "minimum": 1,
-     "maximum": 60
+     "maximum": 15
     },
     "books_max_pages": {
      "type": "integer",

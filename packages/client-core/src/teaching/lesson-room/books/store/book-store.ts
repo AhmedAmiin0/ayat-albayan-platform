@@ -1,14 +1,8 @@
 import { BOOK_NOTE_MAX, type BookMessage } from '@ab/shared';
-import { createStore, type StoreApi } from 'zustand/vanilla';
-import { isLeader, publishesData, without } from '../../mushaf';
-import {
-  dropPointer,
-  eraseTarget,
-  initialBookState,
-  reduceBook,
-  type BookSender,
-  type BookState,
-} from '../model';
+import type { StoreApi } from 'zustand/vanilla';
+import { isLeader, publishesData, without, type MushafSaved } from '../../mushaf';
+import { dropPointer, eraseTarget, reduceBook, type BookSender, type BookState } from '../model';
+import { bookState } from './book-saved';
 import type { BookSink, BookStore } from './book-store.types';
 
 interface Core {
@@ -25,8 +19,7 @@ interface Core {
 const clearsForAll = (me: BookSender, msg: BookMessage): boolean =>
   isLeader(me.role) && (msg.t === 'unmark' || msg.t === 'unhl');
 
-function wire(me: BookSender, sinks: Set<BookSink>): Core {
-  const state = createStore<BookState>(initialBookState);
+function wire(me: BookSender, state: StoreApi<BookState>, sinks: Set<BookSink>): Core {
   // Own actions pass the same permission check as a receiver's: what every receiver would drop
   // is neither applied nor sent.
   // A guardian's token sends nothing (docs/73), so its own band would show only on its screen.
@@ -72,13 +65,18 @@ function withNote(s: BookState, at: { id: string; text: string }): BookState {
   return { ...s, notes: ringed ? { ...rest, [at.id]: note } : rest };
 }
 
-/** One store per room instance and viewer; `newId` names each ring (a uuid). */
+/**
+ * One store per room instance and viewer; `newId` names each ring (a uuid), `saved` keeps a
+ * leader's book across a reload.
+ */
 export function createBookStore(
   me: BookSender,
   newId: () => string = () => crypto.randomUUID(),
+  saved?: MushafSaved,
 ): BookStore {
   const sinks = new Set<BookSink>();
-  const core = wire(me, sinks);
+  const kept = bookState(me, saved);
+  const core = wire(me, kept.state, sinks);
   const { state } = core;
   return {
     me,
@@ -95,10 +93,7 @@ export function createBookStore(
     setNote: (id, text) => state.setState((s) => withNote(s, { id, text })),
     receive: (msg, from) => state.setState((s) => reduceBook(s, { msg, from })),
     forget: (identity) => state.setState((s) => dropPointer(s, identity)),
-    whenReady: (run) => {
-      run();
-      return () => undefined;
-    },
+    whenReady: (run) => kept.whenReady(run),
     onSend: (sink) => {
       sinks.add(sink);
       return () => void sinks.delete(sink);

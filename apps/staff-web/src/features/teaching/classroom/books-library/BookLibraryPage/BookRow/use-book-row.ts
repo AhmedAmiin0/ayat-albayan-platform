@@ -19,6 +19,8 @@ export function useBookRow({ book, onAssign, onRename }: BookRowProps) {
     switchLabel: w.switch.label.replace('{title}', book.title),
     actionsLabel: t.common.rowActions.replace('{name}', book.title),
     failed: book.status === 'failed',
+    // book_is_own: a teacher's own upload is never shared, so it has no one to assign.
+    shareable: book.audience !== 'owner',
     reason: book.failure_reason,
     busy: patch.isPending || retry.isPending,
     saveFailed: patch.isError || retry.isError,

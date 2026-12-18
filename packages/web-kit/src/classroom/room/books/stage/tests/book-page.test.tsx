@@ -98,6 +98,13 @@ describe('the shared book page', () => {
     expect(screen.queryByTestId('book-tool-point')).toBeNull();
   });
 
+  it('a swipe or a pinch on the page still scrolls and zooms it on a touch screen', async () => {
+    await teacherWithBook();
+    const layer = await screen.findByTestId('book-page-layer');
+    expect(layer.getAttribute('class')).toContain('touch-manipulation');
+    expect(layer.getAttribute('class')).not.toContain('touch-none');
+  });
+
   it('a page that cannot be read says so and reads it again on retry', async () => {
     const { client, api } = openBookRoom({ role: 'guest' });
     api.onWrite(() => Promise.reject(new Error('down')));

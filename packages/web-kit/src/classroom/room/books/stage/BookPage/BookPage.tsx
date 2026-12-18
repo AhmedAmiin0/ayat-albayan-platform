@@ -33,7 +33,8 @@ export function BookPage(props: BookPageProps) {
         viewBox={`0 0 ${p.box.w} ${p.box.h}`}
         data-testid="book-page-layer"
         className={cn(
-          'absolute inset-0 size-full touch-none rounded-md focus-visible:outline-2 focus-visible:outline-ring',
+          'absolute inset-0 size-full touch-manipulation rounded-md',
+          'focus-visible:outline-2 focus-visible:outline-ring',
           p.canMark && 'cursor-crosshair',
         )}
         onPointerDown={p.down}

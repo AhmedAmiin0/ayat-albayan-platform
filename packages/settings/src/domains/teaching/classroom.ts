@@ -65,10 +65,10 @@ export const CLASSROOM_SETTINGS = {
     type: 'bool', default: false, public: true,
     labelKey: 'settings.classroomBooksEnabled', hintKey: 'settings.hints.classroomBooksEnabled',
   },
-  /** The largest book PDF; the ceiling stays under the files host's 64 MB wall. */
+  /** The largest book PDF; the ceiling is what the PDF sandbox holds (BOOK_MAX_MB_CEILING). */
   books_max_mb: {
     module: 'classroom', group: 'uploads',
-    type: 'int', default: 60, min: 1, max: 60, public: true,
+    type: 'int', default: 15, min: 1, max: 15, public: true,
     labelKey: 'settings.booksMaxMb', hintKey: 'settings.hints.booksMaxMb',
   },
   books_max_pages: {

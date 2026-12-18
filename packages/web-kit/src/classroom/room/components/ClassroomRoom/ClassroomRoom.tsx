@@ -45,9 +45,10 @@ interface CallProps extends ClassroomRoomProps {
 /** Connected (or connecting) with the chosen devices, until a closing screen takes over. */
 function Call({ join, make = createLivekitRoom, kit, media, onRejoin, onBack, rejoin }: CallProps) {
   const room = useRoom(join, make, media);
-  useForgetEndedMushaf({ status: room.snap.status, room: join.room, options: kit.mushaf });
+  const { status } = room.snap;
+  useForgetEndedMushaf({ status, room: join.room, options: kit.mushaf, books: kit.books });
   const endedForAll = rejoin?.endedForAll ?? false;
-  const kind = closingOf({ status: room.snap.status, failure: room.failure, endedForAll });
+  const kind = closingOf({ status, failure: room.failure, endedForAll });
   if (kind === null) return <LiveRoom room={room} join={join} kit={kit} />;
   return (
     <RoomClosing

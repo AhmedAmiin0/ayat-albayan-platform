@@ -1,5 +1,5 @@
 import { aRoomBook, BOOK_ID, VERSION } from '@ab/client-core/books/testing';
-import { fireEvent, screen, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { bookSent, openBookRoom } from '@ab/web-kit/classroom/room/books/testing/book-room.fixture';
@@ -29,6 +29,22 @@ describe("the teacher's «الكتب» sheet", () => {
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(bookSent(client)).toContainEqual({ t: 'open', b: BOOK_ID, v: VERSION, p: 1 });
     expect(await screen.findByTestId('book-stage')).toBeTruthy();
+  });
+
+  it('picking the book already shown keeps its page for everyone', async () => {
+    const { client } = openBookRoom({ role: 'teacher' });
+    openSheet();
+    fireEvent.click(await screen.findByRole('button', { name: /نور البيان/ }));
+    await screen.findByTestId('book-page-image');
+    fireEvent.click(screen.getByTestId('book-next'));
+    await waitFor(() => expect(screen.getByTestId('book-stage').dataset.page).toBe('2'));
+    openSheet();
+    // The stage's title chip carries the open book's name too: pick inside the sheet.
+    const list = await within(screen.getByRole('dialog')).findByTestId('books-sheet-list');
+    fireEvent.click(within(list).getByRole('button', { name: /نور البيان/ }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByTestId('book-stage').dataset.page).toBe('2');
+    expect(bookSent(client).filter((m) => m?.t === 'open')).toHaveLength(1);
   });
 
   it('the Quran opens the shared mushaf page', async () => {

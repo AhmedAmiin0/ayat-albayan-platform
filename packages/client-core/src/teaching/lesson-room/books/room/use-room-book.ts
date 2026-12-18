@@ -10,7 +10,11 @@ interface Held {
 
 const hold = (input: RoomBookInput): Held => ({
   identity: input.identity,
-  store: createBookStore({ identity: input.identity ?? '', role: input.role }),
+  store: createBookStore(
+    { identity: input.identity ?? '', role: input.role },
+    undefined,
+    input.saved,
+  ),
 });
 
 /**
