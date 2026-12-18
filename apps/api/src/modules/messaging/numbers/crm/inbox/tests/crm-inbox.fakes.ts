@@ -24,7 +24,7 @@ import {
 
 export const ID = 'c0000000-0000-4000-8000-0000000000c1';
 export const PHONE = '+966501234567';
-export const REF_SECRET = 'crm-inbox-test-thread-ref-secret-0123';
+const REF_SECRET = 'crm-inbox-test-thread-ref-secret-0123';
 
 const user = (id: string, role: AuthUser['role']): AuthUser => ({ id, email: null, role });
 export const USERS = {
@@ -35,7 +35,7 @@ export const USERS = {
 } as const;
 export type Token = keyof typeof USERS;
 
-export function crmMocks() {
+function crmMocks() {
   return {
     inbox: {
       ...{ page: vi.fn(), team: vi.fn(), queue: vi.fn(), seers: vi.fn() },
@@ -53,7 +53,7 @@ export function crmMocks() {
     settings: { all: vi.fn(async (): Promise<AcademySettings> => SETTING_DEFAULTS) },
   };
 }
-export type CrmMocks = ReturnType<typeof crmMocks>;
+type CrmMocks = ReturnType<typeof crmMocks>;
 
 /** The inbox section on (or off) for the next requests. */
 export const inboxOn = (m: CrmMocks, on = true): void => {
