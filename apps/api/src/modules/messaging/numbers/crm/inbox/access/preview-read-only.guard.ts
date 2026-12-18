@@ -6,7 +6,7 @@ const previewMarker = z.looseObject({ as: z.unknown().optional() }).catch({});
 
 const marksPreview = (query: unknown): boolean => previewMarker.parse(query).as !== undefined;
 
-/** «معاينة كـ» writes nothing: a write carrying the preview marker `?as=` is refused. */
+/** Preview-as writes nothing: a write carrying the preview marker `?as=` is refused. */
 @Injectable()
 export class PreviewReadOnlyGuard implements CanActivate {
   canActivate(ctx: ExecutionContext): boolean {

@@ -16,7 +16,7 @@ import { CrmInboxRepo, type CrmPageRow } from '@/modules/messaging/numbers/crm/i
 import { cursorOf, parseCursor } from './crm-inbox-cursor';
 import { toInboxRow, toTeamPerson } from './crm-inbox-list.mapper';
 
-/** «محادثات طلابي» is not an SQL tab: it is a teacher's whole visible set. */
+/** The teacher's «students» tab is not an SQL tab: it is a teacher's whole visible set. */
 const SQL_TAB = z
   .record(inboxTabSchema, z.enum(['mine', 'unassigned', 'all']))
   .readonly()
@@ -24,7 +24,7 @@ const SQL_TAB = z
 
 /**
  * GET /crm/inbox/conversations and /crm/inbox/team (docs/77-crm-inbox-plan Task 4). A tab the
- * viewer's role and keys do not show is 403 tab_not_allowed (sales see «الكل» only with
+ * viewer's role and keys do not show is 403 tab_not_allowed (sales see the «all» tab only with
  * inbox.read_all). The academy's own numbers are hidden, as in today's list.
  */
 @Injectable()

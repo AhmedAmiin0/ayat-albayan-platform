@@ -6,7 +6,7 @@ import { CrmInboxMarksRepo } from '@/modules/messaging/numbers/crm/inbox/store';
 
 /**
  * The caller's own marks: the read mark (their unread drops to 0), the chat they have open
- * (the others' «يشاهدها الآن») and whether auto-assign may give them chats. Times are the
+ * (the others' «viewing now» badge) and whether auto-assign may give them chats. Times are the
  * server's. A preview never reaches here (PreviewReadOnlyGuard refuses its writes).
  */
 @Injectable()
