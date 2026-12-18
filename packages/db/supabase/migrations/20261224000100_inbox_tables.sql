@@ -21,7 +21,8 @@
 --     public.messages_conversation_inbound_idx,
 --     public.conversations_status_assignee_idx, public.conversations_assignee_assigned_idx,
 --     public.conversations_snoozed_idx, public.profile_presence_viewing_idx,
---     public.profiles_inbox_team_idx, public.conversation_notes_author_idx;
+--     public.profiles_inbox_team_idx, public.conversation_notes_author_idx,
+--     public.conversations_auto_assign_idx;
 --   alter table public.profile_presence drop column if exists viewing_id;
 --   alter table public.profiles drop column if exists inbox_available;
 --   alter table public.conversations drop column if exists assigned_at;
@@ -63,6 +64,9 @@ create index if not exists conversations_status_assignee_idx
   on public.conversations (status, assignee_id);
 create index if not exists conversations_assignee_assigned_idx
   on public.conversations (assignee_id, assigned_at);
+-- crm_inbox_assign_queue: only the pending, unassigned WhatsApp chats, joined on to contacts.
+create index if not exists conversations_auto_assign_idx on public.conversations (contact_id)
+  where status = 'pending' and assignee_id is null and channel = 'whatsapp';
 -- The wake job reads only snoozed chats by due time.
 create index if not exists conversations_snoozed_idx on public.conversations (snoozed_until)
   where status = 'snoozed';

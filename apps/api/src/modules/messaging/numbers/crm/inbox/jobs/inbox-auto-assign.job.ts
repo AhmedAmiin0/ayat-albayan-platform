@@ -12,9 +12,10 @@ const EVERY_MS = 60_000;
 
 // poll: the event catalogue has no «message received» event, so a timer finds new chats.
 /**
- * Unassigned open or pending chats to the available salespeople by turn (pickByTurn), while the
- * inbox section and sales_auto_assign are on. One batched claim: a chat someone claimed meanwhile
- * is skipped, and each conversation.assigned is deduped by 'inbox-auto-assign:<conversation_id>'.
+ * Pending, unassigned WhatsApp chats of leads (never a family or a teacher), newest first: to the
+ * lead's enabled owner, else to the available salespeople by turn (pickByTurn), while the inbox
+ * section and sales_auto_assign are on. One batched claim: a chat someone claimed meanwhile is
+ * skipped, and each conversation.assigned is deduped by 'inbox-auto-assign:<conversation_id>'.
  */
 @BackgroundJob({ name: 'inbox-auto-assign' })
 @Injectable()

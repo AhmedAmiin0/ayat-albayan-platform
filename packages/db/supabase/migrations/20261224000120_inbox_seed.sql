@@ -5,8 +5,10 @@
 --   * assignee: the lead's owner when the chat's contact has a lead with an enabled owner
 --     (contacts.lead_id → leads.assigned_to). Claiming never writes leads.assigned_to.
 --   * status from the phone's summary (thread_summaries: reactions and markers excluded):
---     the last message inbound → 'pending'; else the last message within 7 days → 'open';
---     else 'closed', closed at that message. A chat with no summary keeps the default.
+--     the last message inbound and within 7 days → 'pending'; else the last message within
+--     7 days → 'open'; else 'closed', closed at that message. An old chat where the family spoke
+--     last is closed, not pending, so the seed never fills the auto-assign queue with history.
+--     A chat with no summary keeps the default.
 -- 1000 conversations per statement, keyset on id. The updates stamp updated_at only.
 --
 -- MANUAL ROLLBACK (data only, after the code rollback; the columns go with migration 100's):
@@ -46,9 +48,9 @@ begin
       from (
         select y.id, s.last_message_at,
           case
+            when s.last_message_at < now() - interval '7 days' then 'closed'
             when s.last_direction = 'inbound' then 'pending'
-            when s.last_message_at >= now() - interval '7 days' then 'open'
-            else 'closed'
+            else 'open'
           end as status
         from public.conversations y
         join public.thread_summaries s on s.phone_e164::text = y.external_id

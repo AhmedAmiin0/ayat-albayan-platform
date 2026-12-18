@@ -69,6 +69,14 @@ describe('the inbox writes', () => {
     await expect(notes.add(w)).rejects.toThrow('no row');
   });
 
+  it('the auto-assign queue is one read of at most 50 chats, with each lead owner', async () => {
+    const queue = [{ conversation_id: ID, owner_id: ME }];
+    const f = fakeDb({ 'rpc:crm_inbox_assign_queue': [{ data: queue }] });
+    expect(await new CrmInboxJobsRepo(f.db).unassigned()).toEqual(queue);
+    expect(f.argsOf('rpc:crm_inbox_assign_queue', 'rpc')).toEqual([{ p_limit: 50 }]);
+    expect(f.trips).toHaveLength(1);
+  });
+
   it('an empty claim batch makes no call', async () => {
     const f = fakeDb({});
     expect(await new CrmInboxJobsRepo(f.db).claimMany([])).toEqual([]);

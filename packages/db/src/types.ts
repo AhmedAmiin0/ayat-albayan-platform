@@ -6902,6 +6902,10 @@ export type Database = {
         Args: { p_conversation: string; p_profile: string | null; p_by: string };
         Returns: boolean;
       };
+      crm_inbox_assign_queue: {
+        Args: { p_limit: number };
+        Returns: { conversation_id: string; owner_id: string | null }[];
+      };
       crm_inbox_claim: {
         Args: { p_conversation: string; p_profile: string };
         Returns: boolean;

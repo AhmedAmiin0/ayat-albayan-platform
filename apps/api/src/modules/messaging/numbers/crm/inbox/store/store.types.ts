@@ -8,6 +8,8 @@ export type CrmPageRow = Fns['crm_inbox_page']['Returns'][number];
 export type CrmTeamRow = Fns['crm_inbox_team']['Returns'][number];
 export type CrmQueueRow = Fns['crm_inbox_queue']['Returns'][number];
 export type CrmTurnRow = Fns['crm_inbox_turns']['Returns'][number];
+/** One chat of the auto-assign queue and its lead's enabled owner (null: by turns). */
+export type CrmQueueChat = Fns['crm_inbox_assign_queue']['Returns'][number];
 
 /** A chat's name and last message from v_threads, read with the page (one batched read). */
 export type CrmChatRow = Pick<

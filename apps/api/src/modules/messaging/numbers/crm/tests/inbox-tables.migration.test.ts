@@ -46,9 +46,13 @@ describe('migration 20261224000100: inbox tables and columns (expand only)', () 
       'profiles_inbox_team_idx on public.profiles (role)',
       'messages_conversation_inbound_idx on public.messages (conversation_id, created_at)',
       'thread_summaries_page_idx on public.thread_summaries (last_message_at desc, phone_e164 desc)',
+      'conversations_auto_assign_idx on public.conversations (contact_id)',
     ])
       expect(flat).toContain(`create index if not exists ${index}`);
     expect(sql).toContain("where status = 'snoozed'");
+    expect(flat).toContain(
+      "where status = 'pending' and assignee_id is null and channel = 'whatsapp'",
+    );
   });
 
   it('RLS mirrors messages: admin and sales read, a profile its own reads, nobody writes', () => {

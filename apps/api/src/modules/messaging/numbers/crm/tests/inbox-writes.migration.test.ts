@@ -16,6 +16,7 @@ const FUNCTIONS = [
   'crm_inbox_add_note(uuid, uuid, text, uuid[])',
   'crm_inbox_wake_tell(timestamptz)',
   'crm_inbox_turns()',
+  'crm_inbox_assign_queue(integer)',
   'crm_inbox_claim_many(jsonb)',
 ];
 
@@ -41,7 +42,17 @@ describe('migration 20261224000140: the inbox writes and their events', () => {
   });
 
   it('never writes the lead owner', () => {
-    expect(sql).not.toMatch(/leads/);
+    expect(sql).not.toMatch(/(update|insert into|delete from)\s+public\.leads/);
+  });
+
+  it('auto-assign takes only pending, unassigned WhatsApp chats of leads, newest first', () => {
+    expect(flat).toContain(
+      "where c.status = 'pending' and c.assignee_id is null and c.channel = 'whatsapp'",
+    );
+    expect(flat).toContain('and k.guardian_id is null and k.teacher_id is null');
+    expect(flat).toContain('join public.leads l on l.id = k.lead_id');
+    expect(flat).toContain('on p.id = l.assigned_to and p.disabled_at is null');
+    expect(flat).toContain('order by s.last_inbound_at desc nulls last, c.id desc');
   });
 
   it('seers apply the page rules: keys from the role, teacher phones, assignee and claim', () => {

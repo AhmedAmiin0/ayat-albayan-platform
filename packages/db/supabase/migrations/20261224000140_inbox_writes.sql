@@ -12,6 +12,10 @@
 --   * crm_inbox_wake_tell(now): due snoozes back to open, one event each, deduped by
 --     'inbox-wake:<id>:<snoozed_until>'.
 --   * crm_inbox_turns(): enabled salespeople, available or not, and their last assignment.
+--   * crm_inbox_assign_queue(limit): what auto-assign takes: pending, unassigned WhatsApp chats
+--     whose contact is a lead and not a family or a teacher, newest family message first, each
+--     with its lead's owner when that profile is enabled (null: by turns). Families and the
+--     history the seed closed never reach sales by themselves.
 --   * crm_inbox_claim_many(pairs): the auto-assign batch; a chat claimed meanwhile is skipped and
 --     the event is deduped by 'inbox-auto-assign:<conversation_id>'.
 -- Claiming never writes leads.assigned_to: the lead owner stays apart (commissions).
@@ -19,6 +23,7 @@
 --
 -- MANUAL ROLLBACK (after the code rollback):
 --   drop function if exists public.crm_inbox_claim_many(jsonb), public.crm_inbox_turns(),
+--     public.crm_inbox_assign_queue(integer),
 --     public.crm_inbox_wake_tell(timestamptz),
 --     public.crm_inbox_add_note(uuid, uuid, text, uuid[]),
 --     public.crm_inbox_set_status(uuid, public.conversation_status, public.conversation_status,
@@ -172,6 +177,23 @@ returns table (profile_id uuid, available boolean, last_assigned_at timestamptz)
   order by p.id
 $$;
 
+-- conversations_auto_assign_idx narrows to the queue; contacts, leads, profiles and
+-- thread_summaries are read by primary key.
+create or replace function public.crm_inbox_assign_queue(p_limit integer)
+returns table (conversation_id uuid, owner_id uuid)
+  language sql stable security definer set search_path = '' as $$
+  select c.id, p.id
+  from public.conversations c
+  join public.contacts k on k.id = c.contact_id
+  join public.leads l on l.id = k.lead_id
+  left join public.profiles p on p.id = l.assigned_to and p.disabled_at is null
+  left join public.thread_summaries s on s.phone_e164::text = c.external_id
+  where c.status = 'pending' and c.assignee_id is null and c.channel = 'whatsapp'
+    and k.guardian_id is null and k.teacher_id is null
+  order by s.last_inbound_at desc nulls last, c.id desc
+  limit least(greatest(coalesce(p_limit, 0), 0), 100)
+$$;
+
 create or replace function public.crm_inbox_claim_many(p_pairs jsonb) returns setof uuid
   language plpgsql volatile security definer set search_path = '' as $$
 declare
@@ -201,6 +223,7 @@ revoke all on function public.crm_inbox_add_note(uuid, uuid, text, uuid[])
   from public, anon, authenticated;
 revoke all on function public.crm_inbox_wake_tell(timestamptz) from public, anon, authenticated;
 revoke all on function public.crm_inbox_turns() from public, anon, authenticated;
+revoke all on function public.crm_inbox_assign_queue(integer) from public, anon, authenticated;
 revoke all on function public.crm_inbox_claim_many(jsonb) from public, anon, authenticated;
 grant execute on function public.crm_inbox_seers(uuid, uuid[], text) to service_role;
 grant execute on function public.crm_inbox_tell(text, jsonb, uuid) to service_role;
@@ -211,4 +234,5 @@ grant execute on function public.crm_inbox_set_status(uuid, public.conversation_
 grant execute on function public.crm_inbox_add_note(uuid, uuid, text, uuid[]) to service_role;
 grant execute on function public.crm_inbox_wake_tell(timestamptz) to service_role;
 grant execute on function public.crm_inbox_turns() to service_role;
+grant execute on function public.crm_inbox_assign_queue(integer) to service_role;
 grant execute on function public.crm_inbox_claim_many(jsonb) to service_role;

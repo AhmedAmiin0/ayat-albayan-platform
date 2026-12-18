@@ -27,10 +27,10 @@ describe('migration 20261224000120: the first switch-on state', () => {
     );
   });
 
-  it('derives pending, open within 7 days, else closed at the last message', () => {
-    expect(sql).toContain("when s.last_direction = 'inbound' then 'pending'");
-    expect(sql).toContain("when s.last_message_at >= now() - interval '7 days' then 'open'");
-    expect(sql).toContain("else 'closed'");
+  it('closes chats quiet for 7 days, inbound last pending, else open', () => {
+    expect(sql).toMatch(
+      /when s\.last_message_at < now\(\) - interval '7 days' then 'closed'\s+when s\.last_direction = 'inbound' then 'pending'\s+else 'open'/,
+    );
     expect(sql).toContain("closed_at = case when x.status = 'closed' then x.last_message_at end");
   });
 

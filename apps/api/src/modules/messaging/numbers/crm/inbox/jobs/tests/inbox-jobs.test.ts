@@ -14,7 +14,13 @@ function repo() {
   const claimed = new Set<string>();
   const r = {
     wake: vi.fn(async () => ['c1']),
-    unassigned: vi.fn(async () => ['c1', 'c2'].filter((c) => !claimed.has(c))),
+    unassigned: vi.fn(async () =>
+      [
+        { conversation_id: 'c1', owner_id: null },
+        { conversation_id: 'c2', owner_id: null },
+        { conversation_id: 'c3', owner_id: 'p1' },
+      ].filter((c) => !claimed.has(c.conversation_id)),
+    ),
     turns: vi.fn(async () => [
       { profile_id: 'p1', available: false, last_assigned_at: null },
       { profile_id: 'p2', available: true, last_assigned_at: '2026-12-17T08:00:00.000Z' },
@@ -43,14 +49,15 @@ describe('InboxSnoozeWakeJob', () => {
 });
 
 describe('InboxAutoAssignJob', () => {
-  it('gives the unassigned chats to the available people only, in one claim', async () => {
+  it('owner-less leads go to the available people by turn, owned ones to the owner', async () => {
     const { r, repo: jobs } = repo();
     const job = new InboxAutoAssignJob(gateOf(true), settingsOf(true), jobs);
-    expect(await job.runOnce(NOW)).toEqual(['c1', 'c2']);
+    expect(await job.runOnce(NOW)).toEqual(['c1', 'c2', 'c3']);
     expect(r.claimMany).toHaveBeenCalledTimes(1);
     expect(r.claimMany).toHaveBeenCalledWith([
       { conversation_id: 'c1', profile_id: 'p2' },
       { conversation_id: 'c2', profile_id: 'p2' },
+      { conversation_id: 'c3', profile_id: 'p1' },
     ]);
   });
 
