@@ -2,7 +2,7 @@ import { View } from 'react-native';
 import { AppText, Button, CloseIcon, IconButton, space, t, type, useTheme } from '@ab/mobile-kit';
 import { useSelectBar } from './use-select-bar';
 
-/** Over the chat while messages are picked: how many, «نسخ» and «إعادة توجيه». */
+/** Over the chat while messages are picked: how many, copy and forward. */
 export function SelectBar() {
   const { color } = useTheme();
   const bar = useSelectBar();

@@ -2,7 +2,7 @@ import { copyMessages, quoteKindOf, type CopyMessage, type MessageView } from '@
 import type { ClockOptions } from '@ab/time';
 import { t } from '@ab/mobile-kit';
 
-/** «أنت:» names our own message in a preview line; the copy heads it without the colon. */
+/** The preview word for our own message ends with a colon; the copy heads it without one. */
 const you = (): string => t.inbox.you.replace(/:\s*$/, '');
 
 const senderOf = (m: MessageView, contact: string): string =>
