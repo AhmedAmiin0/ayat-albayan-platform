@@ -38,7 +38,7 @@ describe('deadToken (DeviceNotRegistered receipts)', () => {
 describe('readReceipts', () => {
   const sentTo = { a: 'ExponentPushToken[a]', b: 'ExponentPushToken[b]' };
 
-  it('missing receipts stay pending with their tokens; ok receipts prune nothing', () => {
+  it('missing receipts stay pending with their tokens; ok receipts mark nothing', () => {
     expect(readReceipts(['a', 'b'], { a: { status: 'ok' } }, sentTo)).toEqual({
       pending: ['b'],
       pendingTokens: { b: 'ExponentPushToken[b]' },
@@ -47,7 +47,7 @@ describe('readReceipts', () => {
     });
   });
 
-  it('an FCM DeviceNotRegistered receipt (no token in it) prunes the token its ticket went to', () => {
+  it('an FCM DeviceNotRegistered receipt (no token in it) marks the token its ticket went to', () => {
     expect(readReceipts(['a', 'b'], { a: FCM_GONE, b: { status: 'ok' } }, sentTo)).toEqual({
       pending: [],
       pendingTokens: {},
@@ -56,7 +56,7 @@ describe('readReceipts', () => {
     });
   });
 
-  it('a row sent before ticket_tokens existed: nothing pruned, nothing thrown', () => {
+  it('a row sent before ticket_tokens existed: nothing marked, nothing thrown', () => {
     const outcome = readReceipts(['a'], { a: FCM_GONE }, {});
     expect(outcome).toEqual({
       pending: [],

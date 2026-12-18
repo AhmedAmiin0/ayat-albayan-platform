@@ -3,7 +3,13 @@ import { useState, type ActionDispatch } from 'react';
 import { mediaWish } from '../model/cam-mic';
 import { takeHandoff } from '../model/join-handoff';
 import type { PhaseEvent } from '../model/room-phase';
-import type { CamMicAnswer, MediaWish, RoomClient, RoomCredentials, RoomPlatform } from '../model/room-types';
+import type {
+  CamMicAnswer,
+  MediaWish,
+  RoomClient,
+  RoomCredentials,
+  RoomPlatform,
+} from '../model/room-types';
 import type { JoinRole, RoomTarget } from '@ab/schedule';
 import { roomFailure } from './room-failure';
 
@@ -21,7 +27,8 @@ interface JoinInput {
 }
 
 /** One's role, the chat flag and the Meet flag of the current join (null before the first one). */
-type JoinedAs = Pick<RoomCredentials, 'role' | 'chat' | 'meet'>;
+/** The token reads the room's book pages (docs/74), so it is kept with the join answer. */
+type JoinedAs = Pick<RoomCredentials, 'role' | 'chat' | 'meet' | 'token'>;
 
 /** A refusal that means the lesson was ended for everyone (410 lesson_ended): no way back. */
 const endedForAll = (e: unknown): boolean => apiErrorCode(e) === 'lesson_ended';
@@ -39,7 +46,7 @@ export function useRoomJoin(input: JoinInput) {
     input.onJoining();
     try {
       const creds = takeHandoff(target) ?? (await fetchJoin(target));
-      setJoined({ role: creds.role, chat: creds.chat, meet: creds.meet });
+      setJoined({ role: creds.role, chat: creds.chat, meet: creds.meet, token: creds.token });
       input.onJoinedAs?.(creds.role);
       await platform.audio.start();
       await client.connect(creds, mediaWish(answer, wanted));

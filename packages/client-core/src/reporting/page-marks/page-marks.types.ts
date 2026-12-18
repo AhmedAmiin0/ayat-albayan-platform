@@ -24,3 +24,17 @@ export interface PageLineRef {
   book_id: string;
   page: number;
 }
+
+export type LessonBookPagesQuery = RouteQueryOptions<Routes['bookPages']> & { staleTime: number };
+
+/** The report's words for one book page line (t.bookReport). */
+export interface PageLineWords {
+  page: string;
+  line: string;
+  mistake: string;
+  tajweed: string;
+  highlight: string;
+  note: string;
+  separator: string;
+  noteSeparator: string;
+}

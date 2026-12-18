@@ -110,7 +110,7 @@ export class PushService {
           { profile_id: profile.id, kind: target.kind, ...text, data, dedup_key: `${target.kind}:${target.subject}:${profile.id}` },
           { onConflict: 'dedup_key', ignoreDuplicates: true },
         )
-        .select('id');
+        .select('id, created_at');
       if (error) throw new Error(error.message);
       const row = inserted[0];
       if (!row) return; // already notified
@@ -120,7 +120,7 @@ export class PushService {
         tag: `${target.kind}:${target.subject}`,
       };
       if (!target.bellOnly)
-        void this.channels.send({ profile, rowId: row.id, text: device, data, web });
+        void this.channels.send({ profile, row, text: device, data, web });
     } catch (e) {
       this.warn(`${target.kind}:${target.subject} → ${profile.id}`, e);
     }

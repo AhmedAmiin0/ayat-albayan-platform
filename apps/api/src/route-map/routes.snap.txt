@@ -123,6 +123,7 @@ GET /join/:token access=public guards=- code=- TeacherJoinController.go
 GET /leads access=leads.read guards=- code=- LeadsController.list
 GET /lesson-proposals access=lessons.write guards=- code=- LessonProposalsController.pending
 GET /lessons access=lessons.read guards=- code=- LessonsController.list
+GET /lessons/:id/book-pages access=reports.read|self.portal guards=- code=- BookPagesController.bookPages
 GET /lessons/:id/books access=classroom.host guards=- code=- RoomBooksController.list
 GET /lessons/:id/files access=recordings.read guards=- code=- LessonFilesController.list
 GET /lessons/:id/page-marks access=reports.read guards=- code=- PageMarksController.list

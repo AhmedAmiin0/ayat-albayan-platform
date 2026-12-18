@@ -28,8 +28,11 @@ describe('teacherLessonRoutes (docs/46 C3, C4)', () => {
     expect(routes.cancel.body.safeParse({}).success).toBe(false);
   });
 
-  it('confirms without a body', () => {
-    expect('body' in routes.confirm).toBe(false);
+  it('confirms with no body, or with the time a push asked about (docs/76 §5)', () => {
+    expect(routes.confirm.body.parse(undefined)).toEqual({});
+    const at = { expectedStartsAt: '2026-10-04T14:00:00+00:00' };
+    expect(routes.confirm.body.parse(at)).toEqual(at);
+    expect(routes.confirm.body.safeParse({ expectedStartsAt: '2026-10-04 14:00' }).success).toBe(false);
   });
 
   it('reads her lessons by a window whose end follows its start', () => {

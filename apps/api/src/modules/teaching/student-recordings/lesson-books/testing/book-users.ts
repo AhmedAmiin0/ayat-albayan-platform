@@ -4,7 +4,8 @@ import type { AuthUser } from '@/common/auth/verify-token';
 import { OWNER_TEACHER } from './book.builder';
 
 // The logins of the library's permission matrix (docs/74): an admin, a teacher the admin gave
-// books.manage, a teacher with books.upload_own, a plain teacher and a guardian.
+// books.manage, a teacher granted books.upload_own (every teacher holds it since docs/78), a
+// plain teacher and a guardian.
 
 export const LESSON_TEACHER = '7e000000-0000-4000-8000-000000000001';
 

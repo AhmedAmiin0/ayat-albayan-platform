@@ -23,6 +23,7 @@ import {
 } from '@/modules/teaching/student-recordings/lesson-books/testing';
 import { bootBooks } from '@/modules/teaching/student-recordings/lesson-books/testing/book-boot.fakes';
 import { RoomBooksModule } from './room-books.module';
+import { bookStorageFake } from '@/modules/teaching/student-recordings/lesson-books/testing/book-storage.fakes';
 
 export const LESSON_ID = 'e1000000-0000-4000-8000-000000000001';
 export const OTHER_LESSON = 'e1000000-0000-4000-8000-000000000002';
@@ -80,13 +81,7 @@ function fakes() {
     lesson: vi.fn(async (): Promise<JoinLesson | null> => LESSON),
     joinWindow: vi.fn(async () => ({ opensBeforeMin: 15, closesAfterMin: 120 })),
   };
-  const storage = {
-    download: vi.fn(async () => new TextEncoder().encode(JSON.stringify(manifest))),
-    signedDownloads: vi.fn(
-      async (input: { paths: readonly string[] }) =>
-        new Map(input.paths.map((p) => [p, `https://files.test/${p}?sig`])),
-    ),
-  };
+  const storage = bookStorageFake(manifest);
   const teachers = { idByProfile: vi.fn(async (id: string) => TEACHER_OF[id] ?? null) };
   const moderation = {
     participant: vi.fn(async (_lesson: string, identity: string): Promise<Participant | null> => ({

@@ -4,7 +4,7 @@ import type { KickController } from '@ab/web-kit/classroom/kick/use-kick';
 import type { MuteController } from '@ab/web-kit/classroom/mute/use-mute';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { aKickController, tile } from '@ab/web-kit/testing';
-import { ParticipantsSheet } from './ParticipantsSheet';
+import { ParticipantsSheet } from '@ab/web-kit/classroom/kick/ParticipantsSheet';
 
 const M = t.classroom.mute;
 const K = t.classroom.kick;

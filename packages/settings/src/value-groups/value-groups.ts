@@ -1,13 +1,14 @@
 import type { SettingKey } from '../registry';
-import { SCHEDULE_KEYS } from '../domains/teaching/schedule-keys';
+import { ATTEND_KEYS, SCHEDULE_KEYS } from '../domains/teaching/schedule-keys';
 import { TEACHER_CHAT_KEYS } from '../domains/teaching/teacher-chat';
 import { TEACHER_CHAT_SWITCH_KEYS, TEACHER_VALUE_KEYS } from '../domains/teaching/teacher-pages';
 
 // Values page (docs/26b §2): small groups, one per view; kept apart from layout.ts.
 
-/** The editable values-page groups, in list order (64 keys). */
+/** The editable values-page groups, in list order (67 keys). */
 export const VALUE_GROUPS = {
   schedule: SCHEDULE_KEYS,
+  attend: ATTEND_KEYS,
   classroom: ['join_opens_before_min', 'join_closes_after_min', 'default_meeting_title', 'meeting_max_minutes',
     'meeting_link_auto', 'meetings_in_app', 'classroom_mushaf_enabled', 'classroom_books_enabled'],
   reports: ['report_teacher_edit_minutes', 'report_teacher_edit_hours', 'report_form_v2', 'short_link_base',
@@ -77,6 +78,7 @@ export const VALUE_CONFIRM: Partial<Record<SettingKey, 'typed' | 'plain'>> = {
   recording_retention_days: 'typed',
   activity_retention_days: 'typed',
   teachers_always_available: 'plain',
+  lesson_attend_ring_enabled: 'plain',
   meeting_link_auto: 'plain',
   classroom_mushaf_enabled: 'plain',
   classroom_books_enabled: 'plain',

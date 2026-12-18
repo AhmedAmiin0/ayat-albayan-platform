@@ -35,25 +35,27 @@ describe('PushReceiptsRepo', () => {
     expect(rows).toEqual([{ ...ROW, ticket_tokens: {} }]);
   });
 
-  it('prune deletes the dead bindings of that profile made before the row; profiles untouched', async () => {
+  it('markUnregistered marks that profile’s bindings made before the row; no delete', async () => {
     const { db, log } = chainDb({
       push_device_sessions: [{ data: [{ token: 'ExponentPushToken[old]' }] }],
     });
-    const deleted = await new PushReceiptsRepo(db).prune(ROW, ['ExponentPushToken[old]']);
-    expect(deleted).toEqual(['ExponentPushToken[old]']);
+    const marked = await new PushReceiptsRepo(db).markUnregistered(ROW, ['ExponentPushToken[old]']);
+    expect(marked).toEqual(['ExponentPushToken[old]']);
     expect(callsOf(log, 'push_device_sessions')).toEqual([
-      ['delete', []],
+      ['update', [{ unregistered_at: expect.any(String) }]],
       ['eq', ['profile_id', 'a1']],
       ['in', ['token', ['ExponentPushToken[old]']]],
       ['lte', ['created_at', '2026-10-02T11:00:00.000Z']],
+      ['is', ['unregistered_at', null]],
       ['select', ['token']],
     ]);
     expect(callsOf(log, 'profiles')).toEqual([]);
   });
 
-  it('prune: a binding already gone deletes nothing', async () => {
+  it('markUnregistered: a binding claimed afresh since, or marked, marks nothing', async () => {
     const { db } = chainDb({ push_device_sessions: [{ data: [] }] });
-    expect(await new PushReceiptsRepo(db).prune(ROW, ['ExponentPushToken[old]'])).toEqual([]);
+    const repo = new PushReceiptsRepo(db);
+    expect(await repo.markUnregistered(ROW, ['ExponentPushToken[old]'])).toEqual([]);
   });
 
   it('settle keeps the pending tickets, their tokens and the error', async () => {

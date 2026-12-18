@@ -18,6 +18,8 @@ export const reportPageLine = z.strictObject({
   page: z.int().min(1).max(2000),
   mistake: z.int().min(0).max(500),
   tajweed: z.int().min(0).max(500),
+  // Highlighter bands (docs/78); a line saved before the highlighter has none.
+  highlight: z.int().min(0).max(500).default(0),
   notes: z.array(z.string().trim().min(1).max(NOTE_MAX)).max(NOTES_PER_LINE),
 });
 export type ReportPageLine = z.infer<typeof reportPageLine>;

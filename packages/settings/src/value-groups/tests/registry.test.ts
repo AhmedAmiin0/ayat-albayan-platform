@@ -8,7 +8,7 @@ import { OWNED_VALUE_GROUPS, VALUE_CONFIRM, VALUE_GROUPS, type ValueGroupId } fr
 const REGISTRY_GROUP: Record<ValueGroupId | keyof typeof OWNED_VALUE_GROUPS, SettingGroup> = {
   schedule: 'schedule', classroom: 'classroom', reports: 'reports', accounts: 'accounts', payouts: 'payouts',
   uploads: 'uploads', academy: 'academy', messages: 'messaging', sales: 'sales', retention: 'retention', teachers: 'teachers',
-  family: 'family', system: 'system',
+  family: 'family', system: 'system', attend: 'attend',
   notifications: 'notifications', sending: 'safety', teacher_chat: 'teachers',
   crm: 'messaging', crm_connections: 'messaging',
 };

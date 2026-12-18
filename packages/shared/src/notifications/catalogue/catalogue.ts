@@ -1,3 +1,4 @@
+import { ATTEND_ENTRIES } from './catalogue.attend';
 import { FAMILY_ENTRIES } from './catalogue.family';
 import { MANUAL_ENTRIES, PUSH_ENTRIES } from './catalogue.other';
 import type { NotificationEntry } from './catalogue.types';
@@ -12,6 +13,7 @@ export const NOTIFICATION_CATALOGUE = [
   ...SCHEDULE_ENTRIES,
   ...MANUAL_ENTRIES,
   ...FAMILY_ENTRIES,
+  ...ATTEND_ENTRIES,
   ...PUSH_ENTRIES,
 ] as const;
 

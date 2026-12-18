@@ -33,6 +33,7 @@ const LATER = [
   '20261217000600_price_lists.sql',
   '20261218000200_meeting_permission_keys.sql',
   '20261220000120_book_permission_keys.sql', '20261222000140_crm_permissions.sql',
+  '20261223000110_books_upload_own_teachers.sql',
 ]
   .map((file) => readFileSync(join(MIGRATIONS, file), 'utf8'))
   .join('\n');
@@ -52,7 +53,6 @@ describe('migration 20261005000220 seed (+ 240, 274, 281, 300, 360, 380, 430, 52
   it('seeds recordings.manage for the admin and the teacher only', () => {
     expect(['admin', 'teacher', 'assistant', 'sales'].filter((k) => addedLater(k).includes('recordings.manage'))).toEqual(['admin', 'teacher']);
   });
-
   it('seeds users.read and users.write for the admin only', () => {
     expect(['admin', 'teacher', 'assistant', 'sales'].filter((k) => addedLater(k).includes('users.write'))).toEqual(['admin']);
     expect(addedLater('admin')).toEqual(expect.arrayContaining(['users.read', 'users.write']));

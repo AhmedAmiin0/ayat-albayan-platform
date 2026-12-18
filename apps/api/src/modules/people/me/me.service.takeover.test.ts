@@ -21,7 +21,14 @@ describe('PUT /me/push-tokens: no takeover of another person’s live device', (
     const { db, argsOf } = setup({ data: 'bound' });
     await add(db, KEY);
     expect(argsOf('rpc:claim_push_device', 'rpc')).toEqual([
-      { p_token: T, p_profile: 'admin-1', p_session: 'sess-a', p_new_hash: expect.stringMatching(/^[0-9a-f]{64}$/), p_presented: deviceKeyHash(KEY) },
+      {
+        p_token: T,
+        p_profile: 'admin-1',
+        p_session: 'sess-a',
+        p_new_hash: expect.stringMatching(/^[0-9a-f]{64}$/),
+        p_presented: deviceKeyHash(KEY),
+        p_fp: null,
+      },
     ]);
     expect(JSON.stringify(argsOf('rpc:claim_push_device', 'rpc'))).not.toContain(KEY);
   });

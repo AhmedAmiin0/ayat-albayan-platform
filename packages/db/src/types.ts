@@ -2643,6 +2643,8 @@ export type Database = {
         Row: {
           book_id: string;
           book_version: string;
+          color: string | null;
+          h: number | null;
           id: string;
           kind: string;
           lesson_id: string;
@@ -2651,12 +2653,15 @@ export type Database = {
           note: string | null;
           page: number;
           student_id: string;
+          w: number | null;
           x: number;
           y: number;
         };
         Insert: {
           book_id: string;
           book_version: string;
+          color?: string | null;
+          h?: number | null;
           id: string;
           kind: string;
           lesson_id: string;
@@ -2665,12 +2670,15 @@ export type Database = {
           note?: string | null;
           page: number;
           student_id: string;
+          w?: number | null;
           x: number;
           y: number;
         };
         Update: {
           book_id?: string;
           book_version?: string;
+          color?: string | null;
+          h?: number | null;
           id?: string;
           kind?: string;
           lesson_id?: string;
@@ -2679,6 +2687,7 @@ export type Database = {
           note?: string | null;
           page?: number;
           student_id?: string;
+          w?: number | null;
           x?: number;
           y?: number;
         };
@@ -4274,26 +4283,35 @@ export type Database = {
         Row: {
           contested_at: string | null;
           created_at: string;
+          device_fp: string | null;
           device_key_hash: string | null;
           profile_id: string;
+          ring_channel: boolean;
           session_id: string;
           token: string;
+          unregistered_at: string | null;
         };
         Insert: {
           contested_at?: string | null;
           created_at?: string;
+          device_fp?: string | null;
           device_key_hash?: string | null;
           profile_id: string;
+          ring_channel?: boolean;
           session_id: string;
           token: string;
+          unregistered_at?: string | null;
         };
         Update: {
           contested_at?: string | null;
           created_at?: string;
+          device_fp?: string | null;
           device_key_hash?: string | null;
           profile_id?: string;
+          ring_channel?: boolean;
           session_id?: string;
           token?: string;
+          unregistered_at?: string | null;
         };
         Relationships: [
           {
@@ -6810,16 +6828,28 @@ export type Database = {
         Args: { p_limit: number; p_stale_before: string; p_token: string };
         Returns: Database['public']['Tables']['domain_events']['Row'][];
       };
-      claim_push_device: {
-        Args: {
-          p_new_hash: string;
-          p_presented?: string;
-          p_profile: string;
-          p_session: string;
-          p_token: string;
-        };
-        Returns: string;
-      };
+      claim_push_device:
+        | {
+            Args: {
+              p_new_hash: string;
+              p_presented?: string;
+              p_profile: string;
+              p_session: string;
+              p_token: string;
+            };
+            Returns: string;
+          }
+        | {
+            Args: {
+              p_fp: string | null;
+              p_new_hash: string;
+              p_presented: string | null;
+              p_profile: string;
+              p_session: string;
+              p_token: string;
+            };
+            Returns: string;
+          };
       config_describe: {
         Args: { actor: string; p_hint_key: string | null; p_key: string; p_text: string | null };
         Returns: Json;
@@ -7475,6 +7505,8 @@ export type Database = {
         | 'report_sent'
         | 'lesson_live'
         | 'lesson_request_declined'
+        | 'lesson_attend_ask'
+        | 'lesson_attend_ring'
         | 'inbox_mention';
       report_status: 'draft' | 'submitted';
       schedule_rule_status: 'active' | 'paused' | 'ended';
@@ -7684,6 +7716,8 @@ export const Constants = {
         'report_sent',
         'lesson_live',
         'lesson_request_declined',
+        'lesson_attend_ask',
+        'lesson_attend_ring',
         'inbox_mention',
       ],
       report_status: ['draft', 'submitted'],

@@ -33,6 +33,7 @@ export const notificationsMock = () => {
     setNotificationChannelAsync: jest.fn(async () => null),
     getPermissionsAsync: jest.fn(async () => granted),
     requestPermissionsAsync: jest.fn(async () => granted),
+    getDevicePushTokenAsync: jest.fn(async () => ({ type: 'android', data: 'fcm-flow' })),
     getExpoPushTokenAsync: jest.fn(async () => {
       if (native.token instanceof Error) throw native.token;
       return { type: 'expo', data: native.token };

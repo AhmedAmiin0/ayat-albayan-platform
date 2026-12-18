@@ -27,8 +27,8 @@ const ROUTES = {
   retry: { method: 'POST', url: `/books/${BOOK_ID}/retry` },
 } satisfies Record<string, { method: BookMethod; url: string; body?: object }>;
 
-// docs/74: books.manage (seeded to the admin, grantable to a teacher) is the library; with only
-// books.upload_own a teacher uploads its own books and marks them uploaded; nobody else.
+// docs/74: books.manage (seeded to the admin, grantable to a teacher) is the library; every
+// teacher holds books.upload_own (docs/78) and uploads its own books; a guardian nothing.
 type RouteName = keyof typeof ROUTES;
 const refused = (): Record<RouteName, number> => ({
   list: 403,
@@ -41,11 +41,12 @@ const refused = (): Record<RouteName, number> => ({
 });
 const library = { ...refused(), list: 200, uploadUrl: 200, uploaded: 200 };
 const manager = { ...library, assign: 200, patch: 200, retry: 200 };
+const ownUploads = { ...refused(), ownUploadUrl: 200 };
 const MATRIX: Record<BookWho, Record<RouteName, number>> = {
   admin: manager,
-  librarian: manager,
-  uploader: { ...refused(), ownUploadUrl: 200 },
-  teacher: refused(),
+  librarian: { ...manager, ownUploadUrl: 200 },
+  uploader: ownUploads,
+  teacher: ownUploads,
   guardian: refused(),
 };
 const WHO: BookWho[] = ['admin', 'librarian', 'uploader', 'teacher', 'guardian'];
