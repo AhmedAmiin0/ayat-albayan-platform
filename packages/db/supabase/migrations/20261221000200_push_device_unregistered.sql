@@ -1,19 +1,19 @@
--- A token FCM reports DeviceNotRegistered stays muted until the phone shows a new device (R-MOB-01).
--- Every app start re-claims the same Expo token: its string survives restarts, reinstalls and FCM
--- token refreshes, and migration 20261122000200 renewed created_at on each claim, so the receipts
--- job's «bound before the push» guard skipped the delete; a delete that did land was undone by the
--- next start. The API now marks the binding (unregistered_at) instead, skips marked bindings, and
--- this function clears the mark (and renews created_at) only on a «fresh» claim: no device key
--- proved the device, another auth session, or another FCM / APNs token behind the Expo token.
+-- A token FCM reports DeviceNotRegistered stays muted until the phone shows a new device: R-MOB-01.
+-- Every app start re-claims the same Expo token: its string survives restarts, upgrades and FCM
+-- token refreshes (an Android reinstall may change it), and migration 20261122000200 renewed
+-- created_at on each claim, so the receipts job's «bound before the push» guard skipped the delete;
+-- a delete that did land was undone by the next start. The API now marks the binding
+-- (unregistered_at) instead, skips marked bindings, and this function clears the mark (and renews
+-- created_at) only on a «fresh» claim: no device key proved the device, another auth session, or
+-- another FCM / APNs token behind the Expo token.
 -- device_fp is that token's sha256, computed by the API: the same Expo token can stand for a
 -- refreshed FCM token (Expo maps it again on each getExpoPushTokenAsync), so the fingerprint, not
 -- the string, tells a working phone from a dead one.
 --
--- The 'in_use' branch still returns before the upsert. Re-runnable: if not exists, create or
--- replace. Expand-only: migration 200's 5-argument function stays as it is for the API copies still
--- on the old code (a roll, a code rollback). This overload has no defaults, so PostgREST never
--- matches their 4 or 5 named arguments to it; the new API always sends all six, null when absent.
--- A later contract migration drops the old one.
+-- The 'in_use' branch still returns before the upsert. Expand-only: migration 200's 5-argument
+-- function stays as it is for the API copies still on the old code (a roll, a code rollback). This
+-- overload has no defaults, so PostgREST never matches their 4 or 5 named arguments to it; the new
+-- API always sends all six, null when absent. A later contract migration drops the old one.
 
 set local lock_timeout = '5s';
 
