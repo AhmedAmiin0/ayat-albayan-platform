@@ -970,8 +970,90 @@ export type Database = {
           },
         ];
       };
+      conversation_notes: {
+        Row: {
+          author_id: string;
+          body: string;
+          conversation_id: string;
+          created_at: string;
+          deleted_at: string | null;
+          edited_at: string | null;
+          id: string;
+          mentions: string[];
+        };
+        Insert: {
+          author_id: string;
+          body: string;
+          conversation_id: string;
+          created_at?: string;
+          deleted_at?: string | null;
+          edited_at?: string | null;
+          id?: string;
+          mentions?: string[];
+        };
+        Update: {
+          author_id?: string;
+          body?: string;
+          conversation_id?: string;
+          created_at?: string;
+          deleted_at?: string | null;
+          edited_at?: string | null;
+          id?: string;
+          mentions?: string[];
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'conversation_notes_author_id_fkey';
+            columns: ['author_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'conversation_notes_conversation_id_fkey';
+            columns: ['conversation_id'];
+            isOneToOne: false;
+            referencedRelation: 'conversations';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      conversation_reads: {
+        Row: {
+          conversation_id: string;
+          last_read_at: string;
+          profile_id: string;
+        };
+        Insert: {
+          conversation_id: string;
+          last_read_at: string;
+          profile_id: string;
+        };
+        Update: {
+          conversation_id?: string;
+          last_read_at?: string;
+          profile_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'conversation_reads_conversation_id_fkey';
+            columns: ['conversation_id'];
+            isOneToOne: false;
+            referencedRelation: 'conversations';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'conversation_reads_profile_id_fkey';
+            columns: ['profile_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       conversations: {
         Row: {
+          assigned_at: string | null;
           assignee_id: string | null;
           channel: Database['public']['Enums']['conversation_channel'];
           closed_at: string | null;
@@ -984,6 +1066,7 @@ export type Database = {
           updated_at: string;
         };
         Insert: {
+          assigned_at?: string | null;
           assignee_id?: string | null;
           channel: Database['public']['Enums']['conversation_channel'];
           closed_at?: string | null;
@@ -996,6 +1079,7 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
+          assigned_at?: string | null;
           assignee_id?: string | null;
           channel?: Database['public']['Enums']['conversation_channel'];
           closed_at?: string | null;
@@ -3933,14 +4017,17 @@ export type Database = {
         Row: {
           last_seen_at: string;
           profile_id: string;
+          viewing_id: string | null;
         };
         Insert: {
           last_seen_at: string;
           profile_id: string;
+          viewing_id?: string | null;
         };
         Update: {
           last_seen_at?: string;
           profile_id?: string;
+          viewing_id?: string | null;
         };
         Relationships: [
           {
@@ -3948,6 +4035,13 @@ export type Database = {
             columns: ['profile_id'];
             isOneToOne: true;
             referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'profile_presence_viewing_id_fkey';
+            columns: ['viewing_id'];
+            isOneToOne: false;
+            referencedRelation: 'conversations';
             referencedColumns: ['id'];
           },
         ];
@@ -3961,6 +4055,7 @@ export type Database = {
           disabled_reason: string | null;
           full_name: string;
           id: string;
+          inbox_available: boolean;
           is_test: boolean;
           locale: string | null;
           phone_e164: string | null;
@@ -3979,6 +4074,7 @@ export type Database = {
           disabled_reason?: string | null;
           full_name: string;
           id: string;
+          inbox_available?: boolean;
           is_test?: boolean;
           locale?: string | null;
           phone_e164?: string | null;
@@ -3997,6 +4093,7 @@ export type Database = {
           disabled_reason?: string | null;
           full_name?: string;
           id?: string;
+          inbox_available?: boolean;
           is_test?: boolean;
           locale?: string | null;
           phone_e164?: string | null;
@@ -6593,6 +6690,55 @@ export type Database = {
           teacher_id: string;
         }[];
       };
+      crm_inbox_claim: {
+        Args: { p_conversation: string; p_profile: string };
+        Returns: boolean;
+      };
+      crm_inbox_holds: { Args: { p_key: string; p_role: string }; Returns: boolean };
+      crm_inbox_page: {
+        Args: {
+          p_viewer: string;
+          p_tab: string;
+          p_status: Database['public']['Enums']['conversation_status'] | null;
+          p_assignee: string | null;
+          p_channel: Database['public']['Enums']['conversation_channel'] | null;
+          p_as_role: string | null;
+          p_hide: string[] | null;
+          p_after_at: string | null;
+          p_after_phone: string | null;
+          p_limit: number;
+        };
+        Returns: {
+          conversation_id: string;
+          phone_e164: string;
+          channel: Database['public']['Enums']['conversation_channel'];
+          status: Database['public']['Enums']['conversation_status'];
+          assignee_id: string | null;
+          assigned_at: string | null;
+          snoozed_until: string | null;
+          last_message_at: string;
+          my_unread: number;
+        }[];
+      };
+      crm_inbox_queue: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          oldest_unanswered_at: string | null;
+          unassigned: number;
+        }[];
+      };
+      crm_inbox_role: { Args: { p_as_role: string | null; p_viewer: string }; Returns: string };
+      crm_inbox_team: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          available: boolean;
+          full_name: string;
+          last_seen_at: string | null;
+          open_count: number;
+          profile_id: string;
+        }[];
+      };
+      crm_inbox_wake: { Args: { p_now: string }; Returns: string[] };
       crm_media_copy_batch: {
         Args: { p_host: string; p_limit: number; p_max_attempts: number };
         Returns: { id: string }[];
