@@ -113,7 +113,7 @@ export function ComposerPhone({
   // While messages are picked the bar takes the reply box's place (board Main).
   if (selecting) return <SelectionBar />;
   return (
-    <div className="grid shrink-0 gap-1.5 border-t border-rule bg-page px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] max-h-[70dvh] overflow-y-auto ab-quiet-scroll">
+    <div className="grid shrink-0 gap-1.5 border-t border-rule bg-page px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] max-shell:max-h-[70dvh] max-shell:overflow-y-auto ab-quiet-scroll">
       <Notices notes={notes} />
       {!open && <ReopenBar {...{ thread, context, noneAllowed, trying, teacher }} />}
       {!open && <SendRatingButton thread={thread} />}
