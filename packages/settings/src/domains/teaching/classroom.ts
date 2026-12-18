@@ -76,4 +76,13 @@ export const CLASSROOM_SETTINGS = {
     type: 'int', default: 400, min: 1, max: 2000,
     labelKey: 'settings.booksMaxPages', hintKey: 'settings.hints.booksMaxPages',
   },
+  /**
+   * ON: a teacher may play a video by link for the whole room (docs/78 Part 2); OFF hides the
+   * video entry everywhere. Off until a staged lesson passes.
+   */
+  classroom_video_enabled: {
+    module: 'classroom', group: 'classroom', confirm: 'simple', reachesFamilies: true,
+    type: 'bool', default: false, public: true,
+    labelKey: 'settings.classroomVideoEnabled', hintKey: 'settings.hints.classroomVideoEnabled',
+  },
 } as const satisfies Record<string, SettingDef>;

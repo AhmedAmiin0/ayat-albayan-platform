@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { TileEnlarge } from '@ab/web-kit/classroom/room/components/ParticipantGrid';
 import type { RoomFeatures } from './room-variant';
 
 export type RoomPanelName = 'people' | 'chat' | 'recordings';
@@ -17,12 +18,16 @@ export interface RoomUi {
   leave: () => void;
   stay: () => void;
   confirmLeave: () => void;
+  /** The tile this viewer enlarged (docs/78 «Big view»); the same tap again returns. */
+  focused: string | null;
+  enlarge: TileEnlarge;
 }
 
 /** The room's panels and the leave question; `leaveNow` really disconnects. */
 export function useRoomUi(features: RoomFeatures, leaveNow: () => void): RoomUi {
   const [panel, setPanel] = useState<RoomPanelName | null>(null);
   const [asking, setAsking] = useState(false);
+  const [focused, setFocused] = useState<string | null>(null);
   const toggle = (next: RoomPanelName) => setPanel((cur) => (cur === next ? null : next));
   return {
     panel,
@@ -33,6 +38,8 @@ export function useRoomUi(features: RoomFeatures, leaveNow: () => void): RoomUi 
     asking,
     leave: features.confirmLeave ? () => setAsking(true) : leaveNow,
     stay: () => setAsking(false),
+    focused,
+    enlarge: { focused, toggle: (key) => setFocused((cur) => (cur === key ? null : key)) },
     confirmLeave: () => {
       setAsking(false);
       leaveNow();

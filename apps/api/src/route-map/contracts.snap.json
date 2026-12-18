@@ -34579,6 +34579,9 @@
      "minimum": 1,
      "maximum": 2000
     },
+    "classroom_video_enabled": {
+     "type": "boolean"
+    },
     "recording_consent_notice": {
      "anyOf": [
       {
@@ -34854,6 +34857,7 @@
     "classroom_books_enabled",
     "books_max_mb",
     "books_max_pages",
+    "classroom_video_enabled",
     "recording_consent_notice",
     "recording_retention_days",
     "report_teacher_edit_minutes",
@@ -58747,6 +58751,9 @@
      "minimum": 1,
      "maximum": 2000
     },
+    "classroom_video_enabled": {
+     "type": "boolean"
+    },
     "recording_consent_notice": {
      "anyOf": [
       {
@@ -59025,6 +59032,7 @@
        "classroom_books_enabled",
        "books_max_mb",
        "books_max_pages",
+       "classroom_video_enabled",
        "recording_consent_notice",
        "recording_retention_days",
        "report_teacher_edit_minutes",
@@ -59132,6 +59140,7 @@
        "classroom_books_enabled",
        "books_max_mb",
        "books_max_pages",
+       "classroom_video_enabled",
        "recording_consent_notice",
        "recording_retention_days",
        "report_teacher_edit_minutes",
@@ -59230,6 +59239,7 @@
     "classroom_books_enabled",
     "books_max_mb",
     "books_max_pages",
+    "classroom_video_enabled",
     "recording_consent_notice",
     "recording_retention_days",
     "report_teacher_edit_minutes",
@@ -118393,6 +118403,9 @@
      "minimum": 1,
      "maximum": 2000
     },
+    "classroom_video_enabled": {
+     "type": "boolean"
+    },
     "recording_consent_notice": {
      "anyOf": [
       {
@@ -118668,6 +118681,7 @@
     "classroom_books_enabled",
     "books_max_mb",
     "books_max_pages",
+    "classroom_video_enabled",
     "recording_consent_notice",
     "recording_retention_days",
     "report_teacher_edit_minutes",
@@ -118939,6 +118953,9 @@
      "minimum": 1,
      "maximum": 2000
     },
+    "classroom_video_enabled": {
+     "type": "boolean"
+    },
     "recording_consent_notice": {
      "anyOf": [
       {
@@ -119214,6 +119231,7 @@
     "classroom_books_enabled",
     "books_max_mb",
     "books_max_pages",
+    "classroom_video_enabled",
     "recording_consent_notice",
     "recording_retention_days",
     "report_teacher_edit_minutes",
@@ -119486,6 +119504,9 @@
      "minimum": 1,
      "maximum": 2000
     },
+    "classroom_video_enabled": {
+     "type": "boolean"
+    },
     "recording_consent_notice": {
      "anyOf": [
       {
@@ -119761,6 +119782,7 @@
     "classroom_books_enabled",
     "books_max_mb",
     "books_max_pages",
+    "classroom_video_enabled",
     "recording_consent_notice",
     "recording_retention_days",
     "report_teacher_edit_minutes",

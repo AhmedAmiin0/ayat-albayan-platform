@@ -8,7 +8,8 @@ export function useParticipantGrid({
   actions,
 }: Pick<ParticipantGridProps, 'tiles' | 'actions'>) {
   const [zoomed, setZoomed] = useState<string | null>(null);
-  const big = tiles.find((x) => x.screen && x.key === zoomed);
+  // Any tile this viewer taps goes big: the teacher, oneself or a shared screen (docs/78).
+  const big = tiles.find((x) => x.key === zoomed);
   const rows = big ? [[big]] : gridRows(tiles);
   const alone = tiles.filter((x) => !x.screen).length <= 1;
   const tileActions: TileActions = {
@@ -16,5 +17,5 @@ export function useParticipantGrid({
     zoomed: big ? big.key : null,
     zoom: (key) => setZoomed((was) => (was === key ? null : key)),
   };
-  return { big, rows, alone, tileActions };
+  return { big, rows, alone, tileActions, back: () => setZoomed(null) };
 }

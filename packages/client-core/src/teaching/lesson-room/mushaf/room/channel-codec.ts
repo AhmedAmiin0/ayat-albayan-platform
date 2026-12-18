@@ -9,8 +9,10 @@ interface CodecSpec<M extends { t: string }> {
   schema: z.ZodType<M>;
   /** A live message's budget in bytes. */
   max: number;
-  /** A `sync` chunk's budget, the only message allowed past `max`. */
+  /** A `sync` chunk's budget, the only message allowed past `max` unless `large` names more. */
   syncMax: number;
+  /** Types that may use `syncMax` too (the video's `open` carries a link); `sync` by default. */
+  large?: readonly M['t'][];
 }
 
 // Typed `unknown` rather than `any`: the value goes straight into the zod contract.
@@ -29,7 +31,8 @@ function parse(text: string): unknown {
  * message only when they pass the zod contract and fit the budget of their type.
  */
 export function channelCodec<M extends { t: string }>(spec: CodecSpec<M>): ChannelCodec<M> {
-  const limitOf = (msg: M): number => (msg.t === 'sync' ? spec.syncMax : spec.max);
+  const large: ReadonlySet<string> = new Set(spec.large ?? ['sync']);
+  const limitOf = (msg: M): number => (large.has(msg.t) ? spec.syncMax : spec.max);
   const fits = (msg: M, bytes: Uint8Array): boolean => bytes.length <= limitOf(msg);
   return {
     topic: spec.topic,

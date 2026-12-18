@@ -3,6 +3,7 @@ import type { AudioOutput } from '../../model/audio-output';
 import type { RoomPlatform, RoomSnapshot } from '../../model/room-types';
 import type { RoomBooks } from '../../books';
 import type { RoomMushaf } from '../../mushaf';
+import type { RoomVideo } from '../../video';
 import type { RoomControlsActions } from '../RoomControls';
 
 export interface LiveControls extends RoomControlsActions {
@@ -23,4 +24,6 @@ export interface RoomLiveProps {
   sheet: ReactNode;
   mushaf: RoomMushaf;
   books: RoomBooks;
+  /** The watch-together video takes the stage over the cameras while it plays. */
+  video?: RoomVideo | undefined;
 }

@@ -25,6 +25,8 @@ export function useFamilyRoom({ link }: FamilyRoomProps) {
     mushaf: { enabled: config.classroom_mushaf_enabled },
     /** The lesson's books: the family follows and, once the teacher allows it, highlights. */
     books: { enabled: config.classroom_books_enabled },
+    /** The watch-together video: the family follows, and may start one when allowed. */
+    video: { enabled: config.classroom_video_enabled },
     fetchJoin: joinFor(link),
     onBrowser: () => void browser(),
     again: { label: t.mobileRoom.openInBrowser, onPress: () => void browser().then(back) },

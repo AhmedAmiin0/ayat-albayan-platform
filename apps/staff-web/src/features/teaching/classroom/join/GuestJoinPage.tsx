@@ -18,7 +18,7 @@ import {
   RecordedNotice,
   opensAtText,
 } from '@ab/web-kit';
-import { ClassroomRoom } from '@ab/web-kit/room';
+import { LinkRoom } from '@/features/teaching/classroom/video-switch';
 import type { RoomClient } from '@ab/web-kit';
 
 /** A 403 with opens_at says when it opens; every other code has its own line. */
@@ -71,7 +71,7 @@ export function GuestJoinPage(props: Props) {
   const join = useMutation({ mutationFn: (send: Send) => send() });
 
   if (join.data) {
-    return <ClassroomRoom join={join.data} {...(make && { make })} onRejoin={() => join.reset()} />;
+    return <LinkRoom join={join.data} make={make} onRejoin={() => join.reset()} />;
   }
   const submit = (e: SubmitEvent) => {
     e.preventDefault();
