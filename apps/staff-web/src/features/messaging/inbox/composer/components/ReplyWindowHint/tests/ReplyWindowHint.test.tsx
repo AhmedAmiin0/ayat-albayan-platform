@@ -9,7 +9,7 @@ const ago = (minutes: number) =>
   new Date(currentServerNow().getTime() - minutes * 60_000).toISOString();
 
 const words = (hours: number, minutes: number) =>
-  t.inbox.composerTools.windowLeft
+  t.crm.inbox.window.open
     .replace('{hours}', String(hours))
     .replace('{minutes}', String(minutes));
 

@@ -10,13 +10,13 @@ export function FullScreenEditor({ field, formId, send, onClose }: FullScreenEdi
   const { label, value, onChange, onKeyDown, placeholder } = field;
   return (
     <Dialog
-      title={t.inbox.composerTools.fullScreen}
+      title={t.crm.inbox.composer.expand}
       onClose={onClose}
       wide
       actions={
         <>
           <Button variant="ghost" onClick={onClose}>
-            {t.inbox.composerTools.shrink}
+            {t.crm.inbox.composer.collapse}
           </Button>
           <Button type="submit" form={formId} disabled={send.disabled} aria-busy={send.busy}>
             {t.inbox.composer.send}

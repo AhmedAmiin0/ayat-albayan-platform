@@ -3998,22 +3998,11 @@
       }
     },
     "searchPlaceholderTeacher": "ابحث بالاسم أو نص الرسالة",
-    "composerTools": {
-      "writeReply": "اكتب ردك",
-      "fullScreen": "الكتابة بملء الشاشة",
-      "shrink": "تصغير",
-      "windowLeft": "نافذة الرد مفتوحة: تبقّى {hours} ساعة و{minutes} دقيقة. بعدها يُرسل قالب معتمد فقط."
-    },
     "multi": {
-      "start": "تحديد عدة رسائل",
-      "cancel": "إلغاء التحديد",
       "pick": "تحديد الرسالة",
       "count": "المحدد: {count}",
       "bar": "الرسائل المحددة",
-      "forwardTitle": "إعادة توجيه الرسائل المحددة",
-      "pickUpTo": "اختر حتى {max} محادثات",
-      "windowPassed": "مضى أكثر من 24 ساعة: لا يمكن الإرسال الآن",
-      "forwarded": "تمت إعادة التوجيه"
+      "forwardTitle": "إعادة توجيه الرسائل المحددة"
     }
   },
   "mobileFinance": {

@@ -24,7 +24,7 @@ export function ComposerBox(props: ComposerBoxProps) {
           <ChatGlyph name="smile" />
         </IconButton>
         {props.tools}
-        <IconButton label={t.inbox.composerTools.fullScreen} onClick={box.openFull}>
+        <IconButton label={t.crm.inbox.composer.expand} onClick={box.openFull}>
           <Icon name="expand" className="size-5" />
         </IconButton>
         <IconButton

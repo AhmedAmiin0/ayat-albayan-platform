@@ -12,7 +12,7 @@ describe('ComposerBox layout', () => {
     const tools = field.nextElementSibling;
     expect(field.className).toContain('w-full');
     const names = [...(tools?.querySelectorAll('button') ?? [])].map((b) => b.getAttribute('aria-label'));
-    expect(names).toEqual([C.emoji, C.attach, t.inbox.composerTools.fullScreen, C.send]);
+    expect(names).toEqual([C.emoji, C.attach, t.crm.inbox.composer.expand, C.send]);
   });
 
   it('offers no suggestion button and no empty slot for one', () => {

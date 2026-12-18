@@ -3998,22 +3998,11 @@
       }
     },
     "searchPlaceholderTeacher": "Search by name or message text",
-    "composerTools": {
-      "writeReply": "Write your reply",
-      "fullScreen": "Write full screen",
-      "shrink": "Shrink",
-      "windowLeft": "Reply window open: {hours} h {minutes} min left. After that only an approved template can be sent."
-    },
     "multi": {
-      "start": "Select messages",
-      "cancel": "Cancel selection",
       "pick": "Select message",
       "count": "Selected: {count}",
       "bar": "Selected messages",
-      "forwardTitle": "Forward the selected messages",
-      "pickUpTo": "Pick up to {max} chats",
-      "windowPassed": "More than 24 hours ago: cannot send now",
-      "forwarded": "Forwarded"
+      "forwardTitle": "Forward the selected messages"
     }
   },
   "mobileFinance": {

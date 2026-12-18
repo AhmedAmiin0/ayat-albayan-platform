@@ -69,7 +69,7 @@ export function TextComposer({ phone, leading, extras }: TextComposerProps) {
     label: t.inbox.composer.messageLabel,
     'aria-invalid': error ? true : undefined,
     'aria-describedby': error ? errorId : undefined,
-    placeholder: desktop ? t.inbox.composer.placeholderDesktop : t.inbox.composerTools.writeReply,
+    placeholder: desktop ? t.inbox.composer.placeholderDesktop : t.crm.inbox.composer.placeholder,
     value: text,
     onChange: (e: { target: { value: string } }) => write(e.target.value),
     // Desktop: Enter sends, Shift+Enter is a new line. Phones: Enter is a new line. Ctrl/⌘+Enter always sends.
