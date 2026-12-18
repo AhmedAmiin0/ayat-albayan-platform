@@ -142,8 +142,8 @@ bounded); `LessonAttendJob` (`@BackgroundJob({ name: 'lesson-attend' })`, Ticker
 `attend_yes` / `attend_no`; `ensureRingChannel(): Promise<boolean>`.
 
 - [ ] Failing jest-expo tests: on Android `registerPush` creates `lesson_ring` with importance MAX,
-  `sound: 'default'`, `audioAttributes.usage: AndroidAudioUsage.ALARM`, a vibration pattern summing
-  ≤ 1000 ms, `bypassDnd: true`, public lock screen; sets the category with both actions
+  `sound: 'default'`, `audioAttributes.usage: AndroidAudioUsage.NOTIFICATION_RINGTONE`, a
+  vibration pattern summing ≤ 1000 ms, `bypassDnd: false`, public lock screen; sets the category with both actions
   `opensAppToForeground: true`; sends `ringChannel: true` only when
   `getNotificationChannelAsync('lesson_ring')` is non-null. Taps: body or `attend_no` on either kind
   → the lesson screen (teacher: its cancel form for `attend_no`; family: the decline form);

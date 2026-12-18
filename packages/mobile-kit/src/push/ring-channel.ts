@@ -3,7 +3,8 @@ import { Platform } from 'react-native';
 import { t } from '../lib/i18n/i18n';
 
 // docs/76 §4 approach A: the lesson ring is a loud Android channel made by JS (no native change):
-// one default sound played as an alarm, a vibration under a second, never looping.
+// one default sound on the ringer stream, a vibration under a second, never looping. Silent mode
+// and Do Not Disturb mute it like a call; Android fixes this when the phone first makes the channel.
 
 /** = apps/api expo-push.ts RING_CHANNEL; the API names it only for phones that reported it. */
 export const RING_CHANNEL = 'lesson_ring';
@@ -21,13 +22,13 @@ async function makeRingChannel(): Promise<boolean> {
     importance: Notifications.AndroidImportance.MAX,
     sound: 'default',
     audioAttributes: {
-      usage: Notifications.AndroidAudioUsage.ALARM,
+      usage: Notifications.AndroidAudioUsage.NOTIFICATION_RINGTONE,
       contentType: Notifications.AndroidAudioContentType.SONIFICATION,
     },
     enableVibrate: true,
     vibrationPattern: SHORT_BUZZ,
     lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC,
-    bypassDnd: true,
+    bypassDnd: false,
   });
   return (await Notifications.getNotificationChannelAsync(RING_CHANNEL)) !== null;
 }

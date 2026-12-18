@@ -41,13 +41,12 @@ never rings, while a teacher who has not answered still does.
 ## 4. Approaches
 
 - **A, loud notification (chosen first).** A new Android channel `lesson_ring` created by the apps'
-  JS at start-up: importance MAX, default system sound played as an alarm
-  (`audioAttributes.usage = AndroidAudioUsage.ALARM`), short vibration, lock-screen public,
-  `bypassDnd: true`. The alarm usage plays on the alarm stream, which silent and vibrate modes do
-  not mute, and Do Not Disturb's priority mode lets alarms through by default: the ring sounds
-  through both, whatever `bypassDnd` says. Android fixes a channel's sound and usage the first time
-  the phone creates it, so changing this later needs a new channel id. Two
-  action buttons via `setNotificationCategoryAsync` (best-effort, §5). All of it is in the
+  JS at start-up: importance MAX, default system sound on the ringer stream
+  (`audioAttributes.usage = AndroidAudioUsage.NOTIFICATION_RINGTONE`), short vibration,
+  lock-screen public, `bypassDnd: false`. The owner chose that silent mode and Do Not Disturb mute
+  the ring like a call (not an alarm that sounds through both). Android fixes a channel's sound
+  and usage the first time the phone creates it, so changing this later needs a new channel id.
+  Two action buttons via `setNotificationCategoryAsync` (best-effort, §5). All of it is in the
   installed expo-notifications binary: ships by OTA to staff 0.9.0 / family vc13.
 - **B, call-style ring (chosen second).** Full-screen over the lock screen with a custom ring
   sound of a few seconds that stops by itself (never loops). Needs a native module, a sound file

@@ -17,7 +17,7 @@ jest.mock('expo-notifications', () => ({
   setNotificationCategoryAsync: jest.fn(),
   dismissNotificationAsync: jest.fn(),
   AndroidImportance: { MAX: 5 },
-  AndroidAudioUsage: { ALARM: 4 },
+  AndroidAudioUsage: { ALARM: 4, NOTIFICATION_RINGTONE: 6 },
   AndroidAudioContentType: { SONIFICATION: 4 },
   AndroidNotificationVisibility: { PUBLIC: 1 },
 }));
@@ -34,7 +34,7 @@ const OPENS = { opensAppToForeground: true };
 beforeEach(() => jest.clearAllMocks());
 afterEach(() => jest.restoreAllMocks());
 
-test('Android: a loud but short channel, one sound as an alarm, never looping (docs/76 §4)', async () => {
+test('Android: a loud but short ring that silent mode and Do Not Disturb mute (docs/76 §4)', async () => {
   onAndroid(true);
   getChannel.mockResolvedValue({ id: RING_CHANNEL } as Notifications.NotificationChannel);
   expect(await ensureRingChannel()).toBe(true);
@@ -44,10 +44,10 @@ test('Android: a loud but short channel, one sound as an alarm, never looping (d
     name: t.mobile.ringChannel,
     importance: 5,
     sound: 'default',
-    bypassDnd: true,
+    bypassDnd: false,
     enableVibrate: true,
     lockscreenVisibility: 1,
-    audioAttributes: { usage: 4 },
+    audioAttributes: { usage: 6 },
   });
   const pattern = input?.vibrationPattern ?? [];
   expect(pattern.length).toBeGreaterThan(0);
