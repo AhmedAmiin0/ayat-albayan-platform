@@ -26,6 +26,7 @@
         "sales/assistant-scope.api.spec.ts",
         "teaching/booking-makeup-invoice.spec.ts",
         "messaging/chat-lists.spec.ts",
+        "messaging/crm-inbox.spec.ts",
         "sales/chat-subscribe.spec.ts",
         "messaging/inbound-new-lead.spec.ts",
         "messaging/inbound-quick-reply.spec.ts",
