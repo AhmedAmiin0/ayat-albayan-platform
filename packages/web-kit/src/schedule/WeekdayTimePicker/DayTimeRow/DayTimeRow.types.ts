@@ -11,7 +11,7 @@ export interface RowStatus {
 }
 
 export interface DayTimeRowProps {
-  /** «موعد يوم الأحد»: names the row and its parts. */
+  /** The day's time (courseDays.timeFor): names the row and its parts. */
   label: string;
   /** The day and its time, or the day alone. */
   title: string;

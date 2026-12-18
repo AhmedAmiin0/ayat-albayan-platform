@@ -56,7 +56,7 @@ const titleOf = ({ weekday, time }: DayPick): string =>
 const firstOn = (from: string, weekday: number): string =>
   addCalendarDays(from, (weekday - weekdayOfDate(from) + 7) % 7);
 
-/** «عند المعلم/ة …» and «بتوقيتك …», each only when that clock differs from the course's. */
+/** The teacher's and the viewer's clocks, each only when it differs from the course's. */
 function clocksOf(ctx: RowsContext, { weekday, time }: DayPick): string[] {
   if (time === null) return [];
   const { tz, startsOn } = ctx.course;

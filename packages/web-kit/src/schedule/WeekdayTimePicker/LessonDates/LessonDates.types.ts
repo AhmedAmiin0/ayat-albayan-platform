@@ -13,7 +13,7 @@ export interface LessonLine {
 }
 
 export interface LessonDatesProps {
-  /** «١٢ حلقة، أولها … وآخرها …», or '' until every day has a time. */
+  /** The lesson count with the first and last dates, or '' until every day has a time. */
   title: string;
   lines: LessonLine[];
   /** The clash dates as one sentence, or null. */

@@ -23,6 +23,6 @@ export const datesText = (dates: readonly string[]): string =>
 export const timeFor = (weekday: number): string =>
   t.courseDays.timeFor.replace('{day}', weekdayName(weekday));
 
-/** «محجوز في أسبوعين: ٢٧ ديسمبر، ١٠ يناير», the dates as text, never hover only. */
+/** The busy weeks with their dates as text, never on hover only. */
 export const busyText = (dates: readonly string[]): string =>
   `${counted(t.courseDays.status.busyOn, dates.length)}: ${datesText(dates)}`;
