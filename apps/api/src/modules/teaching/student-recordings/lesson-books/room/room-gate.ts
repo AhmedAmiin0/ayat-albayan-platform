@@ -5,11 +5,13 @@ import {
   CLASSROOM_CONFIG,
   ClassroomRepo,
   classroomConfigOf,
+  ModerationRepo,
   notConfigured,
+  principalOf,
   type ClassroomConfigSource,
   type JoinLesson,
 } from '@/modules/teaching/classroom';
-import { roomOfToken } from './room-token';
+import { joinOfToken } from './room-token';
 import { roomOpen } from './room.rules';
 
 /** One answer for every refusal: the caller learns nothing about other lessons or books. */
@@ -19,23 +21,36 @@ const deny = (): never => {
 };
 
 /**
- * A page reader is a participant of the lesson's own LiveKit room (its join token), while the
- * room's join window is open by server time; 403 book_pages_refused otherwise.
+ * A page reader is a participant of the lesson's own LiveKit room (its join token, whatever its
+ * age), admitted there and not removed since, while the room's join window is open by server
+ * time; 403 book_pages_refused otherwise.
  */
 @Injectable()
 export class RoomGate {
   constructor(
     @Inject(CLASSROOM_CONFIG) private readonly config: ClassroomConfigSource,
     private readonly classroom: ClassroomRepo,
+    private readonly moderation: ModerationRepo,
   ) {}
 
   async lessonOf(input: { lessonId: string; token: string; now: Date }): Promise<JoinLesson> {
     const cfg = classroomConfigOf(this.config);
     if (!cfg) throw notConfigured();
-    const room = roomOfToken(cfg, input.token, input.now);
-    if (room !== lessonRoomName(input.lessonId)) deny();
-    const lesson = (await this.classroom.lesson(input.lessonId)) ?? deny();
-    const win = await this.classroom.joinWindow();
-    return roomOpen({ lesson, now: input.now, win }) ? lesson : deny();
+    const join = joinOfToken(cfg, input.token, input.now);
+    if (join?.room !== lessonRoomName(input.lessonId)) return deny();
+    const [lesson, win, admitted] = await Promise.all([
+      this.classroom.lesson(input.lessonId),
+      this.classroom.joinWindow(),
+      this.admitted(input.lessonId, join.identity),
+    ]);
+    const open = lesson !== null && admitted && roomOpen({ lesson, now: input.now, win });
+    return open ? lesson : deny();
+  }
+
+  /** The room let this identity in, and its login or link was not removed from it since. */
+  private async admitted(lessonId: string, identity: string): Promise<boolean> {
+    const row = await this.moderation.participant(lessonId, identity);
+    const principal = row ? principalOf(row) : null;
+    return principal !== null && !(await this.moderation.isBlocked(lessonId, principal));
   }
 }

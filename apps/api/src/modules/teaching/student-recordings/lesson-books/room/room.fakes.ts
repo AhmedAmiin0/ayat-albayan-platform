@@ -6,7 +6,13 @@ import { vi } from 'vitest';
 import { featureRoot } from '@/common/infra/test-root';
 import { StorageService } from '@/common/storage/storage.service';
 import { TeachersRepo } from '@/modules/people/teachers';
-import { CLASSROOM_CONFIG, ClassroomRepo, type JoinLesson } from '@/modules/teaching/classroom';
+import {
+  CLASSROOM_CONFIG,
+  ClassroomRepo,
+  ModerationRepo,
+  type JoinLesson,
+} from '@/modules/teaching/classroom';
+import { GUEST_TOKEN_TTL_S } from '@/modules/teaching/classroom/join/room-admission';
 import { mintToken } from '@/modules/teaching/classroom/livekit/livekit-token';
 import { BooksRepo, type BookRow } from '@/modules/teaching/student-recordings/lesson-books/store';
 import {
@@ -32,13 +38,31 @@ export const LESSON: JoinLesson = {
   room_ended_at: null,
 };
 
-/** A family's join token for a lesson's room, as the classroom mints it. */
-export const roomToken = (lessonId = LESSON_ID, role: 'guest' | 'guardian' = 'guest') =>
+/** A family's join token for a lesson's room, as the classroom mints it: 15 minutes. */
+export const roomToken = (
+  lessonId = LESSON_ID,
+  role: 'guest' | 'guardian' = 'guest',
+  minted = new Date(),
+) =>
   mintToken(
     CFG,
-    { room: lessonRoomName(lessonId), role, name: 'x', identity: `${role}-1` },
-    new Date(),
+    {
+      room: lessonRoomName(lessonId),
+      role,
+      name: 'x',
+      identity: `${role}-1`,
+      ttlSeconds: GUEST_TOKEN_TTL_S,
+    },
+    minted,
   );
+
+export const LINK_ID = 'f1000000-0000-4000-8000-000000000001';
+
+interface Participant {
+  identity: string;
+  user_id: string | null;
+  join_link_id: string | null;
+}
 
 const manifest = {
   v: 1,
@@ -64,7 +88,15 @@ function fakes() {
     ),
   };
   const teachers = { idByProfile: vi.fn(async (id: string) => TEACHER_OF[id] ?? null) };
-  return { books, classroom, storage, teachers };
+  const moderation = {
+    participant: vi.fn(async (_lesson: string, identity: string): Promise<Participant | null> => ({
+      identity,
+      user_id: null,
+      join_link_id: LINK_ID,
+    })),
+    isBlocked: vi.fn(async () => false),
+  };
+  return { books, classroom, storage, teachers, moderation };
 }
 
 export async function roomApp(config: typeof CFG | null = CFG) {
@@ -78,6 +110,8 @@ export async function roomApp(config: typeof CFG | null = CFG) {
     .useValue(f.storage)
     .overrideProvider(TeachersRepo)
     .useValue(f.teachers)
+    .overrideProvider(ModerationRepo)
+    .useValue(f.moderation)
     .overrideProvider(CLASSROOM_CONFIG)
     .useValue(config);
   return { ...(await bootBooks(builder)), ...f };
