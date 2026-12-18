@@ -28,7 +28,7 @@ jest.mock('expo-image-picker', () => ({
 jest.mock('expo-document-picker', () => ({ getDocumentAsync: jest.fn() }));
 
 const c = t.inbox.composer;
-const box = () => screen.getByLabelText(c.placeholder);
+const box = () => screen.getByLabelText(t.crm.inbox.composer.placeholder);
 const tools = () => within(screen.getByTestId('composer-tools'));
 const send = () => screen.getByRole('button', { name: c.send });
 
@@ -38,7 +38,9 @@ beforeEach(() => jest.clearAllMocks());
 test('the text box is the @expo/ui field on its own row, the tools under it', async () => {
   await showComposer();
   expect(box()).toHaveProp('expoUi', true);
-  expect(within(screen.getByTestId('composer-tools')).queryByLabelText(c.placeholder)).toBeNull();
+  expect(
+    within(screen.getByTestId('composer-tools')).queryByLabelText(t.crm.inbox.composer.placeholder),
+  ).toBeNull();
   const names = [c.emoji, t.savedReplies.open, c.attach, c.camera];
   for (const name of names) expect(tools().getByRole('button', { name })).toBeTruthy();
   expect(tools().getByRole('button', { name: c.send })).toBeTruthy();
@@ -131,8 +133,8 @@ test('a long text within the limit is sent whole, lines and all', async () => {
 test('the full-screen editor is titled for the chat and keeps the text', async () => {
   await showComposer();
   await fireEvent.changeText(box(), 'سلام');
-  await fireEvent.press(screen.getByRole('button', { name: c.fullScreen }));
+  await fireEvent.press(screen.getByRole('button', { name: t.crm.inbox.composer.expand }));
   const full = within(screen.getByTestId('full-editor'));
   expect(full.getByText(c.fullTitle.replace('{name}', 'هدى سالم'))).toBeTruthy();
-  expect(full.getByLabelText(c.placeholder)).toHaveDisplayValue('سلام');
+  expect(full.getByLabelText(t.crm.inbox.composer.placeholder)).toHaveDisplayValue('سلام');
 });

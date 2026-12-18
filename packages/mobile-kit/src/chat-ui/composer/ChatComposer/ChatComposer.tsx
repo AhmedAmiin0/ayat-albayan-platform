@@ -24,7 +24,7 @@ export function ChatComposer(props: ChatComposerProps) {
       <View testID="composer-head" style={headRow}>
         <ComposerTabs tabs={props.tabs} />
         <View style={hintSlot}>{props.hint}</View>
-        <IconButton label={t.inbox.composer.fullScreen} onPress={c.openFull}>
+        <IconButton label={t.crm.inbox.composer.expand} onPress={c.openFull}>
           <ExpandIcon color={color.ink2} size={18} />
         </IconButton>
       </View>

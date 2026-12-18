@@ -4,7 +4,7 @@ import { Platform, Text } from 'react-native';
 import { t } from '../../../../../lib/i18n/i18n';
 import { GrowingField } from '../GrowingField';
 
-const label = t.inbox.composer.placeholder;
+const label = t.crm.inbox.composer.placeholder;
 const LONG = Array.from({ length: 200 }, (_, i) => `سطر ${i} `.padEnd(25, 'ب')).join('\n');
 
 function Box({ onSend }: { onSend: (text: string) => void }) {

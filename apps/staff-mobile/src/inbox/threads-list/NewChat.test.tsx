@@ -102,7 +102,7 @@ test('a number with no message yet opens on its templates by itself; the send qu
   mockApi.onWrite(() => new Promise(() => undefined));
   await renderWithQuery(<ThreadScreen />);
   expect(await screen.findByText(t.inbox.newChat.firstTemplate)).toBeTruthy();
-  expect(screen.queryByLabelText(t.inbox.composer.placeholder)).toBeNull();
+  expect(screen.queryByLabelText(t.crm.inbox.composer.placeholder)).toBeNull();
   await fireEvent.press(await screen.findByText(t.templates.names.follow_up_slots));
   await fireEvent.changeText(
     screen.getByLabelText(t.inbox.composer.paramNames.student_name),

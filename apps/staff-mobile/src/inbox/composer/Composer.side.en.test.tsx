@@ -57,7 +57,7 @@ test('open window with pricing.read: emoji, replies, paperclip, camera, price ta
 
 test('open window without pricing.read: no price tag; typing keeps «Send»', async () => {
   await show(ago(5), ['inbox.read', 'inbox.send']);
-  await fireEvent.changeText(screen.getByLabelText(c.placeholder), 'Hello');
+  await fireEvent.changeText(screen.getByLabelText(en.crm.inbox.composer.placeholder), 'Hello');
   expect(shown(leftToRight(screen.getByTestId('composer-tools'), false))).toEqual([
     c.emoji,
     en.savedReplies.open,

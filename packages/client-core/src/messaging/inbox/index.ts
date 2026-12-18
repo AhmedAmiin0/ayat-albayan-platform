@@ -79,12 +79,7 @@ export {
   type SavedReplyStep,
 } from './saved-replies';
 export { messageHideCalls, type MessageHideCalls } from './message-hide';
-export {
-  copyMessages,
-  type CopyLine,
-  threadForwardCalls,
-  type ThreadForwardCalls,
-} from './thread-forward';
+export { threadForwardCalls, type ThreadForwardCalls } from './thread-forward';
 export { inboxSearchCalls, type InboxSearchCalls } from './inbox-search';
 export { stickerPanelCalls, type StickerPanelCalls } from './sticker-panel';
 export { chatFileCalls, type ChatFileCalls } from './chat-files';

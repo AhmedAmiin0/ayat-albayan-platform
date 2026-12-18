@@ -22,7 +22,7 @@ test('an answer goes out with the message it quotes', async () => {
   const backend = await openLeadChat();
   await fireEvent.press(inMenu(t.inbox.reply.action));
   expect(screen.getByTestId('reply-strip')).toBeTruthy();
-  await fireEvent.changeText(screen.getByLabelText(t.inbox.composer.placeholder), 'أهلًا بك');
+  await fireEvent.changeText(screen.getByLabelText(t.crm.inbox.composer.placeholder), 'أهلًا بك');
   await fireEvent.press(screen.getByRole('button', { name: t.inbox.composer.send }));
   await waitFor(() => expect(backend.sent('POST /threads/:phone/text')).toHaveLength(1));
   expect(backend.sent('POST /threads/:phone/text')[0]?.body).toMatchObject({ text: 'أهلًا بك', replyToMessageId: LEAD_FIRST_ID });

@@ -4,7 +4,7 @@ import { AppText } from '../../../../ui/primitives/AppText';
 import { ChatComposer } from '../ChatComposer';
 import type { ChatComposerProps } from '../ChatComposer.types';
 
-export const label = t.inbox.composer.placeholder;
+export const label = t.crm.inbox.composer.placeholder;
 
 /** The composer with its own text state, the way a chat screen holds it. */
 export function Harness(p: Partial<ChatComposerProps> & { onSend?: (text: string) => void }) {

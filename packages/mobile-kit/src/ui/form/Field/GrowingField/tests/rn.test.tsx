@@ -6,7 +6,7 @@ import { shape } from '../../../../../theme';
 import { GrowingField } from '../GrowingField';
 import type { GrowingFieldHandle } from '../GrowingField.types';
 
-const label = t.inbox.composer.placeholder;
+const label = t.crm.inbox.composer.placeholder;
 const box = () => screen.getByLabelText(label);
 const base = { label, maxHeight: 278, onChangeText: () => undefined };
 

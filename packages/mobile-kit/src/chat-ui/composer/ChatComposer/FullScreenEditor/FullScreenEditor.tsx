@@ -23,9 +23,9 @@ export function FullScreenEditor(props: FullScreenEditorProps) {
       onRequestClose={props.onClose}
     >
       <Screen sheet>
-        <View testID="full-editor" accessibilityLabel={t.inbox.composer.fullScreen} style={e.page}>
+        <View testID="full-editor" accessibilityLabel={t.crm.inbox.composer.expand} style={e.page}>
           <View style={e.head}>
-            <IconButton label={t.inbox.composer.minimize} onPress={props.onClose}>
+            <IconButton label={t.crm.inbox.composer.collapse} onPress={props.onClose}>
               <CollapseIcon color={e.color.ink} />
             </IconButton>
             <AppText style={e.title}>{props.title}</AppText>

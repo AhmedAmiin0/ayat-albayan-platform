@@ -49,7 +49,7 @@ async function open() {
   await renderWithQuery(<ThreadScreen />, createTestQueryClient());
   await screen.findByText(inbound.body ?? '');
 }
-const box = () => screen.getByLabelText(t.inbox.composer.placeholder);
+const box = () => screen.getByLabelText(t.crm.inbox.composer.placeholder);
 const form = () => screen.getByTestId('fill-reply-sheet');
 const preview = () => screen.getByTestId('fill-reply-preview').props.children;
 async function pickFromSheet(title: string | RegExp) {

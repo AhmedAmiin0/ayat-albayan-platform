@@ -39,7 +39,7 @@ beforeEach(() => mockApi.reset('read'));
 
 test('open window: the growing box, «أرسل» once there is text; the template sits in the paperclip’s sheet', async () => {
   await open(OPEN);
-  const box = screen.getByLabelText(t.inbox.composer.placeholder);
+  const box = screen.getByLabelText(t.crm.inbox.composer.placeholder);
   expect(box.props.multiline).toBe(true);
   expect(box.props.modifiers).toContainEqual({ $type: 'scrollIndicators', params: 'hidden' });
   expect(screen.queryByText(t.inbox.composer.send)).toBeNull(); // an icon, not a label
@@ -69,7 +69,7 @@ test('open window: no line or «until» note over the box (owner 2026-10-27: «R
 
 test('the box: 12pt from the inline-start edge; one line is exactly the 44pt touch height', async () => {
   await open(OPEN);
-  const box = screen.getByLabelText(t.inbox.composer.placeholder);
+  const box = screen.getByLabelText(t.crm.inbox.composer.placeholder);
   const line = type.lineHeight(type.size.base);
   const pad = (shape.control.touch - line) / 2;
   expect(box.props.style).toMatchObject({ paddingHorizontal: 12, paddingVertical: pad });
@@ -79,7 +79,7 @@ test('the box: 12pt from the inline-start edge; one line is exactly the 44pt tou
 
 test('closed window: the reopen bar over a labelled «أرسل قالبًا», no free-text box', async () => {
   await open(CLOSED);
-  expect(screen.queryByLabelText(t.inbox.composer.placeholder)).toBeNull();
+  expect(screen.queryByLabelText(t.crm.inbox.composer.placeholder)).toBeNull();
   const note = screen.getByText(t.inbox.reopenBar.closed);
   expect(note.props.numberOfLines).toBeUndefined(); // never cut: it wraps
   expect(screen.getByRole('button', { name: t.inbox.reopenBar.action })).toBeTruthy();

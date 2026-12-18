@@ -18,7 +18,7 @@ export function ChatComposerShowcase() {
   const [text, setText] = useState('');
   const [note, setNote] = useState(false);
   const c = t.inbox.composer;
-  const field = { value: text, onChangeText: setText, label: c.placeholder };
+  const field = { value: text, onChangeText: setText, label: t.crm.inbox.composer.placeholder };
   const send = { onSend: () => setText(''), disabled: text.trim() === '' };
   const tools = (
     <IconButton label={c.emoji} onPress={() => setText(`${text}🌹`)}>
@@ -26,12 +26,12 @@ export function ChatComposerShowcase() {
     </IconButton>
   );
   const action = <RoundAction mode="send" disabled={send.disabled} onSend={send.onSend} />;
-  const base = { text: field, tools, action, send, fullTitle: c.fullScreen };
+  const base = { text: field, tools, action, send, fullTitle: t.crm.inbox.composer.expand };
   const tabs = [
     { key: 'reply', label: c.modeText, selected: !note, onSelect: () => setNote(false) },
     { key: 'other', label: c.modeTemplate, selected: note, onSelect: () => setNote(true) },
   ];
-  const hint = <AppText>{c.windowLeft.replace('{hours}', '21')}</AppText>;
+  const hint = <AppText>{t.crm.inbox.window.chip.replace('{hours}', '21')}</AppText>;
   return (
     <View style={{ gap: space[4] }}>
       <ChatComposer {...base} />

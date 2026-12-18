@@ -87,7 +87,7 @@ test('a guardian’s chat: messages, «بعتها», the composer; no subscripti
   // The route's ref is the chat's key (docs/71 §2).
   expect(paths.some((p) => p.startsWith(`/threads/${mockRef}`))).toBe(true);
   expect(screen.getByText(t.inbox.sentBy.replace('{name}', 'أبرار'))).toBeTruthy();
-  expect(screen.getByLabelText(t.inbox.composer.placeholder)).toBeTruthy();
+  expect(screen.getByLabelText(t.crm.inbox.composer.placeholder)).toBeTruthy();
   expect(screen.queryByText(t.inbox.subscription.badge.none)).toBeNull();
   // Retry and manual send stay the admin's.
   expect(screen.getByText(t.enums.messageStatus.failed)).toBeTruthy();
@@ -106,7 +106,7 @@ test('her own chat with the academy is read-only: the note, no composer', async 
   );
   await render();
   expect(await screen.findByText(t.inbox.ownThreadReadOnly)).toBeTruthy();
-  expect(screen.queryByLabelText(t.inbox.composer.placeholder)).toBeNull();
+  expect(screen.queryByLabelText(t.crm.inbox.composer.placeholder)).toBeNull();
   expect(screen.queryByText(t.inbox.composer.sendTemplate)).toBeNull();
 });
 

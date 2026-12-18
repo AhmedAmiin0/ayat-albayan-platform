@@ -34,7 +34,7 @@ export function useComposerRow({ p, voice }: ComposerRowProps) {
     text: {
       value: p.text,
       onChangeText: p.onText,
-      label: c.placeholder,
+      label: t.crm.inbox.composer.placeholder,
       onBlur: p.onLeave,
       onSelectionChange: (span: TextSpan) => (caret.current = span),
       fieldRef: field,

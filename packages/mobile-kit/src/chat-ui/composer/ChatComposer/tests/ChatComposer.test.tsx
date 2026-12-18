@@ -43,18 +43,18 @@ test('the hint sits in the head row beside the full-screen button', async () => 
   await render(<Harness hint={<Text>تبقّى 21 س للرد</Text>} />);
   const head = screen.getByTestId('composer-head');
   expect(within(head).getByText('تبقّى 21 س للرد')).toBeTruthy();
-  expect(within(head).getByRole('button', { name: c.fullScreen })).toBeTruthy();
+  expect(within(head).getByRole('button', { name: t.crm.inbox.composer.expand })).toBeTruthy();
 });
 
 test('«الكتابة بملء الشاشة» opens the same text larger; «تصغير» brings it back unchanged', async () => {
   await render(<Harness />);
   await fireEvent.changeText(screen.getByLabelText(label), 'السلام عليكم');
-  await fireEvent.press(screen.getByRole('button', { name: c.fullScreen }));
+  await fireEvent.press(screen.getByRole('button', { name: t.crm.inbox.composer.expand }));
   const full = within(screen.getByTestId('full-editor'));
   expect(full.getByText('رد على أم يوسف')).toBeTruthy();
   expect(full.getByLabelText(label)).toHaveDisplayValue('السلام عليكم');
   await fireEvent.changeText(full.getByLabelText(label), 'السلام عليكم ورحمة الله');
-  await fireEvent.press(full.getByRole('button', { name: c.minimize }));
+  await fireEvent.press(full.getByRole('button', { name: t.crm.inbox.composer.collapse }));
   expect(screen.queryByTestId('full-editor')).toBeNull();
   expect(screen.getByLabelText(label)).toHaveDisplayValue('السلام عليكم ورحمة الله');
 });
@@ -62,7 +62,7 @@ test('«الكتابة بملء الشاشة» opens the same text larger; «ت�
 test('send from the full-screen editor sends the whole text, closes it and clears the box', async () => {
   const onSend = jest.fn();
   await render(<Harness onSend={onSend} />);
-  await fireEvent.press(screen.getByRole('button', { name: c.fullScreen }));
+  await fireEvent.press(screen.getByRole('button', { name: t.crm.inbox.composer.expand }));
   const full = within(screen.getByTestId('full-editor'));
   const send = () => full.getByRole('button', { name: c.send });
   expect(send().props.accessibilityState).toMatchObject({ disabled: true });
@@ -76,7 +76,7 @@ test('send from the full-screen editor sends the whole text, closes it and clear
 test('the full-screen and minimise buttons keep the 44pt target', async () => {
   await render(<Harness />);
   const touch = { width: shape.control.touch, height: shape.control.touch };
-  expect(screen.getByRole('button', { name: c.fullScreen })).toHaveStyle(touch);
-  await fireEvent.press(screen.getByRole('button', { name: c.fullScreen }));
-  expect(screen.getByRole('button', { name: c.minimize })).toHaveStyle(touch);
+  expect(screen.getByRole('button', { name: t.crm.inbox.composer.expand })).toHaveStyle(touch);
+  await fireEvent.press(screen.getByRole('button', { name: t.crm.inbox.composer.expand }));
+  expect(screen.getByRole('button', { name: t.crm.inbox.composer.collapse })).toHaveStyle(touch);
 });

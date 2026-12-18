@@ -44,7 +44,7 @@ test('open window with pricing.read: the box on its own row; tools right → lef
   const [field, tools] = box().children;
   expect(tools).toBe(screen.getByTestId('composer-tools'));
   const inBox = within(screen.getByTestId('composer-box'));
-  expect(inBox.getAllByLabelText(t.inbox.composer.placeholder)).toHaveLength(1);
+  expect(inBox.getAllByLabelText(t.crm.inbox.composer.placeholder)).toHaveLength(1);
   expect(field).not.toBe(tools);
   expect(shown(leftToRight(screen.getByTestId('composer-tools'), true))).toEqual([
     t.inbox.composer.send,
