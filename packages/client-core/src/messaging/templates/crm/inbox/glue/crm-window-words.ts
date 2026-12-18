@@ -1,7 +1,7 @@
 import { counted } from '@ab/core';
 import type { CrmWindowLeft, CrmWindowWords } from './crm-inbox-words.types';
 
-/** The whole sentence while the 24 h reply window is open, hours and minutes in their count form. */
+/** The sentence while the 24 h reply window is open, hours and minutes in their count form. */
 export const crmWindowOpenText = (words: CrmWindowWords, left: CrmWindowLeft): string =>
   words.open
     .replace('{hours}', counted(words.hours, left.hoursLeft))
