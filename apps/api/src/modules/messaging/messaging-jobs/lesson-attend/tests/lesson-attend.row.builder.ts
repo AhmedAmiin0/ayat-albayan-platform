@@ -10,6 +10,7 @@ const participant = (over: Partial<ParticipantRow>): ParticipantRow => ({
   role: 'student',
   user_id: null,
   entered_at: '2026-12-21T11:58:00Z',
+  left_at: null,
   link: null,
   ...over,
 });

@@ -39,17 +39,27 @@ describe('attendLessonOf', () => {
     expect(attendLessonOf(aRow().joined(other).build()).students[0]?.entered).toBe(false);
   });
 
-  it('a lesson moved in place: an entry before the move was for the old time (docs/76 §5)', () => {
-    const moved = aRow({ time_edited_at: '2026-12-21T11:58:00+00:00' });
-    const student = (entered_at: string) => ({ user_id: STUDENT_LOGIN, entered_at });
-    const before = moved.teacherIn('2026-12-21T11:57:59Z').joined(student('2026-12-21T11:00:00Z'));
+  it('a lesson moved in place: an entry before the move, since left, was for the old time', () => {
+    const moved = { time_edited_at: '2026-12-21T11:58:00+00:00' };
+    const gone = (entered_at: string) => ({ entered_at, left_at: '2026-12-21T11:57:59Z' });
+    const before = aRow(moved)
+      .joined({ role: 'teacher', ...gone('2026-12-21T11:00:00Z') })
+      .joined({ user_id: STUDENT_LOGIN, ...gone('2026-12-21T11:10:00Z') });
     const old = attendLessonOf(before.build());
     expect([old.teacher_entered, old.students[0]?.entered]).toEqual([false, false]);
-    const again = aRow({ time_edited_at: '2026-12-21T11:58:00+00:00' })
+    const again = aRow(moved)
       .teacherIn('2026-12-21T11:58:00.000Z')
-      .joined(student('2026-12-21T12:30:00Z'));
+      .joined({ user_id: STUDENT_LOGIN, entered_at: '2026-12-21T12:30:00Z' });
     const now = attendLessonOf(again.build());
     expect([now.teacher_entered, now.students[0]?.entered]).toEqual([true, true]);
+  });
+
+  it('in the room when the lesson moved and still there: answered, never rung inside', () => {
+    const stayed = aRow({ time_edited_at: '2026-12-21T11:58:00+00:00' })
+      .teacherIn('2026-12-21T11:50:00Z')
+      .joined({ user_id: STUDENT_LOGIN, entered_at: '2026-12-21T11:51:00Z' });
+    const lesson = attendLessonOf(stayed.build());
+    expect([lesson.teacher_entered, lesson.students[0]?.entered]).toEqual([true, true]);
   });
 
   it('someone else in the room, or a row never entered, does not count for the student', () => {

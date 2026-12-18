@@ -85,8 +85,9 @@ first = `lesson_ring_first_min` (default 10), second = `lesson_ring_second_min` 
 - **Answered** (stops that side's notices):
   - teacher: `teacher_confirmed_at` set, OR the teacher's `classroom_participants.entered_at` set,
     OR the lesson is no longer open (teacher cancel included). An `entered_at` before the lesson's
-    `time_edited_at` was for its old time and does not count (`edit_lesson_time` keeps the room's
-    rows; a join after the move is a new row).
+    `time_edited_at` was for its old time and counts only while that person is still inside
+    (`left_at` null): `edit_lesson_time` keeps the room's rows, and a join after the move is a new
+    row.
   - family (per student): the lesson's status is `confirmed`, OR any `lesson_proposals` row with
     `requested_by = 'family'` for the lesson, whatever its status (pending, approved, rejected or
     withdrawn), OR that student's `entered_at` set (their login, their guardian's, or a join link

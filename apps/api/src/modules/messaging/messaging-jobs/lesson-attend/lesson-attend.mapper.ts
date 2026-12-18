@@ -5,9 +5,17 @@ import type { AttendLesson, AttendRow, AttendStudent, ParticipantRow } from './l
 
 const NEVER_MOVED = Number.NEGATIVE_INFINITY;
 
-/** edit_lesson_time keeps the room's rows: only an entry since the move answers the new time. */
 const enteredSince = (p: ParticipantRow, since: number): boolean =>
   p.entered_at !== null && Date.parse(p.entered_at) >= since;
+
+const stillInside = (p: ParticipantRow): boolean => p.entered_at !== null && p.left_at === null;
+
+/**
+ * edit_lesson_time keeps the room's rows: an entry before the move answers the new time only while
+ * that person is still inside (never ring someone in the room, docs/76 §2 anti-goals).
+ */
+const answers = (p: ParticipantRow, since: number): boolean =>
+  enteredSince(p, since) || stillInside(p);
 
 const isTeacher = (p: ParticipantRow): boolean => p.role === 'teacher';
 
@@ -30,7 +38,7 @@ const present = (link: { student: FamilyStudent | null }): FamilyStudent[] =>
 
 export function attendLessonOf(row: AttendRow): AttendLesson {
   const since = row.time_edited_at === null ? NEVER_MOVED : Date.parse(row.time_edited_at);
-  const inside = row.participants.filter((p) => enteredSince(p, since));
+  const inside = row.participants.filter((p) => answers(p, since));
   const students: AttendStudent[] = row.lesson_students.flatMap(present).map((s) => ({
     ...s,
     entered: inside.some((p) => isStudentIn(s, p)),
