@@ -1758,9 +1758,6 @@
     }
   },
   "src/inbox/messages/list/MessageRow.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    },
     "stylistic/max-len": {
       "count": 3
     },
@@ -4576,11 +4573,6 @@
     }
   },
   "src/teacher/screens/StudentReportsScreen/StudentReportsScreen.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/teacher/screens/TeacherChatsScreen.tsx": {
     "ab/module-boundaries": {
       "count": 1
     }

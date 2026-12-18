@@ -1,3 +1,4 @@
+import type { ComposerTab } from '@ab/mobile-kit';
 import type { ThreadView } from '@ab/shared';
 import type { VoiceUi } from '@/inbox/composer/voice/use-voice';
 
@@ -24,6 +25,8 @@ export interface ComposerBoxProps {
   /** One send at a time. */
   sending: boolean;
   blocked?: boolean;
+  /** The write modes over the box (reply, internal note); none: no tab row. */
+  tabs?: readonly ComposerTab[] | undefined;
 }
 
 export interface Voice {

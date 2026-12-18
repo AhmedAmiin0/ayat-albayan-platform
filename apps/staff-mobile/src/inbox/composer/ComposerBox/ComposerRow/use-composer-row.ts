@@ -1,7 +1,7 @@
 import type { TextSpan } from '@ab/core';
 import { insertAt, t } from '@ab/mobile-kit';
 import { useRef, useState } from 'react';
-import { textMax } from '@/inbox/composer/edit/text-target';
+import { tooLongFor } from '@/inbox/composer/edit/text-target';
 import { useEditFocus } from '@/inbox/composer/edit/use-edit-focus';
 import { useChatActions } from '@/inbox/thread/hooks/chat-actions';
 import { contactName } from '@/inbox/thread/hooks/forward-text';
@@ -16,7 +16,7 @@ export function useComposerRow({ p, voice }: ComposerRowProps) {
   const field = useEditFocus();
   const caret = useRef<TextSpan>({ start: p.text.length, end: p.text.length });
   const [emoji, setEmoji] = useState(false);
-  const tooLong = p.text.length > textMax(editing);
+  const tooLong = tooLongFor(p.text, editing);
   const name = contactName(p.thread, p.phone, !p.staff);
   const pick = (e: string) => {
     const next = insertAt(p.text, caret.current, e);

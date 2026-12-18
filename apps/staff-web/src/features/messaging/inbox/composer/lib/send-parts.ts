@@ -1,3 +1,4 @@
+import { splitForSend } from '@ab/client-core';
 import { WA_TEXT_MAX } from '@ab/shared';
 import {
   draftGeneration,
@@ -7,26 +8,7 @@ import {
 } from '@/features/messaging/inbox/composer/lib/draft-store';
 import { ownSendGeneration } from '@/features/messaging/inbox/composer/lib/own-send';
 import { textSentOf } from '@/features/messaging/inbox/composer/lib/use-text-send';
-import type { PartsSend, TextParts } from './send-parts.types';
-
-/** The seam: the last line break that fits, else the last space, else a hard cut at `max`. */
-function seamOf(text: string, max: number): number {
-  const fits = text.slice(0, max + 1);
-  const seams = [fits.lastIndexOf('\n'), fits.lastIndexOf(' ')];
-  return seams.find((at) => at > 0) ?? -1;
-}
-
-/**
- * A reply longer than one WhatsApp text (4096) goes as consecutive texts, cut where a reader
- * would: the seam itself is dropped, every other character is kept.
- */
-export function splitForSend(text: string, max: number): TextParts {
-  if (text.length <= max) return { head: text, rest: '' };
-  const seam = seamOf(text, max);
-  return seam < 0
-    ? { head: text.slice(0, max), rest: text.slice(max) }
-    : { head: text.slice(0, seam), rest: text.slice(seam + 1) };
-}
+import type { PartsSend } from './send-parts.types';
 
 /** The rest goes on only while the box still holds it untouched; else she sends it herself. */
 function sendRest(send: PartsSend, rest: string): void {

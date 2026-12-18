@@ -107,15 +107,15 @@ test('a teacher gets emoji and the template icon only; «أرسل» waits for te
 
 const LINES = Array.from({ length: 200 }, (_, i) => `سطر ${i} `.padEnd(25, 'ب'));
 
-test('5,000 characters on 200 lines stay whole; past WhatsApp’s limit «أرسل» is off and says why', async () => {
+test('5,000 characters on 200 lines stay whole in the box, and «أرسل» stays on', async () => {
   const long = LINES.join('\n');
   expect(long.length).toBeGreaterThanOrEqual(5000);
   await showComposer({ kind: 'teacher', teacherId: 't1' });
   await fireEvent.changeText(box(), long);
   expect(box()).toHaveDisplayValue(long);
   expect(box().props.maxLength).toBeUndefined();
-  expect(screen.getByText(c.tooLong)).toBeTruthy();
-  expect(send().props.accessibilityState).toMatchObject({ disabled: true });
+  expect(screen.queryByText(c.tooLong)).toBeNull();
+  expect(send().props.accessibilityState).toMatchObject({ disabled: false });
 });
 
 test('a long text within the limit is sent whole, lines and all', async () => {

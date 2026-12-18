@@ -20,3 +20,5 @@ export type {
   CrmInboxQueryOptions,
   CrmInboxTarget,
 } from './crm-inbox-api.types';
+export * from './scope';
+export * from './crm-inbox-view';

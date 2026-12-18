@@ -1,0 +1,1 @@
+export { CrmChatBar } from './CrmChatBar';

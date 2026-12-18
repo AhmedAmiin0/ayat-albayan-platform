@@ -19,6 +19,7 @@ export function ComposerRow(props: ComposerRowProps) {
         action={<RoundSlot {...row.round} />}
         send={row.send}
         fullTitle={row.fullTitle}
+        tabs={props.p.tabs}
         hint={<WindowHint thread={props.p.thread} />}
         above={
           <>

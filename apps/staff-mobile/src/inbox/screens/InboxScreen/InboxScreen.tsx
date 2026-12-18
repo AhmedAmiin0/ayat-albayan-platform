@@ -3,7 +3,7 @@ import { canOpen } from '@/core/auth/route-permissions';
 import { usePermissions, t, FilterPills, type FilterPill, Screen } from '@ab/mobile-kit';
 import { useTreeBase } from '@/core/nav/tree-base';
 import { LeadsList } from '@/inbox/leads/list/LeadsList';
-import { ThreadsList } from '@/inbox/threads-list/ThreadsList';
+import { CrmListGate } from '@/inbox/leads/crm';
 import { CallsLog } from '@/inbox/thread/calls/log/CallsLog';
 import { useCallsEnabled } from '@/inbox/thread/calls/state/call-context';
 
@@ -24,7 +24,7 @@ function viewOf(picked: View, has: { threads: boolean; leads: boolean; calls: bo
 
 function body(view: View, switcher: ReactNode) {
   if (view === 'calls') return <CallsLog switcher={switcher} />;
-  return view === 'threads' ? <ThreadsList switcher={switcher} /> : <LeadsList switcher={switcher} />;
+  return view === 'threads' ? <CrmListGate switcher={switcher} /> : <LeadsList switcher={switcher} />;
 }
 
 /** R-MOB-02: a role with only inbox.read or leads.read gets that list without the switcher. */
