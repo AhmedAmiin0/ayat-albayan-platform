@@ -50,7 +50,7 @@ describe('TextComposer: a long text (docs/77 Task 9)', () => {
     });
     renderWithClient(<TextComposer phone={PHONE} />);
     fireEvent.change(box(), { target: { value: LONG } });
-    fireEvent.click(screen.getByRole('button', { name: t.inbox.composer.send }));
+    fireEvent.click(screen.getByRole('button', { name: t.crm.inbox.composer.send }));
     await waitFor(() => expect(mockApi.writes()).toHaveLength(2));
     const parts = mockApi.writes().map((w) => (w.body as { text: string }).text);
     expect(parts.every((p) => p.length <= WA_TEXT_MAX)).toBe(true);
@@ -65,7 +65,7 @@ describe('TextComposer: a long text (docs/77 Task 9)', () => {
     mockApi.onWrite(() => Promise.reject(new Error('offline')));
     renderWithClient(<TextComposer phone={PHONE} />);
     fireEvent.change(box(), { target: { value: LONG } });
-    fireEvent.click(screen.getByRole('button', { name: t.inbox.composer.send }));
+    fireEvent.click(screen.getByRole('button', { name: t.crm.inbox.composer.send }));
     await waitFor(() => expect(mockApi.writes()).toHaveLength(1));
     await waitFor(() => expect(box().value).toBe(LONG));
   });
@@ -76,8 +76,8 @@ describe('TextComposer: the new box', () => {
     renderWithClient(<TextComposer phone={PHONE} leading={<span data-testid="chat-tools" />} />);
     const tools = box().nextElementSibling;
     expect(tools?.querySelector('[data-testid="chat-tools"]')).toBeTruthy();
-    expect(tools?.firstElementChild?.getAttribute('aria-label')).toBe(t.inbox.composer.emoji);
-    expect(tools?.lastElementChild?.getAttribute('aria-label')).toBe(t.inbox.composer.send);
+    expect(tools?.firstElementChild?.getAttribute('aria-label')).toBe(t.crm.inbox.composer.emoji);
+    expect(tools?.lastElementChild?.getAttribute('aria-label')).toBe(t.crm.inbox.composer.send);
   });
 
   it('reads its own direction for Arabic and English replies', () => {

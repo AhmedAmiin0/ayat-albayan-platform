@@ -78,7 +78,7 @@ describe('the open thread on phones (< 640px): a full-screen chat', () => {
     renderThread(true);
     const box = await screen.findByRole('textbox', { name: t.inbox.composer.messageLabel });
     expect(box.getAttribute('rows')).toBe('1');
-    const send = screen.getByRole('button', { name: t.inbox.composer.send });
+    const send = screen.getByRole('button', { name: t.crm.inbox.composer.send });
     const toggle = screen.getByRole('button', { name: t.inbox.composer.modeTemplate });
     expect(send.parentElement).toBe(box.nextElementSibling);
     expect(toggle.parentElement).toBe(box.nextElementSibling);

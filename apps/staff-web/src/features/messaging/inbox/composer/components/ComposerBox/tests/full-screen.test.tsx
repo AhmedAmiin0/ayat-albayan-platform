@@ -28,7 +28,7 @@ describe('ComposerBox full-screen editor', () => {
     render(<Harness start="نص طويل" />);
     fireEvent.click(screen.getByRole('button', { name: W.expand }));
     const panel = screen.getByRole('dialog', { name: W.expand });
-    fireEvent.click(within(panel).getByRole('button', { name: t.inbox.composer.send }));
+    fireEvent.click(within(panel).getByRole('button', { name: t.crm.inbox.composer.send }));
     expect(onSubmit).toHaveBeenCalledWith('نص طويل');
   });
 

@@ -105,7 +105,7 @@ test.describe('teacher mode (R-TCH-03, R-MSG-05)', () => {
       await expect(log).toContainText('السلام عليكم');
       const reply = `أهلًا بحضرتك، الحلقة النهارده ${tag}`;
       await teacher.getByRole('textbox', { name: ar.inbox.composer.messageLabel }).fill(reply);
-      await teacher.getByRole('button', { name: ar.inbox.composer.send, exact: true }).click();
+      await teacher.getByRole('button', { name: ar.crm.inbox.composer.send, exact: true }).click();
       await expect(log).toContainText(reply);
       const sentBy = await withSql((sql) => sql<{ sent_by_teacher_id: string | null }[]>`
         select sent_by_teacher_id from public.messages where body = ${reply}`);

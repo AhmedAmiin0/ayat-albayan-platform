@@ -16,7 +16,7 @@ export function ComposerBox(props: ComposerBoxProps) {
       <div ref={box.tools} className="relative flex flex-wrap items-center gap-1 px-1 pb-1">
         {box.emoji && <EmojiPanel onPick={box.addEmoji} onClose={box.closeEmoji} />}
         <IconButton
-          label={t.inbox.composer.emoji}
+          label={t.crm.inbox.composer.emoji}
           aria-expanded={box.emoji}
           onClick={box.toggleEmoji}
           className="rounded-full"
@@ -29,7 +29,7 @@ export function ComposerBox(props: ComposerBoxProps) {
         </IconButton>
         <IconButton
           type="submit"
-          label={props.send.label ?? t.inbox.composer.send}
+          label={props.send.label ?? t.crm.inbox.composer.send}
           disabled={props.send.disabled}
           aria-busy={props.send.busy || undefined}
           className={SEND_CLASS}

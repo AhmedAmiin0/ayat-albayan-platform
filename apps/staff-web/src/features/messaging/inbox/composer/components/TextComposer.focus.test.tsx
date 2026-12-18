@@ -28,7 +28,7 @@ describe('TextComposer: focus stays in the box (W2)', () => {
     mockApi.onWrite(() => sentText({ id: uid('m-1'), status: 'queued' }));
     renderWithClient(<TextComposer phone={PHONE} />);
     fireEvent.change(box(), { target: { value: 'السلام عليكم' } });
-    fireEvent.click(screen.getByRole('button', { name: t.inbox.composer.send }));
+    fireEvent.click(screen.getByRole('button', { name: t.crm.inbox.composer.send }));
     await waitFor(() => expect(mockApi.writes()).toHaveLength(1));
     await waitFor(() => expect(document.activeElement).toBe(box()));
     expect(box().value).toBe('');

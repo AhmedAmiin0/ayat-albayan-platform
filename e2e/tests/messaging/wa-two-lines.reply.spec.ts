@@ -49,7 +49,7 @@ async function replyAfter(input: {
   await openThread(input.page, name);
   const reply = `وعليكم السلام ${digits.slice(-4)}`;
   await input.page.getByRole('textbox', { name: ar.inbox.composer.messageLabel }).fill(reply);
-  await input.page.getByRole('button', { name: ar.inbox.composer.send, exact: true }).click();
+  await input.page.getByRole('button', { name: ar.crm.inbox.composer.send, exact: true }).click();
   return { digits, phone: `+${digits}`, reply };
 }
 

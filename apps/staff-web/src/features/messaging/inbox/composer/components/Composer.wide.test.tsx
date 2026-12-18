@@ -43,7 +43,7 @@ describe('Composer on a desktop width', () => {
 
   it('the round send icon button, the «قالب» toggle, no «رسالة عادية | قالب» control, one short box', () => {
     renderWithClient(<Composer thread={OPEN} context={{}} />);
-    const send = screen.getByRole('button', { name: t.inbox.composer.send });
+    const send = screen.getByRole('button', { name: t.crm.inbox.composer.send });
     expect(send.className).toContain('rounded-full');
     expect(send.textContent).toBe(''); // an icon, not the word
     expect(screen.queryByRole('group', { name: t.inbox.composer.sendTemplate })).toBeNull();

@@ -9,7 +9,7 @@ describe('ComposerBox emoji', () => {
   it('opens the grid and puts a pick at the caret, keeping the grid open', () => {
     render(<Harness start="السلام عليكم" />);
     field().setSelectionRange(6, 6);
-    const button = screen.getByRole('button', { name: t.inbox.composer.emoji });
+    const button = screen.getByRole('button', { name: t.crm.inbox.composer.emoji });
     fireEvent.click(button);
     expect(button.getAttribute('aria-expanded')).toBe('true');
     fireEvent.click(screen.getByRole('button', { name: '🌹' }));
@@ -19,7 +19,7 @@ describe('ComposerBox emoji', () => {
 
   it('Esc closes the grid', () => {
     render(<Harness />);
-    fireEvent.click(screen.getByRole('button', { name: t.inbox.composer.emoji }));
+    fireEvent.click(screen.getByRole('button', { name: t.crm.inbox.composer.emoji }));
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(screen.queryByRole('group', { name: t.studentChannel.emoji })).toBeNull();
   });

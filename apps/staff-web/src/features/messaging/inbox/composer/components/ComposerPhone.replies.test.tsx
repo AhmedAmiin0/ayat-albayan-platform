@@ -45,7 +45,7 @@ function show(input: { mode: InboxMode; open: boolean }) {
     </InboxModeContext.Provider>,
   );
 }
-const button = () => screen.queryByRole('button', { name: S.open });
+const button = () => screen.queryByRole('button', { name: t.crm.inbox.composer.quickReplies });
 
 afterEach(() => apiFetch.mockReset());
 

@@ -19,13 +19,17 @@ export function SavedRepliesButton({
   return (
     <>
       <IconButton
-        label={t.savedReplies.open}
+        label={t.crm.inbox.composer.quickReplies}
         aria-pressed={locked ? undefined : pressed}
         aria-disabled={locked || undefined}
         aria-describedby={locked ? hintId : undefined}
         aria-expanded={locked ? hint : undefined}
-        title={locked ? t.savedReplies.closedHint : t.savedReplies.open}
-        className={cn('rounded-full', pressed && 'bg-lapis-wash text-lapis', locked && 'cursor-not-allowed opacity-45 hover:bg-transparent')}
+        title={locked ? t.savedReplies.closedHint : t.crm.inbox.composer.quickReplies}
+        className={cn(
+          'rounded-full',
+          pressed && 'bg-lapis-wash text-lapis',
+          locked && 'cursor-not-allowed opacity-45 hover:bg-transparent',
+        )}
         onClick={locked ? () => setHint((v) => !v) : onClick}
         // The composer keeps its focus (and a «/» trigger its text) when the button is pressed.
         onMouseDown={(e) => e.preventDefault()}
@@ -33,7 +37,12 @@ export function SavedRepliesButton({
         <Icon name="bolt" className="size-5" />
       </IconButton>
       {locked && (
-        <span id={hintId} role="status" hidden={!hint} className="min-w-0 self-center text-2xs text-ink-2">
+        <span
+          id={hintId}
+          role="status"
+          hidden={!hint}
+          className="min-w-0 self-center text-2xs text-ink-2"
+        >
           {t.savedReplies.closedHint}
         </span>
       )}

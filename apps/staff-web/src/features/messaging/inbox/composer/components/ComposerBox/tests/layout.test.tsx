@@ -4,6 +4,7 @@ import { t } from '@ab/web-kit';
 import { Harness, LABEL } from './box-harness';
 
 const C = t.inbox.composer;
+const B = t.crm.inbox.composer;
 
 describe('ComposerBox layout', () => {
   it('the text has its own full-width row; the tools row is under it, send last', () => {
@@ -11,8 +12,10 @@ describe('ComposerBox layout', () => {
     const field = screen.getByRole('textbox', { name: LABEL });
     const tools = field.nextElementSibling;
     expect(field.className).toContain('w-full');
-    const names = [...(tools?.querySelectorAll('button') ?? [])].map((b) => b.getAttribute('aria-label'));
-    expect(names).toEqual([C.emoji, C.attach, t.crm.inbox.composer.expand, C.send]);
+    const names = [...(tools?.querySelectorAll('button') ?? [])].map((b) =>
+      b.getAttribute('aria-label'),
+    );
+    expect(names).toEqual([B.emoji, C.attach, B.expand, B.send]);
   });
 
   it('offers no suggestion button and no empty slot for one', () => {
@@ -29,7 +32,7 @@ describe('ComposerBox layout', () => {
 
   it('send is the round primary icon button, off while there is nothing to send', () => {
     render(<Harness />);
-    const send = screen.getByRole('button', { name: C.send });
+    const send = screen.getByRole('button', { name: B.send });
     expect(send.className).toContain('rounded-full');
     expect(send.className).toContain('bg-primary');
     expect(send.hasAttribute('disabled')).toBe(true);
@@ -38,6 +41,6 @@ describe('ComposerBox layout', () => {
   it('a composer may name its send (the note tab saves, it does not send)', () => {
     render(<Harness start="x" sendLabel={t.crm.inbox.notes.save} />);
     expect(screen.getByRole('button', { name: t.crm.inbox.notes.save })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: C.send })).toBeNull();
+    expect(screen.queryByRole('button', { name: B.send })).toBeNull();
   });
 });

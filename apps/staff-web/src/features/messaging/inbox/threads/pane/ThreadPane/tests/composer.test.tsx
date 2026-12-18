@@ -83,7 +83,7 @@ describe('thread composer inside the 24 h window (R-LEAD-02)', () => {
     );
     const box = screen.getByRole('textbox', { name: t.inbox.composer.messageLabel });
     fireEvent.change(box, { target: { value: '  أهلًا بحضرتك ' } });
-    fireEvent.click(screen.getByRole('button', { name: t.inbox.composer.send }));
+    fireEvent.click(screen.getByRole('button', { name: t.crm.inbox.composer.send }));
     await waitFor(() => expect((box as HTMLTextAreaElement).value).toBe(''));
     expect(apiSend).toHaveBeenCalledWith('POST', `${PATH}/text`, {
       text: 'أهلًا بحضرتك',
@@ -97,7 +97,7 @@ describe('thread composer inside the 24 h window (R-LEAD-02)', () => {
     fireEvent.change(await screen.findByRole('textbox', { name: t.inbox.composer.messageLabel }), {
       target: { value: 'تمام' },
     });
-    fireEvent.click(screen.getByRole('button', { name: t.inbox.composer.send }));
+    fireEvent.click(screen.getByRole('button', { name: t.crm.inbox.composer.send }));
     expect((await screen.findByRole('alert')).textContent).toBe(t.inbox.error.session_closed);
   });
 
