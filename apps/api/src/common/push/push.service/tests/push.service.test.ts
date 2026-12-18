@@ -1,5 +1,13 @@
-import { describe, expect, it, vi } from 'vitest';
-import { fakePushDb, fakeWeb, flushPushes, okTickets, pushService } from '@/common/push/push.fakes';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { PushChannels } from '@/common/push/dispatch/push.channels';
+import {
+  fakePushDb,
+  fakeWeb,
+  flushPushes,
+  okTickets,
+  pushService,
+  ROW_CREATED_AT,
+} from '@/common/push/push.fakes';
 import type { PushTransport } from '@/common/push/push.service/push.service';
 
 const event = { subject: 'lead-1', vars: { name: 'أم سهيلة', text: 'السلام عليكم' }, data: { phone: '+966500000001' } };
@@ -10,6 +18,8 @@ const admins = [
 ];
 
 describe('PushService.notifyAdmins (R-MOB-01, rule 8)', () => {
+  afterEach(() => vi.restoreAllMocks());
+
   it('logs one row per admin keyed kind:subject:profile and pushes to their devices and browsers', async () => {
     const { db, writes } = fakePushDb(admins);
     const transport = vi.fn<PushTransport>(async (m) => okTickets(m.length));
@@ -38,7 +48,7 @@ describe('PushService.notifyAdmins (R-MOB-01, rule 8)', () => {
     expect(send).not.toHaveBeenCalled();
   });
 
-  it('prunes a token Expo reports DeviceNotRegistered (its binding; the trigger updates the profile)', async () => {
+  it('marks a token Expo reports DeviceNotRegistered (its binding, never deleted)', async () => {
     const { db, writes } = fakePushDb([{ id: 'a1', role: 'admin', push_tokens: ['ExponentPushToken[old]', 'ExponentPushToken[new]'] }]);
     const transport: PushTransport = async () => [
       { status: 'error', message: 'gone', details: { error: 'DeviceNotRegistered' } },
@@ -51,7 +61,23 @@ describe('PushService.notifyAdmins (R-MOB-01, rule 8)', () => {
     await flushPushes();
     // Never a rewrite of the profile's list: a token registered meanwhile must survive.
     expect(writes.filter((w) => w.table === 'profiles' && w.op === 'update')).toEqual([]);
-    expect(writes).toContainEqual({ table: 'push_device_sessions', op: 'delete', value: ['ExponentPushToken[old]'] });
+    expect(writes).toContainEqual({
+      table: 'push_device_sessions',
+      op: 'update',
+      value: { unregistered_at: expect.any(String) },
+    });
+    expect(writes.filter((w) => w.op === 'delete')).toEqual([]);
+  });
+
+  it('hands the row’s own created_at to the channels (the mark’s «claimed before» bound)', async () => {
+    const send = vi.spyOn(PushChannels.prototype, 'send');
+    const { db } = fakePushDb([{ id: 'a1', role: 'admin', push_tokens: ['ExponentPushToken[x]'] }]);
+    const transport = vi.fn<PushTransport>(async (m) => okTickets(m.length));
+    await pushService(db, { transport, web: fakeWeb().web }).notifyAdmins('new_lead', event);
+    await flushPushes();
+    expect(send).toHaveBeenCalledWith(
+      expect.objectContaining({ row: { id: expect.any(String), created_at: ROW_CREATED_AT } }),
+    );
   });
 
   it('never throws: a transport failure is only logged', async () => {

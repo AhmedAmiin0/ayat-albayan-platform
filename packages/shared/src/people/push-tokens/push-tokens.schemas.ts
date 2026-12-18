@@ -8,9 +8,16 @@ export const pushTokenSchema = z
 /** The key PUT /me/push-tokens handed this device last time (claimDevice): base64url, 32 bytes. */
 export const deviceKeySchema = z.string().regex(/^[\w-]{43}$/, { message: 'invalid_device_key' });
 
+/**
+ * getDevicePushTokenAsync's FCM / APNs token, the one the Expo token stands for: the API keeps only
+ * its sha256, to tell a new device behind the same Expo token (migration 20261221000200).
+ */
+export const devicePushTokenSchema = z.string().min(1).max(4096);
+
 export const pushTokenBodySchema = z.object({
   token: pushTokenSchema,
   deviceKey: deviceKeySchema.optional(),
+  devicePushToken: devicePushTokenSchema.optional(),
 });
 export type PushTokenBody = z.infer<typeof pushTokenBodySchema>;
 

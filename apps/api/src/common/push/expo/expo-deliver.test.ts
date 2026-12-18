@@ -1,23 +1,30 @@
 import { describe, expect, it, vi } from 'vitest';
+import type { Db } from '@/common/db/db.module';
+import { fakeDb, type FakeResult } from '@/common/db/testing/fake-db';
 import { fakePushDb, okTickets } from '@/common/push/push.fakes';
 import { expoDeliver, type PushTransport } from './expo-deliver';
 
 // R-MOB-01: an app push that never left is recorded on its row (never a silent sent_at/error NULL).
 
+const DEAD = 'ExponentPushToken[dead]';
 const PROFILE = { id: 'p1', push_tokens: ['ExponentPushToken[p]'] };
 const TEXT = { title: 'دعوة إلى اجتماع', body: 'x' };
+const ROW = { id: 'r1', created_at: '2026-12-17T18:16:00.000Z' };
+
+const deliver = (db: Db, transport: PushTransport, profile = PROFILE) =>
+  expoDeliver({ db, transport, profile, row: ROW, text: TEXT, data: { kind: 'x' } });
 
 function run(transport: PushTransport) {
   const { db, writes } = fakePushDb([]);
-  const delivered = expoDeliver({
-    db,
-    transport,
-    profile: PROFILE,
-    rowId: 'r1',
-    text: TEXT,
-    data: { kind: 'meeting_invite' },
-  });
-  return { delivered, writes };
+  return { delivered: deliver(db, transport), writes };
+}
+
+/** A fakeDb answering `marked` to the mark, and the [method, args] of each call on a table. */
+function recorded(marked: FakeResult[] = []) {
+  const { db, calls } = fakeDb({ push_device_sessions: marked });
+  const on = (table: string) =>
+    calls.filter((c) => c.table === table).map((c) => [c.method, c.args]);
+  return { db, on };
 }
 
 describe('expoDeliver', () => {
@@ -57,16 +64,29 @@ describe('expoDeliver', () => {
     ]);
   });
 
-  it('a dead token: its binding is deleted, the live one stays', async () => {
-    const dead = [
+  it('a dead token beside a live one: only its binding is marked, never deleted', async () => {
+    const tickets = [
       { status: 'error' as const, message: 'gone', details: { error: 'DeviceNotRegistered' } },
+      { status: 'ok' as const, id: 't1' },
     ];
-    const { delivered, writes } = run(vi.fn<PushTransport>(async () => dead));
-    await delivered;
-    expect(writes.at(-1)).toEqual({
-      table: 'push_device_sessions',
-      op: 'delete',
-      value: ['ExponentPushToken[p]'],
-    });
+    const { db, on } = recorded([{ data: [{ token: DEAD }] }]);
+    const two = { id: 'p1', push_tokens: [DEAD, 'ExponentPushToken[live]'] };
+    await deliver(db, vi.fn<PushTransport>(async () => tickets), two);
+    expect(on('push_device_sessions')).toEqual([
+      ['update', [{ unregistered_at: expect.any(String) }]],
+      ['eq', ['profile_id', 'p1']],
+      ['in', ['token', [DEAD]]],
+      ['lte', ['created_at', ROW.created_at]],
+      ['is', ['unregistered_at', null]],
+      ['select', ['token']],
+    ]);
+    expect(on('profiles')).toEqual([]);
+  });
+
+  it('every ticket ok: no binding is touched', async () => {
+    const { db, on } = recorded();
+    await deliver(db, vi.fn<PushTransport>(async (m) => okTickets(m.length)));
+    expect(on('push_device_sessions')).toEqual([]);
+    expect(on('push_notifications')).toEqual(expect.arrayContaining([['eq', ['id', 'r1']]]));
   });
 });
