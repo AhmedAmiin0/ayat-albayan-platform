@@ -1,6 +1,6 @@
 import { onOpenBook } from '../model/book-state';
-import type { BookState, PageRing } from '../model';
-import type { LessonRing, PagePointer } from './book-status.types';
+import type { BookState, PageBand, PageRing } from '../model';
+import type { LessonBand, LessonRing, PagePointer } from './book-status.types';
 
 /** The rings of the page on screen. */
 export const pageRings = (state: Pick<BookState, 'book' | 'page' | 'marks'>): PageRing[] =>
@@ -27,3 +27,13 @@ export const pagePointers = (
     : Object.entries(state.pointers)
         .filter(([, p]) => p.p === state.page)
         .map(([who, p]) => ({ who, x: p.x, y: p.y, lead: p.lead, mine: who === me }));
+
+/** The bands of the page on screen, in the order drawn. */
+export const pageBands = (state: Pick<BookState, 'book' | 'page' | 'bands'>): PageBand[] =>
+  Object.entries(state.bands)
+    .filter(([, b]) => b.p === state.page && onOpenBook(state, b))
+    .map(([id, b]) => ({ id, x: b.x, y: b.y, w: b.w, h: b.h, c: b.c }));
+
+/** Every band of the lesson (the save). */
+export const lessonBands = (state: Pick<BookState, 'bands'>): LessonBand[] =>
+  Object.entries(state.bands).map(([id, b]) => ({ id, ...b }));

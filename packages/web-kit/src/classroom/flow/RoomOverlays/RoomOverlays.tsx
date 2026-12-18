@@ -22,7 +22,13 @@ export function RoomOverlays({ room, kit, tools, ui }: Props) {
   return (
     <>
       {drawer && (
-        <ParticipantsSheet tiles={room.snap.tiles} kick={kick} mute={mute} onClose={ui.close} />
+        <ParticipantsSheet
+          tiles={room.snap.tiles}
+          kick={kick}
+          mute={mute}
+          books={tools.books}
+          onClose={ui.close}
+        />
       )}
       {ui.panel === 'recordings' && recordingsFor !== null && (
         <RecordingsPanel source={recordingsFor} onClose={ui.close} />

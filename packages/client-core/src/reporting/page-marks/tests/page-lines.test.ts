@@ -23,6 +23,7 @@ const line = (over: object = {}) => ({
   page: 14,
   mistake: 0,
   tajweed: 0,
+  highlight: 0,
   notes: [],
   ...over,
 });
@@ -38,6 +39,14 @@ describe('pageLinesOf: one report line per book page (docs/74 «Report»)', () =
     ];
     expect(pageLinesOf(marks, S1)).toEqual([
       line({ mistake: 2 + 1, tajweed: 1, notes: ['مد الألف', 'راجع الحرف'] }),
+    ]);
+  });
+
+  it('counts the highlighter bands of a page, a page with bands only included', () => {
+    const marks = [mark({ kind: 'highlight' }), mark({ kind: 'highlight', page: 15 }), mark()];
+    expect(pageLinesOf(marks, S1)).toEqual([
+      line({ mistake: 1, highlight: 1 }),
+      line({ page: 15, highlight: 1 }),
     ]);
   });
 

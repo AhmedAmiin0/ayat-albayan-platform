@@ -1,4 +1,9 @@
-import { bookManifestSchema, type BookManifest, type BookPages } from '@ab/shared';
+import {
+  bookManifestSchema,
+  type BookManifest,
+  type BookPages,
+  type SignedBookPage,
+} from '@ab/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { badRequest } from '@/common/http/errors';
 import { BUCKETS } from '@/common/storage/storage.paths';
@@ -36,6 +41,16 @@ export class PageSigner {
   async sign(book: ReadyBook, input: { from: number; to: number; now: Date }): Promise<BookPages> {
     const pages = pageRange(input, book.pageCount);
     if (!pages) throw badRequest('book_page_out_of_range');
+    const head = { book_id: book.id, version: book.version, page_count: book.pageCount };
+    return { ...head, ...(await this.signPages(book, { pages, now: input.now })) };
+  }
+
+  /** These pages of the book, in the order asked; a page past the last one is left out. */
+  async signPages(
+    book: ReadyBook,
+    input: { pages: readonly number[]; now: Date },
+  ): Promise<{ pages: SignedBookPage[]; expires_at: string }> {
+    const pages = input.pages.filter((p) => p >= 1 && p <= book.pageCount);
     const files = bookFiles(book.filesPath);
     const manifest = await this.manifest(book);
     const paths = [...pages.map(files.page), ...pages.map(files.thumb)];
@@ -47,8 +62,7 @@ export class PageSigner {
       ...sizeOf(manifest, page),
     }));
     const expires_at = new Date(input.now.getTime() + SIGNED_S * 1000).toISOString();
-    const head = { book_id: book.id, version: book.version, page_count: book.pageCount };
-    return { ...head, pages: signedPages, expires_at };
+    return { pages: signedPages, expires_at };
   }
 
   private async manifest(book: ReadyBook): Promise<BookManifest> {

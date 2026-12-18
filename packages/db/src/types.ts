@@ -2559,6 +2559,8 @@ export type Database = {
         Row: {
           book_id: string;
           book_version: string;
+          color: string | null;
+          h: number | null;
           id: string;
           kind: string;
           lesson_id: string;
@@ -2567,12 +2569,15 @@ export type Database = {
           note: string | null;
           page: number;
           student_id: string;
+          w: number | null;
           x: number;
           y: number;
         };
         Insert: {
           book_id: string;
           book_version: string;
+          color?: string | null;
+          h?: number | null;
           id: string;
           kind: string;
           lesson_id: string;
@@ -2581,12 +2586,15 @@ export type Database = {
           note?: string | null;
           page: number;
           student_id: string;
+          w?: number | null;
           x: number;
           y: number;
         };
         Update: {
           book_id?: string;
           book_version?: string;
+          color?: string | null;
+          h?: number | null;
           id?: string;
           kind?: string;
           lesson_id?: string;
@@ -2595,6 +2603,7 @@ export type Database = {
           note?: string | null;
           page?: number;
           student_id?: string;
+          w?: number | null;
           x?: number;
           y?: number;
         };

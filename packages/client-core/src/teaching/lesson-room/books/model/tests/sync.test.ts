@@ -22,6 +22,7 @@ const sync = (patch: Partial<Sync>): Sync => ({
   p: 3,
   st: false,
   m: [],
+  hb: [],
   ...patch,
 });
 const from = TEACHER;

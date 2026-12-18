@@ -12,3 +12,13 @@ export interface RoomHost {
   /** DeleteRoom: every later join answers 410 lesson_ended. */
   end: () => Promise<unknown>;
 }
+
+/**
+ * The shared book's one student permission for the whole lesson (docs/78 part 1): the same switch
+ * on every family row. `group`: more than one family seat, so the row says it is for every student.
+ */
+export interface RoomBookPerm {
+  on: boolean;
+  set: (on: boolean) => void;
+  group: boolean;
+}

@@ -35,3 +35,4 @@ export {
   type TeacherJoinKeys,
   type TeacherJoinTargetQuery,
 } from './teacher-join';
+export type { PageBand, PageRing } from './books';

@@ -26,7 +26,13 @@ export function ParticipantsPanel(props: ParticipantsPanelProps) {
       ) : null}
       <ScrollView style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 12 }}>
         {panel.people.map((p) => (
-          <PersonRow key={p.key} person={p} panel={panel} presence={presence} />
+          <PersonRow
+            key={p.key}
+            person={p}
+            panel={panel}
+            presence={presence}
+            bookPerm={props.bookPerm}
+          />
         ))}
       </ScrollView>
       <View style={{ gap: 8 }}>

@@ -60,3 +60,13 @@ test('an admin, a meeting, or the switch off get no save and read no report', as
   expect(off.result.current.options).toEqual({ enabled: false });
   expect(formReads()).toEqual([]);
 });
+
+test('the books switch alone lets the lesson teacher save book marks with their bands', async () => {
+  const config = { classroom_mushaf_enabled: false, classroom_books_enabled: true };
+  const { result } = await setup(LESSON, config);
+  expect(result.current.books).toEqual({ enabled: true });
+  await act(async () => result.current.onJoinedAs('teacher'));
+  await waitFor(() => expect(result.current.books.students).toHaveLength(1));
+  expect(result.current.books.onSaveMarks).toBeDefined();
+  expect(result.current.options.enabled).toBe(false);
+});

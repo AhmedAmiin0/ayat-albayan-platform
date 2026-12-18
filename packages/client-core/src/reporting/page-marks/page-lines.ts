@@ -1,5 +1,5 @@
 import {
-  markKind,
+  pageMarkKind,
   REPORT_PAGE_LINES_MAX,
   type LessonPageMark,
   type ReportContent,
@@ -24,17 +24,19 @@ const emptyLine = (m: LessonPageMark): ReportPageLine => ({
   page: m.page,
   mistake: 0,
   tajweed: 0,
+  highlight: 0,
   notes: [],
 });
 
 /** What one mark adds to its line's counts; a note ring adds only its text. */
 const COUNTS = z
-  .record(markKind, z.strictObject({ mistake: z.int(), tajweed: z.int() }))
+  .record(pageMarkKind, z.strictObject({ mistake: z.int(), tajweed: z.int(), highlight: z.int() }))
   .readonly()
   .decode({
-    mistake: { mistake: 1, tajweed: 0 },
-    tajweed: { mistake: 0, tajweed: 1 },
-    note: { mistake: 0, tajweed: 0 },
+    mistake: { mistake: 1, tajweed: 0, highlight: 0 },
+    tajweed: { mistake: 0, tajweed: 1, highlight: 0 },
+    note: { mistake: 0, tajweed: 0, highlight: 0 },
+    highlight: { mistake: 0, tajweed: 0, highlight: 1 },
   });
 
 const noteOf = (m: LessonPageMark): string[] => {
@@ -46,6 +48,7 @@ const addMark = (line: ReportPageLine, m: LessonPageMark): ReportPageLine => ({
   ...line,
   mistake: line.mistake + COUNTS[m.kind].mistake,
   tajweed: line.tajweed + COUNTS[m.kind].tajweed,
+  highlight: line.highlight + COUNTS[m.kind].highlight,
   notes: [...line.notes, ...noteOf(m)].slice(0, NOTES_PER_LINE),
 });
 

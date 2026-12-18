@@ -13,6 +13,7 @@ const line = (over: Partial<ReportPageLine> = {}): ReportPageLine => ({
   page: 14,
   mistake: 2,
   tajweed: 0,
+  highlight: 0,
   notes: [],
   ...over,
 });
@@ -24,6 +25,11 @@ describe('the kept book page lines in the v2 family PDF (docs/74 «Report»)', (
     const html = pagesHtml(withLines([line({ tajweed: 1, notes: ['مد الألف', 'الشدة'] })]));
     expect(html).toContain(TITLE);
     expect(html).toContain('نور البيان، صفحة ١٤: خطأ ٢، تجويد ١، ملاحظة: مد الألف؛ الشدة');
+  });
+
+  it('counts the highlighter bands of a page, a page with bands only included (docs/78)', () => {
+    const html = pagesHtml(withLines([line({ mistake: 0, highlight: 2 })]));
+    expect(html).toContain('نور البيان، صفحة ١٤: تظليل ٢');
   });
 
   it('leaves out a zero count, and a page with nothing counted shows the page only', () => {

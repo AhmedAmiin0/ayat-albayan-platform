@@ -36,8 +36,10 @@ interface Request {
   body?: object;
 }
 
+type RingInput = Exclude<PageMarkInput, { kind: 'highlight' }>;
+
 /** One ring on page 14 of BOOK; `n` varies its uuid. */
-export const pageMark = (n = 1, over: Partial<PageMarkInput> = {}): PageMarkInput => ({
+export const pageMark = (n = 1, over: Partial<RingInput> = {}): PageMarkInput => ({
   id: `c0000000-0000-4000-8000-00000000000${n}`,
   book_id: BOOK,
   book_version: VERSION,
@@ -46,6 +48,20 @@ export const pageMark = (n = 1, over: Partial<PageMarkInput> = {}): PageMarkInpu
   y: 0.5,
   kind: 'mistake',
   ...over,
+});
+
+/** One yellow band on page 14 of BOOK; `n` varies its uuid. */
+export const pageBand = (n = 1): PageMarkInput => ({
+  id: `c1000000-0000-4000-8000-00000000000${n}`,
+  book_id: BOOK,
+  book_version: VERSION,
+  page: 14,
+  x: 0.1,
+  y: 0.2,
+  kind: 'highlight',
+  w: 0.5,
+  h: 0.04,
+  color: 'yellow',
 });
 
 export const pageMarksBody = (over: object = {}) => ({

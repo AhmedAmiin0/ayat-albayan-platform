@@ -45,6 +45,11 @@
   /* theme.ts brandTile: the family sign-in's emblem tile, one deep green in both themes. */
   --color-brand-tile: #064e3b;
 
+  /* theme.ts markYellow, markGreen, markPink: highlighter bands on the always-light book page. */
+  --color-mark-yellow: #fde047;
+  --color-mark-green: #86efac;
+  --color-mark-pink: #f9a8d4;
+
   /* `shell:` = the sidebar fihris; below it the compact top row (docs/07 §7) */
   --breakpoint-shell: 56.25rem;
 }

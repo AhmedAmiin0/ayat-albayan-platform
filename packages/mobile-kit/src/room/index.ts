@@ -11,4 +11,5 @@ export { credentialsOf, handOff, takeHandoff } from './model/join-handoff';
 export type { MediaAnswer, MediaWish, RoomCredentials, RoomPlatform } from './model/room-types';
 export type { RoomHost } from './host/host-types';
 export type { MushafRoomOptions } from './mushaf';
+export type { BookRoomOptions } from './books';
 export { classroomError } from './state/room-failure';
