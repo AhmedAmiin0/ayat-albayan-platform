@@ -63,7 +63,9 @@ describe('«تغيير أيام الحلقات» offered beside each sales choic
     fireEvent.click(await changeButton());
     const sunday = t.courseDays.timeFor.replace('{day}', t.enums.weekday[0]);
     const row = within(await screen.findByRole('region', { name: sunday }));
-    expect(row.getByText(t.booking.dayAt.replace('{day}', t.enums.weekday[0]).replace('{time}', '5:00 م'))).toBeTruthy();
+    const at = t.booking.dayAt.replace('{day}', t.enums.weekday[0]).replace('{time}', '5:00 م');
+    // Signed out here, the viewer reads the device zone: the title may add the course city.
+    expect(row.getByText(at, { exact: false })).toBeTruthy();
     expect(screen.getByLabelText(t.courseDays.startDate)).toHaveProperty('value', '2026-10-11');
     await pickDay(0, '18:00');
     fireEvent.click(screen.getByRole('button', { name: t.booking.next }));

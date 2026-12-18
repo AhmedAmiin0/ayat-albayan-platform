@@ -53,8 +53,9 @@ describe('CourseDaysPicker: the first date, the days and their times (docs/75)',
 
   it('the start date opens on the server’s today in the course zone, not the device’s', () => {
     // The PC is two days behind; the API's Date header says Saturday 3 October.
-    vi.setSystemTime(new Date('2026-10-01T09:00:00.000Z'));
-    learnServerTime(new Date(SERVER).toUTCString(), Date.now());
+    const device = Date.parse('2026-10-01T09:00:00.000Z');
+    vi.setSystemTime(device);
+    learnServerTime(new Date(SERVER).toUTCString(), device);
     renderPicker();
     expect(start()).toHaveProperty('min', '2026-10-03');
     expect(start()).toHaveProperty('value', '2026-10-03');

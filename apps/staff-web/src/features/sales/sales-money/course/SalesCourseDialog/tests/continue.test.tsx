@@ -38,7 +38,8 @@ async function dayHolds(weekday: number, time: string): Promise<void> {
   expect(await screen.findByRole('checkbox', { name: day, checked: true })).toBeTruthy();
   const row = screen.getByRole('region', { name: t.courseDays.timeFor.replace('{day}', day) });
   const at = t.booking.dayAt.replace('{day}', day).replace('{time}', clockOfHhmm(time, '12', locale));
-  expect(within(row).getByText(at)).toBeTruthy();
+  // Signed out here, the viewer reads the device zone: the title may add the course city.
+  expect(within(row).getByText(at, { exact: false })).toBeTruthy();
 }
 const startDate = () => screen.getByLabelText(t.courseDays.startDate);
 const taken = (n: 0 | 3) =>

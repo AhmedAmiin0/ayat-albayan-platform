@@ -8,15 +8,7 @@ import { useRescheduleForm } from './use-reschedule-form';
 
 export function RescheduleForm(props: RescheduleFormProps) {
   const { form, formId, draft, messages, ...move } = useRescheduleForm(props);
-  if (move.courseChange !== null) {
-    return (
-      <AdminCourseChange
-        subscriptionId={move.courseChange}
-        onBack={move.backToOne}
-        onDone={props.onDone}
-      />
-    );
-  }
+  if (move.courseChange) return <AdminCourseChange {...move.courseChange} />;
   return (
     <form.AppForm>
       <section aria-label={t.lessons.rescheduleTitle} className="grid gap-4">
