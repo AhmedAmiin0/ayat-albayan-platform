@@ -1,5 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
-import { fakePushDb, fakeWeb, flushPushes, okTickets, pushService } from '@/common/push/push.fakes';
+import {
+  fakeExpo,
+  fakePushDb,
+  fakeWeb,
+  flushPushes,
+  okTickets,
+  pushService,
+} from '@/common/push/push.fakes';
 import type { PushTransport } from '@/common/push/push.service';
 import { liveSessions } from './push.sessions';
 
@@ -44,6 +51,21 @@ describe('device pushes only to a live session of the recipient (migration 700)'
   it('a contested binding (asked for without its device key, migration 720) is not pushed', async () => {
     const bindings = [{ token: T, profile_id: 't1', session_id: 'live', contested_at: '2026-10-25T00:00:00Z' }];
     expect((await sentTokens({ bindings })).tokens).toEqual([]);
+  });
+
+  it('a binding marked unregistered gets no push; another one and the browser do', async () => {
+    const U = 'ExponentPushToken[u]';
+    const bindings = [
+      { token: T, profile_id: 't1', session_id: 'live', unregistered_at: '2026-12-17T18:31Z' },
+      { token: U, profile_id: 't1', session_id: 'live', unregistered_at: null },
+    ];
+    const { db } = fakePushDb([{ ...teacher, push_tokens: [T, U] }], { bindings });
+    const { transport, devices } = fakeExpo();
+    const { web, send } = fakeWeb();
+    await pushService(db, { transport, web }).notifyProfiles(target);
+    await flushPushes();
+    expect(devices()).toEqual([U]);
+    expect(send).toHaveBeenCalledWith('t1', expect.anything());
   });
 });
 

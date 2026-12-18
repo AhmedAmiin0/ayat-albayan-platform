@@ -1,13 +1,14 @@
 import type { SettingKey } from '../registry';
-import { SCHEDULE_KEYS } from '../domains/teaching/schedule-keys';
+import { ATTEND_KEYS, SCHEDULE_KEYS } from '../domains/teaching/schedule-keys';
 import { TEACHER_CHAT_KEYS } from '../domains/teaching/teacher-chat';
 import { TEACHER_CHAT_SWITCH_KEYS, TEACHER_VALUE_KEYS } from '../domains/teaching/teacher-pages';
 
 // Values page (docs/26b §2): small groups, one per view; kept apart from layout.ts.
 
-/** The editable values-page groups, in list order (64 keys). */
+/** The editable values-page groups, in list order (67 keys). */
 export const VALUE_GROUPS = {
   schedule: SCHEDULE_KEYS,
+  attend: ATTEND_KEYS,
   classroom: ['join_opens_before_min', 'join_closes_after_min', 'default_meeting_title', 'meeting_max_minutes',
     'meeting_link_auto', 'meetings_in_app', 'classroom_mushaf_enabled', 'classroom_books_enabled'],
   reports: ['report_teacher_edit_minutes', 'report_teacher_edit_hours', 'report_form_v2', 'short_link_base',
@@ -56,6 +57,9 @@ export const OWNED_VALUE_GROUPS = {
   ],
   sending: ['messaging_enabled', 'auto_messages_enabled', 'crm_cutover_done', 'comms_source'],
   teacher_chat: [...TEACHER_CHAT_KEYS, ...TEACHER_CHAT_SWITCH_KEYS],
+  crm: ['crm_inbox_enabled', 'crm_contacts_enabled', 'crm_pipeline_enabled', 'crm_broadcasts_enabled',
+    'crm_automations_enabled', 'crm_ai_enabled', 'crm_dashboard_enabled'],
+  crm_connections: ['crm_instagram_enabled', 'crm_messenger_enabled', 'crm_api_enabled'],
 } as const satisfies Record<string, readonly SettingKey[]>;
 export type OwnedValueGroupId = keyof typeof OWNED_VALUE_GROUPS | 'google';
 
@@ -74,6 +78,7 @@ export const VALUE_CONFIRM: Partial<Record<SettingKey, 'typed' | 'plain'>> = {
   recording_retention_days: 'typed',
   activity_retention_days: 'typed',
   teachers_always_available: 'plain',
+  lesson_attend_ring_enabled: 'plain',
   meeting_link_auto: 'plain',
   classroom_mushaf_enabled: 'plain',
   classroom_books_enabled: 'plain',

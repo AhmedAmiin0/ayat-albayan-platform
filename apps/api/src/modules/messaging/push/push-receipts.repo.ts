@@ -2,11 +2,12 @@ import { Inject, Injectable } from '@nestjs/common';
 import { z } from 'zod';
 import { DB, type Db } from '@/common/db/db.module';
 import { readAll } from '@/common/db/read-all';
-import { done, pgError } from '@/common/db/errors';
+import { done } from '@/common/db/errors';
+import { markUnregistered } from '@/common/push/expo/push-unregistered.repo';
 
 /**
  * A push_notifications row with tickets left to check. ticket_tokens reads as {} on rows the
- * previous API wrote and on anything malformed: those prune only what a receipt itself names.
+ * previous API wrote and on anything malformed: those mark only what a receipt itself names.
  */
 const ticketRowSchema = z.object({
   id: z.string(),
@@ -47,21 +48,16 @@ export class PushReceiptsRepo {
   }
 
   /**
-   * Deletes the session bindings of the tokens Expo reported DeviceNotRegistered, like the ticket
-   * path (expoDeliver): migration 700's release trigger takes each token off the profile. Only this
-   * row's profile (a phone handed on since keeps its new owner) and only bindings made before the
-   * row: a device that registered the token since (claim_push_device renews created_at, migration
-   * 20261122000200) is live again. Returns the tokens deleted.
+   * Marks the session bindings of the tokens Expo reported DeviceNotRegistered, like the ticket
+   * path (expoDeliver): only this row's profile and only bindings claimed at or before the row (a
+   * claim that showed a new device since renewed created_at, migration 20261221000200). Returns
+   * the tokens marked.
    */
-  async prune(row: Sent, dead: readonly string[]): Promise<string[]> {
-    const { data, error } = await this.db
-      .from('push_device_sessions')
-      .delete()
-      .eq('profile_id', row.profile_id)
-      .in('token', dead)
-      .lte('created_at', row.created_at)
-      .select('token');
-    if (error) throw pgError(error);
-    return data.map((b) => b.token);
+  markUnregistered(row: Sent, dead: readonly string[]): Promise<string[]> {
+    return markUnregistered(this.db, {
+      profileId: row.profile_id,
+      tokens: dead,
+      before: row.created_at,
+    });
   }
 }

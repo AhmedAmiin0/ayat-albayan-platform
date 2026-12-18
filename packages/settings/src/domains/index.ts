@@ -1,6 +1,18 @@
 // The domain registry files' helpers. The *_SETTINGS constants stay internal: registry.ts spreads
 // them into SETTINGS_REGISTRY, the one public view of every entry.
 export { academyWhatsappUrl } from './academy';
+export {
+  CRM_SECTION_KEY,
+  CRM_SECTIONS,
+  CRM_SETTING_KEYS,
+  crmSectionOn,
+  crmSectionSchema,
+  crmSettingKeySchema,
+  isCrmSettingKey,
+  type CrmSection,
+  type CrmSettingKey,
+  type CrmSwitches,
+} from './crm';
 export { FEEDBACK_MODES, type FeedbackMode } from './feedback';
 export { COMMS_SOURCES, type CommsSource } from './messaging';
 export { uploadMaxBytes } from './uploads';

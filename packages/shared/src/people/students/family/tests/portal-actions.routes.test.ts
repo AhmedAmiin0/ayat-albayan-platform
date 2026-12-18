@@ -26,6 +26,13 @@ describe('portalLessonRoutes (docs/31: the family acts on its own lesson)', () =
     expect(body.safeParse({ reason: 'x'.repeat(501) }).success).toBe(false);
   });
 
+  it('confirms with no body, or with the time a push asked about (docs/76 §5)', () => {
+    const { body } = portalLessonRoutes.confirm;
+    expect(body.parse(undefined)).toEqual({});
+    expect(body.parse({ expectedStartsAt: FROM })).toEqual({ expectedStartsAt: FROM });
+    expect(body.safeParse({ expectedStartsAt: '2026-11-15 21:00' }).success).toBe(false);
+  });
+
   it('refuses a request at a free-text time', () => {
     const { body } = portalLessonRoutes.request;
     expect(body.safeParse({ startsAt: '2026-10-28 16:00' }).success).toBe(false);

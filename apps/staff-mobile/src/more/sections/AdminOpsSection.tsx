@@ -7,6 +7,7 @@ const rows = () =>
   [
     { route: 'dashboard', title: t.mobileAdmin.rows.dashboard, href: '/more/ops/dashboard' },
     { route: 'settings', title: t.mobileAdmin.rows.settings, href: '/more/ops/settings' },
+    { route: 'settings', title: t.crmSections.title, href: '/more/ops/settings/crm-sections' },
     { route: 'activity', title: t.mobileAdmin.rows.activity, href: '/more/ops/activity' },
     { route: 'templates', title: t.templates.author.nav, href: '/more/templates' },
     { route: 'shortLinks', title: t.nav.shortLinks, href: '/more/short-links' },

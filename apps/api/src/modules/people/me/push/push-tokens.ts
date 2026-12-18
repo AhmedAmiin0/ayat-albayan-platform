@@ -1,7 +1,7 @@
 /**
- * A reinstall mints a new token; the dead one stays until Expo reports it DeviceNotRegistered,
- * on a push ticket (expoDeliver) or a receipt (PushReceiptsJob), which delete its session binding
- * (the release trigger takes it off the profile). Keep the newest few meanwhile.
+ * A reinstall can mint a new token; the dead one stays until Expo reports it DeviceNotRegistered,
+ * on a push ticket (expoDeliver) or a receipt (PushReceiptsJob), which mark its session binding
+ * (no push to it; it stays on the profile). Keep the newest few.
  */
 export const MAX_PUSH_TOKENS = 10;
 

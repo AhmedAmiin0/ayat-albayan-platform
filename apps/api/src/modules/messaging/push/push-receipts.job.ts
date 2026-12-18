@@ -13,13 +13,13 @@ const RECEIPT_DELAY_MS = 15 * MINUTE;
 /** … they are cleared after 24 hours. */
 const RECEIPT_TTL_MS = 24 * 60 * MINUTE;
 
-type ReceiptsSummary = { rows: number; settled: number; pruned: number };
+type ReceiptsSummary = { rows: number; settled: number; marked: number };
 
 /**
- * R-MOB-01 push receipts (completes common/push, which prunes on ticket errors): every 15 minutes,
+ * R-MOB-01 push receipts (completes common/push, which marks on ticket errors): every 15 minutes,
  * the tickets of pushes sent 15 min – 24 h ago are looked up at Expo. A DeviceNotRegistered
- * receipt deletes the session binding of the token its ticket went to (ticket_tokens: an FCM
- * receipt names no token), the first receipt error is recorded, and checked tickets leave
+ * receipt marks the session binding of the token its ticket went to unregistered (ticket_tokens:
+ * an FCM receipt names no token), the first receipt error is recorded, and checked tickets leave
  * ticket_ids and ticket_tokens so the next run skips them.
  */
 @BackgroundJob({ name: 'push-receipts' })
@@ -42,7 +42,7 @@ export class PushReceiptsJob extends TickerJob {
 
   /** One pass. Never throws. */
   async runOnce(now = new Date()): Promise<ReceiptsSummary> {
-    const summary: ReceiptsSummary = { rows: 0, settled: 0, pruned: 0 };
+    const summary: ReceiptsSummary = { rows: 0, settled: 0, marked: 0 };
     try {
       const to = new Date(now.getTime() - RECEIPT_DELAY_MS);
       const rows = await this.queries.unchecked({
@@ -57,7 +57,7 @@ export class PushReceiptsJob extends TickerJob {
         const tokens = await this.settle(row, receipts);
         if (tokens === null) continue;
         summary.settled += 1;
-        summary.pruned += await this.prune(row, tokens, done);
+        summary.marked += await this.mark(row, tokens, done);
       }
     } catch (e) {
       this.log.warn(`push receipts run aborted: ${e instanceof Error ? e.message : String(e)}`);
@@ -82,14 +82,14 @@ export class PushReceiptsJob extends TickerJob {
   }
 
   /**
-   * A token two rows went to is deleted once per run. Only a token actually deleted is done: one
+   * A token two rows went to is marked once per run. Only a token actually marked is done: one
    * the created_at guard kept for an older row is tried again for a newer row.
    */
-  private async prune(row: TicketRow, dead: readonly string[], done: Set<string>): Promise<number> {
+  private async mark(row: TicketRow, dead: readonly string[], done: Set<string>): Promise<number> {
     const fresh = dead.filter((t) => !done.has(t));
     if (fresh.length === 0) return 0;
-    const deleted = await this.queries.prune(row, fresh);
-    for (const t of deleted) done.add(t);
-    return deleted.length;
+    const marked = await this.queries.markUnregistered(row, fresh);
+    for (const t of marked) done.add(t);
+    return marked.length;
   }
 }
