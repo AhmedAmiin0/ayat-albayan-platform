@@ -70,6 +70,7 @@
       ]
     },
     "plugins": [
+      "../../packages/mobile-kit/modules/lesson-call/plugin/app.plugin.ts",
       "./plugins/no-audio-capture/app.plugin.ts",
       "./plugins/portrait-optional/app.plugin.ts",
       "expo-router",

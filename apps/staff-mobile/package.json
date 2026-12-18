@@ -18,7 +18,8 @@
         "buildFromSource": [
           "expo-sharing"
         ]
-      }
+      },
+      "nativeModulesDir": "../../packages/mobile-kit/modules"
     }
   },
   "dependencies": {
