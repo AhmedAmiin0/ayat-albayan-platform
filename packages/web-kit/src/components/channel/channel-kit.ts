@@ -13,3 +13,6 @@ export {
 export { LIVE_TICK_MS, useElapsedSince } from '@ab/web-kit/lib/time/use-elapsed-since';
 export { useCardLive } from '@ab/web-kit/components/channel/use-card-live';
 export * from '@ab/web-kit/components/channel/bubble/RequestAnswer';
+export * from '@ab/web-kit/components/channel/composer/GrowingField';
+export * from '@ab/web-kit/components/channel/composer/EmojiPanel';
+export * from '@ab/web-kit/components/channel/bubble/ChatGlyph';
