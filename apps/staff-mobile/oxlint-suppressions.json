@@ -422,14 +422,11 @@
     }
   },
   "src/booking/trial/components/SlotStep.tsx": {
-    "complexity": {
-      "count": 1
-    },
     "typescript/consistent-type-definitions": {
       "count": 1
     },
     "stylistic/max-len": {
-      "count": 4
+      "count": 3
     }
   },
   "src/booking/trial/components/TrialWizard.tsx": {
@@ -1983,14 +1980,6 @@
       "count": 3
     }
   },
-  "src/inbox/qualification/components/DayChips.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
   "src/inbox/qualification/components/FollowUpCard.tsx": {
     "complexity": {
       "count": 1
@@ -3395,9 +3384,6 @@
     }
   },
   "src/sales-course/change/CourseChange.refusals.test.tsx": {
-    "no-unsafe-optional-chaining": {
-      "count": 1
-    },
     "stylistic/max-len": {
       "count": 1
     }
@@ -3439,9 +3425,6 @@
     }
   },
   "src/sales-course/change/change-test-setup.ts": {
-    "stylistic/max-len": {
-      "count": 2
-    },
     "ab/module-boundaries": {
       "count": 1
     }
@@ -4643,11 +4626,6 @@
   },
   "src/teacher/screens/TeacherReportsScreen/tests/TeacherReportsScreen.test.tsx": {
     "no-nested-ternary": {
-      "count": 1
-    }
-  },
-  "src/teaching/reschedule/MoveFields.tsx": {
-    "ab/module-boundaries": {
       "count": 1
     }
   },

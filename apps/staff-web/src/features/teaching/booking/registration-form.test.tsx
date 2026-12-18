@@ -3,7 +3,6 @@ import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { SourceField } from '@/features/people/guardians/SourceField';
 import { t } from '@ab/web-kit';
-import { ByDayPicker } from './steps/slots/ByDayPicker';
 import { emptyDraft } from './draft/draft';
 import { LeadStudentStep } from './steps/who/LeadStudentStep';
 import { PackageStep } from './steps/package/PackageStep';
@@ -41,21 +40,6 @@ describe('registration form wording', () => {
         .getAllByRole('option')
         .map((o) => o.textContent),
     ).toEqual(['30 دقيقة', '45 دقيقة', '60 دقيقة', '90 دقيقة']);
-  });
-
-  it('«الأيام المتاحة *» runs السبت → الجمعة', () => {
-    render(<ByDayPicker fixed={0} value={[0]} onChange={vi.fn()} />);
-    const legend = screen.getByRole('group').querySelector('legend');
-    expect(legend?.textContent).toContain('الأيام المتاحة *');
-    expect(screen.getAllByRole('checkbox').map((c) => c.closest('label')?.textContent)).toEqual([
-      'السبت',
-      'الأحد',
-      'الاثنين',
-      'الثلاثاء',
-      'الأربعاء',
-      'الخميس',
-      'الجمعة',
-    ]);
   });
 
   it('«كيف عرفت عنا؟» has the four options, «أخرى» only for a row that already has it', () => {

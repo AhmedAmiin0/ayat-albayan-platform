@@ -27,3 +27,19 @@ describe('SalesCourseRepo.subscription (imported)', () => {
     expect(await new SalesCourseRepo(t.db).subscription('s1')).toEqual(SUB);
   });
 });
+
+describe('SalesCourseRepo.hasCourse: does course_rules_of give the package a rule?', () => {
+  const ref = { rule_id: 'r1', linked: false, clean: true, from_on: null, until_on: null };
+
+  it('an untied imported rule in its period counts; none: free to tie', async () => {
+    const t = fakeDb({ 'rpc:course_rules_of': [{ data: [ref] }, { data: [] }] });
+    const repo = new SalesCourseRepo(t.db);
+    expect([await repo.hasCourse('sub1'), await repo.hasCourse('sub2')]).toEqual([true, false]);
+    expect(t.argsOf('rpc:course_rules_of', 'rpc')).toEqual([{ p_subscription: 'sub1' }]);
+  });
+
+  it('a database error is thrown', async () => {
+    const t = fakeDb({ 'rpc:course_rules_of': [{ error: { code: 'XX000', message: 'boom' } }] });
+    await expect(new SalesCourseRepo(t.db).hasCourse('sub1')).rejects.toThrow('db error XX000');
+  });
+});

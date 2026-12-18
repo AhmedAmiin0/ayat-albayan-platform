@@ -4,12 +4,8 @@ import { booked, maryam } from '@/booking/testing/fixtures';
 import { t } from '@ab/mobile-kit';
 import { localDay } from '@/core/lib/money/format';
 import { renderWithQuery } from '@/test/query';
-import {
-  fakeCourseApi,
-  isDisabled,
-  pickLesson,
-  press,
-} from '@/sales-course/testing/course-test-utils';
+import { dropDay, pickDay } from '@/booking/testing/course-days';
+import { fakeCourseApi, isDisabled, press } from '@/sales-course/testing/course-test-utils';
 import { CourseScreen } from '@/sales-course/screens/CourseScreen';
 import { courseView, SUB_ID } from '@/sales-course/testing/fixtures';
 import { fakeNow } from '@/test/fake-now';
@@ -40,7 +36,7 @@ const sent = (path: string) =>
     .writes()
     .map((r): [string, unknown] => [r.path, r.body])
     .filter((c) => c[0] === path);
-const removeRow = (n: number) => t.lessonTimes.removeRow.replace('{n}', String(n));
+const monday = { name: t.enums.weekday['1'] };
 
 beforeEach(() => {
   fakeNow(new Date('2026-10-02T06:00:00Z'));
@@ -53,24 +49,24 @@ beforeEach(() => {
 });
 afterEach(() => jest.useRealTimers());
 
-test('a day is removed down to one and added back up to the plan’s two, never more', async () => {
+test('days go down to one and up to the plan’s two; a third is refused aloud', async () => {
   await renderWithQuery(<CourseScreen />);
   await fireEvent.press(await screen.findByText(maryam.display_name_ar));
-  await screen.findByTestId('lesson-date-1');
-  expect(screen.queryByRole('button', { name: t.lessonTimes.addDay })).toBeNull();
-  await press('button', removeRow(2));
-  expect(screen.queryByTestId('lesson-date-1')).toBeNull();
-  expect(screen.queryByRole('button', { name: removeRow(1) })).toBeNull();
-  await press('button', t.lessonTimes.addDay);
-  expect(await screen.findByTestId('lesson-date-1')).toBeTruthy();
-  expect(screen.queryByRole('button', { name: t.lessonTimes.addDay })).toBeNull();
+  await pickDay(6, '10:00');
+  await pickDay(0, '17:00');
+  await fireEvent.press(screen.getByRole('checkbox', monday));
+  expect(screen.getByText(counted(t.courseDays.mostReached, 2))).toBeTruthy();
+  expect(screen.getByRole('checkbox', monday)).not.toBeChecked();
+  await dropDay(0);
+  expect(screen.getByRole('checkbox', { name: t.enums.weekday['0'] })).not.toBeChecked();
+  expect(screen.getByText(t.booking.fewerDaysNote)).toBeTruthy();
+  expect(isDisabled(t.booking.next)).toBe(false);
 });
 
 test('Saturday only at 10:00: the review notes the fewer days, ends on the 8th week, and books', async () => {
   await renderWithQuery(<CourseScreen />);
   await fireEvent.press(await screen.findByText(maryam.display_name_ar));
-  await press('button', removeRow(2));
-  await pickLesson(0, { date: '2026-10-10', time: '10:00' });
+  await pickDay(6, '10:00');
   await press('button', t.booking.next);
   const ends = counted(t.booking.courseEnds, 8).replace('{date}', localDay('2026-11-28'));
   expect(await screen.findByText(ends)).toBeTruthy();

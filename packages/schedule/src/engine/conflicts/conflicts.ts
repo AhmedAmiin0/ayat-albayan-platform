@@ -20,6 +20,11 @@ export type ConflictInput = {
 };
 
 type Span = { starts_at: Date; ends_at: Date };
+/** Folded, not spread into Math.min: a weekly grid holds more starts than a call takes args. */
+const widen = (span: Interval, p: Span): Interval => ({
+  start: Math.min(span.start, p.starts_at.getTime()),
+  end: Math.max(span.end, p.ends_at.getTime()),
+});
 /** Half-open spans: touching ends do not overlap, nor does an empty span on an edge. */
 export const spansOverlap = (a: Span, b: Span): boolean =>
   a.starts_at < b.ends_at && b.starts_at < a.ends_at;
@@ -31,10 +36,10 @@ export const spansOverlap = (a: Span, b: Span): boolean =>
  */
 export function findConflicts(input: ConflictInput): Conflict[] {
   if (input.proposed.length === 0) return [];
-  const span: Interval = {
-    start: Math.min(...input.proposed.map((p) => p.starts_at.getTime())),
-    end: Math.max(...input.proposed.map((p) => p.ends_at.getTime())),
-  };
+  const span = input.proposed.reduce(widen, {
+    start: Number.POSITIVE_INFINITY,
+    end: Number.NEGATIVE_INFINITY,
+  });
   const windows = mergeIntervals(input.availability.flatMap((row) => expandRow(row, span)));
   return input.proposed.flatMap((p) => conflictsAt(p, input, windows));
 }

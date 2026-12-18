@@ -35,7 +35,7 @@ test.describe('reschedule a whole series (R-SCH-07)', () => {
     await scope.check();
     const slots = drawer.getByRole('region', { name: new RegExp(`^${ar.enums.weekday['2']} `) });
     await slots.getByRole('button', { name: new RegExp(webClock('17:00')) }).click();
-    // The repeat days follow the move: Sunday-only becomes Tuesday-only (ByDayPicker).
+    // The repeat days follow the move: Sunday-only becomes Tuesday-only (the day toggles).
     await expect(drawer.getByRole('checkbox', { name: ar.enums.weekday['2'] })).toBeChecked();
     await expect(drawer.getByRole('checkbox', { name: ar.enums.weekday['0'] })).not.toBeChecked();
     await drawer.getByRole('button', { name: ar.lessons.rescheduleSubmit }).click();

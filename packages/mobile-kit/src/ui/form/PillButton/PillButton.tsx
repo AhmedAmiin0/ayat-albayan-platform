@@ -8,20 +8,20 @@ import { Badge } from './Badge';
 
 /** One pill: its glyph, its word (and the API's count), its unread badge. */
 export function PillButton<V extends string>(props: PillButtonProps<V>) {
-  const { item, selected, radio, tight, onPress } = props;
+  const { item, selected, role, tight, onPress } = props;
   const { color } = useTheme();
   const look = pillLook(color, selected);
   const badge = shownBadge(item.badge);
   return (
     <Pressable
-      accessibilityRole={radio ? 'radio' : 'tab'}
+      accessibilityRole={role}
       accessibilityLabel={badge?.label}
-      accessibilityState={a11yState(radio, selected, item.disabled)}
+      accessibilityState={a11yState(role, selected, item.disabled)}
       disabled={item.disabled}
       onPress={() => onPress(item.value)}
       hitSlop={{ top: 4, bottom: 4 }}
       style={{
-        ...box(radio, tight, item.disabled),
+        ...box(role, tight, item.disabled),
         flexDirection: 'row',
         alignItems: 'center',
         gap: 6,

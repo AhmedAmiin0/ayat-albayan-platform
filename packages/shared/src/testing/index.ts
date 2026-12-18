@@ -10,3 +10,4 @@ export * from './students';
 export * from './messaging';
 export * from './sales';
 export * from './lesson-books';
+export * from './weekly-slots.builder';

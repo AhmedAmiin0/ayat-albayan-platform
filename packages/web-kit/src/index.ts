@@ -145,6 +145,7 @@ export * from './push/web-push';
 export * from './report';
 export { MoveReason } from './schedule/MoveReason';
 export { WeekSlotsFrame } from './schedule/WeekSlotsFrame';
+export * from './schedule/WeekdayTimePicker';
 export * from './schedule/slots';
 export * from './schedule/tz';
 export * from './testing/query-render';

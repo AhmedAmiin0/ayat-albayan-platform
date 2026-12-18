@@ -1,1 +1,1 @@
-export { courseNear, pickedText, SlotStep, type SlotStepProps } from './SlotStep';
+export { pickedText, SlotStep, type SlotStepProps } from './SlotStep';

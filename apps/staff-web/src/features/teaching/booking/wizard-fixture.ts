@@ -1,9 +1,11 @@
 import { PRICE_TABLE_V1, quote } from '@ab/money';
 import { studentProfileFixture } from '@ab/shared/testing';
-import type { BookingTeacherOption } from '@ab/schedule';
+import { partOfDay, type BookingTeacherOption } from '@ab/schedule';
+import { clockOfHhmm } from '@ab/time';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, vi, type Mock } from 'vitest';
-import { t } from '@ab/web-kit';
+import { locale, t } from '@ab/web-kit';
+import { WEEKLY_SEEDS, weeklyRead } from '@ab/web-kit/testing';
 
 // Test data only (imported by the wizard *.test.tsx): API responses keyed by path prefix.
 
@@ -50,6 +52,7 @@ export const RESPONSES: [string, unknown][] = [
   ['/guardians/g-1', GUARDIAN_DETAIL],
   ['/booking/teachers', [ABRAR, NOOR]],
   ['/booking/slots', { teacher_tz: 'Africa/Cairo', step_min: 45, slots: [SLOT, WED_SLOT].map((at) => ({ starts_at: at, ends_at: at, conflicts: [] })) }],
+  ['/booking/weekly-slots', weeklyRead(WEEKLY_SEEDS)],
   ['/pricing/quote', QUOTE],
 ];
 
@@ -66,24 +69,25 @@ export async function pickTeacher(): Promise<void> {
   next();
 }
 
-const rowName = (n: number): string => t.lessonTimes.row.replace('{n}', String(n));
+const WEEKDAY: Record<string, string> = t.enums.weekday;
+const dayRow = (name: string) => t.courseDays.timeFor.replace('{day}', name);
 
-/** Fills lesson row `n` (1-based) of a package: its date and its time, the family's wall clock. */
-export function fillRow(n: number, date: string, time: string): void {
-  const row = screen.getByRole('group', { name: rowName(n) });
-  fireEvent.change(within(row).getByLabelText(t.lessonTimes.date), { target: { value: date } });
-  fireEvent.change(within(row).getByLabelText(t.lessonTimes.time), { target: { value: time } });
-}
-
-/** Lesson row `n`'s date and time inputs, once it shows. */
-export async function rowInputs(n: number): Promise<{ date: HTMLElement; time: HTMLElement }> {
-  const row = await screen.findByRole('group', { name: rowName(n) });
-  const input = (label: string) => within(row).getByLabelText(label);
-  return { date: input(t.lessonTimes.date), time: input(t.lessonTimes.time) };
+/** A package's day at its own time on the course days picker: tick, open, part, time chip. */
+export async function pickDay(weekday: number, time: string): Promise<void> {
+  const name = WEEKDAY[String(weekday)] ?? '';
+  const box = screen.queryByRole('checkbox', { name, checked: false });
+  if (box) fireEvent.click(box);
+  const row = await screen.findByRole('region', { name: dayRow(name) });
+  const edit = within(row).queryByRole('button', { name: t.common.edit });
+  if (edit) fireEvent.click(edit);
+  const part = t.courseDays.partOfDay[partOfDay(time)];
+  fireEvent.click(within(row).getByRole('button', { name: new RegExp(`^${part}`) }));
+  const clock = new RegExp(`^${clockOfHhmm(time, '12', locale)}`);
+  fireEvent.click(await within(row).findByRole('radio', { name: clock }));
 }
 
 const SUNDAY = new RegExp(`^${t.enums.weekday[0]} `);
-const firstRow = () => screen.queryByRole('group', { name: rowName(1) });
+const daysGroup = () => screen.queryByRole('group', { name: new RegExp(`^${t.booking.pickDays}`) });
 
 /** Sunday 17:00 on the grid of a single lesson (a trial, a makeup). */
 function pickGridSunday(): void {
@@ -92,22 +96,18 @@ function pickGridSunday(): void {
 }
 
 /**
- * From the package step on to the slot step, and Sunday 4 October 17:00: a package's first lesson
- * row (date + time), else the one lesson's slot on the grid.
+ * From the package step on to the slot step, and Sunday 4 October 17:00: a package's Sunday on
+ * the course days picker (from today, Saturday 3 October), else the one lesson's grid slot.
  */
 export async function pickSlot(): Promise<void> {
   next();
-  await waitFor(() => expect(firstRow() ?? screen.queryByRole('region', { name: SUNDAY })).toBeTruthy());
-  const pick = firstRow() ? () => fillRow(1, '2026-10-04', '17:00') : pickGridSunday;
-  pick();
+  await waitFor(() => expect(daysGroup() ?? screen.queryByRole('region', { name: SUNDAY })).toBeTruthy());
+  if (daysGroup()) return pickDay(0, '17:00');
+  pickGridSunday();
 }
 
-/** A package's second day at its own time: Wednesday 19:30 (a second row). */
-export function pickWednesday(): void {
-  const second = screen.queryByRole('group', { name: rowName(2) });
-  if (!second) fireEvent.click(screen.getByRole('button', { name: t.lessonTimes.addDay }));
-  fillRow(2, '2026-10-07', '19:30');
-}
+/** A package's second day at its own time: Wednesday 19:30. */
+export const pickWednesday = (): Promise<void> => pickDay(3, '19:30');
 
 /** Teacher → package (as preset) → slot (Sunday 17:00): the steps every path shares. */
 export async function pickTeacherAndSlot(): Promise<void> {

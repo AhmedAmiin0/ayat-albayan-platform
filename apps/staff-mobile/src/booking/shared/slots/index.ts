@@ -1,1 +1,1 @@
-export { dayStartUtc, ruleFromSlot, slotWindow, windowStart } from './slots';
+export { ruleFromSlot, slotWindow, windowStart } from './slots';

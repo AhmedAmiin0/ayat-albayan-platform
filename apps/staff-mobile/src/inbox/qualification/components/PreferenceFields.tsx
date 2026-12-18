@@ -2,8 +2,15 @@ import { GROUP_KINDS, type GroupKind } from '@ab/shared';
 import { tzChoices } from '@ab/time';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
-import { t, FilterPills, type FilterPill, ErrorLine, cityOf, FormLabel } from '@ab/mobile-kit';
-import { DayChips } from './DayChips';
+import {
+  t,
+  DayToggles,
+  FilterPills,
+  type FilterPill,
+  ErrorLine,
+  cityOf,
+  FormLabel,
+} from '@ab/mobile-kit';
 import { timeOptions } from '@/inbox/qualification/lib/qualification-form';
 import type { QualFieldsProps } from './QualificationFields';
 import { QualText } from './QualText';
@@ -49,7 +56,8 @@ export function PreferenceFields(props: QualFieldsProps) {
       {group(
         t.leads.availableDays,
         errors.available_days,
-        <DayChips
+        <DayToggles
+          label={t.leads.availableDays}
           value={form.available_days}
           onChange={(available_days) => onChange({ available_days })}
         />,

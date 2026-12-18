@@ -35,6 +35,7 @@ import { SchedulingSettings } from './scheduling.settings';
     LessonWriter,
     OccurrenceGenerator,
     RuleExtendService,
+    RuleProjectionRepo,
     ScheduleRepo,
     SchedulingSettings,
   ],

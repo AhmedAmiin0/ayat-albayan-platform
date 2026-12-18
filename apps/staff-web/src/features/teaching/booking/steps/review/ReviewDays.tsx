@@ -3,7 +3,7 @@ import { dateLabel } from '@/features/teaching/schedule';
 import { t, useClock, useViewerTz } from '@ab/web-kit';
 import { courseEnd, dayPicks } from '@/features/teaching/booking/draft/draft.days';
 import type { BookingDraft } from '@/features/teaching/booking/draft/draft';
-import { dayAtText } from '@/features/teaching/booking/steps/slots/DayTimesList';
+import { dayAtText } from '@/features/teaching/booking/steps/slots/day-at';
 import { PACKAGE_NOTE_CLASS, packageDaysNote } from '@/features/teaching/booking/steps/package/package-days';
 
 /** Null without a course or picks. */

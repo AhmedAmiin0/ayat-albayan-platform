@@ -461,6 +461,7 @@ One system on mobile (`apps/staff-mobile/src/core/ui/primitives/Button.tsx`, `co
 - Focus: `outline-2 outline-ring border-ring`. Invalid: `aria-invalid:border-danger aria-invalid:ring-1 aria-invalid:ring-danger`.
 - Disabled is `bg-sunk text-ink-3`. Generated fields such as the student code are disabled, with the hint «بيتعمل لوحده، مش بيتكتب».
 - Select: native `<select>` or Radix Select, with a chevron at the inline-end. **Times are always selects**, never typed (rule 6).
+- Time chips: a weekly course's time per day is picked from kit `RadioChips` time chips, grouped by part of the day (`WeekdayTimePicker`, docs/75). One part is open at a time, each part is one radio group, and a chip busy in some week carries the act edge with its week count as text. Still never typed.
 - **Phone input:**
   - An LTR group `[+966 ▾][55 214 7730]` with `dir="ltr"`.
   - A live E.164 preview «هيتحفظ كده: <bdi dir=ltr>+966552147730</bdi>» in `text-ok` with a check icon.

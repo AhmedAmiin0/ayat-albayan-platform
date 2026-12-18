@@ -1,5 +1,6 @@
 import type { BookedCourse, CourseSubscription, SalesCourseView } from '@ab/shared';
 import type { Mock } from 'vitest';
+import { WEEKLY_SEEDS, weeklyRead } from '@ab/web-kit/testing';
 import { ABRAR, SLOT, WED_SLOT } from '@/features/teaching/booking/wizard-fixture';
 
 // Test data only: GET /sales/booking/course and the sales wizard's reads.
@@ -41,6 +42,7 @@ export function routeCourse(apiFetch: Mock, view: SalesCourseView = COURSE_VIEW)
     ['/sales/booking/course', view],
     ['/sales/booking/teachers', [ABRAR]],
     ['/sales/booking/slots', { teacher_tz: 'Africa/Cairo', step_min: 45, slots: [SLOT, WED_SLOT].map((at) => ({ starts_at: at, ends_at: at, conflicts: [] })) }],
+    ['/sales/booking/weekly-slots', weeklyRead(WEEKLY_SEEDS)],
   ];
   apiFetch.mockImplementation((path: string) => {
     const hit = routes.find(([prefix]) => path.startsWith(prefix));
@@ -96,6 +98,7 @@ export function routeRenewal(
     ['/sales/booking/course', view],
     ['/sales/booking/teachers', teachers],
     ['/sales/booking/slots', { teacher_tz: 'Africa/Cairo', step_min: 45, slots }],
+    ['/sales/booking/weekly-slots', weeklyRead([...WEEKLY_SEEDS, { weekday: 0, time: '18:00' }])],
   ];
   apiFetch.mockImplementation((path: string) => {
     const hit = routes.find(([prefix]) => path.startsWith(prefix));

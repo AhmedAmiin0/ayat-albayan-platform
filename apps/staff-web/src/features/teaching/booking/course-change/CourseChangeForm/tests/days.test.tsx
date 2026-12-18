@@ -36,10 +36,7 @@ vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
   call: (request: unknown) => mockApi.call(request),
 }));
 
-const day = (n: 0 | 1 | 3) =>
-  screen.findByRole('region', { name: new RegExp(`^${t.enums.weekday[n]} `) });
-
-const removeDay = (n: 0 | 3) => t.booking.removeDay.replace('{day}', t.enums.weekday[n]);
+const box = (n: 0 | 1 | 3) => screen.findByRole('checkbox', { name: t.enums.weekday[n] });
 const nextShut = () =>
   screen.getByRole('button', { name: t.booking.next }).hasAttribute('disabled');
 
@@ -64,19 +61,14 @@ describe('«تغيير أيام الحلقات»: the review of new days and a f
     apiSend.mockReset();
   });
 
-  it('tapping another time that day replaces it; the review shows what is left and the new last lesson', async () => {
+  it('a third day is refused and said; Monday for Sunday shows what is left and the new end', async () => {
     routeChangeSend(apiSend, CHECK);
     const onDone = await openSales();
-    // Monday 18:00 instead of Sunday: three days until Sunday is removed.
-    fireEvent.click(within(await day(1)).getByRole('button', { name: /6:00 م/ }));
-    expect(screen.getByRole('button', { name: t.booking.next }).hasAttribute('disabled')).toBe(
-      true,
-    );
-    fireEvent.click(
-      screen.getByRole('button', {
-        name: t.booking.removeDay.replace('{day}', t.enums.weekday[0]),
-      }),
-    );
+    // The course has two days a week: Monday waits until Sunday is dropped.
+    fireEvent.click(await box(1));
+    expect(screen.getByText(counted(t.courseDays.mostReached, 2))).toBeTruthy();
+    expect(await box(1)).toHaveProperty('checked', false);
+    await swapSundayForMonday();
     fireEvent.click(screen.getByRole('button', { name: t.booking.next }));
     const status = await screen.findByRole('status');
     expect(within(status).getByText(counted(t.booking.courseChange.remaining, 5))).toBeTruthy();
@@ -122,21 +114,22 @@ describe('«تغيير أيام الحلقات»: the review of new days and a f
 
   it('one day of two goes on with the fewer-days note; none asks once, next shut', async () => {
     await openSales();
-    fireEvent.click(await screen.findByRole('button', { name: removeDay(0) }));
+    fireEvent.click(await box(0));
     expect(screen.getByText(t.booking.fewerDaysNote)).toBeTruthy();
     expect(nextShut()).toBe(false);
-    fireEvent.click(screen.getByRole('button', { name: removeDay(3) }));
+    fireEvent.click(await box(3));
     expect(screen.getAllByText(counted(t.booking.pickUpToNDays, 2))).toHaveLength(1);
     expect(nextShut()).toBe(true);
   });
 
-  it('a failed check names the error with «اختر موعدًا آخر» back to the grid', async () => {
+  it('a failed check names the error with «اختر موعدًا آخر» back to the picked days', async () => {
     apiSend.mockRejectedValue(new ApiError(409, { code: 'course_finished' }));
     await openSales();
     await swapSundayForMonday();
     fireEvent.click(screen.getByRole('button', { name: t.booking.next }));
     expect(await screen.findByText(t.booking.error.course_finished)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: t.booking.changeSlot }));
-    expect(await day(0)).toBeTruthy();
+    expect(await box(1)).toHaveProperty('checked', true);
+    expect(await box(0)).toHaveProperty('checked', false);
   });
 });
