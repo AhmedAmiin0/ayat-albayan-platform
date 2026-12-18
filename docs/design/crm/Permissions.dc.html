@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الصلاحيات</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#047857}a:hover{color:#17201c}
+button{font-family:inherit;cursor:pointer}
+input[type=checkbox]{width:20px;height:20px;accent-color:#047857}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:14px}
+.t th{font-size:13px;font-weight:600;color:#2f3a35;text-align:start;padding:10px 14px;background:#f1f5f3;border-bottom:1px solid #e2e8e5}
+.t td{padding:10px 14px;border-bottom:1px solid #e2e8e5;vertical-align:middle;text-align:center}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+.t tbody th{border-bottom:1px solid #e2e8e5;background:#ffffff;font-weight:400;padding:10px 14px}
+</style>
+</helmet>
+<div dir="rtl" style="min-height: 940px; display: flex; flex-wrap: wrap; background: #f3f7f5; font-family: 'Noto Sans Arabic', system-ui, sans-serif; color: #17201c">
+<div style="background: #ffffff; border-inline-end: 1px solid #e2e8e5">
+<dc-import name="Nav" active="permissions" hint-size="232px,900px"></dc-import>
+</div>
+<main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 14px; padding: 16px 24px">
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+<div style="display: flex; flex-direction: column; flex: 1 1 260px">
+<h1 style="margin: 0; font-size: 23px; font-weight: 700">صلاحيات التواصل</h1>
+<span style="font-size: 13px; color: #4f5b55">ما يستطيع كل دور فعله في كل قسم. التغيير يسري فورًا على الويب والهاتف، ويُسجَّل في سجل النشاط.</span>
+</div>
+<a href="#" style="height: 40px; display: flex; align-items: center; padding: 0 14px; border-radius: 8px; border: 1px solid #c8d2cd; background: #ffffff; color: #17201c; font-size: 14px; text-decoration: none">إدارة الأدوار</a>
+</header>
+<div role="tablist" aria-label="الأقسام" style="display: flex; gap: 4px; border-bottom: 1px solid #e2e8e5; flex-wrap: wrap">
+<button type="button" role="tab" aria-selected="true" style="height: 40px; border: 0; background: transparent; padding: 0 12px; font-size: 14px; color: #047857; font-weight: 600; box-shadow: inset 0 -2px 0 #047857">الدردشات</button>
+<button type="button" role="tab" style="height: 40px; border: 0; background: transparent; padding: 0 12px; font-size: 14px; color: #2f3a35">جهات الاتصال</button>
+<button type="button" role="tab" style="height: 40px; border: 0; background: transparent; padding: 0 12px; font-size: 14px; color: #2f3a35">مسار المبيعات</button>
+<button type="button" role="tab" style="height: 40px; border: 0; background: transparent; padding: 0 12px; font-size: 14px; color: #2f3a35">البث</button>
+<button type="button" role="tab" style="height: 40px; border: 0; background: transparent; padding: 0 12px; font-size: 14px; color: #2f3a35">الأتمتة</button>
+<button type="button" role="tab" style="height: 40px; border: 0; background: transparent; padding: 0 12px; font-size: 14px; color: #2f3a35">المساعد الذكي</button>
+<button type="button" role="tab" style="height: 40px; border: 0; background: transparent; padding: 0 12px; font-size: 14px; color: #2f3a35">اللوحة والإدارة</button>
+</div>
+<div style="background: #ffffff; border: 1px solid #e2e8e5; border-radius: 12px; overflow-x: auto">
+<table class="t" style="min-width: 760px">
+<thead><tr>
+<th scope="col" style="width: 52%">الصلاحية</th>
+<th scope="col" style="width: 16%; text-align: center">المدير</th>
+<th scope="col" style="width: 16%; text-align: center">المبيعات</th>
+<th scope="col" style="width: 16%; text-align: center">المعلم</th>
+</tr></thead>
+<tbody>
+<tr><th scope="row" style="text-align: start">قراءة المحادثات المسندة إليه والرد عليها</th><td><input type="checkbox" checked aria-label="المدير"></td><td><input type="checkbox" checked aria-label="المبيعات"></td><td><input type="checkbox" checked aria-label="المعلم"></td></tr>
+<tr><th scope="row" style="text-align: start">قراءة كل المحادثات</th><td><input type="checkbox" checked aria-label="المدير"></td><td><input type="checkbox" checked aria-label="المبيعات"></td><td><input type="checkbox" aria-label="المعلم"></td></tr>
+<tr><th scope="row" style="text-align: start">استلام محادثة غير مسندة</th><td><input type="checkbox" checked aria-label="المدير"></td><td><input type="checkbox" checked aria-label="المبيعات"></td><td><input type="checkbox" aria-label="المعلم"></td></tr>
+<tr><th scope="row" style="text-align: start">إسناد محادثة إلى زميل</th><td><input type="checkbox" checked aria-label="المدير"></td><td><input type="checkbox" aria-label="المبيعات"></td><td><input type="checkbox" aria-label="المعلم"></td></tr>
+<tr><th scope="row" style="text-align: start">كتابة ملاحظات داخلية</th><td><input type="checkbox" checked aria-label="المدير"></td><td><input type="checkbox" checked aria-label="المبيعات"></td><td><input type="checkbox" checked aria-label="المعلم"></td></tr>
+<tr><th scope="row" style="text-align: start">إنهاء المحادثة وتأجيلها</th><td><input type="checkbox" checked aria-label="المدير"></td><td><input type="checkbox" checked aria-label="المبيعات"></td><td><input type="checkbox" checked aria-label="المعلم"></td></tr>
+<tr><th scope="row" style="text-align: start">إرسال قالب بعد انتهاء نافذة الرد</th><td><input type="checkbox" checked aria-label="المدير"></td><td><input type="checkbox" checked aria-label="المبيعات"></td><td><input type="checkbox" aria-label="المعلم"></td></tr>
+<tr><th scope="row" style="text-align: start">استخدام اقتراحات المساعد الذكي</th><td><input type="checkbox" checked aria-label="المدير"></td><td><input type="checkbox" checked aria-label="المبيعات"></td><td><input type="checkbox" checked aria-label="المعلم"></td></tr>
+<tr><th scope="row" style="text-align: start"><span style="display: flex; flex-direction: column"><span>رؤية رقم الهاتف والحساب</span><span style="font-size: 12px; color: #4f5b55">قاعدة خصوصية ثابتة: المعلم لا يرى أرقام العائلات</span></span></th><td><input type="checkbox" checked disabled aria-label="المدير"></td><td><input type="checkbox" checked disabled aria-label="المبيعات"></td><td><input type="checkbox" disabled aria-label="المعلم"></td></tr>
+</tbody>
+</table>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":940}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

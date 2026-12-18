@@ -34756,6 +34756,9 @@
       "null"
      ]
     },
+    "platform_classroom": {
+     "type": "boolean"
+    },
     "siblings": {
      "type": "array",
      "items": {
