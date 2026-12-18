@@ -26,7 +26,12 @@ vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
 }));
 
 const day = (n: 0 | 1 | 3) =>
-  screen.findByRole('region', { name: new RegExp(`^${t.enums.weekday[n]} `) });
+  screen.findByRole('region', {
+    name: t.courseDays.timeFor.replace('{day}', t.enums.weekday[n]),
+  });
+const SUNDAY_ROW = t.courseDays.timeFor.replace('{day}', t.enums.weekday[0]);
+const dayAt = (n: 0 | 3, time: string) =>
+  t.booking.dayAt.replace('{day}', t.enums.weekday[n]).replace('{time}', time);
 
 async function openSales(onDone = vi.fn()) {
   renderWithClient(
@@ -51,18 +56,16 @@ describe('«تغيير أيام الحلقات»: pick, review, save (owner 2026
 
   it('opens with the current days picked, the course’s own lessons not busy (excludeCourse)', async () => {
     await openSales();
-    const sunday = within(await day(0)).getByRole('button', { name: /5:00 م/ });
-    expect(sunday.getAttribute('aria-pressed')).toBe('true');
-    expect(
-      within(await day(3))
-        .getByRole('button', { name: /7:30 م/ })
-        .getAttribute('aria-pressed'),
-    ).toBe('true');
-    const slots = apiFetch.mock.calls
+    expect(within(await day(0)).getByText(dayAt(0, '5:00 م'))).toBeTruthy();
+    expect(within(await day(3)).getByText(dayAt(3, '7:30 م'))).toBeTruthy();
+    // The course's own Sunday lessons are left out of the read, so its time reads free.
+    const sunday = within(screen.getByRole('region', { name: SUNDAY_ROW }));
+    await waitFor(() => expect(sunday.getByText(t.courseDays.status.free)).toBeTruthy());
+    const weekly = apiFetch.mock.calls
       .map(([p]) => String(p))
-      .find((p) => p.startsWith('/sales/booking/slots'));
-    expect(slots).toContain(`excludeCourse=${COURSE.subscriptionId}`);
-    expect(slots).toContain(`studentIds=${CHANGE_VIEW.student.id}`);
+      .find((p) => p.startsWith('/sales/booking/weekly-slots'));
+    expect(weekly).toContain(`excludeCourse=${COURSE.subscriptionId}`);
+    expect(weekly).toContain(`studentIds=${CHANGE_VIEW.student.id}`);
   });
 
   it('unchanged days are not held on the client: the series check refuses them with no_change, by its text', async () => {

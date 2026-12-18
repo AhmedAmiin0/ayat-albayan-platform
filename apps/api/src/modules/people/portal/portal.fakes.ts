@@ -29,6 +29,7 @@ import { familyFakes } from './portal.family.fakes';
 import { PortalScopeRepo } from './scope/portal-scope.repo';
 import { MeZoneRepo } from '@/common/auth/me-zone.repo';
 import { RoomInsideRepo } from '@/modules/teaching/lessons';
+import type { RoomLesson } from '@/modules/teaching/classroom';
 
 export const S1 = '51000000-0000-4000-8000-000000000001';
 export const S2 = '51000000-0000-4000-8000-000000000002';
@@ -97,7 +98,11 @@ export async function portalApp() {
     texts: vi.fn(async () => ({ homework: ' سورة الملك ', next_plan: '' })),
   };
   const { money, packages, history } = familyFakes();
-  const join = { oneOfAny: vi.fn(async (): Promise<PortalJoinRow | null> => null) };
+  const roomLessons = () => vi.fn(async (_ids: readonly string[]): Promise<RoomLesson[]> => []);
+  const join = {
+    oneOfAny: vi.fn(async (): Promise<PortalJoinRow | null> => null),
+    roomLessons: roomLessons(),
+  };
   const classroom = {
     student: vi.fn(async () => ({ id: S1, name: 'سلمى أحمد' })),
     joinWindow: vi.fn(async () => ({ opensBeforeMin: 10, closesAfterMin: 15 })),
@@ -107,6 +112,7 @@ export async function portalApp() {
   const admission = {
     livekit: vi.fn(() => ({ url: 'wss://lk.example.org' })),
     admit: vi.fn(async () => ({ url: 'wss://lk.example.org', token: 'room-token', role: 'guest' })),
+    roomLessons: roomLessons(),
   };
   const storage = { signedDownload: vi.fn(async (ref: { seconds?: number }) => ({ url: 'https://files.example.org/signed', expires_at: `+${ref.seconds}` })) };
   const chat = { e164: vi.fn(async (): Promise<string | null> => '+966500000000') };

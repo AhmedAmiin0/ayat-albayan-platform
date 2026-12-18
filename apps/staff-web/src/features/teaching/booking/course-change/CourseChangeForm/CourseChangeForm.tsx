@@ -4,6 +4,7 @@ import { useRef, useState } from 'react';
 import { useFocusOnChange, t } from '@ab/web-kit';
 import { changeBody, currentPicks } from '@/features/teaching/booking/course-change/change-body';
 import { ChangePicker } from '@/features/teaching/booking/course-change/ChangePicker';
+import { planFrom } from '@/features/teaching/booking/course-change/change-plan';
 import { ChangeReview } from '@/features/teaching/booking/course-change/ChangeReview';
 
 export interface CourseChangeFormProps {
@@ -19,19 +20,18 @@ type Stage = 'pick' | 'review';
 /** Future lessons only; one idempotency key per form (rule 8); the admin may override clashes. */
 export function CourseChangeForm({ view, onDone, onBack }: CourseChangeFormProps) {
   const now = useServerNow();
-  const [prefilled] = useState(() => currentPicks(view.course, now));
-  const [picks, setPicks] = useState(() => prefilled.map((p) => p.at));
+  const [plan, setPlan] = useState(() => planFrom(currentPicks(view.course, now)));
   const [requestId] = useState(() => crypto.randomUUID());
   const [stage, setStage] = useState<Stage>('pick');
   const box = useRef<HTMLDivElement>(null);
   useFocusOnChange(box, stage);
-  const body = stage === 'review' ? changeBody({ course: view.course, picks, prefilled, requestId }) : null;
+  const body = stage === 'review' ? changeBody({ course: view.course, ...plan, requestId }) : null;
   return (
     <div ref={box} tabIndex={-1} role="group" aria-label={t.booking.courseChange.changeDays} className="grid gap-4 outline-none">
       {body ? (
         <ChangeReview body={body} course={view.course} onChangeSlot={() => setStage('pick')} onDone={onDone} />
       ) : (
-        <ChangePicker view={view} picks={picks} onPicks={setPicks} onNext={() => setStage('review')} onBack={onBack} />
+        <ChangePicker view={view} plan={plan} onPlan={setPlan} onNext={() => setStage('review')} onBack={onBack} />
       )}
     </div>
   );

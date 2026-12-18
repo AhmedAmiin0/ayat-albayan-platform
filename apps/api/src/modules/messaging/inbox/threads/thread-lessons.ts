@@ -24,17 +24,19 @@ interface LessonAt {
   auto: boolean;
 }
 
+const onPlatform = (row: LessonRow, auto: boolean): boolean =>
+  usesPlatform(meetingModeOf(row.teacher?.meeting_mode), auto);
+
 /**
  * A lesson held in our classroom gives a hand-picked `_meet` template no Meet code: it reads as a
- * lesson with no stored link (lessonButtonSlug), as its reminders carry only the classroom link.
+ * lesson with no stored link (lessonButtonSlug), as its reminders carry only the classroom link,
+ * and is marked `platform`, so the composer asks for no code (the send refuses one).
  */
-const offeredLink = (row: LessonRow, auto: boolean): string | null =>
-  usesPlatform(meetingModeOf(row.teacher?.meeting_mode), auto) ? null : row.meeting_link;
-
 const toLesson = (row: LessonRow, at: LessonAt): ThreadLesson => ({
   id: row.id,
   starts_at: row.starts_at,
-  meeting_link: offeredLink(row, at.auto),
+  meeting_link: onPlatform(row, at.auto) ? null : row.meeting_link,
+  ...(onPlatform(row, at.auto) && { platform: true }),
   student_names: row.lesson_students.flatMap((ls) => (ls.student ? [ls.student.name] : [])),
   tz: at.tz,
   status: row.status,

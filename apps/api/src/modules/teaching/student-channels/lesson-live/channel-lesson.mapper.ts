@@ -1,5 +1,6 @@
 import { lessonWindow, nextWindowLesson } from '@ab/schedule';
 import type { LessonWindowView, RunningLesson, TeacherRunningLesson } from '@ab/shared';
+import { roomOf, type RoomLesson } from '@/modules/teaching/classroom';
 import type {
   RoomLessonRow,
   RoomPersonRow,
@@ -27,17 +28,33 @@ const teacherArrival = (people: readonly RoomPersonRow[]): string | null =>
   people.flatMap((p) => (p.role === 'teacher' && p.entered_at ? [p.entered_at] : [])).toSorted()[0] ??
   null;
 
+const inTime = (lesson: RoomLessonRow, now: Date): boolean =>
+  now.getTime() <= Date.parse(lesson.ends_at);
+
 /** Not ended for everyone, and within its time or with someone still inside. */
 const stillOn = (lesson: RoomLessonRow, now: Date): boolean =>
-  lesson.room_ended_at === null &&
-  (now.getTime() <= Date.parse(lesson.ends_at) || lesson.people.some(isInside));
+  lesson.room_ended_at === null && (inTime(lesson, now) || lesson.people.some(isInside));
+
+/**
+ * Past ends_at only someone the classroom lets back may join (docs/72 Part 7 item 3). Anyone else
+ * gets no running lesson at all, never a new field: installed clients reject unknown keys.
+ */
+const joinable = (lesson: RoomLessonRow, at: RunningAt): boolean =>
+  inTime(lesson, at.now) || at.back(lesson, at.now);
+
+const shown = (lesson: RoomLessonRow, at: RunningAt): boolean =>
+  stillOn(lesson, at.now) && joinable(lesson, at);
 
 export function runningOf(lesson: RoomLessonRow, at: RunningAt): RunningLesson | null {
   const started = teacherArrival(lesson.people);
-  if (started === null || !stillOn(lesson, at.now)) return null;
+  if (started === null || !shown(lesson, at)) return null;
   const inside = lesson.people.some((p) => isInside(p) && at.mine(p));
   return { lesson_id: lesson.id, started_at: started, ends_at: lesson.ends_at, inside };
 }
+
+/** The room as the classroom's rejoin rule reads it: everyone who reached it, inside or gone. */
+export const keptRoomOf = (lesson: RoomLessonRow): RoomLesson =>
+  roomOf(lesson, lesson.people.filter((p) => p.entered_at !== null));
 
 export const firstRunning = (
   lessons: readonly RoomLessonRow[],

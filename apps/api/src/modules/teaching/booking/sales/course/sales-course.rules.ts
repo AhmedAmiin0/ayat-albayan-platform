@@ -38,7 +38,6 @@ function subscriptionProblem(req: CourseFacts['req'], sub: CourseSubscription): 
   // The package is the subscription's whatever the client sent (review M4): only the length must
   // match.
   if (req.durationMin !== sub.duration) return problem(HttpStatus.BAD_REQUEST, 'course_mismatch');
-  if (req.startsOn < sub.starts_on) return problem(HttpStatus.BAD_REQUEST, 'starts_before_subscription');
   const perWeek = courseDaysPerWeek(sub);
   if (perWeek === null) return problem(HttpStatus.CONFLICT, 'custom_count_admin');
   if (!courseDaysFit(perWeek, req.byday.length))
@@ -56,9 +55,9 @@ export function courseOverlaps(rules: readonly CourseRule[], span: { from: strin
 /**
  * Why the assistant may not book this course (null = she may), in this order: 409
  * subscription_required (no unpaid / active subscription), 400 course_mismatch (another duration),
- * 400 starts_before_subscription, 409 custom_count_admin (a lesson count with no whole days a
- * week), 400 days_count_mismatch (not one up to the plan's days a week; fewer days run the same
- * lessons over more weeks), 409 course_exists (the subscription already has its course, or a
+ * 409 custom_count_admin (a lesson count with no whole days a week), 400 days_count_mismatch
+ * (not one up to the plan's days a week; fewer days run the same lessons over more weeks), 409
+ * course_exists (the subscription already has its course, or a
  * course of the student overlaps it; one starting after the current one's last day is fine), 400
  * no_occurrences (a picked day has no lesson).
  */

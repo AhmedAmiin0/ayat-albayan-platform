@@ -11,6 +11,7 @@ export {
 export { ClassroomModule } from './classroom.module';
 export { ClassroomSettings, type ClassroomSettingsValues } from './classroom.settings';
 export { StudentLinkService } from './student-link/student-link.service';
+export { familyWho } from './student-link/student-link.seat';
 export type { FamilyJoinRole } from './student-link/student-link.types';
 export { InternalMeetingJoinService } from './internal-meetings';
 export {
@@ -34,3 +35,12 @@ export {
   RecordingRepo,
   type RecordingRow,
 } from './recordings/recording.repo';
+export { studentBack } from './join/join-gate';
+export {
+  linkStudentOf,
+  roomOf,
+  studentMayRejoin,
+  teacherMayRejoin,
+} from './max-duration/kept-rooms';
+export type { RoomLesson, RoomPerson } from './max-duration/kept-rooms.types';
+export { readRoomLessons } from './max-duration/max-duration.repo';

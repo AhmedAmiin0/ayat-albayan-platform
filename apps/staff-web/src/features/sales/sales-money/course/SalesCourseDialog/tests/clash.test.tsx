@@ -40,7 +40,7 @@ async function pickBothDays(): Promise<void> {
   const abrar = await screen.findByRole('radio', { name: new RegExp(ABRAR.display_name_ar) });
   await waitFor(() => expect(abrar).toHaveProperty('checked', true));
   await pickSlot();
-  pickWednesday();
+  await pickWednesday();
 }
 
 /** She never books over a clash: no reason field and no override button. */

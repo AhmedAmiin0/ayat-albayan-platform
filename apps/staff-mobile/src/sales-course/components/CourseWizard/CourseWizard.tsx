@@ -1,6 +1,7 @@
 import { useServerNow } from '@ab/client-core';
 import {
   continueFits,
+  courseLessonCount,
   courseOpensOn,
   prefillDays,
   type BookedCourse,
@@ -10,7 +11,7 @@ import {
 import { wallParts } from '@ab/schedule';
 import { useState } from 'react';
 import { ScrollView } from 'react-native';
-import { bookFailure, dayStartUtc, LessonTimesStep } from '@/booking';
+import { bookFailure, CourseDaysStep } from '@/booking';
 import { t, BackButton, ScreenHeader } from '@ab/mobile-kit';
 import { useClockCycle, useViewerTz } from '@/core/lib/clock';
 import { requestId as newRequestId } from '@/core/lib/http/request-id';
@@ -52,7 +53,6 @@ export function CourseWizard({ view, onLeave, transfer, change }: CourseWizardPr
   const body = courseRequest({ view, teacherId: teacher.id, picks, requestId, prefilled });
   const sub = view.subscription;
   const opensOn = courseOpensOn(view, now);
-  const from = opensOn ? { from: dayStartUtc(opensOn, view.student.tz).toISOString() } : {};
   const go = (next: CourseStep) => {
     book.reset();
     setStep(next);
@@ -94,14 +94,18 @@ export function CourseWizard({ view, onLeave, transfer, change }: CourseWizardPr
     }
     if (step === 'slot') {
       return (
-        <LessonTimesStep
+        <CourseDaysStep
           teacherId={teacher.id}
           tz={view.student.tz}
           durationMin={sub?.duration ?? 45}
           opens={opensOn ?? wallParts(now, view.student.tz).date}
-          {...from}
           most={view.perWeek}
-          multi={{ picks, onChange: setPicks, onNext: () => go('confirm') }}
+          lessonsTotal={sub ? courseLessonCount(sub) : 1}
+          blockBusy
+          usual={previous?.days[0]?.startTimeLocal ?? null}
+          picks={picks}
+          onChange={setPicks}
+          onNext={() => go('confirm')}
         />
       );
     }

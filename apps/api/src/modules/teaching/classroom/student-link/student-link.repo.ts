@@ -1,3 +1,4 @@
+import type { LessonStatus } from '@ab/catalog';
 import type { Tables } from '@ab/db';
 import { joinWindowConfig, OPEN_LESSON_STATUSES, type JoinWindowConfig } from '@ab/schedule';
 import { Inject, Injectable } from '@nestjs/common';
@@ -50,8 +51,15 @@ export class StudentLinkRepo {
     return data;
   }
 
-  /** The student's open lessons whose room has not closed yet (ended at most closesAfterMin ago), by start. */
-  async lessonsAhead(studentId: string, now: Date): Promise<StudentLesson[]> {
+  /**
+   * The student's lessons in these statuses (open ones by default) whose room has not closed yet
+   * (ended at most closesAfterMin ago), by start.
+   */
+  async lessonsAhead(
+    studentId: string,
+    now: Date,
+    statuses: readonly LessonStatus[] = OPEN_LESSON_STATUSES,
+  ): Promise<StudentLesson[]> {
     const { closesAfterMin } = await this.joinWindow();
     const since = new Date(now.getTime() - closesAfterMin * 60_000).toISOString();
     const data = rows(await this.db
@@ -60,7 +68,7 @@ export class StudentLinkRepo {
         'id, starts_at, ends_at, room_opened_at, room_ended_at, teacher:teachers(display_name_ar), lesson_students!inner(student_id)',
       )
       .eq('lesson_students.student_id', studentId)
-      .in('status', [...OPEN_LESSON_STATUSES])
+      .in('status', [...statuses])
       .gte('ends_at', since)
       .order('starts_at')
       .limit(AHEAD)

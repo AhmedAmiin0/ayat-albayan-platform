@@ -9,6 +9,8 @@ import { verifyTeacherJoin, verifyTeacherMeet } from './join-token';
 import { LessonLinksRepo } from './lesson-links.repo';
 import { LessonLinksSettings } from './lesson-links.settings';
 
+type Read = Parameters<typeof joinTarget>;
+
 /**
  * GET /join/:token and GET /meet/:token: the signed token's lesson, still its teacher's, read now;
  * the answer is that lesson's own room (joinTarget), its stored link (meetTarget), or null (the
@@ -43,10 +45,19 @@ export class TeacherJoin {
     return read && own ? teacherTarget(...read) : null;
   }
 
+  /**
+   * GET /meet/:token: the token's lesson judged in /join's context, so a platform lesson opens our
+   * classroom, never its stored Meet link (meetTarget).
+   */
+  async meet(token: string, now: Date): Promise<string | null> {
+    const read = await this.read(token, now, verifyTeacherMeet);
+    return read ? meetTarget(...read) : null;
+  }
+
   /** The token's lesson and the context it is judged in; null for a bad or expired token. */
-  private async read(token: string, now: Date): Promise<Parameters<typeof joinTarget> | null> {
+  private async read(token: string, now: Date, verify = verifyTeacherJoin): Promise<Read | null> {
     const { secret } = this.config;
-    const payload = secret ? verifyTeacherJoin(secret, token, now) : null;
+    const payload = secret ? verify(secret, token, now) : null;
     if (!payload) return null;
     const [lesson, { meeting_link_auto: auto }] = await Promise.all([
       this.repo.joinLesson(payload.lessonId),
@@ -54,13 +65,5 @@ export class TeacherJoin {
     ]);
     const origin = firstOrigin(loadEnv().WEB_ORIGIN);
     return [lesson, { teacherId: payload.teacherId, auto, origin, now }];
-  }
-
-  async meet(token: string, now: Date): Promise<string | null> {
-    const { secret } = this.config;
-    const payload = secret ? verifyTeacherMeet(secret, token, now) : null;
-    if (!payload) return null;
-    const lesson = await this.repo.joinLesson(payload.lessonId);
-    return meetTarget(lesson, { teacherId: payload.teacherId, now });
   }
 }

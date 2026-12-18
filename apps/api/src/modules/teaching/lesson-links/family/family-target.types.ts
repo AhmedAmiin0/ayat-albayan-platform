@@ -19,6 +19,8 @@ export interface FamilyTargetContext {
   inApp: boolean;
   /** LiveKit configured: without it our classroom cannot open. */
   classroom: boolean;
+  /** After the end, the teacher still keeps our classroom: the family may join again (docs/72). */
+  back: boolean;
   now: Date;
 }
 

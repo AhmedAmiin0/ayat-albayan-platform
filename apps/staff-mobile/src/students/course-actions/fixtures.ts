@@ -1,6 +1,7 @@
 import type { CourseStopPreview, CourseStopResult, ProfileCourseView } from '@ab/shared';
-import { MON_19, maryam, noAvailability, slot, SUN_17, THU_18 } from '@/booking/testing/fixtures';
+import { maryam, noAvailability } from '@/booking/testing/fixtures';
 import { ApiError } from '@ab/mobile-kit';
+import { aWeeklyRead } from '@ab/shared/testing';
 import { runningCourse } from '@/sales-course/change/change-test-setup';
 
 // The student profile's course actions as the API answers them (tests only).
@@ -43,19 +44,13 @@ const moveView = (): ProfileCourseView => ({
   nextLesson: null,
 });
 
-/** GET answers: the stop preview, the course to change, the teachers and their free slots. */
+/** GET answers: the stop preview, the course to change, the teachers and their weekly times. */
 export function serve(preview: CourseStopPreview = stopPreview()) {
   return async (path: string): Promise<unknown> => {
     if (path.startsWith(`${BASE}/course-stop`)) return preview;
     if (path.startsWith(`${BASE}/course-teacher/teachers`)) return [maryam, noAvailability];
     if (/\/course-(times|teacher)\/change/.test(path)) return moveView();
-    if (path.includes('/booking/slots')) {
-      return {
-        teacher_tz: 'Africa/Cairo',
-        step_min: 45,
-        slots: [SUN_17, THU_18, MON_19].map((s) => slot(s)),
-      };
-    }
+    if (path.includes('/booking/weekly-slots')) return aWeeklyRead().build();
     throw new ApiError(404);
   };
 }

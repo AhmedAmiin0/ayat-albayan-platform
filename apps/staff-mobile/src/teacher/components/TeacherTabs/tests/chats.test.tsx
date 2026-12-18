@@ -39,7 +39,7 @@ test('app mode (the default): the bar is today, schedule, student chat, students
   await renderWithQuery(<TeacherTabs />, teacherPagesClient(true));
   await screen.findByText('teacher-tabs');
   expect(bar()).toEqual(['today', 'schedule', 'messages', 'students', 'more']);
-  expect(tab('messages')?.title).toBe(t.teacherNav.messages);
+  expect(tab('messages')?.title).toBe(t.teacherNav.messagesTab);
   expect(tab('students')?.title).toBe(t.teacherNav.students);
 });
 
@@ -47,6 +47,13 @@ test('app mode closes the WhatsApp chats even with every old switch on', async (
   await renderWithQuery(<TeacherTabs />, teacherPagesClient(true));
   await screen.findByText('teacher-tabs');
   expect(tab('chats')?.hidden).toBe(true);
+});
+
+test('every bar label is one word, so it fits its fifth of the bar', async () => {
+  await renderWithQuery(<TeacherTabs />, teacherPagesClient(true));
+  await screen.findByText('teacher-tabs');
+  const titles = bar().map((name) => tab(name)?.title ?? '');
+  expect(titles.filter((title) => title.includes(' '))).toEqual([]);
 });
 
 test('whatsapp mode: the student chat tab leaves and the WhatsApp chats open', async () => {

@@ -29,7 +29,7 @@ export interface AlertLesson {
   ends_at?: string | null;
   /** The lesson's own link: a Meet one fills the v2 join button with its code. */
   meeting_link?: string | null;
-  /** Held in our classroom (teacherNamed): it goes as v3 or not at all, never v2. */
+  /** Held in our classroom (teacherNamed): v3, else teacher_new_student without v2's Meet code. */
   platform?: boolean;
   teacher: AlertTeacher | null;
 }
@@ -100,14 +100,14 @@ function v4Template({ teacher, lesson, input }: AlertParts): OutboundTemplate | 
 }
 
 /**
- * teacher_new_student with the CRM's teacher_lesson_v2 values beside Meta's. None on a platform
- * lesson: v2's join button is meet.google.com/{{1}} (docs/19), which cannot open our classroom.
+ * teacher_new_student, with the CRM's v2 values only off the platform: v2's join button is
+ * meet.google.com/{{1}} (docs/19), which cannot open our classroom (no link beats no alert).
  */
-function olderTemplate({ teacher, lesson, input, names }: AlertParts): OutboundTemplate | null {
-  if (lesson.platform) return null;
+function olderTemplate({ teacher, lesson, input, names }: AlertParts): OutboundTemplate {
   const startsAt = new Date(lesson.starts_at);
   const meta = teacherNewStudentMessage({ names, startsAt, tz: teacher.tz, kind: input.kind });
-  const crm = teacherLessonCrm({ teacher, lesson, students: input.students });
+  const { students } = input;
+  const crm = lesson.platform ? null : teacherLessonCrm({ teacher, lesson, students });
   return crm ? { ...meta, params: { ...meta.params, crm } } : meta;
 }
 

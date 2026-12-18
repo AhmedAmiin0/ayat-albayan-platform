@@ -16,11 +16,13 @@ export interface FilterPill<V extends string> {
   disabled?: boolean;
 }
 
+/** A filter tab, a radio that sets one value, or a checkbox of a group that picks several. */
+export type PillRole = 'tab' | 'radio' | 'checkbox';
+
 export interface PillButtonProps<V extends string> {
   item: FilterPill<V>;
   selected: boolean;
-  /** A radio (sets a value) instead of a tab. */
-  radio: boolean;
+  role: PillRole;
   /** The tighter pill of a strip made to fit one row (FilterPills `fit`). */
   tight: boolean;
   onPress: (value: V) => void;

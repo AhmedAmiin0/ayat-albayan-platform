@@ -43,8 +43,6 @@ export function assertChange(req: CourseChangeRequest, facts: ChangeFacts, now: 
 
 /** What the change point is checked against (review fix 4, 7). */
 type StartFacts = {
-  /** subscriptions.starts_on. */
-  subStartsOn: string;
   /** Every rule of the course (any status). */
   rules: readonly {
     status: string;
@@ -70,14 +68,12 @@ const booksDaysBefore = (later: readonly StartRule[], teacherId: string | undefi
   later.length > 0 && later.every((r) => r.teacher_id === teacherId);
 
 /**
- * 400 starts_before_subscription (before the subscription starts), 400 no_change (the same
- * weekdays and times as the rules running at the change point, for a client that did not stop it;
- * a new teacher is a change on the same days, and so are the same days before the course's own
- * later rules: booksDaysBefore). A course may start on any day from today on, also before its
- * first booked day.
+ * 400 no_change (the same weekdays and times as the rules running at the change point, for a
+ * client that did not stop it; a new teacher is a change on the same days, and so are the same
+ * days before the course's own later rules: booksDaysBefore). A course may start on any day from
+ * today on, also before its first booked day or its subscription's start (StartBack.back).
  */
 export function assertStart(req: CourseChangeRequest, facts: StartFacts): void {
-  if (req.startsOn < facts.subStartsOn) throw httpError(HttpStatus.BAD_REQUEST, 'starts_before_subscription');
   const reaching = facts.rules.filter(
     (r) => r.status === 'active' && (r.ends_on === null || r.ends_on >= req.startsOn),
   );

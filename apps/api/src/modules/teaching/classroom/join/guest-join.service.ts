@@ -8,18 +8,34 @@ import { HttpException, HttpStatus, Inject, Injectable } from '@nestjs/common';
 import { notFound } from '@/common/http/errors';
 import { parseOrThrow } from '@/common/http/http';
 import { ClassroomRepo, type JoinLinkRow } from '@/modules/teaching/classroom/classroom.repo';
-import { assertInLessonWindow, assertLessonHeld, assertNotEnded, assertWindowOpen } from './join-gate';
+import {
+  assertLessonHeld,
+  assertNotEnded,
+  assertStudentWindow,
+  assertWindowOpen,
+} from './join-gate';
 import { PublicJoinLimit } from './join-limit';
 import { JoinLinkResolver, tokenKind } from '@/modules/teaching/classroom/family-link/join-link.resolver';
+import { linkStudentOf } from '@/modules/teaching/classroom/max-duration/kept-rooms';
+import type { RoomPerson } from '@/modules/teaching/classroom/max-duration/kept-rooms.types';
 import { RoomAdmission } from './room-admission';
 
 /** The body by token kind: only the family app's signed link may leave the name out. */
 const BODY = { random: guestJoinSchema, family: familyGuestJoinSchema, none: guestJoinSchema } as const;
 
-/** A link of a student is the student's side: held to the lesson window (docs/72 Part 7 item 3). */
-const noLessonCheck = (): void => undefined;
+/**
+ * A link of a student, its own or one staff sent for them, is the student's side: held to the
+ * lesson window (docs/72 Part 7 item 3), or after the end back while the teacher is inside.
+ */
+const noLessonCheck: typeof assertStudentWindow = () => Promise.resolve();
 const lessonCheckOf = (link: JoinLinkRow) =>
-  link.student_id === null ? noLessonCheck : assertInLessonWindow;
+  linkStudentOf(link) === null ? noLessonCheck : assertStudentWindow;
+
+/** Who the link is: itself, and the student it is for. */
+const personOf = (link: JoinLinkRow): RoomPerson => ({
+  join_link_id: link.id,
+  student_id: linkStudentOf(link),
+});
 
 const MS = 1000;
 const ONE_DAY_S = 86_400;
@@ -55,8 +71,9 @@ export class GuestJoinService {
     if (!lesson) throw notFound('link_invalid');
     assertLessonHeld(lesson);
     assertNotEnded(lesson);
-    lessonCheckOf(link)(lesson, now);
     const win = await this.queries.joinWindow();
+    const who = personOf(link);
+    await lessonCheckOf(link)({ lesson, now, win, rooms: this.admission, who });
     assertWindowOpen(lesson, now, win);
     const closesS = Math.floor(Date.parse(joinWindow(lesson, now, win).closes_at) / MS) - Math.floor(now.getTime() / MS);
     const ttlSeconds = Math.min(closesS, ONE_DAY_S);

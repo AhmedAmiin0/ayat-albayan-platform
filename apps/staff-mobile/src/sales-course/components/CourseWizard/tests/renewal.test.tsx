@@ -1,6 +1,7 @@
 import { counted } from '@ab/core';
 import { pickUpToProgress } from '@ab/schedule';
 import { screen, waitFor } from '@testing-library/react-native';
+import { dropDay } from '@/booking/testing/course-days';
 import { noAvailability } from '@/booking/testing/fixtures';
 import { dayLine } from '@/booking/shared/picks';
 import { t } from '@ab/mobile-kit';
@@ -86,14 +87,14 @@ test('a plan of fewer days a week: said so, no «تابِع»; «عدّل الأ
     screen.queryByRole('button', { name: t.booking.courseChange.continueSameDays }),
   ).toBeNull();
   await pressEnabled(t.booking.courseChange.adjustDays);
-  await screen.findByTestId('lesson-date-0');
-  expect(screen.getByText(dayLine('2026-10-11T14:00:00.000Z', TZ, R24))).toBeTruthy();
-  expect(screen.getByText(dayLine('2026-10-15T15:00:00.000Z', TZ, R24))).toBeTruthy();
+  await screen.findByText(t.courseDays.title);
+  expect(screen.getAllByText(dayLine('2026-10-11T14:00:00.000Z', TZ, R24))).not.toHaveLength(0);
+  expect(screen.getAllByText(dayLine('2026-10-15T15:00:00.000Z', TZ, R24))).not.toHaveLength(0);
   expect(screen.getByText(pickUpToProgress(t.booking, 2, 1) ?? '')).toBeTruthy();
   expect(isDisabled(t.booking.next)).toBe(true);
   expect(sent('/sales/booking/check')).toHaveLength(0);
-  await pressEnabled(t.lessonTimes.removeRow.replace('{n}', '2'));
-  expect(isDisabled(t.booking.next)).toBe(false);
+  await dropDay(4);
+  await waitFor(() => expect(isDisabled(t.booking.next)).toBe(false));
 });
 
 test.each([

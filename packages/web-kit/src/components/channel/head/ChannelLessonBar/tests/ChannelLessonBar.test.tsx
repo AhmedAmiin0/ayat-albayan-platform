@@ -76,21 +76,29 @@ describe('the chat lesson bar on the web', () => {
     expect(screen.queryByRole('region', { name: t.lessonLive.running })).toBeNull();
   });
 
-  it('past ends_at outside the room: no banner and no join, the call button says no lesson', async () => {
+  it('past ends_at, still listed: time is up and the join stays (the server decides)', async () => {
     answer({ ...RUNNING, server_now: LATE }, { ...WINDOW, server_now: LATE });
-    draw();
-    expect(await screen.findByText(t.lessonLive.call.noLesson)).toBeTruthy();
-    expect(screen.queryByRole('region', { name: t.lessonLive.running })).toBeNull();
-    expect(screen.queryByRole('button', { name: t.lessonLive.join })).toBeNull();
+    const onJoin = draw();
+    const banner = await screen.findByRole('region', { name: t.lessonLive.running });
+    expect(banner.textContent).toContain(t.lessonLive.timeUp);
+    fireEvent.click(screen.getByRole('button', { name: t.lessonLive.join }));
+    expect(onJoin).toHaveBeenCalledWith(LESSON);
   });
 
-  it('past ends_at inside the room: the banner says time is up, with no button', async () => {
+  it('past ends_at inside the room: time is up, and the way back stays', async () => {
     const inside = { running: { ...RUNNING.running, inside: true }, server_now: LATE };
     answer(inside, { ...WINDOW, server_now: LATE });
     draw();
     const banner = await screen.findByRole('region', { name: t.lessonLive.running });
     expect(banner.textContent).toContain(t.lessonLive.timeUp);
-    expect(screen.queryByRole('button', { name: t.lessonLive.back })).toBeNull();
+    expect(screen.getByRole('button', { name: t.lessonLive.back })).toBeTruthy();
+  });
+
+  it('past ends_at with no live room listed: the call button says no lesson', async () => {
+    answer({ running: null, server_now: LATE }, { ...WINDOW, server_now: LATE });
+    draw();
+    expect(await screen.findByText(t.lessonLive.call.noLesson)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: t.lessonLive.join })).toBeNull();
   });
 
   it('a refused join reads under the bar', async () => {

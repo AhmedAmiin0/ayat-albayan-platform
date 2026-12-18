@@ -2,14 +2,11 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import { channelApp, OTHER, ST } from '@/modules/teaching/student-channels/channel.fakes';
 
 const L1 = '61000000-0000-4000-8000-000000000001';
-const LESSON = {
-  id: L1,
-  starts_at: '2026-12-18T10:00:00+00:00',
-  ends_at: '2026-12-18T10:30:00+00:00',
-};
-const TEACHER_IN = { role: 'teacher', user_id: 'p-t1', entered_at: '2026-12-18T10:01:00+00:00', left_at: null, link: null };
-const STUDENT_IN = { role: 'guest', user_id: null, entered_at: '2026-12-18T10:02:00+00:00', left_at: null, link: { student_id: ST } };
-const ROOM = { ...LESSON, room_ended_at: null, people: [TEACHER_IN, STUDENT_IN], students: [ST] };
+const LESSON = { id: L1, starts_at: '2026-12-18T10:00:00+00:00', ends_at: '2026-12-18T10:30:00+00:00' };
+const TEACHER_IN = { role: 'teacher', user_id: 'p-t1', join_link_id: null, entered_at: '2026-12-18T10:01:00+00:00', left_at: null, link: null };
+const LINK = { student_id: ST, sent_for_student_id: null };
+const STUDENT_IN = { role: 'guest', user_id: null, join_link_id: 'jl-1', entered_at: '2026-12-18T10:02:00+00:00', left_at: null, link: LINK };
+const ROOM = { ...LESSON, status: 'scheduled' as const, room_ended_at: null, people: [TEACHER_IN, STUDENT_IN], students: [ST] };
 const NOW = new Date('2026-12-18T09:50:00Z');
 
 let h: Awaited<ReturnType<typeof channelApp>>;
@@ -106,5 +103,46 @@ describe('GET /teachers/me/running-lessons', () => {
     h.teachers.idByProfile.mockResolvedValueOnce(null);
     expect((await h.call('GET', '/teachers/me/running-lessons', 'teacher')).json().code).toBe('teacher_not_linked');
     expect((await h.call('GET', '/teachers/me/running-lessons', 'guardian')).statusCode).toBe(403);
+  });
+});
+
+describe('past the end, the running lesson only for someone let back (docs/72 Part 7 item 3)', () => {
+  const LEFT = '2026-12-18T10:35:00+00:00';
+  const SUB = { ...TEACHER_IN, user_id: 'p-sub' };
+  const SENT = { student_id: null, sent_for_student_id: ST };
+  const teacherRead = async () => (await h.call('GET', `/teachers/me/channels/${ST}/running-lesson`, 'teacher')).json().running;
+  const familyRead = async () => (await h.call('GET', `/portal/students/${ST}/channel/running-lesson`, 'guardian')).json().running;
+  beforeEach(() => vi.setSystemTime(new Date('2026-12-18T10:40:00Z')));
+
+  it('the teacher who dropped: the way back while the student is inside', async () => {
+    const dropped = { ...ROOM, people: [{ ...TEACHER_IN, left_at: LEFT }, STUDENT_IN] };
+    h.lessons.liveOfStudent.mockResolvedValue([dropped]);
+    expect(await teacherRead()).toEqual({
+      lesson_id: L1, started_at: TEACHER_IN.entered_at, ends_at: LESSON.ends_at, inside: false,
+    });
+  });
+
+  it('a teacher login that never reached the room: omitted, from the chat list too', async () => {
+    h.lessons.liveOfStudent.mockResolvedValue([{ ...ROOM, people: [SUB, STUDENT_IN] }]);
+    expect(await teacherRead()).toBeNull();
+    h.lessons.liveOfTeacher.mockResolvedValue([{ ...ROOM, people: [SUB, STUDENT_IN] }]);
+    const list = await h.call('GET', '/teachers/me/running-lessons', 'teacher');
+    expect(list.json().items).toEqual([]);
+  });
+
+  it('the family: omitted when nobody of it came, shown by a sent link or its own login', async () => {
+    h.lessons.liveOfStudent.mockResolvedValue([{ ...ROOM, people: [TEACHER_IN] }]);
+    expect(await familyRead()).toBeNull();
+    const gone = { ...STUDENT_IN, left_at: LEFT, link: SENT };
+    h.lessons.liveOfStudent.mockResolvedValue([{ ...ROOM, people: [TEACHER_IN, gone] }]);
+    expect(await familyRead()).toMatchObject({ lesson_id: L1, inside: false });
+    const mine = { ...TEACHER_IN, role: 'guardian', user_id: 'p-g', left_at: LEFT };
+    h.lessons.liveOfStudent.mockResolvedValue([{ ...ROOM, people: [TEACHER_IN, mine] }]);
+    expect(await familyRead()).toMatchObject({ lesson_id: L1 });
+  });
+
+  it('nobody of the other side inside: omitted for the one still in, whose join is refused', async () => {
+    h.lessons.liveOfStudent.mockResolvedValue([{ ...ROOM, people: [TEACHER_IN] }]);
+    expect(await teacherRead()).toBeNull();
   });
 });

@@ -73,11 +73,8 @@ test('a subscription that starts ahead: its first day in the header and the slot
     await screen.findByText(t.booking.subscriptionStarts.replace('{date}', localDay('2099-01-04'))),
   ).toBeTruthy();
   await fireEvent.press(await screen.findByText(maryam.display_name_ar));
-  await screen.findByTestId('lesson-date-0');
-  // Midnight of 4 Jan 2099 in Riyadh (+03).
-  expect(reads('/sales/booking/slots')[0]).toContain(
-    `from=${encodeURIComponent('2099-01-03T21:00:00.000Z')}`,
-  );
+  await screen.findByText(t.courseDays.title);
+  await waitFor(() => expect(reads('/sales/booking/weekly-slots')[0]).toContain('from=2099-01-04'));
 });
 
 test('a stale cached bookable view does not latch: the fresh course_exists shows the blocked line', async () => {

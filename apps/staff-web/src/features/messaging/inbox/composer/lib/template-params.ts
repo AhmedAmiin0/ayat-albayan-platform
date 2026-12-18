@@ -6,6 +6,7 @@ import {
   lessonParams,
   LESSON_TIME_PARAMS,
   prefillParams as prefillTemplateParams,
+  templateForLesson,
   type BodySlot,
   type TemplatePrefill,
   type TemplateParamsInput,
@@ -78,3 +79,9 @@ export function toParamsInput(tpl: SendShape, values: ParamValues): TemplatePara
   if (urlButton(tpl) && button) out.button = button;
   return out;
 }
+
+/** The picked template for the picked lesson: no meeting button on a classroom lesson. */
+export const forLesson = (
+  tpl: TemplateView | undefined,
+  lesson: ThreadLesson | undefined,
+): TemplateView | undefined => tpl && templateForLesson(tpl, lesson);

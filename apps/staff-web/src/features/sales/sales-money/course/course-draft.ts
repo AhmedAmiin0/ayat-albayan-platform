@@ -37,10 +37,17 @@ export function courseDraft(view: SalesCourseView, now?: string): BookingDraft |
       lessonsTotal: courseLessonCount(sub),
       package: sub.package,
       startsOn: courseOpensOn(view, now) ?? sub.starts_on,
+      ...renewalOf(view),
       ...holdOf(view),
     },
   };
 }
+
+/** A renewal starts after the previous course: its first day is the floor (docs/75 call 1). */
+const renewalOf = (view: SalesCourseView): { earliest?: string } => {
+  const opens = view.previous ? courseOpensOn(view) : null;
+  return opens === null ? {} : { earliest: opens };
+};
 
 /** Hold mode: the course's picks are saved as a draft until the payment. */
 const holdOf = (view: SalesCourseView): { hold?: true } => (view.hold ? { hold: true } : {});

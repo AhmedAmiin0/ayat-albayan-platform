@@ -90,7 +90,7 @@ export class RemindersRepo {
   }
 
   /** lesson_join_link rows for the candidates not queued yet, each token saved first (reminders.room.ts). */
-  roomLinks(candidates: readonly RoomCandidate[], now: Date): Promise<QueuedMessage[]> {
+  roomLinks(candidates: readonly RoomCandidate[], now: Date): ReturnType<typeof roomLinkRows> {
     return roomLinkRows(this.db, candidates, now);
   }
 

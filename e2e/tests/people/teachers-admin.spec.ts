@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 import { dropTeacher, insertTeacher } from '../../support/people/admin-extra';
 import { ar, expect, test } from '../../support/core/fixtures';
 import { addDays, nextWeekSaturday, seedFamily, withSql } from '../../support/core/schedule';
-import { fillLessonRow } from '../../support/teaching/lesson-rows';
+import { pickLessonDay } from '../../support/teaching/lesson-days';
 
 // R-TCH-01/02: create a teacher, rates, the admin availability grid, time off, and time off
 // blocking the booking wizard's slots. Not asserted: a students count (TeacherFacts has none).
@@ -99,12 +99,13 @@ test.describe('teachers admin (R-TCH-01/02)', () => {
 
       await pickTeacherInWizard(page, family.studentIds[0] ?? '');
       const step = page.getByRole('region', { name: ar.booking.steps.slot });
-      // Next Sunday is all time off: 16:00 shows the clash; the Sunday after is free.
-      await fillLessonRow(step, 1, { weekday: 0, time: '16:00' });
-      await expect(step.getByText(ar.booking.conflictTitle)).toBeVisible();
-      await expect(step.getByText(ar.lessonTimes.free)).toHaveCount(0);
-      await fillLessonRow(step, 1, { weekday: 0, time: '16:00', weeksLater: 1 });
-      await expect(step.getByText(ar.lessonTimes.free)).toBeVisible();
+      // Next Sunday is all time off: from next week 16:00 is busy in one week; a course that
+      // starts a week later never meets it, so 16:00 is free every week.
+      await pickLessonDay(step, { weekday: 0, time: '16:00' });
+      await expect(step.getByText(new RegExp(`^${ar.courseDays.status.busyOn.one}:`))).toBeVisible();
+      await expect(step.getByText(ar.courseDays.status.free)).toHaveCount(0);
+      await pickLessonDay(step, { weekday: 0, time: '16:00', weeksLater: 1 });
+      await expect(step.getByText(ar.courseDays.status.free)).toBeVisible();
     } finally {
       await dropTeacher(teacherId);
     }

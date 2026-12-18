@@ -1,9 +1,4 @@
-import {
-  joinWindow,
-  pickStudentLesson,
-  roomNameOfStudent,
-  studentJoinSchema,
-} from '@ab/schedule';
+import { joinWindow, OCCUPYING_LESSON_STATUSES, pickStudentLesson, roomNameOfStudent, studentJoinSchema } from '@ab/schedule';
 import type { PortalRoomLink } from '@ab/shared';
 import type { JoinWindowConfig, RoomJoinResult, StudentLinkView } from '@ab/schedule';
 import { HttpException, HttpStatus, Inject, Injectable } from '@nestjs/common';
@@ -11,10 +6,9 @@ import { notFound } from '@/common/http/errors';
 import { parseOrThrow } from '@/common/http/http';
 import { FamilyJoinLinks } from '@/modules/teaching/classroom/family-link/family-join.links';
 import {
-  assertInLessonWindow,
   assertNotEnded,
+  assertStudentWindow,
   assertWindowOpen,
-  lessonWindowCheckFor,
   windowCheckFor,
 } from '@/modules/teaching/classroom/join/join-gate';
 import { PublicJoinLimit } from '@/modules/teaching/classroom/join/join-limit';
@@ -27,7 +21,7 @@ import { RoomAdmission } from '@/modules/teaching/classroom/join/room-admission'
 import { toStudentLinkView } from './student-link.mapper';
 import { flagsOf, type LinkStudent, type PortalLessonInput } from './student-link.flags';
 import { StudentLinkRepo, type StudentLesson } from './student-link.repo';
-import { guardianName, guardianPrincipal, isGuardianSeat, seatOf } from './student-link.seat';
+import { familyWho, guardianName, guardianPrincipal, isGuardianSeat, seatOf } from './student-link.seat';
 import type { AdmitExtra, FamilySeat, Seated } from './student-link.types';
 
 const MS = 1000;
@@ -61,7 +55,8 @@ export class StudentLinkService {
     const { student, lesson, win } = await this.resolve(call, now, false);
     if (!lesson) throw notFound('no_lesson');
     assertNotEnded(lesson);
-    assertInLessonWindow(lesson, now);
+    const who = { student_id: student.id };
+    await assertStudentWindow({ lesson, now, win, rooms: this.admission, who });
     assertWindowOpen(lesson, now, win);
     return this.admitTo({ lesson, student, win, now, ...(name && { name }) });
   }
@@ -71,9 +66,9 @@ export class StudentLinkService {
     const key = { ip: `portal:${input.profileId}`, token: input.lessonId, userIsTest: input.userIsTest };
     this.limit.assert(key, now.getTime());
     const { student, lesson, win } = await this.portalLesson(input, now);
-    const flags = flagsOf(input, student);
-    lessonWindowCheckFor(flags)(lesson, now);
-    windowCheckFor(flags)(lesson, now, win);
+    const gate = { lesson, now, win, flags: flagsOf(input, student), who: familyWho(input) };
+    await assertStudentWindow({ ...gate, rooms: this.admission });
+    windowCheckFor(gate.flags)(lesson, now, win);
     return this.admitTo({ lesson, student, win, now, seat: seatOf(input) });
   }
 
@@ -91,13 +86,16 @@ export class StudentLinkService {
     return this.family.issue({ lessonId: lesson.id, studentId: input.studentId, closesAt });
   }
 
-  /** The student and ONE of their lessons whose room has not closed yet. 404 no_lesson, 503. */
+  /**
+   * The student and ONE of their lessons whose room has not closed yet, never cancelled or moved:
+   * auto-held marks it held after the end while its room may still be kept. 404 no_lesson, 503.
+   */
   private async portalLesson(input: PortalLessonInput, now: Date): Promise<PortalLesson> {
     this.admission.livekit();
     const [student, win, ahead] = await Promise.all([
       this.queries.student(input.studentId),
       this.queries.joinWindow(),
-      this.queries.lessonsAhead(input.studentId, now),
+      this.queries.lessonsAhead(input.studentId, now, OCCUPYING_LESSON_STATUSES),
     ]);
     const lesson = ahead.find((l) => l.id === input.lessonId);
     if (!student || !lesson) throw notFound('no_lesson');

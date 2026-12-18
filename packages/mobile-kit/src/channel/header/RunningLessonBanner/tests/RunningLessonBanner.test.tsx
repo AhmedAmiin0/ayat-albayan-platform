@@ -45,11 +45,11 @@ test('minutes take the Arabic count forms: 3 to 10 read in the few form', async 
   expect(line.props.accessibilityLabel).toContain(w.elapsed.few.replace('{n}', '5'));
 });
 
-test('past ends_at while inside: time is up, and no button', async () => {
+test('past ends_at: time is up and the way in stays (the server decides a join back)', async () => {
   const late = { serverNow: '2026-12-18T14:45:00.001Z', elapsedMs: 0 };
-  await draw({ lesson: { ...LESSON, inside: true }, at: late });
+  await draw({ at: late });
   expect(screen.getByLabelText(new RegExp(w.timeUp))).toBeOnTheScreen();
-  expect(screen.queryByRole('button')).toBeNull();
+  expect(screen.getByText(w.join)).toBeOnTheScreen();
 });
 
 test('at ends_at exactly the way in is still offered', async () => {

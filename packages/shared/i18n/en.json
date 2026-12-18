@@ -565,6 +565,7 @@
     "timeline": "All lessons, reports, messages, and payments",
     "invalidField": "Check the “{field}” field",
     "effectiveLink": "Link that will be sent to the guardian",
+    "classroomLink": "A separate link for each lesson on the academy platform",
     "siblings": "Other students on the same guardian number",
     "mergeIntoThis": "Merge into this student",
     "hamish": "Note",
@@ -3718,7 +3719,8 @@
       "giphy_not_configured": "No GIPHY key in Integrations yet",
       "reopen_live": "A reopen template was already sent for this chat. Wait for the family to reply.",
       "reopen_tries_used": "Today's reopen tries are used up. Try again tomorrow.",
-      "reopen_not_chat_line": "This template does not go from the chat number. Pick another one."
+      "reopen_not_chat_line": "This template does not go from the chat number. Pick another one.",
+      "meet_on_platform_lesson": "This lesson is held in the academy classroom, so no Meet link goes out. Send its link with «Send the lesson link»."
     },
     "line": {
       "replyFrom": "Your reply will be sent via: {line}"
@@ -5380,7 +5382,8 @@
     "chats": "WhatsApp chats",
     "students": "Students",
     "statements": "Monthly statements",
-    "messages": "Family messages"
+    "messages": "Family messages",
+    "messagesTab": "Messages"
   },
   "teacherBoard": {
     "tab": "My students",
@@ -10957,5 +10960,43 @@
     "lessonStarted": "The lesson started",
     "lessonEnded": "The lesson ended · {minutes} min",
     "meetingInvite": "Meeting invitation"
+  },
+  "courseDays": {
+    "title": "Lesson days and times",
+    "startDate": "First lesson date",
+    "startHint": "From {date} on",
+    "mostReached": {
+      "one": "The package has 1 day a week; remove a day to pick another",
+      "two": "The package has 2 days a week; remove a day to pick another",
+      "few": "The package has {n} days a week; remove a day to pick another",
+      "other": "The package has {n} days a week; remove a day to pick another"
+    },
+    "timeFor": "Time on {day}",
+    "partOfDay": {
+      "morning": "Morning",
+      "afternoon": "Afternoon",
+      "evening": "Evening",
+      "night": "Night"
+    },
+    "status": {
+      "free": "Free every week",
+      "picked": "Picked",
+      "busyOn": {
+        "one": "Busy in 1 week",
+        "two": "Busy in 2 weeks",
+        "few": "Busy in {n} weeks",
+        "other": "Busy in {n} weeks"
+      },
+      "blocked": "Busy in some weeks; pick another time"
+    },
+    "preview": {
+      "count": {
+        "one": "1 lesson on {first}",
+        "two": "2 lessons: first {first}, last {last}",
+        "few": "{n} lessons: first {first}, last {last}",
+        "other": "{n} lessons: first {first}, last {last}"
+      },
+      "clash": "Clashes with another lesson on {date}"
+    }
   }
 }

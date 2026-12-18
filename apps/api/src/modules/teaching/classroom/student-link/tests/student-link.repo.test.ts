@@ -21,3 +21,21 @@ describe('StudentLinkRepo error paths: the answer a failed query gives today', (
     expect(await answerOfRejection(repo(db).student('s1'))).toEqual(FAILED);
   });
 });
+
+describe('StudentLinkRepo.lessonsAhead: the statuses it reads', () => {
+  const NOW = new Date('2026-10-05T17:00:00Z');
+  const statusesOf = (f: ReturnType<typeof fakeDb>): unknown =>
+    f.calls.find((c) => c.method === 'in' && c.args[0] === 'status')?.args[1];
+
+  it('open lessons (scheduled, confirmed) by default', async () => {
+    const f = fakeDb({ lessons: [{ data: [] }] });
+    expect(await repo(f.db).lessonsAhead('s1', NOW)).toEqual([]);
+    expect(statusesOf(f)).toEqual(['scheduled', 'confirmed']);
+  });
+
+  it('the statuses a caller asks for, e.g. a lesson already marked held', async () => {
+    const f = fakeDb({ lessons: [{ data: [] }] });
+    await repo(f.db).lessonsAhead('s1', NOW, ['scheduled', 'completed']);
+    expect(statusesOf(f)).toEqual(['scheduled', 'completed']);
+  });
+});

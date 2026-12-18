@@ -2,7 +2,7 @@ import { ar, expect, test } from '../../support/core/fixtures';
 import { webClock } from '../../support/core/locale';
 import { uploadInvoice } from '../../support/finance/invoice';
 import { lessonsOf, queuedFor, resetAbrar, ruleOf, seedFamily } from '../../support/core/schedule';
-import { fillLessonRow } from '../../support/teaching/lesson-rows';
+import { lessonDayRow, openPart, pickLessonDay, timeChip } from '../../support/teaching/lesson-days';
 import { openMyAvailability } from '../../support/teaching/my-calendar';
 
 // Journey 5 (docs/03 §5): the teacher sets availability → the booking wizard only offers those
@@ -11,7 +11,7 @@ import { openMyAvailability } from '../../support/teaching/my-calendar';
 const WEDNESDAY = ar.enums.weekday['3'];
 
 test.describe('journey 5 — availability drives the wizard (R-SCH-06, R-SCH-08)', () => {
-  test('Wednesday 16:00–18:00 Riyadh → the wizard offers 16:00 and 16:45 on Wednesday only', async ({
+  test('Wednesday 16:00–18:00 Riyadh → the wizard offers 16:00, 16:30 and 17:00 every Wednesday', async ({
     asRole,
   }) => {
     await resetAbrar(); // no availability, no lessons
@@ -37,18 +37,19 @@ test.describe('journey 5 — availability drives the wizard (R-SCH-06, R-SCH-08)
     await expect(admin.getByRole('radio', { name: new RegExp(ar.enums.packageSize['8']) })).toBeChecked();
     await admin.getByRole('button', { name: ar.booking.next }).click();
 
-    // Next week is whole (this week's Wednesday may be gone): 45-minute starts inside 16:00–18:00.
-    // 17:30 would end past 18:00 (outside her availability, with 16:00 and 16:45 offered instead);
-    // 16:00 is free and becomes the first lesson.
+    // From next week (this week's Wednesday may be gone): 45-minute starts every 30 minutes inside
+    // 16:00–18:00. 17:30 would end past 18:00, outside her availability, so it is never offered;
+    // 16:00 is free every week and becomes the first lesson.
     const step = admin.getByRole('region', { name: ar.booking.steps.slot });
-    await fillLessonRow(step, 1, { weekday: 3, time: '17:30' });
-    await expect(step.getByText(/خارج المواعيد المتاحة للمعلم/)).toBeVisible();
-    const nearest = step.getByRole('group', { name: ar.lessonTimes.nearest }).getByRole('button');
-    await expect(nearest).toHaveCount(2);
-    await nearest.first().click();
-    await expect(step.getByText(ar.lessonTimes.free)).toBeVisible();
+    await pickLessonDay(step, { weekday: 3, time: '16:00' });
+    const wednesday = lessonDayRow(step, 3);
+    await expect(timeChip(wednesday, '16:30')).toBeAttached();
+    await openPart(wednesday, '17:00');
+    await expect(timeChip(wednesday, '17:00')).toBeAttached();
+    await expect(timeChip(wednesday, '17:30')).toHaveCount(0);
+    await expect(step.getByText(ar.courseDays.status.free)).toBeVisible();
     const dayAt = ar.booking.dayAt.replace('{day}', WEDNESDAY).replace('{time}', webClock('16:00'));
-    await expect(step.getByRole('region', { name: new RegExp(ar.booking.pickDays) }).getByText(dayAt)).toBeVisible();
+    await expect(wednesday.getByText(dayAt)).toBeVisible();
     await expect(admin.getByRole('button', { name: ar.booking.next })).toBeEnabled();
 
     // One transaction writes rule, lessons, one confirmation and audit (migrations 110-112).

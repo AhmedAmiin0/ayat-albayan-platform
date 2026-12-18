@@ -88,3 +88,18 @@ describe('RecordingQueries', () => {
     expect(eqs).toEqual([['egress_id', 'EG'], ['status', 'recording']]);
   });
 });
+
+describe('ModerationRepo.roomLessons: the lesson and who reached its room', () => {
+  it('reads the lesson and its people in one batched pass each', async () => {
+    const lesson = { id: 'l1', ends_at: 'E', status: 'scheduled', room_ended_at: null };
+    const teacher = { user_id: 'p-t', join_link_id: null, left_at: null, link: null };
+    const { q, trips } = setup({
+      lessons: [{ data: [lesson] }],
+      classroom_participants: [{ data: [{ lesson_id: 'l1', role: 'teacher', ...teacher }] }],
+    });
+    const inside = [{ role: 'teacher', link: null }];
+    const entered = [{ user_id: 'p-t', join_link_id: null, student_id: null }];
+    expect(await q.roomLessons(['l1'])).toEqual([{ ...lesson, inside, entered }]);
+    expect(trips.toSorted()).toEqual(['classroom_participants', 'lessons']);
+  });
+});

@@ -74,8 +74,13 @@ export const studentProfileSchema = studentRowSchema.extend({
     phones: z.array(familyPhoneSchema),
   }),
   teacher: teacherOptionSchema.extend({ display_name_en: z.string().nullable() }).nullable(),
-  /** The override, else the teacher's fixed link (R-STU-05). */
+  /** The override, else the teacher's fixed link (R-STU-05); null when platform_classroom. */
   meeting_link: z.string().nullable(),
+  /**
+   * The teacher holds lessons in our classroom (its meeting mode, else the academy default): the
+   * family gets a new link per lesson. Absent from an older API, which still sent the fixed link.
+   */
+  platform_classroom: z.boolean().optional(),
   siblings: z.array(studentRefSchema),
 });
 export type StudentProfileView = z.infer<typeof studentProfileSchema>;

@@ -4,11 +4,12 @@ import { BookingSharedModule } from '@/modules/teaching/booking/booking-shared.m
 import { SchedulingModule } from '@/modules/teaching/scheduling';
 import { ConflictContext } from './conflict-context';
 import { SlotsService } from './slots.service';
+import { WeeklySlotsService } from './weekly';
 
-/** The slot grid alone, so the booking module re-exports just SlotsService to the portal. */
+/** The slot grids alone, so the booking module re-exports just them to the portal. */
 @Module({
   imports: [BookingSharedModule, TeachersModule, SchedulingModule],
-  providers: [ConflictContext, SlotsService],
-  exports: [SlotsService],
+  providers: [ConflictContext, SlotsService, WeeklySlotsService],
+  exports: [SlotsService, WeeklySlotsService],
 })
 export class SlotsModule {}

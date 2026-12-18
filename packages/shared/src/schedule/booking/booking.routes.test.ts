@@ -12,6 +12,7 @@ describe('booking routes (R-SCH-06, R-ASST-01)', () => {
       'GET /booking/teachers',
       'GET /booking/slots',
       'GET /booking/outside-slots',
+      'GET /booking/weekly-slots',
       'POST /booking/check',
       'POST /booking',
     ]);

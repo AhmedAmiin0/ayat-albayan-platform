@@ -56,6 +56,7 @@ export * from './course-move-api';
 export * from './trial-date-api';
 export * from './booking-api';
 export * from './lesson-times';
+export * from './weekly-slots';
 export {
   type CourseKey,
   type CourseKeys,

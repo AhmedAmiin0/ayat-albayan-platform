@@ -1,28 +1,60 @@
-import { counted } from '@ab/core';
-import { pickUpToProgress } from '@ab/schedule';
 import { describe, expect, it } from 'vitest';
-import { t } from '@ab/web-kit';
 import { emptyDraft } from '@/features/teaching/booking/draft/draft';
-import { packageDaysNote } from '@/features/teaching/booking/steps/package/package-days';
-import { daysNote, pickHint } from '@/features/teaching/booking/steps/slots/SlotDays';
-import { courseNear } from '@/features/teaching/booking/steps/slots/SlotStep/SlotStep';
+import {
+  frameOf,
+  planOfDraft,
+  planPatch,
+} from '@/features/teaching/booking/steps/slots/SlotStep/package-plan';
 
 const COURSE = { perWeek: 2, lessonsTotal: 8, package: '8' as const, startsOn: '2026-10-20' };
+const SUN_17 = '2026-10-04T14:00:00.000Z';
+const WED_1930 = '2026-10-07T16:30:00.000Z';
+const PREFILLED = [
+  { at: SUN_17, weekday: 0, startTimeLocal: '17:00' },
+  { at: WED_1930, weekday: 3, startTimeLocal: '19:30' },
+];
 
 describe('the course’s slot step (owner 2026-10-18)', () => {
-  it('opens the grid near the subscription’s start, never before now', () => {
-    const now = new Date('2026-10-03T09:00:00.000Z');
-    expect(courseNear('2026-10-20', now)).toBe('2026-10-20T12:00:00.000Z');
-    expect(courseNear('2026-09-01', now)).toBe(now.toISOString());
+  it('the course picks one up to its days a week from its opening day, N lessons', () => {
+    const draft = { ...emptyDraft(), course: { ...COURSE, earliest: '2026-10-11' } };
+    expect(frameOf(draft)).toEqual({
+      tz: draft.tz,
+      lessonsTotal: 8,
+      perWeek: 2,
+      earliest: '2026-10-11',
+      opensOn: '2026-10-20',
+      usual: null,
+    });
   });
 
-  it('the course asks for one up to its days; fewer days get the note, too many the line', () => {
-    const course = { ...emptyDraft(), course: COURSE };
-    expect(pickHint(course)).toBe(counted(t.booking.pickUpToNDays, 2));
-    expect(pickHint(emptyDraft())).toBe(t.booking.pickDayTimes);
-    expect(daysNote(course, 1)).toBe(t.booking.fewerDaysNote);
-    expect(daysNote(course, 3)).toBe(pickUpToProgress(t.booking, 3, 2));
-    expect(daysNote(course, 2)).toBeNull();
-    expect(daysNote(emptyDraft(), 1)).toBe(packageDaysNote('8', 1));
+  it('the admin’s package picks up to its size’s days a week and ends on its N-th lesson', () => {
+    expect(frameOf(emptyDraft())).toMatchObject({ lessonsTotal: 8, perWeek: 2, usual: null });
+    expect(frameOf({ ...emptyDraft(), pkg: '16' })).toMatchObject({ lessonsTotal: 16, perWeek: 4 });
+  });
+
+  it('a continued course opens on its usual time: the first prefilled day’s', () => {
+    const draft = { ...emptyDraft(), course: { ...COURSE, prefilled: PREFILLED } };
+    expect(frameOf(draft).usual).toBe('17:00');
+  });
+
+  it('a plan becomes the draft’s picks; a course keeps the days’ own times', () => {
+    const plan = { picks: [WED_1930, SUN_17], prefilled: PREFILLED };
+    expect(planPatch(emptyDraft(), plan)).toEqual({ startsAt: SUN_17, extra: [WED_1930] });
+    const draft = { ...emptyDraft(), course: COURSE };
+    expect(planPatch(draft, plan)).toEqual({
+      startsAt: SUN_17,
+      extra: [WED_1930],
+      course: { ...COURSE, prefilled: PREFILLED },
+    });
+    const course = { ...COURSE, prefilled: PREFILLED };
+    const back = { ...draft, startsAt: SUN_17, extra: [WED_1930], course };
+    expect(planOfDraft(back)).toEqual({ picks: [SUN_17, WED_1930], prefilled: PREFILLED });
+  });
+
+  it('an unfinished plan clears the picks', () => {
+    expect(planPatch(emptyDraft(), { picks: [], prefilled: [] })).toEqual({
+      startsAt: null,
+      extra: [],
+    });
   });
 });

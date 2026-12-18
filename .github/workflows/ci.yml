@@ -456,6 +456,9 @@ jobs:
       # A response mapper this branch adds returns its package type through asResponse, never a
       # hand copy of the fields (docs/62 part 2 §4, guard B). Diff-scoped: no baseline.
       - run: pnpm guard:mappers
+      # A migration this branch adds only expands the schema: during a deploy's roll the API copies still
+      # on the old code serve against it (docs/09 «Migrations and the rolling deploy»). Diff-scoped: no baseline.
+      - run: pnpm guard:expand-only
       # On a PR: every suppressions file per file and per rule against the base branch's (docs/59), and the
       # refactor/guards and refactor/folder-cap baselines: only shrink, never a new entry or file.
       - run: pnpm guard:lint

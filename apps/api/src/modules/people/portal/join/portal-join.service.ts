@@ -1,3 +1,4 @@
+import { joinWindowConfig } from '@ab/schedule';
 import { portalJoinTargetSchema, type PortalJoinTarget } from '@ab/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { notFound } from '@/common/http/errors';
@@ -5,7 +6,7 @@ import { asResponse } from '@/common/http/returns';
 import { externalLink } from '@/modules/people/portal/lessons/portal-lessons.mapper';
 import { PortalLessonsRepo } from '@/modules/people/portal/lessons/portal-lessons.repo';
 import { PortalScopes } from '@/modules/people/portal/scope/portal-scope';
-import { StudentLinkService } from '@/modules/teaching/classroom';
+import { familyWho, StudentLinkService, studentBack } from '@/modules/teaching/classroom';
 import { familyTarget, type FamilyTarget, type FamilyWay } from '@/modules/teaching/lesson-links';
 import { PortalJoinRepo } from './portal-join.repo';
 import type { PortalJoinCall, PortalJoinRow } from './portal-join.types';
@@ -44,7 +45,7 @@ export class PortalJoinService {
     const found = await this.repo.oneOfAny({ studentIds: ids, lessonId: call.lessonId });
     const student = students.find((s) => s.id === found?.studentId);
     if (!found || !student) throw notFound('lesson_not_found');
-    const target = await this.decide(found, now);
+    const target = await this.decide(found, now, call.user.id);
     const { lesson } = found;
     const open = target.state === 'open';
     return asResponse(portalJoinTargetSchema, {
@@ -60,16 +61,19 @@ export class PortalJoinService {
     });
   }
 
-  private async decide(found: PortalJoinRow, now: Date): Promise<FamilyTarget> {
+  private async decide(found: PortalJoinRow, now: Date, profileId: string): Promise<FamilyTarget> {
     const { lesson, studentId } = found;
     const [values, override] = await Promise.all([
       this.lessons.readSettings(),
       this.lessons.override(studentId),
     ]);
+    const win = joinWindowConfig(values);
+    const who = familyWho({ profileId, studentId });
     const ctx = {
       auto: values.meeting_link_auto,
       inApp: values.family_meetings_in_app,
       classroom: this.rooms.classroomReady(),
+      back: await studentBack({ lesson, now, win, rooms: this.repo, who }),
       now,
     };
     const link = externalLink(lesson, override);
@@ -79,11 +83,11 @@ export class PortalJoinService {
 
   /**
    * The signed family link of our classroom (docs/50 §7), only asked for while open. Its refusals
-   * (a room already ended, an outcome marked, the join rate limit, no LiveKit) must not turn a
-   * running lesson into «not found»: the stored Meet link stands in, else no link.
+   * (a room already ended, the join rate limit, no LiveKit) must not turn a running lesson into
+   * «not found», and never hand out the Meet link: a platform lesson goes by the classroom only.
    */
   private classroomUrl(input: UrlInput): Promise<string | null> {
-    return this.signRoom(input).catch(() => input.target.link);
+    return this.signRoom(input).catch(() => null);
   }
 
   private async signRoom({ call, found, now }: UrlInput): Promise<string> {

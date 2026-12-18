@@ -3,7 +3,7 @@ import { ar, expect, test } from '../../support/core/fixtures';
 import { webClock } from '../../support/core/locale';
 import { fillStable } from '../../support/core/fill';
 import { addDays, nextWeekSaturday, resetAbrar, riyadh, seedFamily, seedLesson, setAvailability, withSql } from '../../support/core/schedule';
-import { fillLessonRow } from '../../support/teaching/lesson-rows';
+import { pickLessonDay } from '../../support/teaching/lesson-days';
 import { STUB_URL, stubInbound, stubReset } from '../../support/core/wa-stub';
 import { sidePanel } from '../../support/messaging/thread-panel';
 // Booking types and the invoice (R-SCH-10, R-PAY-03, R-MSG-06): a trial needs none; a package and a makeup do
@@ -39,10 +39,10 @@ async function upload(admin: Page): Promise<void> {
   await admin.getByLabel(ar.booking.invoice.upload).setInputFiles({ name: 'inv.png', mimeType: 'image/png', buffer: PNG });
   await expect(admin.getByRole('button', { name: ar.booking.invoice.remove })).toBeVisible();
 }
-/** On the slot step: next week's Sunday 16:00 (a package: its first lesson row), then on. */
+/** On the slot step: next week's Sunday 16:00 (a package: its Sunday from next week), then on. */
 async function pickSunday(admin: Page, pkg = false): Promise<void> {
   const step = admin.getByRole('region', { name: ar.booking.steps.slot });
-  if (pkg) return fillLessonRow(step, 1, { weekday: 0, time: '16:00' }).then(() => next(admin));
+  if (pkg) return pickLessonDay(step, { weekday: 0, time: '16:00' }).then(() => next(admin));
   await step.getByRole('button', { name: ar.schedule.nextWeek }).click();
   await step.getByRole('region', { name: new RegExp(`^${ar.enums.weekday['0']} `) }).getByRole('button', { name: new RegExp(webClock('16:00')) }).click();
   await next(admin);

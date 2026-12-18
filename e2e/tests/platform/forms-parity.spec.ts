@@ -2,7 +2,7 @@ import type { Locator, Page } from '@playwright/test';
 import { ar, expect, test } from '../../support/core/fixtures';
 import { seedPackageStudent } from '../../support/finance/money';
 import { resetAbrar, seedFamily, setAvailability } from '../../support/core/schedule';
-import { fillLessonRow } from '../../support/teaching/lesson-rows';
+import { lessonDayRow, pickLessonDay } from '../../support/teaching/lesson-days';
 
 // Forms parity: each form in the app shows the Google Form's titles, options, order and stars.
 // The expected text is typed here from the owner's paste on purpose (never read
@@ -78,17 +78,18 @@ test.describe('forms parity (owner’s three Google Forms)', () => {
     ]);
     await admin.getByRole('button', { name: ar.booking.next }).click();
 
-    // DEVIATION: per lesson day a native date and time input, never free text.
+    // DEVIATION: the first lesson's date is a native date input; each day's time is a chip of
+    // the teacher's times, never free text.
     const step = admin.getByRole('region', { name: ar.booking.steps.slot });
-    await expect(step.getByRole('heading', { name: ar.lessonTimes.title })).toBeVisible();
-    const first = step.getByRole('group', { name: ar.lessonTimes.row.replace('{n}', '1') });
-    await expect(first.getByLabel(ar.lessonTimes.date, { exact: true })).toHaveAttribute('type', 'date');
-    await expect(first.getByLabel(ar.lessonTimes.time, { exact: true })).toHaveAttribute('type', 'time');
-    await fillLessonRow(step, 1, { weekday: 3, time: '16:00' });
+    await expect(step.getByRole('heading', { name: ar.courseDays.title })).toBeVisible();
+    await expect(step.getByLabel(ar.courseDays.startDate)).toHaveAttribute('type', 'date');
+    await pickLessonDay(step, { weekday: 3, time: '16:00' });
+    await expect(lessonDayRow(step, 3).getByRole('radio').first()).toBeAttached();
+    await expect(step.locator('input[type="time"]')).toHaveCount(0);
     // DEVIATION: each day has its own time.
-    const days = step.getByRole('region', { name: /الأيام المتاحة/ });
-    await expect(days.getByRole('heading')).toContainText('*');
-    await expect(days.getByRole('listitem')).toHaveCount(1);
+    const days = step.getByRole('group', { name: /^الأيام المتاحة/ });
+    await expect(days.locator('legend')).toContainText('*');
+    await expect(days.getByRole('checkbox', { checked: true })).toHaveCount(1);
   });
 
   test('2 · «تقرير الحلقة»: sections, titles, options and order', async ({ asRole }) => {

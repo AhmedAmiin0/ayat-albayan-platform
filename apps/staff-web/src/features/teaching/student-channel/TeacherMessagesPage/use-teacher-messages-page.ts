@@ -1,6 +1,6 @@
 import { runningByStudent, teacherRunningLessonsQueryOptions } from '@ab/client-core';
 import { useQuery } from '@tanstack/react-query';
-import { call, teacherChannelsQuery, useCardLive, useElapsedSince, useViewerTz } from '@ab/web-kit';
+import { call, teacherChannelsQuery, useCardLive, useViewerTz } from '@ab/web-kit';
 import type {
   TeacherMessagesPageProps,
   TeacherMessagesPageView,
@@ -16,7 +16,6 @@ export function useTeacherMessagesPage({
   useCardLive();
   const list = useQuery(teacherChannelsQuery);
   const running = useQuery(teacherRunningLessonsQueryOptions(call));
-  const elapsedMs = useElapsedSince(running.dataUpdatedAt);
   const rows = list.data ?? [];
   return {
     tz: useViewerTz(),
@@ -25,6 +24,6 @@ export function useTeacherMessagesPage({
     loading: list.isPending,
     failed: list.isError,
     empty: list.data?.length === 0,
-    live: runningByStudent(running.data, elapsedMs),
+    live: runningByStudent(running.data),
   };
 }

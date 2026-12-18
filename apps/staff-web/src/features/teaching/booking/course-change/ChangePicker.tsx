@@ -1,29 +1,26 @@
 import type { CourseChangeView } from '@ab/shared';
-import { togglePick } from '@ab/schedule';
 import { Button, t, useClock, useViewerTz } from '@ab/web-kit';
-import { SlotPicker } from '@/features/teaching/schedule/reschedule/SlotPicker';
-import { DayTimesList } from '@/features/teaching/booking/steps/slots/DayTimesList';
-import { dayPicks, withPicks } from '@/features/teaching/booking/draft/draft.days';
-import { courseDaysNote, daysHint } from '@/features/teaching/booking/steps/slots/course-days';
+import {
+  CourseDaysPicker,
+  type CoursePlan,
+} from '@/features/teaching/booking/steps/slots/CourseDaysPicker';
 import { picksReady } from './change-body';
+import { changeAsk, changeFrame } from './change-plan';
 import { currentDaysText } from './change-text';
 
 export interface ChangePickerProps {
   view: CourseChangeView;
-  picks: readonly string[];
-  onPicks: (picks: string[]) => void;
+  plan: CoursePlan;
+  onPlan: (plan: CoursePlan) => void;
   onNext: () => void;
   /** Back to the caller's screen; absent means none. */
   onBack?: (() => void) | undefined;
 }
 
 /** Unchanged days are refused by the server (400 no_change), which alone knows pending rules. */
-export function ChangePicker({ view, picks, onPicks, onNext, onBack }: ChangePickerProps) {
+export function ChangePicker({ view, plan, onPlan, onNext, onBack }: ChangePickerProps) {
   const clock = { ...useClock(), tz: useViewerTz() };
-  const { course, student } = view;
-  const zoned = { ...withPicks(picks), kind: 'package' as const, tz: course.tz };
-  const listed = dayPicks(zoned);
-  const note = courseDaysNote(course.perWeek, picks.length);
+  const { course } = view;
   return (
     <div className="grid gap-4">
       <p className="rounded-md bg-sunk px-3.5 py-2.5 text-sm tabular-nums">
@@ -32,27 +29,20 @@ export function ChangePicker({ view, picks, onPicks, onNext, onBack }: ChangePic
       <p className="text-xs text-ink-2">{t.booking.courseChange.changeHint}</p>
       <section className="grid gap-2">
         <h3 className="text-sm font-semibold">{t.booking.courseChange.pickNew}</h3>
-        <p className="text-xs text-ink-2">{daysHint(course.perWeek)}</p>
-        <SlotPicker
-          teacherId={course.teacherId}
-          durationMin={course.durationMin}
-          studentIds={[student.id]}
-          studentTz={course.tz}
-          value={picks[0] ?? null}
-          also={picks.slice(1)}
-          excludeCourse={course.subscriptionId}
-          onPick={(slot) => onPicks(togglePick({ picks: [...picks], slot: slot.starts_at, tz: course.tz }))}
+        <CourseDaysPicker
+          plan={plan}
+          onPlan={onPlan}
+          frame={changeFrame(course)}
+          ask={changeAsk(view)}
         />
       </section>
-      <DayTimesList picks={listed} tz={course.tz} onRemove={(at) => onPicks(picks.filter((p) => p !== at))} />
-      {note && <p className="text-xs text-ink-2">{note}</p>}
       <div className="flex flex-wrap justify-end gap-2.5 border-t border-rule pt-4">
         {onBack && (
           <Button type="button" variant="ghost" onClick={onBack}>
             {t.booking.back}
           </Button>
         )}
-        <Button type="button" disabled={!picksReady(course, picks)} onClick={onNext}>
+        <Button type="button" disabled={!picksReady(course, plan.picks)} onClick={onNext}>
           {t.booking.next}
         </Button>
       </div>

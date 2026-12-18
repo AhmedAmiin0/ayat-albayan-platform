@@ -1,5 +1,6 @@
 import { counted } from '@ab/core';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { pickDay, weeklyAsked } from '@/booking/testing/course-days';
 import { booked, maryam, SUN_17, THU_18 } from '@/booking/testing/fixtures';
 import { dayLine } from '@/booking/shared/picks';
 import { t } from '@ab/mobile-kit';
@@ -8,7 +9,6 @@ import { renderWithQuery } from '@/test/query';
 import {
   isDisabled,
   fakeCourseApi,
-  pickLesson,
   press,
   walkToReview,
 } from '@/sales-course/testing/course-test-utils';
@@ -63,17 +63,14 @@ test('a course she cannot book says why, and offers no wizard', async () => {
 test('teacher → up to the plan’s days, each with its time → review → «احجز» posts the course', async () => {
   await renderWithQuery(<CourseScreen />);
   await fireEvent.press(await screen.findByText(maryam.display_name_ar));
-  expect(await screen.findByText(t.booking.pickUpToNDays.two)).toBeTruthy();
-  const slots = mockApi
-    .reads()
-    .map((r): [string] => [r.path])
-    .map((c: unknown[]) => String(c[0]))
-    .find((p) => p.startsWith('/sales/booking/slots'));
-  expect(slots).toContain('durationMin=45'); // the subscription's length
-  await pickLesson(0, { date: '2026-10-04', time: '17:00' }); // Sunday, Riyadh
+  expect(await screen.findByText(t.booking.noDays)).toBeTruthy();
+  const asked = () => weeklyAsked(mockApi.reads().map((read) => read.path));
+  await waitFor(() => expect(asked().get('durationMin')).toBe('45')); // the subscription's length
+  expect(asked().get('weeks')).toBe('8');
+  await pickDay(0, '17:00'); // Sunday, Riyadh
   expect(screen.getByText(t.booking.fewerDaysNote)).toBeTruthy(); // one day of two books too
   expect(isDisabled(t.booking.next)).toBe(false);
-  await pickLesson(1, { date: '2026-10-08', time: '18:00' }); // Thursday
+  await pickDay(4, '18:00'); // Thursday
   expect(screen.queryByText(t.booking.fewerDaysNote)).toBeNull();
   await press('button', t.booking.next);
 
