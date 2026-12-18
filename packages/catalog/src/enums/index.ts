@@ -116,5 +116,6 @@ export type Duration = (typeof DURATIONS)[number];
 export type Weekday = (typeof WEEKDAYS)[number];
 export * from './finance';
 export * from './messaging';
+export * from './conversations';
 export * from './feedback';
 export * from './lead-transitions';
