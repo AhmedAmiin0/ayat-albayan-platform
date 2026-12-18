@@ -24,7 +24,7 @@ export const dayRow = (weekday: number, time: string): string => {
   return t.booking.dayAt.replace('{day}', weekdays[String(weekday)] ?? '').replace('{time}', time);
 };
 
-/** Sunday dropped, Monday 19:00 picked, then «التالي» once the times are read. */
+/** Sunday dropped, Monday 19:00 picked, then Next once the times are read. */
 export async function changeSundayToMonday() {
   await screen.findByRole('checkbox', { name: t.enums.weekday['0'], checked: true });
   await dropDay(0);

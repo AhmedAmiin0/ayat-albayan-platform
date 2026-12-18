@@ -8,7 +8,7 @@ const weekdays: Record<string, string> = t.enums.weekday;
 const dayBox = (weekday: number) =>
   screen.findByRole('checkbox', { name: weekdays[String(weekday)] ?? '' });
 
-/** In the open sheet: the time's part of the day, its chip (course zone, 24 h) and «تم». */
+/** In the open sheet: the time's part of the day, its chip (course zone, 24 h) and OK. */
 async function pickTime(time: string) {
   const part = t.courseDays.partOfDay[partOfDay(time)];
   await fireEvent.press(await screen.findByRole('radio', { name: part }));

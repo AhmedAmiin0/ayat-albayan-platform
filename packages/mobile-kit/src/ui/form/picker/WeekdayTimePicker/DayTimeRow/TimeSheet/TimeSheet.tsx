@@ -13,7 +13,7 @@ import { TimeChip } from './TimeChip';
 import type { TimeSheetProps } from './TimeSheet.types';
 import { useTimeSheet } from './use-time-sheet';
 
-/** One day's times by part of the day as radio chips, the busy weeks in words, then «تم». */
+/** One day's times by part of the day as radio chips, the busy weeks in words, then OK. */
 export function TimeSheet(props: TimeSheetProps) {
   const v = useTimeSheet(props);
   return (
