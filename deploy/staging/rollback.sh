@@ -36,6 +36,13 @@ stop() {
 if grep -q '^  ayat-lb:' docker-compose.yml; then
   # The previous layout was this one: roll it again (roll.sh refuses code from before APP_ROLE). A previous
   # compose file without ayat-pdf had no chat PDF previews: its roll.sh removes that container as an orphan.
+  # Code from before the worker lease (no label in its Dockerfile, docs/09 «Worker handover») would run its jobs
+  # beside this worker: built first (the jobs go on meanwhile; its roll.sh then finds the image cached), every
+  # worker stops, and only then does its roll.sh start one.
+  if ! grep -qs 'ayat.worker-lease' src/apps/api/Dockerfile; then
+    dc build ayat-worker
+    stop ayat-worker
+  fi
   sh roll.sh
 else
   # The previous layout was the single ayat-api container (every job + 3110). Build first (the new copies keep

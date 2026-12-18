@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Ticker } from '@/common/jobs/ticker/ticker';
 
 function deferred() {
@@ -50,5 +50,28 @@ describe('Ticker.stop() waits for the run in flight (BE-14)', () => {
     await ticker.kick();
     expect(run).not.toHaveBeenCalled();
     expect(ticker.stopping).toBe(true);
+  });
+});
+
+describe('Ticker.start() after stop() (the worker lease taken again)', () => {
+  afterEach(() => vi.useRealTimers());
+
+  it('re-arms the timers: the first run and the interval come back, and kicks run again', async () => {
+    vi.useFakeTimers();
+    const run = vi.fn(async () => undefined);
+    const ticker = new Ticker({ name: 't', firstMs: 10, everyMs: 100, run });
+    ticker.start();
+    await ticker.stop();
+    await vi.advanceTimersByTimeAsync(500);
+    expect(run).not.toHaveBeenCalled();
+    ticker.start();
+    expect(ticker.stopping).toBe(false);
+    await vi.advanceTimersByTimeAsync(10);
+    expect(run).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(100);
+    expect(run).toHaveBeenCalledTimes(2);
+    await ticker.kick();
+    expect(run).toHaveBeenCalledTimes(3);
+    await ticker.stop();
   });
 });

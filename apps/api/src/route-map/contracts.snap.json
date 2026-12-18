@@ -10564,6 +10564,13 @@
       "driver",
       "status"
      ]
+    },
+    "lease": {
+     "type": "string",
+     "enum": [
+      "held",
+      "waiting"
+     ]
     }
    },
    "required": [

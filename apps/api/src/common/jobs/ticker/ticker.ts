@@ -26,9 +26,9 @@ interface TickerOptions extends TickerTiming {
 /**
  * In-process interval with single flight: a tick while the previous run is still going joins it
  * instead of starting a second one, so a slow database never stacks runs; kick() queues one more
- * run instead (timer 'kick' makes the timers kick). Timers are unref'd; start() once per job.
- * ponytail: one API instance (like HorizonJob / AlertsJob); a second instance only repeats work,
- * which the dedup keys make a no-op (rule 8). Move to pg_cron / pg-boss when the API scales out.
+ * run instead (timer 'kick' makes the timers kick). Timers are unref'd.
+ * ponytail: in-process timers, one process at a time (the worker lease, docs/09 «Worker
+ * handover»); move to pg_cron / pg-boss if the jobs must run on more than one.
  */
 export class Ticker {
   private readonly log: Logger;
@@ -43,8 +43,12 @@ export class Ticker {
     this.beats = opts.beats ?? jobBeats;
   }
 
-  /** Starts the timers; `timing` replaces the options' one (read at boot, e.g. from env). */
+  /**
+   * Starts the timers; `timing` replaces the options' one (read at boot, e.g. from env). After
+   * stop() it starts them again: a worker that takes the worker lease back resumes its jobs.
+   */
   start(timing: TickerTiming = this.opts): void {
+    this.stopped = false;
     const method = this.opts.timer ?? 'tick';
     const fire = () => void this[method]();
     this.timers.push(setTimeout(this.firstRun(fire, timing), timing.firstMs).unref());
