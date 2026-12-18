@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 import { t } from '../../../lib/i18n/i18n';
-import { useTheme } from '../../../theme';
+import { shape, space, useTheme } from '../../../theme';
 import { GrowingField } from '../../../ui/form/Field';
 import { IconButton } from '../../../ui/primitives/IconButton';
 import { ExpandIcon } from '../../icons/composer-icons';
@@ -19,13 +19,13 @@ export function ChatComposer(props: ChatComposerProps) {
   const { color } = useTheme();
   const c = useChatComposer(props);
   return (
-    <View testID="chat-composer" style={{ gap: 4 }}>
+    <View testID="chat-composer" style={{ gap: space[1] }}>
       {props.above}
       <View testID="composer-head" style={headRow}>
         <ComposerTabs tabs={props.tabs} />
         <View style={hintSlot}>{props.hint}</View>
         <IconButton label={t.crm.inbox.composer.expand} onPress={c.openFull}>
-          <ExpandIcon color={color.ink2} size={18} />
+          <ExpandIcon color={color.ink2} size={shape.icon.md} />
         </IconButton>
       </View>
       <View testID="composer-box" style={c.box}>
