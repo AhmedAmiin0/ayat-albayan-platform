@@ -5,6 +5,7 @@ export const initialBookState = (): BookState => ({
   page: 1,
   studentPerm: false,
   marks: {},
+  bands: {},
   pointers: {},
   notes: {},
 });

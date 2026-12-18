@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   assertConfirmed,
+  assertNotMoved,
   assertTeacherMayCancel,
   assertTeacherMayChange,
 } from '@/modules/teaching/lessons/teacher-me/teacher-lesson.rules';
@@ -34,6 +35,19 @@ describe('assertConfirmed', () => {
     expect(code(() => assertConfirmed('closed'))).toBe('lesson_closed');
     expect(code(() => assertConfirmed('not_owner'))).not.toBeNull();
     expect(code(() => assertConfirmed('not_found'))).not.toBeNull();
+  });
+});
+
+describe('assertNotMoved (docs/76 §5)', () => {
+  const start = '2026-12-21T12:00:00+00:00';
+  it('no time named, or the same instant in any offset, passes', () => {
+    expect(code(() => assertNotMoved(start, undefined))).toBeNull();
+    expect(code(() => assertNotMoved(start, '2026-12-21T12:00:00.000Z'))).toBeNull();
+    expect(code(() => assertNotMoved(start, '2026-12-21T15:00:00+03:00'))).toBeNull();
+  });
+
+  it('a lesson moved since the time named → lesson_moved', () => {
+    expect(code(() => assertNotMoved(start, '2026-12-21T11:00:00.000Z'))).toBe('lesson_moved');
   });
 });
 

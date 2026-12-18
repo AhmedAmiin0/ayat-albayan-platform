@@ -14,7 +14,8 @@ export type PushTransport = (messages: ExpoMessage[]) => Promise<ExpoTicket[]>;
 interface ExpoDelivery {
   db: Db;
   transport: PushTransport;
-  profile: { id: string; push_tokens: string[] };
+  /** ring_tokens: the live tokens whose phone created the ring channel (docs/76 §5). */
+  profile: { id: string; push_tokens: string[]; ring_tokens?: string[] };
   /** The push_notifications row just written for this profile. */
   row: { id: string; created_at: string };
   text: PushText;
@@ -30,7 +31,9 @@ type SendOutcome = ReturnType<typeof readTickets> & { failure?: Error };
  */
 async function sendOnce(d: ExpoDelivery, tokens: readonly string[]): Promise<SendOutcome> {
   try {
-    return readTickets(tokens, await d.transport(expoMessages(tokens, d.text, d.data)));
+    const ringTokens = d.profile.ring_tokens;
+    const messages = expoMessages({ tokens, text: d.text, data: d.data, ringTokens });
+    return readTickets(tokens, await d.transport(messages));
   } catch (e) {
     const failure = e instanceof Error ? e : new Error(String(e));
     return { ticketIds: [], ticketTokens: {}, deadTokens: [], error: failure.message, failure };

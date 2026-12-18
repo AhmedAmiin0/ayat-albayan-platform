@@ -6,6 +6,7 @@ import { AppState } from 'react-native';
 import { usePermissions } from '@ab/mobile-kit';
 import { resumeInbox } from '@/inbox';
 import { refreshInbox, refreshLists } from '@/inbox/thread/hooks/inbox-sync';
+import { answerAttend } from '@/core/push/attend-answer';
 import { pushKind, routeIn, type PushTree } from '@/core/push/notification-route';
 import { pushThreadKey } from '@/core/push/push-data';
 import { refreshForPush } from '@/core/push/push-refresh';
@@ -79,6 +80,7 @@ export function useNotificationHandling(tree: PushTree = 'admin'): void {
   useEffect(() => {
     const taps = tapRouter(nav);
     const open = (response: Notifications.NotificationResponse | null) => {
+      answerAttend({ tree, response, client });
       // Read defensively: the native module hands over plain JSON.
       const href = routeIn(tree, response?.notification?.request?.content?.data, canRef.current);
       if (href) taps.open(href);
@@ -92,5 +94,5 @@ export function useNotificationHandling(tree: PushTree = 'admin'): void {
       sub.remove();
       taps.stop();
     };
-  }, [tree, nav]);
+  }, [tree, nav, client]);
 }

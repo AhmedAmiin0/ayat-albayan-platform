@@ -13,6 +13,11 @@ export const isLeader = (role: Role): boolean => LEADERS.has(role);
 
 export const isStudent = (role: Role): boolean => STUDENTS.has(role);
 
+const SILENT: ReadonlySet<Role> = new Set<Role>(['guardian']);
+
+/** A guardian's token may not publish data (docs/73), so LiveKit never carries their packets. */
+export const publishesData = (role: Role): boolean => !SILENT.has(role);
+
 const leaders: Rule = (role) => isLeader(role);
 const leadersOrAllowedStudents: Rule = (role, state) =>
   isLeader(role) || (isStudent(role) && state.studentPerm);

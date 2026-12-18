@@ -37,10 +37,19 @@ const H = t.settingsHub;
 const VALUES = t.settingsValues.title;
 const COMMS = t.settingsPages.communications;
 
+/** Owned groups with a page of their own: their keys open that page (docs/77 §5). */
+const CRM_HIT = { where: t.crmSections.title, href: HUB_PATHS.crm };
+const OWN_PAGE: Partial<Record<string, { where: string; href: string }>> = {
+  crm: CRM_HIT,
+  crm_connections: CRM_HIT,
+};
+
 /** An editable key opens its group with the search; an owned key opens its read-only group. */
 function settingHit(key: SettingKey, query: string): HubHit {
   const place = GROUP_OF.get(key);
   const base = { id: `setting:${key}`, label: settingText(key).label, settingKey: key };
+  const page = place ? OWN_PAGE[place.group] : undefined;
+  if (page) return { ...base, ...page };
   if (!place) return { ...base, where: VALUES, href: HUB_PATHS.values };
   const where = `${VALUES} › ${H.groups[place.group]}`;
   const params = new URLSearchParams({ group: place.group });

@@ -16,7 +16,8 @@ import { mediaExpired } from './inbound-media/inbound-media.service';
 import { SENDING } from '@/modules/messaging/whatsapp/sender/send-plan';
 import { templateParams } from './wa-json';
 
-export type MessageRow = Tables<'messages'>;
+// conversation_id (docs/77 §4) is filled by the DB and read from phase 2 on; today's reads skip it.
+export type MessageRow = Omit<Tables<'messages'>, 'conversation_id'>;
 /**
  * A messages row with who sent it, for every view-producing read: the teacher (teacher mode) and
  * the staff profile behind created_by (D4, migration 510 points the FK at profiles).

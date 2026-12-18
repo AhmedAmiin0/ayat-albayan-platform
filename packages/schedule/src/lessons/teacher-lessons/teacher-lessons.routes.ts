@@ -1,6 +1,6 @@
 import { defineRoute } from '@ab/core';
 import { z } from 'zod';
-import { teacherCancelSchema } from '../../schemas';
+import { attendConfirmSchema, teacherCancelSchema } from '../../schemas';
 import { lessonWindowQuerySchema } from '../lesson-lists';
 import { rejectDecisionSchema } from '../lesson-proposals';
 import { lessonViewListSchema, lessonViewSchema } from '../lesson-view';
@@ -60,11 +60,15 @@ export const teacherLessonRoutes = {
     response: lessonViewSchema,
     ...own,
   }),
-  /** Never changes the status; a repeat leaves it as it was; 409 lesson_started, lesson_closed. */
+  /**
+   * Never changes the status; a repeat leaves it as it was; 409 lesson_started, lesson_closed,
+   * lesson_moved (no longer at the body's expectedStartsAt).
+   */
   confirm: defineRoute({
     method: 'POST',
     path: '/teachers/me/lessons/:id/confirm-attendance',
     params: byId,
+    body: attendConfirmSchema,
     response: lessonViewSchema,
     ...own,
   }),

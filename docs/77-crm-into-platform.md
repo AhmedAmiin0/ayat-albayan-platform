@@ -74,8 +74,14 @@ phone routes stay alive for installed apps until the next store build has replac
   with two identities. `lead_id`, `guardian_id` and `teacher_id` are each nullable and unique, and
   a contact may hold several (a guardian who started as a lead keeps both). When a phone matches
   several records the order is guardian (second numbers included), then teacher, then lead. The
-  name comes from the first match. `crm_conversation_parity()` must read zero on staging before
-  production.
+  name comes from the first match. A link held by a contact with nothing above it (a lead-only
+  contact made before the family existed) moves to the person's contact. `crm_conversation_parity()`
+  must read zero on staging before production.
+- Phase 1 keeps these filled from the path that keeps `thread_summaries` (migration
+  20261222000110): a new message gets its `conversation_id` on insert, and each refresh of a chat
+  re-links its contact. Nothing reads them yet; today's inbox still reads by phone. Read access
+  mirrors `messages`: the admin all, sales the phones of `my_sales_phones()`, teachers none directly
+  (the identity is a phone), so a teacher's chats keep coming through the API by opaque ref.
 - `wa_numbers` becomes the channel-account table: `channel` (default `whatsapp`), plus `page_id`
   and `ig_user_id` for Messenger and Instagram. Tokens stay in Vault, as today.
 - Small new tables:
@@ -119,6 +125,11 @@ phone routes stay alive for installed apps until the next store build has replac
 | `crm.dashboard`, `channels.manage`, `api.manage` | ✓ | | | |
 
 Assistants keep today's rule: they see and act only in their own chats.
+
+Roles outside the table: the system assistant role holds no inbox key today, so it gains none.
+A custom role gains `inbox.notes`, `inbox.close` and `inbox.ai_suggest` only when it already holds
+`inbox.send` (its closest existing grant), and never a key that would let it read beyond its own
+chats or an admin-only key (migration 20261222000140).
 
 Fixed privacy rules, not keys: a teacher never sees a family's number, account handle, deals or
 money, whatever the keys say.

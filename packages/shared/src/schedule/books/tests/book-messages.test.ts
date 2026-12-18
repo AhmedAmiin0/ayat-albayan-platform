@@ -37,6 +37,6 @@ describe('book room messages (docs/74 «In the room»)', () => {
 
   it('a late joiner sync carries the open book, page, permission and every mark', () => {
     const sync = { t: 'sync', first: true, b: ID, v: V, p: 4, st: false, m: [[ID, 4, 0.5, 0.25, 'mistake']] };
-    expect(bookMessage.parse(sync)).toEqual(sync);
+    expect(bookMessage.parse(sync)).toEqual({ ...sync, hb: [] });
   });
 });

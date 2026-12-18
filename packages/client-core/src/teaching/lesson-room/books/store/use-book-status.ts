@@ -1,8 +1,8 @@
 import { useStore } from 'zustand';
-import { isLeader } from '../../mushaf';
-import { mayApplyBook, type PageRing } from '../model';
-import { lessonRings, pagePointers, pageRings } from './book-selectors';
-import type { BookStatus, LessonRing, PagePointer } from './book-status.types';
+import { isLeader, publishesData } from '../../mushaf';
+import { mayApplyBook, type PageBand, type PageRing } from '../model';
+import { lessonBands, lessonRings, pageBands, pagePointers, pageRings } from './book-selectors';
+import type { BookStatus, LessonBand, LessonRing, PagePointer } from './book-status.types';
 import type { BookStore } from './book-store.types';
 
 export function useBookStatus(store: BookStore): BookStatus {
@@ -12,7 +12,7 @@ export function useBookStatus(store: BookStore): BookStatus {
     page: useStore(state, (s) => s.page),
     studentPerm: useStore(state, (s) => s.studentPerm),
     leads: isLeader(me.role),
-    canMark: useStore(state, (s) => mayApplyBook('mark', me.role, s)),
+    canMark: useStore(state, (s) => publishesData(me.role) && mayApplyBook('mark', me.role, s)),
   };
 }
 
@@ -37,4 +37,17 @@ export function usePagePointers(store: BookStore): PagePointer[] {
   const page = useStore(store.state, (s) => s.page);
   const pointers = useStore(store.state, (s) => s.pointers);
   return pagePointers({ book, page, pointers }, store.me.identity);
+}
+
+/** The bands of the page on screen. */
+export function usePageBands(store: BookStore): PageBand[] {
+  const book = useStore(store.state, (s) => s.book);
+  const page = useStore(store.state, (s) => s.page);
+  const bands = useStore(store.state, (s) => s.bands);
+  return pageBands({ book, page, bands });
+}
+
+/** Every band of the lesson (the save). */
+export function useBookBands(store: BookStore): LessonBand[] {
+  return lessonBands({ bands: useStore(store.state, (s) => s.bands) });
 }

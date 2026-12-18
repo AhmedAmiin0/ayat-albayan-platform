@@ -10,6 +10,8 @@ export interface DeviceClaim {
   deviceKey?: string | undefined;
   /** The FCM / APNs token behind the Expo token; only its sha256 reaches the database. */
   devicePushToken?: string | undefined;
+  /** The device created the lesson_ring channel (docs/76 §5). */
+  ringChannel?: boolean | undefined;
 }
 
 const hashOrNull = (value: string | undefined) => (value ? deviceKeyHash(value) : null);

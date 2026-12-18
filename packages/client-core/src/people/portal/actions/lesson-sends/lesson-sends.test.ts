@@ -16,12 +16,14 @@ describe('the family lesson sends (owner 2026-11-17)', () => {
     const api = answeringCall(RESULT);
     const sends = portalLessonSends(api.call);
     expect(await sends.confirm(ids)).toEqual(RESULT);
+    await sends.confirm({ ...ids, expectedStartsAt: '2026-11-18T14:30:00.000Z' });
     await sends.cancel({ ...ids, reason: 'سفر' });
     await sends.cancel(ids);
     await sends.request({ ...ids, startsAt: '2026-11-18T14:30:00.000Z' });
     await sends.withdraw(ids);
     expect(api.writes()).toEqual([
       post('confirm'),
+      post('confirm', { expectedStartsAt: '2026-11-18T14:30:00.000Z' }),
       post('cancel', { reason: 'سفر' }),
       post('cancel', {}),
       post('request', { startsAt: '2026-11-18T14:30:00.000Z' }),

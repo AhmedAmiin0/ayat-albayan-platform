@@ -3,6 +3,7 @@ export * from '@ab/web-kit/classroom/kick/kick.fixtures';
 export * from '@ab/web-kit/classroom/room/livekit/fake-client';
 export * from '@ab/web-kit/components/channel/channel.fixtures';
 export * from '@ab/web-kit/lib/settings/confirmation-testing';
+export * from '@ab/web-kit/portal/book-pages/book-pages.fixtures';
 export * from '@ab/web-kit/portal/portal.api-fixture';
 export * from '@ab/web-kit/portal/portal.fixtures';
 export * from '@ab/web-kit/portal/portal.render';

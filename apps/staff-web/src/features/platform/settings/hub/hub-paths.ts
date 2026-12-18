@@ -2,6 +2,7 @@
 export const HUB_PATHS = {
   values: '/admin/settings/values',
   communications: '/admin/settings/communications',
+  crm: '/admin/settings/crm-sections',
   integrations: '/admin/settings/integrations',
   google: '/admin/settings/google',
   appearance: '/admin/settings/appearance',

@@ -1,4 +1,4 @@
-export { portalResources, portalSend } from './api';
+export { portalLessonSend, portalResources, portalSend } from './api';
 export { ownPage, ownStudent, studentOf, usePortalMe } from './use-portal-me';
 export {
   useChildHistory,
