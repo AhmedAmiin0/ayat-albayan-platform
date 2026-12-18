@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseVideoLink, youtubeEmbedUrl } from '..';
+import { hostOf, parseVideoLink, youtubeEmbedUrl } from '..';
 
 const ID = 'dQw4w9WgXcQ';
 const yt = { k: 'yt', id: ID };
@@ -67,6 +67,13 @@ describe('parseVideoLink: direct links', () => {
     const u = `https://example.com/${'a'.repeat(476)}.mp4`;
     expect(u).toHaveLength(500);
     expect(parseVideoLink(u)).toEqual({ k: 'url', u });
+  });
+});
+
+describe('hostOf', () => {
+  it('names the site of a direct link', () => {
+    expect(hostOf('https://cdn.example.com:8443/a.mp4?x=1')).toBe('cdn.example.com:8443');
+    expect(hostOf('not a link')).toBe('not a link');
   });
 });
 

@@ -20,6 +20,8 @@ test('a pasted link with spaces plays for everyone; javascript: is refused', asy
   await fireEvent.press(screen.getByRole('button', { name: V.share }));
   const box = screen.getByTestId('video-link');
   await fireEvent.changeText(box, 'javascript:alert(1)');
+  expect(screen.queryByText(V.unsupported)).toBeNull();
+  await fireEvent(box, 'blur');
   expect(screen.getByText(V.unsupported)).toBeTruthy();
   await fireEvent.changeText(box, '  https://cdn.example.com/a.mp4 ');
   expect(screen.getByTestId('video-preview')).toHaveTextContent(

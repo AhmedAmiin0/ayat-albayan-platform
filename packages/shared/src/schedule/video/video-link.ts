@@ -69,6 +69,13 @@ export function parseVideoLink(text: string): VideoSource | null {
   return youtube === undefined ? direct(url) : youtube;
 }
 
+const HOST = /^https:\/\/([^/?#]+)/;
+
+/** The site a direct link plays from, as a preview names it. */
+export function hostOf(url: string): string {
+  return HOST.exec(url)?.[1] ?? url;
+}
+
 /** The only iframe src the room builds: the privacy-enhanced embed with the player API. */
 export function youtubeEmbedUrl(id: string): string {
   if (!YOUTUBE_ID.test(id)) throw new Error('not a YouTube id');

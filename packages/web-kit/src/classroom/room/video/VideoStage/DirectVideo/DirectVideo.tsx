@@ -13,6 +13,7 @@ export function DirectVideo(props: DirectVideoProps) {
       controls={props.controls}
       playsInline
       preload="metadata"
+      onError={props.onFailed}
       className="size-full object-contain"
     >
       {/* A pasted link brings no captions; the empty track keeps the element ready for one. */}

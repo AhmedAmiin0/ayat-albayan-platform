@@ -11,9 +11,8 @@ export function VideoShareButton(props: VideoShareButtonProps) {
   return (
     <>
       <RoomButton
-        icon="play"
-        on={share.on}
-        label={t.classroom.video.share}
+        icon="link"
+        label={share.on ? t.classroom.video.change : t.classroom.video.share}
         data-testid="video-share"
         onClick={share.ask}
       />

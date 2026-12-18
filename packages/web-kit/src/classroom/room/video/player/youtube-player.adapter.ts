@@ -27,6 +27,8 @@ interface Attach {
   api: YouTubeApi;
   frame: HTMLIFrameElement;
   events: PlayerEvents;
+  /** The video cannot play (removed, private, or its owner blocked embedding). */
+  failed: () => void;
 }
 
 /**
@@ -37,6 +39,7 @@ export function attachYouTube(at: Attach, ready: (port: VideoPlayerPort) => void
   const player = new at.api.Player(at.frame, {
     events: {
       onReady: () => ready(portOf(player)),
+      onError: at.failed,
       onStateChange: ({ data }) => {
         const name = STATE_EVENT[data];
         if (name) at.events[name](player.getCurrentTime());

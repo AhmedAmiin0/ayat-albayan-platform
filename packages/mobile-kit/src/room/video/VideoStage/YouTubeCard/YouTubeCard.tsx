@@ -2,7 +2,6 @@ import { View } from 'react-native';
 import { t } from '../../../../lib/i18n/i18n';
 import { AppText } from '../../../../ui';
 import { space, type, useTheme } from '../../../../theme';
-import { PlayIcon } from '../../../live/room-icons';
 
 
 /**
@@ -24,7 +23,6 @@ export function YouTubeCard() {
         padding: space[4],
       }}
     >
-      <PlayIcon color={color.onInverse} size={32} />
       <AppText style={{ fontSize: type.size.sm, color: color.onInverse, textAlign: 'center' }}>
         {t.classroom.video.previewYoutube}
       </AppText>

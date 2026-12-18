@@ -7,4 +7,5 @@ export interface DirectPlayerProps {
   controls: boolean;
   events: PlayerEvents;
   onPlayer: (player: VideoPlayerPort | null) => void;
+  onFailed: () => void;
 }

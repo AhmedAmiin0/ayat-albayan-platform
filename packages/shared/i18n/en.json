@@ -5585,6 +5585,7 @@
   "classroom": {
     "video": {
       "share": "Video by link",
+      "change": "Change the video",
       "dialogTitle": "Play a video for everyone",
       "linkLabel": "Video link",
       "linkHint": "A YouTube link or a direct video link that starts with https",

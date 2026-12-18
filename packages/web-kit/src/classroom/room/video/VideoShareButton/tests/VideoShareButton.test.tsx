@@ -38,6 +38,8 @@ describe('VideoShareButton', () => {
     fireEvent.click(screen.getByRole('button', { name: V.share }));
     const box = screen.getByLabelText(V.linkLabel);
     fireEvent.change(box, { target: { value: 'javascript:alert(1)' } });
+    expect(screen.queryByText(V.unsupported)).toBeNull();
+    fireEvent.blur(box);
     expect(screen.getByText(V.unsupported)).toBeTruthy();
     fireEvent.change(box, { target: { value: 'http://cdn.example.com/a.mp4' } });
     expect(screen.getByText(V.unsupported)).toBeTruthy();

@@ -1,7 +1,8 @@
+import { hostOf } from '@ab/shared/video';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { RoomIcon } from '@ab/web-kit/classroom/room/components/room-icons';
 import type { LinkPreviewProps } from './LinkPreview.types';
-import { hostOf, thumbOf } from './link-preview.helpers';
+import { thumbOf } from './link-preview.helpers';
 
 
 /** What the pasted link will play: YouTube's still, or the site of a direct video. */

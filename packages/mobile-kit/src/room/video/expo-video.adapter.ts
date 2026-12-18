@@ -31,6 +31,22 @@ export function expoVideoPlayer(player: ExpoPlayer): VideoPlayerPort {
   };
 }
 
+/** The member of expo-video's player that tells a failed source. */
+interface ExpoStatus {
+  addListener(
+    name: 'statusChange',
+    listener: (event: { status: string }) => void,
+  ): { remove(): void };
+}
+
+/** The player could not load its source (a dead link, a format the phone cannot play). */
+export function listenExpoFailure(player: ExpoStatus, failed: () => void): () => void {
+  const sub = player.addListener('statusChange', ({ status }) => {
+    if (status === 'error') failed();
+  });
+  return () => sub.remove();
+}
+
 /** The native controls' play and pause, as the room hears them; returns the unlisten. */
 export function listenExpoVideo(
   player: ExpoPlayer,

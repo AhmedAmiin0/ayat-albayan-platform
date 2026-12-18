@@ -6,4 +6,5 @@ export interface YouTubeFrameProps {
   id: string;
   events: PlayerEvents;
   onPlayer: (player: VideoPlayerPort | null) => void;
+  onFailed: () => void;
 }

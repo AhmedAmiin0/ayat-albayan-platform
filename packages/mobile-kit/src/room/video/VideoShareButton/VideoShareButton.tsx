@@ -2,7 +2,7 @@ import { View } from 'react-native';
 import { t } from '../../../lib/i18n/i18n';
 import { Button } from '../../../ui';
 import { space } from '../../../theme';
-import { PlayIcon } from '../../live/room-icons';
+import { LinkIcon } from '../../live/room-icons';
 import type { VideoShareButtonProps } from './VideoShareButton.types';
 import { useVideoShareButton } from './use-video-share-button';
 import { VideoLinkSheet } from './VideoLinkSheet';
@@ -17,10 +17,10 @@ export function VideoShareButton(props: VideoShareButtonProps) {
   return (
     <View style={{ paddingHorizontal: space[3], paddingTop: space[2] }}>
       <Button
-        label={t.classroom.video.share}
+        label={share.on ? t.classroom.video.change : t.classroom.video.share}
         variant={share.on ? 'primary' : 'secondary'}
         onPress={share.ask}
-        icon={(ink) => <PlayIcon color={ink} />}
+        icon={(ink) => <LinkIcon color={ink} />}
       />
       <VideoLinkSheet open={share.asking} onPlay={share.open} onClose={share.close} />
     </View>

@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 import { t } from '../../../../lib/i18n/i18n';
-import { AppText, Button, Field, Notice, Sheet } from '../../../../ui';
+import { AppText, Button, ErrorLine, Field, Sheet } from '../../../../ui';
 import { space, type, useTheme } from '../../../../theme';
 import type { VideoLinkSheetProps } from './VideoLinkSheet.types';
 import { useVideoLinkSheet } from './use-video-link-sheet';
@@ -29,9 +29,11 @@ export function VideoLinkSheet(props: VideoLinkSheetProps) {
           keyboardType="url"
           placeholder="https://"
           testID="video-link"
+          accessibilityHint={t.classroom.video.linkHint}
+          onBlur={s.leave}
         />
         <AppText style={{ fontSize: type.size.xs, color: color.ink3 }}>{t.classroom.video.linkHint}</AppText>
-        {s.refused ? <Notice message={t.classroom.video.unsupported} /> : null}
+        {s.refused ? <ErrorLine message={t.classroom.video.unsupported} /> : null}
         {s.preview ? (
           <AppText testID="video-preview" style={{ fontSize: type.size.sm, color: color.ink }}>
             {s.preview}

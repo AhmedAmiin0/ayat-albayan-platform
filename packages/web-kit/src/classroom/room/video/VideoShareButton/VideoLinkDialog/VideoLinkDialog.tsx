@@ -39,6 +39,7 @@ export function VideoLinkDialog(props: VideoLinkDialogProps) {
               spellCheck={false}
               value={d.text}
               data-testid="video-link"
+              onBlur={d.leave}
               onChange={(e) => d.setText(e.target.value)}
             />
           )}

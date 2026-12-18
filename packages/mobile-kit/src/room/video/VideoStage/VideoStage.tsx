@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 import { View } from 'react-native';
 import { t } from '../../../lib/i18n/i18n';
-import { Button } from '../../../ui';
+import { Button, ErrorLine } from '../../../ui';
 import { shape, space, useTheme } from '../../../theme';
 import { LazyDirectPlayer } from './direct-player.lazy';
 import type { VideoStageProps } from './VideoStage.types';
@@ -12,7 +12,7 @@ import { YouTubeCard } from './YouTubeCard';
 /** The shared video over the cameras; whoever may control it gets play, pause and stop. */
 export function VideoStage(props: VideoStageProps) {
   const { color } = useTheme();
-  const { view, source, follow, onPlayer, toggle } = useVideoStage(props);
+  const { view, source, follow, onPlayer, toggle, failed, onFailed } = useVideoStage(props);
   if (!source) return null;
   return (
     <View testID="video-stage" style={{ flex: 2, gap: space[2], paddingHorizontal: space[2] }}>
@@ -31,12 +31,14 @@ export function VideoStage(props: VideoStageProps) {
               controls={view.canControl}
               events={follow.events}
               onPlayer={onPlayer}
+              onFailed={onFailed}
             />
           </Suspense>
         ) : (
           <YouTubeCard />
         )}
       </View>
+      {failed ? <ErrorLine message={t.classroom.video.failed} /> : null}
       {follow.blocked ? <Button label={t.classroom.video.tapToPlay} onPress={follow.tap} /> : null}
       {view.canControl ? (
         <View style={{ flexDirection: 'row', gap: space[2] }}>

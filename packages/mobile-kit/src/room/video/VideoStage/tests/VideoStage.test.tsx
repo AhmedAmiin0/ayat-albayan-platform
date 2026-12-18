@@ -38,6 +38,16 @@ test('a direct link plays in the native player for everyone, with the leader’s
   expect(video.state.getState().source).toBeNull();
 });
 
+test('a link that cannot play says so; the leader can still stop it', async () => {
+  const video = createVideoStore(TEACHER, () => 0);
+  video.open(MP4);
+  await draw(video);
+  await screen.findByTestId('video-direct');
+  await act(() => mockPlayer.fail());
+  expect(screen.getByText(V.failed)).toBeTruthy();
+  expect(screen.getByRole('button', { name: V.stop })).toBeTruthy();
+});
+
 test('a YouTube video says it plays on the web for now; a student gets no controls', async () => {
   const video = createVideoStore({ identity: 'g', role: 'guardian' }, () => 0);
   await act(() => video.receive({ t: 'open', s: YT, pos: 0 }, TEACHER));

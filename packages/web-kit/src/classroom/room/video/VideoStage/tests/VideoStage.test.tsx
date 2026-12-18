@@ -53,6 +53,16 @@ describe('VideoStage', () => {
     expect(screen.queryByRole('button', { name: V.stop })).toBeNull();
   });
 
+  it('says so when the video cannot play, and the leader can still stop it', () => {
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
+    const video = leader();
+    video.open(MP4);
+    draw(video);
+    fireEvent.error(screen.getByLabelText(V.stage, { selector: 'video' }));
+    expect(screen.getByRole('alert').textContent).toContain(V.failed);
+    expect(screen.getByRole('button', { name: V.stop })).toBeTruthy();
+  });
+
   it('asks for a tap when the browser blocks playing with sound', async () => {
     vi.spyOn(HTMLMediaElement.prototype, 'play').mockRejectedValue(new Error('NotAllowedError'));
     const video = leader();

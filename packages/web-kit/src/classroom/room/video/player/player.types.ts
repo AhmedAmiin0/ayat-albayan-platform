@@ -12,6 +12,7 @@ export interface YouTubePlayerOptions {
   events: {
     onReady?: () => void;
     onStateChange?: (event: { data: number }) => void;
+    onError?: () => void;
   };
 }
 

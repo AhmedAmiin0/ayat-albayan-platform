@@ -28,7 +28,9 @@ describe('attachYouTube', () => {
     const { api, calls, fire } = fakeApi();
     const ready = vi.fn();
     const events = { onPlay: vi.fn(), onPause: vi.fn(), onSeek: vi.fn() };
-    const close = attachYouTube({ api, frame: document.createElement('iframe'), events }, ready);
+    const failed = vi.fn();
+    const frame = document.createElement('iframe');
+    const close = attachYouTube({ api, frame, events, failed }, ready);
     fire().onReady?.();
     const port = ready.mock.calls[0]?.[0];
     await expect(port.play()).resolves.toBe(true);
@@ -41,6 +43,8 @@ describe('attachYouTube', () => {
     fire().onStateChange?.({ data: 3 });
     expect(events.onPause).toHaveBeenCalledWith(42);
     expect(events.onPlay).not.toHaveBeenCalled();
+    fire().onError?.();
+    expect(failed).toHaveBeenCalledOnce();
     close();
     expect(calls.destroy).toHaveBeenCalledOnce();
   });

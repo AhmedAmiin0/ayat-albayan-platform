@@ -43,6 +43,10 @@ export const RemoveIcon = draw([
 export const AlertIcon = draw(['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z', 'M12 7.5v5.5M12 16.5v.01']);
 export const ExpandIcon = draw(['M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5']);
 /** An open book: the shared mushaf page. */
+export const LinkIcon = draw([
+  'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1',
+  'M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
+]);
 export const PlayIcon = draw(['M8 5v14l11-7z']);
 export const BookIcon = draw([
   'M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5Z',

@@ -1,2 +1,2 @@
 export * from './video-messages.schemas';
-export { parseVideoLink, youtubeEmbedUrl } from './video-link';
+export { hostOf, parseVideoLink, youtubeEmbedUrl } from './video-link';
