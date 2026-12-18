@@ -15,9 +15,9 @@ const chip = (over: Partial<ChipView>): ChipView => ({
   ...over,
 });
 
-test('docs/07 §1: a busy time keeps the neutral edge; its ▲ line, not gold, says it is busy', () => {
+test('busy: the mock’s sand edge and a saffron ▲ line; free: the plain rule', () => {
   const busy = chipInk(color, chip({ busy: true, sub: '▲ x' }));
-  expect(busy.edge).toBe(color.rule);
+  expect(busy.edge).toBe(color.goldSoft);
   expect(busy.sub).toBe(color.act);
   expect(chipInk(color, chip({})).edge).toBe(color.rule);
 });
