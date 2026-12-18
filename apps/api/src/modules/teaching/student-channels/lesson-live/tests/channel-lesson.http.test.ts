@@ -106,7 +106,7 @@ describe('GET /teachers/me/running-lessons', () => {
   });
 });
 
-describe('the running lesson past the end: can_join (docs/72 Part 7 item 3)', () => {
+describe('past the end, the running lesson only for someone let back (docs/72 Part 7 item 3)', () => {
   const LEFT = '2026-12-18T10:35:00+00:00';
   const SUB = { ...TEACHER_IN, user_id: 'p-sub' };
   const SENT = { student_id: null, sent_for_student_id: ST };
@@ -122,27 +122,27 @@ describe('the running lesson past the end: can_join (docs/72 Part 7 item 3)', ()
     });
   });
 
-  it('a teacher login that never reached the room: can_join false, in the chat list too', async () => {
+  it('a teacher login that never reached the room: omitted, from the chat list too', async () => {
     h.lessons.liveOfStudent.mockResolvedValue([{ ...ROOM, people: [SUB, STUDENT_IN] }]);
-    expect(await teacherRead()).toMatchObject({ lesson_id: L1, can_join: false });
+    expect(await teacherRead()).toBeNull();
     h.lessons.liveOfTeacher.mockResolvedValue([{ ...ROOM, people: [SUB, STUDENT_IN] }]);
     const list = await h.call('GET', '/teachers/me/running-lessons', 'teacher');
-    expect(list.json().items[0]).toMatchObject({ student_id: ST, can_join: false });
+    expect(list.json().items).toEqual([]);
   });
 
-  it('the family: refused when nobody of it came, back by a sent link or its own login', async () => {
+  it('the family: omitted when nobody of it came, shown by a sent link or its own login', async () => {
     h.lessons.liveOfStudent.mockResolvedValue([{ ...ROOM, people: [TEACHER_IN] }]);
-    expect(await familyRead()).toMatchObject({ inside: false, can_join: false });
+    expect(await familyRead()).toBeNull();
     const gone = { ...STUDENT_IN, left_at: LEFT, link: SENT };
     h.lessons.liveOfStudent.mockResolvedValue([{ ...ROOM, people: [TEACHER_IN, gone] }]);
-    expect(await familyRead()).not.toHaveProperty('can_join');
+    expect(await familyRead()).toMatchObject({ lesson_id: L1, inside: false });
     const mine = { ...TEACHER_IN, role: 'guardian', user_id: 'p-g', left_at: LEFT };
     h.lessons.liveOfStudent.mockResolvedValue([{ ...ROOM, people: [TEACHER_IN, mine] }]);
-    expect(await familyRead()).not.toHaveProperty('can_join');
+    expect(await familyRead()).toMatchObject({ lesson_id: L1 });
   });
 
-  it('nobody of the other side inside: can_join false for the one still in', async () => {
+  it('nobody of the other side inside: omitted for the one still in, whose join is refused', async () => {
     h.lessons.liveOfStudent.mockResolvedValue([{ ...ROOM, people: [TEACHER_IN] }]);
-    expect(await teacherRead()).toMatchObject({ inside: true, can_join: false });
+    expect(await teacherRead()).toBeNull();
   });
 });

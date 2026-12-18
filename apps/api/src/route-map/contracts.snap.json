@@ -19306,10 +19306,6 @@
         },
         "inside": {
          "type": "boolean"
-        },
-        "can_join": {
-         "type": "boolean",
-         "const": false
         }
        },
        "required": [
@@ -40487,10 +40483,6 @@
         },
         "inside": {
          "type": "boolean"
-        },
-        "can_join": {
-         "type": "boolean",
-         "const": false
         }
        },
        "required": [
@@ -43088,10 +43080,6 @@
        },
        "inside": {
         "type": "boolean"
-       },
-       "can_join": {
-        "type": "boolean",
-        "const": false
        },
        "student_id": {
         "type": "string",

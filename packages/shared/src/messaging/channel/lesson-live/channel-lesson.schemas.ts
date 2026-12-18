@@ -22,17 +22,12 @@ export const channelLessonWindowSchema = z.strictObject({
 });
 export type ChannelLessonWindow = z.infer<typeof channelLessonWindowSchema>;
 
-/**
- * `inside`: the viewer's side is in the room now (back to the lesson rather than join).
- * `can_join`: false past ends_at when the viewer may not come back (docs/72 Part 7 item 3); sent
- * only when false, so older clients, which reject unknown keys, still read every other answer.
- */
+/** `inside`: the viewer's side is in the room now (back to the lesson rather than join). */
 export const runningLessonSchema = z.strictObject({
   lesson_id: id(),
   started_at: instant,
   ends_at: instant,
   inside: z.boolean(),
-  can_join: z.literal(false).optional(),
 });
 export type RunningLesson = z.infer<typeof runningLessonSchema>;
 

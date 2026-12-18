@@ -36,19 +36,20 @@ const stillOn = (lesson: RoomLessonRow, now: Date): boolean =>
   lesson.room_ended_at === null && (inTime(lesson, now) || lesson.people.some(isInside));
 
 /**
- * Past ends_at only someone the classroom lets back may join (docs/72 Part 7 item 3), so the
- * banner never offers a way in the join would refuse. can_join goes only when false: absent, the
- * way in stands, as for every client that read this answer before the field existed.
+ * Past ends_at only someone the classroom lets back may join (docs/72 Part 7 item 3). Anyone else
+ * gets no running lesson at all, never a new field: installed clients reject unknown keys.
  */
 const joinable = (lesson: RoomLessonRow, at: RunningAt): boolean =>
   inTime(lesson, at.now) || at.back(lesson, at.now);
 
+const shown = (lesson: RoomLessonRow, at: RunningAt): boolean =>
+  stillOn(lesson, at.now) && joinable(lesson, at);
+
 export function runningOf(lesson: RoomLessonRow, at: RunningAt): RunningLesson | null {
   const started = teacherArrival(lesson.people);
-  if (started === null || !stillOn(lesson, at.now)) return null;
+  if (started === null || !shown(lesson, at)) return null;
   const inside = lesson.people.some((p) => isInside(p) && at.mine(p));
-  const run = { lesson_id: lesson.id, started_at: started, ends_at: lesson.ends_at, inside };
-  return joinable(lesson, at) ? run : { ...run, can_join: false };
+  return { lesson_id: lesson.id, started_at: started, ends_at: lesson.ends_at, inside };
 }
 
 /** The room as the classroom's rejoin rule reads it: everyone who reached it, inside or gone. */

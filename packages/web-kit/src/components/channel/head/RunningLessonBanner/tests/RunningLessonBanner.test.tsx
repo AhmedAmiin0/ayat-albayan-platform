@@ -54,13 +54,6 @@ describe('the running lesson banner on the web', () => {
     expect(onJoin).toHaveBeenCalledWith(LESSON.lesson_id);
   });
 
-  it('past ends_at with a join back refused (can_join false): no way in at all', () => {
-    const late = { serverNow: '2026-12-18T14:50:00.000Z', elapsedMs: 0 };
-    draw({ lesson: { ...LESSON, can_join: false }, at: late });
-    expect(screen.getByRole('region', { name: w.running }).textContent).toContain(w.timeUp);
-    expect(screen.queryByRole('button')).toBeNull();
-  });
-
   it('at ends_at exactly the way in is still offered', () => {
     draw({ at: { serverNow: '2026-12-18T14:45:00.000Z', elapsedMs: 0 } });
     expect(screen.getByRole('button', { name: w.join })).toBeTruthy();

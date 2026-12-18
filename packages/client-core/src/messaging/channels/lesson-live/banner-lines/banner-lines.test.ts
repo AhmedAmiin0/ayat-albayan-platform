@@ -39,13 +39,3 @@ describe('runningBannerLines', () => {
     expect(inside.action).toBe('عودة');
   });
 });
-
-describe('runningBannerLines: a join back the server refuses', () => {
-  it('can_join false (past the end, never in the room or the other side gone): no way in', () => {
-    const refused = { ...LESSON, can_join: false as const };
-    const lines = runningBannerLines(refused, at('2026-12-18T14:50:00.000Z'), ctx);
-    expect([lines.action, lines.meta]).toEqual([null, '50 دقيقة · انتهى الوقت']);
-    const inside = runningBannerLines({ ...refused, inside: true }, at(LESSON.ends_at), ctx);
-    expect(inside.action).toBeNull();
-  });
-});

@@ -7,12 +7,11 @@ const noop = () => undefined;
 const { running, at } = LESSON_BAR_SAMPLES;
 const one = { at, onJoin: noop };
 const timeUp = { serverNow: '2026-12-18T14:50:00.000Z', elapsedMs: 0 };
-const refused = { ...running, can_join: false as const };
 
 /**
  * The current scheme (flip the device to dark) and an LTR row: «join», back in the room, a named
- * row of the chat list's top bar, a join on its way, time up while out, time up with a join back
- * refused (no button). The 48pt button is the only target; no motion.
+ * row of the chat list's top bar, a join on its way, time up while out. The 48pt button is
+ * the only target; no motion.
  */
 export function RunningLessonBannerShowcase() {
   const { color } = useTheme();
@@ -28,7 +27,6 @@ export function RunningLessonBannerShowcase() {
         lesson={running}
         tz="Asia/Riyadh"
       />
-      <RunningLessonBanner {...one} at={timeUp} lesson={refused} tz="Asia/Riyadh" />
       <View testID="showcase-ltr" style={{ direction: 'ltr' }}>
         <RunningLessonBanner {...one} lesson={running} tz="Asia/Riyadh" name="Suhaila" />
       </View>
