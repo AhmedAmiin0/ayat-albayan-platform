@@ -6,10 +6,9 @@ import { can } from '@/common/auth/permissions';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { forbidden, notFound } from '@/common/http/errors';
 import { ThreadRefs } from '@/common/infra/crypto/thread-ref';
-import { maskDigitRuns } from '@/modules/messaging/inbox/teacher-threads/refs';
 import { CrmInboxRepo } from '@/modules/messaging/numbers/crm/inbox/store';
 import type { CrmViewer } from './access.types';
-import { teacherName } from './teacher-name';
+import { teacherName, teacherPreview } from './teacher-name';
 
 const inboxRoleSchema = z.enum(['admin', 'sales', 'teacher']);
 
@@ -48,7 +47,7 @@ export class CrmInboxAccess {
       ...row,
       thread: this.refs.ref(row.thread),
       display_name: teacherName(row.display_name),
-      last_preview: row.last_preview === null ? null : maskDigitRuns(row.last_preview),
+      last_preview: teacherPreview(row.last_preview),
     };
   }
 }

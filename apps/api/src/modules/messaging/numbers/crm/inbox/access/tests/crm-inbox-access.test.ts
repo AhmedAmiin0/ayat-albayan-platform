@@ -3,7 +3,11 @@ import { HttpException } from '@nestjs/common';
 import { describe, expect, it, vi } from 'vitest';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { ThreadRefs } from '@/common/infra/crypto/thread-ref';
-import { CrmInboxAccess, teacherName } from '@/modules/messaging/numbers/crm/inbox/access';
+import {
+  CrmInboxAccess,
+  teacherName,
+  teacherPreview,
+} from '@/modules/messaging/numbers/crm/inbox/access';
 import type { CrmInboxRepo } from '@/modules/messaging/numbers/crm/inbox/store';
 
 const ID = 'c0000000-0000-4000-8000-000000000001';
@@ -88,6 +92,12 @@ describe('CrmInboxAccess', () => {
     const teacher = access().viewer(userOf('teacher'));
     expect(access().row(teacher, row).last_preview).toBe('الحلقة الساعة 5');
     expect(access().row(teacher, { ...row, last_preview: null }).last_preview).toBeNull();
+  });
+
+  it("a teacher's preview masks a phone in any digits, the words and short numbers stay", () => {
+    expect(teacherPreview('اتصل على ٠٥٠١٢٣٤٥٦٧ مساءً')).toBe('اتصل على ••• مساءً');
+    expect(teacherPreview('الحلقة 5 والصفحة 120')).toBe('الحلقة 5 والصفحة 120');
+    expect(teacherPreview(null)).toBeNull();
   });
 
   it('a real name stays for a teacher', () => {
