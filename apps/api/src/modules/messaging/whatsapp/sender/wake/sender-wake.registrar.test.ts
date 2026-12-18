@@ -1,6 +1,7 @@
 import { Logger } from '@nestjs/common';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetSenderWake, wakeSender } from '@/common/jobs';
+import { jobGate } from '@/config/role/background-job';
 import type { SendGate } from '@/modules/messaging/whatsapp/gate/send-gate';
 import { MessageSender } from '@/modules/messaging/whatsapp/sender/message.sender';
 import type { MessageWorker } from '@/modules/messaging/whatsapp/sender/message.worker';
@@ -38,6 +39,7 @@ describe('SenderWake: the sender behind wakeSender()', () => {
   });
 
   afterEach(() => {
+    jobGate.reset();
     resetSenderWake();
     vi.unstubAllEnvs();
     vi.restoreAllMocks();
@@ -45,6 +47,7 @@ describe('SenderWake: the sender behind wakeSender()', () => {
 
   it('worker / all: a wake runs one pass here, the gate read before the pass and before EVERY row', async () => {
     vi.stubEnv('APP_ROLE', 'worker');
+    await jobGate.open(); // this worker holds the worker lease
     new SenderWake(sender()).onModuleInit();
     wakeSender();
     await flush();
@@ -74,6 +77,7 @@ describe('SenderWake: the sender behind wakeSender()', () => {
 
   it('destroy forgets the kick: a later wake does nothing', async () => {
     vi.stubEnv('APP_ROLE', 'worker');
+    await jobGate.open();
     const wake = new SenderWake(sender());
     wake.onModuleInit();
     wake.onModuleDestroy();
@@ -84,6 +88,7 @@ describe('SenderWake: the sender behind wakeSender()', () => {
 
   it('app A closing after app B registered keeps the kick of B (identity check)', async () => {
     vi.stubEnv('APP_ROLE', 'worker');
+    await jobGate.open();
     const a = new SenderWake(sender());
     a.onModuleInit();
     new SenderWake(sender()).onModuleInit();

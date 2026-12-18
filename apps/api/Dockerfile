@@ -96,6 +96,9 @@ RUN --mount=type=cache,id=ayat-pnpm-store,target=/pnpm/store \
  && pnpm install --prefer-offline --frozen-lockfile --prod --store-dir /pnpm/store --filter "api..."
 
 FROM runtime-base
+# deploy/staging/roll.sh hands the jobs over with no pause only from a worker that holds the worker
+# lease; an image without this label stops before the next one starts (docs/09 «Worker handover»).
+LABEL ayat.worker-lease="1"
 COPY --from=build --chown=node:node /repo /repo
 USER node
 WORKDIR /repo/apps/api
