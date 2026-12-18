@@ -67,6 +67,7 @@ export * from './form/picker';
 // The calls' round controls and line icons (the staff app's calls and the lesson room). Mic and
 // camera carry a Call prefix: chat-ui exports its own composer MicIcon / CameraIcon.
 export { RoundButton } from './call/RoundButton';
+export { LessonCall, type CallScheme, type LessonCallProps } from './call/LessonCall';
 export {
   CallArrowIcon,
   CameraIcon as CallCameraIcon,
