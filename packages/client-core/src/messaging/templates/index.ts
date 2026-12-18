@@ -9,6 +9,7 @@ export { templateErrorWords } from './template-errors';
 export { bodyVarCount, draftParams, previewParams, retexted } from './template-draft';
 export { lineCheckCalls, type LineCheckCalls } from './line-check';
 export { crmWebhookCalls, type CrmWebhookCalls } from './crm-webhook';
+export { CRM_INBOX_LIVE_EVENT } from './crm';
 export { communicationsCalls, type CommunicationsCalls } from './communications';
 export { teacherChatCalls, type TeacherChatCalls } from './teacher-chat';
 export {

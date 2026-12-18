@@ -21,6 +21,8 @@ export interface LiveTargets {
    * re-reads all the same; a failed patch is ignored (the read brings the truth).
    */
   rows?(phone: string, rows: readonly LiveRow[]): unknown;
+  /** A crm inbox change (CRM_INBOX_LIVE_EVENT) on this channel: the app invalidates its keys. */
+  crm?(payload: unknown): void;
 }
 
 /** The app's patch, never in the way of the re-read (a throw or a rejection is dropped). */
