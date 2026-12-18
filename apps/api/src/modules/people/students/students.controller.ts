@@ -13,6 +13,7 @@ import {
   listTeacherOptions,
 } from './students.repo';
 import { StudentsService } from './students.service';
+import { StudentsSettings } from './students.settings';
 
 /** Admin-only students CRUD + merge (R-STU-01..05). */
 @ApiBearerAuth()
@@ -22,6 +23,7 @@ export class StudentsController {
     @Inject(DB) private readonly db: Db,
     private readonly students: StudentsService,
     private readonly merges: MergeService,
+    private readonly settings: StudentsSettings,
   ) {}
 
   @Route(routes.list)
@@ -40,8 +42,9 @@ export class StudentsController {
   }
 
   @Route(routes.get)
-  get(@RouteInput() { params }: RouteInputOf<typeof routes.get>) {
-    return getStudentProfile(this.db, params.id);
+  async get(@RouteInput() { params }: RouteInputOf<typeof routes.get>) {
+    const { meeting_link_auto: auto } = await this.settings.read();
+    return getStudentProfile(this.db, params.id, auto);
   }
 
   @Route(routes.create)

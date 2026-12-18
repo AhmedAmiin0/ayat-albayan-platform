@@ -7,6 +7,7 @@ import {
   prefillParams,
   renderTemplateBody,
   sendableTemplateParams,
+  templateForLesson,
   type BodySlot,
   type TemplateParamsInput,
   type TemplateView,
@@ -43,13 +44,14 @@ interface TemplateFormProps {
  * the meeting code. The meeting code when it has a link button, and the live preview.
  */
 export function TemplateForm(props: TemplateFormProps) {
-  const { template, lessons, contactName, onBack, onSend } = props;
+  const { lessons, contactName, onBack, onSend } = props;
   const cycle = useClockCycle();
   const [params, setParams] = useState<TemplateParamsInput>(() => ({
-    ...prefillParams(template, { contactName }),
+    ...prefillParams(props.template, { contactName }),
     ...props.initial,
   }));
   const [lessonId, setLessonId] = useState('');
+  const template = templateForLesson(props.template, lessons.find((l) => l.id === lessonId));
   const [missing, setMissing] = useState(false);
   const positions = POSITIONS.slice(0, template.params.length);
   const withButton = template.buttons.some((b) => b.type === 'url');

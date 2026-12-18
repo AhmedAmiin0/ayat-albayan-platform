@@ -88,6 +88,7 @@ export function studentProfileFixture(over: Partial<StudentProfileView> = {}): S
     },
     teacher: { ...teacherOptionFixture(), display_name_en: null },
     meeting_link: null,
+    platform_classroom: false,
     siblings: [],
     ...over,
   };

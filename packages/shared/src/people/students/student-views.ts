@@ -62,8 +62,10 @@ export interface StudentProfile extends StudentRef {
   /** The main number and a second one; absent from an older API or cache. */
   guardian: { id: string; name: string; phone_e164: string; phones?: FamilyPhone[] };
   teacher: { id: string; display_name_ar: string; meeting_link: string | null } | null;
-  /** Override, else the teacher's fixed link (R-STU-05). */
+  /** Override, else the teacher's fixed link (R-STU-05); null when platform_classroom. */
   meeting_link: string | null;
+  /** The family gets a new classroom link per lesson; absent from an older API. */
+  platform_classroom?: boolean;
   siblings: StudentRef[];
 }
 

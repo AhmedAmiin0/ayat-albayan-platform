@@ -80,6 +80,16 @@ describe('RemindersJob — meeting link mode', () => {
     expect(push.notifyAdmins).toHaveBeenCalledTimes(1);
   });
 
+  it('a family whose link message failed gets the plain reminder: never neither', async () => {
+    livekit();
+    const settings = { meeting_link_auto: true };
+    const { job, queries, queued } = fakeJob({ settings, approved: ['lesson_join_link'] });
+    queries.roomLinks.mockResolvedValueOnce({ rows: [], standing: [] });
+    await job.runOnce(NOW);
+    const keys = queued.map((r) => r.template_key);
+    expect(keys).toEqual(['lesson_reminder_plain', 'lesson_reminder_plain', 'teacher_lesson_reminder']);
+  });
+
   it('one template lookup for the day-before reminder and the family link', async () => {
     livekit();
     const { job, queries } = fakeJob({ settings: { reminder_24h_enabled: true } });

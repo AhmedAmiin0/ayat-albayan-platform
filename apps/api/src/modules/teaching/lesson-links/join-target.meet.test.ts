@@ -12,18 +12,31 @@ const lesson = (over: Partial<JoinLesson> = {}): JoinLesson => ({
   meeting_mode: 'platform',
   ...over,
 });
-const ctx = { teacherId: T, now: new Date('2026-11-06T11:55:00Z') };
+const ORIGIN = 'https://app.example';
+const ROOM = 'https://app.example/classroom/L1';
+const ctx = { teacherId: T, now: new Date('2026-11-06T11:55:00Z'), auto: false, origin: ORIGIN };
+const fixed = (over: Partial<JoinLesson> = {}) => lesson({ meeting_mode: 'static', ...over });
 
 describe('meetTarget (GET /meet/:token)', () => {
-  it('the lesson’s stored link, on a platform lesson too (never our classroom)', () => {
-    expect(meetTarget(lesson(), ctx)).toBe(MEET);
-    expect(meetTarget(lesson({ meeting_mode: 'static' }), ctx)).toBe(MEET);
+  it('a platform lesson: our classroom, never its stored Meet link', () => {
+    expect(meetTarget(lesson(), ctx)).toBe(ROOM);
+    expect(meetTarget(lesson({ meeting_mode: null }), { ...ctx, auto: true })).toBe(ROOM);
+    expect(meetTarget(lesson({ meeting_link: null }), ctx)).toBe(ROOM);
   });
 
-  it('null without a usable stored link: none, credentials, or another scheme', () => {
-    expect(meetTarget(lesson({ meeting_link: null }), ctx)).toBeNull();
-    expect(meetTarget(lesson({ meeting_link: 'https://u:p@evil.example/x' }), ctx)).toBeNull();
-    expect(meetTarget(lesson({ meeting_link: 'javascript:alert(1)' }), ctx)).toBeNull();
+  it('a platform lesson with no web origin configured: null, never Meet', () => {
+    expect(meetTarget(lesson(), { ...ctx, origin: '' })).toBeNull();
+  });
+
+  it('a static lesson: its stored link, as before', () => {
+    expect(meetTarget(fixed(), ctx)).toBe(MEET);
+    expect(meetTarget(lesson({ meeting_mode: null }), ctx)).toBe(MEET);
+  });
+
+  it('a static lesson without a usable stored link: null (none, credentials, another scheme)', () => {
+    expect(meetTarget(fixed({ meeting_link: null }), ctx)).toBeNull();
+    expect(meetTarget(fixed({ meeting_link: 'https://u:p@evil.example/x' }), ctx)).toBeNull();
+    expect(meetTarget(fixed({ meeting_link: 'javascript:alert(1)' }), ctx)).toBeNull();
   });
 
   it('null: no lesson, another teacher’s now, cancelled or moved, or long over', () => {

@@ -8,7 +8,7 @@ import { sendTemplate } from '@/features/messaging/inbox/api/api';
 import { LessonPicker } from '@/features/messaging/inbox/lead/LessonPicker';
 import { useInboxMode } from '@/features/messaging/inbox/shared/mode';
 import { TemplateParamFields } from './TemplateParamFields';
-import { lessonValues, missingParams, prefillParams, toParamsInput, type ParamValues, type PrefillContext } from '@/features/messaging/inbox/composer/lib/template-params';
+import { forLesson, lessonValues, missingParams, prefillParams, toParamsInput, type ParamValues, type PrefillContext } from '@/features/messaging/inbox/composer/lib/template-params';
 import { sendErrorText } from '@/features/messaging/inbox/composer/lib/send-error';
 import { sendStart, settleOwnSend } from '@/features/messaging/inbox/composer/lib/send-start';
 import { showAnswer } from '@/features/messaging/inbox/api/send-cache';
@@ -55,7 +55,8 @@ export function TemplateComposer({ phone, context, teacher, reopen }: TemplateCo
   const [values, setValues] = useState<ParamValues>(prefill);
   const [tried, setTried] = useState(false);
   const requestId = useRef(crypto.randomUUID());
-  const tpl = approved.find((x) => x.key === key);
+  const picked = lessons.find((l) => l.id === lessonId);
+  const tpl = forLesson(approved.find((x) => x.key === key), picked);
   const withLesson = !!tpl && needsLesson(tpl.params);
   function pick(next: string) {
     const chosen = approved.find((x) => x.key === next);

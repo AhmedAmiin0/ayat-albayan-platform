@@ -115,11 +115,11 @@ export class RemindersJob extends TickerJob {
     return this.queries.queue(await this.withLinks(rows, candidates, now));
   }
 
-  /** The families' links in place of their plain reminders; on a failure every reminder stays. */
+  /** A platform family's link replaces its plain reminder, unless it failed: never neither. */
   private async withLinks(rows: Rows, links: readonly RoomCandidate[], now: Date): Promise<Rows> {
     try {
-      const minted = await this.queries.roomLinks(links, now);
-      return [...withoutPlain(rows, links), ...minted];
+      const linked = await this.queries.roomLinks(links, now);
+      return [...withoutPlain(rows, linked.standing), ...linked.rows];
     } catch (e) {
       this.log.warn(`family classroom links failed: ${e instanceof Error ? e.message : String(e)}`);
       return [...rows];

@@ -69,7 +69,10 @@ export function fakeJob(opts: JobOpts = {}) {
     teacherAlerts: vi.fn(async (_lessons: readonly ReminderLesson[]) =>
       new Map(opts.alerted ?? []),
     ),
-    roomLinks: vi.fn(async (candidates: readonly RoomCandidate[]) => (candidates.length > 0 ? (opts.room ?? []) : [])),
+    roomLinks: vi.fn(async (candidates: readonly RoomCandidate[]) => ({
+      rows: candidates.length > 0 ? (opts.room ?? []) : [],
+      standing: [...candidates],
+    })),
   };
   // Automatic messages ON unless a test says otherwise (default OFF, migration 162); a lesson
   // needs a confirmation (the confirmation push) unless a test turns it off (default since 11-02).

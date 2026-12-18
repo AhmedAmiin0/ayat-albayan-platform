@@ -67,4 +67,16 @@ describe('StudentMeta', () => {
     expect(link.getAttribute('href')).toBe('https://meet.example/abc');
     expect(link.getAttribute('target')).toBe('_blank');
   });
+
+  it('a static teacher (platform_classroom false) keeps the fixed link', () => {
+    const fixed = student({ meeting_link: 'https://meet.example/abc', platform_classroom: false });
+    render(<StudentMeta student={fixed} />);
+    expect(values()[3]).toBe('meet.example/abc');
+  });
+
+  it('a classroom teacher: a per-lesson platform link instead of a dash', () => {
+    render(<StudentMeta student={student({ platform_classroom: true })} />);
+    expect(values()[3]).toBe(t.students.classroomLink);
+    expect(screen.queryByRole('link', { name: /meet/ })).toBeNull();
+  });
 });

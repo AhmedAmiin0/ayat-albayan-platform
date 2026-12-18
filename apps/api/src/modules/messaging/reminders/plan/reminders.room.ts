@@ -10,11 +10,27 @@ import type { RoomCandidate } from './reminders.links';
 // (migration 191), so a removal from the room (classroom_blocks.join_link_id) holds either way.
 
 
-/** dedup_keys among `keys` already in messages: those links were minted and queued on an earlier tick. */
-async function queuedKeys(db: Db, keys: readonly string[]): Promise<Set<string>> {
-  const { data, error } = await db.from('messages').select('dedup_key').in('dedup_key', [...keys]);
+const keysOf = (rows: readonly { dedup_key: string | null }[]): Set<string> =>
+  new Set(rows.flatMap((m) => (m.dedup_key ? [m.dedup_key] : [])));
+
+const failedSend = (m: { status: string }): boolean => m.status === 'failed';
+
+interface Seen {
+  done: Set<string>;
+  failed: Set<string>;
+}
+
+/**
+ * dedup_keys among `keys` already in messages: those links were minted and queued on an earlier
+ * tick (done); a failed one never reaches the family.
+ */
+async function queuedKeys(db: Db, keys: readonly string[]): Promise<Seen> {
+  const { data, error } = await db
+    .from('messages')
+    .select('dedup_key, status')
+    .in('dedup_key', [...keys]);
   if (error) throw pgError(error);
-  return new Set(data.flatMap((m) => (m.dedup_key ? [m.dedup_key] : [])));
+  return { done: keysOf(data), failed: keysOf(data.filter(failedSend)) };
 }
 
 async function findLink(db: Db, c: RoomCandidate): Promise<string | null> {
@@ -50,14 +66,15 @@ async function saveToken(db: Db, c: RoomCandidate, hash: string): Promise<void> 
  * Each other one gets a fresh token saved on its row first; only the message carries the token.
  * check-then-queue relies on the job's single flight; two API instances could each mint
  * one, and the later save would kill the link the first one queued. One instance runs today.
+ * standing: the candidates whose link is new or not failed; only their plain reminder is dropped.
  */
 export async function roomLinkRows(
   db: Db,
   candidates: readonly RoomCandidate[],
   now: Date,
-): Promise<QueuedMessage[]> {
-  if (candidates.length === 0) return [];
-  const done = await queuedKeys(db, candidates.map((c) => c.dedupKey));
+): Promise<{ rows: QueuedMessage[]; standing: RoomCandidate[] }> {
+  if (candidates.length === 0) return { rows: [], standing: [] };
+  const { done, failed } = await queuedKeys(db, candidates.map((c) => c.dedupKey));
   const rows: QueuedMessage[] = [];
   for (const c of candidates.filter((x) => !done.has(x.dedupKey))) {
     const token = newLinkToken();
@@ -69,5 +86,5 @@ export async function roomLinkRows(
       queuedRow({ ...to, template, dedupKey: c.dedupKey, now, expiresAt: new Date(c.expiresAt) }),
     );
   }
-  return rows;
+  return { rows, standing: candidates.filter((c) => !failed.has(c.dedupKey)) };
 }

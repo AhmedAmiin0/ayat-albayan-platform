@@ -562,6 +562,7 @@
     "timeline": "All lessons, reports, messages, and payments",
     "invalidField": "Check the “{field}” field",
     "effectiveLink": "Link that will be sent to the guardian",
+    "classroomLink": "A separate link for each lesson on the academy platform",
     "siblings": "Other students on the same guardian number",
     "mergeIntoThis": "Merge into this student",
     "hamish": "Note",
@@ -3715,7 +3716,8 @@
       "giphy_not_configured": "No GIPHY key in Integrations yet",
       "reopen_live": "A reopen template was already sent for this chat. Wait for the family to reply.",
       "reopen_tries_used": "Today's reopen tries are used up. Try again tomorrow.",
-      "reopen_not_chat_line": "This template does not go from the chat number. Pick another one."
+      "reopen_not_chat_line": "This template does not go from the chat number. Pick another one.",
+      "meet_on_platform_lesson": "This lesson is held in the academy classroom, so no Meet link goes out. Send its link with «Send the lesson link»."
     },
     "line": {
       "replyFrom": "Your reply will be sent via: {line}"

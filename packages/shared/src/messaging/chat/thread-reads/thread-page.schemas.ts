@@ -18,6 +18,11 @@ export const threadLessonSchema = z.object({
   /** scheduled or confirmed, for the reply note; both absent in an old cache. */
   status: lessonStatusSchema.optional(),
   ends_at: instant.optional(),
+  /**
+   * Held in our classroom (usesPlatform): a template's meeting button (Meet code, Jitsi room) is
+   * refused for it, so the composer neither asks for nor sends one. Absent: held elsewhere.
+   */
+  platform: z.boolean().optional(),
 });
 export type ThreadLesson = z.infer<typeof threadLessonSchema>;
 

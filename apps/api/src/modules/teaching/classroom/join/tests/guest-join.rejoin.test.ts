@@ -13,7 +13,10 @@ import {
 import { resolverOf } from '@/modules/teaching/classroom/family-link/family-link.fakes';
 import { GuestJoinService } from '@/modules/teaching/classroom/join/guest-join.service';
 import { PublicJoinLimit } from '@/modules/teaching/classroom/join/join-limit';
-import type { Inside } from '@/modules/teaching/classroom/max-duration/kept-rooms.types';
+import type {
+  Inside,
+  RoomPerson,
+} from '@/modules/teaching/classroom/max-duration/kept-rooms.types';
 import {
   roomLesson,
   seat,
@@ -28,6 +31,8 @@ import {
 // The student's connection dropped after the end (17:00): back by their link while the teacher
 // keeps the room.
 const AFTER = new Date('2026-10-05T17:10:00Z');
+/** The student reached the room before the drop (by any of their links). */
+const WAS_IN: RoomPerson[] = [{ student_id: STUDENT_ID }];
 
 let q: ReturnType<typeof queries>;
 let mod: ReturnType<typeof moderation>;
@@ -42,9 +47,9 @@ const join = (now: Date) =>
   service().join({ linkToken: LINK_TOKEN, ip: '9.9.9.9', body: { name: 'سهيلة' } }, now);
 const refusal = async (p: Promise<unknown>) =>
   ((await p.catch((e: unknown) => e)) as HttpException).getResponse();
-const inside = (people: readonly Inside[]) =>
+const inside = (people: readonly Inside[], entered: readonly RoomPerson[] = WAS_IN) =>
   mod.roomLessons.mockResolvedValue([
-    roomLesson(LESSON_ID, { ends_at: LESSON.ends_at, inside: people }),
+    roomLesson(LESSON_ID, { ends_at: LESSON.ends_at, inside: people, entered }),
   ]);
 
 beforeEach(() => {
@@ -67,6 +72,13 @@ describe("a student's lesson link after the end", () => {
     expect(mod.addParticipant).not.toHaveBeenCalled();
   });
 
+  it('is refused when the student never reached the room: a first join after the end', async () => {
+    inside([TEACHER], []);
+    expect(await refusal(join(AFTER))).toMatchObject({ code: 'outside_lesson_window' });
+    inside([TEACHER], [{ student_id: 'another-student' }]);
+    expect(await refusal(join(AFTER))).toMatchObject({ code: 'outside_lesson_window' });
+  });
+
   it('is refused after the classroom window close, even with the teacher inside', async () => {
     inside([TEACHER]);
     expect(await refusal(join(CLOSED))).toMatchObject({ code: 'outside_lesson_window' });
@@ -79,6 +91,22 @@ describe("a student's lesson link after the end", () => {
     q.lesson.mockResolvedValueOnce({ ...LESSON, room_ended_at: '2026-10-05T17:05:00.000Z' });
     expect(await refusal(join(AFTER))).toMatchObject({ code: 'lesson_ended' });
     expect(mod.roomLessons).not.toHaveBeenCalled();
+  });
+});
+
+describe('a link staff sent for a student («أرسل رابط الحلقة»)', () => {
+  beforeEach(() => {
+    q.linkByHash.mockResolvedValue(linkRow({ sent_for_student_id: STUDENT_ID }));
+  });
+
+  it('is the student side: after the end, refused unless the teacher keeps the room', async () => {
+    expect(await refusal(join(AFTER))).toMatchObject({ code: 'outside_lesson_window' });
+    expect(mod.addParticipant).not.toHaveBeenCalled();
+  });
+
+  it('comes back while the teacher is inside when that student was in before', async () => {
+    inside([TEACHER]);
+    await expect(join(AFTER)).resolves.toMatchObject({ role: 'guest' });
   });
 });
 
