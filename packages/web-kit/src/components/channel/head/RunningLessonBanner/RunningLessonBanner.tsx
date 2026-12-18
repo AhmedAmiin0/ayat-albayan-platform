@@ -5,7 +5,8 @@ import { useRunningLessonBanner } from './use-running-lesson-banner';
 
 /**
  * A live lesson (docs/72 Part 7 item 4), pinned over its chat or listed on the chat list: whose,
- * how long it has run, when it ends, and the one filled way in. The minutes are not announced.
+ * how long it has run, when it ends, and the one filled way in, none when the server refuses a
+ * join back past the end. The minutes are not announced.
  */
 export function RunningLessonBanner(p: RunningLessonBannerProps) {
   const { title, meta, action, join } = useRunningLessonBanner(p);
@@ -23,9 +24,11 @@ export function RunningLessonBanner(p: RunningLessonBannerProps) {
           {meta}
         </p>
       </div>
-      <Button size="sm" disabled={p.busy} onClick={join}>
-        {action}
-      </Button>
+      {action === null ? null : (
+        <Button size="sm" disabled={p.busy} onClick={join}>
+          {action}
+        </Button>
+      )}
     </section>
   );
 }

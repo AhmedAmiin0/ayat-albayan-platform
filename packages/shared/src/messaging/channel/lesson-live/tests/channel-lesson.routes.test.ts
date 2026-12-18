@@ -58,6 +58,15 @@ describe('channelLessonRoutes', () => {
     expect(routes.teacherRunningAll.response.safeParse(leak).success).toBe(false);
   });
 
+  it('can_join is only ever false, and absent leaves the way in', () => {
+    const refused = { running: { ...RUNNING, can_join: false }, server_now: NOW };
+    expect(routes.portalRunning.response.parse(refused).running?.can_join).toBe(false);
+    const yes = { running: { ...RUNNING, can_join: true }, server_now: NOW };
+    expect(routes.portalRunning.response.safeParse(yes).success).toBe(false);
+    const list = { items: [{ ...RUNNING, student_id: ID, can_join: false }], server_now: NOW };
+    expect(routes.teacherRunningAll.response.parse(list)).toEqual(list);
+  });
+
   it('lets each audience in by its own permission under the student-channels tag', () => {
     const access = Object.values(routes).map((r) => r.permissions.join());
     expect(access).toEqual([

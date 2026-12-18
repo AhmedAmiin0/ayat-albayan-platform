@@ -52,13 +52,21 @@ test('past ends_at: time is up and the way in stays (the server decides a join b
   expect(screen.getByText(w.join)).toBeOnTheScreen();
 });
 
+test('past ends_at with a join back refused (can_join false): no way in at all', async () => {
+  const late = { serverNow: '2026-12-18T14:50:00.000Z', elapsedMs: 0 };
+  await draw({ lesson: { ...LESSON, can_join: false }, at: late });
+  expect(screen.getByLabelText(new RegExp(w.timeUp))).toBeOnTheScreen();
+  expect(screen.queryByText(w.join)).toBeNull();
+  expect(screen.queryByRole('button')).toBeNull();
+});
+
 test('at ends_at exactly the way in is still offered', async () => {
   await draw({ at: { serverNow: '2026-12-18T14:45:00.000Z', elapsedMs: 0 } });
   expect(screen.getByText(w.join)).toBeOnTheScreen();
 });
 
-test('the showcase: join, back, a named row, busy, time up, and an LTR row', async () => {
+test('the showcase: join, back, a named row, busy, time up, refused, and an LTR row', async () => {
   await render(<RunningLessonBannerShowcase />);
-  expect(screen.getAllByTestId('running-lesson-banner')).toHaveLength(6);
+  expect(screen.getAllByTestId('running-lesson-banner')).toHaveLength(7);
   expect(screen.getByTestId('showcase-ltr')).toHaveStyle({ direction: 'ltr' });
 });

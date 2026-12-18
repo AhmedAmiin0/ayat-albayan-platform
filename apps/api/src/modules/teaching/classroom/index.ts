@@ -35,5 +35,11 @@ export {
   type RecordingRow,
 } from './recordings/recording.repo';
 export { studentBack } from './join/join-gate';
-export type { RoomLesson } from './max-duration/kept-rooms.types';
+export {
+  linkStudentOf,
+  roomOf,
+  studentMayRejoin,
+  teacherMayRejoin,
+} from './max-duration/kept-rooms';
+export type { RoomLesson, RoomPerson } from './max-duration/kept-rooms.types';
 export { readRoomLessons } from './max-duration/max-duration.repo';

@@ -29,7 +29,7 @@ export interface RunningBannerLines {
   meta: string;
   /** The words read as one line. */
   label: string;
-  /** «Join», or «Back to the lesson» when inside. */
-  action: string;
+  /** «Join», or «Back to the lesson» when inside; null when the server refuses a join back. */
+  action: string | null;
   lessonId: string;
 }

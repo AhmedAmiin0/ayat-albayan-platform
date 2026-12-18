@@ -6,10 +6,12 @@ const noop = () => undefined;
 const { running: LESSON, at: AT } = LESSON_BAR_SAMPLES;
 const BACK = { ...LESSON, inside: true };
 const TIME_UP = { serverNow: '2026-12-18T14:50:00.000Z', elapsedMs: 0 };
+const REFUSED = { ...LESSON, can_join: false as const };
 
 /**
  * At 360 px in RTL and LTR, light and dark: the chat's own banner with «join», the viewer back in
- * the room, a named row of the chat list's top bar, a join on its way, and time up while out.
+ * the room, a named row of the chat list's top bar, a join on its way, time up while out, and
+ * time up with a join back refused (no button).
  * The 44 px button is the only target; nothing moves, so reduced motion changes nothing.
  */
 export function RunningLessonBannerShowcase() {
@@ -34,6 +36,7 @@ export function RunningLessonBannerShowcase() {
           />
           <RunningLessonBanner lesson={LESSON} at={AT} tz="Asia/Riyadh" onJoin={noop} busy />
           <RunningLessonBanner lesson={LESSON} at={TIME_UP} tz="Asia/Riyadh" onJoin={noop} />
+          <RunningLessonBanner lesson={REFUSED} at={TIME_UP} tz="Asia/Riyadh" onJoin={noop} />
         </section>
       ))}
     </div>
