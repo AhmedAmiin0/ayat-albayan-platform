@@ -24,7 +24,7 @@ const oneStudent = z.object({ studentIds: z.tuple([z.uuid()]) });
 const fitsPackage = (sub: CourseSubscription, req: BookingRequest): boolean =>
   sub.duration === req.durationMin && sub.package === req.package;
 
-type Tie = { sub: CourseSubscription; studentId: string; remaining: number };
+interface Tie { sub: CourseSubscription; studentId: string; remaining: number }
 
 /**
  * The course side of the admin's package booking (docs/75 call 2). Tied to the student's
