@@ -886,6 +886,144 @@ export type Database = {
           },
         ];
       };
+      contact_identities: {
+        Row: {
+          channel: Database['public']['Enums']['conversation_channel'];
+          contact_id: string;
+          created_at: string;
+          external_id: string;
+          id: string;
+        };
+        Insert: {
+          channel: Database['public']['Enums']['conversation_channel'];
+          contact_id: string;
+          created_at?: string;
+          external_id: string;
+          id?: string;
+        };
+        Update: {
+          channel?: Database['public']['Enums']['conversation_channel'];
+          contact_id?: string;
+          created_at?: string;
+          external_id?: string;
+          id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'contact_identities_contact_id_fkey';
+            columns: ['contact_id'];
+            isOneToOne: false;
+            referencedRelation: 'contacts';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      contacts: {
+        Row: {
+          created_at: string;
+          display_name: string | null;
+          guardian_id: string | null;
+          id: string;
+          lead_id: string | null;
+          teacher_id: string | null;
+          updated_at: string;
+        };
+        Insert: {
+          created_at?: string;
+          display_name?: string | null;
+          guardian_id?: string | null;
+          id?: string;
+          lead_id?: string | null;
+          teacher_id?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          display_name?: string | null;
+          guardian_id?: string | null;
+          id?: string;
+          lead_id?: string | null;
+          teacher_id?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'contacts_guardian_id_fkey';
+            columns: ['guardian_id'];
+            isOneToOne: false;
+            referencedRelation: 'guardians';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'contacts_lead_id_fkey';
+            columns: ['lead_id'];
+            isOneToOne: false;
+            referencedRelation: 'leads';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'contacts_teacher_id_fkey';
+            columns: ['teacher_id'];
+            isOneToOne: false;
+            referencedRelation: 'teachers';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      conversations: {
+        Row: {
+          assignee_id: string | null;
+          channel: Database['public']['Enums']['conversation_channel'];
+          closed_at: string | null;
+          contact_id: string | null;
+          created_at: string;
+          external_id: string;
+          id: string;
+          snoozed_until: string | null;
+          status: Database['public']['Enums']['conversation_status'];
+          updated_at: string;
+        };
+        Insert: {
+          assignee_id?: string | null;
+          channel: Database['public']['Enums']['conversation_channel'];
+          closed_at?: string | null;
+          contact_id?: string | null;
+          created_at?: string;
+          external_id: string;
+          id?: string;
+          snoozed_until?: string | null;
+          status?: Database['public']['Enums']['conversation_status'];
+          updated_at?: string;
+        };
+        Update: {
+          assignee_id?: string | null;
+          channel?: Database['public']['Enums']['conversation_channel'];
+          closed_at?: string | null;
+          contact_id?: string | null;
+          created_at?: string;
+          external_id?: string;
+          id?: string;
+          snoozed_until?: string | null;
+          status?: Database['public']['Enums']['conversation_status'];
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'conversations_assignee_id_fkey';
+            columns: ['assignee_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'conversations_contact_id_fkey';
+            columns: ['contact_id'];
+            isOneToOne: false;
+            referencedRelation: 'contacts';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       course_pause_lessons: {
         Row: {
           chargeable_before: boolean;
@@ -3385,6 +3523,7 @@ export type Database = {
           attempts: number;
           body: string | null;
           channel: string;
+          conversation_id: string | null;
           correction_text: string | null;
           corrects_id: string | null;
           created_at: string;
@@ -3442,6 +3581,7 @@ export type Database = {
           attempts?: number;
           body?: string | null;
           channel?: string;
+          conversation_id?: string | null;
           correction_text?: string | null;
           corrects_id?: string | null;
           created_at?: string;
@@ -3499,6 +3639,7 @@ export type Database = {
           attempts?: number;
           body?: string | null;
           channel?: string;
+          conversation_id?: string | null;
           correction_text?: string | null;
           corrects_id?: string | null;
           created_at?: string;
@@ -3552,6 +3693,13 @@ export type Database = {
           wa_pricing_category?: string | null;
         };
         Relationships: [
+          {
+            foreignKeyName: 'messages_conversation_fk';
+            columns: ['conversation_id'];
+            isOneToOne: false;
+            referencedRelation: 'conversations';
+            referencedColumns: ['id'];
+          },
           {
             foreignKeyName: 'messages_hidden_by_fkey';
             columns: ['hidden_by'];
@@ -5966,6 +6114,7 @@ export type Database = {
       wa_numbers: {
         Row: {
           app_id: string | null;
+          channel: Database['public']['Enums']['conversation_channel'];
           checked_at: string | null;
           created_at: string;
           display_phone_e164: string | null;
@@ -5980,9 +6129,11 @@ export type Database = {
           fallback_rank: number;
           health: Json | null;
           id: string;
+          ig_user_id: string | null;
           is_default: boolean;
           label: string;
           meta_app_id: string | null;
+          page_id: string | null;
           phone_number_id: string;
           provider: string;
           purpose: Database['public']['Enums']['wa_line'];
@@ -5992,6 +6143,7 @@ export type Database = {
         };
         Insert: {
           app_id?: string | null;
+          channel?: Database['public']['Enums']['conversation_channel'];
           checked_at?: string | null;
           created_at?: string;
           display_phone_e164?: string | null;
@@ -6006,9 +6158,11 @@ export type Database = {
           fallback_rank?: number;
           health?: Json | null;
           id?: string;
+          ig_user_id?: string | null;
           is_default?: boolean;
           label: string;
           meta_app_id?: string | null;
+          page_id?: string | null;
           phone_number_id: string;
           provider?: string;
           purpose: Database['public']['Enums']['wa_line'];
@@ -6018,6 +6172,7 @@ export type Database = {
         };
         Update: {
           app_id?: string | null;
+          channel?: Database['public']['Enums']['conversation_channel'];
           checked_at?: string | null;
           created_at?: string;
           display_phone_e164?: string | null;
@@ -6032,9 +6187,11 @@ export type Database = {
           fallback_rank?: number;
           health?: Json | null;
           id?: string;
+          ig_user_id?: string | null;
           is_default?: boolean;
           label?: string;
           meta_app_id?: string | null;
+          page_id?: string | null;
           phone_number_id?: string;
           provider?: string;
           purpose?: Database['public']['Enums']['wa_line'];
@@ -6608,6 +6765,26 @@ export type Database = {
       course_stop_plan: { Args: { p_at: string; p_subscription: string }; Returns: Json };
       create_booking: { Args: { p_actor: string; p_booking: Json }; Returns: Json };
       create_instant_lesson: { Args: { p_actor: string; p_booking: Json }; Returns: Json };
+      crm_conversation_parity: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          conversations: number;
+          identity_gaps: number;
+          message_gaps: number;
+          summaries: number;
+          summary_gaps: number;
+          wrong_conversation_gaps: number;
+        }[];
+      };
+      crm_phone_links: {
+        Args: { p_phone: string };
+        Returns: {
+          display_name: string;
+          guardian_id: string;
+          lead_id: string;
+          teacher_id: string;
+        }[];
+      };
       crm_media_copy_batch: {
         Args: { p_host: string; p_limit: number; p_max_attempts: number };
         Returns: { id: string }[];
@@ -7075,6 +7252,8 @@ export type Database = {
       assistant_commission_type: 'percent' | 'fixed';
       attendance: 'on_time' | 'late' | 'excused' | 'absent';
       booking_kind: 'trial' | 'package' | 'makeup';
+      conversation_channel: 'whatsapp' | 'instagram' | 'messenger';
+      conversation_status: 'open' | 'pending' | 'snoozed' | 'closed';
       payment_kind: 'payment' | 'refund';
       feedback_kind: 'trial' | 'subscription';
       feedback_quick_rating: 'excellent' | 'good' | 'needs_work';
@@ -7274,6 +7453,8 @@ export const Constants = {
       assistant_commission_type: ['percent', 'fixed'],
       attendance: ['on_time', 'late', 'excused', 'absent'],
       booking_kind: ['trial', 'package', 'makeup'],
+      conversation_channel: ['whatsapp', 'instagram', 'messenger'],
+      conversation_status: ['open', 'pending', 'snoozed', 'closed'],
       payment_kind: ['payment', 'refund'],
       feedback_kind: ['trial', 'subscription'],
       feedback_quick_rating: ['excellent', 'good', 'needs_work'],

@@ -56,6 +56,9 @@ export const OWNED_VALUE_GROUPS = {
   ],
   sending: ['messaging_enabled', 'auto_messages_enabled', 'crm_cutover_done', 'comms_source'],
   teacher_chat: [...TEACHER_CHAT_KEYS, ...TEACHER_CHAT_SWITCH_KEYS],
+  crm: ['crm_inbox_enabled', 'crm_contacts_enabled', 'crm_pipeline_enabled', 'crm_broadcasts_enabled',
+    'crm_automations_enabled', 'crm_ai_enabled', 'crm_dashboard_enabled'],
+  crm_connections: ['crm_instagram_enabled', 'crm_messenger_enabled', 'crm_api_enabled'],
 } as const satisfies Record<string, readonly SettingKey[]>;
 export type OwnedValueGroupId = keyof typeof OWNED_VALUE_GROUPS | 'google';
 

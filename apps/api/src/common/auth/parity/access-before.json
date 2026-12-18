@@ -90,6 +90,8 @@
   "ConfigEntriesController.update": ["admin"],
   "ConfigParityController.get": ["admin"],
   "CrmWebhookController.register": ["admin"],
+  "CrmSectionsController.save": ["admin"],
+  "CrmSectionsController.view": ["admin"],
   "CustomConfigController.list": ["admin"],
   "CustomConfigController.put": ["admin"],
   "CustomConfigController.remove": ["admin"],

@@ -47,6 +47,10 @@ export const SET_NULL_DEPENDENTS = [
   { table: 'wa_calls', column: 'guardian_id', parent: 'guardians' },
   // A short-link visitor whose verified phone matched a demo family (migration 20261117130100).
   { table: 'short_link_visits', column: 'matched_guardian_id', parent: 'guardians' },
+  // A demo person's contact (docs/77 §4, migration 20261222000100): one per person who chatted.
+  { table: 'contacts', column: 'lead_id', parent: 'leads' },
+  { table: 'contacts', column: 'guardian_id', parent: 'guardians' },
+  { table: 'contacts', column: 'teacher_id', parent: 'teachers' },
   // A reply quoting a demo message (migration 20261117090300); the demo replies go with it.
   { table: 'channel_messages', column: 'reply_to_id', parent: 'channel_messages' },
 ];

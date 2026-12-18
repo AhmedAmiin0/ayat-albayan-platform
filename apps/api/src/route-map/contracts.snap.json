@@ -3739,6 +3739,51 @@
    ]
   }
  },
+ "GET /admin/crm/sections": {
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "sections": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "section": {
+        "type": "string",
+        "enum": [
+         "inbox",
+         "contacts",
+         "pipeline",
+         "broadcasts",
+         "automations",
+         "ai",
+         "dashboard",
+         "instagram",
+         "messenger",
+         "api"
+        ]
+       },
+       "on": {
+        "type": "boolean"
+       },
+       "locked": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "section",
+       "on",
+       "locked"
+      ]
+     }
+    }
+   },
+   "required": [
+    "sections"
+   ]
+  }
+ },
  "GET /admin/google/connect": {
   "response": {
    "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -6952,6 +6997,29 @@
        "short_links.manage",
        "short_links.all",
        "student_channels.monitor",
+       "inbox.read_all",
+       "inbox.claim",
+       "inbox.assign",
+       "inbox.notes",
+       "inbox.close",
+       "inbox.ai_suggest",
+       "inbox.template_after_window",
+       "inbox.preview_as",
+       "contacts.read",
+       "contacts.edit",
+       "contacts.import",
+       "contacts.merge",
+       "tags.manage",
+       "fields.manage",
+       "pipeline.read",
+       "pipeline.move",
+       "pipeline.manage",
+       "broadcast.send",
+       "automation.manage",
+       "ai.manage",
+       "crm.dashboard",
+       "channels.manage",
+       "api.manage",
        "payments.read",
        "payments.write",
        "subscriptions.read",
@@ -8729,7 +8797,8 @@
            "communications",
            "google_sync",
            "notifications",
-           "teacher_chat"
+           "teacher_chat",
+           "crm_sections"
           ]
          },
          {
@@ -18545,6 +18614,7 @@
        "classroom",
        "reports",
        "messaging",
+       "crm",
        "finance",
        "system",
        "self"
@@ -18624,6 +18694,29 @@
         "short_links.manage",
         "short_links.all",
         "student_channels.monitor",
+        "inbox.read_all",
+        "inbox.claim",
+        "inbox.assign",
+        "inbox.notes",
+        "inbox.close",
+        "inbox.ai_suggest",
+        "inbox.template_after_window",
+        "inbox.preview_as",
+        "contacts.read",
+        "contacts.edit",
+        "contacts.import",
+        "contacts.merge",
+        "tags.manage",
+        "fields.manage",
+        "pipeline.read",
+        "pipeline.move",
+        "pipeline.manage",
+        "broadcast.send",
+        "automation.manage",
+        "ai.manage",
+        "crm.dashboard",
+        "channels.manage",
+        "api.manage",
         "payments.read",
         "payments.write",
         "subscriptions.read",
@@ -27700,6 +27793,29 @@
         "short_links.manage",
         "short_links.all",
         "student_channels.monitor",
+        "inbox.read_all",
+        "inbox.claim",
+        "inbox.assign",
+        "inbox.notes",
+        "inbox.close",
+        "inbox.ai_suggest",
+        "inbox.template_after_window",
+        "inbox.preview_as",
+        "contacts.read",
+        "contacts.edit",
+        "contacts.import",
+        "contacts.merge",
+        "tags.manage",
+        "fields.manage",
+        "pipeline.read",
+        "pipeline.move",
+        "pipeline.manage",
+        "broadcast.send",
+        "automation.manage",
+        "ai.manage",
+        "crm.dashboard",
+        "channels.manage",
+        "api.manage",
         "payments.read",
         "payments.write",
         "subscriptions.read",
@@ -33909,6 +34025,36 @@
      "type": "string",
      "minLength": 0,
      "maxLength": 36
+    },
+    "crm_inbox_enabled": {
+     "type": "boolean"
+    },
+    "crm_contacts_enabled": {
+     "type": "boolean"
+    },
+    "crm_pipeline_enabled": {
+     "type": "boolean"
+    },
+    "crm_broadcasts_enabled": {
+     "type": "boolean"
+    },
+    "crm_automations_enabled": {
+     "type": "boolean"
+    },
+    "crm_ai_enabled": {
+     "type": "boolean"
+    },
+    "crm_dashboard_enabled": {
+     "type": "boolean"
+    },
+    "crm_instagram_enabled": {
+     "type": "boolean"
+    },
+    "crm_messenger_enabled": {
+     "type": "boolean"
+    },
+    "crm_api_enabled": {
+     "type": "boolean"
     }
    },
    "required": [
@@ -33991,7 +34137,17 @@
     "teacher_statements_enabled",
     "teacher_feedback_enabled",
     "teacher_student_chat_mode",
-    "teacher_chat_number_id"
+    "teacher_chat_number_id",
+    "crm_inbox_enabled",
+    "crm_contacts_enabled",
+    "crm_pipeline_enabled",
+    "crm_broadcasts_enabled",
+    "crm_automations_enabled",
+    "crm_ai_enabled",
+    "crm_dashboard_enabled",
+    "crm_instagram_enabled",
+    "crm_messenger_enabled",
+    "crm_api_enabled"
    ]
   }
  },
@@ -51443,7 +51599,8 @@
           "communications",
           "google_sync",
           "notifications",
-          "teacher_chat"
+          "teacher_chat",
+          "crm_sections"
          ]
         },
         {
@@ -56650,7 +56807,7 @@
      ]
     },
     "permissions": {
-     "maxItems": 99,
+     "maxItems": 122,
      "type": "array",
      "items": {
       "type": "string",
@@ -56724,6 +56881,29 @@
        "short_links.manage",
        "short_links.all",
        "student_channels.monitor",
+       "inbox.read_all",
+       "inbox.claim",
+       "inbox.assign",
+       "inbox.notes",
+       "inbox.close",
+       "inbox.ai_suggest",
+       "inbox.template_after_window",
+       "inbox.preview_as",
+       "contacts.read",
+       "contacts.edit",
+       "contacts.import",
+       "contacts.merge",
+       "tags.manage",
+       "fields.manage",
+       "pipeline.read",
+       "pipeline.move",
+       "pipeline.manage",
+       "broadcast.send",
+       "automation.manage",
+       "ai.manage",
+       "crm.dashboard",
+       "channels.manage",
+       "api.manage",
        "payments.read",
        "payments.write",
        "subscriptions.read",
@@ -56866,6 +57046,29 @@
        "short_links.manage",
        "short_links.all",
        "student_channels.monitor",
+       "inbox.read_all",
+       "inbox.claim",
+       "inbox.assign",
+       "inbox.notes",
+       "inbox.close",
+       "inbox.ai_suggest",
+       "inbox.template_after_window",
+       "inbox.preview_as",
+       "contacts.read",
+       "contacts.edit",
+       "contacts.import",
+       "contacts.merge",
+       "tags.manage",
+       "fields.manage",
+       "pipeline.read",
+       "pipeline.move",
+       "pipeline.manage",
+       "broadcast.send",
+       "automation.manage",
+       "ai.manage",
+       "crm.dashboard",
+       "channels.manage",
+       "api.manage",
        "payments.read",
        "payments.write",
        "subscriptions.read",
@@ -57962,6 +58165,36 @@
      "minLength": 0,
      "maxLength": 36
     },
+    "crm_inbox_enabled": {
+     "type": "boolean"
+    },
+    "crm_contacts_enabled": {
+     "type": "boolean"
+    },
+    "crm_pipeline_enabled": {
+     "type": "boolean"
+    },
+    "crm_broadcasts_enabled": {
+     "type": "boolean"
+    },
+    "crm_automations_enabled": {
+     "type": "boolean"
+    },
+    "crm_ai_enabled": {
+     "type": "boolean"
+    },
+    "crm_dashboard_enabled": {
+     "type": "boolean"
+    },
+    "crm_instagram_enabled": {
+     "type": "boolean"
+    },
+    "crm_messenger_enabled": {
+     "type": "boolean"
+    },
+    "crm_api_enabled": {
+     "type": "boolean"
+    },
     "saved": {
      "type": "array",
      "items": {
@@ -58046,7 +58279,17 @@
        "teacher_statements_enabled",
        "teacher_feedback_enabled",
        "teacher_student_chat_mode",
-       "teacher_chat_number_id"
+       "teacher_chat_number_id",
+       "crm_inbox_enabled",
+       "crm_contacts_enabled",
+       "crm_pipeline_enabled",
+       "crm_broadcasts_enabled",
+       "crm_automations_enabled",
+       "crm_ai_enabled",
+       "crm_dashboard_enabled",
+       "crm_instagram_enabled",
+       "crm_messenger_enabled",
+       "crm_api_enabled"
       ]
      }
     },
@@ -58140,7 +58383,17 @@
        "teacher_statements_enabled",
        "teacher_feedback_enabled",
        "teacher_student_chat_mode",
-       "teacher_chat_number_id"
+       "teacher_chat_number_id",
+       "crm_inbox_enabled",
+       "crm_contacts_enabled",
+       "crm_pipeline_enabled",
+       "crm_broadcasts_enabled",
+       "crm_automations_enabled",
+       "crm_ai_enabled",
+       "crm_dashboard_enabled",
+       "crm_instagram_enabled",
+       "crm_messenger_enabled",
+       "crm_api_enabled"
       ]
      }
     }
@@ -58226,6 +58479,16 @@
     "teacher_feedback_enabled",
     "teacher_student_chat_mode",
     "teacher_chat_number_id",
+    "crm_inbox_enabled",
+    "crm_contacts_enabled",
+    "crm_pipeline_enabled",
+    "crm_broadcasts_enabled",
+    "crm_automations_enabled",
+    "crm_ai_enabled",
+    "crm_dashboard_enabled",
+    "crm_instagram_enabled",
+    "crm_messenger_enabled",
+    "crm_api_enabled",
     "saved",
     "moved",
     "invalid"
@@ -92787,7 +93050,7 @@
      ]
     },
     "permissions": {
-     "maxItems": 99,
+     "maxItems": 122,
      "type": "array",
      "items": {
       "type": "string",
@@ -92861,6 +93124,29 @@
        "short_links.manage",
        "short_links.all",
        "student_channels.monitor",
+       "inbox.read_all",
+       "inbox.claim",
+       "inbox.assign",
+       "inbox.notes",
+       "inbox.close",
+       "inbox.ai_suggest",
+       "inbox.template_after_window",
+       "inbox.preview_as",
+       "contacts.read",
+       "contacts.edit",
+       "contacts.import",
+       "contacts.merge",
+       "tags.manage",
+       "fields.manage",
+       "pipeline.read",
+       "pipeline.move",
+       "pipeline.manage",
+       "broadcast.send",
+       "automation.manage",
+       "ai.manage",
+       "crm.dashboard",
+       "channels.manage",
+       "api.manage",
        "payments.read",
        "payments.write",
        "subscriptions.read",
@@ -93008,6 +93294,29 @@
        "short_links.manage",
        "short_links.all",
        "student_channels.monitor",
+       "inbox.read_all",
+       "inbox.claim",
+       "inbox.assign",
+       "inbox.notes",
+       "inbox.close",
+       "inbox.ai_suggest",
+       "inbox.template_after_window",
+       "inbox.preview_as",
+       "contacts.read",
+       "contacts.edit",
+       "contacts.import",
+       "contacts.merge",
+       "tags.manage",
+       "fields.manage",
+       "pipeline.read",
+       "pipeline.move",
+       "pipeline.manage",
+       "broadcast.send",
+       "automation.manage",
+       "ai.manage",
+       "crm.dashboard",
+       "channels.manage",
+       "api.manage",
        "payments.read",
        "payments.write",
        "subscriptions.read",
@@ -93190,6 +93499,29 @@
        "short_links.manage",
        "short_links.all",
        "student_channels.monitor",
+       "inbox.read_all",
+       "inbox.claim",
+       "inbox.assign",
+       "inbox.notes",
+       "inbox.close",
+       "inbox.ai_suggest",
+       "inbox.template_after_window",
+       "inbox.preview_as",
+       "contacts.read",
+       "contacts.edit",
+       "contacts.import",
+       "contacts.merge",
+       "tags.manage",
+       "fields.manage",
+       "pipeline.read",
+       "pipeline.move",
+       "pipeline.manage",
+       "broadcast.send",
+       "automation.manage",
+       "ai.manage",
+       "crm.dashboard",
+       "channels.manage",
+       "api.manage",
        "payments.read",
        "payments.write",
        "subscriptions.read",
@@ -112991,6 +113323,87 @@
  "POST /webhooks/whatsapp": {
   "response": "empty"
  },
+ "PUT /admin/crm/sections/:section": {
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "section": {
+     "type": "string",
+     "enum": [
+      "inbox",
+      "contacts",
+      "pipeline",
+      "broadcasts",
+      "automations",
+      "ai",
+      "dashboard",
+      "instagram",
+      "messenger",
+      "api"
+     ]
+    }
+   },
+   "required": [
+    "section"
+   ]
+  },
+  "body": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "on": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "on"
+   ]
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "sections": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "section": {
+        "type": "string",
+        "enum": [
+         "inbox",
+         "contacts",
+         "pipeline",
+         "broadcasts",
+         "automations",
+         "ai",
+         "dashboard",
+         "instagram",
+         "messenger",
+         "api"
+        ]
+       },
+       "on": {
+        "type": "boolean"
+       },
+       "locked": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "section",
+       "on",
+       "locked"
+      ]
+     }
+    }
+   },
+   "required": [
+    "sections"
+   ]
+  }
+ },
  "PUT /admin/google/drive": {
   "body": {
    "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -115781,7 +116194,8 @@
           "communications",
           "google_sync",
           "notifications",
-          "teacher_chat"
+          "teacher_chat",
+          "crm_sections"
          ]
         },
         {
@@ -116623,6 +117037,36 @@
      "type": "string",
      "minLength": 0,
      "maxLength": 36
+    },
+    "crm_inbox_enabled": {
+     "type": "boolean"
+    },
+    "crm_contacts_enabled": {
+     "type": "boolean"
+    },
+    "crm_pipeline_enabled": {
+     "type": "boolean"
+    },
+    "crm_broadcasts_enabled": {
+     "type": "boolean"
+    },
+    "crm_automations_enabled": {
+     "type": "boolean"
+    },
+    "crm_ai_enabled": {
+     "type": "boolean"
+    },
+    "crm_dashboard_enabled": {
+     "type": "boolean"
+    },
+    "crm_instagram_enabled": {
+     "type": "boolean"
+    },
+    "crm_messenger_enabled": {
+     "type": "boolean"
+    },
+    "crm_api_enabled": {
+     "type": "boolean"
     }
    },
    "required": [
@@ -116705,7 +117149,17 @@
     "teacher_statements_enabled",
     "teacher_feedback_enabled",
     "teacher_student_chat_mode",
-    "teacher_chat_number_id"
+    "teacher_chat_number_id",
+    "crm_inbox_enabled",
+    "crm_contacts_enabled",
+    "crm_pipeline_enabled",
+    "crm_broadcasts_enabled",
+    "crm_automations_enabled",
+    "crm_ai_enabled",
+    "crm_dashboard_enabled",
+    "crm_instagram_enabled",
+    "crm_messenger_enabled",
+    "crm_api_enabled"
    ]
   }
  },
@@ -117113,6 +117567,36 @@
      "type": "string",
      "minLength": 0,
      "maxLength": 36
+    },
+    "crm_inbox_enabled": {
+     "type": "boolean"
+    },
+    "crm_contacts_enabled": {
+     "type": "boolean"
+    },
+    "crm_pipeline_enabled": {
+     "type": "boolean"
+    },
+    "crm_broadcasts_enabled": {
+     "type": "boolean"
+    },
+    "crm_automations_enabled": {
+     "type": "boolean"
+    },
+    "crm_ai_enabled": {
+     "type": "boolean"
+    },
+    "crm_dashboard_enabled": {
+     "type": "boolean"
+    },
+    "crm_instagram_enabled": {
+     "type": "boolean"
+    },
+    "crm_messenger_enabled": {
+     "type": "boolean"
+    },
+    "crm_api_enabled": {
+     "type": "boolean"
     }
    },
    "required": [
@@ -117195,7 +117679,17 @@
     "teacher_statements_enabled",
     "teacher_feedback_enabled",
     "teacher_student_chat_mode",
-    "teacher_chat_number_id"
+    "teacher_chat_number_id",
+    "crm_inbox_enabled",
+    "crm_contacts_enabled",
+    "crm_pipeline_enabled",
+    "crm_broadcasts_enabled",
+    "crm_automations_enabled",
+    "crm_ai_enabled",
+    "crm_dashboard_enabled",
+    "crm_instagram_enabled",
+    "crm_messenger_enabled",
+    "crm_api_enabled"
    ]
   }
  },
@@ -117604,6 +118098,36 @@
      "type": "string",
      "minLength": 0,
      "maxLength": 36
+    },
+    "crm_inbox_enabled": {
+     "type": "boolean"
+    },
+    "crm_contacts_enabled": {
+     "type": "boolean"
+    },
+    "crm_pipeline_enabled": {
+     "type": "boolean"
+    },
+    "crm_broadcasts_enabled": {
+     "type": "boolean"
+    },
+    "crm_automations_enabled": {
+     "type": "boolean"
+    },
+    "crm_ai_enabled": {
+     "type": "boolean"
+    },
+    "crm_dashboard_enabled": {
+     "type": "boolean"
+    },
+    "crm_instagram_enabled": {
+     "type": "boolean"
+    },
+    "crm_messenger_enabled": {
+     "type": "boolean"
+    },
+    "crm_api_enabled": {
+     "type": "boolean"
     }
    },
    "required": [
@@ -117686,7 +118210,17 @@
     "teacher_statements_enabled",
     "teacher_feedback_enabled",
     "teacher_student_chat_mode",
-    "teacher_chat_number_id"
+    "teacher_chat_number_id",
+    "crm_inbox_enabled",
+    "crm_contacts_enabled",
+    "crm_pipeline_enabled",
+    "crm_broadcasts_enabled",
+    "crm_automations_enabled",
+    "crm_ai_enabled",
+    "crm_dashboard_enabled",
+    "crm_instagram_enabled",
+    "crm_messenger_enabled",
+    "crm_api_enabled"
    ]
   }
  },

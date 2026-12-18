@@ -6957,6 +6957,7 @@
       "classroom": "Classroom and meetings",
       "reports": "Reports and feedback",
       "messaging": "Messaging",
+      "crm": "Communication sections",
       "finance": "Finance",
       "system": "System",
       "self": "Own pages"
@@ -7012,6 +7013,29 @@
       "inbox.send": "Reply to conversations",
       "inbox.media": "Open conversation media",
       "inbox.lists": "Organise chats in lists",
+      "inbox.read_all": "Read every chat",
+      "inbox.claim": "Take an unassigned chat",
+      "inbox.assign": "Assign a chat to a colleague",
+      "inbox.notes": "Write internal notes",
+      "inbox.close": "Close and snooze chats",
+      "inbox.ai_suggest": "Use the AI reply suggestions",
+      "inbox.template_after_window": "Send a template after the reply window",
+      "inbox.preview_as": "Preview the inbox as another role",
+      "contacts.read": "View contacts",
+      "contacts.edit": "Edit contacts",
+      "contacts.import": "Import contacts",
+      "contacts.merge": "Merge duplicate contacts",
+      "tags.manage": "Manage tags",
+      "fields.manage": "Manage custom fields",
+      "pipeline.read": "View the sales pipeline",
+      "pipeline.move": "Move deals between stages",
+      "pipeline.manage": "Manage pipelines and their stages",
+      "broadcast.send": "Send broadcasts",
+      "automation.manage": "Manage automations",
+      "ai.manage": "Manage the AI assistant and its knowledge base",
+      "crm.dashboard": "View the communication dashboard",
+      "channels.manage": "Connect and manage channels",
+      "api.manage": "Manage API keys and outgoing webhooks",
       "messages.read": "View WhatsApp templates and send status",
       "messages.manage": "Retry and resolve failed messages",
       "templates.manage": "Check and submit WhatsApp templates",
@@ -8964,6 +8988,8 @@
       "sending": "Sending and safety (view only)",
       "google": "Google sync (view only)",
       "teacher_chat": "Teacher chats (view only)",
+      "crm": "Communication sections (view only)",
+      "crm_connections": "Channels and integrations (view only)",
       "teachers": "Teacher pages",
       "family": "Family app",
       "system": "System"
@@ -11086,6 +11112,82 @@
     "lessonStarted": "The lesson started",
     "lessonEnded": "The lesson ended · {minutes} min",
     "meetingInvite": "Meeting invitation"
+  },
+  "crmSections": {
+    "title": "Communication sections",
+    "lead": "Turn on only what you need. Turning a section off hides it on the web and the phone, and deletes no data.",
+    "summaryNone": "Every section is off until you turn it on",
+    "summarySome": "{count} of {total} sections on",
+    "rolesNote": "What each role may do in each section is set on the page",
+    "rolesLink": "Permissions",
+    "caption": "Communication sections and their state",
+    "colSection": "Section",
+    "colState": "State",
+    "colExtra": "Extra setting",
+    "states": {
+      "on": "On",
+      "off": "Off",
+      "locked": "Not connected"
+    },
+    "loadError": "Could not load the communication sections.",
+    "saveError": "Could not save the change. Try again.",
+    "errors": {
+      "crm_channel_not_connected": "Connect the account in «Channels» first"
+    },
+    "hubDesc": "Turn the new communication sections on and off",
+    "hubState": "{count} of {total} on",
+    "rows": {
+      "inbox": {
+        "name": "Enhanced chats",
+        "desc": "Assignment, internal notes, chat status and snoozing",
+        "extra": "—"
+      },
+      "contacts": {
+        "name": "Contacts and tags",
+        "desc": "One list, tags, custom fields and CSV import",
+        "extra": "Merge duplicates automatically: no"
+      },
+      "pipeline": {
+        "name": "Sales pipeline",
+        "desc": "The board of stages and deals",
+        "extra": "Stage source: lead statuses"
+      },
+      "broadcasts": {
+        "name": "Broadcasts",
+        "desc": "Bulk messages with approved WhatsApp templates",
+        "extra": "Daily cap: 500 messages"
+      },
+      "automations": {
+        "name": "Automations",
+        "desc": "Automatic steps on a tag, a message or a time",
+        "extra": "Imported ones all start off"
+      },
+      "ai": {
+        "name": "AI assistant",
+        "desc": "Reply suggestions or auto-replies from the knowledge base",
+        "extra": "Mode: off · Provider: to choose"
+      },
+      "dashboard": {
+        "name": "Communication dashboard",
+        "desc": "Reply speed and chat volume",
+        "extra": "—"
+      },
+      "instagram": {
+        "name": "Instagram",
+        "desc": "The academy account's messages in the same inbox",
+        "extra": "Connect the account in «Channels» first"
+      },
+      "messenger": {
+        "name": "Facebook Messenger",
+        "desc": "The academy page's messages in the same inbox",
+        "extra": "Connect the page in «Channels» first"
+      },
+      "api": {
+        "name": "API and outgoing webhooks",
+        "desc": "Keys for other systems and a notice on every event",
+        "extra": "—"
+      }
+    }
   },
   "courseDays": {
     "title": "Lesson days and times",

@@ -3,6 +3,8 @@ import type {
   AdminTaskKind,
   AnyPushKind,
   Attendance,
+  ConversationChannel,
+  ConversationStatus,
   FeedbackKind,
   FeedbackRecommend,
   Gender,
@@ -49,6 +51,8 @@ describe('catalog enums match the DB enums', () => {
     expectTypeOf<JobApplicantStatus>().toEqualTypeOf<Enums<'job_applicant_status'>>();
     expectTypeOf<ScheduleRuleStatus>().toEqualTypeOf<Enums<'schedule_rule_status'>>();
     expectTypeOf<UserRole>().toEqualTypeOf<Enums<'user_role'>>();
+    expectTypeOf<ConversationChannel>().toEqualTypeOf<Enums<'conversation_channel'>>();
+    expectTypeOf<ConversationStatus>().toEqualTypeOf<Enums<'conversation_status'>>();
   });
 
   it('finance', () => {
