@@ -1,8 +1,8 @@
 #!/bin/sh
 # Rolling deploy of the staging API (docs/09 «Two API copies + one worker»). Run in /opt/ayat-albayan-staging:
-#   sh roll.sh             build the image once, hand the jobs to a new ayat-worker, then roll ayat-pdf → ayat-api-a …
-#                          ayat-api-d (each healthy before the next; ayat-lb keeps serving from the other copies), reload
-#                          ayat-lb if its config changed
+#   sh roll.sh             build the image once, hand the jobs to a new ayat-worker (unless it is current), then roll
+#                          ayat-pdf → ayat-api-a … ayat-api-d (each healthy before the next; ayat-lb keeps serving
+#                          from the other copies), reload ayat-lb if its config changed
 #   sh roll.sh --env-only  no build: recreate the same way so every container reads the new .env
 #   sh roll.sh --no-build  no build: the same roll, recreating only what compose sees changed (deploy-staging, when
 #                          nothing the image depends on changed since the commit in .api.sha and the .env did not)
@@ -64,6 +64,15 @@ workers() { dc ps -q ayat-worker || true; }
 # Runs code with the worker lease (apps/api/Dockerfile's label; docs/09 «Worker handover»).
 leased() { [ "$(docker inspect -f '{{index .Config.Labels "ayat.worker-lease"}}' "$1" || true)" = 1 ]; }
 
+# Nothing to replace, as compose would see it: the image built now, the compose definition it was created
+# from, and no --env-only.
+current() {
+  [ -z "$RECREATE" ] || return 1
+  [ "$(docker inspect -f '{{.Image}}' "$1")" = "$(docker image inspect -f '{{.Id}}' ayat-api:staging)" ] || return 1
+  hash=$(docker inspect -f '{{index .Config.Labels "com.docker.compose.config-hash"}}' "$1")
+  [ "$hash" = "$(dc config --hash ayat-worker | cut -d' ' -f2)" ]
+}
+
 # A worker without the lease looks healthy and runs no job (a migration not applied, no database): wait up to
 # ~1 minute for it to log the lease taken after $2 (Unix time), or fail the roll (the rollback follows).
 took_lease() {
@@ -92,13 +101,19 @@ handover() {
   took_lease "$new" "$2"
 }
 
-# The one job runner. A handover when exactly one worker runs and it has the lease code; otherwise (the first
-# deploy with the lease, --stop-first, none or two running) every running worker stops before the new one starts,
-# so code without the lease never runs jobs beside it.
+# The one job runner. Left alone when exactly one runs and it is current; a handover when it has the lease
+# code; otherwise (the first deploy with the lease, --stop-first, none or two running) every running worker
+# stops before the new one starts, so code without the lease never runs jobs beside it.
 worker() {
   since=$(date +%s)
   old=$(workers)
-  if [ "$STOP_FIRST" = no ] && [ "$(echo "$old" | grep -c .)" = 1 ] && leased "$old"; then
+  one=no
+  [ "$(echo "$old" | grep -c .)" != 1 ] || one=yes
+  if [ "$one" = yes ] && current "$old"; then
+    echo 'ayat-worker unchanged'
+    return
+  fi
+  if [ "$one" = yes ] && [ "$STOP_FIRST" = no ] && leased "$old"; then
     handover "$old" "$since"
     return
   fi

@@ -2,8 +2,9 @@
 // with no pause when the running worker holds the worker lease, stop-then-start otherwise, so code
 // without the lease never runs jobs beside it. Runs the real scripts against roll-fake.mjs.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { at, run } from '../roll-fake.mjs';
+import { at, root, run } from '../roll-fake.mjs';
 
 const UP = ['ayat-worker', 'ayat-pdf', 'ayat-api-a', 'ayat-api-b', 'ayat-lb'];
 const OLD = 'docker stop -t 30 id-ayat-worker';
@@ -29,6 +30,23 @@ test('a worker with the lease code: the new one starts beside it and is healthy 
   assert.ok(at(r.log, 'up -d --no-deps ayat-worker') < 0, 'compose never recreates the old one');
   assert.ok(at(r.log, 'stop -t 30 id-ayat-worker-new') < 0);
   assert.match(r.out, /ayat-worker took the lease/);
+});
+
+test('an unchanged worker (same image, same compose definition) is left alone', () => {
+  const r = run('roll.sh', { args: ['--no-build'], up: UP, same: true });
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /ayat-worker unchanged/);
+  for (const call of ['--scale', ' stop ', 'up -d --no-deps ayat-worker', 'logs --since'])
+    assert.ok(at(r.log, call) < 0, call);
+  const env = run('roll.sh', { args: ['--env-only'], up: UP, same: true });
+  assert.ok(at(env.log, '--scale ayat-worker=2') >= 0, '--env-only replaces it to read the new .env');
+});
+
+test('the line roll.sh waits for is the one the lease loop logs', () => {
+  const line = 'worker lease taken';
+  const loop = 'apps/api/src/modules/platform/worker-lease/lease-loop.ts';
+  assert.ok(readFileSync(root(loop), 'utf8').includes(`log.log('${line}')`));
+  assert.ok(readFileSync(root('deploy/staging/roll.sh'), 'utf8').includes(`grep -q '${line}'`));
 });
 
 test('first deploy with the lease (old worker without the label): it stops, THEN the new starts', () => {

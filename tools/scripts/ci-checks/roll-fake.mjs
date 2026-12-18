@@ -2,7 +2,8 @@
 // (and a `sleep` that returns at once) that log every call and succeed (a container is «up» once `up -d` named it;
 // `inspect` reports healthy). The worker handover (docs/09 «Worker handover»): `--scale
 // ayat-worker=2` starts id-ayat-worker-new beside id-ayat-worker, the worker's lease label is
-// FAKE_LEASE, and `logs` says the lease was taken.
+// FAKE_LEASE, `logs` says the lease was taken, and the running worker is current (image and config
+// hash) only with FAKE_SAME.
 import { execFileSync } from 'node:child_process';
 import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -26,6 +27,10 @@ case "$*" in
   "compose -p ${P} up -d --no-deps"*) touch "$FAKE/up-$last" ;;
   "compose -p ${P} up -d") touch "$FAKE/up-ayat-api" ;;
   *ayat.worker-lease*) echo "$FAKE_LEASE" ;;
+  *com.docker.compose.config-hash*) echo hash ;;
+  "compose -p ${P} config --hash "*) echo "$last hash" ;;
+  "image inspect "*) echo img ;;
+  "inspect -f {{.Image}} "*) if [ -n "$FAKE_SAME" ]; then echo img; else echo img-old; fi ;;
   "inspect "*) echo healthy ;;
   "logs "*) echo 'LOG [WorkerLease] worker lease taken' ;;
 esac
@@ -35,12 +40,13 @@ exit 0
 /**
  * Runs `script` (roll.sh or rollback.sh) in a scratch folder. `up`: services already running; `files`: extra
  * files (path → text); `fail`: substrings of docker calls that fail; `lease`: the running
- * worker's ayat.worker-lease label ('' = code from before the worker lease). Returns the exit code,
- * output, call log and which files exist afterwards.
+ * worker's ayat.worker-lease label ('' = code from before the worker lease); `same`: the running
+ * worker already has this image and compose definition. Returns the exit code, output, call log and
+ * which files exist afterwards.
  */
 export function run(
   script,
-  { args = [], up = [], files = {}, fail = [], roles = true, lease = '1' } = {},
+  { args = [], up = [], files = {}, fail = [], roles = true, lease = '1', same = false } = {},
 ) {
   const dir = mkdtempSync(join(tmpdir(), 'roll-'));
   try {
@@ -63,7 +69,7 @@ export function run(
     // healthy()'s 90 waits of 2 s, at once: a container that never gets healthy fails in a moment, not 3 minutes.
     writeFileSync(join(fake, 'bin/sleep'), '#!/bin/sh\n');
     for (const b of ['docker', 'curl', 'sleep']) chmodSync(join(fake, 'bin', b), 0o755);
-    const env = { ...process.env, FAKE: fake, FAKE_FAIL: fail.join('\n'), FAKE_LEASE: lease, PATH: `${join(fake, 'bin')}:${process.env.PATH}` };
+    const env = { ...process.env, FAKE: fake, FAKE_FAIL: fail.join('\n'), FAKE_LEASE: lease, FAKE_SAME: same ? '1' : '', PATH: `${join(fake, 'bin')}:${process.env.PATH}` };
     let out = '';
     let code = 0;
     try {
