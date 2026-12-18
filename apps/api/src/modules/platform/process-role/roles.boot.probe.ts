@@ -11,6 +11,8 @@ interface BootProbe {
   jobTimers: Map<string, number>;
   otherTimers: Set<string>;
   tickers: string[];
+  /** Worker lease releases at app.close() (docs/09 «Worker handover»). */
+  released: number;
 }
 
 type Boot = (this: unknown) => unknown;
@@ -83,10 +85,17 @@ function watchJobs(probe: BootProbe): () => string | null {
  */
 export async function bootIn(role: string, hours = 0, lease = true): Promise<BootProbe> {
   vi.stubEnv('APP_ROLE', role);
+  const probe: BootProbe = {
+    jobTimers: new Map(),
+    otherTimers: new Set(),
+    tickers: [],
+    released: 0,
+  };
   vi.spyOn(WorkerLeaseRepo.prototype, 'take').mockResolvedValue(lease);
-  vi.spyOn(WorkerLeaseRepo.prototype, 'release').mockResolvedValue(undefined);
+  vi.spyOn(WorkerLeaseRepo.prototype, 'release').mockImplementation(async () => {
+    probe.released += 1;
+  });
   vi.useFakeTimers({ toFake: ['setTimeout', 'setInterval', 'clearTimeout', 'clearInterval'] });
-  const probe: BootProbe = { jobTimers: new Map(), otherTimers: new Set(), tickers: [] };
   const current = watchJobs(probe);
   watchTimer('setTimeout', probe, current);
   watchTimer('setInterval', probe, current);

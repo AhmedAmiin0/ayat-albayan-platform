@@ -6,8 +6,9 @@
 #   sh roll.sh --env-only  no build: recreate the same way so every container reads the new .env
 #   sh roll.sh --no-build  no build: the same roll, recreating only what compose sees changed (deploy-staging, when
 #                          nothing the image depends on changed since the commit in .api.sha and the .env did not)
-#   --stop-first           with any mode: the old worker stops before the new one starts (a release that changes which
-#                          jobs run or their dedup keys); without it a worker with the lease code hands over with no pause
+#   --stop-first           with any mode: the old worker stops before the new one starts, even when unchanged (a release
+#                          that changes which jobs run or their dedup keys); without it a worker with the lease code hands
+#                          over with no pause
 # .api.sha: the commit the running image was built from (src/.release-sha, shipped by the workflow). Removed before
 # anything changes, written again only after a good roll: a failed or interrupted one leaves it unknown (= build next).
 # Touches only this compose project (ayat-albayan-staging): never another container, image, the host Caddy or /opt/wacrm.
@@ -101,15 +102,15 @@ handover() {
   took_lease "$new" "$2"
 }
 
-# The one job runner. Left alone when exactly one runs and it is current; a handover when it has the lease
-# code; otherwise (the first deploy with the lease, --stop-first, none or two running) every running worker
-# stops before the new one starts, so code without the lease never runs jobs beside it.
+# The one job runner. Left alone when exactly one runs and it is current (unless --stop-first); a handover
+# when it has the lease code; otherwise (the first deploy with the lease, --stop-first, none or two running)
+# every running worker stops before the new one starts, so code without the lease never runs jobs beside it.
 worker() {
   since=$(date +%s)
   old=$(workers)
   one=no
   [ "$(echo "$old" | grep -c .)" != 1 ] || one=yes
-  if [ "$one" = yes ] && current "$old"; then
+  if [ "$one" = yes ] && [ "$STOP_FIRST" = no ] && current "$old"; then
     echo 'ayat-worker unchanged'
     return
   fi

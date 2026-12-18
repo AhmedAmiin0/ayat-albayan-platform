@@ -57,11 +57,13 @@ test('first deploy with the lease (old worker without the label): it stops, THEN
 });
 
 test('--stop-first: stop-then-start from a worker with the lease too, with any mode', () => {
-  const r = run('roll.sh', { args: ['--no-build', '--stop-first'], up: UP });
-  assert.equal(r.code, 0, r.out);
-  assert.ok(at(r.log, ' build') < 0);
-  assert.ok(inOrder(r.log, [OLD, 'up -d --no-deps ayat-worker', 'up -d --no-deps ayat-pdf']));
-  assert.ok(at(r.log, '--scale') < 0);
+  for (const same of [false, true]) {
+    const r = run('roll.sh', { args: ['--no-build', '--stop-first'], up: UP, same });
+    assert.equal(r.code, 0, r.out);
+    assert.ok(at(r.log, ' build') < 0);
+    assert.ok(inOrder(r.log, [OLD, 'up -d --no-deps ayat-worker', 'up -d --no-deps ayat-pdf']));
+    assert.ok(at(r.log, '--scale') < 0);
+  }
 });
 
 test('two workers running (a handover cut short): both stop before one starts', () => {
