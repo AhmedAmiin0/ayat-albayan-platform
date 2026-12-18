@@ -101,3 +101,14 @@ test('the watch-together video follows its own admin switch (off by default)', a
   await renderWithQuery(<FamilyRoom link={link} />, client);
   expect(lastProps()?.video).toEqual({ enabled: true });
 });
+
+test('the phone screen share follows its own admin switch (off by default)', async () => {
+  const link = { studentId: S, lessonId: L, direct: false };
+  await renderWithQuery(<FamilyRoom link={link} />, freshQueryClient());
+  expect(lastProps()?.share).toEqual({ enabled: false });
+  await screen.unmount();
+  const client = freshQueryClient();
+  seedPublicConfig(client, { classroom_phone_share_enabled: true });
+  await renderWithQuery(<FamilyRoom link={link} />, client);
+  expect(lastProps()?.share).toEqual({ enabled: true });
+});

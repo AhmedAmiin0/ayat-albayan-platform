@@ -20,7 +20,7 @@ const savesToReport = ({ target, role, enabled }: SaveGate): boolean =>
 /**
  * The shared mushaf page of a staff room: the admin switch and, once the join says this user is
  * the lesson's teacher, the lesson's students and the save to one student's report; and the
- * watch-together video's switch (docs/78).
+ * watch-together video's and the phone screen share's switches (docs/78).
  */
 export function useStaffMushaf(target: RoomTarget | null) {
   const config = usePublicConfig();
@@ -33,5 +33,10 @@ export function useStaffMushaf(target: RoomTarget | null) {
   const options: MushafRoomOptions = saves
     ? { enabled, onSaveMarks, students: studentsOf(form.data) }
     : { enabled };
-  return { options, onJoinedAs: setRole, video: { enabled: config.classroom_video_enabled } };
+  return {
+    options,
+    onJoinedAs: setRole,
+    video: { enabled: config.classroom_video_enabled },
+    share: { enabled: config.classroom_phone_share_enabled },
+  };
 }

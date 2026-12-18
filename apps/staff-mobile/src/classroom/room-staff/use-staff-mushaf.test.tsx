@@ -67,3 +67,10 @@ test('the watch-together video follows its own admin switch', async () => {
   const on = await setup(LESSON, { classroom_video_enabled: true });
   expect(on.result.current.video).toEqual({ enabled: true });
 });
+
+test('the phone screen share follows its own admin switch (off by default)', async () => {
+  const off = await setup(LESSON);
+  expect(off.result.current.share).toEqual({ enabled: false });
+  const on = await setup(LESSON, { classroom_phone_share_enabled: true });
+  expect(on.result.current.share).toEqual({ enabled: true });
+});

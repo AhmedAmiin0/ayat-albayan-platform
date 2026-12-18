@@ -5585,6 +5585,26 @@
     "now": "Live now"
   },
   "classroom": {
+    "phoneShare": {
+      "share": "Share screen",
+      "stop": "Stop sharing the screen",
+      "sheetTitle": "Share your phone screen",
+      "hint": "Everyone in the lesson sees whatever is on your phone screen until you stop, so close anything private before you start.",
+      "hintFamily": "Everyone in the lesson sees what is on your phone screen until you stop. The family app's own pages show black to protect them; other apps show as they are.",
+      "start": "Start sharing",
+      "cancel": "Cancel",
+      "sharing": "You are sharing your screen",
+      "failed": "Sharing did not start. Try again.",
+      "request": "Ask to share the screen",
+      "pending": "Waiting for the teacher to allow it…",
+      "allowed": "The teacher allowed you to share your screen",
+      "denied": "The teacher did not allow sharing for now",
+      "asks": "{name} asks to share the screen",
+      "allow": "Allow",
+      "notNow": "Not now",
+      "stopOf": "Stop {name}'s share",
+      "requests": "Screen share requests"
+    },
     "video": {
       "share": "Video by link",
       "change": "Change the video",

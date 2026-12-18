@@ -51,3 +51,10 @@ export const BookIcon = draw([
   'M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5Z',
   'M12 6.5v13',
 ]);
+/** A phone screen with an arrow out: share one's screen. */
+export const ScreenIcon = draw(['M7 3h10v18H7z', 'M12 14V8M9.5 10.5 12 8l2.5 2.5', 'M11 18h2']);
+/** A raised hand: ask the teacher. */
+export const HandIcon = draw([
+  'M8 13V6a1.5 1.5 0 0 1 3 0v5M11 11V4.5a1.5 1.5 0 0 1 3 0V11M14 11V6a1.5 1.5 0 0 1 3 0v8',
+  'M8 13v-1.5a1.5 1.5 0 0 0-3 0V15a6 6 0 0 0 6 6h1a5 5 0 0 0 5-5v-2',
+]);

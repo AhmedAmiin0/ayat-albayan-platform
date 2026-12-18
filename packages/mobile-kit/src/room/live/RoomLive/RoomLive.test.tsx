@@ -5,6 +5,7 @@ import { t } from '../../../lib/i18n/i18n';
 import { EMPTY_SNAPSHOT, type RoomSnapshot } from '../../model/room-types';
 import { fakeFiles, fakeFont } from '../../mushaf/testing/mushaf-pages.fixture';
 import { LEAD } from '../../mushaf/testing/mushaf-stage.fixture';
+import type { RoomScreenShare } from '../../screen-share';
 import { fakePlatform, tile } from '../../state/room-test-kit';
 import { RoomLive } from './RoomLive';
 
@@ -23,7 +24,7 @@ const controls = (mutedByStaff: boolean) => ({
   mutedByStaff,
 });
 
-function draw(snap: Partial<RoomSnapshot>, mutedByStaff = false) {
+function draw(snap: Partial<RoomSnapshot>, mutedByStaff = false, share?: RoomScreenShare) {
   const shown: RoomSnapshot = { ...EMPTY_SNAPSHOT, status: 'connected', tiles: [tile()], ...snap };
   return render(
     <RoomLive
@@ -41,6 +42,7 @@ function draw(snap: Partial<RoomSnapshot>, mutedByStaff = false) {
         font: fakeFont(),
       }}
       sheet={<Text>sheet</Text>}
+      screen={share}
     />,
   );
 }
@@ -62,4 +64,15 @@ test('reconnecting: a banner says so', async () => {
 test('muted by the teacher: a notice says how to turn the mic back on', async () => {
   await draw({}, true);
   expect(screen.getByText(MUTED_LINE)).toBeTruthy();
+});
+
+test('the phone screen share: the teacher’s request banner and one’s share button', async () => {
+  const noop = jest.fn();
+  const own = { offer: 'share', family: false, failed: false, notice: null } as const;
+  const grants = { asks: [{ identity: 'g', name: 'سارة' }], sharers: [], error: null };
+  const actions = { start: noop, stop: noop, request: noop, dismiss: noop };
+  const answers = { allow: noop, notNow: noop, revoke: noop };
+  await draw({}, false, { own: { ...own, ...actions }, grants: { ...grants, ...answers } });
+  expect(screen.getByTestId('share-asks')).toBeTruthy();
+  expect(screen.getByRole('button', { name: t.classroom.phoneShare.share })).toBeTruthy();
 });

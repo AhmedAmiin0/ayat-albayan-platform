@@ -4,6 +4,11 @@ import type { RoomHost } from '../host/host-types';
 import { useHostPanel } from '../host/use-host-panel';
 import type { SheetName } from '../live/LiveSheet';
 import { useRoomMushaf, type MushafRoomOptions, type RoomMushafInput } from '../mushaf';
+import {
+  usePhoneScreenShare,
+  type ScreenShareInput,
+  type ScreenShareOptions,
+} from '../screen-share';
 import { useRoomSession, type RoomSessionInput } from '../state/use-room-session';
 import { usePhoneRoomVideo, type RoomVideoInput, type VideoRoomOptions } from '../video';
 import { useLeaveGuard, type BackSource } from './use-leave-guard';
@@ -29,10 +34,13 @@ export interface RoomScreenInput extends RoomSessionInput {
   mushaf?: MushafRoomOptions | undefined;
   /** The watch-together video: the admin switch. */
   video?: VideoRoomOptions | undefined;
+  /** The phone's screen share: the admin switch (Android only). */
+  share?: ScreenShareOptions | undefined;
 }
 
 const NO_SHARE: MushafRoomOptions = { enabled: false };
 const NO_VIDEO: VideoRoomOptions = { enabled: false };
+const NO_SCREEN: ScreenShareOptions = { enabled: false };
 
 type Joined = ReturnType<typeof useRoomSession>['joined'];
 const roleOf = (joined: Joined) => joined?.role ?? null;
@@ -62,6 +70,19 @@ const videoInput = (
   options: VideoRoomOptions | undefined,
 ): RoomVideoInput => ({ ...mushafInput(session, undefined), options: options ?? NO_VIDEO });
 
+/** The screen share rides on the same client; only a host with a grant answers requests. */
+const screenInput = (
+  session: ReturnType<typeof useRoomSession>,
+  options: ScreenShareOptions | undefined,
+  host: RoomHost | null | undefined,
+): ScreenShareInput => ({
+  client: session.client,
+  snap: session.snap,
+  join: { role: roleOf(session.joined), meet: isMeet(session.joined) },
+  options: options ?? NO_SCREEN,
+  grant: host?.share ?? null,
+});
+
 /** Null when this room shows no chat control. */
 function chatControl(chat: RoomChat | null, locked: boolean, explain: () => void) {
   if (!chat || (locked && chat.whenLocked === 'hide')) return null;
@@ -70,10 +91,12 @@ function chatControl(chat: RoomChat | null, locked: boolean, explain: () => void
 
 /** Leaving stays on the screen; only back exits. */
 export function useRoomFlow(props: RoomScreenInput) {
-  const { onExit, host, chat, presence, backSource, onBrowser, mushaf, video, ...input } = props;
+  const { onExit, host, chat, presence, backSource, onBrowser, mushaf, video, share, ...input } =
+    props;
   const session = useRoomSession(input);
   const page = useRoomMushaf(mushafInput(session, mushaf));
   const shared = usePhoneRoomVideo(videoInput(session, video));
+  const screen = usePhoneScreenShare(screenInput(session, share, host));
   const [sheet, setSheet] = useState<SheetName | null>(null);
   const live = session.phase.step === 'live';
   const panel = useHostPanel({
@@ -93,6 +116,7 @@ export function useRoomFlow(props: RoomScreenInput) {
     panel,
     mushaf: page,
     video: shared,
+    screen,
     presence: presence ?? [],
     sheet: live ? sheet : null,
     openSheet: setSheet,

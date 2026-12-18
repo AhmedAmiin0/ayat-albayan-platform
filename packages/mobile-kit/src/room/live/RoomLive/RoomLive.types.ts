@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import type { AudioOutput } from '../../model/audio-output';
 import type { RoomPlatform, RoomSnapshot } from '../../model/room-types';
 import type { RoomMushaf } from '../../mushaf';
+import type { RoomScreenShare } from '../../screen-share';
 import type { RoomVideo } from '../../video';
 import type { RoomControlsActions } from '../RoomControls';
 
@@ -24,4 +25,6 @@ export interface RoomLiveProps {
   mushaf: RoomMushaf;
   /** The watch-together video takes the stage over the cameras while it plays. */
   video?: RoomVideo | undefined;
+  /** One's phone screen, and the teacher's answers to screen requests (docs/78 Part 3). */
+  screen?: RoomScreenShare | undefined;
 }
