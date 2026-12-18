@@ -1,10 +1,17 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
+import { aConversationRow } from '@ab/shared/testing';
 import { mockCall } from '@ab/testing/mock-call';
+import { router } from 'expo-router';
 import { renderWithQuery } from '@/test/query';
 import { CrmInboxList } from '@/inbox/leads/crm/CrmInboxList';
 import { crmScope } from '@/inbox/leads/crm/crm-scope';
-import { answerCrm, crmClient, crmRequests } from '@/inbox/leads/crm/testing/crm-test-kit';
+import {
+  answerCrm,
+  crmClient,
+  crmRequests,
+  pageOf,
+} from '@/inbox/leads/crm/testing/crm-test-kit';
 import { listPaths, queryOf } from './list-setup';
 
 const mockApi = mockCall();
@@ -69,4 +76,14 @@ test('«متاحة لاستلام محادثات جديدة»: PUT availability 
       }),
     ),
   );
+});
+
+test('a row tapped while previewing opens nothing: opening a chat reads it on the server', async () => {
+  answerCrm(mockApi, { page: pageOf([aConversationRow().build()]) });
+  await renderWithQuery(<CrmInboxList />, crmClient({ role: 'admin' }));
+  await fireEvent.press(await screen.findByTestId('crm-list-menu'));
+  await fireEvent.press(screen.getByRole('radio', { name: S.roles.sales }));
+  await fireEvent.press(await screen.findByTestId('chat-row'));
+  expect(router.push).not.toHaveBeenCalled();
+  expect(crmScope.getState().opened).toEqual({});
 });

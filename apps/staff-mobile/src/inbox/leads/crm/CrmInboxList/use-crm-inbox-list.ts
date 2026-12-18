@@ -41,7 +41,9 @@ export function useCrmInboxList() {
   });
   const base = useTreeBase();
   const mode = useThreadMode();
+  // Opening a chat reads it on the server, so a preview opens nothing (read only).
   const open = (row: CrmInboxRow) => {
+    if (preview) return;
     const serverNow = query.data?.pages[0]?.server_now ?? row.last_message_at;
     crmScope.getState().open({ thread: row.thread, id: row.conversation_id, serverNow });
     router.push(inTree(base, threadLink(row.thread, mode)));
