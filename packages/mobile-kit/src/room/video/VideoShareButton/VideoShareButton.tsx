@@ -8,7 +8,7 @@ import { useVideoShareButton } from './use-video-share-button';
 import { VideoLinkSheet } from './VideoLinkSheet';
 
 /**
- * «فيديو برابط» in its own row over the round controls, like the mushaf's: a leader, or a
+ * «Video by link» in its own row over the round controls, like the mushaf's: a leader, or a
  * student the teacher allowed, while the switch is on.
  */
 export function VideoShareButton(props: VideoShareButtonProps) {

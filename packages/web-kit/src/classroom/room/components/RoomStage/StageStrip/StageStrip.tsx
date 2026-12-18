@@ -5,7 +5,6 @@ import { VideoTile } from '@ab/web-kit/classroom/room/components/VideoTile';
 import type { StageStripProps } from './StageStrip.types';
 import { useStageStrip } from './use-stage-strip';
 
-const S = t.classroom.stage;
 
 /** The cameras beside the stage; the strip can be hidden. */
 export function StageStrip({ strip, attach, actionFor, enlarge, wideStrip }: StageStripProps) {
@@ -17,7 +16,7 @@ export function StageStrip({ strip, attach, actionFor, enlarge, wideStrip }: Sta
         icon="people"
         on={shown.open}
         aria-expanded={shown.open}
-        label={shown.open ? S.hideStrip : S.showStrip}
+        label={shown.open ? t.classroom.stage.hideStrip : t.classroom.stage.showStrip}
         onClick={shown.toggle}
         className="shrink-0"
       />

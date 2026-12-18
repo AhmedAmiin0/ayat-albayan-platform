@@ -3,13 +3,12 @@ import { RoomIcon } from '@ab/web-kit/classroom/room/components/room-icons';
 import type { LinkPreviewProps } from './LinkPreview.types';
 import { hostOf, thumbOf } from './link-preview.helpers';
 
-const V = t.classroom.video;
 
 /** What the pasted link will play: YouTube's still, or the site of a direct video. */
 export function LinkPreview({ source }: LinkPreviewProps) {
   const thumb = thumbOf(source);
   const words =
-    source.k === 'yt' ? V.previewYoutube : V.previewDirect.replace('{host}', hostOf(source.u));
+    source.k === 'yt' ? t.classroom.video.previewYoutube : t.classroom.video.previewDirect.replace('{host}', hostOf(source.u));
   return (
     <div
       role="status"

@@ -35,7 +35,7 @@ export interface ClassroomRoomProps {
   rejoin?: RejoinState & { endedForAll: boolean };
   /** The shared mushaf page (docs/73): the admin switch and the teacher's save to the report. */
   mushaf?: MushafRoomOptions;
-  /** The watch-together video (docs/78): the admin switch shows «فيديو برابط». */
+  /** The watch-together video (docs/78): the admin switch shows «Video by link». */
   video?: VideoRoomOptions;
 }
 

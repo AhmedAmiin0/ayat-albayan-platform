@@ -1,7 +1,7 @@
 /** A whole sync fits many times over; anything older is dropped. */
 const HELD_MAX = 256;
 
-export type TopicListener<M, S> = (msg: M, from: S) => void;
+type TopicListener<M, S> = (msg: M, from: S) => void;
 
 interface Heard<M, S> {
   msg: M;

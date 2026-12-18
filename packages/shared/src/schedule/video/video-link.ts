@@ -59,7 +59,7 @@ const direct = (url: string): VideoSource | null => {
 /**
  * A pasted link → what the room may play (docs/78 Part 2): a YouTube video id, or any other
  * https link as a direct video. Anything else (http, javascript:, data:, credentials, spaces,
- * over 500 characters) is null: «الرابط غير مدعوم».
+ * over 500 characters) is null: «This link is not supported».
  */
 export function parseVideoLink(text: string): VideoSource | null {
   const url = withScheme(text.trim());

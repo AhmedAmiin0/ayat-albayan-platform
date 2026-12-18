@@ -4,7 +4,6 @@ import { AppText } from '../../../../ui';
 import { space, type, useTheme } from '../../../../theme';
 import { PlayIcon } from '../../../live/room-icons';
 
-const V = t.classroom.video;
 
 /**
  * A YouTube video cannot play on the phone before the web view ships with the next store build
@@ -27,10 +26,10 @@ export function YouTubeCard() {
     >
       <PlayIcon color={color.onInverse} size={32} />
       <AppText style={{ fontSize: type.size.sm, color: color.onInverse, textAlign: 'center' }}>
-        {V.previewYoutube}
+        {t.classroom.video.previewYoutube}
       </AppText>
       <AppText style={{ fontSize: type.size.base, color: color.onInverse, textAlign: 'center' }}>
-        {V.webOnly}
+        {t.classroom.video.webOnly}
       </AppText>
     </View>
   );

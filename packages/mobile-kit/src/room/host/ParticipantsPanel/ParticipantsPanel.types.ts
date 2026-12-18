@@ -11,6 +11,6 @@ export interface ParticipantsPanelProps {
   onBrowser: (() => void) | null;
   /** The sheet is up (kept mounted, so it slides in and out). */
   open: boolean;
-  /** The room's video: a family seat's row gets the «تشغيل فيديو للجميع» switch. */
+  /** The room's video: a family seat's row gets the «Play a video for everyone» switch. */
   video?: RoomVideo | undefined;
 }

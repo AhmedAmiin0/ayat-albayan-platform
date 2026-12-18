@@ -8,7 +8,7 @@ export interface ParticipantRowProps {
   tile: TileView;
   kick: KickController;
   mute: MuteController;
-  /** The room's video: a family seat's row gets the «تشغيل فيديو للجميع» switch. */
+  /** The room's video: a family seat's row gets the «Play a video for everyone» switch. */
   video?: RoomVideo | undefined;
   /** More than one family seat in the room. */
   group: boolean;

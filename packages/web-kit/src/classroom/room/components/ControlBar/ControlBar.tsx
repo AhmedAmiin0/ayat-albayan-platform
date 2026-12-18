@@ -26,7 +26,7 @@ interface Props {
   board: BoardController;
   /** The shared mushaf page: its share button for a leader. */
   mushaf?: RoomMushaf | undefined;
-  /** The watch-together video: «فيديو برابط» for whoever may open one. */
+  /** The watch-together video: «Video by link» for whoever may open one. */
   video?: RoomVideo | undefined;
   role: JoinRole;
   share: ShareRequests;

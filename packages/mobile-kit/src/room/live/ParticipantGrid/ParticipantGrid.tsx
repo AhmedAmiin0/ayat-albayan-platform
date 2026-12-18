@@ -7,7 +7,7 @@ import type { ParticipantGridProps } from './ParticipantGrid.types';
 import { useParticipantGrid } from './use-participant-grid';
 
 /**
- * docs/35 §3, docs/78 «Big view»: a tapped tile gets the whole grid until «إرجاع», another tap
+ * docs/35 §3, docs/78 «Big view»: a tapped tile gets the whole grid until «Back», another tap
  * or the tile goes away.
  */
 export function ParticipantGrid({ tiles, Video, actions }: ParticipantGridProps) {

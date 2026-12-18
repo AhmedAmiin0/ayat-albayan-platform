@@ -4,7 +4,7 @@ import type { VideoShareButtonProps } from './VideoShareButton.types';
 import { useVideoShareButton } from './use-video-share-button';
 import { VideoLinkDialog } from './VideoLinkDialog';
 
-/** «فيديو برابط»: a leader, or a student the teacher allowed, while the switch is on. */
+/** «Video by link»: a leader, or a student the teacher allowed, while the switch is on. */
 export function VideoShareButton(props: VideoShareButtonProps) {
   const share = useVideoShareButton(props);
   if (!share.shown) return null;

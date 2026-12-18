@@ -8,13 +8,11 @@ import type { VideoStageProps } from './VideoStage.types';
 import { useVideoStage } from './use-video-stage';
 import { YouTubeCard } from './YouTubeCard';
 
-const V = t.classroom.video;
 
 /** The shared video over the cameras; whoever may control it gets play, pause and stop. */
 export function VideoStage(props: VideoStageProps) {
   const { color } = useTheme();
-  const { view, follow, onPlayer, toggle } = useVideoStage(props);
-  const { source } = view;
+  const { view, source, follow, onPlayer, toggle } = useVideoStage(props);
   if (!source) return null;
   return (
     <View testID="video-stage" style={{ flex: 2, gap: space[2], paddingHorizontal: space[2] }}>
@@ -39,17 +37,17 @@ export function VideoStage(props: VideoStageProps) {
           <YouTubeCard />
         )}
       </View>
-      {follow.blocked ? <Button label={V.tapToPlay} onPress={follow.tap} /> : null}
+      {follow.blocked ? <Button label={t.classroom.video.tapToPlay} onPress={follow.tap} /> : null}
       {view.canControl ? (
         <View style={{ flexDirection: 'row', gap: space[2] }}>
           <View style={{ flex: 1 }}>
-            <Button variant="secondary" label={view.playing ? V.pause : V.play} onPress={toggle} />
+            <Button variant="secondary" label={view.playing ? t.classroom.video.pause : t.classroom.video.play} onPress={toggle} />
           </View>
           <View style={{ flex: 1 }}>
             <Button
               variant="danger"
-              label={V.stop}
-              accessibilityHint={V.stopHint}
+              label={t.classroom.video.stop}
+              accessibilityHint={t.classroom.video.stopHint}
               onPress={view.stop}
             />
           </View>

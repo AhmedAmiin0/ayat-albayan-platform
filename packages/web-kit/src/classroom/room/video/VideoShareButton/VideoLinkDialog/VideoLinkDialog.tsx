@@ -7,29 +7,28 @@ import { LinkPreview } from './LinkPreview';
 import type { VideoLinkDialogProps } from './VideoLinkDialog.types';
 import { useVideoLinkDialog } from './use-video-link-dialog';
 
-const V = t.classroom.video;
 
-/** The paste box: a link, a preview of what it plays, and «تشغيل للجميع» once it is supported. */
+/** The paste box: a link, a preview of what it plays, and «Play for everyone» once it is supported. */
 export function VideoLinkDialog(props: VideoLinkDialogProps) {
   const d = useVideoLinkDialog(props);
   return (
     <Dialog
-      title={V.dialogTitle}
+      title={t.classroom.video.dialogTitle}
       layout="sheet"
       onClose={props.onClose}
       actions={
         <>
           <Button type="button" variant="ghost" onClick={props.onClose}>
-            {V.cancel}
+            {t.classroom.video.cancel}
           </Button>
           <Button type="submit" form={d.formId} disabled={!d.source} data-testid="video-start">
-            {V.start}
+            {t.classroom.video.start}
           </Button>
         </>
       }
     >
       <form id={d.formId} onSubmit={d.submit} className="flex flex-col gap-3">
-        <Field label={V.linkLabel} hint={V.linkHint} error={d.error}>
+        <Field label={t.classroom.video.linkLabel} hint={t.classroom.video.linkHint} error={d.error}>
           {(control) => (
             <Input
               {...control}

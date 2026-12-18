@@ -5,9 +5,8 @@ import { space, type, useTheme } from '../../../../theme';
 import type { VideoLinkSheetProps } from './VideoLinkSheet.types';
 import { useVideoLinkSheet } from './use-video-link-sheet';
 
-const V = t.classroom.video;
 
-/** The paste box: a link, what it will play, and «تشغيل للجميع» once it is supported. */
+/** The paste box: a link, what it will play, and «Play for everyone» once it is supported. */
 export function VideoLinkSheet(props: VideoLinkSheetProps) {
   const { color } = useTheme();
   const s = useVideoLinkSheet(props);
@@ -15,13 +14,13 @@ export function VideoLinkSheet(props: VideoLinkSheetProps) {
     <Sheet
       open={props.open}
       onClose={props.onClose}
-      label={V.dialogTitle}
-      title={V.dialogTitle}
+      label={t.classroom.video.dialogTitle}
+      title={t.classroom.video.dialogTitle}
       testID="video-link-sheet"
     >
       <View style={{ gap: space[3] }}>
         <Field
-          label={V.linkLabel}
+          label={t.classroom.video.linkLabel}
           ltr
           value={s.text}
           onChangeText={s.setText}
@@ -31,15 +30,15 @@ export function VideoLinkSheet(props: VideoLinkSheetProps) {
           placeholder="https://"
           testID="video-link"
         />
-        <AppText style={{ fontSize: type.size.xs, color: color.ink3 }}>{V.linkHint}</AppText>
-        {s.refused ? <Notice message={V.unsupported} /> : null}
+        <AppText style={{ fontSize: type.size.xs, color: color.ink3 }}>{t.classroom.video.linkHint}</AppText>
+        {s.refused ? <Notice message={t.classroom.video.unsupported} /> : null}
         {s.preview ? (
           <AppText testID="video-preview" style={{ fontSize: type.size.sm, color: color.ink }}>
             {s.preview}
           </AppText>
         ) : null}
-        <Button label={V.start} disabled={!s.source} onPress={s.start} />
-        <Button variant="ghost" label={V.cancel} onPress={props.onClose} />
+        <Button label={t.classroom.video.start} disabled={!s.source} onPress={s.start} />
+        <Button variant="ghost" label={t.classroom.video.cancel} onPress={props.onClose} />
       </View>
     </Sheet>
   );

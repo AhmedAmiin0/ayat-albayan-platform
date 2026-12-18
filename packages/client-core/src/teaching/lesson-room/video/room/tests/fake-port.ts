@@ -3,13 +3,13 @@ import type { PresenceListener } from '../../../mushaf/room';
 import type { VideoListener, VideoRoomPort } from '../video-room.port';
 import type { VideoSender } from '../../model';
 
-export interface Sent {
+interface Sent {
   msg: VideoMessage;
   to?: string[] | undefined;
 }
 
 /** A port whose room is scripted by the test: who is here, what arrives, what was sent. */
-export interface FakePort {
+interface FakePort {
   port: VideoRoomPort;
   sent: Sent[];
   hear: (msg: VideoMessage, from: VideoSender) => void;
