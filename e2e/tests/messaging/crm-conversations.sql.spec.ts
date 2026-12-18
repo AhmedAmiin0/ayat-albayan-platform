@@ -75,7 +75,8 @@ test.describe('crm conversations kept by the thread trigger (20261222000110)', (
 
   test("a teacher's phone links the teacher", async () => {
     await rolledBack(async (tx) => {
-      await tx`insert into public.teachers (display_name_ar, phone_e164) values ('معلم التجربة', ${TEACHER})`;
+      await tx`insert into public.teachers (display_name_ar, gender, phone_e164)
+        values ('معلم التجربة', 'female', ${TEACHER})`;
       await tx`insert into public.messages (direction, phone_e164, body) values ('inbound', ${TEACHER}, 'x')`;
       expect(await contactOf(tx, TEACHER)).toMatchObject({ teacher: true, guardian: false });
     });
