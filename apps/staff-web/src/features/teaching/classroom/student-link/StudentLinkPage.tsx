@@ -8,7 +8,7 @@ import {
   classroomErrorText,
   useNow,
 } from '@ab/web-kit';
-import { ClassroomRoom } from '@ab/web-kit/room';
+import { LinkRoom } from '@/features/teaching/classroom/video-switch';
 import { joinByStudentLink, studentLinkView } from '@/features/teaching/classroom/api/meetings-api';
 import type { RoomClient } from '@ab/web-kit';
 import { StudentLessonPanel } from './StudentLessonPanel';
@@ -28,7 +28,7 @@ export function StudentLinkPage({ token, make }: { token: string; make?: () => R
   const join = useMutation({ mutationFn: joinByStudentLink });
 
   if (join.data)
-    return <ClassroomRoom join={join.data} {...(make && { make })} onRejoin={() => join.reset()} />;
+    return <LinkRoom join={join.data} make={make} onRejoin={() => join.reset()} />;
   const data = view.data;
   return (
     <main className="min-h-dvh bg-page px-4 py-6 sm:py-10">

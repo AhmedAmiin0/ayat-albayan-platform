@@ -60,3 +60,10 @@ test('an admin, a meeting, or the switch off get no save and read no report', as
   expect(off.result.current.options).toEqual({ enabled: false });
   expect(formReads()).toEqual([]);
 });
+
+test('the watch-together video follows its own admin switch', async () => {
+  const off = await setup(LESSON);
+  expect(off.result.current.video).toEqual({ enabled: false });
+  const on = await setup(LESSON, { classroom_video_enabled: true });
+  expect(on.result.current.video).toEqual({ enabled: true });
+});

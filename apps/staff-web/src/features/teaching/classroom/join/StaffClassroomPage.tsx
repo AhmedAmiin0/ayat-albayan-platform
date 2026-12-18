@@ -17,6 +17,7 @@ import { ClassroomRoom } from '@ab/web-kit/room';
 import type { RoomClient } from '@ab/web-kit';
 import { classroomKeys } from '@/features/teaching/classroom/api/classroom.keys';
 import { useClassroomMushaf } from '@/features/teaching/classroom/mushaf';
+import { useVideoSwitch } from '@/features/teaching/classroom/video-switch';
 
 /** Who mints the token: the lesson's room by default, an internal meeting's (joinMeeting) otherwise. */
 type Joiner = (id: string) => Promise<RoomJoinResult>;
@@ -71,6 +72,7 @@ export function StaffClassroomPage({ lessonId, make, join: joiner = joinRoom, pr
     role: join.data?.role,
     lesson: joiner === joinRoom,
   });
+  const video = useVideoSwitch();
   const retry = () => {
     queryClient.removeQueries({ queryKey: classroomKeys.joins(lessonId) });
     setAttempt((n) => n + 1);
@@ -87,6 +89,12 @@ export function StaffClassroomPage({ lessonId, make, join: joiner = joinRoom, pr
   }
   if (join.error) return <Notice onRetry={retry}>{problemOf(join.error)}</Notice>;
   return (
-    <ClassroomRoom join={join.data} {...(make && { make })} onRejoin={retry} mushaf={mushaf} />
+    <ClassroomRoom
+      join={join.data}
+      {...(make && { make })}
+      onRejoin={retry}
+      mushaf={mushaf}
+      video={video}
+    />
   );
 }
