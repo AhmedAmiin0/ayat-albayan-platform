@@ -47,7 +47,8 @@ describe('SlotsService — excludeCourse', () => {
     const queries = deps.queries as unknown as BookingRepo;
     const service = new SlotsService(queries, deps.context, settings);
     const at = { starts_at: new Date('2026-10-04T15:00:00Z'), ends_at: new Date('2026-10-04T15:45:00Z') };
-    deps.projection.busy.mockResolvedValue({ teacher: [{ id: 'p1', ...at }], students: [] });
+    const rule = { id: 'f1000000-0000-4000-8000-000000000001', ...at };
+    deps.projection.busy.mockResolvedValue({ teacher: [rule], students: [] });
     const slots = (await service.slots(query())).slots.filter((s) => s.conflicts.length > 0);
     expect(slots.map((s) => [s.starts_at.slice(11, 16), s.conflicts.map((c) => c.kind)])).toEqual([['15:00', ['teacher_busy']]]);
     const span = { from: new Date('2026-10-04T00:00:00Z'), to: new Date('2026-10-05T00:00:00Z') };

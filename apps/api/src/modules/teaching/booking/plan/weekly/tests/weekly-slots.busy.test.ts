@@ -18,7 +18,7 @@ describe('WeeklySlotsService: the dates a time clashes on, and why', () => {
     busy.studentLessons.mockResolvedValue([{ id: 'ls', ...student, student_id: IDS.s1 }]);
     const off = { starts_at: '2026-11-01T17:00:00Z', ends_at: '2026-11-01T18:00:00Z' }; // 20:00
     availability.listTimeOff.mockResolvedValue([off]);
-    const res = await service.weekly(query({ studentIds: [IDS.s1] }));
+    const res = await service.weekly(query({ studentIds: IDS.s1 }));
     expect(timeOn(res, 0, '17:00')?.busy).toEqual(on('2026-10-25', 'teacher_busy'));
     expect(timeOn(res, 0, '17:30')?.busy).toEqual(on('2026-10-25', 'teacher_busy'));
     expect(timeOn(res, 0, '19:00')?.busy).toEqual(on('2026-10-25', 'student_busy'));

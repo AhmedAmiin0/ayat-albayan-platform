@@ -41,13 +41,13 @@ describe('courseDates: the N lessons of the picked days from the first lesson', 
   });
 
   it.each([
-    [RIYADH, '17:00', '2026-12-20T14:00:00.000Z', 'evening'],
-    ['Africa/Cairo', '17:00', '2026-12-20T15:00:00.000Z', 'evening'],
-    ['Africa/Cairo', '23:30', '2026-12-20T21:30:00.000Z', 'night'],
-    [RIYADH, '01:30', '2026-12-19T22:30:00.000Z', 'night'],
-    ['Asia/Kathmandu', '17:00', '2026-12-20T11:15:00.000Z', 'evening'],
-    ['Asia/Kathmandu', '05:00', '2026-12-19T23:15:00.000Z', 'morning'],
-  ])('%s %s: weekday and part of day in the course zone', (tz, time, startsAt, part) => {
+    { tz: RIYADH, time: '17:00', startsAt: '2026-12-20T14:00:00.000Z', part: 'evening' },
+    { tz: 'Africa/Cairo', time: '17:00', startsAt: '2026-12-20T15:00:00.000Z', part: 'evening' },
+    { tz: 'Africa/Cairo', time: '23:30', startsAt: '2026-12-20T21:30:00.000Z', part: 'night' },
+    { tz: RIYADH, time: '01:30', startsAt: '2026-12-19T22:30:00.000Z', part: 'night' },
+    { tz: 'Asia/Kathmandu', time: '17:00', startsAt: '2026-12-20T11:15:00.000Z', part: 'evening' },
+    { tz: 'Asia/Kathmandu', time: '05:00', startsAt: '2026-12-19T23:15:00.000Z', part: 'morning' },
+  ])('$tz $time: weekday and part of day in the course zone', ({ tz, time, startsAt, part }) => {
     const [lesson] = courseDates({
       groups: [group(time, [SUN])],
       startsOn: '2026-12-20',
