@@ -9,6 +9,7 @@ import {
   teacherOptionsQuerySchema,
 } from '@ab/schedule';
 import { bookingBodySchema, outsideSlotsResponseSchema } from '../../schemas';
+import { weeklySlotsQuerySchema, weeklySlotsResponseSchema } from './weekly-slots.schemas';
 
 type Access = Required<Pick<RouteSpec, 'permissions' | 'tags'>>;
 
@@ -36,6 +37,17 @@ const bookingRoutesAt = <B extends string, A extends Access>(base: B, access: A)
     path: `${base}/outside-slots`,
     query: outsideSlotsQuerySchema,
     response: outsideSlotsResponseSchema,
+    ...access,
+  }),
+  /**
+   * Each weekday × start of a course of `weeks` from `from` (raised to today in tz) with the dates
+   * it clashes on (docs/75): 400 validation_failed (weeks over 28), 404 teacher_not_found.
+   */
+  weeklySlots: defineRoute({
+    method: 'GET',
+    path: `${base}/weekly-slots`,
+    query: weeklySlotsQuerySchema,
+    response: weeklySlotsResponseSchema,
     ...access,
   }),
   /** 200, nothing written. */
