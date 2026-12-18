@@ -81,6 +81,7 @@ export {
 export { messageHideCalls, type MessageHideCalls } from './message-hide';
 export {
   createMessageSelection,
+  useSelection,
   type MessageSelection,
   type MessageSelectionStore,
   threadForwardCalls,
