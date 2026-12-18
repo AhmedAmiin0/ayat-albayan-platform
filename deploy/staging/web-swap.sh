@@ -1,0 +1,43 @@
+#!/bin/sh
+# Swaps a new web build in: sh web-swap.sh <dir> (deploy-staging «Upload the web app» and «Upload
+# the family web app», docs/09 «Web swap»). <dir>.new holds the new build; <dir> is the folder the
+# host Caddy serves. A page opened before the deploy still asks for its own hashed chunks, so the
+# live build's assets/ files that the new build lacks are carried into it, never over the new
+# build's own. A carried file ages from the deploy that replaced its build and goes once KEEP_DAYS
+# (7) old. <dir>/.own-assets lists a build's own files; a live build without one (swapped in before
+# this script) counts all its files as its own. <dir>.old stays the complete previous build for the
+# rollback.
+set -eu
+export LC_ALL=C
+dir=$1
+new=$dir.new
+keep=${KEEP_DAYS:-7}
+[ -d "$new" ] || { echo "web-swap.sh: $new missing"; exit 2; }
+mkdir -p "$new/assets"
+(cd "$new/assets" && find . -type f) | sort > "$new/.own-assets"
+
+# pack <list> [-m]: the listed live files into the new build; -m stamps them now (their age starts).
+pack() { (cd "$dir/assets" && tar -cf - -T "$1") | (cd "$new/assets" && tar -x ${2:-} -f -); }
+
+# Chained with &&: set -e does not apply inside a function run before ||. A carry that fails only
+# warns, since the API has already rolled and this build must go live.
+carry() {
+  t=$(mktemp -d) &&
+    (cd "$dir/assets" && find . -type f) | sort > "$t/live" &&
+    { sort "$dir/.own-assets" 2> /dev/null || cat "$t/live"; } > "$t/own" &&
+    (cd "$dir/assets" && find . -type f -mtime -"$keep") | sort > "$t/young" &&
+    comm -12 "$t/live" "$t/own" | comm -23 - "$new/.own-assets" > "$t/leaving" &&
+    comm -23 "$t/young" "$t/own" | comm -23 - "$new/.own-assets" > "$t/kept" &&
+    pack "$t/leaving" -m && pack "$t/kept" &&
+    echo "$dir: carried $(wc -l < "$t/leaving") replaced and $(wc -l < "$t/kept") older asset files"
+  rc=$?
+  rm -rf "$t"
+  return "$rc"
+}
+
+[ ! -d "$dir/assets" ] || carry || echo "::warning::web-swap.sh: live assets not carried to $new"
+chmod -R o+rX "$new"
+# Two renames, so the served path stays a plain folder: for an instant between them it is missing.
+rm -rf "$dir.old"
+[ ! -d "$dir" ] || mv "$dir" "$dir.old"
+mv "$new" "$dir"
