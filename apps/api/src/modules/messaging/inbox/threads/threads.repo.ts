@@ -1,5 +1,6 @@
 import type { ThreadLesson, ThreadPeople } from '@ab/shared';
 import { onMessagingLine } from '@ab/catalog';
+import { meetingModeOf, usesPlatform } from '@ab/schedule';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { BalanceRepo } from '@/modules/finance/subscriptions/money/balance.repo';
@@ -98,5 +99,15 @@ export class ThreadsRepo {
     const { data, error } = await this.db.from('lessons').select('teacher_id').eq('id', lessonId).maybeSingle();
     check(error, 'lesson teacher read');
     return data?.teacher_id ?? null;
+  }
+
+  /** The lesson is held in our classroom (usesPlatform); an unknown lesson is not. */
+  async lessonOnPlatform(lessonId: string): Promise<boolean> {
+    const [{ meeting_link_auto: auto }, { data, error }] = await Promise.all([
+      this.settings.read(),
+      this.db.from('lessons').select('teacher:teachers(meeting_mode)').eq('id', lessonId).maybeSingle(),
+    ]);
+    check(error, 'lesson meeting mode read');
+    return data !== null && usesPlatform(meetingModeOf(data.teacher.meeting_mode), auto);
   }
 }

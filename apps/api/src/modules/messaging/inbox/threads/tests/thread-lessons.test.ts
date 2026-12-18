@@ -96,6 +96,15 @@ describe('upcomingLessons: a lesson in our classroom gives a hand-picked `_meet`
     expect(lessons.map((l) => lessonParams(MEET_TEMPLATE, l))).toEqual([{ '1': 'سهيلة', button: 'abc-defg-hij' }]);
   });
 
+  it.each([
+    ['platform', false, true],
+    [null, true, true],
+    ['static', true, undefined],
+    [null, false, undefined],
+  ] as const)('mode %s, academy default %s: marked as held in our classroom: %s', async (mode, auto, platform) => {
+    expect((await picked(mode, auto)).map((l) => l.platform)).toEqual([platform]);
+  });
+
   it('ThreadsRepo.lessons decides by settings.meeting_link_auto', async () => {
     const repo = (auto: boolean) => {
       const settings = readerOf(InboxSettings, { meeting_link_auto: auto });
@@ -103,5 +112,29 @@ describe('upcomingLessons: a lesson in our classroom gives a hand-picked `_meet`
     };
     expect((await repo(true).lessons(thread, NOW)).map((l) => l.meeting_link)).toEqual([null]);
     expect((await repo(false).lessons(thread, NOW)).map((l) => l.meeting_link)).toEqual([MEET]);
+  });
+});
+
+describe('ThreadsRepo.lessonOnPlatform: the send refuses a meeting button for such a lesson', () => {
+  const repoWith = (data: unknown, auto: boolean) => {
+    const settings = readerOf(InboxSettings, { meeting_link_auto: auto });
+    const { db, log } = chainDb({ lessons: [{ data }] });
+    return { repo: new ThreadsRepo(db, {} as PackagesService, {} as BalanceRepo, settings), log };
+  };
+  const mode = (meeting_mode: string | null) => ({ teacher: { meeting_mode } });
+
+  it.each([
+    ['platform', false, true],
+    [null, true, true],
+    ['static', true, false],
+    [null, false, false],
+  ] as const)('mode %s, academy default %s: %s', async (m, auto, platform) => {
+    expect(await repoWith(mode(m), auto).repo.lessonOnPlatform('l1')).toBe(platform);
+  });
+
+  it('an unknown lesson is not; the lesson is read by id', async () => {
+    const { repo, log } = repoWith(null, true);
+    expect(await repo.lessonOnPlatform('l9')).toBe(false);
+    expect(callsOf(log, 'lessons')).toContainEqual(['eq', ['id', 'l9']]);
   });
 });

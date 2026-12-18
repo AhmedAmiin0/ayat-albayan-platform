@@ -67,7 +67,7 @@ function mocks() {
   return {
     queries: {
       ...{ list: vi.fn(), thread: vi.fn(), messages: vi.fn(), markInboundRead: vi.fn(), enqueue: vi.fn(), get: vi.fn() },
-      lessonTeacher: vi.fn(),
+      ...{ lessonTeacher: vi.fn(), lessonOnPlatform: vi.fn(async () => false) },
       byDedupKey: vi.fn(async (): Promise<object | null> => null),
       numberWindows: vi.fn(async (): Promise<ThreadWindow[]> => []),
       known: vi.fn(async (): Promise<KnownNumber | null> => null),
