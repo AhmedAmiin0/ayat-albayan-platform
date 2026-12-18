@@ -23,10 +23,8 @@ const NULLABLE_NAMES: ReadonlySet<string> = new Set([
   ...['verified_name', 'contact_name', 'crm_name', 'by_name'],
 ]);
 
-/** Text a teacher reads beside the chat (an error, a list preview) with every phone masked. */
-export const maskDigitRuns = (s: string): string => s.replace(DIGIT_RUN, NAME_MASK);
-
-const phoneLike = (s: string): boolean => PHONE_CHARS.test(s) && (s.match(DIGIT)?.length ?? 0) >= 7;
+const phoneLike = (s: string): boolean =>
+  PHONE_CHARS.test(s) && (s.match(DIGIT)?.length ?? 0) >= 7;
 
 interface StringRule {
   when: (s: string, key: string) => boolean;
@@ -38,7 +36,7 @@ const keep = (s: string): string => s;
 /** First match wins: text stays, a name loses its digits, a phone is its ref, an id is masked. */
 const STRING_RULES: readonly StringRule[] = [
   { when: (s) => s.startsWith('wamid.'), to: () => null },
-  { when: (_s, key) => key === 'error_text', to: maskDigitRuns },
+  { when: (_s, key) => key === 'error_text', to: (s) => s.replace(DIGIT_RUN, NAME_MASK) },
   { when: (_s, key) => TEXT_KEYS.has(key), to: keep },
   { when: (s, key) => NULLABLE_NAMES.has(key) && phoneLike(s), to: () => null },
   { when: (s, key) => key.endsWith('name') && phoneLike(s), to: () => NAME_MASK },

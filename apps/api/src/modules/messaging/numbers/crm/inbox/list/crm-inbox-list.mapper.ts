@@ -6,7 +6,7 @@ import {
   type CrmInboxTeamPerson,
 } from '@ab/shared';
 import { asResponse } from '@/common/http/returns';
-import { shownBody } from '@/modules/messaging/whatsapp/messages/crm-history/crm-history-url';
+import { shownBody } from '@/common/infra/crm-history/crm-history-link';
 import { personOf } from '@/modules/messaging/numbers/crm/inbox/access';
 import type {
   CrmChatRow,
