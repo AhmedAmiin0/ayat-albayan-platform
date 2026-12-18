@@ -1,7 +1,7 @@
 import { shape, space } from '@ab/mobile-kit';
 import { z } from 'zod';
 
-export const rowDensitySchema = z.enum(['roomy', 'compact']);
+const rowDensitySchema = z.enum(['roomy', 'compact']);
 
 const rowFrameSchema = z.object({
   minHeight: z.number(),
