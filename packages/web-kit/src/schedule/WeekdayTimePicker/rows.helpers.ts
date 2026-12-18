@@ -9,7 +9,7 @@ import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { locale } from '@ab/web-kit/lib/i18n/locale';
 import type { DayTimeRowProps, RowStatus } from './DayTimeRow/DayTimeRow.types';
 import type { RowsContext } from './WeekdayTimePicker.types';
-import { busyText, partName, timeFor, timeText, weekdayName } from './words.helpers';
+import { busyText, partName, timeFor, timeText, weekdayName, zonedTime } from './words.helpers';
 
 export type RowData = Omit<DayTimeRowProps, 'onOpen' | 'onPart' | 'onTime'>;
 
@@ -47,10 +47,12 @@ export function rowStatus(
   return { text: busyText(picked.busyOn), tone: blockBusy ? 'bad' : 'act' };
 }
 
-const titleOf = ({ weekday, time }: DayPick): string =>
+const titleOf = (ctx: RowsContext, { weekday, time }: DayPick): string =>
   time === null
     ? weekdayName(weekday)
-    : t.booking.dayAt.replace('{day}', weekdayName(weekday)).replace('{time}', timeText(time));
+    : t.booking.dayAt
+        .replace('{day}', weekdayName(weekday))
+        .replace('{time}', zonedTime(time, ctx.course.tz, ctx.viewerTz));
 
 /** The first date on or after `from` that falls on `weekday`. */
 const firstOn = (from: string, weekday: number): string =>
@@ -93,7 +95,7 @@ export function rowData(ctx: RowsContext, day: DayPick): RowData {
   const blocked = ctx.blockBusy && shown.some((time) => time.status === 'busy');
   return {
     label: timeFor(day.weekday),
-    title: titleOf(day),
+    title: titleOf(ctx, day),
     status: rowStatus(all.find((time) => time.time === day.time), day, ctx.blockBusy),
     open: ctx.open === day.weekday,
     part,

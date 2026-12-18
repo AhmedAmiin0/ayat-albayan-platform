@@ -23,11 +23,13 @@ describe('LessonDates: the course dates as the picks change', () => {
     expect(mark?.parentElement?.textContent).toContain('11 أكتوبر');
     expect(mark?.parentElement?.className).toMatch(/text-act/);
     expect(container.firstElementChild?.getAttribute('aria-live')).toBe('polite');
+    expect(container.firstElementChild?.className).toMatch(/bg-sunk/);
   });
 
   it('nothing to list yet: the live region stays mounted and empty', () => {
     const { container } = render(<LessonDates title="" lines={[]} clash={null} />);
     expect(container.firstElementChild?.getAttribute('aria-live')).toBe('polite');
     expect(container.textContent).toBe('');
+    expect(container.firstElementChild?.className).not.toMatch(/bg-sunk/);
   });
 });

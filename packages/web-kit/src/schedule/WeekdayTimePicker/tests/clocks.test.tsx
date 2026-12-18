@@ -3,6 +3,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { locale } from '@ab/web-kit/lib/i18n/locale';
+import { tzCity } from '@ab/web-kit/components/ui/form/TimeZoneSelect';
 import { WeekdayTimePicker } from '@ab/web-kit/schedule/WeekdayTimePicker';
 import {
   WEEKLY_FROM,
@@ -59,5 +60,19 @@ describe('a day’s time on the teacher’s and the viewer’s clocks', () => {
     expect(within(row).getByText(viewer)).toBeTruthy();
     const teacher = new RegExp(t.lessonTimes.teacherTime.replace('{time}', '.*'));
     expect(within(row).queryByText(teacher)).toBeNull();
+  });
+
+  it('a course in another zone than the viewer’s names its city beside the day’s time', () => {
+    const row = openSunday('Africa/Cairo', 'Africa/Cairo');
+    const city = tzCity('Africa/Cairo') ?? '';
+    const at = t.schedule.inCity.replace('{time}', '5:00 م').replace('{city}', city);
+    const title = t.booking.dayAt.replace('{day}', 'الأحد').replace('{time}', at);
+    expect(within(row).getByText(title)).toBeTruthy();
+  });
+
+  it('a course in the viewer’s own zone shows the time alone', () => {
+    const row = openSunday('Asia/Riyadh', 'Asia/Riyadh');
+    const title = t.booking.dayAt.replace('{day}', 'الأحد').replace('{time}', '5:00 م');
+    expect(within(row).getByText(title)).toBeTruthy();
   });
 });

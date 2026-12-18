@@ -8,7 +8,10 @@ import type { LessonDatesProps } from './LessonDates.types';
  */
 export function LessonDates({ title, lines, clash }: LessonDatesProps) {
   return (
-    <div aria-live="polite" className="grid gap-1.5 text-sm">
+    <div
+      aria-live="polite"
+      className={cn('grid gap-1.5 text-sm', title && 'rounded-lg bg-sunk p-3.5')}
+    >
       {title && <p className="font-semibold tabular-nums">{title}</p>}
       {lines.map((line) => (
         <p key={line.key} className="text-xs text-ink-2 tabular-nums">
