@@ -30,7 +30,8 @@ unchanged.
   - Student → teacher: the family of a student on the lesson, from the family app or web.
 - **When the button shows.** All four must hold:
   - the lesson window is open (15 min before the start until the end, `lessonWindow`);
-  - the configurable join window is open (`join_opens_before_min`), so Answer never lands on
+  - the configurable join window is open (the settings `joinWindow()` read by `assertWindowOpen`),
+    so Answer never lands on
     `join_not_open_yet`;
   - the other side is not in the room (room presence from the LiveKit webhook);
   - rings are left for today.
@@ -114,7 +115,7 @@ notification shows as a ringing heads-up banner with the slider's two actions.
   - decline_token_hash, created_at, ended_at.
 - Constraints: unique (student_id, direction, academy_day, seq) and a check on seq.
 - RLS is on, and an index on (lesson_id, state).
-- `push_devices` gains `call_screen` and `full_screen_ok` (boolean, default false).
+- `push_device_sessions` gains `call_screen` and `full_screen_ok` (boolean, default false).
 - Settings (key/value, seeded by the module): `lesson_call_enabled` (false),
   `lesson_call_daily_max` (2), `lesson_call_ring_seconds` (30).
 
