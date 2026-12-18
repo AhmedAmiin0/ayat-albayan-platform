@@ -11,7 +11,6 @@ import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { loadOverrides } from '@ab/web-kit/lib/i18n/i18n-overrides';
 import { loadLocaleStrings } from '@ab/web-kit/lib/i18n/locale-strings';
 import { locale } from '@ab/web-kit/lib/i18n/locale';
-import { reloadOnceOnChunkError } from './chunk-reload';
 import { installWebErrorReporting } from './web-errors';
 
 /**
@@ -23,7 +22,6 @@ import { installWebErrorReporting } from './web-errors';
 export function startApp(boot: () => Promise<unknown>): void {
   // Optional error tracker: nothing at all unless the build sets VITE_SENTRY_DSN.
   installWebErrorReporting();
-  reloadOnceOnChunkError();
   void loadLocaleStrings(t, locale)
     .then((shown) => {
       document.documentElement.lang = shown;
