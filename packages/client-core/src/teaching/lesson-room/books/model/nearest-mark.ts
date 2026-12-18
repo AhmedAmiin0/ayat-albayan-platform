@@ -25,7 +25,7 @@ export function nearestMark(state: BookState, { at, box }: EraserAt): string | n
 }
 
 /** The band under the tap on the page on screen, the last drawn first. */
-export function bandUnder(state: BookState, at: PagePoint): string | null {
+function bandUnder(state: BookState, at: PagePoint): string | null {
   const under = Object.entries(state.bands).filter(([, b]) => onScreen(state, b) && covers(b, at));
   return under.at(-1)?.[0] ?? null;
 }

@@ -6854,8 +6854,8 @@
     "page": "Book page {page}",
     "canvas": "Book page: tap a spot to mark it, or move the cursor with the arrow keys and press Enter",
     "follow": "Following the teacher's page",
-    "hint": "Pick a tool, then touch the page; to highlight, drag along the line. The eraser removes the highlight under your finger or the nearest mark.",
-    "studentHint": "Your teacher lets you point and mark on the page.",
+    "hint": "Pick a tool, then press on the page; to highlight, drag along the line. The eraser removes the highlight or the nearest mark where you press.",
+    "studentHint": "Your teacher lets you highlight, point and mark on the page.",
     "perm": "Highlighting on the page",
     "watch": "You see the page and its marks as they are made; they reach the lesson report after it ends.",
     "note": {

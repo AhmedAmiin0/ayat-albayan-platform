@@ -1,7 +1,8 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import type { StorageService } from '@/common/storage/storage.service';
 import { BOOK_ID, VERSION } from '@/modules/teaching/student-recordings/lesson-books/testing';
 import { PageSigner } from '@/modules/teaching/student-recordings/lesson-books/room/page-signer';
+import { bookStorageFake } from '@/modules/teaching/student-recordings/lesson-books/testing/book-storage.fakes';
 
 const manifest = {
   v: 1,
@@ -12,13 +13,7 @@ const ROOT = `${BOOK_ID}/${VERSION}`;
 const book = { id: BOOK_ID, version: VERSION, pageCount: 3, filesPath: ROOT };
 
 function signer() {
-  const storage = {
-    download: vi.fn(async () => new TextEncoder().encode(JSON.stringify(manifest))),
-    signedDownloads: vi.fn(
-      async (input: { paths: readonly string[] }) =>
-        new Map(input.paths.map((p) => [p, `https://files.test/${p}?sig`])),
-    ),
-  };
+  const storage = bookStorageFake(manifest);
   return { storage, signer: new PageSigner(storage as unknown as StorageService) };
 }
 

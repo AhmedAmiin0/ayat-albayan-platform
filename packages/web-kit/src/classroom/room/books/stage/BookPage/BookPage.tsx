@@ -38,6 +38,7 @@ export function BookPage(props: BookPageProps) {
         )}
         onPointerDown={p.down}
         onPointerUp={p.up}
+        onPointerCancel={p.cancel}
         onKeyDown={p.keyDown}
       >
         <PageMarks room={props.room} box={p.box} cursor={p.cursor} />

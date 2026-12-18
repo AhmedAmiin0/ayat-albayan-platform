@@ -1,0 +1,1 @@
+export { StudentPerm } from './StudentPerm';

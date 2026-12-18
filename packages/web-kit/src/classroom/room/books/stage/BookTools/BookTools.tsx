@@ -1,10 +1,10 @@
 import { Button } from '@ab/web-kit/components/ui/form/Button';
-import { Switch } from '@ab/web-kit/components/ui/toggle/Switch';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { cn } from '@ab/web-kit/lib/utils';
 import { BookNoteField } from '@ab/web-kit/classroom/room/books/stage/BookNoteField';
 import { BOOK_TOOL_SWATCH } from '@ab/web-kit/classroom/room/books/book-look';
 import { BandColors } from './BandColors';
+import { StudentPerm } from './StudentPerm';
 import type { BookToolsProps } from './BookTools.types';
 import { useBookTools } from './use-book-tools';
 
@@ -20,15 +20,16 @@ export function BookTools(props: BookToolsProps) {
       <h2 id={b.titleId} className="text-sm font-bold text-ink">
         {t.bookRoom.tools.title}
       </h2>
-      <div role="group" aria-labelledby={b.titleId} className="grid gap-2">
+      <div role="radiogroup" aria-labelledby={b.titleId} className="grid gap-2">
         {b.tools.map((tool) => (
           <Button
             key={tool}
             type="button"
             variant="secondary"
-            aria-pressed={tool === b.picked}
+            role="radio"
+            aria-checked={tool === b.picked}
             data-testid={`book-tool-${tool}`}
-            className="min-h-11 justify-start font-normal aria-pressed:border-2 aria-pressed:border-lapis aria-pressed:bg-lapis-wash aria-pressed:font-semibold"
+            className="min-h-11 justify-start font-normal aria-checked:border-2 aria-checked:border-lapis aria-checked:bg-lapis-wash aria-checked:font-semibold"
             onClick={() => props.pen.pick(tool)}
           >
             <span
@@ -44,18 +45,7 @@ export function BookTools(props: BookToolsProps) {
       {b.noteFor !== null && (
         <BookNoteField key={b.noteFor} room={props.room} pen={props.pen} id={b.noteFor} />
       )}
-      {b.leads && (
-        <div className="flex min-h-11 items-center justify-between gap-3 text-sm text-ink">
-          <span aria-hidden="true">{t.bookRoom.perm}</span>
-          <Switch
-            label={t.bookRoom.perm}
-            testId="book-perm-student"
-            words={b.words}
-            checked={b.studentPerm}
-            onCheckedChange={b.allow}
-          />
-        </div>
-      )}
+      <StudentPerm room={props.room} />
     </section>
   );
 }

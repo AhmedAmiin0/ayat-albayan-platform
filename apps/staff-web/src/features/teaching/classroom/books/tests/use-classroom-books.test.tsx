@@ -73,7 +73,7 @@ describe('useClassroomBooks', () => {
   it("the lesson teacher saves the rings to the student's report", async () => {
     const { result } = setup({ role: 'teacher' });
     await waitFor(() => expect(result.current.students).toEqual([{ id: STUDENT, name: 'سارة' }]));
-    await result.current.onSaveMarks?.({ rings: [RING], studentId: STUDENT });
+    await result.current.onSaveMarks?.({ rings: [RING], bands: [], studentId: STUDENT });
     const [save] = api.writes().filter((w) => w.path === `/lessons/${LESSON}/page-marks`);
     expect(save?.body).toMatchObject({ student_id: STUDENT, marks: [{ id: RING.id, page: 2 }] });
   });

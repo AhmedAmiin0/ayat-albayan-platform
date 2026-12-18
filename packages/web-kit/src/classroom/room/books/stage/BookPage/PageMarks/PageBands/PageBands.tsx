@@ -1,11 +1,11 @@
 import { cn } from '@ab/web-kit/lib/utils';
 import { BAND_FILL } from '@ab/web-kit/classroom/room/books/book-look';
 import type { PageBandsProps } from './PageBands.types';
-import { usePageBandsLayer } from './use-page-bands';
+import { usePageBands } from './use-page-bands';
 
 /** The highlighter's bands: a translucent fill, so the print under it stays readable. */
 export function PageBands(props: PageBandsProps) {
-  const p = usePageBandsLayer(props);
+  const p = usePageBands(props);
   return (
     <>
       {p.bands.map((b) => (

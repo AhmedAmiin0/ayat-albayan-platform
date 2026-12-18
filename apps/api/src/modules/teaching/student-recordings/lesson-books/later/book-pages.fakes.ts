@@ -10,6 +10,7 @@ import { ClassroomRepo } from '@/modules/teaching/classroom';
 import { BookPagesModule } from './book-pages.module';
 import { BookPagesRepo } from './book-pages.repo';
 import type { MarkedPageRow } from './book-pages.schemas';
+import { bookStorageFake } from '@/modules/teaching/student-recordings/lesson-books/testing/book-storage.fakes';
 
 export const LESSON_ID = 'e1000000-0000-4000-8000-000000000003';
 export const STUDENT = '51000000-0000-4000-8000-000000000003';
@@ -64,13 +65,7 @@ function fakes() {
   };
   const ids: Record<string, string> = { 'bp-teacher': TEACHER_ID, 'bp-other': 'another' };
   const teachers = { idByProfile: vi.fn(async (id: string) => ids[id] ?? null) };
-  const storage = {
-    download: vi.fn(async () => new TextEncoder().encode(JSON.stringify(manifest))),
-    signedDownloads: vi.fn(
-      async (input: { paths: readonly string[] }) =>
-        new Map(input.paths.map((p) => [p, `https://files.test/${p}?sig`])),
-    ),
-  };
+  const storage = bookStorageFake(manifest);
   return { classroom, repo, teachers, storage };
 }
 

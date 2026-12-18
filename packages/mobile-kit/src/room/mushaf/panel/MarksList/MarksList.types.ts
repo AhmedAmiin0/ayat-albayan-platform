@@ -16,3 +16,15 @@ export interface MarkRow {
   text: string;
   label: string;
 }
+
+/** A report save as the room's save hooks give it (the mushaf's and the books'). */
+export interface ReportSave {
+  canSave: boolean;
+  choices: { value: string; label: string }[];
+  studentId: string | null;
+  setStudent: (id: string) => void;
+  busy: boolean;
+  empty: boolean;
+  status: 'idle' | 'pending' | 'success' | 'error';
+  save: () => void;
+}

@@ -34,7 +34,7 @@ export function useReportPageLines(input: ReportPageLinesInput): ReportPageLine[
   return marks && pageLinesOf(marks, input.studentId);
 }
 
-/** The lesson's marked book pages for the «الصفحات» tab (docs/78 later view). */
+/** The lesson's marked book pages for the Pages tab (docs/78 later view). */
 export function useLessonBookPages(call: Call, lessonId: string): UseQueryResult<LessonBookPages> {
   return useQuery(lessonBookPagesQuery(call, lessonId));
 }

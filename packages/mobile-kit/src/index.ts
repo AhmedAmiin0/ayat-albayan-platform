@@ -9,6 +9,7 @@ export * from './notifications';
 export * from './account';
 export * from './channel';
 export * from './chat-ui';
+export * from './book-pages';
 export {
   glass,
   type GlassStop,

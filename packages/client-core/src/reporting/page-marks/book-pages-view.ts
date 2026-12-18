@@ -40,7 +40,7 @@ const NONE = { mistake: 0, tajweed: 0, highlight: 0, notes: [] };
 const countOf = (template: string, n: number): string[] =>
   n === 0 ? [] : [fillSlots(template, { n })];
 
-/** «نور البيان، صفحة 14: خطأ 2، تظليل 1، ملاحظة: …», the report's wording; the page alone. */
+/** Book and page, then the non-zero counts and notes in the report's wording; else the page. */
 export function pageLineText(l: ReportPageLine, w: PageLineWords): string {
   const page = fillSlots(w.page, { book: l.book, page: l.page });
   const notes =

@@ -1,12 +1,9 @@
-import { useBookStatus } from '@ab/client-core/books';
-import { useMushafOpen } from '@ab/client-core/mushaf';
+import { useStageShown } from '@ab/client-core/books';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import type { BooksButtonProps } from './BooksButton.types';
 
 export function useBooksButton({ books, mushaf }: BooksButtonProps) {
-  const { book } = useBookStatus(books.store);
-  const quran = useMushafOpen(mushaf.mushaf);
-  const on = book !== null || quran;
+  const on = useStageShown(books.store, mushaf.mushaf).any;
   return {
     on,
     label: on ? t.bookRoom.button.on : t.bookRoom.button.start,

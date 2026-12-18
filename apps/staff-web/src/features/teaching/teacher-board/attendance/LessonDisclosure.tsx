@@ -1,7 +1,7 @@
 import type { AttendanceTableRow } from '@ab/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Icon, buttonVariants, LessonReportView, t } from '@ab/web-kit';
+import { Icon, buttonVariants, LessonBookPages, LessonReportView, t } from '@ab/web-kit';
 import { LessonRecording, recordedLessonIdsQuery } from '@/features/people/students';
 import { revealOnMount } from '@/lib/dom/mount-refs';
 
@@ -22,10 +22,12 @@ export interface LessonDisclosureProps {
 }
 
 /** An old recording link (#recording-<lesson id>) opens this lesson's row. */
-const linkedHere = (lessonId: string): boolean =>
-  window.location.hash === `#recording-${lessonId}`;
+const linkedHere = (lessonId: string): boolean => window.location.hash === `#recording-${lessonId}`;
 
-/** No reports tab (docs/49); nothing is fetched until a row opens; recordings by one id list. */
+/**
+ * No reports tab (docs/49); nothing is fetched until a row opens; recordings by one id list; the
+ * lesson's marked book pages under them (docs/78 «Later view»), no block when it has none.
+ */
 export function LessonDisclosure({ row, studentId }: LessonDisclosureProps) {
   const recorded = useQuery(recordedLessonIdsQuery(studentId));
   const hasRec = Array.isArray(recorded.data) && recorded.data.includes(row.lesson_id);
@@ -48,6 +50,7 @@ export function LessonDisclosure({ row, studentId }: LessonDisclosureProps) {
               startsAt={row.starts_at}
             />
           )}
+          <LessonBookPages lessonId={row.lesson_id} />
         </div>
       )}
     </details>

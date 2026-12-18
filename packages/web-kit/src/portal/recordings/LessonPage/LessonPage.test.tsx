@@ -6,6 +6,7 @@ import { renderPortal } from '@ab/web-kit/portal/portal.render';
 import { LessonPage } from './LessonPage';
 import { lessonPage, recording, signed } from '@ab/web-kit/portal/recordings/recordings.fixtures';
 import { mockCall } from '@ab/testing/mock-call';
+import { MARKED_LINE, lessonBookPages } from '@ab/web-kit/portal/book-pages/book-pages.fixtures';
 
 const mockApi = mockCall();
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
@@ -16,10 +17,13 @@ vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
 const F = t.lessonFiles;
 const onBack = vi.fn();
 const onOpenReport = vi.fn();
-const show = () =>
-  renderPortal(
+const BOOK_PAGES = '/lessons/L1/book-pages';
+const show = (pages = lessonBookPages([])) => {
+  mockApi.answer('GET', BOOK_PAGES, pages);
+  return renderPortal(
     <LessonPage student={kid()} lessonId="L1" onOpenReport={onOpenReport} onBack={onBack} />,
   );
+};
 
 afterEach(() => {
   mockApi.reset('read');
@@ -44,6 +48,17 @@ describe('LessonPage (`/lesson/<id>`, board FamFilesWebNoRec)', () => {
     expect(onOpenReport).toHaveBeenCalledWith({ reportId: 'r-L1', recordingId: null });
     fireEvent.click(screen.getByRole('button', { name: t.common.back }));
     expect(onBack).toHaveBeenCalled();
+    expect(mockApi.reads().map((r) => r.path)).toContain(BOOK_PAGES);
+    const pagesHeading = () => screen.queryByRole('heading', { name: t.bookPages.tab });
+    await vi.waitFor(() => expect(pagesHeading()).toBeNull());
+  });
+
+  it('a lesson with marked book pages: «الصفحات» with each page and what was marked', async () => {
+    mockApi.onRead(() => lessonPage({ recordings: [] }));
+    show(lessonBookPages());
+    expect(await screen.findByRole('heading', { level: 2, name: t.bookPages.tab })).toBeTruthy();
+    expect(await screen.findByText(MARKED_LINE)).toBeTruthy();
+    expect(screen.getByRole('img', { name: MARKED_LINE })).toBeTruthy();
   });
 
   it('a video recording plays with its picture, the student’s code over it', async () => {

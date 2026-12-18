@@ -33,7 +33,12 @@ export function useBookPage({ room, view, pen }: BookPageProps) {
     canMark,
     cursor: canMark ? cursor : null,
     anchored: canMark && highlights && anchor !== null,
-    down: (e: PointerEvent<SVGSVGElement>) => setStart(highlights ? tapOf(e).px : null),
+    down: (e: PointerEvent<SVGSVGElement>) => {
+      // A band's drag keeps reporting to the page when the pointer leaves it.
+      if (highlights) e.currentTarget.setPointerCapture(e.pointerId);
+      setStart(highlights ? tapOf(e).px : null);
+    },
+    cancel: () => setStart(null),
     up: (e: PointerEvent<SVGSVGElement>) => {
       const at = tapOf(e);
       setStart(null);

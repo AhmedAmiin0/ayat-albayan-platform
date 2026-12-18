@@ -1,6 +1,6 @@
 import { BOOK_ID, VERSION } from '@ab/client-core/books/testing';
 import { act, fireEvent, screen, within } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import {
   bookFrom,
@@ -25,13 +25,18 @@ async function teacherWithBook() {
   return room;
 }
 
+// jsdom has no pointer capture; the page asks for it on a highlighter drag.
+beforeAll(() => {
+  Element.prototype.setPointerCapture = vi.fn();
+});
+
 describe('the highlighter on the shared book page (docs/78 artboard 1)', () => {
   it('lists «تظليل · خطأ · تجويد · ملاحظة · ممحاة» and three colours once picked', async () => {
     await teacherWithBook();
     await drawnLayer();
-    const row = screen.getByRole('group', { name: tools.title });
+    const row = screen.getByRole('radiogroup', { name: tools.title });
     const names = within(row)
-      .getAllByRole('button')
+      .getAllByRole('radio')
       .map((b) => b.textContent);
     expect(names.slice(0, 5)).toEqual([
       tools.highlight,
@@ -44,6 +49,11 @@ describe('the highlighter on the shared book page (docs/78 artboard 1)', () => {
     fireEvent.click(screen.getByTestId('book-tool-highlight'));
     const colours = screen.getByRole('radiogroup', { name: t.bookRoom.colors.title });
     const dots = within(colours).getAllByRole('radio');
+    expect(dots.map((d) => d.textContent)).toEqual([
+      t.bookRoom.colors.yellow,
+      t.bookRoom.colors.green,
+      t.bookRoom.colors.pink,
+    ]);
     expect(dots.map((d) => d.getAttribute('aria-label'))).toEqual([
       t.bookRoom.colors.yellow,
       t.bookRoom.colors.green,

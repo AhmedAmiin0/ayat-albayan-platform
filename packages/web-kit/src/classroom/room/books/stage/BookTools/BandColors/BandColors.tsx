@@ -4,7 +4,7 @@ import { cn } from '@ab/web-kit/lib/utils';
 import type { BandColorsProps } from './BandColors.types';
 import { useBandColors } from './use-band-colors';
 
-/** Three colour dots, each a 44 px target with its name; the checked one has a ring and a tick. */
+/** Three colour dots, each a 44 px target with its name shown; the checked one has a ring. */
 export function BandColors(props: BandColorsProps) {
   const b = useBandColors(props);
   return (
@@ -22,13 +22,16 @@ export function BandColors(props: BandColorsProps) {
             aria-checked={c.checked}
             aria-label={c.label}
             data-testid={`band-color-${c.c}`}
-            className="size-11 rounded-full p-0 aria-checked:ring-2 aria-checked:ring-lapis"
+            className="h-auto min-h-11 min-w-11 flex-col gap-1 rounded-md p-1 aria-checked:ring-2 aria-checked:ring-lapis"
             onClick={() => props.pen.pickColor(c.c)}
           >
             <span
               aria-hidden="true"
               className={cn('size-7 rounded-full border border-rule-strong', c.swatch)}
             />
+            <span aria-hidden="true" className="text-2xs text-ink-2">
+              {c.label}
+            </span>
           </Button>
         ))}
       </div>

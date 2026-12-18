@@ -62,6 +62,7 @@ export function RoomRoute() {
       backSource={backSource}
       fetchJoin={fetchJoin}
       mushaf={mushaf.options}
+      books={mushaf.books}
       onJoinedAs={mushaf.onJoinedAs}
       onBrowser={() => void Linking.openURL(roomWebUrl(target))}
     />
