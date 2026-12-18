@@ -65,12 +65,14 @@ export class ConfigSeeder implements OnApplicationBootstrap, OnModuleDestroy {
     private readonly store: ConfigStore,
   ) {}
 
+  /** Again after the worker lease comes back: one pending seed at most. */
   onApplicationBootstrap(): void {
+    this.onModuleDestroy();
     this.timer = setTimeout(() => void this.run(), SEED_DELAY_MS).unref();
   }
 
   onModuleDestroy(): void {
-    if (this.timer) clearTimeout(this.timer);
+    clearTimeout(this.timer ?? undefined);
   }
 
   async run(): Promise<SeedOutcome | null> {

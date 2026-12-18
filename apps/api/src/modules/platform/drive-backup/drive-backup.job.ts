@@ -51,7 +51,9 @@ export class DriveBackupJob implements OnApplicationBootstrap, OnModuleDestroy {
   // @Inject(Class): the class is a value here (DI), not only a type (docs/31b §3.2).
   constructor(@Inject(DriveBackupRunner) private readonly runner: DriveBackupRunner) {}
 
+  /** Again after the worker lease comes back: the one timer is re-armed, never a second. */
   onApplicationBootstrap(): void {
+    clearTimeout(this.timer ?? undefined);
     const weekly = () => {
       void this.kick();
       this.timer = setTimeout(weekly, msUntilUtcWeekly(new Date(), RUN_AT)).unref();

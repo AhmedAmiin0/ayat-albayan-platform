@@ -4,6 +4,7 @@ import { vi } from 'vitest';
 import { AppModule } from '@/app.module';
 import { backgroundJobs } from '@/config/role/background-job';
 import { Ticker } from '@/common/jobs';
+import { WorkerLeaseRepo } from '@/modules/platform/worker-lease';
 
 /** What one boot started: timers per @BackgroundJob (by name), other timers by source file, Tickers. */
 interface BootProbe {
@@ -77,9 +78,13 @@ function watchJobs(probe: BootProbe): () => string | null {
  * Boots the real AppModule in `role` with fake timers and records every timer it starts, however it is
  * written (setTimeout, setInterval, a Ticker, in onModuleInit or onApplicationBootstrap). `hours` of fake
  * time then pass, so a timer a per-copy refresh starts later is seen too (0 = boot only).
+ * `lease`: what the database answers a worker asking for the worker lease (docs/09 «Worker
+ * handover»).
  */
-export async function bootIn(role: string, hours = 0): Promise<BootProbe> {
+export async function bootIn(role: string, hours = 0, lease = true): Promise<BootProbe> {
   vi.stubEnv('APP_ROLE', role);
+  vi.spyOn(WorkerLeaseRepo.prototype, 'take').mockResolvedValue(lease);
+  vi.spyOn(WorkerLeaseRepo.prototype, 'release').mockResolvedValue(undefined);
   vi.useFakeTimers({ toFake: ['setTimeout', 'setInterval', 'clearTimeout', 'clearInterval'] });
   const probe: BootProbe = { jobTimers: new Map(), otherTimers: new Set(), tickers: [] };
   const current = watchJobs(probe);
