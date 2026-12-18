@@ -76,6 +76,8 @@ test('an open page of the replaced build still finds its chunks; index.html is t
   assert.equal(s.read('web/index.html'), 'v2');
   assert.equal(s.read('web/assets/a2.js'), 'a2');
   assert.equal(s.read('web/assets/a1.js'), 'a1', 'carried');
+  const inode = (p) => fs.statSync(s.at(p)).ino;
+  assert.equal(inode('web/assets/a1.js'), inode('web.old/assets/a1.js'), 'a hard link, not a copy');
   assert.equal(s.read('web/assets/same.js'), 'new', 'never over a file of the new build');
   const old = ['index.html', 'assets/a1.js', 'assets/same.js'].map((p) => s.read(`web.old/${p}`));
   assert.deepEqual(old, ['v1', 'a1', 'old'], 'web.old: the previous build, complete');

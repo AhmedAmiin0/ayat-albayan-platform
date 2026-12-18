@@ -16,8 +16,12 @@ keep=${KEEP_DAYS:-7}
 mkdir -p "$new/assets"
 (cd "$new/assets" && find . -type f) | sort > "$new/.own-assets"
 
-# pack <list> [-m]: the listed live files into the new build; -m stamps them now (their age starts).
-pack() { (cd "$dir/assets" && tar -cf - -T "$1") | (cd "$new/assets" && tar -x ${2:-} -f -); }
+# link <list>: the listed live files into the new build as hard links, so a file kept by several
+# build folders (web, web.old, the next build) is on disk once and nothing is copied.
+link() { while IFS= read -r f; do ln "$dir/assets/$f" "$new/assets/$f" || return 1; done < "$1"; }
+
+# stamp <list>: the files' age starts now (the build they belong to is being replaced).
+stamp() { while IFS= read -r f; do touch "$new/assets/$f" || return 1; done < "$1"; }
 
 # Chained with &&: set -e does not apply inside a function run before ||. A carry that fails only
 # warns, since the API has already rolled and this build must go live.
@@ -28,7 +32,7 @@ carry() {
     (cd "$dir/assets" && find . -type f -mtime -"$keep") | sort > "$t/young" &&
     comm -12 "$t/live" "$t/own" | comm -23 - "$new/.own-assets" > "$t/leaving" &&
     comm -23 "$t/young" "$t/own" | comm -23 - "$new/.own-assets" > "$t/kept" &&
-    pack "$t/leaving" -m && pack "$t/kept" &&
+    link "$t/leaving" && stamp "$t/leaving" && link "$t/kept" &&
     echo "$dir: carried $(wc -l < "$t/leaving") replaced and $(wc -l < "$t/kept") older asset files"
   rc=$?
   rm -rf "$t"
