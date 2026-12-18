@@ -1,0 +1,51 @@
+{
+  "v": 3,
+  "createdOnFiles": { "v": 1, "at": "2026-12-18T12:00:00Z" },
+  "title": "تصميم التواصل وCRM داخل المنصة",
+  "launch": { "view": "canvas", "page": "inbox" },
+  "pages": [
+    { "id": "inbox", "name": "الدردشات" },
+    { "id": "contacts", "name": "جهات الاتصال" },
+    { "id": "sales", "name": "مسار المبيعات" },
+    { "id": "outreach", "name": "البث والأتمتة" },
+    { "id": "insights", "name": "المساعد ولوحة التواصل" },
+    { "id": "admin", "name": "الإدارة والاستيراد" },
+    { "id": "parts", "name": "مكوّنات" }
+  ],
+  "boards": {
+    "Main.dc.html": { "x": 0, "y": 0, "w": 1440, "h": 940, "title": "الدردشات · الويب", "page": "inbox", "expand": "fill", "is_interactive": true },
+    "InboxPhoneList.dc.html": { "x": 1520, "y": 0, "w": 390, "h": 844, "title": "الدردشات · الهاتف", "page": "inbox", "is_interactive": true },
+    "InboxPhoneChat.dc.html": { "x": 1990, "y": 0, "w": 390, "h": 844, "title": "محادثة · الهاتف", "page": "inbox", "is_interactive": true },
+    "Contacts.dc.html": { "x": 0, "y": 0, "w": 1440, "h": 940, "title": "جهات الاتصال", "page": "contacts", "expand": "fill" },
+    "ContactImport.dc.html": { "x": 1520, "y": 0, "w": 1440, "h": 940, "title": "استيراد ملف CSV", "page": "contacts", "expand": "fill" },
+    "Pipeline.dc.html": { "x": 0, "y": 0, "w": 1440, "h": 940, "title": "مسار المبيعات · الويب", "page": "sales", "expand": "fill" },
+    "PipelinePhone.dc.html": { "x": 1520, "y": 0, "w": 390, "h": 844, "title": "مسار المبيعات · الهاتف", "page": "sales", "is_interactive": true },
+    "Broadcast.dc.html": { "x": 0, "y": 0, "w": 1440, "h": 940, "title": "بث جديد", "page": "outreach", "expand": "fill" },
+    "Automation.dc.html": { "x": 1520, "y": 0, "w": 1440, "h": 980, "title": "محرر الأتمتة", "page": "outreach", "expand": "fill" },
+    "AiAssistant.dc.html": { "x": 0, "y": 0, "w": 1440, "h": 940, "title": "المساعد الذكي", "page": "insights", "expand": "fill", "is_interactive": true },
+    "Dashboard.dc.html": { "x": 1520, "y": 0, "w": 1440, "h": 980, "title": "لوحة التواصل", "page": "insights", "expand": "fill" },
+    "CrmSections.dc.html": { "x": 0, "y": 0, "w": 1440, "h": 940, "title": "أقسام التواصل: تشغيل وإيقاف", "page": "admin", "expand": "fill", "is_interactive": true },
+    "Permissions.dc.html": { "x": 1520, "y": 0, "w": 1440, "h": 940, "title": "الصلاحيات", "page": "admin", "expand": "fill" },
+    "Channels.dc.html": { "x": 3040, "y": 0, "w": 1440, "h": 940, "title": "القنوات", "page": "admin", "expand": "fill" },
+    "CrmImport.dc.html": { "x": 4560, "y": 0, "w": 1440, "h": 940, "title": "الاستيراد من نظام CRM", "page": "admin", "expand": "fill" },
+    "Nav.dc.html": { "x": 0, "y": 0, "w": 240, "h": 940, "title": "القائمة الجانبية", "page": "parts" }
+  },
+  "order": [
+    "Main.dc.html", "InboxPhoneList.dc.html", "InboxPhoneChat.dc.html",
+    "Contacts.dc.html", "ContactImport.dc.html",
+    "Pipeline.dc.html", "PipelinePhone.dc.html",
+    "Broadcast.dc.html", "Automation.dc.html",
+    "AiAssistant.dc.html", "Dashboard.dc.html",
+    "CrmSections.dc.html", "Permissions.dc.html", "Channels.dc.html", "CrmImport.dc.html",
+    "Nav.dc.html"
+  ],
+  "notes": {
+    "t-inbox": { "x": 0, "y": -300, "text": "الدردشات: صندوق واحد لكل القنوات", "kind": "title1", "maxW": 2380, "page": "inbox" },
+    "t-contacts": { "x": 0, "y": -300, "text": "جهات الاتصال والوسوم والاستيراد", "kind": "title1", "maxW": 2960, "page": "contacts" },
+    "t-sales": { "x": 0, "y": -300, "text": "مسار المبيعات", "kind": "title1", "maxW": 1910, "page": "sales" },
+    "t-outreach": { "x": 0, "y": -300, "text": "البث والأتمتة", "kind": "title1", "maxW": 2960, "page": "outreach" },
+    "t-insights": { "x": 0, "y": -300, "text": "المساعد الذكي ولوحة التواصل", "kind": "title1", "maxW": 2960, "page": "insights" },
+    "t-admin": { "x": 0, "y": -300, "text": "الإدارة: الأقسام والصلاحيات والقنوات والاستيراد", "kind": "title1", "maxW": 6000, "page": "admin" }
+  },
+  "designSystems": []
+}

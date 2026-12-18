@@ -6,7 +6,10 @@ import { PERMISSION_RESOLVER, systemResolver, TOKEN_VERIFIER, type TokenVerifier
 import { AuthModule } from '@/common/auth/auth.module';
 import { DB, DbModule } from '@/common/db/db.module';
 import { fakeDb, type FakeResult } from '@/common/db/testing/fake-db';
+import { readerOf } from '@/common/settings/settings.fakes';
+import { family, studentRow } from '@/modules/people/students/testing/students.rows';
 import { StudentsModule } from './students.module';
+import { StudentsSettings } from './students.settings';
 
 const results: Record<string, FakeResult[]> = {};
 const fake = fakeDb(results);
@@ -31,6 +34,8 @@ describe('StudentsController (R-STU-02, R-STU-03)', () => {
       .useValue(systemResolver)
       .overrideProvider(TOKEN_VERIFIER)
       .useValue(verify)
+      .overrideProvider(StudentsSettings)
+      .useValue(readerOf(StudentsSettings, { meeting_link_auto: true }))
       .compile();
     app = mod.createNestApplication<NestFastifyApplication>(new FastifyAdapter());
     await app.init();
@@ -46,6 +51,17 @@ describe('StudentsController (R-STU-02, R-STU-03)', () => {
 
   it('teachers get 403', async () => {
     expect((await send({ method: 'GET', url: '/students', token: 'teacher' })).statusCode).toBe(403);
+  });
+
+  it('profile: no Meet link when the academy default holds lessons in our classroom', async () => {
+    const id = '11111111-1111-4111-8111-111111111111';
+    const meet = { meeting_link: 'https://meet.google.com/abc', meeting_mode: null };
+    const teacher = { id: 't1', display_name_ar: 'أبرار', display_name_en: null, ...meet };
+    const guardian = { ...family, students: [] };
+    results.students = [{ data: { ...studentRow(id), guardian, teacher } }];
+    const res = await send({ method: 'GET', url: `/students/${id}` });
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toMatchObject({ meeting_link: null, platform_classroom: true });
   });
 
   it('list: forwards the filters; junk filters → 400 (R-STU-01)', async () => {

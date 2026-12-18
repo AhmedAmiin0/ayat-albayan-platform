@@ -6,6 +6,7 @@ import type { SeriesRule } from '@/modules/teaching/booking/plan/booking.series-
 const WEEK = 7 * DAY_MS;
 
 type CourseEndInput = { rule: SeriesRule; now: Date; lessonsTotal: number };
+type FirstDayInput = Omit<CourseEndInput, 'lessonsTotal'>;
 
 /** Planned far enough to reach the N-th lesson whatever booking_horizon_weeks is. */
 export function plannedCourseStarts({ rule, now, lessonsTotal }: CourseEndInput): Date[] {
@@ -36,4 +37,13 @@ export function plannedCourseEnd(input: CourseEndInput): string | null {
   const starts = plannedCourseStarts(input);
   const nth = starts.length === input.lessonsTotal ? starts.at(-1) : undefined;
   return nth ? localDateOf(nth, input.rule.tz) : null;
+}
+
+/**
+ * The local date (course zone) of the course's first lesson from now: the day its package's start
+ * moves back to (docs/75 call 1), never startsOn when that day has no lesson or already passed.
+ */
+export function plannedCourseFirstDay(input: FirstDayInput): string | null {
+  const [first] = plannedCourseStarts({ ...input, lessonsTotal: 1 });
+  return first ? localDateOf(first, input.rule.tz) : null;
 }

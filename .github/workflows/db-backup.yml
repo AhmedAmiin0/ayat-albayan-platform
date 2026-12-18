@@ -103,3 +103,32 @@ jobs:
           retention-days: 90
           if-no-files-found: error
           compression-level: 0
+
+      # A second copy on the platform's own MinIO (docs/backups.md), after the artifact so a MinIO
+      # outage never costs the night's GitHub copy. The key may only add objects under nightly/:
+      # it cannot read, list or delete, and MinIO expires nightly copies after 90 days.
+      - name: Copy to MinIO
+        if: ${{ steps.switch.outputs.on == 'true' }}
+        env:
+          MINIO_URL: ${{ vars.BACKUP_MINIO_URL }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.BACKUP_MINIO_ACCESS_KEY }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_MINIO_SECRET_KEY }}
+          AWS_DEFAULT_REGION: ${{ vars.BACKUP_MINIO_REGION || 'us-east-1' }}
+          # Newer CLIs add checksum headers by default; MinIO needs none for a plain put.
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+        run: |
+          if [ -z "${MINIO_URL:-}" ] || [ -z "${AWS_ACCESS_KEY_ID:-}" ] || [ -z "${AWS_SECRET_ACCESS_KEY:-}" ]; then
+            echo "::notice::no MinIO copy: add BACKUP_MINIO_URL and the BACKUP_MINIO_* keys to the db-backup environment (docs/backups.md)"
+            exit 0
+          fi
+          # files.ayatalbayan.com serves buckets as paths, not as bucket.host subdomains.
+          export AWS_CONFIG_FILE="$RUNNER_TEMP/aws-config"
+          printf '[default]\ns3 =\n  addressing_style = path\n' > "$AWS_CONFIG_FILE"
+          for f in backup/*; do
+            if ! aws s3 cp "$f" "s3://db-backups/nightly/${f#backup/}" --endpoint-url "$MINIO_URL" \
+              --only-show-errors 2> "$RUNNER_TEMP/aws.err"; then
+              echo "::error::copy of ${f#backup/} to MinIO failed: $(head -c 300 "$RUNNER_TEMP/aws.err")"
+              exit 1
+            fi
+          done
+          echo "copied $(ls backup | wc -l) files to db-backups/nightly/"

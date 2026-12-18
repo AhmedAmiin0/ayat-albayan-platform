@@ -99,7 +99,7 @@ export function setup(o: { rules?: ChangeRule[]; owned?: string[] } = {}) {
       .mockResolvedValue({ subscriptionId: SUB_ID, ruleIds: ['n1', 'n2'], endsOn: '2026-11-17' }),
   };
   // On or after the subscription's start by default: nothing moves back.
-  const start = { back: vi.fn().mockResolvedValue({}), move: vi.fn() };
+  const start = { back: vi.fn().mockResolvedValue({}), recorded: vi.fn() };
   const planner = new CourseChangePlanner(
     lessons as unknown as CourseLessonRepo,
     queries as unknown as CourseChangeRepo,

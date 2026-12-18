@@ -1,73 +1,102 @@
 import { bookingKindOf } from '@ab/schedule';
-import { courseLessonCount, type BookingRequest, type CourseSubscription } from '@ab/shared';
-import { Injectable } from '@nestjs/common';
+import type { BookingRequest, CourseSubscription } from '@ab/shared';
+import { HttpStatus, Injectable } from '@nestjs/common';
 import { z } from 'zod';
-import { StartBack } from '@/modules/finance/subscriptions';
-import { plannedCourseEnd } from '@/modules/teaching/booking/core/booking.course-end';
+import { httpError } from '@/common/http/errors';
+import {
+  BalanceRepo,
+  emptyBalance,
+  StartBack,
+  startsBackRow,
+} from '@/modules/finance/subscriptions';
+import {
+  plannedCourseEnd,
+  plannedCourseFirstDay,
+} from '@/modules/teaching/booking/core/booking.course-end';
 import { SalesCourseRepo } from '@/modules/teaching/booking/sales/course/sales-course.repo';
-import type { PrepareOptions } from './booking.planner';
+import { courseOverlaps } from '@/modules/teaching/booking/sales/course/sales-course.rules';
+import type { PrepareOptions, Prepared } from './booking.planner';
 
 /** One existing student: the only booking a subscription is read for. */
 const oneStudent = z.object({ studentIds: z.tuple([z.uuid()]) });
-
-/** A package size's lessons ('8' → 8); 0, so no end, when it names none. */
-const sizeLessons = z.coerce.number().int().positive().catch(0);
 
 /** The admin books that subscription's package: the same length and size. */
 const fitsPackage = (sub: CourseSubscription, req: BookingRequest): boolean =>
   sub.duration === req.durationMin && sub.package === req.package;
 
-/** Every rule ends on the N-th lesson (plannedCourseEnd); no N lesson: open-ended, as before. */
-function capped(req: BookingRequest, lessonsTotal: number): PrepareOptions {
-  const rule = { ...req, single: false };
-  return { endsOn: plannedCourseEnd({ rule, now: new Date(), lessonsTotal }) };
-}
+interface Tie { sub: CourseSubscription; studentId: string; remaining: number }
 
 /**
- * The course side of a package booking. The admin's package ends on its N-th lesson like the
- * assistant's (docs/75 call 2): tied to the student's subscription when it is that package's (one
- * student, no course yet, same length and size: N = its lessons, CourseLabel), else N = the
- * package's size, untied. A first lesson before the subscription's start moves that start back
- * just before the write (call 1, StartBack); create_booking runs after it, not in its transaction.
+ * The course side of the admin's package booking (docs/75 call 2). Tied to the student's
+ * subscription when it is that package's: one student, the same length and size, no course of
+ * its own yet (course_rules_of, so a student's untied imported rules count too) and lessons left
+ * (v_subscription_balance.remaining = N): it ends on its N-th lesson like the assistant's, and
+ * moves the package's start back to an earlier first lesson (call 1). Any other package booking
+ * stays open-ended, as before.
  */
 @Injectable()
 export class BookingCourse {
   constructor(
     private readonly courses: SalesCourseRepo,
+    private readonly balance: BalanceRepo,
     private readonly start: StartBack,
   ) {}
 
-  /** `given` (the assistant's course) wins; the admin's package gets its course; else none. */
+  /** `given` (the assistant's course) wins; the admin's tied package gets its course; else none. */
   async options(req: BookingRequest, given?: PrepareOptions): Promise<PrepareOptions | undefined> {
     if (given !== undefined || bookingKindOf(req) !== 'package') return given;
-    const sub = await this.subscriptionOf(req);
-    return sub ? this.tied(req, sub) : capped(req, sizeLessons.parse(req.package));
+    const tie = await this.tieOf(req);
+    return tie ? this.tied(req, tie) : undefined;
   }
 
-  /** Before the write: the subscription's start moves back to the first lesson. */
-  async startBack(opts: PrepareOptions | undefined, actorId: string): Promise<void> {
-    const id = opts?.course?.subscriptionId;
-    const to = opts?.startsBack;
-    if (id !== undefined && to !== undefined) await this.start.move({ id, to, actorId });
+  /** create_booking moves the start in its transaction (migration 20261219000700). */
+  moving(prepared: Prepared, opts: PrepareOptions | undefined): Prepared {
+    const subscriptionId = opts?.course?.subscriptionId;
+    const back = opts?.startsBack;
+    if (subscriptionId === undefined || back === undefined) return prepared;
+    const starts_back = startsBackRow({ subscriptionId, back, tz: prepared.payload.rule.tz });
+    return { ...prepared, payload: { ...prepared.payload, starts_back } };
   }
 
-  private async subscriptionOf(req: BookingRequest): Promise<CourseSubscription | null> {
+  /** After the commit: the moved start's statuses and alerts (StartBack.recorded). */
+  async moved(prepared: Prepared, actorId: string): Promise<void> {
+    const moved = prepared.payload.starts_back;
+    if (moved === undefined) return;
+    const studentId = prepared.payload.student_ids[0] ?? null;
+    await this.start.recorded({ subscriptionId: moved.subscription_id, studentId, actorId });
+  }
+
+  private async tieOf(req: BookingRequest): Promise<Tie | null> {
     const one = oneStudent.safeParse(req);
     if (!one.success) return null;
-    const sub = await this.courses.subscription(one.data.studentIds[0]);
-    const free = sub !== null && fitsPackage(sub, req) && !(await this.booked(sub.id));
-    return free ? sub : null;
+    const studentId = one.data.studentIds[0];
+    const sub = await this.courses.subscription(studentId);
+    const free = sub !== null && fitsPackage(sub, req) && !(await this.courses.hasCourse(sub.id));
+    return free ? this.withLessons(sub, studentId) : null;
   }
 
-  private booked(subscriptionId: string): Promise<boolean> {
-    return this.courses.subscriptionBooked(subscriptionId);
+  /** N = what the balance leaves of it (used before, spilled over): none left, untied. */
+  private async withLessons(sub: CourseSubscription, studentId: string): Promise<Tie | null> {
+    const balances = await this.balance.forSubscriptions([sub.id]);
+    const { remaining } = balances.get(sub.id) ?? emptyBalance(sub);
+    return remaining > 0 ? { sub, studentId, remaining } : null;
   }
 
-  /** 400 starts_before_subscription: before its start once a lesson counted (StartBack.back). */
-  private async tied(req: BookingRequest, sub: CourseSubscription): Promise<PrepareOptions> {
-    const back = await this.start.back(sub, req.startsOn);
-    const by = 'admin' as const;
-    const course = { package: sub.package, subscriptionId: sub.id, follows: null, by };
-    return { ...capped(req, courseLessonCount(sub)), course, ...back };
+  /**
+   * 409 course_exists: another weekly course of the student runs on its days (SalesCourse's rule);
+   * 400 starts_before_subscription: before its start once a lesson counted (StartBack.back).
+   */
+  private async tied(req: BookingRequest, tie: Tie): Promise<PrepareOptions> {
+    const rule = { ...req, single: false };
+    const now = new Date();
+    const endsOn = plannedCourseEnd({ rule, now, lessonsTotal: tie.remaining });
+    const rules = await this.courses.rules(tie.studentId);
+    if (courseOverlaps(rules, { from: req.startsOn, to: endsOn })) {
+      throw httpError(HttpStatus.CONFLICT, 'course_exists');
+    }
+    const firstDay = plannedCourseFirstDay({ rule, now });
+    const back = firstDay === null ? {} : await this.start.back(tie.sub, firstDay);
+    const course = { package: tie.sub.package, subscriptionId: tie.sub.id, follows: null };
+    return { endsOn, course: { ...course, by: 'admin' }, ...back };
   }
 }

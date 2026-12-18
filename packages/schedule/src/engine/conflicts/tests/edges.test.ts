@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { allDayRows } from '../../free-slots/free-slots';
 import { findConflicts, type ConflictInput } from '../conflicts';
 
 const occ = (start: string, end: string) => ({
@@ -18,6 +19,14 @@ const base: ConflictInput = {
 describe('findConflicts — edges (R-SCH-04)', () => {
   it('nothing proposed → nothing to report', () => {
     expect(findConflicts({ ...base, proposed: [] })).toEqual([]);
+  });
+
+  it('more starts than a call can spread (250,000): the span is folded, no RangeError', () => {
+    const at = (i: number) => new Date(Date.parse('2026-10-04T14:00:00Z') + i * 60_000);
+    const occurrence = (i: number) => ({ starts_at: at(i), ends_at: at(i + 45) });
+    const proposed = Array.from({ length: 250_000 }, (_, i) => occurrence(i));
+    const allDay = allDayRows('Africa/Cairo');
+    expect(findConflicts({ ...base, proposed, availability: allDay })).toEqual([]);
   });
 
   it('back-to-back lessons (touching end and start) do not clash', () => {

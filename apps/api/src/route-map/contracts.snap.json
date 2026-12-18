@@ -7795,7 +7795,7 @@
     },
     "stepMin": {
      "type": "integer",
-     "minimum": 5,
+     "minimum": 30,
      "maximum": 180
     },
     "excludeCourse": {
@@ -28180,7 +28180,7 @@
     },
     "stepMin": {
      "type": "integer",
-     "minimum": 5,
+     "minimum": 30,
      "maximum": 180
     },
     "excludeCourse": {
@@ -34755,6 +34755,9 @@
       "string",
       "null"
      ]
+    },
+    "platform_classroom": {
+     "type": "boolean"
     },
     "siblings": {
      "type": "array",

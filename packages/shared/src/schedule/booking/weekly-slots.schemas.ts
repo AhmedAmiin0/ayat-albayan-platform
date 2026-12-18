@@ -7,7 +7,8 @@ export const WEEKLY_SLOTS_MAX_WEEKS = 28;
 
 /**
  * GET /booking/weekly-slots: the grid fields of GET slots, the course zone, the first lesson's
- * local date and how many weeks the course runs.
+ * local date and how many weeks the course runs. excludeCourse reads the course of studentIds,
+ * so it comes with them.
  */
 export const weeklySlotsQuerySchema = outsideSlotsQuerySchema
   .pick({
@@ -18,9 +19,15 @@ export const weeklySlotsQuerySchema = outsideSlotsQuerySchema
     excludeCourse: true,
   })
   .extend({
+    /** At least 30: 28 weeks × 7 days × 48 starts = 9,408 starts checked at most. */
+    stepMin: z.coerce.number().int().min(30).max(180).optional(),
     tz: timeZone,
     from: localDate,
     weeks: z.coerce.number().int().min(1).max(WEEKLY_SLOTS_MAX_WEEKS),
+  })
+  .refine((q) => q.excludeCourse === undefined || (q.studentIds ?? []).length > 0, {
+    path: ['studentIds'],
+    message: 'excludeCourse needs the course’s student',
   });
 export type WeeklySlotsQuery = z.output<typeof weeklySlotsQuerySchema>;
 

@@ -81,11 +81,12 @@ describe('SalesCourse.options — the course guard (R-ASST-01, R-ASST-04)', () =
     expect(await rejected(SUB, [], { startsAt: '2026-10-18T07:00:00.000Z' })).toBe('date_in_past');
   });
 
-  it('a first lesson before the subscription’s start: the day its start moves back to (docs/75)', async () => {
+  it('a first lesson before the start: it moves back to that lesson’s day, not startsOn (docs/75)', async () => {
     const { course, start } = setup({ ...SUB, starts_on: '2026-10-25' });
-    start.back.mockResolvedValue({ startsBack: '2026-10-18' });
-    const options = await course.options(bookingRequestSchema.parse(BODY));
-    expect(options).toMatchObject({ endsOn: '2026-11-10', startsBack: '2026-10-18' });
+    const startsBack = { from: '2026-10-25', to: '2026-10-18' };
+    start.back.mockResolvedValue({ startsBack });
+    const options = await course.options(bookingRequestSchema.parse({ ...BODY, startsOn: '2026-10-16' }));
+    expect(options).toMatchObject({ endsOn: '2026-11-10', startsBack });
     const sub = expect.objectContaining({ starts_on: '2026-10-25' });
     expect(start.back).toHaveBeenCalledWith(sub, '2026-10-18');
   });

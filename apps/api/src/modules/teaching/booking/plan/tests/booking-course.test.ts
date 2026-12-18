@@ -1,81 +1,88 @@
 import type { CourseSubscription } from '@ab/shared';
+import { aCourseSubscription } from '@ab/shared/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { badRequest, errorCode } from '@/common/http/errors';
-import type { StartBack } from '@/modules/finance/subscriptions';
+import type { BalanceRepo, StartBack } from '@/modules/finance/subscriptions';
 import { bookingRequest, IDS, leadRequest, NOW } from '@/modules/teaching/booking/booking.fakes';
 import { BookingCourse } from '@/modules/teaching/booking/plan/booking-course';
 import type { SalesCourseRepo } from '@/modules/teaching/booking/sales/course/sales-course.repo';
 
-// docs/75 call 2: the admin's package ends on its N-th lesson; call 1: its start moves back.
-// bookingRequest: Sundays 17:00 Riyadh from Thu 1 Oct 2026 (NOW), package 8.
+// docs/75 call 2: only the admin's package tied to the student's subscription ends on lesson N.
+// bookingRequest: Sundays 17:00 Riyadh from Thu 1 Oct 2026 (NOW), package 8; first lesson Sun 4.
 
-const SUB_ID = 'e1000000-0000-4000-8000-000000000001';
-const SUB: CourseSubscription = {
-  id: SUB_ID,
-  package: '8',
-  duration: 45,
-  lessons_total: 8,
-  lessons_used_before: 0,
-  starts_on: '2026-10-01',
-};
-const ADMIN = { package: '8', subscriptionId: SUB_ID, follows: null, by: 'admin' };
+const SUB = aCourseSubscription().build();
+const ADMIN = { package: '8', subscriptionId: SUB.id, follows: null, by: 'admin' };
 const one = (over: Record<string, unknown> = {}) =>
   bookingRequest({ studentIds: [IDS.s1], ...over });
+const rule = (starts_on: string, ends_on: string | null) => ({ starts_on, ends_on, package: '8' });
 
-function setup(sub: CourseSubscription | null = SUB) {
+function setup(sub: CourseSubscription | null = SUB, remaining = 8) {
   const courses = {
     subscription: vi.fn().mockResolvedValue(sub),
-    subscriptionBooked: vi.fn().mockResolvedValue(false),
+    hasCourse: vi.fn().mockResolvedValue(false),
+    rules: vi.fn().mockResolvedValue([]),
   };
-  const start = { back: vi.fn().mockResolvedValue({}), move: vi.fn() };
+  const balance = {
+    forSubscriptions: vi.fn(async () => new Map([[SUB.id, { remaining }]])),
+  };
+  const start = { back: vi.fn().mockResolvedValue({}), recorded: vi.fn() };
   const course = new BookingCourse(
     courses as unknown as SalesCourseRepo,
+    balance as unknown as BalanceRepo,
     start as unknown as StartBack,
   );
-  return { course, courses, start };
+  return { course, courses, balance, start };
 }
 
 describe('BookingCourse.options: the admin package’s course', () => {
   beforeEach(() => vi.useFakeTimers({ now: NOW, toFake: ['Date'] }));
   afterEach(() => vi.useRealTimers());
 
-  it('her subscription’s package: tied, the admin’s audit, ends on the 8th Sunday', async () => {
+  it('her free subscription’s package: tied, the admin’s audit, ends on the 8th Sunday', async () => {
     const { course, courses, start } = setup();
     expect(await course.options(one())).toEqual({ endsOn: '2026-11-22', course: ADMIN });
-    expect(courses.subscription).toHaveBeenCalledWith(IDS.s1);
-    expect(courses.subscriptionBooked).toHaveBeenCalledWith(SUB_ID);
-    expect(start.back).toHaveBeenCalledWith(SUB, '2026-10-01');
+    expect(courses.hasCourse).toHaveBeenCalledWith(SUB.id);
+    expect(start.back).toHaveBeenCalledWith(SUB, '2026-10-04');
   });
 
-  it('N is what is left of it: 2 used before the platform end on the 6th Sunday', async () => {
-    const { course } = setup({ ...SUB, lessons_used_before: 2 });
-    expect((await course.options(one()))?.endsOn).toBe('2026-11-08');
+  it('N is what the balance leaves of it: 6 remaining end on the 6th Sunday', async () => {
+    expect((await setup(SUB, 6).course.options(one()))?.endsOn).toBe('2026-11-08');
   });
 
-  it('untied, capped at the package size: two students, other length or size, booked', async () => {
-    const capped = { endsOn: '2026-11-22' };
+  it('untied stays open-ended: two students, other length or size, a course, none left', async () => {
     const two = setup();
-    expect(await two.course.options(bookingRequest())).toEqual(capped);
+    expect(await two.course.options(bookingRequest())).toBeUndefined();
     expect(two.courses.subscription).not.toHaveBeenCalled();
-    expect(await setup({ ...SUB, duration: 60 }).course.options(one())).toEqual(capped);
-    expect(await setup({ ...SUB, package: '12' }).course.options(one())).toEqual(capped);
+    const minutes = aCourseSubscription().ofMinutes(60).build();
+    expect(await setup(minutes).course.options(one())).toBeUndefined();
+    const twelve = aCourseSubscription().ofPackage('12', 12).build();
+    expect(await setup(twelve).course.options(one())).toBeUndefined();
     const booked = setup();
-    booked.courses.subscriptionBooked.mockResolvedValue(true);
-    expect(await booked.course.options(one())).toEqual(capped);
-    expect(await setup(null).course.options(one())).toEqual(capped);
+    booked.courses.hasCourse.mockResolvedValue(true);
+    expect(await booked.course.options(one())).toBeUndefined();
+    expect(await setup(SUB, 0).course.options(one())).toBeUndefined();
+    expect(await setup(null).course.options(one())).toBeUndefined();
     expect(booked.start.back).not.toHaveBeenCalled();
   });
 
-  it('a 12-lesson package with no subscription of its size ends on the 12th Sunday', async () => {
-    const twelve = await setup(null).course.options(one({ package: '12' }));
-    expect(twelve).toEqual({ endsOn: '2026-12-20' });
+  it('409 course_exists while another weekly course runs on its days; one ended before: tied', async () => {
+    const running = setup();
+    running.courses.rules.mockResolvedValue([rule('2026-09-01', '2026-10-11')]);
+    const refused = await running.course.options(one()).catch((e: unknown) => e);
+    expect(errorCode(refused)).toBe('course_exists');
+    const ended = setup();
+    ended.courses.rules.mockResolvedValue([rule('2026-08-01', '2026-09-27')]);
+    expect(await ended.course.options(one())).toMatchObject({ course: ADMIN });
   });
 
-  it('the start moves back to an earlier first lesson, or 400 once a lesson counted', async () => {
-    const back = setup({ ...SUB, starts_on: '2026-10-10' });
-    back.start.back.mockResolvedValue({ startsBack: '2026-10-01' });
-    expect(await back.course.options(one())).toMatchObject({ startsBack: '2026-10-01' });
-    const fixed = setup({ ...SUB, starts_on: '2026-10-10' });
+  it('the start moves back to the first lesson’s day, or 400 once a lesson counted', async () => {
+    const later = aCourseSubscription().startingOn('2026-10-10').build();
+    const back = setup(later);
+    const startsBack = { from: '2026-10-10', to: '2026-10-04' };
+    back.start.back.mockResolvedValue({ startsBack });
+    expect(await back.course.options(one())).toMatchObject({ startsBack });
+    expect(back.start.back).toHaveBeenCalledWith(later, '2026-10-04');
+    const fixed = setup(later);
     fixed.start.back.mockRejectedValue(badRequest('starts_before_subscription'));
     const refused = await fixed.course.options(one()).catch((e: unknown) => e);
     expect(errorCode(refused)).toBe('starts_before_subscription');
@@ -87,18 +94,5 @@ describe('BookingCourse.options: the admin package’s course', () => {
     expect(await course.options(one(), given)).toBe(given);
     expect(await course.options(leadRequest())).toBeUndefined();
     expect(courses.subscription).not.toHaveBeenCalled();
-  });
-});
-
-describe('BookingCourse.startBack: the move before the write', () => {
-  it('only a tied course with a day to move back to', async () => {
-    const { course, start } = setup();
-    const tied = { course: { package: null, subscriptionId: SUB_ID }, startsBack: '2026-10-01' };
-    await course.startBack(tied, 'a1');
-    expect(start.move).toHaveBeenCalledWith({ id: SUB_ID, to: '2026-10-01', actorId: 'a1' });
-    await course.startBack(undefined, 'a1');
-    await course.startBack({ startsBack: '2026-10-01' }, 'a1');
-    await course.startBack({ course: tied.course }, 'a1');
-    expect(start.move).toHaveBeenCalledTimes(1);
   });
 });

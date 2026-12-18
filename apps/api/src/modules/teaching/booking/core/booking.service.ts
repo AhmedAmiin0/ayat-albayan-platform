@@ -29,7 +29,8 @@ export class BookingService {
 
   /**
    * `opts` is the server's (PrepareOptions: the assistant's course); the admin controller passes
-   * none and its package gets its course here (BookingCourse).
+   * none and its package gets its course here (BookingCourse). A package start that moves back to
+   * the first lesson moves inside create_booking (docs/75 call 1); its follow-ups run after.
    */
   async book(req: BookingRequest, actorId: string, opts?: PrepareOptions): Promise<BookingResult> {
     // The same request again (a retry, a double click) returns its booking before anything is
@@ -37,8 +38,9 @@ export class BookingService {
     const first = req.clientRequestId ? await this.queries.replay(req.clientRequestId) : null;
     if (first) return this.writer.replayed({ req, result: first, actorId });
     const options = await this.course.options(req, opts);
-    const prepared = await this.planner.prepare(req, options);
-    await this.course.startBack(options, actorId);
-    return this.writer.write({ req, prepared, actorId });
+    const prepared = this.course.moving(await this.planner.prepare(req, options), options);
+    const result = await this.writer.write({ req, prepared, actorId });
+    await this.course.moved(prepared, actorId);
+    return result;
   }
 }

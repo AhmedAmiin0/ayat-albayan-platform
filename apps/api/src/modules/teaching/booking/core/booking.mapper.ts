@@ -1,3 +1,4 @@
+import type { StartsBackRow } from '@/modules/finance/subscriptions';
 import type { GuardianCreate, StudentCreate } from '@ab/shared';
 import type { LeadStatus, PackageSize } from '@ab/catalog';
 import type {
@@ -69,6 +70,8 @@ export type BookingPayload = {
   invoice: InvoiceRow | null;
   /** audit_log.after of the 'book' row, written in the same transaction (R-NFR-03). */
   audit: { after: { [key: string]: Json | undefined } };
+  /** The package start moved back to the first lesson in this transaction (docs/75 call 1). */
+  starts_back?: StartsBackRow;
 };
 
 type LinkInput = {

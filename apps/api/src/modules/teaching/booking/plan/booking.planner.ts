@@ -21,6 +21,7 @@ import { BookingSettings } from '@/modules/teaching/booking/booking.settings';
 import { assertNotPast, bookableConflicts } from './outside-hours';
 import { httpError } from '@/common/http/errors';
 import { invoicePlan, type FamilyInvoiceJob } from '@/modules/teaching/booking/invoice/family';
+import type { StartsBack } from '@/modules/finance/subscriptions';
 
 export type Prepared = {
   payload: BookingPayload;
@@ -49,8 +50,8 @@ export type PrepareOptions = {
   endsOn?: string | null;
   /** The subscription it books: every rule's package and subscription_id (CourseLabel). */
   course?: CourseLabel;
-  /** The first lesson's day its start moves back to before the write (StartBack, docs/75). */
-  startsBack?: string;
+  /** The package start moves back to the first lesson's day in the same write (docs/75 call 1). */
+  startsBack?: StartsBack;
   /** The upcoming trial being moved. */
   excludeLessonIds?: readonly string[];
 };

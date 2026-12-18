@@ -8,6 +8,7 @@ import {
   type StudentUpdate,
 } from '@ab/shared';
 import { normalizeArabic } from '@ab/core';
+import { meetingModeOf, usesPlatform } from '@ab/schedule';
 import { orFilterTerm } from '@/common/db/or-filter';
 import { asResponse } from '@/common/http/returns';
 
@@ -43,6 +44,8 @@ export type StudentProfileRow = Student & {
     display_name_ar: string;
     display_name_en: string | null;
     meeting_link: string | null;
+    /** teachers.meeting_mode as stored: null follows settings.meeting_link_auto. */
+    meeting_mode: string | null;
   } | null;
 };
 
@@ -73,11 +76,20 @@ export function toListItem({ guardian, teacher, ...row }: StudentListInput): Stu
   });
 }
 
-/** The join link is the override, else the teacher's fixed link (R-STU-05, R-LES-02). */
-export function toProfile(row: StudentProfileRow): StudentProfile {
+/** A static teacher's join link: the override, else the teacher's own (R-STU-05, R-LES-02). */
+const fixedLink = (row: StudentProfileRow): string | null =>
+  row.meeting_link_override ?? row.teacher?.meeting_link ?? null;
+
+/**
+ * The reminders' rule (reminders.links.ts sentLinks): a teacher in our classroom never sends a
+ * fixed link, the override included; each lesson gets its own classroom link instead.
+ */
+export function toProfile(row: StudentProfileRow, academyAuto: boolean): StudentProfile {
+  const platform = usesPlatform(meetingModeOf(row.teacher?.meeting_mode), academyAuto);
   return asResponse(studentProfileSchema, {
     ...row,
-    meeting_link: row.meeting_link_override ?? row.teacher?.meeting_link ?? null,
+    meeting_link: platform ? null : fixedLink(row),
+    platform_classroom: platform,
     siblings: row.guardian.students.filter((s) => s.id !== row.id),
   });
 }

@@ -41,7 +41,8 @@ const bookingRoutesAt = <B extends string, A extends Access>(base: B, access: A)
   }),
   /**
    * Each weekday × start of a course of `weeks` from `from` (raised to today in tz) with the dates
-   * it clashes on (docs/75): 400 validation_failed (weeks over 28), 404 teacher_not_found.
+   * it clashes on (docs/75): 400 validation_failed (weeks over 28, a step under 30 minutes,
+   * excludeCourse without studentIds), 404 teacher_not_found.
    */
   weeklySlots: defineRoute({
     method: 'GET',

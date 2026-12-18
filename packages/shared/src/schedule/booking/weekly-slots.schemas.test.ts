@@ -36,6 +36,21 @@ describe('GET weekly-slots query (docs/75)', () => {
     for (const weeks of ['0', '29', '2.5']) expect(issueAt({ ...QUERY, weeks })).toEqual(['weeks']);
   });
 
+  it('steps of 30 to 180 minutes: at most 28 × 7 × 48 = 9,408 starts are checked', () => {
+    expect(weeklySlotsQuerySchema.parse({ ...QUERY, stepMin: '30' }).stepMin).toBe(30);
+    expect(weeklySlotsQuerySchema.parse({ ...QUERY, stepMin: '180' }).stepMin).toBe(180);
+    for (const stepMin of ['5', '29', '181']) {
+      expect(issueAt({ ...QUERY, stepMin })).toEqual(['stepMin']);
+    }
+  });
+
+  it('excludeCourse needs the course’s student: without studentIds it is refused', () => {
+    expect(issueAt({ ...QUERY, studentIds: undefined, excludeCourse: STUDENT })).toEqual([
+      'studentIds',
+    ]);
+    expect(issueAt({ ...QUERY, studentIds: undefined })).toBeUndefined();
+  });
+
   it('refuses an unknown zone, a date with a time and a missing first day', () => {
     expect(issueAt({ ...QUERY, tz: 'Mars/Base' })).toEqual(['tz']);
     expect(issueAt({ ...QUERY, from: '2026-12-20T10:00:00Z' })).toEqual(['from']);

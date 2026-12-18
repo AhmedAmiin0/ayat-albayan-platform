@@ -1,6 +1,6 @@
 import { courseDaysPerWeek, courseLessonCount, type CourseLessonFact } from '@ab/shared';
 import { DURATIONS, type RouteOwner as ChangeRole } from '@ab/catalog';
-import { wallParts, type CourseChangeRequest, startOfLocalDay } from '@ab/schedule';
+import { localDateOf, wallParts, type CourseChangeRequest, startOfLocalDay } from '@ab/schedule';
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { BookingSettings } from '@/modules/teaching/booking/booking.settings';
 import { CourseLessonRepo, type MovedLesson } from './course-change.lessons';
@@ -9,16 +9,28 @@ import { unmaterialised } from './course-change.projection';
 import { CourseChangeRepo, type ChangeRule, type CourseSub } from './course-change.repo';
 import { courseOverlaps } from '@/modules/teaching/booking/sales/course/sales-course.rules';
 import { httpError } from '@/common/http/errors';
-import { StartBack } from '@/modules/finance/subscriptions';
+import {
+  StartBack,
+  startsBackRow,
+  type StartsBack,
+  type StartsBackRow,
+} from '@/modules/finance/subscriptions';
 
 export interface Loaded { sub: CourseSub; active: ChangeRule[]; all: ChangeRule[] }
 export type Planned = Loaded & {
   plan: ChangePlan;
   counted: number;
   moved: MovedLesson[];
-  /** The day the subscription's start moves back to before the write (StartBack, docs/75). */
-  startsBack?: string;
+  /** The subscription's start moves back to the first new lesson (StartBack, docs/75 call 1). */
+  startsBack?: StartsBack;
 };
+
+/** The course zone's day of the change's first new lesson; none planned yet (ahead): startsOn. */
+function firstDayOf(plan: ChangePlan, req: CourseChangeRequest, tz: string): string {
+  const starts = plan.plans.flatMap((p) => p.occurrences.map((o) => o.starts_at.getTime()));
+  const first = starts.reduce((a, b) => Math.min(a, b), Number.POSITIVE_INFINITY);
+  return Number.isFinite(first) ? localDateOf(new Date(first), tz) : req.startsOn;
+}
 
 /**
  * A rule without subscription_id (course_rules_of, migration 991) spans packages: only its lessons
@@ -78,7 +90,6 @@ export class CourseChangePlanner {
     const teacherChanged = req.teacherId !== undefined && req.teacherId !== active[0]?.teacher_id;
     const teacherId = bookedTeacher(req, active);
     assertStart(req, { rules: all, teacherChanged, teacherId });
-    const back = await this.start.back(sub, req.startsOn);
     const cutoff = new Date(Math.max(startOfLocalDay(req.startsOn, tz).getTime(), now.getTime()));
     const moved = await this.lessons.openFrom(all.map((r) => r.id), cutoff);
     const before = await this.used({ loaded, moved, req, now });
@@ -88,13 +99,23 @@ export class CourseChangePlanner {
     if (courseOverlaps(others, { from: req.startsOn, to: plan.endsOn })) {
       throw httpError(HttpStatus.CONFLICT, 'course_exists');
     }
+    const back = await this.start.back(sub, firstDayOf(plan, req, tz));
     return { ...loaded, plan, counted: facts.lessonsTotal - plan.remaining, moved, ...back };
   }
 
-  /** Before the write: the subscription's start moves back to the change's first day. */
-  async moveStart(planned: Planned, actorId: string): Promise<void> {
-    const to = planned.startsBack;
-    if (to !== undefined) await this.start.move({ id: planned.sub.id, to, actorId });
+  /** change_course moves the start back in its transaction (migration 20261219000700). */
+  moving(planned: Planned): { starts_back?: StartsBackRow } {
+    const back = planned.startsBack;
+    if (back === undefined) return {};
+    const tz = planned.active[0]?.tz ?? 'Asia/Riyadh';
+    return { starts_back: startsBackRow({ subscriptionId: planned.sub.id, back, tz }) };
+  }
+
+  /** After the commit: the moved start's statuses and alerts (StartBack.recorded). */
+  async moved(planned: Planned, actorId: string): Promise<void> {
+    if (planned.startsBack === undefined) return;
+    const done = { subscriptionId: planned.sub.id, studentId: planned.sub.student_id, actorId };
+    await this.start.recorded(done);
   }
 
   /**

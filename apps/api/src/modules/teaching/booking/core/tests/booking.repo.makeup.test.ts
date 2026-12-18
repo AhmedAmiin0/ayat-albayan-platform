@@ -47,6 +47,14 @@ describe('BookingQueries.createBooking — makeup and invoice errors (R-SCH-10)'
     expect(calls).toHaveLength(1);
   });
 
+  it('the start create_booking moves back (migration 20261219000700): 409 moved meanwhile, 400 counted', async () => {
+    const changed = book([{ error: { code: 'P0001', message: 'start_date_changed' } }]);
+    expect(await failure(changed.run())).toMatchObject({ status: 409, body: { code: 'start_date_changed' } });
+    const counted = book([{ error: { code: 'P0001', message: 'starts_before_subscription' } }]);
+    const body = { code: 'starts_before_subscription' };
+    expect(await failure(counted.run())).toMatchObject({ status: 400, body });
+  });
+
   it('23505 lessons_makeup_of_key (another admin booked it a moment ago) → 409 makeup_exists', async () => {
     const message = 'duplicate key value violates unique constraint "lessons_makeup_of_key"';
     const { run, calls } = book([{ error: { code: '23505', message } }]);
