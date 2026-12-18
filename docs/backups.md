@@ -22,6 +22,7 @@
    - Optional variable `BACKUP_PG_MAJOR`: the server's Postgres major version if it is not 17.
 3. Actions → `db-backup` → Run workflow. It should end green with an artifact `db-backup-<run id>` holding `ayat-db-<time>.dump.age` and its `.sha256`.
 4. Once that run is green: Settings → Secrets and variables → Actions → **Variables** → repository variable `BACKUP_REQUIRED` = `true`. From then on a missing secret is a failed run and an email, not a quiet notice.
+5. Second copy on MinIO (set up 2026-12-18): the run also puts the same encrypted file and its `.sha256` into the MinIO bucket `db-backups` under `nightly/`, after the artifact is kept. The bucket is private and versioned and is not in the app key's policy; the run's key (`BACKUP_MINIO_ACCESS_KEY` / `BACKUP_MINIO_SECRET_KEY` secrets, `BACKUP_MINIO_URL` / `BACKUP_MINIO_REGION` variables on `db-backup`) may only add objects under `nightly/`, never read, list or delete. MinIO expires `nightly/` objects after 90 days; anything outside `nightly/` (such as a copy taken before a risky change) is kept. Without those settings the step ends green with a notice.
 
 **Switch off:** delete the `BACKUP_REQUIRED` variable, then the `SUPABASE_DB_URL` secret (the next runs end green with a notice), or disable the workflow in the Actions tab. Rolling back the code is deleting the workflow file.
 
@@ -29,7 +30,7 @@
 
 Do this on a trusted computer, never on a shared machine, and delete the decrypted files afterwards.
 
-1. **Download** the newest artifact: Actions → `db-backup` → the run → Artifacts, or `gh run download <run id> -n db-backup-<run id>`.
+1. **Download** the newest artifact: Actions → `db-backup` → the run → Artifacts, or `gh run download <run id> -n db-backup-<run id>`. If GitHub's copy has expired or is unreachable, take it from MinIO on the server with the MinIO admin account: `docker exec <minio container> mc cp local/db-backups/nightly/<file> /tmp/` (both the `.dump.age` and its `.sha256`).
 2. **Check and decrypt:**
    ```sh
    sha256sum -c ayat-db-*.dump.age.sha256

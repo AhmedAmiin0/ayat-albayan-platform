@@ -4385,8 +4385,6 @@
     "teacherLessonMinutes": "{n} minutes",
     "teacherReminderCrm": "{when} · {students} · Lesson link: {join} · Lesson report: {report}",
     "teacherReminderCrmStudent": "{name} ({code})",
-    "teacherBackupLink": "{room} · Backup link: {link}",
-    "teacherMeetClassroom": "Academy room: {room} · and the «Google Meet» button as a backup link",
     "teacherMeetOnly": "Through the «Google Meet» button below",
     "teacherNewStudentKind": {
       "trial": "Trial",
@@ -4839,7 +4837,13 @@
       "iosInstall": "On iPhone and iPad: first add the platform to the Home Screen (Share, then “Add to Home Screen”), open it from there, then turn notifications on.",
       "denied": "Notifications are blocked for this site. Allow them in the browser settings, then try again.",
       "notConfigured": "Browser notifications aren’t set up on the server yet.",
-      "failed": "Couldn’t change browser notifications. Please try again."
+      "failed": "Couldn’t change browser notifications. Please try again.",
+      "banner": {
+        "label": "Notification setup",
+        "body": "Turn on notifications to get messages and lessons on this device.",
+        "enable": "Turn on notifications",
+        "later": "Later"
+      }
     },
     "mobile": {
       "screenTitle": "Notifications",
@@ -5121,7 +5125,7 @@
       "joinOpensBeforeMin": "Students and teachers can join from this time.",
       "joinClosesAfterMin": "After this nobody can join; guest links created from now on expire then.",
       "defaultMeetingTitle": "Used when a meeting is created without a title.",
-      "meetingMaxMinutes": "Every five minutes, meetings and lesson rooms open longer than this are closed automatically; their recording is kept. A lesson's status, attendance and the teacher's earnings never change. 0 turns the automatic close off.",
+      "meetingMaxMinutes": "Every five minutes, meetings and lesson rooms open longer than this are closed automatically; their recording is kept. A lesson room stays open while the teacher and the student are both in it, until the room's closing time after the lesson. A lesson's status, attendance and the teacher's earnings never change. 0 turns the automatic close off.",
       "meetingLinkAuto": "This is the default for teachers whose lesson attendance is set to «Follow the academy setting»; it can be changed per teacher from the teacher's page. When on, the platform's online classroom links replace the teacher's fixed link: the guardian gets a personal join link with the reminder before the lesson, not with the booking confirmation, and the teacher gets the lesson's classroom page. Without the classroom server configured no link is sent; until Meta approves the «Online classroom link» template, the guardian's reminder carries no link.",
       "meetingsInApp": "When on, online lessons and internal meetings open inside the mobile app with audio and video. When off, they open in the browser as before. Needs app version 0.4.0 or later; older versions always open the browser. Nothing changes on the website.",
       "classroomMushafEnabled": "When on, the teacher can share a Quran page in the platform lesson room and mark the words the student got wrong, which then reach the lesson report. When off, the «Share the Quran page» button is hidden in every app. Google Meet lessons never show it.",
@@ -5363,7 +5367,8 @@
     "chats": "WhatsApp chats",
     "students": "Students",
     "statements": "Monthly statements",
-    "messages": "Family messages"
+    "messages": "Family messages",
+    "messagesTab": "Messages"
   },
   "teacherBoard": {
     "tab": "My students",
@@ -9871,7 +9876,6 @@
       "no_occurrences": "No lessons fall on the picked days",
       "override_not_allowed": "Only an admin can override a clash",
       "same_teacher": "This is already the student's teacher",
-      "starts_before_course": "The date is before the course starts",
       "starts_before_subscription": "The date is before the subscription starts",
       "teacher_inactive": "This teacher is inactive",
       "teacher_not_found": "Teacher not found",

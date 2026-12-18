@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  farRows,
   lessonAt,
   partialRows,
   pastRows,
@@ -7,7 +8,6 @@ import {
   picksFromRows,
   repeatedDays,
   rowsFromPicks,
-  weekBounds,
 } from './rows';
 
 const CAIRO = 'Africa/Cairo';
@@ -43,20 +43,22 @@ describe('lesson rows (a date + a time per lesson day)', () => {
     expect(rowsFromPicks([], CAIRO, 0)).toEqual([]);
   });
 
-  it('the bounds run from the first day to the same weekday a week on, stretched to a later prefilled date', () => {
-    expect(weekBounds('2026-11-08')).toEqual({ min: '2026-11-08', max: '2026-11-15' });
-    expect(weekBounds('2026-11-08', [{ date: '2026-11-16', time: '10:00' }, { date: '', time: '' }])).toEqual({
-      min: '2026-11-08',
-      max: '2026-11-16',
-    });
+  it('no last day: a row more than six days after the earliest is flagged, wherever they start', () => {
+    const sunday = { date: '2027-01-10', time: '17:00' };
+    const saturday = { date: '2027-01-16', time: '18:00' };
+    const nextSunday = { date: '2027-01-17', time: '18:00' };
+    const empty = { date: '', time: '' };
+    expect(farRows([sunday, saturday, nextSunday, empty])).toEqual([2]);
+    expect(farRows([saturday, sunday])).toEqual([]);
+    expect(farRows([nextSunday, sunday])).toEqual([0]);
+    expect(farRows([empty])).toEqual([]);
   });
 
   it('the opening weekday can take its next date once its time has passed (Muscat, Sun 29 Nov 18:30)', () => {
     const tz = 'Asia/Muscat';
     const now = new Date('2026-11-29T14:30:00Z');
     const rows = [{ date: '2026-12-06', time: '16:30' }, { date: '2026-12-01', time: '16:30' }];
-    const bounds = weekBounds('2026-11-29', rows);
-    expect(rows.every((r) => r.date >= bounds.min && r.date <= bounds.max)).toBe(true);
+    expect(farRows(rows)).toEqual([]);
     expect(pastRows(rows, { tz, now })).toEqual([]);
     expect(repeatedDays(rows)).toEqual([]);
     expect(picksFromRows(rows, tz)).toEqual(['2026-12-01T12:30:00.000Z', '2026-12-06T12:30:00.000Z']);

@@ -10,7 +10,7 @@ const timeUp = { serverNow: '2026-12-18T14:50:00.000Z', elapsedMs: 0 };
 
 /**
  * The current scheme (flip the device to dark) and an LTR row: «join», back in the room, a named
- * row of the chat list's top bar, a join on its way, time up while inside. The 48pt button is
+ * row of the chat list's top bar, a join on its way, time up while out. The 48pt button is
  * the only target; no motion.
  */
 export function RunningLessonBannerShowcase() {
@@ -24,7 +24,7 @@ export function RunningLessonBannerShowcase() {
       <RunningLessonBanner
         {...one}
         at={timeUp}
-        lesson={{ ...running, inside: true }}
+        lesson={running}
         tz="Asia/Riyadh"
       />
       <View testID="showcase-ltr" style={{ direction: 'ltr' }}>

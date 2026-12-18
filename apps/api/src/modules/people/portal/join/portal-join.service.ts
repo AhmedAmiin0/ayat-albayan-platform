@@ -1,3 +1,4 @@
+import { joinWindowConfig } from '@ab/schedule';
 import { portalJoinTargetSchema, type PortalJoinTarget } from '@ab/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { notFound } from '@/common/http/errors';
@@ -5,7 +6,7 @@ import { asResponse } from '@/common/http/returns';
 import { externalLink } from '@/modules/people/portal/lessons/portal-lessons.mapper';
 import { PortalLessonsRepo } from '@/modules/people/portal/lessons/portal-lessons.repo';
 import { PortalScopes } from '@/modules/people/portal/scope/portal-scope';
-import { StudentLinkService } from '@/modules/teaching/classroom';
+import { StudentLinkService, studentBack } from '@/modules/teaching/classroom';
 import { familyTarget, type FamilyTarget, type FamilyWay } from '@/modules/teaching/lesson-links';
 import { PortalJoinRepo } from './portal-join.repo';
 import type { PortalJoinCall, PortalJoinRow } from './portal-join.types';
@@ -66,10 +67,12 @@ export class PortalJoinService {
       this.lessons.readSettings(),
       this.lessons.override(studentId),
     ]);
+    const win = joinWindowConfig(values);
     const ctx = {
       auto: values.meeting_link_auto,
       inApp: values.family_meetings_in_app,
       classroom: this.rooms.classroomReady(),
+      back: await studentBack({ lesson, now, win, rooms: this.repo }),
       now,
     };
     const link = externalLink(lesson, override);

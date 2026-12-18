@@ -22,6 +22,14 @@ describe('the edit draft', () => {
     ]);
   });
 
+  it("names {{2}} lesson_when once the text has it, from the template's declared variables", () => {
+    const tpl = template({ key: 'lesson_join_link', params: ['student_name', 'lesson_when'] });
+    const opened = draftOf(tpl);
+    const draft = { ...opened, body: 'رابط حلقة {{1}} يوم {{2}}.' };
+    expect(toEditInput(draft).params.map((p) => p.name)).toEqual(['student_name', 'lesson_when']);
+    expect(opened.vars[1]?.sample).not.toBe('');
+  });
+
   it('names a blank variable var_n', () => {
     const draft = { ...draftOf(template({ params: [] })), body: 'مرحبًا {{1}} اليوم' };
     expect(toEditInput(draft).params).toEqual([{ name: 'var_1', sample: '' }]);

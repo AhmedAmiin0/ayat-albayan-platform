@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { t } from '@ab/web-kit';
 import { rowErrors, rowPicks } from './row-state';
-import { besideText, farRows, rowBounds, rowsOpen, slotsWindow } from './row-window';
+import { besideText, rowBounds, rowsOpen, slotsWindow } from './row-window';
 
 const C24 = { cycle: '24', locale: 'ar' } as const;
 const NOW = new Date('2026-10-03T09:00:00.000Z'); // Saturday 12:00 Riyadh
@@ -24,10 +24,9 @@ describe('lesson rows: bounds and window', () => {
       { date: '2026-10-11', time: '18:00' },
       { date: '2026-10-12', time: '18:00' },
     ];
-    expect(farRows(rows)).toEqual([1, 2]);
     expect(rowErrors(rows, AT).get(1)).toBe(t.lessonTimes.sameDay);
     expect(rowErrors(rows, AT).get(2)).toBe(t.lessonTimes.farDay);
-    expect(farRows([{ date: '', time: '' }])).toEqual([]);
+    expect(rowErrors(rows.slice(0, 1), AT).size).toBe(0);
   });
 
   it('no picks while a row has an error or only half its date / time; else every row', () => {

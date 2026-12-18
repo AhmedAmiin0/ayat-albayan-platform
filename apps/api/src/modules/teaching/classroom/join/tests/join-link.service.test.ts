@@ -24,7 +24,7 @@ beforeEach(() => {
 });
 
 describe('«أرسل رابط الحلقة»', () => {
-  it('queues the lesson_join_link template to the guardian through the Outbox, token in the button', async () => {
+  it('queues lesson_join_link to the guardian: the student, the lesson day and time, the token', async () => {
     const r = await send();
     expect(r).toEqual({ expires_at: '2026-10-05T19:00:00.000Z', replayed: false, message_status: 'queued' });
     const row = outbox.send.mock.calls[0]?.[0];
@@ -34,9 +34,17 @@ describe('«أرسل رابط الحلقة»', () => {
       lesson_id: LESSON_ID,
       created_by: ADMIN.id,
       expires_at: '2026-10-05T19:00:00.000Z',
-      template_params: { '1': 'سهيلة' },
+      template_params: { '1': 'سهيلة', '2': 'الاثنين 5 أكتوبر 19:00' },
     });
     expect(row.template_params.button).toMatch(/^[A-Za-z0-9_-]{32}$/);
+  });
+
+  it("names the lesson's weekday, date and time in the guardian's own tz", async () => {
+    const guardian = { id: 'g-ny', phone: '+12125550100', tz: 'America/New_York' };
+    q.sendContext.mockResolvedValue({ student: { id: STUDENT_ID, name: 'سهيلة' }, guardian });
+    await send();
+    const row = outbox.send.mock.calls[0]?.[0];
+    expect(row.template_params['2']).toBe('الاثنين 5 أكتوبر 12:00');
   });
 
   it('stores only the hash of the token it sent, expiring with the classroom', async () => {

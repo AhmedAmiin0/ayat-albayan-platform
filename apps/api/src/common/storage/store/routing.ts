@@ -1,6 +1,7 @@
 import { storageKeyOf, storageProviderOf, type StorageProvider } from '@ab/shared';
 import type { Bucket } from '@/common/storage/storage.paths';
 import type { ObjectKey, ObjectStore, SlotFile } from './object-store';
+import { signingWindowStart } from './s3-client';
 import { StorageNotConfigured, type StoreSource } from './store-source';
 
 // StorageService's helpers (docs/45), beside it for its 150-line cap.
@@ -47,6 +48,17 @@ export async function transfer(src: Located, dst: Located): Promise<void> {
   const [body, info] = await Promise.all([src.store.get(src.key), src.store.info(src.key)]);
   if (!body || !info) throw new Error('storage copy failed: source missing');
   await dst.store.put({ ...dst.key, body, contentType: info.contentType });
+}
+
+const SIGNED_AT: Record<StorageProvider, (now: Date, seconds: number) => Date> = {
+  supabase: (now) => now,
+  minio: signingWindowStart,
+};
+
+/** When a download link really ends; `now` is read before signing, so it is never too late. */
+export function linkExpiry(input: { path: string; now: Date; seconds: number }): string {
+  const signedAt = SIGNED_AT[storageProviderOf(input.path)](input.now, input.seconds);
+  return new Date(signedAt.getTime() + input.seconds * 1000).toISOString();
 }
 
 /** Tests and the copy script pass their own adapters; the app builds them from DB and config. */

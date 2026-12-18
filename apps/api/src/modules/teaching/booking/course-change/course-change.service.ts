@@ -42,7 +42,7 @@ export class CourseChange {
    * first change); 404 subscription_not_found / course_not_found, 403 not_your_student /
    * override_not_allowed, 409 course_finished / custom_count_admin / course_exists / course_changed /
    * conflict (the assistant always, the admin without override.reason), 400 date_in_past /
-   * starts_at_mismatch / starts_before_subscription / starts_before_course / no_change /
+   * starts_at_mismatch / starts_before_subscription / no_change /
    * days_count_mismatch / no_occurrences / trial_not_course.
    */
   async change(

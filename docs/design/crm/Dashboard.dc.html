@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>لوحة التواصل</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#047857}a:hover{color:#17201c}
+button{font-family:inherit;cursor:pointer}
+.f{height:36px;display:flex;align-items:center;gap:4px;padding:0 12px;border-radius:8px;border:1px solid #c8d2cd;background:#ffffff;color:#17201c;font-size:13px}
+.card{background:#ffffff;border:1px solid #e2e8e5;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px;box-sizing:border-box}
+.seg:hover{opacity:.85}
+</style>
+</helmet>
+<div dir="rtl" style="min-height: 980px; display: flex; flex-wrap: wrap; background: #f3f7f5; font-family: 'Noto Sans Arabic', system-ui, sans-serif; color: #17201c">
+<div style="background: #ffffff; border-inline-end: 1px solid #e2e8e5">
+<dc-import name="Nav" active="dashboard" hint-size="232px,900px"></dc-import>
+</div>
+<main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 14px; padding: 16px 24px">
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+<div style="display: flex; flex-direction: column; flex: 1 1 240px">
+<h1 style="margin: 0; font-size: 23px; font-weight: 700">لوحة التواصل</h1>
+<span style="font-size: 13px; color: #4f5b55">سرعة الرد وحجم المحادثات وأين يقف العملاء</span>
+</div>
+<button type="button" class="f">آخر 7 أيام ▾</button>
+<button type="button" class="f">كل القنوات ▾</button>
+<button type="button" class="f">كل الموظفين ▾</button>
+</header>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
+<div class="card" style="gap: 4px"><span style="font-size: 13px; color: #2f3a35">محادثات مفتوحة</span><span style="font-size: 32px; font-weight: 700">47</span><span style="font-size: 12px; color: #4f5b55">منها 12 تنتظر ردًا منّا</span></div>
+<div class="card" style="gap: 4px"><span style="font-size: 13px; color: #2f3a35">محادثات غير مسندة</span><span style="font-size: 32px; font-weight: 700; color: #a14b06">5</span><span style="font-size: 12px; color: #4f5b55">أقدمها منذ 40 دقيقة</span></div>
+<div class="card" style="gap: 4px"><span style="font-size: 13px; color: #2f3a35">متوسط أول رد</span><span style="font-size: 32px; font-weight: 700">7 د</span><span style="font-size: 12px; color: #4f5b55">في ساعات الدوام</span></div>
+<div class="card" style="gap: 4px"><span style="font-size: 13px; color: #2f3a35">اشتراكات بدأت من محادثة</span><span style="font-size: 32px; font-weight: 700">4</span><span style="font-size: 12px; color: #4f5b55">هذا الأسبوع</span></div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<section class="card" aria-label="المحادثات الجديدة يوميًا حسب القناة" style="flex: 2 1 520px; min-width: 0">
+<div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap">
+<h2 style="margin: 0; font-size: 16px; flex: 1">محادثات جديدة يوميًا</h2>
+<span style="display: flex; align-items: center; gap: 6px; font-size: 13px"><span style="width: 10px; height: 10px; border-radius: 3px; background: #047857"></span>واتساب</span>
+<span style="display: flex; align-items: center; gap: 6px; font-size: 13px"><span style="width: 10px; height: 10px; border-radius: 3px; background: #a14b06"></span>إنستغرام</span>
+<span style="display: flex; align-items: center; gap: 6px; font-size: 13px"><span style="width: 10px; height: 10px; border-radius: 3px; background: #0284c7"></span>فيسبوك</span>
+<button type="button" style="height: 32px; padding: 0 10px; border-radius: 6px; border: 1px solid #c8d2cd; background: #ffffff; font-size: 12px; color: #17201c">عرض كجدول</button>
+</div>
+<div style="display: flex; gap: 8px">
+<div style="display: flex; flex-direction: column; justify-content: space-between; height: 200px; font-size: 12px; color: #4f5b55; text-align: end"><span>70</span><span>35</span><span>0</span></div>
+<div style="flex: 1; position: relative; height: 200px; border-bottom: 1px solid #c8d2cd">
+<div style="position: absolute; inset-inline: 0; top: 0; border-top: 1px dashed #e2e8e5"></div>
+<div style="position: absolute; inset-inline: 0; top: 100px; border-top: 1px dashed #e2e8e5"></div>
+<div style="position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: space-around">
+<sc-for list="{{days}}" as="d" hint-placeholder-count="7">
+<div title="{{d.tip}}" style="width: 28px; display: flex; flex-direction: column; gap: 2px">
+<div class="seg" style="{{d.fb}}"></div>
+<div class="seg" style="{{d.ig}}"></div>
+<div class="seg" style="{{d.wa}}"></div>
+</div>
+</sc-for>
+</div>
+</div>
+</div>
+<div style="display: flex; justify-content: space-around; padding-inline-start: 24px; font-size: 12px; color: #4f5b55">
+<sc-for list="{{days}}" as="d" hint-placeholder-count="7"><span style="width: 40px; text-align: center">{{d.label}}</span></sc-for>
+</div>
+</section>
+<section class="card" aria-label="متوسط أول رد لكل موظف" style="flex: 1 1 300px; min-width: 0">
+<h2 style="margin: 0; font-size: 16px">متوسط أول رد لكل موظف</h2>
+<sc-for list="{{agents}}" as="a" hint-placeholder-count="3">
+<div title="{{a.tip}}" style="display: flex; align-items: center; gap: 10px; font-size: 14px">
+<span style="width: 56px">{{a.name}}</span>
+<div style="flex: 1; height: 14px; background: #f1f5f3; border-radius: 4px"><div style="{{a.bar}}"></div></div>
+<span style="width: 40px; font-weight: 600">{{a.value}}</span>
+</div>
+</sc-for>
+<span style="font-size: 12px; color: #4f5b55">أقل يعني أسرع. لا يُحسب الوقت خارج الدوام.</span>
+</section>
+</div>
+<section class="card" aria-label="أين يقف العملاء">
+<div style="display: flex; align-items: center; gap: 12px">
+<h2 style="margin: 0; font-size: 16px; flex: 1">أين يقف العملاء في مسار المبيعات</h2>
+<a href="Pipeline.dc.html" style="font-size: 13px; font-weight: 600; text-decoration: none">فتح المسار</a>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 24px">
+<sc-for list="{{stages}}" as="s" hint-placeholder-count="6">
+<div title="{{s.tip}}" style="display: flex; align-items: center; gap: 10px; font-size: 14px">
+<span style="width: 120px">{{s.name}}</span>
+<div style="flex: 1; height: 14px; background: #f1f5f3; border-radius: 4px"><div style="{{s.bar}}"></div></div>
+<span style="width: 28px; font-weight: 600">{{s.n}}</span>
+</div>
+</sc-for>
+</div>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":980}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const px = (v) => Math.round(v * 200 / 70);
+    const seg = (v, color, top) => 'height: ' + px(v) + 'px; background: ' + color + '; border-radius: ' + (top ? '4px 4px 0 0' : '0');
+    const raw = [['السبت', 42, 6, 3], ['الأحد', 38, 8, 2], ['الإثنين', 51, 5, 4], ['الثلاثاء', 47, 9, 3], ['الأربعاء', 55, 7, 5], ['الخميس', 49, 11, 2], ['الجمعة', 33, 4, 1]];
+    const days = raw.map(([label, wa, ig, fb]) => ({
+      label,
+      tip: label + ': واتساب ' + wa + '، إنستغرام ' + ig + '، فيسبوك ' + fb,
+      wa: seg(wa, '#047857', false), ig: seg(ig, '#a14b06', false), fb: seg(fb, '#0284c7', true)
+    }));
+    const bar = (v, max) => 'height: 14px; width: ' + Math.round(v * 100 / max) + '%; background: #047857; border-radius: 4px';
+    const agents = [['زهراء', 6], ['أحمد', 9], ['مريم', 12]].map(([name, v]) => ({ name, value: v + ' د', tip: name + ': ' + v + ' دقائق', bar: bar(v, 15) }));
+    const stages = [['جديد', 24], ['تم التواصل', 18], ['مهتم بلا موعد', 11], ['تجريبية محجوزة', 9], ['حضر التجربة', 6], ['مشترك', 4]].map(([name, n]) => ({ name, n, tip: name + ': ' + n, bar: bar(n, 24) }));
+    return { days, agents, stages };
+  }
+}
+</script>
+</body>
+</html>

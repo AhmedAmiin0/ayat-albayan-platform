@@ -21,25 +21,12 @@ export function runningLessonClock(lesson: RunningLesson, at: LiveReadAt): Runni
 }
 
 /**
- * Whether a running lesson is still offered: the server refuses a join after ends_at, so past it
- * only a viewer already inside keeps the banner (as «time is up»), even if nobody ended the room.
+ * The teacher's running lessons by student: the chat list's live pills. Every lesson the server
+ * lists stays, past ends_at too: a side whose connection dropped may join again while the other
+ * keeps the room, and only the server knows who is inside (docs/72 Part 7 item 3).
  */
-export const runningShown = (lesson: RunningLesson, at: LiveReadAt): boolean =>
-  lesson.inside || !pastEnd(lesson, at);
-
-/** Her running lessons still offered, on the list read's server clock. */
-export const shownRunning = (
-  read: TeacherRunningLessons | undefined,
-  elapsedMs: number,
-): TeacherRunningLesson[] => {
-  const at = { serverNow: read?.server_now ?? '', elapsedMs };
-  return (read?.items ?? []).filter((lesson) => runningShown(lesson, at));
-};
-
-/** The teacher's running lessons by student: the chat list's live pills. */
 export function runningByStudent(
   read: TeacherRunningLessons | undefined,
-  elapsedMs: number,
 ): ReadonlyMap<string, TeacherRunningLesson> {
-  return new Map(shownRunning(read, elapsedMs).map((item) => [item.student_id, item]));
+  return new Map((read?.items ?? []).map((item) => [item.student_id, item]));
 }

@@ -9,6 +9,7 @@ const MON: ExtendRuleRow = {
   byday: [1],
   start_time_local: '17:00:00',
   duration_min: 45,
+  starts_on: '2026-10-05',
   ends_on: '2026-11-16',
 };
 const WED: ExtendRuleRow = { ...MON, id: 'rb', byday: [3], start_time_local: '18:30:00' };
@@ -46,11 +47,20 @@ describe('planExtend', () => {
   });
 
   it('a course still running starts after its own end; an older replaced rule is not in the set', () => {
-    const old = { ...MON, id: 'r0', ends_on: '2026-10-01', status: 'ended' as const };
+    const replaced = { starts_on: '2026-09-07', ends_on: '2026-10-01' };
+    const old = { ...MON, ...replaced, id: 'r0', status: 'ended' as const };
     const later = { ...MON, ends_on: '2026-11-30' };
     const plan = planExtend({ rules: [old, later], lessonsTotal: 8, lessons: held(7), now: NOW });
     expect(plan?.ruleIds).toEqual(['ra']);
     expect(plan?.endsOn).toBe('2026-12-07');
+  });
+
+  it('a set a change ended before its first day (it never ran) is never the one extended', () => {
+    // Booked from Mon 7 Dec and moved earlier before it ran: it ends 6 Dec, after the new end.
+    const never = { ...WED, id: 'r0', starts_on: '2026-12-07', ends_on: '2026-12-06' };
+    const facts = { rules: [never, MON], lessonsTotal: 8, lessons: held(7), now: NOW };
+    expect(planExtend(facts)).toMatchObject({ ruleIds: ['ra'], courseEnd: '2026-11-16' });
+    expect(planExtend({ rules: [never], lessonsTotal: 8, lessons: [], now: NOW })).toBeNull();
   });
 
   it('a paused set says so; no capped rule is null', () => {

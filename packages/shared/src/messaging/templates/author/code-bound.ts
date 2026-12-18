@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { RATING_TEMPLATE } from '../../lesson/rating';
 import { ACCOUNT_CODE_TEMPLATE } from '../../../people/users';
 import { TEMPLATE_KEYS } from '../templates';
@@ -19,6 +20,18 @@ export const CODE_BOUND_TEMPLATES: ReadonlySet<string> = new Set<string>([
 ]);
 
 export const isCodeBound = (key: string): boolean => CODE_BOUND_TEMPLATES.has(key);
+
+/**
+ * Variables the code fills where a seeded row declares fewer (migration 182 seeded
+ * lesson_join_link with {{1}} only); an edit saves this list into the row.
+ */
+const CODE_PARAMS = z.record(z.string(), z.array(z.string()).readonly()).readonly().decode({
+  lesson_join_link: ['student_name', 'lesson_when'],
+});
+
+/** The names of a template's variables as its producer fills them: the code's, else the row's. */
+export const boundParams = (key: string, rowParams: readonly string[]): readonly string[] =>
+  (Object.hasOwn(CODE_PARAMS, key) ? CODE_PARAMS[key] : undefined) ?? rowParams;
 
 /** What the code relies on: how many body variables, and each button's type and link. */
 export interface BoundShape {

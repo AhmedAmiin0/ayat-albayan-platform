@@ -37,6 +37,12 @@ describe('changePayload — old rules end at min(their ends_on, startsOn − 1)'
     const p = payloadOf({ active: [{ ...RULE_A, ends_on: '2026-10-24' }, { ...RULE_B, ends_on: null }] });
     expect(p.end_rules.map((r) => [r.id, r.ends_on])).toEqual([['rb', '2026-10-24']]);
   });
+  it('rules booked to start after the change point get an end_rule the day before it', () => {
+    const ahead = { starts_on: '2026-11-02' };
+    const p = payloadOf({ active: [{ ...RULE_A, ...ahead }, { ...RULE_B, ...ahead }] });
+    const ends = [['ra', '2026-10-24'], ['rb', '2026-10-24']];
+    expect(p.end_rules.map((r) => [r.id, r.ends_on])).toEqual(ends);
+  });
 });
 
 describe('changePayload — every moved lesson is written', () => {

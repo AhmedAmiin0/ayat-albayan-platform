@@ -16,6 +16,7 @@ export interface ExtendRuleRow {
   /** Postgres time "HH:MM:SS". */
   start_time_local: string;
   duration_min: number;
+  starts_on: string;
   ends_on: string | null;
 }
 
@@ -47,10 +48,11 @@ const later = (a: string, b: string): string => (a > b ? a : b);
 
 /**
  * The latest set: the rules that end on the course's last day (a rule a change replaced ended
- * earlier; the daily job may have ended these once that day passed).
+ * earlier; the daily job may have ended these once that day passed). A rule ended before its
+ * first day holds no day (ends_on = starts_on − 1, migration 20261219000300): never the set.
  */
 function latestSet(rules: readonly ExtendRuleRow[]): ExtendRuleRow[] {
-  const capped = rules.filter((r) => r.ends_on !== null);
+  const capped = rules.filter((r) => r.ends_on !== null && r.ends_on >= r.starts_on);
   const end = capped.map((r) => r.ends_on ?? '').sort().at(-1);
   return capped.filter((r) => r.ends_on === end);
 }

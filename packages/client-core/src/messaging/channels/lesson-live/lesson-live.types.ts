@@ -67,7 +67,7 @@ export interface RunningLessonClock {
   inside: boolean;
   elapsedMin: number;
   endsAt: string;
-  /** Now is past ends_at: the room no longer takes a join, so the banner says time is up. */
+  /** Now is past ends_at: the banner says time is up. */
   over: boolean;
 }
 

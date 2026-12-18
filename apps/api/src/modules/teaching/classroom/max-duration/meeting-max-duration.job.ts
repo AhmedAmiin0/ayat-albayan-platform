@@ -1,3 +1,4 @@
+import { joinWindowConfig, type JoinWindowConfig } from '@ab/schedule';
 import { Injectable, Logger } from '@nestjs/common';
 import { BackgroundJob } from '@/config/role/background-job';
 import { Ticker, TickerJob } from '@/common/jobs';
@@ -5,6 +6,7 @@ import {
   meetingTarget,
   roomNameOf,
 } from '@/modules/teaching/classroom/recordings/recording-target';
+import { keptRooms, lessonIdsOf } from './kept-rooms';
 import { MaxDurationRepo } from './max-duration.repo';
 import { cutoffOf, meetingOverdue, openTooLong, ownedRooms, type OwnedRoom } from './max-duration.rule';
 import { MaxDurationSettings } from './max-duration.settings';
@@ -20,7 +22,10 @@ interface MaxDurationSummary { ended: number; closed: number; failed: number }
 
 const why = (e: unknown): string => (e instanceof Error ? e.message : String(e));
 
-/** Closes meetings and rooms older than meeting_max_minutes; never touches lessons; idempotent. */
+/**
+ * Closes meetings and rooms older than meeting_max_minutes, except a lesson room its teacher and a
+ * student are still in (kept-rooms.ts); never writes a lesson; idempotent.
+ */
 @BackgroundJob({ name: 'meeting-max-duration' })
 @Injectable()
 export class MeetingMaxDurationJob extends TickerJob {
@@ -45,10 +50,12 @@ export class MeetingMaxDurationJob extends TickerJob {
   async runOnce(now = new Date()): Promise<MaxDurationSummary> {
     const summary: MaxDurationSummary = { ended: 0, closed: 0, failed: 0 };
     try {
-      const cutoff = cutoffOf((await this.settings.read()).meeting_max_minutes, now);
+      const settings = await this.settings.read();
+      const cutoff = cutoffOf(settings.meeting_max_minutes, now);
       if (!cutoff) return summary;
-      const handled = await this.endMeetings({ cutoff, now, summary });
-      await this.sweepRooms({ cutoff, now, summary }, handled);
+      const run = { cutoff, now, summary, win: joinWindowConfig(settings) };
+      const handled = await this.endMeetings(run);
+      await this.sweepRooms(run, handled);
     } catch (e) {
       this.log.error(`meeting max duration run aborted: ${why(e)}`);
     }
@@ -77,12 +84,14 @@ export class MeetingMaxDurationJob extends TickerJob {
     return handled;
   }
 
-  /** Step 2, over the rooms LiveKit has now. */
+  /** Step 2, over the rooms LiveKit has now; a failed presence read closes nothing this run. */
   private async sweepRooms(run: Run, handled: ReadonlySet<string>): Promise<void> {
     if (!this.rooms.configured) return;
     const owned = ownedRooms(await this.rooms.list(), handled);
     const due = owned.filter((r) => openTooLong(r.createdAt, run.cutoff));
-    for (const room of due) await this.close({ ...run, target: room.target });
+    const kept = keptRooms(await this.repo.roomLessons(lessonIdsOf(due)), run);
+    const closing = due.filter((r) => !kept.has(r.name));
+    for (const room of closing) await this.close({ ...run, target: room.target });
   }
 
   private async close(input: Run & { target: OwnedRoom['target'] }): Promise<void> {
@@ -99,4 +108,5 @@ interface Run {
   cutoff: Date;
   now: Date;
   summary: MaxDurationSummary;
+  win: JoinWindowConfig;
 }

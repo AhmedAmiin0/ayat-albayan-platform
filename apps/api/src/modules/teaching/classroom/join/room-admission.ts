@@ -8,6 +8,7 @@ import { mintToken, newIdentity } from '@/modules/teaching/classroom/livekit/liv
 import { ModerationRepo, principalColumns, type Principal } from '@/modules/teaching/classroom/moderation/moderation.repo';
 import { RecordingStarter } from '@/modules/teaching/classroom/recordings/recording.starter';
 import { lessonTarget } from '@/modules/teaching/classroom/recordings/recording-target';
+import type { RoomLesson } from '@/modules/teaching/classroom/max-duration/kept-rooms.types';
 
 interface Admission {
   lessonId: string;
@@ -82,6 +83,11 @@ export class RoomAdmission {
     const meet = heldOnMeet(flags.mode, flags.link, settings.meeting_link_auto);
     const recording = this.recordingState;
     return { url: config.url, token, room, role: input.role, recording, chat: !flags.trial, meet };
+  }
+
+  /** The lesson with who is inside its room now: a join after the end may come back (join-gate). */
+  roomLessons(ids: readonly string[]): Promise<RoomLesson[]> {
+    return this.moderation.roomLessons(ids);
   }
 
   /** 'off' when RECORDING_S3_* or LiveKit are missing: the room warns the admin. */

@@ -72,7 +72,13 @@ describe('bookedCourse — a course from its rules (owner 2026-10-18)', () => {
 
 describe('courseFacts — previous (a renewal) and current (still running)', () => {
   const old = rule({ subscription_id: 'old', ends_on: '2026-10-25', sub: plan8 });
-  const older = rule({ id: 'r0', subscription_id: 'older', ends_on: '2026-09-20', status: 'ended' });
+  const older = rule({
+    id: 'r0',
+    subscription_id: 'older',
+    starts_on: '2026-08-23',
+    ends_on: '2026-09-20',
+    status: 'ended',
+  });
 
   it('the newest subscription has no course yet → the latest course of another subscription', () => {
     const facts = courseFacts({ rows: [older, old], now: NOW, subscriptionId: 'new', booked: false });

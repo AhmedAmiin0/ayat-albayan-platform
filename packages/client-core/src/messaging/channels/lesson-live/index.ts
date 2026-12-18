@@ -8,7 +8,7 @@ export { callButtonState } from './call-button';
 export { callButtonLines, callPress } from './call-button-lines';
 export { cardAnswerActions, requestAnswerOptions } from './card-answers';
 export type { AnswerMutation, CardAnswers, RequestAnswerOptions } from './card-answers.types';
-export { runningByStudent, runningLessonClock, runningShown } from './running-lesson';
+export { runningByStudent, runningLessonClock } from './running-lesson';
 export {
   CARD_INSERTS,
   subscribeCardInserts,

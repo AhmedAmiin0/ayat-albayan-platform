@@ -6,7 +6,7 @@ import { livekitEnv, loadEnv } from '@/config/env/env';
 import { NotificationPolicy } from '@/modules/messaging/notification-rules';
 import { firstWebOrigin } from '@/modules/teaching/classroom/classroom.config';
 import type { QueuedMessage } from './queued-row';
-import { joinCandidates, sentLinks, type RoomCandidate, type RoomContext } from './plan/reminders.links';
+import { joinCandidates, sentLinks, withoutPlain, type RoomCandidate, type RoomContext } from './plan/reminders.links';
 import { confirmationPush, needsConfirmation, planReminders, type ReminderLesson } from './plan/reminders.plan';
 import { RemindersRepo } from './reminders.repo';
 import { lookaheadHours, reminderRules, type ReminderRules } from './plan/reminders.rules';
@@ -24,6 +24,7 @@ const FIRST_RUN_MS = 30_000;
 const PUSHED_SINCE_MS = 48 * 60 * MINUTE;
 
 export type ReminderSummary = { lessons: number; queued: number; dropped: number; pushed: number };
+type Rows = readonly QueuedMessage[];
 type QueueInput = { settings: RemindersSettingsValues; rules: ReminderRules; lessons: readonly ReminderLesson[]; now: Date };
 
 /**
@@ -111,16 +112,17 @@ export class RemindersJob extends TickerJob {
     const teacherVersions = await lessonVersionsApproved(this.queries, teacherLinks);
     const rows = planReminders({ ...plan, teacherVersions, lessons: sent, teacherLinks, teacherAlerted, dayBefore: approved.has('lesson_reminder_24h'), now });
     const candidates = joinCandidates(lessons, ctx, { now, minutesBefore, win });
-    return this.queries.queue([...rows, ...(await this.roomLinks(candidates, now))]);
+    return this.queries.queue(await this.withLinks(rows, candidates, now));
   }
 
-  /** The families' links on their own: a failure here never keeps the reminders from being queued (next tick retries). */
-  private async roomLinks(candidates: readonly RoomCandidate[], now: Date): Promise<QueuedMessage[]> {
+  /** The families' links in place of their plain reminders; on a failure every reminder stays. */
+  private async withLinks(rows: Rows, links: readonly RoomCandidate[], now: Date): Promise<Rows> {
     try {
-      return await this.queries.roomLinks(candidates, now);
+      const minted = await this.queries.roomLinks(links, now);
+      return [...withoutPlain(rows, links), ...minted];
     } catch (e) {
       this.log.warn(`family classroom links failed: ${e instanceof Error ? e.message : String(e)}`);
-      return [];
+      return [...rows];
     }
   }
 

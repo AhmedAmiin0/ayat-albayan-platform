@@ -31,9 +31,11 @@ describe('runningBannerLines', () => {
     expect(named.title).toBe('جارية مع سلمى');
   });
 
-  it('at ends_at the way in stays; a millisecond after, time is up with no button', () => {
+  it('past ends_at time is up and the way in stays: the server decides a join back', () => {
     expect(runningBannerLines(LESSON, at(LESSON.ends_at), ctx).action).toBe('انضم');
     const late = runningBannerLines(LESSON, at('2026-12-18T14:45:00.001Z'), ctx);
-    expect([late.action, late.meta]).toEqual([null, '45 دقيقة · انتهى الوقت']);
+    expect([late.action, late.meta]).toEqual(['انضم', '45 دقيقة · انتهى الوقت']);
+    const inside = runningBannerLines({ ...LESSON, inside: true }, at('2026-12-18T15:00:00Z'), ctx);
+    expect(inside.action).toBe('عودة');
   });
 });

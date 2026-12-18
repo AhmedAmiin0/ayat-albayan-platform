@@ -1,4 +1,4 @@
-import { weekBounds, useServerNow } from '@ab/client-core';
+import { useServerNow } from '@ab/client-core';
 import { View } from 'react-native';
 import { useViewerClock } from '@/core/lib/clock';
 import { t, ErrorState, Button, cityOf, FormLabel } from '@ab/mobile-kit';
@@ -19,7 +19,7 @@ import { useLessonRows } from './use-lesson-rows';
 type Inherited = 'teacherId' | 'tz' | 'durationMin' | 'from' | 'exclude';
 
 interface LessonTimesStepProps extends Pick<SlotStepProps, Inherited> {
-  /** The course's first local day (YYYY-MM-DD in `tz`): the dates run from it for one week. */
+  /** The earliest day a row may take (YYYY-MM-DD in `tz`); there is no last day. */
   opens: string;
   /** One instant per weekday. */
   multi: SlotMulti;
@@ -60,8 +60,8 @@ export function LessonTimesStep(props: LessonTimesStepProps) {
           key={index}
           index={index}
           row={row}
-          bounds={weekBounds(opens, days.rows)}
-          repeated={view.repeated.includes(index)}
+          opens={opens}
+          error={view.errors.get(index)}
           check={rowCheck(row, ctx)}
           tz={tz}
           onChange={(patch) => days.change(index, patch)}

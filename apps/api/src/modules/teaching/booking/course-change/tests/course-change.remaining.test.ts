@@ -1,7 +1,7 @@
 import { courseChangeCheckSchema } from '@ab/schedule';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { errorCode } from '@/common/http/errors';
-import { BODY, RULE_A, RULE_B, SALES, setup, SUB } from '@/modules/teaching/booking/course-change/course-change.fakes';
+import { ADMIN, BODY, RULE_A, RULE_B, SALES, setup, SUB } from '@/modules/teaching/booking/course-change/course-change.fakes';
 
 // REMAINING (review fix 2) and the change point's guards (review fix 4, 7) of CourseChange.
 
@@ -50,9 +50,13 @@ describe('CourseChange — where a change may start', () => {
     expect(await failed(service.check(check(), SALES))).toBe('starts_before_subscription');
   });
 
-  it('400 starts_before_course: before the course’s first rule starts (a renewal booked ahead)', async () => {
-    const { service } = setup({ rules: [{ ...RULE_A, starts_on: '2026-11-02' }, { ...RULE_B, starts_on: '2026-11-02' }] });
-    expect(await failed(service.check(check(), SALES))).toBe('starts_before_course');
+  it('before the course’s first rule starts (a renewal booked ahead): the whole course, nothing projected', async () => {
+    const ahead = { starts_on: '2026-11-02' };
+    const rules = [{ ...RULE_A, ...ahead }, { ...RULE_B, ...ahead }];
+    const { service, lessons } = setup({ rules });
+    lessons.held.mockResolvedValue(new Set());
+    const result = { conflicts: [], remaining: 8, endsOn: '2026-11-17' };
+    expect(await service.check(check(), SALES)).toEqual(result);
   });
 
   it('409 course_exists: the new days overlap another weekly course of the student', async () => {
@@ -68,5 +72,41 @@ describe('CourseChange — where a change may start', () => {
   it('400 no_change: the same weekdays and times as now', async () => {
     const { service } = setup({ rules: [{ ...RULE_A, byday: [0] }, { ...RULE_B, byday: [2], start_time_local: '19:30:00' }] });
     expect(await failed(service.check(check(), SALES))).toBe('no_change');
+  });
+});
+
+describe('CourseChange — a course booked ahead may start today', () => {
+  beforeEach(() => vi.useFakeTimers({ now: new Date('2026-12-17T08:00:00Z'), toFake: ['Date'] }));
+  afterEach(() => vi.useRealTimers());
+
+  const early = () => {
+    const ahead = { starts_on: '2026-12-21', ends_on: '2027-01-14' };
+    const ctx = setup({ rules: [{ ...RULE_A, ...ahead }, { ...RULE_B, ...ahead }] });
+    const sub = { ...SUB, package: '12', lessons_total: 12, starts_on: '2026-12-01' };
+    ctx.queries.subscription.mockResolvedValue(sub);
+    const body = check({
+      byday: [0, 2, 4],
+      startTimeLocal: '19:00',
+      dayTimes: [{ weekday: 0, startTimeLocal: '13:00' }, { weekday: 2, startTimeLocal: '13:00' }],
+      startsOn: '2026-12-17',
+      startsAt: '2026-12-17T16:00:00.000Z',
+    });
+    return { ...ctx, body };
+  };
+  const other = (endsOn: string) =>
+    ({ starts_on: '2026-11-19', ends_on: endsOn, package: '8', subscription_id: 'other' });
+
+  it('rules from Mon 21 Dec, the admin starts the 12 lessons on Thu 17 Dec 19:00', async () => {
+    const { service, body } = early();
+    const result = { conflicts: [], remaining: 12, endsOn: '2027-01-12' };
+    expect(await service.check(body, ADMIN)).toEqual(result);
+  });
+
+  it('409 course_exists: another package runs on a day before the first booked one', async () => {
+    const { service, queries, body } = early();
+    queries.others.mockResolvedValue([other('2026-12-18')]);
+    expect(await failed(service.check(body, ADMIN))).toBe('course_exists');
+    queries.others.mockResolvedValue([other('2026-12-16')]);
+    expect((await service.check(body, ADMIN)).endsOn).toBe('2027-01-12');
   });
 });

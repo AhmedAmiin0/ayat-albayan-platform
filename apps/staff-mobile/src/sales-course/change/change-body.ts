@@ -1,3 +1,4 @@
+import { wallParts } from '@ab/schedule';
 import { dayTimesKeeping, type BookedCourse, type PrefilledPick } from '@ab/shared';
 import type { ChangeBody, ChangeCalls } from './change-calls.types';
 
@@ -32,6 +33,16 @@ export function changeRequest({
     ...(dayTimes.length > 0 ? { dayTimes } : {}),
     clientRequestId: requestId,
   };
+}
+
+/**
+ * The day the slots are read from: the prefill's first day, or an earlier picked day (a change may
+ * start today, before a course booked ahead), so that pick is checked, not read as outside hours.
+ */
+export function changeSlotsDay(picks: readonly string[], tz: string, prefill: string): string {
+  const [first] = [...picks].sort();
+  const day = first === undefined ? prefill : wallParts(first, tz).date;
+  return day < prefill ? day : prefill;
 }
 
 /** A change picks one up to this many days; a custom count (the admin's) up to its own days. */

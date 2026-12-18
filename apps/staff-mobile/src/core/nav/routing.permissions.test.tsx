@@ -123,7 +123,7 @@ test.each([[['reports.read']], [['inbox.read']]])(
       expect(labels()).toEqual([
         t.teacherNav.today,
         t.teacherNav.calendar,
-        t.teacherNav.messages,
+        t.teacherNav.messagesTab,
         t.teacherNav.students,
         t.mobile.more,
       ]),

@@ -1,7 +1,8 @@
 import { DEFAULT_JOIN_WINDOW } from '@ab/schedule';
 import { describe, expect, it } from 'vitest';
 import { at, sampleLesson } from '@/modules/messaging/reminders/reminders.fakes';
-import { joinCandidates, roomFor, sentLinks, type RoomContext } from './reminders.links';
+import { joinCandidates, roomFor, sentLinks, withoutPlain, type RoomContext } from './reminders.links';
+import { planReminders } from './reminders.plan';
 
 // settings.meeting_link_auto: which link the reminders carry, and which families
 // get their own classroom link. Invented data (reminders.fakes): lesson 14:00–14:45Z, two guardians.
@@ -51,6 +52,9 @@ describe('auto mode', () => {
       guardianId: 'g-riyadh',
       dedupKey: 'lesson_reminder:lesson-1:s-1:room',
       expiresAt: '2026-10-04T16:45:00.000Z',
+      startsAt: '2026-10-04T14:00:00Z',
+      tz: 'Asia/Riyadh',
+      platform: true,
     });
   });
 
@@ -78,5 +82,35 @@ describe('auto mode', () => {
     const lesson = sampleLesson();
     sentLinks([lesson], AUTO);
     expect(lesson.meeting_link).toBe('https://meet.jit.si/ab-room-7');
+  });
+});
+
+describe('withoutPlain: a platform lesson’s family gets lesson_join_link, not the plain reminder too', () => {
+  const plan = (lesson: ReturnType<typeof sampleLesson>, ctx: RoomContext) => {
+    const lessons = sentLinks([lesson], ctx);
+    const { now, minutesBefore } = DUE;
+    return planReminders({ lessons, minutesBefore, dayBefore: false, origin: ORIGIN, now });
+  };
+  const keys = (rows: readonly { template_key: string }[]) => rows.map((r) => r.template_key);
+
+  it('every guardian with a link loses the plain reminder; the teacher keeps theirs', () => {
+    const rows = plan(sampleLesson(), AUTO);
+    expect(keys(rows)).toEqual(['lesson_reminder_plain', 'lesson_reminder_plain', 'teacher_lesson_reminder']);
+    expect(keys(withoutPlain(rows, joinCandidates([sampleLesson()], AUTO, DUE)))).toEqual(['teacher_lesson_reminder']);
+  });
+
+  it('only the guardians whose link goes: another family keeps its plain reminder', () => {
+    const london = joinCandidates([sampleLesson()], AUTO, DUE).filter((c) => c.guardianId === 'g-london');
+    const kept = withoutPlain(plan(sampleLesson(), AUTO), london);
+    expect(kept.map((r) => [r.template_key, r.guardian_id])).toEqual([
+      ['lesson_reminder_plain', 'g-riyadh'],
+      ['teacher_lesson_reminder', null],
+    ]);
+  });
+
+  it('a static lesson without a link keeps both messages, as before', () => {
+    const bare = sampleLesson({ meeting_link: null });
+    const rows = plan(bare, STATIC);
+    expect(withoutPlain(rows, joinCandidates([bare], STATIC, DUE))).toEqual(rows);
   });
 });

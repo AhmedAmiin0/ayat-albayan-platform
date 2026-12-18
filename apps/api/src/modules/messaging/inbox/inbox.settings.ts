@@ -6,9 +6,14 @@ import { orFallback } from '@/common/infra/errors';
 
 /**
  * ThreadFileSender: the size limit of a file sent from the chat; the chat
- * list: the renewal-alert threshold its gray «needs renewal» avatar ring uses (familyRing).
+ * list: the renewal-alert threshold its gray «needs renewal» avatar ring uses (familyRing);
+ * ThreadsRepo.lessons: the academy default of a teacher with no meeting mode (thread-lessons.ts).
  */
-const KEYS = ['upload_max_mb', 'renewal_alert_remaining'] as const satisfies readonly SettingKey[];
+const KEYS = [
+  'upload_max_mb',
+  'renewal_alert_remaining',
+  'meeting_link_auto',
+] as const satisfies readonly SettingKey[];
 export type InboxSettingsValues = SettingsSlice<(typeof KEYS)[number]>;
 
 /** The academy settings the inbox module reads (common/settings/settings-slice.ts). */

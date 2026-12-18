@@ -2,7 +2,12 @@ import type { CourseLessonFact } from '@ab/shared';
 import { courseChangeCheckSchema } from '@ab/schedule';
 import { describe, expect, it } from 'vitest';
 import { errorCode } from '@/common/http/errors';
-import { assertChange, planChange, type ChangeFacts } from '@/modules/teaching/booking/course-change/course-change.plan';
+import {
+  assertChange,
+  assertStart,
+  planChange,
+  type ChangeFacts,
+} from '@/modules/teaching/booking/course-change/course-change.plan';
 
 const NOW = new Date('2026-10-18T08:00:00Z');
 // Sun 25 Oct 17:00 and Tue 27 Oct 19:30 (Riyadh), from the change point Sun 25 Oct.
@@ -86,5 +91,47 @@ describe('assertChange — the guard', () => {
     expect(code(() => assertChange({ ...REQ, override: { reason: 'x' } }, FACTS, NOW))).toBe('override_not_allowed');
     expect(code(() => assertChange(REQ, { ...FACTS, perWeek: null }, NOW))).toBe('custom_count_admin');
     expect(code(() => assertChange({ ...REQ, override: { reason: 'x' } }, { ...FACTS, role: 'admin', perWeek: null }, NOW))).toBeUndefined();
+  });
+});
+
+interface Rule {
+  starts_on: string;
+  byday: number[];
+  start_time_local: string;
+  teacher_id?: string;
+}
+
+describe('assertStart — a change may start on any day of its subscription', () => {
+  const start = (rules: Rule[]) =>
+    code(() =>
+      assertStart(REQ, {
+        subStartsOn: '2026-10-01',
+        teacherId: 't1',
+        rules: rules.map((r) => ({ teacher_id: 't1', ...r, status: 'active', ends_on: '2026-11-30' })),
+      }),
+    );
+  const sunday = { byday: [0], start_time_local: '17:00:00' };
+  const tuesday = { byday: [2], start_time_local: '19:30:00' };
+
+  it('a booked-ahead course may start before its first rule', () => {
+    const ahead = { starts_on: '2026-11-02', byday: [1, 3], start_time_local: '17:00:00' };
+    expect(start([ahead])).toBeUndefined();
+  });
+  it('the same days from before the course’s first lesson are a change', () => {
+    const from = { starts_on: '2026-11-01' };
+    expect(start([{ ...sunday, ...from }, { ...tuesday, ...from }])).toBeUndefined();
+  });
+  it('the same days from a day the rules already run: no_change', () => {
+    const from = { starts_on: '2026-10-25' };
+    expect(start([{ ...sunday, ...from }, { ...tuesday, ...from }])).toBe('no_change');
+  });
+  it('the same days before a pending move to another teacher (from 1 Nov): no_change, kept', () => {
+    const now = { starts_on: '2026-10-04' };
+    const moving = { starts_on: '2026-11-01', teacher_id: 't2' };
+    const running = [{ ...sunday, ...now }, { ...tuesday, ...now }];
+    const moved = [{ ...sunday, ...moving }, { ...tuesday, ...moving }];
+    const half = [{ ...sunday, ...moving }, { ...tuesday, starts_on: '2026-11-01' }];
+    expect(start([...running, ...moved])).toBe('no_change');
+    expect(start([...running, ...half])).toBe('no_change');
   });
 });

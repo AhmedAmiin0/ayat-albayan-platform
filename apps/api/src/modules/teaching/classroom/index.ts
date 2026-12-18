@@ -36,5 +36,7 @@ export {
 } from './recordings/recording.repo';
 export { ClassroomSharedModule } from './classroom-shared.module';
 export { ClassroomRepo, type JoinLesson } from './classroom.repo';
-export { notConfigured } from './join/join-gate';
 export { signedClaims } from './livekit/livekit-webhook';
+export { notConfigured, studentBack } from './join/join-gate';
+export type { RoomLesson } from './max-duration/kept-rooms.types';
+export { readRoomLessons } from './max-duration/max-duration.repo';
