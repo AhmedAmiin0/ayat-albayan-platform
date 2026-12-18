@@ -2,7 +2,7 @@ import { conversationChannelSchema, conversationStatusSchema } from '@ab/catalog
 import { id, instant } from '@ab/core';
 import { z } from 'zod';
 import { threadKeySchema } from '../../../thread-ref';
-import { inboxTabSchema } from '../tabs';
+import { inboxTabSchema } from '../inbox-tabs';
 import { crmInboxPersonSchema, crmInboxPreviewQuerySchema } from './inbox-state.schemas';
 
 const CRM_INBOX_PAGE_MAX = 100;

@@ -1,4 +1,4 @@
-import { SESSION_WINDOW_MS } from '../wa';
+import { SESSION_WINDOW_MS } from '../../wa';
 import type { ReplyWindow } from './reply-window.types';
 
 const MINUTE_MS = 60_000;
