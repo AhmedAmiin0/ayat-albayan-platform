@@ -15,7 +15,7 @@ function titleOf({ row, teacher }: CrmRowProps): { title: string; phone: boolean
     : { title: ltr(formatPhone(row.thread)), phone: true };
 }
 
-/** Line 2: the channel and, for staff, who has the chat; hidden in the compact list. */
+/** Line 3: the channel and, for staff, who has the chat; hidden in the compact list. */
 function metaOf({ row, teacher }: CrmRowProps, me: string): string {
   const channel = t.crm.inbox.channel[row.channel];
   return teacher ? channel : `${channel} · ${assignedText(row.assignee, me)}`;
@@ -32,6 +32,7 @@ export function useCrmRow(p: CrmRowProps) {
     phone,
     compact,
     time: rowTime(p.row.last_message_at, cycle, { now }),
+    preview: compact ? null : p.row.last_preview,
     meta: compact ? null : metaOf(p, me),
     status: statusChip(p.row.status),
     unread: p.row.my_unread,

@@ -15,6 +15,8 @@ interface ChatRowProps {
   preview: ReactNode;
   /** At the far end of line 2: the unread count or the failed chip. */
   badge: ReactNode;
+  /** An optional line 3 under the preview (the gated list's channel and owner). */
+  meta?: ReactNode;
   /** Read after the row (the family's ring word); absent = none. */
   hint?: string;
   /** The compact list: 56pt rows instead of 76 (the board's density switch). */
@@ -90,6 +92,7 @@ export function ChatRow(p: ChatRowProps) {
           </View>
           {p.badge}
         </View>
+        {p.meta}
       </View>
     </Pressable>
   );

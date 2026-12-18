@@ -4,7 +4,7 @@ import { UnreadCount } from '@/inbox/threads-list/UnreadCount';
 import type { CrmRowProps } from './CrmRow.types';
 import { useCrmRow } from './use-crm-row';
 
-/** One gated chat: channel, owner, status and the viewer's own unread count. */
+/** One gated chat: the last message, channel, owner, status and the viewer's own unread count. */
 export function CrmRow(props: CrmRowProps) {
   const { color } = useTheme();
   const row = useCrmRow(props);
@@ -22,11 +22,22 @@ export function CrmRow(props: CrmRowProps) {
       titleLtr={row.phone}
       time={<AppText style={{ fontSize: type.size['2xs'], color: color.ink3 }}>{row.time}</AppText>}
       preview={
+        row.preview === null ? null : (
+          <AppText
+            testID="crm-row-preview"
+            numberOfLines={1}
+            style={{ flex: 1, fontSize: type.size.sm, color: color.ink3 }}
+          >
+            {row.preview}
+          </AppText>
+        )
+      }
+      meta={
         row.meta === null ? null : (
           <AppText
             testID="crm-row-meta"
             numberOfLines={1}
-            style={{ flex: 1, fontSize: type.size.sm, color: color.ink2 }}
+            style={{ fontSize: type.size['2xs'], color: color.ink3 }}
           >
             {row.meta}
           </AppText>

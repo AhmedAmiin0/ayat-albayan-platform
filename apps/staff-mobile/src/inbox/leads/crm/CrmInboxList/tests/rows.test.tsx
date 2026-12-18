@@ -38,12 +38,13 @@ beforeEach(() => {
   inboxDensity.getState().setCompact(false);
 });
 
-test('a row: channel, owner, status and the viewer’s own unread count', async () => {
-  const chat = aConversationRow().assignedTo(HIND).unread(3).build();
+test('a row: the last message, channel, owner, status and the viewer’s own unread count', async () => {
+  const chat = aConversationRow().assignedTo(HIND).unread(3).previewing('متى الحلقة؟').build();
   answerCrm(mockApi, { page: pageOf([chat]) });
   await renderWithQuery(<CrmInboxList />, crmClient({ role: 'admin' }));
   await screen.findByTestId('chat-row');
   expect(row().getByText('أم سارة')).toBeTruthy();
+  expect(row().getByTestId('crm-row-preview')).toHaveTextContent('متى الحلقة؟');
   expect(row().getByText(`${W} · ${A.assignedTo.replace('{name}', 'هند')}`)).toBeTruthy();
   expect(row().getByText(t.crm.inbox.status.pending)).toBeTruthy();
   expect(row().getByText('3')).toBeTruthy();
@@ -58,12 +59,21 @@ test('mine reads «مسندة إليكِ»; unassigned «غير مسندة»; a 
   expect(row().getByText(t.crm.inbox.status.closed)).toBeTruthy();
 });
 
-test('the compact list: 56pt rows, the meta line hidden, the status kept', async () => {
+test('a file with no caption has no preview line', async () => {
+  answerCrm(mockApi, { page: pageOf([aConversationRow().previewing(null).build()]) });
+  await renderWithQuery(<CrmInboxList />, crmClient({ role: 'admin' }));
+  await screen.findByTestId('chat-row');
+  expect(screen.queryByTestId('crm-row-preview')).toBeNull();
+  expect(row().getByTestId('crm-row-meta')).toBeTruthy();
+});
+
+test('the compact list: 56pt rows, the preview and meta lines hidden, the status kept', async () => {
   inboxDensity.getState().setCompact(true);
   answerCrm(mockApi, { page: pageOf([aConversationRow().build()]) });
   await renderWithQuery(<CrmInboxList />, crmClient({ role: 'admin' }));
   expect(await screen.findByTestId('chat-row')).toHaveStyle({ minHeight: 56 });
   expect(screen.queryByTestId('crm-row-meta')).toBeNull();
+  expect(screen.queryByTestId('crm-row-preview')).toBeNull();
   expect(row().getByText(t.crm.inbox.status.pending)).toBeTruthy();
 });
 
