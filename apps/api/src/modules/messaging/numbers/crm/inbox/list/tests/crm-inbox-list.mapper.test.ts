@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { CrmChatRow } from '@/modules/messaging/numbers/crm/inbox/store';
 import { toInboxRow } from '@/modules/messaging/numbers/crm/inbox/list/crm-inbox-list.mapper';
 
 const ROW = {
@@ -12,13 +13,16 @@ const ROW = {
   last_message_at: '2026-12-18T10:00:00.000Z',
   my_unread: 2,
 };
-const CHAT = {
+const CHAT: CrmChatRow = {
   display_name: 'أم يوسف',
   last_body: 'هل الحلقة اليوم؟',
-  last_direction: 'inbound' as const,
+  last_direction: 'inbound',
   last_media_mime: null,
 };
-const names = { people: new Map<string, string>(), chats: new Map([[ROW.phone_e164, CHAT]]) };
+const names = {
+  people: new Map<string, string>(),
+  chats: new Map<string, CrmChatRow>([[ROW.phone_e164, CHAT]]),
+};
 
 describe('toInboxRow', () => {
   it('maps a page row to the list contract', () => {
@@ -34,7 +38,7 @@ describe('toInboxRow', () => {
 
   it('a file with no caption, an old-CRM file link or an unknown chat has no preview', () => {
     const file = { ...CHAT, last_body: null, last_media_mime: 'image/jpeg' };
-    const at = (chat: typeof CHAT | typeof file) => ({
+    const at = (chat: CrmChatRow) => ({
       ...names,
       chats: new Map([[ROW.phone_e164, chat]]),
     });
