@@ -147,3 +147,4 @@ export { WeekSlotsFrame } from './schedule/WeekSlotsFrame';
 export * from './schedule/slots';
 export * from './schedule/tz';
 export * from './testing/query-render';
+export * from './components/ui/toggle/Switch';
