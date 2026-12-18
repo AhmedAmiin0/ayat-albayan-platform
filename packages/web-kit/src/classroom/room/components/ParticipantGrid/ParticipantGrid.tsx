@@ -2,14 +2,9 @@ import type { ReactNode } from 'react';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { cn } from '@ab/web-kit/lib/utils';
 import type { TileView } from '@ab/web-kit/classroom/room/components/room-types';
+import type { TileEnlarge } from './ParticipantGrid.types';
 import { gridColumns } from '@ab/web-kit/classroom/room/livekit/stage';
 import { VideoTile } from '@ab/web-kit/classroom/room/components/VideoTile';
-
-/** This viewer's big view: the tile it enlarged and the tap that enlarges or returns. */
-export interface TileEnlarge {
-  focused: string | null;
-  toggle: (key: string) => void;
-}
 
 export interface TileSlots {
   attach: (tileKey: string, el: HTMLVideoElement) => () => void;
