@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BookSearch } from '@/features/teaching/booking/api';
@@ -10,11 +10,11 @@ import {
   NOOR,
   respond,
   routeSend,
-  rowInputs,
   SLOT,
   STUDENT_ID,
 } from '@/features/teaching/booking/wizard-fixture';
 import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
+import { t } from '@ab/web-kit';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
@@ -41,6 +41,10 @@ function renderBooking(search: BookSearch) {
   );
 }
 
+const startDate = () => screen.findByLabelText(new RegExp(`^${t.courseDays.startDate}`));
+const SUNDAY_ROW = t.courseDays.timeFor.replace('{day}', t.enums.weekday[0]);
+const days = () => screen.getByRole('group', { name: new RegExp(`^${t.booking.pickDays}`) });
+
 async function toTeacherStep() {
   await screen.findByRole('checkbox', { name: /جود/ });
   next();
@@ -64,9 +68,12 @@ describe('booking from a calendar free gap (R-SCH-06)', () => {
     expect(abrar).toHaveProperty('checked', true);
     next();
     next();
-    const row = await rowInputs(1);
-    expect(row.date).toHaveProperty('value', '2026-10-04');
-    expect(row.time).toHaveProperty('value', '17:00');
+    expect(await startDate()).toHaveProperty('value', '2026-10-04');
+    const sunday = within(days()).getByRole('checkbox', { name: t.enums.weekday[0] });
+    expect(sunday).toHaveProperty('checked', true);
+    const row = screen.getByRole('region', { name: SUNDAY_ROW });
+    const title = t.booking.dayAt.replace('{day}', t.enums.weekday[0]).replace('{time}', '5:00 م');
+    expect(within(row).getByText(title)).toBeTruthy();
   });
 
   it('picking another teacher drops the hinted start', async () => {
@@ -79,9 +86,8 @@ describe('booking from a calendar free gap (R-SCH-06)', () => {
     fireEvent.click(screen.getByRole('radio', { name: new RegExp(NOOR.display_name_ar) }));
     next();
     next();
-    const row = await rowInputs(1);
-    expect(row.date).toHaveProperty('value', '');
-    expect(row.time).toHaveProperty('value', '');
+    expect(await startDate()).toHaveProperty('value', '2026-10-03');
+    expect(within(days()).queryAllByRole('checkbox', { checked: true })).toEqual([]);
   });
 
   it('a teacher the filters leave out is ignored', async () => {

@@ -35,7 +35,7 @@ const bodyOf = (course: BookedCourse, from: string | null, now: Date): CourseCha
 
 const refusal = (req: CourseChangeRequest, rows: CourseRuleRow[]): string | undefined => {
   try {
-    assertStart(req, { subStartsOn: '2026-10-01', rules: rows, teacherId: TEACHER });
+    assertStart(req, { rules: rows, teacherId: TEACHER });
     return undefined;
   } catch (e) {
     return errorCode(e);

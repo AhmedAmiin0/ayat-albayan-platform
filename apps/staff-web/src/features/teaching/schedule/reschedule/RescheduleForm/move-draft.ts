@@ -28,3 +28,12 @@ export const moveIssues =
   (lesson: LessonView) =>
   (draft: MoveDraft): ApiIssue[] =>
     moveBody(lesson, draft) === null ? [{ path: '', message: 'error', code: 'custom' }] : [];
+
+/**
+ * A course lesson's «this and later» is a change of the course's days (docs/75): it keeps each
+ * day's time and the lesson count, which a rule move would drop. Its course, else null.
+ */
+export const courseChangeOf = (
+  lesson: Pick<LessonView, 'course_subscription_id'>,
+  scope: MoveDraft['scope'],
+): string | null => (scope === 'rule' ? (lesson.course_subscription_id ?? null) : null);

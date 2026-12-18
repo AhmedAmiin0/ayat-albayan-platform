@@ -1,5 +1,5 @@
 import { counted } from '@ab/core';
-import { screen, waitFor } from '@testing-library/react-native';
+import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { maryam, MON_19 } from '@/booking/testing/fixtures';
 import { dayLine } from '@/booking/shared/picks';
 import { t } from '@ab/mobile-kit';
@@ -7,7 +7,8 @@ import { localDay } from '@/core/lib/money/format';
 import { fakeNow } from '@/test/fake-now';
 import { renderWithQuery } from '@/test/query';
 import { daysText } from '@/sales-course/lib/course-days';
-import { isDisabled, pickLesson, press } from '@/sales-course/testing/course-test-utils';
+import { dropDay, pickDay, weeklyAsked } from '@/booking/testing/course-days';
+import { isDisabled, press } from '@/sales-course/testing/course-test-utils';
 import { CourseScreen } from '@/sales-course/screens/CourseScreen';
 import { STUDENT_ID, SUB_ID } from '@/sales-course/testing/fixtures';
 import {
@@ -78,22 +79,24 @@ test('a running course shows its days and «تغيير أيام الحلقات»
 test('the days come prefilled from today, the course’s own lessons not busy; «التالي» is not held on the client', async () => {
   await renderWithQuery(<CourseScreen />);
   await press('button', t.booking.courseChange.changeDays);
-  await screen.findByTestId('lesson-date-0');
-  expect(screen.getByText(dayLine(THU_1, TZ, R24))).toBeTruthy();
-  expect(screen.getByText(dayLine(SUN_4, TZ, R24))).toBeTruthy();
-  // Only the series check knows nothing changed (400 no_change), so next stays enabled.
+  expect(await screen.findAllByText(dayLine(THU_1, TZ, R24))).not.toHaveLength(0);
+  expect(screen.getAllByText(dayLine(SUN_4, TZ, R24))).not.toHaveLength(0);
+  // Only the series check knows nothing changed (400 no_change), so next opens once read.
+  await waitFor(() => expect(isDisabled(t.booking.next)).toBe(false));
+  await dropDay(0);
+  await pickDay(1, '19:00'); // Sunday → Monday 19:00
+  expect(screen.getAllByText(dayLine(MON_19, TZ, R24))).not.toHaveLength(0);
   expect(isDisabled(t.booking.next)).toBe(false);
-  await pickLesson(1, { date: '2026-10-05', time: '19:00' }); // Sunday → Monday 19:00
-  expect(screen.getByText(dayLine(MON_19, TZ, R24))).toBeTruthy();
+  await fireEvent.press(screen.getByRole('checkbox', { name: t.enums.weekday['6'] }));
+  expect(screen.getByText(counted(t.courseDays.mostReached, 2))).toBeTruthy(); // a third day
+  expect(screen.getByRole('checkbox', { name: t.enums.weekday['6'] })).not.toBeChecked();
   expect(isDisabled(t.booking.next)).toBe(false);
-  await pickLesson(1, { date: '2026-10-01', time: '20:00' }); // Thursday twice: once a week
-  expect(screen.getByText(t.lessonTimes.sameDay)).toBeTruthy();
-  expect(isDisabled(t.booking.next)).toBe(true);
-  const [slots] = reads('/sales/booking/slots');
-  expect(slots).toContain(`teacherId=${maryam.id}`);
-  expect(slots).toContain('durationMin=45');
-  expect(slots).toContain(`studentIds=${STUDENT_ID}`);
-  expect(slots).toContain(`excludeCourse=${SUB_ID}`);
+  const weekly = weeklyAsked(reads('/sales/booking/weekly-slots'));
+  expect(weekly.get('teacherId')).toBe(maryam.id);
+  expect(weekly.get('durationMin')).toBe('45');
+  expect(weekly.get('studentIds')).toBe(STUDENT_ID);
+  expect(weekly.get('excludeCourse')).toBe(SUB_ID);
+  expect(weekly.get('weeks')).toBe('8');
 });
 
 test('the review: the current and new days, what is left and the new last day; «احفظ» posts once', async () => {
@@ -136,7 +139,7 @@ test('the review: the current and new days, what is left and the new last day; �
 test('«رجوع» from the days goes back to the course screen', async () => {
   await renderWithQuery(<CourseScreen />);
   await press('button', t.booking.courseChange.changeDays);
-  await screen.findByTestId('lesson-date-0');
+  await screen.findByText(t.courseDays.title);
   await press('button', t.common.back);
   expect(
     await screen.findByRole('button', { name: t.booking.courseChange.changeDays }),

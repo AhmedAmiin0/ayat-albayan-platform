@@ -21,6 +21,7 @@ import { BookingSettings } from '@/modules/teaching/booking/booking.settings';
 import { assertNotPast, bookableConflicts } from './outside-hours';
 import { httpError } from '@/common/http/errors';
 import { invoicePlan, type FamilyInvoiceJob } from '@/modules/teaching/booking/invoice/family';
+import type { StartsBack } from '@/modules/finance/subscriptions';
 
 export type Prepared = {
   payload: BookingPayload;
@@ -36,10 +37,9 @@ export type Prepared = {
 };
 
 /**
- * Server-side choices of the caller, never of the request body: the assistant's course of a
- * subscription she sold (SalesBookingService) has no invoice (the transfer is recorded later on the
- * subscription, decision 2) and ends on its N-th lesson (decision 1). The admin
- * passes none: invoice_required and open-ended rules, as before.
+ * Server-side choices of the caller, never of the request body: a course ends on its N-th lesson
+ * (decision 1; the admin's too, BookingCourse); the assistant's has no invoice (the transfer is
+ * recorded later on the subscription, decision 2). The admin's other kinds pass none.
  */
 export type PrepareOptions = {
   invoiceWaived?: boolean;
@@ -50,6 +50,8 @@ export type PrepareOptions = {
   endsOn?: string | null;
   /** The subscription it books: every rule's package and subscription_id (CourseLabel). */
   course?: CourseLabel;
+  /** The package start moves back to the first lesson's day in the same write (docs/75 call 1). */
+  startsBack?: StartsBack;
   /** The upcoming trial being moved. */
   excludeLessonIds?: readonly string[];
 };

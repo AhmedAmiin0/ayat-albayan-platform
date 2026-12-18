@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { plannedCourseEnd } from '@/modules/teaching/booking/core/booking.course-end';
+import {
+  plannedCourseEnd,
+  plannedCourseFirstDay,
+} from '@/modules/teaching/booking/core/booking.course-end';
 import { planSeries, type SeriesRule } from '@/modules/teaching/booking/plan/booking.series-plan';
 
 // Sun 29 Nov 2026, 18:30 in Muscat: the opening Sunday's 16:30 has passed.
@@ -29,5 +32,25 @@ describe('a weekday whose first-week date already passed (Sunday + Tuesday at 16
       '2026-12-08T12:30:00.000Z',
     ]);
     expect(all.at(-1)).toBe('2026-12-27T12:30:00.000Z');
+  });
+});
+
+describe('plannedCourseFirstDay: the first lesson’s day in the course zone (docs/75 call 1)', () => {
+  it('a passed opening weekday: the next picked day, not startsOn', () => {
+    expect(plannedCourseFirstDay({ rule, now })).toBe('2026-12-01');
+  });
+
+  it('startsOn on a day not picked: the first picked weekday after it', () => {
+    const sunday = { ...rule, byday: [0], startsOn: '2026-12-03' };
+    expect(plannedCourseFirstDay({ rule: sunday, now })).toBe('2026-12-06');
+  });
+
+  it('05:00 in Kathmandu (+5:45) is the day before in UTC: the course zone’s day counts', () => {
+    const early = { ...rule, tz: 'Asia/Kathmandu', startTimeLocal: '05:00', byday: [3] };
+    expect(plannedCourseFirstDay({ rule: { ...early, startsOn: '2026-12-02' }, now })).toBe('2026-12-02');
+  });
+
+  it('no picked day: null', () => {
+    expect(plannedCourseFirstDay({ rule: { ...rule, byday: [] }, now })).toBeNull();
   });
 });

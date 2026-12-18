@@ -10930,5 +10930,43 @@
     "lessonStarted": "The lesson started",
     "lessonEnded": "The lesson ended · {minutes} min",
     "meetingInvite": "Meeting invitation"
+  },
+  "courseDays": {
+    "title": "Lesson days and times",
+    "startDate": "First lesson date",
+    "startHint": "From {date} on",
+    "mostReached": {
+      "one": "The package has 1 day a week; remove a day to pick another",
+      "two": "The package has 2 days a week; remove a day to pick another",
+      "few": "The package has {n} days a week; remove a day to pick another",
+      "other": "The package has {n} days a week; remove a day to pick another"
+    },
+    "timeFor": "Time on {day}",
+    "partOfDay": {
+      "morning": "Morning",
+      "afternoon": "Afternoon",
+      "evening": "Evening",
+      "night": "Night"
+    },
+    "status": {
+      "free": "Free every week",
+      "picked": "Picked",
+      "busyOn": {
+        "one": "Busy in 1 week",
+        "two": "Busy in 2 weeks",
+        "few": "Busy in {n} weeks",
+        "other": "Busy in {n} weeks"
+      },
+      "blocked": "Busy in some weeks; pick another time"
+    },
+    "preview": {
+      "count": {
+        "one": "1 lesson on {first}",
+        "two": "2 lessons: first {first}, last {last}",
+        "few": "{n} lessons: first {first}, last {last}",
+        "other": "{n} lessons: first {first}, last {last}"
+      },
+      "clash": "Clashes with another lesson on {date}"
+    }
   }
 }

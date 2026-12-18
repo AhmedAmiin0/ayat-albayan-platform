@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { lesson } from '@/features/teaching/schedule/lesson/lesson-fixture';
 import {
+  courseChangeOf,
   emptyMove,
   moveBody,
   moveDays,
@@ -31,5 +32,18 @@ describe('moveDays', () => {
     expect(moveDays(L, { ...emptyMove(), startsAt: AT, byday: [1, 2] })).toEqual([1, 2]);
     expect(moveDays(L, { ...emptyMove(), startsAt: AT })).toContain(2);
     expect(moveDays(L, emptyMove())).toEqual([]);
+  });
+});
+
+describe('courseChangeOf', () => {
+  it('a course lesson’s «this and later» opens its course’s change days', () => {
+    const inCourse = { course_subscription_id: 'sub-1' };
+    expect(courseChangeOf(inCourse, 'rule')).toBe('sub-1');
+    expect(courseChangeOf(inCourse, 'one')).toBeNull();
+  });
+
+  it('a lesson of no course moves its rule as before', () => {
+    expect(courseChangeOf({ course_subscription_id: null }, 'rule')).toBeNull();
+    expect(courseChangeOf({}, 'rule')).toBeNull();
   });
 });

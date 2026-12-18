@@ -7,8 +7,11 @@ import { readChunked } from '@/common/db/read-all';
 
 export type BalanceRow = BalanceView & { student_id: string; is_last: boolean };
 
+const COLUMNS = 'subscription_id, student_id, lessons_total, lessons_used, remaining, is_last, ended_at, projected_end_at';
+type ViewRow = Pick<Tables<'v_subscription_balance'>, keyof BalanceRow>;
+
 /** A view row: every column is nullable in the generated types; null ids never happen. */
-export function toBalance(r: Tables<'v_subscription_balance'>): BalanceRow | null {
+export function toBalance(r: ViewRow): BalanceRow | null {
   if (r.subscription_id === null || r.student_id === null) return null;
   return {
     subscription_id: r.subscription_id,
@@ -49,7 +52,7 @@ export class BalanceRepo {
 
   async forSubscriptions(ids: readonly string[]): Promise<Map<string, BalanceRow>> {
     const data = await readChunked(ids, (chunk) =>
-      this.db.from('v_subscription_balance').select('*').in('subscription_id', chunk),
+      this.db.from('v_subscription_balance').select(COLUMNS).in('subscription_id', chunk),
     );
     const rows = data.map(toBalance).filter((r) => r !== null);
     return new Map(rows.map((r) => [r.subscription_id, r]));
@@ -57,7 +60,7 @@ export class BalanceRepo {
 
   async forStudents(studentIds: readonly string[]): Promise<BalanceRow[]> {
     const data = await readChunked(studentIds, (chunk) =>
-      this.db.from('v_subscription_balance').select('*').in('student_id', chunk),
+      this.db.from('v_subscription_balance').select(COLUMNS).in('student_id', chunk),
     );
     return data.map(toBalance).filter((r) => r !== null);
   }

@@ -1,11 +1,12 @@
-import { courseChangeCheckSchema } from '@ab/schedule';
+import { courseChangeCheckSchema, courseChangeSchema } from '@ab/schedule';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { errorCode } from '@/common/http/errors';
-import { ADMIN, BODY, RULE_A, RULE_B, SALES, setup, SUB } from '@/modules/teaching/booking/course-change/course-change.fakes';
+import { badRequest, errorCode } from '@/common/http/errors';
+import { ADMIN, BODY, RULE_A, RULE_B, S1, SALES, setup, SUB } from '@/modules/teaching/booking/course-change/course-change.fakes';
 
 // REMAINING (review fix 2) and the change point's guards (review fix 4, 7) of CourseChange.
 
 const check = (o: object = {}) => courseChangeCheckSchema.parse({ ...BODY, ...o });
+const change = () => courseChangeSchema.parse(BODY);
 const failed = (p: Promise<unknown>) => p.then(() => undefined, (e: unknown) => errorCode(e));
 const lesson = (id: string, status: string) => ({ id, status, chargeable: true, makeup: false, instant: false });
 
@@ -44,10 +45,47 @@ describe('CourseChange — where a change may start', () => {
   beforeEach(() => vi.useFakeTimers({ now: new Date('2026-10-18T08:00:00Z'), toFake: ['Date'] }));
   afterEach(() => vi.useRealTimers());
 
-  it('400 starts_before_subscription: before the subscription starts', async () => {
-    const { service, queries } = setup();
+  it('400 starts_before_subscription: before its start once a lesson counted (StartBack)', async () => {
+    const { service, queries, start, writer } = setup();
     queries.subscription.mockResolvedValue({ ...SUB, starts_on: '2026-11-01' });
+    start.back.mockRejectedValue(badRequest('starts_before_subscription'));
     expect(await failed(service.check(check(), SALES))).toBe('starts_before_subscription');
+    const sub11 = expect.objectContaining({ starts_on: '2026-11-01' });
+    expect(start.back).toHaveBeenCalledWith(sub11, BODY.startsOn);
+    expect(await failed(service.change(change(), SALES))).toBe('starts_before_subscription');
+    expect(start.recorded).not.toHaveBeenCalled();
+    expect(writer.apply).not.toHaveBeenCalled();
+  });
+
+  it('before its start, nothing counted: change_course moves it to the first new lesson', async () => {
+    const { service, queries, start, writer } = setup();
+    queries.subscription.mockResolvedValue({ ...SUB, starts_on: '2026-11-01' });
+    const startsBack = { from: '2026-11-01', to: BODY.startsOn };
+    start.back.mockResolvedValue({ startsBack });
+    await service.change(change(), SALES);
+    const [write] = writer.apply.mock.calls[0] ?? [];
+    const row = { subscription_id: SUB.id, ...startsBack, tz: 'Asia/Riyadh' };
+    expect(write?.payload).toMatchObject({ starts_back: row });
+    const done = { subscriptionId: SUB.id, studentId: S1, actorId: SALES.user.id };
+    expect(start.recorded).toHaveBeenCalledWith(done);
+    const [written] = writer.apply.mock.invocationCallOrder;
+    expect(start.recorded.mock.invocationCallOrder[0]).toBeGreaterThan(written ?? 0);
+  });
+
+  it('change_course refuses after the move: no follow-up of a start that never moved', async () => {
+    const { service, queries, start, writer } = setup();
+    queries.subscription.mockResolvedValue({ ...SUB, starts_on: '2026-11-01' });
+    start.back.mockResolvedValue({ startsBack: { from: '2026-11-01', to: BODY.startsOn } });
+    writer.apply.mockRejectedValue(new Error('course_changed'));
+    await expect(service.change(change(), SALES)).rejects.toThrow('course_changed');
+    expect(start.recorded).not.toHaveBeenCalled();
+  });
+
+  it('nothing to move: no starts_back, no follow-up', async () => {
+    const { service, start, writer } = setup();
+    await service.change(change(), SALES);
+    expect(writer.apply.mock.calls[0]?.[0].payload).not.toHaveProperty('starts_back');
+    expect(start.recorded).not.toHaveBeenCalled();
   });
 
   it('before the course’s first rule starts (a renewal booked ahead): the whole course, nothing projected', async () => {

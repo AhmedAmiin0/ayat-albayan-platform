@@ -1,10 +1,12 @@
 import type { BookingTeacherOption, SlotView } from '@ab/schedule';
+import type { WeeklySlotsResponse } from '@ab/shared';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { cachedList, huda, unnamed } from '@/inbox/shared/fixtures';
 import { t, listKey } from '@ab/mobile-kit';
 import { createTestQueryClient } from '@/test/query';
 import { maryam, MON_19, noAvailability, slot, slotsAnswer, SUN_17 } from './fixtures';
-import { pickLesson } from './lesson-times';
+import { aWeeklyRead } from '@ab/shared/testing';
+import { pickDay } from './course-days';
 
 // Test-only helpers for the quick-book screen tests (the jest.mock calls stay in each test file).
 
@@ -18,14 +20,22 @@ export function seededClient() {
   return client;
 }
 
+interface BookingAnswers {
+  teachers: BookingTeacherOption[];
+  slots: SlotView[];
+  weekly: WeeklySlotsResponse;
+}
+
 /** A GET /booking/* answerer for the mocked apiFetch; change `api.slots` between calls. */
 export function fakeBookingApi() {
-  const api: { teachers: BookingTeacherOption[]; slots: SlotView[] } = {
+  const api: BookingAnswers = {
     teachers: [maryam, noAvailability],
     slots: [slot(SUN_17), slot(MON_19, true)],
+    weekly: aWeeklyRead().build(),
   };
   const fetch = (path: string): Promise<unknown> => {
     if (path.startsWith('/booking/teachers')) return Promise.resolve(api.teachers);
+    if (path.startsWith('/booking/weekly-slots')) return Promise.resolve(api.weekly);
     if (path.startsWith('/booking/slots')) {
       return Promise.resolve(slotsAnswer(api.slots));
     }
@@ -39,8 +49,7 @@ export async function walkPackageToInvoice(time = '17:00') {
   await fireEvent.press(screen.getByRole('button', { name: t.booking.next }));
   await fireEvent.press(await screen.findByText(maryam.display_name_ar));
   await fireEvent.press(await screen.findByRole('button', { name: t.booking.next }));
-  await pickLesson(0, { date: '2026-10-04', time });
-  await fireEvent.press(screen.getByRole('button', { name: t.lessonTimes.removeRow.replace('{n}', '2') }));
+  await pickDay(0, time);
   await fireEvent.press(screen.getByRole('button', { name: t.booking.next }));
   await screen.findByText(t.booking.invoice.hint);
 }

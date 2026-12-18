@@ -7,6 +7,7 @@ import type { SalesCourseRepo } from '@/modules/teaching/booking/sales/course/sa
 import type { CourseRule } from '@/modules/teaching/booking/sales/course/sales-course.rules';
 import type { CourseDraftRepo } from '@/modules/teaching/booking/sales/course-draft/course-draft.repo';
 import { SalesCourse } from '@/modules/teaching/booking/sales/course/sales-course.service';
+import type { StartBack } from '@/modules/finance/subscriptions';
 
 /** No payment link held and no draft. */
 const noDrafts = { held: async () => false, get: async () => null };
@@ -37,7 +38,9 @@ function setup(booked = false, drafts: object = noDrafts) {
   };
   const scope = { of: vi.fn().mockResolvedValue({ leadIds: [], guardianIds: [], studentIds: [S1], phones: [] }) };
   const asScope = scope as unknown as SalesBookingScope;
-  return new SalesCourse(queries as unknown as SalesCourseRepo, asScope, drafts as CourseDraftRepo);
+  const start = { back: vi.fn().mockResolvedValue({}) } as unknown as StartBack;
+  const repo = queries as unknown as SalesCourseRepo;
+  return new SalesCourse(repo, asScope, drafts as CourseDraftRepo, start);
 }
 
 describe('SalesCourse — the renewal of a running course', () => {

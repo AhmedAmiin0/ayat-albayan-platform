@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { bookingRequest, fakePlanner, IDS, NOW } from '@/modules/teaching/booking/booking.fakes';
+import { bookingRequest, fakePlanner, IDS, NOW, passCourse } from '@/modules/teaching/booking/booking.fakes';
 import type { BookingInvoices } from '@/modules/teaching/booking/invoice/booking.invoice';
 import type { FamilyInvoices } from '@/modules/teaching/booking/invoice/family';
 import type { BookingRepo } from '@/modules/teaching/booking/core/booking.repo';
@@ -39,7 +39,8 @@ function setup() {
   const queries = deps.queries as unknown as BookingRepo;
   const { after, alert } = fakeTeacherAlert();
   const writer = new BookingWriter(queries, invoices, after, families as unknown as FamilyInvoices);
-  const service = new BookingService(deps.planner, writer, deps.queries as unknown as BookingRepo);
+  const repo = deps.queries as unknown as BookingRepo;
+  const service = new BookingService(deps.planner, writer, repo, passCourse());
   return { ...deps, families, order, service, after, alert };
 }
 

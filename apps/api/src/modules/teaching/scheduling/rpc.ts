@@ -2,7 +2,7 @@ import type { Database } from '@ab/db';
 import type { PostgrestError } from '@supabase/supabase-js';
 import type { Db } from '@/common/db/db.module';
 import { pgError, raisedAs, type PgErrorMap } from '@/common/db/errors';
-import { conflict } from '@/common/http/errors';
+import { badRequest, conflict } from '@/common/http/errors';
 
 type RpcResult = { data: unknown; error: PostgrestError | null };
 type RpcName = keyof Database['public']['Functions'];
@@ -11,22 +11,28 @@ type UntypedRpc = { rpc(fn: string, args: Record<string, unknown>): PromiseLike<
 const slotTaken = () => conflict('slot_taken');
 
 /**
- * The lesson RPCs' `raise exception '<code>'` messages are 409s. A generated row's (rule_id,
+ * The lesson RPCs' `raise exception '<code>'` messages are 409s (a counted lesson under a moved
+ * package start: 400). A generated row's (rule_id,
  * starts_at | local_date) key (migration 110) means that slot is taken; moved rows never hold a
  * slot, so other unique keys stay plain DB errors.
  */
 export const LESSON_RPC_ERRORS: PgErrorMap = {
-  raised: raisedAs(
-    [
-      'invalid_transition',
-      'rule_not_active',
-      'stale_time',
-      'course_changed',
-      'course_unattributed',
-      'teacher_clash',
-    ],
-    conflict,
-  ),
+  raised: {
+    ...raisedAs(
+      [
+        'invalid_transition',
+        'rule_not_active',
+        'stale_time',
+        'course_changed',
+        'course_unattributed',
+        'teacher_clash',
+        'start_date_changed',
+      ],
+      conflict,
+    ),
+    // change_course's moved package start: a lesson of it counted meanwhile (20261219000700).
+    ...raisedAs(['starts_before_subscription'], badRequest),
+  },
   constraints: { lessons_rule_starts_uidx: slotTaken, lessons_rule_date_uidx: slotTaken },
 };
 
