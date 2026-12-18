@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { bookPagesRequestSchema } from '../book-pages.schemas';
-import { bookAssignSchema, bookPatchSchema, bookUploadStartSchema } from '../books.schemas';
+import {
+  BOOK_MAX_MB_CEILING,
+  bookAssignSchema,
+  bookPatchSchema,
+  bookUploadStartSchema,
+} from '../books.schemas';
 import { savePageMarksSchema } from '../page-marks.schemas';
 
 const ID = 'f47ac10b-58cc-4372-a567-0e02b2c3d479';
@@ -8,9 +13,10 @@ const V = 'b'.repeat(64);
 const MiB = 1024 * 1024;
 
 describe('lesson book contracts (docs/74)', () => {
-  it('an upload names its sha256 version and stays within 60 MiB', () => {
-    expect(bookUploadStartSchema.safeParse({ title: 'نور البيان', version: V, size: 60 * MiB }).success).toBe(true);
-    expect(bookUploadStartSchema.safeParse({ title: 'x', version: V, size: 60 * MiB + 1 }).success).toBe(false);
+  it('an upload names its sha256 version and stays within the ceiling', () => {
+    const cap = BOOK_MAX_MB_CEILING * MiB;
+    expect(bookUploadStartSchema.safeParse({ title: 'نور البيان', version: V, size: cap }).success).toBe(true);
+    expect(bookUploadStartSchema.safeParse({ title: 'x', version: V, size: cap + 1 }).success).toBe(false);
     expect(bookUploadStartSchema.safeParse({ title: 'x', version: 'ABC', size: 10 }).success).toBe(false);
     expect(bookUploadStartSchema.safeParse({ title: '  ', version: V, size: 10 }).success).toBe(false);
   });
