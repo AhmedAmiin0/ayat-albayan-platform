@@ -79,9 +79,8 @@ const DEFAULTS_LITERAL = Object.freeze({
   family_login_enabled: false, login_code_ttl_minutes: 10, login_code_max_attempts: 5,
   presence_enabled: true, maintenance_mode: false, app_min_build_staff: 0, app_min_build_family: 0,
   ...Object.fromEntries(root.CRM_SETTING_KEYS.map((k) => [k, false])),
-  teacher_chats_enabled: false, teacher_student_messages_enabled: false,
-  teacher_earnings_enabled: false,
-  teacher_statements_enabled: false, teacher_feedback_enabled: false,
+  teacher_chats_enabled: false, teacher_earnings_enabled: false, teacher_statements_enabled: false,
+  teacher_student_messages_enabled: false, teacher_feedback_enabled: false,
   family_chat_enabled: false, family_payment_instructions: '', family_meetings_in_app: false,
   teacher_student_chat_mode: 'app', teacher_chat_number_id: '',
 });
