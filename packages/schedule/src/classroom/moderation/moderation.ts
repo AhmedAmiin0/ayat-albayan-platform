@@ -43,9 +43,9 @@ export function canRemove(actor: JoinRole, target: JoinRole): boolean {
 
 const SHARE_GRANTORS: ReadonlySet<JoinRole> = new Set<JoinRole>(['teacher', 'admin', 'assistant']);
 
-/** A guest's token allows camera and mic only; staff may grant it a share, never a guardian. */
+/** The family side's token allows camera and mic only; staff may grant it a share (docs/78). */
 export function canGrantShare(actor: JoinRole | null, target: JoinRole | null): boolean {
-  return actor !== null && SHARE_GRANTORS.has(actor) && target === 'guest';
+  return actor !== null && SHARE_GRANTORS.has(actor) && isFamilySide(target);
 }
 
 /** Seniority in the room: a staff member mutes only someone below them. */

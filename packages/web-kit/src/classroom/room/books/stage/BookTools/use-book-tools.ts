@@ -11,10 +11,6 @@ export function useBookTools({ room, pen }: BookToolsProps) {
     tools: toolsForBook(status),
     picked: useBookTool(pen),
     noteFor: useBookNoteFor(pen),
-    leads: status.leads,
     hint: status.leads ? t.bookRoom.hint : t.bookRoom.studentHint,
-    studentPerm: status.studentPerm,
-    words: { on: t.mushaf.perms.on, off: t.mushaf.perms.off },
-    allow: (on: boolean) => room.store.setStudentPerm(on),
   };
 }

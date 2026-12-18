@@ -15,17 +15,33 @@ export const DEVICE_KEY = 'push.deviceKey';
 /** PUT and DELETE /me/push-tokens on the app's api client. */
 export const pushTokens = pushTokenCalls(call);
 
+/** The device facts PUT /me/push-tokens carries beside the Expo token. */
+interface DeviceFacts {
+  devicePushToken?: string | undefined;
+  /** docs/76 §5: only a phone with the lesson_ring channel says so; the API rings default else. */
+  ringChannel?: boolean;
+}
+
+/** The PUT body: the key, the FCM / APNs token and the ring channel when this device has them. */
+const bodyOf = (token: string, deviceKey: string | null, facts: DeviceFacts) => ({
+  token,
+  ...(deviceKey ? { deviceKey } : {}),
+  ...(facts.devicePushToken ? { devicePushToken: facts.devicePushToken } : {}),
+  ...(facts.ringChannel ? { ringChannel: true } : {}),
+});
+
 /**
- * PUT /me/push-tokens with this device's key, then keeps the token and the key answered. A 409 is
- * the token still bound to another person's live session (an old phone whose sign-out never reached
- * the API, without its key): the OS stops delivering here (silencePush), so this phone never shows
- * that person's alerts; the next start asks again. Other failures throw (registerPush says why).
+ * PUT /me/push-tokens with this device's key and, when known, the FCM / APNs token behind the Expo
+ * token, then keeps the token and the key answered. A 409 is the token still bound to another
+ * person's live session (an old phone whose sign-out never reached the API, without its key): the
+ * OS stops delivering here (silencePush), so this phone never shows that person's alerts; the next
+ * start asks again. Other failures throw (registerPush says why).
  */
-export async function putPushToken(token: string): Promise<void> {
+export async function putPushToken(token: string, facts: DeviceFacts = {}): Promise<void> {
   const deviceKey = await AsyncStorage.getItem(DEVICE_KEY);
   let res: { deviceKey: string };
   try {
-    res = await pushTokens.add(deviceKey ? { token, deviceKey } : { token });
+    res = await pushTokens.add(bodyOf(token, deviceKey, facts));
   } catch (error) {
     if (!(error instanceof ApiError && error.status === 409)) throw error;
     await silencePush();

@@ -17,6 +17,7 @@ function pageLine(l: ReportPageLine): string {
   const details = [
     ...counted(b.mistake, l.mistake),
     ...counted(b.tajweed, l.tajweed),
+    ...counted(b.highlight, l.highlight),
     ...notesOf(l.notes),
   ].join(b.separator);
   const text = details === '' ? page : fill(b.line, { page, details });

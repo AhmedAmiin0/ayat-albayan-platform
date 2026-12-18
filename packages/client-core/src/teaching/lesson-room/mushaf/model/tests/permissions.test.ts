@@ -2,7 +2,7 @@ import type { JoinRole } from '@ab/schedule';
 import type { MushafMessage, MushafMessageType } from '@ab/shared/mushaf';
 import { describe, expect, it } from 'vitest';
 import { aMushafState, ASSISTANT, NOBODY, STUDENT } from '../../testing/mushaf-state.builder';
-import { isLeader, isStudent, mayApply } from '../mushaf-permissions';
+import { isLeader, isStudent, mayApply, publishesData } from '../mushaf-permissions';
 import { reduce } from '../mushaf-reducer';
 
 const TYPES: MushafMessageType[] = [
@@ -65,5 +65,12 @@ describe('mushaf permissions', () => {
     const next = reduce(allowed, { msg: { t: 'point', w: '1:1:1' }, from: STUDENT });
     expect(next.pointers).toEqual({ [STUDENT.identity]: { w: '1:1:1', lead: false } });
     expect(next.lastMark).toBeNull();
+  });
+
+  it("knows a guardian's token publishes no data, and everyone else's does", () => {
+    expect(publishesData('guardian')).toBe(false);
+    (['teacher', 'admin', 'guest', 'sales'] as const).forEach((r) => {
+      expect(publishesData(r)).toBe(true);
+    });
   });
 });

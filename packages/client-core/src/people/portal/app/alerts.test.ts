@@ -61,6 +61,13 @@ describe('alertTarget', () => {
     expect(alertTarget(item({ kind: 'new_lead', data: { studentId: S } }))).toBeNull();
   });
 
+  it('the attendance ask and ring open the child’s page, its lesson card at hand (docs/76)', () => {
+    for (const kind of ['lesson_attend_ask', 'lesson_attend_ring'] as const) {
+      expect(alertTarget(item({ kind, data: { studentId: S, lessonId: R } }))).toEqual({ screen: 'child', studentId: S });
+      expect(pushTarget({ kind, studentId: S })).toEqual({ screen: 'child', studentId: S });
+    }
+  });
+
   it('a chat message opens that child’s chat (owner 2026-11-16); a bad id the week', () => {
     expect(alertTarget(item({ kind: 'channel_message', data: { studentId: S } }))).toEqual({
       screen: 'chat',

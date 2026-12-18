@@ -8,6 +8,7 @@ import { bySend, mockCall } from '@ab/testing/mock-call';
 // phone (a token bound to someone else's live session moves only with it).
 const TOKEN = 'ExponentPushToken[x]';
 const KEY = 'k'.repeat(43);
+const mockFcm = 'fcm-device-token';
 const mockApiSend = jest.fn();
 const mockApi = mockCall();
 mockApi.onWrite(bySend((...args: unknown[]) => mockApiSend(...args)));
@@ -24,6 +25,7 @@ jest.mock('expo-constants', () => ({
   default: { expoConfig: { extra: { eas: { projectId: 'proj-1' } } } },
 }));
 jest.mock('expo-notifications', () => ({
+  getDevicePushTokenAsync: jest.fn(async () => ({ type: 'android', data: mockFcm })),
   getExpoPushTokenAsync: jest.fn(async () => ({ type: 'expo', data: 'ExponentPushToken[x]' })),
   setNotificationChannelAsync: jest.fn(),
   AndroidImportance: { HIGH: 4 },
@@ -42,7 +44,8 @@ beforeEach(async () => {
 test('first registration: no key sent, the answered key kept', async () => {
   mockApiSend.mockResolvedValueOnce({ deviceKey: KEY });
   await registerPush();
-  expect(mockApiSend).toHaveBeenCalledWith('PUT', '/me/push-tokens', { token: TOKEN });
+  const body = { token: TOKEN, devicePushToken: mockFcm };
+  expect(mockApiSend).toHaveBeenCalledWith('PUT', '/me/push-tokens', body);
   expect(await AsyncStorage.getItem(DEVICE_KEY)).toBe(KEY);
 });
 
@@ -57,6 +60,7 @@ test('later registrations send the kept key; sign-out keeps it (a handed-over ph
   expect(mockApiSend).toHaveBeenLastCalledWith('PUT', '/me/push-tokens', {
     token: TOKEN,
     deviceKey: KEY,
+    devicePushToken: mockFcm,
   });
   expect(await AsyncStorage.getItem(DEVICE_KEY)).toBe(KEY);
 });
@@ -88,8 +92,41 @@ test('a sign-out unregister still running is awaited before the token is fetched
   mockApiSend.mockResolvedValueOnce({ deviceKey: KEY });
   const done = registerPush();
   await new Promise((resolve) => setTimeout(resolve, 0));
+  expect(Notifications.getDevicePushTokenAsync).not.toHaveBeenCalled();
   expect(Notifications.getExpoPushTokenAsync).not.toHaveBeenCalled();
   finish();
   await done;
   expect(Notifications.getExpoPushTokenAsync).toHaveBeenCalledTimes(1);
+});
+
+test('the same device token goes to Expo, so the API fingerprints what Expo maps to', async () => {
+  mockApiSend.mockResolvedValueOnce({ deviceKey: KEY });
+  await registerPush();
+  expect(Notifications.getExpoPushTokenAsync).toHaveBeenCalledWith({
+    projectId: 'proj-1',
+    devicePushToken: { type: 'android', data: mockFcm },
+  });
+});
+
+test('a device token that is not a usable string: the PUT goes without it', async () => {
+  const device = jest.mocked(Notifications.getDevicePushTokenAsync);
+  device.mockResolvedValueOnce({ type: 'web', data: { endpoint: 'https://push.example' } });
+  device.mockResolvedValueOnce({ type: 'android', data: 'f'.repeat(4097) });
+  mockApiSend.mockResolvedValueOnce({ deviceKey: KEY }).mockResolvedValueOnce({ deviceKey: KEY });
+  await registerPush();
+  expect(mockApiSend).toHaveBeenLastCalledWith('PUT', '/me/push-tokens', { token: TOKEN });
+  await registerPush();
+  expect(mockApiSend).toHaveBeenLastCalledWith('PUT', '/me/push-tokens', {
+    token: TOKEN,
+    deviceKey: KEY,
+  });
+});
+
+test('no device token (an APK without Firebase): no PUT, never throws', async () => {
+  const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+  const error = new Error('FirebaseApp is not initialized');
+  jest.mocked(Notifications.getDevicePushTokenAsync).mockRejectedValueOnce(error);
+  await expect(registerPush()).resolves.toBeUndefined();
+  expect(mockApiSend).not.toHaveBeenCalled();
+  warn.mockRestore();
 });

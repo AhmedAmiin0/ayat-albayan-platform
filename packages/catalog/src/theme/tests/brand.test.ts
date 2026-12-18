@@ -33,6 +33,17 @@ it('the brand tile is the deep green in light and dark', () => {
   expect(palette.dark.brandTile).toBe('#064e3b');
 });
 
+// The highlighter's bands lie on a book page image, which is always light (docs/78 Part 1).
+it('the highlighter colours are the same in light and dark', () => {
+  const bands = (t: ThemeName) => [
+    palette[t].markYellow,
+    palette[t].markGreen,
+    palette[t].markPink,
+  ];
+  expect(bands('light')).toEqual(['#fde047', '#86efac', '#f9a8d4']);
+  expect(bands('dark')).toEqual(bands('light'));
+});
+
 // OKLCH hue in degrees (Björn Ottosson's matrices), to keep the one-meaning colours apart.
 const lin = (v: number) => {
   const c = v / 255;
@@ -53,24 +64,27 @@ const apart = (x: string, y: string) => {
   return Math.min(d, 360 - d);
 };
 
-describe.each(['light', 'dark'] as ThemeName[])('%s: one colour, one meaning (docs/07 §1)', (name) => {
-  const c = palette[name];
+describe.each(['light', 'dark'] as ThemeName[])(
+  '%s: one colour, one meaning (docs/07 §1)',
+  (name) => {
+    const c = palette[name];
 
-  it('saffron «دورك» never reads as gold ornament (≥ 20° of hue apart)', () => {
-    expect(apart(c.act, c.gold)).toBeGreaterThanOrEqual(20);
-  });
+    it('saffron «دورك» never reads as gold ornament (≥ 20° of hue apart)', () => {
+      expect(apart(c.act, c.gold)).toBeGreaterThanOrEqual(20);
+    });
 
-  it('cinnabar stays red, saffron stays orange (≥ 20° apart)', () => {
-    expect(apart(c.bad, c.act)).toBeGreaterThanOrEqual(20);
-  });
+    it('cinnabar stays red, saffron stays orange (≥ 20° apart)', () => {
+      expect(apart(c.bad, c.act)).toBeGreaterThanOrEqual(20);
+    });
 
-  it('the action is emerald to mint-teal (hue 135°–185°), apart from «ok» and gold', () => {
-    expect(hue(c.lapis)).toBeGreaterThanOrEqual(135);
-    expect(hue(c.lapis)).toBeLessThanOrEqual(185);
-    expect(apart(c.lapis, c.ok)).toBeGreaterThanOrEqual(15);
-    expect(apart(c.lapis, c.gold)).toBeGreaterThanOrEqual(60);
-  });
-});
+    it('the action is emerald to mint-teal (hue 135°–185°), apart from «ok» and gold', () => {
+      expect(hue(c.lapis)).toBeGreaterThanOrEqual(135);
+      expect(hue(c.lapis)).toBeLessThanOrEqual(185);
+      expect(apart(c.lapis, c.ok)).toBeGreaterThanOrEqual(15);
+      expect(apart(c.lapis, c.gold)).toBeGreaterThanOrEqual(60);
+    });
+  },
+);
 
 it('hue() matches reference OKLCH hues', () => {
   expect(hue('#ff0000')).toBeCloseTo(29.2, 0);

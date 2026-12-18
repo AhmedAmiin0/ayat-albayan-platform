@@ -15,6 +15,7 @@ jest.mock('expo-constants', () => ({
   default: { expoConfig: { extra: { eas: { projectId: 'proj-1' } } } },
 }));
 jest.mock('expo-notifications', () => ({
+  getDevicePushTokenAsync: jest.fn(async () => ({ type: 'android', data: 'fcm-device-token' })),
   getExpoPushTokenAsync: jest.fn(async () => ({ type: 'expo', data: 'ExponentPushToken[x]' })),
   setNotificationChannelAsync: jest.fn(),
   AndroidImportance: { HIGH: 4 },

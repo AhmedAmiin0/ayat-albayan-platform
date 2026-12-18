@@ -1,4 +1,5 @@
 import type { BookMessageOf, BookMessageType } from '@ab/shared';
+import { hl, unhl } from './band-handlers';
 import { close, goto, mark, open, perm, point, unmark } from './book-handlers';
 import { mayApplyBook } from './book-permissions';
 import { mergeBookSync } from './book-sync';
@@ -16,6 +17,8 @@ const HANDLERS: Handlers = {
   mark,
   unmark,
   point,
+  hl,
+  unhl,
   sync: mergeBookSync,
   'sync-request': (state) => state,
 };

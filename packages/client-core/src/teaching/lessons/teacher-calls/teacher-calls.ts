@@ -9,7 +9,7 @@ export function teacherLessonCalls(call: Call): TeacherLessonCalls {
     lessons: (query) => call({ route: teacherLessonRoutes.lessons, query }),
     cancel: (params, body) => call({ route: teacherLessonRoutes.cancel, params, body }),
     reschedule: (params, body) => call({ route: teacherLessonRoutes.reschedule, params, body }),
-    confirm: (params) => call({ route: teacherLessonRoutes.confirm, params }),
+    confirm: (params, body) => call({ route: teacherLessonRoutes.confirm, params, body }),
     acceptRequest: (params) => call({ route: teacherLessonRoutes.acceptRequest, params }),
     declineRequest: (params, body) =>
       call({ route: teacherLessonRoutes.declineRequest, params, body }),

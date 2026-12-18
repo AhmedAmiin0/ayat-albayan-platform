@@ -35,6 +35,14 @@ describe('POST /portal/students/:id/lessons/:lessonId/{confirm,cancel,request,wi
     expect(spies.confirm).toHaveBeenCalledWith({ lessonId: L1, actor: expect.objectContaining({ id: 'g-a' }), anyLesson: true });
   });
 
+  it('the push asked about another time: 409 lesson_moved, nothing confirmed (docs/76 §5)', async () => {
+    const same = await post(`${base()}/confirm`, 'guardianA', { expectedStartsAt: '2026-10-27T16:00:00Z' });
+    expect(same.statusCode).toBe(200);
+    const moved = await post(`${base()}/confirm`, 'guardianA', { expectedStartsAt: LATER });
+    expect([moved.statusCode, moved.json().code]).toEqual([409, 'lesson_moved']);
+    expect(spies.confirm).toHaveBeenCalledOnce();
+  });
+
   it("«أعتذر» is the student's cancel of that one lesson, its reason optional", async () => {
     expect((await post(`${base()}/cancel`, 'student1', { reason: 'سفر' })).statusCode).toBe(200);
     expect(spies.cancel).toHaveBeenCalledWith(expect.objectContaining({ lessonId: L1, body: { scope: 'one', by: 'student', reason: 'سفر' } }));

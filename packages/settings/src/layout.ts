@@ -1,6 +1,6 @@
 import type { SettingKey } from './registry';
 import { CRM_SETTING_KEYS } from './domains/crm';
-import { SCHEDULE_KEYS } from './domains/teaching/schedule-keys';
+import { ATTEND_KEYS, SCHEDULE_KEYS } from './domains/teaching/schedule-keys';
 import { TEACHER_CHAT_KEYS } from './domains/teaching/teacher-chat';
 import { TEACHER_PAGE_KEYS } from './domains/teaching/teacher-pages';
 
@@ -49,7 +49,7 @@ export const SETTINGS_LAYOUT = {
     'calls_permission_template',
     ...CRM_SETTING_KEYS,
   ],
-  schedule: SCHEDULE_KEYS,
+  schedule: [...SCHEDULE_KEYS, ...ATTEND_KEYS],
   classroom: ['join_opens_before_min', 'join_closes_after_min', 'default_meeting_title', 'meeting_max_minutes',
     'meeting_link_auto', 'meetings_in_app', 'classroom_mushaf_enabled', 'classroom_books_enabled'],
   reports: ['report_teacher_edit_minutes', 'report_teacher_edit_hours', 'report_form_v2'],

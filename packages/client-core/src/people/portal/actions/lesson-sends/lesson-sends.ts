@@ -12,7 +12,12 @@ const lesson = (i: FamilyLessonInput) => ({ id: i.studentId, lessonId: i.lessonI
 /** An empty reason or note is not sent at all, as the family never typed one. */
 export function portalLessonSends(call: Call): PortalLessonSends {
   return {
-    confirm: (i) => call({ route: portalLessonRoutes.confirm, params: lesson(i) }),
+    confirm: (i) =>
+      call({
+        route: portalLessonRoutes.confirm,
+        params: lesson(i),
+        body: i.expectedStartsAt ? { expectedStartsAt: i.expectedStartsAt } : undefined,
+      }),
     cancel: (i) =>
       call({
         route: portalLessonRoutes.cancel,
