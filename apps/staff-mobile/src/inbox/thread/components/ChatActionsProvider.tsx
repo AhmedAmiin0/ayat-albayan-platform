@@ -21,6 +21,7 @@ import { sendState } from '@/inbox/thread/hooks/chat-window';
 import { contactName } from '@/inbox/thread/hooks/forward-text';
 import { ChatSearchProvider } from '@/inbox/thread/search';
 import { useComposeTarget } from '@/inbox/composer/edit/use-compose-target';
+import { useSelectionScope } from '@/inbox/thread/select';
 
 export interface ChatActionsProviderProps {
   phone: string;
@@ -31,11 +32,12 @@ export interface ChatActionsProviderProps {
 /** State lives with the chat screen; the shared sheets are drawn once here, not per bubble. */
 export function ChatActionsProvider({ phone, thread, children }: ChatActionsProviderProps) {
   const mode = useThreadMode();
+  useSelectionScope(phone);
   // At most one of reply or correction.
   const target = useComposeTarget(phone);
   const { setReply } = target;
   const [menu, setMenu] = useState<{ m: MessageView; at: number | null } | null>(null);
-  const [forward, setForward] = useState<MessageView | null>(null);
+  const [forward, setForward] = useState<readonly MessageView[] | null>(null);
   const [copy, setCopy] = useState<CopyRequest | null>(null);
   const [notice, say] = useState<ChatNoticeValue | null>(null);
   const [reactors, setReactors] = useState<MessageView | null>(null);
@@ -59,7 +61,7 @@ export function ChatActionsProvider({ phone, thread, children }: ChatActionsProv
       setReply,
       threadName,
       openMenu: (m, at) => setMenu({ m, at: at ?? null }),
-      openForward: setForward,
+      openForward: (m) => setForward([m]),
       showCopy: setCopy,
       // The window as of now (windowOpen), not as of the last fetch.
       reactable: (m) =>
@@ -73,7 +75,7 @@ export function ChatActionsProvider({ phone, thread, children }: ChatActionsProv
     [enabled, canSend, setReply, windowOpen, threadName, reactableNow, reactNow],
   );
   const value = useMemo<ChatActions>(
-    () => ({ ...bubble, ...target, notice, say }),
+    () => ({ ...bubble, ...target, notice, say, forwardMany: setForward }),
     [bubble, target, notice],
   );
   const removable = reactors !== null && value.reactable(reactors);
@@ -89,7 +91,7 @@ export function ChatActionsProvider({ phone, thread, children }: ChatActionsProv
         onClose={() => setMenu(null)}
         onMoreEmoji={setEmojiFor}
       />
-      <ForwardSheet phone={phone} message={forward} onClose={() => setForward(null)} />
+      <ForwardSheet phone={phone} messages={forward} onClose={() => setForward(null)} />
       <CopySheet request={copy} onClose={() => setCopy(null)} />
       <FailedSheet
         phone={phone}

@@ -1,5 +1,5 @@
 import { threadForwardCalls } from '@ab/client-core';
-import type { ThreadForward } from '@ab/shared';
+import type { ForwardResult, MessageView, ThreadForward } from '@ab/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRef } from 'react';
 import { call } from '@ab/mobile-kit';
@@ -25,10 +25,32 @@ export function useForward() {
  * reuses it, so a lost answer never sends twice; another pick gets a new one.
  */
 export function useForwardId(): (messageId: string, targets: readonly string[]) => string {
-  const last = useRef<{ key: string; id: string } | null>(null);
+  const ids = useRef(new Map<string, string>());
   return (messageId, targets) => {
     const key = JSON.stringify([messageId, targets]);
-    if (last.current?.key !== key) last.current = { key, id: requestId() };
-    return last.current.id;
+    const id = ids.current.get(key) ?? requestId();
+    ids.current.set(key, id);
+    return id;
   };
+}
+
+/**
+ * Several messages to the same chats: one request per message (the API forwards one), in the
+ * order picked, every answer merged. A failure stops there; sending again reuses each id.
+ */
+export function useForwardMany() {
+  const forward = useForward();
+  const idFor = useForwardId();
+  const send = (messages: readonly MessageView[], targets: readonly string[]) =>
+    messages.reduce<Promise<ForwardResult[]>>(
+      (done, m) =>
+        done.then(async (all) => {
+          const clientRequestId = idFor(m.id, targets);
+          const body = { messageId: m.id, targets: [...targets], clientRequestId };
+          const { results } = await forward.mutateAsync(body);
+          return [...all, ...results];
+        }),
+      Promise.resolve([]),
+    );
+  return { send, pending: forward.isPending, failed: forward.isError };
 }

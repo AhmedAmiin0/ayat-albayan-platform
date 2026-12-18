@@ -29,16 +29,17 @@ test('an answer goes out with the message it quotes', async () => {
   await waitFor(() => expect(screen.queryByTestId('reply-strip')).toBeNull());
 });
 
-test('a forward to a chat outside its window is skipped, and the chat says why', async () => {
+test('a chat outside its window cannot be picked for a forward, and says why', async () => {
   const backend = await openLeadChat();
   await fireEvent.press(inMenu(t.inbox.forward.action));
-  await fireEvent.press(await screen.findByRole('checkbox', { name: 'أم يوسف' }));
+  const closed = await screen.findByRole('checkbox', { name: 'أم يوسف' });
+  expect(closed).toBeDisabled();
+  expect(closed.props.accessibilityHint).toBe(t.crm.inbox.select.windowPassed);
   expect(screen.queryByRole('checkbox', { name: 'هدى سالم' })).toBeNull(); // not into the chat it came from
-  await fireEvent.press(screen.getByRole('button', { name: new RegExp(`^${t.inbox.forward.send} ·`) }));
-  const notice = await screen.findByTestId('chat-notice');
-  expect(within(notice).getByText(t.inbox.forward.result.replace('{sent}', '0').replace('{skipped}', '1'))).toBeTruthy();
-  expect(within(notice).getByText(`أم يوسف: ${t.inbox.forward.skip.session_closed}`)).toBeTruthy();
-  expect(backend.sent('POST /threads/forward')[0]?.body).toMatchObject({ messageId: LEAD_FIRST_ID, targets: [GUARDIAN_PHONE] });
+  await fireEvent.press(closed);
+  expect(screen.getByRole('button', { name: new RegExp(`^${t.inbox.forward.send} ·`) })).toBeDisabled();
+  expect(backend.sent('POST /threads/forward')).toHaveLength(0);
+  expect(GUARDIAN_PHONE).toMatch(/^\+/);
 });
 
 test('a salesperson gets the same menu in her chat', async () => {

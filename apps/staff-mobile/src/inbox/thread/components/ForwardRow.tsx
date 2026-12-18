@@ -13,18 +13,30 @@ interface ForwardRowProps {
   /** Five are picked already: this one cannot join (the counter says why). */
   disabled: boolean;
   onToggle: (thread: ThreadView) => void;
+  /**
+   * A forward: a chat past its window cannot be picked. The share chooser leaves it pickable (a
+   * shared text only goes into the box).
+   */
+  lockClosed?: boolean;
 }
+
+/** Why a chat past its window takes no text: a forward cannot pick it, a share only warns. */
+const reasonOf = (lockClosed: boolean): string =>
+  lockClosed ? t.crm.inbox.select.windowPassed : t.inbox.forward.skip.session_closed;
+
+const locked = (row: { closed: boolean; lockClosed: boolean }): boolean =>
+  row.closed && row.lockClosed;
 
 /**
  * One chat in the forward picker, a 56pt checkbox row. Where a text cannot go (the text rule,
- * see the composer) it says so but stays selectable: the server decides, and answers «skipped»
- * with the reason.
+ * see the composer) it says so; in a forward it cannot be picked (docs/77 §6).
  */
 export const ForwardRow = memo(function ForwardRow({
   thread: th,
   checked,
   disabled,
   onToggle,
+  lockClosed = false,
 }: ForwardRowProps) {
   const { color } = useTheme();
   const staff = useThreadMode().kind !== 'teacher';
@@ -36,9 +48,9 @@ export const ForwardRow = memo(function ForwardRow({
     <View style={{ backgroundColor: checked ? color.lapisWash : 'transparent' }}>
       <Checkbox
         label={name}
-        hint={closed ? t.inbox.forward.skip.session_closed : undefined}
+        hint={closed ? reasonOf(lockClosed) : undefined}
         checked={checked}
-        disabled={disabled}
+        disabled={disabled || locked({ closed, lockClosed })}
         onChange={() => onToggle(th)}
         side="end"
         inset
@@ -75,7 +87,7 @@ export const ForwardRow = memo(function ForwardRow({
                   color: color.ink3,
                 }}
               >
-                {t.inbox.forward.skip.session_closed}
+                {reasonOf(lockClosed)}
               </AppText>
             ) : null}
           </View>

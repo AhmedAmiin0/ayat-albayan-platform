@@ -74,3 +74,7 @@ export const ShowIcon = (p: IconProps) => (
     d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12ZM12 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"
   />
 );
+export const TextSelectIcon = (p: IconProps) => <Line {...p} d="M4 7V4h16v3M9 20h6M12 4v16" />;
+export const SelectManyIcon = (p: IconProps) => (
+  <Line {...p} d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM8 12l3 3 5-6" />
+);
