@@ -1,5 +1,5 @@
-// Guards for ayat-pdf, the chat PDF sandbox (docs/09 «PDF sandbox»): poppler parses strangers' PDFs there, so it
-// must hold no secret, reach no network and share only its socket with the two API copies.
+// Guards for ayat-pdf, the PDF sandbox (docs/09 «PDF sandbox»): poppler parses strangers' PDFs there, so it
+// must hold no secret, reach no network and share only its socket with the API copies and the worker.
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -15,6 +15,7 @@ const services = compose.services;
 const pdf = services['ayat-pdf'];
 const SOCK = 'pdf-sock:/run/pdf';
 const COPIES = ['ayat-api-a', 'ayat-api-b', 'ayat-api-c', 'ayat-api-d'];
+const CLIENTS = [...COPIES, 'ayat-worker'];
 
 test('the API image, never built or pulled here, with its own command', () => {
   assert.equal(pdf.image, 'ayat-api:staging');
@@ -49,7 +50,9 @@ test('locked down: read-only root, no capability, no setuid, non-root, tmpfs /tm
   assert.deepEqual(pdf.logging, { driver: 'json-file', options: { 'max-size': '1m', 'max-file': '2' } });
 });
 
-test('the socket volume: a 64 KB tmpfs, only ayat-pdf and the API copies (read-only there), never the worker', () => {
+// The worker asks it for lesson book pages (book-render, docs/74); a client of the socket gains nothing
+// the sandbox holds, so read-only there as in the copies.
+test('the socket volume: a 64 KB tmpfs, only ayat-pdf, the API copies and the worker (read-only there)', () => {
   // Never on the host disk the CRM shares: the one path ayat-pdf can write besides its /tmp, bounded.
   assert.deepEqual(compose.volumes['pdf-sock'], {
     driver: 'local',
@@ -59,9 +62,9 @@ test('the socket volume: a 64 KB tmpfs, only ayat-pdf and the API copies (read-o
     .filter(([, s]) => (s.volumes ?? []).some((v) => String(v).startsWith('pdf-sock:')))
     .map(([n]) => n)
     .sort();
-  assert.deepEqual(mounting, [...COPIES, 'ayat-pdf']);
+  assert.deepEqual(mounting, [...COPIES, 'ayat-pdf', 'ayat-worker']);
   assert.deepEqual(pdf.volumes, [SOCK]);
-  for (const name of COPIES) assert.ok(services[name].volumes.includes(`${SOCK}:ro`), name);
+  for (const name of CLIENTS) assert.ok(services[name].volumes.includes(`${SOCK}:ro`), name);
   assert.match(dockerfile, /install -d -o node -g node -m 0700 \/run\/pdf/, 'the mount point, node-owned like the tmpfs');
   assert.match(dockerfile, /^FROM node:[\d.]+-slim AS runtime-base$/m, 'the official node image: node is uid 1000 (the tmpfs uid)');
 });

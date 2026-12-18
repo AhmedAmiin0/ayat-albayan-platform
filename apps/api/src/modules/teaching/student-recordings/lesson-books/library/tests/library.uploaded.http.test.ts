@@ -1,9 +1,12 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ar } from '@/common/infra/i18n/server-text';
 import { libraryApp } from '@/modules/teaching/student-recordings/lesson-books/library/library.fakes';
 import { aBook, BOOK_ID } from '@/modules/teaching/student-recordings/lesson-books/testing';
 
 type App = Awaited<ReturnType<typeof libraryApp>>;
 const MiB = 1024 * 1024;
+const F = ar.bookApi.failure;
+const failedWith = (reason: string) => [BOOK_ID, { reason, now: expect.any(Date) }];
 
 describe('POST /books/:id/uploaded: the stored bytes decide, never the name or the type', () => {
   let t: App;
@@ -33,6 +36,12 @@ describe('POST /books/:id/uploaded: the stored bytes decide, never the name or t
     expect(t.job.kick).not.toHaveBeenCalled();
   });
 
+  it('a refused file ends the book failed with its reason, so no row stays processing', async () => {
+    t.storage.head.mockResolvedValueOnce(new TextEncoder().encode('PK\u0003\u0004'));
+    await t.call({ method: 'POST', url, who: 'admin' });
+    expect(t.repo.failWaiting.mock.calls).toEqual([failedWith(F.notPdf)]);
+  });
+
   it('no stored file is 400 book_not_uploaded; a stored file over books_max_mb is 413', async () => {
     t.storage.head.mockResolvedValueOnce(null);
     const missing = await t.call({ method: 'POST', url, who: 'admin' });
@@ -40,6 +49,14 @@ describe('POST /books/:id/uploaded: the stored bytes decide, never the name or t
     t.storage.info.mockResolvedValueOnce({ size: 61 * MiB, contentType: 'application/pdf' });
     const big = await t.call({ method: 'POST', url, who: 'admin' });
     expect([big.statusCode, big.json().code]).toEqual([413, 'book_too_large']);
+    expect(t.repo.failWaiting.mock.calls).toEqual([failedWith(F.missing), failedWith(F.tooLarge)]);
+  });
+
+  it('a book with no stored path is refused as not uploaded and ends failed', async () => {
+    t.repo.byId.mockResolvedValueOnce({ ...aBook().build(), source_path: null });
+    const res = await t.call({ method: 'POST', url, who: 'admin' });
+    expect([res.statusCode, res.json().code]).toEqual([400, 'book_not_uploaded']);
+    expect(t.repo.failWaiting.mock.calls).toEqual([failedWith(F.missing)]);
   });
 
   it('the owner teacher marks its own book; another uploader may not', async () => {

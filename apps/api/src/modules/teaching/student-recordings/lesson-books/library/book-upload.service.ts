@@ -1,9 +1,11 @@
 import type { BookUploadTicket, LessonBook } from '@ab/shared';
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
+import { z } from 'zod';
 import { can } from '@/common/auth/permissions';
 import type { AuthUser } from '@/common/auth/verify-token';
-import { badRequest, forbidden, notFound } from '@/common/http/errors';
+import { forbidden, httpError, notFound } from '@/common/http/errors';
+import { ar } from '@/common/infra/i18n/server-text';
 import { TeachersRepo } from '@/modules/people/teachers';
 import { BookRenderJob } from '@/modules/teaching/student-recordings/lesson-books/render';
 import {
@@ -14,7 +16,17 @@ import {
 } from '@/modules/teaching/student-recordings/lesson-books/store';
 import { BookUploadFiles } from './book-upload.files';
 import { awaitsFile, mayMarkUploaded } from './library.rules';
+import { fileRefusal, type FileRefusal } from './library.schemas';
 import type { BookCall, UploadCall } from './library.types';
+
+const REFUSED = z
+  .record(fileRefusal, z.object({ status: z.int(), code: z.string() }))
+  .readonly()
+  .decode({
+    missing: { status: 400, code: 'book_not_uploaded' },
+    tooLarge: { status: 413, code: 'book_too_large' },
+    notPdf: { status: 400, code: 'book_not_pdf' },
+  });
 
 /**
  * docs/74 «PDF to pages»: a new book row with a signed PUT for <id>/<version>/source.pdf, then
@@ -56,10 +68,18 @@ export class BookUploadService {
 
   /** The stored bytes checked, then into the render queue once; the job is kicked. */
   private async queue(book: BookRow): Promise<BookRow> {
-    await this.files.verify(book.source_path ?? failNoFile());
+    const refusal = await this.files.refusal(book.source_path);
+    if (refusal) return this.refuse(book, refusal);
     const queued = await this.repo.queueUploaded(book.id, new Date());
     if (queued) void this.job.kick();
     return queued ?? book;
+  }
+
+  /** A refused file ends its book failed (never a «processing» row with no file), then the 4xx. */
+  private async refuse(book: BookRow, refusal: FileRefusal): Promise<never> {
+    const reason = ar.bookApi.failure[refusal];
+    await this.repo.failWaiting(book.id, { reason, now: new Date() });
+    throw httpError(REFUSED[refusal].status, REFUSED[refusal].code);
   }
 
   private async ownTeacher(user: AuthUser): Promise<string> {
@@ -69,9 +89,6 @@ export class BookUploadService {
 
 const fail404 = (): never => {
   throw notFound('book_not_found');
-};
-const failNoFile = (): never => {
-  throw badRequest('book_not_uploaded');
 };
 const fail403NoTeacher = (): never => {
   throw forbidden('not_a_teacher');

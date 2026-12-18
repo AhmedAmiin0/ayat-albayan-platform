@@ -23,9 +23,18 @@ const fail = (reason: Reason): never => {
   throw new BookFailed(reason);
 };
 
-/** poppler could not read the file or a page: the file, not the sandbox. */
-const asBroken = (e: unknown): never => {
-  throw e instanceof PdfToolError && e.reason === 'failed' ? new BookFailed('locked') : e;
+/**
+ * The sandbox took the call but did not finish it: a page poppler refused, a poppler or sandbox
+ * killed for memory, a reset socket, a timeout. Not proof the file is locked (pdfinfo's 0 pages
+ * is), and not retried by itself either: a file that kills the sandbox would do it every minute.
+ */
+const asUnreadable = (e: unknown): never => {
+  throw e instanceof PdfToolError && e.reason === 'failed' ? new BookFailed('unreadable') : e;
+};
+
+/** A worker shutting down (a deploy) stops between pages; the job releases the claim. */
+const stillRunning = (stopping: () => boolean): void => {
+  if (stopping()) throw new Error('stopping: the book stays queued for the next worker');
 };
 
 const sha256 = (bytes: Uint8Array): string => createHash('sha256').update(bytes).digest('hex');
@@ -51,14 +60,15 @@ export class BookRenderer {
     }
   }
 
-  private async pages({ claim, maxPages }: RenderInput): Promise<RenderOutcome> {
+  private async pages({ claim, maxPages, stopping }: RenderInput): Promise<RenderOutcome> {
     const pdf = await this.source(claim);
-    const count = await this.sandbox.info(pdf).catch(asBroken);
+    const count = await this.sandbox.info(pdf).catch(asUnreadable);
     if (count === 0) fail('locked');
     if (count > maxPages) fail('tooManyPages');
     const root = bookRoot(claim.id, claim.version);
     const sizes: BookPageSize[] = [];
     for (let page = 1; page <= count; page += 1) {
+      stillRunning(stopping);
       sizes.push(await this.page({ pdf, root, page }));
     }
     const manifest = bookManifestSchema.parse({ v: 1, version: claim.version, pages: sizes });
@@ -80,7 +90,7 @@ export class BookRenderer {
     root: string;
     page: number;
   }): Promise<BookPageSize> {
-    const img = await this.sandbox.page(input.pdf, input.page).catch(asBroken);
+    const img = await this.sandbox.page(input.pdf, input.page).catch(asUnreadable);
     const files = bookFiles(input.root);
     const jpeg = 'image/jpeg';
     await this.put({ path: files.page(input.page), body: img.jpg, contentType: jpeg });

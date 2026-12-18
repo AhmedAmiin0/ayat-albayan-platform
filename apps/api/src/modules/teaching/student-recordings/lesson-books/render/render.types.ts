@@ -9,6 +9,8 @@ export interface RenderInput {
   claim: RenderClaim;
   /** books_max_pages at the time of the render. */
   maxPages: number;
+  /** The job's ticker is stopping (a deploy): no next page. */
+  stopping: () => boolean;
 }
 
 /** How a render ends; a sandbox that did not answer throws instead (the job retries later). */

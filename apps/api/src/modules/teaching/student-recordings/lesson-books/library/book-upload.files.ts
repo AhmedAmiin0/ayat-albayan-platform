@@ -1,10 +1,11 @@
 import type { SignedUpload } from '@ab/shared';
 import { Inject, Injectable } from '@nestjs/common';
-import { badRequest, httpError } from '@/common/http/errors';
+import { httpError } from '@/common/http/errors';
 import { BUCKETS } from '@/common/storage/storage.paths';
 import { StorageService } from '@/common/storage/storage.service';
 import { BooksSettings } from '@/modules/teaching/student-recordings/lesson-books/store';
 import { exceedsMb, isPdfHead, PDF_MAGIC_BYTES } from './library.rules';
+import type { FileRefusal } from './library.schemas';
 
 const BUCKET = BUCKETS.lessonBooks;
 const tooLarge = () => httpError(413, 'book_too_large');
@@ -24,18 +25,23 @@ export class BookUploadFiles {
     return this.storage.signedUpload({ bucket: BUCKET, path: input.key, file });
   }
 
-  /** 400 book_not_uploaded, 413 book_too_large, 400 book_not_pdf: the stored bytes decide. */
-  async verify(path: string): Promise<void> {
+  /** Why the stored file may not render (the stored bytes decide), or null when it may. */
+  async refusal(path: string | null): Promise<FileRefusal | null> {
+    if (path === null) return 'missing';
     const ref = { bucket: BUCKET, path };
     const head = this.storage.head(ref, PDF_MAGIC_BYTES);
     const [info, bytes] = await Promise.all([this.storage.info(ref), head]);
-    if (!info || !bytes) throw badRequest('book_not_uploaded');
-    await this.assertSize(info.size);
-    if (!isPdfHead(bytes)) throw badRequest('book_not_pdf');
+    if (!info || !bytes) return 'missing';
+    if (await this.oversize(info.size)) return 'tooLarge';
+    return isPdfHead(bytes) ? null : 'notPdf';
   }
 
   private async assertSize(size: number): Promise<void> {
+    if (await this.oversize(size)) throw tooLarge();
+  }
+
+  private async oversize(size: number): Promise<boolean> {
     const { books_max_mb: maxMb } = await this.settings.read();
-    if (exceedsMb(size, maxMb)) throw tooLarge();
+    return exceedsMb(size, maxMb);
   }
 }

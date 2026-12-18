@@ -60,6 +60,14 @@ export class BooksRepo {
     return maybe(await only.select(COLUMNS).maybeSingle());
   }
 
+  /** «uploaded» refused the stored file: failed with its reason, unless already queued or done. */
+  async failWaiting(id: string, end: { reason: string; now: Date }): Promise<void> {
+    const failed = { status: 'failed', failure_reason: end.reason };
+    const update = { ...failed, updated_at: end.now.toISOString() };
+    const q = this.db.from('lesson_books').update(update).eq('id', id).eq('status', 'processing');
+    done(await q.is('render_queued_at', null));
+  }
+
   /** «retry»: a failed book back to processing, queued again; null unless it was failed. */
   async requeueFailed(id: string, now: Date): Promise<BookRow | null> {
     const at = now.toISOString();

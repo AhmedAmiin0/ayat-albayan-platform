@@ -68,6 +68,14 @@ export class RenderRepo {
     done(await q.eq('version', book.version).eq('status', 'processing'));
   }
 
+  /** Rows still waiting for their file since before `before` end failed: it cannot come now. */
+  async failAbandoned(input: { before: Date; reason: string; now: Date }): Promise<void> {
+    const failed = { status: 'failed', failure_reason: input.reason };
+    const update = { ...failed, updated_at: input.now.toISOString() };
+    const q = this.db.from('lesson_books').update(update).eq('status', 'processing');
+    done(await q.is('render_queued_at', null).lt('created_at', input.before.toISOString()));
+  }
+
   /** The sandbox did not answer: queued again for the next run. */
   async release(id: string): Promise<void> {
     const q = this.db.from('lesson_books').update({ render_claimed_at: null }).eq('id', id);

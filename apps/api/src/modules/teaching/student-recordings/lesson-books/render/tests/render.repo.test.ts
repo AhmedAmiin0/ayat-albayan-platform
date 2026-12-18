@@ -68,6 +68,21 @@ describe('RenderRepo: the queue is the lesson_books row', () => {
     });
   });
 
+  it('fails only rows still waiting for their file since before the cut-off', async () => {
+    const { db, argsOf, calls } = fakeDb({ lesson_books: [{ data: null }] });
+    const input = { before: STALE, reason: 'لم يصل الملف', now: NOW };
+    await new RenderRepo(db).failAbandoned(input);
+    expect(argsOf('lesson_books', 'update')).toEqual([
+      { status: 'failed', failure_reason: 'لم يصل الملف', updated_at: NOW.toISOString() },
+    ]);
+    const filters = calls.filter((c) => ['eq', 'is', 'lt'].includes(c.method));
+    expect(filters.map((c) => [c.method, ...c.args])).toEqual([
+      ['eq', 'status', 'processing'],
+      ['is', 'render_queued_at', null],
+      ['lt', 'created_at', STALE.toISOString()],
+    ]);
+  });
+
   it('a release leaves it queued for the next run', async () => {
     const { db, argsOf } = fakeDb({ lesson_books: [{ data: null }] });
     await new RenderRepo(db).release(BOOK);
