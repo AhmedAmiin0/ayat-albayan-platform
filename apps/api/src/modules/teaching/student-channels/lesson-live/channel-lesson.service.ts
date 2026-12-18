@@ -22,7 +22,11 @@ interface Asked {
   studentId: string;
 }
 
-type Viewer = { q: StudentLessons; mine: InsideTest; back: BackTest };
+interface Viewer {
+  q: StudentLessons;
+  mine: InsideTest;
+  back: BackTest;
+}
 type MayRejoin = typeof teacherMayRejoin;
 
 /**

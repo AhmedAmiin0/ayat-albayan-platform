@@ -1,4 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
+import { HttpException } from '@nestjs/common';
+import { z } from 'zod';
 import { normaliseTemplateParam } from '@ab/shared';
 import { toTemplateView } from '@/modules/messaging/whatsapp/templates/catalog/template.mapper';
 import { templateRow } from '@/modules/messaging/whatsapp/whatsapp.fakes';
@@ -21,6 +23,10 @@ const ACADEMY = toTemplateView(
     status: 'approved',
   }),
 );
+
+const codeOf = z.object({ code: z.string() });
+const refusalOf = (e: unknown): [number, string] | null =>
+  e instanceof HttpException ? [e.getStatus(), codeOf.parse(e.getResponse()).code] : null;
 
 const refusal = (params: Record<string, string>): [number, string] | null => {
   try {
@@ -67,13 +73,7 @@ const sendRefusal = async (
   platform: boolean,
 ) => {
   const modes = { lessonOnPlatform: vi.fn(async () => platform) };
-  const out = await assertSendable(template, input, modes).then(
-    () => null,
-    (e: { getStatus(): number; getResponse(): { code: string } }) => [
-      e.getStatus(),
-      e.getResponse().code,
-    ],
-  );
+  const out = await assertSendable(template, input, modes).then(() => null, refusalOf);
   return { out, reads: modes.lessonOnPlatform.mock.calls };
 };
 

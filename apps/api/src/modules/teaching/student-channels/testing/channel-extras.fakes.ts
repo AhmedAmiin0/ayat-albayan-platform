@@ -1,6 +1,7 @@
 // The chat upgrade's fakes (test-only): read marks, bell rows and storage for channel files.
 import { vi } from 'vitest';
 import { StorageService } from '@/common/storage/storage.service';
+import { ClassroomSettings } from '@/modules/teaching/classroom';
 import { ChannelLessonRepo } from '@/modules/teaching/student-channels/lesson-live';
 import type {
   RoomLessonRow,
@@ -40,7 +41,16 @@ export function channelExtras() {
     liveOfStudent: vi.fn(async (): Promise<RoomLessonRow[]> => []),
     liveOfTeacher: vi.fn(async (): Promise<RoomLessonRow[]> => []),
   };
-  return { reads, bell, storage, lessons };
+  // The banner judges the way back after the end in this window; the real one reads the DB.
+  const classroom = {
+    read: vi.fn(async () => ({
+      join_opens_before_min: 10,
+      join_closes_after_min: 120,
+      default_meeting_title: '',
+      meeting_link_auto: false,
+    })),
+  };
+  return { reads, bell, storage, lessons, classroom };
 }
 
 /** The extras in place of their providers (Test.overrideProvider pairs). */
@@ -49,4 +59,5 @@ export const extraOverrides = (x: ReturnType<typeof channelExtras>): [unknown, u
   [ChannelBellRepo, x.bell],
   [StorageService, x.storage],
   [ChannelLessonRepo, x.lessons],
+  [ClassroomSettings, x.classroom],
 ];

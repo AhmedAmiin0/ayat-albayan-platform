@@ -37,7 +37,9 @@ interface WindowCtx {
 /** Teacher-student contact only inside the lesson; other staff keep the classroom window. */
 const lessonBound = (role: JoinRole): boolean => role === 'teacher';
 
-type TokenLife = { ttlSeconds?: number };
+interface TokenLife {
+  ttlSeconds?: number;
+}
 
 @Injectable()
 export class RoomJoinService {
