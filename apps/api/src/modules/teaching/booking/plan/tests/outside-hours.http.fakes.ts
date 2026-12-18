@@ -15,6 +15,7 @@ import { SettingsService } from '@/common/settings/settings.service';
 import { SalesRepo } from '@/modules/sales/sales/shared';
 import { BookingService } from '@/modules/teaching/booking/core/booking.service';
 import { SlotsService } from '@/modules/teaching/booking/plan/slots.service';
+import { WeeklySlotsService } from '@/modules/teaching/booking/plan/weekly';
 
 export const TEACHER = 'a0000000-0000-4000-8000-000000000001';
 export const S1 = 'c0000000-0000-4000-8000-000000000001';
@@ -68,6 +69,7 @@ interface Call {
 /** The app, its fakes, a `call` and `reset` for beforeEach. */
 export async function outsideApp() {
   const outside = { slots: vi.fn(), outside: vi.fn() };
+  const weekly = { weekly: vi.fn() };
   const booking = { book: vi.fn(), check: vi.fn() };
   const sales = { ownership: vi.fn() };
   const mod = await Test.createTestingModule({ imports: [bookingRoot()] })
@@ -83,6 +85,8 @@ export async function outsideApp() {
     .useValue(booking)
     .overrideProvider(SlotsService)
     .useValue(outside)
+    .overrideProvider(WeeklySlotsService)
+    .useValue(weekly)
     .compile();
   const app = mod.createNestApplication<NestFastifyApplication>(new FastifyAdapter());
   await app.init();
@@ -105,5 +109,5 @@ export async function outsideApp() {
     outside.outside.mockResolvedValue(LIST);
     booking.book.mockResolvedValue(BOOKED);
   };
-  return { app, call, reset, outside, booking };
+  return { app, call, reset, outside, booking, weekly };
 }

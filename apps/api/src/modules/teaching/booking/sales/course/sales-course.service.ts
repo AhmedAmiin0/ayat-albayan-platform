@@ -11,6 +11,7 @@ import { wallParts } from '@ab/schedule';
 import { addLocalDays } from '@ab/time';
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { can } from '@/common/auth/permissions';
+import { StartBack } from '@/modules/finance/subscriptions';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { plannedCourseEnd } from '@/modules/teaching/booking/core/booking.course-end';
 import { courseFacts } from '@/modules/teaching/booking/core/course-read';
@@ -39,15 +40,16 @@ export class SalesCourse {
     private readonly queries: SalesCourseRepo,
     private readonly scope: SalesBookingScope,
     private readonly drafts: CourseDraftRepo,
+    private readonly start: StartBack,
   ) {}
 
   /**
-   * The booking options of an allowed course: { invoiceWaived, endsOn, course }. Throws
-   * courseProblem's code (409 subscription_required / custom_count_admin / course_exists, 400
-   * course_mismatch / starts_before_subscription / days_count_mismatch / no_occurrences) or 400
-   * date_in_past (the earliest pick already passed). `req` is a one-student course
-   * (assertBookingScope); `only` books that package (a draft on its payment) instead of the one the
-   * wizard would pick.
+   * The booking options of an allowed course: { invoiceWaived, endsOn, course, startsBack? }.
+   * Throws courseProblem's code (409 subscription_required / custom_count_admin / course_exists,
+   * 400 course_mismatch / days_count_mismatch / no_occurrences), 400 starts_before_subscription
+   * (StartBack.back) or 400 date_in_past (the earliest pick already passed). `req` is a
+   * one-student course (assertBookingScope); `only` books that package (a draft on its payment)
+   * instead of the one the wizard would pick.
    */
   async options(req: BookingRequest, only?: string): Promise<PrepareOptions> {
     const studentId = 'studentIds' in req ? (req.studentIds[0] ?? '') : '';
@@ -66,7 +68,8 @@ export class SalesCourse {
     // The audit names the course a renewal follows, whichever days were picked.
     const { previous } = courseFacts({ rows, now, subscriptionId: sub.id, booked });
     const course = { package: sub.package, subscriptionId: sub.id, follows: previous?.subscriptionId ?? null };
-    return { invoiceWaived: true, endsOn, course };
+    const back = await this.start.back(sub, req.startsOn);
+    return { invoiceWaived: true, endsOn, course, ...back };
   }
 
   /**

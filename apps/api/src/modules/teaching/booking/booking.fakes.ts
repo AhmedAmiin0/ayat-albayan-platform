@@ -7,7 +7,8 @@ import { ConflictChecker } from '@/modules/teaching/scheduling/conflicts/conflic
 import type { RuleProjectionRepo } from '@/modules/teaching/scheduling/rules/rule-projection.repo';
 import type { AvailabilityRepo } from '@/modules/people/teachers/availability/availability.repo';
 import { BookingParties } from './core/booking.parties';
-import { BookingPlanner } from './plan/booking.planner';
+import type { BookingCourse } from './plan/booking-course';
+import { BookingPlanner, type PrepareOptions } from './plan/booking.planner';
 import type { BookingRepo } from './core/booking.repo';
 import type { BookingStudent } from './core/types';
 import { BookingSettings } from './booking.settings';
@@ -77,20 +78,27 @@ function fakeAvailability() {
 /** Occupying lessons (BusyQueries) and not-yet-generated rule occurrences (RuleProjectionQueries). */
 function fakeBusy() {
   return {
-    busy: { teacherLessons: vi.fn().mockResolvedValue([]), studentLessons: vi.fn().mockResolvedValue([]), courseLessonIds: vi.fn().mockResolvedValue([]) },
+    busy: { teacherLessons: vi.fn().mockResolvedValue([]), studentLessons: vi.fn().mockResolvedValue([]), courseLessons: vi.fn().mockResolvedValue({ ruleIds: [], lessonIds: [] }) },
     projection: { busy: vi.fn().mockResolvedValue({ teacher: [], students: [] }) },
   };
+}
+
+/** BookingCourse passing the caller's options through: no course read, no start moved. */
+export function passCourse(): BookingCourse {
+  const options = vi.fn(async (_req: unknown, given?: PrepareOptions) => given);
+  return { options, startBack: vi.fn() } as unknown as BookingCourse;
 }
 
 export function fakeContext() {
   const queries = fakeQueries();
   const availability = fakeAvailability();
-  const { busy } = fakeBusy();
+  const { busy, projection } = fakeBusy();
   const context = new ConflictContext(
     availability as unknown as AvailabilityRepo,
     busy as unknown as BusyRepo,
+    projection as unknown as RuleProjectionRepo,
   );
-  return { queries, availability, busy, context };
+  return { queries, availability, busy, projection, context };
 }
 
 /** A real BookingPlanner + ConflictChecker over the fakes; 5-week horizon as seeded, `over` on the settings. */

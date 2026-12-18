@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { bookingRequest, fakePlanner, IDS, NOW } from '@/modules/teaching/booking/booking.fakes';
+import { bookingRequest, fakePlanner, IDS, NOW, passCourse } from '@/modules/teaching/booking/booking.fakes';
 import type { BookingInvoices } from '@/modules/teaching/booking/invoice/booking.invoice';
 import type { InvoiceRow } from '@/modules/teaching/booking/core/booking.mapper';
 import type { BookingRepo } from '@/modules/teaching/booking/core/booking.repo';
@@ -31,7 +31,8 @@ function setup() {
   const { after, sender, trial } = fakeTeacherAlert();
   const invoices = { resolve: vi.fn().mockResolvedValue(INVOICE) };
   const writer = new BookingWriter(deps.queries as unknown as BookingRepo, invoices as unknown as BookingInvoices, after, noFamilies());
-  const service = new BookingService(deps.planner, writer, deps.queries as unknown as BookingRepo);
+  const repo = deps.queries as unknown as BookingRepo;
+  const service = new BookingService(deps.planner, writer, repo, passCourse());
   return { ...deps, service, sender, invoices, trial };
 }
 type Queries = ReturnType<typeof setup>['queries'];

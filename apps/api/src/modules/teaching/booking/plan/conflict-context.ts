@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { ConflictInput } from '@ab/schedule';
 import { BusyRepo } from '@/modules/teaching/scheduling/conflicts/busy.repo';
 import { AvailabilityRepo } from '@/modules/people/teachers/availability/availability.repo';
+import { RuleProjectionRepo } from '@/modules/teaching/scheduling';
 import type { UtcRange as Range } from '@ab/time';
 
 type ContextQuery = Range & {
@@ -14,34 +15,50 @@ type ContextQuery = Range & {
 };
 type ConflictContextRows = Omit<ConflictInput, 'proposed'>;
 
+const NO_COURSE = { ruleIds: [], lessonIds: [] };
+
 /**
  * Loads what findConflicts checks against (R-SCH-04, issue B3): the teacher's bookable grid and
- * time-off, and the occupying lessons of the teacher and of the students overlapping `range`
- * (read page by page, never cut at PostgREST's max_rows). Used by the slot grid.
+ * time-off, the occupying lessons of the teacher and of the students overlapping `range` (read page
+ * by page, never cut at PostgREST's max_rows) and the occurrences active rules will still generate
+ * past the horizon (rule-projection), as the booking check does. Used by the slot grids.
  */
 @Injectable()
 export class ConflictContext {
   constructor(
     private readonly availability: AvailabilityRepo,
     private readonly busy: BusyRepo,
+    private readonly projection: RuleProjectionRepo,
   ) {}
 
   async load(q: ContextQuery): Promise<ConflictContextRows> {
     const range = { from: q.from, to: q.to };
-    const [availability, timeOff, teacherLessons, studentLessons, course] = await Promise.all([
+    const [availability, timeOff, teacherLessons, studentLessons, moving] = await Promise.all([
       this.availability.bookableSlots(q.teacherId),
       this.availability.listTimeOff(q.teacherId, range),
       this.availability.listBusyLessons(q.teacherId, range),
       this.busy.studentLessons(q.studentIds, range),
-      q.excludeCourse ? this.busy.courseLessonIds({ subscriptionId: q.excludeCourse, studentIds: q.studentIds, span: range }) : [],
+      this.moving(q),
     ]);
-    const skip = new Set([...course, ...(q.excludeLessonId ? [q.excludeLessonId] : [])]);
-    const others = <T extends { id: string }>(lessons: T[]): T[] => lessons.filter((l) => !skip.has(l.id));
+    const skip = new Set([...moving.course.lessonIds, q.excludeLessonId]);
+    const others = <T extends { id: string }>(rows: T[]) => rows.filter((l) => !skip.has(l.id));
     return {
       availability,
       timeOff: timeOff.map((t) => ({ start: new Date(t.starts_at), end: new Date(t.ends_at) })),
-      teacherLessons: others(teacherLessons),
-      studentLessons: others(studentLessons),
+      teacherLessons: [...others(teacherLessons), ...moving.projected.teacher],
+      studentLessons: [...others(studentLessons), ...moving.projected.students],
     };
+  }
+
+  /** The course that moves, then the projection without its rules. */
+  private async moving(q: ContextQuery) {
+    const span = { from: q.from, to: q.to };
+    const { teacherId, studentIds } = q;
+    const course = q.excludeCourse
+      ? await this.busy.courseLessons({ subscriptionId: q.excludeCourse, studentIds, span })
+      : NO_COURSE;
+    const excludeRuleIds = course.ruleIds;
+    const projected = await this.projection.busy({ teacherId, studentIds, span, excludeRuleIds });
+    return { course, projected };
   }
 }

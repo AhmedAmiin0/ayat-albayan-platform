@@ -28,12 +28,30 @@ describe('SlotsService — excludeCourse', () => {
       { id: 'e9999999-9999-4999-8999-999999999995', student_id: IDS.s1, ...at(14) },
       { id: 'e9999999-9999-4999-8999-999999999994', student_id: IDS.s1, ...at(16) },
     ]);
-    deps.busy.courseLessonIds.mockResolvedValue(['e9999999-9999-4999-8999-999999999995']);
+    const moved = { ruleIds: ['r1'], lessonIds: ['e9999999-9999-4999-8999-999999999995'] };
+    deps.busy.courseLessons.mockResolvedValue(moved);
     const blocked = async (over: Partial<SlotsQuery>) =>
       (await service.slots(query(over))).slots.filter((s) => s.conflicts.length > 0).map((s) => s.starts_at.slice(11, 16));
     expect(await blocked({})).toEqual(['14:00', '16:00']);
-    expect(deps.busy.courseLessonIds).not.toHaveBeenCalled();
+    expect(deps.busy.courseLessons).not.toHaveBeenCalled();
+    const projected = (excludeRuleIds: string[]) => expect.objectContaining({ excludeRuleIds });
+    expect(deps.projection.busy).toHaveBeenLastCalledWith(projected([]));
     expect(await blocked({ excludeCourse: SUB })).toEqual(['16:00']);
-    expect(deps.busy.courseLessonIds).toHaveBeenCalledWith(expect.objectContaining({ subscriptionId: SUB, studentIds: [IDS.s1] }));
+    expect(deps.busy.courseLessons).toHaveBeenCalledWith(expect.objectContaining({ subscriptionId: SUB, studentIds: [IDS.s1] }));
+    expect(deps.projection.busy).toHaveBeenLastCalledWith(projected(['r1']));
+  });
+
+  it('a rule occurrence not generated yet (past the horizon) is busy, as at booking', async () => {
+    const deps = fakeContext();
+    const settings = readerOf(BookingSettings, { teachers_always_available: false });
+    const queries = deps.queries as unknown as BookingRepo;
+    const service = new SlotsService(queries, deps.context, settings);
+    const at = { starts_at: new Date('2026-10-04T15:00:00Z'), ends_at: new Date('2026-10-04T15:45:00Z') };
+    deps.projection.busy.mockResolvedValue({ teacher: [{ id: 'p1', ...at }], students: [] });
+    const slots = (await service.slots(query())).slots.filter((s) => s.conflicts.length > 0);
+    expect(slots.map((s) => [s.starts_at.slice(11, 16), s.conflicts.map((c) => c.kind)])).toEqual([['15:00', ['teacher_busy']]]);
+    const span = { from: new Date('2026-10-04T00:00:00Z'), to: new Date('2026-10-05T00:00:00Z') };
+    const who = { teacherId: IDS.teacher, studentIds: [IDS.s1] };
+    expect(deps.projection.busy).toHaveBeenCalledWith({ ...who, span, excludeRuleIds: [] });
   });
 });

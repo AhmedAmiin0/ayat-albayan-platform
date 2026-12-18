@@ -9,9 +9,16 @@ import { unmaterialised } from './course-change.projection';
 import { CourseChangeRepo, type ChangeRule, type CourseSub } from './course-change.repo';
 import { courseOverlaps } from '@/modules/teaching/booking/sales/course/sales-course.rules';
 import { httpError } from '@/common/http/errors';
+import { StartBack } from '@/modules/finance/subscriptions';
 
 export interface Loaded { sub: CourseSub; active: ChangeRule[]; all: ChangeRule[] }
-export type Planned = Loaded & { plan: ChangePlan; counted: number; moved: MovedLesson[] };
+export type Planned = Loaded & {
+  plan: ChangePlan;
+  counted: number;
+  moved: MovedLesson[];
+  /** The day the subscription's start moves back to before the write (StartBack, docs/75). */
+  startsBack?: string;
+};
 
 /**
  * A rule without subscription_id (course_rules_of, migration 991) spans packages: only its lessons
@@ -46,12 +53,14 @@ export class CourseChangePlanner {
     private readonly lessons: CourseLessonRepo,
     private readonly queries: CourseChangeRepo,
     readonly settings: BookingSettings,
+    private readonly start: StartBack,
   ) {}
 
   /**
-   * 400 starts_at_mismatch / date_in_past / starts_before_subscription / no_change /
-   * days_count_mismatch / no_occurrences, 403 override_not_allowed, 409 custom_count_admin /
-   * course_finished / course_exists (the new days overlap another weekly course of the student).
+   * 400 starts_at_mismatch / date_in_past / starts_before_subscription (StartBack.back) /
+   * no_change / days_count_mismatch / no_occurrences, 403 override_not_allowed, 409
+   * custom_count_admin / course_finished / course_exists (the new days overlap another weekly
+   * course of the student).
    */
   async planned(
     req: CourseChangeRequest & { teacherId?: string },
@@ -68,7 +77,8 @@ export class CourseChangePlanner {
     assertChange(req, { ...facts, before: [] }, now);
     const teacherChanged = req.teacherId !== undefined && req.teacherId !== active[0]?.teacher_id;
     const teacherId = bookedTeacher(req, active);
-    assertStart(req, { subStartsOn: sub.starts_on, rules: all, teacherChanged, teacherId });
+    assertStart(req, { rules: all, teacherChanged, teacherId });
+    const back = await this.start.back(sub, req.startsOn);
     const cutoff = new Date(Math.max(startOfLocalDay(req.startsOn, tz).getTime(), now.getTime()));
     const moved = await this.lessons.openFrom(all.map((r) => r.id), cutoff);
     const before = await this.used({ loaded, moved, req, now });
@@ -78,7 +88,13 @@ export class CourseChangePlanner {
     if (courseOverlaps(others, { from: req.startsOn, to: plan.endsOn })) {
       throw httpError(HttpStatus.CONFLICT, 'course_exists');
     }
-    return { ...loaded, plan, counted: facts.lessonsTotal - plan.remaining, moved };
+    return { ...loaded, plan, counted: facts.lessonsTotal - plan.remaining, moved, ...back };
+  }
+
+  /** Before the write: the subscription's start moves back to the change's first day. */
+  async moveStart(planned: Planned, actorId: string): Promise<void> {
+    const to = planned.startsBack;
+    if (to !== undefined) await this.start.move({ id: planned.sub.id, to, actorId });
   }
 
   /**

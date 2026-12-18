@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AuthUser } from '@/common/auth/verify-token';
-import { bookingRequest, fakePlanner, IDS, leadRequest, NOW } from '@/modules/teaching/booking/booking.fakes';
+import { bookingRequest, fakePlanner, IDS, leadRequest, NOW, passCourse } from '@/modules/teaching/booking/booking.fakes';
 import type { BookingInvoices } from '@/modules/teaching/booking/invoice/booking.invoice';
 import type { BookingRepo } from '@/modules/teaching/booking/core/booking.repo';
 import { BookingService } from '@/modules/teaching/booking/core/booking.service';
@@ -21,7 +21,8 @@ function setup() {
   const invoices = { resolve: vi.fn().mockResolvedValue(null) } as unknown as BookingInvoices;
   const queries = deps.queries as unknown as BookingRepo;
   const writer = new BookingWriter(queries, invoices, fake.after, noFamilies());
-  const booking = new BookingService(deps.planner, writer, deps.queries as unknown as BookingRepo);
+  const repo = deps.queries as unknown as BookingRepo;
+  const booking = new BookingService(deps.planner, writer, repo, passCourse());
   return { ...fake, booking, bookingQueries: deps.queries };
 }
 

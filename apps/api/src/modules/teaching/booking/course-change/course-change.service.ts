@@ -69,6 +69,7 @@ export class CourseChange {
       counted: planned.counted,
     });
     const told = toldOf({ planned, payload, actorId: actor.user.id, teacherId: req.teacherId });
+    await this.deps.planner.moveStart(planned, actor.user.id);
     return this.deps.writer.apply({ payload, subscriptionId: sub.id, told });
   }
 

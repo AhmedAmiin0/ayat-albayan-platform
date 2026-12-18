@@ -54,12 +54,12 @@ describe('assertStart with a new teacher', () => {
   const same = { ...BODY, dayTimes: [] as DayTime[] };
 
   it('the same days are no_change for a time change only', () => {
-    expect(() => assertStart(same, { subStartsOn: '2026-10-01', rules })).toThrow('no_change');
+    expect(() => assertStart(same, { rules })).toThrow('no_change');
   });
 
   it('the same days are a change when the teacher changes', () => {
     expect(() =>
-      assertStart(same, { subStartsOn: '2026-10-01', rules, teacherChanged: true }),
+      assertStart(same, { rules, teacherChanged: true }),
     ).not.toThrow();
   });
 });

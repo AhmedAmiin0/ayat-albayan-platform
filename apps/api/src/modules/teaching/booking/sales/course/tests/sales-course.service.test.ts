@@ -1,12 +1,13 @@
 import { bookingRequestSchema, type CourseSubscription } from '@ab/shared';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AuthUser } from '@/common/auth/verify-token';
-import { errorCode } from '@/common/http/errors';
+import { badRequest, errorCode } from '@/common/http/errors';
 import type { SalesBookingScope } from '@/modules/teaching/booking/sales/booking/sales-booking.ownership';
 import type { SalesCourseRepo } from '@/modules/teaching/booking/sales/course/sales-course.repo';
 import type { CourseRule } from '@/modules/teaching/booking/sales/course/sales-course.rules';
 import type { CourseDraftRepo } from '@/modules/teaching/booking/sales/course-draft/course-draft.repo';
 import { SalesCourse } from '@/modules/teaching/booking/sales/course/sales-course.service';
+import type { StartBack } from '@/modules/finance/subscriptions';
 
 /** No payment link held and no draft. */
 const noDrafts = { held: async () => false, get: async () => null };
@@ -39,8 +40,9 @@ function setup(sub: CourseSubscription | null = SUB, rules: CourseRule[] = []) {
     requested: vi.fn().mockResolvedValue(false),
   };
   const scope = { of: vi.fn().mockResolvedValue({ leadIds: [], guardianIds: [], studentIds: [S1], phones: [] }) };
-  const course = new SalesCourse(queries as unknown as SalesCourseRepo, scope as unknown as SalesBookingScope, noDrafts as unknown as CourseDraftRepo);
-  return { queries, scope, course };
+  const start = { back: vi.fn().mockResolvedValue({}) };
+  const course = new SalesCourse(queries as unknown as SalesCourseRepo, scope as unknown as SalesBookingScope, noDrafts as unknown as CourseDraftRepo, start as unknown as StartBack);
+  return { queries, scope, course, start };
 }
 
 describe('SalesCourse.options — the course guard (R-ASST-01, R-ASST-04)', () => {
@@ -77,6 +79,24 @@ describe('SalesCourse.options — the course guard (R-ASST-01, R-ASST-04)', () =
     expect(await rejected(SUB, [], { byday: [0, 2, 4] })).toBe('days_count_mismatch');
     expect(await rejected(SUB, [{ starts_on: '2026-09-01', ends_on: null, package: '8' }])).toBe('course_exists');
     expect(await rejected(SUB, [], { startsAt: '2026-10-18T07:00:00.000Z' })).toBe('date_in_past');
+  });
+
+  it('a first lesson before the subscription’s start: the day its start moves back to (docs/75)', async () => {
+    const { course, start } = setup({ ...SUB, starts_on: '2026-10-25' });
+    start.back.mockResolvedValue({ startsBack: '2026-10-18' });
+    const options = await course.options(bookingRequestSchema.parse(BODY));
+    expect(options).toMatchObject({ endsOn: '2026-11-10', startsBack: '2026-10-18' });
+    const sub = expect.objectContaining({ starts_on: '2026-10-25' });
+    expect(start.back).toHaveBeenCalledWith(sub, '2026-10-18');
+  });
+
+  it('a lesson of it counted: StartBack’s 400 starts_before_subscription; on or after: none', async () => {
+    const counted = setup({ ...SUB, starts_on: '2026-10-25' });
+    counted.start.back.mockRejectedValue(badRequest('starts_before_subscription'));
+    const refused = counted.course.options(bookingRequestSchema.parse(BODY));
+    expect(errorCode(await refused.catch((x: unknown) => x))).toBe('starts_before_subscription');
+    const options = await setup().course.options(bookingRequestSchema.parse(BODY));
+    expect(options).not.toHaveProperty('startsBack');
   });
 
   it('the end counts from now: Sunday’s lesson already passed → the 8th lesson is Sun 15 Nov (m5)', async () => {
