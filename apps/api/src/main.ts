@@ -10,6 +10,7 @@ import { apiErrorReporter } from './common/infra/http/error-report';
 import { registerRequestId, ReportingLogger, requestIdOptions } from './common/telemetry/request-id';
 import { loadEnv } from './config/env/env';
 import { appRole, servesPublicHttp, trustProxyHops } from './config/role/app-role';
+import { enableDrain } from './config/role/drain';
 import { registerRoleHttp } from './modules/platform/process-role';
 import { registerLivekitWebhookParser } from './modules/teaching/classroom/livekit/livekit-webhook.controller';
 import { setupOpenApi } from './openapi';
@@ -39,8 +40,8 @@ async function bootstrap(): Promise<void> {
   registerClientUsage(app, app.get(ClientUsageService));
   app.enableCors(corsOptions(env.WEB_ORIGIN));
   if (servesPublicHttp(role)) setupOpenApi(app);
-  // SIGTERM (a rolling deploy): stop taking connections, finish the requests in flight, stop the jobs' timers.
-  app.enableShutdownHooks();
+  // SIGTERM: leave the load balancer, then close (docs/09 «Draining a copy»).
+  enableDrain(app, role);
   await app.listen(env.PORT, '0.0.0.0');
 }
 
