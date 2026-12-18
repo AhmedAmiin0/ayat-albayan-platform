@@ -1,6 +1,5 @@
-import type { JoinRole } from '@ab/schedule';
 import type { MushafMessage } from '@ab/shared/mushaf';
-import type { MushafSender } from '../model';
+import { publishesData, type MushafSender } from '../model';
 import { MUSHAF_CODEC } from './mushaf-codec';
 import { channelOver } from './mushaf-room-over';
 import type {
@@ -24,9 +23,7 @@ interface Member {
 
 const SYNC_PREFIX = '{"t":"sync"';
 
-/** A guardian's token may not publish data (docs/73), so LiveKit never carries their packets. */
-const SILENT: ReadonlySet<JoinRole | null> = new Set<JoinRole | null>(['guardian']);
-const mayPublish = (who: MushafSender): boolean => !SILENT.has(who.role);
+const mayPublish = (who: MushafSender): boolean => publishesData(who.role);
 
 const reaches = (member: Member, packet: { from: MushafSender; to?: string[] | undefined }) =>
   member.who.identity !== packet.from.identity &&

@@ -1,6 +1,6 @@
 import { BOOK_NOTE_MAX, type BookMessage } from '@ab/shared';
 import { createStore, type StoreApi } from 'zustand/vanilla';
-import { isLeader, without } from '../../mushaf';
+import { isLeader, publishesData, without } from '../../mushaf';
 import {
   dropPointer,
   initialBookState,
@@ -29,7 +29,9 @@ function wire(me: BookSender, sinks: Set<BookSink>): Core {
   const state = createStore<BookState>(initialBookState);
   // Own actions pass the same permission check as a receiver's: what every receiver would drop
   // is neither applied nor sent.
+  // A guardian's token sends nothing (docs/73), so its own band would show only on its screen.
   const act = (msg: BookMessage) => {
+    if (!publishesData(me.role)) return false;
     const before = state.getState();
     const after = reduceBook(before, { msg, from: me });
     if (after === before && !clearsForAll(me, msg)) return false;

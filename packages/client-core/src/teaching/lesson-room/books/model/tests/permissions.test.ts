@@ -35,13 +35,22 @@ describe('book permissions', () => {
     expect(reduceBook(allowed, { msg, from: STUDENT })).not.toBe(allowed);
   });
 
-  it('never applies anything a guardian or an unknown sender sends', () => {
+  it.each([mark, point])('lets a guardian login send %j only while allowed (docs/78)', (msg) => {
+    const refused = aBookState().opened(1).build();
+    expect(reduceBook(refused, { msg, from: GUARDIAN })).toBe(refused);
+    const allowed = aBookState().opened(1).studentsAllowed().build();
+    expect(reduceBook(allowed, { msg, from: GUARDIAN })).not.toBe(allowed);
+  });
+
+  it('never applies anything sales or an unknown sender sends, nor a leader message', () => {
     const state = aBookState().opened(1).studentsAllowed().build();
     const nobody = { identity: 'x', role: null };
-    [mark, point, ...LEADER_ONLY].forEach((msg) => {
-      expect(reduceBook(state, { msg, from: GUARDIAN })).toBe(state);
+    const sales = { identity: 'sales-1', role: 'sales' as const };
+    [mark, point].forEach((msg) => {
+      expect(reduceBook(state, { msg, from: sales })).toBe(state);
       expect(reduceBook(state, { msg, from: nobody })).toBe(state);
     });
+    LEADER_ONLY.forEach((msg) => expect(reduceBook(state, { msg, from: GUARDIAN })).toBe(state));
   });
 
   it('lets anyone ask for the page, which changes nothing', () => {
