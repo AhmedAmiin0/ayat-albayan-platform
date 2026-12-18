@@ -7,8 +7,7 @@ import { LinkPreview } from './LinkPreview';
 import type { VideoLinkDialogProps } from './VideoLinkDialog.types';
 import { useVideoLinkDialog } from './use-video-link-dialog';
 
-
-/** The paste box: a link, a preview of what it plays, and «Play for everyone» once it is supported. */
+/** The paste box: a link, a preview of what it plays, and «Play for everyone» once supported. */
 export function VideoLinkDialog(props: VideoLinkDialogProps) {
   const d = useVideoLinkDialog(props);
   return (
@@ -28,7 +27,11 @@ export function VideoLinkDialog(props: VideoLinkDialogProps) {
       }
     >
       <form id={d.formId} onSubmit={d.submit} className="flex flex-col gap-3">
-        <Field label={t.classroom.video.linkLabel} hint={t.classroom.video.linkHint} error={d.error}>
+        <Field
+          label={t.classroom.video.linkLabel}
+          hint={t.classroom.video.linkHint}
+          error={d.error}
+        >
           {(control) => (
             <Input
               {...control}

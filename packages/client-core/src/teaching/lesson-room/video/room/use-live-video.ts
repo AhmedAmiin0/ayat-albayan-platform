@@ -11,7 +11,7 @@ interface Held {
   video: VideoStore;
 }
 
-export interface LiveVideoInput {
+interface LiveVideoInput {
   identity: string | null;
   role: JoinRole | null;
   /** In our classroom, connected and known in the room: the store rides the port. */
@@ -28,7 +28,8 @@ const hold = (identity: string | null, role: JoinRole | null): Held => ({
  * One video store per LiveKit identity (a rejoin is a new identity, so a new store), on the room
  * while live. `open`: a video is on and this viewer is in the room.
  */
-export function useLiveVideo({ identity, role, live, port }: LiveVideoInput) {
+export function useLiveVideo(input: LiveVideoInput): { video: VideoStore; open: boolean } {
+  const { identity, role, live, port } = input;
   const [held, setHeld] = useState<Held>(() => hold(identity, role));
   if (held.identity !== identity) setHeld(hold(identity, role));
   useVideoSync(held.video, live ? port : null);

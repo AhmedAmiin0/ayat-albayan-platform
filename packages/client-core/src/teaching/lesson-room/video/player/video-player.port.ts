@@ -1,3 +1,5 @@
+import type { VideoSource } from '@ab/shared/video';
+import type { RoomVideoView } from '../store/video-store.types';
 /**
  * One platform player (the YouTube IFrame API, a <video> element, expo-video) as the room drives
  * it. Only its adapter touches the SDK.
@@ -24,4 +26,17 @@ export interface PlayerFollow {
   tap: () => void;
   /** A controller's own controls move the room; anyone else's snap back to it. */
   events: PlayerEvents;
+}
+
+/** A video stage's logic (useVideoControls). */
+export interface VideoControls {
+  view: RoomVideoView;
+  source: VideoSource | null;
+  follow: PlayerFollow;
+  onPlayer: (player: VideoPlayerPort | null) => void;
+  toggle: () => void;
+  stop: () => void;
+  /** This video could not play here (a dead link, an embed its owner blocked). */
+  failed: boolean;
+  onFailed: () => void;
 }

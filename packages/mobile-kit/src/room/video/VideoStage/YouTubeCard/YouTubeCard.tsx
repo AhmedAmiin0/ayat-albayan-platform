@@ -3,7 +3,6 @@ import { t } from '../../../../lib/i18n/i18n';
 import { AppText } from '../../../../ui';
 import { space, type, useTheme } from '../../../../theme';
 
-
 /**
  * A YouTube video cannot play on the phone before the web view ships with the next store build
  * (docs/78 Part 3), so the phone says where it plays.

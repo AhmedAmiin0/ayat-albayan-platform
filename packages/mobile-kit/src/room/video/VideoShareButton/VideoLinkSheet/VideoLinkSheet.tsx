@@ -5,7 +5,6 @@ import { space, type, useTheme } from '../../../../theme';
 import type { VideoLinkSheetProps } from './VideoLinkSheet.types';
 import { useVideoLinkSheet } from './use-video-link-sheet';
 
-
 /** The paste box: a link, what it will play, and «Play for everyone» once it is supported. */
 export function VideoLinkSheet(props: VideoLinkSheetProps) {
   const { color } = useTheme();
@@ -32,7 +31,9 @@ export function VideoLinkSheet(props: VideoLinkSheetProps) {
           accessibilityHint={t.classroom.video.linkHint}
           onBlur={s.leave}
         />
-        <AppText style={{ fontSize: type.size.xs, color: color.ink3 }}>{t.classroom.video.linkHint}</AppText>
+        <AppText style={{ fontSize: type.size.xs, color: color.ink3 }}>
+          {t.classroom.video.linkHint}
+        </AppText>
         {s.refused ? <ErrorLine message={t.classroom.video.unsupported} /> : null}
         {s.preview ? (
           <AppText testID="video-preview" style={{ fontSize: type.size.sm, color: color.ink }}>

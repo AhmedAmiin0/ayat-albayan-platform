@@ -11,7 +11,7 @@ interface TopicCodecOptions<M> {
   max: number;
 }
 
-export interface TopicCodec<M> {
+interface TopicCodec<M> {
   encode: (msg: M) => Uint8Array | null;
   decode: (bytes: Uint8Array) => M | null;
 }

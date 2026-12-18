@@ -1,6 +1,9 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest';
-import { htmlVideoPlayer, listenHtmlVideo } from '@ab/web-kit/classroom/room/video/player/html-video.adapter';
+import {
+  htmlVideoPlayer,
+  listenHtmlVideo,
+} from '@ab/web-kit/classroom/room/video/player/html-video.adapter';
 
 describe('htmlVideoPlayer', () => {
   it('plays, pauses and seeks the element', async () => {

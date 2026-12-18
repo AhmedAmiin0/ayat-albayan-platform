@@ -52,3 +52,14 @@ export interface RoomVideoView {
   stop: VideoStore['stop'];
   setStudentPerm: VideoStore['setStudentPerm'];
 }
+
+/** «Video by link»: who sees it, and its paste box. */
+export interface VideoShare {
+  shown: boolean;
+  /** A video plays now: the entry changes it. */
+  on: boolean;
+  asking: boolean;
+  ask: () => void;
+  close: () => void;
+  open: VideoStore['open'];
+}

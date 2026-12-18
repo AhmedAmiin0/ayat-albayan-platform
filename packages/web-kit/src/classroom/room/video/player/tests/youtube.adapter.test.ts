@@ -1,6 +1,9 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest';
-import type { YouTubeApi, YouTubePlayerOptions } from '@ab/web-kit/classroom/room/video/player/player.types';
+import type {
+  YouTubeApi,
+  YouTubePlayerOptions,
+} from '@ab/web-kit/classroom/room/video/player/player.types';
 import { attachYouTube } from '@ab/web-kit/classroom/room/video/player/youtube-player.adapter';
 import { loadYouTubeApi } from '@ab/web-kit/classroom/room/video/player/youtube-api.adapter';
 
