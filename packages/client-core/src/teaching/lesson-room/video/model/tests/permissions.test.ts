@@ -1,7 +1,8 @@
 import type { JoinRole } from '@ab/schedule';
 import type { VideoMessage } from '@ab/shared/video';
 import { describe, expect, it } from 'vitest';
-import { initialVideoState, isFamilySide, mayApplyVideo, reduceVideo, type VideoState } from '..';
+import { isFamilySide } from '@ab/schedule';
+import { initialVideoState, mayApplyVideo, reduceVideo, type VideoState } from '..';
 
 const YT = { k: 'yt' as const, id: 'dQw4w9WgXcQ' };
 const ROLES: JoinRole[] = ['teacher', 'admin', 'guest', 'guardian', 'sales', 'assistant'];

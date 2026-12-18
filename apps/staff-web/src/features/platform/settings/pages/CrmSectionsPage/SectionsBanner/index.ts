@@ -1,0 +1,1 @@
+export { SectionsBanner } from './SectionsBanner';

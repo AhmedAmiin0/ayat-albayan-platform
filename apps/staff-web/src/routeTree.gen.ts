@@ -81,6 +81,7 @@ import { Route as AdminpeopleUsersRouteImport } from './routes/admin/(people)/us
 import { Route as AdminAssistantsAssistantIdRouteImport } from './routes/admin/assistants/$assistantId'
 import { Route as AdminSettingsAppearanceRouteImport } from './routes/admin/settings.appearance'
 import { Route as AdminSettingsCommunicationsRouteImport } from './routes/admin/settings.communications'
+import { Route as AdminSettingsCrmSectionsRouteImport } from './routes/admin/settings.crm-sections'
 import { Route as AdminSettingsGoogleRouteImport } from './routes/admin/settings.google'
 import { Route as AdminSettingsIntegrationsRouteImport } from './routes/admin/settings.integrations'
 import { Route as AdminSettingsValuesRouteImport } from './routes/admin/settings.values'
@@ -467,6 +468,12 @@ const AdminSettingsCommunicationsRoute =
     path: '/communications',
     getParentRoute: () => AdminSettingsRoute,
   } as any)
+const AdminSettingsCrmSectionsRoute =
+  AdminSettingsCrmSectionsRouteImport.update({
+    id: '/crm-sections',
+    path: '/crm-sections',
+    getParentRoute: () => AdminSettingsRoute,
+  } as any)
 const AdminSettingsGoogleRoute = AdminSettingsGoogleRouteImport.update({
   id: '/google',
   path: '/google',
@@ -647,6 +654,7 @@ export interface FileRoutesByFullPath {
   '/admin/assistants/$assistantId': typeof AdminAssistantsAssistantIdRoute
   '/admin/settings/appearance': typeof AdminSettingsAppearanceRoute
   '/admin/settings/communications': typeof AdminSettingsCommunicationsRoute
+  '/admin/settings/crm-sections': typeof AdminSettingsCrmSectionsRoute
   '/admin/settings/google': typeof AdminSettingsGoogleRoute
   '/admin/settings/integrations': typeof AdminSettingsIntegrationsRoute
   '/admin/settings/values': typeof AdminSettingsValuesRoute
@@ -735,6 +743,7 @@ export interface FileRoutesByTo {
   '/admin/assistants/$assistantId': typeof AdminAssistantsAssistantIdRoute
   '/admin/settings/appearance': typeof AdminSettingsAppearanceRoute
   '/admin/settings/communications': typeof AdminSettingsCommunicationsRoute
+  '/admin/settings/crm-sections': typeof AdminSettingsCrmSectionsRoute
   '/admin/settings/google': typeof AdminSettingsGoogleRoute
   '/admin/settings/integrations': typeof AdminSettingsIntegrationsRoute
   '/admin/settings/values': typeof AdminSettingsValuesRoute
@@ -830,6 +839,7 @@ export interface FileRoutesById {
   '/admin/assistants/$assistantId': typeof AdminAssistantsAssistantIdRoute
   '/admin/settings/appearance': typeof AdminSettingsAppearanceRoute
   '/admin/settings/communications': typeof AdminSettingsCommunicationsRoute
+  '/admin/settings/crm-sections': typeof AdminSettingsCrmSectionsRoute
   '/admin/settings/google': typeof AdminSettingsGoogleRoute
   '/admin/settings/integrations': typeof AdminSettingsIntegrationsRoute
   '/admin/settings/values': typeof AdminSettingsValuesRoute
@@ -926,6 +936,7 @@ export interface FileRouteTypes {
     | '/admin/assistants/$assistantId'
     | '/admin/settings/appearance'
     | '/admin/settings/communications'
+    | '/admin/settings/crm-sections'
     | '/admin/settings/google'
     | '/admin/settings/integrations'
     | '/admin/settings/values'
@@ -1014,6 +1025,7 @@ export interface FileRouteTypes {
     | '/admin/assistants/$assistantId'
     | '/admin/settings/appearance'
     | '/admin/settings/communications'
+    | '/admin/settings/crm-sections'
     | '/admin/settings/google'
     | '/admin/settings/integrations'
     | '/admin/settings/values'
@@ -1108,6 +1120,7 @@ export interface FileRouteTypes {
     | '/admin/assistants/$assistantId'
     | '/admin/settings/appearance'
     | '/admin/settings/communications'
+    | '/admin/settings/crm-sections'
     | '/admin/settings/google'
     | '/admin/settings/integrations'
     | '/admin/settings/values'
@@ -1659,6 +1672,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminSettingsCommunicationsRouteImport
       parentRoute: typeof AdminSettingsRoute
     }
+    '/admin/settings/crm-sections': {
+      id: '/admin/settings/crm-sections'
+      path: '/crm-sections'
+      fullPath: '/admin/settings/crm-sections'
+      preLoaderRoute: typeof AdminSettingsCrmSectionsRouteImport
+      parentRoute: typeof AdminSettingsRoute
+    }
     '/admin/settings/google': {
       id: '/admin/settings/google'
       path: '/google'
@@ -1869,6 +1889,7 @@ const AdminTeachersRouteRouteWithChildren =
 interface AdminSettingsRouteChildren {
   AdminSettingsAppearanceRoute: typeof AdminSettingsAppearanceRoute
   AdminSettingsCommunicationsRoute: typeof AdminSettingsCommunicationsRoute
+  AdminSettingsCrmSectionsRoute: typeof AdminSettingsCrmSectionsRoute
   AdminSettingsGoogleRoute: typeof AdminSettingsGoogleRoute
   AdminSettingsIntegrationsRoute: typeof AdminSettingsIntegrationsRoute
   AdminSettingsValuesRoute: typeof AdminSettingsValuesRoute
@@ -1877,6 +1898,7 @@ interface AdminSettingsRouteChildren {
 const AdminSettingsRouteChildren: AdminSettingsRouteChildren = {
   AdminSettingsAppearanceRoute: AdminSettingsAppearanceRoute,
   AdminSettingsCommunicationsRoute: AdminSettingsCommunicationsRoute,
+  AdminSettingsCrmSectionsRoute: AdminSettingsCrmSectionsRoute,
   AdminSettingsGoogleRoute: AdminSettingsGoogleRoute,
   AdminSettingsIntegrationsRoute: AdminSettingsIntegrationsRoute,
   AdminSettingsValuesRoute: AdminSettingsValuesRoute,

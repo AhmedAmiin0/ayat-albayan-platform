@@ -1,4 +1,5 @@
 import type { RoomPresence } from '@ab/schedule';
+import type { RoomBookPerm } from '../../host/host-types';
 import type { useHostPanel } from '../../host/use-host-panel';
 import type { RoomVideo } from '../../video';
 
@@ -12,5 +13,7 @@ export interface LiveSheetProps {
   onLeave: () => void;
   presence: readonly RoomPresence[];
   onBrowser: (() => void) | null;
+  /** The leader's book permission switch on family rows; null hides it. */
+  bookPerm: RoomBookPerm | null;
   video?: RoomVideo | undefined;
 }

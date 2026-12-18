@@ -27,10 +27,16 @@ const mark = (page: number, kind: string, note: string | null = null) => ({
   note,
 });
 const MARKS = {
-  marks: [mark(14, 'mistake'), mark(3, 'tajweed'), mark(14, 'mistake'), mark(14, 'note', 'مد')],
+  marks: [
+    mark(14, 'mistake'),
+    mark(3, 'tajweed'),
+    mark(3, 'highlight'),
+    mark(14, 'mistake'),
+    mark(14, 'note', 'مد'),
+  ],
 };
 const LINE_14 = 'نور البيان، صفحة 14: خطأ 2، ملاحظة: مد';
-const LINE_3 = 'نور البيان، صفحة 3: تجويد 1';
+const LINE_3 = 'نور البيان، صفحة 3: تجويد 1، تظليل 1';
 
 async function openWithMarks() {
   const article = await openV2({ read: apiFetch, report: { student_id: STUDENT } });

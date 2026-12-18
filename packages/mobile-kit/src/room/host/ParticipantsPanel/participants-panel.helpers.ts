@@ -1,4 +1,4 @@
-import { isFamilySide } from '@ab/client-core/video';
+import { isFamilySide } from '@ab/schedule';
 import type { RoomTile } from '../../model/room-types';
 
 /** More than one student's seat: the video switch covers them all. */

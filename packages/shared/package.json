@@ -16,7 +16,8 @@
     "build": "tsgo --noEmit",
     "dev": "tsgo --noEmit --watch",
     "typecheck": "tsgo --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "mutation:crm": "stryker run"
   },
   "devDependencies": {
     "@ab/config": "workspace:*",

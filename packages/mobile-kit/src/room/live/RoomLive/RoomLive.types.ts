@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { AudioOutput } from '../../model/audio-output';
 import type { RoomPlatform, RoomSnapshot } from '../../model/room-types';
+import type { RoomBooks } from '../../books';
 import type { RoomMushaf } from '../../mushaf';
 import type { RoomVideo } from '../../video';
 import type { RoomControlsActions } from '../RoomControls';
@@ -22,6 +23,7 @@ export interface RoomLiveProps {
   /** The panel over the foot: the participants, the leave question, the chat notice. */
   sheet: ReactNode;
   mushaf: RoomMushaf;
+  books: RoomBooks;
   /** The watch-together video takes the stage over the cameras while it plays. */
   video?: RoomVideo | undefined;
 }

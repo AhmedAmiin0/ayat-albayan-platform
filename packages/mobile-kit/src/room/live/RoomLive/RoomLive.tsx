@@ -2,14 +2,15 @@ import { View } from 'react-native';
 import { t } from '../../../lib/i18n/i18n';
 import { AppText, Notice } from '../../../ui';
 import { type, useTheme } from '../../../theme';
-import { MushafShareButton, MushafStage } from '../../mushaf';
+import { BooksButton } from '../../books';
+import { MushafShareButton } from '../../mushaf';
 import { VideoShareButton, VideoStage } from '../../video';
-import { ParticipantGrid } from '../ParticipantGrid';
 import { RoomControls } from '../RoomControls';
 import type { RoomLiveProps } from './RoomLive.types';
+import { RoomStage } from './RoomStage';
 
 export function RoomLive(props: RoomLiveProps) {
-  const { snap, Video, controls, chatUnread, sheet, mushaf, video } = props;
+  const { snap, controls, chatUnread, sheet, mushaf, books, video } = props;
   const { color } = useTheme();
   return (
     <View style={{ flex: 1 }}>
@@ -34,12 +35,9 @@ export function RoomLive(props: RoomLiveProps) {
         </View>
       ) : null}
       {video?.open ? <VideoStage room={video} /> : null}
-      {mushaf.open ? (
-        <MushafStage room={mushaf} />
-      ) : (
-        <ParticipantGrid tiles={snap.tiles} Video={Video} actions={controls} />
-      )}
-      <MushafShareButton room={mushaf} />
+      <RoomStage {...props} />
+      {books.canShare ? <BooksButton books={books} mushaf={mushaf} /> : null}
+      {books.canShare ? null : <MushafShareButton room={mushaf} />}
       {video ? <VideoShareButton room={video} /> : null}
       <RoomControls
         state={{ micOn: snap.micOn, camOn: snap.camOn, output: controls.output, chatUnread }}

@@ -1,11 +1,13 @@
 import { Button } from '@ab/web-kit/components/ui/form/Button';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { SeatTools } from './SeatTools';
+import { BookPermSwitch } from './BookPermSwitch';
 import type { ParticipantRowProps } from './ParticipantRow.types';
-import { K, M, ofName, shownName } from './participant-row.helpers';
+import { K, M, ofName, permOnRow, shownName } from './participant-row.helpers';
 
 export function ParticipantRow(props: ParticipantRowProps) {
   const { tile, kick, mute, video, group, share } = props;
+  const bookPerm = permOnRow(props.perm, tile);
   return (
     <li className="flex min-h-11 flex-wrap items-center gap-2 border-b border-rule py-2 last:border-b-0">
       <span className="min-w-0 flex-1">
@@ -45,6 +47,7 @@ export function ParticipantRow(props: ParticipantRowProps) {
           {K.action}
         </Button>
       )}
+      {bookPerm && <BookPermSwitch perm={bookPerm} name={tile.name} />}
       <SeatTools tile={tile} video={video} group={group} share={share} />
     </li>
   );

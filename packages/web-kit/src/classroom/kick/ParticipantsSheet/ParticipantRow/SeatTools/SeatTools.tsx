@@ -1,4 +1,4 @@
-import { isFamilySide } from '@ab/client-core/video';
+import { isFamilySide } from '@ab/schedule';
 import { Button } from '@ab/web-kit/components/ui/form/Button';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { VideoPermSwitch } from '@ab/web-kit/classroom/room/video/VideoPermSwitch';

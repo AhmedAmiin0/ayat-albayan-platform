@@ -3,6 +3,7 @@ import type { MuteController } from '@ab/web-kit/classroom/mute/use-mute';
 import type { TileView } from '@ab/web-kit/classroom/room/components/room-types';
 import type { RoomVideo } from '@ab/web-kit/classroom/room/video/room-video.types';
 import type { ShareRequests } from '@ab/web-kit/classroom/share/use-share-requests';
+import type { BookPermRow } from './BookPermSwitch';
 
 export interface ParticipantRowProps {
   tile: TileView;
@@ -14,4 +15,6 @@ export interface ParticipantRowProps {
   group: boolean;
   /** The screen grants: a granted seat's row can stop its share. */
   share?: ShareRequests | undefined;
+  /** The shared book's student switch; null while no book is open. */
+  perm?: BookPermRow | null | undefined;
 }

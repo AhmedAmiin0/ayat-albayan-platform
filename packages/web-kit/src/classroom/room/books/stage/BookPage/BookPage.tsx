@@ -1,3 +1,4 @@
+import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { cn } from '@ab/web-kit/lib/utils';
 import type { BookPageProps } from './BookPage.types';
 import { PageMarks } from './PageMarks';
@@ -36,11 +37,18 @@ export function BookPage(props: BookPageProps) {
           'focus-visible:outline-2 focus-visible:outline-ring',
           p.canMark && 'cursor-crosshair',
         )}
-        onPointerUp={p.tap}
+        onPointerDown={p.down}
+        onPointerUp={p.up}
+        onPointerCancel={p.cancel}
         onKeyDown={p.keyDown}
       >
         <PageMarks room={props.room} box={p.box} cursor={p.cursor} />
       </svg>
+      {p.anchored && (
+        <p role="status" className="absolute inset-x-0 bottom-0 bg-page p-2 text-sm text-ink">
+          {t.bookRoom.anchor}
+        </p>
+      )}
     </div>
   );
 }

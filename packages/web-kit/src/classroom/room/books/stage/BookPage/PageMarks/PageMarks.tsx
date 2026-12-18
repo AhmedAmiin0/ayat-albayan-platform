@@ -5,14 +5,16 @@ import {
   RING_RADIUS,
   RING_STROKE,
 } from '@ab/web-kit/classroom/room/books/stage/BookPage/book-page.helpers';
+import { PageBands } from './PageBands';
 import type { PageMarksProps } from './PageMarks.types';
 import { usePageMarks } from './use-page-marks';
 
-/** The rings and live pointers on the page, and the keyboard cursor while the page has focus. */
+/** The bands under the rings, the live pointers, and the keyboard cursor while focused. */
 export function PageMarks(props: PageMarksProps) {
   const m = usePageMarks(props);
   return (
     <>
+      <PageBands room={props.room} box={m.box} />
       {m.rings.map((r) => (
         <circle
           key={r.id}

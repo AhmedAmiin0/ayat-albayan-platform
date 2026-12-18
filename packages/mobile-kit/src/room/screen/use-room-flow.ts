@@ -1,5 +1,6 @@
 import type { RoomPresence } from '@ab/schedule';
 import { useState } from 'react';
+import { useBookPerm, useRoomBooks, type BookRoomOptions, type RoomBooksInput } from '../books';
 import type { RoomHost } from '../host/host-types';
 import { useHostPanel } from '../host/use-host-panel';
 import type { SheetName } from '../live/LiveSheet';
@@ -27,6 +28,8 @@ export interface RoomScreenInput extends RoomSessionInput {
   backSource?: BackSource | undefined;
   /** The shared mushaf page: the admin switch and, for the lesson teacher, the save. */
   mushaf?: MushafRoomOptions | undefined;
+  /** The lesson's books (docs/74): the admin switch and, for the lesson teacher, the save. */
+  books?: BookRoomOptions | undefined;
   /** The watch-together video: the admin switch. */
   video?: VideoRoomOptions | undefined;
 }
@@ -56,6 +59,22 @@ const mushafInput = (
   options: options ?? NO_SHARE,
 });
 
+/** The shared book rides on the same room; its pages are read with the lesson and room token. */
+const booksInput = (
+  session: ReturnType<typeof useRoomSession>,
+  options: BookRoomOptions | undefined,
+): RoomBooksInput => ({
+  room: session.client,
+  snap: session.snap,
+  join: {
+    role: roleOf(session.joined),
+    meet: isMeet(session.joined),
+    lessonId: session.target.kind === 'lesson' ? session.target.id : null,
+    token: session.joined?.token ?? null,
+  },
+  options: options ?? { enabled: false },
+});
+
 /** The video rides on the same room and join as the shared page. */
 const videoInput = (
   session: ReturnType<typeof useRoomSession>,
@@ -70,9 +89,12 @@ function chatControl(chat: RoomChat | null, locked: boolean, explain: () => void
 
 /** Leaving stays on the screen; only back exits. */
 export function useRoomFlow(props: RoomScreenInput) {
-  const { onExit, host, chat, presence, backSource, onBrowser, mushaf, video, ...input } = props;
+  const { onExit, host, chat, presence, backSource, onBrowser, ...rest } = props;
+  const { mushaf, books, video, ...input } = rest;
   const session = useRoomSession(input);
   const page = useRoomMushaf(mushafInput(session, mushaf));
+  const shelf = useRoomBooks(booksInput(session, books));
+  const bookPerm = useBookPerm(shelf, session.snap.tiles);
   const shared = usePhoneRoomVideo(videoInput(session, video));
   const [sheet, setSheet] = useState<SheetName | null>(null);
   const live = session.phase.step === 'live';
@@ -92,6 +114,8 @@ export function useRoomFlow(props: RoomScreenInput) {
     live,
     panel,
     mushaf: page,
+    books: shelf,
+    bookPerm,
     video: shared,
     presence: presence ?? [],
     sheet: live ? sheet : null,
