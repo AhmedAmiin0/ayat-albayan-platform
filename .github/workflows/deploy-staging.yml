@@ -31,6 +31,10 @@ on:
         description: Only update the server .env and restart the API (no code, no web, no migrations)
         type: boolean
         default: false
+      stop_first:
+        description: Stop the old worker before the new one starts, no job handover (jobs or dedup keys changed)
+        type: boolean
+        default: false
       # Set by ci's job «start-deploy», not by hand: the run then deploys that commit exactly as an
       # automatic run does (migrations follow «plan», whatever `migrate` says).
       sha:
@@ -409,6 +413,7 @@ jobs:
         env:
           API_BASE: ${{ needs.plan.outputs.api_base }}
           ENV_CHANGED: ${{ steps.env.outputs.changed }}
+          STOP_FIRST: ${{ inputs.stop_first }}
         run: |
           image=$(ssh target "cat $DEST/.api.sha 2>/dev/null" || true)
           same=no; [ -z "$API_BASE" ] || [ "$image" != "$API_BASE" ] || same=yes
@@ -417,6 +422,7 @@ jobs:
             yes:true) args=--env-only ;;
             *) args= ;;
           esac
+          [ "$STOP_FIRST" != true ] || args="${args:+$args }--stop-first"
           echo "args=$args" >> "$GITHUB_OUTPUT"
           echo "::notice::API: ${args:-build} (image ${image:0:7}, unchanged since ${API_BASE:0:7}, .env changed ${ENV_CHANGED:-?})"
 
