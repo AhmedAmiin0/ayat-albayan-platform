@@ -85,10 +85,13 @@ export const TEACHER = seat('teacher');
 /** The student, by their lesson link. */
 export const STUDENT: Inside = { role: 'guest', link: { student_id: S1 } };
 
-/** A lesson that ended ten minutes before NOW, its teacher and its student still inside. */
+/**
+ * A lesson that ended ten minutes before NOW, its teacher and its student still inside. Nobody
+ * reached it before unless `entered` says so: a rejoin needs its joiner there.
+ */
 export const roomLesson = (id: string, over: Partial<RoomLesson> = {}): RoomLesson => ({
   id, ends_at: '2026-10-30T11:50:00.000Z', status: 'scheduled', room_ended_at: null,
-  inside: [TEACHER, STUDENT], ...over,
+  inside: [TEACHER, STUDENT], entered: [], ...over,
 });
 
 interface JobParts {

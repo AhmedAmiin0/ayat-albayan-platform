@@ -36,21 +36,24 @@ export class MaxDurationRepo {
   }
 }
 
+const PEOPLE =
+  'lesson_id, role, user_id, join_link_id, left_at, link:lesson_join_links(student_id, sent_for_student_id)';
+
 /**
- * Lessons with the roles inside their rooms now, in one batched pass. The sweep reads it, and so
- * does a join after the end (join-gate.ts), so both decide on the same presence.
+ * Lessons with everyone who reached their rooms (inside now or gone), in one batched pass. The
+ * sweep reads who is inside, and so does a join after the end (join-gate.ts), so both decide on
+ * the same presence; the join also needs who was inside before.
  */
 export async function readRoomLessons(db: Db, ids: readonly string[]): Promise<RoomLesson[]> {
-  const [lessons, inside] = await Promise.all([
+  const [lessons, people] = await Promise.all([
     readChunked(ids, (chunk) =>
       db.from('lessons').select('id, ends_at, status, room_ended_at').in('id', chunk)),
     readChunked(ids, (chunk) =>
       db
         .from('classroom_participants')
-        .select('lesson_id, role, link:lesson_join_links(student_id)')
+        .select(PEOPLE)
         .in('lesson_id', chunk)
-        .not('entered_at', 'is', null)
-        .is('left_at', null)),
+        .not('entered_at', 'is', null)),
   ]);
-  return withInside(lessons, inside);
+  return withInside(lessons, people);
 }

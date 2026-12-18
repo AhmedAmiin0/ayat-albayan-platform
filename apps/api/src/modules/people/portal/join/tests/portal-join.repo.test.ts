@@ -43,16 +43,22 @@ describe('PortalJoinRepo.oneOfAny: the lesson among the login students, one roun
   });
 });
 
-describe('PortalJoinRepo.roomLessons: after the end, who is still inside the room', () => {
-  it('reads the lesson and its present people, entered and not left', async () => {
+describe('PortalJoinRepo.roomLessons: after the end, who is inside and who was', () => {
+  it('reads everyone who entered the room; only those not left are inside', async () => {
     const lesson = { id: 'l1', ends_at: 'E', status: 'scheduled', room_ended_at: null };
+    const person = { role: 'teacher', user_id: 'p-t', join_link_id: null, link: null };
+    const left = { ...person, user_id: 'p-x', left_at: 'L' };
     const f = fakeDb({
       lessons: [{ data: [lesson] }],
-      classroom_participants: [{ data: [{ lesson_id: 'l1', role: 'teacher', link: null }] }],
+      classroom_participants: [
+        { data: [{ lesson_id: 'l1', ...person, left_at: null }, { lesson_id: 'l1', ...left }] },
+      ],
     });
     const out = await new PortalJoinRepo(f.db).roomLessons(['l1']);
-    expect(out).toEqual([{ ...lesson, inside: [{ role: 'teacher', link: null }] }]);
+    const noLink = { join_link_id: null, student_id: null };
+    const entered = ['p-t', 'p-x'].map((user_id) => ({ user_id, ...noLink }));
+    expect(out).toEqual([{ ...lesson, inside: [{ role: 'teacher', link: null }], entered }]);
     expect(f.argsOf('classroom_participants', 'in')).toEqual(['lesson_id', ['l1']]);
-    expect(f.argsOf('classroom_participants', 'is')).toEqual(['left_at', null]);
+    expect(f.argsOf('classroom_participants', 'not')).toEqual(['entered_at', 'is', null]);
   });
 });

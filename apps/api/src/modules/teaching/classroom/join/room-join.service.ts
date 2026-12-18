@@ -6,7 +6,7 @@ import { TestFlagReader } from '@/common/auth/test-flag';
 import { ClassroomSettings } from '@/modules/teaching/classroom/classroom.settings';
 import type { AuthUser } from '@/common/auth/verify-token';
 import type { JoinLesson } from '@/modules/teaching/classroom/classroom.repo';
-import { assertNotEnded, assertTeacherWindow, windowCheckFor } from './join-gate';
+import { assertNotEnded, assertTeacherWindow, rejoinLife, windowCheckFor } from './join-gate';
 import { LessonRoleService } from './lesson-role.service';
 import { RoomAdmission } from './room-admission';
 
@@ -19,8 +19,9 @@ import { RoomAdmission } from './room-admission';
  * lesson's room is refused 403 removed_from_room. A test login on a lesson whose students are all
  * test students skips the window (docs/56); its role check and lesson_ended stay. The teacher is
  * also held to the lesson window (403 outside_lesson_window, docs/72 Part 7 item 3), checked before
- * LiveKit so the refusal is the same on a server without a classroom; after the end the teacher may
- * join again while a student is still inside (assertTeacherWindow).
+ * LiveKit so the refusal is the same on a server without a classroom; after the end the teacher who
+ * was inside may join again while a student still is (assertTeacherWindow), with a token that
+ * connects only until the classroom window closes (rejoinLife).
  */
 interface JoinInput {
   user: AuthUser;
@@ -36,6 +37,8 @@ interface WindowCtx {
 /** Teacher-student contact only inside the lesson; other staff keep the classroom window. */
 const lessonBound = (role: JoinRole): boolean => role === 'teacher';
 
+type TokenLife = { ttlSeconds?: number };
+
 @Injectable()
 export class RoomJoinService {
   constructor(
@@ -48,19 +51,23 @@ export class RoomJoinService {
   async join(input: JoinInput, now = new Date()): Promise<RoomJoinResult> {
     const { lesson, role } = await this.roles.resolve(input.user, input.lessonId);
     assertNotEnded(lesson);
-    if (role !== 'admin') await this.assertWindow({ user: input.user, lesson, role }, now);
+    const ctx = { user: input.user, lesson, role };
+    const life = role === 'admin' ? {} : await this.assertWindow(ctx, now);
     this.admission.livekit();
     const name = await this.roles.nameOf(input.user, { role, lesson });
     const principal = { userId: input.user.id };
-    return this.admission.admit({ lessonId: lesson.id, role, name, principal }, now);
+    return this.admission.admit({ lessonId: lesson.id, role, name, principal, ...life }, now);
   }
 
-  private async assertWindow(ctx: WindowCtx, now: Date): Promise<void> {
+  /** The window this role is held to; the teacher's token after the end is capped. */
+  private async assertWindow(ctx: WindowCtx, now: Date): Promise<TokenLife> {
     const flags = await this.testFlagsOf(ctx.user, ctx.lesson.id);
     const win = joinWindowConfig(await this.settings.read());
-    const gate = { lesson: ctx.lesson, now, win, flags, rooms: this.admission };
+    const who = { user_id: ctx.user.id };
+    const gate = { lesson: ctx.lesson, now, win, flags, rooms: this.admission, who };
     if (lessonBound(ctx.role)) await assertTeacherWindow(gate);
     windowCheckFor(flags)(ctx.lesson, now, win);
+    return lessonBound(ctx.role) ? rejoinLife(ctx.lesson, gate) : {};
   }
 
   /** The student half is read only for a test login (a real one never skips). */

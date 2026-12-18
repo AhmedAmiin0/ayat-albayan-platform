@@ -10,7 +10,10 @@ import {
 } from '@/modules/teaching/classroom/classroom.fakes';
 import { familyLinks } from '@/modules/teaching/classroom/family-link/family-link.fakes';
 import { PublicJoinLimit } from '@/modules/teaching/classroom/join/join-limit';
-import type { Inside } from '@/modules/teaching/classroom/max-duration/kept-rooms.types';
+import type {
+  Inside,
+  RoomPerson,
+} from '@/modules/teaching/classroom/max-duration/kept-rooms.types';
 import {
   roomLesson,
   seat,
@@ -30,6 +33,8 @@ import { StudentLinkService } from '@/modules/teaching/classroom/student-link/st
 
 // After the end (17:00) the student side may come back while the teacher keeps the room.
 const AFTER = new Date('2026-10-05T17:10:00Z');
+/** The student (by a link of theirs) and the guardian's login reached the room before the drop. */
+const WAS_IN: RoomPerson[] = [{ student_id: STUDENT_ID }, { user_id: 'g-1' }];
 
 let q: ReturnType<typeof studentLinkQueries>;
 let mod: ReturnType<typeof moderation>;
@@ -46,9 +51,9 @@ const guardian = { lessonId: LESSON_ID, studentId: STUDENT_ID, profileId: 'g-1' 
 const byPortal = (now: Date, role?: 'guardian') => service().portalJoin({ ...guardian, role }, now);
 const refusal = async (p: Promise<unknown>) =>
   ((await p.catch((e: unknown) => e)) as HttpException).getResponse();
-const inside = (people: readonly Inside[]) =>
+const inside = (people: readonly Inside[], entered: readonly RoomPerson[] = WAS_IN) =>
   mod.roomLessons.mockResolvedValue([
-    roomLesson(LESSON_ID, { ends_at: LESSON.ends_at, inside: people }),
+    roomLesson(LESSON_ID, { ends_at: LESSON.ends_at, inside: people, entered }),
   ]);
 
 beforeEach(() => {
@@ -84,5 +89,31 @@ describe('the family portal join after the end', () => {
     });
     inside([TEACHER]);
     expect(await refusal(byPortal(CLOSED))).toMatchObject({ code: 'outside_lesson_window' });
+  });
+});
+
+describe('after the end, never a first join', () => {
+  it('a student who never reached the room is refused, by their link or the portal', async () => {
+    inside([TEACHER], []);
+    expect(await refusal(byLink(AFTER))).toMatchObject({ code: 'outside_lesson_window' });
+    expect(await refusal(byPortal(AFTER))).toMatchObject({ code: 'outside_lesson_window' });
+    expect(mod.addParticipant).not.toHaveBeenCalled();
+  });
+
+  it('a guardian whose login never reached the room is refused, the student was in', async () => {
+    inside([TEACHER], [{ student_id: STUDENT_ID }]);
+    expect(await refusal(byPortal(AFTER, 'guardian'))).toMatchObject({
+      code: 'outside_lesson_window',
+    });
+    await expect(byPortal(AFTER)).resolves.toMatchObject({ role: 'guest' });
+  });
+});
+
+describe('a lesson marked held after its end (auto-held at +30 min)', () => {
+  it('the portal still finds it: cancelled or moved lessons are never read', async () => {
+    inside([TEACHER]);
+    await expect(byPortal(AFTER)).resolves.toMatchObject({ role: 'guest' });
+    const held = ['scheduled', 'confirmed', 'completed', 'late', 'no_show'];
+    expect(q.lessonsAhead).toHaveBeenCalledWith(STUDENT_ID, AFTER, held);
   });
 });

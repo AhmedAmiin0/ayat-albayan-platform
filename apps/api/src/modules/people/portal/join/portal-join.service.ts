@@ -68,11 +68,12 @@ export class PortalJoinService {
       this.lessons.override(studentId),
     ]);
     const win = joinWindowConfig(values);
+    const who = { student_id: studentId };
     const ctx = {
       auto: values.meeting_link_auto,
       inApp: values.family_meetings_in_app,
       classroom: this.rooms.classroomReady(),
-      back: await studentBack({ lesson, now, win, rooms: this.repo }),
+      back: await studentBack({ lesson, now, win, rooms: this.repo, who }),
       now,
     };
     const link = externalLink(lesson, override);
@@ -82,11 +83,11 @@ export class PortalJoinService {
 
   /**
    * The signed family link of our classroom (docs/50 §7), only asked for while open. Its refusals
-   * (a room already ended, an outcome marked, the join rate limit, no LiveKit) must not turn a
-   * running lesson into «not found»: the stored Meet link stands in, else no link.
+   * (a room already ended, the join rate limit, no LiveKit) must not turn a running lesson into
+   * «not found», and never hand out the Meet link: a platform lesson goes by the classroom only.
    */
   private classroomUrl(input: UrlInput): Promise<string | null> {
-    return this.signRoom(input).catch(() => input.target.link);
+    return this.signRoom(input).catch(() => null);
   }
 
   private async signRoom({ call, found, now }: UrlInput): Promise<string> {
