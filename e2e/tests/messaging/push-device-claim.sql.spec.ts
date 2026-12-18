@@ -126,7 +126,7 @@ test.describe('claim_push_device (migration 730)', () => {
       expect(await claim(tx, { user: admin, session: gone, fresh: H1 })).toBe('no_session');
       expect(await binding(tx)).toBeUndefined();
       const [g] = await tx<{ ok: boolean }[]>`select has_function_privilege('authenticated',
-        'public.claim_push_device(text, uuid, uuid, text, text, text)', 'execute') ok`;
+        'public.claim_push_device(text, uuid, uuid, text, text)', 'execute') ok`;
       expect(g?.ok).toBe(false);
     });
   });

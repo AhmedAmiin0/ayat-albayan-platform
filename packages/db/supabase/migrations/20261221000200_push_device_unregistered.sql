@@ -9,9 +9,11 @@
 -- refreshed FCM token (Expo maps it again on each getExpoPushTokenAsync), so the fingerprint, not
 -- the string, tells a working phone from a dead one.
 --
--- The 'in_use' branch still returns before the upsert. Re-runnable: if not exists, drop if exists,
--- create or replace. Expand-only for the previous API: its 5 named arguments resolve to this
--- function (p_fp defaults to null), and its receipts job deletes again as before migration 200.
+-- The 'in_use' branch still returns before the upsert. Re-runnable: if not exists, create or
+-- replace. Expand-only: migration 200's 5-argument function stays as it is for the API copies still
+-- on the old code (a roll, a code rollback). This overload has no defaults, so PostgREST never
+-- matches their 4 or 5 named arguments to it; the new API always sends all six, null when absent.
+-- A later contract migration drops the old one.
 
 set local lock_timeout = '5s';
 
@@ -20,12 +22,8 @@ alter table public.push_device_sessions add column if not exists unregistered_at
 alter table public.push_device_sessions
   add column if not exists device_fp text check (device_fp ~ '^[0-9a-f]{64}$');
 
--- Two overloads would make PostgREST's named-argument call ambiguous.
-drop function if exists public.claim_push_device(text, uuid, uuid, text, text);
-
 create or replace function public.claim_push_device(
-  p_token text, p_profile uuid, p_session uuid, p_new_hash text, p_presented text default null,
-  p_fp text default null
+  p_token text, p_profile uuid, p_session uuid, p_new_hash text, p_presented text, p_fp text
 ) returns text
   language plpgsql security definer set search_path = '' as $$
 declare
@@ -75,5 +73,4 @@ notify pgrst, 'reload schema';
 
 -- MANUAL ROLLBACK (only after the code rollback):
 --   drop function public.claim_push_device(text, uuid, uuid, text, text, text);
---   re-run migration 20261122000200 (its create or replace function, revoke and grant);
 --   alter table public.push_device_sessions drop column unregistered_at, drop column device_fp;

@@ -78,11 +78,12 @@ describe('migration 20261221000200: mute unregistered tokens until a new device 
     );
   });
 
-  it('replaces the 5-argument function with a 6-argument one, p_fp defaulting to null', () => {
-    const drop = 'drop function if exists public.claim_push_device(text, uuid, uuid, text, text);';
-    expect(mutedCode).toContain(drop);
-    expect(mutedCode.indexOf(drop)).toBeLessThan(mutedCode.indexOf('create or replace function'));
-    expect(mutedCode).toContain('p_fp text default null');
+  it('adds a 6-argument overload with no defaults and keeps the 5-argument one', () => {
+    expect(mutedCode).not.toMatch(/drop function/);
+    expect(flat).toContain(
+      'p_token text, p_profile uuid, p_session uuid, p_new_hash text, p_presented text, p_fp text )',
+    );
+    expect(mutedCode).not.toContain('default');
     expect(mutedCode).toContain("security definer set search_path = ''");
   });
 

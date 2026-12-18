@@ -34,9 +34,10 @@ describe('claimDevice: the FCM or APNs token behind the Expo token (202612210002
     expect(JSON.stringify(args)).not.toContain(FCM);
   });
 
-  it('an app that sends none (an older bundle): no p_fp at all', async () => {
+  it('an older bundle that sends none: p_fp and p_presented still go, as null', async () => {
     const { db, argsOf } = fakeDb({ 'rpc:claim_push_device': [{ data: 'bound' }] });
     await claimDevice(db, CLAIM);
-    expect(argsOf('rpc:claim_push_device', 'rpc')?.[0]).not.toHaveProperty('p_fp');
+    const [args] = argsOf('rpc:claim_push_device', 'rpc') ?? [];
+    expect(args).toMatchObject({ p_fp: null, p_presented: null });
   });
 });

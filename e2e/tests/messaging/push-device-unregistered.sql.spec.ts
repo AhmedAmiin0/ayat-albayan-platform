@@ -11,8 +11,15 @@ const KEY = '1'.repeat(64);
 const FP1 = 'a'.repeat(64);
 const FP2 = 'b'.repeat(64);
 
-type Device = { user: string; own: string };
-type Claim = { session?: string; presented?: string | null; fp?: string | null };
+interface Device {
+  user: string;
+  own: string;
+}
+interface Claim {
+  session?: string;
+  presented?: string | null;
+  fp?: string | null;
+}
 
 async function session(tx: Tx, user: string): Promise<string> {
   const [s] = await tx<{ id: string }[]>`insert into auth.sessions (id, user_id, created_at, updated_at)
@@ -21,7 +28,7 @@ async function session(tx: Tx, user: string): Promise<string> {
   return s.id;
 }
 
-/** The teacher's phone, bound with KEY: a later claim presenting KEY is proven. */
+/** The teacher's phone, bound with KEY (the old 4-argument call): presenting KEY proves it. */
 async function device(tx: Tx): Promise<Device> {
   const user = await userId(tx, USERS.teacher.email);
   const own = await session(tx, user);
@@ -46,7 +53,7 @@ const state = async (tx: Tx) =>
     unregistered_at is not null muted, created_at = now() renewed, device_fp fp
     from public.push_device_sessions where token = ${T}`)[0];
 
-type Cell = {
+interface Cell {
   name: string;
   age: string;
   stored: string | null;
@@ -54,7 +61,7 @@ type Cell = {
   answer: 'bound' | 'proven';
   fresh: boolean;
   fp: string;
-};
+}
 
 const CELLS: Cell[] = [
   { name: 'no device key', age: '1 hour', stored: FP1, claim: { presented: null, fp: FP1 },
@@ -111,12 +118,15 @@ test.describe('claim_push_device: the DeviceNotRegistered mark (migration 202612
     });
   });
 
-  test('the 5 positional arguments of the previous API still resolve', async () => {
+  test('the old 5-argument function still answers; clients cannot call the new one', async () => {
     await rolledBack(async (tx) => {
       const d = await device(tx);
       const [r] = await tx<{ r: string }[]>`select
         public.claim_push_device(${T}, ${d.user}, ${d.own}, ${KEY}, ${KEY}) r`;
       expect(r?.r).toBe('proven');
+      const [g] = await tx<{ ok: boolean }[]>`select has_function_privilege('authenticated',
+        'public.claim_push_device(text, uuid, uuid, text, text, text)', 'execute') ok`;
+      expect(g?.ok).toBe(false);
     });
   });
 });

@@ -6388,17 +6388,28 @@ export type Database = {
         Args: { p_limit: number; p_stale_before: string; p_token: string };
         Returns: Database['public']['Tables']['domain_events']['Row'][];
       };
-      claim_push_device: {
-        Args: {
-          p_fp?: string;
-          p_new_hash: string;
-          p_presented?: string;
-          p_profile: string;
-          p_session: string;
-          p_token: string;
-        };
-        Returns: string;
-      };
+      claim_push_device:
+        | {
+            Args: {
+              p_new_hash: string;
+              p_presented?: string;
+              p_profile: string;
+              p_session: string;
+              p_token: string;
+            };
+            Returns: string;
+          }
+        | {
+            Args: {
+              p_fp: string | null;
+              p_new_hash: string;
+              p_presented: string | null;
+              p_profile: string;
+              p_session: string;
+              p_token: string;
+            };
+            Returns: string;
+          };
       config_describe: {
         Args: { actor: string; p_hint_key: string | null; p_key: string; p_text: string | null };
         Returns: Json;

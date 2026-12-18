@@ -12,11 +12,7 @@ export interface DeviceClaim {
   devicePushToken?: string | undefined;
 }
 
-/** The hashed proofs the device sent: its kept key, and its FCM / APNs token (p_fp). */
-const proofs = (claim: DeviceClaim) => ({
-  ...(claim.deviceKey ? { p_presented: deviceKeyHash(claim.deviceKey) } : {}),
-  ...(claim.devicePushToken ? { p_fp: deviceKeyHash(claim.devicePushToken) } : {}),
-});
+const hashOrNull = (value: string | undefined) => (value ? deviceKeyHash(value) : null);
 
 /**
  * Binds `token` to the caller's session and returns the device key it now carries, in ONE locked
@@ -37,7 +33,10 @@ export async function claimDevice(
     p_profile: claim.userId,
     p_session: claim.sessionId,
     p_new_hash: deviceKeyHash(fresh),
-    ...proofs(claim),
+    // Always both, null when absent: this names the 6-argument function (migration
+    // 20261221000200), never the 5-argument one kept for API copies on the old code.
+    p_presented: hashOrNull(claim.deviceKey),
+    p_fp: hashOrNull(claim.devicePushToken),
   });
   if (error) throw pgError(error);
   if (data === 'no_session') throw new UnauthorizedException('no_session');

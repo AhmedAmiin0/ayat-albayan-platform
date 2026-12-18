@@ -57,7 +57,7 @@ describe('MeService push tokens (R-MOB-01)', () => {
     const { db, argsOf } = fakeDb({ 'rpc:claim_push_device': [{ data: 'bound' }], profiles: [{ data: { push_tokens: [] } }, {}] });
     await new MeService(db).addPushToken({ userId: 'admin-1', token: A, sessionId: 'sess-1' });
     expect(argsOf('rpc:claim_push_device', 'rpc')).toEqual([
-      { p_token: A, p_profile: 'admin-1', p_session: 'sess-1', p_new_hash: expect.stringMatching(/^[0-9a-f]{64}$/) },
+      { p_token: A, p_profile: 'admin-1', p_session: 'sess-1', p_new_hash: expect.stringMatching(/^[0-9a-f]{64}$/), p_presented: null, p_fp: null },
     ]);
   });
 
