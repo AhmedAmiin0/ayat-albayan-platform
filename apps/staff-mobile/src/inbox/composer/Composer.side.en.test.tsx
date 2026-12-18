@@ -46,8 +46,8 @@ const shown = (names: string[]) => names.filter((n) => n !== '?');
 test('open window with pricing.read: emoji, replies, paperclip, camera, price tag, round button, left → right', async () => {
   await show(ago(5));
   expect(shown(leftToRight(screen.getByTestId('composer-tools'), false))).toEqual([
-    c.emoji,
-    en.savedReplies.open,
+    en.crm.inbox.composer.emojiStickers,
+    en.crm.inbox.composer.quickReplies,
     c.attach,
     c.camera,
     'quote-button',
@@ -59,8 +59,8 @@ test('open window without pricing.read: no price tag; typing keeps «Send»', as
   await show(ago(5), ['inbox.read', 'inbox.send']);
   await fireEvent.changeText(screen.getByLabelText(en.crm.inbox.composer.placeholder), 'Hello');
   expect(shown(leftToRight(screen.getByTestId('composer-tools'), false))).toEqual([
-    c.emoji,
-    en.savedReplies.open,
+    en.crm.inbox.composer.emojiStickers,
+    en.crm.inbox.composer.quickReplies,
     c.attach,
     c.camera,
     c.send,
@@ -71,7 +71,7 @@ test('open window without pricing.read: no price tag; typing keeps «Send»', as
 test('closed window: the note on its own line; under it the icons on the left, «Send template» on the right', async () => {
   await show(ago(3 * 24 * 60));
   const order = shown(leftToRight(screen.getByTestId('closed-row'), false));
-  expect(order).toEqual([en.savedReplies.open, 'quote-button', c.sendTemplate]);
+  expect(order).toEqual([en.crm.inbox.composer.quickReplies, 'quote-button', c.sendTemplate]);
   expect(screen.queryByTestId('closed-note')).toBeNull(); // the reopen bar says why
   expect(screen.getByTestId('reopen-bar')).toBeTruthy();
 });

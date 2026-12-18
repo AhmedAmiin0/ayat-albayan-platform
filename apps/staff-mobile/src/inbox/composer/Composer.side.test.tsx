@@ -51,8 +51,8 @@ test('open window with pricing.read: the box on its own row; tools right → lef
     'quote-button',
     t.inbox.composer.camera,
     t.inbox.composer.attach,
-    t.savedReplies.open,
-    t.inbox.composer.emoji,
+    t.crm.inbox.composer.quickReplies,
+    t.crm.inbox.composer.emojiStickers,
   ]);
 });
 
@@ -62,15 +62,19 @@ test('open window without pricing.read: no price tag', async () => {
     t.inbox.composer.send,
     t.inbox.composer.camera,
     t.inbox.composer.attach,
-    t.savedReplies.open,
-    t.inbox.composer.emoji,
+    t.crm.inbox.composer.quickReplies,
+    t.crm.inbox.composer.emojiStickers,
   ]);
 });
 
 test('closed window: the note on its own line; under it «أرسل قالبًا» on the physical left, the icons on the right', async () => {
   await show(ago(3 * 24 * 60));
   const order = shown(leftToRight(screen.getByTestId('closed-row'), true));
-  expect(order).toEqual([t.inbox.composer.sendTemplate, 'quote-button', t.savedReplies.open]);
+  expect(order).toEqual([
+    t.inbox.composer.sendTemplate,
+    'quote-button',
+    t.crm.inbox.composer.quickReplies,
+  ]);
   expect(within(screen.getByTestId('closed-row')).queryByTestId('closed-note')).toBeNull();
   expect(screen.queryByTestId('closed-note')).toBeNull(); // the reopen bar says why
   expect(screen.getByTestId('reopen-bar')).toBeTruthy();

@@ -26,23 +26,45 @@ jest.mock('expo-router', () => ({
   useLocalSearchParams: () => ({ phone: '+966552147730' }),
 }));
 
-const student = { id: uid('st1'), name: 'سلمى', code: 'AB-0001', teacher_name: null, status: 'active' as const, subscription: null };
+const student = {
+  id: uid('st1'),
+  name: 'سلمى',
+  code: 'AB-0001',
+  teacher_name: null,
+  status: 'active' as const,
+  subscription: null,
+};
 const people = { guardian: null, lead: null, students: [student] };
 
 async function open(last = minutesAgo(5), teacher = false) {
   const th = detail([inbound], { thread: { ...thread, last_inbound_at: last }, people });
   mockApiFetch.mockImplementation(async (p: string) =>
-    p === '/saved-replies' ? REPLIES : p === '/me/profile' ? ME : p === '/messages/gate' ? { open: true, reason: null, queued: 0 } : th,
+    p === '/saved-replies'
+      ? REPLIES
+      : p === '/me/profile'
+        ? ME
+        : p === '/messages/gate'
+          ? { open: true, reason: null, queued: 0 }
+          : th,
   );
   const ui = <ThreadScreen />;
-  await renderWithQuery(teacher ? <ThreadModeProvider value={{ kind: 'teacher', teacherId: 't1' }}>{ui}</ThreadModeProvider> : ui, createTestQueryClient());
+  await renderWithQuery(
+    teacher ? (
+      <ThreadModeProvider value={{ kind: 'teacher', teacherId: 't1' }}>{ui}</ThreadModeProvider>
+    ) : (
+      ui
+    ),
+    createTestQueryClient(),
+  );
   await screen.findByText(inbound.body ?? '');
 }
 const box = () => screen.getByLabelText(t.crm.inbox.composer.placeholder);
-const button = () => screen.getByRole('button', { name: t.savedReplies.open });
+const button = () => screen.getByRole('button', { name: t.crm.inbox.composer.quickReplies });
 const openReplies = async () => {
   await fireEvent.press(screen.getByRole('button', { name: t.inbox.composer.attach }));
-  await fireEvent.press(within(screen.getByTestId('attach-sheet')).getByRole('button', { name: t.savedReplies.open }));
+  await fireEvent.press(
+    within(screen.getByTestId('attach-sheet')).getByRole('button', { name: t.savedReplies.open }),
+  );
 };
 
 beforeEach(() => {
@@ -57,7 +79,9 @@ test('the paperclip’s tile opens the sheet; a tap fills the box with the place
   expect(box().props.value).toBe('السلام عليكم، كيف نخدمك؟');
   await openReplies();
   await fireEvent.press(await screen.findByRole('button', { name: new RegExp('^الأسعار') }));
-  expect(box().props.value).toBe('السلام عليكم، كيف نخدمك؟\nأهلًا هدى سالم، معك سارة. تجد الأسعار مرفقة لـسلمى.');
+  expect(box().props.value).toBe(
+    'السلام عليكم، كيف نخدمك؟\nأهلًا هدى سالم، معك سارة. تجد الأسعار مرفقة لـسلمى.',
+  );
   expect(mockApiSend).not.toHaveBeenCalled();
   expect(screen.getByTestId('saved-reply-chip')).toBeTruthy();
 });
@@ -101,16 +125,28 @@ test('the staged file: removable; «أرسل» sends the text, then stages and s
   await openReplies();
   await fireEvent.press(await screen.findByRole('button', { name: /^الأسعار/ }));
   const chip = screen.getByTestId('saved-reply-chip');
-  await fireEvent.press(within(chip).getByRole('button', { name: t.savedReplies.stagedRemove.replace('{name}', 'الأسعار.pdf') }));
+  await fireEvent.press(
+    within(chip).getByRole('button', {
+      name: t.savedReplies.stagedRemove.replace('{name}', 'الأسعار.pdf'),
+    }),
+  );
   expect(screen.queryByTestId('saved-reply-chip')).toBeNull();
   await openReplies();
   await fireEvent.press(await screen.findByRole('button', { name: /^الأسعار/ }));
   await fireEvent.press(screen.getByRole('button', { name: t.inbox.composer.send }));
   await waitFor(() => expect(mockApiSend).toHaveBeenCalledTimes(3));
   const paths = mockApiSend.mock.calls.map((c: unknown[]) => c[1]);
-  expect(paths).toEqual(['/threads/%2B966552147730/text', `/saved-replies/${REPLIES[0]?.id}/stage`, '/threads/%2B966552147730/file']);
+  expect(paths).toEqual([
+    '/threads/%2B966552147730/text',
+    `/saved-replies/${REPLIES[0]?.id}/stage`,
+    '/threads/%2B966552147730/file',
+  ]);
   const [stageId, fileBody] = [mockApiSend.mock.calls[1]?.[2], mockApiSend.mock.calls[2]?.[2]];
-  expect(fileBody).toEqual({ clientRequestId: stageId.clientRequestId, path: 'out/s1/r/x.pdf', filename: 'الأسعار.pdf' });
+  expect(fileBody).toEqual({
+    clientRequestId: stageId.clientRequestId,
+    path: 'out/s1/r/x.pdf',
+    filename: 'الأسعار.pdf',
+  });
   await waitFor(() => expect(screen.queryByTestId('saved-reply-chip')).toBeNull());
 });
 
@@ -127,4 +163,5 @@ test('a teacher never gets quick replies (no paperclip, no button)', async () =>
   await open(minutesAgo(5), true);
   expect(screen.queryByRole('button', { name: t.inbox.composer.attach })).toBeNull();
   expect(screen.queryByRole('button', { name: t.savedReplies.open })).toBeNull();
+  expect(screen.queryByRole('button', { name: t.crm.inbox.composer.quickReplies })).toBeNull();
 });

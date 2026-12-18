@@ -12,10 +12,11 @@ import { CameraButton } from './CameraButton';
 export function ComposerTools({ p, onEmoji }: ComposerToolsProps) {
   const { color } = useTheme();
   const c = t.inbox.composer;
+  const w = t.crm.inbox.composer;
   if (!p.staff) {
     return (
       <>
-        <IconButton label={c.emoji} onPress={onEmoji}>
+        <IconButton label={w.emoji} onPress={onEmoji}>
           <EmojiIcon color={color.ink3} />
         </IconButton>
         <IconButton label={c.sendTemplate} onPress={p.onTemplate}>
@@ -26,10 +27,10 @@ export function ComposerTools({ p, onEmoji }: ComposerToolsProps) {
   }
   return (
     <>
-      <IconButton label={c.emoji} onPress={onEmoji}>
+      <IconButton label={w.emojiStickers} onPress={onEmoji}>
         <EmojiIcon color={color.ink3} />
       </IconButton>
-      <IconButton label={t.savedReplies.open} onPress={p.onReplies}>
+      <IconButton label={w.quickReplies} onPress={p.onReplies}>
         <SavedReplyIcon color={color.ink3} />
       </IconButton>
       <AttachFile

@@ -11299,6 +11299,7 @@
         "expand": "Write full screen",
         "collapse": "Shrink",
         "emoji": "Emoji",
+        "emojiStickers": "Emoji and stickers",
         "quickReplies": "Saved replies",
         "attach": "Attach a file",
         "send": "Send"
