@@ -27,7 +27,12 @@ export function CrmChatBar(props: CrmChatBarProps) {
         )}
       </View>
       {bar.view.viewing === null ? null : (
-        <AppText style={{ fontSize: type.size.sm, color: color.act }}>{bar.view.viewing}</AppText>
+        <AppText
+          accessibilityLiveRegion="polite"
+          style={{ fontSize: type.size.sm, color: color.lapis }}
+        >
+          {bar.view.viewing}
+        </AppText>
       )}
       <CrmChatActions
         may={bar.view.actions}

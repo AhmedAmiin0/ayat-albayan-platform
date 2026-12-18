@@ -1,7 +1,7 @@
 import { ApiError } from '@ab/client-core';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { AppState } from 'react-native';
-import { t } from '@ab/mobile-kit';
+import { palette, t } from '@ab/mobile-kit';
 import { aTeamPerson } from '@ab/shared/testing';
 import { mockCall } from '@ab/testing/mock-call';
 import { renderWithQuery } from '@/test/query';
@@ -66,7 +66,9 @@ test('in the background it says «viewing» but marks nothing read', async () =>
 test('«{name} يشاهد هذه المحادثة الآن» for a colleague; the lead owner is shown apart', async () => {
   answerCrm(mockApi, { state: stateOf({ assignee: HIND, viewers: [HIND], lead_owner: HIND }) });
   await show();
-  expect(await screen.findByText(t.crm.inbox.viewing.replace('{name}', 'هند'))).toBeTruthy();
+  const viewing = await screen.findByText(t.crm.inbox.viewing.replace('{name}', 'هند'));
+  expect(viewing.props.accessibilityLiveRegion).toBe('polite');
+  expect(viewing).toHaveStyle({ color: palette.light.lapis });
   expect(screen.getByText(A.assignedTo.replace('{name}', 'هند'))).toBeTruthy();
   expect(screen.getByText(t.crm.inbox.screen.leadOwner.replace('{name}', 'هند'))).toBeTruthy();
 });
