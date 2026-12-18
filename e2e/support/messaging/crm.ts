@@ -9,7 +9,7 @@ const MIGRATIONS = join(import.meta.dirname, '../../../packages/db/supabase/migr
 /** The backfill migration's text, run again inside a rolled-back spec. */
 export const BACKFILL = readFileSync(join(MIGRATIONS, '20261222000120_crm_backfill.sql'), 'utf8');
 
-export interface ContactRow {
+interface ContactRow {
   display_name: string | null;
   guardian: boolean;
   teacher: boolean;
@@ -41,7 +41,7 @@ export async function conversationsOf(
   return r ?? { conversations: 0, filled: false };
 }
 
-export interface Parity {
+interface Parity {
   summary_gaps: number;
   message_gaps: number;
   wrong_conversation_gaps: number;

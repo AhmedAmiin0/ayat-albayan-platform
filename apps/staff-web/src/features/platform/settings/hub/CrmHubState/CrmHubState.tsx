@@ -1,7 +1,7 @@
 import { t } from '@ab/web-kit';
 import { useCrmHubState } from './use-crm-hub-state';
 
-/** «يعمل n من 10» once the sections answered; a named dash before or on a failed read. */
+/** "n of 10 on" once the sections answered; a named dash before or on a failed read. */
 export function CrmHubState() {
   const text = useCrmHubState();
   if (text === null)

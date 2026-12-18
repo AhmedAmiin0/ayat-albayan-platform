@@ -1,2 +1,2 @@
-export { CrmGateModule, CrmSection, CrmSectionGate } from './gate';
+export { CrmGateModule, CrmSection } from './gate';
 export { CrmSectionsModule } from './sections';
