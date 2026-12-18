@@ -6881,7 +6881,12 @@
     "empty": "No books yet",
     "emptyHint": "Upload a PDF so teachers can open it in the lesson.",
     "listLabel": "Library books",
-    "pages": "{n} pages",
+    "pages": {
+      "one": "1 page",
+      "two": "2 pages",
+      "few": "{n} pages",
+      "other": "{n} pages"
+    },
     "noPages": "Pages not counted yet",
     "status": {
       "processing": "Processing",
@@ -6899,7 +6904,7 @@
       "off": "Off"
     },
     "actions": {
-      "assign": "Teachers",
+      "assign": "Choose teachers",
       "rename": "Rename",
       "retry": "Retry"
     },

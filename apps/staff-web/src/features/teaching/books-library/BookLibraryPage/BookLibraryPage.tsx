@@ -1,13 +1,4 @@
-import {
-  Button,
-  Cartouche,
-  EmptyState,
-  FormAlert,
-  HeadActions,
-  ListSkeleton,
-  PageHead,
-  t,
-} from '@ab/web-kit';
+import { Button, Cartouche, EmptyState, HeadActions, PageHead, QueryState, t } from '@ab/web-kit';
 import { AssignDialog } from './AssignDialog';
 import { BookRow } from './BookRow';
 import { RenameDialog } from './RenameDialog';
@@ -30,27 +21,30 @@ export function BookLibraryPage() {
         />
       </PageHead>
       <p className="mb-4 max-w-prose text-body text-pretty text-ink-2">{t.bookLibrary.subtitle}</p>
-      {v.failed && <FormAlert>{t.common.loadFailed}</FormAlert>}
-      {v.loading && <ListSkeleton />}
-      {v.empty && (
-        <EmptyState
-          title={t.bookLibrary.empty}
-          action={
-            <Button type="button" onClick={v.openUpload}>
-              {t.bookLibrary.upload}
-            </Button>
-          }
-        >
-          {t.bookLibrary.emptyHint}
-        </EmptyState>
-      )}
-      {v.books.length > 0 && (
-        <ul aria-label={t.bookLibrary.listLabel} className="grid gap-3">
-          {v.books.map((book) => (
-            <BookRow key={book.id} book={book} onAssign={v.assign} onRename={v.rename} />
-          ))}
-        </ul>
-      )}
+      <QueryState
+        query={v.list}
+        isEmpty={v.isEmpty}
+        empty={
+          <EmptyState
+            title={t.bookLibrary.empty}
+            action={
+              <Button type="button" onClick={v.openUpload}>
+                {t.bookLibrary.upload}
+              </Button>
+            }
+          >
+            {t.bookLibrary.emptyHint}
+          </EmptyState>
+        }
+      >
+        {(data) => (
+          <ul aria-label={t.bookLibrary.listLabel} className="grid gap-3">
+            {data.books.map((book) => (
+              <BookRow key={book.id} book={book} onAssign={v.assign} onRename={v.rename} />
+            ))}
+          </ul>
+        )}
+      </QueryState>
       {v.uploading && <UploadDialog onClose={v.closeUpload} />}
       {v.assigning && <AssignDialog book={v.assigning} onClose={v.closeAssign} />}
       {v.renaming && <RenameDialog book={v.renaming} onClose={v.closeRename} />}
