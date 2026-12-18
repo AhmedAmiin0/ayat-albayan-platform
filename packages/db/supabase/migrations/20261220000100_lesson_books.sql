@@ -9,8 +9,9 @@
 --    picker, and a report keeps the book's title in its own content.
 -- 2. lesson_book_teachers: the teachers of a «chosen» book.
 -- 3. may_open_book(book, teacher): the one rule of who opens a book, read by the API and RLS.
--- 4. RLS: admins read everything; a teacher reads the ready, enabled books open to them. Clients
---    never write: the API (service role) checks permissions, the upload and the job's results.
+-- 4. RLS: admins read everything; a teacher (only a teacher) reads the ready, enabled books open
+--    to them. Clients never write: the API (service role) checks permissions, the upload and
+--    the job's results.
 -- 5. Bucket lesson-books: private, 60 MiB (books_max_mb's ceiling, under the files host's 64 MB
 --    wall). A client uploads application/pdf only (the API signs source.pdf alone and checks its
 --    first bytes); the JPEG pages and manifest.json are the job's own writes. No storage.objects
@@ -93,7 +94,7 @@ create policy lesson_books_admin_read on public.lesson_books for select to authe
 
 drop policy if exists lesson_books_teacher_read on public.lesson_books;
 create policy lesson_books_teacher_read on public.lesson_books for select to authenticated
-  using (status = 'ready' and enabled and (
+  using (status = 'ready' and enabled and (select public.my_teacher_id()) is not null and (
     audience = 'all_teachers'
     or (audience = 'owner' and owner_teacher_id = (select public.my_teacher_id()))
     or (audience = 'chosen' and exists (

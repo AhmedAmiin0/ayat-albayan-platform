@@ -12,6 +12,9 @@ import { seedLiveLesson } from '../../support/teaching/mushaf-room';
 // line per book page; the teacher removes one, and the PDF prints the rest.
 
 const R = ar.bookReport;
+// Text read back from the PDF keeps Arabic in visual order with the lam-alef ligature unturned,
+// so the PDF checks use a ligature-free word of the section title and Latin book titles.
+const TITLE_WORD = 'صفحات';
 
 test.describe('lesson books: the marks in the report', () => {
   test.beforeEach(async () => setSetting('report_form_v2', true));
@@ -23,8 +26,8 @@ test.describe('lesson books: the marks in the report', () => {
   }) => {
     test.setTimeout(240_000);
     const { lessonId, studentId } = await seedLiveLesson('طالبة الكتب');
-    const keptTitle = 'كتاب التلاوة';
-    const droppedTitle = 'كتاب القواعد';
+    const keptTitle = 'Recitation Book Q7';
+    const droppedTitle = 'Rules Book Z3';
     const kept = await seedRenderedBook(browser, { title: keptTitle, pages: BOOK_PAGES });
     const dropped = await seedRenderedBook(browser, { title: droppedTitle, pages: BOOK_PAGES });
     const on = (book: typeof kept, page: number) => ({
@@ -77,7 +80,8 @@ test.describe('lesson books: the marks in the report', () => {
     await expect(teacher.getByText(ar.reports.submitted)).toBeVisible();
 
     const pdf = await reportPdfText(lessonId);
-    expect(pdfHas(pdf, R.title)).toBe(true);
+    expect(R.title).toContain(TITLE_WORD);
+    expect(pdfHas(pdf, TITLE_WORD)).toBe(true);
     expect(pdfHas(pdf, keptTitle)).toBe(true);
     expect(pdfHas(pdf, droppedTitle)).toBe(false);
     await teacher.context().close();

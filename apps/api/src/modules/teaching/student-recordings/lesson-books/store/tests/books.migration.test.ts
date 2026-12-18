@@ -30,6 +30,11 @@ describe('migration 20261220000100: lesson books', () => {
     expect(books).not.toMatch(/for (insert|update|delete|all) to authenticated/u);
   });
 
+  it('only a teacher reads the open books: a guardian never sees an all-teachers book', () => {
+    const policy = /create policy lesson_books_teacher_read[\s\S]*?;/u.exec(books)?.[0];
+    expect(policy).toContain('(select public.my_teacher_id()) is not null and');
+  });
+
   it('the bucket is private and capped at 60 MiB', () => {
     expect(books).toMatch(/\('lesson-books', 'lesson-books', false, 62914560/u);
   });
