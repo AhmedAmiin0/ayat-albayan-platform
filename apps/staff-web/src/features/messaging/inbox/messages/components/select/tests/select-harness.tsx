@@ -10,17 +10,17 @@ import { renderWithClient } from '@/features/messaging/inbox/testing/test-utils'
 
 export const FIRST = message({
   id: '0b6f4a52-1c3e-4f7a-8b9d-1e2f3a4b5c61',
-  body: 'هل يمكن تغيير الموعد؟',
+  body: 'Can we move the time?',
   created_at: '2026-12-18T07:52:00Z',
   forwardable: true,
   replyable: true,
 });
 export const SECOND = message({
   id: '0b6f4a52-1c3e-4f7a-8b9d-1e2f3a4b5c62',
-  body: 'نعم بإذن الله',
+  body: 'Yes, God willing',
   direction: 'outbound',
   status: 'sent',
-  sender_name: 'زهراء',
+  sender_name: 'Zahra',
   created_at: '2026-12-18T07:55:00Z',
   forwardable: true,
   replyable: true,
@@ -37,7 +37,7 @@ const base = {
 /** The chat's log with the bar where the reply box sits, as ThreadPane mounts them. */
 export function renderChat(messages: MessageView[] = [FIRST, SECOND]) {
   return renderWithClient(
-    <ChatActionsProvider thread={thread({ display_name: 'أم يوسف' })} enabled>
+    <ChatActionsProvider thread={thread({ display_name: 'Umm Yusuf' })} enabled>
       <MessageLog {...base} messages={messages} />
       <SelectionBar />
     </ChatActionsProvider>,
