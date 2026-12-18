@@ -3,8 +3,8 @@ import { createStore, type StoreApi } from 'zustand/vanilla';
 import { isLeader, publishesData, without } from '../../mushaf';
 import {
   dropPointer,
+  eraseTarget,
   initialBookState,
-  nearestMark,
   reduceBook,
   type BookSender,
   type BookState,
@@ -23,7 +23,7 @@ interface Core {
  * a ring the leader's page lost (a reload, a missed message).
  */
 const clearsForAll = (me: BookSender, msg: BookMessage): boolean =>
-  isLeader(me.role) && msg.t === 'unmark';
+  isLeader(me.role) && (msg.t === 'unmark' || msg.t === 'unhl');
 
 function wire(me: BookSender, sinks: Set<BookSink>): Core {
   const state = createStore<BookState>(initialBookState);
@@ -55,9 +55,10 @@ function pageActions({ state, act }: Core) {
     setStudentPerm: (on: boolean) => void act({ t: 'perm', student: on }),
     point: (at: { p: number; x: number; y: number }) => void act({ t: 'point', ...at }),
     unmark: (id: string) => void act({ t: 'unmark', id }),
+    unhighlight: (id: string) => void act({ t: 'unhl', id }),
     erase: (at: { x: number; y: number }, box: { w: number; h: number }) => {
-      const id = nearestMark(state.getState(), { at, box });
-      if (id !== null) act({ t: 'unmark', id });
+      const target = eraseTarget(state.getState(), { at, box });
+      if (target !== null) act(target);
     },
   };
 }
@@ -86,6 +87,10 @@ export function createBookStore(
     mark: (at) => {
       const id = newId();
       return core.act({ t: 'mark', id, ...at }) ? id : null;
+    },
+    highlight: (at) => {
+      const id = newId();
+      return core.act({ t: 'hl', id, ...at }) ? id : null;
     },
     setNote: (id, text) => state.setState((s) => withNote(s, { id, text })),
     receive: (msg, from) => state.setState((s) => reduceBook(s, { msg, from })),

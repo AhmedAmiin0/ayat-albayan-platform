@@ -3,13 +3,18 @@ export { mayApplyBook } from './book-permissions';
 export { dropPointer } from './book-handlers';
 export { reduceBook } from './book-reducer';
 export { bookSyncMessages } from './book-sync';
-export { nearestMark } from './nearest-mark';
+export { bandOf, hasWidth } from './band';
+export { eraseTarget, nearestMark } from './nearest-mark';
 export { toPageUnits, toScreen } from './page-units';
 export type {
+  BandBox,
+  BookBand,
   BookMark,
   BookSender,
   BookState,
+  EraseTarget,
   OpenBook,
+  PageBand,
   PageBox,
   PagePoint,
   PageRing,

@@ -1,7 +1,7 @@
-import type { BookMessage, MarkKind } from '@ab/shared';
+import type { BandColor, BookMessage, MarkKind } from '@ab/shared';
 import type { StoreApi } from 'zustand/vanilla';
 import type { ChannelStore } from '../../mushaf';
-import type { BookSender, BookState, OpenBook, PageBox, PagePoint } from '../model';
+import type { BandBox, BookSender, BookState, OpenBook, PageBox, PagePoint } from '../model';
 
 export type BookSink = (msg: BookMessage) => void;
 
@@ -9,6 +9,12 @@ export type BookSink = (msg: BookMessage) => void;
 export interface MarkAt extends PagePoint {
   p: number;
   k: MarkKind;
+}
+
+/** A band to draw on the open book: its page, box in page units and colour. */
+export interface BandAt extends BandBox {
+  p: number;
+  c: BandColor;
 }
 
 /** A pointer on the open book's page. */
@@ -35,7 +41,10 @@ export interface BookStore extends ChannelStore<BookMessage> {
   /** Puts a ring; its id, or null when this viewer may not mark now. */
   mark(at: MarkAt): string | null;
   unmark(id: string): void;
-  /** The eraser: the nearest ring within reach of the tap on the rendered image. */
+  /** Draws a band; its id, or null when this viewer may not draw now. */
+  highlight(at: BandAt): string | null;
+  unhighlight(id: string): void;
+  /** The eraser: the band under the tap, else the nearest ring within reach. */
   erase(at: PagePoint, box: PageBox): void;
   point(at: PointAt): void;
   /** Local only: the teacher's one-line note on a ring; empty removes it. */

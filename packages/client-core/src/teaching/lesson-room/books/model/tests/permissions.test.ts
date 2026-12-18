@@ -17,7 +17,7 @@ const LEADER_ONLY: BookMessage[] = [
   { t: 'close' },
   { t: 'goto', p: 7 },
   { t: 'perm', student: true },
-  { t: 'sync', first: true, b: null, v: null, p: 1, st: true, m: [] },
+  { t: 'sync', first: true, b: null, v: null, p: 1, st: true, m: [], hb: [] },
 ];
 const mark: BookMessage = { t: 'mark', id: MARK_ID, p: 1, x: 0.5, y: 0.5, k: 'mistake' };
 const point: BookMessage = { t: 'point', p: 1, x: 0.5, y: 0.5 };
@@ -69,5 +69,18 @@ describe('book permissions', () => {
     const off = reduceBook(state, { msg: { t: 'perm', student: false }, from: TEACHER });
     expect(Object.keys(off.pointers)).toEqual([TEACHER.identity]);
     expect(reduceBook(off, { msg: { t: 'perm', student: false }, from: TEACHER })).toBe(off);
+  });
+
+  const STUDENT_TOOLS = ['hl', 'unhl', 'mark', 'unmark', 'point'] as const;
+  it.each(STUDENT_TOOLS)('%s: leaders always, the family side only while allowed', (type) => {
+    const off = aBookState().build();
+    const on = aBookState().studentsAllowed().build();
+    (['teacher', 'admin'] as const).forEach((r) => expect(mayApplyBook(type, r, off)).toBe(true));
+    (['guest', 'guardian'] as const).forEach((r) => {
+      expect(mayApplyBook(type, r, off)).toBe(false);
+      expect(mayApplyBook(type, r, on)).toBe(true);
+    });
+    expect(mayApplyBook(type, 'sales', on)).toBe(false);
+    expect(mayApplyBook(type, null, on)).toBe(false);
   });
 });

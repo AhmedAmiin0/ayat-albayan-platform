@@ -37,7 +37,15 @@ describe('useReportPageLines', () => {
     expect(result.current).toBeUndefined();
     await waitFor(() =>
       expect(result.current).toEqual([
-        { book_id: BOOK, book: 'نور البيان', page: 14, mistake: 0, tajweed: 1, notes: [] },
+        {
+          book_id: BOOK,
+          book: 'نور البيان',
+          page: 14,
+          mistake: 0,
+          tajweed: 1,
+          highlight: 0,
+          notes: [],
+        },
       ]),
     );
   });
