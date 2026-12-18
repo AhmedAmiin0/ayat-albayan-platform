@@ -70,16 +70,30 @@ export function reportPageLines(page: Page) {
 }
 
 const PAGES_CALL = /\/lessons\/[^/]+\/books\/[^/]+\/pages$/;
-const lastPagesAnswer = new WeakMap<Page, string>();
+const pagesLog = new WeakMap<Page, string[]>();
+const isPagesCall = (url: string): boolean => PAGES_CALL.test(new URL(url).pathname);
+const note = (page: Page, line: string): void => {
+  pagesLog.set(page, [...(pagesLog.get(page) ?? []), line].slice(-6));
+};
 
-/** Keeps the room's last pages answer, so a page that never shows says why. */
+/** Keeps the room's pages calls (sent, failed, answered), so a page that never shows says why. */
 export function watchBookPages(page: Page): void {
-  page.on('response', (res) => {
-    if (!PAGES_CALL.test(new URL(res.url()).pathname)) return;
+  const context = page.context();
+  context.on('request', (req) => {
+    if (isPagesCall(req.url())) note(page, `sent ${req.method()}`);
+  });
+  context.on('requestfailed', (req) => {
+    if (isPagesCall(req.url())) note(page, `failed ${req.failure()?.errorText ?? ''}`);
+  });
+  context.on('response', (res) => {
+    if (!isPagesCall(res.url())) return;
     void res.text().then(
-      (body) => lastPagesAnswer.set(page, `${res.status()} ${body.slice(0, 300)}`),
-      () => lastPagesAnswer.set(page, `${res.status()} (no body)`),
+      (body) => note(page, `${res.status()} ${body.slice(0, 200)}`),
+      () => note(page, `${res.status()} (no body)`),
     );
+  });
+  page.on('console', (m) => {
+    if (m.type() === 'error') note(page, `console ${m.text().slice(0, 200)}`);
   });
 }
 
@@ -87,11 +101,12 @@ export function watchBookPages(page: Page): void {
 export async function expectBookPage(page: Page, pageNo: number): Promise<void> {
   const ui = bookRoom(page);
   await expect(ui.stage).toHaveAttribute('data-page', String(pageNo), { timeout: 20_000 });
-  const why = () => `pages call: ${lastPagesAnswer.get(page) ?? 'none seen'}`;
+  const why = () => `pages calls: ${(pagesLog.get(page) ?? ['none seen']).join(' | ')}`;
   await expect(ui.image, { message: why() })
     .toBeVisible({ timeout: 15_000 })
-    .catch(() => {
-      throw new Error(`book page ${pageNo} has no image; ${why()}`);
+    .catch(async () => {
+      const shown = (await ui.stage.innerText()).replace(/\s+/g, ' ').slice(0, 300);
+      throw new Error(`book page ${pageNo} has no image; stage: ${shown}; ${why()}`);
     });
   const decoded = () => ui.image.evaluate((img) => Number(Reflect.get(img, 'naturalWidth')));
   const src = await ui.image.getAttribute('src');

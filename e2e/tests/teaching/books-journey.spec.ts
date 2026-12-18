@@ -1,3 +1,4 @@
+import { counted } from '@ab/core';
 import { ar, expect, test } from '../../support/core/fixtures';
 import { USERS } from '../../support/core/users';
 import { bookPdf, bookVersion } from '../../support/teaching/book-pdf';
@@ -49,7 +50,7 @@ test.describe('lesson books: the library', () => {
     expect([ready.status, ready.page_count]).toEqual(['ready', BOOK_PAGES]);
     await admin.reload();
     await expect(row).toContainText(L.status.ready);
-    await expect(row).toContainText(L.pages.replace('{n}', String(BOOK_PAGES)));
+    await expect(row).toContainText(counted(L.pages, BOOK_PAGES));
 
     // An admin upload starts «chosen» with nobody: no teacher sees it yet.
     const teacher = await asRole('teacher');
