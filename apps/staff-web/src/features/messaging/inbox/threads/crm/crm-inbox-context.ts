@@ -9,7 +9,7 @@ export const CrmScopeContext = createContext<CrmScope>({
   on: false,
   preview: undefined,
   setPreview: noop,
-  opened: null,
+  opened: {},
   open: noop,
 });
 

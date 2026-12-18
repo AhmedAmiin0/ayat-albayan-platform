@@ -1,4 +1,4 @@
-import type { SnoozePreset } from '@/features/messaging/inbox/threads/crm/crm.schemas';
+import type { SnoozePreset } from '@ab/client-core';
 
 export interface SnoozePickerProps {
   disabled: boolean;

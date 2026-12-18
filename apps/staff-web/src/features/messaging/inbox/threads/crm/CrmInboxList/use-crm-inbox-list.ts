@@ -1,11 +1,11 @@
+import { crmListFilter, type ChannelChoice, type CrmListTab } from '@ab/client-core';
 import { inboxTabSchema } from '@ab/shared';
 import { useState } from 'react';
 import type { TabOption } from '@ab/web-kit';
 import { useCrmScope } from '@/features/messaging/inbox/threads/crm/crm-inbox-context';
-import type { ChannelChoice, CrmListTab } from '@/features/messaging/inbox/threads/crm/crm.schemas';
 import { listTabs, TAB_WORDS } from '@/features/messaging/inbox/threads/crm/crm-tabs';
 import { useCrmViewer } from '@/features/messaging/inbox/threads/crm/use-crm-viewer';
-import { CHANNEL_OPTIONS, listFilter, shownTab, takesChats } from './crm-inbox-list.helpers';
+import { CHANNEL_OPTIONS, shownTab, takesChats } from './crm-inbox-list.helpers';
 
 /** The tab, channel and person picked; a tab the view no longer shows falls back to the first. */
 export function useCrmInboxList() {
@@ -40,7 +40,7 @@ export function useCrmInboxList() {
     teamStrip: view.teamStrip,
     assignee,
     pickPerson,
-    filter: sqlTab ? listFilter({ tab: sqlTab, channel, assignee, as: preview }) : null,
+    filter: sqlTab ? crmListFilter({ tab: sqlTab, channel, assignee, as: preview }) : null,
     canPreview: viewer.can('inbox.preview_as'),
     canAvailability: preview === undefined && takesChats(viewer),
   };

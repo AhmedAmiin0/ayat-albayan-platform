@@ -1,3 +1,4 @@
+import { aConversationRow } from '@ab/shared/testing';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
@@ -44,5 +45,16 @@ describe('«معاينة كـ» (inbox.preview_as)', () => {
   it('without inbox.preview_as there is no «معاينة كـ»', () => {
     showList({ api: mockApi, role: 'sales', keys: ['inbox.read', 'inbox.read_all'] });
     expect(screen.queryByRole('group', { name: W.preview.label })).toBeNull();
+  });
+
+  it('a row tapped while previewing opens nothing: it is no link at all', async () => {
+    showList({ api: mockApi, role: 'admin', keys: ADMIN_KEYS, rows: [aConversationRow().build()] });
+    fireEvent.click(within(views()).getByRole('button', { name: W.screen.roles.sales }));
+    const list = await screen.findByRole('list', { name: W.screen.listLabel });
+    await waitFor(() => expect(within(list).queryByRole('link')).toBeNull());
+    const row = within(list).getByText(aConversationRow().build().display_name ?? '');
+    fireEvent.click(row);
+    expect(row.closest('a')).toBeNull();
+    expect(mockApi.writes()).toEqual([]);
   });
 });

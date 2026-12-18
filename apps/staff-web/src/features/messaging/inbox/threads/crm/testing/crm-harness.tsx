@@ -1,6 +1,7 @@
 import type { Permission } from '@ab/catalog';
 import type { StaffTree } from '@ab/client-core';
 import { PUBLIC_SETTING_DEFAULTS } from '@ab/settings';
+import type { CrmInboxPreviewRole } from '@ab/shared';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render } from '@testing-library/react';
 import type { ReactElement, ReactNode } from 'react';
@@ -30,20 +31,33 @@ export interface CrmRender {
   keys?: Permission[];
   on?: boolean;
   /** A fixed scope (an opened chat, a preview) instead of the page's own. */
-  scope?: Partial<CrmScope>;
+  scope?: FixedScope;
+}
+
+/** The chat the test opened from the gated list, and the preview picked. */
+interface FixedScope {
+  opened?: { thread: string; id: string; serverNow: string } | null;
+  preview?: CrmInboxPreviewRole | undefined;
 }
 
 const OFF_SCOPE: CrmScope = {
   on: false,
   preview: undefined,
   setPreview: () => undefined,
-  opened: null,
+  opened: {},
   open: () => undefined,
 };
 
-const scoped = (ui: ReactNode, scope: Partial<CrmScope> | undefined) =>
+const fixed = ({ opened, preview }: FixedScope): CrmScope => ({
+  ...OFF_SCOPE,
+  on: true,
+  preview,
+  opened: opened ? { [opened.thread]: { id: opened.id, serverNow: opened.serverNow } } : {},
+});
+
+const scoped = (ui: ReactNode, scope: FixedScope | undefined) =>
   scope ? (
-    <CrmScopeContext value={{ ...OFF_SCOPE, on: true, ...scope }}>{ui}</CrmScopeContext>
+    <CrmScopeContext value={fixed(scope)}>{ui}</CrmScopeContext>
   ) : (
     <CrmInboxScope>{ui}</CrmInboxScope>
   );

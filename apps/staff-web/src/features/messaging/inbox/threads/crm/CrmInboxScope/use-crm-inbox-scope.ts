@@ -1,10 +1,17 @@
-import type { CrmInboxPreviewRole } from '@ab/shared';
+import { createCrmInboxScope, useCrmScope as useScopeSlice } from '@ab/client-core';
 import { useState } from 'react';
-import type { CrmOpened, CrmScope } from '@/features/messaging/inbox/threads/crm/crm-inbox.types';
+import type { CrmScope } from '@/features/messaging/inbox/threads/crm/crm-inbox.types';
 import { useCrmInboxOn } from '@/features/messaging/inbox/threads/crm/use-crm-inbox-on';
 
+/** One scope store per inbox page: the list and the chat beside it read the same one. */
 export function useCrmInboxScope(): CrmScope {
-  const [preview, setPreview] = useState<CrmInboxPreviewRole | undefined>(undefined);
-  const [opened, open] = useState<CrmOpened | null>(null);
-  return { on: useCrmInboxOn(), preview, setPreview, opened, open };
+  const [store] = useState(createCrmInboxScope);
+  const { setPreview, open } = store.getState();
+  return {
+    on: useCrmInboxOn(),
+    preview: useScopeSlice(store, (s) => s.preview),
+    opened: useScopeSlice(store, (s) => s.opened),
+    setPreview,
+    open,
+  };
 }

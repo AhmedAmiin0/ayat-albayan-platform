@@ -1,15 +1,16 @@
 import {
   crmInboxKeys,
-  currentServerNow,
-  snoozeEnd,
   type CrmInboxMutation,
   type CrmInboxTarget,
+  currentServerNow,
+  invalidateKeys,
+  snoozeEnd,
   type SnoozePreset,
 } from '@ab/client-core';
 import type { CrmInboxState } from '@ab/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { crmWrites, invalidateAll } from './crm-api';
+import { crmWrites } from './crm-api';
 import { writeErrorText } from './crm-words';
 
 /** One write: its stale keys re-read once it settles, a refusal in words. */
@@ -20,7 +21,7 @@ function useWrite<I extends CrmInboxTarget, O>(
   const client = useQueryClient();
   return useMutation({
     mutationFn: write.mutationFn,
-    onSuccess: (_answer, input) => invalidateAll(client, write.staleKeys(input)),
+    onSuccess: (_answer, input) => invalidateKeys(client, write.staleKeys(input)),
     onError: onFail,
   });
 }
@@ -33,7 +34,7 @@ export function useCrmWrites(id: string) {
   const client = useQueryClient();
   const [error, setError] = useState<string | null>(null);
   const fail = async (cause: unknown, input: CrmInboxTarget) => {
-    await invalidateAll(client, crmWrites.claim.staleKeys(input));
+    await invalidateKeys(client, crmWrites.claim.staleKeys(input));
     const now = client.getQueryData<CrmInboxState>(crmInboxKeys.state(input.id));
     setError(writeErrorText(cause, now?.assignee ?? null));
   };

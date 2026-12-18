@@ -23,3 +23,7 @@ export function rowName(row: CrmInboxRow, mode: StaffTree): RowName {
 /** The chat's owner for staff; a teacher sees only their own families, so no owner. */
 export const rowOwner = (row: CrmInboxRow, mode: StaffTree): string | null =>
   mode === 'teacher' ? null : (row.assignee?.name ?? t.crm.inbox.tabs.unassigned);
+
+export const ROW_CLASS =
+  'grid gap-1 border-b border-rule px-2.5 py-3 text-ink no-underline hover:bg-sunk ' +
+  'aria-[current=page]:bg-lapis-wash';

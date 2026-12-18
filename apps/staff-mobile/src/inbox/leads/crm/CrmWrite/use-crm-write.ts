@@ -1,12 +1,13 @@
+import type { CrmWriteMode } from '@ab/client-core';
 import { t, type ComposerTab } from '@ab/mobile-kit';
 import { useState } from 'react';
 import type { CrmChat } from '@/inbox/leads/crm/crm.types';
 import { useCrmChat } from '@/inbox/leads/crm/use-crm-chat';
-import type { CrmWriteProps, WriteMode } from './CrmWrite.types';
+import type { CrmWriteProps } from './CrmWrite.types';
 
 /** «رد» and «ملاحظة داخلية» over the box. */
-function writeTabs(mode: WriteMode, setMode: (next: WriteMode) => void): ComposerTab[] {
-  const tab = (key: WriteMode, label: string): ComposerTab => ({
+function writeTabs(mode: CrmWriteMode, setMode: (next: CrmWriteMode) => void): ComposerTab[] {
+  const tab = (key: CrmWriteMode, label: string): ComposerTab => ({
     key,
     label,
     selected: mode === key,
@@ -28,7 +29,7 @@ function writeRights(chat: CrmChat) {
  */
 export function useCrmWrite({ thread }: Pick<CrmWriteProps, 'thread'>) {
   const chat = useCrmChat(thread);
-  const [mode, setMode] = useState<WriteMode>('reply');
+  const [mode, setMode] = useState<CrmWriteMode>('reply');
   const { readOnly, notes } = writeRights(chat);
   const tabs = notes ? writeTabs(mode, setMode) : undefined;
   return { readOnly, noting: notes && mode === 'note', tabs, id: chat.id ?? '' };

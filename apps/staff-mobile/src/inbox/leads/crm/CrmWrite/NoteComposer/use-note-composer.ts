@@ -1,9 +1,9 @@
-import { crmInboxTeamQuery } from '@ab/client-core';
+import { crmInboxTeamQuery, invalidateKeys } from '@ab/client-core';
 import type { CrmInboxNoteAdd, CrmInboxPerson } from '@ab/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { t } from '@ab/mobile-kit';
-import { crmCalls, crmWrites, invalidateAll } from '@/inbox/leads/crm/crm-api';
+import { crmCalls, crmWrites } from '@/inbox/leads/crm/crm-api';
 import { useCrmViewer } from '@/inbox/leads/crm/use-crm-viewer';
 import type { NoteComposerProps } from './NoteComposer.types';
 import { mentionsIn, withMention } from './note-composer.helpers';
@@ -41,7 +41,7 @@ export function useNoteComposer({ id }: NoteComposerProps) {
     onSuccess: (_note, body) => {
       setText('');
       mentions.reset();
-      return invalidateAll(client, crmWrites.addNote.staleKeys({ id, ...body }));
+      return invalidateKeys(client, crmWrites.addNote.staleKeys({ id, ...body }));
     },
   });
   const body = text.trim();

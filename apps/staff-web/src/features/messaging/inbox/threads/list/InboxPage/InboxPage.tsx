@@ -17,9 +17,9 @@ import { CallsLog } from '@/features/messaging/calls';
 import { CallsTabs } from '@/features/messaging/calls';
 import { useCallsEnabled } from '@/features/messaging/calls';
 import {
+  CrmChatGate,
   CrmInboxList,
   CrmInboxScope,
-  CrmLogNotes,
   useCrmInboxOn,
 } from '@/features/messaging/inbox/threads/crm';
 
@@ -103,9 +103,9 @@ export function InboxPage({ search, onSearch, head }: InboxPageProps) {
         {!callsLog && (crmList ? <CrmInboxList search={shown} today={today} /> : today)}
       </div>
       {phone ? (
-        <CrmLogNotes key={phone} phone={phone}>
+        <CrmChatGate key={phone} phone={phone}>
           <ThreadPane phone={phone} listSearch={listSearch} />
-        </CrmLogNotes>
+        </CrmChatGate>
       ) : (
         <EmptyState title={t.inbox.pickThread} className="self-start max-shell:hidden">
           {t.inbox.pickThreadHint}

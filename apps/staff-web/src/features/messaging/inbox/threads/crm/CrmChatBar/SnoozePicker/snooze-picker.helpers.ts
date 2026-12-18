@@ -1,9 +1,5 @@
+import { SNOOZE_PRESETS, snoozePresetSchema, type SnoozePreset } from '@ab/client-core';
 import { t } from '@ab/web-kit';
-import {
-  SNOOZE_PRESETS,
-  snoozePresetSchema,
-  type SnoozePreset,
-} from '@/features/messaging/inbox/threads/crm/crm.schemas';
 
 export const SNOOZE_OPTIONS = SNOOZE_PRESETS.map((value) => ({
   value,

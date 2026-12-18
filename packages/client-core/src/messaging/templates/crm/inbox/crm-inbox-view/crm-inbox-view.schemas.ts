@@ -14,3 +14,8 @@ export type CrmListTab = z.infer<typeof crmListTabSchema>;
 export const CHANNEL_CHOICES = ['all', 'whatsapp', 'instagram', 'messenger'] as const;
 export const channelChoiceSchema = z.enum(CHANNEL_CHOICES);
 export type ChannelChoice = z.infer<typeof channelChoiceSchema>;
+
+/** The composer's two tabs in a gated chat: a reply to the contact, or a note for the team. */
+export const CRM_WRITE_MODES = ['reply', 'note'] as const;
+export const crmWriteModeSchema = z.enum(CRM_WRITE_MODES);
+export type CrmWriteMode = z.infer<typeof crmWriteModeSchema>;

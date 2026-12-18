@@ -1,11 +1,7 @@
-import { crmInboxTeamQuery } from '@ab/client-core';
+import { crmInboxTeamQuery, invalidateKeys } from '@ab/client-core';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useId } from 'react';
-import {
-  crmCalls,
-  crmWrites,
-  invalidateAll,
-} from '@/features/messaging/inbox/threads/crm/crm-inbox-api';
+import { crmCalls, crmWrites } from '@/features/messaging/inbox/threads/crm/crm-inbox-api';
 import { useCrmViewer } from '@/features/messaging/inbox/threads/crm/use-crm-viewer';
 
 /** Taking new chats is on until switched off (profiles.inbox_available defaults to true). */
@@ -17,7 +13,7 @@ export function useAvailabilityToggle() {
   const save = useMutation({
     mutationFn: crmWrites.availability.mutationFn,
     onSettled: (_answer, _error, body) =>
-      invalidateAll(client, crmWrites.availability.staleKeys(body)),
+      invalidateKeys(client, crmWrites.availability.staleKeys(body)),
   });
   return {
     labelId: useId(),

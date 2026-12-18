@@ -22,3 +22,4 @@ export type {
 } from './crm-inbox-api.types';
 export * from './scope';
 export * from './crm-inbox-view';
+export * from './glue';

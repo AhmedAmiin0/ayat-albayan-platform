@@ -22,13 +22,16 @@ export function useCrmRow({ row, search, serverNow }: CrmRowProps) {
       .filter(Boolean)
       .join(' — '),
     active: search.phone === row.thread,
-    name: title.name,
-    nameDir: title.dir,
-    time: listTime(row.last_message_at, clock, now),
-    channel: W.channel[row.channel],
-    status: W.status[row.status],
-    owner: rowOwner(row, mode),
-    unread: row.my_unread,
+    preview: scope.preview !== undefined,
+    body: {
+      row,
+      name: title.name,
+      nameDir: title.dir,
+      time: listTime(row.last_message_at, clock, now),
+      channel: W.channel[row.channel],
+      status: W.status[row.status],
+      owner: rowOwner(row, mode),
+    },
     open: () => scope.open(opened),
   };
 }

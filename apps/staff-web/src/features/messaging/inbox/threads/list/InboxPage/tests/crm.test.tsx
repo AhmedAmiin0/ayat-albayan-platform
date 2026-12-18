@@ -1,5 +1,5 @@
 import { aConversationRow } from '@ab/shared/testing';
-import { screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { byPath, mockCall } from '@ab/testing/mock-call';
 import { t } from '@ab/web-kit';
@@ -76,5 +76,23 @@ describe('InboxPage with crm_inbox_enabled', () => {
     await waitFor(() =>
       expect(crmReads().map((r) => r.path)).toContainEqual(expect.stringContaining('tab=all')),
     );
+  });
+
+  it('previewing unmounts the open chat, so today\'s thread read (a read mark) is not asked again', async () => {
+    routes();
+    renderCrm(<InboxPage search={{ page: 1, phone: TODAY.phone_e164 }} onSearch={vi.fn()} />, {
+      role: 'admin',
+      keys: ADMIN_KEYS,
+    });
+    const views = await screen.findByRole('group', { name: W.preview.label });
+    const threadReads = () =>
+      mockApi.reads().filter((r) => r.path.startsWith('/threads/%2B')).length;
+    fireEvent.click(within(views).getByRole('button', { name: W.screen.roles.teacher }));
+    const before = threadReads();
+    expect(await screen.findAllByText(/معاينة كما يراها المعلم/)).toHaveLength(2);
+    expect(screen.queryByRole('log')).toBeNull();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(threadReads()).toBe(before);
+    expect(mockApi.writes()).toEqual([]);
   });
 });

@@ -1,4 +1,5 @@
 import type { Permission, UserRole } from '@ab/catalog';
+import type { CrmInboxScope } from '@ab/client-core';
 import type { CrmInboxPreviewRole } from '@ab/shared';
 
 /** The signed-in person as the gated inbox needs them. */
@@ -9,21 +10,12 @@ export interface CrmViewer {
   can: (key: Permission) => boolean;
 }
 
-/** The chat opened from the gated list: its conversation and the page's server time. */
-export interface CrmOpened {
-  thread: string;
-  id: string;
-  serverNow: string;
-}
-
-/** What the list and the open chat share while the inbox section is on. */
-export interface CrmScope {
+/** What the list and the open chat share: the client-core scope store, and the switch. */
+export interface CrmScope extends Pick<
+  CrmInboxScope,
+  'preview' | 'setPreview' | 'opened' | 'open'
+> {
   on: boolean;
-  /** Preview as (inbox.preview_as): every read asks `as`, and nothing writes. */
-  preview: CrmInboxPreviewRole | undefined;
-  setPreview: (as: CrmInboxPreviewRole | undefined) => void;
-  opened: CrmOpened | null;
-  open: (chat: CrmOpened) => void;
 }
 
 /** The open chat's gated side: null id = not opened from the gated list. */

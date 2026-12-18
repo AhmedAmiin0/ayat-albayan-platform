@@ -1,28 +1,22 @@
 import { conversationStatusSchema, type ConversationStatus } from '@ab/catalog';
 import {
-  apiErrorCode,
   channelChoiceSchema,
-  crmListTabSchema,
+  crmAssignedText,
+  crmTabWords,
+  crmWriteErrorText,
   snoozePresetSchema,
   type ChannelChoice,
 } from '@ab/client-core';
-import { crmInboxErrorSchema, type CrmInboxError, type CrmInboxPerson } from '@ab/shared';
+import type { CrmInboxPerson } from '@ab/shared';
 import { t, type FilterPill } from '@ab/mobile-kit';
 import { z } from 'zod';
 
-const A = t.crm.inbox.actions;
 const S = t.crm.inbox.screen;
 const T = t.crm.inbox.tabs;
 const C = t.crm.inbox.channel;
 
-/** «today» is today's list: for sales it is their whole list, named as «all». */
-export const TAB_WORDS = z.record(crmListTabSchema, z.string()).readonly().decode({
-  today: T.all,
-  all: T.all,
-  unassigned: T.unassigned,
-  mine: T.mine,
-  students: T.students,
-});
+/** Today's list is a sales person's whole list, named as all. */
+export const TAB_WORDS = crmTabWords(T);
 
 export const SNOOZE_WORDS = z.record(snoozePresetSchema, z.string()).readonly().decode(S.snooze);
 
@@ -57,22 +51,10 @@ const channelPill = (value: ChannelChoice): FilterPill<ChannelChoice> =>
 
 export const CHANNEL_PILLS = channelChoiceSchema.options.map(channelPill);
 
-/** «مسندة إليكِ», «مسندة إلى: X» or «غير مسندة». */
-export function assignedText(assignee: CrmInboxPerson | null, me: string | null): string {
-  if (assignee === null) return T.unassigned;
-  return assignee.id === me ? A.assignedToMe : A.assignedTo.replace('{name}', assignee.name);
-}
-
-const claimTaken = (winner: CrmInboxPerson | null): string =>
-  winner ? S.claimTaken.replace('{name}', winner.name) : S.claimTakenSomeone;
-
-const BY_CODE: Readonly<Record<CrmInboxError, (winner: CrmInboxPerson | null) => string>> = {
-  conversation_already_assigned: claimTaken,
-  status_change_refused: () => S.statusRefused,
-};
+/** Who owns the chat: me, a named colleague, or nobody. */
+export const assignedText = (assignee: CrmInboxPerson | null, me: string | null): string =>
+  crmAssignedText(t.crm.inbox, assignee, me);
 
 /** A refused write in words; a lost claim names who won it (read again after the 409). */
-export function writeErrorText(error: unknown, winner: CrmInboxPerson | null): string {
-  const code = crmInboxErrorSchema.safeParse(apiErrorCode(error)).data;
-  return code ? BY_CODE[code](winner) : S.writeFailed;
-}
+export const writeErrorText = (error: unknown, winner: CrmInboxPerson | null): string =>
+  crmWriteErrorText(t.crm.inbox, error, winner);

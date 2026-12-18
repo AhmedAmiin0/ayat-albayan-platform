@@ -1,3 +1,4 @@
+import { snoozeEnd, type SnoozePreset } from '@ab/client-core';
 import type { Permission } from '@ab/catalog';
 import {
   nextStatus,
@@ -8,10 +9,8 @@ import {
 import { t, type Clock } from '@ab/web-kit';
 import { fullTime } from '@/features/messaging/inbox/format';
 import type { CrmChat, CrmViewer } from '@/features/messaging/inbox/threads/crm/crm-inbox.types';
-import type { SnoozePreset } from '@/features/messaging/inbox/threads/crm/crm.schemas';
 import {
   assignedText,
-  snoozeEnd,
   STATUS_TONE,
   writeErrorText,
 } from '@/features/messaging/inbox/threads/crm/crm-words';

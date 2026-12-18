@@ -4,6 +4,7 @@ import {
   createInboxLive,
   createLiveSession,
   INBOX_HIDDEN_LEAVE_MS,
+  refreshCrmInbox,
 } from '@ab/client-core';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useSyncExternalStore } from 'react';
@@ -11,7 +12,6 @@ import { supabase } from '@ab/web-kit';
 import { patchLiveCaches } from '@/features/messaging/inbox/api/live-patch';
 import { rereadChat, rereadList } from '@/features/messaging/inbox/api/reread';
 import { threadKeys } from '@/features/messaging/inbox/api/keys';
-import { refreshCrm } from '@/features/messaging/inbox/threads/crm';
 
 /**
  * The inbox's realtime nudge on the web (docs/12 §15), shared logic in @ab/client-core: the private
@@ -70,7 +70,7 @@ export function useInboxRealtime(enabled: boolean): void {
         // above still run and land as the server sent them.
         rows: (phone, rows) => patchLiveCaches(client, phone, rows),
         // The gated inbox's writes on the same channel: their keys go stale (no polling).
-        crm: (payload) => void refreshCrm(client, payload),
+        crm: (payload) => void refreshCrmInbox(client, payload),
       });
     const session = createLiveSession(open, inboxLive.resync);
     const shown = () =>

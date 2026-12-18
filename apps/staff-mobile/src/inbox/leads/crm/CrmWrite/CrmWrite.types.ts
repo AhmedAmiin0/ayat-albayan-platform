@@ -1,8 +1,6 @@
 import type { ComposerTab } from '@ab/mobile-kit';
 import type { ReactNode } from 'react';
 
-export type WriteMode = 'reply' | 'note';
-
 export interface CrmWriteProps {
   /** The key the chat opened with: the phone, or a teacher's opaque ref. */
   thread: string;

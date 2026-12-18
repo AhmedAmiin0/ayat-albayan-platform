@@ -1,8 +1,7 @@
-import { crmInboxStateQuery, crmInboxTeamQuery } from '@ab/client-core';
+import { crmInboxStateQuery, crmInboxTeamQuery, type SnoozePreset } from '@ab/client-core';
 import { useQuery } from '@tanstack/react-query';
 import { useClock } from '@ab/web-kit';
 import { crmCalls } from '@/features/messaging/inbox/threads/crm/crm-inbox-api';
-import type { SnoozePreset } from '@/features/messaging/inbox/threads/crm/crm.schemas';
 import { useCrmChat } from '@/features/messaging/inbox/threads/crm/use-crm-chat';
 import { useCrmPresence } from '@/features/messaging/inbox/threads/crm/use-crm-presence';
 import { useCrmViewer } from '@/features/messaging/inbox/threads/crm/use-crm-viewer';

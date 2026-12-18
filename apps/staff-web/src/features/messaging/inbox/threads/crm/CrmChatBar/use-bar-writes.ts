@@ -1,8 +1,9 @@
+import { invalidateKeys } from '@ab/client-core';
 import type { CrmInboxMutation } from '@ab/client-core';
 import type { CrmInboxState } from '@ab/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { crmWrites, invalidateAll } from '@/features/messaging/inbox/threads/crm/crm-inbox-api';
+import { crmWrites } from '@/features/messaging/inbox/threads/crm/crm-inbox-api';
 
 interface BarWrites {
   stateKey: readonly unknown[];
@@ -23,7 +24,7 @@ export function useBarWrites({ stateKey, refetch }: BarWrites) {
       refetch();
     },
     onSettled: (_s: unknown, _e: unknown, input: I) =>
-      invalidateAll(client, write.staleKeys(input)),
+      invalidateKeys(client, write.staleKeys(input)),
   });
   const claim = useMutation(options(crmWrites.claim));
   const assign = useMutation(options(crmWrites.assign));

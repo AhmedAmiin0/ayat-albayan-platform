@@ -1,4 +1,4 @@
-import { crmInboxTeamQuery } from '@ab/client-core';
+import { crmInboxTeamQuery, invalidateKeys } from '@ab/client-core';
 import {
   crmInboxPreviewRoleSchema,
   type CrmInboxAvailability,
@@ -7,7 +7,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { t, type FilterPill } from '@ab/mobile-kit';
-import { crmCalls, crmWrites, invalidateAll } from '@/inbox/leads/crm/crm-api';
+import { crmCalls, crmWrites } from '@/inbox/leads/crm/crm-api';
 import type { CrmViewer } from '@/inbox/leads/crm/crm.types';
 import { crmScope, useCrmPreview } from '@/inbox/leads/crm/crm-scope';
 import { useCrmViewer } from '@/inbox/leads/crm/use-crm-viewer';
@@ -35,7 +35,7 @@ function useAvailability(viewer: CrmViewer, preview: boolean) {
     mutationFn: (body: CrmInboxAvailability) => crmWrites.availability.mutationFn(body),
     onSuccess: (answer) => {
       setSaved(answer.available);
-      return invalidateAll(client, crmWrites.availability.staleKeys(answer));
+      return invalidateKeys(client, crmWrites.availability.staleKeys(answer));
     },
   });
   const change = (available: boolean) => save.mutate({ available });
