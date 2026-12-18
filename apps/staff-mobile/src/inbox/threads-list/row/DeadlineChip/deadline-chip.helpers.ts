@@ -1,7 +1,7 @@
 import { replyWindow, type ThreadView } from '@ab/shared';
 
 /** Under this many hours left an unanswered chat shows its reply deadline on the list. */
-export const DEADLINE_HOURS = 2;
+const DEADLINE_HOURS = 2;
 
 /** Hours left when the family wrote last and the window closes soon; else null (no chip). */
 export function deadlineHours(

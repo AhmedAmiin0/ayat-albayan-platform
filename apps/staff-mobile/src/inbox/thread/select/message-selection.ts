@@ -6,8 +6,6 @@ export const messageSelection = createMessageSelection();
 
 export const useSelecting = (): boolean => useSelection(messageSelection, (s) => s.phone !== null);
 
-export const useSelectedIds = (): readonly string[] => useSelection(messageSelection, (s) => s.ids);
-
 export const useIsPicked = (id: string): boolean =>
   useSelection(messageSelection, (s) => s.ids.includes(id));
 

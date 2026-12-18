@@ -2,7 +2,7 @@ import type { ReplyWindow } from '@ab/shared';
 import { t } from '@ab/mobile-kit';
 
 /** Under this many hours the dot turns to the act colour: the reply is due soon. */
-export const SOON_HOURS = 2;
+const SOON_HOURS = 2;
 
 interface HintWords {
   short: string;
