@@ -32,8 +32,7 @@ const ADMIN_SETTINGS = '/more/ops/settings';
  * new lead / new message / failed reminder → that number's thread; lesson needs confirmation →
  * Today; report submitted / payment due / new student → the student (the balance card is on that
  * screen); meeting invite → the meetings list; a Google sync alert → the settings (its status
- * card). Without the id it needs, the matching list. Typed
- * by PushKind, so a new kind must pick a screen.
+ * card). Without the id it needs, the matching list. Typed by PushKind: a new kind picks a screen.
  */
 const ROUTES: Record<PushKind, (data: unknown) => string> = {
   new_lead: toThread,
@@ -56,6 +55,8 @@ const ROUTES: Record<PushKind, (data: unknown) => string> = {
   course_resumed: toStudent,
   // A payment came in: the student (the balance card is on that screen).
   payment_received: toStudent,
+  lesson_attend_ask: () => '/',
+  lesson_attend_ring: () => '/',
 };
 
 const tabOf = (href: string): TabRoute => (href.startsWith('/inbox') ? 'inbox' : href.startsWith('/students') ? 'students' : 'today');
@@ -114,6 +115,8 @@ const TEACHER_ROUTES: Record<PushKind, (data: unknown, can: Can) => string> = {
   course_resumed: () => '/teacher/schedule',
   // Admins and assistants only; never sent to a teacher.
   payment_received: () => TEACHER_TODAY,
+  lesson_attend_ask: () => TEACHER_TODAY,
+  lesson_attend_ring: () => TEACHER_TODAY,
 };
 
 /** The teacher screen a tapped push opens; null for anything that is not one of our pushes. */

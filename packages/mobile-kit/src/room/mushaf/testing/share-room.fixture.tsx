@@ -4,6 +4,7 @@ import { MUSHAF_TOPIC, type MushafMessage } from '@ab/shared/mushaf';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { t } from '../../../lib/i18n/i18n';
 import { freshQueryClient, renderWithQuery } from '../../../testing';
+import type { BookRoomOptions } from '../../books';
 import { RoomScreen } from '../../screen/RoomScreen';
 import {
   CREDS,
@@ -21,6 +22,8 @@ interface LiveInput {
   role: JoinRole;
   enabled?: boolean;
   meet?: boolean;
+  /** The lesson's books (off unless given). */
+  books?: BookRoomOptions;
 }
 
 export async function liveRoom(input: LiveInput): Promise<FakePlatform> {
@@ -35,6 +38,7 @@ export async function liveRoom(input: LiveInput): Promise<FakePlatform> {
       fetchJoin={fetchJoin}
       chat={{ unread: 0, open: jest.fn(), whenLocked: 'hide' }}
       mushaf={mushaf}
+      books={input.books}
     />
   );
   const client = freshQueryClient();

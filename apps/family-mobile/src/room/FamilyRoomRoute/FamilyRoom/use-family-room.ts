@@ -23,6 +23,8 @@ export function useFamilyRoom({ link }: FamilyRoomProps) {
     backSource,
     /** The shared mushaf page: the family follows and watches, the switch only hides sharing. */
     mushaf: { enabled: config.classroom_mushaf_enabled },
+    /** The lesson's books: the family follows and, once the teacher allows it, highlights. */
+    books: { enabled: config.classroom_books_enabled },
     /** The whiteboard drawn on the phone; off: the web's board video, as before. */
     board: { enabled: config.classroom_phone_board_enabled },
     fetchJoin: joinFor(link),

@@ -27,6 +27,7 @@ export function RoomOverlays({ room, kit, tools, ui }: Props) {
           kick={kick}
           mute={mute}
           board={board}
+          books={tools.books}
           onClose={ui.close}
         />
       )}

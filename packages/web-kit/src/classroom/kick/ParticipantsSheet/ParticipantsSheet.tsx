@@ -3,10 +3,12 @@ import { Drawer } from '@ab/web-kit/components/ui/overlay/Drawer';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { ParticipantRow } from './ParticipantRow';
 import type { ParticipantsSheetProps } from './ParticipantsSheet.types';
-import { cameraTiles } from './participants-sheet.helpers';
+import { bookPermOf, cameraTiles } from './participants-sheet.helpers';
 
-export function ParticipantsSheet({ tiles, kick, mute, board, onClose }: ParticipantsSheetProps) {
+export function ParticipantsSheet(props: ParticipantsSheetProps) {
+  const { tiles, kick, mute, board, onClose, books } = props;
   const people = cameraTiles(tiles);
+  const perm = bookPermOf(books, people);
   return (
     <Drawer title={t.classroom.people} onClose={onClose}>
       {mute.canMuteAll && (
@@ -16,7 +18,14 @@ export function ParticipantsSheet({ tiles, kick, mute, board, onClose }: Partici
       )}
       <ul aria-label={t.classroom.people}>
         {people.map((tile) => (
-          <ParticipantRow key={tile.key} tile={tile} kick={kick} mute={mute} board={board} />
+          <ParticipantRow
+            key={tile.key}
+            tile={tile}
+            kick={kick}
+            mute={mute}
+            board={board}
+            perm={perm}
+          />
         ))}
       </ul>
     </Drawer>

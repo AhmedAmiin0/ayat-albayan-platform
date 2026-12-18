@@ -52,4 +52,12 @@ describe('teacherLessonCalls (docs/46 C3, C4)', () => {
     const path = `/teachers/me/lessons/${LESSON}/confirm-attendance`;
     expect(request).toHaveBeenCalledWith(expect.objectContaining({ method: 'POST', path }));
   });
+
+  it('names the time she was asked about when the push button confirms (docs/76 §5)', async () => {
+    const { client, request } = clientAnswering(null);
+    const body = { expectedStartsAt: '2026-10-04T14:00:00.000Z' };
+    const confirm = teacherLessonCalls(client).confirm({ id: LESSON }, body);
+    await expect(confirm).rejects.toThrow(ApiError);
+    expect(request).toHaveBeenCalledWith(expect.objectContaining({ body }));
+  });
 });

@@ -6,6 +6,7 @@ import {
   type ExpoTicket,
   type PushText,
 } from './expo-push';
+import { markUnregistered } from './push-unregistered.repo';
 
 /** Sends a batch to Expo and returns one ticket per message (injectable for tests). */
 export type PushTransport = (messages: ExpoMessage[]) => Promise<ExpoTicket[]>;
@@ -13,9 +14,10 @@ export type PushTransport = (messages: ExpoMessage[]) => Promise<ExpoTicket[]>;
 interface ExpoDelivery {
   db: Db;
   transport: PushTransport;
-  profile: { id: string; push_tokens: string[] };
+  /** ring_tokens: the live tokens whose phone created the ring channel (docs/76 §5). */
+  profile: { id: string; push_tokens: string[]; ring_tokens?: string[] };
   /** The push_notifications row just written for this profile. */
-  rowId: string;
+  row: { id: string; created_at: string };
   text: PushText;
   data: Record<string, string>;
 }
@@ -29,7 +31,9 @@ type SendOutcome = ReturnType<typeof readTickets> & { failure?: Error };
  */
 async function sendOnce(d: ExpoDelivery, tokens: readonly string[]): Promise<SendOutcome> {
   try {
-    return readTickets(tokens, await d.transport(expoMessages(tokens, d.text, d.data)));
+    const ringTokens = d.profile.ring_tokens;
+    const messages = expoMessages({ tokens, text: d.text, data: d.data, ringTokens });
+    return readTickets(tokens, await d.transport(messages));
   } catch (e) {
     const failure = e instanceof Error ? e : new Error(String(e));
     return { ticketIds: [], ticketTokens: {}, deadTokens: [], error: failure.message, failure };
@@ -38,9 +42,9 @@ async function sendOnce(d: ExpoDelivery, tokens: readonly string[]): Promise<Sen
 
 /**
  * The app half of one notification (R-MOB-01): push to the profile's devices, record the tickets
- * and the token each went to (or the failure) on the row, and drop the tokens Expo reports
- * DeviceNotRegistered (and their session bindings). No device = nothing to do. A failed call
- * rejects once recorded (PushChannels logs it).
+ * and the token each went to (or the failure) on the row, and mark the bindings of the tokens Expo
+ * reports DeviceNotRegistered (no push to them until the phone shows a new device). No device =
+ * nothing to do. A failed call rejects once recorded (PushChannels logs it).
  */
 export async function expoDeliver(d: ExpoDelivery): Promise<void> {
   const tokens = d.profile.push_tokens;
@@ -54,10 +58,14 @@ export async function expoDeliver(d: ExpoDelivery): Promise<void> {
       error: outcome.error,
       sent_at: new Date().toISOString(),
     })
-    .eq('id', d.rowId);
+    .eq('id', d.row.id);
   if (outcome.failure) throw outcome.failure;
   if (outcome.deadTokens.length === 0) return;
-  // Only the dead bindings: their release trigger takes each token off the profile (array_remove).
-  // d.profile.push_tokens is the live-filtered list, so writing it back would drop live tokens too.
-  await d.db.from('push_device_sessions').delete().in('token', outcome.deadTokens);
+  // The bindings only, never the profile's list: d.profile.push_tokens is the live-filtered list,
+  // so writing it back would drop the profile's other tokens too.
+  await markUnregistered(d.db, {
+    profileId: d.profile.id,
+    tokens: outcome.deadTokens,
+    before: d.row.created_at,
+  });
 }

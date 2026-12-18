@@ -9,5 +9,6 @@ export * from './course-pause';
 export * from './students';
 export * from './messaging';
 export * from './sales';
+export * from './lesson-books';
 export * from './weekly-slots.builder';
 export * from './board-stroke.builder';

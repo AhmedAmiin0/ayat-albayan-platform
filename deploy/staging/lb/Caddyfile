@@ -27,6 +27,11 @@
 		lb_try_interval 250ms
 		fail_duration 10s
 		health_uri /health
+		# Only this check hears that a copy is draining (503): a header, not a new path, so old code
+		# (a rollback) ignores it and answers 200 (docs/09 «Draining a copy»).
+		health_headers {
+			X-AB-LB-Check 1
+		}
 		health_interval 2s
 		health_timeout 2s
 		health_fails 2
@@ -51,6 +56,12 @@ http://files.ayatalbayan.com:8080 {
 	request_body {
 		max_size 64MB
 	}
+
+	# A lesson book's page key holds the book's version (docs/74), so its bytes never change: the
+	# browser keeps it a year. Private: only the signed viewer's own cache, never a shared one.
+	# Deferred (>), so it is set once MinIO has answered. The bucket may carry MINIO_BUCKET_PREFIX.
+	@lesson_books path_regexp ^/[A-Za-z0-9._-]*lesson-books/
+	header @lesson_books >Cache-Control "private, max-age=31536000, immutable"
 
 	reverse_proxy ayat-minio:9000 {
 		# Replace MinIO's own: a stored file is never sniffed into HTML, runs no script and sends no Referer.

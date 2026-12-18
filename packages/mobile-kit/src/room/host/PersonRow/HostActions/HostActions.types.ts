@@ -1,3 +1,3 @@
 import type { PersonRowProps } from '../PersonRow.types';
 
-export type HostActionsProps = Omit<PersonRowProps, 'presence' | 'board'>;
+export type HostActionsProps = Omit<PersonRowProps, 'presence' | 'bookPerm' | 'board'>;

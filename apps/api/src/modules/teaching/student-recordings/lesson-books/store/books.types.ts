@@ -1,0 +1,38 @@
+import type { Tables } from '@ab/db';
+
+/** A lesson_books row as the API reads it, with the teachers of a «chosen» book. */
+export type BookRow = Pick<
+  Tables<'lesson_books'>,
+  | 'id'
+  | 'title'
+  | 'kind'
+  | 'status'
+  | 'failure_reason'
+  | 'page_count'
+  | 'version'
+  | 'audience'
+  | 'owner_teacher_id'
+  | 'enabled'
+  | 'created_at'
+  | 'updated_at'
+  | 'source_path'
+  | 'files_path'
+> & { lesson_book_teachers: { teacher_id: string }[] };
+
+/** A new book as «upload-url» writes it, before its PDF is there. */
+export interface NewBook {
+  id: string;
+  title: string;
+  version: string;
+  sourcePath: string;
+  ownerTeacherId: string | null;
+  createdBy: string;
+}
+
+/** What the room's page call reads of a ready book. */
+export interface ReadyBook {
+  id: string;
+  version: string;
+  pageCount: number;
+  filesPath: string;
+}

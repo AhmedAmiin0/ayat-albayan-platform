@@ -26,13 +26,21 @@ describe('AdminNav — dynamic roles', () => {
   });
 
   it('shows everything to the system admin (default)', () => {
-    expect(visibleGroups(() => true).flat()).toHaveLength(24);
+    expect(visibleGroups(() => true).flat()).toHaveLength(25);
   });
 
   it('«الأسعار» (price versions) is for pricing.manage; sales keep only the calculator', () => {
     render(<AdminNav can={only('pricing.read')} />);
     expect(screen.getByRole('link', { name: t.pricing.title })).toBeTruthy();
     expect(screen.queryByRole('link', { name: t.priceVersions.nav })).toBeNull();
+  });
+
+  it('«مكتبة الحلقات» shows only with books.manage', () => {
+    render(<AdminNav can={only('lessons.read')} />);
+    expect(screen.queryByRole('link', { name: t.bookLibrary.nav })).toBeNull();
+    expect(visibleGroups(only('books.manage')).flat().map((i) => i.to)).toEqual([
+      '/admin/lesson-books',
+    ]);
   });
 
   it('gives every item the same permission the /admin route guard checks for its page', () => {

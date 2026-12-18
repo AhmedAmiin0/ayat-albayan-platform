@@ -10,6 +10,7 @@ const H = t.settingsHub;
 const NAME: Record<HubDestination, string> = {
   values: t.settingsValues.title,
   communications: t.settingsPages.communications,
+  crm: t.crmSections.title,
   integrations: t.integrations.title,
   google: H.googleName,
   appearance: t.settings.sections.appearance,
@@ -18,10 +19,13 @@ const NAME: Record<HubDestination, string> = {
 const ICON: Record<HubDestination, IconName> = {
   values: 'sliders',
   communications: 'bell',
+  crm: 'chat',
   integrations: 'globe',
   google: 'calendar',
   appearance: 'grid',
 };
+
+const DESC: Record<HubDestination, string> = { ...H.desc, crm: t.crmSections.hubDesc };
 
 const TH = 'border-b border-rule-strong px-2.5 py-1.5 text-start text-xs font-semibold text-ink-3';
 const CELL = 'border-b border-rule px-2.5 py-2.5 text-start align-middle max-sm:px-1.5';
@@ -38,7 +42,7 @@ function HubRow({ destination }: { destination: HubDestination }) {
           <Icon name={ICON[destination]} className="text-lapis" />
           <span>{NAME[destination]}</span>
         </HubLink>
-        <span className="block max-w-prose truncate text-xs text-ink-3 max-sm:hidden">{H.desc[destination]}</span>
+        <span className="block max-w-prose truncate text-xs text-ink-3 max-sm:hidden">{DESC[destination]}</span>
       </th>
       <td className={CELL}>
         <HubStatus destination={destination} />
@@ -53,7 +57,7 @@ function HubRow({ destination }: { destination: HubDestination }) {
   );
 }
 
-/** The five destinations, each with its live state. */
+/** The six destinations, each with its live state. */
 export function HubTable() {
   return (
     <table className="w-full border-collapse text-sm">

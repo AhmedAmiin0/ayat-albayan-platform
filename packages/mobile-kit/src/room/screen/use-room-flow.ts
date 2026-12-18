@@ -1,6 +1,7 @@
 import type { RoomPresence } from '@ab/schedule';
 import { useState } from 'react';
 import { usePhoneBoard, type BoardRoomOptions, type PhoneBoardInput } from '../board';
+import { useBookPerm, useRoomBooks, type BookRoomOptions, type RoomBooksInput } from '../books';
 import type { RoomHost } from '../host/host-types';
 import { useHostPanel } from '../host/use-host-panel';
 import type { SheetName } from '../live/LiveSheet';
@@ -29,6 +30,8 @@ export interface RoomScreenInput extends RoomSessionInput {
   mushaf?: MushafRoomOptions | undefined;
   /** The whiteboard drawn on the phone: the admin switch. */
   board?: BoardRoomOptions | undefined;
+  /** The lesson's books (docs/74): the admin switch and, for the lesson teacher, the save. */
+  books?: BookRoomOptions | undefined;
 }
 
 const NO_SHARE: MushafRoomOptions = { enabled: false };
@@ -66,6 +69,22 @@ const boardInput = (
   options: options ?? NO_BOARD,
 });
 
+/** The shared book rides on the same room; its pages are read with the lesson and room token. */
+const booksInput = (
+  session: ReturnType<typeof useRoomSession>,
+  options: BookRoomOptions | undefined,
+): RoomBooksInput => ({
+  room: session.client,
+  snap: session.snap,
+  join: {
+    role: roleOf(session.joined),
+    meet: isMeet(session.joined),
+    lessonId: session.target.kind === 'lesson' ? session.target.id : null,
+    token: session.joined?.token ?? null,
+  },
+  options: options ?? { enabled: false },
+});
+
 /** Null when this room shows no chat control. */
 function chatControl(chat: RoomChat | null, locked: boolean, explain: () => void) {
   if (!chat || (locked && chat.whenLocked === 'hide')) return null;
@@ -74,9 +93,12 @@ function chatControl(chat: RoomChat | null, locked: boolean, explain: () => void
 
 /** Leaving stays on the screen; only back exits. */
 export function useRoomFlow(props: RoomScreenInput) {
-  const { onExit, host, chat, presence, backSource, onBrowser, mushaf, board, ...input } = props;
+  const { onExit, host, chat, presence, backSource, onBrowser, mushaf, books, board, ...input } =
+    props;
   const session = useRoomSession(input);
   const page = useRoomMushaf(mushafInput(session, mushaf));
+  const shelf = useRoomBooks(booksInput(session, books));
+  const bookPerm = useBookPerm(shelf, session.snap.tiles);
   const phoneBoard = usePhoneBoard(boardInput(session, board));
   const [sheet, setSheet] = useState<SheetName | null>(null);
   const live = session.phase.step === 'live';
@@ -96,6 +118,8 @@ export function useRoomFlow(props: RoomScreenInput) {
     live,
     panel,
     mushaf: page,
+    books: shelf,
+    bookPerm,
     board: phoneBoard,
     presence: presence ?? [],
     sheet: live ? sheet : null,

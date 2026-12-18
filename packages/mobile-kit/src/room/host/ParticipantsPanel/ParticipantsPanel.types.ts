@@ -1,5 +1,6 @@
 import type { RoomBoard } from '@ab/client-core/board';
 import type { RoomPresence } from '@ab/schedule';
+import type { RoomBookPerm } from '../host-types';
 import type { useHostPanel } from '../use-host-panel';
 
 export interface ParticipantsPanelProps {
@@ -11,6 +12,8 @@ export interface ParticipantsPanelProps {
   onBrowser: (() => void) | null;
   /** The sheet is up (kept mounted, so it slides in and out). */
   open: boolean;
+  /** A leader while a book is on the stage; null or absent: no book switch on any row. */
+  bookPerm?: RoomBookPerm | null | undefined;
   /** The per-person board writing switch; null with the phone board switch off. */
   board: RoomBoard | null;
 }

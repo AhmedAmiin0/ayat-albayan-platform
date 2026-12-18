@@ -65,17 +65,8 @@ export function suggestOverall(program: Program, content: ReportContent): Grade 
   return GRADES[Math.round(idx.reduce((a, b) => a + b, 0) / idx.length)] ?? null;
 }
 
-/**
- * What a send stores: attended → only the taught program's part (the others are hidden on the
- * form); absent or excused → no content at all (the form hides every content section).
- */
-export function keptContent(
-  attendance: Attendance,
-  program: Program,
-  content: ReportContent,
-): ReportContent {
+function programPart(program: Program, content: ReportContent): ReportContent {
   const empty = emptyContent();
-  if (!attended(attendance)) return empty;
   if (program === 'quran')
     return {
       ...empty,
@@ -88,6 +79,20 @@ export function keptContent(
     };
   if (program === 'arabic') return { ...empty, arabic: content.arabic, quick: content.quick };
   return { ...empty, islamic: content.islamic, quick: content.quick };
+}
+
+/**
+ * What a send stores: attended → only the taught program's part (the others are hidden on the
+ * form) and the book page lines, which any program's lesson may have (docs/74); absent or
+ * excused → no content at all (the form hides every content section).
+ */
+export function keptContent(
+  attendance: Attendance,
+  program: Program,
+  content: ReportContent,
+): ReportContent {
+  if (!attended(attendance)) return emptyContent();
+  return { ...programPart(program, content), pageLines: content.pageLines };
 }
 
 const firstOf = (content: ReportContent, kind: SegmentKind) =>

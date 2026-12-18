@@ -1,3 +1,4 @@
+import { CRM_SETTING_KEYS } from '../domains/crm';
 import { describe, expect, it } from 'vitest';
 import { PUBLIC_SETTING_DEFAULTS, PUBLIC_SETTING_KEYS, publicSettings } from '../public';
 import { TEACHER_PAGE_KEYS } from '../domains/teaching/teacher-pages';
@@ -46,6 +47,8 @@ describe('public settings', () => {
         ...TEACHER_PAGE_KEYS,
         'family_chat_enabled', 'family_meetings_in_app', 'maintenance_mode', 'teacher_student_chat_mode',
         'classroom_mushaf_enabled', 'app_min_build_staff', 'app_min_build_family',
+        'classroom_books_enabled', 'books_max_mb',
+        ...CRM_SETTING_KEYS,
         'classroom_phone_board_enabled',
       ].sort(),
     );

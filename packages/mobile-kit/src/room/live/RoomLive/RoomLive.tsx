@@ -3,13 +3,15 @@ import { t } from '../../../lib/i18n/i18n';
 import { AppText, Notice } from '../../../ui';
 import { type, useTheme } from '../../../theme';
 import { BoardShareButton } from '../../board';
+import { BooksButton } from '../../books';
 import { MushafShareButton } from '../../mushaf';
 import { RoomControls } from '../RoomControls';
-import { stageOf } from './room-live.helpers';
 import type { RoomLiveProps } from './RoomLive.types';
+import { RoomStage, shareButtons } from './RoomStage';
 
 export function RoomLive(props: RoomLiveProps) {
-  const { snap, controls, chatUnread, sheet, mushaf, board } = props;
+  const { snap, controls, chatUnread, sheet, mushaf, books, board } = props;
+  const share = shareButtons({ board, canShareBooks: books.canShare });
   const { color } = useTheme();
   return (
     <View style={{ flex: 1 }}>
@@ -33,8 +35,9 @@ export function RoomLive(props: RoomLiveProps) {
           <Notice message={`${t.classroom.mute.byStaff}\n${t.mobileRoom.mutedHint}`} />
         </View>
       ) : null}
-      {stageOf(props)}
-      {board.shown ? null : <MushafShareButton room={mushaf} />}
+      <RoomStage {...props} />
+      {share.books ? <BooksButton books={books} mushaf={mushaf} /> : null}
+      {share.mushaf ? <MushafShareButton room={mushaf} /> : null}
       <BoardShareButton phone={board} />
       <RoomControls
         state={{ micOn: snap.micOn, camOn: snap.camOn, output: controls.output, chatUnread }}

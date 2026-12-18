@@ -1,7 +1,13 @@
 import { callWith, type ApiRequest } from '@ab/client-core';
-import { fireEvent, screen } from '@testing-library/react-native';
+import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
-import { freshQueryClient, renderWithQuery } from '@ab/mobile-kit/testing';
+import {
+  aBookPage,
+  bookPagesOf,
+  freshQueryClient,
+  MARKED_LINE,
+  renderWithQuery,
+} from '@ab/mobile-kit/testing';
 import { LessonBody } from '@/recordings/LessonBody';
 import { lessonPage, rec } from '@/recordings/recordings.fixtures';
 import { mockCall } from '@ab/testing/mock-call';
@@ -71,4 +77,25 @@ test('what the teacher attached to the lesson stays on its page after it ends', 
   await renderWithQuery(<LessonBody view={view} studentId={S} />, freshQueryClient());
   expect(await screen.findByRole('header', { name: t.portal.lessonScreen.resources })).toBeTruthy();
   expect(await screen.findByText('ورد')).toBeTruthy();
+});
+
+const LESSON = '22222222-2222-4222-8222-222222222222';
+const BOOK_PAGES = `/lessons/${LESSON}/book-pages`;
+const pagesTab = () => screen.queryByRole('header', { name: t.bookPages.tab });
+
+test('the lesson with marked book pages: the pages part and each page line', async () => {
+  mockApi.answer('GET', BOOK_PAGES, bookPagesOf([aBookPage().build()]));
+  const view = { ...lessonPage(), lesson_id: LESSON };
+  await renderWithQuery(<LessonBody view={view} studentId="s1" />, freshQueryClient());
+  expect(await screen.findByText(MARKED_LINE)).toBeTruthy();
+  expect(pagesTab()).toBeTruthy();
+  expect(screen.getByLabelText(MARKED_LINE)).toBeTruthy();
+});
+
+test('a lesson without marked pages hides the pages part', async () => {
+  mockApi.answer('GET', BOOK_PAGES, bookPagesOf([]));
+  const view = { ...lessonPage(), lesson_id: LESSON };
+  await renderWithQuery(<LessonBody view={view} studentId="s1" />, freshQueryClient());
+  await waitFor(() => expect(pagesTab()).toBeNull());
+  expect(screen.getByText(F.report)).toBeTruthy();
 });
