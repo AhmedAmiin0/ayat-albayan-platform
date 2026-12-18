@@ -44,12 +44,8 @@ export function SavedRepliesButton({ open, onPress }: SavedRepliesButtonProps) {
         accessibilityState={{ disabled: !open }}
         onPress={open ? onPress : () => setHint((v) => !v)}
         style={({ pressed }) => ({
-          width: shape.control.touch,
-          height: shape.control.touch,
-          borderRadius: shape.radius.md,
-          alignItems: 'center',
-          justifyContent: 'center',
-          opacity: open ? 1 : 0.45,
+          width: shape.control.touch, height: shape.control.touch, borderRadius: shape.radius.md,
+          alignItems: 'center', justifyContent: 'center', opacity: open ? 1 : 0.45,
           backgroundColor: pressed && open ? color.lapisWash : 'transparent',
         })}
       >
