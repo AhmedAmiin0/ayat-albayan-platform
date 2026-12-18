@@ -7,6 +7,8 @@ import { useInboxMode } from '@/features/messaging/inbox/shared/mode';
 import { bubbleOffers, offersAny, type BubbleOffers } from '@/features/messaging/inbox/messages/lib/bubble-offers';
 import { useBubbleTools } from '@/features/messaging/inbox/messages/lib/use-bubble-tools';
 import { HideConfirm } from '@/features/messaging/inbox/messages/hide/HideConfirm';
+import { SelectMark, useSelection } from '@/features/messaging/inbox/messages/components/select';
+import { QuickCopy } from '@/features/messaging/inbox/messages/components/QuickCopy';
 import {
   useHideRights,
   useSignedIn,
@@ -47,6 +49,7 @@ export function BubbleActions({ message: m, menu, onMenu }: BubbleActionsProps) 
     onMenu(false);
   };
   useDismiss(box, { open: menu, onDismiss: (how) => close(how === 'escape') });
+  if (useSelection().on) return <SelectMark message={m} />;
   if (!actions.enabled || !offersAny(offers)) return null;
   const blocked = actions.replyBlocked;
   const outbound = m.direction === 'outbound';
@@ -72,6 +75,7 @@ export function BubbleActions({ message: m, menu, onMenu }: BubbleActionsProps) 
           <Icon name="reply" />
         </IconButton>
       )}
+      {offers.copy && <QuickCopy onCopy={() => tools.copy(m)} />}
       <IconButton ref={trigger} label={t.inbox.reply.menu} aria-expanded={menu} className="rounded-full" onClick={() => onMenu(!menu)}>
         <Icon name="more" />
       </IconButton>

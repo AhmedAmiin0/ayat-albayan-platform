@@ -12,6 +12,8 @@ export interface ForwardListProps {
   picked: ReadonlyMap<string, string | null>;
   /** The cap (FORWARD_MAX_TARGETS) is reached: the unpicked rows are disabled. */
   full: boolean;
+  /** Chats past their 24 h window cannot be picked (multi-select), not only flagged. */
+  lockClosed?: boolean;
   onToggle: (thread: ThreadView) => void;
 }
 
@@ -20,11 +22,13 @@ function Row({
   thread: th,
   checked,
   disabled,
+  lockClosed,
   onToggle,
 }: {
   thread: ThreadView;
   checked: boolean;
   disabled: boolean;
+  lockClosed: boolean;
   onToggle: () => void;
 }) {
   const hintId = useId();
@@ -37,7 +41,7 @@ function Row({
         <input
           type="checkbox"
           checked={checked}
-          disabled={disabled}
+          disabled={disabled || (lockClosed && !may)}
           aria-describedby={may ? undefined : hintId}
           onChange={onToggle}
           className="size-4 shrink-0 accent-[var(--lapis)]"
@@ -51,7 +55,7 @@ function Row({
           </span>
           {!may && (
             <span id={hintId} className="block text-2xs text-ink-2">
-              {t.inbox.forward.skip.session_closed}
+              {lockClosed ? t.crm.inbox.select.windowPassed : t.inbox.forward.skip.session_closed}
             </span>
           )}
         </span>
@@ -61,7 +65,8 @@ function Row({
 }
 
 /** The picker's chats, recent first (the GET /threads order), each with its checkbox. */
-export function ForwardList({ threads, picked, full, onToggle }: ForwardListProps) {
+export function ForwardList(props: ForwardListProps) {
+  const { threads, picked, full, lockClosed = false, onToggle } = props;
   return (
     <ul className="grid gap-0.5">
       {threads.map((th) => {
@@ -72,6 +77,7 @@ export function ForwardList({ threads, picked, full, onToggle }: ForwardListProp
             thread={th}
             checked={checked}
             disabled={full && !checked}
+            lockClosed={lockClosed}
             onToggle={() => onToggle(th)}
           />
         );

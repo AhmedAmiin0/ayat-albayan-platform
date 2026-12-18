@@ -3600,7 +3600,7 @@
       "freeTextOver": "The text is too long; only the first {max} characters will be sent.",
       "freeTextHint": "WhatsApp needs the text on one line, so lines are joined with « · », as in the preview.",
       "placeholder": "Message",
-      "placeholderDesktop": "Type a message — Enter to send, Shift+Enter for a new line",
+      "placeholderDesktop": "Write your reply — Enter to send, Shift+Enter for a new line",
       "send": "Send",
       "sending": "Sending…",
       "sendTemplate": "Send template",
@@ -3997,7 +3997,13 @@
         "too_long": "The correction with «Correction:» is longer than WhatsApp allows; shorten it"
       }
     },
-    "searchPlaceholderTeacher": "Search by name or message text"
+    "searchPlaceholderTeacher": "Search by name or message text",
+    "multi": {
+      "pick": "Select message",
+      "count": "Selected: {count}",
+      "bar": "Selected messages",
+      "forwardTitle": "Forward the selected messages"
+    }
   },
   "mobileFinance": {
     "section": "Payouts and expenses",
