@@ -7,5 +7,7 @@ export * from './permissions';
 export * from './theme/theme';
 export * from './theme/theme.schemas';
 export * from './theme/avatar-tones';
+export * from './theme/call-screen';
+export type { CallPalette } from './theme/call-screen.types';
 export * from './integrations';
 export * from './google';
