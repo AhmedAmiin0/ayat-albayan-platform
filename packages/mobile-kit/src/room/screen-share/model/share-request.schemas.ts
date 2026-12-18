@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-/** The web room's request topic (web-kit classroom/share), so a phone and a browser understand each other. */
+/** The web room's request topic (web-kit classroom/share), shared by phones and browsers. */
 export const SHARE_REQUEST_TOPIC = 'share-request';
 
 /** The longest request on the wire: a deny naming a LiveKit identity. */

@@ -35,7 +35,8 @@ export function useOwnShare({ input, asks, enabled }: OwnInput): OwnShare {
   const grant = useGrantNotice(snap.shareAllowed, mine, () => asks.dispatch({ kind: 'granted' }));
   const here = sharesScreenHere();
   const on = snap.shareOn;
-  const offer = shareOffer({ enabled, here, role: join.role, on, allowed: snap.shareAllowed, mine });
+  const allowed = snap.shareAllowed;
+  const offer = shareOffer({ enabled, here, role: join.role, on, allowed, mine });
   return {
     offer,
     family: isFamilySide(join.role),

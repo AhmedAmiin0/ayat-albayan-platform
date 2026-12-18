@@ -1,5 +1,5 @@
 import { youtubeBridgeMessage, type YouTubeBridgeMessage } from './youtube-bridge.schemas';
-import type { YouTubeBridge, YouTubeHeard } from './youtube.types';
+import type { PageHandle, YouTubeBridge, YouTubeHeard } from './youtube.types';
 
 type Hear = (m: YouTubeBridgeMessage) => YouTubeHeard | null;
 
@@ -28,10 +28,12 @@ const STATE_HEARD: Readonly<Record<number, (pos: number) => YouTubeHeard>> = {
 };
 
 /**
- * The YouTube player inside the phone's web view (react-native-webview), driven by injected
- * calls; `run` injects into the page. Its clock is the page's last report.
+ * The YouTube player inside the phone's web view (react-native-webview), driven by scripts
+ * injected into the page once the web view is attached. Its clock is the page's last report.
  */
-export function webViewYouTube(run: (js: string) => void): YouTubeBridge {
+export function webViewYouTube(): YouTubeBridge {
+  let page: PageHandle | null = null;
+  const run = (js: string) => page?.injectJavaScript(js);
   const clock = { t: 0, playing: false };
   const tick = (msg: { s: number; t: number }) => {
     clock.t = msg.t;
@@ -60,6 +62,9 @@ export function webViewYouTube(run: (js: string) => void): YouTubeBridge {
       seek: (seconds) => run(command(`seekTo(${secondsOf(seconds)}, true)`)),
       position: () => clock.t,
       playing: () => clock.playing,
+    },
+    attach: (view) => {
+      page = view;
     },
     hear: (data) => {
       const msg = parse(data);

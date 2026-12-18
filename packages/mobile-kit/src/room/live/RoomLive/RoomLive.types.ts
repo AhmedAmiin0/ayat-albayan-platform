@@ -26,5 +26,5 @@ export interface RoomLiveProps {
   /** The watch-together video takes the stage over the cameras while it plays. */
   video?: RoomVideo | undefined;
   /** One's phone screen, and the teacher's answers to screen requests (docs/78 Part 3). */
-  screen?: RoomScreenShare | undefined;
+  screen: RoomScreenShare;
 }

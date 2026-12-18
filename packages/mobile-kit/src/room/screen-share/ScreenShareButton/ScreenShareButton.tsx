@@ -34,12 +34,7 @@ export function ScreenShareButton(props: ScreenShareButtonProps) {
         onPress={s.press}
         icon={(ink) => <s.Icon color={ink} />}
       />
-      <ScreenShareSheet
-        open={s.asking}
-        family={s.family}
-        onStart={s.start}
-        onClose={s.close}
-      />
+      <ScreenShareSheet open={s.asking} family={s.family} onStart={s.start} onClose={s.close} />
     </View>
   );
 }

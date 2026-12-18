@@ -7,7 +7,12 @@ const run = (inputs: AskInput[], from: AskState = EMPTY_ASKS) => inputs.reduce(s
 const message = (msg: AskInput & { kind: 'message' }) => msg;
 
 test('a guest’s screen request waits once for the staff; repeats are one ask', () => {
-  const ask = message({ kind: 'message', msg: { t: 'request', what: 'screen' }, from: GUEST, me: 't' });
+  const ask = message({
+    kind: 'message',
+    msg: { t: 'request', what: 'screen' },
+    from: GUEST,
+    me: 't',
+  });
   expect(run([ask, ask]).pending).toEqual(['guest-1']);
 });
 
@@ -31,7 +36,10 @@ test('a deny clears the ask for every staff member and tells the guest who asked
     { kind: 'message', msg: deny, from: TEACHER, me: 't' },
   ]);
   expect(staff.pending).toEqual([]);
-  const guest = run([{ kind: 'asked' }, { kind: 'message', msg: deny, from: TEACHER, me: 'guest-1' }]);
+  const guest = run([
+    { kind: 'asked' },
+    { kind: 'message', msg: deny, from: TEACHER, me: 'guest-1' },
+  ]);
   expect(guest.mine).toBe('denied');
 });
 

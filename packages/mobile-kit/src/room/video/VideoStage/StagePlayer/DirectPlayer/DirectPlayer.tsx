@@ -1,5 +1,5 @@
-import { t } from '../../../../lib/i18n/i18n';
-import { NativeVideoView } from '../../expo-video.adapter';
+import { t } from '../../../../../lib/i18n/i18n';
+import { NativeVideoView } from '../../../expo-video.adapter';
 import type { DirectPlayerProps } from './DirectPlayer.types';
 import { useDirectPlayer } from './use-direct-player';
 

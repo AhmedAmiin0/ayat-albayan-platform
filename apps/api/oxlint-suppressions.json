@@ -7597,11 +7597,6 @@
       "count": 3
     }
   },
-  "src/modules/teaching/classroom/moderation/share-grant.service.ts": {
-    "stylistic/max-len": {
-      "count": 3
-    }
-  },
   "src/modules/teaching/classroom/moderation/tests/kick.service.test.ts": {
     "stylistic/max-len": {
       "count": 3

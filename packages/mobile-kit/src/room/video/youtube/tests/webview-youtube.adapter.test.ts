@@ -4,7 +4,9 @@ const say = (msg: object) => JSON.stringify(msg);
 
 const setup = () => {
   const run = jest.fn((_js: string) => undefined);
-  return { run, yt: webViewYouTube(run) };
+  const yt = webViewYouTube();
+  yt.attach({ injectJavaScript: run });
+  return { run, yt };
 };
 
 test('the room drives the page’s player: play, pause, a safe numeric seek', async () => {
@@ -41,4 +43,8 @@ test('anything else from the page is ignored', () => {
   expect(yt.hear(say({ e: 'time', t: -1, s: 1 }))).toBeNull();
   expect(yt.hear(say({ e: 'navigate', to: 'x' }))).toBeNull();
   expect(yt.port.position()).toBe(0);
+});
+
+test('before the page mounts, a command goes nowhere', () => {
+  expect(() => webViewYouTube().port.pause()).not.toThrow();
 });

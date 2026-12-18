@@ -34,7 +34,7 @@ export function RoomLive(props: RoomLiveProps) {
           <Notice message={`${t.classroom.mute.byStaff}\n${t.mobileRoom.mutedHint}`} />
         </View>
       ) : null}
-      {screen ? <ShareAskBanner grants={screen.grants} /> : null}
+      <ShareAskBanner grants={screen.grants} />
       {video?.open ? <VideoStage room={video} /> : null}
       {mushaf.open ? (
         <MushafStage room={mushaf} />
@@ -43,7 +43,7 @@ export function RoomLive(props: RoomLiveProps) {
       )}
       <MushafShareButton room={mushaf} />
       {video ? <VideoShareButton room={video} /> : null}
-      {screen ? <ScreenShareButton own={screen.own} /> : null}
+      <ScreenShareButton own={screen.own} />
       <RoomControls
         state={{ micOn: snap.micOn, camOn: snap.camOn, output: controls.output, chatUnread }}
         actions={controls}

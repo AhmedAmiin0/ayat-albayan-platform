@@ -24,7 +24,14 @@ const controls = (mutedByStaff: boolean) => ({
   mutedByStaff,
 });
 
-function draw(snap: Partial<RoomSnapshot>, mutedByStaff = false, share?: RoomScreenShare) {
+const noop = jest.fn();
+const QUIET: RoomScreenShare = {
+  own: { offer: null, family: false, failed: false, notice: null, start: noop, stop: noop,
+    request: noop, dismiss: noop },
+  grants: { asks: [], sharers: [], error: null, allow: noop, notNow: noop, revoke: noop },
+};
+
+function draw(snap: Partial<RoomSnapshot>, mutedByStaff = false, share = QUIET) {
   const shown: RoomSnapshot = { ...EMPTY_SNAPSHOT, status: 'connected', tiles: [tile()], ...snap };
   return render(
     <RoomLive
@@ -67,12 +74,11 @@ test('muted by the teacher: a notice says how to turn the mic back on', async ()
 });
 
 test('the phone screen share: the teacher’s request banner and one’s share button', async () => {
-  const noop = jest.fn();
-  const own = { offer: 'share', family: false, failed: false, notice: null } as const;
-  const grants = { asks: [{ identity: 'g', name: 'سارة' }], sharers: [], error: null };
-  const actions = { start: noop, stop: noop, request: noop, dismiss: noop };
-  const answers = { allow: noop, notNow: noop, revoke: noop };
-  await draw({}, false, { own: { ...own, ...actions }, grants: { ...grants, ...answers } });
+  const asks = [{ identity: 'g', name: 'سارة' }];
+  await draw({}, false, {
+    own: { ...QUIET.own, offer: 'share' },
+    grants: { ...QUIET.grants, asks },
+  });
   expect(screen.getByTestId('share-asks')).toBeTruthy();
   expect(screen.getByRole('button', { name: t.classroom.phoneShare.share })).toBeTruthy();
 });

@@ -1,5 +1,5 @@
-import { t } from '../../../../lib/i18n/i18n';
-import { NativeWebView } from '../../webview.adapter';
+import { t } from '../../../../../lib/i18n/i18n';
+import { NativeWebView } from '../../../webview.adapter';
 import type { YouTubePlayerProps } from './YouTubePlayer.types';
 import { useYouTubePlayer } from './use-you-tube-player';
 
