@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { BASE, edit, HOUR, rolledBack, seed, type Tx } from '../../support/edit-time';
 
-// Migration 20261221000110 (docs/76 §5): a moved open lesson frees its attendance ask and ring
+// Migration 20261221000310 (docs/76 §5): a moved open lesson frees its attendance ask and ring
 // keys, so the job asks and rings again for the new time; another lesson's keys stay. The teacher
 // clash lock of this edit_lesson_time is covered by teacher-clash-lock.sql.spec.ts.
 

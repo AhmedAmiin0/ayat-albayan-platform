@@ -3,19 +3,19 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { MIGRATIONS_DIR } from '@/common/db/repo-paths.test-util';
 
-// Migration 20261221000110 (docs/76 §5). No database runs in unit tests: this pins its shape;
+// Migration 20261221000310 (docs/76 §5). No database runs in unit tests: this pins its shape;
 // e2e/tests/teaching/attend-keys.sql.spec.ts runs it.
 const read = (file: string) => readFileSync(join(MIGRATIONS_DIR, file), 'utf8');
 const strip = (sql: string) =>
   sql.split('\n').filter((l) => !l.trimStart().startsWith('--')).join('\n');
-const sql = read('20261221000110_lesson_attend_ring.sql');
+const sql = read('20261221000310_lesson_attend_ring.sql');
 const code = strip(sql);
 const fnOf = (text: string) => {
   const start = text.indexOf('function public.edit_lesson_time');
   return text.slice(start, text.indexOf('end $$;', start));
 };
 
-describe('migration 20261221000110: the ring channel and the attendance keys', () => {
+describe('migration 20261221000310: the ring channel and the attendance keys', () => {
   it('adds ring_channel re-runnably, false by default, under a lock timeout', () => {
     expect(code).toContain("set local lock_timeout = '5s';");
     expect(code).toContain('add column if not exists ring_channel boolean not null default false');
