@@ -5,6 +5,7 @@ import { CallEntry } from '@/inbox/thread/calls/entries/CallEntry';
 import { DayChip } from '@ab/mobile-kit';
 import { MessageBubble } from '@/inbox/messages/components/MessageBubble';
 import { Corrected } from '@/inbox/messages/components/correction/Corrected';
+import { SelectableRow } from '@/inbox/thread/select';
 
 interface MessageRowProps {
   id: string;
@@ -35,9 +36,11 @@ export const MessageRow = memo(function MessageRow(props: MessageRowProps) {
     <View testID={`message-row-${id}`} style={{ paddingTop: gap }}>
       {day !== null ? <DayChip testID={`day-${id}`} label={day} /> : null}
       {message ? (
-        <Corrected to={correctedBy} onJump={onJump}>
-          <MessageBubble message={message} phone={phone} onJump={onJump} highlight={highlight} />
-        </Corrected>
+        <SelectableRow message={message}>
+          <Corrected to={correctedBy} onJump={onJump}>
+            <MessageBubble message={message} phone={phone} onJump={onJump} highlight={highlight} />
+          </Corrected>
+        </SelectableRow>
       ) : call ? (
         <CallEntry call={call} onCallBack={onCallBack} />
       ) : null}

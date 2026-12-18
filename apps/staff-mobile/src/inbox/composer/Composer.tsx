@@ -7,7 +7,7 @@ import { ClosedRow } from '@/inbox/threads-list/ClosedRow';
 import { useComposerText, useForgetDraftOnLeave } from './draft-store';
 import { QuoteSheet } from './quote/QuoteSheet';
 import { GateNote } from '@/inbox/thread/components/GateNote';
-import { OpenRow } from '@/inbox/threads-list/OpenRow';
+import { ComposerBox } from './ComposerBox';
 import { QuoteStrip } from '@/inbox/messages/components/QuoteStrip';
 import { EditStrip } from './edit/EditStrip';
 import { SavedReplyChip } from '@/inbox/saved-replies/components/SavedReplyChip';
@@ -94,8 +94,9 @@ export function Composer({
         />
       ) : null}
       {may ? (
-        <OpenRow
+        <ComposerBox
           phone={phone}
+          thread={thread}
           text={text}
           onText={type}
           onLeave={replies.dismiss}

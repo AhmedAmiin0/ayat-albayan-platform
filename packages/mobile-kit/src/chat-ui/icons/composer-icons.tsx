@@ -38,3 +38,11 @@ export const KeyboardIcon = (p: ChatIconProps) => (
     d="M3 7a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7ZM7 10h.01M11 10h.01M15 10h.01M8 14h8"
   />
 );
+/** Write full screen: two corners pulled out. */
+export const ExpandIcon = (p: ChatIconProps) => (
+  <IconLine {...p} d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" />
+);
+/** Minimise: the two corners pushed back in. */
+export const CollapseIcon = (p: ChatIconProps) => (
+  <IconLine {...p} d="M4 14h6v6M20 10h-6V4M14 10l7-7M10 14l-7 7" />
+);

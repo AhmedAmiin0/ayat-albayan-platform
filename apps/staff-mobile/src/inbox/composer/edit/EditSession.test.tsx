@@ -32,7 +32,7 @@ const own = message({
   created_at: minutesAgo(9),
 });
 const FIX = sentText({ id: uid('c1'), body: 'تصحيح: بعد غد', corrects_id: OWN_ID });
-const box = () => screen.getByLabelText(t.inbox.composer.placeholder);
+const box = () => screen.getByLabelText(t.crm.inbox.composer.placeholder);
 const strip = () => screen.queryByTestId('edit-strip');
 const pickEdit = async () => {
   await fireEvent(await screen.findByTestId(`bubble-${OWN_ID}`), 'longPress');

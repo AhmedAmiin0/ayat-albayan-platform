@@ -38,7 +38,7 @@ async function open(last = minutesAgo(5), teacher = false) {
   await renderWithQuery(teacher ? <ThreadModeProvider value={{ kind: 'teacher', teacherId: 't1' }}>{ui}</ThreadModeProvider> : ui, createTestQueryClient());
   await screen.findByText(inbound.body ?? '');
 }
-const box = () => screen.getByLabelText(t.inbox.composer.placeholder);
+const box = () => screen.getByLabelText(t.crm.inbox.composer.placeholder);
 const button = () => screen.getByRole('button', { name: t.savedReplies.open });
 const openReplies = async () => {
   await fireEvent.press(screen.getByRole('button', { name: t.inbox.composer.attach }));
