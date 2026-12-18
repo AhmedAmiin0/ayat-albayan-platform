@@ -612,6 +612,7 @@
     "messaging/crm-inbox-page.teacher.sql.spec.ts",
     "messaging/crm-inbox-seed.sql.spec.ts",
     "messaging/crm-inbox-status.sql.spec.ts",
+    "messaging/crm-inbox-writes.sql.spec.ts",
     "messaging/crm-inbox.rls.sql.spec.ts",
     "platform/config-expand.sql.spec.ts",
     "platform/config-seed.sql.spec.ts",

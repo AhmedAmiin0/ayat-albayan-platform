@@ -8,7 +8,7 @@ import { ForwardRow } from './ForwardRow';
 const DEVICE = Date.parse('2026-10-03T07:00:00.000Z');
 const SERVER = 'Sat, 03 Oct 2026 09:00:00 GMT';
 const row = { ...thread, last_inbound_at: '2026-10-02T08:00:00Z', try_after_window: false };
-const closedNote = t.inbox.forward.skip.session_closed;
+const closedNote = t.crm.inbox.select.windowPassed;
 
 beforeEach(() => jest.useFakeTimers({ now: DEVICE, advanceTimers: true }));
 afterEach(() => {
@@ -17,15 +17,19 @@ afterEach(() => {
 });
 
 const show = () =>
-  render(<ForwardRow thread={row} checked={false} disabled={false} onToggle={jest.fn()} />);
+  render(
+    <ForwardRow thread={row} checked={false} disabled={false} onToggle={jest.fn()} lockClosed />,
+  );
 
 test('the 24 h window closes by the server clock, not the phone clock', async () => {
   learnServerTime(SERVER, DEVICE);
   await show();
   expect(screen.getAllByText(closedNote).length).toBeGreaterThan(0);
+  expect(screen.getByRole('checkbox', { name: 'هدى سالم' })).toBeDisabled();
 });
 
 test('with no skew the same chat is still open', async () => {
   await show();
   expect(screen.queryByText(closedNote)).toBeNull();
+  expect(screen.getByRole('checkbox', { name: 'هدى سالم' })).toBeEnabled();
 });

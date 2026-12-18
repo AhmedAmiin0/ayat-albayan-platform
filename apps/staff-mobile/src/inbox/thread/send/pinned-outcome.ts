@@ -8,8 +8,10 @@ import { PINS, type PinKind } from './pinned-send';
 interface PinnedSend {
   phone: string;
   id: string;
-  /** What this send carried (the text, or a template's preview): the box gets it back. */
+  /** What this send carried (the text, or a template's preview). */
   body: string;
+  /** What the box gets back: the body, or the whole reply this send began. */
+  restore: string;
   /** A correction: its original (the API says whether a replay is this request). */
   correction: SentText['correction'];
   pin?: PinKind | undefined;
@@ -22,7 +24,7 @@ const storeOf = (s: PinnedSend) => (s.pin ? PINS[s.pin] : undefined);
 /** The box's text comes back (unless she typed another since), never after a sign-out. */
 function restoreBox(s: PinnedSend): void {
   const live = PINS.box.generation() === s.generation;
-  if (s.pin === 'box' && live) setComposerText(s.phone, getComposerText(s.phone) || s.body);
+  if (s.pin === 'box' && live) setComposerText(s.phone, getComposerText(s.phone) || s.restore);
 }
 
 /**
@@ -62,6 +64,7 @@ export const pinnedOf = (phone: string, input: SendInput, generation: number): P
   phone,
   id: input.id,
   body: carried(input.out),
+  restore: input.whole ?? carried(input.out),
   correction: correctionOf(input.out),
   pin: input.pin,
   generation,

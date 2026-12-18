@@ -64,7 +64,7 @@ test('«محادثة جديدة» is a named 56pt round button in the bottom inl
 test('the header keeps only the sales bell: no «محادثة جديدة» up there', async () => {
   await renderWithQuery(
     <TreeBaseProvider value="/sales">
-      <InboxHeaderActions base="/sales" />
+      <InboxHeaderActions base="/sales" admin />
     </TreeBaseProvider>,
   );
   expect(screen.queryByRole('button', { name: t.inbox.newChat.title })).toBeNull();
@@ -102,7 +102,7 @@ test('a number with no message yet opens on its templates by itself; the send qu
   mockApi.onWrite(() => new Promise(() => undefined));
   await renderWithQuery(<ThreadScreen />);
   expect(await screen.findByText(t.inbox.newChat.firstTemplate)).toBeTruthy();
-  expect(screen.queryByLabelText(t.inbox.composer.placeholder)).toBeNull();
+  expect(screen.queryByLabelText(t.crm.inbox.composer.placeholder)).toBeNull();
   await fireEvent.press(await screen.findByText(t.templates.names.follow_up_slots));
   await fireEvent.changeText(
     screen.getByLabelText(t.inbox.composer.paramNames.student_name),

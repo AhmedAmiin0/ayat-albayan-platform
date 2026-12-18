@@ -1,0 +1,1 @@
+export { NoteBubble } from './NoteBubble';

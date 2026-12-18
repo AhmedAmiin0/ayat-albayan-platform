@@ -28,6 +28,7 @@ function spies({ canSend = true, reactable = true }: Setup): MenuSpies {
     ...{ enabled: true, reply: null, setReply: jest.fn(), editing: null, editSession: null },
     ...{ startEdit: jest.fn(), cancelEdit: jest.fn(), editSent: jest.fn(), canSend },
     ...{ threadName: thread.display_name, openMenu: jest.fn(), openForward: jest.fn() },
+    ...{ forwardMany: jest.fn() },
     ...{ showCopy: jest.fn() },
     ...{ notice: null, say: jest.fn(), reactable: () => reactable, react: jest.fn() },
     ...{ openReactors: jest.fn(), openFailed: jest.fn() },

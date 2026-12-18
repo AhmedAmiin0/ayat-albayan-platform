@@ -100,7 +100,7 @@ test('during a call there is no microphone: the round button is «أرسل»', a
 test('typing turns the microphone into «أرسل»', async () => {
   await openChat(mockApiFetch);
   expect(mic()).toBeTruthy();
-  await fireEvent.changeText(screen.getByLabelText(t.inbox.composer.placeholder), 'السلام عليكم');
+  await fireEvent.changeText(screen.getByLabelText(t.crm.inbox.composer.placeholder), 'السلام عليكم');
   expect(screen.queryByRole('button', { name: t.inbox.composer.voice.record })).toBeNull();
   expect(screen.getByRole('button', { name: t.inbox.composer.send })).toBeTruthy();
 });

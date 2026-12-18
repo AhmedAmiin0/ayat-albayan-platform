@@ -24,7 +24,7 @@ test('English: rows without tags, thread, reply and the closed-session template 
   expect(screen.queryByText(en.inbox.kind.guardian)).toBeNull();
 
   await fireEvent.press(screen.getByRole('button', { name: /هدى سالم/ }));
-  await fireEvent.changeText(await screen.findByLabelText(en.inbox.composer.placeholder), 'Hello Huda');
+  await fireEvent.changeText(await screen.findByLabelText(en.crm.inbox.composer.placeholder), 'Hello Huda');
   await fireEvent.press(screen.getByRole('button', { name: en.inbox.composer.send }));
   await waitFor(() => expect(backend.sent('POST /threads/:phone/text')).toHaveLength(1));
   expect(backend.sent('POST /threads/:phone/text')[0]?.body).toMatchObject({ text: 'Hello Huda' });

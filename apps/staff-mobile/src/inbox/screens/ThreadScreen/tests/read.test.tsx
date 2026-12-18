@@ -106,7 +106,7 @@ test('nothing saved and no answer: the error with retry, nothing invented', asyn
   mockApiFetch.mockRejectedValue(new Error('offline'));
   await renderWithQuery(<ThreadScreen />);
   expect(await screen.findByText(t.common.error)).toBeTruthy();
-  expect(screen.queryByLabelText(t.inbox.composer.placeholder)).toBeNull();
+  expect(screen.queryByLabelText(t.crm.inbox.composer.placeholder)).toBeNull();
 });
 
 test('pull to refresh asks the API again', async () => {

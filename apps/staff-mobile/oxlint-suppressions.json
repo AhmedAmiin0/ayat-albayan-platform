@@ -1318,16 +1318,6 @@
       "count": 1
     }
   },
-  "src/inbox/composer/Composer.layout.test.tsx": {
-    "typescript/restrict-plus-operands": {
-      "count": 3
-    }
-  },
-  "src/inbox/composer/Composer.side.en.test.tsx": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
   "src/inbox/composer/Composer.tsx": {
     "max-lines-per-function": {
       "count": 1
@@ -1380,11 +1370,6 @@
   },
   "src/inbox/composer/emoji/GifTab.tsx": {
     "complexity": {
-      "count": 1
-    }
-  },
-  "src/inbox/composer/pill/ComposerPill.tsx": {
-    "stylistic/max-len": {
       "count": 1
     }
   },
@@ -1773,9 +1758,6 @@
     }
   },
   "src/inbox/messages/list/MessageRow.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    },
     "stylistic/max-len": {
       "count": 3
     },
@@ -2585,17 +2567,6 @@
   "src/inbox/threads-list/NewChatSheet.tsx": {
     "stylistic/max-len": {
       "count": 1
-    }
-  },
-  "src/inbox/threads-list/OpenRow.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 1
-    },
-    "typescript/no-unnecessary-condition": {
-      "count": 2
     }
   },
   "src/inbox/threads-list/ThreadRow.tsx": {
@@ -4602,11 +4573,6 @@
     }
   },
   "src/teacher/screens/StudentReportsScreen/StudentReportsScreen.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/teacher/screens/TeacherChatsScreen.tsx": {
     "ab/module-boundaries": {
       "count": 1
     }

@@ -16,22 +16,27 @@ interface ChatRowProps {
   badge: ReactNode;
   /** Read after the row (the family's ring word); absent = none. */
   hint?: string;
+  /** The compact list: 56pt rows instead of 76 (the board's density switch). */
+  compact?: boolean;
   onPress: () => void;
 }
 
 const line: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: 8 };
 
+const DENSITY: Readonly<Record<'roomy' | 'compact', ViewStyle>> = {
+  roomy: { minHeight: 76, gap: 12, paddingVertical: 12 },
+  compact: { minHeight: 56, gap: 10, paddingVertical: 6 },
+};
+
 /** The pressable row's frame: its own fill and rule unless an inset group draws them. */
-function useRowStyle(): (state: { pressed: boolean }) => ViewStyle[] {
+function useRowStyle(compact: boolean): (state: { pressed: boolean }) => ViewStyle[] {
   const { color } = useTheme();
   const inset = useInset();
   const row: ViewStyle = {
-    minHeight: 72,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
     paddingHorizontal: 16,
-    paddingVertical: 10,
+    ...DENSITY[compact ? 'compact' : 'roomy'],
     ...(inset
       ? null
       : { borderBottomWidth: 1, borderBottomColor: color.rule, backgroundColor: color.raised }),
@@ -71,7 +76,7 @@ export function ChatRow(p: ChatRowProps) {
       accessibilityRole="button"
       accessibilityHint={p.hint}
       onPress={p.onPress}
-      style={useRowStyle()}
+      style={useRowStyle(p.compact === true)}
     >
       {p.leading}
       <View style={{ flex: 1, gap: 2 }}>

@@ -16,6 +16,15 @@ class ProbeController {
   }
 }
 
+@Controller()
+@CrmSection('inbox')
+class WholeController {
+  @Get('probe/inbox')
+  inbox(): { ok: true } {
+    return { ok: true };
+  }
+}
+
 const settings = fakeSettings();
 
 @Global()
@@ -25,7 +34,10 @@ const settings = fakeSettings();
 })
 class FakeSettingsModule {}
 
-@Module({ imports: [FakeSettingsModule, CrmGateModule], controllers: [ProbeController] })
+@Module({
+  imports: [FakeSettingsModule, CrmGateModule],
+  controllers: [ProbeController, WholeController],
+})
 class ProbeModule {}
 
 describe('@CrmSection guard', () => {
@@ -50,5 +62,16 @@ describe('@CrmSection guard', () => {
     });
     const res = await app.inject({ method: 'GET', url: '/probe/contacts' });
     expect([res.statusCode, res.json()]).toEqual([200, { ok: true }]);
+  });
+
+  it('gates every route of a controller marked as a whole', async () => {
+    const off = await app.inject({ method: 'GET', url: '/probe/inbox' });
+    expect([off.statusCode, off.json().code]).toEqual([404, 'crm_section_off']);
+    vi.mocked(settings.all).mockResolvedValueOnce({
+      ...(await settings.all()),
+      crm_inbox_enabled: true,
+    });
+    const on = await app.inject({ method: 'GET', url: '/probe/inbox' });
+    expect(on.statusCode).toBe(200);
   });
 });

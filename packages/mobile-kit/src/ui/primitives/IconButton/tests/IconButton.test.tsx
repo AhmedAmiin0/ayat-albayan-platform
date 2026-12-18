@@ -75,3 +75,18 @@ test('default: the 44pt square, no hitSlop', async () => {
   );
   expect(screen.getByRole('button', { name: 'Back' })).toHaveStyle({ width: 44, height: 44 });
 });
+
+test('a toggle says whether it is on, and fills while it is', async () => {
+  const { rerender } = await render(
+    <IconButton label="Compact" selected={false} onPress={jest.fn()}>
+      <Text>≡</Text>
+    </IconButton>,
+  );
+  expect(screen.getByRole('button', { name: 'Compact', selected: false })).toBeTruthy();
+  await rerender(
+    <IconButton label="Compact" selected variant="filled" onPress={jest.fn()}>
+      <Text>≡</Text>
+    </IconButton>,
+  );
+  expect(screen.getByRole('button', { name: 'Compact', selected: true })).toBeTruthy();
+});

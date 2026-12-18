@@ -23,7 +23,7 @@ describe('one-tap copy', () => {
   it('the bubble’s own «نسخ» copies its text at once and says «تم النسخ»', async () => {
     renderChat();
     fireEvent.click(screen.getAllByRole('button', { name: t.inbox.copy.action })[0] as HTMLElement);
-    expect(writeText).toHaveBeenCalledWith('هل يمكن تغيير الموعد؟');
+    expect(writeText).toHaveBeenCalledWith('Can we move the time?');
     expect(await screen.findByText('تم النسخ')).toBeTruthy();
   });
 });
@@ -54,7 +54,7 @@ describe('«تحديد عدة رسائل»', () => {
     fireEvent.click(bar().getByRole('button', { name: t.inbox.copy.action }));
     await waitFor(() => expect(writeText).toHaveBeenCalledTimes(1));
     expect(writeText).toHaveBeenCalledWith(
-      'أم يوسف · 18 ديسمبر 10:52 ص\nهل يمكن تغيير الموعد؟\n\nزهراء · 18 ديسمبر 10:55 ص\nنعم بإذن الله',
+      'Umm Yusuf · 18 ديسمبر 10:52 ص\nCan we move the time?\n\nZahra · 18 ديسمبر 10:55 ص\nYes, God willing',
     );
     expect(await screen.findByText(t.inbox.copy.done)).toBeTruthy();
     expect(screen.queryByRole('toolbar', { name: t.inbox.multi.bar })).toBeNull();

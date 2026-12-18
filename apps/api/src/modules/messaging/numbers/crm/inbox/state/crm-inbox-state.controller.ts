@@ -3,24 +3,19 @@ import {
   crmInboxWriteRoutes as writes,
   type CrmInboxState,
 } from '@ab/shared';
-import { Controller, HttpCode, UseGuards } from '@nestjs/common';
-import { ApiBearerAuth } from '@nestjs/swagger';
+import { HttpCode } from '@nestjs/common';
 import { CurrentUser } from '@/common/auth/decorators';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { Route, RouteInput, type RouteInputOf } from '@/common/http/route';
-import { CrmSection } from '@/modules/messaging/numbers/crm/gate';
-import { PreviewReadOnlyGuard } from '@/modules/messaging/numbers/crm/inbox/access';
+import { CrmInboxController } from '@/modules/messaging/numbers/crm/inbox/access';
 import { CrmInboxStateService } from './crm-inbox-state.service';
 
 /** One chat's owner and status (R-LEAD-02, R-NFR-03); 404 while the inbox is off. */
-@ApiBearerAuth()
-@UseGuards(PreviewReadOnlyGuard)
-@Controller()
+@CrmInboxController()
 export class CrmInboxStateController {
   constructor(private readonly chats: CrmInboxStateService) {}
 
   @Route(reads.state)
-  @CrmSection('inbox')
   state(
     @RouteInput() { params, query }: RouteInputOf<typeof reads.state>,
     @CurrentUser() user: AuthUser,
@@ -29,7 +24,6 @@ export class CrmInboxStateController {
   }
 
   @Route(writes.claim)
-  @CrmSection('inbox')
   @HttpCode(200)
   claim(
     @RouteInput() { params }: RouteInputOf<typeof writes.claim>,
@@ -39,7 +33,6 @@ export class CrmInboxStateController {
   }
 
   @Route(writes.assign)
-  @CrmSection('inbox')
   @HttpCode(200)
   assign(
     @RouteInput() { params, body }: RouteInputOf<typeof writes.assign>,
@@ -49,7 +42,6 @@ export class CrmInboxStateController {
   }
 
   @Route(writes.status)
-  @CrmSection('inbox')
   @HttpCode(200)
   status(
     @RouteInput() { params, body }: RouteInputOf<typeof writes.status>,
