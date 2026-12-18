@@ -2,8 +2,8 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Highlighter on PDF book pages (saved), watch-together video, big view, and phone screen
-share in the lesson room, each a draft PR.
+**Goal:** Highlighter on PDF book pages (saved), watch-together video, big view, the whiteboard on
+the phones, and phone screen share in the lesson room, each a draft PR.
 
 **Architecture:** Live state rides LiveKit data topics (`book`, new `video`) with receiver-side
 permission rules, as docs/73/74. Saved highlights extend `lesson_page_marks`. Screen share reuses
@@ -18,14 +18,16 @@ web-kit (React 19, LiveKit JS, YouTube IFrame API), mobile-kit (Expo, `@livekit/
 ## Global Constraints
 - CLAUDE.md rules 1–25 hold (150 lines/file, 100 chars, 3 params, no suppressions, zod at every
   boundary, imports through index.ts, component folders, TDD, Angular commit headers).
-- Migrations: PR 1 `20261223000100–199`, PR 2 `20261223000200–299`, PR 3 `20261223000300–399`;
+- Migrations: PR 1 `20261223000100–199`, PR 2 `20261223000200–299`, PR 4 `20261223000300–399`,
+  PR 3 `20261223000400–499` (renumbered above develop's newest before it merges);
   expand-only (the migration guard of #1592), idempotent.
 - Live messages ≤ 200 bytes; video `open`/`sync` ≤ 800; book `sync` ≤ `BOOK_SYNC_MAX_BYTES`.
 - Arabic strings in `packages/shared/i18n/ar.json` (+ en.json), clear MSA.
-- PR 1 and PR 2: no change to any `apps/*-mobile/package.json` or `app.json` (OTA fingerprint
-  stays green). PR 3 is the only native change.
+- PR 1, PR 2 and PR 4: no change to any `apps/*-mobile/package.json` or `app.json` (OTA
+  fingerprint stays green). PR 3 is the only native change. Merge order: #1581, PR 1, PR 2, PR 4,
+  PR 3 (store build).
 - Each switch defaults OFF: `classroom_books_enabled` (exists), `classroom_video_enabled`,
-  `classroom_phone_share_enabled`.
+  `classroom_phone_board_enabled`, `classroom_phone_share_enabled`.
 - Branches `feat/*`, draft PRs, label NOMERGE; owner git identity; no AI mentions in git.
 
 ## Review Focus
@@ -116,12 +118,27 @@ screen grant in the same row; settings key `classroom_video_enabled` (migration 
   focused; phone grid focuses a camera tile and returns on «إرجاع»; the sheet hides video when
   the switch is off. Design review against artboards 2, 3, 4, 6; full verify; CI green.
 
+## PR 4 · `feat/phone-whiteboard` (base `feat/room-video`)
+
+### Task 9: Shared board logic, then the board on phones
+**Files:** Create `packages/shared/src/schedule/board/board-messages.schemas.ts` (zod, same wire
+format) and `packages/client-core/src/teaching/lesson-room/board/` (model, reducer, permissions,
+sync); web-kit `classroom/board` imports them and drops its copies; mobile-kit room board stage +
+tools; share sheet entry «السبورة»; «الحاضرون» row «الكتابة على السبورة»; settings key
+`classroom_phone_board_enabled` (migration 20261223000300).
+**Produces:** `canDraw(who, perms)` accepting guest and guardian; `boardMessage` schema;
+`useRoomBoard(room)` for phones → `{ state, canDraw, draw, undo, clear, open, allow }`.
+- [ ] Tests: every web message shape of today parses with the new schema (fixtures from the web
+  tests); guardian draws only with «كل الطلاب» or `allow`; sales never; a phone stroke's points
+  stay 0–1 at any screen size; the board takes the stage and can be focused; the switch off shows
+  the board video as today. Design review; full verify; CI green.
+
 ## PR 3 · `feat/phone-screen-share` (base `develop`, NOMERGE until the store build)
 
 ### Task 8: Native config and share on phones
 **Files:** `apps/staff-mobile/app.json`, `apps/family-mobile/app.json` (permissions), both
 `package.json` (`react-native-webview`), mobile-kit share sheet + request banner + revoked-stop,
-settings key `classroom_phone_share_enabled` (migration 20261223000300).
+settings key `classroom_phone_share_enabled` (migration 20261223000400).
 - [ ] Tests: the sheet offers «مشاركة الشاشة» to leaders, to the family side only when granted;
   a revoked grant stops the local share; the request banner sends one request; YouTube plays in
   the web view. `native-changes.mjs` reports a native change; PR body lists the owner's Play

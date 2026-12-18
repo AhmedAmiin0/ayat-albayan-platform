@@ -1,4 +1,4 @@
-# 78 · Sharing in the lesson room: highlighter, watch together, big view, phone screen share
+# 78 · Sharing in the lesson room: highlighter, watch together, big view, whiteboard, phone share
 
 Owner, 2026-12-18. The teacher teaches with media in the room: she highlights lines on a PDF page
 (saved with the lesson), plays a video everyone watches at the same second, makes any view big, and
@@ -14,6 +14,8 @@ screens are on the canvas «Lesson room sharing plan» (artboards 1–6). The pl
 - One permission place: the teacher's «الحاضرون» sheet, per person: highlight, video, screen.
 - Big view: tap the teacher, yourself or a shared screen to fill the room; each person picks their
   own (phones today only zoom a shared screen).
+- The whiteboard comes to the phones too (owner, same day: «dont forget the whiteboard»): the
+  teacher draws from the staff app, a student draws when allowed, from either app.
 - Video source was not answered: YouTube and direct https video links. Phones play direct links by
   OTA; YouTube on phones needs a web view, so it ships with PR 3's store build.
 
@@ -75,6 +77,27 @@ screens are on the canvas «Lesson room sharing plan» (artboards 1–6). The pl
   focused. Web keeps `use-maximize` for full screen; phones hide the bars until tapped.
 - Switch `classroom_video_enabled` (default OFF), area classroom (`packages/settings`).
 
+## Part 4 · Whiteboard on the phones (OTA, after Part 2)
+- Today the board is web only (web-kit `classroom/board`, topic `board`): strokes are 0–1 on a
+  16:9 board, staff draw, a guest draws when «كل الطلاب» is on or when allowed by name
+  (`allow {who}`), nothing is saved. Phones see it only as the board video (a screen-share
+  track named `board`) and cannot draw.
+- Move the board's logic so web and phones share it: message schemas (zod, replacing the
+  hand-written checks in `model/messages.ts`) to `packages/shared/src/schedule/board/`; model,
+  reducer and permissions to `packages/client-core/src/teaching/lesson-room/board/`. web-kit keeps
+  only its canvas and toolbar. The wire format stays as it is, so open web rooms keep working.
+- `canDraw` lets the family side draw (guest and guardian), with the same «كل الطلاب» or
+  per-person permission; sales never draws.
+- Phones draw the strokes themselves (react-native-svg paths, touch through PanResponder; both
+  are in the store builds, so JS-only) instead of watching the video. Tools as the web:
+  the 5 pen colours (theme tokens), eraser, undo own stroke; staff also open, close and clear.
+- «السبورة» in the phone share sheet opens it for everyone (staff). The open board takes the
+  stage like the video and can be made big. «الحاضرون» shows «الكتابة على السبورة» per person
+  (the existing `allow`), beside highlight, video and screen.
+- Not saved, as today.
+- Switch `classroom_phone_board_enabled` (default OFF): phones show the drawn board only when on,
+  otherwise the board video as today.
+
 ## Part 3 · Screen share from the phone (Android, store build)
 - `@livekit/react-native` 3.0.0 runs the media-projection foreground service itself; the app
   declares `android.permission.FOREGROUND_SERVICE` (removed from `blockedPermissions`) and
@@ -94,5 +117,7 @@ screens are on the canvas «Lesson room sharing plan» (artboards 1–6). The pl
 - Migration test: a highlight row needs w, h and color; a ring refuses them; replay saves once.
 - Read path: a family of another lesson gets 404; an unmarked page of the lesson is refused.
 - Link parser: every form above, plus `http:`, `javascript:`, an 11-character id with `/`.
+- Board: an older web client's messages parse; a guardian draws only when allowed; a phone
+  stroke lands at the same 0–1 spot on the web.
 - Sync: late join gets `sync`; drift > 2 s seeks; `stop` and `perm` off clear the stage.
 - Staged lesson before any switch goes on: test teacher + test student on two phones and the web.
