@@ -80,6 +80,19 @@ describe('/me/push-tokens HTTP (R-MOB-01)', () => {
     expect(bad.statusCode).toBe(400);
   });
 
+  it('PUT forwards the device token’s sha256 only; an empty device token is 400', async () => {
+    results['rpc:claim_push_device'] = [{ data: 'bound' }];
+    results.profiles = [{ data: { push_tokens: [TOKEN] } }];
+    fake.calls.length = 0;
+    const body = { token: TOKEN, devicePushToken: 'fcm-device-token' };
+    expect((await call({ method: 'PUT', url: '/me/push-tokens', body })).statusCode).toBe(200);
+    const rpc = fake.calls.find((c) => c.table === 'rpc:claim_push_device');
+    expect(rpc?.args[0]).toMatchObject({ p_fp: expect.stringMatching(/^[0-9a-f]{64}$/) });
+    expect(JSON.stringify(rpc?.args)).not.toContain('fcm-device-token');
+    const empty = { body: { token: TOKEN, devicePushToken: '' } };
+    expect((await call({ method: 'PUT', url: '/me/push-tokens', ...empty })).statusCode).toBe(400);
+  });
+
   it('PUT from a token without a session_id claim is 401 (never bound to nobody)', async () => {
     const res = await call({ method: 'PUT', url: '/me/push-tokens', token: 'teacher', body: { token: TOKEN } });
     expect(res.statusCode).toBe(401);

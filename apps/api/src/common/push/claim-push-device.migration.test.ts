@@ -58,3 +58,62 @@ describe('migration 20261122000200: a re-claim renews created_at', () => {
     expect(reclaim).not.toMatch(/\bdrop\b/i);
   });
 });
+
+// A DeviceNotRegistered binding stays muted until a claim shows a new device: the fingerprint of
+// the FCM / APNs token behind the Expo token, a new session, or no proof of the device.
+const muted = readFileSync(join(dir, '20261221000200_push_device_unregistered.sql'), 'utf8');
+const mutedCode = muted
+  .split('\n')
+  .filter((l) => !l.trimStart().startsWith('--'))
+  .join('\n');
+const flat = mutedCode.replace(/\s+/g, ' ');
+const SIX = 'public.claim_push_device(text, uuid, uuid, text, text, text)';
+
+describe('migration 20261221000200: mute unregistered tokens until a new device token', () => {
+  it('adds the mark and the fingerprint, re-runnable', () => {
+    expect(mutedCode).toContain("set local lock_timeout = '5s';");
+    expect(mutedCode).toContain('add column if not exists unregistered_at timestamptz');
+    expect(mutedCode).toMatch(
+      /add column if not exists device_fp text check \(device_fp ~ '\^\[0-9a-f\]\{64\}\$'\)/,
+    );
+  });
+
+  it('replaces the 5-argument function with a 6-argument one, p_fp defaulting to null', () => {
+    const drop = 'drop function if exists public.claim_push_device(text, uuid, uuid, text, text);';
+    expect(mutedCode).toContain(drop);
+    expect(mutedCode.indexOf(drop)).toBeLessThan(mutedCode.indexOf('create or replace function'));
+    expect(mutedCode).toContain('p_fp text default null');
+    expect(mutedCode).toContain("security definer set search_path = ''");
+  });
+
+  it('keeps 200’s lock, its refusal before the upsert and its foreign-key answer', () => {
+    expect(flat).toContain("pg_advisory_xact_lock(hashtextextended('push_device:' || p_token, 0))");
+    expect(flat.indexOf("return 'in_use';")).toBeLessThan(flat.indexOf('on conflict'));
+    expect(flat).toContain("exception when foreign_key_violation then return 'no_session';");
+  });
+
+  it('a fresh claim clears the mark and renews created_at; any other keeps both', () => {
+    expect(flat).toContain('fresh := not proven or b.session_id is distinct from p_session');
+    expect(flat).toContain('or (p_fp is not null and p_fp is distinct from b.device_fp)');
+    expect(flat).toContain(
+      "or (p_fp is null and coalesce(b.unregistered_at < now() - interval '1 day', false));",
+    );
+    expect(flat).toContain('device_fp = coalesce(p_fp, b.device_fp)');
+    expect(flat).toContain('unregistered_at = case when fresh then null else b.unregistered_at end');
+    expect(flat).toContain('created_at = case when fresh then now() else b.created_at end');
+  });
+
+  it('service role only on the 6-argument signature, then PostgREST reloads', () => {
+    expect(flat).toContain(`revoke all on function ${SIX} from public, anon, authenticated;`);
+    expect(flat).toContain(`grant execute on function ${SIX} to service_role;`);
+    const reload = flat.indexOf("notify pgrst, 'reload schema';");
+    expect(reload).toBeGreaterThan(flat.indexOf('grant execute'));
+  });
+
+  it('says how to roll it back by hand', () => {
+    expect(muted).toContain('MANUAL ROLLBACK');
+    expect(muted).toContain(`--   drop function ${SIX};`);
+    expect(muted).toContain('drop column unregistered_at');
+    expect(muted).toContain('drop column device_fp');
+  });
+});

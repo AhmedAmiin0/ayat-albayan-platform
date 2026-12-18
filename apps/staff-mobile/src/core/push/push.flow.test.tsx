@@ -33,7 +33,10 @@ test('admin tabs mount → the token is PUT once and kept on disk; the tab bar i
   const { backend, tokens } = pushBackend();
   await renderApp({ url: '/', backend });
   await waitFor(() => expect(backend.sent('PUT /me/push-tokens')).toHaveLength(1));
-  expect(backend.sent('PUT /me/push-tokens')[0]?.body).toEqual({ token: TOKEN });
+  expect(backend.sent('PUT /me/push-tokens')[0]?.body).toEqual({
+    token: TOKEN,
+    devicePushToken: 'fcm-flow',
+  });
   await act(async () => undefined); // registerPush stores the token right after the PUT answers
   expect(await AsyncStorage.getItem(TOKEN_KEY)).toBe(TOKEN);
   await waitFor(async () => expect(await AsyncStorage.getItem(DEVICE_KEY)).toBe('k'.repeat(43)));

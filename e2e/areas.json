@@ -631,6 +631,7 @@
     "people/portal-views.sql.spec.ts",
     "people/profiles-disabled.sql.spec.ts",
     "messaging/push-device-claim.sql.spec.ts",
+    "messaging/push-device-unregistered.sql.spec.ts",
     "messaging/push-notifications-rls.sql.spec.ts",
     "people/rate-limit-take.sql.spec.ts",
     "messaging/reply-forward.sql.spec.ts",
