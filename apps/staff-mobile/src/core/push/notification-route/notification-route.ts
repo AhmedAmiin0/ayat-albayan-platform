@@ -9,7 +9,6 @@ import { pushKind, pushPhone, pushStudentId, pushThreadRef } from '@/core/push/p
 
 /** The app's signed-in trees: admins get (tabs); teachers, sales and assistants their own routes. */
 export type PushTree = 'admin' | 'teacher' | 'sales' | 'assistant';
-
 export { pushKind, pushPhone } from '@/core/push/push-data';
 
 const toThread = (data: unknown) => {
@@ -53,7 +52,6 @@ const ROUTES: Record<PushKind, (data: unknown) => string> = {
   lesson_cancelled: toStudent,
   course_paused: toStudent,
   course_resumed: toStudent,
-  // A payment came in: the student (the balance card is on that screen).
   payment_received: toStudent,
   lesson_attend_ask: () => '/',
   lesson_attend_ring: () => '/',
