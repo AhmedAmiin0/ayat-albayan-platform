@@ -13,6 +13,8 @@ import {
   StageShareButton,
   type StageShareButtonProps,
 } from '@ab/web-kit/classroom/room/books/room/StageShareButton';
+import type { RoomVideo } from '@ab/web-kit/classroom/room/video/room-video.types';
+import { VideoShareButton } from '@ab/web-kit/classroom/room/video/VideoShareButton';
 
 /** The family's chat: unread count, whether open, and how to open it. */
 export interface ChatControl {
@@ -26,6 +28,8 @@ interface Props {
   board: BoardController;
   /** The shared pages: the mushaf's share button, or with books on the books button. */
   stage?: StageShareButtonProps | undefined;
+  /** The watch-together video: «Video by link» for whoever may open one. */
+  video?: RoomVideo | undefined;
   role: JoinRole;
   share: ShareRequests;
   onPeople: () => void;
@@ -117,6 +121,7 @@ export function ControlBar(props: Props) {
       <MediaButtons room={room} round={round} />
       <BoardButtons {...props} />
       {props.stage && <StageShareButton mushaf={props.stage.mushaf} books={props.stage.books} />}
+      {props.video && <VideoShareButton room={props.video} />}
       {chat && <ChatButton unread={chat.unread} on={chat.on} round={round} onClick={chat.open} />}
       <RoomButton
         icon="people"
@@ -126,11 +131,7 @@ export function ControlBar(props: Props) {
         onClick={onPeople}
       />
       {onRecordings && (
-        <RoomButton
-          icon="film"
-          label={t.classroom.recordings.title}
-          onClick={onRecordings}
-        />
+        <RoomButton icon="film" label={t.classroom.recordings.title} onClick={onRecordings} />
       )}
       <RoomButton
         icon="leave"

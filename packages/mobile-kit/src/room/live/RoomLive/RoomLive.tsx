@@ -5,12 +5,13 @@ import { type, useTheme } from '../../../theme';
 import { BoardShareButton } from '../../board';
 import { BooksButton } from '../../books';
 import { MushafShareButton } from '../../mushaf';
+import { VideoShareButton, VideoStage } from '../../video';
 import { RoomControls } from '../RoomControls';
 import type { RoomLiveProps } from './RoomLive.types';
 import { RoomStage, shareButtons } from './RoomStage';
 
 export function RoomLive(props: RoomLiveProps) {
-  const { snap, controls, chatUnread, sheet, mushaf, books, board } = props;
+  const { snap, controls, chatUnread, sheet, mushaf, books, video, board } = props;
   const share = shareButtons({ board, canShareBooks: books.canShare });
   const { color } = useTheme();
   return (
@@ -35,9 +36,11 @@ export function RoomLive(props: RoomLiveProps) {
           <Notice message={`${t.classroom.mute.byStaff}\n${t.mobileRoom.mutedHint}`} />
         </View>
       ) : null}
+      {video?.open ? <VideoStage room={video} /> : null}
       <RoomStage {...props} />
       {share.books ? <BooksButton books={books} mushaf={mushaf} /> : null}
       {share.mushaf ? <MushafShareButton room={mushaf} /> : null}
+      {video ? <VideoShareButton room={video} /> : null}
       <BoardShareButton phone={board} />
       <RoomControls
         state={{ micOn: snap.micOn, camOn: snap.camOn, output: controls.output, chatUnread }}

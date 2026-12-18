@@ -7,7 +7,8 @@ import type { BookPermRow } from './ParticipantRow/BookPermSwitch';
 export const cameraTiles = (tiles: TileView[]): TileView[] =>
   tiles.filter((x) => x.kind === 'camera');
 
-const familySeats = (people: TileView[]): number =>
+/** How many students' seats (a guest link or a guardian login) are in the room. */
+export const familySeats = (people: TileView[]): number =>
   people.filter((x) => isFamilySide(x.role)).length;
 
 /** One switch state for the whole lesson, offered only while a book is on the stage. */

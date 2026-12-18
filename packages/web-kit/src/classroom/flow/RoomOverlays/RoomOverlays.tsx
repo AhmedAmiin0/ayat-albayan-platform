@@ -17,16 +17,14 @@ interface Props {
 
 /** The family's people sit in the side panel instead of the staff drawer. */
 export function RoomOverlays({ room, kit, tools, ui }: Props) {
-  const { kick, mute, board, recordingsFor } = tools;
+  const { kick, mute, board, recordingsFor, video, share } = tools;
   const drawer = ui.panel === 'people' && !kit.features.sidePanel && !kick.target;
   return (
     <>
       {drawer && (
         <ParticipantsSheet
+          {...{ kick, mute, board, video, share }}
           tiles={room.snap.tiles}
-          kick={kick}
-          mute={mute}
-          board={board}
           books={tools.books}
           onClose={ui.close}
         />

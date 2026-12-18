@@ -15,6 +15,8 @@ import type { BookRoomOptions } from '@ab/web-kit/classroom/room/books/room/room
 import { useRoomBooks } from '@ab/web-kit/classroom/room/books/room/use-room-books';
 import type { MushafRoomOptions } from '@ab/web-kit/classroom/room/mushaf/room/room-mushaf.types';
 import { useRoomMushaf } from '@ab/web-kit/classroom/room/mushaf/room/use-room-mushaf';
+import { useClassroomVideo } from '@ab/web-kit/classroom/room/video/use-classroom-video';
+import type { VideoRoomOptions } from '@ab/web-kit/classroom/room/video/room-video.types';
 
 /** Staff may act on this tile (mute its mic or camera, remove the person). */
 const actsOn = (tile: TileView, kick: KickController, mute: MuteController): boolean =>
@@ -24,6 +26,7 @@ const actsOn = (tile: TileView, kick: KickController, mute: MuteController): boo
 interface SharedOptions {
   mushaf: MushafRoomOptions;
   books: BookRoomOptions;
+  video: VideoRoomOptions;
 }
 
 /** The room's tools by the join's role; a guest's tools only ask. */
@@ -34,6 +37,7 @@ export function useRoomTools(room: RoomController, join: RoomJoinResult, shared:
   const mute = useMute({ role: join.role, tiles: room.snap.tiles, call: muteFor(join.room) });
   const mushaf = useRoomMushaf({ room, join, options: shared.mushaf });
   const books = useRoomBooks({ room, join, options: shared.books });
+  const video = useClassroomVideo({ room, join, options: shared.video });
   const staffLead = join.role === 'teacher' || join.role === 'admin';
   const slots: TileSlots = {
     attach: room.attach,
@@ -46,8 +50,8 @@ export function useRoomTools(room: RoomController, join: RoomJoinResult, shared:
       ),
   };
   const recordingsFor = staffLead ? recordingSourceOf(join.room) : null;
-  const staged = board.visible || mushaf.open || books.open;
-  return { board, kick, share, mute, mushaf, books, staged, slots, recordingsFor };
+  const staged = board.visible || mushaf.open || books.open || video.open;
+  return { board, kick, share, mute, mushaf, books, video, staged, slots, recordingsFor };
 }
 
 export type RoomTools = ReturnType<typeof useRoomTools>;

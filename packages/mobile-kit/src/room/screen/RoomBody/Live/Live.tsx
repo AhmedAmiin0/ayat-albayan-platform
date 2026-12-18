@@ -12,6 +12,7 @@ export function Live({ screen, platform }: LiveProps) {
       chatUnread={screen.chat ? screen.chat.unread : null}
       mushaf={screen.mushaf}
       books={screen.books}
+      video={screen.video}
       board={screen.board}
       sheet={
         <LiveSheet
@@ -22,6 +23,7 @@ export function Live({ screen, platform }: LiveProps) {
           presence={screen.presence}
           onBrowser={screen.browser}
           bookPerm={screen.bookPerm}
+          video={screen.video}
           board={screen.board.canOpen ? screen.board.board : null}
         />
       }

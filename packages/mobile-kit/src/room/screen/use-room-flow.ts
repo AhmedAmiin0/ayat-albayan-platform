@@ -7,6 +7,7 @@ import { useHostPanel } from '../host/use-host-panel';
 import type { SheetName } from '../live/LiveSheet';
 import { useRoomMushaf, type MushafRoomOptions, type RoomMushafInput } from '../mushaf';
 import { useRoomSession, type RoomSessionInput } from '../state/use-room-session';
+import { usePhoneRoomVideo, type RoomVideoInput, type VideoRoomOptions } from '../video';
 import { useLeaveGuard, type BackSource } from './use-leave-guard';
 
 export interface RoomChat {
@@ -32,10 +33,12 @@ export interface RoomScreenInput extends RoomSessionInput {
   board?: BoardRoomOptions | undefined;
   /** The lesson's books (docs/74): the admin switch and, for the lesson teacher, the save. */
   books?: BookRoomOptions | undefined;
+  /** The watch-together video: the admin switch. */
+  video?: VideoRoomOptions | undefined;
 }
 
 const NO_SHARE: MushafRoomOptions = { enabled: false };
-const NO_BOARD: BoardRoomOptions = { enabled: false };
+const NO_VIDEO: VideoRoomOptions = { enabled: false };
 
 type Joined = ReturnType<typeof useRoomSession>['joined'];
 const roleOf = (joined: Joined) => joined?.role ?? null;
@@ -66,7 +69,7 @@ const boardInput = (
   room: session.client,
   snap: session.snap,
   role: roleOf(session.joined),
-  options: options ?? NO_BOARD,
+  options: options ?? { enabled: false },
 });
 
 /** The shared book rides on the same room; its pages are read with the lesson and room token. */
@@ -85,6 +88,12 @@ const booksInput = (
   options: options ?? { enabled: false },
 });
 
+/** The video rides on the same room and join as the shared page. */
+const videoInput = (
+  session: ReturnType<typeof useRoomSession>,
+  options: VideoRoomOptions | undefined,
+): RoomVideoInput => ({ ...mushafInput(session, undefined), options: options ?? NO_VIDEO });
+
 /** Null when this room shows no chat control. */
 function chatControl(chat: RoomChat | null, locked: boolean, explain: () => void) {
   if (!chat || (locked && chat.whenLocked === 'hide')) return null;
@@ -93,12 +102,13 @@ function chatControl(chat: RoomChat | null, locked: boolean, explain: () => void
 
 /** Leaving stays on the screen; only back exits. */
 export function useRoomFlow(props: RoomScreenInput) {
-  const { onExit, host, chat, presence, backSource, onBrowser, mushaf, books, board, ...input } =
-    props;
+  const { onExit, host, chat, presence, backSource, onBrowser, ...rest } = props;
+  const { mushaf, books, video, board, ...input } = rest;
   const session = useRoomSession(input);
   const page = useRoomMushaf(mushafInput(session, mushaf));
   const shelf = useRoomBooks(booksInput(session, books));
   const bookPerm = useBookPerm(shelf, session.snap.tiles);
+  const shared = usePhoneRoomVideo(videoInput(session, video));
   const phoneBoard = usePhoneBoard(boardInput(session, board));
   const [sheet, setSheet] = useState<SheetName | null>(null);
   const live = session.phase.step === 'live';
@@ -120,6 +130,7 @@ export function useRoomFlow(props: RoomScreenInput) {
     mushaf: page,
     books: shelf,
     bookPerm,
+    video: shared,
     board: phoneBoard,
     presence: presence ?? [],
     sheet: live ? sheet : null,

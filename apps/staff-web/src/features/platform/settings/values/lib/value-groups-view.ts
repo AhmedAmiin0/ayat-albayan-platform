@@ -39,6 +39,7 @@ const SECTION_LABEL: Partial<Record<ValuesGroupId, string>> = {
 
 const g = t.settingsValues.groups;
 const NEW_LABEL: Partial<Record<ValuesGroupId, string>> = {
+  room_tools: g.roomTools,
   payouts: g.payouts,
   messages: g.messages,
   retention: g.retention,
@@ -50,7 +51,6 @@ const NEW_LABEL: Partial<Record<ValuesGroupId, string>> = {
   family: g.family,
   system: g.system,
   attend: g.attend,
-  room: g.room,
 };
 
 /** The group's name (today's section words where they exist). */

@@ -49,6 +49,7 @@ describe('public settings', () => {
         'classroom_mushaf_enabled', 'app_min_build_staff', 'app_min_build_family',
         'classroom_books_enabled', 'books_max_mb',
         ...CRM_SETTING_KEYS,
+        'classroom_video_enabled',
         'classroom_phone_board_enabled',
       ].sort(),
     );

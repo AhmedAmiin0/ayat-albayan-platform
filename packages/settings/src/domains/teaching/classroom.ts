@@ -77,6 +77,15 @@ export const CLASSROOM_SETTINGS = {
     labelKey: 'settings.booksMaxPages', hintKey: 'settings.hints.booksMaxPages',
   },
   /**
+   * ON: a teacher may play a video by link for the whole room (docs/78 Part 2); OFF hides the
+   * video entry everywhere. Off until a staged lesson passes.
+   */
+  classroom_video_enabled: {
+    module: 'classroom', group: 'classroom', confirm: 'simple', reachesFamilies: true,
+    type: 'bool', default: false, public: true,
+    labelKey: 'settings.classroomVideoEnabled', hintKey: 'settings.hints.classroomVideoEnabled',
+  },
+  /**
    * ON: the phone apps draw the shared whiteboard themselves and may write on it (docs/78
    * Part 4); OFF: phones show the board as the web's board video. Never saved.
    */
