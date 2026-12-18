@@ -38,6 +38,19 @@ describe('pickByTurn: whose turn the next chat is (auto-assign)', () => {
     expect(pickByTurn([person('b', null), person('a', null)])?.id).toBe('a');
   });
 
+  it('an older turn wins over a smaller id', () => {
+    const picked = pickByTurn([
+      person('b', '2026-12-18T09:00:00Z'),
+      person('a', '2026-12-18T10:00:00Z'),
+    ]);
+    expect(picked?.id).toBe('b');
+  });
+
+  it('keeps the first of two identical entries (stable)', () => {
+    const first = { ...person('a', null), name: 'أولى' };
+    expect(pickByTurn([first, { ...person('a', null), name: 'ثانية' }])).toBe(first);
+  });
+
   it('keeps the candidate it was given and leaves the input untouched', () => {
     const input = [person('b', null), { ...person('a', null), name: 'هند' }];
     const copy = input.map((c) => ({ ...c }));

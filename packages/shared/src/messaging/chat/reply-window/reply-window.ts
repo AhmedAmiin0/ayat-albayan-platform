@@ -4,10 +4,9 @@ import type { ReplyWindow } from './reply-window.types';
 const MINUTE_MS = 60_000;
 const TEMPLATE_ONLY: ReplyWindow = { kind: 'template_only' };
 
+/** No inbound message yet reads as an unreadable time: NaN, so the window is closed. */
 const msLeft = (lastInboundAt: string | null, serverNow: string): number =>
-  lastInboundAt === null
-    ? 0
-    : Date.parse(lastInboundAt) + SESSION_WINDOW_MS - Date.parse(serverNow);
+  Date.parse(lastInboundAt ?? '') + SESSION_WINDOW_MS - Date.parse(serverNow);
 
 /**
  * WhatsApp's 24 h window from the contact's last inbound message, measured against the server's
