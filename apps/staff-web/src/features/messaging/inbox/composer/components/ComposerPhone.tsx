@@ -1,11 +1,10 @@
 import type { ChatFileProblem, ThreadView } from '@ab/shared';
 import { useState } from 'react';
-import { Icon, IconButton, t, cn, useClock, type Clock } from '@ab/web-kit';
+import { Icon, IconButton, t, cn } from '@ab/web-kit';
 import { useNoneAllowed } from '@/features/messaging/inbox/composer/lib/allowed-templates';
 import { ReopenBar } from '@/features/messaging/inbox/composer/reopen';
 import { AttachButton } from './AttachButton';
 import { FileComposer } from './FileComposer';
-import { sessionUntil } from '@/features/messaging/inbox/format';
 import { useInboxMode } from '@/features/messaging/inbox/shared/mode';
 import { QuoteButton } from '@/features/messaging/inbox/composer/quote/QuoteButton';
 import { replyFromText } from '@/features/messaging/inbox/composer/lib/reply-from';
@@ -14,6 +13,7 @@ import { SavedRepliesButton } from '@/features/messaging/inbox/saved-replies/com
 import { SendRatingButton } from '@/features/messaging/inbox/sales/SendRatingButton';
 import { TemplateComposer } from './TemplateComposer';
 import { TextComposer } from './TextComposer';
+import { ReplyWindowHint } from '@/features/messaging/inbox/composer/components/ReplyWindowHint';
 import type { PrefillContext } from '@/features/messaging/inbox/composer/lib/template-params';
 import { useChatAccess } from '@/features/messaging/inbox/shared/use-chat-access';
 import { useTriesAfterWindow } from '@/features/messaging/inbox/shared/may-send';
@@ -53,16 +53,14 @@ function Notices({ notes }: { notes: string[] }) {
 }
 
 /**
- * The notices: the gate, the reply line, then the open window's note (collapsed, only the first
- * shows); a template leaves from its own registry line (docs/12 §13.18), not reply_line: no reply
- * line in template mode. The closed window says its part in ReopenBar.
+ * The notices: the gate, then the reply line (collapsed, only the first shows); a template leaves
+ * from its own registry line (docs/12 §13.18), not reply_line: no reply line in template mode.
+ * The open window's time left sits under the box (ReplyWindowHint); the closed one is ReopenBar's.
  */
-function noticeLines(input: Pick<ComposerPhoneProps, 'thread' | 'gateNote' | 'mode'> & { clock: Clock }): string[] {
-  const { thread, gateNote, mode, clock } = input;
-  const inbound = thread.session_open ? thread.last_inbound_at : null;
-  const until = inbound ? sessionUntil(inbound, clock) : null;
+function noticeLines(input: Pick<ComposerPhoneProps, 'thread' | 'gateNote' | 'mode'>): string[] {
+  const { thread, gateNote, mode } = input;
   const replyFrom = mode === 'text' ? replyFromText(thread) : null;
-  return [gateNote, replyFrom, until].filter((n): n is string => !!n);
+  return [gateNote, replyFrom].filter((n): n is string => !!n);
 }
 
 /** Opening a closed chat sends nothing: the starter template goes with the first send. */
@@ -80,7 +78,7 @@ export function ComposerPhone({
   const trying = useTriesAfterWindow(thread);
   const typing = open || trying;
   const noneAllowed = useNoneAllowed(teacher);
-  const notes = noticeLines({ thread, gateNote, mode, clock: useClock() });
+  const notes = noticeLines({ thread, gateNote, mode });
   const access = useChatAccess(inbox);
   const { files, replies } = access;
   const [picked, setPicked] = useState<{ phone: string; file: File } | null>(null);
@@ -111,7 +109,7 @@ export function ComposerPhone({
   );
 
   return (
-    <div className="grid shrink-0 gap-1.5 border-t border-rule bg-page px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] max-shell:max-h-[70dvh] max-shell:overflow-y-auto">
+    <div className="grid shrink-0 gap-1.5 border-t border-rule bg-page px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] max-h-[70dvh] overflow-y-auto ab-quiet-scroll">
       <Notices notes={notes} />
       {!open && <ReopenBar {...{ thread, context, noneAllowed, trying, teacher }} />}
       {!open && <SendRatingButton thread={thread} />}
@@ -125,6 +123,7 @@ export function ComposerPhone({
       ) : (
         <TextComposer phone={thread.phone_e164} leading={<>{toggle}{attach}{quote}</>} />
       )}
+      <ReplyWindowHint thread={thread} />
       {problem && !template && (
         <p role="alert" className="px-1 text-xs text-danger">
           {t.inbox.error[problem]}

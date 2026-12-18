@@ -74,14 +74,14 @@ describe('the open thread on phones (< 640px): a full-screen chat', () => {
     expect(screen.queryByText(t.inbox.composer.modeText)).toBeNull(); // no segmented control
   });
 
-  it('a one-line message box with the round «أرسل» and the template toggle in its row', async () => {
+  it('a one-line message box on its own row; the round «أرسل» and the template toggle under it', async () => {
     renderThread(true);
     const box = await screen.findByRole('textbox', { name: t.inbox.composer.messageLabel });
     expect(box.getAttribute('rows')).toBe('1');
     const send = screen.getByRole('button', { name: t.inbox.composer.send });
     const toggle = screen.getByRole('button', { name: t.inbox.composer.modeTemplate });
-    expect(send.parentElement).toBe(box.parentElement);
-    expect(toggle.parentElement).toBe(box.parentElement);
+    expect(send.parentElement).toBe(box.nextElementSibling);
+    expect(toggle.parentElement).toBe(box.nextElementSibling);
     expect(toggle.getAttribute('aria-pressed')).toBe('false');
     apiSend.mockResolvedValue(
       message({ id: 'm-out', direction: 'outbound', status: 'queued', body: 'أهلًا' }),
