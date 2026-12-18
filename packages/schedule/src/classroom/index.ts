@@ -16,3 +16,4 @@ export * from './room-state';
 export * from './meeting-rooms';
 export * from './lesson-room';
 export * from './lesson-join';
+export * from './lesson-call';

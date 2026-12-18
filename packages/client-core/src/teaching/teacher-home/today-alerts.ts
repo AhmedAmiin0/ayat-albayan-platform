@@ -51,6 +51,8 @@ const BELL_SHOWN: Readonly<Record<AnyPushKind, boolean>> = {
   // The ask and rings are the confirm alert's own news (docs/76).
   lesson_attend_ask: false,
   lesson_attend_ring: false,
+  lesson_call: false,
+  lesson_call_missed: false,
   // The family app's kinds never reach a teacher (they need the portal scope).
   lesson_starting: false,
   lesson_live: false,
