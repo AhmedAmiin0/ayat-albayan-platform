@@ -34,7 +34,7 @@ const OPENS = { opensAppToForeground: true };
 beforeEach(() => jest.clearAllMocks());
 afterEach(() => jest.restoreAllMocks());
 
-test('Android: a loud but short ring that silent mode and Do Not Disturb mute (docs/76 §4)', async () => {
+test('Android: a loud ring, hard but short buzzes, that silent mode and DND mute (docs/76 §4)', async () => {
   onAndroid(true);
   getChannel.mockResolvedValue({ id: RING_CHANNEL } as Notifications.NotificationChannel);
   expect(await ensureRingChannel()).toBe(true);
@@ -50,8 +50,10 @@ test('Android: a loud but short ring that silent mode and Do Not Disturb mute (d
     audioAttributes: { usage: 6 },
   });
   const pattern = input?.vibrationPattern ?? [];
-  expect(pattern.length).toBeGreaterThan(0);
-  expect(pattern.reduce((a, b) => a + b, 0)).toBeLessThanOrEqual(1000);
+  const buzzes = pattern.filter((_, i) => i % 2 === 1);
+  expect(buzzes.length).toBeGreaterThanOrEqual(3);
+  expect(Math.min(...buzzes)).toBeGreaterThanOrEqual(500);
+  expect(pattern.reduce((a, b) => a + b, 0)).toBeLessThanOrEqual(2500);
 });
 
 test('the channel is reported only once the phone has it', async () => {

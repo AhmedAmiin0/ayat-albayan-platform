@@ -3,8 +3,8 @@ import { Platform } from 'react-native';
 import { t } from '../lib/i18n/i18n';
 
 // docs/76 §4 approach A: the lesson ring is a loud Android channel made by JS (no native change):
-// one default sound on the ringer stream, a vibration under a second, never looping. Silent mode
-// and Do Not Disturb mute it like a call; Android fixes this when the phone first makes the channel.
+// one default sound on the ringer stream, three hard buzzes, never looping. Silent mode and
+// Do Not Disturb mute it like a call. Android fixes all of this when the phone first makes it.
 
 /** = apps/api expo-push.ts RING_CHANNEL; the API names it only for phones that reported it. */
 export const RING_CHANNEL = 'lesson_ring';
@@ -13,8 +13,8 @@ export const ATTEND_CATEGORY = 'lesson_attend';
 export const ATTEND_YES = 'attend_yes';
 export const ATTEND_NO = 'attend_no';
 
-/** 600 ms in all: the owner asked for a short ring, never a long one. */
-const SHORT_BUZZ = [0, 250, 100, 250];
+/** Three long buzzes, about 2 s in all: a hard vibration that still never becomes a long ring. */
+const HARD_BUZZ = [0, 600, 150, 600, 150, 600];
 
 async function makeRingChannel(): Promise<boolean> {
   await Notifications.setNotificationChannelAsync(RING_CHANNEL, {
@@ -26,7 +26,7 @@ async function makeRingChannel(): Promise<boolean> {
       contentType: Notifications.AndroidAudioContentType.SONIFICATION,
     },
     enableVibrate: true,
-    vibrationPattern: SHORT_BUZZ,
+    vibrationPattern: HARD_BUZZ,
     lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC,
     bypassDnd: false,
   });

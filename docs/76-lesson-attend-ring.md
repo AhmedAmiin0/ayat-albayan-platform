@@ -42,7 +42,7 @@ never rings, while a teacher who has not answered still does.
 
 - **A, loud notification (chosen first).** A new Android channel `lesson_ring` created by the apps'
   JS at start-up: importance MAX, default system sound on the ringer stream
-  (`audioAttributes.usage = AndroidAudioUsage.NOTIFICATION_RINGTONE`), short vibration,
+  (`audioAttributes.usage = AndroidAudioUsage.NOTIFICATION_RINGTONE`), a hard vibration,
   lock-screen public, `bypassDnd: false`. The owner chose that silent mode and Do Not Disturb mute
   the ring like a call (not an alarm that sounds through both). Android fixes a channel's sound
   and usage the first time the phone creates it, so changing this later needs a new channel id.
@@ -73,7 +73,7 @@ first = `lesson_ring_first_min` (default 10), second = `lesson_ring_second_min` 
 `reminder_minutes_before` = the existing reminder lead time. Nothing is sent at or after T.
 
 - **Short rings** (owner: «dont make it a long ring»): each ring is one short sound and one short
-  vibration (≤ ~1 s pattern), never looping or insistent; no `FLAG_INSISTENT`, no repeat until
+  vibration (three 600 ms buzzes, ~2 s), never looping or insistent; no `FLAG_INSISTENT`, no repeat until
   answered. Two rings per side at most, then silence.
 - **Late or short lead.** A lesson booked or moved inside a window gets only that window's notice.
   When `reminder_minutes_before ≤ first` the ask window is empty and ring 1 is the first notice

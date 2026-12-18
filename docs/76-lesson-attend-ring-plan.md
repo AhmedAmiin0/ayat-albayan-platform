@@ -20,7 +20,7 @@ vitest.
 - Mobile: JS only. No new native module, permission, config plugin or app.json field;
   `node tools/scripts/ci-checks/native-changes.mjs <OTA_BASELINE_SHA>` must print no native change.
 - `lesson_attend_ring_enabled` default **false**; `lesson_ring_first_min` 10; `lesson_ring_second_min` 5.
-- Rings: one short sound, vibration ≤ ~1 s, never looping. Nothing sent at or after `starts_at`.
+- Rings: one short sound, a hard vibration (three 600 ms buzzes, ~2 s), never looping. Nothing sent at or after `starts_at`.
 - Never send a real push or WhatsApp in tests or by hand; fakes only.
 
 ## Review focus
@@ -143,7 +143,7 @@ bounded); `LessonAttendJob` (`@BackgroundJob({ name: 'lesson-attend' })`, Ticker
 
 - [ ] Failing jest-expo tests: on Android `registerPush` creates `lesson_ring` with importance MAX,
   `sound: 'default'`, `audioAttributes.usage: AndroidAudioUsage.NOTIFICATION_RINGTONE`, a
-  vibration pattern summing ≤ 1000 ms, `bypassDnd: false`, public lock screen; sets the category with both actions
+  vibration pattern of three buzzes ≥ 500 ms summing ≤ 2500 ms, `bypassDnd: false`, public lock screen; sets the category with both actions
   `opensAppToForeground: true`; sends `ringChannel: true` only when
   `getNotificationChannelAsync('lesson_ring')` is non-null. Taps: body or `attend_no` on either kind
   → the lesson screen (teacher: its cancel form for `attend_no`; family: the decline form);
