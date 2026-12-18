@@ -44,6 +44,7 @@ GET /activity access=activity.read guards=- code=- ActivityController.list
 GET /admin-tasks access=tasks.manage guards=- code=- AdminTasksController.list
 GET /admin/communications/parity access=settings.read guards=- code=- CommunicationsController.parity
 GET /admin/config/parity access=settings.read guards=- code=- ConfigParityController.get
+GET /admin/crm/sections access=settings.read guards=- code=- CrmSectionsController.view
 GET /admin/google/connect access=settings.write guards=- code=- GoogleAdminController.connect
 GET /admin/google/items access=settings.read guards=- code=- GoogleItemsController.list
 GET /admin/google/status access=settings.read guards=- code=- GoogleAdminController.view
@@ -583,6 +584,7 @@ POST /webhooks/evolution/:instance access=public guards=- code=200 EvolutionWebh
 POST /webhooks/kapso access=public guards=- code=200 KapsoWebhookController.receive
 POST /webhooks/wacrm access=public guards=- code=200 WacrmWebhookController.receive
 POST /webhooks/whatsapp access=public guards=- code=200 WebhookController.receive
+PUT /admin/crm/sections/:section access=settings.write guards=- code=- CrmSectionsController.save
 PUT /admin/google/drive access=settings.write guards=- code=- GoogleAdminController.drive
 PUT /admin/google/settings access=settings.write guards=- code=- GoogleAdminController.settings
 PUT /admin/google/students/:id access=settings.write guards=- code=- GoogleMapController.setStudent

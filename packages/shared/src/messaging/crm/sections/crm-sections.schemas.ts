@@ -17,6 +17,10 @@ export const crmSectionParamsSchema = z.object({ section: crmSectionSchema });
 export const crmSectionSaveSchema = z.object({ on: z.boolean() });
 export type CrmSectionSave = z.infer<typeof crmSectionSaveSchema>;
 
+/** One switch flip: the section (path) and its new state (body). */
+export const crmSectionToggleSchema = crmSectionParamsSchema.extend(crmSectionSaveSchema.shape);
+export type CrmSectionToggle = z.infer<typeof crmSectionToggleSchema>;
+
 /** The PUT's refusals, shown in words by the admin screens. */
 export const CRM_SECTION_ERRORS = ['crm_channel_not_connected'] as const;
 export const crmSectionErrorSchema = z.enum(CRM_SECTION_ERRORS);
