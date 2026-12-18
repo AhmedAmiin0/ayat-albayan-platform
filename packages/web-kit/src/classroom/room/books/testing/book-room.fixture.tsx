@@ -49,7 +49,8 @@ export function openBookRoom({ role, books, mushaf, meet, list, count }: BookRoo
   const client = fakeClient({ tiles: [tile({ key: 'me-1', isLocal: true, role })] });
   const api = booksApi(list, count);
   const upload = vi.fn(async () => ({ error: null }));
-  const options = { enabled: true, lessonId: LESSON_ID, call: api.call, upload, ...books };
+  const storage = memoryStorage();
+  const options = { enabled: true, lessonId: LESSON_ID, call: api.call, upload, storage, ...books };
   const words = { enabled: true, files: fakeFiles(), font: fakeFont(), storage: memoryStorage() };
   const join = { url: 'wss://lk.test', token: 'tok', room: lessonRoomName(LESSON_ID), role, meet };
   const view = renderWithClient(

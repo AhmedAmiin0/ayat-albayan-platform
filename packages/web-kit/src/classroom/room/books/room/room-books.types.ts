@@ -1,12 +1,13 @@
 import type { Call } from '@ab/client-core';
 import type { BookSlotUpload, BookStore, SaveBookMarks } from '@ab/client-core/books';
+import type { MushafStorage } from '@ab/client-core/mushaf';
 import type { RoomJoinResult } from '@ab/schedule';
 import type { RoomController } from '@ab/web-kit/classroom/room/livekit/use-room';
 import type { MarksStudent } from '@ab/web-kit/classroom/room/mushaf/room/room-mushaf.types';
 
 /** What the page that opened the room says about the lesson's books (docs/74). */
 export interface BookRoomOptions {
-  /** settings.classroom_books_enabled: off hides every book control. */
+  /** settings.classroom_books_enabled: off hides every book control and closes a shared book. */
   enabled: boolean;
   /** The lesson whose pages the room reads; absent in a meeting. */
   lessonId?: string | null | undefined;
@@ -20,6 +21,8 @@ export interface BookRoomOptions {
   /** Test seams: the API and the storage upload (the app's own by default). */
   call?: Call | undefined;
   upload?: BookSlotUpload | undefined;
+  /** Where a leader keeps the book across a reload (this browser's localStorage by default). */
+  storage?: MushafStorage | undefined;
 }
 
 /** How the room reads a book's pages: the lesson and this viewer's room token. */
