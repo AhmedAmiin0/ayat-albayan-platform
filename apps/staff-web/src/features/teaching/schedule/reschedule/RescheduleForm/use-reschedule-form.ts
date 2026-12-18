@@ -12,7 +12,7 @@ import {
   rescheduleLesson,
 } from '@/features/teaching/schedule/api';
 import { familyTz } from '@/features/teaching/schedule/reschedule/reschedule';
-import { emptyMove, moveBody, moveDays, moveIssues } from './move-draft';
+import { courseChangeOf, emptyMove, moveBody, moveDays, moveIssues } from './move-draft';
 import type { RescheduleFormProps } from './RescheduleForm.types';
 
 /** A clash stays in the mutation for the conflict notice, so the form line shows no copy of it. */
@@ -77,8 +77,9 @@ export function useRescheduleForm(props: RescheduleFormProps) {
     conflicts: conflictsOf(move.error),
     busy: move.isPending,
     messages: LESSON_FORM_TEXT,
-    pick,
     override,
     changeSlot: () => pick(''),
+    courseChange: courseChangeOf(lesson, draft.scope),
+    backToOne: () => form.setFieldValue('scope', 'one'),
   };
 }

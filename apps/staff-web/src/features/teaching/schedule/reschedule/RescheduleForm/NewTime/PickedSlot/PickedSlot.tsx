@@ -1,6 +1,7 @@
-import { t } from '@ab/web-kit';
-import { ByDayPicker, pickedText, ruleFromSlot } from '@/features/teaching/booking';
+import { DayToggles, t } from '@ab/web-kit';
+import { pickedText, ruleFromSlot } from '@/features/teaching/booking';
 import type { PickedSlotProps } from './PickedSlot.types';
+import { repeatDays, toggleRepeat } from './repeat-days';
 
 /** The picked time on both clocks, and for a series its repeat days (the new day always on). */
 export function PickedSlot({ startsAt, scope, tz, clock, days, onDays }: PickedSlotProps) {
@@ -11,10 +12,12 @@ export function PickedSlot({ startsAt, scope, tz, clock, days, onDays }: PickedS
         {t.booking.picked.replace('{when}', pickedText(startsAt, tz, clock))}
       </p>
       {scope === 'rule' && (
-        <ByDayPicker
-          fixed={ruleFromSlot(startsAt, tz).weekday}
-          value={[...new Set([ruleFromSlot(startsAt, tz).weekday, ...days])]}
-          onChange={onDays}
+        <DayToggles
+          legend={t.booking.pickDays}
+          required
+          locked={ruleFromSlot(startsAt, tz).weekday}
+          value={repeatDays(ruleFromSlot(startsAt, tz).weekday, days)}
+          onToggle={(day) => onDays(toggleRepeat(ruleFromSlot(startsAt, tz).weekday, days, day))}
         />
       )}
     </>

@@ -1,8 +1,9 @@
 import { counted } from '@ab/core';
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderWithClient } from '@/features/messaging/inbox/testing/test-utils';
 import { ApiError, t } from '@ab/web-kit';
+import { pickDay } from '@/features/teaching/booking/wizard-fixture';
 import { ChangeTimesDialog } from './ChangeTimesDialog';
 import { MON, NOW, routeCourse, routeSend, SUB } from './course-actions-fixture';
 import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
@@ -17,8 +18,7 @@ vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
   call: (request: unknown) => mockApi.call(request),
 }));
 
-const day = (n: 0 | 1 | 3) =>
-  screen.findByRole('region', { name: new RegExp(`^${t.enums.weekday[n]} `) });
+const sunday = () => screen.findByRole('checkbox', { name: t.enums.weekday[0], checked: true });
 
 function open(mode: 'admin' | 'sales' = 'sales') {
   const onDone = vi.fn();
@@ -35,9 +35,8 @@ function open(mode: 'admin' | 'sales' = 'sales') {
 }
 
 async function swapAndNext() {
-  fireEvent.click(within(await day(1)).getByRole('button', { name: /6:00 م/ }));
-  const remove = t.booking.removeDay.replace('{day}', t.enums.weekday[0]);
-  fireEvent.click(screen.getByRole('button', { name: remove }));
+  fireEvent.click(await sunday());
+  await pickDay(1, '18:00');
   fireEvent.click(screen.getByRole('button', { name: t.booking.next }));
 }
 
@@ -75,11 +74,23 @@ describe('ChangeTimesDialog «تغيير موعد الحلقات» (owner 2026-1
     expect(apiFetch).toHaveBeenCalledWith(`/students/s1/course-times/change?subscriptionId=${SUB}`);
   });
 
-  it("the slot grid is the booking mode's (sales: /sales/booking/slots)", async () => {
+  it("the weekly read is the booking mode's (sales: /sales/booking/weekly-slots)", async () => {
     open();
-    await day(0);
-    const paths = apiFetch.mock.calls.map(([p]) => String(p));
-    expect(paths.some((p) => p.startsWith('/sales/booking/slots'))).toBe(true);
+    await sunday();
+    await waitFor(() => {
+      const paths = apiFetch.mock.calls.map(([p]) => String(p));
+      expect(paths.some((p) => p.startsWith('/sales/booking/weekly-slots'))).toBe(true);
+    });
+  });
+
+  it('the weekly read leaves out the course’s own lessons (excludeCourse)', async () => {
+    open('admin');
+    await sunday();
+    await waitFor(() => {
+      const paths = apiFetch.mock.calls.map(([p]) => String(p));
+      const weekly = paths.find((p) => p.startsWith('/booking/weekly-slots'));
+      expect(weekly).toContain(`excludeCourse=${SUB}`);
+    });
   });
 
   it('a refused view names its code (404 course_not_found)', async () => {

@@ -1,7 +1,8 @@
 import { pickUpToProgress } from '@ab/schedule';
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { clockOfHhmm } from '@ab/time';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ABRAR, next, rowInputs } from '@/features/teaching/booking/wizard-fixture';
+import { ABRAR, next } from '@/features/teaching/booking/wizard-fixture';
 import { t, locale } from '@ab/web-kit';
 import { renderWithClient } from '@/features/messaging/inbox/testing/test-utils';
 import { adjustText, continueText } from '@/features/sales/sales-money/course/course-continue';
@@ -34,12 +35,19 @@ const openDialog = () =>
   renderWithClient(<SalesCourseDialog studentId={COURSE_STUDENT_ID} onClose={vi.fn()} />);
 const sameButton = () =>
   screen.findByRole('button', { name: t.booking.courseChange.continueSameDays });
-/** Lesson row `n` holds this date and time (empty strings: not set). */
-async function rowHolds(n: number, date: string, time: string): Promise<void> {
-  const row = await rowInputs(n);
-  expect(row.date).toHaveProperty('value', date);
-  expect(row.time).toHaveProperty('value', time);
+const WEEKDAY: Record<string, string> = t.enums.weekday;
+/** The day is ticked and its row reads this time (the family's wall clock). */
+async function dayHolds(weekday: number, time: string): Promise<void> {
+  const day = WEEKDAY[String(weekday)] ?? '';
+  expect(await screen.findByRole('checkbox', { name: day, checked: true })).toBeTruthy();
+  const row = screen.getByRole('region', { name: t.courseDays.timeFor.replace('{day}', day) });
+  const at = t.booking.dayAt.replace('{day}', day).replace('{time}', clockOfHhmm(time, '12', locale));
+  expect(within(row).getByText(at)).toBeTruthy();
 }
+const startDate = () => screen.getByLabelText(t.courseDays.startDate);
+const ticked = () =>
+  within(screen.getByRole('group', { name: new RegExp(`^${t.booking.pickDays}`) }))
+    .queryAllByRole('checkbox', { checked: true });
 
 describe('the renewal’s choice in «أيام الحلقات» (owner 2026-10-18)', () => {
   beforeEach(() => {
@@ -76,16 +84,17 @@ describe('the renewal’s choice in «أيام الحلقات» (owner 2026-10-1
     const abrar = await screen.findByRole('radio', { name: new RegExp(ABRAR.display_name_ar) });
     await waitFor(() => expect(abrar).toHaveProperty('checked', true));
     next();
-    await rowHolds(1, '2026-10-11', '17:00');
-    await rowHolds(2, '2026-10-14', '19:30');
-    expect(screen.queryByRole('group', { name: t.lessonTimes.row.replace('{n}', '3') })).toBeNull();
-    expect(screen.getByText(pickUpToProgress(t.booking, 2, 1) ?? '')).toBeTruthy();
+    await dayHolds(0, '17:00');
+    await dayHolds(3, '19:30');
+    expect(startDate()).toHaveProperty('value', '2026-10-11');
+    expect(ticked()).toHaveLength(2);
+    expect(screen.getAllByText(pickUpToProgress(t.booking, 2, 1) ?? '').length).toBeGreaterThan(0);
     expect(screen.getByRole('button', { name: t.booking.next }).hasAttribute('disabled')).toBe(
       true,
     );
   });
 
-  it('another day count than before: «اختر أيامًا أخرى» opens the picker empty', async () => {
+  it('another day count than before: «اختر أيامًا أخرى» opens the picker empty, after the previous course', async () => {
     routeRenewal(apiFetch, { ...RENEWAL_VIEW, perWeek: 3 });
     openDialog();
     fireEvent.click(
@@ -93,7 +102,10 @@ describe('the renewal’s choice in «أيام الحلقات» (owner 2026-10-1
     );
     fireEvent.click(await screen.findByRole('radio', { name: new RegExp(ABRAR.display_name_ar) }));
     next();
-    for (const n of [1, 2, 3]) await rowHolds(n, '', '');
+    expect(await screen.findByText(t.booking.noDays)).toBeTruthy();
+    expect(ticked()).toHaveLength(0);
+    expect(startDate()).toHaveProperty('value', '2026-10-11');
+    expect(startDate().getAttribute('min')).toBe('2026-10-11');
   });
 
   it('the previous teacher no longer bookable: said on the choice, «تابِع» disabled, no empty teacher', async () => {

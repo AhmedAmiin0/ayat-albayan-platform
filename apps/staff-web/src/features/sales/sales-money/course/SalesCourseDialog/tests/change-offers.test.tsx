@@ -2,7 +2,7 @@ import { counted } from '@ab/core';
 import { fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CHECK, routeChangeSend } from '@/features/teaching/booking/course-change/change-fixture';
-import { ABRAR } from '@/features/teaching/booking/wizard-fixture';
+import { ABRAR, pickDay } from '@/features/teaching/booking/wizard-fixture';
 import { t } from '@ab/web-kit';
 import { renderWithClient } from '@/features/messaging/inbox/testing/test-utils';
 import {
@@ -61,15 +61,11 @@ describe('«تغيير أيام الحلقات» offered beside each sales choic
     expect(await screen.findByText(t.booking.courseChange.upcoming)).toBeTruthy();
     expect(screen.queryByText(t.booking.courseBlocked.course_exists)).toBeNull();
     fireEvent.click(await changeButton());
-    const sunday = await screen.findByRole('region', {
-      name: new RegExp(`^${t.enums.weekday[0]} `),
-    });
-    expect(
-      within(sunday)
-        .getByRole('button', { name: /5:00 م/ })
-        .getAttribute('aria-pressed'),
-    ).toBe('true');
-    fireEvent.click(within(sunday).getByRole('button', { name: /6:00 م/ }));
+    const sunday = t.courseDays.timeFor.replace('{day}', t.enums.weekday[0]);
+    const row = within(await screen.findByRole('region', { name: sunday }));
+    expect(row.getByText(t.booking.dayAt.replace('{day}', t.enums.weekday[0]).replace('{time}', '5:00 م'))).toBeTruthy();
+    expect(screen.getByLabelText(t.courseDays.startDate)).toHaveProperty('value', '2026-10-11');
+    await pickDay(0, '18:00');
     fireEvent.click(screen.getByRole('button', { name: t.booking.next }));
     expect(await screen.findByText(counted(t.booking.courseChange.remaining, 5))).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: t.booking.courseChange.submit }));

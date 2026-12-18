@@ -1,6 +1,6 @@
 import { bookingPicksFrom } from '@ab/client-core';
 import { dayTimesKeeping, inWeekOrder } from '@ab/shared';
-import { courseEndsOn, timeGroups, togglePick, wallParts, type PickedRule } from '@ab/schedule';
+import { courseEndsOn, timeGroups, wallParts, type PickedRule } from '@ab/schedule';
 import { zonedPartsIn } from '@ab/time';
 import type { BookingDraft } from './draft';
 
@@ -21,11 +21,11 @@ export function draftPicks(d: PickFields): string[] {
 export const withPicks: (picks: readonly string[]) => Pick<BookingDraft, 'startsAt' | 'extra'> =
   bookingPicksFrom;
 
-/** Tapping a slot: a package toggles it among the picks (togglePick), else it replaces the one lesson. */
-export function pickPatch(d: ZonedPicks, slot: string): Pick<BookingDraft, 'startsAt' | 'extra'> {
-  if (d.kind !== 'package') return { startsAt: slot, extra: [] };
-  return withPicks(togglePick({ picks: draftPicks(d), slot, tz: d.tz }));
-}
+/** A trial's or a makeup's slot replaces the one lesson; a package picks on CourseDaysPicker. */
+export const pickPatch = (slot: string): Pick<BookingDraft, 'startsAt' | 'extra'> => ({
+  startsAt: slot,
+  extra: [],
+});
 
 /** A pick equal to a prefilled one keeps that day's own time (dayTimesKeeping). */
 export const pickedRule = (d: RulePicks): PickedRule | null =>

@@ -1,6 +1,7 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { clockOfHhmm } from '@ab/time';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ABRAR, fillRow, next, rowInputs } from '@/features/teaching/booking/wizard-fixture';
+import { ABRAR, next, pickDay } from '@/features/teaching/booking/wizard-fixture';
 import { t, locale } from '@ab/web-kit';
 import { renderWithClient } from '@/features/messaging/inbox/testing/test-utils';
 import { continueText } from '@/features/sales/sales-money/course/course-continue';
@@ -30,12 +31,16 @@ vi.mock('@tanstack/react-router', async () => ({
   Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink,
 }));
 
-/** Lesson row `n` holds this date and time (the family's wall clock). */
-async function rowHolds(n: number, date: string, time: string): Promise<void> {
-  const row = await rowInputs(n);
-  expect(row.date).toHaveProperty('value', date);
-  expect(row.time).toHaveProperty('value', time);
+const WEEKDAY: Record<string, string> = t.enums.weekday;
+/** The day is ticked and its row reads this time (the family's wall clock). */
+async function dayHolds(weekday: number, time: string): Promise<void> {
+  const day = WEEKDAY[String(weekday)] ?? '';
+  expect(await screen.findByRole('checkbox', { name: day, checked: true })).toBeTruthy();
+  const row = screen.getByRole('region', { name: t.courseDays.timeFor.replace('{day}', day) });
+  const at = t.booking.dayAt.replace('{day}', day).replace('{time}', clockOfHhmm(time, '12', locale));
+  expect(within(row).getByText(at)).toBeTruthy();
 }
+const startDate = () => screen.getByLabelText(t.courseDays.startDate);
 const taken = (n: 0 | 3) =>
   t.booking.courseChange.continueTaken.replace('{day}', t.enums.weekday[n]);
 
@@ -66,8 +71,11 @@ describe('«تابِع بنفس الأيام» in «أيام الحلقات» (o
   it('prefills the previous teacher and days, on the week the new course opens, and checks them', async () => {
     routeCourseSend(apiSend);
     await continueToSlots();
-    await rowHolds(1, '2026-10-11', '17:00');
-    await rowHolds(2, '2026-10-14', '19:30');
+    await dayHolds(0, '17:00');
+    await dayHolds(3, '19:30');
+    // A renewal starts the day after the previous course: never earlier (courseOpensOn).
+    expect(startDate()).toHaveProperty('value', '2026-10-11');
+    expect(startDate().getAttribute('min')).toBe('2026-10-11');
     expect(await screen.findByText(t.booking.seriesFree)).toBeTruthy();
     const check = apiSend.mock.calls.find(([, path]) => path === '/sales/booking/check');
     expect(check?.[2]).toMatchObject({
@@ -88,9 +96,8 @@ describe('«تابِع بنفس الأيام» in «أيام الحلقات» (o
     await continueToSlots();
     expect(await screen.findByText(taken(0))).toBeTruthy();
     expect(screen.queryByText(taken(3))).toBeNull();
-    await rowInputs(1);
-    fillRow(1, '2026-10-11', '18:00');
-    await rowHolds(1, '2026-10-11', '18:00');
+    await pickDay(0, '18:00');
+    await dayHolds(0, '18:00');
     await waitFor(() => expect(screen.queryByText(taken(0))).toBeNull());
     const bodies = apiSend.mock.calls
       .filter(([, path]) => path === '/sales/booking/check')

@@ -16,6 +16,12 @@ const previousDays = [t.booking.dayAt, t.booking.dayAt]
   .join(t.common.listSeparator);
 
 describe('«تابِع بنفس الأيام»: a renewal’s plan (owner 2026-10-18)', () => {
+  it('a renewal never starts before the previous course ends; a first course has no floor', () => {
+    expect(courseDraft(RENEWAL_VIEW, NOW)?.course?.earliest).toBe(courseOpensOn(RENEWAL_VIEW));
+    expect(courseDraft(RENEWAL_VIEW, NOW)?.course?.earliest).toBe('2026-10-11');
+    expect(courseDraft(COURSE_VIEW, NOW)?.course).not.toHaveProperty('earliest');
+  });
+
   it('prefills the previous days from the day after the previous course, with its teacher', () => {
     const plan = continuePlan(RENEWAL_VIEW, NOW);
     const prefilled = prefillDays({ days: PREVIOUS.days, from: '2026-10-11', tz: 'Asia/Riyadh', now: NOW });

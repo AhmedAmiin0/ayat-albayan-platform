@@ -1,5 +1,11 @@
 import type { BookingRequest } from '@ab/shared';
-import { guardianCalls, salesCourseCalls } from '@ab/client-core';
+import {
+  guardianCalls,
+  salesCourseCalls,
+  salesWeeklySlotsQueryOptions,
+  weeklySlotsQueryOptions,
+  type WeeklySlotsInput,
+} from '@ab/client-core';
 import {
   PACKAGE_SIZES,
   type Gender,
@@ -28,6 +34,12 @@ export const bookingTeachersQuery = (
     queryFn: () => bookingCallsOf[mode].teachers(query),
   });
 };
+
+const WEEKLY_READS = { admin: weeklySlotsQueryOptions, sales: salesWeeklySlotsQueryOptions };
+
+/** GET {base}/weekly-slots (docs/75): each weekday's times over the course's weeks. */
+export const weeklySlotsQuery = (query: WeeklySlotsInput, mode: BookingMode = 'admin') =>
+  WEEKLY_READS[mode](call, query);
 
 const guardians = guardianCalls(call);
 

@@ -1,6 +1,7 @@
 import type { BookedCourse, CourseStopResult, ProfileCourseView } from '@ab/shared';
 import type { BookingTeacherOption } from '@ab/schedule';
 import type { Mock } from 'vitest';
+import { WEEKLY_SEEDS, weeklyRead } from '@ab/web-kit/testing';
 
 // Test data only: the profile course actions. Now is Saturday 3 October 2026,
 // 12:00 Riyadh; the course runs Sunday 17:00 and Wednesday 19:30 (Riyadh).
@@ -68,6 +69,8 @@ const teacher = (id: string, name: string): BookingTeacherOption => ({
 export const TEACHERS = [teacher(OLD_T, 'أبرار'), teacher(NEW_T, 'مريم')];
 export const CHECK = { conflicts: [], remaining: 5, endsOn: '2026-10-21' };
 
+const WEEKLY = weeklyRead([...WEEKLY_SEEDS, { weekday: 1, time: '18:00' }]);
+
 /** apiFetch: the profile's course view, the teachers and the free slots (Sun, Mon, Wed). */
 export function routeCourse(apiFetch: Mock): void {
   const slots = {
@@ -79,6 +82,7 @@ export function routeCourse(apiFetch: Mock): void {
     if (path.includes('/change?subscriptionId=')) return Promise.resolve(VIEW);
     if (path.endsWith('/course-teacher/teachers')) return Promise.resolve(TEACHERS);
     if (path.includes('/booking/slots')) return Promise.resolve(slots);
+    if (path.includes('/booking/weekly-slots')) return Promise.resolve(WEEKLY);
     return Promise.reject(new Error(`unmocked ${path}`));
   });
 }

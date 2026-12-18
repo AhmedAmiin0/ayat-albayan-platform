@@ -16,6 +16,8 @@ export interface CourseDraft {
   package: PackageSize | null;
   /** The first local day it may start (courseOpensOn: the subscription's, or after the previous course): the slot grid opens on its week. */
   startsOn: string;
+  /** A renewal's first day: never before the previous course ends (courseOpensOn). */
+  earliest?: string;
   /** A pick equal to a prefilled one keeps its time (DST-safe); a clash names its day. */
   prefilled?: readonly PrefilledPick[];
 }
