@@ -50,6 +50,7 @@ const LEGACY_PAGE_ORDER = [
   'meetings_in_app',
   'classroom_mushaf_enabled',
   'classroom_video_enabled',
+  'classroom_phone_share_enabled',
   'report_teacher_edit_minutes',
   'report_teacher_edit_hours',
   'report_form_v2',

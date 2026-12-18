@@ -68,4 +68,15 @@ export const CLASSROOM_SETTINGS = {
     type: 'bool', default: false, public: true,
     labelKey: 'settings.classroomVideoEnabled', hintKey: 'settings.hints.classroomVideoEnabled',
   },
+  /**
+   * ON: the staff and family Android apps offer «مشاركة الشاشة» in the lesson room (docs/78
+   * Part 3); OFF hides it on phones. Off until a staged lesson on two Android phones passes.
+   * Listed with the app builds: it needs the store build that carries the screen share.
+   */
+  classroom_phone_share_enabled: {
+    module: 'classroom', group: 'system', confirm: 'simple', reachesFamilies: true,
+    type: 'bool', default: false, public: true,
+    labelKey: 'settings.classroomPhoneShareEnabled',
+    hintKey: 'settings.hints.classroomPhoneShareEnabled',
+  },
 } as const satisfies Record<string, SettingDef>;
