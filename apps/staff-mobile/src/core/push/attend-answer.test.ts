@@ -13,21 +13,23 @@ jest.mock('@ab/mobile-kit/lib/http/api', () => ({
 }));
 
 const LESSON = '11111111-1111-4111-8111-111111111111';
+const AT = '2026-12-21T12:00:00.000Z';
 const response = (actionIdentifier: string, kind = 'lesson_attend_ring') =>
   ({
     actionIdentifier,
-    notification: { request: { content: { data: { kind, lessonId: LESSON } } } },
+    notification: { request: { content: { data: { kind, lessonId: LESSON, startsAt: AT } } } },
   }) as unknown as Notifications.NotificationResponse;
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 beforeEach(() => jest.clearAllMocks());
 
-test('«سأحضر» in the teacher tree confirms that lesson and refreshes her lessons', async () => {
+test('«سأحضر» confirms that lesson at the time it asked about, and refreshes her lessons', async () => {
   const client = createTestQueryClient();
   const refresh = jest.spyOn(client, 'invalidateQueries');
   answerAttend({ tree: 'teacher', response: response('attend_yes'), client });
   await flush();
-  expect(mockSend).toHaveBeenCalledWith('POST', `/teachers/me/lessons/${LESSON}/confirm-attendance`);
+  const path = `/teachers/me/lessons/${LESSON}/confirm-attendance`;
+  expect(mockSend).toHaveBeenCalledWith('POST', path, { expectedStartsAt: AT });
   expect(refresh).toHaveBeenCalled();
 });
 

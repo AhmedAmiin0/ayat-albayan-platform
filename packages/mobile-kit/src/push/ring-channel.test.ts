@@ -5,6 +5,7 @@ import {
   ATTEND_CATEGORY,
   ATTEND_NO,
   ATTEND_YES,
+  dismissAttendTap,
   ensureAttendCategory,
   ensureRingChannel,
   RING_CHANNEL,
@@ -14,6 +15,7 @@ jest.mock('expo-notifications', () => ({
   setNotificationChannelAsync: jest.fn(),
   getNotificationChannelAsync: jest.fn(),
   setNotificationCategoryAsync: jest.fn(),
+  dismissNotificationAsync: jest.fn(),
   AndroidImportance: { MAX: 5 },
   AndroidAudioUsage: { ALARM: 4 },
   AndroidAudioContentType: { SONIFICATION: 4 },
@@ -23,6 +25,7 @@ jest.mock('expo-notifications', () => ({
 const setChannel = jest.mocked(Notifications.setNotificationChannelAsync);
 const getChannel = jest.mocked(Notifications.getNotificationChannelAsync);
 const setCategory = jest.mocked(Notifications.setNotificationCategoryAsync);
+const dismiss = jest.mocked(Notifications.dismissNotificationAsync);
 const onAndroid = (yes: boolean) =>
   jest.replaceProperty(Platform, 'OS', yes ? 'android' : 'ios');
 
@@ -74,4 +77,18 @@ test('the attend buttons both open the app; a failure is swallowed', async () =>
   expect([ATTEND_CATEGORY, ATTEND_YES, ATTEND_NO]).toEqual(['lesson_attend', 'attend_yes', 'attend_no']);
   setCategory.mockRejectedValueOnce(new Error('no'));
   await expect(ensureAttendCategory()).resolves.toBeUndefined();
+});
+
+test('a button tap takes its banner away (Android keeps it); the body tap or a failure does not throw', async () => {
+  const tapped = (actionIdentifier: string) =>
+    ({ actionIdentifier, notification: { request: { identifier: 'n-1' } } }) as Notifications.NotificationResponse;
+  await dismissAttendTap(tapped(ATTEND_YES));
+  await dismissAttendTap(tapped(ATTEND_NO));
+  expect(dismiss.mock.calls).toEqual([['n-1'], ['n-1']]);
+  dismiss.mockClear();
+  await dismissAttendTap(tapped('expo.modules.notifications.actions.DEFAULT'));
+  await dismissAttendTap(null);
+  expect(dismiss).not.toHaveBeenCalled();
+  dismiss.mockRejectedValueOnce(new Error('gone'));
+  await expect(dismissAttendTap(tapped(ATTEND_YES))).resolves.toBeUndefined();
 });

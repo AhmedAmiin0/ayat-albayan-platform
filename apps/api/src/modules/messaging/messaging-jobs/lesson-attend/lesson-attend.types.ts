@@ -34,7 +34,8 @@ export interface ParticipantRow {
   role: string;
   user_id: string | null;
   entered_at: string | null;
-  link: { student_id: string | null } | null;
+  /** The guest link: made for the student, or sent for them by staff (sent_for_student_id). */
+  link: { student_id: string | null; sent_for_student_id: string | null } | null;
 }
 
 /** A lesson_proposals row of the lesson: who asked (any status is an answer). */
@@ -48,6 +49,8 @@ export interface AttendRow {
   starts_at: string;
   status: LessonStatus;
   teacher_confirmed_at: string | null;
+  /** Set when staff move the lesson in place (edit_lesson_time). */
+  time_edited_at: string | null;
   teacher: { profile_id: string | null; tz: string } | null;
   lesson_students: { student: FamilyStudent | null }[];
   participants: ParticipantRow[];

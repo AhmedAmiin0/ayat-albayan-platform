@@ -60,6 +60,8 @@ export function attendTargets(lesson: AttendLesson, t: AttendTiming): PushTarget
   const slot = attendSlot(lesson.starts_at, t);
   if (!slot || !isOpenLesson(lesson.status)) return [];
   const { kind, suffix } = NOTICE[slot];
-  const event = { kind, subject: `lesson:${lesson.id}${suffix}`, data: { lessonId: lesson.id } };
+  // The time asked about: the attend button confirms only while the lesson still starts then.
+  const data = { lessonId: lesson.id, startsAt: new Date(lesson.starts_at).toISOString() };
+  const event = { kind, subject: `lesson:${lesson.id}${suffix}`, data };
   return [...teacherTargets(lesson, event), ...familySide(lesson, event)];
 }

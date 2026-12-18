@@ -9,7 +9,8 @@
 --      its new time. Every other line is the same function, search_path, comments and grants.
 -- Idempotent: add column if not exists, create or replace.
 -- RLS: unchanged (push_device_sessions keeps its policies; only the API's service role writes).
--- MANUAL ROLLBACK:
+-- MANUAL ROLLBACK (first roll the API back: this one reads ring_channel on every push and writes
+-- it on every token registration, so without the column no push is delivered):
 --   alter table public.push_device_sessions drop column if exists ring_channel;
 --   then re-run edit_lesson_time from 20261123000200_teacher_clash_lock.sql.
 

@@ -21,6 +21,7 @@ export function aRow(over: Partial<AttendRow> = {}) {
     starts_at: '2026-12-21T12:00:00Z',
     status: 'scheduled',
     teacher_confirmed_at: null,
+    time_edited_at: null,
     teacher: { profile_id: 'p-teacher', tz: 'Asia/Riyadh' },
     lesson_students: [
       {

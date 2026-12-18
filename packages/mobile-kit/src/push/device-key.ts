@@ -15,15 +15,15 @@ export const DEVICE_KEY = 'push.deviceKey';
 /** PUT and DELETE /me/push-tokens on the app's api client. */
 export const pushTokens = pushTokenCalls(call);
 
+/** docs/76 §5: only a phone with the lesson_ring channel says so; the API rings default else. */
+const ringOf = (on: boolean) => (on ? { ringChannel: true } : {});
+
 /**
  * PUT /me/push-tokens with this device's key, then keeps the token and the key answered. A 409 is
  * the token still bound to another person's live session (an old phone whose sign-out never reached
  * the API, without its key): the OS stops delivering here (silencePush), so this phone never shows
  * that person's alerts; the next start asks again. Other failures throw (registerPush says why).
  */
-/** docs/76 §5: only a phone with the lesson_ring channel says so; the API rings default else. */
-const ringOf = (on: boolean) => (on ? { ringChannel: true } : {});
-
 export async function putPushToken(token: string, ringChannel = false): Promise<void> {
   const deviceKey = await AsyncStorage.getItem(DEVICE_KEY);
   const ring = ringOf(ringChannel);

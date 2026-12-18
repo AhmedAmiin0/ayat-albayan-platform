@@ -11,6 +11,7 @@ jest.mock('./attend-answer', () => ({
   answerAttend: (...args: unknown[]) => mockAnswer(...args),
 }));
 jest.mock('expo-notifications', () => ({
+  setNotificationHandler: jest.fn(),
   getLastNotificationResponse: jest.fn(() => null),
   clearLastNotificationResponse: jest.fn(),
   addNotificationResponseReceivedListener: jest.fn(() => ({ remove: jest.fn() })),
@@ -48,4 +49,18 @@ test('every tap is offered to the «سأحضر» answer first (docs/76 §5), the
   listener?.(ring as never);
   expect(mockAnswer).toHaveBeenLastCalledWith(ring, mockClient);
   expect(mockOpen).toHaveBeenLastCalledWith({ screen: 'child', studentId: S });
+});
+
+test('with the app open an ask or a ring still shows and sounds; other kinds stay quiet', async () => {
+  const hook = await renderHook(() => usePushTaps());
+  const handler = mocked.setNotificationHandler.mock.calls[0]?.[0];
+  const arrived = (kind: string) =>
+    ({ request: { content: { data: { kind, lessonId: L } } } }) as Notifications.Notification;
+  const ring = await handler?.handleNotification(arrived('lesson_attend_ring'));
+  expect(ring).toMatchObject({ shouldShowBanner: true, shouldPlaySound: true });
+  const other = await handler?.handleNotification(arrived('lesson_starting'));
+  const quiet = { shouldShowBanner: false, shouldShowList: false, shouldPlaySound: false };
+  expect(other).toMatchObject(quiet);
+  hook.unmount();
+  expect(mocked.setNotificationHandler).toHaveBeenLastCalledWith(null);
 });

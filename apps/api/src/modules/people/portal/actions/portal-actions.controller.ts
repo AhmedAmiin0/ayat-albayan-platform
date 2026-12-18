@@ -27,10 +27,10 @@ export class PortalLessonActionsController {
   @Route(routes.confirm)
   @HttpCode(200)
   confirm(
-    @RouteInput() { params }: RouteInputOf<typeof routes.confirm>,
+    @RouteInput() { params, body }: RouteInputOf<typeof routes.confirm>,
     @CurrentUser() user: AuthUser,
   ): Promise<PortalActionResult> {
-    return this.actions.confirm(call(params, user));
+    return this.actions.confirm(call(params, user), body);
   }
 
   @Route(routes.cancel)

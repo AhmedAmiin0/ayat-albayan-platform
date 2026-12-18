@@ -26,14 +26,34 @@ describe('attendLessonOf', () => {
   });
 
   it('a student is in by their own login, their guardian’s or their join link', () => {
-    const link = { link: { student_id: STUDENT_ID } };
+    const link = { link: { student_id: STUDENT_ID, sent_for_student_id: null } };
     const joins = [{ user_id: STUDENT_LOGIN }, { user_id: GUARDIAN_LOGIN }, link];
     for (const join of joins)
       expect(attendLessonOf(aRow().joined(join).build()).students[0]?.entered).toBe(true);
   });
 
+  it('a join link staff sent for the student (sent_for_student_id) counts as theirs', () => {
+    const sent = { link: { student_id: null, sent_for_student_id: STUDENT_ID } };
+    expect(attendLessonOf(aRow().joined(sent).build()).students[0]?.entered).toBe(true);
+    const other = { link: { student_id: null, sent_for_student_id: 's-9' } };
+    expect(attendLessonOf(aRow().joined(other).build()).students[0]?.entered).toBe(false);
+  });
+
+  it('a lesson moved in place: an entry before the move was for the old time (docs/76 §5)', () => {
+    const moved = aRow({ time_edited_at: '2026-12-21T11:58:00+00:00' });
+    const student = (entered_at: string) => ({ user_id: STUDENT_LOGIN, entered_at });
+    const before = moved.teacherIn('2026-12-21T11:57:59Z').joined(student('2026-12-21T11:00:00Z'));
+    const old = attendLessonOf(before.build());
+    expect([old.teacher_entered, old.students[0]?.entered]).toEqual([false, false]);
+    const again = aRow({ time_edited_at: '2026-12-21T11:58:00+00:00' })
+      .teacherIn('2026-12-21T11:58:00.000Z')
+      .joined(student('2026-12-21T12:30:00Z'));
+    const now = attendLessonOf(again.build());
+    expect([now.teacher_entered, now.students[0]?.entered]).toEqual([true, true]);
+  });
+
   it('someone else in the room, or a row never entered, does not count for the student', () => {
-    const others = [{ user_id: 'p-other' }, { link: { student_id: 's-9' } }, { user_id: STUDENT_LOGIN, entered_at: null }];
+    const others = [{ user_id: 'p-other' }, { link: { student_id: 's-9', sent_for_student_id: null } }, { user_id: STUDENT_LOGIN, entered_at: null }];
     for (const join of others)
       expect(attendLessonOf(aRow().joined(join).build()).students[0]?.entered).toBe(false);
   });

@@ -46,3 +46,14 @@ export function assertConfirmed(outcome: ConfirmOutcome): void {
   const error = CONFIRM_ERRORS[outcome];
   if (error) throw error();
 }
+
+const movedSince = (startsAt: string, expected: string | undefined): boolean =>
+  expected !== undefined && Date.parse(expected) !== Date.parse(startsAt);
+
+/**
+ * docs/76 §5: an attend button names the time it asked about; a lesson moved since is never
+ * confirmed by it (edit_lesson_time cleared the old confirmation on purpose).
+ */
+export function assertNotMoved(startsAt: string, expected: string | undefined): void {
+  if (movedSince(startsAt, expected)) throw conflict('lesson_moved');
+}

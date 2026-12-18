@@ -5,6 +5,7 @@ import {
   aStudent,
   GUARDIAN_PROFILE,
   LESSON_ID,
+  STARTS_AT,
   TEACHER_PROFILE,
   timing,
 } from './lesson-attend.builder';
@@ -20,9 +21,10 @@ describe('attendTargets', () => {
       ['lesson_attend_ring', `lesson:${LESSON_ID}:1`, [TEACHER_PROFILE]],
       ['lesson_attend_ring', `lesson:${LESSON_ID}:1`, [GUARDIAN_PROFILE]],
     ]);
-    expect(targets[0]?.data).toEqual({ lessonId: LESSON_ID });
+    expect(targets[0]?.data).toEqual({ lessonId: LESSON_ID, startsAt: STARTS_AT });
     expect(targets[0]?.vars.student).toBe('طالب s-1');
-    expect(targets[1]?.data).toEqual({ lessonId: LESSON_ID, studentId: 's-1' });
+    const family = { lessonId: LESSON_ID, startsAt: STARTS_AT, studentId: 's-1' };
+    expect(targets[1]?.data).toEqual(family);
     expect(targets[0]?.vars.when).not.toBe(targets[1]?.vars.when);
   });
 
@@ -32,6 +34,12 @@ describe('attendTargets', () => {
     const ring2 = attendTargets(aLesson().build(), timing('11:56:00'));
     const second = ['lesson_attend_ring', `lesson:${LESSON_ID}:2`, [TEACHER_PROFILE]];
     expect(brief(ring2)[0]).toEqual(second);
+  });
+
+  it('the start the button confirms is one ISO instant, whatever offset the row had', () => {
+    const lesson = aLesson({ starts_at: '2026-12-21T12:00:00+00:00' }).build();
+    const starts = attendTargets(lesson, RING1).map((t) => t.data?.startsAt);
+    expect(starts).toEqual([STARTS_AT, STARTS_AT]);
   });
 
   it('outside every window: nothing', () => {

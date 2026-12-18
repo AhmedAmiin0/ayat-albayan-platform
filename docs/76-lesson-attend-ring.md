@@ -43,7 +43,10 @@ never rings, while a teacher who has not answered still does.
 - **A, loud notification (chosen first).** A new Android channel `lesson_ring` created by the apps'
   JS at start-up: importance MAX, default system sound played as an alarm
   (`audioAttributes.usage = AndroidAudioUsage.ALARM`), short vibration, lock-screen public,
-  `bypassDnd: true` (only takes effect if the user lets the app override Do Not Disturb). Two
+  `bypassDnd: true`. The alarm usage plays on the alarm stream, which silent and vibrate modes do
+  not mute, and Do Not Disturb's priority mode lets alarms through by default: the ring sounds
+  through both, whatever `bypassDnd` says. Android fixes a channel's sound and usage the first time
+  the phone creates it, so changing this later needs a new channel id. Two
   action buttons via `setNotificationCategoryAsync` (best-effort, §5). All of it is in the
   installed expo-notifications binary: ships by OTA to staff 0.9.0 / family vc13.
 - **B, call-style ring (chosen second).** Full-screen over the lock screen with a custom ring
@@ -81,10 +84,14 @@ first = `lesson_ring_first_min` (default 10), second = `lesson_ring_second_min` 
   either counts for that student. Per-profile dedup keeps the sides apart.
 - **Answered** (stops that side's notices):
   - teacher: `teacher_confirmed_at` set, OR the teacher's `classroom_participants.entered_at` set,
-    OR the lesson is no longer open (teacher cancel included).
+    OR the lesson is no longer open (teacher cancel included). An `entered_at` before the lesson's
+    `time_edited_at` was for its old time and does not count (`edit_lesson_time` keeps the room's
+    rows; a join after the move is a new row).
   - family (per student): the lesson's status is `confirmed`, OR any `lesson_proposals` row with
     `requested_by = 'family'` for the lesson, whatever its status (pending, approved, rejected or
-    withdrawn), OR that student's `entered_at` set, OR the lesson is no longer open. Owner
+    withdrawn), OR that student's `entered_at` set (their login, their guardian's, or a join link
+    made or sent for them: `student_id ?? sent_for_student_id`; since the move, as above), OR the
+    lesson is no longer open. Owner
     2026-12-18: «if the family took action dont rering»: any family action on the lesson stops its
     rings, even a request staff later rejected. Family confirm works whether
     `lesson_confirmation_required` is on or off (`portal-actions.service.ts`).
@@ -102,6 +109,11 @@ first = `lesson_ring_first_min` (default 10), second = `lesson_ring_second_min` 
   cancel (teacher) form, which still asks its reason. Nothing is answered without opening the app.
 - **Banner buttons (best-effort).** The push also carries `categoryId: 'lesson_attend'` with the two
   buttons, both `opensAppToForeground: true`: «سأحضر» confirms on open, «لن أحضر» opens the form.
+  The push names the start it asked about (`startsAt`); «سأحضر» sends it as `expectedStartsAt`
+  and the API answers 409 `lesson_moved` when the lesson moved since, so a banner left from before
+  a move never confirms the new time. Either button takes its banner away (Android removes it on a
+  body tap only). The family app shows the ask and the rings while it is open (its foreground
+  handler; other family kinds stay as they were).
   Expo sends a push with a title as an FCM notification message, which Android may show without
   the buttons while the app is closed; that is accepted, the tap above always works.
 - **Group lessons.** The family cannot act on a group lesson (`isFamilyOwn`), so the family side is

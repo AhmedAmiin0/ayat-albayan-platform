@@ -39,6 +39,22 @@ export async function ensureRingChannel(): Promise<boolean> {
 }
 
 const OPENS = { opensAppToForeground: true };
+const ATTEND_BUTTONS: readonly string[] = [ATTEND_YES, ATTEND_NO];
+
+type Tap = Notifications.NotificationResponse;
+
+/**
+ * Android cancels a banner on a body tap only: after either button the answered ask or ring would
+ * stay in the shade with its buttons. Never throws.
+ */
+export async function dismissAttendTap(tap: Tap | null): Promise<void> {
+  if (!tap || !ATTEND_BUTTONS.includes(tap.actionIdentifier)) return;
+  try {
+    await Notifications.dismissNotificationAsync(tap.notification.request.identifier);
+  } catch {
+    // Already gone, or no native module (Expo Go): nothing left to take away.
+  }
+}
 
 /** The attend and decline buttons on the banner both open the app: none answers on its own. */
 export async function ensureAttendCategory(): Promise<void> {

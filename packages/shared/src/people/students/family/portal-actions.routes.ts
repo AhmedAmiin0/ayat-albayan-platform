@@ -1,4 +1,5 @@
 import { defineRoute } from '@ab/core';
+import { attendConfirmSchema } from '@ab/schedule';
 import { z } from 'zod';
 import {
   portalActionResultSchema,
@@ -23,10 +24,12 @@ const cancelBody = z.preprocess(
  * scopes `:id` to the login's own students and answers 404 for any other.
  */
 export const portalLessonRoutes = {
+  /** 409 lesson_moved when the lesson no longer starts at the body's expectedStartsAt. */
   confirm: defineRoute({
     method: 'POST',
     path: `${path}/confirm`,
     params: byLesson,
+    body: attendConfirmSchema,
     response: portalActionResultSchema,
     ...access,
   }),

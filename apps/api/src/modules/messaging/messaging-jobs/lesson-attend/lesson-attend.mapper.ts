@@ -3,27 +3,37 @@ import type { AttendLesson, AttendRow, AttendStudent, ParticipantRow } from './l
 
 // LessonAttendRepo's rows → the plan's lessons (docs/76 §5 «Answered»).
 
-const inRoom = (p: ParticipantRow): boolean => p.entered_at !== null;
+const NEVER_MOVED = Number.NEGATIVE_INFINITY;
 
-const isTeacherIn = (p: ParticipantRow): boolean => inRoom(p) && p.role === 'teacher';
+/** edit_lesson_time keeps the room's rows: only an entry since the move answers the new time. */
+const enteredSince = (p: ParticipantRow, since: number): boolean =>
+  p.entered_at !== null && Date.parse(p.entered_at) >= since;
+
+const isTeacher = (p: ParticipantRow): boolean => p.role === 'teacher';
 
 /** Any family request, even one staff rejected, is their answer (docs/76 §5). */
 const fromFamily = (p: AttendRow['proposals'][number]): boolean => p.requested_by === 'family';
 
-/** The student's own login, their guardian's, or a guest link made for them. */
+/** A link made for the student, or one staff sent for them (JoinLinkService). */
+const linkStudent = (p: ParticipantRow): string | null | undefined =>
+  p.link?.student_id ?? p.link?.sent_for_student_id;
+
+/** The student's own login, their guardian's, or a guest link of theirs. */
 function isStudentIn(s: FamilyStudent, p: ParticipantRow): boolean {
   const logins = [s.profile_id, s.guardian?.profile_id].filter((id) => id !== null);
   const byLogin = p.user_id !== null && logins.includes(p.user_id);
-  return inRoom(p) && (byLogin || p.link?.student_id === s.id);
+  return byLogin || linkStudent(p) === s.id;
 }
 
 const present = (link: { student: FamilyStudent | null }): FamilyStudent[] =>
   link.student ? [link.student] : [];
 
 export function attendLessonOf(row: AttendRow): AttendLesson {
+  const since = row.time_edited_at === null ? NEVER_MOVED : Date.parse(row.time_edited_at);
+  const inside = row.participants.filter((p) => enteredSince(p, since));
   const students: AttendStudent[] = row.lesson_students.flatMap(present).map((s) => ({
     ...s,
-    entered: row.participants.some((p) => isStudentIn(s, p)),
+    entered: inside.some((p) => isStudentIn(s, p)),
   }));
   return {
     id: row.id,
@@ -32,7 +42,7 @@ export function attendLessonOf(row: AttendRow): AttendLesson {
     group: row.lesson_students.length > 1,
     teacher: row.teacher,
     teacher_confirmed_at: row.teacher_confirmed_at,
-    teacher_entered: row.participants.some(isTeacherIn),
+    teacher_entered: inside.some(isTeacher),
     family_acted: row.proposals.some(fromFamily),
     students,
   };
