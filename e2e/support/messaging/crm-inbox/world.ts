@@ -14,7 +14,7 @@ export const ASSIGNED = '+966500007824';
 export const OWN = '+966500007825';
 export const PHONES = [LEAD, PUPIL, OTHER, ASSIGNED, OWN] as const;
 
-export interface World {
+interface World {
   admin: string;
   sales: string;
   teacher: string;
@@ -45,7 +45,7 @@ export async function inboxWorld(tx: Tx): Promise<World> {
   return { admin, sales, teacher };
 }
 
-export async function assign(tx: Tx, input: { phone: string; to: string }): Promise<void> {
+async function assign(tx: Tx, input: { phone: string; to: string }): Promise<void> {
   const { id } = await conversationOf(tx, input.phone);
   await tx`update public.conversations set assignee_id = ${input.to}, assigned_at = now()
     where id = ${id}`;

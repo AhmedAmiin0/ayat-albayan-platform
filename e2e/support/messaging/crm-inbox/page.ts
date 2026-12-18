@@ -14,7 +14,7 @@ export interface PageQuery {
   limit?: number;
 }
 
-export interface PageRow {
+interface PageRow {
   conversation_id: string;
   phone_e164: string;
   status: string;

@@ -10,7 +10,7 @@ const MIGRATIONS = join(import.meta.dirname, '../../../../packages/db/supabase/m
 /** The seed migration's text, run again inside a rolled-back spec. */
 export const SEED = readFileSync(join(MIGRATIONS, '20261223000120_inbox_seed.sql'), 'utf8');
 
-export interface ConversationRow {
+interface ConversationRow {
   id: string;
   status: 'open' | 'pending' | 'snoozed' | 'closed';
   assignee_id: string | null;
