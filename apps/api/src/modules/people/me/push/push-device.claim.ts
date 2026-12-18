@@ -8,7 +8,15 @@ export interface DeviceClaim {
   token: string;
   /** The key this device got on its last registration (registerPush keeps it); absent = none yet. */
   deviceKey?: string | undefined;
+  /** The FCM / APNs token behind the Expo token; only its sha256 reaches the database. */
+  devicePushToken?: string | undefined;
 }
+
+/** The hashed proofs the device sent: its kept key, and its FCM / APNs token (p_fp). */
+const proofs = (claim: DeviceClaim) => ({
+  ...(claim.deviceKey ? { p_presented: deviceKeyHash(claim.deviceKey) } : {}),
+  ...(claim.devicePushToken ? { p_fp: deviceKeyHash(claim.devicePushToken) } : {}),
+});
 
 /**
  * Binds `token` to the caller's session and returns the device key it now carries, in ONE locked
@@ -16,7 +24,8 @@ export interface DeviceClaim {
  * bound to ANOTHER profile's live session and the request does not carry that binding's key (the
  * binding stays, contested: no push until its holder registers it again, since the phone may be in
  * the caller's hands now); 401 when the caller's session ended meanwhile. The key is kept when the
- * device proved it, else the fresh one minted here replaces the old holder's.
+ * device proved it, else the fresh one minted here replaces the old holder's. Another FCM / APNs
+ * token behind the same Expo token clears a DeviceNotRegistered mark (migration 20261221000200).
  */
 export async function claimDevice(
   db: Db,
@@ -28,7 +37,7 @@ export async function claimDevice(
     p_profile: claim.userId,
     p_session: claim.sessionId,
     p_new_hash: deviceKeyHash(fresh),
-    ...(claim.deviceKey ? { p_presented: deviceKeyHash(claim.deviceKey) } : {}),
+    ...proofs(claim),
   });
   if (error) throw pgError(error);
   if (data === 'no_session') throw new UnauthorizedException('no_session');

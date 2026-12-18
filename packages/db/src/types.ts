@@ -3873,26 +3873,32 @@ export type Database = {
         Row: {
           contested_at: string | null;
           created_at: string;
+          device_fp: string | null;
           device_key_hash: string | null;
           profile_id: string;
           session_id: string;
           token: string;
+          unregistered_at: string | null;
         };
         Insert: {
           contested_at?: string | null;
           created_at?: string;
+          device_fp?: string | null;
           device_key_hash?: string | null;
           profile_id: string;
           session_id: string;
           token: string;
+          unregistered_at?: string | null;
         };
         Update: {
           contested_at?: string | null;
           created_at?: string;
+          device_fp?: string | null;
           device_key_hash?: string | null;
           profile_id?: string;
           session_id?: string;
           token?: string;
+          unregistered_at?: string | null;
         };
         Relationships: [
           {
@@ -6384,6 +6390,7 @@ export type Database = {
       };
       claim_push_device: {
         Args: {
+          p_fp?: string;
           p_new_hash: string;
           p_presented?: string;
           p_profile: string;

@@ -6,6 +6,7 @@ import {
   type ExpoTicket,
   type PushText,
 } from './expo-push';
+import { markUnregistered } from './push-unregistered.repo';
 
 /** Sends a batch to Expo and returns one ticket per message (injectable for tests). */
 export type PushTransport = (messages: ExpoMessage[]) => Promise<ExpoTicket[]>;
@@ -15,7 +16,7 @@ interface ExpoDelivery {
   transport: PushTransport;
   profile: { id: string; push_tokens: string[] };
   /** The push_notifications row just written for this profile. */
-  rowId: string;
+  row: { id: string; created_at: string };
   text: PushText;
   data: Record<string, string>;
 }
@@ -38,9 +39,9 @@ async function sendOnce(d: ExpoDelivery, tokens: readonly string[]): Promise<Sen
 
 /**
  * The app half of one notification (R-MOB-01): push to the profile's devices, record the tickets
- * and the token each went to (or the failure) on the row, and drop the tokens Expo reports
- * DeviceNotRegistered (and their session bindings). No device = nothing to do. A failed call
- * rejects once recorded (PushChannels logs it).
+ * and the token each went to (or the failure) on the row, and mark the bindings of the tokens Expo
+ * reports DeviceNotRegistered (no push to them until the phone shows a new device). No device =
+ * nothing to do. A failed call rejects once recorded (PushChannels logs it).
  */
 export async function expoDeliver(d: ExpoDelivery): Promise<void> {
   const tokens = d.profile.push_tokens;
@@ -54,10 +55,14 @@ export async function expoDeliver(d: ExpoDelivery): Promise<void> {
       error: outcome.error,
       sent_at: new Date().toISOString(),
     })
-    .eq('id', d.rowId);
+    .eq('id', d.row.id);
   if (outcome.failure) throw outcome.failure;
   if (outcome.deadTokens.length === 0) return;
-  // Only the dead bindings: their release trigger takes each token off the profile (array_remove).
-  // d.profile.push_tokens is the live-filtered list, so writing it back would drop live tokens too.
-  await d.db.from('push_device_sessions').delete().in('token', outcome.deadTokens);
+  // The bindings only, never the profile's list: d.profile.push_tokens is the live-filtered list,
+  // so writing it back would drop the profile's other tokens too.
+  await markUnregistered(d.db, {
+    profileId: d.profile.id,
+    tokens: outcome.deadTokens,
+    before: d.row.created_at,
+  });
 }

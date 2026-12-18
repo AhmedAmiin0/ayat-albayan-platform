@@ -16,11 +16,12 @@ export class MeController {
   @Route(routes.add)
   @HttpCode(200)
   add(@RouteInput() { body }: RouteInputOf<typeof routes.add>, @CurrentUser() user: AuthUser) {
-    const { token, deviceKey } = body;
+    const { token, deviceKey, devicePushToken } = body;
     return this.me.addPushToken({
       userId: user.id,
       token,
       deviceKey,
+      devicePushToken,
       sessionId: user.sessionId ?? null,
     });
   }
