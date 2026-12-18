@@ -2,7 +2,7 @@ import { ar, expect, test } from '../../support/core/fixtures';
 import { webClock } from '../../support/core/locale';
 import { uploadInvoice } from '../../support/finance/invoice';
 import { lessonsOf, resetAbrar, seedFamily, setAvailability, withSql } from '../../support/core/schedule';
-import { fillLessonRow } from '../../support/teaching/lesson-rows';
+import { lessonDayRow, pickLessonDay } from '../../support/teaching/lesson-days';
 
 // A time per weekday (R-SCH-06): one schedule_rules row per distinct time, via first_rule_id.
 
@@ -26,13 +26,12 @@ test.describe('a package with a different time on each day (R-SCH-06)', () => {
     await next();
     await next(); // package 8, 45 min
     const step = admin.getByRole('region', { name: ar.booking.steps.slot });
-    await expect(step.getByText(ar.booking.pickDayTimes)).toBeVisible();
-    await fillLessonRow(step, 1, { weekday: 0, time: '16:00' });
-    await fillLessonRow(step, 2, { weekday: 3, time: '18:00' });
-    await expect(step.getByText(ar.lessonTimes.free)).toHaveCount(2);
-    const days = step.getByRole('region', { name: new RegExp(ar.booking.pickDays) });
-    await expect(days.getByText(dayAt('0', '16:00'))).toBeVisible();
-    await expect(days.getByText(dayAt('3', '18:00'))).toBeVisible();
+    await expect(step.getByText(ar.booking.pickUpToNDays.two)).toBeVisible();
+    await pickLessonDay(step, { weekday: 0, time: '16:00' });
+    await pickLessonDay(step, { weekday: 3, time: '18:00' });
+    await expect(step.getByText(ar.courseDays.status.free)).toHaveCount(2);
+    await expect(lessonDayRow(step, 0).getByText(dayAt('0', '16:00'))).toBeVisible();
+    await expect(lessonDayRow(step, 3).getByText(dayAt('3', '18:00'))).toBeVisible();
     await expect(step.getByText(ar.booking.seriesFree)).toBeVisible();
     await next();
     await uploadInvoice(admin);

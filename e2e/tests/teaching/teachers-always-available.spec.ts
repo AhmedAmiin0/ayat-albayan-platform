@@ -2,7 +2,7 @@ import { ar, expect, test } from '../../support/core/fixtures';
 import { uploadInvoice } from '../../support/finance/invoice';
 import { setSetting } from '../../support/core/messages';
 import { addDays, nextWeekSaturday, resetAbrar, riyadh, seedFamily, seedLesson, withSql } from '../../support/core/schedule';
-import { fillLessonRow } from '../../support/teaching/lesson-rows';
+import { lessonDayRow, pickLessonDay } from '../../support/teaching/lesson-days';
 
 // Always-available (migration 320) skips availability but still marks booked slots busy.
 
@@ -36,13 +36,12 @@ test.describe('teachers available 24/7 (owner 2026-10-12)', () => {
     await next();
     await next(); // package 8, 45 min
     const step = admin.getByRole('region', { name: ar.booking.steps.slot });
-    await fillLessonRow(step, 1, { weekday: 0, time: '16:00' });
-    // The series check list repeats the clash once it answers, so only the row notice's line is
-    // unique at any moment.
-    const busy = /المعلم\/ة مشغول\/ة بحلقة أخرى في هذا الموعد/;
-    await expect(step.getByRole('paragraph').filter({ hasText: busy })).toBeVisible();
-    await fillLessonRow(step, 1, { weekday: 0, time: '03:00' });
-    await expect(step.getByText(ar.lessonTimes.free)).toBeVisible();
+    await pickLessonDay(step, { weekday: 0, time: '16:00' });
+    // Every time of the day is offered, and the booked one says the week it is busy in.
+    const busyOne = new RegExp(`^${ar.courseDays.status.busyOn.one}:`);
+    await expect(lessonDayRow(step, 0).getByText(busyOne)).toBeVisible();
+    await pickLessonDay(step, { weekday: 0, time: '03:00' });
+    await expect(step.getByText(ar.courseDays.status.free)).toBeVisible();
     await next();
     await uploadInvoice(admin);
     await admin.getByRole('button', { name: ar.booking.submit }).click();

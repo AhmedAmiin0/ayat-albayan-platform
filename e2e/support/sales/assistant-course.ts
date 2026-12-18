@@ -2,7 +2,7 @@ import type { Locator, Page } from '@playwright/test';
 import { ar, expect } from '../core/fixtures';
 import { webClock } from '../core/locale';
 import { withSql } from '../core/schedule';
-import { fillLessonRow } from '../teaching/lesson-rows';
+import { pickLessonDay } from '../teaching/lesson-days';
 
 // Journey 7: the course stops after the plan's lessons (ends_on on every rule).
 
@@ -15,9 +15,9 @@ export async function bookCourseDays(page: Page, transfer: Locator): Promise<voi
   await dialog.getByRole('radio', { name: /أبرار/ }).check(); // preselected when she is the student's teacher
   await next();
   const step = dialog.getByRole('region', { name: B.steps.slot });
-  await expect(step.getByText(B.pickNDays.one)).toBeVisible();
+  await expect(step.getByText(B.pickUpToNDays.one)).toBeVisible();
   await expect(dialog.getByRole('button', { name: B.next })).toBeDisabled();
-  await fillLessonRow(step, 1, { weekday: 0, time: '16:00' });
+  await pickLessonDay(step, { weekday: 0, time: '16:00' });
   await expect(step.getByText(B.seriesFree)).toBeVisible(); // a clash would block her (no override)
   await next();
   const review = dialog.getByRole('region', { name: B.steps.review });
