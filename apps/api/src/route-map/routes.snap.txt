@@ -77,6 +77,7 @@ GET /booking/outside-slots access=booking.write guards=- code=- BookingControlle
 GET /booking/slots access=booking.write guards=- code=- BookingController.slots
 GET /booking/teachers access=booking.write guards=- code=- BookingController.teacherOptions
 GET /booking/trial-dates access=booking.write guards=- code=- TrialDateController.history
+GET /booking/weekly-slots access=booking.write guards=- code=- BookingController.weeklySlots
 GET /calls access=inbox.read guards=- code=- CallsController.list
 GET /calls/active access=inbox.read guards=- code=- CallsController.active
 GET /calls/config access=inbox.read guards=- code=- CallsController.config
@@ -195,6 +196,7 @@ GET /sales/booking/outside-slots access=self.sales guards=- code=- SalesBookingO
 GET /sales/booking/slots access=self.sales guards=- code=- SalesBookingOptionsController.slots
 GET /sales/booking/teachers access=self.sales guards=- code=- SalesBookingOptionsController.teacherOptions
 GET /sales/booking/trial-dates access=self.sales guards=- code=- SalesTrialDateController.history
+GET /sales/booking/weekly-slots access=self.sales guards=- code=- SalesBookingOptionsController.weeklySlots
 GET /sales/live access=self.sales_academy guards=- code=- SalesAcademyController.live
 GET /sales/me/commissions access=self.sales_earnings guards=- code=- MyController.commissions
 GET /sales/me/earnings access=self.sales_earnings guards=- code=- MyController.earnings

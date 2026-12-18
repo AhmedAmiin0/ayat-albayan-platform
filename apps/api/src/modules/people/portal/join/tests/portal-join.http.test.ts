@@ -113,25 +113,11 @@ describe('GET /portal/lessons/:lessonId/join-target', () => {
     expect(t.classroom.lessonsAhead).toHaveBeenCalledTimes(1);
   });
 
-  it('after the end, our classroom again while the teacher keeps the room (docs/72)', async () => {
-    t.lessons.readSettings.mockResolvedValue({ ...SETTINGS, family_meetings_in_app: true });
-    t.join.oneOfAny.mockResolvedValue(platformLesson());
-    vi.setSystemTime(new Date('2026-10-27T16:40:00.000Z'));
-    const alone = (await t.call('GET', URL, 'guardianA')).json();
-    expect([alone.state, alone.url]).toEqual(['ended', null]);
-    const room = { id: L1, ends_at: '2026-10-27T16:30:00.000Z', room_ended_at: null };
-    const inside = [{ role: 'teacher' as const, link: null }];
-    t.join.roomLessons.mockResolvedValueOnce([{ ...room, status: 'confirmed', inside }]);
-    const back = (await t.call('GET', URL, 'guardianA')).json();
-    expect([back.state, String(back.url)]).toEqual(['open', expect.stringMatching(/\/join\/.+/)]);
-    expect(t.join.roomLessons).toHaveBeenLastCalledWith([L1]);
-  });
-
-  it('a classroom link refused while open (room ended, rate limit): the Meet link, never 404', async () => {
+  it('a classroom link refused while open (room ended, rate limit): no link, never Meet or 404', async () => {
     t.lessons.readSettings.mockResolvedValue({ ...SETTINGS, family_meetings_in_app: true });
     t.join.oneOfAny.mockResolvedValue(platformLesson());
     t.classroom.lessonsAhead.mockResolvedValueOnce([]);
     const res = await t.call('GET', URL, 'guardianA');
-    expect([res.statusCode, res.json().state, res.json().url]).toEqual([200, 'open', MEET]);
+    expect([res.statusCode, res.json().state, res.json().url]).toEqual([200, 'open', null]);
   });
 });

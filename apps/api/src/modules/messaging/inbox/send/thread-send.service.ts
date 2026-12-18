@@ -8,7 +8,7 @@ import { assertCanSend, type TeacherScope } from '@/modules/messaging/inbox/teac
 import { chatLine } from './text-line';
 import { ThreadQuotes, type ReplyFields, type SendFrom } from '@/modules/messaging/inbox/threads/thread-quotes';
 import type { ThreadRow } from '@/modules/messaging/inbox/threads/threads.mapper';
-import { assertSendableParams } from './template-params';
+import { assertSendable } from './template-params';
 import { ThreadsRepo } from '@/modules/messaging/inbox/threads/threads.repo';
 import { assertRepliesToOriginal, CorrectionRepo, correctionOf, withSameRequest } from './correction';
 import { reopenStamp } from './reopen-send';
@@ -125,7 +125,7 @@ export class ThreadSendService {
     if (!template) throw httpError(409, 'template_not_approved');
     if (s.restricted && !restrictedMay(template)) throw httpError(403, 'template_not_allowed');
     if (template.header_format === 'document') throw httpError(400, 'needs_document');
-    assertSendableParams(template, s.input.params);
+    await assertSendable(template, s.input, this.queries);
     const thread = await this.queries.thread(s.phone);
     const ask = { phone: s.phone, actorId: s.actorId, input: s.input, template, thread, now };
     const reopen = await reopenStamp(this.reopens, ask);

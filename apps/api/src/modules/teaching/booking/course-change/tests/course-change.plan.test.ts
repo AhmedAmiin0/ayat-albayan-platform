@@ -105,7 +105,6 @@ describe('assertStart — a change may start on any day of its subscription', ()
   const start = (rules: Rule[]) =>
     code(() =>
       assertStart(REQ, {
-        subStartsOn: '2026-10-01',
         teacherId: 't1',
         rules: rules.map((r) => ({ teacher_id: 't1', ...r, status: 'active', ends_on: '2026-11-30' })),
       }),

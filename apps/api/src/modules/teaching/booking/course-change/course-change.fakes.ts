@@ -1,6 +1,7 @@
 import { vi } from 'vitest';
 
 import { readerOf } from '@/common/settings/settings.fakes';
+import type { StartBack } from '@/modules/finance/subscriptions';
 import { BookingSettings } from '@/modules/teaching/booking/booking.settings';
 import type { CourseLessonRepo } from './course-change.lessons';
 import { CourseChangePlanner } from './course-change.planner';
@@ -97,10 +98,13 @@ export function setup(o: { rules?: ChangeRule[]; owned?: string[] } = {}) {
       .fn()
       .mockResolvedValue({ subscriptionId: SUB_ID, ruleIds: ['n1', 'n2'], endsOn: '2026-11-17' }),
   };
+  // On or after the subscription's start by default: nothing moves back.
+  const start = { back: vi.fn().mockResolvedValue({}), recorded: vi.fn() };
   const planner = new CourseChangePlanner(
     lessons as unknown as CourseLessonRepo,
     queries as unknown as CourseChangeRepo,
     readerOf(BookingSettings), // the seeded 5-week horizon, meeting_link_auto off
+    start as unknown as StartBack,
   );
   const deps = { checker: { check: vi.fn().mockResolvedValue([]) }, planner, writer };
   const service = new CourseChange(
@@ -108,7 +112,7 @@ export function setup(o: { rules?: ChangeRule[]; owned?: string[] } = {}) {
     scope as unknown as SalesBookingScope,
     deps as unknown as CourseChangeDeps,
   );
-  return { queries, lessons, scope, deps, writer, service };
+  return { queries, lessons, scope, deps, writer, service, start };
 }
 
 /** The read of SUB's course as CourseChangeViews answers it (a whole BookedCourse). */

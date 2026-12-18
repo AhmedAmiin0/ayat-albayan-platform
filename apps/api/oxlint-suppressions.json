@@ -3206,7 +3206,7 @@
   },
   "src/modules/messaging/reminders/plan/reminders.room.ts": {
     "stylistic/max-len": {
-      "count": 3
+      "count": 2
     },
     "ab/forbidden-imports": {
       "count": 1
@@ -3241,7 +3241,7 @@
       "count": 1
     },
     "stylistic/max-len": {
-      "count": 2
+      "count": 1
     }
   },
   "src/modules/messaging/reminders/reminders.job.ts": {
@@ -6364,11 +6364,6 @@
       "count": 1
     }
   },
-  "src/modules/teaching/booking/core/booking.service.ts": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
   "src/modules/teaching/booking/core/booking.writer.ts": {
     "typescript/consistent-type-definitions": {
       "count": 1
@@ -6694,9 +6689,6 @@
     }
   },
   "src/modules/teaching/booking/plan/conflict-context.ts": {
-    "stylistic/max-len": {
-      "count": 2
-    },
     "ab/module-boundaries": {
       "count": 2
     }
@@ -7670,7 +7662,7 @@
   },
   "src/modules/teaching/classroom/student-link/student-link.repo.ts": {
     "stylistic/max-len": {
-      "count": 7
+      "count": 6
     }
   },
   "src/modules/teaching/classroom/student-link/student-link.service.ts": {
@@ -8461,7 +8453,7 @@
   },
   "src/modules/teaching/scheduling/conflicts/busy.repo.ts": {
     "stylistic/max-len": {
-      "count": 3
+      "count": 2
     }
   },
   "src/modules/teaching/scheduling/conflicts/conflict-checker.ts": {

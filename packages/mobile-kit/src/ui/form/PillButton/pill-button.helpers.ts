@@ -1,5 +1,5 @@
 import { toneColors } from '../../feedback/StatusChip';
-import type { FilterPill, Colors } from './PillButton.types';
+import type { FilterPill, Colors, PillRole } from './PillButton.types';
 
 /** Selected = the action green on its wash (option A); else ink on raised. */
 export function pillLook(color: Colors, selected: boolean) {
@@ -8,9 +8,9 @@ export function pillLook(color: Colors, selected: boolean) {
     : { fg: color.ink, border: color.rule, fill: color.raised };
 }
 
-/** A radio is checked, a tab selected; a disabled one says so. */
-export const a11yState = (radio: boolean, selected: boolean, disabled = false) => ({
-  ...(radio ? { checked: selected } : { selected }),
+/** A tab is selected, a radio or a checkbox checked; a disabled one says so. */
+export const a11yState = (role: PillRole, selected: boolean, disabled = false) => ({
+  ...(role === 'tab' ? { selected } : { checked: selected }),
   ...(disabled ? { disabled } : {}),
 });
 
@@ -21,10 +21,10 @@ export const glyphInk = (color: Colors, item: FilterPill<string>, selected: bool
 /** « 12» after the word when the API gave a count. */
 export const countText = (count: number | undefined) => (count === undefined ? '' : ` ${count}`);
 
-/** A radio keeps the 44pt touch height, a tab 36; a fitted strip's pill is tighter. */
-export const box = (radio: boolean, tight: boolean, disabled = false) => ({
+/** A pill that sets a value keeps the 44pt touch height, a tab 36; a fitted strip's is tighter. */
+export const box = (role: PillRole, tight: boolean, disabled = false) => ({
   opacity: disabled ? 0.5 : 1,
-  minHeight: radio ? 44 : 36,
+  minHeight: role === 'tab' ? 36 : 44,
   paddingHorizontal: tight ? 8 : 14,
 });
 

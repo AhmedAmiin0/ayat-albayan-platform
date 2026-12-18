@@ -2,6 +2,7 @@ import { formatPhone, readableName } from '@ab/core';
 import { secondPhoneOf } from '@ab/shared';
 import { Link } from '@tanstack/react-router';
 import { Ltr, t } from '@ab/web-kit';
+import { MeetingLinkValue } from './MeetingLinkValue';
 import type { StudentMetaProps } from './StudentMeta.types';
 
 const LINK = 'text-lapis underline underline-offset-4';
@@ -30,20 +31,7 @@ export function StudentMeta({ student }: StudentMetaProps) {
     ...secondRow,
     [
       t.students.effectiveLink,
-      link ? (
-        <a
-          key="l"
-          href={link}
-          target="_blank"
-          rel="noreferrer"
-          dir="ltr"
-          className={`block truncate py-3 sm:py-0 ${LINK}`}
-        >
-          {link.replace(/^https?:\/\//, '')}
-        </a>
-      ) : (
-        <span key="l">—</span>
-      ),
+      <MeetingLinkValue key="l" link={link} classroom={student.platform_classroom ?? false} />,
     ],
   ] as const;
   return (

@@ -4,6 +4,7 @@ import { readerOf } from '@/common/settings/settings.fakes';
 import {
   ASSISTANT,
   CLOSED,
+  decode,
   LESSON,
   LESSON_ID,
   queries,
@@ -11,7 +12,10 @@ import {
 } from '@/modules/teaching/classroom/classroom.fakes';
 import { ClassroomSettings } from '@/modules/teaching/classroom/classroom.settings';
 import { RoomJoinService } from '@/modules/teaching/classroom/join/room-join.service';
-import type { Inside } from '@/modules/teaching/classroom/max-duration/kept-rooms.types';
+import type {
+  Inside,
+  RoomPerson,
+} from '@/modules/teaching/classroom/max-duration/kept-rooms.types';
 import {
   roomLesson,
   seat,
@@ -26,6 +30,8 @@ import {
 
 // The teacher's connection dropped after the end (17:00): back while a student keeps the room.
 const AFTER = new Date('2026-10-05T17:10:00Z');
+/** The teacher's own login reached the room before the drop. */
+const WAS_IN: RoomPerson[] = [{ user_id: TEACHER.id }];
 
 let q: ReturnType<typeof queries>;
 let mod: ReturnType<typeof moderation>;
@@ -38,10 +44,13 @@ const service = () =>
 const join = (now: Date, user = TEACHER) => service().join({ user, lessonId: LESSON_ID }, now);
 const refusal = async (p: Promise<unknown>) =>
   ((await p.catch((e: unknown) => e)) as HttpException).getResponse();
-const inside = (people: readonly Inside[]) =>
+const inside = (people: readonly Inside[], entered: readonly RoomPerson[] = WAS_IN) =>
   mod.roomLessons.mockResolvedValue([
-    roomLesson(LESSON_ID, { ends_at: LESSON.ends_at, inside: people }),
+    roomLesson(LESSON_ID, { ends_at: LESSON.ends_at, inside: people, entered }),
   ]);
+/** The seconds a minted token may still connect for (its exp claim). */
+const lifeOf = (token: string, now: Date): number =>
+  decode(token).exp - Math.floor(now.getTime() / 1000);
 
 beforeEach(() => {
   q = queries();
@@ -67,6 +76,14 @@ describe('the teacher after the end of the lesson', () => {
     expect(mod.addParticipant).not.toHaveBeenCalled();
   });
 
+  it('is refused when this login never reached the room: a first join after the end', async () => {
+    inside([STUDENT], []);
+    expect(await refusal(join(AFTER))).toMatchObject({ code: 'outside_lesson_window' });
+    inside([STUDENT], [{ user_id: 'another-teacher-login' }]);
+    expect(await refusal(join(AFTER))).toMatchObject({ code: 'outside_lesson_window' });
+    expect(mod.addParticipant).not.toHaveBeenCalled();
+  });
+
   it('is refused after the classroom window close, even with a student inside', async () => {
     inside([STUDENT]);
     expect(await refusal(join(CLOSED))).toMatchObject({ code: 'outside_lesson_window' });
@@ -77,6 +94,20 @@ describe('the teacher after the end of the lesson', () => {
     q.lesson.mockResolvedValue({ ...LESSON, room_ended_at: '2026-10-05T17:05:00.000Z' });
     expect(await refusal(join(AFTER))).toMatchObject({ code: 'lesson_ended' });
     expect(mod.roomLessons).not.toHaveBeenCalled();
+  });
+});
+
+describe('the teacher token after the end', () => {
+  it('connects only until the classroom window close (19:00), not for four hours', async () => {
+    inside([STUDENT]);
+    const { token } = await join(AFTER);
+    expect(lifeOf(token, AFTER)).toBe(110 * 60);
+  });
+
+  it('inside the lesson window the lifetime stays the default four hours', async () => {
+    const during = new Date('2026-10-05T16:20:00Z');
+    const { token } = await join(during);
+    expect(lifeOf(token, during)).toBe(4 * 3600);
   });
 });
 

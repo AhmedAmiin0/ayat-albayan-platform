@@ -12,8 +12,8 @@ import {
   rescheduleLesson,
 } from '@/features/teaching/schedule/api';
 import { familyTz } from '@/features/teaching/schedule/reschedule/reschedule';
-import { emptyMove, moveBody, moveDays, moveIssues } from './move-draft';
-import type { RescheduleFormProps } from './RescheduleForm.types';
+import { courseChangeOf, emptyMove, moveBody, moveDays, moveIssues } from './move-draft';
+import type { MoveDraft, RescheduleFormProps } from './RescheduleForm.types';
 
 /** A clash stays in the mutation for the conflict notice, so the form line shows no copy of it. */
 function keepConflict(e: unknown): void {
@@ -29,6 +29,16 @@ function useMove({ lesson, onDone }: RescheduleFormProps) {
       onDone(t.lessons.rescheduled);
     },
   });
+}
+
+/** «This and later» on a course lesson opens its change of days; back returns to one lesson. */
+function courseChangeProps(
+  props: RescheduleFormProps,
+  scope: MoveDraft['scope'],
+  toOne: () => void,
+) {
+  const subscriptionId = courseChangeOf(props.lesson, scope);
+  return subscriptionId === null ? null : { subscriptionId, onBack: toOne, onDone: props.onDone };
 }
 
 /** Picks a start on the teacher's slot grid (R-SCH-07, journey 4); a 409 clash allows override. */
@@ -77,8 +87,8 @@ export function useRescheduleForm(props: RescheduleFormProps) {
     conflicts: conflictsOf(move.error),
     busy: move.isPending,
     messages: LESSON_FORM_TEXT,
-    pick,
     override,
     changeSlot: () => pick(''),
+    courseChange: courseChangeProps(props, draft.scope, () => form.setFieldValue('scope', 'one')),
   };
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { t } from '@ab/web-kit';
 import { template } from '@/features/messaging/inbox/testing/inbox-fixture';
-import { forAudience, lessonValues, missingParams, paramFields, prefillParams, toParamsInput, urlButton } from './template-params';
+import { forAudience, forLesson, lessonValues, missingParams, paramFields, prefillParams, toParamsInput, urlButton } from './template-params';
 
 const jitsi = template({
   key: 'booking_confirmation',
@@ -64,6 +64,22 @@ describe('template composer params (R-LEAD-02)', () => {
     expect(lessonValues(jitsi, lesson)).toEqual({ '1': 'سهيلة ومريم', '2': 'الأحد 4 أكتوبر 17:00', button: 'ab-x' });
     const meet = template({ buttons: [{ type: 'url', url: 'https://meet.google.com/{{1}}' }] });
     expect(lessonValues(meet, lesson).button).toBeUndefined();
+  });
+
+  it('a lesson in our classroom: no meeting button to show, require or send', () => {
+    const lesson = { id: 'l1', starts_at: '2026-10-04T14:00:00Z', meeting_link: null, student_names: ['سهيلة'], tz: 'Africa/Cairo' };
+    const shown = forLesson(jitsi, { ...lesson, platform: true });
+    expect(shown && urlButton(shown)).toBeNull();
+    expect(shown && missingParams(shown, { '1': 'سهيلة', '2': 'الأحد' })).toEqual([]);
+    expect(shown && toParamsInput(shown, { '1': 'سهيلة', '2': 'الأحد', button: 'typed' })).toEqual({ '1': 'سهيلة', '2': 'الأحد' });
+    expect(forLesson(followUp, { ...lesson, platform: true })).toEqual(followUp);
+  });
+
+  it('a lesson held elsewhere, or none picked: the template as it is', () => {
+    const lesson = { id: 'l1', starts_at: '2026-10-04T14:00:00Z', meeting_link: null, student_names: [], tz: 'Africa/Cairo' };
+    expect(forLesson(jitsi, lesson)).toBe(jitsi);
+    expect(forLesson(jitsi, undefined)).toBe(jitsi);
+    expect(forLesson(undefined, { ...lesson, platform: true })).toBeUndefined();
   });
 
   it('teacher templates only on a teacher’s thread, and a teacher gets only those', () => {

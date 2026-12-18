@@ -6,6 +6,7 @@ import type { AuthUser } from '@/common/auth/verify-token';
 import { Route, RouteInput, type RouteInputOf } from '@/common/http/route';
 import { clientRequest } from '@/modules/teaching/booking/core/booking.payload';
 import { SalesBookingOptions, SalesBookingService } from './sales-booking.service';
+import { SalesWeeklySlots } from './sales-weekly-slots';
 
 type Input<K extends keyof typeof salesBookingRoutes> = RouteInputOf<
   (typeof salesBookingRoutes)[K]
@@ -35,11 +36,14 @@ export class SalesBookingController {
   }
 }
 
-/** The teachers and the slot grid of the assistant's wizard: the admin's, scoped. */
+/** The teachers and the slot grids of the assistant's wizard: the admin's, scoped. */
 @ApiBearerAuth()
 @Controller()
 export class SalesBookingOptionsController {
-  constructor(private readonly options: SalesBookingOptions) {}
+  constructor(
+    private readonly options: SalesBookingOptions,
+    private readonly weekly: SalesWeeklySlots,
+  ) {}
 
   @Route(salesBookingRoutes.teachers)
   teacherOptions(@RouteInput() { query }: Input<'teachers'>, @CurrentUser() user: AuthUser) {
@@ -54,5 +58,11 @@ export class SalesBookingOptionsController {
   @Route(salesBookingRoutes.outsideSlots)
   outsideSlots(@RouteInput() { query }: Input<'outsideSlots'>, @CurrentUser() user: AuthUser) {
     return this.options.outsideSlots(query, user);
+  }
+
+  /** The lesson days picker (docs/75): 403 not_your_student as `slots`. */
+  @Route(salesBookingRoutes.weeklySlots)
+  weeklySlots(@RouteInput() { query }: Input<'weeklySlots'>, @CurrentUser() user: AuthUser) {
+    return this.weekly.weekly(query, user);
   }
 }

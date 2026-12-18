@@ -2,7 +2,7 @@
 // (eas build --local, known only by its release tag or by this run's own build).
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { buildTagOf, lastBuild, lastTagged, parseTags } from './last-build.mjs';
+import { buildTagsOf, lastBuild, lastTagged, parseTags } from './last-build.mjs';
 
 const sha = (c) => c.repeat(40);
 const tags = [
@@ -12,25 +12,49 @@ const tags = [
   { name: 'mobile-v0.3.0-b57', sha: sha('d') },
   { name: 'mobile-stripe-test-v0.3.0-b58', sha: sha('e') },
   { name: 'ota-family-production-2026.11.22-1', sha: sha('f') },
+  { name: 'aab-staff-production-v0.4.0-b60', sha: sha('6') },
 ];
-const TIME = { [sha('a')]: 1, [sha('b')]: 5, [sha('9')]: 3, [sha('8')]: 9 };
+const TIME = {
+  [sha('a')]: 1,
+  [sha('b')]: 5,
+  [sha('9')]: 3,
+  [sha('8')]: 9,
+  [sha('d')]: 2,
+  [sha('6')]: 7,
+};
 const timeOf = (c) => TIME[c] ?? Number.NEGATIVE_INFINITY;
 
-test('each app and profile reads the tag family its release step writes', () => {
-  assert.deepEqual(buildTagOf('family', 'production'), { kind: 'aab', profile: 'family-production' });
-  assert.deepEqual(buildTagOf('family', 'preview'), { kind: 'apk', profile: 'family' });
-  assert.deepEqual(buildTagOf('staff', 'preview'), { kind: 'apk', profile: 'preview' });
-  assert.deepEqual(buildTagOf('staff', 'stripe-test'), { kind: 'apk', profile: 'stripe-test' });
-  assert.equal(buildTagOf('staff', 'production'), undefined);
+test('each app and profile reads the tag families its release steps write', () => {
+  assert.deepEqual(buildTagsOf('family', 'production'), [
+    { kind: 'aab', profile: 'family-production' },
+  ]);
+  assert.deepEqual(buildTagsOf('family', 'preview'), [{ kind: 'apk', profile: 'family' }]);
+  assert.deepEqual(buildTagsOf('staff', 'preview'), [
+    { kind: 'apk', profile: 'preview' },
+    { kind: 'aab', profile: 'staff-production' },
+  ]);
+  assert.deepEqual(buildTagsOf('staff', 'stripe-test'), [{ kind: 'apk', profile: 'stripe-test' }]);
+  assert.deepEqual(buildTagsOf('staff', 'production'), []);
 });
 
-test('the last tagged build is the highest run of that family only', () => {
-  assert.equal(lastTagged(tags, 'family', 'production'), sha('b'));
-  assert.equal(lastTagged(tags, 'family', 'preview'), sha('c'));
-  assert.equal(lastTagged(tags, 'staff', 'preview'), sha('d'));
-  assert.equal(lastTagged(tags, 'staff', 'stripe-test'), sha('e'));
-  assert.equal(lastTagged([], 'family', 'production'), '');
-  assert.equal(lastTagged(tags, 'staff', 'production'), '');
+test('the last tagged build is the highest run of each of its families', () => {
+  assert.deepEqual(lastTagged(tags, 'family', 'production'), [sha('b')]);
+  assert.deepEqual(lastTagged(tags, 'family', 'preview'), [sha('c')]);
+  assert.deepEqual(lastTagged(tags, 'staff', 'preview'), [sha('d'), sha('6')]);
+  assert.deepEqual(lastTagged(tags, 'staff', 'stripe-test'), [sha('e')]);
+  assert.deepEqual(lastTagged([], 'family', 'production'), []);
+  assert.deepEqual(lastTagged(tags, 'staff', 'production'), []);
+});
+
+test('a staff preview update compares with the staff play build when it is newer', () => {
+  const pick = lastBuild({ eas: '', tags, app: 'staff', profile: 'preview' }, timeOf);
+  assert.deepEqual(pick, { commit: sha('6'), source: 'release tag' });
+});
+
+test('a staff preview apk newer than the play build stays the one compared', () => {
+  const newer = [...tags, { name: 'mobile-v0.4.0-b61', sha: sha('8') }];
+  const pick = lastBuild({ eas: '', tags: newer, app: 'staff', profile: 'preview' }, timeOf);
+  assert.deepEqual(pick, { commit: sha('8'), source: 'release tag' });
 });
 
 test('a runner build newer than the last EAS build is the one compared', () => {

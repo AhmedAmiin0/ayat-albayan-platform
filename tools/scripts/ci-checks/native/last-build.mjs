@@ -8,19 +8,25 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { familyTags } from '../release-tags/release-tag.mjs';
 
-/** The tag family each mobile.yml release step writes for an app and EAS profile. */
+/** The tag families each mobile.yml release step writes for an app and EAS profile. */
 const BUILD_TAG = {
-  'family/production': { kind: 'aab', profile: 'family-production' },
-  'family/preview': { kind: 'apk', profile: 'family' },
-  'staff/preview': { kind: 'apk', profile: 'preview' },
-  'staff/stripe-test': { kind: 'apk', profile: 'stripe-test' },
+  'family/production': [{ kind: 'aab', profile: 'family-production' }],
+  'family/preview': [{ kind: 'apk', profile: 'family' }],
+  // The staff Play bundle (eas.json production) listens on channel preview too, so a preview update
+  // reaches it; runtimeVersion follows the app version, so an APK of an older version never does.
+  'staff/preview': [
+    { kind: 'apk', profile: 'preview' },
+    { kind: 'aab', profile: 'staff-production' },
+  ],
+  'staff/stripe-test': [{ kind: 'apk', profile: 'stripe-test' }],
 };
-export const buildTagOf = (app, profile) => BUILD_TAG[`${app}/${profile}`];
+export const buildTagsOf = (app, profile) => BUILD_TAG[`${app}/${profile}`] ?? [];
 
-/** The commit of the highest-run build tag of that app and profile ('' when there is none). */
+/** The commit of the highest-run tag of each of that app and profile's build families. */
 export function lastTagged(tags, app, profile) {
-  const release = buildTagOf(app, profile);
-  return release ? (familyTags(tags, release).at(-1)?.sha ?? '') : '';
+  return buildTagsOf(app, profile)
+    .map((release) => familyTags(tags, release).at(-1)?.sha ?? '')
+    .filter(Boolean);
 }
 
 /**
@@ -31,7 +37,7 @@ export function lastBuild({ eas, justBuilt = '', tags, app, profile }, timeOf) {
   if (justBuilt) return { commit: justBuilt, source: 'this run' };
   const candidates = [
     { commit: eas, source: 'EAS build list' },
-    { commit: lastTagged(tags, app, profile), source: 'release tag' },
+    ...lastTagged(tags, app, profile).map((commit) => ({ commit, source: 'release tag' })),
   ].filter((c) => c.commit);
   const later = (a, b) => (timeOf(b.commit) > timeOf(a.commit) ? b : a);
   const none = { commit: '', source: 'none' };

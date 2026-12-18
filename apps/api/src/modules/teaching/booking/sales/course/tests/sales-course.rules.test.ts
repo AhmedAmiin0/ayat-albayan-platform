@@ -35,8 +35,8 @@ describe('courseProblem — what the assistant may book for her subscription (ow
     expect(result({ endsOn: null })).toEqual({ status: 400, code: 'no_occurrences' });
   });
 
-  it('400 starts_before_subscription', () => {
-    expect(result({ req: { ...REQ, startsOn: '2026-10-09' } })).toEqual({ status: 400, code: 'starts_before_subscription' });
+  it('a first lesson before the subscription’s start is not refused here (StartBack.back, docs/75)', () => {
+    expect(result({ req: { ...REQ, startsOn: '2026-10-09' } })).toBeNull();
   });
 
   it('fewer days than the plan: 8 lessons (2 a week) on Saturday only run over more weeks', () => {

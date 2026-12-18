@@ -1,7 +1,7 @@
 import { inWeekOrder } from '@ab/shared';
 import type { CourseChangeRequest, DayTime } from '@ab/schedule';
 import { t } from '@ab/web-kit';
-import { dayAtText } from '@/features/teaching/booking/steps/slots/DayTimesList';
+import { dayAtText } from '@/features/teaching/booking/steps/slots/day-at';
 import type { Clock } from '@ab/web-kit';
 
 /** The viewer's cycle, language and zone (useViewerTz()). */

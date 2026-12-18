@@ -1,8 +1,10 @@
-import { screen, waitFor } from '@testing-library/react-native';
+import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
 import { fakeNow } from '@/test/fake-now';
 import { renderWithQuery } from '@/test/query';
-import { isDisabled, pickLesson, press } from '@/sales-course/testing/course-test-utils';
+import { counted } from '@ab/core';
+import { dropDay, pickDay } from '@/booking/testing/course-days';
+import { isDisabled, press, pressEnabled } from '@/sales-course/testing/course-test-utils';
 import { CourseScreen } from '@/sales-course/screens/CourseScreen';
 import { bookedCourse, courseView, SUB_ID } from '@/sales-course/testing/fixtures';
 import { changeApi, NOW, THU_1 } from './change-test-setup';
@@ -26,7 +28,8 @@ const sent = (path: string) =>
     .writes()
     .map((r): [string, unknown] => [r.path, r.body])
     .filter((c) => c[0] === path);
-const removeRow = (n: number) => t.lessonTimes.removeRow.replace('{n}', String(n));
+const sunday = { name: t.enums.weekday['0'], checked: true };
+const saturday = { name: t.enums.weekday['6'] };
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -48,9 +51,10 @@ afterEach(() => jest.useRealTimers());
 test('one day of the two: the review notes the fewer days, and «احفظ» saves the one day', async () => {
   await renderWithQuery(<CourseScreen />);
   await press('button', t.booking.courseChange.changeDays);
-  await press('button', removeRow(2));
+  await screen.findByRole('checkbox', sunday);
+  await dropDay(0);
   expect(screen.getByText(t.booking.fewerDaysNote)).toBeTruthy();
-  await press('button', t.booking.next);
+  await pressEnabled(t.booking.next);
   await screen.findByRole('button', { name: t.booking.courseChange.submit });
   expect(screen.getByText(t.booking.fewerDaysNote)).toBeTruthy();
   await waitFor(() => expect(isDisabled(t.booking.courseChange.submit)).toBe(false));
@@ -63,13 +67,15 @@ test('one day of the two: the review notes the fewer days, and «احفظ» save
   });
 });
 
-test('a third day cannot be added: two rows at most, and next opens on the two', async () => {
+test('a third day is refused aloud; a day swapped keeps two and next opens on them', async () => {
   await renderWithQuery(<CourseScreen />);
   await press('button', t.booking.courseChange.changeDays);
-  await screen.findByTestId('lesson-date-1');
-  expect(screen.queryByRole('button', { name: t.lessonTimes.addDay })).toBeNull();
-  await pickLesson(1, { date: '2026-10-05', time: '19:00' });
-  expect(isDisabled(t.booking.next)).toBe(false);
+  await fireEvent.press(await screen.findByRole('checkbox', saturday));
+  expect(screen.getByText(counted(t.courseDays.mostReached, 2))).toBeTruthy();
+  expect(screen.getByRole('checkbox', saturday)).not.toBeChecked();
+  await dropDay(0);
+  await pickDay(1, '19:00');
+  await waitFor(() => expect(isDisabled(t.booking.next)).toBe(false));
   expect(screen.queryByText(t.booking.fewerDaysNote)).toBeNull();
 });
 
@@ -80,10 +86,10 @@ test('a custom count keeps its own two days as the most: one day is noted on the
   );
   await renderWithQuery(<CourseScreen />);
   await press('button', t.booking.courseChange.changeDays);
-  await screen.findByTestId('lesson-date-1');
-  expect(screen.queryByRole('button', { name: t.lessonTimes.addDay })).toBeNull();
-  await press('button', removeRow(2));
-  await press('button', t.booking.next);
+  await fireEvent.press(await screen.findByRole('checkbox', saturday));
+  expect(screen.getByText(counted(t.courseDays.mostReached, 2))).toBeTruthy();
+  await dropDay(0);
+  await pressEnabled(t.booking.next);
   await screen.findByRole('button', { name: t.booking.courseChange.submit });
   expect(screen.getByText(t.booking.fewerDaysNote)).toBeTruthy();
   await waitFor(() => expect(isDisabled(t.booking.courseChange.submit)).toBe(false));

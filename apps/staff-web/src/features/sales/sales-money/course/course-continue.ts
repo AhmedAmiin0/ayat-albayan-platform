@@ -1,7 +1,7 @@
 import { courseOpensOn, inWeekOrder, prefillDays, type SalesCourseView } from '@ab/shared';
 import { counted } from '@ab/core';
 import type { BookingDraft } from '@/features/teaching/booking/draft/draft';
-import { dayAtText } from '@/features/teaching/booking/steps/slots/DayTimesList';
+import { dayAtText } from '@/features/teaching/booking/steps/slots/day-at';
 import type { BookHint } from '@/features/teaching/booking/hint';
 import { dateLabel } from '@/features/teaching/schedule';
 import { t } from '@ab/web-kit';

@@ -103,6 +103,10 @@ Sunday        morning  [afternoon]  evening  night
 2. **Admin packages.** Admin packages end at lesson N like sales (count-based), not at a date.
    PR 1 then caps admin `POST /booking` packages at the N-th lesson and links their rules to the
    subscription; if not, they stay open-ended and the admin's read spans `booking_horizon_weeks`.
+   Built: only a booking tied to the student's free subscription (one student, same size and
+   length, no course from `course_rules_of`, lessons left) ends at lesson N = what remains; every
+   other admin package booking stays open-ended (docs/10 §11 Admin). Call 1's move happens inside
+   `create_booking` / `change_course` (migration 20261219000700), to the first lesson's day.
 3. **Parts of the day.** The 48 half-hour slots are grouped into parts of the day («صباحًا»,
    «ظهرًا», «مساءً», «ليلًا») with only the group of the course's usual time open by default.
    Starts 05:00–11:59, 12:00–16:59, 17:00–21:59, 22:00–04:59 (course zone). The usual time is the

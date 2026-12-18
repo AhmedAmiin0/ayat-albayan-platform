@@ -16,6 +16,6 @@ import { StudentBalanceController, SubscriptionsController } from './subscriptio
   ],
   controllers: [SubscriptionsController, StudentBalanceController],
   providers: [StudentAccess],
-  exports: [SubscriptionsSharedModule],
+  exports: [SubscriptionsSharedModule, StartDateEditModule],
 })
 export class SubscriptionsModule {}

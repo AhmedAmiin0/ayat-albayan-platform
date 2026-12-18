@@ -71,6 +71,23 @@ describe('H3/H4 sends (docs/12 §4, R-LEAD-02, R-MSG-01)', () => {
     expect(t.queries.enqueue).not.toHaveBeenCalled();
   });
 
+  it('H4 400 meet_on_platform_lesson: a meeting button for a lesson in our classroom', async () => {
+    const lessonId = 'd0000000-0000-4000-8000-000000000001';
+    t.queries.lessonOnPlatform.mockResolvedValue(true);
+    const send = (params: object) =>
+      t.call({
+        method: 'POST',
+        url: `${URL}/template`,
+        body: { key: 'booking_confirmation', params, lessonId, clientRequestId: REQ },
+      });
+    const typed = await send(PARAMS);
+    expect([typed.statusCode, typed.json().code]).toEqual([400, 'meet_on_platform_lesson']);
+    const empty = await send({ '1': 'ياسمين', '2': 'الأحد 16:00' });
+    expect([empty.statusCode, empty.json().code]).toEqual([400, 'meet_on_platform_lesson']);
+    expect(t.queries.lessonOnPlatform).toHaveBeenCalledWith(lessonId);
+    expect(t.queries.enqueue).not.toHaveBeenCalled();
+  });
+
   it('H4 refuses lesson_feedback_request: its signed link only comes from «أرسل طلب الرأي»', async () => {
     t.templates.get.mockResolvedValue({ ...templateRow(), key: 'lesson_feedback_request', status: 'approved' });
     const res = await t.call({ method: 'POST', url: `${URL}/template`, body: { key: 'lesson_feedback_request', params: { ...PARAMS, button: 'forged' }, clientRequestId: REQ } });
