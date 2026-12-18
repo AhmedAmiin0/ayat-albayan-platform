@@ -39,7 +39,9 @@ describe("the teacher's «الكتب» sheet", () => {
     fireEvent.click(screen.getByTestId('book-next'));
     await waitFor(() => expect(screen.getByTestId('book-stage').dataset.page).toBe('2'));
     openSheet();
-    fireEvent.click(await screen.findByRole('button', { name: /نور البيان/ }));
+    // The stage's title chip carries the open book's name too: pick inside the sheet.
+    const list = await within(screen.getByRole('dialog')).findByTestId('books-sheet-list');
+    fireEvent.click(within(list).getByRole('button', { name: /نور البيان/ }));
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(screen.getByTestId('book-stage').dataset.page).toBe('2');
     expect(bookSent(client).filter((m) => m?.t === 'open')).toHaveLength(1);
