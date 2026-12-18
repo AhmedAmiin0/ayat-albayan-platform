@@ -11050,6 +11050,83 @@
       }
     }
   },
+  "crm": {
+    "inbox": {
+      "tabs": {
+        "all": "All",
+        "unassigned": "Unassigned",
+        "mine": "My chats",
+        "students": "My students' chats"
+      },
+      "team": {
+        "title": "Team now",
+        "oldestUnanswered": "Oldest unanswered: {minutes} min"
+      },
+      "status": {
+        "open": "Open",
+        "pending": "Awaiting reply",
+        "snoozed": "Snoozed",
+        "closed": "Closed"
+      },
+      "actions": {
+        "close": "End chat",
+        "snooze": "Snooze",
+        "reopen": "Reopen",
+        "assignTitle": "Who handles this chat",
+        "assignedTo": "Assigned to: {name}",
+        "assignedToMe": "Assigned to you",
+        "claim": "Take this chat",
+        "available": "Available for new chats"
+      },
+      "notes": {
+        "label": "Internal note",
+        "new": "New note",
+        "hidden": "The customer doesn't see it",
+        "save": "Save note",
+        "placeholder": "Write a note for your team; use @ to mention a colleague",
+        "excluded": "Internal notes are never sent to customers and are left out of forwarding.",
+        "mentionBell": "{name} mentioned you in a note"
+      },
+      "viewing": "{name} is viewing this chat now",
+      "channel": {
+        "all": "All channels",
+        "whatsapp": "WhatsApp",
+        "instagram": "Instagram",
+        "messenger": "Facebook",
+        "offline": "Not connected"
+      },
+      "preview": {
+        "label": "Preview as",
+        "title": "Preview as they see it"
+      },
+      "empty": "No chats here right now.",
+      "select": {
+        "part": "Select part of the text",
+        "many": "Select several messages",
+        "clear": "Clear selection",
+        "forwardPick": "Choose up to {max} chats",
+        "windowPassed": "More than 24 hours have passed: can't send now",
+        "forwarded": "Forwarded"
+      },
+      "window": {
+        "open": "Reply window open: {hours} h {minutes} min left. After that only an approved template can be sent.",
+        "chip": "{hours} h left to reply"
+      },
+      "composer": {
+        "placeholder": "Write your reply",
+        "label": "Reply to the customer",
+        "expand": "Write full screen",
+        "collapse": "Shrink",
+        "emoji": "Emoji",
+        "quickReplies": "Saved replies",
+        "attach": "Attach a file",
+        "send": "Send"
+      },
+      "density": {
+        "compact": "Compact view"
+      }
+    }
+  },
   "courseDays": {
     "title": "Lesson days and times",
     "startDate": "First lesson date",
