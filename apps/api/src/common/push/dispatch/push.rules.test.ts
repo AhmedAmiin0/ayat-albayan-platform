@@ -9,7 +9,11 @@ import type { PushTransport } from '@/common/push/push.service';
 
 const snap = (input: FakePolicyInput = {}) => fakeRulesReader(input).snapshot();
 /** The catalogue rows with no push channel: the bell row only. */
-const BELL_ONLY: ReadonlySet<string> = new Set(['google_sync_alert', 'commission_earned']);
+const BELL_ONLY: ReadonlySet<string> = new Set([
+  'google_sync_alert',
+  'commission_earned',
+  'inbox_mention',
+]);
 
 describe('pushRoute', () => {
   it('legacy, no rows: every kind as before (bell + push; the bell-only kinds have no push channel)', async () => {
@@ -20,6 +24,10 @@ describe('pushRoute', () => {
 
   it('commission_earned («محفظتي») goes to the bell only', async () => {
     expect(pushRoute(await snap(), 'commission_earned')).toEqual({ bell: true, push: false });
+  });
+
+  it('inbox_mention (an @mention in a note) goes to the bell only', async () => {
+    expect(pushRoute(await snap(), 'inbox_mention')).toEqual({ bell: true, push: false });
   });
 
   it('a row off: nothing; push left out of its channels: the bell only', async () => {

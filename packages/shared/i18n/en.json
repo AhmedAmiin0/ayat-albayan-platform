@@ -4795,6 +4795,10 @@
       "title": "Payment received",
       "body": "{student}: {amount}"
     },
+    "inbox_mention": {
+      "title": "{name} mentioned you in a note",
+      "body": "{body}"
+    },
     "lesson_starting": {
       "title": "Lesson starting soon",
       "body": "{student}'s lesson at {when}: you can join now"
@@ -5052,6 +5056,7 @@
       "course_paused": "Lessons paused",
       "course_resumed": "Lessons resumed",
       "payment_received": "Payment received",
+      "inbox_mention": "Mention in an internal note",
       "lesson_starting": "Lesson starting soon",
       "report_sent": "Lesson report received",
       "lesson_live": "Lesson started",
@@ -7918,6 +7923,10 @@
       "payment_received": {
         "name": "Payment received",
         "trigger": "When an incoming payment is recorded for a student, to the administration and the student's assistant"
+      },
+      "inbox_mention": {
+        "name": "Mention in an internal note",
+        "trigger": "When a team member is mentioned in an internal note on a chat, in the bell only"
       },
       "lesson_starting": {
         "name": "Lesson starting soon",

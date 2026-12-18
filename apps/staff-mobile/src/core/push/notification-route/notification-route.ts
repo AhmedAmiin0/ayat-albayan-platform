@@ -56,6 +56,7 @@ const ROUTES: Record<PushKind, (data: unknown) => string> = {
   course_resumed: toStudent,
   // A payment came in: the student (the balance card is on that screen).
   payment_received: toStudent,
+  inbox_mention: toThread,
 };
 
 const tabOf = (href: string): TabRoute => (href.startsWith('/inbox') ? 'inbox' : href.startsWith('/students') ? 'students' : 'today');
@@ -114,6 +115,7 @@ const TEACHER_ROUTES: Record<PushKind, (data: unknown, can: Can) => string> = {
   course_resumed: () => '/teacher/schedule',
   // Admins and assistants only; never sent to a teacher.
   payment_received: () => TEACHER_TODAY,
+  inbox_mention: toTeacherThread,
 };
 
 /** The teacher screen a tapped push opens; null for anything that is not one of our pushes. */

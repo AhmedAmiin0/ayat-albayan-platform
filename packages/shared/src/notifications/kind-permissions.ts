@@ -34,6 +34,8 @@ export const PUSH_KIND_PERMISSIONS: Readonly<Record<AnyPushKind, readonly Permis
   course_resumed: BELL,
   // A payment came in (the admins and the student's assistant).
   payment_received: BELL,
+  // An @mention in a chat's internal note: only for who may read that inbox.
+  inbox_mention: INBOX,
   // docs/50 §5.6: a lesson's join window opened; its report was sent to the family.
   lesson_starting: FAMILY,
   lesson_live: FAMILY,
