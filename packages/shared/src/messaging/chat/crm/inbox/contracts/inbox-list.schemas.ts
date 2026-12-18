@@ -35,6 +35,8 @@ export const crmInboxRowSchema = z.object({
   last_message_at: instant,
   my_unread: z.number().int().nonnegative(),
   display_name: z.string().nullable(),
+  /** The last message's text as today's list shows it; null for a file with no caption. */
+  last_preview: z.string().nullable(),
 });
 export type CrmInboxRow = z.infer<typeof crmInboxRowSchema>;
 

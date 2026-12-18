@@ -14,6 +14,7 @@ const row = {
   last_message_at: AT,
   my_unread: 2,
   display_name: 'أم سارة',
+  last_preview: 'السلام عليكم، هل يوجد موعد اليوم؟',
 };
 
 describe('GET /crm/inbox/conversations query', () => {
@@ -51,6 +52,18 @@ describe('the list page', () => {
   it('carries rows, the next cursor and the server time', () => {
     const page = { items: [row], next_cursor: null, server_now: AT };
     expect(crmInboxPageSchema.parse(page)).toEqual(page);
+  });
+
+  it('needs the last message preview, null for a file with no caption', () => {
+    const { last_preview: _gone, ...without } = row;
+    expect(
+      crmInboxPageSchema.safeParse({ items: [without], next_cursor: null, server_now: AT }).success,
+    ).toBe(false);
+    const media = { ...row, last_preview: null };
+    expect(
+      crmInboxPageSchema.parse({ items: [media], next_cursor: null, server_now: AT }).items[0]
+        ?.last_preview,
+    ).toBeNull();
   });
 
   it('keys a teacher row by its opaque ref and allows an unknown name', () => {

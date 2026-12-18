@@ -11,6 +11,7 @@ const BASE: CrmInboxRow = {
   last_message_at: '2026-12-18T07:05:00.000Z',
   my_unread: 0,
   display_name: 'أم سارة',
+  last_preview: 'السلام عليكم، متى موعد الحلقة؟',
 };
 
 interface ConversationRowBuilder {
@@ -21,6 +22,7 @@ interface ConversationRowBuilder {
   unread: (count: number) => ConversationRowBuilder;
   named: (name: string | null) => ConversationRowBuilder;
   withThread: (thread: string) => ConversationRowBuilder;
+  previewing: (text: string | null) => ConversationRowBuilder;
   build: () => CrmInboxRow;
 }
 
@@ -34,6 +36,7 @@ export function aConversationRow(row: CrmInboxRow = BASE): ConversationRowBuilde
     unread: (count) => aConversationRow({ ...row, my_unread: count }),
     named: (name) => aConversationRow({ ...row, display_name: name }),
     withThread: (thread) => aConversationRow({ ...row, thread }),
+    previewing: (text) => aConversationRow({ ...row, last_preview: text }),
     build: () => row,
   };
 }

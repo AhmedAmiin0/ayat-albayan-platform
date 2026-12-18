@@ -27,6 +27,7 @@ describe('aConversationRow', () => {
       .unread(3)
       .named(null)
       .withThread(`t_${'a'.repeat(43)}`)
+      .previewing(null)
       .build();
     expect(crmInboxRowSchema.parse(row)).toEqual({
       ...aConversationRow().build(),
@@ -37,6 +38,7 @@ describe('aConversationRow', () => {
       my_unread: 3,
       display_name: null,
       thread: `t_${'a'.repeat(43)}`,
+      last_preview: null,
     });
   });
 
