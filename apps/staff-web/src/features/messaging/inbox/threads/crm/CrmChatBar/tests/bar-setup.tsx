@@ -9,8 +9,8 @@ export const ID = 'c1000000-0000-4000-8000-000000000001';
 export const PHONE = '+966598917071';
 export const NOW = '2026-12-18T08:00:00.000Z';
 export const STATE_PATH = `/crm/inbox/conversations/${ID}`;
-export const HIND = { id: 'b1000000-0000-4000-8000-000000000003', name: 'هند' };
-export const SALMA = { id: 'b1000000-0000-4000-8000-000000000004', name: 'سلمى' };
+export const HIND = { id: 'b1000000-0000-4000-8000-000000000003', name: 'Hind' };
+export const SALMA = { id: 'b1000000-0000-4000-8000-000000000004', name: 'Salma' };
 
 export const aState = (patch: Partial<CrmInboxState> = {}): CrmInboxState => ({
   conversation_id: ID,

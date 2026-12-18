@@ -1,13 +1,13 @@
 import { crmInboxErrorSchema, type CrmInboxError, type CrmInboxPerson } from '@ab/shared';
 import { z } from 'zod';
 import { apiErrorCode } from '../../../../../core/http';
-import { crmListTabSchema } from '../crm-inbox-view';
+import { crmListTabSchema, type CrmListTab } from '../crm-inbox-view';
 import type { CrmInboxWords } from './crm-inbox-words.types';
 
 type Words = CrmInboxWords;
 
 /** Each tab's name; today's list is a sales person's whole list, named «all». */
-export const crmTabWords = (tabs: Words['tabs']) =>
+export const crmTabWords = (tabs: Words['tabs']): Readonly<Record<CrmListTab, string>> =>
   z.record(crmListTabSchema, z.string()).readonly().decode({
     today: tabs.all,
     all: tabs.all,
