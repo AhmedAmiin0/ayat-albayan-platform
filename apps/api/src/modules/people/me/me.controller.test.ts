@@ -67,7 +67,16 @@ describe('/me/push-tokens HTTP (R-MOB-01)', () => {
     expect(fake.calls).toContainEqual({
       table: 'rpc:claim_push_device',
       method: 'rpc',
-      args: [{ p_token: TOKEN, p_profile: 'admin-1', p_session: 'sess-1', p_new_hash: expect.stringMatching(/^[0-9a-f]{64}$/) }],
+      args: [
+        {
+          p_token: TOKEN,
+          p_profile: 'admin-1',
+          p_session: 'sess-1',
+          p_new_hash: expect.stringMatching(/^[0-9a-f]{64}$/),
+          p_presented: null,
+          p_fp: null,
+        },
+      ],
     });
   });
 
