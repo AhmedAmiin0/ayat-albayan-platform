@@ -33,10 +33,11 @@ const chatControl = (kit: RoomKit, ui: RoomUi): ChatControl | undefined =>
 /** A trial lesson's room has no text chat (join.chat false). */
 export function LiveRoom({ room, join, kit = STAFF_KIT }: Props) {
   const { snap } = room;
-  const tools = useRoomTools(room, join, kit.mushaf);
+  const tools = useRoomTools(room, join, kit);
   const ui = useRoomUi(kit.features, room.leave);
-  const { board, share, mushaf } = tools;
-  const layout = roomLayout(snap.tiles, tools.staged, kit.features.spotlightTeacher);
+  const { board, share, mushaf, video } = tools;
+  const view = { spotlight: kit.features.spotlightTeacher, focused: ui.focused };
+  const layout = roomLayout(snap.tiles, tools.staged, view);
   const tab = ui.panel === null ? null : PANEL_TAB[ui.panel];
   const people = snap.tiles.filter((x) => x.kind === 'camera').length;
   const waiting = kit.features.waitStage && isAlone(snap.tiles);
@@ -48,8 +49,8 @@ export function LiveRoom({ room, join, kit = STAFF_KIT }: Props) {
           <RoomMain
             layout={layout}
             tiles={snap.tiles}
-            slots={tools.slots}
-            board={<SharedStage room={room} board={board} requests={share} mushaf={mushaf} />}
+            slots={{ ...tools.slots, enlarge: ui.enlarge }}
+            board={<SharedStage {...{ room, board, mushaf, video }} requests={share} />}
             waiting={{ on: waiting, note: kit.context?.waiting }}
             wideStrip={kit.features.wideStrip}
           />
@@ -66,11 +67,8 @@ export function LiveRoom({ room, join, kit = STAFF_KIT }: Props) {
         )}
       </div>
       <ControlBar
-        room={room}
-        board={board}
-        mushaf={mushaf}
+        {...{ room, board, mushaf, video, share }}
         role={join.role}
-        share={share}
         onPeople={ui.people}
         onRecordings={tools.recordingsFor === null ? undefined : () => ui.open('recordings')}
         chat={chatControl(kit, ui)}

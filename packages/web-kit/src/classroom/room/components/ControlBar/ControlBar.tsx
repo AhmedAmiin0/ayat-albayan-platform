@@ -11,6 +11,8 @@ import type { ShareRequests } from '@ab/web-kit/classroom/share/use-share-reques
 import type { RoomController } from '@ab/web-kit/classroom/room/livekit/use-room';
 import { MushafShareButton } from '@ab/web-kit/classroom/room/mushaf/room/MushafShareButton';
 import type { RoomMushaf } from '@ab/web-kit/classroom/room/mushaf/room/room-mushaf.types';
+import type { RoomVideo } from '@ab/web-kit/classroom/room/video/room-video.types';
+import { VideoShareButton } from '@ab/web-kit/classroom/room/video/VideoShareButton';
 
 /** The family's chat: unread count, whether open, and how to open it. */
 export interface ChatControl {
@@ -24,6 +26,8 @@ interface Props {
   board: BoardController;
   /** The shared mushaf page: its share button for a leader. */
   mushaf?: RoomMushaf | undefined;
+  /** The watch-together video: «فيديو برابط» for whoever may open one. */
+  video?: RoomVideo | undefined;
   role: JoinRole;
   share: ShareRequests;
   onPeople: () => void;
@@ -115,6 +119,7 @@ export function ControlBar(props: Props) {
       <MediaButtons room={room} round={round} />
       <BoardButtons {...props} />
       {props.mushaf && <MushafShareButton room={props.mushaf} />}
+      {props.video && <VideoShareButton room={props.video} />}
       {chat && <ChatButton unread={chat.unread} on={chat.on} round={round} onClick={chat.open} />}
       <RoomButton
         icon="people"
@@ -124,11 +129,7 @@ export function ControlBar(props: Props) {
         onClick={onPeople}
       />
       {onRecordings && (
-        <RoomButton
-          icon="film"
-          label={t.classroom.recordings.title}
-          onClick={onRecordings}
-        />
+        <RoomButton icon="film" label={t.classroom.recordings.title} onClick={onRecordings} />
       )}
       <RoomButton
         icon="leave"

@@ -1,0 +1,51 @@
+import { Button } from '@ab/web-kit/components/ui/form/Button';
+import { Field } from '@ab/web-kit/components/ui/form/Field';
+import { Input } from '@ab/web-kit/components/ui/form/Input';
+import { Dialog } from '@ab/web-kit/components/ui/overlay/Dialog';
+import { t } from '@ab/web-kit/lib/i18n/i18n';
+import { LinkPreview } from './LinkPreview';
+import type { VideoLinkDialogProps } from './VideoLinkDialog.types';
+import { useVideoLinkDialog } from './use-video-link-dialog';
+
+const V = t.classroom.video;
+
+/** The paste box: a link, a preview of what it plays, and «تشغيل للجميع» once it is supported. */
+export function VideoLinkDialog(props: VideoLinkDialogProps) {
+  const d = useVideoLinkDialog(props);
+  return (
+    <Dialog
+      title={V.dialogTitle}
+      layout="sheet"
+      onClose={props.onClose}
+      actions={
+        <>
+          <Button type="button" variant="ghost" onClick={props.onClose}>
+            {V.cancel}
+          </Button>
+          <Button type="submit" form={d.formId} disabled={!d.source} data-testid="video-start">
+            {V.start}
+          </Button>
+        </>
+      }
+    >
+      <form id={d.formId} onSubmit={d.submit} className="flex flex-col gap-3">
+        <Field label={V.linkLabel} hint={V.linkHint} error={d.error}>
+          {(control) => (
+            <Input
+              {...control}
+              dir="ltr"
+              type="url"
+              inputMode="url"
+              autoComplete="off"
+              spellCheck={false}
+              value={d.text}
+              data-testid="video-link"
+              onChange={(e) => d.setText(e.target.value)}
+            />
+          )}
+        </Field>
+        {d.source && <LinkPreview source={d.source} />}
+      </form>
+    </Dialog>
+  );
+}

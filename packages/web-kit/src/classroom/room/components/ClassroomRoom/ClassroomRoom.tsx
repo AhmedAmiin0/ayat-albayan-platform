@@ -4,7 +4,10 @@ import { RoomClosing, type RejoinState } from '@ab/web-kit/classroom/closing/Roo
 import { DeviceCheck } from '@ab/web-kit/classroom/entry/DeviceCheck';
 import { useRoomEntry } from '@ab/web-kit/classroom/entry/use-room-entry';
 import {
-  roomKit, type RoomChatSlot, type RoomContext, type RoomKit,
+  roomKit,
+  type RoomChatSlot,
+  type RoomContext,
+  type RoomKit,
 } from '@ab/web-kit/classroom/flow/room-kit';
 import type { AppSide as RoomVariant } from '@ab/catalog';
 import { createLivekitRoom } from '@ab/web-kit/classroom/room/livekit/livekit-room';
@@ -12,6 +15,7 @@ import { useRoom } from '@ab/web-kit/classroom/room/livekit/use-room';
 import { LiveRoom } from '@ab/web-kit/classroom/room/components/LiveRoom';
 import type { MediaChoice, RoomClient } from '@ab/web-kit/classroom/room/components/room-types';
 import type { MushafRoomOptions } from '@ab/web-kit/classroom/room/mushaf/room/room-mushaf.types';
+import type { VideoRoomOptions } from '@ab/web-kit/classroom/room/video/room-video.types';
 import { useForgetEndedMushaf } from '@ab/web-kit/classroom/room/mushaf/room/use-forget-ended-mushaf';
 
 export interface ClassroomRoomProps {
@@ -31,6 +35,8 @@ export interface ClassroomRoomProps {
   rejoin?: RejoinState & { endedForAll: boolean };
   /** The shared mushaf page (docs/73): the admin switch and the teacher's save to the report. */
   mushaf?: MushafRoomOptions;
+  /** The watch-together video (docs/78): the admin switch shows «فيديو برابط». */
+  video?: VideoRoomOptions;
 }
 
 interface CallProps extends ClassroomRoomProps {

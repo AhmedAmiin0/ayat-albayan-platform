@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { ROOM_VARIANTS, type RoomFeatures } from './room-variant';
 import type { AppSide as RoomVariant } from '@ab/catalog';
 import type { MushafRoomOptions } from '@ab/web-kit/classroom/room/mushaf/room/room-mushaf.types';
+import type { VideoRoomOptions } from '@ab/web-kit/classroom/room/video/room-video.types';
 
 /** What the page that opened the room knows about the lesson (the portal card; staff: nothing). */
 export interface RoomContext {
@@ -28,6 +29,8 @@ export interface RoomKit {
   chat: RoomChatSlot | null;
   /** The shared mushaf page: off unless the page passes the admin switch. */
   mushaf: MushafRoomOptions;
+  /** The watch-together video: off unless the page passes the admin switch. */
+  video: VideoRoomOptions;
 }
 
 export interface RoomKitInput {
@@ -35,11 +38,14 @@ export interface RoomKitInput {
   context?: RoomContext | undefined;
   chat?: RoomChatSlot | null | undefined;
   mushaf?: MushafRoomOptions | undefined;
+  video?: VideoRoomOptions | undefined;
 }
 
 const MUSHAF_OFF: MushafRoomOptions = { enabled: false };
+const VIDEO_OFF: VideoRoomOptions = { enabled: false };
 
-export function roomKit({ variant = 'staff', context, chat, mushaf }: RoomKitInput): RoomKit {
+export function roomKit(input: RoomKitInput): RoomKit {
+  const { variant = 'staff', context, chat, mushaf, video } = input;
   const features = ROOM_VARIANTS[variant];
   return {
     variant,
@@ -47,6 +53,7 @@ export function roomKit({ variant = 'staff', context, chat, mushaf }: RoomKitInp
     context: context ?? null,
     chat: chat ?? null,
     mushaf: mushaf ?? MUSHAF_OFF,
+    video: video ?? VIDEO_OFF,
   };
 }
 

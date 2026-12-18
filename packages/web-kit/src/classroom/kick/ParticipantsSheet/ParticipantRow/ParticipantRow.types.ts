@@ -1,9 +1,17 @@
 import type { KickController } from '@ab/web-kit/classroom/kick/use-kick';
 import type { MuteController } from '@ab/web-kit/classroom/mute/use-mute';
 import type { TileView } from '@ab/web-kit/classroom/room/components/room-types';
+import type { RoomVideo } from '@ab/web-kit/classroom/room/video/room-video.types';
+import type { ShareRequests } from '@ab/web-kit/classroom/share/use-share-requests';
 
 export interface ParticipantRowProps {
   tile: TileView;
   kick: KickController;
   mute: MuteController;
+  /** The room's video: a family seat's row gets the «تشغيل فيديو للجميع» switch. */
+  video?: RoomVideo | undefined;
+  /** More than one family seat in the room. */
+  group: boolean;
+  /** The screen grants: a granted seat's row can stop its share. */
+  share?: ShareRequests | undefined;
 }

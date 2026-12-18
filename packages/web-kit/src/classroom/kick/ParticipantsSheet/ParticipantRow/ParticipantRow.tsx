@@ -1,9 +1,11 @@
 import { Button } from '@ab/web-kit/components/ui/form/Button';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
+import { SeatTools } from './SeatTools';
 import type { ParticipantRowProps } from './ParticipantRow.types';
 import { K, M, ofName, shownName } from './participant-row.helpers';
 
-export function ParticipantRow({ tile, kick, mute }: ParticipantRowProps) {
+export function ParticipantRow(props: ParticipantRowProps) {
+  const { tile, kick, mute, video, group, share } = props;
   return (
     <li className="flex min-h-11 flex-wrap items-center gap-2 border-b border-rule py-2 last:border-b-0">
       <span className="min-w-0 flex-1">
@@ -43,6 +45,7 @@ export function ParticipantRow({ tile, kick, mute }: ParticipantRowProps) {
           {K.action}
         </Button>
       )}
+      <SeatTools tile={tile} video={video} group={group} share={share} />
     </li>
   );
 }
