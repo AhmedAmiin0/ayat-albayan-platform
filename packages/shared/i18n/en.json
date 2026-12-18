@@ -8830,6 +8830,8 @@
       "sending": "Sending and safety (view only)",
       "google": "Google sync (view only)",
       "teacher_chat": "Teacher chats (view only)",
+      "crm": "Communication sections (view only)",
+      "crm_connections": "Channels and integrations (view only)",
       "teachers": "Teacher pages",
       "family": "Family app",
       "system": "System"

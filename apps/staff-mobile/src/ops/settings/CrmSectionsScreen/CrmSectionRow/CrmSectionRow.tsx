@@ -15,7 +15,7 @@ export function CrmSectionRow({ state, canWrite, onToggle }: CrmSectionRowProps)
     >
       <Note>{words.desc}</Note>
       <Note>{`${t.crmSections.colExtra}: ${words.extra}`}</Note>
-      <Note alert={state.locked}>{crmStateWord(state)}</Note>
+      <Note>{crmStateWord(state)}</Note>
     </SwitchRow>
   );
 }
