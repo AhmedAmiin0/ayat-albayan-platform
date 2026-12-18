@@ -8,6 +8,7 @@ import type { StagedFile } from '@/inbox/saved-replies/hooks/use-saved-reply';
 import { fileError } from './send-file';
 import { type Outgoing, sendKey, useSendMessage } from '@/inbox/thread/hooks/use-thread';
 import { useBoxId } from '@/inbox/thread/send/box-id';
+import { firstPart, sendRestInParts } from '@/inbox/thread/send/long-send';
 import { PINS, useReplayed } from '@/inbox/thread/send/pinned-send';
 import { t } from '@ab/mobile-kit';
 
@@ -41,18 +42,11 @@ interface ComposerSendInput {
   clearStaged: () => void;
 }
 
-/** A lost answer never sends twice; a refused text returns to the box, a file waits in its chip. */
-export function useComposerSend({ phone, text, setText, staged, clearStaged }: ComposerSendInput) {
-  const send = useSendMessage(phone);
-  // Only one send per chat at a time, including the quote sheet's.
-  const inFlight = useIsMutating({ mutationKey: sendKey(phone) }) > 0;
+type StagedInput = Pick<ComposerSendInput, 'phone' | 'staged' | 'clearStaged'>;
+
+/** A picked saved reply's file, sent through the chat's own file send after the text. */
+function useStagedSend({ phone, staged, clearStaged }: StagedInput) {
   const sendStaged = useSendStagedFile(phone);
-  const boxId = useBoxId(phone);
-  const replayed = useReplayed('box', phone);
-  const target = useTextTarget();
-  const templateId = useTemplateId();
-  const sendTemplate = (out: Outgoing, done?: () => void) =>
-    send.mutate({ out, id: templateId.of(out) }, { onSuccess: () => templateId.sent(done) });
   // The chip as it is now, not as it was at the tap: removed or replaced meanwhile → not this file.
   const stagedNow = useRef(staged);
   useEffect(() => {
@@ -63,29 +57,45 @@ export function useComposerSend({ phone, text, setText, staged, clearStaged }: C
     const still = () => stagedNow.current?.requestId === file.requestId;
     sendStaged.mutate(file, { onSuccess: () => still() && clearStaged() });
   };
+  const fileAfter = (tapped: string | undefined) => {
+    const now = stagedNow.current;
+    if (now && now.requestId === tapped) sendFile(now);
+  };
+  return { sendStaged, sendFile, fileAfter };
+}
+
+/** A lost answer never sends twice; a refused text returns to the box, a file waits in its chip. */
+export function useComposerSend({ phone, text, setText, staged, clearStaged }: ComposerSendInput) {
+  const send = useSendMessage(phone);
+  // Only one send per chat at a time, including the quote sheet's.
+  const inFlight = useIsMutating({ mutationKey: sendKey(phone) }) > 0;
+  const { sendStaged, sendFile, fileAfter } = useStagedSend({ phone, staged, clearStaged });
+  const boxId = useBoxId(phone);
+  const replayed = useReplayed('box', phone);
+  const target = useTextTarget();
+  const templateId = useTemplateId();
+  const sendTemplate = (out: Outgoing, done?: () => void) =>
+    send.mutate({ out, id: templateId.of(out) }, { onSuccess: () => templateId.sent(done) });
   const sendText = () => {
     if (inFlight || send.isPending || sendStaged.isPending) return;
     const body = text.trim();
     const tapped = staged?.requestId;
     if (target.bare(body)) return sendFile(staged);
     setText('');
-    const out = target.out(body);
+    const { head, rest } = firstPart(body);
+    const out = target.out(head);
     const session = target.session;
     const id = boxId.take(body, targetKey(out));
-    // Hook-level (useSendMessage) puts the text back after no answer or a refusal, pins or
+    // Hook-level (useSendMessage) puts the whole text back after no answer or a refusal, pins or
     // releases the id, and on a replay of the first message brings the edit back (docs/44 M1).
-    send.mutate(
-      { out, id, pin: 'box' },
-      {
-        onSuccess: () => {
-          boxId.sent();
-          if (PINS.box.replayed(phone)) return;
-          target.sent(out, session);
-          const now = stagedNow.current;
-          if (now && now.requestId === tapped) sendFile(now);
-        },
-      },
-    );
+    const first = () => {
+      boxId.sent();
+      if (PINS.box.replayed(phone)) return;
+      target.sent(out, session);
+      const done = () => fileAfter(tapped);
+      sendRestInParts({ phone, rest, send: (input) => send.mutateAsync(input), done });
+    };
+    void send.mutateAsync({ out, id, pin: 'box', whole: body }).then(first, () => undefined);
   };
   const sendLine = send.isError ? chatSendError(send.error) : null;
   const textLine = replayed ? t.inbox.error.send_replayed : sendLine;
