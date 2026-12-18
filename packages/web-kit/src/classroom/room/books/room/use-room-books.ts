@@ -1,5 +1,6 @@
 import { createBookStore, useBookStatus, useBookSync, type BookStore } from '@ab/client-core/books';
 import { isLeader } from '@ab/client-core/mushaf';
+import { lessonOfRoom } from '@ab/schedule';
 import { BOOK_MAX_MB_CEILING } from '@ab/shared';
 import { useState } from 'react';
 import type { TileView } from '@ab/web-kit/classroom/room/components/room-types';
@@ -36,8 +37,9 @@ const portsOf = (options: BookRoomOptions) => ({
   students: options.students ?? [],
 });
 
+/** The lesson card's id, else the lesson of the room (a student or guardian from a link). */
 function accessOf({ join, options }: RoomBooksInput): BookAccess | null {
-  const lessonId = options.lessonId ?? null;
+  const lessonId = options.lessonId ?? lessonOfRoom(join.room);
   const call = options.call ?? apiCall;
   return lessonId === null ? null : { call, lessonId, token: join.token };
 }

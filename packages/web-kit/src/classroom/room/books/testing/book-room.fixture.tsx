@@ -1,6 +1,6 @@
 import { decodeBook, encodeBook } from '@ab/client-core/books';
 import { aBookPagesAnswer, aRoomBook, LESSON_ID } from '@ab/client-core/books/testing';
-import type { JoinRole } from '@ab/schedule';
+import { lessonRoomName, type JoinRole } from '@ab/schedule';
 import {
   BOOK_TOPIC,
   bookPagesRequestSchema,
@@ -51,7 +51,7 @@ export function openBookRoom({ role, books, mushaf, meet, list, count }: BookRoo
   const upload = vi.fn(async () => ({ error: null }));
   const options = { enabled: true, lessonId: LESSON_ID, call: api.call, upload, ...books };
   const words = { enabled: true, files: fakeFiles(), font: fakeFont(), storage: memoryStorage() };
-  const join = { url: 'wss://lk.test', token: 'tok', room: 'lesson-L1', role, meet };
+  const join = { url: 'wss://lk.test', token: 'tok', room: lessonRoomName(LESSON_ID), role, meet };
   const view = renderWithClient(
     <ClassroomRoom
       join={join}
