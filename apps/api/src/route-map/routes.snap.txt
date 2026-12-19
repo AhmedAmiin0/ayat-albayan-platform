@@ -496,6 +496,7 @@ POST /portal/students/:id/recordings/:recordingId/url access=self.portal guards=
 POST /portal/students/:id/reports/:reportId/url access=self.portal guards=- code=200 PortalRecordsController.reportUrl
 POST /price-lists access=pricing.manage guards=- code=- PriceListsController.publish
 POST /pricing/list-pdf access=pricing.read guards=- code=201 PricingController.listPdf
+POST /public/classroom/events access=public guards=- code=204 RoomEventsController.report
 POST /public/feedback/:token access=public guards=- code=200 FeedbackPublicController.submit
 POST /public/join/:linkToken access=public guards=- code=200 ClassroomPublicController.join
 POST /public/lesson-rings/:id/answer access=public guards=- code=204 LessonRingPublicController.answer
