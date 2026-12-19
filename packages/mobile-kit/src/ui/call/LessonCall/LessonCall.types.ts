@@ -1,4 +1,6 @@
+import type { CallPalette } from '@ab/catalog';
 import type { Locale } from '@ab/core';
+import type ar from '@ab/shared/i18n/ar.json';
 import type { LessonCallDirection } from '@ab/schedule';
 
 /** The call screen's look: the dark green-and-gold board or the light one (docs/79 §4). */
@@ -21,4 +23,25 @@ export interface LessonCallProps {
   timeZone: string;
   onAnswer: () => void;
   onDecline: () => void;
+}
+
+/** The screen's words in one language (ar.json / en.json `lessonCall`). */
+export type LessonCallWords = (typeof ar)['lessonCall'];
+
+/** Every string of the screen, filled from the props (lesson-call.helpers). */
+export interface CallTexts {
+  words: LessonCallWords;
+  dir: 'rtl' | 'ltr';
+  name: string;
+  letter: string;
+  avatarLabel: string;
+  subtitle: string;
+  chip: string;
+  footnote: string;
+}
+
+/** What every drawn part takes: the board's colours, and Reduce Motion. */
+export interface CallPartProps {
+  c: CallPalette;
+  still: boolean;
 }

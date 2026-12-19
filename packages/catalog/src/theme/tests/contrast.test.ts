@@ -1,24 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { palette, type Palette, type ThemeName } from '../theme';
+import { contrast } from './wcag.helpers';
 
 // Every text/background pair the apps use, on the brand palette, in both themes (WCAG 2.x, sRGB).
 // docs/07 §3 prints these numbers; regenerate that table from here, never by hand.
-const channel = (v: number) => {
-  const c = v / 255;
-  return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-};
-
-function luminance(hex: string): number {
-  const n = Number.parseInt(hex.slice(1), 16);
-  return (
-    0.2126 * channel((n >> 16) & 255) + 0.7152 * channel((n >> 8) & 255) + 0.0722 * channel(n & 255)
-  );
-}
-
-function contrast(a: string, b: string): number {
-  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number];
-  return (hi + 0.05) / (lo + 0.05);
-}
 
 type Key = keyof Palette;
 const SURFACES: Key[] = ['margin', 'page', 'raised', 'sunk'];
