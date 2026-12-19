@@ -1,5 +1,4 @@
 import type { JoinRole } from '@ab/schedule';
-import { Button } from '@ab/web-kit/components/ui/form/Button';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { cn } from '@ab/web-kit/lib/utils';
 import type { BoardController } from '@ab/web-kit/classroom/board/use-board';
@@ -44,18 +43,13 @@ interface Props {
 
 const C = t.mobileRoom.controls;
 
-/** Unmute audio shows while autoplay is blocked. */
+/** Blocked sound has its own strip over the stage (AudioStrip), not a button here. */
 function MediaButtons({ room, round }: { room: RoomController; round: boolean }) {
   const { snap } = room;
   const mic = snap.micOn ? t.classroom.micOff : t.classroom.micOn;
   const cam = snap.camOn ? t.classroom.camOff : t.classroom.camOn;
   return (
     <>
-      {!snap.canPlayAudio && (
-        <Button type="button" onClick={room.enableAudio}>
-          {t.classroom.enableAudio}
-        </Button>
-      )}
       <RoomButton
         icon="mic"
         on={snap.micOn}

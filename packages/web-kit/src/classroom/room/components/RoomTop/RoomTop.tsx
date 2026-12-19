@@ -1,6 +1,7 @@
 import { chatOpen, type RoomJoinResult } from '@ab/schedule';
 import { FormAlert } from '@ab/web-kit/components/ui/form/FormAlert';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
+import { AudioStrip } from '@ab/web-kit/classroom/flow/AudioStrip';
 import { ReconnectStrip } from '@ab/web-kit/classroom/flow/ReconnectStrip';
 import type { RoomKit } from '@ab/web-kit/classroom/flow/room-kit';
 import { RoomTopBar } from '@ab/web-kit/classroom/flow/RoomTopBar';
@@ -30,6 +31,7 @@ export function RoomTop({ room, join, kit, share, onPeople }: Props) {
         <RoomHeader snap={snap} />
       )}
       <ReconnectStrip status={snap.status} />
+      <AudioStrip blocked={!snap.canPlayAudio} onPlay={room.enableAudio} />
       {join.role === 'admin' && join.recording === 'off' && <RecordingOffAlert />}
       {trialNote && <p role="note" className="text-xs text-ink-2">{t.classroom.chatClosedTrial}</p>}
       {room.notes.map((n) => (

@@ -29,6 +29,10 @@ export function mediaErrorText(device: MediaDevice | 'share', error: unknown): s
   return t.classroom.error.device_missing;
 }
 
+/** A failed room action's note; the sound fails only while the browser still wants a tap. */
+export const roomNoteText = (source: MediaDevice | 'share' | 'audio', error: unknown): string =>
+  source === 'audio' ? t.classroom.error.audio_failed : mediaErrorText(source, error);
+
 /** The `opens_at` of a 403 join_not_open_yet, if the body carries one. */
 export function opensAtOf(error: unknown): string | null {
   const body = (error as { body?: { opens_at?: unknown } | null }).body;

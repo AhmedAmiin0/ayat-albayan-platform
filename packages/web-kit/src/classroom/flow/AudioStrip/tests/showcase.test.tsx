@@ -1,0 +1,13 @@
+import { render, screen, within } from '@testing-library/react';
+import { expect, it } from 'vitest';
+import { t } from '@ab/web-kit/lib/i18n/i18n';
+import { AudioStripShowcase } from '@ab/web-kit/classroom/flow/AudioStrip/AudioStrip.showcase';
+
+it('draws the held-back strip once in every direction and theme', () => {
+  render(<AudioStripShowcase />);
+  for (const key of ['rtl-light', 'rtl-dark', 'ltr-light', 'ltr-dark']) {
+    const frame = screen.getByRole('region', { name: key });
+    expect(within(frame).getAllByRole('button', { name: t.classroom.enableAudio })).toHaveLength(1);
+    expect(frame.getAttribute('dir')).toBe(key.slice(0, 3));
+  }
+});
