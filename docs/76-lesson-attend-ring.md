@@ -163,3 +163,191 @@ first = `lesson_ring_first_min` (default 10), second = `lesson_ring_second_min` 
 
 Exact file split and names inside the modules above; Arabic wording (MSA, domain vocabulary);
 vibration pattern; how the confirm-on-open reuses the existing confirm calls.
+
+## 9. Ring from the room and the call screen (PR 1, OTA)
+
+Owner, 2026-12-19: ring design C («نمط ج»), the green and gold screen in the dark theme and its
+light version in the light theme, with «اسحب للانضمام»; flow boards 1 to 6 (teacher in the lesson,
+student's phone, room, student app, teacher's phone, after «رفض»). PR 1 is JavaScript only and
+reaches staff 0.9.0 and family vc13 by OTA: no native module, permission, config plugin, asset
+or `app.json` change, and no `package.json` change in either app or in `packages/mobile-kit`.
+
+### 9.1 Who rings whom
+
+- **Teacher → family.** Only the lesson's own teacher (not an admin, assistant or salesperson),
+  from inside the lesson's room (staff app room, staff web room), one row per student of the
+  lesson. The callees are that student's family logins (`familyTargets`: guardian and the
+  student's own login); the first of them to answer answers for all.
+- **Student → teacher.** From the lesson card of the family app and family web (`self.portal`,
+  the login's own student), hidden while the teacher is in the room (`room.inRoom`). The callee
+  is the lesson's teacher login.
+- **Group lessons.** The teacher may ring each student's family (each counted apart). The family
+  cannot ring on a group lesson (`group_lesson`), as the family side of §5 cannot act on one.
+- Platform (LiveKit) lessons only: «انضم» goes straight into our room (`not_platform` otherwise).
+
+### 9.2 Window
+
+The lesson's own time on the server's clock: `starts_at ≤ now < ends_at`, status open, room not
+ended for everyone (`room_ended_at` null). No lead and no tail, and a room opened early does not
+widen it; it is not the 15-minute call window of docs/72 Part 7: before the start, §5's rings own
+that time, and the call screen says «الحلقة بدأت». Outside it the answer is `outside_window`.
+
+### 9.3 Limit and refusals
+
+Two rings per lesson, per student, per direction. A lesson is one day, so this is the owner's
+«twice a day». The database holds it: `lesson_rings` is unique on
+`(lesson_id, student_id, direction, seq)` with `seq` 1 or 2, so two taps at once never make three.
+The state endpoint returns `left` and the reason; a refused ring is 409 with the same code.
+
+| Code | When | The caller sees |
+|---|---|---|
+| `ring_off` | `lesson_ring_call_enabled` is off | no button |
+| `outside_window` | §9.2 | no button |
+| `not_platform` / `group_lesson` / `no_callee` | §9.1; no login to ring | no button |
+| `callee_in_room` | the callee is inside now (`entered_at` set, `left_at` null) | «في الحلقة» |
+| `already_ringing` | the last ring of this pair still rings | «يرنّ الآن…» |
+| `ring_limit` | both rings used | «رننت مرتين» (disabled) |
+
+### 9.4 Push, channel and dedup
+
+- New push kind `lesson_ring_call`: bell and push, audience guardian, also to the teacher, on by
+  default in the notification rules (the switch below gates it). Subject `ring:<ringId>`, so the
+  key is `lesson_ring_call:ring:<ringId>:<profile>` and a second ring is never swallowed.
+- Channel `lesson_ring` only for tokens with `ring_channel`, else `default` (§5 rule); priority
+  high; Expo `ttl` 30 s, so a phone that was offline never rings late. No `categoryId`: the
+  `lesson_attend` buttons («لن أحضر» opens the cancel form) never ride on a ring.
+- Data: `kind`, `ringId`, `lessonId`, `studentId`; ids only. Text «{name} يرنّ عليك» /
+  «الحلقة جارية الآن: اضغط لتنضمّ.»; the lock screen cuts `{name}` to a first name.
+- The API sends the push inside the request. The outbox drains every 5 s: too slow for 30 s.
+- Web: the bell row and a web push that opens the room page. There is no call screen on the web.
+
+### 9.5 The call screen
+
+- **When.** (a) A ring push arrives with the app in the foreground: the foreground handler shows
+  no banner, keeps the list entry and the channel's sound and buzz, and the app opens
+  `/ring/<ringId>`. (b) The ring notification is tapped: the app reads `GET /me/rings/:id`; a ring
+  still ringing opens the call screen, anything else opens the lesson (teacher: Today; family: the
+  child's page).
+- **Look.** Design C: a tall pointed gold arch, a hanging fanous with an arch window, the caller's
+  initial in a circle with a soft pulse, the name, «يرنّ عليك: الحلقة بدأت» (teacher callee:
+  «يرنّ عليك: ينتظرك في الحلقة»), a time chip («حلقة 7:00 م», plus the student code for the
+  teacher), a wide «اسحب للانضمام» track, a smaller «رفض», «يرنّ 30 ثانية», a live dot
+  «الحلقة جارية الآن» and a faint arcade of arches along the bottom. Reduced motion stops the
+  pulse, swing, glow and shimmer; a screen reader or reduced motion gets a plain «انضم» button.
+- **Art.** No living beings (a person is initials only), no star of any kind, no cross of any
+  kind; only arch, dome, minaret with crescent finial, crescent, fanous, Mushaf on a rahl,
+  arabesque, tazhib and Arabic calligraphy.
+- **30 seconds, never a long ring.** `lesson_rings.expires_at` is `created_at + 30 s` on the
+  database clock. The screen closes itself at `expires_at` (a UI timer from `expires_at −
+  server_now`) and takes its notification out of the shade. The sound is the system sound already
+  on the `lesson_ring` channel, played once, with the channel's three buzzes; the screen itself
+  plays no sound and never vibrates, so silent mode and Do Not Disturb mute the ring as in §4.
+- **Limits of PR 1.** On the lock screen it is the loud notification of §4, not a call; it stays in
+  the shade after 30 s, and a late tap opens the lesson. iOS gets the same in-app screen.
+
+### 9.6 «انضم» and «رفض»
+
+- **«انضم»** sends `joined` (not awaited) and goes straight into the room: staff app
+  `openRoom(lesson, direct)`, family app `enterRoom({ studentId, lessonId })`. A late answer
+  (410 `ring_over`) never stops the join.
+- **«رفض»** sends `declined` and closes the screen. It only stops the ring and tells the caller,
+  who sees «اعتذر الآن». It never cancels, declines, confirms or moves the lesson, writes no
+  proposal and leaves §5's ask and rings as they were (§2 anti-goal).
+
+### 9.7 The caller's state (boards 1 and 4)
+
+| State | What shows |
+|---|---|
+| may ring, 2 or 1 left | «رنّ على الطالب» / «رنّ على المعلم» + «بقي: مرتان» / «بقي: مرة واحدة» |
+| ringing | the button disabled, «يرنّ الآن…» |
+| joined | «في الطريق إلى الحلقة», then the room shows them |
+| declined | chip «اعتذر الآن»; the button again if a ring is left |
+| missed | chip «لا ردّ خلال 30 ثانية»; the button again if a ring is left |
+| spent | «رننت مرتين» disabled + «يعود الزر في الحلقة القادمة» |
+| in the room / refused | «في الحلقة» on the callee row / no button |
+
+In the room the sheet of board 1 (student initial, name, code, chip, button, line) shows while the
+teacher is alone in the room; once anyone else is inside it goes away.
+
+### 9.8 Telling the caller
+
+- The answer is one update of the ring row (`answer`, `answered_at`, `answered_by`) where
+  `answer` is null and `expires_at` is ahead (else 410 `ring_over`). A trigger enqueues
+  `lesson_ring.answered {ring_id, lesson_id}` in the same transaction (outbox; the event id is the
+  md5 of kind and ring id shaped as a version 5 uuid, so a repeat is a no-op). No listener in PR 1:
+  the event is the record for later readers.
+- The caller's screen hears it through Supabase Realtime: `lesson_rings` joins the
+  `supabase_realtime` publication, RLS lets a login read only the rings it made, and an `UPDATE` on
+  its ring id makes the ring state query read again through the API (a nudge, as `wa_calls`,
+  docs/28). It listens only while a ring rings. A miss writes nothing: at `expires_at` the caller
+  reads the state once more and the server answers `missed`.
+
+### 9.9 Switch
+
+`lesson_ring_call_enabled` boolean, **default false**, group `attend` in /admin/settings and the
+phone settings, audited. Off: the state says `ring_off` (no buttons anywhere) and a ring is 409.
+It is independent of `lesson_attend_ring_enabled`.
+
+### 9.10 Web parity
+
+- Staff web room: the same sheet as board 1 inside the room while the teacher is alone, the same
+  states and limits.
+- Family web lesson card: «رنّ على المعلم» under «ادخل الحلقة», hidden while the teacher is in.
+- A web callee gets the bell row and a web push; no call screen and no looping sound.
+
+### 9.11 Where it lands
+
+- Migrations: the `lesson_ring_call` push kind alone (an enum value is unusable in the
+  transaction that adds it), then `lesson_rings` (RLS, grants, trigger, publication).
+- `packages/shared`: routes and schemas, catalogue row, kind permissions, web path, texts;
+  `packages/settings`: the switch; `packages/catalog`: the push kind and the call screen's tokens;
+  `packages/client-core`: calls, query options, the caller's state map, the Realtime nudge.
+- `apps/api`: module `teaching/lesson-ring` (state, ring, call view, answer), Expo fields per kind.
+- Phones: the call screen in `packages/mobile-kit`, the `/ring/[id]` route, the foreground and tap
+  handlers, the room sheet (staff) and the lesson card button (family). Web: the room sheet in
+  `packages/web-kit`, staff web room, family web card.
+
+## 10. Phase B mechanics (PR 2, store build)
+
+Android only, batched into the next store build of both apps; stacked on PR 1. This 30-second cut
+replaces §4's «a few seconds».
+
+- **Library: a small local Expo module, not notifee.** Invertase archived notifee on 2026-04-07
+  (`gh api repos/invertase/notifee`: `archived: true`; last release 9.1.8, December 2024, per the
+  community fork's README, github.com/marcocrupi/react-native-notify-kit). That fork has one
+  maintainer, and expo-notifications cannot set a full-screen intent (same README). We need five
+  calls, so we own them: `packages/ring-native` (Expo Modules API, Kotlin, `platforms: android`),
+  `canFullScreen()`, `openFullScreenSettings()`, `showCall()`, `cancelCall()`, `dismissKeyguard()`.
+  A missing module (an older binary, Expo Go, iOS, jest) reads as null and PR 1 runs.
+- **Delivery on a closed app.** The API sends phones registered with `ringNative` a data-only push
+  (no title or body, priority high, `ttl` 30). The background notification task runs for a
+  headless push even when the app was terminated (Expo notifications docs, `registerTaskAsync`)
+  and calls `showCall`. The staff app has the task already; the family app gains
+  `expo-task-manager` and its own task. If `showCall` throws, the task posts PR 1's notification
+  on `lesson_ring`. Other phones keep PR 1 (`push_device_sessions.ring_native`, default false).
+- **The notification.** `CATEGORY_CALL` on a new channel `lesson_call` (a channel's sound is fixed
+  when the phone first makes it, so the custom sound needs a new id); a full-screen intent to the
+  main activity's `/ring/<id>` (explicit, `FLAG_IMMUTABLE`, as Android 14 requires);
+  `setTimeoutAfter(30 s)`, which also ends the sound; shown over the lock screen for that launch
+  only (`setShowWhenLocked`, `setTurnScreenOn`); after the swipe, `requestDismissKeyguard`, then
+  the room.
+- **Permission.** `USE_FULL_SCREEN_INTENT` in the manifest. On Android 14+ Google Play keeps it on
+  by default only for calling and alarm apps; others must ask and degrade gracefully (Android 14
+  behaviour changes, «Secure full-screen intent notifications»; Play Console help 13392821).
+  `NotificationManager.canUseFullScreenIntent()` is checked before each call. Once, after sign-in
+  on Android 14+ without it, a sheet points to the system setting
+  (`Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT`) and is never shown again. Without the
+  permission the same notification goes out without the full-screen intent: a heads-up with the
+  sound, whose tap opens the call screen.
+- **Sound.** `lesson_call.wav`, about 28 s of a soft two-tone chime and a 2 s fade, no music and
+  no voice, mono; listed in the expo-notifications plugin `sounds` (its documented way to bundle
+  a channel sound). Played once by the channel; no `FLAG_INSISTENT`, no loop; usage ringtone,
+  `bypassDnd` false, so silent mode and Do Not Disturb still mute it.
+- **Play.** Declare full-screen intent use on Play Console App content (core function: calls, the
+  lesson call). If Google does not grant it by default, the pointer and the fallback above keep
+  the ring working. Both apps: family production, staff internal testing.
+- **iOS** stays on phase A's notification plus PR 1's in-app screen. CallKit and VoIP pushes need
+  an Apple developer account: out of scope.
+- **OTA guard.** `packages/ring-native` is a workspace package with native code:
+  `native-changes.mjs` must count such a dependency, and any change under its `android/`, as
+  native.
