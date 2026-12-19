@@ -2,6 +2,7 @@ import { OPEN_COURSE } from '@ab/shared';
 import type { PushKind } from '@ab/catalog';
 import { canOpen } from '@/core/auth/route-permissions';
 import type { Can } from '@ab/mobile-kit';
+import { lessonTodayRoutes } from '@/core/push/lesson-call';
 import { pushField, pushKind, pushPhone, pushStudentId } from './push-data';
 
 // The sales and classroom-assistant trees (a bell in every staff portal). Each
@@ -59,8 +60,7 @@ const SALES_ROUTES: Record<PushKind, (data: unknown, can: Can) => string> = {
   // A payment for her student opens students.
   payment_received: toSalesStudents,
   // Sent to the lesson's teacher and family only.
-  lesson_attend_ask: toSalesToday,
-  lesson_attend_ring: toSalesToday,
+  ...lessonTodayRoutes(toSalesToday),
 };
 
 /** A package paid with no course opens that student's course wizard; null when not one. */

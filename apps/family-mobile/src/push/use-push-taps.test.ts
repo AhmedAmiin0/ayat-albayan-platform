@@ -1,9 +1,11 @@
 import { renderHook } from '@testing-library/react-native';
 import * as Notifications from 'expo-notifications';
+import { familyCallLink } from './call-link';
 import { usePushTaps } from './use-push-taps';
 
 const mockOpen = jest.fn();
 const mockAnswer = jest.fn();
+const mockForeground = jest.fn();
 const mockClient = { invalidateQueries: jest.fn() };
 jest.mock('@/nav', () => ({ openAlert: (target: unknown) => mockOpen(target) }));
 jest.mock('@tanstack/react-query', () => ({
@@ -12,6 +14,10 @@ jest.mock('@tanstack/react-query', () => ({
 }));
 jest.mock('./attend-answer', () => ({
   answerAttend: (...args: unknown[]) => mockAnswer(...args),
+}));
+jest.mock('@ab/mobile-kit', () => ({
+  ...jest.requireActual('@ab/mobile-kit'),
+  useLessonCallForeground: (link: unknown) => mockForeground(link),
 }));
 jest.mock('expo-notifications', () => ({
   setNotificationHandler: jest.fn(),
@@ -68,4 +74,23 @@ test('with the app open an ask or a ring still shows and sounds; other kinds sta
   expect(other).toMatchObject(quiet);
   await hook.unmount();
   expect(mocked.setNotificationHandler).toHaveBeenLastCalledWith(null);
+});
+
+test('the fallback lesson call shows; the data-only call and its cancel never draw a banner', async () => {
+  await renderHook(() => usePushTaps());
+  const handler = mocked.setNotificationHandler.mock.calls[0]?.[0];
+  const arrived = (title: string | null, data: unknown) =>
+    ({ request: { content: { title, data } } }) as unknown as Notifications.Notification;
+  const call = { kind: 'lesson_call', lessonId: L, studentId: S };
+  const shown = await handler?.handleNotification(arrived('أ. مريم يرنّ عليك', call));
+  expect(shown).toMatchObject({ shouldShowBanner: true, shouldPlaySound: true });
+  const quiet = { shouldShowBanner: false, shouldShowList: false, shouldPlaySound: false };
+  expect(await handler?.handleNotification(arrived(null, call))).toMatchObject(quiet);
+  const cancel = { kind: 'lesson_call_cancel', ringId: L };
+  expect(await handler?.handleNotification(arrived(null, cancel))).toMatchObject(quiet);
+});
+
+test('a call push in the foreground rings through the call screen with the family room link', async () => {
+  await renderHook(() => usePushTaps());
+  expect(mockForeground).toHaveBeenCalledWith(familyCallLink);
 });
