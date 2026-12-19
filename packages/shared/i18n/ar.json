@@ -11396,6 +11396,10 @@
     "web": {
       "named": "{label}: {name}",
       "failed": "تعذّر الرنين. حاول مرة أخرى"
+    },
+    "mobile": {
+      "theStudent": "الطالب",
+      "theTeacher": "المعلم"
     }
   }
 }

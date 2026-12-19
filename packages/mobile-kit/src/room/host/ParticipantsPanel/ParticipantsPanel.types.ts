@@ -1,5 +1,6 @@
 import type { RoomBoard } from '@ab/client-core/board';
 import type { RoomPresence } from '@ab/schedule';
+import type { ReactNode } from 'react';
 import type { RoomBookPerm } from '../host-types';
 import type { useHostPanel } from '../use-host-panel';
 import type { RoomVideo } from '../../video';
@@ -19,4 +20,6 @@ export interface ParticipantsPanelProps {
   video?: RoomVideo | undefined;
   /** The per-person board writing switch; null with the phone board switch off. */
   board: RoomBoard | null;
+  /** The app's ring buttons for whoever is not in yet; absent: none (the family room). */
+  ring?: ReactNode;
 }

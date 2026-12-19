@@ -8,3 +8,4 @@ export { openRoom, useRoomsInApp } from './room-staff/open-room';
 export { RoomRoute } from './room-staff/RoomRoute';
 export { RoomChatRoute } from './room-staff/RoomChatRoute';
 export { SheetLeave } from './links/sheet-leave';
+export { StaffRings } from './StaffRings';

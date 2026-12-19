@@ -11391,6 +11391,10 @@
     "web": {
       "named": "{label}: {name}",
       "failed": "Could not ring. Try again"
+    },
+    "mobile": {
+      "theStudent": "the student",
+      "theTeacher": "the teacher"
     }
   }
 }

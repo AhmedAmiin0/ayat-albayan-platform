@@ -68,6 +68,8 @@ export * from './form/picker';
 // camera carry a Call prefix: chat-ui exports its own composer MicIcon / CameraIcon.
 export { RoundButton } from './call/RoundButton';
 export { LessonCall, type CallScheme, type LessonCallProps } from './call/LessonCall';
+export { LessonRing, type LessonRingProps, type RingSide } from './call/LessonRing';
+export { RingButton, type RingButtonProps } from './call/RingButton';
 export {
   CallArrowIcon,
   CameraIcon as CallCameraIcon,
