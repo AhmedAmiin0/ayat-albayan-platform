@@ -8,7 +8,7 @@ import { detail, inbound, thread } from '@/inbox/shared/thread-fixtures';
 import { ThreadScreen } from '@/inbox/screens/ThreadScreen';
 import { mockCall } from '@ab/testing/mock-call';
 
-// An English phone (LTR): the box on the left, the price tag and paperclip, the round button on the right.
+// An English phone (LTR): the tools row runs from emoji on the left to the round button.
 jest.mock('react-native/Libraries/ReactNative/I18nManager', () => {
   const actual = jest.requireActual('react-native/Libraries/ReactNative/I18nManager').default;
   const getConstants = () => ({ ...actual.getConstants(), isRTL: false });
@@ -43,27 +43,27 @@ async function show(lastInbound: string, permissions?: string[]) {
 
 const shown = (names: string[]) => names.filter((n) => n !== '?');
 
-test('open window with pricing.read: [emoji] [text] [price tag] [paperclip] [round], left → right; nothing else', async () => {
+test('open window with pricing.read: emoji, replies, paperclip, camera, price tag, round button, left → right', async () => {
   await show(ago(5));
-  expect(leftToRight(screen.getByTestId('open-row'), false)).toEqual([
-    'composer-pill',
-    'round-action',
-  ]);
-  expect(shown(leftToRight(screen.getByTestId('composer-pill'), false))).toEqual([
-    c.emoji,
-    c.placeholder,
-    'quote-button',
+  expect(shown(leftToRight(screen.getByTestId('composer-tools'), false))).toEqual([
+    en.crm.inbox.composer.emojiStickers,
+    en.crm.inbox.composer.quickReplies,
     c.attach,
+    c.camera,
+    'quote-button',
+    c.send,
   ]);
 });
 
-test('open window without pricing.read: [emoji] [text] [paperclip] [round]; no camera; typing shows «Send»', async () => {
+test('open window without pricing.read: no price tag; typing keeps «Send»', async () => {
   await show(ago(5), ['inbox.read', 'inbox.send']);
-  await fireEvent.changeText(screen.getByLabelText(c.placeholder), 'Hello');
-  expect(shown(leftToRight(screen.getByTestId('composer-pill'), false))).toEqual([
-    c.emoji,
-    c.placeholder,
+  await fireEvent.changeText(screen.getByLabelText(en.crm.inbox.composer.placeholder), 'Hello');
+  expect(shown(leftToRight(screen.getByTestId('composer-tools'), false))).toEqual([
+    en.crm.inbox.composer.emojiStickers,
+    en.crm.inbox.composer.quickReplies,
     c.attach,
+    c.camera,
+    c.send,
   ]);
   expect(screen.getByRole('button', { name: c.send })).toBeTruthy();
 });
@@ -71,7 +71,7 @@ test('open window without pricing.read: [emoji] [text] [paperclip] [round]; no c
 test('closed window: the note on its own line; under it the icons on the left, «Send template» on the right', async () => {
   await show(ago(3 * 24 * 60));
   const order = shown(leftToRight(screen.getByTestId('closed-row'), false));
-  expect(order).toEqual([en.savedReplies.open, 'quote-button', c.sendTemplate]);
+  expect(order).toEqual([en.crm.inbox.composer.quickReplies, 'quote-button', c.sendTemplate]);
   expect(screen.queryByTestId('closed-note')).toBeNull(); // the reopen bar says why
   expect(screen.getByTestId('reopen-bar')).toBeTruthy();
 });

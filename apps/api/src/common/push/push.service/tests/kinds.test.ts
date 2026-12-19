@@ -15,6 +15,7 @@ const BELL_ONLY = PUSH_KINDS.filter((k) => !pushes(k));
 const HOLDER: Partial<Record<PushKind, string>> = {
   google_sync_alert: 'admin',
   commission_earned: 'sales',
+  inbox_mention: 'sales',
 };
 
 function setup(role: string, opts: { dedup?: boolean } = {}) {
@@ -46,7 +47,11 @@ describe('PushService: the device push of every staff kind', () => {
         'lesson_needs_confirmation',
       ]),
     );
-    expect(BELL_ONLY.sort()).toEqual(['commission_earned', 'google_sync_alert']);
+    expect(BELL_ONLY.sort()).toEqual([
+      'commission_earned',
+      'google_sync_alert',
+      'inbox_mention',
+    ]);
   });
 
   it.each(BELL_KINDS)('%s: the row, the app push and the browser push', async (kind) => {

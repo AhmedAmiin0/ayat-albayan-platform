@@ -109,6 +109,10 @@ export const shape = {
   control: { dense: 32, default: 40, comfort: 48, touch: 44 },
   /** Border widths: a rule, and a frame or an underline that must read at a glance. */
   stroke: { thin: 1, bold: 2 },
+  /** Phone list rows (roomy and compact, the density switch) and the bar over a chat. */
+  row: { roomy: 76, compact: 56, bar: 52 },
+  /** Icon glyphs: small, the default in a toolbar, and a menu row's. */
+  icon: { sm: 16, md: 18, lg: 20 },
 } as const;
 export const space = [0, 4, 8, 12, 16, 24, 32, 48] as const;
 export const motion = { fast: 120, base: 200 } as const;

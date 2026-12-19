@@ -54,7 +54,7 @@ export function ThreadsList({ switcher, leading }: ThreadsListProps) {
         connecting
         subtitle={subtitle}
         leading={leading}
-        trailing={admin ? <InboxHeaderActions base={base} /> : undefined}
+        trailing={<InboxHeaderActions base={base} admin={admin} />}
       />
       {switcher}
       <SearchField compact onSearch={setSearch} label={searchLabel(admin)} />

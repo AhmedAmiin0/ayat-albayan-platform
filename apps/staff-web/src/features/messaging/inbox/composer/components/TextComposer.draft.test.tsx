@@ -28,7 +28,7 @@ const show = (phone: string) =>
 const box = () =>
   screen.getByRole<HTMLTextAreaElement>('textbox', { name: t.inbox.composer.messageLabel });
 const type = (text: string) => fireEvent.change(box(), { target: { value: text } });
-const send = () => fireEvent.click(screen.getByRole('button', { name: t.inbox.composer.send }));
+const send = () => fireEvent.click(screen.getByRole('button', { name: t.crm.inbox.composer.send }));
 const requestIdOf = (call: number): unknown =>
   (apiSend.mock.calls[call]?.[2] as { clientRequestId: string }).clientRequestId;
 
@@ -74,7 +74,7 @@ describe('TextComposer: the draft survives (W5)', () => {
     resolve(message({ id: 'm-1', direction: 'outbound', status: 'queued' }));
     await waitFor(() =>
       expect(
-        screen.getByRole('button', { name: t.inbox.composer.send }).getAttribute('aria-busy'),
+        screen.getByRole('button', { name: t.crm.inbox.composer.send }).getAttribute('aria-busy'),
       ).toBeNull(),
     );
     expect(box().value).toBe('ب');

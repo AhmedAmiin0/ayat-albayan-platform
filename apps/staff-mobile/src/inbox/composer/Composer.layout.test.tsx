@@ -1,13 +1,12 @@
 import { currentServerNow } from '@ab/client-core';
 import { fireEvent, screen, within } from '@testing-library/react-native';
-import { StyleSheet } from 'react-native';
 import { t, shape, type } from '@ab/mobile-kit';
 import { createTestQueryClient, renderWithQuery } from '@/test/query';
 import { detail, inbound, thread } from '@/inbox/shared/thread-fixtures';
 import { ThreadScreen } from '@/inbox/screens/ThreadScreen';
 import { mockCall } from '@ab/testing/mock-call';
 
-// The one-row composer (as WhatsApp): [pill] [round], notes never cut, a compact closed state.
+// The composer: the growing box over its tools row, notes never cut, a compact closed state.
 const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
@@ -38,10 +37,11 @@ async function open(th: typeof thread, gate: Gate = { open: true, reason: null, 
 
 beforeEach(() => mockApi.reset('read'));
 
-test('open window: one pill with the box, «أرسل» once there is text; the template sits in the paperclip’s sheet', async () => {
+test('open window: the growing box, «أرسل» once there is text; the template sits in the paperclip’s sheet', async () => {
   await open(OPEN);
-  const box = screen.getByLabelText(t.inbox.composer.placeholder);
-  expect(box.props.style.maxHeight).toBe(120);
+  const box = screen.getByLabelText(t.crm.inbox.composer.placeholder);
+  expect(box.props.multiline).toBe(true);
+  expect(box.props.modifiers).toContainEqual({ $type: 'scrollIndicators', params: 'hidden' });
   expect(screen.queryByText(t.inbox.composer.send)).toBeNull(); // an icon, not a label
   expect(
     screen.getByRole('button', { name: t.inbox.composer.send }).props.accessibilityState,
@@ -67,30 +67,19 @@ test('open window: no line or «until» note over the box (owner 2026-10-27: «R
   ).toBeNull();
 });
 
-test('the box: text and placeholder centred vertically, 12pt from the pill’s inline-start edge', async () => {
+test('the box: 12pt from the inline-start edge; one line is exactly the 44pt touch height', async () => {
   await open(OPEN);
-  expect(screen.getByLabelText(t.inbox.composer.placeholder)).toHaveStyle({
-    textAlignVertical: 'center',
-    paddingStart: 12,
-  });
-});
-
-test('open window: one line of text makes the pill exactly 44pt (26 line + 8 + 8 + the pill’s border)', async () => {
-  await open(OPEN);
-  const { style } = screen.getByLabelText(t.inbox.composer.placeholder).props;
-  const pill = StyleSheet.flatten(screen.getByTestId('composer-pill').props.style);
-  expect(style.borderWidth).toBeUndefined();
-  expect(style.lineHeight).toBe(type.lineHeight(type.size.base));
-  expect(style.lineHeight + 2 * style.paddingVertical + 2 * pill.borderWidth).toBe(
-    shape.control.touch,
-  );
-  expect(style.minHeight + 2 * pill.borderWidth).toBe(shape.control.touch);
-  expect(pill.borderRadius).toBe(shape.radius.pill);
+  const box = screen.getByLabelText(t.crm.inbox.composer.placeholder);
+  const line = type.lineHeight(type.size.base);
+  const pad = (shape.control.touch - line) / 2;
+  expect(box.props.style).toMatchObject({ paddingHorizontal: 12, paddingVertical: pad });
+  expect(box.props.modifiers).toContainEqual({ $type: 'frame', params: { minHeight: line } });
+  expect(line + 2 * pad).toBe(shape.control.touch);
 });
 
 test('closed window: the reopen bar over a labelled «أرسل قالبًا», no free-text box', async () => {
   await open(CLOSED);
-  expect(screen.queryByLabelText(t.inbox.composer.placeholder)).toBeNull();
+  expect(screen.queryByLabelText(t.crm.inbox.composer.placeholder)).toBeNull();
   const note = screen.getByText(t.inbox.reopenBar.closed);
   expect(note.props.numberOfLines).toBeUndefined(); // never cut: it wraps
   expect(screen.getByRole('button', { name: t.inbox.reopenBar.action })).toBeTruthy();

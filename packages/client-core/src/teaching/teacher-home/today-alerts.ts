@@ -53,6 +53,7 @@ const BELL_SHOWN: Readonly<Record<AnyPushKind, boolean>> = {
   lesson_attend_ring: false,
   lesson_call: false,
   lesson_call_missed: false,
+  inbox_mention: false,
   // The family app's kinds never reach a teacher (they need the portal scope).
   lesson_starting: false,
   lesson_live: false,

@@ -7,7 +7,8 @@ import { Avatar, ltr } from '@ab/mobile-kit';
 import { kindLabel, shownName } from '@/inbox/shared/format';
 import { useComposerDraft } from '@/inbox/composer/draft-store';
 import { ThreadTime, TurnBadge } from './ThreadTrailing';
-import { AvatarRing, ChatRow, ThreadPreview, ringHint } from './row';
+import { AvatarRing, ChatRow, DeadlineChip, ThreadPreview, ringHint } from './row';
+import { useCompactList } from './density';
 import { threadLink, type ThreadMode } from '@/inbox/thread/hooks/thread-mode';
 
 interface ThreadRowProps {
@@ -23,20 +24,27 @@ interface ThreadRowProps {
 /** Memoized: structural sharing hands unchanged threads the same object, so one row redraws. */
 const ThreadRow = memo(function ThreadRow({ thread: th, teacher, onOpen, now }: ThreadRowProps) {
   const draft = useComposerDraft(th.phone_e164);
+  const compact = useCompactList();
   const open = useCallback(() => onOpen(th.phone_e164), [onOpen, th.phone_e164]);
   const name = shownName(th.display_name, teacher);
   return (
     <ChatRow
       leading={
         <AvatarRing ring={th.ring}>
-          <Avatar name={name ?? ''} id={th.phone_e164} decorative />
+          <Avatar name={name ?? ''} id={th.phone_e164} size={compact ? 'md' : undefined} decorative />
         </AvatarRing>
       }
       title={name ?? (teacher ? kindLabel(th) : ltr(formatPhone(th.phone_e164)))}
       titleLtr={!name && !teacher}
       time={<ThreadTime thread={th} now={now} />}
       preview={<ThreadPreview thread={th} draft={draft} />}
-      badge={<TurnBadge thread={th} />}
+      badge={
+        <>
+          <DeadlineChip thread={th} />
+          <TurnBadge thread={th} />
+        </>
+      }
+      compact={compact}
       hint={ringHint(th.ring)}
       onPress={open}
     />

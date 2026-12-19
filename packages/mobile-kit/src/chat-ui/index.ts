@@ -5,6 +5,13 @@ export { BUBBLE_PAD, BubbleShell, type BubbleShellProps } from './bubble/BubbleS
 export { type BubbleSide, bubbleSide } from './bubble/bubble-side';
 export { useSmallText } from './bubble/use-small-text';
 export { AttachTile } from './composer/AttachTile';
+export {
+  ChatComposer,
+  type ChatComposerProps,
+  type ComposerSend,
+  type ComposerTab,
+  type ComposerText,
+} from './composer/ChatComposer';
 export { ComposerBar, type ComposerBarProps } from './composer/ComposerBar';
 export { RoundAction, type RoundActionProps } from './composer/RoundAction';
 export { DayChip } from './days/DayChip';
@@ -29,8 +36,10 @@ export { SendIcon } from './icons/SendIcon';
 export {
   AttachIcon,
   CameraIcon,
+  CollapseIcon,
   DocumentIcon,
   EmojiIcon,
+  ExpandIcon,
   GalleryIcon,
 } from './icons/composer-icons';
 export { type ChatIconProps, hiddenIcon, IconLine } from './icons/IconLine';

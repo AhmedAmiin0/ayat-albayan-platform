@@ -1,6 +1,14 @@
 /* The few styles Tailwind utilities can't express (docs/07): data-URI chevron, leather grain,
    blind tooling, the compact nav fade. Ornament classes, keep this file small. */
 @layer components {
+  /* The composer area past its cap: it scrolls (wheel, keys, the caret) without a bar beside the
+     box, so the growing field never reads as a box inside a box (docs/77 Task 9). */
+  .ab-quiet-scroll {
+    scrollbar-width: none;
+  }
+  .ab-quiet-scroll::-webkit-scrollbar {
+    display: none;
+  }
   /* Native select chevron at the inline-end. background-position has no logical keyword:
      "left" is the inline-end in RTL. Green-grey #7a867f serves both themes: 3.7:1 light, 4.5:1 dark raised (docs/07 §17). */
   .ab-select {

@@ -83,3 +83,4 @@ export * from './payload';
 export * from './markers/wa-markup';
 export * from './calls/calls.routes';
 export * from './chat/crm';
+export * from './chat/reply-window';

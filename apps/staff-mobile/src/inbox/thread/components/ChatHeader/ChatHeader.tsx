@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 import { t, type, useTheme, AppText, BackButton, PresenceLabel } from '@ab/mobile-kit';
 import { ChatSearchBar, useChatSearch } from '@/inbox/thread/search';
+import { SelectBar, useSelecting } from '@/inbox/thread/select';
 
 interface ChatHeaderProps {
   /** The name (or the number); one line, cut with an ellipsis. */
@@ -22,6 +23,8 @@ export function ChatHeader(props: ChatHeaderProps) {
   const { title, subtitle, status, onBack, avatar, trailing, onTitlePress } = props;
   const { color } = useTheme();
   const search = useChatSearch();
+  const selecting = useSelecting();
+  if (selecting) return <SelectBar />;
   if (search?.state.open) return <ChatSearchBar search={search} />;
   return (
     <View

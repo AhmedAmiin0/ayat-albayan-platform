@@ -54,7 +54,7 @@ test.describe('teacher chat modes (docs/71 Part 2)', () => {
 
     const reply = `أهلًا وسهلًا ${tag}`;
     await teacher.getByRole('textbox', { name: ar.inbox.composer.messageLabel }).fill(reply);
-    await teacher.getByRole('button', { name: ar.inbox.composer.send, exact: true }).click();
+    await teacher.getByRole('button', { name: ar.crm.inbox.composer.send, exact: true }).click();
     await expect(log).toContainText(reply);
     expect(await teacher.content()).not.toContain(phone.slice(1));
   });

@@ -34,7 +34,7 @@ jest.mock('expo-router', () => ({
 const UUID = expect.stringMatching(/^[0-9a-f-]{36}$/);
 const minutesAgo = (n: number) => new Date(currentServerNow().getTime() - n * 60_000).toISOString();
 const openThread = detail([inbound], { thread: { ...thread, last_inbound_at: minutesAgo(5) } });
-const box = () => screen.getByLabelText(t.inbox.composer.placeholder);
+const box = () => screen.getByLabelText(t.crm.inbox.composer.placeholder);
 
 type Gate = { open: boolean; reason: 'switch_off' | 'not_configured' | null; queued: number };
 

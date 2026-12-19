@@ -35,7 +35,7 @@ describe('ReplyComposer: the button', () => {
   it('opens the picker with its own search; a click fills the box', async () => {
     show();
     await waitFor(() => expect(apiFetch).toHaveBeenCalledWith('/me/profile'));
-    fireEvent.click(screen.getByRole('button', { name: S.open }));
+    fireEvent.click(screen.getByRole('button', { name: t.crm.inbox.composer.quickReplies }));
     const search = await screen.findByRole('combobox', { name: S.search });
     fireEvent.change(search, { target: { value: 'معك' } });
     const [first] = await options();
@@ -47,7 +47,7 @@ describe('ReplyComposer: the button', () => {
 
   it('Esc in its search closes it and puts the focus back in the message box', async () => {
     show();
-    fireEvent.click(screen.getByRole('button', { name: S.open }));
+    fireEvent.click(screen.getByRole('button', { name: t.crm.inbox.composer.quickReplies }));
     const search = await screen.findByRole('combobox', { name: S.search });
     fireEvent.keyDown(search, { key: 'Escape' });
     expect(screen.queryByRole('combobox')).toBeNull();
@@ -57,7 +57,7 @@ describe('ReplyComposer: the button', () => {
   it('a failed load says so, with «أعد المحاولة»', async () => {
     routeFetch(apiFetch, [['/me/profile', PROFILE]]);
     renderWithClient(<ReplyComposer thread={thread(OPEN)} context={{}} leading={null} />);
-    fireEvent.click(screen.getByRole('button', { name: S.open }));
+    fireEvent.click(screen.getByRole('button', { name: t.crm.inbox.composer.quickReplies }));
     expect(await screen.findByText(S.loadError)).toBeTruthy();
     routeFetch(apiFetch, [
       ['/saved-replies', REPLIES],
