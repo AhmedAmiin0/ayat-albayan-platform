@@ -1,7 +1,5 @@
-import { Test } from '@nestjs/testing';
-import { bootWith } from '@/common/auth/auth.fakes';
 import type { AuthUser } from '@/common/auth/verify-token';
-import { messagingRoot } from '@/common/infra/test-root';
+import { httpApp } from '@/common/infra/test-root';
 import { PushService } from '@/common/push/push.service';
 import { PortalScopes } from '@/modules/people/portal';
 import { TeachersRepo } from '@/modules/people/teachers';
@@ -31,13 +29,6 @@ const USERS: Record<string, AuthUser> = {
   admin: ADMIN,
 };
 
-interface Call {
-  method: 'GET' | 'POST';
-  url: string;
-  who: keyof typeof USERS;
-  body?: object;
-}
-
 /**
  * The ring routes over HTTP, booted through StudentRecordingsModule as app.module does (no import
  * cycle); its repo, push, settings, teachers and family scope are fakes.
@@ -45,24 +36,14 @@ interface Call {
 export async function ringApp() {
   const repo = repoFake();
   const push = pushFake();
-  const overrides: [unknown, unknown][] = [
+  const fakes: [unknown, unknown][] = [
     [LessonRingRepo, repo],
     [LessonRingSettings, settingsFake()],
     [PushService, push],
     [TeachersRepo, teachersFake()],
     [PortalScopes, scopesFake()],
   ];
-  const builder = overrides.reduce(
-    (b, [token, value]) => b.overrideProvider(token).useValue(value),
-    Test.createTestingModule({ imports: [messagingRoot(StudentRecordingsModule)] }),
-  );
-  const app = await bootWith(builder, USERS);
-  const call = (input: Call) =>
-    app.inject({
-      method: input.method,
-      url: input.url,
-      headers: { authorization: `Bearer ${input.who}` },
-      ...(input.body ? { payload: input.body } : {}),
-    });
+  const users = USERS;
+  const { app, call } = await httpApp({ feature: StudentRecordingsModule, fakes, users });
   return { app, call, repo, push };
 }

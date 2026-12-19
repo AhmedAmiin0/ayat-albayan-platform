@@ -30,7 +30,7 @@ describe('subscribeRings', () => {
   });
 
   it('does nothing when realtime is missing or throws', () => {
-    const removeChannel = vi.fn(async () => 'ok');
+    const removeChannel = vi.fn(() => Promise.resolve('ok'));
     const broken: RingRealtime = {
       channel: () => {
         throw new Error('no realtime');

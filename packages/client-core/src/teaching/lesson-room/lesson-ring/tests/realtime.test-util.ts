@@ -21,7 +21,7 @@ export function realtimeFake(): FakeRealtime {
   });
   const channel: RingChannelLike = { on, subscribe: () => channel };
   const open = vi.fn<(topic: string) => RingChannelLike>(() => channel);
-  const removeChannel = vi.fn<(channel: RingChannelLike) => Promise<unknown>>(async () => 'ok');
+  const removeChannel = vi.fn<(channel: RingChannelLike) => Promise<unknown>>(() => Promise.resolve('ok'));
   const realtime: RingRealtime = { channel: open, removeChannel };
   return { realtime, channel, on, open, removeChannel, fire: () => fired() };
 }

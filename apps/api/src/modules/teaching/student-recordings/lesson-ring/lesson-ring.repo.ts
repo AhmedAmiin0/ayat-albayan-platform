@@ -18,12 +18,11 @@ import type {
 const RING = 'id, lesson_id, student_id, direction, seq, expires_at, answer';
 const TEACHER = 'teacher:teachers(profile_id, name:display_name_ar, meeting_mode)';
 const STUDENT = `students(${FAMILY_STUDENT_SELECT}, code)`;
-const ROOM =
-  'participants:classroom_participants(role, user_id, entered_at, left_at, ' +
-  'link:lesson_join_links(student_id, sent_for_student_id))';
-const LESSON =
-  `id, starts_at, ends_at, status, room_ended_at, meeting_link, teacher_id, ${TEACHER}, ` +
-  `lesson_students(student:${STUDENT}), ${ROOM}`;
+const LINK = 'link:lesson_join_links(student_id, sent_for_student_id)';
+const ROOM = `participants:classroom_participants(role, user_id, entered_at, left_at, ${LINK})`;
+const TIMES = 'id, starts_at, ends_at, status, room_ended_at, meeting_link, teacher_id';
+// One template literal, so the query builder types the row (a `+` join reads as plain string).
+const LESSON = `${TIMES}, ${TEACHER}, lesson_students(student:${STUDENT}), ${ROOM}`;
 const FOUND = `${RING}, lesson:lessons(starts_at, ends_at, ${TEACHER}), student:${STUDENT}`;
 
 /** Two rings per student and direction: a lesson's rings stay few. */

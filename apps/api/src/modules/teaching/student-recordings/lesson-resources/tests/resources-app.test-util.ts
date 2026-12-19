@@ -1,7 +1,5 @@
-import { Test } from '@nestjs/testing';
-import { bootWith } from '@/common/auth/auth.fakes';
 import type { AuthUser } from '@/common/auth/verify-token';
-import { messagingRoot } from '@/common/infra/test-root';
+import { httpApp } from '@/common/infra/test-root';
 import { StorageService } from '@/common/storage/storage.service';
 import { PortalScopes } from '@/modules/people/portal';
 import { TeachersRepo } from '@/modules/people/teachers';
@@ -25,36 +23,18 @@ const USERS: Record<string, AuthUser> = {
   otherGuardian: OTHER_GUARDIAN,
   admin: { id: 'admin-1', email: null, role: 'admin' },
 };
-type Who = keyof typeof USERS;
-
-interface Call {
-  method: 'GET' | 'POST' | 'DELETE';
-  url: string;
-  who: Who;
-  body?: object;
-}
 
 /** The lesson resources module over HTTP; the repo, store, teachers and scope are fakes. */
 export async function resourcesApp() {
   const repo = repoFake();
   const storage = storageFake();
-  const overrides: [unknown, unknown][] = [
+  const fakes: [unknown, unknown][] = [
     [LessonResourcesRepo, repo],
     [StorageService, storage],
     [TeachersRepo, teachersFake()],
     [PortalScopes, scopesFake()],
   ];
-  const builder = overrides.reduce(
-    (b, [token, value]) => b.overrideProvider(token).useValue(value),
-    Test.createTestingModule({ imports: [messagingRoot(LessonResourcesModule)] }),
-  );
-  const app = await bootWith(builder, USERS);
-  const call = (input: Call) =>
-    app.inject({
-      method: input.method,
-      url: input.url,
-      headers: { authorization: `Bearer ${input.who}` },
-      ...(input.body ? { payload: input.body } : {}),
-    });
+  const feature = LessonResourcesModule;
+  const { app, call } = await httpApp({ feature, fakes, users: USERS });
   return { app, call, repo, storage };
 }
