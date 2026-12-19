@@ -36,6 +36,8 @@ export interface TileView {
 
 export interface RoomSnapshot {
   status: RoomStatus;
+  /** The server answered the join (livekit SignalConnected); media may still be connecting. */
+  signalled: boolean;
   tiles: TileView[];
   canPlayAudio: boolean;
   micOn: boolean;
@@ -123,6 +125,7 @@ export interface DataPacketIn {
 
 export const EMPTY_SNAPSHOT: RoomSnapshot = {
   status: 'connecting',
+  signalled: false,
   tiles: [],
   canPlayAudio: true,
   micOn: false,

@@ -1,47 +1,12 @@
-import type { RoomEventReport, RoomJoinResult } from '@ab/schedule';
-import { act, renderHook, waitFor } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, waitFor } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
-import { fakeClient, type FakeClient } from '@ab/web-kit/classroom/room/livekit/fake-client';
-import { installRoomEvents } from '@ab/web-kit/classroom/room/livekit/room-events';
-import { useRoom } from '@ab/web-kit/classroom/room/livekit/use-room';
+import { fakeClient } from '@ab/web-kit/classroom/room/livekit/fake-client';
 import { CONNECT_TIMEOUT_MS } from '@ab/web-kit/classroom/room/livekit/use-room/join-watchdog';
+import { flush, rejecting, stalled, start, tick, traceLines } from './join-clients.fixture';
 
 // livekit-client never retries a first join, and a first join can stall with no signalling.
-const JOIN: RoomJoinResult = { url: 'wss://lk.test', token: 'tok', room: 'lesson-1', role: 'teacher' };
-
-const rejecting = (): FakeClient => {
-  const c = fakeClient({ status: 'connecting' });
-  c.connect.mockRejectedValue(new Error('boom'));
-  return c;
-};
-const stalled = (): FakeClient => {
-  const c = fakeClient({ status: 'connecting' });
-  c.connect.mockImplementation(() => new Promise(() => undefined));
-  return c;
-};
-
-function start(...clients: FakeClient[]) {
-  const make = vi.fn<() => FakeClient>();
-  clients.forEach((c) => make.mockReturnValueOnce(c));
-  const { result } = renderHook(() => useRoom(JOIN, make));
-  return { make, result };
-}
-
-let sent: RoomEventReport[] = [];
-const events = () => sent.map((r) => `${r.event}:${r.reason ?? ''}`);
-// Trace lines leave on a microtask, which fake timers do not run.
-const flush = () => act(() => Promise.resolve());
-const tick = (ms: number) => act(() => void vi.advanceTimersByTime(ms));
-
-beforeEach(() => {
-  sent = [];
-  installRoomEvents((r) => Promise.resolve(sent.push(r)));
-});
-afterEach(() => {
-  installRoomEvents(() => Promise.resolve());
-  vi.useRealTimers();
-});
+const events = traceLines();
 
 describe('useRoom: a failed first join', () => {
   it('is retried once at once on a new client with the same token, and connects', async () => {

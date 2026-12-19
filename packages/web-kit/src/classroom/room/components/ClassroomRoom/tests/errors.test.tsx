@@ -4,6 +4,12 @@ import { describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { ClassroomRoom } from '@ab/web-kit/classroom/room/components/ClassroomRoom/ClassroomRoom';
 import { fakeClient, tile, type FakeClient } from '@ab/web-kit/classroom/room/livekit/fake-client';
+import {
+  endedThenRefused,
+  leavable,
+  likeLivekit,
+  stalled,
+} from '@ab/web-kit/classroom/room/livekit/use-room/tests/join-clients.fixture';
 
 const JOIN: RoomJoinResult = { url: 'wss://lk.test', token: 'tok', room: 'lesson-1', role: 'teacher' };
 const named = (name: string) => Object.assign(new Error(name), { name });
@@ -50,5 +56,23 @@ describe('ClassroomRoom errors', () => {
     expect(screen.getByRole('button', { name: t.classroom.leave })).toBeTruthy();
     expect(screen.queryByText(t.classroom.error.connect_failed)).toBeNull();
     expect(onRejoin).not.toHaveBeenCalled();
+  });
+
+  it('keeps the room connecting, not the ended screen, while that retry joins', async () => {
+    const make = vi.fn<() => FakeClient>();
+    make.mockReturnValueOnce(endedThenRefused()).mockReturnValueOnce(likeLivekit(stalled()));
+    render(<ClassroomRoom join={JOIN} make={make} onRejoin={vi.fn()} />);
+    await waitFor(() => expect(make).toHaveBeenCalledTimes(2));
+    expect(screen.queryByText(t.classroom.ended)).toBeNull();
+    expect(screen.getByRole('button', { name: t.classroom.leave })).toBeTruthy();
+  });
+
+  it('a leave while it still connects shows the left screen and joins nothing more', async () => {
+    const make = vi.fn<() => FakeClient>().mockReturnValueOnce(leavable());
+    render(<ClassroomRoom join={JOIN} make={make} onRejoin={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: t.classroom.leave }));
+    expect(await screen.findByText(t.classroom.ended)).toBeTruthy();
+    expect(screen.queryByText(t.classroom.error.connect_failed)).toBeNull();
+    expect(make).toHaveBeenCalledOnce();
   });
 });

@@ -1,6 +1,7 @@
 import type { RoomEventName } from '@ab/schedule';
 import { z } from 'zod';
 import { connectFailureText } from '@ab/web-kit/classroom/room/livekit/connect-failure';
+import type { MediaFailure, RoomSnapshot } from '@ab/web-kit/classroom/room/components/room-types';
 import type { ConnectWatch, JoinFault } from './use-room.types';
 
 /** livekit-client's own socket timeout is 15 s too, but it is armed after steps that can stall. */
@@ -10,9 +11,16 @@ export const CONNECT_TIMEOUT_MS = 15_000;
 export const AUTO_RETRIES = 1;
 
 /**
- * livekit-client never retries a first join, so a room still connecting after the deadline has
- * failed. Timed on the status, not on connect(): that also waits for the mic and camera prompts.
- * Returns the stop: after it, nothing is reported.
+ * Still waiting for the server's answer. Once it answered, livekit times the media itself
+ * (peerConnectionTimeout, 15 s) and rejects connect(), so a slow link is not cut twice.
+ */
+export const unanswered = ({ status, signalled }: RoomSnapshot): boolean =>
+  status === 'connecting' && !signalled;
+
+/**
+ * livekit-client never retries a first join, so a join the server has not answered by the
+ * deadline has failed. Timed on the snapshot, not on connect(): that also waits for the mic and
+ * camera prompts. Returns the stop: after it, nothing is reported.
  */
 export function watchConnect(watch: ConnectWatch): () => void {
   let over = false;
@@ -22,9 +30,11 @@ export function watchConnect(watch: ConnectWatch): () => void {
     watch.onFault(f);
   };
   const timer = setTimeout(() => {
-    if (watch.status() === 'connecting') fault({ kind: 'timeout' });
+    if (watch.stalled()) fault({ kind: 'timeout' });
   }, CONNECT_TIMEOUT_MS);
-  watch.connect().then(watch.onJoined, (error: unknown) => fault({ kind: 'error', error }));
+  // A join that ends after the stop or a fault is not this attempt's any more.
+  const joined = (fails: MediaFailure[]) => over || watch.onJoined(fails);
+  watch.connect().then(joined, (error: unknown) => fault({ kind: 'error', error }));
   return () => {
     over = true;
     clearTimeout(timer);

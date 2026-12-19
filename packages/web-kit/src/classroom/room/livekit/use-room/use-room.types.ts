@@ -10,7 +10,6 @@ import type {
   RoomPresence,
   RoomSender,
   RoomSnapshot,
-  RoomStatus,
 } from '@ab/web-kit/classroom/room/components/room-types';
 
 export interface RoomController {
@@ -19,6 +18,8 @@ export interface RoomController {
   notes: string[];
   /** The join itself failed, after its automatic retry. */
   failure: string | null;
+  /** The browser refused the last try to play the room's sound. */
+  audioFailed: boolean;
   toggleMic: () => void;
   toggleCamera: () => void;
   toggleShare: () => void;
@@ -42,7 +43,8 @@ export type JoinFault = { kind: 'timeout' } | { kind: 'error'; error: unknown };
 
 export interface ConnectWatch {
   connect: () => Promise<MediaFailure[]>;
-  status: () => RoomStatus;
+  /** Asked at the deadline: is the join still waiting for the server? */
+  stalled: () => boolean;
   /** Connected; the mic and camera that could not start. */
   onJoined: (fails: MediaFailure[]) => void;
   /** At most once per attempt. */
@@ -64,6 +66,27 @@ export interface RoomConnection {
   notes: string[];
   setNotes: Dispatch<SetStateAction<string[]>>;
   failure: string | null;
+  /** Ends this attempt's watch first: a join cancelled by leaving is not a failure to retry. */
+  leave: () => void;
+}
+
+export interface JoinRunInput {
+  join: RoomJoinResult;
+  client: RefObject<RoomClient | null>;
+}
+
+/** Which attempt is on, and the failed screen's words once the retries are spent. */
+export interface JoinRun {
+  attempt: number;
+  failure: string | null;
+  /** The watchdog's report of this attempt: retry it, or show the failed screen. */
+  fail: (fault: JoinFault) => void;
+}
+
+/** A client's snapshot with the attempt it belongs to. */
+export interface SeenSnapshot {
+  attempt: number;
+  snap: RoomSnapshot;
 }
 
 export interface AudioUnlock {
@@ -71,7 +94,13 @@ export interface AudioUnlock {
   blocked: boolean;
   client: RefObject<RoomClient | null>;
   join: Pick<RoomJoinResult, 'room' | 'token' | 'role'>;
-  setNotes: Dispatch<SetStateAction<string[]>>;
+}
+
+export interface AudioPlay {
+  /** The browser refused the last try. */
+  failed: boolean;
+  /** Asks the room to play its sound now (inside a tap). */
+  play: () => void;
 }
 
 /** What brought the page back: the tab shows again, or the network returned. */

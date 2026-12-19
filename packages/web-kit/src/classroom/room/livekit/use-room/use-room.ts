@@ -1,7 +1,15 @@
 import { chatOpen, dropsChat, type RoomJoinResult } from '@ab/schedule';
 import { useCallback, useRef } from 'react';
-import { roomNoteText } from '@ab/web-kit/classroom/room/livekit/errors';
-import type { MediaChoice, DataPacketIn, DataSendOptions, ModeratedEvent, RoomClient, RoomPresence } from '@ab/web-kit/classroom/room/components/room-types';
+import { mediaErrorText } from '@ab/web-kit/classroom/room/livekit/errors';
+import type {
+  DataPacketIn,
+  DataSendOptions,
+  MediaChoice,
+  MediaDevice,
+  ModeratedEvent,
+  RoomClient,
+  RoomPresence,
+} from '@ab/web-kit/classroom/room/components/room-types';
 import { useAudioUnlock } from './use-audio-unlock';
 import { useRoomConnection } from './use-room-connection';
 import type { RoomController } from './use-room.types';
@@ -32,15 +40,16 @@ export function useRoom(
       offPresence();
     };
   };
-  const { client, snap, notes, setNotes, failure } = useRoomConnection({ join, make, media, wire });
-  useAudioUnlock({ blocked: !snap.canPlayAudio, client, join, setNotes });
+  const connection = useRoomConnection({ join, make, media, wire });
+  const { client, snap, notes, setNotes, failure } = connection;
+  const audio = useAudioUnlock({ blocked: !snap.canPlayAudio, client, join });
 
   const run = useCallback(
-    (job: (c: RoomClient) => Promise<void>, source: 'mic' | 'cam' | 'share' | 'audio') => {
+    (job: (c: RoomClient) => Promise<void>, source: MediaDevice | 'share') => {
       const c = client.current;
       if (!c) return;
       setNotes([]);
-      job(c).catch((error: unknown) => setNotes([roomNoteText(source, error)]));
+      job(c).catch((error: unknown) => setNotes([mediaErrorText(source, error)]));
     },
     [client, setNotes],
   );
@@ -85,10 +94,11 @@ export function useRoom(
     attach,
     notes,
     failure,
+    audioFailed: audio.failed,
     toggleMic: () => run((c) => c.setMic(!c.snapshot().micOn), 'mic'),
     toggleCamera: () => run((c) => c.setCamera(!c.snapshot().camOn), 'cam'),
     toggleShare: () => run((c) => c.setShare(!c.snapshot().shareOn), 'share'),
-    enableAudio: () => run((c) => c.startAudio(), 'audio'),
-    leave: () => client.current?.disconnect(),
+    enableAudio: audio.play,
+    leave: connection.leave,
   };
 }
