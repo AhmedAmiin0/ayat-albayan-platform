@@ -4,6 +4,7 @@ import type { RoomPlatform, RoomSnapshot } from '../../model/room-types';
 import type { RoomBooks } from '../../books';
 import type { PhoneBoard } from '../../board';
 import type { RoomMushaf } from '../../mushaf';
+import type { RoomScreenShare } from '../../screen-share';
 import type { RoomVideo } from '../../video';
 import type { RoomControlsActions } from '../RoomControls';
 
@@ -28,4 +29,6 @@ export interface RoomLiveProps {
   /** The watch-together video takes the stage over the cameras while it plays. */
   video?: RoomVideo | undefined;
   board: PhoneBoard;
+  /** One's phone screen, and the teacher's answers to screen requests (docs/78 Part 3). */
+  screen: RoomScreenShare;
 }

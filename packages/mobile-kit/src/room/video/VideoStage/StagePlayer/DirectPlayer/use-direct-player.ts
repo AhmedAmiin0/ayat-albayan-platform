@@ -1,4 +1,4 @@
-import { useExpoPlayer } from '../../use-expo-player';
+import { useExpoPlayer } from '../../../use-expo-player';
 import type { DirectPlayerProps } from './DirectPlayer.types';
 
 export function useDirectPlayer(props: DirectPlayerProps) {

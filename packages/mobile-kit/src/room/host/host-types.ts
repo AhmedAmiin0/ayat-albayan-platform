@@ -11,6 +11,8 @@ export interface RoomHost {
   remove: (identity: string) => Promise<void>;
   /** DeleteRoom: every later join answers 410 lesson_ended. */
   end: () => Promise<unknown>;
+  /** Allow or stop a family member's screen share (the LiveKit grant, nothing stored). */
+  share?: ((input: { identity: string; allow: boolean }) => Promise<void>) | undefined;
 }
 
 /**

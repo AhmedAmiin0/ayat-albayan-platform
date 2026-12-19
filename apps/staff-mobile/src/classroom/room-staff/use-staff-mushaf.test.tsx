@@ -77,3 +77,10 @@ test('the books switch alone lets the lesson teacher save book marks with their 
   expect(result.current.books.onSaveMarks).toBeDefined();
   expect(result.current.options.enabled).toBe(false);
 });
+
+test('the phone screen share follows its own admin switch (off by default)', async () => {
+  const off = await setup(LESSON);
+  expect(off.result.current.share).toEqual({ enabled: false });
+  const on = await setup(LESSON, { classroom_phone_share_enabled: true });
+  expect(on.result.current.share).toEqual({ enabled: true });
+});
