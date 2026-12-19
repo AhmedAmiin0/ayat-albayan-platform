@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ApiError } from '@ab/web-kit/lib/http/api';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
-import { classroomErrorKey, classroomErrorText, mediaErrorText, opensAtOf, roomNoteText } from './errors';
+import { classroomErrorKey, classroomErrorText, mediaErrorText, opensAtOf } from './errors';
 
 const named = (name: string) => Object.assign(new Error(name), { name });
 
@@ -33,12 +33,6 @@ describe('classroom error mapping', () => {
     expect(mediaErrorText('cam', named('NotFoundError'))).toBe(t.classroom.error.device_missing);
     expect(mediaErrorText('share', named('NotAllowedError'))).toBe(t.classroom.error.share_failed);
     expect(mediaErrorText('mic', 'weird')).toBe(t.classroom.error.device_missing);
-  });
-
-  it('a refused sound reads as the sound, the devices and the share keep their own words', () => {
-    expect(roomNoteText('audio', named('NotAllowedError'))).toBe(t.classroom.error.audio_failed);
-    expect(roomNoteText('share', named('NotAllowedError'))).toBe(t.classroom.error.share_failed);
-    expect(roomNoteText('mic', named('NotAllowedError'))).toBe(t.classroom.error.mic_denied);
   });
 
   it('reads opens_at off a 403 body', () => {

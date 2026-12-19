@@ -4,8 +4,9 @@ import { AudioStrip } from './AudioStrip';
 const noop = () => undefined;
 
 /**
- * At 360 px in RTL and LTR, light and dark: the strip while the sound is held back, and nothing
- * once it plays. The 44 px button is its only target; under reduced motion it does not drop in.
+ * At 360 px in RTL and LTR, light and dark: the strip while the sound is held back, after a
+ * refused try, and only its empty status line once it plays. The button keeps a 44 px target on
+ * every width; under reduced motion the strip does not drop in.
  */
 export function AudioStripShowcase() {
   return (
@@ -18,8 +19,9 @@ export function AudioStripShowcase() {
           data-theme={f.theme}
           className="grid max-w-90 gap-2 bg-page p-3"
         >
-          <AudioStrip blocked onPlay={noop} />
-          <AudioStrip blocked={false} onPlay={noop} />
+          <AudioStrip blocked failed={false} onPlay={noop} />
+          <AudioStrip blocked failed onPlay={noop} />
+          <AudioStrip blocked={false} failed={false} onPlay={noop} />
         </section>
       ))}
     </div>

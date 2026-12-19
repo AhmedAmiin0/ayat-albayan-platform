@@ -17,6 +17,7 @@ function setup(toast: MuteToast | null = null) {
     snap: EMPTY_SNAPSHOT,
     notes: [],
     failure: null,
+    audioFailed: false,
     toggleMic: vi.fn(),
     toggleCamera: vi.fn(),
     toggleShare: vi.fn(),
