@@ -33,7 +33,9 @@ set local lock_timeout = '5s';
 create table if not exists public.lesson_rings (
   id uuid primary key default gen_random_uuid(),
   lesson_id uuid not null references public.lessons (id) on delete cascade,
-  student_id uuid not null references public.students (id) on delete cascade,
+  -- No cascade of its own: a ring goes with its lesson_students row (the key below), so
+  -- clear:demo never sees a second path that deletes app rows.
+  student_id uuid not null references public.students (id),
   direction text not null check (direction in ('to_student', 'to_teacher')),
   caller_profile_id uuid not null references public.profiles (id) on delete cascade,
   academy_day date not null,

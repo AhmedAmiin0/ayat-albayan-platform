@@ -73,6 +73,7 @@ test('keeps the main activity and the blocked permissions (no foreground service
     'android.permission.SYSTEM_ALERT_WINDOW',
     'android.permission.FOREGROUND_SERVICE',
   ]);
+  expect(appOf(out).service).toBeUndefined();
 });
 
 test('is idempotent and does not mutate its input', () => {
