@@ -11396,6 +11396,10 @@
       "theStudent": "the student",
       "theTeacher": "the teacher"
     },
-    "channel": "Lesson calls"
+    "channel": "Lesson calls",
+    "type": {
+      "trial": "Trial",
+      "regular": "Regular"
+    }
   }
 }

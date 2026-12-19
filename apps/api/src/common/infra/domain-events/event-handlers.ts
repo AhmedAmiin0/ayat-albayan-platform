@@ -32,6 +32,7 @@ export const handlersOf = (listeners: readonly EventListener[]): EventHandlers =
   'lesson.page_marks.saved': fanOut('lesson.page_marks.saved', listeners),
   'lesson_book.updated': fanOut('lesson_book.updated', listeners),
   'meeting_invite.created': fanOut('meeting_invite.created', listeners),
+  'lesson_ring.updated': fanOut('lesson_ring.updated', listeners),
 });
 
 export function eventHandlerMap(

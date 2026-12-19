@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { ParticipantEvent } from '@/modules/teaching/classroom/livekit/livekit-webhook.room';
 import type { LessonLivePush } from '@/modules/teaching/classroom/live/lesson-live.push';
 import type { RoomPresenceRepo } from '@/modules/teaching/classroom/live/room-presence.repo';
+import { RoomHooks } from '@/modules/teaching/classroom/live/room-hooks';
 import { RoomPresenceService } from '@/modules/teaching/classroom/live/room-presence.service';
 
 const LESSON = '00000000-0000-4000-8000-0000000000d1';
@@ -15,7 +16,8 @@ const setup = (role: string | null = 'teacher') => {
   };
   const live = { teacherEntered: vi.fn().mockResolvedValue(undefined) };
   const asRepo = repo as unknown as RoomPresenceRepo;
-  const service = new RoomPresenceService(asRepo, live as unknown as LessonLivePush);
+  const asLive = live as unknown as LessonLivePush;
+  const service = new RoomPresenceService(asRepo, asLive, new RoomHooks());
   return { repo, live, service };
 };
 const event = (over: Partial<ParticipantEvent> = {}): ParticipantEvent => ({

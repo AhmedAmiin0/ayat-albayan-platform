@@ -102,6 +102,16 @@ describe('/me/push-tokens HTTP (R-MOB-01)', () => {
     expect((await call({ method: 'PUT', url: '/me/push-tokens', ...empty })).statusCode).toBe(400);
   });
 
+  it('PUT stores the call screen flags the phone reports (docs/79 §3)', async () => {
+    results['rpc:claim_push_device'] = [{ data: 'bound' }];
+    results.profiles = [{ data: { push_tokens: [TOKEN] } }];
+    fake.calls.length = 0;
+    const body = { token: TOKEN, callScreen: true, fullScreenOk: true };
+    expect((await call({ method: 'PUT', url: '/me/push-tokens', body })).statusCode).toBe(200);
+    const flags = fake.calls.find((c) => c.table === 'push_device_sessions' && c.method === 'update');
+    expect(flags?.args).toEqual([{ ring_channel: false, call_screen: true, full_screen_ok: true }]);
+  });
+
   it('PUT from a token without a session_id claim is 401 (never bound to nobody)', async () => {
     const res = await call({ method: 'PUT', url: '/me/push-tokens', token: 'teacher', body: { token: TOKEN } });
     expect(res.statusCode).toBe(401);

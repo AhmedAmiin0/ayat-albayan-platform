@@ -3,6 +3,8 @@ import { loadEnv, webPushEnv } from '@/config/env/env';
 import { expoTransport } from './expo/expo-transport';
 import { NotificationsController, WebPushController } from './notifications.controller';
 import { NotificationsRepo } from './notifications.repo';
+import { CallSignal } from './dispatch/call-signal';
+import { CallSignalRepo } from './dispatch/call-signal.repo';
 import { PushAudience } from './dispatch/push.audience';
 import { PushChannels } from './dispatch/push.channels';
 import { PUSH_TRANSPORT, PushService, type PushTransport } from './push.service';
@@ -10,7 +12,8 @@ import { fetchTransport, WEB_PUSH_KEYS, WEB_PUSH_TRANSPORT, WebPushSender, type 
 
 /**
  * Global: the webhook, the sender, the booking and the jobs all inject PushService (docs/12 §6).
- * Also the bell's own routes (/me/notifications, /me/web-push; R-NOT-01, R-NOT-02).
+ * Also the bell's own routes (/me/notifications, /me/web-push; R-NOT-01, R-NOT-02), and the lesson
+ * call's cancel (CallSignal, docs/79).
  */
 @Global()
 @Module({
@@ -19,6 +22,8 @@ import { fetchTransport, WEB_PUSH_KEYS, WEB_PUSH_TRANSPORT, WebPushSender, type 
     PushService,
     PushAudience,
     PushChannels,
+    CallSignal,
+    CallSignalRepo,
     NotificationsRepo,
     WebPushSender,
     { provide: WEB_PUSH_TRANSPORT, useValue: fetchTransport },
@@ -38,6 +43,6 @@ import { fetchTransport, WEB_PUSH_KEYS, WEB_PUSH_TRANSPORT, WebPushSender, type 
       },
     },
   ],
-  exports: [PushService],
+  exports: [PushService, CallSignal],
 })
 export class PushModule {}
