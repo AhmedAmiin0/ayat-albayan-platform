@@ -7,7 +7,7 @@ test('a key stays while watched; the last release drops it once; a double releas
   const b = w.add('x');
   a();
   a();
-  expect([w.has('x'), w.keys()]).toEqual([true, ['x']]);
+  expect([w.has('x'), w.watched()]).toEqual([true, ['x']]);
   b();
   b();
   expect([w.has('x'), dropped.mock.calls]).toEqual([false, [['x']]]);

@@ -5,10 +5,12 @@ import { RetryButton } from '../../../ui/startup';
 import type { CrashScreenProps } from './CrashScreen.types';
 import { restartAfterCrash } from '../restart-after-crash';
 import { S, TITLE, BODY, font } from './crash-screen.helpers';
+import { useCrashScreen } from './use-crash-screen';
 
 /** May render outside the root's providers, so it reads nothing from them. */
-export function CrashScreen({ retry }: CrashScreenProps) {
+export function CrashScreen({ error, retry }: CrashScreenProps) {
   const { color } = useTheme();
+  useCrashScreen(error);
   return (
     <View
       testID="crash-screen"

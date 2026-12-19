@@ -107,7 +107,7 @@ export function fakePushDb(profiles: FakeProfile[], opts: FakePushOptions = {}) 
       return noRows;
     },
   }));
-  return { db: { from, rpc } as unknown as Db, writes, rpc };
+  return { db: { from, rpc } as unknown as Db, writes, rpc, from };
 }
 
 export const okTickets = (n: number): ExpoTicket[] =>

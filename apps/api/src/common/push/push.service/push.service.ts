@@ -21,6 +21,8 @@ export interface PushEvent {
   title?: string;
   /** The bell row only: no browser or app push (the Google sync's alerts, docs/24). */
   bellOnly?: boolean;
+  /** The bell row and the app push, no browser push (an app update notice: phones only). */
+  appOnly?: boolean;
   /** Added to the app push's data only, never to the bell row (a lesson call's token). */
   deviceData?: Record<string, string>;
 }
@@ -122,8 +124,9 @@ export class PushService {
         tag: `${target.kind}:${target.subject}`,
       };
       const toDevice = { ...data, ...target.deviceData };
+      const appOnly = target.appOnly === true;
       if (!target.bellOnly)
-        void this.channels.send({ profile, row, text: device, data: toDevice, web });
+        void this.channels.send({ profile, row, text: device, data: toDevice, web, appOnly });
     } catch (e) {
       this.warn(`${target.kind}:${target.subject} → ${profile.id}`, e);
     }

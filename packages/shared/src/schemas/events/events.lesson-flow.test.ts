@@ -49,6 +49,7 @@ describe('lesson flow events (docs/72 Part 7)', () => {
       'conversation.assigned',
       'conversation.status_changed',
       'conversation.note_added',
+      'app.min_build_raised',
     ]);
   });
 });

@@ -7607,7 +7607,9 @@ export type Database = {
         | 'lesson_attend_ring'
         | 'lesson_call'
         | 'lesson_call_missed'
-        | 'inbox_mention';
+        | 'inbox_mention'
+        | 'app_update_required'
+        | 'family_app_update';
       report_status: 'draft' | 'submitted';
       schedule_rule_status: 'active' | 'paused' | 'ended';
       student_status:
@@ -7821,6 +7823,8 @@ export const Constants = {
         'lesson_call',
         'lesson_call_missed',
         'inbox_mention',
+        'app_update_required',
+        'family_app_update',
       ],
       report_status: ['draft', 'submitted'],
       schedule_rule_status: ['active', 'paused', 'ended'],

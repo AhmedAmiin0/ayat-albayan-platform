@@ -1,5 +1,5 @@
 import { audience } from './audience';
-import type { AppSide as Audience } from '@ab/catalog';
+import { APP_SIDE_ROLES, type AppSide as Audience } from '@ab/catalog';
 
 /** Each staff role gets its own tree (R-AUTH-01, docs/16 Mobile). */
 const STAFF_ROLES = ['admin', 'teacher', 'sales', 'assistant'] as const;
@@ -11,7 +11,6 @@ export type StaffRole = (typeof STAFF_ROLES)[number];
 export type FamilyRole = (typeof FAMILY_ROLES)[number];
 export type AppRole = StaffRole | FamilyRole;
 
-const ROLES_OF: Record<Audience, readonly AppRole[]> = { staff: STAFF_ROLES, family: FAMILY_ROLES };
 /** The roles that have an account but belong to the other app («wrongApp»). */
 const OTHERS_OF: Record<Audience, readonly AppRole[]> = {
   staff: FAMILY_ROLES,
@@ -20,7 +19,7 @@ const OTHERS_OF: Record<Audience, readonly AppRole[]> = {
 
 /** The role when it has a tree in THIS app, else null. */
 export function appRole(role: unknown): AppRole | null {
-  return ROLES_OF[audience()].find((r) => r === role) ?? null;
+  return APP_SIDE_ROLES[audience()].find((r) => r === role) ?? null;
 }
 
 /** A real role of the other app gets its own message instead of "not activated". */

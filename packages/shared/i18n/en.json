@@ -4854,6 +4854,14 @@
     "lesson_call_missed": {
       "title": "You missed a lesson call",
       "body": "{caller} rang you and got no answer. Open the app to join the lesson."
+    },
+    "app_update_required": {
+      "title": "Update the app",
+      "body": "If you have not updated the app yet, open it to update it from Google Play."
+    },
+    "family_app_update": {
+      "title": "Update the app",
+      "body": "If you have not updated the app yet, open it to update it from Google Play."
     }
   },
   "bell": {
@@ -5104,7 +5112,9 @@
       "lesson_attend_ask": "Attendance question before a lesson",
       "lesson_attend_ring": "Attendance ring before a lesson",
       "lesson_call": "Lesson call",
-      "lesson_call_missed": "Missed lesson call"
+      "lesson_call_missed": "Missed lesson call",
+      "app_update_required": "Team app update required",
+      "family_app_update": "Family app update required"
     },
     "paymentKind": {
       "payment": "Payment",
@@ -5211,8 +5221,8 @@
       "teacherEarningsEnabled": "When on, teachers see the «My earnings» page. When off, it is hidden on the website and in the mobile app and teachers cannot open it; earnings and their calculation do not change.",
       "teacherStatementsEnabled": "When on, teachers see «Monthly statements» and its link in «My earnings». When off, the page and the link are hidden and teachers cannot open them; the statements stay as they are.",
       "teacherFeedbackEnabled": "When on, teachers see the ratings and feedback of their students. When off, the page is hidden on the website and in the mobile app and teachers cannot open it; the feedback stays saved.",
-      "appMinBuildStaff": "Every phone running the team app with a lower build number than this sees an «Update the app» screen with a Google Play button and cannot use the app until it updates. The build number is the first number in Google Play Console, e.g. 12 in «12 (1.0.0)». Raise it only after the new version is available on Google Play. 0 turns forced updates off; a running lesson is never covered. Versions older than the one that added this setting are not covered.",
-      "appMinBuildFamily": "Every phone running the family app with a lower build number than this sees an «Update the app» screen with a Google Play button and cannot use the app until it updates. The build number is the first number in Google Play Console, e.g. 12 in «12 (1.0.0)». Raise it only after the new version is available on Google Play. 0 turns forced updates off; a running lesson is never covered. Versions older than the one that added this setting are not covered.",
+      "appMinBuildStaff": "Every phone running the team app with a lower build number than this sees an «Update the app» screen with a Google Play button and cannot use the app until it updates. The build number is the first number in Google Play Console, e.g. 12 in «12 (1.0.0)». Raise it only after the new version is available on Google Play. Raising it also sends an update notice at once to every phone of the team app; it cannot be taken back. 0 turns forced updates off; a running lesson is never covered. Versions older than the one that added this setting are not covered.",
+      "appMinBuildFamily": "Every phone running the family app with a lower build number than this sees an «Update the app» screen with a Google Play button and cannot use the app until it updates. The build number is the first number in Google Play Console, e.g. 12 in «12 (1.0.0)». Raise it only after the new version is available on Google Play. Raising it also sends an update notice at once to every phone of the family app; it cannot be taken back. 0 turns forced updates off; a running lesson is never covered. Versions older than the one that added this setting are not covered.",
       "maintenanceMode": "When on, an \"under maintenance\" screen shows to everyone on both websites and both apps except administrators, who can still sign in to check things and turn it off. WhatsApp messages and payment notices keep arriving, reminders and other automatic jobs keep running, and a lesson in progress is not stopped. When turned off, the platform reopens for everyone within about a minute.",
       "teacherStudentChatMode": "«In the app»: teachers message families in «Family messages». «WhatsApp»: teachers message their students' families on WhatsApp from the academy number without seeing their numbers.",
       "teacherChatNumberId": "The number teacher WhatsApp messages leave from. If no number is chosen, messages leave from the usual chat number.",
@@ -8284,6 +8294,14 @@
       "lesson_call_missed": {
         "name": "Unanswered lesson call",
         "trigger": "When a lesson call ends with no answer, to whoever was rung"
+      },
+      "app_update_required": {
+        "name": "Team app update required",
+        "trigger": "When «Lowest Android build of the team app» is raised in settings, to every team member in the team app, teachers included"
+      },
+      "family_app_update": {
+        "name": "Family app update required",
+        "trigger": "When «Lowest Android build of the family app» is raised in settings, to the guardian and the student in the family app"
       }
     }
   },

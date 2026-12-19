@@ -19,7 +19,7 @@ export function sheetBooks(
 ): { books: LessonRoomBook[]; search: boolean } {
   const search = books.length > BOOKS_SEARCH_PAST;
   const wanted = search ? query.trim().toLocaleLowerCase() : '';
-  return { books: books.filter(matches(wanted)).toSorted(byNewest), search };
+  return { books: books.filter(matches(wanted)).sort(byNewest), search };
 }
 
 /** The open book's title as the teacher's list names it; null when it is not there. */

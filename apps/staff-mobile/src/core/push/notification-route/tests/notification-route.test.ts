@@ -15,6 +15,7 @@ test.each([
   [{ kind: 'meeting_invite', meetingId: 'm1' }, '/more/live/meetings'],
   [{ kind: 'google_sync_alert' }, '/more/ops/settings'],
   [{ kind: 'commission_earned' }, '/'],
+  [{ kind: 'app_update_required' }, '/'],
 ])('%j opens %s', (data, href) => {
   expect(routeFor(data)).toBe(href);
 });

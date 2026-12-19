@@ -8,6 +8,8 @@ import {
 } from '@/common/auth/permissions';
 import { NotificationPolicy } from '@/modules/messaging/notification-rules/policy/policy';
 import { DB, type Db } from '@/common/db/db.module';
+import { readChunked } from '@/common/db/read-all';
+import { orFallback } from '@/common/infra/errors';
 import { pushRoute, type PushRoute } from '@/common/push/dispatch/push.rules';
 import { readersOf, studentLogins } from '@/common/push/dispatch/push.readers';
 import { liveTokens } from '@/common/push/dispatch/push.sessions';
@@ -58,12 +60,13 @@ export class PushAudience {
   }
 
   async recipients(kind: AnyPushKind, ids: readonly string[]): Promise<Recipient[]> {
-    const { data, error } = await this.db
-      .from('profiles')
-      .select('id, role, push_tokens')
-      .in('id', [...ids])
-      .is('disabled_at', null);
-    if (error) throw new Error(error.message);
+    const data = await readChunked(ids, (chunk) =>
+      this.db
+        .from('profiles')
+        .select('id, role, push_tokens')
+        .in('id', chunk)
+        .is('disabled_at', null),
+    );
     const allowed = await Promise.all(data.map((p) => this.permitted(kind, p)));
     const permitted = data.filter((_, i) => allowed[i]);
     // A child student: lesson and report kinds only, never money (docs/50 §4).
@@ -77,13 +80,14 @@ export class PushAudience {
    * A failed lookup answers none, so every student reads as a child (fail closed: no money news).
    */
   private async adults(ids: readonly string[]): Promise<ReadonlySet<string>> {
-    if (ids.length === 0) return new Set();
-    const { data, error } = await this.db
-      .from('students')
-      .select('profile_id')
-      .in('profile_id', [...ids])
-      .eq('contact_is_self', true);
-    return new Set(error ? [] : data.flatMap((s) => (s.profile_id ? [s.profile_id] : [])));
+    const adults = readChunked(ids, (chunk) =>
+      this.db
+        .from('students')
+        .select('profile_id')
+        .in('profile_id', chunk)
+        .eq('contact_is_self', true),
+    ).then((rows) => rows.flatMap((s) => (s.profile_id ? [s.profile_id] : [])));
+    return new Set<string>(await orFallback(adults, [], 'adult students read'));
   }
 
   private async roleIds(role: 'admin' | 'sales'): Promise<string[]> {

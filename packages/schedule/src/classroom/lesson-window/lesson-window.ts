@@ -21,6 +21,6 @@ export function nextWindowLesson<T extends WindowTimes>(
 ): T | null {
   const ahead = lessons
     .filter((l) => lessonWindow(l, now).state !== 'closed')
-    .toSorted((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
+    .sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
   return ahead[0] ?? null;
 }

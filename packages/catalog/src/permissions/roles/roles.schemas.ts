@@ -21,6 +21,12 @@ export type RouteOwner = z.infer<typeof routeOwnerSchema>;
 export const appSideSchema = z.enum(['family', 'staff']);
 export type AppSide = z.infer<typeof appSideSchema>;
 
+/** The roles that sign in to each side's app. */
+export const APP_SIDE_ROLES = z
+  .record(appSideSchema, z.array(userRoleSchema).readonly())
+  .readonly()
+  .decode({ staff: [...STAFF_ROLES], family: ['guardian', 'student'] });
+
 const grantable = z.enum(GRANTABLE_PERMISSIONS as [Permission, ...Permission[]]);
 const names = {
   name_ar: z.string().trim().min(1).max(60),

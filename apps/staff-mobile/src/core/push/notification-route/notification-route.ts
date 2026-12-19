@@ -33,10 +33,9 @@ const ADMIN_MEETINGS = '/more/live/meetings';
 const ADMIN_SETTINGS = '/more/ops/settings';
 
 /**
- * new lead / new message / failed reminder → that number's thread; lesson needs confirmation →
- * Today; report submitted / payment due / new student → the student (the balance card is on that
- * screen); meeting invite → the meetings list; a Google sync alert → the settings (its status
- * card). Without the id it needs, the matching list. Typed by PushKind: a new kind picks a screen.
+ * A lead, message or failed reminder → its thread; a confirmation or an update push (its cover
+ * sits over every screen) → Today; a report, payment or new student → the student; a meeting →
+ * the list; Google sync → settings. Without its id, the list. Typed by PushKind: exhaustive.
  */
 const ROUTES: Record<PushKind, (data: unknown) => string> = {
   new_lead: toThread,
@@ -63,6 +62,7 @@ const ROUTES: Record<PushKind, (data: unknown) => string> = {
   lesson_call: (data) => pushLessonRoom(data) ?? '/',
   lesson_call_missed: (data) => pushLessonRoom(data) ?? '/',
   inbox_mention: toThread,
+  app_update_required: () => '/',
 };
 
 const tabOf = (href: string): TabRoute => (href.startsWith('/inbox') ? 'inbox' : href.startsWith('/students') ? 'students' : 'today');
@@ -126,6 +126,7 @@ const TEACHER_ROUTES: Record<PushKind, (data: unknown, can: Can) => string> = {
   lesson_call: (data) => pushLessonRoom(data) ?? TEACHER_TODAY,
   lesson_call_missed: (data) => pushLessonRoom(data) ?? TEACHER_TODAY,
   inbox_mention: toTeacherThread,
+  app_update_required: () => TEACHER_TODAY,
 };
 
 /** The teacher screen a tapped push opens; null for anything that is not one of our pushes. */

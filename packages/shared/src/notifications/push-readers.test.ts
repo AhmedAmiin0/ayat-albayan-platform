@@ -44,6 +44,13 @@ describe('readerMayGet', () => {
     expect(readerMayGet('family', 'new_lead')).toBe(false);
   });
 
+  it('every family reader hears of a family app update, never of the staff app one', () => {
+    for (const reader of ['family', 'child'] as const) {
+      expect(readerMayGet(reader, 'family_app_update')).toBe(true);
+      expect(readerMayGet(reader, 'app_update_required')).toBe(false);
+    }
+  });
+
   it('staff: every kind (their permissions decide)', () => {
     for (const kind of ALL_PUSH_KINDS) expect(readerMayGet('staff', kind)).toBe(true);
   });

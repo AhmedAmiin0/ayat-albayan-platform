@@ -13,7 +13,7 @@ const longestFirst = (a: LinkRow, b: LinkRow): number => b.prefix.length - a.pre
 export function linkRowOf(url: string, rows: readonly LinkRow[] = LINK_AUDIENCES): LinkRow | null {
   const [, host, path = '/'] = urlParts.parse(url) ?? [];
   const covers = (row: LinkRow): boolean => host === row.host && path.startsWith(row.prefix);
-  return rows.filter(covers).toSorted(longestFirst)[0] ?? null;
+  return rows.filter(covers).sort(longestFirst)[0] ?? null;
 }
 
 /** The rows an app opens in place of the browser, in table order. */

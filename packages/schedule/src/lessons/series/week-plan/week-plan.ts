@@ -34,7 +34,7 @@ export const partOfDay = (time: string): PartOfDay => {
 /** The academy week starts on Saturday. */
 const weekOrder = (day: DayPick): number => (day.weekday + 1) % 7;
 const inWeekOrder = (days: readonly DayPick[]): DayPick[] =>
-  days.toSorted((a, b) => weekOrder(a) - weekOrder(b));
+  [...days].sort((a, b) => weekOrder(a) - weekOrder(b));
 
 /** A picked day is dropped; past the plan's days a week a tap is refused, never a swap. */
 export function toggleDay(days: readonly DayPick[], weekday: number, most: number): ToggleResult {
@@ -67,7 +67,7 @@ function lessonsOn(date: string, groups: readonly TimeGroup[], tz: string): Cour
   return groups
     .filter((group) => group.byday.includes(weekday))
     .map((group) => group.startTimeLocal)
-    .toSorted((a, b) => a.localeCompare(b))
+    .sort((a, b) => a.localeCompare(b))
     .map((time) => ({ date, weekday, time, startsAt: zonedInstant(date, time, tz) }));
 }
 

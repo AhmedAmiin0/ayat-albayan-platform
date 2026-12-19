@@ -5,7 +5,7 @@ import { wordTextOf } from '../pages';
 import { pointedBy, type MushafStore } from '../store';
 import type { PageNote } from './view.types';
 
-const unique = (words: string[]): WordKey[] => [...new Set(words)].toSorted(compareWordKeys);
+const unique = (words: string[]): WordKey[] => [...new Set(words)].sort(compareWordKeys);
 
 /**
  * The words of the page on screen that carry a mark or a pointer, in mushaf order: what a

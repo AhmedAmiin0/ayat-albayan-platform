@@ -1,4 +1,6 @@
+import { render } from '@testing-library/react-native';
 import { Observe, ObserveRoot } from 'expo-observe';
+import { createElement } from 'react';
 import { CrashScreen } from '@ab/mobile-kit';
 import Layout, { ErrorBoundary } from '../../../../app/_layout';
 import { StaffRootLayout } from '@/core/root/StaffRootLayout';
@@ -24,4 +26,11 @@ test('the root route is the staff layout wrapped by the observe root, crash scre
   expect(wrap).toHaveBeenCalledWith(StaffRootLayout);
   expect(Layout).toBe(wrap.mock.results[0]?.value);
   expect(ErrorBoundary).toBe(CrashScreen);
+});
+
+test('a render error the crash screen catches goes to observe once', async () => {
+  const error = new Error('render');
+  await render(createElement(CrashScreen, { error, retry: jest.fn(async () => undefined) }));
+  expect(jest.mocked(Observe.reportError)).toHaveBeenCalledTimes(1);
+  expect(jest.mocked(Observe.reportError)).toHaveBeenCalledWith(error);
 });
