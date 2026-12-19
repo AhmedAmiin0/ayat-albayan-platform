@@ -3,6 +3,7 @@ import { ClassroomModule } from '@/modules/teaching/classroom/classroom.module';
 import { TeachersModule } from '@/modules/people/teachers/teachers.module';
 import { LessonBooksModule } from './lesson-books';
 import { LessonResourcesModule } from './lesson-resources';
+import { LessonRingModule } from './lesson-ring';
 import { LessonFilesModule } from './lesson-files';
 import { RecordingAdminRepo } from './recording-admin.repo';
 import { RecordingDeleteService } from './retention/recording-delete.service';
@@ -23,10 +24,11 @@ import { StudentRecordingsService } from './student-recordings.service';
  * Settings, Storage and Audit are global modules; RecordingViews comes from ClassroomModule.
  */
 @Module({
-  // Lesson files, resources and books ride along here because app.module is at its line cap.
+  // Lesson files, resources and books, and the lesson ring, ride along here because app.module is
+  // at its line cap.
   imports: [
     ...[ClassroomModule, TeachersModule],
-    ...[LessonFilesModule, LessonResourcesModule, LessonBooksModule],
+    ...[LessonFilesModule, LessonResourcesModule, LessonBooksModule, LessonRingModule],
   ],
   controllers: [StudentRecordingsController],
   providers: [

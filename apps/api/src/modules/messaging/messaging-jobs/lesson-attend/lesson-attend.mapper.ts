@@ -1,5 +1,6 @@
 import type { FamilyStudent } from '@/common/push/family-readers';
-import type { AttendLesson, AttendRow, AttendStudent, ParticipantRow } from './lesson-attend.types';
+import { isStudentIn, stillInside, type ParticipantRow } from '@/common/rules/room-inside';
+import type { AttendLesson, AttendRow, AttendStudent } from './lesson-attend.types';
 
 // LessonAttendRepo's rows → the plan's lessons (docs/76 §5 «Answered»).
 
@@ -7,8 +8,6 @@ const NEVER_MOVED = Number.NEGATIVE_INFINITY;
 
 const enteredSince = (p: ParticipantRow, since: number): boolean =>
   p.entered_at !== null && Date.parse(p.entered_at) >= since;
-
-const stillInside = (p: ParticipantRow): boolean => p.entered_at !== null && p.left_at === null;
 
 /**
  * edit_lesson_time keeps the room's rows: an entry before the move answers the new time only while
@@ -21,17 +20,6 @@ const isTeacher = (p: ParticipantRow): boolean => p.role === 'teacher';
 
 /** Any family request, even one staff rejected, is their answer (docs/76 §5). */
 const fromFamily = (p: AttendRow['proposals'][number]): boolean => p.requested_by === 'family';
-
-/** A link made for the student, or one staff sent for them (JoinLinkService). */
-const linkStudent = (p: ParticipantRow): string | null | undefined =>
-  p.link?.student_id ?? p.link?.sent_for_student_id;
-
-/** The student's own login, their guardian's, or a guest link of theirs. */
-function isStudentIn(s: FamilyStudent, p: ParticipantRow): boolean {
-  const logins = [s.profile_id, s.guardian?.profile_id].filter((id) => id !== null);
-  const byLogin = p.user_id !== null && logins.includes(p.user_id);
-  return byLogin || linkStudent(p) === s.id;
-}
 
 const present = (link: { student: FamilyStudent | null }): FamilyStudent[] =>
   link.student ? [link.student] : [];

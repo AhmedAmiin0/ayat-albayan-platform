@@ -10,6 +10,7 @@
     "test": "vitest run",
     "mutation:word-marks": "stryker run",
     "mutation:lesson-attend": "stryker run stryker.lesson-attend.config.mjs",
+    "mutation:lesson-ring": "stryker run stryker.lesson-ring.config.mjs",
     "config:import-env": "node --env-file-if-exists=.env dist/scripts/config-import-env.js"
   },
   "dependencies": {

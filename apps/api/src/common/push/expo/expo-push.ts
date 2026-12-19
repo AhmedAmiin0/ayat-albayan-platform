@@ -1,8 +1,9 @@
 import { wakesInbox } from '@ab/shared';
-import { anyPushKindSchema, type AnyPushKind } from '@ab/catalog';
+import type { AnyPushKind } from '@ab/catalog';
 import { z } from 'zod';
 import { ar } from '@/common/infra/i18n/server-text';
 import { fill } from '@/modules/reporting/report-pdf/render/pdf-text';
+import { loudFields } from './expo-loud';
 
 // Expo push API shapes and the pure parts of sending (R-MOB-01).
 
@@ -40,33 +41,13 @@ export interface ExpoMessage {
   _contentAvailable?: true;
   /** The attend and decline buttons the apps register (docs/76 §5). */
   categoryId?: string;
+  /** Seconds Expo may hold an undelivered push: a lesson ring is over after 30 (docs/76 §9). */
+  ttl?: number;
 }
 
 /** The background wake-up fields of a message push (docs/43 §5, APK 0.6.0); none otherwise. */
 const WAKE = { priority: 'high', _contentAvailable: true } as const;
 const wakeFields = (data: Record<string, string>) => (wakesInbox(data.kind) ? WAKE : {});
-
-/** = packages/mobile-kit ring-channel.ts: the short ring channel and the attend buttons. */
-const RING_CHANNEL = 'lesson_ring';
-const ATTEND_CATEGORY = 'lesson_attend';
-
-/** The attendance kinds (docs/76 §5): both carry the buttons; only the ring may ring. */
-const ATTEND = z
-  .partialRecord(anyPushKindSchema, z.object({ ring: z.boolean() }))
-  .readonly()
-  .decode({ lesson_attend_ask: { ring: false }, lesson_attend_ring: { ring: true } });
-
-const attendOf = (kind: string | undefined) => {
-  const parsed = anyPushKindSchema.safeParse(kind);
-  return parsed.success ? ATTEND[parsed.data] : undefined;
-};
-
-/** Expo drops a push naming a channel the phone lacks: the ring channel only where reported. */
-function attendFields(ring: boolean, onRingPhone: boolean): Partial<ExpoMessage> {
-  const loud = ring ? { priority: 'high' as const } : {};
-  const channel = ring && onRingPhone ? { channelId: RING_CHANNEL } : {};
-  return { categoryId: ATTEND_CATEGORY, ...loud, ...channel };
-}
 
 interface ExpoBatch {
   tokens: readonly string[];
@@ -78,14 +59,12 @@ interface ExpoBatch {
 
 /**
  * One message per device on the default channel: the same visible banner for every kind; a
- * message push also wakes the app's background task (data stays the kind and the phone). An
- * attendance push adds its buttons, and a ring its channel on the phones that have it.
+ * message push also wakes the app's background task (data stays the kind and the phone). A loud
+ * kind (expo-loud) adds its buttons, priority and ttl, and a ring its channel where a phone has it.
  */
 export function expoMessages(b: ExpoBatch): ExpoMessage[] {
   const wake = wakeFields(b.data);
-  const attend = attendOf(b.data.kind);
   const ring = new Set(b.ringTokens ?? []);
-  const extra = (to: string) => (attend ? attendFields(attend.ring, ring.has(to)) : {});
   return b.tokens.map((to) => ({
     to,
     ...b.text,
@@ -93,7 +72,7 @@ export function expoMessages(b: ExpoBatch): ExpoMessage[] {
     sound: 'default',
     channelId: ANDROID_CHANNEL,
     ...wake,
-    ...extra(to),
+    ...loudFields(b.data.kind, ring.has(to)),
   }));
 }
 

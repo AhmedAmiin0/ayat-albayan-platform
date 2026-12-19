@@ -131,6 +131,7 @@ GET /lessons/day access=lessons.read guards=- code=- LessonsController.day
 GET /lessons/overview access=lessons.read guards=- code=- LessonsController.overview
 GET /me/notifications access=notifications.push guards=- code=- NotificationsController.list
 GET /me/profile access=signed-in guards=- code=- AccountController.profile
+GET /me/rings/:id access=self.teacher|self.portal guards=- code=- LessonRingController.call
 GET /me/web-push/key access=notifications.push guards=- code=- WebPushController.key
 GET /meet/:token access=public guards=- code=- TeacherMeetController.go
 GET /meetings access=meetings.read guards=- code=- InternalMeetingsController.list
@@ -164,6 +165,7 @@ GET /portal/students/:id/history access=self.portal guards=- code=- PortalContro
 GET /portal/students/:id/lessons access=self.portal guards=- code=- PortalController.upcoming
 GET /portal/students/:id/lessons/:lessonId/files access=self.portal guards=- code=- PortalAssetsController.lesson
 GET /portal/students/:id/lessons/:lessonId/resources access=self.portal guards=- code=- LessonResourcesController.portalList
+GET /portal/students/:id/lessons/:lessonId/ring access=self.portal guards=- code=- LessonRingController.familyState
 GET /portal/students/:id/lessons/:lessonId/slots access=self.portal guards=- code=- PortalLessonActionsController.free
 GET /portal/students/:id/package access=self.portal guards=- code=- PortalRecordsController.currentPackage
 GET /portal/students/:id/recordings access=self.portal guards=- code=- PortalAssetsController.recordings
@@ -291,6 +293,7 @@ GET /teachers/me/earnings/sessions access=self.teacher guards=- code=- TeacherMy
 GET /teachers/me/feedback access=self.teacher guards=- code=- FeedbackController.mine
 GET /teachers/me/lessons access=self.teacher guards=- code=- TeacherMeController.lessons
 GET /teachers/me/lessons/:id/resources access=self.teacher guards=- code=- LessonResourcesController.teacherList
+GET /teachers/me/lessons/:id/ring access=self.teacher guards=- code=- LessonRingController.teacherState
 GET /teachers/me/payouts access=self.teacher guards=- code=- TeacherPayoutsController.mine
 GET /teachers/me/pending-reports access=self.teacher guards=- code=- ReportEntryController.pending
 GET /teachers/me/reports access=self.teacher guards=- code=- ReportEntryController.mine
@@ -448,6 +451,7 @@ POST /lessons/instant access=lessons.write guards=- code=- InstantController.cre
 POST /livekit/webhook access=public guards=- code=200 LivekitWebhookController.receive
 POST /me/avatar/upload-url access=signed-in guards=- code=- AccountController.avatarUploadUrl
 POST /me/notifications/read access=notifications.push guards=- code=204 NotificationsController.read
+POST /me/rings/:id/answer access=self.teacher|self.portal guards=- code=200 LessonRingController.answer
 POST /meetings access=meetings.write|meetings.instant guards=- code=- InternalMeetingsController.create
 POST /meetings/:id/cancel access=meetings.write guards=- code=204 MeetingInvitesController.cancel
 POST /meetings/:id/end access=meetings.write guards=- code=204 InternalMeetingsController.end
@@ -485,6 +489,7 @@ POST /portal/students/:id/lessons/:lessonId/cancel access=self.portal guards=- c
 POST /portal/students/:id/lessons/:lessonId/confirm access=self.portal guards=- code=200 PortalLessonActionsController.confirm
 POST /portal/students/:id/lessons/:lessonId/join access=self.portal guards=- code=200 PortalController.join
 POST /portal/students/:id/lessons/:lessonId/request access=self.portal guards=- code=200 PortalLessonActionsController.request
+POST /portal/students/:id/lessons/:lessonId/ring access=self.portal guards=- code=200 LessonRingController.familyRing
 POST /portal/students/:id/lessons/:lessonId/room-link access=self.portal guards=- code=200 PortalController.roomLink
 POST /portal/students/:id/lessons/:lessonId/withdraw access=self.portal guards=- code=200 PortalLessonActionsController.withdraw
 POST /portal/students/:id/meetings/:meetingId/join access=self.portal guards=- code=200 PortalMeetingsController.join
@@ -575,6 +580,7 @@ POST /teachers/me/lessons/:id/confirm-attendance access=self.teacher guards=- co
 POST /teachers/me/lessons/:id/reschedule access=self.teacher guards=- code=200 TeacherRescheduleController.reschedule
 POST /teachers/me/lessons/:id/resources access=self.teacher guards=- code=- LessonResourcesController.create
 POST /teachers/me/lessons/:id/resources/upload-url access=self.teacher guards=- code=200 LessonResourcesController.uploadUrl
+POST /teachers/me/lessons/:id/ring access=self.teacher guards=- code=200 LessonRingController.teacherRing
 POST /teachers/me/requests/:id/accept access=self.teacher guards=- code=200 TeacherRequestsController.accept
 POST /teachers/me/requests/:id/decline access=self.teacher guards=- code=200 TeacherRequestsController.decline
 POST /threads/:phone/file access=inbox.send guards=- code=201 ThreadFileSendController.send
