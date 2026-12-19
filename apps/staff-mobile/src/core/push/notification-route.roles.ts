@@ -2,7 +2,7 @@ import { OPEN_COURSE } from '@ab/shared';
 import type { PushKind } from '@ab/catalog';
 import { canOpen } from '@/core/auth/route-permissions';
 import type { Can } from '@ab/mobile-kit';
-import { lessonTodayRoutes } from '@/core/push/lesson-call';
+import { lessonTodayRoutes } from './lesson-today';
 import { pushField, pushKind, pushPhone, pushStudentId } from './push-data';
 
 // The sales and classroom-assistant trees (a bell in every staff portal). Each

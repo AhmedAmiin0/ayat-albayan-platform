@@ -3,7 +3,7 @@ import { canOpen, tabOpen, type TabRoute } from '@/core/auth/route-permissions';
 import type { Can } from '@ab/mobile-kit';
 import { threadHref } from '@/inbox/thread/hooks/thread-cache';
 import { assistantRouteFor, salesRouteFor } from '@/core/push/notification-route.roles';
-import { lessonTodayRoutes } from '@/core/push/lesson-call';
+import { lessonTodayRoutes } from '@/core/push/lesson-today';
 import { pushKind, pushPhone, pushStudentId, pushThreadRef } from '@/core/push/push-data';
 
 // Where a tapped push (or a bell row) opens (R-MOB-01, R-NOT-01); the data is checked in push-data.
