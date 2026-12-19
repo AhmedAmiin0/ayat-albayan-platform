@@ -1,0 +1,1 @@
+export { StudentRing } from './StudentRing';

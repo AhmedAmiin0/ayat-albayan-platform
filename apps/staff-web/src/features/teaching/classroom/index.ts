@@ -40,6 +40,7 @@ export {
   studentLinkView,
 } from './api/meetings-api';
 export { ClassroomActions } from './join/ClassroomActions';
+export { LessonRings } from './ring';
 export { ClassroomRoom } from '@ab/web-kit/room';
 export { CopyLinkButton, copyStudentLink } from './join/CopyLinkButton';
 export { GuestJoinPage } from './join/GuestJoinPage';
