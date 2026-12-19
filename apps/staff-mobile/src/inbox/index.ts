@@ -19,3 +19,4 @@ export { MessageSearchRow } from './thread/anchor';
 export { chatMaySend } from './thread/hooks/chat-window';
 export { TemplateCreateScreen, TemplateEditScreen, TemplatesScreen } from './composer/templates';
 export { useSendGate } from './shared/use-send-gate';
+export { CrmListGate } from './leads/crm';

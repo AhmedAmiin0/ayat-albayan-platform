@@ -63,6 +63,7 @@ const SALES_ROUTES: Record<PushKind, (data: unknown, can: Can) => string> = {
   lesson_attend_ring: toSalesToday,
   lesson_call: toSalesToday,
   lesson_call_missed: toSalesToday,
+  inbox_mention: toSalesThread,
 };
 
 /** A package paid with no course opens that student's course wizard; null when not one. */

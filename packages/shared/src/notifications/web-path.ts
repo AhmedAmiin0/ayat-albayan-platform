@@ -107,6 +107,8 @@ const ROUTES: Record<AnyPushKind, (area: Area, data: Data) => string> = {
   lesson_attend_ring: (area) => HOME_BY_ROLE[area],
   lesson_call: lessonRingStaffPath,
   lesson_call_missed: lessonRingStaffPath,
+  // A note names no number: the inbox list, where the chat's note is.
+  inbox_mention: (area) => inbox(area, null),
   // The family app's kinds (docs/50 §5.6) reach only portal logins (their home, '/portal'); a
   // staff area never gets them, so it opens its home.
   lesson_starting: (area) => HOME_BY_ROLE[area],

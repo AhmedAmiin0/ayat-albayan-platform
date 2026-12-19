@@ -1,7 +1,6 @@
 import { sendErrorReason, type StaffTree as InboxMode } from '@ab/client-core';
 import {
   previewNote,
-  SESSION_WINDOW_MS,
   stripWaMarkup,
   type MessageView,
   type NoteWords,
@@ -107,11 +106,6 @@ export function timesInText(tz: string = viewerZone()): string {
 }
 export const fullTime = (iso: string, clock: Clock): string =>
   dateAndClock(new Date(iso), { ...clock, tz: viewerZone() }, { dateStyle: 'medium' });
-
-/** Plain replies are allowed until 24 h after their last message. */
-export function sessionUntil(lastInboundAt: string, clock: Clock): string {
-  return t.inbox.sessionOpenUntil.replace('{time}', fullTime(new Date(Date.parse(lastInboundAt) + SESSION_WINDOW_MS).toISOString(), clock));
-}
 
 export function errorText(m: Pick<MessageView, 'error_code' | 'error_text'>): string {
   return sendErrorReason(m.error_code ?? m.error_text, t.messages.errors);

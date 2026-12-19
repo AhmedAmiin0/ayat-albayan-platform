@@ -30,6 +30,8 @@ export interface Sent {
   /** The edit tap it was sent from: its success ends that edit only. */
   editSession?: string | undefined;
   gen: { draft: number; own: number };
+  /** A long reply's later parts, waiting in the box while this one goes (send-parts). */
+  rest?: string | undefined;
   after?: (() => void) | undefined;
 }
 
@@ -50,6 +52,10 @@ function clearPicks(sent: Sent, hooks: SendHooks): void {
   if (sent.replyTo) hooks.replyDone(sent.replyTo);
   if (sent.editSession) hooks.editDone?.(sent.editSession);
 }
+
+/** A failed part comes back before its waiting rest; any other text she typed stays as it is. */
+const textBack = (now: string, sent: Sent): string =>
+  sent.rest && now === sent.rest ? `${sent.text}\n${sent.rest}` : now || sent.text;
 
 /** The box's send of `text` with its id (requestIdFor: the pinned or kept one first). */
 export const textSentOf = (phone: string, draft: Draft, text: string) => ({
@@ -122,7 +128,7 @@ export function useTextSend(phone: string, hooks: SendHooks) {
       keep(client, sent.phone, sent.clientRequestId);
       const now = getDraft(sent.phone);
       const failed = { text: sent.text, id: sent.clientRequestId, code };
-      setDraft(sent.phone, { text: now.text || sent.text, failed }, sent.gen.draft);
+      setDraft(sent.phone, { text: textBack(now.text, sent), failed }, sent.gen.draft);
       // The window may have closed since the page loaded: refetch so the composer switches.
       if (apiErrorCode(e) === 'session_closed') await rereadSentChat(client, sent.phone);
     },

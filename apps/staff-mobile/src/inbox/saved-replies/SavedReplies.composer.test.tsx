@@ -38,8 +38,8 @@ async function open(last = minutesAgo(5), teacher = false) {
   await renderWithQuery(teacher ? <ThreadModeProvider value={{ kind: 'teacher', teacherId: 't1' }}>{ui}</ThreadModeProvider> : ui, createTestQueryClient());
   await screen.findByText(inbound.body ?? '');
 }
-const box = () => screen.getByLabelText(t.inbox.composer.placeholder);
-const button = () => screen.getByRole('button', { name: t.savedReplies.open });
+const box = () => screen.getByLabelText(t.crm.inbox.composer.placeholder);
+const button = () => screen.getByRole('button', { name: t.crm.inbox.composer.quickReplies });
 const openReplies = async () => {
   await fireEvent.press(screen.getByRole('button', { name: t.inbox.composer.attach }));
   await fireEvent.press(within(screen.getByTestId('attach-sheet')).getByRole('button', { name: t.savedReplies.open }));
@@ -127,4 +127,5 @@ test('a teacher never gets quick replies (no paperclip, no button)', async () =>
   await open(minutesAgo(5), true);
   expect(screen.queryByRole('button', { name: t.inbox.composer.attach })).toBeNull();
   expect(screen.queryByRole('button', { name: t.savedReplies.open })).toBeNull();
+  expect(screen.queryByRole('button', { name: t.crm.inbox.composer.quickReplies })).toBeNull();
 });

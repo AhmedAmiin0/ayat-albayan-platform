@@ -1,0 +1,78 @@
+import type { CrmInboxNote, CrmInboxNoteAdd, CrmInboxNotes, CrmInboxPreviewRole } from '@ab/shared';
+import { Injectable } from '@nestjs/common';
+import type { AuthUser } from '@/common/auth/verify-token';
+import { badRequest } from '@/common/http/errors';
+import {
+  CrmInboxAccess,
+  personOf,
+  teacherName,
+  type CrmViewer,
+} from '@/modules/messaging/numbers/crm/inbox/access';
+import {
+  CrmInboxRepo,
+  CrmNotesRepo,
+  type CrmNoteRow,
+} from '@/modules/messaging/numbers/crm/inbox/store';
+
+const toNote = (r: CrmNoteRow, people: ReadonlyMap<string, string>): CrmInboxNote => ({
+  id: r.id,
+  conversation_id: r.conversation_id,
+  author: personOf(r.author_id, people) ?? { id: r.author_id, name: '' },
+  body: r.body,
+  mentions: r.mentions,
+  created_at: r.created_at,
+  edited_at: r.edited_at,
+});
+
+/** A teacher never reads a number, even one saved as a colleague's name. */
+const namesFor = (viewer: CrmViewer, names: ReadonlyMap<string, string>) =>
+  viewer.masked
+    ? new Map([...names].map(([id, name]) => [id, teacherName(name) ?? ''] as const))
+    : names;
+
+/**
+ * A chat's internal notes (docs/77-crm-inbox-plan): the team's own, never sent, forwarded or
+ * copied. Only who sees the chat reads or writes them, a teacher their own chats; a mention must
+ * name someone who sees the chat too (400 invalid_mention), each once.
+ */
+@Injectable()
+export class CrmNotesService {
+  constructor(
+    private readonly access: CrmInboxAccess,
+    private readonly notes: CrmNotesRepo,
+    private readonly people: CrmInboxRepo,
+  ) {}
+
+  async list(input: { id: string; user: AuthUser; as?: CrmInboxPreviewRole }) {
+    const viewer = this.access.viewer(input.user, input.as);
+    await this.access.assertSees(viewer, input.id);
+    const found = await this.notes.list(input.id);
+    const names = namesFor(viewer, await this.people.names(found.map((n) => n.author_id)));
+    const notes: CrmInboxNotes = { items: found.map((n) => toNote(n, names)) };
+    return notes;
+  }
+
+  async add(input: { id: string; user: AuthUser; body: CrmInboxNoteAdd }): Promise<CrmInboxNote> {
+    const viewer = this.access.viewer(input.user);
+    await this.access.assertSees(viewer, input.id);
+    const mentions = [...new Set(input.body.mentions)];
+    const seers = await this.people.seers({ id: input.id, profiles: mentions, asRole: null });
+    if (mentions.some((m) => !seers.has(m))) throw badRequest('invalid_mention');
+    const added = await this.notes.add({
+      conversationId: input.id,
+      authorId: viewer.id,
+      body: input.body.body,
+      mentions,
+    });
+    const names = namesFor(viewer, await this.people.names([viewer.id]));
+    const row: CrmNoteRow = {
+      ...added,
+      conversation_id: input.id,
+      author_id: viewer.id,
+      body: input.body.body,
+      mentions,
+      edited_at: null,
+    };
+    return toNote(row, names);
+  }
+}

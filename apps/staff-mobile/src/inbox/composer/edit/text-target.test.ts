@@ -3,7 +3,7 @@ import { carried, echoed, sendBody } from '@/inbox/thread/send/outgoing';
 import ar from '@ab/shared/i18n/ar.json';
 import { t } from '@ab/mobile-kit';
 import { CORRECTION_PREFIX_ROOM, WA_TEXT_MAX } from '@ab/shared';
-import { bareText, targetKey, textMax, textOut } from './text-target';
+import { bareText, targetKey, textMax, textOut, tooLongFor } from './text-target';
 
 // The box's text send: a correction carries correctsId, never a reply.
 const original = message({ id: 'o1', direction: 'outbound', body: 'الحلقة غدًا' });
@@ -70,4 +70,11 @@ describe('round 3 of #694: the admins\' prefix, a bare prefix', () => {
 test('round 4 of #694: edit mode leaves room for the API prefix', () => {
   expect(textMax(original)).toBe(WA_TEXT_MAX - CORRECTION_PREFIX_ROOM);
   expect(textMax(null)).toBe(WA_TEXT_MAX);
+});
+
+test('only a correction must fit in one text; a long reply is never too long (it goes in parts)', () => {
+  const long = 'ب'.repeat(WA_TEXT_MAX + 1);
+  expect(tooLongFor(long, null)).toBe(false);
+  expect(tooLongFor(long, original)).toBe(true);
+  expect(tooLongFor('ب'.repeat(textMax(original)), original)).toBe(false);
 });

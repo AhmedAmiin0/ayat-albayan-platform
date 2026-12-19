@@ -1,0 +1,1 @@
+export { CrmInboxScope } from './CrmInboxScope';

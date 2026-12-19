@@ -1,13 +1,14 @@
 import { CORRECTION_PREFIX_ROOM, stripCorrectionPrefix, WA_TEXT_MAX } from '@ab/shared';
 import { useIsMutating } from '@tanstack/react-query';
-import { useId, useLayoutEffect, useRef, useSyncExternalStore, type ReactNode } from 'react';
-import { Icon, IconButton, controlClass, usePhone, t, cn } from '@ab/web-kit';
+import { useId, useRef, useSyncExternalStore, type ReactNode } from 'react';
+import { usePhone, t } from '@ab/web-kit';
 import type { ComposerExtras } from '@/features/messaging/inbox/composer/lib/composer-extras';
 import { sendsOnKey } from '@/features/messaging/inbox/composer/lib/composer-keys';
 import { ComposerError } from './ComposerError';
-import { draftGeneration, getDraft, keepsFailed, keptFailed, setDraft, subscribeDrafts } from '@/features/messaging/inbox/composer/lib/draft-store';
-import { correctionPrefixes, textSentOf, useTextSend } from '@/features/messaging/inbox/composer/lib/use-text-send';
-import { ownSendGeneration } from '@/features/messaging/inbox/composer/lib/own-send';
+import { ComposerBox } from '@/features/messaging/inbox/composer/components/ComposerBox';
+import { getDraft, keepsFailed, setDraft, subscribeDrafts } from '@/features/messaging/inbox/composer/lib/draft-store';
+import { correctionPrefixes, useTextSend } from '@/features/messaging/inbox/composer/lib/use-text-send';
+import { sendInParts } from '@/features/messaging/inbox/composer/lib/send-parts';
 import { ReplyStrip } from './ReplyStrip';
 import { EditStrip } from './EditStrip';
 import { sendErrorCodeText, sendErrorText } from '@/features/messaging/inbox/composer/lib/send-error';
@@ -16,12 +17,9 @@ import {
   useReplyTarget,
 } from '@/features/messaging/inbox/composer/lib/use-reply-target';
 
-/** The box's tallest height (about five lines), then it scrolls. */
-const COMPACT_MAX_PX = 128;
-
 export interface TextComposerProps {
   phone: string;
-  /** Sits before the box (the template toggle). */
+  /** The chat's tools in the row under the box (template toggle, paperclip, quote, replies). */
   leading?: ReactNode;
   extras?: ComposerExtras;
 }
@@ -29,6 +27,7 @@ export interface TextComposerProps {
 /** A failed send keeps its clientRequestId; only the same text resent reuses it (rule 8). */
 export function TextComposer({ phone, leading, extras }: TextComposerProps) {
   const errorId = useId();
+  const formId = useId();
   const area = useRef<HTMLTextAreaElement>(null);
   const desktop = !usePhone();
   const draft = useSyncExternalStore(subscribeDrafts, () => getDraft(phone));
@@ -46,15 +45,9 @@ export function TextComposer({ phone, leading, extras }: TextComposerProps) {
     settled: () => area.current?.focus(),
   });
   const pending = useIsMutating({ mutationKey }) > 0;
-  // The box grows with its text (1 line → about 5), also where `field-sizing` is missing.
-  useLayoutEffect(() => {
-    const el = area.current;
-    if (!el) return;
-    el.style.height = 'auto';
-    el.style.height = `${Math.min(el.scrollHeight, COMPACT_MAX_PX)}px`;
-  }, [text]);
-  // A correction leaves room for the API's correction prefix: the same limit as threadTextSchema.
-  const tooLong = text.length > WA_TEXT_MAX - (fix.correctsId ? CORRECTION_PREFIX_ROOM : 0);
+  // A correction is one message with the API's prefix (threadTextSchema); a reply longer than one
+  // WhatsApp text goes in parts (send-parts).
+  const tooLong = Boolean(fix.correctsId) && text.length > WA_TEXT_MAX - CORRECTION_PREFIX_ROOM;
   // The failure's line follows the draft (a box mounted since the send still says why), else this box's.
   // Not a stored session_closed: this box mounts only where a text goes (ComposerPhone), and the
   // closed-window notice replaces it where none can (round 3).
@@ -67,16 +60,29 @@ export function TextComposer({ phone, leading, extras }: TextComposerProps) {
   const blocked = !words || tooLong || pending;
   const submit = () => {
     if (blocked) return;
-    const gen = { draft: draftGeneration(), own: ownSendGeneration() };
-    const body = text.trim();
     const links = { replyTo: reply.replyTo, correctsId: fix.correctsId, editSession: fix.session };
-    const sent = { ...textSentOf(phone, draft, body), ...links, gen, after: extras?.onSubmit?.() };
-    setDraft(phone, { text: '', failed: keptFailed(draft.failed) });
-    send.mutate(sent);
+    const after = extras?.onSubmit?.();
+    sendInParts({ phone, draft, body: text.trim(), links, after, mutate: send.mutate });
+  };
+  const field = {
+    ...extras?.boxProps,
+    label: t.inbox.composer.messageLabel,
+    'aria-invalid': error ? true : undefined,
+    'aria-describedby': error ? errorId : undefined,
+    placeholder: desktop ? t.inbox.composer.placeholderDesktop : t.crm.inbox.composer.placeholder,
+    value: text,
+    onChange: (e: { target: { value: string } }) => write(e.target.value),
+    // Desktop: Enter sends, Shift+Enter is a new line. Phones: Enter is a new line. Ctrl/⌘+Enter always sends.
+    onKeyDown: (e: Parameters<NonNullable<ComposerExtras['onKey']>>[0]) => {
+      if (extras?.onKey?.(e) || !sendsOnKey(e, desktop)) return;
+      e.preventDefault();
+      submit();
+    },
   };
 
   return (
     <form
+      id={formId}
       className="grid gap-1.5"
       onSubmit={(e) => {
         e.preventDefault();
@@ -86,36 +92,15 @@ export function TextComposer({ phone, leading, extras }: TextComposerProps) {
       <ReplyStrip returnFocus={area} />
       <EditStrip returnFocus={area} />
       {extras?.above}
-      <div className="flex items-end gap-1.5">
-        {leading}
-        <textarea
-          ref={area}
-          aria-label={t.inbox.composer.messageLabel}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={error ? errorId : undefined}
-          placeholder={desktop ? t.inbox.composer.placeholderDesktop : t.inbox.composer.placeholder}
-          rows={1}
-          value={text}
-          onChange={(e) => write(e.target.value)}
-          // Desktop: Enter sends, Shift+Enter is a new line. Phones: Enter is a new line. Ctrl/⌘+Enter always sends.
-          {...extras?.boxProps}
-          onKeyDown={(e) => {
-            if (extras?.onKey?.(e) || !sendsOnKey(e, desktop)) return;
-            e.preventDefault();
-            submit();
-          }}
-          className={cn(controlClass, 'min-h-11 min-w-0 flex-1 resize-none rounded-[22px] py-2.5 leading-normal')}
-        />
-        <IconButton
-          type="submit"
-          label={t.inbox.composer.send}
-          disabled={blocked}
-          aria-busy={pending || undefined}
-          className="rounded-full bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-foreground"
-        >
-          <Icon name="send" className="size-5" />
-        </IconButton>
-      </div>
+      <ComposerBox
+        field={field}
+        fieldRef={area}
+        onText={write}
+        tools={leading}
+        send={{ disabled: blocked, busy: pending }}
+        formId={formId}
+        invalid={Boolean(error)}
+      />
       {error && <ComposerError id={errorId} text={error} />}
     </form>
   );

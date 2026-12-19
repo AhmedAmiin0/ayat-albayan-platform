@@ -1,0 +1,1 @@
+export { QuickCopy } from './QuickCopy';

@@ -27,7 +27,7 @@ const OPEN = {
 };
 const NAME = thread.display_name ?? '';
 const DRAFT = 'السعر الشهري للباقة';
-const box = () => screen.getByLabelText(t.inbox.composer.placeholder);
+const box = () => screen.getByLabelText(t.crm.inbox.composer.placeholder);
 const row = () => within(screen.getByRole('button', { name: new RegExp(NAME) }));
 
 beforeEach(() => {

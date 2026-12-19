@@ -20,7 +20,6 @@ vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
   call: (request: unknown) => mockApi.call(request),
 }));
 
-const S = t.savedReplies;
 const OPEN = { session_open: true, last_inbound_at: currentServerNow().toISOString() };
 
 function show() {
@@ -59,7 +58,7 @@ describe('ReplyComposer: which file is staged', () => {
   it('a reply added after typed text keeps the staged file', async () => {
     show();
     await pick('الأسعار');
-    fireEvent.click(screen.getByRole('button', { name: S.open }));
+    fireEvent.click(screen.getByRole('button', { name: t.crm.inbox.composer.quickReplies }));
     const [first] = within(await screen.findByRole('listbox')).getAllByRole('option');
     if (first) fireEvent.mouseDown(first);
     expect(screen.getByText('الأسعار.pdf')).toBeTruthy();
@@ -72,7 +71,7 @@ describe('ReplyComposer: which file is staged', () => {
     );
     show();
     await pick('الأسعار');
-    fireEvent.click(screen.getByRole('button', { name: t.inbox.composer.send }));
+    fireEvent.click(screen.getByRole('button', { name: t.crm.inbox.composer.send }));
     await waitFor(() => expect(apiSend).toHaveBeenCalledTimes(1));
     const before = getStaged(PHONE)?.requestId;
     await pick('الأسعار');

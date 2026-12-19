@@ -19,12 +19,12 @@ export function SavedRepliesButton({
   return (
     <>
       <IconButton
-        label={t.savedReplies.open}
+        label={t.crm.inbox.composer.quickReplies}
         aria-pressed={locked ? undefined : pressed}
         aria-disabled={locked || undefined}
         aria-describedby={locked ? hintId : undefined}
         aria-expanded={locked ? hint : undefined}
-        title={locked ? t.savedReplies.closedHint : t.savedReplies.open}
+        title={locked ? t.savedReplies.closedHint : t.crm.inbox.composer.quickReplies}
         className={cn('rounded-full', pressed && 'bg-lapis-wash text-lapis', locked && 'cursor-not-allowed opacity-45 hover:bg-transparent')}
         onClick={locked ? () => setHint((v) => !v) : onClick}
         // The composer keeps its focus (and a «/» trigger its text) when the button is pressed.

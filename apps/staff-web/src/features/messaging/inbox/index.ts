@@ -25,7 +25,6 @@ export {
   mediaKind,
   type MediaKind,
   previewText,
-  sessionUntil,
   stampText,
   templateLine,
   threadKind,

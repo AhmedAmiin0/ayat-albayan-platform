@@ -1,16 +1,16 @@
 import { useServerNow } from '@ab/client-core';
-import { sessionWindowOpen, type ThreadLesson, type ThreadView } from '@ab/shared';
+import { sessionWindowOpen, type ThreadLesson } from '@ab/shared';
 import { formatPhone } from '@ab/core';
 import { useLocalSearchParams } from 'expo-router';
 import { backWithin } from '@/core/nav/back-within';
-import { useHolds, t, ErrorState, KeyboardFrame, ltr, Screen, Avatar } from '@ab/mobile-kit';
+import { useHolds, t, ErrorState, KeyboardFrame, ltr, Screen } from '@ab/mobile-kit';
 import { inTree, useTreeBase } from '@/core/nav/tree-base';
 import { ChatActionsProvider } from '@/inbox/thread/components/ChatActionsProvider';
 import { ChatHeader } from '@/inbox/thread/components/ChatHeader';
 import { ChatNotice } from '@/inbox/thread/components/ChatNotice';
 import { CallButton } from '@/inbox/thread/calls/entries/CallButton';
 import { Composer } from '@/inbox/composer/Composer';
-import { clockAt, kindLabel, shownName } from '@/inbox/shared/format';
+import { clockAt, kindLabel } from '@/inbox/shared/format';
 import { MessageList } from '@/inbox/messages/components/MessageList';
 import { ReplyActionsProvider } from '@/inbox/messages/reply-actions';
 import { OwnThreadNote } from '@/inbox/thread/components/OwnThreadNote';
@@ -19,13 +19,14 @@ import { SendRating } from '@/inbox/rating/SendRating';
 import { SubscriptionPanel } from '@/inbox/subscription/SubscriptionPanel';
 import { ThreadHeaderActions } from '@/inbox/thread/components/ThreadHeaderActions';
 import { ChatSearchButton } from '@/inbox/thread/search';
+import { CrmChatBar, CrmWrite } from '@/inbox/leads/crm';
+import { callable, contactAvatar } from './thread-screen.helpers';
 import { useHeaderStudents } from '@/inbox/thread/components/HeaderStudents';
 import {
   isOwnThread,
   threadBase,
   threadParam,
   useThreadMode,
-  type ThreadMode,
 } from '@/inbox/thread/hooks/thread-mode';
 import { contactName } from '@/inbox/thread/hooks/forward-text';
 import { useInboxRead } from '@/inbox/thread/hooks/inbox-sync';
@@ -36,15 +37,6 @@ import type { ClockCycle } from '@ab/time';
 
 type ThreadQuery = ReturnType<typeof useThread>;
 const NO_LESSONS: ThreadLesson[] = [];
-
-/** The phone icon: only on a loaded chat (no flash), never in a teacher's own chat (docs/28). */
-const callable = (mode: ThreadMode, thread: ThreadView | null): boolean =>
-  thread !== null && !isOwnThread(mode, thread);
-
-/** The contact's initials (contacts never carry a photo), toned by the number as in the list. */
-const contactAvatar = (thread: ThreadView | null, phone: string, teacher: boolean) => (
-  <Avatar name={shownName(thread?.display_name, teacher) ?? ''} id={phone} decorative />
-);
 
 /** Offline: when the saved thread was fetched. Else who the number is, then the number if named. */
 function subtitleOf(
@@ -109,6 +101,7 @@ export function ThreadScreen() {
           }
         />
         {students.sheet}
+        <CrmChatBar thread={phone} lessons={query.data?.pages[0]?.lessons} />
         {mode.kind !== 'admin' ? null : sales ? (
           <SalesChatActions thread={thread} />
         ) : (
@@ -132,13 +125,18 @@ export function ThreadScreen() {
             {isOwnThread(mode, thread) ? (
               <OwnThreadNote />
             ) : (
-              <Composer
-                phone={phone}
-                thread={thread}
-                lessons={query.data.pages[0]?.lessons ?? []}
-                student={query.data.pages[0]?.people?.students[0]?.name ?? null}
-                fresh={query.isFetchedAfterMount && thread === null}
-              />
+              <CrmWrite thread={phone}>
+                {(tabs) => (
+                  <Composer
+                    phone={phone}
+                    thread={thread}
+                    lessons={query.data.pages[0]?.lessons ?? []}
+                    student={query.data.pages[0]?.people?.students[0]?.name ?? null}
+                    fresh={query.isFetchedAfterMount && thread === null}
+                    tabs={tabs}
+                  />
+                )}
+              </CrmWrite>
             )}
           </KeyboardFrame>
         ) : query.isError ? (

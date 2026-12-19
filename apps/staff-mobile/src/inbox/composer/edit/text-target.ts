@@ -29,6 +29,10 @@ export const bareText = (text: string, editing: MessageView | null): boolean =>
 export const textMax = (editing: MessageView | null): number =>
   WA_TEXT_MAX - (editing ? CORRECTION_PREFIX_ROOM : 0);
 
+/** Only a correction must fit in one text; a longer reply goes in parts (useLongSend). */
+export const tooLongFor = (text: string, editing: MessageView | null): boolean =>
+  editing !== null && text.length > textMax(editing);
+
 /** An edit session ends only from its own tap, never a newer one (#694 follow-up item 4). */
 export function useTextTarget() {
   const { reply, setReply, editing, editSession, editSent } = useChatActions();
@@ -40,6 +44,6 @@ export function useTextTarget() {
   const out = (text: string) => textOut(text, { reply, editing });
   const bare = (text: string) => bareText(text, editing);
   // Nothing to send, or no room left for the API's prefix (round 4 of #694).
-  const blocked = (text: string) => bare(text) || text.length > textMax(editing);
+  const blocked = (text: string) => bare(text) || tooLongFor(text, editing);
   return { out, session: editSession, sent, bare, blocked };
 }
