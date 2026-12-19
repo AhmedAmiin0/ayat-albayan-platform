@@ -3,9 +3,8 @@ import { AccountHead } from '@/features/people/account/AccountHead';
 import { AccountAppearance } from '@/features/people/account/sections/AccountAppearance';
 import { AvatarSection } from '@/features/people/account/sections/AvatarSection';
 import { EmailSection } from '@/features/people/account/sections/EmailSection';
-import { McpSection } from '@/features/people/account/sections/McpSection';
+import { AccountSecurity } from '@/features/people/account/sections/AccountSecurity';
 import { NameSection } from '@/features/people/account/sections/NameSection';
-import { PasswordSection } from '@/features/people/account/sections/PasswordSection';
 import { PhoneSection } from '@/features/people/account/sections/PhoneSection';
 import { AccountSkeleton } from './AccountSkeleton';
 import type { AccountPageProps } from './AccountPage.types';
@@ -54,8 +53,7 @@ export function AccountPage(props: AccountPageProps) {
             <EmailSection profile={data} onDone={v.notify} />
           </div>
         )}
-        {v.panel === 'security' && <PasswordSection onDone={v.notify} />}
-        {v.mcp && <McpSection key={v.profile.data?.id} />}
+        {v.panel === 'security' && <AccountSecurity onDone={v.notify} />}
         {v.panel === 'appearance' && <AccountAppearance />}
       </TabPanel>
       {v.toast && <Toast message={v.toast} onDismiss={v.dismiss} />}

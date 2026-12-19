@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([switch]$Logout)
+param([switch]$Logout, [switch]$NoBrowser)
 
 $ErrorActionPreference = 'Stop'
 $api = 'https://api.ayatalbayan.com'
@@ -17,7 +17,7 @@ if ($Logout) {
 try {
     $page = 'https://app.ayatalbayan.com/account?tab=security'
     Write-Host "Create a read-only MCP token at $page"
-    Start-Process -FilePath $page
+    if (-not $NoBrowser) { Start-Process -FilePath $page }
     $secret = Read-Host 'Paste the MCP token here' -AsSecureString
     $token = [System.Net.NetworkCredential]::new('', $secret).Password.Trim()
     if ($token -cnotmatch '^ab_mcp_[A-Za-z0-9_-]{43}$') { throw 'Invalid token' }

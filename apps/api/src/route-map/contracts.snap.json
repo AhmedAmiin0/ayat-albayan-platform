@@ -55636,7 +55636,7 @@
      ]
     },
     "permissions": {
-     "maxItems": 97,
+     "maxItems": 98,
      "type": "array",
      "items": {
       "type": "string",
@@ -90575,7 +90575,7 @@
      ]
     },
     "permissions": {
-     "maxItems": 97,
+     "maxItems": 98,
      "type": "array",
      "items": {
       "type": "string",

@@ -9,5 +9,5 @@ revoke all on public.mcp_sessions from public, anon, authenticated;
 grant select, insert, update, delete on public.mcp_sessions to service_role;
 
 insert into public.role_permissions (role_id, permission)
-select id, 'mcp.use' from public.roles where is_system and key = 'admin'
+select r.id, 'mcp.use' from public.roles r where r.is_system and r.key in ('admin')
 on conflict do nothing;

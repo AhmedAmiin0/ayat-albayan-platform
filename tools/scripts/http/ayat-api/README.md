@@ -16,6 +16,7 @@ From the repository root, run this in your own Windows PowerShell terminal.
 ```
 
 The browser opens [My account → Security](https://app.ayatalbayan.com/account?tab=security).
+Use `-NoBrowser` if you already have the page open.
 Sign in, choose **Create access token**, and paste the token into the local hidden prompt.
 Keep it out of chat, files and shell history. The platform shows the token once. Only a digest
 is stored on the server. It expires after one hour. Creating another token invalidates the previous

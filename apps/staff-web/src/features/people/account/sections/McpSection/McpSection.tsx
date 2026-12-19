@@ -4,7 +4,7 @@ import { McpToken } from './McpToken';
 import { useMcpSection } from './use-mcp-section';
 
 export function McpSection() {
-  const { state, change, time, token, note, copy, hide } = useMcpSection();
+  const { state, change, action, time, token, note, copy, hide } = useMcpSection();
   const words = t.account.mcp;
   return (
     <AccountSection title={words.title}>
@@ -15,28 +15,10 @@ export function McpSection() {
         {time && <p className="font-semibold text-ink">{words.active.replace('{time}', time)}</p>}
         {token && <McpToken token={token} copy={copy} hide={hide} />}
         <div className="flex flex-wrap items-center gap-2">
-          {state.isError && (
-            <Button type="button" onClick={() => void state.refetch()}>
-              {t.account.retry}
-            </Button>
-          )}
-          {state.isSuccess && !time && (
-            <Button
-              type="button"
-              disabled={change.isPending}
-              onClick={() => change.mutate('issue')}
-            >
-              {words.create}
-            </Button>
-          )}
-          {time && (
-            <Button
-              type="button"
-              variant="danger"
-              disabled={change.isPending}
-              onClick={() => change.mutate('revoke')}
-            >
-              {words.revoke}
+          {action && (
+            <Button type="button" variant={action.variant} disabled={change.isPending}
+              onClick={action.run}>
+              {action.label}
             </Button>
           )}
         </div>

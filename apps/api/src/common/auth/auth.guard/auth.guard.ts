@@ -13,7 +13,7 @@ import { IS_PUBLIC, PERMISSION, SIGNED_IN } from '@/common/auth/decorators';
 import { forbidden } from '@/common/http/errors';
 import { AccountDisabledError, PERMISSION_RESOLVER, type PermissionResolver } from '@/common/auth/permissions';
 import type { AuthUser } from '@/common/auth/verify-token';
-import { checkMcpRead } from '@/common/auth/mcp/mcp-verifier';
+import { checkMcpRead } from '@/common/auth/mcp';
 import { isAdmin } from '@/common/auth/roles';
 
 export { PERMISSION_RESOLVER, systemResolver } from '@/common/auth/permissions';

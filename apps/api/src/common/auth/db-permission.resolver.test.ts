@@ -65,6 +65,23 @@ describe('dbPermissionResolver', () => {
     await expect(resolve(user('admin'))).rejects.toBeInstanceOf(AccountDisabledError);
   });
 
+  it('rechecks the current grant and base role on every MCP request', async () => {
+    const admin = { data: { role: 'admin', role_id: 'c1' } };
+    const teacher = { data: { role: 'teacher', role_id: 'c2' } };
+    const { resolve } = setup({
+      profiles: [admin, admin, teacher],
+      roles: [
+        roleRow('custom', false, ['mcp.use']),
+        roleRow('custom', false, []),
+        roleRow('other', false, ['mcp.use']),
+      ],
+    });
+    const login = { ...user('admin'), mcp: true } as const;
+    await expect(resolve(login)).resolves.toContain('mcp.use');
+    await expect(resolve(login)).resolves.not.toContain('mcp.use');
+    await expect(resolve(login)).resolves.not.toContain('mcp.use');
+  });
+
   it('caches per user until cleared', async () => {
     const { resolve, calls } = setup({
       profiles: [{ data: { role: 'sales', role_id: null } }],

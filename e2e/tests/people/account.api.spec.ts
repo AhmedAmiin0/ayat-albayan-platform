@@ -1,6 +1,6 @@
 import { accountRow, accountUser } from '../../support/account';
 import { seedUser } from '../../support/core/db';
-import { expect, test } from '../../support/core/fixtures';
+import { ar, expect, test } from '../../support/core/fixtures';
 import { API, bearer } from '../../support/core/messages';
 import { dropLogins, expectSignedIn, signInAs } from '../../support/people/users-control';
 
@@ -36,6 +36,36 @@ test.describe('account API: no self role change', () => {
     const only = await page.request.patch(`${API}/me/profile`, { headers, data: { role: 'admin' } });
     expect(only.status()).toBe(400);
     expect((await accountRow(USER.email))?.role).toBe('sales');
+    await page.context().close();
+  });
+});
+
+test.describe('account security: MCP', () => {
+  const admin = accountUser('mcp-access');
+  test.beforeEach(() => test.skip(test.info().project.name !== 'desktop', 'One admin session'));
+  test.beforeAll(async () => {
+    await seedUser({ ...admin, role: 'admin' });
+  });
+  test.afterAll(async () => {
+    await dropLogins([admin.email]);
+  });
+
+  test('a scoped token reads students, cannot mint tokens and stops working on revoke', async ({
+    browser,
+  }) => {
+    const page = await signInAs(browser, admin);
+    await expectSignedIn(page);
+    await page.goto('/account?tab=security');
+    const words = ar.account.mcp;
+    await page.getByRole('button', { name: words.create }).click();
+    const token = await page.getByLabel(words.token, { exact: true }).inputValue();
+    const headers = { authorization: 'Bearer ' + token };
+    const read = () => page.request.get(API + '/students?pageSize=1', { headers });
+    expect((await read()).status()).toBe(200);
+    expect((await page.request.post(API + '/auth/mcp', { headers })).status()).toBe(403);
+    await page.getByRole('button', { name: words.revoke }).click();
+    await expect(page.getByText(words.revoked)).toBeVisible();
+    expect((await read()).status()).toBe(401);
     await page.context().close();
   });
 });

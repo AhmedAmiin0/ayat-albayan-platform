@@ -1,7 +1,8 @@
+import { currentServerNow } from '@ab/client-core';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { mockCall } from '@ab/testing/mock-call';
-import { meQuery, t } from '@ab/web-kit';
+import { meQuery, t, type Me } from '@ab/web-kit';
 import { PROFILE, renderWithClient } from '@/features/people/account/account-test-kit';
 import { AccountPage } from '@/features/people/account/AccountPage';
 
@@ -17,18 +18,20 @@ const token = 'ab_mcp_' + 'a'.repeat(43);
 beforeEach(() => {
   api.reset();
   api.answer('GET', '/auth/mcp', { expiresAt: null });
-  api.answer('POST', '/auth/mcp', { token, expiresAt: '2099-01-01T10:00:00Z' });
+  const expiresAt = new Date(currentServerNow().getTime() + 3_600_000).toISOString();
+  api.answer('POST', '/auth/mcp', { token, expiresAt });
 });
 
 async function open(role: 'admin' | 'teacher', granted: boolean) {
   api.answer('GET', '/me/profile', { ...PROFILE, role: { ...PROFILE.role, base: role } });
   const { client } = renderWithClient(<AccountPage tab="security" onTab={vi.fn()} />);
-  client.setQueryData(meQuery.queryKey, {
+  const me: Me = {
     id: PROFILE.id,
     role,
     email: null,
     permissions: granted ? ['mcp.use'] : [],
-  });
+  };
+  client.setQueryData(meQuery.queryKey, me);
   await screen.findByRole('region', { name: t.account.password.title });
 }
 

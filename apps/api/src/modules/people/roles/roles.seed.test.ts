@@ -32,6 +32,7 @@ const LATER = [
   '20261117130300_short_link_codes_template.sql',
   '20261217000600_price_lists.sql',
   '20261218000200_meeting_permission_keys.sql',
+  '20261219121053_mcp_sessions.sql',
 ]
   .map((file) => readFileSync(join(MIGRATIONS, file), 'utf8'))
   .join('\n');
