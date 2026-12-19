@@ -11387,6 +11387,10 @@
       "open": "Open settings",
       "later": "Later"
     },
-    "missed": "You missed a lesson call"
+    "missed": "You missed a lesson call",
+    "mobile": {
+      "theStudent": "the student",
+      "theTeacher": "the teacher"
+    }
   }
 }

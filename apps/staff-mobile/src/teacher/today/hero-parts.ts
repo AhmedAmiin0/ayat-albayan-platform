@@ -42,5 +42,9 @@ export function earlyLine({ win, way, clock }: EarlyInput): string | null {
 }
 
 /** Null unless next, or running with a live room. */
+/** The ring buttons follow the join window, so an answer never lands on a closed room. */
+export const joinOpen = (win: ReturnType<typeof joinWindow> | null): boolean =>
+  win?.state === 'open';
+
 export const heroWord = (hero: Hero<LessonView>, now: Date) =>
   hero.kind === 'next' || isRoomLive(hero.lesson.room) ? teacherWord(hero.lesson, now) : null;
