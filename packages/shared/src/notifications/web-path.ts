@@ -2,6 +2,7 @@ import { ALL_PUSH_KINDS, HOME_BY_ROLE, type AnyPushKind, type UserRole } from '@
 import { E164_RE } from '@ab/core';
 import { THREAD_REF_RE } from '../messaging';
 import { OPEN_COURSE } from './course-notice';
+import { familyNotificationPath, lessonRingStaffPath } from './web-path-lesson';
 
 // Where a bell row opens on the web (R-NOT-01). `data` is PushService's { kind, ...event.data }:
 // untrusted JSON, so every field is checked (E.164 phone, thread ref, uuid ids) and anything else
@@ -104,6 +105,8 @@ const ROUTES: Record<AnyPushKind, (area: Area, data: Data) => string> = {
   // The teacher's home holds the lesson's confirm and cancel; the family's is the portal.
   lesson_attend_ask: (area) => HOME_BY_ROLE[area],
   lesson_attend_ring: (area) => HOME_BY_ROLE[area],
+  lesson_call: lessonRingStaffPath,
+  lesson_call_missed: lessonRingStaffPath,
   // A note names no number: the inbox list, where the chat's note is.
   inbox_mention: (area) => inbox(area, null),
   // The family app's kinds (docs/50 §5.6) reach only portal logins (their home, '/portal'); a
@@ -136,13 +139,12 @@ export function notificationKind(data: Data): AnyPushKind | null {
 /**
  * The web path a bell row opens for the signed-in base role: admin kinds as the app's push map
  * (inbox ?phone=, /admin, the student), new_student → the teacher's calendar (the student for
- * admins), meeting_invite → /meeting/$id (the meetings list without a valid id). A non-staff role
- * (a family login: '/portal', where lesson_starting and report_sent land) or an unknown kind → the
- * role's home ('/' when signed out).
+ * admins), meeting_invite → /meeting/$id (the meetings list without a valid id). A family login
+ * gets '/portal' or a ring's join page; an unknown kind the role's home ('/' when signed out).
  */
 export function webNotificationPath(data: Data, role: UserRole | null): string {
-  if (!isArea(role)) return role ? HOME_BY_ROLE[role] : '/';
   const kind = notificationKind(data);
+  if (!isArea(role)) return role ? familyNotificationPath(kind, data, role) : '/';
   if (!kind) return HOME_BY_ROLE[role];
   return opensCourse(data) ? coursePath(role, data) : ROUTES[kind](role, data);
 }

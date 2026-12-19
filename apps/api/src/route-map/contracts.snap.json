@@ -4635,6 +4635,8 @@
          "lesson_request_declined",
          "lesson_attend_ask",
          "lesson_attend_ring",
+         "lesson_call",
+         "lesson_call_missed",
          "new_lead",
          "new_message",
          "lesson_needs_confirmation",
@@ -4853,6 +4855,8 @@
            "lesson_request_declined",
            "lesson_attend_ask",
            "lesson_attend_ring",
+           "lesson_call",
+           "lesson_call_missed",
            "new_lead",
            "new_message",
            "lesson_needs_confirmation",
@@ -15264,6 +15268,140 @@
    ]
   }
  },
+ "GET /lessons/:id/ring": {
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    }
+   },
+   "required": [
+    "id"
+   ]
+  },
+  "query": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "student": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    }
+   },
+   "required": [
+    "student"
+   ]
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "server_now": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+    },
+    "can_ring": {
+     "type": "boolean"
+    },
+    "refusal": {
+     "anyOf": [
+      {
+       "type": "string",
+       "enum": [
+        "call_disabled",
+        "call_window_closed",
+        "already_in_room",
+        "daily_limit"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "rings_left": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 9007199254740991
+    },
+    "daily_max": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 9007199254740991
+    },
+    "ring_seconds": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 9007199254740991
+    },
+    "last": {
+     "anyOf": [
+      {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string",
+         "format": "uuid",
+         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+        },
+        "state": {
+         "type": "string",
+         "enum": [
+          "ringing",
+          "answered",
+          "declined",
+          "missed",
+          "cancelled"
+         ]
+        },
+        "created_at": {
+         "type": "string",
+         "format": "date-time",
+         "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+        },
+        "ended_at": {
+         "anyOf": [
+          {
+           "type": "string",
+           "format": "date-time",
+           "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        }
+       },
+       "required": [
+        "id",
+        "state",
+        "created_at",
+        "ended_at"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "required": [
+    "server_now",
+    "can_ring",
+    "refusal",
+    "rings_left",
+    "daily_max",
+    "ring_seconds",
+    "last"
+   ]
+  }
+ },
  "GET /lessons/:id/word-marks": {
   "params": {
    "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -16710,6 +16848,8 @@
          "payment_received",
          "lesson_attend_ask",
          "lesson_attend_ring",
+         "lesson_call",
+         "lesson_call_missed",
          "inbox_mention",
          "lesson_starting",
          "report_sent",
@@ -21378,6 +21518,132 @@
    },
    "required": [
     "items"
+   ]
+  }
+ },
+ "GET /portal/students/:id/lessons/:lessonId/ring": {
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    },
+    "lessonId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    }
+   },
+   "required": [
+    "id",
+    "lessonId"
+   ]
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "server_now": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+    },
+    "can_ring": {
+     "type": "boolean"
+    },
+    "refusal": {
+     "anyOf": [
+      {
+       "type": "string",
+       "enum": [
+        "call_disabled",
+        "call_window_closed",
+        "already_in_room",
+        "daily_limit"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "rings_left": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 9007199254740991
+    },
+    "daily_max": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 9007199254740991
+    },
+    "ring_seconds": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 9007199254740991
+    },
+    "last": {
+     "anyOf": [
+      {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string",
+         "format": "uuid",
+         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+        },
+        "state": {
+         "type": "string",
+         "enum": [
+          "ringing",
+          "answered",
+          "declined",
+          "missed",
+          "cancelled"
+         ]
+        },
+        "created_at": {
+         "type": "string",
+         "format": "date-time",
+         "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+        },
+        "ended_at": {
+         "anyOf": [
+          {
+           "type": "string",
+           "format": "date-time",
+           "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        }
+       },
+       "required": [
+        "id",
+        "state",
+        "created_at",
+        "ended_at"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "required": [
+    "server_now",
+    "can_ring",
+    "refusal",
+    "rings_left",
+    "daily_max",
+    "ring_seconds",
+    "last"
    ]
   }
  },
@@ -34537,6 +34803,19 @@
      "minimum": 1,
      "maximum": 5
     },
+    "lesson_call_enabled": {
+     "type": "boolean"
+    },
+    "lesson_call_daily_max": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 5
+    },
+    "lesson_call_ring_seconds": {
+     "type": "integer",
+     "minimum": 15,
+     "maximum": 60
+    },
     "join_opens_before_min": {
      "type": "integer",
      "minimum": 0,
@@ -34853,6 +35132,9 @@
     "lesson_attend_ring_enabled",
     "lesson_ring_first_min",
     "lesson_ring_second_min",
+    "lesson_call_enabled",
+    "lesson_call_daily_max",
+    "lesson_call_ring_seconds",
     "join_opens_before_min",
     "join_closes_after_min",
     "default_meeting_title",
@@ -50262,6 +50544,8 @@
       "lesson_request_declined",
       "lesson_attend_ask",
       "lesson_attend_ring",
+      "lesson_call",
+      "lesson_call_missed",
       "new_lead",
       "new_message",
       "lesson_needs_confirmation",
@@ -50480,6 +50764,8 @@
         "lesson_request_declined",
         "lesson_attend_ask",
         "lesson_attend_ring",
+        "lesson_call",
+        "lesson_call_missed",
         "new_lead",
         "new_message",
         "lesson_needs_confirmation",
@@ -50885,6 +51171,8 @@
       "lesson_request_declined",
       "lesson_attend_ask",
       "lesson_attend_ring",
+      "lesson_call",
+      "lesson_call_missed",
       "new_lead",
       "new_message",
       "lesson_needs_confirmation",
@@ -51103,6 +51391,8 @@
         "lesson_request_declined",
         "lesson_attend_ask",
         "lesson_attend_ring",
+        "lesson_call",
+        "lesson_call_missed",
         "new_lead",
         "new_message",
         "lesson_needs_confirmation",
@@ -58717,6 +59007,19 @@
      "minimum": 1,
      "maximum": 5
     },
+    "lesson_call_enabled": {
+     "type": "boolean"
+    },
+    "lesson_call_daily_max": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 5
+    },
+    "lesson_call_ring_seconds": {
+     "type": "integer",
+     "minimum": 15,
+     "maximum": 60
+    },
     "join_opens_before_min": {
      "type": "integer",
      "minimum": 0,
@@ -59036,6 +59339,9 @@
        "lesson_attend_ring_enabled",
        "lesson_ring_first_min",
        "lesson_ring_second_min",
+       "lesson_call_enabled",
+       "lesson_call_daily_max",
+       "lesson_call_ring_seconds",
        "join_opens_before_min",
        "join_closes_after_min",
        "default_meeting_title",
@@ -59146,6 +59452,9 @@
        "lesson_attend_ring_enabled",
        "lesson_ring_first_min",
        "lesson_ring_second_min",
+       "lesson_call_enabled",
+       "lesson_call_daily_max",
+       "lesson_call_ring_seconds",
        "join_opens_before_min",
        "join_closes_after_min",
        "default_meeting_title",
@@ -59247,6 +59556,9 @@
     "lesson_attend_ring_enabled",
     "lesson_ring_first_min",
     "lesson_ring_second_min",
+    "lesson_call_enabled",
+    "lesson_call_daily_max",
+    "lesson_call_ring_seconds",
     "join_opens_before_min",
     "join_closes_after_min",
     "default_meeting_title",
@@ -78088,6 +78400,62 @@
    ]
   }
  },
+ "POST /lessons/:id/ring": {
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    }
+   },
+   "required": [
+    "id"
+   ]
+  },
+  "body": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "studentId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    }
+   },
+   "required": [
+    "studentId"
+   ]
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "ring_id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    },
+    "rings_left": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 9007199254740991
+    },
+    "ends_at": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+    }
+   },
+   "required": [
+    "ring_id",
+    "rings_left",
+    "ends_at"
+   ]
+  }
+ },
  "POST /lessons/:id/room/join": {
   "params": {
    "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -86978,6 +87346,54 @@
    ]
   }
  },
+ "POST /portal/students/:id/lessons/:lessonId/ring": {
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    },
+    "lessonId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    }
+   },
+   "required": [
+    "id",
+    "lessonId"
+   ]
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "ring_id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    },
+    "rings_left": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 9007199254740991
+    },
+    "ends_at": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+    }
+   },
+   "required": [
+    "ring_id",
+    "rings_left",
+    "ends_at"
+   ]
+  }
+ },
  "POST /portal/students/:id/lessons/:lessonId/room-link": {
   "params": {
    "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -88098,6 +88514,68 @@
     "role"
    ]
   }
+ },
+ "POST /public/lesson-rings/:id/answer": {
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    }
+   },
+   "required": [
+    "id"
+   ]
+  },
+  "body": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "token": {
+     "type": "string",
+     "minLength": 32,
+     "maxLength": 128
+    }
+   },
+   "required": [
+    "token"
+   ]
+  },
+  "response": "empty"
+ },
+ "POST /public/lesson-rings/:id/decline": {
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    }
+   },
+   "required": [
+    "id"
+   ]
+  },
+  "body": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "token": {
+     "type": "string",
+     "minLength": 32,
+     "maxLength": 128
+    }
+   },
+   "required": [
+    "token"
+   ]
+  },
+  "response": "empty"
  },
  "POST /public/meetings/:token/join": {
   "params": {
@@ -118124,6 +118602,12 @@
     },
     "ringChannel": {
      "type": "boolean"
+    },
+    "callScreen": {
+     "type": "boolean"
+    },
+    "fullScreenOk": {
+     "type": "boolean"
     }
    },
    "required": [
@@ -118381,6 +118865,19 @@
      "minimum": 1,
      "maximum": 5
     },
+    "lesson_call_enabled": {
+     "type": "boolean"
+    },
+    "lesson_call_daily_max": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 5
+    },
+    "lesson_call_ring_seconds": {
+     "type": "integer",
+     "minimum": 15,
+     "maximum": 60
+    },
     "join_opens_before_min": {
      "type": "integer",
      "minimum": 0,
@@ -118697,6 +119194,9 @@
     "lesson_attend_ring_enabled",
     "lesson_ring_first_min",
     "lesson_ring_second_min",
+    "lesson_call_enabled",
+    "lesson_call_daily_max",
+    "lesson_call_ring_seconds",
     "join_opens_before_min",
     "join_closes_after_min",
     "default_meeting_title",
@@ -118939,6 +119439,19 @@
      "minimum": 1,
      "maximum": 5
     },
+    "lesson_call_enabled": {
+     "type": "boolean"
+    },
+    "lesson_call_daily_max": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 5
+    },
+    "lesson_call_ring_seconds": {
+     "type": "integer",
+     "minimum": 15,
+     "maximum": 60
+    },
     "join_opens_before_min": {
      "type": "integer",
      "minimum": 0,
@@ -119255,6 +119768,9 @@
     "lesson_attend_ring_enabled",
     "lesson_ring_first_min",
     "lesson_ring_second_min",
+    "lesson_call_enabled",
+    "lesson_call_daily_max",
+    "lesson_call_ring_seconds",
     "join_opens_before_min",
     "join_closes_after_min",
     "default_meeting_title",
@@ -119498,6 +120014,19 @@
      "minimum": 1,
      "maximum": 5
     },
+    "lesson_call_enabled": {
+     "type": "boolean"
+    },
+    "lesson_call_daily_max": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 5
+    },
+    "lesson_call_ring_seconds": {
+     "type": "integer",
+     "minimum": 15,
+     "maximum": 60
+    },
     "join_opens_before_min": {
      "type": "integer",
      "minimum": 0,
@@ -119814,6 +120343,9 @@
     "lesson_attend_ring_enabled",
     "lesson_ring_first_min",
     "lesson_ring_second_min",
+    "lesson_call_enabled",
+    "lesson_call_daily_max",
+    "lesson_call_ring_seconds",
     "join_opens_before_min",
     "join_closes_after_min",
     "default_meeting_title",

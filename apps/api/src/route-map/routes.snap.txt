@@ -130,6 +130,7 @@ GET /lessons/:id/page-marks access=reports.read guards=- code=- PageMarksControl
 GET /lessons/:id/recordings access=recordings.read guards=- code=- ModerationController.recordingsOf
 GET /lessons/:id/report-form access=reports.read guards=- code=- ReportEntryController.form
 GET /lessons/:id/resources access=lessons.read guards=- code=- LessonResourcesController.staffList
+GET /lessons/:id/ring access=classroom.join guards=- code=- LessonCallController.staffState
 GET /lessons/:id/word-marks access=reports.read guards=- code=- WordMarksController.list
 GET /lessons/day access=lessons.read guards=- code=- LessonsController.day
 GET /lessons/overview access=lessons.read guards=- code=- LessonsController.overview
@@ -168,6 +169,7 @@ GET /portal/students/:id/history access=self.portal guards=- code=- PortalContro
 GET /portal/students/:id/lessons access=self.portal guards=- code=- PortalController.upcoming
 GET /portal/students/:id/lessons/:lessonId/files access=self.portal guards=- code=- PortalAssetsController.lesson
 GET /portal/students/:id/lessons/:lessonId/resources access=self.portal guards=- code=- LessonResourcesController.portalList
+GET /portal/students/:id/lessons/:lessonId/ring access=self.portal guards=- code=- LessonCallController.familyState
 GET /portal/students/:id/lessons/:lessonId/slots access=self.portal guards=- code=- PortalLessonActionsController.free
 GET /portal/students/:id/package access=self.portal guards=- code=- PortalRecordsController.currentPackage
 GET /portal/students/:id/recordings access=self.portal guards=- code=- PortalAssetsController.recordings
@@ -447,6 +449,7 @@ POST /lessons/:id/join-link/url access=classroom.host guards=- code=200 Classroo
 POST /lessons/:id/page-marks access=reports.write guards=- code=200 PageMarksController.save
 POST /lessons/:id/propose access=self.teacher guards=- code=- LessonProposalsController.propose
 POST /lessons/:id/reschedule access=lessons.write guards=- code=200 LessonRescheduleController.reschedule
+POST /lessons/:id/ring access=classroom.join guards=- code=200 LessonCallController.staffRing
 POST /lessons/:id/room/join access=classroom.join guards=- code=200 ClassroomController.join
 POST /lessons/:id/room/open access=classroom.host guards=- code=200 RoomOpenController.open
 POST /lessons/:id/room/participants/:identity/mute access=classroom.moderate guards=- code=204 LessonMuteController.mute
@@ -495,6 +498,7 @@ POST /portal/students/:id/lessons/:lessonId/cancel access=self.portal guards=- c
 POST /portal/students/:id/lessons/:lessonId/confirm access=self.portal guards=- code=200 PortalLessonActionsController.confirm
 POST /portal/students/:id/lessons/:lessonId/join access=self.portal guards=- code=200 PortalController.join
 POST /portal/students/:id/lessons/:lessonId/request access=self.portal guards=- code=200 PortalLessonActionsController.request
+POST /portal/students/:id/lessons/:lessonId/ring access=self.portal guards=- code=200 LessonCallController.familyRing
 POST /portal/students/:id/lessons/:lessonId/room-link access=self.portal guards=- code=200 PortalController.roomLink
 POST /portal/students/:id/lessons/:lessonId/withdraw access=self.portal guards=- code=200 PortalLessonActionsController.withdraw
 POST /portal/students/:id/meetings/:meetingId/join access=self.portal guards=- code=200 PortalMeetingsController.join
@@ -504,6 +508,8 @@ POST /price-lists access=pricing.manage guards=- code=- PriceListsController.pub
 POST /pricing/list-pdf access=pricing.read guards=- code=201 PricingController.listPdf
 POST /public/feedback/:token access=public guards=- code=200 FeedbackPublicController.submit
 POST /public/join/:linkToken access=public guards=- code=200 ClassroomPublicController.join
+POST /public/lesson-rings/:id/answer access=public guards=- code=204 LessonRingPublicController.answer
+POST /public/lesson-rings/:id/decline access=public guards=- code=204 LessonRingPublicController.decline
 POST /public/meetings/:token/join access=public guards=- code=200 InternalMeetingsPublicController.join
 POST /public/report-pages/:publicId/code access=public guards=ReportPublicLimit code=202 ReportPublicController.code
 POST /public/report-pages/:publicId/verify access=public guards=ReportPublicLimit code=204 ReportPublicController.verify

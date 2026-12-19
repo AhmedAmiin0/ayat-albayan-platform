@@ -26,13 +26,14 @@ export async function liveSessions(db: Db, ids: readonly (string | null)[]): Pro
 export async function liveTokens<P extends { id: string; push_tokens: string[] }>(
   db: Db,
   profiles: readonly P[],
-): Promise<(P & { ring_tokens: string[] })[]> {
-  const none = () => profiles.map((p) => ({ ...p, push_tokens: [], ring_tokens: [] }));
+): Promise<(P & { ring_tokens: string[]; call_tokens: string[] })[]> {
+  const none = () =>
+    profiles.map((p) => ({ ...p, push_tokens: [], ring_tokens: [], call_tokens: [] }));
   const all = profiles.flatMap((p) => p.push_tokens);
   if (all.length === 0) return none();
   const { data, error } = await db
     .from('push_device_sessions')
-    .select('token, profile_id, session_id, contested_at, unregistered_at, ring_channel')
+    .select('token, profile_id, session_id, contested_at, unregistered_at, ring_channel, call_screen')
     .in('token', all);
   if (error) return none();
   const live = await orFallback(liveSessions(db, data.map((b) => b.session_id)), null, 'push live sessions read');
@@ -40,11 +41,14 @@ export async function liveTokens<P extends { id: string; push_tokens: string[] }
   const pushable = data.filter(
     (b) => !b.contested_at && !b.unregistered_at && live.has(b.session_id),
   );
-  const ok = new Set(pushable.map((b) => `${b.profile_id}|${b.token}`));
+  const keysOf = (bs: typeof pushable) => new Set(bs.map((b) => `${b.profile_id}|${b.token}`));
+  const ok = keysOf(pushable);
   // docs/76 §5: the phones that created the ring channel; any other gets a ring on default.
-  const ring = new Set(pushable.filter((b) => b.ring_channel).map((b) => `${b.profile_id}|${b.token}`));
+  const ring = keysOf(pushable.filter((b) => b.ring_channel));
+  // docs/79 §3: the phones with the call screen; only they may get a data-only call.
+  const call = keysOf(pushable.filter((b) => b.call_screen));
   return profiles.map((p) => {
     const mine = (keys: Set<string>) => p.push_tokens.filter((t) => keys.has(`${p.id}|${t}`));
-    return { ...p, push_tokens: mine(ok), ring_tokens: mine(ring) };
+    return { ...p, push_tokens: mine(ok), ring_tokens: mine(ring), call_tokens: mine(call) };
   });
 }

@@ -3100,6 +3100,80 @@ export type Database = {
           },
         ];
       };
+      lesson_rings: {
+        Row: {
+          academy_day: string;
+          caller_profile_id: string;
+          created_at: string;
+          decline_token_hash: string;
+          direction: string;
+          ended_at: string | null;
+          ends_at: string;
+          id: string;
+          lesson_id: string;
+          seq: number;
+          state: string;
+          student_id: string;
+        };
+        Insert: {
+          academy_day: string;
+          caller_profile_id: string;
+          created_at?: string;
+          decline_token_hash: string;
+          direction: string;
+          ended_at?: string | null;
+          ends_at: string;
+          id?: string;
+          lesson_id: string;
+          seq: number;
+          state?: string;
+          student_id: string;
+        };
+        Update: {
+          academy_day?: string;
+          caller_profile_id?: string;
+          created_at?: string;
+          decline_token_hash?: string;
+          direction?: string;
+          ended_at?: string | null;
+          ends_at?: string;
+          id?: string;
+          lesson_id?: string;
+          seq?: number;
+          state?: string;
+          student_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'lesson_rings_caller_profile_id_fkey';
+            columns: ['caller_profile_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'lesson_rings_lesson_id_fkey';
+            columns: ['lesson_id'];
+            isOneToOne: false;
+            referencedRelation: 'lessons';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'lesson_rings_lesson_id_student_id_fkey';
+            columns: ['lesson_id', 'student_id'];
+            isOneToOne: false;
+            referencedRelation: 'lesson_students';
+            referencedColumns: ['lesson_id', 'student_id'];
+          },
+          {
+            foreignKeyName: 'lesson_rings_student_id_fkey';
+            columns: ['student_id'];
+            isOneToOne: false;
+            referencedRelation: 'students';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       lesson_students: {
         Row: {
           attendance: Database['public']['Enums']['attendance'] | null;
@@ -4281,10 +4355,12 @@ export type Database = {
       };
       push_device_sessions: {
         Row: {
+          call_screen: boolean;
           contested_at: string | null;
           created_at: string;
           device_fp: string | null;
           device_key_hash: string | null;
+          full_screen_ok: boolean;
           profile_id: string;
           ring_channel: boolean;
           session_id: string;
@@ -4292,10 +4368,12 @@ export type Database = {
           unregistered_at: string | null;
         };
         Insert: {
+          call_screen?: boolean;
           contested_at?: string | null;
           created_at?: string;
           device_fp?: string | null;
           device_key_hash?: string | null;
+          full_screen_ok?: boolean;
           profile_id: string;
           ring_channel?: boolean;
           session_id: string;
@@ -4303,10 +4381,12 @@ export type Database = {
           unregistered_at?: string | null;
         };
         Update: {
+          call_screen?: boolean;
           contested_at?: string | null;
           created_at?: string;
           device_fp?: string | null;
           device_key_hash?: string | null;
+          full_screen_ok?: boolean;
           profile_id?: string;
           ring_channel?: boolean;
           session_id?: string;
@@ -7511,6 +7591,8 @@ export type Database = {
         | 'lesson_request_declined'
         | 'lesson_attend_ask'
         | 'lesson_attend_ring'
+        | 'lesson_call'
+        | 'lesson_call_missed'
         | 'inbox_mention';
       report_status: 'draft' | 'submitted';
       schedule_rule_status: 'active' | 'paused' | 'ended';
@@ -7722,6 +7804,8 @@ export const Constants = {
         'lesson_request_declined',
         'lesson_attend_ask',
         'lesson_attend_ring',
+        'lesson_call',
+        'lesson_call_missed',
         'inbox_mention',
       ],
       report_status: ['draft', 'submitted'],

@@ -38,6 +38,7 @@ export * from './classroom/room/livekit/errors';
 export * from './classroom/room/livekit/window-hint';
 export * from './components/channel/channel-kit';
 export * from './components/channel/api';
+export * from './components/lesson-call';
 export * from './components/channel/presence/PresenceStatus/PresenceStatus';
 export * from './components/channel/presence/presence-pick';
 export * from './components/channel/presence/use-presence-watch';

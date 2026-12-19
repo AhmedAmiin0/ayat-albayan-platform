@@ -2,14 +2,17 @@ import type { PlanAction } from '@ab/client-core';
 import type { LessonView } from '@ab/schedule';
 import { clockOf } from '@ab/time';
 import { LessonReportLinks } from '@/features/reporting/reports';
-import { StaffJoinButton } from '@/features/teaching/classroom';
+import { LessonRings, StaffJoinButton } from '@/features/teaching/classroom';
 import { LessonActions, studentNames } from '@/features/teaching/schedule';
 import { useClock, useLessonStatusText, cn } from '@ab/web-kit';
 import { TeacherCardHead } from '@/features/teaching/teacher/lessons/parts/TeacherCardHead';
 import { TeacherLessonLead } from '@/features/teaching/teacher/lessons/parts/TeacherLessonLead';
 import { TeacherLessonPeers } from '@/features/teaching/teacher/lessons/parts/TeacherLessonPeers';
 import { teacherWord } from '@/features/teaching/teacher/lessons/parts/teacher-word';
-import { useTeacherPlan } from '@/features/teaching/teacher/lessons/parts/use-teacher-plan';
+import {
+  useTeacherPlan,
+  type TeacherPlan,
+} from '@/features/teaching/teacher/lessons/parts/use-teacher-plan';
 
 export interface TeacherLessonCardProps {
   lesson: LessonView;
@@ -24,6 +27,9 @@ export interface TeacherLessonCardProps {
 
 /** The card draws the reports itself, one per student (docs/49 «Drawer rule»), never as a lead. */
 const cardLead = (lead: PlanAction | null) => (lead === 'report' ? null : lead);
+
+/** Rings call into our classroom while the lesson is on (docs/79 §2); the server gates the rest. */
+const ringsShown = (plan: TeacherPlan): boolean => plan.way === 'room' && plan.phase === 'live';
 
 /** One lesson for the teacher (R-TCH-03, R-SCH-08, docs/48); her own link replaces our room. */
 export function TeacherLessonCard(props: TeacherLessonCardProps) {
@@ -56,6 +62,7 @@ export function TeacherLessonCard(props: TeacherLessonCardProps) {
         filled={plan.lead === 'report' && leadFilled}
       />
       {room && lead !== 'join' && <StaffJoinButton lesson={lesson} size="lg" variant="secondary" />}
+      {ringsShown(plan) && <LessonRings lesson={lesson} />}
       <TeacherLessonPeers {...{ lesson, plan, tz, fallbackLink, onDone }} />
       <LessonActions lesson={lesson} onDone={onDone} size="lg" teacher />
     </article>

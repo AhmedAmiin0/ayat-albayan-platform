@@ -30,7 +30,7 @@ describe('SettingsHub (/admin/settings, R-MSG-01, docs/26b §1)', () => {
     expect(search().getAttribute('placeholder')).toBe(H.placeholder);
     expect(screen.getByRole('table', { name: H.caption })).toBeTruthy();
     expect(screen.getAllByRole('rowheader')).toHaveLength(6);
-    expect(await screen.findByText(new RegExp(counted(H.valuesCount, 70)))).toBeTruthy();
+    expect(await screen.findByText(new RegExp(counted(H.valuesCount, 73)))).toBeTruthy();
   });
 
   it('says «6 أقسام» with the plural forms, and adds no frame of its own (the shell frames it)', () => {
