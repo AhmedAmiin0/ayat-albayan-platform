@@ -13,6 +13,7 @@ import { IS_PUBLIC, PERMISSION, SIGNED_IN } from '@/common/auth/decorators';
 import { forbidden } from '@/common/http/errors';
 import { AccountDisabledError, PERMISSION_RESOLVER, type PermissionResolver } from '@/common/auth/permissions';
 import type { AuthUser } from '@/common/auth/verify-token';
+import { checkMcpRead } from '@/common/auth/mcp';
 import { isAdmin } from '@/common/auth/roles';
 
 export { PERMISSION_RESOLVER, systemResolver } from '@/common/auth/permissions';
@@ -58,6 +59,7 @@ export class AuthGuard implements CanActivate {
     const user = await this.authenticate(req.headers['authorization']);
     const signedIn = this.reflector.getAllAndOverride<boolean>(SIGNED_IN, targets);
     const permissions = await this.permissionsOf(user, signedIn);
+    if (user.mcp) checkMcpRead(ctx.getHandler(), { ...user, permissions });
     req.user = { ...user, permissions, isTest: await this.isTest(user) };
 
     if (signedIn) return true;

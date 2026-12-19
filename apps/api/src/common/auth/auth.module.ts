@@ -10,6 +10,7 @@ import { DB, type Db } from '@/common/db/db.module';
 import { AuthGuard, TOKEN_VERIFIER } from './auth.guard';
 import { dbPermissionResolver } from './db-permission.resolver';
 import { CurrentUser, SignedIn } from './decorators';
+import { McpController, McpRepo, mcpVerifier } from './mcp';
 import { MeZoneRepo } from './me-zone.repo';
 import { PermissionCache } from './permission.cache';
 import { PERMISSION_RESOLVER } from './permissions';
@@ -39,14 +40,15 @@ export class AuthController {
  */
 @Global()
 @Module({
-  controllers: [AuthController],
+  controllers: [AuthController, McpController],
   providers: [
     {
       provide: TOKEN_VERIFIER,
-      useFactory: () => {
+      inject: [McpRepo],
+      useFactory: (repo: McpRepo) => {
         const env = loadEnv();
         const jwtSecret = env.SUPABASE_JWT_SECRET;
-        return createTokenVerifier({ supabaseUrl: env.SUPABASE_URL, jwtSecret });
+        return mcpVerifier(createTokenVerifier({ supabaseUrl: env.SUPABASE_URL, jwtSecret }), repo);
       },
     },
     {
@@ -68,6 +70,7 @@ export class AuthController {
     },
     { provide: APP_GUARD, useClass: AuthGuard },
     MeZoneRepo,
+    McpRepo,
   ],
   exports: [PermissionCache, PERMISSION_RESOLVER, MeZoneRepo, TestFlagReader],
 })

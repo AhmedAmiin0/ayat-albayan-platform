@@ -1,0 +1,5 @@
+[mcp_servers.ayat_api]
+command = "node"
+args = ["tools/scripts/http/ayat-api/index.mjs"]
+env_vars = ["AYAT_API_TOKEN"]
+tool_timeout_sec = 30
