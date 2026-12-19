@@ -1,4 +1,5 @@
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
+import type { ReactNode } from 'react';
 import { Text } from 'react-native';
 import {
   CREDS,
@@ -20,7 +21,8 @@ beforeEach(() => {
   p = fakePlatform();
 });
 
-test("the people list carries the app's ring buttons (docs/79 §3: inside the room)", async () => {
+/** Joins the lesson as its teacher and comes into the live room. */
+async function enter(ring?: ReactNode) {
   const fetchJoin = jest.fn(async () => ({ ...CREDS, role: 'teacher' as const }));
   await render(
     withInsets(
@@ -29,12 +31,22 @@ test("the people list carries the app's ring buttons (docs/79 §3: inside the ro
         target={LESSON}
         onExit={jest.fn()}
         fetchJoin={fetchJoin}
-        ring={<Text testID="app-ring">ring</Text>}
+        ring={ring}
       />,
     ),
   );
   await press(t.mobileRoom.preview.join);
   await act(async () => p.client.push({ status: 'connected', tiles: [me] }));
+}
+
+test('the ring buttons dock over the controls, not in the people list (docs/79 §3)', async () => {
+  await enter(<Text testID="app-ring">ring</Text>);
+  expect(within(screen.getByTestId('room-ring')).getByTestId('app-ring')).toBeTruthy();
   await press(t.mobileRoom.count.replace('{n}', '1'));
-  expect(screen.getByTestId('app-ring')).toBeTruthy();
+  expect(screen.getAllByTestId('app-ring')).toHaveLength(1);
+});
+
+test('no ring slot from an app without one (the family room)', async () => {
+  await enter();
+  expect(screen.queryByTestId('room-ring')).toBeNull();
 });

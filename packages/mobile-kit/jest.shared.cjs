@@ -101,6 +101,13 @@ jest.mock('./src/biometric/core/bio-lock', () => {
   return bioLockMock;
 });
 
+// jest-expo reports no OS version: an iOS 18 phone, the first whose @expo/ui field reports the
+// caret (GrowingField). A test of another version sets its own.
+Object.defineProperty(require('react-native').Platform, 'Version', {
+  value: '18.0',
+  configurable: true,
+});
+
 // @expo/ui's native views (SwiftUI / Jetpack Compose) have no jest module: stand-ins that carry
 // their props (jest-expo-ui.cjs), so a test reads, types into and dismisses them.
 jest.mock('@expo/ui', () => require('./jest-expo-ui.cjs').universal);

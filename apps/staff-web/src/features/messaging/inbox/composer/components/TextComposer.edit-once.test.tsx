@@ -30,7 +30,7 @@ const FIRST_FIX = sentRow({
   corrects_id: OWN.id,
   created_at: '2026-10-01T10:00:00Z',
 });
-const send = () => screen.getByRole('button', { name: t.inbox.composer.send });
+const send = () => screen.getByRole('button', { name: t.crm.inbox.composer.send });
 const editItems = () => screen.queryAllByRole('button', { name: t.inbox.correction.action });
 
 afterEach(() => {

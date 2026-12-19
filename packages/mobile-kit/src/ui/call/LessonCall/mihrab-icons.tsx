@@ -1,14 +1,14 @@
 import type { CallPalette } from '@ab/catalog';
 import { callScreenSize } from '@ab/catalog';
-import Svg, { Circle, Defs, G, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, Defs, Path, RadialGradient, Stop } from 'react-native-svg';
 
-// The mihrab's drawings (canvas StyleNight): the arch, the lantern and the rosette. Decorative.
+// The mihrab's drawings (canvas StyleNight): the arch and the lantern. Decorative.
 
 const hidden = {
   accessibilityElementsHidden: true,
   importantForAccessibility: 'no-hide-descendants',
 } as const;
-const { arch, lantern, rosette } = callScreenSize;
+const { arch, lantern } = callScreenSize;
 const LANTERN_BOX = `${lantern.left} ${lantern.top} ${lantern.width} ${lantern.height}`;
 
 /** Two nested pointed arches, the inner one fainter. */
@@ -68,28 +68,5 @@ export const LanternArt = ({ c }: { c: CallPalette }) => (
       opacity={0.6}
     />
     <Path d="M108 92 H122 L115 102 Z" fill={c.gold} />
-  </Svg>
-);
-
-const square = (side: number, turn: number) => (
-  <Rect
-    key={turn}
-    x={50 - side / 2}
-    y={50 - side / 2}
-    width={side}
-    height={side}
-    transform={`rotate(${turn} 50 50)`}
-  />
-);
-
-/** The eight-point rosette: two squares at 0°/45°, two smaller at 22.5°/67.5°, two circles. */
-export const RosetteArt = ({ color }: { color: string }) => (
-  <Svg {...hidden} width={rosette} height={rosette} viewBox="0 0 100 100">
-    <G stroke={color} strokeWidth={0.8} fill="none">
-      {[0, 45].map((turn) => square(60, turn))}
-      {[22.5, 67.5].map((turn) => square(44, turn))}
-      <Circle cx={50} cy={50} r={20} />
-      <Circle cx={50} cy={50} r={47} strokeDasharray="1 3" />
-    </G>
   </Svg>
 );

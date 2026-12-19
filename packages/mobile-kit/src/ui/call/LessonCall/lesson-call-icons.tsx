@@ -1,5 +1,5 @@
 import { callScreenSize } from '@ab/catalog';
-import Svg, { G, Path, Rect } from 'react-native-svg';
+import Svg, { G, Path } from 'react-native-svg';
 
 // The call screen's small drawings (canvas StyleNight): decorative, so hidden from readers.
 
@@ -11,7 +11,7 @@ const hidden = {
   accessibilityElementsHidden: true,
   importantForAccessibility: 'no-hide-descendants',
 } as const;
-const { rahl, chevrons, sparkle, starBand } = callScreenSize;
+const { rahl, chevrons, arcade } = callScreenSize;
 const line = { fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
 
 /** A rahl, the folding stand an open mushaf rests on. */
@@ -43,48 +43,28 @@ export const ChevronsIcon = ({ color, flip }: ArtProps & { flip: boolean }) => (
   </Svg>
 );
 
-/** A four-point sparkle. */
-export const SparkleArt = ({ color }: ArtProps) => (
-  <Svg {...hidden} width={sparkle} height={sparkle} viewBox="0 0 14 14">
-    <Path d="M7 0 L8.4 5.6 L14 7 L8.4 8.4 L7 14 L5.6 8.4 L0 7 L5.6 5.6 Z" fill={color} />
-  </Svg>
-);
+const COLUMNS = 9;
+const ROWS = Math.ceil(arcade.height / arcade.step);
 
-const STAR = 16;
-const STEP = 44;
-const STARS = [0, 1].flatMap((row) =>
-  Array.from({ length: 10 }, (_, i) => ({
-    x: i * STEP + (row === 0 ? STEP / 2 : 0),
-    y: 34 + row * STEP,
-  })),
-);
+/** One arch tile of the board's pattern, drawn at a tile's corner (x, y). */
+const archAt = (x: number, y: number) =>
+  `M${x + 4} ${y + 44} V${y + 26} C${x + 4} ${y + 15} ${x + 22} ${y + 6} ${x + 22} ${y + 6} ` +
+  `C${x + 22} ${y + 6} ${x + 40} ${y + 15} ${x + 40} ${y + 26} V${y + 44}`;
 
-/** One eight-point star outline: two squares, the second turned 45°. */
-const Star = ({ x, y, color }: ArtProps & { x: number; y: number }) => (
-  <G stroke={color} strokeWidth={1} fill="none">
-    <Rect x={x - STAR / 2} y={y - STAR / 2} width={STAR} height={STAR} />
-    <Rect
-      x={x - STAR / 2}
-      y={y - STAR / 2}
-      width={STAR}
-      height={STAR}
-      transform={`rotate(45 ${x} ${y})`}
-    />
-  </G>
-);
+const ARCADE = Array.from({ length: ROWS * COLUMNS }, (_, i) =>
+  archAt((i % COLUMNS) * arcade.step, Math.floor(i / COLUMNS) * arcade.step),
+).join(' ');
 
-/** The faint band of eight-point stars along the foot of the screen. */
-export const StarBandArt = ({ color }: ArtProps) => (
+/** The faint arcade of pointed arches along the foot of the screen. */
+export const ArcadeArt = ({ color }: ArtProps) => (
   <Svg
     {...hidden}
-    testID="call-star-band"
+    testID="call-arcade"
     width="100%"
-    height={starBand}
-    viewBox={`0 0 ${STEP * 9} ${starBand}`}
+    height={arcade.height}
+    viewBox={`0 0 ${arcade.step * COLUMNS} ${arcade.height}`}
     preserveAspectRatio="xMidYMax slice"
   >
-    {STARS.map((s) => (
-      <Star key={`${s.x}-${s.y}`} x={s.x} y={s.y} color={color} />
-    ))}
+    <Path d={ARCADE} fill="none" stroke={color} strokeWidth={1} />
   </Svg>
 );

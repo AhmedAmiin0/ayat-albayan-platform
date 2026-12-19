@@ -42,7 +42,7 @@ async function open() {
   await renderWithQuery(<ThreadScreen />, createTestQueryClient());
   await screen.findByText(inbound.body ?? '');
 }
-const box = () => screen.getByLabelText(t.inbox.composer.placeholder);
+const box = () => screen.getByLabelText(t.crm.inbox.composer.placeholder);
 const docked = () => screen.queryByTestId('slash-suggestions');
 async function type(...steps: string[]) {
   for (const step of steps) await fireEvent.changeText(box(), step);

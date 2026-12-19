@@ -38,11 +38,11 @@ test('the footnote shows the ring seconds', async () => {
   expect(screen.getByText(ar.lessonCall.footnote.replace('{seconds}', '30'))).toBeOnTheScreen();
 });
 
-test('no picture of a person: the avatar is the first letter, named for readers', async () => {
+test('no picture of a person: the avatar is the first letter, hidden from readers', async () => {
   await render(<LessonCall {...aLessonCall({ callerName: '  عبد الرحمن' })} />);
-  const label = ar.lessonCall.avatarLabel.replace('{name}', 'عبد الرحمن');
-  const avatar = screen.getByRole('image', { name: label });
+  const avatar = screen.getByTestId('call-avatar', { includeHiddenElements: true });
   expect(avatar).toHaveTextContent('ع');
+  expect(screen.queryByRole('image')).toBeNull();
 });
 
 test('a long name wraps instead of being cut', async () => {

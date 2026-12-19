@@ -34,7 +34,7 @@ async function openMine(replies = REPLIES) {
   renderWithClient(
     <ReplyComposer thread={thread({ session_open: true })} context={{}} leading={null} />,
   );
-  fireEvent.click(screen.getByRole('button', { name: S.open }));
+  fireEvent.click(screen.getByRole('button', { name: t.crm.inbox.composer.quickReplies }));
   await screen.findByRole('listbox');
   fireEvent.click(screen.getByRole('button', { name: S.manage }));
 }
@@ -91,7 +91,7 @@ describe('«ردودي» behind «إدارة» in the picker', () => {
     renderWithClient(
       <ReplyComposer thread={thread({ session_open: true })} context={{}} leading={null} />,
     );
-    fireEvent.click(screen.getByRole('button', { name: S.open }));
+    fireEvent.click(screen.getByRole('button', { name: t.crm.inbox.composer.quickReplies }));
     fireEvent.click(await screen.findByRole('tab', { name: S.tabMine }));
     await screen.findByRole('option', { name: /متابعة/ });
     expect(screen.queryByRole('button', { name: S.add })).toBeNull();

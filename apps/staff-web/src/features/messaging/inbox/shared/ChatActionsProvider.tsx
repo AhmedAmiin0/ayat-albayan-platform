@@ -10,6 +10,7 @@ import { ForwardDialog } from '@/features/messaging/inbox/messages/forward/Forwa
 import { forwardSummary, type ForwardSummary } from '@/features/messaging/inbox/messages/forward/forward-summary';
 import { useReact } from '@/features/messaging/inbox/messages/reactions/use-react';
 import { ChatSearchProvider } from '@/features/messaging/inbox/search';
+import { SelectionProvider } from '@/features/messaging/inbox/messages/components/select';
 import { threadTitle } from '@/features/messaging/inbox/format';
 
 export interface ChatActionsProviderProps {
@@ -49,10 +50,12 @@ export function ChatActionsProvider({ thread, enabled, children }: ChatActionsPr
 
   return (
     <ChatActionsContext.Provider value={value}>
-      <ChatSearchProvider phone={phone}>{children}</ChatSearchProvider>
+      <SelectionProvider>
+        <ChatSearchProvider phone={phone}>{children}</ChatSearchProvider>
+      </SelectionProvider>
       {forwarding && (
         <ForwardDialog
-          message={forwarding}
+          messages={[forwarding]}
           from={phone}
           onClose={() => setForwarding(null)}
           onDone={(res, names) => {

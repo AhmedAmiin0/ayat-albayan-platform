@@ -34,7 +34,6 @@ export interface CallTexts {
   dir: 'rtl' | 'ltr';
   name: string;
   letter: string;
-  avatarLabel: string;
   subtitle: string;
   chip: string;
   footnote: string;

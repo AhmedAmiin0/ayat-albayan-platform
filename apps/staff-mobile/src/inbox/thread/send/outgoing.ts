@@ -33,6 +33,8 @@ export interface SendInput {
   id: string;
   /** Which sender owns an id pinned after no answer. */
   pin?: PinKind;
+  /** A long reply's first part: the whole reply, which the box gets back if this part fails. */
+  whole?: string;
 }
 
 /** How a send ended: its row (a 2xx), its error, its id. */

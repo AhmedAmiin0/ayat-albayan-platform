@@ -64,15 +64,17 @@ beforeEach(() => {
 });
 afterEach(() => jest.useRealTimers());
 
-test('a text message: «نسخ النص» after «رد», no «تنزيل»; it opens the sheet with the exact, selectable text', async () => {
+test('a text message: «نسخ» and «تحديد جزء من النص» after «رد», no «تنزيل»; the part opens the sheet with the exact, selectable text', async () => {
   const menu = await longPress(text);
   expect(labels(menu)).toEqual([
     t.inbox.reply.action,
     t.inbox.copy.label,
+    t.crm.inbox.select.part,
     t.inbox.forward.action,
+    t.crm.inbox.select.many,
     t.inbox.hide.action,
   ]);
-  await fireEvent.press(menu.getByRole('button', { name: t.inbox.copy.label }));
+  await fireEvent.press(menu.getByRole('button', { name: t.crm.inbox.select.part }));
   await act(async () => jest.runOnlyPendingTimers());
   const copied = screen.getByTestId('copy-text');
   expect(copied.props.selectable).toBe(true);

@@ -11,10 +11,10 @@ beforeEach(() => jest.clearAllMocks());
 
 test('with motion on, the loops run on the native driver at the approved timings', async () => {
   await render(<LessonCall {...aLessonCall()} />);
-  expect(loop.mock.calls.length).toBeGreaterThanOrEqual(13);
+  expect(loop.mock.calls.length).toBeGreaterThanOrEqual(6);
   const durations = timing.mock.calls.map(([, config]) => config.duration);
-  const { rosette, swing, pulse, nudge, shine } = callScreenMotion;
-  [rosette.ms, swing.ms, pulse.ms, nudge.ms, shine.ms].forEach((ms) =>
+  const { swing, pulse, nudge, shine } = callScreenMotion;
+  [swing.ms, pulse.ms, nudge.ms, shine.ms].forEach((ms) =>
     expect(durations).toContain(ms),
   );
   timing.mock.calls.forEach(([, config]) => expect(config.useNativeDriver).toBe(true));

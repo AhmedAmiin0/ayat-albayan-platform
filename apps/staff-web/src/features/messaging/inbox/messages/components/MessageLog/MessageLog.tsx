@@ -1,4 +1,5 @@
 import { correctionsOf, type CallView, type MessageView, type ThreadLesson } from '@ab/shared';
+import type { ReactNode } from 'react';
 import { windowEnd } from '@ab/client-core';
 import { useRef, useState } from 'react';
 import { Button, t, useNow } from '@ab/web-kit';
@@ -13,6 +14,7 @@ import { logNow } from '@/features/messaging/inbox/messages/lib/log-now';
 import { ReplyActionsProvider } from '@/features/messaging/inbox/messages/reply-actions';
 import { useAnchorScroll, type LogAnchor }
   from '@/features/messaging/inbox/messages/lib/use-anchor-scroll';
+import { NoteBubble, useLogNotes } from '@/features/messaging/inbox/threads/crm';
 
 export interface MessageLogProps {
   /** The chat's number: her own last send in it (own-send) snaps the log down. */
@@ -52,6 +54,29 @@ function Day({ label }: { label: string }) {
   );
 }
 
+interface EntryContext {
+  now: Date;
+  canCall: boolean;
+  corrected: ReadonlyMap<string, string>;
+  waitingKeys: ReadonlySet<string>;
+}
+
+/** One log row: a day, a call, an internal note (never selectable), a hidden or a shown bubble. */
+function entryOf(item: LogItem, c: EntryContext): ReactNode {
+  if (item.kind === 'day') return <Day key={item.key} label={item.label} />;
+  if (item.kind === 'call') {
+    return <CallEntry key={item.call.id} call={item.call} canCall={c.canCall} />;
+  }
+  if (item.kind === 'note') return <NoteBubble key={item.note.id} note={item.note} />;
+  const m = item.message;
+  if (m.hidden) return <HiddenBubble key={m.id} message={m} />;
+  const waiting = m.status === 'queued' && !!m.template_key && c.waitingKeys.has(m.template_key);
+  const fix = c.corrected.get(m.id);
+  return (
+    <MessageBubble key={m.id} message={m} now={c.now} correctedBy={fix} waitingTemplate={waiting} />
+  );
+}
+
 /** Stays pinned to the newest unless scrolled up; her own send always snaps to the bottom. */
 export function MessageLog({ lessons, ...props }: MessageLogProps) {
   // The chat's WhatsApp calls (docs/28), at their time among the messages; nothing asked while calls are off.
@@ -86,7 +111,8 @@ function LogView({ phone, messages, hasMore, loadingOlder, onOlder, waitingKeys,
   const now = logNow(useNow(), stamps);
   const from = hasMore ? (messages[0]?.created_at ?? null) : null;
   const to = anchor ? windowEnd(messages) : null; // a window's later calls belong to later days
-  const items: LogItem[] = withDays(messages, now, calls && { list: calls, from, to });
+  const notes = useLogNotes();
+  const items: LogItem[] = withDays(messages, now, { list: calls ?? [], from, to, notes });
   const seen = awayAt === null ? -1 : messages.findIndex((m) => m.id === awayAt);
   const unseen = seen < 0 ? 0 : messages.length - 1 - seen;
   const corrected = correctionsOf(messages);
@@ -112,23 +138,7 @@ function LogView({ phone, messages, hasMore, loadingOlder, onOlder, waitingKeys,
       <div role="log" aria-label={t.messages.log}>
         {/* minmax(0,1fr): a long unbroken link never widens the column past the chat (it scrolled sideways). */}
         <ol className="grid grid-cols-[minmax(0,1fr)] gap-2.5">
-          {items.map((item) =>
-            item.kind === 'day' ? (
-              <Day key={item.key} label={item.label} />
-            ) : item.kind === 'call' ? (
-              <CallEntry key={item.call.id} call={item.call} canCall={canCall} />
-            ) : item.message.hidden ? (
-              <HiddenBubble key={item.message.id} message={item.message} />
-            ) : (
-              <MessageBubble
-                key={item.message.id}
-                message={item.message}
-                now={now}
-                correctedBy={corrected.get(item.message.id)}
-                waitingTemplate={item.message.status === 'queued' && !!item.message.template_key && waitingKeys.has(item.message.template_key)}
-              />
-            ),
-          )}
+          {items.map((item) => entryOf(item, { now, canCall, corrected, waitingKeys }))}
         </ol>
       </div>
       {(anchor !== undefined || awayAt !== null) && (

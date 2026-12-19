@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Pressable, View, type TextStyle, type ViewStyle } from 'react-native';
-import { AppText, useInset, type, useTheme } from '@ab/mobile-kit';
+import { AppText, shape, space, useInset, type, useTheme } from '@ab/mobile-kit';
+import { ROW_DENSITY } from './chat-row.style';
 
 interface ChatRowProps {
   /** The avatar, centred on the row's height. */
@@ -14,27 +15,33 @@ interface ChatRowProps {
   preview: ReactNode;
   /** At the far end of line 2: the unread count or the failed chip. */
   badge: ReactNode;
+  /** An optional line 3 under the preview (the gated list's channel and owner). */
+  meta?: ReactNode;
   /** Read after the row (the family's ring word); absent = none. */
   hint?: string;
+  /** The compact list: 56pt rows instead of 76 (the board's density switch). */
+  compact?: boolean;
   onPress: () => void;
 }
 
-const line: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: 8 };
+const line: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space[2] };
 
 /** The pressable row's frame: its own fill and rule unless an inset group draws them. */
-function useRowStyle(): (state: { pressed: boolean }) => ViewStyle[] {
+function useRowStyle(compact: boolean): (state: { pressed: boolean }) => ViewStyle[] {
   const { color } = useTheme();
   const inset = useInset();
   const row: ViewStyle = {
-    minHeight: 72,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
+    paddingHorizontal: space[4],
+    ...ROW_DENSITY[compact ? 'compact' : 'roomy'],
     ...(inset
       ? null
-      : { borderBottomWidth: 1, borderBottomColor: color.rule, backgroundColor: color.raised }),
+      : {
+          borderBottomWidth: shape.stroke.thin,
+          borderBottomColor: color.rule,
+          backgroundColor: color.raised,
+        }),
   };
   const down: ViewStyle = { backgroundColor: color.sunk, opacity: 0.85 };
   return ({ pressed }) => (pressed ? [row, down] : [row]);
@@ -71,7 +78,7 @@ export function ChatRow(p: ChatRowProps) {
       accessibilityRole="button"
       accessibilityHint={p.hint}
       onPress={p.onPress}
-      style={useRowStyle()}
+      style={useRowStyle(p.compact === true)}
     >
       {p.leading}
       <View style={{ flex: 1, gap: 2 }}>
@@ -80,11 +87,12 @@ export function ChatRow(p: ChatRowProps) {
           {p.time}
         </View>
         <View style={line}>
-          <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+          <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: space[1] }}>
             {p.preview}
           </View>
           {p.badge}
         </View>
+        {p.meta}
       </View>
     </Pressable>
   );

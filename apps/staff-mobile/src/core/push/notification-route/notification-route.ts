@@ -57,12 +57,12 @@ const ROUTES: Record<PushKind, (data: unknown) => string> = {
   lesson_cancelled: toStudent,
   course_paused: toStudent,
   course_resumed: toStudent,
-  // A payment came in: the student (the balance card is on that screen).
   payment_received: toStudent,
   lesson_attend_ask: () => '/',
   lesson_attend_ring: () => '/',
   lesson_call: (data) => pushLessonRoom(data) ?? '/',
   lesson_call_missed: (data) => pushLessonRoom(data) ?? '/',
+  inbox_mention: toThread,
 };
 
 const tabOf = (href: string): TabRoute => (href.startsWith('/inbox') ? 'inbox' : href.startsWith('/students') ? 'students' : 'today');
@@ -125,6 +125,7 @@ const TEACHER_ROUTES: Record<PushKind, (data: unknown, can: Can) => string> = {
   lesson_attend_ring: () => TEACHER_TODAY,
   lesson_call: (data) => pushLessonRoom(data) ?? TEACHER_TODAY,
   lesson_call_missed: (data) => pushLessonRoom(data) ?? TEACHER_TODAY,
+  inbox_mention: toTeacherThread,
 };
 
 /** The teacher screen a tapped push opens; null for anything that is not one of our pushes. */

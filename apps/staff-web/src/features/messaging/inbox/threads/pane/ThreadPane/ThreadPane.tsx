@@ -1,11 +1,10 @@
 import { threadBadge } from '@ab/shared';
-import { type QueryKey, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useId, useState, type ReactNode } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useId, useState, type ReactNode } from 'react';
 import { FormAlert, Toast, useBelowShell, t } from '@ab/web-kit';
 import { teacherMeQuery } from '@/features/teaching/teacher/api';
 import { templatesQuery } from '@/features/messaging/templates/api';
 import { leadByPhoneQuery } from '@/features/messaging/inbox/api/api';
-import { isThreadDetail, threadKeys } from '@/features/messaging/inbox/api/keys';
 import { useLiveThread } from '@/features/messaging/inbox/api/thread-delta';
 import { ChatActionsProvider } from '@/features/messaging/inbox/shared/ChatActionsProvider';
 import { Composer } from '@/features/messaging/inbox/composer/components/Composer';
@@ -26,6 +25,9 @@ import { ThreadSideSheet } from '@/features/messaging/inbox/threads/pane/ThreadS
 import { useChatAccess } from '@/features/messaging/inbox/shared/use-chat-access';
 import { useWindowFocus } from '@/features/messaging/inbox/threads/pane/use-window-focus';
 import { useThreadLog } from '@/features/messaging/inbox/threads/pane/anchor';
+import { useReadRefresh } from '@/features/messaging/inbox/threads/pane/use-read-refresh';
+import { CrmChatBar, CrmContactPanel, CrmReply } from '@/features/messaging/inbox/threads/crm';
+import { useCrmPane } from '@/features/messaging/inbox/threads/crm';
 
 export interface ThreadPaneProps {
   phone: string;
@@ -40,7 +42,6 @@ export interface ThreadPaneProps {
  * sales actions' dialogs sit above that switch (SalesChatFrame), so crossing 900px keeps them.
  */
 export function ThreadPane({ phone, listSearch }: ThreadPaneProps) {
-  const queryClient = useQueryClient();
   const headingId = useId();
   // Toasts live here because after registering the aside becomes the family's panel.
   const [notice, setNotice] = useState<LeadNotice | null>(null);
@@ -48,6 +49,7 @@ export function ThreadPane({ phone, listSearch }: ThreadPaneProps) {
   const [sheet, setSheet] = useState(false);
   const mode = useInboxMode();
   const access = useChatAccess(mode);
+  const crm = useCrmPane(phone); // docs/77-crm-inbox-plan Task 6
   const detail = useLiveThread(phone);
   // The live pages, or the window around a search hit (docs/37): what the log shows.
   const chat = useThreadLog(phone, detail);
@@ -61,13 +63,7 @@ export function ThreadPane({ phone, listSearch }: ThreadPaneProps) {
   // /leads is the admin's: never asked in teacher mode (the API also nulls lead_id there).
   const isLead = admin && !!th?.lead_id && !th.guardian_id && !th.teacher_id;
   const lead = useQuery({ ...leadByPhoneQuery(phone), enabled: isLead });
-  const loaded = detail.isSuccess;
-  // Opening the thread marks their messages read (H2): refresh the unread counts (list + fihris).
-  useEffect(() => {
-    if (!loaded) return;
-    const notDetail = ({ queryKey }: { queryKey: QueryKey }) => !isThreadDetail(queryKey);
-    void queryClient.invalidateQueries({ queryKey: threadKeys.all, predicate: notDetail });
-  }, [loaded, phone, queryClient]);
+  useReadRefresh(detail.isSuccess, phone);
 
   if (detail.isPending) return <p className="text-sm text-ink-3">{t.common.loading}</p>;
   // A failed background poll (data kept) does not blank the chat: the log shows a status line instead.
@@ -79,12 +75,13 @@ export function ThreadPane({ phone, listSearch }: ThreadPaneProps) {
   // Sales keeps the children for its header line; their packages arrive nulled, so no badge (admin only).
   const people = teacherMode ? null : (first?.people ?? null);
   const family = admin && people?.guardian ? people : null;
-  const panel = isLead || !!family;
+  const panel = isLead || !!family || crm.open;
   const aside = panel && !phoneView;
   const side = (
     <>
       {isLead && <LeadPanel phone={phone} onNotice={setNotice} />}
       {family && <SubscribePanel people={family} />}
+      <CrmContactPanel phone={phone} lessons={context.lessons} />
     </>
   );
   const sheetLabel = isLead ? t.inbox.leadSheet : t.inbox.subscriptionSheet;
@@ -108,6 +105,7 @@ export function ThreadPane({ phone, listSearch }: ThreadPaneProps) {
           {chat.problem ?? t.common.error}
         </p>
       )}
+      <CrmChatBar phone={phone} />
       <MessageLog
         phone={phone}
         {...chat}
@@ -122,7 +120,7 @@ export function ThreadPane({ phone, listSearch }: ThreadPaneProps) {
       {readOnly}
     </p>
   ) : (
-    <Composer key={phone} thread={th} context={context} />
+    <CrmReply phone={phone} reply={<Composer key={phone} thread={th} context={context} />} />
   );
   const body = (actions: ReactNode) =>
     phoneView ? (
@@ -144,5 +142,5 @@ export function ThreadPane({ phone, listSearch }: ThreadPaneProps) {
       <ThreadPaneWide labelledBy={headingId} header={<ThreadHeader {...headerProps} action={<>{opener && <span className="@3xl/thread:hidden">{opener}</span>}{actions}</>} />} log={log('shell')} reply={reply} aside={aside} side={side} toast={!sheetOpen && toast} />
     );
   const frame = <SalesChatFrame key={phone} thread={th} lists={first?.lists} compact={phoneView}>{body}</SalesChatFrame>;
-  return <ChatActionsProvider thread={th} enabled={!readOnly && !teacherMode}>{frame}</ChatActionsProvider>;
+  return <ChatActionsProvider thread={th} enabled={!readOnly && !teacherMode && !crm.preview}>{frame}</ChatActionsProvider>;
 }

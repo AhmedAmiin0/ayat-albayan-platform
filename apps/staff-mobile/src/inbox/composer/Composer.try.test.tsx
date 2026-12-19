@@ -48,7 +48,7 @@ test('a Kapso chat line after the window: the reopen bar over the box and the pa
   await open({ ...CLOSED, try_after_window: true });
   expect(await screen.findByText(t.inbox.reopenBar.closed)).toBeTruthy();
   expect(screen.getByRole('button', { name: t.inbox.reopenBar.action })).toBeTruthy();
-  expect(screen.getByLabelText(t.inbox.composer.placeholder)).toBeTruthy();
+  expect(screen.getByLabelText(t.crm.inbox.composer.placeholder)).toBeTruthy();
   expect(screen.getByRole('button', { name: t.inbox.composer.attach })).toBeTruthy();
   expect(screen.queryByTestId('closed-row')).toBeNull();
 });
@@ -61,13 +61,13 @@ test('a reopen template live: «sent» with its tick, texts still held, no butto
   expect(screen.getByText(tick)).toBeTruthy();
   expect(screen.getByText(t.inbox.reopenBar.held)).toBeTruthy();
   expect(screen.queryByRole('button', { name: t.inbox.reopenBar.action })).toBeNull();
-  expect(screen.getByLabelText(t.inbox.composer.placeholder)).toBeTruthy();
+  expect(screen.getByLabelText(t.crm.inbox.composer.placeholder)).toBeTruthy();
 });
 
 test('a meta chat line after the window: the bar, no box, «أرسل قالبًا» (any template) under it', async () => {
   await open(CLOSED);
   expect(await screen.findByRole('button', { name: t.inbox.reopenBar.action })).toBeTruthy();
-  expect(screen.queryByLabelText(t.inbox.composer.placeholder)).toBeNull();
+  expect(screen.queryByLabelText(t.crm.inbox.composer.placeholder)).toBeNull();
   expect(screen.getByTestId('closed-row')).toBeTruthy();
   expect(screen.queryByTestId('closed-note')).toBeNull();
 });

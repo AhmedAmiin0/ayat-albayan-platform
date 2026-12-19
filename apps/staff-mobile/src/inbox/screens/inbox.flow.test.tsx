@@ -26,7 +26,7 @@ test('list → lead thread → reply → back: no row tags, the reply is sent on
   expect(app.pathname()).toBe(`/inbox/thread/${PHONE}`);
   expect(backend.sent('GET /threads/:phone')).toHaveLength(1);
 
-  await fireEvent.changeText(screen.getByLabelText(t.inbox.composer.placeholder), 'أهلًا يا هدى');
+  await fireEvent.changeText(screen.getByLabelText(t.crm.inbox.composer.placeholder), 'أهلًا يا هدى');
   await fireEvent.press(screen.getByRole('button', { name: t.inbox.composer.send }));
   expect(await screen.findByText('أهلًا يا هدى')).toBeTruthy();
   await waitFor(() => expect(backend.sent('POST /threads/:phone/text')).toHaveLength(1));
@@ -48,7 +48,7 @@ test('a closed session: no free text, the template sheet → params → POST /th
   await fireEvent.press(await screen.findByRole('button', { name: /أم يوسف/ }));
   await screen.findByText('هل الحلقة بكرة؟');
   expect(app.pathname()).toBe(`/inbox/thread/${GUARDIAN_PHONE}`);
-  expect(screen.queryByLabelText(t.inbox.composer.placeholder)).toBeNull();
+  expect(screen.queryByLabelText(t.crm.inbox.composer.placeholder)).toBeNull();
 
   await fireEvent.press(screen.getByRole('button', { name: t.inbox.composer.sendTemplate }));
   await fireEvent.press(await screen.findByText(names.lesson_reminder_plain));

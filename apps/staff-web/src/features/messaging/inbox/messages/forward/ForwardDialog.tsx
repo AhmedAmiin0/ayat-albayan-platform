@@ -1,18 +1,21 @@
 import type { StaffTree as InboxMode } from '@ab/client-core';
+import { counted } from '@ab/core';
 import { FORWARD_MAX_TARGETS, type ForwardResponse, type MessageView, type ThreadView } from '@ab/shared';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useRef, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
 import { Button, Dialog, FormAlert, SearchInput, t } from '@ab/web-kit';
 import { useDebounced } from '@/features/finance/pricing/use-debounced';
 import { threadsQuery } from '@/features/messaging/inbox/api/api';
-import { forwardMessage } from '@/features/messaging/inbox/api/api.forward';
 import { ForwardList } from './ForwardList';
 import { threadTitle } from '@/features/messaging/inbox/format';
 import { showsPhone, useInboxMode } from '@/features/messaging/inbox/shared/mode';
-import { refreshSentLists } from '@/features/messaging/inbox/api/send-cache';
+import { useForwardSend } from './use-forward-send';
 
 export interface ForwardDialogProps {
-  message: MessageView;
+  /** One message, or several picked in multi-select (sent oldest first). */
+  messages: readonly MessageView[];
+  /** Several picked: a chat past its 24 h window cannot be picked at all. */
+  many?: boolean;
   /** The chat it is in: not offered as a target. */
   from: string;
   onClose: () => void;
@@ -26,22 +29,18 @@ const max = String(FORWARD_MAX_TARGETS);
 const pickedName = (th: ThreadView, mode: InboxMode): string | null =>
   showsPhone(mode) ? th.display_name : threadTitle(th, mode);
 
-/** An out-of-window chat can be picked and the server skips it; retries reuse the id (rule 8). */
-export function ForwardDialog({ message, from, onClose, onDone }: ForwardDialogProps) {
-  const queryClient = useQueryClient();
+/**
+ * One message: an out-of-window chat can be picked and the server skips it. Several: it cannot be
+ * picked. Retries reuse the ids (rule 8).
+ */
+export function ForwardDialog(props: ForwardDialogProps) {
+  const { messages, many = false, from, onClose, onDone } = props;
   const mode = useInboxMode();
   const [q, setQ] = useState('');
   const search = useDebounced(q.trim(), 300);
   const list = useQuery(threadsQuery(search ? { page: 1, q: search } : { page: 1 }));
   const [picked, setPicked] = useState<ReadonlyMap<string, string | null>>(new Map());
-  const request = useRef({ key: '', id: '' });
-  const send = useMutation({
-    mutationFn: forwardMessage,
-    onSuccess: (res) => {
-      onDone(res, picked);
-      refreshSentLists(queryClient);
-    },
-  });
+  const { send, submit } = useForwardSend({ messages, picked, onDone });
   const full = picked.size >= FORWARD_MAX_TARGETS;
   const toggle = (th: ThreadView) => {
     const next = new Map(picked);
@@ -49,25 +48,18 @@ export function ForwardDialog({ message, from, onClose, onDone }: ForwardDialogP
     else if (!full) next.set(th.phone_e164, pickedName(th, mode));
     setPicked(next);
   };
-  const submit = () => {
-    const targets = [...picked.keys()];
-    if (targets.length === 0 || send.isPending) return;
-    // The message is part of the key: one id is never reused for another message (dedup would replay it).
-    const key = `${message.id}:${targets.join(',')}`;
-    if (request.current.key !== key) request.current = { key, id: crypto.randomUUID() };
-    send.mutate({ messageId: message.id, targets, clientRequestId: request.current.id });
-  };
   const threads = (list.data?.items ?? []).filter((th) => th.phone_e164 !== from);
   const counter = t.inbox.forward.selected.replace('{count}', String(picked.size)).replace('{max}', max);
 
   return (
     <Dialog
-      title={t.inbox.forward.title}
+      title={many ? counted(t.inbox.forward.titleMany, messages.length) : t.inbox.forward.title}
       onClose={onClose}
       layout="center"
       className="sm:max-w-[480px]"
       hint={
         <span aria-live="polite">
+          {many && <span className="block">{t.crm.inbox.select.forwardPick.replace('{max}', max)}</span>}
           {counter}
           {full && <span className="block">{t.inbox.forward.max.replace('{max}', max)}</span>}
         </span>
@@ -102,7 +94,13 @@ export function ForwardDialog({ message, from, onClose, onDone }: ForwardDialogP
         ) : threads.length === 0 ? (
           <p className="text-sm text-ink-3">{t.inbox.forward.empty}</p>
         ) : (
-          <ForwardList threads={threads} picked={picked} full={full} onToggle={toggle} />
+          <ForwardList
+            threads={threads}
+            picked={picked}
+            full={full}
+            lockClosed={many}
+            onToggle={toggle}
+          />
         )}
       </div>
     </Dialog>

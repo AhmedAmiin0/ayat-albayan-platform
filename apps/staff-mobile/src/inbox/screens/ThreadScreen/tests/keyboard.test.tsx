@@ -57,7 +57,7 @@ async function open() {
 
 test('the composer is inside the frame that clears the keyboard, with the list above it', async () => {
   const frame = await open();
-  expect(within(frame).getByLabelText(t.inbox.composer.placeholder)).toBeTruthy();
+  expect(within(frame).getByLabelText(t.crm.inbox.composer.placeholder)).toBeTruthy();
   expect(within(frame).getByText(inbound.body ?? '')).toBeTruthy();
 });
 

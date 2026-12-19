@@ -16,13 +16,14 @@ const STATUSES: Readonly<Record<RingStatus, (name: string) => string>> = {
   answered: () => t.lessonCall.button.answered,
 };
 
-/** The button's words from its face; the last ring's outcome names the callee. */
+/** The button's words from its face: the outcome names the callee, the help line its count. */
 export function ringButtonFace({ view, name, busy }: RingButtonProps): RingButtonFace {
   const label = LABELS[view.label]();
   return {
     label,
     named: t.lessonCall.web.named.replace('{label}', label).replace('{name}', name),
     status: view.status ? STATUSES[view.status](name) : null,
+    hint: view.hint ? t.lessonCall.button[view.hint.key].replace('{n}', String(view.hint.n)) : null,
     disabled: !view.enabled || busy === true,
   };
 }

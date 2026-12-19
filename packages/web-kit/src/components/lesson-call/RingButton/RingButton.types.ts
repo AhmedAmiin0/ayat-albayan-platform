@@ -16,5 +16,6 @@ export interface RingButtonFace {
   label: string;
   named: string;
   status: string | null;
+  hint: string | null;
   disabled: boolean;
 }

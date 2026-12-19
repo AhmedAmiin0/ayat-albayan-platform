@@ -3543,6 +3543,12 @@
         "line_not_configured": "The line is not set up on the server",
         "files_forbidden": "Sending files is not available to you",
         "send_failed": "Could not send"
+      },
+      "titleMany": {
+        "one": "Forward 1 message",
+        "two": "Forward 2 messages",
+        "few": "Forward {n} messages",
+        "other": "Forward {n} messages"
       }
     },
     "share": {
@@ -3603,7 +3609,7 @@
       "freeTextOver": "The text is too long; only the first {max} characters will be sent.",
       "freeTextHint": "WhatsApp needs the text on one line, so lines are joined with « · », as in the preview.",
       "placeholder": "Message",
-      "placeholderDesktop": "Type a message — Enter to send, Shift+Enter for a new line",
+      "placeholderDesktop": "Write your reply — Enter to send, Shift+Enter for a new line",
       "send": "Send",
       "sending": "Sending…",
       "sendTemplate": "Send template",
@@ -3679,7 +3685,10 @@
       "stickerFavourites": "Favourites",
       "stickerRecent": "Recent",
       "stickersEmpty": "No stickers yet. Stickers sent or received in any chat show here.",
-      "stickerSend": "Send sticker"
+      "stickerSend": "Send sticker",
+      "fullTitle": "Reply to {name}",
+      "kind": "What you write",
+      "windowTemplateOnly": "More than 24 hours: approved template only"
     },
     "sessionClosed": "24 hours have passed since their last message, so send a template.",
     "reopenBar": {
@@ -4000,7 +4009,19 @@
         "too_long": "The correction with «Correction:» is longer than WhatsApp allows; shorten it"
       }
     },
-    "searchPlaceholderTeacher": "Search by name or message text"
+    "searchPlaceholderTeacher": "Search by name or message text",
+    "multi": {
+      "bar": "Selected messages"
+    },
+    "select": {
+      "check": "Select message",
+      "count": {
+        "one": "1 message",
+        "two": "2 messages",
+        "few": "{n} messages",
+        "other": "{n} messages"
+      }
+    }
   },
   "mobileFinance": {
     "section": "Payouts and expenses",
@@ -4798,6 +4819,10 @@
       "title": "Payment received",
       "body": "{student}: {amount}"
     },
+    "inbox_mention": {
+      "title": "{name} mentioned you in a note",
+      "body": "{body}"
+    },
     "lesson_starting": {
       "title": "Lesson starting soon",
       "body": "{student}'s lesson at {when}: you can join now"
@@ -5071,6 +5096,7 @@
       "course_paused": "Lessons paused",
       "course_resumed": "Lessons resumed",
       "payment_received": "Payment received",
+      "inbox_mention": "Mention in an internal note",
       "lesson_starting": "Lesson starting soon",
       "report_sent": "Lesson report received",
       "lesson_live": "Lesson started",
@@ -8212,6 +8238,10 @@
         "name": "Payment received",
         "trigger": "When an incoming payment is recorded for a student, to the administration and the student's assistant"
       },
+      "inbox_mention": {
+        "name": "Mention in an internal note",
+        "trigger": "When a team member is mentioned in an internal note on a chat, in the bell only"
+      },
       "lesson_starting": {
         "name": "Lesson starting soon",
         "trigger": "When the lesson's join window opens, to the guardian and the student in the family app"
@@ -11347,6 +11377,144 @@
       }
     }
   },
+  "crm": {
+    "inbox": {
+      "tabs": {
+        "all": "All",
+        "unassigned": "Unassigned",
+        "mine": "My chats",
+        "students": "My students' chats"
+      },
+      "team": {
+        "title": "Team now",
+        "oldestUnanswered": "Oldest unanswered: {minutes} min"
+      },
+      "status": {
+        "open": "Open",
+        "pending": "Awaiting reply",
+        "snoozed": "Snoozed",
+        "closed": "Closed"
+      },
+      "actions": {
+        "close": "End chat",
+        "snooze": "Snooze",
+        "reopen": "Reopen",
+        "assignTitle": "Who handles this chat",
+        "assignedTo": "Assigned to: {name}",
+        "assignedToMe": "Assigned to you",
+        "claim": "Take this chat",
+        "available": "Available for new chats"
+      },
+      "notes": {
+        "label": "Internal note",
+        "new": "New note",
+        "hidden": "The customer doesn't see it",
+        "save": "Save note",
+        "placeholder": "Write a note for your team; use @ to mention a colleague",
+        "excluded": "Internal notes are never sent to customers and are left out of forwarding.",
+        "mentionBell": "{name} mentioned you in a note"
+      },
+      "viewing": "{name} is viewing this chat now",
+      "channel": {
+        "all": "All channels",
+        "whatsapp": "WhatsApp",
+        "instagram": "Instagram",
+        "messenger": "Facebook",
+        "offline": "Not connected"
+      },
+      "preview": {
+        "label": "Preview as",
+        "title": "Preview as they see it"
+      },
+      "empty": "No chats here right now.",
+      "select": {
+        "part": "Select part of the text",
+        "many": "Select several messages",
+        "clear": "Clear selection",
+        "forwardPick": "Choose up to {max} chats",
+        "windowPassed": "More than 24 hours have passed: can't send now",
+        "forwarded": "Forwarded"
+      },
+      "window": {
+        "open": "Reply window open: {hours} {minutes} left. After that only an approved template can be sent.",
+        "chip": "{hours} left to reply",
+        "hours": {
+          "one": "1 hour",
+          "two": "2 hours",
+          "few": "{n} hours",
+          "other": "{n} hours"
+        },
+        "minutes": {
+          "one": "1 minute",
+          "two": "2 minutes",
+          "few": "{n} minutes",
+          "other": "{n} minutes"
+        }
+      },
+      "composer": {
+        "placeholder": "Write your reply",
+        "label": "Reply to the customer",
+        "expand": "Write full screen",
+        "collapse": "Shrink",
+        "emoji": "Emoji",
+        "emojiStickers": "Emoji and stickers",
+        "quickReplies": "Saved replies",
+        "attach": "Attach a file",
+        "send": "Send"
+      },
+      "density": {
+        "compact": "Compact view"
+      },
+      "screen": {
+        "listLabel": "Conversations",
+        "loadMore": "Show more",
+        "unread": {
+          "one": "1 unread message",
+          "two": "2 unread messages",
+          "few": "{n} unread messages",
+          "other": "{n} unread messages"
+        },
+        "teamAll": "Whole team",
+        "online": "Online now",
+        "away": "Offline now",
+        "personFilter": "Filter by person",
+        "channels": "Channels",
+        "unassign": "Unassigned",
+        "claimTaken": "{name} took this conversation first",
+        "claimTakenSomeone": "A colleague took this conversation first",
+        "statusRefused": "The conversation's status cannot change now",
+        "writeFailed": "Could not save. Try again.",
+        "snoozedUntil": "Snoozed until {time}",
+        "snoozeFor": "Snooze for",
+        "snoozePick": "Pick a duration",
+        "snooze": {
+          "hour": "1 hour",
+          "threeHours": "3 hours",
+          "day": "1 day",
+          "week": "1 week"
+        },
+        "roles": {
+          "admin": "Admin",
+          "sales": "Sales",
+          "teacher": "Teacher"
+        },
+        "previewBanner": "Previewing as {role} sees it: view only, nothing is saved.",
+        "composerModes": "Writing mode",
+        "noteFrom": "Internal note from {name}",
+        "mention": "Mention a colleague",
+        "contactTitle": "Contact details",
+        "linkedChannels": "Linked channels",
+        "hiddenNumber": "The number is hidden from teachers",
+        "leadOwner": "Lead owner: {name}",
+        "notesTitle": "Notes",
+        "lessonsTitle": "Lessons",
+        "noNotes": "No notes yet.",
+        "noLessons": "No upcoming lessons.",
+        "availOn": "Available",
+        "availOff": "Away"
+      }
+    }
+  },
   "courseDays": {
     "title": "Lesson days and times",
     "startDate": "First lesson date",
@@ -11394,12 +11562,11 @@
     },
     "chip": "Lesson {time} · {type}",
     "slide": "Slide to join",
-    "slideHint": "Slide the handle or tap it to join the lesson",
+    "slideHint": "Double-tap to join the lesson, or slide the handle",
     "answer": "Join the lesson",
     "decline": "Decline",
     "declineLabel": "Decline the lesson call",
-    "footnote": "Rings {seconds} seconds · after sliding, unlock to enter the lesson",
-    "avatarLabel": "{name}'s picture: the first letter of the name",
+    "footnote": "Rings {seconds} seconds · slide or tap the handle, then unlock to enter the lesson",
     "button": {
       "toStudent": "Ring the student",
       "toTeacher": "Ring the teacher",
@@ -11407,14 +11574,15 @@
       "declined": "{name} declined the call",
       "missed": "No answer",
       "answered": "Answered and joined",
-      "limit": "You rang twice today",
-      "left": "{n} left today"
+      "limit": "You reached today's ring limit",
+      "left": "Their phone rings like a call; answering opens the lesson · Left today: {n}",
+      "tomorrow": "The button comes back tomorrow. Daily limit per student: {n}"
     },
     "refusal": {
       "call_disabled": "Lesson calls are off",
       "call_window_closed": "Ringing is only open during the lesson",
       "already_in_room": "The other side is in the lesson now",
-      "daily_limit": "You rang twice today"
+      "daily_limit": "You reached today's ring limit"
     },
     "fullScreen": {
       "title": "Allow the call screen",

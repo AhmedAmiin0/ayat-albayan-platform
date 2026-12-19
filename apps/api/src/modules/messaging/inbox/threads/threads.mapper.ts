@@ -14,8 +14,9 @@ import type { WaLine } from '@ab/catalog';
 import { searchDigits } from '@ab/core';
 import { lineEnvs, loadEnv } from '@/config/env/env';
 import { asResponse } from '@/common/http/returns';
+import { shownBody } from '@/common/infra/crm-history/crm-history-link';
 import { orFilterTerm } from '@/common/db/or-filter';
-import { looksCrmHistory, onGraph, windowless } from '@/modules/messaging/whatsapp';
+import { onGraph, windowless } from '@/modules/messaging/whatsapp';
 import type { FamilyTag } from '@/modules/messaging/inbox/people/thread-people.mapper';
 
 export type ThreadRow = Tables<'v_threads'>;
@@ -70,8 +71,7 @@ const tryAfterWindow = (choice: ReopenChoice | null) =>
 
 /** An old-CRM file's last body is only its storage link: the list shows the media label instead. */
 function lastBody(row: ThreadRow): string | null {
-  const shape = { direction: row.last_direction, media_mime: row.last_media_mime, body: row.last_body };
-  return looksCrmHistory(shape) ? null : row.last_body;
+  return shownBody({ direction: row.last_direction, media_mime: row.last_media_mime, body: row.last_body });
 }
 
 /**

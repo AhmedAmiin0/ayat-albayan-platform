@@ -37,7 +37,6 @@ export function ParticipantsPanel(props: ParticipantsPanelProps) {
           />
         ))}
       </ScrollView>
-      {props.ring ? <View testID="room-ring">{props.ring}</View> : null}
       <View style={{ gap: 8 }}>
         <KickConfirm panel={panel} />
         <EndForAll panel={panel} />

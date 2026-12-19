@@ -64,7 +64,7 @@ const show = (onDone = vi.fn(), withText = false) =>
   );
 const sendButton = (area = 'file') =>
   within(screen.getByRole('region', { name: area })).getByRole<HTMLButtonElement>('button', {
-    name: area === 'file' ? t.inbox.composer.sendFile : t.inbox.composer.send,
+    name: area === 'file' ? t.inbox.composer.sendFile : t.crm.inbox.composer.send,
   });
 
 beforeEach(() => {

@@ -44,7 +44,7 @@ async function pickPrices() {
   const [option] = within(await screen.findByRole('listbox')).getAllByRole('option');
   if (option) fireEvent.mouseDown(option);
 }
-const send = () => fireEvent.click(screen.getByRole('button', { name: t.inbox.composer.send }));
+const send = () => fireEvent.click(screen.getByRole('button', { name: t.crm.inbox.composer.send }));
 const paths = () => apiSend.mock.calls.map((c) => `${String(c[0])} ${String(c[1])}`);
 
 afterEach(() => {
