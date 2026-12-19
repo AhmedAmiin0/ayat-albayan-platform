@@ -6,7 +6,13 @@ import { meetingJoinProblem } from '@/features/teaching/meetings/rows/meeting-jo
 
 /** Internal meeting room for any staff login; refusals use meeting wording (meetingJoinProblem). */
 export const Route = createFileRoute('/meeting/$id')({
-  beforeLoad: ({ context }) => requireRole(context.queryClient, ['admin', 'teacher', 'assistant', 'sales']),
+  // A signed-out teacher who opened the reminder's link lands back in the room after sign-in.
+  beforeLoad: ({ context, location }) =>
+    requireRole(
+      context.queryClient,
+      ['admin', 'teacher', 'assistant', 'sales'],
+      `${location.pathname}${location.searchStr}`,
+    ),
   component: MeetingRoute,
 });
 
