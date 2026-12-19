@@ -48,12 +48,17 @@ const englishList = (names: readonly string[]): string =>
     ? names.join('')
     : `${names.slice(0, -1).join(', ')} and ${names.slice(-1).join('')}`;
 
+const JOINERS: Record<Locale, (names: readonly string[]) => string> = {
+  ar: (names) => names.join(' و'),
+  en: englishList,
+};
+
 /**
  * The names as one list, word for word what Intl.ListFormat gives for ar-EG and en-GB: the phone
  * apps' Hermes has no Intl.ListFormat, and the staff inbox fills a template's names on the phone.
  */
 export function joinNames(names: readonly string[], locale: Locale = 'ar'): string {
-  return locale === 'en' ? englishList(names) : names.join(' و');
+  return JOINERS[locale](names);
 }
 
 /** The makeup confirmation's {{1}}, so the approved template body reads naturally. */
