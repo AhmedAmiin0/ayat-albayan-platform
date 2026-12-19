@@ -11395,6 +11395,7 @@
     "mobile": {
       "theStudent": "the student",
       "theTeacher": "the teacher"
-    }
+    },
+    "channel": "Lesson calls"
   }
 }

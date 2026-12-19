@@ -1,4 +1,4 @@
-import type { PushTree } from './notification-route';
+import type { PushTree } from './push-tree.types';
 
 const NOTIFICATIONS: Record<PushTree, string> = {
   admin: '/more/notifications',

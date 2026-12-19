@@ -12,14 +12,7 @@ import { pushThreadKey } from '@/core/push/push-data';
 import { refreshForPush } from '@/core/push/push-refresh';
 import { tapRouter } from '@/core/push/tap-route';
 import { leadKeys, notificationKeys } from '@/core/lib/keys';
-
-/** An admin push in the foreground still shows: banner, notification list and sound. */
-export const FOREGROUND: Notifications.NotificationBehavior = {
-  shouldShowBanner: true,
-  shouldShowList: true,
-  shouldPlaySound: true,
-  shouldSetBadge: false,
-};
+import { foregroundBehavior } from './foreground-behavior';
 
 /**
  * The last tapped push, forgotten as it is read, so a later mount of either tree (sign-in
@@ -50,7 +43,9 @@ export function useNotificationHandling(tree: PushTree = 'admin'): void {
   }, [can]);
 
   useEffect(() => {
-    Notifications.setNotificationHandler({ handleNotification: async () => FOREGROUND });
+    Notifications.setNotificationHandler({
+      handleNotification: (n) => Promise.resolve(foregroundBehavior(n)),
+    });
     const sub = Notifications.addNotificationReceivedListener((notification) => {
       const data = notification.request.content.data;
       // The bell's list and its badge both sit under the notifications root.
