@@ -15,6 +15,7 @@ export function Live({ screen, platform, ring }: LiveProps) {
       video={screen.video}
       board={screen.board}
       screen={screen.screen}
+      ring={ring}
       sheet={
         <LiveSheet
           which={screen.sheet}
@@ -26,7 +27,6 @@ export function Live({ screen, platform, ring }: LiveProps) {
           bookPerm={screen.bookPerm}
           video={screen.video}
           board={screen.board.canOpen ? screen.board.board : null}
-          ring={ring}
         />
       }
     />
