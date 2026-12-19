@@ -61,7 +61,7 @@ export const lessonRingRoutes = {
     response: ringCallSchema,
     ...callee,
   }),
-  /** «رفض» only stops the ring and tells the caller: the lesson is never touched. */
+  /** A decline only stops the ring and tells the caller: the lesson is never touched. */
   answer: defineRoute({
     method: 'POST',
     path: '/me/rings/:id/answer',
