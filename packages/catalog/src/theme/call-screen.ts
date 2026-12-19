@@ -22,9 +22,7 @@ const dark: CallPalette = {
   avatarHalo: 'rgba(228, 201, 126, 0.12)',
   avatarLetter: D.goldOnCover,
   pulse: L.goldSoft,
-  rosette: 'rgba(228, 201, 126, 0.16)',
-  sparkle: D.goldOnCover,
-  starBand: 'rgba(228, 201, 126, 0.12)',
+  arcade: 'rgba(228, 201, 126, 0.09)',
   liveDot: D.ok,
   liveGlow: 'rgba(126, 226, 166, 0.25)',
   chipFill: 'rgba(255, 255, 255, 0.1)',
@@ -58,9 +56,7 @@ const light: CallPalette = {
   avatarHalo: 'rgba(183, 137, 31, 0.12)',
   avatarLetter: L.coverInk,
   pulse: L.lapis,
-  rosette: 'rgba(183, 137, 31, 0.18)',
-  sparkle: L.gold,
-  starBand: 'rgba(183, 137, 31, 0.16)',
+  arcade: 'rgba(183, 137, 31, 0.16)',
   liveDot: L.ok,
   liveGlow: 'rgba(21, 128, 61, 0.18)',
   chipFill: L.lapisWash,
@@ -90,7 +86,6 @@ export const callScreenSize = {
   letter: 44,
   halo: 6,
   lantern: { left: 85, top: 22, width: 60, height: 82 },
-  rosette: 176,
   slider: 76,
   sliderPad: 6,
   knob: 64,
@@ -100,8 +95,12 @@ export const callScreenSize = {
   chevrons: { width: 40, height: 24 },
   handset: 28,
   hangUp: 20,
-  sparkle: 14,
-  starBand: 120,
+  arcade: { height: 140, step: 44 },
+  /**
+   * The board's height without the arch (`rest`, at font scale 1): a shorter screen scales the
+   * arch down to fit, never below `floor`, so the decline pill and the footnote stay on screen.
+   */
+  fit: { rest: 430, floor: 0.55 },
 } as const;
 
 /** Loop timings (ms) and ranges; every one stops under Reduce Motion. */
@@ -111,6 +110,4 @@ export const callScreenMotion = {
   swing: { ms: 2800, degrees: 6 },
   glow: { ms: 1200, low: 0.35, high: 0.8 },
   shine: { ms: 2600 },
-  rosette: { ms: 90_000 },
-  twinkle: { ms: 1400, low: 0.2 },
 } as const;

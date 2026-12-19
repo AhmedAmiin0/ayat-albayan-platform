@@ -3,15 +3,17 @@ import { View } from 'react-native';
 import { AppText } from '../../../../primitives/AppText';
 import type { CallAvatarProps } from './CallAvatar.types';
 
-/** The caller's first letter in a gold-ringed circle, named for screen readers. */
-export function CallAvatar({ c, letter, label }: CallAvatarProps) {
+/**
+ * The caller's first letter in a gold-ringed circle. Hidden from screen readers: the name is the
+ * heading right under it, so reading the letter too would only repeat it.
+ */
+export function CallAvatar({ c, letter }: CallAvatarProps) {
   const { avatar, halo, letter: size } = callScreenSize;
   return (
     <View
       testID="call-avatar"
-      accessible
-      accessibilityRole="image"
-      accessibilityLabel={label}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
       style={{
         width: avatar,
         height: avatar,

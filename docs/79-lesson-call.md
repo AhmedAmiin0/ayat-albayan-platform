@@ -86,14 +86,17 @@ notification shows as a ringing heads-up banner with the slider's two actions.
   else of the app shows over the lock screen. With RN rendering, the design stays in TypeScript
   with kit tokens and ar.json strings, and needs no Kotlin UI.
 - **Drawings and motion** (react-native-svg + reanimated, both already in both apps):
-  - a gold mihrab arch around the caller's picture;
-  - a glowing lantern swinging under the arch;
-  - an eight-point rosette turning slowly behind the picture;
-  - twinkling stars and a star band at the bottom;
-  - ring pulses around the picture;
+  - a gold mihrab arch around the caller's initial (initials only, never a person);
+  - a glowing lantern swinging under the arch, with an arch window and no cross;
+  - a faint arcade of arches along the bottom;
+  - ring pulses around the initial;
   - a rahl icon by the academy name;
   - a shine across the slider, and the slider handle nudging.
   All motion stops under reduce-motion, and the screen still looks finished without it.
+  No star, rosette, sparkle or cross shape of any kind, and no living being: only the arch, dome,
+  minaret with a crescent, crescent, lantern, mushaf on a rahl, arabesque and calligraphy.
+- **Short screens.** Below the board's height the arch scales down from its top
+  (`callScreenSize.fit`), so the decline pill and the footnote stay on screen.
 - **Theme.**
   - The headless task reads the saved `appearance` and passes `dark` or `light` to the activity.
   - dark = palette.dark-based green and gold (C1); light = C2.

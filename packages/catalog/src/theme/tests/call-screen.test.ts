@@ -68,11 +68,24 @@ it('both themes name the same colours', () => {
   expect(Object.keys(callScreen.light).sort()).toEqual(Object.keys(callScreen.dark).sort());
 });
 
-it('the slider and the decline pill keep the 44 pt target; the rosette turns once in 90 s', () => {
+it('the slider and the decline pill keep the 44 pt target; the lantern swings 6°', () => {
   expect(callScreenSize.knob).toBeGreaterThanOrEqual(44);
   expect(callScreenSize.slider).toBeGreaterThanOrEqual(44);
-  expect(callScreenMotion.rosette.ms).toBe(90_000);
   expect(callScreenMotion.swing.degrees).toBe(6);
+});
+
+it('the foot is a faint arcade of arches; no star, rosette or sparkle is left', () => {
+  expect(callScreen.dark.arcade).toBe('rgba(228, 201, 126, 0.09)');
+  expect(callScreen.light.arcade).toBe('rgba(183, 137, 31, 0.16)');
+  expect(callScreenSize.arcade).toEqual({ height: 140, step: 44 });
+  const names = [callScreen.dark, callScreenSize, callScreenMotion].flatMap((o) => Object.keys(o));
+  ['rosette', 'sparkle', 'starBand', 'twinkle'].forEach((n) => expect(names).not.toContain(n));
+});
+
+it('the arch shrinks on a short screen, never below its floor, and never grows', () => {
+  const { fit } = callScreenSize;
+  expect(fit.floor).toBeGreaterThan(0.5);
+  expect(fit.rest + callScreenSize.arch.height).toBeLessThanOrEqual(callScreenSize.preview.height);
 });
 
 it('over() lays a translucent colour over the one under it', () => {
