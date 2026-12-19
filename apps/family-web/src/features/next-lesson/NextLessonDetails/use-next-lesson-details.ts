@@ -3,6 +3,7 @@ import type { RoomJoinResult } from '@ab/schedule';
 import { useState } from 'react';
 import { useLessonStatusText } from '@ab/web-kit';
 import type { Shown } from './NextLessonDetails.types';
+import { mayRing } from './next-lesson-details.helpers';
 
 export function useNextLessonDetails({ lesson, now, open, full }: Shown) {
   const [room, setRoom] = useState<RoomJoinResult | null>(null);
@@ -11,5 +12,6 @@ export function useNextLessonDetails({ lesson, now, open, full }: Shown) {
   const joinable = (full || open) && state.kind !== 'ended';
   const shown = { lesson, now, open, full };
   const leaveRoom = () => setRoom(null);
-  return { room, setRoom, leaveRoom, chip, state, joinable, shown };
+  const ring = mayRing({ lesson, open });
+  return { room, setRoom, leaveRoom, chip, state, joinable, shown, ring };
 }

@@ -4,17 +4,13 @@ import { Platform } from 'react-native';
 import { t } from '../lib/i18n/i18n';
 import { hasLiveSession } from './live-session';
 import { ensurePushPermission } from './permission';
-import {
-  ANDROID_CHANNEL,
-  easProjectId,
-  registerPush,
-  TOKEN_KEY,
-  unregisterPush,
-} from './registerPush';
+import { TOKEN_KEY } from './device-key';
+import { ANDROID_CHANNEL, easProjectId, registerPush, unregisterPush } from './registerPush';
 import { bySend, mockCall } from '@ab/testing/mock-call';
 
 const mockIsDevice = jest.fn(() => true);
 const mockExtra = jest.fn((): unknown => ({ eas: { projectId: 'proj-1' } }));
+const mockDevice = { type: 'android' as const, data: 'fcm-device-token' };
 const mockApiSend = jest.fn();
 const mockApi = mockCall();
 mockApi.onWrite(bySend((...args: unknown[]) => mockApiSend(...args)));
@@ -34,6 +30,7 @@ jest.mock('expo-constants', () => ({
   },
 }));
 jest.mock('expo-notifications', () => ({
+  getDevicePushTokenAsync: jest.fn(async () => mockDevice),
   getExpoPushTokenAsync: jest.fn(),
   setNotificationChannelAsync: jest.fn(),
   AndroidImportance: { HIGH: 4 },
@@ -71,10 +68,11 @@ test('easProjectId reads extra.eas.projectId and nothing else', () => {
   expect(easProjectId({ supportsRTL: true })).toBeNull();
 });
 
-test('allowed device: token from the EAS project, PUT once, kept for sign-out', async () => {
+test('allowed device: its own device token to Expo and the API, PUT once, kept', async () => {
   await registerPush();
-  expect(getToken).toHaveBeenCalledWith({ projectId: 'proj-1' });
-  expect(mockApiSend).toHaveBeenCalledWith('PUT', '/me/push-tokens', { token: TOKEN });
+  expect(getToken).toHaveBeenCalledWith({ projectId: 'proj-1', devicePushToken: mockDevice });
+  const body = { token: TOKEN, devicePushToken: mockDevice.data };
+  expect(mockApiSend).toHaveBeenCalledWith('PUT', '/me/push-tokens', body);
   expect(await AsyncStorage.getItem(TOKEN_KEY)).toBe(TOKEN);
 });
 

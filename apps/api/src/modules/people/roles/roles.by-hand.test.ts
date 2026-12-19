@@ -8,7 +8,9 @@ import { GRANTED_BY_HAND } from './roles.by-hand.test-util';
 const SQL = readdirSync(MIGRATIONS_DIR)
   .filter((f) => f.endsWith('.sql'))
   .map((f) => readFileSync(join(MIGRATIONS_DIR, f), 'utf8'))
-  .join('\n');
+  .join('\n')
+  // A key named only in a comment (a MANUAL ROLLBACK line) is not seeded.
+  .replace(/--[^\n]*/g, '');
 
 describe('keys granted by hand in production (owner 2026-11-02, no migration)', () => {
   it('are catalog defaults of the system sales role and held by the admin', () => {

@@ -43,3 +43,11 @@ export function pushThreadRef(data: unknown): string | null {
 /** The key of the chat a message push is about: a teacher's ref, else staff's number. */
 export const pushThreadKey = (data: unknown): string | null =>
   pushThreadRef(data) ?? pushPhone(data);
+
+const pushLessonSchema = z.object({ lessonId: z.uuid() });
+
+/** The staff room of the lesson a push is about (docs/79: a ring to join), else null. */
+export function pushLessonRoom(data: unknown): string | null {
+  const parsed = pushLessonSchema.safeParse(data);
+  return parsed.success ? `/room/lesson/${parsed.data.lessonId}` : null;
+}

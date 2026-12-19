@@ -34,6 +34,7 @@ export function subscribeBackend({ hold = false } = {}) {
     .on('GET /students/:id', () => profile)
     .on('GET /booking/teachers', ({ path }) => booking.fetch(path))
     .on('GET /booking/slots', ({ path }) => booking.fetch(path))
+    .on('GET /booking/weekly-slots', ({ path }) => booking.fetch(path))
     .on('POST /booking/invoice-upload-url', () => ({ bucket: 'invoices', path: 'req/0b1c.jpg', token: 'tok', signed_url: 'http://x' }))
     .on('POST /booking', () => booked(SUN_17))
     .on('POST /subscriptions/quote', () => quote)

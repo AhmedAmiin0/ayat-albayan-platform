@@ -9,7 +9,7 @@ const COPIES = ['ayat-api-a', 'ayat-api-b', 'ayat-api-c', 'ayat-api-d'];
 const UP = ['ayat-worker', 'ayat-pdf', ...COPIES, 'ayat-lb'];
 const SHA = `${'b'.repeat(40)}\n`;
 const files = { 'src/.release-sha': SHA, '.api.sha': `${'a'.repeat(40)}\n` };
-const ups = (log) => log.filter((l) => l.includes(' up -d --no-deps ayat-'));
+const ups = (log) => log.filter((l) => l.includes(' up -d --no-deps '));
 
 test('build (no argument): one build, then the roll; .api.sha = the shipped commit', () => {
   const r = run('roll.sh', { up: UP, files });
@@ -31,8 +31,10 @@ test('--env-only: no build, every API container recreated to read the new .env',
   const r = run('roll.sh', { args: ['--env-only'], up: UP, files });
   assert.equal(r.code, 0, r.out);
   assert.ok(at(r.log, ' build') < 0);
-  for (const svc of ['ayat-worker', 'ayat-pdf', ...COPIES])
+  for (const svc of ['ayat-pdf', ...COPIES])
     assert.ok(at(r.log, `up -d --no-deps --force-recreate ${svc}`) >= 0, svc);
+  // The worker hands over to a new container, which reads the new .env as it is created.
+  assert.ok(at(r.log, 'up -d --no-deps --no-recreate --scale ayat-worker=2 ayat-worker') >= 0);
 });
 
 test('an unknown mode refuses before any docker call and changes nothing', () => {

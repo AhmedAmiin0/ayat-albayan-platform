@@ -16,6 +16,10 @@ const LESSON_PUSH_KINDS = [
   'lesson_cancelled',
   'course_paused',
   'course_resumed',
+  'lesson_attend_ask',
+  'lesson_attend_ring',
+  'lesson_call',
+  'lesson_call_missed',
 ] as const satisfies readonly AnyPushKind[];
 
 /** Money news: for the guardian or an adult student, never a child. */

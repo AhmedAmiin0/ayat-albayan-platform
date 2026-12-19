@@ -1,0 +1,1 @@
+export { CrmSectionsModule } from './sections';

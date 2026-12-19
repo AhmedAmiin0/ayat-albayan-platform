@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { bookingRequest, fakePlanner, IDS, NOW } from '@/modules/teaching/booking/booking.fakes';
+import { bookingRequest, fakePlanner, IDS, NOW, passCourse } from '@/modules/teaching/booking/booking.fakes';
 import type { BookingInvoices } from '@/modules/teaching/booking/invoice/booking.invoice';
 import type { BookingRepo } from '@/modules/teaching/booking/core/booking.repo';
 import { BookingService } from '@/modules/teaching/booking/core/booking.service';
@@ -14,7 +14,7 @@ function setup() {
   const deps = fakePlanner();
   const alert = fakeTeacherAlert();
   const writer = new BookingWriter(deps.queries as unknown as BookingRepo, { resolve: vi.fn() } as unknown as BookingInvoices, alert.after, noFamilies());
-  return { ...deps, alert, service: new BookingService(deps.planner, writer, deps.queries as unknown as BookingRepo) };
+  return { ...deps, alert, service: new BookingService(deps.planner, writer, deps.queries as unknown as BookingRepo, passCourse()) };
 }
 
 describe('BookingService replay (rule 8)', () => {

@@ -2,10 +2,8 @@ import { act, renderHook, waitFor } from '@testing-library/react-native';
 import * as Notifications from 'expo-notifications';
 
 import { createTestQueryClient, queryWrapper } from '@/test/query';
-import {
-  FOREGROUND,
-  useNotificationHandling,
-} from '@/core/push/useNotificationHandling/useNotificationHandling';
+import { FOREGROUND } from '@/core/push/useNotificationHandling/foreground-behavior';
+import { useNotificationHandling } from '@/core/push/useNotificationHandling/useNotificationHandling';
 import { mockCall } from '@ab/testing/mock-call';
 
 // GET /auth/me answers mockMe, so a mount refetch never swaps seeded permissions for «hide
@@ -133,4 +131,12 @@ test('the teacher tree opens her own screens', async () => {
     mockListeners.response?.(tap({ kind: 'new_student', studentId: 's1', lessonId: 'l1' })),
   );
   expect(mockPush).toHaveBeenCalledWith('/teacher/schedule');
+});
+
+test('«سأحضر» on a ring in the teacher tree opens Today (the confirm goes out beside it)', async () => {
+  const client = createTestQueryClient();
+  await renderHook(() => useNotificationHandling('teacher'), { wrapper: queryWrapper(client) });
+  const data = { kind: 'lesson_attend_ring', lessonId: '5a000000-0000-4000-8000-000000000002' };
+  await act(async () => mockListeners.response?.({ ...tap(data), actionIdentifier: 'attend_yes' }));
+  expect(mockPush).toHaveBeenCalledWith('/teacher/today');
 });

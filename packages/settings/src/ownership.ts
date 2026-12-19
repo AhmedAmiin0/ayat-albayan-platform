@@ -2,7 +2,14 @@ import { z } from 'zod';
 import { camelKey } from './camel';
 
 /** The module page / route that writes a key owned outside the generic settings write path (docs/26 §2f, §5). */
-export const SETTING_OWNERS = ['messages_gate', 'communications', 'google_sync', 'notifications', 'teacher_chat'] as const;
+export const SETTING_OWNERS = [
+  'messages_gate',
+  'communications',
+  'google_sync',
+  'notifications',
+  'teacher_chat',
+  'crm_sections',
+] as const;
 export const settingOwnerSchema = z.enum(SETTING_OWNERS);
 export type SettingOwner = z.infer<typeof settingOwnerSchema>;
 
@@ -12,7 +19,8 @@ export type SettingOwner = z.infer<typeof settingOwnerSchema>;
  * → PUT /messages/gate/*; comms_source → POST /admin/communications/source; Google → PUT /admin/google/settings;
  * the 8 notification keys (RULE_SETTING_KEYS, docs/23 phase 4) → PATCH /admin/notifications/:key;
  * the teacher chat mode, number and the two chat switches → PUT /admin/teacher-chat
- * (docs/71 Part 2).
+ * (docs/71 Part 2); the ten CRM section switches → PUT /admin/crm/sections/:section
+ * (docs/77 §5).
  */
 export const OWNED_SETTING_KEYS = {
   messaging_enabled: 'messages_gate',
@@ -36,6 +44,16 @@ export const OWNED_SETTING_KEYS = {
   teacher_chat_number_id: 'teacher_chat',
   teacher_chats_enabled: 'teacher_chat',
   teacher_student_messages_enabled: 'teacher_chat',
+  crm_inbox_enabled: 'crm_sections',
+  crm_contacts_enabled: 'crm_sections',
+  crm_pipeline_enabled: 'crm_sections',
+  crm_broadcasts_enabled: 'crm_sections',
+  crm_automations_enabled: 'crm_sections',
+  crm_ai_enabled: 'crm_sections',
+  crm_dashboard_enabled: 'crm_sections',
+  crm_instagram_enabled: 'crm_sections',
+  crm_messenger_enabled: 'crm_sections',
+  crm_api_enabled: 'crm_sections',
 } as const satisfies Record<string, SettingOwner>;
 
 export type OwnedSettingKey = keyof typeof OWNED_SETTING_KEYS;

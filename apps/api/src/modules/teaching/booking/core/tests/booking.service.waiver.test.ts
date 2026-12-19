@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { bookingRequest, fakePlanner, NOW } from '@/modules/teaching/booking/booking.fakes';
+import { bookingRequest, fakePlanner, NOW, passCourse } from '@/modules/teaching/booking/booking.fakes';
 
 import { code, SCOPE, setup as invoiceSetup } from '@/modules/teaching/booking/invoice/booking.invoice.fakes';
 import type { BookingRepo } from '@/modules/teaching/booking/core/booking.repo';
@@ -20,7 +20,7 @@ function setup() {
   const { invoices } = invoiceSetup();
   const resolve = vi.spyOn(invoices, 'resolve');
   const writer = new BookingWriter(deps.queries as unknown as BookingRepo, invoices, fakeTeacherAlert().after, noFamilies());
-  return { ...deps, resolve, service: new BookingService(deps.planner, writer, deps.queries as unknown as BookingRepo) };
+  return { ...deps, resolve, service: new BookingService(deps.planner, writer, deps.queries as unknown as BookingRepo, passCourse()) };
 }
 
 describe('BookingService.book — invoiceWaived (R-PAY-03, R-ASST-04)', () => {

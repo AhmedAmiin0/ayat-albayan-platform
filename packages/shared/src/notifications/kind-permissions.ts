@@ -34,6 +34,14 @@ export const PUSH_KIND_PERMISSIONS: Readonly<Record<AnyPushKind, readonly Permis
   course_resumed: BELL,
   // A payment came in (the admins and the student's assistant).
   payment_received: BELL,
+  // docs/76: the lesson's teacher and its family logins alike (both hold the bell).
+  lesson_attend_ask: BELL,
+  lesson_attend_ring: BELL,
+  // docs/79: a ring to join and its missed notice, to the teacher or the family alike.
+  lesson_call: BELL,
+  lesson_call_missed: BELL,
+  // An @mention in a chat's internal note: only for who may read that inbox.
+  inbox_mention: INBOX,
   // docs/50 §5.6: a lesson's join window opened; its report was sent to the family.
   lesson_starting: FAMILY,
   lesson_live: FAMILY,

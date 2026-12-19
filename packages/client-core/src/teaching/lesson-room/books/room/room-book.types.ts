@@ -1,0 +1,23 @@
+import type { JoinRole } from '@ab/schedule';
+import type { BookMessage } from '@ab/shared';
+import type { ChannelPort, MushafSaved } from '../../mushaf';
+import type { BookStore } from '../store';
+
+export interface RoomBookInput {
+  /** This viewer's LiveKit identity once known in the room. */
+  identity: string | null;
+  role: JoinRole | null;
+  port: ChannelPort<BookMessage>;
+  connected: boolean;
+  /** Where a leader's book is kept across a reload (one key per room); absent: not kept. */
+  saved?: MushafSaved | undefined;
+}
+
+export interface RoomBook {
+  store: BookStore;
+  /** Known in the room under an identity and connected. */
+  live: boolean;
+  /** Live with a book on the stage. */
+  open: boolean;
+  sheet: { shown: boolean; show: () => void; hide: () => void };
+}

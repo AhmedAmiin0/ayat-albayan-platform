@@ -50,7 +50,7 @@ describe('apps/staff-web/src settings boundaries', () => {
     const outside = (file: string) => !inFolder(file, 'features/platform/settings');
     const found = hits('features/platform/settings', outside);
     expect(found).toEqual(expect.arrayContaining(['routes/admin/settings.communications.tsx → features/platform/settings/pages/CommunicationsPage']));
-    expect(found.filter((hit) => !/^routes\/admin\/(settings(\.[a-z]+)?|communications)\.tsx → /.test(hit))).toEqual([]);
+    expect(found.filter((hit) => !/^routes\/admin\/(settings(\.[a-z-]+)?|communications)\.tsx → /.test(hit))).toEqual([]);
   });
 
   it('the old single settings page is gone (docs/26 26-P3: hub + module pages)', () => {

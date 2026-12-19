@@ -1,4 +1,4 @@
-import type { PenColor } from '@ab/web-kit/classroom/board/model/model';
+import type { PenColor } from '@ab/shared/board';
 import type { BoardController } from '@ab/web-kit/classroom/board/use-board';
 
 // Literal classes so Tailwind's scanner sees them: each pen colour is a theme token.

@@ -1,5 +1,5 @@
 import { vi } from 'vitest';
-import { EMPTY_BOARD } from './model/model';
+import { EMPTY_BOARD } from '@ab/client-core/board';
 import type { BoardController } from './use-board';
 import type { BoardShare } from './use-board-share';
 

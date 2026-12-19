@@ -1,4 +1,4 @@
-import { roleOfMeta } from '@ab/schedule';
+import { isFamilySide, roleOfMeta } from '@ab/schedule';
 import type { RoomSnapshot, RoomStatus, RoomTile } from './room-types';
 
 // The few LiveKit shapes the grid reads, structurally (livekit-client is loaded lazily, docs/35):
@@ -19,6 +19,8 @@ export interface ParticipantLike {
   isSpeaking: boolean;
   isMicrophoneEnabled: boolean;
   isCameraEnabled: boolean;
+  /** LiveKit's live permission; absent until the server sends one. */
+  permissions?: { canPublish: boolean; canPublishSources: readonly number[] } | undefined;
 }
 
 export interface RoomLike<P extends ParticipantLike> {
@@ -67,6 +69,17 @@ function tilesOf<P extends ParticipantLike>(room: RoomLike<P>, p: P, local: bool
   return tiles;
 }
 
+/** LiveKit's TrackSource.SCREEN_SHARE in a permission's canPublishSources. */
+const SCREEN_SHARE_SOURCE = 3;
+
+/** Read from LiveKit's live permission; before the server sends one, the family side may not. */
+function mayShareScreen(p: ParticipantLike): boolean {
+  const perm = p.permissions;
+  if (!perm) return !isFamilySide(roleOfMeta(p.metadata));
+  const sources = perm.canPublishSources;
+  return perm.canPublish && (sources.length === 0 || sources.includes(SCREEN_SHARE_SOURCE));
+}
+
 /** Everyone's tiles (oneself included) and one's own mic / camera state. */
 export function snapshotOf<P extends ParticipantLike>(
   room: RoomLike<P>,
@@ -82,5 +95,7 @@ export function snapshotOf<P extends ParticipantLike>(
     micOn: room.local.isMicrophoneEnabled,
     camOn: room.local.isCameraEnabled,
     recording: room.recording,
+    shareOn: shown(room.publication(room.local, 'screen_share')),
+    shareAllowed: mayShareScreen(room.local),
   };
 }

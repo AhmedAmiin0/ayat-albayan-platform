@@ -6,7 +6,7 @@ import type { StorageService } from '@/common/storage/storage.service';
 import type { WhatsappLines } from '@/modules/messaging/whatsapp/whatsapp.types';
 import { CrmHistoryMedia } from '@/modules/messaging/whatsapp/messages/crm-history/crm-history-media';
 import { CRM_HOST, crmLink, crmRow } from '@/modules/messaging/whatsapp/messages/crm-history/crm-history.fakes';
-import { CRM_MEDIA_PREFIX } from '@/modules/messaging/whatsapp/messages/crm-history/crm-history-url';
+import { CRM_MEDIA_PREFIX } from '@/common/infra/crm-history/crm-history-link';
 import { CrmMediaSettings } from '@/modules/messaging/whatsapp/messages/crm-history/crm-media.settings';
 import type { InboundMediaRepo, MediaMessage } from '@/modules/messaging/whatsapp/messages/inbound-media/inbound-media.repo';
 import { InboundMedia } from '@/modules/messaging/whatsapp/messages/inbound-media/inbound-media.service';

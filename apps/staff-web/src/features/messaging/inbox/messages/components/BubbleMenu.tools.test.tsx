@@ -65,6 +65,7 @@ describe('the bubble menu’s «نسخ» and «تنزيل» (owner 2026-10-26)',
       t.inbox.reply.action,
       t.inbox.copy.action,
       t.inbox.forward.action,
+      t.crm.inbox.select.many,
     ]);
     fireEvent.click(screen.getByRole('button', { name: t.inbox.copy.label }));
     expect(writeText).toHaveBeenCalledWith(BODY);
@@ -91,6 +92,7 @@ describe('the bubble menu’s «نسخ» and «تنزيل» (owner 2026-10-26)',
     expect(menuLabels()).toEqual([
       t.inbox.reply.action,
       t.inbox.forward.action,
+      t.crm.inbox.select.many,
       t.inbox.download.action,
     ]);
     fireEvent.click(menuDownload());

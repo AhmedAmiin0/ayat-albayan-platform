@@ -12,7 +12,14 @@ jest.mock('../../../../ui/feedback/Sheet/Sheet', () =>
 function Panel() {
   const panel = useHostPanel({ host: null, me: null, tiles: [tile()], onEnded: jest.fn() });
   return (
-    <ParticipantsPanel open panel={panel} presence={[]} onBrowser={jest.fn()} onClose={jest.fn()} />
+    <ParticipantsPanel
+      open
+      panel={panel}
+      presence={[]}
+      onBrowser={jest.fn()}
+      onClose={jest.fn()}
+      board={null}
+    />
   );
 }
 

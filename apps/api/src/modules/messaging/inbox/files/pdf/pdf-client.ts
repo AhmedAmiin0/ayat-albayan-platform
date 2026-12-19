@@ -35,7 +35,7 @@ export async function sandboxReady(socket: string = PDF_SOCKET): Promise<boolean
 
 /** pdf-render's pdfPageCount, in ayat-pdf: the page count, 0 = never previews. */
 export async function pdfPageCount(bytes: Uint8Array, opts: SandboxOpts = {}): Promise<number> {
-  return parse(pagesAnswer, await call({ path: '/pages', bytes, opts })).pages;
+  return parse(pagesAnswer, await askSandbox({ path: '/pages', bytes, opts })).pages;
 }
 
 /** pdf-render's renderPdfPages, in ayat-pdf: the JPEGs of `range` (any page outside it is dropped). */
@@ -46,21 +46,21 @@ export async function renderPdfPages(
 ): Promise<PdfPageImage[]> {
   const answer = parse(
     renderAnswer,
-    await call({ path: `/render?first=${range.first}&last=${range.last}`, bytes, opts }),
+    await askSandbox({ path: `/render?first=${range.first}&last=${range.last}`, bytes, opts }),
   );
   const images = answer.images.filter((i) => i.page >= range.first && i.page <= range.last);
   if (!images.length) throw new PdfToolError('failed');
   return images.map((i) => ({ page: i.page, jpg: new Uint8Array(Buffer.from(i.jpg, 'base64')) }));
 }
 
-function parse<T>(schema: z.ZodType<T>, value: unknown): T {
+export function parse<T>(schema: z.ZodType<T>, value: unknown): T {
   const r = schema.safeParse(value);
   if (!r.success) throw new PdfToolError('failed');
   return r.data;
 }
 
 /** 200 → its JSON; 503 → 'busy' (its queue is full); anything else → 'failed'. */
-async function call(input: {
+export async function askSandbox(input: {
   path: string;
   bytes: Uint8Array;
   opts: SandboxOpts;

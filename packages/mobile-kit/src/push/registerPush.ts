@@ -1,3 +1,4 @@
+import { devicePushTokenSchema } from '@ab/shared';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
 import * as Device from 'expo-device';
@@ -7,7 +8,10 @@ import { ApiError } from '../lib/http/api';
 import { t } from '../lib/i18n/i18n';
 import { logWarning } from '../lib/log/log';
 import { pushOptedOut, pushTokens, putPushToken, TOKEN_KEY } from './device-key';
+import { callFactsOf } from './lesson-call/call-facts';
+import { lessonCallPort } from './lesson-call/lesson-call.registry';
 import { hasLiveSession } from './live-session';
+import { ensureAttendCategory, ensureRingChannel } from './ring-channel';
 import { ensurePushPermission } from './permission';
 import { silenceSettled } from './silence-push';
 
@@ -51,11 +55,21 @@ export async function registerPush(): Promise<void> {
         importance: Notifications.AndroidImportance.HIGH,
       });
     }
+    const ringChannel = await ensureRingChannel();
+    await ensureAttendCategory();
     if (!(await ensurePushPermission())) return;
     // A sign-out's OS unregister still running (slow network) would kill the token fetched next.
     await silenceSettled();
-    const { data: token } = await Notifications.getExpoPushTokenAsync({ projectId });
-    await putPushToken(token);
+    // The mapping getExpoPushTokenAsync makes by default, done here so the API also gets the FCM /
+    // APNs token behind the Expo token: a new one is a new device (migration 20261221000200).
+    const device = await Notifications.getDevicePushTokenAsync();
+    const { data: token } = await Notifications.getExpoPushTokenAsync({
+      projectId,
+      devicePushToken: device,
+    });
+    const devicePushToken = devicePushTokenSchema.safeParse(device.data).data;
+    const call = await callFactsOf(lessonCallPort());
+    await putPushToken(token, { devicePushToken, ringChannel, call });
   } catch (error) {
     // Push is a convenience: no error UI. The next start registers again. A dev build says why
     // (an Android build without android.googleServicesFile never gets a token). A 403 is a role

@@ -26,6 +26,7 @@
         "sales/assistant-scope.api.spec.ts",
         "teaching/booking-makeup-invoice.spec.ts",
         "messaging/chat-lists.spec.ts",
+        "messaging/crm-inbox.spec.ts",
         "sales/chat-subscribe.spec.ts",
         "messaging/inbound-new-lead.spec.ts",
         "messaging/inbound-quick-reply.spec.ts",
@@ -178,6 +179,7 @@
         "teaching/booking-override.spec.ts",
         "sales/chat-subscribe.spec.ts",
         "teaching/course-change-unlinked.sql.spec.ts",
+        "teaching/course-start-back.sql.spec.ts",
         "teaching/course-stop-money.sql.spec.ts",
         "teaching/course-stop-owed.sql.spec.ts",
         "teaching/course-stop-rules.sql.spec.ts",
@@ -232,6 +234,7 @@
       "about": "live classrooms, internal meetings, student links and recordings",
       "paths": [
         "apps/staff-web/src/routes/admin/(ops)/classrooms.tsx",
+        "apps/staff-web/src/routes/admin/(ops)/lesson-books.tsx",
         "apps/staff-web/src/routes/classroom.$lessonId.tsx",
         "apps/staff-web/src/routes/meeting.$id.tsx",
         "apps/staff-web/src/routes/(public)/join.$linkToken.tsx",
@@ -244,6 +247,7 @@
         "apps/api/src/modules/teaching/student-channels/"
       ],
       "specs": [
+        "teaching/lesson-rings.sql.spec.ts",
         "finance/assistant-money.api.spec.ts",
         "sales/assistant-scope.api.spec.ts",
         "finance/assistant-statement.api.spec.ts",
@@ -260,6 +264,10 @@
         "teaching/meeting-invite-permissions.spec.ts",
         "sales/journey-7-assistant-cycle.spec.ts",
         "teaching/lesson-resources.api.spec.ts",
+        "teaching/books-rls.sql.spec.ts",
+        "teaching/books-journey.spec.ts",
+        "teaching/books-journey-report.spec.ts",
+        "teaching/classroom-live.books.spec.ts",
         "teaching/meeting-link-auto.spec.ts",
         "teaching/meetings.spec.ts",
         "teaching/mushaf-late-join.spec.ts",
@@ -293,6 +301,7 @@
         "apps/staff-web/src/routes/admin/students/$studentId_.reports.tsx",
         "apps/staff-web/src/routes/admin/students/$studentId_.reports.$lessonId.tsx",
         "apps/api/src/modules/reporting/reports/", "apps/api/src/modules/reporting/word-marks/",
+        "apps/api/src/modules/reporting/page-marks/",
         "apps/api/src/modules/reporting/report-pdf/",
         "apps/api/src/modules/teaching/lesson-rating/",
         "apps/api/src/modules/sales/sales-students/attendance/"
@@ -312,6 +321,9 @@
         "reporting/teacher-report-form-fields.spec.ts",
         "reporting/teacher-week-history.spec.ts",
         "reporting/teacher-student-file.spec.ts", "teaching/word-marks-rls.sql.spec.ts",
+        "teaching/page-marks-highlight.sql.spec.ts",
+        "teaching/page-marks-rls.sql.spec.ts",
+        "teaching/books-journey-report.spec.ts",
         "messaging/trial-no-teacher-chat.spec.ts"
       ]
     },
@@ -375,6 +387,7 @@
         "sales/lead-to-subscription.spec.ts",
         "teaching/meetings.spec.ts",
         "people/phone-search.spec.ts",
+        "messaging/push-device-claim.api.spec.ts",
         "platform/responsive-frame.spec.ts",
         "platform/responsive.spec.ts",
         "platform/scroll-areas.spec.ts",
@@ -594,6 +607,7 @@
     "sales/assistant-scope.sql.spec.ts",
     "finance/assistant-statements.sql.spec.ts",
     "sales/assistant-terms.sql.spec.ts",
+    "teaching/attend-keys.sql.spec.ts",
     "people/avatars.sql.spec.ts",
     "teaching/booking-day-times.sql.spec.ts",
     "finance/change-course.sql.spec.ts",
@@ -604,6 +618,15 @@
     "messaging/chat-list-auto-rules.sql.spec.ts",
     "messaging/chat-list-auto-triggers.sql.spec.ts",
     "messaging/chat-lists.sql.spec.ts",
+    "messaging/crm-conversations.sql.spec.ts",
+    "messaging/crm-conversations.rls.sql.spec.ts",
+    "messaging/crm-inbox-assign.sql.spec.ts",
+    "messaging/crm-inbox-page.sql.spec.ts",
+    "messaging/crm-inbox-page.teacher.sql.spec.ts",
+    "messaging/crm-inbox-seed.sql.spec.ts",
+    "messaging/crm-inbox-status.sql.spec.ts",
+    "messaging/crm-inbox-writes.sql.spec.ts",
+    "messaging/crm-inbox.rls.sql.spec.ts",
     "platform/config-expand.sql.spec.ts",
     "platform/config-seed.sql.spec.ts",
     "sales/course-one-per-package.sql.spec.ts",
@@ -630,6 +653,7 @@
     "people/portal-views.sql.spec.ts",
     "people/profiles-disabled.sql.spec.ts",
     "messaging/push-device-claim.sql.spec.ts",
+    "messaging/push-device-unregistered.sql.spec.ts",
     "messaging/push-notifications-rls.sql.spec.ts",
     "people/rate-limit-take.sql.spec.ts",
     "messaging/reply-forward.sql.spec.ts",
@@ -658,6 +682,7 @@
     "platform/rls-catalogue.sql.spec.ts",
     "messaging/wa-line-health.sql.spec.ts",
     "messaging/whatsapp-lines.sql.spec.ts",
-    "messaging/whatsapp-lines.windows.sql.spec.ts"
+    "messaging/whatsapp-lines.windows.sql.spec.ts",
+    "platform/worker-lease.sql.spec.ts"
   ]
 }

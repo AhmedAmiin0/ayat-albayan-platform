@@ -5,11 +5,18 @@ import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { gateConfirmations } from '@/common/rules/confirmations';
 import { NotificationPolicy } from '@/modules/messaging/notification-rules/policy/policy';
-import { maybe, pgError, rows, uniqueViolationMentions } from '@/common/db/errors';
+import {
+  maybe,
+  pgError,
+  raisedAs,
+  rows,
+  uniqueViolationMentions,
+  type PgErrorMap,
+} from '@/common/db/errors';
 import type { LeadFacts } from './booking.lead-merge';
 import { toBookingResult, type BookingPayload, type InvoiceRow } from './booking.mapper';
 import type { BookingStudent, BookingTeacher, MakeupOriginalRow } from './types';
-import { httpError } from '@/common/http/errors';
+import { badRequest, conflict, httpError } from '@/common/http/errors';
 
 type GuardianOnFile = {
   id: string;
@@ -23,6 +30,13 @@ type GuardianOnFile = {
  * (teacher_clash, migration 20261123000200) between the API's read and the write.
  */
 const BOOKING_RAISED = ['makeup_not_eligible', 'course_exists', 'teacher_clash'] as const;
+/** The package start create_booking moves back (migration 20261219000700, docs/75 call 1). */
+const START_BACK_ERRORS: PgErrorMap = {
+  raised: {
+    ...raisedAs(['start_date_changed'], conflict),
+    ...raisedAs(['starts_before_subscription'], badRequest),
+  },
+};
 /**
  * The request keys two replays at once can race on: schedule_rules' (migration 111) and the
  * invoices' per family (migration 20261211000100), whose name holds no column.
@@ -125,7 +139,7 @@ export class BookingRepo {
     }
     // A new guardian on a family's SECOND number (migration 973): guardianByPhone reads main numbers only.
     if (uniqueViolationMentions(error, 'guardian_phones_pkey')) throw httpError(HttpStatus.CONFLICT, 'number_taken');
-    if (error) throw pgError(error);
+    if (error) throw pgError(error, START_BACK_ERRORS);
     return toBookingResult(data);
   }
 }

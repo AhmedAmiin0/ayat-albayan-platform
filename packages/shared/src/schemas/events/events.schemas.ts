@@ -1,3 +1,4 @@
+import { conversationStatusSchema } from '@ab/catalog';
 import { instant } from '@ab/core';
 import { z } from 'zod';
 
@@ -13,9 +14,18 @@ const answered = request.extend({ accepted: z.boolean() });
 const lessonRoom = z.strictObject({ lesson_id: z.uuid() });
 const resource = z.strictObject({ resource_id: z.uuid(), lesson_id: z.uuid() });
 const wordMarks = z.strictObject({ lesson_id: z.uuid(), student_id: z.uuid(), batch_id: z.uuid() });
+const pageMarks = wordMarks;
+const book = z.strictObject({ book_id: z.uuid() });
 /** A student invited to a teacher's meeting (docs/72 Part 7 item 8): the chat card follows. */
 const invited = z.strictObject({ invitee_id: z.uuid(), meeting_id: z.uuid() });
+/** A ring to join started, was answered, declined, missed or cancelled (docs/79 §5). */
+const lessonRing = z.strictObject({ ring_id: z.uuid(), lesson_id: z.uuid() });
 const priceListPublished = z.strictObject({ price_list_id: z.uuid() });
+/** The crm inbox (docs/77-crm-inbox-plan): `assignee_id` null = handed back to the unassigned. */
+const chat = { conversation_id: z.uuid() };
+const assigned = z.strictObject({ ...chat, assignee_id: z.uuid().nullable(), by_id: z.uuid() });
+const statusChanged = z.strictObject({ ...chat, status: conversationStatusSchema });
+const noteAdded = z.strictObject({ ...chat, note_id: z.uuid() });
 
 /** One schema per kind. `events.probe` only proves the transport end to end. */
 const CATALOGUE = [
@@ -26,8 +36,14 @@ const CATALOGUE = [
   eventOf('lesson_room.ended', lessonRoom),
   eventOf('lesson_resource.added', resource),
   eventOf('lesson.word_marks.saved', wordMarks),
+  eventOf('lesson.page_marks.saved', pageMarks),
+  eventOf('lesson_book.updated', book),
   eventOf('meeting_invite.created', invited),
+  eventOf('lesson_ring.updated', lessonRing),
   eventOf('pricing.price_list_published', priceListPublished),
+  eventOf('conversation.assigned', assigned),
+  eventOf('conversation.status_changed', statusChanged),
+  eventOf('conversation.note_added', noteAdded),
 ] as const;
 
 export const domainEvent = z.discriminatedUnion('kind', CATALOGUE);

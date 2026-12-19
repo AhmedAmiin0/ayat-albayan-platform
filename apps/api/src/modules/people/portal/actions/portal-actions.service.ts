@@ -9,6 +9,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { conflict, notFound } from '@/common/http/errors';
 import {
+  assertNotMoved,
   FamilyRequestService,
   LessonCancelService,
   LessonStatusService,
@@ -51,8 +52,13 @@ export class PortalLessonActions {
     @Inject(PortalActionDeps) private readonly deps: PortalActionDeps,
   ) {}
 
-  async confirm(call: ActionCall): Promise<PortalActionResult> {
-    await this.ahead(call);
+  /** `expectedStartsAt`: the time the push asked about (docs/76 §5). */
+  async confirm(
+    call: ActionCall,
+    body: { expectedStartsAt?: string } = {},
+  ): Promise<PortalActionResult> {
+    const { row } = await this.ahead(call);
+    assertNotMoved(row.starts_at, body.expectedStartsAt);
     await this.deps.status.confirm({ lessonId: call.lessonId, actor: call.user, anyLesson: true });
     return this.result(call);
   }

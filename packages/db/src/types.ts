@@ -886,6 +886,228 @@ export type Database = {
           },
         ];
       };
+      contact_identities: {
+        Row: {
+          channel: Database['public']['Enums']['conversation_channel'];
+          contact_id: string;
+          created_at: string;
+          external_id: string;
+          id: string;
+        };
+        Insert: {
+          channel: Database['public']['Enums']['conversation_channel'];
+          contact_id: string;
+          created_at?: string;
+          external_id: string;
+          id?: string;
+        };
+        Update: {
+          channel?: Database['public']['Enums']['conversation_channel'];
+          contact_id?: string;
+          created_at?: string;
+          external_id?: string;
+          id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'contact_identities_contact_id_fkey';
+            columns: ['contact_id'];
+            isOneToOne: false;
+            referencedRelation: 'contacts';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      contacts: {
+        Row: {
+          created_at: string;
+          display_name: string | null;
+          guardian_id: string | null;
+          id: string;
+          lead_id: string | null;
+          teacher_id: string | null;
+          updated_at: string;
+        };
+        Insert: {
+          created_at?: string;
+          display_name?: string | null;
+          guardian_id?: string | null;
+          id?: string;
+          lead_id?: string | null;
+          teacher_id?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          display_name?: string | null;
+          guardian_id?: string | null;
+          id?: string;
+          lead_id?: string | null;
+          teacher_id?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'contacts_guardian_id_fkey';
+            columns: ['guardian_id'];
+            isOneToOne: false;
+            referencedRelation: 'guardians';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'contacts_lead_id_fkey';
+            columns: ['lead_id'];
+            isOneToOne: false;
+            referencedRelation: 'leads';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'contacts_teacher_id_fkey';
+            columns: ['teacher_id'];
+            isOneToOne: false;
+            referencedRelation: 'teachers';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      conversation_notes: {
+        Row: {
+          author_id: string;
+          body: string;
+          conversation_id: string;
+          created_at: string;
+          deleted_at: string | null;
+          edited_at: string | null;
+          id: string;
+          mentions: string[];
+        };
+        Insert: {
+          author_id: string;
+          body: string;
+          conversation_id: string;
+          created_at?: string;
+          deleted_at?: string | null;
+          edited_at?: string | null;
+          id?: string;
+          mentions?: string[];
+        };
+        Update: {
+          author_id?: string;
+          body?: string;
+          conversation_id?: string;
+          created_at?: string;
+          deleted_at?: string | null;
+          edited_at?: string | null;
+          id?: string;
+          mentions?: string[];
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'conversation_notes_author_id_fkey';
+            columns: ['author_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'conversation_notes_conversation_id_fkey';
+            columns: ['conversation_id'];
+            isOneToOne: false;
+            referencedRelation: 'conversations';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      conversation_reads: {
+        Row: {
+          conversation_id: string;
+          last_read_at: string;
+          profile_id: string;
+        };
+        Insert: {
+          conversation_id: string;
+          last_read_at: string;
+          profile_id: string;
+        };
+        Update: {
+          conversation_id?: string;
+          last_read_at?: string;
+          profile_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'conversation_reads_conversation_id_fkey';
+            columns: ['conversation_id'];
+            isOneToOne: false;
+            referencedRelation: 'conversations';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'conversation_reads_profile_id_fkey';
+            columns: ['profile_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      conversations: {
+        Row: {
+          assigned_at: string | null;
+          assignee_id: string | null;
+          channel: Database['public']['Enums']['conversation_channel'];
+          closed_at: string | null;
+          contact_id: string | null;
+          created_at: string;
+          external_id: string;
+          id: string;
+          snoozed_until: string | null;
+          status: Database['public']['Enums']['conversation_status'];
+          updated_at: string;
+        };
+        Insert: {
+          assigned_at?: string | null;
+          assignee_id?: string | null;
+          channel: Database['public']['Enums']['conversation_channel'];
+          closed_at?: string | null;
+          contact_id?: string | null;
+          created_at?: string;
+          external_id: string;
+          id?: string;
+          snoozed_until?: string | null;
+          status?: Database['public']['Enums']['conversation_status'];
+          updated_at?: string;
+        };
+        Update: {
+          assigned_at?: string | null;
+          assignee_id?: string | null;
+          channel?: Database['public']['Enums']['conversation_channel'];
+          closed_at?: string | null;
+          contact_id?: string | null;
+          created_at?: string;
+          external_id?: string;
+          id?: string;
+          snoozed_until?: string | null;
+          status?: Database['public']['Enums']['conversation_status'];
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'conversations_assignee_id_fkey';
+            columns: ['assignee_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'conversations_contact_id_fkey';
+            columns: ['contact_id'];
+            isOneToOne: false;
+            referencedRelation: 'contacts';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       course_pause_lessons: {
         Row: {
           chargeable_before: boolean;
@@ -2093,6 +2315,102 @@ export type Database = {
           },
         ];
       };
+      lesson_book_teachers: {
+        Row: { book_id: string; teacher_id: string };
+        Insert: { book_id: string; teacher_id: string };
+        Update: { book_id?: string; teacher_id?: string };
+        Relationships: [
+          {
+            foreignKeyName: 'lesson_book_teachers_book_id_fkey';
+            columns: ['book_id'];
+            isOneToOne: false;
+            referencedRelation: 'lesson_books';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'lesson_book_teachers_teacher_id_fkey';
+            columns: ['teacher_id'];
+            isOneToOne: false;
+            referencedRelation: 'teachers';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      lesson_books: {
+        Row: {
+          audience: string;
+          created_at: string;
+          created_by: string | null;
+          enabled: boolean;
+          failure_reason: string | null;
+          files_path: string | null;
+          id: string;
+          kind: string;
+          owner_teacher_id: string | null;
+          page_count: number | null;
+          render_claimed_at: string | null;
+          render_queued_at: string | null;
+          source_path: string | null;
+          status: string;
+          title: string;
+          updated_at: string;
+          version: string | null;
+        };
+        Insert: {
+          audience?: string;
+          created_at?: string;
+          created_by?: string | null;
+          enabled?: boolean;
+          failure_reason?: string | null;
+          files_path?: string | null;
+          id?: string;
+          kind?: string;
+          owner_teacher_id?: string | null;
+          page_count?: number | null;
+          render_claimed_at?: string | null;
+          render_queued_at?: string | null;
+          source_path?: string | null;
+          status?: string;
+          title: string;
+          updated_at?: string;
+          version?: string | null;
+        };
+        Update: {
+          audience?: string;
+          created_at?: string;
+          created_by?: string | null;
+          enabled?: boolean;
+          failure_reason?: string | null;
+          files_path?: string | null;
+          id?: string;
+          kind?: string;
+          owner_teacher_id?: string | null;
+          page_count?: number | null;
+          render_claimed_at?: string | null;
+          render_queued_at?: string | null;
+          source_path?: string | null;
+          status?: string;
+          title?: string;
+          updated_at?: string;
+          version?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'lesson_books_owner_teacher_id_fkey';
+            columns: ['owner_teacher_id'];
+            isOneToOne: false;
+            referencedRelation: 'teachers';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'lesson_books_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       lesson_feedback: {
         Row: {
           contact_phone: string | null;
@@ -2318,6 +2636,75 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: 'students';
             referencedColumns: ['id'];
+          },
+        ];
+      };
+      lesson_page_marks: {
+        Row: {
+          book_id: string;
+          book_version: string;
+          color: string | null;
+          h: number | null;
+          id: string;
+          kind: string;
+          lesson_id: string;
+          marked_at: string;
+          marked_by: string;
+          note: string | null;
+          page: number;
+          student_id: string;
+          w: number | null;
+          x: number;
+          y: number;
+        };
+        Insert: {
+          book_id: string;
+          book_version: string;
+          color?: string | null;
+          h?: number | null;
+          id: string;
+          kind: string;
+          lesson_id: string;
+          marked_at?: string;
+          marked_by: string;
+          note?: string | null;
+          page: number;
+          student_id: string;
+          w?: number | null;
+          x: number;
+          y: number;
+        };
+        Update: {
+          book_id?: string;
+          book_version?: string;
+          color?: string | null;
+          h?: number | null;
+          id?: string;
+          kind?: string;
+          lesson_id?: string;
+          marked_at?: string;
+          marked_by?: string;
+          note?: string | null;
+          page?: number;
+          student_id?: string;
+          w?: number | null;
+          x?: number;
+          y?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'lesson_page_marks_book_id_fkey';
+            columns: ['book_id'];
+            isOneToOne: false;
+            referencedRelation: 'lesson_books';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'lesson_page_marks_lesson_id_student_id_fkey';
+            columns: ['lesson_id', 'student_id'];
+            isOneToOne: false;
+            referencedRelation: 'lesson_students';
+            referencedColumns: ['lesson_id', 'student_id'];
           },
         ];
       };
@@ -2709,6 +3096,80 @@ export type Database = {
             columns: ['teacher_id'];
             isOneToOne: false;
             referencedRelation: 'teachers';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      lesson_rings: {
+        Row: {
+          academy_day: string;
+          caller_profile_id: string;
+          created_at: string;
+          decline_token_hash: string;
+          direction: string;
+          ended_at: string | null;
+          ends_at: string;
+          id: string;
+          lesson_id: string;
+          seq: number;
+          state: string;
+          student_id: string;
+        };
+        Insert: {
+          academy_day: string;
+          caller_profile_id: string;
+          created_at?: string;
+          decline_token_hash: string;
+          direction: string;
+          ended_at?: string | null;
+          ends_at: string;
+          id?: string;
+          lesson_id: string;
+          seq: number;
+          state?: string;
+          student_id: string;
+        };
+        Update: {
+          academy_day?: string;
+          caller_profile_id?: string;
+          created_at?: string;
+          decline_token_hash?: string;
+          direction?: string;
+          ended_at?: string | null;
+          ends_at?: string;
+          id?: string;
+          lesson_id?: string;
+          seq?: number;
+          state?: string;
+          student_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'lesson_rings_caller_profile_id_fkey';
+            columns: ['caller_profile_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'lesson_rings_lesson_id_fkey';
+            columns: ['lesson_id'];
+            isOneToOne: false;
+            referencedRelation: 'lessons';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'lesson_rings_lesson_id_student_id_fkey';
+            columns: ['lesson_id', 'student_id'];
+            isOneToOne: false;
+            referencedRelation: 'lesson_students';
+            referencedColumns: ['lesson_id', 'student_id'];
+          },
+          {
+            foreignKeyName: 'lesson_rings_student_id_fkey';
+            columns: ['student_id'];
+            isOneToOne: false;
+            referencedRelation: 'students';
             referencedColumns: ['id'];
           },
         ];
@@ -3243,6 +3704,7 @@ export type Database = {
           attempts: number;
           body: string | null;
           channel: string;
+          conversation_id: string | null;
           correction_text: string | null;
           corrects_id: string | null;
           created_at: string;
@@ -3300,6 +3762,7 @@ export type Database = {
           attempts?: number;
           body?: string | null;
           channel?: string;
+          conversation_id?: string | null;
           correction_text?: string | null;
           corrects_id?: string | null;
           created_at?: string;
@@ -3357,6 +3820,7 @@ export type Database = {
           attempts?: number;
           body?: string | null;
           channel?: string;
+          conversation_id?: string | null;
           correction_text?: string | null;
           corrects_id?: string | null;
           created_at?: string;
@@ -3410,6 +3874,13 @@ export type Database = {
           wa_pricing_category?: string | null;
         };
         Relationships: [
+          {
+            foreignKeyName: 'messages_conversation_fk';
+            columns: ['conversation_id'];
+            isOneToOne: false;
+            referencedRelation: 'conversations';
+            referencedColumns: ['id'];
+          },
           {
             foreignKeyName: 'messages_hidden_by_fkey';
             columns: ['hidden_by'];
@@ -3799,14 +4270,17 @@ export type Database = {
         Row: {
           last_seen_at: string;
           profile_id: string;
+          viewing_id: string | null;
         };
         Insert: {
           last_seen_at: string;
           profile_id: string;
+          viewing_id?: string | null;
         };
         Update: {
           last_seen_at?: string;
           profile_id?: string;
+          viewing_id?: string | null;
         };
         Relationships: [
           {
@@ -3814,6 +4288,13 @@ export type Database = {
             columns: ['profile_id'];
             isOneToOne: true;
             referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'profile_presence_viewing_id_fkey';
+            columns: ['viewing_id'];
+            isOneToOne: false;
+            referencedRelation: 'conversations';
             referencedColumns: ['id'];
           },
         ];
@@ -3827,6 +4308,7 @@ export type Database = {
           disabled_reason: string | null;
           full_name: string;
           id: string;
+          inbox_available: boolean;
           is_test: boolean;
           locale: string | null;
           phone_e164: string | null;
@@ -3845,6 +4327,7 @@ export type Database = {
           disabled_reason?: string | null;
           full_name: string;
           id: string;
+          inbox_available?: boolean;
           is_test?: boolean;
           locale?: string | null;
           phone_e164?: string | null;
@@ -3863,6 +4346,7 @@ export type Database = {
           disabled_reason?: string | null;
           full_name?: string;
           id?: string;
+          inbox_available?: boolean;
           is_test?: boolean;
           locale?: string | null;
           phone_e164?: string | null;
@@ -3885,28 +4369,43 @@ export type Database = {
       };
       push_device_sessions: {
         Row: {
+          call_screen: boolean;
           contested_at: string | null;
           created_at: string;
+          device_fp: string | null;
           device_key_hash: string | null;
+          full_screen_ok: boolean;
           profile_id: string;
+          ring_channel: boolean;
           session_id: string;
           token: string;
+          unregistered_at: string | null;
         };
         Insert: {
+          call_screen?: boolean;
           contested_at?: string | null;
           created_at?: string;
+          device_fp?: string | null;
           device_key_hash?: string | null;
+          full_screen_ok?: boolean;
           profile_id: string;
+          ring_channel?: boolean;
           session_id: string;
           token: string;
+          unregistered_at?: string | null;
         };
         Update: {
+          call_screen?: boolean;
           contested_at?: string | null;
           created_at?: string;
+          device_fp?: string | null;
           device_key_hash?: string | null;
+          full_screen_ok?: boolean;
           profile_id?: string;
+          ring_channel?: boolean;
           session_id?: string;
           token?: string;
+          unregistered_at?: string | null;
         };
         Relationships: [
           {
@@ -5818,6 +6317,7 @@ export type Database = {
       wa_numbers: {
         Row: {
           app_id: string | null;
+          channel: Database['public']['Enums']['conversation_channel'];
           checked_at: string | null;
           created_at: string;
           display_phone_e164: string | null;
@@ -5832,9 +6332,11 @@ export type Database = {
           fallback_rank: number;
           health: Json | null;
           id: string;
+          ig_user_id: string | null;
           is_default: boolean;
           label: string;
           meta_app_id: string | null;
+          page_id: string | null;
           phone_number_id: string;
           provider: string;
           purpose: Database['public']['Enums']['wa_line'];
@@ -5844,6 +6346,7 @@ export type Database = {
         };
         Insert: {
           app_id?: string | null;
+          channel?: Database['public']['Enums']['conversation_channel'];
           checked_at?: string | null;
           created_at?: string;
           display_phone_e164?: string | null;
@@ -5858,9 +6361,11 @@ export type Database = {
           fallback_rank?: number;
           health?: Json | null;
           id?: string;
+          ig_user_id?: string | null;
           is_default?: boolean;
           label: string;
           meta_app_id?: string | null;
+          page_id?: string | null;
           phone_number_id: string;
           provider?: string;
           purpose: Database['public']['Enums']['wa_line'];
@@ -5870,6 +6375,7 @@ export type Database = {
         };
         Update: {
           app_id?: string | null;
+          channel?: Database['public']['Enums']['conversation_channel'];
           checked_at?: string | null;
           created_at?: string;
           display_phone_e164?: string | null;
@@ -5884,9 +6390,11 @@ export type Database = {
           fallback_rank?: number;
           health?: Json | null;
           id?: string;
+          ig_user_id?: string | null;
           is_default?: boolean;
           label?: string;
           meta_app_id?: string | null;
+          page_id?: string | null;
           phone_number_id?: string;
           provider?: string;
           purpose?: Database['public']['Enums']['wa_line'];
@@ -5991,6 +6499,24 @@ export type Database = {
             referencedColumns: ['id'];
           },
         ];
+      };
+      worker_lease: {
+        Row: {
+          expires_at: string;
+          holder: string;
+          id: number;
+        };
+        Insert: {
+          expires_at: string;
+          holder: string;
+          id?: number;
+        };
+        Update: {
+          expires_at?: string;
+          holder?: string;
+          id?: number;
+        };
+        Relationships: [];
       };
     };
     Views: {
@@ -6396,16 +6922,28 @@ export type Database = {
         Args: { p_limit: number; p_stale_before: string; p_token: string };
         Returns: Database['public']['Tables']['domain_events']['Row'][];
       };
-      claim_push_device: {
-        Args: {
-          p_new_hash: string;
-          p_presented?: string;
-          p_profile: string;
-          p_session: string;
-          p_token: string;
-        };
-        Returns: string;
-      };
+      claim_push_device:
+        | {
+            Args: {
+              p_new_hash: string;
+              p_presented?: string;
+              p_profile: string;
+              p_session: string;
+              p_token: string;
+            };
+            Returns: string;
+          }
+        | {
+            Args: {
+              p_fp: string | null;
+              p_new_hash: string;
+              p_presented: string | null;
+              p_profile: string;
+              p_session: string;
+              p_token: string;
+            };
+            Returns: string;
+          };
       config_describe: {
         Args: { actor: string; p_hint_key: string | null; p_key: string; p_text: string | null };
         Returns: Json;
@@ -6430,6 +6968,111 @@ export type Database = {
       course_stop_plan: { Args: { p_at: string; p_subscription: string }; Returns: Json };
       create_booking: { Args: { p_actor: string; p_booking: Json }; Returns: Json };
       create_instant_lesson: { Args: { p_actor: string; p_booking: Json }; Returns: Json };
+      crm_conversation_parity: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          conversations: number;
+          identity_gaps: number;
+          message_gaps: number;
+          summaries: number;
+          summary_gaps: number;
+          wrong_conversation_gaps: number;
+        }[];
+      };
+      crm_phone_links: {
+        Args: { p_phone: string };
+        Returns: {
+          display_name: string;
+          guardian_id: string;
+          lead_id: string;
+          teacher_id: string;
+        }[];
+      };
+      crm_inbox_add_note: {
+        Args: { p_conversation: string; p_author: string; p_body: string; p_mentions: string[] };
+        Returns: { id: string; created_at: string }[];
+      };
+      crm_inbox_assign: {
+        Args: { p_conversation: string; p_profile: string | null; p_by: string };
+        Returns: boolean;
+      };
+      crm_inbox_assign_queue: {
+        Args: { p_limit: number };
+        Returns: { conversation_id: string; owner_id: string | null }[];
+      };
+      crm_inbox_claim: {
+        Args: { p_conversation: string; p_profile: string };
+        Returns: boolean;
+      };
+      crm_inbox_claim_many: { Args: { p_pairs: Json }; Returns: string[] };
+      crm_inbox_holds: { Args: { p_key: string; p_role: string }; Returns: boolean };
+      crm_inbox_page: {
+        Args: {
+          p_viewer: string;
+          p_tab: string;
+          p_status: Database['public']['Enums']['conversation_status'] | null;
+          p_assignee: string | null;
+          p_channel: Database['public']['Enums']['conversation_channel'] | null;
+          p_as_role: string | null;
+          p_hide: string[] | null;
+          p_after_at: string | null;
+          p_after_phone: string | null;
+          p_limit: number;
+        };
+        Returns: {
+          conversation_id: string;
+          phone_e164: string;
+          channel: Database['public']['Enums']['conversation_channel'];
+          status: Database['public']['Enums']['conversation_status'];
+          assignee_id: string | null;
+          assigned_at: string | null;
+          snoozed_until: string | null;
+          last_message_at: string;
+          my_unread: number;
+        }[];
+      };
+      crm_inbox_queue: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          oldest_unanswered_at: string | null;
+          unassigned: number;
+        }[];
+      };
+      crm_inbox_role: { Args: { p_as_role: string | null; p_viewer: string }; Returns: string };
+      crm_inbox_seers: {
+        Args: { p_conversation: string; p_profiles: string[]; p_as_role: string | null };
+        Returns: string[];
+      };
+      crm_inbox_set_status: {
+        Args: {
+          p_conversation: string;
+          p_from: Database['public']['Enums']['conversation_status'];
+          p_to: Database['public']['Enums']['conversation_status'];
+          p_until: string | null;
+        };
+        Returns: boolean;
+      };
+      crm_inbox_take: { Args: { p_conversation: string; p_profile: string }; Returns: boolean };
+      crm_inbox_team: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          available: boolean;
+          full_name: string;
+          last_seen_at: string | null;
+          open_count: number;
+          profile_id: string;
+        }[];
+      };
+      crm_inbox_tell: {
+        Args: { p_kind: string; p_payload: Json; p_id: string | null };
+        Returns: undefined;
+      };
+      crm_inbox_turns: {
+        Args: Record<PropertyKey, never>;
+        Returns: { profile_id: string; available: boolean; last_assigned_at: string | null }[];
+      };
+      crm_inbox_wake: { Args: { p_now: string }; Returns: string[] };
+      crm_inbox_wake_tell: { Args: { p_now: string }; Returns: string[] };
       crm_media_copy_batch: {
         Args: { p_host: string; p_limit: number; p_max_attempts: number };
         Returns: { id: string }[];
@@ -6701,6 +7344,7 @@ export type Database = {
         Returns: boolean;
       };
       record_teacher_payment: { Args: { p: Json }; Returns: Json };
+      release_worker_lease: { Args: { p_holder: string }; Returns: undefined };
       reopen_assistant_statement: { Args: { p_actor: string; p_statement: string }; Returns: Json };
       report_of_path: { Args: { p_name: string }; Returns: string };
       resync_teacher_earnings: { Args: { p_teacher?: string }; Returns: number };
@@ -6737,6 +7381,7 @@ export type Database = {
         Returns: Json;
       };
       settings_kind_ok: { Args: { value: Json; value_type: string }; Returns: boolean };
+      take_worker_lease: { Args: { p_holder: string; p_ttl_ms: number }; Returns: string };
       teacher_rate_for: {
         Args: { p_minutes: number; r30: number; r45: number; r60: number; r90: number };
         Returns: number;
@@ -6868,6 +7513,26 @@ export type Database = {
         Args: { p_by: string; p_key: string; p_lesson: string; p_marks: Json; p_student: string };
         Returns: { replayed: boolean; saved: number }[];
       };
+      may_open_book: { Args: { p_book: string; p_teacher: string }; Returns: boolean };
+      assign_lesson_book: {
+        Args: { p_audience: string; p_book: string; p_teachers: string[] };
+        Returns: undefined;
+      };
+      lesson_room_books: {
+        Args: { p_teacher: string };
+        Returns: {
+          created_at: string;
+          id: string;
+          page_count: number;
+          title: string;
+          version: string;
+        }[];
+      };
+      save_page_marks: {
+        Args: { p_by: string; p_key: string; p_lesson: string; p_marks: Json; p_student: string };
+        Returns: { replayed: boolean; saved: number }[];
+      };
+      open_books_of: { Args: { p_books: string[]; p_teacher: string }; Returns: string[] };
     };
     Enums: {
       admin_task_kind: 'renewal_due' | 'subscription_unpaid';
@@ -6875,6 +7540,8 @@ export type Database = {
       assistant_commission_type: 'percent' | 'fixed';
       attendance: 'on_time' | 'late' | 'excused' | 'absent';
       booking_kind: 'trial' | 'package' | 'makeup';
+      conversation_channel: 'whatsapp' | 'instagram' | 'messenger';
+      conversation_status: 'open' | 'pending' | 'snoozed' | 'closed';
       payment_kind: 'payment' | 'refund';
       feedback_kind: 'trial' | 'subscription';
       feedback_quick_rating: 'excellent' | 'good' | 'needs_work';
@@ -6935,7 +7602,12 @@ export type Database = {
         | 'lesson_starting'
         | 'report_sent'
         | 'lesson_live'
-        | 'lesson_request_declined';
+        | 'lesson_request_declined'
+        | 'lesson_attend_ask'
+        | 'lesson_attend_ring'
+        | 'lesson_call'
+        | 'lesson_call_missed'
+        | 'inbox_mention';
       report_status: 'draft' | 'submitted';
       schedule_rule_status: 'active' | 'paused' | 'ended';
       student_status:
@@ -7074,6 +7746,8 @@ export const Constants = {
       assistant_commission_type: ['percent', 'fixed'],
       attendance: ['on_time', 'late', 'excused', 'absent'],
       booking_kind: ['trial', 'package', 'makeup'],
+      conversation_channel: ['whatsapp', 'instagram', 'messenger'],
+      conversation_status: ['open', 'pending', 'snoozed', 'closed'],
       payment_kind: ['payment', 'refund'],
       feedback_kind: ['trial', 'subscription'],
       feedback_quick_rating: ['excellent', 'good', 'needs_work'],
@@ -7142,6 +7816,11 @@ export const Constants = {
         'report_sent',
         'lesson_live',
         'lesson_request_declined',
+        'lesson_attend_ask',
+        'lesson_attend_ring',
+        'lesson_call',
+        'lesson_call_missed',
+        'inbox_mention',
       ],
       report_status: ['draft', 'submitted'],
       schedule_rule_status: ['active', 'paused', 'ended'],

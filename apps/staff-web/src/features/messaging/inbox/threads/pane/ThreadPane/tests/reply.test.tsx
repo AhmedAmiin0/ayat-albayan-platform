@@ -87,7 +87,7 @@ describe('«رد» in the chat (owner 2026-10-25)', () => {
       sentText({ id: uid('m-out'), status: 'queued', body: 'الساعة الخامسة' }),
     );
     fireEvent.change(box(), { target: { value: 'الساعة الخامسة' } });
-    fireEvent.click(screen.getByRole('button', { name: t.inbox.composer.send }));
+    fireEvent.click(screen.getByRole('button', { name: t.crm.inbox.composer.send }));
     await waitFor(() => expect(strip()).toBeNull());
     expect(apiSend).toHaveBeenCalledWith('POST', `${PATH}/text`, {
       text: 'الساعة الخامسة',
@@ -101,7 +101,7 @@ describe('«رد» in the chat (owner 2026-10-25)', () => {
     await pickReply();
     apiSend.mockRejectedValue(new ApiError(500, { code: 'send_failed' }));
     fireEvent.change(box(), { target: { value: 'تمام' } });
-    fireEvent.click(screen.getByRole('button', { name: t.inbox.composer.send }));
+    fireEvent.click(screen.getByRole('button', { name: t.crm.inbox.composer.send }));
     await screen.findByRole('alert');
     expect(strip()).toBeTruthy();
   });

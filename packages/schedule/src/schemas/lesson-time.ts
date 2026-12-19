@@ -22,6 +22,18 @@ export const lessonTimeEditSchema = z.object({
 
 export type LessonTimeEdit = z.infer<typeof lessonTimeEditSchema>;
 
+const attendConfirmFields = z.object({ expectedStartsAt: instant.optional() });
+
+/**
+ * The optional body of a teacher's or a family's confirm (docs/76 §5): `expectedStartsAt` is the
+ * time the person was asked about, so a lesson moved since is 409 lesson_moved. No body confirms
+ * whatever the time, as the web does.
+ */
+export const attendConfirmSchema = z.preprocess(
+  (value: z.input<typeof attendConfirmFields> | undefined) => value ?? {},
+  attendConfirmFields,
+);
+
 export const TIME_EDIT_PAYOUTS = ['none', 'draft_stale'] as const;
 
 /** Response: the lesson as the admin sees it plus what the edit set in motion. */

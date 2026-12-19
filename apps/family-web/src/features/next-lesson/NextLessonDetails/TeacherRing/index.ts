@@ -1,0 +1,1 @@
+export { TeacherRing } from './TeacherRing';

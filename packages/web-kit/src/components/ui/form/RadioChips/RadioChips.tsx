@@ -26,7 +26,16 @@ export function RadioChips<V extends string>(p: RadioChipsProps<V>) {
               onChange={() => p.onChange(o.value)}
               className="peer sr-only"
             />
-            <span className={chipClass(p)}>{o.label}</span>
+            <span className={chipClass({ ...p, tone: o.tone, stacked: o.detail !== undefined })}>
+              {o.label}
+              {o.detail !== undefined && (
+                // The space is its own text node: a name drops a child's leading space.
+                <>
+                  {' '}
+                  <span className="text-xs font-normal">{o.detail}</span>
+                </>
+              )}
+            </span>
           </label>
         ))}
       </div>

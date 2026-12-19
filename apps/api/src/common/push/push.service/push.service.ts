@@ -21,6 +21,8 @@ export interface PushEvent {
   title?: string;
   /** The bell row only: no browser or app push (the Google sync's alerts, docs/24). */
   bellOnly?: boolean;
+  /** Added to the app push's data only, never to the bell row (a lesson call's token). */
+  deviceData?: Record<string, string>;
 }
 
 /** One event for the given profiles (a teacher's new student, …). */
@@ -110,7 +112,7 @@ export class PushService {
           { profile_id: profile.id, kind: target.kind, ...text, data, dedup_key: `${target.kind}:${target.subject}:${profile.id}` },
           { onConflict: 'dedup_key', ignoreDuplicates: true },
         )
-        .select('id');
+        .select('id, created_at');
       if (error) throw new Error(error.message);
       const row = inserted[0];
       if (!row) return; // already notified
@@ -119,8 +121,9 @@ export class PushService {
         url: webNotificationPath(data, profile.role),
         tag: `${target.kind}:${target.subject}`,
       };
+      const toDevice = { ...data, ...target.deviceData };
       if (!target.bellOnly)
-        void this.channels.send({ profile, rowId: row.id, text: device, data, web });
+        void this.channels.send({ profile, row, text: device, data: toDevice, web });
     } catch (e) {
       this.warn(`${target.kind}:${target.subject} → ${profile.id}`, e);
     }

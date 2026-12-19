@@ -70,6 +70,7 @@ import { Route as AdminopsActivityRouteImport } from './routes/admin/(ops)/activ
 import { Route as AdminopsBookRouteImport } from './routes/admin/(ops)/book'
 import { Route as AdminopsClassroomsRouteImport } from './routes/admin/(ops)/classrooms'
 import { Route as AdminopsFeedbackRouteImport } from './routes/admin/(ops)/feedback'
+import { Route as AdminopsLessonBooksRouteImport } from './routes/admin/(ops)/lesson-books'
 import { Route as AdminopsScheduleRouteImport } from './routes/admin/(ops)/schedule'
 import { Route as AdminopsTranslationsRouteImport } from './routes/admin/(ops)/translations'
 import { Route as AdminpeopleInboxRouteImport } from './routes/admin/(people)/inbox'
@@ -80,6 +81,7 @@ import { Route as AdminpeopleUsersRouteImport } from './routes/admin/(people)/us
 import { Route as AdminAssistantsAssistantIdRouteImport } from './routes/admin/assistants/$assistantId'
 import { Route as AdminSettingsAppearanceRouteImport } from './routes/admin/settings.appearance'
 import { Route as AdminSettingsCommunicationsRouteImport } from './routes/admin/settings.communications'
+import { Route as AdminSettingsCrmSectionsRouteImport } from './routes/admin/settings.crm-sections'
 import { Route as AdminSettingsGoogleRouteImport } from './routes/admin/settings.google'
 import { Route as AdminSettingsIntegrationsRouteImport } from './routes/admin/settings.integrations'
 import { Route as AdminSettingsValuesRouteImport } from './routes/admin/settings.values'
@@ -408,6 +410,11 @@ const AdminopsFeedbackRoute = AdminopsFeedbackRouteImport.update({
   path: '/feedback',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminopsLessonBooksRoute = AdminopsLessonBooksRouteImport.update({
+  id: '/(ops)/lesson-books',
+  path: '/lesson-books',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminopsScheduleRoute = AdminopsScheduleRouteImport.update({
   id: '/(ops)/schedule',
   path: '/schedule',
@@ -459,6 +466,12 @@ const AdminSettingsCommunicationsRoute =
   AdminSettingsCommunicationsRouteImport.update({
     id: '/communications',
     path: '/communications',
+    getParentRoute: () => AdminSettingsRoute,
+  } as any)
+const AdminSettingsCrmSectionsRoute =
+  AdminSettingsCrmSectionsRouteImport.update({
+    id: '/crm-sections',
+    path: '/crm-sections',
     getParentRoute: () => AdminSettingsRoute,
   } as any)
 const AdminSettingsGoogleRoute = AdminSettingsGoogleRouteImport.update({
@@ -630,6 +643,7 @@ export interface FileRoutesByFullPath {
   '/admin/book': typeof AdminopsBookRoute
   '/admin/classrooms': typeof AdminopsClassroomsRoute
   '/admin/feedback': typeof AdminopsFeedbackRoute
+  '/admin/lesson-books': typeof AdminopsLessonBooksRoute
   '/admin/schedule': typeof AdminopsScheduleRoute
   '/admin/translations': typeof AdminopsTranslationsRoute
   '/admin/inbox': typeof AdminpeopleInboxRoute
@@ -640,6 +654,7 @@ export interface FileRoutesByFullPath {
   '/admin/assistants/$assistantId': typeof AdminAssistantsAssistantIdRoute
   '/admin/settings/appearance': typeof AdminSettingsAppearanceRoute
   '/admin/settings/communications': typeof AdminSettingsCommunicationsRoute
+  '/admin/settings/crm-sections': typeof AdminSettingsCrmSectionsRoute
   '/admin/settings/google': typeof AdminSettingsGoogleRoute
   '/admin/settings/integrations': typeof AdminSettingsIntegrationsRoute
   '/admin/settings/values': typeof AdminSettingsValuesRoute
@@ -717,6 +732,7 @@ export interface FileRoutesByTo {
   '/admin/book': typeof AdminopsBookRoute
   '/admin/classrooms': typeof AdminopsClassroomsRoute
   '/admin/feedback': typeof AdminopsFeedbackRoute
+  '/admin/lesson-books': typeof AdminopsLessonBooksRoute
   '/admin/schedule': typeof AdminopsScheduleRoute
   '/admin/translations': typeof AdminopsTranslationsRoute
   '/admin/inbox': typeof AdminpeopleInboxRoute
@@ -727,6 +743,7 @@ export interface FileRoutesByTo {
   '/admin/assistants/$assistantId': typeof AdminAssistantsAssistantIdRoute
   '/admin/settings/appearance': typeof AdminSettingsAppearanceRoute
   '/admin/settings/communications': typeof AdminSettingsCommunicationsRoute
+  '/admin/settings/crm-sections': typeof AdminSettingsCrmSectionsRoute
   '/admin/settings/google': typeof AdminSettingsGoogleRoute
   '/admin/settings/integrations': typeof AdminSettingsIntegrationsRoute
   '/admin/settings/values': typeof AdminSettingsValuesRoute
@@ -811,6 +828,7 @@ export interface FileRoutesById {
   '/admin/(ops)/book': typeof AdminopsBookRoute
   '/admin/(ops)/classrooms': typeof AdminopsClassroomsRoute
   '/admin/(ops)/feedback': typeof AdminopsFeedbackRoute
+  '/admin/(ops)/lesson-books': typeof AdminopsLessonBooksRoute
   '/admin/(ops)/schedule': typeof AdminopsScheduleRoute
   '/admin/(ops)/translations': typeof AdminopsTranslationsRoute
   '/admin/(people)/inbox': typeof AdminpeopleInboxRoute
@@ -821,6 +839,7 @@ export interface FileRoutesById {
   '/admin/assistants/$assistantId': typeof AdminAssistantsAssistantIdRoute
   '/admin/settings/appearance': typeof AdminSettingsAppearanceRoute
   '/admin/settings/communications': typeof AdminSettingsCommunicationsRoute
+  '/admin/settings/crm-sections': typeof AdminSettingsCrmSectionsRoute
   '/admin/settings/google': typeof AdminSettingsGoogleRoute
   '/admin/settings/integrations': typeof AdminSettingsIntegrationsRoute
   '/admin/settings/values': typeof AdminSettingsValuesRoute
@@ -906,6 +925,7 @@ export interface FileRouteTypes {
     | '/admin/book'
     | '/admin/classrooms'
     | '/admin/feedback'
+    | '/admin/lesson-books'
     | '/admin/schedule'
     | '/admin/translations'
     | '/admin/inbox'
@@ -916,6 +936,7 @@ export interface FileRouteTypes {
     | '/admin/assistants/$assistantId'
     | '/admin/settings/appearance'
     | '/admin/settings/communications'
+    | '/admin/settings/crm-sections'
     | '/admin/settings/google'
     | '/admin/settings/integrations'
     | '/admin/settings/values'
@@ -993,6 +1014,7 @@ export interface FileRouteTypes {
     | '/admin/book'
     | '/admin/classrooms'
     | '/admin/feedback'
+    | '/admin/lesson-books'
     | '/admin/schedule'
     | '/admin/translations'
     | '/admin/inbox'
@@ -1003,6 +1025,7 @@ export interface FileRouteTypes {
     | '/admin/assistants/$assistantId'
     | '/admin/settings/appearance'
     | '/admin/settings/communications'
+    | '/admin/settings/crm-sections'
     | '/admin/settings/google'
     | '/admin/settings/integrations'
     | '/admin/settings/values'
@@ -1086,6 +1109,7 @@ export interface FileRouteTypes {
     | '/admin/(ops)/book'
     | '/admin/(ops)/classrooms'
     | '/admin/(ops)/feedback'
+    | '/admin/(ops)/lesson-books'
     | '/admin/(ops)/schedule'
     | '/admin/(ops)/translations'
     | '/admin/(people)/inbox'
@@ -1096,6 +1120,7 @@ export interface FileRouteTypes {
     | '/admin/assistants/$assistantId'
     | '/admin/settings/appearance'
     | '/admin/settings/communications'
+    | '/admin/settings/crm-sections'
     | '/admin/settings/google'
     | '/admin/settings/integrations'
     | '/admin/settings/values'
@@ -1570,6 +1595,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminopsFeedbackRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/(ops)/lesson-books': {
+      id: '/admin/(ops)/lesson-books'
+      path: '/lesson-books'
+      fullPath: '/admin/lesson-books'
+      preLoaderRoute: typeof AdminopsLessonBooksRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/(ops)/schedule': {
       id: '/admin/(ops)/schedule'
       path: '/schedule'
@@ -1638,6 +1670,13 @@ declare module '@tanstack/react-router' {
       path: '/communications'
       fullPath: '/admin/settings/communications'
       preLoaderRoute: typeof AdminSettingsCommunicationsRouteImport
+      parentRoute: typeof AdminSettingsRoute
+    }
+    '/admin/settings/crm-sections': {
+      id: '/admin/settings/crm-sections'
+      path: '/crm-sections'
+      fullPath: '/admin/settings/crm-sections'
+      preLoaderRoute: typeof AdminSettingsCrmSectionsRouteImport
       parentRoute: typeof AdminSettingsRoute
     }
     '/admin/settings/google': {
@@ -1850,6 +1889,7 @@ const AdminTeachersRouteRouteWithChildren =
 interface AdminSettingsRouteChildren {
   AdminSettingsAppearanceRoute: typeof AdminSettingsAppearanceRoute
   AdminSettingsCommunicationsRoute: typeof AdminSettingsCommunicationsRoute
+  AdminSettingsCrmSectionsRoute: typeof AdminSettingsCrmSectionsRoute
   AdminSettingsGoogleRoute: typeof AdminSettingsGoogleRoute
   AdminSettingsIntegrationsRoute: typeof AdminSettingsIntegrationsRoute
   AdminSettingsValuesRoute: typeof AdminSettingsValuesRoute
@@ -1858,6 +1898,7 @@ interface AdminSettingsRouteChildren {
 const AdminSettingsRouteChildren: AdminSettingsRouteChildren = {
   AdminSettingsAppearanceRoute: AdminSettingsAppearanceRoute,
   AdminSettingsCommunicationsRoute: AdminSettingsCommunicationsRoute,
+  AdminSettingsCrmSectionsRoute: AdminSettingsCrmSectionsRoute,
   AdminSettingsGoogleRoute: AdminSettingsGoogleRoute,
   AdminSettingsIntegrationsRoute: AdminSettingsIntegrationsRoute,
   AdminSettingsValuesRoute: AdminSettingsValuesRoute,
@@ -1887,6 +1928,7 @@ interface AdminRouteChildren {
   AdminopsBookRoute: typeof AdminopsBookRoute
   AdminopsClassroomsRoute: typeof AdminopsClassroomsRoute
   AdminopsFeedbackRoute: typeof AdminopsFeedbackRoute
+  AdminopsLessonBooksRoute: typeof AdminopsLessonBooksRoute
   AdminopsScheduleRoute: typeof AdminopsScheduleRoute
   AdminopsTranslationsRoute: typeof AdminopsTranslationsRoute
   AdminpeopleInboxRoute: typeof AdminpeopleInboxRoute
@@ -1918,6 +1960,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminopsBookRoute: AdminopsBookRoute,
   AdminopsClassroomsRoute: AdminopsClassroomsRoute,
   AdminopsFeedbackRoute: AdminopsFeedbackRoute,
+  AdminopsLessonBooksRoute: AdminopsLessonBooksRoute,
   AdminopsScheduleRoute: AdminopsScheduleRoute,
   AdminopsTranslationsRoute: AdminopsTranslationsRoute,
   AdminpeopleInboxRoute: AdminpeopleInboxRoute,

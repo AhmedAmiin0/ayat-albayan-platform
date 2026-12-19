@@ -24,12 +24,17 @@ describe('classroom moderation', () => {
     expect(roleOfMeta(undefined)).toBeNull();
   });
 
-  it('only the teacher, an admin or an assistant may let a guest share the screen', () => {
+  it('only the teacher, an admin or an assistant may let the family side share the screen', () => {
     expect(['teacher', 'admin', 'assistant'].map((a) => canGrantShare(a as 'teacher', 'guest'))).toEqual([true, true, true]);
     expect(canGrantShare('sales', 'guest')).toBe(false);
     expect(canGrantShare('guest', 'guest')).toBe(false);
+    expect(canGrantShare('teacher', 'guardian')).toBe(true);
+    expect(canGrantShare('teacher', 'assistant')).toBe(false);
+    expect(canGrantShare('teacher', null)).toBe(false);
     expect(canGrantShare('teacher', 'assistant')).toBe(false);
     expect(canGrantShare(null, 'guest')).toBe(false);
+    expect(canGrantShare('teacher', 'guardian')).toBe(true);
+    expect(canGrantShare('teacher', null)).toBe(false);
     expect(shareGrantSchema.safeParse({ allow: true }).success).toBe(true);
     expect(shareGrantSchema.safeParse({ allow: 'yes' }).success).toBe(false);
   });

@@ -1,7 +1,7 @@
 import type { Hero } from '@ab/client-core';
 import type { LessonView } from '@ab/schedule';
 import { View } from 'react-native';
-import { useJoinClassroom } from '@/classroom';
+import { StaffRings, useJoinClassroom } from '@/classroom';
 import { useClockCycle, useViewerTz } from '@/core/lib/clock';
 import { t, StatusChip, Button, useNow, ErrorLine } from '@ab/mobile-kit';
 import { ButtonRow } from '@/core/ui/actions';
@@ -11,7 +11,7 @@ import { heroLine } from '@/teacher/lessons/lesson-lines';
 import { waiting } from '@/teacher/lessons/teacher-word';
 import { TeacherRowAction } from '@/teacher/lessons/TeacherRowAction';
 import { useTeacherPlan } from '@/teacher/lessons/use-teacher-plan';
-import { earlyLine, heroButtons, heroWord } from './hero-parts';
+import { earlyLine, heroButtons, heroWord, joinOpen } from './hero-parts';
 import { WaitingStrip } from './WaitingStrip';
 
 interface TeacherHeroProps {
@@ -42,6 +42,7 @@ export function TeacherHero({ hero, onDetails, ...o }: TeacherHeroProps) {
     >
       {ctx.acts.error ? <ErrorLine message={ctx.acts.error} /> : null}
       {who ? <WaitingStrip who={who} /> : null}
+      <StaffRings open={joinOpen(win)} lessonId={lesson.id} students={lesson.students} />
       <View style={{ gap: 4 }}>
         <ButtonRow testID="teacher-hero-actions">
           {lead ? <TeacherRowAction action={lead} variant="primary" ctx={ctx} /> : null}

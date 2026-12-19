@@ -5,7 +5,7 @@ import { fillStable } from '../../support/core/fill';
 import { uploadInvoice } from '../../support/finance/invoice';
 import { stubInbound, stubReset } from '../../support/core/wa-stub';
 import { sidePanel } from '../../support/messaging/thread-panel';
-import { fillLessonRow } from '../../support/teaching/lesson-rows';
+import { pickLessonDay } from '../../support/teaching/lesson-days';
 
 // Subscribe from chat (R-SUB-01, R-LEAD-02, R-LEAD-06); messaging stays off.
 
@@ -56,7 +56,7 @@ test.describe('subscribe from the chat (R-SUB-01)', () => {
     await expect(admin.getByRole('radio', { name: new RegExp(ar.enums.packageSize['8']) })).toBeChecked();
     await admin.getByRole('button', { name: ar.booking.next }).click();
     const step = admin.getByRole('region', { name: ar.booking.steps.slot });
-    await fillLessonRow(step, 1, { weekday: 0, time: '16:00' });
+    await pickLessonDay(step, { weekday: 0, time: '16:00' });
     await admin.getByRole('button', { name: ar.booking.next }).click();
     await uploadInvoice(admin);
     await admin.getByLabel(ar.booking.meetingLink).fill('https://meet.jit.si/ayat-e2e-subscribe');

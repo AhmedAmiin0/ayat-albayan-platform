@@ -27,6 +27,7 @@ export class MeService {
     const { userId, token, sessionId } = input;
     if (!sessionId) throw new UnauthorizedException('no_session');
     const deviceKey = await claimDevice(this.db, { ...input, sessionId });
+    await this.markCapabilities(input);
     const tokens = await this.pushTokens(userId);
     const next = withPushToken(tokens, token);
     if (next !== tokens) await this.savePushTokens(userId, next);
@@ -69,6 +70,26 @@ export class MeService {
     );
     for (const p of data ?? [])
       await this.savePushTokens(p.id, withoutPushToken(p.push_tokens, token));
+  }
+
+  /**
+   * What the phone can show, on its own binding: Expo drops a push naming a channel the phone
+   * lacks (ring_channel), and a data-only call is silent on a phone without the call screen
+   * (call_screen, docs/79 §3). Absent = false: an older app gets the visible pushes.
+   */
+  private async markCapabilities(input: DeviceClaim): Promise<void> {
+    const flags = {
+      ring_channel: input.ringChannel === true,
+      call_screen: input.callScreen === true,
+      full_screen_ok: input.fullScreenOk === true,
+    };
+    done(
+      await this.db
+        .from('push_device_sessions')
+        .update(flags)
+        .eq('token', input.token)
+        .eq('profile_id', input.userId),
+    );
   }
 
   private async savePushTokens(userId: string, tokens: string[]): Promise<void> {

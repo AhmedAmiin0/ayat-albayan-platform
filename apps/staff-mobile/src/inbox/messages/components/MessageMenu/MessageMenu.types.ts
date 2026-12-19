@@ -17,6 +17,8 @@ export interface MessageMenuProps {
 export interface MenuHandlers {
   reply: () => void;
   copy: () => void;
+  copyPart: () => void;
+  selectMany: () => void;
   forward: () => void;
   download: () => void;
   react: (emoji: string | null) => void;

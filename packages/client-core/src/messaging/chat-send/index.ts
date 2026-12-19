@@ -17,3 +17,4 @@ export {
   type SentText,
   type TextAnswer,
 } from './unconfirmed';
+export { splitAllForSend, splitForSend, type TextParts } from './send-parts';

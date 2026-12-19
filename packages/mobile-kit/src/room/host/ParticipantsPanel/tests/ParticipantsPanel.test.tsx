@@ -17,6 +17,7 @@ const show = (panel: Panel, onBrowser: (() => void) | null = null) =>
       onClose={jest.fn()}
       presence={[]}
       onBrowser={onBrowser}
+      board={null}
     />,
   );
 

@@ -112,7 +112,7 @@ test('a thread with no line data (an old cache) renders as before: no word, no n
   await render({ messages: [inbound], thread: openWindow });
   expect(words()).toHaveLength(0);
   expect(anyReplyFrom()).toHaveLength(0);
-  expect(screen.getByLabelText(t.inbox.composer.placeholder)).toBeTruthy();
+  expect(screen.getByLabelText(t.crm.inbox.composer.placeholder)).toBeTruthy();
 });
 
 test('teacher: the line is named, never a digit of the number', async () => {

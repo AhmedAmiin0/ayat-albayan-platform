@@ -6,6 +6,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./mushaf": "./src/schedule/mushaf/index.ts",
+    "./board": "./src/schedule/board/index.ts",
+    "./video": "./src/schedule/video/index.ts",
     "./testing": "./src/testing/index.ts",
     "./i18n/ar.json": "./i18n/ar.json",
     "./i18n/en.json": "./i18n/en.json",
@@ -15,7 +17,8 @@
     "build": "tsgo --noEmit",
     "dev": "tsgo --noEmit --watch",
     "typecheck": "tsgo --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "mutation:crm": "stryker run"
   },
   "devDependencies": {
     "@ab/config": "workspace:*",

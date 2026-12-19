@@ -30,10 +30,13 @@ describe('the guardian in a lesson room (docs/73: the guardian only watches)', (
     expect(canMute('guardian', 'guardian')).toBe(false);
   });
 
-  it('is never granted a screen share and grants none', () => {
-    expect(canGrantShare('teacher', 'guardian')).toBe(false);
-    expect(canGrantShare('admin', 'guardian')).toBe(false);
+  it('may be granted a screen share by staff (docs/78), and grants none', () => {
+    expect(canGrantShare('teacher', 'guardian')).toBe(true);
+    expect(canGrantShare('admin', 'guardian')).toBe(true);
+    expect(canGrantShare('assistant', 'guardian')).toBe(true);
+    expect(canGrantShare('sales', 'guardian')).toBe(false);
     expect(canGrantShare('guardian', 'guest')).toBe(false);
+    expect(canGrantShare('guardian', 'guardian')).toBe(false);
   });
 
   it('the family side is the guests and the guardians, never staff', () => {

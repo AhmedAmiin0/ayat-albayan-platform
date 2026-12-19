@@ -31,7 +31,7 @@ const own = message({
   sent_by_id: uid('u1'),
   created_at: minutesAgo(9),
 });
-const box = () => screen.getByLabelText(t.inbox.composer.placeholder);
+const box = () => screen.getByLabelText(t.crm.inbox.composer.placeholder);
 const menuButton = async (name: string) => {
   await fireEvent(await screen.findByTestId(`bubble-${OWN_ID}`), 'longPress');
   await fireEvent.press(within(screen.getByTestId('message-menu')).getByRole('button', { name }));

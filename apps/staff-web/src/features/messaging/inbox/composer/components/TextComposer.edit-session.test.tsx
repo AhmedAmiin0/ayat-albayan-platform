@@ -22,7 +22,7 @@ vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
 const FIX = sentText({ id: uid('fix'), body: 'تصحيح: six', corrects_id: OWN.id });
 const sendText = (text: string) => {
   fireEvent.change(box(), { target: { value: text } });
-  fireEvent.click(screen.getByRole('button', { name: t.inbox.composer.send }));
+  fireEvent.click(screen.getByRole('button', { name: t.crm.inbox.composer.send }));
 };
 
 afterEach(() => {

@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BackgroundJob, backgroundJobs, kickable } from '@/config/role/background-job/background-job';
+import { jobGate } from '@/config/role/background-job/job-gate';
 import { INTERNAL_HEADER, internalToken } from '@/config/role/worker-kick';
 
 @BackgroundJob({ name: 'test-sender', kick: 'kick' })
@@ -28,6 +29,7 @@ function stubFetch(status = 204) {
 }
 
 afterEach(() => {
+  jobGate.reset();
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
 });
@@ -40,12 +42,26 @@ describe('@BackgroundJob: the one role switch', () => {
     expect([job.booted, job.kicked]).toEqual([1, 1]);
   });
 
-  it('worker: the same', async () => {
+  it('worker: nothing starts and a kick does nothing until it holds the lease; then both run here', async () => {
     vi.stubEnv('APP_ROLE', 'worker');
     const job = new FakeJob();
     job.onApplicationBootstrap();
     await job.kick();
+    expect([job.booted, job.kicked]).toEqual([0, 0]);
+    await jobGate.open();
+    await job.kick();
     expect([job.booted, job.kicked]).toEqual([1, 1]);
+  });
+
+  it('worker: a kick after the lease is lost does nothing again (the holder polls the work)', async () => {
+    vi.stubEnv('APP_ROLE', 'worker');
+    const calls = stubFetch();
+    const job = new FakeJob();
+    await jobGate.open();
+    job.onApplicationBootstrap();
+    await jobGate.close();
+    await expect(job.kick()).resolves.toBeUndefined();
+    expect([job.booted, job.kicked, calls.length]).toEqual([1, 0, 0]);
   });
 
   it('api: no timer starts, and a kick goes to the worker with the internal token (never runs here)', async () => {

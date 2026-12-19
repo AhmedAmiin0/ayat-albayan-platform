@@ -14,11 +14,12 @@ export interface FamilySlotsInput extends FamilyLessonInput {
   to: string;
 }
 
+type ConfirmInput = FamilyLessonInput & NonNullable<RouteBody<Routes['confirm']>>;
 type CancelInput = FamilyLessonInput & NonNullable<RouteBody<Routes['cancel']>>;
 type RequestInput = FamilyLessonInput & RouteBody<Routes['request']>;
 
 export interface PortalLessonSends {
-  confirm: (input: FamilyLessonInput) => Answer<'confirm'>;
+  confirm: (input: ConfirmInput) => Answer<'confirm'>;
   cancel: (input: CancelInput) => Answer<'cancel'>;
   request: (input: RequestInput) => Answer<'request'>;
   withdraw: (input: FamilyLessonInput) => Answer<'withdraw'>;

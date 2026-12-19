@@ -3,11 +3,13 @@
 // it by default (seeded in 20261005000220 and later migrations); the system admin holds every grantable permission.
 // Adding one: a row here, its i18n labels (permissions.items), a seed migration for its system roles, @Permissions('…').
 import { PEOPLE_EDIT_ROWS } from './catalog.people-edit';
+import { BOOK_ROWS } from './catalog.books';
+import { CRM_ROWS } from './catalog.crm';
 import { MEETING_ROWS } from './catalog.meetings';
 import { SHORT_LINK_ROWS } from './catalog.short-links';
 /** Matrix sections, in display order. `self` is never shown: it follows the base role. */
 export const PERMISSION_AREAS = ['people', 'students', 'teachers', 'schedule', 'classroom', 'reports',
-  'messaging', 'finance', 'system', 'self'] as const;
+  'messaging', 'crm', 'finance', 'system', 'self'] as const;
 export type PermissionArea = (typeof PERMISSION_AREAS)[number];
 type Grant = 'teacher' | 'assistant' | 'sales' | 'guardian' | 'student';
 const T: Grant[] = ['teacher'];
@@ -66,6 +68,7 @@ export const PERMISSION_ROWS = [
   { key: 'meetings.read', area: 'classroom', grants: TAS },
   { key: 'meetings.write', area: 'classroom', grants: TAS },
   ...MEETING_ROWS,
+  ...BOOK_ROWS,
   { key: 'reports.read', area: 'reports', grants: T },
   { key: 'reports.write', area: 'reports', grants: T },
   { key: 'reports.resend', area: 'reports', grants: [] },
@@ -89,6 +92,7 @@ export const PERMISSION_ROWS = [
   // docs/31 §2: read every student channel (teacher ↔ family), read-only. The admin by default; the owning
   // assistant reads her own students' channels without it (sales ownership).
   { key: 'student_channels.monitor', area: 'messaging', grants: [] },
+  ...CRM_ROWS,
   { key: 'payments.read', area: 'finance', grants: [] },
   { key: 'payments.write', area: 'finance', grants: [] },
   { key: 'subscriptions.read', area: 'finance', grants: [] },

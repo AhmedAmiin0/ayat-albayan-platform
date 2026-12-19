@@ -4,11 +4,17 @@ import type { LiveKitNative } from './livekit-native';
 
 type Handler = (...args: unknown[]) => void;
 
+interface Permission {
+  canPublish: boolean;
+  canPublishSources: number[];
+}
+
 export function fakeParticipant(identity: string, metadata?: string) {
   const pubs = new Map<string, unknown>();
   return {
     identity,
     metadata,
+    permissions: undefined as Permission | undefined,
     name: identity,
     isSpeaking: false,
     isMicrophoneEnabled: false,
@@ -17,6 +23,7 @@ export function fakeParticipant(identity: string, metadata?: string) {
     getTrackPublication: (source: string) => pubs.get(source),
     setMicrophoneEnabled: jest.fn((_on: boolean) => Promise.resolve()),
     setCameraEnabled: jest.fn(() => Promise.resolve()),
+    setScreenShareEnabled: jest.fn((_on: boolean) => Promise.resolve()),
     publishData: jest.fn((_bytes: Uint8Array, _options: unknown) => Promise.resolve()),
   };
 }

@@ -39,7 +39,7 @@ export function SavedRepliesButton({ open, onPress }: SavedRepliesButtonProps) {
       ) : null}
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={t.savedReplies.open}
+        accessibilityLabel={t.crm.inbox.composer.quickReplies}
         accessibilityHint={open ? undefined : t.savedReplies.closedHint}
         accessibilityState={{ disabled: !open }}
         onPress={open ? onPress : () => setHint((v) => !v)}

@@ -7,6 +7,7 @@ import { Route, RouteInput, type RouteInputOf } from '@/common/http/route';
 import { clientRequest } from './core/booking.payload';
 import { BookingService } from './core/booking.service';
 import { SlotsService } from './plan/slots.service';
+import { WeeklySlotsService } from './plan/weekly';
 import { TeacherOptionsService } from './teacher/teacher-options.service';
 
 type Input<K extends keyof typeof bookingRoutes> = RouteInputOf<(typeof bookingRoutes)[K]>;
@@ -19,6 +20,7 @@ export class BookingController {
     private readonly teachers: TeacherOptionsService,
     private readonly slotsService: SlotsService,
     private readonly booking: BookingService,
+    private readonly weekly: WeeklySlotsService,
   ) {}
 
   @Route(bookingRoutes.teachers)
@@ -34,6 +36,12 @@ export class BookingController {
   @Route(bookingRoutes.outsideSlots)
   outsideSlots(@RouteInput() { query }: Input<'outsideSlots'>) {
     return this.slotsService.outside(query);
+  }
+
+  /** The lesson days picker (docs/75): each weekday's times over the course's weeks. */
+  @Route(bookingRoutes.weeklySlots)
+  weeklySlots(@RouteInput() { query }: Input<'weeklySlots'>) {
+    return this.weekly.weekly(query);
   }
 
   @Route(bookingRoutes.check)

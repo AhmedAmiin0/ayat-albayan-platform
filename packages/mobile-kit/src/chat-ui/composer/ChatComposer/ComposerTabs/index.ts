@@ -1,0 +1,1 @@
+export { ComposerTabs } from './ComposerTabs';

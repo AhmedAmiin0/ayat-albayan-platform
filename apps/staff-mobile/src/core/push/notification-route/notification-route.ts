@@ -3,12 +3,16 @@ import { canOpen, tabOpen, type TabRoute } from '@/core/auth/route-permissions';
 import type { Can } from '@ab/mobile-kit';
 import { threadHref } from '@/inbox/thread/hooks/thread-cache';
 import { assistantRouteFor, salesRouteFor } from '@/core/push/notification-route.roles';
-import { pushKind, pushPhone, pushStudentId, pushThreadRef } from '@/core/push/push-data';
+import {
+  pushKind,
+  pushLessonRoom,
+  pushPhone,
+  pushStudentId,
+  pushThreadRef,
+} from '@/core/push/push-data';
+import type { PushTree } from './push-tree.types';
 
 // Where a tapped push (or a bell row) opens (R-MOB-01, R-NOT-01); the data is checked in push-data.
-
-/** The app's signed-in trees: admins get (tabs); teachers, sales and assistants their own routes. */
-export type PushTree = 'admin' | 'teacher' | 'sales' | 'assistant';
 
 export { pushKind, pushPhone } from '@/core/push/push-data';
 
@@ -32,8 +36,7 @@ const ADMIN_SETTINGS = '/more/ops/settings';
  * new lead / new message / failed reminder → that number's thread; lesson needs confirmation →
  * Today; report submitted / payment due / new student → the student (the balance card is on that
  * screen); meeting invite → the meetings list; a Google sync alert → the settings (its status
- * card). Without the id it needs, the matching list. Typed
- * by PushKind, so a new kind must pick a screen.
+ * card). Without the id it needs, the matching list. Typed by PushKind: a new kind picks a screen.
  */
 const ROUTES: Record<PushKind, (data: unknown) => string> = {
   new_lead: toThread,
@@ -54,8 +57,12 @@ const ROUTES: Record<PushKind, (data: unknown) => string> = {
   lesson_cancelled: toStudent,
   course_paused: toStudent,
   course_resumed: toStudent,
-  // A payment came in: the student (the balance card is on that screen).
   payment_received: toStudent,
+  lesson_attend_ask: () => '/',
+  lesson_attend_ring: () => '/',
+  lesson_call: (data) => pushLessonRoom(data) ?? '/',
+  lesson_call_missed: (data) => pushLessonRoom(data) ?? '/',
+  inbox_mention: toThread,
 };
 
 const tabOf = (href: string): TabRoute => (href.startsWith('/inbox') ? 'inbox' : href.startsWith('/students') ? 'students' : 'today');
@@ -114,6 +121,11 @@ const TEACHER_ROUTES: Record<PushKind, (data: unknown, can: Can) => string> = {
   course_resumed: () => '/teacher/schedule',
   // Admins and assistants only; never sent to a teacher.
   payment_received: () => TEACHER_TODAY,
+  lesson_attend_ask: () => TEACHER_TODAY,
+  lesson_attend_ring: () => TEACHER_TODAY,
+  lesson_call: (data) => pushLessonRoom(data) ?? TEACHER_TODAY,
+  lesson_call_missed: (data) => pushLessonRoom(data) ?? TEACHER_TODAY,
+  inbox_mention: toTeacherThread,
 };
 
 /** The teacher screen a tapped push opens; null for anything that is not one of our pushes. */
@@ -134,14 +146,4 @@ export function routeIn(tree: PushTree, data: unknown, can: Can = () => true): s
   return TREE_ROUTES[tree](data, can);
 }
 
-const NOTIFICATIONS: Record<PushTree, string> = {
-  admin: '/more/notifications',
-  teacher: '/teacher/today/notifications',
-  sales: '/sales/more/notifications',
-  assistant: '/assistant/more/notifications',
-};
-
-/** The bell's own screen in each tree (a stack screen, not a tab). */
-export function notificationsHref(tree: PushTree): string {
-  return NOTIFICATIONS[tree];
-}
+export { notificationsHref } from './notifications-href';

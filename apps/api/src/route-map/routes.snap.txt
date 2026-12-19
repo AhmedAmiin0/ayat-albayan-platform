@@ -45,6 +45,7 @@ GET /activity access=activity.read guards=- code=- ActivityController.list
 GET /admin-tasks access=tasks.manage guards=- code=- AdminTasksController.list
 GET /admin/communications/parity access=settings.read guards=- code=- CommunicationsController.parity
 GET /admin/config/parity access=settings.read guards=- code=- ConfigParityController.get
+GET /admin/crm/sections access=settings.read guards=- code=- CrmSectionsController.view
 GET /admin/google/connect access=settings.write guards=- code=- GoogleAdminController.connect
 GET /admin/google/items access=settings.read guards=- code=- GoogleItemsController.list
 GET /admin/google/status access=settings.read guards=- code=- GoogleAdminController.view
@@ -78,6 +79,8 @@ GET /booking/outside-slots access=booking.write guards=- code=- BookingControlle
 GET /booking/slots access=booking.write guards=- code=- BookingController.slots
 GET /booking/teachers access=booking.write guards=- code=- BookingController.teacherOptions
 GET /booking/trial-dates access=booking.write guards=- code=- TrialDateController.history
+GET /booking/weekly-slots access=booking.write guards=- code=- BookingController.weeklySlots
+GET /books access=books.manage guards=- code=- LibraryController.list
 GET /calls access=inbox.read guards=- code=- CallsController.list
 GET /calls/active access=inbox.read guards=- code=- CallsController.active
 GET /calls/config access=inbox.read guards=- code=- CallsController.config
@@ -86,6 +89,10 @@ GET /chat-lists access=inbox.lists guards=ListsUserGuard code=- ChatListsControl
 GET /config/custom access=settings.read guards=- code=- CustomConfigController.list
 GET /config/entries access=settings.read guards=- code=- ConfigEntriesController.list
 GET /config/meta access=settings.read guards=- code=- SettingsMetaController.get
+GET /crm/inbox/conversations access=inbox.read guards=CrmSectionGuard,PreviewReadOnlyGuard code=- CrmInboxListController.list
+GET /crm/inbox/conversations/:id access=inbox.read guards=CrmSectionGuard,PreviewReadOnlyGuard code=- CrmInboxStateController.state
+GET /crm/inbox/conversations/:id/notes access=inbox.notes guards=CrmSectionGuard,PreviewReadOnlyGuard code=- CrmNotesController.list
+GET /crm/inbox/team access=inbox.assign guards=CrmSectionGuard,PreviewReadOnlyGuard code=- CrmInboxListController.team
 GET /dashboard/summary access=dashboard.read guards=- code=- DashboardController.summary
 GET /dashboard/work access=dashboard.read guards=- code=- DashboardController.work
 GET /expense-categories access=expenses.read guards=- code=- ExpenseCategoriesController.list
@@ -118,10 +125,14 @@ GET /join/:token access=public guards=- code=- TeacherJoinController.go
 GET /leads access=leads.read guards=- code=- LeadsController.list
 GET /lesson-proposals access=lessons.write guards=- code=- LessonProposalsController.pending
 GET /lessons access=lessons.read guards=- code=- LessonsController.list
+GET /lessons/:id/book-pages access=reports.read|self.portal guards=- code=- BookPagesController.bookPages
+GET /lessons/:id/books access=classroom.host guards=- code=- RoomBooksController.list
 GET /lessons/:id/files access=recordings.read guards=- code=- LessonFilesController.list
+GET /lessons/:id/page-marks access=reports.read guards=- code=- PageMarksController.list
 GET /lessons/:id/recordings access=recordings.read guards=- code=- ModerationController.recordingsOf
 GET /lessons/:id/report-form access=reports.read guards=- code=- ReportEntryController.form
 GET /lessons/:id/resources access=lessons.read guards=- code=- LessonResourcesController.staffList
+GET /lessons/:id/ring access=classroom.join guards=- code=- LessonCallController.staffState
 GET /lessons/:id/word-marks access=reports.read guards=- code=- WordMarksController.list
 GET /lessons/day access=lessons.read guards=- code=- LessonsController.day
 GET /lessons/overview access=lessons.read guards=- code=- LessonsController.overview
@@ -160,6 +171,7 @@ GET /portal/students/:id/history access=self.portal guards=- code=- PortalContro
 GET /portal/students/:id/lessons access=self.portal guards=- code=- PortalController.upcoming
 GET /portal/students/:id/lessons/:lessonId/files access=self.portal guards=- code=- PortalAssetsController.lesson
 GET /portal/students/:id/lessons/:lessonId/resources access=self.portal guards=- code=- LessonResourcesController.portalList
+GET /portal/students/:id/lessons/:lessonId/ring access=self.portal guards=- code=- LessonCallController.familyState
 GET /portal/students/:id/lessons/:lessonId/slots access=self.portal guards=- code=- PortalLessonActionsController.free
 GET /portal/students/:id/package access=self.portal guards=- code=- PortalRecordsController.currentPackage
 GET /portal/students/:id/recordings access=self.portal guards=- code=- PortalAssetsController.recordings
@@ -196,6 +208,7 @@ GET /sales/booking/outside-slots access=self.sales guards=- code=- SalesBookingO
 GET /sales/booking/slots access=self.sales guards=- code=- SalesBookingOptionsController.slots
 GET /sales/booking/teachers access=self.sales guards=- code=- SalesBookingOptionsController.teacherOptions
 GET /sales/booking/trial-dates access=self.sales guards=- code=- SalesTrialDateController.history
+GET /sales/booking/weekly-slots access=self.sales guards=- code=- SalesBookingOptionsController.weeklySlots
 GET /sales/live access=self.sales_academy guards=- code=- SalesAcademyController.live
 GET /sales/me/commissions access=self.sales_earnings guards=- code=- MyController.commissions
 GET /sales/me/earnings access=self.sales_earnings guards=- code=- MyController.earnings
@@ -314,6 +327,7 @@ PATCH /admin/meta-apps/:id access=numbers.manage guards=- code=- MetaAppsControl
 PATCH /admin/notifications/:key access=notifications.manage guards=- code=- RulesController.update
 PATCH /admin/numbers/:id access=numbers.manage guards=- code=- NumbersController.update
 PATCH /admin/users/:id/test access=users.write guards=- code=- UserTestController.set
+PATCH /books/:id access=books.manage guards=- code=- LibraryController.patch
 PATCH /chat-lists/:id access=inbox.lists guards=ListsUserGuard code=- ChatListsController.rename
 PATCH /config/entries/:key access=settings.write guards=- code=- ConfigEntriesController.update
 PATCH /expenses/:id access=expenses.write guards=- code=- ExpensesController.update
@@ -393,12 +407,22 @@ POST /booking/course/change/check access=lessons.write guards=- code=200 CourseC
 POST /booking/invoice-upload-url access=booking.write guards=- code=200 BookingExtrasController.invoiceUploadUrl
 POST /booking/trial-date access=booking.write guards=- code=- TrialDateController.pick
 POST /booking/trial-date/check access=booking.write guards=- code=200 TrialDateController.check
+POST /books/:id/retry access=books.manage guards=- code=200 LibraryController.retry
+POST /books/:id/uploaded access=books.manage|books.upload_own guards=- code=200 LibraryController.uploaded
+POST /books/own/upload-url access=books.upload_own guards=- code=200 LibraryController.ownUploadUrl
+POST /books/upload-url access=books.manage guards=- code=200 LibraryController.uploadUrl
 POST /calls access=inbox.send guards=- code=201 CallsController.start
 POST /calls/:id/accept access=inbox.send guards=- code=200 CallsController.accept
 POST /calls/:id/end access=inbox.send guards=- code=200 CallsController.end
 POST /calls/:id/reject access=inbox.send guards=- code=200 CallsController.reject
 POST /calls/permission/:phone/request access=inbox.send guards=- code=201 CallPermissionController.request
 POST /chat-lists access=inbox.lists guards=ListsUserGuard code=201 ChatListsController.create
+POST /crm/inbox/conversations/:id/assign access=inbox.assign guards=CrmSectionGuard,PreviewReadOnlyGuard code=200 CrmInboxStateController.assign
+POST /crm/inbox/conversations/:id/claim access=inbox.claim guards=CrmSectionGuard,PreviewReadOnlyGuard code=200 CrmInboxStateController.claim
+POST /crm/inbox/conversations/:id/notes access=inbox.notes guards=CrmSectionGuard,PreviewReadOnlyGuard code=201 CrmNotesController.add
+POST /crm/inbox/conversations/:id/read access=inbox.read guards=CrmSectionGuard,PreviewReadOnlyGuard code=204 CrmInboxMarksController.read
+POST /crm/inbox/conversations/:id/status access=inbox.close guards=CrmSectionGuard,PreviewReadOnlyGuard code=200 CrmInboxStateController.status
+POST /crm/inbox/conversations/:id/viewing access=inbox.read guards=CrmSectionGuard,PreviewReadOnlyGuard code=204 CrmInboxMarksController.viewing
 POST /expense-categories access=expenses.write guards=- code=- ExpenseCategoriesController.create
 POST /expenses access=expenses.write guards=- code=- ExpensesController.create
 POST /expenses/receipt-upload-url access=expenses.write guards=- code=200 ExpensesController.receiptUploadUrl
@@ -415,6 +439,7 @@ POST /leads/assign-unassigned access=leads.assign guards=- code=200 SalesAdminCo
 POST /lesson-files/:id/url access=recordings.read guards=- code=200 LessonFilesController.url
 POST /lesson-proposals/:id/approve access=lessons.write guards=- code=200 LessonProposalsController.approve
 POST /lesson-proposals/:id/reject access=lessons.write guards=- code=200 LessonProposalsController.reject
+POST /lessons/:id/books/:bookId/pages access=public guards=- code=200 RoomBooksController.pages
 POST /lessons/:id/cancel access=lessons.write guards=- code=200 LessonActionsController.cancel
 POST /lessons/:id/confirm access=lessons.status guards=- code=200 LessonActionsController.confirm
 POST /lessons/:id/correct access=lessons.write guards=- code=200 LessonActionsController.correct
@@ -424,8 +449,10 @@ POST /lessons/:id/files access=recordings.manage guards=- code=- LessonFilesCont
 POST /lessons/:id/files/upload-url access=recordings.manage guards=- code=200 LessonFilesController.uploadUrl
 POST /lessons/:id/join-link access=classroom.links guards=- code=200 ClassroomController.sendLink
 POST /lessons/:id/join-link/url access=classroom.host guards=- code=200 ClassroomController.linkUrl
+POST /lessons/:id/page-marks access=reports.write guards=- code=200 PageMarksController.save
 POST /lessons/:id/propose access=self.teacher guards=- code=- LessonProposalsController.propose
 POST /lessons/:id/reschedule access=lessons.write guards=- code=200 LessonRescheduleController.reschedule
+POST /lessons/:id/ring access=classroom.join guards=- code=200 LessonCallController.staffRing
 POST /lessons/:id/room/join access=classroom.join guards=- code=200 ClassroomController.join
 POST /lessons/:id/room/open access=classroom.host guards=- code=200 RoomOpenController.open
 POST /lessons/:id/room/participants/:identity/mute access=classroom.moderate guards=- code=204 LessonMuteController.mute
@@ -474,6 +501,7 @@ POST /portal/students/:id/lessons/:lessonId/cancel access=self.portal guards=- c
 POST /portal/students/:id/lessons/:lessonId/confirm access=self.portal guards=- code=200 PortalLessonActionsController.confirm
 POST /portal/students/:id/lessons/:lessonId/join access=self.portal guards=- code=200 PortalController.join
 POST /portal/students/:id/lessons/:lessonId/request access=self.portal guards=- code=200 PortalLessonActionsController.request
+POST /portal/students/:id/lessons/:lessonId/ring access=self.portal guards=- code=200 LessonCallController.familyRing
 POST /portal/students/:id/lessons/:lessonId/room-link access=self.portal guards=- code=200 PortalController.roomLink
 POST /portal/students/:id/lessons/:lessonId/withdraw access=self.portal guards=- code=200 PortalLessonActionsController.withdraw
 POST /portal/students/:id/meetings/:meetingId/join access=self.portal guards=- code=200 PortalMeetingsController.join
@@ -483,6 +511,8 @@ POST /price-lists access=pricing.manage guards=- code=- PriceListsController.pub
 POST /pricing/list-pdf access=pricing.read guards=- code=201 PricingController.listPdf
 POST /public/feedback/:token access=public guards=- code=200 FeedbackPublicController.submit
 POST /public/join/:linkToken access=public guards=- code=200 ClassroomPublicController.join
+POST /public/lesson-rings/:id/answer access=public guards=- code=204 LessonRingPublicController.answer
+POST /public/lesson-rings/:id/decline access=public guards=- code=204 LessonRingPublicController.decline
 POST /public/meetings/:token/join access=public guards=- code=200 InternalMeetingsPublicController.join
 POST /public/report-pages/:publicId/code access=public guards=ReportPublicLimit code=202 ReportPublicController.code
 POST /public/report-pages/:publicId/verify access=public guards=ReportPublicLimit code=204 ReportPublicController.verify
@@ -586,6 +616,7 @@ POST /webhooks/evolution/:instance access=public guards=- code=200 EvolutionWebh
 POST /webhooks/kapso access=public guards=- code=200 KapsoWebhookController.receive
 POST /webhooks/wacrm access=public guards=- code=200 WacrmWebhookController.receive
 POST /webhooks/whatsapp access=public guards=- code=200 WebhookController.receive
+PUT /admin/crm/sections/:section access=settings.write guards=- code=- CrmSectionsController.save
 PUT /admin/google/drive access=settings.write guards=- code=- GoogleAdminController.drive
 PUT /admin/google/settings access=settings.write guards=- code=- GoogleAdminController.settings
 PUT /admin/google/students/:id access=settings.write guards=- code=- GoogleMapController.setStudent
@@ -596,9 +627,11 @@ PUT /admin/numbers/:id/evolution/config access=numbers.manage guards=- code=- Ev
 PUT /admin/numbers/:id/secrets/:name access=numbers.manage guards=- code=- NumbersController.setSecret
 PUT /admin/teacher-chat access=settings.write guards=- code=- TeacherChatController.save
 PUT /assistant-pay/terms/:assistantId access=assistantpay.write guards=- code=- AssistantPayController.set
+PUT /books/:id/teachers access=books.manage guards=- code=- LibraryController.assign
 PUT /chat-lists/:id/threads/:phone access=inbox.lists guards=ListsUserGuard code=204 ChatListsController.add
 PUT /config/custom/:key access=settings.write guards=- code=- CustomConfigController.put
 PUT /config/entries/:key/description access=settings.write guards=- code=- ConfigEntriesController.describe
+PUT /crm/inbox/availability access=inbox.claim|inbox.assign guards=CrmSectionGuard,PreviewReadOnlyGuard code=- CrmInboxMarksController.availability
 PUT /i18n/:locale/:key access=translations.manage guards=- code=204 TranslationsController.save
 PUT /me/avatar access=signed-in guards=- code=- AccountController.setAvatar
 PUT /me/email access=signed-in guards=- code=- AccountController.changeEmail

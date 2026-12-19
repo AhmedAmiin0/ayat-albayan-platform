@@ -473,7 +473,7 @@
       "count": 2
     },
     "stylistic/max-len": {
-      "count": 2
+      "count": 1
     }
   },
   "src/common/push/push.service/push.service.ts": {
@@ -899,7 +899,7 @@
   },
   "src/config/role/background-job/background-job.ts": {
     "stylistic/max-len": {
-      "count": 6
+      "count": 1
     }
   },
   "src/config/role/worker-kick.ts": {
@@ -909,7 +909,7 @@
   },
   "src/main.ts": {
     "stylistic/max-len": {
-      "count": 6
+      "count": 5
     },
     "ab/module-boundaries": {
       "count": 1
@@ -2304,7 +2304,7 @@
   },
   "src/modules/messaging/inbox/files/pdf/pdf-wire.ts": {
     "stylistic/max-len": {
-      "count": 3
+      "count": 2
     }
   },
   "src/modules/messaging/inbox/files/pdf/tests/pdf-client.test.ts": {
@@ -3897,14 +3897,8 @@
     }
   },
   "src/modules/messaging/whatsapp/messages/crm-history/crm-history-url.ts": {
-    "typescript/consistent-type-definitions": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    },
     "stylistic/max-len": {
-      "count": 2
+      "count": 1
     }
   },
   "src/modules/messaging/whatsapp/messages/crm-history/crm-history.fakes.ts": {
@@ -5374,11 +5368,6 @@
       "count": 2
     }
   },
-  "src/modules/platform/process-role/process-role.module.ts": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
   "src/modules/platform/process-role/role-http.ts": {
     "stylistic/max-len": {
       "count": 3
@@ -6364,11 +6353,6 @@
       "count": 1
     }
   },
-  "src/modules/teaching/booking/core/booking.service.ts": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
   "src/modules/teaching/booking/core/booking.writer.ts": {
     "typescript/consistent-type-definitions": {
       "count": 1
@@ -6694,9 +6678,6 @@
     }
   },
   "src/modules/teaching/booking/plan/conflict-context.ts": {
-    "stylistic/max-len": {
-      "count": 2
-    },
     "ab/module-boundaries": {
       "count": 2
     }
@@ -7605,11 +7586,6 @@
       "count": 3
     }
   },
-  "src/modules/teaching/classroom/moderation/share-grant.service.ts": {
-    "stylistic/max-len": {
-      "count": 3
-    }
-  },
   "src/modules/teaching/classroom/moderation/tests/kick.service.test.ts": {
     "stylistic/max-len": {
       "count": 3
@@ -8461,7 +8437,7 @@
   },
   "src/modules/teaching/scheduling/conflicts/busy.repo.ts": {
     "stylistic/max-len": {
-      "count": 3
+      "count": 2
     }
   },
   "src/modules/teaching/scheduling/conflicts/conflict-checker.ts": {

@@ -1,4 +1,5 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { weeklyAsked } from '@/booking/testing/course-days';
 import { booked, maryam } from '@/booking/testing/fixtures';
 import { dayLine } from '@/booking/shared/picks';
 import { t } from '@ab/mobile-kit';
@@ -78,7 +79,7 @@ test('«تابِع بنفس الأيام»: the same teacher and days, prefilled
   };
   expect(sent('/sales/booking/check')[0]?.[2]).toMatchObject(body);
   expect(JSON.stringify(sent('/sales/booking/check')[0]?.[2])).not.toContain(PREV_SUB_ID);
-  expect(reads('/sales/booking/slots')).toHaveLength(0); // straight to the review
+  expect(reads('/sales/booking/weekly-slots')).toHaveLength(0); // straight to the review
   await waitFor(() => expect(isDisabled(t.booking.submit)).toBe(false));
   await press('button', t.booking.submit);
   expect(await screen.findByText(t.booking.booked)).toBeTruthy();
@@ -95,12 +96,13 @@ test('a prefilled day taken since: its day is named, «اختر موعدًا آ�
   expect(await screen.findByText(taken)).toBeTruthy();
   expect(isDisabled(t.booking.submit)).toBe(true);
   await press('button', t.booking.changeSlot);
-  await screen.findByTestId('lesson-date-0');
-  expect(screen.getByText(dayLine(SUN_11, TZ, R24))).toBeTruthy(); // the picks stay
-  expect(screen.getByText(dayLine(THU_15, TZ, R24))).toBeTruthy();
-  const [slots] = reads('/sales/booking/slots');
-  expect(slots).toContain(`teacherId=${maryam.id}`);
-  expect(slots).toContain(`from=${encodeURIComponent('2026-10-10T21:00:00.000Z')}`); // midnight 11 Oct, Riyadh
+  await screen.findByText(t.courseDays.title);
+  expect(screen.getAllByText(dayLine(SUN_11, TZ, R24))).not.toHaveLength(0); // the picks stay
+  expect(screen.getAllByText(dayLine(THU_15, TZ, R24))).not.toHaveLength(0);
+  await waitFor(() => expect(reads('/sales/booking/weekly-slots')).not.toHaveLength(0));
+  const asked = weeklyAsked(reads('/sales/booking/weekly-slots'));
+  expect(asked.get('teacherId')).toBe(maryam.id);
+  expect(asked.get('from')).toBe('2026-10-11'); // the day after the previous course
   expect(sent('/sales/booking')).toHaveLength(0);
 });
 
@@ -108,8 +110,8 @@ test('«اختر أيامًا أخرى»: the teacher step, then the days from t
   await renderWithQuery(<CourseScreen />);
   await press('button', t.booking.courseChange.pickOtherDays);
   await fireEvent.press(await screen.findByText(maryam.display_name_ar));
-  await screen.findByTestId('lesson-date-0');
-  expect(reads('/sales/booking/slots')[0]).toContain(`from=${encodeURIComponent('2026-10-10T21:00:00.000Z')}`);
+  await screen.findByText(t.courseDays.title);
+  await waitFor(() => expect(weeklyAsked(reads('/sales/booking/weekly-slots')).get('from')).toBe('2026-10-11'));
   await press('button', t.common.back);
   await press('button', t.common.back);
   expect(await screen.findByRole('button', { name: t.booking.courseChange.continueSameDays })).toBeTruthy();

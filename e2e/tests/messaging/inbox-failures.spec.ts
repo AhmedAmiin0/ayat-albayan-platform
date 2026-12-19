@@ -28,7 +28,7 @@ async function failedReply(page: Page, label: string): Promise<Failed> {
   await stubFail({ to: digits, code: CODE });
   const reply = `رد ${label} ${digits.slice(-4)}`;
   await page.getByRole('textbox', { name: ar.inbox.composer.messageLabel }).fill(reply);
-  await page.getByRole('button', { name: ar.inbox.composer.send, exact: true }).click();
+  await page.getByRole('button', { name: ar.crm.inbox.composer.send, exact: true }).click();
   const row = bubble(log, reply);
   const reason = messages.errorLine.replace('{reason}', messages.errors[String(CODE) as '131049']);
   await expect(row).toContainText(reason);

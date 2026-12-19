@@ -1,4 +1,4 @@
-import { ThreadsList } from '@/inbox/threads-list/ThreadsList';
+import { CrmListGate } from '@/inbox';
 import { BackButton, Screen } from '@ab/mobile-kit';
 import { backWithin } from '@/core/nav/back-within';
 
@@ -9,7 +9,7 @@ const back = () => backWithin('/teacher/more');
 export function TeacherChatsScreen() {
   return (
     <Screen list>
-      <ThreadsList leading={<BackButton onPress={back} />} />
+      <CrmListGate leading={<BackButton onPress={back} />} />
     </Screen>
   );
 }

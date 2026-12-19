@@ -1,3 +1,4 @@
+import { CRM_INBOX_LIVE_EVENT } from '../../templates';
 import { INBOX_LIVE_EVENT, INBOX_LIVE_TOPIC } from '../inbox-live';
 import { createRejoin, isDropped } from '../../live-rejoin';
 import type { InboxLive, LiveTargets } from '../live-store';
@@ -33,6 +34,23 @@ async function leave(client: LiveClient, channel: LiveChannel): Promise<void> {
   } catch {
     // Gone either way: the next join opens a fresh socket.
   }
+}
+
+interface Listeners {
+  live: InboxLive;
+  targets: LiveTargets;
+  /** False once the connection stopped: late events are dropped. */
+  open: () => boolean;
+}
+
+/** The topic's two events: a thread change feeds the store, a crm inbox change the app's keys. */
+function listen(channel: LiveChannel, { live, targets, open }: Listeners): void {
+  channel.on('broadcast', { event: CRM_INBOX_LIVE_EVENT }, (message) => {
+    if (open()) targets.crm?.(message.payload);
+  });
+  channel.on('broadcast', { event: INBOX_LIVE_EVENT }, (message) => {
+    if (open()) live.changed(message.payload);
+  });
 }
 
 /** A joined (or joining) inbox channel: `stop` leaves for good, `retryNow` rejoins a dropped one. */
@@ -76,9 +94,7 @@ export function connectInboxLive(client: LiveClient, live: InboxLive, targets: L
     try {
       const next = client.channel(INBOX_LIVE_TOPIC, { config: { private: true } });
       channel = next;
-      next.on('broadcast', { event: INBOX_LIVE_EVENT }, (message) => {
-        if (!stopped) live.changed(message.payload);
-      });
+      listen(next, { live, targets, open: () => !stopped });
       next.subscribe((s) => status(s, next));
     } catch {
       channel = null;

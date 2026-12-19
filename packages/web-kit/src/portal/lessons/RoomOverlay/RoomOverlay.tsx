@@ -7,7 +7,7 @@ import { useRoomOverlay } from './use-room-overlay';
 
 /** One modal surface for every card that joins; never a dead end. */
 export function RoomOverlay({ join, onRejoin, about }: Props) {
-  const { entry, context, chat } = useRoomOverlay({ join, about });
+  const { entry, context, chat, books, video } = useRoomOverlay({ join, about });
   return createPortal(
     <div
       ref={holdRoomOpen}
@@ -21,9 +21,11 @@ export function RoomOverlay({ join, onRejoin, about }: Props) {
         join={entry.join}
         variant="family"
         chat={chat}
+        video={video}
         onRejoin={entry.rejoin ?? onRejoin}
         onBack={onRejoin}
         rejoin={entry.state}
+        books={books}
         {...(context && { context })}
       />
     </div>,

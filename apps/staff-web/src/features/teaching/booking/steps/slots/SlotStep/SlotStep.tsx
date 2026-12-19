@@ -4,13 +4,13 @@ import { RequiredMark, tzCity, t, type Clock, useClock, useViewerTz } from '@ab/
 import { SlotPicker } from '@/features/teaching/schedule/reschedule/SlotPicker';
 import { pickPatch, type BookingDraft } from '@/features/teaching/booking/draft/draft';
 import { SeriesCheck } from '@/features/teaching/booking/steps/review/SeriesCheck';
-import { pickHint, SlotDays } from '@/features/teaching/booking/steps/slots/SlotDays';
-import { LessonRows } from '@/features/teaching/booking/steps/slots/lesson-rows';
+import { CourseDaysPicker } from '@/features/teaching/booking/steps/slots/CourseDaysPicker';
 import { OtherTime, OutsideNote } from '@/features/teaching/booking/steps/slots/other-time';
+import { askOf, frameOf, planOfDraft, planPatch } from './package-plan';
 
 export interface SlotStepProps {
   draft: BookingDraft;
-  onChange: (patch: Pick<BookingDraft, 'startsAt' | 'extra' | 'outsideHours'>) => void;
+  onChange: (patch: Partial<BookingDraft>) => void;
 }
 
 /** In the viewer's zone `clock.tz`, plus the family's wall clock `tz` when it differs. */
@@ -23,16 +23,10 @@ export function pickedText(startsAt: string, tz: string, clock: Clock & { tz: st
   return `${mine}${t.common.listSeparator}${t.booking.studentLocal.replace('{time}', local)}`;
 }
 
-/** A course's grid opens near its subscription's start: max(now, starts_on) (the picker never opens before this week). */
-export function courseNear(startsOn: string, now: Date): string {
-  const start = new Date(`${startsOn}T12:00:00.000Z`); // midday UTC: the same date in every zone we serve
-  return (start > now ? start : now).toISOString();
-}
-
 /**
- * Step 4 (R-SCH-06): a package picks a date and a time per lesson day, each read
- * against the teacher's free slots; the earliest is the first lesson. A trial or a makeup is one
- * lesson: one slot on the grid, no repeat.
+ * Step 4 (R-SCH-06): a package picks its first date, its days and a time per day, each read
+ * against every week of the course (docs/75). A trial or a makeup is one lesson: one slot on the
+ * grid, no repeat.
  */
 export function SlotStep({ draft, onChange }: SlotStepProps) {
   if (!draft.teacher) return null;
@@ -40,24 +34,21 @@ export function SlotStep({ draft, onChange }: SlotStepProps) {
   return <Step draft={draft} onChange={onChange} />;
 }
 
-/** A package: a date and a time per lesson day (LessonRows), the days they make, the series check. */
+/** A package: its days and their times on the course days picker, then the series check. */
 function PackageTimes({ draft, onChange }: SlotStepProps) {
   return (
     <div className="grid gap-5">
       <section className="grid gap-2">
-        <h3 className="text-sm font-semibold">
-          {t.lessonTimes.title}
-          <RequiredMark />
-        </h3>
-        <p className="text-xs text-ink-2">{pickHint(draft)}</p>
-        <LessonRows key={draft.teacher?.id} draft={draft} onChange={onChange} />
+        <h3 className="text-sm font-semibold">{t.courseDays.title}</h3>
+        <CourseDaysPicker
+          key={draft.teacher?.id}
+          plan={planOfDraft(draft)}
+          onPlan={(plan) => onChange(planPatch(draft, plan))}
+          frame={frameOf(draft)}
+          ask={askOf(draft)}
+        />
       </section>
-      {draft.startsAt ? (
-        <>
-          <SlotDays draft={draft} />
-          <SeriesCheck draft={draft} />
-        </>
-      ) : null}
+      {draft.startsAt ? <SeriesCheck draft={draft} /> : null}
     </div>
   );
 }
@@ -67,7 +58,7 @@ function OneSlot({ draft, onChange }: SlotStepProps) {
   const clock = { ...useClock(), tz: useViewerTz() };
   const teacherId = draft.teacher?.id ?? '';
   const pick = (at: string, outsideHours: boolean) =>
-    onChange({ ...pickPatch(draft, at), outsideHours });
+    onChange({ ...pickPatch(at), outsideHours });
   return (
     <div className="grid gap-5">
       <section className="grid gap-2">

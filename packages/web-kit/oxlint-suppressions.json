@@ -103,30 +103,6 @@
       "count": 1
     }
   },
-  "src/classroom/board/model/messages.ts": {
-    "complexity": {
-      "count": 3
-    },
-    "ab/no-shape-checks": {
-      "count": 3
-    }
-  },
-  "src/classroom/board/model/model.ts": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
-  "src/classroom/board/model/reducer/reducer.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 2
-    },
-    "typescript/switch-exhaustiveness-check": {
-      "count": 1
-    }
-  },
   "src/classroom/board/use-board-share.ts": {
     "typescript/no-confusing-void-expression": {
       "count": 1

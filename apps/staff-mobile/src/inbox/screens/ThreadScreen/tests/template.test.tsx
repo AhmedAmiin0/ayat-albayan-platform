@@ -62,7 +62,7 @@ beforeEach(() => {
 test('after 24 h (by the clock, whatever the cached flag): no free text, the reopen bar', async () => {
   await openClosedThread();
   expect(await screen.findByTestId('reopen-bar')).toBeTruthy();
-  expect(screen.queryByLabelText(t.inbox.composer.placeholder)).toBeNull();
+  expect(screen.queryByLabelText(t.crm.inbox.composer.placeholder)).toBeNull();
 });
 
 test('the sheet lists only this person’s approved templates, by their Arabic name', async () => {

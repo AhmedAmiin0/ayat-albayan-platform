@@ -1,14 +1,11 @@
+import { clockOfHhmm } from '@ab/time';
 import { fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { SLOT } from '@/features/teaching/booking/wizard-fixture';
-import { t } from '@ab/web-kit';
+import { t, locale } from '@ab/web-kit';
 import { renderWithClient } from '@/features/messaging/inbox/testing/test-utils';
 import {
   COURSE_STUDENT_ID,
   COURSE_VIEW,
-  NEXT_SUN,
-  NEXT_SUN_LATER,
-  NEXT_WED,
   PREVIOUS,
   routeRenewal,
 } from '@/features/sales/sales-money/course/course-fixture';
@@ -40,25 +37,21 @@ const RUNNING = { ...COURSE_VIEW, blocked: 'course_exists' as const, current: CU
 const openDialog = () =>
   renderWithClient(<SalesCourseDialog studentId={COURSE_STUDENT_ID} onClose={vi.fn()} />);
 const changeButton = () => screen.findByRole('button', { name: t.booking.courseChange.changeDays });
-const weekdayDay = (weekday: 0 | 3, date: number) =>
-  new RegExp(`^${t.enums.weekday[weekday]} ${date} `);
-const day = (weekday: 0 | 3, date: number) =>
-  screen.findByRole('region', { name: weekdayDay(weekday, date) });
-
-/** routeRenewal plus this week's Sunday 4 October 17:00 among the free slots. */
-function routeWithToday(view: typeof RUNNING): void {
-  routeRenewal(apiFetch, view);
-  const base = apiFetch.getMockImplementation();
-  const slots = [SLOT, NEXT_SUN, NEXT_SUN_LATER, NEXT_WED].map((at) => ({
-    starts_at: at,
-    ends_at: at,
-    conflicts: [],
-  }));
-  apiFetch.mockImplementation((path: string) =>
-    path.startsWith('/sales/booking/slots')
-      ? Promise.resolve({ teacher_tz: 'Africa/Cairo', step_min: 45, slots })
-      : base?.(path),
-  );
+const WEEKDAY: Record<string, string> = t.enums.weekday;
+/** The day is ticked and its row reads this time (the family's wall clock). */
+async function dayHolds(weekday: number, time: string): Promise<void> {
+  const day = WEEKDAY[String(weekday)] ?? '';
+  expect(await screen.findByRole('checkbox', { name: day, checked: true })).toBeTruthy();
+  const row = screen.getByRole('region', { name: t.courseDays.timeFor.replace('{day}', day) });
+  const at = t.booking.dayAt.replace('{day}', day).replace('{time}', clockOfHhmm(time, '12', locale));
+  // Signed out here, the viewer reads the device zone: the title may add the course city.
+  expect(within(row).getByText(at, { exact: false })).toBeTruthy();
+}
+/** The start date input holds `value` and goes back no earlier than `min`. */
+function startHolds(value: string, min: string): void {
+  const start = screen.getByLabelText(t.courseDays.startDate);
+  expect(start).toHaveProperty('value', value);
+  expect(start.getAttribute('min')).toBe(min);
 }
 
 describe('«تغيير أيام الحلقات» from the sales chat (owner 2026-10-18)', () => {
@@ -82,35 +75,19 @@ describe('«تغيير أيام الحلقات» from the sales chat (owner 2026
     expect(screen.queryByText(t.booking.courseChange.upcoming)).toBeNull();
   });
 
-  it("a pending change (its new days start later, the old ones still run): running, the grid opens on the prefilled picks' week", async () => {
-    routeWithToday({ ...RUNNING, current: { ...CURRENT, running: true } });
+  it("a pending change (its new days start later, the old ones still run): running, the picker opens on the prefilled picks' first date", async () => {
+    routeRenewal(apiFetch, { ...RUNNING, current: { ...CURRENT, running: true } });
     openDialog();
     expect(await screen.findByText(t.booking.courseChange.running)).toBeTruthy();
     fireEvent.click(await changeButton());
-    // The picks start on the new set's Sunday 11 October: its week opens, with them pressed.
-    const sun11 = await day(0, 11);
-    expect(
-      within(sun11)
-        .getByRole('button', { name: /5:00 م/ })
-        .getAttribute('aria-pressed'),
-    ).toBe('true');
-    expect(
-      within(await day(3, 14))
-        .getByRole('button', { name: /7:30 م/ })
-        .getAttribute('aria-pressed'),
-    ).toBe('true');
-    expect(screen.queryByRole('region', { name: weekdayDay(0, 4) })).toBeNull();
-    // Previous week reaches this week: the old Sunday 4 October slot is there, not pressed.
-    fireEvent.click(screen.getByRole('button', { name: t.schedule.prevWeek }));
-    const sun4 = await day(0, 4);
-    expect(
-      within(sun4)
-        .getByRole('button', { name: /5:00 م/ })
-        .getAttribute('aria-pressed'),
-    ).toBe('false');
+    // The picks start on the new set's Sunday 11 October, its days ticked at their times.
+    await dayHolds(0, '17:00');
+    await dayHolds(3, '19:30');
+    // It can still start this week: the date goes back to today, Saturday 3 October.
+    startHolds('2026-10-11', '2026-10-03');
   });
 
-  it("a running course late in the Riyadh week (Friday 9 October) opens on its picks' week, picks pressed", async () => {
+  it("a running course late in the Riyadh week (Friday 9 October) opens on its picks' first date, days ticked", async () => {
     vi.setSystemTime(new Date('2026-10-09T09:00:00.000Z'));
     routeRenewal(apiFetch, {
       ...RUNNING,
@@ -118,15 +95,8 @@ describe('«تغيير أيام الحلقات» from the sales chat (owner 2026
     });
     openDialog();
     fireEvent.click(await changeButton());
-    expect(
-      within(await day(0, 11))
-        .getByRole('button', { name: /5:00 م/ })
-        .getAttribute('aria-pressed'),
-    ).toBe('true');
-    expect(
-      within(await day(3, 14))
-        .getByRole('button', { name: /7:30 م/ })
-        .getAttribute('aria-pressed'),
-    ).toBe('true');
+    await dayHolds(0, '17:00');
+    await dayHolds(3, '19:30');
+    startHolds('2026-10-11', '2026-10-09');
   });
 });

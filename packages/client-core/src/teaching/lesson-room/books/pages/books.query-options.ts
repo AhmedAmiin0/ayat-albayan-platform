@@ -1,0 +1,45 @@
+import { lessonBookRoutes, type BookPages } from '@ab/shared';
+import type { Call } from '../../../../core/http';
+import { routeQuery } from '../../../../core/query';
+import { bookKeys } from './books.keys';
+import type {
+  BookPageAt,
+  BookPageQuery,
+  BookPageView,
+  LessonBooksQuery,
+} from './books-pages.types';
+
+/**
+ * A page's URL is signed for 10 minutes (docs/74), so its read stays fresh a little less; the
+ * image behind it never changes and the browser keeps it as immutable.
+ */
+export const BOOK_PAGE_STALE_MS = 8 * 60_000;
+const BOOK_PAGE_GC_MS = 10 * 60_000;
+
+/** GET /lessons/:id/books: what the lesson's teacher may open now. */
+export const lessonBooksQuery = (call: Call, lessonId: string): LessonBooksQuery =>
+  routeQuery(call, lessonBookRoutes.list, { id: lessonId });
+
+function pageOf(answer: BookPages, page: number): BookPageView {
+  const signed = answer.pages.find((p) => p.page === page);
+  if (!signed) throw new Error('book_page_missing');
+  return { page: signed, count: answer.page_count };
+}
+
+/** One page's signed image; the room token goes in the body, never in a URL or the key. */
+export function bookPageQuery(call: Call, at: BookPageAt): BookPageQuery {
+  const params = { id: at.lessonId, bookId: at.bookId };
+  const body = { room_token: at.token, from: at.page, to: at.page };
+  return {
+    queryKey: bookKeys.page(at.bookId, at.version, at.page),
+    queryFn: async (context) =>
+      pageOf(
+        await call({ route: lessonBookRoutes.pages, params, body, signal: context?.signal }),
+        at.page,
+      ),
+    staleTime: BOOK_PAGE_STALE_MS,
+    gcTime: BOOK_PAGE_GC_MS,
+    // Signed URLs live in memory only, never in a persisted cache.
+    meta: { noPersist: true },
+  };
+}

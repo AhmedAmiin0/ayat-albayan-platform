@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { t } from '../../../../lib/i18n/i18n';
 import { locale } from '../../../../lib/i18n/locale';
 import { mushafNumber } from '../../look';
-import type { MarkRow } from './MarksList.types';
+import type { MarkRow, ReportSave } from './MarksList.types';
 
 const M = t.mushaf.marks;
 
@@ -22,9 +22,21 @@ export function rowOf(mark: MarkedWord, page: MushafPage | undefined): MarkRow {
 
 const saveStatus = z.enum(['idle', 'pending', 'success', 'error']);
 
-export const SAVE_NOTE = z.record(saveStatus, z.string()).readonly().decode({
+const SAVE_NOTE = z.record(saveStatus, z.string()).readonly().decode({
   idle: '',
   pending: M.saving,
   success: M.saved,
   error: M.failed,
+});
+
+/** The save's picker, button and status line, as the marks list and the book save show them. */
+export const saveView = (save: ReportSave) => ({
+  canSave: save.canSave,
+  pick: save.choices,
+  studentId: save.studentId ?? '',
+  setStudent: save.setStudent,
+  busy: save.busy,
+  disabled: save.empty,
+  note: SAVE_NOTE[save.status],
+  save: save.save,
 });

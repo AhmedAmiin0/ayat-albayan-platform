@@ -33,14 +33,20 @@ export const notificationsMock = () => {
     setNotificationChannelAsync: jest.fn(async () => null),
     getPermissionsAsync: jest.fn(async () => granted),
     requestPermissionsAsync: jest.fn(async () => granted),
+    getDevicePushTokenAsync: jest.fn(async () => ({ type: 'android', data: 'fcm-flow' })),
     getExpoPushTokenAsync: jest.fn(async () => {
       if (native.token instanceof Error) throw native.token;
       return { type: 'expo', data: native.token };
     }),
     getLastNotificationResponse: jest.fn(() => native.lastResponse),
     clearLastNotificationResponse: jest.fn(),
+    // Every tree mounts two: what pushes do and the lesson call; a push reaches both.
     addNotificationReceivedListener: jest.fn((fn: Listener) => {
-      native.listeners.received = fn;
+      const before = native.listeners.received;
+      native.listeners.received = (event) => {
+        before?.(event);
+        fn(event);
+      };
       return sub;
     }),
     addNotificationResponseReceivedListener: jest.fn((fn: Listener) => {

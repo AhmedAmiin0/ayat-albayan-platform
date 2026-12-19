@@ -48,6 +48,7 @@ const refresh = (E: Lk['RoomEvent']) => [
   E.ParticipantMetadataChanged,
   E.ActiveSpeakersChanged,
   E.RecordingStatusChanged,
+  E.ParticipantPermissionsChanged,
 ];
 
 /** The room's state and its listeners: emit() rebuilds the snapshot from the Room. */

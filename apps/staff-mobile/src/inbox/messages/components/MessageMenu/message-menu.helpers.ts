@@ -1,8 +1,9 @@
 import type { MessageView } from '@ab/shared';
 import { Platform } from 'react-native';
-import { t } from '@ab/mobile-kit';
 import type { ChatActions } from '@/inbox/thread/hooks/chat-actions';
 import { copyText, downloadFile, downloadProblem } from '@/inbox/messages/copy-download/chat-tools';
+import { messageSelection } from '@/inbox/thread/select';
+import { copyNow, copyRequestOf } from './message-menu.copy';
 import type { MenuHandlers, MessageMenuProps } from './MessageMenu.types';
 
 /** iOS presents one modal at a time: the next sheet waits for this menu to finish closing. */
@@ -20,13 +21,20 @@ export function menuHandlers({ m, actions, props }: HandlerInput): MenuHandlers 
     onClose();
     setTimeout(run, AFTER_MENU_MS);
   };
-  const copy = { title: t.inbox.copy.label, text: m.body ?? '' };
   return {
     reply: () => {
       actions.setReply(m);
       onClose();
     },
-    copy: () => later(() => copyText(copy, actions.showCopy)),
+    copy: () => {
+      onClose();
+      copyNow(m, actions, (run) => setTimeout(run, AFTER_MENU_MS));
+    },
+    copyPart: () => later(() => copyText(copyRequestOf(m), actions.showCopy)),
+    selectMany: () => {
+      onClose();
+      messageSelection.getState().begin(props.phone, m.id);
+    },
     forward: () => later(() => actions.openForward(m)),
     download: () => {
       onClose();

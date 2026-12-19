@@ -52,7 +52,7 @@
   },
   "ci-checks/compose/compose-pdf.test.mjs": {
     "stylistic/max-len": {
-      "count": 2
+      "count": 1
     }
   },
   "ci-checks/compose/compose-roll.test.mjs": {
@@ -412,7 +412,7 @@
       "count": 1
     },
     "stylistic/max-len": {
-      "count": 5
+      "count": 4
     }
   },
   "ci-checks/roll.test.mjs": {

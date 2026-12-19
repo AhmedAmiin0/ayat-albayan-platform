@@ -12,6 +12,8 @@ const light = {
   scrim: 'rgba(15, 30, 22, 0.42)', read: '#0284c7', tick: '#55615b',
   // The family app's tile and icon ground (LogoGreen): one green in both themes.
   brandTile: '#064e3b',
+  // Highlighter bands on a book page image, which stays light in a dark room (docs/78).
+  markYellow: '#fde047', markGreen: '#86efac', markPink: '#f9a8d4',
 };
 
 export type Palette = Record<keyof typeof light, string>;
@@ -26,6 +28,7 @@ const dark: Palette = {
   leatherDeep: '#141b18', leatherLift: '#26302c', goldOnCover: '#ecd18c', coverInk: '#e9efec',
   scrim: 'rgba(10, 16, 13, 0.5)', read: '#53bdeb', tick: '#7f8e88',
   brandTile: '#064e3b',
+  markYellow: '#fde047', markGreen: '#86efac', markPink: '#f9a8d4',
 };
 
 export const palette: Record<ThemeName, Palette> = { light, dark };
@@ -106,6 +109,10 @@ export const shape = {
   control: { dense: 32, default: 40, comfort: 48, touch: 44 },
   /** Border widths: a rule, and a frame or an underline that must read at a glance. */
   stroke: { thin: 1, bold: 2 },
+  /** Phone list rows (roomy and compact, the density switch) and the bar over a chat. */
+  row: { roomy: 76, compact: 56, bar: 52 },
+  /** Icon glyphs: small, the default in a toolbar, and a menu row's. */
+  icon: { sm: 16, md: 18, lg: 20 },
 } as const;
 export const space = [0, 4, 8, 12, 16, 24, 32, 48] as const;
 export const motion = { fast: 120, base: 200 } as const;

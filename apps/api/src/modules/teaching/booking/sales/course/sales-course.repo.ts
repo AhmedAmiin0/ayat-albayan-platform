@@ -113,6 +113,15 @@ export class SalesCourseRepo {
   }
 
   /**
+   * Has the package a course (docs/75 call 2)? Any rule course_rules_of gives it (migration 991):
+   * its own, or a student's untied imported rule inside its period.
+   */
+  async hasCourse(subscriptionId: string): Promise<boolean> {
+    const refs = rows(await this.db.rpc('course_rules_of', { p_subscription: subscriptionId }));
+    return refs.length > 0;
+  }
+
+  /**
    * Every rule of the student's assistant courses (subscription_id set, any status) with the plan
    * of its subscription: course-read.ts groups them (the previous course, the running one).
    */

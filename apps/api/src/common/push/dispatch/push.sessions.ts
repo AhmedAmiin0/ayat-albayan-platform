@@ -18,21 +18,37 @@ export async function liveSessions(db: Db, ids: readonly (string | null)[]): Pro
  * Each profile's app tokens that may get a push: on the profile, bound to that same profile
  * (push_device_sessions) and to a live session, and not contested (another profile asked for it
  * without its device key: the phone may have changed hands, migration 720). An unbound token (registered before migration 700,
- * or by the previous API) waits until the app registers it again on its next start. A failed lookup
- * means no device push (fail closed), never a lost bell row: the caller still writes those.
+ * or by the previous API) waits until the app registers it again on its next start. A token FCM
+ * reported DeviceNotRegistered (unregistered_at) waits until its phone shows a new device
+ * (migration 20261221000200). A failed lookup means no device push (fail closed), never a lost
+ * bell row: the caller still writes those.
  */
 export async function liveTokens<P extends { id: string; push_tokens: string[] }>(
   db: Db,
   profiles: readonly P[],
-): Promise<P[]> {
+): Promise<(P & { ring_tokens: string[]; call_tokens: string[] })[]> {
+  const none = () =>
+    profiles.map((p) => ({ ...p, push_tokens: [], ring_tokens: [], call_tokens: [] }));
   const all = profiles.flatMap((p) => p.push_tokens);
-  if (all.length === 0) return [...profiles];
-  const { data, error } = await db.from('push_device_sessions').select('token, profile_id, session_id, contested_at').in('token', all);
-  const none = () => profiles.map((p) => ({ ...p, push_tokens: [] }));
+  if (all.length === 0) return none();
+  const { data, error } = await db
+    .from('push_device_sessions')
+    .select('token, profile_id, session_id, contested_at, unregistered_at, ring_channel, call_screen')
+    .in('token', all);
   if (error) return none();
-  const ids = data.map((b) => b.session_id);
-  const live = await orFallback(liveSessions(db, ids), null, 'push live sessions read');
+  const live = await orFallback(liveSessions(db, data.map((b) => b.session_id)), null, 'push live sessions read');
   if (!live) return none();
-  const ok = new Set(data.filter((b) => !b.contested_at && live.has(b.session_id)).map((b) => `${b.profile_id}|${b.token}`));
-  return profiles.map((p) => ({ ...p, push_tokens: p.push_tokens.filter((t) => ok.has(`${p.id}|${t}`)) }));
+  const pushable = data.filter(
+    (b) => !b.contested_at && !b.unregistered_at && live.has(b.session_id),
+  );
+  const keysOf = (bs: typeof pushable) => new Set(bs.map((b) => `${b.profile_id}|${b.token}`));
+  const ok = keysOf(pushable);
+  // docs/76 §5: the phones that created the ring channel; any other gets a ring on default.
+  const ring = keysOf(pushable.filter((b) => b.ring_channel));
+  // docs/79 §3: the phones with the call screen; only they may get a data-only call.
+  const call = keysOf(pushable.filter((b) => b.call_screen));
+  return profiles.map((p) => {
+    const mine = (keys: Set<string>) => p.push_tokens.filter((t) => keys.has(`${p.id}|${t}`));
+    return { ...p, push_tokens: mine(ok), ring_tokens: mine(ring), call_tokens: mine(call) };
+  });
 }

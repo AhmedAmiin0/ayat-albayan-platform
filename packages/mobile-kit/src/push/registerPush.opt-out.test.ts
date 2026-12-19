@@ -13,6 +13,7 @@ jest.mock('expo-constants', () => ({
   default: { expoConfig: { extra: { eas: { projectId: 'proj-1' } } } },
 }));
 jest.mock('expo-notifications', () => ({
+  getDevicePushTokenAsync: jest.fn(async () => ({ type: 'android', data: 'fcm-device-token' })),
   getExpoPushTokenAsync: jest.fn(async () => ({ type: 'expo', data: 'ExponentPushToken[x]' })),
   setNotificationChannelAsync: jest.fn(),
   AndroidImportance: { HIGH: 4 },
@@ -32,6 +33,7 @@ beforeEach(async () => {
 test('switched off on this device: no token is fetched and nothing is PUT', async () => {
   await setPushOptOut(true);
   await registerPush();
+  expect(Notifications.getDevicePushTokenAsync).not.toHaveBeenCalled();
   expect(Notifications.getExpoPushTokenAsync).not.toHaveBeenCalled();
   expect(mockApi.writes()).toHaveLength(0);
 });

@@ -2,12 +2,15 @@ import { camelKey, type CamelKey } from './camel';
 import type { SettingDef, SettingsOf } from './defs';
 import { ACADEMY_SETTINGS } from './domains/academy';
 import { ACTIVITY_SETTINGS } from './domains/activity';
+import { CRM_SETTINGS } from './domains/crm';
 import { CLASSROOM_SETTINGS } from './domains/teaching/classroom';
 import { FAMILY_APP_SETTINGS } from './domains/family-app';
 import { FAMILY_LOGIN_SETTINGS } from './domains/family-login';
 import { FEEDBACK_SETTINGS } from './domains/feedback';
 import { FINANCE_SETTINGS } from './domains/finance/finance';
 import { FOLLOW_UP_SETTINGS } from './domains/follow-ups';
+import { LESSON_ATTEND_SETTINGS } from './domains/teaching/lesson-attend';
+import { LESSON_CALL_SETTINGS } from './domains/teaching/lesson-call';
 import { MESSAGING_SETTINGS } from './domains/messaging';
 import { NOTIFICATION_SETTINGS } from './domains/notifications';
 import { PAYOUT_SETTINGS } from './domains/finance/payouts';
@@ -33,6 +36,8 @@ export const SETTINGS_REGISTRY = {
   ...FOLLOW_UP_SETTINGS,
   ...FEEDBACK_SETTINGS,
   ...SCHEDULING_SETTINGS,
+  ...LESSON_ATTEND_SETTINGS,
+  ...LESSON_CALL_SETTINGS,
   ...CLASSROOM_SETTINGS,
   ...RECORDING_SETTINGS,
   ...REPORT_SETTINGS,
@@ -48,6 +53,7 @@ export const SETTINGS_REGISTRY = {
   ...PRESENCE_SETTINGS,
   ...TEACHER_PAGE_SETTINGS,
   ...TEACHER_CHAT_SETTINGS,
+  ...CRM_SETTINGS,
 } as const satisfies Record<string, SettingDef>;
 
 type Registry = typeof SETTINGS_REGISTRY;

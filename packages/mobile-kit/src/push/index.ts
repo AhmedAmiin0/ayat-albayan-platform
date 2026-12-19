@@ -1,2 +1,15 @@
 export { PUSH_OPT_OUT_KEY, pushOptedOut, setPushOptOut } from './device-key';
 export { DEVICE_KEY, registerPush, TOKEN_KEY, unregisterPush } from './registerPush';
+export { attendYes, isAttendPush } from './attend-tap';
+export { dismissAttendTap } from './ring-channel';
+export {
+  defineLessonCallTask,
+  isCallPush,
+  isSilentCall,
+  QUIET_PUSH,
+  SHOWN_PUSH,
+  registerLessonCallRoot,
+  useFullScreenAsk,
+  useLessonCallForeground,
+  type CallLink,
+} from './lesson-call';
