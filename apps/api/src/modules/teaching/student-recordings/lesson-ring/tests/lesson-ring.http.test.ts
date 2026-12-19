@@ -48,7 +48,7 @@ describe('the lesson ring over HTTP', () => {
     expect([answer.statusCode, answer.json()]).toEqual([200, { status: 'joined' }]);
   });
 
-  it('answers another teacher 403 and an admin 404, ringing nobody', async () => {
+  it('answers another teacher and an admin 403, ringing nobody', async () => {
     const body = { studentId: STUDENT };
     const other = await t.call({ method: 'POST', url: TEACHER_RING, who: 'otherTeacher', body });
     expect([other.statusCode, other.json().code]).toEqual([403, 'not_your_lesson']);
