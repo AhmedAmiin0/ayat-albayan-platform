@@ -53,6 +53,8 @@ const TARGETS: Partial<Record<AnyPushKind, Reader>> = {
   // docs/76: the child's page holds the lesson card with the attend / decline buttons.
   lesson_attend_ask: toStudent('child'),
   lesson_attend_ring: toStudent('child'),
+  // docs/76 §9: a ring from inside the lesson goes straight into the room.
+  lesson_ring_call: toLive,
   payment_received: toStudent('package'),
   // A message in the child's chat with the teacher opens that chat.
   channel_message: toStudent('chat'),

@@ -68,6 +68,16 @@ describe('alertTarget', () => {
     }
   });
 
+  it('a ring from inside the lesson opens the room; without a lesson, the child (docs/76 §9)', () => {
+    const kind = 'lesson_ring_call';
+    expect(pushTarget({ kind, studentId: S, lessonId: R })).toEqual({
+      screen: 'live',
+      studentId: S,
+      lessonId: R,
+    });
+    expect(alertTarget(item({ kind, data: { studentId: S } }))).toEqual({ screen: 'child', studentId: S });
+  });
+
   it('a chat message opens that child’s chat (owner 2026-11-16); a bad id the week', () => {
     expect(alertTarget(item({ kind: 'channel_message', data: { studentId: S } }))).toEqual({
       screen: 'chat',

@@ -26,8 +26,8 @@ describe('PUSH_KIND_PERMISSIONS (R-NOT-01)', () => {
     }
   });
 
-  it('the attendance ask and ring reach the teacher, the guardian and the student (docs/76)', () => {
-    for (const kind of ['lesson_attend_ask', 'lesson_attend_ring'] as const) {
+  it('the attendance ask and the rings reach the teacher, the guardian and the student (docs/76)', () => {
+    for (const kind of ['lesson_attend_ask', 'lesson_attend_ring', 'lesson_ring_call'] as const) {
       expect(mayReceivePush(kind, ['notifications.push'])).toBe(true);
       expect(mayReceivePush(kind, ['notifications.push', 'self.portal'])).toBe(true);
       expect(mayReceivePush(kind, ['self.portal'])).toBe(false);

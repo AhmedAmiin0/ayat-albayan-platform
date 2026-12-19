@@ -46,7 +46,7 @@ const LEGACY_PAGE_ORDER = [
   'lesson_outcome_grace_minutes',
   'lesson_attend_ring_enabled',
   'lesson_ring_first_min',
-  'lesson_ring_second_min',
+  'lesson_ring_second_min', 'lesson_ring_call_enabled',
   'join_opens_before_min',
   'join_closes_after_min',
   'default_meeting_title',

@@ -5,7 +5,7 @@ import { TEACHER_CHAT_SWITCH_KEYS, TEACHER_VALUE_KEYS } from '../domains/teachin
 
 // Values page (docs/26b §2): small groups, one per view; kept apart from layout.ts.
 
-/** The editable values-page groups, in list order (70 keys). */
+/** The editable values-page groups, in list order (71 keys). */
 export const VALUE_GROUPS = {
   schedule: SCHEDULE_KEYS,
   attend: ATTEND_KEYS,
@@ -82,6 +82,7 @@ export const VALUE_CONFIRM: Partial<Record<SettingKey, 'typed' | 'plain'>> = {
   activity_retention_days: 'typed',
   teachers_always_available: 'plain',
   lesson_attend_ring_enabled: 'plain',
+  lesson_ring_call_enabled: 'plain',
   meeting_link_auto: 'plain',
   classroom_mushaf_enabled: 'plain',
   classroom_books_enabled: 'plain',

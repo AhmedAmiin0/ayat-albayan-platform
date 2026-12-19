@@ -59,6 +59,7 @@ export * from './schedule/booking';
 export * from './schedule/booking-extras';
 export * from './schedule/lesson-resources';
 export * from './schedule/books';
+export * from './schedule/lesson-ring';
 export * from './people/users';
 export * from './people/account';
 export * from './people/presence';

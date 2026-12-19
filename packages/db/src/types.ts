@@ -3016,6 +3016,77 @@ export type Database = {
           },
         ];
       };
+      lesson_rings: {
+        Row: {
+          answer: string | null;
+          answered_at: string | null;
+          answered_by: string | null;
+          caller_profile_id: string;
+          created_at: string;
+          direction: string;
+          expires_at: string;
+          id: string;
+          lesson_id: string;
+          seq: number;
+          student_id: string;
+        };
+        Insert: {
+          answer?: string | null;
+          answered_at?: string | null;
+          answered_by?: string | null;
+          caller_profile_id: string;
+          created_at?: string;
+          direction: string;
+          expires_at?: string;
+          id?: string;
+          lesson_id: string;
+          seq: number;
+          student_id: string;
+        };
+        Update: {
+          answer?: string | null;
+          answered_at?: string | null;
+          answered_by?: string | null;
+          caller_profile_id?: string;
+          created_at?: string;
+          direction?: string;
+          expires_at?: string;
+          id?: string;
+          lesson_id?: string;
+          seq?: number;
+          student_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'lesson_rings_answered_by_fkey';
+            columns: ['answered_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'lesson_rings_caller_profile_id_fkey';
+            columns: ['caller_profile_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'lesson_rings_lesson_id_fkey';
+            columns: ['lesson_id'];
+            isOneToOne: false;
+            referencedRelation: 'lessons';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'lesson_rings_student_id_fkey';
+            columns: ['student_id'];
+            isOneToOne: false;
+            referencedRelation: 'students';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       lesson_students: {
         Row: {
           attendance: Database['public']['Enums']['attendance'] | null;
@@ -7328,7 +7399,8 @@ export type Database = {
         | 'lesson_live'
         | 'lesson_request_declined'
         | 'lesson_attend_ask'
-        | 'lesson_attend_ring';
+        | 'lesson_attend_ring'
+        | 'lesson_ring_call';
       report_status: 'draft' | 'submitted';
       schedule_rule_status: 'active' | 'paused' | 'ended';
       student_status:
@@ -7539,6 +7611,7 @@ export const Constants = {
         'lesson_request_declined',
         'lesson_attend_ask',
         'lesson_attend_ring',
+        'lesson_ring_call',
       ],
       report_status: ['draft', 'submitted'],
       schedule_rule_status: ['active', 'paused', 'ended'],

@@ -12,7 +12,6 @@ type Area = 'admin' | 'teacher' | 'sales' | 'assistant';
 type Data = Readonly<Record<string, unknown>> | null | undefined;
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
 const field = (data: Data, key: string): string | null => {
   const v = data?.[key];
   return typeof v === 'string' ? v : null;
@@ -25,7 +24,6 @@ const phone = (data: Data): string | null => {
   const v = field(data, 'phone');
   return v && E164_RE.test(v) ? v : null;
 };
-
 const threadRef = (data: Data): string | null => {
   const v = field(data, 'thread_ref');
   return v && THREAD_REF_RE.test(v) ? v : null;
@@ -35,7 +33,6 @@ const staffInbox = (area: 'admin' | 'sales') => (data: Data): string => {
   const p = phone(data);
   return p ? `/${area}/inbox?phone=${encodeURIComponent(p)}` : `/${area}/inbox`;
 };
-
 /** A teacher's chat is keyed by its thread ref, never the phone (docs/71 Part 2). */
 const teacherChat = (data: Data): string => {
   const ref = threadRef(data);
@@ -48,7 +45,6 @@ const INBOX: Record<Area, (data: Data) => string> = {
   teacher: teacherChat,
   assistant: () => HOME_BY_ROLE.assistant,
 };
-
 const inbox = (area: Area, data: Data): string => INBOX[area](data);
 
 function student(area: Area, data: Data): string {
@@ -57,7 +53,6 @@ function student(area: Area, data: Data): string {
   if (area === 'teacher') return '/teacher/students';
   return area === 'sales' ? '/sales/students' : HOME_BY_ROLE.assistant;
 }
-
 const MEETINGS: Record<Area, string> = {
   admin: '/admin/classrooms',
   teacher: '/teacher',
@@ -76,6 +71,14 @@ const CHANNEL: Record<Area, (studentId: string | null) => string> = {
 /** The teacher sees the lesson on their calendar; anyone else opens the student. */
 const lessonPath = (area: Area, data: Data): string =>
   area === 'teacher' ? '/teacher/calendar' : student(area, data);
+
+/** docs/76 §9: the ring takes the teacher back into the lesson room; other staff never get it. */
+const RING: Record<Area, (lessonId: string | null) => string> = {
+  teacher: (id) => (id ? `/classroom/${id}` : HOME_BY_ROLE.teacher),
+  admin: () => HOME_BY_ROLE.admin,
+  sales: () => HOME_BY_ROLE.sales,
+  assistant: () => HOME_BY_ROLE.assistant,
+};
 
 const ROUTES: Record<AnyPushKind, (area: Area, data: Data) => string> = {
   new_lead: inbox,
@@ -104,6 +107,7 @@ const ROUTES: Record<AnyPushKind, (area: Area, data: Data) => string> = {
   // The teacher's home holds the lesson's confirm and cancel; the family's is the portal.
   lesson_attend_ask: (area) => HOME_BY_ROLE[area],
   lesson_attend_ring: (area) => HOME_BY_ROLE[area],
+  lesson_ring_call: (area, data) => RING[area](uuid(data, 'lessonId')),
   // The family app's kinds (docs/50 §5.6) reach only portal logins (their home, '/portal'); a
   // staff area never gets them, so it opens its home.
   lesson_starting: (area) => HOME_BY_ROLE[area],

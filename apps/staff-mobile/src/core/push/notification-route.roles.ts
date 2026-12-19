@@ -36,6 +36,13 @@ const toSalesChannel = (data: unknown, can: Can) => {
 /** A new commission opens her wallet, with self.sales_earnings. */
 const toSalesWallet = (_data: unknown, can: Can) => (canOpen(can, 'salesEarnings') ? '/sales/more/earnings' : SALES_MORE);
 
+/** docs/76 §5, §9: the ask and the rings reach a lesson's teacher and family; each opens Today. */
+export const attendTo = <T>(to: T) => ({
+  lesson_attend_ask: to,
+  lesson_attend_ring: to,
+  lesson_ring_call: to,
+});
+
 /** Anything without a specific target opens the More screen. */
 const SALES_ROUTES: Record<PushKind, (data: unknown, can: Can) => string> = {
   new_lead: toSalesThread,
@@ -59,8 +66,7 @@ const SALES_ROUTES: Record<PushKind, (data: unknown, can: Can) => string> = {
   // A payment for her student opens students.
   payment_received: toSalesStudents,
   // Sent to the lesson's teacher and family only.
-  lesson_attend_ask: toSalesToday,
-  lesson_attend_ring: toSalesToday,
+  ...attendTo(toSalesToday),
 };
 
 /** A package paid with no course opens that student's course wizard; null when not one. */

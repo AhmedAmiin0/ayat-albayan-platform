@@ -4821,6 +4821,10 @@
     "lesson_attend_ring": {
       "title": "The lesson starts soon",
       "body": "{student}'s lesson {when} and we have no answer yet: confirm now."
+    },
+    "lesson_ring_call": {
+      "title": "{name} is ringing you",
+      "body": "The lesson is on now: tap to join."
     }
   },
   "bell": {
@@ -5068,7 +5072,8 @@
       "lesson_live": "Lesson started",
       "lesson_request_declined": "Time change request not accepted",
       "lesson_attend_ask": "Attendance question before a lesson",
-      "lesson_attend_ring": "Attendance ring before a lesson"
+      "lesson_attend_ring": "Attendance ring before a lesson",
+      "lesson_ring_call": "Ring from the lesson"
     },
     "paymentKind": {
       "payment": "Payment",
@@ -5163,6 +5168,7 @@
       "lessonAttendRingEnabled": "When on, the teacher and the family are each asked before a lesson whether they will attend; whoever has not answered gets a short ring twice before it starts. It stops for whoever confirmed, excused or joined. Off by default.",
       "lessonRingFirstMin": "Minutes before the start for the first ring to whoever has not answered (6 to 30). Default 10.",
       "lessonRingSecondMin": "Minutes before the start for the second ring to whoever still has not answered (1 to 5). Default 5.",
+      "lessonRingCallEnabled": "Lets the teacher ring the student from inside the lesson, and the student ring the teacher from the lesson card, twice per lesson in each direction. The phone rings for 30 seconds, then stops.",
       "shortLinkBase": "The address the platform's short links start with, e.g. https://example.com/r/ (must start with https:// and end with /). Empty = the platform API's address followed by /r/.",
       "shortLinkDefaultDays": "How many days a short link made by the admin or sales team stays valid when no expiry is given. Default: 7 days.",
       "shortLinkPurgeDays": "This many days after a short link expires, it is deleted with its user list and visits. Default: 30 days.",
@@ -5218,6 +5224,7 @@
     "lessonAttendRingEnabled": "Ask the teacher and the family to confirm before a lesson",
     "lessonRingFirstMin": "First ring before the lesson (minutes)",
     "lessonRingSecondMin": "Second ring before the lesson (minutes)",
+    "lessonRingCallEnabled": "Ring from inside the lesson",
     "shortLinkBase": "Short links base",
     "shortLinkDefaultDays": "Short link lifetime (days)",
     "shortLinkPurgeDays": "Delete short links after expiry (days)",
@@ -8208,6 +8215,10 @@
       "lesson_attend_ring": {
         "name": "Attendance ring before a lesson",
         "trigger": "Ten and then five minutes before a lesson, a short ring to whichever side has not answered"
+      },
+      "lesson_ring_call": {
+        "name": "Ring from the lesson",
+        "trigger": "When the teacher rings the family from inside the lesson, or the student rings the teacher from the lesson card, only during the lesson's time"
       }
     }
   },
@@ -11348,6 +11359,48 @@
         "other": "{n} lessons: first {first}, last {last}"
       },
       "clash": "Clashes with another lesson on {date}"
+    }
+  },
+  "lessonRing": {
+    "ringStudent": "Ring the student",
+    "ringTeacher": "Ring the teacher",
+    "hintTwo": "Their phone rings like a call; answering takes them into the lesson · Left: twice",
+    "hintOne": "Their phone rings like a call; answering takes them into the lesson · Left: once",
+    "teacherHintTwo": "Shown only during the lesson while the teacher is not in it · Left: twice",
+    "teacherHintOne": "Shown only during the lesson while the teacher is not in it · Left: once",
+    "spent": "You rang twice",
+    "spentHint": "The button comes back next lesson. The limit is two rings per student per lesson",
+    "ringing": "Ringing now…",
+    "joined": "On the way to the lesson",
+    "declined": "Can't join now",
+    "missed": "No answer within 30 seconds",
+    "inRoom": "In the lesson",
+    "notInYet": "Not in yet",
+    "waitingStudent": "Waiting for the student to join…",
+    "call": {
+      "toFamily": "Ringing you: the lesson has started",
+      "toTeacher": "Ringing you: waiting for you in the lesson",
+      "chip": "Lesson {time}",
+      "chipCode": "Lesson {time} · {code}",
+      "swipe": "Swipe to join",
+      "join": "Join",
+      "decline": "Decline",
+      "rings": "Rings for 30 seconds",
+      "live": "The lesson is on now",
+      "a11yJoin": "Join the lesson",
+      "a11yDecline": "Decline the call without cancelling the lesson",
+      "over": "The ring has ended"
+    },
+    "errors": {
+      "ring_off": "Ringing is off right now",
+      "outside_window": "Ringing works only during the lesson",
+      "not_platform": "Ringing works only in platform lessons",
+      "group_lesson": "No ringing in a group lesson",
+      "no_callee": "There is no account to ring",
+      "callee_in_room": "In the lesson now",
+      "already_ringing": "Ringing now…",
+      "ring_limit": "You rang twice",
+      "ring_over": "The ring has ended"
     }
   }
 }

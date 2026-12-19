@@ -11,6 +11,7 @@ const LESSON = [
   'course_resumed',
   'lesson_attend_ask',
   'lesson_attend_ring',
+  'lesson_ring_call',
 ] as const;
 const MONEY = ['payment_due', 'payment_received', 'commission_earned'] as const;
 // Everyone in the student's chat hears its messages, a child login too.

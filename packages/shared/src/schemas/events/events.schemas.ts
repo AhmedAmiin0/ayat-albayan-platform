@@ -18,6 +18,7 @@ const book = z.strictObject({ book_id: z.uuid() });
 /** A student invited to a teacher's meeting (docs/72 Part 7 item 8): the chat card follows. */
 const invited = z.strictObject({ invitee_id: z.uuid(), meeting_id: z.uuid() });
 const priceListPublished = z.strictObject({ price_list_id: z.uuid() });
+const ring = z.strictObject({ ring_id: z.uuid(), lesson_id: z.uuid() });
 
 /** One schema per kind. `events.probe` only proves the transport end to end. */
 const CATALOGUE = [
@@ -32,6 +33,7 @@ const CATALOGUE = [
   eventOf('lesson_book.updated', book),
   eventOf('meeting_invite.created', invited),
   eventOf('pricing.price_list_published', priceListPublished),
+  eventOf('lesson_ring.answered', ring),
 ] as const;
 
 export const domainEvent = z.discriminatedUnion('kind', CATALOGUE);

@@ -2,7 +2,7 @@ import type { PushKind } from '@ab/catalog';
 import { canOpen, tabOpen, type TabRoute } from '@/core/auth/route-permissions';
 import type { Can } from '@ab/mobile-kit';
 import { threadHref } from '@/inbox/thread/hooks/thread-cache';
-import { assistantRouteFor, salesRouteFor } from '@/core/push/notification-route.roles';
+import { assistantRouteFor, attendTo, salesRouteFor } from '@/core/push/notification-route.roles';
 import { pushKind, pushPhone, pushStudentId, pushThreadRef } from '@/core/push/push-data';
 
 // Where a tapped push (or a bell row) opens (R-MOB-01, R-NOT-01); the data is checked in push-data.
@@ -55,8 +55,7 @@ const ROUTES: Record<PushKind, (data: unknown) => string> = {
   course_resumed: toStudent,
   // A payment came in: the student (the balance card is on that screen).
   payment_received: toStudent,
-  lesson_attend_ask: () => '/',
-  lesson_attend_ring: () => '/',
+  ...attendTo(() => '/'),
 };
 
 const tabOf = (href: string): TabRoute => (href.startsWith('/inbox') ? 'inbox' : href.startsWith('/students') ? 'students' : 'today');
@@ -115,8 +114,7 @@ const TEACHER_ROUTES: Record<PushKind, (data: unknown, can: Can) => string> = {
   course_resumed: () => '/teacher/schedule',
   // Admins and assistants only; never sent to a teacher.
   payment_received: () => TEACHER_TODAY,
-  lesson_attend_ask: () => TEACHER_TODAY,
-  lesson_attend_ring: () => TEACHER_TODAY,
+  ...attendTo(() => TEACHER_TODAY),
 };
 
 /** The teacher screen a tapped push opens; null for anything that is not one of our pushes. */

@@ -37,6 +37,7 @@ export const PUSH_KIND_PERMISSIONS: Readonly<Record<AnyPushKind, readonly Permis
   // docs/76: the lesson's teacher and its family logins alike (both hold the bell).
   lesson_attend_ask: BELL,
   lesson_attend_ring: BELL,
+  lesson_ring_call: BELL,
   // docs/50 §5.6: a lesson's join window opened; its report was sent to the family.
   lesson_starting: FAMILY,
   lesson_live: FAMILY,

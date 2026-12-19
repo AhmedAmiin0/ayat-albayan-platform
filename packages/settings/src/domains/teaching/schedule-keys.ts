@@ -15,4 +15,5 @@ export const ATTEND_KEYS = [
   'lesson_attend_ring_enabled',
   'lesson_ring_first_min',
   'lesson_ring_second_min',
+  'lesson_ring_call_enabled',
 ] as const satisfies readonly SettingKey[];

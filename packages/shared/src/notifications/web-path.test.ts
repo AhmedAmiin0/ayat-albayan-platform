@@ -117,6 +117,14 @@ describe('webNotificationPath (R-NOT-01)', () => {
     }
   });
 
+  it('the ring takes the teacher back into the lesson room; others open their home (docs/76 §9)', () => {
+    const kind = 'lesson_ring_call';
+    expect(webNotificationPath({ kind, lessonId: STUDENT }, 'teacher')).toBe(`/classroom/${STUDENT}`);
+    expect(webNotificationPath({ kind, lessonId: 'x' }, 'teacher')).toBe('/teacher');
+    expect(webNotificationPath({ kind, lessonId: STUDENT }, 'admin')).toBe('/admin');
+    expect(webNotificationPath({ kind, lessonId: STUDENT }, 'guardian')).toBe('/portal');
+  });
+
   it('every kind maps to a same-origin path for every staff role', () => {
     for (const kind of ALL_PUSH_KINDS) {
       for (const role of ['admin', 'teacher', 'sales', 'assistant'] as const) {

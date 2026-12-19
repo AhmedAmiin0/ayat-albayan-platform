@@ -67,6 +67,11 @@ describe('todayAlerts', () => {
     expect(kinds({ bell })).toEqual(['bell:n1']);
   });
 
+  it('a ring from the lesson room stays out: the call screen says it (docs/76 §9)', () => {
+    const bell = [bellRow({ id: 'n1' }), bellRow({ id: 'n2', kind: 'lesson_ring_call' })];
+    expect(kinds({ bell })).toEqual(['bell:n1']);
+  });
+
   it('kinds switched off stay out', () => {
     const lessons = [lesson({ id: 'a', teacher_confirmed_at: null, starts_at: '2026-11-14T09:10:00Z' })];
     const bell = [bellRow({ id: 'n1' })];
