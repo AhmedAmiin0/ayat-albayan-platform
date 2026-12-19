@@ -45,6 +45,17 @@ test('packageOverrides: the device clock is banned in the client workspaces only
   assert.equal(level(first('e2e'), 'ab/no-client-now'), 'off');
 });
 
+test('packageOverrides: built-ins Hermes lacks are banned where the phones bundle code', () => {
+  const at = (dir) => packageOverrides({ dir, react: false, blocks: [] }).overrides;
+  for (const dir of ['packages/client-core', 'apps/staff-mobile', 'apps/family-mobile']) {
+    assert.equal(level(at(dir)[0], 'ab/no-hermes-gaps')[0], 'error');
+  }
+  assert.equal(level(at('apps/api')[0], 'ab/no-hermes-gaps'), 'off');
+  assert.equal(level(at('apps/staff-web')[0], 'ab/no-hermes-gaps'), 'off');
+  // Tests run on Node and may take a built-in away to check a fix.
+  assert.equal(level(at('packages/client-core')[3], 'ab/no-hermes-gaps'), 'off');
+});
+
 test('compose: the core rules first, type-aware, every package scoped, plugins registered', () => {
   const packages = [
     { dir: 'packages/db', react: false, blocks: [{ ignores: ['src/types.ts'] }] },

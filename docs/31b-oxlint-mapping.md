@@ -21,6 +21,8 @@ as `turbo lint` ran it) 712 s; Oxlint (every rule of every package, type-aware) 
   (`packages/config/oxlint/core-rules.json`), then per package, scoped to its folder:
   1. every file: `rules.js` `ALL` (hard, flow, date, fetch and selector rules, the presets' syntax
      rules) + `typed.js` `TYPED` (typescript-eslint's type-aware presets with their resolved options);
+     per folder, `ab/no-client-now` (client workspaces) and `ab/no-hermes-gaps` (every package and
+     the phone apps: built-ins the phones' Hermes lacks, such as `toSorted`, `hermes-rules/`);
   2. `**/*.ts`: complexity 6; JS files (`js,mjs,cjs,jsx`): `JS_ONLY`; tests: `TEST_OFF` +
      `TYPED_TEST_OFF`; tests and `src/time/**`: no date restriction;
   3. React packages: `react.js` (hooks + React Compiler rules, browser globals, async JSX handlers);

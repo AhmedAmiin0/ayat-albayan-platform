@@ -6,6 +6,7 @@ import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { TESTS } from '../eslint-boundaries.js';
+import { bundledOnPhones, HERMES_GAPS } from '../hermes-rules/index.js';
 import { toOverrides } from './convert.js';
 import { REACT_BLOCK } from './react.js';
 import { ALL, JS_ONLY, PLAIN_TS, TEST_OFF } from './rules.js';
@@ -48,14 +49,27 @@ const CLIENT_DIRS = new Set([
 ]);
 const clockRules = (dir) => ({ 'ab/no-client-now': CLIENT_DIRS.has(dir) ? 'error' : 'off' });
 
+// Built-ins the phones' Hermes lacks (hermes-rules/): banned in every workspace the phone apps
+// bundle; the api, the web apps, tools and tests run on Node or evergreen browsers.
+const hermesRules = (dir) => ({
+  'ab/no-hermes-gaps': bundledOnPhones(dir) ? ['error', ...HERMES_GAPS] : 'off',
+});
+
 /** The base rules (plain or React) before the package's own blocks. */
 const baseBlocks = ({ react, dir }) => [
-  { files: ['**/*'], rules: { ...ALL, ...TYPED, ...DATA_RULES, ...clockRules(dir) } },
+  {
+    files: ['**/*'],
+    rules: { ...ALL, ...TYPED, ...DATA_RULES, ...clockRules(dir), ...hermesRules(dir) },
+  },
   { files: ['**/*.ts'], rules: PLAIN_TS },
   // typescript-eslint's eslint-recommended turns these off for .ts/.tsx/.mts/.cts only.
   { files: ['**/*.{js,mjs,cjs,jsx}'], rules: JS_ONLY },
   // A test pins the exact key a factory builds, so it may spell the key out.
-  { files: TESTS, rules: off([...TEST_OFF, ...TYPED_TEST_OFF, 'ab/query-key-factory']) },
+  // Tests run on Node, and the Hermes ones take built-ins away to check a fix.
+  {
+    files: TESTS,
+    rules: off([...TEST_OFF, ...TYPED_TEST_OFF, 'ab/query-key-factory', 'ab/no-hermes-gaps']),
+  },
   { files: [...TESTS, 'src/time/**'], rules: off(['no-restricted-properties']) },
   ...(react ? [REACT_BLOCK] : []),
 ];
