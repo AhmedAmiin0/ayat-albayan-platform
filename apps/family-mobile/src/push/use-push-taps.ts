@@ -1,5 +1,12 @@
 import { pushTarget } from '@ab/client-core';
-import { isAttendPush, isCallPush, isSilentCall, useLessonCallForeground } from '@ab/mobile-kit';
+import {
+  isAttendPush,
+  isCallPush,
+  isSilentCall,
+  QUIET_PUSH,
+  SHOWN_PUSH,
+  useLessonCallForeground,
+} from '@ab/mobile-kit';
 import { useQueryClient, type QueryClient } from '@tanstack/react-query';
 import * as Notifications from 'expo-notifications';
 import { useEffect } from 'react';
@@ -28,19 +35,6 @@ function openTap(response: Notifications.NotificationResponse | null, client: Qu
   if (target) openAlert(target);
 }
 
-const SHOWN: Notifications.NotificationBehavior = {
-  shouldShowBanner: true,
-  shouldShowList: true,
-  shouldPlaySound: true,
-  shouldSetBadge: false,
-};
-const QUIET: Notifications.NotificationBehavior = {
-  shouldShowBanner: false,
-  shouldShowList: false,
-  shouldPlaySound: false,
-  shouldSetBadge: false,
-};
-
 /** The ask, the rings (docs/76 §5) and the fallback lesson call (docs/79 §5) show in the app. */
 const showsOpen = (n: Notifications.Notification): boolean => {
   const { data } = n.request.content;
@@ -49,7 +43,7 @@ const showsOpen = (n: Notifications.Notification): boolean => {
 
 /** With the app open only those show; other kinds stay quiet as before. */
 const inForeground = (n: Notifications.Notification) =>
-  Promise.resolve(showsOpen(n) ? SHOWN : QUIET);
+  Promise.resolve(showsOpen(n) ? SHOWN_PUSH : QUIET_PUSH);
 
 /** R-MOB-01: also when the tap started the app; mounted by the tabs so the router is ready. */
 export function usePushTaps(): void {

@@ -3,7 +3,7 @@ import type { ShowCallParams } from '../push/lesson-call/lesson-call.types';
 
 export const RING_ID = '33333333-3333-4333-8333-333333333333';
 export const LESSON_ID = '11111111-1111-4111-8111-111111111111';
-export const STUDENT_ID = '22222222-2222-4222-8222-222222222222';
+const STUDENT_ID = '22222222-2222-4222-8222-222222222222';
 
 /** A data-only `lesson_call` push as the phone receives it: every value a string. */
 export function aCallPush(over: Record<string, string> = {}): Record<string, string> {
