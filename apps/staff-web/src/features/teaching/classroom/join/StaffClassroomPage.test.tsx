@@ -27,7 +27,10 @@ function open() {
 }
 
 describe('StaffClassroomPage', () => {
-  afterEach(() => apiSend.mockReset());
+  afterEach(() => {
+    apiSend.mockReset();
+    vi.restoreAllMocks();
+  });
 
   it('asks the API for a token, then connects the room with it', async () => {
     apiSend.mockResolvedValue(JOIN);
@@ -46,6 +49,15 @@ describe('StaffClassroomPage', () => {
     fireEvent.click(screen.getByRole('button', { name: t.classroom.retry }));
     await waitFor(() => expect(client.connect).toHaveBeenCalled());
     expect(apiSend).toHaveBeenCalledTimes(2);
+  });
+
+  it('in WhatsApp\'s browser, offers Chrome over the room while the room still connects', async () => {
+    const ua = 'Mozilla/5.0 (Linux; Android 14; wv) Chrome/131.0.0.0 Mobile Safari/537.36 WhatsApp/2.24';
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(ua);
+    apiSend.mockResolvedValue(JOIN);
+    const client = open();
+    expect(await screen.findByRole('button', { name: t.classroom.inApp.openChrome })).toBeTruthy();
+    await waitFor(() => expect(client.connect).toHaveBeenCalledWith('wss://lk', 'staff'));
   });
 
   it.each([

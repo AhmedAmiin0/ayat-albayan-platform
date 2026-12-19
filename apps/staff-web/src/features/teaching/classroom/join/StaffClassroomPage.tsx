@@ -13,7 +13,7 @@ import {
   opensAtOf,
   opensAtText,
 } from '@ab/web-kit';
-import { ClassroomRoom } from '@ab/web-kit/room';
+import { ClassroomRoom, InAppNotice } from '@ab/web-kit/room';
 import type { RoomClient } from '@ab/web-kit';
 import { classroomKeys } from '@/features/teaching/classroom/api/classroom.keys';
 import { useClassroomBooks } from '@/features/teaching/classroom/books';
@@ -88,13 +88,16 @@ export function StaffClassroomPage({ lessonId, make, join: joiner = joinRoom, pr
   }
   if (join.error) return <Notice onRetry={retry}>{problemOf(join.error)}</Notice>;
   return (
-    <ClassroomRoom
-      join={join.data}
-      {...(make && { make })}
-      onRejoin={retry}
-      mushaf={mushaf}
-      books={books}
-      video={video}
-    />
+    <>
+      <InAppNotice ua={navigator.userAgent} href={window.location.href} />
+      <ClassroomRoom
+        join={join.data}
+        {...(make && { make })}
+        onRejoin={retry}
+        mushaf={mushaf}
+        books={books}
+        video={video}
+      />
+    </>
   );
 }
