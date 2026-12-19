@@ -9,7 +9,7 @@ import { MihrabFrame } from './MihrabFrame';
 /**
  * The call screen on both boards (dark C1, light C2), in Arabic (RTL) and English (LTR), for both
  * directions (teacher → student, student → teacher) and a long name that wraps. The last row is
- * Reduce Motion: the arch, lantern, rosette and slider at rest, as the screen shows them with
+ * Reduce Motion: the arch, lantern and slider at rest, as the screen shows them with
  * every loop off. Targets: the knob is 64 pt, the slider 76 pt, decline at least 44 pt; the
  * slider is one button named by its hint with the action «activate», decline a button named for
  * what it ends.
@@ -94,12 +94,7 @@ export function LessonCallShowcase() {
             backgroundColor: callScreen[scheme].ground,
           }}
         >
-          <MihrabFrame
-            c={callScreen[scheme]}
-            still
-            letter="م"
-            avatarLabel={ar.lessonCall.avatarLabel}
-          />
+          <MihrabFrame c={callScreen[scheme]} still letter="م" fit={1} />
           <JoinSlider
             c={callScreen[scheme]}
             still

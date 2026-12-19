@@ -55,7 +55,7 @@ test.describe('journey 1 — WhatsApp lead to trial (R-LEAD-02, R-MSG-01, R-SCH-
     // Inside the 24 h window: a plain session reply, recorded by «Meta».
     const reply = 'وعليكم السلام، أهلًا بحضرتك. نحجز لها حلقة تجريبية؟';
     await admin.getByRole('textbox', { name: ar.inbox.composer.messageLabel }).fill(reply);
-    await admin.getByRole('button', { name: ar.inbox.composer.send, exact: true }).click();
+    await admin.getByRole('button', { name: ar.crm.inbox.composer.send, exact: true }).click();
     await expect(log).toContainText(reply);
     await expect
       .poll(async () => (await sentTo(digits)).filter((m) => m.type === 'text').length, SENDER_WAIT)

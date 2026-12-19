@@ -40,10 +40,19 @@ test.each([
 
 test('the drawings are hidden from screen readers', async () => {
   await render(<LessonCall {...aLessonCall()} />);
-  for (const id of ['call-backdrop', 'mihrab-arch', 'call-rosette', 'call-lantern']) {
+  for (const id of ['call-backdrop', 'call-arcade', 'mihrab-arch', 'call-lantern', 'call-avatar']) {
     expect(screen.getByTestId(id, hidden)).toHaveProp(
       'importantForAccessibility',
       'no-hide-descendants',
     );
   }
+});
+
+test('only Islamic shapes: an arcade of arches, and no star, rosette or sparkle', async () => {
+  await render(<LessonCall {...aLessonCall()} />);
+  expect(screen.getByTestId('call-arcade', hidden)).toBeTruthy();
+  for (const id of ['call-rosette', 'call-star-band']) {
+    expect(screen.queryByTestId(id, hidden)).toBeNull();
+  }
+  expect(screen.queryAllByTestId(/^call-sparkle-/, hidden)).toHaveLength(0);
 });

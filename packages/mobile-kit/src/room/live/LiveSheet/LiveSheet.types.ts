@@ -1,6 +1,5 @@
 import type { RoomBoard } from '@ab/client-core/board';
 import type { RoomPresence } from '@ab/schedule';
-import type { ReactNode } from 'react';
 import type { RoomBookPerm } from '../../host/host-types';
 import type { useHostPanel } from '../../host/use-host-panel';
 import type { RoomVideo } from '../../video';
@@ -20,5 +19,4 @@ export interface LiveSheetProps {
   video?: RoomVideo | undefined;
   /** The board whose writers the staff pick per person; null with the switch off. */
   board: RoomBoard | null;
-  ring?: ReactNode;
 }

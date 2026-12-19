@@ -37,7 +37,7 @@ describe('the family rings the teacher (docs/79 §2)', () => {
     expect((await ring(w.ringing)).hasAttribute('disabled')).toBe(true);
   });
 
-  it('the day spent: «رننت مرتين اليوم», disabled', async () => {
+  it('the day spent: the limit face, disabled', async () => {
     draw(aLessonCallState().rang('declined').spent().build());
     expect((await ring(w.limit)).hasAttribute('disabled')).toBe(true);
   });

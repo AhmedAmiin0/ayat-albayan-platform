@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { t, locale } from '@ab/web-kit';
-import { clockText, errorText, fullTime, listTime, mediaKind, previewText, sessionUntil, threadKind, threadName, unreadLabel } from './format';
+import { clockText, errorText, fullTime, listTime, mediaKind, previewText, threadKind, threadName, unreadLabel } from './format';
 import { PHONE, thread } from './testing/inbox-fixture';
 
 /** The cycle the suite reads times in (test-setup saves 24 h). */
@@ -70,11 +70,6 @@ describe('inbox display text (docs/07 §9)', () => {
     expect(clockText(at('12:00'), { cycle: '12', locale: 'en' })).toBe('12:00 PM');
     expect(clockText(at('17:30'), C24)).toBe('17:30');
     expect(fullTime(at('17:30'), { cycle: '12', locale: 'ar' })).toMatch(/2026، 5:30 م$/);
-  });
-
-  it('the session window closes 24 h after their last message', () => {
-    expect(sessionUntil('2026-10-01T10:00:00Z', C24)).toMatch(/2026/);
-    expect(sessionUntil('2026-10-01T10:00:00Z', C24)).not.toMatch(/[٠-٩]/);
   });
 
   it('errors: known Meta codes in words, anything else with its code', () => {

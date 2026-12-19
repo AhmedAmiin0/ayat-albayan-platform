@@ -8,6 +8,7 @@ import { MushafShareButton } from '../../mushaf';
 import { ScreenShareButton, ShareAskBanner } from '../../screen-share';
 import { VideoShareButton, VideoStage } from '../../video';
 import { RoomControls } from '../RoomControls';
+import { RingDock } from './RingDock';
 import type { RoomLiveProps } from './RoomLive.types';
 import { RoomStage, shareButtons } from './RoomStage';
 
@@ -45,6 +46,7 @@ export function RoomLive(props: RoomLiveProps) {
       {video ? <VideoShareButton room={video} /> : null}
       <BoardShareButton phone={board} />
       <ScreenShareButton own={screen.own} />
+      <RingDock ring={props.ring} />
       <RoomControls
         state={{ micOn: snap.micOn, camOn: snap.camOn, output: controls.output, chatUnread }}
         actions={controls}

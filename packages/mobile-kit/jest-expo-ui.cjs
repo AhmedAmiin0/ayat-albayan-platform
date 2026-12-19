@@ -58,6 +58,8 @@ const swiftUiModifiers = {
   foregroundStyle: modifier('foregroundStyle'),
   glassEffect: modifier('glassEffect'),
   frame: modifier('frame'),
+  lineLimit: modifier('lineLimit'),
+  scrollIndicators: modifier('scrollIndicators'),
 };
 // SwiftUI's shapes as plain views carrying their modifiers.
 const swiftUi = { __esModule: true, Capsule: (props) => createElement(RN.View, props) };

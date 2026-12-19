@@ -25,7 +25,7 @@ jest.mock('expo-router', () => ({
 const minutesAgo = (n: number) => new Date(currentServerNow().getTime() - n * 60_000).toISOString();
 const openThread = detail([inbound], { thread: { ...thread, last_inbound_at: minutesAgo(5) } });
 const gate = { open: true, reason: null, queued: 0 };
-const box = () => screen.getByLabelText(t.inbox.composer.placeholder);
+const box = () => screen.getByLabelText(t.crm.inbox.composer.placeholder);
 const send = () => fireEvent.press(screen.getByRole('button', { name: t.inbox.composer.send }));
 const ids = () =>
   mockApi

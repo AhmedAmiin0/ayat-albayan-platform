@@ -42,4 +42,6 @@ export const PUSH_ENTRIES = [
   { ...STAFF, channels: ['bell'], key: 'commission_earned', audience: 'staff', pushKind: 'commission_earned' },
   // A payment came in → the admins and the student's assistant.
   { ...STAFF, key: 'payment_received', audience: 'staff', pushKind: 'payment_received' },
+  // docs/77-crm-inbox-plan: an @mention in an internal note, the bell only (never a push).
+  { ...STAFF, channels: ['bell'], key: 'inbox_mention', audience: 'staff', pushKind: 'inbox_mention' },
 ] as const satisfies readonly NotificationEntry[];

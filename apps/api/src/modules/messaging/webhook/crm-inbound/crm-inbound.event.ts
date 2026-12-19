@@ -1,7 +1,8 @@
 import type { Tables } from '@ab/db';
 import { waIdToE164 } from '@ab/shared';
+import { crmMediaUrl } from '@/common/infra/crm-history/crm-history-link';
 import type { NumberPurpose } from '@ab/catalog';
-import { crmMediaUrl, type CrmMessage } from '@/modules/messaging/whatsapp';
+import type { CrmMessage } from '@/modules/messaging/whatsapp';
 import type { InboundEvent } from '@/modules/messaging/webhook/webhook.events';
 
 // A queued CRM message.received as the inbound path's event (docs/19 «crm driver»). Pure. A file

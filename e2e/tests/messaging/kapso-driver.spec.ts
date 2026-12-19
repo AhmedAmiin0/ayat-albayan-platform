@@ -83,7 +83,7 @@ async function replyAndFile(admin: Page, at: Contact): Promise<void> {
   const digits = at.digits;
   const reply = `وعليكم السلام ${digits.slice(-4)}`;
   await admin.getByRole('textbox', { name: ar.inbox.composer.messageLabel }).fill(reply);
-  await admin.getByRole('button', { name: ar.inbox.composer.send, exact: true }).click();
+  await admin.getByRole('button', { name: ar.crm.inbox.composer.send, exact: true }).click();
 
   const mine = async () => (await sentVia(NOTIF_PN)).filter((m) => m.to === digits && m.type === 'text');
   await expect.poll(async () => (await mine()).length, WAIT).toBe(1);
@@ -116,7 +116,7 @@ async function replyAndFile(admin: Page, at: Contact): Promise<void> {
 async function chatFirstThenTemplate(admin: Page, at: Contact): Promise<void> {
   await openThread(admin, at.name);
   await admin.getByRole('textbox', { name: ar.inbox.composer.messageLabel }).fill('وعليكم السلام');
-  await admin.getByRole('button', { name: ar.inbox.composer.send, exact: true }).click();
+  await admin.getByRole('button', { name: ar.crm.inbox.composer.send, exact: true }).click();
   const outbound = async () =>
     (await messagesWithLine(`+${at.digits}`)).filter((m) => m.direction === 'outbound');
   await expect.poll(outbound, WAIT).toEqual([

@@ -8,7 +8,7 @@ import {
   type ChatSearchPage,
 } from '@ab/shared';
 import { asResponse } from '@/common/http/returns';
-import { looksCrmHistory } from '@/modules/messaging/whatsapp';
+import { looksCrmHistory } from '@/common/infra/crm-history/crm-history-link';
 import type { SearchRow } from './chat-search.repo';
 
 interface SearchInput {

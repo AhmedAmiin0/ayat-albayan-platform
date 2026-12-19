@@ -14,4 +14,5 @@ export interface RingButtonWords {
   label: string;
   spoken: string;
   status: string | null;
+  hint: string | null;
 }

@@ -1,10 +1,13 @@
 import { callScreen } from '@ab/catalog';
+import { useWindowDimensions } from 'react-native';
 import { useA11yPref } from '../../primitives/use-a11y-pref';
-import { callTexts } from './lesson-call.helpers';
+import { archFit, callTexts } from './lesson-call.helpers';
 import type { LessonCallProps } from './LessonCall.types';
 
-/** The board's colours from the scheme, Reduce Motion, and every string from the props. */
+/** The board's colours from the scheme, Reduce Motion, the arch's fit, and every string. */
 export function useLessonCall(props: LessonCallProps) {
   const still = useA11yPref('reduceMotion');
-  return { c: callScreen[props.scheme], still, ...callTexts(props) };
+  const { height, fontScale } = useWindowDimensions();
+  const fit = archFit(height, fontScale);
+  return { c: callScreen[props.scheme], still, fit, ...callTexts(props) };
 }

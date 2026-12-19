@@ -62,11 +62,14 @@ describe('the reply line in the composer (review W1, W8)', () => {
     expect(screen.queryByText(replyFrom)).toBeNull();
   });
 
-  it('W8 phone: the reply line comes before the window note (collapsed, the first one shows)', () => {
+  it('W8 phone: the reply line leads the notices; the window hint sits under the box', () => {
     routeFetch(apiFetch, [['/messaging/templates', []]]);
     renderWithClient(<ComposerPhone thread={thread(CHAT)} {...phoneProps} gateNote={null} />);
     const notices = screen.getByRole('button', { name: new RegExp(replyFrom) });
     expect(notices.firstElementChild?.textContent).toBe(replyFrom);
-    expect(notices.children).toHaveLength(2);
+    expect(notices.children).toHaveLength(1);
+    const hint = screen.getByText(/^نافذة الرد مفتوحة: تبقّى 23 ساعة و0 دقيقة/);
+    const box = screen.getByRole('textbox', { name: t.inbox.composer.messageLabel });
+    expect(box.compareDocumentPosition(hint) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });

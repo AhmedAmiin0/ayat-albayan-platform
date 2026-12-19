@@ -1,15 +1,19 @@
-import type { CallView, MessageView } from '@ab/shared';
+import type { CallView, CrmInboxNote, MessageView } from '@ab/shared';
 import { memo } from 'react';
 import { View } from 'react-native';
 import { CallEntry } from '@/inbox/thread/calls/entries/CallEntry';
 import { DayChip } from '@ab/mobile-kit';
 import { MessageBubble } from '@/inbox/messages/components/MessageBubble';
 import { Corrected } from '@/inbox/messages/components/correction/Corrected';
+import { SelectableRow } from '@/inbox/thread/select';
+import { NoteBubble } from '@/inbox/leads/crm';
 
 interface MessageRowProps {
   id: string;
   message?: MessageView;
   call?: CallView;
+  /** An internal note: never in a SelectableRow, so never picked, copied or forwarded. */
+  note?: CrmInboxNote | undefined;
   /** Space over it (messageGap with its older neighbour). */
   gap: number;
   /** The day chip that opens its day, or null. */
@@ -35,12 +39,14 @@ export const MessageRow = memo(function MessageRow(props: MessageRowProps) {
     <View testID={`message-row-${id}`} style={{ paddingTop: gap }}>
       {day !== null ? <DayChip testID={`day-${id}`} label={day} /> : null}
       {message ? (
-        <Corrected to={correctedBy} onJump={onJump}>
-          <MessageBubble message={message} phone={phone} onJump={onJump} highlight={highlight} />
-        </Corrected>
-      ) : call ? (
-        <CallEntry call={call} onCallBack={onCallBack} />
+        <SelectableRow message={message}>
+          <Corrected to={correctedBy} onJump={onJump}>
+            <MessageBubble message={message} phone={phone} onJump={onJump} highlight={highlight} />
+          </Corrected>
+        </SelectableRow>
       ) : null}
+      {call ? <CallEntry call={call} onCallBack={onCallBack} /> : null}
+      {props.note ? <NoteBubble note={props.note} /> : null}
     </View>
   );
 });

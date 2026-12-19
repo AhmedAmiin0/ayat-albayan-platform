@@ -7,8 +7,9 @@ import { USERS } from '../../support/core/users';
 
 // Migration 20261226000110 (docs/79 §2, §5) against the real database: the day key refuses a
 // third ring and the loser of two racing presses, every state change enqueues lesson_ring.updated
-// once, and no client reads the table. The race needs two connections, so its lesson is committed
-// (far in the future, the e2e teacher's) and deleted after; the rings go with it (cascade).
+// once, a decline never touches the lesson (it only stops the ring), and no client reads the
+// table. The race needs two connections, so its lesson is committed (far in the future, the e2e
+// teacher's) and deleted after; the rings go with it (cascade).
 
 const DAY = '2099-01-05';
 const hash = () => createHash('sha256').update(randomUUID()).digest('hex');
@@ -81,10 +82,17 @@ test.describe('lesson_rings (SQL)', () => {
     }
   });
 
-  test('the insert and each state change enqueue lesson_ring.updated once', async () => {
+  test('each change enqueues lesson_ring.updated once; a decline leaves the lesson', async () => {
     const s = await seed();
     try {
       await rolledBack(async (tx) => {
+        const lesson = async () => [
+          (await tx<{ row: unknown }[]>`select to_jsonb(l) as row from public.lessons l
+            where l.id = ${s.lesson}`)[0]?.row,
+          (await tx<{ n: number }[]>`select count(*)::int as n from public.domain_events
+            where payload ->> 'lesson_id' = ${s.lesson} and kind <> 'lesson_ring.updated'`)[0]?.n,
+        ];
+        const before = await lesson();
         const [row] = await ring(tx, s, 1);
         const id = row?.id ?? '';
         await tx`update public.lesson_rings set state = 'declined', ended_at = now()
@@ -97,6 +105,7 @@ test.describe('lesson_rings (SQL)', () => {
           { ring_id: id, lesson_id: s.lesson },
           { ring_id: id, lesson_id: s.lesson },
         ]);
+        expect(await lesson()).toEqual(before);
       });
     } finally {
       await drop(s);

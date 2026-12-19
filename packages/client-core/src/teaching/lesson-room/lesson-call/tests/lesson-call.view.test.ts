@@ -35,14 +35,23 @@ describe('ringButtonView', () => {
     },
   );
 
-  it('shows the spent day as a disabled «rang twice» button', () => {
+  it('shows the spent day as a disabled limit button, with the setting\'s limit under it', () => {
     const spent = { ...base, can_ring: false, refusal: 'daily_limit' as const, rings_left: 0 };
-    expect(ringButtonView(spent, 'to_student')).toEqual({
+    expect(ringButtonView({ ...spent, daily_max: 3 }, 'to_student')).toEqual({
       show: true,
       label: 'limit',
       enabled: false,
       status: null,
+      hint: { key: 'tomorrow', n: 3 },
     });
+  });
+
+  it('tells the rings left today under a ready button, and nothing while it rings', () => {
+    const ready = ringButtonView({ ...base, rings_left: 1 }, 'to_teacher');
+    expect(ready.hint).toEqual({ key: 'left', n: 1 });
+    const live = { ...base, can_ring: false, last: last('ringing') };
+    expect(ringButtonView(live, 'to_student').hint).toBeNull();
+    expect(ringButtonView(undefined, 'to_student').hint).toBeNull();
   });
 
   it('shows ringing while a ring is live, and nothing can be pressed', () => {

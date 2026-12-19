@@ -2,12 +2,12 @@ import { triesAfterWindow, useServerNow } from '@ab/client-core';
 import type { ThreadLesson, ThreadView } from '@ab/shared';
 import { useState } from 'react';
 import { View } from 'react-native';
-import { usePermissions, ErrorLine } from '@ab/mobile-kit';
+import { usePermissions, ErrorLine, type ComposerTab } from '@ab/mobile-kit';
 import { ClosedRow } from '@/inbox/threads-list/ClosedRow';
 import { useComposerText, useForgetDraftOnLeave } from './draft-store';
 import { QuoteSheet } from './quote/QuoteSheet';
 import { GateNote } from '@/inbox/thread/components/GateNote';
-import { OpenRow } from '@/inbox/threads-list/OpenRow';
+import { ComposerBox } from './ComposerBox';
 import { QuoteStrip } from '@/inbox/messages/components/QuoteStrip';
 import { EditStrip } from './edit/EditStrip';
 import { SavedReplyChip } from '@/inbox/saved-replies/components/SavedReplyChip';
@@ -27,6 +27,7 @@ export function Composer({
   lessons,
   student,
   fresh = false,
+  tabs,
 }: {
   phone: string;
   thread: ThreadView | null;
@@ -35,6 +36,7 @@ export function Composer({
   student?: string | null;
   /** No message yet (the server answered since the chat opened): the first one is a template. */
   fresh?: boolean;
+  tabs?: readonly ComposerTab[] | undefined;
 }) {
   const staff = useThreadMode().kind !== 'teacher';
   const can = usePermissions();
@@ -94,8 +96,9 @@ export function Composer({
         />
       ) : null}
       {may ? (
-        <OpenRow
+        <ComposerBox
           phone={phone}
+          thread={thread}
           text={text}
           onText={type}
           onLeave={replies.dismiss}
@@ -112,6 +115,7 @@ export function Composer({
           staged={replies.staged !== null}
           sending={pending}
           blocked={send.blocked}
+          tabs={tabs}
         />
       ) : null}
       {!may ? (

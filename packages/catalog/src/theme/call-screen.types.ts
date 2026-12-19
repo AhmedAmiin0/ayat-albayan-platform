@@ -18,9 +18,8 @@ export interface CallPalette {
   avatarHalo: string;
   avatarLetter: string;
   pulse: string;
-  rosette: string;
-  sparkle: string;
-  starBand: string;
+  /** The faint arcade of arches along the foot of the screen. */
+  arcade: string;
   liveDot: string;
   liveGlow: string;
   chipFill: string;

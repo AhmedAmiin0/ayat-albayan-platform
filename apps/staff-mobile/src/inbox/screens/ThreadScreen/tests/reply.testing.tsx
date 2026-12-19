@@ -32,7 +32,7 @@ export async function openChat(api: MockCall, { inboundAt, teacher }: OpenChat) 
 }
 export const menu = () => screen.getByTestId('message-menu');
 export const strip = () => screen.queryByTestId('reply-strip');
-export const box = () => screen.getByLabelText(t.inbox.composer.placeholder);
+export const box = () => screen.getByLabelText(t.crm.inbox.composer.placeholder);
 
 export async function replyTo(id: string) {
   await fireEvent(screen.getByTestId(`bubble-${id}`), 'longPress');

@@ -34,6 +34,8 @@ export interface ChatActions {
   /** The long-press menu; `at` = the held bubble's window y (the reaction row floats above it). */
   openMenu: (m: MessageView, at?: number) => void;
   openForward: (m: MessageView) => void;
+  /** Several picked messages to forward together (the selection bar). */
+  forwardMany: (ms: readonly MessageView[]) => void;
   showCopy: (req: CopyRequest) => void;
   notice: ChatNoticeValue | null;
   say: (notice: ChatNoticeValue | null) => void;
@@ -60,6 +62,7 @@ export const ChatActionsContext = createContext<ChatActions>({
   threadName: null,
   openMenu: noop,
   openForward: noop,
+  forwardMany: noop,
   showCopy: noop,
   notice: null,
   say: noop,

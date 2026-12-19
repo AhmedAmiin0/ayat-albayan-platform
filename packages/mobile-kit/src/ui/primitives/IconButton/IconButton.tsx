@@ -10,7 +10,7 @@ export function IconButton(props: IconButtonProps) {
       testID={props.testID}
       accessibilityRole="button"
       accessibilityLabel={props.label}
-      accessibilityState={{ disabled: off }}
+      accessibilityState={{ disabled: off, selected: props.selected }}
       disabled={off}
       onPress={props.onPress}
       hitSlop={hitSlop}

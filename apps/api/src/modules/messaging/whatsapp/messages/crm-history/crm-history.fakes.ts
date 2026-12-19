@@ -1,6 +1,6 @@
 import { vi } from 'vitest';
 import type { MediaMessage } from '@/modules/messaging/whatsapp/messages/inbound-media/inbound-media.repo';
-import { CRM_MEDIA_PREFIX } from './crm-history-url';
+import { CRM_MEDIA_PREFIX } from '@/common/infra/crm-history/crm-history-link';
 
 /** Tests only: a made-up CRM storage host (reserved .example TLD); the real one is a setting, never in the repo. */
 export const CRM_HOST = 'files.crm.example';

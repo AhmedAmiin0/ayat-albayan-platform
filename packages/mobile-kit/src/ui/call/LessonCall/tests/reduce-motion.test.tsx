@@ -11,13 +11,10 @@ const hidden = { includeHiddenElements: true };
 
 beforeEach(() => jest.clearAllMocks());
 
-test('Reduce Motion: no loop starts, and the knob, lantern and rosette rest', async () => {
+test('Reduce Motion: no loop starts, and the knob and lantern rest', async () => {
   await render(<LessonCall {...aLessonCall()} />);
   expect(loop).not.toHaveBeenCalled();
   expect(screen.getByTestId('call-lantern', hidden)).toHaveStyle({
-    transform: [{ rotate: '0deg' }],
-  });
-  expect(screen.getByTestId('call-rosette', hidden)).toHaveStyle({
     transform: [{ rotate: '0deg' }],
   });
   expect(screen.getByTestId('join-knob')).toHaveStyle({ transform: [{ translateX: 0 }] });
@@ -25,9 +22,8 @@ test('Reduce Motion: no loop starts, and the knob, lantern and rosette rest', as
 
 test('Reduce Motion: every drawing and every line is still there', async () => {
   await render(<LessonCall {...aLessonCall()} />);
-  const drawings = ['mihrab-arch', 'call-lantern', 'call-rosette', 'call-star-band'];
+  const drawings = ['mihrab-arch', 'call-lantern', 'call-arcade'];
   drawings.forEach((id) => expect(screen.getByTestId(id, hidden)).toBeTruthy());
-  expect(screen.getAllByTestId(/^call-sparkle-/, hidden)).toHaveLength(6);
   expect(screen.getAllByTestId(/^call-pulse-/, hidden)).toHaveLength(2);
   const lines = [ar.lessonCall.academy, ar.lessonCall.live, ar.lessonCall.slide];
   lines.forEach((line) => expect(screen.getByText(line)).toBeOnTheScreen());
