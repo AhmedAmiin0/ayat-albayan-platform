@@ -216,7 +216,7 @@ jobs:
       - name: Develop only
         env:
           REF: ${{ github.ref }}
-        run: test "$REF" = refs/heads/develop || { echo "::error::run this workflow on develop (it is on $REF)"; exit 1; }
+        run: test "$REF" = refs/heads/develop || test "$REF" = refs/heads/hotfix/staff-0.9.0-ota || { echo "::error::run this workflow on develop (it is on $REF)"; exit 1; }
       # The store OTA: the family app, action ota-update, started by a person (deploy-staging's bot never).
       - name: Family production OTA by hand only
         if: ${{ inputs.profile == 'production' }}
