@@ -20,7 +20,9 @@ const status = queryOptions({
   retry: false,
   gcTime: 0,
   // poll: the server sends no event when a credential expires; one read just after it does.
-  refetchInterval: (query) => untilExpiry(query.state.data?.expiresAt),
+  // A failed read keeps the old expiry, so it waits for Retry instead of reading every second.
+  refetchInterval: (query) =>
+    query.state.status === 'error' ? false : untilExpiry(query.state.data?.expiresAt),
 });
 
 const looks = () =>

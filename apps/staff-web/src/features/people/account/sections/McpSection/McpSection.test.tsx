@@ -45,6 +45,15 @@ describe('MCP account security', () => {
     expect(api.reads().some((row) => row.path === '/auth/mcp')).toBe(false);
   });
 
+  it('offers a retry when the status cannot be read', async () => {
+    api.reset('read');
+    api.onRead(() => Promise.reject(new Error('down')));
+    await open('admin', true);
+    expect(await screen.findByText(words.loadError)).toBeTruthy();
+    expect(screen.getByRole('button', { name: t.account.retry })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: words.create })).toBeNull();
+  });
+
   it('issues once, hides the secret, and revokes the current credential', async () => {
     await open('admin', true);
     fireEvent.click(await screen.findByRole('button', { name: words.create }));
