@@ -14,6 +14,7 @@ export function Live({ screen, platform }: LiveProps) {
       books={screen.books}
       video={screen.video}
       board={screen.board}
+      screen={screen.screen}
       sheet={
         <LiveSheet
           which={screen.sheet}

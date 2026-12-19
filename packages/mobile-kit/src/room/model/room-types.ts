@@ -39,6 +39,10 @@ export interface RoomSnapshot {
   camOn: boolean;
   /** LiveKit egress is recording the room. */
   recording: boolean;
+  /** One's own screen is being shared. */
+  shareOn: boolean;
+  /** One's token or a staff grant lets one share a screen (docs/78 Part 3). */
+  shareAllowed: boolean;
 }
 
 export const EMPTY_SNAPSHOT: RoomSnapshot = {
@@ -47,6 +51,8 @@ export const EMPTY_SNAPSHOT: RoomSnapshot = {
   micOn: false,
   camOn: false,
   recording: false,
+  shareOn: false,
+  shareAllowed: false,
 };
 
 /** What joining needs: the answer of the same join endpoint the web room uses. */
@@ -79,6 +85,8 @@ export interface RoomClient extends RoomData {
   subscribe: (listener: () => void) => () => void;
   setMic: (on: boolean) => Promise<void>;
   setCamera: (on: boolean) => Promise<void>;
+  /** One's screen on or off; resolves false when the phone refused (the system dialog). */
+  setScreenShare: (on: boolean) => Promise<boolean>;
   /** Front ↔ back; resolves to true when the front camera is in use afterwards. */
   switchCamera: () => Promise<boolean>;
 }

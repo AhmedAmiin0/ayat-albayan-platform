@@ -13,6 +13,7 @@ import { meetingRoleOf, roleOfIdentity } from '@/modules/teaching/classroom/inte
 import { notConfigured } from '@/modules/teaching/classroom/join/join-gate';
 import { LessonRoleService } from '@/modules/teaching/classroom/join/lesson-role.service';
 import { LivekitApi, LivekitError } from '@/modules/teaching/classroom/livekit/livekit-api';
+import { grantsFor } from '@/modules/teaching/classroom/livekit/livekit-token';
 import { ModerationRepo } from './moderation.repo';
 
 interface ShareGrantInput {
@@ -31,9 +32,16 @@ function assertConfigured(livekit: LivekitApi): void {
   if (!livekit.configured) throw notConfigured();
 }
 
-async function applyShare(livekit: LivekitApi, input: { room: string; identity: string; allow: boolean }): Promise<void> {
+interface ApplyShare {
+  room: string;
+  identity: string;
+  allow: boolean;
+  target: JoinRole;
+}
+
+async function applyShare(livekit: LivekitApi, { target, ...input }: ApplyShare): Promise<void> {
   try {
-    await livekit.setScreenShare(input);
+    await livekit.setScreenShare({ ...input, data: grantsFor(target, input.room).canPublishData });
   } catch (e) {
     if (e instanceof LivekitError && e.code === 'not_found') throw notFound('participant_not_found');
     if (e instanceof LivekitError) throw new BadGatewayException({ code: 'livekit_error', message: e.message });
@@ -57,8 +65,10 @@ export class ShareGrantService {
     const { lesson, role } = await this.roles.resolve(input.user, input.id);
     const target = await this.moderation.participant(lesson.id, input.identity);
     if (!target) throw notFound('participant_not_found');
-    if (!canGrantShare(role, asJoinRole(target.role))) throw cannotGrant();
-    await applyShare(this.livekit, { room: lessonRoomName(lesson.id), identity: target.identity, allow });
+    const to = asJoinRole(target.role);
+    if (!to || !canGrantShare(role, to)) throw cannotGrant();
+    const room = lessonRoomName(lesson.id);
+    await applyShare(this.livekit, { room, identity: target.identity, allow, target: to });
   }
 }
 
@@ -81,6 +91,7 @@ export class MeetingShareGrantService {
     const target = roleOfIdentity(input.identity);
     if (!target) throw notFound('participant_not_found');
     if (!canGrantShare(role, target)) throw cannotGrant();
-    await applyShare(this.livekit, { room: meetingRoomName(meeting.id), identity: input.identity, allow });
+    const room = meetingRoomName(meeting.id);
+    await applyShare(this.livekit, { room, identity: input.identity, allow, target });
   }
 }

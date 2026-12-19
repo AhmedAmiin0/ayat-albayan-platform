@@ -29,6 +29,8 @@ export function useFamilyRoom({ link }: FamilyRoomProps) {
     video: { enabled: config.classroom_video_enabled },
     /** The whiteboard drawn on the phone; off: the web's board video, as before. */
     board: { enabled: config.classroom_phone_board_enabled },
+    /** The phone's screen share: a family member shares once the teacher allows it. */
+    share: { enabled: config.classroom_phone_share_enabled },
     fetchJoin: joinFor(link),
     onBrowser: () => void browser(),
     again: { label: t.mobileRoom.openInBrowser, onPress: () => void browser().then(back) },

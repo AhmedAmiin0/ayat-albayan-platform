@@ -60,3 +60,10 @@ export const UndoIcon = draw(['M9 14 4 9l5-5', 'M4 9h10.5a5.5 5.5 0 0 1 0 11H11'
 export const EraserIcon = draw(['m7 21-4-4L14 6l7 7-8 8Z', 'M10 10l7 7M7 21h14']);
 export const ClearIcon = draw(['M4 7h16M10 11v6M14 11v6', 'M6 7l1 13h10l1-13M9 7V4h6v3']);
 export const CloseIcon = draw(['M6 6l12 12M18 6 6 18']);
+/** A phone screen with an arrow out: share one's screen. */
+export const ScreenIcon = draw(['M7 3h10v18H7z', 'M12 14V8M9.5 10.5 12 8l2.5 2.5', 'M11 18h2']);
+/** A raised hand: ask the teacher. */
+export const HandIcon = draw([
+  'M8 13V6a1.5 1.5 0 0 1 3 0v5M11 11V4.5a1.5 1.5 0 0 1 3 0V11M14 11V6a1.5 1.5 0 0 1 3 0v8',
+  'M8 13v-1.5a1.5 1.5 0 0 0-3 0V15a6 6 0 0 0 6 6h1a5 5 0 0 0 5-5v-2',
+]);
