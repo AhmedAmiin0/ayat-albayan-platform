@@ -67,6 +67,7 @@ export function queries() {
     linkById: vi.fn(async (id: string) => linkRow({ id, student_id: STUDENT_ID })),
     openRoom: vi.fn(async (_id: string, at: string) => ({ ...LESSON, room_opened_at: at })),
     joinWindow: vi.fn().mockResolvedValue(DEFAULT_JOIN_WINDOW),
+    onMeet: vi.fn().mockResolvedValue(false),
   };
 }
 

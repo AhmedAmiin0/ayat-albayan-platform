@@ -79,14 +79,12 @@ describe('SendLinkButton «أرسل رابط الحلقة»', () => {
     expect(screen.getByRole('button', { name: name('سهيلة') })).toBeTruthy();
   });
 
-  it('words a 409 template_not_approved', async () => {
-    mockApi.onWrite(() => Promise.reject(new ApiError(409, { code: 'template_not_approved' })));
+  it.each(['template_not_approved', 'lesson_on_meet'] as const)('words a 409 %s', async (code) => {
+    mockApi.onWrite(() => Promise.reject(new ApiError(409, { code })));
     open(lesson({ status: 'confirmed', students: [SUHAILA] }));
     const button = await screen.findByRole('button', { name: t.classroom.sendLink });
     await waitFor(() => expect(button).toHaveProperty('disabled', false));
     fireEvent.click(button);
-    expect((await screen.findByRole('alert')).textContent).toContain(
-      t.classroom.error.template_not_approved,
-    );
+    expect((await screen.findByRole('alert')).textContent).toContain(t.classroom.error[code]);
   });
 });
