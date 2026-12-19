@@ -1,8 +1,8 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, t } from '@ab/web-kit';
-import { fakeClient } from '@ab/web-kit/testing';
+import { fakeClient, type FakeClient } from '@ab/web-kit/testing';
 import { StaffClassroomPage } from './StaffClassroomPage';
 import { bySend, mockCall } from '@ab/testing/mock-call';
 
@@ -16,18 +16,24 @@ vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
 
 const JOIN = { url: 'wss://lk', token: 'staff', room: 'lesson-9', role: 'teacher' };
 
-function open() {
-  const client = fakeClient();
+const WHATSAPP =
+  'Mozilla/5.0 (Linux; Android 14; wv) Chrome/131.0.0.0 Mobile Safari/537.36 WhatsApp/2.24';
+
+function open(client = fakeClient(), make: () => FakeClient = () => client) {
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <StaffClassroomPage lessonId="l-9" make={() => client} />
+      <StaffClassroomPage lessonId="l-9" make={make} />
     </QueryClientProvider>,
   );
   return client;
 }
 
 describe('StaffClassroomPage', () => {
-  afterEach(() => apiSend.mockReset());
+  afterEach(() => {
+    apiSend.mockReset();
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
 
   it('asks the API for a token, then connects the room with it', async () => {
     apiSend.mockResolvedValue(JOIN);
@@ -46,6 +52,43 @@ describe('StaffClassroomPage', () => {
     fireEvent.click(screen.getByRole('button', { name: t.classroom.retry }));
     await waitFor(() => expect(client.connect).toHaveBeenCalled());
     expect(apiSend).toHaveBeenCalledTimes(2);
+  });
+
+  it('in WhatsApp\'s browser, offers Chrome inside the room, which still connects', async () => {
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(WHATSAPP);
+    apiSend.mockResolvedValue(JOIN);
+    const client = open();
+    const card = await screen.findByRole('complementary', { name: t.classroom.inApp.label });
+    expect(screen.getByRole('main').contains(card)).toBe(true);
+    await waitFor(() => expect(client.connect).toHaveBeenCalledWith('wss://lk', 'staff'));
+  });
+
+  it('«افتح في Chrome» leaves the room before Chrome opens the same page', async () => {
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(WHATSAPP);
+    const assign = vi.fn();
+    vi.stubGlobal('location', { href: 'https://app.test/classroom/l-9', assign });
+    apiSend.mockResolvedValue(JOIN);
+    const client = open();
+    fireEvent.click(await screen.findByRole('button', { name: t.classroom.inApp.openChrome }));
+    expect(assign).toHaveBeenCalledOnce();
+    const [left] = client.disconnect.mock.invocationCallOrder;
+    const [opened] = assign.mock.invocationCallOrder;
+    expect(left).toBeLessThan(opened ?? 0);
+  });
+
+  it('a notice closed once stays closed after a rejoin', async () => {
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(WHATSAPP);
+    apiSend.mockResolvedValue(JOIN);
+    const first = fakeClient();
+    const make = vi.fn<() => FakeClient>().mockReturnValueOnce(first).mockReturnValue(fakeClient());
+    open(first, make);
+    const card = await screen.findByRole('complementary', { name: t.classroom.inApp.label });
+    fireEvent.click(within(card).getByRole('button', { name: t.common.close }));
+    fireEvent.click(screen.getByRole('button', { name: t.classroom.leave }));
+    fireEvent.click(await screen.findByRole('button', { name: t.classroom.rejoin }));
+    await waitFor(() => expect(make).toHaveBeenCalledTimes(2));
+    expect(await screen.findByRole('button', { name: t.classroom.leave })).toBeTruthy();
+    expect(screen.queryByRole('complementary', { name: t.classroom.inApp.label })).toBeNull();
   });
 
   it.each([

@@ -88402,6 +88402,80 @@
    ]
   }
  },
+ "POST /public/classroom/events": {
+  "body": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "event": {
+     "type": "string",
+     "enum": [
+      "audio_blocked",
+      "audio_unblocked",
+      "connect_failed",
+      "connect_timeout",
+      "auto_retry"
+     ]
+    },
+    "room": {
+     "type": "string",
+     "maxLength": 80,
+     "pattern": "^[A-Za-z0-9_:.-]+$"
+    },
+    "identity": {
+     "anyOf": [
+      {
+       "type": "string",
+       "maxLength": 80,
+       "pattern": "^[A-Za-z0-9_:.-]+$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "role": {
+     "type": "string",
+     "enum": [
+      "teacher",
+      "admin",
+      "assistant",
+      "sales",
+      "guest",
+      "guardian"
+     ]
+    },
+    "ua": {
+     "type": "string",
+     "enum": [
+      "whatsapp",
+      "facebook",
+      "instagram",
+      "webview",
+      "edge",
+      "firefox",
+      "chrome",
+      "safari",
+      "other"
+     ]
+    },
+    "reason": {
+     "type": "string",
+     "maxLength": 40,
+     "pattern": "^[A-Za-z0-9_:.-]+$"
+    }
+   },
+   "required": [
+    "event",
+    "room",
+    "identity",
+    "role",
+    "ua"
+   ],
+   "additionalProperties": false
+  },
+  "response": "empty"
+ },
  "POST /public/feedback/:token": {
   "params": {
    "$schema": "https://json-schema.org/draft/2020-12/schema",

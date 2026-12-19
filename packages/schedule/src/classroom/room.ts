@@ -60,6 +60,7 @@ export const CLASSROOM_ERRORS = [
   'cannot_mute',
   'lesson_ended',
   'lesson_not_live',
+  'lesson_on_meet',
 ] as const;
 export type ClassroomError = (typeof CLASSROOM_ERRORS)[number];
 

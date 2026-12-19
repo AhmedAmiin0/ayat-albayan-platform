@@ -1,3 +1,4 @@
+import { apiErrorCode } from '@ab/client-core';
 import type { JoinLinkResult, LessonView } from '@ab/schedule';
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -8,6 +9,9 @@ import { InlineConfirm } from '@/core/ui/feedback/InlineConfirm';
 import { linkError, sendJoinLink } from '@/classroom/links/link-api';
 
 type Student = LessonView['students'][number];
+
+/** The API refused it for a lesson held on Meet: pressing again would only refuse again. */
+const onMeet = (error: unknown): boolean => apiErrorCode(error) === 'lesson_on_meet';
 
 /** What a resolved send says: queued (the sending gate is closed) is not «sent»; a replay says so. */
 const sentNote = (r: JoinLinkResult): string =>
@@ -30,6 +34,7 @@ export function SendLinkAction({
     : t.classroom.sendLink;
   const failed = send.data?.message_status === 'failed';
   const done = send.data && !failed ? sentNote(send.data) : null;
+  const off = (send.isSuccess && !failed) || onMeet(send.error);
   return (
     <View style={{ gap: 6 }}>
       {asking ? (
@@ -43,7 +48,7 @@ export function SendLinkAction({
           onCancel={() => !send.isPending && setAsking(false)}
         />
       ) : (
-        <Button variant="secondary" label={label} disabled={send.isSuccess && !failed} onPress={() => setAsking(true)} />
+        <Button variant="secondary" label={label} disabled={off} onPress={() => setAsking(true)} />
       )}
       {done ? <Note>{done}</Note> : null}
       {failed ? <ErrorLine message={t.mobileClassroom.sendFailed} /> : null}

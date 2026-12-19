@@ -5727,6 +5727,15 @@
     "shareOn": "Share screen",
     "shareOff": "Stop sharing",
     "enableAudio": "Enable sound",
+    "audioBlocked": "The lesson sound is paused on this device, tap anywhere to hear it",
+    "inApp": {
+      "label": "Open the room in a browser",
+      "body": "The room works best in the phone's browser, such as Chrome or Safari; sound may stop inside WhatsApp's browser and similar apps.",
+      "openChrome": "Open in Chrome",
+      "copyLink": "Copy the room link",
+      "copied": "Link copied, paste it in the phone's browser",
+      "copyFailed": "Could not copy automatically; press and hold the link to copy it, then paste it in your browser"
+    },
     "you": "You",
     "speaking": "Speaking",
     "participants": "{n} in the room",
@@ -5800,7 +5809,9 @@
       "cannot_grant_share": "You cannot allow this participant to share the screen",
       "insecure_url": "The classroom server address starts with ws:// while this page uses https, so the browser blocks it. An administrator must set LIVEKIT_URL to a wss:// address",
       "server_unreachable": "The classroom server could not be reached. Check your connection; if it keeps happening, ask the administrators to check the server settings",
-      "cannot_mute": "You cannot mute this participant"
+      "cannot_mute": "You cannot mute this participant",
+      "audio_failed": "Could not play the lesson sound on this device, tap anywhere to try again",
+      "lesson_on_meet": "This lesson is held on Google Meet: send the family the Meet link saved on the lesson instead of a platform room link"
     },
     "admin": {
       "nav": "Online classrooms",

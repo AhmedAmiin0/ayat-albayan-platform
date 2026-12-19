@@ -104,7 +104,7 @@ export function snapshotOf(
   room: RoomLike,
   status: RoomStatus,
   speakingIds: ReadonlySet<string>,
-): RoomSnapshot {
+): Omit<RoomSnapshot, 'signalled'> {
   const everyone = [room.localParticipant, ...room.remoteParticipants.values()];
   const me = room.localParticipant;
   const boardShareOn = me.isScreenShareEnabled && isBoardPub(pubOf(me, 'screen_share'));

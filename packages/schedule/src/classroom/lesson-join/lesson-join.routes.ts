@@ -26,7 +26,7 @@ export const lessonJoinRoutes = {
     permissions: ['classroom.join'],
     tags,
   }),
-  /** 409 template_not_approved, 404 student_not_in_lesson. */
+  /** 409 template_not_approved or lesson_on_meet (held on Meet), 404 student_not_in_lesson. */
   sendLink: defineRoute({
     method: 'POST',
     path: '/lessons/:id/join-link',

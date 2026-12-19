@@ -77,6 +77,15 @@ describe('«أرسل رابط الحلقة»', () => {
     expect(outbox.send).not.toHaveBeenCalled();
   });
 
+  it('409 lesson_on_meet for a lesson held on Meet: no link row, nothing queued', async () => {
+    q.onMeet.mockResolvedValue(true);
+    const err = await fail(send());
+    expect([err.getStatus(), err.getResponse()]).toMatchObject([409, { code: 'lesson_on_meet' }]);
+    expect(q.onMeet).toHaveBeenCalledWith(LESSON_ID);
+    expect(q.insertLink).not.toHaveBeenCalled();
+    expect(outbox.send).not.toHaveBeenCalled();
+  });
+
   it('404 for an unknown lesson, and for a student who is not on it', async () => {
     q.lesson.mockResolvedValue(null);
     expect((await fail(send())).getResponse()).toMatchObject({ code: 'lesson_not_found' });

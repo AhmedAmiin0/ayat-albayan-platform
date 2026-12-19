@@ -66,6 +66,8 @@ export function StaffClassroomPage({ lessonId, make, join: joiner = joinRoom, pr
   const { cycle } = useClock();
   const problemOf = problem ?? ((e: unknown) => lessonProblem(e, cycle));
   const [attempt, setAttempt] = useState(0);
+  // Here, not in the room: a rejoin remounts the room and must not bring a closed notice back.
+  const [noticeClosed, setNoticeClosed] = useState(false);
   const queryClient = useQueryClient();
   const join = useJoin(lessonId, attempt, joiner);
   const shared = { lessonId, role: join.data?.role, lesson: joiner === joinRoom };
@@ -95,6 +97,7 @@ export function StaffClassroomPage({ lessonId, make, join: joiner = joinRoom, pr
       mushaf={mushaf}
       books={books}
       video={video}
+      inApp={{ closed: noticeClosed, onClose: () => setNoticeClosed(true) }}
     />
   );
 }

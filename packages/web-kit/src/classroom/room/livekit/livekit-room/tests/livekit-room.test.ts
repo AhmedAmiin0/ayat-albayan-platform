@@ -98,6 +98,13 @@ describe('createLivekitRoom', () => {
     expect(c.snapshot().status).toBe('ended');
   });
 
+  it('says when the server answered the join, before the media connect', () => {
+    const c = createLivekitRoom();
+    expect(c.snapshot().signalled).toBe(false);
+    fake.handlers.get('SignalConnected')?.();
+    expect(c.snapshot()).toMatchObject({ signalled: true, status: 'connecting' });
+  });
+
   it('goes reconnecting and back', () => {
     const c = createLivekitRoom();
     const seen: string[] = [];

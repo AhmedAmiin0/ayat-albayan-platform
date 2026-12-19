@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { installWebErrorReporting, reportWebError } from './web-errors';
+import { installWebErrorReporting, reportWebError } from '@ab/web-kit/boot/web-errors';
 
 const DSN = 'https://k@errors.example.com/8';
 
