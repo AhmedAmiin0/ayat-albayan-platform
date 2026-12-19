@@ -14,5 +14,5 @@ const byAnswerOrder = (a: MushafSender, b: MushafSender): number =>
  */
 export function answererOf(room: readonly MushafSender[], asker: string): string | null {
   const leaders = room.filter((who) => isLeader(who.role) && who.identity !== asker);
-  return leaders.toSorted(byAnswerOrder)[0]?.identity ?? null;
+  return leaders.slice().sort(byAnswerOrder)[0]?.identity ?? null;
 }

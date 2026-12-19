@@ -60,7 +60,7 @@ interface Item {
 const sizeOf = (value: unknown): number => JSON.stringify(value).length + 1;
 
 function items(state: MushafState): Item[] {
-  const words = Object.keys(state.marks).toSorted(compareWordKeys);
+  const words = Object.keys(state.marks).slice().sort(compareWordKeys);
   const marks = words.flatMap((w) => {
     const k = state.marks[w];
     return k ? [{ bytes: sizeOf([w, k]), put: (c: Chunk) => void c.m.push([w, k]) }] : [];

@@ -29,14 +29,14 @@ const isTwinOf =
 /** Without a known last day a package still holds its own first day. */
 const dayAfter = (p: StartPackage): string => addCalendarDays(p.ends_on ?? p.starts_on, 1);
 
-const latest = (days: readonly string[]): string | null => days.toSorted().at(-1) ?? null;
+const latest = (days: readonly string[]): string | null => days.slice().sort().at(-1) ?? null;
 
 const laterOf = (a: string, b: string | null): string => (b !== null && b > a ? b : a);
 
 /** The current package that sets the floor: the one ending last. */
 function blockingPackage(packages: readonly StartPackage[]): StartPackage | undefined {
   const byLastDay = (a: StartPackage, b: StartPackage) => dayAfter(b).localeCompare(dayAfter(a));
-  return packages.filter(isCurrentPackage).toSorted(byLastDay)[0];
+  return packages.filter(isCurrentPackage).slice().sort(byLastDay)[0];
 }
 
 /** The first day a new package may start on: the day after every current package, or null. */

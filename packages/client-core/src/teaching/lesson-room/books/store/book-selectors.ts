@@ -15,7 +15,7 @@ const byPlace = (a: LessonRing, b: LessonRing): number =>
 export const lessonRings = (state: Pick<BookState, 'marks' | 'notes'>): LessonRing[] =>
   Object.entries(state.marks)
     .map(([id, m]) => ({ id, ...m, note: state.notes[id] ?? null }))
-    .toSorted(byPlace);
+    .slice().sort(byPlace);
 
 /** Who points on the page on screen: this viewer's own pointer is `mine`. */
 export const pagePointers = (

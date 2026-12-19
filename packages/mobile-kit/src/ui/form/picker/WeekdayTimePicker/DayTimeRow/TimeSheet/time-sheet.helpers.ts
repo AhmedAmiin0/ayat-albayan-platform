@@ -46,7 +46,7 @@ export function firstPart(row: DayRow, ctx: RowContext, times: readonly WeekTime
 export const partTimes = (times: readonly WeekTime[], part: PartOfDay): WeekTime[] =>
   times
     .filter((one) => one.part === part)
-    .toSorted((a, b) => dayOrder(a.time) - dayOrder(b.time));
+    .slice().sort((a, b) => dayOrder(a.time) - dayOrder(b.time));
 
 function said(time: WeekTime): { mark: string; word: string } | null {
   if (time.status === 'picked') return { mark: PICKED, word: t.courseDays.status.picked };

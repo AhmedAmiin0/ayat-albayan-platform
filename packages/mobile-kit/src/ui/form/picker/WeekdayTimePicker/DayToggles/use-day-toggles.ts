@@ -21,7 +21,7 @@ export function useDayToggles({ value, onChange, most, locked }: DayTogglesProps
       AccessibilityInfo.announceForAccessibility(line);
       return;
     }
-    onChange(result.days.map((day) => day.weekday).toSorted((a, b) => a - b));
+    onChange(result.days.map((day) => day.weekday).slice().sort((a, b) => a - b));
   };
   const days: DayToggle[] = WEEK_ORDER.map((weekday) => ({
     item: { value: String(weekday), label: weekdayName(weekday), disabled: weekday === locked },
