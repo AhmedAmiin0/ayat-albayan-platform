@@ -5,6 +5,7 @@ import {
   type RoomJoinResult,
 } from '@ab/schedule';
 import { publicCall } from '@ab/web-kit/lib/http/api';
+import { roomEventsOn } from './room-events-switch';
 import { tokenIdentity } from './token-identity';
 import { uaFamily } from './ua-family';
 
@@ -12,13 +13,16 @@ type RoomEventSink = (report: RoomEventReport) => Promise<unknown>;
 
 const toApi: RoomEventSink = (body) => publicCall({ route: roomEventRoutes.report, body });
 
-// No sink until startApp installs one, so tests and stories send nothing.
-let sink: RoomEventSink = () => Promise.resolve();
+const silent: RoomEventSink = () => Promise.resolve();
 
-/** startApp: room trace lines go to the API (tests pass their own sink). */
-export function installRoomEvents(send: RoomEventSink = toApi): void {
-  sink = send;
+let installed: RoomEventSink | null = null;
+
+/** Tests capture trace lines here; without one, only an app that startApp enabled sends. */
+export function installRoomEvents(send: RoomEventSink): void {
+  installed = send;
 }
+
+const sink: RoomEventSink = (report) => (installed ?? (roomEventsOn() ? toApi : silent))(report);
 
 /** A browser error name or a LiveKit reason as a short code: free text never leaves the page. */
 const reasonCode = (reason: string): string => reason.replace(/[^A-Za-z0-9_]/g, '').slice(0, 40);
