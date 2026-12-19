@@ -36,6 +36,7 @@ export function FamilyRoom({ link }: FamilyRoomProps) {
       books={room.books}
       video={room.video}
       board={room.board}
+      share={room.share}
     />
   );
 }

@@ -67,6 +67,7 @@ export function RoomRoute() {
       books={mushaf.books}
       video={mushaf.video}
       board={board}
+      share={mushaf.share}
       onJoinedAs={mushaf.onJoinedAs}
       ring={<RoomRing target={target} studentId={params.student ?? null} />}
       onBrowser={() => void Linking.openURL(roomWebUrl(target))}

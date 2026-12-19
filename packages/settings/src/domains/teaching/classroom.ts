@@ -86,6 +86,17 @@ export const CLASSROOM_SETTINGS = {
     labelKey: 'settings.classroomVideoEnabled', hintKey: 'settings.hints.classroomVideoEnabled',
   },
   /**
+   * ON: the staff and family Android apps offer the screen share in the lesson room (docs/78
+   * Part 3); OFF hides it on phones. Off until a staged lesson on two Android phones passes.
+   * Listed with the app builds: it needs the store build that carries the screen share.
+   */
+  classroom_phone_share_enabled: {
+    module: 'classroom', group: 'system', confirm: 'simple', reachesFamilies: true,
+    type: 'bool', default: false, public: true,
+    labelKey: 'settings.classroomPhoneShareEnabled',
+    hintKey: 'settings.hints.classroomPhoneShareEnabled',
+  },
+  /**
    * ON: the phone apps draw the shared whiteboard themselves and may write on it (docs/78
    * Part 4); OFF: phones show the board as the web's board video. Never saved.
    */

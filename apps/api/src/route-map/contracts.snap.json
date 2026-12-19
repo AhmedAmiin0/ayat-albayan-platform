@@ -34348,6 +34348,9 @@
     "classroom_video_enabled": {
      "type": "boolean"
     },
+    "classroom_phone_share_enabled": {
+     "type": "boolean"
+    },
     "classroom_phone_board_enabled": {
      "type": "boolean"
     },
@@ -34630,6 +34633,7 @@
     "books_max_mb",
     "books_max_pages",
     "classroom_video_enabled",
+    "classroom_phone_share_enabled",
     "classroom_phone_board_enabled",
     "recording_consent_notice",
     "recording_retention_days",
@@ -58544,6 +58548,9 @@
     "classroom_video_enabled": {
      "type": "boolean"
     },
+    "classroom_phone_share_enabled": {
+     "type": "boolean"
+    },
     "classroom_phone_board_enabled": {
      "type": "boolean"
     },
@@ -58829,6 +58836,7 @@
        "books_max_mb",
        "books_max_pages",
        "classroom_video_enabled",
+       "classroom_phone_share_enabled",
        "classroom_phone_board_enabled",
        "recording_consent_notice",
        "recording_retention_days",
@@ -58941,6 +58949,7 @@
        "books_max_mb",
        "books_max_pages",
        "classroom_video_enabled",
+       "classroom_phone_share_enabled",
        "classroom_phone_board_enabled",
        "recording_consent_notice",
        "recording_retention_days",
@@ -59044,6 +59053,7 @@
     "books_max_mb",
     "books_max_pages",
     "classroom_video_enabled",
+    "classroom_phone_share_enabled",
     "classroom_phone_board_enabled",
     "recording_consent_notice",
     "recording_retention_days",
@@ -117786,6 +117796,9 @@
     "classroom_video_enabled": {
      "type": "boolean"
     },
+    "classroom_phone_share_enabled": {
+     "type": "boolean"
+    },
     "classroom_phone_board_enabled": {
      "type": "boolean"
     },
@@ -118068,6 +118081,7 @@
     "books_max_mb",
     "books_max_pages",
     "classroom_video_enabled",
+    "classroom_phone_share_enabled",
     "classroom_phone_board_enabled",
     "recording_consent_notice",
     "recording_retention_days",
@@ -118356,6 +118370,9 @@
     "classroom_video_enabled": {
      "type": "boolean"
     },
+    "classroom_phone_share_enabled": {
+     "type": "boolean"
+    },
     "classroom_phone_board_enabled": {
      "type": "boolean"
     },
@@ -118638,6 +118655,7 @@
     "books_max_mb",
     "books_max_pages",
     "classroom_video_enabled",
+    "classroom_phone_share_enabled",
     "classroom_phone_board_enabled",
     "recording_consent_notice",
     "recording_retention_days",
@@ -118927,6 +118945,9 @@
     "classroom_video_enabled": {
      "type": "boolean"
     },
+    "classroom_phone_share_enabled": {
+     "type": "boolean"
+    },
     "classroom_phone_board_enabled": {
      "type": "boolean"
     },
@@ -119209,6 +119230,7 @@
     "books_max_mb",
     "books_max_pages",
     "classroom_video_enabled",
+    "classroom_phone_share_enabled",
     "classroom_phone_board_enabled",
     "recording_consent_notice",
     "recording_retention_days",

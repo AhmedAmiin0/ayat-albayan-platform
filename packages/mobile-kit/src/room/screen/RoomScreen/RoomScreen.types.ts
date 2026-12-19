@@ -1,9 +1,9 @@
 import type { RoomTarget } from '@ab/schedule';
 import type { ReactNode } from 'react';
 import type { RoomCredentials, RoomPlatform } from '../../model/room-types';
-import type { RoomScreenInput } from '../use-room-flow';
+import type { RoomScreenInput } from '../room-flow.types';
 
-export type { RoomChat } from '../use-room-flow';
+export type { RoomChat } from '../room-flow.types';
 
 export interface RoomScreenProps extends RoomScreenInput {
   platform: RoomPlatform;
