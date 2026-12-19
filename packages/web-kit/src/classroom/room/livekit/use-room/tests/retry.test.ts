@@ -7,7 +7,7 @@ import { installRoomEvents } from '@ab/web-kit/classroom/room/livekit/room-event
 import { useRoom } from '@ab/web-kit/classroom/room/livekit/use-room';
 import { CONNECT_TIMEOUT_MS } from '@ab/web-kit/classroom/room/livekit/use-room/join-watchdog';
 
-// livekit-client never retries a first join, and one stalled with no signalling at all (12-19).
+// livekit-client never retries a first join, and a first join can stall with no signalling.
 const JOIN: RoomJoinResult = { url: 'wss://lk.test', token: 'tok', room: 'lesson-1', role: 'teacher' };
 
 const rejecting = (): FakeClient => {

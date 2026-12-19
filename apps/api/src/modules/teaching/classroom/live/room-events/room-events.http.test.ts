@@ -6,7 +6,7 @@ import { PERMISSION_RESOLVER, systemResolver, TOKEN_VERIFIER } from '@/common/au
 import { featureRoot } from '@/common/infra/test-root';
 import { RoomEventsModule } from '@/modules/teaching/classroom/live/room-events';
 
-// A family's join in WhatsApp's browser failed silently (12-19): the room now says why, ids only.
+// The room pages report why a join or its sound failed: ids and codes only, never free text.
 const ROUTE = '/public/classroom/events';
 const EVENT = {
   event: 'connect_failed',

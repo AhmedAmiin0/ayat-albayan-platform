@@ -4,7 +4,7 @@ import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { InAppNotice } from '@ab/web-kit/classroom/flow/InAppNotice';
 import { chromeIntentUrl } from '@ab/web-kit/classroom/flow/InAppNotice/chrome-intent';
 
-// Teachers opened the lesson reminder inside WhatsApp and heard nothing in the room.
+// A link opened from WhatsApp lands in its WebView, which holds the room's sound back.
 const ANDROID_WA =
   'Mozilla/5.0 (Linux; Android 14; SM-A546E; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0.0.0 Mobile Safari/537.36 WhatsApp/2.24.25.78';
 const IOS_IG =

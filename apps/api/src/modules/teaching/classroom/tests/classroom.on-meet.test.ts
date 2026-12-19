@@ -4,7 +4,7 @@ import { readerOf } from '@/common/settings/settings.fakes';
 import { ClassroomRepo } from '@/modules/teaching/classroom/classroom.repo';
 import { ClassroomSettings } from '@/modules/teaching/classroom/classroom.settings';
 
-// «أرسل رابط الحلقة» must not send a platform link for a lesson the family joins on Meet.
+// The send-link must not send a platform link for a lesson the family joins on Meet.
 const MEET = 'https://meet.google.com/abc-defg-hij';
 
 function onMeet(row: object | null, auto = false) {
