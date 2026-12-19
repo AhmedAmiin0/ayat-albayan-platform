@@ -67,6 +67,14 @@ describe('todayAlerts', () => {
     expect(kinds({ bell })).toEqual(['bell:n1']);
   });
 
+  it('an app update bell row is for the phone, never a teaching alert', () => {
+    const bell = [
+      bellRow({ id: 'n1', kind: 'app_update_required' }),
+      bellRow({ id: 'n2', kind: 'family_app_update' }),
+    ];
+    expect(kinds({ bell })).toEqual([]);
+  });
+
   it('kinds switched off stay out', () => {
     const lessons = [lesson({ id: 'a', teacher_confirmed_at: null, starts_at: '2026-11-14T09:10:00Z' })];
     const bell = [bellRow({ id: 'n1' })];

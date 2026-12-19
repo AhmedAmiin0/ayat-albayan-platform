@@ -44,4 +44,13 @@ export const PUSH_ENTRIES = [
   { ...STAFF, key: 'payment_received', audience: 'staff', pushKind: 'payment_received' },
   // docs/77-crm-inbox-plan: an @mention in an internal note, the bell only (never a push).
   { ...STAFF, channels: ['bell'], key: 'inbox_mention', audience: 'staff', pushKind: 'inbox_mention' },
+  // app_min_build_staff raised: every staff phone, so it updates before the app is opened. The
+  // bell row is the push's dedup record.
+  {
+    ...STAFF,
+    key: 'app_update_required',
+    audience: 'staff',
+    alsoTo: ['teacher'],
+    pushKind: 'app_update_required',
+  },
 ] as const satisfies readonly NotificationEntry[];

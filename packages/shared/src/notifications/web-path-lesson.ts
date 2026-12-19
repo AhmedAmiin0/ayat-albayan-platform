@@ -1,4 +1,4 @@
-import { HOME_BY_ROLE, type AnyPushKind, type UserRole } from '@ab/catalog';
+import { HOME_BY_ROLE, type AnyPushKind, type FamilyPushKind, type UserRole } from '@ab/catalog';
 import { z } from 'zod';
 
 type Data = Readonly<Record<string, unknown>> | null | undefined;
@@ -30,3 +30,20 @@ export function familyNotificationPath(
   const id = kind && RING_KINDS.has(kind) ? lessonIdOf(data) : null;
   return id ? RING_PATHS.family(id) : HOME_BY_ROLE[role];
 }
+
+const home = (role: UserRole): string => HOME_BY_ROLE[role];
+
+/**
+ * Kinds whose bell row opens the reader's home: the family app's own (docs/50 §5.6) reach only
+ * portal logins, so a staff area never gets them; an app update notice has no page of its own.
+ */
+export const HOME_ROUTES: Readonly<
+  Record<FamilyPushKind | 'app_update_required', (role: UserRole) => string>
+> = {
+  lesson_starting: home,
+  lesson_live: home,
+  report_sent: home,
+  lesson_request_declined: home,
+  family_app_update: home,
+  app_update_required: home,
+};

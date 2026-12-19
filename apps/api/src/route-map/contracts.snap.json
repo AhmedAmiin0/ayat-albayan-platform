@@ -4633,6 +4633,7 @@
          "report_sent",
          "lesson_live",
          "lesson_request_declined",
+         "family_app_update",
          "lesson_attend_ask",
          "lesson_attend_ring",
          "lesson_call",
@@ -4649,7 +4650,8 @@
          "channel_message",
          "commission_earned",
          "payment_received",
-         "inbox_mention"
+         "inbox_mention",
+         "app_update_required"
         ]
        },
        "audience": {
@@ -4853,6 +4855,7 @@
            "report_sent",
            "lesson_live",
            "lesson_request_declined",
+           "family_app_update",
            "lesson_attend_ask",
            "lesson_attend_ring",
            "lesson_call",
@@ -4869,7 +4872,8 @@
            "channel_message",
            "commission_earned",
            "payment_received",
-           "inbox_mention"
+           "inbox_mention",
+           "app_update_required"
           ]
          },
          "enabled": {
@@ -16851,10 +16855,12 @@
          "lesson_call",
          "lesson_call_missed",
          "inbox_mention",
+         "app_update_required",
          "lesson_starting",
          "report_sent",
          "lesson_live",
-         "lesson_request_declined"
+         "lesson_request_declined",
+         "family_app_update"
         ]
        },
        "title": {
@@ -50542,6 +50548,7 @@
       "report_sent",
       "lesson_live",
       "lesson_request_declined",
+      "family_app_update",
       "lesson_attend_ask",
       "lesson_attend_ring",
       "lesson_call",
@@ -50558,7 +50565,8 @@
       "channel_message",
       "commission_earned",
       "payment_received",
-      "inbox_mention"
+      "inbox_mention",
+      "app_update_required"
      ]
     },
     "audience": {
@@ -50762,6 +50770,7 @@
         "report_sent",
         "lesson_live",
         "lesson_request_declined",
+        "family_app_update",
         "lesson_attend_ask",
         "lesson_attend_ring",
         "lesson_call",
@@ -50778,7 +50787,8 @@
         "channel_message",
         "commission_earned",
         "payment_received",
-        "inbox_mention"
+        "inbox_mention",
+        "app_update_required"
        ]
       },
       "enabled": {
@@ -51169,6 +51179,7 @@
       "report_sent",
       "lesson_live",
       "lesson_request_declined",
+      "family_app_update",
       "lesson_attend_ask",
       "lesson_attend_ring",
       "lesson_call",
@@ -51185,7 +51196,8 @@
       "channel_message",
       "commission_earned",
       "payment_received",
-      "inbox_mention"
+      "inbox_mention",
+      "app_update_required"
      ]
     },
     "audience": {
@@ -51389,6 +51401,7 @@
         "report_sent",
         "lesson_live",
         "lesson_request_declined",
+        "family_app_update",
         "lesson_attend_ask",
         "lesson_attend_ring",
         "lesson_call",
@@ -51405,7 +51418,8 @@
         "channel_message",
         "commission_earned",
         "payment_received",
-        "inbox_mention"
+        "inbox_mention",
+        "app_update_required"
        ]
       },
       "enabled": {

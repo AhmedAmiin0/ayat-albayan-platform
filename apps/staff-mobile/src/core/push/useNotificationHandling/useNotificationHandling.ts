@@ -1,32 +1,16 @@
 import { useQueryClient } from '@tanstack/react-query';
 import * as Notifications from 'expo-notifications';
-import { useNavigationContainerRef } from 'expo-router';
 import { useEffect, useRef } from 'react';
 import { AppState } from 'react-native';
-import { usePermissions } from '@ab/mobile-kit';
+import { refreshOnUpdatePush, usePermissions } from '@ab/mobile-kit';
 import { resumeInbox } from '@/inbox';
 import { refreshInbox, refreshLists } from '@/inbox/thread/hooks/inbox-sync';
-import { answerAttend } from '@/core/push/attend-answer';
-import { pushKind, routeIn, type PushTree } from '@/core/push/notification-route';
+import { pushKind, type PushTree } from '@/core/push/notification-route';
 import { pushThreadKey } from '@/core/push/push-data';
 import { refreshForPush } from '@/core/push/push-refresh';
-import { tapRouter } from '@/core/push/tap-route';
 import { leadKeys, notificationKeys } from '@/core/lib/keys';
 import { foregroundBehavior } from './foreground-behavior';
-
-/**
- * The last tapped push, forgotten as it is read, so a later mount of either tree (sign-in
- * again) never replays it. null when there is none or the native module can't say (Expo Go, jest).
- */
-function takeLastResponse(): Notifications.NotificationResponse | null {
-  try {
-    const last = Notifications.getLastNotificationResponse();
-    if (last) Notifications.clearLastNotificationResponse();
-    return last;
-  } catch {
-    return null;
-  }
-}
+import { useTapHandling } from './use-tap-handling';
 
 /**
  * What pushes do in the app (R-MOB-01, R-NOT-01): show in the foreground, refresh the bell and the
@@ -55,6 +39,7 @@ export function useNotificationHandling(tree: PushTree = 'admin'): void {
       const message = kind === 'new_lead' || kind === 'new_message';
       if (message) void client.invalidateQueries({ queryKey: leadKeys.all });
       refreshForPush(client, tree, kind); // docs/48: refreshes the thread, chats list and badge.
+      refreshOnUpdatePush(client, data);
       if (phone) void refreshInbox(client, phone);
       else if (message) refreshLists(client);
     });
@@ -70,24 +55,5 @@ export function useNotificationHandling(tree: PushTree = 'admin'): void {
     };
   }, [client, tree]);
 
-  // The root navigator, read at tap time: the tabs that mount this hook sit under an open chat.
-  const nav = useNavigationContainerRef();
-  useEffect(() => {
-    const taps = tapRouter(nav);
-    const open = (response: Notifications.NotificationResponse | null) => {
-      answerAttend({ tree, response, client });
-      // Read defensively: the native module hands over plain JSON.
-      const href = routeIn(tree, response?.notification?.request?.content?.data, canRef.current);
-      if (href) taps.open(href);
-    };
-    open(takeLastResponse()); // the tap that started the app, if any
-    const sub = Notifications.addNotificationResponseReceivedListener((response) => {
-      takeLastResponse();
-      open(response);
-    });
-    return () => {
-      sub.remove();
-      taps.stop();
-    };
-  }, [tree, nav, client]);
+  useTapHandling(tree, canRef);
 }

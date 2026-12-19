@@ -51,6 +51,7 @@ export const PUSH_KINDS = [
   'lesson_call',
   'lesson_call_missed',
   'inbox_mention',
+  'app_update_required',
 ] as const;
 /** Family app kinds (docs/50 §5 item 6), apart since staff apps map PUSH_KINDS exhaustively. */
 export const FAMILY_PUSH_KINDS = [
@@ -58,6 +59,7 @@ export const FAMILY_PUSH_KINDS = [
   'report_sent',
   'lesson_live',
   'lesson_request_declined',
+  'family_app_update',
 ] as const;
 /** Every push_kind the API stores or sends: staff kinds, then family kinds. */
 export const ALL_PUSH_KINDS = [
@@ -85,6 +87,11 @@ export type FamilyPushKind = (typeof FAMILY_PUSH_KINDS)[number];
 /** Any push_notifications.kind (the DB enum push_kind). */
 export const anyPushKindSchema = z.enum(ALL_PUSH_KINDS);
 export type AnyPushKind = z.infer<typeof anyPushKindSchema>;
+/** An app's lowest build was raised: a push to its phones, never listed in a bell. */
+export const appUpdatePushKindSchema = anyPushKindSchema.extract([
+  'app_update_required',
+  'family_app_update',
+]);
 /** A messaging line (sends and reply windows); never `calls` (docs/28 §10). */
 export const waLineSchema = z.enum(WA_LINES);
 export type WaLine = z.infer<typeof waLineSchema>;

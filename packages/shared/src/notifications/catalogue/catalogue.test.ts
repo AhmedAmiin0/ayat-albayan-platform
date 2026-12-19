@@ -81,6 +81,16 @@ describe('NOTIFICATION_CATALOGUE matches today', () => {
     });
   });
 
+  it('a staff app update reaches staff and teachers alike, bell + push, on by default', () => {
+    expect(notificationEntry('app_update_required')).toMatchObject({
+      audience: 'staff',
+      alsoTo: ['teacher'],
+      channels: ['bell', 'push'],
+      pushKind: 'app_update_required',
+      defaults: { enabled: true },
+    });
+  });
+
   it('hand sends are WhatsApp only and never automatic; staff rows never use WhatsApp', () => {
     for (const e of NOTIFICATION_CATALOGUE) {
       if (e.manual) expect([e.automatic, [...e.channels]], e.key).toEqual([false, ['whatsapp']]);

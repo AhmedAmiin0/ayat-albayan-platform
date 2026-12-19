@@ -31,6 +31,12 @@ const MONEY_PUSH_KINDS = [
 /** The student's chat with the teacher: every family reader, a child too. */
 const CHAT_PUSH_KINDS = ['channel_message'] as const satisfies readonly AnyPushKind[];
 
+/** The family app's update notice: whoever holds the app, a child too. */
+const APP_PUSH_KINDS = ['family_app_update'] as const satisfies readonly AnyPushKind[];
+
+/** Everything a child hears; a family hears its money news as well. */
+const CHILD_PUSH_KINDS = [...LESSON_PUSH_KINDS, ...CHAT_PUSH_KINDS, ...APP_PUSH_KINDS];
+
 const among =
   (kinds: readonly AnyPushKind[]) =>
   (kind: AnyPushKind): boolean =>
@@ -38,8 +44,8 @@ const among =
 
 const READS: Readonly<Record<PushReader, (kind: AnyPushKind) => boolean>> = {
   staff: () => true,
-  family: among([...LESSON_PUSH_KINDS, ...MONEY_PUSH_KINDS, ...CHAT_PUSH_KINDS]),
-  child: among([...LESSON_PUSH_KINDS, ...CHAT_PUSH_KINDS]),
+  family: among([...CHILD_PUSH_KINDS, ...MONEY_PUSH_KINDS]),
+  child: among(CHILD_PUSH_KINDS),
 };
 
 /** A student login reads as family only when it is its own contact (students.contact_is_self). */
