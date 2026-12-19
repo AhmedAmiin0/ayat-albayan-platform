@@ -16,7 +16,7 @@ export function byLocalDay<T extends { starts_at: string }>(
   tz: string,
 ): Map<string, T[]> {
   const days = new Map<string, T[]>();
-  for (const item of items.toSorted((a, b) => a.starts_at.localeCompare(b.starts_at))) {
+  for (const item of [...items].sort((a, b) => a.starts_at.localeCompare(b.starts_at))) {
     const day = zonedPartsIn(new Date(item.starts_at), tz).date;
     days.set(day, [...(days.get(day) ?? []), item]);
   }

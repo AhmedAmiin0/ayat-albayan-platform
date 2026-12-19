@@ -8,7 +8,7 @@ export interface ObserveRuntime {
 }
 
 export interface FakeObserveModule {
-  Observe: { configure: (options: object) => void };
+  Observe: { configure: (options: object) => void; reportError: (error: unknown) => void };
   ObserveRoot: { wrap: (Layout: FakeComponent) => FakeComponent };
   ObserveInteractiveMarker: () => unknown;
 }

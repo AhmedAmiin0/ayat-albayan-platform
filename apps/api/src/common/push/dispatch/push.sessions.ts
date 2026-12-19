@@ -1,4 +1,5 @@
 import type { Db } from '@/common/db/db.module';
+import { readChunked } from '@/common/db/read-all';
 import { orFallback } from '@/common/infra/errors';
 
 /**
@@ -13,6 +14,9 @@ export async function liveSessions(db: Db, ids: readonly (string | null)[]): Pro
   if (error) throw new Error(error.message);
   return new Set(data);
 }
+
+const BINDING =
+  'token, profile_id, session_id, contested_at, unregistered_at, ring_channel, call_screen';
 
 /**
  * Each profile's app tokens that may get a push: on the profile, bound to that same profile
@@ -31,11 +35,12 @@ export async function liveTokens<P extends { id: string; push_tokens: string[] }
     profiles.map((p) => ({ ...p, push_tokens: [], ring_tokens: [], call_tokens: [] }));
   const all = profiles.flatMap((p) => p.push_tokens);
   if (all.length === 0) return none();
-  const { data, error } = await db
-    .from('push_device_sessions')
-    .select('token, profile_id, session_id, contested_at, unregistered_at, ring_channel, call_screen')
-    .in('token', all);
-  if (error) return none();
+  // Chunked: an Expo token is longer than a uuid, so a long list would pass the URL limit.
+  const read = readChunked(all, (chunk) =>
+    db.from('push_device_sessions').select(BINDING).in('token', chunk),
+  );
+  const data = await orFallback(read, null, 'push device bindings read');
+  if (!data) return none();
   const live = await orFallback(liveSessions(db, data.map((b) => b.session_id)), null, 'push live sessions read');
   if (!live) return none();
   const pushable = data.filter(

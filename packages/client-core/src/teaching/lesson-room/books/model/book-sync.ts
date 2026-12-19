@@ -62,8 +62,8 @@ function itemsOf(state: BookState): Item[] {
   const marks = onBook(state.marks).map(([id, m]): SyncMark => [id, m.p, m.x, m.y, m.k]);
   const bands = onBook(state.bands).map(([id, b]): SyncBand => [id, b.p, b.x, b.y, b.w, b.h, b.c]);
   return [
-    ...marks.toSorted(byId).map((m): Item => ({ k: 'm', m })),
-    ...bands.toSorted(byId).map((hb): Item => ({ k: 'hb', hb })),
+    ...marks.sort(byId).map((m): Item => ({ k: 'm', m })),
+    ...bands.sort(byId).map((hb): Item => ({ k: 'hb', hb })),
   ];
 }
 

@@ -2,7 +2,7 @@ import { ALL_PUSH_KINDS, HOME_BY_ROLE, type AnyPushKind, type UserRole } from '@
 import { E164_RE } from '@ab/core';
 import { THREAD_REF_RE } from '../messaging';
 import { OPEN_COURSE } from './course-notice';
-import { familyNotificationPath, lessonRingStaffPath } from './web-path-lesson';
+import { familyNotificationPath, HOME_ROUTES, lessonRingStaffPath } from './web-path-lesson';
 
 // Where a bell row opens on the web (R-NOT-01). `data` is PushService's { kind, ...event.data }:
 // untrusted JSON, so every field is checked (E.164 phone, thread ref, uuid ids) and anything else
@@ -109,12 +109,7 @@ const ROUTES: Record<AnyPushKind, (area: Area, data: Data) => string> = {
   lesson_call_missed: lessonRingStaffPath,
   // A note names no number: the inbox list, where the chat's note is.
   inbox_mention: (area) => inbox(area, null),
-  // The family app's kinds (docs/50 §5.6) reach only portal logins (their home, '/portal'); a
-  // staff area never gets them, so it opens its home.
-  lesson_starting: (area) => HOME_BY_ROLE[area],
-  lesson_live: (area) => HOME_BY_ROLE[area],
-  report_sent: (area) => HOME_BY_ROLE[area],
-  lesson_request_declined: (area) => HOME_BY_ROLE[area],
+  ...HOME_ROUTES,
 };
 
 /** The family chat with the wizard open, else the student. */

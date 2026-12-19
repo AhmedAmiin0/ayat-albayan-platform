@@ -1,3 +1,4 @@
+import { PUBLIC_CONFIG_QUERY_KEY } from '@ab/settings';
 import { renderHook } from '@testing-library/react-native';
 import * as Notifications from 'expo-notifications';
 import { familyCallLink } from './call-link';
@@ -24,6 +25,7 @@ jest.mock('expo-notifications', () => ({
   getLastNotificationResponse: jest.fn(() => null),
   clearLastNotificationResponse: jest.fn(),
   addNotificationResponseReceivedListener: jest.fn(() => ({ remove: jest.fn() })),
+  addNotificationReceivedListener: jest.fn(() => ({ remove: jest.fn() })),
 }));
 
 const S = '11111111-1111-4111-8111-111111111111';
@@ -93,4 +95,14 @@ test('the fallback lesson call shows; the data-only call and its cancel never dr
 test('a call push in the foreground rings through the call screen with the family room link', async () => {
   await renderHook(() => usePushTaps());
   expect(mockForeground).toHaveBeenCalledWith(familyCallLink);
+});
+
+test('an update push, tapped or received, refreshes the public settings only', async () => {
+  await renderHook(() => usePushTaps());
+  const update = tap({ kind: 'family_app_update' });
+  mocked.addNotificationResponseReceivedListener.mock.calls[0]?.[0](update as never);
+  mocked.addNotificationReceivedListener.mock.calls[0]?.[0](update.notification as never);
+  const refresh = [{ queryKey: PUBLIC_CONFIG_QUERY_KEY }];
+  expect(mockClient.invalidateQueries.mock.calls).toEqual([refresh, refresh]);
+  expect(mockOpen).not.toHaveBeenCalled();
 });

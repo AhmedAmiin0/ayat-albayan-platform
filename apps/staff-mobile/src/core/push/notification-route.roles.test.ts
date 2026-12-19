@@ -40,6 +40,7 @@ test.each([
   [{ kind: 'commission_earned', commissionId: 'c1' }, '/sales/more/earnings'],
   [{ kind: 'channel_message', studentId: '5a000000-0000-4000-8000-000000000001' }, '/sales/students/channel/5a000000-0000-4000-8000-000000000001'],
   [{ kind: 'channel_message', studentId: '../x' }, '/sales/students'],
+  [{ kind: 'app_update_required' }, '/sales/more'],
 ])('a salesperson tapping %j opens %s', (data, href) => {
   expect(salesRouteFor(data)).toBe(href);
 });
@@ -64,6 +65,7 @@ test.each([
   [{ kind: 'payment_due' }, '/assistant/lessons'],
   [{ kind: 'google_sync_alert' }, '/assistant/lessons'],
   [{ kind: 'commission_earned' }, '/assistant/lessons'],
+  [{ kind: 'app_update_required' }, '/assistant/lessons'],
 ])('an assistant tapping %j opens %s', (data, href) => {
   expect(assistantRouteFor(data)).toBe(href);
 });

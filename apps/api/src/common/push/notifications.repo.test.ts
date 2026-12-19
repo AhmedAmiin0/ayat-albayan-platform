@@ -51,6 +51,14 @@ describe('NotificationsQueries (R-NOT-01)', () => {
     expect(queries[1]).toContainEqual(['is', 'read_at', null]);
   });
 
+  it('never lists or counts an update notice: the row only dedups its push', async () => {
+    const { db, queries } = recordingDb(() => ({ data: [], count: 0, error: null }));
+    await new NotificationsRepo(db).list('p1', { page: 1, pageSize: 5 });
+    const hidden = ['not', 'kind', 'in', '(app_update_required,family_app_update)'];
+    expect(queries).toHaveLength(2);
+    for (const calls of queries) expect(calls).toContainEqual(hidden);
+  });
+
   it('marks read only the profile’s unread rows (the ids given, or all)', async () => {
     const { db, queries } = recordingDb(() => ({ error: null }));
     const q = new NotificationsRepo(db);

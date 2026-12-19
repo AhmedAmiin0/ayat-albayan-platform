@@ -68,6 +68,14 @@ describe('alertTarget', () => {
     }
   });
 
+  it('an app update row or push opens nothing, even naming a child: the cover asks for it', () => {
+    for (const kind of ['family_app_update', 'app_update_required'] as const) {
+      expect(alertTarget(item({ kind, data: { studentId: S } }))).toBeNull();
+      expect(pushTarget({ kind, studentId: S })).toBeNull();
+      expect(pushTarget({ kind })).toBeNull();
+    }
+  });
+
   it('a chat message opens that child’s chat (owner 2026-11-16); a bad id the week', () => {
     expect(alertTarget(item({ kind: 'channel_message', data: { studentId: S } }))).toEqual({
       screen: 'chat',

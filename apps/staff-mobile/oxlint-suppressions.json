@@ -892,9 +892,6 @@
   "src/core/push/useNotificationHandling/useNotificationHandling.ts": {
     "ab/module-boundaries": {
       "count": 1
-    },
-    "typescript/no-unnecessary-condition": {
-      "count": 3
     }
   },
   "src/core/push/usePushRegistration/tests/roles.test.tsx": {

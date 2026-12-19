@@ -54,11 +54,14 @@ const BELL_SHOWN: Readonly<Record<AnyPushKind, boolean>> = {
   lesson_call: false,
   lesson_call_missed: false,
   inbox_mention: false,
+  // An update push is for the phone, whose update cover already asks for it.
+  app_update_required: false,
   // The family app's kinds never reach a teacher (they need the portal scope).
   lesson_starting: false,
   lesson_live: false,
   report_sent: false,
   lesson_request_declined: false,
+  family_app_update: false,
 };
 
 const until = (l: LessonView, now: Date) => Date.parse(l.starts_at) - now.getTime();

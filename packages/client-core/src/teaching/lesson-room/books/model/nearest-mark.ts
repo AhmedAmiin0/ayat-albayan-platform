@@ -20,7 +20,7 @@ export function nearestMark(state: BookState, { at, box }: EraserAt): string | n
   const distance = (m: BookMark) => Math.hypot((m.x - at.x) * box.w, (m.y - at.y) * box.h);
   const near = Object.entries(state.marks)
     .filter(([, m]) => onScreen(state, m) && distance(m) <= ERASER_REACH_PX)
-    .toSorted(([, a], [, b]) => distance(a) - distance(b));
+    .sort(([, a], [, b]) => distance(a) - distance(b));
   return near[0]?.[0] ?? null;
 }
 

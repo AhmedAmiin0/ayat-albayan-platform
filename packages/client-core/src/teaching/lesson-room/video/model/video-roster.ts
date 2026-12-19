@@ -24,7 +24,7 @@ export function videoAnswererOf(
   ask: { asker: string; owner: string | null },
 ): string | null {
   const others = room.filter((who) => who.identity !== ask.asker && canSend(who));
-  const leader = others.filter((who) => isLeader(who.role)).toSorted(byAnswerOrder)[0];
+  const leader = others.filter((who) => isLeader(who.role)).sort(byAnswerOrder)[0];
   const owner = others.find((who) => who.identity === ask.owner);
-  return (leader ?? owner ?? others.toSorted(byAnswerOrder)[0])?.identity ?? null;
+  return (leader ?? owner ?? [...others].sort(byAnswerOrder)[0])?.identity ?? null;
 }

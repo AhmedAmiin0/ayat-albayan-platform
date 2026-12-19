@@ -14,7 +14,7 @@ export function observeModule({ fn, createElement, View }: ObserveRuntime): Fake
     (props) =>
       createElement(Layout, props);
   return {
-    Observe: { configure: fn(() => undefined) },
+    Observe: { configure: fn(() => undefined), reportError: fn(() => undefined) },
     ObserveRoot: { wrap: fn(wrap) },
     ObserveInteractiveMarker: () => createElement(View, { testID: OBSERVE_MARKER }),
   };
