@@ -87,4 +87,24 @@ describe('SendLinkButton «أرسل رابط الحلقة»', () => {
     fireEvent.click(button);
     expect((await screen.findByRole('alert')).textContent).toContain(t.classroom.error[code]);
   });
+
+  it('after a lesson_on_meet refusal says which link to send and stays off', async () => {
+    mockApi.onWrite(() => Promise.reject(new ApiError(409, { code: 'lesson_on_meet' })));
+    open(lesson({ status: 'confirmed', students: [SUHAILA] }));
+    const button = await screen.findByRole('button', { name: t.classroom.sendLink });
+    await waitFor(() => expect(button).toHaveProperty('disabled', false));
+    fireEvent.click(button);
+    expect((await screen.findByRole('alert')).textContent).toContain('Meet');
+    expect(button).toHaveProperty('disabled', true);
+  });
+
+  it('after any other refusal can be pressed again', async () => {
+    mockApi.onWrite(() => Promise.reject(new ApiError(409, { code: 'template_not_approved' })));
+    open(lesson({ status: 'confirmed', students: [SUHAILA] }));
+    const button = await screen.findByRole('button', { name: t.classroom.sendLink });
+    await waitFor(() => expect(button).toHaveProperty('disabled', false));
+    fireEvent.click(button);
+    await screen.findByRole('alert');
+    expect(button).toHaveProperty('disabled', false);
+  });
 });

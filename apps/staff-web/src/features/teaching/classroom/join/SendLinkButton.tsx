@@ -1,9 +1,13 @@
+import { apiErrorCode } from '@ab/client-core';
 import { isOpenLesson, type LessonView } from '@ab/schedule';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Button, FormAlert, t, sendJoinLink, classroomErrorText } from '@ab/web-kit';
 import { templatesQuery } from '@/features/messaging/templates/api';
 
 const TEMPLATE = 'lesson_join_link';
+
+/** The API refused it for a lesson held on Meet: pressing again would only refuse again. */
+const onMeet = (error: unknown): boolean => apiErrorCode(error) === 'lesson_on_meet';
 
 interface OneProps {
   lessonId: string;
@@ -21,7 +25,7 @@ function OneLinkButton({ lessonId, student, named, approved }: OneProps) {
       <Button
         type="button"
         variant="secondary"
-        disabled={!approved || send.isPending || send.isSuccess}
+        disabled={!approved || send.isPending || send.isSuccess || onMeet(send.error)}
         onClick={() => send.mutate({ lessonId, studentId: student.id })}
       >
         {send.isPending ? t.classroom.sendingLink : (done ?? label)}
