@@ -33,7 +33,11 @@ async function bounce(guard: unknown, pathname: string, searchStr: string) {
 
 describe('a room link opened signed out', () => {
   it.each([
-    ['/classroom', ClassroomRoute.options.beforeLoad, '/classroom/96d2e9ca-1a2b-4c3d-8e4f-5a6b7c8d9e0f'],
+    [
+      '/classroom',
+      ClassroomRoute.options.beforeLoad,
+      '/classroom/96d2e9ca-1a2b-4c3d-8e4f-5a6b7c8d9e0f',
+    ],
     ['/meeting', MeetingRoute.options.beforeLoad, '/meeting/0b9f3c2e-1a2b-4c3d-8e4f-5a6b7c8d9e0f'],
   ])('%s carries the page to /login as ?redirect=', async (_name, guard, path) => {
     expect(await bounce(guard, path, '?from=wa')).toEqual({

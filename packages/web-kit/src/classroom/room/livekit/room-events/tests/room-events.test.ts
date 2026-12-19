@@ -34,7 +34,8 @@ describe('reportRoomEvent', () => {
   it('keeps only a short code of a reason and sends a null identity for an unreadable token', async () => {
     const sent: RoomEventReport[] = [];
     installRoomEvents((r) => Promise.resolve(sent.push(r)));
-    reportRoomEvent({ ...JOIN, token: 'not-a-jwt' }, 'connect_failed', `Bad <thing> ${'x'.repeat(60)}`);
+    const long = `Bad <thing> ${'x'.repeat(60)}`;
+    reportRoomEvent({ ...JOIN, token: 'not-a-jwt' }, 'connect_failed', long);
     await flush();
     expect(sent[0]?.identity).toBeNull();
     expect(sent[0]?.reason).toBe(`Badthing${'x'.repeat(32)}`);

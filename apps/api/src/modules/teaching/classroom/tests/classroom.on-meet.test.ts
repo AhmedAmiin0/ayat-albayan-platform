@@ -17,7 +17,13 @@ describe('ClassroomRepo.onMeet', () => {
   it.each([
     { label: 'static mode with a lesson link', mode: 'static', link: MEET, auto: false, on: true },
     { label: 'static mode without a link', mode: 'static', link: null, auto: false, on: false },
-    { label: 'platform mode, even with a link', mode: 'platform', link: MEET, auto: false, on: false },
+    {
+      label: 'platform mode, even with a link',
+      mode: 'platform',
+      link: MEET,
+      auto: false,
+      on: false,
+    },
     { label: 'no mode, the academy switch off', mode: null, link: MEET, auto: false, on: true },
     { label: 'no mode, the academy switch on', mode: null, link: MEET, auto: true, on: false },
     { label: 'a blank link', mode: 'static', link: '  ', auto: false, on: false },
