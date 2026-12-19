@@ -20,7 +20,7 @@ function startClock(p: Pick<TextInput, 'startsAt' | 'timeZone' | 'locale'>): str
   return clockOf(new Date(p.startsAt), { tz: p.timeZone, cycle, locale: p.locale });
 }
 
-// A title before the name («أ. خالد», «الشيخ أحمد») is not the name's first letter.
+// An honorific before the name (Ustadh, Sheikh, Dr.) is not the name's first letter.
 const TITLE = /^(?:[أد][./]\s*|(?:الشيخة?|أستاذة?)\s+)/u;
 
 /** The name's first letter after any title; a name that is only a title keeps its own letter. */

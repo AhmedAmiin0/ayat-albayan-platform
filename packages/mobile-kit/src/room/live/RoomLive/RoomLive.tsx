@@ -1,13 +1,14 @@
 import { View } from 'react-native';
 import { t } from '../../../lib/i18n/i18n';
 import { AppText, Notice } from '../../../ui';
-import { space, type, useTheme } from '../../../theme';
+import { type, useTheme } from '../../../theme';
 import { BoardShareButton } from '../../board';
 import { BooksButton } from '../../books';
 import { MushafShareButton } from '../../mushaf';
 import { ScreenShareButton, ShareAskBanner } from '../../screen-share';
 import { VideoShareButton, VideoStage } from '../../video';
 import { RoomControls } from '../RoomControls';
+import { RingDock } from './RingDock';
 import type { RoomLiveProps } from './RoomLive.types';
 import { RoomStage, shareButtons } from './RoomStage';
 
@@ -45,11 +46,7 @@ export function RoomLive(props: RoomLiveProps) {
       {video ? <VideoShareButton room={video} /> : null}
       <BoardShareButton phone={board} />
       <ScreenShareButton own={screen.own} />
-      {props.ring ? (
-        <View testID="room-ring" style={{ paddingHorizontal: space[4] }}>
-          {props.ring}
-        </View>
-      ) : null}
+      <RingDock ring={props.ring} />
       <RoomControls
         state={{ micOn: snap.micOn, camOn: snap.camOn, output: controls.output, chatUnread }}
         actions={controls}
