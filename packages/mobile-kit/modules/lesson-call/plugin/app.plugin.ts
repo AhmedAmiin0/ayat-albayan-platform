@@ -47,11 +47,12 @@ function withCall(app: Application, pkg: string): Application {
 
 /** The manifest with the full-screen permission, the call activity and the decline receiver. */
 export function addLessonCall(manifest: Manifest, pkg: string): Manifest {
-  const [app, ...rest] = manifest.manifest.application ?? [];
+  const apps = manifest.manifest.application ?? [];
+  const app = apps.at(0);
   if (!app) throw new Error('lesson-call: the manifest has no <application>');
   const permission: Permission = { $: { 'android:name': FULL_SCREEN } };
   const permissions = [...others(manifest.manifest['uses-permission'], FULL_SCREEN), permission];
-  const application = [withCall(app, pkg), ...rest];
+  const application = [withCall(app, pkg), ...apps.slice(1)];
   return {
     ...manifest,
     manifest: { ...manifest.manifest, 'uses-permission': permissions, application },

@@ -32,7 +32,7 @@ const manifest = (): Manifest => ({
 });
 
 function appOf(m: Manifest): Application {
-  const [app] = m.manifest.application ?? [];
+  const app = (m.manifest.application ?? []).at(0);
   if (!app) throw new Error('no <application>');
   return app;
 }

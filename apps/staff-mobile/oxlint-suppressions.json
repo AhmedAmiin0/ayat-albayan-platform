@@ -896,9 +896,6 @@
     "ab/module-boundaries": {
       "count": 1
     },
-    "typescript/require-await": {
-      "count": 1
-    },
     "typescript/no-unnecessary-condition": {
       "count": 3
     }
