@@ -1,6 +1,13 @@
 import { useEffect, useState } from 'react';
-import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  queryOptions,
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type QueryStatus,
+} from '@tanstack/react-query';
 import { currentServerNow } from '@ab/client-core';
+import type { RouteResult } from '@ab/core';
 import { mcpRoutes } from '@ab/shared';
 import { call, dateAndClock, t, useClock, viewerZone } from '@ab/web-kit';
 
@@ -10,6 +17,24 @@ const status = queryOptions({
   retry: false,
   gcTime: 0,
 });
+
+const looks = () =>
+  ({
+    retry: { label: t.account.retry, variant: 'secondary' },
+    revoke: { label: t.account.mcp.revoke, variant: 'danger-quiet' },
+    issue: { label: t.account.mcp.create, variant: 'primary' },
+  }) as const;
+
+function actionKind(state: QueryStatus, active: boolean) {
+  if (state !== 'success') return state === 'error' ? 'retry' : null;
+  return active ? 'revoke' : 'issue';
+}
+
+/** The plaintext shows only while it belongs to the credential the server reports. */
+function shownToken(secret: RouteResult<typeof mcpRoutes.issue> | null, expires?: string | null) {
+  const current = secret !== null && Date.parse(secret.expiresAt) === Date.parse(expires ?? '');
+  return current ? secret.token : '';
+}
 
 function useTokenDisplay(token: string, expires: string | null | undefined) {
   const clock = useClock();
@@ -34,24 +59,17 @@ function useTokenDisplay(token: string, expires: string | null | undefined) {
   const time =
     expires &&
     dateAndClock(new Date(expires), { ...clock, tz: viewerZone() }, { dateStyle: 'medium' });
-  return { note, setNote, copy, time };
-}
-
-function actionFor(statusCode: 'error' | 'pending' | 'success', active: boolean) {
-  if (statusCode === 'pending') return null;
-  if (statusCode === 'error') return { label: t.account.retry, variant: 'secondary', kind: 'retry' } as const;
-  if (active) return { label: t.account.mcp.revoke, variant: 'danger-quiet', kind: 'revoke' } as const;
-  return { label: t.account.mcp.create, variant: 'primary', kind: 'issue' } as const;
+  const active = time ? t.account.mcp.active.replace('{time}', time) : '';
+  return { note, setNote, copy, active };
 }
 
 export function useMcpSection() {
   const cache = useQueryClient();
   const state = useQuery(status);
   const expires = state.data?.expiresAt;
-  const [secret, setSecret] = useState<{ token: string; expiresAt: string } | null>(null);
-  const same = secret && expires && Date.parse(secret.expiresAt) === Date.parse(expires);
-  const token = same ? secret.token : '';
-  const { note, setNote, copy, time } = useTokenDisplay(token, expires);
+  const [secret, setSecret] = useState<RouteResult<typeof mcpRoutes.issue> | null>(null);
+  const token = shownToken(secret, expires);
+  const { note, setNote, copy, active } = useTokenDisplay(token, expires);
   const change = useMutation({
     retry: false,
     mutationFn: async (action: 'issue' | 'revoke') => {
@@ -75,12 +93,12 @@ export function useMcpSection() {
     setSecret(null);
     setNote('');
   };
-  const next = actionFor(state.status, Boolean(expires));
-  const run = () => {
-    if (!next) return;
-    if (next.kind === 'retry') return void state.refetch();
-    change.mutate(next.kind);
+  const runs = {
+    retry: () => void state.refetch(),
+    revoke: () => change.mutate('revoke'),
+    issue: () => change.mutate('issue'),
   };
-  const action = next && { ...next, run };
-  return { state, change, action, time, token, note, copy, hide };
+  const kind = actionKind(state.status, Boolean(expires));
+  const action = kind && { ...looks()[kind], run: runs[kind] };
+  return { state, change, action, active, token, note, copy, hide };
 }
