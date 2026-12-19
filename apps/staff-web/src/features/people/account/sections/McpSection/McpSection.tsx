@@ -1,5 +1,6 @@
-import { Button, ButtonRow, FormAlert, t } from '@ab/web-kit';
+import { FormAlert, t } from '@ab/web-kit';
 import { AccountSection } from '@/features/people/account/sections/AccountSection';
+import { McpActions } from './McpActions';
 import { McpToken } from './McpToken';
 import { useMcpSection } from './use-mcp-section';
 
@@ -14,22 +15,7 @@ export function McpSection() {
         {v.expired && <p role="status">{t.account.mcp.expired}</p>}
         {v.active && <p className="font-semibold text-ink">{v.active}</p>}
         {v.token && <McpToken token={v.token} copy={v.copy} hide={v.hide} />}
-        {v.hint && <p>{v.hint}</p>}
-        {v.actions.length > 0 && (
-          <ButtonRow className={v.actions.length === 1 ? 'justify-self-start' : undefined}>
-            {v.actions.map((action) => (
-              <Button
-                key={action.kind}
-                type="button"
-                variant={action.variant}
-                disabled={v.busy}
-                onClick={action.run}
-              >
-                {action.label}
-              </Button>
-            ))}
-          </ButtonRow>
-        )}
+        <McpActions actions={v.actions} busy={v.busy} hint={v.hint} />
         {v.change.isError && <FormAlert>{t.account.mcp.failed}</FormAlert>}
         {v.note && <p role="status">{v.note}</p>}
       </div>
