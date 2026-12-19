@@ -12,8 +12,8 @@ const resolved = (): ExpoConfig =>
   config({ config: app.expo as ExpoConfig, staticConfig: {} } as never);
 
 describe('the store build of the family app', () => {
-  it('is version 1.0.0 (its runtime is the native fingerprint: app-config.test.ts)', () => {
-    expect(app.expo.version).toBe('1.0.0');
+  it('is version 1.1.0 (its runtime is the native fingerprint: app-config.test.ts)', () => {
+    expect(app.expo.version).toBe('1.1.0');
   });
 
   it('blocks the advertising ID', () => {
