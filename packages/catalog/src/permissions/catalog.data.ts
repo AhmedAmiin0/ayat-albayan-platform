@@ -7,8 +7,10 @@ import { BOOK_ROWS } from './catalog.books';
 import { CRM_ROWS } from './catalog.crm';
 import { MEETING_ROWS } from './catalog.meetings';
 import { SHORT_LINK_ROWS } from './catalog.short-links';
+import { SYSTEM_ROWS } from './catalog.system';
 /** Matrix sections, in display order. `self` is never shown: it follows the base role. */
-export const PERMISSION_AREAS = ['people', 'students', 'teachers', 'schedule', 'classroom', 'reports', 'messaging', 'crm', 'finance', 'system', 'self'] as const;
+export const PERMISSION_AREAS = ['people', 'students', 'teachers', 'schedule', 'classroom',
+  'reports', 'messaging', 'crm', 'finance', 'system', 'self'] as const;
 export type PermissionArea = (typeof PERMISSION_AREAS)[number];
 type Grant = 'teacher' | 'assistant' | 'sales' | 'guardian' | 'student';
 const T: Grant[] = ['teacher'];
@@ -116,20 +118,7 @@ export const PERMISSION_ROWS = [
   { key: 'expenses.read', area: 'finance', grants: [] },
   { key: 'expenses.write', area: 'finance', grants: [] },
   { key: 'exports.read', area: 'finance', grants: [] },
-  { key: 'settings.read', area: 'system', grants: [] },
-  { key: 'settings.write', area: 'system', grants: [] },
-  // docs/23 §3 phase 3: admin only (migration 20261023000620); reading needs settings.read.
-  { key: 'numbers.manage', area: 'system', grants: [] },
-  // docs/23 §3 phase 4: granted to settings.write roles (migration 20261024000632).
-  { key: 'notifications.manage', area: 'system', grants: [] },
-  { key: 'activity.read', area: 'system', grants: [] },
-  { key: 'roles.manage', area: 'system', grants: [] },
-  { key: 'mcp.use', area: 'system', grants: [] },
-  // The bell (R-NOT-01): every staff portal reads its own notifications and registers its devices.
-  { key: 'notifications.push', area: 'system', grants: TAS },
-  { key: 'translations.manage', area: 'system', grants: [] },
-  { key: 'users.read', area: 'system', grants: [] },
-  { key: 'users.write', area: 'system', grants: [] },
+  ...SYSTEM_ROWS,
   // Scope, not grants: a base role's "my …" pages; every role of that base role holds it.
   { key: 'self.teacher', area: 'self', grants: T },
   { key: 'self.sales', area: 'self', grants: ['sales'] },
