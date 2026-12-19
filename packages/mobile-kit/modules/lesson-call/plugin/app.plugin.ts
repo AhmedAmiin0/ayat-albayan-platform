@@ -8,7 +8,9 @@ import { type AndroidConfig, type ConfigPlugin, withAndroidManifest } from 'expo
 type Manifest = AndroidConfig.Manifest.AndroidManifest;
 type Application = AndroidConfig.Manifest.ManifestApplication;
 type Permission = NonNullable<Manifest['manifest']['uses-permission']>[number];
-type Named = { $: { 'android:name': string } };
+interface Named {
+  $: { 'android:name': string };
+}
 
 const NATIVE = 'com.ayatalbayan.lessoncall';
 const ACTIVITY = `${NATIVE}.LessonCallActivity`;

@@ -11391,6 +11391,7 @@
     "web": {
       "named": "{label}: {name}",
       "failed": "Could not ring. Try again"
-    }
+    },
+    "channel": "Lesson calls"
   }
 }

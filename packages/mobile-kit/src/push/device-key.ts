@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { pushTokenCalls } from '@ab/client-core';
 import { ApiError, call } from '../lib/http/api';
+import type { CallFacts } from './lesson-call/lesson-call.types';
 import { silencePush } from './silence-push';
 
 /** The token this device put on the profile, so sign-out removes exactly it (survives restarts). */
@@ -20,14 +21,17 @@ interface DeviceFacts {
   devicePushToken?: string | undefined;
   /** docs/76 §5: only a phone with the lesson_ring channel says so; the API rings default else. */
   ringChannel?: boolean;
+  /** docs/79 §3: only a build with the lesson call module says so. */
+  call?: CallFacts | undefined;
 }
 
-/** The PUT body: the key, the FCM / APNs token and the ring channel when this device has them. */
+/** The PUT body: the key, the FCM / APNs token, the ring channel and the call screen if known. */
 const bodyOf = (token: string, deviceKey: string | null, facts: DeviceFacts) => ({
   token,
   ...(deviceKey ? { deviceKey } : {}),
   ...(facts.devicePushToken ? { devicePushToken: facts.devicePushToken } : {}),
   ...(facts.ringChannel ? { ringChannel: true } : {}),
+  ...facts.call,
 });
 
 /**
