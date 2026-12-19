@@ -5,7 +5,13 @@ import { t } from '../../../../lib/i18n/i18n';
 import { RingButton } from '../RingButton';
 
 const B = t.lessonCall.button;
-const ready: RingButtonView = { show: true, label: 'toStudent', enabled: true, status: null };
+const ready: RingButtonView = {
+  show: true,
+  label: 'toStudent',
+  enabled: true,
+  status: null,
+  hint: null,
+};
 const draw = async (view: Partial<RingButtonView> = {}, pending = false) => {
   const onPress = jest.fn();
   await render(
@@ -63,6 +69,19 @@ test.each([
 test('no last ring: no line under the button', async () => {
   await draw();
   expect(screen.queryByTestId('ring-status')).toBeNull();
+});
+
+test.each([
+  [{ key: 'left', n: 1 }, B.left.replace('{n}', '1')],
+  [{ key: 'tomorrow', n: 3 }, B.tomorrow.replace('{n}', '3')],
+] as const)('the help line under the button carries its count: %o', async (hint, line) => {
+  await draw({ hint });
+  expect(screen.getByTestId('ring-hint')).toHaveTextContent(line);
+});
+
+test('no help line without one (while it rings)', async () => {
+  await draw({ label: 'ringing', enabled: false });
+  expect(screen.queryByTestId('ring-hint')).toBeNull();
 });
 
 test('hidden when the server says the button does not show', async () => {

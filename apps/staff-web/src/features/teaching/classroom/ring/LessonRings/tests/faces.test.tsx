@@ -28,7 +28,7 @@ describe('the teacher rings a student who is not in the lesson (docs/79 §2)', (
     expect((await ring(w.ringing)).hasAttribute('disabled')).toBe(true);
   });
 
-  it('the day spent: «رننت مرتين اليوم», disabled', async () => {
+  it('the day spent: the limit face, disabled', async () => {
     drawRings(mockApi, aLessonCallState().rang('missed').spent().build());
     expect((await ring(w.limit)).hasAttribute('disabled')).toBe(true);
   });
