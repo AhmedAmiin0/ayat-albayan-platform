@@ -595,7 +595,6 @@
   },
   "developOnly": [
     "platform/api-statement-timeout.sql.spec.ts",
-    "teaching/lesson-ring.sql.spec.ts",
     "teaching/apply-lesson-changes-v3.sql.spec.ts",
     "finance/assistant-commission-retro.sql.spec.ts",
     "finance/assistant-commission-started.sql.spec.ts",
@@ -634,6 +633,7 @@
     "messaging/inbox-realtime.sql.spec.ts",
     "platform/integration-config.sql.spec.ts",
     "platform/login.spec.ts",
+    "teaching/lesson-ring.sql.spec.ts",
     "teaching/meeting-recordings-rls.sql.spec.ts",
     "messaging/message-reactions.sql.spec.ts",
     "messaging/message-search.sql.spec.ts",

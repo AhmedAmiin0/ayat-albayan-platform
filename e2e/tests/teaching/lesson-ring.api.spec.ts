@@ -2,7 +2,8 @@ import { expect, test, type APIRequestContext } from '@playwright/test';
 import { seedLesson, withSql } from '../../support/core/schedule';
 import { USERS } from '../../support/core/users';
 import { restoreSettings, snapshotSettings } from '../../support/platform/settings';
-import { API, call, tokenOf } from '../../support/sales/assistant-api';
+import { API, call, TAG, tokenOf } from '../../support/sales/assistant-api';
+import { seedFlowTeacher } from '../../support/teaching/lesson-flow';
 import { abrarTeacherId, familyWithLogin, type Family } from '../../support/teaching/lesson-resources';
 
 // docs/76 §9 against the real API and database: the ring from inside a live platform lesson,
@@ -102,6 +103,12 @@ test.describe.serial('the lesson ring (real API + database)', () => {
     expect(answer.status).toBe(200);
     const third = await call<Json>(request, { token: teacher, method: 'POST', path: teacherPath(), body });
     expect([third.status, third.body.code]).toEqual([409, 'ring_limit']);
+  });
+
+  test('another teacher is refused on this lesson with not_your_lesson', async ({ request }) => {
+    const stranger = await seedFlowTeacher(`ring-${TAG}`);
+    const res = await call<Json>(request, { token: stranger.token, method: 'GET', path: teacherPath() });
+    expect([res.status, res.body.code]).toEqual([403, 'not_your_lesson']);
   });
 
   test('another family is refused on its own child and on ours', async ({ request }) => {

@@ -5,7 +5,7 @@ import { messagingRoot } from '@/common/infra/test-root';
 import { PushService } from '@/common/push/push.service';
 import { PortalScopes } from '@/modules/people/portal';
 import { TeachersRepo } from '@/modules/people/teachers';
-import { LessonRingModule } from '@/modules/teaching/student-recordings/lesson-ring';
+import { StudentRecordingsModule } from '@/modules/teaching/student-recordings';
 import { LessonRingRepo } from '@/modules/teaching/student-recordings/lesson-ring/lesson-ring.repo';
 import { LessonRingSettings } from '@/modules/teaching/student-recordings/lesson-ring/lesson-ring.settings';
 import {
@@ -38,7 +38,10 @@ interface Call {
   body?: object;
 }
 
-/** The ring module over HTTP; its repo, push, settings, teachers and family scope are fakes. */
+/**
+ * The ring routes over HTTP, booted through StudentRecordingsModule as app.module does (no import
+ * cycle); its repo, push, settings, teachers and family scope are fakes.
+ */
 export async function ringApp() {
   const repo = repoFake();
   const push = pushFake();
@@ -51,7 +54,7 @@ export async function ringApp() {
   ];
   const builder = overrides.reduce(
     (b, [token, value]) => b.overrideProvider(token).useValue(value),
-    Test.createTestingModule({ imports: [messagingRoot(LessonRingModule)] }),
+    Test.createTestingModule({ imports: [messagingRoot(StudentRecordingsModule)] }),
   );
   const app = await bootWith(builder, USERS);
   const call = (input: Call) =>

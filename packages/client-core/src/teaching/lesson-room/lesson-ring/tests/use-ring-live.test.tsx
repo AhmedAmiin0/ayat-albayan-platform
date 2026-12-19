@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { RingLiveInput } from '../lesson-ring.types';
 import { useRingLive } from '../use-ring-live';
-import { realtimeFake } from './realtime.fake';
+import { realtimeFake } from './realtime.test-util';
 
 const LESSON = '00000000-0000-4000-8000-000000000001';
 const KEY = ['ring', LESSON] as const;
