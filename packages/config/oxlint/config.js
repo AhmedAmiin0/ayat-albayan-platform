@@ -50,7 +50,7 @@ const CLIENT_DIRS = new Set([
 const clockRules = (dir) => ({ 'ab/no-client-now': CLIENT_DIRS.has(dir) ? 'error' : 'off' });
 
 // Built-ins the phones' Hermes lacks (hermes-rules/): banned in every workspace the phone apps
-// bundle; the api, the web apps, tools and tests run on Node or evergreen browsers.
+// bundle; the api, the web apps and web-kit, tools and tests run on Node or evergreen browsers.
 const hermesRules = (dir) => ({
   'ab/no-hermes-gaps': bundledOnPhones(dir) ? ['error', ...HERMES_GAPS] : 'off',
 });

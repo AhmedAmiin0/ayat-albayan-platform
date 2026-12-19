@@ -4,7 +4,9 @@
 // Vitest run on Node, which has every one of them, so a call passes CI and throws on a phone.
 const SORT = 'Hermes on the phones has no Array.prototype.toSorted: use [...x].sort(cmp).';
 const none = (what, instead) => `Hermes on the phones has no ${what}: ${instead}.`;
-const INTL = 'Segmenter|ListFormat|PluralRules|RelativeTimeFormat|DisplayNames|DurationFormat';
+const INTL = 'Collator|DateTimeFormat|NumberFormat|getCanonicalLocales';
+const ITERATOR = none('the Iterator global or iterator helpers', 'spread it into an array first');
+const HELPERS = 'map|filter|take|drop|flatMap|reduce|toArray|forEach|some|every|find';
 
 /** The `ab/no-hermes-gaps` entries (restricted-syntax.js: selector and message). */
 export const HERMES_GAPS = [
@@ -21,13 +23,19 @@ export const HERMES_GAPS = [
     selector: "Identifier[name='structuredClone']",
     message: none('structuredClone', 'copy the value explicitly'),
   },
+  { selector: "MemberExpression[object.name='Iterator']", message: ITERATOR },
   {
-    selector: "MemberExpression[object.name='Iterator']",
-    message: none('Iterator global or iterator helpers', 'spread the iterator into an array'),
+    // Syntax only: a helper chained straight onto an iterator-returning call. Object.keys and
+    // friends return arrays; a method of our own that returns an array takes another name.
+    selector:
+      `CallExpression[callee.property.name=/^(${HELPERS})$/]` +
+      '[callee.object.callee.property.name=/^(values|keys|entries|matchAll)$/]' +
+      ":not([callee.object.callee.object.name='Object'])",
+    message: ITERATOR,
   },
   {
-    selector: `MemberExpression[object.name='Intl'][property.name=/^(${INTL})$/]`,
-    message: none('Intl beyond Collator, DateTimeFormat and NumberFormat', 'write it without'),
+    selector: `MemberExpression[object.name='Intl'][property.name!=/^(${INTL})$/]`,
+    message: none(`Intl beyond ${INTL.replaceAll('|', ', ')}`, 'write it without'),
   },
   {
     selector: "MemberExpression[object.name='AbortSignal'][property.name=/^(timeout|any)$/]",
@@ -39,6 +47,8 @@ export const HERMES_GAPS = [
   },
 ];
 
-/** The workspaces the phone apps bundle: every package and the two phone apps. */
+const PHONE_APP = /^apps\/[\w-]+-mobile$/;
+
+/** The workspaces the phone apps bundle: every package but web-kit (React DOM), and both apps. */
 export const bundledOnPhones = (dir) =>
-  dir.startsWith('packages/') || /^apps\/[\w-]+-mobile$/.test(dir);
+  PHONE_APP.test(dir) || (dir.startsWith('packages/') && dir !== 'packages/web-kit');

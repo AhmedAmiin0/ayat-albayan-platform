@@ -12,9 +12,15 @@ const BANNED = [
   'void Array.fromAsync(chunks);',
   'const copy = structuredClone(value);',
   'Iterator.from(it);',
+  'new Map().values().map(f);',
+  'new Set(xs).keys().filter(f);',
+  'xs.entries().forEach(f);',
+  "'ab'.matchAll(re).toArray();",
   "new Intl.Segmenter('ar');",
   "new Intl.ListFormat('ar', { type: 'conjunction' });",
   "new Intl.PluralRules('ar');",
+  "new Intl.Locale('ar');",
+  "Intl.supportedValuesOf('currency');",
   'AbortSignal.timeout(5000);',
   'AbortSignal.any([a, b]);',
   '/\\p{L}/v.test(s);',
@@ -26,6 +32,9 @@ const ALLOWED = [
   'new Set(a).union(b); z.union([a, b]); lodash.groupBy(xs, keyOf);',
   "Object.hasOwn(o, 'k'); 'ab'.replaceAll('a', 'b'); Promise.withResolvers();",
   "new Intl.NumberFormat('ar'); new Intl.DateTimeFormat('ar'); new Intl.Collator('ar');",
+  "Intl.getCanonicalLocales('ar'); const o: Intl.DateTimeFormatOptions = {};",
+  'Object.keys(o).map(f); Object.entries(o).filter(f); Object.values(o).some(f);',
+  '[...m.values()].map(f); Array.from(m.keys()).map(f); xs.map(f).filter(g);',
   "/\\p{L}/u.test(s); const v = 'v'; controller.abort();",
 ];
 const pathOf = (i) => `src/c${i}.ts`;
@@ -46,14 +55,21 @@ test('toSorted: the message says to copy, then sort', () => {
   assert.match(sorted?.message ?? '', /use \[\.\.\.x\]\.sort\(cmp\)/);
 });
 
-test('the workspaces the phones bundle: every package and the two phone apps', () => {
+test('the workspaces the phones bundle: every package but web-kit, and the two phone apps', () => {
   const bundled = [
     'packages/client-core',
-    'packages/web-kit',
+    'packages/mobile-kit',
     'apps/staff-mobile',
     'apps/family-mobile',
   ];
-  const not = ['apps/api', 'apps/staff-web', 'apps/family-web', 'tools/scripts', 'e2e'];
+  const not = [
+    'packages/web-kit',
+    'apps/api',
+    'apps/staff-web',
+    'apps/family-web',
+    'tools/scripts',
+    'e2e',
+  ];
   assert.deepEqual(bundled.filter(bundledOnPhones), bundled);
   assert.deepEqual(not.filter(bundledOnPhones), []);
 });
