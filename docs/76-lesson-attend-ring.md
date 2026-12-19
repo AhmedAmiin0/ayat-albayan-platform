@@ -187,9 +187,9 @@ or `app.json` change, and no `package.json` change in either app or in `packages
 ### 9.2 Window
 
 The lesson's own time on the server's clock: `starts_at ≤ now < ends_at`, status open, room not
-ended for everyone (`room_ended_at` null). It is `joinWindow` with no lead and no tail, not the
-15-minute call window of docs/72 Part 7: before the start, §5's rings own that time, and the call
-screen says «الحلقة بدأت». Outside it the answer is `outside_window`.
+ended for everyone (`room_ended_at` null). No lead and no tail, and a room opened early does not
+widen it; it is not the 15-minute call window of docs/72 Part 7: before the start, §5's rings own
+that time, and the call screen says «الحلقة بدأت». Outside it the answer is `outside_window`.
 
 ### 9.3 Limit and refusals
 
