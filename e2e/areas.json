@@ -262,6 +262,7 @@
         "teaching/meeting-invite-permissions.spec.ts",
         "sales/journey-7-assistant-cycle.spec.ts",
         "teaching/lesson-resources.api.spec.ts",
+        "teaching/lesson-ring.api.spec.ts",
         "teaching/books-rls.sql.spec.ts",
         "teaching/books-journey.spec.ts",
         "teaching/books-journey-report.spec.ts",
@@ -594,6 +595,7 @@
   },
   "developOnly": [
     "platform/api-statement-timeout.sql.spec.ts",
+    "teaching/lesson-ring.sql.spec.ts",
     "teaching/apply-lesson-changes-v3.sql.spec.ts",
     "finance/assistant-commission-retro.sql.spec.ts",
     "finance/assistant-commission-started.sql.spec.ts",
