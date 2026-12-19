@@ -10,6 +10,7 @@ function lessonHost(lessonId: string): RoomHost {
     muteAll: (identities) => sends.muteAll({ lessonId, identities }),
     remove: (identity) => sends.remove({ lessonId, identity }),
     end: () => sends.end(lessonId),
+    share: ({ identity, allow }) => sends.share({ lessonId, identity, allow }),
   };
 }
 

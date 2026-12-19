@@ -3,7 +3,7 @@ import { RoomLive } from '../../../live/RoomLive';
 import type { LiveProps } from './Live.types';
 import { liveControls } from './live.helpers';
 
-export function Live({ screen, platform }: LiveProps) {
+export function Live({ screen, platform, ring }: LiveProps) {
   return (
     <RoomLive
       snap={screen.session.snap}
@@ -14,6 +14,8 @@ export function Live({ screen, platform }: LiveProps) {
       books={screen.books}
       video={screen.video}
       board={screen.board}
+      screen={screen.screen}
+      ring={ring}
       sheet={
         <LiveSheet
           which={screen.sheet}

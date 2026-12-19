@@ -28,7 +28,8 @@ const show = () =>
   );
 const box = () =>
   screen.getByRole<HTMLTextAreaElement>('textbox', { name: t.inbox.composer.messageLabel });
-const button = () => screen.getByRole<HTMLButtonElement>('button', { name: t.inbox.composer.send });
+const button = () =>
+  screen.getByRole<HTMLButtonElement>('button', { name: t.crm.inbox.composer.send });
 const type = (text: string) => fireEvent.change(box(), { target: { value: text } });
 const sentId = (call: number) =>
   (apiSend.mock.calls[call]?.[2] as { clientRequestId: string }).clientRequestId;

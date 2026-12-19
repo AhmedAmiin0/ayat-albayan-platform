@@ -1,0 +1,1 @@
+export { ShareNotice } from './ShareNotice';

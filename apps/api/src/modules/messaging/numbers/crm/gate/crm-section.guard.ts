@@ -12,7 +12,7 @@ import { CrmSectionGate } from './crm-gate';
 
 const SECTION = 'crm:section';
 
-/** Runs CrmSectionGate before a handler of a CRM section; no metadata = nothing to check. */
+/** Runs CrmSectionGate before a handler or controller of a CRM section; none = nothing to check. */
 @Injectable()
 export class CrmSectionGuard implements CanActivate {
   constructor(
@@ -21,7 +21,10 @@ export class CrmSectionGuard implements CanActivate {
   ) {}
 
   async canActivate(ctx: ExecutionContext): Promise<boolean> {
-    const named: unknown = this.reflector.get(SECTION, ctx.getHandler());
+    const named: unknown = this.reflector.getAllAndOverride(SECTION, [
+      ctx.getHandler(),
+      ctx.getClass(),
+    ]);
     const section = crmSectionSchema.safeParse(named);
     if (section.success) await this.gate.assertOn(section.data);
     return true;

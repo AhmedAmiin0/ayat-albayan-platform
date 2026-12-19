@@ -4,7 +4,7 @@
     "slug": "ayat-albayan-admin",
     "owner": "holdmycup",
     "scheme": "ayatalbayan",
-    "version": "0.9.0",
+    "version": "0.10.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -20,9 +20,12 @@
     },
     "android": {
       "package": "com.ayatalbayan.admin",
+      "permissions": [
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION"
+      ],
       "blockedPermissions": [
         "android.permission.SYSTEM_ALERT_WINDOW",
-        "android.permission.FOREGROUND_SERVICE",
         "android.permission.READ_MEDIA_IMAGES"
       ],
       "intentFilters": [
@@ -59,6 +62,7 @@
       }
     },
     "plugins": [
+      "../../packages/mobile-kit/modules/lesson-call/plugin/app.plugin.ts",
       "expo-router",
       "expo-localization",
       "expo-font",

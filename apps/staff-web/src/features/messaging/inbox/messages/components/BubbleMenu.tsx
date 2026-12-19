@@ -8,6 +8,7 @@ import type { BubbleTools } from '@/features/messaging/inbox/messages/lib/use-bu
 import { ReactionRow } from '@/features/messaging/inbox/messages/reactions/ReactionRow';
 import { HideItems } from '@/features/messaging/inbox/messages/hide/HideItems';
 import { WhatsAppSendItem } from '@/features/messaging/inbox/messages/whatsapp-send';
+import { SelectManyItem } from '@/features/messaging/inbox/messages/components/select';
 
 export interface BubbleMenuProps {
   message: MessageView;
@@ -78,6 +79,7 @@ export function BubbleMenu(props: BubbleMenuProps) {
           {t.inbox.forward.action}
         </button>
       )}
+      <SelectManyItem message={m} pick={pick} className={item} />
       {offers.download && (
         <button type="button" aria-label={downloadLabel(m)} onClick={pick(() => tools.download(m))} className={item}>
           <Icon name="download" className="text-ink-3" />

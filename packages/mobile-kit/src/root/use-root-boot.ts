@@ -1,22 +1,10 @@
-import { NotoSansArabic_400Regular } from '@expo-google-fonts/noto-sans-arabic/400Regular';
-import { NotoSansArabic_500Medium } from '@expo-google-fonts/noto-sans-arabic/500Medium';
-import { NotoSansArabic_600SemiBold } from '@expo-google-fonts/noto-sans-arabic/600SemiBold';
-import { NotoSansArabic_700Bold } from '@expo-google-fonts/noto-sans-arabic/700Bold';
 import { useFonts } from 'expo-font';
 import { useEffect } from 'react';
 import type { GateStatus } from '../auth/use-auth-gate';
 import { useOverridesReady } from '../lib/i18n/i18n-overrides';
 import { useLocaleReady } from '../lib/i18n/locale-switch';
 import { restoreAppearance } from '../lib/appearance/appearance';
-
-// Bundled files: Noto Sans Arabic for everything, titles at 700; names match
-// theme.type.
-const fonts = {
-  NotoSansArabic_400Regular,
-  NotoSansArabic_500Medium,
-  NotoSansArabic_600SemiBold,
-  NotoSansArabic_700Bold,
-};
+import { APP_FONTS } from './app-fonts';
 
 export interface RootBoot {
   /** Fonts, language, overrides and the session gate are settled. */
@@ -29,7 +17,7 @@ export interface RootBoot {
  * docs/50 §7): fonts + language + translation overrides + the session gate.
  */
 export function useRootBoot(gate: GateStatus): RootBoot {
-  const [loaded, error] = useFonts(fonts);
+  const [loaded, error] = useFonts(APP_FONTS);
   // The saved language before any screen: a mismatch reloads, so nothing paints in the wrong one.
   const localeReady = useLocaleReady();
   // The admins' translation overrides saved by the last run, in `t` before the first screen.

@@ -12,8 +12,8 @@ const resolved = (): ExpoConfig =>
   config({ config: app.expo as ExpoConfig, staticConfig: {} } as never);
 
 describe('the store build of the family app', () => {
-  it('is version 1.0.0 (its runtime is the native fingerprint: app-config.test.ts)', () => {
-    expect(app.expo.version).toBe('1.0.0');
+  it('is version 1.1.0 (its runtime is the native fingerprint: app-config.test.ts)', () => {
+    expect(app.expo.version).toBe('1.1.0');
   });
 
   it('blocks the advertising ID', () => {
@@ -24,13 +24,16 @@ describe('the store build of the family app', () => {
     expect(blocked).toContain('android.permission.READ_MEDIA_IMAGES');
   });
 
-  it('keeps the earlier blocks (overlay window, foreground service)', () => {
-    expect(blocked).toEqual(
-      expect.arrayContaining([
-        'android.permission.SYSTEM_ALERT_WINDOW',
-        'android.permission.FOREGROUND_SERVICE',
-      ]),
-    );
+  it('keeps the overlay window blocked', () => {
+    expect(blocked).toContain('android.permission.SYSTEM_ALERT_WINDOW');
+  });
+
+  it('declares the media-projection foreground service of the screen share (docs/78 Part 3)', () => {
+    expect(app.expo.android.permissions).toEqual([
+      'android.permission.FOREGROUND_SERVICE',
+      'android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION',
+    ]);
+    expect(blocked).not.toContain('android.permission.FOREGROUND_SERVICE');
   });
 
   it('app.config.ts keeps the blocks whatever the build env', () => {

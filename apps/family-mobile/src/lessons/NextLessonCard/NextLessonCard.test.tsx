@@ -4,10 +4,17 @@ import { PUBLIC_CONFIG_QUERY_KEY, PUBLIC_SETTING_DEFAULTS } from '@ab/settings';
 import { screen } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 import { t } from '@ab/mobile-kit';
-import { freshQueryClient, renderWithQuery } from '@ab/mobile-kit/testing';
+import { aRingState, freshQueryClient, renderWithQuery } from '@ab/mobile-kit/testing';
+import { mockCall } from '@ab/testing/mock-call';
 import { lesson, student } from '@/portal/portal.fixtures';
 import { NextLessonCard } from './NextLessonCard';
 
+const mockApi = mockCall();
+mockApi.onRead(() => new Promise(() => undefined));
+jest.mock('@ab/mobile-kit/lib/http/api', () => ({
+  ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
+  call: (request: unknown) => mockApi.call(request),
+}));
 jest.mock('@ab/mobile-kit/room', () => ({
   ...jest.requireActual('@ab/mobile-kit/room'),
   useNativeRoom: () => ({ data: {} }),
@@ -87,4 +94,13 @@ test('the short card: no teacher line, no room note and no options', async () =>
   expect(screen.queryByText(t.portal.app.lesson.roomNote)).toBeNull();
   expect(screen.queryByText(/فاطمة/)).toBeNull();
   expect(screen.queryByRole('button', { name: t.portal.actions.menuTitle })).toBeNull();
+});
+
+test('docs/79 §3: inside the join window the card rings its teacher', async () => {
+  const live = liveLesson([{ name: 'سارة', role: 'student' }]);
+  const ring = `/portal/students/${student().id}/lessons/${live.id}/ring`;
+  mockApi.answer('GET', ring, aRingState().build());
+  await show(live);
+  const name = `${t.lessonCall.button.toTeacher}${t.common.listSeparator}فاطمة`;
+  expect(await screen.findByRole('button', { name })).toBeTruthy();
 });

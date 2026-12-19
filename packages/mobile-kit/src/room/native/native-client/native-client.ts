@@ -42,6 +42,7 @@ export function createNativeClient({ lk }: LiveKitNative): RoomClient {
     subscribe: store.subscribe,
     setMic: local.setMic,
     setCamera: local.setCamera,
+    setScreenShare: local.setScreenShare,
     switchCamera: local.switchCamera,
     ...nativeData({ lk }, room),
   };

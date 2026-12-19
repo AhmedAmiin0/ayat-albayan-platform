@@ -6,3 +6,4 @@ export type * as HttpApi from '../lib/http/api';
 export type * as ReadWithin from '../lib/http/read-within';
 export { keyboardAt, laidOut } from './keyboard-fake';
 export { aBookPage, bookPagesOf, MARKED_LINE } from '../room/books/later/testing';
+export { aRingState } from './ring-state.builder';

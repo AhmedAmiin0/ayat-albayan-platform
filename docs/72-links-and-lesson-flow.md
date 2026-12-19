@@ -99,7 +99,7 @@ Applies to both apps and both web apps. Server time decides every window (rule 2
    student as a card in their chat (app or WhatsApp per the chat mode, never showing the phone) that
    opens the meeting in the family app, and staff by bell and push. A meeting the teacher created
    and invited the student to is the second allowed contact besides the lesson window (item 3); no
-   direct ringing calls. The roles screens (web and the admin phone app, docs/71 Part 2) list the
+   direct ringing calls outside the lesson window (inside it, ring to join: docs/79). The roles screens (web and the admin phone app, docs/71 Part 2) list the
    three keys.
 
 e2e: a teacher cancels and reschedules; a student's request accepted and declined; a call outside

@@ -1,11 +1,16 @@
 import { t } from '@ab/mobile-kit';
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react-native';
-import { message } from '@/inbox/shared/thread-fixtures';
+import { message, PHONE } from '@/inbox/shared/thread-fixtures';
+import { messageSelection } from '@/inbox/thread/select';
 import { emojiLabel } from '@/inbox/messages/reactions/ReactionBar';
 import { openMenu } from './menu.testing';
 import { mockCall } from '@ab/testing/mock-call';
 
 const mockApi = mockCall();
+const mockCopy = jest.fn((_text: string) => true);
+jest.mock('@/core/lib/clipboard', () => ({
+  copyToClipboard: (text: string) => mockCopy(text),
+}));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
   call: (request: unknown) => mockApi.call(request),
@@ -18,6 +23,7 @@ const row = (name: string) => within(screen.getByTestId('message-menu')).getByRo
 
 beforeEach(() => {
   jest.useFakeTimers();
+  mockCopy.mockClear();
   mockApi.reset();
 });
 afterEach(() => jest.useRealTimers());
@@ -29,14 +35,42 @@ test('reply sets the reply and closes', async () => {
   expect(s.onClose).toHaveBeenCalled();
 });
 
-test('copy and forward close first, then open their sheet', async () => {
+test('«نسخ» copies at once and says «تم النسخ»; nothing else opens', async () => {
   const s = await openMenu(m);
   await fireEvent.press(row(I.copy.label));
+  expect(mockCopy).toHaveBeenCalledWith('السلام عليكم');
+  expect(s.onClose).toHaveBeenCalled();
+  expect(s.actions.say).toHaveBeenCalledWith({ text: I.copy.done });
+  await act(async () => jest.runOnlyPendingTimers());
+  expect(s.actions.showCopy).not.toHaveBeenCalled();
+});
+
+test('a clipboard that fails opens today’s sheet to select and copy by hand', async () => {
+  mockCopy.mockReturnValueOnce(false);
+  const s = await openMenu(m);
+  await fireEvent.press(row(I.copy.label));
+  await act(async () => jest.runOnlyPendingTimers());
+  expect(s.actions.say).not.toHaveBeenCalled();
+  expect(s.actions.showCopy).toHaveBeenCalledWith({ title: I.copy.label, text: 'السلام عليكم' });
+});
+
+test('«تحديد جزء من النص» and forward close first, then open their sheet', async () => {
+  const s = await openMenu(m);
+  await fireEvent.press(row(t.crm.inbox.select.part));
   await fireEvent.press(row(I.forward.action));
   expect(s.onClose).toHaveBeenCalledTimes(2);
   await act(async () => jest.runOnlyPendingTimers());
   expect(s.actions.showCopy).toHaveBeenCalledWith({ title: I.copy.label, text: 'السلام عليكم' });
   expect(s.actions.openForward).toHaveBeenCalledWith(m);
+  expect(mockCopy).not.toHaveBeenCalled();
+});
+
+test('«تحديد عدة رسائل» starts selecting in this chat with the held message picked', async () => {
+  const s = await openMenu(m);
+  await fireEvent.press(row(t.crm.inbox.select.many));
+  expect(s.onClose).toHaveBeenCalled();
+  expect(messageSelection.getState()).toMatchObject({ phone: PHONE, ids: ['in1'] });
+  messageSelection.getState().clear();
 });
 
 test('the window closed: reply shown disabled with the reason, and does nothing', async () => {

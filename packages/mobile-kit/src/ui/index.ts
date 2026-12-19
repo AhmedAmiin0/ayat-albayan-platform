@@ -16,7 +16,14 @@ export type { WarnLineProps } from './feedback/WarnLine';
 export { StatusChip, type StatusChipProps, toneColors } from './feedback/StatusChip';
 export { AppearancePicker } from './form/AppearancePicker';
 export { Checkbox, type CheckboxProps, type CheckboxSide } from './form/Checkbox';
-export { Field, type FieldProps } from './form/Field';
+export {
+  Field,
+  type FieldProps,
+  GrowingField,
+  type GrowingFieldHandle,
+  type GrowingFieldProps,
+  type GrowingSize,
+} from './form/Field';
 export { FormLabel } from './form/FormLabel';
 export { type FilterPill, FilterPills } from './form/FilterPills';
 export { LanguageRow } from './form/LanguageRow';
@@ -67,6 +74,9 @@ export * from './form/picker';
 // The calls' round controls and line icons (the staff app's calls and the lesson room). Mic and
 // camera carry a Call prefix: chat-ui exports its own composer MicIcon / CameraIcon.
 export { RoundButton } from './call/RoundButton';
+export { LessonCall, type CallScheme, type LessonCallProps } from './call/LessonCall';
+export { LessonRing, type LessonRingProps, type RingSide } from './call/LessonRing';
+export { RingButton, type RingButtonProps } from './call/RingButton';
 export {
   CallArrowIcon,
   CameraIcon as CallCameraIcon,

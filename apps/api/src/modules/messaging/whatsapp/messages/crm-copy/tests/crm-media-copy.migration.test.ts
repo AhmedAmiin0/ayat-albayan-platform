@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { CRM_MEDIA_PREFIX } from '@/modules/messaging/whatsapp/messages/crm-history/crm-history-url';
+import { CRM_MEDIA_PREFIX } from '@/common/infra/crm-history/crm-history-link';
 import { MIGRATIONS_DIR } from '@/common/db/repo-paths.test-util';
 
 // No database runs in unit tests: this pins migration 880's safety properties.

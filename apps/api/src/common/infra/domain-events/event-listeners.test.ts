@@ -34,4 +34,17 @@ describe('EventListeners', () => {
     await expect(listeners.handlers()['lesson_room.started'](event)).rejects.toThrow('down');
     expect(after).not.toHaveBeenCalled();
   });
+
+  it('fans a crm inbox event out to the module that listens to it', async () => {
+    const listeners = new EventListeners();
+    const heard = vi.fn(() => Promise.resolve());
+    listeners.register({ 'conversation.note_added': heard });
+    const added = {
+      ...event,
+      kind: 'conversation.note_added' as const,
+      payload: { conversation_id: event.payload.lesson_id, note_id: event.id },
+    };
+    await listeners.handlers()['conversation.note_added'](added);
+    expect(heard).toHaveBeenCalledWith(added);
+  });
 });

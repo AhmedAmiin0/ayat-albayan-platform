@@ -4,7 +4,7 @@
     "slug": "ayat-albayan-family",
     "owner": "holdmycup",
     "scheme": "ayatalbayanfamily",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -18,9 +18,12 @@
     "android": {
       "package": "com.ayatalbayan.family",
       "allowBackup": false,
+      "permissions": [
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION"
+      ],
       "blockedPermissions": [
         "android.permission.SYSTEM_ALERT_WINDOW",
-        "android.permission.FOREGROUND_SERVICE",
         "com.google.android.gms.permission.AD_ID",
         "android.permission.READ_MEDIA_IMAGES"
       ],
@@ -70,6 +73,7 @@
       ]
     },
     "plugins": [
+      "../../packages/mobile-kit/modules/lesson-call/plugin/app.plugin.ts",
       "./plugins/no-audio-capture/app.plugin.ts",
       "./plugins/portrait-optional/app.plugin.ts",
       "expo-router",

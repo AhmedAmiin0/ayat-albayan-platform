@@ -119,6 +119,6 @@ async function startsWithTemplate(browser: Browser): Promise<void> {
   await page.reload();
   await expect(log.getByText(names.reply)).toBeVisible();
   await page.getByRole('textbox', { name: composer.messageLabel }).fill(`أهلًا ${TAG}`);
-  await page.getByRole('button', { name: composer.send, exact: true }).click();
+  await page.getByRole('button', { name: ar.crm.inbox.composer.send, exact: true }).click();
   await expect.poll(async () => (await lastOutbound(booked.phone)).body).toBe(`أهلًا ${TAG}`);
 }

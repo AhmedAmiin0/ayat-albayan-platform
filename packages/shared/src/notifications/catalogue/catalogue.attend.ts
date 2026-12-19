@@ -19,3 +19,4 @@ export const ATTEND_ENTRIES = [
   { ...ATTEND, key: 'lesson_attend_ask', pushKind: 'lesson_attend_ask' },
   { ...ATTEND, key: 'lesson_attend_ring', pushKind: 'lesson_attend_ring' },
 ] as const satisfies readonly NotificationEntry[];
+

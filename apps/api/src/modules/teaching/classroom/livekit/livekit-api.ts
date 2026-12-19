@@ -104,13 +104,18 @@ export class LivekitApi {
     await this.removeParticipant(input);
   }
 
-  /** UpdateParticipant replaces the whole permission, so subscribe and data stay on. */
-  async setScreenShare(input: { room: string; identity: string; allow: boolean }): Promise<void> {
+  /**
+   * UpdateParticipant replaces the whole permission, so subscribe stays on and data stays what the
+   * target's token had (`data`: a guardian publishes none).
+   */
+  async setScreenShare(
+    input: { room: string; identity: string; allow: boolean; data: boolean },
+  ): Promise<void> {
     const screen = input.allow ? ['SCREEN_SHARE', 'SCREEN_SHARE_AUDIO'] : [];
     const permission = {
       can_subscribe: true,
       can_publish: true,
-      can_publish_data: true,
+      can_publish_data: input.data,
       can_publish_sources: ['CAMERA', 'MICROPHONE', ...screen],
     };
     const body = { room: input.room, identity: input.identity, permission };

@@ -4,6 +4,7 @@ import { parseTarget, roomWebUrl } from './join-target';
 import { type BackSource, RoomNotice, RoomScreen, useNativeRoom } from '@ab/mobile-kit/room';
 import type { RoomTarget } from '@ab/schedule';
 import { t, usePublicConfig } from '@ab/mobile-kit';
+import { RoomRing } from '@/classroom/RoomRing';
 import { fetchJoin } from './fetch-join';
 import { staffHost } from './staff-host';
 import { useRoomChat } from './use-room-chat';
@@ -66,7 +67,9 @@ export function RoomRoute() {
       books={mushaf.books}
       video={mushaf.video}
       board={board}
+      share={mushaf.share}
       onJoinedAs={mushaf.onJoinedAs}
+      ring={<RoomRing target={target} studentId={params.student ?? null} />}
       onBrowser={() => void Linking.openURL(roomWebUrl(target))}
     />
   );

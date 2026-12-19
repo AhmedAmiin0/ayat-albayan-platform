@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { CRM_MEDIA_PREFIX, allowedCrmUrl } from '@/modules/messaging/whatsapp/messages/crm-history/crm-history-url';
+import { CRM_MEDIA_PREFIX } from '@/common/infra/crm-history/crm-history-link';
+import { allowedCrmUrl } from '@/modules/messaging/whatsapp/messages/crm-history/crm-history-url';
 import { CrmMediaCopier, type CopyOutcome } from './crm-media-copier';
 import { CrmMediaCopyDone } from './crm-media-copy.done';
 import { CrmMediaCopySettings } from './crm-media-copy.settings';

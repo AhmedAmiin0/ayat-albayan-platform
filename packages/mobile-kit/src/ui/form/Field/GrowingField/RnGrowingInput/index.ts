@@ -1,0 +1,1 @@
+export { RnGrowingInput } from './RnGrowingInput';

@@ -3,6 +3,7 @@ import {
   createLiveSession,
   INBOX_INACTIVE_LEAVE_MS,
   type LiveTargets,
+  refreshCrmInbox,
 } from '@ab/client-core';
 import { onlineManager } from '@tanstack/react-query';
 import { useEffect } from 'react';
@@ -43,6 +44,8 @@ const targets: LiveTargets = {
     patchLists(client, rows);
     return patchInboxStore(phone, rows);
   },
+  // A gated inbox write (CRM_INBOX_LIVE_EVENT): the keys it names go stale, never a poll.
+  crm: (payload) => void refreshCrmInbox(client, payload),
 };
 
 /**

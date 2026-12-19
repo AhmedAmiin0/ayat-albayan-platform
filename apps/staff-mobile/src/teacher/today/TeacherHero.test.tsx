@@ -3,8 +3,9 @@ import type { LessonView } from '@ab/schedule';
 import { fireEvent, screen, within } from '@testing-library/react-native';
 import { ApiError, t } from '@ab/mobile-kit';
 import { confirmingQueryClient, renderWithQuery } from '@/test/query';
-import { lesson } from '@/today/testing/fixtures';
+import { lesson, yusuf } from '@/today/testing/fixtures';
 import { TeacherHero } from './TeacherHero';
+import { aRingState } from '@ab/mobile-kit/testing';
 import { mockCall } from '@ab/testing/mock-call';
 
 const mockApi = mockCall();
@@ -27,6 +28,7 @@ function Keyed({ hero }: { hero: Hero<LessonView> }) {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockApi.clear();
   mockNow = new Date('2026-10-01T13:10:00Z');
 });
 
@@ -63,4 +65,17 @@ test('a refused «سأحضر» (409) says «بدأت الحلقة…»; another 
   expect(await screen.findByText(t.teacherBoard.lessonStarted)).toBeTruthy();
   await rerender(<Keyed hero={{ kind: 'next', lesson: lesson({ id: 'b' }), minutes: 60 }} />);
   expect(screen.queryByText(t.teacherBoard.lessonStarted)).toBeNull();
+});
+
+test('docs/79 §3: inside the join window the card rings its student', async () => {
+  mockApi.answer('GET', `/lessons/room/ring?student=${yusuf.id}`, aRingState().build());
+  await renderWithQuery(<Keyed hero={{ kind: 'running', lesson: room }} />);
+  const name = `${t.lessonCall.button.toStudent}${t.common.listSeparator}${yusuf.name}`;
+  expect(await screen.findByRole('button', { name })).toBeTruthy();
+});
+
+test('no ring read before the join window opens', async () => {
+  mockNow = new Date('2026-10-01T12:00:00Z');
+  await renderWithQuery(<Keyed hero={{ kind: 'next', lesson: room, minutes: 60 }} />);
+  expect(mockApi.reads().some((r) => r.path.includes('/ring'))).toBe(false);
 });

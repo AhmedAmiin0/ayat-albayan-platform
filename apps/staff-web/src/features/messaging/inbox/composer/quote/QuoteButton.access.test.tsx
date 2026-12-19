@@ -73,7 +73,7 @@ describe('ComposerPhone: «عرض سعر»', () => {
     expect(button()).toBeNull();
     cleanup();
     await show({ mode: 'sales', permissions: ['messages.read', 'inbox.send'] });
-    await screen.findByRole('button', { name: t.savedReplies.open });
+    await screen.findByRole('button', { name: t.crm.inbox.composer.quickReplies });
     expect(button()).toBeNull();
   });
 });

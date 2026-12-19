@@ -5,7 +5,7 @@ import { TEACHER_CHAT_SWITCH_KEYS, TEACHER_VALUE_KEYS } from '../domains/teachin
 
 // Values page (docs/26b §2): small groups, one per view; kept apart from layout.ts.
 
-/** The editable values-page groups, in list order (69 keys). */
+/** The editable values-page groups, in list order (73 keys). */
 export const VALUE_GROUPS = {
   schedule: SCHEDULE_KEYS,
   attend: ATTEND_KEYS,
@@ -41,7 +41,7 @@ export const VALUE_GROUPS = {
   retention: ['recording_retention_days', 'activity_retention_days'],
   teachers: TEACHER_VALUE_KEYS,
   family: ['family_chat_enabled', 'family_meetings_in_app', 'family_payment_instructions'],
-  system: ['maintenance_mode', 'app_min_build_staff', 'app_min_build_family'],
+  system: ['maintenance_mode', 'app_min_build_staff', 'app_min_build_family', 'classroom_phone_share_enabled'],
 } as const satisfies Record<string, readonly SettingKey[]>;
 export type ValueGroupId = keyof typeof VALUE_GROUPS;
 export const VALUE_GROUP_IDS = Object.keys(VALUE_GROUPS) as ValueGroupId[];
@@ -82,10 +82,12 @@ export const VALUE_CONFIRM: Partial<Record<SettingKey, 'typed' | 'plain'>> = {
   activity_retention_days: 'typed',
   teachers_always_available: 'plain',
   lesson_attend_ring_enabled: 'plain',
+  lesson_call_enabled: 'plain',
   meeting_link_auto: 'plain',
   classroom_mushaf_enabled: 'plain',
   classroom_books_enabled: 'plain',
   classroom_video_enabled: 'plain',
+  classroom_phone_share_enabled: 'plain',
   classroom_phone_board_enabled: 'plain',
   sales_auto_assign: 'plain',
   sales_require_assignee: 'plain',

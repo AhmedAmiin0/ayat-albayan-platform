@@ -10,6 +10,7 @@ import { FEEDBACK_SETTINGS } from './domains/feedback';
 import { FINANCE_SETTINGS } from './domains/finance/finance';
 import { FOLLOW_UP_SETTINGS } from './domains/follow-ups';
 import { LESSON_ATTEND_SETTINGS } from './domains/teaching/lesson-attend';
+import { LESSON_CALL_SETTINGS } from './domains/teaching/lesson-call';
 import { MESSAGING_SETTINGS } from './domains/messaging';
 import { NOTIFICATION_SETTINGS } from './domains/notifications';
 import { PAYOUT_SETTINGS } from './domains/finance/payouts';
@@ -36,6 +37,7 @@ export const SETTINGS_REGISTRY = {
   ...FEEDBACK_SETTINGS,
   ...SCHEDULING_SETTINGS,
   ...LESSON_ATTEND_SETTINGS,
+  ...LESSON_CALL_SETTINGS,
   ...CLASSROOM_SETTINGS,
   ...RECORDING_SETTINGS,
   ...REPORT_SETTINGS,

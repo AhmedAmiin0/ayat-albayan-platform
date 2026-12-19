@@ -118,7 +118,7 @@ describe('the «/» list, as WhatsApp Business', () => {
 
   it('the button panel says how to use «/» when there is nothing yet', async () => {
     show([]);
-    fireEvent.click(screen.getByRole('button', { name: S.open }));
+    fireEvent.click(screen.getByRole('button', { name: t.crm.inbox.composer.quickReplies }));
     expect(await screen.findByText(S.slashHint)).toBeTruthy();
   });
 });
