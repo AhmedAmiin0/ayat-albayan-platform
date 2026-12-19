@@ -4,6 +4,7 @@ import {
   isCallPush,
   isSilentCall,
   QUIET_PUSH,
+  refreshOnUpdatePush,
   SHOWN_PUSH,
   useLessonCallForeground,
 } from '@ab/mobile-kit';
@@ -31,7 +32,9 @@ function takeLastTap(): Notifications.NotificationResponse | null {
 /** Opens what a push names, as its bell row would (@ab/client-core pushTarget). */
 function openTap(response: Notifications.NotificationResponse | null, client: QueryClient): void {
   answerAttend(response, client);
-  const target = pushTarget(response?.notification.request.content.data);
+  const data = response?.notification.request.content.data;
+  refreshOnUpdatePush(client, data);
+  const target = pushTarget(data);
   if (target) openAlert(target);
 }
 
@@ -45,7 +48,10 @@ const showsOpen = (n: Notifications.Notification): boolean => {
 const inForeground = (n: Notifications.Notification) =>
   Promise.resolve(showsOpen(n) ? SHOWN_PUSH : QUIET_PUSH);
 
-/** R-MOB-01: also when the tap started the app; mounted by the tabs so the router is ready. */
+/**
+ * R-MOB-01: also when the tap started the app; mounted by the tabs so the router is ready. An
+ * update push received with the app open brings the update cover up at once.
+ */
 export function usePushTaps(): void {
   const client = useQueryClient();
   useLessonCallForeground(familyCallLink);
@@ -56,8 +62,12 @@ export function usePushTaps(): void {
       takeLastTap();
       openTap(response, client);
     });
+    const received = Notifications.addNotificationReceivedListener((n) =>
+      refreshOnUpdatePush(client, n.request.content.data),
+    );
     return () => {
       sub.remove();
+      received.remove();
       Notifications.setNotificationHandler(null);
     };
   }, [client]);

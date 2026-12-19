@@ -4,6 +4,7 @@ import type {
   NotificationsQuery,
   WebPushSubscriptionInput,
 } from '@ab/shared';
+import { appUpdatePushKindSchema } from '@ab/catalog';
 import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
 import { done, pgError } from '@/common/db/errors';
 import { DB, type Db } from '@/common/db/db.module';
@@ -14,6 +15,11 @@ import { assertBrowserClaim } from './web/web-push.claim';
 
 /** A retimed lesson's superseded rows (migration 174 appends «:old:<uuid>» to their dedup_key). */
 const SUPERSEDED = '%:old:%';
+/**
+ * Update notices: their row is only the push's dedup record. Never served, since a client built
+ * before these kinds parses `kind` strictly and would lose its whole bell page.
+ */
+const PHONE_ONLY = `(${appUpdatePushKindSchema.options.join(',')})`;
 const COLUMNS = 'id, kind, title, body, data, created_at, read_at';
 const NEWEST_FIRST: SortSpec<never> = {
   columns: {},
@@ -39,7 +45,8 @@ export class NotificationsRepo {
         .from('push_notifications')
         .select(COLUMNS, { count: 'exact' })
         .eq('profile_id', profileId)
-        .not('dedup_key', 'like', SUPERSEDED);
+        .not('dedup_key', 'like', SUPERSEDED)
+        .not('kind', 'in', PHONE_ONLY);
     const [read, unread] = await Promise.all([
       readPage(mine, q, NEWEST_FIRST),
       this.db
@@ -47,7 +54,8 @@ export class NotificationsRepo {
         .select('id', { count: 'exact', head: true })
         .eq('profile_id', profileId)
         .is('read_at', null)
-        .not('dedup_key', 'like', SUPERSEDED),
+        .not('dedup_key', 'like', SUPERSEDED)
+        .not('kind', 'in', PHONE_ONLY),
     ]);
     if (unread.error) throw pgError(unread.error);
     const items: NotificationItem[] = read.rows.map(notificationItem);

@@ -36,6 +36,7 @@ export const handlersOf = (listeners: readonly EventListener[]): EventHandlers =
   'conversation.assigned': fanOut('conversation.assigned', listeners),
   'conversation.status_changed': fanOut('conversation.status_changed', listeners),
   'conversation.note_added': fanOut('conversation.note_added', listeners),
+  'app.min_build_raised': fanOut('app.min_build_raised', listeners),
 });
 
 export function eventHandlerMap(

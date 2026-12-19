@@ -1,4 +1,4 @@
-import { conversationStatusSchema } from '@ab/catalog';
+import { appSideSchema, conversationStatusSchema } from '@ab/catalog';
 import { instant } from '@ab/core';
 import { z } from 'zod';
 
@@ -26,6 +26,8 @@ const chat = { conversation_id: z.uuid() };
 const assigned = z.strictObject({ ...chat, assignee_id: z.uuid().nullable(), by_id: z.uuid() });
 const statusChanged = z.strictObject({ ...chat, status: conversationStatusSchema });
 const noteAdded = z.strictObject({ ...chat, note_id: z.uuid() });
+/** An admin raised an app's lowest build: its phones get a push to update (0 = off, never sent). */
+const minBuildRaised = z.strictObject({ side: appSideSchema, min_build: z.int().positive() });
 
 /** One schema per kind. `events.probe` only proves the transport end to end. */
 const CATALOGUE = [
@@ -44,6 +46,7 @@ const CATALOGUE = [
   eventOf('conversation.assigned', assigned),
   eventOf('conversation.status_changed', statusChanged),
   eventOf('conversation.note_added', noteAdded),
+  eventOf('app.min_build_raised', minBuildRaised),
 ] as const;
 
 export const domainEvent = z.discriminatedUnion('kind', CATALOGUE);

@@ -34,6 +34,13 @@ describe('PUSH_KIND_PERMISSIONS (R-NOT-01)', () => {
     }
   });
 
+  it('the app update notice reaches every staff phone; the family one only portal logins', () => {
+    expect(mayReceivePush('app_update_required', ['notifications.push'])).toBe(true);
+    expect(mayReceivePush('app_update_required', [])).toBe(false);
+    expect(mayReceivePush('family_app_update', ['notifications.push', 'self.portal'])).toBe(true);
+    expect(mayReceivePush('family_app_update', ['notifications.push'])).toBe(false);
+  });
+
   it('other kinds need only the bell', () => {
     expect(mayReceivePush('new_student', ['notifications.push'])).toBe(true);
     expect(mayReceivePush('new_student', [])).toBe(false);

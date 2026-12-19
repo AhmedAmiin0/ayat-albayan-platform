@@ -14,6 +14,8 @@ interface ChannelDelivery {
   text: PushText;
   data: Record<string, string>;
   web: WebPushPayload;
+  /** No browser push: the notice is about the phone app. */
+  appOnly?: boolean;
 }
 
 /**
@@ -32,8 +34,9 @@ export class PushChannels {
   ) {}
 
   async send(d: ChannelDelivery): Promise<void> {
+    const web = d.appOnly === true ? Promise.resolve(0) : this.web.send(d.profile.id, d.web);
     const results = await Promise.allSettled([
-      this.web.send(d.profile.id, d.web),
+      web,
       expoDeliver({
         db: this.db,
         transport: this.transport,

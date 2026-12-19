@@ -142,6 +142,8 @@ describe('webNotificationPath (R-NOT-01)', () => {
         expect(webNotificationPath({ kind }, role)).toMatch(/^\/[a-z]/);
       }
     }
+    expect(webNotificationPath({ kind: 'app_update_required' }, 'sales')).toBe('/sales');
+    expect(webNotificationPath({ kind: 'family_app_update' }, 'guardian')).toBe('/portal');
     expect(notificationKind({ kind: 'new_student' })).toBe('new_student');
     expect(notificationKind({ kind: 7 })).toBeNull();
   });

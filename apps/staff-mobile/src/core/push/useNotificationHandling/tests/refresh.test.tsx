@@ -23,7 +23,7 @@ jest.mock('expo-router', () => ({
 }));
 
 type Listener = (event: unknown) => void;
-const mockListeners: { received?: Listener } = {};
+const mockListeners: { received?: Listener; response?: Listener } = {};
 jest.mock('expo-notifications', () => ({
   setNotificationHandler: jest.fn(),
   getLastNotificationResponse: jest.fn(() => null),
@@ -32,7 +32,10 @@ jest.mock('expo-notifications', () => ({
     mockListeners.received = fn;
     return { remove: jest.fn() };
   }),
-  addNotificationResponseReceivedListener: jest.fn(() => ({ remove: jest.fn() })),
+  addNotificationResponseReceivedListener: jest.fn((fn: Listener) => {
+    mockListeners.response = fn;
+    return { remove: jest.fn() };
+  }),
 }));
 
 const PHONE = '+966552147730';
@@ -114,4 +117,23 @@ test('teacher: a chat push refreshes that chat by its thread_ref (docs/71 §2)',
     mockListeners.received?.(notification({ kind: 'new_message', thread_ref: ref })),
   );
   expect(spy).toHaveBeenCalledWith({ queryKey: ['threads', ref] });
+});
+
+const PUBLIC = ['settings', 'public'];
+
+const TREES = [...OTHER_TREES, 'teacher'] as const;
+
+test.each(TREES)('%s: an update push re-reads the public settings', async (tree) => {
+  expect(await receive(tree, 'app_update_required')).toEqual([['notifications'], PUBLIC]);
+});
+
+test('a tapped update push re-reads the public settings; another tap does not', async () => {
+  const { client } = await mount();
+  const spy = jest.spyOn(client, 'invalidateQueries');
+  const other = { notification: notification({ kind: 'new_student' }) };
+  await act(async () => mockListeners.response?.(other));
+  expect(spy).not.toHaveBeenCalledWith({ queryKey: PUBLIC });
+  const update = { notification: notification({ kind: 'app_update_required' }) };
+  await act(async () => mockListeners.response?.(update));
+  expect(spy).toHaveBeenCalledWith({ queryKey: PUBLIC });
 });

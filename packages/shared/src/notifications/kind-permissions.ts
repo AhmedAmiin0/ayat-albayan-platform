@@ -42,11 +42,14 @@ export const PUSH_KIND_PERMISSIONS: Readonly<Record<AnyPushKind, readonly Permis
   lesson_call_missed: BELL,
   // An @mention in a chat's internal note: only for who may read that inbox.
   inbox_mention: INBOX,
+  // A raised lowest build: every staff phone holding the app, teachers included.
+  app_update_required: BELL,
   // docs/50 §5.6: a lesson's join window opened; its report was sent to the family.
   lesson_starting: FAMILY,
   lesson_live: FAMILY,
   report_sent: FAMILY,
   lesson_request_declined: FAMILY,
+  family_app_update: FAMILY,
 };
 
 /** May a profile holding `held` be told about `kind`? */
