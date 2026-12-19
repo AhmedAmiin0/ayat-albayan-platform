@@ -1,4 +1,4 @@
-import { Button, Icon, Input, t } from '@ab/web-kit';
+import { Button, ButtonRow, Icon, Input, t } from '@ab/web-kit';
 import type { McpTokenProps } from './McpToken.types';
 
 export function McpToken({ token, copy, hide }: McpTokenProps) {
@@ -14,7 +14,7 @@ export function McpToken({ token, copy, hide }: McpTokenProps) {
         autoComplete="off"
         onFocus={(event) => event.currentTarget.select()}
       />
-      <div className="flex flex-wrap items-center gap-2">
+      <ButtonRow>
         <Button type="button" onClick={() => void copy()}>
           <Icon name="copy" />
           {words.copy}
@@ -22,7 +22,7 @@ export function McpToken({ token, copy, hide }: McpTokenProps) {
         <Button type="button" variant="secondary" onClick={hide}>
           {words.hide}
         </Button>
-      </div>
+      </ButtonRow>
     </>
   );
 }

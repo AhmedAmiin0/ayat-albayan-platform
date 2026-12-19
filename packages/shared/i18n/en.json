@@ -7710,10 +7710,13 @@
       "copied": "Token copied",
       "hide": "Hide token",
       "token": "MCP access token",
-      "once": "Copy this token now. Paste it into the local sign-in prompt. Never share it in chat.",
+      "once": "Copy this token now: it is not shown again once you hide it or leave this tab. Paste it into the local sign-in prompt. Never share it in chat.",
       "copyError": "Copy failed. Select the token and copy it manually.",
       "loading": "Checking access…",
-      "revoked": "Access revoked."
+      "revoked": "Access revoked.",
+      "replace": "Create new token",
+      "replaceHint": "The current token cannot be shown again. Creating a new one stops the current token at once.",
+      "expired": "The token has expired and no longer works. Create a new one when you need it."
     },
     "title": "My account",
     "nav": "My account",
