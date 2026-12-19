@@ -9,8 +9,8 @@ const HREF = 'https://app.ayatalbayan.com/classroom/96d2e9ca-1a2b-4c3d-8e4f-5a6b
 
 /**
  * At 360 px in RTL and LTR, light and dark: Android's in-app browser gets the Chrome button and
- * the copy, iOS's only the copy. Its 44 px buttons are its targets; under reduced motion it does not
- * drop in. The real notice is fixed to the top of the room; here each frame holds it in place.
+ * the copy, iOS's only the copy. Its 44 px buttons are its targets; under reduced motion it does
+ * not drop in. The real notice is fixed to the top of the room; here each frame holds it.
  */
 export function InAppNoticeShowcase() {
   return (

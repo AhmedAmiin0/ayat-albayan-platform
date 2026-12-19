@@ -24,7 +24,7 @@ describe('InAppNotice', () => {
 
   it('in an Android in-app browser, «افتح في Chrome» opens the page through a Chrome intent', () => {
     const assign = vi.fn();
-    vi.stubGlobal('location', { ...window.location, assign });
+    vi.stubGlobal('location', { href: HREF, assign });
     render(<InAppNotice ua={ANDROID_WA} href={HREF} />);
     expect(screen.getByRole('complementary', { name: t.classroom.inApp.body })).toBeTruthy();
     fireEvent.click(button(t.classroom.inApp.openChrome));

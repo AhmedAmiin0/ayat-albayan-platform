@@ -32,6 +32,7 @@ let sent: RoomEventReport[] = [];
 const events = () => sent.map((r) => `${r.event}:${r.reason ?? ''}`);
 // Trace lines leave on a microtask, which fake timers do not run.
 const flush = () => act(() => Promise.resolve());
+const tick = (ms: number) => act(() => void vi.advanceTimersByTime(ms));
 
 beforeEach(() => {
   sent = [];
@@ -58,9 +59,9 @@ describe('useRoom: a failed first join', () => {
   it('counts as failed while still connecting after the deadline, then retries', async () => {
     vi.useFakeTimers();
     const { make, result } = start(stalled(), fakeClient());
-    act(() => vi.advanceTimersByTime(CONNECT_TIMEOUT_MS - 1));
+    tick(CONNECT_TIMEOUT_MS - 1);
     expect(make).toHaveBeenCalledOnce();
-    act(() => vi.advanceTimersByTime(1));
+    tick(1);
     expect(make).toHaveBeenCalledTimes(2);
     expect(result.current.snap.status).toBe('connected');
     await flush();
@@ -72,7 +73,7 @@ describe('useRoom: a failed first join', () => {
     const asking = fakeClient();
     asking.connect.mockImplementation(() => new Promise(() => undefined));
     const { make, result } = start(asking);
-    act(() => vi.advanceTimersByTime(CONNECT_TIMEOUT_MS * 2));
+    tick(CONNECT_TIMEOUT_MS * 2);
     expect(make).toHaveBeenCalledOnce();
     expect(result.current.failure).toBeNull();
   });
@@ -81,8 +82,8 @@ describe('useRoom: a failed first join', () => {
     vi.useFakeTimers();
     const last = stalled();
     const { make, result } = start(stalled(), last);
-    act(() => vi.advanceTimersByTime(CONNECT_TIMEOUT_MS));
-    act(() => vi.advanceTimersByTime(CONNECT_TIMEOUT_MS));
+    tick(CONNECT_TIMEOUT_MS);
+    tick(CONNECT_TIMEOUT_MS);
     expect(make).toHaveBeenCalledTimes(2);
     expect(result.current.failure).toBe(t.classroom.error.server_unreachable);
     expect(last.disconnect).toHaveBeenCalled();

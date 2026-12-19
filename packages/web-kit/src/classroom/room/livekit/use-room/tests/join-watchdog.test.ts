@@ -8,6 +8,7 @@ import {
   faultText,
   watchConnect,
 } from '@ab/web-kit/classroom/room/livekit/use-room/join-watchdog';
+import type { JoinFault } from '@ab/web-kit/classroom/room/livekit/use-room/use-room.types';
 
 function watch(connect: () => Promise<MediaFailure[]>, status: RoomStatus = 'connecting') {
   const onFault = vi.fn();
@@ -61,19 +62,26 @@ describe('watchConnect', () => {
 });
 
 describe('a fault in words and codes', () => {
+  const failed = (error: unknown): JoinFault => ({ kind: 'error', error });
+  const named = Object.assign(new Error('x'), { name: 'NotAllowedError' });
+
   it.each([
-    ['a timeout', { kind: 'timeout' } as const, 'timeout', 'connect_timeout'],
-    ['livekit reason', { kind: 'error', error: { reasonName: 'ServerUnreachable' } } as const, 'ServerUnreachable', 'connect_failed'],
-    ['an error name', { kind: 'error', error: Object.assign(new Error('x'), { name: 'NotAllowedError' }) } as const, 'NotAllowedError', 'connect_failed'],
-    ['no shape at all', { kind: 'error', error: 'gone' } as const, 'unknown', 'connect_failed'],
-  ])('%s', (_label, fault, reason, event) => {
+    { label: 'a timeout', fault: { kind: 'timeout' } as const, reason: 'timeout' },
+    { label: 'a livekit reason', fault: failed({ reasonName: 'Cancelled' }), reason: 'Cancelled' },
+    { label: 'an error name', fault: failed(named), reason: 'NotAllowedError' },
+    { label: 'no shape at all', fault: failed('gone'), reason: 'unknown' },
+  ])('$label', ({ fault, reason }) => {
     expect(faultReason(fault)).toBe(reason);
-    expect(faultEvent(fault)).toBe(event);
   });
 
-  it('a stalled join reads as a server that cannot be reached, a refused one as connect_failed', () => {
-    expect(faultText('wss://lk.test', { kind: 'timeout' })).toBe(t.classroom.error.server_unreachable);
-    const refused = { kind: 'error', error: new Error('boom') } as const;
-    expect(faultText('wss://lk.test', refused)).toBe(t.classroom.error.connect_failed);
+  it('a timeout is connect_timeout, any other fault connect_failed', () => {
+    expect(faultEvent({ kind: 'timeout' })).toBe('connect_timeout');
+    expect(faultEvent(failed(named))).toBe('connect_failed');
+  });
+
+  it('a stalled join reads as a server out of reach, a refused one as connect_failed', () => {
+    const { server_unreachable, connect_failed } = t.classroom.error;
+    expect(faultText('wss://lk.test', { kind: 'timeout' })).toBe(server_unreachable);
+    expect(faultText('wss://lk.test', failed(new Error('boom')))).toBe(connect_failed);
   });
 });

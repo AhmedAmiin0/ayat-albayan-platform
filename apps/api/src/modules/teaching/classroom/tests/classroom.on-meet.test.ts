@@ -15,15 +15,15 @@ function onMeet(row: object | null, auto = false) {
 
 describe('ClassroomRepo.onMeet', () => {
   it.each([
-    ['a static teacher with a lesson link', 'static', MEET, false, true],
-    ['a static teacher without a link', 'static', null, false, false],
-    ['a platform teacher, even with a link', 'platform', MEET, false, false],
-    ['no own mode while the academy switch is off', null, MEET, false, true],
-    ['no own mode while the academy switch is on', null, MEET, true, false],
-    ['a blank link', 'static', '  ', false, false],
-  ])('%s', async (_label, mode, link, auto, expected) => {
+    { label: 'static mode with a lesson link', mode: 'static', link: MEET, auto: false, on: true },
+    { label: 'static mode without a link', mode: 'static', link: null, auto: false, on: false },
+    { label: 'platform mode, even with a link', mode: 'platform', link: MEET, auto: false, on: false },
+    { label: 'no mode, the academy switch off', mode: null, link: MEET, auto: false, on: true },
+    { label: 'no mode, the academy switch on', mode: null, link: MEET, auto: true, on: false },
+    { label: 'a blank link', mode: 'static', link: '  ', auto: false, on: false },
+  ])('$label', async ({ mode, link, auto, on }) => {
     const row = { meeting_link: link, teacher: { meeting_mode: mode } };
-    expect(await onMeet(row, auto)).toBe(expected);
+    expect(await onMeet(row, auto)).toBe(on);
   });
 
   it('a lesson that is gone is not on Meet (the 404 comes first)', async () => {
