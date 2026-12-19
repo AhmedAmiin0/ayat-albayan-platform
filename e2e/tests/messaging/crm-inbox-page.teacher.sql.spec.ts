@@ -12,7 +12,7 @@ import {
   inboxWorld,
 } from '../../support/messaging/crm-inbox/world';
 
-// docs/77-crm-inbox-plan ownership rules (migration 20261224000130): a teacher keeps today's set
+// docs/77-crm-inbox-plan ownership rules (migration 20261227000130): a teacher keeps today's set
 // (teacher_thread_phones: their active students' families) plus the chats assigned to them; the
 // unassigned ones only with inbox.claim; every chat only with inbox.read_all. Rolled back.
 
@@ -26,7 +26,7 @@ const today = async (tx: Tx, teacherProfile: string): Promise<string[]> => {
   return rows.map((r) => r.phone_e164).filter((p) => p !== OWN && PHONES.some((x) => x === p));
 };
 
-test.describe('crm_inbox_page: teachers (20261224000130)', () => {
+test.describe('crm_inbox_page: teachers (20261227000130)', () => {
   test.beforeEach(() =>
     test.skip(test.info().project.name !== 'desktop', 'database only: one run'),
   );

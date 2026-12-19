@@ -5,7 +5,7 @@ import type { CrmClaimPair, CrmQueueChat, CrmTurnRow } from './store.types';
 
 const BATCH = 50;
 
-/** The two inbox jobs' reads and writes (migration 20261224000140). */
+/** The two inbox jobs' reads and writes (migration 20261227000140). */
 @Injectable()
 export class CrmInboxJobsRepo {
   constructor(@Inject(DB) private readonly db: Db) {}

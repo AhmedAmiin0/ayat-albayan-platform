@@ -3,7 +3,7 @@ import type { Database, Tables } from '@ab/db';
 
 type Fns = Database['public']['Functions'];
 
-/** One row of crm_inbox_page (migration 20261224000130): phones for every role. */
+/** One row of crm_inbox_page (migration 20261227000130): phones for every role. */
 export type CrmPageRow = Fns['crm_inbox_page']['Returns'][number];
 export type CrmTeamRow = Fns['crm_inbox_team']['Returns'][number];
 export type CrmQueueRow = Fns['crm_inbox_queue']['Returns'][number];

@@ -4,7 +4,7 @@ import { conversationStatusEventKindSchema } from './conversation-status.schemas
 import type { ConversationStatusEvent, ConversationStatusStep } from './conversation-status.types';
 
 // docs/77-crm-inbox-plan Task 3: null = refused. The messages trigger (migration
-// 20261224000110) mirrors the four message rows exactly.
+// 20261227000110) mirrors the four message rows exactly.
 const STATUS_TABLE = z
   .record(
     conversationStatusEventKindSchema,

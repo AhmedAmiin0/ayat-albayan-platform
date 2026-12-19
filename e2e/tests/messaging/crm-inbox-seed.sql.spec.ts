@@ -4,7 +4,7 @@ import { USERS } from '../../support/core/users';
 import { staffUser } from '../../support/messaging/crm';
 import { SEED, conversationOf, message, toDefaults } from '../../support/messaging/crm-inbox/rows';
 
-// docs/77-crm-inbox-plan (migration 20261224000120): the first switch-on state fills only rows
+// docs/77-crm-inbox-plan (migration 20261227000120): the first switch-on state fills only rows
 // still at their defaults: the lead's owner as assignee; pending when the family wrote last within
 // 7 days, open when anyone wrote within 7 days, else closed at the last message (an old chat where
 // the family wrote last too). Running it twice changes nothing.
@@ -37,7 +37,7 @@ async function chats(tx: Tx, owner: string): Promise<void> {
 
 const snapshot = async (tx: Tx) => Promise.all(PHONES.map(async (p) => conversationOf(tx, p)));
 
-test.describe('crm inbox seed (20261224000120)', () => {
+test.describe('crm inbox seed (20261227000120)', () => {
   test.beforeEach(() =>
     test.skip(test.info().project.name !== 'desktop', 'database only: one run'),
   );

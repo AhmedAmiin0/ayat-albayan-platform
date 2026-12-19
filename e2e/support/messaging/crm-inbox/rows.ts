@@ -3,12 +3,12 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Tx } from '../../core/rls';
 
-// SQL helpers for the inbox specs (docs/77-crm-inbox-plan Task 2, migrations 20261224000100-130).
+// SQL helpers for the inbox specs (docs/77-crm-inbox-plan Task 2, migrations 20261227000100-130).
 
 const MIGRATIONS = join(import.meta.dirname, '../../../../packages/db/supabase/migrations');
 
 /** The seed migration's text, run again inside a rolled-back spec. */
-export const SEED = readFileSync(join(MIGRATIONS, '20261224000120_inbox_seed.sql'), 'utf8');
+export const SEED = readFileSync(join(MIGRATIONS, '20261227000120_inbox_seed.sql'), 'utf8');
 
 interface ConversationRow {
   id: string;

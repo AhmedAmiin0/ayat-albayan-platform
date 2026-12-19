@@ -3,7 +3,7 @@ import { rolledBack, type Tx } from '../../support/core/rls';
 import { staffUser } from '../../support/messaging/crm';
 import { conversationOf, message } from '../../support/messaging/crm-inbox/rows';
 
-// docs/77-crm-inbox-plan (migration 20261224000140): each inbox write emits its domain event in
+// docs/77-crm-inbox-plan (migration 20261227000140): each inbox write emits its domain event in
 // the same transaction, a lost race writes and emits nothing, and the auto-assign claim is
 // idempotent by its dedup id. Rolled back; database only, nothing is sent.
 
@@ -14,7 +14,7 @@ const eventsOf = async (tx: Tx, kind: string, id: string) =>
     select id, payload from public.domain_events
     where kind = ${kind} and payload ->> 'conversation_id' = ${id}`;
 
-test.describe('crm inbox writes (20261224000140)', () => {
+test.describe('crm inbox writes (20261227000140)', () => {
   test.beforeEach(() =>
     test.skip(test.info().project.name !== 'desktop', 'database only: one run'),
   );

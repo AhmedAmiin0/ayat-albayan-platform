@@ -3,7 +3,7 @@ import { as, family, rolledBack, userId, type Tx } from '../../support/core/rls'
 import { USERS } from '../../support/core/users';
 import { staffUser } from '../../support/messaging/crm';
 
-// docs/77-crm-inbox-plan (migration 20261224000100): notes and read marks are read like messages.
+// docs/77-crm-inbox-plan (migration 20261227000100): notes and read marks are read like messages.
 // The admin reads all; sales the chats of my_sales_phones(); a teacher no note and no one else's
 // read mark (teachers go through the API); a profile its own read marks. Nobody signed in writes.
 
@@ -58,7 +58,7 @@ async function world(tx: Tx): Promise<People> {
   return { admin, sales, teacher, ids: rows.map((r) => r.id) };
 }
 
-test.describe('crm inbox notes and reads RLS (20261224000100)', () => {
+test.describe('crm inbox notes and reads RLS (20261227000100)', () => {
   test.beforeEach(() =>
     test.skip(test.info().project.name !== 'desktop', 'database only: one run'),
   );

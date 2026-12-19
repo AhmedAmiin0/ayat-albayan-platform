@@ -4,7 +4,7 @@ import { USERS } from '../../support/core/users';
 import { staffUser } from '../../support/messaging/crm';
 import { conversationOf, message } from '../../support/messaging/crm-inbox/rows';
 
-// docs/77-crm-inbox-plan (migration 20261224000140, crm_inbox_assign_queue): auto-assign takes
+// docs/77-crm-inbox-plan (migration 20261227000140, crm_inbox_assign_queue): auto-assign takes
 // only pending, unassigned WhatsApp chats of leads that are not a family, newest family message
 // first, each with its lead's enabled owner. Rolled back; database only, nothing is sent.
 
@@ -51,7 +51,7 @@ async function chats(tx: Tx): Promise<{ owner: string; admin: string }> {
   return { owner, admin };
 }
 
-test.describe('crm inbox auto-assign queue (20261224000140)', () => {
+test.describe('crm inbox auto-assign queue (20261227000140)', () => {
   test.beforeEach(() =>
     test.skip(test.info().project.name !== 'desktop', 'database only: one run'),
   );

@@ -2,9 +2,9 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { migrationPath } from '@/common/db/repo-paths.test-util';
 
-// Migration 20261224000130 read as text; the page per role × key runs on a real database in
+// Migration 20261227000130 read as text; the page per role × key runs on a real database in
 // e2e/tests/messaging/crm-inbox-page.sql.spec.ts.
-const raw = readFileSync(migrationPath('20261224000130_inbox_page.sql'), 'utf8');
+const raw = readFileSync(migrationPath('20261227000130_inbox_page.sql'), 'utf8');
 const sql = raw.replace(/--.*$/gm, '');
 
 const FUNCTIONS = [
@@ -16,7 +16,7 @@ const FUNCTIONS = [
   'crm_inbox_queue()',
 ];
 
-describe('migration 20261224000130: the inbox page, team and queue', () => {
+describe('migration 20261227000130: the inbox page, team and queue', () => {
   it('has a lock timeout and a manual rollback', () => {
     expect(sql).toContain("set local lock_timeout = '5s';");
     expect(raw).toContain('MANUAL ROLLBACK');

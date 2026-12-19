@@ -5,7 +5,7 @@ import type { CrmChatRow, CrmPageAsk, CrmPageRow, CrmQueueRow, CrmTeamRow } from
 
 const STAFF_ROLES = ['admin', 'sales', 'teacher'] as const;
 
-/** The gated inbox's reads (migrations 20261224000130, 140): service-role RPCs and names. */
+/** The gated inbox's reads (migrations 20261227000130, 140): service-role RPCs and names. */
 @Injectable()
 export class CrmInboxRepo {
   constructor(@Inject(DB) private readonly db: Db) {}
