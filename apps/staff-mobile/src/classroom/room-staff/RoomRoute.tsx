@@ -3,7 +3,7 @@ import { Linking } from 'react-native';
 import { parseTarget, roomWebUrl } from './join-target';
 import { type BackSource, RoomNotice, RoomScreen, useNativeRoom } from '@ab/mobile-kit/room';
 import type { RoomTarget } from '@ab/schedule';
-import { t } from '@ab/mobile-kit';
+import { t, usePublicConfig } from '@ab/mobile-kit';
 import { fetchJoin } from './fetch-join';
 import { staffHost } from './staff-host';
 import { useRoomChat } from './use-room-chat';
@@ -44,6 +44,7 @@ export function RoomRoute() {
   const native = useNativeRoom();
   const chat = useRoomChat(params.student ?? null);
   const mushaf = useStaffMushaf(target);
+  const board = { enabled: usePublicConfig().classroom_phone_board_enabled };
   const navigation = useNavigation();
   const backSource: BackSource = (listener) => navigation.addListener('beforeRemove', listener);
   const platform = native.data;
@@ -64,6 +65,7 @@ export function RoomRoute() {
       mushaf={mushaf.options}
       books={mushaf.books}
       video={mushaf.video}
+      board={board}
       share={mushaf.share}
       onJoinedAs={mushaf.onJoinedAs}
       onBrowser={() => void Linking.openURL(roomWebUrl(target))}

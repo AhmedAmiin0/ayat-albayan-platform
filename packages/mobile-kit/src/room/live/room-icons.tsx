@@ -1,3 +1,4 @@
+import { I18nManager } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 // The room's own line icons (24 grid, as the calls' call-icons.tsx): decorative, every button
@@ -8,13 +9,15 @@ interface RoomIconProps {
   size?: number;
 }
 
-const draw = (paths: readonly string[]) =>
+/** `mirror`: the arrow turns with the reading order (undo points to where text begins). */
+const draw = (paths: readonly string[], mirror = false) =>
   function RoomIcon({ color, size = 22 }: RoomIconProps) {
     return (
       <Svg
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
         viewBox="0 0 24 24"
+        style={{ transform: [{ scaleX: mirror && I18nManager.isRTL ? -1 : 1 }] }}
         width={size}
         height={size}
         fill="none"
@@ -51,6 +54,12 @@ export const BookIcon = draw([
   'M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5Z',
   'M12 6.5v13',
 ]);
+/** A board on its stand: the shared whiteboard. */
+export const BoardIcon = draw(['M3 4.5h18v11H3z', 'M12 15.5V20M8 20h8']);
+export const UndoIcon = draw(['M9 14 4 9l5-5', 'M4 9h10.5a5.5 5.5 0 0 1 0 11H11'], true);
+export const EraserIcon = draw(['m7 21-4-4L14 6l7 7-8 8Z', 'M10 10l7 7M7 21h14']);
+export const ClearIcon = draw(['M4 7h16M10 11v6M14 11v6', 'M6 7l1 13h10l1-13M9 7V4h6v3']);
+export const CloseIcon = draw(['M6 6l12 12M18 6 6 18']);
 /** A phone screen with an arrow out: share one's screen. */
 export const ScreenIcon = draw(['M7 3h10v18H7z', 'M12 14V8M9.5 10.5 12 8l2.5 2.5', 'M11 18h2']);
 /** A raised hand: ask the teacher. */

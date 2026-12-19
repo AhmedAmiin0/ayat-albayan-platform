@@ -50,6 +50,7 @@ describe('public settings', () => {
         'classroom_books_enabled', 'books_max_mb',
         ...CRM_SETTING_KEYS,
         'classroom_video_enabled', 'classroom_phone_share_enabled',
+        'classroom_phone_board_enabled',
       ].sort(),
     );
     expect(publicSettings({ ...SETTING_DEFAULTS, messaging_enabled: true })).toEqual(

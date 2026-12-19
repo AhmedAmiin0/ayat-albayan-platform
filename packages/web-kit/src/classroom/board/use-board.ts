@@ -1,9 +1,16 @@
 import type { JoinRole } from '@ab/schedule';
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import type { RoomController } from '@ab/web-kit/classroom/room/livekit/use-room';
-import { canAllowStudents, canDraw, canManageBoard, EMPTY_BOARD, lastStrokeOf, type BoardState, type PenColor } from './model/model';
-import type { BoardMessage } from './model/messages';
-import { boardReducer } from './model/reducer';
+import {
+  boardReducer,
+  canAllowStudents,
+  canDraw,
+  canManageBoard,
+  EMPTY_BOARD,
+  lastStrokeOf,
+  type BoardState,
+} from '@ab/client-core/board';
+import type { BoardMessage, PenColor } from '@ab/shared/board';
 import { useBoardSync } from './use-board-sync';
 import { usePen, type BoardTool, type Pen } from './use-pen';
 

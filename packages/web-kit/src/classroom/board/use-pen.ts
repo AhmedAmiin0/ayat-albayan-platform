@@ -1,6 +1,6 @@
 import { useCallback, useRef } from 'react';
-import { ERASER_WIDTH, PEN_WIDTH, strokeId, type PenColor, type Stroke } from './model/model';
-import type { BoardInput } from './model/reducer';
+import { ERASER_WIDTH, PEN_WIDTH, strokeId, type BoardInput } from '@ab/client-core/board';
+import type { PenColor, Stroke } from '@ab/shared/board';
 import type { BoardSend } from './use-board-sync';
 
 export type BoardTool = 'pen' | 'eraser';
