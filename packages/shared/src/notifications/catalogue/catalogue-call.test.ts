@@ -3,7 +3,7 @@ import { SETTING_DEFAULTS } from '@ab/settings';
 import { resolveRule } from '../rules.effective';
 import { RULE_SETTING_KEYS, type RuleSettings } from '../rules.legacy';
 import { notificationEntry } from './catalogue';
-import { CALL_ENTRIES } from './catalogue.attend';
+import { CALL_ENTRIES } from './catalogue-call';
 
 const legacy = (): RuleSettings =>
   Object.fromEntries(RULE_SETTING_KEYS.map((k) => [k, SETTING_DEFAULTS[k]])) as RuleSettings;

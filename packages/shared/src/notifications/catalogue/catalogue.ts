@@ -1,4 +1,5 @@
-import { ATTEND_ENTRIES, CALL_ENTRIES } from './catalogue.attend';
+import { ATTEND_ENTRIES } from './catalogue.attend';
+import { CALL_ENTRIES } from './catalogue-call';
 import { FAMILY_ENTRIES } from './catalogue.family';
 import { MANUAL_ENTRIES, PUSH_ENTRIES } from './catalogue.other';
 import type { NotificationEntry } from './catalogue.types';
