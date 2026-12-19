@@ -1,4 +1,5 @@
 import { ChannelLessonBar, ChannelScreen, t } from '@ab/mobile-kit';
+import { ChatRing } from '@/chat/ChatRing';
 import { useFamilyChatScreen } from './use-family-chat-screen';
 
 /**
@@ -13,7 +14,12 @@ export function FamilyChatScreen() {
       title={t.studentChannel.portalTab}
       media={media}
       cards={cards}
-      banner={<ChannelLessonBar refs={refs} tz={tz} onJoin={join} error={error} />}
+      banner={
+        <>
+          <ChannelLessonBar refs={refs} tz={tz} onJoin={join} error={error} />
+          <ChatRing studentId={refs.studentId} />
+        </>
+      }
     />
   );
 }
