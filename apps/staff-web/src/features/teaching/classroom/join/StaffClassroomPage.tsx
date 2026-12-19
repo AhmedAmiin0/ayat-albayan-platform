@@ -13,7 +13,7 @@ import {
   opensAtOf,
   opensAtText,
 } from '@ab/web-kit';
-import { ClassroomRoom, InAppNotice } from '@ab/web-kit/room';
+import { ClassroomRoom } from '@ab/web-kit/room';
 import type { RoomClient } from '@ab/web-kit';
 import { classroomKeys } from '@/features/teaching/classroom/api/classroom.keys';
 import { useClassroomBooks } from '@/features/teaching/classroom/books';
@@ -66,6 +66,8 @@ export function StaffClassroomPage({ lessonId, make, join: joiner = joinRoom, pr
   const { cycle } = useClock();
   const problemOf = problem ?? ((e: unknown) => lessonProblem(e, cycle));
   const [attempt, setAttempt] = useState(0);
+  // Here, not in the room: a rejoin remounts the room and must not bring a closed notice back.
+  const [noticeClosed, setNoticeClosed] = useState(false);
   const queryClient = useQueryClient();
   const join = useJoin(lessonId, attempt, joiner);
   const shared = { lessonId, role: join.data?.role, lesson: joiner === joinRoom };
@@ -88,16 +90,14 @@ export function StaffClassroomPage({ lessonId, make, join: joiner = joinRoom, pr
   }
   if (join.error) return <Notice onRetry={retry}>{problemOf(join.error)}</Notice>;
   return (
-    <>
-      <InAppNotice ua={navigator.userAgent} href={window.location.href} />
-      <ClassroomRoom
-        join={join.data}
-        {...(make && { make })}
-        onRejoin={retry}
-        mushaf={mushaf}
-        books={books}
-        video={video}
-      />
-    </>
+    <ClassroomRoom
+      join={join.data}
+      {...(make && { make })}
+      onRejoin={retry}
+      mushaf={mushaf}
+      books={books}
+      video={video}
+      inApp={{ closed: noticeClosed, onClose: () => setNoticeClosed(true) }}
+    />
   );
 }

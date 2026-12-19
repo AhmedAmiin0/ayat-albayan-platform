@@ -4,7 +4,7 @@ import type { InAppNoticeProps } from './InAppNotice.types';
 import { useInAppNotice } from './use-in-app-notice';
 
 /**
- * Over the room, not instead of it: WhatsApp's and similar in-app browsers hold the sound back and
+ * In the room's top, not over it: WhatsApp's and similar in-app browsers hold the sound back and
  * may reload the page, so staff are offered Chrome (Android) or the link to paste there.
  */
 export function InAppNotice(props: InAppNoticeProps) {
@@ -12,32 +12,43 @@ export function InAppNotice(props: InAppNoticeProps) {
   if (!notice.open) return null;
   return (
     <aside
-      aria-labelledby={notice.id}
-      className="fixed inset-x-3 top-3 z-50 mx-auto grid max-w-md animate-drop-in gap-3 rounded-lg border border-rule bg-raised p-3 shadow-pop"
+      aria-label={t.classroom.inApp.label}
+      aria-describedby={notice.id}
+      className="grid gap-3 rounded-md border border-rule bg-raised p-3"
     >
       <p id={notice.id} className="text-sm text-ink">
         {t.classroom.inApp.body}
       </p>
       <div className="flex flex-wrap gap-2">
         {notice.openChrome && (
-          <Button type="button" size="sm" onClick={notice.openChrome}>
+          <Button type="button" size="sm" className="sm:min-h-11" onClick={notice.openChrome}>
             {t.classroom.inApp.openChrome}
           </Button>
         )}
-        <Button type="button" size="sm" variant="secondary" onClick={notice.copyLink}>
+        <Button
+          type="button"
+          size="sm"
+          variant="secondary"
+          className="sm:min-h-11"
+          onClick={notice.copyLink}
+        >
           {t.classroom.inApp.copyLink}
         </Button>
-        <Button type="button" size="sm" variant="ghost" onClick={notice.close}>
+        <Button
+          type="button"
+          size="sm"
+          variant="ghost"
+          className="sm:min-h-11"
+          onClick={notice.close}
+        >
           {t.common.close}
         </Button>
       </div>
-      {notice.copy === 'copied' && (
-        <p role="status" className="text-xs text-ink-2">
-          {t.classroom.inApp.copied}
-        </p>
-      )}
-      {notice.copy === 'failed' && (
-        <p role="status" dir="ltr" className="select-all break-all text-xs text-ink-2">
+      <p role="status" className="text-sm text-ink-2 empty:sr-only">
+        {notice.note}
+      </p>
+      {notice.byHand && (
+        <p dir="ltr" className="select-all break-all text-sm text-ink">
           {props.href}
         </p>
       )}

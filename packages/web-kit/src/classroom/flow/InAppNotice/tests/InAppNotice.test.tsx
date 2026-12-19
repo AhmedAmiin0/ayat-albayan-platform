@@ -14,44 +14,67 @@ const CHROME =
 const HREF = 'https://app.ayatalbayan.com/classroom/l-1';
 const button = (name: string) => screen.getByRole('button', { name });
 
+function notice(ua: string, closed = false) {
+  const onLeave = vi.fn();
+  const onClose = vi.fn();
+  const props = { ua, href: HREF, onLeave, onClose };
+  const view = render(<InAppNotice {...props} closed={closed} />);
+  const rerender = (c: boolean) => view.rerender(<InAppNotice {...props} closed={c} />);
+  return { onLeave, onClose, rerender };
+}
+
 afterEach(() => vi.unstubAllGlobals());
 
 describe('InAppNotice', () => {
   it('shows nothing in a real browser', () => {
-    const { container } = render(<InAppNotice ua={CHROME} href={HREF} />);
-    expect(container.innerHTML).toBe('');
+    notice(CHROME);
+    expect(screen.queryByRole('complementary')).toBeNull();
   });
 
-  it('in an Android in-app browser, «افتح في Chrome» opens the page through a Chrome intent', () => {
+  it('is named briefly and described by its body', () => {
+    notice(ANDROID_WA);
+    const card = screen.getByRole('complementary', { name: t.classroom.inApp.label });
+    expect(card.getAttribute('aria-describedby')).toBeTruthy();
+    expect(screen.getByRole('complementary', { description: t.classroom.inApp.body })).toBe(card);
+  });
+
+  it('«افتح في Chrome» leaves the room first, then opens the page through a Chrome intent', () => {
     const assign = vi.fn();
     vi.stubGlobal('location', { href: HREF, assign });
-    render(<InAppNotice ua={ANDROID_WA} href={HREF} />);
-    expect(screen.getByRole('complementary', { name: t.classroom.inApp.body })).toBeTruthy();
+    const { onLeave } = notice(ANDROID_WA);
     fireEvent.click(button(t.classroom.inApp.openChrome));
     expect(assign).toHaveBeenCalledExactlyOnceWith(chromeIntentUrl(ANDROID_WA, HREF));
+    expect(onLeave).toHaveBeenCalledOnce();
+    const [left] = onLeave.mock.invocationCallOrder;
+    const [opened] = assign.mock.invocationCallOrder;
+    expect(left).toBeLessThan(opened ?? 0);
   });
 
-  it('on iOS offers only the copy, and says when the link is copied', async () => {
+  it('on iOS offers only the copy, and its status line says the link is copied', async () => {
     const writeText = vi.fn(() => Promise.resolve());
     vi.stubGlobal('navigator', { userAgent: IOS_IG, clipboard: { writeText } });
-    render(<InAppNotice ua={IOS_IG} href={HREF} />);
+    notice(IOS_IG);
+    expect(screen.getByRole('status').textContent).toBe('');
     expect(screen.queryByRole('button', { name: t.classroom.inApp.openChrome })).toBeNull();
     fireEvent.click(button(t.classroom.inApp.copyLink));
-    expect(await screen.findByText(t.classroom.inApp.copied)).toBeTruthy();
+    expect(await screen.findByText(t.classroom.inApp.copied)).toBe(screen.getByRole('status'));
     expect(writeText).toHaveBeenCalledWith(HREF);
+    expect(screen.queryByText(HREF)).toBeNull();
   });
 
-  it('with no clipboard, shows the link to copy by hand', async () => {
+  it('with no clipboard, says it could not copy and shows the link to copy by hand', async () => {
     vi.stubGlobal('navigator', { userAgent: ANDROID_WA });
-    render(<InAppNotice ua={ANDROID_WA} href={HREF} />);
+    notice(ANDROID_WA);
     fireEvent.click(button(t.classroom.inApp.copyLink));
-    expect(await screen.findByText(HREF)).toBeTruthy();
-    expect(screen.queryByText(t.classroom.inApp.copied)).toBeNull();
+    expect(await screen.findByText(t.classroom.inApp.copyFailed)).toBe(screen.getByRole('status'));
+    expect(screen.getByText(HREF)).toBeTruthy();
   });
 
-  it('«إغلاق» puts it away and leaves the page as it was', () => {
-    render(<InAppNotice ua={ANDROID_WA} href={HREF} />);
+  it('«إغلاق» asks the page to keep it closed, and a closed notice shows nothing', () => {
+    const { onClose, rerender } = notice(ANDROID_WA);
     fireEvent.click(button(t.common.close));
-    expect(screen.queryByText(t.classroom.inApp.body)).toBeNull();
+    expect(onClose).toHaveBeenCalledOnce();
+    rerender(true);
+    expect(screen.queryByRole('complementary')).toBeNull();
   });
 });

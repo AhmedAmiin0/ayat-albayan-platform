@@ -5691,12 +5691,14 @@
     "shareOn": "Share screen",
     "shareOff": "Stop sharing",
     "enableAudio": "Enable sound",
-    "audioBlocked": "Sound is paused on this device — tap anywhere to play it",
+    "audioBlocked": "The lesson sound is paused on this device, tap anywhere to hear it",
     "inApp": {
-      "body": "The lesson room works best in the academy app or in a browser such as Chrome; sound may stop inside WhatsApp's browser and similar apps.",
+      "label": "Open the room in a browser",
+      "body": "The room works best in the phone's browser, such as Chrome or Safari; sound may stop inside WhatsApp's browser and similar apps.",
       "openChrome": "Open in Chrome",
       "copyLink": "Copy the room link",
-      "copied": "Link copied, paste it in Chrome"
+      "copied": "Link copied, paste it in the phone's browser",
+      "copyFailed": "Could not copy automatically; press and hold the link to copy it, then paste it in your browser"
     },
     "you": "You",
     "speaking": "Speaking",
@@ -5773,7 +5775,7 @@
       "server_unreachable": "The classroom server could not be reached. Check your connection; if it keeps happening, ask the administrators to check the server settings",
       "cannot_mute": "You cannot mute this participant",
       "audio_failed": "Could not play the lesson sound on this device, tap anywhere to try again",
-      "lesson_on_meet": "This lesson is held on Google Meet, so no platform room link is sent for it"
+      "lesson_on_meet": "This lesson is held on Google Meet: send the family the Meet link saved on the lesson instead of a platform room link"
     },
     "admin": {
       "nav": "Online classrooms",

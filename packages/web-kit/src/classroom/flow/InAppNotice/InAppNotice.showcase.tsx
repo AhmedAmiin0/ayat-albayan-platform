@@ -6,11 +6,12 @@ const ANDROID_WHATSAPP =
 const IOS_INSTAGRAM =
   'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 345.0.0.0';
 const HREF = 'https://app.ayatalbayan.com/classroom/96d2e9ca-1a2b-4c3d-8e4f-5a6b7c8d9e0f';
+const noop = () => undefined;
 
 /**
  * At 360 px in RTL and LTR, light and dark: Android's in-app browser gets the Chrome button and
- * the copy, iOS's only the copy. Its 44 px buttons are its targets; under reduced motion it does
- * not drop in. The real notice is fixed to the top of the room; here each frame holds it.
+ * the copy, iOS's only the copy. Its buttons keep a 44 px target on every width; it sits in the
+ * room's top, so the stage below it shrinks instead of being covered.
  */
 export function InAppNoticeShowcase() {
   return (
@@ -21,9 +22,15 @@ export function InAppNoticeShowcase() {
           aria-label={f.key}
           dir={f.dir}
           data-theme={f.theme}
-          className="relative grid h-56 max-w-90 transform-gpu gap-2 bg-page p-3"
+          className="grid max-w-90 gap-2 bg-page p-3"
         >
-          <InAppNotice ua={f.dir === 'rtl' ? ANDROID_WHATSAPP : IOS_INSTAGRAM} href={HREF} />
+          <InAppNotice
+            ua={f.dir === 'rtl' ? ANDROID_WHATSAPP : IOS_INSTAGRAM}
+            href={HREF}
+            onLeave={noop}
+            closed={false}
+            onClose={noop}
+          />
         </section>
       ))}
     </div>

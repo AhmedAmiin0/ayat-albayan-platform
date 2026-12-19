@@ -10,6 +10,7 @@ import {
   type RoomKit,
 } from '@ab/web-kit/classroom/flow/room-kit';
 import type { AppSide as RoomVariant } from '@ab/catalog';
+import type { InAppSlot } from '@ab/web-kit/classroom/flow/InAppNotice';
 import { createLivekitRoom } from '@ab/web-kit/classroom/room/livekit/livekit-room';
 import { useRoom } from '@ab/web-kit/classroom/room/livekit/use-room';
 import { LiveRoom } from '@ab/web-kit/classroom/room/components/LiveRoom';
@@ -40,6 +41,8 @@ export interface ClassroomRoomProps {
   books?: BookRoomOptions;
   /** The watch-together video (docs/78): the admin switch shows «Video by link». */
   video?: VideoRoomOptions;
+  /** Staff pages: offer Chrome or the link inside WhatsApp's and similar in-app browsers. */
+  inApp?: InAppSlot;
 }
 
 interface CallProps extends ClassroomRoomProps {
