@@ -32,9 +32,9 @@ export function LessonCall(props: LessonCallProps) {
         overflow: 'hidden',
       }}
     >
-      <CallBackdrop c={v.c} still={v.still} />
+      <CallBackdrop c={v.c} />
       <CallHeader c={v.c} still={v.still} academy={v.words.academy} live={v.words.live} />
-      <MihrabFrame c={v.c} still={v.still} letter={v.letter} avatarLabel={v.avatarLabel} />
+      <MihrabFrame c={v.c} still={v.still} letter={v.letter} fit={v.fit} />
       <CallerInfo c={v.c} name={v.name} subtitle={v.subtitle} chip={v.chip} />
       <View style={{ alignSelf: 'stretch', alignItems: 'center', gap: space[4] }}>
         <JoinSlider c={v.c} still={v.still} dir={v.dir} words={v.words} onAnswer={props.onAnswer} />

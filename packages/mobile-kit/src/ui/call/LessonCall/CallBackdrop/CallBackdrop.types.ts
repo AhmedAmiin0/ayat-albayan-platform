@@ -1,3 +1,5 @@
-import type { CallPartProps } from '../LessonCall.types';
+import type { CallPalette } from '@ab/catalog';
 
-export type CallBackdropProps = CallPartProps;
+export interface CallBackdropProps {
+  c: CallPalette;
+}

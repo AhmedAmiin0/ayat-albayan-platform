@@ -1,1 +1,0 @@
-export { Rosette } from './Rosette';

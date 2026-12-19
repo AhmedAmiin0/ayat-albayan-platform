@@ -4,21 +4,23 @@ import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { RingButton } from './RingButton';
 
 const noop = () => undefined;
+const left = { key: 'left', n: 2 } as const;
+const spent = { key: 'tomorrow', n: 2 } as const;
 const view = (over: Partial<RingButtonView>): RingButtonView => ({
-  ...{ show: true, label: 'toStudent', enabled: true, status: null },
+  ...{ show: true, label: 'toStudent', enabled: true, status: null, hint: left },
   ...over,
 });
 
 const FACES: readonly { key: string; view: RingButtonView; refusal?: string }[] = [
   { key: 'to-student', view: view({}) },
   { key: 'to-teacher', view: view({ label: 'toTeacher' }) },
-  { key: 'ringing', view: view({ label: 'ringing', enabled: false }) },
+  { key: 'ringing', view: view({ label: 'ringing', enabled: false, hint: null }) },
   { key: 'declined', view: view({ status: 'declined' }) },
   { key: 'missed', view: view({ status: 'missed' }) },
   { key: 'answered', view: view({ status: 'answered' }) },
   {
     key: 'limit',
-    view: view({ label: 'limit', enabled: false, status: 'missed' }),
+    view: view({ label: 'limit', enabled: false, status: 'missed', hint: spent }),
     refusal: t.lessonCall.refusal.daily_limit,
   },
 ];

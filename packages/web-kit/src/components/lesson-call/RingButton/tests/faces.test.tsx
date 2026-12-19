@@ -6,7 +6,7 @@ import { RingButton } from '@ab/web-kit/components/lesson-call';
 
 const w = t.lessonCall.button;
 const face = (over: Partial<RingButtonView> = {}): RingButtonView => ({
-  ...{ show: true, label: 'toStudent', enabled: true, status: null },
+  ...{ show: true, label: 'toStudent', enabled: true, status: null, hint: null },
   ...over,
 });
 const draw = (view: RingButtonView, more: { busy?: boolean; refusal?: string | null } = {}) => {
@@ -70,6 +70,15 @@ describe('the last ring under the button', () => {
   ] as const)('%s says so', (status, text) => {
     draw(face({ status }));
     expect(screen.getByRole('status').textContent).toBe(text);
+  });
+
+  it.each([
+    [{ key: 'left', n: 2 } as const, w.left.replace('{n}', '2')],
+    [{ key: 'tomorrow', n: 4 } as const, w.tomorrow.replace('{n}', '4')],
+  ])('the help line carries its count: %o', (hint, text) => {
+    draw(face({ hint }));
+    expect(screen.getByText(text)).toBeTruthy();
+    expect(screen.queryByRole('status')).toBeNull();
   });
 
   it('no last ring: no status line', () => {

@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react-native';
-import { Animated, Easing } from 'react-native';
+import { Animated } from 'react-native';
 import { callScreen, callScreenMotion } from '@ab/catalog';
 import { MihrabFrame } from '../MihrabFrame';
 
@@ -8,23 +8,19 @@ const delay = jest.spyOn(Animated, 'delay');
 const loop = jest.spyOn(Animated, 'loop');
 const hidden = { includeHiddenElements: true };
 const c = callScreen.dark;
-const { rosette, swing, glow, pulse } = callScreenMotion;
+const { swing, glow, pulse } = callScreenMotion;
 
 beforeEach(() => jest.clearAllMocks());
 
 const frame = (still: boolean) => (
-  <MihrabFrame c={c} still={still} letter="م" avatarLabel="صورة محمد" />
+  <MihrabFrame c={c} still={still} letter="م" fit={1} />
 );
 
-test('the rosette turns linearly once in 90 s; the lantern swings and glows', async () => {
+test('the lantern swings and glows, two pulses spread: four loops, nothing turns', async () => {
   await render(frame(false));
-  const configs = timing.mock.calls.map(([, config]) => config);
-  expect(configs).toContainEqual(
-    expect.objectContaining({ duration: rosette.ms, easing: Easing.linear, toValue: 1 }),
-  );
-  const durations = configs.map((config) => config.duration);
+  const durations = timing.mock.calls.map(([, config]) => config.duration);
   expect(durations).toEqual(expect.arrayContaining([swing.ms, glow.ms, pulse.ms]));
-  expect(loop).toHaveBeenCalledTimes(5);
+  expect(loop).toHaveBeenCalledTimes(4);
 });
 
 test('the second ring pulse starts half a beat after the first', async () => {

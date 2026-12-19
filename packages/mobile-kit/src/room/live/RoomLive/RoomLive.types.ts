@@ -31,4 +31,9 @@ export interface RoomLiveProps {
   board: PhoneBoard;
   /** One's phone screen, and the teacher's answers to screen requests (docs/78 Part 3). */
   screen: RoomScreenShare;
+  /**
+   * The app's ring buttons for whoever is not in yet, docked over the controls (docs/79 §3); the
+   * server hides each one once its callee is in. Absent: none (the family room).
+   */
+  ring?: ReactNode;
 }

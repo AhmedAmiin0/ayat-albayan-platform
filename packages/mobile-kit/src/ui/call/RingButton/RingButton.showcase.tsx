@@ -3,12 +3,19 @@ import { View } from 'react-native';
 import { space, useTheme } from '../../../theme';
 import { RingButton } from './RingButton';
 
+const left = (n: number) => ({ key: 'left', n }) as const;
 const FACES: readonly RingButtonView[] = [
-  { show: true, label: 'toStudent', enabled: true, status: null },
-  { show: true, label: 'toTeacher', enabled: true, status: 'declined' },
-  { show: true, label: 'ringing', enabled: false, status: null },
-  { show: true, label: 'toStudent', enabled: true, status: 'missed' },
-  { show: true, label: 'limit', enabled: false, status: 'answered' },
+  { show: true, label: 'toStudent', enabled: true, status: null, hint: left(2) },
+  { show: true, label: 'toTeacher', enabled: true, status: 'declined', hint: left(1) },
+  { show: true, label: 'ringing', enabled: false, status: null, hint: null },
+  { show: true, label: 'toStudent', enabled: true, status: 'missed', hint: left(1) },
+  {
+    show: true,
+    label: 'limit',
+    enabled: false,
+    status: 'answered',
+    hint: { key: 'tomorrow', n: 2 },
+  },
 ];
 
 /**

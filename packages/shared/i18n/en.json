@@ -11551,12 +11551,11 @@
     },
     "chip": "Lesson {time} · {type}",
     "slide": "Slide to join",
-    "slideHint": "Slide the handle or tap it to join the lesson",
+    "slideHint": "Double-tap to join the lesson, or slide the handle",
     "answer": "Join the lesson",
     "decline": "Decline",
     "declineLabel": "Decline the lesson call",
-    "footnote": "Rings {seconds} seconds · after sliding, unlock to enter the lesson",
-    "avatarLabel": "{name}'s picture: the first letter of the name",
+    "footnote": "Rings {seconds} seconds · slide or tap the handle, then unlock to enter the lesson",
     "button": {
       "toStudent": "Ring the student",
       "toTeacher": "Ring the teacher",
@@ -11564,14 +11563,15 @@
       "declined": "{name} declined the call",
       "missed": "No answer",
       "answered": "Answered and joined",
-      "limit": "You rang twice today",
-      "left": "{n} left today"
+      "limit": "You reached today's ring limit",
+      "left": "Their phone rings like a call; answering opens the lesson · Left today: {n}",
+      "tomorrow": "The button comes back tomorrow. Daily limit per student: {n}"
     },
     "refusal": {
       "call_disabled": "Lesson calls are off",
       "call_window_closed": "Ringing is only open during the lesson",
       "already_in_room": "The other side is in the lesson now",
-      "daily_limit": "You rang twice today"
+      "daily_limit": "You reached today's ring limit"
     },
     "fullScreen": {
       "title": "Allow the call screen",
