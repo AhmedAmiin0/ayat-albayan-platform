@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   queryOptions,
   useMutation,
@@ -11,11 +11,16 @@ import type { RouteResult } from '@ab/core';
 import { mcpRoutes } from '@ab/shared';
 import { call, dateAndClock, t, useClock, viewerZone } from '@ab/web-kit';
 
+const untilExpiry = (expires?: string | null) =>
+  expires ? Math.max(1000, Date.parse(expires) - currentServerNow().getTime() + 1000) : false;
+
 const status = queryOptions({
   queryKey: mcpRoutes.status.key.all,
   queryFn: ({ signal }) => call({ route: mcpRoutes.status, signal }),
   retry: false,
   gcTime: 0,
+  // poll: the server sends no event when a credential expires; one read just after it does.
+  refetchInterval: (query) => untilExpiry(query.state.data?.expiresAt),
 });
 
 const looks = () =>
@@ -38,16 +43,7 @@ function shownToken(secret: RouteResult<typeof mcpRoutes.issue> | null, expires?
 
 function useTokenDisplay(token: string, expires: string | null | undefined) {
   const clock = useClock();
-  const cache = useQueryClient();
   const [note, setNote] = useState('');
-  useEffect(() => {
-    if (!expires) return;
-    const delay = Date.parse(expires) - currentServerNow().getTime();
-    const timeout = setTimeout(() => {
-      void cache.invalidateQueries({ queryKey: status.queryKey });
-    }, Math.max(1000, delay + 1000));
-    return () => clearTimeout(timeout);
-  }, [expires, cache]);
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(token);

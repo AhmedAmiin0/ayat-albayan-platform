@@ -8,8 +8,7 @@ import { CRM_ROWS } from './catalog.crm';
 import { MEETING_ROWS } from './catalog.meetings';
 import { SHORT_LINK_ROWS } from './catalog.short-links';
 /** Matrix sections, in display order. `self` is never shown: it follows the base role. */
-export const PERMISSION_AREAS = ['people', 'students', 'teachers', 'schedule', 'classroom', 'reports',
-  'messaging', 'crm', 'finance', 'system', 'self'] as const;
+export const PERMISSION_AREAS = ['people', 'students', 'teachers', 'schedule', 'classroom', 'reports', 'messaging', 'crm', 'finance', 'system', 'self'] as const;
 export type PermissionArea = (typeof PERMISSION_AREAS)[number];
 type Grant = 'teacher' | 'assistant' | 'sales' | 'guardian' | 'student';
 const T: Grant[] = ['teacher'];
