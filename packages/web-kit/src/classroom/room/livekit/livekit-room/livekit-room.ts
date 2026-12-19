@@ -46,10 +46,11 @@ export function createLivekitRoom(): RoomClient {
   const audio = new Map<string, HTMLMediaElement[]>();
   let status: RoomStatus = 'connecting';
   let speaking = new Set<string>();
+  let signalled = false;
   let last = EMPTY_SNAPSHOT;
 
   const emit = () => {
-    last = snapshotOf(room, status, speaking);
+    last = { ...snapshotOf(room, status, speaking), signalled };
     listeners.forEach((l) => l(last));
   };
   const setStatus = (next: RoomStatus) => {
@@ -69,6 +70,10 @@ export function createLivekitRoom(): RoomClient {
     })
     .on(RoomEvent.ActiveSpeakersChanged, (list) => {
       speaking = new Set(list.map((s) => s.identity));
+      emit();
+    })
+    .on(RoomEvent.SignalConnected, () => {
+      signalled = true;
       emit();
     })
     .on(RoomEvent.ParticipantPermissionsChanged, () => stopRevokedShare(room.localParticipant))

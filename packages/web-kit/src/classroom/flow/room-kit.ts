@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { ROOM_VARIANTS, type RoomFeatures } from './room-variant';
 import type { AppSide as RoomVariant } from '@ab/catalog';
+import type { InAppSlot } from './InAppNotice';
 import type { BookRoomOptions } from '@ab/web-kit/classroom/room/books/room/room-books.types';
 import type { MushafRoomOptions } from '@ab/web-kit/classroom/room/mushaf/room/room-mushaf.types';
 import type { VideoRoomOptions } from '@ab/web-kit/classroom/room/video/room-video.types';
@@ -34,6 +35,8 @@ export interface RoomKit {
   books: BookRoomOptions;
   /** The watch-together video: off unless the page passes the admin switch. */
   video: VideoRoomOptions;
+  /** The in-app browser notice (InAppNotice); null: the page does not offer it. */
+  inApp: InAppSlot | null;
 }
 
 export interface RoomKitInput {
@@ -43,6 +46,7 @@ export interface RoomKitInput {
   mushaf?: MushafRoomOptions | undefined;
   books?: BookRoomOptions | undefined;
   video?: VideoRoomOptions | undefined;
+  inApp?: InAppSlot | undefined;
 }
 
 const MUSHAF_OFF: MushafRoomOptions = { enabled: false };
@@ -57,9 +61,10 @@ const sharedOf = ({ mushaf, books, video }: RoomKitInput) => ({
 });
 
 export function roomKit(input: RoomKitInput): RoomKit {
-  const { variant = 'staff', context, chat } = input;
+  const { variant = 'staff', context, chat, inApp } = input;
   const features = ROOM_VARIANTS[variant];
-  return { variant, features, context: context ?? null, chat: chat ?? null, ...sharedOf(input) };
+  const page = { context: context ?? null, chat: chat ?? null, inApp: inApp ?? null };
+  return { variant, features, ...page, ...sharedOf(input) };
 }
 
 export const STAFF_KIT: RoomKit = roomKit({});

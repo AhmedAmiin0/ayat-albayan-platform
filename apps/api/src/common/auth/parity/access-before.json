@@ -92,6 +92,7 @@
   "LessonRingPublicController.decline": "public",
   "ClassroomController.sendLink": ["admin"],
   "ClassroomPublicController.join": "public",
+  "RoomEventsController.report": "public",
   "CommunicationsController.parity": ["admin"],
   "CommunicationsController.setSource": ["admin"],
   "ConfigEntriesController.describe": ["admin"],

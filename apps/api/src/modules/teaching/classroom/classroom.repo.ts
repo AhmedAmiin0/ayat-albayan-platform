@@ -1,5 +1,5 @@
 import type { Tables, TablesInsert } from '@ab/db';
-import { joinWindowConfig, type JoinWindowConfig } from '@ab/schedule';
+import { heldOnMeet, joinWindowConfig, meetingModeOf, type JoinWindowConfig } from '@ab/schedule';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { ClassroomSettings } from './classroom.settings';
@@ -12,6 +12,7 @@ export type JoinLesson = Pick<
 >;
 const JOIN_COLUMNS = 'id, teacher_id, starts_at, ends_at, status, room_opened_at, room_ended_at';
 export type JoinLinkRow = Tables<'lesson_join_links'>;
+const MEET_COLUMNS = 'meeting_link, teacher:teachers(meeting_mode)';
 
 /** Who the family's link goes to: the student's guardian. */
 interface SendContext {
@@ -30,6 +31,17 @@ export class ClassroomRepo {
   /** The classroom window from settings (join_opens_before_min / join_closes_after_min, cached). */
   async joinWindow(): Promise<JoinWindowConfig> {
     return joinWindowConfig(await this.settings.read());
+  }
+
+  /** Held on Meet (heldOnMeet, as the room's join decides): the family joins by the Meet link. */
+  async onMeet(lessonId: string): Promise<boolean> {
+    const [answer, settings] = await Promise.all([
+      this.db.from('lessons').select(MEET_COLUMNS).eq('id', lessonId).maybeSingle(),
+      this.settings.read(),
+    ]);
+    const data = maybe(answer);
+    const mode = meetingModeOf(data?.teacher.meeting_mode);
+    return heldOnMeet(mode, data?.meeting_link ?? null, settings.meeting_link_auto);
   }
 
   async lesson(id: string): Promise<JoinLesson | null> {
