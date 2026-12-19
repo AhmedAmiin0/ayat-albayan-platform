@@ -40,7 +40,7 @@ export function createStoreReader() {
   };
   const refresh = async (change: StoreChange) => {
     const gen = generation;
-    const phones = watches.keys().filter((p) => touches(change, p));
+    const phones = watches.watched().filter((p) => touches(change, p));
     await Promise.all([loadThreads(gen), ...phones.map((p) => loadChat(p, gen))]);
     if (current(gen)) tell();
   };

@@ -8,7 +8,7 @@ import type { CoursePlan, WeeklyAsk } from './course-days.types';
 /** The picks back as weekdays and times; the start is the first pick's day, never before opens. */
 export function coursePlanOf(picks: readonly string[], tz: string, opens: string): CoursePlan {
   const walls = picks.map((at) => wallParts(at, tz));
-  const first = walls.map((wall) => wall.date).toSorted()[0] ?? opens;
+  const first = walls.map((wall) => wall.date).sort()[0] ?? opens;
   return {
     days: inWeekOrder(walls.map(({ weekday, time }): DayPick => ({ weekday, time }))),
     start: first > opens ? first : opens,

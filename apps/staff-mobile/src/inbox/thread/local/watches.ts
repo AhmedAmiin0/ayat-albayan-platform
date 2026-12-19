@@ -15,7 +15,7 @@ export function createWatches(dropped: (key: string) => void) {
   const counts = new Map<string, number>();
   return {
     has: (key: string): boolean => counts.has(key),
-    keys: (): string[] => [...counts.keys()],
+    watched: (): string[] => [...counts.keys()],
     add(key: string): () => void {
       counts.set(key, (counts.get(key) ?? 0) + 1);
       let released = false;

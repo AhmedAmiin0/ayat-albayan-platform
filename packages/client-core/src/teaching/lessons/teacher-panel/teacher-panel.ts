@@ -41,7 +41,7 @@ export function familyRequestsOf(
   studentId: string,
 ): FamilyRequest[] {
   const mine = (lessons ?? []).filter((l) => hasStudent(l, studentId));
-  return mine.toSorted(byStart).flatMap(requestOf);
+  return mine.sort(byStart).flatMap(requestOf);
 }
 
 /** The latest held lesson of this student before `now` (the server's), else null. */
@@ -55,7 +55,7 @@ export function lastHeldOf(
   const held = (lessons ?? []).filter(
     (l) => hasStudent(l, studentId) && HELD.has(l.status) && Date.parse(l.starts_at) < before,
   );
-  return held.toSorted(byStart).at(-1) ?? null;
+  return held.sort(byStart).at(-1) ?? null;
 }
 
 /**

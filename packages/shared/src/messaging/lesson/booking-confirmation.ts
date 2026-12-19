@@ -1,4 +1,4 @@
-import { intlLocale, type Locale } from '@ab/core';
+import type { Locale } from '@ab/core';
 import { clockOf, type ClockOptions, weekdayDayMonth } from '@ab/time';
 import { meetingLinkParts, type MeetingHost } from './meeting-link';
 
@@ -42,16 +42,23 @@ export function lessonWhenText(startsAt: Date, tz: string, locale: Locale = 'ar'
   return lessonWhenAt(startsAt, { tz, locale, cycle: '24' });
 }
 
-const listFormats = new Map<Locale, Intl.ListFormat>();
+/** «A, B and C», as en-GB's Intl.ListFormat writes it. */
+const englishList = (names: readonly string[]): string =>
+  names.length < 2
+    ? names.join('')
+    : `${names.slice(0, -1).join(', ')} and ${names.slice(-1).join('')}`;
 
-/** Created on first use: Hermes may lack Intl.ListFormat and the mobile app imports this module. */
+const JOINERS: Record<Locale, (names: readonly string[]) => string> = {
+  ar: (names) => names.join(' و'),
+  en: englishList,
+};
+
+/**
+ * The names as one list, word for word what Intl.ListFormat gives for ar-EG and en-GB: the phone
+ * apps' Hermes has no Intl.ListFormat, and the staff inbox fills a template's names on the phone.
+ */
 export function joinNames(names: readonly string[], locale: Locale = 'ar'): string {
-  let f = listFormats.get(locale);
-  if (!f) {
-    f = new Intl.ListFormat(intlLocale(locale), { type: 'conjunction' });
-    listFormats.set(locale, f);
-  }
-  return f.format(names);
+  return JOINERS[locale](names);
 }
 
 /** The makeup confirmation's {{1}}, so the approved template body reads naturally. */

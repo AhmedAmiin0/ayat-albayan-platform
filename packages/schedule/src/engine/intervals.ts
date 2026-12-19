@@ -3,7 +3,7 @@ export type Interval = { start: number; end: number };
 
 /** Sorts and unions overlapping or touching intervals; drops empty ones. */
 export function mergeIntervals(list: readonly Interval[]): Interval[] {
-  const sorted = list.filter((i) => i.end > i.start).toSorted((a, b) => a.start - b.start);
+  const sorted = list.filter((i) => i.end > i.start).sort((a, b) => a.start - b.start);
   const out: Interval[] = [];
   for (const i of sorted) {
     const last = out.at(-1);

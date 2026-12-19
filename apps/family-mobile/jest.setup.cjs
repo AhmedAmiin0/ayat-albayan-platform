@@ -25,7 +25,7 @@ jest.mock('expo-observe', () => {
   const { createElement } = jest.requireActual('react');
   const { View } = jest.requireActual('react-native');
   return {
-    Observe: { configure: jest.fn() },
+    Observe: { configure: jest.fn(), reportError: jest.fn() },
     ObserveRoot: { wrap: jest.fn((Layout) => (props) => createElement(Layout, props)) },
     ObserveInteractiveMarker: () => createElement(View, { testID: 'observe-interactive' }),
   };
