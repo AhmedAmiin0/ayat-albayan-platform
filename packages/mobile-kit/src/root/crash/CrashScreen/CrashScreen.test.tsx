@@ -8,6 +8,7 @@ import { t } from '../../../lib/i18n/i18n';
 import { freshQueryClient } from '../../../testing/query';
 import { CrashScreen } from './CrashScreen';
 import { restartAfterCrash } from '../restart-after-crash';
+import { reportCrashesWith } from '../crash-report.registry';
 
 jest.mock('expo-font', () => ({ ...jest.requireActual<object>('expo-font'), isLoaded: jest.fn() }));
 jest.mock('../restart-after-crash', () => ({ restartAfterCrash: jest.fn(async () => undefined) }));
@@ -43,6 +44,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   jest.restoreAllMocks();
+  reportCrashesWith(() => undefined);
 });
 
 test('restored data of an older shape: the crash screen, not an unmounted app', async () => {
@@ -71,4 +73,29 @@ test.each([
   jest.mocked(isLoaded).mockReturnValue(loaded);
   await render(<CrashScreen error={new Error('x')} retry={jest.fn()} />);
   expect(screen.getByRole('header', { name: t.crash.title })).toHaveStyle({ fontFamily: family });
+});
+
+test('what it caught goes to the app crash report once, not on every render', async () => {
+  const report = jest.fn();
+  reportCrashesWith(report);
+  const error = new Error('render');
+  const view = await render(<CrashScreen error={error} retry={jest.fn()} />);
+  await view.rerender(<CrashScreen error={error} retry={jest.fn()} />);
+  expect(report).toHaveBeenCalledTimes(1);
+  expect(report).toHaveBeenCalledWith(error);
+});
+
+test('a different error is reported too', async () => {
+  const report = jest.fn();
+  reportCrashesWith(report);
+  const view = await render(<CrashScreen error={new Error('first')} retry={jest.fn()} />);
+  const second = new Error('second');
+  await view.rerender(<CrashScreen error={second} retry={jest.fn()} />);
+  expect(report).toHaveBeenCalledTimes(2);
+  expect(report).toHaveBeenLastCalledWith(second);
+});
+
+test('no crash report set: the screen still shows', async () => {
+  await render(<CrashScreen error={new Error('x')} retry={jest.fn()} />);
+  expect(screen.getByRole('header', { name: t.crash.title })).toBeTruthy();
 });

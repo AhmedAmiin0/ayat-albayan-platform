@@ -12,6 +12,13 @@ describe('the fake expo-observe module', () => {
     expect(Observe.configure).toHaveBeenCalledWith({ integrations: {} });
   });
 
+  it('records reportError calls for the test to read', () => {
+    const { Observe } = fake();
+    const error = new Error('render');
+    Observe.reportError(error);
+    expect(Observe.reportError).toHaveBeenCalledWith(error);
+  });
+
   it('wraps a layout into one that renders the layout with its props', () => {
     const Layout = () => null;
     const Wrapped = fake().ObserveRoot.wrap(Layout);
