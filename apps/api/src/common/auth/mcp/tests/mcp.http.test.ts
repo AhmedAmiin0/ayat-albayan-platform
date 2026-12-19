@@ -5,8 +5,7 @@ import { featureRoot } from '@/common/infra/test-root';
 import { PERMISSION_RESOLVER, TOKEN_VERIFIER } from '@/common/auth/auth.guard';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { MeZoneRepo } from '@/common/auth/me-zone.repo';
-import { McpRepo } from './mcp.repo';
-import { mcpVerifier } from './mcp-verifier';
+import { McpRepo, mcpVerifier } from '@/common/auth/mcp';
 
 describe('admin MCP access', () => {
   let app: NestFastifyApplication;
