@@ -26,7 +26,7 @@ export function weeklyRead(
     weekday,
     times: seeds
       .filter((seed) => seed.weekday === weekday)
-      .toSorted((a, b) => a.time.localeCompare(b.time))
+      .sort((a, b) => a.time.localeCompare(b.time))
       .map((seed) => ({ time: seed.time, busy: busyOf(seed) })),
   }));
   const to = addCalendarDays(WEEKLY_FROM, 12 * 7);

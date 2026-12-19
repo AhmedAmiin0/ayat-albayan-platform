@@ -27,4 +27,4 @@ export function pointedBy(state: MushafState, at: { word: WordKey; me: string })
 export const markedWords = (marks: MushafState['marks']): MarkedWord[] =>
   Object.entries(marks)
     .map(([word, kind]) => ({ word, kind, ayah: ayahOfWord(word) }))
-    .toSorted((a, b) => compareWordKeys(a.word, b.word));
+    .sort((a, b) => compareWordKeys(a.word, b.word));
