@@ -3,7 +3,7 @@ import { RoomLive } from '../../../live/RoomLive';
 import type { LiveProps } from './Live.types';
 import { liveControls } from './live.helpers';
 
-export function Live({ screen, platform }: LiveProps) {
+export function Live({ screen, platform, ring }: LiveProps) {
   return (
     <RoomLive
       snap={screen.session.snap}
@@ -26,6 +26,7 @@ export function Live({ screen, platform }: LiveProps) {
           bookPerm={screen.bookPerm}
           video={screen.video}
           board={screen.board.canOpen ? screen.board.board : null}
+          ring={ring}
         />
       }
     />

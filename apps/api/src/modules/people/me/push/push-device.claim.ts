@@ -12,6 +12,10 @@ export interface DeviceClaim {
   devicePushToken?: string | undefined;
   /** The device created the lesson_ring channel (docs/76 §5). */
   ringChannel?: boolean | undefined;
+  /** The app has the lesson call screen (docs/79 §3). */
+  callScreen?: boolean | undefined;
+  /** Android 14+ lets the call screen show over the lock screen. */
+  fullScreenOk?: boolean | undefined;
 }
 
 const hashOrNull = (value: string | undefined) => (value ? deviceKeyHash(value) : null);

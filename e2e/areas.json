@@ -246,6 +246,7 @@
         "apps/api/src/modules/teaching/student-channels/"
       ],
       "specs": [
+        "teaching/lesson-rings.sql.spec.ts",
         "finance/assistant-money.api.spec.ts",
         "sales/assistant-scope.api.spec.ts",
         "finance/assistant-statement.api.spec.ts",

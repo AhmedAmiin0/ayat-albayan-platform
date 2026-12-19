@@ -6,6 +6,7 @@ import {
 } from '@/modules/teaching/classroom/livekit/livekit-webhook.room';
 import { targetOfRoom } from '@/modules/teaching/classroom/recordings/recording-target';
 import { LessonLivePush } from './lesson-live.push';
+import { RoomHooks } from './room-hooks';
 import { RoomPresenceRepo, type PresenceEvent } from './room-presence.repo';
 
 /** A participant's event names who; room_finished names the room only. */
@@ -33,13 +34,14 @@ export class RoomPresenceService {
   private readonly log = new Logger(RoomPresenceService.name);
   private readonly apply: Record<ParticipantEvent['kind'], (e: PresenceEvent) => Promise<void>> = {
     joined: (e) => this.joined(e),
-    left: (e) => this.presence.left(e),
+    left: (e) => this.left(e),
     finished: (e) => this.presence.leaveAll(e.lessonId, e.at),
   };
 
   constructor(
     @Inject(RoomPresenceRepo) private readonly presence: RoomPresenceRepo,
     @Inject(LessonLivePush) private readonly live: LessonLivePush,
+    @Inject(RoomHooks) private readonly hooks: RoomHooks,
   ) {}
 
   async record(event: ParticipantEvent, now: Date): Promise<void> {
@@ -52,6 +54,13 @@ export class RoomPresenceService {
 
   private async joined(e: PresenceEvent): Promise<void> {
     const row = await this.presence.entered(e);
-    if (row?.role === 'teacher') await this.live.teacherEntered(e.lessonId);
+    if (!row) return;
+    if (row.role === 'teacher') await this.live.teacherEntered(e.lessonId);
+    await this.hooks.joined(e);
+  }
+
+  private async left(e: PresenceEvent): Promise<void> {
+    await this.presence.left(e);
+    await this.hooks.left(e);
   }
 }

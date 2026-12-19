@@ -49,7 +49,8 @@ never rings, while a teacher who has not answered still does.
   Two action buttons via `setNotificationCategoryAsync` (best-effort, §5). All of it is in the
   installed expo-notifications binary: ships by OTA to staff 0.9.0 / family vc13.
 - **B, call-style ring (chosen second).** Full-screen over the lock screen with a custom ring
-  sound of a few seconds that stops by itself (never loops). Needs a native module, a sound file
+  sound of a few seconds that stops by itself (never loops; only the ring-to-join call of docs/79
+  loops, up to 30 s). Needs a native module, a sound file
   and the
   `USE_FULL_SCREEN_INTENT` permission: a new store build for both apps, batched into the next
   planned one. Google Play only grants full-screen intents by default to calling and alarm apps

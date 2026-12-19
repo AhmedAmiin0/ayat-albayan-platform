@@ -117,6 +117,25 @@ describe('webNotificationPath (R-NOT-01)', () => {
     }
   });
 
+  it('a lesson ring opens its room: the staff classroom, the family join page (docs/79 §3)', () => {
+    for (const kind of ['lesson_call', 'lesson_call_missed']) {
+      const data = { kind, lessonId: MEETING, studentId: STUDENT };
+      expect(webNotificationPath(data, 'teacher')).toBe(`/classroom/${MEETING}`);
+      expect(webNotificationPath(data, 'admin')).toBe(`/classroom/${MEETING}`);
+      expect(webNotificationPath(data, 'guardian')).toBe(`/lesson/${MEETING}`);
+      expect(webNotificationPath(data, 'student')).toBe(`/lesson/${MEETING}`);
+    }
+  });
+
+  it('a lesson ring without a valid lesson id opens the home, never a crafted path', () => {
+    for (const kind of ['lesson_call', 'lesson_call_missed']) {
+      expect(webNotificationPath({ kind, lessonId: '../x' }, 'teacher')).toBe('/teacher');
+      expect(webNotificationPath({ kind }, 'admin')).toBe('/admin');
+      expect(webNotificationPath({ kind, lessonId: '../x' }, 'guardian')).toBe('/portal');
+      expect(webNotificationPath({ kind, lessonId: 7 }, 'student')).toBe('/portal');
+    }
+  });
+
   it('every kind maps to a same-origin path for every staff role', () => {
     for (const kind of ALL_PUSH_KINDS) {
       for (const role of ['admin', 'teacher', 'sales', 'assistant'] as const) {

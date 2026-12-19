@@ -52,8 +52,8 @@ test('LiveKit (docs/35): its expo plugin with the communication audio type', () 
   ]);
 });
 
-test('version 0.9.0, the APK with expo-web-browser (an OTA never reaches 0.8.x); no forcesRTL', () => {
-  expect(app.expo.version).toBe('0.9.0');
+test('version 0.10.0, the lesson call build (an OTA never reaches 0.9.x); no forcesRTL', () => {
+  expect(app.expo.version).toBe('0.10.0');
   expect(JSON.stringify(app)).not.toContain('forcesRTL');
 });
 

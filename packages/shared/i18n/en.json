@@ -4821,6 +4821,14 @@
     "lesson_attend_ring": {
       "title": "The lesson starts soon",
       "body": "{student}'s lesson {when} and we have no answer yet: confirm now."
+    },
+    "lesson_call": {
+      "title": "{caller} is ringing you",
+      "body": "The lesson is on now. Open the app to join it."
+    },
+    "lesson_call_missed": {
+      "title": "You missed a lesson call",
+      "body": "{caller} rang you and got no answer. Open the app to join the lesson."
     }
   },
   "bell": {
@@ -5068,7 +5076,9 @@
       "lesson_live": "Lesson started",
       "lesson_request_declined": "Time change request not accepted",
       "lesson_attend_ask": "Attendance question before a lesson",
-      "lesson_attend_ring": "Attendance ring before a lesson"
+      "lesson_attend_ring": "Attendance ring before a lesson",
+      "lesson_call": "Lesson call",
+      "lesson_call_missed": "Missed lesson call"
     },
     "paymentKind": {
       "payment": "Payment",
@@ -5163,6 +5173,9 @@
       "lessonAttendRingEnabled": "When on, the teacher and the family are each asked before a lesson whether they will attend; whoever has not answered gets a short ring twice before it starts. It stops for whoever confirmed, excused or joined. Off by default.",
       "lessonRingFirstMin": "Minutes before the start for the first ring to whoever has not answered (6 to 30). Default 10.",
       "lessonRingSecondMin": "Minutes before the start for the second ring to whoever still has not answered (1 to 5). Default 5.",
+      "lessonCallEnabled": "When on, during a lesson the teacher can ring a student who has not come in, and the family can ring the teacher; the call shows over the lock screen in both apps. Turn it on after both apps have updated. Off by default.",
+      "lessonCallDailyMax": "The most rings a day per student from each side (1 to 5). Default 2.",
+      "lessonCallRingSeconds": "How long a call rings, in seconds, before it stops by itself (15 to 60). Default 30.",
       "shortLinkBase": "The address the platform's short links start with, e.g. https://example.com/r/ (must start with https:// and end with /). Empty = the platform API's address followed by /r/.",
       "shortLinkDefaultDays": "How many days a short link made by the admin or sales team stays valid when no expiry is given. Default: 7 days.",
       "shortLinkPurgeDays": "This many days after a short link expires, it is deleted with its user list and visits. Default: 30 days.",
@@ -5218,6 +5231,9 @@
     "lessonAttendRingEnabled": "Ask the teacher and the family to confirm before a lesson",
     "lessonRingFirstMin": "First ring before the lesson (minutes)",
     "lessonRingSecondMin": "Second ring before the lesson (minutes)",
+    "lessonCallEnabled": "Ring to join a lesson",
+    "lessonCallDailyMax": "Rings a day",
+    "lessonCallRingSeconds": "Ring length (seconds)",
     "shortLinkBase": "Short links base",
     "shortLinkDefaultDays": "Short link lifetime (days)",
     "shortLinkPurgeDays": "Delete short links after expiry (days)",
@@ -8208,6 +8224,14 @@
       "lesson_attend_ring": {
         "name": "Attendance ring before a lesson",
         "trigger": "Ten and then five minutes before a lesson, a short ring to whichever side has not answered"
+      },
+      "lesson_call": {
+        "name": "Lesson call",
+        "trigger": "During a lesson, when the teacher rings the student or the family rings the teacher"
+      },
+      "lesson_call_missed": {
+        "name": "Unanswered lesson call",
+        "trigger": "When a lesson call ends with no answer, to whoever was rung"
       }
     }
   },
@@ -11348,6 +11372,58 @@
         "other": "{n} lessons: first {first}, last {last}"
       },
       "clash": "Clashes with another lesson on {date}"
+    }
+  },
+  "lessonCall": {
+    "academy": "Ayat Al-Bayan · Lesson call",
+    "live": "The lesson is on now",
+    "ringsYou": {
+      "to_student": "Ringing you: the lesson has started",
+      "to_teacher": "Ringing you: waiting for you in the lesson"
+    },
+    "chip": "Lesson {time} · {type}",
+    "slide": "Slide to join",
+    "slideHint": "Slide the handle or tap it to join the lesson",
+    "answer": "Join the lesson",
+    "decline": "Decline",
+    "declineLabel": "Decline the lesson call",
+    "footnote": "Rings {seconds} seconds · after sliding, unlock to enter the lesson",
+    "avatarLabel": "{name}'s picture: the first letter of the name",
+    "button": {
+      "toStudent": "Ring the student",
+      "toTeacher": "Ring the teacher",
+      "ringing": "Ringing…",
+      "declined": "{name} declined the call",
+      "missed": "No answer",
+      "answered": "Answered and joined",
+      "limit": "You rang twice today",
+      "left": "{n} left today"
+    },
+    "refusal": {
+      "call_disabled": "Lesson calls are off",
+      "call_window_closed": "Ringing is only open during the lesson",
+      "already_in_room": "The other side is in the lesson now",
+      "daily_limit": "You rang twice today"
+    },
+    "fullScreen": {
+      "title": "Allow the call screen",
+      "body": "To show the lesson ring over the lock screen like a call, turn on «full-screen notifications» for this app. Without it the ring arrives as a notification with join and decline buttons.",
+      "open": "Open settings",
+      "later": "Later"
+    },
+    "missed": "You missed a lesson call",
+    "web": {
+      "named": "{label}: {name}",
+      "failed": "Could not ring. Try again"
+    },
+    "mobile": {
+      "theStudent": "the student",
+      "theTeacher": "the teacher"
+    },
+    "channel": "Lesson calls",
+    "type": {
+      "trial": "Trial",
+      "regular": "Regular"
     }
   }
 }

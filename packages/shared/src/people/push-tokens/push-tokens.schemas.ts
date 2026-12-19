@@ -20,6 +20,10 @@ export const pushTokenBodySchema = z.object({
   devicePushToken: devicePushTokenSchema.optional(),
   /** The phone created the lesson_ring channel (docs/76 §5): only then may a ring name it. */
   ringChannel: z.boolean().optional(),
+  /** The app has the lesson call module (docs/79 §3): only then may a call push be data-only. */
+  callScreen: z.boolean().optional(),
+  /** Android 14+ granted full-screen intents: the call shows over the lock screen. */
+  fullScreenOk: z.boolean().optional(),
 });
 export type PushTokenBody = z.infer<typeof pushTokenBodySchema>;
 

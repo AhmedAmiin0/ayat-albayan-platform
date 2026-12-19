@@ -22,7 +22,7 @@ export function RoomScreen(props: RoomScreenProps) {
         title={props.target.kind === 'lesson' ? t.classroom.title : t.meetings.internal.item}
         live={screen.live ? live : null}
       />
-      <RoomBody screen={screen} platform={props.platform} />
+      <RoomBody screen={screen} platform={props.platform} ring={props.ring} />
     </View>
   );
 }

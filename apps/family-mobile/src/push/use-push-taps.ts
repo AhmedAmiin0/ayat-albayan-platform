@@ -1,10 +1,18 @@
 import { pushTarget } from '@ab/client-core';
-import { isAttendPush } from '@ab/mobile-kit';
+import {
+  isAttendPush,
+  isCallPush,
+  isSilentCall,
+  QUIET_PUSH,
+  SHOWN_PUSH,
+  useLessonCallForeground,
+} from '@ab/mobile-kit';
 import { useQueryClient, type QueryClient } from '@tanstack/react-query';
 import * as Notifications from 'expo-notifications';
 import { useEffect } from 'react';
 import { openAlert } from '@/nav';
 import { answerAttend } from './attend-answer';
+import { familyCallLink } from './call-link';
 
 /**
  * The tapped push that started the app, forgotten as it is read so a later mount never replays
@@ -27,26 +35,20 @@ function openTap(response: Notifications.NotificationResponse | null, client: Qu
   if (target) openAlert(target);
 }
 
-const SHOWN: Notifications.NotificationBehavior = {
-  shouldShowBanner: true,
-  shouldShowList: true,
-  shouldPlaySound: true,
-  shouldSetBadge: false,
-};
-const QUIET: Notifications.NotificationBehavior = {
-  shouldShowBanner: false,
-  shouldShowList: false,
-  shouldPlaySound: false,
-  shouldSetBadge: false,
+/** The ask, the rings (docs/76 §5) and the fallback lesson call (docs/79 §5) show in the app. */
+const showsOpen = (n: Notifications.Notification): boolean => {
+  const { data } = n.request.content;
+  return !isSilentCall(n.request.content) && (isAttendPush(data) || isCallPush(data));
 };
 
-/** With the app open only the ask and the rings show (docs/76 §5); other kinds stay as before. */
+/** With the app open only those show; other kinds stay quiet as before. */
 const inForeground = (n: Notifications.Notification) =>
-  Promise.resolve(isAttendPush(n.request.content.data) ? SHOWN : QUIET);
+  Promise.resolve(showsOpen(n) ? SHOWN_PUSH : QUIET_PUSH);
 
 /** R-MOB-01: also when the tap started the app; mounted by the tabs so the router is ready. */
 export function usePushTaps(): void {
   const client = useQueryClient();
+  useLessonCallForeground(familyCallLink);
   useEffect(() => {
     Notifications.setNotificationHandler({ handleNotification: inForeground });
     openTap(takeLastTap(), client);

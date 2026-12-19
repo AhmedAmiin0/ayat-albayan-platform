@@ -872,9 +872,6 @@
     "no-nested-ternary": {
       "count": 1
     },
-    "stylistic/max-len": {
-      "count": 1
-    },
     "ab/module-boundaries": {
       "count": 1
     }
@@ -894,9 +891,6 @@
   },
   "src/core/push/useNotificationHandling/useNotificationHandling.ts": {
     "ab/module-boundaries": {
-      "count": 1
-    },
-    "typescript/require-await": {
       "count": 1
     },
     "typescript/no-unnecessary-condition": {

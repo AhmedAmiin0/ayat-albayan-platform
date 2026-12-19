@@ -40,8 +40,13 @@ export const notificationsMock = () => {
     }),
     getLastNotificationResponse: jest.fn(() => native.lastResponse),
     clearLastNotificationResponse: jest.fn(),
+    // Every tree mounts two: what pushes do and the lesson call; a push reaches both.
     addNotificationReceivedListener: jest.fn((fn: Listener) => {
-      native.listeners.received = fn;
+      const before = native.listeners.received;
+      native.listeners.received = (event) => {
+        before?.(event);
+        fn(event);
+      };
       return sub;
     }),
     addNotificationResponseReceivedListener: jest.fn((fn: Listener) => {

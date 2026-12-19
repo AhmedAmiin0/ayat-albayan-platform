@@ -1,8 +1,9 @@
 import { wakesInbox } from '@ab/shared';
-import { anyPushKindSchema, type AnyPushKind } from '@ab/catalog';
+import type { AnyPushKind } from '@ab/catalog';
 import { z } from 'zod';
 import { ar } from '@/common/infra/i18n/server-text';
 import { fill } from '@/modules/reporting/report-pdf/render/pdf-text';
+import { callMessage, isCallData, kindFields } from './expo-kinds';
 
 // Expo push API shapes and the pure parts of sending (R-MOB-01).
 
@@ -27,46 +28,27 @@ export function pushText(kind: AnyPushKind, vars: Record<string, string | number
   return { title: fill(t.title, all), body: fill(t.body, all) };
 }
 
+/** A data-only message (the lesson call and its cancel) has no title, body, sound or channel. */
 export interface ExpoMessage {
   to: string;
-  title: string;
-  body: string;
+  title?: string;
+  body?: string;
   data: Record<string, string>;
-  sound: 'default';
-  channelId: string;
+  sound?: 'default';
+  channelId?: string;
   /** A message push (wakesInbox): FCM high priority, so Android delivers it now, even in Doze. */
   priority?: 'high';
   /** …and a background wake-up (iOS content-available; the app's task syncs its store). */
   _contentAvailable?: true;
   /** The attend and decline buttons the apps register (docs/76 §5). */
   categoryId?: string;
+  /** Seconds FCM / APNs keep trying: a ring is useless once it has stopped (docs/79 §5). */
+  ttl?: number;
 }
 
 /** The background wake-up fields of a message push (docs/43 §5, APK 0.6.0); none otherwise. */
 const WAKE = { priority: 'high', _contentAvailable: true } as const;
 const wakeFields = (data: Record<string, string>) => (wakesInbox(data.kind) ? WAKE : {});
-
-/** = packages/mobile-kit ring-channel.ts: the short ring channel and the attend buttons. */
-const RING_CHANNEL = 'lesson_ring';
-const ATTEND_CATEGORY = 'lesson_attend';
-
-/** The attendance kinds (docs/76 §5): both carry the buttons; only the ring may ring. */
-const ATTEND = z
-  .partialRecord(anyPushKindSchema, z.object({ ring: z.boolean() }))
-  .readonly()
-  .decode({ lesson_attend_ask: { ring: false }, lesson_attend_ring: { ring: true } });
-
-const attendOf = (kind: string | undefined) => {
-  const parsed = anyPushKindSchema.safeParse(kind);
-  return parsed.success ? ATTEND[parsed.data] : undefined;
-};
-
-/** Expo drops a push naming a channel the phone lacks: the ring channel only where reported. */
-function attendFields(ring: boolean, onRingPhone: boolean): Partial<ExpoMessage> {
-  const loud = ring ? { priority: 'high' as const } : {};
-  const channel = ring && onRingPhone ? { channelId: RING_CHANNEL } : {};
-  return { categoryId: ATTEND_CATEGORY, ...loud, ...channel };
-}
 
 interface ExpoBatch {
   tokens: readonly string[];
@@ -74,27 +56,30 @@ interface ExpoBatch {
   data: Record<string, string>;
   /** The tokens whose phone created the ring channel (push_device_sessions.ring_channel). */
   ringTokens?: readonly string[];
+  /** The tokens whose phone has the call screen (push_device_sessions.call_screen). */
+  callTokens?: readonly string[];
 }
 
 /**
  * One message per device on the default channel: the same visible banner for every kind; a
  * message push also wakes the app's background task (data stays the kind and the phone). An
- * attendance push adds its buttons, and a ring its channel on the phones that have it.
+ * attendance push adds its buttons, and a ring its channel on the phones that have it; a lesson
+ * call goes data-only to the phones with the call screen and loud to the rest.
  */
 export function expoMessages(b: ExpoBatch): ExpoMessage[] {
   const wake = wakeFields(b.data);
-  const attend = attendOf(b.data.kind);
   const ring = new Set(b.ringTokens ?? []);
-  const extra = (to: string) => (attend ? attendFields(attend.ring, ring.has(to)) : {});
-  return b.tokens.map((to) => ({
+  const silent = new Set(isCallData(b.data) ? (b.callTokens ?? []) : []);
+  const visible = (to: string): ExpoMessage => ({
     to,
     ...b.text,
     data: b.data,
     sound: 'default',
     channelId: ANDROID_CHANNEL,
     ...wake,
-    ...extra(to),
-  }));
+    ...kindFields(b.data.kind, ring.has(to)),
+  });
+  return b.tokens.map((to) => (silent.has(to) ? callMessage(to, b.data) : visible(to)));
 }
 
 /** One Expo push ticket (response `data[i]` for message i), discriminated on `status`. */

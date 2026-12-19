@@ -2,10 +2,8 @@ import { act, renderHook, waitFor } from '@testing-library/react-native';
 import * as Notifications from 'expo-notifications';
 
 import { createTestQueryClient, queryWrapper } from '@/test/query';
-import {
-  FOREGROUND,
-  useNotificationHandling,
-} from '@/core/push/useNotificationHandling/useNotificationHandling';
+import { FOREGROUND } from '@/core/push/useNotificationHandling/foreground-behavior';
+import { useNotificationHandling } from '@/core/push/useNotificationHandling/useNotificationHandling';
 import { mockCall } from '@ab/testing/mock-call';
 
 // GET /auth/me answers mockMe, so a mount refetch never swaps seeded permissions for «hide

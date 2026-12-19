@@ -1,0 +1,1 @@
+export { JoinSlider } from './JoinSlider';

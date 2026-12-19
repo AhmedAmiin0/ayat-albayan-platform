@@ -1,6 +1,7 @@
 import { View } from 'react-native';
 import { Notice, useTheme } from '@ab/mobile-kit';
 import { CardFooter } from '@/lessons/CardFooter';
+import { FamilyRing } from '@/lessons/FamilyRing';
 import { Countdown } from '@/lessons/Countdown';
 import { JoinAction } from '@/lessons/JoinAction';
 import { LiveStrip, LiveTop } from '@/lessons/live';
@@ -41,6 +42,7 @@ export function NextLessonCard({
           />
         ) : null}
       </View>
+      <FamilyRing lesson={lesson} student={student} now={now} />
     </View>
   );
 }

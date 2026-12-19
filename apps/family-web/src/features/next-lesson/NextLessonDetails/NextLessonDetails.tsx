@@ -1,6 +1,7 @@
 import { RoomOverlay } from '@ab/web-kit/room';
 import { StatusMark, t, teacherLabel, LessonAction, LessonWhen, CardRoomLine } from '@ab/web-kit';
 import { ClockLines } from './ClockLines';
+import { TeacherRing } from './TeacherRing';
 import { joinLabel } from './next-lesson-details.helpers';
 import type { NextLessonDetailsProps } from './NextLessonDetails.types';
 import { useNextLessonDetails } from './use-next-lesson-details';
@@ -13,7 +14,7 @@ export function NextLessonDetails({
   open,
   full = false,
 }: NextLessonDetailsProps) {
-  const { room, setRoom, leaveRoom, chip, state, joinable, shown } = useNextLessonDetails({
+  const { room, setRoom, leaveRoom, chip, state, joinable, shown, ring } = useNextLessonDetails({
     lesson,
     now,
     open,
@@ -44,6 +45,7 @@ export function NextLessonDetails({
           counted={full && state.kind === 'none'}
         />
       )}
+      {ring && <TeacherRing lesson={lesson} student={student} />}
     </div>
   );
 }

@@ -1,0 +1,1 @@
+export { MihrabFrame } from './MihrabFrame';
