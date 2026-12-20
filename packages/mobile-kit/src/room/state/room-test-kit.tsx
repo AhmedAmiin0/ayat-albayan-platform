@@ -1,77 +1,10 @@
-// Test-only fakes for the room screen (docs/35): a fake LiveKit client whose snapshot the test
-// drives, and a fake platform (no native module in Node). No network, no media.
+// Test-only fakes for the room screen (docs/35): a fake platform (no native module in Node) over
+// the fake client of fake-room-client.ts. No network, no media.
 import type { ReactElement } from 'react';
 import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import {
-  EMPTY_SNAPSHOT,
-  type CamMicAnswer,
-  type RoomClient,
-  type RoomPlatform,
-  type RoomSnapshot,
-  type RoomTile,
-} from '../model/room-types';
-import type { DataPacketIn, PeerEvent, RoomSender } from '../model/room-data.types';
-
-export interface FakeClient extends RoomClient {
-  /** Replace the snapshot and tell the screen, as LiveKit's events do. */
-  push: (next: Partial<RoomSnapshot>) => void;
-  connect: jest.Mock;
-  disconnect: jest.Mock;
-  close: jest.Mock;
-  setMic: jest.Mock;
-  setCamera: jest.Mock;
-  switchCamera: jest.Mock;
-  sendData: jest.Mock;
-  /** A data packet arrives from another participant. */
-  deliver: (packet: DataPacketIn) => void;
-  /** Someone connects or disconnects; `here` replaces who is in the room. */
-  peer: (event: PeerEvent) => void;
-  here: (who: RoomSender[]) => void;
-}
-
-function fakeData() {
-  const data = new Set<(packet: DataPacketIn) => void>();
-  const peers = new Set<(event: PeerEvent) => void>();
-  let others: RoomSender[] = [];
-  const add = <T,>(set: Set<T>, l: T) => {
-    set.add(l);
-    return () => void set.delete(l);
-  };
-  return {
-    sendData: jest.fn(),
-    onData: (l: (packet: DataPacketIn) => void) => add(data, l),
-    participants: () => others,
-    onPeers: (l: (event: PeerEvent) => void) => add(peers, l),
-    deliver: (packet: DataPacketIn) => data.forEach((l) => l(packet)),
-    peer: (event: PeerEvent) => peers.forEach((l) => l(event)),
-    here: (who: RoomSender[]) => void (others = who),
-  };
-}
-
-function fakeClient(): FakeClient {
-  let snap = EMPTY_SNAPSHOT;
-  const listeners = new Set<() => void>();
-  return {
-    push(next) {
-      snap = { ...snap, ...next };
-      listeners.forEach((l) => l());
-    },
-    connect: jest.fn(() => Promise.resolve()),
-    disconnect: jest.fn(),
-    close: jest.fn(),
-    snapshot: () => snap,
-    subscribe(l) {
-      listeners.add(l);
-      return () => void listeners.delete(l);
-    },
-    setMic: jest.fn(() => Promise.resolve()),
-    setCamera: jest.fn(() => Promise.resolve()),
-    switchCamera: jest.fn(() => Promise.resolve(false)),
-    setScreenShare: jest.fn(() => Promise.resolve(true)),
-    ...fakeData(),
-  };
-}
+import type { CamMicAnswer, RoomPlatform, RoomTile } from '../model/room-types';
+import { fakeClient, type FakeClient } from './fake-room-client';
 
 const GRANTED: CamMicAnswer = { mic: 'granted', cam: 'granted' };
 
@@ -81,6 +14,7 @@ export interface FakePlatform extends RoomPlatform {
   audio: { start: jest.Mock; stop: jest.Mock; current: jest.Mock; next: jest.Mock };
   media: { check: jest.Mock; ask: jest.Mock };
   devices: { load: jest.Mock; save: jest.Mock };
+  screen: { keepOn: jest.Mock; allowOff: jest.Mock };
 }
 
 export function fakePlatform(
@@ -108,6 +42,7 @@ export function fakePlatform(
     },
     // No choice kept yet: the preview shows (the first time).
     devices: { load: jest.fn(() => Promise.resolve(null)), save: jest.fn(() => Promise.resolve()) },
+    screen: { keepOn: jest.fn(), allowOff: jest.fn() },
   };
 }
 

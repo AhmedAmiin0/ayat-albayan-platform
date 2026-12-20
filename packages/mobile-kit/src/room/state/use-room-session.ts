@@ -3,6 +3,7 @@ import { nextPhase, type PhaseEvent, type RoomPhase } from '../model/room-phase'
 import type { MediaWish, RoomCredentials, RoomPlatform } from '../model/room-types';
 import type { JoinRole, RoomTarget } from '@ab/schedule';
 import { useAutoJoin } from './use-auto-join';
+import { useKeepAwake } from './use-keep-awake';
 import { useRoomControls } from './use-room-controls';
 import { useRoomJoin } from './use-room-join';
 import { useRoomLifecycle } from './use-room-lifecycle';
@@ -65,6 +66,7 @@ export function useRoomSession(input: RoomSessionInput) {
     remember: rememberChoice,
     join: (w) => void joinWith(w),
   });
+  useKeepAwake({ screen: platform.screen, live: phase.step === 'live' });
   const answer = answerWith({ platform, preview, dispatch });
   return {
     target,

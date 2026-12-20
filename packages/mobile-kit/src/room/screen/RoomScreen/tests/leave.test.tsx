@@ -81,3 +81,13 @@ test('Android back in the room is held and asks «تغادر الحلقة؟» (#
   await fireEvent.press(ask.getByRole('button', { name: R.controls.leave }));
   expect(beforeRemove).toBeNull();
 });
+
+test('the screen stays on while the lesson is live and may switch off once one leaves', async () => {
+  await live();
+  expect(p.screen.keepOn).toHaveBeenCalledTimes(1);
+  expect(p.screen.allowOff).not.toHaveBeenCalled();
+  await press(R.controls.leave);
+  const ask = within(screen.getByTestId('room-leave'));
+  await fireEvent.press(ask.getByRole('button', { name: R.controls.leave }));
+  expect(p.screen.allowOff).toHaveBeenCalledTimes(1);
+});

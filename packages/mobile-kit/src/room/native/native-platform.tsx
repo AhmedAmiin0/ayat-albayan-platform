@@ -1,6 +1,7 @@
 import type { ComponentProps } from 'react';
 import type { RoomPlatform } from '../model/room-types';
 import { deviceMemory } from './device-memory';
+import { nativeKeepAwake } from './keep-awake.native.adapter';
 import { liveKitNative, type LiveKitNative } from './livekit-native';
 import { nativeAudio } from './native-audio';
 import { createNativeClient } from './native-client';
@@ -26,6 +27,7 @@ function platformOf(n: LiveKitNative): RoomPlatform {
     media: { check: checkCamMic, ask: askCamMic },
     audio: nativeAudio(n),
     devices: deviceMemory,
+    screen: nativeKeepAwake(),
   };
 }
 
