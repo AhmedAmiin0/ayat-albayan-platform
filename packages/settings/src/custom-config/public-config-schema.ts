@@ -15,11 +15,30 @@ const settingsShape = Object.fromEntries(
   ]),
 );
 
+/**
+ * Staff app builds before 0.9.0 open the teacher meetings page only while one of these retired
+ * switches is on; the meetings.* permission keys took over (docs/72 Part 7 item 8) and the API
+ * still enforces them. The API sends them, always on, until no phone runs such a build; the
+ * contract allows them and reads nothing for them when they are left out.
+ */
+export const OLD_STAFF_APP_SWITCHES = {
+  teacher_internal_meetings_enabled: true,
+  teacher_scheduled_meetings_enabled: true,
+};
+
+const oldAppShape = Object.fromEntries(
+  Object.keys(OLD_STAFF_APP_SWITCHES).map((key) => [key, z.boolean().optional()]),
+);
+
 /** The answer while nothing usable came back: the registry defaults, no custom values. */
 const DEFAULT_ANSWER = { ...PUBLIC_SETTING_DEFAULTS, custom: {} };
 
 const answerSchema = z
-  .object({ ...settingsShape, custom: z.record(z.string(), z.json()).default({}).catch({}) })
+  .object({
+    ...oldAppShape,
+    ...settingsShape,
+    custom: z.record(z.string(), z.json()).default({}).catch({}),
+  })
   .catch(DEFAULT_ANSWER);
 
 /**

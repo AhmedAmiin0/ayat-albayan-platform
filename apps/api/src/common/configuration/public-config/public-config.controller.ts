@@ -1,4 +1,9 @@
-import { publicConfigRoutes as routes, publicCustom, type PublicConfig } from '@ab/settings';
+import {
+  OLD_STAFF_APP_SWITCHES,
+  publicConfigRoutes as routes,
+  publicCustom,
+  type PublicConfig,
+} from '@ab/settings';
 import { Controller, Header } from '@nestjs/common';
 import { CustomConfigService } from '@/common/configuration/custom-config/custom-config.service';
 import { Route } from '@/common/http/route';
@@ -22,6 +27,7 @@ export class PublicConfigController {
   @Header('Cache-Control', 'public, max-age=60')
   async get(): Promise<PublicConfig> {
     return {
+      ...OLD_STAFF_APP_SWITCHES,
       ...(await this.settings.publicView()),
       custom: publicCustom(await this.custom.publicRows()),
     };
