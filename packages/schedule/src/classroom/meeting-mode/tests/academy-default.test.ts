@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { lessonAcademyDefault, usesPlatform, type TeacherMeetingMode } from './meeting-mode';
+import { lessonAcademyDefault, usesPlatform, type TeacherMeetingMode } from '..';
 
 const MODES: readonly (TeacherMeetingMode | null)[] = [null, 'static', 'platform'];
 const BOOLS = [false, true] as const;

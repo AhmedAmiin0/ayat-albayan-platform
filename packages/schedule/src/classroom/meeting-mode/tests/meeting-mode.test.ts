@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { heldOnMeet } from './meeting-mode';
+import { heldOnMeet } from '..';
 
 const LINK = 'https://meet.google.com/abc-defg-hij';
 
