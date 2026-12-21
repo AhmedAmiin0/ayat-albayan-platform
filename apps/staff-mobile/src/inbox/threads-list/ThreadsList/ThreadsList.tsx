@@ -9,7 +9,7 @@ import { InboxHeaderActions } from '@/inbox/threads-list/InboxHeaderActions';
 import { FAB, NewChatSheet } from '@/inbox/threads-list/NewChatSheet';
 import { type ChatChoice, ChatListChips } from '@/inbox/lists/components/ChatListChips';
 import { useThreadMode } from '@/inbox/thread/hooks/thread-mode';
-import { choiceQuery, threadsEmptyTitle } from '@/inbox/threads-list/chat-filter';
+import { choiceQuery, searchLabel, threadsEmptyTitle } from '@/inbox/threads-list/chat-filter';
 import { LeadChips } from '@/inbox/threads-list/LeadChips';
 import { useThreadRow } from '@/inbox/threads-list/ThreadRow';
 import { useSearchSections } from '@/inbox/threads-list/message-hits';
@@ -20,10 +20,6 @@ import type { ThreadsListProps } from './ThreadsList.types';
 
 /** R-MOB-02, R-TCH-03: a teacher gets only her own threads and no filters; docs/22, docs/37. */
 const keyOf = (th: ThreadView) => th.phone_e164;
-
-/** The API searches a teacher's chats by name and text only: she never has the number. */
-const searchLabel = (admin: boolean): string =>
-  admin ? t.inbox.searchPlaceholder : t.inbox.searchPlaceholderTeacher;
 
 /** «Last updated» once a refresh failed over a list already shown. */
 const staleLine = (stale: boolean, at: string): string | undefined =>
