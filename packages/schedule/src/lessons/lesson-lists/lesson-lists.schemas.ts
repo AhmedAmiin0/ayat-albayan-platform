@@ -7,7 +7,10 @@ import { lessonViewSchema } from '../lesson-view';
 // windows, time off, load and free time, plus the lessons of the window, in one payload.
 // Instants are ISO UTC.
 
-/** `?from&to[&teacherId]`: the window [from, to); the api also caps it at 31 days. */
+/**
+ * `?from&to[&teacherId]`: the window [from, to); the api also caps it at 31 days, 62 for a
+ * teacher's own lessons.
+ */
 export const lessonWindowQuerySchema = z
   .object({ from: instant, to: instant, teacherId: z.uuid().optional() })
   .refine((q) => Date.parse(q.to) > Date.parse(q.from), {

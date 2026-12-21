@@ -11,7 +11,10 @@ import type { AuthUser } from '@/common/auth/verify-token';
 import { notFound } from '@/common/http/errors';
 import { Route, RouteInput, type RouteInputOf } from '@/common/http/route';
 import { LessonAccess } from '@/modules/teaching/lessons/store/lesson-access';
-import { toWindow } from '@/modules/teaching/lessons/store/lesson-queries.schema';
+import {
+  TEACHER_MAX_RANGE_DAYS,
+  toWindow,
+} from '@/modules/teaching/lessons/store/lesson-queries.schema';
 import { LessonViews } from '@/modules/teaching/lessons/store/lesson-views';
 import { TeacherMeRepo } from './teacher-me.repo';
 
@@ -36,13 +39,13 @@ export class TeacherMeController {
     return me;
   }
 
-  /** Any teacherId in the query is ignored; 400 range_too_large past 31 days. */
+  /** Any teacherId in the query is ignored; 400 range_too_large past 62 days. */
   @Route(routes.lessons)
   async lessons(
     @RouteInput() { query }: RouteInputOf<typeof routes.lessons>,
     @CurrentUser() user: AuthUser,
   ): Promise<LessonView[]> {
-    const { from, to } = toWindow(query);
+    const { from, to } = toWindow(query, TEACHER_MAX_RANGE_DAYS);
     const teacherId = await this.access.teacherId(user);
     return this.views.window({ from, to, teacherId }, 'teacher');
   }
