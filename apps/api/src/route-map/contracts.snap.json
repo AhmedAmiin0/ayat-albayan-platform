@@ -88466,7 +88466,9 @@
       "audio_unblocked",
       "connect_failed",
       "connect_timeout",
-      "auto_retry"
+      "auto_retry",
+      "wake_lock_refused",
+      "page_hidden"
      ]
     },
     "room": {

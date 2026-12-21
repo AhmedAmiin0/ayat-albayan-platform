@@ -8,6 +8,8 @@ export const ROOM_EVENT_NAMES = [
   'connect_failed',
   'connect_timeout',
   'auto_retry',
+  'wake_lock_refused',
+  'page_hidden',
 ] as const;
 export const roomEventNameSchema = z.enum(ROOM_EVENT_NAMES);
 export type RoomEventName = z.infer<typeof roomEventNameSchema>;

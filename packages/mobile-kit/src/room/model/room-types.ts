@@ -120,6 +120,12 @@ export interface DeviceMemory {
   save: (wish: MediaWish) => Promise<void>;
 }
 
+/** Keeps the phone's screen on during a live lesson; a build without it does nothing. */
+export interface ScreenAwake {
+  keepOn: () => void;
+  allowOff: () => void;
+}
+
 /** Everything native the room screen uses; tests inject a fake one. */
 export interface RoomPlatform {
   createClient: () => RoomClient;
@@ -130,4 +136,5 @@ export interface RoomPlatform {
   media: { check: () => Promise<CamMicAnswer>; ask: () => Promise<CamMicAnswer> };
   audio: RoomAudio;
   devices: DeviceMemory;
+  screen: ScreenAwake;
 }

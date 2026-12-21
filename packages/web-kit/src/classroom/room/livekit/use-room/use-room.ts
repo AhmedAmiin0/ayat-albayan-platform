@@ -10,6 +10,7 @@ import type {
   RoomClient,
   RoomPresence,
 } from '@ab/web-kit/classroom/room/components/room-types';
+import { requestScreenLock, useScreenAwake } from './screen-awake';
 import { useAudioUnlock } from './use-audio-unlock';
 import { useRoomConnection } from './use-room-connection';
 import type { RoomController } from './use-room.types';
@@ -43,6 +44,7 @@ export function useRoom(
   const connection = useRoomConnection({ join, make, media, wire });
   const { client, snap, notes, setNotes, failure } = connection;
   const audio = useAudioUnlock({ blocked: !snap.canPlayAudio, client, join });
+  const awake = useScreenAwake({ status: snap.status, join, request: requestScreenLock });
 
   const run = useCallback(
     (job: (c: RoomClient) => Promise<void>, source: MediaDevice | 'share') => {
@@ -99,6 +101,9 @@ export function useRoom(
     toggleCamera: () => run((c) => c.setCamera(!c.snapshot().camOn), 'cam'),
     toggleShare: () => run((c) => c.setShare(!c.snapshot().shareOn), 'share'),
     enableAudio: audio.play,
-    leave: connection.leave,
+    leave: () => {
+      awake.release();
+      connection.leave();
+    },
   };
 }

@@ -20,6 +20,10 @@ describe('a room trace line', () => {
     });
   });
 
+  it.each(['wake_lock_refused', 'page_hidden'])('takes the screen-awake event %s', (event) => {
+    expect(roomEventReportSchema.parse({ ...report, event }).event).toBe(event);
+  });
+
   it.each([
     ['an unknown event', { event: 'clicked' }],
     ['free text as a reason', { reason: 'it broke <b>badly</b>' }],

@@ -22,3 +22,11 @@ if (typeof navigator !== 'undefined' && !navigator.mediaDevices) {
     value: { getDisplayMedia: () => Promise.reject(new Error('jsdom')) },
   });
 }
+
+// jsdom has no Screen Wake Lock; a phone browser grants it. Specs about a refusal pass their own.
+if (typeof navigator !== 'undefined' && !('wakeLock' in navigator)) {
+  Object.defineProperty(navigator, 'wakeLock', {
+    configurable: true,
+    value: { request: () => Promise.resolve({ release: () => Promise.resolve() }) },
+  });
+}
