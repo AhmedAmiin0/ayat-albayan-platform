@@ -14,7 +14,10 @@ const own = { permissions: ['self.teacher'], tags: ['teachers'] } as const;
  * the API answers 403 for another teacher's lesson.
  */
 export const teacherLessonRoutes = {
-  /** Every status, by starts_at in [from, to); a teacherId in the query is ignored. */
+  /**
+   * Every status, by starts_at in [from, to); a teacherId in the query is ignored; 400
+   * range_too_large past 62 days.
+   */
   lessons: defineRoute({
     method: 'GET',
     path: '/teachers/me/lessons',

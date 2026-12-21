@@ -65,8 +65,19 @@ describe('GET /teachers/me, /teachers/me/lessons — teacher self-service (R-TCH
   it('admins and guardians get 403 on the teacher routes; 400 range_too_large still applies', async () => {
     expect((await h.call({ method: 'GET', url: '/teachers/me' })).statusCode).toBe(403);
     expect((await h.call({ method: 'GET', url: '/teachers/me', token: 'guardian' })).statusCode).toBe(403);
-    const wide = await h.call({ method: 'GET', url: '/teachers/me/lessons?from=2026-10-01T00:00:00Z&to=2026-12-01T00:00:00Z', token: 'teacher' });
+    const wide = await h.call({ method: 'GET', url: '/teachers/me/lessons?from=2026-10-01T00:00:00Z&to=2026-12-03T00:00:00Z', token: 'teacher' });
     expect(wide.json()).toMatchObject({ code: 'range_too_large' });
+  });
+
+  it('reads a six-week month grid and a month either side of today; 400 past 62 days', async () => {
+    const read = (from: string, to: string) => {
+      const url = `/teachers/me/lessons?from=${from}&to=${to}`;
+      return h.call({ method: 'GET', url, token: 'teacher' });
+    };
+    expect((await read('2026-11-21T00:00:00Z', '2027-01-02T00:00:00Z')).statusCode).toBe(200);
+    expect((await read('2026-11-22T00:00:00Z', '2027-01-23T00:00:00Z')).statusCode).toBe(200);
+    const wide = await read('2026-11-22T00:00:00Z', '2027-01-23T00:00:01Z');
+    expect([wide.statusCode, wide.json().code]).toEqual([400, 'range_too_large']);
   });
 
   it('does not shadow the admin /teachers/:id routes', async () => {
