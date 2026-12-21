@@ -14,6 +14,10 @@ import { PublicConfigController } from './public-config.controller';
 
 const settings = { publicView: vi.fn() };
 const custom = { publicRows: vi.fn() };
+const OLD_STAFF_APP = {
+  teacher_internal_meetings_enabled: true,
+  teacher_scheduled_meetings_enabled: true,
+};
 
 /** A real SettingsService over `rows` (no cache), for the public subset it computes. */
 function realSettings(rows: { key: string; value: unknown }[]): SettingsService {
@@ -44,8 +48,19 @@ describe('GET /settings/public (no login)', () => {
   it('needs no login and returns only the public keys; browsers may keep it a minute', async () => {
     settings.publicView.mockResolvedValue({ join_opens_before_min: 10 });
     const res = await get();
-    expect([res.statusCode, res.json()]).toEqual([200, { join_opens_before_min: 10, custom: {} }]);
+    const body = { ...OLD_STAFF_APP, join_opens_before_min: 10, custom: {} };
+    expect([res.statusCode, res.json()]).toEqual([200, body]);
     expect(res.headers['cache-control']).toBe('public, max-age=60');
+  });
+
+  it('keeps the retired teacher meeting switches on for staff apps before 0.9.0', async () => {
+    settings.publicView.mockResolvedValue({ join_opens_before_min: 10 });
+    expect((await get()).json()).toMatchObject(OLD_STAFF_APP);
+  });
+
+  it('lets a registry key of the same name win over the old switches', async () => {
+    settings.publicView.mockResolvedValue({ teacher_internal_meetings_enabled: false });
+    expect((await get()).json()).toMatchObject({ teacher_internal_meetings_enabled: false });
   });
 
   it('adds the custom entries flagged public, never a private or shadowing row', async () => {
@@ -55,14 +70,17 @@ describe('GET /settings/public (no login)', () => {
       { key: 'internal.note', value: 'x', is_public: false },
       { key: 'messaging_enabled', value: 'shadow', is_public: true },
     ]);
-    expect((await get()).json()).toEqual({ join_opens_before_min: 10, custom: { promo: { text: 'hi' } } });
+    const shown = { promo: { text: 'hi' } };
+    const body = { ...OLD_STAFF_APP, join_opens_before_min: 10, custom: shown };
+    expect((await get()).json()).toEqual(body);
   });
 
   it('serves the registry public subset, defaults filled, and no private setting', async () => {
     const real = realSettings([{ key: 'upload_max_mb', value: 4 }, { key: 'messaging_enabled', value: true }]);
     settings.publicView.mockImplementation(() => real.publicView());
     const body = (await get()).json();
-    expect(body).toEqual({ ...PUBLIC_SETTING_DEFAULTS, upload_max_mb: 4, custom: {} });
+    const expected = { ...OLD_STAFF_APP, ...PUBLIC_SETTING_DEFAULTS, upload_max_mb: 4, custom: {} };
+    expect(body).toEqual(expected);
     expect(body).not.toHaveProperty('messaging_enabled');
   });
 
