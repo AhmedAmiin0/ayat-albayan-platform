@@ -1,4 +1,4 @@
-import { PUBLIC_SETTING_DEFAULTS } from '@ab/settings';
+import { OLD_STAFF_APP_SWITCHES as OLD_STAFF_APP, PUBLIC_SETTING_DEFAULTS } from '@ab/settings';
 import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify';
 import { Test } from '@nestjs/testing';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -14,10 +14,6 @@ import { PublicConfigController } from './public-config.controller';
 
 const settings = { publicView: vi.fn() };
 const custom = { publicRows: vi.fn() };
-const OLD_STAFF_APP = {
-  teacher_internal_meetings_enabled: true,
-  teacher_scheduled_meetings_enabled: true,
-};
 
 /** A real SettingsService over `rows` (no cache), for the public subset it computes. */
 function realSettings(rows: { key: string; value: unknown }[]): SettingsService {

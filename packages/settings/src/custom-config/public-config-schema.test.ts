@@ -1,14 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { PUBLIC_SETTING_DEFAULTS } from '../public';
-import { publicConfigSchema } from './public-config-schema';
+import { OLD_STAFF_APP_SWITCHES, publicConfigSchema } from './public-config-schema';
 
-const defaults = { ...PUBLIC_SETTING_DEFAULTS, custom: {} };
+const defaults = { ...OLD_STAFF_APP_SWITCHES, ...PUBLIC_SETTING_DEFAULTS, custom: {} };
 
 describe('GET /settings/public as the apps read it', () => {
   it('keeps the answer and its public custom values', () => {
     const body = { ...PUBLIC_SETTING_DEFAULTS, family_chat_enabled: true, upload_max_mb: 3 };
-    const answer = { ...body, custom: { promo: 'hi' } };
+    const answer = { ...OLD_STAFF_APP_SWITCHES, ...body, custom: { promo: 'hi' } };
     expect(publicConfigSchema.parse(answer)).toEqual(answer);
+  });
+
+  it('reads the retired teacher meeting switches as on when the answer leaves them out', () => {
+    expect(publicConfigSchema.parse({})).toMatchObject(OLD_STAFF_APP_SWITCHES);
+    const off = { teacher_internal_meetings_enabled: false };
+    expect(publicConfigSchema.parse(off)).toMatchObject(off);
   });
 
   it('a missing or odd value reads as its default; one never fails the answer', () => {

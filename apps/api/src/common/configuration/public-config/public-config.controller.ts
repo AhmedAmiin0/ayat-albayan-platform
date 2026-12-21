@@ -1,18 +1,13 @@
-import { publicConfigRoutes as routes, publicCustom, type PublicConfig } from '@ab/settings';
+import {
+  OLD_STAFF_APP_SWITCHES,
+  publicConfigRoutes as routes,
+  publicCustom,
+  type PublicConfig,
+} from '@ab/settings';
 import { Controller, Header } from '@nestjs/common';
 import { CustomConfigService } from '@/common/configuration/custom-config/custom-config.service';
 import { Route } from '@/common/http/route';
 import { SettingsService } from '@/common/settings/settings.service';
-
-/**
- * Staff app builds before 0.9.0 open the teacher meetings page only while one of these retired
- * switches is on; the meetings.* permission keys took over (docs/72 Part 7 item 8) and the API
- * still enforces them. Keep these until no phone runs such a build.
- */
-const OLD_STAFF_APP_SWITCHES = {
-  teacher_internal_meetings_enabled: true,
-  teacher_scheduled_meetings_enabled: true,
-};
 
 /**
  * GET /settings/public (no login): the registry's `public: true` settings — classroom join window,
