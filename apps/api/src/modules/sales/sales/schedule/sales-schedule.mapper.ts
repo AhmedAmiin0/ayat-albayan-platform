@@ -1,4 +1,4 @@
-import type { SalesScheduleLesson } from '@ab/shared';
+import { salesScheduleLessonSchema, type SalesScheduleLesson } from '@ab/shared';
 import {
   isCancelledLesson,
   isOpenLesson,
@@ -8,6 +8,7 @@ import {
   type AcademyMeetingSwitches,
 } from '@ab/schedule';
 import { DAY_MS, dayInZone, dayWallToUtc, RIYADH_TZ } from '@ab/time';
+import { asResponse } from '@/common/http/returns';
 import type { SalesScheduleRow, UpcomingRow } from './sales-schedule.repo';
 
 // Whitelists, not omit-lists: a column added to lessons later never reaches sales.
@@ -52,7 +53,7 @@ export function toScheduleLesson(
   academy: AcademyMeetingSwitches,
 ): SalesScheduleLesson {
   const teacher = row.teacher;
-  return {
+  return asResponse(salesScheduleLessonSchema, {
     id: row.id,
     starts_at: row.starts_at,
     ends_at: row.ends_at,
@@ -70,7 +71,7 @@ export function toScheduleLesson(
     students: row.lesson_students.flatMap(({ student: s }) =>
       s ? [{ id: s.id, code: s.code ?? '', name: s.name, ...(s.tz ? { tz: s.tz } : {}) }] : [],
     ),
-  };
+  });
 }
 
 /** `mine` on each student she owns (docs/16 rows 36–37): her details sheet opens it and she may move or cancel the lesson. */
