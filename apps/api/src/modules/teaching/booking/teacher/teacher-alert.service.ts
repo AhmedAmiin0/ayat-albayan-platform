@@ -1,5 +1,10 @@
 import { TEACHER_LESSON_KEYS, type BookingRequest } from '@ab/shared';
-import { bookingKindOf, type BookingKind, type BookingResult } from '@ab/schedule';
+import {
+  bookingKindOf,
+  type AcademyMeetingSwitches,
+  type BookingKind,
+  type BookingResult,
+} from '@ab/schedule';
 import { Injectable, Logger } from '@nestjs/common';
 import { PushService } from '@/common/push/push.service';
 import { NotificationPolicy } from '@/modules/messaging/notification-rules/policy/policy';
@@ -75,10 +80,10 @@ export class TeacherAlert {
     for (const { push } of teacherAlerts(base)) if (push) await this.deps.push.notifyProfiles(push);
     if (!(await this.deps.policy.isOn('teacher_new_student'))) return;
     const sendable = await this.queries.sendable();
-    const auto = await this.queries.academyAuto();
-    const named = lessons.map((l) => teacherNamed(l, auto));
+    const academy = await this.queries.academy();
+    const named = lessons.map((l) => teacherNamed(l, academy));
     const wanted = TEACHER_LESSON_KEYS.some((k) => sendable.has(k));
-    const parts = wanted ? await this.v3(named, auto) : undefined;
+    const parts = wanted ? await this.v3(named, academy) : undefined;
     const only = (key: string) => (sendable.has(key) ? parts : undefined);
     const versions = { v3: only('teacher_lesson_v3'), v4: only('teacher_lesson_v4') };
     // Only rows whose template can go, as the sender decides.
@@ -89,8 +94,8 @@ export class TeacherAlert {
   }
 
   /** teacher_lesson_v3's / _v4's room, Meet link and signed links per first lesson. */
-  private async v3(lessons: readonly AlertLessonRow[], auto: boolean) {
+  private async v3(lessons: readonly AlertLessonRow[], academy: AcademyMeetingSwitches) {
     const origin = firstOrigin(loadEnv().WEB_ORIGIN);
-    return alertV3(lessons, { links: this.deps.links, auto, origin });
+    return alertV3(lessons, { links: this.deps.links, academy, origin });
   }
 }

@@ -49,7 +49,7 @@ describe('ModerationQueries', () => {
   it('roomFlags reads the rule package, the lesson link and the teacher mode in one query', async () => {
     const row = { meeting_link: 'https://meet.google.com/x', rule: { package: 'trial' }, teacher: { meeting_mode: 'static' } };
     const { q, argsOf } = setup({ lessons: [{ data: row }] });
-    expect(await q.roomFlags('L')).toEqual({ trial: true, mode: 'static', link: 'https://meet.google.com/x' });
+    expect(await q.roomFlags('L')).toEqual({ trial: true, pkg: 'trial', mode: 'static', link: 'https://meet.google.com/x' });
     expect(argsOf('lessons', 'eq')).toEqual(['id', 'L']);
     expect(argsOf('lessons', 'select')?.[0]).toBe(ROOM_FLAG_COLUMNS);
   });
@@ -58,8 +58,8 @@ describe('ModerationQueries', () => {
     const other = { meeting_link: null, rule: { package: 'p8' }, teacher: { meeting_mode: 'zoom' } };
     const bare = { meeting_link: null, rule: null, teacher: { meeting_mode: null } };
     const { q } = setup({ lessons: [{ data: other }, { data: bare }, { data: null }] });
-    const none = { trial: false, mode: null, link: null };
-    expect(await q.roomFlags('L')).toEqual(none);
+    const none = { trial: false, pkg: null, mode: null, link: null };
+    expect(await q.roomFlags('L')).toEqual({ ...none, pkg: 'p8' });
     expect(await q.roomFlags('L')).toEqual(none);
     expect(await q.roomFlags('L')).toEqual(none);
   });

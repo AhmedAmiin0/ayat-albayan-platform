@@ -1,6 +1,11 @@
 import type { ThreadLesson, ThreadView } from '@ab/shared';
 import type { LessonStatus } from '@ab/catalog';
-import { meetingModeOf, usesPlatform } from '@ab/schedule';
+import {
+  lessonAcademyDefault,
+  meetingModeOf,
+  usesPlatform,
+  type AcademyMeetingSwitches,
+} from '@ab/schedule';
 import { RIYADH_TZ } from '@ab/time';
 import type { Db } from '@/common/db/db.module';
 
@@ -15,17 +20,21 @@ interface LessonRow {
   status: LessonStatus;
   meeting_link: string | null;
   teacher: { tz: string; meeting_mode: string | null } | null;
+  rule: { package: string | null } | null;
   lesson_students: { student: { name: string } | null }[];
 }
 
-/** The recipient's tz, and settings.meeting_link_auto for a teacher with no meeting mode. */
+/** The recipient's tz, and the academy switches for a teacher with no meeting mode. */
 interface LessonAt {
   tz: string;
-  auto: boolean;
+  academy: AcademyMeetingSwitches;
 }
 
-const onPlatform = (row: LessonRow, auto: boolean): boolean =>
-  usesPlatform(meetingModeOf(row.teacher?.meeting_mode), auto);
+const onPlatform = (row: LessonRow, academy: AcademyMeetingSwitches): boolean =>
+  usesPlatform(
+    meetingModeOf(row.teacher?.meeting_mode),
+    lessonAcademyDefault(row.rule?.package, academy),
+  );
 
 /**
  * A lesson held in our classroom gives a hand-picked `_meet` template no Meet code: it reads as a
@@ -35,8 +44,8 @@ const onPlatform = (row: LessonRow, auto: boolean): boolean =>
 const toLesson = (row: LessonRow, at: LessonAt): ThreadLesson => ({
   id: row.id,
   starts_at: row.starts_at,
-  meeting_link: onPlatform(row, at.auto) ? null : row.meeting_link,
-  ...(onPlatform(row, at.auto) && { platform: true }),
+  meeting_link: onPlatform(row, at.academy) ? null : row.meeting_link,
+  ...(onPlatform(row, at.academy) && { platform: true }),
   student_names: row.lesson_students.flatMap((ls) => (ls.student ? [ls.student.name] : [])),
   tz: at.tz,
   status: row.status,
@@ -67,22 +76,27 @@ async function read(db: Db, by: ReadBy): Promise<LessonRow[]> {
   return data;
 }
 
-const GUARDIAN_SELECT =
-  'id, starts_at, ends_at, status, meeting_link, teacher:teachers(tz, meeting_mode), lesson_students!inner(student:students!inner(name, guardian_id))';
-const TEACHER_SELECT = 'id, starts_at, ends_at, status, meeting_link, teacher:teachers(tz, meeting_mode), lesson_students(student:students(name))';
+const LESSON_COLUMNS =
+  'id, starts_at, ends_at, status, meeting_link, rule:schedule_rules!lessons_rule_id_fkey(package), teacher:teachers(tz, meeting_mode)';
+const GUARDIAN_SELECT = `${LESSON_COLUMNS}, lesson_students!inner(student:students!inner(name, guardian_id))`;
+const TEACHER_SELECT = `${LESSON_COLUMNS}, lesson_students(student:students(name))`;
+
+interface UpcomingAt {
+  thread: LessonsOf;
+  now: Date;
+  teacherId?: string | undefined;
+  academy: AcademyMeetingSwitches;
+}
 
 /** Rule 6: a template's lesson time is picked from these, never typed. */
-export async function upcomingLessons(
-  db: Db,
-  at: { thread: LessonsOf; now: Date; teacherId?: string | undefined; auto: boolean },
-): Promise<ThreadLesson[]> {
-  const { thread, now, teacherId, auto } = at;
+export async function upcomingLessons(db: Db, at: UpcomingAt): Promise<ThreadLesson[]> {
+  const { thread, now, teacherId, academy } = at;
   if (thread.guardian_id) {
     const by = { select: GUARDIAN_SELECT, column: 'lesson_students.student.guardian_id', id: thread.guardian_id, now, teacherId };
     const tz = thread.guardian_tz ?? RIYADH_TZ;
-    return (await read(db, by)).map((r) => toLesson(r, { tz, auto }));
+    return (await read(db, by)).map((r) => toLesson(r, { tz, academy }));
   }
   if (!thread.teacher_id) return [];
   const rows = await read(db, { select: TEACHER_SELECT, column: 'teacher_id', id: thread.teacher_id, now, teacherId });
-  return rows.map((r) => toLesson(r, { tz: r.teacher?.tz ?? RIYADH_TZ, auto }));
+  return rows.map((r) => toLesson(r, { tz: r.teacher?.tz ?? RIYADH_TZ, academy }));
 }

@@ -33,7 +33,7 @@ type QueueInput = { settings: RemindersSettingsValues; rules: ReminderRules; les
  * teacher (teacher's tz); each row only while its notification rule is on (one NotificationPolicy
  * snapshot per tick; unreadable = nothing queued or pushed), the day-before one only once
  * lesson_reminder_24h is approved; nothing while settings.auto_messages_enabled is OFF. The link is
- * chosen here per lesson (its teacher's meeting_mode, else settings.meeting_link_auto; reminders.links.ts): our classroom adds one
+ * chosen here per lesson (its teacher's meeting_mode, else its academy default; reminders.links.ts): our classroom adds one
  * lesson_join_link per student. Drops queued reminders of lessons cancelled since, and pushes
  * lesson_needs_confirmation (R-MOB-01) once per lesson (also when OFF), only while
  * settings.lesson_confirmation_required is ON. Only queues: the sender owns the send gate.
@@ -90,7 +90,7 @@ export class RemindersJob extends TickerJob {
   }
 
   /**
-   * This tick's reminders, with the link each lesson's teacher mode picks (ctx.auto = the academy default), and the families' own
+   * This tick's reminders, with the link each lesson's teacher mode picks (ctx.academy: the switches), and the families' own
    * classroom links. LiveKit and the origin are read every tick. A template is looked up only when it could be used.
    */
   private async queue({ settings, rules, lessons, now }: QueueInput): Promise<number> {
@@ -100,7 +100,7 @@ export class RemindersJob extends TickerJob {
     if (rules.dayBefore) wanted.push('lesson_reminder_24h');
     if (livekit && rules.joinLink) wanted.push('lesson_join_link');
     const approved = wanted.length > 0 ? await this.queries.approved(wanted) : new Set<string>();
-    const ctx: RoomContext = { auto: settings.meeting_link_auto, livekit, joinOk: approved.has('lesson_join_link'), origin: firstWebOrigin(env.WEB_ORIGIN) };
+    const ctx: RoomContext = { academy: settings, livekit, joinOk: approved.has('lesson_join_link'), origin: firstWebOrigin(env.WEB_ORIGIN) };
     const { minutesBefore, sameDay, dayBeforeAt, teacherMinutesBefore } = rules;
     const plan = { minutesBefore, sameDay, dayBeforeAt, teacherReminders: rules.teacher, teacherMinutesBefore, origin: ctx.origin };
     const sent = sentLinks(lessons, ctx);

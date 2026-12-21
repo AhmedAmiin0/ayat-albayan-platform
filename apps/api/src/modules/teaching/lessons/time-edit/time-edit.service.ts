@@ -69,7 +69,9 @@ export class LessonTimeService {
    */
   private async notices(row: LessonRow, plan: TimeEditPlan): Promise<TimeEditChange['messages']> {
     const contacts = await this.store.queries.contacts(studentIdsOf(row));
-    const lesson = forMessages({ ...row, starts_at: iso(plan.start) }, await this.store.queries.meetingLinkAuto({ teacherId: row.teacher_id }));
+    const pkg = row.rule?.package ?? null;
+    const auto = await this.store.queries.meetingLinkAuto({ teacherId: row.teacher_id, pkg });
+    const lesson = forMessages({ ...row, starts_at: iso(plan.start) }, auto);
     return timeEditMessages(lesson, contacts);
   }
 
@@ -102,11 +104,7 @@ function admit(row: LessonRow, body: LessonTimeEdit): TimeEditInput | null {
   return { mode, now: new Date(), current, request, zones };
 }
 
-interface NoticeInput {
-  row: LessonRow;
-  plan: TimeEditPlan;
-  actor: AuthUser;
-}
+type NoticeInput = Pick<ChangeInput, 'row' | 'plan' | 'actor'>;
 
 /**
  * The teacher and the family hear the new time (ScheduleNotices; a past lesson: nobody), only when

@@ -87,6 +87,7 @@ describe('settings registry', () => {
       default_meeting_title: 'اجتماع',
       teachers_always_available: true,
       meeting_link_auto: false,
+      trial_lessons_platform: true,
     });
   });
 

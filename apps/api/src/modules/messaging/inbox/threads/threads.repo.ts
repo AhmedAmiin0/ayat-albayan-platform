@@ -1,6 +1,6 @@
 import type { ThreadLesson, ThreadPeople } from '@ab/shared';
 import { onMessagingLine } from '@ab/catalog';
-import { meetingModeOf, usesPlatform } from '@ab/schedule';
+import { lessonAcademyDefault, meetingModeOf, usesPlatform } from '@ab/schedule';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { BalanceRepo } from '@/modules/finance/subscriptions/money/balance.repo';
@@ -19,6 +19,9 @@ import { isUnreadBadge, unreadThreadCount } from './threads-unread.repo';
 import { check } from './store/check';
 
 export type { ThreadListFilter } from './threads.list';
+
+const MODE_SELECT =
+  'rule:schedule_rules!lessons_rule_id_fkey(package), teacher:teachers(meeting_mode)' as const;
 
 /**
  * H1–H4 (docs/12 §4): v_threads (service role only) and who a phone is. The phone's messages are
@@ -75,8 +78,8 @@ export class ThreadsRepo {
 
   /** The guardian's / teacher's next open lessons (thread-lessons.ts); with `teacherId` only theirs. */
   async lessons(thread: LessonsOf, now: Date, teacherId?: string): Promise<ThreadLesson[]> {
-    const { meeting_link_auto: auto } = await this.settings.read();
-    return upcomingLessons(this.db, { thread, now, teacherId, auto });
+    const academy = await this.settings.read();
+    return upcomingLessons(this.db, { thread, now, teacherId, academy });
   }
 
   /** The guardian, lead and the guardian's students with their packages (thread-people.ts). */
@@ -103,11 +106,13 @@ export class ThreadsRepo {
 
   /** The lesson is held in our classroom (usesPlatform); an unknown lesson is not. */
   async lessonOnPlatform(lessonId: string): Promise<boolean> {
-    const [{ meeting_link_auto: auto }, { data, error }] = await Promise.all([
+    const [academy, { data, error }] = await Promise.all([
       this.settings.read(),
-      this.db.from('lessons').select('teacher:teachers(meeting_mode)').eq('id', lessonId).maybeSingle(),
+      this.db.from('lessons').select(MODE_SELECT).eq('id', lessonId).maybeSingle(),
     ]);
     check(error, 'lesson meeting mode read');
-    return data !== null && usesPlatform(meetingModeOf(data.teacher.meeting_mode), auto);
+    if (data === null) return false;
+    const auto = lessonAcademyDefault(data.rule?.package, academy);
+    return usesPlatform(meetingModeOf(data.teacher.meeting_mode), auto);
   }
 }

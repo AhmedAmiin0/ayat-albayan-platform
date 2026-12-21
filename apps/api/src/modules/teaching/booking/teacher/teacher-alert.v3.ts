@@ -1,4 +1,9 @@
-import { meetingModeOf, usesPlatform } from '@ab/schedule';
+import {
+  lessonAcademyDefault,
+  meetingModeOf,
+  usesPlatform,
+  type AcademyMeetingSwitches,
+} from '@ab/schedule';
 import { Logger } from '@nestjs/common';
 import { lessonRoom, meetLink, type TeacherLessonLinks } from '@/modules/teaching/lesson-links';
 import type { AlertV3 } from './teacher-alert.plan';
@@ -11,8 +16,8 @@ const log = new Logger('TeacherAlertV3');
 
 interface AlertV3Deps {
   links: TeacherLessonLinks;
-  /** settings.meeting_link_auto. */
-  auto: boolean;
+  /** The academy defaults of a teacher whose meeting_mode is null (lessonAcademyDefault). */
+  academy: AcademyMeetingSwitches;
   /** The web origin (first of WEB_ORIGIN): '' = no v3 at all. */
   origin: string;
 }
@@ -35,7 +40,11 @@ const why = (e: unknown): string => (e instanceof Error ? e.message : String(e))
  * The lesson as every alert version names it: a platform lesson's stored link goes to no message,
  * and it is marked so it never goes as teacher_lesson_v2 (its join button is Meet only).
  */
-export function teacherNamed(lesson: AlertLessonRow, auto: boolean): AlertLessonRow {
+export function teacherNamed(
+  lesson: AlertLessonRow,
+  academy: AcademyMeetingSwitches,
+): AlertLessonRow {
+  const auto = lessonAcademyDefault(lesson.rule?.package, academy);
   const platform = usesPlatform(meetingModeOf(lesson.teacher?.meeting_mode), auto);
   return platform ? { ...lesson, meeting_link: null, platform } : lesson;
 }
@@ -44,6 +53,7 @@ const roomLesson = (lesson: AlertLessonRow) => ({
   id: lesson.id,
   meeting_link: lesson.meeting_link ?? null,
   meeting_mode: lesson.teacher?.meeting_mode ?? null,
+  package: lesson.rule?.package ?? null,
 });
 
 async function signed(
@@ -68,7 +78,9 @@ const signable = (
 async function one(lesson: AlertLessonRow, deps: AlertV3Deps): Promise<AlertV3 | null> {
   const links = signable(lesson) ? await signed(lesson, deps) : null;
   const room = roomLesson(lesson);
-  return links ? { links, room: lessonRoom(room, deps), stored: meetLink(room, deps.auto) } : null;
+  return links
+    ? { links, room: lessonRoom(room, deps), stored: meetLink(room, deps.academy) }
+    : null;
 }
 
 /** Per lesson id; a lesson without its links is absent (the alert then keeps its own template). */

@@ -34,6 +34,7 @@ const row = (over: Partial<JoinLesson> = {}): JoinLesson => ({
   ends_at: ENDS,
   meeting_link: 'https://meet.google.com/abc-defg-hij',
   meeting_mode: 'static',
+  package: null,
   ...over,
 });
 const token = signTeacherJoin(SECRET, { lessonId: LESSON, teacherId: T, exp: joinExpiry(ENDS) });
@@ -61,7 +62,7 @@ describe('GET /teacher/join-links/:token (the staff app)', () => {
       .overrideProvider(LessonLinksRepo)
       .useValue(repo)
       .overrideProvider(LessonLinksSettings)
-      .useValue({ read: async () => ({ meeting_link_auto: false }) })
+      .useValue({ read: async () => ({ meeting_link_auto: false, trial_lessons_platform: false }) })
       .overrideProvider(TeachersRepo)
       .useValue(teachers)
       .compile();

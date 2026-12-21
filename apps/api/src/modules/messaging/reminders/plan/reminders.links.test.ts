@@ -9,8 +9,14 @@ import { planReminders } from './reminders.plan';
 
 const ORIGIN = 'https://app.example';
 const ROOM = `${ORIGIN}/classroom/lesson-1`;
-const STATIC: RoomContext = { auto: false, livekit: true, joinOk: true, origin: ORIGIN };
-const AUTO: RoomContext = { ...STATIC, auto: true };
+const switches = (auto: boolean) => ({ meeting_link_auto: auto, trial_lessons_platform: auto });
+const STATIC: RoomContext = {
+  academy: switches(false),
+  livekit: true,
+  joinOk: true,
+  origin: ORIGIN,
+};
+const AUTO: RoomContext = { ...STATIC, academy: switches(true) };
 const DUE = { now: at('2026-10-04T13:10:00Z'), minutesBefore: 60, win: DEFAULT_JOIN_WINDOW };
 const noLink = sampleLesson({ meeting_link: null });
 

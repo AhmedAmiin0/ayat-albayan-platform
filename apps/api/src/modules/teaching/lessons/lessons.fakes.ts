@@ -49,6 +49,9 @@ export function lessonRow(over: Partial<LessonRow> = {}): LessonRow {
   };
 }
 
+/** Both academy meeting defaults off: a teacher without a mode keeps the fixed link. */
+export const ACADEMY_OFF = { meeting_link_auto: false, trial_lessons_platform: false };
+
 export const CONTACT = {
   id: STUDENT_ID,
   name: 'سهيلة',

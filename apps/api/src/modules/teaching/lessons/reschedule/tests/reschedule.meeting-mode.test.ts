@@ -35,7 +35,7 @@ describe('reschedule — the new teacher decides the confirmation link', () => {
     queries.meetingLinkAuto.mockImplementation(platformTeacher);
     const service = new RescheduleOneService(store, teachers as unknown as TeachersRepo, checker as unknown as ConflictChecker);
     await service.reschedule({ lessonId: LESSON_ID, body: { scope: 'one', startsAt: '2026-10-05T17:00:00+03:00' }, actor: ADMIN });
-    expect(queries.meetingLinkAuto).toHaveBeenCalledWith({ teacherId: TEACHER_ID });
+    expect(queries.meetingLinkAuto).toHaveBeenCalledWith({ teacherId: TEACHER_ID, pkg: null });
     expect(appliedChange(writer)?.messages[0]?.template_key).toBe('booking_confirmation_plain');
     expect(appliedChange(writer)?.lessons[0]?.meeting_link).toBe('https://meet.jit.si/abrar');
   });
@@ -46,7 +46,8 @@ describe('reschedule — the new teacher decides the confirmation link', () => {
     const service = new RescheduleOneService(store, teachers as unknown as TeachersRepo, checker as unknown as ConflictChecker);
     const body = { scope: 'one' as const, startsAt: '2026-10-05T17:00:00+03:00', teacherId: OTHER_TEACHER_ID };
     await service.reschedule({ lessonId: LESSON_ID, body, actor: ADMIN });
-    expect(queries.meetingLinkAuto).toHaveBeenCalledWith({ teacherId: OTHER_TEACHER_ID });
+    const asked = { teacherId: OTHER_TEACHER_ID, pkg: null };
+    expect(queries.meetingLinkAuto).toHaveBeenCalledWith(asked);
     expect(appliedChange(writer)?.messages[0]?.template_key).toBe('booking_confirmation_meet');
   });
 
@@ -57,7 +58,8 @@ describe('reschedule — the new teacher decides the confirmation link', () => {
     const service = new RescheduleRuleService(store, planner, checker as unknown as ConflictChecker);
     const newRule = { teacherId: OTHER_TEACHER_ID, byday: [1, 3], startTimeLocal: '18:30', tz: 'Asia/Riyadh', durationMin: 60 as const, startsOn: '2026-10-12' };
     await service.reschedule({ lessonId: LESSON_ID, body: { scope: 'rule', newRule }, actor: ADMIN });
-    expect(queries.meetingLinkAuto).toHaveBeenCalledWith({ teacherId: OTHER_TEACHER_ID });
+    const asked = { teacherId: OTHER_TEACHER_ID, pkg: '8' };
+    expect(queries.meetingLinkAuto).toHaveBeenCalledWith(asked);
     expect(appliedChange(writer)?.messages[0]?.template_key).toBe('booking_confirmation_plain');
     expect(appliedChange(writer)?.lessons[0]?.meeting_link).toBe(SUB_LINK);
   });

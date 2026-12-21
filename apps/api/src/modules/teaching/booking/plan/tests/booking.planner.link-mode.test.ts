@@ -9,13 +9,14 @@ describe('BookingPlanner — meeting link mode', () => {
   afterEach(() => vi.useRealTimers());
 
   it('static (the default): the confirmation carries the teacher\'s Jitsi room', async () => {
-    const { payload } = await fakePlanner().planner.prepare(leadRequest());
+    const { planner } = fakePlanner({ trial_lessons_platform: false });
+    const { payload } = await planner.prepare(leadRequest());
     expect(payload.messages[0]).toMatchObject({ template_key: 'booking_confirmation', template_params: { button: 'ab-abrar' } });
     expect(payload.lessons[0]?.meeting_link).toBe(TEACHER.meeting_link);
   });
 
   it('auto: booking_confirmation_plain with no button, while the lesson still holds the fixed link', async () => {
-    const { planner } = fakePlanner({ meeting_link_auto: true });
+    const { planner } = fakePlanner({ meeting_link_auto: true, trial_lessons_platform: true });
     const { payload, invoiceMaxBytes } = await planner.prepare(leadRequest());
     expect(payload.messages).toEqual([
       {
@@ -32,7 +33,8 @@ describe('BookingPlanner — meeting link mode', () => {
 
   it('auto: an explicit Meet link of the booking is kept on the lessons, not sent', async () => {
     const link = 'https://meet.google.com/abc-defg-hij';
-    const { payload } = await fakePlanner({ meeting_link_auto: true }).planner.prepare(leadRequest({ meetingLink: link }));
+    const { planner } = fakePlanner({ meeting_link_auto: true, trial_lessons_platform: true });
+    const { payload } = await planner.prepare(leadRequest({ meetingLink: link }));
     expect(payload.messages[0]?.template_key).toBe('booking_confirmation_plain');
     expect(payload.lessons[0]?.meeting_link).toBe(link);
     expect(payload.rule.meeting_link).toBe(link);

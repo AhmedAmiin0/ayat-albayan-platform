@@ -9,13 +9,16 @@ import { type SalesScheduleRow, toScheduleLesson, toWeeklySlot, type WeeklyRuleR
 
 // Whitelists: a rule's link or subscription and a lesson's link never reach sales (migration 187).
 
+/** The way in is dropped here, so the academy switches do not matter. */
+const NO_ACADEMY = { meeting_link_auto: false, trial_lessons_platform: false } as const;
+
 export function scheduleWindow(now: Date): { from: Date; to: Date; limit: number } {
   return { from: now, to: new Date(now.getTime() + SCHEDULE_DAYS * DAY_MS), limit: SCHEDULE_LIMIT };
 }
 
 /** The sales schedule's lesson (trial / makeup badges, `mine` on her students) without the way in. */
 function toStudentLesson(row: SalesScheduleRow, own: ReadonlySet<string>): SalesStudentLesson {
-  const l = toScheduleLesson(row, false);
+  const l = toScheduleLesson(row, NO_ACADEMY);
   const lesson = { id: l.id, starts_at: l.starts_at, ends_at: l.ends_at, status: l.status, trial: l.trial, makeup: l.makeup };
   return withMine({ ...lesson, teacher: l.teacher, students: l.students }, own);
 }

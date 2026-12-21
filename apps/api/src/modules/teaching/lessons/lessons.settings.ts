@@ -15,6 +15,7 @@ const KEYS = [
   'late_cancel_hours',
   'teachers_always_available',
   'meeting_link_auto',
+  'trial_lessons_platform',
   'academy_timezone',
   'payout_count_late',
   'payout_count_no_show',

@@ -12,6 +12,7 @@ export * from './meeting-invites';
 export * from './student-recordings';
 export * from './assistants';
 export * from './meeting-mode';
+export type * from './meeting-mode.types';
 export * from './room-state';
 export * from './meeting-rooms';
 export * from './lesson-room';

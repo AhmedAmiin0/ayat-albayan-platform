@@ -51,6 +51,7 @@ const LEGACY_PAGE_ORDER = [
   'default_meeting_title',
   'meeting_max_minutes',
   'meeting_link_auto',
+  'trial_lessons_platform',
   'meetings_in_app',
   'classroom_mushaf_enabled',
   'classroom_books_enabled',

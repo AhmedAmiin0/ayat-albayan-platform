@@ -7,7 +7,10 @@ import { SettingsService } from '@/common/settings/settings.service';
  * GoogleSyncSource: whether a lesson goes out with our classroom. The google_* rows are not
  * registry keys: GoogleSettings reads them itself.
  */
-const KEYS = ['meeting_link_auto'] as const satisfies readonly SettingKey[];
+const KEYS = [
+  'meeting_link_auto',
+  'trial_lessons_platform',
+] as const satisfies readonly SettingKey[];
 export type GoogleSyncAcademySettingsValues = SettingsSlice<(typeof KEYS)[number]>;
 
 /** The academy settings the google-sync module reads (common/settings/settings-slice.ts). */

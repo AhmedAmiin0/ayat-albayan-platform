@@ -1,5 +1,11 @@
 import type { LessonStatus } from '@ab/catalog';
-import { meetingModeOf, OPEN_LESSON_STATUSES, usesPlatform } from '@ab/schedule';
+import {
+  lessonAcademyDefault,
+  meetingModeOf,
+  OPEN_LESSON_STATUSES,
+  usesPlatform,
+  type AcademyMeetingSwitches,
+} from '@ab/schedule';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { readAll } from '@/common/db/read-all';
@@ -69,22 +75,20 @@ export class LessonsRepo {
     return toPage(lessons, total, input);
   }
 
-  /**
-   * The teacher's lessons go out with our classroom: usesPlatform(teachers.meeting_mode,
-   * settings.meeting_link_auto) (migration 490). true = a confirmation names no fixed link (forMessages).
-   */
-  async meetingLinkAuto(opts: { teacherId: string }): Promise<boolean> {
-    const [auto, { data, error }] = await Promise.all([
-      this.academyAuto(),
+  /** true: this teacher's lesson of this rule package is in our classroom (plain confirmation). */
+  async meetingLinkAuto(opts: { teacherId: string; pkg?: string | null }): Promise<boolean> {
+    const [academy, { data, error }] = await Promise.all([
+      this.academy(),
       this.db.from('teachers').select('meeting_mode').eq('id', opts.teacherId).maybeSingle(),
     ]);
     if (error) throw pgError(error);
-    return usesPlatform(meetingModeOf(data?.meeting_mode), auto);
+    return usesPlatform(meetingModeOf(data?.meeting_mode), lessonAcademyDefault(opts.pkg, academy));
   }
 
-  /** settings.meeting_link_auto: the default for a teacher whose meeting_mode is null. */
-  async academyAuto(): Promise<boolean> {
-    return (await this.settings.read()).meeting_link_auto;
+  /** The academy defaults of a teacher whose meeting_mode is null, trials apart. */
+  async academy(): Promise<AcademyMeetingSwitches> {
+    const { meeting_link_auto, trial_lessons_platform } = await this.settings.read();
+    return { meeting_link_auto, trial_lessons_platform };
   }
 
   /** settings.report_teacher_edit_minutes: the lesson's report state (docs/46 B7). */

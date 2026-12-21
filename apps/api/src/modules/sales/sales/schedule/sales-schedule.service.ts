@@ -36,6 +36,6 @@ export class SalesScheduleService {
       this.schedule.day({ ...riyadhDayRange(date), teacherId: q.teacherId }),
       this.settings.read(),
     ]);
-    return { date, lessons: rows.map((row) => toScheduleLesson(row, settings.meeting_link_auto)) };
+    return { date, lessons: rows.map((row) => toScheduleLesson(row, settings)) };
   }
 }

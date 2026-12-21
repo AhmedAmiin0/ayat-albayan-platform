@@ -33,7 +33,10 @@ const run = async (over: { v3?: boolean; approved?: boolean; auto?: boolean }) =
   vi.stubEnv('WEB_ORIGIN', 'https://app.example');
   const { auto = false, ...flags } = over;
   const fake = fakeTeacherAlert({ lessons, ...flags });
-  fake.queries.academyAuto.mockImplementation(async () => auto);
+  fake.queries.academy.mockImplementation(async () => ({
+    meeting_link_auto: auto,
+    trial_lessons_platform: auto,
+  }));
   fake.queries.students.mockImplementation(async () => STUDENTS);
   await fake.alert.toTeachers({ lessonIds: ['L1', 'L2'], studentIds: ['s1'], kind: 'trial' });
   return fake;

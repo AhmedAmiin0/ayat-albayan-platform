@@ -7,6 +7,7 @@ const MEET = 'https://meet.example.org/abc';
 const PLATFORM = { display_name_ar: 'أبرار', display_name_en: null, meeting_mode: 'platform' };
 const SETTINGS = {
   meeting_link_auto: false,
+  trial_lessons_platform: false,
   join_opens_before_min: 10,
   join_closes_after_min: 120,
 };

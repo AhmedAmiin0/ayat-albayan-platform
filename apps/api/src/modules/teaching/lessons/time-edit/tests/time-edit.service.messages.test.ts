@@ -37,7 +37,8 @@ describe('«عدّل الوقت» guardian notice (admin action, R-MSG-01 bookin
     const { run, writer, queries } = timeSetup();
     queries.meetingLinkAuto.mockResolvedValue(true);
     await run(body());
-    expect(queries.meetingLinkAuto).toHaveBeenCalledWith({ teacherId: lessonRow().teacher_id });
+    const asked = { teacherId: lessonRow().teacher_id, pkg: null };
+    expect(queries.meetingLinkAuto).toHaveBeenCalledWith(asked);
     expect(retimed(writer).messages[0]).toMatchObject({ template_key: 'booking_confirmation_plain' });
     expect(retimed(writer).messages[0]?.template_params).not.toHaveProperty('button');
   });

@@ -36,6 +36,7 @@ export interface ReminderLesson {
     | ({ id: string; display_name_ar: string; phone_e164: string | null; tz: string; meeting_mode?: string | null } & StaffOnRecord)
     | null;
   students: { id: string; name: string; code?: string | null; guardian: ReminderGuardian | null }[];
+  rule?: { package: string | null } | null;
 }
 
 export interface ReminderPlanInput {

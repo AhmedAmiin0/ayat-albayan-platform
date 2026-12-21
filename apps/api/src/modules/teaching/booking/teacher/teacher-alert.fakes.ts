@@ -38,7 +38,7 @@ export function fakeTeacherAlert(over: AlertOver = {}) {
           ...(over.v4 ? ['teacher_lesson_v4'] : []),
         ]),
     ),
-    academyAuto: vi.fn(async () => false),
+    academy: vi.fn(async () => ({ meeting_link_auto: false, trial_lessons_platform: true })),
     queue: vi.fn(async (rows: readonly unknown[]) => rows.length),
   };
   const push = { notifyProfiles: vi.fn(async () => undefined) };

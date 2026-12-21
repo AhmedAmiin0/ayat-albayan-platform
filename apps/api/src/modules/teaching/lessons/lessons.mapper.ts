@@ -2,9 +2,11 @@ import {
   allowedLessonEvents,
   isClosedLesson,
   isOpenLesson,
+  lessonAcademyDefault,
   meetingModeOf,
   usesPlatform,
   conflictSchema,
+  type AcademyMeetingSwitches,
   type Conflict,
   type LessonEvent,
   timeEditMode,
@@ -30,16 +32,21 @@ const TEACHER_EVENTS: ReadonlySet<LessonEvent> = new Set([
 ]);
 
 /**
- * academyAuto: settings.meeting_link_auto, the default of a teacher whose meeting_mode is null
- * (false when absent); reportMinutes and now: the report edit window (docs/46 B7, readerWindow).
+ * academy: the defaults of a teacher whose meeting_mode is null, picked per lesson by its rule
+ * package (both off when absent); reportMinutes and now: the report edit window (docs/46 B7).
  */
 interface ViewContext {
   role: Role | null;
   seq: SeqMap;
-  academyAuto?: boolean;
+  academy?: AcademyMeetingSwitches;
   reportMinutes?: number;
   now?: Date;
 }
+
+const NO_ACADEMY: AcademyMeetingSwitches = {
+  meeting_link_auto: false,
+  trial_lessons_platform: false,
+};
 
 /** Event list for the caller's role (LessonView.allowed_events). */
 function eventsFor(row: Pick<LessonRow, 'status'>, role: Role | null): LessonEvent[] {
@@ -77,7 +84,7 @@ export function toLessonView(row: LessonRow, ctx: ViewContext): LessonView {
     status: row.status,
     meeting_link: row.meeting_link,
     // The lesson's own teacher decides (a substitute's mode applies), migration 490.
-    platform_classroom: usesPlatform(meetingModeOf(row.teacher?.meeting_mode), ctx.academyAuto ?? false),
+    platform_classroom: platformClassroom(row, ctx.academy),
     cancel_reason: row.cancel_reason,
     override_reason: row.override_reason,
     confirmed_at: row.confirmed_at === null ? null : iso(row.confirmed_at),
@@ -93,6 +100,12 @@ export function toLessonView(row: LessonRow, ctx: ViewContext): LessonView {
     time_edit_mode: isAdmin(ctx) ? timeEditMode(row.status) : null,
     time_edit: timeEdit(row, ctx.role),
   };
+}
+
+/** The teacher's own mode, else the academy default of this lesson's rule package. */
+function platformClassroom(row: LessonRow, academy = NO_ACADEMY): boolean {
+  const pkg = row.rule?.package;
+  return usesPlatform(meetingModeOf(row.teacher?.meeting_mode), lessonAcademyDefault(pkg, academy));
 }
 
 /** The lesson's teacher without meeting_mode (platform_classroom carries what it means). */

@@ -2,15 +2,17 @@ import type { PortalLesson, PortalWayIn } from '@ab/shared';
 import {
   isOpenLesson,
   joinWindow,
+  lessonAcademyDefault,
   meetingModeOf,
   usesPlatform,
+  type AcademyMeetingSwitches,
   type JoinWindowConfig,
 } from '@ab/schedule';
 import type { PortalLessonRow } from './portal-lessons.repo';
 
 interface WayContext {
-  /** settings.meeting_link_auto: the academy default for a teacher whose meeting_mode is null. */
-  academyAuto: boolean;
+  /** The academy switches a lesson follows when its teacher's meeting_mode is null. */
+  academy: AcademyMeetingSwitches;
   /** students.meeting_link_override of the caller's student. */
   override: string | null;
   /** LIVEKIT_* configured: without it our classroom cannot open. */
@@ -32,8 +34,9 @@ export function externalLink(row: PortalLessonRow, override: string | null): str
  * The reminders' rule (reminders.links.ts roomFor): our room for a platform lesson, or for a lesson with
  * no link of its own, once LiveKit is configured; a platform lesson never falls back to a fixed link.
  */
-export function wayIn(row: PortalLessonRow, ctx: Pick<WayContext, 'academyAuto' | 'override' | 'classroom'>): PortalWayIn {
-  const platform = usesPlatform(meetingModeOf(row.teacher?.meeting_mode), ctx.academyAuto);
+export function wayIn(row: PortalLessonRow, ctx: Pick<WayContext, 'academy' | 'override' | 'classroom'>): PortalWayIn {
+  const academy = lessonAcademyDefault(row.rule?.package, ctx.academy);
+  const platform = usesPlatform(meetingModeOf(row.teacher?.meeting_mode), academy);
   const link = externalLink(row, ctx.override);
   if (ctx.classroom && (platform || !link)) return 'classroom';
   return !platform && link ? 'external' : 'none';

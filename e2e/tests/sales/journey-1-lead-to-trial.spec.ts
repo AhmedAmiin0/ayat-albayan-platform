@@ -3,6 +3,7 @@ import { webClock } from '../../support/core/locale';
 import { fillStable } from '../../support/core/fill';
 import { addDays, lessonsOf, nextWeekSaturday, resetAbrar, riyadh, setAvailability, withSql } from '../../support/core/schedule';
 import { setMessaging, stubReset, stubSent, type StubSent } from '../../support/core/wa-stub';
+import { setSetting } from '../../support/core/messages';
 import { stubInboundAnswerable } from '../../support/messaging/wa-lines';
 import { sidePanel } from '../../support/messaging/thread-panel';
 
@@ -22,9 +23,12 @@ test.describe('journey 1 — WhatsApp lead to trial (R-LEAD-02, R-MSG-01, R-SCH-
   test.beforeEach(async () => {
     await stubReset();
     await setMessaging(true); // the env gate is open in playwright.config; this is the admin switch
+    // Trials default to our classroom (plain confirmation); this journey checks the link template.
+    await setSetting('trial_lessons_platform', false);
   });
   test.afterEach(async () => {
     await setMessaging(false); // journeys 2–4 assert `queued`
+    await setSetting('trial_lessons_platform', true);
   });
 
   test('inbound → inbox → session reply → trial booked → confirmation template → teacher week', async ({
