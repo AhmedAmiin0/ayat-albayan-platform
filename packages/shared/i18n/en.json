@@ -11867,13 +11867,6 @@
             "skip": "Already there: skipped"
           }
         },
-        "errors": {
-          "phone_taken": "This number belongs to another contact",
-          "field_name_taken": "A field with this name already exists",
-          "choices_removed": "A saved choice cannot be removed; you can only add new choices",
-          "too_many_columns": "The file has more than 60 columns",
-          "unreadable": "The file could not be read. Pick it again."
-        },
         "skip": {
           "no_chat": "Has no chat yet"
         }

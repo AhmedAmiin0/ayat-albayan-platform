@@ -3,7 +3,7 @@ import { t } from '@ab/mobile-kit';
 import { contactErrorText, lastWriteError } from '@/inbox/leads/crm/contacts/contact-errors';
 
 const C = t.crm.contacts.common.errors;
-const P = t.crm.contacts.phone.errors;
+const P = t.crm.contacts.common.errors;
 
 test.each([
   ['handle_taken', C.handle_taken],

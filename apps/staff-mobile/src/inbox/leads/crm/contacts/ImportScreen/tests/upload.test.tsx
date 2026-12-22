@@ -58,11 +58,11 @@ test('a file that cannot be read says so; picking again clears it', async () => 
   picked('leads.csv', undefined);
   await renderWithQuery(<ImportScreen />, contactsClient());
   await pickOnce();
-  expect(await screen.findByText(t.crm.contacts.phone.errors.unreadable)).toBeTruthy();
+  expect(await screen.findByText(t.crm.contacts.common.errors.unreadable)).toBeTruthy();
   pick.mockResolvedValueOnce({ canceled: true, assets: null });
   await pickOnce();
   await waitFor(() =>
-    expect(screen.queryByText(t.crm.contacts.phone.errors.unreadable)).toBeNull(),
+    expect(screen.queryByText(t.crm.contacts.common.errors.unreadable)).toBeNull(),
   );
 });
 
@@ -81,5 +81,5 @@ test('the server’s refusal of the file reads in words', async () => {
   picked('leads.csv', CSV.length);
   await renderWithQuery(<ImportScreen />, contactsClient());
   await pickOnce();
-  expect(await screen.findByText(t.crm.contacts.phone.errors.too_many_columns)).toBeTruthy();
+  expect(await screen.findByText(t.crm.contacts.common.errors.too_many_columns)).toBeTruthy();
 });

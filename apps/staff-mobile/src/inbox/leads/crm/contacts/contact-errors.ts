@@ -3,7 +3,7 @@ import { t } from '@ab/mobile-kit';
 import { z } from 'zod';
 
 const C = t.crm.contacts.common.errors;
-const P = t.crm.contacts.phone.errors;
+const P = t.crm.contacts.common.errors;
 
 const codeSchema = z.enum([
   'handle_taken',

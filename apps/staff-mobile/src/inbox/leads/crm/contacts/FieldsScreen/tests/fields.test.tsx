@@ -122,7 +122,7 @@ test('a text field is made with no choices; a refused name says why', async () =
   await renderWithQuery(<FieldsScreen />, contactsClient());
   await fireEvent.changeText(await screen.findByTestId('field-name'), 'اسم الطالب');
   await fireEvent.press(screen.getByRole('button', { name: F.create }));
-  expect(await screen.findByText(t.crm.contacts.phone.errors.field_name_taken)).toBeTruthy();
+  expect(await screen.findByText(t.crm.contacts.common.errors.field_name_taken)).toBeTruthy();
   expect(mockApi.writes()[0]?.body).toEqual({ name: 'اسم الطالب', kind: 'text', choices: [] });
 });
 

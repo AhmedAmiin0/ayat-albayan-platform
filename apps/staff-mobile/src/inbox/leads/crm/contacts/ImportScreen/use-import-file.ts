@@ -6,7 +6,7 @@ import { useContactsWrite } from '@/inbox/leads/crm/contacts/use-contacts-write'
 import { fileProblem } from './import-file';
 import { csvPicker, type PickedCsv } from './picker';
 
-const UNREADABLE = t.crm.contacts.phone.errors.unreadable;
+const UNREADABLE = t.crm.contacts.common.errors.unreadable;
 
 /**
  * Step 1: the picked file is checked as the server would (ending, empty, size) before it is sent;
