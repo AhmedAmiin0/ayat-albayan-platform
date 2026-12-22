@@ -4,6 +4,7 @@ import type {
   CrmBulkResult,
   CrmBulkTag,
   CrmContactCounts,
+  CrmContactPeople,
   CrmContactCreate,
   CrmContactDetail,
   CrmContactEdit,
@@ -47,6 +48,7 @@ export interface CrmPatchAsk<T> {
 export interface CrmContactsCalls {
   list: (q: CrmContactListFilter & { cursor?: string | undefined }) => Promise<CrmContactPage>;
   counts: () => Promise<CrmContactCounts>;
+  people: () => Promise<CrmContactPeople>;
   one: (id: string) => Promise<CrmContactDetail>;
   create: (body: CrmContactCreate) => Promise<CrmContactDetail>;
   edit: (ask: CrmPatchAsk<CrmContactEdit>) => Promise<CrmContactDetail>;

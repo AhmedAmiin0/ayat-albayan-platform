@@ -8,6 +8,7 @@ const bulk = { ids: [C1], tag_id: TAG };
 const ROUTES = [
   { method: 'GET', url: '/crm/contacts' },
   { method: 'GET', url: '/crm/contacts/counts' },
+  { method: 'GET', url: '/crm/contacts/people' },
   { method: 'GET', url: ONE },
   { method: 'POST', url: '/crm/contacts', body: { phone: '+966500000101' } },
   { method: 'PATCH', url: ONE, body: { name: 'x' } },

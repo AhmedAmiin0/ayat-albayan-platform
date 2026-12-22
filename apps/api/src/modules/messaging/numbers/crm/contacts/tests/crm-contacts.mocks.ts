@@ -36,9 +36,12 @@ const nobody = answer(null);
 
 const contactRepos = () => ({
   contacts: mockRepo<CrmContactsRepo>(
-    ['visible', 'page', 'counts', 'contact', 'students', 'leadStatus', 'names', 'owners'],
+    [
+      ...(['visible', 'page', 'counts', 'contact', 'students', 'leadStatus'] as const),
+      ...(['names', 'owners', 'people'] as const),
+    ],
     {
-      ...{ visible: none, page: none, students: none, leadStatus: nobody },
+      ...{ visible: none, page: none, students: none, leadStatus: nobody, people: none },
       ...{ names: answer(new Map()), owners: answer(new Set()) },
     },
   ),

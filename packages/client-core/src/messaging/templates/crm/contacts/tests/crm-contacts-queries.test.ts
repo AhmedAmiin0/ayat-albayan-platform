@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { crmContactsKeys as keys } from '../crm-contacts.keys';
 import { crmContactsCatalogMutations, crmContactsMutations } from '../crm-contacts.mutations';
 import {
+  crmContactPeopleQuery,
   crmContactQuery,
   crmContactsListQuery,
   crmContactsPageQuery,
@@ -46,6 +47,15 @@ describe('the contacts reads', () => {
     expect(q.queryKey).toEqual(keys.one(A));
     await q.queryFn();
     expect(one).toHaveBeenCalledWith(A);
+  });
+
+  it('the people to own a contact read once, outside the persons root', async () => {
+    const people = vi.fn().mockResolvedValue({ items: [] });
+    const q = crmContactPeopleQuery({ people });
+    expect(q.queryKey).toEqual(keys.owners());
+    expect(q.queryKey.slice(0, 3)).not.toEqual(keys.lists().slice(0, 3));
+    await q.queryFn();
+    expect(people).toHaveBeenCalledWith();
   });
 });
 

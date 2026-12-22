@@ -19,6 +19,7 @@ import {
   crmContactListQuerySchema,
   crmContactPageSchema,
   crmContactParamsSchema as params,
+  crmContactPeopleSchema,
 } from './contact-row.schemas';
 
 // docs/77-crm-contacts-plan Task 4: every route sits behind the contacts section (404 while off).
@@ -40,6 +41,13 @@ export const crmContactsReadRoutes = {
     method: 'GET',
     path: '/crm/contacts/counts',
     response: crmContactCountsSchema,
+    ...reader,
+  }),
+  /** For the owner filter, assigning and the import's owner; never the inbox's team route. */
+  people: defineRoute({
+    method: 'GET',
+    path: '/crm/contacts/people',
+    response: crmContactPeopleSchema,
     ...reader,
   }),
   one: defineRoute({ method: 'GET', path: ONE, params, response: detail, ...reader }),
