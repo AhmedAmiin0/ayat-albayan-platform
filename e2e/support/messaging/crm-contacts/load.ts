@@ -4,7 +4,7 @@ import type { Tx } from '../../core/rls';
 // spec's rolled-back transaction: a number (+966500008nnnn), a closed chat, a tag on every 50th,
 // a field value on every 100th and an Instagram handle on every 10th.
 
-export const LOAD = 5000;
+const LOAD = 5000;
 
 export async function loadContacts(tx: Tx, input: { tag: string; field: string }): Promise<void> {
   await tx`insert into public.contacts (id, display_name)

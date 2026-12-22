@@ -32,7 +32,7 @@ export async function newImport(
   return i.id;
 }
 
-export interface Applied {
+interface Applied {
   row_no: number;
   state: string;
   contact_id: string | null;

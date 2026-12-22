@@ -7,20 +7,20 @@ import { contactIdOf, guardian, lead } from './rows';
 
 // One set of contacts for the visibility specs (migration 20261229000150).
 
-export const LEAD = '+966500007963';
-export const FAMILY = '+966500007964';
-export const TEACHER_ONLY = '+966500007965';
-export const MINE = '+966500007966';
-export const THEIRS = '+966500007967';
+const LEAD = '+966500007963';
+const FAMILY = '+966500007964';
+const TEACHER_ONLY = '+966500007965';
+const MINE = '+966500007966';
+const THEIRS = '+966500007967';
 
-export interface People {
+interface People {
   admin: string;
   sales: string;
   teacher: string;
   helper: string;
 }
 
-export interface Contacts {
+interface Contacts {
   lead: string;
   family: string;
   teacherOnly: string;

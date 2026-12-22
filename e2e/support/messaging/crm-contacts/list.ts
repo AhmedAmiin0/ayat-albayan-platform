@@ -7,10 +7,10 @@ import { contactIdOf, lead, newField, newTag } from './rows';
 // One set of contacts for the crm_contacts_page specs. Their messages are dated just after the
 // transaction's now(), so these contacts lead the newest-first list whatever else it holds.
 
-export const SEARCHED = '+966500007970';
-export const VALUED = '+966500007971';
-export const FAMILY = '+966500007972';
-export const TYPED = '+966500007973';
+const SEARCHED = '+966500007970';
+const VALUED = '+966500007971';
+const FAMILY = '+966500007972';
+const TYPED = '+966500007973';
 
 export interface ListWorld {
   admin: string;

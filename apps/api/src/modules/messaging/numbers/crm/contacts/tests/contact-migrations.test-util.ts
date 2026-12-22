@@ -15,7 +15,7 @@ export const CONTACT_MIGRATIONS = [
   '20261229000180_contact_parity.sql',
 ] as const;
 
-export interface MigrationText {
+interface MigrationText {
   raw: string;
   sql: string;
   flat: string;

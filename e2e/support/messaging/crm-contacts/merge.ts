@@ -6,7 +6,7 @@ import { contactIdOf, lead, newField, newTag } from './rows';
 export const KEPT_PHONE = '+966500007959';
 export const MERGED_PHONE = '+966500007960';
 
-export interface Pair {
+interface Pair {
   kept: string;
   merged: string;
   keptLead: string;

@@ -18,7 +18,7 @@ export interface ContactsQuery {
   limit?: number;
 }
 
-export interface ContactsRow {
+interface ContactsRow {
   contact_id: string;
   last_contact_at: string | null;
   owner_id: string | null;
