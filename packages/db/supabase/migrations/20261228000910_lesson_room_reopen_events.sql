@@ -11,7 +11,8 @@
 --    run, so the card of an end after a reopen, and every reopen card after the first, would be
 --    refused as already posted. The new index adds the card's end (ended_at) or reopen (reopen_id)
 --    to the key: strictly wider, so every row the old index allowed it allows; it is built, then
---    the old one dropped. channel_messages holds few card rows, so it builds in the transaction.
+--    the old one dropped. The build scans all of channel_messages and blocks chat writes while it
+--    runs; at today's table size that is moments, so it builds in the transaction.
 -- Enqueued in the same transaction as the change (enqueue_domain_event, migration 20261123000100).
 -- Triggers and one index; RLS and grants unchanged (the functions are security definer, owned by
 -- postgres, callable by no client). Idempotent; the only drop is the narrower index the wider one
