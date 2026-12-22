@@ -10,6 +10,8 @@ export interface ImportChoices {
   country: string;
   /** '' = no tag for every imported person. */
   tag: string;
+  /** A tag typed by name: the run finds or makes it, and it wins over `tag`. */
+  newTag: string;
   /** 'none', 'auto', or a person's id. */
   owner: string;
 }
@@ -25,6 +27,7 @@ export interface ImportStepsInput {
     toReview: () => void;
     toPick: () => void;
     toMap: () => void;
+    /** Runs a previewed import, or continues a failed one with its rows still pending. */
     start: () => void;
     done: () => void;
   };

@@ -1,7 +1,8 @@
 import { CONVERSATION_CHANNELS } from '@ab/catalog';
 import { crmContactStageSchema, type CrmField, type CrmTag } from '@ab/shared';
 import { t, type FilterPill } from '@ab/mobile-kit';
-import { stageWord } from '@/inbox/leads/crm/contacts/contact-words';
+import { filterStageWord } from '@/inbox/leads/crm/contacts/contact-words';
+import { meFirst } from '@/inbox/leads/crm/contacts/use-contact-people';
 
 /** The «all» pill of every filter: no filter. */
 export const ANY = '';
@@ -23,7 +24,7 @@ export const channelPills = (): FilterPill<string>[] => [
 
 export const stagePills = (): FilterPill<string>[] => [
   any(),
-  ...crmContactStageSchema.options.map((s) => ({ value: s, label: stageWord(s) })),
+  ...crmContactStageSchema.options.map((s) => ({ value: s, label: filterStageWord(s) })),
 ];
 
 export const fieldPills = (fields: readonly CrmField[]): FilterPill<string>[] => [
@@ -36,9 +37,8 @@ interface Person {
   name: string;
 }
 
-/** Me first, then the team the viewer may read (the admin's /sales/people). */
+/** "Me" first for everyone, then the people who may own a contact. */
 export const ownerPills = (me: string | null, people: readonly Person[]): FilterPill<string>[] => [
   any(),
-  ...(me === null ? [] : [{ value: me, label: t.crm.contacts.phone.filters.mine }]),
-  ...people.filter((p) => p.id !== me).map((p) => ({ value: p.id, label: p.name })),
+  ...meFirst(me, people, t.crm.contacts.phone.filters.mine),
 ];

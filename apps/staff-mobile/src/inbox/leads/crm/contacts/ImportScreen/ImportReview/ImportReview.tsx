@@ -1,23 +1,22 @@
 import { View } from 'react-native';
-import { Button, ButtonRow, ErrorLine, InsetGroup, ListRow, Note, space, t } from '@ab/mobile-kit';
+import { Button, ButtonRow, InsetGroup, ListRow, Note, space, t } from '@ab/mobile-kit';
+import { summaryLines } from '@/inbox/leads/crm/contacts/ImportScreen/import-summary';
+import { InvalidShare } from '@/inbox/leads/crm/contacts/ImportScreen/InvalidShare';
 import type { ImportReviewProps } from './ImportReview.types';
-import { useImportReview } from './use-import-review';
 
 /** Step 3, the review: the counts the run will make (one code path), nothing written yet. */
 export function ImportReview(props: ImportReviewProps) {
-  const r = useImportReview(props);
+  const lines = summaryLines(props.job.summary, props.rule);
+  const invalid = props.job.summary?.invalid ?? 0;
   return (
     <View testID="import-review" style={{ gap: space[3] }}>
       <InsetGroup>
-        {r.lines.map((line) => (
+        {lines.map((line) => (
           <ListRow key={line.key} title={line.label} meta={line.n} />
         ))}
       </InsetGroup>
       <Note>{t.crm.contacts.phone.import.matchNote}</Note>
-      {r.invalid ? (
-        <Button label={r.invalid} onPress={r.share} busy={r.sharing} variant="secondary" />
-      ) : null}
-      {r.shareFailed ? <ErrorLine message={t.crm.contacts.common.errors.failed} /> : null}
+      <InvalidShare importId={props.job.id} count={invalid} />
       <ButtonRow>
         <Button label={t.common.back} onPress={props.onBack} variant="ghost" />
         <Button label={t.crm.contacts.phone.import.run} onPress={props.onRun} busy={props.busy} />

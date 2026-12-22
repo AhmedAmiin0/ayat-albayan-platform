@@ -20,56 +20,70 @@ const kindGroup = (kind: CrmFieldKind, set: (kind: CrmFieldKind) => void): PillG
   onChange: (v) => set(crmFieldKindSchema.safeParse(v).data ?? 'text'),
 });
 
-const choiceRow = (choice: string, remove: () => void): ActionRow => ({
+/** A saved choice names stored values, so only a new one has a delete button. */
+const choiceRow = (choice: string, remove: (() => void) | null): ActionRow => ({
   key: choice,
   title: choice,
-  actions: [
-    {
-      key: 'delete',
-      label: t.common.delete,
-      spoken: W.removeChoice.replace('{name}', choice),
-      variant: 'ghost',
-      onPress: remove,
-    },
-  ],
+  actions:
+    remove === null
+      ? []
+      : [
+          {
+            key: 'delete',
+            label: t.common.delete,
+            spoken: W.removeChoice.replace('{name}', choice),
+            variant: 'ghost',
+            onPress: remove,
+          },
+        ],
 });
 
-/** The form's name, kind and choices; a field being edited keeps its kind. */
+const withTyped = (choices: readonly string[], typed: string): string[] => {
+  const text = typed.trim();
+  return text === '' || choices.includes(text) ? [...choices] : [...choices, text];
+};
+
+/** The form's name, kind and choices; a field being edited keeps its kind and saved choices. */
 export function useFieldDraft() {
   const [editing, setEditing] = useState<CrmField | null>(null);
   const [name, setName] = useState('');
   const [kind, setKind] = useState<CrmFieldKind>('text');
   const [choices, setChoices] = useState<readonly string[]>([]);
   const [choice, setChoice] = useState('');
-  const reset = () => {
-    setEditing(null);
-    setName('');
-    setKind('text');
-    setChoices([]);
-    setChoice('');
-  };
-  const addChoice = () => {
-    const text = choice.trim();
-    setChoice('');
-    if (text !== '' && !choices.includes(text)) setChoices([...choices, text]);
-  };
+  const saved = editing?.choices ?? [];
+  const removable = (c: string) =>
+    saved.includes(c) ? null : () => setChoices(choices.filter((x) => x !== c));
   return {
     editing,
     name,
     setName,
     kind,
     kindGroups: editing ? [] : [kindGroup(kind, setKind)],
-    choices,
-    choiceRows: choices.map((c) => choiceRow(c, () => setChoices(choices.filter((x) => x !== c)))),
+    savedNote: kind === 'choice' && saved.length > 0 ? W.savedChoices : null,
+    choiceRows: choices.map((c) => choiceRow(c, removable(c))),
     choice,
     setChoice,
-    addChoice,
-    reset,
+    addChoice: () => {
+      setChoices(withTyped(choices, choice));
+      setChoice('');
+    },
+    /** A choice field's list, a choice typed but not added included; none for other kinds. */
+    listed: () => (kind === 'choice' ? withTyped(choices, choice) : []),
+    /** A rename sends choices only for a choice field. */
+    sent: () => (kind === 'choice' ? { choices: withTyped(choices, choice) } : {}),
+    reset: () => {
+      setEditing(null);
+      setName('');
+      setKind('text');
+      setChoices([]);
+      setChoice('');
+    },
     load: (field: CrmField) => {
       setEditing(field);
       setName(field.name);
       setKind(field.kind);
       setChoices(field.choices);
+      setChoice('');
     },
   };
 }

@@ -83,3 +83,26 @@ test('an edit: an official name is not offered; a handle is added and one remove
     ),
   );
 });
+
+test('an edit with a handle that does not parse says so and sends nothing', async () => {
+  jest.mocked(useLocalSearchParams).mockReturnValue({ id: ID(1) });
+  answerContacts(mockApi, { detail: detailOf() });
+  await renderWithQuery(<ContactForm />, contactsClient());
+  await fireEvent.changeText(await screen.findByTestId('contact-instagram'), 'two words');
+  await fireEvent.press(screen.getByRole('button', { name: t.common.save }));
+  expect(await screen.findByText(F.badHandle)).toBeTruthy();
+  expect(mockApi.writes()).toEqual([]);
+});
+
+test('a saved edit goes back to the contact below it, never a second copy', async () => {
+  jest.mocked(useLocalSearchParams).mockReturnValue({ id: ID(1) });
+  answerContacts(mockApi, { detail: detailOf() });
+  mockApi.answer('PATCH', `/crm/contacts/${ID(1)}`, detailOf());
+  await renderWithQuery(<ContactForm />, contactsClient());
+  await fireEvent.changeText(await screen.findByTestId('contact-name'), 'اسم جديد');
+  await fireEvent.press(screen.getByRole('button', { name: t.common.save }));
+  await waitFor(() => expect(router.back).toHaveBeenCalled());
+  await fireEvent.press(screen.getByRole('button', { name: t.common.back }));
+  expect(router.back).toHaveBeenCalledTimes(2);
+  expect(router.replace).not.toHaveBeenCalled();
+});

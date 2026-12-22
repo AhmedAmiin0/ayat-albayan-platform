@@ -32,7 +32,7 @@ export function ContactTags(props: ContactTagsProps) {
             />
           </View>
         ) : null}
-        {s.error ? <ErrorLine message={s.error} /> : null}
+        {s.error && !s.picking ? <ErrorLine message={s.error} /> : null}
         <PickSheet
           open={s.picking}
           title={t.crm.contacts.phone.tags.add}
@@ -40,6 +40,7 @@ export function ContactTags(props: ContactTagsProps) {
           choices={s.choices}
           confirm={t.crm.contacts.phone.tags.add}
           busy={s.busy}
+          error={s.error}
           onConfirm={s.add}
           onClose={s.closePick}
         />

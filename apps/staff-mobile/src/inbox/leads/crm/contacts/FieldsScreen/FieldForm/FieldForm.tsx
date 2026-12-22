@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { Button, ButtonRow, ErrorLine, Field, space, t } from '@ab/mobile-kit';
+import { Button, ButtonRow, ErrorLine, Field, Note, space, t } from '@ab/mobile-kit';
 import { ActionRows } from '@/inbox/leads/crm/contacts/parts/ActionRows';
 import { PillGroups } from '@/inbox/leads/crm/contacts/parts/PillGroups';
 import type { FieldFormProps } from './FieldForm.types';
@@ -17,6 +17,7 @@ export function FieldForm({ draft: d, onSave, busy, error }: FieldFormProps) {
       <PillGroups groups={d.kindGroups} />
       {d.kind === 'choice' ? (
         <View style={{ gap: space[2] }}>
+          {d.savedNote ? <Note>{d.savedNote}</Note> : null}
           <Field
             label={t.crm.contacts.phone.fieldsScreen.choice}
             value={d.choice}

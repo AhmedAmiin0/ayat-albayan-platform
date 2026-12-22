@@ -15,6 +15,7 @@ test('the first choices keep the server’s guesses, fill, Saudi numbers, no tag
     rule: 'fill',
     country: 'SA',
     tag: '',
+    newTag: '',
     owner: 'none',
   });
 });
@@ -51,7 +52,14 @@ test('the targets: the fixed ones, then each live field; an archived field is no
 });
 
 test('the settings sent: owner by kind, tag or null, a bad rule or country falls back', () => {
-  const base = { mapping: ['name'], rule: 'skip', country: 'EG', tag: '', owner: 'auto' };
+  const base = {
+    mapping: ['name'],
+    rule: 'skip',
+    country: 'EG',
+    tag: '',
+    newTag: '',
+    owner: 'auto',
+  };
   expect(settingsOf(base)).toEqual({
     mapping: [{ kind: 'name' }],
     rule: 'skip',
@@ -71,4 +79,10 @@ test('the settings sent: owner by kind, tag or null, a bad rule or country falls
     owner: { kind: 'profile', profile_id: person },
   });
   expect(settingsOf({ ...base, owner: 'none' }).owner).toEqual({ kind: 'none' });
+});
+
+test('a typed tag goes as tag_name for the run to find or make, never with tag_id', () => {
+  const typed = { ...firstChoices(importOf()), tag: FIELD_ID, newTag: '  عملاء المعرض ' };
+  expect(settingsOf(typed)).toMatchObject({ tag_id: null, tag_name: 'عملاء المعرض' });
+  expect(settingsOf({ ...typed, newTag: ' ' })).toMatchObject({ tag_id: FIELD_ID, tag_name: null });
 });

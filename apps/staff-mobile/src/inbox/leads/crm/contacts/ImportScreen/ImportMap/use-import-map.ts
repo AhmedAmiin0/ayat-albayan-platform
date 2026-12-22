@@ -2,9 +2,10 @@ import { crmFieldsQuery, crmTagsQuery } from '@ab/client-core';
 import type { CrmField, CrmTag } from '@ab/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { t, useHolds } from '@ab/mobile-kit';
-import { useSalesPeople } from '@/inbox/leads/detail/use-sales-people';
+import { t } from '@ab/mobile-kit';
 import { catalogCalls } from '@/inbox/leads/crm/contacts/contacts-api';
+import { useContactsAccess } from '@/inbox/leads/crm/contacts/use-contacts-access';
+import { meFirst, useContactPeople } from '@/inbox/leads/crm/contacts/use-contact-people';
 import { AUTO_OWNER, NO_OWNER } from '@/inbox/leads/crm/contacts/ImportScreen/import-settings';
 import {
   COUNTRY_PILLS,
@@ -25,10 +26,17 @@ const tagPillsOf = (tags: readonly CrmTag[]) => [
   ...tags.filter((g) => !g.archived).map((g) => ({ value: g.id, label: g.name })),
 ];
 
-const ownerPillsOf = (people: readonly { id: string; name: string }[]) => [
+type People = readonly { id: string; name: string }[];
+
+/** "Me" first when the viewer may own contacts (the run accepts only these people). */
+const ownerPillsOf = (me: string | null, people: People) => [
   { value: NO_OWNER, label: I.ownerNone },
   { value: AUTO_OWNER, label: I.ownerAuto },
-  ...people.map((x) => ({ value: x.id, label: x.name })),
+  ...meFirst(
+    people.some((p) => p.id === me) ? me : null,
+    people,
+    t.crm.contacts.phone.filters.mine,
+  ),
 ];
 
 /** A column's line in the list: its sample and the target picked for it. */
@@ -45,11 +53,12 @@ interface GroupsAsk {
   c: ImportChoices;
   set: (patch: Partial<ImportChoices>) => void;
   tags: readonly CrmTag[];
-  people: readonly { id: string; name: string }[];
+  people: People;
+  me: string | null;
 }
 
 /** The rule, the local numbers' country, a tag for everyone and the owner. */
-const choiceGroups = ({ c, set, tags, people }: GroupsAsk): PillGroup[] => [
+const choiceGroups = ({ c, set, tags, people, me }: GroupsAsk): PillGroup[] => [
   {
     key: 'rule',
     label: I.rule,
@@ -69,12 +78,12 @@ const choiceGroups = ({ c, set, tags, people }: GroupsAsk): PillGroup[] => [
     label: I.tag,
     items: tagPillsOf(tags),
     value: c.tag,
-    onChange: (tag: string) => set({ tag }),
+    onChange: (tag: string) => set({ tag, newTag: '' }),
   },
   {
     key: 'owner',
     label: I.owner,
-    items: ownerPillsOf(people),
+    items: ownerPillsOf(me, people),
     value: c.owner,
     onChange: (owner: string) => set({ owner }),
   },
@@ -84,10 +93,12 @@ const choiceGroups = ({ c, set, tags, people }: GroupsAsk): PillGroup[] => [
 export function useImportMap(p: ImportMapProps) {
   const fields = itemsOf(useQuery(crmFieldsQuery(catalogCalls)).data);
   const tags = itemsOf(useQuery(crmTagsQuery(catalogCalls)).data);
-  const people = useSalesPeople(useHolds('leads.assign')).people;
+  const people = useContactPeople(true);
+  const { me } = useContactsAccess();
   const [column, setColumn] = useState<number | null>(null);
   const c = p.choices;
   const set = (patch: Partial<ImportChoices>) => p.onChange({ ...c, ...patch });
+  const groups = choiceGroups({ c, set, tags, people, me });
   return {
     columns: columnsOf(p, fields, setColumn),
     sheetOpen: column !== null,
@@ -98,6 +109,9 @@ export function useImportMap(p: ImportMapProps) {
       setColumn(null);
     },
     closeSheet: () => setColumn(null),
-    groups: choiceGroups({ c, set, tags, people }),
+    groups: groups.filter((g) => g.key !== 'owner'),
+    ownerGroups: groups.filter((g) => g.key === 'owner'),
+    newTag: c.newTag,
+    setNewTag: (newTag: string) => set({ newTag, tag: '' }),
   };
 }

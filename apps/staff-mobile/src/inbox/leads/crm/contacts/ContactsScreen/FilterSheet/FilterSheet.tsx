@@ -21,7 +21,12 @@ export function FilterSheet(props: FilterSheetProps) {
       <View style={{ gap: space[3], padding: space[4] }}>
         <PillGroups groups={s.groups} />
         {s.field ? (
-          <FieldValueInput field={s.field} value={s.draft.value ?? ''} onChange={s.onValue} />
+          <FieldValueInput
+            field={s.field}
+            value={s.draft.value ?? ''}
+            onChange={s.onValue}
+            serverNow={props.serverNow}
+          />
         ) : null}
         <Button label={t.crm.contacts.phone.filters.apply} onPress={s.apply} />
         <Button label={t.crm.contacts.phone.filters.clear} onPress={s.clear} variant="ghost" />

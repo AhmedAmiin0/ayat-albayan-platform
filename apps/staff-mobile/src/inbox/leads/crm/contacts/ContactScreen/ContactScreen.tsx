@@ -1,4 +1,5 @@
 import { Button, Screen, t } from '@ab/mobile-kit';
+import { KeyboardScreen } from '@/inbox/leads/crm/contacts/parts/KeyboardScreen';
 import { BackHeader } from '@/inbox/leads/crm/contacts/parts/BackHeader';
 import { ContactFields } from '@/inbox/leads/crm/contacts/parts/ContactFields';
 import { ContactTags } from '@/inbox/leads/crm/contacts/parts/ContactTags';
@@ -20,7 +21,7 @@ export function ContactScreen() {
     );
   }
   return (
-    <Screen scroll>
+    <KeyboardScreen>
       <BackHeader
         title={s.title}
         onBack={s.back}
@@ -49,8 +50,9 @@ export function ContactScreen() {
         contactId={s.view.contact.id}
         values={s.view.contact.values}
         editable={s.editable}
+        serverNow={s.view.contact.server_now}
       />
       <ContactNotes notes={s.view.contact.notes} />
-    </Screen>
+    </KeyboardScreen>
   );
 }

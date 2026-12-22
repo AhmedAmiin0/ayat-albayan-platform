@@ -1,5 +1,6 @@
-import { Button, ErrorLine, Note, Screen, t } from '@ab/mobile-kit';
+import { Button, ErrorLine, Note, t } from '@ab/mobile-kit';
 import { BackHeader } from '@/inbox/leads/crm/contacts/parts/BackHeader';
+import { KeyboardScreen } from '@/inbox/leads/crm/contacts/parts/KeyboardScreen';
 import { OffScreen } from '@/inbox/leads/crm/contacts/parts/OffScreen';
 import { ImportMap } from './ImportMap';
 import { ImportReview } from './ImportReview';
@@ -11,7 +12,7 @@ export function ImportScreen() {
   const s = useImportScreen();
   if (!s.allowed) return <OffScreen title={t.crm.contacts.phone.import.title} onBack={s.back} />;
   return (
-    <Screen scroll>
+    <KeyboardScreen>
       <BackHeader title={t.crm.contacts.phone.import.title} onBack={s.back} />
       <Note>{s.stepText}</Note>
       {s.error ? <ErrorLine message={s.error} /> : null}
@@ -24,6 +25,6 @@ export function ImportScreen() {
       {s.parts.map ? <ImportMap {...s.parts.map} /> : null}
       {s.parts.review ? <ImportReview {...s.parts.review} /> : null}
       {s.parts.run ? <ImportRun {...s.parts.run} /> : null}
-    </Screen>
+    </KeyboardScreen>
   );
 }

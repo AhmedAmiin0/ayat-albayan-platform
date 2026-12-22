@@ -2,9 +2,8 @@ import { crmFieldsQuery, crmTagsQuery } from '@ab/client-core';
 import type { CrmContactFilters } from '@ab/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { useHolds } from '@ab/mobile-kit';
-import { useSalesPeople } from '@/inbox/leads/detail/use-sales-people';
 import { catalogCalls } from '@/inbox/leads/crm/contacts/contacts-api';
+import { useContactPeople } from '@/inbox/leads/crm/contacts/use-contact-people';
 import { useContactsAccess } from '@/inbox/leads/crm/contacts/use-contacts-access';
 import type { FilterSheetProps } from './FilterSheet.types';
 import { filterGroups, orNone } from './filter-groups';
@@ -20,11 +19,10 @@ const finished = (d: CrmContactFilters): CrmContactFilters => ({
 /** A copy of the list's filters; the list changes only on apply. */
 export function useFilterSheet(p: FilterSheetProps) {
   const access = useContactsAccess();
-  const team = useHolds('leads.assign');
   const [draft, setDraft] = useState<CrmContactFilters>(p.filters);
   const tags = itemsOf(useQuery({ ...crmTagsQuery(catalogCalls), enabled: p.open }).data);
   const fields = itemsOf(useQuery({ ...crmFieldsQuery(catalogCalls), enabled: p.open }).data);
-  const people = useSalesPeople(p.open && team).people;
+  const people = useContactPeople(p.open);
   const set = (patch: Partial<CrmContactFilters>) => setDraft((d) => ({ ...d, ...patch }));
   return {
     draft,

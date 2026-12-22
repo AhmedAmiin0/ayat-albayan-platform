@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { Button, ButtonRow, InsetGroup, ListRow, Note, space, t } from '@ab/mobile-kit';
+import { Button, ButtonRow, Field, InsetGroup, ListRow, Note, space, t } from '@ab/mobile-kit';
 import { PickSheet } from '@/inbox/leads/crm/contacts/parts/PickSheet';
 import { PillGroups } from '@/inbox/leads/crm/contacts/parts/PillGroups';
 import type { ImportMapProps } from './ImportMap.types';
@@ -24,6 +24,13 @@ export function ImportMap(props: ImportMapProps) {
         ))}
       </InsetGroup>
       <PillGroups groups={m.groups} />
+      <Field
+        label={t.crm.contacts.phone.import.newTag}
+        value={m.newTag}
+        onChangeText={m.setNewTag}
+        testID="import-new-tag"
+      />
+      <PillGroups groups={m.ownerGroups} />
       <ButtonRow>
         <Button label={t.common.back} onPress={props.onBack} variant="ghost" />
         <Button

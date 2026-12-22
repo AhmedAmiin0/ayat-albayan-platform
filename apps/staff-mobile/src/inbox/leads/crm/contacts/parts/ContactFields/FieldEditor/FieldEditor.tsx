@@ -7,7 +7,12 @@ import type { FieldEditorProps } from './FieldEditor.types';
 export function FieldEditor(p: FieldEditorProps) {
   return (
     <View testID="contact-field-editor" style={{ gap: space[2] }}>
-      <FieldValueInput field={p.field} value={p.value} onChange={p.onChange} />
+      <FieldValueInput
+        field={p.field}
+        value={p.value}
+        onChange={p.onChange}
+        serverNow={p.serverNow}
+      />
       <ButtonRow>
         <Button label={t.common.save} onPress={p.onSave} busy={p.busy} />
         <Button label={t.crm.contacts.phone.fields.clear} onPress={p.onClear} variant="ghost" />

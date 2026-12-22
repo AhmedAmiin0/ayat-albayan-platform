@@ -22,7 +22,14 @@ export function ContactsScreen() {
       />
       <ContactsToolbar {...s.toolbar} />
       {s.select.on ? (
-        <BulkBar selected={s.select.picked} onDone={s.select.clear} onCancel={s.select.stop} />
+        <BulkBar
+          selected={s.select.picked}
+          shown={s.list.paged.items}
+          onDone={s.select.clear}
+          onToggleShown={() => s.select.toggleShown(s.list.paged.items)}
+          onClear={s.select.clear}
+          onCancel={s.select.stop}
+        />
       ) : null}
       <FilterSheet
         key={s.sheetKey}
@@ -30,8 +37,14 @@ export function ContactsScreen() {
         filters={s.filters}
         onApply={s.applyFilters}
         onClose={s.closeSheet}
+        serverNow={s.list.serverNow}
       />
-      <ViewSheet open={s.sheet === 'views'} filters={s.filters} onClose={s.closeSheet} />
+      <ViewSheet
+        open={s.sheet === 'views'}
+        filters={s.filters}
+        onClose={s.closeSheet}
+        onRemoved={s.toAll}
+      />
       <ContactsList {...s.list} />
     </Screen>
   );

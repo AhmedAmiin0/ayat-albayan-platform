@@ -21,6 +21,7 @@ export function ContactPanel(props: ContactPanelProps) {
         contactId={panel.contact.id}
         values={panel.contact.values}
         editable={panel.editable}
+        serverNow={panel.contact.server_now}
       />
     </View>
   );

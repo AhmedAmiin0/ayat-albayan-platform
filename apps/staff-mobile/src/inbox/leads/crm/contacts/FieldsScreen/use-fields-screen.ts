@@ -3,64 +3,65 @@ import type { CrmField } from '@ab/shared';
 import { useQuery } from '@tanstack/react-query';
 import { t } from '@ab/mobile-kit';
 import { catalogCalls, catalogWrites } from '@/inbox/leads/crm/contacts/contacts-api';
-import { contactErrorText } from '@/inbox/leads/crm/contacts/contact-words';
+import { lastWriteError } from '@/inbox/leads/crm/contacts/contact-errors';
+import { catalogList } from '@/inbox/leads/crm/contacts/parts/CatalogList';
 import { useCatalogScreen } from '@/inbox/leads/crm/contacts/use-catalog-screen';
 import { useContactsWrite } from '@/inbox/leads/crm/contacts/use-contacts-write';
-import { manageActions } from '@/inbox/leads/crm/contacts/parts/ActionRows';
-import type { ActionRow } from '@/inbox/leads/crm/contacts/parts/ActionRows/ActionRows.types';
+import { fieldRow } from './field-rows';
 import { useFieldDraft } from './use-field-draft';
 
-const F = t.crm.contacts.phone.fieldsScreen;
+const WORDS = {
+  empty: t.crm.contacts.phone.fields.none,
+  failed: t.crm.contacts.phone.fieldsScreen.loadFailed,
+};
 
-const lineOf = (f: CrmField): string =>
-  [
-    t.crm.contacts.common.fieldKinds[f.kind],
-    ...(f.choices.length > 0 ? [f.choices.join(t.common.listSeparator)] : []),
-    ...(f.archived ? [F.archived] : []),
-  ].join(' · ');
-
-interface FieldActs {
-  edit: (field: CrmField) => void;
-  archive: (field: CrmField) => void;
-}
-
-const fieldRow = (field: CrmField, act: FieldActs): ActionRow => ({
-  key: field.id,
-  title: field.name,
-  subtitle: lineOf(field),
-  actions: manageActions({
-    name: field.name,
-    archived: field.archived,
-    words: F,
-    onEdit: () => act.edit(field),
-    onArchive: () => act.archive(field),
-  }),
-});
-
-/** Create, rename, add choices and archive fields (fields.manage); a field's kind never changes. */
+/**
+ * Create, rename, add choices and archive fields (fields.manage); a field's kind never changes.
+ * An edit opens in a sheet; archiving is its own write, so it never wipes a form being typed.
+ */
 export function useFieldsScreen() {
   const { access, back } = useCatalogScreen();
   const allowed = access.can('fields.manage');
   const fields = useQuery({ ...crmFieldsQuery(catalogCalls), enabled: allowed });
-  const draft = useFieldDraft();
-  const add = useContactsWrite(catalogWrites.addField, draft.reset);
-  const edit = useContactsWrite(catalogWrites.editField, draft.reset);
-  const failed = [add, edit].find((m) => m.isError);
-  const choices = draft.kind === 'choice' ? [...draft.choices] : [];
-  const archive = (f: CrmField) => edit.mutate({ id: f.id, patch: { archived: !f.archived } });
-  const save = () => {
-    const name = draft.name.trim();
+  const fresh = useFieldDraft();
+  const change = useFieldDraft();
+  const add = useContactsWrite(catalogWrites.addField, fresh.reset);
+  const edit = useContactsWrite(catalogWrites.editField, change.reset);
+  const archive = useContactsWrite(catalogWrites.editField);
+  const open = (f: CrmField) => {
+    edit.reset();
+    change.load(f);
+  };
+  const flip = (f: CrmField) => archive.mutate({ id: f.id, patch: { archived: !f.archived } });
+  const saveNew = () => {
+    const name = fresh.name.trim();
     if (name === '') return;
-    if (draft.editing) edit.mutate({ id: draft.editing.id, patch: { name, choices } });
-    else add.mutate({ name, kind: draft.kind, choices });
+    add.mutate({ name, kind: fresh.kind, choices: fresh.listed() });
+  };
+  const saveEdit = () => {
+    const name = change.name.trim();
+    if (change.editing === null || name === '') return;
+    edit.mutate({ id: change.editing.id, patch: { name, ...change.sent() } });
   };
   return {
     allowed,
     back,
-    rows: (fields.data?.items ?? []).map((f) => fieldRow(f, { edit: draft.load, archive })),
-    draft,
-    save,
-    busy: add.isPending || edit.isPending,
-    error: failed ? contactErrorText(failed.error) : null,
+    list: catalogList({
+      read: fields,
+      rows: (fields.data?.items ?? []).map((f) => fieldRow(f, { edit: open, archive: flip })),
+      words: WORDS,
+      archive,
+    }),
+    create: { draft: fresh, onSave: saveNew, busy: add.isPending, error: lastWriteError([add]) },
+    sheet: {
+      open: change.editing !== null,
+      onClose: change.reset,
+      form: {
+        draft: change,
+        onSave: saveEdit,
+        busy: edit.isPending,
+        error: lastWriteError([edit]),
+      },
+    },
   };
 }

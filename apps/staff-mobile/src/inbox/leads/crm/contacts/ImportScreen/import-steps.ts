@@ -14,15 +14,20 @@ const mapPart = (i: ImportStepsInput): ImportMapProps | null => {
   return { job, choices: i.choices, onChange, onNext, onBack, busy: i.busy };
 };
 
+/** The duplicate rule the counts were made with: «already there» says what it does to them. */
+const ruleOf = (i: ImportStepsInput): string => i.choices?.rule ?? 'fill';
+
 const reviewPart = (i: ImportStepsInput): ImportReviewProps | null => {
   const job = jobAt(i, 'review');
   if (job === null) return null;
-  return { job, onBack: i.actions.toMap, onRun: i.actions.start, busy: i.busy };
+  return { job, rule: ruleOf(i), onBack: i.actions.toMap, onRun: i.actions.start, busy: i.busy };
 };
 
 const runPart = (i: ImportStepsInput): ImportRunProps | null => {
   const job = jobAt(i, 'run');
-  return job === null ? null : { job, onDone: i.actions.done };
+  if (job === null) return null;
+  const { done: onDone, start: onResume } = i.actions;
+  return { job, rule: ruleOf(i), onDone, onResume, busy: i.busy };
 };
 
 /** The one step on screen, with what it needs; the others are null. */

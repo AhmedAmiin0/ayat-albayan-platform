@@ -8,7 +8,9 @@ export interface PickSheetProps {
   /** The apply button's word. */
   confirm: string;
   /** Shown above the choices (what the action will do). */
-  note?: string | undefined;
+  notes?: readonly string[] | undefined;
+  /** The last attempt's refusal, inside the sheet the person is looking at. */
+  error?: string | null | undefined;
   busy?: boolean;
   onConfirm: (value: string) => void;
   onClose: () => void;

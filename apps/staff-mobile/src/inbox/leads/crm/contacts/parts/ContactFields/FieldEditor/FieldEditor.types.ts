@@ -8,4 +8,5 @@ export interface FieldEditorProps {
   onClear: () => void;
   onCancel: () => void;
   busy: boolean;
+  serverNow: string | null;
 }

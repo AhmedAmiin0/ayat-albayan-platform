@@ -9,7 +9,7 @@ import {
   catalogWrites,
   contactWrites,
 } from '@/inbox/leads/crm/contacts/contacts-api';
-import { contactErrorText } from '@/inbox/leads/crm/contacts/contact-words';
+import { lastWriteError } from '@/inbox/leads/crm/contacts/contact-errors';
 import { useContactsWrite } from '@/inbox/leads/crm/contacts/use-contacts-write';
 import type { ContactTagsProps } from './ContactTags.types';
 
@@ -53,14 +53,16 @@ export function useContactTags(p: ContactTagsProps) {
   });
   const held = new Set(p.tagIds);
   const live = all.filter((g) => !g.archived);
-  const failed = [tag, untag, create].find((m) => m.isError);
   return {
     rows: live
       .filter((g) => held.has(g.id))
       .map((g) => tagRow(g, p.editable ? untag.mutate : null, p.contactId)),
     choices: live.filter((g) => !held.has(g.id)).map((g) => ({ value: g.id, label: g.name })),
     picking,
-    pick: () => setPicking(true),
+    pick: () => {
+      tag.reset();
+      setPicking(true);
+    },
     closePick: () => setPicking(false),
     add: (tagId: string) => tag.mutate({ id: p.contactId, tagId }),
     name,
@@ -69,6 +71,6 @@ export function useContactTags(p: ContactTagsProps) {
       if (name.trim() !== '') create.mutate({ name: name.trim(), color: 0 });
     },
     busy: tag.isPending || untag.isPending || create.isPending,
-    error: failed ? contactErrorText(failed.error) : null,
+    error: lastWriteError([tag, untag, create]),
   };
 }
