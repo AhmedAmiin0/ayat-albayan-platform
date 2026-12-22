@@ -2165,7 +2165,7 @@
       "count": 2
     },
     "stylistic/max-len": {
-      "count": 4
+      "count": 1
     }
   },
   "src/modules/messaging/follow-ups/follow-ups.module.ts": {
