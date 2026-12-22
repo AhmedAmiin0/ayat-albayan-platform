@@ -1,0 +1,37 @@
+import { describe, expect, it } from 'vitest';
+import { functionBody, migration } from './contact-migrations.test-util';
+
+const status = migration('20261229000140_contact_status_follow.sql');
+const phase2 = migration('20261227000110_inbox_status.sql');
+
+const lines = (body: string): string[] =>
+  body
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean);
+
+describe('migration 20261229000140: a chat nobody closed opens on its first message', () => {
+  it('keeps every phase 2 rule, word for word', () => {
+    const now = lines(functionBody(status.sql, 'crm_inbox_status_follow'));
+    for (const line of lines(functionBody(phase2.sql, 'crm_inbox_status_follow')))
+      expect(now).toContain(line);
+  });
+
+  it('returns early only for a message with no chat before opening a never-closed chat', () => {
+    const body = functionBody(status.flat, 'crm_inbox_status_follow');
+    const open = body.indexOf("c.status = 'closed' and c.closed_at is null");
+    expect(body).toContain('begin if new.conversation_id is null then return null; end if;');
+    expect(open).toBeGreaterThan(0);
+    expect(open).toBeLessThan(body.indexOf("new.created_at < now() - interval '1 day' or"));
+  });
+
+  it('leaves a fresh inbound message to the inbound rule, in one update', () => {
+    expect(status.flat).toContain(
+      "and not (new.direction = 'inbound' and new.created_at >= now() - interval '1 day'",
+    );
+  });
+
+  it('no longer looks for an earlier message', () => {
+    expect(status.flat).not.toContain('m.id <> new.id');
+  });
+});

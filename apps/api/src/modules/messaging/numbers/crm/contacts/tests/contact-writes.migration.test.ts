@@ -38,6 +38,13 @@ describe('migration 20261229000165: merging', () => {
     expect(merge.flat).toContain('order by c.id for update');
   });
 
+  it("takes both contacts' per-phone locks, in order, after the same check and before the rows", () => {
+    expect(body).toContain('order by i.external_id');
+    const lock = body.indexOf('perform pg_advisory_xact_lock(850, hashtext(v_phone));');
+    expect(lock).toBeGreaterThan(body.indexOf("return 'same';"));
+    expect(lock).toBeLessThan(body.indexOf('for update'));
+  });
+
   it('refuses two guardians and two teachers', () => {
     expect(body).toContain("return 'two_guardians';");
     expect(body).toContain("return 'two_teachers';");
@@ -73,6 +80,18 @@ describe('migration 20261229000170: import apply', () => {
       'insert into public.conversation_notes (conversation_id, author_id, body)',
     );
     expect(apply.sql).not.toMatch(/push_notifications|insert into public\.messages|outbound/);
+  });
+
+  it('tells no per-row contact.updated, and keeps contact.tag_added', () => {
+    expect(body).toContain("perform set_config('crm_contacts.quiet_updates', 'on', true);");
+    expect(body).toContain('perform public.crm_contacts_tag_one(');
+    const tell = functionBody(
+      migration('20261229000120_contact_ensure.sql').flat,
+      'crm_contacts_tell',
+    );
+    expect(tell).toContain(
+      "if p_kind = 'contact.updated' and current_setting('crm_contacts.quiet_updates', true) = 'on'",
+    );
   });
 
   it('tells import_finished once per import', () => {

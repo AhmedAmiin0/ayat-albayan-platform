@@ -3,7 +3,12 @@ import { describe, expect, it } from 'vitest';
 import { adminRedirect, firstAllowedPage, pagePermission } from './admin-access';
 import { canDo, type Me } from '@ab/web-kit';
 
-const me = (...permissions: Permission[]): Me => ({ id: 'u1', email: null, role: 'admin', permissions });
+const me = (...permissions: Permission[]): Me => ({
+  id: 'u1',
+  email: null,
+  role: 'admin',
+  permissions,
+});
 
 describe('pagePermission', () => {
   it('maps the home, pages and their sub-pages', () => {
@@ -22,7 +27,9 @@ describe('pagePermission', () => {
   });
 
   it('«التواصل» at /admin/communications needs what /admin/settings needs', () => {
-    expect(pagePermission('/admin/communications')).toBe(pagePermission('/admin/settings/communications'));
+    expect(pagePermission('/admin/communications')).toBe(
+      pagePermission('/admin/settings/communications'),
+    );
     expect(pagePermission('/admin/communications')).toBe('settings.read');
     expect(adminRedirect(me('payments.read'), '/admin/communications')).toBe('/admin/payments');
     expect(adminRedirect(me('settings.read'), '/admin/communications')).toBeNull();
@@ -58,6 +65,12 @@ describe('adminRedirect', () => {
   it('sends «محاسب» from the dashboard or students to its first page', () => {
     expect(adminRedirect(me('payments.read'), '/admin')).toBe('/admin/payments');
     expect(adminRedirect(me('payments.read'), '/admin/students')).toBe('/admin/payments');
+  });
+
+  it('lands on the contacts pages last, whatever their switch says', () => {
+    expect(firstAllowedPage(me('contacts.read', 'payments.read'))).toBe('/admin/payments');
+    expect(firstAllowedPage(me('tags.manage', 'users.read'))).toBe('/admin/users');
+    expect(firstAllowedPage(me('contacts.read'))).toBe('/admin/contacts');
   });
 
   it('sends a user with no admin page to /login', () => {

@@ -35,13 +35,16 @@ describe('nextStatus: messages move the status (the SQL trigger mirrors these fo
   });
 });
 
-describe('nextStatus: the first staff message on a chat with no message (20261229000140)', () => {
-  it('opens the chat from any status, as a brand-new chat is', () => {
-    for (const from of ['open', 'pending', 'snoozed', 'closed'] as const)
-      expect(nextStatus(from, { kind: 'first_reply' })).toEqual(to('open'));
+describe('nextStatus: the first message on a chat nobody closed (20261229000140)', () => {
+  it('opens a chat born closed, as a brand-new chat is today', () => {
+    expect(nextStatus('closed', { kind: 'first_message' })).toEqual(to('open'));
   });
 
-  it('a later staff reply still leaves a chat closed on purpose closed', () => {
+  it.each(['open', 'pending', 'snoozed'] as const)('leaves a %s chat as it is', (from) => {
+    expect(nextStatus(from, { kind: 'first_message' })).toEqual(to(from));
+  });
+
+  it('a staff reply still leaves a chat closed on purpose closed', () => {
     expect(nextStatus('closed', { kind: 'outbound' })).toEqual(to('closed'));
   });
 });

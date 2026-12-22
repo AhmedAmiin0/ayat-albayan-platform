@@ -12,17 +12,25 @@
 --      contact cannot hold) is a warning and stays for the parity check, so the migration's loop
 --      ends once a batch makes no progress instead of stopping on that number.
 --   3. crm_contacts_record_follow: AFTER INSERT or a phone change on leads and guardian_phones
---      (a guardian's main number is mirrored into guardian_phones, migration 20261029000973).
---      A failure never aborts the lead or family write: it is a warning, and the parity check
---      finds the gap, as the phase 1 trigger does.
--- Nothing is sent and no lead, student or family is made. Re-runnable.
+--      (a guardian's main number is mirrored into guardian_phones, migration 20261029000973),
+--      and on guardian_phones also a change of guardian or student (a student's own number
+--      follows them to another family). A failure never aborts the lead or family write: it is
+--      a warning, and the parity check finds the gap, as the phase 1 trigger does. The
+--      guardian_phones trigger is created first: booking and family linking lock in that order.
+-- The backfill itself runs in migration 20261229000135, in its own transaction, so creating
+-- these triggers never waits on it. Nothing is sent and no lead, student or family is made.
+-- Re-runnable.
 --
 -- MANUAL ROLLBACK (after the code rollback):
 --   drop trigger if exists leads_crm_contact on public.leads;
 --   drop trigger if exists guardian_phones_crm_contact on public.guardian_phones;
 --   drop function if exists public.crm_contacts_record_follow(),
 --     public.crm_contacts_backfill(int), public.crm_contact_chat_ensure(text, uuid);
---   The rows the backfill made stay (contacts, identities and closed chat rows): harmless.
+--   The rows the backfill made stay (contacts and identities). Its message-less chat rows are
+--   deleted after the code rollback, so no empty closed chat is left behind:
+--     delete from public.conversations c where c.status = 'closed' and c.closed_at is null
+--       and not exists (select 1 from public.messages m where m.conversation_id = c.id)
+--       and not exists (select 1 from public.conversation_notes n where n.conversation_id = c.id);
 
 set local lock_timeout = '5s';
 
@@ -38,14 +46,16 @@ begin
   end if;
   perform pg_advisory_xact_lock(850, hashtext(p_phone));
   v_contact := public.crm_contact_ensure(p_phone);
-  insert into public.conversations as c (channel, external_id, contact_id, status, assignee_id,
+  insert into public.conversations (channel, external_id, contact_id, status, assignee_id,
     assigned_at)
   values ('whatsapp', p_phone, v_contact, 'closed', p_assignee,
     case when p_assignee is not null then now() end)
-  on conflict (channel, external_id) do update set contact_id = excluded.contact_id
-    where c.contact_id is distinct from excluded.contact_id and excluded.contact_id is not null
+  on conflict (channel, external_id) do nothing
   returning id into v_id;
   if v_id is null then
+    update public.conversations c set contact_id = v_contact
+    where c.channel = 'whatsapp' and c.external_id = p_phone and v_contact is not null
+      and c.contact_id is distinct from v_contact;
     select c.id into v_id from public.conversations c
     where c.channel = 'whatsapp' and c.external_id = p_phone;
   end if;
@@ -89,7 +99,8 @@ end $$;
 create or replace function public.crm_contacts_record_follow() returns trigger
   language plpgsql security definer set search_path = '' as $$
 begin
-  if tg_op = 'UPDATE' and new.phone_e164 is not distinct from old.phone_e164 then
+  if tg_op = 'UPDATE' and new.phone_e164 is not distinct from old.phone_e164
+    and to_jsonb(new) -> 'guardian_id' is not distinct from to_jsonb(old) -> 'guardian_id' then
     return null;
   end if;
   perform public.crm_contact_chat_ensure(new.phone_e164::text, null);
@@ -105,22 +116,10 @@ revoke all on function public.crm_contacts_record_follow() from public, anon, au
 grant execute on function public.crm_contact_chat_ensure(text, uuid) to service_role;
 grant execute on function public.crm_contacts_backfill(int) to service_role;
 
+drop trigger if exists guardian_phones_crm_contact on public.guardian_phones;
+create trigger guardian_phones_crm_contact
+  after insert or update of phone_e164, guardian_id, student_id on public.guardian_phones
+  for each row execute function public.crm_contacts_record_follow();
 drop trigger if exists leads_crm_contact on public.leads;
 create trigger leads_crm_contact after insert or update of phone_e164 on public.leads
   for each row execute function public.crm_contacts_record_follow();
-drop trigger if exists guardian_phones_crm_contact on public.guardian_phones;
-create trigger guardian_phones_crm_contact after insert or update of phone_e164
-  on public.guardian_phones for each row execute function public.crm_contacts_record_follow();
-
-do $$
-declare
-  v_rows int;
-  v_done int := 0;
-begin
-  loop
-    v_rows := public.crm_contacts_backfill(200);
-    exit when v_rows = 0;
-    v_done := v_done + v_rows;
-  end loop;
-  raise notice 'crm contacts backfill: % numbers given a contact', v_done;
-end $$;

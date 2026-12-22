@@ -2,7 +2,9 @@
 --   crm_contacts_merge(kept, merged, by) answers 'merged' or why not:
 --     'same' (one id twice), 'not_found' (either is gone or emptied: a merge that lost a race),
 --     'two_guardians' or 'two_teachers' (two families or two teachers, not duplicates).
---   In one transaction, both rows locked in id order:
+--   In one transaction, first the per-phone advisory lock of the message path
+--   (thread_summary_refresh, crm_contact_chat_ensure) for every WhatsApp number of both, in
+--   order, so a merge and an incoming message never collide; then both rows locked in id order:
 --     1. contact_merges gets who, when, the kept id, the merged contact's lead id and a jsonb
 --        snapshot of the merged contact (its row, tags, values, handles and identities).
 --     2. identities, chats (and so their notes), tags (union), field values (the kept contact's
@@ -13,7 +15,7 @@
 --     5. the merged row is removed (what is left of it goes with it), and contact.merged is told.
 --   The next message keeps the person whole: crm_contact_ensure picks a contact by link, else by
 --   the identity, which now points at the kept contact. crm_conversation_parity (migration
---   20261229000170) does not count the merged lead as a gap.
+--   20261229000180) does not count the merged lead as a gap.
 -- Service role only. Idempotent.
 --
 -- MANUAL ROLLBACK (after the code rollback):
@@ -29,10 +31,18 @@ declare
   k public.contacts%rowtype;
   m public.contacts%rowtype;
   v_locked int;
+  v_phone text;
 begin
   if p_kept = p_merged then
     return 'same';
   end if;
+  for v_phone in
+    select distinct i.external_id from public.contact_identities i
+    where i.contact_id in (p_kept, p_merged) and i.channel = 'whatsapp'
+    order by i.external_id
+  loop
+    perform pg_advisory_xact_lock(850, hashtext(v_phone));
+  end loop;
   select count(*) into v_locked from (
     select c.id from public.contacts c
     where c.id in (p_kept, p_merged) and c.emptied_at is null

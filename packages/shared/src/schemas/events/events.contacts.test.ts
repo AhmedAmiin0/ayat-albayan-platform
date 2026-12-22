@@ -27,6 +27,7 @@ describe('the crm contacts events (docs/77-crm-contacts-plan)', () => {
     ['contact.tag_added', { contact_id: ID, tag_id: OTHER }],
     ['contact.tag_removed', { contact_id: ID, tag_id: OTHER, by_id: OTHER }],
     ['contact.merged', { contact_id: ID, merged_id: OTHER, by_id: OTHER }],
+    ['contact.merged', { contact_id: ID, merged_id: OTHER, by_id: null }],
     ['contact.import_finished', { import_id: ID }],
   ])('%s carries ids only: %j', (kind, payload) => {
     const event = parsed(kind, payload);

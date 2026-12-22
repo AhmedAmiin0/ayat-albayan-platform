@@ -16,7 +16,7 @@ const STATUS_TABLE = z
     outbound: { open: 'open', pending: 'open', snoozed: 'snoozed', closed: 'closed' },
     automated: { open: 'open', pending: 'pending', snoozed: 'snoozed', closed: 'closed' },
     backdated: { open: 'open', pending: 'pending', snoozed: 'snoozed', closed: 'closed' },
-    first_reply: { open: 'open', pending: 'open', snoozed: 'open', closed: 'open' },
+    first_message: { open: 'open', pending: 'pending', snoozed: 'snoozed', closed: 'open' },
     close: { open: 'closed', pending: 'closed', snoozed: 'closed', closed: null },
     snooze: { open: 'snoozed', pending: 'snoozed', snoozed: null, closed: null },
     reopen: { open: null, pending: null, snoozed: 'open', closed: 'open' },

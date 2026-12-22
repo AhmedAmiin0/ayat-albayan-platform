@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { rolledBack, type Tx } from '../../support/core/rls';
+import { identityGaps } from '../../support/messaging/crm-contacts/merge';
 import { contactIdOf, guardian, lead } from '../../support/messaging/crm-contacts/rows';
 import { conversationOf } from '../../support/messaging/crm-inbox/rows';
 
@@ -83,8 +84,10 @@ test.describe('crm contacts backfill and record triggers (20261229000130)', () =
 
   test('a lead whose contact cannot be made is still written, with a warning only', async () => {
     await rolledBack(async (tx) => {
+      const gaps = await identityGaps(tx);
       // contacts.display_name holds at most 200 characters; leads.name has no limit.
       await lead(tx, { phone: BROKEN, name: 'ع'.repeat(201) });
+      expect(await identityGaps(tx)).toBe(gaps + 1);
       const [l] = await tx<{ n: number }[]>`select count(*)::int as n from public.leads
         where phone_e164 = ${BROKEN}`;
       expect(l?.n).toBe(1);

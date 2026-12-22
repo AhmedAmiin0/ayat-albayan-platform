@@ -19,7 +19,7 @@
 -- reader can read any contact); views only by their owner. Only the service role writes.
 -- Idempotent.
 --
--- MANUAL ROLLBACK (after the code rollback and the rollback of 110–170):
+-- MANUAL ROLLBACK (after the code rollback and the rollback of 110–180):
 --   drop table if exists public.contact_handles, public.contact_merges, public.contact_views,
 --     public.contact_field_values, public.custom_fields, public.contact_tags, public.tags;
 --   drop type if exists public.custom_field_kind;

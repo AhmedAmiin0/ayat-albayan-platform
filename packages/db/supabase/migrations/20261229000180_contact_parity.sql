@@ -3,7 +3,9 @@
 -- lead's phone points at the kept contact: by the old rule that is an identity gap (the phone's
 -- lead is held by no contact). Such an identity is not a gap when contact_merges records that
 -- lead merged into the identity's contact. A real gap still counts: a lead held by another
--- contact, or a lead held by none with no recorded merge. Same columns as before. Idempotent.
+-- contact, or a lead held by none with no recorded merge. A lead or family number with no
+-- WhatsApp identity at all (the record trigger warned, or the backfill has not reached it) is a
+-- gap too, once per distinct number. Same columns as before. Idempotent.
 --
 -- MANUAL ROLLBACK: create or replace function public.crm_conversation_parity() … with migration
 --   20261222000130_crm_parity.sql's body, verbatim.
@@ -48,6 +50,13 @@ returns table (
       where h.top_link is not null and h.holder is distinct from h.contact_id
         and not (h.holder is null and exists (select 1 from public.contact_merges x
           where x.kept_id = h.contact_id and x.merged_lead_id = h.top_link)))
+    + (select count(*) from (
+        select l.phone_e164::text as phone from public.leads l
+        union
+        select gp.phone_e164::text from public.guardian_phones gp
+      ) x
+      where not exists (select 1 from public.contact_identities i
+        where i.channel = 'whatsapp' and i.external_id = x.phone))
 $$;
 revoke all on function public.crm_conversation_parity() from public, anon, authenticated;
 grant execute on function public.crm_conversation_parity() to service_role;

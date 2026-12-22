@@ -10,7 +10,9 @@
 --     Otherwise a contact is made (crm_contacts_create: a closed chat row when there is a
 --     number). Tags are added through crm_contacts_tag_one (contact.tag_added once per real add);
 --     a note becomes an internal note on the contact's latest chat, by the importer, with no
---     mention and no bell. Nothing is sent and no lead, student or family is made.
+--     mention and no bell. A chunk tells no per-row contact.updated (crm_contacts_tell's quiet
+--     setting): the outbox stays free for other events and contact.import_finished refreshes
+--     the lists. Nothing is sent and no lead, student or family is made.
 --   * crm_contacts_import_finish(import): the count report from the rows, status 'finished', and
 --     contact.import_finished once (its id is derived from the import's).
 -- Service role only. Idempotent.
@@ -48,6 +50,7 @@ declare
   v_no int;
   v_conv uuid;
 begin
+  perform set_config('crm_contacts.quiet_updates', 'on', true);
   select coalesce(ci.settings ->> 'rule', 'fill') into v_rule
     from public.contact_imports ci where ci.id = p_import;
   for r in select * from jsonb_array_elements(coalesce(p_rows, '[]')) limit 500 loop
@@ -110,6 +113,7 @@ begin
       done_at = now()
       where cr.import_id = p_import and cr.row_no = v_no;
   end loop;
+  perform set_config('crm_contacts.quiet_updates', 'off', true);
   return query select cr.row_no, cr.state, cr.contact_id from public.contact_import_rows cr
     where cr.import_id = p_import
       and cr.row_no in (select (e ->> 'row_no')::int
