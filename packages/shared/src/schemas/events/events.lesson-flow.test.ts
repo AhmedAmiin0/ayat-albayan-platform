@@ -22,30 +22,12 @@ describe('lesson flow events (docs/72 Part 7)', () => {
 
   it.each([
     ['a request without its lesson', 'reschedule_request.created', { request_id: ID }],
-    [
-      'an answer without its outcome',
-      'reschedule_request.answered',
-      { request_id: ID, lesson_id: ID },
-    ],
+    ['an answer without its outcome', 'reschedule_request.answered', { request_id: ID, lesson_id: ID }],
     ['a start with a name beside the id', 'lesson_room.started', { lesson_id: ID, name: 'x' }],
-    [
-      'a resource with its file name',
-      'lesson_resource.added',
-      {
-        resource_id: ID,
-        lesson_id: OTHER,
-        file_name: 'a.pdf',
-      },
-    ],
-    [
-      'an invite with the phone',
-      'meeting_invite.created',
-      {
-        invitee_id: ID,
-        meeting_id: OTHER,
-        phone: '+966500000000',
-      },
-    ],
+    ['a resource with its file name', 'lesson_resource.added', {
+      resource_id: ID, lesson_id: OTHER, file_name: 'a.pdf' }],
+    ['an invite with the phone', 'meeting_invite.created', {
+      invitee_id: ID, meeting_id: OTHER, phone: '+966500000000' }],
   ])('refuses %s', (_label, kind, payload) => {
     expect(event(kind, payload).ok).toBe(false);
   });
