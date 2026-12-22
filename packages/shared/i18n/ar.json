@@ -11456,6 +11456,8 @@
         "close": "إنهاء المحادثة",
         "snooze": "تأجيل",
         "reopen": "إعادة فتح",
+        "more": "إجراءات المحادثة",
+        "assignedOwner": "مسندة إلى مسؤول العميل: {name}",
         "assignTitle": "من يتولى المحادثة",
         "assignedTo": "مسندة إلى: {name}",
         "assignedToMe": "مسندة إليكِ",

@@ -11451,6 +11451,8 @@
         "close": "End chat",
         "snooze": "Snooze",
         "reopen": "Reopen",
+        "more": "Conversation actions",
+        "assignedOwner": "Assigned to the lead owner: {name}",
         "assignTitle": "Who handles this chat",
         "assignedTo": "Assigned to: {name}",
         "assignedToMe": "Assigned to you",
