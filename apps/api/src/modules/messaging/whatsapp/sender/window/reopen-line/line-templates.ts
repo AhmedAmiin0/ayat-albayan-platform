@@ -9,7 +9,7 @@ import {
   type WhatsappLines,
 } from '@/modules/messaging/whatsapp/whatsapp.types';
 
-/** Each read is the line's whole template list (the crm driver: the CRM re-syncs it), so rarely. */
+/** Each read is the line's whole template list, so rarely. */
 const LIST_COPY_MS = 10 * 60_000;
 const NONE: ReadonlySet<string> = new Set();
 
@@ -22,8 +22,8 @@ const approvedNames = (list: readonly MetaTemplate[]): ReadonlySet<string> =>
 
 /**
  * Which templates a line's own WhatsApp account holds approved, read from that line's template
- * list (getTemplates: Meta's for meta / kapso, the CRM's for crm; module mode: the line's default
- * number). The registry keeps one line per key, so a starter registered on chat may also be
+ * list (getTemplates: Meta's for meta / kapso, the CRM's stored rows for crm, since a re-sync is
+ * slower than a send may wait; module mode: the line's default number). The registry keeps one line per key, so a starter registered on chat may also be
  * approved on the notifications number under the same name. Read-only; an off line, a driver
  * without a list or a failed read is «not approved».
  */
@@ -42,7 +42,7 @@ export class LineTemplates {
   }
 
   private copyOf(line: WaLine): TtlCache<ReadonlySet<string>> {
-    const read = async () => approvedNames(await this.lines[line].getTemplates());
+    const read = async () => approvedNames(await this.lines[line].getTemplates('stored'));
     const copy = this.copies.get(line) ?? new TtlCache(LIST_COPY_MS, read);
     this.copies.set(line, copy);
     return copy;

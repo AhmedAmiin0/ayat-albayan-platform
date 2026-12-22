@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { setIntegrationOverlay } from '@/common/configuration/integrations/integration-overlay';
+import { CrmWhatsappClient } from '@/modules/messaging/whatsapp/drivers/crm/crm.client';
 import { LiveWhatsappClient } from '@/modules/messaging/whatsapp/live-client';
 import { RECORDED, scriptedFetch } from '@/modules/messaging/whatsapp/whatsapp.fakes';
 
@@ -12,6 +13,7 @@ afterEach(() => {
   setIntegrationOverlay({});
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 describe('LiveWhatsappClient', () => {
@@ -40,6 +42,15 @@ describe('LiveWhatsappClient', () => {
     expect(f.requests[1]?.init.headers).toMatchObject({ authorization: 'Bearer token-b' });
     await expect(client.sendText({ to: '+201001234567', text: 'c' })).rejects.toThrow('recipient not allowed');
     expect(f.requests).toHaveLength(2);
+  });
+
+  it('a stored template list is asked of the driver as stored', async () => {
+    vi.stubEnv('WA_PROVIDER', 'crm');
+    vi.stubEnv('WACRM_API_BASE', 'http://127.0.0.1:4010/crm/api/v1');
+    vi.stubEnv('WACRM_API_KEY', 'fake-crm-key');
+    const list = vi.spyOn(CrmWhatsappClient.prototype, 'getTemplates').mockResolvedValue([]);
+    await new LiveWhatsappClient('notifications').getTemplates('stored');
+    expect(list).toHaveBeenCalledWith('stored');
   });
 
   it('the chat line reads the chat keys (and the token fallback)', () => {

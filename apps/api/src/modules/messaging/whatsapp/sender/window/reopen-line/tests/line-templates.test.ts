@@ -47,6 +47,12 @@ describe('LineTemplates.approved: the number holds the template approved under i
     await expect(new LineTemplates(f.lines).approved('notifications', named)).resolves.toBe(true);
   });
 
+  it('asks for the stored list: a re-sync from Meta is slower than a send may wait', async () => {
+    const f = lineFake([]);
+    await new LineTemplates(f.lines).approved('notifications', WELCOME);
+    expect(f.getTemplates).toHaveBeenCalledWith('stored');
+  });
+
   it('the line is off: false, no read', async () => {
     const f = lineFake([listed('welcome_greeting')], false);
     await expect(new LineTemplates(f.lines).approved('notifications', WELCOME)).resolves.toBe(
