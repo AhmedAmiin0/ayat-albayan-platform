@@ -8,7 +8,12 @@ export function ReviewChoices(props: ReviewChoicesProps) {
     <div className="grid gap-3">
       <Field label={S.tag}>
         {(p) => (
-          <Select {...p} value={props.choices.tagId} onChange={(e) => props.onTag(e.target.value)}>
+          <Select
+            {...p}
+            value={props.choices.tagId}
+            onChange={(e) => props.onTag(e.target.value)}
+            className="max-w-full"
+          >
             {props.tagOptions.map((o) => (
               <option key={o.value} value={o.value}>
                 {o.label}
@@ -33,6 +38,7 @@ export function ReviewChoices(props: ReviewChoicesProps) {
             {...p}
             value={props.choices.owner}
             onChange={(e) => props.onOwner(e.target.value)}
+            className="max-w-full"
           >
             {props.ownerOptions.map((o) => (
               <option key={o.value} value={o.value}>

@@ -10,7 +10,7 @@ export function OptionSelect(props: OptionSelectProps) {
       value={props.value}
       disabled={props.disabled}
       onChange={(e) => props.onChange(e.target.value)}
-      className="w-auto"
+      className="w-auto max-w-full"
     >
       {props.placeholder !== undefined && <option value="">{props.placeholder}</option>}
       {props.options.map((o) => (

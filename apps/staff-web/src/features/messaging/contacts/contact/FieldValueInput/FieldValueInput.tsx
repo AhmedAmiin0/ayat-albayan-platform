@@ -11,6 +11,7 @@ export function FieldValueInput(props: FieldValueInputProps) {
       value={props.value}
       disabled={props.disabled}
       onChange={(e) => props.onChange(e.target.value)}
+      className="max-w-full"
     >
       <option value="">{t.common.unset}</option>
       {v.options.map((o) => (

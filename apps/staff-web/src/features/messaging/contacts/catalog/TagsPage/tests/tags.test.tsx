@@ -39,6 +39,17 @@ describe('the tags page', () => {
     expect(within(list).getAllByText(C.archived)).toHaveLength(1);
   });
 
+  it('a 60-character name shows whole: its pill wraps and grows instead of cutting it', async () => {
+    const name = 'وسم طويل جدا '.repeat(5).slice(0, 60);
+    mockApi.answer('GET', '/crm/tags', { items: [aTag(1, { name })] });
+    renderContacts(<TagsPage />);
+    const pill = await screen.findByText(name);
+    expect(pill.className).toContain('min-h-7');
+    expect(pill.className).toContain('break-words');
+    expect(pill.className).toContain('max-w-full');
+    expect(pill.className).not.toMatch(/(^|\s)(h-7|truncate)(\s|$)/);
+  });
+
   it('creates a tag with a name and one of the six tones', async () => {
     mockApi.answer('GET', '/crm/tags', { items: [] });
     mockApi.answer('POST', '/crm/tags', aTag(3));

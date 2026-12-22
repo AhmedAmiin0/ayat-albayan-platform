@@ -7,7 +7,10 @@ export function SubPageHead({ title, subtitle, action }: SubPageHeadProps) {
   return (
     <PageHead>
       <div className="grid gap-1">
-        <Link to="/admin/contacts" className="text-xs text-ink-2 hover:text-lapis">
+        <Link
+          to="/admin/contacts"
+          className="inline-flex min-h-11 items-center text-xs text-ink-2 hover:text-lapis sm:min-h-8"
+        >
           {t.crm.contacts.common.title}
         </Link>
         <Cartouche>{title}</Cartouche>

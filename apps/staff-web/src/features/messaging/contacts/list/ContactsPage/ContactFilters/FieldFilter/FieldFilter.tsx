@@ -18,7 +18,12 @@ export function FieldFilter(props: FieldFilterProps) {
       <div className="grid gap-3">
         <Field label={t.crm.contacts.web.list.filter.fieldPick}>
           {(p) => (
-            <Select {...p} value={v.fieldId} onChange={(e) => v.pickField(e.target.value)}>
+            <Select
+              {...p}
+              value={v.fieldId}
+              onChange={(e) => v.pickField(e.target.value)}
+              className="max-w-full"
+            >
               <option value="">{t.crm.contacts.web.list.filter.fieldNone}</option>
               {props.fields.map((f) => (
                 <option key={f.id} value={f.id}>

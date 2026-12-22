@@ -31,7 +31,7 @@ export function MapStep(props: MapStepProps) {
             {...p}
             value={props.choices.country}
             onChange={(e) => v.setCountry(e.target.value)}
-            className="w-auto"
+            className="w-auto max-w-full"
           >
             {COUNTRY_OPTIONS.map((o) => (
               <option key={o.value} value={o.value}>
