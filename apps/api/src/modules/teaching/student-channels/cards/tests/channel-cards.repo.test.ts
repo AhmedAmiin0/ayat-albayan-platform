@@ -35,10 +35,13 @@ describe('ChannelCardsRepo.insert (index channel_messages_card_once_idx)', () =>
     message: `duplicate key value violates unique constraint "${constraint}"`,
   });
 
-  it('a card another delivery already posted is no error', async () => {
-    const f = fakeDb({ channel_messages: [{ error: dup('channel_messages_card_once_idx') }] });
-    await expect(new ChannelCardsRepo(f.db).insert([row])).resolves.toBeUndefined();
-  });
+  it.each(['channel_messages_card_once_v2_idx', 'channel_messages_card_once_idx'])(
+    'a card another delivery already posted is no error (%s)',
+    async (index) => {
+      const f = fakeDb({ channel_messages: [{ error: dup(index) }] });
+      await expect(new ChannelCardsRepo(f.db).insert([row])).resolves.toBeUndefined();
+    },
+  );
 
   it('any other failure still fails', async () => {
     const f = fakeDb({

@@ -65,7 +65,7 @@ test('a lesson end shows its minutes; an invite opens only with a handler', asyn
 
 test('the showcase: every card, two answered requests, one LTR row', async () => {
   await render(<ChannelCardBubbleShowcase />);
-  expect(screen.getAllByTestId('channel-card')).toHaveLength(9);
+  expect(screen.getAllByTestId('channel-card')).toHaveLength(10);
   expect(screen.getAllByText(words.accept)).toHaveLength(2);
   expect(screen.getByTestId('showcase-ltr')).toHaveStyle({ direction: 'ltr' });
 });

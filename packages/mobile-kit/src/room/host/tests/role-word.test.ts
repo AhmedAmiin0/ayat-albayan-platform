@@ -1,6 +1,6 @@
-import { tile } from '../state/room-test-kit';
-import { t } from '../../lib/i18n/i18n';
-import { roleWord } from './role-word';
+import { tile } from '../../state/room-test-kit';
+import { t } from '../../../lib/i18n/i18n';
+import { roleWord } from '../role-word';
 
 test('a family-link guest the lesson knows reads «الطالب» / «ولي الأمر», never «ضيف»', () => {
   const guest = tile({ name: 'يوسف', role: 'guest' });

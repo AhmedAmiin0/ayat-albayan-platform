@@ -14,6 +14,7 @@ export const CHANNEL_CARD_SAMPLES: {
     { type: 'reschedule_answer', request_id: ID, lesson_id: ID, accepted: false, starts_at: AT },
     { type: 'lesson_started', lesson_id: ID, ends_at: AT },
     { type: 'lesson_ended', lesson_id: ID, minutes: 45 },
+    { type: 'lesson_reopened', lesson_id: ID, reopen_id: ID },
     { type: 'lesson_resource', resource_id: ID, lesson_id: ID, kind: 'voice' },
   ],
   request: { type: 'reschedule_request', request_id: ID, lesson_id: ID, proposed_starts_at: AT },

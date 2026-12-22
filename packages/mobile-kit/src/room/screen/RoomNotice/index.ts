@@ -1,2 +1,2 @@
 export { RoomNotice } from './RoomNotice';
-export type { RoomNoticeProps } from './RoomNotice.types';
+export type { NoticeAction, RoomNoticeProps } from './RoomNotice.types';
