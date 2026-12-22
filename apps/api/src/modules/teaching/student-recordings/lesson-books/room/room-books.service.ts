@@ -3,10 +3,17 @@ import { Injectable } from '@nestjs/common';
 import { forbidden, notFound } from '@/common/http/errors';
 import { TeachersRepo } from '@/modules/people/teachers';
 import { ClassroomRepo } from '@/modules/teaching/classroom';
-import { BooksRepo, readyBook } from '@/modules/teaching/student-recordings/lesson-books/store';
+import {
+  BooksRepo,
+  readyBook,
+  type RoomKinds,
+} from '@/modules/teaching/student-recordings/lesson-books/store';
 import { PageSigner } from './page-signer';
 import { refused, RoomGate } from './room-gate';
 import type { PagesCall, RoomListCall } from './room.types';
+
+const PDF_ONLY: RoomKinds = ['pdf'];
+const WITH_TYPED: RoomKinds = ['pdf', 'text'];
 
 /** The room's book sheet: what the lesson's teacher may open now (docs/74 «In the room»). */
 @Injectable()
@@ -25,7 +32,7 @@ export class RoomBooksService {
     ]);
     if (!lesson) throw notFound('lesson_not_found');
     if (teacherId !== lesson.teacher_id) throw forbidden('not_lesson_teacher');
-    return this.books.roomBooks(lesson.teacher_id);
+    return this.books.roomBooks(lesson.teacher_id, call.typed ? WITH_TYPED : PDF_ONLY);
   }
 }
 

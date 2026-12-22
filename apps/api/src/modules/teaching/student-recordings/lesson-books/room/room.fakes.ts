@@ -1,6 +1,6 @@
 // Test fixtures and HTTP harness of the room's book routes (test-only, excluded by *.fakes.ts).
 import { lessonRoomName } from '@ab/schedule';
-import type { LessonRoomBookList } from '@ab/shared';
+import type { LessonRoomBookList, TypedBook } from '@ab/shared';
 import { Test } from '@nestjs/testing';
 import { vi } from 'vitest';
 import { featureRoot } from '@/common/infra/test-root';
@@ -14,9 +14,14 @@ import {
 } from '@/modules/teaching/classroom';
 import { GUEST_TOKEN_TTL_S } from '@/modules/teaching/classroom/join/room-admission';
 import { mintToken } from '@/modules/teaching/classroom/livekit/livekit-token';
-import { BooksRepo, type BookRow } from '@/modules/teaching/student-recordings/lesson-books/store';
+import {
+  BooksRepo,
+  BookTextsRepo,
+  type BookRow,
+} from '@/modules/teaching/student-recordings/lesson-books/store';
 import {
   aBook,
+  aTypedBook,
   LESSON_TEACHER,
   TEACHER_OF,
   VERSION,
@@ -77,6 +82,7 @@ function fakes() {
     mayOpen: vi.fn(async () => true),
     byId: vi.fn(async (): Promise<BookRow | null> => aBook().ready(4).build()),
   };
+  const texts = { text: vi.fn(async (): Promise<TypedBook | null> => aTypedBook()) };
   const classroom = {
     lesson: vi.fn(async (): Promise<JoinLesson | null> => LESSON),
     joinWindow: vi.fn(async () => ({ opensBeforeMin: 15, closesAfterMin: 120 })),
@@ -91,7 +97,7 @@ function fakes() {
     })),
     isBlocked: vi.fn(async () => false),
   };
-  return { books, classroom, storage, teachers, moderation };
+  return { books, texts, classroom, storage, teachers, moderation };
 }
 
 export async function roomApp(config: typeof CFG | null = CFG) {
@@ -99,6 +105,8 @@ export async function roomApp(config: typeof CFG | null = CFG) {
   const builder = Test.createTestingModule({ imports: [featureRoot(RoomBooksModule)] })
     .overrideProvider(BooksRepo)
     .useValue(f.books)
+    .overrideProvider(BookTextsRepo)
+    .useValue(f.texts)
     .overrideProvider(ClassroomRepo)
     .useValue(f.classroom)
     .overrideProvider(StorageService)

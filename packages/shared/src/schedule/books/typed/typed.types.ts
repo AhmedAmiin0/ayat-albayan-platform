@@ -16,3 +16,14 @@ export interface LetterParts {
   letter: string;
   after: string;
 }
+
+/** The ar.json bookReport strings a typed book's report line is written with. */
+export interface VerseLineText {
+  verse: string;
+  letter: string;
+  kindLine: string;
+  halves: { sadr: string; ajuz: string };
+  kinds: { mistake: string; tajweed: string; note: string };
+  note: string;
+  separator: string;
+}

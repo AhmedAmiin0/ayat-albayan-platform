@@ -83,9 +83,9 @@ describe('PageMarksRepo', () => {
     };
     const { db, argsOf } = fakeDb({ lesson_page_marks: [{ data: [row] }] });
     const list = await new PageMarksRepo(db).list(LESSON_ID);
-    expect(list.marks[0]?.book_title).toBe('كتاب معطّل');
+    expect(list).toEqual([row]);
     expect(argsOf('lesson_page_marks', 'select')).toEqual([
-      'student_id, book_id, page, kind, note, lesson_books(title)',
+      'student_id, book_id, book_version, page, kind, note, verse, half, word, letter, lesson_books(title)',
     ]);
     expect(argsOf('lesson_page_marks', 'eq')).toEqual(['lesson_id', LESSON_ID]);
     expect(argsOf('lesson_page_marks', 'range')).toBeDefined();

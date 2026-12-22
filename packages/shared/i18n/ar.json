@@ -7063,7 +7063,13 @@
     "note": "ملاحظة: {text}",
     "separator": "، ",
     "noteSeparator": "؛ ",
-    "remove": "احذف «{line}» من التقرير"
+    "remove": "احذف «{line}» من التقرير",
+    "verse": "{book}، البيت {verse}، {half}: {word}",
+    "letter": "{word}، الحرف {letter}",
+    "kindLine": "{line} — {details}",
+    "halves": { "sadr": "الصدر", "ajuz": "العجز" },
+    "kinds": { "mistake": "خطأ", "tajweed": "تجويد", "note": "ملاحظة" },
+    "versesTitle": "ملاحظات على أبيات الكتب"
   },
   "bookPages": {
     "tab": "الصفحات",

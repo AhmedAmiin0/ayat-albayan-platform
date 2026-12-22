@@ -2604,6 +2604,20 @@ export type Database = {
           },
         ];
       };
+      lesson_book_texts: {
+        Row: { body: Json; book_id: string; created_at: string; version: string };
+        Insert: { body: Json; book_id: string; created_at?: string; version: string };
+        Update: { body?: Json; book_id?: string; created_at?: string; version?: string };
+        Relationships: [
+          {
+            foreignKeyName: 'lesson_book_texts_book_id_fkey';
+            columns: ['book_id'];
+            isOneToOne: false;
+            referencedRelation: 'lesson_books';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       lesson_book_teachers: {
         Row: { book_id: string; teacher_id: string };
         Insert: { book_id: string; teacher_id: string };
@@ -2943,8 +2957,12 @@ export type Database = {
           page: number;
           student_id: string;
           w: number | null;
-          x: number;
-          y: number;
+          x: number | null;
+          y: number | null;
+          verse: number | null;
+          half: number | null;
+          word: number | null;
+          letter: number | null;
         };
         Insert: {
           book_id: string;
@@ -2960,8 +2978,12 @@ export type Database = {
           page: number;
           student_id: string;
           w?: number | null;
-          x: number;
-          y: number;
+          x?: number | null;
+          y?: number | null;
+          verse?: number | null;
+          half?: number | null;
+          word?: number | null;
+          letter?: number | null;
         };
         Update: {
           book_id?: string;
@@ -2977,8 +2999,12 @@ export type Database = {
           page?: number;
           student_id?: string;
           w?: number | null;
-          x?: number;
-          y?: number;
+          x?: number | null;
+          y?: number | null;
+          verse?: number | null;
+          half?: number | null;
+          word?: number | null;
+          letter?: number | null;
         };
         Relationships: [
           {
@@ -7935,6 +7961,17 @@ export type Database = {
         Returns: {
           created_at: string;
           id: string;
+          page_count: number;
+          title: string;
+          version: string;
+        }[];
+      };
+      lesson_room_books_of: {
+        Args: { p_kinds: string[]; p_teacher: string };
+        Returns: {
+          created_at: string;
+          id: string;
+          kind: string;
           page_count: number;
           title: string;
           version: string;

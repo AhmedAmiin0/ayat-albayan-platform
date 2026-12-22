@@ -4,7 +4,7 @@ import { DB, type Db } from '@/common/db/db.module';
 import { done, maybe, one, rows, type PgErrorMap } from '@/common/db/errors';
 import { conflict, notFound } from '@/common/http/errors';
 import { toRoomBooks } from './books.mapper';
-import type { BookRow, NewBook } from './books.types';
+import type { BookRow, NewBook, RoomKinds } from './books.types';
 
 const COLUMNS =
   'id, title, kind, status, failure_reason, page_count, version, audience, owner_teacher_id, enabled, created_at, updated_at, source_path, files_path, lesson_book_teachers(teacher_id)';
@@ -82,9 +82,10 @@ export class BooksRepo {
     done(await this.db.rpc('assign_lesson_book', args), ASSIGN_ERRORS);
   }
 
-  /** Ready, enabled and open to this teacher (may_open_book), newest first. */
-  async roomBooks(teacherId: string): Promise<LessonRoomBookList> {
-    return toRoomBooks(rows(await this.db.rpc('lesson_room_books', { p_teacher: teacherId })));
+  /** Ready, enabled, of these kinds and open to this teacher (may_open_book), newest first. */
+  async roomBooks(teacherId: string, kinds: RoomKinds): Promise<LessonRoomBookList> {
+    const args = { p_teacher: teacherId, p_kinds: [...kinds] };
+    return toRoomBooks(rows(await this.db.rpc('lesson_room_books_of', args)));
   }
 
   async mayOpen(bookId: string, teacherId: string): Promise<boolean> {

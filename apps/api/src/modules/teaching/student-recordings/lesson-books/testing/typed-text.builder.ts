@@ -1,0 +1,42 @@
+import type { TypedBook } from '@ab/shared';
+import type { BookRow } from '@/modules/teaching/student-recordings/lesson-books/store';
+import { VERSION } from './book.builder';
+
+export const TYPED_ID = 'a7b10000-0000-4000-8000-000000000001';
+
+/** A two-verse typed book in the shape of docs/books/*.json. */
+export const aTypedBook = (): TypedBook => ({
+  title: 'تحفة الأطفال',
+  author: 'سليمان الجمزوري',
+  died_hijri: 1198,
+  source_urls: ['https://example.org/tuhfa'],
+  chapters: [
+    {
+      title: 'المقدمة',
+      verses: [
+        { n: 1, sadr: 'يَقُولُ رَاجِي رَحْمَةِ الْغَفُورِ', ajuz: 'دَوْمًا سُلَيْمَانُ هُوَ الْجَمْزُورِي' },
+        { n: 2, sadr: 'الْحَمْدُ لِلَّهِ مُصَلِّيًا عَلَى', ajuz: 'مُحَمَّدٍ وَآلِهِ وَمَنْ تَلَا' },
+      ],
+    },
+  ],
+});
+
+/** A seeded typed book row: ready, no file, switched off until proofread. */
+export const typedRow = (over: Partial<BookRow> = {}): BookRow => ({
+  id: TYPED_ID,
+  title: 'تحفة الأطفال',
+  kind: 'text',
+  status: 'ready',
+  failure_reason: null,
+  page_count: 1,
+  version: VERSION,
+  audience: 'all_teachers',
+  owner_teacher_id: null,
+  enabled: false,
+  created_at: '2026-12-29T00:00:00+00:00',
+  updated_at: '2026-12-29T00:00:00+00:00',
+  source_path: null,
+  files_path: null,
+  lesson_book_teachers: [],
+  ...over,
+});

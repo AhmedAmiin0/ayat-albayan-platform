@@ -6,6 +6,7 @@ const PAGE_SAVE_REFUSALS = [
   'not_lesson_teacher',
   'student_not_on_lesson',
   'book_not_open',
+  'mark_off_text',
 ] as const;
 export const pageSaveRefusalSchema = z.enum(PAGE_SAVE_REFUSALS);
 export type PageSaveRefusal = z.infer<typeof pageSaveRefusalSchema>;
@@ -22,4 +23,11 @@ export const storedPageMark = z.object({
   kind: pageMarkKind,
   note: z.string().nullable(),
   lesson_books: z.object({ title: z.string() }),
+  // A typed book's word (docs/74 Phase 2); null on a PDF book's spot marks.
+  book_version: z.string().optional(),
+  verse: z.int().nullable().optional(),
+  half: z.union([z.literal(0), z.literal(1)]).nullable().optional(),
+  word: z.int().nullable().optional(),
+  letter: z.int().nullable().optional(),
 });
+export type StoredPageMark = z.infer<typeof storedPageMark>;

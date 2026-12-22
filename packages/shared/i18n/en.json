@@ -7063,7 +7063,13 @@
     "note": "note: {text}",
     "separator": ", ",
     "noteSeparator": "; ",
-    "remove": "Remove «{line}» from the report"
+    "remove": "Remove «{line}» from the report",
+    "verse": "{book}, verse {verse}, {half}: {word}",
+    "letter": "{word}, letter {letter}",
+    "kindLine": "{line} — {details}",
+    "halves": { "sadr": "first half", "ajuz": "second half" },
+    "kinds": { "mistake": "mistake", "tajweed": "tajweed", "note": "note" },
+    "versesTitle": "Notes on book verses"
   },
   "bookPages": {
     "tab": "Pages",

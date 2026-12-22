@@ -4,6 +4,7 @@ import {
   type BookUploadTicket,
   type LessonBook,
   type LessonBookList,
+  type TypedBookText,
 } from '@ab/shared';
 import { Controller, HttpCode } from '@nestjs/common';
 import { ApiBearerAuth } from '@nestjs/swagger';
@@ -65,6 +66,11 @@ export class LibraryController {
   @Route(routes.patch)
   patch(@RouteInput() { params, body }: Input<'patch'>): Promise<LessonBook> {
     return this.library.patch(params.id, body);
+  }
+
+  @Route(routes.text)
+  text(@RouteInput() { params }: Input<'text'>): Promise<TypedBookText> {
+    return this.library.text(params.id);
   }
 
   @Route(routes.retry)

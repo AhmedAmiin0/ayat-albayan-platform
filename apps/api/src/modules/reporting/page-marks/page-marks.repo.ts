@@ -1,13 +1,15 @@
-import type { LessonPageMarksList, SavedPageMarks } from '@ab/shared';
+import type { SavedPageMarks } from '@ab/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { maybe, rows, type PgErrorMap } from '@/common/db/errors';
 import { conflict } from '@/common/http/errors';
-import { toPageMarksList, toSavedPageMarks } from './page-marks.mapper';
+import { toSavedPageMarks } from './page-marks.mapper';
 import type { PageMarksBatch, PageMarksLesson } from './page-marks.types';
 
 /** A lesson's marks of every student stay far below this (PAGE_MARKS_MAX per save). */
 const PAGE_LIST_MAX = 3000;
+const LIST_COLUMNS =
+  'student_id, book_id, book_version, page, kind, note, verse, half, word, letter, lesson_books(title)';
 
 /** A key already used by another lesson or student is refused, not replayed as that save. */
 const PAGE_SAVE_ERRORS: PgErrorMap = {
@@ -49,16 +51,18 @@ export class PageMarksRepo {
     return toSavedPageMarks(rows(await this.db.rpc('save_page_marks', args), PAGE_SAVE_ERRORS));
   }
 
-  /** The book's title is read even when it is disabled now, so old reports keep it. */
-  async list(lessonId: string): Promise<LessonPageMarksList> {
-    const data = rows(
+  /**
+   * The lesson's stored marks with their book's title, read even when the book is disabled now,
+   * so old reports keep it; the service maps them with the typed texts they name.
+   */
+  async list(lessonId: string): Promise<unknown[]> {
+    return rows(
       await this.db
         .from('lesson_page_marks')
-        .select('student_id, book_id, page, kind, note, lesson_books(title)')
+        .select(LIST_COLUMNS)
         .eq('lesson_id', lessonId)
         .order('marked_at')
         .range(0, PAGE_LIST_MAX - 1),
     );
-    return toPageMarksList(data);
   }
 }

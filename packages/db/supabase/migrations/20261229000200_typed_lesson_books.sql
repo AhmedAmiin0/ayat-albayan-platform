@@ -6,7 +6,7 @@
 --    files in docs/books/. A proofreading fix is a new version row; old rows stay, so an old mark
 --    still reads its own word. RLS: admins read; clients read through the API (service role).
 -- 3. lesson_page_marks: a mark is a spot (x, y, as before) or a word of a typed book (verse, half,
---    word and an optional letter index); lesson_page_marks_target_check keeps exactly one of the two.
+--    word and an optional letter index); lesson_page_marks_target_check keeps exactly one.
 --    A highlight is always a spot.
 -- 4. save_page_marks stores the word columns. lesson_room_books(uuid) now lists PDF books only,
 --    so an API copy that predates typed books never lists one; lesson_room_books_of takes the

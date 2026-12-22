@@ -3,6 +3,8 @@ import { ForbiddenException, Injectable } from '@nestjs/common';
 import { isAdmin } from '@/common/auth/roles';
 import { httpError, notFound } from '@/common/http/errors';
 import { TeachersRepo } from '@/modules/people/teachers';
+import { BookTextsRepo } from '@/modules/teaching/student-recordings/lesson-books/store';
+import { toPageMarksList } from './page-marks.mapper';
 import { PageMarksRepo } from './page-marks.repo';
 import {
   bookRefusal,
@@ -11,6 +13,9 @@ import {
   mayReadPageMarks,
   refusalStatus,
   saveRefusal,
+  storedWordRefs,
+  wordRefs,
+  wordRefusal,
 } from './page-marks.rules';
 import type { PageMarksCall, PageMarksLesson } from './page-marks.types';
 
@@ -27,9 +32,13 @@ export class PageMarksService {
   constructor(
     private readonly repo: PageMarksRepo,
     private readonly teachers: TeachersRepo,
+    private readonly texts: BookTextsRepo,
   ) {}
 
-  /** 404 lesson_not_found, 403 not_lesson_teacher, 400 student_not_on_lesson or book_not_open. */
+  /**
+   * 404 lesson_not_found, 403 not_lesson_teacher, 400 student_not_on_lesson, book_not_open or
+   * mark_off_text (a word its typed version does not hold).
+   */
   async save(call: PageMarksCall & { body: SavePageMarks }): Promise<SavedPageMarks> {
     const { lesson, teacherId } = await this.load(call);
     const studentId = call.body.student_id;
@@ -37,7 +46,8 @@ export class PageMarksService {
     const books = booksOf(marks);
     const refusal =
       saveRefusal({ lesson, teacherId, studentId }) ??
-      bookRefusal(books, await this.repo.openBooks(lesson.teacher_id, books));
+      bookRefusal(books, await this.repo.openBooks(lesson.teacher_id, books)) ??
+      wordRefusal(marks, await this.texts.texts(wordRefs(marks)));
     if (refusal) throw httpError(refusalStatus(refusal), refusal);
     const by = call.user.id;
     return this.repo.save({
@@ -55,7 +65,8 @@ export class PageMarksService {
     if (!mayReadPageMarks({ admin: isAdmin(call.user), teacherId, lesson })) {
       throw new ForbiddenException();
     }
-    return this.repo.list(call.lessonId);
+    const rows = await this.repo.list(call.lessonId);
+    return toPageMarksList(rows, await this.texts.texts(storedWordRefs(rows)));
   }
 
   private async load(

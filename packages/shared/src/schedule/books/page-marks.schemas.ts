@@ -37,7 +37,7 @@ const ringInput = z.strictObject({
 });
 
 /** A word of a typed book, optionally one of its letters (docs/74 Phase 2): no x or y. */
-const wordInput = z.strictObject({
+export const wordMarkInputSchema = z.strictObject({
   ...onBook,
   kind: markKind,
   note,
@@ -59,7 +59,9 @@ const bandInput = z
   .refine(fitsPage, BAND_OFF_PAGE);
 
 /** Each shape is strict, so a mark is a ring, a band or a word, never two at once. */
-export const pageMarkInputSchema = z.union([ringInput, bandInput, wordInput]);
+export type WordMarkInput = z.infer<typeof wordMarkInputSchema>;
+
+export const pageMarkInputSchema = z.union([ringInput, bandInput, wordMarkInputSchema]);
 export type PageMarkInput = z.infer<typeof pageMarkInputSchema>;
 
 /** POST /lessons/:id/page-marks: the lesson teacher only; one idempotency key saves once. */

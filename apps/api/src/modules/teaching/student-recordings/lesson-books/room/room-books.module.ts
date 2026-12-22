@@ -6,10 +6,11 @@ import { PageSigner } from './page-signer';
 import { RoomGate } from './room-gate';
 import { RoomBooksController } from './room-books.controller';
 import { BookPagesService, RoomBooksService } from './room-books.service';
+import { RoomTextService } from './room-text.service';
 
 @Module({
   imports: [TeachersModule, ClassroomSharedModule, BooksStoreModule],
   controllers: [RoomBooksController],
-  providers: [RoomBooksService, BookPagesService, RoomGate, PageSigner],
+  providers: [RoomBooksService, BookPagesService, RoomTextService, RoomGate, PageSigner],
 })
 export class RoomBooksModule {}

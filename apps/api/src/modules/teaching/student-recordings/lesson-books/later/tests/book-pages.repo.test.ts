@@ -18,6 +18,12 @@ describe('BookPagesRepo', () => {
     expect(argsOf('lesson_page_marks', 'range')).toEqual([0, 2999]);
   });
 
+  it('leaves out typed book word marks: they have no spot on a page image (docs/74 Phase 2)', async () => {
+    const { db, argsOf } = fakeDb({ lesson_page_marks: [{ data: [] }] });
+    await new BookPagesRepo(db).marked(LESSON_ID, null);
+    expect(argsOf('lesson_page_marks', 'not')).toEqual(['x', 'is', null]);
+  });
+
   it("scopes a family's read to its students, and refuses a row the contract does not take", async () => {
     const bad = { ...markedRow(14), kind: 'circle' };
     const { db, argsOf } = fakeDb({ lesson_page_marks: [{ data: [] }, { data: [bad] }] });
