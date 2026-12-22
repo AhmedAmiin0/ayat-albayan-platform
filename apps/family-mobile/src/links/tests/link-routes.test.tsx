@@ -131,3 +131,11 @@ test('signed out: the sign-in runs on the link, then the linked lesson opens', a
   expect(await screen.findByText(`lesson ${LESSON} of s1`)).toBeTruthy();
   expect(screen.queryByText(t.familyApp.signIn.withPassword)).toBeNull();
 });
+
+test('signed out with no link: signing in lands on home, never on a link screen', async () => {
+  mockGate.initial = 'out';
+  await open('/');
+  expect(await screen.findByText(t.familyApp.signIn.withPassword)).toBeTruthy();
+  await act(async () => mockGate.set('guardian'));
+  expect(await screen.findByText('home')).toBeTruthy();
+});
