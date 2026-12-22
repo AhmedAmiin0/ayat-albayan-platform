@@ -2,6 +2,7 @@ import { mergeWindows, replyNumber, type NumberWindow } from '@ab/shared';
 import { isWaLine, type WaLine } from '@ab/catalog';
 import { Logger } from '@nestjs/common';
 import { overlayNumbers, type OverlayNumber } from '@/common/configuration/integrations/numbers-overlay';
+import { onLastLine } from './last-line';
 import { pickSendLine, type SendLineCode } from './send-line';
 import type { ThreadRow } from '@/modules/messaging/inbox/threads/threads.mapper';
 
@@ -80,3 +81,10 @@ export async function pickSend(input: SendPickInput): Promise<SendPick> {
   }
   return pickNumber({ rows, numbers, now: input.now });
 }
+
+/**
+ * pickSend for a staff send from a chat: the number the family last wrote to (docs/23c decision 6).
+ * Module mode already picks it (replyNumber: the newest open number); legacy needs onLastLine.
+ */
+export const pickStaffSend = (input: SendPickInput): Promise<SendPick> =>
+  pickSend({ ...input, thread: input.thread && onLastLine(input.thread) });

@@ -2,10 +2,10 @@ import type { WaLine } from '@ab/catalog';
 import { overlayNumbers } from '@/common/configuration/integrations/numbers-overlay';
 import { lineEnvs, lineProvider, loadEnv } from '@/config/env/env';
 import { capsOf } from '@/modules/messaging/whatsapp';
-import { pickSend } from '@/modules/messaging/inbox/send/send-number';
+import { pickStaffSend } from '@/modules/messaging/inbox/send/send-number';
 import type { ThreadsRepo } from '@/modules/messaging/inbox/threads/threads.repo';
 
-/** Where the chat's next session message leaves from (sendLine / pickSend): a line and/or a number. */
+/** Where the chat's next session message leaves from (sendLine): a line and/or a number. */
 type ReactFrom = { line?: WaLine; number_id?: string };
 
 /** A number: its own driver's capability. */
@@ -38,8 +38,7 @@ export async function threadReactable(
 ): Promise<boolean> {
   const thread = await queries.thread(phone).catch(() => null);
   if (!thread) return false;
-  const picked = await pickSend({ thread, now, windows: () => queries.numberWindows(phone) }).catch(
-    () => null,
-  );
+  const windows = () => queries.numberWindows(phone);
+  const picked = await pickStaffSend({ thread, now, windows }).catch(() => null);
   return picked !== null && !('code' in picked) && !sendsOnCrm(picked);
 }

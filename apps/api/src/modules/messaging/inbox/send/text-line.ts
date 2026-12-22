@@ -2,10 +2,10 @@ import { AWAITING_REPLY } from '@ab/shared';
 import { activeNumberId } from '@/common/configuration/integrations/numbers-overlay';
 import { lineEnvs, loadEnv } from '@/config/env/env';
 import { onGraph, windowless } from '@/modules/messaging/whatsapp';
-import { pickStaffSend } from './chat-first';
 import type { LineAt, SendFromLine } from './send-line.types';
 import { pinnedLine } from './teacher-line';
 import type { SendLineCode } from './send-line';
+import { pickStaffSend } from './send-number';
 import type { ThreadRow } from '@/modules/messaging/inbox/threads/threads.mapper';
 import type { TeacherScope } from '@/modules/messaging/inbox/teacher-threads/teacher-scope';
 import { httpError } from '@/common/http/errors';
@@ -38,8 +38,8 @@ const lineError = (code: SendLineCode) =>
 /**
  * pickSend as the inbox answers it: 409 session_closed (no thread too), 503 line_not_configured.
  * Legacy: pickSendLine's { line? }; module mode (docs/23c decision 6): { number_id, line } from
- * the reply windows, which `windows` reads (module mode only). Chat first (pickStaffSend): a
- * notifications-line window never sends a staff message while a chat line exists (2026-11-21).
+ * the reply windows, which `windows` reads (module mode only). The number the family last wrote
+ * to answers (pickStaffSend).
  */
 export async function sendLine(thread: ThreadRow | null, at: LineAt): Promise<SendFromLine> {
   const picked = await pickStaffSend({ thread, now: at.now, windows: at.windows });
