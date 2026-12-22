@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 
-/** Runs a step `ms` later; a screen left within the wait runs nothing (no write from a gone view). */
+/** Runs a step `ms` later; a screen left within the wait runs nothing. */
 export function useLater(ms: number) {
   const pending = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(

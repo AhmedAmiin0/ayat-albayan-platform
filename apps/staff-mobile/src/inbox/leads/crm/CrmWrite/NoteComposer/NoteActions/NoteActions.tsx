@@ -3,7 +3,7 @@ import { AppText, Button, IconButton, space, t, type, useTheme } from '@ab/mobil
 import type { NoteActionsProps } from './NoteActions.types';
 
 /**
- * The @ and «حفظ الملاحظة» side by side at the tools row's end. The row is inset from the box's
+ * The @ and the save button side by side at the tools row's end. The row is inset from the box's
  * rounded border and may shrink, so the text button (wider than the round send it replaces)
  * never runs over the border.
  */

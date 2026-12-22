@@ -16,7 +16,7 @@ const noteOf = (templates: { isSuccess: boolean; isError: boolean }, approved: b
   ].find((n) => n.on)?.text;
 
 /**
- * «إرسال تقييم الحلقة» as an item of the admin's chat menu: offered on the same chats as before,
+ * The rating request as an item of the admin's chat menu: offered on the same chats as before,
  * and disabled, with the reason under it, until Meta approves the rating template.
  */
 export function useRatingItem(thread: ThreadView | null, open: () => void) {
