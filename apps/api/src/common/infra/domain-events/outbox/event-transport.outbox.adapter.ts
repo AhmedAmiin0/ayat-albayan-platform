@@ -4,7 +4,10 @@ import { parseDomainEvent } from '@ab/shared';
 import { Ticker } from '@/common/jobs';
 import { runHandler } from '@/common/infra/domain-events/event-handlers';
 import type { EventHandlers } from '@/common/infra/domain-events/event-handlers.types';
-import type { DrainSummary, EventTransport } from '@/common/infra/domain-events/event-transport.port';
+import type {
+  DrainSummary,
+  EventTransport,
+} from '@/common/infra/domain-events/event-transport.port';
 import { MAX_ATTEMPTS, retryDelayMs, settleFailure } from './outbox-retry';
 import { z } from 'zod';
 import { drainCounterSchema, settleStateSchema, type OutboxRow } from './outbox.schemas';
@@ -27,10 +30,10 @@ const DEFAULTS: Required<OutboxTransportOptions> = {
 const TIMING = { firstMs: 30_000, everyMs: 5_000 };
 
 const summarize = (results: readonly Settled[]): DrainSummary =>
-  results.reduce(
-    (sum, r) => ({ ...sum, [COUNTER[r.state]]: sum[COUNTER[r.state]] + 1 }),
-    { ...EMPTY, claimed: results.length },
-  );
+  results.reduce((sum, r) => ({ ...sum, [COUNTER[r.state]]: sum[COUNTER[r.state]] + 1 }), {
+    ...EMPTY,
+    claimed: results.length,
+  });
 
 const done = (id: string): Settled => ({ id, state: 'done', at: null, error: null });
 const parked = (id: string, error: string): Settled => ({ id, state: 'parked', at: null, error });
@@ -44,7 +47,11 @@ const parked = (id: string, error: string): Settled => ({ id, state: 'parked', a
 export class OutboxTickerTransport implements EventTransport {
   private handlers: EventHandlers | null = null;
   private readonly passes = new Set<Promise<DrainSummary>>();
-  private readonly ticker = new Ticker({ name: 'DomainEvents', ...TIMING, run: () => this.drainOnce() });
+  private readonly ticker = new Ticker({
+    name: 'DomainEvents',
+    ...TIMING,
+    run: () => this.drainOnce(),
+  });
   private readonly opts: Required<OutboxTransportOptions>;
 
   constructor(

@@ -26,6 +26,13 @@ const chat = { conversation_id: z.uuid() };
 const assigned = z.strictObject({ ...chat, assignee_id: z.uuid().nullable(), by_id: z.uuid() });
 const statusChanged = z.strictObject({ ...chat, status: conversationStatusSchema });
 const noteAdded = z.strictObject({ ...chat, note_id: z.uuid() });
+/** The crm contacts (docs/77-crm-contacts-plan): tag_added only for a tag really added. */
+const contact = { contact_id: z.uuid() };
+const contactUpdated = z.strictObject({ ...contact, by_id: z.uuid().optional() });
+const tagAdded = z.strictObject({ ...contact, tag_id: z.uuid() });
+const tagRemoved = tagAdded.extend({ by_id: z.uuid() });
+const merged = z.strictObject({ ...contact, merged_id: z.uuid(), by_id: z.uuid() });
+const importFinished = z.strictObject({ import_id: z.uuid() });
 /** An admin raised an app's lowest build: its phones get a push to update (0 = off, never sent). */
 const minBuildRaised = z.strictObject({ side: appSideSchema, min_build: z.int().positive() });
 
@@ -46,6 +53,11 @@ const CATALOGUE = [
   eventOf('conversation.assigned', assigned),
   eventOf('conversation.status_changed', statusChanged),
   eventOf('conversation.note_added', noteAdded),
+  eventOf('contact.updated', contactUpdated),
+  eventOf('contact.tag_added', tagAdded),
+  eventOf('contact.tag_removed', tagRemoved),
+  eventOf('contact.merged', merged),
+  eventOf('contact.import_finished', importFinished),
   eventOf('app.min_build_raised', minBuildRaised),
 ] as const;
 

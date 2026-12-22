@@ -5,3 +5,4 @@ export type {
   CrmLinkedRecords,
   CrmPickContactInput,
 } from './contact-links.types';
+export * from './contracts';

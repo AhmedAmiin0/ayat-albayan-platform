@@ -3,8 +3,8 @@ import { z } from 'zod';
 import { conversationStatusEventKindSchema } from './conversation-status.schemas';
 import type { ConversationStatusEvent, ConversationStatusStep } from './conversation-status.types';
 
-// docs/77-crm-inbox-plan Task 3: null = refused. The messages trigger (migration
-// 20261227000110) mirrors the four message rows exactly.
+// docs/77-crm-inbox-plan Task 3: null = refused. The messages trigger (migrations
+// 20261227000110 and 20261229000140) mirrors the five message rows exactly.
 const STATUS_TABLE = z
   .record(
     conversationStatusEventKindSchema,
@@ -16,6 +16,7 @@ const STATUS_TABLE = z
     outbound: { open: 'open', pending: 'open', snoozed: 'snoozed', closed: 'closed' },
     automated: { open: 'open', pending: 'pending', snoozed: 'snoozed', closed: 'closed' },
     backdated: { open: 'open', pending: 'pending', snoozed: 'snoozed', closed: 'closed' },
+    first_reply: { open: 'open', pending: 'open', snoozed: 'open', closed: 'open' },
     close: { open: 'closed', pending: 'closed', snoozed: 'closed', closed: null },
     snooze: { open: 'snoozed', pending: 'snoozed', snoozed: null, closed: null },
     reopen: { open: null, pending: null, snoozed: 'open', closed: 'open' },

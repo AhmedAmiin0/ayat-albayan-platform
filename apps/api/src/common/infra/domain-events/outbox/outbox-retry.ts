@@ -36,4 +36,3 @@ export function settleFailure(
     ? { id: row.id, state: 'parked', at: null, error: text }
     : { id: row.id, state: 'retry', at: retryAt(attempts, opts), error: text };
 }
-
