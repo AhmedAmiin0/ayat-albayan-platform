@@ -6,6 +6,8 @@ export interface ImportLoadProps {
   read: QueryRead<unknown>;
   /** The read answered 404: there is nothing to retry. */
   gone: boolean;
+  /** Back to the upload step, the import id taken out of the address. */
+  onRestart: () => void;
   /** The step of the import, once read. */
   children: ReactNode;
 }

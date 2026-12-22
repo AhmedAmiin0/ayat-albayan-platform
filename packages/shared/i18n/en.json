@@ -12090,6 +12090,7 @@
             "not_csv": "This is not a CSV file",
             "empty_file": "The file is empty"
           },
+          "newFile": "Import a new file",
           "mapIntro": "File: {file} · Match every column with a platform field. Leave the columns you do not need on “Ignore”.",
           "columns": {
             "column": "Column in the file",

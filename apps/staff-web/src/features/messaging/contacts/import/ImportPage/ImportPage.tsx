@@ -23,7 +23,7 @@ export function ImportPage(props: ImportPageProps) {
       <ImportSteps at={v.at} />
       {v.step === 'upload' && <UploadStep busy={v.busy} error={v.uploadError} onFile={v.onFile} />}
       {v.open && (
-        <ImportLoad read={v.read} gone={v.gone}>
+        <ImportLoad read={v.read} gone={v.gone} onRestart={v.toUpload}>
           {v.mapping && (
             <MapStep
               imp={v.mapping}

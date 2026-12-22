@@ -49,4 +49,10 @@ describe('an import opened from the id in the address', () => {
     expect(await screen.findByText(t.common.notFound)).toBeTruthy();
     expect(screen.queryByRole('button', { name: t.common.retry })).toBeNull();
   });
+
+  it('a 404 offers a new file, which opens the upload step', async () => {
+    open(() => Promise.reject(new ApiError(404, { code: 'not_found' })));
+    fireEvent.click(await screen.findByRole('button', { name: S.newFile }));
+    expect(await screen.findByLabelText(S.pick)).toBeTruthy();
+  });
 });
