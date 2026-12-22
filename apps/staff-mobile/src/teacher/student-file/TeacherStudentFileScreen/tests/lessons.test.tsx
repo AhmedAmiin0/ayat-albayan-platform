@@ -1,4 +1,4 @@
-import { fireEvent, screen } from '@testing-library/react-native';
+import { fireEvent, screen, within } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
 import { monthOf } from '@/sales/sales';
 import { renderWithQuery } from '@/test/query';
@@ -85,4 +85,11 @@ test('a month pill reads that month in her zone', async () => {
     method: 'GET',
     path: `/teachers/me/students/${STUDENT_ID}/attendance?month=2026-10`,
   });
+});
+
+test('the lesson panel and the pane tabs scroll with the log, so a long file reaches its end', async () => {
+  await renderWithQuery(<TeacherStudentFileScreen />);
+  const list = await screen.findByLabelText(t.teacherBoard.attendanceLog);
+  expect(within(list).getByTestId('lesson-panel')).toBeTruthy();
+  expect(within(list).getByRole('tab', { name: t.teacherBoard.lessonsTab })).toBeTruthy();
 });

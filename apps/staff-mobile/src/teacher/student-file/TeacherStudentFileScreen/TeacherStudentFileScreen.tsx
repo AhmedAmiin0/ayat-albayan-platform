@@ -73,8 +73,8 @@ interface FileBodyProps {
  */
 function FileBody({ head, tz, teacherId }: FileBodyProps) {
   const [pane, setPane] = useState<Pane>('lessons');
-  const reports = <ReportsPane id={head.id} who={{ admin: false, teacherId }} tz={tz} />;
-  return (
+  // One scroll for the whole file: the top rides in the pane's list (it is taller than a phone).
+  const top = (
     <>
       <TrialChatNote status={head.status} />
       <LessonPanel studentId={head.id} tz={tz} />
@@ -86,8 +86,13 @@ function FileBody({ head, tz, teacherId }: FileBodyProps) {
         onChange={setPane}
         accessibilityLabel={t.teacherFile.tabs}
       />
-      {pane === 'lessons' ? <LogPane id={head.id} upcoming={head.upcoming} tz={tz} /> : reports}
     </>
+  );
+  const who = { admin: false, teacherId };
+  return pane === 'lessons' ? (
+    <LogPane id={head.id} upcoming={head.upcoming} tz={tz} header={top} />
+  ) : (
+    <ReportsPane id={head.id} who={who} tz={tz} header={top} />
   );
 }
 
