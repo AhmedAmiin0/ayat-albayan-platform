@@ -3,6 +3,8 @@ import {
   captureCheck,
   dumpUi,
   flows,
+  lifecycle,
+  recordProbe,
   saveLogs,
   seedDeviceFamily,
 } from '../../support/device';
@@ -24,7 +26,11 @@ test.describe('the family app on a phone', () => {
     test.setTimeout(45 * 60_000);
     const family = await seedDeviceFamily(false);
     const capture: CaptureResult[] = [];
-    const check = (name: string) => () => void capture.push(captureCheck('family', name));
+    const recorded: number[] = [];
+    const check = (name: string) => (): void => {
+      capture.push(captureCheck('family', name));
+      recorded.push(recordProbe(name));
+    };
     const failed = flows([
       ['family/country-modal', {}],
       check('capture-00-country-modal'),
@@ -38,9 +44,11 @@ test.describe('the family app on a phone', () => {
       ['family/room-join', {}],
       () => dumpUi('family-room'),
       check('capture-20-room'),
+      ...lifecycle('family', check),
     ]);
     saveLogs('family');
     expect(failed).toEqual([]);
     expect(capture.map((c) => c.lit.app)).toEqual(capture.map(() => 0));
+    expect(recorded).toEqual(recorded.map(() => 0));
   });
 });

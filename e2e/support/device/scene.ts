@@ -38,7 +38,7 @@ export async function seedStaffScene(): Promise<{ open: SeededChat; closed: Seed
   await setSetting('classroom_books_enabled', true);
   await setSetting('crm_inbox_enabled', true);
   await seedUser(HELPER);
-  const open = await seedChat('محادثة مفتوحة', 0.2);
+  const open = await seedChat('محادثة مفتوحة', 1);
   const closed = await seedChat('محادثة منتهية', 30);
   return { open, closed };
 }

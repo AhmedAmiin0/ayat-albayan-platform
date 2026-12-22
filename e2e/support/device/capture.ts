@@ -40,8 +40,12 @@ function shareOf(pixels: Pixels): LitShare {
   return { whole: round(mean(rows)), app: round(mean(rows.slice(bar, rows.length - bar))) };
 }
 
-/** The share of lit pixels in a raw screencap frame and in its app area (0 = fully black). */
+/**
+ * The share of lit pixels in a raw screencap frame and in its app area (0 = fully black). An empty
+ * frame is a capture the system refused (a secure window): nothing was captured.
+ */
 export function litShare(frame: Buffer): LitShare {
+  if (frame.length < HEADERS[1]) return { whole: 0, app: 0 };
   const width = frame.readUInt32LE(0);
   const height = frame.readUInt32LE(4);
   return shareOf({ data: frame, width, height, offset: headerOf(frame, width * height) });

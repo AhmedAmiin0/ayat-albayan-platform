@@ -6,7 +6,7 @@ set -uo pipefail
 dir="${1:-$SHOTS}"
 find "$dir" -name '*.png' | sort | while read -r f; do
   name=$(realpath --relative-to="$dir" "$f" | tr '/' '_' | sed 's/\.png$//')
-  convert "$f" -resize 432x -quality 55 jpg:- | base64 -w 3000 \
+  ffmpeg -v error -i "$f" -vf scale=432:-2 -q:v 9 -f image2pipe -c:v mjpeg - | base64 -w 3000 \
     | awk -v n="$name" '{ print "SHOT " n " " NR " " $0 }'
 done
 find "$dir" -name '*.ui.xml' | sort | while read -r f; do
