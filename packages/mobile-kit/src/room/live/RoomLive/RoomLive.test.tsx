@@ -74,6 +74,7 @@ function draw(snap: Partial<RoomSnapshot>, drawn: Drawn = {}) {
         onSaveMarks: null,
         students: [],
         sheet: { shown: false, show: jest.fn(), hide: jest.fn() },
+        uploads: null,
       }}
       sheet={<Text>sheet</Text>}
       board={board}
