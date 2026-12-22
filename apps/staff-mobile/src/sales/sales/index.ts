@@ -15,3 +15,4 @@ export { AttendanceLogHead } from './attendance/AttendanceLogHead';
 export { AttendanceLogRow } from './attendance/AttendanceLogRow';
 export { monthOf } from './attendance/attendance-log-text';
 export { LogColumns } from './attendance/LogColumns';
+export { useSalesStudent } from './student/student-api';

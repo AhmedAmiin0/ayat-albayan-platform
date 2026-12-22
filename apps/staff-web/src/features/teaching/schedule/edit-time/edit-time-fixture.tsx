@@ -1,9 +1,9 @@
 import type { LessonView, TimeEditResult } from '@ab/schedule';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, vi } from 'vitest';
 import { t } from '@ab/web-kit';
-import { answered, lesson } from '@/features/teaching/schedule/lesson/lesson-fixture';
+import { answered, drawerClient, lesson } from '@/features/teaching/schedule/lesson/lesson-fixture';
 import { LessonDrawer } from '@/features/teaching/schedule/lesson/LessonDrawer';
 
 // Test data only: the drawer opened on the time edit.
@@ -35,9 +35,7 @@ export function openEditTime(l: LessonView) {
   const onDone = vi.fn();
   const onClose = vi.fn();
   render(
-    <QueryClientProvider
-      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
-    >
+    <QueryClientProvider client={drawerClient()}>
       <LessonDrawer lesson={l} onClose={onClose} onDone={onDone} />
     </QueryClientProvider>,
   );

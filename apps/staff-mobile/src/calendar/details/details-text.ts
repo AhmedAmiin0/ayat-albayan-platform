@@ -1,3 +1,4 @@
+import { localizedName } from '@ab/core';
 import { reportBlock } from '@ab/shared';
 import type { LessonStudentView, LessonView } from '@ab/schedule';
 import { otherZoneClock, RIYADH_TZ, type ClockCycle } from '@ab/time';
@@ -134,3 +135,6 @@ export function reportHref(role: DetailsRole, lesson: Pick<DetailsLesson, 'id'>,
   if (role === 'admin' && student.report?.status === 'submitted') return `/students/reports/view/${student.report.id}`;
   return null;
 }
+
+export const teacherLabel = (teacher: DetailsLesson['teacher']): string =>
+  localizedName({ ar: teacher.display_name_ar, en: teacher.display_name_en ?? null }, locale);
