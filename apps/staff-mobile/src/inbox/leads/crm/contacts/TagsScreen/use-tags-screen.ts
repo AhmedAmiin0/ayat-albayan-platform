@@ -3,12 +3,9 @@ import type { CrmTag } from '@ab/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { t, type FilterPill } from '@ab/mobile-kit';
-import { backWithin } from '@/core/nav/back-within';
-import { useTreeBase } from '@/core/nav/tree-base';
 import { catalogCalls, catalogWrites } from '@/inbox/leads/crm/contacts/contacts-api';
-import { contactsHref } from '@/inbox/leads/crm/contacts/contact-links';
 import { contactErrorText } from '@/inbox/leads/crm/contacts/contact-words';
-import { useContactsAccess } from '@/inbox/leads/crm/contacts/use-contacts-access';
+import { useCatalogScreen } from '@/inbox/leads/crm/contacts/use-catalog-screen';
 import { useContactsWrite } from '@/inbox/leads/crm/contacts/use-contacts-write';
 import type { TagFormProps } from './TagForm/TagForm.types';
 import { manageActions } from '@/inbox/leads/crm/contacts/parts/ActionRows';
@@ -54,8 +51,7 @@ const tagRow = (tag: CrmTag, act: TagActs): ActionRow => ({
 
 /** Create, rename, recolour and archive tags (tags.manage); archiving keeps every contact's tag. */
 export function useTagsScreen() {
-  const access = useContactsAccess();
-  const base = useTreeBase();
+  const { access, back } = useCatalogScreen();
   const allowed = access.can('tags.manage');
   const tags = useQuery({ ...crmTagsQuery(catalogCalls), enabled: allowed });
   const [editing, setEditing] = useState<CrmTag | null>(null);
@@ -83,7 +79,7 @@ export function useTagsScreen() {
   };
   return {
     allowed,
-    back: () => backWithin(contactsHref(base)),
+    back,
     rows: (tags.data?.items ?? []).map((tag) => tagRow(tag, { edit: startEdit, archive })),
     form: {
       name,

@@ -3,12 +3,9 @@ import { CRM_IMPORT_MAX_BYTES, type CrmImport } from '@ab/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { t } from '@ab/mobile-kit';
-import { backWithin } from '@/core/nav/back-within';
-import { useTreeBase } from '@/core/nav/tree-base';
 import { catalogCalls, catalogWrites } from '@/inbox/leads/crm/contacts/contacts-api';
-import { contactsHref } from '@/inbox/leads/crm/contacts/contact-links';
 import { contactErrorText } from '@/inbox/leads/crm/contacts/contact-words';
-import { useContactsAccess } from '@/inbox/leads/crm/contacts/use-contacts-access';
+import { useCatalogScreen } from '@/inbox/leads/crm/contacts/use-catalog-screen';
 import { useContactsWrite } from '@/inbox/leads/crm/contacts/use-contacts-write';
 import { csvPicker } from './picker';
 import { firstChoices, settingsOf } from './import-settings';
@@ -38,8 +35,7 @@ const shownJob = (step: ImportStep, live: CrmImport | undefined, last: CrmImport
  * contact.import_finished arrives (the Realtime map), never polled.
  */
 export function useImportScreen() {
-  const access = useContactsAccess();
-  const base = useTreeBase();
+  const { access, back } = useCatalogScreen();
   const [step, setStep] = useState<ImportStep>('pick');
   const [job, setJob] = useState<CrmImport | null>(null);
   const [choices, setChoices] = useState<ImportChoices | null>(null);
@@ -63,7 +59,6 @@ export function useImportScreen() {
     setTooBig(file !== null && !fits);
     if (fits) upload.mutate({ file_name: file.name, data_base64: file.base64 });
   };
-  const back = () => backWithin(contactsHref(base));
   const busy = [upload, preview, run].some((m) => m.isPending);
   const actions = {
     setChoices,

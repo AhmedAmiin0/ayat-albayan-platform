@@ -2,12 +2,9 @@ import { crmFieldsQuery } from '@ab/client-core';
 import type { CrmField } from '@ab/shared';
 import { useQuery } from '@tanstack/react-query';
 import { t } from '@ab/mobile-kit';
-import { backWithin } from '@/core/nav/back-within';
-import { useTreeBase } from '@/core/nav/tree-base';
 import { catalogCalls, catalogWrites } from '@/inbox/leads/crm/contacts/contacts-api';
-import { contactsHref } from '@/inbox/leads/crm/contacts/contact-links';
 import { contactErrorText } from '@/inbox/leads/crm/contacts/contact-words';
-import { useContactsAccess } from '@/inbox/leads/crm/contacts/use-contacts-access';
+import { useCatalogScreen } from '@/inbox/leads/crm/contacts/use-catalog-screen';
 import { useContactsWrite } from '@/inbox/leads/crm/contacts/use-contacts-write';
 import { manageActions } from '@/inbox/leads/crm/contacts/parts/ActionRows';
 import type { ActionRow } from '@/inbox/leads/crm/contacts/parts/ActionRows/ActionRows.types';
@@ -42,8 +39,7 @@ const fieldRow = (field: CrmField, act: FieldActs): ActionRow => ({
 
 /** Create, rename, add choices and archive fields (fields.manage); a field's kind never changes. */
 export function useFieldsScreen() {
-  const access = useContactsAccess();
-  const base = useTreeBase();
+  const { access, back } = useCatalogScreen();
   const allowed = access.can('fields.manage');
   const fields = useQuery({ ...crmFieldsQuery(catalogCalls), enabled: allowed });
   const draft = useFieldDraft();
@@ -60,7 +56,7 @@ export function useFieldsScreen() {
   };
   return {
     allowed,
-    back: () => backWithin(contactsHref(base)),
+    back,
     rows: (fields.data?.items ?? []).map((f) => fieldRow(f, { edit: draft.load, archive })),
     draft,
     save,

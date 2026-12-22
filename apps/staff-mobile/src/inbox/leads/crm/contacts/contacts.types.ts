@@ -16,3 +16,9 @@ export interface PickChoice {
   value: string;
   label: string;
 }
+
+/** What every catalogue screen (tags, fields, import) starts from. */
+export interface CatalogScreenBase {
+  access: ContactsAccess;
+  back: () => void;
+}
