@@ -3,7 +3,7 @@ import { Button, ErrorLine, space, t } from '@ab/mobile-kit';
 import type { LessonLeadProps } from './LessonLead.types';
 import { useLessonLead } from './use-lesson-lead';
 
-/** A list row's one lead when no room is live: «تأكيد» while it leads, else nothing. */
+/** A list row's one lead when no room is live: confirm while it leads, else nothing. */
 export function LessonLead(props: LessonLeadProps) {
   const lead = useLessonLead(props);
   if (!lead.shown) return null;

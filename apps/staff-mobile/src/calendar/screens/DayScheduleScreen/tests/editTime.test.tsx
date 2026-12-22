@@ -40,7 +40,7 @@ test('⋯ then «عدّل الوقت» on the lesson that allows it opens the ed
   expect(screen.getAllByRole('button', { name: new RegExp(t.editTime.action) })).toHaveLength(1);
   await fireEvent.press(edit);
   expect(await screen.findByRole('header', { name: t.editTime.title })).toBeTruthy();
-  // The edit sheet sits over the details sheet: its own «إغلاق» is the last one.
+  // The edit sheet sits over the details sheet: its own close button is the last one.
   const closes = screen.getAllByRole('button', { name: t.common.close });
   const own = closes[closes.length - 1];
   if (!own) throw new Error('no close');
