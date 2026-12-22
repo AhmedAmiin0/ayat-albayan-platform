@@ -59,11 +59,12 @@ const EVENT_KEYS: Readonly<Record<Kind, (p: Payload) => Keys>> = {
   'conversation.note_added': () => [keys.details()],
 };
 
-const joined = (payload: unknown): boolean => joinedSchema.safeParse(payload).success;
+/** The live channel joined (again): a one-off refresh, not part of an event burst. */
+export const crmLiveJoined = (payload: unknown): boolean => joinedSchema.safeParse(payload).success;
 
 /** The contacts keys an event payload makes stale; a malformed payload refreshes nothing. */
 export function crmContactsStaleKeys(payload: unknown): Keys {
-  if (joined(payload)) return [keys.all()];
+  if (crmLiveJoined(payload)) return [keys.all()];
   const event = liveSchema.safeParse(payload);
   return event.success ? EVENT_KEYS[event.data.kind](event.data.payload) : [];
 }

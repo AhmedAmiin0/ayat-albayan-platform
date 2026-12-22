@@ -1,5 +1,5 @@
 import type { QueryClient, QueryKey } from '@tanstack/react-query';
-import { crmContactsStaleKeys } from '../../contacts/crm-contacts-live';
+import { crmContactsStaleKeys, crmLiveJoined } from '../../contacts/crm-contacts-live';
 import { refreshCrmContacts } from '../../contacts/crm-contacts-refresh';
 import { crmInboxStaleKeys } from '../crm-inbox-live';
 
@@ -12,12 +12,15 @@ export async function invalidateKeys(
 
 /**
  * THE place a crm event (crm_inbox_changed, crm_contacts_changed) lands in an app: the keys the
- * inbox map names go stale at once, the contacts keys throttled (crm-contacts-refresh.ts). A
- * section that is off holds no cached read to refresh.
+ * inbox map names go stale at once, the contacts keys throttled (crm-contacts-refresh.ts), and
+ * all of them at once when the channel joins again. A section that is off holds no cached read.
  */
 export const refreshCrmInbox = async (client: QueryClient, payload: unknown): Promise<void> => {
+  const contacts = crmContactsStaleKeys(payload);
   await Promise.all([
     invalidateKeys(client, crmInboxStaleKeys(payload)),
-    refreshCrmContacts(client, crmContactsStaleKeys(payload)),
+    crmLiveJoined(payload)
+      ? invalidateKeys(client, contacts)
+      : refreshCrmContacts(client, contacts),
   ]);
 };

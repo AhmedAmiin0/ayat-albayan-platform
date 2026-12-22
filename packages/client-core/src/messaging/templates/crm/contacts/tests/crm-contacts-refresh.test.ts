@@ -4,6 +4,7 @@ import { LIVE_LIST_THROTTLE_MS } from '../../../../inbox/inbox-live';
 import { refreshCrmInbox } from '../../inbox/glue/crm-inbox-refresh';
 import { crmInboxKeys } from '../../inbox/crm-inbox.keys';
 import { crmContactsKeys as keys } from '../crm-contacts.keys';
+import { CRM_LIVE_JOINED } from '../crm-contacts-live';
 
 const A = 'a1000000-0000-4000-8000-000000000001';
 const B = 'b1000000-0000-4000-8000-000000000002';
@@ -54,5 +55,13 @@ describe('the contacts keys refresh at most once per LIVE_LIST_THROTTLE_MS', () 
     await refreshCrmInbox(one.client, updated(A));
     await refreshCrmInbox(two.client, updated(B));
     expect(two.stale()).toContainEqual(keys.one(B));
+  });
+
+  it('the channel joining again refreshes every contacts read at once, even inside a window', async () => {
+    const { client, spy, stale } = watched();
+    await refreshCrmInbox(client, updated(A));
+    spy.mockClear();
+    await refreshCrmInbox(client, CRM_LIVE_JOINED);
+    expect(stale()).toEqual([keys.all()]);
   });
 });
