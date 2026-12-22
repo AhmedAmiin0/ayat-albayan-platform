@@ -1,4 +1,5 @@
 import { expect, test } from '../../support/core/fixtures';
+import { setSetting } from '../../support/core/messages';
 import { USERS } from '../../support/core/users';
 import { flows, saveLogs, seedMeeting } from '../../support/device';
 import { shareVoice, type ShareVoice } from '../../support/device/share-voice';
@@ -14,6 +15,7 @@ test.describe('voice while sharing the screen', () => {
 
   test('the share service is typed screen share and microphone in another app', async () => {
     test.setTimeout(20 * 60_000);
+    await setSetting('classroom_phone_share_enabled', true);
     const meeting = await seedMeeting();
     let seen: ShareVoice | undefined;
     let after: ShareVoice | undefined;
