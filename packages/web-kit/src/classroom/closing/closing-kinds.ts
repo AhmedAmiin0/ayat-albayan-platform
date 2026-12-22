@@ -2,7 +2,7 @@ import type { IconName } from '@ab/web-kit/components/ui/display/icon';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import type { AppSide as RoomVariant } from '@ab/catalog';
 import type { RoomStatus } from '@ab/web-kit/classroom/room/components/room-types';
-import { apiErrorCode, endedInfoOf } from '@ab/client-core';
+import { endedInfoOf, stillReopenable } from '@ab/client-core';
 import { lessonIdOfRoom, reopenLesson } from '@ab/web-kit/classroom/api/moderation-api';
 import type { EndedRoom } from '@ab/web-kit/classroom/closing/RoomClosing/RoomClosing.types';
 
@@ -66,9 +66,12 @@ export const endedRoomOf = (room: string, reopenUntil: string | null | undefined
   reopen: null,
 });
 
-/** Staff: a 410 lesson_ended join opens the ended screen; the reopen only for whom it allows. */
+/**
+ * Staff: a 410 lesson_ended join opens the ended screen while the room may still reopen (after it
+ * the page keeps its notice and retry); the reopen only for whom the server allows.
+ */
 export function staffEndedRoom(error: unknown, lessonId: string): EndedRoom | null {
-  if (apiErrorCode(error) !== 'lesson_ended') return null;
+  if (!stillReopenable(error)) return null;
   const { reopenUntil, mayReopen } = endedInfoOf(error);
   return { reopenUntil, lessonId, reopen: mayReopen ? () => reopenLesson(lessonId) : null };
 }

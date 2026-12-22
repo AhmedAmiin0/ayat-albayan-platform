@@ -88,7 +88,6 @@ export function StaffClassroomPage({ lessonId, make, join: joiner = joinRoom, pr
       </main>
     );
   }
-  // Ended for everyone: the ended screen, with «Reopen the lesson» while the lesson time runs.
   const ended = staffEndedRoom(join.error, lessonId);
   if (ended) {
     return (

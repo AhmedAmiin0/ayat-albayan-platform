@@ -123,10 +123,12 @@ describe('StaffClassroomPage', () => {
     expect(screen.queryByRole('button', { name: t.roomReopen.reopen })).toBeNull();
   });
 
-  it('ended for everyone after the lesson time: today’s ended screen, no reopen', async () => {
-    apiSend.mockRejectedValue(new ApiError(410, { code: 'lesson_ended', reopen_until: null }));
+  it('ended for everyone after the lesson time: today’s notice with a retry, no reopen', async () => {
+    const ended = { code: 'lesson_ended', reopen_until: null, may_reopen: true };
+    apiSend.mockRejectedValue(new ApiError(410, ended));
     open();
-    expect(await screen.findByText(t.roomFlow.ended.body)).toBeTruthy();
+    expect(await screen.findByText(t.classroom.error.lesson_ended)).toBeTruthy();
+    expect(screen.getByRole('button', { name: t.classroom.retry })).toBeTruthy();
     expect(screen.queryByRole('button', { name: t.roomReopen.reopen })).toBeNull();
   });
 });

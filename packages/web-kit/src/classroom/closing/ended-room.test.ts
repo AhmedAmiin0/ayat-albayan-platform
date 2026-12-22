@@ -31,6 +31,11 @@ describe('the ended screen’s reopen window', () => {
     expect(staffEndedRoom(new ApiError(410, older), LESSON)?.reopen).toBeNull();
   });
 
+  it('staff: after the lesson time the page keeps its notice, not the ended screen', () => {
+    const body = { code: 'lesson_ended', reopen_until: null, may_reopen: true };
+    expect(staffEndedRoom(new ApiError(410, body), LESSON)).toBeNull();
+  });
+
   it('staff: any other refusal is not an ended room', () => {
     expect(staffEndedRoom(new ApiError(410, { code: 'join_closed' }), LESSON)).toBeNull();
     expect(staffEndedRoom(new Error('x'), LESSON)).toBeNull();
