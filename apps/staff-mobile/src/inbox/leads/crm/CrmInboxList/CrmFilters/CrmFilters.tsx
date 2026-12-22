@@ -23,7 +23,6 @@ export function CrmFilters(p: CrmFiltersProps) {
             value={p.tab}
             onChange={p.onTab}
             accessibilityLabel={t.crm.inbox.screen.listLabel}
-            fit
           />
         </View>
         {f.shown ? (
