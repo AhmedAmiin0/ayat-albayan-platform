@@ -22,6 +22,7 @@ import { ClockFormatPicker } from '@/more/appearance/ClockFormatPicker';
 import { ClassroomSection } from '@/more/sections/ClassroomSection';
 import { FinanceSection } from '@/more/sections/FinanceSection';
 import { MoneySection } from '@/more/sections/MoneySection';
+import { ContactsMoreRow } from '@/more/sections/ContactsMoreRow';
 
 /** R-MOB-02, R-ACC-01. */
 export function MoreScreen({ can = () => true }: { can?: (permission: Permission) => boolean }) {
@@ -37,6 +38,7 @@ export function MoreScreen({ can = () => true }: { can?: (permission: Permission
       <InsetGroup>
         {/* The account entry is for every role; the rest by permission. */}
         <AccountRow href="/more/account" />
+        <ContactsMoreRow can={can} href="/more/contacts" />
         {/* Dynamic roles: each list shows only when the held role grants it. */}
         {can('teachers.read') && <ListRow title={t.nav.teachers} onPress={() => router.push('/more/teachers')} />}
         {can('applicants.read') && <ListRow title={t.nav.jobApplicants} onPress={() => router.push('/more/job-applicants')} />}

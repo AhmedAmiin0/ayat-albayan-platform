@@ -20,3 +20,12 @@ export { chatMaySend } from './thread/hooks/chat-window';
 export { TemplateCreateScreen, TemplateEditScreen, TemplatesScreen } from './composer/templates';
 export { useSendGate } from './shared/use-send-gate';
 export { CrmListGate } from './leads/crm';
+// docs/77 §8 «Contacts»: hidden while crm_contacts_enabled is off.
+export {
+  ContactForm,
+  ContactScreen,
+  ContactsScreen,
+  FieldsScreen,
+  ImportScreen,
+  TagsScreen,
+} from './leads/crm/contacts';

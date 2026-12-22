@@ -1,0 +1,1 @@
+export { ContactWait } from './ContactWait';

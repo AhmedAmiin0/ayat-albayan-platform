@@ -11564,6 +11564,244 @@
           "damaged_phone": "Number damaged by a spreadsheet",
           "invalid_field": "Value does not fit the field type"
         }
+      },
+      "common": {
+        "title": "Contacts",
+        "views": {
+          "all": "All",
+          "leads": "Leads",
+          "guardians": "Guardians",
+          "unowned": "No owner"
+        },
+        "types": {
+          "guardian": "Guardian",
+          "teacher": "Teacher",
+          "lead": "Lead",
+          "contact": "Contact"
+        },
+        "nameSource": {
+          "guardian": "Name from the guardian's record; edit it there",
+          "teacher": "Name from the teacher's record; edit it there",
+          "lead": "Name from the lead's record; edit it there",
+          "typed": "Name typed in contacts"
+        },
+        "skip": {
+          "not_found": "Not found, or not one you may see",
+          "no_chat": "Has no chat yet, so it cannot be assigned",
+          "already": "Already done",
+          "two_guardians": "Cannot merge: both are linked to a guardian (two families)",
+          "two_teachers": "Cannot merge: both are linked to a teacher",
+          "same": "A contact cannot be merged with itself"
+        },
+        "fieldKinds": {
+          "text": "Text",
+          "number": "Number",
+          "date": "Date",
+          "boolean": "Yes or no",
+          "choice": "Choice from a list"
+        },
+        "noOwner": "No owner",
+        "noName": "No name",
+        "noNumberYet": "No number yet",
+        "errors": {
+          "handle_taken": "This account belongs to another contact",
+          "tag_name_taken": "A tag with this name exists",
+          "view_name_taken": "You already have a saved view with this name",
+          "invalid_field_value": "The value does not fit the field's kind",
+          "file_too_large": "The file is larger than 5 MB",
+          "too_many_rows": "The file has more than 5,000 rows",
+          "not_csv": "Pick a CSV file",
+          "empty_file": "The file is empty",
+          "failed": "Could not save. Try again."
+        }
+      },
+      "phone": {
+        "off": "Contacts are not available",
+        "noChoices": "No choices yet",
+        "list": {
+          "pick": "Select {name}",
+          "views": "Contact views",
+          "search": "Name, number or account",
+          "filter": "Filter",
+          "saveView": "Saved views",
+          "empty": "No contacts match this view"
+        },
+        "bulk": {
+          "result": "Done: {done} · Skipped: {skipped}",
+          "addTag": "Add tag",
+          "removeTag": "Remove tag",
+          "assign": "Assign to…",
+          "assignTitle": "Assign to",
+          "list": "Add to a list",
+          "merge": "Merge duplicates",
+          "mergeTitle": "Merge two contacts",
+          "toMe": "Me",
+          "toNobody": "No owner",
+          "picked": "{n} selected",
+          "apply": "Apply",
+          "mergeNote": "Pick the contact that stays. The other's channels, tags, fields and links move to it; no official record changes."
+        },
+        "filters": {
+          "any": "All",
+          "mine": "Me",
+          "title": "Filter contacts",
+          "tag": "Tag",
+          "channel": "Channel",
+          "stage": "Stage",
+          "owner": "Owner",
+          "field": "Custom field",
+          "apply": "Apply",
+          "clear": "Clear filters"
+        },
+        "views": {
+          "title": "Saved views",
+          "name": "View name",
+          "rename": "Save the new name",
+          "save": "Save the current view",
+          "renameOne": "Rename {name}",
+          "deleteOne": "Delete {name}"
+        },
+        "menu": {
+          "create": "New contact",
+          "import": "Import CSV",
+          "tags": "Tags",
+          "fields": "Custom fields",
+          "select": "Select several"
+        },
+        "tags": {
+          "title": "Tags",
+          "none": "No tags yet.",
+          "remove": "Remove",
+          "removeOne": "Remove tag {name}",
+          "add": "Add tag",
+          "newName": "New tag",
+          "create": "Create and add the tag"
+        },
+        "fields": {
+          "title": "Custom fields",
+          "none": "No custom fields yet.",
+          "editOne": "Edit {name}",
+          "clear": "Clear the value"
+        },
+        "contact": {
+          "title": "Contact",
+          "openLead": "Open the lead's page",
+          "openStudent": "Open student file {n}",
+          "openTeacher": "Open the teacher's page",
+          "owner": "Owner: {name}",
+          "channels": "Channels",
+          "noChannels": "No channels yet.",
+          "openChat": "Open the chat",
+          "notes": "Notes"
+        },
+        "form": {
+          "badHandle": "Write the account without spaces, like name.123",
+          "needOne": "Write a WhatsApp number or an Instagram or Facebook account",
+          "editTitle": "Edit contact",
+          "newTitle": "New contact",
+          "name": "Name",
+          "phone": "WhatsApp number",
+          "instagram": "Instagram account",
+          "messenger": "Facebook account",
+          "removeHandle": "Remove {handle}"
+        },
+        "tagsScreen": {
+          "title": "Tags",
+          "name": "Tag name",
+          "color": "Colour",
+          "create": "Create tag",
+          "count": "{n} contacts",
+          "archived": "Archived",
+          "restore": "Restore",
+          "archive": "Archive",
+          "restoreOne": "Restore tag {name}",
+          "archiveOne": "Archive tag {name}",
+          "editOne": "Edit tag {name}",
+          "tones": {
+            "green": "Green",
+            "gold": "Gold",
+            "blue": "Blue",
+            "pink": "Pink",
+            "purple": "Purple",
+            "teal": "Teal"
+          }
+        },
+        "fieldsScreen": {
+          "title": "Custom fields",
+          "name": "Field name",
+          "kind": "Field kind",
+          "choice": "New choice",
+          "addChoice": "Add the choice",
+          "removeChoice": "Delete choice {name}",
+          "create": "Create field",
+          "archived": "Archived",
+          "restore": "Restore",
+          "archive": "Archive",
+          "editOne": "Edit field {name}",
+          "archiveOne": "Archive field {name}",
+          "restoreOne": "Restore field {name}"
+        },
+        "import": {
+          "title": "Import contacts from a file",
+          "targets": {
+            "ignore": "Ignore",
+            "name": "Name",
+            "phone": "WhatsApp number",
+            "instagram": "Instagram account",
+            "messenger": "Facebook account",
+            "tags": "Tags (comma separated)",
+            "note": "Internal note"
+          },
+          "fieldTarget": "{name} (custom field)",
+          "rules": {
+            "fill": "Fill only missing data and change nothing else",
+            "replace": "Replace with the new values",
+            "skip": "Skip the row"
+          },
+          "countries": {
+            "SA": "Saudi Arabia",
+            "EG": "Egypt",
+            "AE": "UAE",
+            "QA": "Qatar",
+            "KW": "Kuwait",
+            "OM": "Oman"
+          },
+          "noTag": "No tag",
+          "ownerNone": "No owner",
+          "ownerAuto": "Share among sales automatically",
+          "mapLead": "File: {file} · Match each column to a platform field. Leave the columns you do not need as «Ignore».",
+          "pickTarget": "Pick the field",
+          "rule": "If the number or account already exists",
+          "country": "Country of local numbers",
+          "tag": "Add a tag to everyone imported",
+          "owner": "Assign to",
+          "toReview": "Next: review",
+          "summary": {
+            "rows": "Rows in the file",
+            "created": "New contacts",
+            "existing": "Already there",
+            "skipped": "Rows skipped",
+            "invalid": "Invalid numbers",
+            "repeated": "Rows repeated in the file"
+          },
+          "invalidFile": "Invalid rows",
+          "shareInvalid": "Share the invalid rows ({n})",
+          "matchNote": "People already here are matched by phone number or Instagram or Facebook account, so nobody is repeated. A registered guardian stays linked to their students, and nothing is sent to anyone.",
+          "run": "Start the import",
+          "failed": "The import could not finish. Try again.",
+          "finished": "The import is complete.",
+          "running": "Importing; the result shows here when it ends.",
+          "done": "Back to contacts",
+          "stepOf": "Step {n} of {total}: {name}",
+          "steps": {
+            "pick": "Upload the file",
+            "map": "Match columns",
+            "review": "Review",
+            "run": "Import"
+          },
+          "pickLead": "Pick a CSV file of up to 5 MB and 5,000 rows. Nothing is imported before the review.",
+          "pick": "Pick a CSV file"
+        }
       }
     }
   },
