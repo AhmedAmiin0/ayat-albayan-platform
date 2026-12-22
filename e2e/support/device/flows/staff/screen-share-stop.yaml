@@ -1,0 +1,11 @@
+# Back in the app: stop the share.
+appId: com.ayatalbayan.admin
+---
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible: 'إيقاف مشاركة الشاشة'
+    timeout: 15000
+- tapOn: 'إيقاف مشاركة الشاشة'
+- waitForAnimationToEnd
+- takeScreenshot: share-voice-stopped
