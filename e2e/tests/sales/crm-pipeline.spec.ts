@@ -24,7 +24,12 @@ async function dragToLost(page: Page, input: { name: string; words: Words }) {
   const lost = input.words.enums.leadStatus.lost;
   const card = page.getByRole('article', { name: input.name });
   const column = page.getByRole('region', { name: new RegExp(`^${lost}`) });
-  await card.dragTo(column);
+  // The browser's own drag events with one shared DataTransfer: the last column sits outside the
+  // board's sideways scroll, where a mouse drag cannot reach it.
+  const data = await page.evaluateHandle(() => new DataTransfer());
+  await card.dispatchEvent('dragstart', { dataTransfer: data });
+  await column.dispatchEvent('dragover', { dataTransfer: data });
+  await column.dispatchEvent('drop', { dataTransfer: data });
   await page.getByRole('button', { name: input.words.crm.pipeline.move.confirm }).click();
 }
 

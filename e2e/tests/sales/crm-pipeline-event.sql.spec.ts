@@ -14,7 +14,7 @@ const A = '+966500006301';
 async function eventsOf(tx: Tx, lead: string) {
   return tx<{ payload: Record<string, string | null> }[]>`select payload from public.domain_events
     where kind = 'lead.status_changed' and payload ->> 'lead_id' = ${lead}
-    order by occurred_at, id`;
+    order by occurred_at, payload ->> 'from' nulls first`;
 }
 
 const RAISE = (fn: string, args: string) => `create or replace function public.${fn}(${args})
