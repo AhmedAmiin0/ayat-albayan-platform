@@ -19,13 +19,17 @@ import type {
 } from '@/modules/sales/pipeline/board';
 import { SalesOwnershipRule } from '@/modules/sales/sales';
 
-const user = (id: string, role: AuthUser['role']): AuthUser => ({ id, email: null, role });
+const person = (n: number, role: AuthUser['role']): AuthUser => ({
+  id: `b1000000-0000-4000-8000-00000000000${n}`,
+  email: null,
+  role,
+});
 export const USERS = {
-  admin: user('a0000000-0000-4000-8000-000000000001', 'admin'),
-  sales: user('a0000000-0000-4000-8000-000000000002', 'sales'),
-  teacher: user('a0000000-0000-4000-8000-000000000003', 'teacher'),
-  assistant: user('a0000000-0000-4000-8000-000000000004', 'assistant'),
-  sales2: user('a0000000-0000-4000-8000-000000000005', 'sales'),
+  admin: person(1, 'admin'),
+  sales: person(2, 'sales'),
+  teacher: person(3, 'teacher'),
+  assistant: person(4, 'assistant'),
+  sales2: person(5, 'sales'),
 } as const;
 type Token = keyof typeof USERS;
 
@@ -105,11 +109,12 @@ export async function pipelineApp() {
   const app = mod.createNestApplication<NestFastifyApplication>(new FastifyAdapter());
   await app.init();
   await app.getHttpAdapter().getInstance().ready();
-  const call = ({ token = 'admin', body, ...route }: CallInput) =>
+  const call = (input: CallInput) =>
     app.inject({
-      ...route,
-      headers: { authorization: `Bearer ${token}` },
-      ...(body === undefined ? {} : { payload: body }),
+      method: input.method,
+      url: input.url,
+      payload: input.body,
+      headers: { authorization: `Bearer ${input.token ?? 'admin'}` },
     });
   return { ...m, app, call, keys };
 }
