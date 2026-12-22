@@ -16,25 +16,22 @@ const noop = () => undefined;
  * and LTR, light and dark. Tabs have no motion of their own; each is a 44 px target on a phone.
  */
 export function TabsShowcase() {
+  const frames = SHOWCASE_FRAMES.map((c) => ({ ...c, prefix: `${c.key}-stages` }));
   return (
-    <div className="grid gap-3 p-4">
-      {SHOWCASE_FRAMES.map((c) => (
-        <section
-          key={c.key}
-          aria-label={c.key}
-          dir={c.dir}
-          data-theme={c.theme}
-          className="flex max-w-90 flex-col bg-card p-3"
-        >
-          <Tabs
-            label={t.leads.status}
-            idPrefix={`${c.key}-stages`}
-            tabs={STAGES}
-            value="contacted"
-            onChange={noop}
-          />
-        </section>
+    <ul className="grid list-none gap-3 p-4">
+      {frames.map(({ key, dir, theme, prefix }) => (
+        <li key={key}>
+          <section aria-label={key} dir={dir} data-theme={theme} className="max-w-90 bg-card p-3">
+            <Tabs
+              label={t.leads.status}
+              idPrefix={prefix}
+              tabs={STAGES}
+              value="contacted"
+              onChange={noop}
+            />
+          </section>
+        </li>
       ))}
-    </div>
+    </ul>
   );
 }
