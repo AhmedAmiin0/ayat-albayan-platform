@@ -8,7 +8,7 @@ import { threadKeys } from '@/features/messaging/inbox/api/keys';
 import { leadKeys } from '@/features/sales/keys';
 import { registerDrafts, resumable } from '@/features/messaging/inbox/sales/register-drafts';
 import { draftFromThread } from '@/features/messaging/inbox/sales/sales-register';
-import type { RegisterThread } from '@/features/messaging/inbox/sales/sales-register.types';
+import type { RegisterThread } from '@/features/messaging/inbox/sales/sales-register';
 
 const noop = () => undefined;
 

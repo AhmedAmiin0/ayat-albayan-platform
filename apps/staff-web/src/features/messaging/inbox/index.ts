@@ -73,7 +73,7 @@ export { fillComposer } from './saved-replies/lib/filter';
 export { useMaySend } from './shared/may-send';
 export { LinkFamilyDialog } from './lead/LinkFamilyDialog';
 export { SalesRegisterButton, SalesRegisterDialog } from './sales/SalesRegisterAction';
-export type { RegisterThread } from './sales/sales-register.types';
+export type { RegisterThread } from './sales/sales-register';
 export { canRegisterFrom } from './sales/sales-register';
 export { useThreadListsAction } from './lists/lib/use-thread-lists-action';
 export { chatListsQuery } from './lists/lib/api';
