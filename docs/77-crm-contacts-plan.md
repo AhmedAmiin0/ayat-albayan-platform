@@ -178,9 +178,17 @@ Fixed by the review of the first build; they hold for any later change.
   family's by nobody (`contact.merged` takes `by_id` null); a failure only warns.
 - **Live tables are never held.** The backfill runs in its own migration (`…135`), at most 2,000
   numbers a run, and warns how many lead and family numbers still have no identity; the record
-  triggers live in `…130`, `guardian_phones` first. A chat row is never locked when nothing
-  changes. A merge takes the per-phone advisory lock of every WhatsApp number of both contacts,
-  in order, before the row locks.
+  triggers live in `…130`, `guardian_phones` first (and the name triggers of `…162` in the same
+  booking order: guardians, leads, teachers). A chat row is never locked when nothing changes.
+- **One lock order for a chat.** The per-phone advisory lock `(850, hashtext(phone))` first,
+  then the `conversations` row. A message that can move its chat (inbound, sent by a person, or
+  the first one on a chat nobody closed) takes the phone's lock in `crm_inbox_status_follow`
+  before its first update; an automated message on any other chat takes none there. A merge
+  takes the lock of every WhatsApp number of both contacts in the order `hashtext(external_id),
+  external_id` (as `thread_summary_refresh_all`), before the row locks. A claim locks the
+  contacts' chats in id order in a statement of its own before its «no other owner» test, so of
+  two people claiming at once the second sees the first owner. Warnings print the error and
+  its code only, never a number (deploy logs are public).
 - **The record leads.** A family number that changes guardian or student moves with it. A renamed
   lead, guardian or teacher renames its contacts at once (`…162`). Parity counts every lead or
   family number with no WhatsApp identity as an identity gap.
@@ -193,7 +201,11 @@ Fixed by the review of the first build; they hold for any later change.
   owner (reason `owned`); the claim rule applies only when the target is me and I lack
   `inbox.assign`, and «إليّ» shows with `inbox.claim` or `inbox.assign`. Create refuses a
   teacher's phone (409 `phone_taken`) and checks `contacts.read` and `inbox.read` before it
-  writes; handles are written in the same transaction. The academy's own numbers are no contacts.
+  writes; handles are written in the same transaction. The academy's own numbers
+  (`wa_numbers.display_phone_e164`) are no contacts: create answers 409 `phone_taken`, and the
+  import refuses such a row for every importer, in the preview and the run (skip reason
+  `academy_number`, listed with its words in the invalid-rows file). An admin-based role needs
+  `contacts.read` before a write too.
   Stage ranks all eight student statuses: active, pending_renewal, trial, pending_subscription,
   new, paused, expired, churned.
 - **People.** `GET /crm/contacts/people` (contacts switch, `contacts.read`) is the one source of
@@ -207,7 +219,13 @@ Fixed by the review of the first build; they hold for any later change.
   event per attempt. The invalid-rows file exists after the preview and after the run; one
   leading apostrophe before `= + - @` is dropped on reading. The wizard's typed tag travels as
   `tag_name` and the job finds, creates or brings back the tag. A non-admin's row that matches a
-  teacher-only person is skipped. Turns go only to rows that can take an owner.
+  teacher-only person is skipped. A row's own number decides even when no contact holds it yet:
+  a teacher's number is never matched by its handle. A handle-only contact that an earlier row
+  gave its number counts as having one for later rows (not under «skip»). Turns go only to rows
+  that can take an owner; under «fill» a row whose contact already has an owner takes no turn
+  (`crm_contacts_import_match` says whether it has one), under «replace» it still takes one.
+  The tags of a file go to SQL in batches of 1,000, one after another. Two columns mapped to
+  the phone keep only the first filled number of a row, and the mapping step says so.
 - **Screens.** One error map per app; every action shows its error (web in the kit alert, phone in
   the open sheet). List state and the import id live in the web route search. Picks survive
   search, filter and page, up to `CRM_BULK_MAX`. Contacts keys refresh at most once per
