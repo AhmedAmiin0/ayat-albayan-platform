@@ -1,6 +1,7 @@
 import { Fragment, useSyncExternalStore, type KeyboardEvent } from 'react';
 import { cn } from '@ab/web-kit/lib/utils';
-import { keepInStrip, TabBadge, TabMark } from '@ab/web-kit/components/ui/layout/tab-parts/TabParts';
+import { keepInStrip, TabBadge } from '@ab/web-kit/components/ui/layout/tab-parts/TabParts';
+import { TabMark } from '@ab/web-kit/components/ui/layout/tab-parts/TabMark';
 import type { TabsProps } from './Tabs.types';
 
 /** The ids of one tab and its panel under an `idPrefix` (the panel: `id={panel} aria-labelledby={tab}`). */

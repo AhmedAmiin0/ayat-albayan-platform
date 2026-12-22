@@ -1,1 +1,1 @@
-export { keepInStrip, TabBadge, TabMark } from './TabParts';
+export { keepInStrip, TabBadge } from './TabParts';
