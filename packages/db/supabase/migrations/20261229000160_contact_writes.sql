@@ -9,7 +9,9 @@
 --   * crm_contacts_set_value(contact, field, value, by): null clears it; contact.updated.
 --   * crm_contacts_assign(contacts, assignee, by): every chat of each contact gets the assignee
 --     (conversations.assignee_id; never leads.assigned_to), each move emits
---     conversation.assigned as the inbox does. claim = only the chats with no assignee.
+--     conversation.assigned as the inbox does. p_only_unassigned (a claim) takes the chats with
+--     no assignee, and skips the whole contact when any of its chats has another owner, so
+--     taking a contact never splits it between two people (bulk and the import).
 --   * crm_contacts_create(name, phone, by, assignee): with a phone, the phone's contact and a
 --     closed chat row (crm_contact_chat_ensure); without, a bare contact. The typed name is kept
 --     only while no official record names the person.
@@ -112,7 +114,9 @@ begin
         assigned_at = case when p_assignee is null then null else now() end
       where c.contact_id = any (coalesce(p_contacts, '{}'))
         and c.assignee_id is distinct from p_assignee
-        and (not p_only_unassigned or c.assignee_id is null)
+        and (not p_only_unassigned or not exists (select 1 from public.conversations o
+          where o.contact_id = c.contact_id and o.assignee_id is not null
+            and o.assignee_id is distinct from p_assignee))
       returning c.id, c.contact_id
   loop
     perform public.crm_inbox_tell('conversation.assigned', jsonb_build_object(
