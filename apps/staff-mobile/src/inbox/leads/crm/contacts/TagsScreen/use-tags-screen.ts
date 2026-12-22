@@ -1,98 +1,71 @@
 import { crmTagsQuery } from '@ab/client-core';
-import { counted } from '@ab/core';
 import type { CrmTag } from '@ab/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { t, type FilterPill } from '@ab/mobile-kit';
+import { t } from '@ab/mobile-kit';
 import { catalogCalls, catalogWrites } from '@/inbox/leads/crm/contacts/contacts-api';
-import { contactErrorText } from '@/inbox/leads/crm/contacts/contact-errors';
+import { catalogList } from '@/inbox/leads/crm/contacts/parts/CatalogList';
 import { useCatalogScreen } from '@/inbox/leads/crm/contacts/use-catalog-screen';
 import { useContactsWrite } from '@/inbox/leads/crm/contacts/use-contacts-write';
-import type { TagFormProps } from './TagForm/TagForm.types';
-import { manageActions } from '@/inbox/leads/crm/contacts/parts/ActionRows';
-import type { ActionRow } from '@/inbox/leads/crm/contacts/parts/ActionRows/ActionRows.types';
+import { formOf } from './tag-form';
+import { tagRow } from './tag-rows';
+import { useTagDraft } from './use-tag-draft';
 
-// A colour is never told by colour alone: each tone has its name.
-const TONE_NAMES = ['green', 'gold', 'blue', 'pink', 'purple', 'teal'] as const;
+const WORDS = {
+  empty: t.crm.contacts.phone.tags.none,
+  failed: t.crm.contacts.phone.tagsScreen.loadFailed,
+};
 
-/** The six avatar tones by name, in catalog avatarTones order. */
-const TONES: FilterPill<string>[] = TONE_NAMES.map((name, i) => ({
-  value: String(i),
-  label: t.crm.contacts.phone.tagsScreen.tones[name],
-}));
-
-const G = t.crm.contacts.phone.tagsScreen;
-
-/** The tone's name, the count and, when so, archived. */
-const lineOf = (tag: CrmTag): string =>
-  [
-    TONES[tag.color]?.label ?? '',
-    counted(G.count, tag.contacts),
-    ...(tag.archived ? [G.archived] : []),
-  ].join(' · ');
-
-interface TagActs {
-  edit: (tag: CrmTag) => void;
-  archive: (tag: CrmTag) => void;
-}
-
-const tagRow = (tag: CrmTag, act: TagActs): ActionRow => ({
-  key: tag.id,
-  title: tag.name,
-  subtitle: lineOf(tag),
-  chip: { label: tag.name, tone: tag.color },
-  actions: manageActions({
-    name: tag.name,
-    archived: tag.archived,
-    words: G,
-    onEdit: () => act.edit(tag),
-    onArchive: () => act.archive(tag),
-  }),
-});
-
-/** Create, rename, recolour and archive tags (tags.manage); archiving keeps every contact's tag. */
+/**
+ * Create, rename, recolour and archive tags (tags.manage). A rename opens in a sheet; archiving
+ * is its own write, so it never wipes a form being typed. Archived tags stay on their contacts.
+ */
 export function useTagsScreen() {
   const { access, back } = useCatalogScreen();
   const allowed = access.can('tags.manage');
   const tags = useQuery({ ...crmTagsQuery(catalogCalls), enabled: allowed });
+  const fresh = useTagDraft();
+  const change = useTagDraft();
   const [editing, setEditing] = useState<CrmTag | null>(null);
-  const [name, setName] = useState('');
-  const [tone, setTone] = useState(0);
-  const reset = () => {
-    setEditing(null);
-    setName('');
-    setTone(0);
-  };
-  const add = useContactsWrite(catalogWrites.addTag, reset);
-  const edit = useContactsWrite(catalogWrites.editTag, reset);
-  const failed = [add, edit].find((m) => m.isError);
-  const startEdit = (tag: CrmTag) => {
+  const add = useContactsWrite(catalogWrites.addTag, fresh.reset);
+  const edit = useContactsWrite(catalogWrites.editTag, () => setEditing(null));
+  const archive = useContactsWrite(catalogWrites.editTag);
+  const open = (tag: CrmTag) => {
+    edit.reset();
+    change.load(tag);
     setEditing(tag);
-    setName(tag.name);
-    setTone(tag.color);
   };
-  const archive = (tag: CrmTag) => edit.mutate({ id: tag.id, patch: { archived: !tag.archived } });
-  const save = () => {
-    const text = name.trim();
-    if (text === '') return;
-    if (editing) edit.mutate({ id: editing.id, patch: { name: text, color: tone } });
-    else add.mutate({ name: text, color: tone });
+  const flip = (tag: CrmTag) => archive.mutate({ id: tag.id, patch: { archived: !tag.archived } });
+  const saveNew = () => {
+    const name = fresh.name.trim();
+    if (name !== '') add.mutate({ name, color: fresh.tone });
   };
+  const saveEdit = () => {
+    const name = change.name.trim();
+    if (editing !== null && name !== '')
+      edit.mutate({ id: editing.id, patch: { name, color: change.tone } });
+  };
+  const close = () => setEditing(null);
   return {
     allowed,
     back,
-    rows: (tags.data?.items ?? []).map((tag) => tagRow(tag, { edit: startEdit, archive })),
-    form: {
-      name,
-      onName: setName,
-      tones: TONES,
-      tone: String(tone),
-      onTone: (v: string) => setTone(Number(v)),
-      editing: editing !== null,
-      onSave: save,
-      onCancel: reset,
-      busy: add.isPending || edit.isPending,
-      error: failed ? contactErrorText(failed.error) : null,
-    } satisfies TagFormProps,
+    list: catalogList({
+      read: tags,
+      rows: (tags.data?.items ?? []).map((tag) => tagRow(tag, { edit: open, archive: flip })),
+      words: WORDS,
+      archive,
+    }),
+    create: formOf({ draft: fresh, write: add, editing: false, onSave: saveNew, onCancel: close }),
+    sheet: {
+      open: editing !== null,
+      onClose: close,
+      form: formOf({
+        draft: change,
+        write: edit,
+        editing: true,
+        onSave: saveEdit,
+        onCancel: close,
+      }),
+    },
   };
 }
