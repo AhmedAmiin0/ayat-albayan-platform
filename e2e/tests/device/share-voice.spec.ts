@@ -1,8 +1,8 @@
 import { expect, test } from '../../support/core/fixtures';
 import { setSetting } from '../../support/core/messages';
 import { USERS } from '../../support/core/users';
-import { flows, saveLogs, seedMeeting } from '../../support/device';
-import { shareVoice, type ShareVoice } from '../../support/device/share-voice';
+import { flows, PACKAGE, saveLogs, seedMeeting } from '../../support/device';
+import { grantRoom, shareVoice, type ShareVoice } from '../../support/device/share-voice';
 
 // fix/store-native: while the staff app shares the phone's screen and the person is in another
 // app, the share service also carries the microphone type and no recording is silenced.
@@ -24,6 +24,7 @@ test.describe('voice while sharing the screen', () => {
         'staff/sign-in',
         { WHO: 'teacher', EMAIL: USERS.teacher.email, PASSWORD: USERS.teacher.password },
       ],
+      () => grantRoom(PACKAGE.staff),
       ['teacher/meeting', { MEETING: meeting }],
       ['staff/screen-share', {}],
       () => {
