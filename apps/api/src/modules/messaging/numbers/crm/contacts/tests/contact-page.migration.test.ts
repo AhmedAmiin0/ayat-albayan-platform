@@ -46,6 +46,19 @@ describe('migration 20261229000150: one visibility rule for the inbox and contac
     expect(body).toContain('(v_claim and cv.assignee_id is null)');
   });
 
+  it("never lists a contact on one of the academy's own numbers", () => {
+    expect(functionBody(page.sql, 'crm_contacts_visible')).toContain(
+      'join public.wa_numbers w on w.display_phone_e164 = i.external_id',
+    );
+  });
+
+  it("ranks all eight student statuses for a family's stage", () => {
+    expect(page.flat).toContain(
+      "array['active', 'pending_renewal', 'trial', 'pending_subscription', 'new', 'paused', " +
+        "'expired', 'churned']",
+    );
+  });
+
   it('pages by keyset and filters in SQL', () => {
     const body = functionBody(page.sql, 'crm_contacts_page');
     expect(body).toContain("order by coalesce(v.last_contact_at, '-infinity'::timestamptz) desc");

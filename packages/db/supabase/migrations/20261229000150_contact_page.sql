@@ -13,6 +13,8 @@
 --      assigned to the viewer, or unassigned with inbox.claim), or when it has no chat row and the
 --      viewer sees every chat; never a teacher-only contact (a teacher link, no guardian, no lead).
 --      ids null = all; else only those (the API checks each id of a bulk, merge or view request).
+--      A contact whose WhatsApp number is one of the academy's own (wa_numbers.display_phone_e164,
+--      matched exactly, as every inbox read hides them) is never a contact.
 --   4. crm_contacts_page(…): one keyset page (limit + 1 rows) over that set, filtered by search
 --      (search_fold name, handle, digits of a number), tag, channel, stage, owner, a field value
 --      and a built-in view, newest contact first.
@@ -153,6 +155,9 @@ begin
   ) lc on true
   where k.emptied_at is null
     and (p_ids is null or k.id = any (p_ids))
+    and not exists (select 1 from public.contact_identities i
+      join public.wa_numbers w on w.display_phone_e164 = i.external_id
+      where i.contact_id = k.id and i.channel = 'whatsapp')
     and (v_admin or (
       not (k.teacher_id is not null and k.guardian_id is null and k.lead_id is null)
       and ((lc.id is null and v_everyone)
@@ -161,7 +166,8 @@ begin
             or (v_claim and cv.assignee_id is null))))));
 end $$;
 
--- A family's stage is its best student's status (active, trial, paused, churned); a lead's its
+-- A family's stage is its best student's status (active, pending_renewal, trial,
+-- pending_subscription, new, paused, expired, churned, in that order); a lead's its
 -- lead status. «stage» reads 'student:<status>' or 'lead:<status>', null for neither.
 create or replace function public.crm_contacts_page(
   p_viewer uuid, p_view text, p_search text, p_tag uuid, p_channel public.conversation_channel,
@@ -197,7 +203,8 @@ begin
   left join lateral (
     select coalesce(
       (select 'student:' || s.status from public.students s where s.guardian_id = k.guardian_id
-        order by array_position(array['active', 'trial', 'paused', 'churned'], s.status::text),
+        order by array_position(array['active', 'pending_renewal', 'trial',
+          'pending_subscription', 'new', 'paused', 'expired', 'churned'], s.status::text),
           s.created_at limit 1),
       (select 'lead:' || l.status from public.leads l where l.id = k.lead_id)) as stage,
       (select s.code from public.students s where s.guardian_id = k.guardian_id

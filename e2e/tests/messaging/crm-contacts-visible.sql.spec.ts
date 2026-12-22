@@ -1,13 +1,16 @@
 import { expect, test } from '@playwright/test';
 import { rolledBack } from '../../support/core/rls';
 import { contactsSeen } from '../../support/messaging/crm-contacts/page';
-import { countsOf, visibleOf } from '../../support/messaging/crm-contacts/rows';
+import { contactIdOf, countsOf, lead, visibleOf } from '../../support/messaging/crm-contacts/rows';
+
+const OWN = '+966500007915';
 import { contactsWorld, holdRole } from '../../support/messaging/crm-contacts/world';
 
 // docs/77-crm-contacts-plan «Who sees whom» (migration 20261229000150): contacts.read is needed;
 // the admin sees everyone; others see the contacts whose chats they may see by the inbox rule, a
 // contact with no chat only when they see every chat, never a teacher-only contact; the teacher
-// role sees nothing whatever its keys say; ids slipped in that are not visible are not returned.
+// role sees nothing whatever its keys say; ids slipped in that are not visible are not returned;
+// a contact on one of the academy's own numbers is nobody's, as in the inbox.
 // Rolled back; database only.
 
 /** Postgres orders uuids as their lower-case text: a plain string comparison. */
@@ -118,6 +121,21 @@ test.describe('crm contacts visibility (20261229000150)', () => {
       expect(after.all_count).toBe(before.all_count + 1);
       expect(after.unowned).toBe(before.unowned + 1);
       expect((await countsOf(tx, people.admin)).all_count).toBe(admin.all_count + 2);
+    });
+  });
+
+  test("a contact on one of the academy's own numbers is listed for nobody", async () => {
+    await rolledBack(async (tx) => {
+      const { people } = await contactsWorld(tx);
+      await lead(tx, { phone: OWN, name: 'رقم الأكاديمية' });
+      const own = await contactIdOf(tx, OWN);
+      expect(await visibleOf(tx, { viewer: people.admin, ids: [own] })).toEqual([own]);
+      const before = await countsOf(tx, people.admin);
+      await tx`insert into public.wa_numbers (label, purpose, phone_number_id, display_phone_e164)
+        values ('e2e contacts own', 'chat', 'e2e-contacts-own', ${OWN})`;
+      expect(await visibleOf(tx, { viewer: people.admin, ids: [own] })).toEqual([]);
+      expect(await visibleOf(tx, { viewer: people.sales, ids: [own] })).toEqual([]);
+      expect((await countsOf(tx, people.admin)).all_count).toBe(before.all_count - 1);
     });
   });
 });

@@ -6,11 +6,15 @@ import {
   type ContactsQuery,
 } from '../../support/messaging/crm-contacts/page';
 import { listWorld, type ListWorld } from '../../support/messaging/crm-contacts/list';
+import { contactIdOf, guardian } from '../../support/messaging/crm-contacts/rows';
+
+const RANKED_FAMILY = '+966500007914';
 
 // docs/77-crm-contacts-plan «Read path» (migration 20261229000150): crm_contacts_page filters by
 // tag, channel, stage, owner, a field value, a built-in view and a search (folded name, a handle
 // with or without «@», digits of a number), and pages by keyset, newest contact first, with one
-// row past the limit. Rolled back; database only.
+// row past the limit. A family's stage is its best student's status, all eight ranked. Rolled
+// back; database only.
 
 type Filters = Omit<ContactsQuery, 'viewer' | 'view'> & { view?: ContactsQuery['view'] };
 
@@ -79,6 +83,25 @@ test.describe('crm_contacts_page filters and keyset (20261229000150)', () => {
       const next = await contactsPage(tx, { viewer: w.admin, view: 'all', limit: 2, after });
       expect(next.slice(0, 2).map((r) => r.contact_id)).toEqual(w.ids.slice(2, 4));
       expect(next.map((r) => r.contact_id)).not.toContain(w.ids[1]);
+    });
+  });
+
+  test("a family's stage ranks all eight student statuses", async () => {
+    await rolledBack(async (tx) => {
+      const w = await listWorld(tx);
+      const g = await guardian(tx, { phone: RANKED_FAMILY, name: 'أسرة بثلاثة طلاب' });
+      const contact = await contactIdOf(tx, RANKED_FAMILY);
+      await tx`insert into public.students (guardian_id, name, name_normalized, tz, status)
+        select ${g}::uuid, 'طالب ' || s, 'طالب ' || s, 'Asia/Riyadh', s::public.student_status
+        from unnest(array['expired', 'new', 'pending_renewal']) s`;
+      const stage = async () =>
+        (await contactsPage(tx, { viewer: w.admin, view: 'guardians' })).find(
+          (r) => r.contact_id === contact,
+        )?.stage;
+      expect(await stage()).toBe('student:pending_renewal');
+      await tx`update public.students set status = 'paused'
+        where guardian_id = ${g} and status = 'pending_renewal'`;
+      expect(await stage()).toBe('student:new');
     });
   });
 });

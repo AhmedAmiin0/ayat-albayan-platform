@@ -16,7 +16,16 @@ import type {
 import type { CrmDetailParts } from './contact.types';
 
 /** crm_contacts_page's order for a family's stage: its best student's status. */
-const STAGE_ORDER = ['active', 'trial', 'paused', 'churned'];
+const STAGE_ORDER: readonly string[] = [
+  'active',
+  'pending_renewal',
+  'trial',
+  'pending_subscription',
+  'new',
+  'paused',
+  'expired',
+  'churned',
+];
 const rankOf = (s: CrmStudentRecord): number => {
   const at = STAGE_ORDER.indexOf(s.status);
   return at === -1 ? STAGE_ORDER.length : at;
