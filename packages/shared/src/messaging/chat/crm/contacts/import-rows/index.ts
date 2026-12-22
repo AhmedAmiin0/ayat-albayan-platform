@@ -1,7 +1,6 @@
 export { guessTargets } from './guess-targets';
 export { draftFates, summarizePlan } from './fates';
-export { localPhone } from './local-phone';
-export { normalizeHandle } from './normalize-handle';
+export { localPhone, normalizeHandle } from './row';
 export { manyPhoneColumns } from './phone-columns';
 export * from './import-rows.schemas';
 export type {

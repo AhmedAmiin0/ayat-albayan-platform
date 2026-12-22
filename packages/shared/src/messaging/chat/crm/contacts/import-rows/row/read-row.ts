@@ -1,16 +1,16 @@
-import { CRM_HANDLE_CHANNELS, type CrmHandle, type CrmImportTargetKind } from '../contracts';
-import { parseFieldValue } from '../field-value';
+import { CRM_HANDLE_CHANNELS, type CrmHandle, type CrmImportTargetKind } from '../../contracts';
+import { parseFieldValue } from '../../field-value';
 import type {
   CrmFieldLike,
   CrmImportDraft,
   CrmReadRow,
   CrmRowContext,
   CrmRowReading,
-} from './import-rows.types';
+} from '../import-rows.types';
 import { localPhone } from './local-phone';
 import { normalizeHandle } from './normalize-handle';
 import { refusalOf } from './row-refusals';
-import { uniqueBy } from './unique';
+import { uniqueBy } from '../unique';
 
 const TAG_SEPARATORS = /[,،;]/;
 /**

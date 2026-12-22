@@ -1,8 +1,8 @@
 import { asciiDigits, normalizePhone } from '@ab/core';
 import { z } from 'zod';
-import { crmImportCountrySchema, type CrmImportCountry } from '../contracts';
-import type { CrmImportPhoneFailure } from './import-rows.schemas';
-import type { CrmLocalPhone } from './import-rows.types';
+import { crmImportCountrySchema, type CrmImportCountry } from '../../contracts';
+import type { CrmImportPhoneFailure } from '../import-rows.schemas';
+import type { CrmLocalPhone } from '../import-rows.types';
 
 // docs/77 «Import»: a local number takes the wizard's country; a number that still reads two
 // ways, or that a spreadsheet turned into a float, is held back and never guessed.

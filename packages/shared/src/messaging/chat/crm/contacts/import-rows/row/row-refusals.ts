@@ -1,11 +1,11 @@
 import { z } from 'zod';
-import { CRM_NOTE_MAX } from '../../inbox/contracts';
+import { CRM_NOTE_MAX } from '../../../inbox/contracts';
 import {
   crmImportInvalidReasonSchema,
   crmImportPhoneFailureSchema,
   type CrmImportInvalidReason,
-} from './import-rows.schemas';
-import type { CrmRowReading } from './import-rows.types';
+} from '../import-rows.schemas';
+import type { CrmRowReading } from '../import-rows.types';
 
 const BY_FAILURE = z
   .record(crmImportPhoneFailureSchema, crmImportInvalidReasonSchema)

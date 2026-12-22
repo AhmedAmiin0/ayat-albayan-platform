@@ -1,6 +1,6 @@
 import { foldRepeats } from './fold-repeats';
 import type { CrmImportPlan, CrmPlanImportInput, CrmRowContext } from './import-rows.types';
-import { readRow } from './read-row';
+import { readRow } from './row';
 
 /**
  * What the import would do with each data row; nothing is written. The preview and the run

@@ -1,4 +1,4 @@
-import { crmHandleSchema } from '../contracts';
+import { crmHandleSchema } from '../../contracts';
 
 // docs/77-crm-contacts-plan: spreadsheets fill an empty handle cell with these.
 const PLACEHOLDERS = new Set(['-', '0', 'na', 'n/a', 'no', 'none', 'null', 'لا', 'لا يوجد']);
