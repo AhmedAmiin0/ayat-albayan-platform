@@ -9,9 +9,10 @@ import { CrmImportFilesService } from './crm-import-files.service';
 const isRunning = (status: string): boolean => status === 'running';
 
 /**
- * POST /crm/contact-imports/:id/run: previewed → running once (a conditional update), so a
- * double click or a retry is a no-op that answers the same import; then the background job is
- * kicked. A run still going (a lost kick) is kicked again; rows already done are skipped in SQL.
+ * POST /crm/contact-imports/:id/run: previewed or failed → running once (a conditional update),
+ * so a double click or a retry is a no-op that answers the same import; then the background job
+ * is kicked. A failed run continues with its rows still pending. A run still going (a lost
+ * kick) is kicked again; rows already done are skipped in SQL.
  */
 @Injectable()
 export class CrmImportRunService {

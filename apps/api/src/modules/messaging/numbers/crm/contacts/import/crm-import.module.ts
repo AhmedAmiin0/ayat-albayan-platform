@@ -8,13 +8,14 @@ import { CrmImportApplier } from './crm-import.applier';
 import { CrmImportChoices } from './crm-import.choices';
 import { CrmImportController } from './crm-import.controller';
 import { CrmImportPlanner } from './crm-import.planner';
+import { CrmImportInvalidService } from './invalid';
 
 @Module({
   imports: [CrmContactsAccessModule],
   controllers: [CrmImportController],
   providers: [
     ...[CrmImportFilesService, CrmImportPreviewService, CrmImportRunService, CrmImportChoices],
-    ...[CrmImportPlanner, CrmImportApplier, CrmContactImportJob],
+    ...[CrmImportPlanner, CrmImportApplier, CrmContactImportJob, CrmImportInvalidService],
   ],
 })
 export class CrmImportModule {}

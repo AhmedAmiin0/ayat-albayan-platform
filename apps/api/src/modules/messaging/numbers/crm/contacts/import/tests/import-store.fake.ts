@@ -1,5 +1,7 @@
 // An in-memory contact_imports / contact_import_rows for the import's HTTP tests (test-only). It
-// applies a row as crm_contacts_import_apply does: only while pending, matched by its number.
+// applies a row as crm_contacts_import_apply does: only while pending, matched by its number; a
+// refused number is skipped 'teacher_only' and a row with no number ends with no chat.
+import type { CrmImportMatch } from '@ab/shared';
 import { z } from 'zod';
 import type {
   CrmHeldRow,
@@ -19,10 +21,24 @@ const KNOWN_AS = new Map([
   ['fill', 'completed'],
   ['replace', 'replaced'],
 ]);
-const outcome = (r: { known: boolean; rule: string }): string =>
-  r.known ? (KNOWN_AS.get(r.rule) ?? 'completed') : 'created';
+const outcome = (r: { known: CrmImportMatch | undefined; rule: string }): string =>
+  r.known === undefined ? 'created' : (KNOWN_AS.get(r.rule) ?? 'completed');
+const asMatch = (refused: boolean): CrmImportMatch => ({
+  contact_id: refused ? null : 'c0000000-0000-4000-8000-000000000071',
+  has_phone: true,
+  refused,
+});
 
-export function importStore(m: ContactMocks, known = new Set<string>()) {
+/** `known`: the numbers the platform holds; `refused`: teacher-only numbers. */
+export function importStore(
+  m: ContactMocks,
+  known = new Set<string>(),
+  refused = new Set<string>(),
+) {
+  const matchOf = (phone: string | null) =>
+    phone === null || !(known.has(phone) || refused.has(phone))
+      ? undefined
+      : asMatch(refused.has(phone));
   const state: { record: CrmImportRecord | null; rows: CrmImportRowRecord[] } = {
     record: null,
     rows: [],
@@ -53,19 +69,34 @@ export function importStore(m: ContactMocks, known = new Set<string>()) {
       : null,
   );
   m.imports.start.mockImplementation(async () =>
-    state.record?.status === 'previewed' ? write({ status: 'running' }) : null,
+    ['previewed', 'failed'].includes(state.record?.status ?? '')
+      ? write({ status: 'running', finished_at: null })
+      : null,
   );
   m.imports.running.mockImplementation(async () =>
     state.record?.status === 'running' ? [state.record] : [],
   );
   m.imports.match.mockImplementation(
     async (input: { phones: readonly string[] }) =>
-      new Set(input.phones.filter((p) => known.has(p)).map((p) => `phone:${p}`)),
+      new Map(
+        input.phones.flatMap((p) => {
+          const match = matchOf(p);
+          return match === undefined ? [] : [[`phone:${p}`, match] as const];
+        }),
+      ),
   );
+  const writtenAs = (phone: string | null, rule: string) => ({
+    state: outcome({ known: matchOf(phone), rule }),
+    reason: phone === null ? 'no_chat' : null,
+  });
+  const fateOf = (phone: string | null, rule: string) =>
+    matchOf(phone)?.refused === true
+      ? { state: 'skipped', reason: 'teacher_only' }
+      : writtenAs(phone, rule);
   const applyOne = (r: { row_no: number; phone: string | null }, rule: string) => {
     const row = state.rows.find((x) => x.row_no === r.row_no && x.state === 'pending');
     if (row === undefined) return;
-    row.state = outcome({ known: r.phone !== null && known.has(r.phone), rule });
+    Object.assign(row, fateOf(r.phone, rule));
     if (row.state === 'created') created.push(r.phone ?? `row ${r.row_no}`);
   };
   m.imports.apply.mockImplementation(async (input: { rows: unknown }) => {
@@ -73,13 +104,14 @@ export function importStore(m: ContactMocks, known = new Set<string>()) {
     for (const r of applied.parse(input.rows)) applyOne(r, rule);
     return [];
   });
-  m.imports.finish.mockImplementation(async () => {
+  m.imports.finish.mockImplementation(async (_id: string, status: 'finished' | 'failed') => {
     const count = (s: string) => state.rows.filter((r) => r.state === s).length;
     const totals = {
       ...{ rows: state.rows.length, created: count('created'), completed: count('completed') },
       ...{ replaced: count('replaced'), skipped: count('skipped'), invalid: count('invalid') },
+      no_phone: state.rows.filter((r) => r.reason === 'no_chat').length,
     };
-    if (state.record?.status === 'running') write({ status: 'finished', totals, finished_at: AT });
+    if (state.record?.status === 'running') write({ status, totals, finished_at: AT });
     return totals;
   });
   m.importRows.all.mockImplementation(async (_id: string, only?: string) =>

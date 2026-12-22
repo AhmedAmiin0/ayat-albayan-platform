@@ -8,6 +8,7 @@ import { CrmContactsController } from '@/modules/messaging/numbers/crm/contacts/
 import { CrmImportFilesService } from './crm-import-files.service';
 import { CrmImportPreviewService } from './crm-import-preview.service';
 import { CrmImportRunService } from './crm-import-run.service';
+import { CrmImportInvalidService } from './invalid';
 
 /** The bit of the Fastify reply a download sets (no direct `fastify` dependency). */
 interface HeaderReply {
@@ -21,6 +22,7 @@ export class CrmImportController {
     private readonly files: CrmImportFilesService,
     private readonly previews: CrmImportPreviewService,
     private readonly runs: CrmImportRunService,
+    private readonly invalids: CrmImportInvalidService,
   ) {}
 
   @Route(routes.upload)
@@ -63,7 +65,7 @@ export class CrmImportController {
     @CurrentUser() user: AuthUser,
     @Res({ passthrough: true }) reply: HeaderReply,
   ): Promise<string> {
-    const file = await this.files.invalid(params.id, user);
+    const file = await this.invalids.file(params.id, user);
     reply.header('Content-Type', 'text/csv; charset=utf-8');
     reply.header('Content-Disposition', attachment(file.filename));
     reply.header('Access-Control-Expose-Headers', 'Content-Disposition');

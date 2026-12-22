@@ -17,8 +17,9 @@ const EVERY_MS = 5 * 60_000;
 /**
  * The import's run (docs/77-crm-contacts-plan «Import»), kicked by POST …/run: it plans again
  * with the SAME planner as the preview, then the applier writes it, so a retry or a second
- * click adds nothing twice. Imports go one after another. Nothing is sent; a cell is never
- * logged (a failure logs the import id and the error's name only).
+ * click adds nothing twice. Imports go one after another. A failure stores its totals and
+ * tells contact.import_finished too; POST …/run continues it with the rows still pending.
+ * Nothing is sent; a cell is never logged (a failure logs the import id and the error's name).
  */
 @BackgroundJob({ name: 'contact-import', kick: 'kick' })
 @Injectable()
@@ -60,12 +61,12 @@ export class CrmContactImportJob extends TickerJob {
       const settings = settingsOf(record);
       if (settings === null) throw new Error('contact import: no saved settings');
       await this.applier.apply(await this.planner.plan(record, settings), now);
-      await this.imports.finish(record.id);
+      await this.imports.finish(record.id, 'finished');
     } catch (e) {
       this.log.warn(
         `contact import ${record.id} failed (${e instanceof Error ? e.name : 'error'})`,
       );
-      await this.imports.fail(record.id);
+      await this.imports.finish(record.id, 'failed');
     }
   }
 }

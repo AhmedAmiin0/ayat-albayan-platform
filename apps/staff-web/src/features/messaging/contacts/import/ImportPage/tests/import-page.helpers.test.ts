@@ -31,6 +31,7 @@ describe('import choices', () => {
       rule: 'fill',
       country: 'EG',
       tag_id: null,
+      tag_name: null,
       owner: { kind: 'auto' },
     });
     expect(settingsOf({ ...choices, owner: PERSON }, FIELD).owner).toEqual({

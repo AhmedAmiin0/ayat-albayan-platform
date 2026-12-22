@@ -28,7 +28,7 @@ export class CrmImportPreviewService {
     const record = await this.files.record(input.id, input.user);
     await this.choices.assert(input.settings);
     const planned = await this.planner.plan(record, input.settings);
-    const summary = summarizePlan(planned.plan, planned.known, input.settings.rule);
+    const summary = summarizePlan(planned.plan, planned.matches, input.settings.rule);
     const saved = await this.imports.preview(input.id, { ...input.settings, summary });
     if (saved === null) throw conflict('import_started');
     return this.files.view(saved);

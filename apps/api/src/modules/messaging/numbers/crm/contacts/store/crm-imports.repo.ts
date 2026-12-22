@@ -1,5 +1,5 @@
 import type { Json } from '@ab/db';
-import type { CrmHandle } from '@ab/shared';
+import { crmImportMatchSchema, type CrmHandle, type CrmImportMatch } from '@ab/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { done, maybe, rows } from '@/common/db/errors';
@@ -57,26 +57,16 @@ export class CrmImportsRepo {
     );
   }
 
-  /** previewed → running, once: a second click finds no previewed row and gets null. */
+  /** previewed (or failed, to continue) → running, once: a second click gets null. */
   async start(id: string): Promise<CrmImportRecord | null> {
     return maybe(
       await this.db
         .from('contact_imports')
-        .update({ status: 'running', started_at: new Date().toISOString() })
+        .update({ status: 'running', started_at: new Date().toISOString(), finished_at: null })
         .eq('id', id)
-        .eq('status', 'previewed')
+        .in('status', ['previewed', 'failed'])
         .select(IMPORT)
         .maybeSingle(),
-    );
-  }
-
-  async fail(id: string): Promise<void> {
-    done(
-      await this.db
-        .from('contact_imports')
-        .update({ status: 'failed' })
-        .eq('id', id)
-        .eq('status', 'running'),
     );
   }
 
@@ -103,16 +93,23 @@ export class CrmImportsRepo {
     );
   }
 
-  /** The count report, status finished and contact.import_finished once. */
-  async finish(id: string): Promise<Json> {
-    return maybe(await this.db.rpc('crm_contacts_import_finish', { p_import: id }));
+  /** The count report, the final status and contact.import_finished once per attempt. */
+  async finish(id: string, status: 'finished' | 'failed'): Promise<Json> {
+    return maybe(
+      await this.db.rpc('crm_contacts_import_finish', { p_import: id, p_status: status }),
+    );
   }
 
   /**
-   * Which numbers and handles already belong to a contact ('phone:…', '<channel>:…' keys). The
+   * What the platform holds per key ('phone:…', '<channel>:…'): the contact, its number, and
+   * whether the importer is refused it (crm_contacts_import_match). The
    * keys go in batches: a set-returning RPC is cut at PostgREST's max_rows.
    */
-  async match(input: { phones: readonly string[]; handles: readonly CrmHandle[] }) {
+  async match(input: {
+    phones: readonly string[];
+    handles: readonly CrmHandle[];
+    by: string;
+  }): Promise<Map<string, CrmImportMatch>> {
     const asks = [
       ...chunks(input.phones, MAX_ROWS).map((phones) => ({ phones, handles: [] })),
       ...chunks(input.handles, MAX_ROWS).map((handles) => ({ phones: [], handles })),
@@ -122,10 +119,21 @@ export class CrmImportsRepo {
         this.db.rpc('crm_contacts_import_match', {
           p_phones: ask.phones,
           p_handles: ask.handles,
+          p_by: input.by,
         }),
       ),
     );
-    return new Set(found.flatMap((res) => rows(res).map((r) => r.key)));
+    const matched = found.flatMap((res) => rows(res).map((r) => crmImportMatchSchema.parse(r)));
+    return new Map(matched.map(({ key, ...match }) => [key, match]));
+  }
+
+  /** Each name's tag, found or made (an archived one brought back), by the name as given. */
+  async tags(names: readonly string[], by: string): Promise<Map<string, string>> {
+    if (names.length === 0) return new Map();
+    const found = rows(
+      await this.db.rpc('crm_contacts_import_tags', { p_names: [...names], p_by: by }),
+    );
+    return new Map(found.map((t) => [t.name, t.tag_id]));
   }
 
   /** The salespeople and their last assignment: the inbox's turn order. */

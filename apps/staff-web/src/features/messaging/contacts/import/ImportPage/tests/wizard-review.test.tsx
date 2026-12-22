@@ -21,7 +21,15 @@ vi.mock('@tanstack/react-router', async () => ({
 
 const S = t.crm.contacts.web.import;
 const IMP = anImport();
-const SUMMARY = { rows: 12, created: 8, existing: 2, skipped: 0, invalid: 2, repeated: 0 };
+const SUMMARY = {
+  rows: 12,
+  created: 8,
+  existing: 2,
+  skipped: 0,
+  invalid: 2,
+  repeated: 0,
+  no_phone: 0,
+};
 const one = (patch: Partial<CrmImport>) => ({ ...IMP, ...patch });
 
 beforeEach(() => {
@@ -76,6 +84,7 @@ describe('the CSV import wizard: review and run', () => {
           rule: 'skip',
           country: 'SA',
           tag_id: null,
+          tag_name: null,
           owner: { kind: 'none' },
         },
       }),
