@@ -143,6 +143,9 @@ money, whatever the keys say.
     person.
   - Sales: «محادثاتي», «غير مسندة», «الكل».
   - Teacher: «محادثات طلابي» only.
+- On the phone every tab has the search box under the header, over every chat the viewer may read
+  (names, numbers and message text; a teacher never by number), and admin and sales have the «محادثة
+  جديدة» button. A role preview has neither.
 - Status: open, waiting, snoozed, closed. Assign and reassign. Auto-assign by turns, using the sales
   auto-assign setting; «متاحة لاستلام محادثات جديدة» per person.
 - Internal notes in the chat, in their own colour, with @ mentions. A note is never sent and never

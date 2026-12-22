@@ -44,9 +44,10 @@ describe('LessonAction «ادخل الحلقة»', () => {
     });
   });
 
-  it('our classroom says «تُسجَّل هذه الجلسة» before the join, as every other door into the room', () => {
+  it('our classroom claims no recording before the join: the room says so only while one runs', () => {
     show({});
-    expect(screen.getByText(t.classroom.recordedNotice)).toBeTruthy();
+    expect(screen.getByRole('button', { name: t.portal.join })).toBeTruthy();
+    expect(screen.queryByText(t.classroom.recordedNotice)).toBeNull();
   });
 
   it('an external lesson (not our recorder) has no recording notice', () => {

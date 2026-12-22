@@ -16,11 +16,9 @@ import {
 import { setMessaging, stubReset } from '../../support/core/wa-stub';
 
 // Two WhatsApp lines, outbound side (docs/12 §13.3, R-MSG-01, R-MSG-02, R-LEAD-02): a session reply
-// leaves from the chat line while its 24 h window is open, never from notifications because of a
-// notifications inbound (chat first, docs/23c decision 6), and its row is stamped with it; a
-// producer template leaves from the notifications number (a chat starter from the chat number:
-// sales-starter.spec); opening a thread
-// marks it read on its own line.
+// leaves from the number the family last wrote to (docs/23c decision 6), and its row is stamped
+// with it; a producer template leaves from the notifications number (a chat starter from the chat
+// number: sales-starter.spec); opening a thread marks it read on its own line.
 
 const WAIT = { timeout: 75_000, intervals: [1_000, 2_000, 5_000] };
 const KEY = 'booking_confirmation_plain';
@@ -73,28 +71,28 @@ test.describe('two WhatsApp lines — replies and reads (R-MSG-01, R-MSG-02)', (
     ]);
   });
 
-  test('chat first: a reply after a notifications inbound never leaves via it', async ({ asRole }) => {
+  test('a reply after a notifications inbound leaves via that number, and says so', async ({ asRole }) => {
     test.setTimeout(120_000);
-    const r = await replyAfter({ page: await asRole('admin'), line: 'notifications' });
-    const outbound = async () =>
-      (await messagesWithLine(r.phone)).filter((m) => m.direction === 'outbound' && m.body === r.reply);
-    // Held on the chat line until the family answers there (the reopen template asks them to).
-    await expect.poll(outbound, WAIT).toEqual([
-      expect.objectContaining({ line: 'chat', status: 'queued' }),
-    ]);
-    expect(await textsTo(NOTIF_PN, r.digits)).toHaveLength(0);
+    const page = await asRole('admin');
+    const r = await replyAfter({ page, line: 'notifications' });
+    await expect.poll(async () => (await textsTo(NOTIF_PN, r.digits)).length, WAIT).toBe(1);
     expect(await textsTo(CHAT_PN, r.digits)).toHaveLength(0);
+    const note = ar.inbox.line.replyFrom.replace('{line}', ar.enums.waLine.notifications);
+    await expect(page.getByText(note)).toBeVisible();
+    await expect.poll(async () => (await messagesWithLine(r.phone)).filter((m) => m.direction === 'outbound'), WAIT).toEqual([
+      expect.objectContaining({ body: r.reply, line: 'notifications', status: 'sent' }),
+    ]);
   });
 
-  test('chat, then a reminder tap on notifications a minute later: the reply still leaves via chat', async ({ asRole }) => {
+  test('chat, then notifications a minute later: the reply moves to notifications', async ({ asRole }) => {
     test.setTimeout(120_000);
     const r = await replyAfter({ page: await asRole('admin'), line: 'chat', thenTap: true });
-    await expect.poll(async () => (await textsTo(CHAT_PN, r.digits)).length, WAIT).toBe(1);
-    expect(await textsTo(NOTIF_PN, r.digits)).toHaveLength(0);
+    await expect.poll(async () => (await textsTo(NOTIF_PN, r.digits)).length, WAIT).toBe(1);
+    expect(await textsTo(CHAT_PN, r.digits)).toHaveLength(0);
     const rows = await messagesWithLine(r.phone);
     expect(rows.filter((m) => m.direction === 'inbound').map((m) => m.line)).toEqual(['chat', 'notifications']);
     await expect.poll(async () => (await messagesWithLine(r.phone)).filter((m) => m.direction === 'outbound'), WAIT).toEqual([
-      expect.objectContaining({ body: r.reply, line: 'chat', status: 'sent' }),
+      expect.objectContaining({ body: r.reply, line: 'notifications', status: 'sent' }),
     ]);
   });
 

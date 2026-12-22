@@ -1,4 +1,4 @@
-import type { MuteSource } from '@ab/schedule';
+import type { LessonEndResult, MuteSource } from '@ab/schedule';
 
 /**
  * The host's writes for one lesson room, injected by the app that may use them (the staff app:
@@ -9,8 +9,10 @@ export interface RoomHost {
   /** Rejects with the first refusal. */
   muteAll: (identities: readonly string[]) => Promise<void>;
   remove: (identity: string) => Promise<void>;
-  /** DeleteRoom: every later join answers 410 lesson_ended. */
-  end: () => Promise<unknown>;
+  /** DeleteRoom: every later join answers 410 lesson_ended until a reopen. */
+  end: () => Promise<LessonEndResult>;
+  /** Undo the end while the lesson time runs (the lesson's teacher or an admin). */
+  reopen?: (() => Promise<unknown>) | undefined;
   /** Allow or stop a family member's screen share (the LiveKit grant, nothing stored). */
   share?: ((input: { identity: string; allow: boolean }) => Promise<void>) | undefined;
 }

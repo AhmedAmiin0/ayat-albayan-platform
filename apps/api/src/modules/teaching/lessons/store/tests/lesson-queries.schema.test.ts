@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { parseDay, parseWindow } from '@/modules/teaching/lessons/store/lesson-queries.schema';
+import {
+  parseDay,
+  parseWindow,
+  toWindow,
+} from '@/modules/teaching/lessons/store/lesson-queries.schema';
 
 const caught = (fn: () => unknown) => {
   try {
@@ -28,6 +32,13 @@ describe('parseWindow — time-window lists (docs/10 §3 Lists, R-NFR-08)', () =
       code: 'range_too_large',
       message: 'range_too_large',
     });
+  });
+
+  it('a wider cap lets a longer window through and still stops past it', () => {
+    const q = { from: new Date('2026-11-22T00:00:00Z'), to: new Date('2027-01-23T00:00:00Z') };
+    expect(toWindow({ from: q.from.toISOString(), to: q.to.toISOString() }, 62)).toMatchObject(q);
+    const past = { from: q.from.toISOString(), to: '2027-01-23T00:00:01Z' };
+    expect(caught(() => toWindow(past, 62))).toMatchObject({ code: 'range_too_large' });
   });
 
   it('missing / non-instant / reversed bounds → validation_failed', () => {

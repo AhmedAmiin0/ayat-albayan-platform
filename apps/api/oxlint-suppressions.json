@@ -2511,11 +2511,6 @@
       "count": 1
     }
   },
-  "src/modules/messaging/inbox/reactions/tests/thread-reaction.service.test.ts": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
   "src/modules/messaging/inbox/reactions/thread-reaction.service.ts": {
     "complexity": {
       "count": 1

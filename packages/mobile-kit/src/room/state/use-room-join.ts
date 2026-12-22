@@ -1,4 +1,4 @@
-import { apiErrorCode, deviceNowMs } from '@ab/client-core';
+import { apiErrorCode, deviceNowMs, endedInfoOf } from '@ab/client-core';
 import { useState, type ActionDispatch } from 'react';
 import { mediaWish } from '../model/cam-mic';
 import { takeHandoff } from '../model/join-handoff';
@@ -28,10 +28,16 @@ interface JoinInput {
 
 /** One's role, the chat flag and the Meet flag of the current join (null before the first one). */
 /** The token reads the room's book pages (docs/74), so it is kept with the join answer. */
-type JoinedAs = Pick<RoomCredentials, 'role' | 'chat' | 'meet' | 'token'>;
+type JoinedAs = Pick<RoomCredentials, 'role' | 'chat' | 'meet' | 'token' | 'endOpensAt'>;
 
-/** A refusal that means the lesson was ended for everyone (410 lesson_ended): no way back. */
+/** A refusal that means the lesson was ended for everyone (410 lesson_ended). */
 const endedForAll = (e: unknown): boolean => apiErrorCode(e) === 'lesson_ended';
+
+/** The ended screen learns from the refusal until when, and whether this joiner, may reopen. */
+const refusalEvent = (e: unknown): PhaseEvent =>
+  endedForAll(e)
+    ? { type: 'ended', ...endedInfoOf(e) }
+    : { type: 'failed', message: roomFailure(e) };
 
 /**
  * Joining and leaving: the handed-over token (else the join endpoint), the audio session, the
@@ -46,7 +52,8 @@ export function useRoomJoin(input: JoinInput) {
     input.onJoining();
     try {
       const creds = takeHandoff(target) ?? (await fetchJoin(target));
-      setJoined({ role: creds.role, chat: creds.chat, meet: creds.meet, token: creds.token });
+      const { role, chat, meet, token, endOpensAt } = creds;
+      setJoined({ role, chat, meet, token, endOpensAt });
       input.onJoinedAs?.(creds.role);
       await platform.audio.start();
       await client.connect(creds, mediaWish(answer, wanted));
@@ -56,7 +63,7 @@ export function useRoomJoin(input: JoinInput) {
     } catch (e) {
       client.disconnect();
       void platform.audio.stop();
-      dispatch(endedForAll(e) ? { type: 'ended' } : { type: 'failed', message: roomFailure(e) });
+      dispatch(refusalEvent(e));
     }
   };
   const leave = () => {

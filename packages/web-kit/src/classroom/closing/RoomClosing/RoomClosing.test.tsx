@@ -43,6 +43,16 @@ describe('RoomClosing', () => {
     expect(screen.getByText(t.roomFlow.ended.body)).toBeTruthy();
   });
 
+  it('a final end with its reopen window offers the family a retry, under the same title', () => {
+    const onRejoin = vi.fn();
+    const ended = { reopenUntil: '2999-01-01T00:00:00.000Z', lessonId: null, reopen: null };
+    show({ kind: 'final', onRejoin, onBack: vi.fn(), ended });
+    expect(screen.getByRole('heading', { name: t.classroom.closedHint })).toBeTruthy();
+    expect(screen.getByText(t.roomReopen.familyBody)).toBeTruthy();
+    fireEvent.click(button(t.roomReopen.retry) ?? document.body);
+    expect(onRejoin).toHaveBeenCalledOnce();
+  });
+
   it('shows no buttons when the page passed neither', () => {
     show({ kind: 'removed' });
     expect(screen.queryAllByRole('button')).toHaveLength(0);

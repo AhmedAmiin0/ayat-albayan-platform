@@ -4,13 +4,14 @@ import { describe, expect, it } from 'vitest';
 import { readerOf } from '@/common/settings/settings.fakes';
 import { ClassroomSettings } from '@/modules/teaching/classroom/classroom.settings';
 
-/** The classroom keys: the join window, the default meeting title and the academy meeting modes. */
+/** The join window, the default meeting title, the meeting modes and when the end opens. */
 const BEFORE = [
   'join_opens_before_min',
   'join_closes_after_min',
   'default_meeting_title',
   'meeting_link_auto',
   'trial_lessons_platform',
+  'end_for_all_before_min',
 ] as const;
 
 describe('ClassroomSettings', () => {

@@ -5,12 +5,12 @@ import { TEACHER_CHAT_SWITCH_KEYS, TEACHER_VALUE_KEYS } from '../domains/teachin
 
 // Values page (docs/26b §2): small groups, one per view; kept apart from layout.ts.
 
-/** The editable values-page groups, in list order (74 keys). */
+/** The editable values-page groups, in list order (75 keys). */
 export const VALUE_GROUPS = {
   schedule: SCHEDULE_KEYS,
   attend: ATTEND_KEYS,
   classroom: ['join_opens_before_min', 'join_closes_after_min', 'default_meeting_title', 'meeting_max_minutes',
-    'meeting_link_auto', 'trial_lessons_platform', 'meetings_in_app'],
+    'end_for_all_before_min', 'meeting_link_auto', 'trial_lessons_platform', 'meetings_in_app'],
   // The room's sharing switches: a view of their own keeps each group to eight rows.
   room_tools: ['classroom_mushaf_enabled', 'classroom_books_enabled', 'classroom_video_enabled',
     'classroom_phone_board_enabled'],

@@ -96,3 +96,23 @@ test('a refusal throws before anything opens', async () => {
   expect(mockReplace).not.toHaveBeenCalled();
   expect(Linking.openURL).not.toHaveBeenCalled();
 });
+
+describe('a lesson ended for everyone', () => {
+  const lesson = { kind: 'lesson', id: ID } as const;
+  const ended = (reopen_until: string | null) => () =>
+    Promise.reject(new ApiError(410, { code: 'lesson_ended', reopen_until, may_reopen: true }));
+
+  test('while it may still reopen: its room opens, whose ended screen offers the reopen', async () => {
+    takeHandoff(lesson);
+    mockApi.onWrite(ended('2999-01-01T00:00:00.000Z'));
+    await openRoom(lesson, true);
+    expect(mockPush).toHaveBeenCalledWith(`/room/lesson/${ID}`);
+    expect(takeHandoff(lesson)).toBeNull();
+  });
+
+  test('after the lesson time: the refusal under the button, as before', async () => {
+    mockApi.onWrite(ended(null));
+    await expect(openRoom(lesson, true)).rejects.toBeInstanceOf(ApiError);
+    expect(mockPush).not.toHaveBeenCalled();
+  });
+});

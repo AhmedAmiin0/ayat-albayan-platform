@@ -32,8 +32,8 @@ export const stubInboundOn = (line: WaLine, spec: LineInbound) =>
   stub<{ id: string; status: number }>('/__stub/inbound', { phoneNumberId: LINE_PN[line], ...spec });
 
 /**
- * A family's message staff can answer (chat first, docs/23c decision 6): on the chat line when two
- * lines run, on the only line otherwise (E2E_LINES=single).
+ * A family's message on the number normal chats use: the chat line when two lines run, the only
+ * line otherwise (E2E_LINES=single). The reply leaves from it (docs/23c decision 6).
  */
 export const stubInboundAnswerable = (spec: LineInbound) =>
   stubInboundOn(SINGLE_LINE ? 'notifications' : 'chat', spec);

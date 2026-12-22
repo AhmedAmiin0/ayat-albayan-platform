@@ -2,10 +2,10 @@ import { AWAITING_REPLY } from '@ab/shared';
 import { activeNumberId } from '@/common/configuration/integrations/numbers-overlay';
 import { lineEnvs, loadEnv } from '@/config/env/env';
 import { onGraph, windowless } from '@/modules/messaging/whatsapp';
-import { pickStaffSend } from './chat-first';
 import type { LineAt, SendFromLine } from './send-line.types';
 import { pinnedLine } from './teacher-line';
 import type { SendLineCode } from './send-line';
+import { pickOwnNumber, pickStaffSend, type SendPick } from './send-number';
 import type { ThreadRow } from '@/modules/messaging/inbox/threads/threads.mapper';
 import type { TeacherScope } from '@/modules/messaging/inbox/teacher-threads/teacher-scope';
 import { httpError } from '@/common/http/errors';
@@ -32,17 +32,20 @@ function freeChat(): SendFromLine {
 const goesFree = (thread: ThreadRow | null, code: SendLineCode): boolean =>
   thread !== null && code === 'session_closed' && chatWindowless();
 
+/** The number last written to, or the message's own when the send is about one. */
+const pickLine = (thread: ThreadRow | null, { about, ...at }: LineAt): Promise<SendPick> =>
+  about ? pickOwnNumber({ thread, ...at }, about) : pickStaffSend({ thread, ...at });
+
 const lineError = (code: SendLineCode) =>
   code === 'line_not_configured' ? httpError(503, 'line_not_configured') : httpError(409, 'session_closed');
 
 /**
  * pickSend as the inbox answers it: 409 session_closed (no thread too), 503 line_not_configured.
  * Legacy: pickSendLine's { line? }; module mode (docs/23c decision 6): { number_id, line } from
- * the reply windows, which `windows` reads (module mode only). Chat first (pickStaffSend): a
- * notifications-line window never sends a staff message while a chat line exists (2026-11-21).
+ * the reply windows, which `windows` reads (module mode only).
  */
 export async function sendLine(thread: ThreadRow | null, at: LineAt): Promise<SendFromLine> {
-  const picked = await pickStaffSend({ thread, now: at.now, windows: at.windows });
+  const picked = await pickLine(thread, at);
   if (!('code' in picked)) return picked;
   if (goesFree(thread, picked.code)) return freeChat();
   throw lineError(picked.code);
@@ -57,7 +60,7 @@ export async function sendLine(thread: ThreadRow | null, at: LineAt): Promise<Se
  * it never reopened WhatsApp's window. No thread (a number that never wrote) or crm: 409.
  */
 export async function textLine(thread: ThreadRow | null, at: LineAt): Promise<SendFromLine> {
-  const picked = await pickStaffSend({ thread, now: at.now, windows: at.windows });
+  const picked = await pickLine(thread, at);
   if (!('code' in picked)) return picked;
   if (goesFree(thread, picked.code)) return freeChat();
   if (picked.code !== 'session_closed' || !chatOnGraph()) throw lineError(picked.code);

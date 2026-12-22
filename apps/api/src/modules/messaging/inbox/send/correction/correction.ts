@@ -3,6 +3,7 @@ import { HttpStatus } from '@nestjs/common';
 import { ar } from '@/common/infra/i18n/server-text';
 import { ownText } from './correction-checks';
 import type { CorrectionRepo, CorrectionTarget } from './correction.repo';
+import type { SendFrom } from '@/modules/messaging/inbox/threads/thread-quotes';
 import { httpError } from '@/common/http/errors';
 
 /** The send as the service needs it: its phone, input, author and base role. */
@@ -18,6 +19,8 @@ interface Corrected<S extends CorrectionSend> {
   send: S;
   /** corrects_id and the text without its prefix (an exact retry is recognised, #694 follow-up). */
   row: { corrects_id?: string; correction_text?: string };
+  /** The original's number (absent: not a correction). */
+  about?: SendFrom;
 }
 
 /** The rule reads the row as a view would: a wamid = WhatsApp knows it (a reply can name it). */
@@ -72,5 +75,6 @@ export async function correctionOf<S extends CorrectionSend>(
   const row = checkTarget(await repo.target(id), s);
   const own = ownText(s.input.text);
   const input = { ...s.input, text: bodyOf(own), replyToMessageId: row.id };
-  return { send: { ...s, input }, row: { corrects_id: row.id, correction_text: own } };
+  const about = { line: row.line, number_id: row.number_id };
+  return { send: { ...s, input }, row: { corrects_id: row.id, correction_text: own }, about };
 }

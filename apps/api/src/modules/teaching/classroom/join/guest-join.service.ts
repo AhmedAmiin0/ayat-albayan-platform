@@ -70,7 +70,7 @@ export class GuestJoinService {
     const lesson = await this.queries.lesson(link.lesson_id);
     if (!lesson) throw notFound('link_invalid');
     assertLessonHeld(lesson);
-    assertNotEnded(lesson);
+    assertNotEnded(lesson, now);
     const win = await this.queries.joinWindow();
     const who = personOf(link);
     await lessonCheckOf(link)({ lesson, now, win, rooms: this.admission, who });

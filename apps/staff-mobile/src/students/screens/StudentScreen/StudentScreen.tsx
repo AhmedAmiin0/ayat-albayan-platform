@@ -23,6 +23,7 @@ import { RenewRow } from '@/students/course-card/RenewRow';
 import { PeopleEditSection } from '@/students/people-edit/PeopleEditSection';
 import { BalanceCard } from '@/students/profile/BalanceCard';
 import { PayRow } from '@/students/profile/PayRow';
+import { FamilyChatButton } from '@/students/profile/FamilyChatButton';
 import { GuardianCard } from '@/students/profile/GuardianCard';
 import { SiblingsList } from '@/students/profile/SiblingsList';
 import { StatusChanger } from '@/students/profile/StatusChanger';
@@ -65,6 +66,7 @@ export function StudentScreen() {
       />
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ gap: 20, paddingBottom: 32 }}>
         <MessageSearchRow />
+        <FamilyChatButton phone={student.guardian.phone_e164} />
         <StatusChanger student={student} chatPhone={student.guardian.phone_e164} />
         <CourseCardSection
           studentId={student.id}

@@ -3,7 +3,7 @@ import { screen, waitFor } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
 import { createTestQueryClient, renderWithQuery } from '@/test/query';
 import { meetReminder, PHONE } from '@/inbox/shared/thread-fixtures';
-import { SendRating } from '@/inbox/rating/SendRating';
+import { RatingSheet } from '@/inbox/rating/RatingSheet';
 import { mockCall } from '@ab/testing/mock-call';
 
 const mockApi = mockCall({ strict: true });
@@ -19,9 +19,12 @@ const answering = (templates: unknown) =>
     path.startsWith('/auth/me') ? { permissions: ['feedback.write'] } : templates,
   );
 const sendButton = () => screen.findByRole('button', { name: t.inbox.rating.send });
-type Thread = Parameters<typeof SendRating>[0]['thread'];
+type Thread = NonNullable<Parameters<typeof RatingSheet>[0]['thread']>;
 const render = (thread: Thread = guardian) =>
-  renderWithQuery(<SendRating thread={thread} />, createTestQueryClient({ meFromApi: true }));
+  renderWithQuery(
+    <RatingSheet open thread={thread} onClose={jest.fn()} />,
+    createTestQueryClient({ meFromApi: true }),
+  );
 const noSend = () => expect(screen.queryByRole('button', { name: t.inbox.rating.send })).toBeNull();
 
 test('the templates are read on GET /messaging/templates and an approved rating enables the send', async () => {

@@ -396,6 +396,18 @@
         "other": "{n} days ago"
       }
     },
+    "filters": {
+      "button": "Filters",
+      "active": {
+        "one": "1 active",
+        "two": "2 active",
+        "few": "{n} active",
+        "other": "{n} active"
+      },
+      "remove": "Remove filter: {name}",
+      "chips": "Active filters",
+      "clear": "Clear filters"
+    },
     "call": "Call",
     "whatsapp": "WhatsApp",
     "feedback": {
@@ -2219,7 +2231,7 @@
   },
   "studentRecordings": {
     "title": "Lesson recordings",
-    "hint": "Every lesson held in the online room is recorded automatically and listed here for review.",
+    "hint": "Lesson recordings are listed here when recording is turned on.",
     "error": "Could not load the recordings. Try again.",
     "retry": "Try again",
     "empty": "This student has no recordings yet.",
@@ -3694,6 +3706,7 @@
     "reopenBar": {
       "carry": "Send now inside a template",
       "closed": "The 24-hour window has ended. Send a template to reopen the conversation.",
+      "closedShort": "The 24-hour window has ended.",
       "action": "Reopen conversation",
       "sent": "Template sent — the conversation reopens when the family replies",
       "status": "Template status: {status}",
@@ -3786,6 +3799,8 @@
       "openPackages": "Open packages: {n}",
       "showStudents": "Show students",
       "hideStudents": "Hide students",
+      "showPackage": "Show package details",
+      "hidePackage": "Hide package details",
       "pickStudent": "Which student?"
     },
     "convertedLead": "Became a student",
@@ -5187,6 +5202,7 @@
       "joinClosesAfterMin": "After this nobody can join; guest links created from now on expire then.",
       "defaultMeetingTitle": "Used when a meeting is created without a title.",
       "meetingMaxMinutes": "Every five minutes, meetings and lesson rooms open longer than this are closed automatically; their recording is kept. A lesson room stays open while the teacher and the student are both in it, until the room's closing time after the lesson. A lesson's status, attendance and the teacher's earnings never change. 0 turns the automatic close off.",
+      "endForAllBeforeMin": "The «End the lesson for everyone» button shows for the teacher and the admin only this many minutes before the lesson ends, and the server refuses an earlier end, so a mistaken tap cannot close the lesson on the family. «Leave» is always available.",
       "meetingLinkAuto": "This is the default for teachers whose lesson attendance is set to «Follow the academy setting»; it can be changed per teacher from the teacher's page. When on, the platform's online classroom links replace the teacher's fixed link: the guardian gets a personal join link with the reminder before the lesson, not with the booking confirmation, and the teacher gets the lesson's classroom page. Without the classroom server configured no link is sent; until Meta approves the «Online classroom link» template, the guardian's reminder carries no link.",
       "trialLessonsPlatform": "Decides where trial lessons alone are held, apart from the «Default» setting of all other lessons. When on (the default), trial lessons are held in the academy platform's lesson room and their links go to the guardian and the teacher. When off, they are held on Google Meet with the teacher's fixed link. A teacher given their own attendance mode on their page keeps it for every lesson.",
       "meetingsInApp": "When on, online lessons and internal meetings open inside the mobile app with audio and video. When off, they open in the browser as before. Needs app version 0.4.0 or later; older versions always open the browser. Nothing changes on the website.",
@@ -5244,6 +5260,7 @@
     "joinClosesAfterMin": "Room closes after the lesson (minutes)",
     "defaultMeetingTitle": "Default internal meeting title",
     "meetingMaxMinutes": "Longest open meeting or lesson room (minutes)",
+    "endForAllBeforeMin": "End for everyone opens before the lesson ends (minutes)",
     "meetingLinkAuto": "Default: lessons in the academy platform",
     "trialLessonsPlatform": "Trial lessons in the academy platform",
     "meetingsInApp": "Lessons and meetings inside the mobile app",
@@ -5309,7 +5326,7 @@
     "recordings": {
       "title": "Lesson recordings",
       "button": "Lesson recordings",
-      "hint": "Every lesson held in the online room is recorded automatically and listed here for review.",
+      "hint": "Lesson recordings are listed here when recording is turned on.",
       "count": "Recordings: {n}",
       "empty": "This student has no recordings yet.",
       "emptyFiltered": "No recordings match the filter.",
@@ -5786,8 +5803,10 @@
       "join_not_open_yet": "The room is not open yet; it opens 15 minutes before the lesson",
       "join_closed": "The lesson time is over",
       "link_invalid": "This link is not valid",
-      "lesson_ended": "This lesson has ended and cannot be joined again",
+      "lesson_ended": "The lesson was ended for everyone. It can be joined again only if it is reopened within its time",
       "lesson_not_live": "The lesson cannot be ended now: its time has not started and nobody is in the room",
+      "end_not_open_yet": "You can end the lesson for everyone only in its last minutes. To leave on your own, use the leave button.",
+      "reopen_closed": "The lesson time is over, so it cannot be reopened",
       "link_expired": "This link has expired",
       "too_many_requests": "Too many attempts, try again in a moment",
       "template_not_approved": "Meta has not approved the lesson link template yet",
@@ -9872,6 +9891,7 @@
         "few": "The lesson has ended · {n} minutes",
         "other": "The lesson has ended · {n} minutes"
       },
+      "lessonReopened": "The lesson was reopened",
       "lessonResource": "New lesson material",
       "resourceKinds": {
         "file": "File",
@@ -11345,6 +11365,7 @@
   "chatCards": {
     "lessonStarted": "The lesson started",
     "lessonEnded": "The lesson ended · {minutes} min",
+    "lessonReopened": "The lesson was reopened",
     "meetingInvite": "Meeting invitation"
   },
   "crmSections": {
@@ -11433,7 +11454,8 @@
       },
       "team": {
         "title": "Team now",
-        "oldestUnanswered": "Oldest unanswered: {minutes} min"
+        "oldestUnanswered": "Oldest unanswered: {minutes} min",
+        "oldestWait": "Oldest unanswered: {age}"
       },
       "status": {
         "open": "Open",
@@ -11445,6 +11467,8 @@
         "close": "End chat",
         "snooze": "Snooze",
         "reopen": "Reopen",
+        "more": "Conversation actions",
+        "assignedOwner": "Assigned to the lead owner: {name}",
         "assignTitle": "Who handles this chat",
         "assignedTo": "Assigned to: {name}",
         "assignedToMe": "Assigned to you",
@@ -11458,6 +11482,7 @@
         "save": "Save note",
         "placeholder": "Write a note for your team; use @ to mention a colleague",
         "excluded": "Internal notes are never sent to customers and are left out of forwarding.",
+        "field": "Team only: never sent to customers, left out of forwarding. Use @ to mention a colleague",
         "mentionBell": "{name} mentioned you in a note"
       },
       "viewing": "{name} is viewing this chat now",
@@ -11524,6 +11549,7 @@
         "online": "Online now",
         "away": "Offline now",
         "personFilter": "Filter by person",
+        "filterTitle": "Filter conversations",
         "channels": "Channels",
         "unassign": "Unassigned",
         "claimTaken": "{name} took this conversation first",
@@ -11650,5 +11676,15 @@
       "trial": "Trial",
       "regular": "Regular"
     }
+  },
+  "roomReopen": {
+    "reopen": "Reopen the lesson",
+    "reopening": "Reopening the lesson…",
+    "teacherBody": "The lesson time is still running, so you can reopen it for the student and the family to come back.",
+    "familyBody": "The lesson was ended for everyone. If it is reopened within its time, you can enter again.",
+    "retry": "Try to enter again",
+    "reopened": "The lesson was reopened. You can enter now.",
+    "rejoin": "Enter the lesson",
+    "failed": "Could not reopen the lesson. Try again."
   }
 }

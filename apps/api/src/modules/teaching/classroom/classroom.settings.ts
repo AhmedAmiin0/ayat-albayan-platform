@@ -5,7 +5,8 @@ import { SettingsService } from '@/common/settings/settings.service';
 
 /**
  * The lesson join window (joinWindowConfig), the title of a meeting created without one, and the
- * academy meeting modes of a teacher with none, trials apart (RoomAdmission: held on Meet or not).
+ * academy meeting modes of a teacher with none, trials apart (RoomAdmission: held on Meet or not),
+ * and how long before the end the end for everyone opens.
  */
 const KEYS = [
   'join_opens_before_min',
@@ -13,6 +14,7 @@ const KEYS = [
   'default_meeting_title',
   'meeting_link_auto',
   'trial_lessons_platform',
+  'end_for_all_before_min',
 ] as const satisfies readonly SettingKey[];
 export type ClassroomSettingsValues = SettingsSlice<(typeof KEYS)[number]>;
 
