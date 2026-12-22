@@ -90,9 +90,25 @@ describe('EndedOffer: the web room ended for everyone', () => {
 
   it('the offer goes when the lesson time ends, by a UI timer', () => {
     show({ ended: { reopenUntil: ENDS, lessonId: LESSON, reopen: vi.fn() } });
+    expect(button(R.reopen)).toBeTruthy();
     act(() => {
       vi.advanceTimersByTime(50 * 60_000);
     });
     expect(button(R.reopen)).toBeNull();
+  });
+
+  it('while the reopen runs, its button says so and waits', async () => {
+    const reopen = vi.fn(() => new Promise<never>(() => undefined));
+    show({ ended: { reopenUntil: ENDS, lessonId: LESSON, reopen } });
+    await act(async () => {
+      fireEvent.click(button(R.reopen) ?? document.body);
+    });
+    expect(button(R.reopening)?.disabled).toBe(true);
+  });
+
+  it('the title stays a heading; the changing line is the one announced', () => {
+    show();
+    expect(screen.getByRole('heading', { name: t.classroom.closedHint })).toBeTruthy();
+    expect(screen.getByRole('status').textContent).toBe(R.familyBody);
   });
 });

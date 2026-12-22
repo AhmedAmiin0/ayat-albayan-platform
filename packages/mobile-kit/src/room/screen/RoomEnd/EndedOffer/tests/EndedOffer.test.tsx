@@ -54,6 +54,7 @@ test('while the reopen runs, the line says so', async () => {
     await fireEvent.press(screen.getByRole('button', { name: R.reopen }));
   });
   expect(screen.getByText(R.reopening)).toBeTruthy();
+  expect(screen.getByRole('button', { name: t.mobileRoom.back })).toBeTruthy();
 });
 
 test('a refused reopen says why and keeps the button', async () => {
@@ -99,6 +100,7 @@ test('after the lesson time, the plain ended screen: no reopen and no retry', as
 
 test('the offer goes when the lesson time ends, by a UI timer', async () => {
   await render(<EndedOffer {...props({ reopen: jest.fn() })} />);
+  expect(screen.getByRole('button', { name: R.reopen })).toBeTruthy();
   await act(async () => {
     jest.advanceTimersByTime(50 * 60_000);
   });

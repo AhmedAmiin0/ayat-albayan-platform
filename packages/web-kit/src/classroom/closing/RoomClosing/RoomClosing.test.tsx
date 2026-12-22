@@ -47,7 +47,7 @@ describe('RoomClosing', () => {
     const onRejoin = vi.fn();
     const ended = { reopenUntil: '2999-01-01T00:00:00.000Z', lessonId: null, reopen: null };
     show({ kind: 'final', onRejoin, onBack: vi.fn(), ended });
-    expect(screen.getByRole('status').textContent).toBe(t.classroom.closedHint);
+    expect(screen.getByRole('heading', { name: t.classroom.closedHint })).toBeTruthy();
     expect(screen.getByText(t.roomReopen.familyBody)).toBeTruthy();
     fireEvent.click(button(t.roomReopen.retry) ?? document.body);
     expect(onRejoin).toHaveBeenCalledOnce();

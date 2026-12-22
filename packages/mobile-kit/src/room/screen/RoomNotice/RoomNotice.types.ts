@@ -13,7 +13,7 @@ export interface RoomNoticeProps {
   presence?: string | null | undefined;
   /** A 40pt icon over the title (ink is the cover's). */
   icon?: ((ink: string) => ReactNode) | undefined;
-  /** A wait (checking, joining): a spinner and no buttons. */
+  /** A wait (checking, joining, a reopen): a spinner; only the way back stays. */
   busy?: boolean;
   /** Absent when there is no way back in. */
   again?: NoticeAction | undefined;
