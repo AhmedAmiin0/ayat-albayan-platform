@@ -5,6 +5,7 @@ import {
   flows,
   lifecycle,
   recordProbe,
+  saveAppLog,
   saveLogs,
   seedDeviceFamily,
 } from '../../support/device';
@@ -36,6 +37,7 @@ test.describe('the family app on a phone', () => {
       check('capture-00-country-modal'),
       ['family/sign-in', { CODE: family.first.code, PASSWORD: family.password }],
       () => dumpUi('family-home'),
+      () => saveAppLog('family', 'family-after-sign-in'),
       check('capture-01-home'),
       ...TABS.flatMap((tab, i) => [
         ['family/tab', { TAB: tab, SHOT: `family-1${i}-tab` }] as const,

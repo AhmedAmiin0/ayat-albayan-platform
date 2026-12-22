@@ -76,3 +76,10 @@ export function dumpUi(name: string): void {
   shell('uiautomator dump /sdcard/ui.xml > /dev/null 2>&1 || true');
   save(`${name}.ui.xml`, adb(['exec-out', 'cat', '/sdcard/ui.xml']));
 }
+
+/** Everything the app's own process logged so far (its pid only), beside the screenshots. */
+export function saveAppLog(app: DeviceApp, name: string): void {
+  const pid = shell(`pidof ${PACKAGE[app]} || true`).trim();
+  const args = pid ? ['logcat', '-d', `--pid=${pid}`] : ['logcat', '-d', '-t', '200'];
+  save(`${name}.applog.txt`, adb(args));
+}
