@@ -1,12 +1,14 @@
 import { View } from 'react-native';
 import { Button, ButtonRow, InsetGroup, ListRow, Note, space, t } from '@ab/mobile-kit';
-import { summaryLines } from '@/inbox/leads/crm/contacts/ImportScreen/import-summary';
+import { existingWord, summaryLines } from '@/inbox/leads/crm/contacts/ImportScreen/import-summary';
 import { InvalidShare } from '@/inbox/leads/crm/contacts/ImportScreen/InvalidShare';
 import type { ImportReviewProps } from './ImportReview.types';
 
+const I = t.crm.contacts.phone.import;
+
 /** Step 3, the review: the counts the run will make (one code path), nothing written yet. */
 export function ImportReview(props: ImportReviewProps) {
-  const lines = summaryLines(props.job.summary, props.rule);
+  const lines = summaryLines(props.job.summary, existingWord(I.existingBy, props.rule));
   const invalid = props.job.summary?.invalid ?? 0;
   return (
     <View testID="import-review" style={{ gap: space[3] }}>

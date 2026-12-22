@@ -12,17 +12,17 @@ import {
   contactsRequests,
 } from '@/inbox/leads/crm/contacts/testing/contacts-test-kit';
 import { importOf, IMPORT_ID } from '@/inbox/leads/crm/contacts/testing/import-fixture';
+import { serveImport } from '@/inbox/leads/crm/contacts/testing/import-server';
+import { routeParams } from '@/inbox/leads/crm/contacts/testing/route-params';
 
 const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
   call: (request: unknown) => mockApi.call(request),
 }));
-jest.mock('expo-router', () => ({
-  useFocusEffect: jest.fn(),
-  router: { back: jest.fn(), canDismiss: () => true, push: jest.fn(), replace: jest.fn() },
-  useLocalSearchParams: () => ({}),
-}));
+jest.mock('expo-router', () =>
+  jest.requireActual('@/inbox/leads/crm/contacts/testing/route-params').importRouterMock(),
+);
 
 const I = t.crm.contacts.phone.import;
 const CSV = 'Name,Phone\nأم يوسف,0500000101\n';
@@ -48,10 +48,11 @@ beforeEach(() => {
   mockApi.reset();
   answerContacts(mockApi);
   jest.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(CSV));
-  mockApi.answer('POST', '/crm/contact-imports', importOf());
-  mockApi.answer('PUT', ONE, importOf({ status: 'previewed', summary: SUMMARY }));
-  mockApi.answer('POST', `${ONE}/run`, importOf({ status: 'running', summary: SUMMARY }));
-  mockApi.answer('GET', ONE, importOf({ status: 'running', summary: SUMMARY }));
+  routeParams().params = {};
+  serveImport(mockApi, {
+    preview: importOf({ status: 'previewed', summary: SUMMARY }),
+    run: importOf({ status: 'running', summary: SUMMARY }),
+  });
 });
 
 test('without contacts.import: nothing of the wizard, no upload', async () => {

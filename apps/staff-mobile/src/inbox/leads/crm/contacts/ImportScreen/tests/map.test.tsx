@@ -10,17 +10,17 @@ import {
   contactsClient,
 } from '@/inbox/leads/crm/contacts/testing/contacts-test-kit';
 import { importOf } from '@/inbox/leads/crm/contacts/testing/import-fixture';
+import { serveImport } from '@/inbox/leads/crm/contacts/testing/import-server';
+import { routeParams } from '@/inbox/leads/crm/contacts/testing/route-params';
 
 const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
   call: (request: unknown) => mockApi.call(request),
 }));
-jest.mock('expo-router', () => ({
-  useFocusEffect: jest.fn(),
-  router: { back: jest.fn(), canDismiss: () => true, push: jest.fn(), replace: jest.fn() },
-  useLocalSearchParams: () => ({}),
-}));
+jest.mock('expo-router', () =>
+  jest.requireActual('@/inbox/leads/crm/contacts/testing/route-params').importRouterMock(),
+);
 
 const I = t.crm.contacts.phone.import;
 const TWO = t.crm.contacts.common.twoPhoneColumns;
@@ -28,11 +28,9 @@ const CSV = 'Name,Phone,Phone 2\nأم يوسف,0500000101,0500000102\n';
 const pick = jest.mocked(DocumentPicker.getDocumentAsync);
 
 async function mapWith(guesses: CrmImportTarget[]) {
-  mockApi.answer(
-    'POST',
-    '/crm/contact-imports',
-    importOf({ columns: ['Name', 'Phone', 'Phone 2'], samples: ['أ', '1', '2'], guesses }),
-  );
+  serveImport(mockApi, {
+    upload: importOf({ columns: ['Name', 'Phone', 'Phone 2'], samples: ['أ', '1', '2'], guesses }),
+  });
   const asset = { uri: 'file:///cache/leads.csv', name: 'leads.csv', size: CSV.length };
   pick.mockResolvedValueOnce({ canceled: false, assets: [{ ...asset, lastModified: 0 }] });
   await renderWithQuery(<ImportScreen />, contactsClient());
@@ -43,6 +41,7 @@ async function mapWith(guesses: CrmImportTarget[]) {
 beforeEach(() => {
   jest.clearAllMocks();
   mockApi.reset();
+  routeParams().params = {};
   answerContacts(mockApi);
   jest.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(CSV));
 });

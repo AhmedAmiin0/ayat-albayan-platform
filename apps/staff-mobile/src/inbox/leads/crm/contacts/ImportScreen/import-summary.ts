@@ -1,4 +1,4 @@
-import { crmImportRuleSchema, type CrmImportSummary } from '@ab/shared';
+import { crmImportRuleSchema, type CrmImportRule, type CrmImportSummary } from '@ab/shared';
 import { t } from '@ab/mobile-kit';
 
 const I = t.crm.contacts.phone.import;
@@ -19,17 +19,17 @@ type Key = (typeof KEYS)[number];
 /** Rows with no number are named only when there are some: they lose their note and owner. */
 const shown = (s: CrmImportSummary, key: Key): boolean => key !== 'no_phone' || s.no_phone > 0;
 
-/** «Already there» says what the chosen rule does to them. */
-const labelOf = (key: Key, rule: string): string =>
-  key === 'existing'
-    ? I.existingBy[crmImportRuleSchema.safeParse(rule).data ?? 'fill']
-    : I.summary[key];
+type ByRule = Readonly<Record<CrmImportRule, string>>;
 
-export const summaryLines = (s: CrmImportSummary | null, rule: string) =>
+/** «Already there» for the rule: what it will do (the review) or what it did (the report). */
+export const existingWord = (words: ByRule, rule: string): string =>
+  words[crmImportRuleSchema.safeParse(rule).data ?? 'fill'];
+
+export const summaryLines = (s: CrmImportSummary | null, existing: string) =>
   s === null
     ? []
     : KEYS.filter((key) => shown(s, key)).map((key) => ({
         key,
-        label: labelOf(key, rule),
+        label: key === 'existing' ? existing : I.summary[key],
         n: String(s[key]),
       }));

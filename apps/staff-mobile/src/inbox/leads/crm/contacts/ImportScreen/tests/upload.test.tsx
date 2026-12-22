@@ -15,11 +15,9 @@ jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
   call: (request: unknown) => mockApi.call(request),
 }));
-jest.mock('expo-router', () => ({
-  useFocusEffect: jest.fn(),
-  router: { back: jest.fn(), canDismiss: () => true, push: jest.fn(), replace: jest.fn() },
-  useLocalSearchParams: () => ({}),
-}));
+jest.mock('expo-router', () =>
+  jest.requireActual('@/inbox/leads/crm/contacts/testing/route-params').importRouterMock(),
+);
 
 const I = t.crm.contacts.phone.import;
 const C = t.crm.contacts.common.errors;
