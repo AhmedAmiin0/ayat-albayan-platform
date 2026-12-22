@@ -12,6 +12,8 @@ export interface CatalogFrameProps {
   hint: string;
   empty: string;
   rows: readonly { id: string; item: CatalogItemProps }[];
+  /** Why the last archive or restore failed; null otherwise. */
+  error: string | null;
   /** The open create or edit dialog, if any. */
   dialog: ReactNode;
 }

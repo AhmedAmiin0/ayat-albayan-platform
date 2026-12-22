@@ -95,7 +95,7 @@ describe('the custom fields page', () => {
     fireEvent.click(
       screen.getByRole('button', { name: t.common.rowActions.replace('{name}', aField(1).name) }),
     );
-    fireEvent.click(screen.getByRole('menuitem', { name: C.rename }));
+    fireEvent.click(screen.getByRole('menuitem', { name: t.common.edit }));
     const dialog = await screen.findByRole('dialog', { name: W.editTitle });
     expect(within(dialog).getByRole('combobox', { name: W.kind }).hasAttribute('disabled')).toBe(
       true,

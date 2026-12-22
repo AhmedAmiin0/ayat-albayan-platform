@@ -38,3 +38,9 @@ export function activeView(views: readonly CrmSavedView[], savedId: string | nul
     deleteText: W.deleteViewConfirm.replace('{name}', name),
   };
 }
+
+/** The active saved view's menu: rename it, or delete it after a confirm. */
+export const viewMenu = (open: { rename: () => void; remove: () => void }) => [
+  { id: 'rename', label: W.renameViewTitle, onSelect: open.rename },
+  { id: 'delete', label: W.deleteView, onSelect: open.remove, danger: true },
+];

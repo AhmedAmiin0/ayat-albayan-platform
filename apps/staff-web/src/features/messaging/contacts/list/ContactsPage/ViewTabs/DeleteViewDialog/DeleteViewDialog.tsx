@@ -3,7 +3,7 @@ import { ActionDialog } from '@/features/messaging/contacts/ActionDialog';
 import type { DeleteViewDialogProps } from './DeleteViewDialog.types';
 
 /** Deletes one's own saved view; the contacts it showed are untouched. */
-export function DeleteViewDialog({ text, busy, onDelete, onClose }: DeleteViewDialogProps) {
+export function DeleteViewDialog({ text, busy, error, onDelete, onClose }: DeleteViewDialogProps) {
   return (
     <ActionDialog
       danger
@@ -12,6 +12,7 @@ export function DeleteViewDialog({ text, busy, onDelete, onClose }: DeleteViewDi
       onConfirm={onDelete}
       onClose={onClose}
       disabled={busy}
+      error={error}
     >
       <p className="text-sm">{text}</p>
     </ActionDialog>

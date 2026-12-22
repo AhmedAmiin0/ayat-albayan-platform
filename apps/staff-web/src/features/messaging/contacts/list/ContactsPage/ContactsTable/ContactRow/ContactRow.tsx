@@ -3,7 +3,7 @@ import type { ContactRowProps } from './ContactRow.types';
 import { NameCell } from './NameCell';
 
 /** One person: the pick box, the name with its masked number, channels, type, stage and tags. */
-export function ContactRow({ base, view, onToggle }: ContactRowProps) {
+export function ContactRow({ view, onToggle }: ContactRowProps) {
   const TD = 'border-t border-rule px-3 py-2.5 align-middle';
   const CHIP =
     'inline-flex h-6 items-center rounded-full px-2 text-xs font-medium whitespace-nowrap';
@@ -18,7 +18,7 @@ export function ContactRow({ base, view, onToggle }: ContactRowProps) {
         />
       </td>
       <td className={TD}>
-        <NameCell base={base} id={view.id} name={view.name} line={view.line} />
+        <NameCell id={view.id} link={view.link} name={view.name} line={view.line} />
       </td>
       <td className={TD}>
         <span className="flex flex-wrap gap-1">

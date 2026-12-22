@@ -1,4 +1,4 @@
-import { Button, t } from '@ab/web-kit';
+import { Button, FormAlert, t } from '@ab/web-kit';
 import type { BulkBarProps } from './BulkBar.types';
 import { BulkPicker } from './BulkPicker';
 import { BulkResult } from './BulkResult';
@@ -28,6 +28,7 @@ export function BulkBar(props: BulkBarProps) {
           <Button variant="ghost" size="sm" onClick={props.onClear}>
             {t.crm.contacts.web.bulk.clear}
           </Button>
+          {props.full && <span className="text-xs text-ink-2">{props.full}</span>}
         </div>
       )}
       {v.picker && (
@@ -40,8 +41,15 @@ export function BulkBar(props: BulkBarProps) {
           disabled={!v.canApply}
         />
       )}
+      {v.barError && <FormAlert>{v.barError}</FormAlert>}
       {v.merging && (
-        <MergeDialog rows={v.merging} busy={v.busy} onMerge={v.merge} onClose={v.cancel} />
+        <MergeDialog
+          rows={v.merging}
+          busy={v.busy}
+          error={v.error}
+          onMerge={v.merge}
+          onClose={v.cancel}
+        />
       )}
       {v.result && <BulkResult result={v.result} onDismiss={v.dismiss} />}
     </section>

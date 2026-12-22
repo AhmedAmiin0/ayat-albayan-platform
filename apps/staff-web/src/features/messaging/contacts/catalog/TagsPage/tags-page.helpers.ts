@@ -14,7 +14,7 @@ export const tagItem = (tag: CrmTag, on: CatalogActions<CrmTag>) => ({
   archived: tag.archived,
   menuLabel: t.common.rowActions.replace('{name}', tag.name),
   menu: [
-    { id: 'edit', label: C.rename, onSelect: () => on.edit(tag) },
+    { id: 'edit', label: t.common.edit, onSelect: () => on.edit(tag) },
     {
       id: 'archive',
       label: tag.archived ? C.unarchive : C.archive,

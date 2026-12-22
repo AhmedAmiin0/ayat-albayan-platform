@@ -2,7 +2,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mockCall } from '@ab/testing/mock-call';
 import { t } from '@ab/web-kit';
-import { ContactsPage } from '@/features/messaging/contacts/list/ContactsPage';
+import { ContactsHost } from '@/features/messaging/contacts/testing/route-hosts';
 import { answerList, crmCalls } from '@/features/messaging/contacts/testing/contacts-api';
 import { renderContacts } from '@/features/messaging/contacts/testing/contacts-harness';
 import { aRow, NOW } from '@/features/messaging/contacts/testing/contacts-fixture';
@@ -29,7 +29,7 @@ describe('keyset pages', () => {
         ? { items: [aRow(26)], next_cursor: null, server_now: NOW }
         : { items: rows(1), next_cursor: 'k2', server_now: NOW },
     );
-    renderContacts(<ContactsPage base="admin" />);
+    renderContacts(<ContactsHost base="admin" />);
     expect(await screen.findByText('عرض 1–25 من 40')).toBeTruthy();
     const prev = screen.getByRole('button', { name: t.common.prevPage });
     expect(prev.hasAttribute('disabled')).toBe(true);
@@ -45,7 +45,7 @@ describe('keyset pages', () => {
 
   it('a filter starts again from the first page', async () => {
     answerList(mockApi, { next: 'k2', rows: rows(1) });
-    renderContacts(<ContactsPage base="admin" />);
+    renderContacts(<ContactsHost base="admin" />);
     await screen.findByText('جهة 1');
     fireEvent.click(screen.getByRole('button', { name: t.common.nextPage }));
     await waitFor(() =>

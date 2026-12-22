@@ -1,4 +1,5 @@
-import { Button, SearchInput, Select, t } from '@ab/web-kit';
+import { Button, Select, t } from '@ab/web-kit';
+import { ColumnFilterText } from '@/components/data-table/ColumnFilterText';
 import type { ContactFiltersProps } from './ContactFilters.types';
 import { FieldFilter } from './FieldFilter';
 import { useContactFilters } from './use-contact-filters';
@@ -11,12 +12,12 @@ export function ContactFilters(props: ContactFiltersProps) {
       aria-label={t.crm.contacts.web.list.filtersLabel}
       className="mb-3 flex flex-wrap items-center gap-2"
     >
-      <SearchInput
-        aria-label={t.crm.contacts.web.list.search}
+      <ColumnFilterText
+        ariaLabel={t.crm.contacts.web.list.search}
         placeholder={t.crm.contacts.web.list.search}
         value={v.q}
-        onChange={(e) => v.search(e.target.value)}
-        className="w-64"
+        onChange={v.search}
+        className="w-full sm:w-64"
       />
       {v.menus.map((menu) => (
         <Select

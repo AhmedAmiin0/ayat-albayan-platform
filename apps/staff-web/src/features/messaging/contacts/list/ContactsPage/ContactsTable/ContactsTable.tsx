@@ -3,13 +3,16 @@ import { TableBox } from '@/components/data-table/TableBox';
 import type { ContactsTableProps } from './ContactsTable.types';
 import { ContactRow } from './ContactRow';
 
-/** The board's one table: the page scrolls, the box only on a tall window (TableBox). */
+/**
+ * The board's one table: the page scrolls, the box only on a tall window (TableBox); on a phone
+ * the wide table scrolls sideways inside its box, never the page.
+ */
 export function ContactsTable(props: ContactsTableProps) {
   const C = t.crm.contacts.web.list.columns;
   const TH = 'px-3 py-2.5 text-start text-xs font-semibold text-ink-2';
   const heads = [C.name, C.channels, C.type, C.stage, C.tags, C.owner, C.last];
   return (
-    <TableBox>
+    <TableBox className="overflow-x-auto">
       <table className="w-full min-w-3xl border-collapse text-sm">
         <caption className="sr-only">{t.crm.contacts.common.title}</caption>
         <thead className="bg-sunk">
@@ -38,7 +41,7 @@ export function ContactsTable(props: ContactsTableProps) {
             </tr>
           )}
           {props.rows.map((view) => (
-            <ContactRow key={view.id} base={props.base} view={view} onToggle={props.onToggle} />
+            <ContactRow key={view.id} view={view} onToggle={props.onToggle} />
           ))}
         </tbody>
       </table>

@@ -1,11 +1,9 @@
 import { FilePickButton, FormAlert, t } from '@ab/web-kit';
 import type { UploadStepProps } from './UploadStep.types';
-import { uploadErrorText } from './upload-step.helpers';
 
-/** The file is parsed and checked on the server only; its refusal code is shown here. */
+/** The ending and the size are checked here, the rest on the server; a refusal shows here. */
 export function UploadStep({ busy, error, onFile }: UploadStepProps) {
   const ACCEPT = '.csv,text/csv';
-  const problem = uploadErrorText(error);
   return (
     <section
       aria-label={t.crm.contacts.web.import.steps.upload}
@@ -18,7 +16,7 @@ export function UploadStep({ busy, error, onFile }: UploadStepProps) {
         disabled={busy}
         onFile={onFile}
       />
-      {problem && <FormAlert>{problem}</FormAlert>}
+      {error && <FormAlert>{error}</FormAlert>}
     </section>
   );
 }

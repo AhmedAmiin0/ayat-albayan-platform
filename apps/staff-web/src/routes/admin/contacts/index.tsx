@@ -1,11 +1,20 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { ContactsPage } from '@/features/messaging/contacts';
+import { ContactsPage, parseContactsSearch } from '@/features/messaging/contacts';
 
-/** /admin/contacts (docs/77 §8); not found while crm_contacts_enabled is off. */
+/** /admin/contacts: its filters, saved view and page live in the URL search. */
 export const Route = createFileRoute('/admin/contacts/')({
+  validateSearch: parseContactsSearch,
   component: AdminContactsRoute,
 });
 
 function AdminContactsRoute() {
-  return <ContactsPage base="admin" />;
+  const search = Route.useSearch();
+  const navigate = Route.useNavigate();
+  return (
+    <ContactsPage
+      base="admin"
+      search={search}
+      onSearch={(next) => void navigate({ search: next })}
+    />
+  );
 }

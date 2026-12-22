@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router';
 import { Button, Cartouche, PageHead, t } from '@ab/web-kit';
 import { ContactFields } from '@/features/messaging/contacts/contact/ContactFields';
 import { ContactChannels } from './ContactChannels';
+import { ContactFacts } from './ContactFacts';
 import { ContactNotes } from './ContactNotes';
 import { LinkedRecords } from './LinkedRecords';
 import { ContactTags } from '@/features/messaging/contacts/contact/ContactTags';
@@ -21,6 +22,7 @@ export function ContactView(props: ContactViewProps) {
             {t.crm.contacts.web.contact.back}
           </Link>
           <Cartouche>{v.view.name}</Cartouche>
+          <ContactFacts facts={v.view.facts} />
           <p className="flex flex-wrap gap-2 text-xs text-ink-2">
             {v.view.sourceText}
             {v.view.source && (

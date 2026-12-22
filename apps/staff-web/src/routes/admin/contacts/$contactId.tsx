@@ -1,12 +1,14 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { ContactPage } from '@/features/messaging/contacts';
+import { ContactPage, parseContactSearch } from '@/features/messaging/contacts';
 
-/** /admin/contacts/:contactId: one contact, its channels, tags, fields and linked records. */
+/** /admin/contacts/:contactId: one contact; ?list= keeps the list it was opened from. */
 export const Route = createFileRoute('/admin/contacts/$contactId')({
+  validateSearch: parseContactSearch,
   component: AdminContactRoute,
 });
 
 function AdminContactRoute() {
   const { contactId } = Route.useParams();
-  return <ContactPage base="admin" id={contactId} />;
+  const { list } = Route.useSearch();
+  return <ContactPage base="admin" id={contactId} list={list ?? {}} />;
 }

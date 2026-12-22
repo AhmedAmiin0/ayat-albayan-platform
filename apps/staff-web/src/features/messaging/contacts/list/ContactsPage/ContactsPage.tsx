@@ -24,11 +24,10 @@ export function ContactsPage(props: ContactsPageProps) {
         onShow={v.list.show}
       />
       <ContactFilters filters={v.list.filters} tags={v.tags} onPatch={v.list.patch} />
-      <BulkBar picked={v.list.picked} onClear={v.list.clearPicked} />
+      <BulkBar picked={v.list.picked} full={v.full} onClear={v.list.clearPicked} />
       <QueryState query={v.page} rows={8} errorText={t.common.error}>
         {() => (
           <ContactsTable
-            base={v.base}
             rows={v.rows}
             allPicked={v.allPicked}
             onToggle={v.list.toggle}

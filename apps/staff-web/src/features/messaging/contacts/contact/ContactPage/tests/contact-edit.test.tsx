@@ -1,7 +1,8 @@
+import { crmContactsKeys } from '@ab/client-core';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mockCall } from '@ab/testing/mock-call';
-import { t } from '@ab/web-kit';
+import { ApiError, t } from '@ab/web-kit';
 import { ContactPage } from '@/features/messaging/contacts/contact/ContactPage';
 import { crmCalls } from '@/features/messaging/contacts/testing/contacts-api';
 import { renderContacts } from '@/features/messaging/contacts/testing/contacts-harness';
@@ -73,8 +74,26 @@ describe('one contact: tags, fields and reach', () => {
   });
 
   it('a contact out of reach (404) is not found', async () => {
-    mockApi.onRead(() => Promise.reject(new Error('404')));
+    mockApi.onRead(() => Promise.reject(new ApiError(404, { code: 'contact_not_found' })));
     renderContacts(<ContactPage base="admin" id={ID} />);
+    expect(await screen.findByText(t.common.notFound)).toBeTruthy();
+  });
+
+  it('no answer is not «not found»: it says the read failed and offers a retry', async () => {
+    mockApi.onRead(() => Promise.reject(new TypeError('Failed to fetch')));
+    renderContacts(<ContactPage base="admin" id={ID} />);
+    expect(await screen.findByText(t.common.loadFailed)).toBeTruthy();
+    expect(screen.getByRole('button', { name: t.common.retry })).toBeTruthy();
+    expect(screen.queryByText(t.common.notFound)).toBeNull();
+  });
+
+  it('a 404 replaces a cached contact; a failed re-read keeps it', async () => {
+    const client = renderContacts(<ContactPage base="admin" id={ID} />);
+    client.setQueryData(crmContactsKeys.one(ID), aDetail({ name: 'جهة محفوظة' }));
+    mockApi.onRead(() => Promise.reject(new TypeError('Failed to fetch')));
+    expect(await screen.findByText('جهة محفوظة')).toBeTruthy();
+    mockApi.onRead(() => Promise.reject(new ApiError(404, { code: 'contact_not_found' })));
+    await client.refetchQueries({ queryKey: crmContactsKeys.one(ID) });
     expect(await screen.findByText(t.common.notFound)).toBeTruthy();
   });
 });

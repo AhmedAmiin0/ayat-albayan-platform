@@ -1,8 +1,9 @@
+import { counted } from '@ab/core';
 import { fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mockCall } from '@ab/testing/mock-call';
 import { t } from '@ab/web-kit';
-import { ContactsPage } from '@/features/messaging/contacts/list/ContactsPage';
+import { ContactsHost } from '@/features/messaging/contacts/testing/route-hosts';
 import { answerList, crmCalls } from '@/features/messaging/contacts/testing/contacts-api';
 import { renderContacts } from '@/features/messaging/contacts/testing/contacts-harness';
 import { aRow, aTag } from '@/features/messaging/contacts/testing/contacts-fixture';
@@ -29,7 +30,7 @@ const pick = (n: number) =>
 
 async function showTwo() {
   answerList(mockApi, { rows: [aRow(1), aRow(2)], tags: [aTag(1)] });
-  renderContacts(<ContactsPage base="admin" />);
+  renderContacts(<ContactsHost base="admin" />);
   await screen.findByText('جهة 1');
   pick(1);
   pick(2);
@@ -48,7 +49,7 @@ describe('the bulk bar', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: B.apply }));
     const result = await screen.findByRole('status', { name: B.resultTitle });
-    expect(within(result).getByText(B.done.replace('{n}', '1'))).toBeTruthy();
+    expect(within(result).getByText(counted(B.done, 1))).toBeTruthy();
     expect(within(result).getByText(`جهة 2: ${SKIP.not_found}`)).toBeTruthy();
     expect(mockApi.writes()).toContainEqual(
       expect.objectContaining({
@@ -64,7 +65,7 @@ describe('the bulk bar', () => {
       skipped: [{ id: aRow(2).id, reason: 'two_guardians' }],
     });
     answerList(mockApi, { rows: [aRow(1), aRow(2)] });
-    renderContacts(<ContactsPage base="admin" />);
+    renderContacts(<ContactsHost base="admin" />);
     await screen.findByText('جهة 1');
     pick(1);
     expect(screen.queryByRole('button', { name: B.merge })).toBeNull();
@@ -106,7 +107,7 @@ describe('the bulk bar', () => {
     expect(within(select).getByRole('option', { name: B.me })).toBeTruthy();
     fireEvent.change(select, { target: { value: 'nobody' } });
     fireEvent.click(screen.getByRole('button', { name: B.apply }));
-    expect(await screen.findByText(B.done.replace('{n}', '2'))).toBeTruthy();
+    expect(await screen.findByText(counted(B.done, 2))).toBeTruthy();
     expect(mockApi.writes()).toContainEqual(
       expect.objectContaining({ body: { ids: [aRow(1).id, aRow(2).id], profile_id: null } }),
     );

@@ -2,7 +2,7 @@ import { screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mockCall } from '@ab/testing/mock-call';
 import { t } from '@ab/web-kit';
-import { ContactsPage } from '@/features/messaging/contacts/list/ContactsPage';
+import { ContactsHost } from '@/features/messaging/contacts/testing/route-hosts';
 import { answerList, crmCalls } from '@/features/messaging/contacts/testing/contacts-api';
 import { renderContacts } from '@/features/messaging/contacts/testing/contacts-harness';
 import { aRow } from '@/features/messaging/contacts/testing/contacts-fixture';
@@ -22,7 +22,7 @@ afterEach(() => mockApi.reset());
 describe('the contacts list behind crm_contacts_enabled', () => {
   it('off (the default): not found, and not one contacts request', async () => {
     answerList(mockApi, { rows: [aRow(1)] });
-    renderContacts(<ContactsPage base="admin" />, { on: false });
+    renderContacts(<ContactsHost base="admin" />, { on: false });
     expect(await screen.findByText(t.common.notFound)).toBeTruthy();
     expect(screen.queryByRole('table')).toBeNull();
     expect(crmCalls(mockApi)).toEqual([]);
@@ -30,14 +30,14 @@ describe('the contacts list behind crm_contacts_enabled', () => {
 
   it('on without contacts.read: not found and nothing asked', async () => {
     answerList(mockApi, { rows: [aRow(1)] });
-    renderContacts(<ContactsPage base="admin" />, { keys: ['inbox.read'] });
+    renderContacts(<ContactsHost base="admin" />, { keys: ['inbox.read'] });
     expect(await screen.findByText(t.common.notFound)).toBeTruthy();
     expect(crmCalls(mockApi)).toEqual([]);
   });
 
   it('on with contacts.read: the title, the board subtitle and the table', async () => {
     answerList(mockApi, { rows: [aRow(1)] });
-    renderContacts(<ContactsPage base="admin" />);
+    renderContacts(<ContactsHost base="admin" />);
     expect(await screen.findByText('جهة 1')).toBeTruthy();
     expect(screen.getByText(t.crm.contacts.web.list.subtitle)).toBeTruthy();
     expect(screen.getByRole('table', { name: t.crm.contacts.common.title })).toBeTruthy();

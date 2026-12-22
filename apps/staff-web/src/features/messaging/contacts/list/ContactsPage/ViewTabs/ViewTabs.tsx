@@ -37,7 +37,13 @@ export function ViewTabs(props: ViewTabsProps) {
         />
       )}
       {v.dialog === 'delete' && (
-        <DeleteViewDialog text={v.deleteText} busy={v.busy} onDelete={v.remove} onClose={v.close} />
+        <DeleteViewDialog
+          text={v.deleteText}
+          busy={v.busy}
+          error={v.removeError}
+          onDelete={v.remove}
+          onClose={v.close}
+        />
       )}
     </div>
   );

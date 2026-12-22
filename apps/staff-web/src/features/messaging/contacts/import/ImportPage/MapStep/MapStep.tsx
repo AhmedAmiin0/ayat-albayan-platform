@@ -36,7 +36,7 @@ export function MapStep(props: MapStepProps) {
           </Select>
         )}
       </Field>
-      {v.failed && <FormAlert>{t.common.error}</FormAlert>}
+      {props.error && <FormAlert>{props.error}</FormAlert>}
       <div className="flex gap-2">
         <Button variant="ghost" onClick={props.onBack}>
           {t.crm.contacts.web.import.back}

@@ -11,7 +11,7 @@ export const fieldItem = (field: CrmField, on: CatalogActions<CrmField>) => ({
   archived: field.archived,
   menuLabel: t.common.rowActions.replace('{name}', field.name),
   menu: [
-    { id: 'edit', label: C.rename, onSelect: () => on.edit(field) },
+    { id: 'edit', label: t.common.edit, onSelect: () => on.edit(field) },
     {
       id: 'archive',
       label: field.archived ? C.unarchive : C.archive,

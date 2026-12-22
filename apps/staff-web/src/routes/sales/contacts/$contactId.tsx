@@ -1,12 +1,14 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { ContactPage } from '@/features/messaging/contacts';
+import { ContactPage, parseContactSearch } from '@/features/messaging/contacts';
 
-/** /sales/contacts/:contactId: one contact as sales may see it. */
+/** /sales/contacts/:contactId: one contact; ?list= keeps the list it was opened from. */
 export const Route = createFileRoute('/sales/contacts/$contactId')({
+  validateSearch: parseContactSearch,
   component: SalesContactRoute,
 });
 
 function SalesContactRoute() {
   const { contactId } = Route.useParams();
-  return <ContactPage base="sales" id={contactId} />;
+  const { list } = Route.useSearch();
+  return <ContactPage base="sales" id={contactId} list={list ?? {}} />;
 }

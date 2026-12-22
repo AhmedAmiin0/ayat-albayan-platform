@@ -2,10 +2,14 @@ import { crmSavedViewsQuery } from '@ab/client-core';
 import type { CrmSavedView } from '@ab/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { t } from '@ab/web-kit';
-import { catalogCalls, catalogWrites, useCrmWrite } from '@/features/messaging/contacts/api';
+import {
+  catalogCalls,
+  catalogWrites,
+  contactErrorText,
+  useCrmWrite,
+} from '@/features/messaging/contacts/api';
 import type { ViewDialog, ViewTabsProps } from './ViewTabs.types';
-import { activeView, viewPick, viewTabs } from './view-tabs.helpers';
+import { activeView, viewMenu, viewPick, viewTabs } from './view-tabs.helpers';
 
 /** Only one's own views are listed, so rename and delete act on the active one alone. */
 export function useViewTabs({ filters, savedId, counts, onShow }: ViewTabsProps) {
@@ -29,30 +33,26 @@ export function useViewTabs({ filters, savedId, counts, onShow }: ViewTabsProps)
       const next = viewPick(value, views);
       onShow(next.filters, next.savedId);
     },
-    menu: [
-      {
-        id: 'rename',
-        label: t.crm.contacts.web.list.renameViewTitle,
-        onSelect: () => setDialog('rename'),
+    menu: viewMenu({
+      rename: () => setDialog('rename'),
+      remove: () => {
+        remove.reset();
+        setDialog('delete');
       },
-      {
-        id: 'delete',
-        label: t.crm.contacts.web.list.deleteView,
-        onSelect: () => setDialog('delete'),
-        danger: true,
-      },
-    ],
+    }),
     dialog,
     openSave: () => setDialog('save'),
     close,
     save: (name: string) => add.mutateAsync({ name, filters }).then(showSaved),
     rename: (name: string) => rename.mutateAsync({ id, patch: { name } }).then(showSaved),
-    remove: () => {
-      void remove.mutateAsync(id).then(() => {
-        onShow({ view: 'all' }, null);
-        close();
-      });
-    },
+    remove: () =>
+      remove.mutate(id, {
+        onSuccess: () => {
+          onShow({ view: 'all' }, null);
+          close();
+        },
+      }),
+    removeError: contactErrorText(remove.error),
     busy: [add, rename, remove].some((write) => write.isPending),
   };
 }

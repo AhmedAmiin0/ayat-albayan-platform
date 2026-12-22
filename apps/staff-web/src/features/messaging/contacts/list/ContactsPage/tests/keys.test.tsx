@@ -1,8 +1,9 @@
+import { counted } from '@ab/core';
 import { fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mockCall } from '@ab/testing/mock-call';
 import { t } from '@ab/web-kit';
-import { ContactsPage } from '@/features/messaging/contacts/list/ContactsPage';
+import { ContactsHost } from '@/features/messaging/contacts/testing/route-hosts';
 import { answerList } from '@/features/messaging/contacts/testing/contacts-api';
 import { ALL_KEYS, renderContacts } from '@/features/messaging/contacts/testing/contacts-harness';
 import { aRow } from '@/features/messaging/contacts/testing/contacts-fixture';
@@ -31,9 +32,9 @@ async function pickTwo() {
 describe('each action needs its key', () => {
   it('the admin sees every header and bulk action, and never «إرسال بث»', async () => {
     answerList(mockApi, { rows: [aRow(1), aRow(2)] });
-    renderContacts(<ContactsPage base="admin" />);
+    renderContacts(<ContactsHost base="admin" />);
     await pickTwo();
-    expect(screen.getByText(B.selected.replace('{n}', '2'))).toBeTruthy();
+    expect(screen.getByText(counted(B.selected, 2))).toBeTruthy();
     for (const name of [L.import, L.tags, L.fields])
       expect(screen.getByRole('link', { name })).toBeTruthy();
     expect(screen.getByRole('button', { name: L.create })).toBeTruthy();
@@ -48,14 +49,14 @@ describe('each action needs its key', () => {
     ['fields.manage', L.fields],
   ] as const)('without %s the header has no «%s»', async (key, name) => {
     answerList(mockApi, { rows: [aRow(1)] });
-    renderContacts(<ContactsPage base="admin" />, { keys: ALL_KEYS.filter((k) => k !== key) });
+    renderContacts(<ContactsHost base="admin" />, { keys: ALL_KEYS.filter((k) => k !== key) });
     await screen.findByText('جهة 1');
     expect(screen.queryByRole('link', { name })).toBeNull();
   });
 
   it('without contacts.edit: no «جهة اتصال جديدة», no add or remove tag', async () => {
     answerList(mockApi, { rows: [aRow(1), aRow(2)] });
-    renderContacts(<ContactsPage base="admin" />, {
+    renderContacts(<ContactsHost base="admin" />, {
       keys: ALL_KEYS.filter((k) => k !== 'contacts.edit'),
     });
     await pickTwo();
@@ -70,7 +71,7 @@ describe('each action needs its key', () => {
     [['contacts.merge'], B.merge],
   ] as const)('without %j the bulk bar has no «%s»', async (keys, name) => {
     answerList(mockApi, { rows: [aRow(1), aRow(2)] });
-    renderContacts(<ContactsPage base="admin" />, {
+    renderContacts(<ContactsHost base="admin" />, {
       keys: ALL_KEYS.filter((k) => !keys.some((key) => key === k)),
     });
     await pickTwo();
@@ -79,7 +80,7 @@ describe('each action needs its key', () => {
 
   it('sales: no import, tags or fields pages (admin pages), the list itself stays', async () => {
     answerList(mockApi, { rows: [aRow(1)] });
-    renderContacts(<ContactsPage base="sales" />, { role: 'sales' });
+    renderContacts(<ContactsHost base="sales" />, { role: 'sales' });
     expect((await screen.findByRole('link', { name: 'جهة 1' })).getAttribute('href')).toBe(
       `/sales/contacts/${aRow(1).id}`,
     );

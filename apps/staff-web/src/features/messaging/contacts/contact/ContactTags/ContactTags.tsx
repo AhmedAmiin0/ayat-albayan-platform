@@ -1,4 +1,4 @@
-import { t } from '@ab/web-kit';
+import { FormAlert, t } from '@ab/web-kit';
 import type { ContactTagsProps } from './ContactTags.types';
 import { TagAdd } from './TagAdd';
 import { TagChips } from './TagChips';
@@ -33,6 +33,7 @@ export function ContactTags(props: ContactTagsProps) {
           disabled={!v.canAddNew}
         />
       )}
+      {v.error && <FormAlert>{v.error}</FormAlert>}
     </section>
   );
 }
