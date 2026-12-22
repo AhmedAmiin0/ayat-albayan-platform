@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { NOW, PHONE, reopenOf, STAFF, staffText, windowFakes } from '@/modules/messaging/whatsapp/sender/window/window.fakes';
+import { NOW, PHONE, inboundsOf, reopenOf, STAFF, staffText, windowFakes } from '@/modules/messaging/whatsapp/sender/window/window.fakes';
 
 // The starter template goes ONLY when a staff member presses send in
 // a closed window; the message is held and released on the family's reply. Fakes only.
@@ -45,7 +45,7 @@ describe('a send in a closed window', () => {
     const waiting = { ...held, scheduled_for: held.created_at, expires_at: '2026-11-10T07:59:00Z' };
     f.repo.waiting.mockResolvedValue([{ ...waiting, error_text: null }] as never);
     f.repo.reopens.mockResolvedValue([reopenOf({ created_at: '2026-11-03T07:59:30Z' })]);
-    f.repo.lastChatInbound.mockResolvedValue(new Map([[PHONE, '2026-11-03T09:00:00Z']]));
+    f.lineRepo.inbounds.mockResolvedValue(inboundsOf(PHONE, { chat: '2026-11-03T09:00:00Z' }));
     await expect(f.release.run(NOW)).resolves.toBe(1);
     expect(f.repo.release).toHaveBeenCalledExactlyOnceWith(['h1']);
   });

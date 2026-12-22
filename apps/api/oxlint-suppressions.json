@@ -4035,9 +4035,6 @@
     "max-depth": {
       "count": 1
     },
-    "complexity": {
-      "count": 1
-    },
     "stylistic/max-len": {
       "count": 7
     }
@@ -4112,11 +4109,6 @@
   "src/modules/messaging/whatsapp/sender/message.worker.ts": {
     "complexity": {
       "count": 2
-    }
-  },
-  "src/modules/messaging/whatsapp/sender/send-line.ts": {
-    "stylistic/max-len": {
-      "count": 1
     }
   },
   "src/modules/messaging/whatsapp/sender/send-plan.ts": {

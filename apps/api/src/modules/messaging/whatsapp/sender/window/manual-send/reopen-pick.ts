@@ -1,13 +1,17 @@
 import type { ReopenFields, ThreadView } from '@ab/shared';
 import type { WaLine } from '@ab/catalog';
-import { reopenChoiceOf } from '@ab/shared';
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import { reopenChoiceOf, type CrmNamed } from '@ab/shared';
+import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import {
   DAY_MS,
   nextReopenKey,
   reopenLive,
 } from '@/modules/messaging/whatsapp/sender/window/reopen-state';
 import { WindowSettings } from '@/modules/messaging/whatsapp/sender/window/window.settings';
+import {
+  ReopenLine,
+  type MovedReopen,
+} from '@/modules/messaging/whatsapp/sender/window/reopen-line';
 import { ReopenPickRepo, type ReopenBubble } from './reopen-pick.repo';
 import { httpError } from '@/common/http/errors';
 
@@ -15,6 +19,8 @@ import { httpError } from '@/common/http/errors';
 export interface ReopenStamp {
   dedup: string;
   expiresAt: string;
+  /** A new reopen moved to the notifications number (ReopenLine); absent: the template's line. */
+  from?: MovedReopen;
 }
 
 /** The picked template's line, and when it is sent. */
@@ -24,6 +30,9 @@ interface PickAt {
   now: Date;
   /** Who sends which template: a retry of their own live reopen replays it (rule 8). */
   by: { actorId: string; key: string };
+  /** The picked template and who sends it, for ReopenLine; absent (an old caller): chat. */
+  template?: CrmNamed;
+  teacher?: boolean;
 }
 
 /** The same staff member's live reopen of the same template: a retried POST, not a second. */
@@ -56,6 +65,7 @@ export class ReopenPick {
   constructor(
     @Inject(ReopenPickRepo) private readonly repo: ReopenPickRepo,
     @Inject(WindowSettings) private readonly settings: WindowSettings,
+    @Optional() @Inject(ReopenLine) private readonly lines?: ReopenLine,
   ) {}
 
   /** The picked template's stamp; throws the reason it cannot reopen this chat now. */
@@ -67,7 +77,14 @@ export class ReopenPick {
     if (live) return { dedup: retryKey(live, at.by), expiresAt };
     const dedup = nextReopenKey(at.phone, rows, at.now);
     if (!dedup) throw httpError(409, 'reopen_tries_used');
-    return { dedup, expiresAt };
+    return { dedup, expiresAt, ...(await this.fromOf(at)) };
+  }
+
+  private async fromOf(at: PickAt): Promise<Pick<ReopenStamp, 'from'>> {
+    const { phone, template } = at;
+    const teacher = Boolean(at.teacher);
+    const from = template ? await this.lines?.from({ phone, template, teacher }) : null;
+    return from ? { from } : {};
   }
 
   /**

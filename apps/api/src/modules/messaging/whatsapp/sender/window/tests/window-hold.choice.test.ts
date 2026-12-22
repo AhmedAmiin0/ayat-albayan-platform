@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { NO_TEMPLATE_NOTE } from '@/modules/messaging/whatsapp/sender/window/window-reopen';
-import { NOW, PHONE, staffText, windowFakes } from '@/modules/messaging/whatsapp/sender/window/window.fakes';
+import { NOW, PHONE, inboundsOf, staffText, windowFakes } from '@/modules/messaging/whatsapp/sender/window/window.fakes';
 
 // With no template chosen the text is held until the family writes; fakes only.
 
@@ -88,7 +88,7 @@ describe('WindowRelease — a text held without a template', () => {
   it("the family's next message releases it (sent through the normal sender)", async () => {
     f = windowFakes();
     f.repo.waiting.mockResolvedValue([held] as never);
-    f.repo.lastChatInbound.mockResolvedValue(new Map([[PHONE, '2026-11-03T09:00:00Z']]));
+    f.lineRepo.inbounds.mockResolvedValue(inboundsOf(PHONE, { chat: '2026-11-03T09:00:00Z' }));
     await expect(f.release.run(NOW)).resolves.toBe(1);
     expect(f.repo.release).toHaveBeenCalledWith(['w1']);
   });

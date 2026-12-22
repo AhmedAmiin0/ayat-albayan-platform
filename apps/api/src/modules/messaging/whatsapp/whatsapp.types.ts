@@ -102,7 +102,8 @@ export interface WhatsappClient {
   /** Evolution Baileys: ms before `to` may go (pacing) and the daily cap; absent = no pacing. */
   pace?(to: string): { waitMs: number; dailyCap: number; gapMs: number } | null;
   markRead(waMessageId: string): Promise<void>; // blue ticks (POST /messages {status:'read'})
-  getTemplates(): Promise<MetaTemplate[]>; // all pages; read-only (safe for the health check)
+  /** All pages, read-only. `stored`: a crm line's own rows as they are, no re-sync from Meta. */
+  getTemplates(how?: 'stored'): Promise<MetaTemplate[]>;
   /**
    * Creates the template on Meta (status PENDING). Only ever from the explicit admin route. A
    * document header needs `headerHandle` from uploadSample (Meta's sample for the reviewer).
