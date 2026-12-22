@@ -3798,6 +3798,8 @@
       "openPackages": "باقات مفتوحة: {n}",
       "showStudents": "عرض الطلاب",
       "hideStudents": "إخفاء الطلاب",
+      "showPackage": "عرض تفاصيل الباقة",
+      "hidePackage": "إخفاء تفاصيل الباقة",
       "pickStudent": "لأيّ طالب؟"
     },
     "convertedLead": "تحوّل إلى طالب",

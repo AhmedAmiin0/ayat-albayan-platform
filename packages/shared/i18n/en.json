@@ -3798,6 +3798,8 @@
       "openPackages": "Open packages: {n}",
       "showStudents": "Show students",
       "hideStudents": "Hide students",
+      "showPackage": "Show package details",
+      "hidePackage": "Hide package details",
       "pickStudent": "Which student?"
     },
     "convertedLead": "Became a student",
