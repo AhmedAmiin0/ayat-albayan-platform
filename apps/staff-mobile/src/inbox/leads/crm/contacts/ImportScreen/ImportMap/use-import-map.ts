@@ -1,5 +1,5 @@
 import { crmFieldsQuery, crmTagsQuery } from '@ab/client-core';
-import type { CrmField, CrmTag } from '@ab/shared';
+import { manyPhoneColumns, type CrmField, type CrmTag } from '@ab/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { t } from '@ab/mobile-kit';
@@ -101,6 +101,7 @@ export function useImportMap(p: ImportMapProps) {
   const groups = choiceGroups({ c, set, tags, people, me });
   return {
     columns: columnsOf(p, fields, setColumn),
+    twoPhones: manyPhoneColumns(c.mapping),
     sheetOpen: column !== null,
     sheetTitle: p.job.columns[column ?? -1] ?? '',
     targets: targetChoices(fields),

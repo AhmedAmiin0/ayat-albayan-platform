@@ -1,4 +1,4 @@
-import { crmImportCountrySchema, crmImportRuleSchema } from '@ab/shared';
+import { crmImportCountrySchema, crmImportRuleSchema, manyPhoneColumns } from '@ab/shared';
 import { useId } from 'react';
 import { t } from '@ab/web-kit';
 import {
@@ -16,9 +16,9 @@ export function useMapStep({ imp, fields, choices, onChange }: MapStepProps) {
     onChange({ mapping: choices.mapping.map((m, at) => (at === i ? targetOf(value) : m)) });
   return {
     headingId: useId(),
-
     intro: S.mapIntro.replace('{file}', imp.file_name),
     targets: targetOptions(fields),
+    twoPhones: manyPhoneColumns(choices.mapping.map((m) => m.kind)),
     rows: imp.columns.map((column, i) => {
       const target = choices.mapping[i] ?? { kind: 'ignore' as const };
       const status = statusOf(target, { sample: imp.samples[i] ?? '', fields });

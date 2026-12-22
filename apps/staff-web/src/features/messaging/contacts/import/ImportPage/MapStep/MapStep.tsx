@@ -13,6 +13,11 @@ export function MapStep(props: MapStepProps) {
         {v.intro}
       </p>
       <MapTable rows={v.rows} targets={v.targets} />
+      {v.twoPhones && (
+        <p role="status" className="text-sm font-semibold text-ink">
+          {t.crm.contacts.common.twoPhoneColumns}
+        </p>
+      )}
       <RadioChips
         name="import-rule"
         legend={t.crm.contacts.web.import.ruleLegend}

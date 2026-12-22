@@ -23,6 +23,7 @@ export function ImportMap(props: ImportMapProps) {
           />
         ))}
       </InsetGroup>
+      {m.twoPhones ? <Note>{t.crm.contacts.common.twoPhoneColumns}</Note> : null}
       <PillGroups groups={m.groups} />
       <Field
         label={t.crm.contacts.phone.import.newTag}
