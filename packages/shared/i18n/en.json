@@ -11591,12 +11591,12 @@
         },
         "skip": {
           "not_found": "Not found, or not one you may see",
-          "no_chat": "Has no chat yet, so it cannot be assigned",
+          "no_chat": "Has no chat yet",
           "already": "Already done",
           "owned": "Owned by someone else",
-          "two_guardians": "Cannot merge: both are linked to a guardian (two families)",
-          "two_teachers": "Cannot merge: both are linked to a teacher",
-          "same": "A contact cannot be merged with itself"
+          "two_guardians": "Both are linked to a guardian (two families)",
+          "two_teachers": "Both are linked to a teacher",
+          "same": "They are the same contact"
         },
         "fieldKinds": {
           "text": "Text",
@@ -11617,6 +11617,11 @@
           "too_many_rows": "The file has more than 5,000 rows",
           "not_csv": "Pick a CSV file",
           "empty_file": "The file is empty",
+          "phone_taken": "This number belongs to another contact",
+          "field_name_taken": "A field with this name exists",
+          "choices_removed": "A saved choice cannot be removed; only add new ones",
+          "too_many_columns": "The file has more than 60 columns",
+          "unreadable": "The file could not be read; pick another one",
           "failed": "Could not save. Try again."
         },
         "type": {
@@ -11810,7 +11815,7 @@
             "created": "New contacts",
             "existing": "Already there",
             "skipped": "Rows skipped",
-            "invalid": "Invalid numbers",
+            "invalid": "Invalid rows",
             "repeated": "Rows repeated in the file",
             "no_phone": "Rows with no number: their note is not kept and they get no owner"
           },
@@ -11870,7 +11875,10 @@
             "fieldValue": "Field value",
             "fieldApply": "Apply",
             "fieldClear": "Remove the field filter",
-            "fieldNone": "No field"
+            "fieldNone": "No field",
+            "mine": "Me",
+            "stageLead": "Lead: {stage}",
+            "stageStudent": "Student: {stage}"
           },
           "columns": {
             "select": "Select all",
@@ -11891,7 +11899,13 @@
         },
         "bulk": {
           "label": "Actions on the selection",
-          "selected": "{n} selected",
+          "selected": {
+            "one": "1 selected",
+            "two": "2 selected",
+            "few": "{n} selected",
+            "other": "{n} selected"
+          },
+          "max": "At most {n} contacts can be selected at a time",
           "addTag": "Add tag",
           "removeTag": "Remove tag",
           "assign": "Assign to…",
@@ -11904,12 +11918,22 @@
           "me": "Me",
           "nobody": "No owner",
           "apply": "Apply",
-          "done": "Done on {n}",
-          "skipped": "{n} left out",
+          "done": {
+            "one": "Done on 1 contact",
+            "two": "Done on 2 contacts",
+            "few": "Done on {n} contacts",
+            "other": "Done on {n} contacts"
+          },
+          "skipped": {
+            "one": "1 left out",
+            "two": "2 left out",
+            "few": "{n} left out",
+            "other": "{n} left out"
+          },
           "skippedRow": "{name}: {reason}",
           "resultTitle": "Result",
           "mergeTitle": "Merge two duplicate contacts",
-          "mergeHint": "Pick the contact that stays. Channels, chats, tags and fields move to it; no official record changes.",
+          "mergeHint": "Pick the contact that stays. Channels, chats, tags and fields move to it; no official record changes. When both have a value in the same field, the kept contact's value stays. A merge cannot be undone.",
           "mergeKeep": "Stays",
           "mergeConfirm": "Merge",
           "merged": "Merged",
@@ -11947,6 +11971,8 @@
           "openChat": "Open the chat",
           "chatStatus": "Chat status: {status}",
           "owner": "Owner: {name}",
+          "type": "Type: {type}",
+          "stage": "Stage: {stage}",
           "edit": "Edit"
         },
         "form": {
@@ -11992,6 +12018,8 @@
           "kind": "Type",
           "choices": "Choices",
           "choicesHint": "Separate the choices with commas.",
+          "savedChoices": "Saved choices (they stay as they are)",
+          "newChoices": "New choices",
           "empty": "No custom fields yet.",
           "archiveHint": "Archiving hides the field; its values are kept.",
           "choices_kind": "A choice field needs at least one choice; other types take none",
@@ -12040,7 +12068,8 @@
           "status": {
             "matched": "Matched",
             "ignored": "Not imported",
-            "phone": "Local numbers get the country code"
+            "phone": "Local numbers get the country code",
+            "check": "Check the values"
           },
           "ruleLegend": "If the number or handle already exists",
           "rules": {
@@ -12063,7 +12092,7 @@
             "created": "New contacts",
             "existing": "Already exist",
             "skipped": "Rows skipped",
-            "invalid": "Invalid numbers",
+            "invalid": "Invalid rows",
             "repeated": "Rows repeated in the file",
             "no_phone": "Rows with no number: their note is not kept and they get no owner"
           },
@@ -12082,7 +12111,17 @@
           "run": "Start the import",
           "resume": "Continue the import",
           "running": "Importing. You can leave this page; it carries on by itself.",
-          "progress": "Importing {n} rows…",
+          "progress": {
+            "one": "Importing 1 row…",
+            "two": "Importing 2 rows…",
+            "few": "Importing {n} rows…",
+            "other": "Importing {n} rows…"
+          },
+          "existingRule": {
+            "fill": "Already exist: completed",
+            "replace": "Already exist: replaced",
+            "skip": "Already exist: skipped"
+          },
           "finished": "Import finished",
           "failed": "The import could not finish",
           "report": "Report",
