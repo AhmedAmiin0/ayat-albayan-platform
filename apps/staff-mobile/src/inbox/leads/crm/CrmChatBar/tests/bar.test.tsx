@@ -46,9 +46,10 @@ test('a chat not opened from the gated list: no bar and no crm request', async (
 });
 
 test('opening it: the status «بانتظار الرد», the owner, and viewing + read posted once', async () => {
+  answerCrm(mockApi, { state: stateOf({ assignee: HIND }) });
   await show();
   expect(await screen.findByText(t.crm.inbox.status.pending)).toBeTruthy();
-  expect(screen.getByText(t.crm.inbox.tabs.unassigned)).toBeTruthy();
+  expect(screen.getByTestId('crm-owner')).toHaveTextContent(A.assignedTo.replace('{name}', 'هند'));
   await waitFor(() => expect(writesTo('/viewing')).toHaveLength(1));
   expect(writesTo('/read')).toHaveLength(1);
 });
@@ -90,4 +91,20 @@ test('one bar row that never wraps nor grows; the sheets sit outside the bar', a
   await fireEvent.press(screen.getByRole('button', { name: A.more }));
   expect(await screen.findByTestId('crm-actions')).toBeTruthy();
   expect(within(screen.getByTestId('crm-chat-bar')).queryByTestId('crm-actions')).toBeNull();
+});
+
+test('unassigned with «استلام المحادثة» on the bar: the button says it, so no owner text', async () => {
+  await show();
+  const claim = await screen.findByRole('button', { name: A.claim });
+  expect(claim).toBeTruthy();
+  expect(screen.queryByTestId('crm-owner')).toBeNull();
+  expect(screen.queryByText(t.crm.inbox.tabs.unassigned)).toBeNull();
+});
+
+test('at 360 dp and a large font only the status chip shrinks; the claim and icons stay whole', async () => {
+  await show();
+  await screen.findByRole('button', { name: A.claim });
+  expect(screen.getByTestId('crm-status')).toHaveStyle({ flexShrink: 1 });
+  expect(screen.getByTestId('crm-primary')).toHaveStyle({ flexShrink: 0, marginStart: 'auto' });
+  expect(screen.getByRole('button', { name: A.more })).not.toHaveStyle({ flexShrink: 1 });
 });

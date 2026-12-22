@@ -37,3 +37,13 @@ test('paid in full: no payment word in the fold', async () => {
   await panel(child({ subscription: sub({ due_amount: 0, paid_amount: 120, lessons_used: 2 }) }));
   expect(screen.getByText('يوسف · بقيت 6 حلقات')).toBeTruthy();
 });
+
+test('on a narrow phone the line shrinks and ends in an ellipsis; chevron and pill stay whole', async () => {
+  await panel();
+  const line = `يوسف · ${unpaid} · بقيت حلقتان`;
+  expect(screen.getByTestId('student-fold')).toHaveStyle({ flexShrink: 1 });
+  expect(screen.getByText(line)).toHaveStyle({ flexShrink: 1 });
+  expect(screen.getByText(line).props.ellipsizeMode ?? 'tail').toBe('tail');
+  expect(screen.getByTestId('button-icon')).not.toHaveStyle({ flexShrink: 1 });
+  expect(screen.getByTestId('subscribe-action')).toHaveStyle({ flexShrink: 0 });
+});
