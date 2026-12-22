@@ -26,7 +26,7 @@ interface Person {
 }
 
 /**
- * «إليّ» with inbox.claim or inbox.assign; colleagues and nobody with inbox.assign only
+ * "To me" with inbox.claim or inbox.assign; colleagues and nobody with inbox.assign only
  * (docs/77 contacts plan «Keys»).
  */
 function assignChoices(access: ContactsAccess, people: readonly Person[]): FilterPill<string>[] {

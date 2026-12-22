@@ -14,7 +14,7 @@ export function ContactNotes({ notes }: ContactNotesProps) {
         {lines.length === 0 ? <Note>{t.crm.contacts.phone.contact.noNotes}</Note> : null}
         {lines.map((n) => (
           <View key={n.id} style={{ gap: space[1] }}>
-            <AppText style={{ fontSize: type.size.xs, color: color.ink3 }}>{n.by}</AppText>
+            <AppText style={{ fontSize: type.size.xs, color: color.ink2 }}>{n.by}</AppText>
             <AppText style={{ fontSize: type.size.sm, color: color.ink }}>{n.body}</AppText>
           </View>
         ))}

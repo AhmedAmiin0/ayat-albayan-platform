@@ -37,7 +37,7 @@ interface Person {
   name: string;
 }
 
-/** «أنا» first for everyone, then the people who may own a contact. */
+/** "Me" first for everyone, then the people who may own a contact. */
 export const ownerPills = (me: string | null, people: readonly Person[]): FilterPill<string>[] => [
   any(),
   ...meFirst(me, people, t.crm.contacts.phone.filters.mine),

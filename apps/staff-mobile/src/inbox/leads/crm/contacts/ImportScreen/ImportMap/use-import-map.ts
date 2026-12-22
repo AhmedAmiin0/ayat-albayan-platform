@@ -28,7 +28,7 @@ const tagPillsOf = (tags: readonly CrmTag[]) => [
 
 type People = readonly { id: string; name: string }[];
 
-/** «أنا» first when the viewer may own contacts (the run accepts only these people). */
+/** "Me" first when the viewer may own contacts (the run accepts only these people). */
 const ownerPillsOf = (me: string | null, people: People) => [
   { value: NO_OWNER, label: I.ownerNone },
   { value: AUTO_OWNER, label: I.ownerAuto },

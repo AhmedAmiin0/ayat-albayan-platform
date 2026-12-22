@@ -50,7 +50,7 @@ export function useContactsFilters() {
       setSheet(null);
       setFilters({ ...next, q: filters.q });
     },
-    /** A deleted view leaves the list on «الكل». */
+    /** A deleted view leaves the list on "all". */
     toAll: () => pickChip('all', ALL),
   };
 }

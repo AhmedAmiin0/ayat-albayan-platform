@@ -99,7 +99,7 @@ interface Answers {
   people?: { id: string; name: string }[];
 }
 
-/** A colleague the owner pickers offer after «أنا». */
+/** A colleague the owner pickers offer after "me". */
 export const COLLEAGUE = { id: 'a1000000-0000-4000-8000-0000000000bb', name: 'منى' };
 
 const noAnswers = (): Required<Answers> => ({
