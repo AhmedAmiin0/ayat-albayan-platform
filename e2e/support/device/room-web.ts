@@ -1,0 +1,40 @@
+import type { Browser, Page } from '@playwright/test';
+import { ar } from '../core/fixtures';
+import { expectConnected } from '../teaching/classroom-live';
+import { bookRoom, expectBookPage } from '../teaching/books';
+import { markWords, turn } from '../teaching/mushaf';
+import { wordAt } from '../teaching/mushaf-probe';
+import { openTeacher, shareMushaf } from '../teaching/mushaf-room';
+
+// The other person in the room while the phone is filmed: the teacher in the staff web room
+// (Playwright, fake camera and microphone), as the live classroom specs open her.
+
+/** The teacher in the lesson's web room, connected with the phone (two people). */
+export async function teacherInRoom(browser: Browser, lessonId: string): Promise<Page> {
+  const teacher = await openTeacher(browser, lessonId);
+  await expectConnected(teacher, 2);
+  return teacher;
+}
+
+/** Shares the Quran page, turns it once and marks its second word: the phone follows. */
+export async function teacherQuranPage(teacher: Page): Promise<void> {
+  await shareMushaf(teacher, []);
+  await turn(teacher, 'next');
+  await markWords(teacher, { tool: 'mistake', keys: [await wordAt(teacher, 1)] });
+}
+
+/** Opens the book `title` for everyone and turns to its second page. */
+export async function teacherBook(teacher: Page, title: string): Promise<void> {
+  const ui = bookRoom(teacher);
+  await ui.button.click();
+  await ui.pick(title).click();
+  await expectBookPage(teacher, 1);
+  await ui.next.click();
+  await expectBookPage(teacher, 2);
+}
+
+/** Allows the student's screen share ask from the banner. */
+export async function teacherAllowsShare(teacher: Page): Promise<void> {
+  const allow = teacher.getByRole('button', { name: ar.classroom.phoneShare.allow, exact: true });
+  await allow.click({ timeout: 30_000 });
+}

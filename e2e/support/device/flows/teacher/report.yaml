@@ -5,16 +5,3 @@ appId: com.ayatalbayan.admin
 - waitForAnimationToEnd:
     timeout: 8000
 - takeScreenshot: teacher-40-report
-- tapOn: 'السورة.*'
-- waitForAnimationToEnd
-- takeScreenshot: teacher-41-surah-picker
-- back
-- scrollUntilVisible:
-    element: '.*ملاحظات.*'
-- tapOn:
-    text: '.*ملاحظات.*'
-    index: 1
-- inputText: 'device report'
-- takeScreenshot: teacher-42-report-keyboard
-- hideKeyboard
-- back

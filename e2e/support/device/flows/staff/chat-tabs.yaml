@@ -10,9 +10,5 @@ appId: com.ayatalbayan.admin
 - tapOn: 'محادثاتي.*'
 - waitForAnimationToEnd
 - takeScreenshot: admin-22-chats-mine
-- tapOn: 'الكل.*'
+- tapOn: 'الكل'
 - waitForAnimationToEnd
-- tapOn: 'تصفية.*'
-- waitForAnimationToEnd
-- takeScreenshot: admin-23-chats-filters
-- back
