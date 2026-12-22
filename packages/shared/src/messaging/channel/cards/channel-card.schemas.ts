@@ -10,6 +10,7 @@ export const CHANNEL_CARD_TYPES = [
   'reschedule_answer',
   'lesson_started',
   'lesson_ended',
+  'lesson_reopened',
   'lesson_resource',
   'meeting_invite',
 ] as const;
@@ -39,7 +40,15 @@ export const channelCardSchema = z.discriminatedUnion('type', [
     starts_at: instant,
   }),
   card('lesson_started', { lesson_id: z.uuid(), ...run, ends_at: instant }),
-  card('lesson_ended', { lesson_id: z.uuid(), ...run, minutes: z.int().min(0) }),
+  /** ended_at: the end for everyone it tells of; a room reopened and ended again gets another. */
+  card('lesson_ended', {
+    lesson_id: z.uuid(),
+    ...run,
+    minutes: z.int().min(0),
+    ended_at: instant.optional(),
+  }),
+  /** reopen_id: the lesson_room.reopened event's id, one card per reopen. */
+  card('lesson_reopened', { lesson_id: z.uuid(), ...run, reopen_id: z.uuid() }),
   card('lesson_resource', {
     resource_id: z.uuid(),
     lesson_id: z.uuid(),

@@ -11,17 +11,14 @@ interface HintWords {
   soon: boolean;
 }
 
-const templateOnly = (): HintWords => {
-  const only = t.inbox.composer.windowTemplateOnly;
-  return { short: only, spoken: only, soon: true };
-};
-
 const open = (w: Extract<ReplyWindow, { kind: 'open' }>): HintWords => ({
   short: crmWindowChipText(t.crm.inbox.window, w),
   spoken: crmWindowOpenText(t.crm.inbox.window, w),
   soon: w.hoursLeft < SOON_HOURS,
 });
 
-/** The short chip and the whole sentence a screen reader hears; after 24 h a template only. */
-export const hintWords = (w: ReplyWindow): HintWords =>
-  w.kind === 'open' ? open(w) : templateOnly();
+/**
+ * The short chip and the whole sentence a screen reader hears; none after 24 h, when the reopen
+ * row over the composer already says only a template may go.
+ */
+export const hintWords = (w: ReplyWindow): HintWords | null => (w.kind === 'open' ? open(w) : null);

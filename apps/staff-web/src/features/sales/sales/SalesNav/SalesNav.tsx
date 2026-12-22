@@ -5,6 +5,7 @@ import { t } from '@ab/web-kit';
 // Each own-data page has its scope key; the assistant side (docs/16) has self.sales_academy.
 export const SALES_NAV_ITEMS = [
   { to: '/sales/inbox', label: t.sales.nav.chats, icon: 'chat', permission: 'inbox.read' },
+  { to: '/sales/contacts', label: t.crm.contacts.web.nav, icon: 'person', permission: 'contacts.read' },
   { to: '/sales/students', label: t.sales.nav.allStudents, icon: 'users', permission: 'self.sales_academy' },
   { to: '/sales/teachers', label: t.sales.nav.teachers, icon: 'teacher', permission: 'self.sales_academy' },
   { to: '/sales/live', label: t.sales.nav.live, icon: 'clock', permission: 'self.sales_academy' },

@@ -9,6 +9,7 @@ import {
 } from '@ab/shared';
 import { WaError } from '@/modules/messaging/whatsapp/whatsapp.types';
 import type { DueMessage } from '@/modules/messaging/whatsapp/sender/sender.due';
+import { answeredLine, type LineInbounds } from './reopen-line';
 
 // The 24 h window's pure rules: which refusal is the window, which row the
 // window holds, which template may reopen it, and which held rows the family has answered.
@@ -93,22 +94,39 @@ export interface WaitingRow {
   error_text: string | null;
   /** Its deadline, set by the hold: null = not held yet (the inbox's enqueue, a staff retry). */
   expires_at: string | null;
+  sent_by_teacher_id?: string | null;
 }
 
+const TEACHER_HEARS = { last_notifications_inbound_at: null };
+
+/** A teacher's text keeps its pinned chat number (docs/71 Part 2): only a chat answer counts. */
+const heardBy = (r: WaitingRow, seen: LineInbounds): LineInbounds =>
+  r.sent_by_teacher_id ? { ...seen, ...TEACHER_HEARS } : seen;
+
+/** WhatsApp's reply window: an older answer opens nothing now. */
+const WINDOW_MS = 24 * 60 * 60_000;
+
+/** After the hold began and within the window still open now. */
+const answerSince = (r: WaitingRow, now: number): number =>
+  Math.max(Date.parse(r.scheduled_for ?? r.created_at), now - WINDOW_MS);
+
+const answerOf = (r: WaitingRow, seen: LineInbounds | undefined, now: number): WaLine | null =>
+  seen ? answeredLine(heardBy(r, seen), answerSince(r, now)) : null;
+
 /**
- * The rows the family has answered: their phone's newest chat-line inbound is after the hold
- * began. Each row by its own phone only, so a reply never releases another family's text.
+ * The held rows answered after their hold began and within 24 h of now, by the number answered
+ * on (answeredLine: both, the newer). Each row by its own phone only, so a reply never releases
+ * another family's text.
  */
 export function answered(
   rows: readonly WaitingRow[],
-  lastChat: ReadonlyMap<string, string>,
-): string[] {
-  return rows
-    .filter((r) => {
-      const inbound = lastChat.get(r.phone_e164);
-      return (
-        inbound !== undefined && Date.parse(inbound) > Date.parse(r.scheduled_for ?? r.created_at)
-      );
-    })
-    .map((r) => r.id);
+  inbounds: ReadonlyMap<string, LineInbounds>,
+  now: Date,
+): Record<WaLine, string[]> {
+  const out: Record<WaLine, string[]> = { chat: [], notifications: [] };
+  for (const r of rows) {
+    const line = answerOf(r, inbounds.get(r.phone_e164), now.getTime());
+    if (line) out[line].push(r.id);
+  }
+  return out;
 }

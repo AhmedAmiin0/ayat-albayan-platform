@@ -107,9 +107,9 @@ export class CrmWhatsappClient implements WhatsappClient {
     this.connection();
   }
 
-  /** The CRM's rows after it re-syncs them from Meta (GET templates?sync=1). */
-  async getTemplates(): Promise<MetaTemplate[]> {
-    return crmTemplates(this.connection()).catch(older('the template list'));
+  /** The CRM's rows, re-synced from Meta first (slow) unless `stored`. */
+  async getTemplates(how?: 'stored'): Promise<MetaTemplate[]> {
+    return crmTemplates(this.connection(), how).catch(older('the template list'));
   }
 
   /** Created through the CRM's submit. A rejected one is edited in the CRM (no edit in its API). */

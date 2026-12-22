@@ -1,5 +1,6 @@
+import { crmLastLine } from '@ab/shared';
 import { t, useClock, useNow } from '@ab/web-kit';
-import { listTime } from '@/features/messaging/inbox/format';
+import { listTime, previewText } from '@/features/messaging/inbox/format';
 import { chatLink, useInboxMode } from '@/features/messaging/inbox/shared/mode';
 import { openChat } from '@/features/messaging/inbox/shared/search';
 import { useCrmScope } from '@/features/messaging/inbox/threads/crm/crm-inbox-context';
@@ -28,6 +29,7 @@ export function useCrmRow({ row, search, serverNow }: CrmRowProps) {
       name: title.name,
       nameDir: title.dir,
       time: listTime(row.last_message_at, clock, now),
+      lastLine: previewText(crmLastLine(row)),
       channel: W.channel[row.channel],
       status: W.status[row.status],
       owner: rowOwner(row, mode),

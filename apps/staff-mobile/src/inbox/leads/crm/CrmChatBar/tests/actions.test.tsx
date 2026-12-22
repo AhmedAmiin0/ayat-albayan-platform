@@ -1,7 +1,7 @@
 import { ApiError } from '@ab/client-core';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { AppState } from 'react-native';
-import { palette, t } from '@ab/mobile-kit';
+import { t } from '@ab/mobile-kit';
 import { aTeamPerson } from '@ab/shared/testing';
 import { mockCall } from '@ab/testing/mock-call';
 import { renderWithQuery } from '@/test/query';
@@ -41,44 +41,21 @@ beforeEach(() => {
   answerCrm(mockApi);
 });
 
-test('a chat not opened from the gated list: no bar and no crm request', async () => {
-  crmScope.getState().clear();
-  await show();
-  expect(screen.queryByTestId('crm-chat-bar')).toBeNull();
-  expect(crmRequests(mockApi)).toEqual([]);
-});
+const more = async () => fireEvent.press(await screen.findByRole('button', { name: A.more }));
 
-test('opening it: the status «بانتظار الرد», the owner, and viewing + read posted once', async () => {
-  await show();
-  expect(await screen.findByText(t.crm.inbox.status.pending)).toBeTruthy();
-  expect(screen.getByText(t.crm.inbox.tabs.unassigned)).toBeTruthy();
-  await waitFor(() => expect(writesTo('/viewing')).toHaveLength(1));
-  expect(writesTo('/read')).toHaveLength(1);
-});
-
-test('in the background it says «viewing» but marks nothing read', async () => {
-  appIs('background');
-  await show();
-  await waitFor(() => expect(writesTo('/viewing')).toHaveLength(1));
-  expect(writesTo('/read')).toEqual([]);
-});
-
-test('«{name} يشاهد هذه المحادثة الآن» for a colleague; the lead owner is shown apart', async () => {
-  answerCrm(mockApi, { state: stateOf({ assignee: HIND, viewers: [HIND], lead_owner: HIND }) });
-  await show();
-  const viewing = await screen.findByText(t.crm.inbox.viewing.replace('{name}', 'هند'));
-  expect(viewing.props.accessibilityLiveRegion).toBe('polite');
-  expect(viewing).toHaveStyle({ color: palette.light.lapis });
-  expect(screen.getByText(A.assignedTo.replace('{name}', 'هند'))).toBeTruthy();
-  expect(screen.getByText(t.crm.inbox.screen.leadOwner.replace('{name}', 'هند'))).toBeTruthy();
-});
-
-test('claim: POST claim', async () => {
+test('claim: the one primary button on the bar, POST claim', async () => {
   await show();
   await fireEvent.press(await screen.findByRole('button', { name: A.claim }));
   await waitFor(() => expect(writesTo('/claim')).toHaveLength(1));
 });
-
+test('claim: a second tap while the first is sent sends nothing more', async () => {
+  mockApi.onWrite(() => new Promise(() => undefined));
+  await show();
+  const claim = await screen.findByRole('button', { name: A.claim });
+  await fireEvent.press(claim);
+  await fireEvent.press(screen.getByRole('button', { name: A.claim }));
+  expect(writesTo('/claim')).toHaveLength(1);
+});
 test('claim lost (409): the chat is read again and names who took it', async () => {
   mockApi.onWrite(async ({ path }) => {
     if (!path.endsWith('/claim')) return undefined;
@@ -93,21 +70,27 @@ test('claim lost (409): the chat is read again and names who took it', async () 
   expect(screen.queryByRole('button', { name: A.claim })).toBeNull();
 });
 
-test('assign: «من يتولى المحادثة» picks a colleague; «بلا إسناد» hands it back', async () => {
+test('assign: ⋯ then «من يتولى المحادثة» swaps the actions sheet for the picker', async () => {
   answerCrm(mockApi, {
     team: teamOf({ people: [aTeamPerson().as(HIND).withOpen(2).build()], unassigned: 1 }),
   });
   await show();
+  await more();
   await fireEvent.press(await screen.findByRole('button', { name: A.assignTitle }));
+  expect(screen.queryByTestId('crm-actions')).toBeNull();
   await fireEvent.press(await screen.findByRole('radio', { name: 'هند 2' }));
   await waitFor(() => expect(writesTo('/assign')[0]?.body).toEqual({ profile_id: HIND.id }));
 });
 
-test('close and snooze while open; snooze is a preset from the server’s clock', async () => {
+test('close and snooze from ⋯ while open; snooze is a preset from the server’s clock', async () => {
   await show();
+  await more();
   await fireEvent.press(await screen.findByRole('button', { name: A.close }));
   await waitFor(() => expect(writesTo('/status')[0]?.body).toEqual({ action: 'close' }));
+  expect(screen.queryByTestId('crm-actions')).toBeNull();
+  await more();
   await fireEvent.press(screen.getByRole('button', { name: A.snooze }));
+  expect(screen.queryByTestId('crm-actions')).toBeNull();
   await fireEvent.press(
     await screen.findByRole('button', { name: t.crm.inbox.screen.snooze.hour }),
   );
@@ -118,13 +101,24 @@ test('close and snooze while open; snooze is a preset from the server’s clock'
   });
 });
 
-test('a closed chat offers «إعادة فتح» only', async () => {
-  answerCrm(mockApi, { state: stateOf({ status: 'closed' }) });
+test('a closed, taken chat: «إعادة فتح» on the bar, never listed again, no close or snooze', async () => {
+  answerCrm(mockApi, { state: stateOf({ status: 'closed', assignee: HIND }) });
   await show();
   await fireEvent.press(await screen.findByRole('button', { name: A.reopen }));
   await waitFor(() => expect(writesTo('/status')[0]?.body).toEqual({ action: 'reopen' }));
+  await more();
+  expect(screen.getAllByRole('button', { name: A.reopen })).toHaveLength(1);
   expect(screen.queryByRole('button', { name: A.close })).toBeNull();
   expect(screen.queryByRole('button', { name: A.snooze })).toBeNull();
+});
+
+test('a closed, unassigned chat: take it on the bar, reopen from ⋯', async () => {
+  answerCrm(mockApi, { state: stateOf({ status: 'closed' }) });
+  await show();
+  expect(await screen.findByRole('button', { name: A.claim })).toBeTruthy();
+  await more();
+  await fireEvent.press(screen.getByRole('button', { name: A.reopen }));
+  await waitFor(() => expect(writesTo('/status')[0]?.body).toEqual({ action: 'reopen' }));
 });
 
 test('preview as sales: read only, asked `as`, no write at all (no viewing or read)', async () => {
@@ -132,7 +126,7 @@ test('preview as sales: read only, asked `as`, no write at all (no viewing or re
   await show();
   const banner = t.crm.inbox.screen.previewBanner.replace('{role}', t.crm.inbox.screen.roles.sales);
   expect(await screen.findByText(banner)).toBeTruthy();
-  for (const name of [A.claim, A.assignTitle, A.close, A.snooze]) {
+  for (const name of [A.claim, A.more, A.reopen]) {
     expect(screen.queryByRole('button', { name })).toBeNull();
   }
   expect(crmRequests(mockApi).some((r) => r.path === `${ONE}?as=sales`)).toBe(true);

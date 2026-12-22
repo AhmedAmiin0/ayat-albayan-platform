@@ -83,7 +83,7 @@ export class ThreadSendService {
   ) {}
 
   /**
-   * H3: free text from the chat line (window open) or notifications; after every window it is held
+   * H3: free text from the number the family last wrote to; after every window it is held
    * behind the reopen template (chatLine); a teacher's too, from teacher_chat_number_id when set.
    */
   async text(s: ThreadSend<ThreadText>, now = new Date()): Promise<Sent> {
@@ -94,7 +94,7 @@ export class ThreadSendService {
     const thread = await this.queries.thread(s.phone);
     const at = { now, windows: () => this.queries.numberWindows(s.phone) };
     const fix = await correctionOf(this.corrections, s);
-    const from = await chatLine(thread, { ...at, teacher: s.scope });
+    const from = await chatLine(thread, { ...at, teacher: s.scope, about: fix.about });
     const reply = await replyOf(this.quotes, fix.send, from);
     assertRepliesToOriginal(fix.row.corrects_id, reply);
     const body = fix.send.input.text;
@@ -108,7 +108,7 @@ export class ThreadSendService {
    * allow-list: 403 template_not_allowed for any other. The sender picks the template's own
    * line at claim (docs/12 §13.3); a chat-line starter is stamped chat now (templateStamp), so the
    * chat lane sends it before the chat's next text (docs/42 42-7). `reopen` in a closed window: the
-   * staff-picked reopen template (ReopenPick: the window hold's `reopen:` key, so no second one).
+   * staff-picked reopen (ReopenPick: the hold's `reopen:` key; from the chat's own number).
    */
   async template(s: ThreadSend<ThreadTemplate>, now = new Date()): Promise<Sent> {
     if (s.scope) await this.teacherMay(s.scope, s);
@@ -127,7 +127,7 @@ export class ThreadSendService {
     if (template.header_format === 'document') throw httpError(400, 'needs_document');
     await assertSendable(template, s.input, this.queries);
     const thread = await this.queries.thread(s.phone);
-    const ask = { phone: s.phone, actorId: s.actorId, input: s.input, template, thread, now };
+    const ask = { ...s, template, thread, now, teacher: Boolean(s.scope) };
     const reopen = await reopenStamp(this.reopens, ask);
     return this.outbox.queue({
       ...outboundBase(s, thread),
@@ -135,7 +135,7 @@ export class ThreadSendService {
       template_key: s.input.key,
       template_params: s.input.params,
       lesson_id: s.input.lessonId ?? null,
-      ...templateStamp(template),
+      ...(reopen?.from ?? templateStamp(template)),
       ...(reopen ? { expires_at: reopen.expiresAt } : {}),
     });
   }

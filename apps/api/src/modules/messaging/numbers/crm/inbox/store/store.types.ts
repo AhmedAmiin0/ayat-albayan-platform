@@ -14,8 +14,15 @@ export type CrmQueueChat = Fns['crm_inbox_assign_queue']['Returns'][number];
 /** A chat's name and last message from v_threads, read with the page (one batched read). */
 export type CrmChatRow = Pick<
   Tables<'v_threads'>,
-  'display_name' | 'last_body' | 'last_direction' | 'last_media_mime'
->;
+  'display_name' | 'last_body' | 'last_direction' | 'last_media_mime' | 'last_template_key'
+> &
+  CrmLastMessage;
+
+/** The last message's own row: what tells a deletion, the ad's welcome or Meta's unsupported. */
+export interface CrmLastMessage {
+  last_payload: unknown;
+  last_deleted: boolean;
+}
 
 /** crm_inbox_page's filters; `after` is the keyset of the previous page's last row. */
 export interface CrmPageAsk {

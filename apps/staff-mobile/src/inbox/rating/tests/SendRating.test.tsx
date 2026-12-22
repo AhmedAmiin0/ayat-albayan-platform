@@ -5,7 +5,7 @@ import { ApiError, t } from '@ab/mobile-kit';
 import { createTestQueryClient, renderWithQuery } from '@/test/query';
 import { meetReminder, PHONE } from '@/inbox/shared/thread-fixtures';
 import * as ownSend from '@/inbox/thread/anchor/own-send';
-import { SendRating } from '@/inbox/rating/SendRating';
+import { RatingSheet } from '@/inbox/rating/RatingSheet';
 import { threadKeys } from '@/core/lib/keys';
 import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
@@ -26,7 +26,10 @@ const guardian = { phone_e164: PHONE, guardian_id: 'g1', display_name: 'أم ي�
 const rating = (status: TemplateView['status']): TemplateView =>
   ({ ...meetReminder, key: 'lesson_rating', status });
 const renderFor = () =>
-  renderWithQuery(<SendRating thread={guardian} />, createTestQueryClient({ meFromApi: true }));
+  renderWithQuery(
+    <RatingSheet open thread={guardian} onClose={jest.fn()} />,
+    createTestQueryClient({ meFromApi: true }),
+  );
 const send = () => screen.findByRole('button', { name: t.inbox.rating.send });
 const confirmText = t.mobileLeads.ratingConfirm.replace('{name}', 'أم يوسف');
 const backend = (permissions: string[], templates: TemplateView[] = [rating('approved')]) =>
@@ -45,6 +48,7 @@ async function ask() {
     expect((await send()).props.accessibilityState?.disabled).not.toBe(true),
   );
   await fireEvent.press(await send());
+  await screen.findByText(confirmText);
 }
 const confirm = () => fireEvent.press(screen.getByRole('button', { name: t.inbox.rating.send }));
 
@@ -86,7 +90,7 @@ test('a rating ask is a send from this device: an anchored chat goes live (docs/
   const sends = jest.spyOn(ownSend, 'markOwnSend');
   mockApiSend.mockResolvedValue(sentRow);
   const client = createTestQueryClient({ meFromApi: true });
-  await renderWithQuery(<SendRating thread={guardian} />, client);
+  await renderWithQuery(<RatingSheet open thread={guardian} onClose={jest.fn()} />, client);
   await ask();
   await confirm();
   await screen.findByText(t.inbox.rating.sent);
@@ -97,7 +101,7 @@ test('a queued send says it waits for the send gate and refetches the threads', 
   mockApiSend.mockResolvedValue(rated('queued'));
   const client = createTestQueryClient({ meFromApi: true });
   const invalidate = jest.spyOn(client, 'invalidateQueries');
-  await renderWithQuery(<SendRating thread={guardian} />, client);
+  await renderWithQuery(<RatingSheet open thread={guardian} onClose={jest.fn()} />, client);
   await ask();
   await confirm();
   expect(await screen.findByText(t.inbox.rating.queued)).toBeTruthy();

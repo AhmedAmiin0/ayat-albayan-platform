@@ -50,6 +50,7 @@ describe('ThreadSendService.template with reopen', () => {
     await service().template(ask(), NOW);
     expect(stamp).toHaveBeenCalledWith({
       phone: PHONE, line: 'chat', now: NOW, by: { actorId: 'u1', key: 'free_trial_invite' },
+      template: tpl(), teacher: false,
     });
     expect(queued()).toMatchObject({ dedup_key: STAMP.dedup, expires_at: STAMP.expiresAt });
   });

@@ -8,6 +8,15 @@ export interface RejoinState {
   note: string | null;
 }
 
+/** A room ended for everyone: its reopen window (the server's) and who may reopen it. */
+export interface EndedRoom {
+  reopenUntil: string | null;
+  /** The lesson whose reopened card is awaited over Realtime; null: none. */
+  lessonId: string | null;
+  /** The lesson's teacher or an admin; null for anyone else. */
+  reopen: (() => Promise<unknown>) | null;
+}
+
 export interface RoomClosingProps {
   kind: ClosingKind;
   /** Staff keep their plain left screen (closing-kinds.ts). */
@@ -19,4 +28,6 @@ export interface RoomClosingProps {
   /** Back to the page that opened the room, never a dead end. */
   onBack?: (() => void) | undefined;
   rejoin?: RejoinState | undefined;
+  /** kind final: the ended screen offers reopen or retry while the lesson time runs. */
+  ended?: EndedRoom | undefined;
 }

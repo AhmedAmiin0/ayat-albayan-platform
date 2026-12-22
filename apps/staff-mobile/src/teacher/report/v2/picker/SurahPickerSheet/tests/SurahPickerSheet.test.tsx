@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen, within } from '@testing-library/react-native';
+import { keyboardAt, laidOut } from '@ab/mobile-kit/testing';
 import { t } from '@ab/mobile-kit';
 import { startDraft } from '@/teacher/report/v2/picker/picker-state';
 import { SurahPickerSheet } from '@/teacher/report/v2/picker/SurahPickerSheet/SurahPickerSheet';
@@ -115,4 +116,13 @@ test('digits typed before a surah change are dropped: «تمّ» writes the rang
   await fireEvent.press(screen.getByRole('radio', { name: 'القلم' }));
   await fireEvent.press(screen.getByRole('button', { name: p.done }));
   expect(onDone).toHaveBeenLastCalledWith([{ surah: 68, from: 1, to: 52 }]);
+});
+
+test('typing an ayah number lifts the sheet over the keyboard, «تمّ» with it', async () => {
+  await open();
+  const frame = await laidOut('picker-sheet-keyboard');
+  expect(within(frame).getByRole('button', { name: p.done })).toBeTruthy();
+  await keyboardAt(480);
+  expect(frame).toHaveStyle({ paddingBottom: 320 });
+  await keyboardAt(null);
 });

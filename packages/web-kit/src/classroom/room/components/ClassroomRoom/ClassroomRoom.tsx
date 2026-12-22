@@ -1,5 +1,5 @@
 import type { RoomJoinResult } from '@ab/schedule';
-import { closingOf } from '@ab/web-kit/classroom/closing/closing-kinds';
+import { closingOf, endedRoomOf } from '@ab/web-kit/classroom/closing/closing-kinds';
 import { RoomClosing, type RejoinState } from '@ab/web-kit/classroom/closing/RoomClosing';
 import { DeviceCheck } from '@ab/web-kit/classroom/entry/DeviceCheck';
 import { useRoomEntry } from '@ab/web-kit/classroom/entry/use-room-entry';
@@ -33,8 +33,8 @@ export interface ClassroomRoomProps {
   chat?: RoomChatSlot | null;
   /** Back to the page from the device check and closing screens. */
   onBack?: () => void;
-  /** The parent's rejoin state; 410 lesson_ended makes the end final. */
-  rejoin?: RejoinState & { endedForAll: boolean };
+  /** The parent's rejoin state; 410 lesson_ended ends it, reopenable until reopenUntil. */
+  rejoin?: RejoinState & { endedForAll: boolean; reopenUntil?: string | null };
   /** The shared mushaf page (docs/73): the admin switch and the teacher's save to the report. */
   mushaf?: MushafRoomOptions;
   /** The lesson's books (docs/74): the admin switch, the lesson, upload and the save. */
@@ -68,6 +68,7 @@ function Call({ join, make = createLivekitRoom, kit, media, onRejoin, onBack, re
       onRejoin={onRejoin}
       onBack={onBack}
       rejoin={rejoin}
+      ended={endedRoomOf(join.room, rejoin?.reopenUntil)}
     />
   );
 }

@@ -112,7 +112,7 @@ async function startsWithTemplate(browser: Browser): Promise<void> {
   expect(sent.dedup_key).toMatch(new RegExp(`^sales:${me.id}:`));
 
   // The family replies: inside the 24 h window she writes plain text.
-  // On the chat line (chat first, docs/23c decision 6: a notifications inbound opens no reply).
+  // On the chat line, so the reply leaves from it (docs/23c decision 6).
   const line = SINGLE_LINE ? undefined : ('chat' as const);
   const reply = { phone: booked.phone, guardian: booked.guardian, body: names.reply };
   await message({ ...reply, direction: 'inbound', ...(line ? { line } : {}) });

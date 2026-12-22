@@ -14,6 +14,7 @@ export function fakeHostPanel(over: Partial<HostPanel> = {}): HostPanel {
     canKick: () => false,
     canMuteAll: false,
     canEnd: false,
+    reopen: null,
     mute: jest.fn(),
     muteAll: jest.fn(),
     askKick: jest.fn(),

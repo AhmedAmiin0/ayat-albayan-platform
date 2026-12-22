@@ -3,8 +3,9 @@ import { useCheckbox } from './use-checkbox';
 import { labelClass, boxClass } from './checkbox.helpers';
 
 /** A native checkbox with its label: keyboard, focus ring and form behaviour stay the browser's. */
-export function Checkbox({ label, checked, onCheckedChange, hint, disabled, id }: CheckboxProps) {
-  const { hintId } = useCheckbox();
+export function Checkbox(props: CheckboxProps) {
+  const { label, checked, onCheckedChange, hint, disabled, id, hintId, labelClassName } =
+    useCheckbox(props);
   return (
     <label className={labelClass}>
       <input
@@ -17,7 +18,7 @@ export function Checkbox({ label, checked, onCheckedChange, hint, disabled, id }
         className={boxClass}
       />
       <span className="grid gap-0.5">
-        <span>{label}</span>
+        <span className={labelClassName}>{label}</span>
         {hint !== undefined && (
           <span id={hintId} className="text-xs text-ink-3">
             {hint}

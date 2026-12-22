@@ -58,15 +58,11 @@ describe('the gated rows', () => {
     expect(await screen.findByText(W.empty)).toBeTruthy();
   });
 
-  it('a file with no caption has no preview line', async () => {
-    showList({
-      api: mockApi,
-      role: 'admin',
-      keys: ADMIN_KEYS,
-      rows: [aConversationRow().previewing(null).build()],
-    });
+  it('a file with no caption says what it was, never an empty line', async () => {
+    const file = aConversationRow().previewing(null).lastMessage({ last_media_mime: 'image/png' });
+    showList({ api: mockApi, role: 'admin', keys: ADMIN_KEYS, rows: [file.build()] });
     const link = within(await list()).getByRole('link');
-    expect(within(link).queryByTestId('crm-row-preview')).toBeNull();
+    expect(within(link).getByTestId('crm-row-preview').textContent).toBe(t.inbox.media.image);
   });
 
   it('a teacher never sees a number: an unnamed chat by its ref says the number is hidden', async () => {

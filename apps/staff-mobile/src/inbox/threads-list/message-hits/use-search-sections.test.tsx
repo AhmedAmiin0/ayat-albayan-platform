@@ -1,5 +1,5 @@
 import { currentServerNow } from '@ab/client-core';
-import { renderHook } from '@testing-library/react-native';
+import { act, renderHook, waitFor } from '@testing-library/react-native';
 
 import { createTestQueryClient, queryWrapper } from '@/test/query';
 import { useSearchSections } from './use-search-sections';
@@ -13,6 +13,8 @@ jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
+
+beforeEach(() => mockApi.reset());
 
 const sections = (q: string) =>
   renderHook(
@@ -35,4 +37,14 @@ test('an empty search box: no list header at all', async () => {
 test('1–2 characters: the hint is the header', async () => {
   const { result } = await sections('در');
   expect(result.current.header).not.toBeNull();
+});
+
+test('no message found is known only once the message search has answered', async () => {
+  const search = Promise.withResolvers<unknown>();
+  mockApi.onRead(() => search.promise);
+  const { result } = await sections('درس');
+  expect(result.current.none).toBe(false);
+  await waitFor(() => expect(mockApi.reads()).toHaveLength(1));
+  await act(async () => search.resolve({ items: [], next_cursor: null }));
+  await waitFor(() => expect(result.current.none).toBe(true));
 });

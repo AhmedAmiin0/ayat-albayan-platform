@@ -1,10 +1,4 @@
-import {
-  applyLessonEvent,
-  correctionTargets,
-  type CorrectTo,
-  type LessonEvent,
-  type LessonView,
-} from '@ab/schedule';
+import { correctionTargets, type CorrectTo, type LessonEvent, type LessonView } from '@ab/schedule';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { MakeupAction } from '@/booking/makeup/MakeupAction';
@@ -17,6 +11,7 @@ import { studentNames } from '@/today';
 import type { useLessonAction } from '@/today/lib/use-lesson-action';
 import { ButtonRow } from '@/core/ui/actions';
 import { useLessonStatusText } from '@/core/ui/feedback/lesson-status';
+import { canDo, confirmLeads } from '@/calendar/agenda/lesson-can';
 
 interface RowCorrectionProps {
   lesson: LessonView;
@@ -49,8 +44,7 @@ interface LessonRowActionsProps {
 /** docs/07 §6: each action shows only when the API offered it and the state machine allows it. */
 export function LessonRowActions({ lesson, action, onReschedule, onEditTime, onLeave }: LessonRowActionsProps) {
   const [cancelling, setCancelling] = useState(false);
-  const can = (e: LessonEvent) =>
-    lesson.allowed_events.includes(e) && applyLessonEvent(lesson.status, e) !== null;
+  const can = (e: LessonEvent) => canDo(lesson, e);
   const busy = action.busyId === lesson.id;
   const error = action.errorFor(lesson.id);
   const who = studentNames(lesson);
@@ -68,16 +62,22 @@ export function LessonRowActions({ lesson, action, onReschedule, onEditTime, onL
       onPress={onPress}
     />
   );
-  if (cancelling && can('cancel_by_admin')) {
+  // The sent cancel shows the lesson cancelled at once: the form stays until the answer, so a
+  // refusal rolls back to what was typed.
+  if (cancelling && (busy || can('cancel_by_admin'))) {
     return (
-      <CancelLesson
-        lesson={lesson}
-        onSubmit={(cancel) => action.cancel(lesson.id, cancel)}
-        onClose={() => setCancelling(false)}
-      />
+      <View style={{ gap: 8 }}>
+        <CancelLesson
+          lesson={lesson}
+          busy={busy}
+          onSubmit={(cancel) => action.cancel(lesson.id, cancel)}
+          onClose={() => setCancelling(false)}
+        />
+        {error ? <ErrorLine message={error} /> : null}
+      </View>
     );
   }
-  const lead = confirmable && lesson.status === 'scheduled' && !joinOpen;
+  const lead = required && confirmLeads(lesson, joinOpen);
   const confirm = () => action.confirm(lesson.id);
   return (
     <View style={{ gap: 8 }}>

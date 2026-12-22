@@ -7,6 +7,7 @@ const myStudents = myStudentsCall(call);
 
 /** GET /teachers/me/students?kind= (R-TCH-03): my subscribed or my trial students, never both. */
 export function useMyStudents(kind: TeacherStudentKind) {
-  const path = `/teachers/me/students?kind=${kind}`;
-  return useQuery({ queryKey: pathKey(path), queryFn: () => myStudents(kind) });
+  // The kind after the path, never in it: a refresh of /teachers/me/students must reach both.
+  const queryKey = [...pathKey('/teachers/me/students'), kind];
+  return useQuery({ queryKey, queryFn: () => myStudents(kind) });
 }

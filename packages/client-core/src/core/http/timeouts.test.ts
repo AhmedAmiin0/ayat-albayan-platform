@@ -58,3 +58,8 @@ test('the price list PDF waits as long as a render: the API starts its browser f
   expect(sendTimeoutFor('/pricing/list-pdf')).toBe(SLOW_SEND_TIMEOUT_MS);
   expect(sendTimeoutFor('/pricing/list')).toBe(SEND_TIMEOUT_MS);
 });
+
+test('a contacts CSV upload (up to 5 MB, parsed on the server) gets the slow send deadline', () => {
+  expect(sendTimeoutFor('/crm/contact-imports')).toBe(SLOW_SEND_TIMEOUT_MS);
+  expect(sendTimeoutFor('/crm/contact-imports/i1/run')).toBe(SEND_TIMEOUT_MS);
+});

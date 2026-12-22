@@ -22,7 +22,6 @@ export function Button(props: ButtonProps) {
       <AppText
         numberOfLines={1}
         style={{
-          flexGrow: props.icon ? 0 : 1,
           flexShrink: 1,
           fontFamily: type.ui[600],
           fontSize: type.size.body,

@@ -1,7 +1,12 @@
-import { conversationChannelSchema, conversationStatusSchema } from '@ab/catalog';
+import {
+  conversationChannelSchema,
+  conversationStatusSchema,
+  messageDirectionSchema,
+} from '@ab/catalog';
 import { id, instant } from '@ab/core';
 import { z } from 'zod';
 import { threadKeySchema } from '../../../thread-ref';
+import { messageNoteSchema } from '../../../thread-reads/thread-view.schemas';
 import { inboxTabSchema } from '../inbox-tabs';
 import { crmInboxPersonSchema, crmInboxPreviewQuerySchema } from './inbox-state.schemas';
 
@@ -37,6 +42,15 @@ export const crmInboxRowSchema = z.object({
   display_name: z.string().nullable(),
   /** The last message's text as today's list shows it; null for a file with no caption. */
   last_preview: z.string().nullable(),
+  /**
+   * What the client words the last message from, as the chats list does (media label, template
+   * name, note, «you»). Optional: an older server sends none of them.
+   */
+  last_direction: messageDirectionSchema.optional(),
+  last_media_mime: z.string().nullable().optional(),
+  last_template_key: z.string().nullable().optional(),
+  last_note: messageNoteSchema.nullable().optional(),
+  last_unsupported: z.boolean().optional(),
 });
 export type CrmInboxRow = z.infer<typeof crmInboxRowSchema>;
 

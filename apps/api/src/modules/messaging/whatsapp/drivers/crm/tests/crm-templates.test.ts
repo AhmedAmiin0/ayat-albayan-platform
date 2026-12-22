@@ -27,6 +27,12 @@ describe('crmTemplates', () => {
     expect(f.requests[0]?.init.method).toBe('GET');
   });
 
+  it('stored: the rows as the CRM holds them, no re-sync', async () => {
+    const f = listed(crmRow());
+    await expect(crmTemplates(conn(f), 'stored')).resolves.toHaveLength(1);
+    expect(f.requests[0]?.url).toBe(`${CRM_ENV.base}/templates?limit=100`);
+  });
+
   it('a DRAFT was never on Meta: it reads as absent', async () => {
     const list = await crmTemplates(conn(listed(crmRow({ name: 'd', status: 'draft' }), crmRow())));
     expect(list.map((t) => t.name)).toEqual(['booking_confirmation']);

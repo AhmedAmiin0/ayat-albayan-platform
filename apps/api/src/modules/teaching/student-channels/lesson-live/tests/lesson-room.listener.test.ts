@@ -16,7 +16,9 @@ const TIMES: RoomTimes = {
   started_at: '2026-12-18T10:01:00+00:00',
   room_ended_at: '2026-12-18T10:29:40+00:00',
 };
-const event = <K extends 'lesson_room.started' | 'lesson_room.ended'>(kind: K) => ({
+const event = <K extends 'lesson_room.started' | 'lesson_room.ended' | 'lesson_room.reopened'>(
+  kind: K,
+) => ({
   id: EVENT_ID,
   kind,
   payload: { lesson_id: LESSON },
@@ -46,7 +48,8 @@ describe('lesson room cards (pure)', () => {
   it('the started card carries the end; the ended card the minutes, or none before a start', () => {
     const run = { lesson_id: LESSON, starts_at: '2026-12-18T10:00:00.000Z' };
     expect(startedCard(TIMES)).toEqual({ type: 'lesson_started', ...run, ends_at: '2026-12-18T10:30:00.000Z' });
-    expect(endedCard(TIMES)).toEqual({ type: 'lesson_ended', ...run, minutes: 29 });
+    const endedAt = '2026-12-18T10:29:40.000Z';
+    expect(endedCard(TIMES)).toEqual({ type: 'lesson_ended', ...run, minutes: 29, ended_at: endedAt });
     expect(endedCard({ ...TIMES, started_at: null })).toBeNull();
     expect(endedCard({ ...TIMES, room_ended_at: null })).toBeNull();
   });
@@ -65,8 +68,29 @@ describe('LessonRoomListener', () => {
     await handlers['lesson_room.ended'](event('lesson_room.ended'));
     expect(cards.postOnce).toHaveBeenCalledWith({
       lessonId: LESSON,
-      card: { type: 'lesson_ended', lesson_id: LESSON, starts_at: '2026-12-18T10:00:00.000Z', minutes: 29 },
+      card: {
+        type: 'lesson_ended',
+        lesson_id: LESSON,
+        starts_at: '2026-12-18T10:00:00.000Z',
+        minutes: 29,
+        ended_at: '2026-12-18T10:29:40.000Z',
+      },
       body: ar.chatCards.lessonEnded.replace('{minutes}', '29'),
+    });
+  });
+
+  it('lesson_room.reopened posts «أُعيد فتح الحلقة» once per reopen (the event id)', async () => {
+    const { handlers, cards } = boot({ ...TIMES, room_ended_at: null });
+    await handlers['lesson_room.reopened'](event('lesson_room.reopened'));
+    expect(cards.postOnce).toHaveBeenCalledWith({
+      lessonId: LESSON,
+      card: {
+        type: 'lesson_reopened',
+        lesson_id: LESSON,
+        starts_at: '2026-12-18T10:00:00.000Z',
+        reopen_id: EVENT_ID,
+      },
+      body: ar.chatCards.lessonReopened,
     });
   });
 
@@ -74,6 +98,7 @@ describe('LessonRoomListener', () => {
     const gone = boot(null);
     await gone.handlers['lesson_room.started'](event('lesson_room.started'));
     await gone.handlers['lesson_room.ended'](event('lesson_room.ended'));
+    await gone.handlers['lesson_room.reopened'](event('lesson_room.reopened'));
     const unstarted = boot({ ...TIMES, started_at: null });
     await unstarted.handlers['lesson_room.ended'](event('lesson_room.ended'));
     expect([...gone.cards.postOnce.mock.calls, ...unstarted.cards.postOnce.mock.calls]).toEqual([]);

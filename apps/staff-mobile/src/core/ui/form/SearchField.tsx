@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, TextInput } from 'react-native';
+import { Platform, StyleSheet, TextInput, View } from 'react-native';
 import { t, shape, type, useTheme } from '@ab/mobile-kit';
+import { ClearSearch } from './ClearSearch';
 
 interface SearchFieldProps {
   /** Called with the trimmed text once typing pauses (and at once on the keyboard's search key). */
@@ -37,6 +38,14 @@ const boxStyle = ({ color, glass }: Theme, compact: boolean) =>
         backgroundColor: color.raised,
       };
 
+/** Android's end padding keeps a long query clear of the ClearSearch button over it. */
+const textStyle = ({ color }: Theme) => ({
+  ...Platform.select({ android: { paddingEnd: shape.control.touch } }),
+  color: color.ink,
+  fontFamily: type.ui[400],
+  fontSize: type.size.base,
+});
+
 /** 16pt search input (no iOS zoom), 44pt tall (or the compact pill), debounced. Put the query into usePagedList params.q. */
 export function SearchField({
   onSearch,
@@ -60,26 +69,29 @@ export function SearchField({
     clearTimeout(timer.current);
     onSearch(text.trim());
   };
+  const clear = () => {
+    clearTimeout(timer.current);
+    setText('');
+    onSearch('');
+  };
 
   return (
-    <TextInput
-      accessibilityRole="search"
-      accessibilityLabel={label}
-      placeholder={label}
-      placeholderTextColor={color.ink3}
-      value={text}
-      onChangeText={change}
-      onSubmitEditing={submit}
-      returnKeyType="search"
-      clearButtonMode="while-editing"
-      autoCorrect={false}
-      autoCapitalize="none"
-      style={{
-        ...boxStyle(theme, compact),
-        color: color.ink,
-        fontFamily: type.ui[400],
-        fontSize: type.size.base,
-      }}
-    />
+    <View>
+      <TextInput
+        accessibilityRole="search"
+        accessibilityLabel={label}
+        placeholder={label}
+        placeholderTextColor={color.ink3}
+        value={text}
+        onChangeText={change}
+        onSubmitEditing={submit}
+        returnKeyType="search"
+        clearButtonMode="while-editing"
+        autoCorrect={false}
+        autoCapitalize="none"
+        style={[boxStyle(theme, compact), textStyle(theme)]}
+      />
+      <ClearSearch shown={text !== ''} onPress={clear} />
+    </View>
   );
 }

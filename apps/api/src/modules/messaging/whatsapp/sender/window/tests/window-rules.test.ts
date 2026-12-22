@@ -76,6 +76,12 @@ describe('heldStep', () => {
   });
 });
 
+const SOON = new Date('2026-11-02T08:00:00Z');
+const chatAt = (pairs: [string, string][]) =>
+  new Map(
+    pairs.map(([p, at]) => [p, { last_chat_inbound_at: at, last_notifications_inbound_at: null }]),
+  );
+
 describe("answered: a reply releases only its own phone's rows, held before it", () => {
   const row = (id: string, phone: string, since: string | null): WaitingRow => ({
     id,
@@ -93,16 +99,17 @@ describe("answered: a reply releases only its own phone's rows, held before it",
   ];
 
   it('the family wrote after the hold: every row of that phone, in order; other phones stay', () => {
-    const last = new Map([['+966500000001', '2026-11-02T10:00:00Z']]);
-    expect(answered(rows, last)).toEqual(['a1', 'a2']);
+    const last = chatAt([['+966500000001', '2026-11-02T10:00:00Z']]);
+    expect(answered(rows, last, SOON)).toEqual({ chat: ['a1', 'a2'], notifications: [] });
   });
 
   it('an inbound from before the hold releases nothing (the window it saw was already closed)', () => {
-    const last = new Map([['+966500000002', '2026-11-01T08:59:00Z']]);
-    expect(answered(rows, last)).toEqual([]);
+    const last = chatAt([['+966500000002', '2026-11-01T08:59:00Z']]);
+    expect(answered(rows, last, SOON)).toEqual({ chat: [], notifications: [] });
   });
 
   it('a row not held yet counts from when it was written', () => {
-    expect(answered(rows, new Map([['+966500000003', '2026-11-01T08:30:00Z']]))).toEqual(['c1']);
+    const last = chatAt([['+966500000003', '2026-11-01T08:30:00Z']]);
+    expect(answered(rows, last, SOON)).toEqual({ chat: ['c1'], notifications: [] });
   });
 });

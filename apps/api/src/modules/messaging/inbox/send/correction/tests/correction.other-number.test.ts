@@ -34,7 +34,7 @@ const service = () => {
     {} as TemplateRegistry,
     outbox as unknown as Outbox,
   );
-  Object.assign(s, { quotes, corrections: { target: vi.fn(async () => target()) } });
+  Object.assign(s, { quotes, corrections: { target: vi.fn(async () => target({ line: 'chat' })) } });
   return s;
 };
 const correct = () =>
@@ -57,7 +57,17 @@ describe('a correction from another line than its original', () => {
   });
   afterEach(() => vi.unstubAllEnvs());
 
-  it('chat window closed, notifications window open: held on chat (chat first)', async () => {
+  it('the family last wrote on notifications, chat still open: leaves from chat, as a reply', async () => {
+    queries.thread.mockResolvedValue(
+      threadRow({ last_chat_inbound_at: at(3), last_notifications_inbound_at: at(1) }),
+    );
+    await correct();
+    expect(outbox.queue).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ line: 'chat', reply_to_wa_id: 'wamid.O' }),
+    );
+  });
+
+  it('chat window closed, notifications window open: held on chat, its own number', async () => {
     queries.thread.mockResolvedValue(
       threadRow({ last_chat_inbound_at: at(30), last_notifications_inbound_at: at(1) }),
     );

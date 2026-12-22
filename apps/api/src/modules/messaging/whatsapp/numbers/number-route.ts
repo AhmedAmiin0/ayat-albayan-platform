@@ -7,6 +7,7 @@ import {
 import { isWaLine, type WaLine } from '@ab/catalog';
 import type { OverlayNumber } from '@/common/configuration/integrations/numbers-overlay';
 import type { DueMessage } from '@/modules/messaging/whatsapp/sender/sender.due';
+import { movedReopen } from '@/modules/messaging/whatsapp/sender/send-line';
 import type { TemplateRow } from '@/modules/messaging/whatsapp/whatsapp.types';
 
 // Module mode's per-row number pick (docs/23 phase 5, contract docs/23c decisions 3–5). Pure: the
@@ -109,25 +110,29 @@ export function approvedOn(pass: RoutePass, template: Pick<TemplateRow, 'key' | 
   };
 }
 
+/** A session text, or a reopen moved to a notifications number: its stamp, never a fallback. */
+const stampedNumber = (pass: RoutePass, row: DueMessage): string | null =>
+  routeSession(pass.numbers, { numberId: row.number_id, line: row.line ?? 'notifications' });
+
+function templateNumber(pass: RoutePass, template: TemplateRow | null): string | null {
+  if (!template) return null;
+  return routeTemplate({
+    numbers: pass.numbers,
+    ruleNumberId: pass.ruleNumbers.get(template.key) ?? null,
+    templateNumberId: template.number_id,
+    line: template.line,
+    approvedOn: approvedOn(pass, template),
+  });
+}
+
 /** The row's number now; null = none can send it (it stays queued, untouched). Sessions never fall back. */
 export function routeOf(
   pass: RoutePass,
   at: { row: DueMessage; template: TemplateRow | null },
 ): NumberRoute | null {
   const { row, template } = at;
-  let id: string | null;
-  if (row.template_key) {
-    if (!template) return null;
-    id = routeTemplate({
-      numbers: pass.numbers,
-      ruleNumberId: pass.ruleNumbers.get(template.key) ?? null,
-      templateNumberId: template.number_id,
-      line: template.line,
-      approvedOn: approvedOn(pass, template),
-    });
-  } else {
-    id = routeSession(pass.numbers, { numberId: row.number_id, line: row.line ?? 'notifications' });
-  }
+  const stamped = !row.template_key || movedReopen(row);
+  const id = stamped ? stampedNumber(pass, row) : templateNumber(pass, template);
   const n = id === null ? undefined : pass.numbers.find((x) => x.id === id);
   return n ? { numberId: n.id, line: n.purpose } : null;
 }

@@ -14,6 +14,7 @@ export interface ChannelCardWords {
   endsAt: string;
   /** One string per Arabic count form, `{n}` the minutes. */
   lessonEnded: Readonly<Record<PluralForm, string>>;
+  lessonReopened: string;
   lessonResource: string;
   resourceKinds: Readonly<Record<LessonResourceKind, string>>;
   meetingInvite: string;

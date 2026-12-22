@@ -21,6 +21,7 @@ import { SenderWake } from '@/modules/messaging/whatsapp/sender/wake/sender-wake
 import { KapsoHold } from '@/modules/messaging/whatsapp/sender/window/kapso-hold';
 import * as manualSend from '@/modules/messaging/whatsapp/sender/window/manual-send';
 import { ReopenAudit } from '@/modules/messaging/whatsapp/sender/window/reopen-audit';
+import * as reopenLine from '@/modules/messaging/whatsapp/sender/window/reopen-line';
 import { ReopenRequest } from '@/modules/messaging/whatsapp/sender/window/reopen-request';
 import { WindowHold } from '@/modules/messaging/whatsapp/sender/window/window-hold';
 import { WindowRelease } from '@/modules/messaging/whatsapp/sender/window/window-release';
@@ -50,6 +51,7 @@ const notifications = (l: WhatsappLines): WhatsappClient => l.notifications;
 const WINDOW_PROVIDERS = [
   ...[WindowRepo, WindowSettings, ReopenRequest, ReopenAudit, WindowRelease, WindowHold, KapsoHold],
   ...[manualSend.ReopenPickRepo, manualSend.ReopenPick],
+  ...[reopenLine.ReopenLineRepo, reopenLine.LineTemplates, reopenLine.ReopenLine],
   ...[manualSend.ReopenCancelRepo, manualSend.ReopenCancel],
   ...[manualSend.AppSendAdoptRepo, manualSend.AppSendAdopt],
   ...[manualSend.AppSendExpiryRepo, manualSend.AppSendExpiry],
