@@ -103,6 +103,8 @@ GET /crm/inbox/conversations access=inbox.read guards=CrmSectionGuard,PreviewRea
 GET /crm/inbox/conversations/:id access=inbox.read guards=CrmSectionGuard,PreviewReadOnlyGuard code=- CrmInboxStateController.state
 GET /crm/inbox/conversations/:id/notes access=inbox.notes guards=CrmSectionGuard,PreviewReadOnlyGuard code=- CrmNotesController.list
 GET /crm/inbox/team access=inbox.assign guards=CrmSectionGuard,PreviewReadOnlyGuard code=- CrmInboxListController.team
+GET /crm/pipeline access=pipeline.read guards=CrmSectionGuard code=- CrmPipelineController.board
+GET /crm/pipeline/cards access=pipeline.read guards=CrmSectionGuard code=- CrmPipelineController.cards
 GET /crm/tags access=contacts.read guards=CrmSectionGuard code=- CrmTagsController.list
 GET /dashboard/summary access=dashboard.read guards=- code=- DashboardController.summary
 GET /dashboard/work access=dashboard.read guards=- code=- DashboardController.work
@@ -449,6 +451,7 @@ POST /crm/inbox/conversations/:id/notes access=inbox.notes guards=CrmSectionGuar
 POST /crm/inbox/conversations/:id/read access=inbox.read guards=CrmSectionGuard,PreviewReadOnlyGuard code=204 CrmInboxMarksController.read
 POST /crm/inbox/conversations/:id/status access=inbox.close guards=CrmSectionGuard,PreviewReadOnlyGuard code=200 CrmInboxStateController.status
 POST /crm/inbox/conversations/:id/viewing access=inbox.read guards=CrmSectionGuard,PreviewReadOnlyGuard code=204 CrmInboxMarksController.viewing
+POST /crm/pipeline/leads/:id/move access=pipeline.move guards=CrmSectionGuard code=200 CrmPipelineController.move
 POST /crm/tags access=tags.manage guards=CrmSectionGuard code=201 CrmTagsController.create
 POST /expense-categories access=expenses.write guards=- code=- ExpenseCategoriesController.create
 POST /expenses access=expenses.write guards=- code=- ExpensesController.create
