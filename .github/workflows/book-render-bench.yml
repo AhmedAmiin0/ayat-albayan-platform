@@ -44,7 +44,7 @@ jobs:
               node /bench/scan-pdf.mjs "/data/$1" "$2" "$3"
           }
           gen book15.pdf 120 15
-          gen book50.pdf 200 50
+          gen book50.pdf 200 49
           gen chat9.pdf 40 9
       - name: Run the scenarios
         run: |
