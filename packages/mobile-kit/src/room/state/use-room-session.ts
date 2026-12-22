@@ -86,8 +86,8 @@ export function useRoomSession(input: RoomSessionInput) {
       await joinWith(preview.wanted);
     },
     leave: room.leave,
-    /** Final, no rejoin. */
-    endedForAll: () => dispatch({ type: 'ended' }),
+    /** Ended for everyone: final unless reopened before reopenUntil. */
+    endedForAll: (reopenUntil: string | null) => dispatch({ type: 'ended', reopenUntil }),
     retry: () => dispatch({ type: 'retry' }),
   };
 }

@@ -4,32 +4,31 @@ import {
   isClosedLesson,
   joinWindow,
   lessonWindow,
+  reopenUntil,
   roomClosesAt,
   roomEnded,
   type JoinWindowConfig,
   type WindowLesson,
 } from '@ab/schedule';
 import { HttpException, HttpStatus } from '@nestjs/common';
-import {
-  pastEnd,
-  studentMayRejoin,
-  teacherMayRejoin,
-} from '@/modules/teaching/classroom/max-duration/kept-rooms';
-import type {
-  KeepAt,
-  RejoinAt,
-  RoomLesson,
-} from '@/modules/teaching/classroom/max-duration/kept-rooms.types';
+import { pastEnd, studentMayRejoin, teacherMayRejoin } from '@/modules/teaching/classroom/max-duration/kept-rooms';
+import type { KeepAt, RejoinAt, RoomLesson } from '@/modules/teaching/classroom/max-duration/kept-rooms.types';
 
-/** What the gates read of a lesson: its window and the room_ended_at stamp. */
-type GateLesson = WindowLesson & { room_ended_at?: string | null };
+/** What the gates read of a lesson: its window, the room_ended_at stamp and (a lesson's) status. */
+type GateLesson = WindowLesson & { room_ended_at?: string | null; status?: string };
 
-const gone = (code: string): HttpException =>
-  new HttpException({ code, message: code }, HttpStatus.GONE);
+const gone = (code: string, extra: object = {}): HttpException =>
+  new HttpException({ code, message: code, ...extra }, HttpStatus.GONE);
 
-/** 410 lesson_ended: the teacher or an admin ended it for everyone (lessons.room_ended_at). */
-export function assertNotEnded(lesson: GateLesson): void {
-  if (roomEnded(lesson)) throw gone('lesson_ended');
+/**
+ * 410 lesson_ended: the teacher or an admin ended it for everyone (lessons.room_ended_at). The body
+ * says until when the teacher may reopen it, so the ended screen offers reopen or a retry.
+ */
+export function assertNotEnded(lesson: GateLesson, now = new Date()): void {
+  if (!roomEnded(lesson)) return;
+  // A meeting's times carry no status: it never reopens.
+  const held = { ...lesson, status: lesson.status ?? 'cancelled_by_admin' };
+  throw gone('lesson_ended', { reopen_until: reopenUntil(held, now), server_now: now.toISOString() });
 }
 
 /** 410 join_closed: the lesson was cancelled or moved to another row: it has no room any more. */
@@ -46,7 +45,7 @@ export function assertWindowOpen(
   now: Date,
   win: JoinWindowConfig = DEFAULT_JOIN_WINDOW,
 ): void {
-  assertNotEnded(lesson);
+  assertNotEnded(lesson, now);
   const w = joinWindow(lesson, now, win);
   if (w.state === 'early') {
     throw new HttpException({ code: 'join_not_open_yet', message: 'join_not_open_yet', opens_at: w.opens_at }, HttpStatus.FORBIDDEN);
@@ -56,7 +55,7 @@ export function assertWindowOpen(
 
 type WindowCheck = typeof assertWindowOpen;
 /** Skips the window only: a lesson ended for everyone stays closed to a test login too. */
-const windowSkipped: WindowCheck = (lesson) => assertNotEnded(lesson);
+const windowSkipped: WindowCheck = (lesson, now) => assertNotEnded(lesson, now);
 
 /**
  * The window check for these flags (docs/56): no window only when a test login joins a lesson of
@@ -80,7 +79,7 @@ function assertInLessonWindow(lesson: GateLesson, now: Date): void {
 
 type LessonCheck = (lesson: GateLesson, now: Date) => void;
 const lessonChecked: LessonCheck = (lesson, now) => {
-  assertNotEnded(lesson);
+  assertNotEnded(lesson, now);
   assertInLessonWindow(lesson, now);
 };
 

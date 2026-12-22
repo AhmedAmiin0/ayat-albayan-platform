@@ -1,12 +1,14 @@
 import { DEFAULT_JOIN_WINDOW } from '@ab/schedule';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { LESSON_ID, OPEN } from '@/modules/teaching/classroom/classroom.fakes';
+import { LESSON_ID } from '@/modules/teaching/classroom/classroom.fakes';
 import { RoomCloser } from '@/modules/teaching/classroom/max-duration/room-closer';
 import { classroomApp } from '@/modules/teaching/classroom/test-app';
 import { LessonEndRepo } from '@/modules/teaching/classroom/live/lesson-end.repo';
 import { RoomPresenceRepo } from '@/modules/teaching/classroom/live/room-presence.repo';
 
 const end = `/lessons/${LESSON_ID}/end`;
+// The end for everyone opens 10 minutes before the lesson's 17:00 end.
+const OPEN = new Date('2026-10-05T16:55:00Z');
 
 describe('POST /lessons/:id/end with another teacher’s lesson id', () => {
   let h: Awaited<ReturnType<typeof classroomApp>>;
@@ -44,7 +46,10 @@ describe('POST /lessons/:id/end with another teacher’s lesson id', () => {
 
   it('the lesson’s own teacher still ends it for everyone', async () => {
     const res = await h.call({ method: 'POST', url: end, token: 'teacher' });
-    expect([res.statusCode, res.json()]).toEqual([200, { endedAt: OPEN.toISOString() }]);
+    expect([res.statusCode, res.json()]).toEqual([
+      200,
+      { endedAt: OPEN.toISOString(), reopen_until: '2026-10-05T17:00:00.000Z', server_now: OPEN.toISOString() },
+    ]);
     expect(s.stamp).toHaveBeenCalledWith(LESSON_ID, OPEN.toISOString());
   });
 });

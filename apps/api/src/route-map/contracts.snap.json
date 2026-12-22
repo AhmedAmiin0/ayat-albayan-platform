@@ -34861,6 +34861,11 @@
      "minimum": 0,
      "maximum": 720
     },
+    "end_for_all_before_min": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 180
+    },
     "default_meeting_title": {
      "type": "string",
      "minLength": 1,
@@ -35172,6 +35177,7 @@
     "lesson_call_ring_seconds",
     "join_opens_before_min",
     "join_closes_after_min",
+    "end_for_all_before_min",
     "default_meeting_title",
     "meeting_max_minutes",
     "meeting_link_auto",
@@ -59075,6 +59081,11 @@
      "minimum": 0,
      "maximum": 720
     },
+    "end_for_all_before_min": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 180
+    },
     "default_meeting_title": {
      "type": "string",
      "minLength": 1,
@@ -59389,6 +59400,7 @@
        "lesson_call_ring_seconds",
        "join_opens_before_min",
        "join_closes_after_min",
+       "end_for_all_before_min",
        "default_meeting_title",
        "meeting_max_minutes",
        "meeting_link_auto",
@@ -59502,6 +59514,7 @@
        "lesson_call_ring_seconds",
        "join_opens_before_min",
        "join_closes_after_min",
+       "end_for_all_before_min",
        "default_meeting_title",
        "meeting_max_minutes",
        "meeting_link_auto",
@@ -59606,6 +59619,7 @@
     "lesson_call_ring_seconds",
     "join_opens_before_min",
     "join_closes_after_min",
+    "end_for_all_before_min",
     "default_meeting_title",
     "meeting_max_minutes",
     "meeting_link_auto",
@@ -76628,6 +76642,15 @@
    "properties": {
     "endedAt": {
      "type": "string"
+    },
+    "reopen_until": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "server_now": {
+     "type": "string"
     }
    },
    "required": [
@@ -78573,6 +78596,12 @@
     },
     "meet": {
      "type": "boolean"
+    },
+    "end_opens_at": {
+     "type": "string"
+    },
+    "server_now": {
+     "type": "string"
     }
    },
    "required": [
@@ -78718,6 +78747,59 @@
    ]
   },
   "response": "empty"
+ },
+ "POST /lessons/:id/room/reopen": {
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    }
+   },
+   "required": [
+    "id"
+   ]
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "endedAt": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "date-time",
+       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "reopened": {
+     "type": "boolean"
+    },
+    "end_opens_at": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+    },
+    "server_now": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+    }
+   },
+   "required": [
+    "endedAt",
+    "reopened",
+    "end_opens_at",
+    "server_now"
+   ]
+  }
  },
  "POST /lessons/:id/status": {
   "params": {
@@ -80098,6 +80180,12 @@
     },
     "meet": {
      "type": "boolean"
+    },
+    "end_opens_at": {
+     "type": "string"
+    },
+    "server_now": {
+     "type": "string"
     }
    },
    "required": [
@@ -87331,6 +87419,12 @@
     },
     "meet": {
      "type": "boolean"
+    },
+    "end_opens_at": {
+     "type": "string"
+    },
+    "server_now": {
+     "type": "string"
     }
    },
    "required": [
@@ -87608,6 +87702,12 @@
     },
     "meet": {
      "type": "boolean"
+    },
+    "end_opens_at": {
+     "type": "string"
+    },
+    "server_now": {
+     "type": "string"
     }
    },
    "required": [
@@ -88647,6 +88747,12 @@
     },
     "meet": {
      "type": "boolean"
+    },
+    "end_opens_at": {
+     "type": "string"
+    },
+    "server_now": {
+     "type": "string"
     }
    },
    "required": [
@@ -88782,6 +88888,12 @@
     },
     "meet": {
      "type": "boolean"
+    },
+    "end_opens_at": {
+     "type": "string"
+    },
+    "server_now": {
+     "type": "string"
     }
    },
    "required": [
@@ -89059,6 +89171,12 @@
     },
     "meet": {
      "type": "boolean"
+    },
+    "end_opens_at": {
+     "type": "string"
+    },
+    "server_now": {
+     "type": "string"
     }
    },
    "required": [
@@ -119033,6 +119151,11 @@
      "minimum": 0,
      "maximum": 720
     },
+    "end_for_all_before_min": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 180
+    },
     "default_meeting_title": {
      "type": "string",
      "minLength": 1,
@@ -119344,6 +119467,7 @@
     "lesson_call_ring_seconds",
     "join_opens_before_min",
     "join_closes_after_min",
+    "end_for_all_before_min",
     "default_meeting_title",
     "meeting_max_minutes",
     "meeting_link_auto",
@@ -119607,6 +119731,11 @@
      "minimum": 0,
      "maximum": 720
     },
+    "end_for_all_before_min": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 180
+    },
     "default_meeting_title": {
      "type": "string",
      "minLength": 1,
@@ -119918,6 +120047,7 @@
     "lesson_call_ring_seconds",
     "join_opens_before_min",
     "join_closes_after_min",
+    "end_for_all_before_min",
     "default_meeting_title",
     "meeting_max_minutes",
     "meeting_link_auto",
@@ -120182,6 +120312,11 @@
      "minimum": 0,
      "maximum": 720
     },
+    "end_for_all_before_min": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 180
+    },
     "default_meeting_title": {
      "type": "string",
      "minLength": 1,
@@ -120493,6 +120628,7 @@
     "lesson_call_ring_seconds",
     "join_opens_before_min",
     "join_closes_after_min",
+    "end_for_all_before_min",
     "default_meeting_title",
     "meeting_max_minutes",
     "meeting_link_auto",

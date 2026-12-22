@@ -33,6 +33,11 @@ const LINES: ChannelCardLinesFns = {
     ...{ icon: 'stop', tone: 'neutral' },
     ...plain,
   }),
+  lesson_reopened: (_card, { words }) => ({
+    ...{ title: words.lessonReopened, detail: null },
+    ...{ icon: 'play', tone: 'success' },
+    ...plain,
+  }),
   lesson_resource: (card, { words }) => ({
     ...{ title: words.lessonResource, detail: words.resourceKinds[card.kind] },
     ...{ icon: card.kind === 'file' ? 'file' : card.kind, tone: 'brand' },

@@ -100,4 +100,23 @@ describe('StaffClassroomPage', () => {
     open();
     expect(await screen.findByText(t.classroom.error[code])).toBeTruthy();
   });
+
+  it('ended for everyone while the lesson time runs: «أعِد فتح الحلقة» reopens, then joins', async () => {
+    const until = '2999-01-01T00:00:00.000Z';
+    apiSend.mockRejectedValueOnce(new ApiError(410, { code: 'lesson_ended', reopen_until: until }));
+    const client = open();
+    const state = { endedAt: null, reopened: true, end_opens_at: until, server_now: until };
+    apiSend.mockResolvedValueOnce(state);
+    apiSend.mockResolvedValue(JOIN);
+    fireEvent.click(await screen.findByRole('button', { name: t.roomReopen.reopen }));
+    await waitFor(() => expect(client.connect).toHaveBeenCalled());
+    expect(apiSend).toHaveBeenCalledWith('POST', '/lessons/l-9/room/reopen');
+  });
+
+  it('ended for everyone after the lesson time: today’s ended screen, no reopen', async () => {
+    apiSend.mockRejectedValue(new ApiError(410, { code: 'lesson_ended', reopen_until: null }));
+    open();
+    expect(await screen.findByText(t.roomFlow.ended.body)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: t.roomReopen.reopen })).toBeNull();
+  });
 });

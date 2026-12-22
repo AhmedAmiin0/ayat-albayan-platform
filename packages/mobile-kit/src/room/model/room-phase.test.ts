@@ -84,13 +84,15 @@ test('retry goes back to the preview from a failure or a closed room only', () =
 });
 
 test('a 410 lesson_ended join or one’s own end is final; a drop is dropped', () => {
-  expect(nextPhase({ step: 'joining' }, { type: 'ended' })).toEqual({
+  const none = { type: 'ended', reopenUntil: null } as const;
+  expect(nextPhase({ step: 'joining' }, none)).toEqual({
     step: 'closed',
     why: 'endedAll',
+    reopenUntil: null,
   });
   // One's own end-for-all lands live, or after DeleteRoom closed the room.
-  expect(nextPhase(live, { type: 'ended' })).toEqual({ step: 'closed', why: 'endedAll' });
-  expect(nextPhase({ step: 'preview', notice: null }, { type: 'ended' })).toEqual({
+  expect(nextPhase(live, none)).toEqual({ step: 'closed', why: 'endedAll', reopenUntil: null });
+  expect(nextPhase({ step: 'preview', notice: null }, none)).toEqual({
     step: 'preview',
     notice: null,
   });
@@ -98,6 +100,12 @@ test('a 410 lesson_ended join or one’s own end is final; a drop is dropped', (
     step: 'closed',
     why: 'dropped',
   });
+});
+
+test('an end while the lesson time runs keeps until when it may reopen; a retry leaves it', () => {
+  const ended = nextPhase(live, { type: 'ended', reopenUntil: '2026-10-05T17:00:00.000Z' });
+  expect(ended).toEqual({ step: 'closed', why: 'endedAll', reopenUntil: '2026-10-05T17:00:00.000Z' });
+  expect(nextPhase(ended, { type: 'retry' })).toEqual({ step: 'preview', notice: null });
 });
 
 test('back from the settings: the preview notice follows the new answer', () => {

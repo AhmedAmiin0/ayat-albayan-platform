@@ -12,6 +12,8 @@ const props = (over: Partial<RoomEndProps>): RoomEndProps => ({
   onAgain: jest.fn(),
   onBack: jest.fn(),
   onBrowser: jest.fn(),
+  lessonId: null,
+  reopen: null,
   ...over,
 });
 

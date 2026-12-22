@@ -36,6 +36,7 @@ const CATALOGUE = [
   eventOf('reschedule_request.answered', answered),
   eventOf('lesson_room.started', lessonRoom),
   eventOf('lesson_room.ended', lessonRoom),
+  eventOf('lesson_room.reopened', lessonRoom),
   eventOf('lesson_resource.added', resource),
   eventOf('lesson.word_marks.saved', wordMarks),
   eventOf('lesson.page_marks.saved', pageMarks),

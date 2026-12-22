@@ -1,4 +1,11 @@
-import { mayEndForAll, mayMuteMic, mayRemove, mayStopCam, muteAllTargets } from '@ab/client-core';
+import {
+  mayEndForAll,
+  mayMuteMic,
+  mayRemove,
+  mayStopCam,
+  muteAllTargets,
+  useInstantPassed,
+} from '@ab/client-core';
 import type { JoinRole, MuteSource } from '@ab/schedule';
 import { useState } from 'react';
 import { classroomError } from '../state/room-failure';
@@ -14,15 +21,17 @@ interface HostPanelInput {
   host: RoomHost | null;
   me: JoinRole | null;
   tiles: readonly RoomTile[];
-  /** The room closes for good. */
-  onEnded: () => void;
+  /** The room closes for everyone; reopenUntil: until when it may still reopen. */
+  onEnded: (reopenUntil: string | null) => void;
+  /** The join answer's end_opens_at: the end for everyone is offered only from then. */
+  endOpensAt: string | undefined;
 }
 
 /** The cameras (one per person), not the shared screens. */
 const peopleOf = (tiles: readonly RoomTile[]): RoomTile[] => tiles.filter((x) => !x.screen);
 
 /** No host (the family) or a role without these powers sees the list only. */
-export function useHostPanel({ host, me, tiles, onEnded }: HostPanelInput) {
+export function useHostPanel({ host, me, tiles, onEnded, endOpensAt }: HostPanelInput) {
   const [kick, setKick] = useState<RoomTile | null>(null);
   const [ending, setEnding] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -30,6 +39,7 @@ export function useHostPanel({ host, me, tiles, onEnded }: HostPanelInput) {
   const people = peopleOf(tiles);
   const acting = host === null ? null : me;
   const quiet = muteAllTargets(acting, people);
+  const endOpen = useInstantPassed(endOpensAt);
   const run = (work: Promise<unknown>, done: string | null) => {
     setBusy(true);
     setNotice(null);
@@ -53,7 +63,9 @@ export function useHostPanel({ host, me, tiles, onEnded }: HostPanelInput) {
       source === 'microphone' ? mayMuteMic(acting, p) : mayStopCam(acting, p),
     canKick: (p: RoomTile) => mayRemove(acting, p),
     canMuteAll: quiet.length > 0,
-    canEnd: mayEndForAll(acting),
+    canEnd: mayEndForAll(acting) && endOpen,
+    /** The ended screen's «أعِد فتح الحلقة»: only a host that may reopen. */
+    reopen: host?.reopen ?? null,
     mute: (p: RoomTile, source: MuteSource) =>
       host && run(host.mute({ identity: p.identity, source }), named(DONE[source], p.name)),
     muteAll: () => host && run(host.muteAll(quiet.map((p) => p.identity)), M.allDone),
@@ -63,6 +75,7 @@ export function useHostPanel({ host, me, tiles, onEnded }: HostPanelInput) {
       host && kick && run(host.remove(kick.identity), named(t.classroom.kick.done, kick.name)),
     askEnd: () => setEnding(true),
     cancelEnd: () => setEnding(false),
-    confirmEnd: () => host && run(host.end().then(onEnded), null),
+    confirmEnd: () =>
+      host && run(host.end().then((r) => onEnded(r.reopen_until ?? null)), null),
   };
 }

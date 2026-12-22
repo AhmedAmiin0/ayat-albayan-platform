@@ -1,6 +1,6 @@
 import type { TestFlags } from '@ab/shared';
 import type { JoinRole, RoomJoinResult } from '@ab/schedule';
-import { joinWindowConfig } from '@ab/schedule';
+import { canEndLesson, endOpensAt, joinWindowConfig } from '@ab/schedule';
 import { Inject, Injectable, Optional } from '@nestjs/common';
 import { TestFlagReader } from '@/common/auth/test-flag';
 import { ClassroomSettings } from '@/modules/teaching/classroom/classroom.settings';
@@ -52,13 +52,22 @@ export class RoomJoinService {
 
   async join(input: JoinInput, now = new Date()): Promise<RoomJoinResult> {
     const { lesson, role } = await this.roles.resolve(input.user, input.lessonId);
-    assertNotEnded(lesson);
+    assertNotEnded(lesson, now);
     const ctx = { user: input.user, lesson, role };
     const life = role === 'admin' ? {} : await this.assertWindow(ctx, now);
     this.admission.livekit();
     const name = await this.roles.nameOf(input.user, { role, lesson });
     const principal = { userId: input.user.id };
-    return this.admission.admit({ lessonId: lesson.id, role, name, principal, ...life }, now);
+    const admit = { lessonId: lesson.id, role, name, principal, ...life };
+    const admitted = await this.admission.admit(admit, now);
+    return { ...admitted, ...(await this.endClock(ctx, now)) };
+  }
+
+  /** Those who may end the lesson learn when the end opens, on the server's clock (rule 22). */
+  private async endClock(ctx: WindowCtx, now: Date): Promise<Partial<RoomJoinResult>> {
+    if (!canEndLesson(ctx.role)) return {};
+    const { end_for_all_before_min: beforeMin } = await this.settings.read();
+    return { end_opens_at: endOpensAt(ctx.lesson, beforeMin), server_now: now.toISOString() };
   }
 
   /** The window this role is held to; the teacher's token after the end is capped. */

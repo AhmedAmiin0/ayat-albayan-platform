@@ -14,6 +14,15 @@ export const CLASSROOM_SETTINGS = {
     type: 'int', default: 120, min: 0, max: 720, public: true,
     labelKey: 'settings.joinClosesAfterMin', hintKey: 'settings.hints.joinClosesAfterMin',
   },
+  /**
+   * «إنهاء الحلقة للجميع» opens this many minutes before the lesson ends (teacher and admin alike):
+   * an end earlier than that is refused, so a mistaken tap cannot drop the family out.
+   */
+  end_for_all_before_min: {
+    module: 'classroom', group: 'classroom',
+    type: 'int', default: 10, min: 0, max: 180,
+    labelKey: 'settings.endForAllBeforeMin', hintKey: 'settings.hints.endForAllBeforeMin',
+  },
   /** Title when none is typed; a guest's join page shows it. */
   default_meeting_title: {
     module: 'classroom', group: 'classroom', reachesFamilies: true,

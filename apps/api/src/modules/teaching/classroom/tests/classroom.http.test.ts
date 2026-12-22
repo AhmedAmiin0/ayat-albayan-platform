@@ -21,7 +21,10 @@ describe('classroom routes: who gets in', () => {
   it.each(['admin', 'teacher', 'assistant'] as const)('POST room/join as %s answers {url, token, room, role}', async (token) => {
     const res = await h.call({ method: 'POST', url: join, token });
     expect(res.statusCode).toBe(200);
-    expect(Object.keys(res.json()).sort()).toEqual(['chat', 'meet', 'recording', 'role', 'room', 'token', 'url']);
+    const base = ['chat', 'meet', 'recording', 'role', 'room', 'token', 'url'];
+    // Only those who may end the lesson learn when the end opens.
+    const ends = token === 'assistant' ? [] : ['end_opens_at', 'server_now'];
+    expect(Object.keys(res.json()).sort()).toEqual([...base, ...ends].sort());
     expect(res.json().role).toBe(token);
     expect(decode(res.json().token).validSignature).toBe(true);
   });

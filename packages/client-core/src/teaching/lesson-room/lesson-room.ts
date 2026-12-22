@@ -8,6 +8,7 @@ export function lessonRoomSends(call: Call): LessonRoomSends {
     call({ route: routes.muteInLesson, params: { id: lessonId, identity }, body: { source } });
   return {
     end: (lessonId) => call({ route: routes.endLesson, params: { id: lessonId } }),
+    reopen: (lessonId) => call({ route: routes.reopenLesson, params: { id: lessonId } }),
     mute,
     muteAll: async ({ lessonId, identities }) => {
       const calls = identities.map((identity) =>

@@ -3,8 +3,16 @@ import { DB, type Db } from '@/common/db/db.module';
 import { maybe, pgError, uniqueViolationOn } from '@/common/db/errors';
 import type { CardMatch, NewChannelCard, StudentInvitee } from './channel-cards.types';
 
-/** One card per chat and subject (migration 20261218000360). */
-const CARD_ONCE = 'channel_messages_card_once_idx';
+/**
+ * One card per chat and subject: migration 20261229000110's index replaces 20261218000360's,
+ * which stays known while a database is still before that migration.
+ */
+const CARD_ONCE: readonly string[] = [
+  'channel_messages_card_once_v2_idx',
+  'channel_messages_card_once_idx',
+];
+const postedBefore = (error: Parameters<typeof uniqueViolationOn>[0]): boolean =>
+  CARD_ONCE.some((name) => uniqueViolationOn(error, name));
 
 /** The lesson's student channels and the card inserts (service role). */
 @Injectable()
@@ -65,6 +73,6 @@ export class ChannelCardsRepo {
   async insert(rows: readonly NewChannelCard[]): Promise<void> {
     if (rows.length === 0) return;
     const { error } = await this.db.from('channel_messages').insert([...rows]);
-    if (error && !uniqueViolationOn(error, CARD_ONCE)) throw pgError(error);
+    if (error && !postedBefore(error)) throw pgError(error);
   }
 }

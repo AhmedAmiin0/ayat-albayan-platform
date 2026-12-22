@@ -62,6 +62,14 @@ describe('the room overlay’s own «ادخل مرة أخرى»', () => {
     expect(props().rejoin?.endedForAll).toBe(false);
   });
 
+  it('410 lesson_ended while the lesson time runs keeps until when it may reopen', async () => {
+    const until = '2026-10-05T17:00:00.000Z';
+    apiSend.mockRejectedValueOnce(new ApiError(410, { code: 'lesson_ended', reopen_until: until }));
+    renderPortal(<RoomOverlay join={FIRST} onRejoin={() => undefined} about={about} />);
+    act(() => props().onRejoin?.());
+    await vi.waitFor(() => expect(props().rejoin?.reopenUntil).toBe(until));
+  });
+
   it('without the lesson (the week), «ادخل مرة أخرى» hands back to the card', () => {
     const onRejoin = vi.fn();
     renderPortal(<RoomOverlay join={FIRST} onRejoin={onRejoin} />);

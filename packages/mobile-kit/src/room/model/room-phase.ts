@@ -11,7 +11,8 @@ export type RoomPhase =
   | { step: 'joining' }
   | { step: 'live' }
   | { step: 'failed'; message: string }
-  | { step: 'closed'; why: ClosedWhy };
+  /** reopenUntil (endedAll only): the lesson's end while it may still reopen, else null. */
+  | { step: 'closed'; why: ClosedWhy; reopenUntil?: string | null };
 
 export type PhaseEvent =
   | { type: 'checked'; answer: CamMicAnswer }
@@ -19,8 +20,8 @@ export type PhaseEvent =
   | { type: 'join' }
   | { type: 'joined' }
   | { type: 'failed'; message: string }
-  /** A 410 lesson_ended join, or one's own end for everyone: final. */
-  | { type: 'ended' }
+  /** A 410 lesson_ended join, or one's own end for everyone: final unless reopened in time. */
+  | { type: 'ended'; reopenUntil: string | null }
   /** Back from the device settings: the permissions read again. */
   | { type: 'rechecked'; answer: CamMicAnswer }
   | { type: 'status'; status: RoomStatus }
@@ -71,7 +72,10 @@ const RULES: Rules = {
   join: { from: ['preview'], to: () => ({ step: 'joining' }) },
   joined: { from: ['joining'], to: () => ({ step: 'live' }) },
   failed: { from: ['joining'], to: (e) => ({ step: 'failed', message: e.message }) },
-  ended: { from: ['joining', 'live', 'closed'], to: () => ({ step: 'closed', why: 'endedAll' }) },
+  ended: {
+    from: ['joining', 'live', 'closed'],
+    to: (e) => ({ step: 'closed', why: 'endedAll', reopenUntil: e.reopenUntil }),
+  },
   rechecked: {
     from: ['preview'],
     to: (e) => ({ step: 'preview', notice: answerNotice(e.answer) }),

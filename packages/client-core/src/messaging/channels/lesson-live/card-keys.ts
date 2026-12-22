@@ -9,7 +9,8 @@ type Key = readonly unknown[];
 type Of<T extends ChannelCardType> = Extract<ChannelCard, { type: T }>;
 type Strategy = { [T in ChannelCardType]: (card: Of<T>, keys: CardKeyBuilders) => Key[] };
 
-const lessonRoom = (card: Of<'lesson_started' | 'lesson_ended'>, keys: CardKeyBuilders) => [
+type RoomCard = Of<'lesson_started' | 'lesson_ended' | 'lesson_reopened'>;
+const lessonRoom = (card: RoomCard, keys: CardKeyBuilders) => [
   ...keys.runningLessons(),
   ...keys.lessonWindows(),
   ...keys.lessons(card.lesson_id),
@@ -27,6 +28,7 @@ const reschedule = (card: Of<'reschedule_request' | 'reschedule_answer'>, keys: 
 const CARD_KEYS: Strategy = {
   lesson_started: lessonRoom,
   lesson_ended: lessonRoom,
+  lesson_reopened: lessonRoom,
   reschedule_request: reschedule,
   reschedule_answer: reschedule,
   lesson_resource: (card, keys) => keys.lessonResources(card.lesson_id),
