@@ -3,7 +3,7 @@ import { fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mockCall } from '@ab/testing/mock-call';
 import { t } from '@ab/web-kit';
-import { ImportPage } from '@/features/messaging/contacts/import/ImportPage';
+import { ImportHost } from '@/features/messaging/contacts/testing/route-hosts';
 import { renderContacts, ALL_KEYS } from '@/features/messaging/contacts/testing/contacts-harness';
 import { aField, anImport, aTag } from '@/features/messaging/contacts/testing/contacts-fixture';
 
@@ -51,7 +51,7 @@ const step = (name: string) =>
   screen.getByRole('listitem', { current: 'step' }).textContent === name;
 
 async function upload() {
-  renderContacts(<ImportPage />);
+  renderContacts(<ImportHost />);
   const file = new File(['Name,Phone\nأم سلمى,0500000101\n'], 'leads.csv', { type: 'text/csv' });
   fireEvent.change(await screen.findByLabelText(S.pick), { target: { files: [file] } });
   await screen.findByText(S.mapIntro.replace('{file}', IMP.file_name));
@@ -59,7 +59,7 @@ async function upload() {
 
 describe('the CSV import wizard: upload and mapping', () => {
   it('needs contacts.import: without it the page is not found', async () => {
-    renderContacts(<ImportPage />, { keys: ALL_KEYS.filter((k) => k !== 'contacts.import') });
+    renderContacts(<ImportHost />, { keys: ALL_KEYS.filter((k) => k !== 'contacts.import') });
     expect(await screen.findByText(t.common.notFound)).toBeTruthy();
     expect(mockApi.requests()).toEqual([]);
   });
@@ -93,7 +93,7 @@ describe('the CSV import wizard: upload and mapping', () => {
     const { ApiError } = await import('@ab/web-kit');
     mockApi.reset('write');
     mockApi.onWrite(() => Promise.reject(new ApiError(400, { code: 'too_many_rows' })));
-    renderContacts(<ImportPage />);
+    renderContacts(<ImportHost />);
     const file = new File(['x'], 'big.csv', { type: 'text/csv' });
     fireEvent.change(await screen.findByLabelText(S.pick), { target: { files: [file] } });
     expect(await screen.findByText(S.errors.too_many_rows)).toBeTruthy();
@@ -105,7 +105,7 @@ describe('the CSV import wizard: upload and mapping', () => {
     mockApi.reset('write');
     mockApi.onWrite(() => Promise.reject(new Error('offline')));
     fireEvent.click(screen.getByRole('button', { name: S.toReview }));
-    expect(await screen.findByText(t.common.error)).toBeTruthy();
+    expect(await screen.findByText(t.crm.contacts.common.errors.failed)).toBeTruthy();
     expect(step(S.steps.map)).toBe(true);
   });
 

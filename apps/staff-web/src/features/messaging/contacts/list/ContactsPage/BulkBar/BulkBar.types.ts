@@ -2,6 +2,8 @@ import type { CrmContactRow } from '@ab/shared';
 
 export interface BulkBarProps {
   picked: readonly CrmContactRow[];
+  /** Says the pick limit is reached; null below it. */
+  full: string | null;
   onClear: () => void;
 }
 

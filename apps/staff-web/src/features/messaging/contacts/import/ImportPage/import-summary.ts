@@ -8,4 +8,5 @@ export const CRM_IMPORT_SUMMARY_KEYS: readonly (keyof CrmImportSummary)[] = [
   'skipped',
   'invalid',
   'repeated',
+  'no_phone',
 ];

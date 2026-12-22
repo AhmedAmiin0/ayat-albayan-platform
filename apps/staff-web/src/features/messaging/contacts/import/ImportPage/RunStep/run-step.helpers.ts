@@ -1,15 +1,26 @@
-import type { CrmImport, CrmImportStatus } from '@ab/shared';
+import { counted } from '@ab/core';
+import { crmImportStatusSchema, type CrmImport } from '@ab/shared';
 import { t } from '@ab/web-kit';
+import { z } from 'zod';
 
 const S = t.crm.contacts.web.import;
 
-/** The run's line per status; the report shows once it finished. */
-const LINES: Readonly<Record<CrmImportStatus, (imp: CrmImport) => string>> = {
-  uploaded: (imp) => S.progress.replace('{n}', String(imp.row_count)),
-  previewed: (imp) => S.progress.replace('{n}', String(imp.row_count)),
-  running: (imp) => `${S.progress.replace('{n}', String(imp.row_count))} ${S.running}`,
-  finished: () => S.finished,
-  failed: () => S.failed,
-};
+type Line = (imp: CrmImport) => string;
+const progress: Line = (imp) => counted(S.progress, imp.row_count);
+
+/** The run's line per status; the report shows once it ended, also after a failure. */
+const LINES = z
+  .record(crmImportStatusSchema, z.custom<Line>())
+  .readonly()
+  .decode({
+    uploaded: progress,
+    previewed: progress,
+    running: (imp) => `${progress(imp)} ${S.running}`,
+    finished: () => S.finished,
+    failed: () => S.failed,
+  });
 
 export const runLine = (imp: CrmImport): string => LINES[imp.status](imp);
+
+/** A failed import continues with the rows still pending (review 2.12). */
+export const resumable = (imp: CrmImport): boolean => imp.status === 'failed';

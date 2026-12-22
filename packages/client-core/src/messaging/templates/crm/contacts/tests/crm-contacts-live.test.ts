@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { refreshCrmInbox } from '../../inbox/glue/crm-inbox-refresh';
 import { crmInboxKeys } from '../../inbox/crm-inbox.keys';
 import { crmContactsKeys as keys } from '../crm-contacts.keys';
-import { crmContactsStaleKeys } from '../crm-contacts-live';
+import { CRM_LIVE_JOINED, crmContactsStaleKeys } from '../crm-contacts-live';
 
 const A = 'a1000000-0000-4000-8000-000000000001';
 const B = 'b1000000-0000-4000-8000-000000000002';
@@ -43,13 +43,24 @@ describe('crmContactsStaleKeys: the one map from a contacts event to its stale r
     expect(stale).toContainEqual(keys.lists());
   });
 
-  it("a chat's new owner repaints the lists (the contact's owner)", () => {
+  it("a chat's new owner repaints the lists and every contact page (the contact's owner)", () => {
     expect(
       crmContactsStaleKeys({
         kind: 'conversation.assigned',
         payload: { conversation_id: A, assignee_id: B, by_id: B },
       }),
-    ).toEqual([keys.lists(), keys.counts()]);
+    ).toEqual([keys.lists(), keys.counts(), keys.details()]);
+  });
+
+  it("a chat's status or a new note refreshes the contact pages only", () => {
+    for (const kind of ['conversation.status_changed', 'conversation.note_added'])
+      expect(crmContactsStaleKeys({ kind, payload: { conversation_id: A } })).toEqual([
+        keys.details(),
+      ]);
+  });
+
+  it('a live channel that joins again refreshes every contacts read', () => {
+    expect(crmContactsStaleKeys(CRM_LIVE_JOINED)).toEqual([keys.all()]);
   });
 
   it('refreshes nothing for an unknown kind or a malformed payload', () => {

@@ -1,7 +1,7 @@
 import { Field, Input, Select, t } from '@ab/web-kit';
 import type { ReviewChoicesProps } from './ReviewChoices.types';
 
-/** The import's tag and owner need no key beyond contacts.import; a new tag needs tags.manage. */
+/** The import's tag and owner need no key beyond contacts.import; a typed tag the run makes. */
 export function ReviewChoices(props: ReviewChoicesProps) {
   const S = t.crm.contacts.web.import;
   return (
@@ -17,18 +17,16 @@ export function ReviewChoices(props: ReviewChoicesProps) {
           </Select>
         )}
       </Field>
-      {props.canNewTag && (
-        <Field label={S.newTag}>
-          {(p) => (
-            <Input
-              {...p}
-              value={props.choices.newTag}
-              maxLength={60}
-              onChange={(e) => props.onNewTag(e.target.value)}
-            />
-          )}
-        </Field>
-      )}
+      <Field label={S.newTag}>
+        {(p) => (
+          <Input
+            {...p}
+            value={props.choices.newTag}
+            maxLength={60}
+            onChange={(e) => props.onNewTag(e.target.value)}
+          />
+        )}
+      </Field>
       <Field label={S.owner}>
         {(p) => (
           <Select

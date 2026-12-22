@@ -7,6 +7,7 @@ const F = t.crm.contacts.web.form;
 export const FORM_MESSAGES = {
   phone_or_handle: F.phoneOrHandle,
   handle_taken: F.handleTaken,
+  phone_taken: t.crm.contacts.common.errors.phone_taken,
   ...t.common.phoneErrors,
 };
 
@@ -37,16 +38,19 @@ export const handleValues = (handles: readonly { channel: CrmHandleChannel; hand
 const same = (a: { channel: string; handle: string }, b: { channel: string; handle: string }) =>
   a.channel === b.channel && a.handle.replace(/^@+/, '').toLowerCase() === b.handle;
 
-/** What changed: the new handles to add and the stored ones to drop. */
+/**
+ * What changed: the new handles to add, and the one handle each channel shows when its text was
+ * changed or cleared. A channel's other handles are not in the form, so they always stay.
+ */
 export function handleChanges(
   stored: readonly { channel: CrmHandleChannel; handle: string }[],
   typed: HandleValues,
 ) {
   const next = handlesOf(typed);
-  const kept = stored.filter((h) => next.some((n) => same(n, h)));
+  const shown = CHANNELS.flatMap((channel) => stored.find((h) => h.channel === channel) ?? []);
   return {
     add_handles: next.filter((n) => !stored.some((h) => same(n, h))),
-    remove_handles: stored.filter((h) => !kept.includes(h)),
+    remove_handles: shown.filter((h) => !next.some((n) => same(n, h))),
   };
 }
 

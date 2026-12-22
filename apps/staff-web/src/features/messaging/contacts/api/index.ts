@@ -1,5 +1,12 @@
 export { catalogCalls, catalogWrites, contactCalls, contactWrites } from './contacts-api';
 export type { ContactsBase } from './contacts-base.schemas';
+export { contactCodeText, contactErrorText } from './contact-errors';
+export {
+  parseContactSearch,
+  parseContactsSearch,
+  parseImportSearch,
+  type ContactsSearch,
+} from './contacts-search.schemas';
 export {
   contactLine,
   contactName,

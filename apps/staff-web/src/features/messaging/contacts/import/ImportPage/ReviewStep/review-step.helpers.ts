@@ -1,25 +1,16 @@
-import { useMutation } from '@tanstack/react-query';
 import { t } from '@ab/web-kit';
-import { downloadInvalidRows } from '@/features/messaging/contacts/api';
 import type { ReviewStepProps } from './ReviewStep.types';
 
 const S = t.crm.contacts.web.import;
 const B = t.crm.contacts.web.bulk;
 
-/** The preview's counts, the invalid rows' download, a tag for everyone and the owner. */
-export function useReviewStep(props: ReviewStepProps) {
+/** The preview's counts, a tag for everyone (picked, or typed and made by the run), the owner. */
+export function reviewView(props: ReviewStepProps) {
   const { imp, tags, people, me, onChange } = props;
-  const download = useMutation({ mutationFn: () => downloadInvalidRows(imp.id) });
-  const invalid = imp.summary?.invalid ?? 0;
   const self = me === null ? [] : [{ value: me, label: B.me }];
   return {
     summary: imp.summary,
-    failed: props.error !== null,
-    invalid: invalid > 0,
-    downloadLabel: S.download.replace('{n}', String(invalid)),
-    download: () => download.mutate(),
-    downloading: download.isPending,
-    downloadFailed: download.isError,
+    invalid: imp.summary?.invalid ?? 0,
     tagOptions: [
       { value: '', label: S.noTag },
       ...tags.map((tag) => ({ value: tag.id, label: tag.name })),

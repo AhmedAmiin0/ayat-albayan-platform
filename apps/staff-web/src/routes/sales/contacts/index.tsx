@@ -1,11 +1,20 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { ContactsPage } from '@/features/messaging/contacts';
+import { ContactsPage, parseContactsSearch } from '@/features/messaging/contacts';
 
-/** /sales/contacts: the people sales may see (contacts.read). */
+/** /sales/contacts: its filters, saved view and page live in the URL search. */
 export const Route = createFileRoute('/sales/contacts/')({
+  validateSearch: parseContactsSearch,
   component: SalesContactsRoute,
 });
 
 function SalesContactsRoute() {
-  return <ContactsPage base="sales" />;
+  const search = Route.useSearch();
+  const navigate = Route.useNavigate();
+  return (
+    <ContactsPage
+      base="sales"
+      search={search}
+      onSearch={(next) => void navigate({ search: next })}
+    />
+  );
 }

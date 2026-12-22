@@ -8,6 +8,10 @@ import { crmContactsKeys as keys } from './crm-contacts.keys';
  */
 export const CRM_CONTACTS_LIVE_EVENT = 'crm_contacts_changed';
 
+/** Handed to the crm target each time the live channel joins: events may have been missed. */
+export const CRM_LIVE_JOINED = { kind: 'live.joined' } as const;
+const joinedSchema = z.object({ kind: z.literal(CRM_LIVE_JOINED.kind) });
+
 const KINDS = [
   'contact.updated',
   'contact.tag_added',
@@ -15,6 +19,8 @@ const KINDS = [
   'contact.merged',
   'contact.import_finished',
   'conversation.assigned',
+  'conversation.status_changed',
+  'conversation.note_added',
 ] as const satisfies readonly EventKind[];
 const kindSchema = z.enum(KINDS);
 type Kind = z.infer<typeof kindSchema>;
@@ -35,7 +41,8 @@ const one = (id: string | undefined): Keys => (id === undefined ? [] : [keys.one
 
 /**
  * THE map from an event to the contacts reads it makes stale (rule 20). A chat's new owner is the
- * contact's owner, so conversation.assigned (on the inbox's own event name) repaints the lists.
+ * contact's owner, so conversation.assigned (on the inbox's own event name) repaints the lists;
+ * the inbox events name a chat, not a contact, so they refresh every contact page.
  */
 const EVENT_KEYS: Readonly<Record<Kind, (p: Payload) => Keys>> = {
   'contact.updated': (p) => [...people(), ...one(p.contact_id)],
@@ -47,11 +54,17 @@ const EVENT_KEYS: Readonly<Record<Kind, (p: Payload) => Keys>> = {
     keys.tags(),
     ...(p.import_id === undefined ? [] : [keys.import(p.import_id)]),
   ],
-  'conversation.assigned': () => people(),
+  'conversation.assigned': () => [...people(), keys.details()],
+  'conversation.status_changed': () => [keys.details()],
+  'conversation.note_added': () => [keys.details()],
 };
+
+/** The live channel joined (again): a one-off refresh, not part of an event burst. */
+export const crmLiveJoined = (payload: unknown): boolean => joinedSchema.safeParse(payload).success;
 
 /** The contacts keys an event payload makes stale; a malformed payload refreshes nothing. */
 export function crmContactsStaleKeys(payload: unknown): Keys {
+  if (crmLiveJoined(payload)) return [keys.all()];
   const event = liveSchema.safeParse(payload);
   return event.success ? EVENT_KEYS[event.data.kind](event.data.payload) : [];
 }

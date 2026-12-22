@@ -14,6 +14,7 @@ export function MergeDialog(props: MergeDialogProps) {
       onConfirm={v.merge}
       onClose={props.onClose}
       disabled={props.busy}
+      error={props.error}
     >
       <RadioChips
         name="merge-kept"

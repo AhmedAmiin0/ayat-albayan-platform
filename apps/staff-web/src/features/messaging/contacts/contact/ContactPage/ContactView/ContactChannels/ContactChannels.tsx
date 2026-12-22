@@ -29,7 +29,7 @@ export function ContactChannels({ channels }: ContactChannelsProps) {
           {chat.line}
         </p>
       ))}
-      {channels.owner && <p className="text-xs text-ink-2">{channels.owner}</p>}
+      <p className="text-xs text-ink-2">{channels.owner}</p>
     </section>
   );
 }

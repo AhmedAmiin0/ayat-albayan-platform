@@ -1,23 +1,25 @@
-import { crmInboxCalls, crmInboxTeamQuery } from '@ab/client-core';
-import type { CrmInboxPerson } from '@ab/shared';
+import { crmContactPeopleQuery } from '@ab/client-core';
+import type { CrmContactPeople, CrmInboxPerson } from '@ab/shared';
 import { useQuery } from '@tanstack/react-query';
-import { call, meQuery, usePermissions } from '@ab/web-kit';
-import { useCrmInboxOn } from '@/features/messaging/inbox';
+import { meQuery, usePermissions, type Me } from '@ab/web-kit';
+import { contactCalls } from './contacts-api';
+import { useContactsOn } from './use-contacts-on';
 
-const inboxCalls = crmInboxCalls(call);
+const idOf = (me: Me | null | undefined): string | null => me?.id ?? null;
+const itemsOf = (read: CrmContactPeople | undefined) => read?.items ?? [];
 
 /**
- * Who a contact can be given to: the team (GET /crm/inbox/team, inbox.assign, only while the
- * inbox section is on) and the viewer. With the inbox off only 'me' and 'nobody' remain.
+ * Who may own a contact: the enabled admins and salespeople (GET /crm/contacts/people, behind
+ * the contacts switch and contacts.read, so it works with the inbox off) and the viewer.
  */
-export function useContactsPeople(): { people: readonly CrmInboxPerson[]; me: string | null } {
+export function useContactsPeople(wanted = true): {
+  people: readonly CrmInboxPerson[];
+  me: string | null;
+} {
   const { can } = usePermissions();
-  const inboxOn = useCrmInboxOn();
-  const me = useQuery(meQuery).data?.id ?? null;
-  const team = useQuery({
-    ...crmInboxTeamQuery(inboxCalls),
-    enabled: inboxOn && can('inbox.assign'),
-  });
-  const people = (team.data?.people ?? []).map(({ id, name }) => ({ id, name }));
-  return { people, me };
+  const on = useContactsOn();
+  const enabled = [wanted, on, can('contacts.read')].every(Boolean);
+  const me = idOf(useQuery(meQuery).data);
+  const read = useQuery({ ...crmContactPeopleQuery(contactCalls), enabled });
+  return { people: itemsOf(read.data), me };
 }

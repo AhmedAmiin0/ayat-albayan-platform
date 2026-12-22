@@ -1,7 +1,12 @@
 import { formatPhone } from '@ab/core';
 import type { CrmContactDetail, CrmNameSource } from '@ab/shared';
 import { t, type Clock } from '@ab/web-kit';
-import { contactName, handleText, type ContactsBase } from '@/features/messaging/contacts/api';
+import {
+  contactName,
+  handleText,
+  stageLabel,
+  type ContactsBase,
+} from '@/features/messaging/contacts/api';
 import type { RecordRef } from '@/features/messaging/contacts/contact/RecordLink';
 import { fullTime } from '@/features/messaging/inbox';
 
@@ -57,8 +62,14 @@ const channelsOf = (c: CrmContactDetail) => ({
           },
         ],
   ),
-  owner: c.owner === null ? null : C.owner.replace('{name}', c.owner.name),
+  owner: c.owner === null ? t.crm.contacts.common.noOwner : C.owner.replace('{name}', c.owner.name),
 });
+
+/** What the contact is and where it stands: its type, and its stage when it has one. */
+const factsOf = (c: CrmContactDetail): string[] => [
+  C.type.replace('{type}', t.crm.contacts.common.type[c.type]),
+  ...(c.stage === null ? [] : [C.stage.replace('{stage}', stageLabel(c.stage))]),
+];
 
 /** One contact as its page shows it; notes and chat status only while the inbox is on. */
 export function contactView(c: CrmContactDetail, ctx: { base: ContactsBase; clock: Clock }) {
@@ -66,6 +77,7 @@ export function contactView(c: CrmContactDetail, ctx: { base: ContactsBase; cloc
   const source = SOURCE[c.name_source](records);
   return {
     name: contactName(c),
+    facts: factsOf(c),
     sourceText: C.nameFrom[c.name_source],
     source: source ?? null,
     linked: ctx.base === 'admin',

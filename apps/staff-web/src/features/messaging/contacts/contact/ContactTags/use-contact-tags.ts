@@ -5,6 +5,7 @@ import { usePermissions } from '@ab/web-kit';
 import {
   catalogCalls,
   catalogWrites,
+  contactErrorText,
   contactWrites,
   useCrmWrite,
 } from '@/features/messaging/contacts/api';
@@ -20,9 +21,14 @@ export function useContactTags({ contact, editable }: ContactTagsProps) {
   const create = useCrmWrite(catalogWrites.addTag);
   const [picked, setPicked] = useState('');
   const [name, setName] = useState('');
+  const [failure, setFailure] = useState<unknown>(null);
   const id = contact.id;
   const choices = tagChoices(tags, contact.tag_ids);
   const tagWith = (tagId: string) => add.mutateAsync({ id, tagId });
+  const attempt = (write: () => Promise<unknown>, done: () => void) => {
+    setFailure(null);
+    void write().then(done, setFailure);
+  };
   return {
     ...choices,
     editable,
@@ -31,16 +37,25 @@ export function useContactTags({ contact, editable }: ContactTagsProps) {
     picked,
     setPicked,
     canAddPicked: picked !== '',
-    addPicked: () => void tagWith(picked).then(() => setPicked('')),
-    remove: (tagId: string) => remove.mutate({ id, tagId }),
+    addPicked: () =>
+      attempt(
+        () => tagWith(picked),
+        () => setPicked(''),
+      ),
+    remove: (tagId: string) =>
+      attempt(
+        () => remove.mutateAsync({ id, tagId }),
+        () => undefined,
+      ),
     name,
     setName,
     canAddNew: name.trim() !== '',
     addNew: () =>
-      void create
-        .mutateAsync({ name: name.trim(), color: 0 })
-        .then((tag) => tagWith(tag.id))
-        .then(() => setName('')),
+      attempt(
+        () => create.mutateAsync({ name: name.trim(), color: 0 }).then((tag) => tagWith(tag.id)),
+        () => setName(''),
+      ),
+    error: contactErrorText(failure),
     busy: [add, remove, create].some((write) => write.isPending),
   };
 }

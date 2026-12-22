@@ -1,4 +1,5 @@
 import {
+  parseFieldValue,
   CRM_IMPORT_COUNTRIES,
   CRM_IMPORT_RULES,
   CRM_IMPORT_TARGETS,
@@ -21,9 +22,21 @@ export const targetOptions = (fields: readonly CrmField[]) => [
   })),
 ];
 
-/** The board's status column: not imported, numbers given the country code, or matched. */
-export function statusOf(target: CrmImportTarget): string {
+interface Sample {
+  sample: string;
+  fields: readonly CrmField[];
+}
+
+/** A custom field's sample that its kind cannot store (a word in a date field…). */
+function misfit(target: CrmImportTarget, { sample, fields }: Sample): boolean {
+  const field = target.kind === 'field' ? fields.find((f) => f.id === target.field_id) : undefined;
+  return field !== undefined && sample.trim() !== '' && !parseFieldValue(field, sample).ok;
+}
+
+/** The board's status column: not imported, check the values, the country code, or matched. */
+export function statusOf(target: CrmImportTarget, sample: Sample): string {
   if (target.kind === 'ignore') return S.status.ignored;
+  if (misfit(target, sample)) return S.status.check;
   return target.kind === 'phone' ? S.status.phone : S.status.matched;
 }
 

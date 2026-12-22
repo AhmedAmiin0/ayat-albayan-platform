@@ -1,3 +1,4 @@
+import { counted } from '@ab/core';
 import type { Permission } from '@ab/catalog';
 import { describe, expect, it } from 'vitest';
 import { t } from '@ab/web-kit';
@@ -64,7 +65,7 @@ describe('bulk bar rules', () => {
       { done: [aRow(1).id], skipped: [{ id: aRow(2).id, reason: 'no_chat' }] },
       [aRow(1), aRow(2)],
     );
-    expect(view.head).toBe(B.done.replace('{n}', '1'));
+    expect(view.head).toBe(counted(B.done, 1));
     expect(view.skipped).toEqual([
       { id: aRow(2).id, line: `جهة 2: ${t.crm.contacts.common.skip.no_chat}` },
     ]);

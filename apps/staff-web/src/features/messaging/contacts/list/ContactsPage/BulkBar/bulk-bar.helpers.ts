@@ -1,4 +1,5 @@
 import type { Permission } from '@ab/catalog';
+import { counted } from '@ab/core';
 import type { ChatList, CrmBulkResult, CrmContactRow, CrmInboxPerson, CrmTag } from '@ab/shared';
 import { t } from '@ab/web-kit';
 import { contactName } from '@/features/messaging/contacts/api';
@@ -88,8 +89,8 @@ export function resultView(
     line: B.skippedRow.replace('{name}', nameOf(s.id)).replace('{reason}', SKIP[s.reason]),
   }));
   return {
-    head: B.done.replace('{n}', String(result.done.length)),
-    skippedHead: B.skipped.replace('{n}', String(skipped.length)),
+    head: counted(B.done, result.done.length),
+    skippedHead: counted(B.skipped, skipped.length),
     skipped,
   };
 }

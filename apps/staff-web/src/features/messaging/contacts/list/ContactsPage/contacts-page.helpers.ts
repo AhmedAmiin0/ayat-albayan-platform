@@ -10,20 +10,17 @@ import {
 import { t, type Clock } from '@ab/web-kit';
 import {
   contactLine,
+  contactLink,
   contactName,
   stageLabel,
   toneStyle,
   type ContactsBase,
+  type ContactsSearch,
 } from '@/features/messaging/contacts/api';
 import { listTime } from '@/features/messaging/inbox';
+import { allPicked } from './picks';
 
 const W = t.crm.contacts;
-
-export const togglePicked = (picked: readonly CrmContactRow[], row: CrmContactRow) =>
-  picked.some((p) => p.id === row.id) ? picked.filter((p) => p.id !== row.id) : [...picked, row];
-
-export const allPicked = (picked: readonly CrmContactRow[], rows: readonly CrmContactRow[]) =>
-  rows.length > 0 && rows.every((r) => picked.some((p) => p.id === r.id));
 
 const NARROWING = ['q', 'tag', 'channel', 'stage', 'owner', 'field', 'value'] as const;
 
@@ -49,6 +46,8 @@ export function showingText(ask: { page: number; shown: number; total: number | 
 }
 
 interface RowContext {
+  base: ContactsBase;
+  search: ContactsSearch;
   tags: ReadonlyMap<string, CrmTag>;
   picked: readonly CrmContactRow[];
   clock: Clock;
@@ -64,6 +63,7 @@ const isTag = (tag: CrmTag | undefined): tag is CrmTag => tag !== undefined;
 export const rowView = (row: CrmContactRow, ctx: RowContext) => ({
   row,
   id: row.id,
+  link: contactLink(ctx.base, row.id, ctx.search),
   name: contactName(row),
   line: contactLine(row),
   channels: row.channels.map((c) => ({ key: c, label: t.crm.inbox.channel[c] })),
@@ -82,7 +82,11 @@ export const rowView = (row: CrmContactRow, ctx: RowContext) => ({
 const EMPTY_PAGE: CrmContactPage = { items: [], next_cursor: null, server_now: '' };
 
 interface TableSource {
+  base: ContactsBase;
+  search: ContactsSearch;
   page: CrmContactPage | undefined;
+  /** The page on screen is the last one while the next loads: its cursor is not walked twice. */
+  loading: boolean;
   counts: CrmContactCounts | undefined;
   filters: CrmContactFilters;
   tags: readonly CrmTag[];
@@ -95,7 +99,14 @@ interface TableSource {
 export function tableView(src: TableSource) {
   const { items, next_cursor: next, server_now: serverNow } = src.page ?? EMPTY_PAGE;
   const tags = new Map(src.tags.map((tag) => [tag.id, tag]));
-  const ctx = { tags, picked: src.picked, clock: src.clock, serverNow };
+  const ctx = {
+    base: src.base,
+    search: src.search,
+    tags,
+    picked: src.picked,
+    clock: src.clock,
+    serverNow,
+  };
   return {
     items,
     rows: items.map((row) => rowView(row, ctx)),
@@ -105,8 +116,8 @@ export function tableView(src: TableSource) {
       shown: items.length,
       total: viewTotal(src.filters, src.counts),
     }),
-    hasPrev: src.cursors.length > 0,
-    hasNext: next !== null,
+    hasPrev: src.cursors.length > 0 && !src.loading,
+    hasNext: next !== null && !src.loading,
     nextStack: next === null ? src.cursors : [...src.cursors, next],
   };
 }

@@ -9,12 +9,12 @@ import { fieldChip, filterMenus, pickPatch, searchPatch } from './contact-filter
 /** The search, the four menus and the one custom-field filter (pick a field, then a value). */
 export function useContactFilters({ filters, tags, onPatch }: ContactFiltersProps) {
   const fields = useQuery(crmFieldsQuery(catalogCalls)).data?.items ?? [];
-  const { people } = useContactsPeople();
+  const { people, me } = useContactsPeople();
   const [picking, setPicking] = useState(false);
   return {
     q: filters.q ?? '',
     search: (q: string) => onPatch(searchPatch(q)),
-    menus: filterMenus({ filters, tags, people }),
+    menus: filterMenus({ filters, tags, people, me }),
     pick: (key: FilterMenu['key'], value: string) => onPatch(pickPatch(key, value)),
     allLabel: (menu: FilterMenu) => `${menu.label}: ${t.crm.contacts.web.list.filter.all}`,
     fields: fields.filter((f) => !f.archived),

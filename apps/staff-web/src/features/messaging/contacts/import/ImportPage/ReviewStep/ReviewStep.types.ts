@@ -6,12 +6,11 @@ export interface ReviewStepProps {
   tags: readonly CrmTag[];
   people: readonly CrmInboxPerson[];
   me: string | null;
-  /** tags.manage: a new tag may be typed. */
-  canNewTag: boolean;
   choices: ImportChoices;
   onChange: (patch: Partial<ImportChoices>) => void;
   onBack: () => void;
   onRun: () => void;
   busy: boolean;
-  error: unknown;
+  /** The preview's or the run's failure in words. */
+  error: string | null;
 }

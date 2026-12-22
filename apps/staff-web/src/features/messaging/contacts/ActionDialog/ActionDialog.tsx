@@ -1,4 +1,4 @@
-import { Button, Dialog } from '@ab/web-kit';
+import { Button, Dialog, FormAlert } from '@ab/web-kit';
 import type { ActionDialogProps } from './ActionDialog.types';
 import { footerOf } from './action-dialog.helpers';
 
@@ -25,6 +25,7 @@ export function ActionDialog(props: ActionDialogProps) {
       ))}
     >
       {props.children}
+      {props.error && <FormAlert className="mt-3">{props.error}</FormAlert>}
     </Dialog>
   );
 }

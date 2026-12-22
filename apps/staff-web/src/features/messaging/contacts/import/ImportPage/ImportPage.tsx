@@ -6,11 +6,12 @@ import { MapStep } from './MapStep';
 import { ReviewStep } from './ReviewStep';
 import { RunStep } from './RunStep';
 import { UploadStep } from './UploadStep';
+import type { ImportPageProps } from './ImportPage.types';
 import { useImportPage } from './use-import-page';
 
 /** The ContactImport board's four steps; nothing is written before the review step. */
-export function ImportPage() {
-  const v = useImportPage();
+export function ImportPage(props: ImportPageProps) {
+  const v = useImportPage(props);
   if (!v.shown) return <ContactsOff />;
   return (
     <>
@@ -23,7 +24,7 @@ export function ImportPage() {
           fields={v.fields}
           choices={v.choices}
           onChange={v.change}
-          onBack={() => v.back('upload')}
+          onBack={v.toUpload}
           onNext={v.toReview}
           busy={v.busy}
           error={v.error}
@@ -35,16 +36,15 @@ export function ImportPage() {
           tags={v.tags}
           people={v.people}
           me={v.me}
-          canNewTag={v.canNewTag}
           choices={v.choices}
           onChange={v.change}
-          onBack={() => v.back('map')}
+          onBack={v.toMap}
           onRun={v.start}
           busy={v.busy}
           error={v.error}
         />
       )}
-      {v.running && <RunStep imp={v.running} />}
+      {v.running && <RunStep imp={v.running} onResume={v.resume} busy={v.busy} error={v.error} />}
     </>
   );
 }

@@ -28,3 +28,7 @@ export const CONTROLS = z
     },
     choice: { input: null, options: (field) => field.choices.map((c) => ({ value: c, label: c })) },
   });
+
+/** A stored value as its control names it (yes/no, not true/false); other text as it is. */
+export const fieldValueLabel = (field: CrmField, value: string): string =>
+  CONTROLS[field.kind].options(field).find((o) => o.value === value)?.label ?? value;

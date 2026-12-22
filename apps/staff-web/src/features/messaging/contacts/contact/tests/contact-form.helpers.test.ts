@@ -33,4 +33,29 @@ describe('contact form handles', () => {
       remove_handles: [{ channel: 'instagram', handle: 'salma' }],
     });
   });
+
+  it('keeps a second handle on the same channel: a name-only save removes nothing', () => {
+    const stored = [
+      { channel: 'instagram' as const, handle: 'first.one' },
+      { channel: 'instagram' as const, handle: 'second.one' },
+    ];
+    expect(handleChanges(stored, { instagram: 'first.one', messenger: '' })).toEqual({
+      add_handles: [],
+      remove_handles: [],
+    });
+  });
+
+  it('removes only the shown handle of a channel when its text is changed or cleared', () => {
+    const stored = [
+      { channel: 'instagram' as const, handle: 'first.one' },
+      { channel: 'instagram' as const, handle: 'second.one' },
+    ];
+    expect(handleChanges(stored, { instagram: '', messenger: '' }).remove_handles).toEqual([
+      { channel: 'instagram', handle: 'first.one' },
+    ]);
+    expect(handleChanges(stored, { instagram: 'third.one', messenger: '' })).toEqual({
+      add_handles: [{ channel: 'instagram', handle: 'third.one' }],
+      remove_handles: [{ channel: 'instagram', handle: 'first.one' }],
+    });
+  });
 });

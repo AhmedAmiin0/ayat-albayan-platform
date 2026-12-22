@@ -2,7 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mockCall } from '@ab/testing/mock-call';
 import { t } from '@ab/web-kit';
-import { ContactsPage } from '@/features/messaging/contacts/list/ContactsPage';
+import { ContactsHost } from '@/features/messaging/contacts/testing/route-hosts';
 import { answerList, crmCalls } from '@/features/messaging/contacts/testing/contacts-api';
 import { renderContacts } from '@/features/messaging/contacts/testing/contacts-harness';
 import { aRow, aTag } from '@/features/messaging/contacts/testing/contacts-fixture';
@@ -35,7 +35,7 @@ describe('the one table', () => {
       handles: [{ channel: 'instagram', handle: 'salma.q' }],
     });
     answerList(mockApi, { rows: [lead, family, plain], tags: [aTag(1)] });
-    renderContacts(<ContactsPage base="admin" />);
+    renderContacts(<ContactsHost base="admin" />);
     const row1 = (await screen.findByRole('link', { name: 'جهة 1' })).closest('tr');
     if (row1 === null) throw new Error('no row');
     expect(within(row1).getByText('+966 50 ••• 0101')).toBeTruthy();
@@ -60,7 +60,7 @@ describe('the one table', () => {
 
   it('the filter menus read the list with their value', async () => {
     answerList(mockApi, { rows: [], tags: [aTag(1)] });
-    renderContacts(<ContactsPage base="admin" />);
+    renderContacts(<ContactsHost base="admin" />);
     expect(await screen.findByText(t.crm.contacts.web.list.empty)).toBeTruthy();
     const F = t.crm.contacts.web.list.filter;
     fireEvent.change(screen.getByRole('combobox', { name: F.channel }), {

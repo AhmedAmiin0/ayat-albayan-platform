@@ -4,7 +4,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mockCall } from '@ab/testing/mock-call';
 import { t } from '@ab/web-kit';
-import { ImportPage } from '@/features/messaging/contacts/import/ImportPage';
+import { ImportHost } from '@/features/messaging/contacts/testing/route-hosts';
 import { renderContacts } from '@/features/messaging/contacts/testing/contacts-harness';
 import { aField, anImport, aTag } from '@/features/messaging/contacts/testing/contacts-fixture';
 
@@ -52,7 +52,7 @@ const step = (name: string) =>
   screen.getByRole('listitem', { current: 'step' }).textContent === name;
 
 async function upload() {
-  renderContacts(<ImportPage />);
+  renderContacts(<ImportHost />);
   const file = new File(['Name,Phone\nأم سلمى,0500000101\n'], 'leads.csv', { type: 'text/csv' });
   fireEvent.change(await screen.findByLabelText(S.pick), { target: { files: [file] } });
   await screen.findByText(S.mapIntro.replace('{file}', IMP.file_name));
@@ -97,7 +97,7 @@ describe('the CSV import wizard: review and run', () => {
 
   it('3 → 4: a tag and «توزيع تلقائي» for everyone, then the run and its report', async () => {
     mockApi.answer('POST', `/crm/contact-imports/${IMP.id}/run`, one({ status: 'running' }));
-    const client = renderContacts(<ImportPage />);
+    const client = renderContacts(<ImportHost />);
     const file = new File(['Name\n'], 'leads.csv', { type: 'text/csv' });
     fireEvent.change(await screen.findByLabelText(S.pick), { target: { files: [file] } });
     await screen.findByText(S.mapIntro.replace('{file}', IMP.file_name));

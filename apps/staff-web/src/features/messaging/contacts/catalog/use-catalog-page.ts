@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { usePermissions } from '@ab/web-kit';
-import { useContactsOn, useCrmWrite } from '@/features/messaging/contacts/api';
+import { contactErrorText, useContactsOn, useCrmWrite } from '@/features/messaging/contacts/api';
 import type { Archivable, CatalogAsk } from './catalog.types';
 
 /** One catalogue page (tags or fields) behind its key: the list, archive, and its dialog. */
@@ -27,6 +27,7 @@ export function useCatalogPage<T extends Archivable>(ask: CatalogAsk<T>) {
       hint: words.archiveHint,
       empty: words.empty,
       rows: (query.data?.items ?? []).map((row) => ({ id: row.id, item: ask.item(row, on) })),
+      error: contactErrorText(edit.error),
     },
     editing,
     close: () => setEditing(null),

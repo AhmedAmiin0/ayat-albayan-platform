@@ -1,7 +1,6 @@
-import { apiErrorCode } from '@ab/client-core';
 import { useState } from 'react';
 import { t } from '@ab/web-kit';
-import { contactWrites, useCrmWrite } from '@/features/messaging/contacts/api';
+import { contactErrorText, contactWrites, useCrmWrite } from '@/features/messaging/contacts/api';
 import type { FieldRowProps } from './FieldRow.types';
 
 const C = t.crm.contacts.web.contact;
@@ -9,10 +8,6 @@ const BOOL_WORDS = new Map([
   ['true', t.common.yes],
   ['false', t.common.no],
 ]);
-
-/** A value that does not fit the field's kind says so; any other refusal is the common error. */
-const errorText = (error: unknown): string =>
-  apiErrorCode(error) === 'invalid_field_value' ? C.invalidValue : t.common.error;
 
 /** A draft of one value, saved with PUT …/fields/:fieldId; '' clears it. */
 export function useFieldRow({ contactId, field, value }: FieldRowProps) {
@@ -31,6 +26,6 @@ export function useFieldRow({ contactId, field, value }: FieldRowProps) {
         { onSuccess: () => setDraft(null) },
       ),
     busy: save.isPending,
-    error: save.isError ? errorText(save.error) : null,
+    error: contactErrorText(save.error),
   };
 }

@@ -3,42 +3,39 @@ import { CRM_FIELD_KINDS, crmContactsCatalogRoutes, crmFieldKindSchema } from '@
 import { useId } from 'react';
 import { t, useAppForm } from '@ab/web-kit';
 import { catalogWrites, useCrmWrite } from '@/features/messaging/contacts/api';
-import type { FieldDialogProps, FieldValues } from './FieldDialog.types';
-import { MESSAGES } from './field-dialog.helpers';
+import type { FieldDialogProps } from './FieldDialog.types';
+import {
+  fieldPatch,
+  isChoiceKind,
+  MESSAGES,
+  startOf,
+  TEXT_FIELDS,
+  typedChoices,
+} from './field-dialog.helpers';
 
 const W = t.crm.contacts.web.fields;
-const SPLIT = /[,،\n]/;
 
-const choicesOf = (text: string) =>
-  text
-    .split(SPLIT)
-    .map((c) => c.trim())
-    .filter((c) => c !== '');
-
-const EMPTY: FieldValues = { name: '', kind: 'text', choices: '' };
-
-const startOf = (field: FieldDialogProps['field']): FieldValues =>
-  field === null
-    ? EMPTY
-    : { name: field.name, kind: field.kind, choices: field.choices.join(t.common.listSeparator) };
-
-/** Name, kind and the choices of a choice field, checked with the create route's schema. */
+/**
+ * Name, kind and the choices of a choice field, checked with the create route's schema. A saved
+ * choice is never sent away: only new ones are typed, and they join the saved ones.
+ */
 export function useFieldDialog({ field, onClose }: FieldDialogProps) {
   const add = useCrmWrite(catalogWrites.addField);
   const edit = useCrmWrite(catalogWrites.editField);
+  const saved = field?.choices ?? [];
   const form = useAppForm(
     mappedRouteForm({
       route: crmContactsCatalogRoutes.addField,
       defaultValues: startOf(field),
       toBody: (v) => {
         const kind = crmFieldKindSchema.safeParse(v.kind);
-        return kind.success
-          ? { name: v.name, kind: kind.data, choices: choicesOf(v.choices) }
-          : null;
+        const choices = typedChoices(v, saved);
+        return kind.success ? { name: v.name, kind: kind.data, choices } : null;
       },
       send: async (body) => {
-        const patch = { name: body.name, choices: body.choices };
-        await (field ? edit.mutateAsync({ id: field.id, patch }) : add.mutateAsync(body));
+        await (field
+          ? edit.mutateAsync({ id: field.id, patch: fieldPatch(body) })
+          : add.mutateAsync(body));
         onClose();
       },
     }),
@@ -60,5 +57,9 @@ export function useFieldDialog({ field, onClose }: FieldDialogProps) {
       label: t.crm.contacts.common.fieldKind[kind],
     })),
     fixedKind: field !== null,
+    saved,
+    savedLabel: W.savedChoices,
+    isChoiceKind,
+    choicesField: saved.length > 0 ? TEXT_FIELDS.newChoices : TEXT_FIELDS.choices,
   };
 }

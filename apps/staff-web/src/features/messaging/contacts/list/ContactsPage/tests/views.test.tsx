@@ -2,7 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mockCall } from '@ab/testing/mock-call';
 import { t } from '@ab/web-kit';
-import { ContactsPage } from '@/features/messaging/contacts/list/ContactsPage';
+import { ContactsHost } from '@/features/messaging/contacts/testing/route-hosts';
 import { answerList, crmCalls } from '@/features/messaging/contacts/testing/contacts-api';
 import { renderContacts } from '@/features/messaging/contacts/testing/contacts-harness';
 import { aTag, aView } from '@/features/messaging/contacts/testing/contacts-fixture';
@@ -25,7 +25,7 @@ const tab = (name: RegExp) => screen.findByRole('tab', { name });
 describe('views', () => {
   it('the four built-in views with their counts, then the saved views', async () => {
     answerList(mockApi, { views: [aView(1)] });
-    renderContacts(<ContactsPage base="admin" />);
+    renderContacts(<ContactsHost base="admin" />);
     await screen.findByText('40');
     expect((await tab(new RegExp(L.views.all))).textContent).toContain('40');
     expect((await tab(new RegExp(L.views.leads))).textContent).toContain('30');
@@ -36,7 +36,7 @@ describe('views', () => {
 
   it('a built-in tab reads the list in that view', async () => {
     answerList(mockApi);
-    renderContacts(<ContactsPage base="admin" />);
+    renderContacts(<ContactsHost base="admin" />);
     fireEvent.click(await tab(new RegExp(L.views.guardians)));
     await waitFor(() =>
       expect(crmCalls(mockApi)).toContainEqual(expect.stringContaining('view=guardians')),
@@ -46,7 +46,7 @@ describe('views', () => {
   it('a saved view reads with its own filters', async () => {
     const tagged = aView(2, { filters: { view: 'leads', tag: aTag(1).id } });
     answerList(mockApi, { views: [tagged], tags: [aTag(1)] });
-    renderContacts(<ContactsPage base="admin" />);
+    renderContacts(<ContactsHost base="admin" />);
     fireEvent.click(await tab(/عرض 2/));
     await waitFor(() =>
       expect(crmCalls(mockApi)).toContainEqual(expect.stringContaining(`tag=${aTag(1).id}`)),
@@ -56,7 +56,7 @@ describe('views', () => {
   it('«حفظ العرض الحالي» asks a name and saves the current filters', async () => {
     answerList(mockApi);
     mockApi.answer('POST', '/crm/contact-views', aView(3, { name: 'المهتمون' }));
-    renderContacts(<ContactsPage base="admin" />);
+    renderContacts(<ContactsHost base="admin" />);
     fireEvent.click(await tab(new RegExp(L.views.leads)));
     fireEvent.click(screen.getByRole('button', { name: L.saveView }));
     const dialog = await screen.findByRole('dialog', { name: L.saveViewTitle });
@@ -77,7 +77,7 @@ describe('views', () => {
 
   it('an empty name is refused at the field and nothing is saved', async () => {
     answerList(mockApi);
-    renderContacts(<ContactsPage base="admin" />);
+    renderContacts(<ContactsHost base="admin" />);
     fireEvent.click(await screen.findByRole('button', { name: L.saveView }));
     const dialog = await screen.findByRole('dialog', { name: L.saveViewTitle });
     fireEvent.click(within(dialog).getByRole('button', { name: t.common.save }));
@@ -88,7 +88,7 @@ describe('views', () => {
   it('renames and deletes one’s own active view', async () => {
     answerList(mockApi, { views: [aView(1)] });
     mockApi.answer('PATCH', `/crm/contact-views/${aView(1).id}`, aView(1, { name: 'جديد' }));
-    renderContacts(<ContactsPage base="admin" />);
+    renderContacts(<ContactsHost base="admin" />);
     fireEvent.click(await tab(/عرض 1/));
     const menu = L.viewActions.replace('{name}', aView(1).name);
     fireEvent.click(await screen.findByRole('button', { name: menu }));

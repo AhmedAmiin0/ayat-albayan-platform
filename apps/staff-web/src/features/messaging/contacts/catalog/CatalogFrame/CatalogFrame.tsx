@@ -1,4 +1,4 @@
-import { Button, QueryState, t } from '@ab/web-kit';
+import { Button, FormAlert, QueryState, t } from '@ab/web-kit';
 import { CatalogItem } from '@/features/messaging/contacts/catalog/CatalogItem';
 import { SubPageHead } from '@/features/messaging/contacts/SubPageHead';
 import type { CatalogFrameProps } from './CatalogFrame.types';
@@ -18,6 +18,7 @@ export function CatalogFrame(props: CatalogFrameProps) {
         }
       />
       <p className="mb-3 text-xs text-ink-3">{props.hint}</p>
+      {props.error && <FormAlert className="mb-3">{props.error}</FormAlert>}
       <QueryState query={props.query} rows={6} errorText={t.common.error}>
         {() => (
           <ul aria-label={props.title} className={LIST}>
