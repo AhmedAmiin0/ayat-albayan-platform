@@ -3,7 +3,6 @@ export {
   ENDED_OFFERS,
   type EndedLook,
   type EndedOffer,
-  endedLookSchema,
   endedOfferSchema,
 } from './room-reopen.schemas';
 export { endedInfoOf, endedOffer, msUntil, reopenedIn } from './room-reopen';
