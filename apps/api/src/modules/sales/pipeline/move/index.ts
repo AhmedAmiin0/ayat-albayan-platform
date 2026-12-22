@@ -4,5 +4,4 @@ export { moveOpens } from './move-opens';
 export type {
   FollowUpStage,
   MoveFacts,
-  PipelineBase,
 } from './board-move.types';

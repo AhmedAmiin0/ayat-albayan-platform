@@ -1,3 +1,4 @@
+import type { RouteOwner as PipelineBase } from '@ab/catalog';
 import type {
   PipelineFamily,
   PipelineMoveKind,
@@ -26,9 +27,6 @@ export interface MoveAnswer {
   reason: PipelineMoveReason | null;
   at: string | null;
 }
-
-/** The pipeline's two base roles; a teacher or assistant never gets here. */
-export type PipelineBase = 'admin' | 'sales';
 
 /** Who acts, for what an action opens: base role, inbox.read and booking.write. */
 export interface OpensViewer {

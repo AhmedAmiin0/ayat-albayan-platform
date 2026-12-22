@@ -1,9 +1,7 @@
+import type { RouteOwner as PipelineBase } from '@ab/catalog';
 import type { LeadStatus } from '@ab/catalog';
 import type { PipelineLock, PipelineMoveRefusal, PipelineMoveReason } from '@ab/shared';
 import type { chatLink } from '@/features/messaging/inbox';
-
-/** Which staff app shows the pipeline: its links stay inside that app's routes. */
-export type PipelineBase = 'admin' | 'sales';
 
 /** Where an action of a card goes: the booking wizard, the chat, or the sales register dialog. */
 export type ActionTarget =
@@ -26,3 +24,6 @@ export interface MoveFailure {
 
 /** The chat of a card in the viewer's tree (`chatLink` of the inbox). */
 export type ChatLink = ReturnType<typeof chatLink>;
+
+/** The pipeline base roles: a teacher or an assistant never reaches it. */
+export type { PipelineBase };

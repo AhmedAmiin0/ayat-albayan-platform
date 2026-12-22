@@ -1,5 +1,6 @@
 import type { PipelineFamily, PipelineOpens } from '@ab/shared';
-import type { OpensAnswer, OpensInput, PipelineBase } from './board-move.types';
+import type { RouteOwner as PipelineBase } from '@ab/catalog';
+import type { OpensAnswer, OpensInput } from './board-move.types';
 
 // docs/77-crm-pipeline-plan «What an action opens». A family always opens the chat: every
 // booking creates or links a family, and a second new student would move a commission

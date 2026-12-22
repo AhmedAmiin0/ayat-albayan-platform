@@ -3,7 +3,7 @@ import type { Database } from '@ab/db';
 import type { PipelinePerson } from '@ab/shared';
 import type { FollowUpWindow } from '@/modules/messaging/follow-ups';
 import type { TrialLesson } from '@/modules/sales/pipeline/trial';
-import type { PipelineBase } from '@/modules/sales/pipeline/move';
+import type { RouteOwner as PipelineBase } from '@ab/catalog';
 
 type Fns = Database['public']['Functions'];
 

@@ -1,7 +1,5 @@
+import type { RouteOwner as PipelineBase } from '@ab/catalog';
 import type { ClockCycle } from '@ab/time';
-
-/** The pipeline base roles: a teacher or an assistant never reaches it. */
-export type PipelineBase = 'admin' | 'sales';
 
 /** crm_pipeline_enabled and the viewer's keys; off or unknown grants nothing. */
 export interface PipelineAccess {
@@ -19,3 +17,6 @@ export interface PipelineClock {
   cycle: ClockCycle;
   now: Date;
 }
+
+/** The pipeline base roles: a teacher or an assistant never reaches it. */
+export type { PipelineBase };
