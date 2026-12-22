@@ -39,7 +39,7 @@ describe('invalidCsv: the corrected file can be uploaded again (review 2.14)', (
 
   it("names an academy number's reason in its own words", () => {
     const held = [
-      { row_no: 1, cells: ['x', '+966500000101', ''], state: 'skipped', reason: 'academy_number' },
+      { row_no: 1, cells: ['x', '+966500000101', ''], state: 'invalid', reason: 'academy_number' },
     ];
     expect(invalidCsv(COLUMNS, held)).toContain('"+966500000101","","رقم من أرقام الأكاديمية"');
   });

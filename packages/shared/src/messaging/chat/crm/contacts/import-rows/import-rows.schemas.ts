@@ -6,7 +6,10 @@ export const CRM_IMPORT_PHONE_FAILURES = ['empty', 'invalid', 'ambiguous', 'dama
 export const crmImportPhoneFailureSchema = z.enum(CRM_IMPORT_PHONE_FAILURES);
 export type CrmImportPhoneFailure = z.infer<typeof crmImportPhoneFailureSchema>;
 
-/** Why a data row is held back and listed in the invalid-rows download (docs/77 «Import»). */
+/**
+ * Why a data row is held back and listed in the invalid-rows download (docs/77 «Import»); the
+ * planner never gives 'academy_number': the run stores it for one of the academy's own numbers.
+ */
 export const CRM_IMPORT_INVALID_REASONS = [
   'no_phone_or_handle',
   'invalid_phone',
@@ -17,17 +20,10 @@ export const CRM_IMPORT_INVALID_REASONS = [
   'tag_too_long',
   'note_too_long',
   'value_too_long',
+  'academy_number',
 ] as const;
 export const crmImportInvalidReasonSchema = z.enum(CRM_IMPORT_INVALID_REASONS);
 export type CrmImportInvalidReason = z.infer<typeof crmImportInvalidReasonSchema>;
-
-/**
- * Why a run skipped a row that the invalid-rows download lists too: one of the academy's own
- * numbers, refused for every importer (crm_contacts_import_apply).
- */
-export const CRM_IMPORT_LISTED_SKIPS = ['academy_number'] as const;
-export const crmImportListedSkipSchema = z.enum(CRM_IMPORT_LISTED_SKIPS);
-export type CrmImportListedSkip = z.infer<typeof crmImportListedSkipSchema>;
 
 /**
  * What the platform holds for one key of a draft (crm_contacts_import_match): the contact (null
@@ -47,7 +43,10 @@ export const crmImportMatchSchema = z.object({
 export type CrmImportMatchRow = z.infer<typeof crmImportMatchSchema>;
 export type CrmImportMatch = Omit<CrmImportMatchRow, 'key'>;
 
-/** What the run does with a draft: a new contact, an existing one, left by the rule, refused. */
-export const CRM_IMPORT_FATES = ['created', 'existing', 'skipped', 'refused'] as const;
+/**
+ * What the run does with a draft: a new contact, an existing one, left by the rule, refused
+ * (teacher-only), or held back as invalid (one of the academy's own numbers).
+ */
+export const CRM_IMPORT_FATES = ['created', 'existing', 'skipped', 'refused', 'invalid'] as const;
 export const crmImportFateSchema = z.enum(CRM_IMPORT_FATES);
 export type CrmImportFate = z.infer<typeof crmImportFateSchema>;

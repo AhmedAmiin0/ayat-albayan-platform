@@ -15,7 +15,8 @@
 --     A name another import makes at the same moment is skipped on conflict and read again.
 --   * crm_contacts_import_apply(import, rows, by): one chunk. Each row is locked and applied only
 --     while it is still 'pending', so a retry or a second click adds nothing twice. A row whose
---     number is one of the academy's own is skipped ('academy_number') for every importer. The
+--     number is one of the academy's own is invalid ('academy_number') for every importer, so the
+--     invalid-rows download lists it with the other invalid rows and the preview counts it. The
 --     row's contact is found by the rule draftFates follows: a known number decides; a handle
 --     matches only when the row has no number or its holder has no WhatsApp number (the first such
 --     handle in the row's order), and never when the number is a teacher's: the row's own number
@@ -34,7 +35,9 @@
 --     family is made.
 --   * crm_contacts_import_finish(import, status): the count report from the rows, the final
 --     status ('finished' or 'failed') and contact.import_finished once per attempt: its id is
---     derived from the import's id and started_at, so a resumed run is told again.
+--     derived from the import's id and started_at, so a resumed run is told again. 'exists'
+--     counts the known people the rule 'skip' left (skipped 'exists'), which the report counts as
+--     existing, as the preview does.
 -- Service role only. Idempotent.
 --
 -- MANUAL ROLLBACK (after the code rollback):
@@ -139,7 +142,7 @@ begin
       where cr.import_id = p_import and cr.row_no = v_no for update;
     continue when v_state is distinct from 'pending';
     if exists (select 1 from public.wa_numbers w where w.display_phone_e164 = v_phone) then
-      update public.contact_import_rows cr set state = 'skipped', reason = 'academy_number',
+      update public.contact_import_rows cr set state = 'invalid', reason = 'academy_number',
         done_at = now()
         where cr.import_id = p_import and cr.row_no = v_no;
       continue;
@@ -250,7 +253,8 @@ begin
       'skipped', count(*) filter (where r.state = 'skipped'),
       'invalid', count(*) filter (where r.state = 'invalid'),
       'pending', count(*) filter (where r.state = 'pending'),
-      'no_phone', count(*) filter (where r.reason = 'no_chat'))
+      'no_phone', count(*) filter (where r.reason = 'no_chat'),
+      'exists', count(*) filter (where r.state = 'skipped' and r.reason = 'exists'))
     into v_totals
     from public.contact_import_rows r where r.import_id = p_import;
   update public.contact_imports ci set status = p_status, totals = v_totals,

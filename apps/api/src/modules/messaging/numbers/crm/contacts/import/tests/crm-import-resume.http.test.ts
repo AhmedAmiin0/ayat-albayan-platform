@@ -31,7 +31,7 @@ describe('the import: teacher-only rows, the typed tag, a failed run continued',
   beforeEach(async () => {
     vi.resetAllMocks();
     switches(t, { contacts: true });
-    store = importStore(t, new Set(), new Set([TEACHER]));
+    store = importStore(t, { refused: new Set([TEACHER]) });
     const data_base64 = Buffer.from(FILE).toString('base64');
     await t.call({
       method: 'POST',

@@ -23,6 +23,12 @@ type Matches = ReadonlyMap<string, CrmImportMatch>;
 /** Handle-only contacts an earlier row of the file gave its new number. */
 type Gained = ReadonlySet<string>;
 
+/** What the earlier rows of the file did to the contacts they matched. */
+interface Earlier {
+  gained: Set<string>;
+  turned: Set<string>;
+}
+
 const holdsPhone = (m: CrmImportMatch, gained: Gained): boolean =>
   m.has_phone || (m.contact_id !== null && gained.has(m.contact_id));
 
@@ -40,11 +46,15 @@ const matchOf = (draft: CrmImportDraft, matches: Matches, gained: Gained) =>
   (draft.phone === null ? undefined : matches.get(`phone:${draft.phone}`)) ??
   handleMatch(draft, matches, gained);
 
-const refusedFor = (match: CrmImportMatch | undefined): boolean =>
-  match?.refused === true || match?.own_number === true;
+/** crm_contacts_import_apply checks the academy's own numbers first, then teacher-only. */
+const HELD_BACK: readonly [(m: CrmImportMatch | undefined) => boolean, CrmImportFate][] = [
+  [(m) => m?.own_number === true, 'invalid'],
+  [(m) => m?.refused === true, 'refused'],
+];
 
 function fateOf(match: CrmImportMatch | undefined, rule: CrmImportRule): CrmImportFate {
-  if (refusedFor(match)) return 'refused';
+  const held = HELD_BACK.find(([test]) => test(match));
+  if (held !== undefined) return held[1];
   return (match?.contact_id ?? null) === null ? 'created' : KNOWN_AS[rule];
 }
 
@@ -59,35 +69,49 @@ const gainedBy = (draft: CrmImportDraft, match: CrmImportMatch | undefined, fate
 
 const WRITTEN = new Set<CrmImportFate>(['created', 'existing']);
 
-const endsOnChat = (draft: CrmImportDraft, match: CrmImportMatch | undefined): boolean =>
-  draft.phone !== null || match?.has_phone === true;
+const turnedBy = (row: CrmDraftFate): string[] =>
+  row.takes_turn && row.contact_id !== null ? [row.contact_id] : [];
 
-const takesTurn = (match: CrmImportMatch | undefined, rule: CrmImportRule): boolean =>
-  match?.has_owner !== true || OWNED_TURN[rule];
+const endsOnChat = (draft: CrmImportDraft, match: CrmImportMatch | undefined, gained: Gained) =>
+  draft.phone !== null || (match !== undefined && holdsPhone(match, gained));
 
-function fateRow(draft: CrmImportDraft, match: CrmImportMatch | undefined, rule: CrmImportRule) {
+/** A contact that took a turn earlier in the file has an owner by now, as one that had one. */
+const hasOwner = (match: CrmImportMatch | undefined, turned: ReadonlySet<string>): boolean =>
+  match !== undefined &&
+  (match.has_owner || (match.contact_id !== null && turned.has(match.contact_id)));
+
+interface FateInput {
+  draft: CrmImportDraft;
+  match: CrmImportMatch | undefined;
+  rule: CrmImportRule;
+  earlier: Earlier;
+}
+
+function fateRow({ draft, match, rule, earlier }: FateInput): CrmDraftFate {
   const fate = fateOf(match, rule);
-  const takes_owner = WRITTEN.has(fate) && endsOnChat(draft, match);
+  const takes_owner = WRITTEN.has(fate) && endsOnChat(draft, match, earlier.gained);
   const contact_id = match?.contact_id ?? null;
-  const takes_turn = takes_owner && takesTurn(match, rule);
+  const takes_turn = takes_owner && (!hasOwner(match, earlier.turned) || OWNED_TURN[rule]);
   return { row_no: draft.row_no, fate, contact_id, takes_owner, takes_turn };
 }
 
 /**
  * Each draft's fate, in file order, and whether it can take an owner: only a row that ends on a
- * chat (its own number, or a matched contact's), since the owner is the chat's assignee. Under
- * fill a contact that already has an owner takes no turn of the automatic distribution.
+ * chat (its own number, or a matched contact's, one an earlier row gave it too), since the owner
+ * is the chat's assignee. Under fill a contact that already has an owner, or took a turn earlier
+ * in the file, takes no turn of the automatic distribution.
  */
 export function draftFates(
   drafts: readonly CrmImportDraft[],
   matches: Matches,
   rule: CrmImportRule,
 ): CrmDraftFate[] {
-  const gained = new Set<string>();
+  const earlier: Earlier = { gained: new Set(), turned: new Set() };
   return drafts.map((draft) => {
-    const match = matchOf(draft, matches, gained);
-    const row = fateRow(draft, match, rule);
-    for (const id of gainedBy(draft, match, row.fate)) gained.add(id);
+    const match = matchOf(draft, matches, earlier.gained);
+    const row = fateRow({ draft, match, rule, earlier });
+    for (const id of gainedBy(draft, match, row.fate)) earlier.gained.add(id);
+    for (const id of turnedBy(row)) earlier.turned.add(id);
     return row;
   });
 }

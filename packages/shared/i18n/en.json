@@ -11566,9 +11566,7 @@
           "name_too_long": "Name longer than 200 characters",
           "tag_too_long": "Tag longer than 60 characters",
           "note_too_long": "Note longer than 4,000 characters",
-          "value_too_long": "Value longer than 500 characters"
-        },
-        "skipReasons": {
+          "value_too_long": "Value longer than 500 characters",
           "academy_number": "One of the academy's own numbers"
         }
       },

@@ -71,12 +71,12 @@ describe('summarizePlan: the three duplicate rules', () => {
     });
   });
 
-  it('skip counts the known people as skipped', () => {
+  it('skip counts the known people as existing, not as skipped', () => {
     expect(summarizePlan(PLAN, EXISTING, 'skip')).toEqual({
       rows: 8,
       created: 1,
-      existing: 0,
-      skipped: 3,
+      existing: 3,
+      skipped: 0,
       invalid: 2,
       repeated: 2,
       no_phone: 0,
@@ -102,6 +102,13 @@ describe('summarizePlan: the three duplicate rules', () => {
       repeated: 0,
       no_phone: 0,
     });
+  });
+
+  it("counts the academy's own number as invalid, not skipped", () => {
+    const own = { ...held('6'), contact_id: null, has_phone: false, own_number: true };
+    const only = { rows: 1, drafts: [KNOWN_PHONE], invalid: [], repeated: [] };
+    const known = new Map([['phone:+966500000101', own]]);
+    expect(summarizePlan(only, known, 'fill')).toMatchObject({ invalid: 1, skipped: 0 });
   });
 
   it('counts a teacher-only row as skipped and a row ending with no chat as no_phone', () => {

@@ -60,7 +60,7 @@ describe('migration 20261229000170: who a row is (review 2.7, 2.9, 2.10)', () =>
     const match = functionBody(apply.flat, 'crm_contacts_import_match');
     expect(match).toContain('or exists (select 1 from public.wa_numbers w');
     expect(match).toContain('c.contact_id = f.contact_id and c.assignee_id is not null');
-    const own = flat.indexOf("reason = 'academy_number'");
+    const own = flat.indexOf("set state = 'invalid', reason = 'academy_number'");
     expect(own).toBeGreaterThan(flat.indexOf('continue when v_state is distinct from'));
     expect(own).toBeLessThan(flat.indexOf('select i.contact_id into v_contact'));
   });
@@ -90,6 +90,12 @@ describe('migration 20261229000170: the finish (review 2.12)', () => {
     expect(finish).toContain("p_status not in ('finished', 'failed')");
     expect(finish).toContain('set status = p_status, totals = v_totals');
     expect(finish).toContain("'no_phone', count(*) filter (where r.reason = 'no_chat')");
+  });
+
+  it('counts the known people «skip» left apart, so the report counts them as existing', () => {
+    expect(finish).toContain(
+      "'exists', count(*) filter (where r.state = 'skipped' and r.reason = 'exists')",
+    );
   });
 
   it('tells import_finished once per attempt', () => {

@@ -59,7 +59,7 @@ test.describe('crm contacts import: own numbers (20261229000170)', () => {
     });
   });
 
-  test('an academy number is skipped for every importer, in the match and the run', async () => {
+  test('an academy number is invalid for every importer, in the match and the run', async () => {
     await rolledBack(async (tx) => {
       const admin = await userId(tx, USERS.admin.email);
       const sales = await staffUser(tx, { tag: 'crm-import-own-sales2', role: 'sales' });
@@ -72,7 +72,7 @@ test.describe('crm contacts import: own numbers (20261229000170)', () => {
         expect(m).toEqual({ own: true, contact: null });
         const id = await newImport(tx, { by, rule: 'replace', rows: 1 });
         const [r] = await applyChunk(tx, { id, rows: [{ row_no: 1, phone: ACADEMY }], by });
-        expect(r).toEqual({ row_no: 1, state: 'skipped', contact_id: null });
+        expect(r).toEqual({ row_no: 1, state: 'invalid', contact_id: null });
         expect(await reasonOf(tx, id)).toBe('academy_number');
       }
       expect(await identities(tx, ACADEMY)).toEqual([]);

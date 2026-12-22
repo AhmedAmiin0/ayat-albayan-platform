@@ -1,6 +1,7 @@
 // An in-memory contact_imports / contact_import_rows for the import's HTTP tests (test-only). It
 // applies a row as crm_contacts_import_apply does: only while pending, matched by its number; a
-// refused number is skipped 'teacher_only' and a row with no number ends with no chat.
+// refused number is skipped 'teacher_only', one of the academy's own is invalid 'academy_number',
+// a known one under «skip» is skipped 'exists' and a row with no number ends with no chat.
 import type { CrmImportMatch } from '@ab/shared';
 import { z } from 'zod';
 import type {
@@ -21,26 +22,29 @@ const KNOWN_AS = new Map([
   ['fill', 'completed'],
   ['replace', 'replaced'],
 ]);
+const SKIP_REASON = new Map([['skipped', 'exists']]);
 const outcome = (r: { known: CrmImportMatch | undefined; rule: string }): string =>
   r.known === undefined ? 'created' : (KNOWN_AS.get(r.rule) ?? 'completed');
-const asMatch = (refused: boolean): CrmImportMatch => ({
-  contact_id: refused ? null : 'c0000000-0000-4000-8000-000000000071',
-  has_phone: true,
+const asMatch = (refused: boolean, own: boolean): CrmImportMatch => ({
+  contact_id: refused || own ? null : 'c0000000-0000-4000-8000-000000000071',
+  has_phone: !own,
   refused,
-  own_number: false,
+  own_number: own,
   has_owner: false,
 });
 
-/** `known`: the numbers the platform holds; `refused`: teacher-only numbers. */
-export function importStore(
-  m: ContactMocks,
-  known = new Set<string>(),
-  refused = new Set<string>(),
-) {
+/** The numbers the platform holds, the teachers' only ones and the academy's own. */
+interface StoreNumbers {
+  known?: ReadonlySet<string>;
+  refused?: ReadonlySet<string>;
+  own?: ReadonlySet<string>;
+}
+
+export function importStore(m: ContactMocks, numbers: StoreNumbers = {}) {
+  const { known = new Set(), refused = new Set(), own = new Set() } = numbers;
+  const held = (phone: string) => known.has(phone) || refused.has(phone) || own.has(phone);
   const matchOf = (phone: string | null) =>
-    phone === null || !(known.has(phone) || refused.has(phone))
-      ? undefined
-      : asMatch(refused.has(phone));
+    phone === null || !held(phone) ? undefined : asMatch(refused.has(phone), own.has(phone));
   const state: { record: CrmImportRecord | null; rows: CrmImportRowRecord[] } = {
     record: null,
     rows: [],
@@ -87,14 +91,19 @@ export function importStore(
         }),
       ),
   );
-  const writtenAs = (phone: string | null, rule: string) => ({
-    state: outcome({ known: matchOf(phone), rule }),
-    reason: phone === null ? 'no_chat' : null,
-  });
-  const fateOf = (phone: string | null, rule: string) =>
-    matchOf(phone)?.refused === true
+  const reasonOf = (phone: string | null, state: string) =>
+    phone === null ? 'no_chat' : (SKIP_REASON.get(state) ?? null);
+  const writtenAs = (phone: string | null, rule: string) => {
+    const state = outcome({ known: matchOf(phone), rule });
+    return { state, reason: reasonOf(phone, state) };
+  };
+  const fateOf = (phone: string | null, rule: string) => {
+    const match = matchOf(phone);
+    if (match?.own_number === true) return { state: 'invalid', reason: 'academy_number' };
+    return match?.refused === true
       ? { state: 'skipped', reason: 'teacher_only' }
       : writtenAs(phone, rule);
+  };
   const applyOne = (r: { row_no: number; phone: string | null }, rule: string) => {
     const row = state.rows.find((x) => x.row_no === r.row_no && x.state === 'pending');
     if (row === undefined) return;
@@ -112,14 +121,13 @@ export function importStore(
       ...{ rows: state.rows.length, created: count('created'), completed: count('completed') },
       ...{ replaced: count('replaced'), skipped: count('skipped'), invalid: count('invalid') },
       no_phone: state.rows.filter((r) => r.reason === 'no_chat').length,
+      exists: state.rows.filter((r) => r.reason === 'exists').length,
     };
     if (state.record?.status === 'running') write({ status, totals, finished_at: AT });
     return totals;
   });
   m.importRows.all.mockImplementation(async (_id: string, only?: string) =>
-    state.rows.filter(
-      (r) => only === undefined || r.state === 'invalid' || r.reason === 'academy_number',
-    ),
+    state.rows.filter((r) => only === undefined || r.state === 'invalid'),
   );
   m.importRows.first.mockImplementation(async () => state.rows[0]?.cells ?? []);
   m.importRows.repeated.mockImplementation(

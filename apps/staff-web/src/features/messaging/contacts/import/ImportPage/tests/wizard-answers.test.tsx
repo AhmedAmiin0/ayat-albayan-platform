@@ -24,7 +24,7 @@ const FAILED = t.crm.contacts.common.errors.failed;
 const IMP = anImport();
 const ONE = `/crm/contact-imports/${IMP.id}`;
 const SUMMARY = {
-  rows: 12,
+  rows: 10,
   created: 8,
   existing: 2,
   skipped: 0,

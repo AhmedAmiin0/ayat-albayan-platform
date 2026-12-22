@@ -11571,9 +11571,7 @@
           "name_too_long": "الاسم أطول من 200 حرف",
           "tag_too_long": "وسم أطول من 60 حرفًا",
           "note_too_long": "الملاحظة أطول من 4,000 حرف",
-          "value_too_long": "قيمة أطول من 500 حرف"
-        },
-        "skipReasons": {
+          "value_too_long": "قيمة أطول من 500 حرف",
           "academy_number": "رقم من أرقام الأكاديمية"
         }
       },

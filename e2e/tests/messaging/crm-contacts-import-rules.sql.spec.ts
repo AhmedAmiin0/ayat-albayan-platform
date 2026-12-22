@@ -3,6 +3,7 @@ import { rolledBack, userId } from '../../support/core/rls';
 import { USERS } from '../../support/core/users';
 import {
   applyChunk,
+  finishImport,
   nameOf,
   newImport,
   typedContact,
@@ -88,6 +89,8 @@ test.describe('crm contacts import rules (20261229000170)', () => {
       const [row] = await tx<{ reason: string }[]>`select reason from public.contact_import_rows
         where import_id = ${id} and row_no = 1`;
       expect(row?.reason).toBe('exists');
+      const totals = await finishImport(tx, { id, status: 'finished' });
+      expect(totals).toMatchObject({ skipped: 1, exists: 1 });
       expect(await valuesOf(tx, contact)).toEqual({ [field]: 'قيمة قديمة' });
       expect(await nameOf(tx, contact)).toBe('اسم باق');
     });

@@ -3,7 +3,7 @@ import { existingWord, summaryLines } from '@/inbox/leads/crm/contacts/ImportScr
 
 const I = t.crm.contacts.phone.import;
 const SUMMARY = {
-  rows: 5,
+  rows: 4,
   created: 1,
   existing: 2,
   skipped: 0,

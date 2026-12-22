@@ -1,4 +1,4 @@
-import type { CrmImportListedSkip } from '@ab/shared';
+import type { CrmImportInvalidReason } from '@ab/shared';
 import { Injectable } from '@nestjs/common';
 import type { AuthUser } from '@/common/auth/verify-token';
 import {
@@ -11,12 +11,13 @@ import { CrmImportPlanner } from '@/modules/messaging/numbers/crm/contacts/impor
 import { settingsOf } from '@/modules/messaging/numbers/crm/contacts/import/rows';
 import { invalidCsv } from './invalid-csv';
 
-const ACADEMY: CrmImportListedSkip = 'academy_number';
+const ACADEMY: CrmImportInvalidReason = 'academy_number';
 
 /**
  * GET /crm/contact-imports/:id/invalid.csv (docs/77-crm-contacts-plan): before the run
  * the rows the planner holds back with the saved choices, after it the rows stored as invalid;
- * both list the academy's own numbers, which the import refuses for everyone.
+ * both list the academy's own numbers, which the import refuses for everyone and the run stores
+ * as invalid.
  */
 @Injectable()
 export class CrmImportInvalidService {

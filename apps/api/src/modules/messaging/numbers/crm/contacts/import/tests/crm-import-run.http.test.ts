@@ -36,7 +36,7 @@ describe('PUT /crm/contact-imports/:id (preview) and POST …/run', () => {
     vi.resetAllMocks();
     t.keys.clear();
     switches(t, { contacts: true });
-    store = importStore(t, new Set([KNOWN]));
+    store = importStore(t, { known: new Set([KNOWN]) });
     const data_base64 = Buffer.from(FILE).toString('base64');
     await t.call({
       method: 'POST',
@@ -90,9 +90,9 @@ describe('PUT /crm/contact-imports/:id (preview) and POST …/run', () => {
     expect(t.imports.finish).toHaveBeenCalledTimes(1);
   });
 
-  it('the rule «skip» counts known people as skipped, in the preview and the run', async () => {
+  it('the rule «skip» counts known people as existing, in the preview and the run', async () => {
     const summary = (await preview({ mapping: MAPPING, rule: 'skip' })).json().summary;
-    expect(summary).toMatchObject({ existing: 0, skipped: 1 });
+    expect(summary).toMatchObject({ existing: 1, skipped: 0 });
     expect((await run()).json().totals).toEqual(summary);
   });
 
@@ -110,21 +110,6 @@ describe('PUT /crm/contact-imports/:id (preview) and POST …/run', () => {
     const owner = { kind: 'profile', profile_id: USERS.teacher.id };
     const owned = await preview({ mapping: MAPPING, owner });
     expect([owned.statusCode, owned.json().code]).toEqual([400, 'invalid_assignee']);
-  });
-
-  it('«auto» hands turns only to rows that end on a chat', async () => {
-    t.imports.turns.mockResolvedValue([
-      { profile_id: USERS.sales.id, available: true, last_assigned_at: null },
-      { profile_id: USERS.sales2.id, available: true, last_assigned_at: '2026-12-01T00:00:00Z' },
-    ]);
-    await preview({ mapping: MAPPING, owner: { kind: 'auto' } });
-    await run();
-    const rows = t.imports.apply.mock.calls.flatMap((c) => c[0].rows);
-    expect(rows).toEqual([
-      expect.objectContaining({ row_no: 1, owner: USERS.sales.id }),
-      expect.objectContaining({ row_no: 2, owner: USERS.sales2.id }),
-      expect.objectContaining({ row_no: 3, owner: null }),
-    ]);
   });
 
   it('only holders of contacts.import read or run an import; another importer may', async () => {

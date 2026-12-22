@@ -86,10 +86,10 @@ test.describe('crm contacts import apply (20261229000170)', () => {
       const by = await userId(tx, USERS.admin.email);
       const id = await newImport(tx, { by, rule: 'fill', rows: 3, invalid: [3] });
       await applyChunk(tx, { id, rows: [{ row_no: 1, phone: NEW_A }], by });
-      const totals = { rows: 3, created: 1, completed: 0, replaced: 0, skipped: 0, no_phone: 0 };
+      const totals = { rows: 3, created: 1, completed: 0, replaced: 0, skipped: 0, exists: 0 };
       const finish = () => finishImport(tx, { id, status: 'finished' });
-      expect(await finish()).toEqual({ ...totals, invalid: 1, pending: 1 });
-      expect(await finish()).toEqual({ ...totals, invalid: 1, pending: 1 });
+      expect(await finish()).toEqual({ ...totals, invalid: 1, pending: 1, no_phone: 0 });
+      expect(await finish()).toEqual({ ...totals, invalid: 1, pending: 1, no_phone: 0 });
       const told = await eventsOf(tx, {
         kind: 'contact.import_finished',
         payload: { import_id: id },

@@ -83,6 +83,9 @@ export interface CrmDraftFate {
   contact_id: string | null;
   /** The row ends on a chat, so it can keep an owner. */
   takes_owner: boolean;
-  /** It takes a turn of the automatic distribution: under fill, not when the contact has one. */
+  /**
+   * It takes a turn of the automatic distribution: under fill, not when the contact has an owner
+   * or took a turn on an earlier row.
+   */
   takes_turn: boolean;
 }

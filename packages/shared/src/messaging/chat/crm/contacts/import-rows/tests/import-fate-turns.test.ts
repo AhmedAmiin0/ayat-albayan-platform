@@ -31,10 +31,10 @@ const fates = (
 ) => draftFates(drafts, new Map(matches), rule).map(({ fate, contact_id }) => [fate, contact_id]);
 
 describe("draftFates: the academy's own numbers are never contacts", () => {
-  it.each(['fill', 'replace', 'skip'] as const)('refuses one under %s, admin or not', (rule) => {
-    const own = match({ contact_id: null, has_phone: false, own_number: true });
+  it.each(['fill', 'replace', 'skip'] as const)('holds one back as invalid under %s', (rule) => {
+    const own = match({ contact_id: null, has_phone: false, own_number: true, refused: true });
     const [fate] = draftFates([draft(1, { phone: P1 })], new Map([[`phone:${P1}`, own]]), rule);
-    expect(fate).toMatchObject({ fate: 'refused', takes_owner: false, takes_turn: false });
+    expect(fate).toMatchObject({ fate: 'invalid', takes_owner: false, takes_turn: false });
   });
 });
 
@@ -60,12 +60,14 @@ describe('draftFates: a handle-only contact takes the first new number only', ()
     ]);
   });
 
-  it('a later row with no number still matches the handle', () => {
+  it('a later row with no number still matches the handle and ends on its new chat', () => {
     const rows = [draft(1, { phone: P1, handles: [IG] }), draft(2, { handles: [IG] })];
     expect(fates(rows, [['instagram:h', match({ has_phone: false })]])).toEqual([
       ['existing', C1],
       ['existing', C1],
     ]);
+    const out = draftFates(rows, new Map([['instagram:h', match({ has_phone: false })]]), 'fill');
+    expect(out.map((f) => f.takes_owner)).toEqual([true, true]);
   });
 });
 
@@ -81,6 +83,16 @@ describe('draftFates: turns (automatic distribution)', () => {
     const map = new Map([[`phone:${P1}`, owned]]);
     const [fate] = draftFates([draft(1, { phone: P1 })], map, 'replace');
     expect(fate).toMatchObject({ takes_owner: true, takes_turn: true });
+  });
+
+  it('under fill a contact that took a turn earlier in the file takes no second one', () => {
+    const rows = [draft(1, { phone: P1 }), draft(2, { handles: [IG] })];
+    const map = new Map([
+      [`phone:${P1}`, match({})],
+      ['instagram:h', match({})],
+    ]);
+    expect(draftFates(rows, map, 'fill').map((f) => f.takes_turn)).toEqual([true, false]);
+    expect(draftFates(rows, map, 'replace').map((f) => f.takes_turn)).toEqual([true, true]);
   });
 
   it('a new person and an unowned contact take one', () => {

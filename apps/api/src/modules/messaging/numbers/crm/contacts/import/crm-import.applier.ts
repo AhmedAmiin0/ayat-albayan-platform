@@ -1,4 +1,4 @@
-import { draftFates } from '@ab/shared';
+import { draftFates, type CrmDraftFate, type CrmImportOwner } from '@ab/shared';
 import { Injectable } from '@nestjs/common';
 import {
   chunks,
@@ -12,6 +12,13 @@ import { applyRows, ownersByTurn } from './rows';
 
 /** crm_contacts_import_apply takes at most this many rows a call. */
 const CHUNK = 200;
+
+/**
+ * Whether a row is sent an owner: by turns only a row that takes one; a named owner goes to every
+ * row that ends on a chat, and the SQL claim keeps a contact somebody else owns.
+ */
+const sentOwner = (f: CrmDraftFate, owner: CrmImportOwner): boolean =>
+  owner.kind === 'auto' ? f.takes_turn : f.takes_owner;
 
 const heldOf = ({ plan }: CrmPlanned): CrmHeldRow[] => [
   ...plan.invalid.map((r) => ({ row_no: r.row_no, state: 'invalid' as const, reason: r.reason })),
@@ -49,7 +56,7 @@ export class CrmImportApplier {
       ...{ id: t.profile_id, available: t.available, lastAssignedAt: t.last_assigned_at },
     }));
     const fates = draftFates(plan.drafts, planned.matches, settings.rule);
-    const rows = fates.flatMap((f) => (f.takes_turn ? [f.row_no] : []));
+    const rows = fates.flatMap((f) => (sentOwner(f, settings.owner) ? [f.row_no] : []));
     const owners = ownersByTurn({ rows, owner: settings.owner, people, serverNow });
     await this.rows.hold(record.id, heldOf(planned));
     const tagForAll = settings.tag_id ?? tags.get(settings.tag_name ?? '') ?? null;

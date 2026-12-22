@@ -17,7 +17,7 @@ import type { CrmImportRecord } from '@/modules/messaging/numbers/crm/contacts/s
 const storedSummary = z.object({ summary: crmImportSummarySchema }).transform((s) => s.summary);
 const summaryOf = storedSummary.nullable().catch(null);
 
-/** crm_contacts_import_finish's count report. */
+/** crm_contacts_import_finish's count report; `exists`: the known people the rule «skip» left. */
 const finishedTotals = z.object({
   rows: z.number(),
   created: z.number(),
@@ -26,6 +26,7 @@ const finishedTotals = z.object({
   skipped: z.number(),
   invalid: z.number(),
   no_phone: z.number().default(0),
+  exists: z.number().default(0),
 });
 
 /** The wizard's choices as stored; null when none were saved yet. */
@@ -39,7 +40,8 @@ const ENDED = new Set(['finished', 'failed']);
 
 /**
  * The run's report in the preview's words, a failed run's too (what it did before it stopped);
- * repeated rows are stored as skipped 'repeated'.
+ * repeated rows are stored as skipped 'repeated', and known people under «skip» as skipped
+ * 'exists': they count as existing, as in the preview.
  */
 function totalsOf(r: CrmImportRecord, repeated: number): CrmImportSummary | null {
   const t = finishedTotals.safeParse(r.totals);
@@ -47,8 +49,8 @@ function totalsOf(r: CrmImportRecord, repeated: number): CrmImportSummary | null
   return {
     rows: t.data.rows,
     created: t.data.created,
-    existing: t.data.completed + t.data.replaced,
-    skipped: t.data.skipped - repeated,
+    existing: t.data.completed + t.data.replaced + t.data.exists,
+    skipped: t.data.skipped - repeated - t.data.exists,
     invalid: t.data.invalid,
     repeated,
     no_phone: t.data.no_phone,
