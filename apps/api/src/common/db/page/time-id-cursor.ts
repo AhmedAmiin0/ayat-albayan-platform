@@ -3,8 +3,8 @@ import { z } from 'zod';
 import { badRequest } from '@/common/http/errors';
 
 /**
- * The opaque page cursor: base64url of the last row's time and chat id. The chat id, not the
- * phone, so a teacher's cursor names no number; the API reads the phone back for the keyset.
+ * The opaque page cursor: base64url of the last row's time and id (the inbox: the chat id, not the
+ * phone, so a teacher's cursor names no number; the pipeline: the lead id).
  */
 const SEP = '|';
 const cursorSchema = z.tuple([instant, z.uuid()]);

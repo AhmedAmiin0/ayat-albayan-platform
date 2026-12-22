@@ -128,6 +128,7 @@
   "POST /crm/inbox/conversations/:id/read": "apps/api/src/modules/messaging/numbers/crm/inbox/tests/crm-inbox.foreign-id.http.test.ts",
   "POST /crm/inbox/conversations/:id/status": "apps/api/src/modules/messaging/numbers/crm/inbox/tests/crm-inbox.foreign-id.http.test.ts",
   "POST /crm/inbox/conversations/:id/viewing": "apps/api/src/modules/messaging/numbers/crm/inbox/tests/crm-inbox.foreign-id.http.test.ts",
+  "POST /crm/pipeline/leads/:id/move": "apps/api/src/modules/sales/pipeline/tests/crm-pipeline.foreign-id.http.test.ts",
   "POST /family-requests/:id/approve": "apps/api/src/modules/teaching/lessons/family-requests/tests/family-requests.foreign-id.http.test.ts",
   "POST /family-requests/:id/reject": "apps/api/src/modules/teaching/lessons/family-requests/tests/family-requests.foreign-id.http.test.ts",
   "POST /lesson-files/:id/url": "apps/api/src/modules/teaching/student-recordings/lesson-files/lesson-files.foreign-id.test.ts",

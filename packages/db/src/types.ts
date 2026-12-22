@@ -7272,6 +7272,7 @@ export type Database = {
         Args: {
           p_after_at: string | null;
           p_after_id: string | null;
+          p_lead: string | null;
           p_limit: number;
           p_owner: string | null;
           p_owner_mode: string;

@@ -10868,6 +10868,901 @@
    ]
   }
  },
+ "GET /crm/pipeline": {
+  "query": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "owner": {
+     "anyOf": [
+      {
+       "type": "string",
+       "enum": [
+        "all",
+        "mine",
+        "none"
+       ]
+      },
+      {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+      }
+     ]
+    }
+   },
+   "additionalProperties": false
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "source": {
+     "type": "string",
+     "enum": [
+      "lead_status"
+     ]
+    },
+    "owner": {
+     "anyOf": [
+      {
+       "type": "string",
+       "enum": [
+        "all",
+        "mine",
+        "none"
+       ]
+      },
+      {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+      }
+     ]
+    },
+    "owners_shown": {
+     "type": "boolean"
+    },
+    "owners": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+       },
+       "name": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "id",
+       "name"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "can_move": {
+     "type": "boolean"
+    },
+    "stages": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "stage": {
+        "type": "string",
+        "enum": [
+         "new",
+         "contacted",
+         "interested_no_slot",
+         "trial_booked",
+         "trial_done",
+         "converted",
+         "no_reply",
+         "lost"
+        ]
+       },
+       "count": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991
+       },
+       "cards": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "lead_id": {
+           "type": "string",
+           "format": "uuid",
+           "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+          },
+          "stage": {
+           "type": "string",
+           "enum": [
+            "new",
+            "contacted",
+            "interested_no_slot",
+            "trial_booked",
+            "trial_done",
+            "converted",
+            "no_reply",
+            "lost"
+           ]
+          },
+          "name": {
+           "type": [
+            "string",
+            "null"
+           ]
+          },
+          "phone": {
+           "type": [
+            "string",
+            "null"
+           ]
+          },
+          "owner": {
+           "anyOf": [
+            {
+             "type": "object",
+             "properties": {
+              "id": {
+               "type": "string",
+               "format": "uuid",
+               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+              },
+              "name": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "id",
+              "name"
+             ],
+             "additionalProperties": false
+            },
+            {
+             "type": "null"
+            }
+           ]
+          },
+          "channel": {
+           "type": "string",
+           "enum": [
+            "whatsapp",
+            "instagram",
+            "messenger"
+           ]
+          },
+          "last_at": {
+           "type": "string",
+           "format": "date-time",
+           "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          "goal": {
+           "type": [
+            "string",
+            "null"
+           ]
+          },
+          "last_preview": {
+           "type": [
+            "string",
+            "null"
+           ]
+          },
+          "last_direction": {
+           "anyOf": [
+            {
+             "type": "string",
+             "enum": [
+              "inbound",
+              "outbound"
+             ]
+            },
+            {
+             "type": "null"
+            }
+           ]
+          },
+          "last_media_mime": {
+           "type": [
+            "string",
+            "null"
+           ]
+          },
+          "other_number": {
+           "type": "boolean"
+          },
+          "family": {
+           "type": "string",
+           "enum": [
+            "none",
+            "family",
+            "teacher"
+           ]
+          },
+          "subscribed": {
+           "type": "boolean"
+          },
+          "trial": {
+           "anyOf": [
+            {
+             "type": "object",
+             "properties": {
+              "state": {
+               "type": "string",
+               "enum": [
+                "ahead",
+                "attended",
+                "awaiting",
+                "missed",
+                "none"
+               ]
+              },
+              "starts_at": {
+               "anyOf": [
+                {
+                 "type": "string",
+                 "format": "date-time",
+                 "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                },
+                {
+                 "type": "null"
+                }
+               ]
+              },
+              "ends_at": {
+               "anyOf": [
+                {
+                 "type": "string",
+                 "format": "date-time",
+                 "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                },
+                {
+                 "type": "null"
+                }
+               ]
+              }
+             },
+             "required": [
+              "state",
+              "starts_at",
+              "ends_at"
+             ],
+             "additionalProperties": false
+            },
+            {
+             "type": "null"
+            }
+           ]
+          },
+          "follow_up": {
+           "anyOf": [
+            {
+             "type": "object",
+             "properties": {
+              "at": {
+               "anyOf": [
+                {
+                 "type": "string",
+                 "format": "date-time",
+                 "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                },
+                {
+                 "type": "null"
+                }
+               ]
+              },
+              "paused": {
+               "type": "boolean"
+              }
+             },
+             "required": [
+              "at",
+              "paused"
+             ],
+             "additionalProperties": false
+            },
+            {
+             "type": "null"
+            }
+           ]
+          },
+          "moves": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "stage": {
+              "type": "string",
+              "enum": [
+               "new",
+               "contacted",
+               "interested_no_slot",
+               "trial_booked",
+               "trial_done",
+               "converted",
+               "no_reply",
+               "lost"
+              ]
+             },
+             "kind": {
+              "type": "string",
+              "enum": [
+               "current",
+               "free",
+               "confirm",
+               "action",
+               "refused"
+              ]
+             },
+             "reason": {
+              "anyOf": [
+               {
+                "type": "string",
+                "enum": [
+                 "converted_fixed",
+                 "new_is_automatic",
+                 "contact_first",
+                 "not_from_here",
+                 "already_subscribed",
+                 "teacher_number",
+                 "trial_ahead",
+                 "trial_not_yet",
+                 "trial_not_held",
+                 "no_right",
+                 "no_number",
+                 "follow_up",
+                 "no_trial_found",
+                 "lost",
+                 "book_trial",
+                 "subscribe"
+                ]
+               },
+               {
+                "type": "null"
+               }
+              ]
+             },
+             "at": {
+              "anyOf": [
+               {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+               },
+               {
+                "type": "null"
+               }
+              ]
+             },
+             "opens": {
+              "anyOf": [
+               {
+                "type": "string",
+                "enum": [
+                 "wizard",
+                 "register",
+                 "chat"
+                ]
+               },
+               {
+                "type": "null"
+               }
+              ]
+             }
+            },
+            "required": [
+             "stage",
+             "kind",
+             "reason",
+             "at",
+             "opens"
+            ],
+            "additionalProperties": false
+           }
+          },
+          "locked": {
+           "anyOf": [
+            {
+             "type": "string",
+             "enum": [
+              "other_owner",
+              "no_owner"
+             ]
+            },
+            {
+             "type": "null"
+            }
+           ]
+          }
+         },
+         "required": [
+          "lead_id",
+          "stage",
+          "name",
+          "phone",
+          "owner",
+          "channel",
+          "last_at",
+          "goal",
+          "last_preview",
+          "last_direction",
+          "last_media_mime",
+          "other_number",
+          "family",
+          "subscribed",
+          "trial",
+          "follow_up",
+          "moves",
+          "locked"
+         ],
+         "additionalProperties": false
+        }
+       }
+      },
+      "required": [
+       "stage",
+       "count",
+       "cards"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "server_now": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+    }
+   },
+   "required": [
+    "source",
+    "owner",
+    "owners_shown",
+    "owners",
+    "can_move",
+    "stages",
+    "server_now"
+   ],
+   "additionalProperties": false
+  }
+ },
+ "GET /crm/pipeline/cards": {
+  "query": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "stage": {
+     "type": "string",
+     "enum": [
+      "new",
+      "contacted",
+      "interested_no_slot",
+      "trial_booked",
+      "trial_done",
+      "converted",
+      "no_reply",
+      "lost"
+     ]
+    },
+    "owner": {
+     "anyOf": [
+      {
+       "type": "string",
+       "enum": [
+        "all",
+        "mine",
+        "none"
+       ]
+      },
+      {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+      }
+     ]
+    },
+    "cursor": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 512
+    },
+    "limit": {
+     "default": 25,
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 100
+    }
+   },
+   "required": [
+    "stage"
+   ],
+   "additionalProperties": false
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "stage": {
+     "type": "string",
+     "enum": [
+      "new",
+      "contacted",
+      "interested_no_slot",
+      "trial_booked",
+      "trial_done",
+      "converted",
+      "no_reply",
+      "lost"
+     ]
+    },
+    "count": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 9007199254740991
+    },
+    "items": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "lead_id": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+       },
+       "stage": {
+        "type": "string",
+        "enum": [
+         "new",
+         "contacted",
+         "interested_no_slot",
+         "trial_booked",
+         "trial_done",
+         "converted",
+         "no_reply",
+         "lost"
+        ]
+       },
+       "name": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "phone": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "owner": {
+        "anyOf": [
+         {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+           },
+           "name": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "id",
+           "name"
+          ],
+          "additionalProperties": false
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "channel": {
+        "type": "string",
+        "enum": [
+         "whatsapp",
+         "instagram",
+         "messenger"
+        ]
+       },
+       "last_at": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+       },
+       "goal": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "last_preview": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "last_direction": {
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "inbound",
+           "outbound"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "last_media_mime": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "other_number": {
+        "type": "boolean"
+       },
+       "family": {
+        "type": "string",
+        "enum": [
+         "none",
+         "family",
+         "teacher"
+        ]
+       },
+       "subscribed": {
+        "type": "boolean"
+       },
+       "trial": {
+        "anyOf": [
+         {
+          "type": "object",
+          "properties": {
+           "state": {
+            "type": "string",
+            "enum": [
+             "ahead",
+             "attended",
+             "awaiting",
+             "missed",
+             "none"
+            ]
+           },
+           "starts_at": {
+            "anyOf": [
+             {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+             },
+             {
+              "type": "null"
+             }
+            ]
+           },
+           "ends_at": {
+            "anyOf": [
+             {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+             },
+             {
+              "type": "null"
+             }
+            ]
+           }
+          },
+          "required": [
+           "state",
+           "starts_at",
+           "ends_at"
+          ],
+          "additionalProperties": false
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "follow_up": {
+        "anyOf": [
+         {
+          "type": "object",
+          "properties": {
+           "at": {
+            "anyOf": [
+             {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+             },
+             {
+              "type": "null"
+             }
+            ]
+           },
+           "paused": {
+            "type": "boolean"
+           }
+          },
+          "required": [
+           "at",
+           "paused"
+          ],
+          "additionalProperties": false
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "moves": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "stage": {
+           "type": "string",
+           "enum": [
+            "new",
+            "contacted",
+            "interested_no_slot",
+            "trial_booked",
+            "trial_done",
+            "converted",
+            "no_reply",
+            "lost"
+           ]
+          },
+          "kind": {
+           "type": "string",
+           "enum": [
+            "current",
+            "free",
+            "confirm",
+            "action",
+            "refused"
+           ]
+          },
+          "reason": {
+           "anyOf": [
+            {
+             "type": "string",
+             "enum": [
+              "converted_fixed",
+              "new_is_automatic",
+              "contact_first",
+              "not_from_here",
+              "already_subscribed",
+              "teacher_number",
+              "trial_ahead",
+              "trial_not_yet",
+              "trial_not_held",
+              "no_right",
+              "no_number",
+              "follow_up",
+              "no_trial_found",
+              "lost",
+              "book_trial",
+              "subscribe"
+             ]
+            },
+            {
+             "type": "null"
+            }
+           ]
+          },
+          "at": {
+           "anyOf": [
+            {
+             "type": "string",
+             "format": "date-time",
+             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+            },
+            {
+             "type": "null"
+            }
+           ]
+          },
+          "opens": {
+           "anyOf": [
+            {
+             "type": "string",
+             "enum": [
+              "wizard",
+              "register",
+              "chat"
+             ]
+            },
+            {
+             "type": "null"
+            }
+           ]
+          }
+         },
+         "required": [
+          "stage",
+          "kind",
+          "reason",
+          "at",
+          "opens"
+         ],
+         "additionalProperties": false
+        }
+       },
+       "locked": {
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "other_owner",
+           "no_owner"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       }
+      },
+      "required": [
+       "lead_id",
+       "stage",
+       "name",
+       "phone",
+       "owner",
+       "channel",
+       "last_at",
+       "goal",
+       "last_preview",
+       "last_direction",
+       "last_media_mime",
+       "other_number",
+       "family",
+       "subscribed",
+       "trial",
+       "follow_up",
+       "moves",
+       "locked"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "next_cursor": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "server_now": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+    }
+   },
+   "required": [
+    "stage",
+    "count",
+    "items",
+    "next_cursor",
+    "server_now"
+   ],
+   "additionalProperties": false
+  }
+ },
  "GET /crm/tags": {
   "response": {
    "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -75430,6 +76325,91 @@
    ]
   },
   "response": "empty"
+ },
+ "POST /crm/pipeline/leads/:id/move": {
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "additionalProperties": false
+  },
+  "body": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "from": {
+     "type": "string",
+     "enum": [
+      "new",
+      "contacted",
+      "interested_no_slot",
+      "trial_booked",
+      "trial_done",
+      "converted",
+      "no_reply",
+      "lost"
+     ]
+    },
+    "to": {
+     "type": "string",
+     "enum": [
+      "new",
+      "contacted",
+      "interested_no_slot",
+      "trial_booked",
+      "trial_done",
+      "converted",
+      "no_reply",
+      "lost"
+     ]
+    },
+    "confirmed": {
+     "default": false,
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "from",
+    "to"
+   ],
+   "additionalProperties": false
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "stage": {
+     "type": "string",
+     "enum": [
+      "new",
+      "contacted",
+      "interested_no_slot",
+      "trial_booked",
+      "trial_done",
+      "converted",
+      "no_reply",
+      "lost"
+     ]
+    },
+    "moved": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "stage",
+    "moved"
+   ],
+   "additionalProperties": false
+  }
  },
  "POST /crm/tags": {
   "body": {

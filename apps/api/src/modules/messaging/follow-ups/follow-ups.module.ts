@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { TeachersModule } from '@/modules/people/teachers/teachers.module';
 import { FollowUpSlots } from './follow-up-slots';
+import { FollowUpTiming } from './follow-up-timing';
 import { FollowUpsJob } from './follow-ups.job';
 import { FollowUpsRepo } from './follow-ups.repo';
 import { FollowUpsSettings } from './follow-ups.settings';
@@ -11,7 +12,7 @@ import { FollowUpsSettings } from './follow-ups.settings';
  */
 @Module({
   imports: [TeachersModule],
-  providers: [FollowUpsRepo, FollowUpsSettings, FollowUpSlots, FollowUpsJob],
-  exports: [FollowUpsJob],
+  providers: [FollowUpsRepo, FollowUpsSettings, FollowUpSlots, FollowUpTiming, FollowUpsJob],
+  exports: [FollowUpsJob, FollowUpTiming],
 })
 export class FollowUpsModule {}

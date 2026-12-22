@@ -13,7 +13,7 @@ import { badRequest, forbidden } from '@/common/http/errors';
 import { OwnNumbers } from '@/modules/messaging/numbers/own/own-numbers';
 import { CrmInboxAccess, type CrmViewer } from '@/modules/messaging/numbers/crm/inbox/access';
 import { CrmInboxRepo, type CrmPageRow } from '@/modules/messaging/numbers/crm/inbox/store';
-import { cursorOf, parseCursor } from './crm-inbox-cursor';
+import { cursorOf, parseCursor } from '@/common/db/page';
 import { toInboxRow, toTeamPerson } from './crm-inbox-list.mapper';
 
 /** The teacher's «students» tab is not an SQL tab: it is a teacher's whole visible set. */

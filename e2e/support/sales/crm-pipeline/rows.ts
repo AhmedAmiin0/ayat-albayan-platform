@@ -3,7 +3,7 @@ import type { Tx } from '../../core/rls';
 // SQL helpers for the pipeline specs (docs/77-crm-pipeline-plan, migrations 20261230000100-120),
 // called with the service role's rights (the spec's owner connection).
 
-export interface CardRow {
+interface CardRow {
   lead_id: string;
   status: string;
   name: string | null;
@@ -27,7 +27,13 @@ interface CardsQuery {
   limit?: number;
 }
 
-const NO_FILTER = { mode: 'all', owner: null, stage: null, after: { at: null, id: null }, limit: 10 };
+const NO_FILTER = {
+  mode: 'all',
+  owner: null,
+  stage: null,
+  after: { at: null, id: null },
+  limit: 10,
+};
 
 /** crm_pipeline_cards as the API calls it: the board when no stage is given. */
 export async function cardsOf(tx: Tx, query: CardsQuery): Promise<CardRow[]> {
@@ -36,14 +42,16 @@ export async function cardsOf(tx: Tx, query: CardsQuery): Promise<CardRow[]> {
     family, subscribed, other_lead, stage_count, last_at::text
     from public.crm_pipeline_cards(${q.viewer}::uuid, ${q.mode}, ${q.owner}::uuid,
       ${q.stage}::public.lead_status, ${q.after.at}::timestamptz, ${q.after.id}::uuid,
-      ${q.limit})`;
+      ${q.limit}, null)`;
 }
 
-/** The pipeline switch, written as a JSON literal (settings_kind refuses a string). */
+/** The pipeline switch, written as a JSON literal: a parameter would reach jsonb as a string. */
 export async function pipelineOn(tx: Tx, on: boolean): Promise<void> {
-  await tx`insert into public.settings (key, value)
-    values ('crm_pipeline_enabled', ${on ? 'true' : 'false'}::jsonb)
-    on conflict (key) do update set value = excluded.value`;
+  await (on
+    ? tx`insert into public.settings (key, value) values ('crm_pipeline_enabled', 'true')
+        on conflict (key) do update set value = excluded.value`
+    : tx`insert into public.settings (key, value) values ('crm_pipeline_enabled', 'false')
+        on conflict (key) do update set value = excluded.value`);
 }
 
 /** A teacher of its own, for lessons. */

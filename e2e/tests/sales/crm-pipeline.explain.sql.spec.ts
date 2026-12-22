@@ -42,9 +42,9 @@ test.describe('crm pipeline plans with 5,000 leads', () => {
       const admin = await userId(tx, USERS.admin.email);
       await loadLeads(tx);
       const board = `select * from public.crm_pipeline_cards('${admin}', 'all', null, null,
-        null, null, 10)`;
+        null, null, 10, null)`;
       const stage = `select * from public.crm_pipeline_cards('${admin}', 'all', null, 'lost',
-        null, null, 25)`;
+        null, null, 25, null)`;
       const ids = `(select array_agg(id) from (select id from public.leads limit 250) x)`;
       const trials = `select * from public.crm_pipeline_trials('${admin}', ${ids})`;
       expect(await runMs(tx, { label: 'pipeline board', query: board })).toBeLessThan(1000);

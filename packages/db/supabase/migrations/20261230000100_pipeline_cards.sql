@@ -1,10 +1,11 @@
 -- The sales pipeline on lead statuses (docs/77-crm-pipeline-plan Task 2, «Who is on the board»).
 --   1. crm_pipeline_on(): crm_pipeline_enabled, false unless the setting is the boolean true. The
 --      one SQL reader of the switch (the lead status trigger, migration 110).
---   2. crm_pipeline_cards(viewer, owner_mode, owner, stage, after_at, after_id, limit): one card
+--   2. crm_pipeline_cards(viewer, owner_mode, owner, stage, after_at, after_id, limit, lead): one card
 --      per lead, the academy's own numbers left out. Each row carries its stage's count from the
 --      same query, so a count always equals its rows. stage null = the board: the first `limit`
 --      cards of every stage; else one keyset page (limit + 1 rows) of that stage, newest first.
+--      lead set = only that lead (a move reads its facts again through the same rule).
 --      The owner is the assignee of the latest chat of the lead's contact (the order of
 --      crm_contacts_visible, migration 20261229000150), else of the chat on the lead's own
 --      number. Nothing without pipeline.read on an admin or sales base role, whatever the keys of
@@ -18,7 +19,7 @@
 --
 -- MANUAL ROLLBACK (after the code rollback):
 --   drop function if exists public.crm_pipeline_trials(uuid, uuid[]),
---     public.crm_pipeline_cards(uuid, text, uuid, public.lead_status, timestamptz, uuid, int),
+--     public.crm_pipeline_cards(uuid, text, uuid, public.lead_status, timestamptz, uuid, int, uuid),
 --     public.crm_pipeline_on();
 
 set local lock_timeout = '5s';
@@ -33,7 +34,7 @@ $$;
 
 create or replace function public.crm_pipeline_cards(
   p_viewer uuid, p_owner_mode text, p_owner uuid, p_stage public.lead_status,
-  p_after_at timestamptz, p_after_id uuid, p_limit int
+  p_after_at timestamptz, p_after_id uuid, p_limit int, p_lead uuid
 ) returns table (
   lead_id uuid, status public.lead_status, name text, phone text, owner_id uuid,
   assigned_to uuid, last_at timestamptz, goal text, last_body text,
@@ -107,8 +108,9 @@ begin
       order by cs.last_message_at desc nulls last, cv.created_at desc, cv.id desc
       limit 1
     ) oc on true
-    where not exists (select 1 from public.wa_numbers w
-      where w.display_phone_e164 = l.phone_e164::text)
+    where (p_lead is null or l.id = p_lead)
+      and not exists (select 1 from public.wa_numbers w
+        where w.display_phone_e164 = l.phone_e164::text)
   ), owned as (
     select b.* from base b
     where p_owner_mode = 'all'
@@ -169,9 +171,9 @@ end $$;
 
 revoke all on function public.crm_pipeline_on() from public, anon, authenticated;
 revoke all on function public.crm_pipeline_cards(uuid, text, uuid, public.lead_status,
-  timestamptz, uuid, int) from public, anon, authenticated;
+  timestamptz, uuid, int, uuid) from public, anon, authenticated;
 revoke all on function public.crm_pipeline_trials(uuid, uuid[]) from public, anon, authenticated;
 grant execute on function public.crm_pipeline_on() to service_role;
 grant execute on function public.crm_pipeline_cards(uuid, text, uuid, public.lead_status,
-  timestamptz, uuid, int) to service_role;
+  timestamptz, uuid, int, uuid) to service_role;
 grant execute on function public.crm_pipeline_trials(uuid, uuid[]) to service_role;

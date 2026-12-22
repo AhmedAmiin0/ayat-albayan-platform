@@ -28,10 +28,11 @@ describe('migration 20261230000100 (the board read)', () => {
     expect(cards).toContain('when v_goal or l.assigned_to = p_viewer');
   });
 
-  it('leaves out the academy own numbers inside the read', () => {
+  it('leaves out the academy own numbers inside the read, and reads one lead on demand', () => {
     expect(cards).toContain(
       'not exists (select 1 from public.wa_numbers w where w.display_phone_e164 = l.phone_e164::text)',
     );
+    expect(cards).toContain('(p_lead is null or l.id = p_lead)');
   });
 
   it('takes the owner of the latest chat in phase 3 order, else the chat on the own number', () => {
