@@ -1,0 +1,1 @@
+export { DetailsChat } from './DetailsChat';

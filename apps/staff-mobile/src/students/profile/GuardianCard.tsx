@@ -4,13 +4,13 @@ import { router } from 'expo-router';
 import { Linking, Pressable, View } from 'react-native';
 import { inTree, useInChat, useTreeBase } from '@/core/nav/tree-base';
 import { threadHref } from '@/inbox';
-import { t, shape, type, useTheme, Button, Ltr, AppText } from '@ab/mobile-kit';
+import { t, shape, type, useTheme, useHolds, Button, Ltr, AppText } from '@ab/mobile-kit';
 import { ButtonRow } from '@/core/ui/actions';
 import { SectionLabel } from '@/core/ui/surface/SectionLabel';
 import { SecondPhone } from './SecondPhone';
 import type { StudentProfile } from '@ab/shared';
 
-/** One ButtonRow (docs/07 §6); WhatsApp is the screen's one filled button. */
+/** One ButtonRow (docs/07 §6); the in-app chat at the file's top is its one filled button. */
 export function GuardianCard({ guardian }: { guardian: StudentProfile['guardian'] }) {
   const { color } = useTheme();
   const phone = guardian.phone_e164;
@@ -27,7 +27,7 @@ export function GuardianCard({ guardian }: { guardian: StudentProfile['guardian'
     >
       <SectionLabel>{t.students.guardian}</SectionLabel>
       {/* Opened above a chat, the chat is one back away; a link would stack it twice. */}
-      <GuardianName name={guardian.name} phone={useInChat() ? null : phone} />
+      <GuardianName name={guardian.name} phone={useChatOpen() ? phone : null} />
       {secondPhoneOf(guardian.phones) ? <SectionLabel>{t.guardians.mainPhone}</SectionLabel> : null}
       <Ltr
         style={{
@@ -46,6 +46,7 @@ export function GuardianCard({ guardian }: { guardian: StudentProfile['guardian'
           onPress={() => void Linking.openURL(`tel:${phone}`)}
         />
         <Button
+          variant="secondary"
           label={t.mobile.whatsapp}
           onPress={() => void Linking.openURL(clickToChatLink(phone))}
         />
@@ -53,6 +54,13 @@ export function GuardianCard({ guardian }: { guardian: StudentProfile['guardian'
       {guardian.phones ? <SecondPhone guardianId={guardian.id} phones={guardian.phones} /> : null}
     </View>
   );
+}
+
+/** The name links to the chat only for a viewer who may read it, and not above a chat. */
+function useChatOpen(): boolean {
+  const reads = useHolds('inbox.read');
+  const inChat = useInChat();
+  return reads && !inChat;
 }
 
 function GuardianName({ name, phone }: { name: string; phone: string | null }) {

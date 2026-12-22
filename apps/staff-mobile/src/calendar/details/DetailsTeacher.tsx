@@ -1,8 +1,7 @@
-import { localizedName } from '@ab/core';
 import { View } from 'react-native';
-import { locale, Avatar } from '@ab/mobile-kit';
+import { Avatar } from '@ab/mobile-kit';
 import { DetailsLine } from './DetailsGroup';
-import type { DetailsLesson } from './details-text';
+import { teacherLabel, type DetailsLesson } from './details-text';
 
 interface DetailsTeacherProps {
   teacher: DetailsLesson['teacher'];
@@ -12,10 +11,7 @@ interface DetailsTeacherProps {
 
 /** Read once; the avatar beside it is decorative. */
 export function DetailsTeacher({ teacher, photo }: DetailsTeacherProps) {
-  const name = localizedName(
-    { ar: teacher.display_name_ar, en: teacher.display_name_en ?? null },
-    locale,
-  );
+  const name = teacherLabel(teacher);
   if (!photo) return <DetailsLine tone="ink">{name}</DetailsLine>;
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
