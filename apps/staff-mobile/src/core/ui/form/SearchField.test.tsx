@@ -1,9 +1,14 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { Platform } from 'react-native';
 import { t } from '@ab/mobile-kit';
 import { SearchField } from './SearchField';
 
+const os = Platform.OS;
 beforeEach(() => jest.useFakeTimers());
-afterEach(() => jest.useRealTimers());
+afterEach(() => {
+  Platform.OS = os;
+  jest.useRealTimers();
+});
 
 test('16pt input named «بحث»', async () => {
   await render(<SearchField onSearch={jest.fn()} />);
@@ -50,4 +55,25 @@ test('no search on mount, none after unmount', async () => {
   await unmount();
   await act(async () => jest.advanceTimersByTime(1000));
   expect(onSearch).not.toHaveBeenCalled();
+});
+
+test('Android: a button clears the words at once and leaves with them', async () => {
+  Platform.OS = 'android';
+  const onSearch = jest.fn();
+  await render(<SearchField onSearch={onSearch} />);
+  const name = t.teacherBoard.clearSearch;
+  expect(screen.queryByRole('button', { name })).toBeNull();
+  await fireEvent.changeText(screen.getByLabelText(t.common.search), 'سه');
+  await fireEvent.press(screen.getByRole('button', { name }));
+  expect(onSearch).toHaveBeenCalledWith('');
+  expect(screen.getByLabelText(t.common.search).props.value).toBe('');
+  expect(screen.queryByRole('button', { name })).toBeNull();
+  await act(async () => jest.advanceTimersByTime(1000));
+  expect(onSearch).toHaveBeenCalledTimes(1);
+});
+
+test('iOS draws its own clear button, so there is no second one', async () => {
+  Platform.OS = 'ios';
+  await render(<SearchField onSearch={jest.fn()} initial="سه" />);
+  expect(screen.queryByRole('button', { name: t.teacherBoard.clearSearch })).toBeNull();
 });
