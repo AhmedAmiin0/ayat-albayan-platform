@@ -621,6 +621,7 @@
     "messaging/chat-lists.sql.spec.ts",
     "messaging/crm-contacts-backfill.sql.spec.ts",
     "messaging/crm-contacts-create.sql.spec.ts",
+    "messaging/crm-contacts-families.sql.spec.ts",
     "messaging/crm-contacts-import-rules.sql.spec.ts",
     "messaging/crm-contacts-import.sql.spec.ts",
     "messaging/crm-contacts-merge-next.sql.spec.ts",
