@@ -6,7 +6,8 @@ import { listsOf, useChatLists } from '@/inbox/lists/lib/use-chat-lists';
 import { useSalesPeople } from '@/inbox/leads/detail/use-sales-people';
 import { catalogCalls } from '@/inbox/leads/crm/contacts/contacts-api';
 import { nameOf } from '@/inbox/leads/crm/contacts/contact-words';
-import type { ContactsAccess, PickChoice } from '@/inbox/leads/crm/contacts/contacts.types';
+import type { FilterPill } from '@ab/mobile-kit';
+import type { ContactsAccess } from '@/inbox/leads/crm/contacts/contacts.types';
 import type { BulkKind } from './BulkBar.types';
 
 /** The assign sheet's no-owner choice: hands the chats back (inbox.assign). */
@@ -21,7 +22,10 @@ interface ChoicesInput {
 }
 
 /** Me with inbox.claim (only the chats nobody holds); colleagues and nobody with inbox.assign. */
-function assignChoices(access: ContactsAccess, people: readonly PickChoice[]): PickChoice[] {
+function assignChoices(
+  access: ContactsAccess,
+  people: readonly FilterPill<string>[],
+): FilterPill<string>[] {
   const me = access.me;
   const mine = me !== null && access.can('inbox.claim') ? [{ value: me, label: B.toMe }] : [];
   const team = access.can('inbox.assign')
@@ -48,5 +52,5 @@ export function useBulkChoices({ access, open, selected }: ChoicesInput) {
       people.map((p) => ({ value: p.id, label: p.name })),
     ),
     merge: selected.map((row) => ({ value: row.id, label: nameOf(row) })),
-  } satisfies Record<BulkKind, PickChoice[]>;
+  } satisfies Record<BulkKind, FilterPill<string>[]>;
 }

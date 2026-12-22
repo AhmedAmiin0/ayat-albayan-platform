@@ -1,10 +1,10 @@
-import type { PickChoice } from '@/inbox/leads/crm/contacts/contacts.types';
+import type { FilterPill } from '@ab/mobile-kit';
 
 export interface PickSheetProps {
   open: boolean;
   title: string;
   testID: string;
-  choices: readonly PickChoice[];
+  choices: readonly FilterPill<string>[];
   /** The apply button's word. */
   confirm: string;
   /** Shown above the choices (what the action will do). */

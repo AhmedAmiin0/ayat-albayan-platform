@@ -11,12 +11,6 @@ export interface ContactsAccess {
   me: string | null;
 }
 
-/** One choice of a picker sheet. */
-export interface PickChoice {
-  value: string;
-  label: string;
-}
-
 /** What every catalogue screen (tags, fields, import) starts from. */
 export interface CatalogScreenBase {
   access: ContactsAccess;
