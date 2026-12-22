@@ -28,7 +28,7 @@ const reopened =
   });
 
 /**
- * lesson_room.started / ended (migration 20261218000250) and reopened (20261229000110) → a card in
+ * lesson_room.started / ended (migration 20261218000250) and reopened (20261228000910) → a card in
  * each student's chat. The card row is the clients' Realtime notice; postOnce keeps a repeated
  * delivery from posting twice.
  */

@@ -24,7 +24,7 @@ const matchOf = async (card: Parameters<ChannelCards['postOnce']>[0]['card']) =>
   return asked[0];
 };
 
-describe('ChannelCards.postOnce after a reopen (migration 20261229000110)', () => {
+describe('ChannelCards.postOnce after a reopen (migration 20261228000910)', () => {
   it('an ended card is once per end: its ended_at joins the run', async () => {
     const card = {
       type: 'lesson_ended',

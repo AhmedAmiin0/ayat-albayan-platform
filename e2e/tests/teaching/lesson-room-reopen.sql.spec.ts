@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { BASE, edit, HOUR, rolledBack, seed, type Tx } from '../../support/edit-time';
 
-// Migration 20261229000110 against the real database: every end for everyone is its own
+// Migration 20261228000910 against the real database: every end for everyone is its own
 // lesson_room.ended event (an end after a reopen in the same slot is not dropped as a duplicate),
 // a reopen enqueues lesson_room.reopened once, and a lesson moved by edit_lesson_time (which also
 // resets room_ended_at) enqueues no reopen. Rolled back; database only.

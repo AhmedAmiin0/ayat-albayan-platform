@@ -10,12 +10,12 @@ const strip = (s: string) =>
     .filter((l) => !l.trim().startsWith('--'))
     .join('\n');
 const raw = readFileSync(
-  join(MIGRATIONS_DIR, '20261229000110_lesson_room_reopen_events.sql'),
+  join(MIGRATIONS_DIR, '20261228000910_lesson_room_reopen_events.sql'),
   'utf8',
 );
 const sql = strip(raw);
 
-describe('migration 20261229000110: lesson room reopen events', () => {
+describe('migration 20261228000910: lesson room reopen events', () => {
   it('gives each end its own id: the room_ended_at instant joins kind, lesson and start', () => {
     expect(sql).toContain(
       "public.lesson_room_end_event_id('lesson_room.ended', new.id, new.starts_at, new.room_ended_at));",

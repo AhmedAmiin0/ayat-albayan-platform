@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CLASSROOM_SETTINGS } from '../domains/teaching/classroom';
 
 const FILES = import.meta.glob<string>(
-  '../../../db/supabase/migrations/20261229000100_end_for_all_window.sql',
+  '../../../db/supabase/migrations/20261228000900_end_for_all_window.sql',
   { query: '?raw', import: 'default', eager: true },
 );
 const sql = Object.values(FILES)[0] ?? '';

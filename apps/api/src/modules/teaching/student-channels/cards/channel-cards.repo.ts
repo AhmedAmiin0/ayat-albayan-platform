@@ -4,7 +4,7 @@ import { maybe, pgError, uniqueViolationOn } from '@/common/db/errors';
 import type { CardMatch, NewChannelCard, StudentInvitee } from './channel-cards.types';
 
 /**
- * One card per chat and subject: migration 20261229000110's index replaces 20261218000360's,
+ * One card per chat and subject: migration 20261228000910's index replaces 20261218000360's,
  * which stays known while a database is still before that migration.
  */
 const CARD_ONCE: readonly string[] = [
