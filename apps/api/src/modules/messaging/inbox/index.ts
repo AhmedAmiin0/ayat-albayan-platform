@@ -1,5 +1,11 @@
 export { ThreadMediaService } from './files/thread-media.service';
-export { askBookInfo, askBookPage, type BookPageImages } from './files/pdf/book';
+export {
+  askBookAt,
+  askBookInfo,
+  askBookOpen,
+  askBookPage,
+  type BookPageImages,
+} from './files/pdf/book';
 export { sandboxReady } from './files/pdf/pdf-client';
 export { PdfToolError } from './files/pdf/pdf-render';
 export { InboxModule } from './inbox.module';

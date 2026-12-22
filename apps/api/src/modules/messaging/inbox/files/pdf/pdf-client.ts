@@ -59,7 +59,7 @@ export function parse<T>(schema: z.ZodType<T>, value: unknown): T {
   return r.data;
 }
 
-/** 200 → its JSON; 503 → 'busy' (its queue is full); anything else → 'failed'. */
+/** 200 → its JSON; 503 → 'busy' (queue full); 409 → 'unavailable'; anything else → 'failed'. */
 export async function askSandbox(input: {
   path: string;
   bytes: Uint8Array;
@@ -74,6 +74,8 @@ export async function askSandbox(input: {
     timeoutMs: input.opts.timeoutMs ?? TIMEOUT_MS,
   });
   if (status === 503) throw new PdfToolError('busy');
+  // 409: ayat-pdf no longer keeps the book asked about (it restarted): open it again later.
+  if (status === 409) throw new PdfToolError('unavailable');
   if (status !== 200 || body === null) throw new PdfToolError('failed');
   try {
     return JSON.parse(body.toString('utf8'));

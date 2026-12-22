@@ -48,7 +48,7 @@ describe('BookRenderer (docs/74 «PDF to pages»)', () => {
   it('a file whose hash is not its version fails, the sandbox never asked', async () => {
     const t = renderer({ storage: fakeStorage(new TextEncoder().encode('%PDF-1.4 other')) });
     expect(await t.render()).toEqual({ status: 'failed', reason: F.mismatch });
-    expect(t.sandbox.info).not.toHaveBeenCalled();
+    expect(t.sandbox.open).not.toHaveBeenCalled();
   });
 
   it('a missing source fails with its reason', async () => {
@@ -73,7 +73,7 @@ describe('BookRenderer (docs/74 «PDF to pages»)', () => {
     vi.mocked(t.sandbox.page).mockRejectedValueOnce(new PdfToolError('failed'));
     expect(await t.render()).toEqual({ status: 'failed', reason: F.unreadable });
     const u = renderer();
-    vi.mocked(u.sandbox.info).mockRejectedValueOnce(new PdfToolError('failed'));
+    vi.mocked(u.sandbox.open).mockRejectedValueOnce(new PdfToolError('failed'));
     expect(await u.render()).toEqual({ status: 'failed', reason: F.unreadable });
     expect(F.unreadable).not.toBe(F.locked);
   });
@@ -89,7 +89,7 @@ describe('BookRenderer (docs/74 «PDF to pages»)', () => {
   it('a busy or absent sandbox throws: the job retries later, the book stays processing', async () => {
     for (const reason of ['busy', 'unavailable'] as const) {
       const t = renderer();
-      vi.mocked(t.sandbox.info).mockRejectedValueOnce(new PdfToolError(reason));
+      vi.mocked(t.sandbox.open).mockRejectedValueOnce(new PdfToolError(reason));
       await expect(t.render()).rejects.toMatchObject({ reason });
     }
   });
