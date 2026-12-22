@@ -63,6 +63,7 @@ export function useImportScreen() {
   const actions = {
     setChoices,
     toReview: () => preview.mutate({ id, patch: settingsOf(choices ?? EMPTY) }),
+    toPick: () => setStep('pick'),
     toMap: () => setStep('map'),
     start: () => run.mutate(id),
     done: back,

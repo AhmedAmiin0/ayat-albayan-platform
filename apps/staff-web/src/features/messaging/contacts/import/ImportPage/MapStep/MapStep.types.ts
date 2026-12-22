@@ -9,4 +9,6 @@ export interface MapStepProps {
   onBack: () => void;
   onNext: () => void;
   busy: boolean;
+  /** The preview's failure: shown here, as step 2 stays open. */
+  error: unknown;
 }

@@ -19,7 +19,7 @@ vi.mock('@tanstack/react-router', async () => ({
 
 afterEach(() => mockApi.reset());
 describe('the one table', () => {
-  it('masks numbers to the last four digits, labels type and stage, links the name', async () => {
+  it('masks numbers as the board, labels type and stage, links the name', async () => {
     const lead = aRow(1, { phones: ['+966500000101'], channels: ['whatsapp', 'instagram'] });
     const family = aRow(2, {
       type: 'guardian',
@@ -38,7 +38,7 @@ describe('the one table', () => {
     renderContacts(<ContactsPage base="admin" />);
     const row1 = (await screen.findByRole('link', { name: 'جهة 1' })).closest('tr');
     if (row1 === null) throw new Error('no row');
-    expect(within(row1).getByText('+966 ••• 0101')).toBeTruthy();
+    expect(within(row1).getByText('+966 50 ••• 0101')).toBeTruthy();
     expect(row1.textContent).not.toContain('500000101');
     expect(within(row1).getByText(t.crm.contacts.common.type.lead)).toBeTruthy();
     expect(within(row1).getByText(t.enums.leadStatus.new)).toBeTruthy();

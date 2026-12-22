@@ -1,3 +1,4 @@
+export { maskContactPhone } from './crm-contact-phone';
 export { crmContactsCalls, crmContactsCatalogCalls } from './crm-contacts-api';
 export { CRM_CONTACTS_LIVE_EVENT, crmContactsStaleKeys } from './crm-contacts-live';
 export { crmContactsKeys } from './crm-contacts.keys';

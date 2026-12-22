@@ -1,3 +1,4 @@
+import { counted } from '@ab/core';
 import type { CrmTag } from '@ab/shared';
 import { t } from '@ab/web-kit';
 import { toneStyle } from '@/features/messaging/contacts/api';
@@ -9,7 +10,7 @@ const C = t.crm.contacts.common;
 export const tagItem = (tag: CrmTag, on: CatalogActions<CrmTag>) => ({
   name: tag.name,
   tone: toneStyle(tag.color),
-  details: [t.crm.contacts.web.tags.contacts.replace('{n}', String(tag.contacts))],
+  details: [counted(t.crm.contacts.web.tags.contacts, tag.contacts)],
   archived: tag.archived,
   menuLabel: t.common.rowActions.replace('{name}', tag.name),
   menu: [

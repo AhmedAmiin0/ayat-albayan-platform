@@ -1,5 +1,5 @@
 import { LEAD_STATUSES, STUDENT_STATUSES } from '@ab/catalog';
-import { formatPhone } from '@ab/core';
+import { maskContactPhone } from '@ab/client-core';
 import type { CrmContactRow, CrmContactStage, CrmHandle } from '@ab/shared';
 import { t } from '@ab/web-kit';
 
@@ -15,12 +15,6 @@ export const STAGE_OPTIONS: readonly { value: CrmContactStage; label: string }[]
 export const stageLabel = (stage: CrmContactStage | null): string =>
   STAGE_OPTIONS.find((o) => o.value === stage)?.label ?? '';
 
-/** The board's list mask: the calling code and the last four digits only. */
-export function maskPhone(e164: string): string {
-  const code = formatPhone(e164).split(' ')[0] ?? '';
-  return `${code} ••• ${e164.slice(-4)}`;
-}
-
 export const handleText = (h: CrmHandle): string => `@${h.handle}`;
 
 export const contactName = (row: Pick<CrmContactRow, 'name'>): string =>
@@ -30,7 +24,7 @@ export const contactName = (row: Pick<CrmContactRow, 'name'>): string =>
 export function contactLine(row: CrmContactRow): string {
   const phone = row.phones[0];
   const handle = row.handles[0];
-  const first = phone === undefined ? undefined : maskPhone(phone);
+  const first = phone === undefined ? undefined : maskContactPhone(phone);
   const reach = first ?? (handle === undefined ? undefined : handleText(handle));
   const parts = [reach ?? t.crm.contacts.web.list.noNumber, row.student_code];
   return parts.filter((p) => p !== null).join(' · ');

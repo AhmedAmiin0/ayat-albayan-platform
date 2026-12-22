@@ -23,6 +23,7 @@ export interface ImportStepsInput {
   actions: {
     setChoices: (next: ImportChoices) => void;
     toReview: () => void;
+    toPick: () => void;
     toMap: () => void;
     start: () => void;
     done: () => void;

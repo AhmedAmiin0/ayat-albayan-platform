@@ -28,13 +28,14 @@ describe('the tags page', () => {
     expect(mockApi.requests()).toEqual([]);
   });
 
-  it('lists every tag on its tone with its count; archived ones are marked', async () => {
+  it('lists every tag on its tone with its count in Arabic number agreement; archived ones are marked', async () => {
     mockApi.answer('GET', '/crm/tags', { items: [aTag(1), aTag(2, { archived: true })] });
     renderContacts(<TagsPage />);
     const list = await screen.findByRole('list', { name: W.title });
     const first = within(list).getByText(aTag(1).name);
     expect(first.getAttribute('style')).toContain('var(--avatar-2)');
-    expect(within(list).getByText(W.contacts.replace('{n}', '1'))).toBeTruthy();
+    expect(within(list).getByText('جهة اتصال واحدة')).toBeTruthy();
+    expect(within(list).getByText('جهتا اتصال')).toBeTruthy();
     expect(within(list).getAllByText(C.archived)).toHaveLength(1);
   });
 

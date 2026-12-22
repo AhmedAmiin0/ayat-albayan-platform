@@ -71,6 +71,16 @@ describe('the CSV import wizard: upload and mapping', () => {
     expect(screen.getByRole('radio', { name: S.rules.fill })).toHaveProperty('checked', true);
   });
 
+  it('a phone keeps two columns: the sample under the column, the status under its field', async () => {
+    await upload();
+    const pick = screen.getByRole('combobox', { name: S.targetOf.replace('{column}', 'Created') });
+    expect(pick.closest('td')?.textContent).toContain(S.status.ignored);
+    const column = screen.getAllByText('Created')[0]?.closest('td');
+    expect(column?.textContent).toContain('2026-11-02');
+    const narrowOnly = screen.getAllByText(S.columns.sample)[0];
+    expect(narrowOnly?.className).toContain('max-sm:hidden');
+  });
+
   it('a refused file says why and stays on step 1', async () => {
     const { ApiError } = await import('@ab/web-kit');
     mockApi.reset('write');
@@ -80,6 +90,15 @@ describe('the CSV import wizard: upload and mapping', () => {
     fireEvent.change(await screen.findByLabelText(S.pick), { target: { files: [file] } });
     expect(await screen.findByText(S.errors.too_many_rows)).toBeTruthy();
     expect(step(S.steps.upload)).toBe(true);
+  });
+
+  it('a failed preview says so on step 2 instead of doing nothing', async () => {
+    await upload();
+    mockApi.reset('write');
+    mockApi.onWrite(() => Promise.reject(new Error('offline')));
+    fireEvent.click(screen.getByRole('button', { name: S.toReview }));
+    expect(await screen.findByText(t.common.error)).toBeTruthy();
+    expect(step(S.steps.map)).toBe(true);
   });
 
   it('back from step 2 returns to the upload', async () => {

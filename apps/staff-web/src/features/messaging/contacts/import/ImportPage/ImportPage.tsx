@@ -26,6 +26,7 @@ export function ImportPage() {
           onBack={() => v.back('upload')}
           onNext={v.toReview}
           busy={v.busy}
+          error={v.error}
         />
       )}
       {v.reviewing && (

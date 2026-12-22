@@ -1,4 +1,4 @@
-import { Button, Field, RadioChips, Select, t } from '@ab/web-kit';
+import { Button, Field, FormAlert, RadioChips, Select, t } from '@ab/web-kit';
 import { MapTable } from './MapTable';
 import type { MapStepProps } from './MapStep.types';
 import { COUNTRY_OPTIONS, RULE_OPTIONS } from './map-step.helpers';
@@ -36,6 +36,7 @@ export function MapStep(props: MapStepProps) {
           </Select>
         )}
       </Field>
+      {v.failed && <FormAlert>{t.common.error}</FormAlert>}
       <div className="flex gap-2">
         <Button variant="ghost" onClick={props.onBack}>
           {t.crm.contacts.web.import.back}

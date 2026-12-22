@@ -36,9 +36,10 @@ test('without tags.manage: nothing, no read', async () => {
   expect(contactsRequests(mockApi)).toEqual([]);
 });
 
-test('a tag: its tone named and its count; a new one with a picked tone', async () => {
+test('a tag: its tone named and its count in Arabic number agreement; a new one with a picked tone', async () => {
   await renderWithQuery(<TagsScreen />, contactsClient());
   expect(await screen.findByText(new RegExp(G.tones.blue))).toBeTruthy();
+  expect(await screen.findByText(/3 جهات اتصال/)).toBeTruthy();
   await fireEvent.changeText(screen.getByTestId('tag-name'), 'مهتم');
   await fireEvent.press(screen.getByRole('radio', { name: G.tones.pink }));
   await fireEvent.press(screen.getByRole('button', { name: G.create }));
