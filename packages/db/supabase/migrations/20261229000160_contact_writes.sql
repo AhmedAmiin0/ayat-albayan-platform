@@ -11,7 +11,10 @@
 --     (conversations.assignee_id; never leads.assigned_to), each move emits
 --     conversation.assigned as the inbox does. p_only_unassigned (a claim) takes the chats with
 --     no assignee, and skips the whole contact when any of its chats has another owner, so
---     taking a contact never splits it between two people (bulk and the import).
+--     taking a contact never splits it between two people (bulk and the import). A claim first
+--     locks every chat of the contacts in id order, in a statement of its own, so the «no other
+--     owner» test of the update reads a snapshot taken after a concurrent claim committed: of
+--     two people claiming at once the second waits, then sees the first owner and skips.
 --   * crm_contacts_create(name, phone, by, assignee, handles): with a phone, the phone's contact
 --     and a closed chat row (crm_contact_chat_ensure); without, a bare contact. The typed name is
 --     kept only while no official record names the person. The handles (jsonb
@@ -110,6 +113,11 @@ create or replace function public.crm_contacts_assign(
 declare
   r record;
 begin
+  if p_only_unassigned then
+    perform 1 from public.conversations c
+      where c.contact_id = any (coalesce(p_contacts, '{}'))
+      order by c.id for update;
+  end if;
   for r in
     update public.conversations c
       set assignee_id = p_assignee,

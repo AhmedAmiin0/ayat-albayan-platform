@@ -4,29 +4,34 @@
 --   * crm_contacts_import_teacher_only(contact, phone): the contact, else the phone's records,
 --     is a teacher's alone (a teacher link, no guardian, no lead).
 --   * crm_contacts_import_match(phones, handles, by): what the platform holds for these keys: the
---     contact (null for a teacher's number no contact holds yet), whether it has a WhatsApp
---     number, and whether the importer may not touch it (teacher-only, importer not the admin).
---     The preview's summary and the run's turns are read from it (draftFates in @ab/shared).
+--     contact (null for a teacher's or the academy's number no contact holds yet), whether it
+--     has a WhatsApp number, whether the importer may not touch it (teacher-only, importer not
+--     the admin), whether the number is one of the academy's own (wa_numbers.display_phone_e164,
+--     refused for every importer) and whether any of the contact's chats has an owner (under
+--     fill such a row takes no turn). The preview's summary and the run's turns are read from it
+--     (draftFates in @ab/shared).
 --   * crm_contacts_import_tags(names, by): the tag of each name, ignoring case and outer spaces:
 --     an archived one is brought back, a missing one is made by the importer (no tags.manage).
 --     A name another import makes at the same moment is skipped on conflict and read again.
 --   * crm_contacts_import_apply(import, rows, by): one chunk. Each row is locked and applied only
---     while it is still 'pending', so a retry or a second click adds nothing twice. The row's
---     contact is found by the rule draftFates follows: a known number decides; a handle matches
---     only when the row has no number or its holder has no WhatsApp number (the first such
---     handle in the row's order). A teacher-only match is skipped ('teacher_only') unless the
---     importer is the admin. A new number on a contact that holds only a handle is given to it
---     under the per-phone lock (identity, then the chat row) before the owner and the note. The
---     import's duplicate rule then applies: 'fill' completes what is missing, 'replace' replaces
---     contact-owned values (name only while no official record names the person, field values,
---     the owner), 'skip' leaves it ('exists'). Otherwise a contact is made (crm_contacts_create:
---     a closed chat row when there is a number, none without). Tags are added through
---     crm_contacts_tag_one (contact.tag_added once per real add); a note becomes an internal
---     note on the contact's latest chat, by the importer, with no mention and no bell. A row
---     that ends with no chat keeps no note and is marked 'no_chat'. A chunk tells no per-row
---     contact.updated (crm_contacts_tell's quiet setting): the outbox stays free for other
---     events and contact.import_finished refreshes the lists. Nothing is sent and no lead,
---     student or family is made.
+--     while it is still 'pending', so a retry or a second click adds nothing twice. A row whose
+--     number is one of the academy's own is skipped ('academy_number') for every importer. The
+--     row's contact is found by the rule draftFates follows: a known number decides; a handle
+--     matches only when the row has no number or its holder has no WhatsApp number (the first such
+--     handle in the row's order), and never when the number is a teacher's: the row's own number
+--     decides even when no contact holds it yet, as the preview says. A teacher-only match is
+--     skipped ('teacher_only') unless the importer is the admin. A new number on a contact that
+--     holds only a handle is given to it under the per-phone lock (identity, then the chat row)
+--     before the owner and the note. The import's duplicate rule then applies: 'fill' completes
+--     what is missing, 'replace' replaces contact-owned values (name only while no official record
+--     names the person, field values, the owner), 'skip' leaves it ('exists'). Otherwise a contact
+--     is made (crm_contacts_create: a closed chat row when there is a number, none without). Tags
+--     are added through crm_contacts_tag_one (contact.tag_added once per real add); a note becomes
+--     an internal note on the contact's latest chat, by the importer, with no mention and no bell.
+--     A row that ends with no chat keeps no note and is marked 'no_chat'. A chunk tells no per-row
+--     contact.updated (crm_contacts_tell's quiet setting): the outbox stays free for other events
+--     and contact.import_finished refreshes the lists. Nothing is sent and no lead, student or
+--     family is made.
 --   * crm_contacts_import_finish(import, status): the count report from the rows, the final
 --     status ('finished' or 'failed') and contact.import_finished once per attempt: its id is
 --     derived from the import's id and started_at, so a resumed run is told again.
@@ -54,7 +59,10 @@ $$;
 
 create or replace function public.crm_contacts_import_match(
   p_phones text[], p_handles jsonb, p_by uuid
-) returns table (key text, contact_id uuid, has_phone boolean, refused boolean)
+) returns table (
+  key text, contact_id uuid, has_phone boolean, refused boolean, own_number boolean,
+  has_owner boolean
+)
   language sql stable security definer set search_path = '' as $$
   with me as (
     select coalesce((select s.base = 'admin' from public.crm_inbox_scope(p_by, null) s), false)
@@ -67,6 +75,7 @@ create or replace function public.crm_contacts_import_match(
       on i.channel = 'whatsapp' and i.external_id = x.phone
     where i.contact_id is not null
       or exists (select 1 from public.teachers t where t.phone_e164 = x.phone)
+      or exists (select 1 from public.wa_numbers w where w.display_phone_e164 = x.phone)
     union all
     select h.channel || ':' || h.handle, h.contact_id, null
     from public.contact_handles h
@@ -76,7 +85,11 @@ create or replace function public.crm_contacts_import_match(
   select f.key, f.contact_id,
     exists (select 1 from public.contact_identities i
       where i.contact_id = f.contact_id and i.channel = 'whatsapp'),
-    not me.admin and public.crm_contacts_import_teacher_only(f.contact_id, f.phone)
+    not me.admin and public.crm_contacts_import_teacher_only(f.contact_id, f.phone),
+    f.phone is not null
+      and exists (select 1 from public.wa_numbers w where w.display_phone_e164 = f.phone),
+    exists (select 1 from public.conversations c
+      where c.contact_id = f.contact_id and c.assignee_id is not null)
   from found f cross join me
 $$;
 
@@ -125,10 +138,18 @@ begin
     select cr.state into v_state from public.contact_import_rows cr
       where cr.import_id = p_import and cr.row_no = v_no for update;
     continue when v_state is distinct from 'pending';
-    -- A known number decides; a handle only for a row with no number or a holder with none.
+    if exists (select 1 from public.wa_numbers w where w.display_phone_e164 = v_phone) then
+      update public.contact_import_rows cr set state = 'skipped', reason = 'academy_number',
+        done_at = now()
+        where cr.import_id = p_import and cr.row_no = v_no;
+      continue;
+    end if;
+    -- A known number decides, a teacher's too; a handle only for a row with no number or a
+    -- holder with none.
     select i.contact_id into v_contact from public.contact_identities i
       where i.channel = 'whatsapp' and i.external_id = v_phone;
-    if v_contact is null then
+    if v_contact is null and not exists (select 1 from public.teachers t
+        where t.phone_e164 = v_phone) then
       select hh.contact_id into v_contact
         from jsonb_array_elements(coalesce(r -> 'handles', '[]')) with ordinality x (e, n)
         join public.contact_handles hh

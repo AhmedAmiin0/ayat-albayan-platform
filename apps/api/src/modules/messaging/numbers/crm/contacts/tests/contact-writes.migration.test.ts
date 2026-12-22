@@ -29,6 +29,15 @@ describe('migration 20261229000160: the writes', () => {
     expect(body).not.toContain('or c.assignee_id is null');
   });
 
+  it("a claim first locks the contacts' chats in id order, in a statement of its own", () => {
+    const body = functionBody(writes.flat, 'crm_contacts_assign');
+    const lock =
+      'if p_only_unassigned then perform 1 from public.conversations c ' +
+      "where c.contact_id = any (coalesce(p_contacts, '{}')) order by c.id for update; end if;";
+    expect(body).toContain(lock);
+    expect(body.indexOf(lock)).toBeLessThan(body.indexOf('update public.conversations c'));
+  });
+
   it('creates with its handles in one transaction; the old four arguments still call it', () => {
     expect(writes.flat).toContain("p_assignee uuid, p_handles jsonb default '[]'::jsonb");
     const body = functionBody(writes.sql, 'crm_contacts_create');

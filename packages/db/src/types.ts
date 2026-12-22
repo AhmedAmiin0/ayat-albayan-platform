@@ -7332,6 +7332,8 @@ export type Database = {
           contact_id: string | null;
           has_phone: boolean;
           refused: boolean;
+          own_number: boolean;
+          has_owner: boolean;
         }[];
       };
       crm_contacts_import_tags: {

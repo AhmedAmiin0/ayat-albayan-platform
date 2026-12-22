@@ -51,7 +51,25 @@ describe('migration 20261229000170: who a row is (review 2.7, 2.9, 2.10)', () =>
     expect(flat).toContain("reason = 'teacher_only'");
     const match = functionBody(apply.flat, 'crm_contacts_import_match');
     expect(match).toContain('not me.admin and public.crm_contacts_import_teacher_only(');
-    expect(match).toContain('has_phone boolean, refused boolean');
+    expect(match).toContain(
+      'has_phone boolean, refused boolean, own_number boolean, has_owner boolean',
+    );
+  });
+
+  it("refuses the academy's own numbers for every importer, before any lookup", () => {
+    const match = functionBody(apply.flat, 'crm_contacts_import_match');
+    expect(match).toContain('or exists (select 1 from public.wa_numbers w');
+    expect(match).toContain('c.contact_id = f.contact_id and c.assignee_id is not null');
+    const own = flat.indexOf("reason = 'academy_number'");
+    expect(own).toBeGreaterThan(flat.indexOf('continue when v_state is distinct from'));
+    expect(own).toBeLessThan(flat.indexOf('select i.contact_id into v_contact'));
+  });
+
+  it("never looks a row up by its handle when its number is a teacher's", () => {
+    expect(flat).toContain(
+      'if v_contact is null and not exists (select 1 from public.teachers t ' +
+        'where t.phone_e164 = v_phone) then select hh.contact_id into v_contact',
+    );
   });
 
   it('gives a new number to a handle-only contact: lock, identity, chat, before the owner', () => {
