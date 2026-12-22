@@ -19,9 +19,22 @@ const word = (over: object = {}) => ({
 
 describe('book marks save: typed book words (docs/74 Phase 2)', () => {
   it('sends a word mark with its locator, a letter and a note only when set', () => {
-    const body = pageMarksBody([], [], [word(), word({ id: OTHER_MARK_ID, l: 2, k: 'note', note: 'أظهر' })]);
+    const body = pageMarksBody(
+      [],
+      [],
+      [word(), word({ id: OTHER_MARK_ID, l: 2, k: 'note', note: 'أظهر' })],
+    );
     expect(body).toEqual([
-      { id: MARK_ID, book_id: BOOK_ID, book_version: VERSION, page: 2, kind: 'mistake', verse: 12, half: 1, word: 3 },
+      {
+        id: MARK_ID,
+        book_id: BOOK_ID,
+        book_version: VERSION,
+        page: 2,
+        kind: 'mistake',
+        verse: 12,
+        half: 1,
+        word: 3,
+      },
       {
         id: OTHER_MARK_ID,
         book_id: BOOK_ID,

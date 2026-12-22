@@ -39,7 +39,9 @@ describe('a kept typed book word as one report line (docs/74 Phase 2)', () => {
   });
 
   it('a note mark shows its text instead of the bare kind; another kind adds it', () => {
-    expect(verseMarkText(mark({ kind: 'note', note: 'أظهر' }), TEXT, num)).toMatch(/— ملاحظة: أظهر$/u);
+    expect(verseMarkText(mark({ kind: 'note', note: 'أظهر' }), TEXT, num)).toMatch(
+      /— ملاحظة: أظهر$/u,
+    );
     expect(verseMarkText(mark({ note: 'أظهر' }), TEXT, num)).toMatch(/— خطأ، ملاحظة: أظهر$/u);
   });
 });

@@ -1,6 +1,13 @@
 import { BOOK_MESSAGE_MAX_BYTES, bookMessage, type BookMessageOf } from '@ab/shared';
 import { describe, expect, it } from 'vitest';
-import { aBookState, BOOK_ID, MARK_ID, OTHER_MARK_ID, TEACHER, VERSION } from '../../testing/book-state.builder';
+import {
+  aBookState,
+  BOOK_ID,
+  MARK_ID,
+  OTHER_MARK_ID,
+  TEACHER,
+  VERSION,
+} from '../../testing/book-state.builder';
 import { reduceBook } from '../book-reducer';
 import { bookSyncMessages } from '../book-sync';
 
@@ -49,12 +56,24 @@ describe('typed book sync (docs/74 Phase 2)', () => {
     const msg = sync({ k: 'text', wm: [[MARK_ID, 2, 12, 1, 3, 2, 'note']] });
     const next = reduceBook(aBookState().build(), { msg, from: TEACHER });
     expect(next.book).toEqual({ id: BOOK_ID, version: VERSION, typed: true });
-    expect(next.words[MARK_ID]).toEqual({ b: BOOK_ID, v: VERSION, p: 2, n: 12, h: 1, w: 3, l: 2, k: 'note' });
+    expect(next.words[MARK_ID]).toEqual({
+      b: BOOK_ID,
+      v: VERSION,
+      p: 2,
+      n: 12,
+      h: 1,
+      w: 3,
+      l: 2,
+      k: 'note',
+    });
   });
 
   it('chunks many word marks within the sync budget, keeping every one', () => {
     let builder = aBookState().typedOpened(1);
-    const ids = Array.from({ length: 300 }, (_, i) => `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`);
+    const ids = Array.from(
+      { length: 300 },
+      (_, i) => `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`,
+    );
     ids.forEach((id, i) => {
       builder = builder.worded({ id, p: 1, n: (i % 60) + 1, w: i % 7 });
     });

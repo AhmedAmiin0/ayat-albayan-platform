@@ -26,7 +26,10 @@ export const storedPageMark = z.object({
   // A typed book's word (docs/74 Phase 2); null on a PDF book's spot marks.
   book_version: z.string().optional(),
   verse: z.int().nullable().optional(),
-  half: z.union([z.literal(0), z.literal(1)]).nullable().optional(),
+  half: z
+    .union([z.literal(0), z.literal(1)])
+    .nullable()
+    .optional(),
   word: z.int().nullable().optional(),
   letter: z.int().nullable().optional(),
 });

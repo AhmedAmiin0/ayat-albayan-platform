@@ -9,8 +9,10 @@ type Sync = BookMessageOf<'sync'>;
 const bookOf = (msg: Sync): OpenBook | null =>
   msg.b !== null && msg.v !== null ? openedBook({ b: msg.b, v: msg.v, k: msg.k }) : null;
 
-const sameBook = (a: OpenBook | null, b: OpenBook | null): boolean =>
-  a?.id === b?.id && a?.version === b?.version && a?.typed === b?.typed;
+const bookKey = (b: OpenBook | null): string =>
+  b === null ? '' : `${b.id}:${b.version}:${String(b.typed === true)}`;
+
+const sameBook = (a: OpenBook | null, b: OpenBook | null): boolean => bookKey(a) === bookKey(b);
 
 type Synced = Pick<BookState, 'book' | 'page' | 'studentPerm' | 'marks' | 'bands' | 'words'>;
 
@@ -37,24 +39,28 @@ export function mergeBookSync(state: BookState, msg: Sync): BookState {
   return next.studentPerm ? next : studentPointersOff(next);
 }
 
+const typedKind = (book: OpenBook | null) => (book?.typed === true ? { k: 'text' as const } : {});
+
+/** What every chunk repeats: the book, its kind when typed, the page and the permission. */
+const syncHead = ({ book, page, studentPerm }: BookState): Sync => ({
+  t: 'sync',
+  first: false,
+  b: book?.id ?? null,
+  v: book?.version ?? null,
+  p: page,
+  st: studentPerm,
+  m: [],
+  hb: [],
+  ...typedKind(book),
+});
+
 /**
  * The open book's page as `sync` chunks of at most `maxBytes` each: rings, bands, then word
  * marks, by id. Only a typed book names its kind, and only a chunk with words carries `wm`, so a
  * PDF book's sync is what clients from before typed books parse (docs/74 Phase 2).
  */
 export function bookSyncMessages(state: BookState, maxBytes = BOOK_SYNC_MAX_BYTES): Sync[] {
-  const { book } = state;
-  const head: Sync = {
-    t: 'sync',
-    first: false,
-    b: book?.id ?? null,
-    v: book?.version ?? null,
-    p: state.page,
-    st: state.studentPerm,
-    m: [],
-    hb: [],
-    ...(book?.typed === true && { k: 'text' as const }),
-  };
+  const head = syncHead(state);
   const room = maxBytes - JSON.stringify({ ...head, wm: [] }).length;
   return syncChunks(state, room).map((chunk, i) => ({
     ...head,

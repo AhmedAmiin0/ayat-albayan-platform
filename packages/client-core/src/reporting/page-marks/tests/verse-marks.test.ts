@@ -20,14 +20,43 @@ const word = (over: Partial<LessonPageMark> = {}): LessonPageMark => ({
   letter_text: null,
   ...over,
 });
-const ring: LessonPageMark = { student_id: STUDENT, book_id: BOOK, book_title: 'نور البيان', page: 3, kind: 'mistake', note: null };
+const ring: LessonPageMark = {
+  student_id: STUDENT,
+  book_id: BOOK,
+  book_title: 'نور البيان',
+  page: 3,
+  kind: 'mistake',
+  note: null,
+};
 
 describe('typed book words in the report form (docs/74 Phase 2)', () => {
   it("this student's word marks become one kept line each, in the order marked", () => {
-    const marks = [word(), word({ student_id: OTHER }), word({ verse: 3, half: 0, letter_text: 'رِّ', kind: 'note', note: 'أظهر' })];
+    const marks = [
+      word(),
+      word({ student_id: OTHER }),
+      word({ verse: 3, half: 0, letter_text: 'رِّ', kind: 'note', note: 'أظهر' }),
+    ];
     expect(verseMarksOf(marks, STUDENT)).toEqual([
-      { book_id: BOOK, book: 'تحفة الأطفال', verse: 12, half: 1, word: 'كَرِّرَنَّهْ', letter: null, kind: 'mistake', note: null },
-      { book_id: BOOK, book: 'تحفة الأطفال', verse: 3, half: 0, word: 'كَرِّرَنَّهْ', letter: 'رِّ', kind: 'note', note: 'أظهر' },
+      {
+        book_id: BOOK,
+        book: 'تحفة الأطفال',
+        verse: 12,
+        half: 1,
+        word: 'كَرِّرَنَّهْ',
+        letter: null,
+        kind: 'mistake',
+        note: null,
+      },
+      {
+        book_id: BOOK,
+        book: 'تحفة الأطفال',
+        verse: 3,
+        half: 0,
+        word: 'كَرِّرَنَّهْ',
+        letter: 'رِّ',
+        kind: 'note',
+        note: 'أظهر',
+      },
     ]);
   });
 
@@ -47,7 +76,10 @@ describe('typed book words in the report form (docs/74 Phase 2)', () => {
     expect(kept.verseMarks).toHaveLength(2);
     const first = stored[0];
     if (!first) throw new Error('no line');
-    const removed = { ...kept, verseMarks: withoutVerseMark(kept.verseMarks ?? [], verseMarkKey(first)) };
+    const removed = {
+      ...kept,
+      verseMarks: withoutVerseMark(kept.verseMarks ?? [], verseMarkKey(first)),
+    };
     expect(withKeptVerseMarks(removed, stored).verseMarks).toHaveLength(1);
     expect(withKeptVerseMarks(empty, undefined)).toBe(empty);
   });

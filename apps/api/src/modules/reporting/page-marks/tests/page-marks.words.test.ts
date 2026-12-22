@@ -42,7 +42,11 @@ describe('typed book word marks in the report list (docs/74 Phase 2)', () => {
   });
 
   it('a PDF ring lists as before, with no word fields', () => {
-    const ring = { ...stored({ verse: null, half: null, word: null, letter: null }), x: 0.1, y: 0.2 };
+    const ring = {
+      ...stored({ verse: null, half: null, word: null, letter: null }),
+      x: 0.1,
+      y: 0.2,
+    };
     const [mark] = toPageMarksList([ring], texts).marks;
     expect(mark).not.toHaveProperty('word_text');
     expect(mark).not.toHaveProperty('verse');
@@ -59,7 +63,12 @@ describe('the save refuses a word the marked version does not hold', () => {
 
   it('takes words and letters that exist, refuses any that do not', () => {
     expect(wordRefusal([wordMark(1, { verse: 2, half: 1, word: 3, letter: 0 })], texts)).toBeNull();
-    for (const bad of [{ verse: 3 }, { word: 9 }, { letter: 12 }, { book_version: 'c'.repeat(64) }]) {
+    for (const bad of [
+      { verse: 3 },
+      { word: 9 },
+      { letter: 12 },
+      { book_version: 'c'.repeat(64) },
+    ]) {
       expect(wordRefusal([wordMark(1, bad)], texts)).toBe('mark_off_text');
     }
   });

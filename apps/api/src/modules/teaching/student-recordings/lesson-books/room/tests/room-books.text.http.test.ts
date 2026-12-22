@@ -59,7 +59,10 @@ describe('POST /lessons/:id/books/:bookId/text', () => {
   it("refuses another lesson's token and a lesson whose room is over", async () => {
     const other = await t.call({ method: 'POST', url, body: ask(roomToken(OTHER_LESSON)) });
     expect(other.statusCode).toBe(403);
-    t.classroom.lesson.mockResolvedValueOnce({ ...LESSON, room_ended_at: new Date().toISOString() });
+    t.classroom.lesson.mockResolvedValueOnce({
+      ...LESSON,
+      room_ended_at: new Date().toISOString(),
+    });
     expect((await t.call({ method: 'POST', url, body: ask() })).statusCode).toBe(403);
   });
 

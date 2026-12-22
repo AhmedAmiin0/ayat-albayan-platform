@@ -1,4 +1,10 @@
-import type { SavedPageMarks } from '@ab/shared';
+import {
+  textKey,
+  typedTextsOf,
+  type BookTextRef,
+  type SavedPageMarks,
+  type TypedTexts,
+} from '@ab/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { maybe, rows, type PgErrorMap } from '@/common/db/errors';
@@ -64,5 +70,13 @@ export class PageMarksRepo {
         .order('marked_at')
         .range(0, PAGE_LIST_MAX - 1),
     );
+  }
+
+  /** The typed book versions the marks name, one bounded read (docs/74 Phase 2). */
+  async texts(refs: readonly BookTextRef[]): Promise<TypedTexts> {
+    if (refs.length === 0) return new Map();
+    const ids = [...new Set(refs.map((r) => r.bookId))];
+    const q = this.db.from('lesson_book_texts').select('book_id, version, body');
+    return typedTextsOf(rows(await q.in('book_id', ids)), new Set(refs.map(textKey)));
   }
 }

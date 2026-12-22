@@ -61,7 +61,9 @@ describe('the typed book word lines a send stores (docs/74 Phase 2)', () => {
 
   it('a word line parses with or without its letter', () => {
     expect(marked.verseMarks).toHaveLength(2);
-    expect(reportContentSchema.safeParse({ verseMarks: [{ ...word, half: 2 }] }).success).toBe(false);
+    expect(reportContentSchema.safeParse({ verseMarks: [{ ...word, half: 2 }] }).success).toBe(
+      false,
+    );
   });
 
   it('every attended program keeps them, an absent lesson none', () => {

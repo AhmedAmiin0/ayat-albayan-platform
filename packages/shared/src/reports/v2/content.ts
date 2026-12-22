@@ -109,10 +109,7 @@ export const reportContentSchema = z.object({
     .array(segmentSchema)
     .max(MAX_SEGMENTS_READ, { message: 'too_many_segments' })
     .default([]),
-  juzParts: z
-    .array(juzPartSchema)
-    .max(MAX_JUZ_PARTS_READ, { message: 'too_many_juz' })
-    .default([]),
+  juzParts: z.array(juzPartSchema).max(MAX_JUZ_PARTS_READ, { message: 'too_many_juz' }).default([]),
   tajweed: z.enum(TAJWEED_TOPICS).nullable().default(null),
   arabic: arabicContentSchema.nullable().default(null),
   islamic: islamicContentSchema.nullable().default(null),

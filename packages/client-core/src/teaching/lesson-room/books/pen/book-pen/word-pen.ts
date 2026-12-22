@@ -42,10 +42,12 @@ const WORD_TAPS: Readonly<Record<BookTool, Tap>> = {
 /** Tools that mark: with letters on, they open the letter choice first. */
 const MARKS = new Set<BookTool>(['mistake', 'tajweed', 'note']);
 
+const openLetters: Tap = ({ pen, at }) => pen.setState({ letterFor: at });
+
 export function tapWord(store: BookStore, pen: StoreApi<BookPenState>, at: WordLocator): void {
   const { tool, letters } = pen.getState();
-  if (letters && MARKS.has(tool)) return void pen.setState({ letterFor: at });
-  WORD_TAPS[tool]({ store, pen, at });
+  const run = letters && MARKS.has(tool) ? openLetters : WORD_TAPS[tool];
+  run({ store, pen, at });
 }
 
 export function pickLetter(store: BookStore, pen: StoreApi<BookPenState>, l: number): void {

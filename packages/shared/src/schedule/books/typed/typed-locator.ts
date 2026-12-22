@@ -11,10 +11,11 @@ export const wordsOf = (half: string): string[] => half.split(' ');
 /** The start of each base letter in `word`, in UTF-16 units. */
 function letterStarts(word: string): number[] {
   const starts: number[] = [];
-  [...word].reduce((at, ch) => {
+  let at = 0;
+  for (const ch of word) {
     if (!MARK.test(ch)) starts.push(at);
-    return at + ch.length;
-  }, 0);
+    at += ch.length;
+  }
   return starts;
 }
 

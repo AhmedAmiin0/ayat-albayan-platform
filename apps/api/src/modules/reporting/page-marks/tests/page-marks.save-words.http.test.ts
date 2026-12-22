@@ -24,8 +24,10 @@ describe('POST /lessons/:id/page-marks with word marks', () => {
     const marks = [wordMark(1), wordMark(2, { half: 1, word: 1, letter: 2 })];
     const res = await t.call({ method: 'POST', who: 'teacher', body: pageMarksBody({ marks }) });
     expect(res.statusCode).toBe(200);
-    expect(t.texts.texts).toHaveBeenCalledWith([{ bookId: BOOK, version: V }]);
-    expect(t.repo.save).toHaveBeenCalledWith(expect.objectContaining({ studentId: STUDENT, marks }));
+    expect(t.repo.texts).toHaveBeenCalledWith([{ bookId: BOOK, version: V }]);
+    expect(t.repo.save).toHaveBeenCalledWith(
+      expect.objectContaining({ studentId: STUDENT, marks }),
+    );
   });
 
   it('refuses a word its version does not hold (400 mark_off_text); nothing is saved', async () => {
@@ -37,7 +39,7 @@ describe('POST /lessons/:id/page-marks with word marks', () => {
 
   it('a batch of rings only reads no text', async () => {
     await t.call({ method: 'POST', who: 'teacher', body: pageMarksBody() });
-    expect(t.texts.texts).toHaveBeenCalledWith([]);
+    expect(t.repo.texts).toHaveBeenCalledWith([]);
   });
 });
 
@@ -66,6 +68,6 @@ describe('GET /lessons/:id/page-marks with word marks', () => {
     ]);
     const res = await t.call({ method: 'GET', who: 'teacher' });
     expect(res.json().marks[0]).toMatchObject({ verse: 2, half: 0, word_text: 'الْحَمْدُ' });
-    expect(t.texts.texts).toHaveBeenCalledWith([{ bookId: BOOK, version: V }]);
+    expect(t.repo.texts).toHaveBeenCalledWith([{ bookId: BOOK, version: V }]);
   });
 });

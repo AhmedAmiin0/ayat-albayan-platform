@@ -49,7 +49,9 @@ describe('PageMarksCard (docs/74 Phase 2): typed book words in the report form',
     await openV2({ read: apiFetch, report: { student_id: STUDENT } });
     pick(t.reports.v2.attendanceTitle, t.reports.v2.attendance.on_time);
     const card = await screen.findByRole('region', { name: b.title });
-    fireEvent.click(within(card).getByRole('button', { name: b.remove.replace('{line}', LINE_12) }));
+    fireEvent.click(
+      within(card).getByRole('button', { name: b.remove.replace('{line}', LINE_12) }),
+    );
     await waitFor(() => expect(within(card).queryByText(LINE_12)).toBeNull());
     expect(within(card).getByText(LINE_3)).toBeTruthy();
   });

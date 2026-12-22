@@ -8,9 +8,7 @@ const tiny = () => ({
   author: 'مؤلف',
   died_hijri: 800,
   source_urls: ['https://example.org/a'],
-  chapters: [
-    { title: 'باب', verses: [{ n: 1, sadr: 'قَالَ الْإِمَامُ', ajuz: 'وَهُوَ الْعَالِمُ' }] },
-  ],
+  chapters: [{ title: 'باب', verses: [{ n: 1, sadr: 'قَالَ الْإِمَامُ', ajuz: 'وَهُوَ الْعَالِمُ' }] }],
 });
 
 describe('typed book files (docs/74 Phase 2)', () => {

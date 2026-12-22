@@ -5,7 +5,16 @@ import { lessonPageMarkSchema, savePageMarksSchema } from '../page-marks.schemas
 const ID = 'f47ac10b-58cc-4372-a567-0e02b2c3d479';
 const V = 'c'.repeat(64);
 const AT = '2026-12-22T10:00:00.000Z';
-const word = { id: ID, book_id: ID, book_version: V, page: 2, kind: 'mistake', verse: 12, half: 1, word: 3 };
+const word = {
+  id: ID,
+  book_id: ID,
+  book_version: V,
+  page: 2,
+  kind: 'mistake',
+  verse: 12,
+  half: 1,
+  word: 3,
+};
 const save = (marks: unknown[]) => ({ idempotency_key: ID, student_id: ID, marks });
 
 describe('typed book marks in the save and the report (docs/74 Phase 2)', () => {

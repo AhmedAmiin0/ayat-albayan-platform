@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { aBookState, MARK_ID, OTHER_MARK_ID } from '../../testing/book-state.builder';
 import { aTypedText } from '../../testing/lesson-book.builder';
-import { sourceLine, typedPageView, wordMarksOf, wordSignature } from '../typed-view';
+import { letterRuns, sourceLine, typedPageView, wordMarksOf, wordSignature } from '../typed-view';
 
 const at = { n: 1, h: 0 as const, w: 1 };
 
@@ -18,7 +18,11 @@ describe('typed book page view (docs/74 Phase 2)', () => {
   });
 
   it('writes the credit and the source line from the book itself', () => {
-    const words = { credit: '«{title}» نظم {author} (تُوفِّي سنة {died} هـ).', source: 'المصدر: {sources}', sourceSeparator: '، ' };
+    const words = {
+      credit: '«{title}» نظم {author} (تُوفِّي سنة {died} هـ).',
+      source: 'المصدر: {sources}',
+      sourceSeparator: '، ',
+    };
     expect(sourceLine(aTypedText().book, words, String)).toEqual({
       credit: '«تحفة الأطفال» نظم سليمان الجمزوري (تُوفِّي سنة 1198 هـ).',
       source: 'المصدر: https://example.org/tuhfa',
@@ -33,12 +37,42 @@ describe('typed book page view (docs/74 Phase 2)', () => {
       .build();
     const signature = wordSignature(state, at);
     expect(signature).toBe('mistake|2:tajweed');
-    expect(wordMarksOf(signature)).toEqual({ kinds: ['mistake'], letters: [{ l: 2, k: 'tajweed' }] });
+    expect(wordMarksOf(signature)).toEqual({
+      kinds: ['mistake'],
+      letters: [{ l: 2, k: 'tajweed' }],
+    });
   });
 
   it('an unmarked word, or one on another page, has an empty signature', () => {
-    const state = aBookState().typedOpened(2).worded({ id: MARK_ID, p: 1, ...at }).build();
+    const state = aBookState()
+      .typedOpened(2)
+      .worded({ id: MARK_ID, p: 1, ...at })
+      .build();
     expect(wordSignature(state, at)).toBe('');
     expect(wordMarksOf('')).toEqual({ kinds: [], letters: [] });
+  });
+});
+
+describe('a word cut into runs for colouring its marked letters', () => {
+  it('one marked letter: before, the letter with its tashkeel, after', () => {
+    expect(letterRuns('كَرِّرَنَّهْ', [{ l: 1, k: 'mistake' }])).toEqual([
+      { text: 'كَ', k: null },
+      { text: 'رِّ', k: 'mistake' },
+      { text: 'رَنَّهْ', k: null },
+    ]);
+  });
+
+  it('two marked letters and no marked letter', () => {
+    expect(
+      letterRuns('رَاجِي', [
+        { l: 0, k: 'tajweed' },
+        { l: 3, k: 'note' },
+      ]),
+    ).toEqual([
+      { text: 'رَ', k: 'tajweed' },
+      { text: 'اجِ', k: null },
+      { text: 'ي', k: 'note' },
+    ]);
+    expect(letterRuns('رَاجِي', [])).toEqual([{ text: 'رَاجِي', k: null }]);
   });
 });

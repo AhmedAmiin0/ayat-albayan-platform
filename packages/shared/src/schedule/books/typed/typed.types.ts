@@ -1,3 +1,5 @@
+import type { TypedBook } from './typed-book.schemas';
+
 /** One line of a typed book page: a chapter heading, or a verse with its two halves. */
 export type TypedPageItem =
   | { k: 'heading'; chapter: number; title: string }
@@ -27,3 +29,12 @@ export interface VerseLineText {
   note: string;
   separator: string;
 }
+
+/** One version of a typed book. */
+export interface BookTextRef {
+  bookId: string;
+  version: string;
+}
+
+/** Typed book texts by `<bookId>:<version>` (textKey). */
+export type TypedTexts = ReadonlyMap<string, TypedBook>;

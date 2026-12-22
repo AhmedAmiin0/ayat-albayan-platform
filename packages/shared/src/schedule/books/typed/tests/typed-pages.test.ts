@@ -26,7 +26,12 @@ describe('typed book pages (docs/74 Phase 2)', () => {
   });
 
   it('never ends a page on a heading, even before a one-verse chapter', () => {
-    for (const counts of [[8, 1, 8], [7, 1, 1, 9], [3, 5, 1], [1, 1, 1, 1, 1, 1, 1, 1, 1]]) {
+    for (const counts of [
+      [8, 1, 8],
+      [7, 1, 1, 9],
+      [3, 5, 1],
+      [1, 1, 1, 1, 1, 1, 1, 1, 1],
+    ]) {
       for (const page of typedPages(bookOf(counts), 8)) {
         expect(page.at(-1)?.k).toBe('verse');
       }
@@ -48,7 +53,9 @@ describe('typed book pages (docs/74 Phase 2)', () => {
 
   it('gives the same pages for the same text, so teacher and student agree', () => {
     const book = bookOf([3, 9, 2]);
-    expect(typedPages(book, 8)).toEqual(typedPages(JSON.parse(JSON.stringify(book)) as TypedBook, 8));
+    expect(typedPages(book, 8)).toEqual(
+      typedPages(JSON.parse(JSON.stringify(book)) as TypedBook, 8),
+    );
   });
 
   it('finds the page of a verse, and null for one the book does not hold', () => {

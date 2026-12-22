@@ -18,8 +18,17 @@ const words = (store: ReturnType<typeof teacherPen>['store']) =>
 
 describe('book pen on a typed book (docs/74 Phase 2)', () => {
   it('a typed book has no highlighter and no pointer: its marks are words', () => {
-    expect(typedToolsForBook({ canMark: true, leads: true })).toEqual(['mistake', 'tajweed', 'note', 'erase']);
-    expect(typedToolsForBook({ canMark: true, leads: false })).toEqual(['mistake', 'tajweed', 'erase']);
+    expect(typedToolsForBook({ canMark: true, leads: true })).toEqual([
+      'mistake',
+      'tajweed',
+      'note',
+      'erase',
+    ]);
+    expect(typedToolsForBook({ canMark: true, leads: false })).toEqual([
+      'mistake',
+      'tajweed',
+      'erase',
+    ]);
     expect(typedToolsForBook({ canMark: false, leads: false })).toEqual([]);
   });
 

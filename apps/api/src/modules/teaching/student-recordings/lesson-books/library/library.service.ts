@@ -1,10 +1,4 @@
-import type {
-  BookAssign,
-  BookPatch,
-  LessonBook,
-  LessonBookList,
-  TypedBookText,
-} from '@ab/shared';
+import type { BookAssign, BookPatch, LessonBook, LessonBookList, TypedBookText } from '@ab/shared';
 import { Injectable } from '@nestjs/common';
 import { conflict, notFound } from '@/common/http/errors';
 import { BookRenderJob } from '@/modules/teaching/student-recordings/lesson-books/render';

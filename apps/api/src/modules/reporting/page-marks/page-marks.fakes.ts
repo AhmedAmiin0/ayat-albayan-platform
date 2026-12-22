@@ -1,13 +1,12 @@
 // Test fixtures and HTTP harness for the page marks routes (test-only, excluded from the build by
 // *.fakes.ts).
-import type { PageMarkInput } from '@ab/shared';
+import type { PageMarkInput, TypedTexts } from '@ab/shared';
 import { Test } from '@nestjs/testing';
 import { vi } from 'vitest';
 import { bootWith } from '@/common/auth/auth.fakes';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { featureRoot } from '@/common/infra/test-root';
 import { TeachersRepo } from '@/modules/people/teachers';
-import { BookTextsRepo } from '@/modules/teaching/student-recordings/lesson-books/store';
 import { aTypedBook } from '@/modules/teaching/student-recordings/lesson-books/testing';
 import { PageMarksModule } from './page-marks.module';
 import { PageMarksRepo } from './page-marks.repo';
@@ -111,13 +110,11 @@ function fakes() {
     openBooks: vi.fn(async (): Promise<string[]> => [BOOK]),
     save: vi.fn(async () => ({ saved: 1, replayed: false })),
     list: vi.fn(async (): Promise<unknown[]> => [STORED]),
-  };
-  const texts = {
-    texts: vi.fn(async () => new Map([[`${BOOK}:${VERSION}`, aTypedBook()]])),
+    texts: vi.fn(async (): Promise<TypedTexts> => new Map([[`${BOOK}:${VERSION}`, aTypedBook()]])),
   };
   const ids: Record<string, string> = { [TEACHER_LOGIN]: TEACHER_ID, 'pm-other': 'another' };
   const teachers = { idByProfile: vi.fn(async (id: string) => ids[id] ?? null) };
-  return { repo, teachers, texts };
+  return { repo, teachers };
 }
 
 export async function pageMarksApp() {
@@ -126,9 +123,7 @@ export async function pageMarksApp() {
     .overrideProvider(TeachersRepo)
     .useValue(f.teachers)
     .overrideProvider(PageMarksRepo)
-    .useValue(f.repo)
-    .overrideProvider(BookTextsRepo)
-    .useValue(f.texts);
+    .useValue(f.repo);
   const app = await bootWith(builder, USERS);
   const url = `/lessons/${LESSON_ID}/page-marks`;
   const call = ({ method, who, body }: Request) => {

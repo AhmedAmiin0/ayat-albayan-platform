@@ -24,6 +24,16 @@ export function BookTools(props: BookToolsProps) {
       )}
       {b.colors ? <BandColors pen={props.pen} /> : null}
       {b.watching ? null : <AppText style={b.note}>{b.hint}</AppText>}
+      {b.letters ? (
+        <SwitchRow
+          label={t.bookRoom.typed.letters}
+          value={b.lettersOn}
+          onChange={b.setLetters}
+          testID="book-letters"
+        >
+          <AppText style={b.note}>{t.bookRoom.typed.lettersHint}</AppText>
+        </SwitchRow>
+      ) : null}
       {b.leads ? (
         <SwitchRow
           label={t.bookRoom.perm}

@@ -30,7 +30,16 @@ describe('typed book word marks (docs/74 Phase 2)', () => {
   it('a word mark goes on the open typed book, with or without a letter', () => {
     const state = aBookState().typedOpened(2).build();
     const word = reduceBook(state, { msg: wmark(), from: TEACHER });
-    expect(word.words[MARK_ID]).toEqual({ b: BOOK_ID, v: VERSION, p: 2, n: 12, h: 1, w: 3, l: null, k: 'mistake' });
+    expect(word.words[MARK_ID]).toEqual({
+      b: BOOK_ID,
+      v: VERSION,
+      p: 2,
+      n: 12,
+      h: 1,
+      w: 3,
+      l: null,
+      k: 'mistake',
+    });
     const letter = reduceBook(state, { msg: wmark({ l: 2 }), from: TEACHER });
     expect(letter.words[MARK_ID]?.l).toBe(2);
   });
@@ -44,7 +53,11 @@ describe('typed book word marks (docs/74 Phase 2)', () => {
   });
 
   it('unmark removes a word mark and its note', () => {
-    const state = aBookState().typedOpened(2).worded({ id: MARK_ID, p: 2, n: 1 }).noted(MARK_ID, 'أظهر').build();
+    const state = aBookState()
+      .typedOpened(2)
+      .worded({ id: MARK_ID, p: 2, n: 1 })
+      .noted(MARK_ID, 'أظهر')
+      .build();
     const next = reduceBook(state, { msg: { t: 'unmark', id: MARK_ID }, from: TEACHER });
     expect([next.words, next.notes]).toEqual([{}, {}]);
   });

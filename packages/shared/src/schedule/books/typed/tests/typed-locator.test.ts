@@ -43,7 +43,7 @@ describe('word and letter locator (docs/74 Phase 2)', () => {
     const word = 'سُلَيْمَانُ';
     for (let l = 0; l < baseLetterCount(word); l += 1) {
       const parts = letterParts(word, l);
-      expect(parts && parts.before + parts.letter + parts.after).toBe(word);
+      expect(parts === null ? null : parts.before + parts.letter + parts.after).toBe(word);
     }
   });
 

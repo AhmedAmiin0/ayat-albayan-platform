@@ -1,6 +1,12 @@
 import { onOpenBook } from '../model/book-state';
 import type { BookState, PageBand, PageRing } from '../model';
-import type { LessonBand, LessonRing, LessonWord, PagePointer, PageWord } from './book-status.types';
+import type {
+  LessonBand,
+  LessonRing,
+  LessonWord,
+  PagePointer,
+  PageWord,
+} from './book-status.types';
 
 /** The rings of the page on screen. */
 export const pageRings = (state: Pick<BookState, 'book' | 'page' | 'marks'>): PageRing[] =>

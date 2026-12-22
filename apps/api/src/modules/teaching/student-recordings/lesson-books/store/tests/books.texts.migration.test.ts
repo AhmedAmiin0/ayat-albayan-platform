@@ -24,10 +24,22 @@ function seeded(id: string) {
       `'(\\w+)', (true|false)\\)`,
     'u',
   ).exec(seed);
-  const body = new RegExp(`'${escaped(id)}', '([0-9a-f]{64})', \\$book\\$([\\s\\S]*?)\\$book\\$`, 'u').exec(seed);
+  const body = new RegExp(
+    `'${escaped(id)}', '([0-9a-f]{64})', \\$book\\$([\\s\\S]*?)\\$book\\$`,
+    'u',
+  ).exec(seed);
   if (!row || !body) throw new Error(`no seed for ${id}`);
   const [, kind, status, pages, version, audience, enabled] = row;
-  return { kind, status, pages: Number(pages), version, audience, enabled, textVersion: body[1], body: body[2] };
+  return {
+    kind,
+    status,
+    pages: Number(pages),
+    version,
+    audience,
+    enabled,
+    textVersion: body[1],
+    body: body[2],
+  };
 }
 
 describe.each(BOOKS)('seed of $file (20261229000210)', ({ file, id, verses }) => {
@@ -55,7 +67,12 @@ describe.each(BOOKS)('seed of $file (20261229000210)', ({ file, id, verses }) =>
   });
 
   it('is a ready typed book for all teachers, seeded switched off', () => {
-    expect([s.kind, s.status, s.audience, s.enabled]).toEqual(['text', 'ready', 'all_teachers', 'false']);
+    expect([s.kind, s.status, s.audience, s.enabled]).toEqual([
+      'text',
+      'ready',
+      'all_teachers',
+      'false',
+    ]);
   });
 });
 
@@ -74,7 +91,8 @@ describe('typed books schema (20261229000200)', () => {
   });
 
   it('the old room list stays PDF only for copies that predate typed books', () => {
-    const old = /function public\.lesson_room_books\(p_teacher uuid\)[\s\S]*?\$\$([\s\S]*?)\$\$/u.exec(sql);
+    const old =
+      /function public\.lesson_room_books\(p_teacher uuid\)[\s\S]*?\$\$([\s\S]*?)\$\$/u.exec(sql);
     expect(old?.[1]).toContain("b.kind = 'pdf'");
   });
 });

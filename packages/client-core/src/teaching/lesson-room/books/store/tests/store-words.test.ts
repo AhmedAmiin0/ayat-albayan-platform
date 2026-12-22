@@ -58,6 +58,8 @@ describe('book store: typed books (docs/74 Phase 2)', () => {
     store.markWord({ n: 1, h: 0, w: 2, k: 'mistake' });
     store.markWord({ n: 1, h: 0, w: 2, l: 0, k: 'tajweed' });
     store.eraseWord({ n: 1, h: 0, w: 2 });
-    expect(Object.keys(store.state.getState().words)).toEqual(['00000000-0000-4000-8000-000000000001']);
+    expect(Object.keys(store.state.getState().words)).toEqual([
+      '00000000-0000-4000-8000-000000000001',
+    ]);
   });
 });

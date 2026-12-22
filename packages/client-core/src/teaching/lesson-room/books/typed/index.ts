@@ -1,3 +1,9 @@
-export { sourceLine, typedPageView, wordMarksOf, wordSignature } from './typed-view';
+export { letterRuns, sourceLine, typedPageView, wordMarksOf, wordSignature } from './typed-view';
 export { useTypedPage, useWordMarks } from './use-typed-page';
-export type { SourceWords, TypedPageRead, TypedPageView, WordMarks } from './typed.types';
+export type {
+  LetterRun,
+  SourceWords,
+  TypedPageRead,
+  TypedPageView,
+  WordMarks,
+} from './typed.types';

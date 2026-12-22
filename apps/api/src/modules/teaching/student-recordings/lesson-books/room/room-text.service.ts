@@ -4,6 +4,7 @@ import {
   BooksRepo,
   BookTextsRepo,
   openTypedBook,
+  type TypedBookRef,
 } from '@/modules/teaching/student-recordings/lesson-books/store';
 import { refused, RoomGate } from './room-gate';
 import type { TextCall } from './room.types';
@@ -29,8 +30,13 @@ export class RoomTextService {
       this.books.byId(call.bookId),
     ]);
     const typed = open && row ? openTypedBook(row) : null;
-    const book = typed ? await this.texts.text(typed.id, typed.version) : null;
-    if (!typed || !book) throw refused();
+    if (!typed) throw refused();
+    return this.textOf(typed);
+  }
+
+  private async textOf(typed: TypedBookRef): Promise<TypedBookText> {
+    const book = await this.texts.text(typed.id, typed.version);
+    if (!book) throw refused();
     return { book_id: typed.id, version: typed.version, book };
   }
 }

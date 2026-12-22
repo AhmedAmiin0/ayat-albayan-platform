@@ -11,6 +11,7 @@ import {
   TEACHER_LOGIN,
 } from '@/modules/reporting/page-marks/page-marks.fakes';
 import { PageMarksRepo } from '@/modules/reporting/page-marks/page-marks.repo';
+import { aTypedBook } from '@/modules/teaching/student-recordings/lesson-books/testing';
 
 const SAVE = 'rpc:save_page_marks';
 const batch = {
@@ -89,5 +90,27 @@ describe('PageMarksRepo', () => {
     ]);
     expect(argsOf('lesson_page_marks', 'eq')).toEqual(['lesson_id', LESSON_ID]);
     expect(argsOf('lesson_page_marks', 'range')).toBeDefined();
+  });
+});
+
+describe('PageMarksRepo.texts (docs/74 Phase 2)', () => {
+  const V = 'a'.repeat(64);
+  const body = aTypedBook();
+
+  it('reads the named typed versions in one query and keys them by book and version', async () => {
+    const rows = [
+      { book_id: BOOK, version: V, body },
+      { book_id: BOOK, version: 'b'.repeat(64), body },
+    ];
+    const { db, argsOf } = fakeDb({ lesson_book_texts: [{ data: rows }] });
+    const texts = await new PageMarksRepo(db).texts([{ bookId: BOOK, version: V }]);
+    expect([...texts.keys()]).toEqual([`${BOOK}:${V}`]);
+    expect(argsOf('lesson_book_texts', 'in')).toEqual(['book_id', [BOOK]]);
+  });
+
+  it('reads nothing when no mark names a typed book', async () => {
+    const { db, calls } = fakeDb({});
+    expect((await new PageMarksRepo(db).texts([])).size).toBe(0);
+    expect(calls).toHaveLength(0);
   });
 });

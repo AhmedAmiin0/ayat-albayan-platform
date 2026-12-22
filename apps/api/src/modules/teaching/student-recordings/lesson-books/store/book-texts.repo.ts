@@ -1,9 +1,14 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { maybe, rows } from '@/common/db/errors';
-import { textKey, toTypedBook, toTypedTexts } from './book-texts.mapper';
-import type { BookTextRef, TypedTexts } from './books.types';
-import type { TypedBook } from '@ab/shared';
+import {
+  textKey,
+  typedTextsOf,
+  type BookTextRef,
+  type TypedBook,
+  type TypedTexts,
+} from '@ab/shared';
+import { toTypedBook } from './book-texts.mapper';
 
 /** lesson_book_texts (migration 20261229000200): each typed book version's text. */
 @Injectable()
@@ -22,6 +27,6 @@ export class BookTextsRepo {
     const ids = [...new Set(refs.map((r) => r.bookId))];
     const q = this.db.from('lesson_book_texts').select('book_id, version, body');
     const wanted = new Set(refs.map(textKey));
-    return toTypedTexts(rows(await q.in('book_id', ids)), wanted);
+    return typedTextsOf(rows(await q.in('book_id', ids)), wanted);
   }
 }

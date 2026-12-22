@@ -12,7 +12,8 @@ import { webMushafFiles } from './mushaf-files.web.adapter';
 /**
  * The marks the teacher saved in the room for this report's student: the shared Quran page's
  * words with their text (docs/73) and one line per book page (docs/74). Returns what an untouched
- * form shows and sends, typed book words included (docs/74 Phase 2); once the teacher removed any, her choice stands.
+ * form shows and sends, typed book words included (docs/74 Phase 2); once the teacher removed
+ * any, her choice stands.
  */
 export function useKeptMarks(report: ReportView): (content: ReportContent) => ReportContent {
   const lesson = { call, lessonId: report.lesson_id, studentId: report.student_id };

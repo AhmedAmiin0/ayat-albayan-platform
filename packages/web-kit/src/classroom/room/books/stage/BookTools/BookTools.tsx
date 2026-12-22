@@ -4,6 +4,7 @@ import { cn } from '@ab/web-kit/lib/utils';
 import { BookNoteField } from '@ab/web-kit/classroom/room/books/stage/BookNoteField';
 import { BOOK_TOOL_SWATCH } from '@ab/web-kit/classroom/room/books/book-look';
 import { BandColors } from './BandColors';
+import { LetterSwitch } from './LetterSwitch';
 import { StudentPerm } from './StudentPerm';
 import type { BookToolsProps } from './BookTools.types';
 import { useBookTools } from './use-book-tools';
@@ -41,6 +42,7 @@ export function BookTools(props: BookToolsProps) {
         ))}
       </div>
       {b.picked === 'highlight' && <BandColors pen={props.pen} />}
+      {b.typed && <LetterSwitch pen={props.pen} />}
       <p className="text-2xs text-ink-3">{b.hint}</p>
       {b.noteFor !== null && (
         <BookNoteField key={b.noteFor} room={props.room} pen={props.pen} id={b.noteFor} />

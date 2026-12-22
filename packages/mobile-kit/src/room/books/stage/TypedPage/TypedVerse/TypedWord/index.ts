@@ -1,0 +1,1 @@
+export { TypedWord } from './TypedWord';

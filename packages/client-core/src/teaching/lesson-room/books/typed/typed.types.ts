@@ -28,3 +28,9 @@ export interface TypedPageRead {
   failed: boolean;
   retry: () => void;
 }
+
+/** A piece of a word: a marked letter with its kind, or unmarked text (k null). */
+export interface LetterRun {
+  text: string;
+  k: MarkKind | null;
+}

@@ -1,6 +1,7 @@
 import { Button, Cartouche, EmptyState, HeadActions, PageHead, QueryState, t } from '@ab/web-kit';
 import { AssignDialog } from './AssignDialog';
 import { BookRow } from './BookRow';
+import { ReadDialog } from './ReadDialog';
 import { RenameDialog } from './RenameDialog';
 import { UploadDialog } from './UploadDialog';
 import { useBookLibraryPage } from './use-book-library-page';
@@ -40,7 +41,7 @@ export function BookLibraryPage() {
         {(data) => (
           <ul aria-label={t.bookLibrary.listLabel} className="grid gap-3">
             {data.books.map((book) => (
-              <BookRow key={book.id} book={book} onAssign={v.assign} onRename={v.rename} />
+              <BookRow key={book.id} book={book} {...v.rowActions} />
             ))}
           </ul>
         )}
@@ -48,6 +49,7 @@ export function BookLibraryPage() {
       {v.uploading && <UploadDialog onClose={v.closeUpload} />}
       {v.assigning && <AssignDialog book={v.assigning} onClose={v.closeAssign} />}
       {v.renaming && <RenameDialog book={v.renaming} onClose={v.closeRename} />}
+      {v.reading && <ReadDialog book={v.reading} onClose={v.closeRead} />}
     </>
   );
 }

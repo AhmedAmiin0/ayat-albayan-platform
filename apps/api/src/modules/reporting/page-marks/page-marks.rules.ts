@@ -2,16 +2,13 @@ import {
   baseLetterCount,
   locatorWord,
   wordMarkInputSchema,
+  type BookTextRef,
   type PageMarkInput,
+  type TypedTexts,
   type WordMarkInput,
 } from '@ab/shared';
-import type { BookTextRef, TypedTexts } from '@/modules/teaching/student-recordings/lesson-books/store';
 import { z } from 'zod';
-import {
-  pageSaveRefusalSchema,
-  storedPageMark,
-  type PageSaveRefusal,
-} from './page-marks.schemas';
+import { pageSaveRefusalSchema, storedPageMark, type PageSaveRefusal } from './page-marks.schemas';
 import type { PageReadCheck, PageSaveCheck } from './page-marks.types';
 
 // docs/74 «Report»: who may save and read a lesson's book marks. Pure.

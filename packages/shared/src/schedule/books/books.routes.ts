@@ -109,7 +109,7 @@ export const lessonBookRoutes = {
     isPublic: true,
     tags: ['books'],
   }),
-  /** A typed book's text, to the same callers and on the same terms as `pages` (docs/74 Phase 2). */
+  /** A typed book's text, to the callers and on the terms of `pages` (docs/74 Phase 2). */
   text: defineRoute({
     method: 'POST',
     path: '/lessons/:id/books/:bookId/text',

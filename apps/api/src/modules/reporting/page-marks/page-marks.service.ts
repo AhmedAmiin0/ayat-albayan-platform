@@ -3,7 +3,6 @@ import { ForbiddenException, Injectable } from '@nestjs/common';
 import { isAdmin } from '@/common/auth/roles';
 import { httpError, notFound } from '@/common/http/errors';
 import { TeachersRepo } from '@/modules/people/teachers';
-import { BookTextsRepo } from '@/modules/teaching/student-recordings/lesson-books/store';
 import { toPageMarksList } from './page-marks.mapper';
 import { PageMarksRepo } from './page-marks.repo';
 import {
@@ -32,7 +31,6 @@ export class PageMarksService {
   constructor(
     private readonly repo: PageMarksRepo,
     private readonly teachers: TeachersRepo,
-    private readonly texts: BookTextsRepo,
   ) {}
 
   /**
@@ -47,7 +45,7 @@ export class PageMarksService {
     const refusal =
       saveRefusal({ lesson, teacherId, studentId }) ??
       bookRefusal(books, await this.repo.openBooks(lesson.teacher_id, books)) ??
-      wordRefusal(marks, await this.texts.texts(wordRefs(marks)));
+      wordRefusal(marks, await this.repo.texts(wordRefs(marks)));
     if (refusal) throw httpError(refusalStatus(refusal), refusal);
     const by = call.user.id;
     return this.repo.save({
@@ -66,7 +64,7 @@ export class PageMarksService {
       throw new ForbiddenException();
     }
     const rows = await this.repo.list(call.lessonId);
-    return toPageMarksList(rows, await this.texts.texts(storedWordRefs(rows)));
+    return toPageMarksList(rows, await this.repo.texts(storedWordRefs(rows)));
   }
 
   private async load(

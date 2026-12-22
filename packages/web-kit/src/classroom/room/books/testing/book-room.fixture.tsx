@@ -1,5 +1,5 @@
 import { decodeBook, encodeBook } from '@ab/client-core/books';
-import { aBookPagesAnswer, aRoomBook, LESSON_ID } from '@ab/client-core/books/testing';
+import { aBookPagesAnswer, aRoomBook, aTypedText, LESSON_ID } from '@ab/client-core/books/testing';
 import { lessonRoomName, type JoinRole } from '@ab/schedule';
 import {
   BOOK_TOPIC,
@@ -33,13 +33,13 @@ export interface BookRoomInput {
   count?: number;
 }
 
-/** The API of the room's books: the teacher's list and one signed page per read. */
+/** The API of the room's books: the teacher's list, one signed page per read, a typed text. */
 export function booksApi(list: LessonRoomBook[] = [aRoomBook()], count = 12) {
   const api = mockCall();
-  api.answer('GET', `/lessons/${LESSON_ID}/books`, { books: list });
+  api.answer('GET', `/lessons/${LESSON_ID}/books?typed=1`, { books: list });
   api.onWrite((req) => {
-    const { from } = bookPagesRequestSchema.parse(req.body);
-    return aBookPagesAnswer({ page: from, count });
+    const pages = bookPagesRequestSchema.safeParse(req.body);
+    return pages.success ? aBookPagesAnswer({ page: pages.data.from, count }) : aTypedText();
   });
   return api;
 }

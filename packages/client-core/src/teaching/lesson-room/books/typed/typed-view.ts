@@ -1,7 +1,15 @@
-import { markKind, typedPages, type MarkKind, type TypedBook, type WordLocator } from '@ab/shared';
+import {
+  baseLetterCount,
+  letterParts,
+  markKind,
+  typedPages,
+  type MarkKind,
+  type TypedBook,
+  type WordLocator,
+} from '@ab/shared';
 import { onOpenBook } from '../model/book-state';
 import type { BookState } from '../model';
-import type { SourceWords, TypedPageView, WordMarks } from './typed.types';
+import type { LetterRun, SourceWords, TypedPageView, WordMarks } from './typed.types';
 
 /** Page `page` of a typed book (1-based); a page past the book shows nothing. */
 export function typedPageView(book: TypedBook, page: number): TypedPageView {
@@ -18,7 +26,11 @@ export const sourceLine = (
   words: SourceWords,
   num: (n: number) => string,
 ): { credit: string; source: string } => ({
-  credit: fill(words.credit, { title: book.title, author: book.author, died: num(book.died_hijri) }),
+  credit: fill(words.credit, {
+    title: book.title,
+    author: book.author,
+    died: num(book.died_hijri),
+  }),
   source: fill(words.source, { sources: book.source_urls.join(words.sourceSeparator) }),
 });
 
@@ -52,4 +64,24 @@ export function wordMarksOf(signature: string): WordMarks {
     kinds: parts.filter(isKind).map((p) => markKind.parse(p)),
     letters: parts.filter((p) => !isKind(p)).flatMap(letterOf),
   };
+}
+
+const kindAt = (letters: WordMarks['letters'], l: number): MarkKind | null =>
+  letters.findLast((m) => m.l === l)?.k ?? null;
+
+/**
+ * A word as runs of text, each marked letter (with its tashkeel) a run of its own and the rest
+ * joined, so a view colours only the letters while the word stays one shaped word.
+ */
+export function letterRuns(word: string, letters: WordMarks['letters']): LetterRun[] {
+  const count = baseLetterCount(word);
+  const segments = Array.from({ length: count }, (_, l) => ({
+    text: letterParts(word, l)?.letter ?? '',
+    k: kindAt(letters, l),
+  }));
+  return segments.reduce<LetterRun[]>((runs, seg) => {
+    const last = runs.at(-1);
+    const joins = last?.k === null && seg.k === null;
+    return joins ? [...runs.slice(0, -1), { text: last.text + seg.text, k: null }] : [...runs, seg];
+  }, []);
 }
