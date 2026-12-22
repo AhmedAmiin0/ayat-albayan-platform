@@ -1,0 +1,72 @@
+import {
+  crmImportSchema,
+  crmImportSettingsSchema,
+  crmImportStatusSchema,
+  crmImportSummarySchema,
+  guessTargets,
+  type CrmField,
+  type CrmImport,
+  type CrmImportSettings,
+  type CrmImportSummary,
+} from '@ab/shared';
+import { z } from 'zod';
+import { asResponse } from '@/common/http/returns';
+import type { CrmImportRecord } from '@/modules/messaging/numbers/crm/contacts/store';
+
+/** The preview's summary, kept beside the choices crm_contacts_import_apply reads. */
+const storedSummary = z.object({ summary: crmImportSummarySchema }).transform((s) => s.summary);
+const summaryOf = storedSummary.nullable().catch(null);
+
+/** crm_contacts_import_finish's count report. */
+const finishedTotals = z.object({
+  rows: z.number(),
+  created: z.number(),
+  completed: z.number(),
+  replaced: z.number(),
+  skipped: z.number(),
+  invalid: z.number(),
+});
+
+/** The wizard's choices as stored; null when none were saved yet. */
+export const settingsOf = (r: CrmImportRecord): CrmImportSettings | null =>
+  crmImportSettingsSchema
+    .nullable()
+    .catch(null)
+    .parse(r.status === 'uploaded' ? null : r.settings);
+
+/** The run's report in the preview's words; repeated rows are stored as skipped 'repeated'. */
+function totalsOf(r: CrmImportRecord, repeated: number): CrmImportSummary | null {
+  const t = finishedTotals.safeParse(r.totals);
+  if (r.status !== 'finished' || !t.success) return null;
+  return {
+    rows: t.data.rows,
+    created: t.data.created,
+    existing: t.data.completed + t.data.replaced,
+    skipped: t.data.skipped - repeated,
+    invalid: t.data.invalid,
+    repeated,
+  };
+}
+
+interface ImportView {
+  samples: string[];
+  fields: readonly Pick<CrmField, 'id' | 'name'>[];
+  repeated: number;
+}
+
+/** An import as the wizard reads it: the first row as samples, the mapping guessed. */
+export function toImport(r: CrmImportRecord, view: ImportView): CrmImport {
+  return asResponse(crmImportSchema, {
+    id: r.id,
+    file_name: r.file_name,
+    status: crmImportStatusSchema.catch('failed').parse(r.status),
+    columns: r.columns,
+    samples: view.samples,
+    guesses: guessTargets(r.columns, view.fields),
+    row_count: r.row_count,
+    summary: summaryOf.parse(r.settings),
+    totals: totalsOf(r, view.repeated),
+    created_at: r.created_at,
+    finished_at: r.finished_at,
+  });
+}

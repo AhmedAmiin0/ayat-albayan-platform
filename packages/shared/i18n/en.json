@@ -11553,6 +11553,18 @@
         "availOn": "Available",
         "availOff": "Away"
       }
+    },
+    "contacts": {
+      "api": {
+        "invalidReasonColumn": "Reason left out",
+        "invalidReasons": {
+          "no_phone_or_handle": "No number or account",
+          "invalid_phone": "Invalid number",
+          "ambiguous_phone": "Number with an unknown country",
+          "damaged_phone": "Number damaged by a spreadsheet",
+          "invalid_field": "Value does not fit the field type"
+        }
+      }
     }
   },
   "courseDays": {

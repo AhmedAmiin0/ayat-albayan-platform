@@ -81,6 +81,19 @@ describe('ChatListsQueries', () => {
     expect(await fake({}).q.add({ listId: 'l1', phone: '+966501234567', by: 'u' })).toBe('added');
   });
 
+  it('addMany: many chats in one no-op upsert; a list deleted meanwhile is `gone`', async () => {
+    const many = fake({});
+    const phones = ['+966500000101', '+966500000102'];
+    expect(await many.q.addMany({ listId: 'l1', phones, by: 'u' })).toBe('added');
+    expect(many.calls).toContainEqual([
+      'upsert',
+      phones.map((phone_e164) => ({ list_id: 'l1', phone_e164, added_by: 'u' })),
+      { onConflict: 'list_id,phone_e164', ignoreDuplicates: true },
+    ]);
+    const gone = fake({ error: { code: '23503', message: 'chat_list_threads_list_id_fkey' } });
+    expect(await gone.q.addMany({ listId: 'l1', phones, by: 'u' })).toBe('gone');
+  });
+
   it('a chat\'s lists come oldest list first, without their timestamps', async () => {
     const data = [
       { list: { id: 'b', name: 'ثانية', created_at: '2026-10-20T10:00:00Z' } },

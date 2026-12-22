@@ -11,6 +11,7 @@ import { registerRequestId, ReportingLogger, requestIdOptions } from './common/t
 import { loadEnv } from './config/env/env';
 import { appRole, servesPublicHttp, trustProxyHops } from './config/role/app-role';
 import { enableDrain } from './config/role/drain';
+import { registerImportBodyLimit } from './modules/messaging/numbers';
 import { registerRoleHttp } from './modules/platform/process-role';
 import { registerLivekitWebhookParser } from './modules/teaching/classroom/livekit/livekit-webhook.controller';
 import { setupOpenApi } from './openapi';
@@ -36,6 +37,8 @@ async function bootstrap(): Promise<void> {
   registerRoleHttp(app, role);
   // LiveKit posts application/webhook+json (POST /livekit/webhook), kept as raw bytes for its signature.
   registerLivekitWebhookParser(app);
+  // The contacts' CSV upload carries up to 5 MB as base64, over Fastify's 1 MiB default.
+  registerImportBodyLimit(app);
   // X-AB-Client hits per route × build (docs/26 §2f). No allowedHeaders below: @fastify/cors reflects the request's headers.
   registerClientUsage(app, app.get(ClientUsageService));
   app.enableCors(corsOptions(env.WEB_ORIGIN));
