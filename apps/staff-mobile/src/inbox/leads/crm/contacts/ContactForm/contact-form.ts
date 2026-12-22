@@ -53,6 +53,9 @@ export function checkCreate(d: ContactDraft): DraftCheck {
   return { errors, create: { name: d.name.trim() || undefined, phone: e164Of(phone), handles } };
 }
 
+/** An edit is held back while a typed handle does not parse: nothing is sent. */
+export const editErrors = (d: ContactDraft): string[] => (badHandle(d) ? [F.badHandle] : []);
+
 /** An edit: a typed name only while no official record names the contact. */
 export const editPatch = (c: CrmContactDetail, d: ContactDraft, removed: readonly CrmHandle[]) => ({
   name: c.name_source === 'typed' ? d.name.trim() || null : undefined,

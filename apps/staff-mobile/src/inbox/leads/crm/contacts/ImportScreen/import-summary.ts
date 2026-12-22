@@ -19,7 +19,7 @@ type Key = (typeof KEYS)[number];
 /** Rows with no number are named only when there are some: they lose their note and owner. */
 const shown = (s: CrmImportSummary, key: Key): boolean => key !== 'no_phone' || s.no_phone > 0;
 
-/** «Already there» says what the chosen rule does to them (review 3.20). */
+/** «Already there» says what the chosen rule does to them. */
 const labelOf = (key: Key, rule: string): string =>
   key === 'existing'
     ? I.existingBy[crmImportRuleSchema.safeParse(rule).data ?? 'fill']

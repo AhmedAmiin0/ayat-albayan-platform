@@ -25,7 +25,13 @@ interface DatePickerFieldProps {
   required?: boolean;
   /** Defaults to the earliest allowed date; null means none. */
   note?: string | null;
+  /** The day an empty field's dialog opens on (the server's today); else the earliest allowed. */
+  opensOn?: string | undefined;
 }
+
+/** The dialog opens on the picked day, else on `opensOn`, else on the earliest allowed. */
+const openDay = (p: DatePickerFieldProps): string =>
+  p.day === '' ? (p.opensOn ?? p.range.min) : p.day;
 
 /**
  * A day picked on Expo's native date dialog (rule 6, never typed): the day in an
@@ -39,7 +45,8 @@ export function DatePickerField(props: DatePickerFieldProps) {
     setOpen(false);
     onChange(dateToDay(at));
   };
-  const line = note === undefined ? t.datePicker.earliest.replace('{date}', localDay(range.min)) : note;
+  const line =
+    note === undefined ? t.datePicker.earliest.replace('{date}', localDay(range.min)) : note;
   return (
     <View style={{ gap: 6, flexGrow: 1, flexBasis: 140 }}>
       <PickerRow
@@ -56,7 +63,7 @@ export function DatePickerField(props: DatePickerFieldProps) {
       {open ? (
         <NativePicker
           mode="date"
-          value={dayToDate(day === '' ? range.min : day)}
+          value={dayToDate(openDay(props))}
           min={dayToDate(range.min)}
           max={range.max === undefined ? undefined : dayToDate(range.max)}
           onPick={pick}

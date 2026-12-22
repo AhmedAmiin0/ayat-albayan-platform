@@ -27,7 +27,7 @@ const ownerOf = (key: string): CrmImportOwner => {
   return { kind: 'profile', profile_id: key };
 };
 
-/** A typed name, else the picked tag: never both (review 2.15, the run makes the tag). */
+/** A typed name, else the picked tag: never both; the run finds or makes the tag. */
 const tagOf = (c: ImportChoices): Pick<CrmImportSettings, 'tag_id' | 'tag_name'> => {
   const typed = crmTagNameSchema.safeParse(c.newTag).data ?? null;
   return { tag_id: typed === null && c.tag !== '' ? c.tag : null, tag_name: typed };

@@ -13,6 +13,8 @@ export interface ActionRow {
   key: string;
   title: string;
   subtitle?: string | undefined;
+  /** A long text under the title that wraps in full (a field's value), never cut. */
+  detail?: string | undefined;
   /** An LTR value beside the title (a number, a handle). */
   meta?: string | undefined;
   /** A tag drawn on its tone at the row's start. */

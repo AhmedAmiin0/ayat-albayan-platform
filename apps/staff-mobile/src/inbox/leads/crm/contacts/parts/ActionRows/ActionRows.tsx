@@ -1,9 +1,10 @@
-import { Button, ButtonRow, InsetGroup, ListRow } from '@ab/mobile-kit';
+import { AppText, Button, ButtonRow, InsetGroup, ListRow, type, useTheme } from '@ab/mobile-kit';
 import { ContactChip } from '@/inbox/leads/crm/contacts/parts/ContactChip';
 import type { ActionRowsProps } from './ActionRows.types';
 
 /** Tags, fields, choices and saved views: a row each, with the buttons the viewer may use. */
 export function ActionRows({ rows, testID }: ActionRowsProps) {
+  const { color } = useTheme();
   return (
     <InsetGroup>
       {rows.map((row) => (
@@ -12,6 +13,13 @@ export function ActionRows({ rows, testID }: ActionRowsProps) {
           title={row.title}
           subtitle={row.subtitle}
           meta={row.meta}
+          tags={
+            row.detail === undefined ? undefined : (
+              <AppText style={{ flexShrink: 1, fontSize: type.size.sm, color: color.ink2 }}>
+                {row.detail}
+              </AppText>
+            )
+          }
           leading={
             row.chip ? <ContactChip label={row.chip.label} tone={row.chip.tone} /> : undefined
           }

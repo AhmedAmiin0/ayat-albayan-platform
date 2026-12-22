@@ -9,6 +9,7 @@ import {
   t,
 } from '@ab/mobile-kit';
 import { BackHeader } from '@/inbox/leads/crm/contacts/parts/BackHeader';
+import { KeyboardScreen } from '@/inbox/leads/crm/contacts/parts/KeyboardScreen';
 import { OffScreen } from '@/inbox/leads/crm/contacts/parts/OffScreen';
 import { ContactBoxes } from './ContactBoxes';
 import { useContactForm } from './use-contact-form';
@@ -26,7 +27,7 @@ export function ContactForm() {
     );
   }
   return (
-    <Screen scroll>
+    <KeyboardScreen>
       <BackHeader title={s.title} onBack={s.back} />
       {s.nameNote ? <Note>{s.nameNote}</Note> : null}
       <ContactBoxes
@@ -44,6 +45,6 @@ export function ContactForm() {
         <ErrorLine key={e} message={e} />
       ))}
       <Button label={t.common.save} onPress={s.submit} busy={s.busy} />
-    </Screen>
+    </KeyboardScreen>
   );
 }

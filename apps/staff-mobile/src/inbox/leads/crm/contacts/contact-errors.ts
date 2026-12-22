@@ -20,7 +20,7 @@ const codeSchema = z.enum([
   'too_many_columns',
 ]);
 
-/** THE phone map from a refused write's code to its words (review 3.2). */
+/** THE phone map from a refused write's code to its words. */
 const ERROR_TEXTS = z.record(codeSchema, z.string()).readonly().decode({
   handle_taken: C.handle_taken,
   tag_name_taken: C.tag_name_taken,

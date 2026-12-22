@@ -23,9 +23,13 @@ async function open(day: string, onChange = jest.fn()) {
 }
 
 test('shows the day and the earliest allowed date; no dialog until tapped', async () => {
-  await render(<DatePickerField label="تاريخ البدء" day="2026-10-20" range={range} onChange={jest.fn()} />);
+  await render(
+    <DatePickerField label="تاريخ البدء" day="2026-10-20" range={range} onChange={jest.fn()} />,
+  );
   expect(screen.getByText(localDay('2026-10-20'))).toBeTruthy();
-  expect(screen.getByText(t.datePicker.earliest.replace('{date}', localDay('2026-09-15')))).toBeTruthy();
+  expect(
+    screen.getByText(t.datePicker.earliest.replace('{date}', localDay('2026-09-15'))),
+  ).toBeTruthy();
   expect(picker()).toBeNull();
 });
 
@@ -57,4 +61,20 @@ test('empty: the placeholder, and the dialog opens on the first allowed day', as
   await open('');
   expect(screen.getByText(t.lessonTimes.pickDate)).toBeTruthy();
   expect(props().value.getDate()).toBe(15);
+});
+
+test('empty with a day to open on (the server’s today): the dialog opens there', async () => {
+  const onChange = jest.fn();
+  await render(
+    <DatePickerField
+      label="تاريخ"
+      day=""
+      range={{ min: '1900-01-01' }}
+      opensOn="2026-12-18"
+      onChange={onChange}
+    />,
+  );
+  await fireEvent.press(screen.getByTestId('date-picker-open'));
+  const p = props();
+  expect([p.value.getFullYear(), p.value.getMonth(), p.value.getDate()]).toEqual([2026, 11, 18]);
 });

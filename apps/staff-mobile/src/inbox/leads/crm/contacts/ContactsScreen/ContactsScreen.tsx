@@ -37,6 +37,7 @@ export function ContactsScreen() {
         filters={s.filters}
         onApply={s.applyFilters}
         onClose={s.closeSheet}
+        serverNow={s.list.serverNow}
       />
       <ViewSheet
         open={s.sheet === 'views'}

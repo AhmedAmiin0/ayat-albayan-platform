@@ -59,9 +59,9 @@ test('the name says where it comes from; today’s lead and student screens open
     t.crm.contacts.common.nameSource.lead,
   );
   await fireEvent.press(screen.getByRole('button', { name: P.openLead }));
-  expect(router.push).toHaveBeenCalledWith(`/inbox/${LEAD}`);
+  expect(router.push).toHaveBeenCalledWith(`/inbox/${LEAD}`, { withAnchor: true });
   await fireEvent.press(screen.getByRole('button', { name: P.openStudent.replace('{n}', '1') }));
-  expect(router.push).toHaveBeenCalledWith(`/students/${STUDENT}`);
+  expect(router.push).toHaveBeenCalledWith(`/students/${STUDENT}`, { withAnchor: true });
 });
 
 test('notes are hidden while the API returns null (inbox off)', async () => {

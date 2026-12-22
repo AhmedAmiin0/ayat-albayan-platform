@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { ltr, t } from '@ab/mobile-kit';
 import { catalogCalls, contactWrites } from '@/inbox/leads/crm/contacts/contacts-api';
-import { contactErrorText } from '@/inbox/leads/crm/contacts/contact-errors';
+import { lastWriteError } from '@/inbox/leads/crm/contacts/contact-errors';
 import { useContactsWrite } from '@/inbox/leads/crm/contacts/use-contacts-write';
 import type { ActionRow } from '@/inbox/leads/crm/contacts/parts/ActionRows/ActionRows.types';
 import type { ContactFieldsProps } from './ContactFields.types';
@@ -39,7 +39,7 @@ interface RowAsk {
 const fieldRow = ({ field, value, edit }: RowAsk): ActionRow => ({
   key: field.id,
   title: field.name,
-  subtitle: shownValue(field, value),
+  detail: shownValue(field, value),
   actions: edit
     ? [
         {
@@ -63,6 +63,7 @@ export function useContactFields(p: ContactFieldsProps) {
   const save = useContactsWrite(contactWrites.value, () => setEditing(null));
   const valueOf = (id: string) => p.values.find((v) => v.field_id === id)?.value;
   const edit = (field: CrmField) => {
+    save.reset();
     setDraft(valueOf(field.id) ?? '');
     setEditing(field);
   };
@@ -78,6 +79,7 @@ export function useContactFields(p: ContactFieldsProps) {
           onClear: () => save.mutate({ id: p.contactId, fieldId: editing.id, value: null }),
           onCancel: () => setEditing(null),
           busy: save.isPending,
+          serverNow: p.serverNow,
         };
   return {
     rows: fields
@@ -86,6 +88,6 @@ export function useContactFields(p: ContactFieldsProps) {
         fieldRow({ field, value: valueOf(field.id), edit: p.editable ? edit : null }),
       ),
     editor,
-    error: save.isError ? contactErrorText(save.error) : null,
+    error: lastWriteError([save]),
   };
 }

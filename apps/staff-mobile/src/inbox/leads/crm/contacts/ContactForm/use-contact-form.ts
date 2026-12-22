@@ -4,13 +4,14 @@ import { useQuery } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ltr, t } from '@ab/mobile-kit';
+import { backWithin } from '@/core/nav/back-within';
 import { useTreeBase } from '@/core/nav/tree-base';
 import { contactCalls, contactWrites } from '@/inbox/leads/crm/contacts/contacts-api';
 import { contactHref, contactsHref } from '@/inbox/leads/crm/contacts/contact-links';
-import { contactErrorText } from '@/inbox/leads/crm/contacts/contact-errors';
+import { lastWriteError } from '@/inbox/leads/crm/contacts/contact-errors';
 import { useContactsAccess } from '@/inbox/leads/crm/contacts/use-contacts-access';
 import { useContactsWrite } from '@/inbox/leads/crm/contacts/use-contacts-write';
-import { checkCreate, editPatch, emptyDraft } from './contact-form';
+import { checkCreate, editErrors, editPatch, emptyDraft } from './contact-form';
 import type { ContactDraft } from './ContactForm.types';
 
 const F = t.crm.contacts.phone.form;
@@ -27,9 +28,9 @@ const modeOf = (id: string | undefined, c: CrmContactDetail | null) => ({
   nameNote: sourceNote(c),
 });
 
-const errorsOf = (shown: readonly string[], failed: { error: unknown } | undefined): string[] => [
+const errorsOf = (shown: readonly string[], failed: string | null): string[] => [
   ...shown,
-  ...(failed ? [contactErrorText(failed.error)] : []),
+  ...(failed === null ? [] : [failed]),
 ];
 
 const flip = (now: readonly CrmHandle[], h: CrmHandle): CrmHandle[] =>
@@ -59,12 +60,17 @@ export function useContactForm() {
   const [removed, setRemoved] = useState<readonly CrmHandle[]>([]);
   const [shown, setShown] = useState<string[]>([]);
   const form = draft ?? emptyDraft(c);
-  const land = (made: CrmContactDetail) => router.replace(contactHref(base, made.id));
-  const create = useContactsWrite(contactWrites.create, land);
-  const edit = useContactsWrite(contactWrites.edit, land);
-  const failed = [create, edit].find((m) => m.isError);
-  const submitEdit = (at: CrmContactDetail) =>
-    edit.mutate({ id: at.id, patch: editPatch(at, form, removed) });
+  const create = useContactsWrite(contactWrites.create, (made: CrmContactDetail) =>
+    router.replace(contactHref(base, made.id)),
+  );
+  // An edit returns to the contact page below it; replacing would stack a second copy.
+  const back = () => backWithin(c ? contactHref(base, c.id) : contactsHref(base));
+  const edit = useContactsWrite(contactWrites.edit, back);
+  const submitEdit = (at: CrmContactDetail) => {
+    const errors = editErrors(form);
+    setShown(errors);
+    if (errors.length === 0) edit.mutate({ id: at.id, patch: editPatch(at, form, removed) });
+  };
   const submitCreate = () => {
     const check = checkCreate(form);
     setShown(check.errors);
@@ -76,9 +82,9 @@ export function useContactForm() {
     form,
     set: (patch: Partial<ContactDraft>) => setDraft({ ...form, ...patch }),
     handles: handleRows(c, removed, (h) => setRemoved((now) => flip(now, h))),
-    errors: errorsOf(shown, failed),
+    errors: errorsOf(shown, lastWriteError([create, edit])),
     busy: create.isPending || edit.isPending,
     submit: () => (c ? submitEdit(c) : submitCreate()),
-    back: () => router.replace(c ? contactHref(base, c.id) : contactsHref(base)),
+    back,
   };
 }

@@ -102,3 +102,14 @@ test('a yes/no field is picked, never typed', async () => {
     expect(mockApi.writes()).toContainEqual(expect.objectContaining({ body: { value: 'true' } })),
   );
 });
+
+test('an empty date field opens on today from the server’s clock', async () => {
+  const day = fieldOf({ kind: 'date', name: 'موعد المتابعة' });
+  answerContacts(mockApi, { detail: detailOf(), fields: [day] });
+  await renderWithQuery(<ContactScreen />, contactsClient());
+  const edit = t.crm.contacts.phone.fields.editOne.replace('{name}', 'موعد المتابعة');
+  await fireEvent.press(await screen.findByRole('button', { name: edit }));
+  await fireEvent.press(screen.getByTestId('field-value-date'));
+  const value = screen.getByTestId('native-date-time-picker').props.value as Date;
+  expect([value.getFullYear(), value.getMonth(), value.getDate()]).toEqual([2026, 11, 18]);
+});

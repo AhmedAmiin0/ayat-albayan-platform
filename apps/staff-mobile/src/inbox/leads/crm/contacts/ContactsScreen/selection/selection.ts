@@ -15,7 +15,7 @@ export const allShownPicked = (now: Rows, shown: Rows): boolean =>
 
 /**
  * «Select shown» adds the rows on screen (up to the cap) or, when all are in, takes only those
- * out: picks made under another search or filter stay (review 3.6).
+ * out: picks made under another search or filter stay.
  */
 export const shownToggled = (now: Rows, shown: Rows): Rows =>
   allShownPicked(now, shown)

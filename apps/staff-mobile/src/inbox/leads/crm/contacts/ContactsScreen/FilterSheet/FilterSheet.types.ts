@@ -6,6 +6,8 @@ export interface FilterSheetProps {
   filters: CrmContactFilters;
   onApply: (filters: CrmContactFilters) => void;
   onClose: () => void;
+  /** The list's server_now: an empty date value opens on the server's today. */
+  serverNow: string | null;
 }
 
 /** What the sheet's pickers are built from. */

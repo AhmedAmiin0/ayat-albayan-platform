@@ -20,7 +20,7 @@ const STAGE_WORDS = new Map<string, string>([
 
 export const stageWord = (stage: CrmContactStage): string => STAGE_WORDS.get(stage) ?? '';
 
-/** «New» is a lead's and a student's status: the filter alone says whose (review 3.8). */
+/** «New» is a lead's and a student's status: the filter alone says whose. */
 const STAGE_OWNER = new Map([
   ['lead', P.filters.stageLead],
   ['student', P.filters.stageStudent],
