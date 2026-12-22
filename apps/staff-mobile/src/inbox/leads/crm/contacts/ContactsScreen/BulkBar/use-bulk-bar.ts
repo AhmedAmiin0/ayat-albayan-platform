@@ -3,7 +3,7 @@ import { CRM_BULK_MAX, type CrmBulkResult, type CrmContactRow } from '@ab/shared
 import { useState } from 'react';
 import { t } from '@ab/mobile-kit';
 import { lastWriteError } from '@/inbox/leads/crm/contacts/contact-errors';
-import { nameOf, resultLines } from '@/inbox/leads/crm/contacts/contact-words';
+import { reachText, resultHead, skippedLines } from '@/inbox/leads/crm/contacts/contact-words';
 import { allShownPicked, atCap } from '@/inbox/leads/crm/contacts/ContactsScreen/selection';
 import { useContactsAccess } from '@/inbox/leads/crm/contacts/use-contacts-access';
 import { BULK_NOTES, BULK_TITLES, bulkActions } from './bulk-actions';
@@ -19,12 +19,29 @@ const idsOf = (rows: readonly CrmContactRow[]): string[] => rows.map((r) => r.id
 const otherOf = (rows: readonly CrmContactRow[], kept: string): string =>
   rows.find((r) => r.id !== kept)?.id ?? kept;
 
-/** The names as sent: the answer names each skipped person after the picks are cleared. */
-const namesOf = (rows: readonly CrmContactRow[]) => new Map(rows.map((r) => [r.id, nameOf(r)]));
+/**
+ * The names as sent: the answer names each skipped person after the picks are cleared. A person
+ * with no name is told by the masked number, as in the list.
+ */
+const namesOf = (rows: readonly CrmContactRow[]) =>
+  new Map(rows.map((r) => [r.id, r.name ?? reachText(r)]));
 
 interface Shown {
   answer: CrmBulkResult;
   names: ReadonlyMap<string, string>;
+}
+
+const NO_RESULT = { head: null, skipped: [], open: null };
+
+/** The skipped sheet's button, only when someone was skipped. */
+const openWord = (skipped: readonly string[]): string | null =>
+  skipped.length === 0 ? null : B.skippedOpen.replace('{n}', String(skipped.length));
+
+/** One line on the bar; the skipped people and why wait in their own sheet. */
+function resultOf(shown: Shown | null) {
+  if (shown === null) return NO_RESULT;
+  const skipped = skippedLines(shown.answer, shown.names);
+  return { head: resultHead(shown.answer), skipped, open: openWord(skipped) };
 }
 
 /** Each action on the picked contacts; the answer says which were done and which were skipped. */
@@ -32,6 +49,7 @@ export function useBulkBar(p: BulkBarProps) {
   const access = useContactsAccess();
   const [open, setOpen] = useState<BulkKind | null>(null);
   const [result, setResult] = useState<Shown | null>(null);
+  const [skippedOpen, setSkippedOpen] = useState(false);
   const writes = useBulkWrites((answer) => {
     setResult({ answer, names: namesOf(p.selected) });
     setOpen(null);
@@ -56,7 +74,10 @@ export function useBulkBar(p: BulkBarProps) {
     notes: open === null ? [] : BULK_NOTES[open],
     choices: useBulkChoices({ access, open, selected: p.selected }),
     busy: all.some((w) => w.isPending),
-    lines: result === null ? [] : resultLines(result.answer, result.names),
+    result: resultOf(result),
+    skippedOpen,
+    openSkipped: () => setSkippedOpen(true),
+    closeSkipped: () => setSkippedOpen(false),
     error: lastWriteError(all),
     show: (kind: BulkKind) => {
       setResult(null);

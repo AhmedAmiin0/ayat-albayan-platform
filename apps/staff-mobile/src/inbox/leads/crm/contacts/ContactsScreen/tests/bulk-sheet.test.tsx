@@ -72,6 +72,9 @@ test('with inbox.claim alone: only «إليّ»; a colleague’s contact is name
     ),
   );
   const owned = `أبو ريان: ${t.crm.contacts.common.skip.owned}`;
+  await fireEvent.press(
+    await screen.findByRole('button', { name: B.skippedOpen.replace('{n}', '1') }),
+  );
   expect(await screen.findByText(owned)).toBeTruthy();
 });
 

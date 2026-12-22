@@ -11675,6 +11675,8 @@
           "apply": "Apply",
           "mergeNote": "Pick the contact that stays. The other's channels, tags, fields and links move to it; no official record changes.",
           "skippedRow": "{name}: {reason}",
+          "skippedOpen": "Show skipped ({n})",
+          "skippedTitle": "Skipped and why",
           "pickedCount": {
             "one": "1 contact selected",
             "two": "2 contacts selected",

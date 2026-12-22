@@ -1,9 +1,11 @@
+import type { CrmBulkResult } from '@ab/shared';
 import { t } from '@ab/mobile-kit';
 import {
   maskedPhone,
   nameOf,
   reachText,
-  resultLines,
+  resultHead,
+  skippedLines,
   stageWord,
   filterStageWord,
 } from '@/inbox/leads/crm/contacts/contact-words';
@@ -40,24 +42,23 @@ test('stages read as the lead or student status words', () => {
   expect(stageWord('student:active')).toBe(t.enums.studentStatus.active);
 });
 
-test('a bulk answer: done and skipped, then each skipped person with the reason', () => {
+test('a bulk answer: done and skipped counted, then each skipped person with the reason', () => {
   const names = new Map([[B, 'أبو ريان']]);
-  const lines = resultLines(
-    {
-      done: [A],
-      skipped: [
-        { id: B, reason: 'no_chat' },
-        { id: A, reason: 'owned' },
-      ],
-    },
-    names,
-  );
-  expect(lines[0]).toBe(
+  const result: CrmBulkResult = {
+    done: [A],
+    skipped: [
+      { id: B, reason: 'no_chat' },
+      { id: A, reason: 'owned' },
+    ],
+  };
+  expect(resultHead(result)).toBe(
     t.crm.contacts.phone.bulk.result.replace('{done}', '1').replace('{skipped}', '2'),
   );
-  expect(lines[1]).toBe(`أبو ريان: ${t.crm.contacts.phone.skip.no_chat}`);
-  expect(lines[2]).toBe(`${C.noName}: ${C.skip.owned}`);
-  expect(resultLines({ done: [A], skipped: [] }, names)).toHaveLength(1);
+  expect(skippedLines(result, names)).toEqual([
+    `أبو ريان: ${t.crm.contacts.phone.skip.no_chat}`,
+    `${C.noName}: ${C.skip.owned}`,
+  ]);
+  expect(skippedLines({ done: [A], skipped: [] }, names)).toEqual([]);
 });
 
 test('the stage filter names whose stage it is', () => {
