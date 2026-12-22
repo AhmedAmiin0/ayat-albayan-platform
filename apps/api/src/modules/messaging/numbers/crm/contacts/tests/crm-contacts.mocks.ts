@@ -43,10 +43,10 @@ const contactRepos = () => ({
     },
   ),
   parts: mockRepo<CrmContactPartsRepo>(
-    ['phones', 'handles', 'tagIds', 'values', 'chats', 'notes'],
+    ['phones', 'handles', 'tagIds', 'values', 'chats', 'notes', 'ownedByOthers'],
     {
       ...{ phones: answer(new Map()), handles: none, tagIds: none },
-      ...{ values: none, chats: none, notes: none },
+      ...{ values: none, chats: none, notes: none, ownedByOthers: answer(new Set()) },
     },
   ),
   writes: mockRepo<CrmContactWritesRepo>(

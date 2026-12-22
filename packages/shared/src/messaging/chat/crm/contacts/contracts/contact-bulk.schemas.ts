@@ -9,6 +9,7 @@ export const CRM_SKIP_REASONS = [
   'not_found',
   'no_chat',
   'already',
+  'owned',
   'two_guardians',
   'two_teachers',
   'same',
@@ -28,8 +29,8 @@ export const crmBulkTagSchema = z.object({ ids, tag_id: id() });
 export type CrmBulkTag = z.infer<typeof crmBulkTagSchema>;
 
 /**
- * POST /crm/contacts/bulk/assign: another person needs inbox.assign; yourself needs inbox.claim
- * and takes only the chats nobody holds. null hands them back (inbox.assign).
+ * POST /crm/contacts/bulk/assign: another person needs inbox.assign; yourself without it needs
+ * inbox.claim and skips a contact a colleague owns (owned). null hands them back (inbox.assign).
  */
 export const crmBulkAssignSchema = z.object({ ids, profile_id: id().nullable() });
 export type CrmBulkAssign = z.infer<typeof crmBulkAssignSchema>;
