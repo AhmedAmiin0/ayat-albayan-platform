@@ -10,6 +10,7 @@ import {
   pageUnit,
 } from './band.schemas';
 import { bookPageSchema, bookVersionSchema } from './books.schemas';
+import { verseHalf, verseNumber, wordIndex } from './word.schemas';
 
 /** One lesson's book marks in one save. */
 export const PAGE_MARKS_MAX = 500;
@@ -19,20 +20,31 @@ export const PAGE_MARK_NOTE_MAX = 200;
 export const pageMarkKind = z.enum([...markKind.options, 'highlight']);
 export type PageMarkKind = z.infer<typeof pageMarkKind>;
 
-const placed = {
+const onBook = {
   id: z.uuid(),
   book_id: z.uuid(),
   book_version: bookVersionSchema,
   page: bookPageSchema,
-  x: pageUnit,
-  y: pageUnit,
 };
+const placed = { ...onBook, x: pageUnit, y: pageUnit };
+const note = z.string().trim().min(1).max(PAGE_MARK_NOTE_MAX).optional();
 
 /** `id` is the room's mark id, so a repeated batch saves it once; x, y a ring's centre. */
 const ringInput = z.strictObject({
   ...placed,
   kind: markKind,
-  note: z.string().trim().min(1).max(PAGE_MARK_NOTE_MAX).optional(),
+  note,
+});
+
+/** A word of a typed book, optionally one of its letters (docs/74 Phase 2): no x or y. */
+const wordInput = z.strictObject({
+  ...onBook,
+  kind: markKind,
+  note,
+  verse: verseNumber,
+  half: verseHalf,
+  word: wordIndex,
+  letter: wordIndex.optional(),
 });
 
 /** x, y a band's top-left corner. */
@@ -46,7 +58,8 @@ const bandInput = z
   })
   .refine(fitsPage, BAND_OFF_PAGE);
 
-export const pageMarkInputSchema = z.discriminatedUnion('kind', [ringInput, bandInput]);
+/** Each shape is strict, so a mark is a ring, a band or a word, never two at once. */
+export const pageMarkInputSchema = z.union([ringInput, bandInput, wordInput]);
 export type PageMarkInput = z.infer<typeof pageMarkInputSchema>;
 
 /** POST /lessons/:id/page-marks: the lesson teacher only; one idempotency key saves once. */
@@ -71,6 +84,12 @@ export const lessonPageMarkSchema = z.strictObject({
   page: bookPageSchema,
   kind: pageMarkKind,
   note: z.string().nullable(),
+  // A typed book's word mark (docs/74 Phase 2): the word and letter read from the mark's own
+  // version, so a later proofreading fix never moves an old mark. Absent on a PDF book's marks.
+  verse: verseNumber.optional(),
+  half: verseHalf.optional(),
+  word_text: z.string().optional(),
+  letter_text: z.string().nullable().optional(),
 });
 export type LessonPageMark = z.infer<typeof lessonPageMarkSchema>;
 

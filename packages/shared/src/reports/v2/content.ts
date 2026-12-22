@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { GRADES } from '@ab/catalog';
 import { isAyah, JUZ_COUNT, SURAH_COUNT } from '../quran/quran';
-import { REPORT_PAGE_LINES_MAX, reportPageLine } from './page-lines.schemas';
+import { REPORT_PAGE_LINES_MAX, reportPageLine, reportVerseMark } from './page-lines.schemas';
 import { REPORT_MARKS_MAX, reportWordMark } from './word-marks.schemas';
 
 // The v2 lesson report's structured content (docs/design/report-form): stored
@@ -122,6 +122,8 @@ export const reportContentSchema = z.object({
   wordMarks: z.array(reportWordMark).max(REPORT_MARKS_MAX).optional(),
   /** The lesson book pages' marks the teacher kept (docs/74), one line per book page. */
   pageLines: z.array(reportPageLine).max(REPORT_PAGE_LINES_MAX).optional(),
+  /** Typed book words the teacher kept (docs/74 Phase 2); older apps ignore this key. */
+  verseMarks: z.array(reportVerseMark).max(REPORT_PAGE_LINES_MAX).optional(),
 });
 
 export type ReportSegment = z.output<typeof segmentSchema>;
