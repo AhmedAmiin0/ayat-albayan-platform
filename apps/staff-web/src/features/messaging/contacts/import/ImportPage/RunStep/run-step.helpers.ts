@@ -24,3 +24,7 @@ export const runLine = (imp: CrmImport): string => LINES[imp.status](imp);
 
 /** A failed import continues with the rows still pending (review 2.12). */
 export const resumable = (imp: CrmImport): boolean => imp.status === 'failed';
+
+/** The report names what the rule the import ran with did to the people already there. */
+export const reportExisting = (imp: CrmImport): string | undefined =>
+  imp.rule === null ? undefined : S.existingDone[imp.rule];

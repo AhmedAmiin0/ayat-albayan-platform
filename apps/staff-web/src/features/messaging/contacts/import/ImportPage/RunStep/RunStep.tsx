@@ -3,7 +3,7 @@ import { Link } from '@tanstack/react-router';
 import { ImportCounts } from '@/features/messaging/contacts/import/ImportPage/ImportCounts';
 import { InvalidDownload } from '@/features/messaging/contacts/import/ImportPage/InvalidDownload';
 import type { RunStepProps } from './RunStep.types';
-import { resumable, runLine } from './run-step.helpers';
+import { reportExisting, resumable, runLine } from './run-step.helpers';
 
 /** Progress is the import read, refreshed by contact.import_finished (events, not polling). */
 export function RunStep({ imp, onResume, busy, error }: RunStepProps) {
@@ -17,7 +17,13 @@ export function RunStep({ imp, onResume, busy, error }: RunStepProps) {
           {line}
         </p>
       )}
-      {imp.totals && <ImportCounts title={t.crm.contacts.web.import.report} summary={imp.totals} />}
+      {imp.totals && (
+        <ImportCounts
+          title={t.crm.contacts.web.import.report}
+          summary={imp.totals}
+          existingLabel={reportExisting(imp)}
+        />
+      )}
       {imp.totals && <InvalidDownload importId={imp.id} count={imp.totals.invalid} />}
       {error && <FormAlert>{error}</FormAlert>}
       <div className="flex flex-wrap gap-2">

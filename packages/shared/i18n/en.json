@@ -12165,6 +12165,11 @@
             "replace": "Already exist: replaced",
             "skip": "Already exist: skipped"
           },
+          "existingDone": {
+            "fill": "Already existed: missing data completed",
+            "replace": "Already existed: values replaced",
+            "skip": "Already existed: skipped"
+          },
           "finished": "Import finished",
           "failed": "The import could not finish",
           "report": "Report",

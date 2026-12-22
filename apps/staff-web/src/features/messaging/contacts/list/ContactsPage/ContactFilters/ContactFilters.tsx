@@ -26,7 +26,7 @@ export function ContactFilters(props: ContactFiltersProps) {
           aria-label={menu.label}
           value={menu.value}
           onChange={(e) => v.pick(menu.key, e.target.value)}
-          className="w-auto"
+          className="w-auto max-w-full"
         >
           <option value="">{v.allLabel(menu)}</option>
           {menu.options.map((o) => (

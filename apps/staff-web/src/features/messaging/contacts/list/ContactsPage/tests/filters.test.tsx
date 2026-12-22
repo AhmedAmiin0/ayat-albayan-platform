@@ -58,6 +58,16 @@ describe('the filter menus', () => {
     expect(screen.getByRole<HTMLSelectElement>('combobox', { name: F.tag }).value).toBe(old.id);
   });
 
+  it('every filter menu stays within its row, however long a tag name', async () => {
+    const name = 'وسم طويل جدا '.repeat(5).slice(0, 60);
+    answerList(mockApi, { rows: [aRow(1)], tags: [aTag(1, { name })] });
+    renderContacts(<ContactsHost base="admin" />);
+    await within(await menu(F.tag)).findByRole('option', { name });
+    for (const label of [F.tag, F.channel, F.stage, F.owner]) {
+      expect((await menu(label)).className).toContain('max-w-full');
+    }
+  });
+
   it('a yes/no field filter chip reads نعم or لا', async () => {
     const yesNo = aField(1, { kind: 'boolean', name: 'مهتم' });
     answerList(mockApi, { rows: [aRow(1)], fields: [yesNo] });

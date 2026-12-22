@@ -1,4 +1,4 @@
-import { crmFieldsQuery, crmImportQuery, crmTagsQuery } from '@ab/client-core';
+import { crmContactGone, crmFieldsQuery, crmImportQuery, crmTagsQuery } from '@ab/client-core';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { usePermissions } from '@ab/web-kit';
@@ -34,6 +34,9 @@ export function useImportPage({ importId, onImportId }: ImportPageProps) {
   return {
     shown,
     step,
+    open,
+    read,
+    gone: crmContactGone(read.error),
     at: IMPORT_STEPS.indexOf(step),
     mapping: shownAt(imp, step, 'map'),
     reviewing: shownAt(imp, step, 'review'),
@@ -44,8 +47,6 @@ export function useImportPage({ importId, onImportId }: ImportPageProps) {
     me,
     choices: c.choices,
     change: c.set,
-    toUpload: () => onImportId(undefined),
-    toMap: () => go('map'),
     ...actions,
   };
 }

@@ -13,7 +13,7 @@ export function ReviewStep(props: ReviewStepProps) {
         <ImportCounts
           title={t.crm.contacts.web.import.summary}
           summary={v.summary}
-          rule={props.choices.rule}
+          existingLabel={v.existingLabel}
         />
       )}
       <p className="text-sm text-ink-2">{t.crm.contacts.web.import.explain}</p>

@@ -18,7 +18,12 @@ export function MapLine({ row, targets }: MapLineProps) {
         {row.sample}
       </td>
       <td className={TD}>
-        <Select aria-label={row.label} value={row.value} onChange={(e) => row.pick(e.target.value)}>
+        <Select
+          aria-label={row.label}
+          value={row.value}
+          onChange={(e) => row.pick(e.target.value)}
+          className="max-w-full"
+        >
           {targets.map((o) => (
             <option key={o.value} value={o.value}>
               {o.label}

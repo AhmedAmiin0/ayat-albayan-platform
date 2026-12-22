@@ -3,6 +3,7 @@ import type { Page } from '@playwright/test';
 import { expect, test } from '../../support/core/fixtures';
 import { setSetting } from '../../support/core/messages';
 import { gotoLoaded } from '../../support/core/page-loaded';
+import { withSql } from '../../support/core/schedule';
 import { seedResponsiveScene } from '../../support/platform/responsive-scene';
 import type { ResponsiveScene } from '../../support/platform/responsive-scene.types';
 import { probeScroll } from '../../support/platform/scroll-probe';
@@ -122,6 +123,25 @@ for (const { lang, role, path } of CASES) {
     for (const size of SIZES) {
       await page.setViewportSize(size);
       await expectOneScroller(page, `${path} ${lang} @${size.width}x${size.height}`, path);
+    }
+  });
+}
+
+/** A tag at the 60-character name limit: its pill and the selects naming it stay in the row. */
+const LONG_TAG = 'وسم طويل جدا '.repeat(5).slice(0, 60);
+const seedLongTag = () =>
+  withSql((sql) => sql`insert into public.tags (name) values (${LONG_TAG}) on conflict do nothing`);
+
+for (const path of ['/admin/contacts', '/admin/contacts/tags']) {
+  test(`admin ${path} keeps a 60-character tag in one scroll area`, async ({ asRole }) => {
+    test.setTimeout(60_000);
+    await setSetting('crm_contacts_enabled', true);
+    await seedLongTag();
+    const page = await asRole('admin');
+    await gotoLoaded(page, path);
+    for (const size of SIZES) {
+      await page.setViewportSize(size);
+      await expectOneScroller(page, `${path} long tag @${size.width}x${size.height}`, path);
     }
   });
 }

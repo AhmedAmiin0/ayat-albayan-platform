@@ -50,10 +50,20 @@ describe('the run, from the import id in the route', () => {
     expect(screen.queryByRole('button', { name: S.resume })).toBeNull();
   });
 
+  it.each(['fill', 'replace', 'skip'] as const)(
+    'the report names what the «%s» rule did to the people already there',
+    async (rule) => {
+      at({ status: 'finished', totals: TOTALS, rule });
+      const report = await screen.findByRole('region', { name: S.report });
+      expect(count(report, S.existingDone[rule])).toBe('2');
+    },
+  );
+
   it('a failed import offers «أكمل الاستيراد», which runs it again', async () => {
     at({ status: 'failed', totals: TOTALS });
     mockApi.answer('POST', `${ONE}/run`, { ...IMP, status: 'running' });
     expect((await screen.findByRole('alert')).textContent).toContain(S.failed);
+    mockApi.answer('GET', ONE, { ...IMP, status: 'running', totals: TOTALS });
     fireEvent.click(await screen.findByRole('button', { name: S.resume }));
     await waitFor(() => expect(mockApi.writes().map((w) => w.path)).toContain(`${ONE}/run`));
     expect(await screen.findByText(new RegExp(S.running))).toBeTruthy();

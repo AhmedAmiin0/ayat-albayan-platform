@@ -6,7 +6,13 @@ export function KindSelect({ value, onChange, disabled, kinds }: KindSelectProps
   return (
     <Field label={t.crm.contacts.web.fields.kind}>
       {(p) => (
-        <Select {...p} value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)}>
+        <Select
+          {...p}
+          value={value}
+          disabled={disabled}
+          onChange={(e) => onChange(e.target.value)}
+          className="max-w-full"
+        >
           {kinds.map((k) => (
             <option key={k.value} value={k.value}>
               {k.label}
