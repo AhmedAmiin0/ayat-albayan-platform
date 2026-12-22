@@ -32,6 +32,7 @@
       "distribution": "internal",
       "autoIncrement": true,
       "android": {
+        "image": "latest",
         "buildType": "apk"
       },
       "environment": "preview",
