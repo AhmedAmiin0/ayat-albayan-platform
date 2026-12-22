@@ -144,7 +144,7 @@ jobs:
         run: bash tools/scripts/android-device/first-screen.sh
       - name: Playwright version
         id: pw
-        run: echo "version=$(pnpm --filter e2e exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+        run: echo "version=$(pnpm --filter e2e exec playwright --version | grep -m1 '^Version' | awk '{print $2}')" >> "$GITHUB_OUTPUT"
       - name: Cache the Playwright browser
         id: pw-cache
         uses: actions/cache@v4
