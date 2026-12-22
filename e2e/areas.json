@@ -628,6 +628,7 @@
     "messaging/crm-contacts-import-own.sql.spec.ts",
     "messaging/crm-contacts-import-rules.sql.spec.ts",
     "messaging/crm-contacts-import.sql.spec.ts",
+    "messaging/crm-contacts-lock-markers.sql.spec.ts",
     "messaging/crm-contacts-lock-order.sql.spec.ts",
     "messaging/crm-contacts-merge-next.sql.spec.ts",
     "messaging/crm-contacts-merge.sql.spec.ts",

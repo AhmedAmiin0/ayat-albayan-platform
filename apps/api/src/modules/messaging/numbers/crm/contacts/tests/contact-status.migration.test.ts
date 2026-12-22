@@ -39,10 +39,18 @@ describe('migration 20261229000140: a chat nobody closed opens on its first mess
     expect(lock).toBeGreaterThan(body.indexOf('if new.conversation_id is null then return null;'));
     expect(lock).toBeLessThan(body.indexOf('update public.conversations c'));
     expect(body).toContain(
-      "if new.direction = 'inbound' or new.created_by is not null or exists ( select 1 from " +
+      "if ((new.direction = 'inbound' or new.created_by is not null) and not " +
+        'public.message_is_reaction(new.interactive_payload)) or exists ( select 1 from ' +
         'public.conversations c where c.id = new.conversation_id and ' +
         "c.status = 'closed' and c.closed_at is null ) then perform pg_advisory_xact_lock",
     );
+  });
+
+  it("takes no phone lock for a family's edit, delete or reaction on a chat that had messages", () => {
+    const body = functionBody(status.flat, 'crm_inbox_status_follow');
+    const guard = body.slice(0, body.indexOf('perform pg_advisory_xact_lock'));
+    expect(guard).toContain('and not public.message_is_reaction(new.interactive_payload))');
+    expect(status.raw).toMatch(/automated or hidden too, on a chat that\n-- never had a message/);
   });
 
   it('no longer looks for an earlier message', () => {

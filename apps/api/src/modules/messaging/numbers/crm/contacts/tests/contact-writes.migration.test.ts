@@ -29,11 +29,12 @@ describe('migration 20261229000160: the writes', () => {
     expect(body).not.toContain('or c.assignee_id is null');
   });
 
-  it("a claim first locks the contacts' chats in id order, in a statement of its own", () => {
+  it("a claim first locks the contacts' chats in the summaries' phone order, no key update", () => {
     const body = functionBody(writes.flat, 'crm_contacts_assign');
     const lock =
       'if p_only_unassigned then perform 1 from public.conversations c ' +
-      "where c.contact_id = any (coalesce(p_contacts, '{}')) order by c.id for update; end if;";
+      "where c.contact_id = any (coalesce(p_contacts, '{}')) " +
+      'order by hashtext(c.external_id), c.external_id for no key update; end if;';
     expect(body).toContain(lock);
     expect(body.indexOf(lock)).toBeLessThan(body.indexOf('update public.conversations c'));
   });
