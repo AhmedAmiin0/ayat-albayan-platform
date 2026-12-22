@@ -1,4 +1,5 @@
 import { seedUser } from '../core/db';
+import { USERS } from '../core/users';
 import { freshDigits, seedLead, setSetting } from '../core/messages';
 import { withSql } from '../core/schedule';
 import { seedPortalFamily } from '../people/family-portal';
@@ -40,6 +41,17 @@ export async function seedStaffScene(): Promise<{ open: SeededChat; closed: Seed
   const open = await seedChat('محادثة مفتوحة', 0.2);
   const closed = await seedChat('محادثة منتهية', 30);
   return { open, closed };
+}
+
+/** An internal meeting the teacher created, open now (its room is the staff app's). */
+export async function seedMeeting(): Promise<string> {
+  return withSql(async (sql) => {
+    const [m] = await sql<{ id: string }[]>`insert into public.meetings (title, created_by)
+      select 'اجتماع المعلمين', u.id from auth.users u where u.email = ${USERS.teacher.email}
+      returning id`;
+    if (!m) throw new Error('meeting not written');
+    return m.id;
+  });
 }
 
 /** The child's first password, as the family app's «forgot» path sets it (code to the guardian). */

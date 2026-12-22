@@ -33,3 +33,6 @@ export interface CaptureResult {
   lit: LitShare;
   windows: WindowFlag[];
 }
+
+/** One step of a phone run: a Maestro flow with its values, or an adb action in between. */
+export type Step = readonly [string, Record<string, string>] | (() => void);
