@@ -4,7 +4,6 @@ export {
   contactLine,
   contactName,
   handleText,
-  maskPhone,
   STAGE_OPTIONS,
   stageLabel,
   toneStyle,

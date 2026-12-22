@@ -11,11 +11,12 @@ import { statusOf, targetOptions } from './map-step.helpers';
 const S = t.crm.contacts.web.import;
 
 /** One row per column of the file: its sample, the target picked and what will happen to it. */
-export function useMapStep({ imp, fields, choices, onChange }: MapStepProps) {
+export function useMapStep({ imp, fields, choices, onChange, error }: MapStepProps) {
   const setTarget = (i: number, value: string) =>
     onChange({ mapping: choices.mapping.map((m, at) => (at === i ? targetOf(value) : m)) });
   return {
     headingId: useId(),
+    failed: error !== null,
     intro: S.mapIntro.replace('{file}', imp.file_name),
     targets: targetOptions(fields),
     rows: imp.columns.map((column, i) => {

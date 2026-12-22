@@ -29,7 +29,7 @@ export function ContactTags(props: ContactTagsProps) {
           value={v.name}
           onChange={v.setName}
           onAdd={v.addNew}
-          addLabel={t.crm.contacts.web.contact.newTag}
+          addLabel={t.crm.contacts.web.contact.createTag}
           disabled={!v.canAddNew}
         />
       )}

@@ -11729,7 +11729,12 @@
           "name": "Tag name",
           "color": "Colour",
           "create": "Create tag",
-          "count": "{n} contacts",
+          "count": {
+            "one": "1 contact",
+            "two": "2 contacts",
+            "few": "{n} contacts",
+            "other": "{n} contacts"
+          },
           "archived": "Archived",
           "restore": "Restore",
           "archive": "Archive",
@@ -11873,6 +11878,7 @@
           "selectRow": "Select {name}",
           "noNumber": "No number yet",
           "showing": "Showing {from}–{to} of {total}",
+          "showingSome": "Showing {from}–{to}",
           "pager": "Contact pages",
           "empty": "No contacts in this view."
         },
@@ -11918,6 +11924,7 @@
           "removeTag": "Remove the tag {name}",
           "newTag": "New tag",
           "newTagName": "New tag name",
+          "createTag": "Create and add",
           "fields": "Custom fields",
           "noFields": "No custom fields.",
           "fieldsLabel": "{name} value",
@@ -11959,7 +11966,12 @@
           "add": "New tag",
           "name": "Tag name",
           "color": "Colour",
-          "contacts": "{n} contacts",
+          "contacts": {
+            "one": "1 contact",
+            "two": "2 contacts",
+            "few": "{n} contacts",
+            "other": "{n} contacts"
+          },
           "empty": "No tags yet.",
           "nameTaken": "A tag with this name exists",
           "archiveHint": "Archiving hides the tag; it stays on its contacts.",

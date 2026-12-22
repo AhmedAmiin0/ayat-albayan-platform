@@ -25,11 +25,24 @@ export const togglePicked = (picked: readonly CrmContactRow[], row: CrmContactRo
 export const allPicked = (picked: readonly CrmContactRow[], rows: readonly CrmContactRow[]) =>
   rows.length > 0 && rows.every((r) => picked.some((p) => p.id === r.id));
 
-/** The board's 'showing 1–25 of N'; `page` counts the pages walked past. */
-export function showingText(ask: { page: number; shown: number; total: number }): string {
-  const from = ask.shown === 0 ? 0 : ask.page * CRM_CONTACTS_PAGE_SIZE + 1;
+const NARROWING = ['q', 'tag', 'channel', 'stage', 'owner', 'field', 'value'] as const;
+
+const isNarrowed = (filters: CrmContactFilters): boolean =>
+  NARROWING.some((key) => (filters[key] ?? '') !== '');
+
+/** The counts are per view only, so a search or a filter has no known total. */
+export const viewTotal = (
+  filters: CrmContactFilters,
+  counts: CrmContactCounts | undefined,
+): number | null => (counts === undefined || isNarrowed(filters) ? null : counts[filters.view]);
+
+/** The board's 'showing 1–25 of N'; `page` counts the pages walked past; none when empty. */
+export function showingText(ask: { page: number; shown: number; total: number | null }): string {
+  if (ask.shown === 0) return '';
+  const from = ask.page * CRM_CONTACTS_PAGE_SIZE + 1;
   const to = ask.page * CRM_CONTACTS_PAGE_SIZE + ask.shown;
-  return W.web.list.showing
+  const words = ask.total === null ? W.web.list.showingSome : W.web.list.showing;
+  return words
     .replace('{from}', String(from))
     .replace('{to}', String(to))
     .replace('{total}', String(ask.total));
@@ -90,7 +103,7 @@ export function tableView(src: TableSource) {
     showing: showingText({
       page: src.cursors.length,
       shown: items.length,
-      total: src.counts?.[src.filters.view] ?? 0,
+      total: viewTotal(src.filters, src.counts),
     }),
     hasPrev: src.cursors.length > 0,
     hasNext: next !== null,

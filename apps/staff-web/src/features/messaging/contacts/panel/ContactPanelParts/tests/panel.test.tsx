@@ -82,4 +82,18 @@ describe('the inbox panel’s tags and fields', () => {
     expect(screen.getByLabelText(C.fieldsLabel.replace('{name}', aField(1).name))).toBeTruthy();
     expect(screen.queryByPlaceholderText(C.newTag)).toBeNull();
   });
+
+  it('with tags.manage: a typed tag is made and put on by its own clear button', async () => {
+    answer();
+    mockApi.answer('POST', '/crm/tags', aTag(3));
+    renderContacts(<ContactPanelParts phone={PHONE} />, {
+      keys: ['contacts.read', 'contacts.edit', 'tags.manage'],
+    });
+    fireEvent.change(await screen.findByRole('textbox', { name: C.newTagName }), {
+      target: { value: 'مهتم' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: C.createTag }));
+    await waitFor(() => expect(crmCalls(mockApi)).toContainEqual('POST /crm/tags'));
+    expect(screen.queryByRole('button', { name: C.newTag })).toBeNull();
+  });
 });
