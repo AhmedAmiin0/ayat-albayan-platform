@@ -5,6 +5,10 @@ import { canDo, type Me } from '@ab/web-kit';
 export const ADMIN_PAGES: readonly (readonly [prefix: string, permission: Permission])[] = [
   ['/admin/leads', 'leads.read'],
   ['/admin/inbox', 'inbox.read'],
+  ['/admin/contacts', 'contacts.read'],
+  ['/admin/contacts/tags', 'tags.manage'],
+  ['/admin/contacts/fields', 'fields.manage'],
+  ['/admin/contacts/import', 'contacts.import'],
   ['/admin/short-links', 'short_links.manage'],
   ['/admin/job-applicants', 'applicants.read'],
   ['/admin/students', 'students.read'],

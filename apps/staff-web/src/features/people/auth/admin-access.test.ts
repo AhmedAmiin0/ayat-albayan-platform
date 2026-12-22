@@ -35,6 +35,15 @@ describe('pagePermission', () => {
     expect(adminRedirect(me('books.manage'), '/admin/lesson-books')).toBeNull();
   });
 
+  it('the contacts pages: the list and a contact need contacts.read, each catalogue its key', () => {
+    expect(pagePermission('/admin/contacts')).toBe('contacts.read');
+    expect(pagePermission('/admin/contacts/c1')).toBe('contacts.read');
+    expect(pagePermission('/admin/contacts/tags')).toBe('tags.manage');
+    expect(pagePermission('/admin/contacts/fields')).toBe('fields.manage');
+    expect(pagePermission('/admin/contacts/import')).toBe('contacts.import');
+    expect(adminRedirect(me('contacts.read'), '/admin/contacts/import')).toBe('/admin/contacts');
+  });
+
   it('does not confuse prefixes and leaves unknown paths open', () => {
     expect(pagePermission('/admin/paymentsx')).toBeNull();
     expect(pagePermission('/teacher')).toBeNull();

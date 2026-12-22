@@ -16,14 +16,19 @@ export function filenameFrom(disposition: string | null, kind: ExportKind): stri
   return /filename="([^"]+)"/.exec(disposition ?? '')?.[1] ?? `${kind}.csv`;
 }
 
-export async function downloadCsv(req: ExportRequest): Promise<void> {
-  const { blob, headers } = await apiBlob(exportPath(req));
+/** Hands a downloaded file to the browser under `name`. */
+export function saveBlob(blob: Blob, name: string): void {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = filenameFrom(headers.get('Content-Disposition'), req.kind);
+  a.download = name;
   document.body.append(a);
   a.click();
   a.remove();
   URL.revokeObjectURL(url);
+}
+
+export async function downloadCsv(req: ExportRequest): Promise<void> {
+  const { blob, headers } = await apiBlob(exportPath(req));
+  saveBlob(blob, filenameFrom(headers.get('Content-Disposition'), req.kind));
 }

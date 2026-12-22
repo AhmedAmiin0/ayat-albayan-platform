@@ -38,4 +38,12 @@ describe('Checkbox', () => {
     const box = screen.getByRole('checkbox', { description: 'يحسب في الأجر' });
     expect(box).toBeTruthy();
   });
+
+  it('a hidden label still names the box for assistive tech (a table row)', () => {
+    render(
+      <Checkbox label="تحديد أم يوسف" labelHidden checked={false} onCheckedChange={vi.fn()} />,
+    );
+    expect(screen.getByRole('checkbox', { name: 'تحديد أم يوسف' })).toBeTruthy();
+    expect(screen.getByText('تحديد أم يوسف').className).toMatch(/sr-only/);
+  });
 });
