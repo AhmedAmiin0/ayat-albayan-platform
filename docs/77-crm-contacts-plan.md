@@ -102,10 +102,11 @@ the person who saved it and nobody else reads it.
   no assignee unless one was chosen, so `crm_inbox_team` and `crm_inbox_queue` count no more than
   before. It never shows in the inbox (the page reads `thread_summaries`), and the first inbound
   message reopens it through the existing trigger.
-- The first staff message (`created_by` set) on a chat with no earlier message leaves it `open`,
-  as a brand-new chat is today. A chat a person closed on purpose stays closed on a staff reply,
-  as now. The trigger keeps its other rules and its exception handler, and the pure state machine
-  in `@ab/shared` gains the same `first_reply` row.
+- A chat that is `closed` with `closed_at` null (nobody closed it) opens on its first message,
+  whoever sends it and however old, as a brand-new chat does on develop; a fresh inbound message
+  still ends `pending`, in one update. A chat a person closed has `closed_at` and stays closed on a
+  staff reply. The trigger keeps its other rules word for word and its exception handler, and the
+  pure state machine in `@ab/shared` has the same `first_message` row.
 
 ### Orphans
 
@@ -163,7 +164,55 @@ the person who saved it and nobody else reads it.
 - Notes from the file become `conversation_notes` by the importer, with no mention and no bell.
 - Every CSV download escapes cells starting with = + - @ (`safeText`); a phone's leading + still
   reads as a phone.
-- Uploaded personal data is readable only with `contacts.import` and is never logged.
+- Uploaded personal data is read through the API only (service role, `contacts.import`) and is
+  never logged; a direct read of the import tables is the admin's alone, narrower than the key.
+
+## Decisions from the review
+
+Fixed by the review of the first build; they hold for any later change.
+
+- **Families stay apart.** `crm_contact_ensure` never takes a contact found through the lead or
+  the identity when it holds another guardian (or, with no guardian, another teacher): the new
+  guardian or teacher gets a contact of its own. When a merged person's number joins a family,
+  the old contact (kept side of a recorded merge, no guardian, no teacher) is merged into the
+  family's by nobody (`contact.merged` takes `by_id` null); a failure only warns.
+- **Live tables are never held.** The backfill runs in its own migration (`…135`), at most 2,000
+  numbers a run, and warns how many lead and family numbers still have no identity; the record
+  triggers live in `…130`, `guardian_phones` first. A chat row is never locked when nothing
+  changes. A merge takes the per-phone advisory lock of every WhatsApp number of both contacts,
+  in order, before the row locks.
+- **The record leads.** A family number that changes guardian or student moves with it. A renamed
+  lead, guardian or teacher renames its contacts at once (`…162`). Parity counts every lead or
+  family number with no WhatsApp identity as an identity gap.
+- **Landing.** The contacts pages come last in both landing orders (they answer «not found» while
+  off); the menu order is as designed.
+- **The outbox.** One tick repeats its batch while each comes back full, up to 40 batches, and
+  stops with the transport. The import tells no per-row `contact.updated`
+  (`crm_contacts.quiet_updates`); `contact.tag_added` and `contact.import_finished` stay.
+- **Access.** Notes need `inbox.notes`. Taking a contact skips it when any of its chats has another
+  owner (reason `owned`); the claim rule applies only when the target is me and I lack
+  `inbox.assign`, and «إليّ» shows with `inbox.claim` or `inbox.assign`. Create refuses a
+  teacher's phone (409 `phone_taken`) and checks `contacts.read` and `inbox.read` before it
+  writes; handles are written in the same transaction. The academy's own numbers are no contacts.
+  Stage ranks all eight student statuses: active, pending_renewal, trial, pending_subscription,
+  new, paused, expired, churned.
+- **People.** `GET /crm/contacts/people` (contacts switch, `contacts.read`) is the one source of
+  staff for the owner filter, assigning and the import's owner on both apps, «أنا» first.
+- **Import.** One handle parser (links to bare handles, reserved paths refused, `a-z 0-9 . _ -`),
+  placeholders dropped. Two different phones are two people; a known number decides, a handle
+  matches only a row with no number or a holder with no WhatsApp number, in the preview, the fold
+  and the SQL alike. A new phone on a handle-only contact gives it the number and a chat. Rows
+  with no number keep no note or owner and are counted. Too-long cells are held back with their
+  reason; a failed import continues («أكمل الاستيراد»), its finish stores totals and tells the
+  event per attempt. The invalid-rows file exists after the preview and after the run; one
+  leading apostrophe before `= + - @` is dropped on reading. The wizard's typed tag travels as
+  `tag_name` and the job finds, creates or brings back the tag. A non-admin's row that matches a
+  teacher-only person is skipped. Turns go only to rows that can take an owner.
+- **Screens.** One error map per app; every action shows its error (web in the kit alert, phone in
+  the open sheet). List state and the import id live in the web route search. Picks survive
+  search, filter and page, up to `CRM_BULK_MAX`. Contacts keys refresh at most once per
+  `LIVE_LIST_THROTTLE_MS` and at once when the live channel joins again; inbox keys stay
+  immediate; contact details share one root key. A network error is never «not found».
 
 ## Read path
 
@@ -197,8 +246,8 @@ the person who saved it and nobody else reads it.
    each is skipped with a reason, nothing changes.
 3. A merge survives the next inbound message; parity reads zero for it and still counts a real gap.
 4. A lead who becomes a family: tags, values and notes move, the emptied contact vanishes.
-5. Team and queue counts are the same before and after the backfill; the first staff message
-   opens a message-less chat; a closed chat stays closed.
+5. Team and queue counts are the same before and after the backfill; the first message
+   opens a chat nobody closed; a chat a person closed stays closed.
 6. Import: preview and run match; a re-run and a double click add nothing twice.
 
 ---
@@ -212,7 +261,7 @@ the person who saved it and nobody else reads it.
 **Files:** `packages/db/supabase/migrations/20261229000100_contact_tables.sql` (tables, handles,
 `emptied_at`, RLS, indexes), `…110_contact_imports.sql`, `…120_contact_ensure.sql` (orphans and
 merges in `crm_contact_ensure`), `…130_contact_backfill.sql` (batches, record triggers),
-`…140_contact_status_follow.sql` (first staff reply), `…150_contact_page.sql`
+`…140_contact_status_follow.sql` (first message), `…150_contact_page.sql`
 (`crm_inbox_scope`, `crm_contacts_page`, `crm_contacts_counts`, `crm_inbox_page` on the scope),
 `…160_contact_writes.sql` (tags, values, assign, create, edit, merge, events),
 `…170_contact_parity.sql`; `packages/db/src/types.ts`; text tests in
@@ -229,7 +278,7 @@ assignee)`, `crm_contacts_backfill(batch)`, `crm_inbox_scope`, `crm_contacts_see
   `crm_contact_ensure` keeps every line of its phase 1 body.
 - [ ] Failing SQL specs: orphan move; merge refusal (two guardians, two teachers); two leads merge
   and both lead rows stay; merge race; merge survives the next message; parity with a merge and a
-  real gap; team counts before and after the backfill; first staff reply opens, a closed chat stays
+  real gap; team counts before and after the backfill; the first message opens, a closed chat stays
   closed; tag_added once per real add; visibility per role × key.
 - [ ] Red; write; green; commit `feat(db): add contact tags, fields, views, merges and imports`.
 
@@ -238,7 +287,7 @@ assignee)`, `crm_contacts_backfill(batch)`, `crm_inbox_scope`, `crm_contacts_see
 **Files:** `packages/shared/src/messaging/chat/crm/contacts/*`: `contracts/` (schemas, routes),
 `csv/` (parser, decoder), `import-map/` (column mapping), `import-rows/` (phones, handles, the
 duplicate rule, rows repeated in a file), `merge-rule/`, `contact-type/`, `field-value/`; the
-`first_reply` row in `conversation-status.ts`; events in `packages/shared/src/schemas/events`;
+`first_message` row in `conversation-status.ts`; events in `packages/shared/src/schemas/events`;
 builders `aContact()`, `aTag()`, `aField()`, `anImportRow()` in `testing/`; i18n `crm.contacts.*`.
 
 - [ ] Failing tests: the parser (BOM, windows-1256, comma, semicolon, tab, quotes, line breaks,
