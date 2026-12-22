@@ -20,11 +20,13 @@ export type LessonReopenResult = z.infer<typeof lessonReopenResultSchema>;
 
 /**
  * The body of a 410 lesson_ended join. reopen_until: ends_at while the teacher may still reopen
- * the room, else null; absent from an older server.
+ * the room, else null; absent from an older server. may_reopen: a signed-in staff join's own
+ * right to reopen (the lesson's teacher or an admin); absent for the family and an older server.
  */
 export const roomEndedRefusalSchema = z.object({
   code: z.literal('lesson_ended'),
   reopen_until: instant.nullable().optional(),
   server_now: instant.optional(),
+  may_reopen: z.boolean().optional(),
 });
 export type RoomEndedRefusal = z.infer<typeof roomEndedRefusalSchema>;

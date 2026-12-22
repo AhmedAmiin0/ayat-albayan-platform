@@ -16,10 +16,11 @@ const whileRunning = (f: EndedFacts): EndedOffer => {
 /** After the lesson time the ended screen stays as it always was. */
 export const endedOffer = (f: EndedFacts): EndedOffer => (f.running ? whileRunning(f) : 'none');
 
-/** A 410 lesson_ended's reopen window; an older server or any other error gives none. */
+/** A 410 lesson_ended's reopen window and right; an older server or any other error gives none. */
 export function endedInfoOf(e: unknown): EndedInfo {
   const body = roomEndedRefusalSchema.safeParse(e instanceof ApiError ? e.body : undefined);
-  return { reopenUntil: body.success ? (body.data.reopen_until ?? null) : null };
+  const data = body.success ? body.data : {};
+  return { reopenUntil: data.reopen_until ?? null, mayReopen: data.may_reopen ?? false };
 }
 
 /** A reopened card of this lesson: the ended screen offers the way back in at once. */

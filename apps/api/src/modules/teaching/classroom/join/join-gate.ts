@@ -16,20 +16,21 @@ import type { KeepAt, RejoinAt, RoomLesson } from '@/modules/teaching/classroom/
 
 /** What the gates read of a lesson: its window, the room_ended_at stamp and (a lesson's) status. */
 type GateLesson = WindowLesson & { room_ended_at?: string | null; status?: string };
+type Reopener = { may_reopen?: boolean };
 
 const gone = (code: string, extra: object = {}): HttpException =>
   new HttpException({ code, message: code, ...extra }, HttpStatus.GONE);
 
 /**
  * 410 lesson_ended: the teacher or an admin ended it for everyone (lessons.room_ended_at). The body
- * says until when the teacher may reopen it, so the ended screen offers reopen or a retry.
+ * says until when it may reopen and, for a staff join, whether this joiner may reopen it.
  */
-export function assertNotEnded(lesson: GateLesson, now = new Date()): void {
+export function assertNotEnded(lesson: GateLesson, now = new Date(), who: Reopener = {}): void {
   if (!roomEnded(lesson)) return;
   // A meeting's times carry no status: it never reopens.
   const held = lesson.status !== undefined && !isClosedLesson(lesson.status);
   const reopen_until = reopenUntil({ ends_at: lesson.ends_at, held }, now);
-  throw gone('lesson_ended', { reopen_until, server_now: now.toISOString() });
+  throw gone('lesson_ended', { reopen_until, server_now: now.toISOString(), ...who });
 }
 
 /** 410 join_closed: the lesson was cancelled or moved to another row: it has no room any more. */

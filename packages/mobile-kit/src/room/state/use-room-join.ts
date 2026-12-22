@@ -33,10 +33,10 @@ type JoinedAs = Pick<RoomCredentials, 'role' | 'chat' | 'meet' | 'token' | 'endO
 /** A refusal that means the lesson was ended for everyone (410 lesson_ended). */
 const endedForAll = (e: unknown): boolean => apiErrorCode(e) === 'lesson_ended';
 
-/** The ended screen learns from the refusal until when the room may still reopen. */
+/** The ended screen learns from the refusal until when, and whether this joiner, may reopen. */
 const refusalEvent = (e: unknown): PhaseEvent =>
   endedForAll(e)
-    ? { type: 'ended', reopenUntil: endedInfoOf(e).reopenUntil }
+    ? { type: 'ended', ...endedInfoOf(e) }
     : { type: 'failed', message: roomFailure(e) };
 
 /**

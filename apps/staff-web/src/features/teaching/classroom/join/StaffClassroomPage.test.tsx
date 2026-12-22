@@ -103,7 +103,8 @@ describe('StaffClassroomPage', () => {
 
   it('ended for everyone while the lesson time runs: «أعِد فتح الحلقة» reopens, then joins', async () => {
     const until = '2999-01-01T00:00:00.000Z';
-    apiSend.mockRejectedValueOnce(new ApiError(410, { code: 'lesson_ended', reopen_until: until }));
+    const ended = { code: 'lesson_ended', reopen_until: until, may_reopen: true };
+    apiSend.mockRejectedValueOnce(new ApiError(410, ended));
     const client = open();
     const state = { endedAt: null, reopened: true, end_opens_at: until, server_now: until };
     apiSend.mockResolvedValueOnce(state);
@@ -111,6 +112,15 @@ describe('StaffClassroomPage', () => {
     fireEvent.click(await screen.findByRole('button', { name: t.roomReopen.reopen }));
     await waitFor(() => expect(client.connect).toHaveBeenCalled());
     expect(apiSend).toHaveBeenCalledWith('POST', '/lessons/l-9/room/reopen');
+  });
+
+  it('an assistant, who may not reopen, gets the retry instead of «أعِد فتح الحلقة»', async () => {
+    const until = '2999-01-01T00:00:00.000Z';
+    const ended = { code: 'lesson_ended', reopen_until: until, may_reopen: false };
+    apiSend.mockRejectedValue(new ApiError(410, ended));
+    open();
+    expect(await screen.findByRole('button', { name: t.roomReopen.retry })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: t.roomReopen.reopen })).toBeNull();
   });
 
   it('ended for everyone after the lesson time: today’s ended screen, no reopen', async () => {

@@ -22,6 +22,13 @@ describe('reopen contracts', () => {
     expect(roomEndedRefusalSchema.safeParse({ code: 'join_closed' }).success).toBe(false);
   });
 
+  it('reads who may reopen, and refuses a may_reopen that is not a boolean', () => {
+    const body = { code: 'lesson_ended', reopen_until: ENDS, may_reopen: false };
+    expect(roomEndedRefusalSchema.parse(body)).toEqual(body);
+    const bad = { code: 'lesson_ended', may_reopen: 'yes' };
+    expect(roomEndedRefusalSchema.safeParse(bad).success).toBe(false);
+  });
+
   it('keeps the end answer readable from an older server', () => {
     expect(routes.endLesson.response.parse({ endedAt: NOW })).toEqual({ endedAt: NOW });
     const full = { endedAt: NOW, reopen_until: ENDS, server_now: NOW };

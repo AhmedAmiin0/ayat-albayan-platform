@@ -22,7 +22,7 @@ export function RoomEnd(props: RoomEndProps) {
     <EndedOffer
       reopenUntil={phase.reopenUntil ?? null}
       lessonId={props.lessonId}
-      reopen={props.reopen}
+      reopen={phase.mayReopen === true ? props.reopen : null}
       onAgain={onAgain}
       onBack={onBack}
     />

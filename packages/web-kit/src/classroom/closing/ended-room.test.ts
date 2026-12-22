@@ -13,11 +13,22 @@ const ENDS = '2026-10-05T17:00:00.000Z';
 
 describe('the ended screen’s reopen window', () => {
   it('staff: a 410 lesson_ended join gives the reopen window and the lesson’s reopen', async () => {
-    const e = new ApiError(410, { code: 'lesson_ended', reopen_until: ENDS });
-    const ended = staffEndedRoom(e, LESSON);
+    const body = { code: 'lesson_ended', reopen_until: ENDS, may_reopen: true };
+    const ended = staffEndedRoom(new ApiError(410, body), LESSON);
     expect(ended).toMatchObject({ reopenUntil: ENDS, lessonId: LESSON });
     await ended?.reopen?.();
     expect(reopen).toHaveBeenCalledWith(LESSON);
+  });
+
+  it('staff: a joiner the server does not name as a reopener (an assistant) gets the retry', () => {
+    const body = { code: 'lesson_ended', reopen_until: ENDS, may_reopen: false };
+    expect(staffEndedRoom(new ApiError(410, body), LESSON)).toEqual({
+      reopenUntil: ENDS,
+      lessonId: LESSON,
+      reopen: null,
+    });
+    const older = { code: 'lesson_ended', reopen_until: ENDS };
+    expect(staffEndedRoom(new ApiError(410, older), LESSON)?.reopen).toBeNull();
   });
 
   it('staff: any other refusal is not an ended room', () => {

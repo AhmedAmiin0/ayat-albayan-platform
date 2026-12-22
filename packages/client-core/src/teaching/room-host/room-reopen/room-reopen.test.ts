@@ -45,15 +45,23 @@ describe('endedOffer: what the ended screen offers', () => {
 });
 
 describe('endedInfoOf: the reopen window of a 410 lesson_ended', () => {
-  it('reads reopen_until from the refusal', () => {
-    const e = new ApiError(410, { code: 'lesson_ended', reopen_until: ENDS, server_now: ENDS });
-    expect(endedInfoOf(e)).toEqual({ reopenUntil: ENDS });
+  it('reads reopen_until and may_reopen from the refusal', () => {
+    const body = { code: 'lesson_ended', reopen_until: ENDS, server_now: ENDS, may_reopen: true };
+    expect(endedInfoOf(new ApiError(410, body))).toEqual({ reopenUntil: ENDS, mayReopen: true });
   });
 
-  it('null for an older server, another refusal, or no error', () => {
-    expect(endedInfoOf(new ApiError(410, { code: 'lesson_ended' }))).toEqual({ reopenUntil: null });
-    expect(endedInfoOf(new ApiError(410, { code: 'join_closed' }))).toEqual({ reopenUntil: null });
-    expect(endedInfoOf(new Error('x'))).toEqual({ reopenUntil: null });
+  it('a joiner the server does not name as a reopener may not reopen', () => {
+    const body = { code: 'lesson_ended', reopen_until: ENDS, may_reopen: false };
+    expect(endedInfoOf(new ApiError(410, body))).toEqual({ reopenUntil: ENDS, mayReopen: false });
+    const family = { code: 'lesson_ended', reopen_until: ENDS };
+    expect(endedInfoOf(new ApiError(410, family)).mayReopen).toBe(false);
+  });
+
+  it('nothing for an older server, another refusal, or no error', () => {
+    const none = { reopenUntil: null, mayReopen: false };
+    expect(endedInfoOf(new ApiError(410, { code: 'lesson_ended' }))).toEqual(none);
+    expect(endedInfoOf(new ApiError(410, { code: 'join_closed' }))).toEqual(none);
+    expect(endedInfoOf(new Error('x'))).toEqual(none);
   });
 });
 

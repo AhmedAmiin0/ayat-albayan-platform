@@ -22,4 +22,6 @@ export interface EndedWords {
 /** The ended refusal's reopen window: null when the room may no longer reopen. */
 export interface EndedInfo {
   reopenUntil: string | null;
+  /** The server named this joiner as one who may reopen (the lesson's teacher or an admin). */
+  mayReopen: boolean;
 }

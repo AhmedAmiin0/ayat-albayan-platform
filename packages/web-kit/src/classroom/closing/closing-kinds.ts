@@ -66,9 +66,9 @@ export const endedRoomOf = (room: string, reopenUntil: string | null | undefined
   reopen: null,
 });
 
-/** Staff: a 410 lesson_ended join opens the ended screen, with the lesson's reopen. */
+/** Staff: a 410 lesson_ended join opens the ended screen; the reopen only for whom it allows. */
 export function staffEndedRoom(error: unknown, lessonId: string): EndedRoom | null {
   if (apiErrorCode(error) !== 'lesson_ended') return null;
-  const { reopenUntil } = endedInfoOf(error);
-  return { reopenUntil, lessonId, reopen: () => reopenLesson(lessonId) };
+  const { reopenUntil, mayReopen } = endedInfoOf(error);
+  return { reopenUntil, lessonId, reopen: mayReopen ? () => reopenLesson(lessonId) : null };
 }
