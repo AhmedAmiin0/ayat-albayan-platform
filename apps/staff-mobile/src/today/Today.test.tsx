@@ -19,6 +19,8 @@ jest.mock('@ab/mobile-kit/lib/http/api', () => ({
 jest.mock('@/notifications/BellButton', () => ({ BellButton: () => null }));
 // Family requests read their own route and are tested separately.
 jest.mock('@/today/requests/FamilyRequests', () => ({ FamilyRequests: () => null }));
+// The sheet's chat button reads the profile routes (DetailsChat.test); here they answer [].
+jest.mock('@/calendar/details/DetailsChat', () => ({ DetailsChat: () => null }));
 // The greeting's first name reads /me/profile (TodayHeader.test); here it would take the day's
 // mocked answers.
 jest.mock('@ab/mobile-kit/lib/profile/my-profile', () => ({
