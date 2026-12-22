@@ -29,20 +29,25 @@ for _ in $(seq 1 180); do
   sleep 2
 done
 [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] || { tail -50 "$RUNNER_TEMP/emulator.log"; exit 1; }
-# -change-locale restarts the framework once after the first boot: the phone is ready only when
-# its services answer three times in a row, 5 s apart.
+# -change-locale restarts Android's framework after boot_completed (which stays 1), so every
+# service answers once and then goes away: wait for that restart, then for a focused window.
+for _ in $(seq 1 60); do grep -q 'Restarting framework' "$RUNNER_TEMP/emulator.log" && break; sleep 2; done
+sleep 10
 ready() {
-  for svc in window settings input package activity; do
-    adb shell service check "$svc" 2>/dev/null | grep -q ': found' || return 1
+  local name
+  for name in package settings input window activity power; do
+    [[ "$(adb shell service check "$name" 2>/dev/null)" == *': found'* ]] || return 1
   done
+  adb shell pm path android > /dev/null 2>&1 || return 1
+  [[ "$(adb shell dumpsys window 2>/dev/null)" == *'mCurrentFocus=Window'* ]]
 }
-ok=0
+passes=0
 for _ in $(seq 1 90); do
-  if ready; then ok=$((ok + 1)); else ok=0; fi
-  [ "$ok" -ge 3 ] && break
-  sleep 5
+  if ready; then passes=$((passes + 1)); else passes=0; fi
+  [ "$passes" -ge 3 ] && break
+  sleep 3
 done
-[ "$ok" -ge 3 ] || { tail -50 "$RUNNER_TEMP/emulator.log"; exit 1; }
+[ "$passes" -ge 3 ] || { echo 'Android did not settle after the locale change'; tail -50 "$RUNNER_TEMP/emulator.log"; exit 1; }
 for key in window_animation_scale transition_animation_scale animator_duration_scale; do
   adb shell settings put global "$key" 0 || true
 done
