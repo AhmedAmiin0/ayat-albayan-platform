@@ -66,7 +66,8 @@ test('a leading icon gets the label colour', async () => {
   expect(icon).toHaveBeenCalledWith(light.ink);
   expect(screen.getByTestId('button-icon')).toBeTruthy();
   // Side by side, each its own width, so the two stay centred together.
-  expect(styleOf('انسخ الرابط')).toMatchObject({ flexDirection: 'row', alignItems: 'center' });
+  const button = StyleSheet.flatten(screen.getByRole('button').props.style);
+  expect(button).toMatchObject({ flexDirection: 'row', alignItems: 'center' });
 });
 
 test('busy disables the press and is announced busy', async () => {
