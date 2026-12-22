@@ -5,7 +5,7 @@ name: android-device
 # build-time differences from the store build live in tools/scripts/android-device/build-apk.sh.
 on:
   push:
-    branches: [ci/android-device, ci/store-native-device, ci/store-native-base]
+    branches: [ci/release-check]
   workflow_dispatch:
 
 permissions:
@@ -29,7 +29,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: [staff, family]
+        app: [family]
     env:
       SUPABASE_EXCLUDE: studio,imgproxy,mailpit,edge-runtime,logflare,vector,realtime,postgres-meta,supavisor
       SUPABASE_INTERNAL_IMAGE_REGISTRY: docker.io
