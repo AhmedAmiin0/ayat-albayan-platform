@@ -1,7 +1,6 @@
 import { View } from 'react-native';
-import { AppText, IconButton, shape, space, type, useTheme } from '@ab/mobile-kit';
-import { FilterIcon } from '@/core/ui/filters/filter-icon';
-import { filterButtonLabel } from '@/core/ui/filters/filter-words';
+import { AppText, IconButton, IconLine, shape, space, type, useTheme } from '@ab/mobile-kit';
+import { FILTER_GLYPH, filterButtonLabel } from '@/core/ui/filters/filter-words';
 import type { FilterButtonProps } from './FilterButton.types';
 
 /** Opens a list's filter sheet; the badge counts the filters that narrow the list now. */
@@ -9,7 +8,7 @@ export function FilterButton({ count, onPress, testID }: FilterButtonProps) {
   const { color } = useTheme();
   return (
     <IconButton label={filterButtonLabel(count)} onPress={onPress} testID={testID}>
-      <FilterIcon color={color.lapis} />
+      <IconLine d={FILTER_GLYPH} color={color.lapis} />
       {count === 0 ? null : (
         <View
           testID={testID === undefined ? undefined : `${testID}-badge`}
