@@ -1,8 +1,8 @@
 import { offPathKeys } from '@ab/client-core';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { Linking } from 'react-native';
-import { useScreenFocused } from '@ab/mobile-kit';
+import { useScreenFocused, type ZoomPhotoProps } from '@ab/mobile-kit';
 import { portalSend } from '@/portal';
+import { openFile } from '@/ui';
 import { assets } from './api';
 
 /** A signed link lasts an hour; it is minted again after 50 minutes. */
@@ -38,11 +38,12 @@ export function useLessonFileUrl(input: { studentId: string; fileId: string }) {
   });
 }
 
-/** A picture or a PDF opens in the phone's viewer from a fresh link. */
-export function useOpenLessonFile(studentId: string) {
+/** A fresh link: a picture opens in the app's viewer, a PDF in the phone's own app. */
+export function useOpenLessonFile(studentId: string, show: (picture: ZoomPhotoProps) => void) {
   return useMutation({
-    mutationFn: async (fileId: string) => {
-      await Linking.openURL((await assets.lessonFileUrl({ studentId, fileId })).url);
+    mutationFn: async (file: { id: string; mime: string | null; title: string }) => {
+      const { url } = await assets.lessonFileUrl({ studentId, fileId: file.id });
+      await openFile({ url, mime: file.mime, title: file.title }, show);
     },
   });
 }

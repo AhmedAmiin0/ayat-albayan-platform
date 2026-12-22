@@ -2231,7 +2231,7 @@
   },
   "studentRecordings": {
     "title": "Lesson recordings",
-    "hint": "Lesson recordings are listed here when recording is turned on.",
+    "hint": "Recordings of earlier lessons are listed here. Lessons are not recorded now.",
     "error": "Could not load the recordings. Try again.",
     "retry": "Try again",
     "empty": "This student has no recordings yet.",
@@ -4661,7 +4661,7 @@
       "kapso_auth": "Kapso refused the project API key — update «Kapso project API key» in «Communications» → «Safety»; messages wait in the queue",
       "crm_auth": "The CRM refused its API key or the key lacks the send scope, or Meta refused the WhatsApp token saved in the CRM — update «CRM API key» in «Communications» → «Safety», or renew the WhatsApp token in the CRM dashboard; the messages wait in the queue",
       "crm_rate_limited": "Sending hit the CRM's limit (120 requests a minute) — the messages will go out shortly",
-      "wa_payment_hold": "The WhatsApp Business account has no valid payment method — the messages wait in the queue and go out automatically once the admin fixes billing in Meta",
+      "wa_payment_hold": "The WhatsApp provider's balance is empty or its payment method is not valid: an admin must top it up. The message then goes out automatically unless it has expired; it waits at most 48 hours from when it was due.",
       "wa_line_down": "The WhatsApp provider is unreachable for now — the messages wait in the queue and go out automatically once it is back",
       "crm_meta_error": "Meta refused the message sent through the CRM — see the details",
       "crm_template_malformed": "The CRM's template does not match the values sent — check the template in the CRM",
@@ -5201,7 +5201,7 @@
       "joinOpensBeforeMin": "Students and teachers can join from this time.",
       "joinClosesAfterMin": "After this nobody can join; guest links created from now on expire then.",
       "defaultMeetingTitle": "Used when a meeting is created without a title.",
-      "meetingMaxMinutes": "Every five minutes, meetings and lesson rooms open longer than this are closed automatically; their recording is kept. A lesson room stays open while the teacher and the student are both in it, until the room's closing time after the lesson. A lesson's status, attendance and the teacher's earnings never change. 0 turns the automatic close off.",
+      "meetingMaxMinutes": "Every five minutes, meetings and lesson rooms open longer than this are closed automatically. A lesson room stays open while the teacher and the student are both in it, until the room's closing time after the lesson. A lesson's status, attendance and the teacher's earnings never change. 0 turns the automatic close off.",
       "endForAllBeforeMin": "The «End the lesson for everyone» button shows for the teacher and the admin only this many minutes before the lesson ends, and the server refuses an earlier end, so a mistaken tap cannot close the lesson on the family. «Leave» is always available.",
       "meetingLinkAuto": "This is the default for teachers whose lesson attendance is set to «Follow the academy setting»; it can be changed per teacher from the teacher's page. When on, the platform's online classroom links replace the teacher's fixed link: the guardian gets a personal join link with the reminder before the lesson, not with the booking confirmation, and the teacher gets the lesson's classroom page. Without the classroom server configured no link is sent; until Meta approves the «Online classroom link» template, the guardian's reminder carries no link.",
       "meetingsInApp": "When on, online lessons and internal meetings open inside the mobile app with audio and video. When off, they open in the browser as before. Needs app version 0.4.0 or later; older versions always open the browser. Nothing changes on the website.",
@@ -5324,7 +5324,7 @@
     "recordings": {
       "title": "Lesson recordings",
       "button": "Lesson recordings",
-      "hint": "Lesson recordings are listed here when recording is turned on.",
+      "hint": "Recordings of earlier lessons are listed here. Lessons are not recorded now.",
       "count": "Recordings: {n}",
       "empty": "This student has no recordings yet.",
       "emptyFiltered": "No recordings match the filter.",
@@ -10812,6 +10812,9 @@
       "home": "Home page"
     }
   },
+  "fileViewer": {
+    "imageFailed": "This picture can't be shown. Close it and try again."
+  },
   "audioPlayer": {
     "play": "Play",
     "pause": "Pause",
@@ -10836,7 +10839,7 @@
     },
     "recording": "Lesson recording",
     "recordings": "Recordings",
-    "recordingsHint": "Audio recordings of lessons in the academy room. They play in the app and continue where you stopped.",
+    "recordingsHint": "Recordings of earlier lessons held in the academy room. They play in the app and continue where you stopped.",
     "empty": "No recordings yet",
     "isNew": "New",
     "stoppedAt": "Stopped at {at}",
@@ -10907,8 +10910,8 @@
     "partsLabel": "Recording parts",
     "header": "Lesson files · {n}",
     "reportSummary": "From this lesson's report",
-    "emptyMeet": "{name}'s lessons held on Google Meet are not recorded.",
-    "emptyRoom": "When a lesson is held in the academy room, its recording appears here once its report is sent and the academy makes it available. Group lesson recordings are not shown.",
+    "emptyShared": "No recordings of {name}'s lessons are available.",
+    "emptyNote": "Lessons are not recorded. A recording of an earlier lesson shows here only when the academy makes it available. Group lesson recordings are not shown.",
     "removeConfirm": "Remove this file from the lesson?",
     "removeConfirmBody": "The student and guardian will no longer see it, and it cannot be restored.",
     "duration": "Duration: {at}",
@@ -10934,7 +10937,7 @@
     "audioMark": "Audio",
     "videoChip": "Video recording · {minutes} min",
     "watched": "Watched in full",
-    "mixedHint": "Audio and video recordings of lessons held in the academy room. They open in the app and resume where you stopped."
+    "mixedHint": "Audio and video recordings of earlier lessons held in the academy room. They open in the app and resume where you stopped."
   },
   "testAccounts": {
     "chip": "Test",
@@ -11023,15 +11026,16 @@
             "people": "The guardian's name and phone (WhatsApp) number, the student's own number if they have one, country and time zone, and the student's age, gender, programme and level. The academy records them at registration to plan lessons and choose a suitable teacher.",
             "signIn": "Sign-in data: the phone number, to send a sign-in code on WhatsApp, or the student code and password. We never store the code itself, only an encrypted fingerprint of it, and passwords only in encrypted form.",
             "lessons": "Lessons and their times, attendance and absence (with the reason if you give one), lesson reports (PDF), homework and the next lesson's plan, the package and the payment history (date and amount only).",
-            "recordings": "Audio recordings of lessons held in the academy's online classroom (sound only, no video); a «Recording» mark shows while recording. Families only see recordings the academy makes available.",
+            "recordings": "Lessons are not recorded. Recordings of earlier lessons held in the academy's online classroom may still be shown to the family of that lesson until they are deleted; a family sees only the ones the academy makes available.",
+            "live": "Sound and video in a live lesson, and a phone's screen when someone shares it, go only to the people in the room at that moment and none of it is stored. A student's screen is shared only after the teacher allows it and the phone asks for consent.",
             "chat": "If the academy turns chat on: messages with the teacher, voice notes, and photos and PDF files sent in it. Location and other photo data (EXIF) are removed before a photo is sent.",
             "push": "Your device's or browser's notification token, to send lesson, report and message alerts. You can turn notifications off on «Account».",
             "technical": "Technical logs: the IP address and app or browser type of each change you send, and when you were last seen in the app, to protect accounts and fix errors."
           }
         },
         "devices": {
-          "title": "Camera, microphone and photos",
-          "body": "The app asks for the camera, microphone or photos only when you use them: to take part with sound or video in lessons inside the app, to take or choose a photo to send, and to record a voice note. Unlocking with a fingerprint or face stays on your device; no biometric data reaches us. We do not collect your location."
+          "title": "Camera, microphone, photos and screen",
+          "body": "The app asks for the camera, the microphone, your photos or your screen only when you use them: to take part with sound or video in lessons inside the app, to share your screen in a lesson after the teacher allows it, to take or choose a photo to send, and to record a voice note. Unlocking with a fingerprint or face stays on your device; no biometric data reaches us. We do not collect your location."
         },
         "children": {
           "title": "Children",
@@ -11060,7 +11064,7 @@
           "items": {
             "codes": "Sign-in codes are valid for ten minutes; their old records are deleted after about seven days.",
             "logs": "Technical logs (including the IP address) are deleted automatically after the period the academy sets, 180 days unless changed.",
-            "recordings": "Lesson recordings are kept until the academy deletes them or an automatic deletion period it sets ends, and are deleted when you ask.",
+            "recordings": "Recordings of earlier lessons are kept until the academy deletes them or an automatic deletion period it sets ends, and are deleted when you ask.",
             "chat": "Chat messages and their files are kept while the account exists, and are deleted when you ask.",
             "payments": "Payment records may be kept for as long as accounting and legal obligations require."
           }
@@ -11102,7 +11106,7 @@
             "account": "The login, its password and its notification tokens.",
             "profile": "The student's and guardian's data: names, phone numbers and registration details.",
             "lessons": "Lessons, attendance, reports and homework.",
-            "recordings": "Lesson recordings.",
+            "recordings": "Recordings of earlier lessons.",
             "chat": "Chat messages, voice notes, photos and files."
           }
         },
