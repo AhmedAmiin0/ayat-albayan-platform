@@ -3,7 +3,8 @@ import type { Tx } from '../../core/rls';
 // The import's run as the job drives it (migration 20261229000170): an import row and its parsed
 // rows, then chunks handed to crm_contacts_import_apply.
 
-export interface ImportRow {
+// A type alias, not an interface: tx.json takes only index-signature (JSON) shapes.
+export type ImportRow = {
   row_no: number;
   phone?: string;
   name?: string;
@@ -12,7 +13,7 @@ export interface ImportRow {
   handles?: { channel: 'instagram' | 'messenger'; handle: string }[];
   note?: string;
   owner?: string;
-}
+};
 
 /** A running import with these row numbers pending (and `invalid` ones already held back). */
 export async function newImport(
