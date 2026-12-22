@@ -25,7 +25,9 @@ export function FilterButton({ count, onPress, testID }: FilterButtonProps) {
             backgroundColor: color.lapisFill,
           }}
         >
+          {/* A scaled digit spills out of the fixed badge; the button's name carries the count. */}
           <AppText
+            allowFontScaling={false}
             style={{
               fontFamily: type.ui[700],
               fontSize: type.size['2xs'],
