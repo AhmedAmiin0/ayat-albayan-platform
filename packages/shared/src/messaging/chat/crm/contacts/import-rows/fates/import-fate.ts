@@ -1,11 +1,11 @@
 import { z } from 'zod';
-import { crmImportRuleSchema, type CrmImportRule } from '../contracts';
+import { crmImportRuleSchema, type CrmImportRule } from '../../contracts';
 import {
   crmImportFateSchema,
   type CrmImportFate,
   type CrmImportMatch,
-} from './import-rows.schemas';
-import type { CrmDraftFate, CrmImportDraft } from './import-rows.types';
+} from '../import-rows.schemas';
+import type { CrmDraftFate, CrmImportDraft } from '../import-rows.types';
 
 /** Where a person the platform already has goes under each duplicate rule. */
 const KNOWN_AS = z
@@ -25,7 +25,7 @@ const handleMatch = (draft: CrmImportDraft, matches: Matches): CrmImportMatch | 
  * docs/77-crm-contacts-review 2.9: a known number decides; else the first handle that may
  * match. crm_contacts_import_apply looks the row up by the same rule, so preview and run agree.
  */
-export const matchOf = (draft: CrmImportDraft, matches: Matches): CrmImportMatch | undefined =>
+const matchOf = (draft: CrmImportDraft, matches: Matches): CrmImportMatch | undefined =>
   (draft.phone === null ? undefined : matches.get(`phone:${draft.phone}`)) ??
   handleMatch(draft, matches);
 

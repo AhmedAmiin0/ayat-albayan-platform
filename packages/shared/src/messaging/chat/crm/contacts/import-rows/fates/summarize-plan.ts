@@ -1,7 +1,7 @@
-import type { CrmImportRule, CrmImportSummary } from '../contracts';
+import type { CrmImportRule, CrmImportSummary } from '../../contracts';
 import { draftFates } from './import-fate';
-import type { CrmImportMatch } from './import-rows.schemas';
-import type { CrmImportPlan } from './import-rows.types';
+import type { CrmImportMatch } from '../import-rows.schemas';
+import type { CrmImportPlan } from '../import-rows.types';
 
 /**
  * The wizard's step 3 summary; `matches` holds what the platform knows per planKeys key. A

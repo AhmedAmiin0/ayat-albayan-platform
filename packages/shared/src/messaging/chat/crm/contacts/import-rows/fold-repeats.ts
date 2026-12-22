@@ -46,7 +46,7 @@ function joined(folding: Folding, draft: CrmImportDraft): number[] {
 function place(folding: Folding, draft: CrmImportDraft): void {
   const picked = joined(folding, draft);
   const index = picked[0] ?? folding.people.length;
-  const [first = draft, ...rest] = [...picked.flatMap((i) => folding.people[i] ?? []), draft];
+  const [first, ...rest] = [...picked.flatMap((i) => folding.people[i] ?? []), draft];
   const person = rest.reduce(fill, first);
   const gone = new Set(picked.slice(1));
   folding.repeated.push(...rest.map((d) => d.row_no));
