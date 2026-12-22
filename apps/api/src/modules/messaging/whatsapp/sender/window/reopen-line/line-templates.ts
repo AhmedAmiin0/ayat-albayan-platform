@@ -23,8 +23,9 @@ const approvedNames = (list: readonly MetaTemplate[]): ReadonlySet<string> =>
 /**
  * Which templates a line's own WhatsApp account holds approved, read from that line's template
  * list (getTemplates: Meta's for meta / kapso, the CRM's stored rows for crm, since a re-sync is
- * slower than a send may wait; module mode: the line's default number). The registry keeps one line per key, so a starter registered on chat may also be
- * approved on the notifications number under the same name. Read-only; an off line, a driver
+ * slower than a send may wait; module mode: the line's default number). The registry keeps one
+ * line per key, so a starter registered on chat may also be approved on the notifications number
+ * under the same name. Read-only; an off line, a driver
  * without a list or a failed read is «not approved».
  */
 @Injectable()
