@@ -63,8 +63,8 @@ export type CrmContactRow = z.infer<typeof crmContactRowSchema>;
 
 export const CRM_CONTACTS_PAGE_SIZE = 25;
 
-/** GET /crm/contacts: one keyset page; `cursor` is the opaque `next_cursor` of the last page. */
-export const crmContactListQuerySchema = z.object({
+/** The list's filters, kept whole by a saved view (contact-views.schemas.ts). */
+export const crmContactFilterShape = {
   view: crmContactViewSchema.default('all'),
   q: z.string().trim().max(100).optional(),
   tag: id().optional(),
@@ -73,6 +73,11 @@ export const crmContactListQuerySchema = z.object({
   owner: id().optional(),
   field: id().optional(),
   value: z.string().trim().min(1).max(500).optional(),
+};
+
+/** GET /crm/contacts: one keyset page; `cursor` is the opaque `next_cursor` of the last page. */
+export const crmContactListQuerySchema = z.object({
+  ...crmContactFilterShape,
   cursor: z.string().min(1).max(512).optional(),
   limit: z.coerce.number().int().min(1).max(100).default(CRM_CONTACTS_PAGE_SIZE),
 });
