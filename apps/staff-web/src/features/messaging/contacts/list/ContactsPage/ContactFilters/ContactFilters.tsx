@@ -12,13 +12,14 @@ export function ContactFilters(props: ContactFiltersProps) {
       aria-label={t.crm.contacts.web.list.filtersLabel}
       className="mb-3 flex flex-wrap items-center gap-2"
     >
-      <ColumnFilterText
-        ariaLabel={t.crm.contacts.web.list.search}
-        placeholder={t.crm.contacts.web.list.search}
-        value={v.q}
-        onChange={v.search}
-        className="w-full sm:w-64"
-      />
+      <div className="w-full sm:w-64">
+        <ColumnFilterText
+          ariaLabel={t.crm.contacts.web.list.search}
+          placeholder={t.crm.contacts.web.list.search}
+          value={v.q}
+          onChange={v.search}
+        />
+      </div>
       {v.menus.map((menu) => (
         <Select
           key={menu.key}

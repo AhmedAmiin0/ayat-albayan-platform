@@ -21,12 +21,14 @@ export function useMapStep({ imp, fields, choices, onChange }: MapStepProps) {
     targets: targetOptions(fields),
     rows: imp.columns.map((column, i) => {
       const target = choices.mapping[i] ?? { kind: 'ignore' as const };
+      const status = statusOf(target, { sample: imp.samples[i] ?? '', fields });
       return {
         key: `${i}:${column}`,
         column,
         sample: imp.samples[i] ?? '',
         value: targetValue(target),
-        status: statusOf(target, { sample: imp.samples[i] ?? '', fields }),
+        status,
+        statusTone: status === S.status.check ? 'font-semibold text-danger' : '',
         label: S.targetOf.replace('{column}', column),
         pick: (value: string) => setTarget(i, value),
       };

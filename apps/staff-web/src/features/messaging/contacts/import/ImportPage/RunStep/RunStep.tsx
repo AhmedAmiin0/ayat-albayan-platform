@@ -10,9 +10,13 @@ export function RunStep({ imp, onResume, busy, error }: RunStepProps) {
   const line = runLine(imp);
   return (
     <section aria-label={t.crm.contacts.web.import.steps.run} className="grid gap-4">
-      <p role="status" className="text-sm">
-        {line}
-      </p>
+      {resumable(imp) ? (
+        <FormAlert>{line}</FormAlert>
+      ) : (
+        <p role="status" className="text-sm">
+          {line}
+        </p>
+      )}
       {imp.totals && <ImportCounts title={t.crm.contacts.web.import.report} summary={imp.totals} />}
       {imp.totals && <InvalidDownload importId={imp.id} count={imp.totals.invalid} />}
       {error && <FormAlert>{error}</FormAlert>}

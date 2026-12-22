@@ -18,7 +18,10 @@ export function ContactView(props: ContactViewProps) {
     <>
       <PageHead>
         <div className="grid gap-1">
-          <Link {...v.back} className="text-xs text-ink-2 hover:text-lapis">
+          <Link
+            {...v.back}
+            className="inline-flex min-h-11 items-center text-xs text-ink-2 hover:text-lapis sm:min-h-8"
+          >
             {t.crm.contacts.web.contact.back}
           </Link>
           <Cartouche>{v.view.name}</Cartouche>

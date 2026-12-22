@@ -53,6 +53,7 @@ describe('the run, from the import id in the route', () => {
   it('a failed import offers «أكمل الاستيراد», which runs it again', async () => {
     at({ status: 'failed', totals: TOTALS });
     mockApi.answer('POST', `${ONE}/run`, { ...IMP, status: 'running' });
+    expect((await screen.findByRole('alert')).textContent).toContain(S.failed);
     fireEvent.click(await screen.findByRole('button', { name: S.resume }));
     await waitFor(() => expect(mockApi.writes().map((w) => w.path)).toContain(`${ONE}/run`));
     expect(await screen.findByText(new RegExp(S.running))).toBeTruthy();

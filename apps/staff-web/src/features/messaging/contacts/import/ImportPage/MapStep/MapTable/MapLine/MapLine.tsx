@@ -1,4 +1,4 @@
-import { Select } from '@ab/web-kit';
+import { cn, Select } from '@ab/web-kit';
 import type { MapLineProps } from './MapLine.types';
 
 /** One column of the file; below 640px its sample and status sit under the cells they explain. */
@@ -25,9 +25,9 @@ export function MapLine({ row, targets }: MapLineProps) {
             </option>
           ))}
         </Select>
-        <span className={`${NARROW} mt-1`}>{row.status}</span>
+        <span className={cn(NARROW, 'mt-1', row.statusTone)}>{row.status}</span>
       </td>
-      <td className={`${TD} ${WIDE} text-xs text-ink-2`}>{row.status}</td>
+      <td className={cn(TD, WIDE, 'text-xs text-ink-2', row.statusTone)}>{row.status}</td>
     </tr>
   );
 }
