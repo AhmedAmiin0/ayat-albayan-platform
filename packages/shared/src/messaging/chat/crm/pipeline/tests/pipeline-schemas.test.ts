@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { crmPipelineRoutes } from '../crm-pipeline.routes';
 import { pipelineBoardSchema, pipelineCardsPageSchema } from '../pipeline-board.schemas';
 import { pipelineCardSchema, pipelineMoveSchema } from '../pipeline-card.schemas';
-import { pipelineMoveBodySchema } from '../pipeline-move.schemas';
+import { pipelineMoveBodySchema, pipelineMoveRefusalSchema } from '../pipeline-move.schemas';
 
 const ID = '7d3f6a52-8f4e-4c55-9f0e-5a2b1c3d4e5f';
 const NOW = '2026-12-30T08:00:00.000Z';
@@ -60,6 +60,15 @@ describe('the pipeline contracts (docs/77-crm-pipeline-plan Task 3)', () => {
     });
     expect(pipelineMoveBodySchema.safeParse({ from: 'new', to: 'won' }).success).toBe(false);
     expect(pipelineMoveBodySchema.safeParse({ from: 'new', to: 'lost', x: 1 }).success).toBe(false);
+  });
+
+  it('read a refused move with its stage, reason and time, and refuse an unknown code', () => {
+    const body = { code: 'move_refused', message: 'move_refused', reason: 'trial_ahead', at: NOW };
+    expect(pipelineMoveRefusalSchema.parse(body)).toMatchObject({ reason: 'trial_ahead' });
+    expect(pipelineMoveRefusalSchema.parse({ code: 'stage_changed', stage: 'lost' }).stage).toBe(
+      'lost',
+    );
+    expect(pipelineMoveRefusalSchema.safeParse({ code: 'teapot' }).success).toBe(false);
   });
 
   it('guard every route with a pipeline key', () => {

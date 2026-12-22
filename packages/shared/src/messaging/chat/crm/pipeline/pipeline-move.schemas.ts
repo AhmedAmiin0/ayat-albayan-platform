@@ -1,6 +1,7 @@
 import { leadStatusSchema } from '@ab/catalog';
-import { id } from '@ab/core';
+import { id, instant } from '@ab/core';
 import { z } from 'zod';
+import { pipelineLockSchema, pipelineMoveReasonSchema } from './pipeline-moves.schemas';
 
 export const pipelineLeadParamsSchema = z.strictObject({ id: id() });
 
@@ -27,3 +28,13 @@ export const PIPELINE_MOVE_ERRORS = [
   'not_your_lead',
 ] as const;
 export const pipelineMoveErrorSchema = z.enum(PIPELINE_MOVE_ERRORS);
+
+/** The body of a refused move: the stage now (stage_changed), the reason and its time, the lock. */
+export const pipelineMoveRefusalSchema = z.looseObject({
+  code: pipelineMoveErrorSchema,
+  stage: leadStatusSchema.optional(),
+  reason: pipelineMoveReasonSchema.nullable().optional(),
+  at: instant.nullable().optional(),
+  lock: pipelineLockSchema.optional(),
+});
+export type PipelineMoveRefusal = z.infer<typeof pipelineMoveRefusalSchema>;
