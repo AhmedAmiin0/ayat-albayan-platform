@@ -1,5 +1,5 @@
 import type { RouteKey } from '@ab/core';
-import type { lessonBookRoutes, SignedBookPage } from '@ab/shared';
+import type { LessonRoomBookList, lessonBookRoutes, SignedBookPage } from '@ab/shared';
 import type { RouteQueryContext, RouteQueryOptions } from '../../../../core/query';
 
 type Routes = typeof lessonBookRoutes;
@@ -15,7 +15,10 @@ export interface BookKeys {
   page: (bookId: string, version: string, page: number) => BookPageKey;
 }
 
-export type LessonBooksQuery = RouteQueryOptions<Routes['list']>;
+/** The list read again while the teacher's own upload is processing (preparingEvery). */
+export type LessonBooksQuery = RouteQueryOptions<Routes['list']> & {
+  refetchInterval: (query: { state: { data: LessonRoomBookList | undefined } }) => number | false;
+};
 
 /** Where the room reads a book's pages: the lesson and this viewer's LiveKit room token. */
 export interface BookRoomAccess {

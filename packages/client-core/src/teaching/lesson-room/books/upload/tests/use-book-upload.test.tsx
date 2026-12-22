@@ -31,6 +31,7 @@ describe('useBookUpload', () => {
     const big = {
       name: 'big.pdf',
       size: 2 * 1024 * 1024,
+      type: 'application/pdf',
       arrayBuffer: async () => new ArrayBuffer(0),
     };
     act(() => hook.result.current.pick(big));
