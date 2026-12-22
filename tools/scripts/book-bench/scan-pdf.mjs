@@ -27,7 +27,7 @@ function jpeg({ noise, q }, seed) {
     '-frames:v',
     '1',
     '-q:v',
-    '6',
+    String(q),
     file,
   ]);
   const bytes = readFileSync(file);
