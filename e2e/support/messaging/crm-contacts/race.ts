@@ -14,7 +14,7 @@ export function gate(): { wait: Promise<void>; open: () => void } {
 }
 
 /** Waits until the backend `pid()` waits on a lock, or its work is `done()`, or about 5 s. */
-export async function waitBlocked(pid: () => number, done: () => boolean): Promise<void> {
+async function waitBlocked(pid: () => number, done: () => boolean): Promise<void> {
   await withSql(async (watch) => {
     for (let i = 0; i < 200 && !done(); i += 1) {
       const [w] = await watch<{ blocked: boolean }[]>`select exists (select 1 from pg_locks
