@@ -12,11 +12,9 @@ export function RowBody(props: RowBodyProps) {
         </span>
         <span className="text-2xs text-ink-3 tabular-nums">{props.time}</span>
       </span>
-      {props.row.last_preview && (
-        <span data-testid="crm-row-preview" dir="auto" className="truncate text-xs text-ink-2">
-          {props.row.last_preview}
-        </span>
-      )}
+      <span data-testid="crm-row-preview" dir="auto" className="truncate text-xs text-ink-2">
+        {props.lastLine}
+      </span>
       <span className="flex flex-wrap items-center gap-1.5">
         <span className={cn(CHIP, 'bg-lapis-wash text-lapis')}>{props.channel}</span>
         <span className={cn(CHIP, STATUS_TONE[props.row.status])}>{props.status}</span>
