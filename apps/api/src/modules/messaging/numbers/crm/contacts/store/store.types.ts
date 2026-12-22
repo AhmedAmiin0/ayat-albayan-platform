@@ -104,6 +104,7 @@ export interface CrmContactCreateWrite {
   phone: string | null;
   by: string;
   owner: string | null;
+  handles: readonly CrmHandle[];
 }
 
 export interface CrmHandleOwner extends CrmHandle {

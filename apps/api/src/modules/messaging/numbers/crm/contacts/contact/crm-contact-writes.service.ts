@@ -13,10 +13,11 @@ const TAKEN = 'taken';
  * win»). Every write goes through its SQL function, which emits the event; nothing is sent, no
  * lead is made and no official record is written. A handle lives in contact_handles only.
  *
- * Handles are checked in one read BEFORE any write, so a taken handle (409 handle_taken) or a
- * number another contact holds (409 phone_taken) leaves nothing half written. Only a race with
- * another writer between that read and the write can still find a handle taken; then the
- * contact stays as written and the answer is the same 409.
+ * Everything is checked BEFORE any write: a non-admin needs contacts.read and inbox.read (or
+ * the contact written could not be read back), a taken handle is 409 handle_taken and a number
+ * a contact or a teacher holds is 409 phone_taken. A create writes its handles in the same
+ * transaction, so a handle taken in a race rolls it back with the same 409. An edit's handles
+ * are written one by one after the check.
  */
 @Injectable()
 export class CrmContactWritesService {
@@ -29,11 +30,18 @@ export class CrmContactWritesService {
 
   async create(body: CrmContactCreate, user: AuthUser): Promise<CrmContactDetail> {
     const viewer = this.access.viewer(user);
+    this.access.assertReads(viewer);
     const phone = body.phone ?? null;
     const owner = await this.ownerOf(body, user);
     await this.assertFree({ phone, handles: body.handles, self: null });
-    const id = await this.writes.create({ name: body.name ?? null, phone, by: viewer.id, owner });
-    await this.addHandles(id, body.handles);
+    const name = body.name ?? null;
+    const id = await this.writes.create({
+      name,
+      phone,
+      by: viewer.id,
+      owner,
+      handles: body.handles,
+    });
     return this.reader.detail(viewer, id);
   }
 
@@ -58,18 +66,18 @@ export class CrmContactWritesService {
     return this.reader.detail(viewer, id);
   }
 
-  /** One read for the handles, one for the number; `self` may already hold them. */
+  /** One read for the handles, one round for the number; `self` may already hold them. */
   private async assertFree(input: {
     phone: string | null;
     handles: readonly CrmHandle[];
     self: string | null;
   }): Promise<void> {
-    const [owners, phoneOwner] = await Promise.all([
+    const [owners, phoneTaken] = await Promise.all([
       this.writes.handleOwners(input.handles),
-      input.phone === null ? Promise.resolve(null) : this.writes.phoneOwner(input.phone),
+      input.phone === null ? Promise.resolve(false) : this.writes.phoneTaken(input.phone),
     ]);
     if (owners.some((o) => o.contact_id !== input.self)) throw conflict('handle_taken');
-    if (phoneOwner !== null) throw conflict('phone_taken');
+    if (phoneTaken) throw conflict('phone_taken');
   }
 
   /** At most four handles (the schema's cap), written together. */

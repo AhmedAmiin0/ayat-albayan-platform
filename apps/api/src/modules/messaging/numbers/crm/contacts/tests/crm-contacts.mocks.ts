@@ -52,11 +52,11 @@ const contactRepos = () => ({
   writes: mockRepo<CrmContactWritesRepo>(
     [
       ...(['create', 'rename', 'addHandle', 'removeHandle', 'handleOwners'] as const),
-      ...(['phoneOwner', 'tag', 'untag', 'setValue', 'assign', 'merge'] as const),
+      ...(['phoneTaken', 'tag', 'untag', 'setValue', 'assign', 'merge'] as const),
     ],
     {
       ...{ rename: answer(true), addHandle: answer('added'), removeHandle: answer(true) },
-      ...{ handleOwners: none, phoneOwner: nobody, tag: none, untag: none },
+      ...{ handleOwners: none, phoneTaken: answer(false), tag: none, untag: none },
       ...{ setValue: answer(true), assign: answer(new Set()), merge: answer('merged') },
     },
   ),

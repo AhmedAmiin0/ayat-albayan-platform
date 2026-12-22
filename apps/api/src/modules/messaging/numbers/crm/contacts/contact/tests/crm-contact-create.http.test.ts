@@ -37,19 +37,14 @@ describe('POST /crm/contacts', () => {
     t.writes.addHandle.mockResolvedValue('added');
   });
 
-  it('creates through crm_contacts_create, then its handle without «@»; nothing is sent', async () => {
+  it('creates the contact and its handles (no «@») in one write; nothing is sent', async () => {
     const res = await t.call(create({ name: ' مريم ', phone: PHONE, handles: [IG] }));
     expect(res.statusCode).toBe(201);
     expect(t.writes.create).toHaveBeenCalledWith({
-      name: 'مريم',
-      phone: PHONE,
-      by: USERS.sales.id,
-      owner: null,
+      ...{ name: 'مريم', phone: PHONE, by: USERS.sales.id, owner: null },
+      handles: [{ channel: 'instagram', handle: 'some.one' }],
     });
-    expect(t.writes.addHandle).toHaveBeenCalledWith({
-      contact: C1,
-      handle: { channel: 'instagram', handle: 'some.one' },
-    });
+    expect(t.writes.addHandle).not.toHaveBeenCalled();
     expect(t.push.notifyProfiles).not.toHaveBeenCalled();
     expect(res.json()).toMatchObject({ id: C1, type: 'contact' });
   });
@@ -61,16 +56,22 @@ describe('POST /crm/contacts', () => {
     expect(t.writes.create).not.toHaveBeenCalled();
   });
 
-  it('a number another contact holds is 409 phone_taken, nothing written', async () => {
-    t.writes.phoneOwner.mockResolvedValue(C2);
+  it('a number a contact or a teacher holds is 409 phone_taken, nothing written', async () => {
+    t.writes.phoneTaken.mockResolvedValue(true);
     const res = await t.call(create({ phone: PHONE }));
     expect([res.statusCode, res.json().code]).toEqual([409, 'phone_taken']);
+    expect(t.writes.phoneTaken).toHaveBeenCalledWith(PHONE);
     expect(t.writes.create).not.toHaveBeenCalled();
   });
 
-  it('a handle taken in a race after the check is still 409', async () => {
-    t.writes.addHandle.mockResolvedValue('taken');
-    expect((await t.call(create({ handles: [IG] }))).statusCode).toBe(409);
+  it('a non-admin needs contacts.read and inbox.read before anything is written', async () => {
+    t.keys.set(USERS.sales.id, ['contacts.edit', 'contacts.read']);
+    expect((await t.call(create({ phone: PHONE }))).statusCode).toBe(403);
+    t.keys.set(USERS.sales.id, ['contacts.edit', 'inbox.read']);
+    expect((await t.call(create({ phone: PHONE }))).statusCode).toBe(403);
+    expect(t.writes.create).not.toHaveBeenCalled();
+    t.keys.set(USERS.admin.id, ['contacts.edit']);
+    expect((await t.call(create({ phone: PHONE }, 'admin'))).statusCode).toBe(201);
   });
 
   it('needs a number or a handle (400) and contacts.edit (403)', async () => {

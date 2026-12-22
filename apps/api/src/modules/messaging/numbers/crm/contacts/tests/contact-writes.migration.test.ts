@@ -29,6 +29,14 @@ describe('migration 20261229000160: the writes', () => {
     expect(body).not.toContain('or c.assignee_id is null');
   });
 
+  it('creates with its handles in one transaction; the old four arguments still call it', () => {
+    expect(writes.flat).toContain("p_assignee uuid, p_handles jsonb default '[]'::jsonb");
+    const body = functionBody(writes.sql, 'crm_contacts_create');
+    expect(body).toContain('insert into public.contact_handles (contact_id, channel, handle)');
+    expect(body).not.toContain('on conflict');
+    expect(writes.sql).toContain('crm_contacts_create(text, text, uuid, uuid, jsonb)');
+  });
+
   it('keeps a typed name only while no official record names the person', () => {
     expect(functionBody(writes.sql, 'crm_contacts_rename')).toContain(
       'public.crm_contacts_official_name(c.id) is null',
