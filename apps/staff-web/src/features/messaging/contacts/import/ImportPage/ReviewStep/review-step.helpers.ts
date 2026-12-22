@@ -4,7 +4,10 @@ import type { ReviewStepProps } from './ReviewStep.types';
 const S = t.crm.contacts.web.import;
 const B = t.crm.contacts.web.bulk;
 
-/** The preview's counts, a tag for everyone (picked, or typed and made by the run), the owner. */
+/**
+ * The preview's counts, one tag for everyone (picked, or typed and made by the run: choosing one
+ * clears the other), the owner.
+ */
 export function reviewView(props: ReviewStepProps) {
   const { imp, tags, people, me, onChange } = props;
   const self = me === null ? [] : [{ value: me, label: B.me }];
@@ -21,8 +24,8 @@ export function reviewView(props: ReviewStepProps) {
       ...self,
       ...people.filter((p) => p.id !== me).map((p) => ({ value: p.id, label: p.name })),
     ],
-    setTag: (tagId: string) => onChange({ tagId }),
-    setNewTag: (newTag: string) => onChange({ newTag }),
+    setTag: (tagId: string) => onChange({ tagId, newTag: '' }),
+    setNewTag: (newTag: string) => onChange({ newTag, tagId: '' }),
     setOwner: (owner: string) => onChange({ owner }),
   };
 }
