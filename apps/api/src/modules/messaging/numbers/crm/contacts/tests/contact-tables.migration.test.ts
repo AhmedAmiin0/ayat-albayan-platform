@@ -78,11 +78,14 @@ describe('migration 20261229000110: imports', () => {
     expect(imports.sql).toContain('check (row_count between 0 and 5000)');
   });
 
-  it('lets only holders of contacts.import read the uploaded rows', () => {
-    expect(imports.sql).toContain("rp.permission = 'contacts.import'");
+  it('lets only the admin read imports and rows directly; the API checks contacts.import', () => {
     expect(imports.flat).toContain(
-      'contact_import_rows for select to authenticated using ((select public.crm_contacts_may_import()))',
+      'contact_imports for select to authenticated using ((select public.is_admin()))',
     );
+    expect(imports.flat).toContain(
+      'contact_import_rows for select to authenticated using ((select public.is_admin()))',
+    );
+    expect(imports.sql).not.toContain('create or replace function public.crm_contacts_may_import');
   });
 
   it('never stores the raw file', () => {
