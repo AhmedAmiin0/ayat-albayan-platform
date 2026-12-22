@@ -13,7 +13,7 @@ import {
   opensAtOf,
   opensAtText,
 } from '@ab/web-kit';
-import { ClassroomRoom } from '@ab/web-kit/room';
+import { ClassroomRoom, RoomClosing, staffEndedRoom } from '@ab/web-kit/room';
 import type { RoomClient } from '@ab/web-kit';
 import { classroomKeys } from '@/features/teaching/classroom/api/classroom.keys';
 import { useClassroomBooks } from '@/features/teaching/classroom/books';
@@ -86,6 +86,19 @@ export function StaffClassroomPage({ lessonId, make, join: joiner = joinRoom, pr
           {t.classroom.joining}
         </p>
       </main>
+    );
+  }
+  const ended = staffEndedRoom(join.error, lessonId);
+  if (ended) {
+    return (
+      <RoomClosing
+        kind="final"
+        variant="staff"
+        failure={null}
+        context={null}
+        onRejoin={retry}
+        ended={ended}
+      />
     );
   }
   if (join.error) return <Notice onRetry={retry}>{problemOf(join.error)}</Notice>;

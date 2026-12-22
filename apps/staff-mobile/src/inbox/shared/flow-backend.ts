@@ -7,7 +7,7 @@ import type {
   ThreadView,
 } from '@ab/shared';
 import { searchDigits } from '@ab/core';
-import { FakeBackend } from '@/test/fake-backend';
+import { FakeBackend } from '@/test/backend';
 import { family, child } from '@/inbox/subscription/people-fixtures';
 import {
   detail,

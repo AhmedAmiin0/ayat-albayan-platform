@@ -45,7 +45,7 @@ describe('AdminNav', () => {
 
   it('links only the routes that exist (Phase 1 screens, money, inbox, short links, admin)', () => {
     render(<AdminNav />);
-    expect(screen.getAllByRole('link')).toHaveLength(25);
+    expect(screen.getAllByRole('link')).toHaveLength(26);
   });
 
   it('groups the money pages under «المالية»', () => {

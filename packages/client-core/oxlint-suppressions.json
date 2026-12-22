@@ -161,7 +161,7 @@
   },
   "src/messaging/inbox/live-connect/live-connect.ts": {
     "stylistic/max-len": {
-      "count": 5
+      "count": 4
     }
   },
   "src/messaging/inbox/live-connect/tests/live-connect.test.ts": {

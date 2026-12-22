@@ -38,7 +38,12 @@ export function TimePickerField(props: TimePickerFieldProps) {
         required={required}
       />
       {open ? (
-        <NativePicker mode="time" value={timeToDate(time)} onPick={pick} onClose={() => setOpen(false)} />
+        <NativePicker
+          mode="time"
+          value={timeToDate(time)}
+          onPick={pick}
+          onClose={() => setOpen(false)}
+        />
       ) : null}
     </View>
   );

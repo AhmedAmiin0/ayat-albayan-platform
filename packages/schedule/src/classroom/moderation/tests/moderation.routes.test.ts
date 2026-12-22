@@ -22,6 +22,7 @@ describe('roomModerationRoutes (R-CLS)', () => {
     ['meetingRecordings', 'GET /meetings/:id/recordings'],
     ['recordingStatus', 'GET /recordings/status'],
     ['endLesson', 'POST /lessons/:id/end'],
+    ['reopenLesson', 'POST /lessons/:id/room/reopen'],
   ] as const)('%s keeps the path the api serves today', (key, wire) => {
     const route = routes[key];
     expect(`${route.method} ${route.path}`).toBe(wire);

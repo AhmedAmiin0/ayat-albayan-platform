@@ -16,7 +16,7 @@ const ENDED: Record<RoomKind, string> = {
   lesson: t.classroom.closedHint,
   meeting: t.classroom.error.meeting_ended,
 };
-const hangUp = (ink: string) => <HangUpIcon color={ink} size={40} />;
+export const hangUp = (ink: string) => <HangUpIcon color={ink} size={40} />;
 const fixed = (line: string) => () => line;
 
 /**

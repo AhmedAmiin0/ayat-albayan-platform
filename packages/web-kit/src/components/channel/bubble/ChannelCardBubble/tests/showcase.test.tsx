@@ -10,7 +10,7 @@ it('draws every card in every direction and theme, answers only where given', ()
     const cards = within(frame)
       .getAllByRole('group')
       .filter((g) => g.parentElement === frame);
-    expect(cards).toHaveLength(8);
+    expect(cards).toHaveLength(9);
     expect(
       within(frame).getAllByRole('button', { name: t.studentChannel.cards.accept }),
     ).toHaveLength(2);

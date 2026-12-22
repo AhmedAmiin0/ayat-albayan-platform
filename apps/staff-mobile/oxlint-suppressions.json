@@ -4617,14 +4617,6 @@
       "count": 2
     }
   },
-  "src/test/fake-backend.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "typescript/prefer-promise-reject-errors": {
-      "count": 1
-    }
-  },
   "src/test/native-mocks.ts": {
     "stylistic/max-len": {
       "count": 1

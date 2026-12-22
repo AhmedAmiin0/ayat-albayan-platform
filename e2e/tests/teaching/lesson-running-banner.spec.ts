@@ -22,7 +22,8 @@ test.describe('the running lesson in the chat', () => {
   let lessonId: string;
   test.beforeAll(async () => {
     t = await seedFlowTeacher(`rb${String(Date.now()).slice(-6)}`);
-    lessonId = await lessonIn(t, -5);
+    // 30 minutes long, 5 left: running, and inside the end for everyone's last 10 minutes.
+    lessonId = await lessonIn(t, -25);
   });
 
   test('appears when the room starts and goes when it ends', async ({ request }) => {

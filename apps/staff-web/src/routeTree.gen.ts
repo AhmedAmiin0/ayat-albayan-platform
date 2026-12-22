@@ -79,6 +79,11 @@ import { Route as AdminpeopleLeadsRouteImport } from './routes/admin/(people)/le
 import { Route as AdminpeopleRolesRouteImport } from './routes/admin/(people)/roles'
 import { Route as AdminpeopleUsersRouteImport } from './routes/admin/(people)/users'
 import { Route as AdminAssistantsAssistantIdRouteImport } from './routes/admin/assistants/$assistantId'
+import { Route as AdminContactsIndexRouteImport } from './routes/admin/contacts/index'
+import { Route as AdminContactsContactIdRouteImport } from './routes/admin/contacts/$contactId'
+import { Route as AdminContactsFieldsRouteImport } from './routes/admin/contacts/fields'
+import { Route as AdminContactsImportRouteImport } from './routes/admin/contacts/import'
+import { Route as AdminContactsTagsRouteImport } from './routes/admin/contacts/tags'
 import { Route as AdminSettingsAppearanceRouteImport } from './routes/admin/settings.appearance'
 import { Route as AdminSettingsCommunicationsRouteImport } from './routes/admin/settings.communications'
 import { Route as AdminSettingsCrmSectionsRouteImport } from './routes/admin/settings.crm-sections'
@@ -89,6 +94,8 @@ import { Route as AdminShortLinksIndexRouteImport } from './routes/admin/short-l
 import { Route as AdminShortLinksCodeRouteImport } from './routes/admin/short-links/$code'
 import { Route as AdminStudentsStudentIdRouteImport } from './routes/admin/students/$studentId'
 import { Route as AdminTeachersTeacherIdRouteImport } from './routes/admin/teachers/$teacherId'
+import { Route as SalesContactsIndexRouteImport } from './routes/sales/contacts/index'
+import { Route as SalesContactsContactIdRouteImport } from './routes/sales/contacts/$contactId'
 import { Route as SalesShortLinksIndexRouteImport } from './routes/sales/short-links/index'
 import { Route as SalesShortLinksCodeRouteImport } from './routes/sales/short-links/$code'
 import { Route as SalesTemplatesIndexRouteImport } from './routes/sales/templates/index'
@@ -457,6 +464,31 @@ const AdminAssistantsAssistantIdRoute =
     path: '/$assistantId',
     getParentRoute: () => AdminAssistantsRouteRoute,
   } as any)
+const AdminContactsIndexRoute = AdminContactsIndexRouteImport.update({
+  id: '/contacts/',
+  path: '/contacts/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminContactsContactIdRoute = AdminContactsContactIdRouteImport.update({
+  id: '/contacts/$contactId',
+  path: '/contacts/$contactId',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminContactsFieldsRoute = AdminContactsFieldsRouteImport.update({
+  id: '/contacts/fields',
+  path: '/contacts/fields',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminContactsImportRoute = AdminContactsImportRouteImport.update({
+  id: '/contacts/import',
+  path: '/contacts/import',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminContactsTagsRoute = AdminContactsTagsRouteImport.update({
+  id: '/contacts/tags',
+  path: '/contacts/tags',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminSettingsAppearanceRoute = AdminSettingsAppearanceRouteImport.update({
   id: '/appearance',
   path: '/appearance',
@@ -509,6 +541,16 @@ const AdminTeachersTeacherIdRoute = AdminTeachersTeacherIdRouteImport.update({
   id: '/$teacherId',
   path: '/$teacherId',
   getParentRoute: () => AdminTeachersRouteRoute,
+} as any)
+const SalesContactsIndexRoute = SalesContactsIndexRouteImport.update({
+  id: '/contacts/',
+  path: '/contacts/',
+  getParentRoute: () => SalesRoute,
+} as any)
+const SalesContactsContactIdRoute = SalesContactsContactIdRouteImport.update({
+  id: '/contacts/$contactId',
+  path: '/contacts/$contactId',
+  getParentRoute: () => SalesRoute,
 } as any)
 const SalesShortLinksIndexRoute = SalesShortLinksIndexRouteImport.update({
   id: '/',
@@ -652,6 +694,10 @@ export interface FileRoutesByFullPath {
   '/admin/roles': typeof AdminpeopleRolesRoute
   '/admin/users': typeof AdminpeopleUsersRoute
   '/admin/assistants/$assistantId': typeof AdminAssistantsAssistantIdRoute
+  '/admin/contacts/$contactId': typeof AdminContactsContactIdRoute
+  '/admin/contacts/fields': typeof AdminContactsFieldsRoute
+  '/admin/contacts/import': typeof AdminContactsImportRoute
+  '/admin/contacts/tags': typeof AdminContactsTagsRoute
   '/admin/settings/appearance': typeof AdminSettingsAppearanceRoute
   '/admin/settings/communications': typeof AdminSettingsCommunicationsRoute
   '/admin/settings/crm-sections': typeof AdminSettingsCrmSectionsRoute
@@ -661,12 +707,15 @@ export interface FileRoutesByFullPath {
   '/admin/short-links/$code': typeof AdminShortLinksCodeRoute
   '/admin/students/$studentId': typeof AdminStudentsStudentIdRoute
   '/admin/teachers/$teacherId': typeof AdminTeachersTeacherIdRoute
+  '/sales/contacts/$contactId': typeof SalesContactsContactIdRoute
   '/sales/short-links/$code': typeof SalesShortLinksCodeRoute
   '/teacher/chats/$ref': typeof TeacherChatsRefRoute
   '/teacher/report/$lessonId': typeof TeacherReportLessonIdRoute
   '/teacher/reports/$studentId': typeof TeacherReportsStudentIdRoute
   '/teacher/students/$studentId': typeof TeacherStudentsStudentIdRoute
+  '/admin/contacts/': typeof AdminContactsIndexRoute
   '/admin/short-links/': typeof AdminShortLinksIndexRoute
+  '/sales/contacts/': typeof SalesContactsIndexRoute
   '/sales/short-links/': typeof SalesShortLinksIndexRoute
   '/sales/templates/': typeof SalesTemplatesIndexRoute
   '/teacher/availability/': typeof TeacherAvailabilityIndexRoute
@@ -741,6 +790,10 @@ export interface FileRoutesByTo {
   '/admin/roles': typeof AdminpeopleRolesRoute
   '/admin/users': typeof AdminpeopleUsersRoute
   '/admin/assistants/$assistantId': typeof AdminAssistantsAssistantIdRoute
+  '/admin/contacts/$contactId': typeof AdminContactsContactIdRoute
+  '/admin/contacts/fields': typeof AdminContactsFieldsRoute
+  '/admin/contacts/import': typeof AdminContactsImportRoute
+  '/admin/contacts/tags': typeof AdminContactsTagsRoute
   '/admin/settings/appearance': typeof AdminSettingsAppearanceRoute
   '/admin/settings/communications': typeof AdminSettingsCommunicationsRoute
   '/admin/settings/crm-sections': typeof AdminSettingsCrmSectionsRoute
@@ -750,12 +803,15 @@ export interface FileRoutesByTo {
   '/admin/short-links/$code': typeof AdminShortLinksCodeRoute
   '/admin/students/$studentId': typeof AdminStudentsStudentIdRoute
   '/admin/teachers/$teacherId': typeof AdminTeachersTeacherIdRoute
+  '/sales/contacts/$contactId': typeof SalesContactsContactIdRoute
   '/sales/short-links/$code': typeof SalesShortLinksCodeRoute
   '/teacher/chats/$ref': typeof TeacherChatsRefRoute
   '/teacher/report/$lessonId': typeof TeacherReportLessonIdRoute
   '/teacher/reports/$studentId': typeof TeacherReportsStudentIdRoute
   '/teacher/students/$studentId': typeof TeacherStudentsStudentIdRoute
+  '/admin/contacts': typeof AdminContactsIndexRoute
   '/admin/short-links': typeof AdminShortLinksIndexRoute
+  '/sales/contacts': typeof SalesContactsIndexRoute
   '/sales/short-links': typeof SalesShortLinksIndexRoute
   '/sales/templates': typeof SalesTemplatesIndexRoute
   '/teacher/availability': typeof TeacherAvailabilityIndexRoute
@@ -837,6 +893,10 @@ export interface FileRoutesById {
   '/admin/(people)/roles': typeof AdminpeopleRolesRoute
   '/admin/(people)/users': typeof AdminpeopleUsersRoute
   '/admin/assistants/$assistantId': typeof AdminAssistantsAssistantIdRoute
+  '/admin/contacts/$contactId': typeof AdminContactsContactIdRoute
+  '/admin/contacts/fields': typeof AdminContactsFieldsRoute
+  '/admin/contacts/import': typeof AdminContactsImportRoute
+  '/admin/contacts/tags': typeof AdminContactsTagsRoute
   '/admin/settings/appearance': typeof AdminSettingsAppearanceRoute
   '/admin/settings/communications': typeof AdminSettingsCommunicationsRoute
   '/admin/settings/crm-sections': typeof AdminSettingsCrmSectionsRoute
@@ -846,12 +906,15 @@ export interface FileRoutesById {
   '/admin/short-links/$code': typeof AdminShortLinksCodeRoute
   '/admin/students/$studentId': typeof AdminStudentsStudentIdRoute
   '/admin/teachers/$teacherId': typeof AdminTeachersTeacherIdRoute
+  '/sales/contacts/$contactId': typeof SalesContactsContactIdRoute
   '/sales/short-links/$code': typeof SalesShortLinksCodeRoute
   '/teacher/chats/$ref': typeof TeacherChatsRefRoute
   '/teacher/report/$lessonId': typeof TeacherReportLessonIdRoute
   '/teacher/reports/$studentId': typeof TeacherReportsStudentIdRoute
   '/teacher/students/$studentId': typeof TeacherStudentsStudentIdRoute
+  '/admin/contacts/': typeof AdminContactsIndexRoute
   '/admin/short-links/': typeof AdminShortLinksIndexRoute
+  '/sales/contacts/': typeof SalesContactsIndexRoute
   '/sales/short-links/': typeof SalesShortLinksIndexRoute
   '/sales/templates/': typeof SalesTemplatesIndexRoute
   '/teacher/availability/': typeof TeacherAvailabilityIndexRoute
@@ -934,6 +997,10 @@ export interface FileRouteTypes {
     | '/admin/roles'
     | '/admin/users'
     | '/admin/assistants/$assistantId'
+    | '/admin/contacts/$contactId'
+    | '/admin/contacts/fields'
+    | '/admin/contacts/import'
+    | '/admin/contacts/tags'
     | '/admin/settings/appearance'
     | '/admin/settings/communications'
     | '/admin/settings/crm-sections'
@@ -943,12 +1010,15 @@ export interface FileRouteTypes {
     | '/admin/short-links/$code'
     | '/admin/students/$studentId'
     | '/admin/teachers/$teacherId'
+    | '/sales/contacts/$contactId'
     | '/sales/short-links/$code'
     | '/teacher/chats/$ref'
     | '/teacher/report/$lessonId'
     | '/teacher/reports/$studentId'
     | '/teacher/students/$studentId'
+    | '/admin/contacts/'
     | '/admin/short-links/'
+    | '/sales/contacts/'
     | '/sales/short-links/'
     | '/sales/templates/'
     | '/teacher/availability/'
@@ -1023,6 +1093,10 @@ export interface FileRouteTypes {
     | '/admin/roles'
     | '/admin/users'
     | '/admin/assistants/$assistantId'
+    | '/admin/contacts/$contactId'
+    | '/admin/contacts/fields'
+    | '/admin/contacts/import'
+    | '/admin/contacts/tags'
     | '/admin/settings/appearance'
     | '/admin/settings/communications'
     | '/admin/settings/crm-sections'
@@ -1032,12 +1106,15 @@ export interface FileRouteTypes {
     | '/admin/short-links/$code'
     | '/admin/students/$studentId'
     | '/admin/teachers/$teacherId'
+    | '/sales/contacts/$contactId'
     | '/sales/short-links/$code'
     | '/teacher/chats/$ref'
     | '/teacher/report/$lessonId'
     | '/teacher/reports/$studentId'
     | '/teacher/students/$studentId'
+    | '/admin/contacts'
     | '/admin/short-links'
+    | '/sales/contacts'
     | '/sales/short-links'
     | '/sales/templates'
     | '/teacher/availability'
@@ -1118,6 +1195,10 @@ export interface FileRouteTypes {
     | '/admin/(people)/roles'
     | '/admin/(people)/users'
     | '/admin/assistants/$assistantId'
+    | '/admin/contacts/$contactId'
+    | '/admin/contacts/fields'
+    | '/admin/contacts/import'
+    | '/admin/contacts/tags'
     | '/admin/settings/appearance'
     | '/admin/settings/communications'
     | '/admin/settings/crm-sections'
@@ -1127,12 +1208,15 @@ export interface FileRouteTypes {
     | '/admin/short-links/$code'
     | '/admin/students/$studentId'
     | '/admin/teachers/$teacherId'
+    | '/sales/contacts/$contactId'
     | '/sales/short-links/$code'
     | '/teacher/chats/$ref'
     | '/teacher/report/$lessonId'
     | '/teacher/reports/$studentId'
     | '/teacher/students/$studentId'
+    | '/admin/contacts/'
     | '/admin/short-links/'
+    | '/sales/contacts/'
     | '/sales/short-links/'
     | '/sales/templates/'
     | '/teacher/availability/'
@@ -1658,6 +1742,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAssistantsAssistantIdRouteImport
       parentRoute: typeof AdminAssistantsRouteRoute
     }
+    '/admin/contacts/': {
+      id: '/admin/contacts/'
+      path: '/contacts'
+      fullPath: '/admin/contacts/'
+      preLoaderRoute: typeof AdminContactsIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/contacts/$contactId': {
+      id: '/admin/contacts/$contactId'
+      path: '/contacts/$contactId'
+      fullPath: '/admin/contacts/$contactId'
+      preLoaderRoute: typeof AdminContactsContactIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/contacts/fields': {
+      id: '/admin/contacts/fields'
+      path: '/contacts/fields'
+      fullPath: '/admin/contacts/fields'
+      preLoaderRoute: typeof AdminContactsFieldsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/contacts/import': {
+      id: '/admin/contacts/import'
+      path: '/contacts/import'
+      fullPath: '/admin/contacts/import'
+      preLoaderRoute: typeof AdminContactsImportRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/contacts/tags': {
+      id: '/admin/contacts/tags'
+      path: '/contacts/tags'
+      fullPath: '/admin/contacts/tags'
+      preLoaderRoute: typeof AdminContactsTagsRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/settings/appearance': {
       id: '/admin/settings/appearance'
       path: '/appearance'
@@ -1727,6 +1846,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/teachers/$teacherId'
       preLoaderRoute: typeof AdminTeachersTeacherIdRouteImport
       parentRoute: typeof AdminTeachersRouteRoute
+    }
+    '/sales/contacts/': {
+      id: '/sales/contacts/'
+      path: '/contacts'
+      fullPath: '/sales/contacts/'
+      preLoaderRoute: typeof SalesContactsIndexRouteImport
+      parentRoute: typeof SalesRoute
+    }
+    '/sales/contacts/$contactId': {
+      id: '/sales/contacts/$contactId'
+      path: '/contacts/$contactId'
+      fullPath: '/sales/contacts/$contactId'
+      preLoaderRoute: typeof SalesContactsContactIdRouteImport
+      parentRoute: typeof SalesRoute
     }
     '/sales/short-links/': {
       id: '/sales/short-links/'
@@ -1936,7 +2069,12 @@ interface AdminRouteChildren {
   AdminpeopleLeadsRoute: typeof AdminpeopleLeadsRoute
   AdminpeopleRolesRoute: typeof AdminpeopleRolesRoute
   AdminpeopleUsersRoute: typeof AdminpeopleUsersRoute
+  AdminContactsContactIdRoute: typeof AdminContactsContactIdRoute
+  AdminContactsFieldsRoute: typeof AdminContactsFieldsRoute
+  AdminContactsImportRoute: typeof AdminContactsImportRoute
+  AdminContactsTagsRoute: typeof AdminContactsTagsRoute
   AdminShortLinksCodeRoute: typeof AdminShortLinksCodeRoute
+  AdminContactsIndexRoute: typeof AdminContactsIndexRoute
   AdminShortLinksIndexRoute: typeof AdminShortLinksIndexRoute
 }
 
@@ -1968,7 +2106,12 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminpeopleLeadsRoute: AdminpeopleLeadsRoute,
   AdminpeopleRolesRoute: AdminpeopleRolesRoute,
   AdminpeopleUsersRoute: AdminpeopleUsersRoute,
+  AdminContactsContactIdRoute: AdminContactsContactIdRoute,
+  AdminContactsFieldsRoute: AdminContactsFieldsRoute,
+  AdminContactsImportRoute: AdminContactsImportRoute,
+  AdminContactsTagsRoute: AdminContactsTagsRoute,
   AdminShortLinksCodeRoute: AdminShortLinksCodeRoute,
+  AdminContactsIndexRoute: AdminContactsIndexRoute,
   AdminShortLinksIndexRoute: AdminShortLinksIndexRoute,
 }
 
@@ -2013,6 +2156,8 @@ interface SalesRouteChildren {
   SalesSubscriptionsRoute: typeof SalesSubscriptionsRoute
   SalesTeachersRoute: typeof SalesTeachersRoute
   SalesIndexRoute: typeof SalesIndexRoute
+  SalesContactsContactIdRoute: typeof SalesContactsContactIdRoute
+  SalesContactsIndexRoute: typeof SalesContactsIndexRoute
   SalesTemplatesIndexRoute: typeof SalesTemplatesIndexRoute
 }
 
@@ -2030,6 +2175,8 @@ const SalesRouteChildren: SalesRouteChildren = {
   SalesSubscriptionsRoute: SalesSubscriptionsRoute,
   SalesTeachersRoute: SalesTeachersRoute,
   SalesIndexRoute: SalesIndexRoute,
+  SalesContactsContactIdRoute: SalesContactsContactIdRoute,
+  SalesContactsIndexRoute: SalesContactsIndexRoute,
   SalesTemplatesIndexRoute: SalesTemplatesIndexRoute,
 }
 

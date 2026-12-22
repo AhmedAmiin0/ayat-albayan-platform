@@ -35,6 +35,7 @@ const ACTIONS: Strategy = {
   reschedule_answer: none,
   lesson_started: none,
   lesson_ended: none,
+  lesson_reopened: none,
   lesson_resource: resourceActions,
 };
 

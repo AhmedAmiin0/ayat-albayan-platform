@@ -1,0 +1,1 @@
+export { CatalogFrame } from './CatalogFrame';

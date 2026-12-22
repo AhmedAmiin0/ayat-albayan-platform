@@ -19,6 +19,18 @@ describe('lessonRoomSends (R-CLS)', () => {
     expect(api.writes()).toEqual([{ method: 'POST', path: `/lessons/${LESSON}/end` }]);
   });
 
+  it('«أعِد فتح الحلقة» posts the reopen and answers the room state, parsed', async () => {
+    const state = {
+      endedAt: null,
+      reopened: true,
+      end_opens_at: '2026-11-16T10:35:00.000Z',
+      server_now: '2026-11-16T10:10:00.000Z',
+    };
+    const { api, sends } = make(async () => state);
+    await expect(sends.reopen(LESSON)).resolves.toEqual(state);
+    expect(api.writes()).toEqual([{ method: 'POST', path: `/lessons/${LESSON}/room/reopen` }]);
+  });
+
   it('refuses an end answer without the stamp', async () => {
     await expect(make(async () => ({})).sends.end(LESSON)).rejects.toThrow();
   });
