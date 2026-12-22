@@ -31,8 +31,8 @@ const threadReads = () =>
 
 const show = (role: UserRole = 'admin') => renderWithQuery(<CrmInboxList />, crmClient({ role }));
 
-async function searchFor(words: string) {
-  const field = await screen.findByLabelText(LABEL);
+async function searchFor(words: string, label = LABEL) {
+  const field = await screen.findByLabelText(label);
   await fireEvent.changeText(field, words);
   await fireEvent(field, 'submitEditing');
 }
@@ -110,14 +110,20 @@ test.each(['admin', 'sales'] as const)('%s starts a new chat from the list', asy
   expect(screen.getByLabelText(t.inbox.newChat.phone)).toBeTruthy();
 });
 
-test('a teacher searches by name or text only and starts no chat', async () => {
+test('a teacher finds her chats by name, never sees a number and starts no chat', async () => {
+  const ref = `t_${'p'.repeat(43)}`;
+  const items = [{ ...thread, phone_e164: ref, display_name: 'أم يوسف' }];
+  mockApi.answer('GET', '/threads', { items, total: 1, page: 1, pageSize: 25 });
   await renderWithQuery(
     <ThreadModeProvider value={{ kind: 'teacher', teacherId: 't-abrar' }}>
       <CrmInboxList />
     </ThreadModeProvider>,
     crmClient({ role: 'teacher' }),
   );
-  expect(await screen.findByLabelText(t.inbox.searchPlaceholderTeacher)).toBeTruthy();
+  await searchFor('يوسف', t.inbox.searchPlaceholderTeacher);
+  await fireEvent.press(await screen.findByText('أم يوسف'));
+  expect(router.push).toHaveBeenCalledWith(`/teacher/chats/${ref}`);
+  expect(screen.queryByText(/\+966/)).toBeNull();
   expect(screen.queryByLabelText(LABEL)).toBeNull();
   expect(screen.queryByRole('button', { name: t.inbox.newChat.title })).toBeNull();
 });
