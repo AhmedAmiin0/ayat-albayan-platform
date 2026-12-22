@@ -44,6 +44,21 @@ function resultOf(shown: Shown | null) {
   return { head: resultHead(shown.answer), skipped, open: openWord(skipped) };
 }
 
+type Offer = ReturnType<typeof useBulkChoices>;
+
+const CLOSED = { title: '', notes: [], choices: [], read: undefined };
+
+/** The open action's sheet: its title, what it says, its choices and the read behind them. */
+const sheetOf = (open: BulkKind | null, offer: Offer) =>
+  open === null
+    ? CLOSED
+    : {
+        title: BULK_TITLES[open],
+        notes: BULK_NOTES[open],
+        choices: offer.choices[open],
+        read: offer.reads[open],
+      };
+
 /** Each action on the picked contacts; the answer says which were done and which were skipped. */
 export function useBulkBar(p: BulkBarProps) {
   const access = useContactsAccess();
@@ -70,9 +85,7 @@ export function useBulkBar(p: BulkBarProps) {
     capText: atCap(p.selected) ? B.max.replace('{n}', String(CRM_BULK_MAX)) : null,
     actions: bulkActions(access.can, p.selected.length),
     open,
-    title: open === null ? '' : BULK_TITLES[open],
-    notes: open === null ? [] : BULK_NOTES[open],
-    choices: useBulkChoices({ access, open, selected: p.selected }),
+    sheet: sheetOf(open, useBulkChoices({ access, open, selected: p.selected })),
     busy: all.some((w) => w.isPending),
     result: resultOf(result),
     skippedOpen,

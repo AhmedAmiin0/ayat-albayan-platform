@@ -55,3 +55,8 @@ test('one column on the number: no such line', async () => {
   await mapWith([{ kind: 'name' }, { kind: 'phone' }, { kind: 'ignore' }]);
   expect(screen.queryByText(TWO)).toBeNull();
 });
+
+test('a new tag takes at most 60 characters, as the server keeps', async () => {
+  await mapWith([{ kind: 'name' }, { kind: 'phone' }, { kind: 'ignore' }]);
+  expect(screen.getByLabelText(I.newTag)).toHaveProp('maxLength', 60);
+});

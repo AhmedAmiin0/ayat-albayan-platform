@@ -10,6 +10,7 @@ import {
   contactWrites,
 } from '@/inbox/leads/crm/contacts/contacts-api';
 import { lastWriteError } from '@/inbox/leads/crm/contacts/contact-errors';
+import { pickRead } from '@/inbox/leads/crm/contacts/parts/PickSheet';
 import { useContactsWrite } from '@/inbox/leads/crm/contacts/use-contacts-write';
 import type { ContactTagsProps } from './ContactTags.types';
 
@@ -42,7 +43,8 @@ function tagRow(
 
 /** The contact's live tags; add one, remove one, or make a new one and add it at once. */
 export function useContactTags(p: ContactTagsProps) {
-  const all = useQuery(crmTagsQuery(catalogCalls)).data?.items ?? [];
+  const tagsRead = useQuery(crmTagsQuery(catalogCalls));
+  const all = tagsRead.data?.items ?? [];
   const [picking, setPicking] = useState(false);
   const [name, setName] = useState('');
   const tag = useContactsWrite(contactWrites.tag, () => setPicking(false));
@@ -58,6 +60,7 @@ export function useContactTags(p: ContactTagsProps) {
       .filter((g) => held.has(g.id))
       .map((g) => tagRow(g, p.editable ? untag.mutate : null, p.contactId)),
     choices: live.filter((g) => !held.has(g.id)).map((g) => ({ value: g.id, label: g.name })),
+    read: pickRead(tagsRead),
     picking,
     pick: () => {
       tag.reset();

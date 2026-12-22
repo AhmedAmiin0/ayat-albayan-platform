@@ -44,11 +44,12 @@ export function BulkBar(props: BulkBarProps) {
       <PickSheet
         key={bar.open ?? 'closed'}
         open={bar.open !== null}
-        title={bar.title}
+        title={bar.sheet.title}
         testID="contacts-bulk-sheet"
-        choices={bar.open === null ? [] : bar.choices[bar.open]}
+        choices={bar.sheet.choices}
+        read={bar.sheet.read}
         confirm={B.apply}
-        notes={bar.notes}
+        notes={bar.sheet.notes}
         error={bar.error}
         busy={bar.busy}
         onConfirm={bar.confirm}

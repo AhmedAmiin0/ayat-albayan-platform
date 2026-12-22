@@ -109,3 +109,8 @@ test('loading, empty and failed look different; a failed read offers a retry', a
   expect(await screen.findByText(G.loadFailed)).toBeTruthy();
   expect(screen.getByRole('button', { name: t.mobile.retry })).toBeTruthy();
 });
+
+test('the tag name field takes at most 60 characters', async () => {
+  await renderWithQuery(<TagsScreen />, contactsClient());
+  expect(await screen.findByTestId('tag-name')).toHaveProp('maxLength', 60);
+});

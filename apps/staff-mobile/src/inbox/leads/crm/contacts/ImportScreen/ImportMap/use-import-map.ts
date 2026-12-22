@@ -14,6 +14,7 @@ import {
   targetWord,
 } from '@/inbox/leads/crm/contacts/ImportScreen/import-targets';
 import type { ImportChoices } from '@/inbox/leads/crm/contacts/ImportScreen/ImportScreen.types';
+import { pickRead } from '@/inbox/leads/crm/contacts/parts/PickSheet';
 import type { PillGroup } from '@/inbox/leads/crm/contacts/parts/PillGroups/PillGroups.types';
 import type { ImportMapProps } from './ImportMap.types';
 
@@ -91,7 +92,8 @@ const choiceGroups = ({ c, set, tags, people, me }: GroupsAsk): PillGroup[] => [
 
 /** Each column's target (picked on a sheet), the duplicate rule, country, tag and owner. */
 export function useImportMap(p: ImportMapProps) {
-  const fields = itemsOf(useQuery(crmFieldsQuery(catalogCalls)).data);
+  const fieldsRead = useQuery(crmFieldsQuery(catalogCalls));
+  const fields = itemsOf(fieldsRead.data);
   const tags = itemsOf(useQuery(crmTagsQuery(catalogCalls)).data);
   const people = useContactPeople(true);
   const { me } = useContactsAccess();
@@ -105,6 +107,7 @@ export function useImportMap(p: ImportMapProps) {
     sheetOpen: column !== null,
     sheetTitle: p.job.columns[column ?? -1] ?? '',
     targets: targetChoices(fields),
+    targetsRead: pickRead(fieldsRead),
     pickTarget: (key: string) => {
       set({ mapping: p.choices.mapping.map((k, i) => (i === column ? key : k)) });
       setColumn(null);

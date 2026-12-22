@@ -12,6 +12,7 @@ import {
   ME,
   pageOf,
   rowOf,
+  tagOf,
 } from '@/inbox/leads/crm/contacts/testing/contacts-test-kit';
 
 const mockApi = mockCall();
@@ -116,4 +117,17 @@ test('adding to a chat list makes the inbox’s lists and chats stale', async ()
   await fireEvent.press(sheet.getByRole('button', { name: B.apply }));
   await waitFor(() => expect(client.getQueryState(['threads', 'all'])?.isInvalidated).toBe(true));
   expect(lists()).toBeGreaterThan(before);
+});
+
+test('a tags read that failed says so with a retry, never «no choices»', async () => {
+  const failing = { then: (_ok: unknown, fail: (e: Error) => void) => fail(new TypeError('down')) };
+  mockApi.answer('GET', '/crm/tags', failing);
+  await pickBoth();
+  await fireEvent.press(screen.getByRole('button', { name: B.addTag }));
+  const sheet = within(await screen.findByTestId('contacts-bulk-sheet'));
+  expect(await sheet.findByText(t.common.loadFailed)).toBeTruthy();
+  expect(sheet.queryByText(t.crm.contacts.phone.noChoices)).toBeNull();
+  mockApi.answer('GET', '/crm/tags', { items: [tagOf()] });
+  await fireEvent.press(sheet.getByRole('button', { name: t.mobile.retry }));
+  expect(await sheet.findByRole('radio', { name: tagOf().name })).toBeTruthy();
 });
