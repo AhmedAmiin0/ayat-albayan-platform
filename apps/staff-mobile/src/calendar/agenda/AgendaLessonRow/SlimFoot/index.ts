@@ -1,0 +1,1 @@
+export { SlimFoot } from './SlimFoot';

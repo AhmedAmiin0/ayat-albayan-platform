@@ -1,7 +1,6 @@
 import { templateCatalogRoutes, type ThreadView } from '@ab/shared';
-import { lessonRatingCalls } from '@ab/client-core';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useRef, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
 import { View } from 'react-native';
 import {
   usePermissions,
@@ -12,25 +11,21 @@ import {
   AppText,
   Button,
   ErrorLine,
-  call,
 } from '@ab/mobile-kit';
-import { requestId } from '@/core/lib/http/request-id';
 import { adminTemplates } from '@/inbox/composer/templates';
 import { InlineConfirm } from '@/core/ui/feedback/InlineConfirm';
-import { refreshInbox } from '@/inbox/thread/hooks/inbox-sync';
-import { markOwnSend } from '@/inbox/thread/anchor/own-send';
+import type { RatingSend } from './rating-send.types';
 import { ratingApproved, ratingDone, ratingError } from './rating-words';
 
-const ratings = lessonRatingCalls(call);
-
-/** Idempotent: one request id per confirmed attempt kept across retries (rule 8). */
+/** The confirm and the result; the send itself, and its request id, belong to the chat (`send`). */
 export function SendRating({
   thread,
+  send,
 }: {
   thread: Pick<ThreadView, 'phone_e164' | 'guardian_id' | 'display_name'>;
+  send: RatingSend;
 }) {
   const { color } = useTheme();
-  const client = useQueryClient();
   const allowed = usePermissions()('feedback.write');
   const guardian = !!thread.guardian_id && allowed;
   const [asking, setAsking] = useState(false);
@@ -39,32 +34,23 @@ export function SendRating({
     queryFn: adminTemplates.list,
     enabled: guardian,
   });
-  const id = useRef(requestId());
-  const send = useMutation({
-    mutationFn: () => ratings.send({ phone: thread.phone_e164 }, { clientRequestId: id.current }),
-    onMutate: () => markOwnSend(thread.phone_e164),
-    onSuccess: (row) => {
-      // A row Meta refused is a finished attempt: asking again is a new one.
-      if (row.status === 'failed') id.current = requestId();
-      void refreshInbox(client, thread.phone_e164);
-    },
-    onSettled: () => setAsking(false),
-  });
   if (!guardian) return null;
   const approved = ratingApproved(templates.data);
-  const done = ratingDone(send.data);
+  const done = ratingDone(send.row);
+  // A send still running when the sheet was closed and opened again shows its busy confirm.
+  const confirming = (asking || send.pending) && !done && !send.error;
   const out = !!done && !done.error;
   const note = { fontFamily: type.ui[500], fontSize: type.size.xs, color: color.ink2 };
   const name = thread.display_name ?? thread.phone_e164;
   return (
     <View style={{ gap: 4 }}>
-      {asking ? (
+      {confirming ? (
         <InlineConfirm
           message={t.mobileLeads.ratingConfirm.replace('{name}', name)}
-          confirmLabel={send.isPending ? t.inbox.rating.sending : t.inbox.rating.send}
-          busy={send.isPending}
-          onConfirm={() => send.mutate()}
-          onCancel={() => !send.isPending && setAsking(false)}
+          confirmLabel={send.pending ? t.inbox.rating.sending : t.inbox.rating.send}
+          busy={send.pending}
+          onConfirm={send.send}
+          onCancel={() => !send.pending && setAsking(false)}
         />
       ) : (
         <Button
@@ -88,7 +74,7 @@ export function SendRating({
         </AppText>
       ) : null}
       {done?.error ? <ErrorLine message={done.text} /> : null}
-      {send.isError ? <ErrorLine message={ratingError(send.error)} /> : null}
+      {send.error ? <ErrorLine message={ratingError(send.error)} /> : null}
     </View>
   );
 }

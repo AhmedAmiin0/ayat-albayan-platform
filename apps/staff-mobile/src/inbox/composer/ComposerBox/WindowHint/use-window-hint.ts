@@ -11,13 +11,13 @@ export function useWindowHint({ thread }: WindowHintProps) {
   const { color } = useTheme();
   const words = hintWords(replyWindow(thread?.last_inbound_at ?? null, useNow().toISOString()));
   return {
-    ...words,
+    words,
     row: { flexDirection: 'row', alignItems: 'center', gap: space[1] } satisfies ViewStyle,
     dot: {
       width: DOT,
       height: DOT,
       borderRadius: shape.radius.pill,
-      backgroundColor: words.soon ? color.act : color.ok,
+      backgroundColor: words?.soon === true ? color.act : color.ok,
     } satisfies ViewStyle,
     text: {
       fontFamily: type.ui[400],

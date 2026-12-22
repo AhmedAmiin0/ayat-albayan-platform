@@ -1,7 +1,7 @@
 import type { WindowBar } from '@ab/client-core';
 import type { MessageStatus } from '@ab/catalog';
 import { View } from 'react-native';
-import { t, Button, AppText, shape, type, useTheme } from '@ab/mobile-kit';
+import { t, Button, AppText, shape, space, type, useTheme } from '@ab/mobile-kit';
 
 type ClosedBar = Exclude<WindowBar, 'open'>;
 
@@ -17,40 +17,53 @@ interface ReopenBarProps {
   onCarry?: (() => void) | null;
 }
 
-const TEXT: Record<ClosedBar, string> = {
-  reopen: t.inbox.reopenBar.closed,
-  sent: t.inbox.reopenBar.sent,
+const R = t.inbox.reopenBar;
+
+/** What the row shows: short beside the reopen button; a reader hears the whole sentence. */
+const SHOWN: Record<ClosedBar, string> = {
+  reopen: R.closedShort,
+  sent: R.sent,
   none_allowed: t.inbox.composer.noAllowedHelp,
 };
+const SPOKEN: Record<ClosedBar, string> = { ...SHOWN, reopen: R.closed };
 
 const tickLine = (tick: MessageStatus | null): string | null =>
-  tick ? t.inbox.reopenBar.status.replace('{status}', t.enums.messageStatus[tick]) : null;
+  tick ? R.status.replace('{status}', t.enums.messageStatus[tick]) : null;
 
-/** Shown when the 24 h window has closed. */
+/** Shown when the 24 h window has closed: one row, its words and the reopen button inline. */
 export function ReopenBar(props: ReopenBarProps) {
   const { bar, tick, held, canReopen, onReopen, onCarry } = props;
   const { color } = useTheme();
   const small = { fontFamily: type.ui[500], fontSize: type.size['2xs'], color: color.ink };
-  const lines = [TEXT[bar], bar === 'sent' ? tickLine(tick) : null];
-  const heldLine = bar === 'sent' && held ? t.inbox.reopenBar.held : null;
+  const sent = bar === 'sent';
+  const lines = [sent ? tickLine(tick) : null, sent && held ? R.held : null];
   return (
     <View
       testID="reopen-bar"
-      style={{ gap: 6, padding: 8, borderRadius: shape.radius.md, backgroundColor: color.goldWash }}
+      style={{
+        gap: space[1],
+        padding: space[2],
+        borderRadius: shape.radius.md,
+        backgroundColor: color.goldWash,
+      }}
     >
-      {[...lines, heldLine].map((line) =>
+      <View
+        testID="reopen-row"
+        style={{ flexDirection: 'row', alignItems: 'center', gap: space[2] }}
+      >
+        <AppText accessibilityLabel={SPOKEN[bar]} style={{ ...small, flex: 1 }}>
+          {SHOWN[bar]}
+        </AppText>
+        {bar === 'reopen' && canReopen ? <Button label={R.action} onPress={onReopen} /> : null}
+      </View>
+      {lines.map((line) =>
         line ? (
           <AppText key={line} accessibilityLabel={line} style={small}>
             {line}
           </AppText>
         ) : null,
       )}
-      {bar === 'reopen' && canReopen ? (
-        <Button label={t.inbox.reopenBar.action} onPress={onReopen} />
-      ) : null}
-      {onCarry ? (
-        <Button variant="secondary" label={t.inbox.reopenBar.carry} onPress={onCarry} />
-      ) : null}
+      {onCarry ? <Button variant="secondary" label={R.carry} onPress={onCarry} /> : null}
     </View>
   );
 }

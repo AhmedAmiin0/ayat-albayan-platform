@@ -1,10 +1,4 @@
-import {
-  applyLessonEvent,
-  correctionTargets,
-  type CorrectTo,
-  type LessonEvent,
-  type LessonView,
-} from '@ab/schedule';
+import { correctionTargets, type CorrectTo, type LessonEvent, type LessonView } from '@ab/schedule';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { MakeupAction } from '@/booking/makeup/MakeupAction';
@@ -17,6 +11,7 @@ import { studentNames } from '@/today';
 import type { useLessonAction } from '@/today/lib/use-lesson-action';
 import { ButtonRow } from '@/core/ui/actions';
 import { useLessonStatusText } from '@/core/ui/feedback/lesson-status';
+import { canDo, confirmLeads } from '@/calendar/agenda/lesson-can';
 
 interface RowCorrectionProps {
   lesson: LessonView;
@@ -49,8 +44,7 @@ interface LessonRowActionsProps {
 /** docs/07 §6: each action shows only when the API offered it and the state machine allows it. */
 export function LessonRowActions({ lesson, action, onReschedule, onEditTime, onLeave }: LessonRowActionsProps) {
   const [cancelling, setCancelling] = useState(false);
-  const can = (e: LessonEvent) =>
-    lesson.allowed_events.includes(e) && applyLessonEvent(lesson.status, e) !== null;
+  const can = (e: LessonEvent) => canDo(lesson, e);
   const busy = action.busyId === lesson.id;
   const error = action.errorFor(lesson.id);
   const who = studentNames(lesson);
@@ -77,7 +71,7 @@ export function LessonRowActions({ lesson, action, onReschedule, onEditTime, onL
       />
     );
   }
-  const lead = confirmable && lesson.status === 'scheduled' && !joinOpen;
+  const lead = required && confirmLeads(lesson, joinOpen);
   const confirm = () => action.confirm(lesson.id);
   return (
     <View style={{ gap: 8 }}>

@@ -109,7 +109,7 @@ test('no note when the window is closed, even with a line', async () => {
     messages: [inbound],
     thread: { ...closedWindow, last_inbound_line: 'notifications', reply_line: 'notifications' },
   });
-  expect(await screen.findByText(t.inbox.reopenBar.closed)).toBeTruthy();
+  expect(await screen.findByLabelText(t.inbox.reopenBar.closed)).toBeTruthy();
   expect(anyReplyFrom()).toHaveLength(0);
 });
 
