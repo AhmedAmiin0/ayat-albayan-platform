@@ -1,5 +1,5 @@
 import { t } from '@ab/mobile-kit';
-import { clockAt, leadAge, pluralForm, shownName } from './format';
+import { clockAt, leadAge, pluralForm, shownName, waitAge } from './format';
 
 const NOW = new Date('2026-10-01T12:00:00Z');
 const ago = (ms: number) => new Date(NOW.getTime() - ms).toISOString();
@@ -34,6 +34,17 @@ test.each([
   [45 * 24 * 60 * MIN, age.days.other.replace('{n}', '45')],
 ])('leadAge %i ms ago → %s', (ms, text) => {
   expect(leadAge(ago(ms), NOW)).toBe(text);
+});
+
+test.each([
+  [0, age.now],
+  [12, age.minutes.other.replace('{n}', '12')],
+  [59, age.minutes.other.replace('{n}', '59')],
+  [60, age.hours.one],
+  [600, age.hours.few.replace('{n}', '10')],
+  [13913, age.days.few.replace('{n}', '9')],
+])('waitAge %i minutes → %s: minutes, then hours, then days', (minutes, text) => {
+  expect(waitAge(minutes)).toBe(text);
 });
 
 test('a clock ahead of the server never prints a negative age', () => {

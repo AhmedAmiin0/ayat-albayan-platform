@@ -38,7 +38,7 @@ beforeEach(() => {
 });
 afterEach(() => jest.useRealTimers());
 
-test('admin on a teacher’s calendar: a tap opens the details with the row’s «عدّل الوقت» and «غيّر الميعاد»', async () => {
+test('admin on a teacher’s calendar: a tap opens the details with «عدّل الوقت» and «غيّر الميعاد»', async () => {
   await renderWithQuery(<TeacherCalendarScreen />);
   await fireEvent.press(
     await screen.findByRole('button', {
@@ -46,10 +46,11 @@ test('admin on a teacher’s calendar: a tap opens the details with the row’s 
     }),
   );
   expect(screen.getByText(t.lessons.sheet.about)).toBeTruthy();
+  // Only the sheet holds them: the row keeps its lead and ⋯.
   expect(
     screen.getAllByRole('button', { name: `${t.lessons.rescheduleSubmit} — يوسف أحمد` }),
-  ).toHaveLength(2);
+  ).toHaveLength(1);
   expect(screen.getAllByRole('button', { name: new RegExp(`^${t.editTime.action}`) })).toHaveLength(
-    2,
+    1,
   );
 });

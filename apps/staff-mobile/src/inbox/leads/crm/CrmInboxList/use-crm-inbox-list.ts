@@ -25,14 +25,37 @@ const shownTab = (picked: CrmListTab | null, tabs: readonly CrmListTab[]): CrmLi
   picked !== null && tabs.includes(picked) ? picked : (tabs[0] ?? 'today');
 
 /** The tab, channel and person picked; a tab the view no longer shows falls back to the first. */
+function useListPicks(tabs: readonly CrmListTab[]) {
+  const [picked, setPicked] = useState<CrmListTab | null>(null);
+  const [channel, setChannel] = useState<ChannelChoice>('all');
+  const [assignee, setAssignee] = useState<string | undefined>(undefined);
+  return {
+    tab: shownTab(picked, tabs),
+    channel,
+    assignee,
+    onTab: (next: CrmListTab) => {
+      setAssignee(undefined);
+      setPicked(next);
+    },
+    onChannel: setChannel,
+    onPerson: (who: string | undefined) => {
+      setAssignee(who);
+      setPicked('all');
+    },
+    onReset: () => {
+      setChannel('all');
+      setAssignee(undefined);
+    },
+  };
+}
+
+/** The gated list's rows for the picked tab and filters, and how a row opens its chat. */
 export function useCrmInboxList() {
   const viewer = useCrmViewer();
   const preview = useCrmPreview();
   const view = crmListTabs({ role: viewer.role ?? 'assistant', keys: viewer.keys, preview });
-  const [picked, setPicked] = useState<CrmListTab | null>(null);
-  const [channel, setChannel] = useState<ChannelChoice>('all');
-  const [assignee, setAssignee] = useState<string | undefined>(undefined);
-  const tab = shownTab(picked, view.tabs);
+  const picks = useListPicks(view.tabs);
+  const { tab, channel, assignee } = picks;
   const sqlTab = inboxTabSchema.safeParse(tab).data ?? 'mine';
   const filter = crmListFilter({ tab: sqlTab, channel, assignee, as: preview });
   const query = useInfiniteQuery({
@@ -48,14 +71,6 @@ export function useCrmInboxList() {
     crmScope.getState().open({ thread: row.thread, id: row.conversation_id, serverNow });
     router.push(inTree(base, threadLink(row.thread, mode)));
   };
-  const pickTab = (next: CrmListTab) => {
-    setAssignee(undefined);
-    setPicked(next);
-  };
-  const pickPerson = (who: string | undefined) => {
-    setAssignee(who);
-    setPicked('all');
-  };
   return {
     today: tab === 'today',
     paged: usePagedQuery(query, rowsOf),
@@ -63,14 +78,9 @@ export function useCrmInboxList() {
     open,
     teacher: [viewer.role, preview].includes('teacher'),
     filters: {
+      ...picks,
       tabs: view.tabs.map((value) => ({ value, label: TAB_WORDS[value] })),
-      tab,
-      onTab: pickTab,
-      channel,
-      onChannel: setChannel,
       teamStrip: view.teamStrip,
-      assignee,
-      onPerson: pickPerson,
       preview,
     },
   };

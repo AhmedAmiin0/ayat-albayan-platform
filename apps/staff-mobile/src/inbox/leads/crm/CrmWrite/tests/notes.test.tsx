@@ -1,5 +1,5 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react-native';
-import { ChatComposer, t, type ComposerTab } from '@ab/mobile-kit';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react-native';
+import { ChatComposer, space, t, type ComposerTab } from '@ab/mobile-kit';
 import { aTeamPerson } from '@ab/shared/testing';
 import { mockCall } from '@ab/testing/mock-call';
 import { renderWithQuery } from '@/test/query';
@@ -65,14 +65,35 @@ test('without inbox.notes: no «ملاحظة داخلية» tab', async () => {
   expect(screen.queryByRole('tab', { name: N.label })).toBeNull();
 });
 
-test('«ملاحظة داخلية»: the note box, its warning, and «حفظ الملاحظة» with its @ mention', async () => {
+test('«ملاحظة داخلية»: the warning is the field’s placeholder, not a line of its own', async () => {
   await show();
   await fireEvent.press(screen.getByRole('tab', { name: N.label }));
-  expect(screen.getByText(N.excluded)).toBeTruthy();
-  await fireEvent.changeText(screen.getByLabelText(N.placeholder), 'اتصلي بها مساءً');
+  expect(screen.getByLabelText(N.field)).toBeTruthy();
+  expect(screen.queryByText(N.excluded)).toBeNull();
+});
+
+test('the @ sits beside «حفظ الملاحظة», in a row inset from the box that may shrink', async () => {
+  await show();
+  await fireEvent.press(screen.getByRole('tab', { name: N.label }));
+  const row = screen.getByTestId('note-actions');
+  expect(row).toHaveStyle({
+    flexDirection: 'row',
+    flexShrink: 1,
+    paddingEnd: space[1],
+    paddingVertical: space[1],
+  });
+  expect(within(row).getByRole('button', { name: t.crm.inbox.screen.mention })).toBeTruthy();
+  expect(within(row).getByRole('button', { name: N.save })).toBeTruthy();
+  expect(screen.getByTestId('note-save')).toHaveStyle({ flexShrink: 1 });
+});
+
+test('«حفظ الملاحظة» saves the note with its @ mention', async () => {
+  await show();
+  await fireEvent.press(screen.getByRole('tab', { name: N.label }));
+  await fireEvent.changeText(screen.getByLabelText(N.field), 'اتصلي بها مساءً');
   await fireEvent.press(screen.getByRole('button', { name: t.crm.inbox.screen.mention }));
   await fireEvent.press(await screen.findByRole('button', { name: 'هند' }));
-  expect(screen.getByLabelText(N.placeholder)).toHaveDisplayValue('اتصلي بها مساءً @هند ');
+  expect(screen.getByLabelText(N.field)).toHaveDisplayValue('اتصلي بها مساءً @هند ');
   await fireEvent.press(screen.getByRole('button', { name: N.save }));
   await waitFor(() =>
     expect(mockApi.writes()).toContainEqual(
@@ -82,7 +103,7 @@ test('«ملاحظة داخلية»: the note box, its warning, and «حفظ ا�
       }),
     ),
   );
-  await waitFor(() => expect(screen.getByLabelText(N.placeholder)).toHaveDisplayValue(''));
+  await waitFor(() => expect(screen.getByLabelText(N.field)).toHaveDisplayValue(''));
   await fireEvent.press(screen.getByRole('tab', { name: t.inbox.reply.action }));
   expect(screen.getByLabelText('reply-box')).toBeTruthy();
 });

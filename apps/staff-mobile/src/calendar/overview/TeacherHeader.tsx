@@ -8,7 +8,7 @@ import { teacherMeta, timeOffLine, windowsLine } from './overview-text';
 
 interface TeacherHeaderProps {
   agenda: TeacherAgenda;
-  /** Day view: the day's windows as a faint line. */
+  /** Day view: the day's windows join the meta line. */
   showWindows: boolean;
 }
 
@@ -24,6 +24,8 @@ export function TeacherHeader({ agenda, showWindows }: TeacherHeaderProps) {
     lineHeight: type.lineHeight(type.size.xs),
   };
   const available = showWindows ? windowsLine(agenda.windows, cycle, tz) : null;
+  // One truncated line, so a teacher's lessons start right under the name.
+  const meta = [teacherMeta(teacher), available].filter(Boolean).join(' · ');
   return (
     // Sticky over the rows (SectionList): the page's own ground, so nothing shows through.
     <View style={{ gap: 2, paddingTop: 10, paddingBottom: 2, backgroundColor: color.margin }}>
@@ -52,10 +54,13 @@ export function TeacherHeader({ agenda, showWindows }: TeacherHeaderProps) {
         </AppText>
         <Chevron to="next" color={color.lapis} size={16} />
       </Pressable>
-      <AppText style={{ ...faint, color: color.ink2, fontVariant: ['tabular-nums'] }}>
-        {teacherMeta(teacher)}
+      <AppText
+        testID="teacher-meta"
+        numberOfLines={1}
+        style={{ ...faint, color: color.ink2, fontVariant: ['tabular-nums'] }}
+      >
+        {meta}
       </AppText>
-      {available ? <AppText style={{ ...faint, color: color.ink3 }}>{available}</AppText> : null}
       {agenda.timeOff.map((off) => (
         <AppText key={off.id} style={{ ...faint, color: color.ink2 }}>
           {timeOffLine(off, cycle)}

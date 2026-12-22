@@ -43,22 +43,21 @@ function useAvailability(viewer: CrmViewer, preview: boolean) {
   return allowed ? { value, busy: save.isPending, change } : null;
 }
 
-/** The preview choice and the availability switch: each only for who holds its keys. */
-export function useCrmListMenu() {
+/**
+ * The preview choice and the availability switch: each only for who holds its keys. A preview
+ * pick leaves the sheet, so the list it changed is in view.
+ */
+export function useListSettings(onPicked: () => void) {
   const viewer = useCrmViewer();
   const preview = useCrmPreview();
-  const [open, setOpen] = useState(false);
   const availability = useAvailability(viewer, preview !== undefined);
   const canPreview = viewer.can('inbox.preview_as');
   const pick = (value: string) => {
     crmScope.getState().setPreview(crmInboxPreviewRoleSchema.safeParse(value).data);
-    setOpen(false);
+    onPicked();
   };
   return {
     shown: canPreview || availability !== null,
-    open,
-    show: () => setOpen(true),
-    close: () => setOpen(false),
     preview: canPreview ? { views: VIEWS, value: preview ?? OWN, pick } : null,
     availability,
   };

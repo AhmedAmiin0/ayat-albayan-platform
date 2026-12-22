@@ -8,6 +8,7 @@ import { PillButton } from '@/core/ui/primitives/PillButton';
 import { ThreadMenu } from '@/inbox/thread/components/ThreadMenu';
 import { ChildLines, FamilyList, LINE } from '@/inbox/subscription/ChildLines';
 import { type FamilySummary, familySummary } from '@/inbox/subscription/subscription-summary';
+import { StudentFold } from '@/inbox/subscription/StudentFold';
 import { badgeChip, subscribeAction, type SubscribeAction } from '@/inbox/subscription/subscription-words';
 
 interface SubscriptionPanelProps {
@@ -16,7 +17,10 @@ interface SubscriptionPanelProps {
   phone: string;
 }
 
-/** R-SUB-01: one row to leave room for messages; nothing for a teacher's or unknown number. */
+/**
+ * R-SUB-01: one row to leave room for messages, a family's or a child's lines folded behind a
+ * tap; nothing for a teacher's or unknown number.
+ */
 export function SubscriptionPanel({ data, phone }: SubscriptionPanelProps) {
   const { color } = useTheme();
   const [open, setOpen] = useState(false);
@@ -51,7 +55,9 @@ export function SubscriptionPanel({ data, phone }: SubscriptionPanelProps) {
         ) : (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 1 }}>
             {chip ? <StatusChip {...chip} size="sm" /> : null}
-            {only?.subscription ? <ChildLines student={only} /> : null}
+            {only?.subscription ? (
+              <StudentFold student={only} open={open} onToggle={() => setOpen((v) => !v)} />
+            ) : null}
           </View>
         )}
         {action ? <SubscribePill action={action} /> : null}
@@ -59,6 +65,7 @@ export function SubscriptionPanel({ data, phone }: SubscriptionPanelProps) {
       {summary && open ? (
         <FamilyList packaged={summary.packaged} noPackage={summary.noPackage} />
       ) : null}
+      {only?.subscription && open ? <ChildLines student={only} /> : null}
     </View>
   );
 }

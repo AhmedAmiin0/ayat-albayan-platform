@@ -3,6 +3,7 @@ import type { CrmInboxTeam } from '@ab/shared';
 import { useQuery } from '@tanstack/react-query';
 import { t, type FilterPill } from '@ab/mobile-kit';
 import { crmCalls } from '@/inbox/leads/crm/crm-api';
+import { waitAge } from '@/inbox/shared/format';
 import type { TeamNowProps } from './TeamNow.types';
 
 const S = t.crm.inbox.screen;
@@ -27,13 +28,10 @@ function pillsOf(team: CrmInboxTeam | undefined): FilterPill<string>[] {
   return [{ value: ALL, label: S.teamAll }, ...people, none];
 }
 
-/** The strip's title, then the oldest unanswered wait in minutes (server clock). */
-const headingOf = (team: CrmInboxTeam | undefined): string => {
+/** The oldest unanswered wait (server clock) in minutes, hours or days; none while none waits. */
+const waitOf = (team: CrmInboxTeam | undefined): string | null => {
   const minutes = team ? oldestMinutes(team) : null;
-  const title = t.crm.inbox.team.title;
-  return minutes === null
-    ? title
-    : `${title} · ${t.crm.inbox.team.oldestUnanswered.replace('{minutes}', String(minutes))}`;
+  return minutes === null ? null : t.crm.inbox.team.oldestWait.replace('{age}', waitAge(minutes));
 };
 
 export function useTeamNow(p: TeamNowProps) {
@@ -46,5 +44,5 @@ export function useTeamNow(p: TeamNowProps) {
     p.onPerson(value === ALL ? undefined : value);
   };
   const value = p.unassigned ? NONE : (p.assignee ?? ALL);
-  return { pills: pillsOf(team), value, pick, heading: headingOf(team) };
+  return { pills: pillsOf(team), value, pick, wait: waitOf(team) };
 }

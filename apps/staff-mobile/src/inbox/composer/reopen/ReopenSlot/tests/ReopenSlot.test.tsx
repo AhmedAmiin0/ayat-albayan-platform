@@ -70,7 +70,7 @@ test('no template allowed: the help line and no button', async () => {
 
 test('templates, none on the chat line: why, and no button', async () => {
   await show([plainReminder]);
-  expect(await screen.findByText(t.inbox.reopenBar.closed)).toBeTruthy();
+  expect(await screen.findByLabelText(t.inbox.reopenBar.closed)).toBeTruthy();
   // The button waits for the list: gone once it loads with nothing on the chat line.
   await waitFor(() =>
     expect(screen.queryByRole('button', { name: t.inbox.reopenBar.action })).toBeNull(),

@@ -25,6 +25,7 @@ const TEAM = teamOf({
   unassigned: 3,
   oldest_unanswered_at: '2026-12-18T06:47:30.000Z',
 });
+const openSheet = async () => fireEvent.press(await screen.findByTestId('crm-filter-button'));
 const lastQuery = () => queryOf(listPaths(crmRequests(mockApi).map((r) => r.path)).at(-1) ?? '');
 
 beforeEach(() => {
@@ -34,8 +35,11 @@ beforeEach(() => {
 
 test('«الفريق الآن»: each person with open chats, the unassigned count and the oldest wait', async () => {
   await renderWithQuery(<CrmInboxList />, crmClient({ role: 'admin' }));
-  const oldest = t.crm.inbox.team.oldestUnanswered.replace('{minutes}', '12');
-  expect(await screen.findByText(`${t.crm.inbox.team.title} · ${oldest}`)).toBeTruthy();
+  await openSheet();
+  const minutes = t.mobile.age.minutes.other.replace('{n}', '12');
+  const oldest = t.crm.inbox.team.oldestWait.replace('{age}', minutes);
+  expect(screen.getByRole('header', { name: t.crm.inbox.team.title })).toBeTruthy();
+  expect(await screen.findByText(oldest)).toBeTruthy();
   expect(screen.getByText('زهراء 4')).toBeTruthy();
   expect(screen.getByText('ليلى 1')).toBeTruthy();
   expect(screen.getByText(`${t.crm.inbox.tabs.unassigned} 3`)).toBeTruthy();
@@ -43,6 +47,7 @@ test('«الفريق الآن»: each person with open chats, the unassigned cou
 
 test('a person filters the whole set by them; «غير مسندة» opens the unassigned tab', async () => {
   await renderWithQuery(<CrmInboxList />, crmClient({ role: 'admin' }));
+  await openSheet();
   await fireEvent.press(await screen.findByText('زهراء 4'));
   await waitFor(() =>
     expect(lastQuery()).toMatchObject({ tab: 'all', assignee: ZAHRA.build().id }),
@@ -55,24 +60,40 @@ test('a person filters the whole set by them; «غير مسندة» opens the un
 test('no unanswered message: no wait line', async () => {
   answerCrm(mockApi, { team: teamOf() });
   await renderWithQuery(<CrmInboxList />, crmClient({ role: 'admin' }));
+  await openSheet();
   expect(await screen.findByText(t.crm.inbox.team.title)).toBeTruthy();
+  expect(screen.queryByText(/^Oldest|أقدم/)).toBeNull();
 });
 
 test('sales never see the strip nor ask for the team', async () => {
   await renderWithQuery(<CrmInboxList />, crmClient({ role: 'sales' }));
   await waitFor(() => expect(lastQuery().tab).toBe('mine'));
+  await openSheet();
   expect(screen.queryByTestId('team-now')).toBeNull();
   expect(crmRequests(mockApi).some((r) => r.path.startsWith('/crm/inbox/team'))).toBe(false);
 });
 
-test('under the header, as the board: the channels, then the tabs, then the team strip', async () => {
+test('the sheet in order: the channels, then the team strip, then the list settings', async () => {
   await renderWithQuery(<CrmInboxList />, crmClient({ role: 'admin' }));
+  await openSheet();
   const team = await screen.findByTestId('team-now');
-  const order = flat(screen.getByTestId('crm-filters'));
+  const order = flat(screen.getByTestId('crm-filter-sheet'));
   const at = (node: typeof team) => order.indexOf(node);
   const channels = screen.getByLabelText(t.crm.inbox.screen.channels);
-  const tabs = screen.getByLabelText(t.crm.inbox.screen.listLabel);
+  const settings = screen.getByLabelText(t.crm.inbox.preview.label);
   expect(at(channels)).toBeGreaterThan(-1);
-  expect(at(channels)).toBeLessThan(at(tabs));
-  expect(at(tabs)).toBeLessThan(at(team));
+  expect(at(channels)).toBeLessThan(at(team));
+  expect(at(team)).toBeLessThan(at(settings));
+});
+
+test('over the list: the tabs, the filter button at the row’s end, then the chips', async () => {
+  await renderWithQuery(<CrmInboxList />, crmClient({ role: 'admin' }));
+  await openSheet();
+  await fireEvent.press(await screen.findByText('زهراء 4'));
+  const order = flat(screen.getByTestId('crm-filters'));
+  const tabs = order.indexOf(screen.getByLabelText(t.crm.inbox.screen.listLabel));
+  const button = order.indexOf(screen.getByTestId('crm-filter-button'));
+  expect(tabs).toBeGreaterThan(-1);
+  expect(tabs).toBeLessThan(button);
+  expect(button).toBeLessThan(order.indexOf(await screen.findByTestId('filter-chips')));
 });

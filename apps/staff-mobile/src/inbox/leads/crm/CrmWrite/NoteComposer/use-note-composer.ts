@@ -46,7 +46,7 @@ export function useNoteComposer({ id }: NoteComposerProps) {
   });
   const body = text.trim();
   return {
-    text: { value: text, onChangeText: setText, label: N.placeholder },
+    text: { value: text, onChangeText: setText, label: N.field },
     send: {
       disabled: body === '' || save.isPending,
       onSend: () => save.mutate({ body, mentions: mentionsIn(text, mentions.picked) }),
