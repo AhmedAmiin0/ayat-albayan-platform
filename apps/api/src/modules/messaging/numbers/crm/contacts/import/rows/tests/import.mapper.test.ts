@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CrmImportRecord } from '@/modules/messaging/numbers/crm/contacts/store';
-import { toImport } from '../import.mapper';
+import { toImport } from '@/modules/messaging/numbers/crm/contacts/import/rows';
 
 const RECORD: CrmImportRecord = {
   id: '70000000-0000-4000-8000-000000000071',
