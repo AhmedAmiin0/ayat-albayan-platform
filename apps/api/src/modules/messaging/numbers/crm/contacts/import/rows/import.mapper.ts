@@ -73,6 +73,7 @@ export function toImport(r: CrmImportRecord, view: ImportView): CrmImport {
     row_count: r.row_count,
     summary: summaryOf.parse(r.settings),
     totals: totalsOf(r, view.repeated),
+    rule: settingsOf(r)?.rule ?? null,
     created_at: r.created_at,
     finished_at: r.finished_at,
   });

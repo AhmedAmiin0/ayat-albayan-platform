@@ -13,6 +13,7 @@ export const importOf = (patch: Partial<CrmImport> = {}): CrmImport => ({
   row_count: 2,
   summary: null,
   totals: null,
+  rule: null,
   created_at: SERVER_NOW,
   finished_at: null,
   ...patch,

@@ -119,6 +119,8 @@ export const crmImportSchema = z.object({
   row_count: z.number().int().min(0),
   summary: crmImportSummarySchema.nullable(),
   totals: crmImportSummarySchema.nullable(),
+  /** The duplicate rule saved with the choices (null before the preview): the report names it. */
+  rule: crmImportRuleSchema.nullable().default(null),
   created_at: instant,
   finished_at: instant.nullable(),
 });

@@ -77,6 +77,7 @@ export const anImport = (patch: Partial<CrmImport> = {}): CrmImport => ({
   row_count: 12,
   summary: null,
   totals: null,
+  rule: null,
   created_at: NOW,
   finished_at: null,
   ...patch,
