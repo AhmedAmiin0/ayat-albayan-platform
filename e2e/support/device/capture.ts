@@ -14,13 +14,17 @@ const headerOf = (frame: Buffer, pixels: number): number =>
 const isLit = (frame: Buffer, at: number): boolean =>
   Math.max(frame[at] ?? 0, frame[at + 1] ?? 0, frame[at + 2] ?? 0) > DARK;
 
-function litRows(frame: Buffer): number[] {
-  const width = frame.readUInt32LE(0);
-  const height = frame.readUInt32LE(4);
-  const header = headerOf(frame, width * height);
+interface Pixels {
+  data: Buffer;
+  width: number;
+  height: number;
+  offset: number;
+}
+
+function litRows({ data, width, height, offset }: Pixels): number[] {
   return Array.from({ length: height }, (_, y) => {
     let lit = 0;
-    for (let x = 0; x < width; x += 1) lit += isLit(frame, header + (y * width + x) * 4) ? 1 : 0;
+    for (let x = 0; x < width; x += 1) lit += isLit(data, offset + (y * width + x) * 4) ? 1 : 0;
     return lit / width;
   });
 }
@@ -28,12 +32,28 @@ function litRows(frame: Buffer): number[] {
 const mean = (rows: readonly number[]): number =>
   rows.length === 0 ? 0 : rows.reduce((a, b) => a + b, 0) / rows.length;
 
-/** The share of lit pixels in the whole frame and in the app area (0 = fully black). */
-export function litShare(frame: Buffer): LitShare {
-  const rows = litRows(frame);
+const round = (n: number): number => Math.round(n * 10_000) / 10_000;
+
+function shareOf(pixels: Pixels): LitShare {
+  const rows = litRows(pixels);
   const bar = Math.ceil(rows.length * BAR_SHARE);
-  const round = (n: number): number => Math.round(n * 10_000) / 10_000;
   return { whole: round(mean(rows)), app: round(mean(rows.slice(bar, rows.length - bar))) };
+}
+
+/** The share of lit pixels in a raw screencap frame and in its app area (0 = fully black). */
+export function litShare(frame: Buffer): LitShare {
+  const width = frame.readUInt32LE(0);
+  const height = frame.readUInt32LE(4);
+  return shareOf({ data: frame, width, height, offset: headerOf(frame, width * height) });
+}
+
+/** The same for each RGBA frame of a decoded video (frames of width x height, back to back). */
+export function litShares(video: Buffer, size: { width: number; height: number }): LitShare[] {
+  const bytes = size.width * size.height * 4;
+  const count = Math.floor(video.length / bytes);
+  return Array.from({ length: count }, (_, i) =>
+    shareOf({ data: video, ...size, offset: i * bytes }),
+  );
 }
 
 const WINDOW = /^\s*Window #\d+ Window\{(.+)\}:\s*$/;

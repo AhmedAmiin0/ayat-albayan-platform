@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { litShare, secureWindows } from '../capture.ts';
+import { litShare, litShares, secureWindows } from '../capture.ts';
 
 /** A raw screencap: 16-byte header (width, height, format, colour space), then RGBA rows. */
 function raw(width: number, height: number, lit: (x: number, y: number) => boolean): Buffer {
@@ -57,4 +57,11 @@ test('every window of the package is listed with its SECURE flag', () => {
 
 test('another package has no windows here', () => {
   assert.deepEqual(secureWindows(DUMP, 'com.ayatalbayan.admin'), []);
+});
+
+test('each frame of a decoded video is measured on its own', () => {
+  const black = Buffer.alloc(2 * 20 * 4);
+  const lit = Buffer.alloc(2 * 20 * 4, 255);
+  const shares = litShares(Buffer.concat([black, lit]), { width: 2, height: 20 });
+  assert.deepEqual(shares, [{ whole: 0, app: 0 }, { whole: 1, app: 1 }]);
 });

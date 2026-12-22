@@ -1,0 +1,38 @@
+import { type ChildProcess, execFileSync, spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { join } from 'node:path';
+import { SHOTS } from './adb';
+import { litShares } from './capture';
+import type { LitShare } from './device.types';
+
+// `adb shell screenrecord`: the shell's own recorder, which needs no MediaProjection, so it runs
+// beside the app's own screen share. Phone size, about 1 Mbit/s (60 s stays under 9 MB).
+
+const SIZE = '1080x2400';
+const BIT_RATE = '1000000';
+
+/** Starts a recording of at most `seconds` on the phone; stop it with finishRecording. */
+export function startRecording(file: string, seconds: number): ChildProcess {
+  const args = ['shell', 'screenrecord', '--size', SIZE, '--bit-rate', BIT_RATE];
+  return spawn('adb', [...args, '--time-limit', String(seconds), `/sdcard/${file}`], {
+    stdio: 'inherit',
+  });
+}
+
+/** Ends the recording (or waits for its time limit) and copies the file into SHOTS. */
+export async function finishRecording(recorder: ChildProcess, file: string): Promise<string> {
+  execFileSync('adb', ['shell', 'pkill', '-INT', 'screenrecord']);
+  await Promise.race([once(recorder, 'exit'), new Promise((r) => setTimeout(r, 10_000))]);
+  const local = join(SHOTS, file);
+  execFileSync('adb', ['pull', `/sdcard/${file}`, local]);
+  return local;
+}
+
+const PROBE = { width: 108, height: 240 };
+
+/** Lit pixels of two frames a second of a recording (ffmpeg), to prove it came out black. */
+export function videoShares(file: string): LitShare[] {
+  const scale = `fps=2,scale=${PROBE.width}:${PROBE.height}`;
+  const args = ['-v', 'error', '-i', file, '-vf', scale, '-f', 'rawvideo', '-pix_fmt', 'rgba', '-'];
+  return litShares(execFileSync('ffmpeg', args, { maxBuffer: 512 * 1024 * 1024 }), PROBE);
+}

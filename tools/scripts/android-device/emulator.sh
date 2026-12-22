@@ -4,6 +4,7 @@ set -euo pipefail
 image='system-images;android-34;google_apis;x86_64'
 sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
 export ANDROID_AVD_HOME="$HOME/.android/avd"
+export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
 mkdir -p "$ANDROID_AVD_HOME"
 yes | "$sdk/sdkmanager" --licenses > /dev/null || true
 "$sdk/sdkmanager" --install emulator platform-tools "$image" > /dev/null
