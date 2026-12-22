@@ -4,7 +4,7 @@ import { teacherFixture, teacherRowFixture } from '@ab/shared/testing';
 import { SLOTS } from '@/teaching/reschedule/fixtures';
 import { muscat, pending } from '@/today/testing/fixtures';
 import { answered } from '@/today/testing/answered';
-import { FakeBackend } from '@/test/fake-backend';
+import { FakeBackend } from '@/test/backend';
 import { abrar, answeredOverview, omar } from '@/calendar/overview/overview-fixtures';
 
 // Week 26 Sep - 2 Oct 2026 (Riyadh, UTC+3); now is Thursday 1 Oct 16:20.

@@ -51,14 +51,18 @@ export class RoomPresenceRepo {
       .or(olderThan(e.at)));
   }
 
-  /** Ending the room or room_finished: everyone inside is out; no more events follow. */
+  /**
+   * Ending the room or room_finished: everyone inside is out. Ordered like the rest: the old room's
+   * late room_finished must not put out someone who rejoined after a reopen.
+   */
   async leaveAll(lessonId: string, at: string): Promise<void> {
     done(await this.db
       .from('classroom_participants')
       .update({ left_at: at, presence_at: at })
       .eq('lesson_id', lessonId)
       .not('entered_at', 'is', null)
-      .is('left_at', null));
+      .is('left_at', null)
+      .or(olderThan(at)));
   }
 
   /** Is anyone inside this lesson's room now? */

@@ -5202,6 +5202,7 @@
       "joinClosesAfterMin": "After this nobody can join; guest links created from now on expire then.",
       "defaultMeetingTitle": "Used when a meeting is created without a title.",
       "meetingMaxMinutes": "Every five minutes, meetings and lesson rooms open longer than this are closed automatically; their recording is kept. A lesson room stays open while the teacher and the student are both in it, until the room's closing time after the lesson. A lesson's status, attendance and the teacher's earnings never change. 0 turns the automatic close off.",
+      "endForAllBeforeMin": "The «End the lesson for everyone» button shows for the teacher and the admin only this many minutes before the lesson ends, and the server refuses an earlier end, so a mistaken tap cannot close the lesson on the family. «Leave» is always available.",
       "meetingLinkAuto": "This is the default for teachers whose lesson attendance is set to «Follow the academy setting»; it can be changed per teacher from the teacher's page. When on, the platform's online classroom links replace the teacher's fixed link: the guardian gets a personal join link with the reminder before the lesson, not with the booking confirmation, and the teacher gets the lesson's classroom page. Without the classroom server configured no link is sent; until Meta approves the «Online classroom link» template, the guardian's reminder carries no link.",
       "meetingsInApp": "When on, online lessons and internal meetings open inside the mobile app with audio and video. When off, they open in the browser as before. Needs app version 0.4.0 or later; older versions always open the browser. Nothing changes on the website.",
       "classroomMushafEnabled": "When on, the teacher can share a Quran page in the platform lesson room and mark the words the student got wrong, which then reach the lesson report. When off, the «Share the Quran page» button is hidden in every app. Google Meet lessons never show it.",
@@ -5258,6 +5259,7 @@
     "joinClosesAfterMin": "Room closes after the lesson (minutes)",
     "defaultMeetingTitle": "Default internal meeting title",
     "meetingMaxMinutes": "Longest open meeting or lesson room (minutes)",
+    "endForAllBeforeMin": "End for everyone opens before the lesson ends (minutes)",
     "meetingLinkAuto": "Default: lessons in the academy platform",
     "meetingsInApp": "Lessons and meetings inside the mobile app",
     "classroomMushafEnabled": "Share the Quran page in lessons",
@@ -5799,8 +5801,10 @@
       "join_not_open_yet": "The room is not open yet; it opens 15 minutes before the lesson",
       "join_closed": "The lesson time is over",
       "link_invalid": "This link is not valid",
-      "lesson_ended": "This lesson has ended and cannot be joined again",
+      "lesson_ended": "The lesson was ended for everyone. It can be joined again only if it is reopened within its time",
       "lesson_not_live": "The lesson cannot be ended now: its time has not started and nobody is in the room",
+      "end_not_open_yet": "You can end the lesson for everyone only in its last minutes. To leave on your own, use the leave button.",
+      "reopen_closed": "The lesson time is over, so it cannot be reopened",
       "link_expired": "This link has expired",
       "too_many_requests": "Too many attempts, try again in a moment",
       "template_not_approved": "Meta has not approved the lesson link template yet",
@@ -9881,6 +9885,7 @@
         "few": "The lesson has ended · {n} minutes",
         "other": "The lesson has ended · {n} minutes"
       },
+      "lessonReopened": "The lesson was reopened",
       "lessonResource": "New lesson material",
       "resourceKinds": {
         "file": "File",
@@ -11354,6 +11359,7 @@
   "chatCards": {
     "lessonStarted": "The lesson started",
     "lessonEnded": "The lesson ended · {minutes} min",
+    "lessonReopened": "The lesson was reopened",
     "meetingInvite": "Meeting invitation"
   },
   "crmSections": {
@@ -11573,6 +11579,632 @@
         "availOn": "Available",
         "availOff": "Away"
       }
+    },
+    "contacts": {
+      "api": {
+        "invalidReasonColumn": "Reason left out",
+        "invalidReasons": {
+          "no_phone_or_handle": "No number or account",
+          "invalid_phone": "Invalid number",
+          "ambiguous_phone": "Number with an unknown country",
+          "damaged_phone": "Number damaged by a spreadsheet",
+          "invalid_field": "Value does not fit the field type",
+          "name_too_long": "Name longer than 200 characters",
+          "tag_too_long": "Tag longer than 60 characters",
+          "note_too_long": "Note longer than 4,000 characters",
+          "value_too_long": "Value longer than 500 characters",
+          "academy_number": "One of the academy's own numbers"
+        }
+      },
+      "common": {
+        "twoPhoneColumns": "Two columns for the number: only the first number in each row is kept",
+        "title": "Contacts",
+        "views": {
+          "all": "All",
+          "leads": "Leads",
+          "guardians": "Guardians",
+          "unowned": "No owner"
+        },
+        "types": {
+          "guardian": "Guardian",
+          "teacher": "Teacher",
+          "lead": "Lead",
+          "contact": "Contact"
+        },
+        "nameSource": {
+          "guardian": "Name from the guardian's record; edit it there",
+          "teacher": "Name from the teacher's record; edit it there",
+          "lead": "Name from the lead's record; edit it there",
+          "typed": "Name typed in contacts"
+        },
+        "skip": {
+          "not_found": "Not found, or not one you may see",
+          "no_chat": "Has no chat yet",
+          "already": "Already done",
+          "owned": "Owned by someone else",
+          "two_guardians": "Both are linked to a guardian (two families)",
+          "two_teachers": "Both are linked to a teacher",
+          "same": "They are the same contact"
+        },
+        "fieldKinds": {
+          "text": "Text",
+          "number": "Number",
+          "date": "Date",
+          "boolean": "Yes or no",
+          "choice": "Choice from a list"
+        },
+        "noOwner": "No owner",
+        "noName": "No name",
+        "noNumberYet": "No number yet",
+        "errors": {
+          "handle_taken": "This account belongs to another contact",
+          "tag_name_taken": "A tag with this name exists",
+          "view_name_taken": "You already have a saved view with this name",
+          "invalid_field_value": "The value does not fit the field's kind",
+          "file_too_large": "The file is larger than 5 MB",
+          "too_many_rows": "The file has more than 5,000 rows",
+          "not_csv": "Pick a CSV file",
+          "empty_file": "The file is empty",
+          "phone_taken": "This number belongs to another contact",
+          "field_name_taken": "A field with this name exists",
+          "choices_removed": "A saved choice cannot be removed; only add new ones",
+          "too_many_columns": "The file has more than 60 columns",
+          "unreadable": "The file could not be read; pick another one",
+          "failed": "Could not save. Try again."
+        },
+        "type": {
+          "guardian": "Guardian",
+          "teacher": "Teacher",
+          "lead": "Lead",
+          "contact": "Contact"
+        },
+        "fieldKind": {
+          "text": "Text",
+          "number": "Number",
+          "date": "Date",
+          "boolean": "Yes / no",
+          "choice": "Choice from a list"
+        },
+        "unnamed": "No name",
+        "archive": "Archive",
+        "unarchive": "Unarchive",
+        "archived": "Archived",
+        "rename": "Rename",
+        "tone": "Colour {n}"
+      },
+      "phone": {
+        "off": "Contacts are not available",
+        "noChoices": "No choices yet",
+        "list": {
+          "pick": "Select {name}",
+          "views": "Contact views",
+          "search": "Name, number or account",
+          "filter": "Filter",
+          "saveView": "Saved views",
+          "empty": "No contacts match this view",
+          "loadFailed": "Contacts could not be loaded."
+        },
+        "bulk": {
+          "result": "Done: {done} · Skipped: {skipped}",
+          "addTag": "Add tag",
+          "removeTag": "Remove tag",
+          "assign": "Assign to…",
+          "assignTitle": "Assign to",
+          "list": "Add to a list",
+          "merge": "Merge duplicates",
+          "mergeTitle": "Merge two contacts",
+          "toMe": "Me",
+          "toNobody": "No owner",
+          "picked": "{n} selected",
+          "apply": "Apply",
+          "mergeNote": "Pick the contact that stays. The other's channels, tags, fields and links move to it; no official record changes.",
+          "skippedRow": "{name}: {reason}",
+          "skippedOpen": "Show skipped ({n})",
+          "skippedTitle": "Skipped and why",
+          "pickedCount": {
+            "one": "1 contact selected",
+            "two": "2 contacts selected",
+            "few": "{n} contacts selected",
+            "other": "{n} contacts selected"
+          },
+          "selectShown": "Select shown",
+          "unselectShown": "Unselect shown",
+          "clear": "Clear selection",
+          "max": "You can select up to {n}",
+          "mergeWarn": "When both have a value in the same field, the kept contact's value stays. A merge cannot be undone."
+        },
+        "filters": {
+          "any": "All",
+          "mine": "Me",
+          "title": "Filter contacts",
+          "tag": "Tag",
+          "channel": "Channel",
+          "stage": "Stage",
+          "owner": "Owner",
+          "field": "Custom field",
+          "apply": "Apply",
+          "clear": "Clear filters",
+          "stageLead": "Lead: {stage}",
+          "stageStudent": "Student: {stage}"
+        },
+        "views": {
+          "title": "Saved views",
+          "name": "View name",
+          "rename": "Save the new name",
+          "save": "Save the current view",
+          "renameOne": "Rename {name}",
+          "deleteOne": "Delete {name}",
+          "deleteTitle": "Delete view",
+          "deleteBody": "Delete the view «{name}»? Contacts are not affected."
+        },
+        "menu": {
+          "create": "New contact",
+          "import": "Import CSV",
+          "tags": "Tags",
+          "fields": "Custom fields",
+          "select": "Select several"
+        },
+        "tags": {
+          "title": "Tags",
+          "none": "No tags yet.",
+          "remove": "Remove",
+          "removeOne": "Remove tag {name}",
+          "add": "Add tag",
+          "newName": "New tag",
+          "create": "Create and add the tag"
+        },
+        "fields": {
+          "title": "Custom fields",
+          "none": "No custom fields yet.",
+          "editOne": "Edit {name}",
+          "clear": "Clear the value"
+        },
+        "contact": {
+          "title": "Contact",
+          "openLead": "Open the lead's page",
+          "openStudent": "Open student file {n}",
+          "openTeacher": "Open the teacher's page",
+          "owner": "Owner: {name}",
+          "channels": "Channels",
+          "noChannels": "No channels yet.",
+          "openChat": "Open the chat",
+          "notes": "Notes",
+          "noNotes": "No notes."
+        },
+        "form": {
+          "badHandle": "Write the account without spaces, like name.123",
+          "needOne": "Write a WhatsApp number or an Instagram or Facebook account",
+          "editTitle": "Edit contact",
+          "newTitle": "New contact",
+          "name": "Name",
+          "phone": "WhatsApp number",
+          "instagram": "Instagram account",
+          "messenger": "Facebook account",
+          "removeHandle": "Remove {handle}"
+        },
+        "tagsScreen": {
+          "title": "Tags",
+          "name": "Tag name",
+          "color": "Colour",
+          "create": "Create tag",
+          "count": {
+            "one": "1 contact",
+            "two": "2 contacts",
+            "few": "{n} contacts",
+            "other": "{n} contacts"
+          },
+          "archived": "Archived",
+          "restore": "Restore",
+          "archive": "Archive",
+          "restoreOne": "Restore tag {name}",
+          "archiveOne": "Archive tag {name}",
+          "editOne": "Edit tag {name}",
+          "tones": {
+            "green": "Green",
+            "gold": "Gold",
+            "blue": "Blue",
+            "pink": "Pink",
+            "purple": "Purple",
+            "teal": "Teal"
+          },
+          "editTitle": "Edit tag",
+          "loadFailed": "Tags could not be loaded."
+        },
+        "fieldsScreen": {
+          "title": "Custom fields",
+          "name": "Field name",
+          "kind": "Field kind",
+          "choice": "New choice",
+          "addChoice": "Add the choice",
+          "removeChoice": "Delete choice {name}",
+          "create": "Create field",
+          "archived": "Archived",
+          "restore": "Restore",
+          "archive": "Archive",
+          "editOne": "Edit field {name}",
+          "archiveOne": "Archive field {name}",
+          "restoreOne": "Restore field {name}",
+          "editTitle": "Edit field",
+          "loadFailed": "Fields could not be loaded.",
+          "savedChoices": "Saved choices stay as they are; you can add new ones."
+        },
+        "import": {
+          "title": "Import contacts from a file",
+          "targets": {
+            "ignore": "Ignore",
+            "name": "Name",
+            "phone": "WhatsApp number",
+            "instagram": "Instagram account",
+            "messenger": "Facebook account",
+            "tags": "Tags (comma separated)",
+            "note": "Internal note"
+          },
+          "fieldTarget": "{name} (custom field)",
+          "rules": {
+            "fill": "Fill only missing data and change nothing else",
+            "replace": "Replace with the new values",
+            "skip": "Skip the row"
+          },
+          "countries": {
+            "SA": "Saudi Arabia",
+            "EG": "Egypt",
+            "AE": "UAE",
+            "QA": "Qatar",
+            "KW": "Kuwait",
+            "OM": "Oman"
+          },
+          "noTag": "No tag",
+          "ownerNone": "No owner",
+          "ownerAuto": "Share among sales automatically",
+          "mapLead": "File: {file} · Match each column to a platform field. Leave the columns you do not need as «Ignore».",
+          "pickTarget": "Pick the field",
+          "rule": "If the number or account already exists",
+          "country": "Country of local numbers",
+          "tag": "Add a tag to everyone imported",
+          "owner": "Assign to",
+          "toReview": "Next: review",
+          "summary": {
+            "rows": "Rows in the file",
+            "created": "New contacts",
+            "existing": "Already there",
+            "skipped": "Rows skipped",
+            "invalid": "Invalid rows",
+            "repeated": "Rows repeated in the file",
+            "no_phone": "Rows with no number: their note is not kept and they get no owner"
+          },
+          "invalidFile": "Invalid rows",
+          "shareInvalid": "Share the invalid rows ({n})",
+          "matchNote": "People already here are matched by phone number or Instagram or Facebook account, so nobody is repeated. A registered guardian stays linked to their students, and nothing is sent to anyone.",
+          "run": "Start the import",
+          "resume": "Continue the import",
+          "failed": "The import could not finish. Try again.",
+          "finished": "The import is complete.",
+          "running": "Importing; the result shows here when it ends.",
+          "done": "Back to contacts",
+          "stepOf": "Step {n} of {total}: {name}",
+          "steps": {
+            "pick": "Upload the file",
+            "map": "Match columns",
+            "review": "Review",
+            "run": "Import"
+          },
+          "pickLead": "Pick a CSV file of up to 5 MB and 5,000 rows. Nothing is imported before the review.",
+          "pick": "Pick a CSV file",
+          "newTag": "Or type a new tag name",
+          "existingBy": {
+            "fill": "Already there: completed",
+            "replace": "Already there: replaced",
+            "skip": "Already there: skipped"
+          },
+          "existingDone": {
+            "fill": "Already there: missing data completed",
+            "replace": "Already there: values replaced",
+            "skip": "Already there: left unchanged"
+          }
+        },
+        "skip": {
+          "no_chat": "Has no chat yet"
+        }
+      },
+      "web": {
+        "nav": "Contacts",
+        "list": {
+          "subtitle": "Every person once, with all their channels and their status in the academy",
+          "import": "Import CSV",
+          "create": "New contact",
+          "tags": "Tags",
+          "fields": "Custom fields",
+          "viewsLabel": "Views",
+          "views": {
+            "all": "All",
+            "leads": "Leads",
+            "guardians": "Guardians",
+            "unowned": "No owner"
+          },
+          "saveView": "+ Save current view",
+          "viewName": "View name",
+          "saveViewTitle": "Save the current view",
+          "renameViewTitle": "Rename the view",
+          "viewActions": "Actions for view {name}",
+          "deleteView": "Delete view",
+          "deleteViewConfirm": "Delete the view “{name}”? Contacts are not affected.",
+          "viewNameTaken": "You already have a view with this name",
+          "search": "Name, number or handle",
+          "filtersLabel": "Filter contacts",
+          "filter": {
+            "tag": "Tag",
+            "channel": "Channel",
+            "stage": "Stage",
+            "owner": "Owner",
+            "all": "All",
+            "field": "+ Custom field",
+            "fieldPick": "Custom field",
+            "fieldValue": "Field value",
+            "fieldApply": "Apply",
+            "fieldClear": "Remove the field filter",
+            "fieldNone": "No field",
+            "mine": "Me",
+            "stageLead": "Lead: {stage}",
+            "stageStudent": "Student: {stage}"
+          },
+          "columns": {
+            "select": "Select all",
+            "name": "Name",
+            "channels": "Channels",
+            "type": "Type",
+            "stage": "Stage",
+            "tags": "Tags",
+            "owner": "Owner",
+            "last": "Last contact"
+          },
+          "selectRow": "Select {name}",
+          "noNumber": "No number yet",
+          "showing": "Showing {from}–{to} of {total}",
+          "showingSome": "Showing {from}–{to}",
+          "pager": "Contact pages",
+          "empty": "No contacts in this view."
+        },
+        "bulk": {
+          "label": "Actions on the selection",
+          "selected": {
+            "one": "1 selected",
+            "two": "2 selected",
+            "few": "{n} selected",
+            "other": "{n} selected"
+          },
+          "max": "At most {n} contacts can be selected at a time",
+          "addTag": "Add tag",
+          "removeTag": "Remove tag",
+          "assign": "Assign to…",
+          "addList": "Add to list",
+          "merge": "Merge duplicates",
+          "clear": "Clear selection",
+          "pickTag": "Pick the tag",
+          "pickPerson": "Pick the person",
+          "pickList": "Pick the list",
+          "me": "Me",
+          "nobody": "No owner",
+          "apply": "Apply",
+          "done": {
+            "one": "Done on 1 contact",
+            "two": "Done on 2 contacts",
+            "few": "Done on {n} contacts",
+            "other": "Done on {n} contacts"
+          },
+          "skipped": {
+            "one": "1 left out",
+            "two": "2 left out",
+            "few": "{n} left out",
+            "other": "{n} left out"
+          },
+          "skippedRow": "{name}: {reason}",
+          "resultTitle": "Result",
+          "mergeTitle": "Merge two duplicate contacts",
+          "mergeHint": "Pick the contact that stays. Channels, chats, tags and fields move to it; no official record changes. When both have a value in the same field, the kept contact's value stays. A merge cannot be undone.",
+          "mergeKeep": "Stays",
+          "mergeConfirm": "Merge",
+          "merged": "Merged",
+          "mergeRefused": "Not merged: {reason}"
+        },
+        "contact": {
+          "back": "Contacts",
+          "nameFrom": {
+            "guardian": "Name from the guardian's record",
+            "teacher": "Name from the teacher's record",
+            "lead": "Name from the lead's record",
+            "typed": "Name typed in contacts"
+          },
+          "channels": "Channels",
+          "noChannels": "No channels yet.",
+          "tags": "Tags",
+          "noTags": "No tags.",
+          "addTag": "Add tag",
+          "removeTag": "Remove the tag {name}",
+          "newTag": "New tag",
+          "newTagName": "New tag name",
+          "createTag": "Create and add",
+          "fields": "Custom fields",
+          "noFields": "No custom fields.",
+          "fieldsLabel": "{name} value",
+          "clearValue": "Clear",
+          "invalidValue": "The value does not fit the field's type",
+          "notes": "Internal notes",
+          "noNotes": "No notes.",
+          "records": "Linked records",
+          "student": "Student file",
+          "teacher": "Teacher file",
+          "lead": "Lead record",
+          "noRecords": "Not linked to any academy record.",
+          "openChat": "Open the chat",
+          "chatStatus": "Chat status: {status}",
+          "owner": "Owner: {name}",
+          "type": "Type: {type}",
+          "stage": "Stage: {stage}",
+          "edit": "Edit"
+        },
+        "form": {
+          "createTitle": "New contact",
+          "editTitle": "Edit the contact",
+          "name": "Name",
+          "phone": "Phone number",
+          "phoneHint": "Pick the country, then type the number.",
+          "instagram": "Instagram handle",
+          "messenger": "Facebook handle",
+          "handleHint": "Without @",
+          "nameLocked": "The name comes from the official record and is not edited here.",
+          "nothingSent": "Nothing is sent and no lead is made.",
+          "phoneOrHandle": "Type at least one number or handle",
+          "handleTaken": "This handle belongs to another contact",
+          "create": "Add",
+          "save": "Save",
+          "created": "Contact added",
+          "saved": "Contact saved"
+        },
+        "tags": {
+          "title": "Tags",
+          "subtitle": "They organise contacts and drive filters and bulk actions.",
+          "add": "New tag",
+          "name": "Tag name",
+          "color": "Colour",
+          "contacts": {
+            "one": "1 contact",
+            "two": "2 contacts",
+            "few": "{n} contacts",
+            "other": "{n} contacts"
+          },
+          "empty": "No tags yet.",
+          "nameTaken": "A tag with this name exists",
+          "archiveHint": "Archiving hides the tag; it stays on its contacts.",
+          "editTitle": "Edit the tag"
+        },
+        "fields": {
+          "title": "Custom fields",
+          "subtitle": "Extra data for every contact, such as the student's name or the country.",
+          "add": "New field",
+          "name": "Field name",
+          "kind": "Type",
+          "choices": "Choices",
+          "choicesHint": "Separate the choices with commas.",
+          "savedChoices": "Saved choices (they stay as they are)",
+          "newChoices": "New choices",
+          "empty": "No custom fields yet.",
+          "archiveHint": "Archiving hides the field; its values are kept.",
+          "choices_kind": "A choice field needs at least one choice; other types take none",
+          "choices_repeat": "A choice is repeated",
+          "nameTaken": "A field with this name exists",
+          "editTitle": "Edit the field"
+        },
+        "import": {
+          "title": "Import a CSV file",
+          "heading": "Import contacts from a file",
+          "stepsLabel": "Import steps",
+          "steps": {
+            "upload": "1. Upload the file",
+            "map": "2. Match the columns",
+            "review": "3. Review",
+            "run": "4. Import"
+          },
+          "pick": "CSV file",
+          "pickHint": "Up to 5 MB and 5,000 rows. The first row holds the column names.",
+          "upload": "Upload the file",
+          "uploading": "Uploading the file…",
+          "errors": {
+            "file_too_large": "The file is larger than 5 MB",
+            "too_many_rows": "The file has more than 5,000 rows",
+            "not_csv": "This is not a CSV file",
+            "empty_file": "The file is empty"
+          },
+          "newFile": "Import a new file",
+          "mapIntro": "File: {file} · Match every column with a platform field. Leave the columns you do not need on “Ignore”.",
+          "columns": {
+            "column": "Column in the file",
+            "sample": "Sample from the file",
+            "target": "Platform field",
+            "status": "Status"
+          },
+          "targetOf": "Platform field for the column {column}",
+          "targets": {
+            "ignore": "Ignore",
+            "name": "Name",
+            "phone": "WhatsApp number",
+            "instagram": "Instagram handle",
+            "messenger": "Facebook handle",
+            "tags": "Tags (comma separated)",
+            "note": "Internal note",
+            "field": "{name} (custom field)"
+          },
+          "status": {
+            "matched": "Matched",
+            "ignored": "Not imported",
+            "phone": "Local numbers get the country code",
+            "check": "Check the values"
+          },
+          "ruleLegend": "If the number or handle already exists",
+          "rules": {
+            "fill": "Fill in missing data only and change nothing that exists",
+            "replace": "Replace with the new values",
+            "skip": "Skip the row"
+          },
+          "country": "Default country for local numbers",
+          "countries": {
+            "SA": "Saudi Arabia (+966)",
+            "EG": "Egypt (+20)",
+            "AE": "UAE (+971)",
+            "QA": "Qatar (+974)",
+            "KW": "Kuwait (+965)",
+            "OM": "Oman (+968)"
+          },
+          "summary": "What will happen",
+          "counts": {
+            "rows": "Rows in the file",
+            "created": "New contacts",
+            "existing": "Already exist",
+            "skipped": "Rows skipped",
+            "invalid": "Invalid rows",
+            "repeated": "Rows repeated in the file",
+            "no_phone": "Rows with no number: their note is not kept and they get no owner"
+          },
+          "explain": "We match existing people by phone number or by Instagram or Facebook handle, so nobody is duplicated. A registered guardian stays linked to their students.",
+          "download": "Download the invalid rows ({n})",
+          "downloadFailed": "Couldn't download the file",
+          "tag": "Tag everyone imported",
+          "noTag": "No tag",
+          "newTag": "Or type a new tag",
+          "owner": "Assign to",
+          "ownerNone": "No owner",
+          "ownerAuto": "Share among sales automatically",
+          "back": "Back",
+          "next": "Next",
+          "toReview": "Next: review",
+          "run": "Start the import",
+          "resume": "Continue the import",
+          "running": "Importing. You can leave this page; it carries on by itself.",
+          "progress": {
+            "one": "Importing 1 row…",
+            "two": "Importing 2 rows…",
+            "few": "Importing {n} rows…",
+            "other": "Importing {n} rows…"
+          },
+          "existingRule": {
+            "fill": "Already exist: completed",
+            "replace": "Already exist: replaced",
+            "skip": "Already exist: skipped"
+          },
+          "existingDone": {
+            "fill": "Already existed: missing data completed",
+            "replace": "Already existed: values replaced",
+            "skip": "Already existed: skipped"
+          },
+          "finished": "Import finished",
+          "failed": "The import could not finish",
+          "report": "Report",
+          "toList": "Back to contacts"
+        },
+        "panel": {
+          "tags": "Tags",
+          "fields": "Custom fields"
+        }
+      }
     }
   },
   "courseDays": {
@@ -11664,5 +12296,15 @@
       "trial": "Trial",
       "regular": "Regular"
     }
+  },
+  "roomReopen": {
+    "reopen": "Reopen the lesson",
+    "reopening": "Reopening the lesson…",
+    "teacherBody": "The lesson time is still running, so you can reopen it for the student and the family to come back.",
+    "familyBody": "The lesson was ended for everyone. If it is reopened within its time, you can enter again.",
+    "retry": "Try to enter again",
+    "reopened": "The lesson was reopened. You can enter now.",
+    "rejoin": "Enter the lesson",
+    "failed": "Could not reopen the lesson. Try again."
   }
 }

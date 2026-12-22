@@ -2,6 +2,7 @@ import type { Permission } from '@ab/catalog';
 import { canDo, type Me } from '@ab/web-kit';
 
 // The base role still gates /admin; inside, a custom role reaches only its permitted pages.
+// The order is the landing order (firstAllowedPage); the menu has its own.
 export const ADMIN_PAGES: readonly (readonly [prefix: string, permission: Permission])[] = [
   ['/admin/leads', 'leads.read'],
   ['/admin/inbox', 'inbox.read'],
@@ -31,6 +32,11 @@ export const ADMIN_PAGES: readonly (readonly [prefix: string, permission: Permis
   ['/admin/activity', 'activity.read'],
   ['/admin/roles', 'roles.manage'],
   ['/admin/users', 'users.read'],
+  // Last: these answer «not found» while the contacts switch is off, so they never are the landing.
+  ['/admin/contacts', 'contacts.read'],
+  ['/admin/contacts/tags', 'tags.manage'],
+  ['/admin/contacts/fields', 'fields.manage'],
+  ['/admin/contacts/import', 'contacts.import'],
 ];
 
 /** The /admin home is the dashboard. */

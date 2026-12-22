@@ -8,6 +8,7 @@ const words: ChannelCardWords = {
   ...{ rescheduleDeclined: 'رفض', newTime: 'جديد {time}', keptTime: 'كما هو {time}' },
   ...{ lessonStarted: 'بدأت', endsAt: 'تنتهي {time}' },
   lessonEnded: { one: 'دقيقة واحدة', two: 'دقيقتان', few: '{n} دقائق', other: '{n} دقيقة' },
+  lessonReopened: 'أُعيد فتحها',
   ...{ lessonResource: 'مادة', meetingInvite: 'دعوة', meetingAt: 'الموعد {time}', now: 'الآن' },
   resourceKinds: { file: 'ملف', link: 'رابط', voice: 'صوت' },
 };
@@ -86,5 +87,11 @@ describe('a chat card in the viewer words and zone', () => {
       true,
       'video',
     ]);
+  });
+  it('a reopen: its own line, nothing to decide or open', () => {
+    expect(lines({ type: 'lesson_reopened', lesson_id: ID, reopen_id: ID })).toEqual({
+      ...{ title: 'أُعيد فتحها', detail: null, icon: 'play', tone: 'success' },
+      ...{ decides: false, opens: false },
+    });
   });
 });

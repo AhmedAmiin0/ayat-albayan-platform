@@ -32,7 +32,7 @@ test('danger is outlined in the bad tone: label and edge, never a fill', async (
   expect(buttonLook('danger', palette.dark, false).ink).toBe(palette.dark.bad);
 });
 
-test('the label is ONE line spanning the button (never shrink-wrapped, «…» not a silent cut), ui 600 at body size', async () => {
+test('the label is ONE line spanning the button («…», not a silent cut), ui 600 at body size', async () => {
   await render(<Button label="Join the lesson" onPress={jest.fn()} />);
   const text = screen.getByText('Join the lesson');
   expect(text.props.numberOfLines).toBe(1);
@@ -41,10 +41,23 @@ test('the label is ONE line spanning the button (never shrink-wrapped, «…» n
   expect(StyleSheet.flatten(text.props.style)).toMatchObject({
     fontFamily: 'NotoSansArabic_600SemiBold',
     fontSize: 15,
-    flexGrow: 1,
     flexShrink: 1,
     textAlign: 'center',
   });
+  expect(styleOf('Join the lesson')).toMatchObject({
+    flexDirection: 'column',
+    alignItems: 'stretch',
+    justifyContent: 'center',
+  });
+});
+
+test('nothing in it grows, so in a row it takes its label’s width and leaves the rest', async () => {
+  await render(<Button label="إعادة فتح المحادثة" onPress={jest.fn()} />);
+  const label = StyleSheet.flatten(screen.getByText('إعادة فتح المحادثة').props.style);
+  for (const style of [label, styleOf('إعادة فتح المحادثة')]) {
+    expect(style).not.toHaveProperty('flexGrow');
+    expect(style).not.toHaveProperty('flex');
+  }
 });
 
 test('a leading icon gets the label colour', async () => {
@@ -52,8 +65,9 @@ test('a leading icon gets the label colour', async () => {
   await render(<Button label="انسخ الرابط" variant="secondary" icon={icon} onPress={jest.fn()} />);
   expect(icon).toHaveBeenCalledWith(light.ink);
   expect(screen.getByTestId('button-icon')).toBeTruthy();
-  // Its own width with an icon, so the two stay centred together.
-  expect(StyleSheet.flatten(screen.getByText('انسخ الرابط').props.style).flexGrow).toBe(0);
+  // Side by side, each its own width, so the two stay centred together.
+  const button = StyleSheet.flatten(screen.getByRole('button').props.style);
+  expect(button).toMatchObject({ flexDirection: 'row', alignItems: 'center' });
 });
 
 test('busy disables the press and is announced busy', async () => {

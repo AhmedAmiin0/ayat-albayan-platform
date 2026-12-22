@@ -54,7 +54,7 @@ export class StudentLinkService {
     const { name } = parseOrThrow(studentJoinSchema, call.body ?? {});
     const { student, lesson, win } = await this.resolve(call, now, false);
     if (!lesson) throw notFound('no_lesson');
-    assertNotEnded(lesson);
+    assertNotEnded(lesson, now);
     const who = { student_id: student.id };
     await assertStudentWindow({ lesson, now, win, rooms: this.admission, who });
     assertWindowOpen(lesson, now, win);
@@ -81,7 +81,7 @@ export class StudentLinkService {
     const key = { ip: `portal-link:${input.profileId}`, token: input.lessonId, userIsTest: input.userIsTest };
     this.limit.assert(key, now.getTime());
     const { lesson, win } = await this.portalLesson(input, now);
-    assertNotEnded(lesson);
+    assertNotEnded(lesson, now);
     const closesAt = linkExpiry(lesson, win);
     return this.family.issue({ lessonId: lesson.id, studentId: input.studentId, closesAt });
   }

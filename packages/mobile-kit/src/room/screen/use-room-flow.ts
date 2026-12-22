@@ -20,6 +20,7 @@ const roleOf = (joined: Joined) => joined?.role ?? null;
 const lockedChat = (joined: Joined): boolean => joined?.chat === false;
 
 const isMeet = (joined: Joined): boolean => joined?.meet === true;
+const endOpensOf = (joined: Joined): string | undefined => joined?.endOpensAt;
 
 /** The shared page rides on this session's room; one saved page per lesson or meeting. */
 const mushafInput = (
@@ -92,6 +93,7 @@ export function useRoomFlow(props: RoomScreenInput) {
     me: roleOf(session.joined),
     tiles: session.snap.tiles,
     onEnded: session.endedForAll,
+    endOpensAt: endOpensOf(session.joined),
   });
   useLeaveGuard(backSource, live, () => setSheet('leave'));
   const leave = () => {

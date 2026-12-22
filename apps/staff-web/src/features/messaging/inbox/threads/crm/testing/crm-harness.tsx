@@ -30,6 +30,8 @@ export interface CrmRender {
   role: StaffTree;
   keys?: Permission[];
   on?: boolean;
+  /** crm_contacts_enabled; off by default, as shipped. */
+  contactsOn?: boolean;
   /** A fixed scope (an opened chat, a preview) instead of the page's own. */
   scope?: FixedScope;
 }
@@ -62,7 +64,8 @@ const scoped = (ui: ReactNode, scope: FixedScope | undefined) =>
     <CrmInboxScope>{ui}</CrmInboxScope>
   );
 
-export function renderCrm(ui: ReactElement, { role, keys = [], on = true, scope }: CrmRender) {
+export function renderCrm(ui: ReactElement, options: CrmRender) {
+  const { role, keys = [], on = true, contactsOn = false, scope } = options;
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
@@ -71,6 +74,7 @@ export function renderCrm(ui: ReactElement, { role, keys = [], on = true, scope 
   client.setQueryData(publicConfigQuery.queryKey, {
     ...PUBLIC_SETTING_DEFAULTS,
     crm_inbox_enabled: on,
+    crm_contacts_enabled: contactsOn,
     custom: {},
   });
   render(

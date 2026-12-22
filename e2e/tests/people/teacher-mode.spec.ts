@@ -107,9 +107,10 @@ test.describe('teacher mode (R-TCH-03, R-MSG-05)', () => {
       await teacher.getByRole('textbox', { name: ar.inbox.composer.messageLabel }).fill(reply);
       await teacher.getByRole('button', { name: ar.crm.inbox.composer.send, exact: true }).click();
       await expect(log).toContainText(reply);
-      const sentBy = await withSql((sql) => sql<{ sent_by_teacher_id: string | null }[]>`
+      // The bubble shows before the server has saved the reply.
+      const sentBy = () => withSql((sql) => sql<{ sent_by_teacher_id: string | null }[]>`
         select sent_by_teacher_id from public.messages where body = ${reply}`);
-      expect(sentBy).toEqual([{ sent_by_teacher_id: abrar }]);
+      await expect.poll(sentBy).toEqual([{ sent_by_teacher_id: abrar }]);
 
       await teacher.goto('/teacher/calendar');
       await expect(teacher.getByText(`ريم ${tag}`).first()).toBeVisible();

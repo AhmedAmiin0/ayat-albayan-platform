@@ -28,6 +28,10 @@ export function pdfName(name: string | undefined): string {
   return clean || 'file.pdf';
 }
 
+/** A picked file's cached copy (copyToCacheDirectory) read through fetch: no file-system module. */
+export const readPickedBytes = async (uri: string): Promise<ArrayBuffer> =>
+  (await fetch(uri)).arrayBuffer();
+
 async function pickPdf(maxBytes: number): Promise<ChatFilePick | null> {
   const result = await DocumentPicker.getDocumentAsync({
     type: 'application/pdf',
@@ -41,8 +45,7 @@ async function pickPdf(maxBytes: number): Promise<ChatFilePick | null> {
       ? null
       : chatFileProblem({ mime: asset.mimeType ?? 'application/pdf', size: asset.size, maxBytes });
   if (early) throw new ChatFileError(early);
-  // The cached copy (copyToCacheDirectory) read through fetch: no file-system module in the APK.
-  const bytes = await (await fetch(asset.uri)).arrayBuffer();
+  const bytes = await readPickedBytes(asset.uri);
   return {
     mime: asset.mimeType ?? 'application/pdf',
     bytes,

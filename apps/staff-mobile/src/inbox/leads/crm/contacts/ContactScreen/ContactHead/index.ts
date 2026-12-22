@@ -1,0 +1,1 @@
+export { ContactHead } from './ContactHead';

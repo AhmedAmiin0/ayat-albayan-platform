@@ -12,6 +12,7 @@ const OPENERS: Openers = {
     open.resource({ lessonId: card.lesson_id, resourceId: card.resource_id }),
   lesson_started: nothing,
   lesson_ended: nothing,
+  lesson_reopened: nothing,
   reschedule_request: nothing,
   reschedule_answer: nothing,
 };

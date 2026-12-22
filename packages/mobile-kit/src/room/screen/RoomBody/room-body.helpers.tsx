@@ -24,6 +24,8 @@ const ended = (phase: PhaseOf['failed' | 'closed'], { screen }: RoomBodyProps) =
     onAgain={screen.session.retry}
     onBack={screen.back}
     onBrowser={screen.browser}
+    lessonId={screen.session.target.kind === 'lesson' ? screen.session.target.id : null}
+    reopen={screen.panel.reopen}
   />
 );
 

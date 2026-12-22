@@ -50,6 +50,7 @@ const LEGACY_PAGE_ORDER = [
   'join_closes_after_min',
   'default_meeting_title',
   'meeting_max_minutes',
+  'end_for_all_before_min',
   'meeting_link_auto',
   'meetings_in_app',
   'classroom_mushaf_enabled',

@@ -5,7 +5,7 @@ import { t } from '@ab/mobile-kit';
 import type { Call } from '@ab/client-core';
 import { defineRoute } from '@ab/core';
 import { z } from 'zod';
-import { FakeBackend } from './fake-backend';
+import { FakeBackend } from './backend';
 
 function emptyBackend() {
   const empty = { items: [], total: 0, page: 1, pageSize: 25 };

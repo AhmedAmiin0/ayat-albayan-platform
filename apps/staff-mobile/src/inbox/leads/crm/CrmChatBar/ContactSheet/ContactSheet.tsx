@@ -1,6 +1,7 @@
 import { View } from 'react-native';
 import { AppText, Sheet, space, t, type, useTheme } from '@ab/mobile-kit';
 import type { ContactSheetProps } from './ContactSheet.types';
+import { ContactPanel } from '@/inbox/leads/crm/contacts/ContactPanel';
 import { ContactSection } from './ContactSection';
 import { useContactSheet } from './use-contact-sheet';
 
@@ -23,6 +24,7 @@ export function ContactSheet(props: ContactSheetProps) {
             {sheet.identity}
           </AppText>
         </ContactSection>
+        <ContactPanel thread={props.thread} open={props.open} />
         <ContactSection
           title={t.crm.inbox.screen.notesTitle}
           empty={t.crm.inbox.screen.noNotes}

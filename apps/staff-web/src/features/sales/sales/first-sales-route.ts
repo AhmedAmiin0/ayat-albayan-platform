@@ -4,10 +4,18 @@ import { SALES_NAV_ITEMS } from './SalesNav';
 /** Where /sales lands when no nav page is open to the held role. */
 export const SALES_FALLBACK = '/account';
 
+const isContacts = (item: { to: string }): boolean => item.to.startsWith('/sales/contacts');
+
+/** Nav order with the contacts page last: it answers «not found» while its switch is off. */
+const LANDING_ORDER = [
+  ...SALES_NAV_ITEMS.filter((item) => !isContacts(item)),
+  ...SALES_NAV_ITEMS.filter(isContacts),
+];
+
 /**
  * /sales lands on the first nav page the user's permissions open (the chats for the default sales
  * role), so an edited role without inbox.read never lands on a 403.
  */
 export function firstSalesRoute(can: (permission: Permission) => boolean): string {
-  return SALES_NAV_ITEMS.find((item) => can(item.permission))?.to ?? SALES_FALLBACK;
+  return LANDING_ORDER.find((item) => can(item.permission))?.to ?? SALES_FALLBACK;
 }
