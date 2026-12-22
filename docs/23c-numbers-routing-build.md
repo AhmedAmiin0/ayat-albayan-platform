@@ -41,10 +41,12 @@ migration `packages/db/supabase/migrations/20261024000633_numbers_routing.sql`.
    **The number written to last:** a staff send from a chat (`textLine`, so every text,
    reply, file, sticker, GIF and forward) goes through `pickStaffSend`
    (`inbox/send/send-number.ts`) and leaves from the number the family last wrote to while its 24 h window
-   is open. Module mode: `replyNumber()` as above. Legacy: `onLastLine` (`inbox/send/last-line.ts`) drops the
-   chat window when the notifications inbound is newer, then `replyLine()` decides; the same instant is chat.
-   Every window closed on Kapso or Meta → the AWAITING_REPLY reopen-template path on the chat number;
-   otherwise 409 `session_closed`. `reply_line` follows. A send about one message (a reaction, a
+   is open. Module mode: `replyNumber()` as above. Legacy: `onLastLine` (`whatsapp/sender/window/reopen-line`)
+   drops the chat window when the notifications inbound is newer, then `replyLine()` decides; the same instant is chat.
+   Every window closed on Kapso or Meta → the AWAITING_REPLY reopen-template path: the text is queued on the
+   chat number, the reopen template leaves from the number the chat was on (`lastLine`) when that number's
+   template list holds it approved (`ReopenLine`, docs/19), else from chat, and the held text is released by
+   an answer on either number and leaves from the one answered on; otherwise 409 `session_closed`. `reply_line` follows. A send about one message (a reaction, a
    correction) leaves from that message's own number (`pickOwnNumber`): WhatsApp knows its id on no other.
    `pickSend` and `replyLine()` still prefer chat for the rest (meeting invitations, call permission,
    `reactable`). A teacher's chosen number

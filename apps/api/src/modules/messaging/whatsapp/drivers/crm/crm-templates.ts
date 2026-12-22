@@ -15,7 +15,10 @@ import { crmJson, type CrmConn } from './crm-http';
  * One page of 100 (crmJson keeps `data` only; the academy has ~12). Page on
  * meta.next_cursor past that.
  */
-const LIST_PATH = 'templates?sync=1&limit=100';
+const STORED = 'templates?limit=100';
+const SYNCED = 'templates?sync=1&limit=100';
+/** The CRM re-syncs template by template: about 17 s for 30 of them, past the usual deadline. */
+const SYNC_TIMEOUT_MS = 60_000;
 
 const rowSchema = z.object({
   name: z.string(),
@@ -44,9 +47,17 @@ const toMeta = (r: CrmRow): MetaTemplate => ({
 
 const onMeta = (r: CrmRow): boolean => r.status.toUpperCase() !== 'DRAFT';
 
-/** The CRM's rows after it re-syncs from Meta. DRAFT was never on Meta, so it reads as absent. */
-export async function crmTemplates(conn: CrmConn): Promise<MetaTemplate[]> {
-  const rows = z.array(rowSchema).safeParse(await crmJson(conn, { path: LIST_PATH }));
+const listed = (conn: CrmConn, how?: 'stored'): Promise<unknown> =>
+  how === 'stored'
+    ? crmJson(conn, { path: STORED })
+    : crmJson({ ...conn, timeoutMs: SYNC_TIMEOUT_MS }, { path: SYNCED });
+
+/**
+ * The CRM's rows, after it re-syncs from Meta unless `stored`. DRAFT was never on Meta, so it
+ * reads as absent.
+ */
+export async function crmTemplates(conn: CrmConn, how?: 'stored'): Promise<MetaTemplate[]> {
+  const rows = z.array(rowSchema).safeParse(await listed(conn, how));
   if (!rows.success) throw new WaError('the CRM answered an unreadable template list', { code: null, status: 200 });
   return rows.data.filter(onMeta).map(toMeta);
 }
