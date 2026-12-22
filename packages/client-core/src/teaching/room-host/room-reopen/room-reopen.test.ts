@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ApiError } from '../../../core/http';
 import { endedLooks } from './ended-looks';
-import { endedInfoOf, endedOffer, msUntil, reopenedIn, stillReopenable } from './room-reopen';
+import { endedInfoOf, endedOffer, msUntil, reopenedIn, stillReopenable, unlessReopenable } from './room-reopen';
 
 const LESSON = 'a1111111-1111-4111-8111-111111111111';
 const OTHER = 'b2222222-2222-4222-8222-222222222222';
@@ -74,6 +74,16 @@ describe('stillReopenable: a 410 lesson_ended that opens the room rather than a 
     expect(stillReopenable(new ApiError(410, { code: 'lesson_ended', reopen_until: null }))).toBe(false);
     expect(stillReopenable(new ApiError(410, { code: 'lesson_ended' }))).toBe(false);
     expect(stillReopenable(new ApiError(410, { code: 'join_closed', reopen_until: ENDS }))).toBe(false);
+  });
+});
+
+describe('unlessReopenable: a first join that opens the room on a reopenable end', () => {
+  it('passes an answer through, answers null on a reopenable end, rethrows the rest', async () => {
+    await expect(unlessReopenable(Promise.resolve('ok'))).resolves.toBe('ok');
+    const ended = new ApiError(410, { code: 'lesson_ended', reopen_until: ENDS });
+    await expect(unlessReopenable(Promise.reject(ended))).resolves.toBeNull();
+    const closed = new ApiError(410, { code: 'join_closed' });
+    await expect(unlessReopenable(Promise.reject(closed))).rejects.toBe(closed);
   });
 });
 

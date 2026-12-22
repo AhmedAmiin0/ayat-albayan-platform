@@ -16,7 +16,7 @@ import type { KeepAt, RejoinAt, RoomLesson } from '@/modules/teaching/classroom/
 
 /** What the gates read of a lesson: its window, the room_ended_at stamp and (a lesson's) status. */
 type GateLesson = WindowLesson & { room_ended_at?: string | null; status?: string };
-type Reopener = { may_reopen?: boolean };
+interface Reopener { may_reopen?: boolean }
 
 const gone = (code: string, extra: object = {}): HttpException =>
   new HttpException({ code, message: code, ...extra }, HttpStatus.GONE);

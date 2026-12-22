@@ -1,4 +1,4 @@
-import { stillReopenable } from '@ab/client-core';
+import { unlessReopenable } from '@ab/client-core';
 import { router, type Href } from 'expo-router';
 import { Linking } from 'react-native';
 import { handOff, liveKitNative } from '@ab/mobile-kit/room';
@@ -31,7 +31,7 @@ const afterSheet = (): Promise<void> => new Promise((r) => setTimeout(r, SHEET_C
 
 /** A lesson ended for everyone that may still reopen opens its room (null): no token to hand. */
 const joinOrEnded = (target: RoomTarget): Promise<RoomJoinResult | null> =>
-  sendJoin(target).catch((e: unknown) => (stillReopenable(e) ? null : Promise.reject(e)));
+  unlessReopenable(sendJoin(target));
 
 /** Falls back to the browser when LiveKit is missing, never a room screen that cannot start. */
 export async function openRoom(target: RoomTarget, inApp: boolean, options: OpenOptions = {}) {

@@ -16,6 +16,7 @@ export {
   msUntil,
   reopenedIn,
   stillReopenable,
+  unlessReopenable,
   type EndedFacts,
   type EndedInfo,
   type EndedLook,
