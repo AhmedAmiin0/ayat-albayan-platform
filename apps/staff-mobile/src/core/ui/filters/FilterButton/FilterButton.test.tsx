@@ -22,3 +22,8 @@ test('the badge sits on the icon, out of the row flow', async () => {
   await render(<FilterButton count={1} onPress={jest.fn()} testID="f" />);
   expect(screen.getByTestId('f-badge')).toHaveStyle({ position: 'absolute' });
 });
+
+test('a large text size never spills the count out of its 16 dp badge (the name says it)', async () => {
+  await render(<FilterButton count={3} onPress={jest.fn()} testID="f" />);
+  expect(screen.getByText('3').props.allowFontScaling).toBe(false);
+});

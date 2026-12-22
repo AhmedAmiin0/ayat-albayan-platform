@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react-native';
 import { uuidFor } from '@/today/testing/answered';
 import { router } from 'expo-router';
+import { StyleSheet } from 'react-native';
 import { ApiError, t, ltr } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
 import { DayScheduleScreen } from '@/calendar/screens/DayScheduleScreen/DayScheduleScreen';
@@ -77,6 +78,14 @@ test('«يوم / أسبوع» sits on the ‹ date › row', async () => {
   const row = within(screen.getByTestId('schedule-period'));
   expect(row.getByRole('radio', { name: t.schedule.viewDay, checked: true })).toBeTruthy();
   expect(row.getByRole('button', { name: t.calendar.prevDay })).toBeTruthy();
+});
+
+test('the day / week pills take their own width, so the date beside them keeps the rest', async () => {
+  await renderWithQuery(<DayScheduleScreen />);
+  await screen.findByRole('header', { name: 'أبرار' });
+  const pills = within(screen.getByTestId('schedule-period')).getByLabelText(t.schedule.viewLabel);
+  // A growing strip in an unsized row child takes the whole row on Android (the date gets 0 dp).
+  expect(StyleSheet.flatten(pills.props.contentContainerStyle).flexGrow).toBeUndefined();
 });
 
 test('the week: lessons under their day with the trial tag; ‹ › moves a week, «اليوم» comes back', async () => {

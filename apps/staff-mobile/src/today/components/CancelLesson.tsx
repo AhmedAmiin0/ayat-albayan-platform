@@ -15,10 +15,12 @@ interface CancelLessonProps {
   lesson: LessonView;
   onSubmit: (cancel: CancelRequest) => void;
   onClose: () => void;
+  /** While the cancel is sent. */
+  busy?: boolean;
 }
 
 /** No preset canceller (R-SCH-07, docs/10 route 9): it decides the status and whether it counts. */
-export function CancelLesson({ lesson, onSubmit, onClose }: CancelLessonProps) {
+export function CancelLesson({ lesson, onSubmit, onClose, busy = false }: CancelLessonProps) {
   const [scope, setScope] = useState<Scope>('one');
   const [by, setBy] = useState<CancelBy | ''>('');
   const [reason, setReason] = useState('');
@@ -64,6 +66,7 @@ export function CancelLesson({ lesson, onSubmit, onClose }: CancelLessonProps) {
         message={t.lessons.cancelTitle}
         confirmLabel={t.lessons.cancelSubmit}
         cancelLabel={t.common.back}
+        busy={busy}
         onConfirm={submit}
         onCancel={onClose}
       />

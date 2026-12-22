@@ -108,6 +108,24 @@ test('«حفظ الملاحظة» saves the note with its @ mention', async () =
   expect(screen.getByLabelText('reply-box')).toBeTruthy();
 });
 
+test('a half-written note and its mention survive a look at the reply tab', async () => {
+  await show();
+  await fireEvent.press(screen.getByRole('tab', { name: N.label }));
+  await fireEvent.changeText(screen.getByLabelText(N.field), 'اتصلي بها');
+  await fireEvent.press(screen.getByRole('button', { name: t.crm.inbox.screen.mention }));
+  await fireEvent.press(await screen.findByRole('button', { name: 'هند' }));
+  await fireEvent.press(screen.getByRole('tab', { name: t.inbox.reply.action }));
+  expect(screen.getByLabelText('reply-box')).toBeTruthy();
+  await fireEvent.press(screen.getByRole('tab', { name: N.label }));
+  expect(screen.getByLabelText(N.field)).toHaveDisplayValue('اتصلي بها @هند ');
+  await fireEvent.press(screen.getByRole('button', { name: N.save }));
+  await waitFor(() =>
+    expect(mockApi.writes()).toContainEqual(
+      expect.objectContaining({ body: { body: 'اتصلي بها @هند', mentions: [HIND.build().id] } }),
+    ),
+  );
+});
+
 test('preview: no box at all (nothing is sent or saved)', async () => {
   crmScope.getState().setPreview('teacher');
   await show();
