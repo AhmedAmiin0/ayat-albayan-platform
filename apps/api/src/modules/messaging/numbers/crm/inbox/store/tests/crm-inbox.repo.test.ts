@@ -20,7 +20,9 @@ const CHAT = {
   last_body: 'السلام عليكم',
   last_direction: 'inbound',
   last_media_mime: null,
+  last_template_key: null,
 };
+const NO_LAST = { last_payload: null, last_deleted: false };
 
 describe('CrmInboxRepo', () => {
   it('asks crm_inbox_page with every argument, null for none', async () => {
@@ -63,13 +65,15 @@ describe('CrmInboxRepo', () => {
   it('names and display names are one read each; none asked, no read', async () => {
     const f = fakeDb({
       profiles: [{ data: [{ id: 'p1', full_name: 'سارة' }] }],
-      v_threads: [{ data: [{ phone_e164: '+966500000001', ...CHAT }] }],
+      v_threads: [{ data: [{ phone_e164: '+966500000001', last_message_id: null, ...CHAT }] }],
     });
     const repo = new CrmInboxRepo(f.db);
     expect(await repo.names(['p1', 'p1'])).toEqual(new Map([['p1', 'سارة']]));
-    expect(await repo.chats(['+966500000001'])).toEqual(new Map([['+966500000001', CHAT]]));
+    expect(await repo.chats(['+966500000001'])).toEqual(
+      new Map([['+966500000001', { ...CHAT, ...NO_LAST }]]),
+    );
     expect(f.argsOf('v_threads', 'select')).toEqual([
-      'phone_e164, display_name, last_body, last_direction, last_media_mime',
+      'phone_e164, display_name, last_body, last_direction, last_media_mime, last_template_key, last_message_id',
     ]);
     expect(await repo.names([])).toEqual(new Map());
     expect(f.trips).toEqual(['profiles', 'v_threads']);

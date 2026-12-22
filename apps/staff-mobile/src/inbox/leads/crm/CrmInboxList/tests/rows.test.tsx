@@ -59,11 +59,12 @@ test('mine reads «مسندة إليكِ»; unassigned «غير مسندة»; a 
   expect(row().getByText(t.crm.inbox.status.closed)).toBeTruthy();
 });
 
-test('a file with no caption has no preview line', async () => {
-  answerCrm(mockApi, { page: pageOf([aConversationRow().previewing(null).build()]) });
+test('a file with no caption says what it was, never an empty line', async () => {
+  const file = aConversationRow().previewing(null).lastMessage({ last_media_mime: 'image/jpeg' });
+  answerCrm(mockApi, { page: pageOf([file.build()]) });
   await renderWithQuery(<CrmInboxList />, crmClient({ role: 'admin' }));
   await screen.findByTestId('chat-row');
-  expect(screen.queryByTestId('crm-row-preview')).toBeNull();
+  expect(row().getByTestId('crm-row-preview')).toHaveTextContent(t.inbox.media.image);
   expect(row().getByTestId('crm-row-meta')).toBeTruthy();
 });
 

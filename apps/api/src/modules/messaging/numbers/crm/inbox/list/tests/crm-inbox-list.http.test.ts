@@ -28,6 +28,9 @@ const chat = (name: string, body = 'متى الحلقة؟') => ({
   last_body: body,
   last_direction: 'inbound',
   last_media_mime: null,
+  last_template_key: null,
+  last_payload: null,
+  last_deleted: false,
 });
 const list = (query: string, token: 'admin' | 'sales' | 'teacher' | 'assistant' = 'admin') => ({
   method: 'GET' as const,
@@ -66,6 +69,11 @@ describe('GET /crm/inbox/conversations', () => {
           my_unread: 3,
           display_name: 'أم ياسمين',
           last_preview: 'متى الحلقة؟',
+          last_direction: 'inbound',
+          last_media_mime: null,
+          last_template_key: null,
+          last_note: null,
+          last_unsupported: false,
         },
       ],
       next_cursor: null,

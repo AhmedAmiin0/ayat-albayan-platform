@@ -18,6 +18,9 @@ const CHAT: CrmChatRow = {
   last_body: 'هل الحلقة اليوم؟',
   last_direction: 'inbound',
   last_media_mime: null,
+  last_template_key: null,
+  last_payload: null,
+  last_deleted: false,
 };
 const names = {
   people: new Map<string, string>(),

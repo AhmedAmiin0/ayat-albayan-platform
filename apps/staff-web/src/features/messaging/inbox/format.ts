@@ -4,6 +4,7 @@ import {
   stripWaMarkup,
   type MessageView,
   type NoteWords,
+  type ThreadLastLine,
   type ThreadView,
 } from '@ab/shared';
 import { counted, formatPhone } from '@ab/core';
@@ -65,7 +66,7 @@ export function templateLine(key: string): string {
   return t.inbox.templateLine.replace('{name}', templateName(key));
 }
 
-function lastText(th: ThreadView): string {
+function lastText(th: ThreadLastLine): string {
   const note = previewNote(th, NOTE_WORDS);
   if (note) return note;
   const media = th.last_media_mime ? t.inbox.media[mediaKind(th.last_media_mime)] : null;
@@ -78,7 +79,7 @@ function lastText(th: ThreadView): string {
 }
 
 /** WhatsApp markers are dropped from the preview, as WhatsApp's own list does. */
-export function previewText(th: ThreadView): string {
+export function previewText(th: ThreadLastLine): string {
   const text = stripWaMarkup(lastText(th));
   return th.last_direction === 'outbound' ? `${t.inbox.you} ${text}` : text;
 }
