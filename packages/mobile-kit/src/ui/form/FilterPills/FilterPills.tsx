@@ -15,11 +15,13 @@ export function FilterPills<V extends string>({
   role = 'tablist',
   wrap = false,
   fit = false,
+  follow = false,
 }: FilterPillsProps<V>) {
   const Row = wrap ? WrapRow : ScrollRow;
   const pill = role === 'radiogroup' ? 'radio' : 'tab';
+  const followed = follow ? { values: items.map((i) => i.value), picked: value } : undefined;
   return (
-    <Row role={role} accessibilityLabel={accessibilityLabel} fit={fit}>
+    <Row role={role} accessibilityLabel={accessibilityLabel} fit={fit} follow={followed}>
       {items.map((item) => (
         <PillButton
           key={item.value}

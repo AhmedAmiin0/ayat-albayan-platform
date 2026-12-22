@@ -19,6 +19,11 @@ export interface FilterPillsProps<V extends string> {
    * 358pt); it still scrolls sideways when a larger text size cannot fit them.
    */
   fit?: boolean;
+  /**
+   * Keep the picked pill in view: the scrolling row moves to it once laid out (a list that opens
+   * on a later stage). Off by default, so existing rows stay as they are.
+   */
+  follow?: boolean;
 }
 
 /** The frame the pills sit in: a wrapping row or one sideways-scrolling row. */
@@ -27,4 +32,6 @@ export interface PillsRowProps {
   accessibilityLabel: string;
   fit: boolean;
   children: ReactNode;
+  /** The values of the children in order and the picked one, when the row follows the pick. */
+  follow?: { values: readonly string[]; picked: string };
 }
