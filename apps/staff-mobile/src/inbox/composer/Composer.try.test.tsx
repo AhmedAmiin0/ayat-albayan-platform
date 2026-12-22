@@ -46,7 +46,7 @@ beforeEach(() => mockApi.reset('read'));
 
 test('a Kapso chat line after the window: the reopen bar over the box and the paperclip', async () => {
   await open({ ...CLOSED, try_after_window: true });
-  expect(await screen.findByText(t.inbox.reopenBar.closed)).toBeTruthy();
+  expect(await screen.findByLabelText(t.inbox.reopenBar.closed)).toBeTruthy();
   expect(screen.getByRole('button', { name: t.inbox.reopenBar.action })).toBeTruthy();
   expect(screen.getByLabelText(t.crm.inbox.composer.placeholder)).toBeTruthy();
   expect(screen.getByRole('button', { name: t.inbox.composer.attach })).toBeTruthy();

@@ -3706,6 +3706,7 @@
     "reopenBar": {
       "carry": "Send now inside a template",
       "closed": "The 24-hour window has ended. Send a template to reopen the conversation.",
+      "closedShort": "The 24-hour window has ended.",
       "action": "Reopen conversation",
       "sent": "Template sent — the conversation reopens when the family replies",
       "status": "Template status: {status}",
@@ -11468,6 +11469,7 @@
         "save": "Save note",
         "placeholder": "Write a note for your team; use @ to mention a colleague",
         "excluded": "Internal notes are never sent to customers and are left out of forwarding.",
+        "field": "Team only: never sent to customers, left out of forwarding. Use @ to mention a colleague",
         "mentionBell": "{name} mentioned you in a note"
       },
       "viewing": "{name} is viewing this chat now",

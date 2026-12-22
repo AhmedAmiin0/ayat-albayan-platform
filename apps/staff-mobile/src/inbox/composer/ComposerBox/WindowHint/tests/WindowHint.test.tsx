@@ -34,10 +34,10 @@ test('two hours and two minutes take the dual forms', async () => {
   expect(screen.getByLabelText(said(W.hours.two, W.minutes.two))).toBeTruthy();
 });
 
-test('after 24 h: an approved template only', async () => {
+test('after 24 h: no hint, the reopen row over the composer says it once', async () => {
   await render(<WindowHint thread={ago(25 * 60)} />);
-  expect(screen.getByText(c.windowTemplateOnly)).toBeTruthy();
-  expect(screen.getByLabelText(c.windowTemplateOnly)).toBeTruthy();
+  expect(screen.queryByText(c.windowTemplateOnly)).toBeNull();
+  expect(screen.queryByTestId('window-dot')).toBeNull();
 });
 
 test('the window is read from the server’s clock, not the phone’s', async () => {
