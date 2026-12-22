@@ -38,14 +38,16 @@ migration `packages/db/supabase/migrations/20261024000633_numbers_routing.sql`.
    newest inbound whose number can send wins; open windows only on numbers that cannot send → 503
    `line_not_configured` (unchanged code); none open → 409 `session_closed`. The inbox stamps
    `number_id` and `line = purpose` at enqueue.
-   **The number written to last:** a staff send from a chat (`sendLine` / `textLine`, so every text,
-   reply, file, sticker, GIF, forward and reaction) goes through `pickStaffSend`
+   **The number written to last:** a staff send from a chat (`textLine`, so every text,
+   reply, file, sticker, GIF and forward) goes through `pickStaffSend`
    (`inbox/send/send-number.ts`) and leaves from the number the family last wrote to while its 24 h window
    is open. Module mode: `replyNumber()` as above. Legacy: `onLastLine` (`inbox/send/last-line.ts`) drops the
    chat window when the notifications inbound is newer, then `replyLine()` decides; the same instant is chat.
    Every window closed on Kapso or Meta → the AWAITING_REPLY reopen-template path on the chat number;
-   otherwise 409 `session_closed`. `reply_line` and `reactable` follow. `pickSend` and `replyLine()` still
-   prefer chat for the rest (meeting invitations, call permission). A teacher's chosen number
+   otherwise 409 `session_closed`. `reply_line` follows. A send about one message (a reaction, a
+   correction) leaves from that message's own number (`pickOwnNumber`): WhatsApp knows its id on no other.
+   `pickSend` and `replyLine()` still prefer chat for the rest (meeting invitations, call permission,
+   `reactable`). A teacher's chosen number
    (`teacher_chat_number_id`) comes first. Templates and automatic notifications keep their line.
 7. **Inbound** (module mode): the webhook accepts a change whose `phone_number_id` is any `wa_numbers` row
    (enabled or not: «off = no sends, inbound still logged»), stamps `messages.number_id` and

@@ -2,8 +2,9 @@ import { mergeWindows, replyNumber, type NumberWindow } from '@ab/shared';
 import { isWaLine, type WaLine } from '@ab/catalog';
 import { Logger } from '@nestjs/common';
 import { overlayNumbers, type OverlayNumber } from '@/common/configuration/integrations/numbers-overlay';
-import { onLastLine } from './last-line';
+import { onLastLine, onlyLine } from './last-line';
 import { pickSendLine, type SendLineCode } from './send-line';
+import { sameNumber, type SendFrom } from '@/modules/messaging/inbox/threads/thread-quotes';
 import type { ThreadRow } from '@/modules/messaging/inbox/threads/threads.mapper';
 
 /** One v_thread_numbers row: a number's newest inbound, or (numberId null) a line's unstamped history. */
@@ -88,3 +89,16 @@ export async function pickSend(input: SendPickInput): Promise<SendPick> {
  */
 export const pickStaffSend = (input: SendPickInput): Promise<SendPick> =>
   pickSend({ ...input, thread: input.thread && onLastLine(input.thread) });
+
+const stampOf = (w: ThreadWindow): SendFrom => ({ line: w.line, number_id: w.numberId });
+
+/**
+ * pickSend for a send about one message (a reaction, a correction): only that message's own number,
+ * since WhatsApp knows its wamid on no other.
+ */
+export const pickOwnNumber = (input: SendPickInput, about: SendFrom): Promise<SendPick> =>
+  pickSend({
+    ...input,
+    thread: input.thread && onlyLine(input.thread, about.line),
+    windows: async () => (await input.windows()).filter((w) => sameNumber(about, stampOf(w))),
+  });

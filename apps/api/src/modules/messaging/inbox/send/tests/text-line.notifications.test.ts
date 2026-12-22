@@ -79,10 +79,26 @@ describe('a staff send follows the number the family last wrote to', () => {
     expect(await textLine(wroteAt(40, 30), legacy)).toEqual(held);
   });
 
-  it('a reaction or an upload (sendLine) takes the same line as a text', async () => {
+  it('about one message (a reaction, a correction): its own line, whatever came last', async () => {
     chatOn('kapso');
-    expect(await sendLine(notifOnly, legacy)).toEqual({ line: 'notifications' });
-    expect(await sendLine(wroteAt(3, 1), legacy)).toEqual({ line: 'notifications' });
+    const about = (line: string | null) => ({ ...legacy, about: { line } });
+    expect(await sendLine(wroteAt(3, 1), about('chat'))).toEqual({ line: 'chat' });
+    expect(await sendLine(wroteAt(1, 3), about('notifications'))).toEqual({ line: 'notifications' });
+    expect(await sendLine(wroteAt(3, 1), about(null))).toEqual({ line: 'chat' });
+  });
+
+  it('about a message whose number is closed: a correction is held there, never moved', async () => {
+    chatOn('kapso');
+    const held = { line: 'chat', error_code: 'awaiting_reply' };
+    expect(await textLine(notifOnly, { ...legacy, about: { line: 'chat' } })).toEqual(held);
+  });
+
+  it('module mode, about one message: its own number only', async () => {
+    moduleMode();
+    const windows = async () => [...chatWindow(3), ...notifWindow('num-notif')];
+    const about = { line: 'chat', number_id: 'num-chat' };
+    const from = await sendLine(wroteAt(3, 1), { now: NOW, windows, about });
+    expect(from).toEqual({ line: 'chat', number_id: 'num-chat' });
   });
 
   it.each([null, 'num-notif'])('module mode (%s): the notifications number', async (id) => {
