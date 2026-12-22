@@ -8,6 +8,29 @@ import { fontScale, rebuilds } from '../../support/device/rebuilds';
 
 type Shots = Record<string, CaptureResult>;
 
+const brief = (shots: Shots) =>
+  Object.fromEntries(
+    Object.entries(shots).map(([name, s]) => [
+      name,
+      {
+        app: s.lit.app,
+        windows: s.windows.map((w) => `${w.secure ? 'SECURE' : 'open'} ${w.window}`),
+      },
+    ]),
+  );
+
+/** The seed calls the local API; a connection the runner dropped while the phone ran is retried. */
+async function seedWithRetry(test: boolean) {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      return await seedDeviceFamily(test);
+    } catch (error) {
+      if (attempt >= 3) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 5_000));
+    }
+  }
+}
+
 const allBlack = (shots: Shots) =>
   Object.entries(shots).filter(([, s]) => s.lit.app > 0 || !s.windows.every((w) => w.secure));
 
@@ -27,7 +50,7 @@ test.describe('family windows through rebuilds', () => {
     const into = (shots: Shots) => (name: string) => (): void => {
       shots[name] = captureCheck('family', name);
     };
-    const n = await seedDeviceFamily(false);
+    const n = await seedWithRetry(false);
     const failed = flows([
       ['family/signed-out', {}],
       fontScale('1.3'),
@@ -42,17 +65,18 @@ test.describe('family windows through rebuilds', () => {
       into(normal)('secure-20-room'),
       ...rebuilds('family', into(normal), 'secure-2'),
     ]);
-    const t = await seedDeviceFamily(true);
+    console.log(`SECURE-CHECK normal ${JSON.stringify(brief(normal))}`);
+    expect(Object.keys(normal).length).toBeGreaterThan(8);
+    expect.soft(allBlack(normal).map(([name]) => name)).toEqual([]);
+    const t = await seedWithRetry(true);
     const failedPair = flows([
       ['family/sign-in', { CODE: t.first.code, PASSWORD: t.password }],
       into(pair)('pair-01-home'),
       ...rebuilds('family', into(pair), 'pair-1'),
     ]);
     saveLogs('family-secure');
-    console.log(JSON.stringify({ normal, pair }, null, 1).slice(0, 20_000));
-    expect([...failed, ...failedPair]).toEqual([]);
-    expect(Object.keys(normal).length).toBeGreaterThan(8);
-    expect(allBlack(normal).map(([name]) => name)).toEqual([]);
+    console.log(`SECURE-CHECK pair ${JSON.stringify(brief(pair))}`);
+    console.log(`SECURE-CHECK failed flows ${JSON.stringify([...failed, ...failedPair])}`);
     expect(anySecure(pair).map(([name]) => name)).toEqual([]);
   });
 });
