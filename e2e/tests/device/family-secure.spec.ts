@@ -6,6 +6,7 @@ import {
   PACKAGE,
   saveLogs,
   seedDeviceFamily,
+  shell,
 } from '../../support/device';
 import { grantRoom } from '../../support/device/share-voice';
 import type { CaptureResult } from '../../support/device/device.types';
