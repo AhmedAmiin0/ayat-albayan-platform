@@ -24,7 +24,7 @@ const FB = { channel: 'messenger', handle: 'h' } as const;
 const fateOf = (d: CrmImportDraft, matches: [string, CrmImportMatch][], rule = 'fill' as const) =>
   draftFates([d], new Map(matches), rule)[0];
 
-describe('draftFates: a known number decides (docs/77-crm-contacts-review 2.9)', () => {
+describe('draftFates: a known number decides (docs/77-crm-contacts-plan)', () => {
   it('matches a known number and ignores its handles', () => {
     const d = draft(1, { phone: '+966500000101', handles: [IG] });
     const fate = fateOf(d, [

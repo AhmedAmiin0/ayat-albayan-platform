@@ -22,7 +22,7 @@ const handleMatch = (draft: CrmImportDraft, matches: Matches): CrmImportMatch | 
     .find((m) => m !== undefined && (draft.phone === null || !m.has_phone));
 
 /**
- * docs/77-crm-contacts-review 2.9: a known number decides; else the first handle that may
+ * docs/77-crm-contacts-plan: a known number decides; else the first handle that may
  * match. crm_contacts_import_apply looks the row up by the same rule, so preview and run agree.
  */
 const matchOf = (draft: CrmImportDraft, matches: Matches): CrmImportMatch | undefined =>

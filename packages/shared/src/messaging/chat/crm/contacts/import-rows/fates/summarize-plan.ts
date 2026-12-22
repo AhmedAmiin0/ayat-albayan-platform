@@ -6,7 +6,7 @@ import type { CrmImportPlan } from '../import-rows.types';
 /**
  * The wizard's step 3 summary; `matches` holds what the platform knows per planKeys key. A
  * refused row is skipped; `no_phone` counts the rows that end with no chat, so their note and
- * owner cannot be kept (docs/77-crm-contacts-review 2.11).
+ * owner cannot be kept (docs/77-crm-contacts-plan).
  */
 export function summarizePlan(
   plan: CrmImportPlan,

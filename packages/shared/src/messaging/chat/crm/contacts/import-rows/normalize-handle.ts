@@ -1,6 +1,6 @@
 import { crmHandleSchema } from '../contracts';
 
-// docs/77-crm-contacts-review 2.8: spreadsheets fill an empty handle cell with these.
+// docs/77-crm-contacts-plan: spreadsheets fill an empty handle cell with these.
 const PLACEHOLDERS = new Set(['-', '0', 'na', 'n/a', 'no', 'none', 'null', 'لا', 'لا يوجد']);
 const LETTER_OR_DIGIT = /[\p{L}\p{N}]/u;
 

@@ -11,7 +11,7 @@ import {
 import { contactIdOf } from '../../support/messaging/crm-contacts/rows';
 import { conversationOf } from '../../support/messaging/crm-inbox/rows';
 
-// docs/77-crm-contacts-review 2.7, 2.9-2.11 (migration 20261229000170): a known number decides,
+// docs/77-crm-contacts-plan (migration 20261229000170): a known number decides,
 // a handle matches only a row with no number or a holder with none; a handle-only contact gets
 // the row's new number with its chat; a row with no chat keeps no note; a teacher-only number
 // is skipped for an importer who is not the admin. Rolled back; database only.

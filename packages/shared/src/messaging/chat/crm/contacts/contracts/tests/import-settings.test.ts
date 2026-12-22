@@ -4,7 +4,7 @@ import { crmImportSettingsSchema } from '..';
 const TAG = 'a1000000-0000-4000-8000-000000000001';
 const mapping = [{ kind: 'phone' }];
 
-describe('crmImportSettingsSchema: the tag for everyone (docs/77-crm-contacts-review 2.15)', () => {
+describe('crmImportSettingsSchema: the tag for everyone (docs/77-crm-contacts-plan)', () => {
   it('takes no tag, a tag id or a trimmed tag name', () => {
     expect(crmImportSettingsSchema.parse({ mapping })).toMatchObject({
       tag_id: null,

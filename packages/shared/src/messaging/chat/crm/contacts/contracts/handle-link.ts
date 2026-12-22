@@ -1,4 +1,4 @@
-// A profile link pasted instead of a handle (docs/77-crm-contacts-review 2.8): its first path
+// A profile link pasted instead of a handle (docs/77-crm-contacts-plan): its first path
 // segment is the handle, a numeric profile is its id, and a page that names no person gives ''.
 const PROFILE_LINK = /^(?:https?:\/\/)?(?:www\.|m\.)?(?:instagram|facebook|fb)\.com(?:\/(.*))?$/i;
 const PROFILE_ID = /^profile\.php\?(?:[^#]*&)?id=([0-9]+)(?:[&#].*)?$/i;

@@ -11,7 +11,7 @@ import { settingsOf } from '@/modules/messaging/numbers/crm/contacts/import/rows
 import { invalidCsv } from './invalid-csv';
 
 /**
- * GET /crm/contact-imports/:id/invalid.csv (docs/77-crm-contacts-review 2.13): before the run
+ * GET /crm/contact-imports/:id/invalid.csv (docs/77-crm-contacts-plan): before the run
  * the rows the planner holds back with the saved choices, after it the rows stored as invalid.
  */
 @Injectable()

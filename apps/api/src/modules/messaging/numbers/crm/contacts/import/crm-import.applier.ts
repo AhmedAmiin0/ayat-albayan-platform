@@ -30,7 +30,7 @@ const tagNamesOf = ({ plan, settings }: CrmPlanned): string[] => [
  * One run's writes: the held-back rows first, then the drafts in chunks one after another (each
  * locks its rows; SQL skips a row already done). Tags named in the file or the wizard are found
  * or made by the import with no tags.manage (crm_contacts_import_tags). Owners, by turns too, go
- * only to rows that end on a chat (draftFates, docs/77-crm-contacts-review 2.19).
+ * only to rows that end on a chat (draftFates, docs/77-crm-contacts-plan).
  */
 @Injectable()
 export class CrmImportApplier {

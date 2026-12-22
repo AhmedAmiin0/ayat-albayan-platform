@@ -12,7 +12,7 @@ const plan = (...rows: string[][]) => planImport({ header: HEADER, rows, setting
 const people = (result: ReturnType<typeof plan>) =>
   result.drafts.map((d) => [d.row_no, d.phone, d.handles.map((h) => h.handle)]);
 
-describe('planImport: two different phones are two people (docs/77-crm-contacts-review 2.9)', () => {
+describe('planImport: two different phones are two people (docs/77-crm-contacts-plan)', () => {
   it('never folds rows whose phones differ, even with the same handle', () => {
     const result = plan(
       row({ insta: 'h', phone: '0500000101' }),

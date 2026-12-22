@@ -4,7 +4,7 @@ import { uniqueBy } from './unique';
 
 // docs/77 «Import»: rows repeated in one file (same phone, or same channel and handle) are one
 // person. The first row keeps its values; a repeat fills only what it lacks. Two different
-// phones are two people, even with the same handle (docs/77-crm-contacts-review 2.9).
+// phones are two people, even with the same handle (docs/77-crm-contacts-plan).
 
 const fill = (first: CrmImportDraft, repeat: CrmImportDraft): CrmImportDraft => ({
   ...first,
