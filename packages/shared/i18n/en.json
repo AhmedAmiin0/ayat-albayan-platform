@@ -10807,6 +10807,9 @@
       "home": "Home page"
     }
   },
+  "fileViewer": {
+    "imageFailed": "This picture can't be shown. Close it and try again."
+  },
   "audioPlayer": {
     "play": "Play",
     "pause": "Pause",
