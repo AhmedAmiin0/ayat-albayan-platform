@@ -76,6 +76,18 @@ describe('/crm/tags and /crm/fields', () => {
     expect(kind.json().code).toBe('choices_kind');
   });
 
+  it('renaming a field that is not a choice field accepts an empty choices list', async () => {
+    t.fields.one.mockResolvedValue(field('text', []));
+    t.fields.update.mockResolvedValue({ ...field('text', []), name: 'الهاتف الثاني' });
+    const url = `/crm/fields/${FIELD}`;
+    const res = await t.call(req('PATCH', url, { body: { name: 'الهاتف الثاني', choices: [] } }));
+    expect(res.statusCode).toBe(200);
+    expect(t.fields.update).toHaveBeenCalledWith(FIELD, { name: 'الهاتف الثاني' });
+    t.fields.one.mockResolvedValue(field());
+    const emptied = await t.call(req('PATCH', url, { body: { choices: [] } }));
+    expect([emptied.statusCode, emptied.json().code]).toEqual([400, 'choices_removed']);
+  });
+
   it('a field name taken is 409 field_name_taken; a choice field needs choices (400)', async () => {
     t.fields.create.mockRejectedValue(conflict('field_name_taken'));
     const res = await t.call(req('POST', '/crm/fields', { body: { name: 'x', kind: 'text' } }));
