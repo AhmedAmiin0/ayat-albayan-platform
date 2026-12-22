@@ -54,6 +54,7 @@ describe('the run, from the import id in the route', () => {
     at({ status: 'failed', totals: TOTALS });
     mockApi.answer('POST', `${ONE}/run`, { ...IMP, status: 'running' });
     expect((await screen.findByRole('alert')).textContent).toContain(S.failed);
+    mockApi.answer('GET', ONE, { ...IMP, status: 'running', totals: TOTALS });
     fireEvent.click(await screen.findByRole('button', { name: S.resume }));
     await waitFor(() => expect(mockApi.writes().map((w) => w.path)).toContain(`${ONE}/run`));
     expect(await screen.findByText(new RegExp(S.running))).toBeTruthy();

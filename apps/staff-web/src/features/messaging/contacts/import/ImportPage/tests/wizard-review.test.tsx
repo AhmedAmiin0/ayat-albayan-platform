@@ -48,6 +48,13 @@ afterEach(() => {
   blob.mockReset();
 });
 
+/** The server reads the import as previewed once the PUT is answered. */
+const answerPreviewed = () =>
+  mockApi.answer(
+    'GET',
+    `/crm/contact-imports/${IMP.id}`,
+    one({ status: 'previewed', summary: SUMMARY }),
+  );
 const step = (name: string) =>
   screen.getByRole('listitem', { current: 'step' }).textContent === name;
 
@@ -71,6 +78,7 @@ describe('the CSV import wizard: review and run', () => {
       },
     );
     fireEvent.click(screen.getByRole('radio', { name: S.rules.skip }));
+    answerPreviewed();
     fireEvent.click(screen.getByRole('button', { name: S.toReview }));
     const summary = await screen.findByRole('region', { name: S.summary });
     expect(within(summary).getByText(S.counts.created).nextSibling?.textContent).toBe('8');
@@ -101,6 +109,7 @@ describe('the CSV import wizard: review and run', () => {
     const file = new File(['Name\n'], 'leads.csv', { type: 'text/csv' });
     fireEvent.change(await screen.findByLabelText(S.pick), { target: { files: [file] } });
     await screen.findByText(S.mapIntro.replace('{file}', IMP.file_name));
+    answerPreviewed();
     fireEvent.click(screen.getByRole('button', { name: S.toReview }));
     await screen.findByRole('region', { name: S.summary });
     fireEvent.change(screen.getByRole('combobox', { name: S.tag }), {
