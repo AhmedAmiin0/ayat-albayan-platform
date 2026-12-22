@@ -127,10 +127,13 @@ for (const { lang, role, path } of CASES) {
   });
 }
 
-/** A tag at the 60-character name limit: its pill and the selects naming it stay in the row. */
-const LONG_TAG = 'وسم طويل جدا '.repeat(5).slice(0, 60);
+/** Tags at the 60-character name limit, spaced and unbroken: pills and selects stay in the row. */
+const LONG_TAGS = ['وسم طويل جدا '.repeat(5).slice(0, 60), 'وسم'.repeat(20)];
 const seedLongTag = () =>
-  withSql((sql) => sql`insert into public.tags (name) values (${LONG_TAG}) on conflict do nothing`);
+  withSql(
+    (sql) => sql`insert into public.tags (name)
+      select unnest(${LONG_TAGS}::text[]) on conflict do nothing`,
+  );
 
 for (const path of ['/admin/contacts', '/admin/contacts/tags']) {
   test(`admin ${path} keeps a 60-character tag in one scroll area`, async ({ asRole }) => {

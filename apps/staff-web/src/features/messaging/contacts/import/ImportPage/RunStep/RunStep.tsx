@@ -3,11 +3,12 @@ import { Link } from '@tanstack/react-router';
 import { ImportCounts } from '@/features/messaging/contacts/import/ImportPage/ImportCounts';
 import { InvalidDownload } from '@/features/messaging/contacts/import/ImportPage/InvalidDownload';
 import type { RunStepProps } from './RunStep.types';
-import { reportExisting, resumable, runLine } from './run-step.helpers';
+import { reportExisting, resumable, runError, runLine } from './run-step.helpers';
 
 /** Progress is the import read, refreshed by contact.import_finished (events, not polling). */
 export function RunStep({ imp, onResume, busy, error }: RunStepProps) {
   const line = runLine(imp);
+  const shownError = runError(imp, error);
   return (
     <section aria-label={t.crm.contacts.web.import.steps.run} className="grid gap-4">
       {resumable(imp) ? (
@@ -25,7 +26,7 @@ export function RunStep({ imp, onResume, busy, error }: RunStepProps) {
         />
       )}
       {imp.totals && <InvalidDownload importId={imp.id} count={imp.totals.invalid} />}
-      {error && <FormAlert>{error}</FormAlert>}
+      {shownError && <FormAlert>{shownError}</FormAlert>}
       <div className="flex flex-wrap gap-2">
         {resumable(imp) && (
           <Button disabled={busy} onClick={onResume}>

@@ -45,7 +45,7 @@ describe('the tags page', () => {
     renderContacts(<TagsPage />);
     const pill = await screen.findByText(name);
     expect(pill.className).toContain('min-h-7');
-    expect(pill.className).toContain('break-words');
+    expect(pill.className).toContain('wrap-anywhere');
     expect(pill.className).toContain('max-w-full');
     expect(pill.className).not.toMatch(/(^|\s)(h-7|truncate)(\s|$)/);
   });

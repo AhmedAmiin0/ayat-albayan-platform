@@ -1,3 +1,4 @@
+import { crmContactsKeys } from '@ab/client-core';
 import type { CrmImport } from '@ab/shared';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -22,7 +23,7 @@ const S = t.crm.contacts.web.import;
 const IMP = anImport();
 const ONE = `/crm/contact-imports/${IMP.id}`;
 const TOTALS = {
-  rows: 12,
+  rows: 10,
   created: 5,
   existing: 2,
   skipped: 0,
@@ -34,7 +35,7 @@ const at = (patch: Partial<CrmImport>) => {
   mockApi.answer('GET', '/crm/fields', { items: [] });
   mockApi.answer('GET', '/crm/tags', { items: [] });
   mockApi.answer('GET', ONE, { ...IMP, ...patch });
-  renderContacts(<ImportHost initial={IMP.id} />);
+  return renderContacts(<ImportHost initial={IMP.id} />);
 };
 const count = (region: HTMLElement, label: string) =>
   within(region).getByText(label).nextSibling?.textContent;
@@ -78,6 +79,21 @@ describe('the run, from the import id in the route', () => {
     mockApi.answer('POST', `${ONE}/run`, { ...IMP, status: 'running' });
     fireEvent.click(screen.getByRole('button', { name: S.resume }));
     await waitFor(() => expect(screen.queryByText(t.crm.contacts.common.errors.failed)).toBeNull());
+  });
+
+  it('a run whose answer was lost: no alert beside the running, then finished import', async () => {
+    const client = at({ status: 'failed', totals: TOTALS });
+    mockApi.onWrite(() => Promise.reject(new ApiError(500)));
+    fireEvent.click(await screen.findByRole('button', { name: S.resume }));
+    expect(await screen.findByText(t.crm.contacts.common.errors.failed)).toBeTruthy();
+    mockApi.answer('GET', ONE, { ...IMP, status: 'running', totals: TOTALS });
+    await client.invalidateQueries({ queryKey: crmContactsKeys.import(IMP.id) });
+    expect(await screen.findByText(new RegExp(S.running))).toBeTruthy();
+    expect(screen.queryByRole('alert')).toBeNull();
+    mockApi.answer('GET', ONE, { ...IMP, status: 'finished', totals: TOTALS });
+    await client.invalidateQueries({ queryKey: crmContactsKeys.import(IMP.id) });
+    expect(await screen.findByText(S.finished)).toBeTruthy();
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 
   it('a 409 import_started on the preview goes to the run', async () => {
