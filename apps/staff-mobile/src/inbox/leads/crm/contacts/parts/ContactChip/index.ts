@@ -1,0 +1,1 @@
+export { ContactChip } from './ContactChip';

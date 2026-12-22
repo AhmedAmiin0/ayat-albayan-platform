@@ -14,7 +14,7 @@ import {
 import type { Can } from '@ab/mobile-kit';
 import { AccountHeaderAvatar } from '@/account/components/AccountHeaderAvatar';
 import { AccountRow } from '@/account/components/AccountRow';
-import { ClockFormatPicker } from '@/more';
+import { ClockFormatPicker, ContactsMoreRow } from '@/more';
 import { PaymentLinksRow } from '@/sales-subscribe';
 
 const rows = () =>
@@ -39,6 +39,7 @@ export function SalesMoreScreen({ can }: { can: Can }) {
       />
       <InsetGroup>
         <AccountRow href="/sales/more/account" />
+        <ContactsMoreRow can={can} href="/sales/more/contacts" />
         {allowedRows(can, rows()).map((r) => (
           <ListRow key={r.href} title={r.title} onPress={() => router.push(r.href)} />
         ))}
