@@ -43,13 +43,9 @@ const lineError = (code: SendLineCode) =>
  * pickSend as the inbox answers it: 409 session_closed (no thread too), 503 line_not_configured.
  * Legacy: pickSendLine's { line? }; module mode (docs/23c decision 6): { number_id, line } from
  * the reply windows, which `windows` reads (module mode only).
- * About a message whose own number is closed: the usual number, which the caller's wamid check
- * (sameNumber) then refuses by name.
  */
 export async function sendLine(thread: ThreadRow | null, at: LineAt): Promise<SendFromLine> {
-  const own = await pickLine(thread, at);
-  const closed = at.about !== undefined && 'code' in own;
-  const picked = closed ? await pickLine(thread, { ...at, about: undefined }) : own;
+  const picked = await pickLine(thread, at);
   if (!('code' in picked)) return picked;
   if (goesFree(thread, picked.code)) return freeChat();
   throw lineError(picked.code);

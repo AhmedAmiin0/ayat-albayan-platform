@@ -4,6 +4,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SETTINGS } from '@/test/settings-fixture';
 import { t } from '@ab/web-kit';
 import { ComposerPhone } from './ComposerPhone';
+import {
+  ChatActionsContext,
+  useChatActions,
+} from '@/features/messaging/inbox/shared/chat-actions';
 import { detail, message, PHONE, thread } from '@/features/messaging/inbox/testing/inbox-fixture';
 import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing/test-utils';
 import { ThreadPane } from '@/features/messaging/inbox/threads/pane/ThreadPane';
@@ -29,6 +33,16 @@ const NOTIFICATIONS = {
   session_open: true,
 };
 const phoneProps = { context: {} as never, mode: 'text' as const, onMode: vi.fn(), teacher: false };
+
+/** The composer while staff correct an earlier message. */
+function Correcting() {
+  const actions = useChatActions();
+  return (
+    <ChatActionsContext.Provider value={{ ...actions, editing: message({}) }}>
+      <ComposerPhone thread={thread(NOTIFICATIONS)} {...phoneProps} gateNote={null} />
+    </ChatActionsContext.Provider>
+  );
+}
 
 afterEach(() => apiFetch.mockReset());
 
@@ -72,6 +86,12 @@ describe('the reply line in the composer (review W1, W8)', () => {
     const usual = thread({ ...NOTIFICATIONS, reply_line: 'chat' });
     renderWithClient(<ComposerPhone thread={usual} {...phoneProps} gateNote={null} />);
     expect(screen.queryByTitle(t.inbox.noticeMore)).toBeNull();
+  });
+
+  it('phone: no reply line while correcting: it leaves from the number of its original', () => {
+    routeFetch(apiFetch, [['/messaging/templates', []]]);
+    renderWithClient(<Correcting />);
+    expect(screen.queryByText(replyFrom)).toBeNull();
   });
 
   it('W8 phone: the reply line leads the notices; the window hint sits under the box', () => {

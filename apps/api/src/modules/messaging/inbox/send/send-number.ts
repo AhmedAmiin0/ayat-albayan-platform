@@ -19,7 +19,7 @@ export interface ThreadWindow {
 
 export type SendPick = { line?: WaLine; number_id?: string } | { code: SendLineCode };
 
-export interface SendPickInput {
+interface SendPickInput {
   thread: ThreadRow | null;
   now: Date;
   /** v_thread_numbers of the thread's phone (ThreadsQueries.numberWindows); read in module mode only. */

@@ -87,10 +87,14 @@ describe('a staff send follows the number the family last wrote to', () => {
     expect(await sendLine(wroteAt(3, 1), about(null))).toEqual({ line: 'chat' });
   });
 
-  it('about a message whose number is closed: a correction is held there, never moved', async () => {
+  it('about a message whose number is closed: held or refused there, never moved', async () => {
     chatOn('kapso');
+    const aboutChat = { ...legacy, about: { line: 'chat' } };
     const held = { line: 'chat', error_code: 'awaiting_reply' };
-    expect(await textLine(notifOnly, { ...legacy, about: { line: 'chat' } })).toEqual(held);
+    expect(await textLine(notifOnly, aboutChat)).toEqual(held);
+    await expect(sendLine(notifOnly, aboutChat)).rejects.toMatchObject({
+      response: { code: 'session_closed' },
+    });
   });
 
   it('module mode, about one message: its own number only', async () => {
