@@ -11454,7 +11454,8 @@
         "spoken": "Owner: {name}",
         "all": "All",
         "mine": "My leads",
-        "none": "No owner"
+        "none": "No owner",
+        "unknownMark": "?"
       },
       "card": {
         "noName": "Unnamed lead",

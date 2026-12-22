@@ -1,4 +1,4 @@
-import { Avatar, cn } from '@ab/web-kit';
+import { Avatar, cn, t } from '@ab/web-kit';
 import type { CardOwnerProps } from './CardOwner.types';
 
 /** The chat owner's initial, spoken owner: {name}; nobody: a ? circle, no owner. */
@@ -13,7 +13,7 @@ export function CardOwner({ owner, noOwnerLabel }: CardOwnerProps) {
           'border border-dashed border-rule-strong text-xs text-ink-3',
         )}
       >
-        ؟
+        {t.crm.pipeline.owner.unknownMark}
       </span>
     );
   return <Avatar name={owner.name} id={owner.id} size="sm" alt={owner.label} />;

@@ -27,7 +27,9 @@ export function CardOwner({ owner }: CardOwnerProps) {
         backgroundColor: color.sunk,
       }}
     >
-      <AppText style={{ fontSize: type.size.sm, color: color.ink3 }}>؟</AppText>
+      <AppText style={{ fontSize: type.size.sm, color: color.ink3 }}>
+        {t.crm.pipeline.owner.unknownMark}
+      </AppText>
     </View>
   );
 }
