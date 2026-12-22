@@ -10,7 +10,6 @@ export {
   pickNumber,
   pickSend,
   type SendPick,
-  type SendPickInput,
   type ThreadWindow,
 } from './send/send-number';
 export {

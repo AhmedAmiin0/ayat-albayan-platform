@@ -62,8 +62,31 @@ test('«إلغاء الحلقة» opens the reason form in place; a landed cance
   expect(screen.queryByTestId('teacher-cancel-form')).toBeNull();
 });
 
+test('«تغيير الموعد» opens the move form in place; closing it brings the actions back', async () => {
+  await renderWithQuery(<Tools l={lesson({ id: 'l1' })} />);
+  await fireEvent.press(screen.getByRole('button', { name: t.teacherLessonPanel.reschedule }));
+  expect(screen.getByTestId('teacher-move-form')).toBeTruthy();
+  expect(screen.queryByRole('button', { name: w.cancel })).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: t.common.cancel }));
+  expect(screen.queryByTestId('teacher-move-form')).toBeNull();
+  expect(screen.getByRole('button', { name: w.cancel })).toBeTruthy();
+});
+
+test('a landed move posts her new time, closes the form and calls onDone', async () => {
+  mockApi.onWrite(() => answered(lesson({ id: 'l1' })));
+  await renderWithQuery(<Tools l={lesson({ id: 'l1' })} />);
+  await fireEvent.press(screen.getByRole('button', { name: t.teacherLessonPanel.reschedule }));
+  await fireEvent.press(screen.getByRole('button', { name: t.teacherLessonPanel.submit }));
+  await waitFor(() => expect(onDone).toHaveBeenCalledWith(t.teacherLessonPanel.moved));
+  expect(mockApi.writes()).toContainEqual(
+    expect.objectContaining({ method: 'POST', path: '/teachers/me/lessons/l1/reschedule' }),
+  );
+  expect(screen.queryByTestId('teacher-move-form')).toBeNull();
+});
+
 test('nothing to do on a started, closed or other lesson', async () => {
   await renderWithQuery(<Tools l={lesson({ id: 'l2', status: 'cancelled_by_admin' })} />);
   expect(screen.queryByRole('button', { name: w.confirm })).toBeNull();
   expect(screen.queryByRole('button', { name: w.cancel })).toBeNull();
+  expect(screen.queryByRole('button', { name: t.teacherLessonPanel.reschedule })).toBeNull();
 });

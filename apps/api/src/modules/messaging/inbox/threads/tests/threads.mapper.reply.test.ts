@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { threadRow } from '@/modules/messaging/inbox/inbox.fakes';
 import { threadReplyLine, toThreadView } from '@/modules/messaging/inbox/threads/threads.mapper';
 
-// docs/12 §13.3 rule 2 / §13.7: reply_line = the line ThreadSendService.text would stamp.
+// docs/23c decision 6: reply_line = the line ThreadSendService.text would stamp.
 const NOW = new Date('2026-10-02T09:00:00Z');
 const CHAT = '2026-10-02T08:00:00Z';
 const TAP = '2026-10-02T08:01:00Z';
@@ -28,11 +28,13 @@ describe('toThreadView reply_line', () => {
     expect([v.last_chat_inbound_at, v.last_notifications_inbound_at, v.last_inbound_line]).toEqual([CHAT, TAP, 'notifications']);
   });
 
-  it('prefers chat after a reminder tap on notifications; only notifications open: null (chat first)', () => {
+  it('names the line written to last: notifications, or chat once they write there again', () => {
     chatConfigured();
-    expect(toThreadView(both, NOW).reply_line).toBe('chat');
+    expect(toThreadView(both, NOW).reply_line).toBe('notifications');
     const notif = threadRow({ last_inbound_at: TAP, last_notifications_inbound_at: TAP });
-    expect(toThreadView(notif, NOW).reply_line).toBeNull();
+    expect(toThreadView(notif, NOW).reply_line).toBe('notifications');
+    const back = threadRow({ last_chat_inbound_at: TAP, last_notifications_inbound_at: CHAT });
+    expect(toThreadView(back, NOW).reply_line).toBe('chat');
   });
 
   it('null once every window is closed', () => {
@@ -47,7 +49,7 @@ describe('toThreadView reply_line', () => {
     expect(toThreadView(chatOnly, NOW).reply_line).toBe('chat');
   });
 
-  it('threadReplyLine is replyLine over the view columns', () => {
+  it('threadReplyLine (invites, call permission) still prefers chat', () => {
     expect(threadReplyLine(both, { chatConfigured: false, now: NOW })).toBe('notifications');
     expect(threadReplyLine(both, { chatConfigured: true, now: NOW })).toBe('chat');
   });

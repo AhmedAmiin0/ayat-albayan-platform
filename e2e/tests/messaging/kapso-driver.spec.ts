@@ -5,21 +5,13 @@ import { openThread } from '../../support/messaging/inbox';
 import { kapsoInbound, stubRequests, switchNotifications } from '../../support/messaging/kapso';
 import { clearQueue } from '../../support/messaging/message-queue';
 import { freshDigits, messagesFor } from '../../support/core/messages';
-import {
-  messagesWithLine,
-  NOTIF_PN,
-  profileIdOf,
-  queueTemplate,
-  sentVia,
-  SINGLE_LINE,
-} from '../../support/messaging/wa-lines';
+import { NOTIF_PN, sentVia } from '../../support/messaging/wa-lines';
 import { setMessaging, stubReset } from '../../support/core/wa-stub';
 
 // The kapso driver end to end (docs/19): with the notifications line switched to kapso, an inbound
 // arrives through POST /webhooks/kapso (Kapso-signed raw Meta payload) and shows in the inbox, and
-// what leaves goes through the stub's Kapso prefix with X-API-Key, never a bearer: on a single line
-// a staff reply and a file (docs/21 D2); with a chat line the reply is held on the chat line (chat
-// first, never from notifications) and a template goes instead. A bad
+// what leaves goes through the stub's Kapso prefix with X-API-Key, never a bearer: a staff reply
+// and a file (docs/21 D2), beside a chat line too: they follow the number written to. A bad
 // signature is 401 and stores nothing. Provider meta is ALWAYS restored, so other specs are unaffected.
 // Messaging opens only AFTER the switch and closes BEFORE the switch back: a row an earlier spec left
 // queued can then only leave through Kapso, never through Meta inside this spec's window.
@@ -59,8 +51,7 @@ test.describe('WhatsApp driver: Kapso on the notifications line', () => {
     expect((await kapsoInbound({ from: digits, name, text: 'السلام عليكم' })).status).toBe(200);
     await expect.poll(async () => (await messagesFor(`+${digits}`)).length, WAIT).toBe(1);
 
-    const sends = SINGLE_LINE ? replyAndFile : chatFirstThenTemplate;
-    await sends(admin, { digits, name });
+    await replyAndFile(admin, { digits, name });
   });
 
   test('a bad Kapso signature is 401 and stores nothing', async ({ asRole }) => {
@@ -77,7 +68,7 @@ interface Contact {
   name: string;
 }
 
-/** Single line: the staff reply and a file (docs/21 D2) leave through Kapso with X-API-Key. */
+/** The staff reply and a file (docs/21 D2) leave through Kapso with X-API-Key. */
 async function replyAndFile(admin: Page, at: Contact): Promise<void> {
   await openThread(admin, at.name);
   const digits = at.digits;
@@ -106,27 +97,4 @@ async function replyAndFile(admin: Page, at: Contact): Promise<void> {
   const all = (await stubRequests()).filter((r) => r.method === 'POST' && r.path.endsWith(MESSAGES));
   expect(all.length).toBeGreaterThanOrEqual(2);
   for (const r of all) expect(r).toEqual(expect.objectContaining({ via: 'kapso', auth: 'api-key' }));
-}
-
-/**
- * Two lines (chat first, docs/23c decision 6): the reply is held on the chat line until the family
- * answers, never sent from the notifications number; a template (it keeps its line) still goes
- * through Kapso with X-API-Key.
- */
-async function chatFirstThenTemplate(admin: Page, at: Contact): Promise<void> {
-  await openThread(admin, at.name);
-  await admin.getByRole('textbox', { name: ar.inbox.composer.messageLabel }).fill('وعليكم السلام');
-  await admin.getByRole('button', { name: ar.crm.inbox.composer.send, exact: true }).click();
-  const outbound = async () =>
-    (await messagesWithLine(`+${at.digits}`)).filter((m) => m.direction === 'outbound');
-  await expect.poll(outbound, WAIT).toEqual([
-    expect.objectContaining({ body: 'وعليكم السلام', line: 'chat', status: 'queued' }),
-  ]);
-  await queueTemplate({ phone: `+${at.digits}`, createdBy: await profileIdOf('admin') });
-  const mine = async () => (await sentVia(NOTIF_PN)).filter((m) => m.to === at.digits);
-  await expect.poll(async () => (await mine()).map((m) => [m.type, m.via]), WAIT).toEqual([
-    ['template', 'kapso'],
-  ]);
-  const sends = (await stubRequests()).filter((r) => r.method === 'POST' && r.path.endsWith(MESSAGES));
-  for (const r of sends) expect(r).toEqual(expect.objectContaining({ via: 'kapso', auth: 'api-key' }));
 }

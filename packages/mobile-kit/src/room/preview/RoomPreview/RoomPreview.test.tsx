@@ -15,14 +15,14 @@ const preview = (streamUrl: string | null) => ({
   toggleCam: jest.fn(),
 });
 
-test('with a stream: the video, the recorded notice, the toggles and joining', async () => {
+test('with a stream: the video, no recording claim, the toggles and joining', async () => {
   const shown = preview('cam-1');
   const onJoin = jest.fn();
   await render(
     <RoomPreview PreviewVideo={PreviewVideo} preview={shown} notice={null} onJoin={onJoin} />,
   );
   expect(screen.getByText('video cam-1')).toBeTruthy();
-  expect(screen.getByText(t.classroom.recordedNotice)).toBeTruthy();
+  expect(screen.queryByText(t.classroom.recordedNotice)).toBeNull();
   expect(screen.queryByTestId('room-notice-denied')).toBeNull();
   await fireEvent.press(screen.getByRole('button', { name: C.mute }));
   await fireEvent.press(screen.getByRole('button', { name: C.camera }));
