@@ -8,8 +8,9 @@
 -- 3. lesson_page_marks: a mark is a spot (x, y, as before) or a word of a typed book (verse, half,
 --    word and an optional letter index); lesson_page_marks_target_check keeps exactly one of the two.
 --    A highlight is always a spot.
--- 4. save_page_marks stores the word columns; lesson_room_books takes the kinds the client shows,
---    PDF only by default, so an API or app copy that does not know typed books never lists one.
+-- 4. save_page_marks stores the word columns. lesson_room_books(uuid) now lists PDF books only,
+--    so an API copy that predates typed books never lists one; lesson_room_books_of takes the
+--    kinds the client shows.
 --
 -- Expand only: relaxed NOT NULLs, nullable columns, one table, replaced functions. Idempotent.
 -- Checks are added NOT VALID then validated, so writes are not blocked while rows are scanned.
@@ -17,7 +18,7 @@
 -- MANUAL ROLLBACK (after the code rollback): delete the word marks and the text books, drop table
 --   lesson_book_texts, constraint lesson_page_marks_target_check and columns verse, half, word and
 --   letter; set x and y not null; restore lesson_books_kind_check to ('pdf'), save_page_marks from
---   20261223000100 and lesson_room_books(uuid) from 20261220000130.
+--   20261223000100 and lesson_room_books(uuid) from 20261220000130, drop lesson_room_books_of.
 
 set local lock_timeout = '5s';
 
@@ -112,10 +113,22 @@ revoke execute on function public.save_page_marks(uuid, uuid, uuid, uuid, jsonb)
   from public, anon, authenticated;
 grant execute on function public.save_page_marks(uuid, uuid, uuid, uuid, jsonb) to service_role;
 
-drop function if exists public.lesson_room_books(uuid);
-create or replace function public.lesson_room_books(
-  p_teacher uuid, p_kinds text[] default array['pdf']
-) returns table (id uuid, title text, kind text, version text, page_count int,
+-- The old signature lists PDF books only, so an API copy that predates typed books never shows one.
+create or replace function public.lesson_room_books(p_teacher uuid)
+  returns table (id uuid, title text, version text, page_count int, created_at timestamptz)
+  language sql stable security definer set search_path = '' as $$
+  select b.id, b.title, b.version, b.page_count, b.created_at
+  from public.lesson_books b
+  where b.status = 'ready' and b.enabled and b.kind = 'pdf'
+    and public.may_open_book(b.id, p_teacher)
+  order by b.created_at desc
+  limit 500
+$$;
+revoke execute on function public.lesson_room_books(uuid) from public, anon, authenticated;
+grant execute on function public.lesson_room_books(uuid) to service_role;
+
+create or replace function public.lesson_room_books_of(p_teacher uuid, p_kinds text[])
+  returns table (id uuid, title text, kind text, version text, page_count int,
                  created_at timestamptz)
   language sql stable security definer set search_path = '' as $$
   select b.id, b.title, b.kind, b.version, b.page_count, b.created_at
@@ -125,5 +138,6 @@ create or replace function public.lesson_room_books(
   order by b.created_at desc
   limit 500
 $$;
-revoke execute on function public.lesson_room_books(uuid, text[]) from public, anon, authenticated;
-grant execute on function public.lesson_room_books(uuid, text[]) to service_role;
+revoke execute on function public.lesson_room_books_of(uuid, text[])
+  from public, anon, authenticated;
+grant execute on function public.lesson_room_books_of(uuid, text[]) to service_role;
