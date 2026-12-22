@@ -7,8 +7,19 @@ export {
   muteAllTargets,
   type HostPerson,
 } from './room-host';
-export { endedInfoOf, endedOffer, msUntil, reopenedIn } from './room-reopen';
-export { ENDED_OFFERS, endedOfferSchema, type EndedOffer } from './room-reopen.schemas';
-export type { EndedFacts, EndedInfo } from './room-reopen.types';
+export {
+  ENDED_OFFERS,
+  endedInfoOf,
+  endedLooks,
+  endedOffer,
+  endedOfferSchema,
+  msUntil,
+  reopenedIn,
+  type EndedFacts,
+  type EndedInfo,
+  type EndedLook,
+  type EndedOffer,
+  type EndedWords,
+} from './room-reopen';
 export { useInstantPassed } from './use-instant-passed';
 export { useLessonReopened } from './use-lesson-reopened';

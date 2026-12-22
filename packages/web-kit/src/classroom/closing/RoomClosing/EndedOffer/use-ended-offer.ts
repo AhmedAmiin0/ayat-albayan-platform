@@ -1,29 +1,19 @@
 import {
   ApiError,
   endedOffer,
-  endedOfferSchema,
+  endedLooks,
   useInstantPassed,
   useLessonReopened,
   type EndedOffer,
 } from '@ab/client-core';
 import { useState } from 'react';
-import { z } from 'zod';
 import { classroomErrorText } from '@ab/web-kit/classroom/room/livekit/errors';
 import { supabase } from '@ab/web-kit/lib/http/supabase';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import type { EndedOfferProps, EndedOfferView } from './EndedOffer.types';
 
 const R = t.roomReopen;
-const lookSchema = z.object({ detail: z.string(), label: z.string().nullable() });
-const LOOKS = z
-  .record(endedOfferSchema, lookSchema)
-  .readonly()
-  .decode({
-    reopen: { detail: R.teacherBody, label: R.reopen },
-    retry: { detail: R.familyBody, label: R.retry },
-    rejoin: { detail: R.reopened, label: R.rejoin },
-    none: { detail: t.roomFlow.ended.body, label: null },
-  });
+const LOOKS = endedLooks({ ...R, endedBody: t.roomFlow.ended.body });
 
 const failureText = (e: unknown): string =>
   e instanceof ApiError ? classroomErrorText(e) : R.failed;
@@ -39,7 +29,7 @@ const againOf = (offer: EndedOffer, presses: Presses): EndedOfferView['again'] =
 };
 
 /** The ended screen's offer, from the server's reopen window and the Realtime reopened card. */
-export function useEndedOffer({ ended, onRejoin }: EndedOfferProps): EndedOfferView {
+export function useEndedOffer({ ended, onRejoin, joining }: EndedOfferProps): EndedOfferView {
   const running = !useInstantPassed(ended.reopenUntil);
   const reopened = useLessonReopened(supabase, running ? ended.lessonId : null);
   const [busy, setBusy] = useState(false);
@@ -59,5 +49,6 @@ export function useEndedOffer({ ended, onRejoin }: EndedOfferProps): EndedOfferV
     rejoin: join,
     none: null,
   };
-  return { detail: LOOKS[offer].detail, again: againOf(offer, presses), busy, failure };
+  const view = { detail: LOOKS[offer].detail, again: againOf(offer, presses), failure };
+  return { ...view, busy: busy || joining, busyLabel: busy ? R.reopening : t.portal.joining };
 }

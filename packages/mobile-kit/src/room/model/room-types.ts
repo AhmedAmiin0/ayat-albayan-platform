@@ -65,7 +65,7 @@ export interface RoomCredentials {
   chat: boolean;
   /** The lesson is held on Google Meet: no shared mushaf page (absent: our own classroom). */
   meet?: boolean | undefined;
-  /** The lesson's teacher or an admin: when «إنهاء الحلقة للجميع» opens (the server's instant). */
+  /** The lesson's teacher or an admin: when «End for everyone» opens (the server's instant). */
   endOpensAt?: string | undefined;
 }
 

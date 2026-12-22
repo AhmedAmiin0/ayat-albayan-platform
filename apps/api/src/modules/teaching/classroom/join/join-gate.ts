@@ -27,8 +27,9 @@ const gone = (code: string, extra: object = {}): HttpException =>
 export function assertNotEnded(lesson: GateLesson, now = new Date()): void {
   if (!roomEnded(lesson)) return;
   // A meeting's times carry no status: it never reopens.
-  const held = { ...lesson, status: lesson.status ?? 'cancelled_by_admin' };
-  throw gone('lesson_ended', { reopen_until: reopenUntil(held, now), server_now: now.toISOString() });
+  const held = lesson.status !== undefined && !isClosedLesson(lesson.status);
+  const reopen_until = reopenUntil({ ends_at: lesson.ends_at, held }, now);
+  throw gone('lesson_ended', { reopen_until, server_now: now.toISOString() });
 }
 
 /** 410 join_closed: the lesson was cancelled or moved to another row: it has no room any more. */

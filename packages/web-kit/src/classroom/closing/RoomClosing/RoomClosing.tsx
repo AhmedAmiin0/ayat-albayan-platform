@@ -16,7 +16,12 @@ export function RoomClosing(props: RoomClosingProps) {
           <Icon name={icon} className="size-8" />
         </span>
         {ended ? (
-          <EndedOffer ended={ended} onRejoin={props.onRejoin} onBack={props.onBack} />
+          <EndedOffer
+            ended={ended}
+            onRejoin={props.onRejoin}
+            onBack={props.onBack}
+            joining={busy}
+          />
         ) : (
           <>
             <ClosingText {...props} />

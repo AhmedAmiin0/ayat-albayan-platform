@@ -1,22 +1,31 @@
-import { endedOffer, endedOfferSchema, useInstantPassed, useLessonReopened } from '@ab/client-core';
+import {
+  endedLooks,
+  endedOffer,
+  useInstantPassed,
+  useLessonReopened,
+  type EndedOffer,
+} from '@ab/client-core';
 import { useState } from 'react';
-import { z } from 'zod';
 import { supabase } from '../../../../lib/http/supabase';
 import { t } from '../../../../lib/i18n/i18n';
 import { classroomError } from '../../../state/room-failure';
+import type { NoticeAction } from '../../RoomNotice';
 import type { EndedOfferProps, EndedOfferView } from './EndedOffer.types';
 
 const R = t.roomReopen;
-const lookSchema = z.object({ detail: z.string(), label: z.string().nullable() });
-const LOOKS = z
-  .record(endedOfferSchema, lookSchema)
-  .readonly()
-  .decode({
-    reopen: { detail: R.teacherBody, label: R.reopen },
-    retry: { detail: R.familyBody, label: R.retry },
-    rejoin: { detail: R.reopened, label: R.rejoin },
-    none: { detail: t.roomFlow.ended.body, label: null },
-  });
+const LOOKS = endedLooks({ ...R, endedBody: t.roomFlow.ended.body });
+
+type Presses = Readonly<Record<EndedOffer, (() => void) | null>>;
+
+const againOf = (offer: EndedOffer, presses: Presses): NoticeAction | undefined => {
+  const { label } = LOOKS[offer];
+  const onPress = presses[offer];
+  return label !== null && onPress !== null ? { label, onPress } : undefined;
+};
+
+/** While the reopen runs the buttons give way to a spinner; the line says what it waits for. */
+const lineOf = (v: { offer: EndedOffer; busy: boolean; failure: string | null }): string =>
+  v.busy ? R.reopening : (v.failure ?? LOOKS[v.offer].detail);
 
 /** The ended screen's offer, from the server's reopen window and the Realtime reopened card. */
 export function useEndedOffer(props: EndedOfferProps): EndedOfferView {
@@ -38,8 +47,5 @@ export function useEndedOffer(props: EndedOfferProps): EndedOfferView {
     rejoin: props.onAgain,
     none: null,
   };
-  const { detail, label } = LOOKS[offer];
-  const onPress = presses[offer];
-  const again = label !== null && onPress ? { label, onPress } : undefined;
-  return { detail: failure ?? detail, busy, again };
+  return { detail: lineOf({ offer, busy, failure }), busy, again: againOf(offer, presses) };
 }

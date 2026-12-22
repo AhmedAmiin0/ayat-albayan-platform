@@ -1,6 +1,7 @@
 import {
   canEndLesson,
   endOpensAt,
+  isClosedLesson,
   reopenVerdict,
   type LessonReopenResult,
   type ReopenVerdict,
@@ -44,7 +45,8 @@ export class RoomReopenService {
   ): Promise<LessonReopenResult> {
     const { lesson, role } = await this.roles.resolve(input.user, input.lessonId);
     if (!canEndLesson(role)) throw new ForbiddenException();
-    const refusal = REFUSALS[reopenVerdict(lesson, now)];
+    const held = !isClosedLesson(lesson.status);
+    const refusal = REFUSALS[reopenVerdict({ ends_at: lesson.ends_at, held }, now)];
     if (refusal) throw refusal();
     const reopened = lesson.room_ended_at ? await this.repo.clear(lesson.id) : false;
     return {

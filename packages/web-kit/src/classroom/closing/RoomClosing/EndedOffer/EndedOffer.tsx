@@ -17,7 +17,7 @@ export function EndedOffer(props: EndedOfferProps) {
       <div className="grid w-full gap-2.5">
         {offer.again && (
           <Button type="button" size="lg" disabled={offer.busy} onClick={offer.again.onPress}>
-            {offer.busy ? t.roomReopen.reopening : offer.again.label}
+            {offer.busy ? offer.busyLabel : offer.again.label}
           </Button>
         )}
         {props.onBack && (

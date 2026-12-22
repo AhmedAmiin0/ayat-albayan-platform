@@ -64,7 +64,7 @@ export function useHostPanel({ host, me, tiles, onEnded, endOpensAt }: HostPanel
     canKick: (p: RoomTile) => mayRemove(acting, p),
     canMuteAll: quiet.length > 0,
     canEnd: mayEndForAll(acting) && endOpen,
-    /** The ended screen's «أعِد فتح الحلقة»: only a host that may reopen. */
+    /** The ended screen's «Reopen the lesson»: only a host that may reopen. */
     reopen: host?.reopen ?? null,
     mute: (p: RoomTile, source: MuteSource) =>
       host && run(host.mute({ identity: p.identity, source }), named(DONE[source], p.name)),

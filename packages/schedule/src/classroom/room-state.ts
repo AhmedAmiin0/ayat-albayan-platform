@@ -55,7 +55,7 @@ export const roomJoinResultSchema = z.object({
    */
   meet: z.boolean().optional(),
   /**
-   * A lesson's teacher or admin: when «إنهاء الحلقة للجميع» opens (settings.end_for_all_before_min
+   * A lesson's teacher or admin: when «End for everyone» opens (settings.end_for_all_before_min
    * before ends_at), with the server's clock at the join (rule 22); absent for anyone else.
    */
   end_opens_at: z.string().optional(),

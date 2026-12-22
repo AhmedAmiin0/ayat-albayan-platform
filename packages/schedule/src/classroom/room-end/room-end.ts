@@ -1,4 +1,3 @@
-import { isClosedLesson } from '../../lessons';
 import type { ReopenVerdict } from './room-end.schemas';
 import type { EndAt, EndWindow, ReopenLesson } from './room-end.types';
 
@@ -8,8 +7,8 @@ export const DEFAULT_END_BEFORE_MIN = 10;
 const MIN_MS = 60_000;
 
 /**
- * The instant «إنهاء الحلقة للجميع» opens: N minutes before ends_at. Before it a mistaken tap
- * cannot drop the family out of a running lesson; «غادر» stays the way out.
+ * The instant «End for everyone» opens: N minutes before ends_at. Before it a mistaken tap
+ * cannot drop the family out of a running lesson; «Leave» stays the way out.
  */
 export const endOpensAt = (lesson: { ends_at: string }, beforeMin: number): string =>
   new Date(Date.parse(lesson.ends_at) - beforeMin * MIN_MS).toISOString();
@@ -24,7 +23,7 @@ const timeRuns = (lesson: ReopenLesson, now: Date): boolean =>
 
 /** A room ended for everyone may reopen only while its lesson is held and its time runs. */
 export function reopenVerdict(lesson: ReopenLesson, now: Date): ReopenVerdict {
-  if (isClosedLesson(lesson.status)) return 'closed';
+  if (!lesson.held) return 'closed';
   return timeRuns(lesson, now) ? 'ok' : 'over';
 }
 

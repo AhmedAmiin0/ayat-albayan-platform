@@ -24,6 +24,7 @@ const show = (over: Partial<EndedOfferProps> = {}) => {
     ended: { reopenUntil: ENDS, lessonId: LESSON, reopen: null },
     onRejoin: vi.fn(),
     onBack: vi.fn(),
+    joining: false,
     ...over,
   };
   render(<EndedOffer {...props} />);
@@ -47,6 +48,11 @@ describe('EndedOffer: the web room ended for everyone', () => {
     });
     expect(reopen).toHaveBeenCalledOnce();
     expect(props.onRejoin).toHaveBeenCalledOnce();
+  });
+
+  it('the page’s own join under way disables the retry with the joining words', () => {
+    show({ joining: true });
+    expect(button(t.portal.joining)?.disabled).toBe(true);
   });
 
   it('a refused reopen says why', async () => {

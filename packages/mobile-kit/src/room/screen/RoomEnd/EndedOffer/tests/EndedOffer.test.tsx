@@ -47,6 +47,15 @@ test('the teacher reopens while the lesson time runs, then joins again', async (
   expect(p.onAgain).toHaveBeenCalledTimes(1);
 });
 
+test('while the reopen runs, the line says so', async () => {
+  const reopen = jest.fn(() => new Promise<never>(() => undefined));
+  await render(<EndedOffer {...props({ reopen })} />);
+  await act(async () => {
+    await fireEvent.press(screen.getByRole('button', { name: R.reopen }));
+  });
+  expect(screen.getByText(R.reopening)).toBeTruthy();
+});
+
 test('a refused reopen says why and keeps the button', async () => {
   const reopen = jest.fn(async () => Promise.reject(new Error('down')));
   await render(<EndedOffer {...props({ reopen })} />);

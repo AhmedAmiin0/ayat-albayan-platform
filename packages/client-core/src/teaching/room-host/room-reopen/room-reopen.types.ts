@@ -8,6 +8,17 @@ export interface EndedFacts {
   mayReopen: boolean;
 }
 
+/** The words the ended screen reads: roomReopen of ar.json / en.json, and the plain end's line. */
+export interface EndedWords {
+  teacherBody: string;
+  reopen: string;
+  familyBody: string;
+  retry: string;
+  reopened: string;
+  rejoin: string;
+  endedBody: string;
+}
+
 /** The ended refusal's reopen window: null when the room may no longer reopen. */
 export interface EndedInfo {
   reopenUntil: string | null;

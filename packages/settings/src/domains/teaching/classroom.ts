@@ -15,7 +15,7 @@ export const CLASSROOM_SETTINGS = {
     labelKey: 'settings.joinClosesAfterMin', hintKey: 'settings.hints.joinClosesAfterMin',
   },
   /**
-   * «إنهاء الحلقة للجميع» opens this many minutes before the lesson ends (teacher and admin alike):
+   * «End for everyone» opens this many minutes before the lesson ends (teacher and admin alike):
    * an end earlier than that is refused, so a mistaken tap cannot drop the family out.
    */
   end_for_all_before_min: {

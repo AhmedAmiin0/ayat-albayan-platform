@@ -1,6 +1,6 @@
 import { roomEndedRefusalSchema } from '@ab/schedule';
 import type { ChannelCard } from '@ab/shared';
-import { ApiError } from '../../core/http';
+import { ApiError } from '../../../core/http';
 import type { EndedOffer } from './room-reopen.schemas';
 import type { EndedFacts, EndedInfo } from './room-reopen.types';
 

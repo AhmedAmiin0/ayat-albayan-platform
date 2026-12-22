@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { ApiError } from '../../../core/http/api-error';
-import { endedInfoOf, endedOffer, msUntil, reopenedIn } from '../room-reopen';
+import { ApiError } from '../../../core/http';
+import { endedLooks } from './ended-looks';
+import { endedInfoOf, endedOffer, msUntil, reopenedIn } from './room-reopen';
 
 const LESSON = 'a1111111-1111-4111-8111-111111111111';
 const OTHER = 'b2222222-2222-4222-8222-222222222222';
@@ -67,5 +68,21 @@ describe('reopenedIn: a reopened card of this lesson (over Realtime)', () => {
     expect(reopenedIn(card, OTHER)).toBe(false);
     expect(reopenedIn({ type: 'lesson_ended', lesson_id: LESSON, minutes: 3 }, LESSON)).toBe(false);
     expect(reopenedIn(null, LESSON)).toBe(false);
+  });
+});
+
+describe('endedLooks: one line and button per offer, in the viewer’s words', () => {
+  const words = {
+    ...{ teacherBody: 'T', reopen: 'R', familyBody: 'F', retry: 'A' },
+    ...{ reopened: 'O', rejoin: 'J', endedBody: 'E' },
+  };
+
+  it('gives every offer its line, and a button to all but none', () => {
+    expect(endedLooks(words)).toEqual({
+      reopen: { detail: 'T', label: 'R' },
+      retry: { detail: 'F', label: 'A' },
+      rejoin: { detail: 'O', label: 'J' },
+      none: { detail: 'E', label: null },
+    });
   });
 });

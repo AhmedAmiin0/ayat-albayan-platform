@@ -38,9 +38,10 @@ export class LessonEndService {
   ): Promise<LessonEndResult> {
     const { lesson, role } = await this.roles.resolve(input.user, input.lessonId);
     if (!canEndLesson(role)) throw new ForbiddenException();
+    const held = !isClosedLesson(lesson.status);
     const answer = (endedAt: string): LessonEndResult => ({
       endedAt,
-      reopen_until: reopenUntil(lesson, now),
+      reopen_until: reopenUntil({ ends_at: lesson.ends_at, held }, now),
       server_now: now.toISOString(),
     });
     if (lesson.room_ended_at) return answer(lesson.room_ended_at);
