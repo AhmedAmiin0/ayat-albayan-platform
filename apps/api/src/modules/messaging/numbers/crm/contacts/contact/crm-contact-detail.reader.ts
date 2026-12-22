@@ -13,6 +13,9 @@ import {
 import { CrmSectionGate } from '@/modules/messaging/numbers/crm/gate';
 import { stageOf, toContactDetail } from './crm-contact-detail.mapper';
 
+const showsNotes = (viewer: CrmContactsViewer, inboxOn: boolean): boolean =>
+  inboxOn && viewer.keys.includes('inbox.notes');
+
 /**
  * One contact as the panel shows it (docs/77-crm-contacts-plan «Two independent switches»): the
  * chats' status only while the inbox section is on, the internal notes only then and with
@@ -44,7 +47,7 @@ export class CrmContactDetailReader {
       this.gate.on('inbox'),
     ]);
     if (contact === null) throw notFound('contact_not_found');
-    const notesOn = inboxOn && viewer.keys.includes('inbox.notes');
+    const notesOn = showsNotes(viewer, inboxOn);
     const [students, lead, notes] = await Promise.all([
       this.repo.students(contact.guardian_id),
       this.repo.leadStatus(contact.lead_id),

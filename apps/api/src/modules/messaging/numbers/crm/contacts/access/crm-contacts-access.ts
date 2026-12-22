@@ -40,7 +40,7 @@ export class CrmContactsAccess {
     if (!can(user, key)) throw forbidden(code);
   }
 
-  /** 403 contacts_forbidden unless the viewer could read a contact back (checked before a write). */
+  /** 403 contacts_forbidden unless the viewer could read a contact back (before a write). */
   assertReads(viewer: CrmContactsViewer): void {
     const missing = READ_KEYS[viewer.role].filter((k) => !viewer.keys.includes(k));
     if (missing.length > 0) throw forbidden('contacts_forbidden');

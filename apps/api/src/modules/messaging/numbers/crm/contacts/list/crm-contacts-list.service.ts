@@ -60,7 +60,7 @@ export class CrmContactsListService {
     return { all: row.all_count, leads: row.leads, guardians: row.guardians, unowned: row.unowned };
   }
 
-  /** The people a contact can be given to, read in the contacts module (works with the inbox off). */
+  /** Who a contact can be given to, read in the contacts module: works with the inbox off. */
   async people(user: AuthUser): Promise<CrmContactPeople> {
     this.access.viewer(user);
     const found = await this.repo.people();
