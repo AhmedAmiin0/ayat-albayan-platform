@@ -6989,7 +6989,12 @@
       "processing": "The book is being prepared and appears in the list when ready.",
       "too_large": "The file is over the limit ({mb} MB).",
       "not_pdf": "This file is not a PDF.",
-      "failed": "Could not upload the file. Try again."
+      "failed": "Could not upload the file. Try again.",
+      "hashing": "Preparing the file… {pct}%",
+      "preparing": "Being prepared; it appears in the list when ready.",
+      "bookFailed": "Not prepared: {reason}. Choose another file.",
+      "otherFailure": "The file could not be prepared",
+      "own": "Your uploads"
     },
     "stage": "Shared book page",
     "where": "Page {page} of {count}",

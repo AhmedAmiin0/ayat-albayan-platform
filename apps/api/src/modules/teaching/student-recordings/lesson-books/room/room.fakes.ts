@@ -14,7 +14,11 @@ import {
 } from '@/modules/teaching/classroom';
 import { GUEST_TOKEN_TTL_S } from '@/modules/teaching/classroom/join/room-admission';
 import { mintToken } from '@/modules/teaching/classroom/livekit/livekit-token';
-import { BooksRepo, type BookRow } from '@/modules/teaching/student-recordings/lesson-books/store';
+import {
+  BooksRepo,
+  type BookRow,
+  type OwnPendingRow,
+} from '@/modules/teaching/student-recordings/lesson-books/store';
 import {
   aBook,
   LESSON_TEACHER,
@@ -74,7 +78,8 @@ const manifest = {
 function fakes() {
   const books = {
     roomBooks: vi.fn(async (): Promise<LessonRoomBookList> => ({ books: [] })),
-    mayOpen: vi.fn(async () => true),
+    ownPending: vi.fn(async (_teacher: string, _since: Date): Promise<OwnPendingRow[]> => []),
+    mayOpen: vi.fn(async (_book: string, _teacher: string) => true),
     byId: vi.fn(async (): Promise<BookRow | null> => aBook().ready(4).build()),
   };
   const classroom = {

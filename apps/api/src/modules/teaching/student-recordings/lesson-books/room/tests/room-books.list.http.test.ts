@@ -32,7 +32,7 @@ describe('GET /lessons/:id/books', () => {
   it("the lesson's teacher gets the books open to them, as the shared rule lists them", async () => {
     t.books.roomBooks.mockResolvedValueOnce({ books: [BOOK] });
     const res = await t.call({ method: 'GET', url, who: 'teacher' });
-    expect([res.statusCode, res.json()]).toEqual([200, { books: [BOOK] }]);
+    expect([res.statusCode, res.json()]).toEqual([200, { books: [BOOK], own_pending: [] }]);
     expect(t.books.roomBooks).toHaveBeenCalledWith(LESSON_TEACHER);
   });
 
