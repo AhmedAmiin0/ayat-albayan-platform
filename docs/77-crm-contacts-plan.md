@@ -181,13 +181,17 @@ Fixed by the review of the first build; they hold for any later change.
   triggers live in `…130`, `guardian_phones` first (and the name triggers of `…162` in the same
   booking order: guardians, leads, teachers). A chat row is never locked when nothing changes.
 - **One lock order for a chat.** The per-phone advisory lock `(850, hashtext(phone))` first,
-  then the `conversations` row. A message that can move its chat (inbound, sent by a person, or
-  the first one on a chat nobody closed) takes the phone's lock in `crm_inbox_status_follow`
-  before its first update; an automated message on any other chat takes none there. A merge
+  then the `conversations` row. A message that can move its chat (inbound or sent by a person,
+  unless it is a hidden row; or any message, automated or hidden too, on a chat that never had a
+  message) takes the phone's lock in `crm_inbox_status_follow` before its first update; an
+  automated message on a chat that had messages takes none there, and neither does a hidden row
+  (an edit, a delete or a reaction): its marker trigger updates the target message, which
+  mark-as-read locks before the phone's lock. A merge
   takes the lock of every WhatsApp number of both contacts in the order `hashtext(external_id),
   external_id` (as `thread_summary_refresh_all`), before the row locks. A claim locks the
-  contacts' chats in id order in a statement of its own before its «no other owner» test, so of
-  two people claiming at once the second sees the first owner. Warnings print the error and
+  contacts' chats in that same order, for no key update, in a statement of its own before its
+  «no other owner» test, so of two people claiming at once the second sees the first owner, and
+  a message insert's foreign key check never waits for a claim. Warnings print the error and
   its code only, never a number (deploy logs are public).
 - **The record leads.** A family number that changes guardian or student moves with it. A renamed
   lead, guardian or teacher renames its contacts at once (`…162`). Parity counts every lead or
@@ -203,8 +207,9 @@ Fixed by the review of the first build; they hold for any later change.
   teacher's phone (409 `phone_taken`) and checks `contacts.read` and `inbox.read` before it
   writes; handles are written in the same transaction. The academy's own numbers
   (`wa_numbers.display_phone_e164`) are no contacts: create answers 409 `phone_taken`, and the
-  import refuses such a row for every importer, in the preview and the run (skip reason
-  `academy_number`, listed with its words in the invalid-rows file). An admin-based role needs
+  import holds such a row back for every importer as an invalid row (reason `academy_number`),
+  counted as invalid in the preview and the report and listed with its words in the invalid-rows
+  file; a teacher-only row stays skipped. An admin-based role needs
   `contacts.read` before a write too.
   Stage ranks all eight student statuses: active, pending_renewal, trial, pending_subscription,
   new, paused, expired, churned.
@@ -217,13 +222,18 @@ Fixed by the review of the first build; they hold for any later change.
   with no number keep no note or owner and are counted. Too-long cells are held back with their
   reason; a failed import continues («أكمل الاستيراد»), its finish stores totals and tells the
   event per attempt. The invalid-rows file exists after the preview and after the run; one
-  leading apostrophe before `= + - @` is dropped on reading. The wizard's typed tag travels as
+  leading apostrophe before `= + - @`, a tab or a carriage return is dropped on reading. The wizard's typed tag travels as
   `tag_name` and the job finds, creates or brings back the tag. A non-admin's row that matches a
   teacher-only person is skipped. A row's own number decides even when no contact holds it yet:
   a teacher's number is never matched by its handle. A handle-only contact that an earlier row
-  gave its number counts as having one for later rows (not under «skip»). Turns go only to rows
-  that can take an owner; under «fill» a row whose contact already has an owner takes no turn
-  (`crm_contacts_import_match` says whether it has one), under «replace» it still takes one.
+  gave its number counts as having one for later rows (not under «skip»), so a later row with no
+  number on it ends on a chat and can take an owner. Turns go only to rows that can take an
+  owner; under «fill» a row whose contact already has an owner, or took a turn on an earlier row
+  of the file, takes no turn (`crm_contacts_import_match` says whether it has one), under
+  «replace» it still takes one. Turns are only for the automatic distribution: a named owner is
+  sent with every row that ends on a chat, and the SQL claim keeps a contact somebody else owns.
+  Under «skip» a known person counts as existing, not skipped, in the preview and the report
+  (`crm_contacts_import_finish` returns their count as `exists`).
   The tags of a file go to SQL in batches of 1,000, one after another. Two columns mapped to
   the phone keep only the first filled number of a row, and the mapping step says so.
 - **Screens.** One error map per app; every action shows its error (web in the kit alert, phone in
