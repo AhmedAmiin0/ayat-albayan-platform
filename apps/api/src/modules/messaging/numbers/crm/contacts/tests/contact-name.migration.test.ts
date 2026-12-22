@@ -15,6 +15,13 @@ describe('migration 20261229000162: the name follows the official record', () =>
     );
   });
 
+  it('creates its triggers in booking order: guardians, then leads, then teachers', () => {
+    const at = (t: string): number => follow.flat.indexOf(`create trigger ${t}_crm_contact_name`);
+    expect(at('guardians')).toBeGreaterThan(0);
+    expect(at('guardians')).toBeLessThan(at('leads'));
+    expect(at('leads')).toBeLessThan(at('teachers'));
+  });
+
   it('writes the official name only where it differs and tells contact.updated', () => {
     const body = functionBody(follow.flat, 'crm_contacts_name_follow');
     expect(body).toContain('set display_name = public.crm_contacts_official_name(c.id)');

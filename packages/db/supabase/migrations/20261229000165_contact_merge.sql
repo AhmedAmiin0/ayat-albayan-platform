@@ -3,8 +3,10 @@
 --     'same' (one id twice), 'not_found' (either is gone or emptied: a merge that lost a race),
 --     'two_guardians' or 'two_teachers' (two families or two teachers, not duplicates).
 --   In one transaction, first the per-phone advisory lock of the message path
---   (thread_summary_refresh, crm_contact_chat_ensure) for every WhatsApp number of both, in
---   order, so a merge and an incoming message never collide; then both rows locked in id order:
+--   (thread_summary_refresh, crm_inbox_status_follow, crm_contact_chat_ensure) for every
+--   WhatsApp number of both, in the order hashtext(external_id), external_id as
+--   thread_summary_refresh_all takes them, so a merge and an incoming message never collide (one
+--   lock order: the phone's lock, then the chat row); then both rows locked in id order:
 --     1. contact_merges gets who, when, the kept id, the merged contact's lead id and a jsonb
 --        snapshot of the merged contact (its row, tags, values, handles and identities).
 --     2. identities, chats (and so their notes), tags (union), field values (the kept contact's
@@ -37,9 +39,11 @@ begin
     return 'same';
   end if;
   for v_phone in
-    select distinct i.external_id from public.contact_identities i
-    where i.contact_id in (p_kept, p_merged) and i.channel = 'whatsapp'
-    order by i.external_id
+    select d.x from (
+      select distinct i.external_id as x from public.contact_identities i
+      where i.contact_id in (p_kept, p_merged) and i.channel = 'whatsapp'
+    ) d
+    order by hashtext(d.x), d.x
   loop
     perform pg_advisory_xact_lock(850, hashtext(v_phone));
   end loop;

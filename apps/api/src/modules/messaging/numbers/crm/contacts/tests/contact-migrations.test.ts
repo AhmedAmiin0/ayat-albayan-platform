@@ -24,6 +24,11 @@ describe.each(CONTACT_MIGRATIONS)('migration %s', (name) => {
     expect(sql.match(/set search_path = ''/g)?.length ?? 0).toBe(definers);
   });
 
+  it('never prints a phone number or handle in a warning (the deploy logs are public)', () => {
+    const args = [...sql.matchAll(/raise (?:warning|notice|log)\s+'[^']*'([^;]*);/g)];
+    for (const [, rest] of args) expect(rest).not.toMatch(/phone|handle|external_id/);
+  });
+
   it('grants nothing to anon and no write to authenticated', () => {
     expect(sql).not.toMatch(/grant [^;]*\bto anon\b/);
     expect(sql).not.toMatch(/grant (insert|update|delete|all)[^;]*\bto authenticated\b/);

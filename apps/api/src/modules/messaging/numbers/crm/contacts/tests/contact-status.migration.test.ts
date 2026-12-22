@@ -31,6 +31,18 @@ describe('migration 20261229000140: a chat nobody closed opens on its first mess
     );
   });
 
+  it("takes the phone's lock before the first update, only when the message can move the chat", () => {
+    const body = functionBody(status.flat, 'crm_inbox_status_follow');
+    const lock = body.indexOf('perform pg_advisory_xact_lock(850, hashtext(new.phone_e164::text));');
+    expect(lock).toBeGreaterThan(body.indexOf('if new.conversation_id is null then return null;'));
+    expect(lock).toBeLessThan(body.indexOf('update public.conversations c'));
+    expect(body).toContain(
+      "if new.direction = 'inbound' or new.created_by is not null or exists ( select 1 from " +
+        'public.conversations c where c.id = new.conversation_id and ' +
+        "c.status = 'closed' and c.closed_at is null ) then perform pg_advisory_xact_lock",
+    );
+  });
+
   it('no longer looks for an earlier message', () => {
     expect(status.flat).not.toContain('m.id <> new.id');
   });

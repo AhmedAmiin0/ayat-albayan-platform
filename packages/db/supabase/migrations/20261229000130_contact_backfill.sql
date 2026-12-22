@@ -9,8 +9,9 @@
 --      per-phone advisory lock of thread_summary_refresh, so it never races the message path.
 --   2. crm_contacts_backfill(batch): one batch of lead and guardian_phones numbers with no
 --      WhatsApp identity yet; answers how many got one. A number that fails (a record the
---      contact cannot hold) is a warning and stays for the parity check, so the migration's loop
---      ends once a batch makes no progress instead of stopping on that number.
+--      contact cannot hold) is a warning with only the error and its code, never the number
+--      (deploy logs are public), and stays for the parity check, so the migration's loop ends
+--      once a batch makes no progress instead of stopping on that number.
 --   3. crm_contacts_record_follow: AFTER INSERT or a phone change on leads and guardian_phones
 --      (a guardian's main number is mirrored into guardian_phones, migration 20261029000973),
 --      and on guardian_phones also a change of guardian or student (a student's own number
@@ -90,7 +91,8 @@ begin
       perform public.crm_contact_chat_ensure(v_phone, null);
       v_done := v_done + 1;
     exception when others then
-      raise warning 'crm_contacts_backfill %: % (%)', v_phone, sqlerrm, sqlstate;
+      raise warning 'crm_contacts_backfill: a number was left without a contact: % (%)',
+        sqlerrm, sqlstate;
     end;
   end loop;
   return v_done;

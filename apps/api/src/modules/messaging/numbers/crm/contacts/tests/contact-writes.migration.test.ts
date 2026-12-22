@@ -56,7 +56,7 @@ describe('migration 20261229000165: merging', () => {
   });
 
   it("takes both contacts' per-phone locks, in order, after the same check and before the rows", () => {
-    expect(body).toContain('order by i.external_id');
+    expect(body).toContain('order by hashtext(d.x), d.x');
     const lock = body.indexOf('perform pg_advisory_xact_lock(850, hashtext(v_phone));');
     expect(lock).toBeGreaterThan(body.indexOf("return 'same';"));
     expect(lock).toBeLessThan(body.indexOf('for update'));

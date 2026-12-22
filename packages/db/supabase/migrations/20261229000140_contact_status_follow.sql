@@ -10,6 +10,14 @@
 -- Every other rule is word for word phase 2's: inbound → 'pending'; a staff reply moves only
 -- 'pending' (a chat a person closed has closed_at and stays closed); automated and backdated
 -- sends and reaction markers move nothing else; a failure never aborts the message insert.
+-- Lock order, one for every writer of a chat: the per-phone advisory lock (850, hashtext(phone))
+-- first, then the conversations row. A message that can move its chat (inbound, sent by a
+-- person, or the first one on a chat nobody closed) takes the phone's lock before its first
+-- update, so it never holds the chat row while it waits for the lock that the thread summary
+-- statement trigger, crm_contact_chat_ensure (a booking's guardian) and crm_contacts_merge take
+-- first. An automated message on any other chat takes no lock here, so a multi-row automated
+-- insert never takes phone locks in row order. The lock is re-entrant; the updates re-check
+-- their own conditions.
 -- Idempotent.
 --
 -- MANUAL ROLLBACK (after the code rollback):
@@ -23,6 +31,12 @@ create or replace function public.crm_inbox_status_follow() returns trigger
 begin
   if new.conversation_id is null then
     return null;
+  end if;
+  if new.direction = 'inbound' or new.created_by is not null or exists (
+    select 1 from public.conversations c
+    where c.id = new.conversation_id and c.status = 'closed' and c.closed_at is null
+  ) then
+    perform pg_advisory_xact_lock(850, hashtext(new.phone_e164::text));
   end if;
   update public.conversations c
     set status = 'open'

@@ -1,15 +1,16 @@
 -- The contact's name follows the official record (docs/77-crm-contacts-plan «Official records
 -- win»). crm_contact_link names a contact only when a message or a phone change reaches it, so a
 -- renamed lead, guardian or teacher who never writes would keep the old name (and search text)
--- for good. crm_contacts_name_follow: AFTER UPDATE OF the name on leads and guardians, and of
--- display_name_ar on teachers, each only when the value changed. Every live contact linked to
--- the row takes crm_contacts_official_name (migration 20261229000160) where it differs, and
+-- for good. crm_contacts_name_follow: AFTER UPDATE OF the name on guardians and leads, and of
+-- display_name_ar on teachers, each only when the value changed, created in booking order as
+-- migration 20261229000130 does (guardians, leads, teachers). Every live contact linked to the
+-- row takes crm_contacts_official_name (migration 20261229000160) where it differs, and
 -- contact.updated is told. A failure never aborts the record write: it is a warning.
 -- Contacts still never write to those tables. Service role only. Idempotent.
 --
 -- MANUAL ROLLBACK (after the code rollback):
---   drop trigger if exists leads_crm_contact_name on public.leads;
 --   drop trigger if exists guardians_crm_contact_name on public.guardians;
+--   drop trigger if exists leads_crm_contact_name on public.leads;
 --   drop trigger if exists teachers_crm_contact_name on public.teachers;
 --   drop function if exists public.crm_contacts_name_follow();
 
@@ -41,12 +42,12 @@ end $$;
 
 revoke all on function public.crm_contacts_name_follow() from public, anon, authenticated;
 
-drop trigger if exists leads_crm_contact_name on public.leads;
-create trigger leads_crm_contact_name after update of name on public.leads
-  for each row when (new.name is distinct from old.name)
-  execute function public.crm_contacts_name_follow();
 drop trigger if exists guardians_crm_contact_name on public.guardians;
 create trigger guardians_crm_contact_name after update of name on public.guardians
+  for each row when (new.name is distinct from old.name)
+  execute function public.crm_contacts_name_follow();
+drop trigger if exists leads_crm_contact_name on public.leads;
+create trigger leads_crm_contact_name after update of name on public.leads
   for each row when (new.name is distinct from old.name)
   execute function public.crm_contacts_name_follow();
 drop trigger if exists teachers_crm_contact_name on public.teachers;
