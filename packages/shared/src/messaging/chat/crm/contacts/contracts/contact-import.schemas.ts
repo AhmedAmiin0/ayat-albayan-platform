@@ -38,12 +38,12 @@ export const crmImportTargetSchema = z.discriminatedUnion('kind', [
 ]);
 export type CrmImportTarget = z.infer<typeof crmImportTargetSchema>;
 
-/** «إذا وُجد الرقم أو الحساب مسبقًا»: fill what is missing (default), replace, or skip. */
+/** When the number or handle already exists: fill what is missing (default), replace, or skip. */
 export const CRM_IMPORT_RULES = ['fill', 'replace', 'skip'] as const;
 export const crmImportRuleSchema = z.enum(CRM_IMPORT_RULES);
 export type CrmImportRule = z.infer<typeof crmImportRuleSchema>;
 
-/** «إسناد إلى»: nobody, one person (inbox.assign is not needed), or by turns among sales. */
+/** The owner choice: nobody, one person (inbox.assign is not needed), or by turns among sales. */
 export const crmImportOwnerSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('none') }),
   z.object({ kind: z.literal('profile'), profile_id: id() }),
@@ -75,7 +75,7 @@ export const crmImportStatusSchema = z.enum([
 ]);
 export type CrmImportStatus = z.infer<typeof crmImportStatusSchema>;
 
-/** Step 3's «ما سيحدث», and the run's count report with the same keys. */
+/** Step 3's summary, and the run's count report with the same keys. */
 export const crmImportSummarySchema = z.object({
   rows: z.number().int().min(0),
   created: z.number().int().min(0),

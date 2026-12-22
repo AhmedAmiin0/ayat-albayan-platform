@@ -110,7 +110,7 @@ the person who saved it and nobody else reads it.
 ### Orphans
 
 - When `crm_contact_ensure` moves a phone's identity to another contact (a lead becomes a family)
-  and the old contact is left with no identity, link or handle, its tags (union), field values
+  and the old contact is left with no identity and no link, its tags (union), field values
   (the receiving contact's value wins), handles, chats with their notes, and merge history move to
   the new contact, and the old one is marked emptied: hidden from the list and the counts.
 - The phase 1 functions are replaced with `create or replace` from their newest body; every other

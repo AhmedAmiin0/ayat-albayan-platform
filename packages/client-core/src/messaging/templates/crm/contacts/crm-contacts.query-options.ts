@@ -25,7 +25,7 @@ const read = <T>(queryKey: readonly unknown[], queryFn: () => Promise<T>) => ({
   staleTime: CRM_CONTACTS_STALE_MS,
 });
 
-/** One web page of 25: the cursor is part of the key, so «السابق» reads the cache. */
+/** One web page of 25: the cursor is part of the key, so «previous» reads the cache. */
 export const crmContactsPageQuery = (
   calls: Pick<CrmContactsCalls, 'list'>,
   ask: { filter: CrmContactListFilter; cursor: string | undefined },

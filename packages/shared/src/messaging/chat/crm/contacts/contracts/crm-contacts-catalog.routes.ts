@@ -128,7 +128,7 @@ export const crmContactsImportRoutes = {
     response: crmImportSchema,
     ...importer,
   }),
-  /** «تنزيل الصفوف غير الصالحة»: every cell escaped against formulas. */
+  /** The invalid rows' download: every cell escaped against formulas. */
   invalid: defineRoute({
     method: 'GET',
     path: '/crm/contact-imports/:id/invalid.csv',

@@ -18,7 +18,7 @@ export type CrmSavedView = z.infer<typeof crmSavedViewSchema>;
 export const crmSavedViewsSchema = z.object({ items: z.array(crmSavedViewSchema) });
 export type CrmSavedViews = z.infer<typeof crmSavedViewsSchema>;
 
-/** POST /crm/contact-views («حفظ العرض الحالي»); 409 view_name_taken. */
+/** POST /crm/contact-views (save the current view); 409 view_name_taken. */
 export const crmSavedViewCreateSchema = z.object({
   name: viewName,
   filters: crmContactFiltersSchema,

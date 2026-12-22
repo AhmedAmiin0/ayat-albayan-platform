@@ -3,7 +3,8 @@
 -- and that the caller sees every id (crm_contacts_visible) before calling; these functions only
 -- write. Contacts never write to guardians, students, teachers or leads.
 --   * crm_contacts_tag_one(contact, tag, by): adds the tag; contact.tag_added only when the row
---     was really added, deduped by contact, tag and the time it was added.
+--     was really added, deduped by contact, tag and the time it was added (clock_timestamp, so
+--     a tag removed and added again in one transaction is told again).
 --   * crm_contacts_tag(contacts, tag, by) / crm_contacts_untag(…): the ids really changed.
 --   * crm_contacts_set_value(contact, field, value, by): null clears it; contact.updated.
 --   * crm_contacts_assign(contacts, assignee, by): every chat of each contact gets the assignee
@@ -38,8 +39,8 @@ returns boolean
 declare
   v_at timestamptz;
 begin
-  insert into public.contact_tags (contact_id, tag_id, added_by)
-    values (p_contact, p_tag, p_by)
+  insert into public.contact_tags (contact_id, tag_id, added_by, added_at)
+    values (p_contact, p_tag, p_by, clock_timestamp())
     on conflict (contact_id, tag_id) do nothing
     returning added_at into v_at;
   if v_at is null then

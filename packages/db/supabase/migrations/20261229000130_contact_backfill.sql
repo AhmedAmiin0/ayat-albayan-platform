@@ -8,7 +8,9 @@
 --      20261229000140 leaves it open). An existing chat keeps its status and assignee. Under the
 --      per-phone advisory lock of thread_summary_refresh, so it never races the message path.
 --   2. crm_contacts_backfill(batch): one batch of lead and guardian_phones numbers with no
---      WhatsApp identity yet; the migration loops it until none is left.
+--      WhatsApp identity yet; answers how many got one. A number that fails (a record the
+--      contact cannot hold) is a warning and stays for the parity check, so the migration's loop
+--      ends once a batch makes no progress instead of stopping on that number.
 --   3. crm_contacts_record_follow: AFTER INSERT or a phone change on leads and guardian_phones
 --      (a guardian's main number is mirrored into guardian_phones, migration 20261029000973).
 --      A failure never aborts the lead or family write: it is a warning, and the parity check
@@ -56,6 +58,8 @@ create or replace function public.crm_contacts_backfill(p_batch int) returns int
   language plpgsql volatile security definer set search_path = '' as $$
 declare
   v_phones text[];
+  v_phone text;
+  v_done int := 0;
 begin
   select array_agg(p.phone order by p.phone) into v_phones from (
     select x.phone from (
@@ -71,8 +75,15 @@ begin
   if v_phones is null then
     return 0;
   end if;
-  perform public.crm_contact_chat_ensure(x, null) from unnest(v_phones) x;
-  return cardinality(v_phones);
+  foreach v_phone in array v_phones loop
+    begin
+      perform public.crm_contact_chat_ensure(v_phone, null);
+      v_done := v_done + 1;
+    exception when others then
+      raise warning 'crm_contacts_backfill %: % (%)', v_phone, sqlerrm, sqlstate;
+    end;
+  end loop;
+  return v_done;
 end $$;
 
 create or replace function public.crm_contacts_record_follow() returns trigger
