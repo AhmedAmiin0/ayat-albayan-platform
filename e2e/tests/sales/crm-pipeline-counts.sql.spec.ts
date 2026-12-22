@@ -7,8 +7,8 @@ import { cardsOf, child, subscription, teacherId } from '../../support/sales/crm
 
 // docs/77-crm-pipeline-plan «Counts and paging», «Who is on the board» (migration 20261230000100):
 // a stage's count equals its rows for every owner filter; the list pages by (last_at, id) with
-// equal times across a page edge; a merged lead is marked «another number», a lead with no contact or
-// whose contact has no lead is not; both leads of one subscribed family say so.
+// equal times across a page edge; a merged lead is marked «another number», a lead with no
+// contact or whose contact has no lead is not; both leads of one subscribed family say so.
 
 const P = (n: number): string => `+9665000061${String(n).padStart(2, '0')}`;
 
