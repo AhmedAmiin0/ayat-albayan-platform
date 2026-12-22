@@ -11444,7 +11444,8 @@
       },
       "team": {
         "title": "الفريق الآن",
-        "oldestUnanswered": "أقدم رسالة بلا رد: {minutes} د"
+        "oldestUnanswered": "أقدم رسالة بلا رد: {minutes} د",
+        "oldestWait": "أقدم رسالة بلا رد {age}"
       },
       "status": {
         "open": "مفتوحة",
@@ -11535,6 +11536,7 @@
         "online": "متصل الآن",
         "away": "غير متصل الآن",
         "personFilter": "تصفية حسب الشخص",
+        "filterTitle": "تصفية المحادثات",
         "channels": "القنوات",
         "unassign": "بلا إسناد",
         "claimTaken": "استلم {name} المحادثة قبلك",
