@@ -1,7 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { backWithin } from '@/core/nav/back-within';
-import { ScrollView } from 'react-native';
 import { AssistantsSection } from '@/classroom/assistants/AssistantsSection';
 import {
   ApiError,
@@ -12,6 +11,7 @@ import {
   ltr,
   Screen,
   ScreenHeader,
+  KeyboardScroll,
 } from '@ab/mobile-kit';
 import { useStudentHref } from '@/core/nav/tree-base';
 import { PricePlanSection } from '@/finance';
@@ -64,7 +64,11 @@ export function StudentScreen() {
         subtitle={student.code ? ltr(student.code) : undefined}
         leading={backButton}
       />
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ gap: 20, paddingBottom: 32 }}>
+      <KeyboardScroll
+        testID="form-scroll"
+        style={{ flex: 1 }}
+        contentContainerStyle={{ gap: 20, paddingBottom: 32 }}
+      >
         <MessageSearchRow />
         <FamilyChatButton phone={student.guardian.phone_e164} />
         <StatusChanger student={student} chatPhone={student.guardian.phone_e164} />
@@ -98,7 +102,7 @@ export function StudentScreen() {
         <PeopleEditSection studentId={student.id} onRemoved={back} />
         <SiblingsList siblings={student.siblings} />
         <AssistantsSection studentId={student.id} />
-      </ScrollView>
+      </KeyboardScroll>
     </Screen>
   );
 }

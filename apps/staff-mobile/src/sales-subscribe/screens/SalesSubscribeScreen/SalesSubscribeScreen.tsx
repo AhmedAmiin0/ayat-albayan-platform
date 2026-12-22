@@ -2,7 +2,6 @@ import type { SalesFamilyStudent } from '@ab/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { backWithin } from '@/core/nav/back-within';
 import { useState } from 'react';
-import { ScrollView } from 'react-native';
 import {
   t,
   Button,
@@ -11,6 +10,7 @@ import {
   ErrorState,
   Screen,
   ScreenHeader,
+  KeyboardScroll,
 } from '@ab/mobile-kit';
 import { inTree, useTreeBase } from '@/core/nav/tree-base';
 import { useSalesCourse } from '@/sales-course';
@@ -49,10 +49,10 @@ export function SalesSubscribeScreen() {
   const courseDays = bookable ? () => router.push(wizard) : undefined;
   return (
     <Screen>
-      <ScrollView
+      <KeyboardScroll
+        testID="form-scroll"
         style={{ flex: 1, marginHorizontal: -16 }}
         contentContainerStyle={{ gap: 20, paddingHorizontal: 16, paddingBottom: 32 }}
-        keyboardShouldPersistTaps="handled"
       >
         <ScreenHeader
           title={renewing ? t.students.renew : t.salesMoney.newSubscription}
@@ -77,7 +77,7 @@ export function SalesSubscribeScreen() {
             />
           </>
         )}
-      </ScrollView>
+      </KeyboardScroll>
     </Screen>
   );
 }
