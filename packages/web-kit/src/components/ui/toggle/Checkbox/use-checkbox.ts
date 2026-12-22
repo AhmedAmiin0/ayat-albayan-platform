@@ -1,6 +1,7 @@
 import { useId } from 'react';
-import type { CheckboxView } from './Checkbox.types';
+import type { CheckboxProps, CheckboxView } from './Checkbox.types';
 
-export function useCheckbox(): CheckboxView {
-  return { hintId: useId() };
+export function useCheckbox(props: CheckboxProps): CheckboxView {
+  const labelClassName = props.labelHidden === true ? 'sr-only' : undefined;
+  return { ...props, hintId: useId(), labelClassName };
 }

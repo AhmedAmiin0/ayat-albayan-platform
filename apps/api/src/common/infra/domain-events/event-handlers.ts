@@ -37,6 +37,11 @@ export const handlersOf = (listeners: readonly EventListener[]): EventHandlers =
   'conversation.assigned': fanOut('conversation.assigned', listeners),
   'conversation.status_changed': fanOut('conversation.status_changed', listeners),
   'conversation.note_added': fanOut('conversation.note_added', listeners),
+  'contact.updated': fanOut('contact.updated', listeners),
+  'contact.tag_added': fanOut('contact.tag_added', listeners),
+  'contact.tag_removed': fanOut('contact.tag_removed', listeners),
+  'contact.merged': fanOut('contact.merged', listeners),
+  'contact.import_finished': fanOut('contact.import_finished', listeners),
   'app.min_build_raised': fanOut('app.min_build_raised', listeners),
 });
 

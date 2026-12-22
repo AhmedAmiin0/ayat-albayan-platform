@@ -15,7 +15,7 @@ interface Req {
   body: unknown;
 }
 type Handler = (req: Req) => unknown;
-export interface Call {
+interface Call {
   method: string;
   path: string;
   query: Record<string, string>;
@@ -50,7 +50,7 @@ export class FakeBackend {
   /** Receipt files that reached Storage (the supabase stub records them). */
   readonly uploads: { bucket: string; path: string }[] = [];
   private readonly handlers: [string, Handler][] = [];
-  private readonly failures = new Map<string, unknown[]>();
+  private readonly failures = new Map<string, Error[]>();
 
   on(route: string, handler: Handler): this {
     this.handlers.unshift([route, handler]);
@@ -69,7 +69,7 @@ export class FakeBackend {
   }
 
   /** The next `route` call rejects with `error` (then it behaves normally again). */
-  failOnce(route: string, error: unknown): this {
+  failOnce(route: string, error: Error): this {
     this.failures.set(route, [...(this.failures.get(route) ?? []), error]);
     return this;
   }
@@ -83,15 +83,21 @@ export class FakeBackend {
   async handle(method: string, url: string, body?: unknown): Promise<unknown> {
     const { path, query } = split(url);
     this.calls.push({ method, path, query, body });
+    const found = this.routeOf(method, path);
+    if (!found) throw new Error(`fake backend: unexpected ${method} ${url}`);
+    const failure = this.failures.get(found.route)?.shift();
+    if (failure) throw failure;
+    return found.handler({ method, path, params: found.params, query, body });
+  }
+
+  /** The first handler whose method and path pattern match, with the path's params. */
+  private routeOf(method: string, path: string) {
     for (const [route, handler] of this.handlers) {
       const [m = '', pattern = ''] = route.split(' ');
       const params = m === method ? match(pattern, path) : null;
-      if (!params) continue;
-      const queued = this.failures.get(route);
-      if (queued?.length) return Promise.reject(queued.shift());
-      return handler({ method, path, params, query, body });
+      if (params) return { route, handler, params };
     }
-    throw new Error(`fake backend: unexpected ${method} ${url}`);
+    return null;
   }
 
   /** Like the real client: a `schema` parses the answer, so fixtures must keep the contract. */

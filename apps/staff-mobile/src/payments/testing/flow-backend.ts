@@ -1,7 +1,7 @@
 import { SETTING_DEFAULTS } from '@ab/settings';
 import type { PaymentView, SubscriptionView } from '@ab/money';
 import { listItem, profile } from '@/students/shared/test-data';
-import { FakeBackend } from '@/test/fake-backend';
+import { FakeBackend } from '@/test/backend';
 import { balanceOf, page, payment, SUB_ID, subscription } from '@/payments/fixtures';
 
 // The students + money API for the student → payment flow. POST /payments adds to the package's

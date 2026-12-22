@@ -7,8 +7,11 @@ export interface CheckboxProps {
   hint?: string;
   disabled?: boolean;
   id?: string;
+  /** Read by assistive tech only, where the row already shows whose box it is (a table). */
+  labelHidden?: boolean;
 }
 
-export interface CheckboxView {
+export interface CheckboxView extends CheckboxProps {
   hintId: string;
+  labelClassName: string | undefined;
 }

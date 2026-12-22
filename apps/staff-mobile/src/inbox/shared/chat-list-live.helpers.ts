@@ -2,7 +2,7 @@ import { currentServerNow, INBOX_LIST_REFRESH_MS, LIVE_LIST_THROTTLE_MS } from '
 import type { ThreadView } from '@ab/shared';
 import { act, screen, waitFor, within } from '@testing-library/react-native';
 import { AppState } from 'react-native';
-import type { FakeBackend } from '@/test/fake-backend';
+import type { FakeBackend } from '@/test/backend';
 import { GUARDIAN_PHONE } from './flow-backend';
 
 // The chats list follows a new message («the chat list is not being updated»):
