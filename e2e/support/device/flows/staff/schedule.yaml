@@ -10,3 +10,7 @@ appId: com.ayatalbayan.admin
 - tapOn: 'إلغاء'
 - waitForAnimationToEnd
 - takeScreenshot: ${WHO}-32-cancel-form
+- tapOn: 'مثلًا: .*'
+- inputText: 'device test'
+- takeScreenshot: ${WHO}-33-cancel-keyboard
+- hideKeyboard
