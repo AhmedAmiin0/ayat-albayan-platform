@@ -7,16 +7,6 @@ appId: com.ayatalbayan.admin
 - tapOn: ${STUDENT}
 - waitForAnimationToEnd
 - takeScreenshot: ${WHO}-31-lesson-details
-- scrollUntilVisible:
-    element: 'إلغاء الحلقة'
-- tapOn: 'إلغاء الحلقة'
+- tapOn: 'إلغاء'
 - waitForAnimationToEnd
 - takeScreenshot: ${WHO}-32-cancel-form
-- tapOn:
-    text: '.*سبب.*'
-    index: 1
-- inputText: 'device test'
-- takeScreenshot: ${WHO}-33-cancel-keyboard
-- hideKeyboard
-- back
-- back

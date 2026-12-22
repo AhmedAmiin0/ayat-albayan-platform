@@ -4,14 +4,18 @@ appId: com.ayatalbayan.admin
 - tapOn: 'جدولي'
 - waitForAnimationToEnd
 - takeScreenshot: teacher-30-my-schedule
-- tapOn: '.*${STUDENT}.*'
+- tapOn:
+    text: '.*${STUDENT}.*'
+    index: 1
 - waitForAnimationToEnd
 - takeScreenshot: teacher-31-lesson-sheet
 - tapOn: 'تغيير الموعد'
 - waitForAnimationToEnd
 - takeScreenshot: teacher-32-move
 - back
-- tapOn: '.*${STUDENT}.*'
+- tapOn:
+    text: '.*${STUDENT}.*'
+    index: 1
 - tapOn: 'إلغاء الحلقة'
 - waitForAnimationToEnd
 - takeScreenshot: teacher-33-cancel

@@ -24,3 +24,11 @@ for n in nodes:
         print('UI', name, n.get('bounds'), n.get('resource-id') or '-', label.replace('\n', ' ')[:120])
 PY
 done
+# What the app logged as an error, and each capture check's numbers.
+find "$dir" -name '*.logcat.txt' -o -name 'logcat.txt' | sort | while read -r f; do
+  grep -E 'ReactNativeJS|AndroidRuntime|FATAL|ExpoModulesCore|Unhandled|TypeError|ReferenceError' "$f" \
+    | grep -vE ' [DV] ' | tail -120 | sed "s|^|LOGCAT $(basename "$f") |" | cut -c1-600
+done
+find "$dir" -maxdepth 1 -name '*.json' | sort | while read -r f; do
+  echo "CAPTURE $(basename "$f" .json) $(tr -d '\n ' < "$f" | cut -c1-400)"
+done

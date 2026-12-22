@@ -18,6 +18,13 @@ export const HELPER = {
 } as const;
 
 const HOUR_MS = 3_600_000;
+const ROOM_SWITCHES = [
+  'classroom_mushaf_enabled',
+  'classroom_books_enabled',
+  'classroom_video_enabled',
+  'classroom_phone_board_enabled',
+  'classroom_phone_share_enabled',
+] as const;
 
 /** A lead's chat on the chat line whose last inbound came `hoursAgo` hours ago. */
 async function seedChat(label: string, hoursAgo: number): Promise<SeededChat> {
@@ -32,11 +39,15 @@ async function seedChat(label: string, hoursAgo: number): Promise<SeededChat> {
   return { phone, name };
 }
 
+/** Every phone room tool on: the watch-together video, the board and the phone screen share. */
+async function roomSwitches(): Promise<void> {
+  for (const key of ROOM_SWITCHES) await setSetting(key, true);
+}
+
 /** Room tools and team inbox on, the assistant's login, two chats: inside 24 h and past it. */
 export async function seedStaffScene(): Promise<{ open: SeededChat; closed: SeededChat }> {
-  await setSetting('classroom_mushaf_enabled', true);
-  await setSetting('classroom_books_enabled', true);
   await setSetting('crm_inbox_enabled', true);
+  await roomSwitches();
   await seedUser(HELPER);
   const open = await seedChat('محادثة مفتوحة', 1);
   const closed = await seedChat('محادثة منتهية', 30);
@@ -72,6 +83,7 @@ async function childPassword(code: string, phone: string): Promise<string> {
  */
 export async function seedDeviceFamily(test: boolean): Promise<DeviceFamily> {
   await openCodes();
+  await roomSwitches();
   const family = await seedPortalFamily();
   const lessonId = await runningLessonOf(family.first.id);
   await setMeetLink(lessonId, null);

@@ -53,6 +53,8 @@ for key in window_animation_scale transition_animation_scale animator_duration_s
 done
 adb shell settings put system screen_off_timeout 1800000 || true
 adb shell svc power stayon true || true
+# The academy's clock: Riyadh, as most of its families and staff.
+adb shell service call alarm 3 s16 Asia/Riyadh > /dev/null || true
 adb shell input keyevent 82 || true
 adb shell getprop persist.sys.locale
 adb shell wm size

@@ -4,6 +4,7 @@ import {
   dumpUi,
   flows,
   HELPER,
+  key,
   saveLogs,
   seedDeviceFamily,
   seedMeeting,
@@ -22,6 +23,11 @@ const TABS = {
 
 const tabSteps = (who: keyof typeof TABS) =>
   TABS[who].map((tab, i) => ['staff/tab', { TAB: tab, SHOT: `${who}-1${i}-tab` }] as const);
+
+const backTwice = (): void => {
+  key('KEYCODE_BACK');
+  key('KEYCODE_BACK');
+};
 
 const signIn = (who: keyof typeof TABS, user: { email: string; password: string }) =>
   ['staff/sign-in', { WHO: who, EMAIL: user.email, PASSWORD: user.password }] as const;
@@ -43,15 +49,20 @@ test.describe('the staff app on a phone', () => {
       () => dumpUi('admin-home'),
       ...tabSteps('admin'),
       ['staff/chat-tabs', {}],
+      () => dumpUi('admin-chats'),
       ['staff/chat-open', { NAME: chats.open.name }],
       ['staff/chat-closed', { NAME: chats.closed.name }],
       ['staff/schedule', { WHO: 'admin', STUDENT: student }],
+      () => dumpUi('admin-cancel-form'),
+      backTwice,
       ['staff/people', { STUDENT: student, TEACHER: USERS.teacher.fullName }],
       signIn('teacher', USERS.teacher),
       () => dumpUi('teacher-home'),
       ...tabSteps('teacher'),
       ['teacher/schedule', { STUDENT: student }],
       ['teacher/report', { LESSON: family.lessonId }],
+      () => dumpUi('teacher-report'),
+      backTwice,
       ['teacher/meeting', { MEETING: meeting }],
       () => dumpUi('teacher-meeting'),
       signIn('helper', HELPER),
