@@ -11442,7 +11442,8 @@
       },
       "team": {
         "title": "Team now",
-        "oldestUnanswered": "Oldest unanswered: {minutes} min"
+        "oldestUnanswered": "Oldest unanswered: {minutes} min",
+        "oldestWait": "Oldest unanswered: {age}"
       },
       "status": {
         "open": "Open",
@@ -11536,6 +11537,7 @@
         "online": "Online now",
         "away": "Offline now",
         "personFilter": "Filter by person",
+        "filterTitle": "Filter conversations",
         "channels": "Channels",
         "unassign": "Unassigned",
         "claimTaken": "{name} took this conversation first",
