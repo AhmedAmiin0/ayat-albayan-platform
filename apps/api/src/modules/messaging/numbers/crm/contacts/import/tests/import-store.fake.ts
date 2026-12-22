@@ -1,6 +1,5 @@
 // An in-memory contact_imports / contact_import_rows for the import's HTTP tests (test-only). It
 // applies a row as crm_contacts_import_apply does: only while pending, matched by its number.
-import type { Json } from '@ab/db';
 import { z } from 'zod';
 import type {
   CrmHeldRow,
@@ -48,7 +47,7 @@ export function importStore(m: ContactMocks, known = new Set<string>()) {
     return state.record;
   });
   m.imports.one.mockImplementation(async () => state.record);
-  m.imports.preview.mockImplementation(async (_id: string, settings: Json) =>
+  m.imports.preview.mockImplementation(async (_id: string, settings: CrmImportRecord['settings']) =>
     ['uploaded', 'previewed'].includes(state.record?.status ?? '')
       ? write({ status: 'previewed', settings })
       : null,
@@ -69,7 +68,7 @@ export function importStore(m: ContactMocks, known = new Set<string>()) {
     row.state = outcome({ known: r.phone !== null && known.has(r.phone), rule });
     if (row.state === 'created') created.push(r.phone ?? `row ${r.row_no}`);
   };
-  m.imports.apply.mockImplementation(async (input: { rows: Json }) => {
+  m.imports.apply.mockImplementation(async (input: { rows: unknown }) => {
     const rule = ruleOf.parse(state.record?.settings).rule;
     for (const r of applied.parse(input.rows)) applyOne(r, rule);
     return [];
