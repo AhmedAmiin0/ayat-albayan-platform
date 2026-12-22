@@ -2,7 +2,7 @@ import { clickToChatLink, formatPhone } from '@ab/core';
 import { teacherName } from '@ab/schedule';
 import { Linking } from 'react-native';
 import { t, type, useTheme, Button, Ltr, locale, Section } from '@ab/mobile-kit';
-import { ChatButton } from '@/inbox';
+import { ChatButton } from '@/core/nav/ChatButton';
 import type { Teacher } from '@ab/shared';
 
 /** Renders nothing when no phone is on file; the in-app chat comes before WhatsApp. */

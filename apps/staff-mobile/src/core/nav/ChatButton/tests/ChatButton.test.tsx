@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { StyleSheet } from 'react-native';
 import { InChatProvider, TreeBaseProvider } from '@/core/nav/tree-base';
 import { createTestQueryClient, renderWithQuery } from '@/test/query';
-import { ChatButton } from '@/inbox/shared/ChatButton/ChatButton';
+import { ChatButton } from '@/core/nav/ChatButton/ChatButton';
 
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 

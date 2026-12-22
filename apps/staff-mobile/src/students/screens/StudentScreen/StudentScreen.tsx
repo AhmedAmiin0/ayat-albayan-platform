@@ -16,7 +16,8 @@ import {
 } from '@ab/mobile-kit';
 import { useStudentHref } from '@/core/nav/tree-base';
 import { PricePlanSection } from '@/finance';
-import { ChatButton, MessageSearchRow } from '@/inbox';
+import { MessageSearchRow } from '@/inbox';
+import { ChatButton } from '@/core/nav/ChatButton';
 import { StudentFileSections } from '@/student-file/components/StudentFileSections';
 import { TrialDateSection } from '@/trial-date/components/TrialDateSection';
 import { CourseCardSection } from '@/students/course-card/CourseCardSection';

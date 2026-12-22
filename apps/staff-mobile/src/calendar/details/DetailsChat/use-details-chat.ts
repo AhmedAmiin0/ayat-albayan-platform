@@ -1,9 +1,11 @@
 import { t, useHolds } from '@ab/mobile-kit';
 import { useQuery } from '@tanstack/react-query';
 import { useInChat } from '@/core/nav/tree-base';
-import { teacherQuery } from '@/more';
-import { useSalesStudent } from '@/sales/sales';
-import { studentProfileQuery } from '@/students';
+import {
+  salesStudentQuery,
+  studentProfileQuery,
+  teacherQuery,
+} from '@/core/lib/query/person-reads';
 import { CHAT_SOURCES, type ChatSource } from './details-chat.schemas';
 import type { DetailsChatWho } from './details-chat.schemas';
 import type { DetailsChatLabels, DetailsChatProps, DetailsChatView } from './DetailsChat.types';
@@ -38,7 +40,7 @@ function usePhones(
   const on = (s: ChatSource) => source === s;
   const student = useQuery({ ...studentProfileQuery(id), enabled: on('adminStudent') }).data;
   const teacher = useQuery({ ...teacherQuery(id), enabled: on('adminTeacher') }).data;
-  const sales = useSalesStudent(on('salesStudent') ? id : '').data;
+  const sales = useQuery({ ...salesStudentQuery(id), enabled: on('salesStudent') }).data;
   return {
     adminStudent: student?.guardian.phone_e164,
     adminTeacher: teacher?.phone_e164,

@@ -1,4 +1,4 @@
-import { ChatButton } from '@/inbox';
+import { ChatButton } from '@/core/nav/ChatButton';
 import type { DetailsChatProps } from './DetailsChat.types';
 import { useDetailsChat } from './use-details-chat';
 

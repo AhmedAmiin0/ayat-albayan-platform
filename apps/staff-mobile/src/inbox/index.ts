@@ -6,7 +6,6 @@ export { ShareGate } from './thread/share/screen/ShareGate';
 export { ShareScreen } from './thread/share/screen/ShareScreen';
 export { shareRedirect } from './thread/share/share-redirect';
 export { threadHref, threadReads } from './thread/hooks/thread-cache';
-export { ChatButton } from './shared/ChatButton';
 export { resumeInbox } from './thread/hooks/inbox-resume';
 export { clockAt } from './shared/format';
 export { StaffCalls } from './thread/calls/state/StaffCalls';

@@ -1,7 +1,7 @@
 import { useHolds } from '@ab/mobile-kit';
 import { router } from 'expo-router';
 import { inTree, useInChat, useTreeBase } from '@/core/nav/tree-base';
-import { threadHref } from '@/inbox/thread/hooks/thread-cache';
+import { threadHref } from '@/core/nav/thread-href';
 import type { ChatButtonProps, ChatButtonState } from './ChatButton.types';
 
 type Input = Pick<ChatButtonProps, 'phone' | 'onLeave'>;
