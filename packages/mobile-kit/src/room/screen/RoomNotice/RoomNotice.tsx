@@ -39,9 +39,13 @@ export function RoomNotice(props: RoomNoticeProps) {
       >
         {props.message}
       </AppText>
-      {props.detail ? <AppText style={line}>{props.detail}</AppText> : null}
+      {props.detail ? (
+        <AppText accessibilityLiveRegion="polite" style={line}>
+          {props.detail}
+        </AppText>
+      ) : null}
       {props.presence ? <AppText style={line}>{props.presence}</AppText> : null}
-      {props.busy ? null : <NoticeActions {...props} />}
+      {props.busy ? <NoticeActions onBack={props.onBack} /> : <NoticeActions {...props} />}
     </View>
   );
 }

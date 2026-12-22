@@ -84,6 +84,7 @@
   "ClassroomController.join": ["admin","assistant","sales","teacher"],
   "ClassroomController.linkUrl": ["admin","teacher"],
   "LessonEndController.end": ["admin","teacher"],
+  "RoomReopenController.reopen": ["admin","teacher"],
   "LessonCallController.familyRing": ["guardian","student"],
   "LessonCallController.familyState": ["guardian","student"],
   "LessonCallController.staffRing": ["admin","assistant","sales","teacher"],

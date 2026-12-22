@@ -14,6 +14,7 @@ describe('lesson flow events (docs/72 Part 7)', () => {
     ['reschedule_request.answered', { request_id: ID, lesson_id: OTHER, accepted: true }],
     ['lesson_room.started', { lesson_id: ID }],
     ['lesson_room.ended', { lesson_id: ID }],
+    ['lesson_room.reopened', { lesson_id: ID }],
     ['lesson_resource.added', { resource_id: ID, lesson_id: OTHER }],
     ['meeting_invite.created', { invitee_id: ID, meeting_id: OTHER }],
   ])('reads %s with ids only', (kind, payload) => {
@@ -24,6 +25,7 @@ describe('lesson flow events (docs/72 Part 7)', () => {
     ['a request without its lesson', 'reschedule_request.created', { request_id: ID }],
     ['an answer without its outcome', 'reschedule_request.answered', { request_id: ID, lesson_id: ID }],
     ['a start with a name beside the id', 'lesson_room.started', { lesson_id: ID, name: 'x' }],
+    ['a reopen without its lesson', 'lesson_room.reopened', {}],
     ['a resource with its file name', 'lesson_resource.added', {
       resource_id: ID, lesson_id: OTHER, file_name: 'a.pdf' }],
     ['an invite with the phone', 'meeting_invite.created', {
@@ -39,6 +41,7 @@ describe('lesson flow events (docs/72 Part 7)', () => {
       'reschedule_request.answered',
       'lesson_room.started',
       'lesson_room.ended',
+      'lesson_room.reopened',
       'lesson_resource.added',
       'lesson.word_marks.saved',
       'lesson.page_marks.saved',

@@ -17,6 +17,11 @@ export class LessonEndRepo {
     return joinWindowConfig(await this.settings.read());
   }
 
+  /** settings.end_for_all_before_min: the end for everyone opens this long before ends_at. */
+  async endBeforeMin(): Promise<number> {
+    return (await this.settings.read()).end_for_all_before_min;
+  }
+
   /** Stamps the lesson once (a second end keeps the first time) and answers the stamp. */
   async stamp(lessonId: string, at: string): Promise<string> {
     const set = await this.db

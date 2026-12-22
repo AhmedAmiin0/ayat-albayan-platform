@@ -27,6 +27,7 @@ export const handlersOf = (listeners: readonly EventListener[]): EventHandlers =
   'reschedule_request.answered': fanOut('reschedule_request.answered', listeners),
   'lesson_room.started': fanOut('lesson_room.started', listeners),
   'lesson_room.ended': fanOut('lesson_room.ended', listeners),
+  'lesson_room.reopened': fanOut('lesson_room.reopened', listeners),
   'lesson_resource.added': fanOut('lesson_resource.added', listeners),
   'lesson.word_marks.saved': fanOut('lesson.word_marks.saved', listeners),
   'lesson.page_marks.saved': fanOut('lesson.page_marks.saved', listeners),

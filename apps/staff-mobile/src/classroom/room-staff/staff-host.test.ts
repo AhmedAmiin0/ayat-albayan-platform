@@ -19,6 +19,20 @@ test('a lesson host grants and stops a family member’s screen share (docs/78 P
   expect(mockApi.writes().at(-1)).toMatchObject({ path, body: { allow: true } });
 });
 
+test('a lesson host reopens the room ended for everyone («أعِد فتح الحلقة»)', async () => {
+  mockApi.reset();
+  const path = `/lessons/${L}/room/reopen`;
+  const state = {
+    endedAt: null,
+    reopened: true,
+    end_opens_at: '2026-10-05T16:50:00.000Z',
+    server_now: '2026-10-05T16:10:00.000Z',
+  };
+  mockApi.answer('POST', path, state);
+  await expect(staffHost({ kind: 'lesson', id: L })?.reopen?.()).resolves.toEqual(state);
+  expect(mockApi.writes().at(-1)).toMatchObject({ method: 'POST', path });
+});
+
 test('a meeting room offers no host writes', () => {
   expect(staffHost({ kind: 'meeting', id: L })).toBeNull();
 });

@@ -485,6 +485,7 @@ POST /lessons/:id/room/open access=classroom.host guards=- code=200 RoomOpenCont
 POST /lessons/:id/room/participants/:identity/mute access=classroom.moderate guards=- code=204 LessonMuteController.mute
 POST /lessons/:id/room/participants/:identity/remove access=classroom.kick guards=- code=204 ModerationController.remove
 POST /lessons/:id/room/participants/:identity/share access=classroom.moderate guards=- code=204 LessonShareController.share
+POST /lessons/:id/room/reopen access=classroom.host guards=- code=200 RoomReopenController.reopen
 POST /lessons/:id/status access=lessons.status guards=- code=200 LessonActionsController.changeStatus
 POST /lessons/:id/word-marks access=reports.write guards=- code=200 WordMarksController.save
 POST /lessons/instant access=lessons.write guards=- code=- InstantController.create

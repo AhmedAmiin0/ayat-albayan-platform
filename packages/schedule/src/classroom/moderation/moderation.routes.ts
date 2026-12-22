@@ -1,6 +1,7 @@
 import { defineRoute } from '@ab/core';
 import { z } from 'zod';
 import { lessonEndResultSchema } from '../room-state';
+import { lessonReopenResultSchema } from '../room-end/room-end.schemas';
 import { muteSchema, shareGrantSchema } from '../schemas';
 import { lessonRecordingViewSchema, recordingStatusSchema } from './moderation.schemas';
 
@@ -77,12 +78,20 @@ export const roomModerationRoutes = {
     response: recordingStatusSchema,
     ...meetingReads,
   }),
-  /** Idempotent: the first end's time. */
+  /** Idempotent: the first end's time; 403 end_not_open_yet (with opens_at) before it opens. */
   endLesson: defineRoute({
     method: 'POST',
     path: '/lessons/:id/end',
     params: byRoom,
     response: lessonEndResultSchema,
+    permissions: ['classroom.host'], tags,
+  }),
+  /** Idempotent; 409 reopen_closed after ends_at, 410 join_closed for a cancelled or moved one. */
+  reopenLesson: defineRoute({
+    method: 'POST',
+    path: '/lessons/:id/room/reopen',
+    params: byRoom,
+    response: lessonReopenResultSchema,
     permissions: ['classroom.host'], tags,
   }),
 };

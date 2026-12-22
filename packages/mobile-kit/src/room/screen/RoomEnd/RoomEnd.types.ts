@@ -22,4 +22,8 @@ export interface RoomEndProps {
   onBack: () => void;
   /** Null where the app offers no web room. */
   onBrowser: (() => void) | null;
+  /** The lesson of this room (null: a meeting): its reopened card is awaited once ended. */
+  lessonId: string | null;
+  /** The staff app's reopen (the lesson's teacher or an admin); null for anyone else. */
+  reopen: (() => Promise<unknown>) | null;
 }

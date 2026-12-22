@@ -17,6 +17,7 @@ const KEYS: CardKeyBuilders = {
 const CARDS: Record<ChannelCard['type'], ChannelCard> = {
   lesson_started: { type: 'lesson_started', lesson_id: LESSON, ends_at: AT },
   lesson_ended: { type: 'lesson_ended', lesson_id: LESSON, minutes: 30 },
+  lesson_reopened: { type: 'lesson_reopened', lesson_id: LESSON, reopen_id: OTHER },
   reschedule_request: { type: 'reschedule_request', request_id: OTHER, lesson_id: LESSON, proposed_starts_at: AT },
   reschedule_answer: { type: 'reschedule_answer', request_id: OTHER, lesson_id: LESSON, accepted: true, starts_at: AT },
   lesson_resource: { type: 'lesson_resource', resource_id: OTHER, lesson_id: LESSON, kind: 'file' },
@@ -24,10 +25,11 @@ const CARDS: Record<ChannelCard['type'], ChannelCard> = {
 };
 
 describe('cardQueryKeys: one map from card type to the reads it refreshes', () => {
-  it('start and end refresh the running lesson, the call window and the lesson', () => {
+  it('start, end and reopen refresh the running lesson, the call window and the lesson', () => {
     const want = [['running'], ['window'], ['lessons', LESSON]];
     expect(cardQueryKeys(CARDS.lesson_started, KEYS)).toEqual(want);
     expect(cardQueryKeys(CARDS.lesson_ended, KEYS)).toEqual(want);
+    expect(cardQueryKeys(CARDS.lesson_reopened, KEYS)).toEqual(want);
   });
 
   it('a reschedule card refreshes the lesson, its requests and the call window', () => {

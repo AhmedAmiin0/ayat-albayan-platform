@@ -144,6 +144,7 @@
   "POST /lessons/:id/room/participants/:identity/mute": "apps/api/src/modules/teaching/classroom/moderation/tests/moderation.foreign-id.lesson.http.test.ts",
   "POST /lessons/:id/room/participants/:identity/remove": "apps/api/src/modules/teaching/classroom/moderation/tests/moderation.foreign-id.lesson.http.test.ts",
   "POST /lessons/:id/room/participants/:identity/share": "apps/api/src/modules/teaching/classroom/moderation/tests/moderation.foreign-id.lesson.http.test.ts",
+  "POST /lessons/:id/room/reopen": "apps/api/src/modules/teaching/classroom/live/room-reopen/tests/room-reopen.flow.http.test.ts",
   "POST /lessons/:id/status": "apps/api/src/modules/teaching/lessons/status/tests/lesson-actions.controller.test.ts",
   "POST /lessons/:id/word-marks": "apps/api/src/modules/reporting/word-marks/tests/word-marks.save.http.test.ts",
   "POST /meetings/:id/cancel": "apps/api/src/modules/teaching/classroom/meetings/invites/tests/meeting-invites.http.test.ts",
