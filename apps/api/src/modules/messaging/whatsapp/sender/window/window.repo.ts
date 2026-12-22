@@ -1,6 +1,7 @@
 import type { TablesInsert } from '@ab/db';
 import { AWAITING_REPLY } from '@ab/shared';
 import { Inject, Injectable } from '@nestjs/common';
+import { activeNumberId } from '@/common/configuration/integrations/numbers-overlay';
 import { DB, type Db } from '@/common/db/db.module';
 import { UNCERTAIN } from '@/modules/messaging/whatsapp/sender/send-plan';
 import { NOT_APP_SENT } from '@/modules/messaging/whatsapp/sender/sender.due';
@@ -24,6 +25,9 @@ interface HoldWrite {
   note: string | null;
 }
 const fail = (what: string, message: string): Error => new Error(`${what} failed: ${message}`);
+const RELEASED = { error_code: null, error_text: null, next_attempt_at: null, scheduled_for: null };
+const restamp = (to?: 'notifications') =>
+  to ? { line: to, number_id: activeNumberId(to) ?? null } : {};
 
 /**
  * The 24 h window's reads and writes on `messages`. Every state change is
@@ -106,7 +110,9 @@ export class WindowRepo {
   async waiting(after: string | null): Promise<WaitingRow[]> {
     const query = this.db
       .from('messages')
-      .select('id, phone_e164, created_at, scheduled_for, error_text, expires_at')
+      .select(
+        'id, phone_e164, created_at, scheduled_for, error_text, expires_at, sent_by_teacher_id',
+      )
       .eq('direction', 'outbound')
       .eq('status', 'queued')
       .eq('error_code', AWAITING_REPLY)
@@ -118,26 +124,15 @@ export class WindowRepo {
     return data;
   }
 
-  /** Each phone's newest chat-line inbound (thread_summaries); a phone with none is absent. */
-  async lastChatInbound(phones: readonly string[]): Promise<Map<string, string>> {
-    if (phones.length === 0) return new Map();
-    const { data, error } = await this.db
-      .from('thread_summaries')
-      .select('phone_e164, last_chat_inbound_at')
-      .in('phone_e164', [...phones]);
-    if (error) throw fail('chat inbound read', error.message);
-    const pairs = data.flatMap((r): [string, string][] =>
-      r.last_chat_inbound_at ? [[r.phone_e164, r.last_chat_inbound_at]] : [],
-    );
-    return new Map(pairs);
-  }
-
-  /** Released: due now (scheduled_for cleared), deadline kept; never a row tapped meanwhile. */
-  async release(ids: readonly string[]): Promise<number> {
+  /**
+   * Released: due now (scheduled_for cleared), deadline kept; never a row tapped meanwhile. `to`:
+   * answered on the notifications number, so it leaves from there (module mode: its default).
+   */
+  async release(ids: readonly string[], to?: 'notifications'): Promise<number> {
     if (ids.length === 0) return 0;
     const { data, error } = await this.db
       .from('messages')
-      .update({ error_code: null, error_text: null, next_attempt_at: null, scheduled_for: null })
+      .update({ ...RELEASED, ...restamp(to) })
       .in('id', [...ids])
       .eq('status', 'queued')
       .eq('error_code', AWAITING_REPLY)

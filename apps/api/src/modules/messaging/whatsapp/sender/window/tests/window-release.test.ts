@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { reopenOf, windowFakes } from '@/modules/messaging/whatsapp/sender/window/window.fakes';
+import {
+  reopenOf,
+  windowFakes,
+  inboundsOf,
+} from '@/modules/messaging/whatsapp/sender/window/window.fakes';
 
 // The family's reply releases every held text of THAT phone, oldest first.
 
@@ -21,11 +25,11 @@ describe('WindowHold.release', () => {
       row('b1', B, '2026-11-01T09:01:00Z'),
       row('a2', A, '2026-11-01T09:02:00Z'),
     ] as never);
-    f.repo.lastChatInbound.mockResolvedValue(new Map([[A, '2026-11-02T10:00:00Z']]));
+    f.lineRepo.inbounds.mockResolvedValue(inboundsOf(A, { chat: '2026-11-02T10:00:00Z' }));
     f.repo.reopens.mockResolvedValue([B].map((p) => reopenOf({ phone_e164: p, created_at: '2026-11-01T08:00:00Z' })));
-    await expect(f.hold.release()).resolves.toBe(2);
+    await expect(f.release.run(new Date('2026-11-02T11:00:00Z'))).resolves.toBe(2);
     expect(f.repo.fail).toHaveBeenCalledWith([], expect.anything());
-    expect(f.repo.lastChatInbound).toHaveBeenCalledWith([A, B]);
+    expect(f.lineRepo.inbounds).toHaveBeenCalledWith([A, B]);
     expect(f.repo.release).toHaveBeenCalledExactlyOnceWith(['a1', 'a2']);
     expect(f.repo.waiting).toHaveBeenCalledExactlyOnceWith(null);
   });
@@ -38,8 +42,8 @@ describe('WindowHold.release', () => {
     f.repo.waiting
       .mockResolvedValueOnce(page as never)
       .mockResolvedValueOnce([row('late', A, '2026-11-01T09:00:00Z')] as never);
-    f.repo.lastChatInbound.mockResolvedValue(new Map([[A, '2026-11-02T10:00:00Z']]));
-    await f.hold.release();
+    f.lineRepo.inbounds.mockResolvedValue(inboundsOf(A, { chat: '2026-11-02T10:00:00Z' }));
+    await f.release.run(new Date('2026-11-02T11:00:00Z'));
     expect(f.repo.waiting).toHaveBeenNthCalledWith(2, page.at(-1)?.created_at);
     expect(f.repo.release).toHaveBeenLastCalledWith(['late']);
   });
@@ -85,7 +89,7 @@ describe('WindowRelease — a held text never waits behind a dead reopen (review
   it('answered: released, never failed, even though its reopen failed', async () => {
     const f = windowFakes();
     f.repo.waiting.mockResolvedValue([held] as never);
-    f.repo.lastChatInbound.mockResolvedValue(new Map([[A, '2026-11-03T08:05:00Z']]));
+    f.lineRepo.inbounds.mockResolvedValue(inboundsOf(A, { chat: '2026-11-03T08:05:00Z' }));
     f.repo.reopens.mockResolvedValue([reopenOf({ phone_e164: A, status: 'failed' })]);
     await expect(f.release.run(NOW)).resolves.toBe(1);
     expect(f.repo.fail).toHaveBeenCalledWith([], expect.anything());
@@ -107,7 +111,7 @@ describe('WindowRelease — a reply racing the hold write (review finding 4)', (
     const f = windowFakes();
     f.repo.waiting.mockResolvedValue([held] as never);
     f.repo.reopens.mockResolvedValue([reopenOf({ phone_e164: A })]);
-    f.repo.lastChatInbound.mockResolvedValue(new Map([[A, inbound]]));
+    f.lineRepo.inbounds.mockResolvedValue(inboundsOf(A, { chat: inbound }));
     await f.release.run(new Date('2026-11-03T08:01:00Z'));
     return f.repo.release.mock.calls.at(0)?.at(0);
   };
