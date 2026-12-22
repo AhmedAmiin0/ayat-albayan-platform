@@ -6,7 +6,6 @@ import {
   N2,
   overlayNum,
   routePass,
-  THREE,
 } from '@/modules/messaging/whatsapp/numbers/number-route.fakes';
 import { dueMessage } from '@/modules/messaging/whatsapp/sender/sender.fakes';
 import { templateRow } from '@/modules/messaging/whatsapp/whatsapp.fakes';
@@ -36,7 +35,7 @@ describe('routeOf: a reopen stamped with a notifications number', () => {
   });
 
   it('that number cannot send now: none (it waits, never another number)', () => {
-    const off = [THREE[0], overlayNum({ id: N2, is_default: false, enabled: false }), THREE[2]];
+    const off = [overlayNum(), overlayNum({ id: N2, is_default: false, enabled: false })];
     expect(routeOf(routePass({ numbers: off }), { row: reopen(), template })).toBeNull();
   });
 
