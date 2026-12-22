@@ -16,6 +16,12 @@ const lessonMeta = (lesson: LessonView, cycle: ClockCycle, tz: string): string =
   [durationLabel(lesson), teacherClock(lesson, cycle, tz)].filter(Boolean).join(' · ');
 
 const lineStyle = { flexDirection: 'row', alignItems: 'flex-start', gap: 10, minHeight: 44 } as const;
+/** At a large text size the start time shrinks in its column instead of breaking. */
+const ONE_LINE = { numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.6 } as const;
+const clockBox = (cycle: ClockCycle) => ({
+  width: cycle === '12' ? 72 : 48,
+  fontVariant: ['tabular-nums' as const],
+});
 
 interface AgendaLessonRowProps {
   lesson: LessonView;
@@ -88,7 +94,9 @@ export function AgendaLessonRow(props: AgendaLessonRowProps) {
   const hint = `${lessonClock(lesson.starts_at, tz, cycle)} · ${word ?? status.label(lesson.status)}`;
   const line = (
     <>
-      <AppText style={{ ...body, width: cycle === '12' ? 72 : 48, fontVariant: ['tabular-nums'] }}>{lessonClock(lesson.starts_at, tz, cycle)}</AppText>
+      <AppText testID="lesson-clock" {...ONE_LINE} style={{ ...body, ...clockBox(cycle) }}>
+        {lessonClock(lesson.starts_at, tz, cycle)}
+      </AppText>
       <View style={{ flex: 1, gap: 2 }}>
         <AppText numberOfLines={2} style={body}>
           {who}
