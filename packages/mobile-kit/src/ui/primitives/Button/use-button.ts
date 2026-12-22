@@ -1,8 +1,17 @@
+import type { ViewStyle } from 'react-native';
 import { shape, useTheme } from '../../../theme';
 import { buttonLook, pressScale } from './button-look';
 import type { ButtonProps, PressStyle } from './Button.types';
 
-export function useButton({ variant = 'primary', busy = false, disabled }: ButtonProps) {
+const WITH_ICON: ViewStyle = { flexDirection: 'row', alignItems: 'center' };
+/**
+ * A lone label spans the button by stretching across a column. It must never grow along a row:
+ * React Native then lays the button out over all the width its own row has, so the text beside
+ * it is left none and wraps letter by letter.
+ */
+const LABEL_ONLY: ViewStyle = { flexDirection: 'column', alignItems: 'stretch' };
+
+export function useButton({ variant = 'primary', busy = false, disabled, icon }: ButtonProps) {
   const { color } = useTheme();
   const off = busy || disabled === true;
   const pressStyle: PressStyle = ({ pressed }) => {
@@ -13,9 +22,8 @@ export function useButton({ variant = 'primary', busy = false, disabled }: Butto
       borderRadius: shape.radius.md,
       borderWidth: look.edge,
       borderColor: look.edgeColor,
-      flexDirection: 'row',
+      ...(icon ? WITH_ICON : LABEL_ONLY),
       gap: 8,
-      alignItems: 'center',
       justifyContent: 'center',
       opacity: off ? 0.45 : 1,
       backgroundColor: look.bg,
