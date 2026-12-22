@@ -921,6 +921,9 @@ export type Database = {
       contacts: {
         Row: {
           created_at: string;
+          created_by: string | null;
+          emptied_at: string | null;
+          search_text: string | null;
           display_name: string | null;
           guardian_id: string | null;
           id: string;
@@ -930,6 +933,8 @@ export type Database = {
         };
         Insert: {
           created_at?: string;
+          created_by?: string | null;
+          emptied_at?: string | null;
           display_name?: string | null;
           guardian_id?: string | null;
           id?: string;
@@ -939,6 +944,8 @@ export type Database = {
         };
         Update: {
           created_at?: string;
+          created_by?: string | null;
+          emptied_at?: string | null;
           display_name?: string | null;
           guardian_id?: string | null;
           id?: string;
@@ -969,6 +976,273 @@ export type Database = {
             referencedColumns: ['id'];
           },
         ];
+      };
+      tags: {
+        Row: {
+          id: string;
+          name: string;
+          color: number;
+          archived_at: string | null;
+          created_by: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          name: string;
+          color?: number;
+          archived_at?: string | null;
+          created_by?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          name?: string;
+          color?: number;
+          archived_at?: string | null;
+          created_by?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      contact_tags: {
+        Row: {
+          contact_id: string;
+          tag_id: string;
+          added_by: string | null;
+          added_at: string;
+        };
+        Insert: {
+          contact_id: string;
+          tag_id: string;
+          added_by?: string | null;
+          added_at?: string;
+        };
+        Update: {
+          contact_id?: string;
+          tag_id?: string;
+          added_by?: string | null;
+          added_at?: string;
+        };
+        Relationships: [];
+      };
+      custom_fields: {
+        Row: {
+          id: string;
+          name: string;
+          kind: Database['public']['Enums']['custom_field_kind'];
+          choices: string[];
+          position: number;
+          archived_at: string | null;
+          created_by: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          name: string;
+          kind: Database['public']['Enums']['custom_field_kind'];
+          choices?: string[];
+          position?: number;
+          archived_at?: string | null;
+          created_by?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          name?: string;
+          kind?: Database['public']['Enums']['custom_field_kind'];
+          choices?: string[];
+          position?: number;
+          archived_at?: string | null;
+          created_by?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      contact_field_values: {
+        Row: {
+          contact_id: string;
+          field_id: string;
+          value: string;
+          updated_by: string | null;
+          updated_at: string;
+        };
+        Insert: {
+          contact_id: string;
+          field_id: string;
+          value: string;
+          updated_by?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          contact_id?: string;
+          field_id?: string;
+          value?: string;
+          updated_by?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      contact_views: {
+        Row: {
+          id: string;
+          owner_id: string;
+          name: string;
+          filters: Json;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          owner_id: string;
+          name: string;
+          filters?: Json;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          owner_id?: string;
+          name?: string;
+          filters?: Json;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      contact_merges: {
+        Row: {
+          id: string;
+          kept_id: string;
+          merged_id: string;
+          merged_lead_id: string | null;
+          merged_by: string | null;
+          merged_at: string;
+          snapshot: Json;
+        };
+        Insert: {
+          id?: string;
+          kept_id: string;
+          merged_id: string;
+          merged_lead_id?: string | null;
+          merged_by?: string | null;
+          merged_at?: string;
+          snapshot: Json;
+        };
+        Update: {
+          id?: string;
+          kept_id?: string;
+          merged_id?: string;
+          merged_lead_id?: string | null;
+          merged_by?: string | null;
+          merged_at?: string;
+          snapshot?: Json;
+        };
+        Relationships: [];
+      };
+      contact_handles: {
+        Row: {
+          id: string;
+          contact_id: string;
+          channel: Database['public']['Enums']['conversation_channel'];
+          handle: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          contact_id: string;
+          channel: Database['public']['Enums']['conversation_channel'];
+          handle: string;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          contact_id?: string;
+          channel?: Database['public']['Enums']['conversation_channel'];
+          handle?: string;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      contact_imports: {
+        Row: {
+          id: string;
+          created_by: string;
+          file_name: string;
+          status: string;
+          columns: string[];
+          row_count: number;
+          settings: Json;
+          totals: Json;
+          created_at: string;
+          started_at: string | null;
+          finished_at: string | null;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          created_by: string;
+          file_name: string;
+          status?: string;
+          columns?: string[];
+          row_count?: number;
+          settings?: Json;
+          totals?: Json;
+          created_at?: string;
+          started_at?: string | null;
+          finished_at?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          created_by?: string;
+          file_name?: string;
+          status?: string;
+          columns?: string[];
+          row_count?: number;
+          settings?: Json;
+          totals?: Json;
+          created_at?: string;
+          started_at?: string | null;
+          finished_at?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      contact_import_rows: {
+        Row: {
+          import_id: string;
+          row_no: number;
+          cells: string[];
+          state: string;
+          reason: string | null;
+          contact_id: string | null;
+          done_at: string | null;
+        };
+        Insert: {
+          import_id: string;
+          row_no: number;
+          cells: string[];
+          state?: string;
+          reason?: string | null;
+          contact_id?: string | null;
+          done_at?: string | null;
+        };
+        Update: {
+          import_id?: string;
+          row_no?: number;
+          cells?: string[];
+          state?: string;
+          reason?: string | null;
+          contact_id?: string | null;
+          done_at?: string | null;
+        };
+        Relationships: [];
       };
       conversation_notes: {
         Row: {
@@ -7000,6 +7274,113 @@ export type Database = {
         Args: { p_limit: number };
         Returns: { conversation_id: string; owner_id: string | null }[];
       };
+      crm_contacts_add_handle: {
+        Args: {
+          p_contact: string;
+          p_channel: Database['public']['Enums']['conversation_channel'];
+          p_handle: string;
+        };
+        Returns: string;
+      };
+      crm_contacts_assign: {
+        Args: {
+          p_contacts: string[];
+          p_assignee: string | null;
+          p_by: string;
+          p_only_unassigned: boolean;
+        };
+        Returns: string[];
+      };
+      crm_contacts_counts: {
+        Args: { p_viewer: string };
+        Returns: { all_count: number; leads: number; guardians: number; unowned: number }[];
+      };
+      crm_contacts_create: {
+        Args: {
+          p_name: string | null;
+          p_phone: string | null;
+          p_by: string;
+          p_assignee: string | null;
+        };
+        Returns: string;
+      };
+      crm_contacts_import_apply: {
+        Args: { p_import: string; p_rows: Json; p_by: string };
+        Returns: { row_no: number; state: string; contact_id: string | null }[];
+      };
+      crm_contacts_import_finish: { Args: { p_import: string }; Returns: Json };
+      crm_contacts_import_match: {
+        Args: { p_phones: string[]; p_handles: Json };
+        Returns: { key: string; contact_id: string }[];
+      };
+      crm_contacts_merge: {
+        Args: { p_kept: string; p_merged: string; p_by: string };
+        Returns: string;
+      };
+      crm_contacts_page: {
+        Args: {
+          p_viewer: string;
+          p_view: string;
+          p_search: string | null;
+          p_tag: string | null;
+          p_channel: Database['public']['Enums']['conversation_channel'] | null;
+          p_stage: string | null;
+          p_owner: string | null;
+          p_field: string | null;
+          p_field_value: string | null;
+          p_digits: string | null;
+          p_after_at: string | null;
+          p_after_id: string | null;
+          p_limit: number;
+        };
+        Returns: {
+          contact_id: string;
+          display_name: string | null;
+          lead_id: string | null;
+          guardian_id: string | null;
+          teacher_id: string | null;
+          owner_id: string | null;
+          last_contact_at: string | null;
+          phones: string[];
+          handles: Json;
+          tag_ids: string[];
+          stage: string | null;
+          student_code: string | null;
+        }[];
+      };
+      crm_contacts_remove_handle: {
+        Args: {
+          p_contact: string;
+          p_channel: Database['public']['Enums']['conversation_channel'];
+          p_handle: string;
+        };
+        Returns: boolean;
+      };
+      crm_contacts_rename: {
+        Args: { p_contact: string; p_name: string | null; p_by: string };
+        Returns: boolean;
+      };
+      crm_contacts_set_value: {
+        Args: { p_contact: string; p_field: string; p_value: string | null; p_by: string };
+        Returns: boolean;
+      };
+      crm_contacts_tag: {
+        Args: { p_contacts: string[]; p_tag: string; p_by: string };
+        Returns: string[];
+      };
+      crm_contacts_untag: {
+        Args: { p_contacts: string[]; p_tag: string; p_by: string };
+        Returns: string[];
+      };
+      crm_contacts_visible: {
+        Args: { p_viewer: string; p_ids: string[] | null };
+        Returns: {
+          contact_id: string;
+          owner_id: string | null;
+          last_contact_at: string | null;
+          has_chat: boolean;
+        }[];
+      };
       crm_inbox_claim: {
         Args: { p_conversation: string; p_profile: string };
         Returns: boolean;
@@ -7542,6 +7923,7 @@ export type Database = {
       booking_kind: 'trial' | 'package' | 'makeup';
       conversation_channel: 'whatsapp' | 'instagram' | 'messenger';
       conversation_status: 'open' | 'pending' | 'snoozed' | 'closed';
+      custom_field_kind: 'text' | 'number' | 'date' | 'boolean' | 'choice';
       payment_kind: 'payment' | 'refund';
       feedback_kind: 'trial' | 'subscription';
       feedback_quick_rating: 'excellent' | 'good' | 'needs_work';
@@ -7549,7 +7931,11 @@ export type Database = {
       feedback_source: 'web_link' | 'whatsapp_button';
       gender: 'male' | 'female';
       google_sync_kind:
-        'teacher_event' | 'main_event' | 'report_pdf' | 'attendance_row' | 'summary_row';
+        | 'teacher_event'
+        | 'main_event'
+        | 'report_pdf'
+        | 'attendance_row'
+        | 'summary_row';
       google_sync_state: 'pending' | 'synced' | 'gone' | 'failed' | 'skipped';
       grade: 'excellent' | 'very_good' | 'good' | 'acceptable' | 'needs_review';
       import_run_status: 'running' | 'succeeded' | 'failed';
@@ -7626,7 +8012,13 @@ export type Database = {
       teacher_status: 'active' | 'inactive';
       template_category: 'utility' | 'marketing' | 'authentication';
       template_status:
-        'not_submitted' | 'pending' | 'approved' | 'rejected' | 'paused' | 'disabled' | 'missing';
+        | 'not_submitted'
+        | 'pending'
+        | 'approved'
+        | 'rejected'
+        | 'paused'
+        | 'disabled'
+        | 'missing';
       user_role: 'admin' | 'teacher' | 'guardian' | 'assistant' | 'sales' | 'student';
       wa_line: 'notifications' | 'chat' | 'calls';
     };
@@ -7667,7 +8059,8 @@ export type Tables<
 
 export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
-    keyof DefaultSchema['Tables'] | { schema: keyof DatabaseWithoutInternals },
+    | keyof DefaultSchema['Tables']
+    | { schema: keyof DatabaseWithoutInternals },
   TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals;
   }
@@ -7689,7 +8082,8 @@ export type TablesInsert<
 
 export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
-    keyof DefaultSchema['Tables'] | { schema: keyof DatabaseWithoutInternals },
+    | keyof DefaultSchema['Tables']
+    | { schema: keyof DatabaseWithoutInternals },
   TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals;
   }
@@ -7711,7 +8105,8 @@ export type TablesUpdate<
 
 export type Enums<
   DefaultSchemaEnumNameOrOptions extends
-    keyof DefaultSchema['Enums'] | { schema: keyof DatabaseWithoutInternals },
+    | keyof DefaultSchema['Enums']
+    | { schema: keyof DatabaseWithoutInternals },
   EnumName extends (DefaultSchemaEnumNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals;
   }
@@ -7725,7 +8120,8 @@ export type Enums<
 
 export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
-    keyof DefaultSchema['CompositeTypes'] | { schema: keyof DatabaseWithoutInternals },
+    | keyof DefaultSchema['CompositeTypes']
+    | { schema: keyof DatabaseWithoutInternals },
   CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals;
   }
@@ -7750,6 +8146,7 @@ export const Constants = {
       booking_kind: ['trial', 'package', 'makeup'],
       conversation_channel: ['whatsapp', 'instagram', 'messenger'],
       conversation_status: ['open', 'pending', 'snoozed', 'closed'],
+      custom_field_kind: ['text', 'number', 'date', 'boolean', 'choice'],
       payment_kind: ['payment', 'refund'],
       feedback_kind: ['trial', 'subscription'],
       feedback_quick_rating: ['excellent', 'good', 'needs_work'],
