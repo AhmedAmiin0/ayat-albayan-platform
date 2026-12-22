@@ -1,28 +1,27 @@
-import { z } from 'zod';
-import { crmImportRuleSchema, type CrmImportRule, type CrmImportSummary } from '../contracts';
+import type { CrmImportRule, CrmImportSummary } from '../contracts';
+import { draftFates } from './import-fate';
+import type { CrmImportMatch } from './import-rows.schemas';
 import type { CrmImportPlan } from './import-rows.types';
-import { planKeys } from './plan-keys';
 
-/** Where a person the platform already has is counted under each duplicate rule. */
-const KNOWN_AS = z
-  .record(crmImportRuleSchema, z.enum(['existing', 'skipped']))
-  .readonly()
-  .decode({ fill: 'existing', replace: 'existing', skip: 'skipped' });
-
-/** The wizard's step 3 summary; `existingKeys` holds the planKeys the platform already knows. */
+/**
+ * The wizard's step 3 summary; `matches` holds what the platform knows per planKeys key. A
+ * refused row is skipped; `no_phone` counts the rows that end with no chat, so their note and
+ * owner cannot be kept (docs/77-crm-contacts-review 2.11).
+ */
 export function summarizePlan(
   plan: CrmImportPlan,
-  existingKeys: ReadonlySet<string>,
+  matches: ReadonlyMap<string, CrmImportMatch>,
   rule: CrmImportRule,
 ): CrmImportSummary {
-  const known = plan.drafts.filter((d) => planKeys(d).some((key) => existingKeys.has(key))).length;
+  const fates = draftFates(plan.drafts, matches, rule);
+  const count = (keep: (f: (typeof fates)[number]) => boolean): number => fates.filter(keep).length;
   return {
     rows: plan.rows,
-    created: plan.drafts.length - known,
-    existing: 0,
-    skipped: 0,
-    [KNOWN_AS[rule]]: known,
+    created: count((f) => f.fate === 'created'),
+    existing: count((f) => f.fate === 'existing'),
+    skipped: count((f) => f.fate === 'skipped' || f.fate === 'refused'),
     invalid: plan.invalid.length,
     repeated: plan.repeated.length,
+    no_phone: count((f) => (f.fate === 'created' || f.fate === 'existing') && !f.takes_owner),
   };
 }

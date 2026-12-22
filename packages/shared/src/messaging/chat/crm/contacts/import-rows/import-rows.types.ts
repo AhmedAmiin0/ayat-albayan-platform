@@ -5,7 +5,11 @@ import type {
   CrmImportSettings,
   CrmImportTarget,
 } from '../contracts';
-import type { CrmImportInvalidReason, CrmImportPhoneFailure } from './import-rows.schemas';
+import type {
+  CrmImportFate,
+  CrmImportInvalidReason,
+  CrmImportPhoneFailure,
+} from './import-rows.schemas';
 
 /** A custom field as the import reads it (CrmField has these and more). */
 export interface CrmFieldLike {
@@ -56,6 +60,26 @@ export interface CrmRowContext {
   fields: ReadonlyMap<string, CrmFieldLike>;
 }
 
+/** What one row's cells say, before it becomes a draft or is held back. */
+export interface CrmRowReading {
+  phone: CrmLocalPhone | null;
+  handles: CrmHandle[];
+  values: Record<string, string>;
+  badField: boolean;
+  fieldCells: string[];
+  name: string | null;
+  tags: string[];
+  note: string | null;
+}
+
 export type CrmReadRow =
   | { kind: 'draft'; draft: CrmImportDraft }
   | { kind: 'invalid'; row: CrmImportInvalidRow };
+
+/** What the run does with one draft (draftFates). */
+export interface CrmDraftFate {
+  row_no: number;
+  fate: CrmImportFate;
+  contact_id: string | null;
+  takes_owner: boolean;
+}

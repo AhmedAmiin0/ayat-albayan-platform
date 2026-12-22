@@ -2,6 +2,7 @@ import { conversationChannelSchema, LEAD_STATUSES, STUDENT_STATUSES } from '@ab/
 import { id, instant } from '@ab/core';
 import { z } from 'zod';
 import { crmInboxPersonSchema } from '../../inbox/contracts/inbox-state.schemas';
+import { bareHandle } from './handle-link';
 
 /** The built-in views of the list, each with its count (docs/design/crm/Contacts.dc.html). */
 export const CRM_CONTACT_VIEWS = ['all', 'leads', 'guardians', 'unowned'] as const;
@@ -18,14 +19,20 @@ export const CRM_HANDLE_CHANNELS = ['instagram', 'messenger'] as const;
 export const crmHandleChannelSchema = z.enum(CRM_HANDLE_CHANNELS);
 export type CrmHandleChannel = z.infer<typeof crmHandleChannelSchema>;
 
-/** A handle as stored: no «@», lower case, no spaces. */
+/** A handle as stored: a profile link's handle, no «@», lower case, a-z 0-9 . _ - only. */
 export const crmHandleSchema = z.object({
   channel: crmHandleChannelSchema,
   handle: z
     .string()
     .trim()
-    .transform((h) => h.replace(/^@+/, '').toLowerCase())
-    .pipe(z.string().min(1).max(100).regex(/^\S+$/)),
+    .transform((h) => bareHandle(h).replace(/^@+/, '').toLowerCase())
+    .pipe(
+      z
+        .string()
+        .min(1)
+        .max(100)
+        .regex(/^[a-z0-9._-]+$/),
+    ),
 });
 export type CrmHandle = z.infer<typeof crmHandleSchema>;
 

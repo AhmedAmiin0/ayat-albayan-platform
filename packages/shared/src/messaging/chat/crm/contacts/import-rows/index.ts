@@ -1,8 +1,10 @@
 export { guessTargets } from './guess-targets';
+export { draftFates, matchOf } from './import-fate';
 export { localPhone } from './local-phone';
 export { normalizeHandle } from './normalize-handle';
 export * from './import-rows.schemas';
 export type {
+  CrmDraftFate,
   CrmFieldLike,
   CrmImportDraft,
   CrmImportInvalidRow,

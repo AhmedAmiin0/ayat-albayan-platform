@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { planKeys, summarizePlan, type CrmImportDraft, type CrmImportPlan } from '..';
+import {
+  planKeys,
+  summarizePlan,
+  type CrmImportDraft,
+  type CrmImportMatch,
+  type CrmImportPlan,
+} from '..';
 
 const draft = (row_no: number, patch: Partial<CrmImportDraft>): CrmImportDraft => ({
   row_no,
@@ -30,7 +36,17 @@ const PLAN: CrmImportPlan = {
   ],
   repeated: [6, 7],
 };
-const EXISTING = new Set(['phone:+966500000101', 'messenger:known.page', 'phone:+966500000199']);
+const held = (contact: string): CrmImportMatch => ({
+  contact_id: `c1000000-0000-4000-8000-00000000000${contact}`,
+  has_phone: true,
+  refused: false,
+});
+const EXISTING = new Map([
+  ['phone:+966500000101', held('1')],
+  ['messenger:known.page', held('2')],
+  ['instagram:known.page', held('3')],
+  ['phone:+966500000199', held('4')],
+]);
 
 describe('planKeys', () => {
   it('keys a draft by its phone and each handle with its channel', () => {
@@ -49,6 +65,7 @@ describe('summarizePlan: the three duplicate rules', () => {
       skipped: 0,
       invalid: 2,
       repeated: 2,
+      no_phone: 0,
     });
   });
 
@@ -60,11 +77,12 @@ describe('summarizePlan: the three duplicate rules', () => {
       skipped: 3,
       invalid: 2,
       repeated: 2,
+      no_phone: 0,
     });
   });
 
   it('creates every draft when nobody is known', () => {
-    expect(summarizePlan(PLAN, new Set(), 'skip')).toMatchObject({
+    expect(summarizePlan(PLAN, new Map(), 'skip')).toMatchObject({
       created: 4,
       existing: 0,
       skipped: 0,
@@ -80,6 +98,14 @@ describe('summarizePlan: the three duplicate rules', () => {
       skipped: 0,
       invalid: 0,
       repeated: 0,
+      no_phone: 0,
     });
+  });
+
+  it('counts a teacher-only row as skipped and a row ending with no chat as no_phone', () => {
+    const teacher = { ...held('5'), refused: true };
+    const known = new Map([...EXISTING, ['phone:+966500000101', teacher]]);
+    expect(summarizePlan(PLAN, known, 'fill')).toMatchObject({ existing: 2, skipped: 1 });
+    expect(summarizePlan(PLAN, new Map(), 'fill')).toMatchObject({ created: 4, no_phone: 1 });
   });
 });
