@@ -15,13 +15,9 @@ export const TONES: FilterPill<string>[] = TONE_NAMES.map((name, i) => ({
   label: G.tones[name],
 }));
 
-/** The tone's name, the count and, when so, archived. */
+/** The count and, when so, archived. */
 const lineOf = (tag: CrmTag): string =>
-  [
-    TONES[tag.color]?.label ?? '',
-    counted(G.count, tag.contacts),
-    ...(tag.archived ? [G.archived] : []),
-  ].join(' · ');
+  [counted(G.count, tag.contacts), ...(tag.archived ? [G.archived] : [])].join(' · ');
 
 interface TagActs {
   edit: (tag: CrmTag) => void;
@@ -32,7 +28,9 @@ export const tagRow = (tag: CrmTag, act: TagActs): ActionRow => ({
   key: tag.id,
   title: tag.name,
   subtitle: lineOf(tag),
-  chip: { label: tag.name, tone: tag.color },
+  // The chip names the tone: the tag's name is drawn once, as the title, where a long one shrinks
+  // and never squeezes the row's buttons.
+  chip: { label: TONES[tag.color]?.label ?? '', tone: tag.color },
   actions: manageActions({
     name: tag.name,
     archived: tag.archived,

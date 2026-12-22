@@ -40,9 +40,9 @@ test('without tags.manage: nothing, no read', async () => {
 
 test('a tag: its tone named and its count in Arabic number agreement; a new one with a picked tone', async () => {
   await renderWithQuery(<TagsScreen />, contactsClient());
-  // The tone picker names the same tones, so the tag's own line is found by its count.
-  const line = await screen.findByText(/3 جهات اتصال/);
-  expect(line.props.children).toEqual(expect.stringContaining(G.tones.blue));
+  expect(await screen.findByText(/3 جهات اتصال/)).toBeTruthy();
+  // The tone picker names the same tones, so the tag's chip is the second blue.
+  expect(screen.getAllByText(G.tones.blue)).toHaveLength(2);
   await fireEvent.changeText(screen.getByTestId('tag-name'), 'مهتم');
   await fireEvent.press(screen.getByRole('radio', { name: G.tones.pink }));
   await fireEvent.press(screen.getByRole('button', { name: G.create }));
