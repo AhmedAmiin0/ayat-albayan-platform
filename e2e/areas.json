@@ -442,6 +442,8 @@
         "sales/lead-register.spec.ts",
         "sales/lead-to-subscription.spec.ts",
         "sales/leads-applicants.spec.ts",
+        "sales/crm-pipeline.spec.ts",
+        "platform/scroll-areas-pipeline.spec.ts",
         "finance/payment-attachments.api.spec.ts",
         "people/phone-search.spec.ts",
         "sales/sales-check-start.api.spec.ts",
