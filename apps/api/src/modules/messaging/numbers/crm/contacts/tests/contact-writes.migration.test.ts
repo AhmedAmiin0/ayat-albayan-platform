@@ -20,6 +20,23 @@ describe('migration 20261229000160: the writes', () => {
     expect(writes.sql).not.toContain('assigned_to');
   });
 
+  it('a claim skips a contact when any of its chats has another owner', () => {
+    const body = functionBody(writes.sql, 'crm_contacts_assign');
+    expect(body).toContain(
+      'not p_only_unassigned or not exists (select 1 from public.conversations o',
+    );
+    expect(body).toContain('o.assignee_id is distinct from p_assignee');
+    expect(body).not.toContain('or c.assignee_id is null');
+  });
+
+  it('creates with its handles in one transaction; the old four arguments still call it', () => {
+    expect(writes.flat).toContain("p_assignee uuid, p_handles jsonb default '[]'::jsonb");
+    const body = functionBody(writes.sql, 'crm_contacts_create');
+    expect(body).toContain('insert into public.contact_handles (contact_id, channel, handle)');
+    expect(body).not.toContain('on conflict');
+    expect(writes.sql).toContain('crm_contacts_create(text, text, uuid, uuid, jsonb)');
+  });
+
   it('keeps a typed name only while no official record names the person', () => {
     expect(functionBody(writes.sql, 'crm_contacts_rename')).toContain(
       'public.crm_contacts_official_name(c.id) is null',

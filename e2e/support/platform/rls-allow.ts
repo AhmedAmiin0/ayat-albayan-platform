@@ -26,7 +26,6 @@ const REALTIME_HELPER = 'realtime.messages policies call it for the signed-in us
 export const AUTHENTICATED_DEFINERS: Record<string, string> = {
   ...ANON_DEFINERS,
   'can_read_channel(p_channel uuid)': POLICY_HELPER,
-  'crm_contacts_may_import()': POLICY_HELPER,
   'inbox_live_reader()': REALTIME_HELPER,
   'is_meeting_creator(p_meeting uuid)': POLICY_HELPER,
   'is_meeting_invitee(p_meeting uuid)': POLICY_HELPER,

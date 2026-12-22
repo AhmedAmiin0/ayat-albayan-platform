@@ -23,6 +23,15 @@ export const fieldUpdateOf = (patch: CrmFieldPatch, now: string): CrmFieldUpdate
   ...(patch.archived === undefined ? {} : { archived_at: patch.archived ? now : null }),
 });
 
+const isNoChoices = (field: CrmFieldRecord, patch: CrmFieldPatch): boolean =>
+  field.kind !== 'choice' && patch.choices?.length === 0;
+
+/** An empty list sent for a field that is not a choice field says nothing: it is dropped. */
+export function patchOf(field: CrmFieldRecord, patch: CrmFieldPatch): CrmFieldPatch {
+  const { choices: _none, ...rest } = patch;
+  return isNoChoices(field, patch) ? rest : patch;
+}
+
 /**
  * A choice field's new list keeps every old choice (stored values name them), once each; any
  * other kind takes none. null when the list is fine.

@@ -9,10 +9,13 @@
 --   * crm_contacts_set_value(contact, field, value, by): null clears it; contact.updated.
 --   * crm_contacts_assign(contacts, assignee, by): every chat of each contact gets the assignee
 --     (conversations.assignee_id; never leads.assigned_to), each move emits
---     conversation.assigned as the inbox does. claim = only the chats with no assignee.
---   * crm_contacts_create(name, phone, by, assignee): with a phone, the phone's contact and a
---     closed chat row (crm_contact_chat_ensure); without, a bare contact. The typed name is kept
---     only while no official record names the person.
+--     conversation.assigned as the inbox does. p_only_unassigned (a claim) takes the chats with
+--     no assignee, and skips the whole contact when any of its chats has another owner, so
+--     taking a contact never splits it between two people (bulk and the import).
+--   * crm_contacts_create(name, phone, by, assignee, handles): with a phone, the phone's contact
+--     and a closed chat row (crm_contact_chat_ensure); without, a bare contact. The typed name is
+--     kept only while no official record names the person. The handles (jsonb
+--     [{channel, handle}], default none) are written in the same transaction.
 --   * crm_contacts_rename(contact, name, by): the same rule.
 --   * crm_contacts_add_handle(contact, channel, handle) / crm_contacts_remove_handle(…).
 --   * crm_contacts_merge(kept, merged, by): 'merged', or why not: 'not_found', 'same',
@@ -25,7 +28,8 @@
 --   drop function if exists
 --     public.crm_contacts_remove_handle(uuid, public.conversation_channel, text),
 --     public.crm_contacts_add_handle(uuid, public.conversation_channel, text),
---     public.crm_contacts_rename(uuid, text, uuid), public.crm_contacts_create(text, text, uuid, uuid),
+--     public.crm_contacts_rename(uuid, text, uuid),
+--     public.crm_contacts_create(text, text, uuid, uuid, jsonb),
 --     public.crm_contacts_assign(uuid[], uuid, uuid, boolean),
 --     public.crm_contacts_set_value(uuid, uuid, text, uuid),
 --     public.crm_contacts_untag(uuid[], uuid, uuid), public.crm_contacts_tag(uuid[], uuid, uuid),
@@ -112,7 +116,9 @@ begin
         assigned_at = case when p_assignee is null then null else now() end
       where c.contact_id = any (coalesce(p_contacts, '{}'))
         and c.assignee_id is distinct from p_assignee
-        and (not p_only_unassigned or c.assignee_id is null)
+        and (not p_only_unassigned or not exists (select 1 from public.conversations o
+          where o.contact_id = c.contact_id and o.assignee_id is not null
+            and o.assignee_id is distinct from p_assignee))
       returning c.id, c.contact_id
   loop
     perform public.crm_inbox_tell('conversation.assigned', jsonb_build_object(
@@ -149,7 +155,7 @@ begin
 end $$;
 
 create or replace function public.crm_contacts_create(
-  p_name text, p_phone text, p_by uuid, p_assignee uuid
+  p_name text, p_phone text, p_by uuid, p_assignee uuid, p_handles jsonb default '[]'::jsonb
 ) returns uuid
   language plpgsql volatile security definer set search_path = '' as $$
 declare
@@ -166,6 +172,12 @@ begin
       display_name = coalesce(c.display_name, nullif(btrim(p_name), ''))
       where c.id = v_contact;
   end if;
+  -- A handle another contact holds raises contact_handles_channel_handle_key, so a lost race
+  -- rolls the whole create back and leaves no empty contact.
+  insert into public.contact_handles (contact_id, channel, handle)
+    select distinct v_contact, h.channel, h.handle
+    from jsonb_to_recordset(coalesce(p_handles, '[]'::jsonb))
+      as h (channel public.conversation_channel, handle text);
   perform public.crm_contacts_tell('contact.updated', jsonb_build_object(
     'contact_id', v_contact, 'by_id', p_by), null);
   return v_contact;
@@ -219,7 +231,7 @@ revoke all on function public.crm_contacts_assign(uuid[], uuid, uuid, boolean)
 revoke all on function public.crm_contacts_official_name(uuid) from public, anon, authenticated;
 revoke all on function public.crm_contacts_rename(uuid, text, uuid)
   from public, anon, authenticated;
-revoke all on function public.crm_contacts_create(text, text, uuid, uuid)
+revoke all on function public.crm_contacts_create(text, text, uuid, uuid, jsonb)
   from public, anon, authenticated;
 revoke all on function public.crm_contacts_add_handle(uuid, public.conversation_channel, text)
   from public, anon, authenticated;
@@ -233,7 +245,8 @@ grant execute on function public.crm_contacts_assign(uuid[], uuid, uuid, boolean
   to service_role;
 grant execute on function public.crm_contacts_official_name(uuid) to service_role;
 grant execute on function public.crm_contacts_rename(uuid, text, uuid) to service_role;
-grant execute on function public.crm_contacts_create(text, text, uuid, uuid) to service_role;
+grant execute on function public.crm_contacts_create(text, text, uuid, uuid, jsonb)
+  to service_role;
 grant execute on function public.crm_contacts_add_handle(uuid, public.conversation_channel, text)
   to service_role;
 grant execute on function

@@ -88,4 +88,18 @@ export class CrmContactPartsRepo {
         .limit(NOTES_MAX),
     );
   }
+
+  /** Of these contacts, those with a chat someone other than `profile` owns. */
+  async ownedByOthers(input: { ids: readonly string[]; profile: string }): Promise<Set<string>> {
+    if (input.ids.length === 0) return new Set();
+    const found = rows(
+      await this.db
+        .from('conversations')
+        .select('contact_id')
+        .in('contact_id', [...input.ids])
+        .neq('assignee_id', input.profile)
+        .limit(input.ids.length * CHATS_MAX),
+    );
+    return new Set(found.flatMap((r) => r.contact_id ?? []));
+  }
 }

@@ -1,9 +1,17 @@
 import { describe, expect, it } from 'vitest';
+import { answerOfRejection } from '@/common/db/testing/db-answer';
 import { fakeDb } from '@/common/db/testing/fake-db';
 import { CrmContactWritesRepo } from '@/modules/messaging/numbers/crm/contacts/store/crm-contact-writes.repo';
 
 const by = 'a0000000-0000-4000-8000-000000000001';
 const C1 = 'c0000000-0000-4000-8000-0000000000c1';
+const PHONE = '+966500000101';
+const taken = {
+  error: {
+    code: '23505',
+    message: 'duplicate key value violates unique constraint "contact_handles_channel_handle_key"',
+  },
+};
 
 describe('CrmContactWritesRepo', () => {
   it('a bulk write with no seen id makes no call at all', async () => {
@@ -26,6 +34,35 @@ describe('CrmContactWritesRepo', () => {
         method: 'rpc',
         args: [{ p_contacts: [C1], p_assignee: by, p_by: by, p_only_unassigned: true }],
       },
+    ]);
+  });
+
+  it('creates with its handles in one call; a handle taken in a race is 409 handle_taken', async () => {
+    const handles = [{ channel: 'instagram' as const, handle: 'some.one' }];
+    const input = { name: null, phone: null, by, owner: null, handles };
+    const { db, calls } = fakeDb({ 'rpc:crm_contacts_create': [{ data: C1 }, taken] });
+    const repo = new CrmContactWritesRepo(db);
+    expect(await repo.create(input)).toBe(C1);
+    expect(calls[0]?.args).toEqual([
+      { p_name: null, p_phone: null, p_by: by, p_assignee: null, p_handles: handles },
+    ]);
+    const { status, body } = await answerOfRejection(repo.create(input));
+    expect([status, body]).toEqual([409, expect.objectContaining({ code: 'handle_taken' })]);
+  });
+
+  it('a number is taken when a contact holds it or a teacher does (a teacher-only number)', async () => {
+    const { db, calls } = fakeDb({
+      contact_identities: [{ data: [] }, { data: [{ contact_id: C1 }] }, { data: [] }],
+      teachers: [{ data: [{ id: C1 }] }, { data: [] }, { data: [] }],
+    });
+    const repo = new CrmContactWritesRepo(db);
+    expect(await repo.phoneTaken(PHONE)).toBe(true);
+    expect(await repo.phoneTaken(PHONE)).toBe(true);
+    expect(await repo.phoneTaken(PHONE)).toBe(false);
+    expect(calls.filter((c) => c.table === 'teachers').slice(0, 3)).toEqual([
+      { table: 'teachers', method: 'select', args: ['id'] },
+      { table: 'teachers', method: 'eq', args: ['phone_e164', PHONE] },
+      { table: 'teachers', method: 'limit', args: [1] },
     ]);
   });
 

@@ -31,3 +31,10 @@ export function withoutChat(split: CrmSeenSplit): CrmSeenSplit {
     ],
   };
 }
+
+/** A claim left these contacts alone because a colleague owns one of their chats. */
+export function withOwned(result: CrmBulkResult, owned: ReadonlySet<string>): CrmBulkResult {
+  const reasonOf = (s: CrmBulkResult['skipped'][number]): CrmSkipReason =>
+    s.reason === 'already' && owned.has(s.id) ? 'owned' : s.reason;
+  return { ...result, skipped: result.skipped.map((s) => ({ id: s.id, reason: reasonOf(s) })) };
+}

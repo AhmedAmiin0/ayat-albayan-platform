@@ -5,6 +5,7 @@ export { crmContactsKeys } from './crm-contacts.keys';
 export { crmContactsCatalogMutations, crmContactsMutations } from './crm-contacts.mutations';
 export {
   CRM_CONTACTS_STALE_MS,
+  crmContactPeopleQuery,
   crmContactQuery,
   crmContactsCountsQuery,
   crmContactsListQuery,

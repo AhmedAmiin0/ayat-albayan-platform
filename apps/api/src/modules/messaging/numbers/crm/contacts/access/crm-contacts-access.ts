@@ -1,4 +1,4 @@
-import type { Permission } from '@ab/catalog';
+import { permissionSchema, type Permission } from '@ab/catalog';
 import { Injectable } from '@nestjs/common';
 import { z } from 'zod';
 import { can } from '@/common/auth/permissions';
@@ -11,6 +11,12 @@ import {
 import type { CrmContactsViewer, CrmSeenSplit } from './access.types';
 
 const contactsRoleSchema = z.enum(['admin', 'sales']);
+
+/** The keys crm_contacts_visible asks of a non-admin before it shows any contact. */
+const READ_KEYS = z
+  .record(contactsRoleSchema, z.array(permissionSchema).readonly())
+  .readonly()
+  .decode({ admin: [], sales: ['contacts.read', 'inbox.read'] });
 
 /**
  * Who may ask what of the contacts (docs/77-crm-contacts-plan «Who sees whom»). The route holds
@@ -32,6 +38,12 @@ export class CrmContactsAccess {
   /** 403 `code` unless the caller holds `key` (a second key a route's list cannot express). */
   needs(user: AuthUser, key: Permission, code: string): void {
     if (!can(user, key)) throw forbidden(code);
+  }
+
+  /** 403 contacts_forbidden unless the viewer could read a contact back (before a write). */
+  assertReads(viewer: CrmContactsViewer): void {
+    const missing = READ_KEYS[viewer.role].filter((k) => !viewer.keys.includes(k));
+    if (missing.length > 0) throw forbidden('contacts_forbidden');
   }
 
   async assertSees(viewer: CrmContactsViewer, id: string): Promise<CrmVisibleRow> {

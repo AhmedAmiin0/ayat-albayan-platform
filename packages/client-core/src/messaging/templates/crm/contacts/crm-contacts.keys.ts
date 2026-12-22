@@ -5,7 +5,8 @@ const people = [...all, 'people'] as const;
 
 /**
  * THE key factory of the contacts section. A person's reads sit under [..., 'people', id], so one
- * event refreshes the page and every list at once; tags, fields and views have their own roots,
+ * event refreshes the page and every list at once; tags, fields, views and the people who may
+ * own a contact (owners) have their own roots,
  * and an import its own (its rows are personal data and only the importer reads them).
  */
 export const crmContactsKeys = {
@@ -13,6 +14,7 @@ export const crmContactsKeys = {
   lists: (): readonly unknown[] => [...people, 'list'],
   list: (filter: CrmContactListFilter): readonly unknown[] => [...people, 'list', filter],
   counts: (): readonly unknown[] => [...people, 'counts'],
+  owners: (): readonly unknown[] => [...all, 'owners'],
   one: (id: string): readonly unknown[] => [...people, id],
   tags: (): readonly unknown[] => [...all, 'tags'],
   fields: (): readonly unknown[] => [...all, 'fields'],

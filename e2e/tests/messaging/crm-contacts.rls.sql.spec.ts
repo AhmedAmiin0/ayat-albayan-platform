@@ -7,7 +7,8 @@ import { holdRole } from '../../support/messaging/crm-contacts/world';
 
 // docs/77-crm-contacts-plan (migrations 20261229000100, 110): signed-in reads. A contact's tags
 // are read exactly when the contact is (sales: the numbers of my_sales_phones()); a saved view
-// only by its owner; import rows only with contacts.import. Nobody signed in writes.
+// only by its owner; imports and their rows only by the admin (the API reads them with the
+// service role and checks contacts.import). Nobody signed in writes.
 
 const MINE = '+966500007968';
 const OTHER = '+966500007969';
@@ -61,25 +62,23 @@ test.describe('crm contacts RLS (20261229000100, 110)', () => {
     });
   });
 
-  test('import rows are read only with contacts.import', async () => {
+  test('imports and their rows are read by the admin only, even with contacts.import', async () => {
     await rolledBack(async (tx) => {
       const admin = await userId(tx, USERS.admin.email);
-      const sales = await staffUser(tx, { tag: 'crm-contacts-import-rls', role: 'sales' });
       // A role change is refused once a signed-in claim is set, so the importer is made first.
       const importer = await staffUser(tx, { tag: 'crm-contacts-importer', role: 'sales' });
       await holdRole(tx, { profile: importer, base: 'sales', keys: ['contacts.import'] });
       const [imp] = await tx<{ id: string }[]>`insert into public.contact_imports
-        (created_by, file_name) values (${admin}, 'contacts.csv') returning id`;
+        (created_by, file_name) values (${importer}, 'contacts.csv') returning id`;
       await tx`insert into public.contact_import_rows (import_id, row_no, cells)
         select ${imp?.id ?? null}::uuid, g, array['x'] from generate_series(1, 3) g`;
       const read = () => tx`select row_no from public.contact_import_rows
         where import_id = ${imp?.id ?? null}`;
       const imports = () => tx`select id from public.contact_imports where id = ${imp?.id ?? null}`;
       expect(await as(tx, admin, async () => count(read))).toBe(3);
-      expect(await as(tx, sales, async () => count(read))).toBe(0);
-      expect(await as(tx, sales, async () => count(imports))).toBe(0);
-      expect(await as(tx, importer, async () => count(read))).toBe(3);
-      expect(await as(tx, importer, async () => count(imports))).toBe(1);
+      expect(await as(tx, admin, async () => count(imports))).toBe(1);
+      expect(await as(tx, importer, async () => count(read))).toBe(0);
+      expect(await as(tx, importer, async () => count(imports))).toBe(0);
     });
   });
 });

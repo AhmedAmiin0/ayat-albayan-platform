@@ -1,5 +1,10 @@
 import { searchDigits } from '@ab/core';
-import type { CrmContactCounts, CrmContactListQuery, CrmContactPage } from '@ab/shared';
+import type {
+  CrmContactCounts,
+  CrmContactListQuery,
+  CrmContactPage,
+  CrmContactPeople,
+} from '@ab/shared';
 import { Injectable } from '@nestjs/common';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { CrmContactsAccess, toContactRow } from '@/modules/messaging/numbers/crm/contacts/access';
@@ -11,7 +16,7 @@ const orNull = <T>(value: T | undefined): T | null => value ?? null;
 const NO_COUNTS = { all_count: 0, leads: 0, guardians: 0, unowned: 0 };
 
 /**
- * GET /crm/contacts and /crm/contacts/counts (docs/77-crm-contacts-plan «Read path»): one keyset
+ * GET /crm/contacts, /counts and /people (docs/77-crm-contacts-plan «Read path»): one keyset
  * page of the people this viewer may see (crm_contacts_page answers limit + 1 rows), owners named
  * in one read. The search box finds names and handles, and digits inside a number.
  */
@@ -53,5 +58,12 @@ export class CrmContactsListService {
     const viewer = this.access.viewer(user);
     const row = (await this.repo.counts(viewer.id)) ?? NO_COUNTS;
     return { all: row.all_count, leads: row.leads, guardians: row.guardians, unowned: row.unowned };
+  }
+
+  /** Who a contact can be given to, read in the contacts module: works with the inbox off. */
+  async people(user: AuthUser): Promise<CrmContactPeople> {
+    this.access.viewer(user);
+    const found = await this.repo.people();
+    return { items: found.map((p) => ({ id: p.id, name: p.full_name })) };
   }
 }

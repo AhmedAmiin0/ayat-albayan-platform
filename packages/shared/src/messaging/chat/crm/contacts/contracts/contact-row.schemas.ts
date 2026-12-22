@@ -94,3 +94,7 @@ export const crmContactCountsSchema = z.record(crmContactViewSchema, z.number().
 export type CrmContactCounts = z.infer<typeof crmContactCountsSchema>;
 
 export const crmContactParamsSchema = z.object({ id: id() });
+
+/** GET /crm/contacts/people: the enabled admins and salespeople, who may own a contact. */
+export const crmContactPeopleSchema = z.object({ items: z.array(crmInboxPersonSchema) });
+export type CrmContactPeople = z.infer<typeof crmContactPeopleSchema>;

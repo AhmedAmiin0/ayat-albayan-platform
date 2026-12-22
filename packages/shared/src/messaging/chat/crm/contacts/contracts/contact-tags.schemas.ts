@@ -57,7 +57,10 @@ export const crmFieldCreateSchema = z
   .refine((f) => new Set(f.choices).size === f.choices.length, { message: 'choices_repeat' });
 export type CrmFieldCreate = z.output<typeof crmFieldCreateSchema>;
 
-/** PATCH /crm/fields/:id: rename, add choices, reorder, archive. The kind never changes. */
+/**
+ * PATCH /crm/fields/:id: rename, add choices, reorder, archive. The kind never changes. Choices
+ * are for a choice field; any other field accepts only an empty list (the same as none).
+ */
 export const crmFieldPatchSchema = z.object({
   name: tagName.optional(),
   choices: z.array(choice).max(50).optional(),

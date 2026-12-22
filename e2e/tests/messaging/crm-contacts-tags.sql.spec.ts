@@ -56,9 +56,6 @@ test.describe('crm contacts tags (20261229000160)', () => {
       await tagOne(tx, { contact, tag, by });
       const payload = { contact_id: contact, tag_id: tag };
       const [first] = await eventsOf(tx, { kind: 'contact.tag_added', payload });
-      // One transaction shares one now(), so both adds would carry the same time: the first is
-      // given the id an add in an earlier transaction would have had.
-      await tx`update public.domain_events set id = gen_random_uuid() where id = ${first?.id ?? null}`;
       const [removed] = await tx<{ ids: string[] }[]>`select coalesce(array_agg(x), '{}') as ids
         from public.crm_contacts_untag(${[contact]}::uuid[], ${tag}::uuid, ${by}::uuid) x`;
       expect(removed?.ids).toEqual([contact]);
@@ -67,6 +64,7 @@ test.describe('crm contacts tags (20261229000160)', () => {
       const told = await eventsOf(tx, { kind: 'contact.tag_added', payload });
       expect(told).toHaveLength(2);
       expect(new Set(told.map((e) => e.id)).size).toBe(2);
+      expect(told.map((e) => e.id)).toContain(first?.id);
       expect(told.map((e) => e.id)).toContain(await expectedId(tx, { contact, tag }));
     });
   });

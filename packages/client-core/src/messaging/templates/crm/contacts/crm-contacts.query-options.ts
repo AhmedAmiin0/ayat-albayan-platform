@@ -2,6 +2,7 @@ import type {
   CrmContactCounts,
   CrmContactDetail,
   CrmContactPage,
+  CrmContactPeople,
   CrmFields,
   CrmImport,
   CrmSavedViews,
@@ -50,6 +51,12 @@ export const crmContactsCountsQuery = (
   calls: Pick<CrmContactsCalls, 'counts'>,
 ): CrmContactsQueryOptions<CrmContactCounts> =>
   read(crmContactsKeys.counts(), () => calls.counts());
+
+/** The enabled admins and salespeople: the owner filter, assigning and the import's owner. */
+export const crmContactPeopleQuery = (
+  calls: Pick<CrmContactsCalls, 'people'>,
+): CrmContactsQueryOptions<CrmContactPeople> =>
+  read(crmContactsKeys.owners(), () => calls.people());
 
 export const crmContactQuery = (
   calls: Pick<CrmContactsCalls, 'one'>,

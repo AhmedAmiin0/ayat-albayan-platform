@@ -14,5 +14,7 @@ export interface CrmDetailParts {
   students: CrmStudentRecord[];
   people: ReadonlyMap<string, string>;
   inboxOn: boolean;
+  /** The inbox is on and the viewer holds inbox.notes: only then are the notes read. */
+  notesOn: boolean;
   serverNow: string;
 }

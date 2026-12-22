@@ -1,13 +1,23 @@
 import type { CrmHandle } from '@ab/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
-import { maybe, rows } from '@/common/db/errors';
+import { maybe, rows, type PgErrorMap } from '@/common/db/errors';
+import { conflict } from '@/common/http/errors';
 import type { CrmContactCreateWrite, CrmContactsWrite, CrmHandleOwner } from './store.types';
+
+const HANDLE_TAKEN: PgErrorMap = {
+  constraints: { contact_handles_channel_handle_key: () => conflict('handle_taken') },
+};
 
 interface Handled {
   contact: string;
   handle: CrmHandle;
 }
+const handleArgs = ({ contact, handle }: Handled) => ({
+  p_contact: contact,
+  p_channel: handle.channel,
+  p_handle: handle.handle,
+});
 
 /**
  * The contacts' writes, each through its SQL function (migration 20261229000160), which emits the
@@ -17,7 +27,10 @@ interface Handled {
 export class CrmContactWritesRepo {
   constructor(@Inject(DB) private readonly db: Db) {}
 
-  /** A number makes a closed chat row with no message; nothing is sent and no lead is made. */
+  /**
+   * A number makes a closed chat row with no message; nothing is sent and no lead is made. The
+   * handles are written in the same transaction: one taken meanwhile rolls it all back (409).
+   */
   async create(input: CrmContactCreateWrite): Promise<string> {
     return maybe(
       await this.db.rpc('crm_contacts_create', {
@@ -25,7 +38,9 @@ export class CrmContactWritesRepo {
         p_phone: input.phone,
         p_by: input.by,
         p_assignee: input.owner,
+        p_handles: [...input.handles],
       }),
+      HANDLE_TAKEN,
     );
   }
 
@@ -40,24 +55,12 @@ export class CrmContactWritesRepo {
     );
   }
 
-  async addHandle({ contact, handle }: Handled): Promise<string> {
-    return maybe(
-      await this.db.rpc('crm_contacts_add_handle', {
-        p_contact: contact,
-        p_channel: handle.channel,
-        p_handle: handle.handle,
-      }),
-    );
+  async addHandle(h: Handled): Promise<string> {
+    return maybe(await this.db.rpc('crm_contacts_add_handle', handleArgs(h)));
   }
 
-  async removeHandle({ contact, handle }: Handled): Promise<boolean> {
-    return maybe(
-      await this.db.rpc('crm_contacts_remove_handle', {
-        p_contact: contact,
-        p_channel: handle.channel,
-        p_handle: handle.handle,
-      }),
-    );
+  async removeHandle(h: Handled): Promise<boolean> {
+    return maybe(await this.db.rpc('crm_contacts_remove_handle', handleArgs(h)));
   }
 
   /** Who already holds these handles, one read (the create and edit check before writing). */
@@ -79,17 +82,18 @@ export class CrmContactWritesRepo {
     });
   }
 
-  /** The contact that already holds this number, if any. */
-  async phoneOwner(phone: string): Promise<string | null> {
-    const row = maybe(
-      await this.db
+  /** Whether a contact or a teacher already holds this number (a teacher-only one has none). */
+  async phoneTaken(phone: string): Promise<boolean> {
+    const [identities, teachers] = await Promise.all([
+      this.db
         .from('contact_identities')
         .select('contact_id')
         .eq('channel', 'whatsapp')
         .eq('external_id', phone)
-        .maybeSingle(),
-    );
-    return row?.contact_id ?? null;
+        .limit(1),
+      this.db.from('teachers').select('id').eq('phone_e164', phone).limit(1),
+    ]);
+    return rows(identities).length + rows(teachers).length > 0;
   }
 
   /** The contacts the tag was really added to (contact.tag_added once per add). */

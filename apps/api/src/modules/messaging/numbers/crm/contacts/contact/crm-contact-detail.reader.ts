@@ -13,11 +13,14 @@ import {
 import { CrmSectionGate } from '@/modules/messaging/numbers/crm/gate';
 import { stageOf, toContactDetail } from './crm-contact-detail.mapper';
 
+const showsNotes = (viewer: CrmContactsViewer, inboxOn: boolean): boolean =>
+  inboxOn && viewer.keys.includes('inbox.notes');
+
 /**
  * One contact as the panel shows it (docs/77-crm-contacts-plan «Two independent switches»): the
- * notes and the chats' status only while the inbox section is on; the owner always. The links,
- * name_source and student_ids let the screen open today's guardian, teacher, lead and student
- * pages; this reads them and never writes them.
+ * chats' status only while the inbox section is on, the internal notes only then and with
+ * inbox.notes; the owner always. The links, name_source and student_ids let the screen open
+ * today's guardian, teacher, lead and student pages; this reads them and never writes them.
  */
 @Injectable()
 export class CrmContactDetailReader {
@@ -29,10 +32,10 @@ export class CrmContactDetailReader {
   ) {}
 
   async detail(viewer: CrmContactsViewer, id: string): Promise<CrmContactDetail> {
-    return this.read(await this.access.assertSees(viewer, id));
+    return this.read(viewer, await this.access.assertSees(viewer, id));
   }
 
-  private async read(seen: CrmVisibleRow): Promise<CrmContactDetail> {
+  private async read(viewer: CrmContactsViewer, seen: CrmVisibleRow): Promise<CrmContactDetail> {
     const id = seen.contact_id;
     const [contact, phones, handles, tagIds, values, chats, inboxOn] = await Promise.all([
       this.repo.contact(id),
@@ -44,10 +47,11 @@ export class CrmContactDetailReader {
       this.gate.on('inbox'),
     ]);
     if (contact === null) throw notFound('contact_not_found');
+    const notesOn = showsNotes(viewer, inboxOn);
     const [students, lead, notes] = await Promise.all([
       this.repo.students(contact.guardian_id),
       this.repo.leadStatus(contact.lead_id),
-      inboxOn ? this.parts.notes(chats.map((c) => c.id)) : Promise.resolve([]),
+      notesOn ? this.parts.notes(chats.map((c) => c.id)) : Promise.resolve([]),
     ]);
     const people = await this.repo.names([
       seen.owner_id,
@@ -68,6 +72,9 @@ export class CrmContactDetailReader {
       last_contact_at: seen.last_contact_at,
     };
     const serverNow = new Date().toISOString();
-    return toContactDetail({ row, values, chats, notes, students, people, inboxOn, serverNow });
+    return toContactDetail({
+      ...{ row, values, chats, notes, students, people },
+      ...{ inboxOn, notesOn, serverNow },
+    });
   }
 }

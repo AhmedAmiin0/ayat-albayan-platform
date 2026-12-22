@@ -13,6 +13,7 @@ export function crmContactsCalls(call: Call): CrmContactsCalls {
   return {
     list: (query) => call({ route: reads.list, query }),
     counts: () => call({ route: reads.counts }),
+    people: () => call({ route: reads.people }),
     one: (id) => call({ route: reads.one, params: { id } }),
     create: (body) => call({ route: writes.create, body }),
     edit: ({ id, patch }) => call({ route: writes.edit, params: { id }, body: patch }),

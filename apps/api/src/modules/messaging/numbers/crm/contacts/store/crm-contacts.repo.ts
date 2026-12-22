@@ -13,6 +13,7 @@ import type {
 const CONTACT = 'id, display_name, lead_id, guardian_id, teacher_id';
 const STUDENTS_MAX = 50;
 const OWNER_ROLES = ['admin', 'sales'] as const;
+const PEOPLE_MAX = 500;
 
 /** The contacts' reads (migration 20261229000150): service-role RPCs and bounded selects. */
 @Injectable()
@@ -96,6 +97,20 @@ export class CrmContactsRepo {
   /** The enabled admins and salespeople among `ids`: who may own a contact. */
   async owners(ids: readonly string[]): Promise<Set<string>> {
     return new Set((await this.profiles(ids, true)).map((p) => p.id));
+  }
+
+  /** Every enabled admin and salesperson by name (who may own a contact), bounded. */
+  async people(): Promise<{ id: string; full_name: string }[]> {
+    return rows(
+      await this.db
+        .from('profiles')
+        .select('id, full_name')
+        .in('role', OWNER_ROLES)
+        .is('disabled_at', null)
+        .order('full_name')
+        .order('id')
+        .limit(PEOPLE_MAX),
+    );
   }
 
   private async profiles(ids: readonly string[], ownersOnly: boolean) {

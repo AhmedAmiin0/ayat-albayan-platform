@@ -7316,6 +7316,7 @@ export type Database = {
           p_phone: string | null;
           p_by: string;
           p_assignee: string | null;
+          p_handles?: Json;
         };
         Returns: string;
       };
@@ -7946,7 +7947,11 @@ export type Database = {
       feedback_source: 'web_link' | 'whatsapp_button';
       gender: 'male' | 'female';
       google_sync_kind:
-        'teacher_event' | 'main_event' | 'report_pdf' | 'attendance_row' | 'summary_row';
+        | 'teacher_event'
+        | 'main_event'
+        | 'report_pdf'
+        | 'attendance_row'
+        | 'summary_row';
       google_sync_state: 'pending' | 'synced' | 'gone' | 'failed' | 'skipped';
       grade: 'excellent' | 'very_good' | 'good' | 'acceptable' | 'needs_review';
       import_run_status: 'running' | 'succeeded' | 'failed';
@@ -8023,7 +8028,13 @@ export type Database = {
       teacher_status: 'active' | 'inactive';
       template_category: 'utility' | 'marketing' | 'authentication';
       template_status:
-        'not_submitted' | 'pending' | 'approved' | 'rejected' | 'paused' | 'disabled' | 'missing';
+        | 'not_submitted'
+        | 'pending'
+        | 'approved'
+        | 'rejected'
+        | 'paused'
+        | 'disabled'
+        | 'missing';
       user_role: 'admin' | 'teacher' | 'guardian' | 'assistant' | 'sales' | 'student';
       wa_line: 'notifications' | 'chat' | 'calls';
     };
@@ -8064,7 +8075,8 @@ export type Tables<
 
 export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
-    keyof DefaultSchema['Tables'] | { schema: keyof DatabaseWithoutInternals },
+    | keyof DefaultSchema['Tables']
+    | { schema: keyof DatabaseWithoutInternals },
   TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals;
   }
@@ -8086,7 +8098,8 @@ export type TablesInsert<
 
 export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
-    keyof DefaultSchema['Tables'] | { schema: keyof DatabaseWithoutInternals },
+    | keyof DefaultSchema['Tables']
+    | { schema: keyof DatabaseWithoutInternals },
   TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals;
   }
@@ -8108,7 +8121,8 @@ export type TablesUpdate<
 
 export type Enums<
   DefaultSchemaEnumNameOrOptions extends
-    keyof DefaultSchema['Enums'] | { schema: keyof DatabaseWithoutInternals },
+    | keyof DefaultSchema['Enums']
+    | { schema: keyof DatabaseWithoutInternals },
   EnumName extends (DefaultSchemaEnumNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals;
   }
@@ -8122,7 +8136,8 @@ export type Enums<
 
 export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
-    keyof DefaultSchema['CompositeTypes'] | { schema: keyof DatabaseWithoutInternals },
+    | keyof DefaultSchema['CompositeTypes']
+    | { schema: keyof DatabaseWithoutInternals },
   CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals;
   }

@@ -36,27 +36,30 @@ const nobody = answer(null);
 
 const contactRepos = () => ({
   contacts: mockRepo<CrmContactsRepo>(
-    ['visible', 'page', 'counts', 'contact', 'students', 'leadStatus', 'names', 'owners'],
+    [
+      ...(['visible', 'page', 'counts', 'contact', 'students', 'leadStatus'] as const),
+      ...(['names', 'owners', 'people'] as const),
+    ],
     {
-      ...{ visible: none, page: none, students: none, leadStatus: nobody },
+      ...{ visible: none, page: none, students: none, leadStatus: nobody, people: none },
       ...{ names: answer(new Map()), owners: answer(new Set()) },
     },
   ),
   parts: mockRepo<CrmContactPartsRepo>(
-    ['phones', 'handles', 'tagIds', 'values', 'chats', 'notes'],
+    ['phones', 'handles', 'tagIds', 'values', 'chats', 'notes', 'ownedByOthers'],
     {
       ...{ phones: answer(new Map()), handles: none, tagIds: none },
-      ...{ values: none, chats: none, notes: none },
+      ...{ values: none, chats: none, notes: none, ownedByOthers: answer(new Set()) },
     },
   ),
   writes: mockRepo<CrmContactWritesRepo>(
     [
       ...(['create', 'rename', 'addHandle', 'removeHandle', 'handleOwners'] as const),
-      ...(['phoneOwner', 'tag', 'untag', 'setValue', 'assign', 'merge'] as const),
+      ...(['phoneTaken', 'tag', 'untag', 'setValue', 'assign', 'merge'] as const),
     ],
     {
       ...{ rename: answer(true), addHandle: answer('added'), removeHandle: answer(true) },
-      ...{ handleOwners: none, phoneOwner: nobody, tag: none, untag: none },
+      ...{ handleOwners: none, phoneTaken: answer(false), tag: none, untag: none },
       ...{ setValue: answer(true), assign: answer(new Set()), merge: answer('merged') },
     },
   ),

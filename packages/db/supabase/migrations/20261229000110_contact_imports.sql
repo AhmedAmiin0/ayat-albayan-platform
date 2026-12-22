@@ -5,12 +5,12 @@
 --   * contact_import_rows: one parsed row, keyed (import_id, row_no), so a retry or a second
 --     click finds the row already done and adds nothing twice. state moves pending → created,
 --     completed, replaced, skipped or invalid; reason explains a skip or an invalid row.
--- The rows hold personal data: readable only by holders of contacts.import (and the admin), and
--- only the service role writes. Idempotent.
+-- The rows hold personal data: a signed-in read reaches them only for the admin, as on
+-- contact_merges; the API reads with the service role and checks contacts.import itself. Only
+-- the service role writes. Idempotent.
 --
 -- MANUAL ROLLBACK (after the code rollback):
 --   drop table if exists public.contact_import_rows, public.contact_imports;
---   drop function if exists public.crm_contacts_may_import();
 
 set local lock_timeout = '5s';
 
@@ -53,31 +53,15 @@ drop trigger if exists contact_imports_updated_at on public.contact_imports;
 create trigger contact_imports_updated_at before update on public.contact_imports
   for each row execute function public.set_updated_at();
 
--- Whether the signed-in person's role holds contacts.import (the system admin holds every key).
-create or replace function public.crm_contacts_may_import() returns boolean
-  language sql stable security definer set search_path = '' as $$
-  select exists (
-    select 1 from public.profiles p
-    join public.roles r
-      on (p.role_id is not null and r.id = p.role_id)
-      or (p.role_id is null and r.is_system and r.base_role = p.role)
-    where p.id = (select auth.uid()) and p.disabled_at is null
-      and ((r.is_system and r.key = 'admin')
-        or exists (select 1 from public.role_permissions rp
-          where rp.role_id = r.id and rp.permission = 'contacts.import')))
-$$;
-revoke all on function public.crm_contacts_may_import() from public, anon;
-grant execute on function public.crm_contacts_may_import() to authenticated, service_role;
-
 alter table public.contact_imports enable row level security;
 alter table public.contact_import_rows enable row level security;
 
-drop policy if exists contact_imports_importer_read on public.contact_imports;
-create policy contact_imports_importer_read on public.contact_imports for select
-  to authenticated using ((select public.crm_contacts_may_import()));
-drop policy if exists contact_import_rows_importer_read on public.contact_import_rows;
-create policy contact_import_rows_importer_read on public.contact_import_rows for select
-  to authenticated using ((select public.crm_contacts_may_import()));
+drop policy if exists contact_imports_admin_read on public.contact_imports;
+create policy contact_imports_admin_read on public.contact_imports for select
+  to authenticated using ((select public.is_admin()));
+drop policy if exists contact_import_rows_admin_read on public.contact_import_rows;
+create policy contact_import_rows_admin_read on public.contact_import_rows for select
+  to authenticated using ((select public.is_admin()));
 
 revoke all on public.contact_imports, public.contact_import_rows from anon;
 revoke insert, update, delete, truncate, references, trigger

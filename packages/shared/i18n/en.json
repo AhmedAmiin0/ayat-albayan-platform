@@ -11589,6 +11589,7 @@
           "not_found": "Not found, or not one you may see",
           "no_chat": "Has no chat yet, so it cannot be assigned",
           "already": "Already done",
+          "owned": "Owned by someone else",
           "two_guardians": "Cannot merge: both are linked to a guardian (two families)",
           "two_teachers": "Cannot merge: both are linked to a teacher",
           "same": "A contact cannot be merged with itself"

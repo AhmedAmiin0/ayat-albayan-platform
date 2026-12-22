@@ -16,7 +16,16 @@ import type {
 import type { CrmDetailParts } from './contact.types';
 
 /** crm_contacts_page's order for a family's stage: its best student's status. */
-const STAGE_ORDER = ['active', 'trial', 'paused', 'churned'];
+const STAGE_ORDER: readonly string[] = [
+  'active',
+  'pending_renewal',
+  'trial',
+  'pending_subscription',
+  'new',
+  'paused',
+  'expired',
+  'churned',
+];
 const rankOf = (s: CrmStudentRecord): number => {
   const at = STAGE_ORDER.indexOf(s.status);
   return at === -1 ? STAGE_ORDER.length : at;
@@ -46,14 +55,14 @@ const noteOf = (n: CrmContactNoteRecord, d: CrmDetailParts): CrmContactNote => (
   created_at: n.created_at,
 });
 
-/** Notes and the chats' status only while the inbox section is on; the owner always. */
+/** The chats' status only while the inbox is on, notes also need inbox.notes; owner always. */
 export function toContactDetail(d: CrmDetailParts): CrmContactDetail {
   return asResponse(crmContactDetailSchema, {
     ...toContactRow(d.row, d.people),
     name_source: nameSource(d.row.links),
     values: d.values,
     chats: d.chats.map((c) => chatOf(c, d)),
-    notes: d.inboxOn ? d.notes.map((n) => noteOf(n, d)) : null,
+    notes: d.notesOn ? d.notes.map((n) => noteOf(n, d)) : null,
     student_ids: d.students.map((s) => s.id),
     server_now: d.serverNow,
   });
