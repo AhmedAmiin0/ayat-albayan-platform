@@ -1,5 +1,13 @@
 import { expect, test } from '../../support/core/fixtures';
-import { captureCheck, flows, key, saveLogs, seedDeviceFamily } from '../../support/device';
+import {
+  captureCheck,
+  flows,
+  key,
+  PACKAGE,
+  saveLogs,
+  seedDeviceFamily,
+} from '../../support/device';
+import { grantRoom } from '../../support/device/share-voice';
 import type { CaptureResult } from '../../support/device/device.types';
 import { fontScale, rebuilds } from '../../support/device/rebuilds';
 
@@ -61,6 +69,7 @@ test.describe('family windows through rebuilds', () => {
       ['family/sign-in', { CODE: n.first.code, PASSWORD: n.password }],
       into(normal)('secure-01-home'),
       ...rebuilds('family', into(normal), 'secure-1'),
+      () => grantRoom(PACKAGE.family),
       ['family/room-join', {}],
       into(normal)('secure-20-room'),
       ...rebuilds('family', into(normal), 'secure-2'),
