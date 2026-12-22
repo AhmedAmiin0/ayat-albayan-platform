@@ -1,5 +1,4 @@
-import { TeacherCancelForm } from '@/teacher/lesson-actions';
-import { MoveForm } from '@/teacher/student-file/LessonPanel/MoveForm';
+import { MoveForm, TeacherCancelForm } from '@/teacher/lesson-actions';
 import type { LessonFormsProps } from './LessonForms.types';
 
 /** The open form under the actions: the move, or the cancel with its package note. */
