@@ -2,6 +2,7 @@ import { View } from 'react-native';
 import { AppText, Button, Field, Sheet } from '../../../../ui';
 import { space } from '../../../../theme';
 import type { BooksSheetProps } from './BooksSheet.types';
+import { BookUploads } from './BookUploads';
 import { useBooksSheet } from './use-books-sheet';
 
 /** The leader's books sheet: the Quran, the books open to the teacher, and stop sharing. */
@@ -39,6 +40,7 @@ export function BooksSheet(props: BooksSheetProps) {
           />
         ))}
         {s.anyShown ? <Button variant="danger" label={s.words.stop} onPress={s.stop} /> : null}
+        <BookUploads uploads={s.uploads} own={s.own} list={s.read.data} />
       </View>
     </Sheet>
   );
