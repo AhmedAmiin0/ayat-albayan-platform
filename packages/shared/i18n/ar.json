@@ -11558,6 +11558,18 @@
         "availOn": "متاحة",
         "availOff": "غير متاحة"
       }
+    },
+    "contacts": {
+      "api": {
+        "invalidReasonColumn": "سبب الاستبعاد",
+        "invalidReasons": {
+          "no_phone_or_handle": "لا يوجد رقم ولا حساب",
+          "invalid_phone": "رقم غير صالح",
+          "ambiguous_phone": "رقم لا تُعرف دولته",
+          "damaged_phone": "رقم أفسده برنامج الجداول",
+          "invalid_field": "قيمة لا تناسب نوع الحقل"
+        }
+      }
     }
   },
   "courseDays": {
