@@ -121,12 +121,12 @@ describe('ThreadReactionService — the guard (as a text send)', () => {
     expect(await refused(reactionHarness(old).service.react(request(), NOW))).toEqual([409, 'reaction_too_old']);
   });
 
-  it('a wamid of another number than the send line: 409, never a call Meta would refuse', async () => {
-    // Two lines: the chat window is open, so the reaction would leave from chat; the target came in on notifications.
+  it("the target's own number is closed: 409, never sent from the open chat line", async () => {
     const h = reactionHarness(target({ line: 'notifications' }));
     h.threads.thread.mockResolvedValue(threadRow({ last_chat_inbound_at: '2026-10-27T11:00:00Z' }));
     for (const [k, v] of TWO_LINES) vi.stubEnv(k, v);
-    expect(await refused(h.service.react(request(), NOW))).toEqual([409, 'reaction_other_number']);
+    expect(await refused(h.service.react(request(), NOW))).toEqual([409, 'session_closed']);
+    expect(h.outbox.send).not.toHaveBeenCalled();
   });
 
   it('the CRM line has no reaction call: 409 reaction_unsupported, nothing set or queued', async () => {

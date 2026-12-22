@@ -20,7 +20,7 @@ export const reactionKey = (r: ReactionRequest): string => `reaction:${r.message
 
 /**
  * A reaction, guarded exactly like a text in that chat: the caller's role and scope
- * (a teacher: own families only, never their own chat), the 24 h window and the chat's send line
+ * (a teacher: own families only, never their own chat), the 24 h window of the target's own number
  * (sendLine), the target in THIS chat with a wamid and ≤ 30 days old. Not a template, so the
  * restricted-templates rule does not apply. The CRM line has no reaction call: 409 reaction_unsupported.
  * our_reaction is set at once; ONE idempotent row goes through the outbox (the sender's own pass):
@@ -52,6 +52,7 @@ export class ThreadReactionService {
     const from = await sendLine(thread, {
       now,
       windows: () => this.threads.numberWindows(r.phone),
+      about: target,
     });
     if (sendsOnCrm(from)) throw httpError(HttpStatus.CONFLICT, 'reaction_unsupported');
     // Meta only knows a wamid on the number that sent or received it.

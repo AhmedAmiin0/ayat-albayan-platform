@@ -12,6 +12,8 @@ describe('channelCardOf', () => {
     { type: 'lesson_ended', lesson_id: ID, minutes: 45 },
     { type: 'lesson_started', lesson_id: ID, starts_at: AT, ends_at: AT },
     { type: 'lesson_ended', lesson_id: ID, starts_at: AT, minutes: 45 },
+    { type: 'lesson_ended', lesson_id: ID, starts_at: AT, minutes: 9, ended_at: AT },
+    { type: 'lesson_reopened', lesson_id: ID, starts_at: AT, reopen_id: ID },
     { type: 'lesson_resource', resource_id: ID, lesson_id: ID, kind: 'voice' },
     { type: 'meeting_invite', meeting_id: ID, starts_at: null },
   ])('reads a $type card', (raw) => {
@@ -24,6 +26,7 @@ describe('channelCardOf', () => {
     ['a card with a name beside its ids', { type: 'lesson_started', lesson_id: ID, ends_at: AT,
       teacher_name: 'x' }],
     ['negative minutes', { type: 'lesson_ended', lesson_id: ID, minutes: -1 }],
+    ['a reopen without its key', { type: 'lesson_reopened', lesson_id: ID, starts_at: AT }],
   ])('reads %s as no card', (_label, raw) => {
     expect(channelCardOf(raw)).toBeNull();
   });

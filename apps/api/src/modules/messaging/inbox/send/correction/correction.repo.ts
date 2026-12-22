@@ -18,10 +18,13 @@ export interface CorrectionTarget {
   created_by: string | null;
   /** A correction itself: the original it corrects (never corrected again: not_correctable). */
   corrects_id: string | null;
+  /** The number it left from: its correction leaves from the same one. */
+  line: string | null;
+  number_id: string | null;
 }
 
 const TARGET_SELECT =
-  'id, phone_e164, direction, status, body, media_mime, template_key, interactive_payload, wa_message_id, hidden_at, deleted_at, created_by, corrects_id' as const;
+  'id, phone_e164, direction, status, body, media_mime, template_key, interactive_payload, wa_message_id, hidden_at, deleted_at, created_by, corrects_id, line, number_id' as const;
 
 /** The corrected message is read only; it is never changed. */
 @Injectable()

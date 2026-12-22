@@ -80,11 +80,11 @@ describe('system-role parity with the old @Roles table', () => {
     expect(WHO.filter((who) => who !== null && systemPermissionsOf(who).includes('students.check_registration'))).toEqual(['admin', 'sales']);
   });
 
-  // The chat lists are their own route permission, admin and sales only (docs/22).
+  // The chat lists' own permission (docs/22), also the contacts' bulk add to a list (docs/77).
   it('inbox.lists gates the chat-lists routes only, for admin and sales (never a teacher)', () => {
     const gated = routes.filter((r) => [r.permission].flat().includes('inbox.lists')).map((r) => r.key);
-    expect(gated.length).toBe(6);
-    expect(gated.every((k) => k.startsWith('ChatListsController.'))).toBe(true);
+    expect(gated.filter((k) => !k.startsWith('ChatListsController.'))).toEqual(['CrmBulkController.list']);
+    expect(gated.length).toBe(7);
     expect(WHO.filter((who) => who !== null && systemPermissionsOf(who).includes('inbox.lists'))).toEqual(['admin', 'sales']);
   });
 

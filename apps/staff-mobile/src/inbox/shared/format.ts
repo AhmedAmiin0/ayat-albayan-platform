@@ -23,15 +23,26 @@ const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 
-/** Lead age, like the web inbox column: minutes under an hour, hours under a day, then days. */
-export function leadAge(iso: string, now: Date = currentServerNow()): string {
-  const ms = Math.max(0, now.getTime() - Date.parse(iso));
-  const age = t.mobile.age;
-  if (ms < MINUTE) return age.now;
-  if (ms < HOUR) return counted(age.minutes, Math.floor(ms / MINUTE));
-  if (ms < DAY) return counted(age.hours, Math.floor(ms / HOUR));
-  return counted(age.days, Math.floor(ms / DAY));
+const age = t.mobile.age;
+/** Largest unit first: an age is told in the first unit it reaches. */
+const LADDER = [
+  { unit: DAY, forms: age.days },
+  { unit: HOUR, forms: age.hours },
+  { unit: MINUTE, forms: age.minutes },
+] as const;
+
+/** Minutes under an hour, hours under a day, then days; under a minute is «now». */
+function ageOfMs(ms: number): string {
+  const step = LADDER.find(({ unit }) => ms >= unit);
+  return step ? counted(step.forms, Math.floor(ms / step.unit)) : age.now;
 }
+
+/** Lead age, like the web inbox column. */
+export const leadAge = (iso: string, now: Date = currentServerNow()): string =>
+  ageOfMs(Math.max(0, now.getTime() - Date.parse(iso)));
+
+/** A wait the server counted in minutes (the team's oldest unanswered message). */
+export const waitAge = (minutes: number): string => ageOfMs(Math.max(0, minutes) * MINUTE);
 
 /** When the cached list was last fetched, in the viewer's `tz` (R-MOB-03). */
 export function clockAt(epochMs: number, cycle: ClockCycle, tz: string): string {

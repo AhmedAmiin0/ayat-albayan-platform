@@ -3,19 +3,29 @@ import { lineEnvs, loadEnv } from '@/config/env/env';
 import type { DueMessage } from './sender.due';
 import type { TemplateRow } from '@/modules/messaging/whatsapp/whatsapp.types';
 
+/** A closed chat's reopen stamped with the notifications number at enqueue (window/reopen-line). */
+export const movedReopen = (row: { line: string | null; dedup_key?: string | null }): boolean =>
+  row.line === 'notifications' && (row.dedup_key ?? '').startsWith('reopen:');
+
+/** Leaves from its own stamp: a session text, or a reopen moved to the notifications number. */
+const ownStamp = (row: Pick<DueMessage, 'template_key' | 'line'> & { dedup_key?: string | null }) =>
+  !row.template_key || movedReopen(row);
+
+const templateLine = (template: Pick<TemplateRow, 'line'> | null, chatOn: boolean): WaLine =>
+  template?.line === 'chat' && chatOn ? 'chat' : 'notifications';
+
 /**
  * The line a queued row leaves from (docs/12 §13.3): a template from its registry
  * line (a chat-WABA starter from chat; every producer template from notifications), a chat one from
- * notifications while the chat line is not configured (one line = one WABA); a session text from the
- * line it was stamped with at enqueue.
+ * notifications while the chat line is not configured (one line = one WABA); a session text, and
+ * a reopen moved to the notifications number, from the line it was stamped with at enqueue.
  */
 export function lineOf(
-  row: Pick<DueMessage, 'template_key' | 'line'>,
+  row: Pick<DueMessage, 'template_key' | 'line'> & { dedup_key?: string | null },
   template: Pick<TemplateRow, 'line'> | null,
   chatOn: boolean,
 ): WaLine {
-  if (!row.template_key) return row.line ?? 'notifications';
-  return template?.line === 'chat' && chatOn ? 'chat' : 'notifications';
+  return ownStamp(row) ? (row.line ?? 'notifications') : templateLine(template, chatOn);
 }
 
 /** The chat client is configured (read per call), as SenderRepo.chatConfigured. */

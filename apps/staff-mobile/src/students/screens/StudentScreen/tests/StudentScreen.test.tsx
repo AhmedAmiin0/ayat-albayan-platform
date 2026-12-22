@@ -72,6 +72,16 @@ test('meeting link, call and WhatsApp open outside the app', async () => {
   expect(openURL).toHaveBeenLastCalledWith('https://wa.me/966552147730');
 });
 
+test('the family’s chat opens inside the app from the top of the file', async () => {
+  serve(full);
+  await renderWithQuery(<StudentScreen />);
+  const name = `${t.sales.student.chat} ${ltr('+966 55 214 7730')}`;
+  await fireEvent.press(await screen.findByRole('button', { name }));
+  expect(screen.getAllByRole('button', { name })).toHaveLength(1);
+  expect(mockPush).toHaveBeenCalledWith('/inbox/thread/%2B966552147730');
+  expect(openURL).not.toHaveBeenCalled();
+});
+
 test('a sibling opens its own quick view; back goes back', async () => {
   serve(full);
   await renderWithQuery(<StudentScreen />);

@@ -4,7 +4,6 @@ import { useQuery } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { backWithin } from '@/core/nav/back-within';
 import { useState } from 'react';
-import { ScrollView } from 'react-native';
 import {
   pathKey,
   t,
@@ -14,6 +13,7 @@ import {
   ltr,
   Screen,
   ScreenHeader,
+  KeyboardScroll,
 } from '@ab/mobile-kit';
 import { studentProfileQuery } from '@/students';
 import { localDate } from '@/today';
@@ -72,10 +72,10 @@ export function SubscribeScreen() {
 
   return (
     <Screen>
-      <ScrollView
+      <KeyboardScroll
+        testID="form-scroll"
         style={{ flex: 1, marginHorizontal: -16 }}
         contentContainerStyle={{ gap: 20, paddingHorizontal: 16, paddingBottom: 32 }}
-        keyboardShouldPersistTaps="handled"
       >
         <ScreenHeader
           title={params.renew ? t.inbox.subscription.renew : t.subscriptions.new}
@@ -130,7 +130,7 @@ export function SubscribeScreen() {
             }
           />
         )}
-      </ScrollView>
+      </KeyboardScroll>
     </Screen>
   );
 }

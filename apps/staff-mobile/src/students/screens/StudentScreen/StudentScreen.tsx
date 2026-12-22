@@ -1,7 +1,7 @@
+import { formatPhone } from '@ab/core';
 import { useQuery } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { backWithin } from '@/core/nav/back-within';
-import { ScrollView } from 'react-native';
 import { AssistantsSection } from '@/classroom/assistants/AssistantsSection';
 import {
   ApiError,
@@ -12,10 +12,12 @@ import {
   ltr,
   Screen,
   ScreenHeader,
+  KeyboardScroll,
 } from '@ab/mobile-kit';
 import { useStudentHref } from '@/core/nav/tree-base';
 import { PricePlanSection } from '@/finance';
 import { MessageSearchRow } from '@/inbox';
+import { ChatButton } from '@/core/nav/ChatButton';
 import { StudentFileSections } from '@/student-file/components/StudentFileSections';
 import { TrialDateSection } from '@/trial-date/components/TrialDateSection';
 import { CourseCardSection } from '@/students/course-card/CourseCardSection';
@@ -63,8 +65,17 @@ export function StudentScreen() {
         subtitle={student.code ? ltr(student.code) : undefined}
         leading={backButton}
       />
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ gap: 20, paddingBottom: 32 }}>
+      <KeyboardScroll
+        testID="form-scroll"
+        style={{ flex: 1 }}
+        contentContainerStyle={{ gap: 20, paddingBottom: 32 }}
+      >
         <MessageSearchRow />
+        <ChatButton
+          primary
+          phone={student.guardian.phone_e164}
+          label={`${t.sales.student.chat} ${ltr(formatPhone(student.guardian.phone_e164))}`}
+        />
         <StatusChanger student={student} chatPhone={student.guardian.phone_e164} />
         <CourseCardSection
           studentId={student.id}
@@ -96,7 +107,7 @@ export function StudentScreen() {
         <PeopleEditSection studentId={student.id} onRemoved={back} />
         <SiblingsList siblings={student.siblings} />
         <AssistantsSection studentId={student.id} />
-      </ScrollView>
+      </KeyboardScroll>
     </Screen>
   );
 }

@@ -26,8 +26,15 @@ export const lessonRoomStateSchema = z.object({
 });
 export type LessonRoomState = z.infer<typeof lessonRoomStateSchema>;
 
-/** POST /lessons/:id/end: when the lesson was ended for everyone (the first call's time). */
-export const lessonEndResultSchema = z.object({ endedAt: z.string() });
+/**
+ * POST /lessons/:id/end: when the lesson was ended for everyone (the first call's time), and until
+ * when its teacher may reopen it (null: no more; absent from an older server).
+ */
+export const lessonEndResultSchema = z.object({
+  endedAt: z.string(),
+  reopen_until: z.string().nullable().optional(),
+  server_now: z.string().optional(),
+});
 export type LessonEndResult = z.infer<typeof lessonEndResultSchema>;
 
 export const joinRoleSchema = z.enum(JOIN_ROLES);
@@ -47,6 +54,12 @@ export const roomJoinResultSchema = z.object({
    * mushaf page (docs/73 «Scope now»); absent on an older answer and on a meeting.
    */
   meet: z.boolean().optional(),
+  /**
+   * A lesson's teacher or admin: when «End for everyone» opens (settings.end_for_all_before_min
+   * before ends_at), with the server's clock at the join (rule 22); absent for anyone else.
+   */
+  end_opens_at: z.string().optional(),
+  server_now: z.string().optional(),
 });
 export type RoomJoinResult = z.infer<typeof roomJoinResultSchema>;
 

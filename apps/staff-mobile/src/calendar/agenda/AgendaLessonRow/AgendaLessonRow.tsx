@@ -10,11 +10,18 @@ import { teacherClock } from '@/calendar/agenda/agenda';
 import { RowDefaultActions } from '@/calendar/agenda/RowDefaultActions';
 import { RowSide } from '@/calendar/agenda/RowSide';
 import { useLessonStatusText } from '@/core/ui/feedback/lesson-status';
+import { SlimFoot } from './SlimFoot';
 
 const lessonMeta = (lesson: LessonView, cycle: ClockCycle, tz: string): string =>
   [durationLabel(lesson), teacherClock(lesson, cycle, tz)].filter(Boolean).join(' · ');
 
 const lineStyle = { flexDirection: 'row', alignItems: 'flex-start', gap: 10, minHeight: 44 } as const;
+/** At a large text size the start time shrinks in its column instead of breaking. */
+const ONE_LINE = { numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.6 } as const;
+const clockBox = (cycle: ClockCycle) => ({
+  width: cycle === '12' ? 72 : 48,
+  fontVariant: ['tabular-nums' as const],
+});
 
 interface AgendaLessonRowProps {
   lesson: LessonView;
@@ -22,8 +29,13 @@ interface AgendaLessonRowProps {
   actions?: ReactNode;
   /** R-SCH-11: shown when the lesson allows it (time_edit_mode). */
   onEditTime?: (lesson: LessonView) => void;
-  /** A tap on the row's line, not its buttons, opens the lesson details. */
+  /**
+   * A tap on the row's line, not its buttons, opens the lesson details. With it the row keeps
+   * one lead and a ⋯ to the same details sheet, which holds every other action.
+   */
   onOpen?: (lesson: LessonView) => void;
+  /** The slim row's lead when no room is live (the schedule's confirm). */
+  lead?: ReactNode;
   /** Replaces the default second line; the teacher's view shows students' clocks. */
   meta?: string;
   /** The chip in place of the lesson-status chip (the teacher's own word, docs/48). */
@@ -37,16 +49,37 @@ interface AgendaLessonRowProps {
   word?: string;
 }
 
-/** JoinAround the actions or the defaults (as before), or the actions alone (`join` false). */
-function RowFoot({ lesson, actions, onReschedule, onEditTime, join = true }: AgendaLessonRowProps) {
-  if (!join) return actions ?? null;
-  const own = actions ?? (
-    <RowDefaultActions lesson={lesson} onReschedule={onReschedule} onEditTime={onEditTime} />
-  );
-  return <JoinAround lesson={lesson}>{own}</JoinAround>;
+type FootKind = 'own' | 'slim' | 'full';
+const noOpen = () => undefined;
+
+const FOOT_RULES: readonly (readonly [FootKind, (p: AgendaLessonRowProps) => boolean])[] = [
+  ['own', (p) => p.join === false],
+  ['slim', (p) => p.onOpen !== undefined],
+];
+
+const FEET: Record<FootKind, (p: AgendaLessonRowProps) => ReactNode> = {
+  own: (p) => p.actions ?? null,
+  slim: (p) => <SlimFoot lesson={p.lesson} lead={p.lead} onOpen={p.onOpen ?? noOpen} />,
+  full: (p) => (
+    <JoinAround lesson={p.lesson}>
+      {p.actions ?? (
+        <RowDefaultActions
+          lesson={p.lesson}
+          onReschedule={p.onReschedule}
+          onEditTime={p.onEditTime}
+        />
+      )}
+    </JoinAround>
+  ),
+};
+
+/** The actions alone (`join` false), the slim line (a details sheet), or every action. */
+function RowFoot(props: AgendaLessonRowProps) {
+  const kind = FOOT_RULES.find(([, holds]) => holds(props))?.[0] ?? 'full';
+  return FEET[kind](props);
 }
 
-/** docs/07 §6: row actions stay visible, outside the 44pt line button so each press is its own. */
+/** docs/07 §6: the row's actions sit outside the 44pt line button so each press is its own. */
 export function AgendaLessonRow(props: AgendaLessonRowProps) {
   const { lesson, onOpen, meta, chip, word } = props;
   const { color } = useTheme();
@@ -61,7 +94,9 @@ export function AgendaLessonRow(props: AgendaLessonRowProps) {
   const hint = `${lessonClock(lesson.starts_at, tz, cycle)} · ${word ?? status.label(lesson.status)}`;
   const line = (
     <>
-      <AppText style={{ ...body, width: cycle === '12' ? 72 : 48, fontVariant: ['tabular-nums'] }}>{lessonClock(lesson.starts_at, tz, cycle)}</AppText>
+      <AppText testID="lesson-clock" {...ONE_LINE} style={{ ...body, ...clockBox(cycle) }}>
+        {lessonClock(lesson.starts_at, tz, cycle)}
+      </AppText>
       <View style={{ flex: 1, gap: 2 }}>
         <AppText numberOfLines={2} style={body}>
           {who}

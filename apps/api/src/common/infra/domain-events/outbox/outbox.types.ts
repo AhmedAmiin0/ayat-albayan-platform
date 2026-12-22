@@ -36,4 +36,6 @@ export interface OutboxTransportOptions {
   now?: () => Date;
   staleMs?: number;
   batch?: number;
+  /** The most batches one tick delivers while each comes back full. */
+  maxPasses?: number;
 }

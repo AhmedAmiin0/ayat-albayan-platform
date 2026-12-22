@@ -77,12 +77,16 @@ test('the box: 12pt from the inline-start edge; one line is exactly the 44pt tou
   expect(line + 2 * pad).toBe(shape.control.touch);
 });
 
-test('closed window: the reopen bar over a labelled «أرسل قالبًا», no free-text box', async () => {
+test('closed window: ONE reopen row (short words, inline button), no free-text box', async () => {
   await open(CLOSED);
   expect(screen.queryByLabelText(t.crm.inbox.composer.placeholder)).toBeNull();
-  const note = screen.getByText(t.inbox.reopenBar.closed);
+  const row = screen.getByTestId('reopen-row');
+  expect(row).toHaveStyle({ flexDirection: 'row' });
+  const note = within(row).getByText(t.inbox.reopenBar.closedShort);
+  expect(note.props.accessibilityLabel).toBe(t.inbox.reopenBar.closed);
   expect(note.props.numberOfLines).toBeUndefined(); // never cut: it wraps
-  expect(screen.getByRole('button', { name: t.inbox.reopenBar.action })).toBeTruthy();
+  expect(within(row).getByRole('button', { name: t.inbox.reopenBar.action })).toBeTruthy();
+  expect(screen.queryByText(t.inbox.composer.windowTemplateOnly)).toBeNull();
   await fireEvent.press(screen.getByRole('button', { name: t.inbox.composer.sendTemplate }));
   expect(await screen.findByText(t.inbox.composer.chooseTemplate)).toBeTruthy();
 });

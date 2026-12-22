@@ -591,23 +591,6 @@
       "count": 1
     }
   },
-  "src/calendar/screens/DayScheduleScreen/DayScheduleScreen.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 5
-    },
-    "ab/module-boundaries": {
-      "count": 3
-    }
-  },
   "src/calendar/screens/TeacherCalendarScreen/TeacherCalendarScreen.tsx": {
     "max-lines-per-function": {
       "count": 1
@@ -1630,7 +1613,7 @@
       "count": 1
     },
     "stylistic/max-len": {
-      "count": 3
+      "count": 2
     },
     "ab/no-restricted-syntax": {
       "count": 4
@@ -4632,14 +4615,6 @@
   "src/test/app-routes.ts": {
     "stylistic/max-len": {
       "count": 2
-    }
-  },
-  "src/test/fake-backend.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "typescript/prefer-promise-reject-errors": {
-      "count": 1
     }
   },
   "src/test/native-mocks.ts": {

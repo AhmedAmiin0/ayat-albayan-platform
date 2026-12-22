@@ -1,3 +1,4 @@
+import { crmInboxKeys } from '@ab/client-core';
 import type { ThreadView } from '@ab/shared';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 
@@ -31,6 +32,7 @@ test('refreshInbox: the thread (and its search window), every chats list, the ta
   const keys = spy.mock.calls.map(([filters]) => filters?.queryKey);
   expect(keys).toEqual([
     threadListKey,
+    crmInboxKeys.lists(),
     ['threads', 'nav-count'],
     ['chat-lists'],
     ['threads', PHONE],

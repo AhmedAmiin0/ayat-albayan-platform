@@ -10,7 +10,8 @@ jest.mock('../../../../ui/feedback/Sheet/Sheet', () =>
 );
 
 function Panel() {
-  const panel = useHostPanel({ host: null, me: null, tiles: [tile()], onEnded: jest.fn() });
+  const input = { host: null, me: null, tiles: [tile()], onEnded: jest.fn() };
+  const panel = useHostPanel({ ...input, endOpensAt: undefined });
   return (
     <ParticipantsPanel
       open

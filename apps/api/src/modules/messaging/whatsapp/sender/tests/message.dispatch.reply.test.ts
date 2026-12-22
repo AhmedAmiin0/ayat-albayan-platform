@@ -1,8 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { StorageService } from '@/common/storage/storage.service';
 import { crmMediaBody } from '@/modules/messaging/whatsapp/drivers/crm/crm-body';
+import { CrmWhatsappClient } from '@/modules/messaging/whatsapp/drivers/crm/crm.client';
+import { CRM_ENV, CRM_SENT } from '@/modules/messaging/whatsapp/drivers/crm/crm.fakes';
 import { MessageDispatch } from '@/modules/messaging/whatsapp/sender/message.dispatch';
+import { lineOf } from '@/modules/messaging/whatsapp/sender/send-line';
 import { dueMessage } from '@/modules/messaging/whatsapp/sender/sender.fakes';
+import { scriptedFetch } from '@/modules/messaging/whatsapp/whatsapp.fakes';
 import { mediaMessage } from '@/modules/messaging/whatsapp/messages/wa-components';
 import type { WhatsappLines } from '@/modules/messaging/whatsapp/whatsapp.types';
 
@@ -31,6 +35,29 @@ describe('MessageDispatch — replies and forwarded files', () => {
     expect(client.sendDocument).toHaveBeenCalledWith(expect.objectContaining({ kind: 'audio', replyTo: 'wamid.Q' }));
     await dispatch().send(row({ body: 'شاهد', media_path: 'out/u/r/fwd-2.mp4', media_mime: 'video/mp4' }), null, 'chat');
     expect(client.sendDocument).toHaveBeenLastCalledWith(expect.objectContaining({ kind: 'video', caption: 'شاهد' }));
+  });
+});
+
+describe('MessageDispatch — a staff reply stamped notifications, beside a chat line', () => {
+  it('goes through the CRM, text and file, and never through the chat number', async () => {
+    vi.resetAllMocks();
+    storage.signedDownload.mockResolvedValue({ url: 'https://storage.local/s', expires_at: 'x' });
+    const crm = scriptedFetch(CRM_SENT, CRM_SENT);
+    const notifications = new CrmWhatsappClient(CRM_ENV, { fetch: crm.fetch, timeoutMs: 1_000 });
+    const chat = client as unknown as WhatsappLines['chat'];
+    const two = new MessageDispatch({ notifications, chat }, storage as unknown as StorageService);
+    const file = { body: 'الإيصال', media_path: 'out/u/r/a.pdf', media_mime: 'application/pdf' };
+    for (const over of [{ body: 'نعم' }, file]) {
+      const reply = row({ ...over, created_by: 'u1', line: 'notifications' });
+      const sent = await two.send(reply, null, lineOf(reply, null, true));
+      expect(sent).toEqual({ waMessageId: 'wamid.crm-1' });
+    }
+    expect(crm.requests.map((r) => r.body)).toMatchObject([
+      { type: 'text', text: 'نعم' },
+      { type: 'document', media_url: 'https://storage.local/s', text: 'الإيصال' },
+    ]);
+    expect(client.sendText).not.toHaveBeenCalled();
+    expect(client.sendDocument).not.toHaveBeenCalled();
   });
 });
 

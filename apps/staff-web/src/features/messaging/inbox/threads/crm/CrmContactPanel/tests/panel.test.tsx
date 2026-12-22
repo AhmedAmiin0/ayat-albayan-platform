@@ -1,3 +1,4 @@
+import type { Permission } from '@ab/catalog';
 import type { StaffTree } from '@ab/client-core';
 import type { ThreadLesson } from '@ab/shared';
 import { aNote } from '@ab/shared/testing';
@@ -16,6 +17,8 @@ vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
 }));
 
 const ID = 'c1000000-0000-4000-8000-000000000001';
+const CONTACT = 'c1000000-0000-4000-8000-000000000002';
+const NOW = '2026-12-18T08:00:00.000Z';
 const S = t.crm.inbox.screen;
 const OWNER = { id: 'b1000000-0000-4000-8000-000000000003', name: 'هند' };
 const LESSON: ThreadLesson = {
@@ -26,7 +29,7 @@ const LESSON: ThreadLesson = {
   tz: 'Asia/Riyadh',
 };
 
-function show(role: StaffTree, thread: string) {
+function show(role: StaffTree, thread: string, contacts?: { on: boolean; keys: Permission[] }) {
   mockApi.answer('GET', `/crm/inbox/conversations/${ID}`, {
     conversation_id: ID,
     status: 'open',
@@ -39,12 +42,13 @@ function show(role: StaffTree, thread: string) {
     items: [aNote().saying('تفضّل معلمة').build()],
   });
   const opened = { thread, id: ID, serverNow: '2026-12-18T08:00:00.000Z' };
-  const keys = role === 'teacher' ? ['inbox.read' as const, 'inbox.notes' as const] : ADMIN_KEYS;
+  const base = role === 'teacher' ? ['inbox.read' as const, 'inbox.notes' as const] : ADMIN_KEYS;
+  const keys = [...base, ...(contacts?.keys ?? [])];
   renderCrm(
     <CrmLogNotes phone={thread}>
       <CrmContactPanel phone={thread} lessons={[LESSON]} />
     </CrmLogNotes>,
-    { role, keys, scope: { opened } },
+    { role, keys, scope: { opened }, contactsOn: contacts?.on ?? false },
   );
 }
 
@@ -80,5 +84,27 @@ describe('the contact panel', () => {
     });
     expect(screen.queryByRole('complementary')).toBeNull();
     expect(mockApi.requests()).toEqual([]);
+  });
+
+  it('contacts switch off: exactly today’s panel, not one contacts request', async () => {
+    show('admin', '+966598917071', { on: false, keys: ['contacts.read', 'contacts.edit'] });
+    const p = await panel();
+    expect(await within(p).findByText('تفضّل معلمة')).toBeTruthy();
+    expect(within(p).queryByRole('region', { name: t.crm.contacts.web.contact.tags })).toBeNull();
+    expect(mockApi.requests().filter((r) => r.path.startsWith('/crm/contacts'))).toEqual([]);
+  });
+
+  it('contacts switch on with contacts.read: the contact’s tags and fields join the panel', async () => {
+    const row = { id: CONTACT, name: 'أم يوسف', type: 'lead', phones: ['+966598917071'] };
+    mockApi.answer('GET', '/crm/contacts', { items: [row], next_cursor: null, server_now: NOW });
+    mockApi.answer('GET', `/crm/contacts/${CONTACT}`, { ...row, tag_ids: [], values: [] });
+    mockApi.answer('GET', '/crm/tags', { items: [] });
+    mockApi.answer('GET', '/crm/fields', { items: [] });
+    show('admin', '+966598917071', { on: true, keys: ['contacts.read'] });
+    const p = await panel();
+    expect(
+      await within(p).findByRole('region', { name: t.crm.contacts.web.contact.tags }),
+    ).toBeTruthy();
+    expect(within(p).getByRole('region', { name: t.crm.contacts.web.contact.fields })).toBeTruthy();
   });
 });

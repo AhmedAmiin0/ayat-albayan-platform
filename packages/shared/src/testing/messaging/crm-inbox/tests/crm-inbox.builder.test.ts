@@ -78,3 +78,15 @@ describe('aTeamPerson', () => {
     });
   });
 });
+
+describe('aConversationRow().lastMessage', () => {
+  it('sets the last message facts and nothing else', () => {
+    const last = {
+      last_preview: null,
+      last_media_mime: 'audio/ogg',
+      last_direction: 'inbound' as const,
+    };
+    const row = aConversationRow().lastMessage(last).build();
+    expect(crmInboxRowSchema.parse(row)).toEqual({ ...aConversationRow().build(), ...last });
+  });
+});

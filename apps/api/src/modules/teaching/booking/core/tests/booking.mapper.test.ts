@@ -26,9 +26,10 @@ describe('meetingLinkFor (R-LES-01, docs/10 invariant 3)', () => {
 });
 
 describe('leadTarget (R-LEAD-06)', () => {
-  it('a trial moves a new or contacted lead to trial_booked', () => {
+  it('a trial moves a new, contacted or silent lead to trial_booked', () => {
     expect(leadTarget('new', 'trial')).toBe('trial_booked');
     expect(leadTarget('contacted', 'trial')).toBe('trial_booked');
+    expect(leadTarget('no_reply', 'trial')).toBe('trial_booked');
   });
 
   it('a paid package converts a lead, with or without a trial (subscribe from the chat)', () => {

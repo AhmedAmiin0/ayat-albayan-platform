@@ -33,6 +33,9 @@ export function meetingIdOfRoom(room: string): string | null {
 /** 403 cannot_remove, 404 participant_not_found; then joins fail with removed_from_room. */
 export const removeParticipant = (who: { lessonId: string; identity: string }) => room.remove(who);
 
+/** «Reopen the lesson»: 409 reopen_closed after the lesson's end, 403 for anyone else. */
+export const reopenLesson = (lessonId: string) => room.reopen(lessonId);
+
 /** POST /meetings/:id/participants/:identity/remove: disconnects someone (no lasting block). */
 export const removeMeetingParticipant = (who: { meetingId: string; identity: string }) =>
   meetings.remove(who);

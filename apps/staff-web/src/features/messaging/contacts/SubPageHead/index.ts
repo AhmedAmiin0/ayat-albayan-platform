@@ -1,0 +1,1 @@
+export { SubPageHead } from './SubPageHead';

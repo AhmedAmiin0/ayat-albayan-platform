@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 import {
   t,
   AppText,
@@ -8,6 +8,7 @@ import {
   ErrorState,
   Screen,
   ScreenHeader,
+  KeyboardScroll,
 } from '@ab/mobile-kit';
 import { useMeetings } from '@/meetings/manage/api';
 import { CreateMeeting, type MeetingAllow } from '@/meetings/create/CreateMeeting';
@@ -34,12 +35,16 @@ export function MeetingsScreen({ allow }: { allow?: MeetingAllow }) {
   return (
     <Screen>
       <ScreenHeader title={t.mobileClassroom.meetingsRow} leading={back} />
-      <ScrollView keyboardShouldPersistTaps="handled" style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 32 }}>
+      <KeyboardScroll
+        testID="form-scroll"
+        style={{ flex: 1 }}
+        contentContainerStyle={{ paddingBottom: 32 }}
+      >
         <View style={{ gap: 16 }}>
           <CreateMeeting allow={allow} />
           {body}
         </View>
-      </ScrollView>
+      </KeyboardScroll>
     </Screen>
   );
 }

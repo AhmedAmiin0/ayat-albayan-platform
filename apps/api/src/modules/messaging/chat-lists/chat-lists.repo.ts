@@ -1,3 +1,4 @@
+import type { TablesInsert } from '@ab/db';
 import { chatListAutoRuleSchema, type ChatList, type ChatListRef } from '@ab/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import type { PostgrestError } from '@supabase/supabase-js';
@@ -18,6 +19,8 @@ type CountedRow = {
   auto_rule: string | null;
   members: { count: number }[];
 };
+
+type ThreadRow = TablesInsert<'chat_list_threads'>;
 
 const COUNTED = 'id, name, auto_rule, members:chat_list_threads(count)' as const;
 
@@ -103,11 +106,20 @@ export class ChatListsRepo {
   }
 
   /** Adding twice is a no-op. `gone` = the list was deleted meanwhile (23503: its FK), not a 500. */
-  async add(input: { listId: string; phone: string; by: string }): Promise<'added' | 'gone'> {
-    const row = { list_id: input.listId, phone_e164: input.phone, added_by: input.by };
+  add(input: { listId: string; phone: string; by: string }): Promise<'added' | 'gone'> {
+    return this.upsert({ list_id: input.listId, phone_e164: input.phone, added_by: input.by });
+  }
+
+  /** Many chats in one write (the contacts' bulk «add to a list»), as `add` does each. */
+  addMany(input: { listId: string; phones: readonly string[]; by: string }) {
+    const row = (phone_e164: string) => ({ list_id: input.listId, phone_e164, added_by: input.by });
+    return this.upsert(input.phones.map(row));
+  }
+
+  private async upsert(rows: ThreadRow | ThreadRow[]): Promise<'added' | 'gone'> {
     const { error } = await this.db
       .from('chat_list_threads')
-      .upsert(row, { onConflict: 'list_id,phone_e164', ignoreDuplicates: true });
+      .upsert(rows, { onConflict: 'list_id,phone_e164', ignoreDuplicates: true });
     if (error?.code === '23503') return 'gone';
     check(error);
     return 'added';

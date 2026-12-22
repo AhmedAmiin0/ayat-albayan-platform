@@ -48,3 +48,10 @@ test('join false with no actions: nothing under the line (an ended teacher row)'
   await renderWithQuery(<AgendaLessonRow lesson={row} onReschedule={jest.fn()} join={false} />);
   expect(screen.queryByRole('button')).toBeNull();
 });
+
+test('the start time stays one line in its column at a large text size: it shrinks, never breaks', async () => {
+  await renderWithQuery(<AgendaLessonRow lesson={row} onReschedule={jest.fn()} />);
+  const clock = screen.getByTestId('lesson-clock');
+  expect(clock.props.numberOfLines).toBe(1);
+  expect(clock.props.adjustsFontSizeToFit).toBe(true);
+});

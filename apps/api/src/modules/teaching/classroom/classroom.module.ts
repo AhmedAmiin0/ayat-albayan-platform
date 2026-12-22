@@ -6,6 +6,7 @@ import { InternalMeetingsModule } from '@/modules/teaching/classroom/internal-me
 import { LiveRoomModule } from '@/modules/teaching/classroom/live';
 import { LessonCallModule } from '@/modules/teaching/classroom/live/lesson-call';
 import { RoomEventsModule } from '@/modules/teaching/classroom/live/room-events';
+import { RoomReopenModule } from '@/modules/teaching/classroom/live/room-reopen';
 import { LivekitWebhookModule } from '@/modules/teaching/classroom/livekit';
 import { MaxDurationModule } from '@/modules/teaching/classroom/max-duration';
 import { MeetingsModule } from '@/modules/teaching/classroom/meetings';
@@ -34,7 +35,7 @@ import { RoomOpenModule } from './room-open.module';
     ...[InboxModule, TeachersModule, ClassroomSharedModule, RoomOpenModule, ModerationModule],
     ...[RecordingsModule, MeetingsModule, InternalMeetingsModule, StudentLinkModule],
     ...[AssistantsModule, LivekitWebhookModule, LiveRoomModule, MaxDurationModule],
-    ...[LessonCallModule, RoomEventsModule],
+    ...[LessonCallModule, RoomEventsModule, RoomReopenModule],
   ],
   controllers: [ClassroomController, JoinLinkStaffController, ClassroomPublicController],
   providers: [

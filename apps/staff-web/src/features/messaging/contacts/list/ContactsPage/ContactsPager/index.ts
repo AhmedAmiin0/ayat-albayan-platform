@@ -1,0 +1,1 @@
+export { ContactsPager } from './ContactsPager';

@@ -5,6 +5,7 @@ import { useNoneAllowed } from '@/features/messaging/inbox/composer/lib/allowed-
 import { ReopenBar } from '@/features/messaging/inbox/composer/reopen';
 import { AttachButton } from './AttachButton';
 import { FileComposer } from './FileComposer';
+import { useChatActions } from '@/features/messaging/inbox/shared/chat-actions';
 import { useInboxMode } from '@/features/messaging/inbox/shared/mode';
 import { QuoteButton } from '@/features/messaging/inbox/composer/quote/QuoteButton';
 import { replyFromText } from '@/features/messaging/inbox/composer/lib/reply-from';
@@ -53,14 +54,18 @@ function Notices({ notes }: { notes: string[] }) {
   );
 }
 
+interface NoticeInput extends Pick<ComposerPhoneProps, 'thread' | 'gateNote' | 'mode'> {
+  correcting: boolean;
+}
+
 /**
  * The notices: the gate, then the reply line (collapsed, only the first shows); a template leaves
- * from its own registry line (docs/12 §13.18), not reply_line: no reply line in template mode.
+ * from its own registry line (docs/12 §13.18), not reply_line: no reply line in template mode,
+ * nor for a correction, which leaves from its original's number.
  * The open window's time left sits under the box (ReplyWindowHint); the closed one is ReopenBar's.
  */
-function noticeLines(input: Pick<ComposerPhoneProps, 'thread' | 'gateNote' | 'mode'>): string[] {
-  const { thread, gateNote, mode } = input;
-  const replyFrom = mode === 'text' ? replyFromText(thread) : null;
+function noticeLines({ thread, gateNote, mode, correcting }: NoticeInput): string[] {
+  const replyFrom = mode === 'text' && !correcting ? replyFromText(thread) : null;
   return [gateNote, replyFrom].filter((n): n is string => !!n);
 }
 
@@ -79,7 +84,8 @@ export function ComposerPhone({
   const trying = useTriesAfterWindow(thread);
   const typing = open || trying;
   const noneAllowed = useNoneAllowed(teacher);
-  const notes = noticeLines({ thread, gateNote, mode });
+  const correcting = useChatActions().editing !== null;
+  const notes = noticeLines({ thread, gateNote, mode, correcting });
   const access = useChatAccess(inbox);
   const selecting = useSelection().on;
   const { files, replies } = access;

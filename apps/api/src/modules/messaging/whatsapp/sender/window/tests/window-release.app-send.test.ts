@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { fakeDb } from '@/common/db/testing/fake-db';
-import { reopenOf, windowFakes } from '@/modules/messaging/whatsapp/sender/window/window.fakes';
+import {
+  reopenOf,
+  windowFakes,
+  inboundsOf,
+} from '@/modules/messaging/whatsapp/sender/window/window.fakes';
 import { WindowRepo } from '@/modules/messaging/whatsapp/sender/window/window.repo';
 
 // A family reply never releases an app-sent text (docs/19).
@@ -29,7 +33,7 @@ describe('WindowRelease and the app-send expiry', () => {
     };
     f.repo.waiting.mockResolvedValue([held] as never);
     f.repo.reopens.mockResolvedValue([reopenOf({ phone_e164: A, status: 'sent' })]);
-    f.repo.lastChatInbound.mockResolvedValue(new Map([[A, '2026-11-06T09:55:00Z']]));
+    f.lineRepo.inbounds.mockResolvedValue(inboundsOf(A, { chat: '2026-11-06T09:55:00Z' }));
     await expect(f.release.run(NOW)).resolves.toBe(1);
     expect(f.expiry.run).toHaveBeenCalledWith(NOW);
     expect(f.repo.waiting).toHaveBeenCalledWith(null);

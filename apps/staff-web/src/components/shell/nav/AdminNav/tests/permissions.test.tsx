@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { pagePermission } from '@/features/people/auth/admin-access';
+import { contactsNavCan } from '@/features/messaging/contacts';
 import { t } from '@ab/web-kit';
 import { AdminNav, visibleGroups } from '@/components/shell/nav/AdminNav/AdminNav';
 
@@ -26,7 +27,7 @@ describe('AdminNav — dynamic roles', () => {
   });
 
   it('shows everything to the system admin (default)', () => {
-    expect(visibleGroups(() => true).flat()).toHaveLength(25);
+    expect(visibleGroups(() => true).flat()).toHaveLength(26);
   });
 
   it('«الأسعار» (price versions) is for pricing.manage; sales keep only the calculator', () => {
@@ -46,5 +47,13 @@ describe('AdminNav — dynamic roles', () => {
   it('gives every item the same permission the /admin route guard checks for its page', () => {
     for (const item of visibleGroups(() => true).flat())
       expect([item.to, item.permission]).toEqual([item.to, pagePermission(item.to)]);
+  });
+
+  it('«جهات الاتصال» sits after the chats, needs contacts.read and hides while the section is off', () => {
+    expect(visibleGroups(only('contacts.read')).flat().map((i) => i.to)).toEqual(['/admin/contacts']);
+    expect(visibleGroups(contactsNavCan(() => true, false)).flat().map((i) => i.key)).not.toContain(
+      'contacts',
+    );
+    expect(visibleGroups(() => true)[0]?.map((i) => i.key).slice(0, 3)).toEqual(['leads', 'inbox', 'contacts']);
   });
 });

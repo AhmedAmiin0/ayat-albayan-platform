@@ -104,3 +104,9 @@ test('empty and failed lists have their own states', async () => {
   await renderWithQuery(<MeetingsScreen />);
   expect(await screen.findByRole('alert')).toBeTruthy();
 });
+
+test('the keyboard never hides the title or «إنشاء»: the screen scrolls them into view', async () => {
+  await renderWithQuery(<MeetingsScreen />);
+  await screen.findByText('اجتماع الإدارة');
+  expect(screen.getByTestId('form-scroll').props.bottomOffset).toBeGreaterThan(0);
+});

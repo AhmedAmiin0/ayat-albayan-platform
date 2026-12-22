@@ -36,13 +36,13 @@ beforeEach(() => {
 
 test('«معاينة كـ» المبيعات: the list asked `as` sales with a read-only banner; back to own', async () => {
   await renderWithQuery(<CrmInboxList />, crmClient({ role: 'admin' }));
-  await fireEvent.press(await screen.findByTestId('crm-list-menu'));
+  await fireEvent.press(await screen.findByTestId('crm-filter-button'));
   await fireEvent.press(screen.getByRole('radio', { name: S.roles.sales }));
   const banner = S.previewBanner.replace('{role}', S.roles.sales);
   expect(await screen.findByText(banner)).toBeTruthy();
   await waitFor(() => expect(lastQuery()).toMatchObject({ as: 'sales', tab: 'mine' }));
   expect(screen.queryByTestId('team-now')).toBeNull();
-  await fireEvent.press(screen.getByTestId('crm-list-menu'));
+  await fireEvent.press(screen.getByTestId('crm-filter-button'));
   await fireEvent.press(screen.getByRole('radio', { name: S.roles.admin }));
   await waitFor(() => expect(screen.queryByText(banner)).toBeNull());
   expect(crmScope.getState().preview).toBeUndefined();
@@ -50,22 +50,22 @@ test('«معاينة كـ» المبيعات: the list asked `as` sales with a r
 
 test('as a teacher: «محادثات طلابي» asked with as=teacher; no write while previewing', async () => {
   await renderWithQuery(<CrmInboxList />, crmClient({ role: 'admin' }));
-  await fireEvent.press(await screen.findByTestId('crm-list-menu'));
+  await fireEvent.press(await screen.findByTestId('crm-filter-button'));
   await fireEvent.press(screen.getByRole('radio', { name: S.roles.teacher }));
   await waitFor(() => expect(lastQuery()).toMatchObject({ as: 'teacher', tab: 'students' }));
   expect(mockApi.writes()).toEqual([]);
 });
 
-test('sales hold no inbox.preview_as: no preview choice in their menu', async () => {
+test('sales hold no inbox.preview_as: no preview choice in their filter sheet', async () => {
   await renderWithQuery(<CrmInboxList />, crmClient({ role: 'sales' }));
-  await fireEvent.press(await screen.findByTestId('crm-list-menu'));
+  await fireEvent.press(await screen.findByTestId('crm-filter-button'));
   expect(screen.queryByRole('radio', { name: S.roles.teacher })).toBeNull();
   expect(screen.getByTestId('crm-available')).toBeTruthy();
 });
 
 test('«متاحة لاستلام محادثات جديدة»: PUT availability with the new value', async () => {
   await renderWithQuery(<CrmInboxList />, crmClient({ role: 'sales' }));
-  await fireEvent.press(await screen.findByTestId('crm-list-menu'));
+  await fireEvent.press(await screen.findByTestId('crm-filter-button'));
   await fireEvent(screen.getByRole('switch'), 'valueChange', false);
   await waitFor(() =>
     expect(mockApi.writes()).toContainEqual(
@@ -81,7 +81,7 @@ test('«متاحة لاستلام محادثات جديدة»: PUT availability 
 test('a row tapped while previewing opens nothing: opening a chat reads it on the server', async () => {
   answerCrm(mockApi, { page: pageOf([aConversationRow().build()]) });
   await renderWithQuery(<CrmInboxList />, crmClient({ role: 'admin' }));
-  await fireEvent.press(await screen.findByTestId('crm-list-menu'));
+  await fireEvent.press(await screen.findByTestId('crm-filter-button'));
   await fireEvent.press(screen.getByRole('radio', { name: S.roles.sales }));
   await fireEvent.press(await screen.findByTestId('chat-row'));
   expect(router.push).not.toHaveBeenCalled();

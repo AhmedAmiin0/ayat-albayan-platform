@@ -33,5 +33,6 @@ find "$dir" -maxdepth 1 -name '*.json' | sort | while read -r f; do
   echo "CAPTURE $(basename "$f" .json) $(tr -d '\n ' < "$f" | cut -c1-400)"
 done
 find "$dir" -name '*.applog.txt' | sort | while read -r f; do
-  grep -vE ' [DV] ' "$f" | tail -300 | sed "s|^|APPLOG $(basename "$f") |" | cut -c1-700
+  grep -E ' [IWEF] |rror|xception|Observe|ReactNativeJS' "$f" \
+    | grep -vE 'convertRawProp|ViewManagerPropertyUpdater|enqueue runnable' | tail -300 | sed "s|^|APPLOG $(basename "$f") |" | cut -c1-700
 done

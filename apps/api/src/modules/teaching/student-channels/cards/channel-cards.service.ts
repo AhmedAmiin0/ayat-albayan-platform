@@ -1,4 +1,4 @@
-import { channelCardSchema, type ChannelCard } from '@ab/shared';
+import { channelCardSchema, type ChannelCard, type ChannelCardType } from '@ab/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { ChannelCardsRepo } from './channel-cards.repo';
 import type {
@@ -21,11 +21,28 @@ const rowsOf = (channels: readonly string[], v: { card: ChannelCard; body: strin
     }),
   );
 
-/** A lesson room card repeats once per run of the lesson (its start then), others once. */
-const runOf = (card: ChannelCard): CardMatch =>
-  card.type === 'lesson_started' || card.type === 'lesson_ended'
-    ? { starts_at: card.starts_at ?? '' }
-    : {};
+type Of<T extends ChannelCardType> = Extract<ChannelCard, { type: T }>;
+type Runs = { [T in ChannelCardType]: (card: Of<T>) => CardMatch };
+const once = (): CardMatch => ({});
+const runStart = (card: { starts_at?: string | undefined }): CardMatch => ({
+  starts_at: card.starts_at ?? '',
+});
+
+/**
+ * A lesson room card repeats once per run of the lesson (its start then), an ended card once per
+ * end and a reopened card once per reopen (a room may reopen and end again); others once.
+ */
+const RUNS: Runs = {
+  lesson_started: runStart,
+  lesson_ended: (c) => ({ ...runStart(c), ...(c.ended_at && { ended_at: c.ended_at }) }),
+  lesson_reopened: (c) => ({ ...runStart(c), reopen_id: c.reopen_id }),
+  reschedule_request: once,
+  reschedule_answer: once,
+  lesson_resource: once,
+  meeting_invite: once,
+};
+const run = <T extends ChannelCardType>(type: T, card: Of<T>): CardMatch => RUNS[type](card);
+const runOf = (card: ChannelCard): CardMatch => run(card.type, card);
 
 /**
  * Posts a lesson flow card into student channels (docs/72 Part 7). Realtime already tells the

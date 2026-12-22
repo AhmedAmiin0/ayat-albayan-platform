@@ -59,7 +59,7 @@ test.describe('the staff app on a phone', () => {
       signIn('teacher', USERS.teacher),
       () => dumpUi('teacher-home'),
       ...tabSteps('teacher'),
-      ['teacher/schedule', { STUDENT: student }],
+      ['teacher/schedule', { SECOND: family.second.name }],
       ['teacher/report', { LESSON: family.lessonId }],
       () => dumpUi('teacher-report'),
       backTwice,

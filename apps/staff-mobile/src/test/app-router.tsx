@@ -3,8 +3,8 @@ import { act, renderRouter } from 'expo-router/testing-library';
 import type { ApiRequest } from '@ab/client-core';
 import { queryClient, pathKey } from '@ab/mobile-kit';
 import type { NavState } from '@/core/nav/chat-groups';
-import { currentBackend, type FakeBackend, setBackend } from './fake-backend';
-import { fakeCall as mockFakeCall } from './fake-call';
+import { currentBackend, type FakeBackend, setBackend } from './backend';
+import { fakeCall as mockFakeCall } from './backend';
 import { resetNative } from './native-mocks';
 import { routes } from './app-routes';
 import { fullAccessMe } from './staff-me';
@@ -35,7 +35,7 @@ jest.mock('@ab/mobile-kit/lib/http/supabase', () => ({
     storage: {
       from: (bucket: string) => ({
         uploadToSignedUrl: async (path: string) => {
-          jest.requireActual('./fake-backend').currentBackend().uploads.push({ bucket, path });
+          jest.requireActual('./backend').currentBackend().uploads.push({ bucket, path });
           return { data: { path }, error: null };
         },
       }),

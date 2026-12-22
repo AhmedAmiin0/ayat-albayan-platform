@@ -88,8 +88,8 @@ Owner: «I don't want to have this limitation of 24h» → «go build it» (the 
 **Hold → reopen → release (the platform).** `apps/api/src/modules/messaging/whatsapp/sender/window/`.
 
 1. A staff text after the window is never sent as free text. It is **held**: `status = queued`, `error_code = awaiting_reply` («بانتظار رد العائلة»), up to 7 days (`HOLD_DAYS`).
-2. One **reopen template** (`chat_reopen_template`, an approved chat-line starter with no variables; dedup key `reopen:<E.164>:<Riyadh day>[:<try>]`) asks the family to reply, at most one live per phone per 24 h (`ReopenRequest`).
-3. When the family writes on the chat line, the held text is **released** (`WindowRelease`) and sent through the normal sender and its gates.
+2. One **reopen template** (`chat_reopen_template`, an approved chat-line starter with no variables; dedup key `reopen:<E.164>:<Riyadh day>[:<try>]`) asks the family to reply, at most one live per phone per 24 h (`ReopenRequest`). It leaves from the number the chat was on: the line of its newest inbound (`lastLine`, built on `onLastLine`; the calls number never counts; the same instant or nothing known: chat). From the notifications number only when that number's own account lists the template APPROVED under the name and language the drivers send (`crmTemplateName` / `crmTemplateLanguage`), read from its template list (`LineTemplates`: `getTemplates()`, the CRM's stored list on the crm driver, never its slow re-sync; Meta's on meta / kapso; one read per line per 10 min, read-only); an off line, a driver without a list, a failed read, a teacher's text, or a teacher's held text still waiting: the chat number as before (`ReopenLine`, `sender/window/reopen-line/`). The row is stamped `line = notifications` (module mode: plus that line's default `number_id`) and the sender sends a stamped reopen from its stamp (`lineOf`, `routeOf`), so its payment and token holds are the notifications line's. A staff-picked reopen (`POST /threads/:phone/template`, `reopen: true`, unchanged for clients) takes the same answer through `ReopenPick.stamp`.
+3. When the family writes on **either** messaging number after the hold began (and within the last 24 h, so the window is still open), the held text is **released** (`WindowRelease`, one compare-and-set on `awaiting_reply`) and sent through the normal sender and its gates, from the number they answered on (both: the newer; the same instant: chat). A notifications answer restamps the row `line = notifications` (module mode: that line's default number). A teacher's held text is released only by a chat answer (its pinned number).
 4. Failures carry their reason: `reopen_unavailable` (no usable template), `reopen_failed` (it failed or expired unsent), `reopen_tries_used` (today's tries are used), `hold_expired` (7 days without a reply), and `window_closed` / 131047 / 470 for a row WhatsApp refused outside the window.
 
 **«أرسل عبر واتساب» (staff send it from the app; confirmed by its echo).** On a staff **text** bubble that is held (`awaiting_reply`) or failed for one of the window reasons above (`canSendViaWhatsApp`, `packages/shared/src/messaging/message-actions/whatsapp-send.ts`), web and mobile show «لم تُرسل لانقضاء 24 ساعة على آخر رسالة من الأسرة. أرسلها الآن كما هي دون تعديل من واتساب للأعمال على رقم الأكاديمية.» and the action «أرسل عبر واتساب» (in the bubble's status lines and in its menu: the web ⋯ menu, the mobile «!» sheet). Admin mode only (the `messages.manage` permission of the endpoint); teacher mode unchanged. Files and templates have no button (v1: text rows only), and only rows of the **chat** line (or never routed: `line` null) have it: the academy number is the only one in the WhatsApp Business app, so no echo ever comes back for the notifications, crm or calls numbers (`canSendViaWhatsApp` and `appSendable` both check the line).
@@ -242,7 +242,8 @@ through the CRM (docs/39, below). Not built: editing or deleting a row, authenti
 templates, a variable in the header, a media header on a new row, admin template screens on mobile.
 
 **Templates through the CRM (docs/39, built 2026-11-06 / 11-07).** The CRM overlay adds
-`GET /api/v1/templates` (scope `templates:read`; `?sync=1` pulls from Meta first) and `POST /api/v1/templates`
+`GET /api/v1/templates` (scope `templates:read`; `?sync=1` pulls from Meta first, one template at a time, so
+that read waits 60 s; `getTemplates('stored')` skips it) and `POST /api/v1/templates`
 (scope `templates:write`; the dashboard's TemplatePayload). `crm.client.ts` maps `getTemplates` /
 `submitTemplate` onto them (`drivers/crm/crm-templates.ts`); a CRM without them (404) still answers
 `crm_managed` and touches no row.
@@ -294,8 +295,8 @@ the person's existing thread (a new person → a new lead), unread, the staff pu
 «خط الإشعارات». A file is stored as an imported CRM file (body = the link, fetched from `crm_media_host`;
 legacy rows without a number too); its caption is not kept. A failed lookup or write keeps the row
 (`attempts`, `next_at`: 30 s doubling, at most 1 h), never dropped; the row is deleted once stored. A
-duplicate never makes a second row (`messages.wa_message_id`). Replies go out from the chat line (docs/23c
-decision 6, «Chat first»). Owner step: after deploy press «ربط علامات التسليم من نظام CRM تلقائيًا» once:
+duplicate never makes a second row (`messages.wa_message_id`). Replies go out from the number last written to, so
+from this line while its window is open (docs/23c decision 6). Owner step: after deploy press «ربط علامات التسليم من نظام CRM تلقائيًا» once:
 the endpoint is re-registered with `['message.status_updated', 'message.received']`
 (`CRM_WEBHOOK_EVENTS`); the key needs `contacts:read`, `conversations:read`, `messages:read`.
 Never sends anything. Checked against wacrm `98b5bd2` (`src/lib/webhooks/sign.ts`, `deliver.ts`): same header,

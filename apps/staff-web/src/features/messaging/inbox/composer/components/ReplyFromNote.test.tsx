@@ -20,16 +20,18 @@ afterEach(() => {
 });
 
 describe('ReplyFromNote', () => {
-  it('an open chat window says the reply leaves from the chat line', async () => {
+  it('an open notifications window says the reply leaves from that line', async () => {
     const { t } = await import('@ab/web-kit');
-    render(<ReplyFromNote thread={thread({ session_open: true, reply_line: 'chat' })} />);
-    expect(screen.getByText(t.inbox.line.replyFrom.replace('{line}', t.enums.waLine.chat)).tagName).toBe('P');
+    render(<ReplyFromNote thread={thread({ session_open: true, reply_line: 'notifications' })} />);
+    const note = t.inbox.line.replyFrom.replace('{line}', t.enums.waLine.notifications);
+    expect(screen.getByText(note).tagName).toBe('P');
   });
 
-  it('nothing for a closed window or an unknown line', () => {
+  it('nothing for a closed window, the chat line or an unknown line', () => {
     const { container } = render(
       <>
-        <ReplyFromNote thread={thread({ session_open: false, reply_line: 'chat' })} />
+        <ReplyFromNote thread={thread({ session_open: false, reply_line: 'notifications' })} />
+        <ReplyFromNote thread={thread({ session_open: true, reply_line: 'chat' })} />
         <ReplyFromNote thread={thread({ session_open: true, reply_line: null })} />
       </>,
     );

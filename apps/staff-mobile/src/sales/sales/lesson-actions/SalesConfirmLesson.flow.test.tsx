@@ -6,6 +6,8 @@ import { confirmingQueryClient, renderWithQuery } from '@/test/query';
 import { scheduleLesson, teacher } from '@/sales/sales/testing/fixtures';
 import { SalesScheduleScreen } from '@/sales/sales/screens/SalesScheduleScreen';
 import { byPath, mockCall } from '@ab/testing/mock-call';
+// The sheet's chat button reads the student file (DetailsChat tests); here reads answer the day.
+jest.mock('@/calendar/details/DetailsChat', () => ({ DetailsChat: () => null }));
 
 const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({

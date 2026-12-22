@@ -35,6 +35,12 @@ test('admin: «الكل», «غير مسندة», «محادثاتي»; each tab
   await waitFor(() => expect(lastTab()).toBe('unassigned'));
 });
 
+test('the tabs sit side by side, with no slack spread between them', async () => {
+  await renderWithQuery(<CrmInboxList />, crmClient({ role: 'admin' }));
+  const strip = await screen.findByLabelText(t.crm.inbox.screen.listLabel);
+  expect(strip.props.contentContainerStyle).not.toHaveProperty('justifyContent');
+});
+
 test('sales without inbox.read_all: today’s list stays the default, no crm list asked', async () => {
   const keys = ['inbox.read', 'inbox.claim'];
   await renderWithQuery(<CrmInboxList />, crmClient({ role: 'sales', keys }));
@@ -71,10 +77,11 @@ test('teacher: «محادثات طلابي» only, asked as her students tab; no
   expect(crmRequests(mockApi).some((r) => r.path.startsWith('/crm/inbox/team'))).toBe(false);
 });
 
-test('channel chips: «واتساب» filters, Instagram and Facebook are locked «غير متصل»', async () => {
+test('channel chips in the filter sheet: «واتساب» filters, the others locked «غير متصل»', async () => {
   await renderWithQuery(<CrmInboxList />, crmClient({ role: 'admin' }));
   await waitFor(() => expect(lastTab()).toBe('all'));
   const C = t.crm.inbox.channel;
+  await fireEvent.press(screen.getByTestId('crm-filter-button'));
   await fireEvent.press(screen.getByRole('tab', { name: C.whatsapp }));
   await waitFor(() =>
     expect(queryOf(listPaths(crmRequests(mockApi).map((r) => r.path)).at(-1) ?? '').channel).toBe(

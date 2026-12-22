@@ -1,8 +1,10 @@
 import { formatPhone } from '@ab/core';
+import { crmLastLine } from '@ab/shared';
 import { ltr, t, useMeId } from '@ab/mobile-kit';
 import { useClockCycle } from '@/core/lib/clock';
 import { useToday } from '@/core/lib/time/use-today';
 import { rowTime } from '@/inbox/messages/days/day-label';
+import { threadPreview } from '@/inbox/messages/hooks/message-text';
 import { assignedText, statusChip } from '@/inbox/leads/crm/crm-words';
 import { useCompactList } from '@/inbox/threads-list/density';
 import type { CrmRowProps } from './CrmRow.types';
@@ -32,7 +34,7 @@ export function useCrmRow(p: CrmRowProps) {
     phone,
     compact,
     time: rowTime(p.row.last_message_at, cycle, { now }),
-    preview: compact ? null : p.row.last_preview,
+    preview: compact ? null : threadPreview(crmLastLine(p.row)),
     meta: compact ? null : metaOf(p, me),
     status: statusChip(p.row.status),
     unread: p.row.my_unread,

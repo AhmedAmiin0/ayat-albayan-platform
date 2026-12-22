@@ -34,6 +34,15 @@ describe("RoomPresenceRepo: LiveKit's order", () => {
     ]);
     expect(argsOf('classroom_participants', 'or')).toEqual([ORDER]);
   });
+
+  it('a late room_finished of the old room spares those who rejoined after a reopen', async () => {
+    const { db, argsOf } = fakeDb({ classroom_participants: [{ data: null }] });
+    await new RoomPresenceRepo(db).leaveAll(E.lessonId, E.at);
+    expect(argsOf('classroom_participants', 'update')).toEqual([
+      { left_at: E.at, presence_at: E.at },
+    ]);
+    expect(argsOf('classroom_participants', 'or')).toEqual([ORDER]);
+  });
 });
 
 describe('RoomPresenceRepo error paths: the answer a failed query gives today', () => {

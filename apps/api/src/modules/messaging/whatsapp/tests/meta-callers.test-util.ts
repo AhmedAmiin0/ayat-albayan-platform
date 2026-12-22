@@ -40,6 +40,8 @@ const WHITELIST = new Set([
   // One number's template sync (docs/23c decision 4): a read-only list from that number's own client.
   'modules/messaging/whatsapp/templates/sync/template-number-sync.ts',
   'modules/messaging/whatsapp/templates/sync/template-numbers.service.ts',
+  // A closed chat's reopen number (docs/19): a read-only list of the line's approved templates.
+  'modules/messaging/whatsapp/sender/window/reopen-line/line-templates.ts',
   'modules/messaging/whatsapp/live-client.ts',
   // Routing per number (docs/23c): one number's own config and client, used only by MessageDispatch.
   'modules/messaging/numbers/config/numbers.env.ts',

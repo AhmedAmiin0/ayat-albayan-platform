@@ -24,8 +24,8 @@ beforeEach(() => {
     if (path.startsWith('/lessons/overview')) return answeredOverview({ ...OVERVIEW, lessons: [] });
     throw new ApiError(404);
   });
-  // Thursday 1 Oct 2026, 16:20 in Riyadh.
-  jest.useFakeTimers({ now: new Date('2026-10-01T13:20:00Z'), advanceTimers: true });
+  // Thursday 1 Oct 2026, 14:00 in Riyadh: the 16:00 lesson is still to confirm, its room shut.
+  jest.useFakeTimers({ now: new Date('2026-10-01T11:00:00Z'), advanceTimers: true });
 });
 afterEach(() => jest.useRealTimers());
 
@@ -39,10 +39,20 @@ test('a tap on the row opens «تفاصيل الحلقة» with the admin’s ac
   expect(screen.getByRole('header', { name: 'يوسف أحمد' })).toBeTruthy();
   expect(screen.getByText(t.lessons.sheet.about)).toBeTruthy();
   expect(screen.getByText(new RegExp(`16:00 ${t.schedule.viewerTime}$`))).toBeTruthy();
-  // Row and sheet both offer them now: the sheet is a full lesson view.
-  for (const label of [t.today.confirm, t.today.cancel, t.lessons.rescheduleSubmit]) {
-    expect(screen.getAllByRole('button', { name: `${label} — يوسف أحمد` })).toHaveLength(2);
+  // The row keeps its lead (confirm); the sheet is the full lesson view with every action.
+  expect(screen.getAllByRole('button', { name: `${t.today.confirm} — يوسف أحمد` })).toHaveLength(2);
+  for (const label of [t.today.cancel, t.lessons.rescheduleSubmit]) {
+    expect(screen.getAllByRole('button', { name: `${label} — يوسف أحمد` })).toHaveLength(1);
   }
+});
+
+test('⋯ opens the same details sheet as a tap on the row', async () => {
+  await renderWithQuery(<DayScheduleScreen />, confirmingQueryClient());
+  await fireEvent.press(
+    await screen.findByRole('button', { name: `${t.common.more} — يوسف أحمد` }),
+  );
+  expect(screen.getByRole('header', { name: 'يوسف أحمد' })).toBeTruthy();
+  expect(screen.getByText(t.lessons.sheet.about)).toBeTruthy();
 });
 
 test('a row’s own button fires its action and does not open the sheet', async () => {
@@ -52,9 +62,6 @@ test('a row’s own button fires its action and does not open the sheet', async 
     await screen.findByRole('button', { name: `${t.today.confirm} — يوسف أحمد` }),
   );
   expect(mockApiSend).toHaveBeenCalledWith('POST', `/lessons/${uuidFor('l-pending')}/confirm`);
-  expect(sheetOpen()).toBe(false);
-  await fireEvent.press(screen.getByRole('button', { name: `${t.today.cancel} — جنى وليد` }));
-  expect(screen.getByText(t.lessons.cancelBy)).toBeTruthy();
   expect(sheetOpen()).toBe(false);
 });
 
@@ -78,11 +85,9 @@ test('«غيّر الميعاد» from the sheet opens the reschedule sheet over
   });
   await renderWithQuery(<DayScheduleScreen />, confirmingQueryClient());
   await fireEvent.press(await openRow('يوسف أحمد'));
-  const [, inSheet] = screen.getAllByRole('button', {
-    name: `${t.lessons.rescheduleSubmit} — يوسف أحمد`,
-  });
-  if (!inSheet) throw new Error('no sheet reschedule');
-  await fireEvent.press(inSheet);
+  await fireEvent.press(
+    screen.getByRole('button', { name: `${t.lessons.rescheduleSubmit} — يوسف أحمد` }),
+  );
   await waitFor(() =>
     expect(screen.getByRole('header', { name: t.lessons.rescheduleTitle })).toBeTruthy(),
   );

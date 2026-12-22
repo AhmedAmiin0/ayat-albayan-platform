@@ -30,3 +30,7 @@ export function threadsEmptyTitle(choice: ChatChoice, search: string): string {
   if (typeof choice === 'object' && 'stage' in choice) return t.inbox.emptyStage;
   return typeof choice === 'object' && search === '' ? t.inbox.lists.empty : t.inbox.empty;
 }
+
+/** The API searches a teacher's chats by name and text only: she never has the number. */
+export const searchLabel = (admin: boolean): string =>
+  admin ? t.inbox.searchPlaceholder : t.inbox.searchPlaceholderTeacher;

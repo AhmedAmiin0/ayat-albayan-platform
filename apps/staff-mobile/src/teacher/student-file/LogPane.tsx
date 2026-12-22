@@ -2,7 +2,7 @@ import { logReportAction, type LogReportAction } from '@ab/client-core';
 import type { AttendanceTableRow, StudentAttendanceTable } from '@ab/shared';
 import type { ClockCycle } from '@ab/time';
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { View } from 'react-native';
 import { useClockCycle } from '@/core/lib/clock';
 import { EmptyState, ErrorState, LazyList, t, useNow } from '@ab/mobile-kit';
@@ -67,10 +67,12 @@ interface LogPaneProps {
   upcoming: AttendanceTableRow[];
   /** Her zone (teachers.tz): the API buckets the months in it. */
   tz: string;
+  /** The file's top (lesson panel, course, tabs): it scrolls with the log, so the screen does. */
+  header?: ReactNode;
 }
 
 /** Next 14 days, then the month log (docs/46 C5, docs/47); dates in her zone. */
-export function LogPane({ id, upcoming, tz }: LogPaneProps) {
+export function LogPane({ id, upcoming, tz, header }: LogPaneProps) {
   const cycle = useClockCycle();
   const now = useNow();
   const [month, setMonth] = useState<string | null>(null);
@@ -86,6 +88,7 @@ export function LogPane({ id, upcoming, tz }: LogPaneProps) {
       extraData={`${cycle}:${tz}:${now.getTime()}`}
       ListHeaderComponent={
         <View style={{ gap: 16 }}>
+          {header}
           <UpcomingLessons rows={upcoming} tz={tz} cycle={cycle} />
           <MonthHead
             data={log.data}

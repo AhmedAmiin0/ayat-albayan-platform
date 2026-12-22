@@ -14,7 +14,7 @@ const CONFIG_GROUPS: Record<string, string[]> = {
   attend: ['lesson_attend_ring_enabled', 'lesson_ring_first_min', 'lesson_ring_second_min',
     'lesson_call_enabled', 'lesson_call_daily_max', 'lesson_call_ring_seconds'],
   classroom: ['join_opens_before_min', 'join_closes_after_min', 'default_meeting_title', 'meeting_max_minutes',
-    'meeting_link_auto', 'meetings_in_app', 'classroom_mushaf_enabled', 'classroom_books_enabled',
+    'end_for_all_before_min', 'meeting_link_auto', 'meetings_in_app', 'classroom_mushaf_enabled', 'classroom_books_enabled',
     'classroom_video_enabled', 'classroom_phone_board_enabled'],
   reports: ['report_teacher_edit_minutes', 'report_teacher_edit_hours', 'report_form_v2', 'short_link_base',
     'short_link_default_days', 'short_link_purge_days', 'short_link_extra_hosts'],
@@ -46,9 +46,9 @@ describe('registry metadata (docs/26 §1, §2b; owner defaults 2026-10-23)', () 
     expect(missing).toEqual([]);
   });
 
-  it('the 73 CONFIG keys (28 + chat_reopen_template + whatsapp_calls_enabled + calls_permission_template + renewal_commission_percent, docs/28, + renewal_commission_enabled, + the 3 family login keys, docs/30, + crm_media_host, crm_media_copy_all, + report_form_v2, + meetings_in_app, docs/35, + meeting_max_minutes, + presence_enabled, docs/33, + sales_require_assignee, docs/16 row 39, + lesson_confirmation_required, lesson_outcome_grace_minutes, + short_link_base, + refund_attended_rate_percent, + report_teacher_edit_minutes, docs/46, + the 3 teacher page switches, + the 3 family app keys, docs/50, + the 3 managed short link keys, docs/19, + maintenance_mode, + classroom_mushaf_enabled, docs/73, + the 2 app minimum builds, + the 3 lesson book keys, docs/74, + the 3 attendance ring keys, docs/76, + classroom_video_enabled, classroom_phone_share_enabled and classroom_phone_board_enabled, docs/78, + the 3 lesson call keys, docs/79) sit in their «القيم» group, scope config', () => {
+  it('the 74 CONFIG keys (28 + chat_reopen_template + whatsapp_calls_enabled + calls_permission_template + renewal_commission_percent, docs/28, + renewal_commission_enabled, + the 3 family login keys, docs/30, + crm_media_host, crm_media_copy_all, + report_form_v2, + meetings_in_app, docs/35, + meeting_max_minutes, + presence_enabled, docs/33, + sales_require_assignee, docs/16 row 39, + lesson_confirmation_required, lesson_outcome_grace_minutes, + short_link_base, + refund_attended_rate_percent, + report_teacher_edit_minutes, docs/46, + the 3 teacher page switches, + the 3 family app keys, docs/50, + the 3 managed short link keys, docs/19, + maintenance_mode, + classroom_mushaf_enabled, docs/73, + the 2 app minimum builds, + the 3 lesson book keys, docs/74, + the 3 attendance ring keys, docs/76, + classroom_video_enabled, classroom_phone_share_enabled and classroom_phone_board_enabled, docs/78, + the 3 lesson call keys, docs/79, + end_for_all_before_min) sit in their «القيم» group, scope config', () => {
     const config = Object.values(CONFIG_GROUPS).flat();
-    expect(config).toHaveLength(73);
+    expect(config).toHaveLength(74);
     for (const [group, keys] of Object.entries(CONFIG_GROUPS))
       expect([group, keysWhere((e) => e.group === group && e.scope === 'config')]).toEqual([group, [...keys].sort()]);
     expect(keysWhere((e) => e.scope === 'config')).toEqual([...config].sort());
