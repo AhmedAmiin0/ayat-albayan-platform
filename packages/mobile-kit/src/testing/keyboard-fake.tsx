@@ -12,7 +12,8 @@ import { FAKE_KEYBOARD_EVENT, useFakeKeyboardTop } from './use-fake-keyboard';
 /**
  * The library's 'padding' formula (KeyboardAvoidingView in react-native-keyboard-controller):
  * max(y + height − (screenHeight − keyboardHeight − offset), 0), where screenHeight −
- * keyboardHeight is the keyboard's top in window points and y is the frame's place in its parent.
+ * keyboardHeight is the keyboard's top in window points and y is the frame's place in its parent,
+ * or in the window with `automaticOffset` (a test then lays the frame out at its window place).
  */
 export function FakeKeyboardAvoidingView(props: KeyboardAvoidingViewProps) {
   const { keyboardVerticalOffset = 0, style, behavior, ...rest } = props;
