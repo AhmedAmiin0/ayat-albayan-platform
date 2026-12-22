@@ -9,10 +9,16 @@ import { FamilyRootLayout } from './FamilyRootLayout';
  */
 const ROUTE_PARAMS = ['id', 'student', 'rec', 'direct'];
 
-// At module scope: the router integration must be on before the first screen mounts.
-Observe.configure({ integrations: { 'expo-router': { filteredParams: ROUTE_PARAMS } } });
+// At module scope: the router integration must be on before the first screen mounts. Nothing is
+// sent from the family app (children use it, and the store's data safety form and the privacy
+// page declare no diagnostics): the native side persists the switch and checks it before any
+// dispatch, foreground or background.
+Observe.configure({
+  dispatchingEnabled: false,
+  integrations: { 'expo-router': { filteredParams: ROUTE_PARAMS } },
+});
 // A render error the crash screen catches never reaches the global handler Observe reads.
 reportCrashesWith((error) => Observe.reportError(error));
 
-/** The root layout measured by EAS Observe (launch, time to render, time to interactive). */
+/** The root layout measured locally by EAS Observe; dispatching is off (see configure above). */
 export const ObservedRootLayout = ObserveRoot.wrap(FamilyRootLayout);
