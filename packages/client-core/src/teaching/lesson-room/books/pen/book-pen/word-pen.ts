@@ -1,0 +1,55 @@
+import type { MarkKind, WordLocator } from '@ab/shared';
+import type { StoreApi } from 'zustand/vanilla';
+import type { BookStore } from '../../store';
+import type { BookTool } from './book-pen.schemas';
+import type { BookPenState } from './book-pen.types';
+
+// docs/74 Phase 2: on a typed book a tap names a word, and with letters on, one of its letters.
+
+/** A typed page has words, not an image: no highlighter band, no pointer spot. */
+const OFF_TYPED = new Set<BookTool>(['highlight', 'point']);
+
+export const typedTools = (tools: readonly BookTool[]): BookTool[] =>
+  tools.filter((tool) => !OFF_TYPED.has(tool));
+
+interface WordTap {
+  store: BookStore;
+  pen: StoreApi<BookPenState>;
+  at: WordLocator;
+  l?: number;
+}
+
+type Tap = (tap: WordTap) => void;
+
+const markOf =
+  (k: MarkKind): Tap =>
+  ({ store, pen, at, l }) => {
+    const id = store.markWord({ ...at, ...(l !== undefined && { l }), k });
+    if (k === 'note') pen.setState({ noteFor: id });
+  };
+
+const nothing: Tap = () => undefined;
+
+const WORD_TAPS: Readonly<Record<BookTool, Tap>> = {
+  highlight: nothing,
+  point: nothing,
+  mistake: markOf('mistake'),
+  tajweed: markOf('tajweed'),
+  note: markOf('note'),
+  erase: ({ store, at }) => store.eraseWord(at),
+};
+
+/** Tools that mark: with letters on, they open the letter choice first. */
+const MARKS = new Set<BookTool>(['mistake', 'tajweed', 'note']);
+
+export function tapWord(store: BookStore, pen: StoreApi<BookPenState>, at: WordLocator): void {
+  const { tool, letters } = pen.getState();
+  if (letters && MARKS.has(tool)) return void pen.setState({ letterFor: at });
+  WORD_TAPS[tool]({ store, pen, at });
+}
+
+export function pickLetter(store: BookStore, pen: StoreApi<BookPenState>, l: number): void {
+  const { tool, letterFor } = pen.getState();
+  pen.setState({ letterFor: null });
+  if (letterFor !== null) WORD_TAPS[tool]({ store, pen, at: letterFor, l });
+}

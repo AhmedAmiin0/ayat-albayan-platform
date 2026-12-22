@@ -12,6 +12,7 @@ export type {
   BookMark,
   BookSender,
   BookState,
+  BookWord,
   EraseTarget,
   OpenBook,
   PageBand,

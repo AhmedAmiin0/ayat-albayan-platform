@@ -1,13 +1,18 @@
 import type { BookMessageOf } from '@ab/shared';
 import { isLeader, without } from '../../mushaf';
 import { onOpenBook } from './book-state';
-import type { BookPointer, BookSender, BookState } from './book.types';
+import type { BookPointer, BookSender, BookState, OpenBook } from './book.types';
+
+/** The book an open or sync names; `k: 'text'` marks a typed one (docs/74 Phase 2). */
+export const openedBook = (msg: { b: string; v: string; k?: 'text' | undefined }): OpenBook => ({
+  id: msg.b,
+  version: msg.v,
+  ...(msg.k === 'text' && { typed: true as const }),
+});
 
 export function open(state: BookState, msg: BookMessageOf<'open'>): BookState {
   const same = onOpenBook(state, msg) && state.page === msg.p;
-  return same
-    ? state
-    : { ...state, book: { id: msg.b, version: msg.v }, page: msg.p, pointers: {} };
+  return same ? state : { ...state, book: openedBook(msg), page: msg.p, pointers: {} };
 }
 
 export function close(state: BookState): BookState {
@@ -46,9 +51,12 @@ export function mark(state: BookState, msg: BookMessageOf<'mark'>): BookState {
   return { ...state, marks: { ...state.marks, [msg.id]: ring } };
 }
 
+/** Takes away a ring or a typed book word mark, with its note. */
 export function unmark(state: BookState, msg: BookMessageOf<'unmark'>): BookState {
   const marks = without(state.marks, msg.id);
-  return marks === state.marks ? state : { ...state, marks, notes: without(state.notes, msg.id) };
+  const words = without(state.words, msg.id);
+  const same = marks === state.marks && words === state.words;
+  return same ? state : { ...state, marks, words, notes: without(state.notes, msg.id) };
 }
 
 /** Someone's pointer gone (they left the room); the same state when they had none. */

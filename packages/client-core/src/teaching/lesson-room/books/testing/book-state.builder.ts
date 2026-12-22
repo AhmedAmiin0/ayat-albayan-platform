@@ -21,6 +21,16 @@ interface MarkAt {
   k?: MarkKind;
 }
 
+interface WordAt {
+  id: string;
+  p: number;
+  n: number;
+  h?: 0 | 1;
+  w?: number;
+  l?: number | null;
+  k?: MarkKind;
+}
+
 interface BandAt {
   id: string;
   p: number;
@@ -37,6 +47,10 @@ export function aBookState(base: BookState = initialBookState()) {
   const book = base.book ?? { id: BOOK_ID, version: VERSION };
   return {
     opened: (page = base.page, id = BOOK_ID) => next({ book: { id, version: VERSION }, page }),
+    typedOpened: (page = base.page, id = BOOK_ID) =>
+      next({ book: { id, version: VERSION, typed: true }, page }),
+    worded: ({ id, h = 0, w = 0, l = null, k = 'mistake', ...at }: WordAt) =>
+      next({ words: { ...base.words, [id]: { b: book.id, v: book.version, ...at, h, w, l, k } } }),
     studentsAllowed: () => next({ studentPerm: true }),
     marked: ({ id, p, x, y, k = 'mistake' }: MarkAt) =>
       next({ marks: { ...base.marks, [id]: { b: book.id, v: book.version, p, x, y, k } } }),
