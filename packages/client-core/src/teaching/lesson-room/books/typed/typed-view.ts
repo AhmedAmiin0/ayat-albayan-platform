@@ -5,11 +5,19 @@ import {
   typedPages,
   type MarkKind,
   type TypedBook,
+  type TypedPageItem,
   type WordLocator,
 } from '@ab/shared';
 import { onOpenBook } from '../model/book-state';
 import type { BookState } from '../model';
 import type { LetterRun, SourceWords, TypedPageView, WordMarks } from './typed.types';
+
+/** A whole typed book as one run of headings and verses, for reading it through. */
+export const typedBookItems = (book: TypedBook): TypedPageItem[] =>
+  book.chapters.flatMap((chapter, i) => [
+    { k: 'heading' as const, chapter: i, title: chapter.title },
+    ...chapter.verses.map((v) => ({ k: 'verse' as const, ...v })),
+  ]);
 
 /** Page `page` of a typed book (1-based); a page past the book shows nothing. */
 export function typedPageView(book: TypedBook, page: number): TypedPageView {

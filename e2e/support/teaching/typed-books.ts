@@ -4,7 +4,7 @@ import { ar } from '../core/fixtures';
 // The typed books of docs/74 Phase 2: the seeded books (migration 20261229000210) and the room's
 // typed page, so a renamed hook changes here only.
 
-/** «تحفة الأطفال» as 20261229000210 seeds it: switched off, open to all teachers once on. */
+/** Tuhfat al-Atfal as 20261229000210 seeds it: switched off, open to all teachers once on. */
 export const TUHFA = { id: 'a7b10000-0000-4000-8000-000000000001', title: 'تحفة الأطفال' };
 
 /** The typed page in the room: its verses, one word by `n:h:w`, and the letter choice. */

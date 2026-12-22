@@ -1,5 +1,5 @@
 import type { BookMessageOf } from '@ab/shared';
-import type { BookBand, BookMark, BookState, BookWord, OpenBook } from './book.types';
+import type { BookBand, BookMark, BookState, BookWord, OpenBook } from '../book.types';
 
 type Marks = BookState['marks'];
 type Bands = BookState['bands'];

@@ -1,10 +1,10 @@
 import {
+  type TypedBookText,
   bookLibraryRoutes as routes,
   ownBookRoutes,
   type BookUploadTicket,
   type LessonBook,
   type LessonBookList,
-  type TypedBookText,
 } from '@ab/shared';
 import { Controller, HttpCode } from '@nestjs/common';
 import { ApiBearerAuth } from '@nestjs/swagger';

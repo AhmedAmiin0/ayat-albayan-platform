@@ -2,11 +2,11 @@ import { ar, expect, test } from '../../support/core/fixtures';
 import { library } from '../../support/teaching/books';
 import { TUHFA, typedReader } from '../../support/teaching/typed-books';
 
-// docs/74 Phase 2: each typed book is seeded switched off, and the admin reads it in «مكتبة
-// الحلقات» before turning it on (no LiveKit needed).
+// docs/74 Phase 2: each typed book is seeded switched off, and the admin reads it in the lesson
+// library before turning it on (no LiveKit needed).
 
 test.describe('typed books in the library', () => {
-  test('the admin reads the switched-off «تحفة الأطفال» to its source line', async ({ asRole }) => {
+  test('the admin reads the switched-off Tuhfat al-Atfal to its source line', async ({ asRole }) => {
     const admin = await asRole('admin');
     await admin.goto('/admin/lesson-books');
     const row = library(admin).row(TUHFA.title);

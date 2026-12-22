@@ -10,7 +10,7 @@ import {
   pageUnit,
 } from './band.schemas';
 import { bookPageSchema, bookVersionSchema } from './books.schemas';
-import { verseHalf, verseNumber, wordIndex } from './word.schemas';
+import { wordIndex, wordLocatorFields } from './word.schemas';
 
 /** One lesson's book marks in one save. */
 export const PAGE_MARKS_MAX = 500;
@@ -41,9 +41,7 @@ export const wordMarkInputSchema = z.strictObject({
   ...onBook,
   kind: markKind,
   note,
-  verse: verseNumber,
-  half: verseHalf,
-  word: wordIndex,
+  ...wordLocatorFields,
   letter: wordIndex.optional(),
 });
 
@@ -88,8 +86,8 @@ export const lessonPageMarkSchema = z.strictObject({
   note: z.string().nullable(),
   // A typed book's word mark (docs/74 Phase 2): the word and letter read from the mark's own
   // version, so a later proofreading fix never moves an old mark. Absent on a PDF book's marks.
-  verse: verseNumber.optional(),
-  half: verseHalf.optional(),
+  verse: wordLocatorFields.verse.optional(),
+  half: wordLocatorFields.half.optional(),
   word_text: z.string().optional(),
   letter_text: z.string().nullable().optional(),
 });

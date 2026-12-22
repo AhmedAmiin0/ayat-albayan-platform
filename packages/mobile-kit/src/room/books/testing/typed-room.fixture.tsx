@@ -5,7 +5,7 @@ import type { FakePlatform } from '../../state/room-test-kit';
 import type { BookRoomOptions } from '../room';
 import { bookRoom, TYPED_TITLE } from './book-room.fixture';
 
-/** The teacher opens «تحفة الأطفال» from the books sheet and its first page shows. */
+/** The teacher opens Tuhfat al-Atfal from the books sheet and its first page shows. */
 export async function teacherWithTyped(
   more: Omit<BookRoomOptions, 'enabled'> = {},
 ): Promise<FakePlatform> {

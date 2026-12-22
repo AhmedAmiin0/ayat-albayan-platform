@@ -56,7 +56,7 @@ export const dedupePageMarks = (marks: readonly PageMarkInput[]): PageMarkInput[
   marks.filter((m, i) => marks.findIndex((o) => o.id === m.id) === i);
 
 /** The word marks of a batch (docs/74 Phase 2). */
-export const wordMarksOf = (marks: readonly PageMarkInput[]): WordMarkInput[] =>
+const wordMarksOf = (marks: readonly PageMarkInput[]): WordMarkInput[] =>
   marks.flatMap((m) => {
     const word = wordMarkInputSchema.safeParse(m);
     return word.success ? [word.data] : [];

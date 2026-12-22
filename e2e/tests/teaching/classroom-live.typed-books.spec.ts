@@ -13,7 +13,7 @@ import {
 } from '../../support/teaching/mushaf-room';
 import { TUHFA, typedRoom } from '../../support/teaching/typed-books';
 
-// docs/74 Phase 2 «Tests»: the teacher opens «تحفة الأطفال», the student follows, a word mark and
+// docs/74 Phase 2 «Tests»: the teacher opens Tuhfat al-Atfal, the student follows, a word mark and
 // a letter mark show live and reach the report.
 
 test.use({ launchOptions: { args: MEDIA_FLAGS } });

@@ -1,8 +1,7 @@
 import { BOOK_SYNC_MAX_BYTES, type BookMessageOf } from '@ab/shared';
 import { openedBook, studentPointersOff } from './book-handlers';
 import type { BookState, OpenBook } from './book.types';
-import { mergedBands, mergedMarks, mergedWords } from './sync-merge';
-import { syncChunks } from './sync-chunks';
+import { mergedBands, mergedMarks, mergedWords, syncChunks } from './sync';
 
 type Sync = BookMessageOf<'sync'>;
 

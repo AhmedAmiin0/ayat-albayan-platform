@@ -12,7 +12,7 @@ import { LESSON, type FakePlatform } from '../../state/room-test-kit';
 
 const TEACHER = { identity: 'teacher-9', role: 'teacher' as const };
 
-/** The typed book of the list: «تحفة الأطفال», one page of two verses (docs/74 Phase 2). */
+/** The typed book of the list: Tuhfat al-Atfal, one page of two verses (docs/74 Phase 2). */
 export const TYPED_ID = 'b2000000-0000-4000-8000-000000000002';
 export const TYPED_TITLE = 'تحفة الأطفال';
 const typedRow = aRoomBook({ id: TYPED_ID, title: TYPED_TITLE, kind: 'text', page_count: 1 });

@@ -3,10 +3,12 @@ import { FormAlert } from '@ab/web-kit/components/ui/form/FormAlert';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import type { BookPageStatusProps } from './BookPageStatus.types';
 
-const PAGE_WORDS = { loading: t.bookRoom.loading, failed: t.bookRoom.failed };
-
 /** While the page image (or a typed book's text) loads, or when it could not be read. */
-export function BookPageStatus({ failed, onRetry, words = PAGE_WORDS }: BookPageStatusProps) {
+export function BookPageStatus({
+  failed,
+  onRetry,
+  words = { loading: t.bookRoom.loading, failed: t.bookRoom.failed },
+}: BookPageStatusProps) {
   if (failed) {
     return (
       <div className="mx-auto grid max-w-md gap-3 py-10" data-testid="book-page-failed">

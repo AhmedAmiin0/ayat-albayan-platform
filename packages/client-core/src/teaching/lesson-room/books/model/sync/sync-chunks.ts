@@ -1,6 +1,6 @@
 import type { BookMessageOf } from '@ab/shared';
-import { onOpenBook } from './book-state';
-import type { BookState } from './book.types';
+import { onOpenBook } from '../book-state';
+import type { BookState } from '../book.types';
 
 type Sync = BookMessageOf<'sync'>;
 type SyncMark = Sync['m'][number];
@@ -10,7 +10,7 @@ type SyncWord = NonNullable<Sync['wm']>[number];
 type Item = { k: 'm'; v: SyncMark } | { k: 'hb'; v: SyncBand } | { k: 'wm'; v: SyncWord };
 
 /** One sync chunk's records. */
-export interface SyncChunk {
+interface SyncChunk {
   m: SyncMark[];
   hb: SyncBand[];
   wm: SyncWord[];
