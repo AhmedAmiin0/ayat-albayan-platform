@@ -26,7 +26,7 @@ async function dragToLost(page: Page, input: { name: string; words: Words }) {
   const column = page.getByRole('region', { name: new RegExp(`^${lost}`) });
   // The browser's own drag events with one shared DataTransfer: the last column sits outside the
   // board's sideways scroll, where a mouse drag cannot reach it.
-  const data = await page.evaluateHandle(() => new DataTransfer());
+  const data = await page.evaluateHandle('new DataTransfer()');
   await card.dispatchEvent('dragstart', { dataTransfer: data });
   await column.dispatchEvent('dragover', { dataTransfer: data });
   await column.dispatchEvent('drop', { dataTransfer: data });
