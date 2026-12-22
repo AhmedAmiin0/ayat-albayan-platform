@@ -1,5 +1,6 @@
 import { Button, EmptyState, TabPanel, t } from '@ab/web-kit';
 import { StageBoard } from '@/features/sales/pipeline/PipelinePage/StageBoard';
+import { StageList } from '@/features/sales/pipeline/PipelinePage/StageList';
 import type { PipelineBodyProps } from './PipelineBody.types';
 
 /**
@@ -14,8 +15,9 @@ export function PipelineBody(props: PipelineBodyProps) {
         action={<Button onClick={props.onShowAllOwners}>{t.crm.pipeline.states.showAll}</Button>}
       />
     );
-  if (props.narrow) return <>{props.list}</>;
-  return (
+  return props.narrow ? (
+    <StageList {...props.list} />
+  ) : (
     <TabPanel idPrefix={props.tabsId} value={props.tab}>
       {props.tab === 'board' && (
         <StageBoard
@@ -25,7 +27,7 @@ export function PipelineBody(props: PipelineBodyProps) {
           onShowAll={props.onShowStage}
         />
       )}
-      {props.tab === 'list' && props.list}
+      {props.tab === 'list' && <StageList {...props.list} />}
     </TabPanel>
   );
 }

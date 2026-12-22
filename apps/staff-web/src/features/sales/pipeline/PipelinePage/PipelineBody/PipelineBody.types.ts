@@ -1,6 +1,6 @@
 import type { LeadStatus } from '@ab/catalog';
-import type { ReactNode } from 'react';
 import type { PipelineTab } from '@/features/sales/pipeline/api';
+import type { StageListProps } from '@/features/sales/pipeline/PipelinePage/StageList';
 import type {
   StageCards,
   CardsContext,
@@ -13,8 +13,8 @@ export interface PipelineBodyProps {
   emptyMine: boolean;
   columns: readonly StageCards[];
   ctx: CardsContext;
-  /** The list tab's content (the stage chips, the list and its pager). */
-  list: ReactNode;
+  /** The list tab: the stage chips, the list and its pager. */
+  list: StageListProps;
   onShowAllOwners: () => void;
   onDrop: (stage: LeadStatus, leadId: string) => void;
   onShowStage: (stage: LeadStatus) => void;

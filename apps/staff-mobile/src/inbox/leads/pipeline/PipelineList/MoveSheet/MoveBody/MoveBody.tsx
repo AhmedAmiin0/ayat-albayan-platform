@@ -4,8 +4,6 @@ import { reasonText } from '@/inbox/leads/pipeline/pipeline-words';
 import { StageRow } from '@/inbox/leads/pipeline/PipelineList/MoveSheet/StageRow';
 import type { MoveBodyProps } from './MoveBody.types';
 
-const P = t.crm.pipeline;
-
 /** A locked card: one sentence. A confirm: it alone. Else every stage with its answer. */
 export function MoveBody(p: MoveBodyProps) {
   const { color } = useTheme();
@@ -13,7 +11,7 @@ export function MoveBody(p: MoveBodyProps) {
   if (card.locked)
     return (
       <AppText style={{ fontSize: type.size.sm, color: color.ink2 }}>
-        {P.locked[card.locked]}
+        {t.crm.pipeline.locked[card.locked]}
       </AppText>
     );
   return confirm === null ? (
@@ -25,8 +23,8 @@ export function MoveBody(p: MoveBodyProps) {
   ) : (
     <InlineConfirm
       message={reasonText(confirm, p.clock)}
-      confirmLabel={P.move.confirm}
-      cancelLabel={P.move.back}
+      confirmLabel={t.crm.pipeline.move.confirm}
+      cancelLabel={t.crm.pipeline.move.back}
       busy={p.busy}
       onConfirm={() => p.onConfirm(confirm)}
       onCancel={p.onBack}

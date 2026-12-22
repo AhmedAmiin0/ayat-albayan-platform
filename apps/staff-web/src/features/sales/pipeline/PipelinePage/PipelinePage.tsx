@@ -3,7 +3,6 @@ import { PipelineBody } from './PipelineBody';
 import { PipelineHead } from './PipelineHead';
 import { PipelineMoves } from './PipelineMoves';
 import type { PipelinePageProps } from './PipelinePage.types';
-import { StageList } from './StageList';
 import { usePipelinePage } from './use-pipeline-page';
 
 /**
@@ -29,18 +28,16 @@ export function PipelinePage(props: PipelinePageProps) {
         {() => (
           <PipelineBody
             {...v.body}
-            list={
-              <StageList
-                stage={v.stage}
-                counts={v.counts}
-                page={v.page}
-                ctx={v.ctx}
-                hasPrev={v.hasPrev}
-                onStage={v.setStage}
-                onPrev={v.prev}
-                onNext={v.next}
-              />
-            }
+            list={{
+              stage: v.stage,
+              counts: v.counts,
+              page: v.page,
+              ctx: v.ctx,
+              hasPrev: v.hasPrev,
+              onStage: v.setStage,
+              onPrev: v.prev,
+              onNext: v.next,
+            }}
           />
         )}
       </QueryState>

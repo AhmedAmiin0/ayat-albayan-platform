@@ -32,6 +32,6 @@ export interface PillsRowProps {
   accessibilityLabel: string;
   fit: boolean;
   children: ReactNode;
-  /** The values of the children in order and the picked one, when the row follows the pick. */
-  follow?: { values: readonly string[]; picked: string };
+  /** The picked value, when the row follows the pick (each child's key is its value). */
+  follow?: string;
 }
