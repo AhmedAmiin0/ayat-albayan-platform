@@ -44,7 +44,7 @@ for (const lang of ['ar', 'en'] as const) {
     const sales = await makeAssistant(`pipeline-scroll-${lang}`);
     const page = await signInSales(browser, sales.email);
     if (lang === 'en') await page.addInitScript(inEnglish);
-    await gotoLoaded(page, '/sales/pipeline?owner=all');
+    await page.goto('/sales/pipeline?owner=all');
     await expect(page.getByRole('group').first()).toBeVisible({ timeout: 30_000 });
     for (const size of SIZES) {
       await page.setViewportSize(size);
