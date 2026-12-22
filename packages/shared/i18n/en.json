@@ -2219,7 +2219,7 @@
   },
   "studentRecordings": {
     "title": "Lesson recordings",
-    "hint": "Every lesson held in the online room is recorded automatically and listed here for review.",
+    "hint": "Lesson recordings are listed here when recording is turned on.",
     "error": "Could not load the recordings. Try again.",
     "retry": "Try again",
     "empty": "This student has no recordings yet.",
@@ -5307,7 +5307,7 @@
     "recordings": {
       "title": "Lesson recordings",
       "button": "Lesson recordings",
-      "hint": "Every lesson held in the online room is recorded automatically and listed here for review.",
+      "hint": "Lesson recordings are listed here when recording is turned on.",
       "count": "Recordings: {n}",
       "empty": "This student has no recordings yet.",
       "emptyFiltered": "No recordings match the filter.",
