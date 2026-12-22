@@ -38,4 +38,19 @@ describe('useInstantPassed: a server instant flips the UI at its time', () => {
     expect(renderHook(() => useInstantPassed(undefined)).result.current).toBe(true);
     expect(renderHook(() => useInstantPassed(null)).result.current).toBe(true);
   });
+
+  it('an instant that arrives later (a join after a long preview) is timed from then', () => {
+    const { result, rerender } = renderHook(({ at }) => useInstantPassed(at), {
+      initialProps: { at: undefined as string | undefined },
+    });
+    act(() => {
+      vi.setSystemTime(NOW + 10 * 60_000);
+    });
+    rerender({ at: '2026-10-05T17:04:00.000Z' });
+    expect(result.current).toBe(false);
+    act(() => {
+      vi.advanceTimersByTime(5 * 60_000);
+    });
+    expect(result.current).toBe(true);
+  });
 });

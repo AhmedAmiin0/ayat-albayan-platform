@@ -8,13 +8,15 @@ import { msUntil } from './room-reopen';
  * server (rule 22); a UI timer only flips the answer when it comes.
  */
 export function useInstantPassed(at: string | null | undefined): boolean {
-  const [deviceMs, setDeviceMs] = useState(deviceNowMs);
+  const [seen, setSeen] = useState(() => ({ at, deviceMs: deviceNowMs() }));
+  // A new instant (a join answered after a long preview) is timed from now, not from the mount.
+  if (seen.at !== at) setSeen({ at, deviceMs: deviceNowMs() });
   const offsetMs = useStore(serverClock, (s) => s.offsetMs);
-  const wait = msUntil(at, deviceMs + offsetMs);
+  const wait = msUntil(at, seen.deviceMs + offsetMs);
   useEffect(() => {
     if (wait === 0) return undefined;
-    const id = setTimeout(() => setDeviceMs(deviceNowMs()), wait);
+    const id = setTimeout(() => setSeen({ at, deviceMs: deviceNowMs() }), wait);
     return () => clearTimeout(id);
-  }, [wait]);
+  }, [wait, at]);
   return wait === 0;
 }
