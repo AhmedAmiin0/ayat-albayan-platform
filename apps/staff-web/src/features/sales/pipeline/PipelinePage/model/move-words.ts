@@ -1,0 +1,35 @@
+import type { Clock } from '@ab/web-kit';
+import { t } from '@ab/web-kit';
+import { fill, reasonText, stageLabel, type MoveFailure } from '@/features/sales/pipeline/api';
+
+const E = t.crm.pipeline.errors;
+
+interface WordsAsk {
+  clock: Clock;
+  now: Date;
+}
+
+const reasoned = (f: MoveFailure, ask: WordsAsk): string =>
+  f.reason == null ? E.failed : reasonText({ reason: f.reason, at: f.at ?? null, ...ask });
+
+const WORDS: Readonly<Record<MoveFailure['code'], (f: MoveFailure, ask: WordsAsk) => string>> = {
+  stage_changed: (f) =>
+    f.stage === undefined ? E.failed : fill(E.stage_changed, { stage: stageLabel(f.stage) }),
+  move_refused: reasoned,
+  needs_confirm: reasoned,
+  not_your_lead: () => E.not_your_lead,
+  gone: () => E.gone,
+  failed: () => E.failed,
+};
+
+/** A refused or failed move in words (the 409 bodies, 404 and offline). */
+export const failureText = (failure: MoveFailure, ask: WordsAsk): string =>
+  WORDS[failure.code](failure, ask);
+
+/** Focus after a move: the moved card on screen, else the next of the old stage, else its head. */
+export function focusAfterMove(ids: readonly string[]): void {
+  setTimeout(() => {
+    const el = ids.map((id) => document.getElementById(id)).find((found) => found !== null);
+    el?.focus();
+  }, 0);
+}

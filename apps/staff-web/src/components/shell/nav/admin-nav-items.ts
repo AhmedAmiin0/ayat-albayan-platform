@@ -12,6 +12,10 @@ export const ADMIN_NAV_GROUPS = [
       permission: 'contacts.read',
     },
     {
+      key: 'pipeline', to: '/admin/pipeline', label: t.crm.pipeline.title, icon: 'sliders',
+      permission: 'pipeline.read',
+    },
+    {
       key: 'shortLinks', to: '/admin/short-links', label: t.nav.shortLinks, icon: 'link',
       permission: 'short_links.manage',
     },

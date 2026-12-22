@@ -26,6 +26,11 @@ vi.mock('@/features/messaging/contacts', () => ({
   contactsNavCan: (can: unknown) => can,
   useContactsOn: () => true,
 }));
+// The pipeline switch reads the public settings too; its own tests cover the nav filter.
+vi.mock('@/features/sales/pipeline', () => ({
+  pipelineNavCan: (can: unknown) => can,
+  usePipelineOn: () => true,
+}));
 
 // docs/27 E2 (owner D6): never a partial menu while /auth/me loads, a skeleton in its place.
 describe('the navigation while /auth/me loads', () => {

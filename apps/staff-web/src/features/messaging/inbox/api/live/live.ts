@@ -4,6 +4,8 @@ import {
   createInboxLive,
   createLiveSession,
   INBOX_HIDDEN_LEAVE_MS,
+  crmPipelineKeys,
+  invalidateKeys,
   refreshCrmInbox,
 } from '@ab/client-core';
 import { useQueryClient } from '@tanstack/react-query';
@@ -11,7 +13,17 @@ import { useEffect, useSyncExternalStore } from 'react';
 import { supabase } from '@ab/web-kit';
 import { patchLiveCaches } from '@/features/messaging/inbox/api/live-patch';
 import { rereadChat, rereadList } from '@/features/messaging/inbox/api/reread';
+import type { QueryClient } from '@tanstack/react-query';
 import { threadKeys } from '@/features/messaging/inbox/api/keys';
+
+/**
+ * A chat list change may move its lead's card too: the pipeline reads go stale with it, on the
+ * list signal's own throttle (no second timer).
+ */
+function rereadListAndPipeline(client: QueryClient): void {
+  rereadList(client);
+  void invalidateKeys(client, [crmPipelineKeys.all()]);
+}
 
 /**
  * The inbox's realtime nudge on the web (docs/12 §15), shared logic in @ab/client-core: the private
@@ -59,7 +71,7 @@ export function useInboxRealtime(enabled: boolean): void {
         // flight started before this change: cancelled, never joined (docs/43 AU1; throttled 3 s);
         // a first load is followed by one more read (reread.ts).
         list: () => {
-          if (document.visibilityState === 'visible') rereadList(client);
+          if (document.visibilityState === 'visible') rereadListAndPipeline(client);
         },
         badge: () =>
           void client.invalidateQueries(

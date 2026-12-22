@@ -1,0 +1,27 @@
+import { t } from '@ab/web-kit';
+import { TableBox } from '@/components/data-table/TableBox';
+import type { StageBoardProps } from './StageBoard.types';
+import { StageColumn } from './StageColumn';
+
+/**
+ * The board: the page's one fill box (docs/66 §1.2). On a tall window one box scrolls both ways
+ * with the stage headings pinned inside it and the columns of one height; on a short window it
+ * flows with the page and scrolls only sideways.
+ */
+export function StageBoard({ columns, ctx, onDrop, onShowAll }: StageBoardProps) {
+  return (
+    <TableBox className="overflow-x-auto">
+      <div role="group" aria-label={t.crm.pipeline.title} className="flex min-h-full gap-3 p-3">
+        {columns.map((column) => (
+          <StageColumn
+            key={column.stage}
+            column={column}
+            ctx={ctx}
+            onDrop={onDrop}
+            onShowAll={onShowAll}
+          />
+        ))}
+      </div>
+    </TableBox>
+  );
+}

@@ -4,9 +4,12 @@ import { SALES_NAV_ITEMS } from './SalesNav';
 /** Where /sales lands when no nav page is open to the held role. */
 export const SALES_FALLBACK = '/account';
 
-const isContacts = (item: { to: string }): boolean => item.to.startsWith('/sales/contacts');
+const SWITCHED = ['/sales/contacts', '/sales/pipeline'];
 
-/** Nav order with the contacts page last: it answers «not found» while its switch is off. */
+const isContacts = (item: { to: string }): boolean =>
+  SWITCHED.some((prefix) => item.to.startsWith(prefix));
+
+/** Nav order with the switched pages last: they answer «not found» while their switch is off. */
 const LANDING_ORDER = [
   ...SALES_NAV_ITEMS.filter((item) => !isContacts(item)),
   ...SALES_NAV_ITEMS.filter(isContacts),

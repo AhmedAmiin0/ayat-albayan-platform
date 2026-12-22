@@ -31,6 +31,12 @@ describe('firstSalesRoute (/sales landing)', () => {
     expect(firstSalesRoute(holding('contacts.read'))).toBe('/sales/contacts');
   });
 
+  it('the pipeline comes last too: a user whose only page is the pipeline lands on it', () => {
+    expect(firstSalesRoute(holding('pipeline.read', 'meetings.read'))).toBe('/sales/meetings');
+    expect(firstSalesRoute(holding('pipeline.read'))).toBe('/sales/pipeline');
+    expect(firstSalesRoute(holding('pipeline.read', 'contacts.read'))).toBe('/sales/contacts');
+  });
+
   it('nothing open: «حسابي»', () => {
     expect(firstSalesRoute(holding())).toBe(SALES_FALLBACK);
   });

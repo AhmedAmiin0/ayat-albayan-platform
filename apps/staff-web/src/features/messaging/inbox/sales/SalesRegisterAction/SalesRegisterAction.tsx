@@ -1,5 +1,4 @@
 import { currentServerNow } from '@ab/client-core';
-import type { ThreadView } from '@ab/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Button, Dialog, FormAlert, Icon, IconButton, t } from '@ab/web-kit';
@@ -9,6 +8,7 @@ import { threadKeys } from '@/features/messaging/inbox/api/keys';
 import { leadKeys } from '@/features/sales/keys';
 import { registerDrafts, resumable } from '@/features/messaging/inbox/sales/register-drafts';
 import { draftFromThread } from '@/features/messaging/inbox/sales/sales-register';
+import type { RegisterThread } from '@/features/messaging/inbox/sales/sales-register.types';
 
 const noop = () => undefined;
 
@@ -30,7 +30,7 @@ export function SalesRegisterDialog({
   thread,
   onClose,
 }: {
-  thread: ThreadView & { lead_id: string };
+  thread: RegisterThread;
   onClose: () => void;
 }) {
   const queryClient = useQueryClient();
