@@ -16,6 +16,7 @@ import { AccountHeaderAvatar } from '@/account/components/AccountHeaderAvatar';
 import { AccountRow } from '@/account/components/AccountRow';
 import { ClockFormatPicker, ContactsMoreRow } from '@/more';
 import { PaymentLinksRow } from '@/sales-subscribe';
+import { useSalesMoreScreen } from './use-sales-more-screen';
 
 const rows = () =>
   [
@@ -30,6 +31,7 @@ const rows = () =>
 
 /** Follows the web SalesNav order and gates; payment links in a Stripe build only. */
 export function SalesMoreScreen({ can }: { can: Can }) {
+  const { contacts } = useSalesMoreScreen(can);
   return (
     <Screen scroll>
       <ScreenHeader
@@ -37,9 +39,9 @@ export function SalesMoreScreen({ can }: { can: Can }) {
         subtitle={t.mobileRoles.salesRole}
         trailing={<AccountHeaderAvatar href="/sales/more/account" />}
       />
-      <InsetGroup>
+      <InsetGroup testID="sales-more-main">
         <AccountRow href="/sales/more/account" />
-        <ContactsMoreRow can={can} href="/sales/more/contacts" />
+        {contacts && <ContactsMoreRow href="/sales/more/contacts" />}
         {allowedRows(can, rows()).map((r) => (
           <ListRow key={r.href} title={r.title} onPress={() => router.push(r.href)} />
         ))}

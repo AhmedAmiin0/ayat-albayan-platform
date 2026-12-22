@@ -1,10 +1,8 @@
+import { router } from 'expo-router';
 import { ListRow, t } from '@ab/mobile-kit';
 import type { ContactsMoreRowProps } from './ContactsMoreRow.types';
-import { useContactsMoreRow } from './use-contacts-more-row';
 
-/** The contacts entry of the More screen; hidden while the contacts section is off. */
-export function ContactsMoreRow(props: ContactsMoreRowProps) {
-  const row = useContactsMoreRow(props);
-  if (!row.shown) return null;
-  return <ListRow title={t.crm.contacts.common.title} onPress={row.open} />;
+/** The contacts entry of the More screen; the screen renders it only when contactsRowShown. */
+export function ContactsMoreRow({ href }: ContactsMoreRowProps) {
+  return <ListRow title={t.crm.contacts.common.title} onPress={() => router.push(href)} />;
 }

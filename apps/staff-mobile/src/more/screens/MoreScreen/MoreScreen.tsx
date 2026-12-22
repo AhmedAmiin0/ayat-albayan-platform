@@ -1,6 +1,5 @@
 import type { Permission } from '@ab/catalog';
 import { router } from 'expo-router';
-import { useState } from 'react';
 import { View } from 'react-native';
 import { AccountHeaderAvatar } from '@/account/components/AccountHeaderAvatar';
 import { AccountRow } from '@/account/components/AccountRow';
@@ -11,7 +10,6 @@ import {
   ListRow,
   Screen,
   ScreenHeader,
-  signOutDevice,
   InsetGroup,
   AppearancePicker,
   LanguageRow,
@@ -23,22 +21,18 @@ import { ClassroomSection } from '@/more/sections/ClassroomSection';
 import { FinanceSection } from '@/more/sections/FinanceSection';
 import { MoneySection } from '@/more/sections/MoneySection';
 import { ContactsMoreRow } from '@/more/sections/ContactsMoreRow';
+import { useMoreScreen } from './use-more-screen';
 
 /** R-MOB-02, R-ACC-01. */
 export function MoreScreen({ can = () => true }: { can?: (permission: Permission) => boolean }) {
-  const [leaving, setLeaving] = useState(false);
-  const logout = () => {
-    setLeaving(true);
-    // On success the gate unmounts this screen; signOut failing locally still clears the session.
-    void signOutDevice().finally(() => setLeaving(false));
-  };
+  const { leaving, logout, contacts } = useMoreScreen(can);
   return (
     <Screen scroll>
       <ScreenHeader title={t.mobile.more} trailing={<AccountHeaderAvatar href="/more/account" />} />
-      <InsetGroup>
+      <InsetGroup testID="more-main">
         {/* The account entry is for every role; the rest by permission. */}
         <AccountRow href="/more/account" />
-        <ContactsMoreRow can={can} href="/more/contacts" />
+        {contacts && <ContactsMoreRow href="/more/contacts" />}
         {/* Dynamic roles: each list shows only when the held role grants it. */}
         {can('teachers.read') && <ListRow title={t.nav.teachers} onPress={() => router.push('/more/teachers')} />}
         {can('applicants.read') && <ListRow title={t.nav.jobApplicants} onPress={() => router.push('/more/job-applicants')} />}
