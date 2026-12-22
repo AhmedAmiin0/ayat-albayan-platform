@@ -29,6 +29,12 @@ interface Pin {
   parse: (s: string) => unknown;
 }
 const bool = (s: string): boolean => s === 'true';
+/** Readers shaped as public.presence_enabled(): the boolean, else the SQL default. */
+const BOOLEAN_READERS = [
+  ['public.presence_enabled', 'presence_enabled'],
+  ['public.renewal_commission_enabled', 'renewal_commission_enabled'],
+  ['public.crm_pipeline_on', 'crm_pipeline_enabled'],
+] as const;
 const PINS: Pin[] = [
   { fn: 'public.prune_activity_log', key: 'activity_retention_days', re: /days int := (\d+);/, parse: Number },
   ...(['payout_count_late', 'payout_count_no_show', 'payout_count_trials'] as const).map((key) => ({
@@ -58,18 +64,14 @@ const PINS: Pin[] = [
     re: /where s\.key = 'family_chat_enabled'\), (true|false)\)/,
     parse: bool,
   },
-  {
-    fn: 'public.presence_enabled',
-    key: 'presence_enabled',
-    re: /s\.key = 'presence_enabled' and jsonb_typeof\(s\.value\) = 'boolean'\s*\), (true|false)\)/,
+  ...BOOLEAN_READERS.map(([fn, key]) => ({
+    fn,
+    key,
+    re: new RegExp(
+      `s\\.key = '${key}' and jsonb_typeof\\(s\\.value\\) = 'boolean'\\s*\\), (true|false)\\)`,
+    ),
     parse: bool,
-  },
-  {
-    fn: 'public.renewal_commission_enabled',
-    key: 'renewal_commission_enabled',
-    re: /s\.key = 'renewal_commission_enabled' and jsonb_typeof\(s\.value\) = 'boolean'\s*\), (true|false)\)/,
-    parse: bool,
-  },
+  })),
   {
     // The switch-off instant: only the captured JSON value is off; missing or null is on.
     fn: 'public.renewal_commission_off_since',

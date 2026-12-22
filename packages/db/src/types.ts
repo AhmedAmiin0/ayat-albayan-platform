@@ -7268,6 +7268,51 @@ export type Database = {
           wrong_conversation_gaps: number;
         }[];
       };
+      crm_pipeline_cards: {
+        Args: {
+          p_after_at: string | null;
+          p_after_id: string | null;
+          p_limit: number;
+          p_owner: string | null;
+          p_owner_mode: string;
+          p_stage: Database['public']['Enums']['lead_status'] | null;
+          p_viewer: string;
+        };
+        Returns: {
+          lead_id: string;
+          status: Database['public']['Enums']['lead_status'];
+          name: string | null;
+          phone: string | null;
+          owner_id: string | null;
+          assigned_to: string | null;
+          last_at: string;
+          goal: string | null;
+          last_body: string | null;
+          last_direction: Database['public']['Enums']['message_direction'] | null;
+          last_media_mime: string | null;
+          family: string;
+          subscribed: boolean;
+          other_lead: boolean;
+          follow_up_paused: boolean;
+          follow_up_stage: number;
+          last_inbound_at: string | null;
+          created_at: string;
+          stage_count: number;
+        }[];
+      };
+      crm_pipeline_on: { Args: never; Returns: boolean };
+      crm_pipeline_send: { Args: { p_kind: string; p_payload: Json }; Returns: undefined };
+      crm_pipeline_trials: {
+        Args: { p_leads: string[]; p_viewer: string };
+        Returns: {
+          lead_id: string;
+          lesson_id: string;
+          status: Database['public']['Enums']['lesson_status'];
+          attendance: Database['public']['Enums']['attendance'] | null;
+          starts_at: string;
+          ends_at: string;
+        }[];
+      };
       crm_phone_links: {
         Args: { p_phone: string };
         Returns: {
@@ -7485,6 +7530,15 @@ export type Database = {
       };
       crm_inbox_wake: { Args: { p_now: string }; Returns: string[] };
       crm_inbox_wake_tell: { Args: { p_now: string }; Returns: string[] };
+      crm_lead_move: {
+        Args: {
+          p_actor: string;
+          p_from: Database['public']['Enums']['lead_status'];
+          p_lead: string;
+          p_to: Database['public']['Enums']['lead_status'];
+        };
+        Returns: Database['public']['Enums']['lead_status'] | null;
+      };
       crm_media_copy_batch: {
         Args: { p_host: string; p_limit: number; p_max_attempts: number };
         Returns: { id: string }[];
