@@ -18,6 +18,7 @@ import { shownBody } from '@/common/infra/crm-history/crm-history-link';
 import { orFilterTerm } from '@/common/db/or-filter';
 import { onGraph, windowless } from '@/modules/messaging/whatsapp';
 import type { FamilyTag } from '@/modules/messaging/inbox/people/thread-people.mapper';
+import { onLastLine } from '@/modules/messaging/inbox/send/last-line';
 
 export type ThreadRow = Tables<'v_threads'>;
 
@@ -107,9 +108,7 @@ export function threadReplyLine(row: ThreadRow, opts: { chatConfigured: boolean;
  * cannot send (the reply answers 503).
  */
 function shownReplyLine(row: ThreadRow, at: { chatConfigured: boolean; now: Date }): WaLine | null {
-  // Chat first (2026-11-21): a notifications window never answers a staff send beside a chat line.
-  const chatFirst = at.chatConfigured ? { ...row, last_notifications_inbound_at: null } : row;
-  const line = threadReplyLine(chatFirst, at);
+  const line = threadReplyLine(onLastLine(row), at);
   return at.chatConfigured || line === 'chat' ? line : null;
 }
 

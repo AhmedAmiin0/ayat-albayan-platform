@@ -294,8 +294,8 @@ the person's existing thread (a new person → a new lead), unread, the staff pu
 «خط الإشعارات». A file is stored as an imported CRM file (body = the link, fetched from `crm_media_host`;
 legacy rows without a number too); its caption is not kept. A failed lookup or write keeps the row
 (`attempts`, `next_at`: 30 s doubling, at most 1 h), never dropped; the row is deleted once stored. A
-duplicate never makes a second row (`messages.wa_message_id`). Replies go out from the chat line (docs/23c
-decision 6, «Chat first»). Owner step: after deploy press «ربط علامات التسليم من نظام CRM تلقائيًا» once:
+duplicate never makes a second row (`messages.wa_message_id`). Replies go out from the number last written to, so
+from this line while its window is open (docs/23c decision 6). Owner step: after deploy press «ربط علامات التسليم من نظام CRM تلقائيًا» once:
 the endpoint is re-registered with `['message.status_updated', 'message.received']`
 (`CRM_WEBHOOK_EVENTS`); the key needs `contacts:read`, `conversations:read`, `messages:read`.
 Never sends anything. Checked against wacrm `98b5bd2` (`src/lib/webhooks/sign.ts`, `deliver.ts`): same header,

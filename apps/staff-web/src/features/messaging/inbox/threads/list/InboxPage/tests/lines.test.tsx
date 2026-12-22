@@ -30,7 +30,7 @@ const OLD = thread({
   lead_name: 'أم عمر',
   last_inbound_line: null,
 });
-const replyFrom = t.inbox.line.replyFrom.replace('{line}', t.enums.waLine.chat);
+const replyFrom = t.inbox.line.replyFrom.replace('{line}', t.enums.waLine.notifications);
 const fresh = new Date(currentServerNow().getTime() - 3_600_000).toISOString();
 
 afterEach(() => apiFetch.mockReset());
@@ -68,8 +68,8 @@ describe('two WhatsApp lines in the inbox (docs/12 §13.10, R-LEAD-02 / R-MSG-05
       [
         `/threads/${encodeURIComponent(PHONE)}`,
         detail(messages, {
-          last_inbound_line: 'chat',
-          reply_line: 'chat',
+          last_inbound_line: 'notifications',
+          reply_line: 'notifications',
           last_inbound_at: fresh,
           session_open: true,
         }),
@@ -92,7 +92,7 @@ describe('two WhatsApp lines in the inbox (docs/12 §13.10, R-LEAD-02 / R-MSG-05
     const banner = screen.getByTestId('window-banner');
     expect(banner.getAttribute('data-open')).toBe('true');
     expect(banner.textContent).toBe(windowText(fresh, currentServerNow()).text);
-    expect(banner.textContent).not.toContain(t.enums.waLine.chat);
+    expect(banner.textContent).not.toContain(t.enums.waLine.notifications);
   });
 
   it('a single-line thread (no line anywhere) renders no badge and no reply note', async () => {
@@ -123,7 +123,11 @@ describe('two WhatsApp lines in the inbox (docs/12 §13.10, R-LEAD-02 / R-MSG-05
     };
     renderWithClient(
       <ComposerPhone
-        thread={thread({ last_inbound_line: 'chat', reply_line: 'chat', last_inbound_at: fresh })}
+        thread={thread({
+          last_inbound_line: 'notifications',
+          reply_line: 'notifications',
+          last_inbound_at: fresh,
+        })}
         {...props}
       />,
     );

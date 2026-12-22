@@ -16,5 +16,7 @@ export const target = (over: Partial<CorrectionTarget> = {}): CorrectionTarget =
   deleted_at: null,
   created_by: 'a0000000-0000-4000-8000-000000000001',
   corrects_id: null,
+  line: null,
+  number_id: null,
   ...over,
 });
