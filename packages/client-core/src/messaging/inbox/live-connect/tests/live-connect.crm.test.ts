@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { CRM_CONTACTS_LIVE_EVENT, CRM_INBOX_LIVE_EVENT } from '../../../templates';
+import { CRM_CONTACTS_LIVE_EVENT, CRM_INBOX_LIVE_EVENT, CRM_LIVE_JOINED } from '../../../templates';
 import { createInboxLive } from '../../live-store';
 import { connectInboxLive, type LiveChannel, type LiveClient } from '../live-connect';
 
@@ -7,12 +7,16 @@ type Handler = (m: { payload?: unknown }) => void;
 
 function fakeClient() {
   const handlers = new Map<string, Handler>();
+  const statuses: ((status: string) => void)[] = [];
   const channel: LiveChannel = {
     on: vi.fn((_type, filter: { event: string }, cb: Handler) => {
       handlers.set(filter.event, cb);
       return channel;
     }),
-    subscribe: vi.fn(() => channel),
+    subscribe: vi.fn((cb: (status: string) => void) => {
+      statuses.push(cb);
+      return channel;
+    }),
   };
   const client = {
     channel: vi.fn(() => channel),
@@ -23,7 +27,7 @@ function fakeClient() {
       disconnect: vi.fn(() => Promise.resolve()),
     },
   } satisfies LiveClient;
-  return { client, handlers };
+  return { client, handlers, statuses };
 }
 
 const flush = () => new Promise((r) => setTimeout(r, 0));
@@ -60,5 +64,21 @@ describe('connectInboxLive: the crm events', () => {
     live.stop();
     handlers.get(CRM_CONTACTS_LIVE_EVENT)?.({ payload: {} });
     expect(crm).not.toHaveBeenCalled();
+  });
+});
+
+describe('connectInboxLive: joining again', () => {
+  it('each join hands the crm target the joined signal, so the contacts reads refresh', async () => {
+    const { client, statuses } = fakeClient();
+    const crm = vi.fn();
+    connectInboxLive(client, createInboxLive(), {
+      chat: vi.fn(),
+      list: vi.fn(),
+      badge: vi.fn(),
+      crm,
+    });
+    await flush();
+    statuses[0]?.('SUBSCRIBED');
+    expect(crm).toHaveBeenCalledWith(CRM_LIVE_JOINED);
   });
 });

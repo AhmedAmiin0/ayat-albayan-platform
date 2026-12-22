@@ -21,6 +21,12 @@ describe('the contacts key factory', () => {
     expect(keys.list(filter).slice(0, 4)).toEqual(keys.lists());
     expect(keys.one(A).slice(0, 3)).toEqual(keys.lists().slice(0, 3));
   });
+
+  it('keeps every contact page under one details root', () => {
+    expect(keys.one(A).slice(0, 4)).toEqual(keys.details());
+    expect(keys.one(B).slice(0, 4)).toEqual(keys.details());
+    expect(keys.details()).not.toEqual(keys.lists());
+  });
 });
 
 describe('the contacts reads', () => {

@@ -1,6 +1,11 @@
+export { crmContactGone } from './crm-contact-errors';
 export { maskContactPhone } from './crm-contact-phone';
 export { crmContactsCalls, crmContactsCatalogCalls } from './crm-contacts-api';
-export { CRM_CONTACTS_LIVE_EVENT, crmContactsStaleKeys } from './crm-contacts-live';
+export {
+  CRM_CONTACTS_LIVE_EVENT,
+  CRM_LIVE_JOINED,
+  crmContactsStaleKeys,
+} from './crm-contacts-live';
 export { crmContactsKeys } from './crm-contacts.keys';
 export { crmContactsCatalogMutations, crmContactsMutations } from './crm-contacts.mutations';
 export {
