@@ -9197,6 +9197,22 @@
       }
      ]
     },
+    "rule": {
+     "default": null,
+     "anyOf": [
+      {
+       "type": "string",
+       "enum": [
+        "fill",
+        "replace",
+        "skip"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
     "created_at": {
      "type": "string",
      "format": "date-time",
@@ -73014,6 +73030,22 @@
       }
      ]
     },
+    "rule": {
+     "default": null,
+     "anyOf": [
+      {
+       "type": "string",
+       "enum": [
+        "fill",
+        "replace",
+        "skip"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
     "created_at": {
      "type": "string",
      "format": "date-time",
@@ -73251,6 +73283,22 @@
         "skipped",
         "invalid",
         "repeated"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "rule": {
+     "default": null,
+     "anyOf": [
+      {
+       "type": "string",
+       "enum": [
+        "fill",
+        "replace",
+        "skip"
        ]
       },
       {
@@ -122394,6 +122442,22 @@
         "skipped",
         "invalid",
         "repeated"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "rule": {
+     "default": null,
+     "anyOf": [
+      {
+       "type": "string",
+       "enum": [
+        "fill",
+        "replace",
+        "skip"
        ]
       },
       {
