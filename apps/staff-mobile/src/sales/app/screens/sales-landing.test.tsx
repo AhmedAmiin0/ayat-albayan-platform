@@ -11,7 +11,10 @@ jest.mock('@ab/mobile-kit/auth/use-permissions', () => ({
 }));
 jest.mock('@/core/push/usePushRegistration/usePushRegistration', () => ({ usePushRegistration: () => undefined }));
 jest.mock('@/core/nav/use-inbox-badge', () => ({ useInboxBadge: () => undefined }));
-jest.mock('@/inbox', () => ({ useInboxRealtime: () => undefined }));
+jest.mock('@/inbox', () => ({
+  useInboxRealtime: () => undefined,
+  usePipelineAccess: () => ({ read: false }),
+}));
 
 const tree = {
   'sales/_layout': SalesTabs,

@@ -1,4 +1,5 @@
-import { chatLiveKey } from '@ab/client-core';
+import { chatLiveKey, crmPipelineKeys } from '@ab/client-core';
+import { threadKeys } from '@/core/lib/keys';
 import { act, renderHook } from '@testing-library/react-native';
 import { AppState, type AppStateStatus } from 'react-native';
 import { queryClient as client } from '@ab/mobile-kit';
@@ -48,7 +49,9 @@ async function mount(enabled = true) {
   const chatCalls = () => refetch.mock.calls.filter(([f]) => isChat(f?.queryKey?.[0]));
   const chats = () => chatCalls().map(([f]) => f?.queryKey?.[1]);
   const lists = () => jest.mocked(changeLists).mock.calls.length;
-  return { hook, chats, lists, badges: () => invalidate.mock.calls.length };
+  const stale = () => invalidate.mock.calls.map(([f]) => JSON.stringify(f?.queryKey));
+  const badges = () => stale().filter((k) => k === JSON.stringify(threadKeys.navCount)).length;
+  return { hook, chats, lists, badges, stale };
 }
 const send = (phone: string) => act(async () => mockHooks.event?.({ payload: { phone } }));
 
@@ -96,11 +99,12 @@ test('an event for the open chat re-reads it, not the badge (AU6); another: list
   await m.hook.unmount();
 });
 
-test('an event hands the lists to changeLists with the app client (docs/43 AU1, list-marks)', async () => {
+test('an event hands the lists to changeLists and makes the pipeline stale (docs/43 AU1)', async () => {
   const release = inboxLive.watch('list');
   const m = await mount();
   await send(OTHER);
   expect(jest.mocked(changeLists).mock.calls).toEqual([[client]]);
+  expect(m.stale()).toContain(JSON.stringify(crmPipelineKeys.all()));
   release();
   await m.hook.unmount();
 });

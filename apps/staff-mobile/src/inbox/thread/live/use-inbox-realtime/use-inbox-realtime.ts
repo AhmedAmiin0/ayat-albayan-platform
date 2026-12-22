@@ -1,6 +1,7 @@
 import {
   connectInboxLive,
   createLiveSession,
+  crmPipelineKeys,
   INBOX_INACTIVE_LEAVE_MS,
   type LiveTargets,
   refreshCrmInbox,
@@ -29,9 +30,12 @@ const targets: LiveTargets = {
   },
   // Shown lists re-read with the last word (a read in flight is followed by a fresh one, docs/43
   // AU1); hidden ones are only marked (list-marks.ts). Throttled to one per 3 s.
+  // The pipeline's cards follow the chats (a new message moves a card up, docs/77 «Live»).
   list: () => {
     nudgeInboxStore();
-    if (active()) changeLists(client);
+    if (!active()) return;
+    changeLists(client);
+    void client.invalidateQueries({ queryKey: crmPipelineKeys.all() }, { cancelRefetch: false });
   },
   badge: () => {
     nudgeInboxStore();
