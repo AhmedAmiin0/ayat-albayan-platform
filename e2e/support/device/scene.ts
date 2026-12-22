@@ -24,6 +24,7 @@ const ROOM_SWITCHES = [
   'classroom_video_enabled',
   'classroom_phone_board_enabled',
   'classroom_phone_share_enabled',
+  'family_meetings_in_app',
 ] as const;
 
 /** A lead's chat on the chat line whose last inbound came `hoursAgo` hours ago. */
@@ -39,7 +40,7 @@ async function seedChat(label: string, hoursAgo: number): Promise<SeededChat> {
   return { phone, name };
 }
 
-/** Every phone room tool on: the watch-together video, the board and the phone screen share. */
+/** Every phone room tool on, and the family's rooms open in the app, not in the browser. */
 async function roomSwitches(): Promise<void> {
   for (const key of ROOM_SWITCHES) await setSetting(key, true);
 }
