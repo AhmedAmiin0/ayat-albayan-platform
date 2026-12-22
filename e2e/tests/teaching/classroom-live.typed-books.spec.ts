@@ -11,7 +11,7 @@ import {
   openTeacher,
   seedLiveLesson,
 } from '../../support/teaching/mushaf-room';
-import { TUHFA, typedRoom } from '../../support/teaching/typed-books';
+import { seedTypedBooks, TUHFA, typedRoom } from '../../support/teaching/typed-books';
 
 // docs/74 Phase 2 «Tests»: the teacher opens Tuhfat al-Atfal, the student follows, a word mark and
 // a letter mark show live and reach the report.
@@ -22,6 +22,7 @@ test.describe('a typed book in the live room', () => {
   test.skip(!LIVE, 'needs a LiveKit server (LIVEKIT_URL)');
   test.beforeEach(async () => {
     await setBooksEnabled(true);
+    await seedTypedBooks();
     await setBookEnabled(TUHFA.id, true);
     await setSetting('report_form_v2', true);
   });

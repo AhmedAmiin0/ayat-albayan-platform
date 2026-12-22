@@ -2,11 +2,12 @@ import { expect, test } from '@playwright/test';
 import { errorCode } from '../../support/core/db-error';
 import { as, rolledBack, type Tx } from '../../support/core/rls';
 import { seedBooks, type BooksSeed } from '../../support/teaching/books-rls-seed';
-import { TUHFA } from '../../support/teaching/typed-books';
+import { TUHFA, TYPED_SEED } from '../../support/teaching/typed-books';
 
-// docs/74 Phase 2 (migrations 20261229000200, 20261229000210), run for real: the seeded typed
-// books are switched off, their text rows are read by admins only, a mark is a spot or a word
-// (never both), the save stores a word once, and the old room list stays PDF only.
+// docs/74 Phase 2 (migrations 20261229000200, 20261229000210), run for real; each test runs the
+// seed again, since resetDb empties every table. The seeded typed books are switched off, their
+// text rows are read by admins only, a mark is a spot or a word (never both), the save stores a
+// word once, and the old room list stays PDF only.
 
 const KEY = '9a3f6a52-8f4e-4c55-9f0e-5a2b1c3d4e52';
 
@@ -30,6 +31,7 @@ test.describe('typed lesson books (docs/74 Phase 2)', () => {
 
   test('the seeds are ready typed books, switched off, each with its text', async () => {
     await rolledBack(async (tx) => {
+      await tx.unsafe(TYPED_SEED);
       const rows = await tx<{ kind: string; enabled: boolean; n: number }[]>`
         select b.kind, b.enabled, jsonb_array_length(t.body -> 'chapters') as n
         from public.lesson_books b join public.lesson_book_texts t
@@ -44,6 +46,7 @@ test.describe('typed lesson books (docs/74 Phase 2)', () => {
 
   test('admins read the texts; a teacher and a family read none of them', async () => {
     await rolledBack(async (tx) => {
+      await tx.unsafe(TYPED_SEED);
       const s = await seedBooks(tx);
       expect((await textsAs(tx, s.admin)).length).toBeGreaterThanOrEqual(2);
       expect(await textsAs(tx, s.teacher)).toEqual([]);
@@ -53,6 +56,7 @@ test.describe('typed lesson books (docs/74 Phase 2)', () => {
 
   test('a word mark saves once with its locator; a spot and a word at once is refused', async () => {
     await rolledBack(async (tx) => {
+      await tx.unsafe(TYPED_SEED);
       const s = await seedBooks(tx);
       const book_version = await versionOf(tx);
       const word = { book_version, verse: 12, half: 1, word: 3, letter: 2 };
@@ -75,6 +79,7 @@ test.describe('typed lesson books (docs/74 Phase 2)', () => {
 
   test('the old room list stays PDF only; the new one lists typed books once on', async () => {
     await rolledBack(async (tx) => {
+      await tx.unsafe(TYPED_SEED);
       const s = await seedBooks(tx);
       await tx`update public.lesson_books set enabled = true where id = ${TUHFA.id}`;
       const old = await tx<{ id: string }[]>`select id from public.lesson_room_books(${s.teacherId})
