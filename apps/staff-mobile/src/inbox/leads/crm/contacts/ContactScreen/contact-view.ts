@@ -11,7 +11,7 @@ import type { RecordLink } from './ContactScreen.types';
 const P = t.crm.contacts.phone.contact;
 
 /** Today's screens of the official records; a guardian is reached through their students. */
-export function recordLinks(c: CrmContactDetail, base: TreeBase): RecordLink[] {
+function recordLinks(c: CrmContactDetail, base: TreeBase): RecordLink[] {
   const lead = c.links.lead_id === null ? null : leadHref(base, c.links.lead_id);
   const teacher = c.links.teacher_id;
   return [
@@ -55,7 +55,7 @@ const openChat = (onPress: () => void) => ({
   onPress,
 });
 
-export const handleLines = (c: CrmContactDetail): ActionRow[] =>
+const handleLines = (c: CrmContactDetail): ActionRow[] =>
   c.handles.map((h) => ({
     key: `${h.channel}:${h.handle}`,
     title: t.crm.inbox.channel[h.channel],
