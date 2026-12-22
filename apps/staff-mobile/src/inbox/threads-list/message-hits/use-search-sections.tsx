@@ -21,6 +21,8 @@ export function useSearchSections({ q, mode, base, now, chats }: SectionsInput) 
   const head = { q, asked: found.asked, both: hits && chats > 0 };
   return {
     found: hits,
+    /** The message search is over and held nothing: it neither runs, failed nor found one. */
+    none: !hits && !found.searching && !found.failed,
     /** Null when the head shows nothing: no header, so no header gap over the chats. */
     header: hasSearchHead(head) ? <SearchHead {...head} /> : null,
     footer: <MessageHits q={q} found={found} mode={mode} base={base} now={now} />,

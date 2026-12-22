@@ -16,12 +16,8 @@ export function CrmInboxList({ switcher, leading }: CrmInboxListProps) {
     return (
       <ThreadsList
         leading={leading}
-        switcher={
-          <>
-            {switcher}
-            <CrmFilters {...list.filters} />
-          </>
-        }
+        switcher={switcher}
+        filters={<CrmFilters {...list.filters} />}
       />
     );
   }

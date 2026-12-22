@@ -5,7 +5,7 @@ import { mockCall } from '@ab/testing/mock-call';
 import { renderWithQuery } from '@/test/query';
 import { CrmInboxList } from '@/inbox/leads/crm/CrmInboxList';
 import { answerCrm, crmClient, crmRequests, teamOf } from '@/inbox/leads/crm/testing/crm-test-kit';
-import { listPaths, queryOf } from './list-setup';
+import { flat, listPaths, queryOf } from './list-setup';
 
 const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
@@ -68,13 +68,8 @@ test('sales never see the strip nor ask for the team', async () => {
 test('under the header, as the board: the channels, then the tabs, then the team strip', async () => {
   await renderWithQuery(<CrmInboxList />, crmClient({ role: 'admin' }));
   const team = await screen.findByTestId('team-now');
-  type Node = typeof team;
-  const flat = (node: Node): Node[] => [
-    node,
-    ...node.children.flatMap((c) => (typeof c === 'string' ? [] : flat(c))),
-  ];
   const order = flat(screen.getByTestId('crm-filters'));
-  const at = (node: Node) => order.indexOf(node);
+  const at = (node: typeof team) => order.indexOf(node);
   const channels = screen.getByLabelText(t.crm.inbox.screen.channels);
   const tabs = screen.getByLabelText(t.crm.inbox.screen.listLabel);
   expect(at(channels)).toBeGreaterThan(-1);

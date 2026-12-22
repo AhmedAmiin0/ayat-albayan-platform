@@ -9,6 +9,7 @@ import { crmScope } from '@/inbox/leads/crm/crm-scope';
 import { answerCrm, crmClient } from '@/inbox/leads/crm/testing/crm-test-kit';
 import { thread } from '@/inbox/shared/thread-fixtures';
 import { ThreadModeProvider } from '@/inbox/thread/hooks/thread-mode';
+import { flat } from './list-setup';
 
 const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
@@ -44,7 +45,7 @@ beforeEach(() => {
   mockApi.answer('GET', '/threads', { items: [thread], total: 1, page: 1, pageSize: 25 });
 });
 
-test('a search finds any chat by name or number, and a tap opens it', async () => {
+test('a search asks for the words over every chat, and a tap opens the one found', async () => {
   await show();
   await searchFor('هدى');
   await fireEvent.press(await screen.findByText('هدى سالم'));
@@ -82,6 +83,25 @@ test('a failed search offers a retry, never «no results»', async () => {
   await searchFor('هد');
   expect(await screen.findByRole('button', { name: t.mobile.retry })).toBeTruthy();
   expect(screen.queryByText(t.inbox.chatSearch.empty)).toBeNull();
+});
+
+test('a failed message search says it failed, never «no results»', async () => {
+  mockApi.answer('GET', '/threads', { items: [], total: 0, page: 1, pageSize: 25 });
+  mockApi.onRead(() => Promise.reject(new ApiError(500)));
+  await show();
+  await searchFor('تسميع');
+  expect(await screen.findByText(t.inbox.messageSearch.failed)).toBeTruthy();
+  expect(screen.queryByText(t.inbox.chatSearch.empty)).toBeNull();
+});
+
+test.each<[string, string[] | undefined]>([
+  ['crm-inbox', undefined],
+  ['chats-list', ['inbox.read']],
+])('%s: the search box is over the tabs, so they keep their place', async (frame, keys) => {
+  await renderWithQuery(<CrmInboxList />, crmClient({ role: 'sales', keys }));
+  const order = flat(await screen.findByTestId(frame));
+  const filters = order.indexOf(screen.getByTestId('crm-filters'));
+  expect(order.indexOf(screen.getByLabelText(LABEL))).toBeLessThan(filters);
 });
 
 test.each(['admin', 'sales'] as const)('%s starts a new chat from the list', async (role) => {
