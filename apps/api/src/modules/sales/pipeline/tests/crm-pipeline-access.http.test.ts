@@ -4,7 +4,7 @@ import { aCardRow, LEAD } from './pipeline-card-row.builder';
 
 // docs/77-crm-pipeline-plan «Who sees and moves»: pipeline.read and an admin or sales base role;
 // a teacher or assistant is refused whatever their keys say; pipeline.move to move. The owner
-// filter opens on «عملائي» for sales and «الكل» for the admin, and is gone while nobody can assign.
+// filter opens on «mine» for sales and «all» for the admin, and is gone while nobody can assign.
 
 const MOVE = { method: 'POST', url: `/crm/pipeline/leads/${LEAD}/move` } as const;
 

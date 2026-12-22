@@ -6,7 +6,7 @@ const baseSchema = z.enum(['admin', 'sales']);
 const wordSchema = z.enum(['all', 'mine', 'none']);
 const modeSchema = z.enum(['all', 'mine', 'none', 'person']);
 
-/** The owner filter a role opens on: «عملائي» for sales, «الكل» for the admin (web and phone). */
+/** The owner filter a role opens on: «mine» for sales, «all» for the admin (web and phone). */
 const DEFAULT_OWNER = z
   .record(baseSchema, pipelineOwnerSchema)
   .readonly()

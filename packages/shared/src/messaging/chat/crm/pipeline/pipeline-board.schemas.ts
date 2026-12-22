@@ -3,14 +3,14 @@ import { id, instant } from '@ab/core';
 import { z } from 'zod';
 import { pipelineCardSchema, pipelinePersonSchema } from './pipeline-card.schemas';
 
-/** A column shows this many cards; «عرض الكل ({n})» opens the list on its stage. */
+/** A column shows this many cards; «show all ({n})» opens the list on its stage. */
 export const PIPELINE_COLUMN_CARDS = 10;
 const PIPELINE_PAGE_MAX = 100;
 
 export const PIPELINE_SOURCES = ['lead_status'] as const;
 export const pipelineSourceSchema = z.enum(PIPELINE_SOURCES);
 
-/** «الكل», «عملائي», «بلا مسؤول» or one person; none = the role's default. */
+/** All, mine, no owner, or one person; none = the role's default. */
 export const PIPELINE_OWNER_WORDS = ['all', 'mine', 'none'] as const;
 export const pipelineOwnerSchema = z.union([z.enum(PIPELINE_OWNER_WORDS), id()]);
 export type PipelineOwner = z.infer<typeof pipelineOwnerSchema>;
