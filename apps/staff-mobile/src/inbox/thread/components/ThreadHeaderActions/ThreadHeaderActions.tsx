@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { useHolds, t, IconButton, useTheme } from '@ab/mobile-kit';
 import { inTree, type TreeBase, useTreeBase } from '@/core/nav/tree-base';
 import { registerHref } from '@/inbox/leads/sales/register-href';
+import { RatingSheet } from '@/inbox/rating/RatingSheet';
+import { useRatingItem } from '@/inbox/rating/use-rating-item';
 import { ThreadListsSheet } from '@/inbox/lists/components/ThreadListsSheet';
 import { copyText } from '@/inbox/messages/copy-download/chat-tools';
 import { MoreIcon } from '@/inbox/shared/chat-icons';
@@ -71,7 +73,9 @@ export function ThreadHeaderActions({ phone, data, sales }: ThreadHeaderActionsP
   const { color } = useTheme();
   const [menu, setMenu] = useState(false);
   const [listsOpen, setListsOpen] = useState(false);
+  const [rateOpen, setRateOpen] = useState(false);
   const thread = data?.pages[0]?.thread ?? null;
+  const rating = useRatingItem(thread, () => setRateOpen(true));
   const { items, lists } = useMenuItems({
     phone,
     sales,
@@ -83,7 +87,8 @@ export function ThreadHeaderActions({ phone, data, sales }: ThreadHeaderActionsP
       <IconButton label={t.inbox.chatMenu} onPress={() => setMenu(true)}>
         <MoreIcon color={color.lapis} />
       </IconButton>
-      <ThreadMenu open={menu} items={items} onClose={() => setMenu(false)} />
+      <ThreadMenu open={menu} items={[...items, ...rating.items]} onClose={() => setMenu(false)} />
+      <RatingSheet open={rateOpen} thread={rating.thread} onClose={() => setRateOpen(false)} />
       {lists ? (
         <ThreadListsSheet
           phone={phone}

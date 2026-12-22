@@ -31,12 +31,19 @@ beforeEach(() => {
 });
 afterEach(() => jest.useRealTimers());
 
-test('«عدّل الوقت» sits beside «غيّر الموعد» on the row that allows it and opens the sheet over «الجدول»', async () => {
+test('⋯ then «عدّل الوقت» on the lesson that allows it opens the edit sheet', async () => {
   await renderWithQuery(<DayScheduleScreen />);
+  await fireEvent.press(
+    await screen.findByRole('button', { name: `${t.common.more} — يوسف أحمد` }),
+  );
   const edit = await screen.findByRole('button', { name: `${t.editTime.action} — يوسف أحمد` });
   expect(screen.getAllByRole('button', { name: new RegExp(t.editTime.action) })).toHaveLength(1);
   await fireEvent.press(edit);
   expect(await screen.findByRole('header', { name: t.editTime.title })).toBeTruthy();
-  await fireEvent.press(screen.getByRole('button', { name: t.common.close }));
+  // The edit sheet sits over the details sheet: its own close button is the last one.
+  const closes = screen.getAllByRole('button', { name: t.common.close });
+  const own = closes[closes.length - 1];
+  if (!own) throw new Error('no close');
+  await fireEvent.press(own);
   expect(screen.queryByRole('header', { name: t.editTime.title })).toBeNull();
 });

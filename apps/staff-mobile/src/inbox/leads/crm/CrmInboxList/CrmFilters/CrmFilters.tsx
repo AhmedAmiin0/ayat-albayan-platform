@@ -1,24 +1,21 @@
 import { View } from 'react-native';
 import { FilterPills, space, t } from '@ab/mobile-kit';
-import { CHANNEL_PILLS } from '@/inbox/leads/crm/crm-words';
+import { FilterButton, FilterChips } from '@/core/ui/filters';
 import { PreviewBanner } from '@/inbox/leads/crm/PreviewBanner';
-import { CrmListMenu } from '@/inbox/leads/crm/CrmInboxList/CrmListMenu';
-import { TeamNow } from '@/inbox/leads/crm/CrmInboxList/TeamNow';
 import type { CrmFiltersProps } from './CrmFilters.types';
+import { FilterSheet } from './FilterSheet';
+import { useCrmFilters } from './use-crm-filters';
 
-/** Under the header, as the board: the preview banner, channels, tabs, then the team strip. */
+/**
+ * Under the header: the tabs and one filter button, then a chip per active filter. Channels, the
+ * team strip and the list settings wait in the sheet so the rows get the screen; the block never
+ * grows into the list's share of the column.
+ */
 export function CrmFilters(p: CrmFiltersProps) {
+  const f = useCrmFilters(p);
   return (
-    <View testID="crm-filters" style={{ gap: space[2] }}>
+    <View testID="crm-filters" style={{ gap: space[2], flexGrow: 0, flexShrink: 0 }}>
       <PreviewBanner as={p.preview} />
-      {p.tab === 'today' ? null : (
-        <FilterPills
-          items={CHANNEL_PILLS}
-          value={p.channel}
-          onChange={p.onChannel}
-          accessibilityLabel={t.crm.inbox.screen.channels}
-        />
-      )}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[1] }}>
         <View style={{ flex: 1 }}>
           <FilterPills
@@ -29,16 +26,16 @@ export function CrmFilters(p: CrmFiltersProps) {
             fit
           />
         </View>
-        <CrmListMenu />
+        {f.shown ? (
+          <FilterButton count={f.chips.length} onPress={f.show} testID="crm-filter-button" />
+        ) : null}
       </View>
-      {p.teamStrip ? (
-        <TeamNow
-          assignee={p.assignee}
-          unassigned={p.tab === 'unassigned'}
-          onPerson={p.onPerson}
-          onUnassigned={() => p.onTab('unassigned')}
-        />
-      ) : null}
+      <FilterChips chips={f.chips} />
+      <FilterSheet
+        open={f.open}
+        onClose={f.close}
+        view={{ filters: p, channels: f.channels, settings: f.settings }}
+      />
     </View>
   );
 }

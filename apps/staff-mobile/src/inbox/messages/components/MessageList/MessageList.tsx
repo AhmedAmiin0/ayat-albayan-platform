@@ -19,6 +19,8 @@ import { threadMessages } from '@/inbox/thread/hooks/thread-cache';
 import { useJump } from '@/inbox/thread/hooks/use-jump';
 import type { useThread } from '@/inbox/thread/hooks/use-thread';
 import { useSearchJump } from '@/inbox/thread/search';
+import { useOlder } from './use-older';
+import { useStayAtNewest } from './use-stay-at-newest';
 import { BackToNewest, useAnchorJump, useThreadLog } from '@/inbox/thread/anchor';
 
 type ThreadQuery = ReturnType<typeof useThread>;
@@ -27,19 +29,6 @@ type ThreadQuery = ReturnType<typeof useThread>;
 export const AT_NEWEST = 48;
 /** How far from the top (in visible lengths) the next older page starts loading. */
 export const OLDER_THRESHOLD = 0.4;
-
-/**
- * Reaching the top loads the next older page by itself, as WhatsApp: one at a time (the list can
- * report the end twice before isFetchingNextPage turns true), only while there is one.
- */
-function useOlder(query: ThreadQuery) {
-  const asking = useRef(false);
-  return () => {
-    if (!query.hasNextPage || query.isFetchingNextPage || asking.current) return;
-    asking.current = true;
-    void Promise.resolve(query.fetchNextPage({ cancelRefetch: false })).finally(() => (asking.current = false));
-  };
-}
 
 /**
  * Inverted, newest first: offset 0 is exactly the newest message, so a chat opens on it and keeps
@@ -102,6 +91,7 @@ export function MessageList({ phone, query: live }: { phone: string; query: Thre
   const top = useTopDay(rows, query.hasNextPage);
   // The rows seen on screen: a PDF asks its page 1 only then, never a burst.
   const seen = useSeenRows<LogRow>(top.list.onViewableItemsChanged);
+  const newestKept = useStayAtNewest(list, top.list, AT_NEWEST);
   return (
     <SeenRowsContext value={seen.rows}>
       <CellFrames.Provider value={top.frame}>
@@ -122,6 +112,7 @@ export function MessageList({ phone, query: live }: { phone: string; query: Thre
             onEndReached={onEndReached}
             onEndReachedThreshold={OLDER_THRESHOLD}
             {...top.list}
+            {...newestKept}
             onViewableItemsChanged={seen.onViewableItemsChanged}
             refreshing={pulling}
             onRefresh={() => {

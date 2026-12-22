@@ -71,10 +71,11 @@ test('teacher: «محادثات طلابي» only, asked as her students tab; no
   expect(crmRequests(mockApi).some((r) => r.path.startsWith('/crm/inbox/team'))).toBe(false);
 });
 
-test('channel chips: «واتساب» filters, Instagram and Facebook are locked «غير متصل»', async () => {
+test('channel chips in the filter sheet: «واتساب» filters, the others locked «غير متصل»', async () => {
   await renderWithQuery(<CrmInboxList />, crmClient({ role: 'admin' }));
   await waitFor(() => expect(lastTab()).toBe('all'));
   const C = t.crm.inbox.channel;
+  await fireEvent.press(screen.getByTestId('crm-filter-button'));
   await fireEvent.press(screen.getByRole('tab', { name: C.whatsapp }));
   await waitFor(() =>
     expect(queryOf(listPaths(crmRequests(mockApi).map((r) => r.path)).at(-1) ?? '').channel).toBe(

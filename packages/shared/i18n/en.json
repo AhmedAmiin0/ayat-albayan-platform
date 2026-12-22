@@ -396,6 +396,18 @@
         "other": "{n} days ago"
       }
     },
+    "filters": {
+      "button": "Filters",
+      "active": {
+        "one": "1 active",
+        "two": "2 active",
+        "few": "{n} active",
+        "other": "{n} active"
+      },
+      "remove": "Remove filter: {name}",
+      "chips": "Active filters",
+      "clear": "Clear filters"
+    },
     "call": "Call",
     "whatsapp": "WhatsApp",
     "feedback": {
@@ -3694,6 +3706,7 @@
     "reopenBar": {
       "carry": "Send now inside a template",
       "closed": "The 24-hour window has ended. Send a template to reopen the conversation.",
+      "closedShort": "The 24-hour window has ended.",
       "action": "Reopen conversation",
       "sent": "Template sent — the conversation reopens when the family replies",
       "status": "Template status: {status}",
@@ -3786,6 +3799,8 @@
       "openPackages": "Open packages: {n}",
       "showStudents": "Show students",
       "hideStudents": "Hide students",
+      "showPackage": "Show package details",
+      "hidePackage": "Hide package details",
       "pickStudent": "Which student?"
     },
     "convertedLead": "Became a student",
@@ -11433,7 +11448,8 @@
       },
       "team": {
         "title": "Team now",
-        "oldestUnanswered": "Oldest unanswered: {minutes} min"
+        "oldestUnanswered": "Oldest unanswered: {minutes} min",
+        "oldestWait": "Oldest unanswered: {age}"
       },
       "status": {
         "open": "Open",
@@ -11445,6 +11461,8 @@
         "close": "End chat",
         "snooze": "Snooze",
         "reopen": "Reopen",
+        "more": "Conversation actions",
+        "assignedOwner": "Assigned to the lead owner: {name}",
         "assignTitle": "Who handles this chat",
         "assignedTo": "Assigned to: {name}",
         "assignedToMe": "Assigned to you",
@@ -11458,6 +11476,7 @@
         "save": "Save note",
         "placeholder": "Write a note for your team; use @ to mention a colleague",
         "excluded": "Internal notes are never sent to customers and are left out of forwarding.",
+        "field": "Team only: never sent to customers, left out of forwarding. Use @ to mention a colleague",
         "mentionBell": "{name} mentioned you in a note"
       },
       "viewing": "{name} is viewing this chat now",
@@ -11524,6 +11543,7 @@
         "online": "Online now",
         "away": "Offline now",
         "personFilter": "Filter by person",
+        "filterTitle": "Filter conversations",
         "channels": "Channels",
         "unassign": "Unassigned",
         "claimTaken": "{name} took this conversation first",
