@@ -49,7 +49,7 @@ export class CrmImportApplier {
       ...{ id: t.profile_id, available: t.available, lastAssignedAt: t.last_assigned_at },
     }));
     const fates = draftFates(plan.drafts, planned.matches, settings.rule);
-    const rows = fates.flatMap((f) => (f.takes_owner ? [f.row_no] : []));
+    const rows = fates.flatMap((f) => (f.takes_turn ? [f.row_no] : []));
     const owners = ownersByTurn({ rows, owner: settings.owner, people, serverNow });
     await this.rows.hold(record.id, heldOf(planned));
     const tagForAll = settings.tag_id ?? tags.get(settings.tag_name ?? '') ?? null;

@@ -1,3 +1,4 @@
+import type { CrmImportListedSkip } from '@ab/shared';
 import { Injectable } from '@nestjs/common';
 import type { AuthUser } from '@/common/auth/verify-token';
 import {
@@ -10,9 +11,12 @@ import { CrmImportPlanner } from '@/modules/messaging/numbers/crm/contacts/impor
 import { settingsOf } from '@/modules/messaging/numbers/crm/contacts/import/rows';
 import { invalidCsv } from './invalid-csv';
 
+const ACADEMY: CrmImportListedSkip = 'academy_number';
+
 /**
  * GET /crm/contact-imports/:id/invalid.csv (docs/77-crm-contacts-plan): before the run
- * the rows the planner holds back with the saved choices, after it the rows stored as invalid.
+ * the rows the planner holds back with the saved choices, after it the rows stored as invalid;
+ * both list the academy's own numbers, which the import refuses for everyone.
  */
 @Injectable()
 export class CrmImportInvalidService {
@@ -31,10 +35,16 @@ export class CrmImportInvalidService {
   private async held(record: CrmImportRecord): Promise<CrmImportRowRecord[]> {
     const settings = settingsOf(record);
     if (record.status !== 'previewed' || settings === null) {
-      return this.rows.all(record.id, 'invalid');
+      return this.rows.all(record.id, 'held');
     }
-    const { plan, rows } = await this.planner.plan(record, settings);
-    const reasons = new Map(plan.invalid.map((r) => [r.row_no, r.reason]));
+    const { plan, rows, matches } = await this.planner.plan(record, settings);
+    const own = plan.drafts.flatMap((d) =>
+      matches.get(`phone:${d.phone ?? ''}`)?.own_number === true ? [d.row_no] : [],
+    );
+    const reasons = new Map<number, string>([
+      ...plan.invalid.map((r) => [r.row_no, r.reason] as const),
+      ...own.map((row_no) => [row_no, ACADEMY] as const),
+    ]);
     return rows.flatMap((r) => {
       const reason = reasons.get(r.row_no);
       return reason === undefined ? [] : [{ ...r, state: 'invalid', reason }];

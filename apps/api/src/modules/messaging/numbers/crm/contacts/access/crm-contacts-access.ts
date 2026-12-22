@@ -12,11 +12,11 @@ import type { CrmContactsViewer, CrmSeenSplit } from './access.types';
 
 const contactsRoleSchema = z.enum(['admin', 'sales']);
 
-/** The keys crm_contacts_visible asks of a non-admin before it shows any contact. */
+/** The keys a role needs to read a contact back (crm_contacts_visible); an admin-based role too. */
 const READ_KEYS = z
   .record(contactsRoleSchema, z.array(permissionSchema).readonly())
   .readonly()
-  .decode({ admin: [], sales: ['contacts.read', 'inbox.read'] });
+  .decode({ admin: ['contacts.read'], sales: ['contacts.read', 'inbox.read'] });
 
 /**
  * Who may ask what of the contacts (docs/77-crm-contacts-plan «Who sees whom»). The route holds

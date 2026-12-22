@@ -10,6 +10,7 @@ const ROW = 'row_no, cells, state, reason';
 const ROW_NOS_PER_URL = 500;
 /** The reason of a row folded into an earlier row of the same file. */
 export const REPEATED = 'repeated';
+const HELD = 'state.eq.invalid,reason.eq.academy_number';
 
 const kindOf = (h: CrmHeldRow): string => `${h.state}|${h.reason}`;
 
@@ -18,11 +19,14 @@ const kindOf = (h: CrmHeldRow): string => `${h.state}|${h.reason}`;
 export class CrmImportRowsRepo {
   constructor(@Inject(DB) private readonly db: Db) {}
 
-  /** Every row in row order: bounded by the upload's 5,000-row limit. */
-  async all(id: string, state?: 'invalid'): Promise<CrmImportRowRecord[]> {
+  /**
+   * Every row in row order: bounded by the upload's 5,000-row limit. 'held': the rows the
+   * invalid-rows download lists, the invalid ones and the academy's own numbers the run skipped.
+   */
+  async all(id: string, only?: 'held'): Promise<CrmImportRowRecord[]> {
     return readAll((from, to) => {
       const q = this.db.from('contact_import_rows').select(ROW).eq('import_id', id);
-      return (state === undefined ? q : q.eq('state', state)).order('row_no').range(from, to);
+      return (only === undefined ? q : q.or(HELD)).order('row_no').range(from, to);
     });
   }
 

@@ -1,4 +1,4 @@
-import { crmImportInvalidReasonSchema } from '@ab/shared';
+import { crmImportInvalidReasonSchema, crmImportListedSkipSchema } from '@ab/shared';
 import { ar } from '@/common/infra/i18n/server-text';
 import { safeText, toCsv } from '@/modules/reporting/exports';
 import type { CrmImportRowRecord } from '@/modules/messaging/numbers/crm/contacts/store';
@@ -11,14 +11,19 @@ const PHONE_CELL = /^\+[0-9]{1,20}$/;
 
 const cellOf = (cell: string): string => (PHONE_CELL.test(cell) ? cell : safeText(cell));
 
+const skipOf = (reason: string | null): string => {
+  const skip = crmImportListedSkipSchema.safeParse(reason);
+  return skip.success ? ar.crm.contacts.api.skipReasons[skip.data] : (reason ?? '');
+};
+
 const reasonOf = (reason: string | null): string => {
   const known = crmImportInvalidReasonSchema.safeParse(reason);
-  const words = ar.crm.contacts.api.invalidReasons;
-  return known.success ? words[known.data] : (reason ?? '');
+  return known.success ? ar.crm.contacts.api.invalidReasons[known.data] : skipOf(reason);
 };
 
 /**
- * The invalid-rows download: each held-back row's original cells and why, every typed cell
+ * The invalid-rows download: each held-back row (and each academy number the import refuses)
+ * with its original cells and why, every typed cell
  * escaped against formulas (safeText: a leading = + - @ gets an apostrophe) except a phone.
  */
 export function invalidCsv(columns: readonly string[], rows: readonly CrmImportRowRecord[]) {

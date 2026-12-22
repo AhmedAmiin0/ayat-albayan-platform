@@ -50,15 +50,23 @@ describe('CrmContactWritesRepo', () => {
     expect([status, body]).toEqual([409, expect.objectContaining({ code: 'handle_taken' })]);
   });
 
-  it('a number is taken when a contact holds it or a teacher does (a teacher-only number)', async () => {
+  it('a number is taken by a contact, a teacher or the academy itself (its own number)', async () => {
+    const none = { data: [] };
     const { db, calls } = fakeDb({
-      contact_identities: [{ data: [] }, { data: [{ contact_id: C1 }] }, { data: [] }],
-      teachers: [{ data: [{ id: C1 }] }, { data: [] }, { data: [] }],
+      contact_identities: [none, { data: [{ contact_id: C1 }] }, none, none],
+      teachers: [{ data: [{ id: C1 }] }, none, none, none],
+      wa_numbers: [none, none, { data: [{ id: C1 }] }, none],
     });
     const repo = new CrmContactWritesRepo(db);
     expect(await repo.phoneTaken(PHONE)).toBe(true);
     expect(await repo.phoneTaken(PHONE)).toBe(true);
+    expect(await repo.phoneTaken(PHONE)).toBe(true);
     expect(await repo.phoneTaken(PHONE)).toBe(false);
+    expect(calls.filter((c) => c.table === 'wa_numbers').slice(0, 3)).toEqual([
+      { table: 'wa_numbers', method: 'select', args: ['id'] },
+      { table: 'wa_numbers', method: 'eq', args: ['display_phone_e164', PHONE] },
+      { table: 'wa_numbers', method: 'limit', args: [1] },
+    ]);
     expect(calls.filter((c) => c.table === 'teachers').slice(0, 3)).toEqual([
       { table: 'teachers', method: 'select', args: ['id'] },
       { table: 'teachers', method: 'eq', args: ['phone_e164', PHONE] },

@@ -27,6 +27,8 @@ const asMatch = (refused: boolean): CrmImportMatch => ({
   contact_id: refused ? null : 'c0000000-0000-4000-8000-000000000071',
   has_phone: true,
   refused,
+  own_number: false,
+  has_owner: false,
 });
 
 /** `known`: the numbers the platform holds; `refused`: teacher-only numbers. */
@@ -115,7 +117,9 @@ export function importStore(
     return totals;
   });
   m.importRows.all.mockImplementation(async (_id: string, only?: string) =>
-    state.rows.filter((r) => only === undefined || r.state === only),
+    state.rows.filter(
+      (r) => only === undefined || r.state === 'invalid' || r.reason === 'academy_number',
+    ),
   );
   m.importRows.first.mockImplementation(async () => state.rows[0]?.cells ?? []);
   m.importRows.repeated.mockImplementation(

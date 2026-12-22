@@ -82,9 +82,9 @@ export class CrmContactWritesRepo {
     });
   }
 
-  /** Whether a contact or a teacher already holds this number (a teacher-only one has none). */
+  /** Whether a contact, a teacher or the academy (its own WhatsApp number) holds this number. */
   async phoneTaken(phone: string): Promise<boolean> {
-    const [identities, teachers] = await Promise.all([
+    const holders = await Promise.all([
       this.db
         .from('contact_identities')
         .select('contact_id')
@@ -92,8 +92,9 @@ export class CrmContactWritesRepo {
         .eq('external_id', phone)
         .limit(1),
       this.db.from('teachers').select('id').eq('phone_e164', phone).limit(1),
+      this.db.from('wa_numbers').select('id').eq('display_phone_e164', phone).limit(1),
     ]);
-    return rows(identities).length + rows(teachers).length > 0;
+    return holders.some((found) => rows(found).length > 0);
   }
 
   /** The contacts the tag was really added to (contact.tag_added once per add). */

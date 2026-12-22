@@ -127,11 +127,16 @@ export class CrmImportsRepo {
     return new Map(matched.map(({ key, ...match }) => [key, match]));
   }
 
-  /** Each name's tag, found or made (an archived one brought back), by the name as given. */
+  /**
+   * Each name's tag, found or made (an archived one brought back), by the name as given. The
+   * names go in batches of MAX_ROWS, one after another: the RPC's answer is cut at max_rows.
+   */
   async tags(names: readonly string[], by: string): Promise<Map<string, string>> {
-    if (names.length === 0) return new Map();
-    const found = rows(
-      await this.db.rpc('crm_contacts_import_tags', { p_names: [...names], p_by: by }),
+    const ask = async (names: readonly string[]) =>
+      rows(await this.db.rpc('crm_contacts_import_tags', { p_names: [...names], p_by: by }));
+    const found = await chunks(names, MAX_ROWS).reduce<Promise<{ name: string; tag_id: string }[]>>(
+      async (before, batch) => [...(await before), ...(await ask(batch))],
+      Promise.resolve([]),
     );
     return new Map(found.map((t) => [t.name, t.tag_id]));
   }

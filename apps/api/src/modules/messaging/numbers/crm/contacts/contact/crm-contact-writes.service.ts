@@ -15,9 +15,9 @@ const TAKEN = 'taken';
  *
  * Everything is checked BEFORE any write: a non-admin needs contacts.read and inbox.read (or
  * the contact written could not be read back), a taken handle is 409 handle_taken and a number
- * a contact or a teacher holds is 409 phone_taken. A create writes its handles in the same
- * transaction, so a handle taken in a race rolls it back with the same 409. An edit's handles
- * are written one by one after the check.
+ * a contact, a teacher or the academy (one of its own numbers) holds is 409 phone_taken. A
+ * create writes its handles in the same transaction, so a handle taken in a race rolls it back
+ * with the same 409. An edit's handles are written one by one after the check.
  */
 @Injectable()
 export class CrmContactWritesService {

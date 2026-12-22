@@ -56,7 +56,7 @@ describe('POST /crm/contacts', () => {
     expect(t.writes.create).not.toHaveBeenCalled();
   });
 
-  it('a number a contact or a teacher holds is 409 phone_taken, nothing written', async () => {
+  it('a number a contact, a teacher or the academy holds is 409 phone_taken, nothing written', async () => {
     t.writes.phoneTaken.mockResolvedValue(true);
     const res = await t.call(create({ phone: PHONE }));
     expect([res.statusCode, res.json().code]).toEqual([409, 'phone_taken']);
@@ -64,13 +64,15 @@ describe('POST /crm/contacts', () => {
     expect(t.writes.create).not.toHaveBeenCalled();
   });
 
-  it('a non-admin needs contacts.read and inbox.read before anything is written', async () => {
+  it('a non-admin needs contacts.read and inbox.read, an admin role contacts.read', async () => {
     t.keys.set(USERS.sales.id, ['contacts.edit', 'contacts.read']);
     expect((await t.call(create({ phone: PHONE }))).statusCode).toBe(403);
     t.keys.set(USERS.sales.id, ['contacts.edit', 'inbox.read']);
     expect((await t.call(create({ phone: PHONE }))).statusCode).toBe(403);
-    expect(t.writes.create).not.toHaveBeenCalled();
     t.keys.set(USERS.admin.id, ['contacts.edit']);
+    expect((await t.call(create({ phone: PHONE }, 'admin'))).statusCode).toBe(403);
+    expect(t.writes.create).not.toHaveBeenCalled();
+    t.keys.set(USERS.admin.id, ['contacts.edit', 'contacts.read']);
     expect((await t.call(create({ phone: PHONE }, 'admin'))).statusCode).toBe(201);
   });
 
