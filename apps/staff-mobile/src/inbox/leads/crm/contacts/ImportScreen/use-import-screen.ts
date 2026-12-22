@@ -1,18 +1,26 @@
-import { crmImportQuery } from '@ab/client-core';
-import { CRM_IMPORT_MAX_BYTES, type CrmImport } from '@ab/shared';
-import { useQuery } from '@tanstack/react-query';
+import type { CrmImport } from '@ab/shared';
 import { useState } from 'react';
 import { t } from '@ab/mobile-kit';
-import { catalogCalls, catalogWrites } from '@/inbox/leads/crm/contacts/contacts-api';
-import { contactErrorText } from '@/inbox/leads/crm/contacts/contact-words';
+import { catalogWrites } from '@/inbox/leads/crm/contacts/contacts-api';
+import { lastWriteError } from '@/inbox/leads/crm/contacts/contact-errors';
 import { useCatalogScreen } from '@/inbox/leads/crm/contacts/use-catalog-screen';
 import { useContactsWrite } from '@/inbox/leads/crm/contacts/use-contacts-write';
-import { csvPicker } from './picker';
 import { firstChoices, settingsOf } from './import-settings';
 import { importSteps } from './import-steps';
 import type { ImportChoices, ImportStep } from './ImportScreen.types';
+import { useImportFile } from './use-import-file';
+import { startedElsewhere, useImportRun } from './use-import-run';
 
 const STEPS = ['pick', 'map', 'review', 'run'] as const;
+
+const EMPTY: ImportChoices = {
+  mapping: [],
+  rule: 'fill',
+  country: 'SA',
+  tag: '',
+  newTag: '',
+  owner: 'none',
+};
 
 /** «Step 2 of 4: …» in words. */
 const stepText = (step: ImportStep): string =>
@@ -21,45 +29,45 @@ const stepText = (step: ImportStep): string =>
     .replace('{total}', String(STEPS.length))
     .replace('{name}', t.crm.contacts.phone.import.steps[step]);
 
-const errorOf = (error: unknown): string | null =>
-  error === undefined ? null : contactErrorText(error);
+interface Shown {
+  step: ImportStep;
+  at: ImportStep;
+  live: CrmImport | undefined;
+  job: CrmImport | null;
+}
 
-const EMPTY: ImportChoices = { mapping: [], rule: 'fill', country: 'SA', tag: '', owner: 'none' };
+/** The run's live read, else the last answer; earlier steps show the last answer. */
+const jobShown = ({ at, live, job }: Shown): CrmImport | null =>
+  (at === 'run' ? live : undefined) ?? job;
 
-/** The run's import re-read live (the Realtime map refreshes it), else the last answer. */
-const shownJob = (step: ImportStep, live: CrmImport | undefined, last: CrmImport | null) =>
-  step === 'run' ? (live ?? last) : last;
+/** A 409 import_started is no error: the screen shows that run instead. */
+const shownError = (s: Shown, failure: string | null): string | null =>
+  s.at === s.step ? failure : null;
 
 /**
  * pick → map → review → run. Nothing is written before the run; the run's report is re-read when
- * contact.import_finished arrives (the Realtime map), never polled.
+ * contact.import_finished arrives and whenever the screen comes back, never polled.
  */
 export function useImportScreen() {
   const { access, back } = useCatalogScreen();
   const [step, setStep] = useState<ImportStep>('pick');
   const [job, setJob] = useState<CrmImport | null>(null);
   const [choices, setChoices] = useState<ImportChoices | null>(null);
-  const [tooBig, setTooBig] = useState(false);
-  const upload = useContactsWrite(catalogWrites.upload, (made: CrmImport) => {
-    setJob(made);
-    setChoices(firstChoices(made));
-    setStep('map');
-  });
-  const preview = useContactsWrite(catalogWrites.preview, (seen: CrmImport) => {
+  const land = (next: ImportStep) => (seen: CrmImport) => {
     setJob(seen);
-    setStep('review');
-  });
-  const run = useContactsWrite(catalogWrites.run, () => setStep('run'));
-  const id = job?.id ?? '';
-  const live = useQuery({ ...crmImportQuery(catalogCalls, id), enabled: step === 'run' });
-  const failed = [upload, preview, run].find((m) => m.isError);
-  const pick = async () => {
-    const file = await csvPicker.pick();
-    const fits = file !== null && file.size <= CRM_IMPORT_MAX_BYTES;
-    setTooBig(file !== null && !fits);
-    if (fits) upload.mutate({ file_name: file.name, data_base64: file.base64 });
+    setStep(next);
   };
-  const busy = [upload, preview, run].some((m) => m.isPending);
+  const file = useImportFile((made: CrmImport) => {
+    setChoices(firstChoices(made));
+    land('map')(made);
+  });
+  const preview = useContactsWrite(catalogWrites.preview, land('review'));
+  const run = useContactsWrite(catalogWrites.run, land('run'));
+  const at = startedElsewhere(preview.error) ? 'run' : step;
+  const id = job?.id ?? '';
+  const shown: Shown = { step, at, live: useImportRun(id, at === 'run').data, job };
+  const writes = [file.upload, preview, run];
+  const busy = writes.some((m) => m.isPending);
   const actions = {
     setChoices,
     toReview: () => preview.mutate({ id, patch: settingsOf(choices ?? EMPTY) }),
@@ -71,10 +79,10 @@ export function useImportScreen() {
   return {
     allowed: access.can('contacts.import'),
     back,
-    stepText: stepText(step),
-    pick: () => void pick(),
+    stepText: stepText(at),
+    pick: file.pick,
     busy,
-    error: tooBig ? t.crm.contacts.common.errors.file_too_large : errorOf(failed?.error),
-    parts: importSteps({ step, job: shownJob(step, live.data, job), choices, busy, actions }),
+    error: file.problem ?? shownError(shown, lastWriteError(writes)),
+    parts: importSteps({ step: at, job: jobShown(shown), choices, busy, actions }),
   };
 }

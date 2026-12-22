@@ -7,7 +7,14 @@ import type { CsvPicker } from './csv-pick.port';
 // Android names a CSV several ways; the server checks the name and the bytes again.
 const CSV_TYPES = ['text/csv', 'text/comma-separated-values', 'application/vnd.ms-excel', 'text/*'];
 
-/** expo-document-picker (already in the build): the cached copy's bytes, as base64. */
+/** A size the picker reports as zero or over the limit is refused unread (never held in memory). */
+const worthReading = (size: number | undefined): boolean =>
+  size === undefined || (size > 0 && size <= CRM_IMPORT_MAX_BYTES);
+
+/**
+ * expo-document-picker (already in the build): the cached copy's bytes, as base64. A size the
+ * picker does not know is the bytes' own; a file that cannot be read rejects.
+ */
 export const expoCsvPicker: CsvPicker = {
   pick: async () => {
     const result = await DocumentPicker.getDocumentAsync({
@@ -16,9 +23,7 @@ export const expoCsvPicker: CsvPicker = {
     });
     const asset = result.canceled ? undefined : result.assets[0];
     if (!asset) return null;
-    // A file over the limit is refused before it is read into memory (the API says file_too_large).
-    const size = asset.size ?? 0;
-    const base64 = size > CRM_IMPORT_MAX_BYTES ? '' : toBase64(await readPickedBytes(asset.uri));
-    return { name: asset.name, size, base64 };
+    const bytes = worthReading(asset.size) ? await readPickedBytes(asset.uri) : new ArrayBuffer(0);
+    return { name: asset.name, size: asset.size ?? bytes.byteLength, base64: toBase64(bytes) };
   },
 };
