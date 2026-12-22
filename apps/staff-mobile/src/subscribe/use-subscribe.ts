@@ -3,7 +3,7 @@ import type { QuoteResponse, SubscriptionPricing, SubscriptionView } from '@ab/m
 import { subscriptionRoutes } from '@ab/shared';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
-import { call } from '@ab/mobile-kit';
+import { call, pathKey } from '@ab/mobile-kit';
 import { requestId } from '@/core/lib/http/request-id';
 import { subscriptionKeys } from '@/core/lib/keys';
 import { priceChangedQuote } from '@/subscribe/price-changed';
@@ -69,7 +69,9 @@ export function useCreateSubscription() {
       client.setQueryData(subscriptionKeys.quote(input.studentId, input.pricing), fresh);
     },
     onSettled: (_data, _error, input) => {
-      for (const key of [['threads'], ['leads'], ['students', input.studentId]])
+      // The lists only: a refused price keeps the fresh quote set above.
+      const lists = [[...pathKey('/subscriptions'), 'list'], pathKey('/receivables')];
+      for (const key of [['threads'], ['leads'], ['students', input.studentId], ...lists])
         void client.invalidateQueries({ queryKey: key });
     },
   });

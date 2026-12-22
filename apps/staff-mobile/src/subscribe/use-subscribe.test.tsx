@@ -54,3 +54,15 @@ test('a changed day on the same screen keeps the key: one package per open scree
   await act(() => result.current.mutateAsync({ ...input, startsOn: '2026-10-04' }));
   expect(keyOf(1)).toBe(keyOf(0));
 });
+
+test('a saved package makes the packages and receivables lists stale', async () => {
+  mockApiSend.mockResolvedValue(saved('new-sub'));
+  const client = createTestQueryClient();
+  const lists = [['subscriptions', 'list', { page: 1 }], ['receivables']];
+  lists.forEach((key) => client.setQueryData(key, { items: [] }));
+  const { result } = await renderHook(() => useCreateSubscription(), {
+    wrapper: queryWrapper(client),
+  });
+  await act(() => result.current.mutateAsync(input));
+  lists.forEach((key) => expect(client.getQueryState(key)?.isInvalidated).toBe(true));
+});

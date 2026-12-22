@@ -3,7 +3,7 @@ import type { Page } from '@ab/core';
 import { paymentCreateSchema, type PaymentView, type StudentBalanceView } from '@ab/money';
 import { useMutation, useQueryClient, type Query } from '@tanstack/react-query';
 import { useState } from 'react';
-import { call } from '@ab/mobile-kit';
+import { call, pathKey } from '@ab/mobile-kit';
 import { requestId } from '@/core/lib/http/request-id';
 import { useAttachmentPaths } from '@/payments/receipts/attachments';
 import {
@@ -95,6 +95,9 @@ export function useRecordPayment(studentId: string) {
     onSettled: () => {
       void client.invalidateQueries({ queryKey: paymentKeys.all });
       void client.invalidateQueries({ queryKey: studentKeys.one(studentId) });
+      // What the package still owes: the packages and receivables lists in the other tab.
+      for (const queryKey of [[...pathKey('/subscriptions'), 'list'], pathKey('/receivables')])
+        void client.invalidateQueries({ queryKey });
     },
   });
 }
