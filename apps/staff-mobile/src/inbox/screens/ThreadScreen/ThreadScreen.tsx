@@ -1,5 +1,4 @@
-import { useServerNow } from '@ab/client-core';
-import { sessionWindowOpen, type ThreadLesson } from '@ab/shared';
+import type { ThreadLesson } from '@ab/shared';
 import { formatPhone } from '@ab/core';
 import { useLocalSearchParams } from 'expo-router';
 import { backWithin } from '@/core/nav/back-within';
@@ -15,7 +14,6 @@ import { MessageList } from '@/inbox/messages/components/MessageList';
 import { ReplyActionsProvider } from '@/inbox/messages/reply-actions';
 import { OwnThreadNote } from '@/inbox/thread/components/OwnThreadNote';
 import { SalesChatActions } from '@/inbox/leads/sales/SalesChatActions';
-import { SendRating } from '@/inbox/rating/SendRating';
 import { SubscriptionPanel } from '@/inbox/subscription/SubscriptionPanel';
 import { ThreadHeaderActions } from '@/inbox/thread/components/ThreadHeaderActions';
 import { ChatSearchButton } from '@/inbox/thread/search';
@@ -59,7 +57,6 @@ export function ThreadScreen() {
   const tz = useViewerTz();
   const mode = useThreadMode();
   const phone = threadParam(useLocalSearchParams<{ phone?: string; ref?: string }>(), mode);
-  const now = useServerNow();
   const base = useTreeBase();
   const teacher = mode.kind === 'teacher';
   const sales = useHolds('self.sales');
@@ -117,11 +114,6 @@ export function ThreadScreen() {
               <MessageList phone={phone} query={query} />
             </ReplyActionsProvider>
             <ChatNotice />
-            {mode.kind === 'admin' &&
-            thread?.guardian_id &&
-            !sessionWindowOpen(thread.last_inbound_at, now) ? (
-              <SendRating thread={thread} />
-            ) : null}
             {isOwnThread(mode, thread) ? (
               <OwnThreadNote />
             ) : (
