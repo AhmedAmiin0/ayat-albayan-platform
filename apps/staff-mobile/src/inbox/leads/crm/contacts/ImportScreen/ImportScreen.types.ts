@@ -1,5 +1,10 @@
 import type { CrmImport } from '@ab/shared';
 
+/** The import screen's own navigation: only its `?id=` is written. */
+export interface ImportNavigation {
+  setParams: (params: { id: string | undefined }) => void;
+}
+
 /** The board's four steps. */
 export type ImportStep = 'pick' | 'map' | 'review' | 'run';
 

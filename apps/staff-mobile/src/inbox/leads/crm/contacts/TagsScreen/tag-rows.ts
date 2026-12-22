@@ -26,10 +26,10 @@ interface TagActs {
 
 export const tagRow = (tag: CrmTag, act: TagActs): ActionRow => ({
   key: tag.id,
-  title: tag.name,
-  subtitle: lineOf(tag),
-  // The chip names the tone: the tag's name is drawn once, as the title, where a long one shrinks
-  // and never squeezes the row's buttons.
+  // The row's title is one line and cuts with «…»: the name is drawn once, on the detail line
+  // that wraps in full beside the buttons; the chip names the tone.
+  title: lineOf(tag),
+  detail: tag.name,
   chip: { label: TONES[tag.color]?.label ?? '', tone: tag.color },
   actions: manageActions({
     name: tag.name,

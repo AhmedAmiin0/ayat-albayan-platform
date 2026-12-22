@@ -33,6 +33,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   mockApi.reset();
   routeParams().params = {};
+  routeParams().focused = null;
   answerContacts(mockApi);
   serveImport(mockApi);
   jest.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('Name,Phone\n'));
@@ -49,6 +50,15 @@ test('the uploaded import’s id goes into the route; back to picking takes it o
   await fireEvent.press(map.getByRole('button', { name: t.common.back }));
   expect(await screen.findByRole('button', { name: I.pick })).toBeTruthy();
   expect(routeParams().params.id).toBeUndefined();
+});
+
+test('an upload answering while another route has the focus writes only the import screen', async () => {
+  await renderWithQuery(<ImportScreen />, contactsClient());
+  routeParams().focused = { id: 'c1000000-0000-4000-8000-000000000001' };
+  await fireEvent.press(await screen.findByRole('button', { name: I.pick }));
+  expect(await screen.findByTestId('import-map')).toBeTruthy();
+  expect(routeParams().focused).toEqual({ id: 'c1000000-0000-4000-8000-000000000001' });
+  expect(routeParams().params).toEqual({ id: IMPORT_ID });
 });
 
 test('coming back to a failed import: its report, its rule and «أكمل الاستيراد»', async () => {

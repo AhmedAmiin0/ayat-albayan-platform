@@ -33,6 +33,13 @@ const stepText = (step: ImportStep): string =>
 const shownError = (error: unknown, failure: string | null): string | null =>
   startedElsewhere(error) ? null : failure;
 
+/**
+ * The run step shows an error only while the import failed: a lost answer of POST run stands
+ * beside an import that runs or has finished, which the re-read shows.
+ */
+const quietRun = (step: ImportStep, job: CrmImport | null): boolean =>
+  step === 'run' && job?.status !== 'failed';
+
 /** Each import (a new upload, or one opened again from the route) starts from its guesses. */
 function useImportChoices(job: CrmImport | null) {
   const [choices, setChoices] = useState<ImportChoices | null>(null);
@@ -85,7 +92,9 @@ export function useImportScreen() {
     stepText: stepText(step),
     pick: file.pick,
     busy,
-    error: file.problem ?? shownError(lastError, lastWriteError(writes)),
+    error: quietRun(step, imp.job)
+      ? null
+      : (file.problem ?? shownError(lastError, lastWriteError(writes))),
     parts: importSteps({ step, job: imp.job, choices, busy, actions }),
   };
 }

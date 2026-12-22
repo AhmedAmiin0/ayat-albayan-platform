@@ -2,9 +2,10 @@ import { id as uuid } from '@ab/core';
 import { apiErrorCode, crmContactsKeys, crmImportQuery } from '@ab/client-core';
 import type { CrmImport } from '@ab/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useNavigation } from 'expo-router';
 import { useScreenFocused } from '@ab/mobile-kit';
 import { catalogCalls } from '@/inbox/leads/crm/contacts/contacts-api';
+import type { ImportNavigation } from './ImportScreen.types';
 
 /** 409 import_started: the import already runs (another tap, another phone), so show its run. */
 export const startedElsewhere = (error: unknown): boolean =>
@@ -29,6 +30,7 @@ const openImport = (id: string | null, read: CrmImport | undefined): CrmImport |
  */
 export function useImportRun(allowed: boolean) {
   const client = useQueryClient();
+  const navigation = useNavigation<ImportNavigation>();
   const focused = useScreenFocused();
   const importId = useImportId();
   const asked = importId ?? '';
@@ -43,6 +45,7 @@ export function useImportRun(allowed: boolean) {
     /** A write's answer is the import as it stands: kept before the write's own re-read. */
     keep: (imp: CrmImport) => client.setQueryData(crmContactsKeys.import(imp.id), imp),
     refresh: () => void client.invalidateQueries({ queryKey: crmContactsKeys.import(asked) }),
-    open: (next: string | undefined) => router.setParams({ id: next }),
+    /** This screen's own params: a slow upload must not write into a route focused since. */
+    open: (next: string | undefined) => navigation.setParams({ id: next }),
   };
 }

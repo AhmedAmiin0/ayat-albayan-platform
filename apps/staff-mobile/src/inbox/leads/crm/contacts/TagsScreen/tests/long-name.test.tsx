@@ -36,3 +36,20 @@ test('a 60-character tag: its name drawn once, its tone named on the chip, both 
   expect(screen.getByRole('button', { name: G.editOne.replace('{name}', LONG) })).toBeTruthy();
   expect(screen.getByRole('button', { name: G.archiveOne.replace('{name}', LONG) })).toBeTruthy();
 });
+
+test('two names that share a long beginning each wrap in full, drawn once, buttons kept', async () => {
+  const start = 'عملاء معرض الكتاب الدولي في الرياض ';
+  const names = [`${start}الأول`, `${start}الثاني`];
+  const tags = names.map((name, i) =>
+    tagOf({ id: `c1000000-0000-4000-8000-00000000001${i}`, name }),
+  );
+  answerContacts(mockApi, { tags });
+  await renderWithQuery(<TagsScreen />, contactsClient());
+  for (const name of names) {
+    const [line, ...again] = await screen.findAllByText(name);
+    expect(again).toEqual([]);
+    expect(line?.props.numberOfLines).toBeUndefined();
+    expect(screen.getByRole('button', { name: G.editOne.replace('{name}', name) })).toBeTruthy();
+    expect(screen.getByRole('button', { name: G.archiveOne.replace('{name}', name) })).toBeTruthy();
+  }
+});
