@@ -80,16 +80,21 @@ test('each bubble names its own line', async () => {
   expect(screen.getAllByText(NOTIFICATIONS)).toHaveLength(1);
 });
 
-test.each(['chat', 'notifications'] as const)(
-  'open window, reply line %s: no «your reply goes via …» note (owner 2026-10-27: «Remove this»)',
-  async (line) => {
-    await render({
-      messages: [{ ...inbound, line: 'chat' }],
-      thread: { ...openWindow, last_inbound_line: line, reply_line: line },
-    });
-    expect(anyReplyFrom()).toHaveLength(0);
-  },
-);
+test('answered from the notifications number: the composer says so', async () => {
+  await render({
+    messages: [{ ...inbound, line: 'notifications' }],
+    thread: { ...openWindow, last_inbound_line: 'notifications', reply_line: 'notifications' },
+  });
+  expect(screen.getByText(replyFrom(NOTIFICATIONS))).toBeTruthy();
+});
+
+test('answered from the chat number, the usual one: no note', async () => {
+  await render({
+    messages: [{ ...inbound, line: 'chat' }],
+    thread: { ...openWindow, last_inbound_line: 'chat', reply_line: 'chat' },
+  });
+  expect(anyReplyFrom()).toHaveLength(0);
+});
 
 test('no note when there is no reply line (a single line)', async () => {
   await render({
@@ -102,7 +107,7 @@ test('no note when there is no reply line (a single line)', async () => {
 test('no note when the window is closed, even with a line', async () => {
   await render({
     messages: [inbound],
-    thread: { ...closedWindow, last_inbound_line: 'chat', reply_line: 'chat' },
+    thread: { ...closedWindow, last_inbound_line: 'notifications', reply_line: 'notifications' },
   });
   expect(await screen.findByText(t.inbox.reopenBar.closed)).toBeTruthy();
   expect(anyReplyFrom()).toHaveLength(0);

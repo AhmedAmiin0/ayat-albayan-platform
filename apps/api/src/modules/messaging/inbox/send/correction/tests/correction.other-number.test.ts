@@ -57,22 +57,22 @@ describe('a correction from another line than its original', () => {
   });
   afterEach(() => vi.unstubAllEnvs());
 
-  it('chat window closed, notifications window open: held on chat (chat first)', async () => {
+  it('only the notifications window open: leaves from it, with no reply context', async () => {
     queries.thread.mockResolvedValue(
       threadRow({ last_chat_inbound_at: at(30), last_notifications_inbound_at: at(1) }),
     );
     await correct();
     expect(outbox.queue).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ line: 'chat', error_code: 'awaiting_reply' }),
+      expect.objectContaining({ line: 'notifications', reply_to_wa_id: null }),
     );
   });
 
-  it('a crm chat line, chat window closed: 409 session_closed, nothing queued', async () => {
+  it('a crm chat line, every window closed: 409 session_closed, nothing queued', async () => {
     vi.stubEnv('WA_CHAT_PROVIDER', 'crm');
     vi.stubEnv('WACRM_API_BASE', 'http://wa-stub.test/crm/api/v1');
     vi.stubEnv('WACRM_API_KEY', 'crm-key-fake');
     queries.thread.mockResolvedValue(
-      threadRow({ last_chat_inbound_at: at(30), last_notifications_inbound_at: at(1) }),
+      threadRow({ last_chat_inbound_at: at(30), last_notifications_inbound_at: at(30) }),
     );
     await expect(correct()).rejects.toMatchObject({
       response: { code: 'session_closed' },
