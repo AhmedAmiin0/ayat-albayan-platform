@@ -5701,7 +5701,12 @@
       "stopOf": "Stop {name}'s share",
       "requests": "Screen share requests",
       "waiting": "Your request was sent to the teacher; her answer shows here.",
-      "closeNotice": "Close the notice"
+      "closeNotice": "Close the notice",
+      "notification": {
+        "channel": "Screen sharing in lessons",
+        "title": "You are sharing your screen",
+        "text": "You are still in the lesson: everyone sees your screen and hears you if your microphone is on, until you stop sharing in the app."
+      }
     },
     "video": {
       "share": "Video by link",

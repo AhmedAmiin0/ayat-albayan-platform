@@ -128,6 +128,7 @@
           "cameraPermission": "نحتاج إلى الكاميرا لتصوير الصور وإرسالها إلى الأكاديمية، وللظهور بالفيديو في الحلقات من داخل التطبيق."
         }
       ],
+      "../../packages/mobile-kit/plugins/share-voice/app.plugin.ts",
       [
         "@livekit/react-native-expo-plugin",
         {
