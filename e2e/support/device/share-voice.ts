@@ -58,6 +58,9 @@ export function shareVoice(name: string): ShareVoice {
   const records = audio
     .split('\n')
     .filter((line) => /silenced|RecordActivityMonitor|riid/i.test(line));
+  const log = shell('logcat -d -s MediaProjectionService:* ActivityManager:W AndroidRuntime:E');
+  const fgs = log.split('\n').filter((line) => /MediaProjection|microphone|foreground/i.test(line));
+  console.log(`SHARE-VOICE ${name} logcat:\n${fgs.slice(-30).join('\n')}`);
   console.log(`SHARE-VOICE ${name} audio:\n${records.slice(0, 40).join('\n')}`);
   return {
     shareService: services.includes('MediaProjectionService'),
