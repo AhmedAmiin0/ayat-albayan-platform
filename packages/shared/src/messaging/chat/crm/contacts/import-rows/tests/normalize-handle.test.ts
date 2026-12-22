@@ -10,6 +10,8 @@ describe('normalizeHandle', () => {
     ['http://m.facebook.com/test.page#about', 'test.page'],
     ['facebook.com/@test.page', 'test.page'],
     ['FB.com/test.page', 'test.page'],
+    ['  https://instagram.com/test.handle/reels  ', 'test.handle'],
+    ['instagram.community', 'instagram.community'],
   ])('reads %j as %s', (raw, handle) => {
     expect(normalizeHandle(raw)).toBe(handle);
   });

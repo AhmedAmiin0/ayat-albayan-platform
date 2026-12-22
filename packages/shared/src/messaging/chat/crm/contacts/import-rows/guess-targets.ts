@@ -50,8 +50,9 @@ export function guessTargets(
     const folded = fold(cell);
     const field = fields.find((f) => fold(f.name) === folded);
     if (field !== undefined) return { kind: 'field', field_id: field.id };
-    const kind = FOLDED.find(([k, synonyms]) => !used.has(k) && names(folded, synonyms))?.[0];
-    used.add(kind ?? 'ignore');
-    return { kind: kind ?? 'ignore' };
+    const hit = FOLDED.find(([kind, synonyms]) => !used.has(kind) && names(folded, synonyms));
+    const kind = hit?.[0] ?? 'ignore';
+    used.add(kind);
+    return { kind };
   });
 }

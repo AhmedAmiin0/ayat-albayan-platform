@@ -17,9 +17,13 @@ const NEW_ONE = draft(3, {
   phone: '+966500000103',
   handles: [{ channel: 'instagram', handle: 'known.page' }],
 });
+const KNOWN_BY_ONE_KEY = draft(8, {
+  phone: '+966500000199',
+  handles: [{ channel: 'instagram', handle: 'new.handle' }],
+});
 const PLAN: CrmImportPlan = {
-  rows: 7,
-  drafts: [KNOWN_PHONE, KNOWN_HANDLE, NEW_ONE],
+  rows: 8,
+  drafts: [KNOWN_PHONE, KNOWN_HANDLE, NEW_ONE, KNOWN_BY_ONE_KEY],
   invalid: [
     { row_no: 4, reason: 'invalid_phone' },
     { row_no: 5, reason: 'no_phone_or_handle' },
@@ -39,9 +43,9 @@ describe('planKeys', () => {
 describe('summarizePlan: the three duplicate rules', () => {
   it.each(['fill', 'replace'] as const)('%s counts the known people as existing', (rule) => {
     expect(summarizePlan(PLAN, EXISTING, rule)).toEqual({
-      rows: 7,
+      rows: 8,
       created: 1,
-      existing: 2,
+      existing: 3,
       skipped: 0,
       invalid: 2,
       repeated: 2,
@@ -50,10 +54,10 @@ describe('summarizePlan: the three duplicate rules', () => {
 
   it('skip counts the known people as skipped', () => {
     expect(summarizePlan(PLAN, EXISTING, 'skip')).toEqual({
-      rows: 7,
+      rows: 8,
       created: 1,
       existing: 0,
-      skipped: 2,
+      skipped: 3,
       invalid: 2,
       repeated: 2,
     });
@@ -61,7 +65,7 @@ describe('summarizePlan: the three duplicate rules', () => {
 
   it('creates every draft when nobody is known', () => {
     expect(summarizePlan(PLAN, new Set(), 'skip')).toMatchObject({
-      created: 3,
+      created: 4,
       existing: 0,
       skipped: 0,
     });

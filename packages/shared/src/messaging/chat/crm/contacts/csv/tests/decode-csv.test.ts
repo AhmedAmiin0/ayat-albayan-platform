@@ -55,6 +55,7 @@ describe('decodeCsv: UTF-8', () => {
 describe('decodeCsv: not UTF-8 falls back to windows-1256', () => {
   it.each([
     ['a lone continuation byte', bytes(0x80)],
+    ['two continuation bytes', bytes(0x82, 0x80)],
     ['a cut two-byte letter', bytes(0xd8)],
     ['a cut three-byte letter', bytes(0xe2, 0x82)],
     ['a lead followed by ASCII', bytes(0xc3, 0x41)],

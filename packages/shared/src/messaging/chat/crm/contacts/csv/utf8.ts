@@ -11,25 +11,32 @@ const LEADS: readonly (readonly [number, number, number, number, number])[] = [
   [0xf0, 0xf4, 4, 0x07, 0x10000],
 ];
 
-const isContinuation = (byte: number | undefined): byte is number =>
-  byte !== undefined && (byte & 0xc0) === 0x80;
+const isContinuation = (byte: number): boolean => (byte & 0xc0) === 0x80;
 
 const isScalar = (point: number, min: number): boolean =>
   point >= min && point <= 0x10ffff && (point < 0xd800 || point > 0xdfff);
+
+type Form = (typeof LEADS)[number];
+
+/** The bits of the lead byte and its continuation bytes; -1, no code point, when one is missing. */
+function payload(bytes: Uint8Array, at: number, form: Form): number {
+  const [, , size, mask] = form;
+  let point = (bytes[at] ?? 0) & mask;
+  for (let i = 1; i < size; i += 1) {
+    const byte = bytes[at + i] ?? 0;
+    if (!isContinuation(byte)) return -1;
+    point = (point << 6) | (byte & 0x3f);
+  }
+  return point;
+}
 
 /** The code point that starts at `at` and its byte length, or null when it is not UTF-8. */
 function readPoint(bytes: Uint8Array, at: number): readonly [number, number] | null {
   const lead = bytes[at] ?? 0;
   const form = LEADS.find(([first, last]) => lead >= first && lead <= last);
   if (form === undefined) return null;
-  const [, , size, mask, min] = form;
-  let point = lead & mask;
-  for (let i = 1; i < size; i += 1) {
-    const byte = bytes[at + i];
-    if (!isContinuation(byte)) return null;
-    point = (point << 6) | (byte & 0x3f);
-  }
-  return isScalar(point, min) ? [point, size] : null;
+  const point = payload(bytes, at, form);
+  return isScalar(point, form[4]) ? [point, form[2]] : null;
 }
 
 /** The text, or null when the bytes are not valid UTF-8. */

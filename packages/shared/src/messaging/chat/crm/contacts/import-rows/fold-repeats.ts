@@ -31,7 +31,7 @@ interface Folding extends Folded {
 
 function place(folding: Folding, draft: CrmImportDraft): void {
   const at = firstOf(folding.byKey, draft);
-  const first = at === undefined ? undefined : folding.drafts[at];
+  const first = folding.drafts[at ?? -1];
   const index = at ?? folding.drafts.length;
   const person = first === undefined ? draft : fill(first, draft);
   folding.drafts[index] = person;

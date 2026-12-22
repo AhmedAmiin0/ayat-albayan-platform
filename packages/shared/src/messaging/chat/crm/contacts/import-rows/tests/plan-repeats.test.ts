@@ -68,6 +68,25 @@ describe('planImport: rows repeated in one file are one person', () => {
     expect(result.drafts[0]?.handles).toEqual([{ channel: 'instagram', handle: 'h.one' }]);
   });
 
+  it('keeps the first handle and adds a repeat’s other one', () => {
+    const result = plan(
+      row({ phone: '0500000101', insta: 'h.one' }),
+      row({ phone: '0500000101', insta: 'h.two' }),
+    );
+    expect(result.drafts[0]?.handles).toEqual([
+      { channel: 'instagram', handle: 'h.one' },
+      { channel: 'instagram', handle: 'h.two' },
+    ]);
+  });
+
+  it('folds tags by their lower case only', () => {
+    const result = plan(
+      row({ phone: '0500000101', tags: 'ß' }),
+      row({ phone: '0500000101', tags: 'SS,ß' }),
+    );
+    expect(result.drafts[0]?.tag_names).toEqual(['ß', 'SS']);
+  });
+
   it('keeps the first phone when a repeat by handle has another one', () => {
     const result = plan(
       row({ insta: 'h', phone: '0500000101' }),

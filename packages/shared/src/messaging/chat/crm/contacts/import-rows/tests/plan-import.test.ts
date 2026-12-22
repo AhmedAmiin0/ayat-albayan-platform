@@ -99,6 +99,18 @@ describe('planImport: one row becomes one draft', () => {
   });
 });
 
+describe('planImport: tags and blank field cells', () => {
+  it('dedupes tags by their lower case only', () => {
+    const cells = row({ phone: '0500000101', tags: 'ß,SS,ss' });
+    expect(plan([cells]).drafts[0]?.tag_names).toEqual(['ß', 'SS']);
+  });
+
+  it('skips a field cell of spaces instead of refusing the row', () => {
+    const cells = row({ phone: '0500000101', city: '   ', age: ' ' });
+    expect(plan([cells]).drafts[0]?.values).toEqual({});
+  });
+});
+
 describe('planImport: invalid rows are held back with their reason', () => {
   it.each([
     ['no phone and no handle', row({ name: 'x', tags: 'مهتم' }), 'no_phone_or_handle'],

@@ -12,7 +12,7 @@ import type { CsvParsed } from './csv.types';
 // sticky regex reads a field and what ends it, so a 5,000-row file is read in one linear pass.
 const QUOTED = '"([^"]*(?:""[^"]*)*)"';
 const QUOTED_ANYWHERE = new RegExp(QUOTED, 'g');
-const FIRST_LINE = new RegExp(`^(?:${QUOTED}|[^"\\r\\n])*`);
+const HEADER_LINE = new RegExp(`^((?:${QUOTED}|[^"\\r\\n])*)[\\s\\S]*$`);
 
 const IN_CLASS = z
   .record(csvDelimiterSchema, z.string())
@@ -26,8 +26,8 @@ const tokenOf = (delimiter: CsvDelimiter): RegExp => {
 
 /** The delimiter used most in the header line outside quotes; a comma on a tie. */
 function detectDelimiter(text: string): CsvDelimiter {
-  const line = (FIRST_LINE.exec(text)?.[0] ?? '').replace(QUOTED_ANYWHERE, '');
-  const count = (d: CsvDelimiter): number => line.split(d).length - 1;
+  const line = text.replace(HEADER_LINE, '$1').replace(QUOTED_ANYWHERE, '');
+  const count = (d: CsvDelimiter): number => line.split(d).length;
   return CSV_DELIMITERS.reduce<CsvDelimiter>((best, d) => (count(d) > count(best) ? d : best), ',');
 }
 
