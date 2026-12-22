@@ -6,5 +6,6 @@ export interface ImportMapProps {
   choices: ImportChoices;
   onChange: (next: ImportChoices) => void;
   onNext: () => void;
+  onBack: () => void;
   busy: boolean;
 }

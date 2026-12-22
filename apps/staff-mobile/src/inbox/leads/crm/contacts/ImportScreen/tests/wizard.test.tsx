@@ -1,5 +1,5 @@
 import { refreshCrmInbox } from '@ab/client-core';
-import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react-native';
 import * as DocumentPicker from 'expo-document-picker';
 import { Share } from 'react-native';
 import { t } from '@ab/mobile-kit';
@@ -119,4 +119,14 @@ test('a cancelled pick sends nothing', async () => {
   await fireEvent.press(await screen.findByRole('button', { name: I.pick }));
   await waitFor(() => expect(pick).toHaveBeenCalled());
   expect(mockApi.writes()).toEqual([]);
+});
+
+test('back from the mapping returns to picking another file', async () => {
+  picked(CSV.length);
+  await renderWithQuery(<ImportScreen />, contactsClient());
+  await fireEvent.press(await screen.findByRole('button', { name: I.pick }));
+  const map = await screen.findByTestId('import-map');
+  await fireEvent.press(within(map).getByRole('button', { name: t.common.back }));
+  expect(screen.queryByTestId('import-map')).toBeNull();
+  expect(screen.getByRole('button', { name: I.pick })).toBeTruthy();
 });

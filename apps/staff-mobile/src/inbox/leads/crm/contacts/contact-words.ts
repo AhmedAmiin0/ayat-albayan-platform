@@ -1,6 +1,5 @@
 import { LEAD_STATUSES, STUDENT_STATUSES } from '@ab/catalog';
-import { apiErrorCode } from '@ab/client-core';
-import { formatPhone } from '@ab/core';
+import { apiErrorCode, maskContactPhone } from '@ab/client-core';
 import type { CrmBulkResult, CrmContactRow, CrmContactStage, CrmSkipReason } from '@ab/shared';
 import { ltr, t } from '@ab/mobile-kit';
 import { z } from 'zod';
@@ -16,12 +15,8 @@ const STAGE_WORDS = new Map<string, string>([
 
 export const stageWord = (stage: CrmContactStage): string => STAGE_WORDS.get(stage) ?? '';
 
-/** The board's masked number: country code, first group and last, «+966 55 ••• 4412». */
-export function maskedPhone(e164: string): string {
-  const parts = formatPhone(e164).split(' ');
-  if (parts.length < 4) return ltr(formatPhone(e164));
-  return ltr([...parts.slice(0, 2), '•••', ...parts.slice(-1)].join(' '));
-}
+/** The board's masked number, «+966 55 ••• 4412», kept left to right in Arabic text. */
+export const maskedPhone = (e164: string): string => ltr(maskContactPhone(e164));
 
 /** Under the name: the masked number, else the first handle, else the no-number word. */
 export function reachText(row: Pick<CrmContactRow, 'phones' | 'handles'>): string {

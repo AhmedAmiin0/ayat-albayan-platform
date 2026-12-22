@@ -1,4 +1,5 @@
 import { crmTagsQuery } from '@ab/client-core';
+import { counted } from '@ab/core';
 import type { CrmTag } from '@ab/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -26,7 +27,7 @@ const G = t.crm.contacts.phone.tagsScreen;
 const lineOf = (tag: CrmTag): string =>
   [
     TONES[tag.color]?.label ?? '',
-    G.count.replace('{n}', String(tag.contacts)),
+    counted(G.count, tag.contacts),
     ...(tag.archived ? [G.archived] : []),
   ].join(' · ');
 

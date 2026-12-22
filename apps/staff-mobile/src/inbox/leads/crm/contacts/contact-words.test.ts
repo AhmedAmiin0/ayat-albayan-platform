@@ -19,6 +19,11 @@ test('a number is masked: country code, first group, last group', () => {
   expect(maskedPhone('+966500000101')).not.toContain('000 0');
 });
 
+test('a number with no known grouping is masked too, never shown whole', () => {
+  expect(maskedPhone('+99912345678')).toContain('••• 5678');
+  expect(maskedPhone('+99912345678')).not.toContain('1234');
+});
+
 test('reach: the number first, else @handle, else «بلا رقم بعد»', () => {
   const handle = { channel: 'instagram' as const, handle: 'name.123' };
   expect(reachText({ phones: ['+966500000101'], handles: [handle] })).toContain('•••');

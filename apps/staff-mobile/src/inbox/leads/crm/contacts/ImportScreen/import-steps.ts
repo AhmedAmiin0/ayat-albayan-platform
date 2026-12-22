@@ -10,8 +10,8 @@ const jobAt = (i: ImportStepsInput, step: ImportStepsInput['step']): CrmImport |
 const mapPart = (i: ImportStepsInput): ImportMapProps | null => {
   const job = jobAt(i, 'map');
   if (job === null || i.choices === null) return null;
-  const { setChoices: onChange, toReview: onNext } = i.actions;
-  return { job, choices: i.choices, onChange, onNext, busy: i.busy };
+  const { setChoices: onChange, toReview: onNext, toPick: onBack } = i.actions;
+  return { job, choices: i.choices, onChange, onNext, onBack, busy: i.busy };
 };
 
 const reviewPart = (i: ImportStepsInput): ImportReviewProps | null => {
