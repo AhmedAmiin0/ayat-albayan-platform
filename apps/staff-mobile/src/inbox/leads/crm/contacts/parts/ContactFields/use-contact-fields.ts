@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { ltr, t } from '@ab/mobile-kit';
 import { catalogCalls, contactWrites } from '@/inbox/leads/crm/contacts/contacts-api';
-import { contactErrorText } from '@/inbox/leads/crm/contacts/contact-words';
+import { contactErrorText } from '@/inbox/leads/crm/contacts/contact-errors';
 import { useContactsWrite } from '@/inbox/leads/crm/contacts/use-contacts-write';
 import type { ActionRow } from '@/inbox/leads/crm/contacts/parts/ActionRows/ActionRows.types';
 import type { ContactFieldsProps } from './ContactFields.types';

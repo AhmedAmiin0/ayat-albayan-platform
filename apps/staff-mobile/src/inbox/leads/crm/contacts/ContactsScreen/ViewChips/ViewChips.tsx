@@ -8,7 +8,7 @@ export function ViewChips(props: ViewChipsProps) {
   return (
     <FilterPills
       items={chips.items}
-      value={props.value}
+      value={chips.value}
       onChange={chips.pick}
       accessibilityLabel={t.crm.contacts.phone.list.views}
     />

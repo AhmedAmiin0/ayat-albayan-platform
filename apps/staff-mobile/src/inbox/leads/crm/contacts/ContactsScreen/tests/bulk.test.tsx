@@ -1,3 +1,4 @@
+import { counted } from '@ab/core';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
 import { mockCall } from '@ab/testing/mock-call';
@@ -45,7 +46,7 @@ async function pickBoth(keys?: readonly string[]) {
 
 test('two picked: every action the admin holds, never a broadcast', async () => {
   await pickBoth();
-  expect(screen.getByText(B.picked.replace('{n}', '2'))).toBeTruthy();
+  expect(screen.getByText(counted(B.pickedCount, 2))).toBeTruthy();
   for (const label of ALL_ACTIONS) expect(screen.getByRole('button', { name: label })).toBeTruthy();
   expect(screen.queryByText(/بث/)).toBeNull();
 });
@@ -83,7 +84,7 @@ test('add a tag: each id sent; the answer’s done and skipped are shown with th
   expect(
     await screen.findByText(B.result.replace('{done}', '1').replace('{skipped}', '1')),
   ).toBeTruthy();
-  expect(screen.getByText(`${t.crm.contacts.common.skip.already} (1)`)).toBeTruthy();
+  expect(screen.getByText(`أبو ريان: ${t.crm.contacts.common.skip.already}`)).toBeTruthy();
 });
 
 test('merge: the kept one is picked; a refusal says why in words', async () => {
@@ -94,7 +95,7 @@ test('merge: the kept one is picked; a refusal says why in words', async () => {
   await pickBoth();
   await fireEvent.press(screen.getByRole('button', { name: B.merge }));
   expect(await screen.findByText(B.mergeNote)).toBeTruthy();
-  await fireEvent.press(screen.getByRole('radio', { name: 'أبو ريان' }));
+  await fireEvent.press(screen.getByRole('radio', { name: /أبو ريان/ }));
   await fireEvent.press(screen.getByRole('button', { name: B.apply }));
   await waitFor(() =>
     expect(mockApi.writes()).toContainEqual(
@@ -104,5 +105,6 @@ test('merge: the kept one is picked; a refusal says why in words', async () => {
       }),
     ),
   );
-  expect(await screen.findByText(`${t.crm.contacts.common.skip.two_guardians} (1)`)).toBeTruthy();
+  const refused = `أم يوسف: ${t.crm.contacts.common.skip.two_guardians}`;
+  expect(await screen.findByText(refused)).toBeTruthy();
 });

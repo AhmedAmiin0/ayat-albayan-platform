@@ -1,10 +1,8 @@
 import type { CrmContactRow } from '@ab/shared';
 import { useState } from 'react';
+import { shownToggled, toggled } from './selection';
 
-const toggled = (now: readonly CrmContactRow[], row: CrmContactRow): CrmContactRow[] =>
-  now.some((p) => p.id === row.id) ? now.filter((p) => p.id !== row.id) : [...now, row];
-
-/** The picked rows (the bar needs their names to merge two); off clears them. */
+/** The picked rows (the bar needs their names); they outlive a search, filter or page. */
 export function useSelection() {
   const [on, setOn] = useState(false);
   const [picked, setPicked] = useState<readonly CrmContactRow[]>([]);
@@ -20,5 +18,6 @@ export function useSelection() {
     },
     clear: () => setPicked([]),
     toggle: (row: CrmContactRow) => setPicked((now) => toggled(now, row)),
+    toggleShown: (shown: readonly CrmContactRow[]) => setPicked((now) => shownToggled(now, shown)),
   };
 }

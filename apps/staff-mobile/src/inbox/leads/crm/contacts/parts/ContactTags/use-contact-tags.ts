@@ -9,7 +9,7 @@ import {
   catalogWrites,
   contactWrites,
 } from '@/inbox/leads/crm/contacts/contacts-api';
-import { contactErrorText } from '@/inbox/leads/crm/contacts/contact-words';
+import { contactErrorText } from '@/inbox/leads/crm/contacts/contact-errors';
 import { useContactsWrite } from '@/inbox/leads/crm/contacts/use-contacts-write';
 import type { ContactTagsProps } from './ContactTags.types';
 

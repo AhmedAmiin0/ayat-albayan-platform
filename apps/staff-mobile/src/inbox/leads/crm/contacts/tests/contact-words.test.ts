@@ -1,13 +1,12 @@
 import { t } from '@ab/mobile-kit';
-import { ApiError } from '@ab/client-core';
 import {
-  contactErrorText,
   maskedPhone,
   nameOf,
   reachText,
   resultLines,
   stageWord,
-} from './contact-words';
+  filterStageWord,
+} from '@/inbox/leads/crm/contacts/contact-words';
 
 const C = t.crm.contacts.common;
 const A = 'c1000000-0000-4000-8000-000000000001';
@@ -41,25 +40,30 @@ test('stages read as the lead or student status words', () => {
   expect(stageWord('student:active')).toBe(t.enums.studentStatus.active);
 });
 
-test('a bulk answer: done and skipped, then each reason with its count', () => {
-  const lines = resultLines({
-    done: [A],
-    skipped: [
-      { id: B, reason: 'no_chat' },
-      { id: A, reason: 'no_chat' },
-    ],
-  });
+test('a bulk answer: done and skipped, then each skipped person with the reason', () => {
+  const names = new Map([[B, 'أبو ريان']]);
+  const lines = resultLines(
+    {
+      done: [A],
+      skipped: [
+        { id: B, reason: 'no_chat' },
+        { id: A, reason: 'owned' },
+      ],
+    },
+    names,
+  );
   expect(lines[0]).toBe(
     t.crm.contacts.phone.bulk.result.replace('{done}', '1').replace('{skipped}', '2'),
   );
-  expect(lines[1]).toBe(`${C.skip.no_chat} (2)`);
-  expect(resultLines({ done: [A], skipped: [] })).toHaveLength(1);
+  expect(lines[1]).toBe(`أبو ريان: ${t.crm.contacts.phone.skip.no_chat}`);
+  expect(lines[2]).toBe(`${C.noName}: ${C.skip.owned}`);
+  expect(resultLines({ done: [A], skipped: [] }, names)).toHaveLength(1);
 });
 
-test('a known refusal in words; anything else the generic failure', () => {
-  expect(contactErrorText(new ApiError(409, { code: 'tag_name_taken' }))).toBe(
-    C.errors.tag_name_taken,
+test('the stage filter names whose stage it is', () => {
+  const P = t.crm.contacts.phone.filters;
+  expect(filterStageWord('lead:new')).toBe(P.stageLead.replace('{stage}', t.enums.leadStatus.new));
+  expect(filterStageWord('student:new')).toBe(
+    P.stageStudent.replace('{stage}', t.enums.studentStatus.new),
   );
-  expect(contactErrorText(new ApiError(500, { code: 'boom' }))).toBe(C.errors.failed);
-  expect(contactErrorText(new Error('x'))).toBe(C.errors.failed);
 });

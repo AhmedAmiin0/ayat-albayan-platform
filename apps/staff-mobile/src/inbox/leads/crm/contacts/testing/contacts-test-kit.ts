@@ -96,7 +96,11 @@ interface Answers {
   tags?: CrmTag[];
   fields?: CrmField[];
   views?: CrmSavedView[];
+  people?: { id: string; name: string }[];
 }
+
+/** A colleague the owner pickers offer after «أنا». */
+export const COLLEAGUE = { id: 'a1000000-0000-4000-8000-0000000000bb', name: 'منى' };
 
 const noAnswers = (): Required<Answers> => ({
   page: pageOf([]),
@@ -104,6 +108,7 @@ const noAnswers = (): Required<Answers> => ({
   tags: [],
   fields: [],
   views: [],
+  people: [{ id: ME, name: 'أنا نفسي' }, COLLEAGUE],
 });
 
 /** The contacts routes' answers; every other read answers an empty page, a write nothing. */
@@ -116,7 +121,7 @@ export function answerContacts(api: MockCall, given: Answers = {}): void {
   api.answer('GET', '/crm/fields', { items: a.fields });
   api.answer('GET', '/crm/contact-views', { items: a.views });
   api.answer('GET', '/chat-lists', []);
-  api.answer('GET', '/sales/people', []);
+  api.answer('GET', '/crm/contacts/people', { items: a.people });
   api.onRead(async () => ({ items: [], total: 0, page: 1, pageSize: 25 }));
   api.onWrite(async () => undefined);
 }

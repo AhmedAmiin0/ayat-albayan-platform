@@ -102,12 +102,13 @@ test('one LazyList: the next keyset page is asked with the cursor at the end', a
   ]);
 });
 
-test('a tap opens the contact in this tree; the search asks on submit', async () => {
+test('a tap opens the contact in this tree; the search asks on the keyboard key', async () => {
   answerContacts(mockApi, { page: pageOf([rowOf()]) });
   await renderWithQuery(<ContactsScreen />, contactsClient());
   await fireEvent.press(await screen.findByRole('button', { name: /أم يوسف/ }));
   expect(router.push).toHaveBeenCalledWith(`/more/contacts/${ID(1)}`);
-  await fireEvent.changeText(screen.getByTestId('contacts-search'), 'يوسف');
-  await fireEvent(screen.getByTestId('contacts-search'), 'submitEditing');
+  const box = screen.getByLabelText(t.crm.contacts.phone.list.search);
+  await fireEvent.changeText(box, 'يوسف');
+  await fireEvent(box, 'submitEditing');
   await waitFor(() => expect(lists().some((r) => r.path.includes('q='))).toBe(true));
 });

@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { t, type FilterPill } from '@ab/mobile-kit';
 import { catalogCalls, catalogWrites } from '@/inbox/leads/crm/contacts/contacts-api';
-import { contactErrorText } from '@/inbox/leads/crm/contacts/contact-words';
+import { contactErrorText } from '@/inbox/leads/crm/contacts/contact-errors';
 import { useCatalogScreen } from '@/inbox/leads/crm/contacts/use-catalog-screen';
 import { useContactsWrite } from '@/inbox/leads/crm/contacts/use-contacts-write';
 import type { TagFormProps } from './TagForm/TagForm.types';

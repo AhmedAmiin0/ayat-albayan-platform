@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { Button, EmptyState, FilterPills, Note, Sheet, space, t } from '@ab/mobile-kit';
+import { Button, EmptyState, ErrorLine, FilterPills, Note, Sheet, space, t } from '@ab/mobile-kit';
 import type { PickSheetProps } from './PickSheet.types';
 import { usePickSheet } from './use-pick-sheet';
 
@@ -16,7 +16,9 @@ export function PickSheet(props: PickSheetProps) {
       scroll
     >
       <View style={{ gap: space[4], padding: space[4] }}>
-        {props.note ? <Note>{props.note}</Note> : null}
+        {(props.notes ?? []).map((note) => (
+          <Note key={note}>{note}</Note>
+        ))}
         {sheet.items.length === 0 ? <EmptyState title={t.crm.contacts.phone.noChoices} /> : null}
         <FilterPills
           items={sheet.items}
@@ -26,6 +28,7 @@ export function PickSheet(props: PickSheetProps) {
           role="radiogroup"
           wrap
         />
+        {props.error ? <ErrorLine message={props.error} /> : null}
         <Button
           label={props.confirm}
           onPress={sheet.apply}

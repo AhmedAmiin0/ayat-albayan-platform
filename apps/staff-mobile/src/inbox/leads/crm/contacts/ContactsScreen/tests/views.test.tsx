@@ -1,4 +1,5 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { Alert } from 'react-native';
 import { t } from '@ab/mobile-kit';
 import { mockCall } from '@ab/testing/mock-call';
 import { renderWithQuery } from '@/test/query';
@@ -28,6 +29,7 @@ const VIEW = viewOf();
 
 beforeEach(() => {
   jest.clearAllMocks();
+  jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
   mockApi.reset();
   answerContacts(mockApi, { views: [VIEW], tags: [tagOf()] });
 });
@@ -81,10 +83,31 @@ test('one’s own view is renamed and deleted', async () => {
   await fireEvent.press(
     screen.getByRole('button', { name: V.deleteOne.replace('{name}', 'متابعة') }),
   );
+  expect(mockApi.writes().some((w) => w.method === 'DELETE')).toBe(false);
+  const [title, body, buttons] = jest.mocked(Alert.alert).mock.calls[0] ?? [];
+  expect(title).toBe(V.deleteTitle);
+  expect(body).toBe(V.deleteBody.replace('{name}', 'متابعة'));
+  await act(async () => buttons?.find((b) => b.style === 'destructive')?.onPress?.());
   await waitFor(() =>
     expect(mockApi.writes()).toContainEqual(
       expect.objectContaining({ method: 'DELETE', path: `/crm/contact-views/${VIEW.id}` }),
     ),
+  );
+});
+
+test('deleting a view returns the list to «الكل»', async () => {
+  await renderWithQuery(<ContactsScreen />, contactsClient());
+  await fireEvent.press(await screen.findByRole('tab', { name: 'متابعة' }));
+  await fireEvent.press(screen.getByRole('button', { name: t.crm.contacts.phone.list.saveView }));
+  await fireEvent.press(
+    await screen.findByRole('button', { name: V.deleteOne.replace('{name}', 'متابعة') }),
+  );
+  const buttons = jest.mocked(Alert.alert).mock.calls[0]?.[2];
+  await act(async () => buttons?.find((b) => b.style === 'destructive')?.onPress?.());
+  await waitFor(() =>
+    expect(
+      screen.getByRole('tab', { name: new RegExp(t.crm.contacts.common.views.all) }),
+    ).toBeSelected(),
   );
 });
 

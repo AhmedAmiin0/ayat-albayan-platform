@@ -15,7 +15,7 @@ import { contactHref } from '@/inbox/leads/crm/contacts/contact-links';
 import { useContactsAccess } from '@/inbox/leads/crm/contacts/use-contacts-access';
 import type { ContactsListProps } from './ContactsList/ContactsList.types';
 import { useContactsFilters } from './use-contacts-filters';
-import { useSelection } from './use-selection';
+import { useSelection } from './selection';
 
 const rowsOf = (page: CrmContactPage) => page.items;
 const tagMap = (tags: readonly CrmTag[] | undefined) => new Map((tags ?? []).map((g) => [g.id, g]));

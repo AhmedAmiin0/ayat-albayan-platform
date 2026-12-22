@@ -7,7 +7,7 @@ import { ltr, t } from '@ab/mobile-kit';
 import { useTreeBase } from '@/core/nav/tree-base';
 import { contactCalls, contactWrites } from '@/inbox/leads/crm/contacts/contacts-api';
 import { contactHref, contactsHref } from '@/inbox/leads/crm/contacts/contact-links';
-import { contactErrorText } from '@/inbox/leads/crm/contacts/contact-words';
+import { contactErrorText } from '@/inbox/leads/crm/contacts/contact-errors';
 import { useContactsAccess } from '@/inbox/leads/crm/contacts/use-contacts-access';
 import { useContactsWrite } from '@/inbox/leads/crm/contacts/use-contacts-write';
 import { checkCreate, editPatch, emptyDraft } from './contact-form';

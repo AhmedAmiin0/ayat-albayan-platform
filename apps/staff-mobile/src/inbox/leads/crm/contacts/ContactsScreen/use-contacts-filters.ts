@@ -8,27 +8,34 @@ const setCount = (f: CrmContactFilters): number =>
 
 type SheetName = 'filters' | 'views';
 
-/** The view chip, the search text, the sheets' filters; a sheet opens on a fresh copy (its key). */
+const ALL: CrmContactFilters = { view: 'all' };
+
+/**
+ * The view chip, the search, the sheets' filters; a sheet opens on a fresh copy (its key), and the
+ * search box starts over on the picked view's text (its key) when a chip is picked.
+ */
 export function useContactsFilters() {
-  const [filters, setFilters] = useState<CrmContactFilters>({ view: 'all' });
+  const [filters, setFilters] = useState<CrmContactFilters>(ALL);
   const [chip, setChip] = useState('all');
-  const [text, setText] = useState('');
+  const [picks, setPicks] = useState(0);
   const [sheet, setSheet] = useState<SheetName | null>(null);
   const [opened, setOpened] = useState(0);
   const show = (next: SheetName) => {
     setOpened((n) => n + 1);
     setSheet(next);
   };
+  const pickChip = (value: string, next: CrmContactFilters) => {
+    setChip(value);
+    setPicks((n) => n + 1);
+    setFilters(next);
+  };
   const toolbar: ContactsToolbarProps = {
-    text,
-    onText: setText,
-    onSearch: () => setFilters((f) => ({ ...f, q: text.trim() || undefined })),
+    searchKey: String(picks),
+    query: filters.q ?? '',
+    onSearch: (q) => setFilters((f) => ({ ...f, q: q === '' ? undefined : q })),
     chip,
-    onChip: (value, next) => {
-      setChip(value);
-      setText(next.q ?? '');
-      setFilters(next);
-    },
+    filters,
+    onChip: pickChip,
     setCount: setCount(filters),
     onFilters: () => show('filters'),
     onViews: () => show('views'),
@@ -43,5 +50,7 @@ export function useContactsFilters() {
       setSheet(null);
       setFilters({ ...next, q: filters.q });
     },
+    /** A deleted view leaves the list on «الكل». */
+    toAll: () => pickChip('all', ALL),
   };
 }

@@ -11648,7 +11648,8 @@
           "search": "Name, number or account",
           "filter": "Filter",
           "saveView": "Saved views",
-          "empty": "No contacts match this view"
+          "empty": "No contacts match this view",
+          "loadFailed": "Contacts could not be loaded."
         },
         "bulk": {
           "result": "Done: {done} · Skipped: {skipped}",
@@ -11663,7 +11664,19 @@
           "toNobody": "No owner",
           "picked": "{n} selected",
           "apply": "Apply",
-          "mergeNote": "Pick the contact that stays. The other's channels, tags, fields and links move to it; no official record changes."
+          "mergeNote": "Pick the contact that stays. The other's channels, tags, fields and links move to it; no official record changes.",
+          "skippedRow": "{name}: {reason}",
+          "pickedCount": {
+            "one": "1 contact selected",
+            "two": "2 contacts selected",
+            "few": "{n} contacts selected",
+            "other": "{n} contacts selected"
+          },
+          "selectShown": "Select shown",
+          "unselectShown": "Unselect shown",
+          "clear": "Clear selection",
+          "max": "You can select up to {n}",
+          "mergeWarn": "When both have a value in the same field, the kept contact's value stays. A merge cannot be undone."
         },
         "filters": {
           "any": "All",
@@ -11675,7 +11688,9 @@
           "owner": "Owner",
           "field": "Custom field",
           "apply": "Apply",
-          "clear": "Clear filters"
+          "clear": "Clear filters",
+          "stageLead": "Lead: {stage}",
+          "stageStudent": "Student: {stage}"
         },
         "views": {
           "title": "Saved views",
@@ -11683,7 +11698,9 @@
           "rename": "Save the new name",
           "save": "Save the current view",
           "renameOne": "Rename {name}",
-          "deleteOne": "Delete {name}"
+          "deleteOne": "Delete {name}",
+          "deleteTitle": "Delete view",
+          "deleteBody": "Delete the view «{name}»? Contacts are not affected."
         },
         "menu": {
           "create": "New contact",
@@ -11716,7 +11733,8 @@
           "channels": "Channels",
           "noChannels": "No channels yet.",
           "openChat": "Open the chat",
-          "notes": "Notes"
+          "notes": "Notes",
+          "noNotes": "No notes."
         },
         "form": {
           "badHandle": "Write the account without spaces, like name.123",
@@ -11753,7 +11771,9 @@
             "pink": "Pink",
             "purple": "Purple",
             "teal": "Teal"
-          }
+          },
+          "editTitle": "Edit tag",
+          "loadFailed": "Tags could not be loaded."
         },
         "fieldsScreen": {
           "title": "Custom fields",
@@ -11768,7 +11788,10 @@
           "archive": "Archive",
           "editOne": "Edit field {name}",
           "archiveOne": "Archive field {name}",
-          "restoreOne": "Restore field {name}"
+          "restoreOne": "Restore field {name}",
+          "editTitle": "Edit field",
+          "loadFailed": "Fields could not be loaded.",
+          "savedChoices": "Saved choices stay as they are; you can add new ones."
         },
         "import": {
           "title": "Import contacts from a file",
@@ -11831,7 +11854,23 @@
             "run": "Import"
           },
           "pickLead": "Pick a CSV file of up to 5 MB and 5,000 rows. Nothing is imported before the review.",
-          "pick": "Pick a CSV file"
+          "pick": "Pick a CSV file",
+          "newTag": "Or type a new tag name",
+          "existingBy": {
+            "fill": "Already there: completed",
+            "replace": "Already there: replaced",
+            "skip": "Already there: skipped"
+          }
+        },
+        "errors": {
+          "phone_taken": "This number belongs to another contact",
+          "field_name_taken": "A field with this name already exists",
+          "choices_removed": "A saved choice cannot be removed; you can only add new choices",
+          "too_many_columns": "The file has more than 60 columns",
+          "unreadable": "The file could not be read. Pick it again."
+        },
+        "skip": {
+          "no_chat": "Has no chat yet"
         }
       },
       "web": {

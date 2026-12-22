@@ -2,10 +2,11 @@ import { crmSavedViewsQuery } from '@ab/client-core';
 import type { CrmSavedView } from '@ab/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
+import { Alert } from 'react-native';
 import { t } from '@ab/mobile-kit';
 import type { ActionRow } from '@/inbox/leads/crm/contacts/parts/ActionRows/ActionRows.types';
 import { catalogCalls, catalogWrites } from '@/inbox/leads/crm/contacts/contacts-api';
-import { contactErrorText } from '@/inbox/leads/crm/contacts/contact-words';
+import { contactErrorText } from '@/inbox/leads/crm/contacts/contact-errors';
 import { useContactsWrite } from '@/inbox/leads/crm/contacts/use-contacts-write';
 import type { ViewSheetProps } from './ViewSheet.types';
 
@@ -38,6 +39,13 @@ const viewRow = (view: CrmSavedView, act: ViewActions): ActionRow => ({
   ],
 });
 
+/** The native question first: a deleted view cannot be brought back. */
+const askRemove = (view: CrmSavedView, remove: () => void): void =>
+  Alert.alert(V.deleteTitle, V.deleteBody.replace('{name}', view.name), [
+    { text: t.common.cancel, style: 'cancel' },
+    { text: t.common.delete, style: 'destructive', onPress: remove },
+  ]);
+
 /** Save the current filters under a name, rename one, delete one: every view is the viewer's. */
 export function useViewSheet(p: ViewSheetProps) {
   const views = useQuery({ ...crmSavedViewsQuery(catalogCalls), enabled: p.open });
@@ -49,7 +57,7 @@ export function useViewSheet(p: ViewSheetProps) {
   };
   const add = useContactsWrite(catalogWrites.addView, done);
   const rename = useContactsWrite(catalogWrites.renameView, done);
-  const remove = useContactsWrite(catalogWrites.removeView);
+  const remove = useContactsWrite(catalogWrites.removeView, p.onRemoved);
   const failed = [add, rename, remove].find((m) => m.isError);
   const startRename = (view: CrmSavedView) => {
     setRenaming(view);
@@ -63,7 +71,7 @@ export function useViewSheet(p: ViewSheetProps) {
   };
   return {
     rows: (views.data?.items ?? []).map((v) =>
-      viewRow(v, { rename: startRename, remove: (x) => remove.mutate(x.id) }),
+      viewRow(v, { rename: startRename, remove: (x) => askRemove(x, () => remove.mutate(x.id)) }),
     ),
     name,
     setName,

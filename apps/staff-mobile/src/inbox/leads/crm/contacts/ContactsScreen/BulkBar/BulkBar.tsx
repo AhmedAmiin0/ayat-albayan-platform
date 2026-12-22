@@ -1,19 +1,23 @@
 import { View } from 'react-native';
-import { AppText, Button, ErrorLine, Note, space, t, type, useTheme } from '@ab/mobile-kit';
+import { AppText, Button, Note, space, t, type, useTheme } from '@ab/mobile-kit';
 import { PickSheet } from '@/inbox/leads/crm/contacts/parts/PickSheet';
 import type { BulkBarProps } from './BulkBar.types';
 import { useBulkBar } from './use-bulk-bar';
 
-/** The picked count and the actions the viewer holds keys for; then the done and skipped. */
+/** The picked count with its clear, the actions the viewer holds keys for, then the result. */
 export function BulkBar(props: BulkBarProps) {
   const { color } = useTheme();
   const bar = useBulkBar(props);
   return (
     <View testID="contacts-bulk" style={{ gap: space[2] }}>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space[2] }}>
-        <AppText style={{ fontSize: type.size.sm, color: color.ink2 }}>
-          {t.crm.contacts.phone.bulk.picked.replace('{n}', String(bar.count))}
-        </AppText>
+        <AppText style={{ fontSize: type.size.sm, color: color.ink2 }}>{bar.countText}</AppText>
+        <Button label={bar.shownLabel} onPress={props.onToggleShown} variant="ghost" />
+        <Button label={t.crm.contacts.phone.bulk.clear} onPress={props.onClear} variant="ghost" />
+        <Button label={t.common.cancel} onPress={props.onCancel} variant="ghost" />
+      </View>
+      {bar.capText ? <Note>{bar.capText}</Note> : null}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space[2] }}>
         {bar.actions.map((a) => (
           <Button
             key={a.kind}
@@ -22,12 +26,10 @@ export function BulkBar(props: BulkBarProps) {
             variant="secondary"
           />
         ))}
-        <Button label={t.common.cancel} onPress={props.onCancel} variant="ghost" />
       </View>
       {bar.lines.map((line) => (
         <Note key={line}>{line}</Note>
       ))}
-      {bar.error ? <ErrorLine message={bar.error} /> : null}
       <PickSheet
         key={bar.open ?? 'closed'}
         open={bar.open !== null}
@@ -35,7 +37,8 @@ export function BulkBar(props: BulkBarProps) {
         testID="contacts-bulk-sheet"
         choices={bar.open === null ? [] : bar.choices[bar.open]}
         confirm={t.crm.contacts.phone.bulk.apply}
-        note={bar.open === 'merge' ? t.crm.contacts.phone.bulk.mergeNote : undefined}
+        notes={bar.notes}
+        error={bar.error}
         busy={bar.busy}
         onConfirm={bar.confirm}
         onClose={bar.close}

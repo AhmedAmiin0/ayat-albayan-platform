@@ -33,3 +33,12 @@ export const BULK_TITLES: Readonly<Record<BulkKind, string>> = {
   list: B.list,
   merge: B.mergeTitle,
 };
+
+/** What the sheet says above its choices: a merge keeps one and cannot be undone. */
+export const BULK_NOTES: Readonly<Record<BulkKind, readonly string[]>> = {
+  tag: [],
+  untag: [],
+  assign: [],
+  list: [],
+  merge: [B.mergeNote, B.mergeWarn],
+};

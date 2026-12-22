@@ -1,5 +1,6 @@
 import { View } from 'react-native';
-import { Button, Field, space, t } from '@ab/mobile-kit';
+import { Button, space, t } from '@ab/mobile-kit';
+import { SearchField } from '@/core/ui/form/SearchField';
 import { ViewChips } from '@/inbox/leads/crm/contacts/ContactsScreen/ViewChips';
 import type { ContactsToolbarProps } from './ContactsToolbar.types';
 
@@ -11,16 +12,15 @@ export function ContactsToolbar(p: ContactsToolbarProps) {
       : `${t.crm.contacts.phone.list.filter} · ${String(p.setCount)}`;
   return (
     <View style={{ gap: space[2] }}>
-      <Field
+      <SearchField
+        key={p.searchKey}
         label={t.crm.contacts.phone.list.search}
-        value={p.text}
-        onChangeText={p.onText}
-        onSubmitEditing={p.onSearch}
-        returnKeyType="search"
-        testID="contacts-search"
+        initial={p.query}
+        onSearch={p.onSearch}
+        compact
       />
-      <ViewChips value={p.chip} onPick={p.onChip} />
-      <View style={{ flexDirection: 'row', gap: space[2] }}>
+      <ViewChips value={p.chip} filters={p.filters} onPick={p.onChip} />
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space[2] }}>
         <Button label={filter} onPress={p.onFilters} variant="secondary" />
         <Button label={t.crm.contacts.phone.list.saveView} onPress={p.onViews} variant="ghost" />
       </View>

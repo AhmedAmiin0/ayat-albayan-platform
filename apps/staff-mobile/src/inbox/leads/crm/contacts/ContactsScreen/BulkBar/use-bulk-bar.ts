@@ -1,12 +1,17 @@
-import type { CrmBulkResult, CrmContactRow } from '@ab/shared';
+import { counted } from '@ab/core';
+import { CRM_BULK_MAX, type CrmBulkResult, type CrmContactRow } from '@ab/shared';
 import { useState } from 'react';
-import { contactWrites } from '@/inbox/leads/crm/contacts/contacts-api';
-import { contactErrorText, resultLines } from '@/inbox/leads/crm/contacts/contact-words';
+import { t } from '@ab/mobile-kit';
+import { lastWriteError } from '@/inbox/leads/crm/contacts/contact-errors';
+import { nameOf, resultLines } from '@/inbox/leads/crm/contacts/contact-words';
+import { allShownPicked, atCap } from '@/inbox/leads/crm/contacts/ContactsScreen/selection';
 import { useContactsAccess } from '@/inbox/leads/crm/contacts/use-contacts-access';
-import { useContactsWrite } from '@/inbox/leads/crm/contacts/use-contacts-write';
-import { BULK_TITLES, bulkActions } from './bulk-actions';
+import { BULK_NOTES, BULK_TITLES, bulkActions } from './bulk-actions';
 import type { BulkBarProps, BulkKind } from './BulkBar.types';
 import { NOBODY, useBulkChoices } from './use-bulk-choices';
+import { useBulkWrites } from './use-bulk-writes';
+
+const B = t.crm.contacts.phone.bulk;
 
 const idsOf = (rows: readonly CrmContactRow[]): string[] => rows.map((r) => r.id);
 
@@ -14,23 +19,25 @@ const idsOf = (rows: readonly CrmContactRow[]): string[] => rows.map((r) => r.id
 const otherOf = (rows: readonly CrmContactRow[], kept: string): string =>
   rows.find((r) => r.id !== kept)?.id ?? kept;
 
+/** The names as sent: the answer names each skipped person after the picks are cleared. */
+const namesOf = (rows: readonly CrmContactRow[]) => new Map(rows.map((r) => [r.id, nameOf(r)]));
+
+interface Shown {
+  answer: CrmBulkResult;
+  names: ReadonlyMap<string, string>;
+}
+
 /** Each action on the picked contacts; the answer says which were done and which were skipped. */
 export function useBulkBar(p: BulkBarProps) {
   const access = useContactsAccess();
   const [open, setOpen] = useState<BulkKind | null>(null);
-  const [result, setResult] = useState<CrmBulkResult | null>(null);
-  const landed = (answer: CrmBulkResult) => {
-    setResult(answer);
+  const [result, setResult] = useState<Shown | null>(null);
+  const writes = useBulkWrites((answer) => {
+    setResult({ answer, names: namesOf(p.selected) });
     setOpen(null);
     p.onDone();
-  };
-  const writes = {
-    tag: useContactsWrite(contactWrites.bulkTag, landed),
-    untag: useContactsWrite(contactWrites.bulkUntag, landed),
-    assign: useContactsWrite(contactWrites.bulkAssign, landed),
-    list: useContactsWrite(contactWrites.bulkList, landed),
-    merge: useContactsWrite(contactWrites.merge, landed),
-  };
+  });
+  const all = Object.values(writes);
   const ids = idsOf(p.selected);
   const run: Record<BulkKind, (value: string) => void> = {
     tag: (tag_id) => writes.tag.mutate({ ids, tag_id }),
@@ -39,18 +46,21 @@ export function useBulkBar(p: BulkBarProps) {
     list: (list_id) => writes.list.mutate({ ids, list_id }),
     merge: (kept) => writes.merge.mutate({ kept_id: kept, merged_id: otherOf(p.selected, kept) }),
   };
-  const failed = Object.values(writes).find((w) => w.isError);
   return {
-    count: p.selected.length,
+    countText: counted(B.pickedCount, p.selected.length),
+    shownLabel: allShownPicked(p.selected, p.shown) ? B.unselectShown : B.selectShown,
+    capText: atCap(p.selected) ? B.max.replace('{n}', String(CRM_BULK_MAX)) : null,
     actions: bulkActions(access.can, p.selected.length),
     open,
     title: open === null ? '' : BULK_TITLES[open],
+    notes: open === null ? [] : BULK_NOTES[open],
     choices: useBulkChoices({ access, open, selected: p.selected }),
-    busy: Object.values(writes).some((w) => w.isPending),
-    lines: result === null ? [] : resultLines(result),
-    error: failed ? contactErrorText(failed.error) : null,
+    busy: all.some((w) => w.isPending),
+    lines: result === null ? [] : resultLines(result.answer, result.names),
+    error: lastWriteError(all),
     show: (kind: BulkKind) => {
       setResult(null);
+      all.forEach((w) => w.reset());
       setOpen(kind);
     },
     close: () => setOpen(null),
