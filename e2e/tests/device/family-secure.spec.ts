@@ -57,6 +57,8 @@ test.describe('family windows through rebuilds', () => {
     const pair: Shots = {};
     const into = (shots: Shots) => (name: string) => (): void => {
       shots[name] = captureCheck('family', name);
+      const focus = shell('dumpsys window | grep -E "mCurrentFocus|mFocusedApp" || true');
+      console.log(`SECURE-CHECK focus ${name}: ${focus.replaceAll('\n', ' | ')}`);
     };
     const n = await seedWithRetry(false);
     const failed = flows([
