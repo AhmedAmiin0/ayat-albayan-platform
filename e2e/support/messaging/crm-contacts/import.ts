@@ -43,7 +43,7 @@ export async function applyChunk(
   input: { id: string; rows: ImportRow[]; by: string },
 ): Promise<Applied[]> {
   return tx<Applied[]>`select row_no, state, contact_id
-    from public.crm_contacts_import_apply(${input.id}::uuid, ${JSON.stringify(input.rows)}::jsonb,
+    from public.crm_contacts_import_apply(${input.id}::uuid, ${tx.json(input.rows)}::jsonb,
       ${input.by}::uuid) order by row_no`;
 }
 

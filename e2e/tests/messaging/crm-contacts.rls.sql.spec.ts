@@ -65,6 +65,9 @@ test.describe('crm contacts RLS (20261229000100, 110)', () => {
     await rolledBack(async (tx) => {
       const admin = await userId(tx, USERS.admin.email);
       const sales = await staffUser(tx, { tag: 'crm-contacts-import-rls', role: 'sales' });
+      // A role change is refused once a signed-in claim is set, so the importer is made first.
+      const importer = await staffUser(tx, { tag: 'crm-contacts-importer', role: 'sales' });
+      await holdRole(tx, { profile: importer, base: 'sales', keys: ['contacts.import'] });
       const [imp] = await tx<{ id: string }[]>`insert into public.contact_imports
         (created_by, file_name) values (${admin}, 'contacts.csv') returning id`;
       await tx`insert into public.contact_import_rows (import_id, row_no, cells)
@@ -75,9 +78,8 @@ test.describe('crm contacts RLS (20261229000100, 110)', () => {
       expect(await as(tx, admin, async () => count(read))).toBe(3);
       expect(await as(tx, sales, async () => count(read))).toBe(0);
       expect(await as(tx, sales, async () => count(imports))).toBe(0);
-      await holdRole(tx, { profile: sales, base: 'sales', keys: ['contacts.import'] });
-      expect(await as(tx, sales, async () => count(read))).toBe(3);
-      expect(await as(tx, sales, async () => count(imports))).toBe(1);
+      expect(await as(tx, importer, async () => count(read))).toBe(3);
+      expect(await as(tx, importer, async () => count(imports))).toBe(1);
     });
   });
 });
