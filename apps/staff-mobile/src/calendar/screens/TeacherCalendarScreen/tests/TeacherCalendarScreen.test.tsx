@@ -103,12 +103,18 @@ test('a week still loading says so instead of a blank list', async () => {
   expect(await screen.findByText(t.common.loading)).toBeTruthy();
 });
 
-test('a lesson’s «غيّر الموعد» is in view on its row (no hidden tap) and opens the sheet; a held lesson has none', async () => {
+test('a lesson’s ⋯ opens its details with «غيّر الموعد», which opens the sheet; a held lesson has none', async () => {
   serve({ [THIS_WEEK]: [done, pending].map(answered) });
   await renderWithQuery(<TeacherCalendarScreen />, confirmingQueryClient());
-  const move = await screen.findByRole('button', { name: `${t.lessons.rescheduleSubmit} — يوسف أحمد` });
+  // The row keeps one line: no move on it, only ⋯.
+  await screen.findByRole('button', { name: `${t.common.more} — يوسف أحمد` });
+  expect(screen.queryByRole('button', { name: new RegExp(t.lessons.rescheduleSubmit) })).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: `${t.common.more} — جودى خالد` }));
   // The held lesson cannot move.
-  expect(screen.getAllByRole('button', { name: new RegExp(t.lessons.rescheduleSubmit) })).toHaveLength(1);
+  expect(screen.queryByRole('button', { name: new RegExp(t.lessons.rescheduleSubmit) })).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: t.common.close }));
+  await fireEvent.press(screen.getByRole('button', { name: `${t.common.more} — يوسف أحمد` }));
+  const move = screen.getByRole('button', { name: `${t.lessons.rescheduleSubmit} — يوسف أحمد` });
   await fireEvent.press(move);
   expect(await screen.findByRole('header', { name: t.lessons.rescheduleTitle })).toBeTruthy();
 });

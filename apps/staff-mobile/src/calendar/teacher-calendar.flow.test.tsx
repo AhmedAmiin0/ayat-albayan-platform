@@ -60,6 +60,8 @@ test('«الجدول»: every teacher on the day with Riyadh time and the Cairo 
   expect(screen.getByText('16:00')).toBeTruthy();
   expect(screen.getAllByText(/القاهرة/).length).toBeGreaterThan(0);
 
+  // The row keeps one lead and ⋯; the move waits in the lesson's details sheet.
+  await press(`${t.common.more} — يوسف أحمد`);
   await press(/^غيّر الموعد — يوسف أحمد/);
   await press('الأحد 4 أكتوبر', 'radio');
   await press('17:00', 'radio');

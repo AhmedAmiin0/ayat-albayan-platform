@@ -51,14 +51,16 @@ test('«الجدول» today: every teacher, the free one too, with load, window
   // A gap in the past is not offered.
   const rows = screen.getAllByText(/^(جودى خالد|يوسف أحمد|جنى وليد)$/).map((n) => n.props.children);
   expect(rows).toEqual(['جودى خالد', 'يوسف أحمد', 'جنى وليد']);
-  expect(screen.queryByText(`متاح ${ltr('10:45 – 16:00')}`)).toBeNull();
-  expect(screen.getByText(`متاح ${ltr('10:00 – 18:00')} بتوقيت الرياض`)).toBeTruthy();
-  expect(
-    screen.getByText(new RegExp(t.booking.teacherLoad.replace('{n}', '3').replace('{max}', '10'))),
-  ).toBeTruthy();
+  expect(screen.queryByText(new RegExp(`متاح ${ltr('10:45 – 16:00')}`))).toBeNull();
+  // The meta and the windows share one truncated line under the name.
+  const [meta] = screen.getAllByTestId('teacher-meta');
+  expect(meta?.props.numberOfLines).toBe(1);
+  expect(meta).toHaveTextContent(
+    new RegExp(`${t.booking.teacherLoad.replace('{n}', '3').replace('{max}', '10')}.* · متاح ${ltr('10:00 – 18:00')} بتوقيت الرياض$`),
+  );
   expect(screen.getByText(/^إجازة · .* · سفر$/)).toBeTruthy();
   expect(screen.getAllByText(t.schedule.noLessons)).toHaveLength(2);
-  expect(screen.getByText(`متاح ${ltr('20:00 – 24:00')}`)).toBeTruthy();
+  expect(screen.getByText(new RegExp(`متاح ${ltr('20:00 – 24:00')}$`))).toBeTruthy();
   // The day pills: Thursday holds 3 lessons.
   expect(screen.getByRole('tab', { name: 'الخميس 1 أكتوبر 3', selected: true })).toBeTruthy();
 
@@ -69,19 +71,12 @@ test('«الجدول» today: every teacher, the free one too, with load, window
   expect(list?.props.stickyHeaderIndices).toHaveLength(3);
 });
 
-test('filters: gender and program narrow the teachers', async () => {
+test('«يوم / أسبوع» sits on the ‹ date › row', async () => {
   await renderWithQuery(<DayScheduleScreen />);
   await screen.findByRole('header', { name: 'أبرار' });
-  const gender = within(screen.getByLabelText(t.teachers.gender));
-  await fireEvent.press(gender.getByRole('tab', { name: t.teachers.genderLabel.male }));
-  expect(screen.queryByRole('header', { name: 'أبرار' })).toBeNull();
-  expect(screen.getByRole('header', { name: 'عمر' })).toBeTruthy();
-  await fireEvent.press(
-    within(screen.getByLabelText(t.schedule.programFilter)).getByRole('tab', {
-      name: t.enums.program.arabic,
-    }),
-  );
-  expect(screen.getByText(t.booking.noTeachers)).toBeTruthy();
+  const row = within(screen.getByTestId('schedule-period'));
+  expect(row.getByRole('radio', { name: t.schedule.viewDay, checked: true })).toBeTruthy();
+  expect(row.getByRole('button', { name: t.calendar.prevDay })).toBeTruthy();
 });
 
 test('the week: lessons under their day with the trial tag; ‹ › moves a week, «اليوم» comes back', async () => {
