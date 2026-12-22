@@ -70,6 +70,15 @@ describe('GET /crm/contacts/:id', () => {
     expect(t.parts.notes).not.toHaveBeenCalled();
   });
 
+  it('without inbox.notes: notes are null and never read, the chats still show', async () => {
+    t.keys.set(USERS.sales.id, ['contacts.read', 'inbox.read']);
+    const res = await t.call({ method: 'GET', url: URL, token: 'sales' });
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toMatchObject({ notes: null, chats: [{ status: 'open' }] });
+    expect(t.parts.notes).not.toHaveBeenCalled();
+    t.keys.delete(USERS.sales.id);
+  });
+
   it('a lead names itself and takes its lead status as stage', async () => {
     t.contacts.contact.mockResolvedValue({ ...record(C1), lead_id: C2 });
     t.contacts.leadStatus.mockResolvedValue('contacted');
