@@ -13,6 +13,7 @@ export function reviewView(props: ReviewStepProps) {
   const self = me === null ? [] : [{ value: me, label: B.me }];
   return {
     summary: imp.summary,
+    existingLabel: S.existingRule[props.choices.rule],
     invalid: imp.summary?.invalid ?? 0,
     tagOptions: [
       { value: '', label: S.noTag },
