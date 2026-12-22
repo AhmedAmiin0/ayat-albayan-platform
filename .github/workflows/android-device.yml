@@ -175,6 +175,9 @@ jobs:
           adb logcat -d > "$SHOTS/logcat.txt" 2>/dev/null || true
           adb logcat -d -b crash > "$SHOTS/crash.txt" 2>/dev/null || true
           cp "$RUNNER_TEMP/emulator.log" "$SHOTS/" 2>/dev/null || true
+      - name: Screenshots and screen texts into the log
+        if: ${{ !cancelled() }}
+        run: bash tools/scripts/android-device/to-log.sh "$SHOTS"
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:

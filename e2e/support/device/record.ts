@@ -36,3 +36,13 @@ export function videoShares(file: string): LitShare[] {
   const args = ['-v', 'error', '-i', file, '-vf', scale, '-f', 'rawvideo', '-pix_fmt', 'rgba', '-'];
   return litShares(execFileSync('ffmpeg', args, { maxBuffer: 512 * 1024 * 1024 }), PROBE);
 }
+
+/** A short recording of a still screen, pulled into SHOTS, and its brightest frame's share. */
+export function recordProbe(name: string, seconds = 4): number {
+  const file = `${name}.mp4`;
+  const args = ['shell', 'screenrecord', '--size', SIZE, '--bit-rate', BIT_RATE];
+  execFileSync('adb', [...args, '--time-limit', String(seconds), `/sdcard/${file}`]);
+  const local = join(SHOTS, file);
+  execFileSync('adb', ['pull', `/sdcard/${file}`, local]);
+  return Math.max(0, ...videoShares(local).map((s) => s.app));
+}

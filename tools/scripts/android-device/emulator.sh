@@ -29,9 +29,20 @@ for _ in $(seq 1 180); do
   sleep 2
 done
 [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] || { tail -50 "$RUNNER_TEMP/emulator.log"; exit 1; }
-# boot_completed comes before every system service answers: wait for the package manager.
-for _ in $(seq 1 60); do adb shell pm path android > /dev/null 2>&1 && break; sleep 2; done
-sleep 10
+# -change-locale restarts the framework once after the first boot: the phone is ready only when
+# its services answer three times in a row, 5 s apart.
+ready() {
+  for svc in window settings input package activity; do
+    adb shell service check "$svc" 2>/dev/null | grep -q ': found' || return 1
+  done
+}
+ok=0
+for _ in $(seq 1 90); do
+  if ready; then ok=$((ok + 1)); else ok=0; fi
+  [ "$ok" -ge 3 ] && break
+  sleep 5
+done
+[ "$ok" -ge 3 ] || { tail -50 "$RUNNER_TEMP/emulator.log"; exit 1; }
 for key in window_animation_scale transition_animation_scale animator_duration_scale; do
   adb shell settings put global "$key" 0 || true
 done
