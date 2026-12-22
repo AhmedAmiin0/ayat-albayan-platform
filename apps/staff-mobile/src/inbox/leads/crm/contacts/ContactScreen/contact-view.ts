@@ -30,7 +30,7 @@ function recordLinks(c: CrmContactDetail, base: TreeBase): RecordLink[] {
 }
 
 /** A chat: channel, number, owner and, with the inbox on, its status; a number opens its chat. */
-export function chatLines(c: CrmContactDetail, base: TreeBase, go: (href: Href) => void) {
+function chatLines(c: CrmContactDetail, base: TreeBase, go: (href: Href) => void) {
   return c.chats.map((chat): ActionRow => {
     const phone = chat.phone;
     const open = phone === null ? [] : [openChat(() => go(chatHref(base, phone)))];
@@ -63,7 +63,7 @@ const handleLines = (c: CrmContactDetail): ActionRow[] =>
     actions: [],
   }));
 
-export const chipWords = (c: CrmContactDetail) => ({
+const chipWords = (c: CrmContactDetail) => ({
   type: t.crm.contacts.common.types[c.type],
   stage: c.stage === null ? null : stageWord(c.stage),
 });
