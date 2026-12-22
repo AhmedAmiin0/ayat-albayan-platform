@@ -13,7 +13,7 @@ const perPage = (Number(mibArg) * 1024 * 1024) / pages;
 const W = 2480;
 const H = 3508;
 
-function jpeg(noise, seed) {
+function jpeg({ noise, q }, seed) {
   const file = join(tmpdir(), `scan-${seed}.jpg`);
   const source = `color=c=white:s=${W}x${H},format=gray,noise=alls=${noise}:allf=t:all_seed=${seed}`;
   execFileSync('ffmpeg', [
@@ -35,18 +35,24 @@ function jpeg(noise, seed) {
   return bytes;
 }
 
-/** The noise strength whose page comes closest to the target size (sizes grow with noise). */
+/**
+ * The two noise strengths around the target page size and the share of pages at the stronger,
+ * so the file's total comes out at the target (a scan's pages vary in weight too).
+ */
 function tune() {
   let [lo, hi] = [1, 100];
   while (hi - lo > 1) {
     const mid = Math.floor((lo + hi) / 2);
-    if (jpeg(mid, 1).length < perPage) lo = mid;
+    if (jpeg({ noise: mid, q: 6 }, 1).length < perPage) lo = mid;
     else hi = mid;
   }
-  return lo;
+  const [small, big] = [lo, hi].map((noise) => jpeg({ noise, q: 6 }, 1).length);
+  const share = Math.min(1, Math.max(0, (perPage - small) / (big - small)));
+  return { lo, hi, share };
 }
 
-const noise = tune();
+const mix = tune();
+const lookOf = (i) => ({ noise: (i * mix.share) % 1 < mix.share ? mix.hi : mix.lo, q: 6 });
 const fd = openSync(out, 'w');
 let at = 0;
 const offsets = [];
@@ -72,7 +78,7 @@ for (let i = 0; i < pages; i += 1) {
     `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject ` +
       `<< /Im ${img} 0 R >> >> /Contents ${content} 0 R >>`,
   ]);
-  const bytes = jpeg(noise, i + 2);
+  const bytes = jpeg(lookOf(i), i + 2);
   obj(img, [
     `<< /Type /XObject /Subtype /Image /Width ${W} /Height ${H} /ColorSpace /DeviceGray ` +
       `/BitsPerComponent 8 /Filter /DCTDecode /Length ${bytes.length} >>\nstream\n`,
@@ -87,4 +93,4 @@ put(`xref\n0 ${count}\n0000000000 65535 f \n`);
 for (let n = 1; n < count; n += 1) put(`${String(offsets[n]).padStart(10, '0')} 00000 n \n`);
 put(`trailer\n<< /Size ${count} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
 closeSync(fd);
-console.log(JSON.stringify({ out, pages, noise, bytes: statSync(out).size }));
+console.log(JSON.stringify({ out, pages, ...mix, bytes: statSync(out).size }));

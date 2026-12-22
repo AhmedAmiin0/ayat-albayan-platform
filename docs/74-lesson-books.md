@@ -33,8 +33,11 @@ admin library and room on web), then PR B (both phone apps, OTA only). Phase 2 a
 ## PDF to pages (server only)
 - Upload: a new private bucket `lesson-books` (docs/45; its cap and type list in
   `store/bucket-rules.ts`, `application/pdf` only); the API signs a PUT to
-  `<id>/<version>/source.pdf`. `books_max_mb` (default and ceiling 15: what the PDF sandbox
-  holds, docs/09) and `books_max_pages` (default 400) are settings. On «uploaded» the API reads the first bytes
+  `<id>/<version>/source.pdf`. `books_max_mb` (default and ceiling 50) and `books_max_pages`
+  (default 400) are settings. ayat-pdf takes a book once (`/book-open?v=<version>`: written to its
+  /tmp as it arrives and checked against the version), then renders each page from that file
+  (`/book-at?page=n&v=<version>`); its limits (256 MB, /tmp 96 MB) come from
+  book-render-bench.yml. A phone sends at most 15 MB (no file-system module in its builds). On «uploaded» the API reads the first bytes
   (`%PDF-`), never trusting the name or the client's type, then queues the job.
 - Job `books.render` (pg-boss, singleton key `book:<id>:<version>`, so a repeat does nothing new):
   `pdfinfo` for the page count, then `pdftoppm -jpeg -jpegopt quality=80 -scale-to-x 1280
@@ -143,4 +146,4 @@ admin library and room on web), then PR B (both phone apps, OTA only). Phase 2 a
 
 ## Defaults the owner can change
 - Teachers cannot upload until the admin grants `books.upload_own`.
-- 15 MB and 400 pages per PDF; pages as 1280 px JPEG.
+- 50 MB (15 MB from a phone) and 400 pages per PDF; pages as 1280 px JPEG.

@@ -71,7 +71,9 @@ jobs:
           scenario old-50MB-20p   1g 256m old book50.pdf 20
           scenario new-50MB-200p  1g 256m new book50.pdf 200 chat9.pdf
           scenario new-50MB-200p-limits 256m 96m new book50.pdf 200 chat9.pdf
+          scenario old-50MB-20p-limits 256m 96m old book50.pdf 20
           scenario new-15MB-120p-128m 128m 64m new book15.pdf 120
+          scenario old-15MB-120p-128m 128m 64m old book15.pdf 120
       - name: Summary
         if: always()
         run: |
