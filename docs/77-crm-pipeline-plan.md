@@ -36,14 +36,33 @@ the component its contacts page shows when off. A single piece missing is one of
   `crm_contacts_enabled` says, and the merge, orphan and snapshot functions, which it replaces so
   deals follow. Missing: stop Part B, ship Part A alone, and name the missing piece in the PR.
 
-Phase 3's branch already has both pieces (read at `cb7572f3c3`, not merged then; confirm the names
-again on develop):
+Phase 3 is merged (PR #1621). Its real names, confirmed on develop at `8871f0b2`:
 
-- `crm_contacts_visible(viewer, ids)` gives the contacts a viewer may see with `owner_id`, the
-  assignee of the latest chat, and reads no switch. It asks for `contacts.read`, refuses teachers,
-  and asks everyone but the admin for `inbox.read` as well.
-- `crm_contacts_merge(kept, merged, by)` removes the merged row and writes the snapshot in
-  `contact_merges`; `crm_contact_absorb(old, new)` keeps the old row and sets `emptied_at`.
+- **A contact for every lead and family:** the triggers `leads_crm_contact` and
+  `guardian_phones_crm_contact` (`mig/20261229000130_contact_backfill.sql`) call
+  `crm_contact_ensure(phone)` (newest body `mig/20261229000120_contact_ensure.sql`), which writes
+  the contact, its WhatsApp `contact_identities` row and the chat's `contact_id`.
+- **The owner of a contact with several chats:** the assignee of its latest chat, the lateral join
+  in `crm_contacts_visible` (`mig/20261229000150_contact_page.sql`): `order by
+  ts.last_message_at desc nulls last, cv.created_at desc, cv.id desc limit 1`.
+- **Who sees which contact:** `crm_contacts_visible(viewer, ids)` returns `contact_id, owner_id,
+  last_contact_at, has_chat`; it reads no switch, asks for `contacts.read`, refuses only the
+  teacher base role, and asks everyone but the admin for `inbox.read`. The role inputs come from
+  `crm_inbox_scope(viewer, as_role)` (`role_id, base, can_read, everyone, claim, phones`) and
+  `crm_inbox_holds(role_id, key)`. Neither answers by the contacts switch.
+- **Merge and orphan:** `crm_contacts_merge(kept, merged, by)` (newest body
+  `mig/20261229000165_contact_merge.sql`) locks every phone with `(850, hashtext(phone))`, locks
+  both contacts `for update`, writes its snapshot in `contact_merges` and deletes the merged row;
+  `crm_contact_absorb(old, new)` (newest body `mig/…120`) keeps the old row and sets `emptied_at`.
+- **Gates:** web `useContactsOn()` and `contactsNavCan` (`web/features/messaging/contacts/api`),
+  wrapped in `SectionShells.tsx`; the page shows `ContactsOff`, which is
+  `<FormAlert>{t.common.notFound}</FormAlert>` (not exported, so the pipeline renders that line
+  itself). Phone `useContactsAccess()` (`phone/inbox/leads/crm/contacts/use-contacts-access.ts`):
+  `crmSectionOn(usePublicConfig(), 'contacts')` plus the viewer's keys. Api `CrmGateModule`,
+  `@CrmSection(section)` and `CrmSectionGate` (`api/messaging/numbers/crm/gate`), not yet exported
+  from `numbers/index.ts`: this phase adds that export.
+
+Every piece is present, so no fallback applies.
 
 ## Moving a card on lead statuses (decided)
 
@@ -54,12 +73,14 @@ is not edited. `boardMove(from, to, facts)` answers `current`, `free`, `confirm`
 1. The same stage: `current`.
 2. From مشترك: refused, `converted_fixed`.
 3. To جديد: refused, `new_is_automatic`.
-4. From عميل مفقود to anything but تم التواصل; and from لم يرد to حجز حلقة تجريبية, even with a
-   trial ahead, for as long as the table lacks that move: refused, `contact_first`. Both apps
-   already hide booking and subscribing for a lost lead
+4. From عميل مفقود to anything but تم التواصل: refused, `contact_first` (also to مشترك, which the
+   table allows). Both apps already hide booking and subscribing for a lost lead
    (`web/features/messaging/inbox/composer/components/QuickActions.tsx:39-41`,
    `phone/inbox/subscription/subscription-words.ts:101-104`).
-5. Any other move the table lacks: refused, `not_from_here`.
+5. Any other move the table lacks: refused, `not_from_here`. Today exactly ten pairs: جديد, تم
+   التواصل, مهتم بدون موعد and لم يرد → حضر الحلقة التجريبية; مهتم بدون موعد, حجز حلقة تجريبية and
+   حضر الحلقة التجريبية → تم التواصل; حجز حلقة تجريبية → مهتم بدون موعد; حضر → لم يرد; حضر → حجز
+   حلقة تجريبية. لم يرد → حجز حلقة تجريبية is in the table (PR #1620): rules 6 and 7 answer it.
 6. The lead's family already has a package, and the target is مهتم بدون موعد, لم يرد, حجز حلقة
    تجريبية or مشترك: refused, `already_subscribed`.
 7. Then by target:
@@ -138,12 +159,19 @@ where it was (`mig/20261219000700_course_start_back.sql:252-259`); a subscriptio
   lead phone → `contact_identities` → contact ends at a contact whose `lead_id` is set and is
   another lead. No contact, or a contact with no lead: no mark.
 - The owner shown and filtered is the chat's owner (`conversations.assignee_id`), never
-  `leads.assigned_to` (commissions). The board only shows it; assigning stays in the inbox.
+  `leads.assigned_to` (commissions). The board only shows it; assigning stays in the inbox. The
+  lead cards read it themselves with phase 3's order: lead phone → `contact_identities`
+  (whatsapp) → that contact's conversations left join `thread_summaries`, the lateral join of
+  `crm_contacts_visible`; with no identity, the conversation whose `external_id` is the lead's
+  phone. `crm_contacts_visible` serves deals only: it returns nothing without `contacts.read`.
 - Filter «المسؤول»: الكل, عملائي, بلا مسؤول, a person. It opens on «عملائي» for sales and «الكل»
   for the admin, the same on web and phone, so one person sees the same counts on both. While the
   inbox and contacts switches are both off nobody can assign, so the filter, the owner's initial
   and «بلا مسؤول» are hidden and everyone sees all.
-- Seeing: `pipeline.read` and the admin or sales base role, checked in SQL and in Nest. Sales see
+- Seeing: `pipeline.read` and the admin or sales base role, checked in SQL and in Nest. Every
+  pipeline and deal RPC reads `crm_inbox_scope(p_viewer, null)` and returns nothing unless `base`
+  is admin or sales and `crm_inbox_holds(role_id, key)` holds; `crm_contacts_visible` alone would
+  let an assistant-based role with the keys through. Sales see
   every lead, as they already see every chat (`mig/20261227000130_inbox_page.sql:52-111`). A
   teacher or an assistant is refused whatever their keys say.
 - Moving: `pipeline.move`. By default any sales person moves any lead. While the academy enforces
@@ -359,10 +387,12 @@ Results and errors:
 - Expand only. Migrations `20261230000100`–`199`, or the first free day after phase 3's real range;
   each with `lock_timeout`, a MANUAL ROLLBACK header and safe to run twice.
 - Mobile is JS only (OTA). The family app is untouched.
-- **Green on a draft PR** means lint, types, unit and text tests. CI skips the SQL and browser specs
-  on a draft (`.github/workflows/ci.yml:685-688`); they first run when the reviewer marks the PR
-  ready. List them in the PR body as «not run yet», and cover in unit tests, before Part B, what
-  needs no database: the move rules, the trial states, the schemas, the guards per role.
+- **Green on a draft PR** means the PR's own run (lint, types, unit and text tests, guards, folder
+  cap) AND a hand-started full run, `gh workflow run ci.yml --ref feat/crm-pipeline`, which runs
+  every SQL and browser spec even on a draft. Start it after the DB task, before Part B and before
+  the last push. It does not run the folder cap or compare baselines, so both runs must be green.
+  Unit tests still cover what needs no database: the move rules, the trial states, the schemas,
+  the guards per role. If Part B cannot be finished green, a revert commit takes it out.
 
 ## Review focus
 
@@ -388,8 +418,12 @@ Results and errors:
 
 ### Task 2: DB (expand only)
 
-**Files:** `mig/20261230000100_pipeline_cards.sql` (`crm_pipeline_cards`, `crm_pipeline_trials`),
-`…110_lead_status_event.sql`, `…120_lead_move.sql` (`crm_lead_move`); `packages/db/src/types.ts`;
+**Files:** `mig/20261230000100_pipeline_cards.sql` (`crm_pipeline_on`, `crm_pipeline_cards`,
+`crm_pipeline_trials`), `…110_lead_status_event.sql` (`crm_pipeline_send`, the trigger
+`leads_pipeline_event` shaped as `crm_contacts_record_follow`), `…120_lead_move.sql`
+(`crm_lead_move`, a leaf: one plain compare-and-set update of `status` only, no `for update`, no
+lock 850); `packages/db/src/types.ts`; `migration()` and `functionBody()` move from the contacts
+tests to `apps/api/src/common/db` beside `repo-paths.test-util.ts`;
 text tests in `api/sales/pipeline/tests/`; `e2e/tests/sales/crm-pipeline*.sql.spec.ts`; the pin for
 `crm_pipeline_enabled` in `packages/settings/src/seed/sql-defaults.migration.test.ts` (its first
 SQL reader).
@@ -421,10 +455,16 @@ in English `Move leads and deals between stages`.
 
 ### Task 4: API
 
-**Files:** `api/sales/pipeline/{board,move,trial}/*`, its own module; it takes the section gate and
-the own numbers from `@/modules/messaging/numbers`, whose index exports the gate first if phase 3
-has not done it, and the follow-up reader from `@/modules/messaging/follow-ups`. `board-move.ts` and
-`trial-state.ts` are pure. The inbox's cursor helper moves to a shared place, not copied.
+**Files:** `api/sales/pipeline/{board,move,trial}/*`, its own module; it takes `CrmGateModule` and
+`@CrmSection('pipeline')` from `@/modules/messaging/numbers` (its index gains
+`export { CrmGateModule, CrmSection, CrmSectionGate } from './crm/gate';`) and the follow-up reader
+from `@/modules/messaging/follow-ups`: a provider and export of `FollowUpsModule`, moved out of
+`follow-ups.job.ts`, returning the whole timing or null, which replaces the job's
+`FollowUpsSettings` and `NotificationPolicy` parameters. `board-move.ts` and `trial-state.ts` are
+pure, with Stryker through `apps/api/stryker.pipeline.config.mjs`,
+`apps/api/vitest.pipeline.config.mts` and the script `mutation:pipeline`. The inbox's cursor
+`numbers/crm/inbox/list/crm-inbox-cursor.ts` moves to `apps/api/src/common/db/page/`, used by the
+inbox and the pipeline; the contacts cursor stays.
 
 **Produces:** `GET /crm/pipeline?owner=` (source, counts, first 10 cards a stage, owner choices,
 `server_now`), `GET /crm/pipeline/cards?stage&owner&cursor&limit` (with `server_now`),
@@ -445,7 +485,9 @@ opens) and `locked` with its reason.
 ### Task 5: Client core
 
 **Files:** `packages/client-core/src/messaging/templates/crm/pipeline/*` (keys, `queryOptions`, the
-move call); the live map (a payload schema per kind); the `list` target of both apps
+move call, `crm-pipeline-live.ts` called inside `refreshCrmInbox`); the batch throttle of
+`crm-contacts-refresh.ts`, renamed, not copied; every pipeline key stale on `CRM_LIVE_JOINED`; the
+live map (a payload schema per kind); the `list` target of both apps
 (`web/features/messaging/inbox/api/live/live.ts:61-63`,
 `phone/inbox/thread/live/use-inbox-realtime/use-inbox-realtime.ts:32-35`).
 
@@ -475,6 +517,11 @@ a section that is off. Saving «أقسام التواصل» refreshes the public
   confirm inside the same dialog; drop on each kind; focus and toast after a move, also for a card
   that lands past the 10th place; 409 `stage_changed`, 409 `needs_confirm`, 404 and offline; no
   `pipeline.move`; a locked card; the links per tree and family; back from the wizard.
+- Kits first, test first with their showcase: an optional `mark?: { tone, glyph }` on web-kit
+  `TabOption` (drawn with `NuqtaGlyph`, hidden from screen readers), the kit `Toast` action at
+  `min-h-11 sm:min-h-9`. Off: `<FormAlert>{t.common.notFound}</FormAlert>`;
+  `pipelineNavCan` beside `contactsNavCan` in `SectionShells.tsx`; the pipeline rows last in
+  `ADMIN_PAGES`; `isContacts` in `first-sales-route.ts` widened to `/sales/pipeline`.
 - [ ] Failing tests, access: the spoken names of the owner, the button and the columns; 44 px
   targets at 390 px; RTL, LTR and dark. Commit
   `feat(staff-web): add the sales pipeline board and list`.
@@ -484,7 +531,10 @@ a section that is off. Saving «أقسام التواصل» refreshes the public
 **Files:** `phone/inbox/leads/pipeline/*` (`PipelineList`, `MoveSheet`, `OwnerSheet`; the stage
 chips are the kit's `FilterPills`, as in `phone/inbox/leads/list/LeadsList/LeadsList.tsx:29-32`);
 `InboxScreen`: the view «مسار المبيعات» in both trees, its views turned into a lookup table;
-`route-permissions.ts` (`tabOpen`) and `phone/sales/app/lib/sales-tabs.ts`.
+`route-permissions.ts` (`tabOpen`) and `phone/sales/app/lib/sales-tabs.ts`. One gate hook,
+`usePipelineAccess()` exported from `@/inbox`, shaped as `use-contacts-access.ts`; its `read` is a
+third argument (default false) of `tabOpen` and `salesTabItems`; `notification-route.ts` keeps two
+arguments. The kit `FilterPills` gains an opt-in prop that keeps the picked pill in view.
 
 - No family: `inTree(useTreeBase(), …)` over `/inbox/book`, so the sales tree gets
   `/sales/inbox/book`; always with `leadId`, `phone` and `name`, since a card's lead is not in the
@@ -559,10 +609,12 @@ page.
 - [ ] E2e: `e2e/tests/sales/pipeline.spec.ts` (a move, a refusal, an action that books, a drag from
   «جديد» to «عميل مفقود / اعتذر» in RTL and in LTR, the switch off); `e2e/areas.json` (pages,
   module, SQL specs).
-- [ ] `scroll-areas.spec.ts`: a case that turns `crm_pipeline_enabled` on before and off after,
-  seeds 12 leads in one stage and one in the last, waits for the board, then measures at its three
-  sizes: `/admin/pipeline` as the admin and `/sales/pipeline` as sales, in Arabic and English. With
-  the switch at its default it would measure the switched-off page.
+- [ ] `scroll-areas.spec.ts` is at its cap: move `SIZES`, `allowedAt`, `expectOneScroller` and
+  `inEnglish` to `e2e/support/platform/` and write `scroll-areas-pipeline.spec.ts` (desktop only).
+  It seeds 12 leads in one stage and one in the last, turns `crm_pipeline_enabled` on before the
+  page and off in `afterEach`, waits for the board, then measures `/admin/pipeline` as the admin
+  and `/sales/pipeline` as a sales user from `makeAssistant` (signed in with `signInSales`), in
+  Arabic and English.
 - [ ] Design review (heuristic-evaluation, design-qa-checklist, critique-brand-consistency); the
   guards with `guard:scroll`, knip, jscpd, `native-changes.mjs`. One draft PR into develop; CI green
   as defined above; do not merge.
@@ -582,8 +634,6 @@ page.
   التجريبية; no money on deals; deals need `contacts.read`; Part B now, while the old CRM holds no
   deals.
 - **Found on the way, separate small fixes:**
-  - A trial booked for a «لم يرد» lead leaves the status as it was, because the table has no such
-    move, so slot offers continue. Rule 4 asks the table, so the board picks the fix up by itself.
   - A package converts only the family's oldest lead, and gives up silently when that lead moves at
     the same moment (`lead-conversion.ts:22-29,39-44`). The other lead stays in its stage and can
     still get trial offers. The board refuses the wrong moves but does not repair it.
