@@ -1,5 +1,6 @@
 import { screen } from '@testing-library/react-native';
-import { t } from '@ab/mobile-kit';
+import { StyleSheet } from 'react-native';
+import { t, type } from '@ab/mobile-kit';
 import { mockCall } from '@ab/testing/mock-call';
 import { renderWithQuery } from '@/test/query';
 import { TagsScreen } from '@/inbox/leads/crm/contacts';
@@ -49,6 +50,7 @@ test('two names that share a long beginning each wrap in full, drawn once, butto
     const [line, ...again] = await screen.findAllByText(name);
     expect(again).toEqual([]);
     expect(line?.props.numberOfLines).toBeUndefined();
+    expect(StyleSheet.flatten(line?.props.style).fontSize).toBe(type.size.body);
     expect(screen.getByRole('button', { name: G.editOne.replace('{name}', name) })).toBeTruthy();
     expect(screen.getByRole('button', { name: G.archiveOne.replace('{name}', name) })).toBeTruthy();
   }

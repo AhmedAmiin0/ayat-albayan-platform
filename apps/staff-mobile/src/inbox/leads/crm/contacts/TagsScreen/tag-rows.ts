@@ -30,6 +30,7 @@ export const tagRow = (tag: CrmTag, act: TagActs): ActionRow => ({
   // that wraps in full beside the buttons; the chip names the tone.
   title: lineOf(tag),
   detail: tag.name,
+  detailStrong: true,
   chip: { label: TONES[tag.color]?.label ?? '', tone: tag.color },
   actions: manageActions({
     name: tag.name,

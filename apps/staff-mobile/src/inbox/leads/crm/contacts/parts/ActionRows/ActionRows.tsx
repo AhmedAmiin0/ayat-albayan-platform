@@ -1,6 +1,7 @@
-import { AppText, Button, ButtonRow, InsetGroup, ListRow, type, useTheme } from '@ab/mobile-kit';
+import { AppText, Button, ButtonRow, InsetGroup, ListRow, useTheme } from '@ab/mobile-kit';
 import { ContactChip } from '@/inbox/leads/crm/contacts/parts/ContactChip';
 import type { ActionRowsProps } from './ActionRows.types';
+import { detailLook } from './detail-look';
 
 /** Tags, fields, choices and saved views: a row each, with the buttons the viewer may use. */
 export function ActionRows({ rows, testID }: ActionRowsProps) {
@@ -15,9 +16,7 @@ export function ActionRows({ rows, testID }: ActionRowsProps) {
           meta={row.meta}
           tags={
             row.detail === undefined ? undefined : (
-              <AppText style={{ flexShrink: 1, fontSize: type.size.sm, color: color.ink2 }}>
-                {row.detail}
-              </AppText>
+              <AppText style={detailLook(color, row.detailStrong === true)}>{row.detail}</AppText>
             )
           }
           leading={

@@ -15,6 +15,8 @@ export interface ActionRow {
   subtitle?: string | undefined;
   /** A long text under the title that wraps in full (a field's value), never cut. */
   detail?: string | undefined;
+  /** The detail is the row's name (a tag's): drawn in the title's size, weight and ink. */
+  detailStrong?: boolean | undefined;
   /** An LTR value beside the title (a number, a handle). */
   meta?: string | undefined;
   /** A tag drawn on its tone at the row's start. */
