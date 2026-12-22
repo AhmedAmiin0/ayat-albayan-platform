@@ -97,6 +97,7 @@ GET /crm/contact-views access=contacts.read guards=CrmSectionGuard code=- CrmVie
 GET /crm/contacts access=contacts.read guards=CrmSectionGuard code=- CrmContactsListController.list
 GET /crm/contacts/:id access=contacts.read guards=CrmSectionGuard code=- CrmContactController.one
 GET /crm/contacts/counts access=contacts.read guards=CrmSectionGuard code=- CrmContactsListController.counts
+GET /crm/contacts/people access=contacts.read guards=CrmSectionGuard code=- CrmContactsListController.people
 GET /crm/fields access=contacts.read guards=CrmSectionGuard code=- CrmFieldsController.list
 GET /crm/inbox/conversations access=inbox.read guards=CrmSectionGuard,PreviewReadOnlyGuard code=- CrmInboxListController.list
 GET /crm/inbox/conversations/:id access=inbox.read guards=CrmSectionGuard,PreviewReadOnlyGuard code=- CrmInboxStateController.state

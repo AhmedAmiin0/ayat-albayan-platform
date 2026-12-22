@@ -9119,6 +9119,12 @@
          "type": "integer",
          "minimum": 0,
          "maximum": 9007199254740991
+        },
+        "no_phone": {
+         "default": 0,
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 9007199254740991
         }
        },
        "required": [
@@ -9166,6 +9172,12 @@
          "maximum": 9007199254740991
         },
         "repeated": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 9007199254740991
+        },
+        "no_phone": {
+         "default": 0,
          "type": "integer",
          "minimum": 0,
          "maximum": 9007199254740991
@@ -10060,6 +10072,37 @@
     "leads",
     "guardians",
     "unowned"
+   ]
+  }
+ },
+ "GET /crm/contacts/people": {
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "items": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+       },
+       "name": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "id",
+       "name"
+      ]
+     }
+    }
+   },
+   "required": [
+    "items"
    ]
   }
  },
@@ -72893,6 +72936,12 @@
          "type": "integer",
          "minimum": 0,
          "maximum": 9007199254740991
+        },
+        "no_phone": {
+         "default": 0,
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 9007199254740991
         }
        },
        "required": [
@@ -72940,6 +72989,12 @@
          "maximum": 9007199254740991
         },
         "repeated": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 9007199254740991
+        },
+        "no_phone": {
+         "default": 0,
          "type": "integer",
          "minimum": 0,
          "maximum": 9007199254740991
@@ -73125,6 +73180,12 @@
          "type": "integer",
          "minimum": 0,
          "maximum": 9007199254740991
+        },
+        "no_phone": {
+         "default": 0,
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 9007199254740991
         }
        },
        "required": [
@@ -73172,6 +73233,12 @@
          "maximum": 9007199254740991
         },
         "repeated": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 9007199254740991
+        },
+        "no_phone": {
+         "default": 0,
          "type": "integer",
          "minimum": 0,
          "maximum": 9007199254740991
@@ -73902,6 +73969,7 @@
          "not_found",
          "no_chat",
          "already",
+         "owned",
          "two_guardians",
          "two_teachers",
          "same"
@@ -73975,6 +74043,7 @@
          "not_found",
          "no_chat",
          "already",
+         "owned",
          "two_guardians",
          "two_teachers",
          "same"
@@ -74048,6 +74117,7 @@
          "not_found",
          "no_chat",
          "already",
+         "owned",
          "two_guardians",
          "two_teachers",
          "same"
@@ -74121,6 +74191,7 @@
          "not_found",
          "no_chat",
          "already",
+         "owned",
          "two_guardians",
          "two_teachers",
          "same"
@@ -74189,6 +74260,7 @@
          "not_found",
          "no_chat",
          "already",
+         "owned",
          "two_guardians",
          "two_teachers",
          "same"
@@ -122066,6 +122138,19 @@
       }
      ]
     },
+    "tag_name": {
+     "default": null,
+     "anyOf": [
+      {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 60
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
     "owner": {
      "default": {
       "kind": "none"
@@ -122238,6 +122323,12 @@
          "type": "integer",
          "minimum": 0,
          "maximum": 9007199254740991
+        },
+        "no_phone": {
+         "default": 0,
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 9007199254740991
         }
        },
        "required": [
@@ -122285,6 +122376,12 @@
          "maximum": 9007199254740991
         },
         "repeated": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 9007199254740991
+        },
+        "no_phone": {
+         "default": 0,
          "type": "integer",
          "minimum": 0,
          "maximum": 9007199254740991

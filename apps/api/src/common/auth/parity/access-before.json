@@ -112,6 +112,7 @@
   "CrmContactController.value": ["admin","sales"],
   "CrmContactsListController.counts": ["admin","sales"],
   "CrmContactsListController.list": ["admin","sales"],
+  "CrmContactsListController.people": ["admin","sales"],
   "CrmFieldsController.create": ["admin"],
   "CrmFieldsController.edit": ["admin"],
   "CrmFieldsController.list": ["admin","sales"],
