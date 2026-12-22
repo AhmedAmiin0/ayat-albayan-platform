@@ -1,7 +1,12 @@
 import { expect, test } from '@playwright/test';
 import { rolledBack, userId, type Tx } from '../../support/core/rls';
 import { USERS } from '../../support/core/users';
-import { applyChunk, newImport, type ImportRow } from '../../support/messaging/crm-contacts/import';
+import {
+  applyChunk,
+  finishImport,
+  newImport,
+  type ImportRow,
+} from '../../support/messaging/crm-contacts/import';
 import { contactIdOf, eventsOf, newTag, rowCount } from '../../support/messaging/crm-contacts/rows';
 import { conversationOf } from '../../support/messaging/crm-inbox/rows';
 
@@ -81,12 +86,8 @@ test.describe('crm contacts import apply (20261229000170)', () => {
       const by = await userId(tx, USERS.admin.email);
       const id = await newImport(tx, { by, rule: 'fill', rows: 3, invalid: [3] });
       await applyChunk(tx, { id, rows: [{ row_no: 1, phone: NEW_A }], by });
-      const finish = async () => {
-        const [r] = await tx<{ totals: Record<string, number> }[]>`
-          select public.crm_contacts_import_finish(${id}::uuid) as totals`;
-        return r?.totals;
-      };
-      const totals = { rows: 3, created: 1, completed: 0, replaced: 0, skipped: 0 };
+      const totals = { rows: 3, created: 1, completed: 0, replaced: 0, skipped: 0, no_phone: 0 };
+      const finish = () => finishImport(tx, { id, status: 'finished' });
       expect(await finish()).toEqual({ ...totals, invalid: 1, pending: 1 });
       expect(await finish()).toEqual({ ...totals, invalid: 1, pending: 1 });
       const told = await eventsOf(tx, {
@@ -97,6 +98,30 @@ test.describe('crm contacts import apply (20261229000170)', () => {
       const [imp] = await tx<{ status: string; finished: boolean }[]>`select status,
         finished_at is not null as finished from public.contact_imports where id = ${id}`;
       expect(imp).toEqual({ status: 'finished', finished: true });
+    });
+  });
+
+  test('a failed run keeps its totals, tells, and is told again when resumed', async () => {
+    await rolledBack(async (tx) => {
+      const by = await userId(tx, USERS.admin.email);
+      const id = await newImport(tx, { by, rule: 'fill', rows: 2 });
+      await applyChunk(tx, { id, rows: [{ row_no: 1, phone: NEW_A }], by });
+      expect(await finishImport(tx, { id, status: 'failed' })).toMatchObject({ pending: 1 });
+      const [failed] = await tx<{ status: string; created: number }[]>`select status,
+        (totals ->> 'created')::int as created from public.contact_imports where id = ${id}`;
+      expect(failed).toEqual({ status: 'failed', created: 1 });
+      await tx`update public.contact_imports set status = 'running',
+        started_at = now() + interval '1 minute' where id = ${id}`;
+      await applyChunk(tx, { id, rows: [{ row_no: 2, phone: NEW_B }], by });
+      expect(await finishImport(tx, { id, status: 'finished' })).toMatchObject({
+        created: 2,
+        pending: 0,
+      });
+      const told = await eventsOf(tx, {
+        kind: 'contact.import_finished',
+        payload: { import_id: id },
+      });
+      expect(told).toHaveLength(2);
     });
   });
 });
