@@ -3,8 +3,7 @@ import type { Tx } from '../../core/rls';
 // The import's run as the job drives it (migration 20261229000170): an import row and its parsed
 // rows, then chunks handed to crm_contacts_import_apply.
 
-// A type alias, not an interface: tx.json takes only index-signature (JSON) shapes.
-export type ImportRow = {
+export interface ImportRow {
   row_no: number;
   phone?: string;
   name?: string;
@@ -13,7 +12,7 @@ export type ImportRow = {
   handles?: { channel: 'instagram' | 'messenger'; handle: string }[];
   note?: string;
   owner?: string;
-};
+}
 
 /** A running import with these row numbers pending (and `invalid` ones already held back). */
 export async function newImport(
@@ -43,8 +42,10 @@ export async function applyChunk(
   tx: Tx,
   input: { id: string; rows: ImportRow[]; by: string },
 ): Promise<Applied[]> {
+  // Sent as text, then cast: a parameter typed jsonb would be encoded a second time.
+  const rows = JSON.stringify(input.rows);
   return tx<Applied[]>`select row_no, state, contact_id
-    from public.crm_contacts_import_apply(${input.id}::uuid, ${tx.json(input.rows)}::jsonb,
+    from public.crm_contacts_import_apply(${input.id}::uuid, ${rows}::text::jsonb,
       ${input.by}::uuid) order by row_no`;
 }
 
