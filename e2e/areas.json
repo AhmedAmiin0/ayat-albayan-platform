@@ -419,6 +419,7 @@
       "about": "leads, job applicants and the sales/assistant portal",
       "paths": [
         "apps/staff-web/src/routes/admin/(people)/leads.tsx",
+        "apps/staff-web/src/routes/admin/pipeline/",
         "apps/staff-web/src/routes/admin/(people)/job-applicants.tsx",
         "apps/staff-web/src/routes/sales/",
         "apps/staff-web/src/routes/assistant/index.tsx",
