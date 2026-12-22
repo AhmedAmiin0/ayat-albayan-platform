@@ -11,6 +11,12 @@ on:
 permissions:
   contents: read
 
+env:
+  # livekit-server --dev: fixed development key and secret, local only (tools/livekit/README.md).
+  LIVEKIT_URL: ws://localhost:7880
+  LIVEKIT_API_KEY: devkey
+  LIVEKIT_API_SECRET: secret
+
 concurrency:
   group: android-device-${{ github.ref }}
   cancel-in-progress: true
@@ -45,6 +51,14 @@ jobs:
           nohup bash -c 'up() { pnpm supabase start -x "$SUPABASE_EXCLUDE"; }
             up || { pnpm supabase stop --no-backup; up; }
             echo $? > "$RUNNER_TEMP/supabase.rc"' > "$RUNNER_TEMP/supabase.log" 2>&1 &
+      - name: Start LiveKit (dev mode)
+        run: >-
+          docker run -d --name livekit --network host livekit/livekit-server:v1.13.11
+          --dev --bind 0.0.0.0
+      - name: Turbo cache (GitHub Actions cache, shared with ci)
+        uses: rharkor/caching-for-turbo@760158c05c47e7a764f78e9a22ca3b5a6ed8c52e # v2.5.2
+      - name: Build what the e2e servers run
+        run: pnpm turbo build --filter=e2e^... --cache-dir=.turbo/cache
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -96,6 +110,32 @@ jobs:
         env:
           APP: ${{ matrix.app }}
         run: bash tools/scripts/android-device/first-screen.sh
+      - name: Playwright version
+        id: pw
+        run: echo "version=$(pnpm --filter e2e exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+      - name: Cache the Playwright browser
+        id: pw-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
+      - name: Install the browser and its system libraries
+        run: pnpm --filter e2e exec playwright install --with-deps chromium
+      - name: Install Maestro
+        run: |
+          curl -fsSL https://get.maestro.mobile.dev | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - name: Wait for LiveKit
+        run: |
+          for _ in $(seq 1 60); do curl -sf http://localhost:7880 >/dev/null && exit 0; sleep 1; done
+          docker logs livekit; exit 1
+      # The e2e seed (global setup) and the servers of playwright.config.ts, then the phone flows.
+      - name: Phone flows (tests/device)
+        working-directory: e2e
+        env:
+          CI: 'true'
+          DEVICE_APP: ${{ matrix.app }}
+        run: pnpm exec playwright test --project=desktop --retries=0 tests/device/
       - name: Logcat
         if: ${{ !cancelled() }}
         run: |
@@ -110,6 +150,14 @@ jobs:
           path: ${{ env.SHOTS }}
           if-no-files-found: warn
           retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report-device-${{ matrix.app }}
+          path: |
+            e2e/playwright-report
+            e2e/test-results
+          retention-days: 7
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:

@@ -1,0 +1,27 @@
+# The child signs in with its AB- code and password (CODE, PASSWORD), from a cleared app.
+appId: com.ayatalbayan.family
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: 'الدخول برمز الطالب وكلمة المرور'
+    timeout: 60000
+- takeScreenshot: family-01-sign-in
+- tapOn: 'الدخول برمز الطالب وكلمة المرور'
+- tapOn:
+    text: 'كود الطالب'
+    index: 1
+- inputText: ${CODE}
+- tapOn:
+    text: 'كلمة السر'
+    index: 1
+- inputText: ${PASSWORD}
+- takeScreenshot: family-02-sign-in-keyboard
+- hideKeyboard
+- tapOn: 'دخول'
+- extendedWaitUntil:
+    notVisible: 'كلمة السر'
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: family-03-home

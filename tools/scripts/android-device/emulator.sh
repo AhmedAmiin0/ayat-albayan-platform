@@ -3,10 +3,12 @@
 set -euo pipefail
 image='system-images;android-34;google_apis;x86_64'
 sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
+export ANDROID_AVD_HOME="$HOME/.android/avd"
+mkdir -p "$ANDROID_AVD_HOME"
 yes | "$sdk/sdkmanager" --licenses > /dev/null || true
 "$sdk/sdkmanager" --install emulator platform-tools "$image" > /dev/null
 echo no | "$sdk/avdmanager" create avd -n phone -k "$image" -d pixel_6 --force
-cfg="$HOME/.android/avd/phone.avd/config.ini"
+cfg="$ANDROID_AVD_HOME/phone.avd/config.ini"
 {
   echo 'hw.lcd.width=1080'
   echo 'hw.lcd.height=2400'
