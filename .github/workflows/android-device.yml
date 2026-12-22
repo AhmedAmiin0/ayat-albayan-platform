@@ -1,0 +1,119 @@
+name: android-device
+# Both phone apps on a real Android emulator (API 34, google_apis x86_64, 1080 x 2400, Arabic), as
+# RELEASE APKs built from the checkout, against the local stack of classroom-live.yml (local Supabase
+# with the e2e seed, the API, wa-stub, livekit-server --dev). Never production, no secrets: the
+# build-time differences from the store build live in tools/scripts/android-device/build-apk.sh.
+on:
+  push:
+    branches: [ci/android-device]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-device-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  device:
+    name: device ${{ matrix.app }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [staff, family]
+    env:
+      SUPABASE_EXCLUDE: studio,imgproxy,mailpit,edge-runtime,logflare,vector,realtime,postgres-meta,supavisor
+      SUPABASE_INTERNAL_IMAGE_REGISTRY: docker.io
+      SHOTS: ${{ github.workspace }}/device-out
+      APK_DIR: ${{ github.workspace }}/apk
+    steps:
+      - run: sudo sysctl -qw net.ipv4.ip_local_reserved_ports=54320-54329
+      - uses: actions/checkout@v4
+      - name: Free disk space for the Android build
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/share/boost && df -h /
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - uses: ./.github/actions/pnpm-store
+      - run: pnpm i --frozen-lockfile
+      - name: Start local Supabase (background)
+        run: |
+          nohup bash -c 'up() { pnpm supabase start -x "$SUPABASE_EXCLUDE"; }
+            up || { pnpm supabase stop --no-backup; up; }
+            echo $? > "$RUNNER_TEMP/supabase.rc"' > "$RUNNER_TEMP/supabase.log" 2>&1 &
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      # mobile.yml «Gradle memory for the runner build»: the template's 512 MB metaspace hangs the release lint.
+      - name: Gradle memory
+        run: |
+          mkdir -p ~/.gradle
+          {
+            echo 'org.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=2g -Dfile.encoding=UTF-8'
+            echo 'kotlin.daemon.jvmargs=-Xmx3g -XX:MaxMetaspaceSize=1g'
+          } >> ~/.gradle/gradle.properties
+      - name: Gradle cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-device-${{ matrix.app }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: gradle-device-${{ matrix.app }}-
+      - name: KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Wait for local Supabase
+        run: |
+          for _ in $(seq 1 300); do [ -f "$RUNNER_TEMP/supabase.rc" ] && break; sleep 1; done
+          tail -30 "$RUNNER_TEMP/supabase.log"
+          test "$(cat "$RUNNER_TEMP/supabase.rc" 2>/dev/null)" = 0
+      - run: pnpm env:local
+      # The bundle points at the runner through adb reverse (localhost on the phone = the runner).
+      - name: Public env of the test build
+        run: |
+          key=$(pnpm --silent --filter @ab/db exec supabase status -o json | sed -n '/{/,$p' | jq -r .ANON_KEY)
+          {
+            echo "EXPO_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321"
+            echo "EXPO_PUBLIC_SUPABASE_ANON_KEY=$key"
+            echo "EXPO_PUBLIC_API_URL=http://localhost:3100"
+            echo "EXPO_PUBLIC_FAMILY_WEB_URL=http://localhost:5181"
+            echo "EXPO_PUBLIC_WEB_ORIGIN=http://localhost:5180"
+          } >> "$GITHUB_ENV"
+      - name: Build the release APK (x86_64)
+        run: bash tools/scripts/android-device/build-apk.sh "${{ matrix.app }}" "$APK_DIR"
+      - name: Boot the emulator
+        run: bash tools/scripts/android-device/emulator.sh
+      - name: Install and open the app
+        env:
+          APP: ${{ matrix.app }}
+        run: bash tools/scripts/android-device/first-screen.sh
+      - name: Logcat
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir -p "$SHOTS"
+          adb logcat -d > "$SHOTS/logcat.txt" 2>/dev/null || true
+          adb logcat -d -b crash > "$SHOTS/crash.txt" 2>/dev/null || true
+          cp "$RUNNER_TEMP/emulator.log" "$SHOTS/" 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: device-${{ matrix.app }}
+          path: ${{ env.SHOTS }}
+          if-no-files-found: warn
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: apk-${{ matrix.app }}
+          path: ${{ env.APK_DIR }}
+          if-no-files-found: ignore
+          retention-days: 7
