@@ -5,8 +5,6 @@ import type { BulkBarProps } from './BulkBar.types';
 import { SkippedSheet } from './SkippedSheet';
 import { useBulkBar } from './use-bulk-bar';
 
-const B = t.crm.contacts.phone.bulk;
-
 /** The picked count with its clear, the actions the viewer holds keys for, then the result. */
 export function BulkBar(props: BulkBarProps) {
   const { color } = useTheme();
@@ -16,7 +14,7 @@ export function BulkBar(props: BulkBarProps) {
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space[2] }}>
         <AppText style={{ fontSize: type.size.sm, color: color.ink2 }}>{bar.countText}</AppText>
         <Button label={bar.shownLabel} onPress={props.onToggleShown} variant="ghost" />
-        <Button label={B.clear} onPress={props.onClear} variant="ghost" />
+        <Button label={t.crm.contacts.phone.bulk.clear} onPress={props.onClear} variant="ghost" />
         <Button label={t.common.cancel} onPress={props.onCancel} variant="ghost" />
       </View>
       {bar.capText ? <Note>{bar.capText}</Note> : null}
@@ -48,7 +46,7 @@ export function BulkBar(props: BulkBarProps) {
         testID="contacts-bulk-sheet"
         choices={bar.sheet.choices}
         read={bar.sheet.read}
-        confirm={B.apply}
+        confirm={t.crm.contacts.phone.bulk.apply}
         notes={bar.sheet.notes}
         error={bar.error}
         busy={bar.busy}

@@ -4,11 +4,12 @@ import { existingWord, summaryLines } from '@/inbox/leads/crm/contacts/ImportScr
 import { InvalidShare } from '@/inbox/leads/crm/contacts/ImportScreen/InvalidShare';
 import type { ImportRunProps } from './ImportRun.types';
 
-const I = t.crm.contacts.phone.import;
-
 /** Step 4, the run: running, then the count report; a failed run can continue. */
 export function ImportRun({ job, rule, onDone, onResume, busy }: ImportRunProps) {
-  const lines = summaryLines(job.totals, existingWord(I.existingDone, rule));
+  const lines = summaryLines(
+    job.totals,
+    existingWord(t.crm.contacts.phone.import.existingDone, rule),
+  );
   const failed = job.status === 'failed';
   const going = job.status === 'running' || job.status === 'previewed';
   return (
