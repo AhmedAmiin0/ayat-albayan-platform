@@ -4,7 +4,8 @@ import { z } from 'zod';
 /** A tag's colour: one of the six avatar tones (packages/catalog avatarTones, AA both themes). */
 export const crmTagColorSchema = z.int().min(0).max(5);
 
-const tagName = z.string().trim().min(1).max(60);
+/** A tag's name: 1–60 characters once trimmed (tags.name's check). */
+export const crmTagNameSchema = z.string().trim().min(1).max(60);
 
 export const crmTagSchema = z.object({
   id: id(),
@@ -18,11 +19,14 @@ export const crmTagsSchema = z.object({ items: z.array(crmTagSchema) });
 export type CrmTags = z.infer<typeof crmTagsSchema>;
 
 /** POST /crm/tags (tags.manage, inline too); 409 tag_name_taken ignoring case and spaces. */
-export const crmTagCreateSchema = z.object({ name: tagName, color: crmTagColorSchema.default(0) });
+export const crmTagCreateSchema = z.object({
+  name: crmTagNameSchema,
+  color: crmTagColorSchema.default(0),
+});
 export type CrmTagCreate = z.output<typeof crmTagCreateSchema>;
 /** PATCH /crm/tags/:id: rename, recolour, archive (hides it, keeps every contact's tag). */
 export const crmTagPatchSchema = z.object({
-  name: tagName.optional(),
+  name: crmTagNameSchema.optional(),
   color: crmTagColorSchema.optional(),
   archived: z.boolean().optional(),
 });
@@ -49,7 +53,7 @@ export type CrmFields = z.infer<typeof crmFieldsSchema>;
 /** POST /crm/fields (fields.manage); a choice field needs 1–50 distinct choices. */
 export const crmFieldCreateSchema = z
   .object({
-    name: tagName,
+    name: crmTagNameSchema,
     kind: crmFieldKindSchema,
     choices: z.array(choice).max(50).default([]),
   })
@@ -62,7 +66,7 @@ export type CrmFieldCreate = z.output<typeof crmFieldCreateSchema>;
  * are for a choice field; any other field accepts only an empty list (the same as none).
  */
 export const crmFieldPatchSchema = z.object({
-  name: tagName.optional(),
+  name: crmTagNameSchema.optional(),
   choices: z.array(choice).max(50).optional(),
   position: z.number().int().min(0).max(1000).optional(),
   archived: z.boolean().optional(),

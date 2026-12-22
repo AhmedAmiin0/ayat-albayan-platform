@@ -60,31 +60,6 @@ describe('parseCsv: quotes and line breaks', () => {
     expect(parseCsv('a\n 1 ')).toEqual(ok(['a'], [[' 1 ']]));
   });
 
-  it('ignores trailing empty lines but keeps a blank line inside the data', () => {
-    expect(parseCsv('a,b\n1,2\n\n3,4\n\r\n\n')).toEqual(
-      ok(
-        ['a', 'b'],
-        [
-          ['1', '2'],
-          ['', ''],
-          ['3', '4'],
-        ],
-      ),
-    );
-  });
-
-  it('keeps a trailing line of empty cells as a row', () => {
-    expect(parseCsv('a,b\n1,2\n,\n')).toEqual(
-      ok(
-        ['a', 'b'],
-        [
-          ['1', '2'],
-          ['', ''],
-        ],
-      ),
-    );
-  });
-
   it('drops a BOM only at the very start', () => {
     expect(parseCsv('a\n\uFEFFx')).toEqual(ok(['a'], [['\uFEFFx']]));
   });

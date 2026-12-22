@@ -1,43 +1,33 @@
-import { z } from 'zod';
 import { CRM_HANDLE_CHANNELS, type CrmHandle, type CrmImportTargetKind } from '../contracts';
 import { parseFieldValue } from '../field-value';
-import {
-  crmImportInvalidReasonSchema,
-  crmImportPhoneFailureSchema,
-  type CrmImportInvalidReason,
-} from './import-rows.schemas';
 import type {
   CrmFieldLike,
   CrmImportDraft,
-  CrmLocalPhone,
   CrmReadRow,
   CrmRowContext,
+  CrmRowReading,
 } from './import-rows.types';
 import { localPhone } from './local-phone';
 import { normalizeHandle } from './normalize-handle';
+import { refusalOf } from './row-refusals';
 import { uniqueBy } from './unique';
 
-const BY_FAILURE = z
-  .record(crmImportPhoneFailureSchema, crmImportInvalidReasonSchema)
-  .readonly()
-  .decode({
-    empty: 'no_phone_or_handle',
-    invalid: 'invalid_phone',
-    ambiguous: 'ambiguous_phone',
-    damaged: 'damaged_phone',
-  });
-
 const TAG_SEPARATORS = /[,،;]/;
+/** The invalid-rows download puts one apostrophe before these (safeText); a re-upload drops it. */
+const ESCAPED = /^'(?=[=+\-@])/;
 
 interface Cells {
   cells: readonly string[];
   ctx: CrmRowContext;
 }
 
+const cellAt = (cells: readonly string[], i: number): string =>
+  (cells[i] ?? '').replace(ESCAPED, '').trim();
+
 /** The filled cells of the columns mapped to `kind`, trimmed, in column order. */
 const filled = ({ cells, ctx }: Cells, kind: CrmImportTargetKind): string[] =>
   ctx.mapping
-    .flatMap((target, i) => (target.kind === kind ? [(cells[i] ?? '').trim()] : []))
+    .flatMap((target, i) => (target.kind === kind ? [cellAt(cells, i)] : []))
     .filter((cell) => cell !== '');
 
 const handlesOf = (row: Cells): CrmHandle[] =>
@@ -63,23 +53,18 @@ interface FieldCell {
 const fieldCells = ({ cells, ctx }: Cells): FieldCell[] =>
   ctx.mapping.flatMap((target, i) => {
     const field = target.kind === 'field' ? ctx.fields.get(target.field_id) : undefined;
-    const raw = (cells[i] ?? '').trim();
+    const raw = cellAt(cells, i);
     return field === undefined || raw === '' ? [] : [{ field, raw }];
   });
 
-interface Reading {
-  phone: CrmLocalPhone | null;
-  handles: CrmHandle[];
-  values: Record<string, string>;
-  badField: boolean;
-}
-
-function readingOf(row: Cells): Reading {
+function readingOf(row: Cells): CrmRowReading {
   const phoneCell = filled(row, 'phone')[0];
-  const parsed = fieldCells(row).map(({ field, raw }) => ({
+  const cells = fieldCells(row);
+  const parsed = cells.map(({ field, raw }) => ({
     id: field.id,
     result: parseFieldValue(field, raw),
   }));
+  const notes = filled(row, 'note');
   return {
     phone: phoneCell === undefined ? null : localPhone(phoneCell, row.ctx.country),
     handles: uniqueBy(handlesOf(row), (h) => `${h.channel}:${h.handle}`),
@@ -89,38 +74,28 @@ function readingOf(row: Cells): Reading {
       {},
     ),
     badField: parsed.some(({ result }) => !result.ok),
-  };
-}
-
-/** Checked in order; the first reason found holds the row back. */
-const REFUSALS: readonly ((r: Reading) => CrmImportInvalidReason | null)[] = [
-  (r) => (r.phone === null || r.phone.ok ? null : BY_FAILURE[r.phone.reason]),
-  (r) => (r.badField ? 'invalid_field' : null),
-  (r) => (r.phone === null && r.handles.length === 0 ? 'no_phone_or_handle' : null),
-];
-
-const refusalOf = (reading: Reading): CrmImportInvalidReason | null =>
-  REFUSALS.reduce<CrmImportInvalidReason | null>((found, check) => found ?? check(reading), null);
-
-function draftOf(row: Cells, rowNo: number, reading: Reading): CrmImportDraft {
-  const notes = filled(row, 'note');
-  return {
-    row_no: rowNo,
-    phone: reading.phone?.ok === true ? reading.phone.e164 : null,
+    fieldCells: cells.map((c) => c.raw),
     name: filled(row, 'name')[0] ?? null,
-    handles: reading.handles,
-    tag_names: tagsOf(row),
-    values: reading.values,
+    tags: tagsOf(row),
     note: notes.length === 0 ? null : notes.join('\n'),
   };
 }
 
+const draftOf = (rowNo: number, reading: CrmRowReading): CrmImportDraft => ({
+  row_no: rowNo,
+  phone: reading.phone?.ok === true ? reading.phone.e164 : null,
+  name: reading.name,
+  handles: reading.handles,
+  tag_names: reading.tags,
+  values: reading.values,
+  note: reading.note,
+});
+
 /** One data row as a draft, or the first reason it is held back. */
 export function readRow(cells: readonly string[], rowNo: number, ctx: CrmRowContext): CrmReadRow {
-  const row = { cells, ctx };
-  const reading = readingOf(row);
+  const reading = readingOf({ cells, ctx });
   const reason = refusalOf(reading);
   return reason === null
-    ? { kind: 'draft', draft: draftOf(row, rowNo, reading) }
+    ? { kind: 'draft', draft: draftOf(rowNo, reading) }
     : { kind: 'invalid', row: { row_no: rowNo, reason } };
 }

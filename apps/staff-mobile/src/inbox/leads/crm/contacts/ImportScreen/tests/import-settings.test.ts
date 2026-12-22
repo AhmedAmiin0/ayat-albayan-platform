@@ -57,6 +57,7 @@ test('the settings sent: owner by kind, tag or null, a bad rule or country falls
     rule: 'skip',
     country: 'EG',
     tag_id: null,
+    tag_name: null,
     owner: { kind: 'auto' },
   });
   const person = 'a1000000-0000-4000-8000-0000000000aa';
@@ -66,6 +67,7 @@ test('the settings sent: owner by kind, tag or null, a bad rule or country falls
     rule: 'fill',
     country: 'SA',
     tag_id: FIELD_ID,
+    tag_name: null,
     owner: { kind: 'profile', profile_id: person },
   });
   expect(settingsOf({ ...base, owner: 'none' }).owner).toEqual({ kind: 'none' });

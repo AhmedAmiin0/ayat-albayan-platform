@@ -23,6 +23,18 @@ describe('normalizeHandle', () => {
     },
   );
 
+  it.each(['-', '0', 'NA', 'n/a', 'No', 'none', 'NULL', 'لا', ' لا يوجد ', '...', '؟', '—'])(
+    'drops the placeholder %j',
+    (raw) => {
+      expect(normalizeHandle(raw)).toBeNull();
+    },
+  );
+
+  it('keeps a handle that only starts like a placeholder', () => {
+    expect(normalizeHandle('no.reply')).toBe('no.reply');
+    expect(normalizeHandle('00')).toBe('00');
+  });
+
   it('keeps the longest handle the contract allows', () => {
     expect(normalizeHandle('x'.repeat(100))).toBe('x'.repeat(100));
   });

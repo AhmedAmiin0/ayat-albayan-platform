@@ -54,27 +54,28 @@ describe('PUT /crm/contact-imports/:id (preview) and POST …/run', () => {
     expect(res.statusCode).toBe(200);
     expect(res.json()).toMatchObject({
       status: 'previewed',
-      summary: { rows: 6, created: 2, existing: 1, skipped: 0, invalid: 2, repeated: 1 },
+      summary: {
+        ...{ rows: 6, created: 2, existing: 1, skipped: 0, invalid: 2, repeated: 1 },
+        no_phone: 1,
+      },
       totals: null,
     });
     expect(t.imports.apply).not.toHaveBeenCalled();
     expect(t.importRows.hold).not.toHaveBeenCalled();
     expect(t.writes.create).not.toHaveBeenCalled();
-    expect(t.tags.createMany).not.toHaveBeenCalled();
+    expect(t.imports.tags).not.toHaveBeenCalled();
   });
 
   it('the run reports the same numbers as the preview on the same data', async () => {
     const summary = (await preview()).json().summary;
-    t.tags.all.mockResolvedValue([
-      { id: TAG, name: 'vip', color: 0, archived_at: null, contacts: 0 },
-    ]);
-    t.tags.createMany.mockImplementation(async (names: readonly string[]) =>
-      names.map((name) => ({ id: TAG, name, color: 0, archived_at: null, contacts: 0 })),
+    t.imports.tags.mockImplementation(
+      async (names: readonly string[]) => new Map(names.map((n) => [n, TAG])),
     );
     const res = await run();
     expect(res.statusCode).toBe(202);
     expect(res.json()).toMatchObject({ status: 'finished', totals: summary });
-    expect(t.tags.createMany).toHaveBeenCalledWith(['جديد'], USERS.admin.id);
+    expect(t.imports.tags).toHaveBeenCalledWith(['جديد', 'VIP'], USERS.admin.id);
+    expect(t.imports.match).toHaveBeenCalledWith(expect.objectContaining({ by: USERS.admin.id }));
     expect(t.imports.apply).toHaveBeenCalledWith(
       expect.objectContaining({ by: USERS.admin.id, id: IMPORT_ID }),
     );
@@ -111,7 +112,7 @@ describe('PUT /crm/contact-imports/:id (preview) and POST …/run', () => {
     expect([owned.statusCode, owned.json().code]).toEqual([400, 'invalid_assignee']);
   });
 
-  it('«auto» hands the rows to the available salespeople by turns', async () => {
+  it('«auto» hands turns only to rows that end on a chat', async () => {
     t.imports.turns.mockResolvedValue([
       { profile_id: USERS.sales.id, available: true, last_assigned_at: null },
       { profile_id: USERS.sales2.id, available: true, last_assigned_at: '2026-12-01T00:00:00Z' },
@@ -122,7 +123,7 @@ describe('PUT /crm/contact-imports/:id (preview) and POST …/run', () => {
     expect(rows).toEqual([
       expect.objectContaining({ row_no: 1, owner: USERS.sales.id }),
       expect.objectContaining({ row_no: 2, owner: USERS.sales2.id }),
-      expect.objectContaining({ row_no: 3, owner: USERS.sales.id }),
+      expect.objectContaining({ row_no: 3, owner: null }),
     ]);
   });
 

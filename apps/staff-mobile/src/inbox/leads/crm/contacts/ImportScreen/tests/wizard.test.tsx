@@ -27,7 +27,15 @@ jest.mock('expo-router', () => ({
 const I = t.crm.contacts.phone.import;
 const CSV = 'Name,Phone\nأم يوسف,0500000101\n';
 const ONE = `/crm/contact-imports/${IMPORT_ID}`;
-const SUMMARY = { rows: 2, created: 1, existing: 0, skipped: 0, invalid: 1, repeated: 0 };
+const SUMMARY = {
+  rows: 2,
+  created: 1,
+  existing: 0,
+  skipped: 0,
+  invalid: 1,
+  repeated: 0,
+  no_phone: 0,
+};
 const pick = jest.mocked(DocumentPicker.getDocumentAsync);
 
 function picked(size: number) {
@@ -73,6 +81,7 @@ test('pick → map → review → run; the report lands with contact.import_fini
     rule: 'fill',
     country: 'SA',
     tag_id: null,
+    tag_name: null,
     owner: { kind: 'none' },
   });
   expect(screen.getByRole('button', { name: I.shareInvalid.replace('{n}', '1') })).toBeTruthy();

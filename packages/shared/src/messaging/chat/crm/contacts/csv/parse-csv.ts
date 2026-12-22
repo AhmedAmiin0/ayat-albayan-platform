@@ -49,8 +49,9 @@ function readRecords(text: string, delimiter: CsvDelimiter): string[][] | null {
   return records;
 }
 
+/** No cell holds anything: an empty line, or one of separators only (an empty Excel row). */
 const isBlank = (record: readonly string[] | undefined): boolean =>
-  record?.length === 1 && record[0] === '';
+  record?.every((cell) => cell === '') ?? false;
 
 function withoutTrailingBlanks(records: string[][]): string[][] {
   while (isBlank(records[records.length - 1])) records.pop();

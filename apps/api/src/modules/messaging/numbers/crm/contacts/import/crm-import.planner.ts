@@ -15,8 +15,8 @@ const keysOf = (plan: CrmImportPlan) => ({
 
 /**
  * The one code path the preview and the run share (docs/77-crm-contacts-plan «Import»): the
- * stored rows through planImport with the live fields, then which numbers and handles the
- * platform already knows. Nothing is written here.
+ * stored rows through planImport with the live fields, then what the platform holds for their
+ * numbers and handles, for the import's creator (the job runs as nobody). Nothing is written.
  */
 @Injectable()
 export class CrmImportPlanner {
@@ -34,7 +34,7 @@ export class CrmImportPlanner {
       settings,
       fields: fields.filter((f) => f.archived_at === null),
     });
-    const known = await this.imports.match(keysOf(plan));
-    return { record, settings, plan, known };
+    const matches = await this.imports.match({ ...keysOf(plan), by: record.created_by });
+    return { record, settings, plan, rows, matches };
   }
 }

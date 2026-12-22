@@ -66,8 +66,8 @@ const contactRepos = () => ({
 });
 
 const catalogRepos = () => ({
-  tags: mockRepo<CrmTagsRepo>(['all', 'one', 'live', 'create', 'createMany', 'update'], {
-    ...{ all: none, one: nobody, live: answer(new Set()), createMany: none, update: nobody },
+  tags: mockRepo<CrmTagsRepo>(['all', 'one', 'live', 'create', 'update'], {
+    ...{ all: none, one: nobody, live: answer(new Set()), update: nobody },
   }),
   fields: mockRepo<CrmFieldsRepo>(['all', 'one', 'create', 'update'], {
     ...{ all: none, one: nobody, update: nobody },
@@ -82,10 +82,10 @@ const catalogRepos = () => ({
 
 const importRepos = () => ({
   imports: mockRepo<CrmImportsRepo>(
-    ['create', 'one', 'preview', 'start', 'fail', 'running', 'apply', 'finish', 'match', 'turns'],
+    ['create', 'one', 'preview', 'start', 'running', 'apply', 'finish', 'match', 'tags', 'turns'],
     {
       ...{ one: nobody, preview: nobody, start: nobody, running: none, apply: none },
-      ...{ finish: answer({}), match: answer(new Set()), turns: none },
+      ...{ finish: answer({}), match: answer(new Map()), tags: answer(new Map()), turns: none },
     },
   ),
   importRows: mockRepo<CrmImportRowsRepo>(['all', 'first', 'repeated', 'hold'], {

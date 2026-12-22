@@ -7324,10 +7324,23 @@ export type Database = {
         Args: { p_import: string; p_rows: Json; p_by: string };
         Returns: { row_no: number; state: string; contact_id: string | null }[];
       };
-      crm_contacts_import_finish: { Args: { p_import: string }; Returns: Json };
+      crm_contacts_import_finish: { Args: { p_import: string; p_status: string }; Returns: Json };
       crm_contacts_import_match: {
-        Args: { p_phones: string[]; p_handles: Json };
-        Returns: { key: string; contact_id: string }[];
+        Args: { p_phones: string[]; p_handles: Json; p_by: string };
+        Returns: {
+          key: string;
+          contact_id: string | null;
+          has_phone: boolean;
+          refused: boolean;
+        }[];
+      };
+      crm_contacts_import_tags: {
+        Args: { p_names: string[]; p_by: string };
+        Returns: { name: string; tag_id: string }[];
+      };
+      crm_contacts_import_teacher_only: {
+        Args: { p_contact: string | null; p_phone: string | null };
+        Returns: boolean;
       };
       crm_contacts_merge: {
         Args: { p_kept: string; p_merged: string; p_by: string };

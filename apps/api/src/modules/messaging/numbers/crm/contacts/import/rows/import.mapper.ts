@@ -25,6 +25,7 @@ const finishedTotals = z.object({
   replaced: z.number(),
   skipped: z.number(),
   invalid: z.number(),
+  no_phone: z.number().default(0),
 });
 
 /** The wizard's choices as stored; null when none were saved yet. */
@@ -34,10 +35,15 @@ export const settingsOf = (r: CrmImportRecord): CrmImportSettings | null =>
     .catch(null)
     .parse(r.status === 'uploaded' ? null : r.settings);
 
-/** The run's report in the preview's words; repeated rows are stored as skipped 'repeated'. */
+const ENDED = new Set(['finished', 'failed']);
+
+/**
+ * The run's report in the preview's words, a failed run's too (what it did before it stopped);
+ * repeated rows are stored as skipped 'repeated'.
+ */
 function totalsOf(r: CrmImportRecord, repeated: number): CrmImportSummary | null {
   const t = finishedTotals.safeParse(r.totals);
-  if (r.status !== 'finished' || !t.success) return null;
+  if (!ENDED.has(r.status) || !t.success) return null;
   return {
     rows: t.data.rows,
     created: t.data.created,
@@ -45,6 +51,7 @@ function totalsOf(r: CrmImportRecord, repeated: number): CrmImportSummary | null
     skipped: t.data.skipped - repeated,
     invalid: t.data.invalid,
     repeated,
+    no_phone: t.data.no_phone,
   };
 }
 

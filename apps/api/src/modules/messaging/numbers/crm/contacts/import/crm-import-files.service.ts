@@ -9,7 +9,7 @@ import {
   CrmImportsRepo,
   type CrmImportRecord,
 } from '@/modules/messaging/numbers/crm/contacts/store';
-import { invalidCsv, readUpload, toImport } from './rows';
+import { readUpload, toImport } from './rows';
 
 /**
  * The uploaded file and what is read back from it (contacts.import only; another importer's
@@ -37,13 +37,6 @@ export class CrmImportFilesService {
 
   async one(id: string, user: AuthUser): Promise<CrmImport> {
     return this.view(await this.record(id, user));
-  }
-
-  /** The invalid rows' original cells and why, every cell escaped against formulas. */
-  async invalid(id: string, user: AuthUser): Promise<{ filename: string; csv: string }> {
-    const record = await this.record(id, user);
-    const held = await this.rows.all(id, 'invalid');
-    return { filename: `contacts-import-${id}-invalid.csv`, csv: invalidCsv(record.columns, held) };
   }
 
   async view(record: CrmImportRecord): Promise<CrmImport> {

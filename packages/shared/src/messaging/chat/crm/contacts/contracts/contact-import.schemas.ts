@@ -1,6 +1,7 @@
 import type { PhoneCountry } from '@ab/core';
 import { id, instant } from '@ab/core';
 import { z } from 'zod';
+import { crmTagNameSchema } from './contact-tags.schemas';
 
 /** The import's limits (docs/77-crm-contacts-plan «Import»). */
 export const CRM_IMPORT_MAX_BYTES = 5 * 1024 * 1024;
@@ -83,17 +84,28 @@ export const crmImportSummarySchema = z.object({
   skipped: z.number().int().min(0),
   invalid: z.number().int().min(0),
   repeated: z.number().int().min(0),
+  /** Rows that end with no chat: their note is not kept and they get no owner (review 2.11). */
+  no_phone: z.number().int().min(0).default(0),
 });
 export type CrmImportSummary = z.infer<typeof crmImportSummarySchema>;
 
-/** The wizard's choices (PUT /crm/contact-imports/:id); nothing is written yet. */
-export const crmImportSettingsSchema = z.object({
-  mapping: z.array(crmImportTargetSchema).min(1).max(CRM_IMPORT_MAX_COLUMNS),
-  rule: crmImportRuleSchema.default('fill'),
-  country: crmImportCountrySchema.default('SA'),
-  tag_id: id().nullable().default(null),
-  owner: crmImportOwnerSchema.default({ kind: 'none' }),
-});
+/**
+ * The wizard's choices (PUT /crm/contact-imports/:id); nothing is written yet. The tag for
+ * everyone is an existing tag's id or a name the run finds or makes, never both.
+ */
+export const crmImportSettingsSchema = z
+  .object({
+    mapping: z.array(crmImportTargetSchema).min(1).max(CRM_IMPORT_MAX_COLUMNS),
+    rule: crmImportRuleSchema.default('fill'),
+    country: crmImportCountrySchema.default('SA'),
+    tag_id: id().nullable().default(null),
+    tag_name: crmTagNameSchema.nullable().default(null),
+    owner: crmImportOwnerSchema.default({ kind: 'none' }),
+  })
+  .refine((s) => s.tag_id === null || s.tag_name === null, {
+    path: ['tag_name'],
+    message: 'tag_id_or_tag_name',
+  });
 export type CrmImportSettings = z.output<typeof crmImportSettingsSchema>;
 
 /** An import as the wizard reads it; `samples` is the first data row, `guesses` the mapping. */

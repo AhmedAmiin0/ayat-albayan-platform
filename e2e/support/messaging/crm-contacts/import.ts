@@ -67,3 +67,26 @@ export async function nameOf(tx: Tx, contact: string): Promise<string | null> {
     from public.contacts where id = ${contact}`;
   return c?.name ?? null;
 }
+
+/** crm_contacts_import_finish with the run's final status; answers the count report. */
+export async function finishImport(
+  tx: Tx,
+  input: { id: string; status: 'finished' | 'failed' },
+): Promise<Record<string, number> | undefined> {
+  const [r] = await tx<{ totals: Record<string, number> }[]>`
+    select public.crm_contacts_import_finish(${input.id}::uuid, ${input.status}) as totals`;
+  return r?.totals;
+}
+
+/** A contact typed in with a handle and, when given, a phone. */
+export async function handleContact(
+  tx: Tx,
+  input: { handle: string; phone: string | null; by: string },
+): Promise<string> {
+  const [c] = await tx<{ id: string }[]>`select public.crm_contacts_create('جهة بحساب',
+    ${input.phone}::text, ${input.by}::uuid, null) as id`;
+  if (!c) throw new Error('contact not written');
+  await tx`insert into public.contact_handles (contact_id, channel, handle)
+    values (${c.id}, 'instagram', ${input.handle})`;
+  return c.id;
+}

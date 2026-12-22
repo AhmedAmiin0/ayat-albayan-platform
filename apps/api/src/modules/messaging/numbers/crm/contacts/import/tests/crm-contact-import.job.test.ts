@@ -19,7 +19,6 @@ function job(on: boolean) {
   const imports = {
     running: vi.fn(() => Promise.resolve([RECORD])),
     finish: vi.fn(),
-    fail: vi.fn(),
   };
   const planner = { plan: vi.fn(() => Promise.reject(new Error('cell +966500000101'))) };
   const built = new CrmContactImportJob(
@@ -38,12 +37,11 @@ describe('CrmContactImportJob', () => {
     expect(imports.running).not.toHaveBeenCalled();
   });
 
-  it('a failed run is marked failed, never finished, and its log names no cell', async () => {
+  it('a failed run ends failed with its totals, never finished, and logs no cell', async () => {
     const { built, imports } = job(true);
     const warn = vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
     await built.runOnce();
-    expect(imports.fail).toHaveBeenCalledWith('i');
-    expect(imports.finish).not.toHaveBeenCalled();
+    expect(imports.finish.mock.calls).toEqual([['i', 'failed']]);
     expect(warn).toHaveBeenCalledTimes(1);
     expect(warn.mock.calls.flat().join(' ')).not.toContain('+966');
   });

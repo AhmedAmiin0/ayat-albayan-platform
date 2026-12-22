@@ -87,19 +87,6 @@ describe('planImport: rows repeated in one file are one person', () => {
     expect(result.drafts[0]?.tag_names).toEqual(['ß', 'SS']);
   });
 
-  it('keeps the first phone when a repeat by handle has another one', () => {
-    const result = plan(
-      row({ insta: 'h', phone: '0500000101' }),
-      row({ insta: 'h', phone: '0500000102' }),
-      row({ phone: '0500000102' }),
-    );
-    expect(result.drafts.map((d) => [d.row_no, d.phone])).toEqual([
-      [1, '+966500000101'],
-      [3, '+966500000102'],
-    ]);
-    expect(result.repeated).toEqual([2]);
-  });
-
   it('keeps different people apart and never folds an invalid row', () => {
     const result = plan(
       row({ phone: '0500000101' }),

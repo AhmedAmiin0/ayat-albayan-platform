@@ -31,5 +31,6 @@ export const settingsOf = (c: ImportChoices): CrmImportSettings => ({
   rule: crmImportRuleSchema.safeParse(c.rule).data ?? 'fill',
   country: crmImportCountrySchema.safeParse(c.country).data ?? 'SA',
   tag_id: c.tag === '' ? null : c.tag,
+  tag_name: null,
   owner: ownerOf(c.owner),
 });

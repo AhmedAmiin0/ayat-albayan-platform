@@ -33,6 +33,7 @@ export const settingsOf = (c: ImportChoices, tagId: string | null): CrmImportSet
   rule: c.rule,
   country: c.country,
   tag_id: tagId,
+  tag_name: null,
   owner: ownerOf(c.owner),
 });
 

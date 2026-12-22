@@ -60,19 +60,6 @@ export class CrmTagsRepo {
     return counted(made);
   }
 
-  /** The file's new tag names, made in one write (the import needs no tags.manage). */
-  async createMany(names: readonly string[], by: string): Promise<CrmTagRecord[]> {
-    if (names.length === 0) return [];
-    const made = rows(
-      await this.db
-        .from('tags')
-        .insert(names.map((name) => ({ name, created_by: by })))
-        .select(TAG),
-      TAKEN,
-    );
-    return made.map(counted);
-  }
-
   /** null when no such tag. */
   async update(id: string, patch: CrmTagUpdate): Promise<CrmTagRecord | null> {
     const found = maybe(
