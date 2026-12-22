@@ -2,7 +2,10 @@ import { View } from 'react-native';
 import { AppText, Button, Note, space, t, type, useTheme } from '@ab/mobile-kit';
 import { PickSheet } from '@/inbox/leads/crm/contacts/parts/PickSheet';
 import type { BulkBarProps } from './BulkBar.types';
+import { SkippedSheet } from './SkippedSheet';
 import { useBulkBar } from './use-bulk-bar';
+
+const B = t.crm.contacts.phone.bulk;
 
 /** The picked count with its clear, the actions the viewer holds keys for, then the result. */
 export function BulkBar(props: BulkBarProps) {
@@ -13,7 +16,7 @@ export function BulkBar(props: BulkBarProps) {
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space[2] }}>
         <AppText style={{ fontSize: type.size.sm, color: color.ink2 }}>{bar.countText}</AppText>
         <Button label={bar.shownLabel} onPress={props.onToggleShown} variant="ghost" />
-        <Button label={t.crm.contacts.phone.bulk.clear} onPress={props.onClear} variant="ghost" />
+        <Button label={B.clear} onPress={props.onClear} variant="ghost" />
         <Button label={t.common.cancel} onPress={props.onCancel} variant="ghost" />
       </View>
       {bar.capText ? <Note>{bar.capText}</Note> : null}
@@ -27,17 +30,26 @@ export function BulkBar(props: BulkBarProps) {
           />
         ))}
       </View>
-      {bar.lines.map((line) => (
-        <Note key={line}>{line}</Note>
-      ))}
+      {bar.result.head === null ? null : (
+        <View
+          style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space[2] }}
+        >
+          <Note>{bar.result.head}</Note>
+          {bar.result.open === null ? null : (
+            <Button label={bar.result.open} onPress={bar.openSkipped} variant="ghost" />
+          )}
+        </View>
+      )}
+      <SkippedSheet open={bar.skippedOpen} lines={bar.result.skipped} onClose={bar.closeSkipped} />
       <PickSheet
         key={bar.open ?? 'closed'}
         open={bar.open !== null}
-        title={bar.title}
+        title={bar.sheet.title}
         testID="contacts-bulk-sheet"
-        choices={bar.open === null ? [] : bar.choices[bar.open]}
-        confirm={t.crm.contacts.phone.bulk.apply}
-        notes={bar.notes}
+        choices={bar.sheet.choices}
+        read={bar.sheet.read}
+        confirm={B.apply}
+        notes={bar.sheet.notes}
         error={bar.error}
         busy={bar.busy}
         onConfirm={bar.confirm}

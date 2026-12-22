@@ -12,49 +12,51 @@ import {
   contactsClient,
   ME,
 } from '@/inbox/leads/crm/contacts/testing/contacts-test-kit';
-import { importOf, IMPORT_ID } from '@/inbox/leads/crm/contacts/testing/import-fixture';
+import { importOf } from '@/inbox/leads/crm/contacts/testing/import-fixture';
+import {
+  IMPORT_PATH as ONE,
+  IMPORT_SUMMARY as SUMMARY,
+  serveImport,
+} from '@/inbox/leads/crm/contacts/testing/import-server';
+import { routeParams } from '@/inbox/leads/crm/contacts/testing/route-params';
 
 const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
   call: (request: unknown) => mockApi.call(request),
 }));
-jest.mock('expo-router', () => ({
-  useFocusEffect: jest.fn(),
-  router: { back: jest.fn(), canDismiss: () => true, push: jest.fn(), replace: jest.fn() },
-  useLocalSearchParams: () => ({}),
-}));
+jest.mock('expo-router', () =>
+  jest.requireActual('@/inbox/leads/crm/contacts/testing/route-params').importRouterMock(),
+);
 
 const I = t.crm.contacts.phone.import;
-const ONE = `/crm/contact-imports/${IMPORT_ID}`;
-const SUMMARY = {
-  rows: 3,
-  created: 1,
-  existing: 1,
-  skipped: 0,
-  invalid: 1,
-  repeated: 0,
-  no_phone: 1,
-};
 const asset = { uri: 'file:///cache/leads.csv', name: 'leads.csv', size: 12, lastModified: 0 };
+const finished = (patch = {}) =>
+  importOf({ status: 'finished', summary: SUMMARY, totals: SUMMARY, ...patch });
 
 beforeEach(() => {
   jest.clearAllMocks();
   mockApi.reset();
+  routeParams().params = {};
   answerContacts(mockApi);
+  serveImport(mockApi);
   jest.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('Name,Phone\n'));
   jest
     .mocked(DocumentPicker.getDocumentAsync)
     .mockResolvedValue({ canceled: false, assets: [asset] });
-  mockApi.answer('POST', '/crm/contact-imports', importOf());
-  mockApi.answer('PUT', ONE, importOf({ status: 'previewed', summary: SUMMARY }));
-  mockApi.answer('POST', `${ONE}/run`, importOf({ status: 'running', summary: SUMMARY }));
 });
 
 async function toMap() {
   await renderWithQuery(<ImportScreen />, contactsClient());
   await fireEvent.press(await screen.findByRole('button', { name: I.pick }));
   return within(await screen.findByTestId('import-map'));
+}
+
+async function toRun() {
+  const map = await toMap();
+  await fireEvent.press(map.getByRole('button', { name: I.toReview }));
+  await fireEvent.press(await screen.findByRole('button', { name: I.run }));
+  return within(await screen.findByTestId('import-run'));
 }
 
 test('owner: «أنا» first, then the contacts people; a typed tag goes by name', async () => {
@@ -82,8 +84,8 @@ test('the review names the rows with no number and what the rule does', async ()
 });
 
 test('an import already started goes to its run', async () => {
-  mockApi.answer('GET', ONE, importOf({ status: 'running', summary: SUMMARY }));
   const map = await toMap();
+  mockApi.answer('GET', ONE, importOf({ status: 'running', summary: SUMMARY }));
   mockApi.reset('write');
   mockApi.onWrite(async () => {
     throw new ApiError(409, { code: 'import_started' });
@@ -94,12 +96,10 @@ test('an import already started goes to its run', async () => {
 });
 
 test('a failed run: its report with the invalid rows, and «أكمل الاستيراد» runs again', async () => {
-  const failed = importOf({ status: 'failed', summary: SUMMARY, totals: SUMMARY });
-  mockApi.answer('GET', ONE, failed);
-  const map = await toMap();
-  await fireEvent.press(map.getByRole('button', { name: I.toReview }));
-  await fireEvent.press(await screen.findByRole('button', { name: I.run }));
-  const run = within(await screen.findByTestId('import-run'));
+  serveImport(mockApi, {
+    afterRun: importOf({ status: 'failed', summary: SUMMARY, totals: SUMMARY }),
+  });
+  const run = await toRun();
   expect(await run.findByText(I.failed)).toBeTruthy();
   expect(run.getByRole('button', { name: I.shareInvalid.replace('{n}', '1') })).toBeTruthy();
   await fireEvent.press(run.getByRole('button', { name: I.resume }));
@@ -109,19 +109,31 @@ test('a failed run: its report with the invalid rows, and «أكمل الاست�
 });
 
 test('the run is read again when the app comes back', async () => {
-  mockApi.answer('GET', ONE, importOf({ status: 'running', summary: SUMMARY }));
-  const map = await toMap();
-  await fireEvent.press(map.getByRole('button', { name: I.toReview }));
-  await fireEvent.press(await screen.findByRole('button', { name: I.run }));
+  await toRun();
   await screen.findByText(I.running);
   const reads = () => mockApi.reads().filter((r) => r.path === ONE).length;
   await waitFor(() => expect(reads()).toBeGreaterThan(0));
   const before = reads();
-  mockApi.answer('GET', ONE, importOf({ status: 'finished', summary: SUMMARY, totals: SUMMARY }));
+  mockApi.answer('GET', ONE, finished());
   await act(async () => {
     focusManager.setFocused(false);
     focusManager.setFocused(true);
   });
   expect(await screen.findByText(I.finished)).toBeTruthy();
   expect(reads()).toBeGreaterThan(before);
+});
+
+test('a quick run: the run answers running, the next read finished, and the report shows', async () => {
+  serveImport(mockApi, { afterRun: finished() });
+  const run = await toRun();
+  expect(await run.findByText(I.finished)).toBeTruthy();
+  expect(run.getByText(I.summary.created)).toBeTruthy();
+  expect(run.queryByText(I.running)).toBeNull();
+});
+
+test('the report names what happened to the people already there by the import’s rule', async () => {
+  serveImport(mockApi, { afterRun: finished({ rule: 'replace' }) });
+  const run = await toRun();
+  expect(await run.findByText(I.existingDone.replace)).toBeTruthy();
+  expect(run.queryByText(I.existingBy.fill)).toBeNull();
 });

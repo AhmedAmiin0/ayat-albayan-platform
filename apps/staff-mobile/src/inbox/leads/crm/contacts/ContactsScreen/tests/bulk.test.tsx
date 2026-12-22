@@ -84,7 +84,8 @@ test('add a tag: each id sent; the answer’s done and skipped are shown with th
   expect(
     await screen.findByText(B.result.replace('{done}', '1').replace('{skipped}', '1')),
   ).toBeTruthy();
-  expect(screen.getByText(`أبو ريان: ${t.crm.contacts.common.skip.already}`)).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: B.skippedOpen.replace('{n}', '1') }));
+  expect(await screen.findByText(`أبو ريان: ${t.crm.contacts.common.skip.already}`)).toBeTruthy();
 });
 
 test('merge: the kept one is picked; a refusal says why in words', async () => {
@@ -106,5 +107,8 @@ test('merge: the kept one is picked; a refusal says why in words', async () => {
     ),
   );
   const refused = `أم يوسف: ${t.crm.contacts.common.skip.two_guardians}`;
+  await fireEvent.press(
+    await screen.findByRole('button', { name: B.skippedOpen.replace('{n}', '1') }),
+  );
   expect(await screen.findByText(refused)).toBeTruthy();
 });

@@ -48,15 +48,16 @@ const SKIP_TEXTS = z
   .readonly()
   .decode({ ...C.skip, no_chat: P.skip.no_chat });
 
-/** Done and skipped counts, then each skipped person by name with the reason. */
-export function resultLines(result: CrmBulkResult, names: ReadonlyMap<string, string>): string[] {
-  const head = P.bulk.result
+/** The bar's one line: how many were done and how many skipped. */
+export const resultHead = (result: CrmBulkResult): string =>
+  P.bulk.result
     .replace('{done}', String(result.done.length))
     .replace('{skipped}', String(result.skipped.length));
-  const skipped = result.skipped.map((s) =>
+
+/** Each skipped person by name with the reason. */
+export const skippedLines = (result: CrmBulkResult, names: ReadonlyMap<string, string>): string[] =>
+  result.skipped.map((s) =>
     P.bulk.skippedRow
       .replace('{name}', names.get(s.id) ?? C.noName)
       .replace('{reason}', SKIP_TEXTS[s.reason]),
   );
-  return [head, ...skipped];
-}

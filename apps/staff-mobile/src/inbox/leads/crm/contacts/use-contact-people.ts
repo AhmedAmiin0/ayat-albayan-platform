@@ -11,7 +11,12 @@ type Person = CrmContactPeople['items'][number];
  * assigning and the import's owner read this one list, never the inbox's or sales' own routes.
  */
 export function useContactPeople(enabled: boolean): readonly Person[] {
-  return useQuery({ ...crmContactPeopleQuery(contactCalls), enabled }).data?.items ?? [];
+  return useContactPeopleQuery(enabled).data?.items ?? [];
+}
+
+/** The same read with its state, for a sheet that says when it is loading or failed. */
+export function useContactPeopleQuery(enabled: boolean) {
+  return useQuery({ ...crmContactPeopleQuery(contactCalls), enabled });
 }
 
 /** The viewer first under `mine`, then everyone else by the server's order. */

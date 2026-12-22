@@ -6,7 +6,7 @@ import { lastWriteError } from '@/inbox/leads/crm/contacts/contact-errors';
 import { useCatalogScreen } from '@/inbox/leads/crm/contacts/use-catalog-screen';
 import { useContactsWrite } from '@/inbox/leads/crm/contacts/use-contacts-write';
 import { firstChoices, settingsOf } from './import-settings';
-import { importSteps } from './import-steps';
+import { importSteps, stepOf } from './import-steps';
 import type { ImportChoices, ImportStep } from './ImportScreen.types';
 import { useImportFile } from './use-import-file';
 import { startedElsewhere, useImportRun } from './use-import-run';
@@ -29,60 +29,63 @@ const stepText = (step: ImportStep): string =>
     .replace('{total}', String(STEPS.length))
     .replace('{name}', t.crm.contacts.phone.import.steps[step]);
 
-interface Shown {
-  step: ImportStep;
-  at: ImportStep;
-  live: CrmImport | undefined;
-  job: CrmImport | null;
+/** A 409 import_started is no error: the import is read again and shows that run. */
+const shownError = (error: unknown, failure: string | null): string | null =>
+  startedElsewhere(error) ? null : failure;
+
+/** Each import (a new upload, or one opened again from the route) starts from its guesses. */
+function useImportChoices(job: CrmImport | null) {
+  const [choices, setChoices] = useState<ImportChoices | null>(null);
+  const [seeded, setSeeded] = useState<string | null>(null);
+  if (job !== null && job.id !== seeded) {
+    setSeeded(job.id);
+    setChoices(firstChoices(job));
+  }
+  return { choices, setChoices };
 }
 
-/** The run's live read, else the last answer; earlier steps show the last answer. */
-const jobShown = ({ at, live, job }: Shown): CrmImport | null =>
-  (at === 'run' ? live : undefined) ?? job;
-
-/** A 409 import_started is no error: the screen shows that run instead. */
-const shownError = (s: Shown, failure: string | null): string | null =>
-  s.at === s.step ? failure : null;
-
 /**
- * pick → map → review → run. Nothing is written before the run; the run's report is re-read when
- * contact.import_finished arrives and whenever the screen comes back, never polled.
+ * pick → map → review → run, the import's id in the route. Nothing is written before the run;
+ * the run's report is re-read when contact.import_finished arrives and whenever the screen
+ * comes back, never polled.
  */
 export function useImportScreen() {
   const { access, back } = useCatalogScreen();
-  const [step, setStep] = useState<ImportStep>('pick');
-  const [job, setJob] = useState<CrmImport | null>(null);
-  const [choices, setChoices] = useState<ImportChoices | null>(null);
+  const allowed = access.can('contacts.import');
+  const imp = useImportRun(allowed);
+  const [chosen, setChosen] = useState<ImportStep>('map');
+  const { choices, setChoices } = useImportChoices(imp.job);
   const land = (next: ImportStep) => (seen: CrmImport) => {
-    setJob(seen);
-    setStep(next);
+    imp.keep(seen);
+    setChosen(next);
   };
   const file = useImportFile((made: CrmImport) => {
-    setChoices(firstChoices(made));
     land('map')(made);
+    imp.open(made.id);
   });
   const preview = useContactsWrite(catalogWrites.preview, land('review'));
   const run = useContactsWrite(catalogWrites.run, land('run'));
-  const at = startedElsewhere(preview.error) ? 'run' : step;
-  const id = job?.id ?? '';
-  const shown: Shown = { step, at, live: useImportRun(id, at === 'run').data, job };
+  const id = imp.id ?? '';
+  const step = stepOf({ job: imp.job, open: imp.id !== null, chosen });
   const writes = [file.upload, preview, run];
   const busy = writes.some((m) => m.isPending);
+  const failed = { onError: imp.refresh };
   const actions = {
     setChoices,
-    toReview: () => preview.mutate({ id, patch: settingsOf(choices ?? EMPTY) }),
-    toPick: () => setStep('pick'),
-    toMap: () => setStep('map'),
-    start: () => run.mutate(id),
+    toReview: () => preview.mutate({ id, patch: settingsOf(choices ?? EMPTY) }, failed),
+    toPick: () => imp.open(undefined),
+    toMap: () => setChosen('map'),
+    start: () => run.mutate(id, failed),
     done: back,
   };
+  const lastError = [preview, run].find((m) => m.isError)?.error;
   return {
-    allowed: access.can('contacts.import'),
+    allowed,
     back,
-    stepText: stepText(at),
+    stepText: stepText(step),
     pick: file.pick,
     busy,
-    error: file.problem ?? shownError(shown, lastWriteError(writes)),
-    parts: importSteps({ step: at, job: jobShown(shown), choices, busy, actions }),
+    error: file.problem ?? shownError(lastError, lastWriteError(writes)),
+    parts: importSteps({ step, job: imp.job, choices, busy, actions }),
   };
 }

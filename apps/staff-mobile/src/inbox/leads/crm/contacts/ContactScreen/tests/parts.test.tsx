@@ -58,7 +58,8 @@ test('a new tag inline is made, then added to the contact', async () => {
   mockApi.answer('POST', '/crm/tags', tagOf({ id: ID(5), name: 'مهتم' }));
   answerContacts(mockApi, { detail: detailOf() });
   await renderWithQuery(<ContactScreen />, contactsClient());
-  await fireEvent.changeText(await screen.findByTestId('tag-new'), 'مهتم');
+  expect(await screen.findByTestId('tag-new')).toHaveProp('maxLength', 60);
+  await fireEvent.changeText(screen.getByTestId('tag-new'), 'مهتم');
   await fireEvent.press(screen.getByRole('button', { name: G.create }));
   await waitFor(() =>
     expect(mockApi.writes()).toContainEqual(

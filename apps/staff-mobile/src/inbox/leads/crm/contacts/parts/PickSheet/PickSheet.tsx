@@ -1,9 +1,23 @@
 import { View } from 'react-native';
-import { Button, EmptyState, ErrorLine, FilterPills, Note, Sheet, space, t } from '@ab/mobile-kit';
+import {
+  Button,
+  EmptyState,
+  ErrorLine,
+  ErrorState,
+  FilterPills,
+  Note,
+  Sheet,
+  SkeletonCard,
+  space,
+  t,
+} from '@ab/mobile-kit';
 import type { PickSheetProps } from './PickSheet.types';
 import { usePickSheet } from './use-pick-sheet';
 
-/** A tag, a person, a chat list or the contact that stays: pick one, then apply. */
+/**
+ * A tag, a person, a chat list or the contact that stays: pick one, then apply. A read on its way
+ * or failed says so; «no choices» only after a finished empty read.
+ */
 export function PickSheet(props: PickSheetProps) {
   const sheet = usePickSheet(props);
   return (
@@ -19,7 +33,9 @@ export function PickSheet(props: PickSheetProps) {
         {(props.notes ?? []).map((note) => (
           <Note key={note}>{note}</Note>
         ))}
-        {sheet.items.length === 0 ? <EmptyState title={t.crm.contacts.phone.noChoices} /> : null}
+        {sheet.loading ? <SkeletonCard /> : null}
+        {sheet.failed ? <ErrorState message={t.common.loadFailed} onRetry={sheet.retry} /> : null}
+        {sheet.empty ? <EmptyState title={t.crm.contacts.phone.noChoices} /> : null}
         <FilterPills
           items={sheet.items}
           value={sheet.value}

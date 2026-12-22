@@ -40,6 +40,7 @@ export function ContactsScreen() {
         serverNow={s.list.serverNow}
       />
       <ViewSheet
+        key={`views-${s.sheetKey}`}
         open={s.sheet === 'views'}
         filters={s.filters}
         onClose={s.closeSheet}

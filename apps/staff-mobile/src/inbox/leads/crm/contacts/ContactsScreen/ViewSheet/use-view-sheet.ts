@@ -6,7 +6,7 @@ import { Alert } from 'react-native';
 import { t } from '@ab/mobile-kit';
 import type { ActionRow } from '@/inbox/leads/crm/contacts/parts/ActionRows/ActionRows.types';
 import { catalogCalls, catalogWrites } from '@/inbox/leads/crm/contacts/contacts-api';
-import { contactErrorText } from '@/inbox/leads/crm/contacts/contact-errors';
+import { lastWriteError } from '@/inbox/leads/crm/contacts/contact-errors';
 import { useContactsWrite } from '@/inbox/leads/crm/contacts/use-contacts-write';
 import type { ViewSheetProps } from './ViewSheet.types';
 
@@ -46,7 +46,10 @@ const askRemove = (view: CrmSavedView, remove: () => void): void =>
     { text: t.common.delete, style: 'destructive', onPress: remove },
   ]);
 
-/** Save the current filters under a name, rename one, delete one: every view is the viewer's. */
+/**
+ * Save the current filters under a name, rename one, delete one: every view is the viewer's. The
+ * sheet mounts afresh on each opening (its key), so an old refusal never greets the next visit.
+ */
 export function useViewSheet(p: ViewSheetProps) {
   const views = useQuery({ ...crmSavedViewsQuery(catalogCalls), enabled: p.open });
   const [name, setName] = useState('');
@@ -58,7 +61,6 @@ export function useViewSheet(p: ViewSheetProps) {
   const add = useContactsWrite(catalogWrites.addView, done);
   const rename = useContactsWrite(catalogWrites.renameView, done);
   const remove = useContactsWrite(catalogWrites.removeView, p.onRemoved);
-  const failed = [add, rename, remove].find((m) => m.isError);
   const startRename = (view: CrmSavedView) => {
     setRenaming(view);
     setName(view.name);
@@ -77,7 +79,7 @@ export function useViewSheet(p: ViewSheetProps) {
     setName,
     renaming: renaming !== null,
     busy: add.isPending || rename.isPending || remove.isPending,
-    error: failed ? contactErrorText(failed.error) : null,
+    error: lastWriteError([add, rename, remove]),
     save,
     cancelRename: done,
   };

@@ -1,6 +1,7 @@
 import { View } from 'react-native';
 import { Button, ButtonRow, Field, InsetGroup, ListRow, Note, space, t } from '@ab/mobile-kit';
 import { PickSheet } from '@/inbox/leads/crm/contacts/parts/PickSheet';
+import { TAG_NAME_MAX } from '@/inbox/leads/crm/contacts/tag-name';
 import { PillGroups } from '@/inbox/leads/crm/contacts/parts/PillGroups';
 import type { ImportMapProps } from './ImportMap.types';
 import { useImportMap } from './use-import-map';
@@ -29,6 +30,7 @@ export function ImportMap(props: ImportMapProps) {
         label={t.crm.contacts.phone.import.newTag}
         value={m.newTag}
         onChangeText={m.setNewTag}
+        maxLength={TAG_NAME_MAX}
         testID="import-new-tag"
       />
       <PillGroups groups={m.ownerGroups} />
@@ -46,6 +48,7 @@ export function ImportMap(props: ImportMapProps) {
         title={m.sheetTitle}
         testID="import-target"
         choices={m.targets}
+        read={m.targetsRead}
         confirm={t.crm.contacts.phone.import.pickTarget}
         onConfirm={m.pickTarget}
         onClose={m.closeSheet}

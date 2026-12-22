@@ -2,6 +2,7 @@ import { View } from 'react-native';
 import { Button, ErrorLine, Field, Note, Section, space, t } from '@ab/mobile-kit';
 import { ActionRows } from '@/inbox/leads/crm/contacts/parts/ActionRows';
 import { PickSheet } from '@/inbox/leads/crm/contacts/parts/PickSheet';
+import { TAG_NAME_MAX } from '@/inbox/leads/crm/contacts/tag-name';
 import type { ContactTagsProps } from './ContactTags.types';
 import { useContactTags } from './use-contact-tags';
 
@@ -22,6 +23,7 @@ export function ContactTags(props: ContactTagsProps) {
               label={t.crm.contacts.phone.tags.newName}
               value={s.name}
               onChangeText={s.setName}
+              maxLength={TAG_NAME_MAX}
               testID="tag-new"
             />
             <Button
@@ -38,6 +40,7 @@ export function ContactTags(props: ContactTagsProps) {
           title={t.crm.contacts.phone.tags.add}
           testID="contact-tag-pick"
           choices={s.choices}
+          read={s.read}
           confirm={t.crm.contacts.phone.tags.add}
           busy={s.busy}
           error={s.error}
