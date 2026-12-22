@@ -1,0 +1,22 @@
+# The schedule (its date must show), a lesson's details and the cancel form with the keyboard.
+appId: com.ayatalbayan.admin
+---
+- tapOn: 'الجدول'
+- waitForAnimationToEnd
+- takeScreenshot: ${WHO}-30-schedule
+- tapOn: ${STUDENT}
+- waitForAnimationToEnd
+- takeScreenshot: ${WHO}-31-lesson-details
+- scrollUntilVisible:
+    element: 'إلغاء الحلقة'
+- tapOn: 'إلغاء الحلقة'
+- waitForAnimationToEnd
+- takeScreenshot: ${WHO}-32-cancel-form
+- tapOn:
+    text: '.*سبب.*'
+    index: 1
+- inputText: 'device test'
+- takeScreenshot: ${WHO}-33-cancel-keyboard
+- hideKeyboard
+- back
+- back

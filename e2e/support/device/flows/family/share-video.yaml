@@ -1,0 +1,40 @@
+# The screen share service, as Google Play wants it filmed: the button, Android's own consent
+# window, the app saying it shares, home and another app while the notification stays, back, stop.
+appId: com.ayatalbayan.family
+---
+- tapOn: 'مشاركة الشاشة'
+- waitForAnimationToEnd
+- takeScreenshot: ${WHO}-60-share-sheet
+- tapOn: 'ابدأ المشاركة'
+- extendedWaitUntil:
+    visible:
+      id: 'android:id/button1'
+    timeout: 15000
+- takeScreenshot: ${WHO}-61-consent
+- tapOn:
+    id: 'android:id/button1'
+- extendedWaitUntil:
+    visible: 'تشارك شاشتك الآن'
+    timeout: 20000
+- takeScreenshot: ${WHO}-62-sharing
+- pressKey: Home
+- waitForAnimationToEnd
+- launchApp:
+    appId: com.android.settings
+    stopApp: false
+- waitForAnimationToEnd
+- swipe:
+    start: 50%, 1%
+    end: 50%, 60%
+- waitForAnimationToEnd
+- takeScreenshot: ${WHO}-63-notification
+- pressKey: Back
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible: 'إيقاف مشاركة الشاشة'
+    timeout: 15000
+- takeScreenshot: ${WHO}-64-back
+- tapOn: 'إيقاف مشاركة الشاشة'
+- waitForAnimationToEnd
+- takeScreenshot: ${WHO}-65-stopped

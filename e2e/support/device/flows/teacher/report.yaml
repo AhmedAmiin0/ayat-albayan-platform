@@ -1,0 +1,20 @@
+# The lesson report form (LESSON) with the keyboard open and the surah picker.
+appId: com.ayatalbayan.admin
+---
+- openLink: ayatalbayan://teacher/today/report/${LESSON}
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: teacher-40-report
+- tapOn: 'السورة.*'
+- waitForAnimationToEnd
+- takeScreenshot: teacher-41-surah-picker
+- back
+- scrollUntilVisible:
+    element: '.*ملاحظات.*'
+- tapOn:
+    text: '.*ملاحظات.*'
+    index: 1
+- inputText: 'device report'
+- takeScreenshot: teacher-42-report-keyboard
+- hideKeyboard
+- back

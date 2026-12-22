@@ -1,0 +1,24 @@
+# A chat inside the 24 h window (NAME): the thread, an internal note with the keyboard open, and
+# the template picker from the attach sheet.
+appId: com.ayatalbayan.admin
+---
+- tapOn: 'المحادثات'
+- tapOn: ${NAME}
+- waitForAnimationToEnd
+- takeScreenshot: admin-24-chat-open
+- tapOn: 'ملاحظة داخلية'
+- waitForAnimationToEnd
+- takeScreenshot: admin-25-chat-note
+- tapOn: 'اكتب ملاحظة لفريقك.*'
+- inputText: 'device note'
+- takeScreenshot: admin-26-chat-note-keyboard
+- hideKeyboard
+- tapOn: 'رد'
+- tapOn: 'أرفق صورة أو ملف PDF'
+- waitForAnimationToEnd
+- takeScreenshot: admin-27-chat-attach
+- tapOn: 'قالب'
+- waitForAnimationToEnd
+- takeScreenshot: admin-28-chat-templates
+- back
+- back

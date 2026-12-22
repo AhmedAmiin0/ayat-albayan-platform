@@ -31,10 +31,11 @@ async function seedChat(label: string, hoursAgo: number): Promise<SeededChat> {
   return { phone, name };
 }
 
-/** The room tools on, the assistant's login and two chats: one inside 24 h, one past it. */
+/** Room tools and team inbox on, the assistant's login, two chats: inside 24 h and past it. */
 export async function seedStaffScene(): Promise<{ open: SeededChat; closed: SeededChat }> {
   await setSetting('classroom_mushaf_enabled', true);
   await setSetting('classroom_books_enabled', true);
+  await setSetting('crm_inbox_enabled', true);
   await seedUser(HELPER);
   const open = await seedChat('محادثة مفتوحة', 0.2);
   const closed = await seedChat('محادثة منتهية', 30);

@@ -106,10 +106,30 @@ jobs:
             echo "EXPO_PUBLIC_FAMILY_WEB_URL=http://localhost:5181"
             echo "EXPO_PUBLIC_WEB_ORIGIN=http://localhost:5180"
           } >> "$GITHUB_ENV"
+      # The APK of the same sources and build script is reused: a change to the flows alone
+      # does not rebuild it.
+      - name: APK of these sources
+        id: apk-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.APK_DIR }}
+          key: >-
+            apk-device-${{ matrix.app }}-${{ hashFiles(format('apps/{0}-mobile/app/**', matrix.app),
+            format('apps/{0}-mobile/src/**', matrix.app), format('apps/{0}-mobile/*.json', matrix.app),
+            format('apps/{0}-mobile/*.ts', matrix.app), format('apps/{0}-mobile/plugins/**', matrix.app),
+            'packages/*/src/**', 'packages/*/package.json', 'packages/mobile-kit/modules/**',
+            'pnpm-lock.yaml', 'tools/scripts/android-device/build-apk.sh') }}
       - name: Build the release APK (x86_64)
+        if: steps.apk-cache.outputs.cache-hit != 'true'
         run: bash tools/scripts/android-device/build-apk.sh "${{ matrix.app }}" "$APK_DIR"
+      - name: Keep the APK
+        if: steps.apk-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ env.APK_DIR }}
+          key: ${{ steps.apk-cache.outputs.cache-primary-key }}
       - name: Save the Gradle cache
-        if: steps.gradle-cache.outputs.cache-hit != 'true'
+        if: steps.gradle-cache.outputs.cache-hit != 'true' && steps.apk-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
           path: |
