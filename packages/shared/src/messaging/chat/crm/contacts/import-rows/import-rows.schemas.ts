@@ -22,15 +22,27 @@ export const crmImportInvalidReasonSchema = z.enum(CRM_IMPORT_INVALID_REASONS);
 export type CrmImportInvalidReason = z.infer<typeof crmImportInvalidReasonSchema>;
 
 /**
+ * Why a run skipped a row that the invalid-rows download lists too: one of the academy's own
+ * numbers, refused for every importer (crm_contacts_import_apply).
+ */
+export const CRM_IMPORT_LISTED_SKIPS = ['academy_number'] as const;
+export const crmImportListedSkipSchema = z.enum(CRM_IMPORT_LISTED_SKIPS);
+export type CrmImportListedSkip = z.infer<typeof crmImportListedSkipSchema>;
+
+/**
  * What the platform holds for one key of a draft (crm_contacts_import_match): the contact (null
- * for a teacher's number no contact holds yet), whether it has a WhatsApp number, and whether
- * the importer may not touch it (a teacher-only person and an importer who is not the admin).
+ * for a teacher's or the academy's number no contact holds yet), whether it has a WhatsApp
+ * number, whether the importer may not touch it (a teacher-only person and an importer who is
+ * not the admin), whether the number is one of the academy's own (refused for everyone), and
+ * whether any of the contact's chats has an owner.
  */
 export const crmImportMatchSchema = z.object({
   key: z.string(),
   contact_id: id().nullable(),
   has_phone: z.boolean(),
   refused: z.boolean(),
+  own_number: z.boolean(),
+  has_owner: z.boolean(),
 });
 export type CrmImportMatchRow = z.infer<typeof crmImportMatchSchema>;
 export type CrmImportMatch = Omit<CrmImportMatchRow, 'key'>;

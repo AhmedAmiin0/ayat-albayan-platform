@@ -40,6 +40,8 @@ const held = (contact: string): CrmImportMatch => ({
   contact_id: `c1000000-0000-4000-8000-00000000000${contact}`,
   has_phone: true,
   refused: false,
+  own_number: false,
+  has_owner: false,
 });
 const EXISTING = new Map([
   ['phone:+966500000101', held('1')],

@@ -13,8 +13,11 @@ import { refusalOf } from './row-refusals';
 import { uniqueBy } from './unique';
 
 const TAG_SEPARATORS = /[,،;]/;
-/** The invalid-rows download puts one apostrophe before these (safeText); a re-upload drops it. */
-const ESCAPED = /^'(?=[=+\-@])/;
+/**
+ * The invalid-rows download puts one apostrophe before = + - @, a tab and a carriage return
+ * (safeText); a re-upload drops it.
+ */
+const ESCAPED = /^'(?=[=+\-@\t\r])/;
 
 interface Cells {
   cells: readonly string[];

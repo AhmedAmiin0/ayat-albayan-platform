@@ -11572,9 +11572,13 @@
           "tag_too_long": "وسم أطول من 60 حرفًا",
           "note_too_long": "الملاحظة أطول من 4,000 حرف",
           "value_too_long": "قيمة أطول من 500 حرف"
+        },
+        "skipReasons": {
+          "academy_number": "رقم من أرقام الأكاديمية"
         }
       },
       "common": {
+        "twoPhoneColumns": "عمودان للرقم: يُحفظ أول رقم في كل صف فقط",
         "title": "جهات الاتصال",
         "views": {
           "all": "الكل",
