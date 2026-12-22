@@ -25,8 +25,9 @@ export class BookTextsRepo {
   async texts(refs: readonly BookTextRef[]): Promise<TypedTexts> {
     if (refs.length === 0) return new Map();
     const ids = [...new Set(refs.map((r) => r.bookId))];
-    const q = this.db.from('lesson_book_texts').select('book_id, version, body');
+    const versions = [...new Set(refs.map((r) => r.version))];
+    const q = this.db.from('lesson_book_texts').select('book_id, version, body').in('book_id', ids);
     const wanted = new Set(refs.map(textKey));
-    return typedTextsOf(rows(await q.in('book_id', ids)), wanted);
+    return typedTextsOf(rows(await q.in('version', versions)), wanted);
   }
 }

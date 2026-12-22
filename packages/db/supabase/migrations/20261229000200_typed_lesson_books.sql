@@ -61,6 +61,7 @@ alter table public.lesson_page_marks add constraint lesson_page_marks_target_che
   case when x is not null
     then y is not null and verse is null and half is null and word is null and letter is null
     else y is null and kind <> 'highlight'
+      and verse is not null and half is not null and word is not null
       and verse between 1 and 999 and half in (0, 1) and word between 0 and 63
       and (letter is null or letter between 0 and 63)
   end

@@ -11,7 +11,8 @@ const T = t.bookRoom.typed;
 const lettersOf = (word: string) =>
   Array.from({ length: baseLetterCount(word) }, (_, l) => {
     const letter = letterParts(word, l)?.letter ?? '';
-    return { l, label: T.letter.replace('{n}', mushafNumber(l + 1)).replace('{letter}', letter) };
+    const label = T.letter.replace('{n}', mushafNumber(l + 1)).replace('{letter}', letter);
+    return { l, letter, label };
   });
 
 /** The tapped word whose letter the teacher or student picks; open while the pen waits for one. */
@@ -27,6 +28,7 @@ export function useLetterSheet({ pen, book, face }: LetterSheetProps) {
     large: {
       fontFamily: face,
       fontSize: type.size.h1,
+      lineHeight: type.lineHeight(type.size.h1),
       color: color.ink,
       textAlign: 'center' as const,
       writingDirection: 'rtl' as const,

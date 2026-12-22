@@ -20,7 +20,17 @@ function lineOf(m: LessonPageMark): ReportVerseMark[] {
   return [{ ...at, ...text, kind: kind.data, note: m.note }];
 }
 
-/** This student's typed book word marks as report lines, in the order they were marked. */
+/** One kept word line's identity in the form. */
+export const verseMarkKey = (m: ReportVerseMark): string =>
+  [m.book_id, m.verse, m.half, m.word, m.letter ?? '', m.kind, m.note ?? ''].join('|');
+
+const firstOfKey = (m: ReportVerseMark, i: number, all: readonly ReportVerseMark[]): boolean =>
+  all.findIndex((o) => verseMarkKey(o) === verseMarkKey(m)) === i;
+
+/**
+ * This student's typed book word marks as report lines, in the order they were marked; the same
+ * word marked twice alike is one line.
+ */
 export const verseMarksOf = (
   marks: readonly LessonPageMark[],
   studentId: string,
@@ -28,11 +38,8 @@ export const verseMarksOf = (
   marks
     .filter((m) => m.student_id === studentId && isWordMark(m))
     .flatMap(lineOf)
+    .filter(firstOfKey)
     .slice(0, REPORT_PAGE_LINES_MAX);
-
-/** One kept word line's identity in the form. */
-export const verseMarkKey = (m: ReportVerseMark): string =>
-  [m.book_id, m.verse, m.half, m.word, m.letter ?? '', m.kind, m.note ?? ''].join('|');
 
 /** What the report sends without this word line. */
 export const withoutVerseMark = (

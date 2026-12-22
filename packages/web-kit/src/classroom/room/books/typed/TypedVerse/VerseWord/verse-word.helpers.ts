@@ -7,7 +7,7 @@ import { mushafNumber } from '@ab/web-kit/classroom/room/mushaf/stage/mushaf-num
 import { LETTER_LOOK } from '@ab/web-kit/classroom/room/books/typed/typed-look';
 
 const BASE =
-  'inline-block min-h-11 cursor-pointer rounded-sm border-b-2 border-transparent px-0.5 ' +
+  'inline-block min-h-11 min-w-11 text-center cursor-pointer rounded-sm border-b-2 border-transparent px-0.5 ' +
   'transition-colors motion-reduce:transition-none disabled:cursor-default';
 
 const HALF = ['sadr', 'ajuz'] as const;

@@ -13,8 +13,8 @@ import {
   refusalStatus,
   saveRefusal,
   storedWordRefs,
-  wordRefs,
-  wordRefusal,
+  markRefs,
+  textRefusal,
 } from './page-marks.rules';
 import type { PageMarksCall, PageMarksLesson } from './page-marks.types';
 
@@ -35,7 +35,7 @@ export class PageMarksService {
 
   /**
    * 404 lesson_not_found, 403 not_lesson_teacher, 400 student_not_on_lesson, book_not_open or
-   * mark_off_text (a word its typed version does not hold).
+   * mark_off_text (a word its typed version does not hold, or a spot on a typed book).
    */
   async save(call: PageMarksCall & { body: SavePageMarks }): Promise<SavedPageMarks> {
     const { lesson, teacherId } = await this.load(call);
@@ -45,7 +45,7 @@ export class PageMarksService {
     const refusal =
       saveRefusal({ lesson, teacherId, studentId }) ??
       bookRefusal(books, await this.repo.openBooks(lesson.teacher_id, books)) ??
-      wordRefusal(marks, await this.repo.texts(wordRefs(marks)));
+      textRefusal(marks, await this.repo.texts(markRefs(marks)));
     if (refusal) throw httpError(refusalStatus(refusal), refusal);
     const by = call.user.id;
     return this.repo.save({

@@ -1,5 +1,6 @@
 import {
   toolsForBook,
+  typedToolOf,
   typedToolsForBook,
   useBookLetters,
   useBookStatus,
@@ -12,9 +13,16 @@ import type { BookToolsProps } from './BookTools.types';
 
 /** A typed book marks words: no highlighter, no pointer, its own hints (docs/74 Phase 2). */
 const KIND = {
-  pdf: { tools: toolsForBook, hint: t.bookRoom.hint, studentHint: t.bookRoom.studentHint },
+  pdf: {
+    tools: toolsForBook,
+    shown: (tool: BookTool): BookTool => tool,
+    hint: t.bookRoom.hint,
+    studentHint: t.bookRoom.studentHint,
+  },
   typed: {
     tools: typedToolsForBook,
+    // A tool left from a PDF page shows, and taps, as a mistake (typedToolOf).
+    shown: typedToolOf,
     hint: t.bookRoom.typed.hint,
     studentHint: t.bookRoom.typed.studentHint,
   },
@@ -26,7 +34,7 @@ function kindOf(status: ReturnType<typeof useBookStatus>) {
   const kind = KIND[typed ? 'typed' : 'pdf'];
   const tools = kind.tools(status);
   const hint = status.leads ? kind.hint : kind.studentHint;
-  return { tools, hint, letters: typed && tools.length > 0 };
+  return { tools, hint, shown: kind.shown, letters: typed && tools.length > 0 };
 }
 
 /**
@@ -35,8 +43,8 @@ function kindOf(status: ReturnType<typeof useBookStatus>) {
  */
 export function useBookTools({ room, pen }: BookToolsProps) {
   const status = useBookStatus(room.store);
-  const picked = useBookTool(pen);
-  const { tools, hint, letters } = kindOf(status);
+  const { tools, hint, shown, letters } = kindOf(status);
+  const picked = shown(useBookTool(pen));
   const { color } = useTheme();
   const watching = tools.length === 0;
   return {

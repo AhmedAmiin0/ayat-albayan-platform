@@ -6,8 +6,8 @@ import type { TypedVerseProps } from './TypedVerse.types';
 
 /**
  * One verse: its number first, then the two halves, side by side from 640px with the first half
- * at the start, stacked below that with the second half indented. The text is always right to
- * left; the number and the frame follow the profile's direction.
+ * on the right as a bayt is read, stacked below that with the second half indented. The halves
+ * are always right to left; the number and the frame follow the profile's direction.
  */
 export function TypedVerse({ verse, marking }: TypedVerseProps) {
   const halves = [verse.sadr, verse.ajuz] as const;
@@ -16,7 +16,7 @@ export function TypedVerse({ verse, marking }: TypedVerseProps) {
       <span className="w-8 shrink-0 pt-3 text-center font-sans text-sm text-ink-3">
         {mushafNumber(verse.n)}
       </span>
-      <div className="grid min-w-0 flex-1 gap-1 sm:grid-cols-2 sm:gap-6">
+      <div dir="rtl" className="grid min-w-0 flex-1 gap-1 sm:grid-cols-2 sm:gap-6">
         {halves.map((text, h) => (
           <p
             key={h}

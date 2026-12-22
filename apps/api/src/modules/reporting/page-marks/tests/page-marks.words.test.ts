@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { BOOK, STUDENT, wordMark } from '@/modules/reporting/page-marks/page-marks.fakes';
+import { BOOK, pageMark, STUDENT, wordMark } from '@/modules/reporting/page-marks/page-marks.fakes';
 import { toPageMarksList } from '@/modules/reporting/page-marks/page-marks.mapper';
-import { wordRefusal, wordRefs } from '@/modules/reporting/page-marks/page-marks.rules';
+import { markRefs, textRefusal } from '@/modules/reporting/page-marks/page-marks.rules';
 import { aTypedBook } from '@/modules/teaching/student-recordings/lesson-books/testing';
 
 const V1 = 'a'.repeat(64);
@@ -55,21 +55,26 @@ describe('typed book word marks in the report list (docs/74 Phase 2)', () => {
 
 describe('the save refuses a word the marked version does not hold', () => {
   it('names each typed version once', () => {
-    expect(wordRefs([wordMark(1), wordMark(2), wordMark(3, { book_version: V2 })])).toEqual([
+    expect(markRefs([wordMark(1), wordMark(2), wordMark(3, { book_version: V2 })])).toEqual([
       { bookId: BOOK, version: V1 },
       { bookId: BOOK, version: V2 },
     ]);
   });
 
+  it('refuses a ring on a typed book version, takes one on a PDF book', () => {
+    expect(textRefusal([pageMark(1, { book_version: V1 })], texts)).toBe('mark_off_text');
+    expect(textRefusal([pageMark(1, { book_version: 'c'.repeat(64) })], texts)).toBeNull();
+  });
+
   it('takes words and letters that exist, refuses any that do not', () => {
-    expect(wordRefusal([wordMark(1, { verse: 2, half: 1, word: 3, letter: 0 })], texts)).toBeNull();
+    expect(textRefusal([wordMark(1, { verse: 2, half: 1, word: 3, letter: 0 })], texts)).toBeNull();
     for (const bad of [
       { verse: 3 },
       { word: 9 },
       { letter: 12 },
       { book_version: 'c'.repeat(64) },
     ]) {
-      expect(wordRefusal([wordMark(1, bad)], texts)).toBe('mark_off_text');
+      expect(textRefusal([wordMark(1, bad)], texts)).toBe('mark_off_text');
     }
   });
 });

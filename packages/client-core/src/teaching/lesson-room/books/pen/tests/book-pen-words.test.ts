@@ -66,14 +66,20 @@ describe('book pen on a typed book (docs/74 Phase 2)', () => {
     expect(pen.state.getState().noteFor).not.toBeNull();
   });
 
-  it('the eraser on a word takes its newest mark away; pointing does nothing', () => {
+  it('the eraser on a word takes its newest mark away', () => {
     const { store, pen } = teacherPen();
     pen.tapWord(at);
     pen.pick('erase');
     pen.tapWord(at);
     expect(words(store)).toEqual([]);
-    pen.pick('point');
-    pen.tapWord(at);
-    expect(words(store)).toEqual([]);
+  });
+
+  it('a tool a typed book does not offer (left from a PDF page) marks a mistake', () => {
+    for (const tool of ['point', 'highlight'] as const) {
+      const { store, pen } = teacherPen();
+      pen.pick(tool);
+      pen.tapWord(at);
+      expect(words(store)).toEqual([expect.objectContaining({ k: 'mistake' })]);
+    }
   });
 });

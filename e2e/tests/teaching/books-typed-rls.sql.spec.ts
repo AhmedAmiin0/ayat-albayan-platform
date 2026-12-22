@@ -63,6 +63,10 @@ test.describe('typed lesson books (docs/74 Phase 2)', () => {
       expect(saved).toEqual([{ verse: 12, letter: 2, x: null }]);
       const both = () => tx`update public.lesson_page_marks set x = 0.5, y = 0.5 where id = ${KEY}`;
       expect(await tx.savepoint(both).then(() => 'ok', errorCode)).toBe('23514');
+      const nowhere = () =>
+        tx`update public.lesson_page_marks set verse = null, half = null, word = null
+          where id = ${KEY}`;
+      expect(await tx.savepoint(nowhere).then(() => 'ok', errorCode)).toBe('23514');
       const band = () =>
         tx`update public.lesson_page_marks set kind = 'highlight' where id = ${KEY}`;
       expect(await tx.savepoint(band).then(() => 'ok', errorCode)).toBe('23514');

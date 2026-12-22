@@ -44,14 +44,19 @@ const MARKS = new Set<BookTool>(['mistake', 'tajweed', 'note']);
 
 const openLetters: Tap = ({ pen, at }) => pen.setState({ letterFor: at });
 
+/** A tool a typed book does not offer (left from a PDF page) marks a mistake instead. */
+export const typedToolOf = (tool: BookTool): BookTool => (OFF_TYPED.has(tool) ? 'mistake' : tool);
+
 export function tapWord(store: BookStore, pen: StoreApi<BookPenState>, at: WordLocator): void {
-  const { tool, letters } = pen.getState();
+  const { letters } = pen.getState();
+  const tool = typedToolOf(pen.getState().tool);
   const run = letters && MARKS.has(tool) ? openLetters : WORD_TAPS[tool];
   run({ store, pen, at });
 }
 
 export function pickLetter(store: BookStore, pen: StoreApi<BookPenState>, l: number): void {
-  const { tool, letterFor } = pen.getState();
+  const { letterFor } = pen.getState();
   pen.setState({ letterFor: null });
-  if (letterFor !== null) WORD_TAPS[tool]({ store, pen, at: letterFor, l });
+  if (letterFor !== null)
+    WORD_TAPS[typedToolOf(pen.getState().tool)]({ store, pen, at: letterFor, l });
 }

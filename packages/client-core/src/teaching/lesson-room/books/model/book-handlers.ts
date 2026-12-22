@@ -1,6 +1,6 @@
 import type { BookMessageOf } from '@ab/shared';
 import { isLeader, without } from '../../mushaf';
-import { onOpenBook } from './book-state';
+import { isImageBook, onOpenBook } from './book-state';
 import type { BookPointer, BookSender, BookState, OpenBook } from './book.types';
 
 /** The book an open or sync names; `k: 'text'` marks a typed one (docs/74 Phase 2). */
@@ -46,7 +46,7 @@ const sameMark = (state: BookState, msg: BookMessageOf<'mark'>): boolean => {
 /** A ring goes on the open book; none is open, nothing to put it on. */
 export function mark(state: BookState, msg: BookMessageOf<'mark'>): BookState {
   const { book } = state;
-  if (book === null || sameMark(state, msg)) return state;
+  if (!isImageBook(book) || sameMark(state, msg)) return state;
   const ring = { b: book.id, v: book.version, p: msg.p, x: msg.x, y: msg.y, k: msg.k };
   return { ...state, marks: { ...state.marks, [msg.id]: ring } };
 }

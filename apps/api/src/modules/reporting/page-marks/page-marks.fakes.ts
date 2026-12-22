@@ -79,6 +79,9 @@ export const pageBand = (n = 1): PageMarkInput => ({
   color: 'yellow',
 });
 
+/** BOOK at VERSION as a typed book's stored text (docs/74 Phase 2). */
+export const typedTexts = (): TypedTexts => new Map([[`${BOOK}:${VERSION}`, aTypedBook()]]);
+
 export const pageMarksBody = (over: object = {}) => ({
   idempotency_key: KEY,
   student_id: STUDENT,
@@ -110,7 +113,7 @@ function fakes() {
     openBooks: vi.fn(async (): Promise<string[]> => [BOOK]),
     save: vi.fn(async () => ({ saved: 1, replayed: false })),
     list: vi.fn(async (): Promise<unknown[]> => [STORED]),
-    texts: vi.fn(async (): Promise<TypedTexts> => new Map([[`${BOOK}:${VERSION}`, aTypedBook()]])),
+    texts: vi.fn(async (): Promise<TypedTexts> => new Map()),
   };
   const ids: Record<string, string> = { [TEACHER_LOGIN]: TEACHER_ID, 'pm-other': 'another' };
   const teachers = { idByProfile: vi.fn(async (id: string) => ids[id] ?? null) };

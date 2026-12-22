@@ -70,3 +70,22 @@ describe('typed book word marks (docs/74 Phase 2)', () => {
     expect(reduceBook(closed, { msg: wmark(), from: GUARDIAN })).toBe(closed);
   });
 });
+
+describe('a typed book takes no spot marks (docs/74 Phase 2)', () => {
+  it('drops a ring or a band an older client sends while a typed book is open', () => {
+    const state = aBookState().typedOpened(2).build();
+    const ring = { t: 'mark', id: MARK_ID, p: 2, x: 0.5, y: 0.5, k: 'mistake' } as const;
+    const band = {
+      t: 'hl',
+      id: MARK_ID,
+      p: 2,
+      x: 0.1,
+      y: 0.1,
+      w: 0.5,
+      h: 0.05,
+      c: 'yellow',
+    } as const;
+    expect(reduceBook(state, { msg: ring, from: TEACHER })).toBe(state);
+    expect(reduceBook(state, { msg: band, from: TEACHER })).toBe(state);
+  });
+});

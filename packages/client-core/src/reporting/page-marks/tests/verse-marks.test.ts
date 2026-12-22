@@ -65,6 +65,10 @@ describe('typed book words in the report form (docs/74 Phase 2)', () => {
     expect(pageLinesOf([ring, word()], STUDENT).map((l) => l.page)).toEqual([3]);
   });
 
+  it('the same word marked twice alike is one line', () => {
+    expect(verseMarksOf([word(), word()], STUDENT)).toHaveLength(1);
+  });
+
   it('leaves out a word whose text could not be read', () => {
     expect(verseMarksOf([word({ word_text: '' })], STUDENT)).toEqual([]);
   });

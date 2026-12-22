@@ -62,10 +62,10 @@ const wordMarksOf = (marks: readonly PageMarkInput[]): WordMarkInput[] =>
     return word.success ? [word.data] : [];
   });
 
-/** Each typed book version the batch's word marks name, once. */
-export function wordRefs(marks: readonly PageMarkInput[]): BookTextRef[] {
+/** Each book version the batch names, once: the typed ones come back with their text. */
+export function markRefs(marks: readonly PageMarkInput[]): BookTextRef[] {
   const keys = new Map(
-    wordMarksOf(marks).map((m) => [
+    marks.map((m) => [
       `${m.book_id}:${m.book_version}`,
       { bookId: m.book_id, version: m.book_version },
     ]),
@@ -79,12 +79,23 @@ const holdsWord = (m: WordMarkInput, texts: TypedTexts): boolean => {
   return word !== null && (m.letter === undefined || m.letter < baseLetterCount(word));
 };
 
-/** A word mark naming a verse, word or letter its version does not hold refuses the batch. */
-export const wordRefusal = (
+/** A ring or band has no place on a typed book: its version has a text. */
+const onImage = (m: PageMarkInput, texts: TypedTexts): boolean =>
+  !texts.has(`${m.book_id}:${m.book_version}`);
+
+/**
+ * A word mark naming a verse, word or letter its version does not hold, or a ring or band on a
+ * typed book (an older client that never opened it), refuses the batch.
+ */
+export function textRefusal(
   marks: readonly PageMarkInput[],
   texts: TypedTexts,
-): PageSaveRefusal | null =>
-  wordMarksOf(marks).every((m) => holdsWord(m, texts)) ? null : 'mark_off_text';
+): PageSaveRefusal | null {
+  const words = wordMarksOf(marks);
+  const spots = marks.filter((m) => !words.some((w) => w.id === m.id));
+  const fits = words.every((m) => holdsWord(m, texts)) && spots.every((m) => onImage(m, texts));
+  return fits ? null : 'mark_off_text';
+}
 
 /** The typed book versions a lesson's stored word marks name, once each. */
 export function storedWordRefs(rows: readonly unknown[]): BookTextRef[] {

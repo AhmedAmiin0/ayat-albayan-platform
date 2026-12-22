@@ -63,3 +63,14 @@ describe('book store: typed books (docs/74 Phase 2)', () => {
     ]);
   });
 });
+
+describe('the word eraser stays on the open book (docs/74 Phase 2)', () => {
+  it("leaves another book's mark on the same page, verse and word alone", () => {
+    const store = createBookStore(TEACHER, () => MARK_ID);
+    store.open(typed, 1);
+    store.markWord({ n: 1, h: 0, w: 0, k: 'mistake' });
+    store.open({ id: '7a2d3c9f-2e3b-4d4c-8f9a-1b2c3d4e5f60', version: VERSION, typed: true }, 1);
+    store.eraseWord({ n: 1, h: 0, w: 0 });
+    expect(Object.keys(store.state.getState().words)).toEqual([MARK_ID]);
+  });
+});

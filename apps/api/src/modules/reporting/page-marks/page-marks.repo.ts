@@ -76,7 +76,8 @@ export class PageMarksRepo {
   async texts(refs: readonly BookTextRef[]): Promise<TypedTexts> {
     if (refs.length === 0) return new Map();
     const ids = [...new Set(refs.map((r) => r.bookId))];
-    const q = this.db.from('lesson_book_texts').select('book_id, version, body');
-    return typedTextsOf(rows(await q.in('book_id', ids)), new Set(refs.map(textKey)));
+    const versions = [...new Set(refs.map((r) => r.version))];
+    const q = this.db.from('lesson_book_texts').select('book_id, version, body').in('book_id', ids);
+    return typedTextsOf(rows(await q.in('version', versions)), new Set(refs.map(textKey)));
   }
 }

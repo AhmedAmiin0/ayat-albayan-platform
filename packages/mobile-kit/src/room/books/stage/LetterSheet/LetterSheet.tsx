@@ -17,7 +17,8 @@ export function LetterSheet(props: LetterSheetProps) {
             <Button
               key={letter.l}
               variant="secondary"
-              label={letter.label}
+              label={letter.letter}
+              accessibilityLabel={letter.label}
               onPress={() => s.pick(letter.l)}
             />
           ))}

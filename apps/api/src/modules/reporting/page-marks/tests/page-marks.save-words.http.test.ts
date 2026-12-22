@@ -4,6 +4,7 @@ import {
   pageMarksApp,
   pageMarksBody,
   STUDENT,
+  typedTexts,
   wordMark,
 } from '@/modules/reporting/page-marks/page-marks.fakes';
 
@@ -18,7 +19,10 @@ describe('POST /lessons/:id/page-marks with word marks', () => {
     t = await pageMarksApp();
   });
   afterAll(() => t.app.close());
-  beforeEach(() => vi.clearAllMocks());
+  beforeEach(() => {
+    vi.clearAllMocks();
+    t.repo.texts.mockResolvedValue(typedTexts());
+  });
 
   it('saves a word and a letter mark, reading each typed version once', async () => {
     const marks = [wordMark(1), wordMark(2, { half: 1, word: 1, letter: 2 })];
@@ -37,9 +41,10 @@ describe('POST /lessons/:id/page-marks with word marks', () => {
     expect(t.repo.save).not.toHaveBeenCalled();
   });
 
-  it('a batch of rings only reads no text', async () => {
-    await t.call({ method: 'POST', who: 'teacher', body: pageMarksBody() });
-    expect(t.repo.texts).toHaveBeenCalledWith([]);
+  it('refuses a ring on a typed book (an older client that never opened it)', async () => {
+    const res = await t.call({ method: 'POST', who: 'teacher', body: pageMarksBody() });
+    expect([res.statusCode, res.json().code]).toEqual([400, 'mark_off_text']);
+    expect(t.repo.save).not.toHaveBeenCalled();
   });
 });
 
@@ -49,6 +54,7 @@ describe('GET /lessons/:id/page-marks with word marks', () => {
     t = await pageMarksApp();
   });
   afterAll(() => t.app.close());
+  beforeEach(() => t.repo.texts.mockResolvedValue(typedTexts()));
 
   it('lists a word mark with the word read from its own version', async () => {
     t.repo.list.mockResolvedValueOnce([
