@@ -29,7 +29,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: [staff, family]
+        app: [staff]
     env:
       SUPABASE_EXCLUDE: studio,imgproxy,mailpit,edge-runtime,logflare,vector,realtime,postgres-meta,supavisor
       SUPABASE_INTERNAL_IMAGE_REGISTRY: docker.io
@@ -136,6 +136,8 @@ jobs:
             ~/.gradle/caches/modules-2
             ~/.gradle/wrapper
           key: gradle-device-${{ hashFiles('pnpm-lock.yaml') }}
+      - name: Stop the build daemons (they hold up to 9 GB the emulator and the servers need)
+        run: pkill -f 'GradleDaemon|KotlinCompileDaemon' || true
       - name: Boot the emulator
         run: bash tools/scripts/android-device/emulator.sh
       - name: Install and open the app

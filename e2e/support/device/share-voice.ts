@@ -36,12 +36,32 @@ function micTyped(services: string): boolean {
   );
 }
 
+/** Grants what the room asks for at runtime, as a person would on the first join. */
+export function grantRoom(pkg: string): void {
+  for (const p of ['RECORD_AUDIO', 'CAMERA', 'POST_NOTIFICATIONS']) {
+    shell(`pm grant ${pkg} android.permission.${p} || true`);
+  }
+}
+
 /** The share service, whether it carries the microphone type, and silenced recordings. */
 export function shareVoice(name: string): ShareVoice {
   const services = shell(`dumpsys activity services ${PACKAGE.staff}`);
   const audio = shell('dumpsys audio');
   save(`${name}.services.txt`, services);
   save(`${name}.audio.txt`, audio);
+  const mic = shell(
+    `dumpsys package ${PACKAGE.staff} | grep -E 'RECORD_AUDIO|FOREGROUND_SERVICE' || true`,
+  );
+  const keep = /ServiceRecord|types=|foregroundServiceType|isForeground|MediaProjection/;
+  const lines = services.split('\n').filter((line) => keep.test(line));
+  console.log(`SHARE-VOICE ${name} services:\n${lines.join('\n')}\npermissions:\n${mic}`);
+  const records = audio
+    .split('\n')
+    .filter((line) => /silenced|RecordActivityMonitor|riid/i.test(line));
+  const log = shell('logcat -d -s MediaProjectionService:* ActivityManager:W AndroidRuntime:E');
+  const fgs = log.split('\n').filter((line) => /MediaProjection|microphone|foreground/i.test(line));
+  console.log(`SHARE-VOICE ${name} logcat:\n${fgs.slice(-30).join('\n')}`);
+  console.log(`SHARE-VOICE ${name} audio:\n${records.slice(0, 40).join('\n')}`);
   return {
     shareService: services.includes('MediaProjectionService'),
     microphone: micTyped(services),

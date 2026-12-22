@@ -1,0 +1,32 @@
+# In the running lesson's room (LESSON): the books sheet, a PDF (FILE) from Android's own picker,
+# its hash and upload, until the sheet says it is being prepared.
+appId: com.ayatalbayan.admin
+---
+- openLink: ayatalbayan://room/lesson/${LESSON}
+- extendedWaitUntil:
+    visible: 'انضم الآن'
+    timeout: 30000
+- tapOn: 'انضم الآن'
+- extendedWaitUntil:
+    visible: 'غادر'
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: book-60-room
+- scrollUntilVisible:
+    element: 'الكتب'
+    direction: DOWN
+- tapOn: 'الكتب'
+- waitForAnimationToEnd
+- takeScreenshot: book-61-sheet
+- tapOn: 'رفع ملف PDF'
+- waitForAnimationToEnd
+- takeScreenshot: book-62-picker
+- extendedWaitUntil:
+    visible: '.*${FILE}.*'
+    timeout: 20000
+- tapOn: '.*${FILE}.*'
+- takeScreenshot: book-63-hashing
+- extendedWaitUntil:
+    visible: 'يُجهَّز الآن.*'
+    timeout: 240000
+- takeScreenshot: book-64-preparing
