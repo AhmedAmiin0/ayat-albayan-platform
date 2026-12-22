@@ -9104,6 +9104,43 @@
          "string",
          "null"
         ]
+       },
+       "last_direction": {
+        "type": "string",
+        "enum": [
+         "inbound",
+         "outbound"
+        ]
+       },
+       "last_media_mime": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "last_template_key": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "last_note": {
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "deleted",
+           "ad_welcome",
+           "unsupported"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "last_unsupported": {
+        "type": "boolean"
        }
       },
       "required": [

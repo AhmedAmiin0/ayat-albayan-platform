@@ -1,3 +1,4 @@
+import type { Permission } from '@ab/catalog';
 import type { CrmInboxRow } from '@ab/shared';
 import { aConversationRow } from '@ab/shared/testing';
 import { screen, within } from '@testing-library/react';
@@ -21,7 +22,7 @@ const NONE = { last_preview: null, last_media_mime: null, last_template_key: nul
 const TEMPLATE = t.inbox.templateLine.replace('{name}', t.templates.names.booking_confirmation);
 
 async function previewOf(row: CrmInboxRow, role: 'admin' | 'teacher' = 'admin') {
-  const keys = role === 'admin' ? ADMIN_KEYS : ['inbox.read'];
+  const keys: Permission[] = role === 'admin' ? ADMIN_KEYS : ['inbox.read'];
   showList({ api: mockApi, role, keys, rows: [row] });
   const list = await screen.findByRole('list', { name: t.crm.inbox.screen.listLabel });
   return within(within(list).getByRole('link')).getByTestId('crm-row-preview').textContent;
