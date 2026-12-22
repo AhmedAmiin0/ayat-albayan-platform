@@ -4,6 +4,7 @@ import type { RatingSheetProps } from './RatingSheet.types';
 
 /** The rating request out of the message column: its confirm and its result, in a sheet. */
 export function RatingSheet({ open, thread, onClose }: RatingSheetProps) {
+  if (thread === null) return null;
   return (
     <Sheet
       open={open}

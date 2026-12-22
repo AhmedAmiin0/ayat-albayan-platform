@@ -87,14 +87,8 @@ export function ThreadHeaderActions({ phone, data, sales }: ThreadHeaderActionsP
       <IconButton label={t.inbox.chatMenu} onPress={() => setMenu(true)}>
         <MoreIcon color={color.lapis} />
       </IconButton>
-      <ThreadMenu
-        open={menu}
-        items={rating === null ? items : [...items, rating.item]}
-        onClose={() => setMenu(false)}
-      />
-      {rating === null ? null : (
-        <RatingSheet open={rateOpen} thread={rating.thread} onClose={() => setRateOpen(false)} />
-      )}
+      <ThreadMenu open={menu} items={[...items, ...rating.items]} onClose={() => setMenu(false)} />
+      <RatingSheet open={rateOpen} thread={rating.thread} onClose={() => setRateOpen(false)} />
       {lists ? (
         <ThreadListsSheet
           phone={phone}

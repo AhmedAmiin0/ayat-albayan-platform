@@ -1,6 +1,8 @@
 import { crmInboxStateQuery, type SnoozePreset } from '@ab/client-core';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
+import { Platform } from 'react-native';
+import { useLater } from '@/core/lib/later';
 import { crmCalls } from '@/inbox/leads/crm/crm-api';
 import { useCrmChat } from '@/inbox/leads/crm/use-crm-chat';
 import { useCrmPresence } from '@/inbox/leads/crm/use-crm-presence';
@@ -8,7 +10,9 @@ import { useCrmWrites } from '@/inbox/leads/crm/use-crm-writes';
 import type { BarItem, CrmChatBarProps, CrmMay, CrmSheet } from './CrmChatBar.types';
 import type { BarAction } from './crm-chat-bar.schemas';
 import { ACTION_WORDS, barOf, primaryOf, sheetActionsOf } from './crm-chat-bar.helpers';
-import { useSheetSwap } from './use-sheet-swap';
+
+/** iOS presents one sheet at a time: the next one opens once the actions sheet has slid away. */
+const AFTER_SHEET_MS = Platform.OS === 'ios' ? 350 : 0;
 
 type Writes = ReturnType<typeof useCrmWrites>;
 interface Sheets {
@@ -45,7 +49,11 @@ export function useCrmChatBar({ thread }: CrmChatBarProps) {
   useCrmPresence({ id: chat.id, preview: chat.as !== undefined });
   const writes = useCrmWrites(ask.id);
   const [sheet, setSheet] = useState<CrmSheet | null>(null);
-  const swap = useSheetSwap(setSheet);
+  const later = useLater(AFTER_SHEET_MS);
+  const swap = (next: CrmSheet) => {
+    setSheet(null);
+    later(() => setSheet(next));
+  };
   const view = barOf(chat.id === null ? undefined : query.data, chat);
   return {
     view,

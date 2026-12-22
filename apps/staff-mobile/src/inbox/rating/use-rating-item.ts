@@ -27,8 +27,9 @@ export function useRatingItem(thread: ThreadView | null, open: () => void) {
     queryFn: adminTemplates.list,
     enabled: allowed && ratable(thread, now),
   });
-  if (!allowed || !ratable(thread, now)) return null;
+  if (!allowed || !ratable(thread, now)) return { items: [], thread: null };
   const approved = ratingApproved(templates.data);
   const note = noteOf(templates, approved);
-  return { item: { label: t.inbox.rating.send, onPress: open, disabled: !approved, note }, thread };
+  const item = { label: t.inbox.rating.send, onPress: open, disabled: !approved, note };
+  return { items: [item], thread };
 }
