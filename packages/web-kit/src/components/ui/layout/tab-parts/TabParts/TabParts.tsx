@@ -1,3 +1,6 @@
+import type { StatusStyle } from '@ab/money';
+import { NuqtaGlyph } from '@ab/web-kit/components/ui/display/nuqta-glyph';
+
 /**
  * An unread badge on a tab (the family app's pill Badge): a small green pill after the word. The
  * tab's `ariaLabel` already says it, so the digits are hidden from assistive tech.
@@ -25,4 +28,20 @@ export function keepInStrip(tab: HTMLElement | null): void {
   const at = tab.getBoundingClientRect();
   const box = strip.getBoundingClientRect();
   strip.scrollBy({ left: at.left + at.width / 2 - (box.left + box.width / 2) });
+}
+
+const MARK_TONE: Record<StatusStyle['tone'], string> = {
+  ok: 'text-ok',
+  act: 'text-act',
+  bad: 'text-danger',
+  neutral: 'text-ink-2',
+};
+
+/** A status tab's mark before its word: the nuqta shape in its tone, hidden from screen readers. */
+export function TabMark({ tone, glyph }: StatusStyle) {
+  return (
+    <span data-tone={tone} aria-hidden="true" className={`me-1.5 inline-flex ${MARK_TONE[tone]}`}>
+      <NuqtaGlyph shape={glyph} />
+    </span>
+  );
 }

@@ -37,7 +37,7 @@ export function Toast({
           type="button"
           onClick={action.onClick}
           className={cn(
-            'ms-auto min-h-9 rounded-sm px-2 font-bold underline underline-offset-4',
+            'ms-auto min-h-11 sm:min-h-9 rounded-sm px-2 font-bold underline underline-offset-4',
             error ? 'text-lapis' : 'text-on-inverse',
           )}
         >

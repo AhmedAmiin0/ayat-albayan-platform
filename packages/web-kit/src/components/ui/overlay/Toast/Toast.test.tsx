@@ -27,6 +27,14 @@ describe('Toast', () => {
     fireEvent.click(screen.getByRole('button', { name: t.common.back }));
     expect(onClick).toHaveBeenCalledOnce();
   });
+
+  it('gives its action a 44 px target on a phone, 36 px from 640 px up', () => {
+    const action = { label: t.common.back, onClick: vi.fn() };
+    render(<Toast message={t.students.created} onDismiss={vi.fn()} action={action} />);
+    const button = screen.getByRole('button', { name: t.common.back });
+    expect(button.className).toContain('min-h-11');
+    expect(button.className).toContain('sm:min-h-9');
+  });
   it('restarts the countdown when the pointer leaves', () => {
     const onDismiss = vi.fn();
     render(<Toast message={t.students.created} onDismiss={onDismiss} duration={1000} />);
