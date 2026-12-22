@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ApiError } from '../../../core/http';
 import { endedLooks } from './ended-looks';
-import { endedInfoOf, endedOffer, msUntil, reopenedIn } from './room-reopen';
+import { endedInfoOf, endedOffer, msUntil, reopenedIn, stillReopenable } from './room-reopen';
 
 const LESSON = 'a1111111-1111-4111-8111-111111111111';
 const OTHER = 'b2222222-2222-4222-8222-222222222222';
@@ -62,6 +62,18 @@ describe('endedInfoOf: the reopen window of a 410 lesson_ended', () => {
     expect(endedInfoOf(new ApiError(410, { code: 'lesson_ended' }))).toEqual(none);
     expect(endedInfoOf(new ApiError(410, { code: 'join_closed' }))).toEqual(none);
     expect(endedInfoOf(new Error('x'))).toEqual(none);
+  });
+});
+
+describe('stillReopenable: a 410 lesson_ended that opens the room rather than a refusal', () => {
+  it('while reopen_until is set', () => {
+    expect(stillReopenable(new ApiError(410, { code: 'lesson_ended', reopen_until: ENDS }))).toBe(true);
+  });
+
+  it('not after the lesson time, from an older server, or for another refusal', () => {
+    expect(stillReopenable(new ApiError(410, { code: 'lesson_ended', reopen_until: null }))).toBe(false);
+    expect(stillReopenable(new ApiError(410, { code: 'lesson_ended' }))).toBe(false);
+    expect(stillReopenable(new ApiError(410, { code: 'join_closed', reopen_until: ENDS }))).toBe(false);
   });
 });
 

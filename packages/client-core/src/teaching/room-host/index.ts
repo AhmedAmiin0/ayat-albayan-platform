@@ -15,6 +15,7 @@ export {
   endedOfferSchema,
   msUntil,
   reopenedIn,
+  stillReopenable,
   type EndedFacts,
   type EndedInfo,
   type EndedLook,

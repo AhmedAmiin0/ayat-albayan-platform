@@ -5,5 +5,5 @@ export {
   type EndedOffer,
   endedOfferSchema,
 } from './room-reopen.schemas';
-export { endedInfoOf, endedOffer, msUntil, reopenedIn } from './room-reopen';
+export { endedInfoOf, endedOffer, msUntil, reopenedIn, stillReopenable } from './room-reopen';
 export { type EndedFacts, type EndedInfo, type EndedWords } from './room-reopen.types';

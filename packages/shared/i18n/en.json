@@ -5786,9 +5786,9 @@
       "join_not_open_yet": "The room is not open yet; it opens 15 minutes before the lesson",
       "join_closed": "The lesson time is over",
       "link_invalid": "This link is not valid",
-      "lesson_ended": "This lesson has ended and cannot be joined again",
+      "lesson_ended": "The lesson was ended for everyone. It can be joined again only if it is reopened within its time",
       "lesson_not_live": "The lesson cannot be ended now: its time has not started and nobody is in the room",
-      "end_not_open_yet": "You can end the lesson for everyone only in its last minutes. To leave on your own, press «Leave».",
+      "end_not_open_yet": "You can end the lesson for everyone only in its last minutes. To leave on your own, use the leave button.",
       "reopen_closed": "The lesson time is over, so it cannot be reopened",
       "link_expired": "This link has expired",
       "too_many_requests": "Too many attempts, try again in a moment",
@@ -11655,9 +11655,9 @@
     "reopen": "Reopen the lesson",
     "reopening": "Reopening the lesson…",
     "teacherBody": "The lesson time is still running, so you can reopen it for the student and the family to come back.",
-    "familyBody": "The teacher ended the lesson. If the teacher reopens it, you can enter again.",
+    "familyBody": "The lesson was ended for everyone. If it is reopened within its time, you can enter again.",
     "retry": "Try to enter again",
-    "reopened": "The teacher reopened the lesson. You can enter now.",
+    "reopened": "The lesson was reopened. You can enter now.",
     "rejoin": "Enter the lesson",
     "failed": "Could not reopen the lesson. Try again."
   }

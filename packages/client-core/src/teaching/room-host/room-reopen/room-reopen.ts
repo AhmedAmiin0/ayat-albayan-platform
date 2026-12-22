@@ -23,6 +23,9 @@ export function endedInfoOf(e: unknown): EndedInfo {
   return { reopenUntil: data.reopen_until ?? null, mayReopen: data.may_reopen ?? false };
 }
 
+/** A 410 lesson_ended that may still reopen: open the room, whose ended screen offers the way. */
+export const stillReopenable = (e: unknown): boolean => endedInfoOf(e).reopenUntil !== null;
+
 /** A reopened card of this lesson: the ended screen offers the way back in at once. */
 export const reopenedIn = (card: ChannelCard | null, lessonId: string): boolean =>
   card?.type === 'lesson_reopened' && card.lesson_id === lessonId;
