@@ -120,7 +120,7 @@ test.each([
   },
 );
 
-// An anchor put the group's first route (an empty «حجز») under the wizard, so back landed there.
+// An anchor put the group's first route (empty booking) under the wizard, so back landed there.
 test('sales: a push to the course wizard goes back to the screen it was tapped on', async () => {
   const router = await open('sales', '/sales/inbox');
   await act(async () => openPushed('/sales/inbox/sales-course?studentId=s1'));
