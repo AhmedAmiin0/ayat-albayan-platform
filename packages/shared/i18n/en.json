@@ -5884,6 +5884,7 @@
     "copying": "Preparing the link…",
     "copied": "Link copied, send it to the student",
     "copyFailed": "Could not copy the link",
+    "copyByHand": "Could not copy automatically; copy the link below and send it to the student",
     "linkShown": "Student link",
     "linkWindow": "The link opens 15 minutes before the lesson",
     "boardOf": "{name}'s board",
