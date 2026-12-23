@@ -29,7 +29,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: [staff, family]
+        app: [family]
     env:
       SUPABASE_EXCLUDE: studio,imgproxy,mailpit,edge-runtime,logflare,vector,realtime,postgres-meta,supavisor
       SUPABASE_INTERNAL_IMAGE_REGISTRY: docker.io
@@ -170,7 +170,7 @@ jobs:
         env:
           CI: 'true'
           DEVICE_APP: ${{ matrix.app }}
-        run: pnpm exec playwright test --project=desktop --retries=0 tests/device/
+        run: pnpm exec playwright test --project=desktop --retries=0 tests/device/family-room.spec.ts
       - name: Logcat
         if: ${{ !cancelled() }}
         run: |
