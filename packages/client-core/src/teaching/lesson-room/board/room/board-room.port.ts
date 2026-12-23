@@ -21,3 +21,9 @@ export interface BoardTransport {
   /** The other participants, then their joins and leaves; returns the unsubscribe. */
   presence(listener: (event: BoardPresence) => void): () => void;
 }
+
+/** The holder's greeting of newcomers: `hear` each presence event, `stop` on disconnect. */
+export interface BoardGreeter {
+  hear: (event: BoardPresence) => void;
+  stop: () => void;
+}
