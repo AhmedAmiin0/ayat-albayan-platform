@@ -75,6 +75,8 @@ test.describe('lesson proposal — teacher proposes, admin approves (R-SCH-08)',
     const admin = await asRole('admin');
     await admin.goto('/admin/schedule');
     const panel = admin.getByRole('region', { name: new RegExp(ar.lessons.proposal.title) });
+    // Folded under its count until opened, so the week grid keeps the top of the page.
+    await panel.locator('summary').click();
     await panel.getByRole('button', { name: /ريم/ }).click();
     const drawer = admin.getByRole('dialog', { name: 'ريم' });
     await expect(drawer.getByText(NOTE)).toBeVisible();
