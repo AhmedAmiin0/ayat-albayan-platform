@@ -6,13 +6,14 @@ import { CardSummary } from './CardSummary';
 import { packageLines } from './card-text';
 
 interface CardBodyProps {
+  studentId: string;
   card: CourseCardView | undefined;
   /** After a write from a lesson's drawer: what it did. */
   onDone: (message: string) => void;
 }
 
 /** Only the title while loading. */
-export function CardBody({ card, onDone }: CardBodyProps) {
+export function CardBody({ studentId, card, onDone }: CardBodyProps) {
   const tz = useViewerTz();
   const pkg = card?.package ?? null;
   return (
@@ -31,7 +32,9 @@ export function CardBody({ card, onDone }: CardBodyProps) {
         )}
       </div>
       {card && <CardSummary card={card} />}
-      {card?.course && <CardLessons lessons={card.upcoming} onDone={onDone} />}
+      {card?.course && (
+        <CardLessons studentId={studentId} lessons={card.upcoming} onDone={onDone} />
+      )}
     </>
   );
 }
