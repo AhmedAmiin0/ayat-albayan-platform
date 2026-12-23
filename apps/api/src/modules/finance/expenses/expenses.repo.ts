@@ -3,15 +3,7 @@ import type { ExpenseCategoryView, ExpenseView } from '@ab/money';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { MAX_ROWS } from '@/common/db/read-all';
-import {
-  done,
-  isUniqueViolation,
-  maybe,
-  one,
-  pgError,
-  rows,
-  uniqueViolationMentions,
-} from '@/common/db/errors';
+import { done, isUniqueViolation, maybe, one, pgError, rows, uniqueViolationMentions } from '@/common/db/errors';
 
 export type ExpenseRow = Tables<'expenses'>;
 
@@ -40,17 +32,15 @@ export class ExpensesRepo {
 
   /** Months `first`…`last` (YYYY-MM-01), inclusive; one month when equal; the server caps rows. */
   async between(first: string, last: string): Promise<ExpenseRow[]> {
-    const data = rows(
-      await this.db
-        .from('expenses')
-        .select('*')
-        .gte('month', first)
-        .lte('month', last)
-        .order('month')
-        .order('category')
-        .order('created_at')
-        .limit(MAX_ROWS),
-    );
+    const data = rows(await this.db
+      .from('expenses')
+      .select('*')
+      .gte('month', first)
+      .lte('month', last)
+      .order('month')
+      .order('category')
+      .order('created_at')
+      .limit(MAX_ROWS));
     return data;
   }
 
@@ -69,19 +59,12 @@ export class ExpensesRepo {
 
   /** The expense a form already recorded (its client_request_id), or null. */
   async byRequest(clientRequestId: string): Promise<ExpenseRow | null> {
-    return maybe(
-      await this.db
-        .from('expenses')
-        .select('*')
-        .eq('client_request_id', clientRequestId)
-        .maybeSingle(),
-    );
+    const query = this.db.from('expenses').select('*').eq('client_request_id', clientRequestId);
+    return maybe(await query.maybeSingle());
   }
 
   async update(id: string, patch: TablesUpdate<'expenses'>): Promise<ExpenseRow> {
-    const data = one(
-      await this.db.from('expenses').update(patch).eq('id', id).select('*').single(),
-    );
+    const data = one(await this.db.from('expenses').update(patch).eq('id', id).select('*').single());
     return data;
   }
 
@@ -90,13 +73,11 @@ export class ExpensesRepo {
   }
 
   async categories(): Promise<ExpenseCategoryView[]> {
-    const data = rows(
-      await this.db
-        .from('expense_categories')
-        .select('key, label_ar, label_en, active')
-        .order('sort')
-        .order('key'),
-    );
+    const data = rows(await this.db
+      .from('expense_categories')
+      .select('key, label_ar, label_en, active')
+      .order('sort')
+      .order('key'));
     return data;
   }
 
@@ -114,9 +95,7 @@ export class ExpensesRepo {
 
   /** Recurring expenses of the previous month copied into `month` as drafts (idempotent). */
   async createRecurringDrafts(month: string): Promise<number> {
-    const { data, error } = await this.db.rpc('create_recurring_expense_drafts', {
-      p_month: month,
-    });
+    const { data, error } = await this.db.rpc('create_recurring_expense_drafts', { p_month: month });
     if (error) throw pgError(error);
     return data;
   }

@@ -24,13 +24,7 @@ export class ExpensesService {
     const row = await this.expenses.insert(expenseInsert(input, actorId));
     // Lost the race to a retry of the same form: that one recorded it.
     if (!row) return toExpenseView(await this.replayOrFail(input.clientRequestId, actorId));
-    await this.audit.record({
-      actorId,
-      entity: 'expenses',
-      entityId: row.id,
-      action: 'create',
-      after: row,
-    });
+    await this.audit.record({ actorId, entity: 'expenses', entityId: row.id, action: 'create', after: row });
     return toExpenseView(row);
   }
 
@@ -54,27 +48,14 @@ export class ExpensesService {
     if (patch.receiptPath) await this.receipts.check(patch.receiptPath);
     const write = expensePatch(patch);
     const after = Object.keys(write).length > 0 ? await this.expenses.update(id, write) : before;
-    await this.audit.record({
-      actorId,
-      entity: 'expenses',
-      entityId: id,
-      action: 'update',
-      before,
-      after,
-    });
+    await this.audit.record({ actorId, entity: 'expenses', entityId: id, action: 'update', before, after });
     return toExpenseView(after);
   }
 
   async remove(id: string, actorId: string): Promise<void> {
     const before = await this.row(id);
     await this.expenses.remove(id);
-    await this.audit.record({
-      actorId,
-      entity: 'expenses',
-      entityId: id,
-      action: 'delete',
-      before,
-    });
+    await this.audit.record({ actorId, entity: 'expenses', entityId: id, action: 'delete', before });
   }
 
   async receipt(id: string) {

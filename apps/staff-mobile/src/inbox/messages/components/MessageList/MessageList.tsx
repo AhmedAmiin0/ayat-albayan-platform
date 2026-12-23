@@ -51,10 +51,7 @@ export function MessageList({ phone, query: live }: { phone: string; query: Thre
   const { calls, notes } = useLogExtras(phone);
   const callBack = useCallBack({ phone, thread: query.data?.pages[0]?.thread ?? null });
   const more = query.hasNextPage;
-  const rows = useMemo(
-    () => logRows(threadMessages(query.data), { calls, notes, hasMore: more, to }),
-    [query.data, calls, notes, more, to],
-  );
+  const rows = useMemo(() => logRows(threadMessages(query.data), { calls, notes, hasMore: more, to }), [query.data, calls, notes, more, to]);
   const corrections = rowCorrections(rows);
   const newest = rows[0]?.message;
   const ours = newest?.direction === 'outbound' && !senderLine(newest) ? newest.id : undefined;
@@ -111,10 +108,7 @@ export function MessageList({ phone, query: live }: { phone: string; query: Thre
             extraData={`${lit ?? ''}|${today}`}
             onScrollToIndexFailed={onScrollToIndexFailed}
             renderItem={renderItem}
-            maintainVisibleContentPosition={{
-              minIndexForVisible: 0,
-              autoscrollToTopThreshold: AT_NEWEST,
-            }}
+            maintainVisibleContentPosition={{ minIndexForVisible: 0, autoscrollToTopThreshold: AT_NEWEST }}
             onEndReached={onEndReached}
             onEndReachedThreshold={OLDER_THRESHOLD}
             {...top.list}
@@ -127,12 +121,7 @@ export function MessageList({ phone, query: live }: { phone: string; query: Thre
             }}
             ListFooterComponent={
               query.isFetchingNextPage ? (
-                <ActivityIndicator
-                  testID="older-loading"
-                  accessibilityLabel={t.common.loading}
-                  color={color.ink2}
-                  style={{ padding: 12 }}
-                />
+                <ActivityIndicator testID="older-loading" accessibilityLabel={t.common.loading} color={color.ink2} style={{ padding: 12 }} />
               ) : null
             }
             // The list clones its empty cell to flip it upright; EmptyState drops that style, a
