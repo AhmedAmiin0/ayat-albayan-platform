@@ -9,7 +9,6 @@ import {
   answerCrm,
   CHAT_ID,
   crmClient,
-  crmRequests,
   openFromList,
   stateOf,
 } from '@/inbox/leads/crm/testing/crm-test-kit';
@@ -36,13 +35,6 @@ beforeEach(() => {
   crmScope.getState().clear();
   openFromList(PHONE);
   answerCrm(mockApi);
-});
-
-test('a chat not opened from the gated list: no bar and no crm request', async () => {
-  crmScope.getState().clear();
-  await show();
-  expect(screen.queryByTestId('crm-chat-bar')).toBeNull();
-  expect(crmRequests(mockApi)).toEqual([]);
 });
 
 test('opening it: the status «بانتظار الرد», the owner, and viewing + read posted once', async () => {

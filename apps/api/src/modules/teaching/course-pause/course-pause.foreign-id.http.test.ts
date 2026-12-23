@@ -49,4 +49,15 @@ describe("course pause routes with another family's student id", () => {
     }
     expect(t.m.queries.call).not.toHaveBeenCalled();
   });
+
+  it("sales with another student's package: nothing resumed or lifted (409 pause_not_open)", async () => {
+    const other = '5a000000-0000-4000-8000-0000000000fa';
+    t.m.queries.liftLegacyPause.mockResolvedValue([]);
+    const body = { subscriptionId: other };
+    const res = await t.call({ method: 'POST', url: `${URL}/resume`, body, token: 'sales' });
+    expect([res.statusCode, res.json().code]).toEqual([409, 'pause_not_open']);
+    const lifted = { studentId: FOREIGN, subscriptionId: other };
+    expect(t.m.queries.liftLegacyPause).toHaveBeenCalledWith(lifted);
+    expect(t.m.queries.call).not.toHaveBeenCalled();
+  });
 });

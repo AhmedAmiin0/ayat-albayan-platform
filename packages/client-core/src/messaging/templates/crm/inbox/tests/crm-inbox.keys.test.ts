@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { crmInboxKeys } from '../crm-inbox.keys';
 import {
+  crmInboxConversationQuery,
   crmInboxListQuery,
   crmInboxNotesQuery,
   crmInboxStateQuery,
@@ -51,6 +52,17 @@ describe('the queryOptions, one per endpoint', () => {
     expect(q.getNextPageParam(page('n2'))).toBe('n2');
     expect(q.getNextPageParam(page(null))).toBeUndefined();
     expect(q.staleTime).toBeGreaterThan(0);
+  });
+
+  it('a chat looked up by its thread refreshes with the lists; «none yet» is stale at once', () => {
+    const q = crmInboxConversationQuery({ conversation: vi.fn() }, '+966500000001');
+    expect(startsWith(q.queryKey, crmInboxKeys.lists())).toBe(true);
+    expect(q.queryKey).toContain('+966500000001');
+    const fresh = (conversation_id: string | null) =>
+      q.staleTime({ state: { data: { conversation_id, server_now: '' } } });
+    expect(fresh(ID)).toBeGreaterThan(0);
+    expect(fresh(null)).toBe(0);
+    expect(q.staleTime({ state: { data: undefined } })).toBe(0);
   });
 
   it('a preview list, state and notes read under the preview keys', () => {

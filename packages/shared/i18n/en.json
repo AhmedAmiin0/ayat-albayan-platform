@@ -2795,7 +2795,8 @@
       "refund_exceeds_paid": "The package's paid total cannot go below zero after this edit",
       "refund_not_allowed": "Only an admin edits a refund's amount",
       "stripe_method_locked": "A payment cannot switch to or from an online (Stripe) payment",
-      "payment_amount_changed": "This payment's amount changed before saving; reopen it and try again."
+      "payment_amount_changed": "This payment's amount changed before saving; reopen it and try again.",
+      "payment_covers_refund": "This payment cannot be removed: the package's refunds would exceed what stays paid. Lower or remove the refund first."
     },
     "mobile": {
       "tab": "Payments",
@@ -10984,6 +10985,7 @@
     "confirm": "Confirm",
     "cancel": "Cancel",
     "mismatch": "A family cannot mix a test account with a real student.",
+    "adminOnly": "Only an administrator can change test mode.",
     "failed": "The change could not be saved. Try again."
   },
   "roomFlow": {

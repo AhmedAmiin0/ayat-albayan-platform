@@ -29,7 +29,7 @@ describe('REDIS_URL unset: caching, TTLs and invalidation are exactly as before'
 
   it('a permission set lives PERMISSION_TTL_MS in this process, and clear() drops it at once', async () => {
     let now = 0;
-    const perms = new PermissionCache(() => now, inert().cache);
+    const perms = new PermissionCache<readonly Permission[]>(() => now, inert().cache);
     const load = vi.fn(async (): Promise<readonly Permission[]> => ['payments.read']);
     await perms.get('u1', load);
     now = PERMISSION_TTL_MS - 1;

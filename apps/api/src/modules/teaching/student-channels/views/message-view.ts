@@ -1,6 +1,5 @@
 import {
   CHANNEL_MESSAGE_SENDERS,
-  channelCardOf,
   channelMessageKindOf,
   type ChannelAttachmentView,
   type ChannelMessageSender,
@@ -10,6 +9,7 @@ import {
 import type { ChannelMessageRow } from '@/modules/teaching/student-channels/channel.repo';
 import { maskBody } from './phone-link';
 import { maskPhones } from './phone-mask';
+import { servedCard } from './served-card';
 
 /** A stored role the shared list knows (a card's 'system' too); a guardian otherwise. */
 export const roleOf = (r: string | null | undefined): ChannelMessageSender =>
@@ -98,6 +98,6 @@ export function toMessageView(row: ChannelMessageRow, ctx: ViewContext): Channel
     reply_to: replyOf(row, ctx),
     read_by_all: mine && has(ctx.readByAll, row.id),
     client_id: orNull(row.client_id),
-    card: deleted ? null : channelCardOf(row.card),
+    card: deleted ? null : servedCard(row.card),
   };
 }

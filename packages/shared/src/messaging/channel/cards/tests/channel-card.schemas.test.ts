@@ -20,11 +20,14 @@ describe('channelCardOf', () => {
     expect(channelCardOf(raw)).toEqual(raw);
   });
 
+  it('keeps a card with a field this build does not know, without that field', () => {
+    const later = { type: 'lesson_ended', lesson_id: ID, minutes: 45, teacher_name: 'x', next: 1 };
+    expect(channelCardOf(later)).toEqual({ type: 'lesson_ended', lesson_id: ID, minutes: 45 });
+  });
+
   it.each([
     ['nothing', null],
     ['an unknown type', { type: 'poll', lesson_id: ID }],
-    ['a card with a name beside its ids', { type: 'lesson_started', lesson_id: ID, ends_at: AT,
-      teacher_name: 'x' }],
     ['negative minutes', { type: 'lesson_ended', lesson_id: ID, minutes: -1 }],
     ['a reopen without its key', { type: 'lesson_reopened', lesson_id: ID, starts_at: AT }],
   ])('reads %s as no card', (_label, raw) => {
