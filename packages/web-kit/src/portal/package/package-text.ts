@@ -9,6 +9,10 @@ import { locale } from '@ab/web-kit/lib/i18n/locale';
 export const dayText = (day: string): string =>
   dateText(new Date(`${day}T00:00:00Z`), { tz: 'UTC', locale }, { dateStyle: 'medium' });
 
+/** The day an instant falls on in `tz` (a payment at 01:30 Riyadh is that day, not the UTC eve). */
+export const instantDayText = (iso: string, tz: string): string =>
+  dateText(new Date(iso), { tz, locale }, { dateStyle: 'medium' });
+
 export const usedOfText = (s: Pick<PackageSummary, 'used' | 'total'>): string =>
   t.portal.usedOf.replace('{used}', String(s.used)).replace('{total}', String(s.total));
 
