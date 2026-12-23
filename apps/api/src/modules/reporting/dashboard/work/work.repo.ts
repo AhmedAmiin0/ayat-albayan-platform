@@ -12,22 +12,41 @@ const PENDING =
 const UNPAID =
   'id, package, lessons_total, price, currency, starts_on, created_at, student:students(id, code, name), payments(amount, kind, currency)';
 const TASK = 'id, kind, subject_type, subject_id, title, due_at, done_at, created_at';
+/**
+ * Pending reports count lessons that started this recently: an older lesson that never got a
+ * platform report (imported, or missed long ago) is history, and kept the read growing forever.
+ */
+export const PENDING_WINDOW_DAYS = 90;
+const DAY_MS = 86_400_000;
 
 /** The admin's queue (GET /dashboard/work). Service role; the controller is admin-only. */
 @Injectable()
 export class WorkRepo {
+  private pending: ReturnType<WorkRepo['readPending']> | null = null;
+
   constructor(@Inject(DB) private readonly db: Db) {}
 
   /**
-   * (lesson, student) pairs of lessons that started, open or with an outcome, without a SUBMITTED
-   * report (none yet, or a draft). Mirrors B1's R11 for every teacher: the embed keeps only
-   * submitted reports and `is.null` keeps the rows that have none (an anti-join).
+   * (lesson, student) pairs of lessons that started in the last PENDING_WINDOW_DAYS, open or with
+   * an outcome, without a SUBMITTED report (none yet, or a draft). Mirrors B1's R11 for every
+   * teacher: the embed keeps only submitted reports and `is.null` keeps the rows that have none
+   * (an anti-join). The dashboard asks for it twice per load (summary and queue): a call while
+   * one is in flight shares it.
    */
   pendingReports(now: Date) {
+    this.pending ??= this.readPending(now).finally(() => {
+      this.pending = null;
+    });
+    return this.pending;
+  }
+
+  private readPending(now: Date) {
+    const since = new Date(now.getTime() - PENDING_WINDOW_DAYS * DAY_MS).toISOString();
     return readAll((from, to) =>
       this.db
         .from('lesson_students')
         .select(PENDING)
+        .gte('lesson.starts_at', since)
         .lte('lesson.starts_at', now.toISOString())
         .in('lesson.status', [...REPORTABLE])
         .eq('lesson_reports.status', 'submitted')
