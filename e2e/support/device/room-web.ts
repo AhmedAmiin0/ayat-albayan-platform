@@ -2,9 +2,9 @@ import type { Browser, Page } from '@playwright/test';
 import { ar } from '../core/fixtures';
 import { expectConnected } from '../teaching/classroom-live';
 import { bookRoom, expectBookPage } from '../teaching/books';
-import { markWords, turn } from '../teaching/mushaf';
+import { expectStageReady, markWords, turn } from '../teaching/mushaf';
 import { wordAt } from '../teaching/mushaf-probe';
-import { openTeacher, shareMushaf } from '../teaching/mushaf-room';
+import { openTeacher } from '../teaching/mushaf-room';
 
 // The other person in the room while the phone is filmed: the teacher in the staff web room
 // (Playwright, fake camera and microphone), as the live classroom specs open her.
@@ -16,9 +16,11 @@ export async function teacherInRoom(browser: Browser, lessonId: string): Promise
   return teacher;
 }
 
-/** Shares the Quran page, turns it once and marks its second word: the phone follows. */
+/** Shares the Quran page from the books sheet, turns it once and marks its second word. */
 export async function teacherQuranPage(teacher: Page): Promise<void> {
-  await shareMushaf(teacher, []);
+  await bookRoom(teacher).button.click();
+  await teacher.getByTestId('books-sheet-quran').click();
+  await expectStageReady(teacher);
   await turn(teacher, 'next');
   await markWords(teacher, { tool: 'mistake', keys: [await wordAt(teacher, 1)] });
 }

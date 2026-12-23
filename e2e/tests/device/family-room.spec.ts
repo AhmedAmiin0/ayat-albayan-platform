@@ -6,6 +6,7 @@ import {
   seedDeviceFamily,
   shot,
   startRecording,
+  stopRecording,
   teacherAllowsShare,
   teacherBook,
   teacherInRoom,
@@ -15,8 +16,8 @@ import { MEDIA_FLAGS } from '../../support/teaching/classroom-live';
 import { seedRenderedBook } from '../../support/teaching/books-seed';
 
 // The family app in a live lesson on the emulator (DEVICE_APP=family): the teacher, in the web
-// room, shares the Quran page and a book, which the phone follows; the student asks to share the
-// screen, she allows it, and the share is filmed for Google Play. A test student (docs/56) may
+// room, allows the student's ask to share the screen, which is filmed for Google Play, then shares
+// the Quran page and a book, which the phone follows. A test student (docs/56) may
 // capture, so the film shows the app; nothing on screen is staged.
 
 const BOOK = 'كتاب تجربة الجهاز';
@@ -29,7 +30,7 @@ test.describe('the family app in a live lesson', () => {
     test.skip(test.info().project.name !== 'desktop', 'one phone, one run');
   });
 
-  test('follows the Quran page and a book, then shares its screen', async ({ browser }) => {
+  test('shares its screen, then follows the Quran page and a book', async ({ browser }) => {
     test.setTimeout(30 * 60_000);
     const family = await seedDeviceFamily(true);
     await seedRenderedBook(browser, { title: BOOK, pages: 3 });
@@ -38,15 +39,15 @@ test.describe('the family app in a live lesson', () => {
       ['family/room-join', {}],
     ]);
     const teacher = await teacherInRoom(browser, family.lessonId);
+    const film = startRecording('play-video-family.mp4', 180);
+    failed.push(...flows([['family/share-ask', {}]]));
+    await teacherAllowsShare(teacher);
+    failed.push(...flows([['family/share-video', { WHO: 'family' }], stopRecording]));
+    await finishRecording(film, 'play-video-family.mp4');
     await teacherQuranPage(teacher);
     shot('family-53-quran-page');
     await teacherBook(teacher, BOOK);
     shot('family-54-book');
-    failed.push(...flows([['family/share-ask', {}]]));
-    await teacherAllowsShare(teacher);
-    const film = startRecording('play-video-family.mp4', 60);
-    failed.push(...flows([['family/share-video', { WHO: 'family' }]]));
-    await finishRecording(film, 'play-video-family.mp4');
     saveLogs('family-room');
     await teacher.context().close();
     expect(failed).toEqual([]);

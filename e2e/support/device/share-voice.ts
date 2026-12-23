@@ -28,7 +28,7 @@ const labelHasMic = (label: string): boolean =>
   label.includes('mediaProjection') && label.includes('microphone') && !label.includes('camera');
 
 function micTyped(services: string): boolean {
-  const masks = [...services.matchAll(/(?:foregroundServiceType|types)=0x([0-9a-f]+)/gi)];
+  const masks = [...services.matchAll(/(?:foregroundServiceType|types)=(?:0x)?([0-9a-f]{8})\b/gi)];
   const labels = [...services.matchAll(/types=([A-Za-z|_]+)/g)];
   return (
     masks.some((m) => maskHasMic(Number.parseInt(m[1] ?? '0', 16))) ||
@@ -58,6 +58,10 @@ export function shareVoice(name: string): ShareVoice {
   const records = audio
     .split('\n')
     .filter((line) => /silenced|RecordActivityMonitor|riid/i.test(line));
+  const ops = shell(
+    `dumpsys appops --package ${PACKAGE.staff} 2>/dev/null | grep -A4 RECORD_AUDIO || true`,
+  );
+  console.log(`SHARE-VOICE ${name} appops:\n${ops}`);
   const log = shell('logcat -d -s MediaProjectionService:* ActivityManager:W AndroidRuntime:E');
   const fgs = log.split('\n').filter((line) => /MediaProjection|microphone|foreground/i.test(line));
   console.log(`SHARE-VOICE ${name} logcat:\n${fgs.slice(-30).join('\n')}`);

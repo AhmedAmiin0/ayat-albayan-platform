@@ -1,6 +1,8 @@
 # In the room: the student asks the teacher to share the screen.
 appId: com.ayatalbayan.family
 ---
+- scrollUntilVisible:
+    element: 'أطلب مشاركة الشاشة'
 - tapOn: 'أطلب مشاركة الشاشة'
 - waitForAnimationToEnd
 - takeScreenshot: family-52-share-asked

@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test } from '../../support/core/fixtures';
 import { USERS } from '../../support/core/users';
-import { dumpUi, flows, PACKAGE, saveLogs, seedDeviceFamily } from '../../support/device';
+import { dumpUi, flows, PACKAGE, saveLogs, seedDeviceFamily, shell } from '../../support/device';
 import { grantRoom } from '../../support/device/share-voice';
 import { bookPdf, bookVersion } from '../../support/teaching/book-pdf';
 import { bookByTitle, finishRender } from '../../support/teaching/books-seed';
@@ -16,11 +16,12 @@ const TITLE = 'devicebook';
 const PAGES = 3;
 const PADDING = 14 * 1024 * 1024;
 
-/** Puts the file into the phone's Downloads, where the system picker lists it. */
+/** Puts the file into the phone's Downloads and indexes it, as a real download would be. */
 function onPhone(bytes: Buffer): void {
   const local = join(mkdtempSync(join(tmpdir(), 'book-')), `${TITLE}.pdf`);
   writeFileSync(local, bytes);
   execFileSync('adb', ['push', local, `/sdcard/Download/${TITLE}.pdf`], { timeout: 120_000 });
+  shell('content call --uri content://media --method scan_volume --arg external_primary');
 }
 
 test.describe('a teacher uploads a book on the phone', () => {

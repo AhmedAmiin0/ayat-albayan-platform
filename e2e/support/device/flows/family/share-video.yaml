@@ -2,6 +2,9 @@
 # window, the app saying it shares, home and another app while the notification stays, back, stop.
 appId: com.ayatalbayan.family
 ---
+- extendedWaitUntil:
+    visible: 'مشاركة الشاشة'
+    timeout: 20000
 - tapOn: 'مشاركة الشاشة'
 - waitForAnimationToEnd
 - takeScreenshot: ${WHO}-60-share-sheet

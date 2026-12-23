@@ -22,9 +22,20 @@ appId: com.ayatalbayan.admin
 - waitForAnimationToEnd
 - takeScreenshot: book-62-picker
 - extendedWaitUntil:
-    visible: '.*${FILE}.*'
-    timeout: 20000
-- tapOn: '.*${FILE}.*'
+    visible: '.*${FILE}\.pdf.*'
+    timeout: 15000
+    optional: true
+- runFlow:
+    when:
+      notVisible: '.*${FILE}\.pdf.*'
+    commands:
+      - tapOn:
+          id: '.*option_menu_search'
+      - inputText: ${FILE}
+      - pressKey: Enter
+      - waitForAnimationToEnd
+      - takeScreenshot: book-62b-search
+- tapOn: '.*${FILE}\.pdf.*'
 - takeScreenshot: book-63-hashing
 - extendedWaitUntil:
     visible: 'يُجهَّز الآن.*'
