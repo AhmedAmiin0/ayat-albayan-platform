@@ -2618,6 +2618,12 @@
       },
       "attach": "+ Attach a file",
       "send": "Send the report",
+      "leave": {
+        "title": "Leave the report?",
+        "body": "Your changes to this report are not saved yet and will be lost if you leave now.",
+        "stay": "Stay on the report",
+        "leave": "Leave without saving"
+      },
       "saveEdit": "Save the edit",
       "saveDraft": "Save draft",
       "sendHint": "The family receives the report once on WhatsApp, after the edit window ends.",
