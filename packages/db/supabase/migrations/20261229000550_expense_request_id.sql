@@ -4,6 +4,6 @@
 -- that send none, the recurring drafts job and every older row keep working. Expand only.
 alter table public.expenses add column if not exists client_request_id uuid;
 
-create unique index if not exists expenses_client_request_uidx
+create unique index if not exists expenses_client_request_id_key
   on public.expenses (client_request_id)
   where client_request_id is not null;
