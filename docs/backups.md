@@ -38,6 +38,23 @@ Do this on a trusted computer, never on a shared machine, and delete the decrypt
    pg_restore --list ayat.dump | head        # the table of contents: proves the file is whole
    ```
 3. **Target:** a new, empty Supabase project (same region), or a scratch Postgres 17 for a test. Take its Session pooler URI as `TARGET_URL`. Never restore over the live project unless the live project is lost.
+   The scratch database for a test (Docker and a clone of this repository after `pnpm i`; `REPO` is its folder):
+   ```sh title="scratch"
+   mkdir -p scratch/supabase
+   cat > scratch/supabase/config.toml <<'TOML'
+   project_id = "ayat-restore-test"
+   [api]
+   auto_expose_new_tables = false
+   [db]
+   port = 55322
+   shadow_port = 55320
+   major_version = 17
+   [realtime]
+   enabled = false
+   TOML
+   pnpm --dir "$REPO" --filter @ab/db exec supabase db start --workdir "$PWD/scratch"
+   export TARGET_URL=postgresql://postgres:postgres@127.0.0.1:55322/postgres
+   ```
 4. **Schema and data of the platform:**
    ```sh
    pg_restore --no-owner --no-privileges --schema=public --dbname "$TARGET_URL" ayat.dump
@@ -48,6 +65,9 @@ Do this on a trusted computer, never on a shared machine, and delete the decrypt
      pg_restore --data-only --no-owner --no-privileges --schema=auth --dbname "$TARGET_URL" ayat.dump
    ```
 6. **Bring the project in line with the code:** link the repo to the new project and push the migrations (`db-migrate`, docs/09): any migration newer than the dump is applied, the ones already in it are recorded. Re-enter the Vault secrets listed below (Vault is not in the dump).
+   ```sh
+   pnpm --dir "$REPO" --filter @ab/db exec supabase db push --yes --db-url "$TARGET_URL"
+   ```
 7. **Point the platform at it:** set the new `SUPABASE_URL`, keys and database URLs in the GitHub `develop` environment and the server `.env` (docs/09 «Redeploy»), deploy with `env_only`, then check `https://api.ayatalbayan.com/ready` answers `"status":"ok"`.
 8. **Delete** `ayat.dump` and any other decrypted copy.
 
@@ -72,7 +92,10 @@ A backup that was never restored is a hope, not a backup. Once a month:
 - [ ] `pg_restore --list ayat.dump` lists the platform tables (students, lessons, payments, messages, …).
 - [ ] Restore into a scratch Postgres 17 (`docker run --rm -d -e POSTGRES_PASSWORD=x -p 55432:5432 postgres:17`, then steps 4 with `postgresql://postgres:x@localhost:55432/postgres`; `pg_restore` may report missing Supabase roles and extensions there: those lines are expected).
 - [ ] Spot-check: `select count(*) from students;` and `select max(created_at) from lessons;` look like production (the newest row is from the night of the dump).
-- [ ] Stop the scratch database and delete every decrypted file.
+- [ ] Stop the scratch database and delete every decrypted file:
+   ```sh title="stop"
+   pnpm --dir "$REPO" --filter @ab/db exec supabase stop --no-backup --workdir "$PWD/scratch"
+   ```
 - [ ] Note the date and the result (for example in the private operations report).
 
 If any box fails, the nightly copy is not trustworthy: fix it before anything else.

@@ -75,6 +75,29 @@ test('the dump is encrypted on the way out: only the .age file exists, never a p
   assert.ok(!r.log.includes('s3cret') && !r.log.includes('db.example') && !r.log.includes('rows'), r.log);
 });
 
+test('the dump keeps the rights and the list of applied migrations a restore is checked with', () => {
+  const fakes = { pg_dump: 'printf "%s\\n" "$@"', age: 'shift 2; cat' };
+  const r = run(
+    'Dump and encrypt',
+    { DB_URL: URL_, AGE_RECIPIENT: 'age1abc', PG_DUMP: 'pg_dump' },
+    fakes,
+  );
+  const [dump] = readdirSync(join(r.dir, 'backup')).filter((f) => f.endsWith('.dump.age'));
+  const options = readFileSync(join(r.dir, 'backup', dump), 'utf8')
+    .trim()
+    .split('\n')
+    .slice(1);
+  // --strict-names: without the list of applied migrations the night fails instead of losing it.
+  assert.deepEqual(options, [
+    '--format=custom',
+    '--no-owner',
+    '--strict-names',
+    '--schema=public',
+    '--schema=auth',
+    '--schema=supabase_migrations',
+  ]);
+});
+
 test('a failing pg_dump fails the run without printing the URL or the host', () => {
   const fakes = {
     pg_dump: `echo 'pg_dump: error: connection to server at "db.example.supabase.co" failed: ${URL_}' >&2; exit 1`,
