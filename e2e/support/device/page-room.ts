@@ -23,11 +23,23 @@ const heightOf = (node: string): number => {
 const nodeWith = (xml: string, id: string): string =>
   xml.match(new RegExp(`<node[^>]*resource-id="${id}"[^>]*>`))?.[0] ?? '';
 
+const treeOf = (name: string): string => {
+  dumpUi(name);
+  return readFileSync(join(SHOTS, `${name}.ui.xml`), 'utf8');
+};
+
+/** Maestro's tree can lag a font change, so the phone's own tree says whether the page is up. */
+const pageUp = (name: string): boolean =>
+  [1, 2, 3, 4, 5].some(() => {
+    const up = nodeWith(treeOf(name), 'book-where') !== '';
+    shell(up ? 'true' : 'sleep 3');
+    return up;
+  });
+
 /** The page area's share of the window; the screen and its view tree stay as evidence. */
 export function pageShare(name: string, id = 'book-scroll'): number {
-  dumpUi(name);
+  const xml = treeOf(name);
   shot(name);
-  const xml = readFileSync(join(SHOTS, `${name}.ui.xml`), 'utf8');
   const window = heightOf(xml.match(/<node[^>]*>/)?.[0] ?? '');
   const share = window > 0 ? heightOf(nodeWith(xml, id)) / window : 0;
   console.log(`PAGE ${name} ${id} ${(share * 100).toFixed(1)}%`);
@@ -43,7 +55,7 @@ export function pageShares(who: string, back: Step): PageShares {
   const failed: string[] = [];
   const [small, font] = LOOKS.map((look) => {
     shell(`${look.set}; sleep 4`);
-    failed.push(...flows([back]));
+    failed.push(...(pageUp(`${who}-probe-${look.name}`) ? [] : flows([back])));
     const share = pageShare(`${who}-page-${look.name}`);
     shell(`${RESET}; sleep 4`);
     return share;
