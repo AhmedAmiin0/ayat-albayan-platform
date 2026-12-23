@@ -19,6 +19,7 @@ import { classroomKeys } from '@/features/teaching/classroom/api/classroom.keys'
 import { useClassroomBooks } from '@/features/teaching/classroom/books';
 import { useClassroomMushaf } from '@/features/teaching/classroom/mushaf';
 import { useVideoSwitch } from '@/features/teaching/classroom/video-switch';
+import { useRoomBack } from './use-room-back';
 
 /** Who mints the token: the lesson's room by default, an internal meeting's (joinMeeting) otherwise. */
 type Joiner = (id: string) => Promise<RoomJoinResult>;
@@ -36,13 +37,36 @@ function useJoin(lessonId: string, attempt: number, join: Joiner) {
   });
 }
 
-function Notice({ children, onRetry }: { children: string; onRetry: () => void }) {
+function Joining() {
+  return (
+    <main className="grid min-h-dvh place-items-center bg-page">
+      <p role="status" className="text-sm text-ink-2">
+        {t.classroom.joining}
+      </p>
+    </main>
+  );
+}
+
+interface NoticeProps {
+  children: string;
+  onRetry: () => void;
+  onBack: (() => void) | undefined;
+}
+
+function Notice({ children, onRetry, onBack }: NoticeProps) {
   return (
     <main className="mx-auto grid min-h-dvh max-w-[520px] content-center gap-4 bg-page p-4">
       <FormAlert>{children}</FormAlert>
-      <Button type="button" variant="secondary" onClick={onRetry} className="justify-self-start">
-        {t.classroom.retry}
-      </Button>
+      <div className="flex flex-wrap gap-2">
+        <Button type="button" variant="secondary" onClick={onRetry}>
+          {t.classroom.retry}
+        </Button>
+        {onBack && (
+          <Button type="button" variant="ghost" onClick={onBack}>
+            {t.mobileRoom.back}
+          </Button>
+        )}
+      </div>
     </main>
   );
 }
@@ -74,20 +98,13 @@ export function StaffClassroomPage({ lessonId, make, join: joiner = joinRoom, pr
   const mushaf = useClassroomMushaf(shared);
   const books = useClassroomBooks(shared);
   const video = useVideoSwitch();
+  const onBack = useRoomBack();
   const retry = () => {
     queryClient.removeQueries({ queryKey: classroomKeys.joins(lessonId) });
     setAttempt((n) => n + 1);
   };
 
-  if (join.isPending) {
-    return (
-      <main className="grid min-h-dvh place-items-center bg-page">
-        <p role="status" className="text-sm text-ink-2">
-          {t.classroom.joining}
-        </p>
-      </main>
-    );
-  }
+  if (join.isPending) return <Joining />;
   const ended = staffEndedRoom(join.error, lessonId);
   if (ended) {
     return (
@@ -97,16 +114,18 @@ export function StaffClassroomPage({ lessonId, make, join: joiner = joinRoom, pr
         failure={null}
         context={null}
         onRejoin={retry}
+        onBack={onBack}
         ended={ended}
       />
     );
   }
-  if (join.error) return <Notice onRetry={retry}>{problemOf(join.error)}</Notice>;
+  if (join.error) return <Notice onRetry={retry} onBack={onBack}>{problemOf(join.error)}</Notice>;
   return (
     <ClassroomRoom
       join={join.data}
       {...(make && { make })}
       onRejoin={retry}
+      onBack={onBack}
       mushaf={mushaf}
       books={books}
       video={video}
