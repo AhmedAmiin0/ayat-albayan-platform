@@ -17,3 +17,10 @@ test('a given spoken name still wins over the label', async () => {
   await render(<Button label="إلغاء" accessibilityLabel="إلغاء — طالب" onPress={jest.fn()} />);
   expect(screen.getByRole('button').props.accessibilityLabel).toBe('إلغاء — طالب');
 });
+
+test('a button that shows and hides more says whether it is open', async () => {
+  const view = await render(<Button label="المزيد" expanded={false} onPress={jest.fn()} />);
+  expect(screen.getByRole('button').props.accessibilityState).toMatchObject({ expanded: false });
+  await view.rerender(<Button label="المزيد" expanded onPress={jest.fn()} />);
+  expect(screen.getByRole('button').props.accessibilityState).toMatchObject({ expanded: true });
+});

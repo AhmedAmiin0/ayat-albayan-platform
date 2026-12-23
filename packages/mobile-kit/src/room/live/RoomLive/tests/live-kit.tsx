@@ -1,0 +1,105 @@
+import { createBookStore } from '@ab/client-core/books';
+import { createMushafStore } from '@ab/client-core/mushaf';
+import { createVideoStore } from '@ab/client-core/video';
+import { Text } from 'react-native';
+import { EMPTY_SNAPSHOT, type RoomSnapshot } from '../../../model/room-types';
+import { fakeFiles, fakeFont } from '../../../mushaf/testing/mushaf-pages.fixture';
+import { LEAD } from '../../../mushaf/testing/mushaf-stage.fixture';
+import type { PhoneBoard } from '../../../board';
+import { aPhoneBoard } from '../../../board/testing/phone-board.fixture';
+import type { RoomBooks } from '../../../books';
+import type { RoomScreenShare } from '../../../screen-share';
+import { freshQueryClient, renderWithQuery } from '../../../../testing';
+import { fakePlatform, tile } from '../../../state/room-test-kit';
+import type { RoomVideo } from '../../../video';
+import { RoomLive } from '../RoomLive';
+
+// Test-only: the live room with every share off unless a test turns one on.
+
+const { Video } = fakePlatform();
+const noop = jest.fn();
+
+const controls = (mutedByStaff: boolean) => ({
+  toggleMic: noop,
+  toggleCam: noop,
+  nextOutput: noop,
+  openChat: noop,
+  leave: noop,
+  output: null,
+  front: true,
+  switchCamera: noop,
+  mutedByStaff,
+});
+
+export const QUIET: RoomScreenShare = {
+  own: {
+    offer: null,
+    family: false,
+    failed: false,
+    notice: null,
+    start: noop,
+    stop: noop,
+    request: noop,
+    dismiss: noop,
+  },
+  grants: { asks: [], sharers: [], error: null, allow: noop, notNow: noop, revoke: noop },
+};
+
+const ACCESS = { call: noop, lessonId: 'l-1', token: 'tok' };
+
+/** A teacher's link video, switch on. */
+export const aVideo = (): RoomVideo => ({
+  video: createVideoStore({ identity: 't', role: 'teacher' }, () => 0),
+  open: false,
+  enabled: true,
+});
+
+export interface Drawn {
+  mutedByStaff?: boolean;
+  board?: PhoneBoard;
+  share?: RoomScreenShare;
+  video?: RoomVideo;
+  /** A book shared and readable: the page holds the stage. */
+  bookOpen?: boolean;
+  /** The person leads the books (the books button). */
+  booksLeader?: boolean;
+}
+
+const booksOf = (drawn: Drawn): RoomBooks => ({
+  store: createBookStore(LEAD),
+  open: drawn.bookOpen ?? false,
+  canShare: drawn.booksLeader ?? false,
+  access: drawn.bookOpen || drawn.booksLeader ? ACCESS : null,
+  onSaveMarks: null,
+  students: [],
+  sheet: { shown: false, show: noop, hide: noop },
+  uploads: null,
+});
+
+export function drawRoom(snap: Partial<RoomSnapshot>, drawn: Drawn = {}) {
+  const { mutedByStaff = false, board = aPhoneBoard(), share = QUIET } = drawn;
+  const shown: RoomSnapshot = { ...EMPTY_SNAPSHOT, status: 'connected', tiles: [tile()], ...snap };
+  return renderWithQuery(
+    <RoomLive
+      snap={shown}
+      Video={Video}
+      controls={controls(mutedByStaff)}
+      chatUnread={null}
+      mushaf={{
+        mushaf: createMushafStore(LEAD),
+        open: false,
+        canShare: false,
+        onSaveMarks: null,
+        students: [],
+        files: fakeFiles(),
+        font: fakeFont(),
+      }}
+      books={booksOf(drawn)}
+      sheet={<Text>sheet</Text>}
+      board={board}
+      video={drawn.video}
+      screen={share}
+    />,
+    freshQueryClient(),
+  );
+}
