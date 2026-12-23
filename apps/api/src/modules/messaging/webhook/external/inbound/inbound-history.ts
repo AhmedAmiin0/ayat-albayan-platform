@@ -1,3 +1,4 @@
+import { quickSince } from '@/modules/messaging/webhook/external/catch-up-window';
 import { FLOOR } from '@/modules/messaging/webhook/external/external-catchup.job';
 import { messageTime } from '@/modules/messaging/webhook/external/external-message';
 import type { Receiving } from '@/modules/messaging/webhook/lines/webhook.lines';
@@ -22,15 +23,23 @@ export const LATE_MS = 15 * 60_000;
  * From the newest inbound row of the number, or the last day when that is newer; never more than a
  * week back nor before FLOOR (the chat import holds everything older, as the outbound catch-up).
  * A `full` run reads the whole week: a gap that ended before the deploy (the webhook recreated,
- * newer rows already in) is still found.
+ * newer rows already in) is still found. `day` false (the runs between hourly day reads): only
+ * quickSince.
  */
-export function inboundSince(newest: Date | null, opts: { now: Date; full: boolean }): Date {
+export function inboundSince(
+  newest: Date | null,
+  opts: { now: Date; full: boolean; day?: boolean },
+): Date {
   const week = new Date(opts.now.getTime() - MAX_BACK_MS);
   const floor = week < FLOOR ? FLOOR : week;
   if (!newest || opts.full) return floor;
-  const back = new Date(opts.now.getTime() - LOOKBACK_MS);
-  const from = newest < back ? newest : back;
+  const from = opts.day === false ? quickSince(newest, opts.now) : dayFrom(newest, opts.now);
   return from < floor ? floor : from;
+}
+
+function dayFrom(newest: Date, now: Date): Date {
+  const back = new Date(now.getTime() - LOOKBACK_MS);
+  return newest < back ? newest : back;
 }
 
 export const isLate = (at: Date, now: Date): boolean => now.getTime() - at.getTime() > LATE_MS;
