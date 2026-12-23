@@ -9,6 +9,11 @@ export interface RoomBookInput {
   role: JoinRole | null;
   port: ChannelPort<BookMessage>;
   connected: boolean;
+  /**
+   * Still in the room, maybe reconnecting for a moment: the book stays on its stage while the
+   * sync waits for `connected`. Absent: the same as `connected`.
+   */
+  present?: boolean;
   /** Where a leader's book is kept across a reload (one key per room); absent: not kept. */
   saved?: MushafSaved | undefined;
 }
