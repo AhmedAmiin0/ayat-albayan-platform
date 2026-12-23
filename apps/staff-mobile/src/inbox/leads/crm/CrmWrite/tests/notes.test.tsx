@@ -9,6 +9,7 @@ import {
   answerCrm,
   CHAT_ID,
   crmClient,
+  crmLookups,
   crmRequests,
   openFromList,
   teamOf,
@@ -53,10 +54,18 @@ test('switch off: today’s box with no tabs, and no crm request', async () => {
   expect(crmRequests(mockApi)).toEqual([]);
 });
 
-test('a chat not opened from the gated list keeps today’s box', async () => {
+test('a chat with no conversation yet keeps today’s box', async () => {
   crmScope.getState().clear();
   await show();
+  await waitFor(() => expect(crmLookups(mockApi)).toHaveLength(1));
   expect(screen.queryByRole('tab', { name: N.label })).toBeNull();
+});
+
+test('a chat opened from a search has the note tab too', async () => {
+  crmScope.getState().clear();
+  answerCrm(mockApi, { linked: CHAT_ID });
+  await show();
+  expect(await screen.findByRole('tab', { name: N.label })).toBeTruthy();
 });
 
 test('without inbox.notes: no «ملاحظة داخلية» tab', async () => {

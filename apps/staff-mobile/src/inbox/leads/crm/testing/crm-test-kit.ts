@@ -56,7 +56,12 @@ interface Answers {
   team?: CrmInboxTeam;
   state?: CrmInboxState;
   notes?: CrmInboxNote[];
+  /** The conversation of a chat opened outside the list; none by default. */
+  linked?: string;
 }
+
+const NO_PAGE = { items: [], total: 0, page: 1, pageSize: 25 };
+const isLookup = (path: string) => /^\/threads\/[^/]+\/conversation$/.test(path);
 
 /** The gated routes' answers; every other read answers an empty page. */
 export function answerCrm(api: MockCall, answers: Answers = {}): void {
@@ -65,13 +70,17 @@ export function answerCrm(api: MockCall, answers: Answers = {}): void {
   api.answer('GET', `/crm/inbox/conversations/${CHAT_ID}`, answers.state ?? stateOf());
   api.answer('GET', `/crm/inbox/conversations/${CHAT_ID}/notes`, { items: answers.notes ?? [] });
   api.answer('GET', '/chat-lists', []);
-  api.onRead(async () => ({ items: [], total: 0, page: 1, pageSize: 25 }));
+  const found = { conversation_id: answers.linked ?? null, server_now: SERVER_NOW };
+  api.onRead(async ({ path }) => (isLookup(path) ? found : NO_PAGE));
   api.onWrite(async () => undefined);
 }
 
 /** Every request to the gated routes. */
 export const crmRequests = (api: MockCall) =>
   api.requests().filter((r) => r.path.startsWith('/crm/'));
+
+/** Every lookup of a chat by its thread key. */
+export const crmLookups = (api: MockCall) => api.reads().filter((r) => isLookup(r.path));
 
 /** The chat opened from the gated list (as a row tap does). */
 export function openFromList(thread: string): void {
