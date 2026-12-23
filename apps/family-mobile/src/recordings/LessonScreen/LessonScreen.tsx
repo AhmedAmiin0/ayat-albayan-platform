@@ -17,7 +17,7 @@ export function LessonScreen() {
     >
       <LessonJoin lessonId={params.id} />
       <LoadState query={page}>
-        {(data) => <LessonBody view={data} studentId={params.student} />}
+        {(data) => (data ? <LessonBody view={data} studentId={params.student} /> : null)}
       </LoadState>
     </FamilyPage>
   );
