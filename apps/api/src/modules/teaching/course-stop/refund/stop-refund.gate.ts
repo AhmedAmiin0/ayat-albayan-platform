@@ -86,7 +86,7 @@ export class StopRefundGate {
    */
   execute(input: Parameters<StopRefunds['execute']>[0]): Promise<CourseStopRefunded> {
     return this.refunds.execute(input).catch(async (error: unknown) => {
-      await this.ledger.failed(input.plan).catch((bell: unknown) => {
+      await this.ledger.failed(input.plan, error).catch((bell: unknown) => {
         this.log.error(`course-stop refund bell failed for ${input.plan.sub.id}: ${String(bell)}`);
       });
       throw error;

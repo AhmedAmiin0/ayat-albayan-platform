@@ -43,7 +43,9 @@ async function onPaidPackage(run: (sql: Sql, sub: string) => Promise<void>): Pro
 }
 
 test.describe('refunds of one package never pass what was paid', () => {
-  test.beforeEach(() => test.skip(test.info().project.name !== 'desktop', 'database only: one run'));
+  test.beforeEach(() =>
+    test.skip(test.info().project.name !== 'desktop', 'database only: one run'),
+  );
 
   test('down to zero and not a halala below; a payment is never capped', async () => {
     await rolledBack(async (tx) => {
@@ -89,10 +91,27 @@ test.describe('refunds of one package never pass what was paid', () => {
   test('one form sent twice at once meets its own unique id, not the cap', async () => {
     await onPaidPackage(async (sql, sub) => {
       const form = { amount: 200, request: randomUUID() };
-      const outcome = await race(sql, (tx) => refund(tx, sub, form), (tx) => refund(tx, sub, form));
+      const outcome = await race(
+        sql,
+        (tx) => refund(tx, sub, form),
+        (tx) => refund(tx, sub, form),
+      );
       expect(outcome).toMatchObject({ code: '23505' });
       expect(outcome).toMatchObject({ text: expect.stringContaining('client_request_id') });
       expect(await refunded(sql, sub)).toBe(200);
+    });
+  });
+
+  test('a row that only points at the package never waits for a refund in progress', async () => {
+    await onPaidPackage(async (sql, sub) => {
+      const outcome = await race(
+        sql,
+        (tx) => refund(tx, sub, { amount: 100, request: randomUUID() }),
+        async (tx) => {
+          await tx`select 1 from public.subscriptions where id = ${sub} for key share nowait`;
+        },
+      );
+      expect(outcome).toBe('ok');
     });
   });
 

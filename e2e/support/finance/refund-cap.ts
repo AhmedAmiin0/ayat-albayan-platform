@@ -26,8 +26,10 @@ export async function refund(
 }
 
 export async function refunded(sql: Sql, sub: string): Promise<number> {
-  return one(await sql<{ n: number }[]>`select coalesce(sum(amount), 0)::float as n
-    from public.payments where subscription_id = ${sub} and kind = 'refund'`).n;
+  return one(
+    await sql<{ n: number }[]>`select coalesce(sum(amount), 0)::float as n
+    from public.payments where subscription_id = ${sub} and kind = 'refund'`,
+  ).n;
 }
 
 export async function dropPaid(sql: Sql, c: PaidPackage): Promise<void> {

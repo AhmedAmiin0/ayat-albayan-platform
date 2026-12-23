@@ -10,8 +10,12 @@ import { PaymentsRepo } from '@/modules/finance/payments/payments.repo';
 const sql = readFileSync(migrationPath('20261229000510_payments_refund_cap.sql'), 'utf8');
 const code = sql.replace(/--.*$/gm, '');
 const ROW = {
-  subscription_id: 's1', amount: 50, currency: 'SAR', kind: 'refund' as const,
-  method: 'bank' as const, paid_at: '2026-12-23T09:00:00Z',
+  subscription_id: 's1',
+  amount: 50,
+  currency: 'SAR',
+  kind: 'refund' as const,
+  method: 'bank' as const,
+  paid_at: '2026-12-23T09:00:00Z',
 };
 const inserted = (error: { code: string; message: string }) =>
   new PaymentsRepo(fakeDb({ payments: [{ error }] }).db).insert(ROW);
@@ -35,7 +39,7 @@ describe('PaymentsRepo.insert refused by the database', () => {
 
 describe('migration 20261229000510 payments_refund_cap', () => {
   it('locks the package before it looks for the form and before it sums', () => {
-    const lock = code.indexOf('where s.id = new.subscription_id for update');
+    const lock = code.indexOf('where s.id = new.subscription_id for no key update');
     const replay = code.indexOf('p.client_request_id = new.client_request_id');
     const sum = code.indexOf('into v_net from public.payments');
     expect(lock).toBeGreaterThan(0);
