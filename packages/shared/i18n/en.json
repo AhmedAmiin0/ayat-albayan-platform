@@ -10143,6 +10143,7 @@
       "refundNote": "Cancel and refund: {reason}",
       "refundBell": "Transfer {amount} to the family (cancel and refund)",
       "refundFailedBell": "Refunding {amount} did not finish after the course stop: retry or transfer it by hand",
+      "refundChangedBell": "The course was stopped but its refund did not finish, because the amount paid has changed: check the package's payments before any transfer",
       "refundChoice": "Refund amount",
       "refundUnattended": "Unattended lessons only: {amount}",
       "refundAll": "Everything paid: {amount}",
