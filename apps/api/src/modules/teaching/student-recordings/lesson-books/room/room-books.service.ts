@@ -7,12 +7,15 @@ import { ClassroomRepo } from '@/modules/teaching/classroom';
 import {
   BooksRepo,
   readyBook,
+  type RoomKinds,
   toOwnPending,
 } from '@/modules/teaching/student-recordings/lesson-books/store';
 import { PageSigner } from './page-signer';
 import { refused, RoomGate } from './room-gate';
 import type { PagesCall, RoomListCall } from './room.types';
 
+const PDF_ONLY: RoomKinds = ['pdf'];
+const WITH_TYPED: RoomKinds = ['pdf', 'text'];
 /** A failed own upload stays in the sheet this long, so the teacher reads why and tries again. */
 const FAILED_SHOWN_MS = 30 * 60_000;
 
@@ -35,7 +38,7 @@ export class RoomBooksService {
     if (teacherId !== lesson.teacher_id) throw forbidden('not_lesson_teacher');
     const since = new Date(now.getTime() - FAILED_SHOWN_MS);
     const [list, pending] = await Promise.all([
-      this.books.roomBooks(lesson.teacher_id),
+      this.books.roomBooks(lesson.teacher_id, call.typed ? WITH_TYPED : PDF_ONLY),
       this.books.ownPending(lesson.teacher_id, since),
     ]);
     return { ...list, own_pending: toOwnPending(pending, ar.bookApi.failure) };

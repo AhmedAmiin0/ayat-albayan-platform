@@ -1,8 +1,9 @@
 import type { BookMessageOf } from '@ab/shared';
-import type { BookBand, BookMark, BookState, OpenBook } from './book.types';
+import type { BookBand, BookMark, BookState, BookWord, OpenBook } from '../book.types';
 
 type Marks = BookState['marks'];
 type Bands = BookState['bands'];
+type Words = BookState['words'];
 
 type Sync = BookMessageOf<'sync'>;
 interface OnBook {
@@ -48,4 +49,13 @@ export function mergedBands(state: BookState, msg: Sync, book: OpenBook | null):
     { ...on, p, x, y, w, h, c },
   ]);
   return merged(state.bands, { msg, book, added });
+}
+
+export function mergedWords(state: BookState, msg: Sync, book: OpenBook | null): Words {
+  const on = { b: book?.id ?? '', v: book?.version ?? '' };
+  const added = (msg.wm ?? []).map(([id, p, n, h, w, l, k]): [string, BookWord] => [
+    id,
+    { ...on, p, n, h, w, l, k },
+  ]);
+  return merged(state.words, { msg, book, added });
 }

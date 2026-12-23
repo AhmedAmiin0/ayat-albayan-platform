@@ -36,7 +36,7 @@ export function BooksSheet(props: BooksSheetProps) {
             variant={b.id === s.shownId ? 'primary' : 'secondary'}
             label={b.title}
             accessibilityHint={b.id === s.shownId ? s.words.shown : undefined}
-            onPress={() => s.showBook({ id: b.id, version: b.version })}
+            onPress={() => s.showBook(b)}
           />
         ))}
         {s.anyShown ? <Button variant="danger" label={s.words.stop} onPress={s.stop} /> : null}

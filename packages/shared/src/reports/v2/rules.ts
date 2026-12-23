@@ -92,7 +92,8 @@ export function keptContent(
   content: ReportContent,
 ): ReportContent {
   if (!attended(attendance)) return emptyContent();
-  return { ...programPart(program, content), pageLines: content.pageLines };
+  const books = { pageLines: content.pageLines, verseMarks: content.verseMarks };
+  return { ...programPart(program, content), ...books };
 }
 
 const firstOf = (content: ReportContent, kind: SegmentKind) =>

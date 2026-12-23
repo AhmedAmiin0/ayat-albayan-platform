@@ -1,4 +1,5 @@
 import type { Tables } from '@ab/db';
+import type { BookKind } from '@ab/shared';
 
 /** A lesson_books row as the API reads it, with the teachers of a «chosen» book. */
 export type BookRow = Pick<
@@ -35,6 +36,15 @@ export interface ReadyBook {
   version: string;
   pageCount: number;
   filesPath: string;
+}
+
+/** The book kinds a room client shows. */
+export type RoomKinds = readonly BookKind[];
+
+/** A typed book with the version its text is read at. */
+export interface TypedBookRef {
+  id: string;
+  version: string;
 }
 
 /** An own upload the room's sheet shows until it is ready. */

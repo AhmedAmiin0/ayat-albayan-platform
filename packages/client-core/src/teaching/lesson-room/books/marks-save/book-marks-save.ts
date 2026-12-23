@@ -1,7 +1,7 @@
 import { pageMarksRoutes, type PageMarkInput, type SavedPageMarks } from '@ab/shared';
 import type { Call } from '../../../../core/http';
 import type { SaveStatus } from '../../mushaf';
-import type { LessonBand, LessonRing } from '../store';
+import type { LessonBand, LessonRing, LessonWord } from '../store';
 import type {
   BookBatchKeyInput,
   BookMarksInput,
@@ -32,16 +32,35 @@ const bandBody = ({ id, b, v, p, x, y, w, h, c }: LessonBand): PageMarkInput => 
   color: c,
 });
 
-/** The save body: rings then bands, each with its book and version, so the report names it. */
+const wordBody = ({ id, b, v, p, n, h, w, l, k, note }: LessonWord): PageMarkInput => ({
+  id,
+  book_id: b,
+  book_version: v,
+  page: p,
+  kind: k,
+  verse: n,
+  half: h,
+  word: w,
+  ...(l !== null && { letter: l }),
+  ...(note !== null && { note }),
+});
+
+/**
+ * The save body: rings, bands, then typed book words (docs/74 Phase 2), each with its book and
+ * version, so the report names it.
+ */
 export const pageMarksBody = (
   rings: readonly LessonRing[],
   bands: readonly LessonBand[] = [],
-): PageMarkInput[] => [...rings.map(ringBody), ...bands.map(bandBody)];
+  words: readonly LessonWord[] = [],
+): PageMarkInput[] => [...rings.map(ringBody), ...bands.map(bandBody), ...words.map(wordBody)];
 
+/** Every field of a mark in a fixed order: the same marks give the same signature. */
 const markSignature = (m: PageMarkInput): string =>
-  m.kind === 'highlight'
-    ? [m.id, m.kind, m.page, m.x, m.y, m.w, m.h, m.color].join(':')
-    : [m.id, m.kind, m.page, m.x, m.y, m.note ?? ''].join(':');
+  Object.entries(m)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([k, v]) => `${k}=${String(v)}`)
+    .join(':');
 
 const ringsSignature = (student: string, marks: readonly PageMarkInput[]): string =>
   [student, ...marks.map(markSignature)].join('|');
@@ -58,7 +77,7 @@ export function bookBatchKey(keys: Map<string, string>, input: BookBatchKeyInput
 }
 
 const savedSignature = (input: BookMarksInput): string =>
-  ringsSignature(input.studentId, pageMarksBody(input.rings, input.bands));
+  ringsSignature(input.studentId, pageMarksBody(input.rings, input.bands, input.words));
 
 /** «Saved» only while the rings and the student are still what was saved. */
 export function bookSaveStatus(

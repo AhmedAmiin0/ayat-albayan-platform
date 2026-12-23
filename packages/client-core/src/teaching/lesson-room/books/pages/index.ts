@@ -5,6 +5,7 @@ export {
   bookPageQuery,
   lessonBooksQuery,
   preparingEvery,
+  typedTextQuery,
 } from './books.query-options';
 export { pagesBeside } from './prefetch-beside';
 export { useBookPage, useLessonBooks } from './use-book-page';

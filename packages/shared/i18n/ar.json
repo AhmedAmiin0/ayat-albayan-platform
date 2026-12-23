@@ -7060,7 +7060,26 @@
     },
     "band": "تظليل {color}",
     "anchor": "بداية التظليل محددة: حرّك المؤشر إلى نهايته ثم اضغط Enter",
-    "permAll": "لكل الطلاب"
+    "permAll": "لكل الطلاب",
+    "typed": {
+      "stage": "أبيات الكتاب المشتركة",
+      "verse": "البيت {n}",
+      "word": "{word}، البيت {n}، {half}",
+      "marked": "{label}، عليها: {kinds}",
+      "letters": "وضع العلامة على حرف",
+      "lettersHint": "عند التشغيل يفتح الضغط على الكلمة حروفها، فتختار الحرف المقصود.",
+      "letterTitle": "اختر الحرف من «{word}»",
+      "letter": "الحرف {n}: {letter}",
+      "cancel": "إلغاء",
+      "hint": "اختر نوع العلامة ثم اضغط على كلمة. تزيل الممحاة آخر علامة على الكلمة.",
+      "studentHint": "سمح لك المعلم/ة بوضع العلامات على الكلمات.",
+      "markRow": "البيت {verse}، {half}، الكلمة {word}: {kind}",
+      "loading": "جارٍ تحميل نص الكتاب…",
+      "failed": "تعذّر تحميل نص الكتاب. تحقّق من الاتصال ثم أعد المحاولة.",
+      "credit": "«{title}» نظم {author} (تُوفِّي سنة {died} هـ).",
+      "source": "المصدر: {sources}",
+      "sourceSeparator": "، "
+    }
   },
   "bookReport": {
     "title": "ملاحظات على صفحات الكتب",
@@ -7073,7 +7092,13 @@
     "note": "ملاحظة: {text}",
     "separator": "، ",
     "noteSeparator": "؛ ",
-    "remove": "احذف «{line}» من التقرير"
+    "remove": "احذف «{line}» من التقرير",
+    "verse": "{book}، البيت {verse}، {half}: {word}",
+    "letter": "{word}، الحرف {letter}",
+    "kindLine": "{line} — {details}",
+    "halves": { "sadr": "الصدر", "ajuz": "العجز" },
+    "kinds": { "mistake": "خطأ", "tajweed": "تجويد", "note": "ملاحظة" },
+    "versesTitle": "ملاحظات على أبيات الكتب"
   },
   "bookPages": {
     "tab": "الصفحات",
@@ -7100,6 +7125,16 @@
       "other": "{n} صفحة"
     },
     "noPages": "لم تُحسب الصفحات بعد",
+    "typed": {
+      "badge": "نص مكتوب",
+      "read": "قراءة «{title}»",
+      "readShort": "قراءة",
+      "readTitle": "«{title}»",
+      "proofread": "راجِع النص كاملًا قبل تفعيله للمعلمين.",
+      "close": "إغلاق",
+      "loading": "جارٍ تحميل النص…",
+      "failed": "تعذّر تحميل النص. حاول مرة أخرى."
+    },
     "status": {
       "processing": "قيد التجهيز",
       "ready": "جاهز",

@@ -5,23 +5,25 @@ import { bookLibraryQuery } from '@/features/teaching/classroom/books-library/ap
 
 const isEmpty = (data: LessonBookList): boolean => data.books.length === 0;
 
-/** The list and which dialog is open: upload, or assign / rename for one book. */
+/** The list and which dialog is open: upload, or assign / rename / read for one book. */
 export function useBookLibraryPage() {
   const list = useQuery(bookLibraryQuery);
   const [uploading, setUploading] = useState(false);
   const [assigning, setAssigning] = useState<LessonBook | null>(null);
   const [renaming, setRenaming] = useState<LessonBook | null>(null);
+  const [reading, setReading] = useState<LessonBook | null>(null);
   return {
     list,
     isEmpty,
     uploading,
     assigning,
     renaming,
+    reading,
     openUpload: () => setUploading(true),
     closeUpload: () => setUploading(false),
-    assign: setAssigning,
     closeAssign: () => setAssigning(null),
-    rename: setRenaming,
     closeRename: () => setRenaming(null),
+    closeRead: () => setReading(null),
+    rowActions: { onAssign: setAssigning, onRename: setRenaming, onRead: setReading },
   };
 }

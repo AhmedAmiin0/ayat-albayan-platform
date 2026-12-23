@@ -1,0 +1,1 @@
+export { TypedVerse } from './TypedVerse';

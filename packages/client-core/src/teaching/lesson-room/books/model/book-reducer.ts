@@ -3,6 +3,7 @@ import { hl, unhl } from './band-handlers';
 import { close, goto, mark, open, perm, point, unmark } from './book-handlers';
 import { mayApplyBook } from './book-permissions';
 import { mergeBookSync } from './book-sync';
+import { wmark } from './word-handlers';
 import type { BookInput, BookSender, BookState } from './book.types';
 
 type Handlers = {
@@ -16,6 +17,7 @@ const HANDLERS: Handlers = {
   perm,
   mark,
   unmark,
+  wmark,
   point,
   hl,
   unhl,

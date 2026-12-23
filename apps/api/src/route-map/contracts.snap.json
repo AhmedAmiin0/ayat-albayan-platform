@@ -8238,7 +8238,10 @@
        },
        "kind": {
         "type": "string",
-        "const": "pdf"
+        "enum": [
+         "pdf",
+         "text"
+        ]
        },
        "status": {
         "type": "string",
@@ -8339,6 +8342,127 @@
    },
    "required": [
     "books"
+   ]
+  }
+ },
+ "GET /books/:id/text": {
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    }
+   },
+   "required": [
+    "id"
+   ]
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "book_id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    },
+    "version": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    },
+    "book": {
+     "type": "object",
+     "properties": {
+      "title": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 120
+      },
+      "author": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 120
+      },
+      "died_hijri": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 1500
+      },
+      "source_urls": {
+       "minItems": 1,
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "uri"
+       }
+      },
+      "chapters": {
+       "minItems": 1,
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+         },
+         "verses": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "n": {
+             "type": "integer",
+             "minimum": 1,
+             "maximum": 999
+            },
+            "sadr": {
+             "type": "string",
+             "minLength": 1,
+             "maxLength": 200
+            },
+            "ajuz": {
+             "type": "string",
+             "minLength": 1,
+             "maxLength": 200
+            }
+           },
+           "required": [
+            "n",
+            "sadr",
+            "ajuz"
+           ],
+           "additionalProperties": false
+          }
+         }
+        },
+        "required": [
+         "title",
+         "verses"
+        ],
+        "additionalProperties": false
+       }
+      }
+     },
+     "required": [
+      "title",
+      "author",
+      "died_hijri",
+      "source_urls",
+      "chapters"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "required": [
+    "book_id",
+    "version",
+    "book"
    ]
   }
  },
@@ -15154,6 +15278,16 @@
     "id"
    ]
   },
+  "query": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "typed": {
+     "type": "string",
+     "const": "1"
+    }
+   }
+  },
   "response": {
    "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
@@ -15170,6 +15304,14 @@
        },
        "title": {
         "type": "string"
+       },
+       "kind": {
+        "default": "pdf",
+        "type": "string",
+        "enum": [
+         "pdf",
+         "text"
+        ]
        },
        "version": {
         "type": "string",
@@ -15524,6 +15666,32 @@
         ]
        },
        "note": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "verse": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 999
+       },
+       "half": {
+        "anyOf": [
+         {
+          "type": "number",
+          "const": 0
+         },
+         {
+          "type": "number",
+          "const": 1
+         }
+        ]
+       },
+       "word_text": {
+        "type": "string"
+       },
+       "letter_text": {
         "type": [
          "string",
          "null"
@@ -16455,6 +16623,90 @@
                 "mistake",
                 "tajweed",
                 "notes"
+               ],
+               "additionalProperties": false
+              }
+             },
+             "verseMarks": {
+              "maxItems": 200,
+              "type": "array",
+              "items": {
+               "type": "object",
+               "properties": {
+                "book_id": {
+                 "type": "string",
+                 "format": "uuid",
+                 "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "book": {
+                 "type": "string",
+                 "minLength": 1,
+                 "maxLength": 120
+                },
+                "verse": {
+                 "type": "integer",
+                 "minimum": 1,
+                 "maximum": 999
+                },
+                "half": {
+                 "anyOf": [
+                  {
+                   "type": "number",
+                   "const": 0
+                  },
+                  {
+                   "type": "number",
+                   "const": 1
+                  }
+                 ]
+                },
+                "word": {
+                 "type": "string",
+                 "minLength": 1,
+                 "maxLength": 60
+                },
+                "letter": {
+                 "anyOf": [
+                  {
+                   "type": "string",
+                   "minLength": 1,
+                   "maxLength": 60
+                  },
+                  {
+                   "type": "null"
+                  }
+                 ]
+                },
+                "kind": {
+                 "type": "string",
+                 "enum": [
+                  "mistake",
+                  "tajweed",
+                  "note"
+                 ]
+                },
+                "note": {
+                 "anyOf": [
+                  {
+                   "type": "string",
+                   "minLength": 1,
+                   "maxLength": 200
+                  },
+                  {
+                   "type": "null"
+                  }
+                 ]
+                }
+               },
+               "required": [
+                "book_id",
+                "book",
+                "verse",
+                "half",
+                "word",
+                "letter",
+                "kind",
+                "note"
                ],
                "additionalProperties": false
               }
@@ -25906,6 +26158,90 @@
             ],
             "additionalProperties": false
            }
+          },
+          "verseMarks": {
+           "maxItems": 200,
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "book_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+             },
+             "book": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+             },
+             "verse": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 999
+             },
+             "half": {
+              "anyOf": [
+               {
+                "type": "number",
+                "const": 0
+               },
+               {
+                "type": "number",
+                "const": 1
+               }
+              ]
+             },
+             "word": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+             },
+             "letter": {
+              "anyOf": [
+               {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+               },
+               {
+                "type": "null"
+               }
+              ]
+             },
+             "kind": {
+              "type": "string",
+              "enum": [
+               "mistake",
+               "tajweed",
+               "note"
+              ]
+             },
+             "note": {
+              "anyOf": [
+               {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+               },
+               {
+                "type": "null"
+               }
+              ]
+             }
+            },
+            "required": [
+             "book_id",
+             "book",
+             "verse",
+             "half",
+             "word",
+             "letter",
+             "kind",
+             "note"
+            ],
+            "additionalProperties": false
+           }
           }
          }
         },
@@ -27058,6 +27394,90 @@
                 "mistake",
                 "tajweed",
                 "notes"
+               ],
+               "additionalProperties": false
+              }
+             },
+             "verseMarks": {
+              "maxItems": 200,
+              "type": "array",
+              "items": {
+               "type": "object",
+               "properties": {
+                "book_id": {
+                 "type": "string",
+                 "format": "uuid",
+                 "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "book": {
+                 "type": "string",
+                 "minLength": 1,
+                 "maxLength": 120
+                },
+                "verse": {
+                 "type": "integer",
+                 "minimum": 1,
+                 "maximum": 999
+                },
+                "half": {
+                 "anyOf": [
+                  {
+                   "type": "number",
+                   "const": 0
+                  },
+                  {
+                   "type": "number",
+                   "const": 1
+                  }
+                 ]
+                },
+                "word": {
+                 "type": "string",
+                 "minLength": 1,
+                 "maxLength": 60
+                },
+                "letter": {
+                 "anyOf": [
+                  {
+                   "type": "string",
+                   "minLength": 1,
+                   "maxLength": 60
+                  },
+                  {
+                   "type": "null"
+                  }
+                 ]
+                },
+                "kind": {
+                 "type": "string",
+                 "enum": [
+                  "mistake",
+                  "tajweed",
+                  "note"
+                 ]
+                },
+                "note": {
+                 "anyOf": [
+                  {
+                   "type": "string",
+                   "minLength": 1,
+                   "maxLength": 200
+                  },
+                  {
+                   "type": "null"
+                  }
+                 ]
+                }
+               },
+               "required": [
+                "book_id",
+                "book",
+                "verse",
+                "half",
+                "word",
+                "letter",
+                "kind",
+                "note"
                ],
                "additionalProperties": false
               }
@@ -28396,6 +28816,90 @@
             ],
             "additionalProperties": false
            }
+          },
+          "verseMarks": {
+           "maxItems": 200,
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "book_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+             },
+             "book": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+             },
+             "verse": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 999
+             },
+             "half": {
+              "anyOf": [
+               {
+                "type": "number",
+                "const": 0
+               },
+               {
+                "type": "number",
+                "const": 1
+               }
+              ]
+             },
+             "word": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+             },
+             "letter": {
+              "anyOf": [
+               {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+               },
+               {
+                "type": "null"
+               }
+              ]
+             },
+             "kind": {
+              "type": "string",
+              "enum": [
+               "mistake",
+               "tajweed",
+               "note"
+              ]
+             },
+             "note": {
+              "anyOf": [
+               {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+               },
+               {
+                "type": "null"
+               }
+              ]
+             }
+            },
+            "required": [
+             "book_id",
+             "book",
+             "verse",
+             "half",
+             "word",
+             "letter",
+             "kind",
+             "note"
+            ],
+            "additionalProperties": false
+           }
           }
          }
         },
@@ -29247,6 +29751,90 @@
             ],
             "additionalProperties": false
            }
+          },
+          "verseMarks": {
+           "maxItems": 200,
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "book_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+             },
+             "book": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+             },
+             "verse": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 999
+             },
+             "half": {
+              "anyOf": [
+               {
+                "type": "number",
+                "const": 0
+               },
+               {
+                "type": "number",
+                "const": 1
+               }
+              ]
+             },
+             "word": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+             },
+             "letter": {
+              "anyOf": [
+               {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+               },
+               {
+                "type": "null"
+               }
+              ]
+             },
+             "kind": {
+              "type": "string",
+              "enum": [
+               "mistake",
+               "tajweed",
+               "note"
+              ]
+             },
+             "note": {
+              "anyOf": [
+               {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+               },
+               {
+                "type": "null"
+               }
+              ]
+             }
+            },
+            "required": [
+             "book_id",
+             "book",
+             "verse",
+             "half",
+             "word",
+             "letter",
+             "kind",
+             "note"
+            ],
+            "additionalProperties": false
+           }
           }
          }
         },
@@ -30048,6 +30636,90 @@
            "mistake",
            "tajweed",
            "notes"
+          ],
+          "additionalProperties": false
+         }
+        },
+        "verseMarks": {
+         "maxItems": 200,
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "book_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+           },
+           "book": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+           },
+           "verse": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 999
+           },
+           "half": {
+            "anyOf": [
+             {
+              "type": "number",
+              "const": 0
+             },
+             {
+              "type": "number",
+              "const": 1
+             }
+            ]
+           },
+           "word": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+           },
+           "letter": {
+            "anyOf": [
+             {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+             },
+             {
+              "type": "null"
+             }
+            ]
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "mistake",
+             "tajweed",
+             "note"
+            ]
+           },
+           "note": {
+            "anyOf": [
+             {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+             },
+             {
+              "type": "null"
+             }
+            ]
+           }
+          },
+          "required": [
+           "book_id",
+           "book",
+           "verse",
+           "half",
+           "word",
+           "letter",
+           "kind",
+           "note"
           ],
           "additionalProperties": false
          }
@@ -54044,7 +54716,10 @@
     },
     "kind": {
      "type": "string",
-     "const": "pdf"
+     "enum": [
+      "pdf",
+      "text"
+     ]
     },
     "status": {
      "type": "string",
@@ -71342,7 +72017,10 @@
     },
     "kind": {
      "type": "string",
-     "const": "pdf"
+     "enum": [
+      "pdf",
+      "text"
+     ]
     },
     "status": {
      "type": "string",
@@ -71469,7 +72147,10 @@
     },
     "kind": {
      "type": "string",
-     "const": "pdf"
+     "enum": [
+      "pdf",
+      "text"
+     ]
     },
     "status": {
      "type": "string",
@@ -71610,7 +72291,10 @@
       },
       "kind": {
        "type": "string",
-       "const": "pdf"
+       "enum": [
+        "pdf",
+        "text"
+       ]
       },
       "status": {
        "type": "string",
@@ -71780,7 +72464,10 @@
       },
       "kind": {
        "type": "string",
-       "const": "pdf"
+       "enum": [
+        "pdf",
+        "text"
+       ]
       },
       "status": {
        "type": "string",
@@ -79003,6 +79690,148 @@
    ]
   }
  },
+ "POST /lessons/:id/books/:bookId/text": {
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    },
+    "bookId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    }
+   },
+   "required": [
+    "id",
+    "bookId"
+   ]
+  },
+  "body": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "room_token": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 4096
+    }
+   },
+   "required": [
+    "room_token"
+   ],
+   "additionalProperties": false
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "book_id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    },
+    "version": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    },
+    "book": {
+     "type": "object",
+     "properties": {
+      "title": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 120
+      },
+      "author": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 120
+      },
+      "died_hijri": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 1500
+      },
+      "source_urls": {
+       "minItems": 1,
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "uri"
+       }
+      },
+      "chapters": {
+       "minItems": 1,
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+         },
+         "verses": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "n": {
+             "type": "integer",
+             "minimum": 1,
+             "maximum": 999
+            },
+            "sadr": {
+             "type": "string",
+             "minLength": 1,
+             "maxLength": 200
+            },
+            "ajuz": {
+             "type": "string",
+             "minLength": 1,
+             "maxLength": 200
+            }
+           },
+           "required": [
+            "n",
+            "sadr",
+            "ajuz"
+           ],
+           "additionalProperties": false
+          }
+         }
+        },
+        "required": [
+         "title",
+         "verses"
+        ],
+        "additionalProperties": false
+       }
+      }
+     },
+     "required": [
+      "title",
+      "author",
+      "died_hijri",
+      "source_urls",
+      "chapters"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "required": [
+    "book_id",
+    "version",
+    "book"
+   ]
+  }
+ },
  "POST /lessons/:id/cancel": {
   "params": {
    "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -81198,7 +82027,7 @@
      "maxItems": 500,
      "type": "array",
      "items": {
-      "oneOf": [
+      "anyOf": [
        {
         "type": "object",
         "properties": {
@@ -81322,6 +82151,81 @@
          "w",
          "h",
          "color"
+        ],
+        "additionalProperties": false
+       },
+       {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         },
+         "book_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         },
+         "book_version": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+         },
+         "page": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2000
+         },
+         "kind": {
+          "type": "string",
+          "enum": [
+           "mistake",
+           "tajweed",
+           "note"
+          ]
+         },
+         "note": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+         },
+         "verse": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 999
+         },
+         "half": {
+          "anyOf": [
+           {
+            "type": "number",
+            "const": 0
+           },
+           {
+            "type": "number",
+            "const": 1
+           }
+          ]
+         },
+         "word": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 63
+         },
+         "letter": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 63
+         }
+        },
+        "required": [
+         "id",
+         "book_id",
+         "book_version",
+         "page",
+         "kind",
+         "verse",
+         "half",
+         "word"
         ],
         "additionalProperties": false
        }
@@ -94467,6 +95371,90 @@
           ],
           "additionalProperties": false
          }
+        },
+        "verseMarks": {
+         "maxItems": 200,
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "book_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+           },
+           "book": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+           },
+           "verse": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 999
+           },
+           "half": {
+            "anyOf": [
+             {
+              "type": "number",
+              "const": 0
+             },
+             {
+              "type": "number",
+              "const": 1
+             }
+            ]
+           },
+           "word": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+           },
+           "letter": {
+            "anyOf": [
+             {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+             },
+             {
+              "type": "null"
+             }
+            ]
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "mistake",
+             "tajweed",
+             "note"
+            ]
+           },
+           "note": {
+            "anyOf": [
+             {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+             },
+             {
+              "type": "null"
+             }
+            ]
+           }
+          },
+          "required": [
+           "book_id",
+           "book",
+           "verse",
+           "half",
+           "word",
+           "letter",
+           "kind",
+           "note"
+          ],
+          "additionalProperties": false
+         }
         }
        }
       },
@@ -95115,6 +96103,90 @@
          "mistake",
          "tajweed",
          "notes"
+        ],
+        "additionalProperties": false
+       }
+      },
+      "verseMarks": {
+       "maxItems": 200,
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "book_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         },
+         "book": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+         },
+         "verse": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 999
+         },
+         "half": {
+          "anyOf": [
+           {
+            "type": "number",
+            "const": 0
+           },
+           {
+            "type": "number",
+            "const": 1
+           }
+          ]
+         },
+         "word": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+         },
+         "letter": {
+          "anyOf": [
+           {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+           },
+           {
+            "type": "null"
+           }
+          ]
+         },
+         "kind": {
+          "type": "string",
+          "enum": [
+           "mistake",
+           "tajweed",
+           "note"
+          ]
+         },
+         "note": {
+          "anyOf": [
+           {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+           },
+           {
+            "type": "null"
+           }
+          ]
+         }
+        },
+        "required": [
+         "book_id",
+         "book",
+         "verse",
+         "half",
+         "word",
+         "letter",
+         "kind",
+         "note"
         ],
         "additionalProperties": false
        }
@@ -95860,6 +96932,90 @@
            "mistake",
            "tajweed",
            "notes"
+          ],
+          "additionalProperties": false
+         }
+        },
+        "verseMarks": {
+         "maxItems": 200,
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "book_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+           },
+           "book": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+           },
+           "verse": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 999
+           },
+           "half": {
+            "anyOf": [
+             {
+              "type": "number",
+              "const": 0
+             },
+             {
+              "type": "number",
+              "const": 1
+             }
+            ]
+           },
+           "word": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+           },
+           "letter": {
+            "anyOf": [
+             {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+             },
+             {
+              "type": "null"
+             }
+            ]
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "mistake",
+             "tajweed",
+             "note"
+            ]
+           },
+           "note": {
+            "anyOf": [
+             {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+             },
+             {
+              "type": "null"
+             }
+            ]
+           }
+          },
+          "required": [
+           "book_id",
+           "book",
+           "verse",
+           "half",
+           "word",
+           "letter",
+           "kind",
+           "note"
           ],
           "additionalProperties": false
          }
@@ -96850,6 +98006,90 @@
            "mistake",
            "tajweed",
            "notes"
+          ],
+          "additionalProperties": false
+         }
+        },
+        "verseMarks": {
+         "maxItems": 200,
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "book_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+           },
+           "book": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+           },
+           "verse": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 999
+           },
+           "half": {
+            "anyOf": [
+             {
+              "type": "number",
+              "const": 0
+             },
+             {
+              "type": "number",
+              "const": 1
+             }
+            ]
+           },
+           "word": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+           },
+           "letter": {
+            "anyOf": [
+             {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+             },
+             {
+              "type": "null"
+             }
+            ]
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "mistake",
+             "tajweed",
+             "note"
+            ]
+           },
+           "note": {
+            "anyOf": [
+             {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+             },
+             {
+              "type": "null"
+             }
+            ]
+           }
+          },
+          "required": [
+           "book_id",
+           "book",
+           "verse",
+           "half",
+           "word",
+           "letter",
+           "kind",
+           "note"
           ],
           "additionalProperties": false
          }
@@ -97931,6 +99171,90 @@
           ],
           "additionalProperties": false
          }
+        },
+        "verseMarks": {
+         "maxItems": 200,
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "book_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+           },
+           "book": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+           },
+           "verse": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 999
+           },
+           "half": {
+            "anyOf": [
+             {
+              "type": "number",
+              "const": 0
+             },
+             {
+              "type": "number",
+              "const": 1
+             }
+            ]
+           },
+           "word": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+           },
+           "letter": {
+            "anyOf": [
+             {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+             },
+             {
+              "type": "null"
+             }
+            ]
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "mistake",
+             "tajweed",
+             "note"
+            ]
+           },
+           "note": {
+            "anyOf": [
+             {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+             },
+             {
+              "type": "null"
+             }
+            ]
+           }
+          },
+          "required": [
+           "book_id",
+           "book",
+           "verse",
+           "half",
+           "word",
+           "letter",
+           "kind",
+           "note"
+          ],
+          "additionalProperties": false
+         }
         }
        }
       },
@@ -98573,6 +99897,90 @@
          "mistake",
          "tajweed",
          "notes"
+        ],
+        "additionalProperties": false
+       }
+      },
+      "verseMarks": {
+       "maxItems": 200,
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "book_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         },
+         "book": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+         },
+         "verse": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 999
+         },
+         "half": {
+          "anyOf": [
+           {
+            "type": "number",
+            "const": 0
+           },
+           {
+            "type": "number",
+            "const": 1
+           }
+          ]
+         },
+         "word": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+         },
+         "letter": {
+          "anyOf": [
+           {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+           },
+           {
+            "type": "null"
+           }
+          ]
+         },
+         "kind": {
+          "type": "string",
+          "enum": [
+           "mistake",
+           "tajweed",
+           "note"
+          ]
+         },
+         "note": {
+          "anyOf": [
+           {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+           },
+           {
+            "type": "null"
+           }
+          ]
+         }
+        },
+        "required": [
+         "book_id",
+         "book",
+         "verse",
+         "half",
+         "word",
+         "letter",
+         "kind",
+         "note"
         ],
         "additionalProperties": false
        }
@@ -99318,6 +100726,90 @@
            "mistake",
            "tajweed",
            "notes"
+          ],
+          "additionalProperties": false
+         }
+        },
+        "verseMarks": {
+         "maxItems": 200,
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "book_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+           },
+           "book": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+           },
+           "verse": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 999
+           },
+           "half": {
+            "anyOf": [
+             {
+              "type": "number",
+              "const": 0
+             },
+             {
+              "type": "number",
+              "const": 1
+             }
+            ]
+           },
+           "word": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+           },
+           "letter": {
+            "anyOf": [
+             {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+             },
+             {
+              "type": "null"
+             }
+            ]
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "mistake",
+             "tajweed",
+             "note"
+            ]
+           },
+           "note": {
+            "anyOf": [
+             {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+             },
+             {
+              "type": "null"
+             }
+            ]
+           }
+          },
+          "required": [
+           "book_id",
+           "book",
+           "verse",
+           "half",
+           "word",
+           "letter",
+           "kind",
+           "note"
           ],
           "additionalProperties": false
          }
@@ -122261,7 +123753,10 @@
     },
     "kind": {
      "type": "string",
-     "const": "pdf"
+     "enum": [
+      "pdf",
+      "text"
+     ]
     },
     "status": {
      "type": "string",
@@ -127518,6 +129013,90 @@
           ],
           "additionalProperties": false
          }
+        },
+        "verseMarks": {
+         "maxItems": 200,
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "book_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+           },
+           "book": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+           },
+           "verse": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 999
+           },
+           "half": {
+            "anyOf": [
+             {
+              "type": "number",
+              "const": 0
+             },
+             {
+              "type": "number",
+              "const": 1
+             }
+            ]
+           },
+           "word": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+           },
+           "letter": {
+            "anyOf": [
+             {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+             },
+             {
+              "type": "null"
+             }
+            ]
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "mistake",
+             "tajweed",
+             "note"
+            ]
+           },
+           "note": {
+            "anyOf": [
+             {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+             },
+             {
+              "type": "null"
+             }
+            ]
+           }
+          },
+          "required": [
+           "book_id",
+           "book",
+           "verse",
+           "half",
+           "word",
+           "letter",
+           "kind",
+           "note"
+          ],
+          "additionalProperties": false
+         }
         }
        }
       },
@@ -128165,6 +129744,90 @@
          "mistake",
          "tajweed",
          "notes"
+        ],
+        "additionalProperties": false
+       }
+      },
+      "verseMarks": {
+       "maxItems": 200,
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "book_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         },
+         "book": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+         },
+         "verse": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 999
+         },
+         "half": {
+          "anyOf": [
+           {
+            "type": "number",
+            "const": 0
+           },
+           {
+            "type": "number",
+            "const": 1
+           }
+          ]
+         },
+         "word": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+         },
+         "letter": {
+          "anyOf": [
+           {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+           },
+           {
+            "type": "null"
+           }
+          ]
+         },
+         "kind": {
+          "type": "string",
+          "enum": [
+           "mistake",
+           "tajweed",
+           "note"
+          ]
+         },
+         "note": {
+          "anyOf": [
+           {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+           },
+           {
+            "type": "null"
+           }
+          ]
+         }
+        },
+        "required": [
+         "book_id",
+         "book",
+         "verse",
+         "half",
+         "word",
+         "letter",
+         "kind",
+         "note"
         ],
         "additionalProperties": false
        }
@@ -128901,6 +130564,90 @@
            "mistake",
            "tajweed",
            "notes"
+          ],
+          "additionalProperties": false
+         }
+        },
+        "verseMarks": {
+         "maxItems": 200,
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "book_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+           },
+           "book": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+           },
+           "verse": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 999
+           },
+           "half": {
+            "anyOf": [
+             {
+              "type": "number",
+              "const": 0
+             },
+             {
+              "type": "number",
+              "const": 1
+             }
+            ]
+           },
+           "word": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+           },
+           "letter": {
+            "anyOf": [
+             {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+             },
+             {
+              "type": "null"
+             }
+            ]
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "mistake",
+             "tajweed",
+             "note"
+            ]
+           },
+           "note": {
+            "anyOf": [
+             {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+             },
+             {
+              "type": "null"
+             }
+            ]
+           }
+          },
+          "required": [
+           "book_id",
+           "book",
+           "verse",
+           "half",
+           "word",
+           "letter",
+           "kind",
+           "note"
           ],
           "additionalProperties": false
          }
@@ -129974,6 +131721,90 @@
           ],
           "additionalProperties": false
          }
+        },
+        "verseMarks": {
+         "maxItems": 200,
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "book_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+           },
+           "book": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+           },
+           "verse": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 999
+           },
+           "half": {
+            "anyOf": [
+             {
+              "type": "number",
+              "const": 0
+             },
+             {
+              "type": "number",
+              "const": 1
+             }
+            ]
+           },
+           "word": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+           },
+           "letter": {
+            "anyOf": [
+             {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+             },
+             {
+              "type": "null"
+             }
+            ]
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "mistake",
+             "tajweed",
+             "note"
+            ]
+           },
+           "note": {
+            "anyOf": [
+             {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+             },
+             {
+              "type": "null"
+             }
+            ]
+           }
+          },
+          "required": [
+           "book_id",
+           "book",
+           "verse",
+           "half",
+           "word",
+           "letter",
+           "kind",
+           "note"
+          ],
+          "additionalProperties": false
+         }
         }
        }
       },
@@ -130615,6 +132446,90 @@
          "mistake",
          "tajweed",
          "notes"
+        ],
+        "additionalProperties": false
+       }
+      },
+      "verseMarks": {
+       "maxItems": 200,
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "book_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         },
+         "book": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+         },
+         "verse": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 999
+         },
+         "half": {
+          "anyOf": [
+           {
+            "type": "number",
+            "const": 0
+           },
+           {
+            "type": "number",
+            "const": 1
+           }
+          ]
+         },
+         "word": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+         },
+         "letter": {
+          "anyOf": [
+           {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+           },
+           {
+            "type": "null"
+           }
+          ]
+         },
+         "kind": {
+          "type": "string",
+          "enum": [
+           "mistake",
+           "tajweed",
+           "note"
+          ]
+         },
+         "note": {
+          "anyOf": [
+           {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+           },
+           {
+            "type": "null"
+           }
+          ]
+         }
+        },
+        "required": [
+         "book_id",
+         "book",
+         "verse",
+         "half",
+         "word",
+         "letter",
+         "kind",
+         "note"
         ],
         "additionalProperties": false
        }
@@ -131351,6 +133266,90 @@
            "mistake",
            "tajweed",
            "notes"
+          ],
+          "additionalProperties": false
+         }
+        },
+        "verseMarks": {
+         "maxItems": 200,
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "book_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+           },
+           "book": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+           },
+           "verse": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 999
+           },
+           "half": {
+            "anyOf": [
+             {
+              "type": "number",
+              "const": 0
+             },
+             {
+              "type": "number",
+              "const": 1
+             }
+            ]
+           },
+           "word": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+           },
+           "letter": {
+            "anyOf": [
+             {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+             },
+             {
+              "type": "null"
+             }
+            ]
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "mistake",
+             "tajweed",
+             "note"
+            ]
+           },
+           "note": {
+            "anyOf": [
+             {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+             },
+             {
+              "type": "null"
+             }
+            ]
+           }
+          },
+          "required": [
+           "book_id",
+           "book",
+           "verse",
+           "half",
+           "word",
+           "letter",
+           "kind",
+           "note"
           ],
           "additionalProperties": false
          }

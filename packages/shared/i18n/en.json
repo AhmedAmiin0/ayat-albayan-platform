@@ -7060,7 +7060,26 @@
     },
     "band": "{color} highlight",
     "anchor": "Highlight start set: move the cursor to its end, then press Enter",
-    "permAll": "For every student"
+    "permAll": "For all students",
+    "typed": {
+      "stage": "Shared book verses",
+      "verse": "Verse {n}",
+      "word": "{word}, verse {n}, {half}",
+      "marked": "{label}, marked: {kinds}",
+      "letters": "Mark one letter",
+      "lettersHint": "When on, tapping a word opens its letters so you can pick the one you mean.",
+      "letterTitle": "Pick the letter in «{word}»",
+      "letter": "Letter {n}: {letter}",
+      "cancel": "Cancel",
+      "hint": "Pick a mark kind, then tap a word. The eraser removes the newest mark on a word.",
+      "studentHint": "Your teacher allowed you to mark words.",
+      "markRow": "Verse {verse}, {half}, word {word}: {kind}",
+      "loading": "Loading the book's text…",
+      "failed": "Could not load the book's text. Check the connection and try again.",
+      "credit": "«{title}» by {author} (died {died} AH).",
+      "source": "Source: {sources}",
+      "sourceSeparator": ", "
+    }
   },
   "bookReport": {
     "title": "Notes on book pages",
@@ -7073,7 +7092,13 @@
     "note": "note: {text}",
     "separator": ", ",
     "noteSeparator": "; ",
-    "remove": "Remove «{line}» from the report"
+    "remove": "Remove «{line}» from the report",
+    "verse": "{book}, verse {verse}, {half}: {word}",
+    "letter": "{word}, letter {letter}",
+    "kindLine": "{line} — {details}",
+    "halves": { "sadr": "first half", "ajuz": "second half" },
+    "kinds": { "mistake": "mistake", "tajweed": "tajweed", "note": "note" },
+    "versesTitle": "Notes on book verses"
   },
   "bookPages": {
     "tab": "Pages",
@@ -7100,6 +7125,16 @@
       "other": "{n} pages"
     },
     "noPages": "Pages not counted yet",
+    "typed": {
+      "badge": "Typed text",
+      "read": "Read «{title}»",
+      "readShort": "Read",
+      "readTitle": "«{title}»",
+      "proofread": "Read the whole text before turning it on for teachers.",
+      "close": "Close",
+      "loading": "Loading the text…",
+      "failed": "Could not load the text. Try again."
+    },
     "status": {
       "processing": "Processing",
       "ready": "Ready",

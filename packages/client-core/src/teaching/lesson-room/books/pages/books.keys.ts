@@ -6,4 +6,5 @@ export const bookKeys: BookKeys = {
   lesson: lessonBookRoutes.list.key,
   pages: (bookId, version) => ['books', bookId, version, 'page'],
   page: (bookId, version, page) => ['books', bookId, version, 'page', page],
+  text: (bookId, version) => ['books', bookId, version, 'text'],
 };

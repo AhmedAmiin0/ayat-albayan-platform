@@ -270,6 +270,9 @@
         "teaching/books-journey.spec.ts",
         "teaching/books-journey-report.spec.ts",
         "teaching/classroom-live.books.spec.ts",
+        "teaching/classroom-live.typed-books.spec.ts",
+        "teaching/books-typed-library.spec.ts",
+        "teaching/books-typed-rls.sql.spec.ts",
         "teaching/meeting-link-auto.spec.ts",
         "teaching/meetings.spec.ts",
         "teaching/mushaf-late-join.spec.ts",
@@ -326,6 +329,7 @@
         "teaching/page-marks-highlight.sql.spec.ts",
         "teaching/page-marks-rls.sql.spec.ts",
         "teaching/books-journey-report.spec.ts",
+        "teaching/books-typed-rls.sql.spec.ts",
         "messaging/trial-no-teacher-chat.spec.ts"
       ]
     },
