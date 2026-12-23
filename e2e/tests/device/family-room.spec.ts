@@ -39,15 +39,22 @@ test.describe('the family app in a live lesson', () => {
       ['family/room-join', {}],
     ]);
     const teacher = await teacherInRoom(browser, family.lessonId);
-    await teacherQuranPage(teacher);
-    shot('family-53-quran-page');
-    await teacherBook(teacher, BOOK);
-    shot('family-54-book');
+    teacher.setDefaultTimeout(60_000);
     failed.push(...flows([['family/share-ask', {}]]));
     await teacherAllowsShare(teacher);
     const film = startRecording('play-video-family.mp4', 60);
     failed.push(...flows([['family/share-video', { WHO: 'family' }], stopRecording]));
     await finishRecording(film, 'play-video-family.mp4');
+    const steps = [
+      ['quran-page', () => teacherQuranPage(teacher)],
+      ['book', () => teacherBook(teacher, BOOK)],
+    ] as const;
+    for (const [name, step] of steps) {
+      const done = await step().then(() => true, () => false);
+      shot(`family-6x-${name}`);
+      await teacher.screenshot({ path: `${process.env.SHOTS ?? '.'}/teacher-web-${name}.png` });
+      failed.push(...(done ? [] : [`teacher ${name}`]));
+    }
     saveLogs('family-room');
     await teacher.context().close();
     expect(failed).toEqual([]);

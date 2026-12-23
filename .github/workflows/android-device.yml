@@ -176,6 +176,20 @@ jobs:
           adb logcat -d > "$SHOTS/logcat.txt" 2>/dev/null || true
           adb logcat -d -b crash > "$SHOTS/crash.txt" 2>/dev/null || true
           cp "$RUNNER_TEMP/emulator.log" "$SHOTS/" 2>/dev/null || true
+      - name: Length and size of the store film
+        if: ${{ !cancelled() }}
+        run: |
+          f="$SHOTS/play-video-${{ matrix.app }}.mp4"
+          [ -f "$f" ] || { echo "no film"; exit 0; }
+          ffprobe -v error -show_entries format=duration,size:stream=width,height -of compact "$f"
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: play-video-${{ matrix.app }}
+          path: ${{ env.SHOTS }}/play-video-${{ matrix.app }}.mp4
+          if-no-files-found: ignore
+          retention-days: 30
+          compression-level: 0
       - name: Screenshots and screen texts into the log
         if: ${{ !cancelled() }}
         run: bash tools/scripts/android-device/to-log.sh "$SHOTS"
