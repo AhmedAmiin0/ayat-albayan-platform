@@ -1,6 +1,6 @@
 import { scheduleWeek, weekSchedule } from '@ab/client-core';
 import type { PortalStudent } from '@ab/shared';
-import { calendarDayText } from '@ab/time';
+import { calendarDayText, type ClockOptions } from '@ab/time';
 import { useState } from 'react';
 import { locale, useNow } from '@ab/mobile-kit';
 import { ownPage, useChildrenLessons, useFamilyClock, useFamilyPick, usePortalMe } from '@/portal';
@@ -26,7 +26,15 @@ function failureOf(me: ReturnType<typeof usePortalMe>, reads: Reads): Reads {
   };
 }
 
-/** The week is computed on this phone's clock for the student in view. */
+/**
+ * The student's zone for the days as for the rows' times (ScheduleRow): a lesson after the
+ * student's midnight sits under the student's day, whatever zone this phone is in.
+ */
+function weekClock(viewer: ClockOptions, students: readonly PortalStudent[]): ClockOptions {
+  return { ...viewer, tz: students[0]?.tz ?? viewer.tz };
+}
+
+/** The week of the student in view, on that student's clock. */
 export function useWeek() {
   const me = usePortalMe();
   const kind = me.data?.kind;
@@ -34,7 +42,7 @@ export function useWeek() {
   const students = pick.state === 'one' ? [pick.student] : NONE;
   const [offset, setOffset] = useState(0);
   const reads = useChildrenLessons(students);
-  const clock = useFamilyClock();
+  const clock = weekClock(useFamilyClock(), students);
   const now = useNow(TICK_MS);
   const bounds = scheduleWeek(now, clock.tz, offset);
   const day = (d: string): string => calendarDayText(d, locale, { day: 'numeric', month: 'long' });

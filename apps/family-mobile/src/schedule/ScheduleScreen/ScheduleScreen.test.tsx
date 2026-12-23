@@ -34,6 +34,7 @@ const lessonsAsked = () =>
     .filter(([path]) => path.startsWith(LESSONS));
 
 beforeEach(() => jest.clearAllMocks());
+afterEach(() => jest.spyOn(Date, 'now').mockRestore());
 
 test("a student's own week: «my schedule», this week, and its lessons by day", async () => {
   asStudent({ lessons: [lesson(currentServerNow(), 0, { id: 'a' })] });
@@ -92,4 +93,19 @@ test('/portal/me fails with nothing cached: a retry, never an endless skeleton',
   mockAnswers['/portal/me'] = new Error('down');
   await show();
   expect(await screen.findByRole('button', { name: t.mobile.retry })).toBeTruthy();
+});
+
+test("a lesson after the student's midnight sits under the student's day, not the phone's", async () => {
+  // Wednesday 12:00 on the phone (Riyadh), 23:00 for the student; the lesson is on Thursday 00:30.
+  const now = new Date('2026-11-04T09:00:00Z');
+  jest.spyOn(Date, 'now').mockReturnValue(now.getTime());
+  asStudent({ lessons: [lesson(now, 90, { id: 'a' })] });
+  mockAnswers['/portal/me'] = {
+    kind: 'student',
+    students: [{ ...kid, tz: 'Pacific/Kiritimati' }],
+    renew_url: null,
+  };
+  await show();
+  expect(await screen.findByRole('header', { name: /الخميس/ })).toBeTruthy();
+  expect(screen.queryByRole('header', { name: /اليوم/ })).toBeNull();
 });

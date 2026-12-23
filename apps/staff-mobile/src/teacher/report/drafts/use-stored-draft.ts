@@ -4,7 +4,7 @@ import { dropStoredDraft, parseStored, readStoredDraft } from './draft-storage';
 
 interface StoredDraftInput<T> {
   id: string;
-  /** Only a draft report restores; a sent one shows the server's copy. */
+  /** A draft restores on open, a sent report when edit opens; else the server's copy shows. */
   enabled: boolean;
   schema: z.ZodType<T>;
   /**
