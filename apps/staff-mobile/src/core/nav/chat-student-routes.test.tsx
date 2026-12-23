@@ -1,6 +1,6 @@
 import { AdminReportScreen, AdminStudentReportsScreen } from '@/ops';
 import { PaymentScreen } from '@/payments';
-import { SalesStudentPage } from '@/sales/app';
+import { AdminStudentPage, SalesStudentPage } from '@/sales/app';
 import { AttendanceLogScreen } from '@/sales/sales';
 import {
   AdminChannelScreen,
@@ -8,7 +8,6 @@ import {
   StudentMoneyScreen,
   StudentRecordingsScreen,
 } from '@/student-file';
-import { StudentScreen } from '@/students';
 import { SubscribeScreen } from '@/subscribe';
 import { TrialDateScreen } from '@/trial-date';
 import AdminAttendance from '../../../app/(admin-chat)/inbox/student/[id]/attendance';
@@ -29,7 +28,7 @@ import { chatStudentHref } from './tree-base';
 // Every route the student file opened from a chat links to (useStudentHref) has its copy in
 // the chat group, showing the tab's screen; a missing copy would open «unmatched route» instead.
 test.each([
-  ['/students/s1', '/inbox/student/s1', [AdminFile, StudentScreen]],
+  ['/students/s1', '/inbox/student/s1', [AdminFile, AdminStudentPage]],
   ['/students/s1/attendance', '/inbox/student/s1/attendance', [AdminAttendance, AttendanceLogScreen]],
   ['/students/reports/s1', '/inbox/student/reports/s1', [AdminReports, AdminStudentReportsScreen]],
   ['/students/reports/view/r1', '/inbox/student/reports/view/r1', [AdminReport, AdminReportScreen]],

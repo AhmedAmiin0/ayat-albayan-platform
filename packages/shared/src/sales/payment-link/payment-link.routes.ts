@@ -7,7 +7,7 @@ import {
   publicPaymentLinkSchema,
 } from './view.schemas';
 
-const access = { permissions: ['self.sales_money'], tags: ['sales'] } as const;
+const access = { permissions: ['payments.write', 'self.sales_money'], tags: ['sales'] } as const;
 
 /** Stripe payment links (docs/30), written once for the api and its clients. */
 export const paymentLinkRoutes = {

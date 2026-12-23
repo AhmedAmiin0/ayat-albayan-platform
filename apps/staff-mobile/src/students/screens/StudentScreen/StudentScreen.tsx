@@ -30,11 +30,12 @@ import { SiblingsList } from '@/students/profile/SiblingsList';
 import { StatusChanger } from '@/students/profile/StatusChanger';
 import { StudentFacts } from '@/students/profile/StudentFacts';
 import { studentProfileQuery } from '@/students/profile-query';
+import type { StudentScreenProps } from './StudentScreen.types';
 
 const back = () => backWithin('/students');
 
 /** Quick view (R-MOB-02): editing, adding and merging stay on the web. */
-export function StudentScreen() {
+export function StudentScreen({ packageLink: PackageLink }: StudentScreenProps) {
   const { id } = useLocalSearchParams<{ id: string }>();
   const query = useQuery(studentProfileQuery(id));
   const student = query.data;
@@ -88,6 +89,9 @@ export function StudentScreen() {
             </>
           }
         />
+        {PackageLink ? (
+          <PackageLink studentId={student.id} phone={student.guardian.phone_e164} />
+        ) : null}
         <Button
           variant="secondary"
           label={t.mobileAdmin.reports.button}

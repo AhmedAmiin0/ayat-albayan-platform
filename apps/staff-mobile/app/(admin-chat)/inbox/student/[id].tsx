@@ -1,2 +1,2 @@
 /** Above the chat, so back returns to it. */
-export { StudentScreen as default } from '@/students';
+export { AdminStudentPage as default } from '@/sales/app';

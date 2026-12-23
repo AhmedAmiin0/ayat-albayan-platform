@@ -1,18 +1,26 @@
-import type { OpenUnpaidPackage, SalesStudentSubscription } from '@ab/shared';
+import type { OpenUnpaidPackage, PaymentLinkView } from '@ab/shared';
+import type { LinkablePackage } from './PackagePayLink.types';
 
-const isUnpaid = (sub: SalesStudentSubscription): boolean =>
+const isUnpaid = (sub: LinkablePackage): boolean =>
   sub.status === 'unpaid' && (sub.part_paid?.paid ?? 0) === 0;
 
 /** The package a card link can pay: unpaid and untouched (the server re-checks every refusal). */
 export const unpaidPackageOf = (
-  subscriptions: readonly SalesStudentSubscription[],
-): SalesStudentSubscription | undefined => subscriptions.find(isUnpaid);
+  subscriptions: readonly LinkablePackage[],
+): LinkablePackage | undefined => subscriptions.find(isUnpaid);
 
 /** The quote's open package that is this unpaid one: the only one a card link may pay. */
 export const payableOf = (
   quote: { open_packages: readonly OpenUnpaidPackage[] } | undefined,
-  unpaid: SalesStudentSubscription | undefined,
+  unpaid: LinkablePackage | undefined,
 ): OpenUnpaidPackage | undefined => quote?.open_packages.find((p) => p.id === unpaid?.id);
+
+/** The link the family can still pay for this package: the server refuses a second one. */
+export const openLinkOf = (
+  links: readonly PaymentLinkView[] | undefined,
+  unpaid: LinkablePackage | undefined,
+): PaymentLinkView | null =>
+  links?.find((l) => l.status === 'open' && l.subscription_id === unpaid?.id) ?? null;
 
 /** The card link is offered for her own student's untouched unpaid package, with Stripe on. */
 export const wantsLink = (on: { stripe: boolean; mine: boolean; unpaid: unknown }): boolean =>

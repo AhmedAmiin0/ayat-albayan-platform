@@ -69,4 +69,14 @@ describe('POST /webhooks/stripe: a link on an existing unpaid package', () => {
     await post(sessionEvent('checkout.session.completed'));
     expect(s.links.attribute).not.toHaveBeenCalled();
   });
+
+  it('an admin’s link: the database refuses the credit, the payment is kept', async () => {
+    s.links.get.mockResolvedValue(linkRow({ amount: 120, client_request_id: FORM }));
+    s.links.student.mockResolvedValue({ broughtBy: null, priced: [SUB_ID] });
+    s.links.attribute.mockRejectedValueOnce(new Error('invalid_assistant'));
+    expect((await post(sessionEvent('checkout.session.completed'))).statusCode).toBe(200);
+    expect(s.links.attribute).toHaveBeenCalledTimes(1);
+    expect(m.payments.insert).toHaveBeenCalledTimes(1);
+    expect(s.links.markPaid).toHaveBeenCalledTimes(1);
+  });
 });

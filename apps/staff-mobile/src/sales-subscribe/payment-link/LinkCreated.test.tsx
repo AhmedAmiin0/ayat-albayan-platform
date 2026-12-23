@@ -1,7 +1,8 @@
 import { fireEvent, screen } from '@testing-library/react-native';
 import { Linking, Platform } from 'react-native';
 import { t } from '@ab/mobile-kit';
-import { renderWithQuery } from '@/test/query';
+import { createTestQueryClient, renderWithQuery } from '@/test/query';
+import { seedFullAccess } from '@/test/staff-me';
 import { PHONE } from '@/sales-subscribe/testing/fixtures';
 import { paymentLink } from '@/sales-subscribe/testing/link-fixtures';
 import { LinkCreated } from './LinkCreated';
@@ -13,7 +14,11 @@ jest.mock('expo-router', () => ({ router: { push: (h: unknown) => mockPush(h) } 
 
 const link = paymentLink({ url: `https://api.example.test/pay/${'k'.repeat(32)}` });
 const openURL = jest.spyOn(Linking, 'openURL');
-const show = () => renderWithQuery(<LinkCreated link={link} phone={PHONE} onSent={jest.fn()} />);
+const show = (role: 'admin' | 'sales' = 'sales') => {
+  const client = createTestQueryClient();
+  seedFullAccess(client, role);
+  return renderWithQuery(<LinkCreated link={link} phone={PHONE} onSent={jest.fn()} />, client);
+};
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -40,6 +45,20 @@ test('«اختر أيام الحلقات» (owner 2026-11-06): the course wizard
   await show();
   await fireEvent.press(screen.getByRole('button', { name: t.courseDraft.pick }));
   expect(mockPush).toHaveBeenCalledWith({ pathname: '/inbox/sales-course', params: { studentId: link.student.id } });
+});
+
+test('an admin: no course days, their wizard answers assistants only', async () => {
+  await show('admin');
+  expect(screen.getByRole('button', { name: t.paymentLinks.copy })).toBeTruthy();
+  expect(screen.queryByRole('button', { name: t.courseDraft.pick })).toBeNull();
+});
+
+test('a chat not opened yet: the text can go to it, and nothing says 24 hours passed', async () => {
+  await show();
+  expect(
+    screen.getByRole('button', { name: t.paymentLinks.sendInChat, disabled: false }),
+  ).toBeTruthy();
+  expect(screen.queryByText(t.inbox.sessionClosed)).toBeNull();
 });
 
 test('a converted link shows both amounts: 11 ر.ع = 107 ر.س; a normal link shows neither', async () => {
