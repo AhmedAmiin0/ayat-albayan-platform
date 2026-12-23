@@ -50,7 +50,8 @@ async function open() {
   await screen.findByText(inbound.body ?? '');
   const frame = screen.getByTestId('keyboard-frame');
   // Under the 60pt header line the frame runs to the navigation bar: 32 + 60 + 660 = 800 − 48.
-  const layout = { x: 0, y: 60, width: 400, height: 660 };
+  // The frame reads its own place in the window (92), not its place in the chat body (60).
+  const layout = { x: 0, y: 92, width: 400, height: 660 };
   await fireEvent(frame, 'layout', { persist: () => undefined, nativeEvent: { layout } });
   return frame;
 }
