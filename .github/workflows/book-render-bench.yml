@@ -1,7 +1,7 @@
 name: book-render-bench
 # docs/74 «PDF to pages»: how much memory, /tmp and time ayat-pdf needs for a scanned lesson book,
 # measured in the API image itself (its poppler, node and limits) on generated scan-like PDFs
-# (tools/scripts/book-bench, never a real book). Each scenario runs in a fresh sandbox container,
+# (tools/scripts/http/book-bench, never a real book). Each scenario runs in a fresh sandbox container,
 # whose cgroup memory.peak counts node, poppler and the /tmp tmpfs together. Numbers go to the
 # run summary and the artifact book-render-bench.json.
 on:
@@ -9,7 +9,7 @@ on:
     paths:
       - 'apps/api/src/modules/messaging/inbox/files/pdf/**'
       - 'apps/api/src/modules/teaching/student-recordings/lesson-books/render/**'
-      - 'tools/scripts/book-bench/**'
+      - 'tools/scripts/http/book-bench/**'
       - '.github/workflows/book-render-bench.yml'
   workflow_dispatch:
 
@@ -40,7 +40,7 @@ jobs:
           docker volume create benchdata
           gen() {
             docker run --rm --user root -v benchdata:/data \
-              -v "$PWD/tools/scripts/book-bench:/bench:ro" ayat-api:bench \
+              -v "$PWD/tools/scripts/http/book-bench:/bench:ro" ayat-api:bench \
               node /bench/scan-pdf.mjs "/data/$1" "$2" "$3"
           }
           gen book15.pdf 120 15
@@ -58,7 +58,7 @@ jobs:
               node dist/modules/messaging/inbox/files/pdf/pdf-sandbox.js >/dev/null
             for i in $(seq 30); do docker exec pdf test -S /run/pdf/pdf.sock && break; sleep 1; done
             out=$(docker run --rm --user node --network none -v pdfsock:/run/pdf -v benchdata:/data:ro \
-              -v "$PWD/tools/scripts/book-bench:/bench:ro" ayat-api:bench \
+              -v "$PWD/tools/scripts/http/book-bench:/bench:ro" ayat-api:bench \
               node /bench/bench.mjs /run/pdf/pdf.sock "/data/$5" "$4" "$6" ${7:+/data/$7}) \
               || out='{"error":"run failed"}'
             peak=$(docker exec pdf cat /sys/fs/cgroup/memory.peak 2>/dev/null || echo 0)
