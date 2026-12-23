@@ -1843,6 +1843,7 @@ export type Database = {
       };
       expenses: {
         Row: {
+          client_request_id: string | null;
           is_draft: boolean;
           method: Database['public']['Enums']['payment_method'] | null;
           paid_on: string | null;
@@ -1861,6 +1862,7 @@ export type Database = {
           updated_at: string;
         };
         Insert: {
+          client_request_id?: string | null;
           is_draft?: boolean;
           method?: Database['public']['Enums']['payment_method'] | null;
           paid_on?: string | null;
@@ -1879,6 +1881,7 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
+          client_request_id?: string | null;
           is_draft?: boolean;
           method?: Database['public']['Enums']['payment_method'] | null;
           paid_on?: string | null;

@@ -6,9 +6,18 @@ import { V1 } from '@/modules/finance/price-lists/tests/price-tables.fakes';
 export function mocks() {
   return {
     subs: {
-      list: vi.fn(), get: vi.fn(), forStudent: vi.fn(), forStudents: vi.fn(), insert: vi.fn(),
-      update: vi.fn(), remove: vi.fn(), hasPayments: vi.fn(), paid: vi.fn(), studentForQuote: vi.fn(),
-      byRequest: vi.fn(), withStudentFor: vi.fn(),
+      list: vi.fn(),
+      get: vi.fn(),
+      forStudent: vi.fn(),
+      forStudents: vi.fn(),
+      insert: vi.fn(),
+      update: vi.fn(),
+      remove: vi.fn(),
+      hasPayments: vi.fn(),
+      paid: vi.fn(),
+      studentForQuote: vi.fn(),
+      byRequest: vi.fn(),
+      withStudentFor: vi.fn(),
     },
     cancels: {
       lessonCounts: vi.fn(),
@@ -22,31 +31,82 @@ export function mocks() {
     received: { adminIds: vi.fn(), ownerIds: vi.fn() },
     courseDue: { unbooked: vi.fn(), overdue: vi.fn() },
     drafts: { get: vi.fn(), held: vi.fn() }, // course drafts: none unless a test sets one
-    statuses: { student: vi.fn(), students: vi.fn(), lastStatusChange: vi.fn(), hasPositivePayment: vi.fn(), move: vi.fn() },
+    statuses: {
+      student: vi.fn(),
+      students: vi.fn(),
+      lastStatusChange: vi.fn(),
+      hasPositivePayment: vi.fn(),
+      move: vi.fn(),
+    },
     trials: { studentsOfTrialLessons: vi.fn(), lessonsOf: vi.fn() },
     balances: { forSubscriptions: vi.fn(), forStudents: vi.fn(), courseEnds: vi.fn() },
     alerts: {
-      studentsOfLessons: vi.fn(), sweepStudents: vi.fn(), raiseTask: vi.fn(), recipient: vi.fn(),
-      queueRenewal: vi.fn(), closeTasks: vi.fn(), openTasks: vi.fn(), closeKeys: vi.fn(),
+      studentsOfLessons: vi.fn(),
+      sweepStudents: vi.fn(),
+      raiseTask: vi.fn(),
+      recipient: vi.fn(),
+      queueRenewal: vi.fn(),
+      closeTasks: vi.fn(),
+      openTasks: vi.fn(),
+      closeKeys: vi.fn(),
     },
     tasks: { list: vi.fn(), done: vi.fn() },
     payments: {
-      list: vi.fn(), get: vi.fn(), insert: vi.fn(), update: vi.fn(), remove: vi.fn(), subscription: vi.fn(),
-      recorders: vi.fn(), byRequest: vi.fn(), byInvoice: vi.fn(), totals: vi.fn(), netPaid: vi.fn(),
+      list: vi.fn(),
+      get: vi.fn(),
+      insert: vi.fn(),
+      update: vi.fn(),
+      remove: vi.fn(),
+      subscription: vi.fn(),
+      recorders: vi.fn(),
+      byRequest: vi.fn(),
+      byInvoice: vi.fn(),
+      totals: vi.fn(),
+      netPaid: vi.fn(),
       setAmount: vi.fn(),
     },
     payouts: {
-      teachers: vi.fn(), lessons: vi.fn(), forMonth: vi.fn(), forTeacher: vi.fn(), get: vi.fn(),
-      insert: vi.fn(), update: vi.fn(), removeDraft: vi.fn(), pendingReports: vi.fn(), editedSince: vi.fn(),
+      teachers: vi.fn(),
+      lessons: vi.fn(),
+      forMonth: vi.fn(),
+      forTeacher: vi.fn(),
+      get: vi.fn(),
+      insert: vi.fn(),
+      update: vi.fn(),
+      removeDraft: vi.fn(),
+      pendingReports: vi.fn(),
+      editedSince: vi.fn(),
     },
     earnings: {
-      teacher: vi.fn(), money: vi.fn(), sessions: vi.fn(), forPayment: vi.fn(), payments: vi.fn(), payment: vi.fn(),
-      byRequest: vi.fn(), record: vi.fn(), settlePayout: vi.fn(), resync: vi.fn(), paidOnLessons: vi.fn(),
+      teacher: vi.fn(),
+      money: vi.fn(),
+      sessions: vi.fn(),
+      forPayment: vi.fn(),
+      payments: vi.fn(),
+      payment: vi.fn(),
+      byRequest: vi.fn(),
+      record: vi.fn(),
+      settlePayout: vi.fn(),
+      resync: vi.fn(),
+      paidOnLessons: vi.fn(),
     },
-    corrections: { voidPayment: vi.fn(), payPayout: vi.fn(), unpayPayout: vi.fn(), reopenPayout: vi.fn(), summary: vi.fn() },
+    corrections: {
+      voidPayment: vi.fn(),
+      payPayout: vi.fn(),
+      unpayPayout: vi.fn(),
+      reopenPayout: vi.fn(),
+      summary: vi.fn(),
+    },
     expenses: {
-      between: vi.fn(), get: vi.fn(), insert: vi.fn(), update: vi.fn(), remove: vi.fn(), categories: vi.fn(),
-      addCategory: vi.fn(), createRecurringDrafts: vi.fn(),
+      between: vi.fn(),
+      get: vi.fn(),
+      insert: vi.fn(),
+      update: vi.fn(),
+      remove: vi.fn(),
+      categories: vi.fn(),
+      addCategory: vi.fn(),
+      createRecurringDrafts: vi.fn(),
+      byRequest: vi.fn(),
     },
     fx: { rateSarAt: vi.fn(), rateSarTo: vi.fn() },
     invoices: { get: vi.fn(), byRules: vi.fn(), ruleIdsOf: vi.fn() },
@@ -54,15 +114,34 @@ export function mocks() {
     access: { check: vi.fn() },
     audit: { record: vi.fn() },
     settings: { all: vi.fn() },
-    storage: { signedUpload: vi.fn(), signedDownload: vi.fn(), exists: vi.fn(), remove: vi.fn(), info: vi.fn(), copy: vi.fn(async (c: { to: { path: string } }) => c.to.path), head: vi.fn() },
+    storage: {
+      signedUpload: vi.fn(),
+      signedDownload: vi.fn(),
+      exists: vi.fn(),
+      remove: vi.fn(),
+      info: vi.fn(),
+      copy: vi.fn(async (c: { to: { path: string } }) => c.to.path),
+      head: vi.fn(),
+    },
     pricing: { quote: vi.fn(), catalog: vi.fn() },
     tables: {
-      current: vi.fn(), byId: vi.fn(), forStudent: vi.fn(), pinFirst: vi.fn(), reset: vi.fn(),
+      current: vi.fn(),
+      byId: vi.fn(),
+      forStudent: vi.fn(),
+      pinFirst: vi.fn(),
+      reset: vi.fn(),
     },
     attachments: { forPayment: vi.fn(), save: vi.fn(), owners: vi.fn() }, // payment_attachments
     // The salesperson's money routes (sales-money): her ownership, her families, the chat files.
     sales: { ownership: vi.fn() },
-    family: { studentsOfPhone: vi.fn(), familyPhone: vi.fn(), phoneOf: vi.fn(), phonesOf: vi.fn(), studentStatus: vi.fn(), linkPackages: vi.fn() },
+    family: {
+      studentsOfPhone: vi.fn(),
+      familyPhone: vi.fn(),
+      phoneOf: vi.fn(),
+      phonesOf: vi.fn(),
+      studentStatus: vi.fn(),
+      linkPackages: vi.fn(),
+    },
     media: { load: vi.fn(), cache: vi.fn(), ensure: vi.fn() },
     mediaQueries: { receipts: vi.fn(), message: vi.fn(), setRefusal: vi.fn(), setPath: vi.fn() },
   };
@@ -90,7 +169,9 @@ export function resetMocks(m: Mocks): void {
   );
   const ownRows = async (id: string) =>
     ((await m.subs.forStudent(id)) ?? []).map((r: { student: object | null }) => ({
-      ...r, student_id: id, student: r.student && { ...r.student, id },
+      ...r,
+      student_id: id,
+      student: r.student && { ...r.student, id },
     }));
   m.subs.withStudentFor.mockImplementation(async (ids: string[]) =>
     (await Promise.all(ids.map(ownRows))).flat(),
@@ -126,7 +207,9 @@ export function resetMocks(m: Mocks): void {
   m.statuses.student.mockResolvedValue(null); // no student row: the status rules change nothing
   m.statuses.lastStatusChange.mockResolvedValue(null);
   m.statuses.students.mockImplementation(async (ids: string[]) => {
-    const rows = await Promise.all(ids.map(async (id) => [id, await m.statuses.student(id)] as const));
+    const rows = await Promise.all(
+      ids.map(async (id) => [id, await m.statuses.student(id)] as const),
+    );
     return new Map(rows.filter(([, s]) => s !== null));
   });
   m.alerts.openTasks.mockResolvedValue([]);
