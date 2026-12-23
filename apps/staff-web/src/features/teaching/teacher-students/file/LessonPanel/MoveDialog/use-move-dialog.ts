@@ -26,7 +26,8 @@ export function useMoveDialog(p: MoveDialogProps): MoveDialogView {
   const [reason, setReason] = useState('');
   const invalidate = (queryKey: readonly unknown[]) => client.invalidateQueries({ queryKey });
   const move = useMutation(teacherLessonWrites({ call, invalidate }).reschedule);
-  const input = moveInput({ lessonId: p.lessonId, value, tz: p.tz, reason });
+  const { lessonId, startsAt: from, tz } = p;
+  const input = moveInput({ lessonId, from, value, tz, reason });
   const submit = () => {
     if (input) move.mutate(input, { onSuccess: () => p.onDone(w.moved) });
   };

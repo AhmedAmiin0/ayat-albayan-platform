@@ -25,7 +25,8 @@ export function useMoveForm(p: MoveFormProps): MoveFormView {
     invalidate: (queryKey) => client.invalidateQueries({ queryKey }),
   });
   const move = useMutation(writes.reschedule);
-  const input = moveInput({ lessonId: p.lessonId, value, tz: p.tz, reason });
+  const { lessonId, startsAt: from, tz } = p;
+  const input = moveInput({ lessonId, from, value, tz, reason });
   const ready = input !== null && !move.isPending;
   const submit = () => {
     if (ready) move.mutate(input, { onSuccess: () => p.onDone(w.moved) });

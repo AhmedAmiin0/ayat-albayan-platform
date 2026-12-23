@@ -47,13 +47,19 @@ describe('moveFloorDate', () => {
 });
 
 describe('moveInput', () => {
-  const form = { lessonId: 'l1', tz: 'Africa/Cairo', reason: '  سفر ' };
+  const from = '2026-12-20T14:00:00+00:00';
+  const form = { lessonId: 'l1', from, tz: 'Africa/Cairo', reason: '  سفر ' };
   it('the picked wall clock as UTC, the reason trimmed', () => {
     expect(moveInput({ ...form, value: { date: '2026-12-20', time: '18:30' } })).toEqual({
       id: 'l1',
       startsAt: '2026-12-20T16:30:00.000Z',
       reason: 'سفر',
     });
+  });
+
+  it('nothing to send while the time is the one the lesson has', () => {
+    expect(moveInput({ ...form, value: { date: '2026-12-20', time: '16:00' } })).toBeNull();
+    expect(moveInput({ ...form, value: { date: '2026-12-21', time: '16:00' } })).not.toBeNull();
   });
 
   it('nothing to send until both parts are picked', () => {
