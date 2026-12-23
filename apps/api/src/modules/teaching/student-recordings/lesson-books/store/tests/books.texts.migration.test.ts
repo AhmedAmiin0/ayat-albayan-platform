@@ -7,7 +7,7 @@ import { migrationPath, REPO_ROOT } from '@/common/db/repo-paths.test-util';
 
 // docs/74 Phase 2: the typed books' verses come only from docs/books/*.json. The seed migration
 // must hold each file exactly, with the version and page count the code computes from it.
-const seed = readFileSync(migrationPath('20261229000210_seed_typed_books.sql'), 'utf8');
+const seed = readFileSync(migrationPath('20261229000320_seed_typed_books.sql'), 'utf8');
 const fileText = (name: string): string =>
   readFileSync(join(REPO_ROOT, 'docs', 'books', `${name}.json`), 'utf8');
 
@@ -42,7 +42,7 @@ function seeded(id: string) {
   };
 }
 
-describe.each(BOOKS)('seed of $file (20261229000210)', ({ file, id, verses }) => {
+describe.each(BOOKS)('seed of $file (20261229000320)', ({ file, id, verses }) => {
   const s = seeded(id);
   const book = JSON.parse(fileText(file)) as unknown;
 
@@ -76,8 +76,8 @@ describe.each(BOOKS)('seed of $file (20261229000210)', ({ file, id, verses }) =>
   });
 });
 
-describe('typed books schema (20261229000200)', () => {
-  const sql = readFileSync(migrationPath('20261229000200_typed_lesson_books.sql'), 'utf8');
+describe('typed books schema (20261229000310)', () => {
+  const sql = readFileSync(migrationPath('20261229000310_typed_lesson_books.sql'), 'utf8');
 
   it('lets a book be a PDF or typed, and keeps RLS on the text table', () => {
     expect(sql).toContain("check (kind in ('pdf', 'text')) not valid");

@@ -4,17 +4,17 @@ import type { Locator, Page } from '@playwright/test';
 import { ar } from '../core/fixtures';
 import { withSql } from '../core/schedule';
 
-// The typed books of docs/74 Phase 2: the seeded books (migration 20261229000210) and the room's
+// The typed books of docs/74 Phase 2: the seeded books (migration 20261229000320) and the room's
 // typed page, so a renamed hook changes here only.
 
-/** Tuhfat al-Atfal as 20261229000210 seeds it: switched off, open to all teachers once on. */
+/** Tuhfat al-Atfal as 20261229000320 seeds it: switched off, open to all teachers once on. */
 export const TUHFA = { id: 'a7b10000-0000-4000-8000-000000000001', title: 'تحفة الأطفال' };
 
 const MIGRATIONS = join(import.meta.dirname, '../../../packages/db/supabase/migrations');
 
 /** The seed migration's own text: the books come back exactly as it writes them. */
 export const TYPED_SEED = readFileSync(
-  join(MIGRATIONS, '20261229000210_seed_typed_books.sql'),
+  join(MIGRATIONS, '20261229000320_seed_typed_books.sql'),
   'utf8',
 );
 

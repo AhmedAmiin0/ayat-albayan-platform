@@ -4,7 +4,7 @@ import { as, rolledBack, type Tx } from '../../support/core/rls';
 import { seedBooks, type BooksSeed } from '../../support/teaching/books-rls-seed';
 import { TUHFA, TYPED_SEED } from '../../support/teaching/typed-books';
 
-// docs/74 Phase 2 (migrations 20261229000200, 20261229000210), run for real; each test runs the
+// docs/74 Phase 2 (migrations 20261229000310, 20261229000320), run for real; each test runs the
 // seed again, since resetDb empties every table. The seeded typed books are switched off, their
 // text rows are read by admins only, a mark is a spot or a word (never both), the save stores a
 // word once, and the old room list stays PDF only.

@@ -10,7 +10,7 @@ import {
 } from '@ab/shared';
 import { toTypedBook } from './book-texts.mapper';
 
-/** lesson_book_texts (migration 20261229000200): each typed book version's text. */
+/** lesson_book_texts (migration 20261229000310): each typed book version's text. */
 @Injectable()
 export class BookTextsRepo {
   constructor(@Inject(DB) private readonly db: Db) {}
