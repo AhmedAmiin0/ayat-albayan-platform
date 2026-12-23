@@ -1,7 +1,13 @@
 import { joinWindowConfig } from '@ab/schedule';
 import { describe, expect, it } from 'vitest';
 import type { FamilyStudent } from '@/common/push/family-readers';
-import { lessonStartingPushes, reportSentPushes, windowJustOpened } from './family-push.plan';
+import {
+  dedupKeysOf,
+  lessonStartingPushes,
+  reportSentPushes,
+  unnotified,
+  windowJustOpened,
+} from './family-push.plan';
 
 const WIN = joinWindowConfig({ join_opens_before_min: 15, join_closes_after_min: 120 });
 const NOW = new Date('2026-11-14T16:00:00Z');
@@ -57,5 +63,34 @@ describe('the push targets', () => {
     const [push] = reportSentPushes(report);
     expect(push).toMatchObject({ kind: 'report_sent', subject: 'report:r1', profileIds: ['g1'] });
     expect(push?.data).toEqual({ reportId: 'r1', lessonId: 'l1', studentId: 's1' });
+  });
+});
+
+describe('unnotified: only the logins that have no row yet (the dedup key)', () => {
+  const target = {
+    kind: 'report_sent' as const,
+    subject: 'report:r1',
+    vars: {},
+    profileIds: ['g1', 'kid'],
+  };
+  const other = {
+    kind: 'report_sent' as const,
+    subject: 'report:r2',
+    vars: {},
+    profileIds: ['g2'],
+  };
+
+  it('names every target login by its push dedup key', () => {
+    expect(dedupKeysOf([target, other])).toEqual([
+      'report_sent:report:r1:g1',
+      'report_sent:report:r1:kid',
+      'report_sent:report:r2:g2',
+    ]);
+  });
+
+  it('drops the logins already told and the targets with nobody left', () => {
+    const told = new Set(['report_sent:report:r1:g1', 'report_sent:report:r2:g2']);
+    expect(unnotified([target, other], told)).toEqual([{ ...target, profileIds: ['kid'] }]);
+    expect(unnotified([target, other], new Set())).toEqual([target, other]);
   });
 });
