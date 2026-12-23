@@ -7,6 +7,7 @@ export {
   toRoomBooks,
 } from './books.mapper';
 export { BooksRepo } from './books.repo';
+export { toOwnPending } from './own-pending.mapper';
 export { BooksSettings } from './books.settings';
 export { BooksStoreModule } from './store.module';
-export type { BookRow, ReadyBook } from './books.types';
+export type { BookRow, OwnPendingRow, ReadyBook } from './books.types';

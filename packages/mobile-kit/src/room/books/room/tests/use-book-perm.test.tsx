@@ -10,7 +10,8 @@ const books = (role: 'teacher' | 'guest', open = true): RoomBooks => {
   const store = createBookStore({ identity: `${role}-1`, role });
   if (role === 'teacher') store.open({ id: BOOK_ID, version: VERSION });
   const sheet = { shown: false, show: jest.fn(), hide: jest.fn() };
-  return { store, open, canShare: true, access: null, onSaveMarks: null, students: [], sheet };
+  const rest = { onSaveMarks: null, students: [], sheet, uploads: null };
+  return { store, open, canShare: true, access: null, ...rest };
 };
 const seat = (identity: string, role: RoomTile['role']) => tile({ key: identity, identity, role });
 

@@ -1,6 +1,7 @@
 import { id, instant } from '@ab/core';
 import { z } from 'zod';
 import { signedUploadSchema } from '../../reports';
+import { ownPendingBookSchema } from './own-books.schemas';
 
 // The lesson book library (docs/74 «Library»): a PDF's row, the admin's and the teacher's views.
 
@@ -100,5 +101,9 @@ export const lessonRoomBookSchema = z.object({
 });
 export type LessonRoomBook = z.infer<typeof lessonRoomBookSchema>;
 
-export const lessonRoomBookListSchema = z.object({ books: z.array(lessonRoomBookSchema) });
+/** own_pending: the caller's own uploads being prepared or just failed; absent from older APIs. */
+export const lessonRoomBookListSchema = z.object({
+  books: z.array(lessonRoomBookSchema),
+  own_pending: z.array(ownPendingBookSchema).optional(),
+});
 export type LessonRoomBookList = z.infer<typeof lessonRoomBookListSchema>;
