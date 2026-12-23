@@ -144,7 +144,10 @@ jobs:
         run: bash tools/scripts/ci-checks/builds/android-device/first-screen.sh
       - name: Playwright version
         id: pw
-        run: echo "version=$(pnpm --filter e2e exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+        # Only the «Version x.y.z» line: pnpm may print a lockfile note before it.
+        run: |
+          v=$(pnpm --filter e2e exec playwright --version 2>/dev/null | awk '/^Version /{print $2}' | tail -1)
+          echo "version=$v" >> "$GITHUB_OUTPUT"
       - name: Cache the Playwright browser
         id: pw-cache
         uses: actions/cache@v4
