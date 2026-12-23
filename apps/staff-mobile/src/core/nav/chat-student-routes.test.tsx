@@ -1,4 +1,4 @@
-import { AdminReportScreen, AdminStudentReportsScreen } from '@/ops';
+import { AdminReportScreen, AdminStudentReportsScreen, ReportPageScreen } from '@/ops';
 import { PaymentScreen } from '@/payments';
 import { AdminStudentPage, SalesStudentPage } from '@/sales/app';
 import { AttendanceLogScreen } from '@/sales/sales';
@@ -23,6 +23,7 @@ import AdminTrialDate from '../../../app/(admin-chat)/inbox/student/trial-date/[
 import SalesAttendance from '../../../app/(sales-chat)/sales/inbox/student/[id]/attendance';
 import SalesFile from '../../../app/(sales-chat)/sales/inbox/student/[id]';
 import SalesChannel from '../../../app/(sales-chat)/sales/inbox/student/channel/[id]';
+import SalesReport from '../../../app/(sales-chat)/sales/inbox/student/report/[reportId]';
 import { chatStudentHref } from './tree-base';
 
 // Every route the student file opened from a chat links to (useStudentHref) has its copy in
@@ -41,6 +42,7 @@ test.each([
   ['/sales/students/s1', '/sales/inbox/student/s1', [SalesFile, SalesStudentPage]],
   ['/sales/students/s1/attendance', '/sales/inbox/student/s1/attendance', [SalesAttendance, AttendanceLogScreen]],
   ['/sales/students/channel/s1', '/sales/inbox/student/channel/s1', [SalesChannel, SalesChannelScreen]],
+  ['/sales/students/report/r1', '/sales/inbox/student/report/r1', [SalesReport, ReportPageScreen]],
 ] as const)('%s from a chat opens %s, the same screen', (tab, chat, [copy, screen]) => {
   expect(chatStudentHref(tab)).toBe(chat);
   expect(copy).toBe(screen);
