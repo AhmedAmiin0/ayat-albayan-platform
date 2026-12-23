@@ -10,7 +10,7 @@ describe('ComposerBox layout', () => {
   it('the text has its own full-width row; the tools row is under it, send last', () => {
     render(<Harness />);
     const field = screen.getByRole('textbox', { name: LABEL });
-    const tools = field.nextElementSibling;
+    const tools = field.parentElement?.nextElementSibling;
     expect(field.className).toContain('w-full');
     const names = [...(tools?.querySelectorAll('button') ?? [])].map((b) =>
       b.getAttribute('aria-label'),
@@ -28,6 +28,15 @@ describe('ComposerBox layout', () => {
     const field = screen.getByRole('textbox', { name: LABEL });
     expect(field.className).toContain('overflow-y-hidden');
     expect(field.className.split(' ').some((c) => c.startsWith('max-h'))).toBe(false);
+  });
+
+  it('a long reply scrolls in its own capped area at every width, so the chat log keeps room', () => {
+    render(<Harness start={'سطر\n'.repeat(50)} />);
+    const area = screen.getByRole('textbox', { name: LABEL }).parentElement;
+    const classes = area?.className.split(' ') ?? [];
+    expect(classes).toContain('overflow-y-auto');
+    expect(classes.some((c) => c.startsWith('max-h-'))).toBe(true);
+    expect(classes.some((c) => c.includes(':max-h-'))).toBe(false);
   });
 
   it('send is the round primary icon button, off while there is nothing to send', () => {

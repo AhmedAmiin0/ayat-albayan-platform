@@ -895,7 +895,12 @@
     "reclassifyRow": "Move {name} to job applications",
     "searchPlaceholder": "Search by name or number",
     "sourceAll": "Source: All",
-    "count": "{n} total",
+    "count": {
+      "one": "1 total",
+      "two": "2 total",
+      "few": "{n} total",
+      "other": "{n} total"
+    },
     "countStatus": "{n} {status}",
     "mobile": {
       "offline": "The connection dropped, so this is the last data we received and changes can't be saved right now. Try again when you're back online."
@@ -2424,6 +2429,8 @@
     "attachments": "Attachments (optional)",
     "attach": "Attach file",
     "removeAttachment": "Remove file",
+    "removeAttachmentConfirm": "Remove this file from the report?",
+    "removeAttachmentBody": "«{file}» is deleted from the report for good and cannot be restored.",
     "attachmentHint": "Image, PDF, or voice recording, up to 25 MB",
     "saveDraft": "Save as draft",
     "autosaving": "Saving…",
@@ -2618,6 +2625,12 @@
       },
       "attach": "+ Attach a file",
       "send": "Send the report",
+      "leave": {
+        "title": "Leave the report?",
+        "body": "Your changes to this report are not saved yet and will be lost if you leave now.",
+        "stay": "Stay on the report",
+        "leave": "Leave without saving"
+      },
       "saveEdit": "Save the edit",
       "saveDraft": "Save draft",
       "sendHint": "The family receives the report once on WhatsApp, after the edit window ends.",
@@ -2722,8 +2735,18 @@
       "reason": "Reason (optional)",
       "confirm": "Cancel package",
       "done": "Package cancelled",
-      "lessons": "{n} booked lessons will be cancelled with it and their schedules ended.",
-      "doneLessons": "Package cancelled, with {n} booked lessons.",
+      "lessons": {
+        "one": "1 booked lesson will be cancelled with it and its schedule ended.",
+        "two": "2 booked lessons will be cancelled with it and their schedules ended.",
+        "few": "{n} booked lessons will be cancelled with it and their schedules ended.",
+        "other": "{n} booked lessons will be cancelled with it and their schedules ended."
+      },
+      "doneLessons": {
+        "one": "Package cancelled, with 1 booked lesson.",
+        "two": "Package cancelled, with 2 booked lessons.",
+        "few": "Package cancelled, with {n} booked lessons.",
+        "other": "Package cancelled, with {n} booked lessons."
+      },
       "lessonsChanged": "The number of booked lessons changed. Check the count and confirm again.",
       "errors": {
         "has_payments": "A package with payments cannot be cancelled. Refund it first.",
@@ -5879,6 +5902,7 @@
     "copying": "Preparing the link…",
     "copied": "Link copied, send it to the student",
     "copyFailed": "Could not copy the link",
+    "copyByHand": "Could not copy automatically; copy the link below and send it to the student",
     "linkShown": "Student link",
     "linkWindow": "The link opens 15 minutes before the lesson",
     "boardOf": "{name}'s board",
@@ -6025,6 +6049,7 @@
       "none": "No owner",
       "pick": "Pick an owner",
       "saved": "Assigned",
+      "failed": "Could not assign; pick the owner again.",
       "auto": "Auto-assign new leads",
       "autoHint": "A new lead goes to the salesperson with the fewest leads; when off, new leads stay unassigned. A salesperson is limited to their own leads and students only when «Require assignee» is on as well.",
       "require": "Require assignee",
@@ -6674,7 +6699,12 @@
     "receivablesKpi": "Owed by students to date",
     "kpiFailed": "Couldn't load “{kpi}”.",
     "noReceivables": "No student owes money",
-    "daysLate": "{count} days ago",
+    "daysLate": {
+      "one": "1 day ago",
+      "two": "2 days ago",
+      "few": "{n} days ago",
+      "other": "{n} days ago"
+    },
     "noInvoices": "No invoices in this period",
     "invoicePackage": "Package",
     "invoiceMakeup": "Make-up lesson",
@@ -9098,6 +9128,12 @@
     "savedNamed": "«{name}» saved",
     "saveError": "Could not save the value",
     "saveErrorNamed": "Could not save «{name}»",
+    "saveErrors": {
+      "invalid": "The value is not accepted; check it and save again.",
+      "confirmation_required": "The confirmation text does not match.",
+      "unknown_key": "This value no longer exists; reload the page.",
+      "owner_permission": "You may not change this value."
+    },
     "retry": "Try again",
     "moved": "Managed on another page",
     "invalidRange": "Enter a number from {min} to {max}",
@@ -10016,15 +10052,14 @@
     "sendInChat": "Send in the chat",
     "copy": "Copy",
     "copied": "Link copied",
-    "message": "Hello, here is the payment link for {student}'s package ({lessons} lessons): {amount} {currency}\n{url}",
-    "messageConverted": "Hello, here is the payment link for {student}'s package ({lessons} lessons). The amount is {original} {originalCurrency}, paid by card at its equivalent: {amount} {currency}.\n{url}",
+    "message": "Hello, here is the payment link for {student}'s package ({lessons}): {amount} {currency}\n{url}",
+    "messageConverted": "Hello, here is the payment link for {student}'s package ({lessons}). The amount is {original} {originalCurrency}, paid by card at its equivalent: {amount} {currency}.\n{url}",
     "list": "Payment links",
     "empty": "No payment links.",
     "cancel": "Cancel link",
     "cancelConfirm": "Cancel this link? The family will not be able to pay with it.",
     "expiresAt": "Expires {when}",
     "paidAt": "Paid {when}",
-    "lessons": "{count} lessons",
     "status": {
       "open": "Open",
       "paid": "Paid",

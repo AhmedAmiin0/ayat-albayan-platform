@@ -67,6 +67,14 @@ describe('the chat lesson bar on the web', () => {
     expect(screen.queryByRole('button', { name: new RegExp(t.lessonLive.call.call) })).toBeNull();
   });
 
+  it('sticks under a page header that sticks too: its offset is the page’s --sticky-top', async () => {
+    answer(RUNNING);
+    draw();
+    const join = await screen.findByRole('button', { name: t.lessonLive.join });
+    const bar = join.closest('[aria-live]');
+    expect(bar?.className.split(' ')).toContain('top-(--sticky-top)');
+  });
+
   it('no live room: the call button from the lesson window instead', async () => {
     answer({ running: null, server_now: NOW });
     const onJoin = draw();

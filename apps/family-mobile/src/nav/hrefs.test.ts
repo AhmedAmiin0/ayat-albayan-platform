@@ -10,6 +10,8 @@ jest.mock('@/room', () => ({
   roomHref: jest.requireActual('@/room/room-way').roomHref,
   roomsInAppNow: async () => mockInApp,
 }));
+let mockRunning = false;
+jest.mock('@ab/mobile-kit/room', () => ({ backToRunningRoom: () => mockRunning }));
 
 beforeEach(() => jest.clearAllMocks());
 
@@ -47,4 +49,14 @@ test('«بدأت الحلقة» goes straight into the room (direct) while lesso
   mockInApp = false;
   openAlert({ screen: 'live', studentId: 's1', lessonId: 'l1' });
   await waitFor(() => expect(router.push).toHaveBeenLastCalledWith('/child/s1'));
+});
+
+test('in a lesson already, «بدأت الحلقة» or the chat banner returns to its room, never a second', async () => {
+  mockInApp = true;
+  mockRunning = true;
+  openAlert({ screen: 'live', studentId: 's1', lessonId: 'l1' });
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  expect(router.push).not.toHaveBeenCalled();
+  mockRunning = false;
+  mockInApp = false;
 });

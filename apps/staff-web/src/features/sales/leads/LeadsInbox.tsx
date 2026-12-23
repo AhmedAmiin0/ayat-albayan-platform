@@ -1,3 +1,4 @@
+import { counted } from '@ab/core';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import {
@@ -28,7 +29,7 @@ type Notice = Pick<ToastProps, 'message' | 'tone'>;
 
 /** Under a status filter the count names what it counts. */
 function countLabel(total: number, status: LeadSearch['status']): string {
-  if (!status) return t.leads.count.replace('{n}', String(total));
+  if (!status) return counted(t.leads.count, total);
   return t.leads.countStatus.replace('{n}', String(total)).replace('{status}', t.enums.leadStatus[status]);
 }
 

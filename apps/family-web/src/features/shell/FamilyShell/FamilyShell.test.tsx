@@ -44,6 +44,17 @@ describe('FamilyShell', () => {
     expect(within(await screen.findByRole('main')).getByText('page')).toBeTruthy();
   });
 
+  it('a sticky bar in the page sits under the sticky header, not behind it', async () => {
+    renderAt(
+      <FamilyShell>
+        <p>page</p>
+      </FamilyShell>,
+      '/portal',
+    );
+    const main = await screen.findByRole('main');
+    expect(main.parentElement?.className).toContain('ab-under-family-head');
+  });
+
   it('the app name twice (rail and header), the tabs and the bell', async () => {
     renderAt(
       <FamilyShell>

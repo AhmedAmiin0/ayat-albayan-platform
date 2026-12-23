@@ -1,3 +1,4 @@
+import { counted } from '@ab/core';
 import { paymentLinkUrl, toStripeAmount } from '@ab/shared';
 import type Stripe from 'stripe';
 import { ar } from '@/common/infra/i18n/server-text';
@@ -28,7 +29,7 @@ export function checkoutParams(
     student_id: link.student_id,
     assistant_id: link.created_by,
   };
-  const name = `${ar.paymentLinks.pay.title} — ${ar.paymentLinks.lessons.replace('{count}', String(link.lessons))}`;
+  const name = `${ar.paymentLinks.pay.title} — ${counted(ar.schedule.lessonCount, link.lessons)}`;
   return {
     mode: 'payment',
     line_items: [

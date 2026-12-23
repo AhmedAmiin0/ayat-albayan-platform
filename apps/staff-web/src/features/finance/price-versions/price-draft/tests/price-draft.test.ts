@@ -42,7 +42,7 @@ describe('draftIssues: whole positive SAR prices, and something must change', ()
     expect(draftIssues(PRICE_TABLE_V1, draft)).toEqual([]);
   });
 
-  it.each(['', '0', '-5', '12.5', 'abc', '١٢٠'])('«%s» is refused under its own field', (text) => {
+  it.each(['', '0', '-5', '12.5', 'abc', '١٢.٥'])('«%s» is refused under its own field', (text) => {
     const draft = edited();
     draft.tiers[2] = { base: { 30: '175', 45: text, 60: '315' } };
     expect(draftIssues(PRICE_TABLE_V1, draft)).toEqual([
@@ -68,5 +68,14 @@ describe('noteOf: the note is optional', () => {
     expect(noteOf('')).toBeUndefined();
     expect(noteOf('   ')).toBeUndefined();
     expect(noteOf(' رمضان ')).toBe(' رمضان ');
+  });
+});
+
+describe('prices typed in Arabic digits', () => {
+  it('«١٥٠» is 150: no issue, and the table carries the number', () => {
+    const draft = edited();
+    draft.tiers[1] = { base: { 30: '١٥٠', 45: '٢٠٠', 60: '۲۵۰' } };
+    expect(draftIssues(PRICE_TABLE_V1, draft).filter((i) => i.path.startsWith('data.tiers.1'))).toEqual([]);
+    expect(tableOf(PRICE_TABLE_V1, draft).tiers[1].base).toEqual({ 30: 150, 45: 200, 60: 250 });
   });
 });

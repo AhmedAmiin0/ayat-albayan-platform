@@ -96,3 +96,10 @@ test('a paid month shows how it was paid and opens its receipt through a signed 
   await fireEvent.press(screen.getByRole('button', { name: t.earnings.viewReceipt }));
   await waitFor(() => expect(mockOpen).toHaveBeenCalledWith('https://files/r.jpg'));
 });
+
+test('the pay form scrolls its note and «تأكيد الدفع» above the keyboard', async () => {
+  await renderWithQuery(<PayoutsScreen />);
+  await fireEvent.press(await screen.findByText('سلمى'));
+  await fireEvent.press(screen.getByRole('button', { name: t.finance.confirmPaid }));
+  expect(screen.getByTestId('payout-pay-scroll').props.bottomOffset).toBeGreaterThan(0);
+});

@@ -1,5 +1,5 @@
 import { currentServerNow } from '@ab/client-core';
-import { fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
 import { freshQueryClient, renderWithQuery } from '@ab/mobile-kit/testing';
 import { lesson, student } from '@/portal/portal.fixtures';
@@ -34,6 +34,7 @@ const lessonsAsked = () =>
     .filter(([path]) => path.startsWith(LESSONS));
 
 beforeEach(() => jest.clearAllMocks());
+afterEach(() => jest.spyOn(Date, 'now').mockRestore());
 
 test("a student's own week: «my schedule», this week, and its lessons by day", async () => {
   asStudent({ lessons: [lesson(currentServerNow(), 0, { id: 'a' })] });
@@ -72,4 +73,39 @@ test("a guardian's only child: the plain schedule title, not «my schedule»", a
   expect(await screen.findByText(S.empty)).toBeTruthy();
   expect(screen.getByText(S.title)).toBeTruthy();
   expect(screen.queryByText(S.mine)).toBeNull();
+});
+
+test('offline after the week was read: the cached lessons stay, not an error', async () => {
+  asStudent({ lessons: [lesson(currentServerNow(), 0, { id: 'a' })] });
+  const client = freshQueryClient();
+  await renderWithQuery(<ScheduleScreen />, client);
+  expect(await screen.findByRole('header', { name: /اليوم/ })).toBeTruthy();
+  mockAnswers[LESSONS] = new Error('offline');
+  await act(async () => {
+    await client.refetchQueries();
+    await new Promise((settle) => setTimeout(settle, 50));
+  });
+  expect(screen.getByRole('header', { name: /اليوم/ })).toBeTruthy();
+  expect(screen.queryByRole('button', { name: t.mobile.retry })).toBeNull();
+});
+
+test('/portal/me fails with nothing cached: a retry, never an endless skeleton', async () => {
+  mockAnswers['/portal/me'] = new Error('down');
+  await show();
+  expect(await screen.findByRole('button', { name: t.mobile.retry })).toBeTruthy();
+});
+
+test("a lesson after the student's midnight sits under the student's day, not the phone's", async () => {
+  // Wednesday 12:00 on the phone (Riyadh), 23:00 for the student; the lesson is on Thursday 00:30.
+  const now = new Date('2026-11-04T09:00:00Z');
+  jest.spyOn(Date, 'now').mockReturnValue(now.getTime());
+  asStudent({ lessons: [lesson(now, 90, { id: 'a' })] });
+  mockAnswers['/portal/me'] = {
+    kind: 'student',
+    students: [{ ...kid, tz: 'Pacific/Kiritimati' }],
+    renew_url: null,
+  };
+  await show();
+  expect(await screen.findByRole('header', { name: /الخميس/ })).toBeTruthy();
+  expect(screen.queryByRole('header', { name: /اليوم/ })).toBeNull();
 });

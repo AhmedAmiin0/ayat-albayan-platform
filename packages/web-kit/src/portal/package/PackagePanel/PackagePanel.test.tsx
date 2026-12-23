@@ -50,6 +50,15 @@ describe('PackagePanel «الباقة» (guardian / adult)', () => {
     }
   });
 
+  it('a payment made after midnight in the student’s zone shows that day, not the UTC one', async () => {
+    const base = packageView();
+    const late = { amount: 100, currency: 'SAR', kind: 'payment', paid_at: '2026-10-02T22:30:00Z' };
+    mockApi.onRead(() => ({ ...base, payments: [late] }));
+    renderPortal(<PackagePanel student={{ ...kid(), tz: 'Asia/Riyadh' }} />);
+    expect(await screen.findByText(day('2026-10-03'))).toBeTruthy();
+    expect(screen.queryByText(day('2026-10-02'))).toBeNull();
+  });
+
   it('no package: the empty state, with no link to chat on WhatsApp', async () => {
     mockApi.onRead(() => ({ package: null }));
     renderPortal(<PackagePanel student={kid()} />);

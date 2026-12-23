@@ -4,6 +4,7 @@ import { useRoomBook } from '@ab/client-core/books';
 import { isLeader } from '@ab/client-core/mushaf';
 import { useState } from 'react';
 import { call as apiCall } from '../../../lib/http/api';
+import { inRoom } from '../../model/room-presence';
 import type { RoomTile } from '../../model/room-types';
 import { nativeBookPort, nativeBookUpload, pickBookPdf } from '../native';
 import type {
@@ -67,7 +68,8 @@ export function useRoomBooks(input: RoomBooksInput): RoomBooks {
   const [port] = useState(() => nativeBookPort(input.room));
   const identity = identityIn(input);
   const connected = input.snap.status === 'connected';
-  const core = useRoomBook({ identity, role: input.join.role, port, connected });
+  const present = inRoom(input.snap.status);
+  const core = useRoomBook({ identity, role: input.join.role, port, connected, present });
   const canShare = core.live && mayShare(input);
   const uploads = uploadsOf(input, canShare);
   return { ...core, canShare, access: accessOf(input), ...portsOf(input.options), uploads };
