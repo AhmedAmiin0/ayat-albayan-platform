@@ -9,7 +9,7 @@ import { useCallBack } from '@/inbox/thread/calls/entries/use-thread-calls';
 import { useLogExtras } from '@/inbox/messages/hooks/log-extras';
 import { messageGap } from '@/inbox/messages/hooks/list-gap';
 import { SeenRowsContext, useSeenRows } from '@/inbox/messages/hooks/seen-rows';
-import { deviceTimeZone } from '@/inbox/messages/hooks/message-text';
+import { useViewerTz } from '@/core/lib/clock';
 import { MessageRow } from '@/inbox/messages/list/MessageRow';
 import { rowCorrections } from '@/inbox/messages/components/correction/correction-context';
 import { dayLabel, hasDayChip } from '@/inbox/messages/days/day-label';
@@ -51,7 +51,10 @@ export function MessageList({ phone, query: live }: { phone: string; query: Thre
   const { calls, notes } = useLogExtras(phone);
   const callBack = useCallBack({ phone, thread: query.data?.pages[0]?.thread ?? null });
   const more = query.hasNextPage;
-  const rows = useMemo(() => logRows(threadMessages(query.data), { calls, notes, hasMore: more, to }), [query.data, calls, notes, more, to]);
+  const rows = useMemo(
+    () => logRows(threadMessages(query.data), { calls, notes, hasMore: more, to }),
+    [query.data, calls, notes, more, to],
+  );
   const corrections = rowCorrections(rows);
   const newest = rows[0]?.message;
   const ours = newest?.direction === 'outbound' && !senderLine(newest) ? newest.id : undefined;
@@ -87,7 +90,7 @@ export function MessageList({ phone, query: live }: { phone: string; query: Thre
   );
   const onEndReached = useOlder(query);
   // Today's key redraws the day chips at midnight even without a new message.
-  const today = chatDayKey(useNow(), deviceTimeZone());
+  const today = chatDayKey(useNow(), useViewerTz());
   const top = useTopDay(rows, query.hasNextPage);
   // The rows seen on screen: a PDF asks its page 1 only then, never a burst.
   const seen = useSeenRows<LogRow>(top.list.onViewableItemsChanged);
@@ -108,7 +111,10 @@ export function MessageList({ phone, query: live }: { phone: string; query: Thre
             extraData={`${lit ?? ''}|${today}`}
             onScrollToIndexFailed={onScrollToIndexFailed}
             renderItem={renderItem}
-            maintainVisibleContentPosition={{ minIndexForVisible: 0, autoscrollToTopThreshold: AT_NEWEST }}
+            maintainVisibleContentPosition={{
+              minIndexForVisible: 0,
+              autoscrollToTopThreshold: AT_NEWEST,
+            }}
             onEndReached={onEndReached}
             onEndReachedThreshold={OLDER_THRESHOLD}
             {...top.list}
@@ -121,7 +127,12 @@ export function MessageList({ phone, query: live }: { phone: string; query: Thre
             }}
             ListFooterComponent={
               query.isFetchingNextPage ? (
-                <ActivityIndicator testID="older-loading" accessibilityLabel={t.common.loading} color={color.ink2} style={{ padding: 12 }} />
+                <ActivityIndicator
+                  testID="older-loading"
+                  accessibilityLabel={t.common.loading}
+                  color={color.ink2}
+                  style={{ padding: 12 }}
+                />
               ) : null
             }
             // The list clones its empty cell to flip it upright; EmptyState drops that style, a

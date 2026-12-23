@@ -3,10 +3,16 @@ import { View } from 'react-native';
 import { t, type, useTheme, AppText, Button, ErrorLine } from '@ab/mobile-kit';
 import { Note } from '@/core/ui/feedback/Note';
 import { InlineConfirm } from '@/core/ui/feedback/InlineConfirm';
-import { deviceTimeZone } from '@/inbox/messages/hooks/message-text';
+import { viewerZone } from '@/inbox/messages/hooks/message-text';
 import { followUpLines } from '@/inbox/qualification/lib/follow-up-text';
 import { Heading } from './Heading';
-import { saveErrorText, useFollowUpTotal, useLeadPatch, savePause, type LeadProfile } from '@/inbox/qualification/lib/queries';
+import {
+  saveErrorText,
+  useFollowUpTotal,
+  useLeadPatch,
+  savePause,
+  type LeadProfile,
+} from '@/inbox/qualification/lib/queries';
 import { useClockCycle } from '@/core/lib/clock';
 
 const f = t.followUps;
@@ -27,7 +33,10 @@ export function FollowUpCard({ lead, offline }: FollowUpCardProps) {
   const paused = lead.follow_up_paused === true;
   const byLead = paused && lead.follow_up_paused_by === 'lead';
   const set = (value: boolean) =>
-    pause.mutate({ id: lead.id, body: { paused: value } }, { onSuccess: () => setConfirming(false) });
+    pause.mutate(
+      { id: lead.id, body: { paused: value } },
+      { onSuccess: () => setConfirming(false) },
+    );
 
   const action = confirming ? (
     <InlineConfirm
@@ -49,8 +58,10 @@ export function FollowUpCard({ lead, offline }: FollowUpCardProps) {
   return (
     <View style={{ gap: 6 }}>
       <Heading>{f.title}</Heading>
-      <View style={{ borderStartWidth: 3, borderStartColor: color.goldSoft, paddingStart: 12, gap: 2 }}>
-        {followUpLines(lead, total, { tz: deviceTimeZone(), cycle }).map((line) => (
+      <View
+        style={{ borderStartWidth: 3, borderStartColor: color.goldSoft, paddingStart: 12, gap: 2 }}
+      >
+        {followUpLines(lead, total, { tz: viewerZone(), cycle }).map((line) => (
           <AppText
             key={line}
             style={{
