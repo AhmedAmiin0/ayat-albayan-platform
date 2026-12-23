@@ -1,9 +1,10 @@
+import { asciiDigits } from '@ab/core';
 import { PRICING_DURATIONS, type PriceTable } from '@ab/money';
 import type { DraftIssue, DraftThree, PriceDraftData } from './price-draft.types';
 
 type Three = PriceTable['monthly']['base'];
 
-/** A whole SAR amount above zero, Western digits (docs/07 §2 Numerals). */
+/** A whole SAR amount above zero, read in Western digits (docs/07 §2 Numerals). */
 const WHOLE = /^[1-9]\d*$/;
 
 const text3 = (b: Three): DraftThree => ({
@@ -11,7 +12,8 @@ const text3 = (b: Three): DraftThree => ({
   45: String(b[45]),
   60: String(b[60]),
 });
-const amount = (text: string): number => Number(text.trim());
+const western = (text: string): string => asciiDigits(text.trim());
+const amount = (text: string): number => Number(western(text));
 const amount3 = (t: DraftThree): Three => ({
   30: amount(t[30]),
   45: amount(t[45]),
@@ -50,7 +52,7 @@ export function tableOf(source: PriceTable, draft: PriceDraftData): PriceTable {
 const textsAt = (path: string, base: DraftThree): [string, string][] =>
   PRICING_DURATIONS.map((m) => [`${path}.base.${m}`, base[m]]);
 
-const isWhole = (text: string): boolean => WHOLE.test(text.trim());
+const isWhole = (text: string): boolean => WHOLE.test(western(text));
 
 /** Each price that is not a whole SAR amount, under its field; else «unchanged» on the form. */
 export function draftIssues(source: PriceTable, draft: PriceDraftData): DraftIssue[] {
