@@ -179,6 +179,7 @@
         "teaching/booking-override.spec.ts",
         "sales/chat-subscribe.spec.ts",
         "teaching/course-change-unlinked.sql.spec.ts",
+        "teaching/course-lock-order.sql.spec.ts",
         "teaching/course-start-back.sql.spec.ts",
         "teaching/course-stop-money.sql.spec.ts",
         "teaching/course-stop-owed.sql.spec.ts",

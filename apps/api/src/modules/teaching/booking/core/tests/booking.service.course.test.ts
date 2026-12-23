@@ -41,7 +41,8 @@ function setup() {
   deps.queries.createBooking.mockResolvedValue(RESULT);
   const repo = deps.queries as unknown as BookingRepo;
   const invoices = { resolve: vi.fn().mockResolvedValue(INVOICE) } as unknown as BookingInvoices;
-  const writer = new BookingWriter(repo, invoices, fakeTeacherAlert().after, noFamilies());
+  const { after } = fakeTeacherAlert();
+  const writer = new BookingWriter(repo, invoices, after, noFamilies());
   const courses = {
     subscription: vi.fn().mockResolvedValue(SUB),
     hasCourse: vi.fn().mockResolvedValue(false),
@@ -54,7 +55,7 @@ function setup() {
     balance as unknown as BalanceRepo,
     start as unknown as StartBack,
   );
-  return { ...deps, start, service: new BookingService(deps.planner, writer, repo, course) };
+  return { ...deps, start, after, service: new BookingService(deps.planner, writer, repo, course) };
 }
 
 describe('BookingService with BookingCourse: the admin’s package course', () => {
@@ -80,6 +81,14 @@ describe('BookingService with BookingCourse: the admin’s package course', () =
     queries.createBooking.mockRejectedValue(new Error('teacher_clash'));
     await expect(service.book(request(), ACTOR)).rejects.toThrow('teacher_clash');
     expect(start.recorded).not.toHaveBeenCalled();
+  });
+
+  it('a failure after the commit (the teacher alert) still recomputes the moved start', async () => {
+    const { service, start, after } = setup();
+    vi.spyOn(after, 'afterBooking').mockRejectedValue(new Error('push down'));
+    await expect(service.book(request(), ACTOR)).rejects.toThrow('push down');
+    const done = { subscriptionId: SUB.id, studentId: IDS.s1, actorId: ACTOR };
+    expect(start.recorded).toHaveBeenCalledWith(done);
   });
 
   it('check: the same course is planned and checked from the first lesson, and nothing moves', async () => {

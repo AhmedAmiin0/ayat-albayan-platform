@@ -7,7 +7,7 @@ import type { CourseLessonRepo } from './course-change.lessons';
 import { CourseChangePlanner } from './course-change.planner';
 import type { ChangeRule, CourseChangeRepo, CourseSub } from './course-change.repo';
 import { CourseChange, type ChangeActor } from './course-change.service';
-import type { CourseChangeDeps } from './course-change.writer';
+import type { CourseChangeDeps, CourseChangeWriter } from './course-change.writer';
 import type { SalesBookingScope } from '@/modules/teaching/booking/sales/booking/sales-booking.ownership';
 
 export const S1 = 'c0000000-0000-4000-8000-000000000001';
@@ -94,9 +94,10 @@ export function setup(o: { rules?: ChangeRule[]; owned?: string[] } = {}) {
   };
   const writer = {
     replay: vi.fn().mockResolvedValue(null),
-    apply: vi
-      .fn()
-      .mockResolvedValue({ subscriptionId: SUB_ID, ruleIds: ['n1', 'n2'], endsOn: '2026-11-17' }),
+    apply: vi.fn(async (write: Parameters<CourseChangeWriter['apply']>[0]) => {
+      await write.committed?.();
+      return { subscriptionId: SUB_ID, ruleIds: ['n1', 'n2'], endsOn: '2026-11-17' };
+    }),
   };
   // On or after the subscription's start by default: nothing moves back.
   const start = { back: vi.fn().mockResolvedValue({}), recorded: vi.fn() };

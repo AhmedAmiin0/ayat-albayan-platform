@@ -1197,6 +1197,7 @@
       "course_exists": "This student already has weekly lessons in this period; ask the admin",
       "course_mismatch": "The lesson length or package does not match the subscription",
       "starts_before_subscription": "The first lesson is before the subscription starts; pick a later time",
+      "start_date_changed": "The subscription start date just changed in another booking or edit; reopen and pick the time again",
       "days_count_mismatch": "The number of days does not match the package; pick the required days a week",
       "custom_count_admin": "This subscription's lesson count does not split into weeks; the admin will book it",
       "kind_not_allowed": "You cannot book this kind of lesson",
@@ -1243,7 +1244,6 @@
       "few": "The package's lessons end on {date} after {n} lessons",
       "other": "The package's lessons end on {date} after {n} lessons"
     },
-    "removeDay": "Remove {day}",
     "noDayPicked": "No day picked yet",
     "courseFixed": "Package and lesson length from the subscription: {package} · {minutes} min",
     "courseBlocked": {
@@ -5031,6 +5031,15 @@
       "4": "Thursday",
       "5": "Friday",
       "6": "Saturday"
+    },
+    "weekdayShort": {
+      "0": "Sun",
+      "1": "Mon",
+      "2": "Tue",
+      "3": "Wed",
+      "4": "Thu",
+      "5": "Fri",
+      "6": "Sat"
     },
     "duration": {
       "30": "30 minutes",
@@ -10211,6 +10220,7 @@
       "override_not_allowed": "Only an admin can override a clash",
       "same_teacher": "This is already the student's teacher",
       "starts_before_subscription": "The date is before the subscription starts",
+      "start_date_changed": "The subscription start date just changed; reopen the window",
       "teacher_inactive": "This teacher is inactive",
       "teacher_not_found": "Teacher not found",
       "course_unattributed": "The student has weekly lessons shared with other students or running into the next package; they cannot be attributed to this subscription. Change them from the schedule first.",
@@ -10735,28 +10745,13 @@
     }
   },
   "lessonTimes": {
-    "title": "Time of each day",
-    "intro": "For each day pick the date of its first lesson and its time, in the student's time ({city})",
-    "row": "Day {n}",
-    "date": "Date",
     "time": "Time",
     "pickDate": "Pick the date",
     "pickTime": "Pick the time",
-    "range": "From {from} to {to}",
     "teacherTime": "Teacher: {time}",
     "viewerTime": "Your time: {time}",
-    "sameDay": "This day is already picked for another lesson, pick another day",
-    "past": "This time has passed, pick an upcoming one",
-    "free": "This time is free",
     "unchecked": "This time is checked in the review",
-    "nearest": "Nearest free times on this day",
-    "useTime": "Pick {time}",
-    "ok": "OK",
-    "dateRequired": "Pick the date",
-    "timeRequired": "Pick the time",
-    "addDay": "Add a day",
-    "farDay": "Pick the days within one week of the first lesson",
-    "removeRow": "Remove day {n}"
+    "ok": "OK"
   },
   "teacherAlerts": {
     "title": "Today's alerts",
@@ -12267,6 +12262,8 @@
       "other": "The package has {n} days a week; remove a day to pick another"
     },
     "timeFor": "Time on {day}",
+    "pickFor": "Pick a time for {day}",
+    "dayCount": "{n} of {m}",
     "partOfDay": {
       "morning": "Morning",
       "afternoon": "Afternoon",
@@ -12282,7 +12279,10 @@
         "few": "Busy in {n} weeks",
         "other": "Busy in {n} weeks"
       },
-      "blocked": "Busy in some weeks; pick another time"
+      "blocked": "Busy in some weeks; pick another time",
+      "none": "No time picked yet",
+      "busyAll": "Busy every week",
+      "overrideLater": "You will be asked for an override reason at review"
     },
     "preview": {
       "count": {
@@ -12291,7 +12291,8 @@
         "few": "{n} lessons: first {first}, last {last}",
         "other": "{n} lessons: first {first}, last {last}"
       },
-      "clash": "Clashes with another lesson on {date}"
+      "clash": "Clashes with another lesson on {date}",
+      "empty": "Pick the lesson days to see their dates here"
     }
   },
   "lessonCall": {
