@@ -65,11 +65,13 @@ Do this on a trusted computer, never on a shared machine, and delete the decrypt
      port = 55322
      shadow_port = 55320
      major_version = 17
+     [db.seed]
+     enabled = false
      [realtime]
      enabled = false
      TOML
      pnpm --dir "$REPO" --filter @ab/db exec supabase db start --workdir "$PWD/scratch"
-     export TARGET_URL=postgresql://postgres:postgres@127.0.0.1:55322/postgres
+     export TARGET_URL='postgresql://postgres:postgres@127.0.0.1:55322/postgres?sslmode=disable'
      ```
 5. **Which migrations** production had when the copy was made:
    ```sh title="release"
