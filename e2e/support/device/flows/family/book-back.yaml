@@ -5,6 +5,12 @@ appId: com.ayatalbayan.family
 - launchApp:
     stopApp: false
 - waitForAnimationToEnd
+# The screen redraws after the change: only a room that stays gone is joined again.
+- extendedWaitUntil:
+    visible:
+      id: 'book-where'
+    timeout: 15000
+    optional: true
 - runFlow:
     when:
       notVisible:
