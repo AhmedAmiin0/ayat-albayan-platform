@@ -25,7 +25,7 @@ const BUNDLE = /(?:^|\/)packages\/shared\/i18n\/((?:ar|en)\.json)$/;
 const asBuilt = (source, chunk, isEndOfFile) => {
   const bundle = BUNDLE.exec(source.filePath ?? '');
   if (!bundle) return chunk;
-  return isEndOfFile ? readFileSync(path.join(builtI18n, bundle[1])) : null;
+  return isEndOfFile ? readFileSync(path.join(builtI18n, bundle[1]), 'utf8') : null;
 };
 
 module.exports = {

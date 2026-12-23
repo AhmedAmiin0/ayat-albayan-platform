@@ -10,7 +10,7 @@ interface HashSource {
 }
 interface FingerprintConfig {
   ignorePaths: string[];
-  fileHookTransform?: (source: HashSource, chunk: string | null, isEnd: boolean) => unknown;
+  fileHookTransform?: (source: HashSource, chunk: string | null, isEnd: boolean) => string | null;
 }
 const saved = { ...process.env };
 
@@ -56,7 +56,7 @@ describe("the last build's translations (BUILD_I18N_DIR)", () => {
   const hashed = (source: HashSource, chunks: string[]): string => {
     process.env.BUILD_I18N_DIR = dir;
     const hook = load().fileHookTransform;
-    return [...chunks, null].map((c) => String(hook?.(source, c, c === null) ?? '')).join('');
+    return [...chunks, null].map((c) => hook?.(source, c, c === null) ?? '').join('');
   };
 
   it('is absent in a build, which hashes the translations it ships', () => {
