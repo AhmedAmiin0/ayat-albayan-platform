@@ -48,10 +48,10 @@ describe('the thread_changed event → what refreshes', () => {
     expect(throttleMsOf('badge')).toBe(3_000);
   });
 
-  it('connected: a 60 s safety net (a lost event heals within a minute), else the offline poll', () => {
-    expect(INBOX_FALLBACK_MS).toBe(60_000);
-    expect(INBOX_REFRESH_MS).toBe(10_000);
-    expect(liveInterval(true, 15_000)).toBe(60_000);
+  it('connected: a 10 s safety net (a lost event costs no more than the offline poll)', () => {
+    expect(INBOX_FALLBACK_MS).toBe(10_000);
+    expect(INBOX_FALLBACK_MS).toBeLessThanOrEqual(INBOX_REFRESH_MS);
+    expect(liveInterval(true, 15_000)).toBe(10_000);
     expect(liveInterval(false, 10_000)).toBe(10_000);
     expect(liveInterval(false, 30_000)).toBe(30_000);
   });

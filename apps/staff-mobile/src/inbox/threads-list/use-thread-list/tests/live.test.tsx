@@ -57,7 +57,7 @@ test('a blurred chats tab and the forward picker never poll', async () => {
   expect(mockApi.reads()).toHaveLength(2);
 });
 
-test('realtime SUBSCRIBED: the chats tab re-reads at the safety net; dropped: its own rate', async () => {
+test('realtime SUBSCRIBED: the chats tab re-reads at the 10 s safety net; dropped: its own rate', async () => {
   await act(async () => inboxLive.setLive(true));
   await mount(true);
   await act(() => jest.advanceTimersByTimeAsync(INBOX_FALLBACK_MS / 2));

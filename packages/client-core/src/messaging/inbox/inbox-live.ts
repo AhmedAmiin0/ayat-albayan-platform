@@ -11,11 +11,11 @@ export const INBOX_LIVE_EVENT = 'thread_changed';
 
 /**
  * While the channel is SUBSCRIBED the open chat, the chats list and the badge still re-read this
- * often: a safety net for a broadcast the server dropped. A socket that died quietly is caught by
- * the realtime heartbeat (about 50 s), which drops the channel back to the offline poll. Events
- * re-read at once, so this only bounds how long a lost event can go unseen: under a minute.
+ * often: a safety net for a socket that died quietly (mobile networks) while it still reads
+ * SUBSCRIBED, or a broadcast the server dropped. No slower than the offline poll, so a lost
+ * event never costs more than being offline. Events re-read sooner.
  */
-export const INBOX_FALLBACK_MS = 60_000;
+export const INBOX_FALLBACK_MS = 10_000;
 /** A burst of events becomes one fetch now and one at the end: an open chat once a second… */
 export const LIVE_CHAT_THROTTLE_MS = 1_000;
 /** …the chats list and the unread badge once every 3 s (GET /threads is the costliest read). */

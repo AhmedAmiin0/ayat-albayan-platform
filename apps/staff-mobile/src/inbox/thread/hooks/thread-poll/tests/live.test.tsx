@@ -46,10 +46,10 @@ afterEach(async () => {
   jest.useRealTimers();
 });
 
-test('SUBSCRIBED: the delta runs at the safety net, so a lost event heals within a minute', async () => {
+test('SUBSCRIBED: the delta runs at the safety net, no slower than the offline poll', async () => {
   await act(async () => inboxLive.setLive(true));
   const hook = await open();
-  expect(INBOX_FALLBACK_MS).toBeLessThanOrEqual(60_000);
+  expect(INBOX_FALLBACK_MS).toBeLessThanOrEqual(INBOX_REFRESH_MS);
   await wait(INBOX_FALLBACK_MS / 2);
   expect(mockApi.reads()).toHaveLength(0);
   await wait(INBOX_FALLBACK_MS / 2);
