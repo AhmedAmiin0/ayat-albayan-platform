@@ -9103,6 +9103,12 @@
     "savedNamed": "«{name}» saved",
     "saveError": "Could not save the value",
     "saveErrorNamed": "Could not save «{name}»",
+    "saveErrors": {
+      "invalid": "The value is not accepted; check it and save again.",
+      "confirmation_required": "The confirmation text does not match.",
+      "unknown_key": "This value no longer exists; reload the page.",
+      "owner_permission": "You may not change this value."
+    },
     "retry": "Try again",
     "moved": "Managed on another page",
     "invalidRange": "Enter a number from {min} to {max}",

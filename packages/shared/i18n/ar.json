@@ -9103,6 +9103,12 @@
     "savedNamed": "تم حفظ «{name}»",
     "saveError": "تعذّر حفظ القيمة",
     "saveErrorNamed": "تعذّر حفظ «{name}»",
+    "saveErrors": {
+      "invalid": "القيمة غير مقبولة، راجعها ثم احفظ.",
+      "confirmation_required": "النص المطلوب للتأكيد غير مطابق.",
+      "unknown_key": "هذه القيمة لم تعد موجودة، حدِّث الصفحة.",
+      "owner_permission": "لا تملك صلاحية تعديل هذه القيمة."
+    },
     "retry": "أعد المحاولة",
     "moved": "تُدار من صفحة أخرى",
     "invalidRange": "اكتب عددًا من {min} إلى {max}",

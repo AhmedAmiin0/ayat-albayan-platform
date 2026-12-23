@@ -82,7 +82,7 @@ describe('useValuesController', () => {
     expect(result.current.note).toBeNull();
   });
 
-  it('422 invalid keeps the edit and the server message', async () => {
+  it('422 invalid keeps the edit and says why in the screen’s words', async () => {
     apiSend.mockRejectedValue(new ApiError(422, { code: 'invalid', message: 'out of range' }));
     const { result } = setup();
     act(() => result.current.api.drafts.edit('fx_fresh_hours', { fxFreshHours: '6' }));
@@ -90,7 +90,7 @@ describe('useValuesController', () => {
     await waitFor(() =>
       expect(result.current.api.status('fx_fresh_hours')).toEqual({
         state: 'failed',
-        message: 'out of range',
+        message: t.settingsValues.saveErrors.invalid,
       }),
     );
     expect(result.current.api.drafts.dirty('fx_fresh_hours')).toBe(true);
