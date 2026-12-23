@@ -97,6 +97,13 @@ Do this on a trusted computer, never on a shared machine, and delete the decrypt
    pnpm --dir "$REPO" --filter @ab/db exec supabase db push --yes \
      --db-url "$TARGET_URL" --workdir "$PWD/release"
    ```
+   One value is not in the migrations but was set when one of them ran in production: `lesson_outcomes_since()`, the moment from which ended lessons count even without an outcome. It decides balances and must never move, so it comes from the copy:
+   ```sh title="moment"
+   pg_restore --schema-only --no-owner --no-privileges --schema=public \
+     --function='lesson_outcomes_since()' --file=- ayat.dump \
+     | sed 's/^CREATE FUNCTION /CREATE OR REPLACE FUNCTION /' \
+     | psql "$TARGET_URL" --set ON_ERROR_STOP=1 --quiet --output=/dev/null
+   ```
 7. **Compare** the new schema and its rights with the copy's. It must print nothing. A line with `<` is something production had and the new database lacks, `>` is the other way round. Look first at `GRANT` and `REVOKE` lines: a `>` before a `GRANT` is a right production does not give. Production was then changed by hand and no migration knows it: decide each line, run the missing statement on the target, and only then go on with step 8.
    ```sh title="compare"
    schema_of() {
