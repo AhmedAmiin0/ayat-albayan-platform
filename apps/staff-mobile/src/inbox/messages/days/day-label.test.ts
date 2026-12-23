@@ -1,9 +1,9 @@
-import { deviceNowMs, learnServerTime } from '@ab/client-core';
+import { deviceNowMs, learnServerTime, setViewerPersonTz } from '@ab/client-core';
 import { t } from '@ab/mobile-kit';
 import { dayLabel, opensDay, rowTime } from './day-label';
-import { clock, deviceTimeZone } from '@/inbox/messages/hooks/message-text';
+import { clock, viewerZone } from '@/inbox/messages/hooks/message-text';
 
-// Day separators as WhatsApp, in the device's zone, as `stamp` counts days.
+// Day separators as WhatsApp, in the viewer's zone, as `stamp` counts days.
 const now = new Date('2026-10-27T09:00:00Z'); // Tuesday, 12:00 in Riyadh
 const RIYADH = { now, tz: 'Asia/Riyadh' };
 
@@ -24,7 +24,7 @@ test('the day is the device zone’s: 22:30 UTC is already tomorrow in Riyadh, s
   const late = '2026-10-26T22:30:00Z';
   expect(dayLabel(late, RIYADH)).toBe(t.inbox.dayToday);
   expect(dayLabel(late, { now, tz: 'UTC' })).toBe(t.inbox.dayYesterday);
-  expect(dayLabel(late, { now })).toBe(dayLabel(late, { now, tz: deviceTimeZone() }));
+  expect(dayLabel(late, { now })).toBe(dayLabel(late, { now, tz: viewerZone() }));
 });
 
 test('opensDay: newest first, a row opens its day when the older row above it is another day', () => {
@@ -59,4 +59,12 @@ test('with no «now», today is the server day, not the device day', () => {
   expect(dayLabel('2026-10-27T05:00:00Z', { tz: 'Asia/Riyadh' })).toBe(t.inbox.dayToday);
   learnServerTime(new Date(deviceNowMs()).toUTCString(), deviceNowMs());
   jest.useRealTimers();
+});
+
+test('with a profile zone unlike the phone’s, bubbles and day chips follow the profile', () => {
+  setViewerPersonTz('Asia/Riyadh');
+  const late = '2026-10-26T22:30:00Z';
+  expect(dayLabel(late, { now })).toBe(t.inbox.dayToday);
+  expect(clock(late, '24')).toBe('01:30');
+  setViewerPersonTz(null);
 });

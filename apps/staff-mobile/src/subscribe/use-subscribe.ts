@@ -1,3 +1,4 @@
+import { packageKey, requestIdFor } from '@ab/client-core';
 import { routePath } from '@ab/core';
 import type { QuoteResponse, SubscriptionPricing, SubscriptionView } from '@ab/money';
 import { subscriptionRoutes } from '@ab/shared';
@@ -37,13 +38,14 @@ export interface SubscribeInput {
 }
 
 /**
- * Idempotent (rule 8): one clientRequestId per open screen, re-sent by every retry and every
- * changed save, so the API stores one package for it; a second tap joins the save in flight.
+ * Idempotent (rule 8): one clientRequestId per student and pricing on the open screen, re-sent by
+ * every retry and every save that changes only the rest, so the API stores one package for it; a
+ * sibling or another price is a new package. A second tap joins the save in flight.
  */
 export function useCreateSubscription() {
   const client = useQueryClient();
   const inflight = useRef<Promise<SubscriptionView> | null>(null);
-  const [clientRequestId] = useState(requestId);
+  const [idFor] = useState(() => requestIdFor(requestId));
 
   function save(input: SubscribeInput): Promise<SubscriptionView> {
     return call<SubscriptionView>({
@@ -52,7 +54,7 @@ export function useCreateSubscription() {
       body: {
         ...input,
         notes: null,
-        clientRequestId,
+        clientRequestId: idFor(packageKey(input)),
       },
     });
   }

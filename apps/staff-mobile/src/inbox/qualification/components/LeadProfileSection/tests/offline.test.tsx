@@ -5,7 +5,7 @@ import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { ApiError, t } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
 import { huda } from '@/inbox/shared/fixtures';
-import { deviceTimeZone } from '@/inbox/messages/hooks/message-text';
+import { viewerZone } from '@/inbox/messages/hooks/message-text';
 import { answer, hudaProfile, noNetwork } from '@/inbox/qualification/lib/fixtures';
 import { LeadProfileSection } from '@/inbox/qualification/components/LeadProfileSection/LeadProfileSection';
 
@@ -36,7 +36,7 @@ test('no answer: says so once; the cached answers stay readable; no save, no pau
   expect(await screen.findByText(offlineLine)).toBeTruthy();
   expect(screen.getAllByText(offlineLine)).toHaveLength(1);
   expect(screen.getByDisplayValue('سهيلة')).toBeTruthy();
-  const when = lessonWhenText(new Date('2026-10-04T14:00:00Z'), deviceTimeZone());
+  const when = lessonWhenText(new Date('2026-10-04T14:00:00Z'), viewerZone());
   expect(screen.getByText(t.followUps.next.replace('{time}', when))).toBeTruthy();
   expect(screen.queryByRole('button', { name: t.common.save })).toBeNull();
   expect(screen.queryByRole('button', { name: t.followUps.pause })).toBeNull();

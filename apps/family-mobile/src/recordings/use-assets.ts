@@ -1,4 +1,4 @@
-import { offPathKeys } from '@ab/client-core';
+import { ApiError, offPathKeys } from '@ab/client-core';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useScreenFocused, type ZoomPhotoProps } from '@ab/mobile-kit';
 import { portalSend } from '@/portal';
@@ -14,8 +14,24 @@ export function useChildRecordings(studentId: string) {
   return useQuery({ ...assets.portalRecordingsQuery(studentId), subscribed: useScreenFocused() });
 }
 
+const isMissing = (error: unknown): boolean => error instanceof ApiError && error.status === 404;
+
+function nullWhenMissing(error: unknown): null {
+  if (!isMissing(error)) throw error;
+  return null;
+}
+
+/**
+ * The API answers 404 until the lesson's report is sent (portal-assets.service): a lesson opened
+ * before or during its time has nothing to show yet (null), never an error with a retry that fails.
+ */
 export function useLessonAssets(input: { studentId: string; lessonId: string }) {
-  return useQuery({ ...assets.portalLessonAssetsQuery(input), subscribed: useScreenFocused() });
+  const read = assets.portalLessonAssetsQuery(input);
+  return useQuery({
+    ...read,
+    queryFn: () => read.queryFn().catch(nullWhenMissing),
+    subscribed: useScreenFocused(),
+  });
 }
 
 /** The recording's signed link for the in-app player (1 hour). */

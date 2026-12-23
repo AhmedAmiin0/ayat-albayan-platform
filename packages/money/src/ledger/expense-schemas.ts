@@ -29,11 +29,16 @@ const expenseFieldsSchema = z.object({
   currency: currencyIso.default('EGP'),
 });
 
-/** POST /expenses. The owner's tracker is in EGP. */
-export const expenseCreateSchema = expenseFieldsSchema.refine(
-  (e) => e.month !== undefined || (e.paidOn !== undefined && e.paidOn !== null),
-  { message: 'month_required', path: ['month'] },
-);
+/**
+ * POST /expenses. The owner's tracker is in EGP. `clientRequestId`: one per expense form, re-sent
+ * by every retry (rule 8); optional, as installed apps send none.
+ */
+export const expenseCreateSchema = expenseFieldsSchema
+  .extend({ clientRequestId: id().optional() })
+  .refine((e) => e.month !== undefined || (e.paidOn !== undefined && e.paidOn !== null), {
+    message: 'month_required',
+    path: ['month'],
+  });
 
 /** PATCH /expenses/:id. `isDraft: false` confirms a recurring draft. */
 export const expenseUpdateSchema = partialOf(expenseFieldsSchema).extend({

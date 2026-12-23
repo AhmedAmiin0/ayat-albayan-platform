@@ -1,6 +1,6 @@
 import type { PayoutView } from '@ab/money';
 import { ScrollView } from 'react-native';
-import { t } from '@ab/mobile-kit';
+import { KeyboardScroll, space, t } from '@ab/mobile-kit';
 import { PayoutActionBar } from './PayoutActionBar';
 import { PayoutFacts } from './PayoutFacts';
 import { PayoutPayForm } from './PayoutPayForm';
@@ -18,7 +18,10 @@ export function PayoutDetail({ payout, paying, onPaying, onNotice }: PayoutDetai
   const done = t.mobileFinance.payouts.done;
   if (paying) {
     return (
-      <ScrollView contentContainerStyle={{ gap: 16, paddingBottom: 32 }} keyboardShouldPersistTaps="handled">
+      <KeyboardScroll
+        testID="payout-pay-scroll"
+        contentContainerStyle={{ gap: space[4], paddingBottom: space[6] }}
+      >
         <PayoutFacts payout={payout} />
         <PayoutPayForm
           payout={payout}
@@ -27,11 +30,14 @@ export function PayoutDetail({ payout, paying, onPaying, onNotice }: PayoutDetai
             onNotice(done.pay);
           }}
         />
-      </ScrollView>
+      </KeyboardScroll>
     );
   }
   return (
-    <ScrollView contentContainerStyle={{ gap: 16, paddingBottom: 32 }} keyboardShouldPersistTaps="handled">
+    <ScrollView
+      contentContainerStyle={{ gap: 16, paddingBottom: 32 }}
+      keyboardShouldPersistTaps="handled"
+    >
       <PayoutFacts payout={payout} />
       <PayoutActionBar
         payout={payout}

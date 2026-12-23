@@ -7,6 +7,7 @@ import {
   SLOW_READ_TIMEOUT_MS,
   SLOW_SEND_TIMEOUT_MS,
   sendTimeoutFor,
+  uploadTimeoutFor,
 } from './timeouts';
 
 test('only GET and HEAD are reads', () => {
@@ -62,4 +63,12 @@ test('the price list PDF waits as long as a render: the API starts its browser f
 test('a contacts CSV upload (up to 5 MB, parsed on the server) gets the slow send deadline', () => {
   expect(sendTimeoutFor('/crm/contact-imports')).toBe(SLOW_SEND_TIMEOUT_MS);
   expect(sendTimeoutFor('/crm/contact-imports/i1/run')).toBe(SEND_TIMEOUT_MS);
+});
+
+test('an upload has two minutes plus one per MiB, so a slow line still finishes a big file', () => {
+  const MIB = 1024 * 1024;
+  expect(uploadTimeoutFor(0)).toBe(120_000);
+  expect(uploadTimeoutFor(1)).toBe(180_000);
+  expect(uploadTimeoutFor(10 * MIB)).toBe(120_000 + 10 * 60_000);
+  expect(uploadTimeoutFor(10 * MIB + 1)).toBe(120_000 + 11 * 60_000);
 });
