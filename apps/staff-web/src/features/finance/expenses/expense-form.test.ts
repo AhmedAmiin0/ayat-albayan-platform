@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { t } from '@ab/web-kit';
-import { expenseBody, expenseForm } from './expense-form';
+import { expenseBody, expenseForm, newExpenseDay } from './expense-form';
 
 const form = expenseForm(null, '2026-10-05');
 const EXPENSE = {
@@ -44,5 +44,20 @@ describe('expense form', () => {
     const card = { ...EXPENSE, method: 'card' as const };
     expect(expenseForm(card, '2026-10-05').method).toBe('');
     expect(expenseForm({ ...card, method: 'wallet' }, '2026-10-05').method).toBe('wallet');
+  });
+});
+
+describe('newExpenseDay', () => {
+  it('this month: today, as before', () => {
+    expect(newExpenseDay({ month: '2026-12', today: '2026-12-23' })).toBe('2026-12-23');
+  });
+
+  it('a past month in view: its first day, so the expense lands in the month on screen', () => {
+    const day = newExpenseDay({ month: '2026-11', today: '2026-12-23' });
+    expect(day).toBe('2026-11-01');
+    expect(expenseBody({ ...form, amount: '50', paidOn: day }, '2026-11')).toMatchObject({
+      ok: true,
+      body: { month: '2026-11', paidOn: '2026-11-01' },
+    });
   });
 });
