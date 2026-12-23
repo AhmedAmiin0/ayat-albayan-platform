@@ -9,9 +9,27 @@ import { ownPage, useChildrenLessons, useFamilyClock, useFamilyPick, usePortalMe
 const TICK_MS = 5000;
 const NONE: readonly PortalStudent[] = [];
 
+interface Reads {
+  failed: boolean;
+  retry: () => void;
+}
+
+/** With /portal/me failed and nothing cached the pick stays loading: a failure to retry too. */
+function failureOf(me: ReturnType<typeof usePortalMe>, reads: Reads): Reads {
+  const meFailed = me.isError && me.data === undefined;
+  return {
+    failed: reads.failed || meFailed,
+    retry: () => {
+      void me.refetch();
+      reads.retry();
+    },
+  };
+}
+
 /** The week is computed on this phone's clock for the student in view. */
 export function useWeek() {
-  const kind = usePortalMe().data?.kind;
+  const me = usePortalMe();
+  const kind = me.data?.kind;
   const pick = useFamilyPick();
   const students = pick.state === 'one' ? [pick.student] : NONE;
   const [offset, setOffset] = useState(0);
@@ -28,8 +46,7 @@ export function useWeek() {
     range: `${day(bounds.from)} – ${day(bounds.to)}`,
     days: weekSchedule({ children: reads.children, tz: clock.tz, offset }, now),
     loading: reads.loading || pick.state === 'loading',
-    failed: reads.failed,
-    retry: reads.retry,
+    ...failureOf(me, reads),
     clock,
     now,
   };
