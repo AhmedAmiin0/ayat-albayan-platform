@@ -2,7 +2,21 @@ import { asciiDigits } from '@ab/core';
 import { COUNTRIES, type Country } from './countries';
 
 /** The main country of a shared calling code (+1 → US, +7 → RU, +44 → GB…). */
-const MAIN = new Set(['US', 'RU', 'GB', 'NO', 'AU', 'RE', 'GP', 'CW', 'MA', 'FI', 'IT', 'NZ', 'FK']);
+const MAIN = new Set([
+  'US',
+  'RU',
+  'GB',
+  'NO',
+  'AU',
+  'RE',
+  'GP',
+  'CW',
+  'MA',
+  'FI',
+  'IT',
+  'NZ',
+  'FK',
+]);
 const isMain = (c: Country) => MAIN.has(c.code);
 
 /** Each calling code once, with its main country (a later entry wins), the longest code first. */
@@ -18,8 +32,12 @@ const ownerOf = (whole: string) => OWNERS.find((c) => whole.startsWith(c.dial.sl
 export const mainCountryOf = (dial: string): Country | undefined =>
   OWNERS.find((c) => c.dial === dial);
 
-/** Typed with «+» or «00»: a whole international number. */
-export const isInternational = (typed: string): boolean => /^\s*(\+|00)/.test(asciiDigits(typed));
+/**
+ * Typed with «+» or «00»: a whole international number. Format marks (\p{Cf}) go first: iOS wraps
+ * a number copied from Contacts in U+202D … U+202C, which \s does not match.
+ */
+export const isInternational = (typed: string): boolean =>
+  /^\s*(\+|00)/.test(asciiDigits(typed).replace(/\p{Cf}/gu, ''));
 
 interface DialSplit {
   country: Country;
