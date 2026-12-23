@@ -9,7 +9,7 @@ import { liveRoom } from '../../../mushaf/testing/share-room.fixture';
 import { LESSON } from '../../../state/room-test-kit';
 import type { BookRoomOptions } from '../../room';
 
-export const OWN_ID = 'b0000000-0000-4000-8000-0000000000ff';
+const OWN_ID = 'b0000000-0000-4000-8000-0000000000ff';
 export const V = 'd'.repeat(64);
 
 export const own = (over: Partial<OwnPendingBook> = {}): OwnPendingBook => ({

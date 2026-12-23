@@ -18,7 +18,7 @@ import type {
  * The most a phone sends whatever books_max_mb says: the installed builds read the whole file into
  * JavaScript memory (no file-system module) and hash it there, which 15 MB is known to fit.
  */
-export const PHONE_BOOK_MAX_MB = 15;
+const PHONE_BOOK_MAX_MB = 15;
 
 /** Hermes has no Web Crypto: the version is hashed in plain JavaScript, a chunk per turn. */
 const phoneSha256 = chunkedSha256();

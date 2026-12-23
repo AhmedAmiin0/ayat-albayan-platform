@@ -1,0 +1,53 @@
+import { describe, expect, it } from 'vitest';
+import { ownUploadText, uploadLineText, type BookUploadState } from '..';
+
+const upload = {
+  busy: 'sending',
+  processing: 'processing',
+  too_large: 'over {mb}',
+  not_pdf: 'not a pdf',
+  failed: 'failed',
+  hashing: 'preparing {pct}%',
+  preparing: 'being prepared',
+  bookFailed: 'not prepared: {reason}',
+  otherFailure: 'could not be prepared',
+};
+const failure = {
+  locked: 'locked',
+  tooManyPages: 'too many pages',
+  mismatch: 'mismatch',
+  missing: 'missing',
+  unreadable: 'unreadable',
+  notPdf: 'not pdf',
+  tooLarge: 'too large',
+};
+const book = {
+  id: 'b0000000-0000-4000-8000-0000000000ff',
+  title: 'x',
+  status: 'processing' as const,
+  failure: null,
+};
+
+describe('the upload words both kits show', () => {
+  it('the line says each state, with the hash share and the size limit filled in', () => {
+    const states: BookUploadState[] = ['idle', 'hashing', 'busy', 'too_large', 'not_pdf'];
+    const line = (state: BookUploadState) =>
+      uploadLineText(state, { words: upload, maxMb: 15, progress: 0.426 });
+    expect(states.map(line)).toEqual(['', 'preparing 43%', 'sending', 'over 15', 'not a pdf']);
+  });
+
+  it('an own upload is being prepared, or says why it failed', () => {
+    const words = { upload, failure };
+    expect(ownUploadText(book, words)).toBe('being prepared');
+    const failed = { ...book, status: 'failed' as const };
+    expect(ownUploadText({ ...failed, failure: 'tooManyPages' }, words)).toBe(
+      'not prepared: too many pages',
+    );
+    expect(ownUploadText({ ...failed, failure: 'other' }, words)).toBe(
+      'not prepared: could not be prepared',
+    );
+    expect(ownUploadText({ ...failed, failure: null }, words)).toBe(
+      'not prepared: could not be prepared',
+    );
+  });
+});
