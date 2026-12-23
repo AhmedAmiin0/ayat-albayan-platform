@@ -19,9 +19,15 @@ export function startRecording(file: string, seconds: number): ChildProcess {
   });
 }
 
+/** Stops every recording on the phone now (none running is fine); its file stays on the phone. */
+export function stopRecording(): void {
+  execFileSync('adb', ['shell', 'pkill -INT screenrecord || true']);
+  execFileSync('sleep', ['2']);
+}
+
 /** Ends the recording (or waits for its time limit) and copies the file into SHOTS. */
 export async function finishRecording(recorder: ChildProcess, file: string): Promise<string> {
-  execFileSync('adb', ['shell', 'pkill', '-INT', 'screenrecord']);
+  stopRecording();
   await Promise.race([once(recorder, 'exit'), new Promise((r) => setTimeout(r, 10_000))]);
   const local = join(SHOTS, file);
   execFileSync('adb', ['pull', `/sdcard/${file}`, local]);
@@ -31,7 +37,7 @@ export async function finishRecording(recorder: ChildProcess, file: string): Pro
 const PROBE = { width: 108, height: 240 };
 
 /** Lit pixels of two frames a second of a recording (ffmpeg), to prove it came out black. */
-export function videoShares(file: string): LitShare[] {
+function videoShares(file: string): LitShare[] {
   const scale = `fps=2,scale=${PROBE.width}:${PROBE.height}`;
   const args = ['-v', 'error', '-i', file, '-vf', scale, '-f', 'rawvideo', '-pix_fmt', 'rgba', '-'];
   return litShares(execFileSync('ffmpeg', args, { maxBuffer: 512 * 1024 * 1024 }), PROBE);

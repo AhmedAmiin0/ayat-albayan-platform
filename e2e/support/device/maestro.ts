@@ -11,7 +11,7 @@ const FLOWS = resolve(import.meta.dirname, 'flows');
 const MAESTRO = process.env.MAESTRO_BIN ?? 'maestro';
 
 /** Runs `flows/<name>.yaml` with the given -e values; throws with Maestro's output on a failure. */
-export function runFlow(name: string, values: Readonly<Record<string, string>> = {}): void {
+function runFlow(name: string, values: Readonly<Record<string, string>> = {}): void {
   const debug = join(SHOTS, 'maestro', name.replaceAll('/', '-'));
   mkdirSync(debug, { recursive: true });
   const env = Object.entries(values).flatMap(([k, v]) => ['-e', `${k}=${v}`]);

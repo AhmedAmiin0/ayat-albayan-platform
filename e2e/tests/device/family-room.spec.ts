@@ -6,6 +6,7 @@ import {
   seedDeviceFamily,
   shot,
   startRecording,
+  stopRecording,
   teacherAllowsShare,
   teacherBook,
   teacherInRoom,
@@ -45,7 +46,7 @@ test.describe('the family app in a live lesson', () => {
     failed.push(...flows([['family/share-ask', {}]]));
     await teacherAllowsShare(teacher);
     const film = startRecording('play-video-family.mp4', 60);
-    failed.push(...flows([['family/share-video', { WHO: 'family' }]]));
+    failed.push(...flows([['family/share-video', { WHO: 'family' }], stopRecording]));
     await finishRecording(film, 'play-video-family.mp4');
     saveLogs('family-room');
     await teacher.context().close();

@@ -47,9 +47,6 @@ export const launch = (app: DeviceApp): void =>
 
 export const stop = (app: DeviceApp): void => void shell(`am force-stop ${PACKAGE[app]}`);
 
-export const running = (app: DeviceApp): boolean =>
-  shell(`pidof ${PACKAGE[app]} || true`).trim().length > 0;
-
 /** The runner's ports the phone reaches on its own localhost: API, Supabase, web, LiveKit. */
 const PORTS = [3100, 54321, 5180, 5181, 7880, 7881] as const;
 
