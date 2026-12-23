@@ -49,6 +49,22 @@ describe('IntegrationConfigService with Redis', () => {
     s.onModuleDestroy();
   });
 
+  it('with the bus the timer is only a 15 min safety net (writes announce themselves)', async () => {
+    vi.useFakeTimers();
+    try {
+      const q = fakeQueries();
+      const s = new IntegrationConfigService(asQueries(q), 60_000, fakeRedis().copy().cache);
+      await s.onModuleInit();
+      await vi.advanceTimersByTimeAsync(14 * 60_000);
+      expect(q.rawValues).toHaveBeenCalledTimes(1);
+      await vi.advanceTimersByTimeAsync(60_000);
+      expect(q.rawValues).toHaveBeenCalledTimes(2);
+      s.onModuleDestroy();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('INTEGRATION_CONFIG_FROM_DB=false (null period): never announces or listens', async () => {
     const redis = fakeRedis();
     const q = fakeQueries();

@@ -22,6 +22,8 @@ export const INTEGRATIONS_ENTITY_ID = '00000000-0000-0000-0000-000000000000';
  */
 export const INTEGRATION_REFRESH_MS = Symbol('INTEGRATION_REFRESH_MS');
 const MIN_REFRESH_MS = 1_000;
+/** With Redis every admin write is announced, so the timer only covers a missed announcement. */
+const BUS_REFRESH_MS = 15 * 60_000;
 /** A slow database never holds the boot longer than this. */
 const LOAD_TIMEOUT_MS = 5_000;
 
@@ -57,10 +59,13 @@ export class IntegrationConfigService implements OnModuleInit, OnModuleDestroy {
     this.shared?.on('integrations', () => void this.refresh());
     await this.refresh();
     // poll: catches up on a bus message this copy missed while the bus was down.
-    this.timer = setInterval(
-      () => void this.refresh(),
-      Math.max(this.everyMs, MIN_REFRESH_MS),
-    ).unref();
+    this.timer = setInterval(() => void this.refresh(), this.pollMs(this.everyMs)).unref();
+  }
+
+  /** e2e's 0 stays fast; with the bus at least BUS_REFRESH_MS. */
+  private pollMs(everyMs: number): number {
+    const floor = this.shared?.shared === true && everyMs > 0 ? BUS_REFRESH_MS : MIN_REFRESH_MS;
+    return Math.max(everyMs, floor);
   }
 
   onModuleDestroy(): void {
