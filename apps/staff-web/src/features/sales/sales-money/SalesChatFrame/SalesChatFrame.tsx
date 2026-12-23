@@ -24,9 +24,9 @@ export function SalesChatFrame({ thread, lists, compact, children }: SalesChatFr
   const { primary, items, dialogs } = useSalesFamilyActions({ thread, compact });
   const listsAction = useThreadListsAction(thread.phone_e164, lists);
   const mode = useInboxMode();
-  // Below 640px the header's «copy number» lives here, so the name keeps its room.
+  // Below 900px «copy number» is also here: below 640px the header drops its icon for the name.
   const copy = compact && showsPhone(mode) ? [
-    <CopyPhoneButton key="copy-phone" phone={thread.phone_e164} variant="item" className="sm:hidden" />,
+    <CopyPhoneButton key="copy-phone" phone={thread.phone_e164} variant="item" />,
   ] : [];
   const all = [...items, ...(listsAction.item ? [listsAction.item] : []), ...copy];
   return (

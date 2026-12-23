@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import type { MenuPlaceInput } from './RowMenu.types';
 
 /** A menu item: a 44 px target on phones and coarse pointers. */
 export const ITEM_CLASS =
@@ -8,14 +9,6 @@ export const ITEM_CLASS =
 const ITEM_PX = 44;
 const PAD_PX = 12;
 const GAP_PX = 4;
-
-export interface MenuPlaceInput {
-  /** The trigger's box in the viewport. */
-  rect: Pick<DOMRect, 'top' | 'bottom' | 'left' | 'right'>;
-  viewport: { width: number; height: number };
-  rtl: boolean;
-  items: number;
-}
 
 /**
  * Fixed to the viewport (a table's overflow box would clip it), its end edge on the button's;

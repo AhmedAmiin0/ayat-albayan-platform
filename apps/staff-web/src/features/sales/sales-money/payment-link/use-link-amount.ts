@@ -1,15 +1,14 @@
-import { parseAmount } from '@ab/money';
+import { parseAmount, westernDigits } from '@ab/money';
 import { linkAmountProblem } from '@ab/shared';
-import { asciiDigits } from '@ab/core';
 import { useState } from 'react';
 import { t } from '@ab/web-kit';
 import type { LinkAmountOpts } from './use-link-pay.types';
 
 type Price = LinkAmountOpts['price'];
 
-/** Zero, blank or negative reads «above zero»; anything else unreadable, «at most 2 decimals». */
+/** Zero, blank or negative reads «above zero»; «1,500» or a third decimal, «at most 2 decimals». */
 const unreadable = (text: string) =>
-  Number(asciiDigits(text.trim())) > 0
+  Number(westernDigits(text)) > 0
     ? t.payments.mobile.amountInvalid
     : t.paymentLinks.web.amountPositive;
 

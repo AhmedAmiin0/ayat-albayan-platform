@@ -71,6 +71,8 @@ describe('«اشتراك جديد» → «دفع إلكتروني» (owner 2026-
     fireEvent.change(amountBox(), { target: { value: '270.555' } });
     await create();
     expect(screen.getByText(t.payments.mobile.amountInvalid)).toBeTruthy();
+    fireEvent.change(amountBox(), { target: { value: '1,500' } });
+    expect(screen.getByText(t.payments.mobile.amountInvalid)).toBeTruthy();
     expect(posted('/sales/payment-links')).toHaveLength(0);
     fireEvent.change(amountBox(), { target: { value: '٢٧٠' } });
     await create();

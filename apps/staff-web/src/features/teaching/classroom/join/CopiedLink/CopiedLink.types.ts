@@ -1,4 +1,8 @@
-import type { StudentLink } from './copied-link.helpers';
+/** A fresh guest link and whether the clipboard took it. */
+export interface StudentLink {
+  url: string;
+  copied: boolean;
+}
 
 export interface CopiedLinkProps {
   link: StudentLink;

@@ -27,7 +27,9 @@ function focusStep(e: KeyboardEvent, from: number, items: (HTMLButtonElement | n
 function placeFor(button: HTMLButtonElement | null, items: number): CSSProperties | null {
   if (!button) return null;
   const rect = button.getBoundingClientRect();
-  const viewport = { width: window.innerWidth, height: window.innerHeight };
+  // clientWidth leaves the scrollbar out, as a fixed element's `right` does.
+  const root = document.documentElement;
+  const viewport = { width: root.clientWidth, height: window.innerHeight };
   const rtl = getComputedStyle(button).direction === 'rtl';
   return placeMenu({ rect, viewport, rtl, items });
 }

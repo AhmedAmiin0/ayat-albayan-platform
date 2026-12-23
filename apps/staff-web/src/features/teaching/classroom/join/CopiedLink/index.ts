@@ -1,2 +1,2 @@
 export { CopiedLink } from './CopiedLink';
-export type { StudentLink } from './copied-link.helpers';
+export type { StudentLink } from './CopiedLink.types';

@@ -83,10 +83,11 @@ describe('ThreadHeaderPhone at 375px, a sales lead (W3)', () => {
     if (!header) throw new Error('no header');
     const row = h2.parentElement?.parentElement;
     expect(row?.querySelector('span[aria-hidden="true"]')?.className).toContain('max-sm:hidden');
-    const copies = within(header).getAllByRole('button', { name: t.inbox.copy.phone, hidden: true });
+    const name = t.inbox.copy.phone;
+    const copies = within(header).getAllByRole('button', { name, hidden: true });
     const [inRow, inMenu] = copies;
     expect(inRow?.className).toContain('max-sm:hidden');
-    expect(inMenu?.className).toContain('sm:hidden');
+    expect(inMenu?.className.split(' ')).not.toContain('max-sm:hidden');
     fireEvent.click(within(header).getByRole('button', { name: t.common.more }));
     if (inMenu) fireEvent.click(inMenu);
     expect(writeText).toHaveBeenCalledWith(PHONE);
