@@ -8,7 +8,7 @@ import type { CaptureResult, DeviceApp } from './device.types';
 // capture checks and the app's lifecycle. Localhost on the phone is the runner (adb reverse).
 
 export const SHOTS = process.env.SHOTS ?? 'device-out';
-export const PACKAGE: Readonly<Record<DeviceApp, string>> = {
+const PACKAGE: Readonly<Record<DeviceApp, string>> = {
   staff: 'com.ayatalbayan.admin',
   family: 'com.ayatalbayan.family',
 };
