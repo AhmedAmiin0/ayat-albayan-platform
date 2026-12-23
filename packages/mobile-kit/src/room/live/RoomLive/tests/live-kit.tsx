@@ -54,7 +54,7 @@ export const aVideo = (): RoomVideo => ({
   enabled: true,
 });
 
-export interface Drawn {
+interface Drawn {
   mutedByStaff?: boolean;
   board?: PhoneBoard;
   share?: RoomScreenShare;
