@@ -8,6 +8,8 @@ import {
   type ReportAttachmentView,
   type ReportContent,
   type ReportFormEntry,
+  type ReportV2Draft,
+  type ReportView,
   type V2Values,
 } from '@ab/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -19,6 +21,7 @@ import { useFormMode } from '@/teacher/report/hooks/use-form-mode';
 import {
   dropStoredDraft,
   useDraftPorts,
+  useKeptEdit,
   useStoredDraft,
   viewWithDraft,
 } from '@/teacher/report/drafts';
@@ -28,6 +31,28 @@ import { saveDraftV2, submitReportV2 } from './api';
 const words = () => t.reports.v2.suggest;
 // A sent report stores untouched suggestions in Arabic (the bundle, or its overrides).
 const storedWords = () => [arBundle.reports.v2.suggest, t.reports.v2.suggest];
+
+interface V2Kept {
+  report: ReportView;
+  /** «تعديل» is open on a sent report. */
+  editing: boolean;
+  body: string;
+}
+
+/**
+ * The body this phone kept goes back into the form: a draft's on open, a sent report's
+ * corrections when edit is opened again (kept meanwhile, as they are saved only when sent).
+ */
+function useV2Kept({ report, editing, body }: V2Kept, restore: (kept: ReportV2Draft) => void) {
+  useKeptEdit({ id: report.id, enabled: editing, body });
+  useStoredDraft({
+    id: report.id,
+    enabled: report.status === 'draft' || editing,
+    schema: reportV2DraftSchema,
+    body,
+    restore,
+  });
+}
 
 /** Nothing shows as sent until the API says so (form_version 2). */
 export function useV2Entry(entry: ReportFormEntry) {
@@ -53,14 +78,9 @@ export function useV2Entry(entry: ReportFormEntry) {
     },
   });
   const body = v2DraftBody(values);
-  useStoredDraft({
-    id: report.id,
-    enabled: report.status === 'draft',
-    schema: reportV2DraftSchema,
-    body: JSON.stringify(body),
-    restore: (kept) =>
-      setValues(v2ValuesOf(viewWithDraft(report, kept), studentProgram, storedWords())),
-  });
+  useV2Kept({ report, editing: mode.mode === 'editing', body: JSON.stringify(body) }, (kept) =>
+    setValues(v2ValuesOf(viewWithDraft(report, kept), studentProgram, storedWords())),
+  );
   const draft = useDraftSave({
     id: report.id,
     body,
