@@ -1,7 +1,8 @@
-import { BOOK_SYNC_MAX_BYTES, type BookMessageOf } from '@ab/shared';
+import { BOOK_SYNC_MAX_BYTES, type BookMessageOf, type BookMessageType } from '@ab/shared';
+import { isLeader } from '../../mushaf';
 import { studentPointersOff } from './book-handlers';
 import { onOpenBook } from './book-state';
-import type { BookState, OpenBook } from './book.types';
+import type { BookInput, BookState, OpenBook } from './book.types';
 import { mergedBands, mergedMarks } from './sync-merge';
 
 type Sync = BookMessageOf<'sync'>;
@@ -37,6 +38,12 @@ export function mergeBookSync(state: BookState, msg: Sync): BookState {
   const next = unchanged(state, synced) ? state : { ...state, ...synced };
   return next.studentPerm ? next : studentPointersOff(next);
 }
+
+const ON_PAGE: ReadonlySet<BookMessageType> = new Set(['goto', 'mark', 'unmark', 'hl', 'unhl']);
+
+/** A leader's live message for a book this viewer does not have open (its `open` was lost). */
+export const lacksBook = (state: BookState, { msg, from }: BookInput): boolean =>
+  state.book === null && isLeader(from.role) && ON_PAGE.has(msg.t);
 
 // ASCII only, so the JSON length is the byte length; +1 for the comma before an item.
 const bytesOf = (item: Item): number => JSON.stringify(item.m ?? item.hb).length + 1;

@@ -10,6 +10,7 @@ export type {
   ChannelListener,
   ChannelPort,
   ChannelStore,
+  MemoryJoin,
   MemoryMushafRoom,
   MemoryRoom,
   MemoryRoomStats,
