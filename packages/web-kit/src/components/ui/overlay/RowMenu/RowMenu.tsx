@@ -2,11 +2,8 @@ import { cn } from '@ab/web-kit/lib/utils';
 import { Icon } from '@ab/web-kit/components/ui/display/icon';
 import { iconButtonClass } from '@ab/web-kit/components/ui/form/IconButton';
 import type { RowMenuProps } from './RowMenu.types';
+import { ITEM_CLASS } from './row-menu.helpers';
 import { useRowMenu } from './use-row-menu';
-
-const ITEM_CLASS =
-  'grid min-h-11 gap-0.5 rounded-sm px-3 py-1.5 text-start text-sm hover:bg-sunk ' +
-  'focus-visible:bg-sunk sm:min-h-9 pointer-coarse:min-h-11';
 
 /**
  * One menu for a row's actions: rows keep one height and a delete is never a lone red button. The

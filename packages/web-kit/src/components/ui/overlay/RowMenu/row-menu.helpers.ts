@@ -1,5 +1,10 @@
 import type { CSSProperties } from 'react';
 
+/** A menu item: a 44 px target on phones and coarse pointers. */
+export const ITEM_CLASS =
+  'grid min-h-11 gap-0.5 rounded-sm px-3 py-1.5 text-start text-sm hover:bg-sunk ' +
+  'focus-visible:bg-sunk sm:min-h-9 pointer-coarse:min-h-11';
+
 const ITEM_PX = 44;
 const PAD_PX = 12;
 const GAP_PX = 4;

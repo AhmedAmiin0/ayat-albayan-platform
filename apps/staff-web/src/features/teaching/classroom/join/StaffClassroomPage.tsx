@@ -37,23 +37,11 @@ function useJoin(lessonId: string, attempt: number, join: Joiner) {
   });
 }
 
-function Joining() {
-  return (
-    <main className="grid min-h-dvh place-items-center bg-page">
-      <p role="status" className="text-sm text-ink-2">
-        {t.classroom.joining}
-      </p>
-    </main>
-  );
-}
-
-interface NoticeProps {
+function Notice({ children, onRetry, onBack }: {
   children: string;
   onRetry: () => void;
   onBack: (() => void) | undefined;
-}
-
-function Notice({ children, onRetry, onBack }: NoticeProps) {
+}) {
   return (
     <main className="mx-auto grid min-h-dvh max-w-[520px] content-center gap-4 bg-page p-4">
       <FormAlert>{children}</FormAlert>
@@ -78,6 +66,9 @@ interface Props {
   /** A refused join in the page's own words (a meeting's, meetingJoinProblem); the lesson's by default. */
   problem?: (error: unknown) => string;
 }
+
+/** The room is gone for good: the staff's closing screen, nothing more to tell. */
+const FINAL = { kind: 'final', variant: 'staff', failure: null, context: null } as const;
 
 /** A 403 with opens_at says when it opens; every other code has its own line. */
 function lessonProblem(error: unknown, cycle: ClockCycle): string {
@@ -104,21 +95,17 @@ export function StaffClassroomPage({ lessonId, make, join: joiner = joinRoom, pr
     setAttempt((n) => n + 1);
   };
 
-  if (join.isPending) return <Joining />;
-  const ended = staffEndedRoom(join.error, lessonId);
-  if (ended) {
+  if (join.isPending) {
     return (
-      <RoomClosing
-        kind="final"
-        variant="staff"
-        failure={null}
-        context={null}
-        onRejoin={retry}
-        onBack={onBack}
-        ended={ended}
-      />
+      <main className="grid min-h-dvh place-items-center bg-page">
+        <p role="status" className="text-sm text-ink-2">
+          {t.classroom.joining}
+        </p>
+      </main>
     );
   }
+  const ended = staffEndedRoom(join.error, lessonId);
+  if (ended) return <RoomClosing {...FINAL} onRejoin={retry} onBack={onBack} ended={ended} />;
   if (join.error) return <Notice onRetry={retry} onBack={onBack}>{problemOf(join.error)}</Notice>;
   return (
     <ClassroomRoom

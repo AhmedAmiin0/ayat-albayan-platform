@@ -3,7 +3,7 @@ import { useCloseOnMove } from '@ab/web-kit/components/ui/overlay/use-close-on-m
 import { useDismiss } from '@ab/web-kit/components/ui/overlay/use-dismiss';
 import { useFocusOnChange } from '@ab/web-kit/components/ui/overlay/use-focus-on-change';
 import type { RowMenuItem } from './RowMenu.types';
-import { placeMenu } from './row-menu-place';
+import { placeMenu } from './row-menu.helpers';
 
 const dangerLast = (items: readonly RowMenuItem[]): RowMenuItem[] => [
   ...items.filter((i) => !i.danger),
