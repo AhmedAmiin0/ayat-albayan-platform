@@ -5,7 +5,12 @@ import {
   SUB_ID,
   subRow,
 } from '@/modules/finance/subscriptions/money/tests/money.fakes';
-import { resetMocks, SALES_A, type Mocks } from '@/modules/finance/subscriptions/tests/test-app';
+import {
+  ADMIN,
+  resetMocks,
+  SALES_A,
+  type Mocks,
+} from '@/modules/finance/subscriptions/tests/test-app';
 import { stripeApp } from '@/modules/finance/stripe/testing/stripe-app.fakes';
 import {
   linkRow,
@@ -91,6 +96,20 @@ describe('POST /sales/payment-links with subscriptionId: the link pays that unpa
   it('pricing, start and used lessons build nothing, so they refuse nothing', async () => {
     expect((await create({ lessonsUsedBefore: 2, startsOn: '2026-01-01' })).statusCode).toBe(201);
     expect(m.subs.insert).not.toHaveBeenCalled();
+  });
+
+  it('an admin links any student’s package; a teacher may not', async () => {
+    const none = { leadIds: [], guardianIds: [], studentIds: [], phones: [] };
+    m.sales.ownership.mockResolvedValue(none);
+    const send = (token: 'admin' | 'teacher', url: string, body: object) =>
+      call({ method: 'POST', url: `/sales/payment-links${url}`, token, body });
+    const { studentId, pricing } = BODY;
+    expect((await send('admin', '/quote', { studentId, pricing })).statusCode).toBe(200);
+    expect((await send('admin', '', BODY)).statusCode).toBe(201);
+    expect(s.links.insert).toHaveBeenCalledWith(expect.objectContaining({ created_by: ADMIN.id }));
+    s.links.insert.mockClear();
+    expect((await send('teacher', '', BODY)).statusCode).toBe(403);
+    expect(s.links.insert).not.toHaveBeenCalled();
   });
 
   it('404 subscription_not_found: a missing package or another student’s', async () => {

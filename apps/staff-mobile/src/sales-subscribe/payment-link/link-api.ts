@@ -11,7 +11,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { useEffect, useState } from 'react';
 import { call } from '@ab/mobile-kit';
 import { requestId } from '@/core/lib/http/request-id';
-import { salesKeys } from '@/core/lib/keys';
+import { salesKeys, studentKeys } from '@/core/lib/keys';
 
 // docs/30: requires FEATURE_STRIPE (test or live).
 
@@ -54,16 +54,18 @@ export function useLinkForPackage() {
       Promise.all([
         client.invalidateQueries({ queryKey: salesKeys.links }),
         client.invalidateQueries({ queryKey: salesKeys.student(pkg.studentId) }),
+        client.invalidateQueries({ queryKey: studentKeys.one(pkg.studentId) }),
         client.invalidateQueries({ queryKey: salesKeys.families }),
       ]),
   });
 }
 
-/** GET /sales/payment-links: hers, newest first. */
-export function useLinks() {
+/** GET /sales/payment-links: hers, newest first; everyone's for an admin. */
+export function useLinks(enabled = true) {
   return useQuery({
     queryKey: salesKeys.linkList(),
     queryFn: () => links.list(),
+    enabled,
   });
 }
 

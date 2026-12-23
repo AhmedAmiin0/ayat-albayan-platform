@@ -62,7 +62,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   mockApi.clear();
   mockFlag.on = true;
-  mockApi.onRead(() => ({ stripe: true }));
+  mockApi.onRead(({ path }) => (path === CREATE ? [] : { stripe: true }));
   quotes([open()]);
 });
 
