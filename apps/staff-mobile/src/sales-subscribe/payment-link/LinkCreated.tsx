@@ -1,17 +1,16 @@
 import { useServerNow } from '@ab/client-core';
 import type { PaymentLinkView } from '@ab/shared';
 import { useQueryClient } from '@tanstack/react-query';
-import { router } from 'expo-router';
 import { useState } from 'react';
 import { Linking, View } from 'react-native';
 import { copyOrShare } from '@/core/lib/clipboard';
-import { t, AppText, Button, ltr, type, useHolds, useTheme, ErrorLine } from '@ab/mobile-kit';
+import { t, AppText, Button, ltr, type, useTheme, ErrorLine } from '@ab/mobile-kit';
 import { appOpenUrl } from '@/core/lib/stripe-flag';
-import { inTree, useTreeBase } from '@/core/nav/tree-base';
 import { appendComposerText, chatMaySend } from '@/inbox';
 import { Note } from '@/more';
 import { instantDay } from '@/payments';
 import { fill } from '@/sales/sales';
+import { CourseDaysButton } from './CourseDaysButton';
 import { STRIPE_FEATURE } from './flag';
 import { agreedLine, amountText, linkMessage, referenceLine } from './link-text';
 import { useViewerTz } from '@/core/lib/clock';
@@ -29,11 +28,6 @@ const pl = t.paymentLinks;
 /** The text goes into the chat box for her to send; ?from=<platform> returns her to /pay-done. */
 export function LinkCreated({ link, phone, onSent }: LinkCreatedProps) {
   const tz = useViewerTz();
-  const base = useTreeBase();
-  const course = { pathname: '/inbox/sales-course', params: { studentId: link.student.id } };
-  const wizard = inTree(base, course);
-  // The wizard's routes answer assistants only.
-  const picksDays = useHolds('self.sales_money');
   const { color } = useTheme();
   const client = useQueryClient();
   // Read at render, as the web dialog: the button is off (with the box's note) where no text goes.
@@ -72,13 +66,7 @@ export function LinkCreated({ link, phone, onSent }: LinkCreatedProps) {
         onPress={() => void copyOrShare(link.url).then(setCopy)}
       />
       <Button variant="secondary" label={t.studentLists.openLink} onPress={open} />
-      {picksDays ? (
-        <Button
-          variant="secondary"
-          label={t.courseDraft.pick}
-          onPress={() => router.push(wizard)}
-        />
-      ) : null}
+      <CourseDaysButton studentId={link.student.id} />
       {copy === 'copied' ? <Note>{pl.copied}</Note> : null}
       {copy === 'failed' ? <ErrorLine message={t.classroom.copyFailed} /> : null}
       {openFailed ? <ErrorLine message={t.common.error} /> : null}
