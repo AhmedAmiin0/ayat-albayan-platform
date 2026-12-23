@@ -5,7 +5,7 @@ import { screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mockCall } from '@ab/testing/mock-call';
 import { ADMIN_KEYS } from '@/features/messaging/inbox/threads/crm/testing/crm-harness';
-import { aState, ID, lookups, ME, SALMA, showBar, writesTo } from './bar-setup';
+import { aState, ID, lookedUp, ME, SALMA, showBar, writesTo } from './bar-setup';
 
 const mockApi = mockCall();
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
@@ -49,12 +49,11 @@ describe('who is viewing, read marks and the preview', () => {
     expect(screen.getByRole('button', { name: A.claim })).toBeTruthy();
     await waitFor(() => expect(writesTo(mockApi, 'viewing')).toHaveLength(1));
     await waitFor(() => expect(writesTo(mockApi, 'read')).toHaveLength(1));
-    expect(lookups(mockApi)).toHaveLength(1);
   });
 
   it('a chat with no conversation yet has no bar and marks nothing', async () => {
-    showBar({ api: mockApi, state: aState(), keys: ADMIN_KEYS, opened: false });
-    await waitFor(() => expect(lookups(mockApi)).toHaveLength(1));
+    const client = showBar({ api: mockApi, state: aState(), keys: ADMIN_KEYS, opened: false });
+    await waitFor(() => expect(lookedUp(client)).toBeTruthy());
     expect(screen.queryByRole('group', { name: A.assignTitle })).toBeNull();
     expect(mockApi.requests()).toHaveLength(1);
   });

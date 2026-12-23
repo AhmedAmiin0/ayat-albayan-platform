@@ -1,5 +1,5 @@
 import type { Permission } from '@ab/catalog';
-import type { StaffTree } from '@ab/client-core';
+import { crmInboxKeys, type StaffTree } from '@ab/client-core';
 import type { ThreadLesson } from '@ab/shared';
 import { aNote } from '@ab/shared/testing';
 import { screen, waitFor, within } from '@testing-library/react';
@@ -85,11 +85,12 @@ describe('the contact panel', () => {
       conversation_id,
       server_now: NOW,
     });
-    renderCrm(<CrmContactPanel phone="+966598917071" lessons={[]} />, {
+    const client = renderCrm(<CrmContactPanel phone="+966598917071" lessons={[]} />, {
       role: 'admin',
       keys: ADMIN_KEYS,
     });
-    await waitFor(() => expect(mockApi.reads().length).toBeGreaterThan(0));
+    const lookup = crmInboxKeys.conversation('+966598917071');
+    await waitFor(() => expect(client.getQueryData(lookup)).toBeTruthy());
     await waitFor(() => expect(screen.queryAllByRole('complementary')).toHaveLength(panels));
   });
 

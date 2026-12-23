@@ -1,6 +1,7 @@
 // HTTP test harness for the gated inbox (test-only, excluded from the build by *.fakes.ts): the
 // real controllers, guards, services and route schemas; the repos, settings and audit are mocks.
 import { SETTING_DEFAULTS, type AcademySettings } from '@ab/settings';
+import type { Type } from '@nestjs/common';
 import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify';
 import { Test } from '@nestjs/testing';
 import { vi } from 'vitest';
@@ -89,7 +90,7 @@ const verify = async (token: string): Promise<AuthUser> => {
 /** `beside`: modules the app runs next to the inbox (the thread refs' interceptor). */
 export async function crmInboxApp(
   resolve: PermissionResolver = systemResolver,
-  beside: Parameters<typeof messagingRoot> = [],
+  beside: readonly Type[] = [],
 ) {
   const m = crmMocks();
   const imports = [messagingRoot(CrmInboxModule, ...beside)];

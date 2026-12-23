@@ -1,7 +1,8 @@
 import type { Permission } from '@ab/catalog';
-import type { StaffTree } from '@ab/client-core';
+import { crmInboxKeys, type StaffTree } from '@ab/client-core';
 import type { CrmInboxPreviewRole, CrmInboxState, CrmInboxTeamPerson } from '@ab/shared';
 import type { MockCall } from '@ab/testing/mock-call';
+import type { QueryClient } from '@tanstack/react-query';
 import { CrmChatBar } from '@/features/messaging/inbox/threads/crm/CrmChatBar';
 import { ME, renderCrm } from '@/features/messaging/inbox/threads/crm/testing/crm-harness';
 
@@ -52,7 +53,9 @@ export function showBar(show: Show) {
   return renderCrm(<CrmChatBar phone={PHONE} />, { role, keys, scope });
 }
 
-export const lookups = (api: MockCall) => api.reads().filter((r) => r.path === LOOKUP);
+/** What the lookup answered; undefined until it has. */
+export const lookedUp = (client: QueryClient) =>
+  client.getQueryData(crmInboxKeys.conversation(PHONE));
 
 export const writesTo = (api: MockCall, tail: string) =>
   api.writes().filter((w) => w.path === `${STATE_PATH}/${tail}`);

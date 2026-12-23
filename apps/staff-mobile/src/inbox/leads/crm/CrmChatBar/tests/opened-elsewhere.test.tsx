@@ -10,6 +10,7 @@ import {
   crmClient,
   crmLookups,
   crmRequests,
+  lookedUp,
 } from '@/inbox/leads/crm/testing/crm-test-kit';
 
 const mockApi = mockCall();
@@ -40,22 +41,21 @@ test.each(['admin', 'sales'] as const)(
     expect(await screen.findByText(t.crm.inbox.status.pending)).toBeTruthy();
     expect(screen.getByRole('button', { name: t.crm.inbox.actions.claim })).toBeTruthy();
     await waitFor(() => expect(marks()).toContain(`${ONE}/viewing`));
-    expect(crmLookups(mockApi).map((r) => r.path)).toEqual([
-      `/threads/${encodeURIComponent(PHONE)}/conversation`,
-    ]);
+    expect(crmLookups(mockApi)).toEqual([`/threads/${encodeURIComponent(PHONE)}/conversation`]);
   },
 );
 
 test('a teacher’s chat is looked up by its ref', async () => {
   await show({ role: 'teacher' }, REF);
   expect(await screen.findByTestId('crm-chat-bar')).toBeTruthy();
-  expect(crmLookups(mockApi).map((r) => r.path)).toEqual([`/threads/${REF}/conversation`]);
+  expect(crmLookups(mockApi)).toEqual([`/threads/${REF}/conversation`]);
 });
 
 test('a chat with no conversation yet: no bar and no crm request', async () => {
   answerCrm(mockApi);
-  await show();
-  await waitFor(() => expect(crmLookups(mockApi)).toHaveLength(1));
+  const client = crmClient();
+  await renderWithQuery(<CrmChatBar thread={PHONE} lessons={[]} />, client);
+  await waitFor(() => expect(lookedUp(client, PHONE)).toBeTruthy());
   expect(screen.queryByTestId('crm-chat-bar')).toBeNull();
   expect(crmRequests(mockApi)).toEqual([]);
 });
