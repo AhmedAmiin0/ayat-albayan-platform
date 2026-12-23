@@ -14,7 +14,10 @@ const ANY_TIME = '00:00';
 type Span = WeekTimesInput['span'];
 const weekdays: Readonly<Record<string, string>> = t.enums.weekday;
 
+const shortWeekdays: Readonly<Record<string, string>> = t.enums.weekdayShort;
+
 export const weekdayName = (weekday: number): string => weekdays[String(weekday)] ?? '';
+export const weekdayShort = (weekday: number): string => shortWeekdays[String(weekday)] ?? '';
 
 /** The toggles' weekdays as picks in week order, each kept day with its time. */
 export const withWeekdays = (days: readonly DayPick[], picked: readonly number[]): DayPick[] =>

@@ -38,7 +38,16 @@ test('a busy chip: sales cannot take it and hear why; the admin can', () => {
   const sales = chipAt(rowOf(0, null), '17:00');
   expect(sales).toMatchObject({ sub: `▲ ${word}`, disabled: true, busy: true });
   expect(sales?.hint).toBe(t.courseDays.status.blocked);
-  expect(chipAt(rowOf(0, null), '17:00', { ...ctx, blockBusy: false })?.disabled).toBe(false);
+  const admin = chipAt(rowOf(0, null), '17:00', { ...ctx, blockBusy: false });
+  expect(admin).toMatchObject({ disabled: false, hint: t.courseDays.status.overrideLater });
+});
+
+test('a time busy in every week of the course says so, not a count of weeks', () => {
+  const weeks = ['2026-10-04', '2026-10-11', '2026-10-18', '2026-10-25'];
+  const full = aWeeklyRead().busy(0, '20:00', weeks).build();
+  const row = { pick: { weekday: 0, time: null }, times: timesOf(full, 0), firstDate: null };
+  const word = t.courseDays.status.busyAll;
+  expect(chipAt(row, '20:00')).toMatchObject({ sub: `▲ ${word}`, name: `8:00 م${t.common.listSeparator}${word}` });
 });
 
 test('a picked chip stays choosable for sales even when busy', () => {
@@ -60,7 +69,8 @@ test('busy notes name each busy time and its dates; sales also hear why', () => 
   expect(notes).toHaveLength(2);
   expect(notes[0]).toMatch(/^▲ 5:00 م: /);
   expect(notes[1]).toBe(t.courseDays.status.blocked);
-  expect(busyNotes(times, { ...ctx, blockBusy: false })).toHaveLength(1);
+  const admin = busyNotes(times, { ...ctx, blockBusy: false });
+  expect(admin).toEqual([notes[0], t.courseDays.status.overrideLater]);
 });
 
 test('an empty day says loading while the read runs, else that the teacher has no time', () => {

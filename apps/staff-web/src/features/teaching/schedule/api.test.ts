@@ -61,6 +61,7 @@ describe('error helpers (docs/10 §3 errors)', () => {
       [400, 'no_change'],
       [409, 'course_changed'],
       [409, 'course_exists'],
+      [409, 'start_date_changed'],
     ] as const;
     for (const [status, code] of refusals) {
       expect(lessonErrorText(new ApiError(status, { code }))).toBe(t.booking.error[code]);

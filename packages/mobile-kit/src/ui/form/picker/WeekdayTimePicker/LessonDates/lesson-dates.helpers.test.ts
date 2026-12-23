@@ -20,8 +20,9 @@ const dates = courseDates({
   tz: 'Asia/Riyadh',
 });
 
-test('no dates, no list', () => {
-  expect(lessonDatesView({ dates: [], days, busy: new Map(), cycle: '24' })).toBeNull();
+test('no dates yet: the empty title and no list', () => {
+  const view = lessonDatesView({ dates: [], days, busy: new Map(), cycle: '24' });
+  expect(view).toEqual({ title: t.courseDays.preview.empty, lines: [] });
 });
 
 test('the count with the first and last dates, then each weekday with ▲ on a clash', () => {

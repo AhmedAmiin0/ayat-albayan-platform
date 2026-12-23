@@ -104,6 +104,13 @@ test('a coded refusal (a guard) is told apart from a failure to retry', () => {
   expect(isCodedRefusal(new TypeError('Network request failed'))).toBe(false);
 });
 
+test('a package start moved by another write (409 start_date_changed) has its own line', () => {
+  const error = new ApiError(409, { code: 'start_date_changed', message: 'x' });
+  const text = t.booking.error.start_date_changed;
+  expect(text).not.toBe(t.booking.error.course_changed);
+  expect(bookFailure(error, '24', 'Asia/Riyadh')).toEqual({ kind: 'error', text });
+});
+
 test('the course and its change refusals are coded, each with its booking.error line', () => {
   const codes = ['starts_at_mismatch', 'starts_before_course', 'starts_before_subscription', 'no_change', 'course_changed', 'course_exists'] as const;
   for (const code of codes) {
