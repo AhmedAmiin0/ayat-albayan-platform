@@ -1,7 +1,7 @@
 import { createBookStore } from '@ab/client-core/books';
 import { createMushafStore } from '@ab/client-core/mushaf';
 import { createVideoStore } from '@ab/client-core/video';
-import { Text } from 'react-native';
+import { AppText } from '../../../../ui';
 import { EMPTY_SNAPSHOT, type RoomSnapshot } from '../../../model/room-types';
 import { fakeFiles, fakeFont } from '../../../mushaf/testing/mushaf-pages.fixture';
 import { LEAD } from '../../../mushaf/testing/mushaf-stage.fixture';
@@ -95,7 +95,7 @@ export function drawRoom(snap: Partial<RoomSnapshot>, drawn: Drawn = {}) {
         font: fakeFont(),
       }}
       books={booksOf(drawn)}
-      sheet={<Text>sheet</Text>}
+      sheet={<AppText>sheet</AppText>}
       board={board}
       video={drawn.video}
       screen={share}
