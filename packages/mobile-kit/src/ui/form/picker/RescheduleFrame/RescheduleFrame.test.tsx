@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { Text } from 'react-native';
 import { t } from '../../../../lib/i18n/i18n';
+import { space } from '../../../../theme';
 import { RescheduleFrame } from './RescheduleFrame';
 
 test('open: the default title, the form inside, close answers', async () => {
@@ -33,4 +34,13 @@ test('closed: nothing is shown', async () => {
     </RescheduleFrame>,
   );
   expect(screen.queryByText('form')).toBeNull();
+});
+
+test('the reason field and Save scroll above the keyboard (both apps, Android edge to edge)', async () => {
+  await render(
+    <RescheduleFrame open onClose={jest.fn()}>
+      <Text>form</Text>
+    </RescheduleFrame>,
+  );
+  expect(screen.getByTestId('reschedule-scroll').props.bottomOffset).toBe(space[4]);
 });
