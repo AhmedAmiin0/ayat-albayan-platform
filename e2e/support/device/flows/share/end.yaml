@@ -1,0 +1,8 @@
+# The share still runs and the person is still in the room; then it stops.
+appId: ${APP}
+---
+- assertNotVisible: 'انقطع الاتصال.*'
+- assertVisible: 'إيقاف مشاركة الشاشة'
+- tapOn: 'إيقاف مشاركة الشاشة'
+- waitForAnimationToEnd
+- takeScreenshot: ${WHO}-72-still-in-the-room

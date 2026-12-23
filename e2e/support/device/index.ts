@@ -4,4 +4,5 @@ export { flows } from './flow-list';
 export { HELPER, seedDeviceFamily, seedMeeting, seedStaffScene } from './scene';
 export { finishRecording, recordProbe, startRecording, stopRecording, videoShares } from './record';
 export { lifecycle } from './lifecycle';
+export { longConsent } from './long-consent';
 export { teacherAllowsShare, teacherBook, teacherInRoom, teacherQuranPage } from './room-web';

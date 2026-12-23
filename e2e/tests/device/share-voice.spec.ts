@@ -1,7 +1,7 @@
 import { expect, test } from '../../support/core/fixtures';
 import { setSetting } from '../../support/core/messages';
 import { USERS } from '../../support/core/users';
-import { flows, PACKAGE, saveLogs, seedMeeting } from '../../support/device';
+import { flows, longConsent, PACKAGE, saveLogs, seedMeeting } from '../../support/device';
 import { grantRoom, shareVoice, type ShareVoice } from '../../support/device/share-voice';
 
 // fix/store-native: while the staff app shares the phone's screen and the person is in another
@@ -34,6 +34,7 @@ test.describe('voice while sharing the screen', () => {
       () => {
         after = shareVoice('share-voice-stopped');
       },
+      ...longConsent('staff'),
     ]);
     saveLogs('share-voice');
     console.log(JSON.stringify({ seen, after }));

@@ -1,0 +1,11 @@
+# In the room of APP: up to Android's own box, which covers the app and stops its timers.
+appId: ${APP}
+---
+- waitForAnimationToEnd
+- tapOn: 'مشاركة الشاشة'
+- tapOn: 'ابدأ المشاركة'
+- extendedWaitUntil:
+    visible:
+      id: 'android:id/button1'
+    timeout: 15000
+- takeScreenshot: ${WHO}-70-reading-the-box

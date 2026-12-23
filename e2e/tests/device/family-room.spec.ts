@@ -2,6 +2,7 @@ import { expect, test } from '../../support/core/fixtures';
 import {
   finishRecording,
   flows,
+  longConsent,
   saveLogs,
   seedDeviceFamily,
   shot,
@@ -39,11 +40,12 @@ test.describe('the family app in a live lesson', () => {
       ['family/room-join', {}],
     ]);
     const teacher = await teacherInRoom(browser, family.lessonId);
-    const film = startRecording('play-video-family.mp4', 180);
     failed.push(...flows([['family/share-ask', {}]]));
     await teacherAllowsShare(teacher);
+    const film = startRecording('play-video-family.mp4', 180);
     failed.push(...flows([['family/share-video', { WHO: 'family' }], stopRecording]));
     await finishRecording(film, 'play-video-family.mp4');
+    failed.push(...flows(longConsent('family')));
     await teacherQuranPage(teacher);
     shot('family-53-quran-page');
     await teacherBook(teacher, BOOK);
