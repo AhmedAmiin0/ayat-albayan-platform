@@ -1,11 +1,21 @@
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { STUDENT_ID, subRow, SUB_ID, WEEKLY_SA } from '@/modules/finance/subscriptions/money/tests/money.fakes';
+import {
+  STUDENT_ID,
+  subRow,
+  SUB_ID,
+  WEEKLY_SA,
+} from '@/modules/finance/subscriptions/money/tests/money.fakes';
 import { ADMIN, moneyApp, resetMocks, type Mocks } from './test-app';
 
 // Rule 8 on POST /subscriptions: one clientRequestId per subscribe form, re-sent on every retry.
 const REQUEST = '00000000-0000-4000-8000-0000000000aa';
-const create = { studentId: STUDENT_ID, startsOn: '2026-10-01', pricing: { tier: 'weekly' }, clientRequestId: REQUEST };
+const create = {
+  studentId: STUDENT_ID,
+  startsOn: '2026-10-01',
+  pricing: { tier: 'weekly' },
+  clientRequestId: REQUEST,
+};
 
 describe('POST /subscriptions retries (rule 8) and the lead (R-LEAD-01)', () => {
   let app: NestFastifyApplication;
@@ -51,8 +61,21 @@ describe('POST /subscriptions retries (rule 8) and the lead (R-LEAD-01)', () => 
     expect(m.leads.afterPackage).not.toHaveBeenCalled();
   });
 
+  it('a key a save for another student made answers 409, never that package or a pin', async () => {
+    m.subs.byRequest.mockResolvedValue(subRow());
+    const sibling = { ...create, studentId: '00000000-0000-4000-8000-0000000000bb' };
+    const res = await call({ method: 'POST', url: '/subscriptions', body: sibling });
+    expect(res.statusCode).toBe(409);
+    expect(res.json()).toMatchObject({ code: 'client_request_reused' });
+    expect(m.subs.insert).not.toHaveBeenCalled();
+  });
+
   it('rejects a key that is not a uuid', async () => {
-    const res = await call({ method: 'POST', url: '/subscriptions', body: { ...create, clientRequestId: 'x' } });
+    const res = await call({
+      method: 'POST',
+      url: '/subscriptions',
+      body: { ...create, clientRequestId: 'x' },
+    });
     expect(res.statusCode).toBe(400);
   });
 });
