@@ -1,4 +1,5 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { meQuery } from '@ab/web-kit';
 import { userKeys } from '@ab/client-core';
 import { studentKeys } from '@/features/people/keys';
 import type { TestFlagTarget } from '@ab/client-core';
@@ -16,4 +17,9 @@ export function useSetTestFlag(target: TestFlagTarget) {
       ]);
     },
   });
+}
+
+/** Only the admin base role sets the flag: the API refuses anyone else, whatever they may write. */
+export function useMaySetTestFlag(): boolean {
+  return useQuery(meQuery).data?.role === 'admin';
 }

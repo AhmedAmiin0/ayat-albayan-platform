@@ -7885,6 +7885,10 @@ export type Database = {
         Args: { p_payment: string; p_amount: number; p_expected: number };
         Returns: boolean;
       };
+      payment_remove: {
+        Args: { p_payment: string };
+        Returns: boolean;
+      };
       link_family_phone: {
         Args: { p_lead: string; p_code: string; p_actor: string };
         Returns: boolean;
