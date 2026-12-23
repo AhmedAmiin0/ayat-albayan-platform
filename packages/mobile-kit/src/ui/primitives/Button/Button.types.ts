@@ -13,6 +13,8 @@ export interface ButtonProps {
   busy?: boolean;
   /** Not usable yet (nothing picked): disabled, not announced busy; a hint nearby says why. */
   disabled?: boolean;
+  /** For a button that shows and hides more: announced open or closed. */
+  expanded?: boolean;
   /** The spoken name when the label repeats down a list. */
   accessibilityLabel?: string;
   accessibilityHint?: string | undefined;

@@ -1,6 +1,7 @@
-import { BOOK_SYNC_MAX_BYTES, type BookMessageOf } from '@ab/shared';
+import { BOOK_SYNC_MAX_BYTES, type BookMessageOf, type BookMessageType } from '@ab/shared';
+import { isLeader } from '../../mushaf';
 import { openedBook, studentPointersOff } from './book-handlers';
-import type { BookState, OpenBook } from './book.types';
+import type { BookInput, BookState, OpenBook } from './book.types';
 import { mergedBands, mergedMarks, mergedWords, syncChunks } from './sync';
 
 type Sync = BookMessageOf<'sync'>;
@@ -37,6 +38,19 @@ export function mergeBookSync(state: BookState, msg: Sync): BookState {
   const next = unchanged(state, synced) ? state : { ...state, ...synced };
   return next.studentPerm ? next : studentPointersOff(next);
 }
+
+const ON_PAGE: ReadonlySet<BookMessageType> = new Set([
+  'goto',
+  'mark',
+  'unmark',
+  'wmark',
+  'hl',
+  'unhl',
+]);
+
+/** A leader's live message for a book this viewer does not have open (its `open` was lost). */
+export const lacksBook = (state: BookState, { msg, from }: BookInput): boolean =>
+  state.book === null && isLeader(from.role) && ON_PAGE.has(msg.t);
 
 const typedKind = (book: OpenBook | null) => (book?.typed === true ? { k: 'text' as const } : {});
 

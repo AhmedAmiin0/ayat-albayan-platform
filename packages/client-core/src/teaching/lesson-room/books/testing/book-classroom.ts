@@ -12,12 +12,21 @@ const nextId = () => {
 export function aBookClassroom(first: readonly BookSender[] = []) {
   const memory = createMemoryBookRoom();
   const stores: BookStore[] = [];
+  const offs = new Map<BookStore, () => void>();
+  const connect = (store: BookStore, lostForMs = 0) =>
+    offs.set(store, connectBook(store, memory.join(store.me, { lostForMs })));
   const join = (who: BookSender): BookStore => {
     const store = createBookStore(who, nextId);
-    connectBook(store, memory.join(who));
+    connect(store);
     stores.push(store);
     return store;
   };
+  /** The same viewer drops off the room and comes back on a channel that loses what it sends. */
+  const rejoin = (store: BookStore, lostForMs = 0) => {
+    offs.get(store)?.();
+    memory.leave(store.me.identity);
+    connect(store, lostForMs);
+  };
   first.forEach(join);
-  return { memory, stores, join };
+  return { memory, stores, join, rejoin };
 }

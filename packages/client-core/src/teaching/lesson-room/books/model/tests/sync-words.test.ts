@@ -9,7 +9,7 @@ import {
   VERSION,
 } from '../../testing/book-state.builder';
 import { reduceBook } from '../book-reducer';
-import { bookSyncMessages } from '../book-sync';
+import { bookSyncMessages, lacksBook } from '../book-sync';
 
 type Sync = BookMessageOf<'sync'>;
 const sync = (patch: Partial<Sync>): Sync => ({
@@ -82,5 +82,13 @@ describe('typed book sync (docs/74 Phase 2)', () => {
     expect(chunks.flatMap((c) => c.wm ?? [])).toHaveLength(300);
     expect(chunks.every((c) => JSON.stringify(c).length <= 2000)).toBe(true);
     expect(BOOK_MESSAGE_MAX_BYTES).toBe(200);
+  });
+});
+
+describe('a word mark for a book this viewer lost asks for the page (docs/74 Phase 2)', () => {
+  it('a leader word mark with no book open counts as a lost open', () => {
+    const msg = { t: 'wmark', id: MARK_ID, p: 1, n: 1, h: 0, w: 0, k: 'mistake' } as const;
+    expect(lacksBook(aBookState().build(), { msg, from: TEACHER })).toBe(true);
+    expect(lacksBook(aBookState().typedOpened(1).build(), { msg, from: TEACHER })).toBe(false);
   });
 });
