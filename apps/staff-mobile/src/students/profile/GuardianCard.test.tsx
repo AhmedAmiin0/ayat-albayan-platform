@@ -7,8 +7,7 @@ import { InChatProvider } from '@/core/nav/tree-base';
 import { GuardianCard } from './GuardianCard';
 
 const guardian = { id: 'g1', name: 'أم يوسف', phone_e164: '+966552147730' };
-const styleOf = (name: string) =>
-  StyleSheet.flatten(screen.getByRole('button', { name }).props.style);
+const styleOf = (name: string) => StyleSheet.flatten(screen.getByRole('button', { name }).props.style);
 
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 

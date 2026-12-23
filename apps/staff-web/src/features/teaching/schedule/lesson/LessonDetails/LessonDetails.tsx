@@ -49,16 +49,11 @@ export function LessonDetails({
         <DetailRow label={t.schedule.time}>
           <span className="block">{`${lessonWhenAt(at, { tz, ...clock })} ${t.schedule.viewerTime}`}</span>
           {studentTimes(lesson, tz, clock).map((line) => (
-            <span key={line} className="block text-xs text-ink-2">
-              {line}
-            </span>
+            <span key={line} className="block text-xs text-ink-2">{line}</span>
           ))}
           {!sameClockAt(at, { a: teacherTz, b: tz }) && (
             <span className="block text-xs text-ink-2">
-              {t.schedule.teacherTime.replace(
-                '{time}',
-                timeInCity(lesson.starts_at, teacherTz, clock),
-              )}
+              {t.schedule.teacherTime.replace('{time}', timeInCity(lesson.starts_at, teacherTz, clock))}
             </span>
           )}
           <EditTimeLink lesson={lesson} onEdit={onEditTime} />
@@ -72,13 +67,7 @@ export function LessonDetails({
         <DetailRow label={t.schedule.duration}>{lengthText(mins)}</DetailRow>
         <DetailRow label={t.schedule.teacher}>
           <span className="flex flex-wrap items-center gap-2.5">
-            <Avatar
-              name={teacherLabel(lesson.teacher)}
-              id={lesson.teacher.id}
-              src={lesson.teacher.avatar_url}
-              size="md"
-              decorative
-            />
+            <Avatar name={teacherLabel(lesson.teacher)} id={lesson.teacher.id} src={lesson.teacher.avatar_url} size="md" decorative />
             {teacherLabel(lesson.teacher)}
             <LessonChat who="teacher" id={lesson.teacher.id} name={teacherLabel(lesson.teacher)} />
           </span>
@@ -88,13 +77,7 @@ export function LessonDetails({
             <span key={s.id} className="me-3 inline-flex flex-wrap items-baseline gap-1.5">
               {s.name}
               <Ltr className="text-xs text-ink-3">{s.code}</Ltr>
-              {s.unpaid && (
-                <StatusChip
-                  {...subscriptionStatusStyle.unpaid}
-                  label={t.subscriptions.unpaidFlag}
-                  size="sm"
-                />
-              )}
+              {s.unpaid && <StatusChip {...subscriptionStatusStyle.unpaid} label={t.subscriptions.unpaidFlag} size="sm" />}
               <LessonChat who="student" id={s.id} name={s.name} />
             </span>
           ))}
@@ -105,15 +88,8 @@ export function LessonDetails({
           ) : lesson.meeting_link ? (
             // docs/07: the URL on its own one-line selectable row, then the full-width link button.
             <span className="grid gap-1.5">
-              <Ltr className="block max-w-full truncate text-xs text-ink-3">
-                {lesson.meeting_link.replace(/^https?:\/\//, '')}
-              </Ltr>
-              <a
-                href={lesson.meeting_link}
-                target="_blank"
-                rel="noreferrer"
-                className={buttonVariants({ variant: 'secondary' })}
-              >
+              <Ltr className="block max-w-full truncate text-xs text-ink-3">{lesson.meeting_link.replace(/^https?:\/\//, '')}</Ltr>
+              <a href={lesson.meeting_link} target="_blank" rel="noreferrer" className={buttonVariants({ variant: 'secondary' })}>
                 {t.lessons.join}
               </a>
             </span>
@@ -128,9 +104,7 @@ export function LessonDetails({
           <DetailRow label={t.schedule.needsReview}>
             <span className="block text-danger">{t.schedule.generatedConflict}</span>
             {lesson.conflicts.map((c, i) => (
-              <span key={`${c.kind}-${i}`} className="block text-xs text-ink-2">
-                {conflictText(c, { ...clock, tz }, teacherTz)}
-              </span>
+              <span key={`${c.kind}-${i}`} className="block text-xs text-ink-2">{conflictText(c, { ...clock, tz }, teacherTz)}</span>
             ))}
           </DetailRow>
         )}

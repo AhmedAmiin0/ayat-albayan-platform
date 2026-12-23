@@ -34,12 +34,7 @@ export function LessonDetailsSheet<L extends DetailsLesson>(props: LessonDetails
   const title = lesson ? lesson.students.map((s) => s.name).join(t.common.listSeparator) : '';
   return (
     <>
-      <Modal
-        visible={lesson !== null}
-        animationType="slide"
-        presentationStyle="pageSheet"
-        onRequestClose={onClose}
-      >
+      <Modal visible={lesson !== null} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
         <Screen sheet>
           <ScreenHeader
             size="h2"

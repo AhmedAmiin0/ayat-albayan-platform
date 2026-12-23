@@ -36,43 +36,22 @@ export function StudentLessonPanel({ lesson, firstName, now, pending, error, onJ
   const [name, setName] = useState('');
   const state = windowStateAt(lesson.window, now);
   const title = isLessonNow(lesson, now) ? t.studentLink.page.now : t.studentLink.page.next;
-  const waiting =
-    state === 'early' ? opensAtText(lesson.window.opens_at, clock.cycle) : t.classroom.closedHint;
+  const waiting = state === 'early' ? opensAtText(lesson.window.opens_at, clock.cycle) : t.classroom.closedHint;
   return (
     <>
       <section aria-label={title} className="grid gap-1">
         <h2 className="font-display text-h3 font-bold">{title}</h2>
         <p className="text-body">{lessonWhenAt(new Date(lesson.starts_at), { tz, ...clock })}</p>
-        {lesson.teacher_name && (
-          <p className="text-sm text-ink-2">
-            {t.studentLink.page.with.replace('{teacher}', lesson.teacher_name)}
-          </p>
-        )}
+        {lesson.teacher_name && <p className="text-sm text-ink-2">{t.studentLink.page.with.replace('{teacher}', lesson.teacher_name)}</p>}
       </section>
       <Field label={t.studentLink.page.name}>
-        {(p) => (
-          <Input
-            {...p}
-            value={name}
-            maxLength={30}
-            autoComplete="off"
-            placeholder={firstName}
-            onChange={(e) => setName(e.target.value)}
-          />
-        )}
+        {(p) => <Input {...p} value={name} maxLength={30} autoComplete="off" placeholder={firstName} onChange={(e) => setName(e.target.value)} />}
       </Field>
       {error !== null && <FormAlert>{problemText(error, clock.cycle)}</FormAlert>}
-      <Button
-        type="button"
-        size="lg"
-        disabled={state !== 'open' || pending}
-        onClick={() => onJoin(name.trim())}
-      >
+      <Button type="button" size="lg" disabled={state !== 'open' || pending} onClick={() => onJoin(name.trim())}>
         {pending ? t.classroom.joining : t.studentLink.page.enter}
       </Button>
-      {state !== 'open' && (
-        <p className="text-xs text-ink-3">{`${waiting} · ${t.studentLink.page.autoHint}`}</p>
-      )}
+      {state !== 'open' && <p className="text-xs text-ink-3">{`${waiting} · ${t.studentLink.page.autoHint}`}</p>}
     </>
   );
 }

@@ -24,10 +24,7 @@ describe('GuestJoinPage for a link that names its student', () => {
 
   it('has no name field and joins with an empty body', async () => {
     fetchMock.mockResolvedValue(
-      new Response(
-        JSON.stringify({ url: 'wss://lk', token: 'g', room: 'lesson-1', role: 'guest' }),
-        { status: 200 },
-      ),
+      new Response(JSON.stringify({ url: 'wss://lk', token: 'g', room: 'lesson-1', role: 'guest' }), { status: 200 }),
     );
     const client = open(true);
     expect(screen.queryByLabelText(new RegExp(t.classroom.guest.name))).toBeNull();

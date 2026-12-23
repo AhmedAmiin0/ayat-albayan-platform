@@ -13,11 +13,7 @@ const LESSON = {
   starts_at: '2026-10-05T16:00:00.000Z',
   ends_at: '2026-10-05T17:00:00.000Z',
   teacher_name: 'أبرار',
-  window: {
-    state: 'early',
-    opens_at: '2026-10-05T15:45:00.000Z',
-    closes_at: '2026-10-05T19:00:00.000Z',
-  },
+  window: { state: 'early', opens_at: '2026-10-05T15:45:00.000Z', closes_at: '2026-10-05T19:00:00.000Z' },
 };
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status });
 const page = (lesson: unknown = LESSON) => json(200, { first_name: 'سهيلة', lesson });
@@ -44,27 +40,18 @@ describe('StudentLinkPage /s/:token', () => {
     vi.setSystemTime(new Date('2026-10-05T15:00:00Z'));
     fetchMock.mockResolvedValue(page());
     show();
-    expect(
-      await screen.findByText(t.studentLink.page.greeting.replace('{name}', 'سهيلة')),
-    ).toBeTruthy();
+    expect(await screen.findByText(t.studentLink.page.greeting.replace('{name}', 'سهيلة'))).toBeTruthy();
     expect(screen.getByRole('heading', { name: t.studentLink.page.next })).toBeTruthy();
     expect(screen.getByText(t.studentLink.page.with.replace('{teacher}', 'أبرار'))).toBeTruthy();
-    expect(screen.getByRole('button', { name: t.studentLink.page.enter })).toHaveProperty(
-      'disabled',
-      true,
-    );
+    expect(screen.getByRole('button', { name: t.studentLink.page.enter })).toHaveProperty('disabled', true);
     expect(screen.queryByText(t.classroom.recordedNotice)).toBeNull();
     expect(String(fetchMock.mock.calls[0]?.[0])).toContain('/public/student/tok-1');
   });
 
   it('during the window: joins as a guest (no name needed) and opens the room', async () => {
     vi.setSystemTime(new Date('2026-10-05T16:05:00Z'));
-    fetchMock.mockResolvedValueOnce(
-      page({ ...LESSON, window: { ...LESSON.window, state: 'open' } }),
-    );
-    fetchMock.mockResolvedValueOnce(
-      json(200, { url: 'wss://lk', token: 'g', room: 'lesson-l-1', role: 'guest' }),
-    );
+    fetchMock.mockResolvedValueOnce(page({ ...LESSON, window: { ...LESSON.window, state: 'open' } }));
+    fetchMock.mockResolvedValueOnce(json(200, { url: 'wss://lk', token: 'g', room: 'lesson-l-1', role: 'guest' }));
     const client = show();
     expect(await screen.findByRole('heading', { name: t.studentLink.page.now })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: t.studentLink.page.enter }));
