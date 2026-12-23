@@ -1,6 +1,6 @@
 # Nightly copy of the production database OUTSIDE Supabase (docs/backups.md): pg_dump of the
-# public and auth schemas, encrypted with the owner's age PUBLIC key before it touches the disk,
-# kept as a workflow artifact for 90 days. The repository is public: only the encrypted file is
+# public and auth schemas and of the list of applied migrations, encrypted with the owner's age
+# PUBLIC key before it touches the disk, kept as a workflow artifact for 90 days. The repository is public: only the encrypted file is
 # ever stored, and the log never shows the URL, the host or any row.
 # Switched off until the db-backup environment has the BACKUP_AGE_RECIPIENT variable and a DB URL
 # (its SUPABASE_DB_URL secret, else the repository's STAGING_DATABASE_URL): until then every run
@@ -79,9 +79,12 @@ jobs:
           name="ayat-db-$(date -u +%Y-%m-%dT%H%MZ).dump.age"
           err="$RUNNER_TEMP/pg_dump.err"
           bytes="$RUNNER_TEMP/pg_dump.bytes"
+          # A restore builds the schema from the migrations listed in supabase_migrations and checks its
+          # rights against the ones in the dump (docs/backups.md «Restore», which ci runs on this command).
+          # --strict-names: a schema that is not there fails the night instead of being left out.
           # The plain dump only ever flows through the pipe into age; its byte count is kept.
-          if ! "$PG_DUMP" --dbname="$DB_URL" --format=custom --no-owner --no-privileges \
-            --schema=public --schema=auth 2> "$err" \
+          if ! "$PG_DUMP" --dbname="$DB_URL" --format=custom --no-owner --strict-names \
+            --schema=public --schema=auth --schema=supabase_migrations 2> "$err" \
             | tee >(wc -c > "$bytes") | age -r "$AGE_RECIPIENT" > "backup/$name"; then
             # pg_dump's own message may name the host: only its line count is shown.
             echo "::error::pg_dump or age failed ($(wc -l < "$err") error lines kept out of the log); test the connection from a trusted machine (docs/backups.md)"
