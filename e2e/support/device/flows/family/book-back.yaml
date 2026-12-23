@@ -1,0 +1,23 @@
+# After a change of screen or font: back in the lesson, following the teacher's book, whether the
+# app kept the room or started again.
+appId: com.ayatalbayan.family
+---
+- launchApp:
+    stopApp: false
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      notVisible:
+        id: 'book-where'
+    commands:
+      - tapOn: 'الرئيسية'
+      - tapOn: 'ادخل الحلقة'
+      - extendedWaitUntil:
+          visible: 'انضم الآن'
+          timeout: 30000
+      - tapOn: 'انضم الآن'
+- extendedWaitUntil:
+    visible:
+      id: 'book-page'
+    timeout: 60000
+- waitForAnimationToEnd

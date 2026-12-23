@@ -1,0 +1,30 @@
+# After a change of screen or font: back in the lesson (LESSON) with the book (TITLE) open, whether
+# the app kept the room or started again.
+appId: com.ayatalbayan.admin
+---
+- launchApp:
+    stopApp: false
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      notVisible:
+        id: 'book-where'
+    commands:
+      - openLink: ayatalbayan://room/lesson/${LESSON}
+      - extendedWaitUntil:
+          visible: 'انضم الآن'
+          timeout: 30000
+      - tapOn: 'انضم الآن'
+      - extendedWaitUntil:
+          visible: 'غادر'
+          timeout: 30000
+      - scrollUntilVisible:
+          element: 'الكتب|كتاب معروض'
+          direction: DOWN
+      - tapOn: 'الكتب|كتاب معروض'
+      - tapOn: '${TITLE}'
+- extendedWaitUntil:
+    visible:
+      id: 'book-where'
+    timeout: 30000
+- waitForAnimationToEnd

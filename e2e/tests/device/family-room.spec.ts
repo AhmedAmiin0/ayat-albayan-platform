@@ -3,6 +3,7 @@ import {
   finishRecording,
   flows,
   longConsent,
+  pageShares,
   saveLogs,
   seedDeviceFamily,
   startRecording,
@@ -49,8 +50,12 @@ test.describe('the family app in a live lesson', () => {
     failed.push(...flows([['family/follow-quran', {}]]));
     await teacherBook(teacher, BOOK);
     failed.push(...flows([['family/follow-book', {}]]));
+    const page = pageShares('student', ['family/book-back', {}]);
     saveLogs('family-room');
     await teacher.context().close();
-    expect(failed).toEqual([]);
+    expect([...failed, ...page.failed]).toEqual([]);
+    // A student's page area keeps 60 % of the phone, and never under 40 % small or in a large font.
+    expect(page.normal).toBeGreaterThanOrEqual(0.6);
+    expect(Math.min(page.small, page.font)).toBeGreaterThanOrEqual(0.4);
   });
 });

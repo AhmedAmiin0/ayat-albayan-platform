@@ -36,3 +36,12 @@ export interface CaptureResult {
 
 /** One step of a phone run: a Maestro flow with its values, or an adb action in between. */
 export type Step = readonly [string, Record<string, string>] | (() => void);
+
+/** The page area's share of the window under each look of the phone. */
+export interface PageShares {
+  normal: number;
+  small: number;
+  font: number;
+  /** Flows that could not bring the page back after a change of screen or font. */
+  failed: string[];
+}

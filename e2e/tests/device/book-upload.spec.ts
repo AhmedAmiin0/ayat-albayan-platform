@@ -4,7 +4,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test } from '../../support/core/fixtures';
 import { USERS } from '../../support/core/users';
-import { dumpUi, flows, PACKAGE, saveLogs, seedDeviceFamily, shell } from '../../support/device';
+import {
+  dumpUi,
+  flows,
+  PACKAGE,
+  pageShares,
+  saveLogs,
+  seedDeviceFamily,
+  shell,
+} from '../../support/device';
 import { grantRoom } from '../../support/device/share-voice';
 import { bookPdf, bookVersion } from '../../support/teaching/book-pdf';
 import { bookByTitle, finishRender } from '../../support/teaching/books-seed';
@@ -33,7 +41,10 @@ test.describe('a teacher uploads a book on the phone', () => {
   test('picks a 14 MB PDF in the lesson, then opens it', async ({ browser }) => {
     test.setTimeout(25 * 60_000);
     const family = await seedDeviceFamily(false);
-    const pdf = Buffer.concat([bookPdf({ pages: PAGES, label: 'phone' }), Buffer.alloc(PADDING, 32)]);
+    const pdf = Buffer.concat([
+      bookPdf({ pages: PAGES, label: 'phone' }),
+      Buffer.alloc(PADDING, 32),
+    ]);
     onPhone(pdf);
     const { email, password } = USERS.teacher;
     const failed = flows([
@@ -50,7 +61,12 @@ test.describe('a teacher uploads a book on the phone', () => {
     await finishRender(browser, { title: TITLE, pages: PAGES });
     failed.push(...flows([['teacher/book-open', { TITLE }]]));
     dumpUi('book-open');
+    const back = ['teacher/book-back', { LESSON: family.lessonId, TITLE }] as const;
+    const page = pageShares('teacher', back);
     saveLogs('book-open');
-    expect(failed).toEqual([]);
+    expect([...failed, ...page.failed]).toEqual([]);
+    // The page area keeps half the phone, and never under 40 % on a small phone or a large font.
+    expect(page.normal).toBeGreaterThanOrEqual(0.5);
+    expect(Math.min(page.small, page.font)).toBeGreaterThanOrEqual(0.4);
   });
 });
