@@ -10,7 +10,7 @@ import { useOpenLesson } from '@/links/use-open-lesson';
 import { failedEmpty, ownerChildren } from './lesson-link-screen.helpers';
 
 /** link/join/[id] and link/lesson/[id]: the lesson id, checked by lessonTarget (rule 12). */
-const paramsSchema = z.object({ id: z.string() });
+const paramsSchema = z.object({ id: z.string().catch('') });
 
 export function useLessonLinkScreen(): LessonLinkScreenView {
   const { id } = paramsSchema.parse(useLocalSearchParams());

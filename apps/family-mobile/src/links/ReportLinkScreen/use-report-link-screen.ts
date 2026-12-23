@@ -9,8 +9,8 @@ import { linkUrlOf } from '@/links/link-path';
 import type { ReportLinkScreenView } from './ReportLinkScreen.types';
 import { isGoneLink } from './report-link.helpers';
 
-/** link/report/[id]: the link's public id, checked before it is read (rule 12). */
-const paramsSchema = z.object({ id: z.string() });
+/** link/report/[id]: the public id, checked before it is read; a link with none is invalid. */
+const paramsSchema = z.object({ id: z.string().catch('') });
 
 export function useReportLinkScreen(): ReportLinkScreenView {
   const { id } = paramsSchema.parse(useLocalSearchParams());

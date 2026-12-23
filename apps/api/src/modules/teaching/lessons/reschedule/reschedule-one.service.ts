@@ -41,6 +41,11 @@ const movedAway = (old: LessonRow, reason: string | undefined) => ({
   chargeable: false,
   ...(reason ? { cancel_reason: reason } : {}),
 });
+
+/** The lesson's own teacher and start: no move at all, so nobody is told of one. */
+const isUnmoved = (old: LessonRow, { teacherId = old.teacher_id, startsAt }: One) =>
+  teacherId === old.teacher_id && Date.parse(startsAt) === Date.parse(old.starts_at);
+
 type RescheduleOneInput = { lessonId: string; body: One; actor: AuthUser };
 
 /**
@@ -48,7 +53,8 @@ type RescheduleOneInput = { lessonId: string; body: One; actor: AuthUser };
  * (chargeable false) and a new row with the same rule_id + rescheduled_from_id takes the new
  * time; students copied, confirmation queued, one transaction. A clash (including an occurrence
  * its rule will still generate there) blocks unless the admin gives an override reason. The moved
- * row never holds its rule's slot, so moving back to the old time works. Returns the new id.
+ * row never holds its rule's slot, so moving back to the old time works. Returns the new id, or
+ * the same one, with nothing written, when neither the time nor the teacher changes.
  */
 @Injectable()
 export class RescheduleOneService {
@@ -61,6 +67,7 @@ export class RescheduleOneService {
   async reschedule({ lessonId, body, actor }: RescheduleOneInput): Promise<string> {
     const old = await this.store.get(lessonId);
     if (!isOpenLesson(old.status)) throw invalidTransition(old.status, 'reschedule');
+    if (isUnmoved(old, body)) return old.id;
     const teacherId = body.teacherId ?? old.teacher_id;
     const meetingLink = await this.linkFor(old, teacherId);
     const startsAt = new Date(body.startsAt);
