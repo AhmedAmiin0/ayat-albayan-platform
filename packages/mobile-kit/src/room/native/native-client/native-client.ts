@@ -3,6 +3,7 @@ import type { LiveKitNative } from '../livekit-native';
 import { localControls } from '../native-local';
 import { roomStore } from '../native-store';
 import { nativeData } from './native-data';
+import { steadyEngine } from './steady-engine';
 
 /**
  * The real client: one livekit-client Room behind RoomClient (the web's livekit-room.ts, for the
@@ -29,6 +30,7 @@ export function createNativeClient({ lk }: LiveKitNative): RoomClient {
       await room.connect(join.url, join.token);
       if (closed) void room.disconnect();
       ensureOpen();
+      steadyEngine(room.engine);
       await local.start(media);
       ensureAlive();
       store.setStatus('connected');
