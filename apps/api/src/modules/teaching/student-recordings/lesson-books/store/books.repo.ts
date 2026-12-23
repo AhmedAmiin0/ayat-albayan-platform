@@ -4,12 +4,14 @@ import { DB, type Db } from '@/common/db/db.module';
 import { done, maybe, one, rows, type PgErrorMap } from '@/common/db/errors';
 import { conflict, notFound } from '@/common/http/errors';
 import { toRoomBooks } from './books.mapper';
-import type { BookRow, NewBook, RoomKinds } from './books.types';
+import type { BookRow, NewBook, OwnPendingRow, RoomKinds } from './books.types';
 
 const COLUMNS =
   'id, title, kind, status, failure_reason, page_count, version, audience, owner_teacher_id, enabled, created_at, updated_at, source_path, files_path, lesson_book_teachers(teacher_id)';
 /** The library stays far below this (a few dozen books). */
 const LIST_MAX = 500;
+/** The sheet names at most this many of a teacher's own uploads still on their way. */
+const OWN_PENDING_MAX = 5;
 
 const ASSIGN_ERRORS: PgErrorMap = {
   raised: {
@@ -86,6 +88,19 @@ export class BooksRepo {
   async roomBooks(teacherId: string, kinds: RoomKinds): Promise<LessonRoomBookList> {
     const args = { p_teacher: teacherId, p_kinds: [...kinds] };
     return toRoomBooks(rows(await this.db.rpc('lesson_room_books_of', args)));
+  }
+
+  /**
+   * This teacher's own uploads that reached the render queue and are not ready: processing, or
+   * failed since `since`. A refused or abandoned upload was never queued (lesson_books_owner_idx).
+   */
+  async ownPending(teacherId: string, since: Date): Promise<OwnPendingRow[]> {
+    const q = this.db.from('lesson_books').select('id, title, status, failure_reason');
+    const own = q.eq('owner_teacher_id', teacherId).eq('audience', 'owner');
+    const failedSince = `and(status.eq.failed,updated_at.gte.${since.toISOString()})`;
+    const open = own.not('render_queued_at', 'is', null).or(`status.eq.processing,${failedSince}`);
+    const newest = open.order('updated_at', { ascending: false });
+    return rows(await newest.range(0, OWN_PENDING_MAX - 1));
   }
 
   async mayOpen(bookId: string, teacherId: string): Promise<boolean> {

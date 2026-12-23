@@ -28,7 +28,8 @@ const ROUTES = {
 } satisfies Record<string, { method: BookMethod; url: string; body?: object }>;
 
 // docs/74: books.manage (seeded to the admin, grantable to a teacher) is the library; every
-// teacher holds books.upload_own (docs/78) and uploads its own books; a guardian nothing.
+// teacher holds books.upload_own (docs/78) and uploads its own books; a guardian and an
+// assistant nothing.
 type RouteName = keyof typeof ROUTES;
 const refused = (): Record<RouteName, number> => ({
   list: 403,
@@ -48,8 +49,9 @@ const MATRIX: Record<BookWho, Record<RouteName, number>> = {
   uploader: ownUploads,
   teacher: ownUploads,
   guardian: refused(),
+  assistant: refused(),
 };
-const WHO: BookWho[] = ['admin', 'librarian', 'uploader', 'teacher', 'guardian'];
+const WHO: BookWho[] = ['admin', 'librarian', 'uploader', 'teacher', 'guardian', 'assistant'];
 
 describe('the library permission matrix (docs/74)', () => {
   let t: App;

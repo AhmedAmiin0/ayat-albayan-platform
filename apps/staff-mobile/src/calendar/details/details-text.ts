@@ -1,3 +1,4 @@
+import { localizedName } from '@ab/core';
 import { reportBlock } from '@ab/shared';
 import type { LessonStudentView, LessonView } from '@ab/schedule';
 import { otherZoneClock, RIYADH_TZ, type ClockCycle } from '@ab/time';
@@ -57,7 +58,9 @@ const weekdays: Record<string, string | undefined> = t.enums.weekday;
 
 /** A zone without a translated city keeps its id (LTR). */
 export function inCity(iso: string, tz: string, cycle: ClockCycle): string {
-  return t.schedule.inCity.replace('{time}', clockIn(new Date(iso), tz, cycle)).replace('{city}', cities[tz] ?? ltr(tz));
+  return t.schedule.inCity
+    .replace('{time}', clockIn(new Date(iso), tz, cycle))
+    .replace('{city}', cities[tz] ?? ltr(tz));
 }
 
 /** On the viewer's clock tz (docs/34). */
@@ -94,12 +97,17 @@ export function lengthLine(lesson: Pick<DetailsLesson, 'starts_at' | 'ends_at'>)
 }
 
 /** Rule days are kept in the first student's zone, so the time is read there; null if one-off. */
-export function seriesLine(lesson: Pick<DetailsLesson, 'rule_id' | 'rule_byday' | 'starts_at' | 'students'>, cycle: ClockCycle): string | null {
+export function seriesLine(
+  lesson: Pick<DetailsLesson, 'rule_id' | 'rule_byday' | 'starts_at' | 'students'>,
+  cycle: ClockCycle,
+): string | null {
   const days = lesson.rule_byday ?? [];
   if (!lesson.rule_id || days.length === 0) return null;
   const tz = lesson.students[0]?.tz ?? RIYADH_TZ;
   const names = [...days].sort((a, b) => a - b).map((d) => weekdays[String(d)] ?? String(d));
-  return t.lessons.sheet.series.replace('{days}', names.join(t.common.listSeparator)).replace('{time}', inCity(lesson.starts_at, tz, cycle));
+  return t.lessons.sheet.series
+    .replace('{days}', names.join(t.common.listSeparator))
+    .replace('{time}', inCity(lesson.starts_at, tz, cycle));
 }
 
 export type ReportState = 'submitted' | 'draft' | 'none';
@@ -122,15 +130,27 @@ export function reportState(
 }
 
 /** Sales opens any student's details; in the admin tree (base '') the admin's quick view. */
-export function studentHref(role: DetailsRole, student: Pick<DetailsStudent, 'id'>, base: TreeBase = '/sales'): string {
+export function studentHref(
+  role: DetailsRole,
+  student: Pick<DetailsStudent, 'id'>,
+  base: TreeBase = '/sales',
+): string {
   if (role === 'teacher') return `/teacher/students/${student.id}`;
   if (role === 'sales' && base === '/sales') return `/sales/students/${student.id}`;
   return `/students/${student.id}`;
 }
 
 /** The teacher's report form, the admin's sent report; none for sales. */
-export function reportHref(role: DetailsRole, lesson: Pick<DetailsLesson, 'id'>, student: DetailsStudent): string | null {
+export function reportHref(
+  role: DetailsRole,
+  lesson: Pick<DetailsLesson, 'id'>,
+  student: DetailsStudent,
+): string | null {
   if (role === 'teacher') return `/teacher/reports/${lesson.id}`;
-  if (role === 'admin' && student.report?.status === 'submitted') return `/students/reports/view/${student.report.id}`;
+  if (role === 'admin' && student.report?.status === 'submitted')
+    return `/students/reports/view/${student.report.id}`;
   return null;
 }
+
+export const teacherLabel = (teacher: DetailsLesson['teacher']): string =>
+  localizedName({ ar: teacher.display_name_ar, en: teacher.display_name_en ?? null }, locale);

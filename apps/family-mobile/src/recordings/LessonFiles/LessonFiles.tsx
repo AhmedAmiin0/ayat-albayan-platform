@@ -1,11 +1,11 @@
-import { ErrorLine, InsetGroup, ListRow, Section, t } from '@ab/mobile-kit';
+import { ErrorLine, InsetGroup, ListRow, PhotoViewer, Section, t } from '@ab/mobile-kit';
 import { LessonFileRow } from '@/recordings/LessonFileRow';
 import type { LessonFilesProps } from './LessonFiles.types';
 import { useLessonFiles } from './use-lesson-files';
 
-/** The report's PDF first, then the files staff shared. */
+/** The report's PDF first, then the files staff shared; a picture opens in the app's viewer. */
 export function LessonFiles({ studentId, reportId, files }: LessonFilesProps) {
-  const { pdf, open, title } = useLessonFiles({ studentId, files });
+  const { pdf, open, openFile, title, picture, close } = useLessonFiles({ studentId, files });
   return (
     <Section title={title}>
       <InsetGroup>
@@ -15,10 +15,11 @@ export function LessonFiles({ studentId, reportId, files }: LessonFilesProps) {
           onPress={() => pdf.mutate({ studentId, kind: 'reports', id: reportId })}
         />
         {files.map((file) => (
-          <LessonFileRow key={file.id} file={file} studentId={studentId} onOpen={open.mutate} />
+          <LessonFileRow key={file.id} file={file} studentId={studentId} onOpen={openFile} />
         ))}
       </InsetGroup>
       {pdf.isError || open.isError ? <ErrorLine message={t.lessonFiles.fileFailed} /> : null}
+      {picture ? <PhotoViewer uri={picture.uri} label={picture.label} onClose={close} /> : null}
     </Section>
   );
 }

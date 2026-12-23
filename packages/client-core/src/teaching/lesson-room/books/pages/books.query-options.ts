@@ -1,4 +1,9 @@
-import { lessonBookRoutes, type BookPages, type TypedBookText } from '@ab/shared';
+import {
+  lessonBookRoutes,
+  type BookPages,
+  type LessonRoomBookList,
+  type TypedBookText,
+} from '@ab/shared';
 import type { Call } from '../../../../core/http';
 import { routeQuery } from '../../../../core/query';
 import { bookKeys } from './books.keys';
@@ -18,9 +23,22 @@ import type {
 export const BOOK_PAGE_STALE_MS = 8 * 60_000;
 const BOOK_PAGE_GC_MS = 10 * 60_000;
 
+export const BOOK_PREPARING_EVERY_MS = 4000;
+
+const preparing = (list: LessonRoomBookList | undefined): boolean =>
+  (list?.own_pending ?? []).some((book) => book.status === 'processing');
+
+/** How soon the sheet reads its list again: only while the teacher's own book is processing. */
+export const preparingEvery = (list: LessonRoomBookList | undefined): number | false =>
+  preparing(list) ? BOOK_PREPARING_EVERY_MS : false;
+
 /** GET /lessons/:id/books?typed=1: what the lesson's teacher may open now, typed books too. */
-export const lessonBooksQuery = (call: Call, lessonId: string): LessonBooksQuery =>
-  routeQuery(call, lessonBookRoutes.list, { id: lessonId, typed: '1' });
+export const lessonBooksQuery = (call: Call, lessonId: string): LessonBooksQuery => ({
+  ...routeQuery(call, lessonBookRoutes.list, { id: lessonId, typed: '1' }),
+  // poll: no Realtime channel carries lesson_book.updated to staff clients yet; read again only
+  // while the sheet is open (its query is enabled) and the teacher's own upload is processing.
+  refetchInterval: (query) => preparingEvery(query.state.data),
+});
 
 function pageOf(answer: BookPages, page: number): BookPageView {
   const signed = answer.pages.find((p) => p.page === page);

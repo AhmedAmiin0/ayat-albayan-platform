@@ -22,6 +22,7 @@ const show = (role: DetailsRole, over: Partial<LessonView> = {}) =>
   renderWithQuery(
     <DetailsAbout
       role={role}
+      onLeave={jest.fn()}
       lesson={lesson({ id: 'l-1', meeting_link: URL, platform_classroom: false, ...over })}
     />,
   );

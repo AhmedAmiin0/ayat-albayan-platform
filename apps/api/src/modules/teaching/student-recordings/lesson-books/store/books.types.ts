@@ -46,3 +46,12 @@ export interface TypedBookRef {
   id: string;
   version: string;
 }
+
+/** An own upload the room's sheet shows until it is ready. */
+export type OwnPendingRow = Pick<
+  Tables<'lesson_books'>,
+  'id' | 'title' | 'status' | 'failure_reason'
+>;
+
+/** bookApi.failure's texts as the server writes them into failure_reason, by key. */
+export type FailureTexts = Readonly<Record<string, string>>;

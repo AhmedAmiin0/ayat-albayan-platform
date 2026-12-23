@@ -18,6 +18,7 @@ import {
   BooksRepo,
   BookTextsRepo,
   type BookRow,
+  type OwnPendingRow,
 } from '@/modules/teaching/student-recordings/lesson-books/store';
 import {
   aBook,
@@ -79,7 +80,8 @@ const manifest = {
 function fakes() {
   const books = {
     roomBooks: vi.fn(async (): Promise<LessonRoomBookList> => ({ books: [] })),
-    mayOpen: vi.fn(async () => true),
+    ownPending: vi.fn(async (_teacher: string, _since: Date): Promise<OwnPendingRow[]> => []),
+    mayOpen: vi.fn(async (_book: string, _teacher: string) => true),
     byId: vi.fn(async (): Promise<BookRow | null> => aBook().ready(4).build()),
   };
   const texts = { text: vi.fn(async (): Promise<TypedBook | null> => aTypedBook()) };

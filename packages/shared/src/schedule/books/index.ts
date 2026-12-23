@@ -1,4 +1,5 @@
 export * from './books.schemas';
+export * from './own-books.schemas';
 export * from './book-pages.schemas';
 export * from './band.schemas';
 export * from './book-messages.schemas';

@@ -1,9 +1,9 @@
 import type { LessonView, TimeEditResult } from '@ab/schedule';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, vi } from 'vitest';
 import { t } from '@ab/web-kit';
-import { answered, lesson } from '@/features/teaching/schedule/lesson/lesson-fixture';
+import { answered, drawerClient, lesson } from '@/features/teaching/schedule/lesson/lesson-fixture';
 import { LessonDrawer } from '@/features/teaching/schedule/lesson/LessonDrawer';
 
 // Test data only: the drawer opened on the time edit.
@@ -11,9 +11,18 @@ import { LessonDrawer } from '@/features/teaching/schedule/lesson/LessonDrawer';
 /** Sat 3 Oct 2026, 12:00 in Cairo (UTC+3 until 29 Oct) and Riyadh. */
 export const NOW = '2026-10-03T09:00:00.000Z';
 /** A scheduled lesson tomorrow, Sun 17:00, which the edit moves. */
-export const SCHEDULED = lesson({ id: 'l-1', starts_at: '2026-10-04T14:00:00.000Z', time_edit_mode: 'move' });
+export const SCHEDULED = lesson({
+  id: 'l-1',
+  starts_at: '2026-10-04T14:00:00.000Z',
+  time_edit_mode: 'move',
+});
 /** A completed 45-minute lesson this morning, 10:00, which the edit corrects. */
-export const HELD = lesson({ id: 'l-9', status: 'completed', starts_at: '2026-10-03T07:00:00.000Z', time_edit_mode: 'correct' });
+export const HELD = lesson({
+  id: 'l-9',
+  status: 'completed',
+  starts_at: '2026-10-03T07:00:00.000Z',
+  time_edit_mode: 'correct',
+});
 
 export const SAVED: TimeEditResult = {
   lesson: answered(SCHEDULED),
@@ -35,9 +44,7 @@ export function openEditTime(l: LessonView) {
   const onDone = vi.fn();
   const onClose = vi.fn();
   render(
-    <QueryClientProvider
-      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
-    >
+    <QueryClientProvider client={drawerClient()}>
       <LessonDrawer lesson={l} onClose={onClose} onDone={onDone} />
     </QueryClientProvider>,
   );
@@ -46,14 +53,21 @@ export function openEditTime(l: LessonView) {
 }
 
 const label = (key: 'time' | 'duration' | 'reason') =>
-  key === 'time' ? new RegExp(t.lessons.timeEdit.time.replace('{city}', '.+')) : t.lessons.timeEdit[key];
+  key === 'time'
+    ? new RegExp(t.lessons.timeEdit.time.replace('{city}', '.+'))
+    : t.lessons.timeEdit[key];
 
 /** Fill the form the way a person does: selects and chips, no typing a time. */
 export const pick = {
   day: (name: RegExp) => fireEvent.click(screen.getByRole('radio', { name })),
-  time: (value: string) => fireEvent.change(screen.getByLabelText(label('time')), { target: { value } }),
-  duration: (value: number) => fireEvent.change(screen.getByLabelText(label('duration')), { target: { value: String(value) } }),
-  reason: (value: string) => fireEvent.change(screen.getByLabelText(label('reason')), { target: { value } }),
+  time: (value: string) =>
+    fireEvent.change(screen.getByLabelText(label('time')), { target: { value } }),
+  duration: (value: number) =>
+    fireEvent.change(screen.getByLabelText(label('duration')), {
+      target: { value: String(value) },
+    }),
+  reason: (value: string) =>
+    fireEvent.change(screen.getByLabelText(label('reason')), { target: { value } }),
   save: () => fireEvent.click(screen.getByRole('button', { name: t.lessons.timeEdit.submit })),
 };
 

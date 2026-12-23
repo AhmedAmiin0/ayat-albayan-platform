@@ -5,7 +5,7 @@ import { VoiceNote } from '@/recordings/VoiceNote';
 import type { LessonFileRowProps } from './LessonFileRow.types';
 import { useLessonFileRow } from './use-lesson-file-row';
 
-/** One lesson file: a voice note opens the player under it, anything else opens outside. */
+/** One lesson file: a voice note opens the player under it; a picture or a PDF is handed up. */
 export function LessonFileRow({ file, studentId, onOpen }: LessonFileRowProps) {
   const { playing, audio, press } = useLessonFileRow({ file, onOpen });
   return (

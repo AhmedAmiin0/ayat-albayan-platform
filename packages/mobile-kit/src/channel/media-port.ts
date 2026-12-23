@@ -46,6 +46,8 @@ export interface ChannelMediaPort {
   pickCamera?: () => Promise<ChannelPickedFile | null>;
   pickPdf?: () => Promise<ChannelPickedFile | null>;
   recorder?: ChannelRecorder;
+  /** Saved photos open in the kit's viewer instead of another app (the family app). */
+  photosInApp?: boolean;
   playVoice?: (input: {
     url: string;
     onStatus: (status: ChannelVoiceStatus) => void;

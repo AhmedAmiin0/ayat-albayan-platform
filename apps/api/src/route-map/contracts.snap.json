@@ -15336,6 +15336,55 @@
        "created_at"
       ]
      }
+    },
+    "own_pending": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+       },
+       "title": {
+        "type": "string"
+       },
+       "status": {
+        "type": "string",
+        "enum": [
+         "processing",
+         "failed"
+        ]
+       },
+       "failure": {
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "locked",
+           "tooManyPages",
+           "mismatch",
+           "missing",
+           "unreadable",
+           "notPdf",
+           "tooLarge",
+           "other"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       }
+      },
+      "required": [
+       "id",
+       "title",
+       "status",
+       "failure"
+      ]
+     }
     }
    },
    "required": [

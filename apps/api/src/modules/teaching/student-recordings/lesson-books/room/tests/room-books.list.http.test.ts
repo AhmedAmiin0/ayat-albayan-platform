@@ -33,7 +33,7 @@ describe('GET /lessons/:id/books', () => {
   it("the lesson's teacher gets the books open to them, as the shared rule lists them", async () => {
     t.books.roomBooks.mockResolvedValueOnce({ books: [BOOK] });
     const res = await t.call({ method: 'GET', url, who: 'teacher' });
-    expect([res.statusCode, res.json()]).toEqual([200, { books: [BOOK] }]);
+    expect([res.statusCode, res.json()]).toEqual([200, { books: [BOOK], own_pending: [] }]);
     expect(t.books.roomBooks).toHaveBeenCalledWith(LESSON_TEACHER, ['pdf']);
   });
 
@@ -41,7 +41,7 @@ describe('GET /lessons/:id/books', () => {
     const typed = { ...BOOK, kind: 'text' as const };
     t.books.roomBooks.mockResolvedValueOnce({ books: [typed] });
     const res = await t.call({ method: 'GET', url: `${url}?typed=1`, who: 'teacher' });
-    expect([res.statusCode, res.json()]).toEqual([200, { books: [typed] }]);
+    expect([res.statusCode, res.json()]).toEqual([200, { books: [typed], own_pending: [] }]);
     expect(t.books.roomBooks).toHaveBeenCalledWith(LESSON_TEACHER, ['pdf', 'text']);
     const bad = await t.call({ method: 'GET', url: `${url}?typed=yes`, who: 'teacher' });
     expect(bad.statusCode).toBe(400);

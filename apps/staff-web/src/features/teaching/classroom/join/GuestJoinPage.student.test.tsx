@@ -24,13 +24,16 @@ describe('GuestJoinPage for a link that names its student', () => {
 
   it('has no name field and joins with an empty body', async () => {
     fetchMock.mockResolvedValue(
-      new Response(JSON.stringify({ url: 'wss://lk', token: 'g', room: 'lesson-1', role: 'guest' }), { status: 200 }),
+      new Response(
+        JSON.stringify({ url: 'wss://lk', token: 'g', room: 'lesson-1', role: 'guest' }),
+        { status: 200 },
+      ),
     );
     const client = open(true);
     expect(screen.queryByLabelText(new RegExp(t.classroom.guest.name))).toBeNull();
     expect(screen.getByText(t.classroom.guest.introKnown)).toBeTruthy();
     expect(screen.queryByText(t.classroom.guest.intro)).toBeNull();
-    expect(screen.getByText(t.classroom.recordedNotice)).toBeTruthy();
+    expect(screen.queryByText(t.classroom.recordedNotice)).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: t.classroom.guest.join }));
     await waitFor(() => expect(client.connect).toHaveBeenCalledWith('wss://lk', 'g'));
     const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];

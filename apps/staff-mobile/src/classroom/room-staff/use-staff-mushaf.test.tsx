@@ -15,6 +15,12 @@ const LESSON = { kind: 'lesson', id: L } as const;
 const MARKS = [{ word: '1:1:2', kind: 'mistake', ayah: '1:1' }] as const;
 const formReads = () => mockApi.reads().filter((r) => r.path.includes('report-form'));
 
+function seeded(config: Partial<PublicSettings>) {
+  const client = freshQueryClient();
+  seedPublicConfig(client, config);
+  return client;
+}
+
 function setup(
   target: { kind: 'lesson' | 'meeting'; id: string },
   config: Partial<PublicSettings> = { classroom_mushaf_enabled: true },
@@ -71,7 +77,7 @@ test('the watch-together video follows its own admin switch', async () => {
 test('the books switch alone lets the lesson teacher save book marks with their bands', async () => {
   const config = { classroom_mushaf_enabled: false, classroom_books_enabled: true };
   const { result } = await setup(LESSON, config);
-  expect(result.current.books).toEqual({ enabled: true });
+  expect(result.current.books).toMatchObject({ enabled: true });
   await act(async () => result.current.onJoinedAs('teacher'));
   await waitFor(() => expect(result.current.books.students).toHaveLength(1));
   expect(result.current.books.onSaveMarks).toBeDefined();
@@ -83,4 +89,15 @@ test('the phone screen share follows its own admin switch (off by default)', asy
   expect(off.result.current.share).toEqual({ enabled: false });
   const on = await setup(LESSON, { classroom_phone_share_enabled: true });
   expect(on.result.current.share).toEqual({ enabled: true });
+});
+
+test('a teacher holding books.upload_own may upload a PDF in the lesson, within books_max_mb', async () => {
+  const config = { classroom_books_enabled: true, books_max_mb: 12 };
+  const { result } = await setup(LESSON, config);
+  expect(result.current.books).toMatchObject({ canUpload: false, maxMb: 12 });
+  mockApi.answer('GET', '/auth/me', { role: 'teacher', permissions: ['books.upload_own'] });
+  const granted = await renderHook(() => useStaffMushaf(LESSON), {
+    wrapper: queryWrapper(seeded({ classroom_books_enabled: true, books_max_mb: 12 })),
+  });
+  await waitFor(() => expect(granted.result.current.books.canUpload).toBe(true));
 });
