@@ -6,7 +6,7 @@ import { PDF_RUN, type PageRange } from './pdf-pages';
 import { inSlot, PdfToolError, pdfPageCount, renderPdfPages } from './pdf-render';
 import { PDF_SOCKET, readCapped } from './pdf-wire';
 import { isBookOp, openBook, pageOfStored, parseBookOp, runBookOp, type BookOp } from './book';
-import type { BookReply } from './book';
+import type { HttpAnswer } from '@ab/core';
 
 // ayat-pdf's HTTP side (docs/09 «PDF sandbox»): poppler (pdf-render.ts, unchanged: nice, choom, prlimit,
 // SIGKILL timeouts, 64 KB of stdout, the temp folder removed) on the PDF an API copy posts. Only these
@@ -62,13 +62,13 @@ async function run(op: ReadOp, bytes: Uint8Array): Promise<unknown> {
   };
 }
 
-async function readAndRun(op: ReadOp, req: IncomingMessage): Promise<BookReply | null> {
+async function readAndRun(op: ReadOp, req: IncomingMessage): Promise<HttpAnswer | null> {
   const bytes = await readCapped(req, bodyMax(op));
   return bytes ? { status: 200, body: await run(op, bytes) } : null;
 }
 
 /** /book-open writes its body to disk as it comes; /book-at reads none; the rest read it whole. */
-function take(op: Op, req: IncomingMessage): Promise<BookReply | null> {
+function take(op: Op, req: IncomingMessage): Promise<HttpAnswer | null> {
   if (op.op === 'book-open') return openBook(op, req);
   return op.op === 'book-at' ? pageOfStored(op) : readAndRun(op, req);
 }
