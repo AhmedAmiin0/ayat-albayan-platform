@@ -1,9 +1,9 @@
-import { usePullRefresh, useTabBarInset } from '@ab/mobile-kit';
+import { space, usePullRefresh, useTabBarInset } from '@ab/mobile-kit';
 import { use } from 'react';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import type { FamilyPageProps } from './FamilyPage.types';
 
-const END_PAD = 24;
+const END_PAD = space[5];
 
 /**
  * In a tab the Screen pads for the floating bar; a page pushed over the tabs has no bar, and the

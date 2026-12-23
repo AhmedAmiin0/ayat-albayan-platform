@@ -1,6 +1,6 @@
 import type { PayoutView } from '@ab/money';
 import { ScrollView } from 'react-native';
-import { KeyboardScroll, t } from '@ab/mobile-kit';
+import { KeyboardScroll, space, t } from '@ab/mobile-kit';
 import { PayoutActionBar } from './PayoutActionBar';
 import { PayoutFacts } from './PayoutFacts';
 import { PayoutPayForm } from './PayoutPayForm';
@@ -20,7 +20,7 @@ export function PayoutDetail({ payout, paying, onPaying, onNotice }: PayoutDetai
     return (
       <KeyboardScroll
         testID="payout-pay-scroll"
-        contentContainerStyle={{ gap: 16, paddingBottom: 32 }}
+        contentContainerStyle={{ gap: space[4], paddingBottom: space[6] }}
       >
         <PayoutFacts payout={payout} />
         <PayoutPayForm

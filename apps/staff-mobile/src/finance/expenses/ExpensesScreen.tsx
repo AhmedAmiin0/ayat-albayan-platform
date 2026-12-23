@@ -8,6 +8,7 @@ import {
   LazyList,
   Screen,
   ScreenHeader,
+  space,
   t,
 } from '@ab/mobile-kit';
 import { Note } from '@/core/ui/feedback/Note';
@@ -39,7 +40,7 @@ export function ExpensesScreen() {
         <KeyboardScroll
           testID="expense-form-scroll"
           style={{ flex: 1 }}
-          contentContainerStyle={{ paddingBottom: 32 }}
+          contentContainerStyle={{ paddingBottom: space[6] }}
         >
           <ExpenseForm
             categories={categories.data}
