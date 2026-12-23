@@ -16,6 +16,7 @@ export function useBookPager({ room, count }: BookPagerProps) {
       paddingHorizontal: space[3],
     },
     leads,
+    turn: leads ? ('flex' as const) : ('none' as const),
     where: t.bookRoom.where
       .replace('{page}', mushafNumber(page))
       .replace('{count}', mushafNumber(last)),
