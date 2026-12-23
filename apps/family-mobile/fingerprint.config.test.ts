@@ -3,10 +3,6 @@
  * for an OTA. The build has the EAS file variable GOOGLE_SERVICES_JSON at a machine-specific path,
  * the runner none: @expo/fingerprint hashes that file by path, so the config ignores exactly it.
  */
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-
 interface HashSource {
   type: 'file' | 'contents';
   filePath?: string;
@@ -53,12 +49,8 @@ describe('fingerprint.config.cjs', () => {
 });
 
 describe("the last build's translations (BUILD_I18N_DIR)", () => {
-  const dir = mkdtempSync(join(tmpdir(), 'build-i18n-'));
-  writeFileSync(join(dir, 'ar.json'), '{"built":"ar"}');
-  writeFileSync(join(dir, 'en.json'), '{"built":"en"}');
-  afterAll(() => {
-    rmSync(dir, { recursive: true });
-  });
+  /** The repo's own bundles stand in for the last build's (jest runs in this app's folder). */
+  const dir = '../../packages/shared/i18n';
 
   /** What gets hashed of a source read in these chunks (the tool ends a file with null). */
   const hashed = (source: HashSource, chunks: string[]): string => {
@@ -74,7 +66,8 @@ describe("the last build's translations (BUILD_I18N_DIR)", () => {
 
   it.each(['ar', 'en'])("hashes the build's %s.json instead of today's", (language) => {
     const filePath = `../../packages/shared/i18n/${language}.json`;
-    expect(hashed({ type: 'file', filePath }, ['{"new', '":1}'])).toBe(`{"built":"${language}"}`);
+    const built = jest.requireActual<object>(`@ab/shared/i18n/${language}.json`);
+    expect(JSON.parse(hashed({ type: 'file', filePath }, ['{"new', '":1}']))).toEqual(built);
   });
 
   it('hashes every other source as it is, so a native change still gives a new runtime', () => {
