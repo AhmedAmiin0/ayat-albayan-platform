@@ -31,3 +31,13 @@ test('never the camera type', () => {
 test('built from source: no prebuilt AAR could skip the patch', () => {
   expect(filesUnder(join(root, 'android')).filter((name) => name.endsWith('.aar'))).toEqual([]);
 });
+
+test('stopping the share stops the service (and its microphone type), not only a disposed track', () => {
+  const controller = readFileSync(
+    join(root, 'android/src/main/java/com/oney/WebRTCModule/ScreenCaptureController.java'),
+    'utf8',
+  );
+  expect(controller).toMatch(
+    /public boolean stopCapture\(\) \{[\s\S]*?super\.stopCapture\(\)[\s\S]*?MediaProjectionService\.abort\(context\)/,
+  );
+});

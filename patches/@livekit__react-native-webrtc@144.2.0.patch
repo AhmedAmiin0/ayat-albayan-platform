@@ -54,3 +54,25 @@ index 26e188c45c5543a73e1a5cf29c5205e4b5b32a38..8c37b47886a2447ba8584caf33d63f13
 +        }
 +    }
  }
+diff --git a/android/src/main/java/com/oney/WebRTCModule/ScreenCaptureController.java b/android/src/main/java/com/oney/WebRTCModule/ScreenCaptureController.java
+index 6841d4fc8191c3e9db6cd5c2f6ccfbd9a596a9fe..4581024202b914dfba3c2a93bc59604f6bdeb5f1 100644
+--- a/android/src/main/java/com/oney/WebRTCModule/ScreenCaptureController.java
++++ b/android/src/main/java/com/oney/WebRTCModule/ScreenCaptureController.java
+@@ -73,6 +73,17 @@ public class ScreenCaptureController extends AbstractVideoCaptureController {
+         super.dispose();
+     }
+ 
++    /**
++     * A stopped share (the app's stop button, the room left, Android's own stop) ends the foreground
++     * service with it, so the microphone type never outlives the share until the track is disposed.
++     */
++    @Override
++    public boolean stopCapture() {
++        boolean stopped = super.stopCapture();
++        MediaProjectionService.abort(context);
++        return stopped;
++    }
++
+     @Override
+     protected VideoCapturer createVideoCapturer() {
+         VideoCapturer videoCapturer =
