@@ -602,6 +602,7 @@
     }
   },
   "developOnly": [
+    "messaging/thread-summary-ticks.sql.spec.ts",
     "finance/balance-by-student.sql.spec.ts",
     "messaging/app-send-expiry.explain.sql.spec.ts",
     "messaging/number-secrets-many.sql.spec.ts",
