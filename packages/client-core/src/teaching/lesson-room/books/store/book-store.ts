@@ -11,6 +11,7 @@ import {
 } from '../model';
 import { bookState } from './book-saved';
 import type { BookSink, BookStore } from './book-store.types';
+import { openMessages } from './open-actions';
 import { newestOnWord, wordMessage } from './word-actions';
 
 interface Core {
@@ -51,13 +52,7 @@ function pageActions({ state, act }: Core) {
     next: () => turn(1),
     prev: () => turn(-1),
     open: (book: OpenBook, page = 1) =>
-      void act({
-        t: 'open',
-        b: book.id,
-        v: book.version,
-        p: page,
-        ...(book.typed === true && { k: 'text' as const }),
-      }),
+      openMessages(state.getState(), book, page).forEach((msg) => void act(msg)),
     close: () => void act({ t: 'close' }),
     setStudentPerm: (on: boolean) => void act({ t: 'perm', student: on }),
     point: (at: { p: number; x: number; y: number }) => void act({ t: 'point', ...at }),
