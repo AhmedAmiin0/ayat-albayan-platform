@@ -47,11 +47,12 @@ export class LaneTickers {
 
   /**
    * Held texts the family answered (window/) become due again. The release reads no lane, so the
-   * main lane (or a lane-less pass) runs it alone and wakes the chat lane for what it released.
+   * chat lane (short passes, never behind a main burst) or a lane-less pass runs it alone, and
+   * wakes the main lane for what it released (a notifications row among them).
    */
   async release(lane: Lane | undefined, release: () => Promise<number>): Promise<void> {
-    if (lane === 'chat') return;
+    if (lane === 'main') return;
     const released = await release();
-    if (released > 0 && lane === 'main') void this.kick('chat');
+    if (released > 0 && lane === 'chat') void this.kick('main');
   }
 }

@@ -21,8 +21,10 @@ describe('migration 20261229000620: less work per status tick', () => {
     const shared = (s: string) => s.slice(s.indexOf('begin'), s.indexOf('if not found then'));
     expect(flat(shared(after))).toBe(flat(shared(before)));
     expect(after).not.toContain('crm_conversation_ensure');
-    expect(flat(after)).toContain('if not found then delete from public.thread_summaries');
-    expect(flat(after)).toContain('return found;');
+    // DELETE resets FOUND: the answer is fixed before it, so an emptied phone gets no ensure.
+    expect(flat(after)).toContain(
+      'if not found then delete from public.thread_summaries where phone_e164 = p_phone; return false; end if; return true;',
+    );
   });
 
   it('the refresh keeps its result: the recompute, then the conversation pass', () => {

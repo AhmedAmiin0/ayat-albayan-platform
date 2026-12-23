@@ -45,10 +45,6 @@ export function reportSentPushes(report: SentReport): PushTarget[] {
   return familyTargets(event, { at: report.starts_at, students: [report.student] });
 }
 
-/** Every target login's push_notifications dedup key. */
-export const dedupKeysOf = (targets: readonly PushTarget[]): string[] =>
-  targets.flatMap((t) => t.profileIds.map((id) => pushDedupKey(t, id)));
-
 /**
  * The targets with only the logins that have no row yet: the sweep re-reads the last
  * REPORT_LOOKBACK_MIN each minute, and a login already told needs none of PushService's reads.

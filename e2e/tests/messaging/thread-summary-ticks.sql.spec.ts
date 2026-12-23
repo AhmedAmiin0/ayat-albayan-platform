@@ -79,4 +79,16 @@ test.describe('thread summary on ticks (20261229000620)', () => {
       await same(tx, B, 'a row moved here');
     });
   });
+
+  test('a phone left with no message loses its summary and keeps its conversation as it was', async () => {
+    await rolledBack(async (tx) => {
+      await insert(tx, { phone: A, dir: 'inbound', mins: 5 });
+      const before = (await snapshot(tx, A)) as { conversation: unknown; contact: unknown };
+      await tx`delete from public.messages where phone_e164 = ${A}`;
+      const after = (await snapshot(tx, A)) as { summary: unknown; conversation: unknown };
+      expect(after.summary).toBeNull();
+      expect(after.conversation).toEqual(before.conversation);
+      await same(tx, A, 'every message deleted');
+    });
+  });
 });

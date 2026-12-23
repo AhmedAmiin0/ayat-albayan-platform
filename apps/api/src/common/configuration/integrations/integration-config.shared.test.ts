@@ -65,6 +65,22 @@ describe('IntegrationConfigService with Redis', () => {
     }
   });
 
+  it('Redis down (announcements lost): back to a reload every period', async () => {
+    vi.useFakeTimers();
+    try {
+      const redis = fakeRedis();
+      const q = fakeQueries();
+      const s = new IntegrationConfigService(asQueries(q), 60_000, redis.copy().cache);
+      await s.onModuleInit();
+      redis.server.down = true;
+      await vi.advanceTimersByTimeAsync(60_000);
+      expect(q.rawValues).toHaveBeenCalledTimes(2);
+      s.onModuleDestroy();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('INTEGRATION_CONFIG_FROM_DB=false (null period): never announces or listens', async () => {
     const redis = fakeRedis();
     const q = fakeQueries();

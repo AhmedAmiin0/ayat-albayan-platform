@@ -61,10 +61,18 @@ export class FamilyPushRepo {
     return data.flatMap(reportOf);
   }
 
-  /** The dedup keys among `keys` that already have a push_notifications row (unique index). */
-  async notified(keys: readonly string[]): Promise<Set<string>> {
-    const found = await readChunked<{ dedup_key: string }>(keys, (chunk) =>
-      this.db.from('push_notifications').select('dedup_key').in('dedup_key', chunk),
+  /**
+   * The dedup keys of these logins' push rows made since `since` (a report's row comes after its
+   * sent_at). By profile, not by key: 100 keys of ~90 characters would pass the URL limit.
+   */
+  async notified(input: { profileIds: readonly string[]; since: Date }): Promise<Set<string>> {
+    const ids = [...new Set(input.profileIds)];
+    const found = await readChunked<{ dedup_key: string }>(ids, (chunk) =>
+      this.db
+        .from('push_notifications')
+        .select('dedup_key')
+        .in('profile_id', chunk)
+        .gte('created_at', input.since.toISOString()),
     );
     return new Set(found.map((r) => r.dedup_key));
   }

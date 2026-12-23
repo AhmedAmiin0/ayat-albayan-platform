@@ -22,7 +22,7 @@ describe('activeCallsQuery (mobile: foreground only, docs/28 §9)', () => {
   it('the calls channel is subscribed: rings come as events, a slow net catches a lost one', () => {
     const interval = (input: Parameters<typeof activeCallsQuery>[0]) =>
       activeCallsQuery(input).refetchInterval;
-    expect(CALLS_SAFETY_MS).toBe(30_000);
+    expect(CALLS_SAFETY_MS).toBe(10_000);
     expect(interval({ enabled: true, live: false, subscribed: true })).toBe(CALLS_SAFETY_MS);
     expect(interval({ enabled: true, live: true, subscribed: true })).toBe(LIVE_POLL_MS);
     expect(interval({ enabled: true, live: false, subscribed: false })).toBe(ACTIVE_POLL_MS);

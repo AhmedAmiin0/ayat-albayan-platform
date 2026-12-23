@@ -2,7 +2,6 @@ import { joinWindowConfig } from '@ab/schedule';
 import { describe, expect, it } from 'vitest';
 import type { FamilyStudent } from '@/common/push/family-readers';
 import {
-  dedupKeysOf,
   lessonStartingPushes,
   reportSentPushes,
   unnotified,
@@ -79,14 +78,6 @@ describe('unnotified: only the logins that have no row yet (the dedup key)', () 
     vars: {},
     profileIds: ['g2'],
   };
-
-  it('names every target login by its push dedup key', () => {
-    expect(dedupKeysOf([target, other])).toEqual([
-      'report_sent:report:r1:g1',
-      'report_sent:report:r1:kid',
-      'report_sent:report:r2:g2',
-    ]);
-  });
 
   it('drops the logins already told and the targets with nobody left', () => {
     const told = new Set(['report_sent:report:r1:g1', 'report_sent:report:r2:g2']);

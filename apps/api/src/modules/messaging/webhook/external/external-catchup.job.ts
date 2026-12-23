@@ -15,7 +15,7 @@ export const EVERY_MS = 10 * 60_000;
 const FIRST_RUN_MS = 2 * 60_000;
 /** Never before the chat import of 2026-10-25, which holds everything older. */
 export const FLOOR = new Date('2026-10-25T00:00:00Z');
-/** Always re-read the last day: a message the webhook failed to fetch is older than the newest stored one. */
+/** A day read re-reads the last day: a message the webhook failed to fetch is older than the newest stored one. */
 export const LOOKBACK_MS = 24 * 3_600_000;
 /** Pages per number per run (100 each); the rest waits for the next run. */
 export const MAX_PAGES = 20;
@@ -44,9 +44,10 @@ const tail = (id: string): string => `…${id.slice(-4)}`;
 /**
  * Messages staff sent outside the app (Kapso's inbox) whose webhook status was missed or could not
  * be read back: every 10 minutes, single flight (Ticker), for each enabled chat number on Kapso,
- * lists Kapso's outbound history since catchUpSince (the last day once an hour, DayReads) and stores the missing ones exactly like the
- * webhook (ExternalStore). Idempotent: the wamid is the dedup key (unique wa_message_id). The
- * first run after deploy back-fills the gap since the chat import of 2026-10-25. Logs counts only.
+ * lists Kapso's outbound history since catchUpSince (the last day once an hour, DayReads) and
+ * stores the missing ones exactly like the webhook (ExternalStore). Idempotent: the wamid is the
+ * dedup key (unique wa_message_id). The first run after deploy back-fills the gap since the chat
+ * import of 2026-10-25. Logs counts only.
  */
 @BackgroundJob({ name: 'external-catch-up' })
 @Injectable()

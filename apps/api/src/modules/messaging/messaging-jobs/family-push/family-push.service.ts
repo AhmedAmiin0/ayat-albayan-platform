@@ -2,7 +2,6 @@ import { Inject, Injectable } from '@nestjs/common';
 import { PushService, type PushTarget } from '@/common/push/push.service';
 import { REPORT_LOOKBACK_MIN, FamilyPushRepo } from './family-push.repo';
 import {
-  dedupKeysOf,
   lessonStartingPushes,
   reportSentPushes,
   unnotified,
@@ -44,8 +43,14 @@ export class FamilyPushService {
       ...opened.flatMap(lessonStartingPushes),
       ...reports.flatMap(reportSentPushes),
     ];
-    const targets = unnotified(planned, await this.repo.notified(dedupKeysOf(planned)));
+    const targets = unnotified(planned, await this.told(planned, since));
     for (const target of targets) await this.push.notifyProfiles(target);
     return { lessons: opened.length, reports: reports.length, targets: targets.length };
+  }
+
+  /** A failed read skips nothing: PushService's dedup key still stops a second push. */
+  private told(planned: readonly PushTarget[], since: Date): Promise<ReadonlySet<string>> {
+    const profileIds = planned.flatMap((t) => t.profileIds);
+    return this.repo.notified({ profileIds, since }).catch(() => new Set<string>());
   }
 }

@@ -13,9 +13,9 @@ export const ACTIVE_POLL_MS = 3_000;
 export const LIVE_POLL_MS = 1_500;
 /**
  * With the wa_calls channel subscribed a ring arrives as an event; this net only catches an event
- * the server dropped, well inside a ring's 45 s.
+ * the server dropped, early in a ring's 45 s.
  */
-export const CALLS_SAFETY_MS = 30_000;
+export const CALLS_SAFETY_MS = 10_000;
 const CONFIG_STALE_MS = 60_000;
 
 const ACTIVE_EVERY = {

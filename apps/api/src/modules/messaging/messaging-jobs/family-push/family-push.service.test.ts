@@ -36,7 +36,7 @@ function repo(lessons: FamilyLesson[], reports: SentReport[], told: string[] = [
     window: async () => WIN,
     lessonsNearStart: async () => lessons,
     reportsSentSince: async () => reports,
-    notified: async (keys: readonly string[]) => new Set(keys.filter((k) => told.includes(k))),
+    notified: async () => new Set(told),
   } as unknown as FamilyPushRepo;
 }
 
@@ -89,6 +89,14 @@ describe('FamilyPushService.runOnce', () => {
     const svc = new FamilyPushService(repo([], [REPORT], ['report_sent:report:r1:g1']), h.push);
     expect(await svc.runOnce(NOW)).toEqual({ lessons: 0, reports: 1, targets: 1 });
     expect(h.keys()).toEqual(['report_sent:report:r1:kid']);
+  });
+
+  it('a failed read of the push rows skips nobody (PushService still dedups)', async () => {
+    const h = harness();
+    const failing = repo([], [REPORT]);
+    failing.notified = async () => Promise.reject(new Error('414'));
+    const svc = new FamilyPushService(failing, h.push);
+    expect(await svc.runOnce(NOW)).toEqual({ lessons: 0, reports: 1, targets: 2 });
   });
 
   it('a kind the admin turned off writes nothing', async () => {

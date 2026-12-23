@@ -25,3 +25,17 @@ describe('listHolds', () => {
     expect(listHolds(client(), PHONE, [live('b', 'delivered')])).toBe(false);
   });
 });
+
+it('false while a list read is in flight: its answer may predate the tick', async () => {
+  const c = client([thread('b', 'sent')]);
+  let answer: (v: unknown) => void = () => undefined;
+  const read = c.query({
+    queryKey: ['threads', 'list', 'k0'],
+    queryFn: () => new Promise((resolve) => (answer = resolve)),
+    staleTime: 0,
+  });
+  expect(listHolds(c, PHONE, [live('b', 'delivered')])).toBe(false);
+  answer({ items: [thread('b', 'sent')] });
+  await read;
+  expect(listHolds(c, PHONE, [live('b', 'delivered')])).toBe(true);
+});

@@ -1,7 +1,8 @@
 -- Less work per status tick on messages (speed check, finding 3). Function bodies and one trigger
 -- function only: no row is read or changed, no index or policy is touched.
 --   1. thread_summary_recompute(phone): thread_summary_refresh's body from 20261222000110 without
---      its crm_conversation_ensure call; true when the phone still has a summary.
+--      its crm_conversation_ensure call; true when the phone still has a summary (a phone left
+--      with no message loses its summary and gets no conversation pass, as before).
 --      thread_summary_refresh(phone) = the recompute, then crm_conversation_ensure as before, so
 --      every caller (insert, delete, the contact paths) keeps today's result.
 --   2. thread_summaries_on_update (20261106001100's rules): an update that moves a row to another
@@ -9,6 +10,8 @@
 --      recomputes the summary: the conversation and contact follow the records on every insert
 --      (thread_summary_refresh), on a phone move (messages_conversation_fill) and on the records'
 --      own writes (crm_contacts_record_follow, 20261229000130), and a tick changes none of them.
+--      Known difference: a teacher row added for a phone that already chats (teachers have no
+--      follow trigger) is linked by that phone's next message, no longer by its next tick.
 --      A change of status alone (the sender's claim, sent, delivered, failed) recomputes only when
 --      the row is the summary's last message (or the phone has none): no other column of the
 --      summary reads a status. The check runs under the summary's per-phone advisory lock, taken
@@ -74,8 +77,9 @@ begin
     last_activity_at = excluded.last_activity_at, updated_at = now();
   if not found then
     delete from public.thread_summaries where phone_e164 = p_phone;
+    return false;
   end if;
-  return found;
+  return true;
 end $$;
 
 revoke all on function public.thread_summary_recompute(text) from public, anon, authenticated;
