@@ -895,7 +895,12 @@
     "reclassifyRow": "Move {name} to job applications",
     "searchPlaceholder": "Search by name or number",
     "sourceAll": "Source: All",
-    "count": "{n} total",
+    "count": {
+      "one": "1 total",
+      "two": "2 total",
+      "few": "{n} total",
+      "other": "{n} total"
+    },
     "countStatus": "{n} {status}",
     "mobile": {
       "offline": "The connection dropped, so this is the last data we received and changes can't be saved right now. Try again when you're back online."
@@ -2730,8 +2735,18 @@
       "reason": "Reason (optional)",
       "confirm": "Cancel package",
       "done": "Package cancelled",
-      "lessons": "{n} booked lessons will be cancelled with it and their schedules ended.",
-      "doneLessons": "Package cancelled, with {n} booked lessons.",
+      "lessons": {
+        "one": "1 booked lesson will be cancelled with it and its schedule ended.",
+        "two": "2 booked lessons will be cancelled with it and their schedules ended.",
+        "few": "{n} booked lessons will be cancelled with it and their schedules ended.",
+        "other": "{n} booked lessons will be cancelled with it and their schedules ended."
+      },
+      "doneLessons": {
+        "one": "Package cancelled, with 1 booked lesson.",
+        "two": "Package cancelled, with 2 booked lessons.",
+        "few": "Package cancelled, with {n} booked lessons.",
+        "other": "Package cancelled, with {n} booked lessons."
+      },
       "lessonsChanged": "The number of booked lessons changed. Check the count and confirm again.",
       "errors": {
         "has_payments": "A package with payments cannot be cancelled. Refund it first.",
@@ -6682,7 +6697,12 @@
     "receivablesKpi": "Owed by students to date",
     "kpiFailed": "Couldn't load “{kpi}”.",
     "noReceivables": "No student owes money",
-    "daysLate": "{count} days ago",
+    "daysLate": {
+      "one": "1 day ago",
+      "two": "2 days ago",
+      "few": "{n} days ago",
+      "other": "{n} days ago"
+    },
     "noInvoices": "No invoices in this period",
     "invoicePackage": "Package",
     "invoiceMakeup": "Make-up lesson",
@@ -10030,15 +10050,14 @@
     "sendInChat": "Send in the chat",
     "copy": "Copy",
     "copied": "Link copied",
-    "message": "Hello, here is the payment link for {student}'s package ({lessons} lessons): {amount} {currency}\n{url}",
-    "messageConverted": "Hello, here is the payment link for {student}'s package ({lessons} lessons). The amount is {original} {originalCurrency}, paid by card at its equivalent: {amount} {currency}.\n{url}",
+    "message": "Hello, here is the payment link for {student}'s package ({lessons}): {amount} {currency}\n{url}",
+    "messageConverted": "Hello, here is the payment link for {student}'s package ({lessons}). The amount is {original} {originalCurrency}, paid by card at its equivalent: {amount} {currency}.\n{url}",
     "list": "Payment links",
     "empty": "No payment links.",
     "cancel": "Cancel link",
     "cancelConfirm": "Cancel this link? The family will not be able to pay with it.",
     "expiresAt": "Expires {when}",
     "paidAt": "Paid {when}",
-    "lessons": "{count} lessons",
     "status": {
       "open": "Open",
       "paid": "Paid",

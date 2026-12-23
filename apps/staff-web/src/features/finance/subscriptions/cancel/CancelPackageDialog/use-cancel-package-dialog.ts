@@ -1,3 +1,4 @@
+import { counted } from '@ab/core';
 import { mappedRouteForm } from '@ab/client-core';
 import type { SubscriptionCancel } from '@ab/money';
 import { subscriptionRoutes } from '@ab/shared';
@@ -12,7 +13,7 @@ import type { CancelPackageDialogProps } from './CancelPackageDialog.types';
 
 const doneText = (lessons: number): string =>
   lessons > 0
-    ? t.subscriptions.cancel.doneLessons.replace('{n}', String(lessons))
+    ? counted(t.subscriptions.cancel.doneLessons, lessons)
     : t.subscriptions.cancel.done;
 
 const hasLessonsBody = z.object({ code: z.literal('has_lessons') });
@@ -65,6 +66,6 @@ export function useCancelPackageDialog(props: CancelPackageDialogProps) {
     formId: useId(),
     checking: check.loading,
     messages: cancelMessages(check.allowed),
-    lessonsText: booked > 0 ? c.lessons.replace('{n}', String(booked)) : null,
+    lessonsText: booked > 0 ? counted(c.lessons, booked) : null,
   };
 }

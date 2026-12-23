@@ -1,3 +1,4 @@
+import { counted } from '@ab/core';
 import { type PublicPaymentLink } from '@ab/shared';
 import { ar } from '@/common/infra/i18n/server-text';
 import { loadEnv } from '@/config/env/env';
@@ -58,7 +59,7 @@ function amountHtml(view: PublicPaymentLink): string {
 /** Shows only the first name, package and amount; nothing else about the family. */
 export function payPageHtml(view: PublicPaymentLink, token: string): string {
   const P = ar.paymentLinks.pay;
-  const lessons = fill(ar.paymentLinks.lessons, { count: String(view.lessons) });
+  const lessons = counted(ar.schedule.lessonCount, view.lessons);
   const state = stateText(view.status);
   const action = state === null ? `<a class="btn" href="${escapeHtml(`${payPath(token)}/checkout`)}">${escapeHtml(P.button)}</a>` : para(state, 'state');
   return shell(
