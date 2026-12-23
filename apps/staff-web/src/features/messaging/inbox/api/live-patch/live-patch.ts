@@ -44,3 +44,15 @@ export function patchLiveCaches(client: QueryClient, phone: string, rows: readon
     ...lists.flatMap(([key, page]) => movedWrite(key, page, page && patchList(page, incoming))),
   ].forEach((w) => writeTicks(client, w.key, w.next));
 }
+
+/**
+ * Every cached chats list that shows `phone` has each of `rows` as its last message: a quiet tick
+ * of it was just patched in, so the lists need no re-read (createInboxLive's `holds`). A list not
+ * holding it, or none showing the chat, re-reads as before.
+ */
+export function listHolds(client: QueryClient, phone: string, rows: readonly LiveRow[]): boolean {
+  const shown = client
+    .getQueriesData<ListPage>({ queryKey: threadKeys.lists })
+    .flatMap(([, page]) => page?.items.filter((t) => t.phone_e164 === phone) ?? []);
+  return shown.length > 0 && rows.every((r) => shown.every((t) => t.last_message_id === r.id));
+}
