@@ -706,6 +706,11 @@ jobs:
       SUPABASE_INTERNAL_IMAGE_REGISTRY: docker.io
     steps:
       - uses: actions/checkout@v4
+      - name: Trial only, hold 54321 and 54322
+        run: |
+          nohup python3 tools/scripts/tmp-hold-ports.py > "$RUNNER_TEMP/hold.log" 2>&1 &
+          for _ in $(seq 1 30); do grep -q held "$RUNNER_TEMP/hold.log" && break; sleep 1; done
+          cat "$RUNNER_TEMP/hold.log"; sudo ss -Htanp 'sport >= :54320 and sport <= :54329'
       - uses: ./.github/actions/supabase-ports
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
