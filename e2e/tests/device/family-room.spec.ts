@@ -5,7 +5,6 @@ import {
   longConsent,
   saveLogs,
   seedDeviceFamily,
-  shot,
   startRecording,
   stopRecording,
   teacherAllowsShare,
@@ -47,9 +46,9 @@ test.describe('the family app in a live lesson', () => {
     await finishRecording(film, 'play-video-family.mp4');
     failed.push(...flows(longConsent('family')));
     await teacherQuranPage(teacher);
-    shot('family-53-quran-page');
+    failed.push(...flows([['family/follow-quran', {}]]));
     await teacherBook(teacher, BOOK);
-    shot('family-54-book');
+    failed.push(...flows([['family/follow-book', {}]]));
     saveLogs('family-room');
     await teacher.context().close();
     expect(failed).toEqual([]);
