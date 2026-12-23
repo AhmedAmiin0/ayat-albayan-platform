@@ -10,3 +10,4 @@ export {
   rowsFromPicks,
 } from './rows';
 export { nearestFree, type NearestInput, type PickCheckInput, type PickState, pickState } from './pick-check';
+export { changeLessonsLeft } from './course-left';
