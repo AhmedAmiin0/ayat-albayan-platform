@@ -5,7 +5,7 @@ import { createInboxLive } from '../live-store';
 
 // docs/44 K1: a sent or delivered tick of a row the chats list already shows as its last message
 // is patched in place; the list and the badge are not read again for it (a tick moves no unread
-// count, no order and no «آخر نشاط»). Anything else re-reads as before.
+// count, no order and no the last activity). Anything else re-reads as before.
 
 const OPEN = '+966500000001';
 const row = (s: LiveRow['s'], d: LiveRow['d'] = 'outbound'): LiveRow => ({
@@ -45,7 +45,7 @@ describe('createInboxLive: a tick the list already holds', () => {
   });
 
   it.each([
-    ['a read tick (it moves «آخر نشاط»)', [row('read')]],
+    ['a read tick (it moves the last activity)', [row('read')]],
     ['a queued row (a new message or a claim)', [row('queued')]],
     ['an inbound row', [row('delivered', 'inbound')]],
   ])('%s: the list and the badge re-read', async (_, rows: LiveRow[]) => {

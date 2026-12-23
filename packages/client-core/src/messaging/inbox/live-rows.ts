@@ -42,7 +42,7 @@ export function liveEvent(payload: unknown): LiveEvent | null {
   return parsed.success && parsed.data.rows ? { phone, rows: parsed.data.rows } : { phone };
 }
 
-/** Ticks that move no unread count, no order and no «آخر نشاط» (a family read moves it). */
+/** Ticks that move no unread count, no order and no the last activity (a family read moves it). */
 const QUIET_TICKS: ReadonlySet<MessageStatus> = new Set(['sent', 'delivered']);
 
 /** Every row is an outbound sent or delivered tick: the chats list needs no re-read for it. */
