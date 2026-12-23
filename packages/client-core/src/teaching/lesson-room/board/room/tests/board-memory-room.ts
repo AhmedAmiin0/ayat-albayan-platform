@@ -17,7 +17,12 @@ const publishes = (who: Drawer): boolean => who.role !== 'guardian';
  * Everyone in one room: a packet reaches the others (or only `to`), never the sender. The others
  * hear `joined` as the newcomer joins, before it listens (LiveKit ParticipantConnected).
  */
-export function memoryRoom() {
+interface MemoryBoardRoom {
+  join: (who: Drawer) => BoardTransport;
+  sent: { from: string; to?: string[]; msg: BoardMessage | null }[];
+}
+
+export function memoryRoom(): MemoryBoardRoom {
   const members: Member[] = [];
   const sent: { from: string; to?: string[]; msg: BoardMessage | null }[] = [];
   const join = (who: Drawer): BoardTransport => {
