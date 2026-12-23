@@ -34886,7 +34886,7 @@
     "books_max_mb": {
      "type": "integer",
      "minimum": 1,
-     "maximum": 15
+     "maximum": 50
     },
     "books_max_pages": {
      "type": "integer",
@@ -59100,7 +59100,7 @@
     "books_max_mb": {
      "type": "integer",
      "minimum": 1,
-     "maximum": 15
+     "maximum": 50
     },
     "books_max_pages": {
      "type": "integer",
@@ -69084,7 +69084,7 @@
     "size": {
      "type": "integer",
      "minimum": 1,
-     "maximum": 15728640
+     "maximum": 52428800
     }
    },
    "required": [
@@ -69254,7 +69254,7 @@
     "size": {
      "type": "integer",
      "minimum": 1,
-     "maximum": 15728640
+     "maximum": 52428800
     }
    },
    "required": [
@@ -119058,7 +119058,7 @@
     "books_max_mb": {
      "type": "integer",
      "minimum": 1,
-     "maximum": 15
+     "maximum": 50
     },
     "books_max_pages": {
      "type": "integer",
@@ -119632,7 +119632,7 @@
     "books_max_mb": {
      "type": "integer",
      "minimum": 1,
-     "maximum": 15
+     "maximum": 50
     },
     "books_max_pages": {
      "type": "integer",
@@ -120207,7 +120207,7 @@
     "books_max_mb": {
      "type": "integer",
      "minimum": 1,
-     "maximum": 15
+     "maximum": 50
     },
     "books_max_pages": {
      "type": "integer",
