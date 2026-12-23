@@ -20,6 +20,15 @@ const bare = () => {
   };
 };
 
+describe('ReportPageBody: the lesson number', () => {
+  it("shows the lesson's place in its package beside the teacher", () => {
+    const view = pageView();
+    const lesson = { ...view.lesson, slot: { position: 10, total: 12 } };
+    render(<ReportPageBody view={{ ...view, lesson }} />);
+    expect(screen.getByText('الحلقة 10 من 12 · المعلم/ة: أبرار')).toBeTruthy();
+  });
+});
+
 describe('ReportPageBody: empty items are left out', () => {
   it('a report with only its attendance shows no empty row, label or placeholder', () => {
     render(<ReportPageBody view={bare()} />);

@@ -1,6 +1,7 @@
 // HTTP test harness for the gated inbox (test-only, excluded from the build by *.fakes.ts): the
 // real controllers, guards, services and route schemas; the repos, settings and audit are mocks.
 import { SETTING_DEFAULTS, type AcademySettings } from '@ab/settings';
+import type { Type } from '@nestjs/common';
 import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify';
 import { Test } from '@nestjs/testing';
 import { vi } from 'vitest';
@@ -42,7 +43,7 @@ function crmMocks() {
       ...{ phoneOf: vi.fn(), names: vi.fn(), chats: vi.fn(), staff: vi.fn() },
     },
     state: {
-      ...{ conversation: vi.fn(), viewers: vi.fn(), leadOwner: vi.fn() },
+      ...{ conversation: vi.fn(), viewers: vi.fn(), leadOwner: vi.fn(), idOf: vi.fn() },
       ...{ take: vi.fn(), assign: vi.fn(), setStatus: vi.fn() },
     },
     marks: { read: vi.fn(), viewing: vi.fn(), availability: vi.fn() },
@@ -74,6 +75,7 @@ export function seesEverything(m: CrmMocks): void {
     assignee_id: null,
     snoozed_until: null,
   });
+  m.state.idOf.mockResolvedValue(ID);
   m.state.viewers.mockResolvedValue([]);
   m.state.leadOwner.mockResolvedValue(null);
   m.notes.list.mockResolvedValue([]);
@@ -85,9 +87,14 @@ const verify = async (token: string): Promise<AuthUser> => {
   return found[1];
 };
 
-export async function crmInboxApp(resolve: PermissionResolver = systemResolver) {
+/** `beside`: modules the app runs next to the inbox (the thread refs' interceptor). */
+export async function crmInboxApp(
+  resolve: PermissionResolver = systemResolver,
+  beside: readonly Type[] = [],
+) {
   const m = crmMocks();
-  const mod = await Test.createTestingModule({ imports: [messagingRoot(CrmInboxModule)] })
+  const imports = [messagingRoot(CrmInboxModule, ...beside)];
+  const mod = await Test.createTestingModule({ imports })
     .overrideProvider(PERMISSION_RESOLVER)
     .useValue(resolve)
     .overrideProvider(TOKEN_VERIFIER)

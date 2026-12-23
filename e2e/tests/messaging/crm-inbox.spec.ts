@@ -64,5 +64,10 @@ test.describe('crm inbox (crm_inbox_enabled on)', () => {
     await expect(bar).toContainText(W.status.closed);
     await expect(bar.getByRole('button', { name: W.actions.reopen })).toBeVisible();
     await expect.poll(async () => (await chatState(phone))?.status, WAIT).toBe('closed');
+
+    // The same chat from a link, not from the list: its bar and its note are there too.
+    await admin.goto(`/admin/inbox?phone=${encodeURIComponent(phone)}`);
+    await expect(bar).toContainText(W.status.closed, { timeout: 30_000 });
+    await expect(admin.getByRole('log', { name: ar.messages.log })).toContainText(note);
   });
 });

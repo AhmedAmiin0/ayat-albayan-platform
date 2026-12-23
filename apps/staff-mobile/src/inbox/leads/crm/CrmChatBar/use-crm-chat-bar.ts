@@ -41,7 +41,7 @@ function itemsOf(may: CrmMay | undefined, writes: Writes, { setSheet, swap }: Sh
   };
 }
 
-/** The gated side of a chat opened from the gated list: its state, its writes and its sheets. */
+/** The gated side of the chat on screen: its state, its writes and its sheets. */
 export function useCrmChatBar({ thread }: CrmChatBarProps) {
   const chat = useCrmChat(thread);
   const ask = { id: chat.id ?? '', as: chat.as };
