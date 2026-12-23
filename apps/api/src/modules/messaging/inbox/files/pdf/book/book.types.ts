@@ -40,12 +40,6 @@ export interface StoreBook {
 /** The book calls that carry the PDF in their body. */
 export type BodyBookOp = Extract<BookOp, { op: 'book-info' | 'book-page' }>;
 
-/** A book call's status and JSON body, for the calls that are not a plain 200. */
-export interface BookReply {
-  status: number;
-  body: unknown;
-}
-
 /** A page as the sandbox answers it: the JPEGs as base64. */
 export interface BookPageAnswer {
   jpg: string;
