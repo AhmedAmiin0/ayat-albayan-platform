@@ -1,6 +1,6 @@
 import { BOOK_ID, VERSION } from '@ab/client-core/books/testing';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { act, fireEvent, screen, within } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react-native';
 import { t } from '../../../../lib/i18n/i18n';
 import { bookFromTeacher, bookRoom, bookSent } from '../../testing/book-room.fixture';
 
@@ -24,6 +24,8 @@ describe('the shared book page keeps the phone screen (one compact row above, on
     expect(screen.queryByText(B.next)).toBeNull();
     expect(screen.queryByText(B.prev)).toBeNull();
     expect(screen.getByTestId('book-where')).toBeTruthy();
+    // The count arrives with the first page; until then there is no next page.
+    await waitFor(() => expect(screen.getByRole('button', { name: B.next })).not.toBeDisabled());
     await fireEvent.press(screen.getByRole('button', { name: B.next }));
     expect(bookSent(p)).toContainEqual({ t: 'goto', p: 2 });
     expect(screen.getByRole('button', { name: B.prev })).not.toBeDisabled();
