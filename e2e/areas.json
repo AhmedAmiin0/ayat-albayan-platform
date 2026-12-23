@@ -266,6 +266,7 @@
         "sales/journey-7-assistant-cycle.spec.ts",
         "teaching/lesson-resources.api.spec.ts",
         "teaching/books-rls.sql.spec.ts",
+        "teaching/books-own-privacy.sql.spec.ts",
         "teaching/books-journey.spec.ts",
         "teaching/books-journey-report.spec.ts",
         "teaching/classroom-live.books.spec.ts",

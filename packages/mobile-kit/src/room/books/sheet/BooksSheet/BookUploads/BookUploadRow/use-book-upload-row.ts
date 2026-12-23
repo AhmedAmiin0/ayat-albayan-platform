@@ -1,24 +1,11 @@
-import { uploadLineState, useBookUpload, type BookUploadState } from '@ab/client-core/books';
+import {
+  uploadLineState,
+  uploadLineText,
+  useBookUpload,
+  type BookUploadState,
+} from '@ab/client-core/books';
 import { t } from '../../../../../../lib/i18n/i18n';
 import type { BookUploadRowProps } from './BookUploadRow.types';
-
-const U = t.bookRoom.upload;
-
-interface LineInput {
-  maxMb: number;
-  progress: number;
-}
-
-const lineOf = (state: BookUploadState, input: LineInput): string =>
-  ({
-    idle: '',
-    hashing: U.hashing.replace('{pct}', String(Math.round(input.progress * 100))),
-    busy: U.busy,
-    processing: U.processing,
-    too_large: U.too_large.replace('{mb}', String(input.maxMb)),
-    not_pdf: U.not_pdf,
-    failed: U.failed,
-  })[state];
 
 const sending = (state: BookUploadState): boolean => state === 'hashing' || state === 'busy';
 const refused = (state: BookUploadState): boolean =>
@@ -37,7 +24,11 @@ export function useBookUploadRow({ ports, list }: BookUploadRowProps) {
   };
   return {
     busy: sending(upload.state),
-    line: lineOf(state, { maxMb: ports.maxMb, progress: upload.progress }),
+    line: uploadLineText(state, {
+      words: t.bookRoom.upload,
+      maxMb: ports.maxMb,
+      progress: upload.progress,
+    }),
     refused: refused(state),
     pick: () => void pick(),
   };

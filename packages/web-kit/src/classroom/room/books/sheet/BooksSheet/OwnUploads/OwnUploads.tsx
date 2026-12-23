@@ -1,6 +1,6 @@
 import { cn } from '@ab/web-kit/lib/utils';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
-import { ownUploadLine } from './own-uploads.words';
+import { ownUploadText } from '@ab/client-core/books';
 import type { OwnUploadsProps } from './OwnUploads.types';
 
 /**
@@ -8,6 +8,7 @@ import type { OwnUploadsProps } from './OwnUploads.types';
  * live region, so a change read again in the background is announced too.
  */
 export function OwnUploads({ books }: OwnUploadsProps) {
+  const words = { upload: t.bookRoom.upload, failure: t.bookApi.failure };
   if (books.length === 0) return null;
   return (
     <section aria-label={t.bookRoom.upload.own} role="status" data-testid="books-own">
@@ -18,7 +19,7 @@ export function OwnUploads({ books }: OwnUploadsProps) {
             <span
               className={cn('text-xs', book.status === 'failed' ? 'text-danger' : 'text-ink-2')}
             >
-              {ownUploadLine(book)}
+              {ownUploadText(book, words)}
             </span>
           </li>
         ))}

@@ -2,7 +2,7 @@ import { View } from 'react-native';
 import { t } from '../../../../../../lib/i18n/i18n';
 import { AppText } from '../../../../../../ui';
 import { shape, space, type, useTheme } from '../../../../../../theme';
-import { ownUploadLine } from './own-uploads.words';
+import { ownUploadText } from '@ab/client-core/books';
 import type { OwnUploadsProps } from './OwnUploads.types';
 
 /**
@@ -11,6 +11,7 @@ import type { OwnUploadsProps } from './OwnUploads.types';
  */
 export function OwnUploads({ books }: OwnUploadsProps) {
   const { color } = useTheme();
+  const words = { upload: t.bookRoom.upload, failure: t.bookApi.failure };
   if (books.length === 0) return null;
   return (
     <View
@@ -39,7 +40,7 @@ export function OwnUploads({ books }: OwnUploadsProps) {
               color: book.status === 'failed' ? color.bad : color.ink2,
             }}
           >
-            {ownUploadLine(book)}
+            {ownUploadText(book, words)}
           </AppText>
         </View>
       ))}
