@@ -7,7 +7,7 @@ import { readPage, toPage } from '@/common/db/page';
 import type { StudentLabel as StudentRef } from '@ab/shared';
 import { readAll } from '@/common/db/read-all';
 import { badRequest, conflict, notFound } from '@/common/http/errors';
-import { maybe, pgError, uniqueViolationMentions } from '@/common/db/errors';
+import { maybe, pgError, raisedAs, uniqueViolationMentions } from '@/common/db/errors';
 import { filtered, PAYMENT_SORT, type PaymentFilter } from './payments.list-query';
 import type { Page } from '@ab/core';
 import type { PeriodTotal } from '@ab/money';
@@ -18,6 +18,9 @@ export type PaymentRow = Tables<'payments'> & {
   subscription: { student_id: string; currency: string; status: SubscriptionStatus; cancel_kind: string | null; student: StudentRef | null } | null;
 };
 export type PaymentSubscription = { id: string; student_id: string; currency: string; status: SubscriptionStatus; cancel_kind: string | null };
+
+/** The trigger payments_refund_cap refused it: what was left was refunded since the check. */
+const INSERT_REFUSALS = { raised: raisedAs(['refund_exceeds_paid'], conflict) };
 
 /** payment_amount_set's refusals (P0001): net below 0, a concurrent edit won, or deleted since. */
 const AMOUNT_REFUSALS: Record<string, (code: string) => HttpException> = {
@@ -78,7 +81,7 @@ export class PaymentsRepo {
   async insert(row: TablesInsert<'payments'>): Promise<PaymentRow | null> {
     const { data, error } = await this.db.from('payments').insert(row).select(SELECT).single();
     if (uniqueViolationMentions(error, 'client_request_id')) return null;
-    if (error) throw pgError(error);
+    if (error) throw pgError(error, INSERT_REFUSALS);
     return data;
   }
 

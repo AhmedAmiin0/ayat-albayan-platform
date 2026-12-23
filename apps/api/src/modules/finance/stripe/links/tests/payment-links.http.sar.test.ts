@@ -13,7 +13,7 @@ vi.hoisted(() => {
 
 const URL = '/sales/payment-links';
 const PRICING = { tier: 'weekly' };
-const OMR: QuoteResponse = { ...WEEKLY_SA, currency: 'OMR', country: 'OM', price: 10, discount: 2, afterDiscount: 8 };
+const OMR: QuoteResponse = { ...WEEKLY_SA, currency: 'OMR', country: 'OM', price: 10, discount: 20, afterDiscount: 8 };
 const body = (amount: number, currency: string) => ({
   studentId: STUDENT_ID, pricing: PRICING, amount, currency, clientRequestId: REQ,
 });
@@ -57,6 +57,15 @@ describe('POST /sales/payment-links: a currency the account cannot charge is cha
       price_source: expect.objectContaining({ currency: 'SAR', converted_from: expect.objectContaining({ currency: 'OMR', quote: OMR }) }),
     }));
     expect(s.links.insert).toHaveBeenCalledWith(expect.objectContaining({ currency: 'SAR', amount: 78 }));
+  });
+
+  it('the package stores the discount as the percent it was sold with, never as riyals', async () => {
+    m.pricing.quote.mockResolvedValue({ ...OMR, price: 11, total: 11, discount: 10, afterDiscount: 10 });
+    const res = await call({ method: 'POST', url: URL, token: 'salesA', body: body(98, 'SAR') });
+    expect(res.statusCode).toBe(201);
+    expect(m.subs.insert).toHaveBeenCalledWith(
+      expect.objectContaining({ price: 98, price_source: expect.objectContaining({ discount: 10 }) }),
+    );
   });
 
   it('create with the agreed 8 OMR of an open sheet: converted to SAR 78', async () => {

@@ -70,6 +70,12 @@ describe('salesRenewal: the seed (renewalPricing of the last priced package)', (
     });
   });
 
+  it('a card link charged in SAR keeps its pill, also on a package saved with riyals', () => {
+    const omr = pkg({ table: PRICE_TABLE_V1, tier: 'weekly', duration: 45, country: 'OM', students: 1, discount: 10 }, 98);
+    const price_source = { ...omr.price_source, currency: 'SAR', discount: 98, converted_from: { quote: omr.price_source } };
+    expect(salesRenewal({ ...base, packages: [{ ...omr, price_source }] }).renewal.discount).toBe(10);
+  });
+
   it('no priced package: the calculator defaults', () => {
     expect(salesRenewal({ ...base, packages: [] }).renewal).toEqual(DEFAULT_RENEWAL_PRICING);
   });
