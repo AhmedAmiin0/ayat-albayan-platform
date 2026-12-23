@@ -1,7 +1,8 @@
 import { ATTACHMENT_MIMES, attachmentUploadSchema, type ReportAttachmentView } from '@ab/shared';
 import { useMutation } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
-import { Button, FormAlert, t } from '@ab/web-kit';
+import { Button, FormAlert, openAfter, t } from '@ab/web-kit';
+import { ConfirmDialog } from '@/features/finance/payments';
 import { reportErrorText } from '@/features/reporting/reports/api';
 import { useReportApi } from '@/features/reporting/reports/report-api';
 
@@ -48,13 +49,15 @@ export function AttachmentsField({
     if (check.success) upload.mutate({ id: reportId, file });
     if (input.current) input.current.value = '';
   };
-  const open = async (attachmentId: string) => {
-    const { url } = await calls.url({ id: reportId, attachmentId });
-    window.open(url, '_blank', 'noopener');
-  };
+  // The tab opens inside the tap (a phone blocks one opened after the await), then takes the link.
+  const open = useMutation({
+    mutationFn: (attachmentId: string) =>
+      openAfter(async () => (await calls.url({ id: reportId, attachmentId })).url),
+  });
+  const [asking, setAsking] = useState<ReportAttachmentView | null>(null);
   const error = local
     ? (t.reports.error as Record<string, string>)[local]
-    : (upload.error ?? remove.error);
+    : (upload.error ?? open.error);
 
   return (
     <section aria-label={t.reports.attachments} className="grid gap-2">
@@ -64,11 +67,11 @@ export function AttachmentsField({
           {files.map((f) => (
             <li key={f.id} className="flex flex-wrap items-center gap-2 text-sm">
               <span className="text-ink-2">{fileLabel(f)}</span>
-              <Button type="button" variant="ghost" size="sm" onClick={() => void open(f.id)}>
+              <Button type="button" variant="ghost" size="sm" onClick={() => open.mutate(f.id)}>
                 {t.reports.openFile}
               </Button>
               {editable && (
-                <Button type="button" variant="danger-quiet" size="sm" disabled={remove.isPending} onClick={() => remove.mutate({ id: reportId, attachmentId: f.id })}>
+                <Button type="button" variant="danger-quiet" size="sm" onClick={() => setAsking(f)}>
                   {t.reports.removeAttachment}
                 </Button>
               )}
@@ -86,6 +89,25 @@ export function AttachmentsField({
         </div>
       )}
       {error && <FormAlert>{typeof error === 'string' ? error : reportErrorText(error)}</FormAlert>}
+      {asking && (
+        <ConfirmDialog
+          title={t.reports.removeAttachmentConfirm}
+          confirmLabel={t.reports.removeAttachment}
+          pending={remove.isPending}
+          error={remove.error ? reportErrorText(remove.error) : null}
+          onConfirm={() =>
+            remove.mutate(
+              { id: reportId, attachmentId: asking.id },
+              { onSuccess: () => setAsking(null) },
+            )
+          }
+          onClose={() => setAsking(null)}
+        >
+          <p className="text-sm text-ink-2">
+            {t.reports.removeAttachmentBody.replace('{file}', fileLabel(asking))}
+          </p>
+        </ConfirmDialog>
+      )}
     </section>
   );
 }

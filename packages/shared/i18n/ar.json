@@ -2424,6 +2424,8 @@
     "attachments": "المرفقات (اختياري)",
     "attach": "إرفاق ملف",
     "removeAttachment": "أزل الملف",
+    "removeAttachmentConfirm": "أتزيل هذا الملف من التقرير؟",
+    "removeAttachmentBody": "«{file}» يُحذف من التقرير نهائيًا، ولا يمكن استرجاعه.",
     "attachmentHint": "صورة أو PDF أو تسجيل صوتي، حتى 25 ميغابايت",
     "saveDraft": "حفظ كمسودة",
     "autosaving": "جارٍ الحفظ…",

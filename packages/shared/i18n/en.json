@@ -2424,6 +2424,8 @@
     "attachments": "Attachments (optional)",
     "attach": "Attach file",
     "removeAttachment": "Remove file",
+    "removeAttachmentConfirm": "Remove this file from the report?",
+    "removeAttachmentBody": "«{file}» is deleted from the report for good and cannot be restored.",
     "attachmentHint": "Image, PDF, or voice recording, up to 25 MB",
     "saveDraft": "Save as draft",
     "autosaving": "Saving…",
