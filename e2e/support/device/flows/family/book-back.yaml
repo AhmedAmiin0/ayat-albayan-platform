@@ -18,10 +18,14 @@ appId: com.ayatalbayan.family
     commands:
       - tapOn: 'الرئيسية'
       - tapOn: 'ادخل الحلقة'
+      # A room joined before opens straight away, with no preview to join from.
       - extendedWaitUntil:
           visible: 'انضم الآن'
-          timeout: 30000
-      - tapOn: 'انضم الآن'
+          timeout: 15000
+          optional: true
+      - tapOn:
+          text: 'انضم الآن'
+          optional: true
 - extendedWaitUntil:
     visible:
       id: 'book-page'
