@@ -11,8 +11,10 @@ import { code, pay, student, subscription } from '../../support/sales/assistant'
 // Migration 20261229000510: refunds of one package wait on each other, so together they never pass
 // what was paid. The races use two real sessions; committed rows are deleted.
 
+type Write = (tx: Tx) => Promise<void>;
+
 /** `held` runs and keeps its transaction open until `second` waits on it (or has finished). */
-async function race(sql: Sql, held: (tx: Tx) => Promise<unknown>, second: (tx: Tx) => Promise<void>) {
+async function race(sql: Sql, held: Write, second: Write): Promise<unknown> {
   const [taken, release] = [gate(), gate()];
   const first = sql.begin(async (tx) => {
     await held(tx);
@@ -21,7 +23,8 @@ async function race(sql: Sql, held: (tx: Tx) => Promise<unknown>, second: (tx: T
   });
   await Promise.race([taken.wait, first]);
   const other = secondSession(second);
-  const outcome = other.run.then(() => 'ok', (e: unknown) => ({ code: errorCode(e), text: errorMessage(e) }));
+  const refused = (e: unknown) => ({ code: errorCode(e), text: errorMessage(e) });
+  const outcome = other.run.then(() => 'ok', refused);
   await other.blocked();
   release.open();
   await first;
@@ -45,7 +48,8 @@ test.describe('refunds of one package never pass what was paid', () => {
   test('down to zero and not a halala below; a payment is never capped', async () => {
     await rolledBack(async (tx) => {
       const st = await student(tx, { phone: '+966500001081' });
-      const [sub, other] = [await subscription(tx, st, { price: 200 }), await subscription(tx, st, { price: 90 })];
+      const sub = await subscription(tx, st, { price: 200 });
+      const other = await subscription(tx, st, { price: 90 });
       const refundOf = (amount: number) => code(tx, () => pay(tx, sub, { amount, kind: 'refund' }));
       await pay(tx, other, 90);
       expect(await refundOf(1), 'nothing paid on this package').toBe('refund_exceeds_paid');

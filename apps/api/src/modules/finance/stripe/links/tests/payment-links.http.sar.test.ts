@@ -60,12 +60,13 @@ describe('POST /sales/payment-links: a currency the account cannot charge is cha
   });
 
   it('the package stores the discount as the percent it was sold with, never as riyals', async () => {
-    m.pricing.quote.mockResolvedValue({ ...OMR, price: 11, total: 11, discount: 10, afterDiscount: 10 });
+    const sold = { ...OMR, price: 11, total: 11, discount: 10, afterDiscount: 10 };
+    m.pricing.quote.mockResolvedValue(sold);
     const res = await call({ method: 'POST', url: URL, token: 'salesA', body: body(98, 'SAR') });
     expect(res.statusCode).toBe(201);
-    expect(m.subs.insert).toHaveBeenCalledWith(
-      expect.objectContaining({ price: 98, price_source: expect.objectContaining({ discount: 10 }) }),
-    );
+    const price_source = expect.objectContaining({ discount: 10 });
+    const stored = expect.objectContaining({ price: 98, price_source });
+    expect(m.subs.insert).toHaveBeenCalledWith(stored);
   });
 
   it('create with the agreed 8 OMR of an open sheet: converted to SAR 78', async () => {
