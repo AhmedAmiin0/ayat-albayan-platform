@@ -5,7 +5,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useId } from 'react';
 import { ApiError, t, useAppForm } from '@ab/web-kit';
 import { z } from 'zod';
-import { MONEY_KEY } from '@/features/finance/subscriptions/api';
+import { MONEY_KEY, refreshMoneyWrite } from '@/features/finance/subscriptions/api';
 import { usePackageCancelCheck } from '@/features/finance/subscriptions/cancel/package-cancel-check';
 import { moneyFormText } from '@/features/finance/subscriptions/format';
 import type { CancelPackageDialogProps } from './CancelPackageDialog.types';
@@ -43,7 +43,7 @@ export function useCancelPackageDialog(props: CancelPackageDialogProps) {
   const run = useMutation({
     mutationFn: cancel,
     onSuccess: async (lessons) => {
-      await queryClient.invalidateQueries({ queryKey: staleKey });
+      await refreshMoneyWrite(queryClient, staleKey);
       onDone(doneText(lessons));
     },
     onError: async (error) => {
