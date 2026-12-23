@@ -82,6 +82,16 @@ describe('RolesService — no escalation past the actor’s own permissions', ()
     expect((await svc.update(rich.id, { permissions: ['payments.read'], actorId: 'owner' })).permissions).toEqual(['payments.read']);
   });
 
+  it('a manager on a staff base gives no admin-base role, to itself or anyone', async () => {
+    const mgr = await svc.create({ name_ar: 'ص', base_role: 'teacher', permissions: ['roles.manage'] }, 'owner');
+    await svc.assign({ userId: 't2', roleId: mgr.id, actorId: 'owner' });
+    const same = await svc.create({ name_ar: 'ص', base_role: 'admin', permissions: ['roles.manage'] }, 't2');
+    const refused = { status: 403, code: 'admin_role_only' };
+    expect(await codeOf(svc.assign({ userId: 't2', roleId: same.id, actorId: 't2' }))).toEqual(refused);
+    expect(await codeOf(svc.assign({ userId: 'lim', roleId: same.id, actorId: 't2' }))).toEqual(refused);
+    expect(store.profilesData.find((p) => p.id === 't2')?.role).toBe('teacher');
+  });
+
   it('treats an actor without a staff profile as holding nothing', async () => {
     expect(await codeOf(svc.create({ name_ar: 'ص', base_role: 'admin', permissions: ['payments.read'] }, 'ghost'))).toMatchObject({
       code: 'permission_not_held',
