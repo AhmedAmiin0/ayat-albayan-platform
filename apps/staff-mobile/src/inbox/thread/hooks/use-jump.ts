@@ -99,8 +99,8 @@ export function useJump<T extends { id: string }>(
     if (retried.current) return;
     retried.current = true;
     setTimeout(() => {
-      const now = aimed.current.index;
-      if (now >= 0) list.current?.scrollToIndex({ index: now, animated: true, viewPosition: 0.5 });
+      const now = aimed.current === NOWHERE ? index : aimed.current.index;
+      list.current?.scrollToIndex({ index: now, animated: true, viewPosition: 0.5 });
     }, 120);
   };
 
