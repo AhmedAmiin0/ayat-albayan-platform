@@ -46,9 +46,9 @@ export interface CodeStore {
   /** Spends the code: true for the first caller only. */
   spend(id: string): Promise<boolean>;
   delivered(id: string, error: string | null): Promise<void>;
-  phoneStats(phone: string, now: Date): Promise<PhoneStats>;
+  phoneStats(phone: string, now: Date, purposes: readonly CodePurpose[]): Promise<PhoneStats>;
   /** Wrong attempts over every phone in the last hour (the site-wide breaker). */
-  failedLastHour(now: Date): Promise<number>;
+  failedLastHour(now: Date, purposes: readonly CodePurpose[]): Promise<number>;
 }
 
 export interface GuardianRec {
