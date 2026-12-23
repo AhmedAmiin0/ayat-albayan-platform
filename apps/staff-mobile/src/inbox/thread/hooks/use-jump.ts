@@ -15,6 +15,9 @@ interface IndexFailed {
   averageItemLength: number;
 }
 
+/** No jump under way: an id and an index no row has. */
+const NOWHERE = { id: '', index: -1 };
+
 /** The thread query's older pages: whether there are more, and how to load the next one. */
 type OlderPages = Pick<ReturnType<typeof useThread>, 'hasNextPage' | 'fetchNextPage'>;
 
@@ -23,7 +26,8 @@ type OlderPages = Pick<ReturnType<typeof useThread>, 'hasNextPage' | 'fetchNextP
  * A row not laid out yet: jump near it by the average row height, then once more exactly. Older
  * than the loaded pages: older pages load (as the top of the list does) until it is there, then the
  * list goes to it once it renders; no more pages, or JUMP_PAGES without it: the chat says so; a
- * page that fails stops the search with the load error.
+ * page that fails stops the search with the load error. While the row is lit the list follows it: a
+ * note or a call that joins the rows meanwhile moves it to another index.
  */
 export function useJump<T extends { id: string }>(
   list: RefObject<FlatList<T> | null>,
@@ -35,6 +39,8 @@ export function useJump<T extends { id: string }>(
   // The original found on an older page: gone to once that page renders (a render is forced).
   const pending = useRef<string | null>(null);
   const [, rerender] = useReducer((n: number) => n + 1, 0);
+  // Where the last jump went; it counts only while that row is lit.
+  const aimed = useRef(NOWHERE);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const retried = useRef(false);
   // Each jump (and a cancel) starts a new generation: an older seek still paging stops quietly.
@@ -44,15 +50,17 @@ export function useJump<T extends { id: string }>(
 
   const go = (index: number, id: string) => {
     retried.current = false;
+    aimed.current = { id, index };
     list.current?.scrollToIndex({ index, animated: true, viewPosition: 0.5 });
     setLit(id);
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setLit(null), LIT_MS);
   };
   const reach = useEffectEvent(() => {
-    const id = pending.current;
-    const index = id ? rows.findIndex((r) => r.id === id) : -1;
-    if (!id || index < 0) return;
+    const still = lit === aimed.current.id ? lit : '';
+    const id = pending.current ?? still;
+    const index = rows.findIndex((r) => r.id === id);
+    if (index < 0 || index === aimed.current.index) return;
     pending.current = null;
     go(index, id);
   });
@@ -78,6 +86,7 @@ export function useJump<T extends { id: string }>(
   const jump = (id: string, notFound?: string) => {
     generation.current += 1;
     pending.current = null;
+    aimed.current = NOWHERE;
     const gen = generation.current;
     const index = rows.findIndex((r) => r.id === id);
     if (index >= 0) return go(index, id);
@@ -89,16 +98,17 @@ export function useJump<T extends { id: string }>(
     list.current?.scrollToOffset({ offset: averageItemLength * index, animated: false });
     if (retried.current) return;
     retried.current = true;
-    setTimeout(
-      () => list.current?.scrollToIndex({ index, animated: true, viewPosition: 0.5 }),
-      120,
-    );
+    setTimeout(() => {
+      const now = aimed.current.index;
+      if (now >= 0) list.current?.scrollToIndex({ index: now, animated: true, viewPosition: 0.5 });
+    }, 120);
   };
 
   /** Stops a seek still paging (the chat search closed): it never scrolls away afterwards. */
   const cancel = () => {
     generation.current += 1;
     pending.current = null;
+    aimed.current = NOWHERE;
   };
 
   return { lit, jump, cancel, onScrollToIndexFailed };
