@@ -35,7 +35,7 @@ interface Restore {
   report: ReportView;
   studentProgram: Program;
   values: FormValues;
-  /** «تعديل» is open on a sent report. */
+  /** Edit is open on a sent report. */
   editing: boolean;
 }
 

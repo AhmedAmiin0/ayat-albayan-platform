@@ -34,7 +34,7 @@ const storedWords = () => [arBundle.reports.v2.suggest, t.reports.v2.suggest];
 
 interface V2Kept {
   report: ReportView;
-  /** «تعديل» is open on a sent report. */
+  /** Edit is open on a sent report. */
   editing: boolean;
   body: string;
 }

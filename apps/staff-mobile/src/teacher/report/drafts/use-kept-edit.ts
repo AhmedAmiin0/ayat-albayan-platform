@@ -4,7 +4,7 @@ import { keepStoredDraft } from './draft-storage';
 
 interface KeptEditInput {
   id: string;
-  /** While «تعديل» is open on a sent report; a draft is kept by its autosave instead. */
+  /** While edit is open on a sent report; a draft is kept by its autosave instead. */
   enabled: boolean;
   body: string;
 }
