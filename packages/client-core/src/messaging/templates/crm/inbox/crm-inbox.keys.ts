@@ -13,6 +13,8 @@ export const crmInboxKeys = {
   all: (): readonly unknown[] => all,
   lists: (): readonly unknown[] => [...chats, 'list'],
   list: (filter: CrmInboxListFilter): readonly unknown[] => [...chats, 'list', filter],
+  /** Under the lists: whatever moves a chat between tabs may also have started it. */
+  conversation: (thread: string): readonly unknown[] => [...chats, 'list', 'of', thread],
   team: (): readonly unknown[] => [...all, 'team'],
   chat: (id: string): readonly unknown[] => [...chats, id],
   state: (id: string): readonly unknown[] => [...chats, id, 'state'],

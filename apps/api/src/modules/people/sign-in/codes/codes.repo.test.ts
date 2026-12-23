@@ -42,7 +42,7 @@ describe('CodesQueries (login_codes, migration 771)', () => {
       { created_at: '2026-10-27T09:00:00Z', attempts: 5, used_at: null },
     ];
     const { db } = fakeDb({ login_codes: [{ data: rows }] });
-    await expect(new CodesRepo(db).phoneStats('+966500000001', now)).resolves.toEqual({ sentLast15Min: 1, sentLastDay: 2, failedLastDay: 6 });
+    await expect(new CodesRepo(db).phoneStats('+966500000001', now, ['sign_in'])).resolves.toEqual({ sentLast15Min: 1, sentLastDay: 2, failedLastDay: 6 });
   });
 
   it('records the send result: sent_at, or a short error code', async () => {

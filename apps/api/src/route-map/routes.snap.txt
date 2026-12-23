@@ -320,6 +320,7 @@ GET /teachers/me/students/:id access=self.teacher guards=- code=- TeacherAttenda
 GET /teachers/me/students/:id/attendance access=self.teacher guards=- code=- TeacherAttendanceController.table
 GET /threads access=inbox.read guards=- code=- ThreadsController.list
 GET /threads/:phone access=inbox.read guards=- code=- ThreadsController.detail
+GET /threads/:phone/conversation access=inbox.read guards=CrmSectionGuard,PreviewReadOnlyGuard code=- CrmInboxStateController.conversation
 GET /threads/:phone/media access=inbox.media guards=- code=- ThreadMediaController.list
 GET /threads/:phone/media/:messageId access=inbox.media guards=- code=- ThreadMediaController.file
 GET /threads/:phone/messages/:messageId/file access=inbox.read guards=- code=- ThreadFileController.file

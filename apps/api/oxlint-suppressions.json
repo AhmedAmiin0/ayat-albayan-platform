@@ -67,7 +67,7 @@
   },
   "src/common/auth/permission.cache/permission.cache.ts": {
     "stylistic/max-len": {
-      "count": 2
+      "count": 1
     }
   },
   "src/common/auth/permission.cache/tests/revoke.test.ts": {

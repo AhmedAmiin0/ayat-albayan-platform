@@ -1341,8 +1341,7 @@
           "request_id",
           "lesson_id",
           "proposed_starts_at"
-         ],
-         "additionalProperties": false
+         ]
         },
         {
          "type": "object",
@@ -1376,8 +1375,7 @@
           "lesson_id",
           "accepted",
           "starts_at"
-         ],
-         "additionalProperties": false
+         ]
         },
         {
          "type": "object",
@@ -1406,8 +1404,7 @@
           "type",
           "lesson_id",
           "ends_at"
-         ],
-         "additionalProperties": false
+         ]
         },
         {
          "type": "object",
@@ -1441,8 +1438,7 @@
           "type",
           "lesson_id",
           "minutes"
-         ],
-         "additionalProperties": false
+         ]
         },
         {
          "type": "object",
@@ -1471,8 +1467,7 @@
           "type",
           "lesson_id",
           "reopen_id"
-         ],
-         "additionalProperties": false
+         ]
         },
         {
          "type": "object",
@@ -1505,8 +1500,7 @@
           "resource_id",
           "lesson_id",
           "kind"
-         ],
-         "additionalProperties": false
+         ]
         },
         {
          "type": "object",
@@ -1537,8 +1531,7 @@
           "type",
           "meeting_id",
           "starts_at"
-         ],
-         "additionalProperties": false
+         ]
         }
        ]
       },
@@ -1833,8 +1826,7 @@
           "request_id",
           "lesson_id",
           "proposed_starts_at"
-         ],
-         "additionalProperties": false
+         ]
         },
         {
          "type": "object",
@@ -1868,8 +1860,7 @@
           "lesson_id",
           "accepted",
           "starts_at"
-         ],
-         "additionalProperties": false
+         ]
         },
         {
          "type": "object",
@@ -1898,8 +1889,7 @@
           "type",
           "lesson_id",
           "ends_at"
-         ],
-         "additionalProperties": false
+         ]
         },
         {
          "type": "object",
@@ -1933,8 +1923,7 @@
           "type",
           "lesson_id",
           "minutes"
-         ],
-         "additionalProperties": false
+         ]
         },
         {
          "type": "object",
@@ -1963,8 +1952,7 @@
           "type",
           "lesson_id",
           "reopen_id"
-         ],
-         "additionalProperties": false
+         ]
         },
         {
          "type": "object",
@@ -1997,8 +1985,7 @@
           "resource_id",
           "lesson_id",
           "kind"
-         ],
-         "additionalProperties": false
+         ]
         },
         {
          "type": "object",
@@ -2029,8 +2016,7 @@
           "type",
           "meeting_id",
           "starts_at"
-         ],
-         "additionalProperties": false
+         ]
         }
        ]
       },
@@ -2497,8 +2483,7 @@
           "request_id",
           "lesson_id",
           "proposed_starts_at"
-         ],
-         "additionalProperties": false
+         ]
         },
         {
          "type": "object",
@@ -2532,8 +2517,7 @@
           "lesson_id",
           "accepted",
           "starts_at"
-         ],
-         "additionalProperties": false
+         ]
         },
         {
          "type": "object",
@@ -2562,8 +2546,7 @@
           "type",
           "lesson_id",
           "ends_at"
-         ],
-         "additionalProperties": false
+         ]
         },
         {
          "type": "object",
@@ -2597,8 +2580,7 @@
           "type",
           "lesson_id",
           "minutes"
-         ],
-         "additionalProperties": false
+         ]
         },
         {
          "type": "object",
@@ -2627,8 +2609,7 @@
           "type",
           "lesson_id",
           "reopen_id"
-         ],
-         "additionalProperties": false
+         ]
         },
         {
          "type": "object",
@@ -2661,8 +2642,7 @@
           "resource_id",
           "lesson_id",
           "kind"
-         ],
-         "additionalProperties": false
+         ]
         },
         {
          "type": "object",
@@ -2693,8 +2673,7 @@
           "type",
           "meeting_id",
           "starts_at"
-         ],
-         "additionalProperties": false
+         ]
         }
        ]
       },
@@ -2991,8 +2970,7 @@
           "request_id",
           "lesson_id",
           "proposed_starts_at"
-         ],
-         "additionalProperties": false
+         ]
         },
         {
          "type": "object",
@@ -3026,8 +3004,7 @@
           "lesson_id",
           "accepted",
           "starts_at"
-         ],
-         "additionalProperties": false
+         ]
         },
         {
          "type": "object",
@@ -3056,8 +3033,7 @@
           "type",
           "lesson_id",
           "ends_at"
-         ],
-         "additionalProperties": false
+         ]
         },
         {
          "type": "object",
@@ -3091,8 +3067,7 @@
           "type",
           "lesson_id",
           "minutes"
-         ],
-         "additionalProperties": false
+         ]
         },
         {
          "type": "object",
@@ -3121,8 +3096,7 @@
           "type",
           "lesson_id",
           "reopen_id"
-         ],
-         "additionalProperties": false
+         ]
         },
         {
          "type": "object",
@@ -3155,8 +3129,7 @@
           "resource_id",
           "lesson_id",
           "kind"
-         ],
-         "additionalProperties": false
+         ]
         },
         {
          "type": "object",
@@ -3187,8 +3160,7 @@
           "type",
           "meeting_id",
           "starts_at"
-         ],
-         "additionalProperties": false
+         ]
         }
        ]
       },
@@ -22079,8 +22051,7 @@
              "request_id",
              "lesson_id",
              "proposed_starts_at"
-            ],
-            "additionalProperties": false
+            ]
            },
            {
             "type": "object",
@@ -22114,8 +22085,7 @@
              "lesson_id",
              "accepted",
              "starts_at"
-            ],
-            "additionalProperties": false
+            ]
            },
            {
             "type": "object",
@@ -22144,8 +22114,7 @@
              "type",
              "lesson_id",
              "ends_at"
-            ],
-            "additionalProperties": false
+            ]
            },
            {
             "type": "object",
@@ -22179,8 +22148,7 @@
              "type",
              "lesson_id",
              "minutes"
-            ],
-            "additionalProperties": false
+            ]
            },
            {
             "type": "object",
@@ -22209,8 +22177,7 @@
              "type",
              "lesson_id",
              "reopen_id"
-            ],
-            "additionalProperties": false
+            ]
            },
            {
             "type": "object",
@@ -22243,8 +22210,7 @@
              "resource_id",
              "lesson_id",
              "kind"
-            ],
-            "additionalProperties": false
+            ]
            },
            {
             "type": "object",
@@ -22275,8 +22241,7 @@
              "type",
              "meeting_id",
              "starts_at"
-            ],
-            "additionalProperties": false
+            ]
            }
           ]
          },
@@ -25468,6 +25433,32 @@
       },
       "ends_at": {
        "type": "string"
+      },
+      "slot": {
+       "anyOf": [
+        {
+         "type": "object",
+         "properties": {
+          "position": {
+           "type": "integer",
+           "minimum": -9007199254740991,
+           "maximum": 9007199254740991
+          },
+          "total": {
+           "type": "integer",
+           "minimum": -9007199254740991,
+           "maximum": 9007199254740991
+          }
+         },
+         "required": [
+          "position",
+          "total"
+         ]
+        },
+        {
+         "type": "null"
+        }
+       ]
       }
      },
      "required": [
@@ -28126,6 +28117,32 @@
       },
       "ends_at": {
        "type": "string"
+      },
+      "slot": {
+       "anyOf": [
+        {
+         "type": "object",
+         "properties": {
+          "position": {
+           "type": "integer",
+           "minimum": -9007199254740991,
+           "maximum": 9007199254740991
+          },
+          "total": {
+           "type": "integer",
+           "minimum": -9007199254740991,
+           "maximum": 9007199254740991
+          }
+         },
+         "required": [
+          "position",
+          "total"
+         ]
+        },
+        {
+         "type": "null"
+        }
+       ]
       }
      },
      "required": [
@@ -29061,6 +29078,32 @@
       },
       "ends_at": {
        "type": "string"
+      },
+      "slot": {
+       "anyOf": [
+        {
+         "type": "object",
+         "properties": {
+          "position": {
+           "type": "integer",
+           "minimum": -9007199254740991,
+           "maximum": 9007199254740991
+          },
+          "total": {
+           "type": "integer",
+           "minimum": -9007199254740991,
+           "maximum": 9007199254740991
+          }
+         },
+         "required": [
+          "position",
+          "total"
+         ]
+        },
+        {
+         "type": "null"
+        }
+       ]
       }
      },
      "required": [
@@ -35107,8 +35150,7 @@
              "request_id",
              "lesson_id",
              "proposed_starts_at"
-            ],
-            "additionalProperties": false
+            ]
            },
            {
             "type": "object",
@@ -35142,8 +35184,7 @@
              "lesson_id",
              "accepted",
              "starts_at"
-            ],
-            "additionalProperties": false
+            ]
            },
            {
             "type": "object",
@@ -35172,8 +35213,7 @@
              "type",
              "lesson_id",
              "ends_at"
-            ],
-            "additionalProperties": false
+            ]
            },
            {
             "type": "object",
@@ -35207,8 +35247,7 @@
              "type",
              "lesson_id",
              "minutes"
-            ],
-            "additionalProperties": false
+            ]
            },
            {
             "type": "object",
@@ -35237,8 +35276,7 @@
              "type",
              "lesson_id",
              "reopen_id"
-            ],
-            "additionalProperties": false
+            ]
            },
            {
             "type": "object",
@@ -35271,8 +35309,7 @@
              "resource_id",
              "lesson_id",
              "kind"
-            ],
-            "additionalProperties": false
+            ]
            },
            {
             "type": "object",
@@ -35303,8 +35340,7 @@
              "type",
              "meeting_id",
              "starts_at"
-            ],
-            "additionalProperties": false
+            ]
            }
           ]
          },
@@ -39941,8 +39977,7 @@
              "request_id",
              "lesson_id",
              "proposed_starts_at"
-            ],
-            "additionalProperties": false
+            ]
            },
            {
             "type": "object",
@@ -39976,8 +40011,7 @@
              "lesson_id",
              "accepted",
              "starts_at"
-            ],
-            "additionalProperties": false
+            ]
            },
            {
             "type": "object",
@@ -40006,8 +40040,7 @@
              "type",
              "lesson_id",
              "ends_at"
-            ],
-            "additionalProperties": false
+            ]
            },
            {
             "type": "object",
@@ -40041,8 +40074,7 @@
              "type",
              "lesson_id",
              "minutes"
-            ],
-            "additionalProperties": false
+            ]
            },
            {
             "type": "object",
@@ -40071,8 +40103,7 @@
              "type",
              "lesson_id",
              "reopen_id"
-            ],
-            "additionalProperties": false
+            ]
            },
            {
             "type": "object",
@@ -40105,8 +40136,7 @@
              "resource_id",
              "lesson_id",
              "kind"
-            ],
-            "additionalProperties": false
+            ]
            },
            {
             "type": "object",
@@ -40137,8 +40167,7 @@
              "type",
              "meeting_id",
              "starts_at"
-            ],
-            "additionalProperties": false
+            ]
            }
           ]
          },
@@ -45349,8 +45378,7 @@
              "request_id",
              "lesson_id",
              "proposed_starts_at"
-            ],
-            "additionalProperties": false
+            ]
            },
            {
             "type": "object",
@@ -45384,8 +45412,7 @@
              "lesson_id",
              "accepted",
              "starts_at"
-            ],
-            "additionalProperties": false
+            ]
            },
            {
             "type": "object",
@@ -45414,8 +45441,7 @@
              "type",
              "lesson_id",
              "ends_at"
-            ],
-            "additionalProperties": false
+            ]
            },
            {
             "type": "object",
@@ -45449,8 +45475,7 @@
              "type",
              "lesson_id",
              "minutes"
-            ],
-            "additionalProperties": false
+            ]
            },
            {
             "type": "object",
@@ -45479,8 +45504,7 @@
              "type",
              "lesson_id",
              "reopen_id"
-            ],
-            "additionalProperties": false
+            ]
            },
            {
             "type": "object",
@@ -45513,8 +45537,7 @@
              "resource_id",
              "lesson_id",
              "kind"
-            ],
-            "additionalProperties": false
+            ]
            },
            {
             "type": "object",
@@ -45545,8 +45568,7 @@
              "type",
              "meeting_id",
              "starts_at"
-            ],
-            "additionalProperties": false
+            ]
            }
           ]
          },
@@ -51703,6 +51725,55 @@
       "pending"
      ]
     }
+   ]
+  }
+ },
+ "GET /threads/:phone/conversation": {
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "phone": {
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
+    }
+   },
+   "required": [
+    "phone"
+   ]
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "conversation_id": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "server_now": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+    }
+   },
+   "required": [
+    "conversation_id",
+    "server_now"
    ]
   }
  },
@@ -60713,8 +60784,7 @@
           "request_id",
           "lesson_id",
           "proposed_starts_at"
-         ],
-         "additionalProperties": false
+         ]
         },
         {
          "type": "object",
@@ -60748,8 +60818,7 @@
           "lesson_id",
           "accepted",
           "starts_at"
-         ],
-         "additionalProperties": false
+         ]
         },
         {
          "type": "object",
@@ -60778,8 +60847,7 @@
           "type",
           "lesson_id",
           "ends_at"
-         ],
-         "additionalProperties": false
+         ]
         },
         {
          "type": "object",
@@ -60813,8 +60881,7 @@
           "type",
           "lesson_id",
           "minutes"
-         ],
-         "additionalProperties": false
+         ]
         },
         {
          "type": "object",
@@ -60843,8 +60910,7 @@
           "type",
           "lesson_id",
           "reopen_id"
-         ],
-         "additionalProperties": false
+         ]
         },
         {
          "type": "object",
@@ -60877,8 +60943,7 @@
           "resource_id",
           "lesson_id",
           "kind"
-         ],
-         "additionalProperties": false
+         ]
         },
         {
          "type": "object",
@@ -60909,8 +60974,7 @@
           "type",
           "meeting_id",
           "starts_at"
-         ],
-         "additionalProperties": false
+         ]
         }
        ]
       },
@@ -61660,8 +61724,7 @@
           "request_id",
           "lesson_id",
           "proposed_starts_at"
-         ],
-         "additionalProperties": false
+         ]
         },
         {
          "type": "object",
@@ -61695,8 +61758,7 @@
           "lesson_id",
           "accepted",
           "starts_at"
-         ],
-         "additionalProperties": false
+         ]
         },
         {
          "type": "object",
@@ -61725,8 +61787,7 @@
           "type",
           "lesson_id",
           "ends_at"
-         ],
-         "additionalProperties": false
+         ]
         },
         {
          "type": "object",
@@ -61760,8 +61821,7 @@
           "type",
           "lesson_id",
           "minutes"
-         ],
-         "additionalProperties": false
+         ]
         },
         {
          "type": "object",
@@ -61790,8 +61850,7 @@
           "type",
           "lesson_id",
           "reopen_id"
-         ],
-         "additionalProperties": false
+         ]
         },
         {
          "type": "object",
@@ -61824,8 +61883,7 @@
           "resource_id",
           "lesson_id",
           "kind"
-         ],
-         "additionalProperties": false
+         ]
         },
         {
          "type": "object",
@@ -61856,8 +61914,7 @@
           "type",
           "meeting_id",
           "starts_at"
-         ],
-         "additionalProperties": false
+         ]
         }
        ]
       },
@@ -64580,8 +64637,7 @@
           "request_id",
           "lesson_id",
           "proposed_starts_at"
-         ],
-         "additionalProperties": false
+         ]
         },
         {
          "type": "object",
@@ -64615,8 +64671,7 @@
           "lesson_id",
           "accepted",
           "starts_at"
-         ],
-         "additionalProperties": false
+         ]
         },
         {
          "type": "object",
@@ -64645,8 +64700,7 @@
           "type",
           "lesson_id",
           "ends_at"
-         ],
-         "additionalProperties": false
+         ]
         },
         {
          "type": "object",
@@ -64680,8 +64734,7 @@
           "type",
           "lesson_id",
           "minutes"
-         ],
-         "additionalProperties": false
+         ]
         },
         {
          "type": "object",
@@ -64710,8 +64763,7 @@
           "type",
           "lesson_id",
           "reopen_id"
-         ],
-         "additionalProperties": false
+         ]
         },
         {
          "type": "object",
@@ -64744,8 +64796,7 @@
           "resource_id",
           "lesson_id",
           "kind"
-         ],
-         "additionalProperties": false
+         ]
         },
         {
          "type": "object",
@@ -64776,8 +64827,7 @@
           "type",
           "meeting_id",
           "starts_at"
-         ],
-         "additionalProperties": false
+         ]
         }
        ]
       },
@@ -92013,8 +92063,7 @@
           "request_id",
           "lesson_id",
           "proposed_starts_at"
-         ],
-         "additionalProperties": false
+         ]
         },
         {
          "type": "object",
@@ -92048,8 +92097,7 @@
           "lesson_id",
           "accepted",
           "starts_at"
-         ],
-         "additionalProperties": false
+         ]
         },
         {
          "type": "object",
@@ -92078,8 +92126,7 @@
           "type",
           "lesson_id",
           "ends_at"
-         ],
-         "additionalProperties": false
+         ]
         },
         {
          "type": "object",
@@ -92113,8 +92160,7 @@
           "type",
           "lesson_id",
           "minutes"
-         ],
-         "additionalProperties": false
+         ]
         },
         {
          "type": "object",
@@ -92143,8 +92189,7 @@
           "type",
           "lesson_id",
           "reopen_id"
-         ],
-         "additionalProperties": false
+         ]
         },
         {
          "type": "object",
@@ -92177,8 +92222,7 @@
           "resource_id",
           "lesson_id",
           "kind"
-         ],
-         "additionalProperties": false
+         ]
         },
         {
          "type": "object",
@@ -92209,8 +92253,7 @@
           "type",
           "meeting_id",
           "starts_at"
-         ],
-         "additionalProperties": false
+         ]
         }
        ]
       },
@@ -105677,8 +105720,7 @@
           "request_id",
           "lesson_id",
           "proposed_starts_at"
-         ],
-         "additionalProperties": false
+         ]
         },
         {
          "type": "object",
@@ -105712,8 +105754,7 @@
           "lesson_id",
           "accepted",
           "starts_at"
-         ],
-         "additionalProperties": false
+         ]
         },
         {
          "type": "object",
@@ -105742,8 +105783,7 @@
           "type",
           "lesson_id",
           "ends_at"
-         ],
-         "additionalProperties": false
+         ]
         },
         {
          "type": "object",
@@ -105777,8 +105817,7 @@
           "type",
           "lesson_id",
           "minutes"
-         ],
-         "additionalProperties": false
+         ]
         },
         {
          "type": "object",
@@ -105807,8 +105846,7 @@
           "type",
           "lesson_id",
           "reopen_id"
-         ],
-         "additionalProperties": false
+         ]
         },
         {
          "type": "object",
@@ -105841,8 +105879,7 @@
           "resource_id",
           "lesson_id",
           "kind"
-         ],
-         "additionalProperties": false
+         ]
         },
         {
          "type": "object",
@@ -105873,8 +105910,7 @@
           "type",
           "meeting_id",
           "starts_at"
-         ],
-         "additionalProperties": false
+         ]
         }
        ]
       },
@@ -112267,8 +112303,7 @@
           "request_id",
           "lesson_id",
           "proposed_starts_at"
-         ],
-         "additionalProperties": false
+         ]
         },
         {
          "type": "object",
@@ -112302,8 +112337,7 @@
           "lesson_id",
           "accepted",
           "starts_at"
-         ],
-         "additionalProperties": false
+         ]
         },
         {
          "type": "object",
@@ -112332,8 +112366,7 @@
           "type",
           "lesson_id",
           "ends_at"
-         ],
-         "additionalProperties": false
+         ]
         },
         {
          "type": "object",
@@ -112367,8 +112400,7 @@
           "type",
           "lesson_id",
           "minutes"
-         ],
-         "additionalProperties": false
+         ]
         },
         {
          "type": "object",
@@ -112397,8 +112429,7 @@
           "type",
           "lesson_id",
           "reopen_id"
-         ],
-         "additionalProperties": false
+         ]
         },
         {
          "type": "object",
@@ -112431,8 +112462,7 @@
           "resource_id",
           "lesson_id",
           "kind"
-         ],
-         "additionalProperties": false
+         ]
         },
         {
          "type": "object",
@@ -112463,8 +112493,7 @@
           "type",
           "meeting_id",
           "starts_at"
-         ],
-         "additionalProperties": false
+         ]
         }
        ]
       },

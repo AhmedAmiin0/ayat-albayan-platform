@@ -1,7 +1,9 @@
 import { identifierKey } from '@ab/shared';
 import { HttpException, HttpStatus, Inject, Injectable } from '@nestjs/common';
+import { z } from 'zod';
+import { codePurposeSchema } from './code-purpose.schemas';
 import { LIMIT_STORE, type LimitStore } from './limit-store';
-import type { PhoneStats } from '@/modules/people/sign-in/sign-in.ports';
+import type { CodePurpose, PhoneStats } from '@/modules/people/sign-in/sign-in.ports';
 
 const WINDOW_MS = 15 * 60_000;
 const DAY_MS = 24 * 3_600_000;
@@ -26,7 +28,34 @@ export const GLOBAL_FAILED_PER_HOUR = 200;
 export const phoneMayCheck = (s: PhoneStats): boolean =>
   s.failedLastDay < PHONE_LIMITS.failedPerDay;
 
+const codePoolSchema = z.enum(['account', 'gate']);
+
+/**
+ * The short-link gate sends codes to a number its visitor types, so its codes are counted in a
+ * pool of their own: per-phone limits, send buckets and breaker never mix with the codes that go
+ * to a number on file (sign-in, password, report), which they could otherwise spend or lock.
+ */
+const POOL = z.record(codePurposeSchema, codePoolSchema).readonly().decode({
+  sign_in: 'account',
+  reset_password: 'account',
+  set_password: 'account',
+  report_view: 'account',
+  short_link: 'gate',
+});
+const SEND_KEY = z.record(codePoolSchema, z.string()).readonly().decode({
+  account: 'send:phone:',
+  gate: 'send:gate:phone:',
+});
+
+/** The purposes counted together with `purpose`. */
+export const poolOf = (purpose: CodePurpose): readonly CodePurpose[] =>
+  codePurposeSchema.options.filter((p) => POOL[p] === POOL[purpose]);
+
 type LimitKind = 'request' | 'check' | 'login';
+interface SendTarget {
+  phone: string;
+  purpose: CodePurpose;
+}
 
 const BUDGET: Record<LimitKind, { ip: number; identifier: number }> = {
   request: { ip: 20, identifier: 5 },
@@ -61,10 +90,10 @@ export class SignInLimits {
 
   /**
    * May a code go to this phone (E.164, on file)? The per-phone send limits (3 per 15 minutes, 10 a day)
-   * as shared buckets, taken before the send: atomic across API copies, unlike the login_codes count.
+   * of its pool as shared buckets, taken before the send: atomic across API copies, unlike the login_codes count.
    */
-  async maySend(phone: string, now = Date.now()): Promise<boolean> {
-    const key = `send:phone:${phone}`;
+  async maySend(target: SendTarget, now = Date.now()): Promise<boolean> {
+    const key = `${SEND_KEY[POOL[target.purpose]]}${target.phone}`;
     const take = (suffix: string, max: number, windowMs: number) =>
       this.store.take({ buckets: [{ key: `${key}${suffix}`, max }], windowMs, now });
     return (await take('', PHONE_LIMITS.per15Min, WINDOW_MS)) && take(':day', PHONE_LIMITS.perDay, DAY_MS);

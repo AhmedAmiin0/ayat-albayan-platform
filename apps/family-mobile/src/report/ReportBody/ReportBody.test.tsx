@@ -15,6 +15,13 @@ test('the overall grade, the teacher and the filled lines; a blank line is not d
   expect(screen.queryByText(t.reportPage.edited)).toBeNull();
 });
 
+test("the lesson's place in its package beside the teacher", async () => {
+  const view = reportPage();
+  const lesson = { ...view.lesson, slot: { position: 10, total: 12 } };
+  await render(<ReportBody view={{ ...view, lesson }} />);
+  expect(screen.getByText('الحلقة 10 من 12 · المعلم/ة: فاطمة')).toBeTruthy();
+});
+
 test('no overall grade: one grade text fewer; an edited report says so', async () => {
   await render(<ReportBody view={reportPage()} />);
   const graded = screen.getAllByText(t.enums.grade.excellent).length;

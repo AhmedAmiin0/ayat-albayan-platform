@@ -44,12 +44,20 @@ export const reportPageFileSchema = z.object({
   url: z.url(),
 });
 
+/** The lesson's place in its package, as the PDF prints it: above `total` past the package. */
+const packageSlotSchema = z.object({ position: z.number().int(), total: z.number().int() });
+
 /** GET /report-pages/:publicId (signed in) and, with a code, the public page. */
 export const reportPageViewSchema = z.object({
   public_id: reportPublicIdSchema,
   student: z.object({ name: z.string() }),
   teacher: z.object({ name: z.string() }),
-  lesson: z.object({ starts_at: z.string(), ends_at: z.string() }),
+  lesson: z.object({
+    starts_at: z.string(),
+    ends_at: z.string(),
+    /** null outside a package; missing from an api older than the page. */
+    slot: packageSlotSchema.nullish(),
+  }),
   /** The student's zone: the lesson's date and time as the family reads them. */
   tz: z.string(),
   report: reportPageReportSchema,

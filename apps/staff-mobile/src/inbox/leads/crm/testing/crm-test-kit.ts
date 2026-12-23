@@ -1,4 +1,5 @@
 import { systemPermissionsOf, type UserRole } from '@ab/catalog';
+import { crmInboxKeys } from '@ab/client-core';
 import type { CrmInboxNote, CrmInboxRow, CrmInboxState, CrmInboxTeam } from '@ab/shared';
 import { aConversationRow } from '@ab/shared/testing';
 import type { QueryClient } from '@tanstack/react-query';
@@ -56,7 +57,13 @@ interface Answers {
   team?: CrmInboxTeam;
   state?: CrmInboxState;
   notes?: CrmInboxNote[];
+  /** The conversation of a chat opened outside the list; none by default. */
+  linked?: string;
 }
+
+const NO_PAGE = { items: [], total: 0, page: 1, pageSize: 25 };
+const isLookup = (path: string) => /^\/threads\/[^/]+\/conversation$/.test(path);
+const foundOf = (id: string | null = null) => ({ conversation_id: id, server_now: SERVER_NOW });
 
 /** The gated routes' answers; every other read answers an empty page. */
 export function answerCrm(api: MockCall, answers: Answers = {}): void {
@@ -65,13 +72,23 @@ export function answerCrm(api: MockCall, answers: Answers = {}): void {
   api.answer('GET', `/crm/inbox/conversations/${CHAT_ID}`, answers.state ?? stateOf());
   api.answer('GET', `/crm/inbox/conversations/${CHAT_ID}/notes`, { items: answers.notes ?? [] });
   api.answer('GET', '/chat-lists', []);
-  api.onRead(async () => ({ items: [], total: 0, page: 1, pageSize: 25 }));
+  api.onRead(async ({ path }) => (isLookup(path) ? foundOf(answers.linked) : NO_PAGE));
   api.onWrite(async () => undefined);
 }
 
 /** Every request to the gated routes. */
 export const crmRequests = (api: MockCall) =>
   api.requests().filter((r) => r.path.startsWith('/crm/'));
+
+/** The chats looked up by their thread key, each path once. */
+export function crmLookups(api: MockCall): string[] {
+  const paths = api.reads().map((r) => r.path);
+  return [...new Set(paths.filter(isLookup))];
+}
+
+/** What the lookup of a chat answered; undefined until it has. */
+export const lookedUp = (client: QueryClient, thread: string) =>
+  client.getQueryData(crmInboxKeys.conversation(thread));
 
 /** The chat opened from the gated list (as a row tap does). */
 export function openFromList(thread: string): void {

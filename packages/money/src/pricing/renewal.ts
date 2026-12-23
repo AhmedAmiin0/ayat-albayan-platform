@@ -35,10 +35,14 @@ const discountOf = (v: unknown): number => (typeof v === 'number' && v >= 0 && v
 
 const lessonsOf = (v: unknown, fallback: number): number => (typeof v === 'number' && v > 0 ? v : fallback);
 
+/** The quote it was sold with: a card link charged in riyals keeps it in converted_from. */
+const soldQuote = (source: unknown): unknown =>
+  field(field(source, 'converted_from'), 'quote') ?? source;
+
 /** The last package's tier (or count), duration, discount and country. */
 export function renewalPricing(last: LastPackage | null | undefined): RenewalPricing {
   if (!last) return DEFAULT_RENEWAL_PRICING;
-  const quote: unknown = last.price_source;
+  const quote = soldQuote(last.price_source);
   const tier = among(PACKAGE_IDS, field(quote, 'package'));
   const sold = durationsOf(tier);
   const duration =
