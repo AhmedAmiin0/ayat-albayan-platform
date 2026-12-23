@@ -88,16 +88,21 @@ export class WorkRepo {
 
   /**
    * Student and lesson use of the packages the tasks are about (v_subscription_balance, service
-   * role only).
+   * role only). The view windows each student's lessons, so it is read by student (a
+   * subscription_id filter cannot reach below the window and computed every student's).
    */
   async taskSubjects(subscriptionIds: readonly string[]) {
     const ids = [...new Set(subscriptionIds)];
-    const [subs, balances] = await Promise.all([
-      readChunked(ids, (chunk) => this.db.from('subscriptions').select('id, student:students(id, code, name)').in('id', chunk)),
-      readChunked(ids, (chunk) =>
-        this.db.from('v_subscription_balance').select('subscription_id, lessons_total, lessons_used').in('subscription_id', chunk),
-      ),
-    ]);
+    const subs = await readChunked(ids, (chunk) =>
+      this.db.from('subscriptions').select('id, student:students(id, code, name)').in('id', chunk),
+    );
+    const students = [...new Set(subs.map((s) => s.student.id))];
+    const balances = await readChunked(students, (chunk) =>
+      this.db
+        .from('v_subscription_balance')
+        .select('subscription_id, lessons_total, lessons_used')
+        .in('student_id', chunk),
+    );
     const used = new Map(balances.map((b) => [b.subscription_id, b]));
     return subs.map((s) => ({ id: s.id, student: s.student, balance: used.get(s.id) ?? null }));
   }

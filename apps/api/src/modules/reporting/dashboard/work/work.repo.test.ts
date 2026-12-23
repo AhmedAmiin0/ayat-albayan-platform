@@ -28,3 +28,31 @@ describe('WorkRepo.pendingReports', () => {
     expect(fake.trips).toEqual(['lesson_students', 'lesson_students']);
   });
 });
+
+describe('WorkRepo.taskSubjects', () => {
+  it('reads the balances by student (the view filters by student cheaply), keeps the asked ones', async () => {
+    const student = { id: 's1', code: 'AB-0001', name: 'طالب' };
+    const fake = fakeDb({
+      subscriptions: [{ data: [{ id: 'p2', student }] }],
+      v_subscription_balance: [
+        {
+          data: [
+            { subscription_id: 'p1', lessons_total: 8, lessons_used: 8 },
+            { subscription_id: 'p2', lessons_total: 8, lessons_used: 3 },
+          ],
+        },
+      ],
+    });
+    const got = await new WorkRepo(fake.db).taskSubjects(['p2', 'p2']);
+    expect(got).toEqual([
+      { id: 'p2', student, balance: { subscription_id: 'p2', lessons_total: 8, lessons_used: 3 } },
+    ]);
+    expect(fake.argsOf('v_subscription_balance', 'in')).toEqual(['student_id', ['s1']]);
+  });
+
+  it('no task about a package: nothing is read', async () => {
+    const fake = fakeDb({});
+    expect(await new WorkRepo(fake.db).taskSubjects([])).toEqual([]);
+    expect(fake.trips).toEqual([]);
+  });
+});
