@@ -1,5 +1,6 @@
 import type { AlertTarget } from '@ab/client-core';
 import { router } from 'expo-router';
+import { backToRunningRoom } from '@ab/mobile-kit/room';
 import { markReportSeen } from '@/portal';
 import { roomHref, roomsInAppNow } from '@/room';
 
@@ -37,6 +38,17 @@ export function openReport(link: ReportLink): void {
   router.push(reportHref(link));
 }
 
+/**
+ * A lesson-started push or the chat banner goes straight into the room while lessons open in-app,
+ * else the child page. In a lesson already, it returns to that room: never a second one.
+ */
+function openLive(t: Extract<AlertTarget, { screen: 'live' }>): void {
+  if (backToRunningRoom()) return;
+  void roomsInAppNow().then((inApp) =>
+    router.push(inApp ? roomHref({ ...t, direct: true }) : childHref(t.studentId)),
+  );
+}
+
 type Openers = { [K in AlertTarget['screen']]: (t: Extract<AlertTarget, { screen: K }>) => void };
 
 const OPEN: Openers = {
@@ -44,11 +56,7 @@ const OPEN: Openers = {
   child: (t) => router.push(childHref(t.studentId)),
   package: (t) => router.push(packageHref(t.studentId)),
   chat: (t) => router.push(chatHref(t.studentId)),
-  // Lesson-started push goes straight into the room while lessons open in-app, else the child page.
-  live: (t) =>
-    void roomsInAppNow().then((inApp) =>
-      router.push(inApp ? roomHref({ ...t, direct: true }) : childHref(t.studentId)),
-    ),
+  live: (t) => openLive(t),
   schedule: () => router.navigate('/schedule'),
 };
 

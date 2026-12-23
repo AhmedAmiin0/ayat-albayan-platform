@@ -1,7 +1,7 @@
 import { unlessReopenable } from '@ab/client-core';
 import { router, type Href } from 'expo-router';
 import { Linking } from 'react-native';
-import { handOff, liveKitNative } from '@ab/mobile-kit/room';
+import { backToRunningRoom, handOff, liveKitNative } from '@ab/mobile-kit/room';
 import type { RoomJoinResult, RoomTarget } from '@ab/schedule';
 import { roomRoute, roomWebUrl, type RoomEntry } from './join-target';
 import { roomMode } from './room-mode';
@@ -34,7 +34,7 @@ const joinOrEnded = (target: RoomTarget): Promise<RoomJoinResult | null> =>
   unlessReopenable(sendJoin(target));
 
 /** Falls back to the browser when LiveKit is missing, never a room screen that cannot start. */
-export async function openRoom(target: RoomTarget, inApp: boolean, options: OpenOptions = {}) {
+async function enter(target: RoomTarget, inApp: boolean, options: OpenOptions) {
   const answer = await joinOrEnded(target);
   if (options.beneath !== undefined) router.replace(options.beneath);
   if (roomMode(inApp, (await liveKitNative()) !== null) === 'browser') {
@@ -47,4 +47,10 @@ export async function openRoom(target: RoomTarget, inApp: boolean, options: Open
     await afterSheet();
   }
   router.push(roomRoute(target, options));
+}
+
+/** In a room already (the chat banner over it), back to it: no second join, no second room. */
+export async function openRoom(target: RoomTarget, inApp: boolean, options: OpenOptions = {}) {
+  if (backToRunningRoom()) return;
+  await enter(target, inApp, options);
 }

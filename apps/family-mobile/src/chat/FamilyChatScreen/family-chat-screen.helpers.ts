@@ -3,6 +3,7 @@ import { FAMILY_WEB_ORIGIN, type ResourceRef } from '@ab/client-core';
 import type { QueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { Linking } from 'react-native';
+import { backToRunningRoom } from '@ab/mobile-kit/room';
 import { openAlert } from '@/nav';
 import { portalResources } from '@/portal';
 import { meetingHref } from '@/room';
@@ -22,11 +23,16 @@ const familyChatUrl = (studentId: string): string =>
   `${FAMILY_WEB_ORIGIN}/children/${encodeURIComponent(studentId)}?tab=chat`;
 
 const MEETING_WAY: Readonly<Record<Way, (open: MeetingOpen) => void>> = {
-  room: (open) => router.push(meetingHref(open)),
+  room: (open) => {
+    if (!backToRunningRoom()) router.push(meetingHref(open));
+  },
   browser: (open) => void Linking.openURL(familyChatUrl(open.studentId)).catch(() => undefined),
 };
 
-/** An invite card's meeting: the in-app room while lessons open in the app, else the web page. */
+/**
+ * An invite card's meeting: the in-app room while lessons open in the app, else the web page. Over
+ * a running room it returns to that room.
+ */
 export const openMeeting = (open: MeetingOpen): void =>
   MEETING_WAY[open.inApp ? 'room' : 'browser'](open);
 
