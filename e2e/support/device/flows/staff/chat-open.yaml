@@ -9,7 +9,7 @@ appId: com.ayatalbayan.admin
 - tapOn: 'ملاحظة داخلية'
 - waitForAnimationToEnd
 - takeScreenshot: admin-25-chat-note
-- tapOn: 'اكتب ملاحظة لفريقك.*'
+- tapOn: '.*للإشارة إلى زميل.*'
 - inputText: 'device note'
 - takeScreenshot: admin-26-chat-note-keyboard
 - hideKeyboard
