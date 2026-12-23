@@ -38,7 +38,7 @@ describe('threadQuery polls only while the window has focus (W13)', () => {
     expect(inboxPollMs()).toBe(INBOX_REFRESH_MS);
   });
 
-  it('realtime connected: list and badge at the 10 s safety net, the full re-read stays 60 s; dropped: their own again', () => {
+  it('realtime connected: list and badge at the 60 s safety net, the full re-read every 5 min; dropped: their own again', () => {
     vi.spyOn(document, 'hasFocus').mockReturnValue(true);
     inboxLive.setLive(true);
     const polls = () => [
@@ -46,7 +46,7 @@ describe('threadQuery polls only while the window has focus (W13)', () => {
       inboxPollMs(),
       interval(threadQuery('+966501234567').refetchInterval),
     ];
-    expect(polls()).toEqual([10_000, 10_000, 60_000]);
+    expect(polls()).toEqual([60_000, 60_000, 300_000]);
     inboxLive.setLive(false);
     expect(polls()).toEqual([15_000, INBOX_REFRESH_MS, 60_000]);
   });

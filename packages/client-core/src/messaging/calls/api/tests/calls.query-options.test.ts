@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { callsKeys } from '../calls.keys';
-import { ACTIVE_POLL_MS, callQueries, LIVE_POLL_MS } from '../calls.query-options';
+import { ACTIVE_POLL_MS, callQueries, CALLS_SAFETY_MS, LIVE_POLL_MS } from '../calls.query-options';
 import { answeringCall } from '../../../../core/http/testing/answering-call';
 import { CALL } from './calls.test-util';
 
@@ -17,6 +17,16 @@ describe('activeCallsQuery (mobile: foreground only, docs/28 §9)', () => {
     expect(interval({ enabled: true, live: true, polling: false })).toBe(false);
     expect(interval({ enabled: false, live: false })).toBe(false);
     expect(activeCallsQuery({ enabled: false, live: false }).enabled).toBe(false);
+  });
+
+  it('the calls channel is subscribed: rings come as events, a slow net catches a lost one', () => {
+    const interval = (input: Parameters<typeof activeCallsQuery>[0]) =>
+      activeCallsQuery(input).refetchInterval;
+    expect(CALLS_SAFETY_MS).toBe(30_000);
+    expect(interval({ enabled: true, live: false, subscribed: true })).toBe(CALLS_SAFETY_MS);
+    expect(interval({ enabled: true, live: true, subscribed: true })).toBe(LIVE_POLL_MS);
+    expect(interval({ enabled: true, live: false, subscribed: false })).toBe(ACTIVE_POLL_MS);
+    expect(interval({ enabled: false, live: false, subscribed: true })).toBe(false);
   });
 
   it('stamps each poll with when it started', async () => {
@@ -53,6 +63,15 @@ describe('the calls queries', () => {
     const { callListQuery } = callQueries(client);
     expect(callListQuery({ enabled: true, phone: null }).refetchInterval).toBe(10_000);
     expect(callListQuery({ enabled: false, phone: null }).refetchInterval).toBe(false);
+  });
+
+  it('polls the log once a minute while the calls channel is subscribed', () => {
+    const { callListQuery } = callQueries(client);
+    const log = callListQuery({ enabled: true, phone: null, subscribed: true });
+    expect(log.refetchInterval).toBe(60_000);
+    expect(callListQuery({ enabled: false, phone: null, subscribed: true }).refetchInterval).toBe(
+      false,
+    );
   });
 
   it('reads the config, the log of one chat or of all, and a number permission', async () => {

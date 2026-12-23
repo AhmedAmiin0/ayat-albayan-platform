@@ -1,7 +1,7 @@
 import { deviceNowMs } from '../../../core/clock';
 import type { Call } from '../../../core/http';
 import { callReads } from './calls-api';
-import type { ActiveCallsInput, ActivePoll, CallQueries } from './calls-api.types';
+import type { ActiveCallsInput, ActivePoll, CallListInput, CallQueries } from './calls-api.types';
 import { callsKeys } from './calls.keys';
 
 // Everything but /calls/config answers 404 while calls are off, so every other query runs only once
@@ -11,15 +11,32 @@ import { callsKeys } from './calls.keys';
 /** While a call of mine is live the screen follows it closely; a slower poll catches rings. */
 export const ACTIVE_POLL_MS = 3_000;
 export const LIVE_POLL_MS = 1_500;
-const LOG_POLL_MS = 10_000;
+/**
+ * With the wa_calls channel subscribed a ring arrives as an event; this net only catches an event
+ * the server dropped, well inside a ring's 45 s.
+ */
+export const CALLS_SAFETY_MS = 30_000;
 const CONFIG_STALE_MS = 60_000;
 
-const ACTIVE_EVERY = { live: LIVE_POLL_MS, idle: ACTIVE_POLL_MS } as const;
+const ACTIVE_EVERY = {
+  live: LIVE_POLL_MS,
+  idle: ACTIVE_POLL_MS,
+  subscribed: CALLS_SAFETY_MS,
+} as const;
+const LOG_EVERY = { polled: 10_000, subscribed: 60_000 } as const;
 
 const pollsActive = (input: ActiveCallsInput): boolean => input.enabled && input.polling !== false;
 
+const activePace = (input: ActiveCallsInput): keyof typeof ACTIVE_EVERY => {
+  if (input.live) return 'live';
+  return input.subscribed === true ? 'subscribed' : 'idle';
+};
+
 const activeEvery = (input: ActiveCallsInput): number | false =>
-  pollsActive(input) && ACTIVE_EVERY[input.live ? 'live' : 'idle'];
+  pollsActive(input) && ACTIVE_EVERY[activePace(input)];
+
+const logEvery = (input: CallListInput): number | false =>
+  input.enabled && LOG_EVERY[input.subscribed === true ? 'subscribed' : 'polled'];
 
 /** One chat's last 50 calls, or the newest 100 of the whole log. */
 const listQuery = (phone: string | null) => (phone ? { phone, limit: 50 } : { limit: 100 });
@@ -50,7 +67,7 @@ export function callQueries(call: Call): CallQueries {
       queryKey: callsKeys.list(input.phone),
       queryFn: () => reads.list(listQuery(input.phone)),
       enabled: input.enabled,
-      refetchInterval: input.enabled && LOG_POLL_MS,
+      refetchInterval: logEvery(input),
       retry: false,
     }),
     callPermissionQuery: (phone) => ({
