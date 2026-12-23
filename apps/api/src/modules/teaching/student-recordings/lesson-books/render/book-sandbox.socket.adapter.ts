@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { askBookInfo, askBookPage, sandboxReady } from '@/modules/messaging/inbox';
+import { askBookAt, askBookOpen, sandboxReady } from '@/modules/messaging/inbox';
 import type { BookSandbox } from './book-sandbox.port';
 
 /** ayat-pdf over its unix socket; a PdfToolError says why a call did not answer. */
@@ -9,11 +9,11 @@ export class SocketBookSandbox implements BookSandbox {
     return sandboxReady();
   }
 
-  info(pdf: Uint8Array): Promise<number> {
-    return askBookInfo(pdf);
+  open(pdf: Uint8Array, version: string): Promise<number> {
+    return askBookOpen(pdf, { version });
   }
 
-  page(pdf: Uint8Array, page: number): ReturnType<BookSandbox['page']> {
-    return askBookPage(pdf, { page });
+  page(version: string, page: number): ReturnType<BookSandbox['page']> {
+    return askBookAt({ version, page });
   }
 }

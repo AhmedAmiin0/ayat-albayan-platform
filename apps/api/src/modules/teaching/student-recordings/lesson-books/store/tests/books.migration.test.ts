@@ -15,6 +15,7 @@ const strip = (s: string) =>
 const read = (file: string) => strip(readFileSync(join(MIGRATIONS_DIR, file), 'utf8'));
 const books = read('20261220000100_lesson_books.sql');
 const render = read('20261220000130_lesson_book_render.sql');
+const fifty = read('20261229000300_lesson_books_50mb.sql');
 
 describe('migration 20261220000100: lesson books', () => {
   it('opens a book that is ready and enabled, to every teacher, the chosen ones or its owner', () => {
@@ -36,9 +37,20 @@ describe('migration 20261220000100: lesson books', () => {
     expect(policy).toContain('(select public.my_teacher_id()) is not null and');
   });
 
-  it('the bucket is private and capped at 15 MiB, the ceiling the sandbox holds', () => {
+  it('the bucket was created private and capped at 15 MiB', () => {
     expect(books).toMatch(/\('lesson-books', 'lesson-books', false, 15728640/u);
-    expect(15728640).toBe(BOOK_MAX_BYTES_CEILING);
+  });
+});
+
+describe('migration 20261229000300: lesson books up to 50 MiB', () => {
+  it('raises the bucket to the ceiling, only where it still has the old cap', () => {
+    expect(fifty).toContain('set file_size_limit = 52428800');
+    expect(fifty).toContain("where id = 'lesson-books' and file_size_limit = 15728640;");
+    expect(52428800).toBe(BOOK_MAX_BYTES_CEILING);
+  });
+
+  it('writes no settings row: an admin-saved books_max_mb stays as it is', () => {
+    expect(fifty).not.toMatch(/settings/u);
   });
 });
 
