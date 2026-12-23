@@ -5,7 +5,11 @@ import { decodeBoard, useRoomBoard, type BoardTransport, type RoomBoardInput } f
 
 function transport() {
   const send = vi.fn<BoardTransport['send']>();
-  const t: BoardTransport = { send, listen: () => () => undefined };
+  const t: BoardTransport = {
+    send,
+    listen: () => () => undefined,
+    presence: () => () => undefined,
+  };
   return { t, sent: () => send.mock.calls.map(([bytes]) => decodeBoard(bytes)?.t) };
 }
 
