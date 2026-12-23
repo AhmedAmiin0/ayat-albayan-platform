@@ -6048,6 +6048,7 @@
       "none": "No owner",
       "pick": "Pick an owner",
       "saved": "Assigned",
+      "failed": "Could not assign; pick the owner again.",
       "auto": "Auto-assign new leads",
       "autoHint": "A new lead goes to the salesperson with the fewest leads; when off, new leads stay unassigned. A salesperson is limited to their own leads and students only when «Require assignee» is on as well.",
       "require": "Require assignee",
