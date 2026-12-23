@@ -1,12 +1,12 @@
 import type { PasswordSession, CodeSession, LinkKind } from '@ab/shared';
 import type { UserRole } from '@ab/catalog';
+import type { CodePurpose } from './codes/code-purpose.schemas';
 
 // Family accounts (docs/30): what the sign-in flows read and write, as ports so the flows are
 // tested on in-memory fakes (sign-in.fakes.ts) and run on Supabase (codes.queries,
 // subjects.queries, auth-gate).
-/** report_view: a report page; short_link: a managed link's gate. */
-type AccountPurpose = 'sign_in' | 'reset_password' | 'set_password';
-export type CodePurpose = AccountPurpose | 'report_view' | 'short_link';
+
+export type { CodePurpose } from './codes/code-purpose.schemas';
 export type SubjectKind = 'guardian' | 'student' | 'profile' | 'report' | 'teacher' | 'short_link';
 
 /** Who a code is for: guardians / students / profiles (staff) / lesson_reports / teachers .id. */

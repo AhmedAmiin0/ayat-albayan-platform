@@ -1,6 +1,7 @@
 import { identifierKey } from '@ab/shared';
 import { HttpException, HttpStatus, Inject, Injectable } from '@nestjs/common';
 import { z } from 'zod';
+import { codePurposeSchema } from './code-purpose.schemas';
 import { LIMIT_STORE, type LimitStore } from './limit-store';
 import type { CodePurpose, PhoneStats } from '@/modules/people/sign-in/sign-in.ports';
 
@@ -27,9 +28,6 @@ export const GLOBAL_FAILED_PER_HOUR = 200;
 export const phoneMayCheck = (s: PhoneStats): boolean =>
   s.failedLastDay < PHONE_LIMITS.failedPerDay;
 
-const codePurposeSchema = z.enum([
-  'sign_in', 'reset_password', 'set_password', 'report_view', 'short_link',
-]);
 const codePoolSchema = z.enum(['account', 'gate']);
 
 /**

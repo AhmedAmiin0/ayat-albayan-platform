@@ -222,7 +222,7 @@
   "POST /students/:id/course-extend?subscriptionId": "apps/api/src/modules/teaching/booking/profile/tests/profile-course.package.http.test.ts",
   "POST /students/:id/course-pause": "apps/api/src/modules/teaching/course-pause/course-pause.foreign-id.http.test.ts",
   "POST /students/:id/course-pause/resume": "apps/api/src/modules/teaching/course-pause/course-pause.foreign-id.http.test.ts",
-  "POST /students/:id/course-pause/resume?subscriptionId": "apps/api/src/modules/teaching/course-pause/course-pause.repo.test.ts",
+  "POST /students/:id/course-pause/resume?subscriptionId": "apps/api/src/modules/teaching/course-pause/course-pause.foreign-id.http.test.ts",
   "POST /students/:id/course-stop": "apps/api/src/modules/teaching/course-stop/course-stop.foreign-id.http.test.ts",
   "POST /students/:id/course-stop?subscriptionId": "apps/api/src/modules/teaching/course-stop/course-stop.foreign-id.http.test.ts",
   "POST /students/:id/course-teacher/change": "apps/api/src/modules/teaching/booking/profile/tests/profile-course.ownership.http.test.ts",
