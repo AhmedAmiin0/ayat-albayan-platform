@@ -65,6 +65,19 @@ describe('«اشتراك جديد» → «دفع إلكتروني» (owner 2026-
     expect(posted('/sales/payment-links')).toHaveLength(0);
   });
 
+  it('refuses a third decimal the API would refuse, and reads Arabic digits', async () => {
+    await online();
+    customOn();
+    fireEvent.change(amountBox(), { target: { value: '270.555' } });
+    await create();
+    expect(screen.getByText(t.payments.mobile.amountInvalid)).toBeTruthy();
+    expect(posted('/sales/payment-links')).toHaveLength(0);
+    fireEvent.change(amountBox(), { target: { value: '٢٧٠' } });
+    await create();
+    await screen.findByRole('dialog', { name: P.title });
+    expect(posted('/sales/payment-links')[0]).toMatchObject({ amount: 270 });
+  });
+
   it('makes the link from the step’s own fields (no package POST, no phone), then shows it to send', async () => {
     await online();
     customOn();

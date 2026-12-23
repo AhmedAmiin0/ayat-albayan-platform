@@ -1,18 +1,26 @@
+import { parseAmount } from '@ab/money';
 import { linkAmountProblem } from '@ab/shared';
+import { asciiDigits } from '@ab/core';
 import { useState } from 'react';
 import { t } from '@ab/web-kit';
 import type { LinkAmountOpts } from './use-link-pay.types';
 
 type Price = LinkAmountOpts['price'];
 
-const positive = (text: string, amount: number) =>
-  text.trim() !== '' && Number.isFinite(amount) && amount > 0;
+/** Zero, blank or negative reads «above zero»; anything else unreadable, «at most 2 decimals». */
+const unreadable = (text: string) =>
+  Number(asciiDigits(text.trim())) > 0
+    ? t.payments.mobile.amountInvalid
+    : t.paymentLinks.web.amountPositive;
 
-/** The amount's problem, as text: > 0, and not below the admin's cap (linkAmountProblem). */
+/**
+ * The amount's problem, as text: a number with at most 2 decimals (Arabic digits read, as the API
+ * refuses a third), above 0, and not below the admin's cap (linkAmountProblem).
+ */
 function amountProblem(text: string, price: Price, maxDiscountPct: number | null) {
-  const amount = Number(text);
+  const amount = parseAmount(text);
   if (!price) return null;
-  if (!positive(text, amount)) return t.paymentLinks.web.amountPositive;
+  if (amount === null) return unreadable(text);
   const problem = linkAmountProblem({ amount, reference: price.reference, maxDiscountPct });
   return problem ? t.paymentLinks.error[problem] : null;
 }
