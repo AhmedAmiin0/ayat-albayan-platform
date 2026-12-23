@@ -15,3 +15,21 @@ export function pendingRequestId(make: () => string): PendingRequestId {
     },
   };
 }
+
+/**
+ * One clientRequestId per key of what a save creates (a student and a pricing), kept while the
+ * form lives: a retry of the same save replays it, a switch to a sibling or to another price is a
+ * new request, never the package or link made for the first.
+ */
+export function requestIdFor(make: () => string): (key: string) => string {
+  const issued = new Map<string, string>();
+  return (key) => {
+    const known = issued.get(key) ?? make();
+    issued.set(key, known);
+    return known;
+  };
+}
+
+/** The key of a package save: its student and its pricing. */
+export const packageKey = (save: { studentId: string; pricing: object }): string =>
+  `${save.studentId} ${JSON.stringify(save.pricing)}`;
