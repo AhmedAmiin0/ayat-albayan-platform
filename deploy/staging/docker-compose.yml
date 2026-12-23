@@ -161,9 +161,10 @@ services:
     read_only: true
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
-    # The PDF and its JPEGs, one run at a time (charged to the memory limit below).
+    # One run's files (a chat PDF and its JPEGs) plus the lesson book being rendered, kept here
+    # once (50 MB at most), all charged to the memory limit below.
     tmpfs:
-      - /tmp:size=64m
+      - /tmp:size=96m
     volumes:
       - pdf-sock:/run/pdf
     restart: unless-stopped
@@ -186,9 +187,9 @@ services:
     deploy:
       resources:
         limits:
-          # ponytail: 128M = node (~50M) + one pdftoppm; a scanned page that needs more is killed (503, retried
-          # after 10 min). Measure with docker stats on a scanned 10 MB PDF (docs/09) before giving it more.
-          memory: 128M
+          # node (~50M) + one pdftoppm + /tmp. book-render-bench.yml (this image, a 300 dpi scan-like
+          # 50 MB / 200-page book and a chat preview in its middle): peak memory.peak in the PR body.
+          memory: 256M
           cpus: "1"
           # Threads count too: node's ~12 and one poppler run fit; a fork bomb does not.
           pids: 64
