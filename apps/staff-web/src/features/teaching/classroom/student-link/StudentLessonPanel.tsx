@@ -10,7 +10,6 @@ import {
   t,
   classroomErrorText,
   opensAtOf,
-  RecordedNotice,
   opensAtText,
   useClock,
   useViewerTz,
@@ -49,7 +48,6 @@ export function StudentLessonPanel({ lesson, firstName, now, pending, error, onJ
         {(p) => <Input {...p} value={name} maxLength={30} autoComplete="off" placeholder={firstName} onChange={(e) => setName(e.target.value)} />}
       </Field>
       {error !== null && <FormAlert>{problemText(error, clock.cycle)}</FormAlert>}
-      <RecordedNotice />
       <Button type="button" size="lg" disabled={state !== 'open' || pending} onClick={() => onJoin(name.trim())}>
         {pending ? t.classroom.joining : t.studentLink.page.enter}
       </Button>
