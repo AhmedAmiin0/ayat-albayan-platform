@@ -42,6 +42,13 @@ export function liveEvent(payload: unknown): LiveEvent | null {
   return parsed.success && parsed.data.rows ? { phone, rows: parsed.data.rows } : { phone };
 }
 
+/** Ticks that move no unread count, no order and no the last activity (a family read moves it). */
+const QUIET_TICKS: ReadonlySet<MessageStatus> = new Set(['sent', 'delivered']);
+
+/** Every row is an outbound sent or delivered tick: the chats list needs no re-read for it. */
+export const quietTicks = (rows: readonly LiveRow[]): boolean =>
+  rows.every((r) => r.d === 'outbound' && QUIET_TICKS.has(r.s));
+
 /**
  * The incoming status of every row of an event, by id: an instant visual patch only (docs/44 K1).
  * Held copies take it by laterStatus (patchChat, patchList); every event still re-reads.

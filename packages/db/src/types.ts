@@ -7647,6 +7647,10 @@ export type Database = {
       };
       wa_number_secret_name_ok: { Args: { p_name: string }; Returns: boolean };
       wa_number_secret_read: { Args: { p_id: string }; Returns: { name: string; value: string }[] };
+      wa_number_secret_read_many: {
+        Args: { p_ids: string[] };
+        Returns: { number_id: string; name: string; value: string }[];
+      };
       wa_number_secret_set: {
         Args: { p_id: string; p_name: string; p_value: string };
         Returns: undefined;

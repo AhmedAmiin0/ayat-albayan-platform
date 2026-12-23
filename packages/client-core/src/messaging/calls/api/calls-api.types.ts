@@ -53,11 +53,14 @@ export interface ActiveCallsInput {
   live: boolean;
   /** Mobile: false while the app is in the background; default true. */
   polling?: boolean;
+  /** The wa_calls realtime channel is SUBSCRIBED: its events re-read, the poll slows. */
+  subscribed?: boolean;
 }
 
 export interface CallListInput {
   enabled: boolean;
   phone: string | null;
+  subscribed?: boolean;
 }
 
 interface CallsQuery<T> {
