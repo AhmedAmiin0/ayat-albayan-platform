@@ -46,6 +46,22 @@ describe('renewalPricing («جدّد الاشتراك» from the last package)',
     });
   });
 
+  it('a card link charged in SAR renews at the percent it was sold with, not at saved riyals', () => {
+    const terms = { table: PRICE_TABLE_V1, tier: 'weekly', duration: 45, country: 'OM' } as const;
+    const sold = source({ ...terms, students: 1, discount: 10 });
+    const last = (discount: number) => ({
+      ...WEEKLY,
+      price_source: { ...sold, currency: 'SAR', discount, converted_from: { quote: sold } },
+    });
+    expect([98, 146, 10].map((d) => renewalPricing(last(d)).discount)).toEqual([10, 10, 10]);
+  });
+
+  it('a package converted by its price alone has no kept quote: its own discount stands', () => {
+    const own = source({ table: PRICE_TABLE_V1, tier: 'weekly', duration: 45, country: 'OM', students: 1, discount: 15 });
+    const price_source = { ...own, currency: 'SAR', converted_from: { currency: 'OMR', price: 8 } };
+    expect(renewalPricing({ ...WEEKLY, price_source }).discount).toBe(15);
+  });
+
   it('a custom count keeps the count; a USD quote leaves the country to the guardian', () => {
     const last = {
       ...WEEKLY,
