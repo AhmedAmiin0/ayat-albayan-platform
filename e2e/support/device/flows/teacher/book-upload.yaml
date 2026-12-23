@@ -35,7 +35,10 @@ appId: com.ayatalbayan.admin
       - pressKey: Enter
       - waitForAnimationToEnd
       - takeScreenshot: book-62b-search
-- tapOn: '.*${FILE}\.pdf.*'
+# The row's title: its preview button names the file too and opens another app.
+- tapOn:
+    id: 'android:id/title'
+    text: '.*${FILE}\.pdf.*'
 - takeScreenshot: book-63-hashing
 - extendedWaitUntil:
     visible: 'يُجهَّز الآن.*'
