@@ -29,3 +29,17 @@ test('a save whose answer was lost, then a retry: the same key, so one expense i
   expect(retry).toBe(first);
   expect(next).not.toBe(first);
 });
+
+test('a lost answer, then a corrected amount: a new key, never the first expense replayed', async () => {
+  mockApi.reset('write');
+  mockApi.onWrite(() => Promise.reject(new Error('timeout')));
+  const { result } = await renderHook(() => useAddExpense(), {
+    wrapper: queryWrapper(createTestQueryClient()),
+  });
+  await act(() => result.current.mutateAsync(draft).catch(() => undefined));
+  await act(() =>
+    result.current.mutateAsync({ ...draft, amountText: '50' }).catch(() => undefined),
+  );
+  const [first, corrected] = keys();
+  expect(corrected).not.toBe(first);
+});

@@ -36,3 +36,22 @@ test('another push is not sent to the room', () => {
   mockRunning = false;
   expect(router.push).toHaveBeenCalledWith('/teacher/today', { withAnchor: true });
 });
+
+test('a ring tapped while in the room is not replayed once that room is left', () => {
+  let listener: () => void = () => undefined;
+  let names = ['(tabs)', 'room/[kind]/[id]'];
+  const nav = {
+    isReady: () => true,
+    getRootState: () => ({
+      routes: [{ name: '__root', state: { routes: names.map((name) => ({ name })) } }],
+    }),
+    addListener: (_type: 'state', l: () => void) => {
+      listener = l;
+      return () => undefined;
+    },
+  };
+  tapRouter(nav).open(ROOM);
+  names = ['(tabs)'];
+  listener();
+  expect(router.push).not.toHaveBeenCalled();
+});

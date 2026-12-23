@@ -14,7 +14,8 @@ const rootOf = (nav: RootNav): NavState | undefined =>
   nav.isReady() ? nav.getRootState() : undefined;
 
 /** A ring for a lesson while a room runs: back to that room, never a second one over it. */
-const backToRoom = (href: string): boolean => href.startsWith('/room/') && backToRunningRoom();
+const isRoomHref = (href: string): boolean => href.startsWith('/room/');
+const backToRoom = (href: string): boolean => isRoomHref(href) && backToRunningRoom();
 
 /**
  * Over a chat (a full screen above the tabs), a tab's screen pops back to the tabs: a push would
@@ -43,7 +44,8 @@ export function tapRouter(nav: RootNav) {
     stop,
     open: (href: string) => {
       const root = rootOf(nav);
-      if (overRoom(root)) held = href;
+      // A ring for a lesson while in the room is spent: replayed later it reopened the room left.
+      if (overRoom(root)) held = isRoomHref(href) ? held : href;
       else go(href, root);
     },
   };
