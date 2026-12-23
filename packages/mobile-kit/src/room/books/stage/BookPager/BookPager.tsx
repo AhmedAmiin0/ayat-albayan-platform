@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { t } from '../../../../lib/i18n/i18n';
 import { AppText, Chevron, IconButton } from '../../../../ui';
-import { space, type, useTheme } from '../../../../theme';
+import { type, useTheme } from '../../../../theme';
 import type { BookPagerProps } from './BookPager.types';
 import { useBookPager } from './use-book-pager';
 
