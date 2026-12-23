@@ -137,6 +137,7 @@
   "CrmInboxMarksController.viewing": ["admin","sales","teacher"],
   "CrmInboxStateController.assign": ["admin"],
   "CrmInboxStateController.claim": ["admin","sales"],
+  "CrmInboxStateController.conversation": ["admin","sales","teacher"],
   "CrmInboxStateController.state": ["admin","sales","teacher"],
   "CrmInboxStateController.status": ["admin","sales","teacher"],
   "CrmNotesController.add": ["admin","sales","teacher"],

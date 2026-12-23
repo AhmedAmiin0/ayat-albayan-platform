@@ -98,6 +98,7 @@
   "GET /teachers/me/students/:id": "apps/api/src/modules/sales/sales-students/attendance/teacher-file/tests/teacher-student-head.http.test.ts",
   "GET /teachers/me/students/:id/attendance": "apps/api/src/modules/sales/sales-students/attendance/tests/teacher-attendance.http.test.ts",
   "GET /threads/:phone": "apps/api/src/modules/messaging/inbox/threads/tests/threads.teacher.http.test.ts",
+  "GET /threads/:phone/conversation": "apps/api/src/modules/messaging/numbers/crm/inbox/tests/crm-inbox-conversation.foreign-id.http.test.ts",
   "GET /threads/:phone/messages/:messageId/file": "apps/api/src/modules/messaging/inbox/files/tests/thread-file.foreign-id.http.test.ts",
   "GET /threads/:phone/messages/:messageId/pdf/:page": "apps/api/src/modules/messaging/inbox/files/tests/thread-file.foreign-id.http.test.ts",
   "GET /threads/:phone/search": "apps/api/src/modules/messaging/inbox/reads/search/tests/chat-search.http.test.ts",
