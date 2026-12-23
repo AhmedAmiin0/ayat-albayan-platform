@@ -2,9 +2,9 @@
 # /opt/ayat-albayan-staging. Only ayat-lb is published, on localhost: the host Caddy (not in this repo,
 # shared with the CRM) keeps proxying the API domain to 127.0.0.1:3110 unchanged.
 # Never touches the CRM stack in /opt/wacrm. Roll it with roll.sh (one build, one container at a time).
-# Memory (16 GB VPS shared with the CRM): 4 × 512 MB API + 1 GB worker (512 MB Node heap + Chromium PDFs) + 128 MB
-# PDF sandbox + 64 MB LB + 96 MB Redis = 3360 MB ≈ 3.3 GB; with the minio profile (docs/45) + 512 MB MinIO + 64 MB
-# for its one-shot init = 3936 MB. After a deploy, measure (docker stats) the worker's RSS during a report PDF, and
+# Memory (16 GB VPS shared with the CRM): 4 × 512 MB API + 1 GB worker (512 MB Node heap + Chromium PDFs) + 256 MB
+# PDF sandbox + 64 MB LB + 96 MB Redis = 3488 MB ≈ 3.4 GB; with the minio profile (docs/45) + 512 MB MinIO + 192 MB
+# for its one-shot init = 4192 MB. After a deploy, measure (docker stats) the worker's RSS during a report PDF, and
 # ayat-pdf's and an API copy's while a scanned 10 MB chat PDF previews, and adjust.
 name: ayat-albayan-staging
 
@@ -175,7 +175,7 @@ services:
       options:
         max-size: 1m
         max-file: "2"
-    # The socket exists only once this run listens (a stale one is removed first): no second node in 128 MB.
+    # The socket exists only once this run listens (a stale one is removed first): no second node in its 256 MB.
     healthcheck:
       test: ["CMD", "test", "-S", "/run/pdf/pdf.sock"]
       # Like the app services (x-app above): 30 s once healthy, 5 s through roll.sh's 180 s wait.
