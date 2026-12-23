@@ -705,11 +705,8 @@ jobs:
       # limit exceeded» and two retries (4 s + 8 s) before the image came (2026-10-27): same images, Docker Hub.
       SUPABASE_INTERNAL_IMAGE_REGISTRY: docker.io
     steps:
-      # Supabase's host ports (54321 API, 54322 db, … 54329) sit inside Linux's ephemeral range: an outgoing
-      # socket took 54322 first ("address already in use"), twice on 2026-10-25 even with the ports reserved
-      # just before the start, so they are reserved first thing, before checkout and pnpm open any socket.
-      - run: sudo sysctl -qw net.ipv4.ip_local_reserved_ports=54320-54329
       - uses: actions/checkout@v4
+      - uses: ./.github/actions/supabase-ports
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:

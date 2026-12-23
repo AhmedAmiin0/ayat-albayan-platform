@@ -62,9 +62,8 @@ jobs:
       SUPABASE_EXCLUDE: studio,imgproxy,mailpit,edge-runtime,logflare,vector,realtime,postgres-meta,supavisor
       SUPABASE_INTERNAL_IMAGE_REGISTRY: docker.io
     steps:
-      # Supabase's host ports sit inside Linux's ephemeral range (ci.yml «e2e»): reserved first.
-      - run: sudo sysctl -qw net.ipv4.ip_local_reserved_ports=54320-54329
       - uses: actions/checkout@v4
+      - uses: ./.github/actions/supabase-ports
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
