@@ -10985,6 +10985,7 @@
     "confirm": "Confirm",
     "cancel": "Cancel",
     "mismatch": "A family cannot mix a test account with a real student.",
+    "adminOnly": "Only an administrator can change test mode.",
     "failed": "The change could not be saved. Try again."
   },
   "roomFlow": {
