@@ -9,11 +9,11 @@ import { useLessonScreen } from './use-lesson-screen';
  * docs/72 Part 7 item 7, in this order: the next lesson with its way in, its resources, the last
  * held lesson's resources, the last report, then the request to change the time.
  */
-export function LessonScreen({ student, own }: Props) {
+export function LessonScreen({ student, own, answers }: Props) {
   const { next, now, previous, prepare } = useLessonScreen(student.id);
   return (
     <div className="grid gap-4">
-      <NextLessonCard student={student} own={own} />
+      <NextLessonCard student={student} own={own} answers={answers} />
       {next && <LessonResources studentId={student.id} lessonId={next.id} />}
       {previous && <LessonResources studentId={student.id} lessonId={previous} previous />}
       {prepare && <LastReport student={student} prepare={prepare} />}

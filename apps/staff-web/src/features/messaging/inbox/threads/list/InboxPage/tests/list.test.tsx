@@ -1,3 +1,4 @@
+import { counted } from '@ab/core';
 import { fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
@@ -64,7 +65,7 @@ describe('InboxPage thread list (R-LEAD-02)', () => {
       path: list,
       signal: expect.any(AbortSignal),
     });
-    expect(screen.getByText(t.leads.count.replace('{n}', '2'))).toBeTruthy();
+    expect(screen.getByText(counted(t.leads.count, 2))).toBeTruthy();
   });
 
   it('no open thread: the list beside «اختار محادثة»', async () => {

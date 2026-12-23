@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { ApiError } from '@ab/web-kit';
+import { ApiError, t } from '@ab/web-kit';
 import { SETTINGS } from '@/test/settings-fixture';
-import { isSaveOutcome, serverMessage, wasInvalid, wasMoved } from './save-result';
+import { isSaveOutcome, saveErrorText, wasInvalid, wasMoved } from './save-result';
 
 describe('PATCH /settings answers', () => {
   it('reads both shapes: the whole settings (today) and {saved, moved}', () => {
@@ -28,10 +28,17 @@ describe('PATCH /settings answers', () => {
     expect(wasInvalid(null, 'booking_horizon_weeks')).toBe(false);
   });
 
-  it('keeps the server’s message when there is one', () => {
-    expect(serverMessage(new ApiError(400, { message: 'bad value' }))).toBe('bad value');
-    expect(serverMessage(new ApiError(400, { message: ['a', 'b'] }))).toBe('a، b');
-    expect(serverMessage(new ApiError(500, null))).toBeUndefined();
-    expect(serverMessage(new Error('x'))).toBeUndefined();
+  it('a refusal reads in the screen’s own words, by its code', () => {
+    const words = t.settingsValues.saveErrors;
+    const refused = (code: string) => new ApiError(422, { code, message: code });
+    expect(saveErrorText(refused('invalid'))).toBe(words.invalid);
+    expect(saveErrorText(refused('confirmation_required'))).toBe(words.confirmation_required);
+  });
+
+  it('never prints the server’s own English: an unknown refusal adds no line', () => {
+    expect(saveErrorText(new ApiError(400, { message: 'bad value' }))).toBeUndefined();
+    expect(saveErrorText(new ApiError(409, { code: 'other', message: 'other' }))).toBeUndefined();
+    expect(saveErrorText(new ApiError(500, null))).toBeUndefined();
+    expect(saveErrorText(new Error('x'))).toBeUndefined();
   });
 });

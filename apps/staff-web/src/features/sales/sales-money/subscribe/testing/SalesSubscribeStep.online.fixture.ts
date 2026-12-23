@@ -10,7 +10,7 @@ export const ref = P.referencePrice
   .replace('{amount}', String(SALES_QUOTE.afterDiscount))
   .replace('{currency}', 'ر.س');
 export const amountBox = () =>
-  screen.getByRole<HTMLInputElement>('spinbutton', {
+  screen.getByRole<HTMLInputElement>('textbox', {
     name: P.agreedAmount.replace('{currency}', 'ر.س'),
   });
 export const postedTo = (apiSend: Mock, path: string) =>

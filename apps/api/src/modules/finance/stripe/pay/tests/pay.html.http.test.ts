@@ -26,7 +26,7 @@ describe('the family pages: GET /pay/:token (HTML), /done and /cancelled', () =>
     expect(res.body).toContain('<html lang="ar" dir="rtl">');
     expect(res.body).toContain('مرحبًا سهيلة');
     expect(res.body).not.toContain('أحمد');
-    expect(res.body).toContain('4 حلقة');
+    expect(res.body).toContain('4 حلقات');
     expect(res.body).toContain('المبلغ: 120 SAR');
     expect(res.body).toContain(`href="/pay/${TOKEN}/checkout">ادفع الآن</a>`);
     expect(res.body).not.toMatch(/<script/i);

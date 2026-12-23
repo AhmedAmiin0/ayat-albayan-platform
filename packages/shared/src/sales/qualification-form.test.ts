@@ -39,6 +39,7 @@ describe('lead qualification form (R-LEAD-03)', () => {
   it('errors use the injected words', () => {
     expect(patchOf({ preferred_to: '15:00' })).toEqual({ ok: false, errors: { preferred_to: 'end' } });
     expect(patchOf({ age: '200' })).toEqual({ ok: false, errors: { age: 'age' } });
+    expect(patchOf({ age: '١٠' })).toMatchObject({ ok: true, patch: { age: 10 } });
     expect(patchOf({ tz: 'Mars/Base' })).toEqual({ ok: false, errors: { tz: 'tz' } });
     expect(patchOf({ alt_phone: '12345' })).toEqual({ ok: false, errors: { alt_phone: 'phone-cc' } });
     expect(patchOf({ preferred_from: '25:00', preferred_to: '' })).toEqual({ ok: false, errors: { preferred_from: 'time' } });

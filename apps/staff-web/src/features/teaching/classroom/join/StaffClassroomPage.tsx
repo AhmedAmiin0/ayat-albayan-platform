@@ -19,6 +19,7 @@ import { classroomKeys } from '@/features/teaching/classroom/api/classroom.keys'
 import { useClassroomBooks } from '@/features/teaching/classroom/books';
 import { useClassroomMushaf } from '@/features/teaching/classroom/mushaf';
 import { useVideoSwitch } from '@/features/teaching/classroom/video-switch';
+import { useRoomBack } from './use-room-back';
 
 /** Who mints the token: the lesson's room by default, an internal meeting's (joinMeeting) otherwise. */
 type Joiner = (id: string) => Promise<RoomJoinResult>;
@@ -36,13 +37,24 @@ function useJoin(lessonId: string, attempt: number, join: Joiner) {
   });
 }
 
-function Notice({ children, onRetry }: { children: string; onRetry: () => void }) {
+function Notice({ children, onRetry, onBack }: {
+  children: string;
+  onRetry: () => void;
+  onBack: (() => void) | undefined;
+}) {
   return (
     <main className="mx-auto grid min-h-dvh max-w-[520px] content-center gap-4 bg-page p-4">
       <FormAlert>{children}</FormAlert>
-      <Button type="button" variant="secondary" onClick={onRetry} className="justify-self-start">
-        {t.classroom.retry}
-      </Button>
+      <div className="flex flex-wrap gap-2">
+        <Button type="button" variant="secondary" onClick={onRetry}>
+          {t.classroom.retry}
+        </Button>
+        {onBack && (
+          <Button type="button" variant="ghost" onClick={onBack}>
+            {t.mobileRoom.back}
+          </Button>
+        )}
+      </div>
     </main>
   );
 }
@@ -54,6 +66,9 @@ interface Props {
   /** A refused join in the page's own words (a meeting's, meetingJoinProblem); the lesson's by default. */
   problem?: (error: unknown) => string;
 }
+
+/** The room is gone for good: the staff's closing screen, nothing more to tell. */
+const FINAL = { kind: 'final', variant: 'staff', failure: null, context: null } as const;
 
 /** A 403 with opens_at says when it opens; every other code has its own line. */
 function lessonProblem(error: unknown, cycle: ClockCycle): string {
@@ -74,6 +89,7 @@ export function StaffClassroomPage({ lessonId, make, join: joiner = joinRoom, pr
   const mushaf = useClassroomMushaf(shared);
   const books = useClassroomBooks(shared);
   const video = useVideoSwitch();
+  const onBack = useRoomBack();
   const retry = () => {
     queryClient.removeQueries({ queryKey: classroomKeys.joins(lessonId) });
     setAttempt((n) => n + 1);
@@ -89,24 +105,14 @@ export function StaffClassroomPage({ lessonId, make, join: joiner = joinRoom, pr
     );
   }
   const ended = staffEndedRoom(join.error, lessonId);
-  if (ended) {
-    return (
-      <RoomClosing
-        kind="final"
-        variant="staff"
-        failure={null}
-        context={null}
-        onRejoin={retry}
-        ended={ended}
-      />
-    );
-  }
-  if (join.error) return <Notice onRetry={retry}>{problemOf(join.error)}</Notice>;
+  if (ended) return <RoomClosing {...FINAL} onRejoin={retry} onBack={onBack} ended={ended} />;
+  if (join.error) return <Notice onRetry={retry} onBack={onBack}>{problemOf(join.error)}</Notice>;
   return (
     <ClassroomRoom
       join={join.data}
       {...(make && { make })}
       onRejoin={retry}
+      onBack={onBack}
       mushaf={mushaf}
       books={books}
       video={video}

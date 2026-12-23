@@ -3571,11 +3571,8 @@
     }
   },
   "src/features/platform/settings/values/hooks/save-result.ts": {
-    "complexity": {
-      "count": 1
-    },
     "ab/no-shape-checks": {
-      "count": 5
+      "count": 4
     }
   },
   "src/features/platform/settings/values/hooks/use-row-saves.ts": {
