@@ -66,7 +66,9 @@ grant select, insert, update, delete on public.room_servers, public.livekit_clou
 -- leave counts four hours at most), and «unheard»: at least three rooms opened on LiveKit Cloud,
 -- each more than ten minutes ago, since the latest of a week ago, the start of the month and the
 -- newest stay any webhook wrote. Then its hours are not being counted (docs/80 §3). `opened_on`,
--- not `server`: moving a stuck room to our server must not switch the guard off.
+-- not `server`: moving a stuck room to our server must not switch the guard off. LiveKit sends
+-- whole seconds from its own clock, so a room's own first join may look older than its pin: a
+-- minute of slack.
 create or replace function public.room_server_state(p_room text)
   returns table (server text, pinned_at timestamptz, used_minutes integer, unheard boolean)
   language sql stable set search_path = '' as $$
@@ -76,10 +78,11 @@ create or replace function public.room_server_state(p_room text)
     select greatest(s.joined_at, m.starts) as from_at,
       coalesce(s.left_at, least(now(), s.joined_at + interval '4 hours')) as to_at
     from public.livekit_cloud_sessions s cross join month m
-    where s.joined_at > m.starts - interval '1 day'
+    where s.joined_at > date_trunc('month', now() at time zone 'utc') at time zone 'utc'
+      - interval '1 day'
   ), heard as (
     select greatest(now() - interval '7 days', m.starts,
-      (select max(s.joined_at) from public.livekit_cloud_sessions s)) as since
+      (select max(s.joined_at) from public.livekit_cloud_sessions s) + interval '1 minute') as since
     from month m
   )
   select

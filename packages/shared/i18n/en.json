@@ -5309,8 +5309,8 @@
       "teacherStudentChatMode": "«In the app»: teachers message families in «Family messages». «WhatsApp»: teachers message their students' families on WhatsApp from the academy number without seeing their numbers.",
       "teacherChatNumberId": "The number teacher WhatsApp messages leave from. If no number is chosen, messages leave from the usual chat number.",
       "classroomPhoneBoardEnabled": "When on, the lesson room on both phone apps shows the whiteboard: the teacher writes on it from the staff app, and a student or guardian writes from the family app when the teacher allows it. When off, phones see the board as a video, as before. The board is not saved.",
-      "classroomServer": "Which server each new lesson or meeting opens on. Automatic uses LiveKit Cloud up to the monthly hour limit, then the academy's own server. Always LiveKit Cloud ignores the limit: once the free plan is spent, nobody can enter. A lesson with people in it never moves. Until LiveKit Cloud is set up in Integrations, the academy's server is always used.",
-      "classroomCloudHours": "Hours of all participants added together per month (UTC): a teacher and a student in a 30-minute lesson use one hour. The free plan ends at about 83 hours, so 82 leaves about 80 participant minutes: less than one 45-minute lesson for two. After that nobody can enter a lesson on LiveKit Cloud, so someone who drops cannot come back until everyone has left it. Take about 1.5 hours off the limit for each lesson that usually runs at the same time. Only used with Automatic."
+      "classroomServer": "Which server each new lesson or meeting opens on. «Automatic» uses LiveKit Cloud up to the monthly hour limit, then the academy's own server. «Always LiveKit Cloud» ignores the limit: once the free plan is spent, nobody can enter until this setting changes. A lesson with people in it never moves. Until LiveKit Cloud is set up in «Integrations», the academy's server is always used.",
+      "classroomCloudHours": "Hours of all participants added together per month (UTC): a teacher and a student in a 30-minute lesson use one hour. The free plan ends at about 83 hours, so the default of 82 leaves about 80 participant minutes: less than one 45-minute lesson for two. After that nobody can enter a lesson on LiveKit Cloud, so someone who drops cannot come back until everyone has left it. Take about 1.5 hours off the limit for each lesson that usually runs at the same time. Only used with «Automatic»; 0 means never use LiveKit Cloud."
     },
     "theme": "Interface theme",
     "themeHint": "Light, dark or the device setting; saved for this browser.",
@@ -7701,7 +7701,7 @@
       },
       "LIVEKIT_API_SECRET": {
         "label": "LiveKit secret",
-        "hint": "The server signs classroom join tokens with it."
+        "hint": "The server signs join tokens for the academy server with it."
       },
       "EXPO_API_BASE": {
         "label": "Expo push service URL",
@@ -7825,7 +7825,7 @@
       },
       "LIVEKIT_CLOUD_API_SECRET": {
         "label": "LiveKit Cloud secret",
-        "hint": "The server signs join tokens for LiveKit Cloud with it."
+        "hint": "The server signs join tokens for LiveKit Cloud with it. Before changing the LiveKit Cloud keys, choose «Academy server» and wait for the lessons running there to end."
       }
     },
     "developer": "For developers",

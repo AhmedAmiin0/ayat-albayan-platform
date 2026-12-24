@@ -34,8 +34,8 @@ export class LivekitWebhookService {
   }
 
   /**
-   * Who is inside now; a leaving participant may also stop the emptied room's recording. Only the
-   * room's current server says who is inside: the other one's room is being closed.
+   * Who is inside now; a leaving participant may also stop the emptied room's recording. The end
+   * of a room on a server the room is no longer on says nothing about who is inside.
    */
   private async participant({ moved, server }: Moved, now: Date): Promise<void> {
     if (!(await this.intake.accept(moved, server, now))) return;

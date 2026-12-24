@@ -34,15 +34,16 @@ export class WebhookIntake {
   }
 
   /**
-   * Counts the time on LiveKit Cloud (only it has a monthly limit); true when the event comes from
-   * the room's current server and so tells who is inside. A join on the other server came with a
-   * token minted before the room moved: that room is closed, and its people rejoin the others.
+   * Counts the time on LiveKit Cloud (only it has a monthly limit); false for a room_finished from
+   * a server the room is not on, which must not mark everyone gone from the current one. A join
+   * there came with a token minted before the room moved: that room is closed, and its people
+   * rejoin the others. Joins and leaves still pass: identities are new at each join.
    */
   async accept(moved: ParticipantEvent, server: RoomServer, now: Date): Promise<boolean> {
     if (server === 'cloud') await this.meter.record(moved, now);
     const current = await this.isCurrent(moved.room, server);
     if (!current && moved.kind === 'joined') this.close(moved.room, server);
-    return current;
+    return current || moved.kind !== 'finished';
   }
 
   /** Without Cloud keys every room is ours; a failed read never fails the webhook. */

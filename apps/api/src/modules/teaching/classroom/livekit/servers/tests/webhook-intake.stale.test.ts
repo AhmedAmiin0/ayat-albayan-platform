@@ -10,20 +10,20 @@ import { eventOf, intakeOf } from './webhook-intake.fakes';
 describe('WebhookIntake.accept: events from the server a room is not on', () => {
   it('a join on Cloud for a room now on our server closes the Cloud room', async () => {
     const t = intakeOf({ current: 'local' });
-    expect(await t.intake.accept(eventOf('joined'), 'cloud', NOW)).toBe(false);
+    expect(await t.intake.accept(eventOf('joined'), 'cloud', NOW)).toBe(true);
     expect(t.people.dropRoom).toHaveBeenCalledWith(CLOUD, ROOM);
   });
 
   it('a join on our server for a room on Cloud closes it on our server', async () => {
     const t = intakeOf({ current: 'cloud' });
-    expect(await t.intake.accept(eventOf('joined'), 'local', NOW)).toBe(false);
+    expect(await t.intake.accept(eventOf('joined'), 'local', NOW)).toBe(true);
     expect(t.people.dropRoom).toHaveBeenCalledWith(CONFIG, ROOM);
   });
 
   it('a room never opened counts as our own', async () => {
     const t = intakeOf({ current: null });
     expect(await t.intake.accept(eventOf('joined'), 'local', NOW)).toBe(true);
-    expect(await t.intake.accept(eventOf('joined'), 'cloud', NOW)).toBe(false);
+    expect(await t.intake.accept(eventOf('joined'), 'cloud', NOW)).toBe(true);
     expect(t.people.dropRoom).toHaveBeenCalledTimes(1);
   });
 
@@ -42,9 +42,9 @@ describe('WebhookIntake.accept: events from the server a room is not on', () => 
     expect(t.people.dropRoom).not.toHaveBeenCalled();
   });
 
-  it('a leave from the old server is not passed on either', async () => {
+  it('a leave from the old server is passed on: identities are new at each join', async () => {
     const t = intakeOf({ current: 'local' });
-    expect(await t.intake.accept(eventOf('left'), 'cloud', NOW)).toBe(false);
+    expect(await t.intake.accept(eventOf('left'), 'cloud', NOW)).toBe(true);
     expect(t.people.dropRoom).not.toHaveBeenCalled();
   });
 
@@ -65,7 +65,7 @@ describe('WebhookIntake.accept: events from the server a room is not on', () => 
   it('closes on the sending server with its own key; a refusal changes nothing', async () => {
     const http = answering({ drop: 500 });
     const t = intakeOf({ current: 'local', http });
-    expect(await t.intake.accept(eventOf('joined'), 'cloud', NOW)).toBe(false);
+    expect(await t.intake.accept(eventOf('joined'), 'cloud', NOW)).toBe(true);
     expect(callsOf(http)).toEqual(['academy.livekit.cloud DeleteRoom']);
     const token = sentHeader(http.mock.calls[0]?.[1], 'authorization').replace('Bearer ', '');
     expect(decode(token, CLOUD.apiSecret)).toMatchObject({

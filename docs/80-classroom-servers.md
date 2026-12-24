@@ -44,7 +44,12 @@ lesson that usually runs at the same time.
   one up to 4 hours). When a `participant_joined` comes from a server that is not the room's
   current one, that server's room is closed. Its events still count Cloud time, but never tell who
   is inside, so they cannot mark people gone who are on the current server.
-- Our server is never left for Cloud in the middle of a lesson.
+- Our server is never left for Cloud in the middle of a lesson, with one gap: a lesson that started
+  on our server before the Cloud keys were saved has no stored server, and if our server does not
+  answer at the next join, that join opens the room on Cloud.
+- Under the limit a Cloud room is not asked again. If Cloud fails in the middle of a lesson (an
+  outage, or another project of the account spending the plan), rejoins keep failing until an
+  admin chooses «خادم الأكاديمية»; the empty room then moves at its next join.
 - The month turns on the 1st, 00:00 UTC, as LiveKit's does.
 
 ## 3. Counting
@@ -57,7 +62,8 @@ most.
 
 **Without the webhook nothing is counted.** `room_server_state` calls the hours «unheard» when at
 least three rooms opened on Cloud, each more than ten minutes ago, after the latest of: seven days
-ago, the start of this UTC month, and the newest stay any webhook wrote. Then `auto` opens new rooms
+ago, the start of this UTC month, and a minute after the newest stay any webhook wrote (LiveKit
+sends whole seconds from its own clock, so a room's first join can look older than its pin). Then `auto` opens new rooms
 on our own server and the API log warns, pointing here and to §4. It counts where a room first
 opened (`room_servers.opened_on`), so moving a stuck room to our server does not switch it off.
 It tries Cloud again at once after any webhook arrives (for example one lesson under `cloud`), on

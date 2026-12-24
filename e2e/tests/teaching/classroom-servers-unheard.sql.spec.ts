@@ -20,6 +20,16 @@ test.describe('classroom servers: no webhook (SQL)', () => {
     test.skip(test.info().project.name !== 'desktop', 'database only: one run'),
   );
 
+  test('a room pinned in the same second as the last join is not silent', async () => {
+    await rolledBack(async (tx) => {
+      await emptyAll(tx);
+      await skipEarlyInMonth(tx);
+      await stay(tx, '20 minutes 1 second', '5 minutes');
+      await threeSilent(tx, '20 minutes');
+      expect(await unheard(tx)).toBe(false);
+    });
+  });
+
   test('three cloud rooms and no webhook; a room opened ten minutes ago or less waits', async () => {
     await rolledBack(async (tx) => {
       await emptyAll(tx);
@@ -58,6 +68,8 @@ test.describe('classroom servers: no webhook (SQL)', () => {
   test('three silent rooms eight days old are not unheard any more', async () => {
     await rolledBack(async (tx) => {
       await emptyAll(tx);
+      const minutes = await minutesIntoMonth(tx);
+      test.skip(minutes < 8 * 24 * 60 + 60, 'before the 9th the month bound alone would pass it');
       await threeSilent(tx, '8 days');
       expect(await unheard(tx)).toBe(false);
     });
