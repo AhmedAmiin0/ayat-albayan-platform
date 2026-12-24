@@ -2,7 +2,7 @@ import type { SchedulePeriod } from '@ab/schedule';
 import { dateText, weekdayOf } from '@ab/time';
 import { dayMonthLabel, locale, t } from '@ab/web-kit';
 
-/** The period switch, labelled «مدة العرض». */
+/** The period switch's label (schedule.periodLabel). */
 export const PERIOD_OPTIONS: { value: SchedulePeriod; label: string }[] = [
   { value: 'day', label: t.schedule.viewDay },
   { value: 'week', label: t.schedule.viewWeek },

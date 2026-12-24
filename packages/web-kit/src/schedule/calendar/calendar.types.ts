@@ -2,7 +2,7 @@ import type { Glyph, Tone } from '@ab/money';
 
 /** How one lesson reads in a calendar: the caller's words, the kit's layout. */
 export interface CalendarEntry {
-  /** Its start as the viewer reads it, e.g. «5:00 م». */
+  /** Its start as the viewer reads it, e.g. 5:00 PM. */
   time: string;
   /** Who learns: the students' names. */
   title: string;

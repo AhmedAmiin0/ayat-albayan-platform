@@ -7,7 +7,7 @@ export interface PeriodNavProps {
   date: string;
   /** Today, in the zone the periods are counted in. */
   today: string;
-  /** Whose clock the times read in, e.g. «بتوقيتك». */
+  /** Whose clock the times read in, e.g. the viewer's own. */
   note: string;
   onPeriod: (period: SchedulePeriod) => void;
   onStep: (by: number) => void;

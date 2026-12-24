@@ -13,7 +13,7 @@ const MONTH: DateFields = { month: 'long', year: 'numeric' };
 /** Intl puts a comma after the weekday; the app writes a space. */
 const dayText = (date: string) => text(date, SHORT_DAY).replace(/[،,]\s*/, ' ');
 
-/** «أكتوبر 2026»: the month of `date`. */
+/** The month and year of `date`, e.g. October 2026. */
 const monthTitle = (date: string): string => text(`${date.slice(0, 7)}-15`, MONTH);
 
 const LABELS: Record<SchedulePeriod, (date: string) => string> = {

@@ -10,6 +10,6 @@ export interface PeriodStepsProps {
   onToday: () => void;
   /** The shown period in words, after the steps; absent where the switch row shows it. */
   title?: string | undefined;
-  /** Whose clock the times read in, e.g. «بتوقيتك». */
+  /** Whose clock the times read in, e.g. the viewer's own. */
   note?: string | undefined;
 }
