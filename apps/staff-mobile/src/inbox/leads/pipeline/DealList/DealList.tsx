@@ -52,7 +52,7 @@ export function DealList(props: DealListProps) {
         {...v.create}
         open={v.creating}
         onSaved={(title) => v.saved(v.opening, title)}
-        onFailed={() => v.failed(v.opening)}
+        onFailed={(error) => v.failed(v.opening, error)}
         onClose={v.closeCreate}
       />
     </View>

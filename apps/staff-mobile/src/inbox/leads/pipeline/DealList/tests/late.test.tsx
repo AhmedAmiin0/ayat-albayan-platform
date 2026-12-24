@@ -1,5 +1,5 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react-native';
-import { t } from '@ab/mobile-kit';
+import { ApiError, t } from '@ab/mobile-kit';
 import { mockCall } from '@ab/testing/mock-call';
 import { renderWithQuery } from '@/test/query';
 import { PipelineAt } from '@/inbox/leads/pipeline/testing/pipeline-at';
@@ -55,6 +55,7 @@ test('a failure is said although a second move was sent meanwhile', async () => 
 test.each([
   ['saved', (): void => later.settle?.({ deal_id: CONTACT(1), stage_id: SECOND, moved: false })],
   ['refused', (): void => later.fail?.(new TypeError('Network request failed'))],
+  ['refused (409)', (): void => later.fail?.(new ApiError(409, { code: 'stage_missing' }))],
 ])('a new deal %s after its sheet closed is said', async (outcome, answer) => {
   answerDeals(mockApi, dealBoardOf([]));
   mockApi.answer('GET', '/crm/pipeline/contacts', {
@@ -70,6 +71,10 @@ test.each([
   await waitFor(() => expect(mockApi.writes()).toHaveLength(1));
   await fireEvent(sheet, 'dismiss');
   await act(async () => answer());
-  const words = outcome === 'saved' ? D.saved.replace('{title}', 'باقة الأخوين') : D.failed;
-  expect(await screen.findByText(words)).toBeTruthy();
+  const said: Record<string, string> = {
+    saved: D.saved.replace('{title}', '\u2068باقة الأخوين\u2069'),
+    refused: D.failed,
+    'refused (409)': P.errors.stage_missing,
+  };
+  expect(await screen.findByText(said[outcome] ?? '')).toBeTruthy();
 });

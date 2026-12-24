@@ -56,7 +56,7 @@ export function useDealList({ params, onParams, watch }: DealListProps) {
     shownStage: r.stage ?? '',
     ...dealSheets({ board: board.data, owner: r.owner, stage: r.stage, stages, pipelines }),
     focus,
-    ...useDealCreate(move.say),
+    ...useDealCreate(move.say, watch),
     retry: () => void board.refetch(),
     startMove: (card: DealCard) => {
       focus.aimAt(card.deal_id);

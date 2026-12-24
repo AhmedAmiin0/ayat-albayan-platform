@@ -54,7 +54,9 @@ test('a contact, a title and a stage: one create, then the sheet closes and says
       { pipeline_id: PIPELINE, stage_id: SECOND, contact_id: CONTACT(1), title: 'باقة الأخوين' },
     ]),
   );
-  expect(await screen.findByText(D.saved.replace('{title}', 'باقة الأخوين'))).toBeTruthy();
+  expect(
+    await screen.findByText(D.saved.replace('{title}', '\u2068باقة الأخوين\u2069')),
+  ).toBeTruthy();
   expect(screen.queryByTestId('deal-sheet')).toBeNull();
 });
 
@@ -71,7 +73,7 @@ test('nothing picked and no title: the field errors, nothing is sent', async () 
   expect(creates()).toEqual([]);
 });
 
-test('a failed save keeps the sheet open with the words', async () => {
+test('a failed save keeps the sheet open with its own words (404: the contact went)', async () => {
   const sheet = await openSheet();
   await fireEvent.press(await within(sheet).findByRole('radio', { name: FOUND.name }));
   await fireEvent.changeText(within(sheet).getByLabelText(D.title), 'باقة');
@@ -79,7 +81,7 @@ test('a failed save keeps the sheet open with the words', async () => {
     throw new ApiError(404, { code: 'contact_not_found' });
   });
   await save(sheet);
-  expect(await within(sheet).findByText(D.failed)).toBeTruthy();
+  expect(await within(sheet).findByText(D.contactGone)).toBeTruthy();
   expect(screen.getByTestId('deal-sheet')).toBeTruthy();
 });
 

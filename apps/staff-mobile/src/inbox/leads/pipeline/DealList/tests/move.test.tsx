@@ -48,7 +48,9 @@ beforeEach(() => {
 
 test('the same move sheet: every stage of the pipeline, the current one plain text', async () => {
   const sheet = await openSheet();
-  expect(within(sheet).getByText(fill(P.deals.moveTitle, { title: TITLE }))).toBeTruthy();
+  expect(
+    within(sheet).getByText(fill(P.deals.moveTitle, { title: `\u2068${TITLE}\u2069` })),
+  ).toBeTruthy();
   const current = within(sheet).getByTestId(`pipeline-stage-${FIRST}`);
   expect(within(current).queryByRole('button')).toBeNull();
   expect(within(current).getByText(P.move.current)).toBeTruthy();
@@ -60,7 +62,10 @@ test('a pick moves at once with from and to, closes the sheet and says so', asyn
   await pickSecond(await openSheet());
   await waitFor(() => expect(moves()[0]?.body).toEqual({ from: FIRST, to: SECOND }));
   expect(moves()[0]?.path).toBe(`/crm/pipeline/deals/${DEAL(1)}/move`);
-  const moved = fill(P.deals.moved, { title: `\u2068${TITLE}\u2069`, stage: 'عرض السعر' });
+  const moved = fill(P.deals.moved, {
+    title: `\u2068${TITLE}\u2069`,
+    stage: '\u2068عرض السعر\u2069',
+  });
   expect(await screen.findByText(moved)).toBeTruthy();
   await waitFor(() => expect(announce).toHaveBeenCalledWith(moved));
   expect(screen.queryByTestId('pipeline-move-sheet')).toBeNull();
@@ -70,7 +75,7 @@ test.each([
   [
     '409 stage_changed',
     new ApiError(409, { code: 'stage_changed', stage: SECOND }),
-    fill(P.deals.stageChanged, { stage: 'عرض السعر' }),
+    fill(P.deals.stageChanged, { stage: '\u2068عرض السعر\u2069' }),
   ],
   ['404', new ApiError(404, { code: 'deal_not_found' }), P.deals.gone],
   ['403', new ApiError(403, { code: 'contacts_required' }), P.errors.contacts_required],

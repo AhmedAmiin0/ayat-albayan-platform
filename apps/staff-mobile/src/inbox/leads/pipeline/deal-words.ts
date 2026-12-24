@@ -21,12 +21,13 @@ export function dealMeta(card: DealCard, now: Date): string {
 /** A deal's title, or its word when the title holds a number the viewer may not see. */
 export const dealTitle = (deal: { title: string | null }): string => deal.title ?? D.hiddenTitle;
 
-export const dealMoveTitle = (title: string): string => D.moveTitle.replace('{title}', title);
+export const dealMoveTitle = (title: string): string =>
+  D.moveTitle.replace('{title}', isolated(title));
 
 export const dealMovedText = (title: string, stage: string): string =>
-  D.moved.replace('{title}', isolated(title)).replace('{stage}', stage);
+  D.moved.replace('{title}', isolated(title)).replace('{stage}', isolated(stage));
 
-export const dealSavedText = (title: string): string => D.saved.replace('{title}', title);
+export const dealSavedText = (title: string): string => D.saved.replace('{title}', isolated(title));
 
 export const dealStageChangedText = (stage: string): string =>
-  D.stageChanged.replace('{stage}', stage);
+  D.stageChanged.replace('{stage}', isolated(stage));

@@ -100,3 +100,16 @@ export function dealMoveError(error: unknown, stages: readonly PipelineRef[]): s
 }
 
 export const stageName = nameOf;
+
+const SAVE_WORDS: Readonly<Partial<Record<string, string>>> = {
+  source_changed: P.errors.source_changed,
+  contacts_required: P.errors.contacts_required,
+  stage_missing: P.errors.stage_missing,
+};
+
+/** What a refused new deal says: the contact went (404), a refusal by its code, else offline. */
+export function dealSaveError(error: unknown): string {
+  return gone(error)
+    ? P.deals.contactGone
+    : (SAVE_WORDS[apiErrorCode(error) ?? ''] ?? P.deals.failed);
+}

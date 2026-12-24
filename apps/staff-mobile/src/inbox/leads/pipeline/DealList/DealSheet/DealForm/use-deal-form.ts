@@ -2,6 +2,7 @@ import { crmDealContactsQuery } from '@ab/client-core';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { dealCalls, dealCreate } from '@/inbox/leads/pipeline/deal-api';
+import { dealSaveError } from '@/inbox/leads/pipeline/DealList/deal-list.helpers';
 import { contactItems, formErrors, hasErrors, openingStage } from './deal-form.helpers';
 import type { DealFormErrors, DealFormProps } from './DealForm.types';
 
@@ -42,7 +43,7 @@ export function useDealForm(p: DealFormProps) {
     stages: p.stages.map((s) => ({ value: s.id, label: s.name })),
     errors,
     busy: create.isPending,
-    failed: create.isError,
+    failure: create.isError ? dealSaveError(create.error) : null,
     search: setQ,
     pickContact: setContact,
     changeTitle: setTitle,

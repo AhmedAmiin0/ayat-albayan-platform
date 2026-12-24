@@ -54,7 +54,7 @@ export function DealForm(props: DealFormProps) {
         onChange={f.pickStage}
         accessibilityLabel={t.crm.pipeline.deals.stage}
       />
-      {f.failed ? <ErrorLine message={t.crm.pipeline.deals.failed} /> : null}
+      {f.failure === null ? null : <ErrorLine message={f.failure} />}
       <Button label={t.crm.pipeline.deals.save} variant="primary" busy={f.busy} onPress={f.save} />
     </View>
   );
