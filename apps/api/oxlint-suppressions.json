@@ -7167,7 +7167,7 @@
   },
   "src/modules/teaching/classroom/join/room-admission.ts": {
     "stylistic/max-len": {
-      "count": 2
+      "count": 1
     }
   },
   "src/modules/teaching/classroom/join/room-open.service.ts": {

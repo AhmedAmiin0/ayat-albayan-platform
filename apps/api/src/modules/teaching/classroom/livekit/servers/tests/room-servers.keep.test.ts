@@ -5,6 +5,7 @@ import {
   CLOUD,
   CLOUD_HOST,
   failingOn,
+  LOCAL_HOST,
   peopleOn,
   repoFake,
   ROOM,
@@ -52,6 +53,22 @@ describe('RoomServers.admit: a room already on LiveKit Cloud', () => {
     const repo = onCloud({ tried: true });
     expect(await serversOf({ repo }).admit()).toBe(CONFIG);
     expect(repo.moveToLocal).toHaveBeenCalledWith(ROOM);
+  });
+
+  it('…but not to our server while that one is down', async () => {
+    const repo = onCloud({ tried: true });
+    const http = failingOn(LOCAL_HOST, 502, 'unavailable');
+    expect(await serversOf({ repo, http }).admit()).toBe(CLOUD);
+    expect(repo.moveToLocal).not.toHaveBeenCalled();
+  });
+
+  it('one lost answer does not part them from who is inside; two do let them out', async () => {
+    const repo = onCloud({ tried: true });
+    const http = peopleOn(CLOUD_HOST);
+    const lost = failingOn(CLOUD_HOST, 503, 'unavailable');
+    http.mockImplementationOnce(lost).mockImplementationOnce(lost);
+    expect(await serversOf({ repo, http }).admit()).toBe(CLOUD);
+    expect(await serversOf({ repo, http: lost }).admit()).toBe(CONFIG);
   });
 
   it('«always LiveKit Cloud» never leaves it', async () => {

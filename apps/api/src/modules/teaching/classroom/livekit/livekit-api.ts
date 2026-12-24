@@ -7,14 +7,11 @@ import {
   classroomConfigOf,
   type ClassroomConfigSource,
 } from '@/modules/teaching/classroom/classroom.config';
-import { ignoredAnswer, LivekitError, NO_PERMISSION } from './livekit-twirp';
-import { LIVEKIT_HTTP, RoomServerPins, twirpCall, type TwirpCall } from './servers';
+import { ignoredAnswer, isGone, LivekitError, NO_PERMISSION } from './livekit-twirp';
+import { deleteRoomCall, LIVEKIT_HTTP, RoomServerPins, twirpCall, type TwirpCall } from './servers';
 
 export { LivekitError } from './livekit-twirp';
 export { LIVEKIT_HTTP, twirpBase } from './servers';
-
-/** Already gone (Twirp not_found): a remove or a close that counts as done. */
-const isGone = (e: unknown): boolean => e instanceof LivekitError && e.code === 'not_found';
 
 /**
  * LiveKit's server API (Twirp over JSON, no SDK): one short-lived server token per call, sent to
@@ -109,8 +106,7 @@ export class LivekitApi {
 
   /** Already gone (not_found) counts as done and returns false; egress ends with the room. */
   async deleteRoom(room: string, now = new Date()): Promise<boolean> {
-    const input = { method: 'livekit.RoomService/DeleteRoom', body: { room }, room };
-    return this.call({ ...input, grant: { roomCreate: true } }, ignoredAnswer, now).then(
+    return this.call({ ...deleteRoomCall(room), room }, ignoredAnswer, now).then(
       () => true,
       (e: unknown) => {
         if (isGone(e)) return false;

@@ -9,8 +9,16 @@ export interface Joiner {
   room: string;
   role: JoinRole;
   name: string;
-  /** The login or link of a lesson's join; a meeting's join has none. */
-  principal?: Principal;
+  /** Tells two people of one name apart: their login or their link. */
+  caller: Principal | { key: string };
+  ttlSeconds?: number | undefined;
+}
+
+/** What a client connects with; the identity finds this connection among the participants. */
+export interface JoinPass {
+  url: string;
+  token: string;
+  identity: string;
 }
 
 /** Who asks for a token to which room; `person` is the same at each of their joins. */

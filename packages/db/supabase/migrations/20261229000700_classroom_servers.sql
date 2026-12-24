@@ -82,8 +82,9 @@ grant select, insert, update, delete
 --                   heard joining any room since: the webhook, or LiveKit Cloud itself, has stopped.
 --                   A token outlives its room's move to our server, so moving does not hide it.
 --   tried           this person had a token here in the last 15 minutes and nobody got in since.
---   others_waiting  someone else had their first one: they may still be on the device check, which
---                   a guest's token outlasts by 15 minutes. A second one means they fail as well.
+--                   Two devices of one person count as one.
+--   others_waiting  someone else had their first one: they may still be on the device check. A
+--                   second one means they fail as well.
 --   just_left       someone left in the last two minutes: their app may be reconnecting by itself.
 --   quiet           no token and no leave here for 15 minutes.
 -- LiveKit sends whole seconds, so a join may look up to a second older than its own token: two

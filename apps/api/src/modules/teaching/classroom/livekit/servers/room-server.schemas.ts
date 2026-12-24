@@ -6,8 +6,8 @@ export const roomServerSchema = z.enum(['cloud', 'local']);
 export type RoomServer = z.infer<typeof roomServerSchema>;
 
 /**
- * What a server says about a room: people inside, nobody, that it refuses this project (wrong key
- * or spent plan), or nothing (down, or too slow).
+ * What a server says about a room: people inside, nobody, that it refuses our key, or nothing
+ * (down, too slow, or too many calls).
  */
 export const roomLookSchema = z.enum(['people', 'empty', 'refused', 'silent']);
 

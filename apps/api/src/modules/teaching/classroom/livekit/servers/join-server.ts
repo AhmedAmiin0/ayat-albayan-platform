@@ -7,17 +7,18 @@ import {
   type ClassroomConfigSource,
 } from '@/modules/teaching/classroom/classroom.config';
 import { notConfigured } from '@/modules/teaching/classroom/join/join-gate';
+import { mintToken, newIdentity } from '@/modules/teaching/classroom/livekit/livekit-token';
 import { RoomServers } from './room-servers';
-import type { Joiner } from './room-servers.types';
+import type { Joiner, JoinPass } from './room-servers.types';
 
 /** The same at each join of one person, and names nobody in the table that keeps it. */
-const personOf = ({ role, name, principal }: Joiner): string =>
+const personOf = ({ role, name, caller }: Joiner): string =>
   createHash('sha256')
-    .update(JSON.stringify([role, name, principal]))
+    .update(JSON.stringify([role, name, caller]))
     .digest('hex')
     .slice(0, 16);
 
-/** The LiveKit settings a join answers with. */
+/** What a join answers with: the server its room is on, and a token for it. */
 @Injectable()
 export class JoinServer {
   constructor(
@@ -32,8 +33,12 @@ export class JoinServer {
     return config;
   }
 
-  of(joiner: Joiner): Promise<LivekitEnv> {
-    const join = { room: joiner.room, person: personOf(joiner) };
-    return this.servers.admit(join, this.local());
+  async pass(joiner: Joiner, now: Date): Promise<JoinPass> {
+    const { room, role, name, ttlSeconds } = joiner;
+    const join = { room, person: personOf(joiner) };
+    const config = await this.servers.admit(join, this.local());
+    const identity = newIdentity(role);
+    const token = mintToken(config, { room, role, name, identity, ttlSeconds }, now);
+    return { url: config.url, token, identity };
   }
 }

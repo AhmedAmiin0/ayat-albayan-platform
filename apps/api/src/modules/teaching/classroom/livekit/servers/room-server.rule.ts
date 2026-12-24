@@ -35,19 +35,23 @@ interface OnCloud {
 const LEAVES: Record<RoomLook, (room: OnCloud) => boolean> = {
   people: () => false,
   refused: () => true,
-  // One lost answer must not split a lesson; a person who already failed to get in may leave.
+  // LiveKit Cloud is down: who could not get in waits for nobody else, as nobody else gets in. When
+  // only its answers are lost, closing the room left behind brings the others along.
   silent: ({ state }) => state.tried,
   empty: ({ want, state }) => isStuck(state) || (want === 'local' && state.quiet),
 };
 
-/** Does a room leave LiveKit Cloud at this join? People on two servers never meet (docs/80 §2). */
-export const leavesCloud = (look: RoomLook, want: RoomServer, state: RoomServerState): boolean =>
-  LEAVES[look]({ want, state });
+type Looks = Record<RoomServer, RoomLook>;
 
-const OPEN_LOOKS: ReadonlySet<RoomLook> = new Set(['people', 'empty']);
+const WORKING: ReadonlySet<RoomLook> = new Set(['people', 'empty']);
+
+/**
+ * Does a room leave LiveKit Cloud at this join? People on two servers never meet (docs/80 §2), and
+ * a move is for good, so never to our server while that one does not work.
+ */
+export const leavesCloud = (look: Looks, want: RoomServer, state: RoomServerState): boolean =>
+  WORKING.has(look.local) && LEAVES[look.cloud]({ want, state });
 
 /** A new room opens on LiveKit Cloud unless people are in it here, or auto finds Cloud failing. */
-export const opensOnCloud = (
-  mode: ServerChoice['mode'],
-  look: Record<RoomServer, RoomLook>,
-): boolean => look.local !== 'people' && (mode === 'cloud' || OPEN_LOOKS.has(look.cloud));
+export const opensOnCloud = (mode: ServerChoice['mode'], look: Looks): boolean =>
+  look.local !== 'people' && (mode === 'cloud' || WORKING.has(look.cloud));

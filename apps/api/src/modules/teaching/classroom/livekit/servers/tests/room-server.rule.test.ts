@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { RoomLook } from '@/modules/teaching/classroom/livekit/servers/room-server.schemas';
 import type { RoomServerState } from '@/modules/teaching/classroom/livekit/servers';
 import {
   leavesCloud,
@@ -48,10 +49,10 @@ describe('mayLeaveCloud: is LiveKit Cloud asked who is inside', () => {
 });
 
 describe('leavesCloud', () => {
-  const leaves = (look: 'people' | 'empty' | 'refused' | 'silent', want: 'cloud' | 'local') => {
-    const given = (state: Over) => leavesCloud(look, want, stateOf({ quiet: false, ...state }));
-    return given;
-  };
+  const leaves =
+    (cloud: RoomLook, want: 'cloud' | 'local', local: RoomLook = 'empty') =>
+    (state: Over) =>
+      leavesCloud({ cloud, local }, want, stateOf({ quiet: false, ...state }));
 
   it('never while someone is inside, whatever else is true', () => {
     expect(leaves('people', 'local')({ tried: true, quiet: true })).toBe(false);
@@ -65,6 +66,17 @@ describe('leavesCloud', () => {
   it('with no answer only for someone who could not get in', () => {
     expect(leaves('silent', 'local')({ quiet: true })).toBe(false);
     expect(leaves('silent', 'local')({ tried: true })).toBe(true);
+  });
+
+  it('with no answer, one who gave up after a single try does not hold the others there', () => {
+    const others = { others_waiting: true, just_left: true };
+    expect(leaves('silent', 'cloud')({ tried: true, ...others })).toBe(true);
+  });
+
+  it.each(['silent', 'refused'] as const)('never while our own server is %s', (local) => {
+    expect(leaves('empty', 'cloud', local)({ tried: true })).toBe(false);
+    expect(leaves('empty', 'local', local)({ quiet: true })).toBe(false);
+    expect(leaves('refused', 'local', local)({})).toBe(false);
   });
 
   it('empty and quiet: only towards the wanted server', () => {

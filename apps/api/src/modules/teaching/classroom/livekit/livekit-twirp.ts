@@ -15,6 +15,9 @@ export class LivekitError extends Error {
   }
 }
 
+/** Already gone (Twirp not_found): a remove or a close that counts as done. */
+export const isGone = (e: unknown): boolean => e instanceof LivekitError && e.code === 'not_found';
+
 /** Twirp's error body ({ code, msg }); any other body is code 'unknown'. */
 export const twirpErrorSchema = z.looseObject({ code: z.string() });
 

@@ -25,17 +25,26 @@ hours. We count hours only: if that happens, set a lower limit.
 
 - A room's server is picked at its **first join** and stored in `room_servers`; every later join
   goes there, because people on two servers never meet.
-- `auto` opens a room on Cloud only when Cloud answers. If it is down, or refuses us (wrong key,
-  spent plan), the room opens on our server.
+- `auto` opens a room on Cloud only when Cloud answers. If it is down, or refuses us (a wrong key),
+  the room opens on our server.
 - A room with people in it **never moves**. At the limit, running lessons finish on Cloud. The one
   hour between 82 and 83 is their margin: with many lessons at once, set a lower limit.
-- An empty Cloud room moves to our server at a later join, except under `cloud`, when:
+- An empty Cloud room moves to our server at a later join, except under `cloud`, when our server
+  works and:
   - our server is wanted now (the limit, or the setting) and the room was quiet for 15 minutes: no
-    token given and nobody left, so nobody holds a token they have yet to use; or
+    token given and nobody left; or
   - the person joining had a token there in the last 15 minutes and nobody got in since: Cloud does
     not work for them. It waits while someone else may still be on the device check, or left in the
     last two minutes and may be reconnecting; or
-  - Cloud refuses our calls. Nobody new can join there, so this one does not wait.
+  - Cloud refuses our key. Nobody new can join there, so this one waits for nobody.
+- When Cloud does not say who is inside, it is asked once more: one lost answer must not split a
+  running lesson. Still no answer means it is down, and whoever could not get in there moves the room
+  without waiting for others.
+- **The room a moved lesson left on Cloud is closed**, at the move (tried again for about four
+  minutes while Cloud fails) and whenever someone still enters it with a token from before. Their app
+  then offers to rejoin, which leads to our server.
+  This brings together whoever a move did part: two devices of one person, for example, count as one
+  person, so the second can move the room while the first still waits on its device check.
 - Our server is never left for Cloud in the middle of a lesson.
 - The month turns on the 1st, 00:00 UTC, as LiveKit's does.
 
@@ -61,14 +70,18 @@ them against the same free plan.
 1. Create a project at cloud.livekit.io and an API key in it.
 2. In that project's settings add the webhook `https://<API host>/livekit/webhook`, signed with that
    same API key.
-3. In «التكاملات» → «الحلقات عبر LiveKit Cloud» save `LIVEKIT_CLOUD_URL`
+3. In «القيم» choose «خادم الأكاديمية». A lesson about to start may have given out tokens for our
+   server, and this keeps it there.
+4. In «التكاملات» → «الحلقات عبر LiveKit Cloud» save `LIVEKIT_CLOUD_URL`
    (`wss://….livekit.cloud`), `LIVEKIT_CLOUD_API_KEY` and `LIVEKIT_CLOUD_API_SECRET`.
+5. Choose «تلقائي» at least 15 minutes later.
 
 `LIVEKIT_*` stay required: they are the server Cloud falls back to. Until all three Cloud keys are
 set, every room opens on our own server and nothing else changes.
 
 **Removing or replacing the Cloud keys** takes effect at the next join, also for a lesson running on
 Cloud: whoever joins it then lands on our server, apart from the others. Choose «خادم الأكاديمية»
-first, wait until the running lessons end, then change the keys.
+first, wait at least 15 minutes and until running lessons and meetings have ended, then change the
+keys.
 
 The API log says where each room opened: `lesson-<id> on cloud, cloud minutes this month: 312`.

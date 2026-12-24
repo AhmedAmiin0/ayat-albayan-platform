@@ -2,8 +2,7 @@ import { heldOnMeet, isFamilySide, lessonRoomName, type JoinRole, type RoomJoinR
 import { HttpException, HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
 import type { LivekitEnv } from '@/config/env/env';
 import { ClassroomSettings } from '@/modules/teaching/classroom/classroom.settings';
-import { JoinServer, type Joiner } from '@/modules/teaching/classroom/livekit/servers';
-import { mintToken, newIdentity } from '@/modules/teaching/classroom/livekit/livekit-token';
+import { JoinServer, type Joiner, type JoinPass } from '@/modules/teaching/classroom/livekit/servers';
 import { ModerationRepo, principalColumns, type Principal } from '@/modules/teaching/classroom/moderation/moderation.repo';
 import { RecordingStarter } from '@/modules/teaching/classroom/recordings/recording.starter';
 import { lessonTarget } from '@/modules/teaching/classroom/recordings/recording-target';
@@ -24,7 +23,7 @@ interface Admission {
 export const GUEST_TOKEN_TTL_S = 15 * 60;
 
 /** A guest's or guardian's lifetime is capped; staff get what they asked (else the default). */
-export const ttlOf = (input: { role: JoinRole; ttlSeconds?: number }): number | undefined =>
+const ttlOf = (input: { role: JoinRole; ttlSeconds?: number | undefined }): number | undefined =>
   isFamilySide(input.role)
     ? Math.min(input.ttlSeconds ?? GUEST_TOKEN_TTL_S, GUEST_TOKEN_TTL_S)
     : input.ttlSeconds;
@@ -55,9 +54,9 @@ export class RoomAdmission {
     return this.server.local();
   }
 
-  /** The server this room is on, picked at its first join (docs/80). */
-  serverFor(joiner: Joiner): Promise<LivekitEnv> {
-    return this.server.of(joiner);
+  /** A token for the server this room is on, picked at its first join (docs/80). */
+  pass(joiner: Joiner, now: Date): Promise<JoinPass> {
+    return this.server.pass({ ...joiner, ttlSeconds: ttlOf(joiner) }, now);
   }
 
   async admit(input: Admission, now: Date): Promise<RoomJoinResult> {
@@ -69,10 +68,8 @@ export class RoomAdmission {
     ]);
     if (blocked) throw removedFromRoom();
     const room = lessonRoomName(input.lessonId);
-    const { role, name, principal } = input;
-    const config = await this.serverFor({ room, role, name, principal });
-    const identity = newIdentity(input.role);
-    const token = mintToken(config, { room, role: input.role, name: input.name, identity, ttlSeconds: ttlOf(input) }, now);
+    const { role, name, principal: caller, ttlSeconds } = input;
+    const { url, token, identity } = await this.pass({ room, role, name, caller, ttlSeconds }, now);
     await this.moderation.addParticipant({
       lesson_id: input.lessonId,
       identity,
@@ -86,7 +83,7 @@ export class RoomAdmission {
     // meet ignores a student's own link override: a staff join belongs to no single student.
     const meet = heldOnMeet(flags.mode, flags.link, settings.meeting_link_auto);
     const recording = this.recordingState;
-    return { url: config.url, token, room, role: input.role, recording, chat: !flags.trial, meet };
+    return { url, token, room, role: input.role, recording, chat: !flags.trial, meet };
   }
 
   /** The lesson with who is inside its room now: a join after the end may come back (join-gate). */

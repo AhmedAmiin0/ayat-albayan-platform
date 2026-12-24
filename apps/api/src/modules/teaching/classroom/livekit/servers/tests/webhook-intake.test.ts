@@ -4,12 +4,15 @@ import { CONFIG } from '@/modules/teaching/classroom/classroom.fakes';
 import type { ParticipantEvent } from '@/modules/teaching/classroom/livekit/livekit-webhook.room';
 import { WebhookIntake } from '@/modules/teaching/classroom/livekit/servers';
 import { signedWebhook } from '@/modules/teaching/classroom/moderation/moderation.fakes';
-import { CLOUD, NOW, repoFake, ROOM } from './room-servers.fakes';
+import { CLOUD, NOW, ROOM } from './room-servers.fakes';
 
 const setup = (cloud: typeof CLOUD | null = CLOUD) => {
   const meter = { record: vi.fn().mockResolvedValue(undefined) };
-  const repo = repoFake({ server: 'local' });
-  return { meter, repo, intake: new WebhookIntake(CONFIG, cloud, meter, repo) };
+  const rooms = {
+    hasMoved: vi.fn(async () => true),
+    closeOnCloud: vi.fn(async () => undefined),
+  };
+  return { meter, rooms, intake: new WebhookIntake(CONFIG, cloud, meter, rooms) };
 };
 const joined: ParticipantEvent = {
   kind: 'joined',
@@ -46,13 +49,27 @@ describe('WebhookIntake', () => {
     expect(meter.record).toHaveBeenCalledWith(joined, NOW);
   });
 
-  it("an old LiveKit Cloud room's end is not the end of the room now on our server", async () => {
-    const { intake, repo } = setup();
+  it('entering or ending a room its lesson left is not the lesson', async () => {
+    const { intake, rooms } = setup();
     const finished: ParticipantEvent = { ...joined, kind: 'finished' };
-    expect(await intake.isOldRoomEnd(finished, 'cloud')).toBe(true);
-    expect(await intake.isOldRoomEnd(finished, 'local')).toBe(false);
-    expect(await intake.isOldRoomEnd({ ...joined, kind: 'left' }, 'cloud')).toBe(false);
-    repo.serverOf.mockResolvedValue('cloud');
-    expect(await intake.isOldRoomEnd(finished, 'cloud')).toBe(false);
+    expect(await intake.isLeftBehind(finished, 'cloud')).toBe(true);
+    expect(await intake.isLeftBehind(joined, 'cloud')).toBe(true);
+    expect(await intake.isLeftBehind(joined, 'local')).toBe(false);
+    rooms.hasMoved.mockResolvedValue(false);
+    expect(await intake.isLeftBehind(finished, 'cloud')).toBe(false);
+    expect(await intake.isLeftBehind(joined, 'cloud')).toBe(false);
+  });
+
+  it('someone leaving it still left', async () => {
+    const left: ParticipantEvent = { ...joined, kind: 'left' };
+    expect(await setup().intake.isLeftBehind(left, 'cloud')).toBe(false);
+  });
+
+  it('who enters it is sent to our server by closing it; its end closes nothing', async () => {
+    const { intake, rooms } = setup();
+    await intake.closeLeftBehind({ ...joined, kind: 'finished' });
+    expect(rooms.closeOnCloud).not.toHaveBeenCalled();
+    await intake.closeLeftBehind(joined);
+    expect(rooms.closeOnCloud).toHaveBeenCalledWith(ROOM);
   });
 });

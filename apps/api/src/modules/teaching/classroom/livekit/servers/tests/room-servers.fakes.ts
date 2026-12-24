@@ -79,5 +79,5 @@ export function serversOf(parts: Parts = {}) {
   const http = parts.http ?? peopleOn();
   const settings = readerOf(ClassroomSettings, parts.settings);
   const servers = new RoomServers(pins, asRepo, settings, new ServerPeople(http));
-  return { repo, http, pins, admit: () => servers.admit(JOIN, CONFIG) };
+  return { repo, http, pins, servers, admit: () => servers.admit(JOIN, CONFIG) };
 }

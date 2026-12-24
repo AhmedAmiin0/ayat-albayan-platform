@@ -9,8 +9,8 @@ import {
 import { verifyWebhook } from '@/modules/teaching/classroom/livekit/livekit-webhook';
 import type { ParticipantEvent } from '@/modules/teaching/classroom/livekit/livekit-webhook.room';
 import { CloudMeter } from './cloud-meter';
-import { RoomServerRepo } from './room-server.repo';
 import type { RoomServer } from './room-server.schemas';
+import { RoomServers } from './room-servers';
 import type { WebhookPost } from './room-servers.types';
 
 /** Which server posted a webhook: each signs with its own secret; anyone else gets a 401. */
@@ -20,7 +20,7 @@ export class WebhookIntake {
     @Inject(CLASSROOM_CONFIG) private readonly local: ClassroomConfigSource,
     @Inject(CLASSROOM_CLOUD_CONFIG) private readonly cloud: ClassroomConfigSource,
     @Inject(CloudMeter) private readonly meter: Pick<CloudMeter, 'record'>,
-    @Inject(RoomServerRepo) private readonly rooms: Pick<RoomServerRepo, 'serverOf'>,
+    @Inject(RoomServers) private readonly rooms: Pick<RoomServers, 'hasMoved' | 'closeOnCloud'>,
   ) {}
 
   signedBy(post: WebhookPost, now: Date): RoomServer {
@@ -37,11 +37,16 @@ export class WebhookIntake {
   }
 
   /**
-   * LiveKit Cloud ends a room some seconds after the last person left it. When the room moved
-   * meanwhile, the people now inside are on our server and that end is not theirs.
+   * The room a lesson left behind on LiveKit Cloud: who enters it, or its end, says nothing about
+   * who is in the lesson. Someone leaving it did leave.
    */
-  async isOldRoomEnd(moved: ParticipantEvent, server: RoomServer): Promise<boolean> {
-    const ends = server === 'cloud' && moved.kind === 'finished';
-    return ends && (await this.rooms.serverOf(moved.room)) === 'local';
+  async isLeftBehind(moved: ParticipantEvent, server: RoomServer): Promise<boolean> {
+    const asks = server === 'cloud' && moved.kind !== 'left';
+    return asks && (await this.rooms.hasMoved(moved.room));
+  }
+
+  /** Who enters it holds a token from before the move and would sit there alone: it is closed. */
+  async closeLeftBehind(moved: ParticipantEvent): Promise<void> {
+    if (moved.kind === 'joined') await this.rooms.closeOnCloud(moved.room);
   }
 }

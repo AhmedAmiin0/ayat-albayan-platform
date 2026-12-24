@@ -13,6 +13,12 @@ export const LIVEKIT_HTTP = Symbol('LIVEKIT_HTTP');
 /** A Twirp call never had a deadline; a hung LiveKit now ends as LivekitError 504 (docs/36 h5). */
 const TIMEOUT_MS = 15_000;
 
+export const deleteRoomCall = (room: string): TwirpCall => ({
+  method: 'livekit.RoomService/DeleteRoom',
+  body: { room },
+  grant: { roomCreate: true },
+});
+
 /** The signalling URL (wss://) as the HTTP base of the Twirp API (https://). */
 export const twirpBase = (url: string): string =>
   url.replace(/^wss:/i, 'https:').replace(/^ws:/i, 'http:').replace(/\/+$/, '');

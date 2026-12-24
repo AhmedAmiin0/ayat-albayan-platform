@@ -12,7 +12,10 @@ const NOW = new Date('2026-10-05T17:00:00Z');
 let rq: ReturnType<typeof recordingQueries>;
 let life: { afterLeft: ReturnType<typeof vi.fn>; afterEgressEnded: ReturnType<typeof vi.fn> };
 let presence: { record: ReturnType<typeof vi.fn> };
-const roomsOn = (server: 'cloud' | 'local') => ({ serverOf: vi.fn(async () => server) });
+const roomsOn = (server: 'cloud' | 'local') => ({
+  hasMoved: vi.fn(async () => server === 'local'),
+  closeOnCloud: vi.fn(async () => undefined),
+});
 const service = (
   config: typeof CONFIG | null = CONFIG,
   intake = new WebhookIntake(config, null, { record: vi.fn() }, roomsOn('local')),
@@ -76,6 +79,18 @@ describe('LivekitWebhookService', () => {
     const intake = new WebhookIntake(CONFIG, cloud, meter, roomsOn('local'));
     await service(CONFIG, intake).handle({ rawBody, authorization }, NOW);
     expect(meter.record).toHaveBeenCalledTimes(1);
+    expect(presence.record).not.toHaveBeenCalled();
+  });
+
+  it('a room that moved to our server: who enters the old one is not inside, and it closes', async () => {
+    const cloud = { ...CONFIG, apiKey: 'cloud-key' };
+    const body = { event: 'participant_joined', room: { name: 'lesson-1' }, participant: { identity: 'guest-1' } };
+    const rawBody = Buffer.from(JSON.stringify(body));
+    const authorization = signedWebhook(rawBody, { now: NOW, over: { iss: cloud.apiKey } });
+    const rooms = roomsOn('local');
+    const intake = new WebhookIntake(CONFIG, cloud, { record: vi.fn() }, rooms);
+    await service(CONFIG, intake).handle({ rawBody, authorization }, NOW);
+    expect(rooms.closeOnCloud).toHaveBeenCalledWith('lesson-1');
     expect(presence.record).not.toHaveBeenCalled();
   });
 

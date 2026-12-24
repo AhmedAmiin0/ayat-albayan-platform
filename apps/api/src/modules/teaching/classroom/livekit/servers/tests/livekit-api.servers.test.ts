@@ -40,13 +40,13 @@ describe('LivekitApi over two servers', () => {
     for (const [down, up] of [
       [CLOUD_HOST, LOCAL_HOST],
       [LOCAL_HOST, CLOUD_HOST],
-    ]) {
+    ] as const) {
       h.mockImplementation(async (url) => {
         const { host } = new URL(url);
         return twirpAnswer(host === down ? 500 : 200, answerOf(host));
       });
       const answers = await apiFor(null, h).callEach(LIST, roomsAnswer);
-      expect(answers.map((a) => a.rooms.map((r) => r.name))).toEqual([[up]]);
+      expect(answers).toEqual([answerOf(up)]);
     }
   });
 

@@ -5309,8 +5309,8 @@
       "teacherStudentChatMode": "«In the app»: teachers message families in «Family messages». «WhatsApp»: teachers message their students' families on WhatsApp from the academy number without seeing their numbers.",
       "teacherChatNumberId": "The number teacher WhatsApp messages leave from. If no number is chosen, messages leave from the usual chat number.",
       "classroomPhoneBoardEnabled": "When on, the lesson room on both phone apps shows the whiteboard: the teacher writes on it from the staff app, and a student or guardian writes from the family app when the teacher allows it. When off, phones see the board as a video, as before. The board is not saved.",
-      "classroomServer": "Which server each new lesson or meeting opens on. Automatic: LiveKit Cloud up to the monthly hour limit, then the academy's own server, also when LiveKit Cloud's webhook does not arrive. Always LiveKit Cloud: ignores the limit, so once the free plan is used up nobody can join until next month or until this changes. A lesson with people in it never moves. Until LiveKit Cloud is set up in Integrations, the academy's server is always used.",
-      "classroomCloudHours": "Only with Automatic. Hours of all participants added together per month (UTC): a teacher and a student in a 30-minute lesson use one hour. The free plan refuses new joins after about 83 hours or 50 GB of data. With cameras on the data can run out first; then pick a lower limit."
+      "classroomServer": "Which server each new lesson or meeting opens on. Automatic: LiveKit Cloud up to the monthly hour limit, then the academy's own server, also when LiveKit Cloud's webhook does not arrive. Always LiveKit Cloud: ignores the limit, so once LiveKit Cloud's free plan is used up nobody can join until next month or until this changes. A lesson with people in it never moves. Until LiveKit Cloud is set up in Integrations, the academy's server is always used.",
+      "classroomCloudHours": "Only with Automatic. Hours of all participants added together per month (UTC): a teacher and a student in a 30-minute lesson use one hour. LiveKit Cloud's free plan refuses new joins after about 83 hours or 50 GB of data. With cameras on the data can run out first; then pick a lower limit."
     },
     "theme": "Interface theme",
     "themeHint": "Light, dark or the device setting; saved for this browser.",
@@ -7817,7 +7817,7 @@
       },
       "LIVEKIT_CLOUD_URL": {
         "label": "LiveKit Cloud project URL",
-        "hint": "For example wss://academy-1a2b.livekit.cloud"
+        "hint": "For example wss://academy-1a2b.livekit.cloud. Before saving, changing or clearing the LiveKit Cloud values: choose Academy server in Values, then wait at least 15 minutes and until running lessons and meetings have ended. Go back to your earlier choice 15 minutes after saving. Otherwise people in one lesson may end up on two servers."
       },
       "LIVEKIT_CLOUD_API_KEY": {
         "label": "LiveKit Cloud key",

@@ -1,3 +1,4 @@
+import { errorMessage } from '@ab/core';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import type { LivekitEnv } from '@/config/env/env';
 import { ClassroomSettings } from '@/modules/teaching/classroom/classroom.settings';
@@ -9,6 +10,9 @@ import type { RoomJoin, ServerChoice } from './room-servers.types';
 import { ServerPeople } from './server-people';
 
 type Servers = Record<RoomServer, LivekitEnv>;
+
+/** LiveKit Cloud often fails just when a room moves, so closing the room left there is retried. */
+const CLOSE_AGAIN_MS: readonly number[] = [5_000, 20_000, 60_000, 180_000];
 
 /**
  * Picks the LiveKit server of a room at its first join (docs/80 §2) and keeps every later join
@@ -70,13 +74,37 @@ export class RoomServers {
     if (choice.state.server === 'local') return 'local';
     if (!mayLeaveCloud(choice)) return 'cloud';
     const { room } = join;
-    const look = await this.people.look(servers.cloud, room);
-    // Read again: someone may have been given a token while LiveKit Cloud was answering.
+    const [cloud, local] = await Promise.all([
+      this.people.lookTwice(servers.cloud, room),
+      this.people.look(servers.local, room),
+    ]);
+    // Read again: someone may have been given a token while the servers were answering.
     const state = await this.repo.state(join);
-    if (!leavesCloud(look, wantedServer(choice), state)) return 'cloud';
-    this.log.warn(`${room} moves to our server: cloud ${look}`);
+    if (!leavesCloud({ cloud, local }, wantedServer(choice), state)) return 'cloud';
+    this.log.warn(`${room} moves to our server: cloud ${cloud}`);
     await this.repo.moveToLocal(room);
+    void this.closeOnCloud(room);
     return 'local';
+  }
+
+  /** Is this room's lesson on our server? */
+  async hasMoved(room: string): Promise<boolean> {
+    return (await this.repo.serverOf(room)) === 'local';
+  }
+
+  /**
+   * Closes the room a lesson left behind on LiveKit Cloud: the app of whoever is in it offers to
+   * rejoin, which leads to our server. Never throws. A lesson never goes back to Cloud, so a late
+   * retry cannot close a room in use.
+   */
+  async closeOnCloud(room: string, retries = CLOSE_AGAIN_MS): Promise<void> {
+    const { cloud } = this.pins;
+    if (!cloud) return;
+    await this.people.closeRoom(cloud, room).catch((e: unknown) => {
+      this.log.warn(`${room} not closed on cloud: ${errorMessage(e)}`);
+      const [wait, ...rest] = retries;
+      if (wait) setTimeout(() => void this.closeOnCloud(room, rest), wait).unref();
+    });
   }
 
   /** Notes a LiveKit Cloud token, then reads again: a move made meanwhile wins. */
