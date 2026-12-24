@@ -1,4 +1,5 @@
 import type { SchedulePeriod, TeacherMe } from '@ab/schedule';
+import { currentServerNow } from '@ab/client-core';
 import { stepPeriod } from '@ab/schedule';
 import { weekStart, zonedPartsIn } from '@ab/time';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -46,7 +47,7 @@ describe('TeacherCalendar keeps one date across its periods', () => {
     fireEvent.click(next);
     fireEvent.click(next);
     fireEvent.click(screen.getByRole('button', { name: t.schedule.viewWeek }));
-    const today = zonedPartsIn(new Date(), 'Asia/Riyadh').date;
+    const today = zonedPartsIn(currentServerNow(), 'Asia/Riyadh').date;
     const week = weekStart(stepPeriod('month', today, 2));
     expect(await screen.findByText(periodTitle('week', week))).toBeTruthy();
   });
