@@ -1,0 +1,104 @@
+# The proof that the nightly copy can be restored and that a bad copy is noticed (docs/backups.md),
+# for pull requests that touch either way, a table or the tool that starts a database. A local
+# database gets invented rows, the scripts of the night copy it, those of the restore bring it back
+# into a second one; then every damage of testing/damage/list.ts, each alone, must be seen.
+# No secret, no environment, no upload. The rows are invented, so the words of a failed program
+# may stand in this public log: SHOW_ERRORS is for this workflow only.
+name: db-restore-check
+
+on:
+  pull_request:
+    paths:
+      - tools/scripts/storage/database/**
+      - packages/db/supabase/migrations/**
+      - packages/db/supabase/config.toml
+      - packages/db/package.json
+      - pnpm-lock.yaml
+      - .github/actions/supabase-ports/**
+      - .github/workflows/db-backup.yml
+      - .github/workflows/db-restore-check.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: db-restore-check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+# Without a shell named here a step has no pipefail: a red program before a pipe would be green.
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  restore:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      RESTORE: tools/scripts/storage/database/restore
+      TARGET_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+      SHOW_ERRORS: '1'
+      SUPABASE_INTERNAL_IMAGE_REGISTRY: docker.io
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - uses: ./.github/actions/pnpm-store
+      - name: Install what the scripts need
+        run: pnpm i --frozen-lockfile --filter @ab/scripts --filter @ab/db
+
+      - name: Make the only folder that ever holds an opened copy
+        run: |
+          mkdir -m 700 "$RUNNER_TEMP/restore"
+          echo "WORK=$RUNNER_TEMP/restore" >> "$GITHUB_ENV"
+      - name: Install the PostgreSQL programs and age
+        run: bash "$RESTORE/../tools.sh"
+      - name: Test the lock with the real age
+        run: bash "$RESTORE/testing/check.sh" tests
+      - uses: ./.github/actions/supabase-ports
+
+      - name: Source · start a database from all migrations
+        run: bash "$RESTORE/testing/check.sh" source
+      - name: Source · fill in the invented rows
+        run: bash "$RESTORE/testing/check.sh" rows
+      - name: Night · make the key of this run
+        run: bash "$RESTORE/key.sh"
+      - name: Night · copy the database and its saved keys
+        run: bash "$RESTORE/testing/check.sh" night
+      - name: Source · throw it away and add a newer migration
+        run: bash "$RESTORE/testing/check.sh" leave
+
+      - name: Restore · open the copy
+        run: COPY="$WORK/backup" bash "$RESTORE/open.sh"
+      - name: Restore · start a database at the migrations of the copy
+        run: bash "$RESTORE/start.sh"
+      - name: Restore · was the newer migration set aside, are the sign-in tables new enough?
+        run: bash "$RESTORE/testing/check.sh" target
+      - name: Restore · load the rows
+        run: bash "$RESTORE/load.sh"
+      - name: Restore · compare it with the copy
+        run: bash "$RESTORE/compare.sh"
+      - name: Restore · open the saved keys
+        run: bash "$RESTORE/testing/check.sh" names
+      - name: Restore · is every key there that the rows need?
+        run: NAMES="$WORK/names.txt" bash "$RESTORE/needs.sh"
+      - name: Restore · switch the sending off and on again
+        run: bash "$RESTORE/sending.sh"
+      - name: Restore · put the saved keys back
+        run: bash "$RESTORE/testing/check.sh" vault
+
+      # The switches changed rows: only a second load makes the comparison green again.
+      - name: Again · load the rows a second time
+        run: bash "$RESTORE/load.sh"
+      - name: Again · compare it with the copy
+        run: bash "$RESTORE/compare.sh"
+      - name: Damage · each one alone must be seen
+        run: bash "$RESTORE/testing/check.sh" damage
+
+      - name: Remove the opened copy, the key and the restored database
+        if: always()
+        run: bash "$RESTORE/clean.sh"

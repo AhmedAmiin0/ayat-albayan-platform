@@ -56,6 +56,11 @@ test('the four schemas with their rights, in the format pg_restore reads', () =>
   ]);
 });
 
+test('every moment is written in UTC, whatever zone the machine or the database has', () => {
+  const run = dump({ pg_dump: 'printf "zone %s" "$PGTZ"' }, { PGTZ: 'Africa/Cairo' });
+  assert.equal(opened(run.files[`backup/${run.outputs.name ?? ''}.dump.age`]), 'zone UTC');
+});
+
 test('one lock for the owner; a second one only when a test key is given', () => {
   assert.deepEqual(on(dump({ pg_dump: ROWS }), 'age'), [`age -r ${RECIPIENT}`]);
   assert.deepEqual(on(dump({ pg_dump: ROWS }, { TEST_RECIPIENT: '' }), 'age'), [
