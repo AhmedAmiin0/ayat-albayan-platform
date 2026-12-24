@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ApiError, callWith } from '../../../core/http';
+import { ApiError, callWith } from '../../../../core/http';
 import { testFlagCalls } from './test-flag-api';
 
 const ID = '0b6a0b8e-6d1a-4c3e-9a51-6f1c7f0a2b11';

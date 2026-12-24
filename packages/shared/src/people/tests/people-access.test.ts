@@ -6,7 +6,7 @@ import { teacherStudentRoutes } from '../schemas/teacher-students.routes';
 import { studentRoutes } from '../students/roster/students.routes';
 import { availabilityRoutes } from '../teachers/availability.routes';
 import { teacherRoutes } from '../teachers/teachers.routes';
-import { testAccountRoutes } from '../test-accounts/test-accounts.routes';
+import { testAccountRoutes } from '../users/test-accounts/test-accounts.routes';
 
 const tables = [
   guardianRoutes,

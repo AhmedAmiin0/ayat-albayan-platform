@@ -1,10 +1,9 @@
 import type { UserView } from '@ab/shared';
 import { createColumnHelper } from '@tanstack/react-table';
 import { memo } from 'react';
-import { Avatar, Ltr, StatusChip, t, useClock } from '@ab/web-kit';
+import { Avatar, Ltr, StatusChip, t, useClock, TestChip } from '@ab/web-kit';
 import type { DataTableFeatures } from '@/components/data-table/DataTable';
 import { formatDateTime } from '@/features/sales/leads';
-import { TestChip } from '@/features/people/test-accounts';
 
 const col = createColumnHelper<DataTableFeatures, UserView>();
 
