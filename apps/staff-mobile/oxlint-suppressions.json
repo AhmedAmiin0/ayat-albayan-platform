@@ -3858,11 +3858,6 @@
       "count": 1
     }
   },
-  "src/sales/sales/lib/sales-api.ts": {
-    "stylistic/max-len": {
-      "count": 3
-    }
-  },
   "src/sales/sales/lib/sales-href.ts": {
     "stylistic/max-len": {
       "count": 1
