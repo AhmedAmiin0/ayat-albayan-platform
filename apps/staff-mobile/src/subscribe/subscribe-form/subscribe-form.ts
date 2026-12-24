@@ -21,8 +21,11 @@ import { localDate } from '@/today/lib/timeline';
 export interface SubscribeForm {
   /** 'guardian' = left out, so the API prices in the guardian's country (USD outside the five). */
   country: SiteCountry | 'guardian';
-  /** 90 only with weekly: PricingInputs resets it on a plan change (planPatch). */
-  duration: `${WeeklyDuration}`;
+  /**
+   * 90 only with weekly: PricingInputs resets it on a plan change (openPlanPatch).
+   * null = not chosen: the last package had a length that is not sold.
+   */
+  duration: `${WeeklyDuration}` | null;
   plan: PlanChoice;
   /** Lessons for 'custom' only. */
   count: number;
@@ -38,8 +41,12 @@ export const INITIAL_FORM: SubscribeForm = {
   discount: '0',
 };
 
-/** The `pricing` of POST /subscriptions(/quote): `tier` xor `count`; no `country` = the guardian's. */
-export function pricingOf(f: SubscribeForm): SubscriptionPricing {
+/**
+ * The `pricing` of POST /subscriptions(/quote): `tier` xor `count`; no `country` = the guardian's.
+ * null while no length is chosen: nothing to quote or save.
+ */
+export function pricingOf(f: SubscribeForm): SubscriptionPricing | null {
+  if (f.duration === null) return null;
   const common = {
     discount: parseDiscount(f.discount),
     ...(f.country === 'guardian' ? {} : { country: f.country }),

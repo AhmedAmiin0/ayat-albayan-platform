@@ -1,13 +1,11 @@
-import { t } from '@ab/web-kit';
+import { blockedText } from './course-blocked.helpers';
 import type { CourseBlockedProps } from './CourseBlocked.types';
 
-/** Why the course cannot be booked here; staff who book are told where to act instead. */
-export function CourseBlocked({ view, mode }: CourseBlockedProps) {
-  const admin = { ...t.booking.courseBlocked, ...t.booking.courseBlockedAdmin };
-  const texts = mode === 'admin' ? admin : t.booking.courseBlocked;
+/** Why the course cannot be booked here. */
+export function CourseBlocked(props: CourseBlockedProps) {
   return (
     <p role="status" className="rounded-md bg-sunk px-3.5 py-2.5 text-sm">
-      {texts[view.blocked ?? 'subscription_required']}
+      {blockedText(props)}
     </p>
   );
 }

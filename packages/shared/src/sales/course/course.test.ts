@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
   continueFits,
-  courseBodyDuration,
+  courseBasis,
   courseBodyPackage,
   courseDaysFit,
   courseDaysPerWeek,
   courseOpensOn,
+  courseObstacle,
   isCourseRule,
 } from './course';
 
@@ -36,15 +37,41 @@ describe('courseBodyPackage', () => {
   });
 });
 
-describe('courseBodyDuration', () => {
-  it('the subscription’s length, or 45 for one this build cannot book (the API refuses it)', () => {
-    expect(courseBodyDuration({ duration: 60 })).toBe(60);
-    expect(courseBodyDuration({ duration: 40 })).toBe(45);
+const sub = { id: 's', package: '8', lessons_total: 8, starts_on: '2026-11-01' } as const;
+
+describe('courseBasis: what a course is booked from', () => {
+  const sold = (duration: number) => courseBasis({ subscription: { ...sub, duration } });
+
+  it('the subscription and its own length', () => {
+    expect(sold(60)).toEqual({ sub: { ...sub, duration: 60 }, durationMin: 60 });
+  });
+
+  it('nothing without one, or for a length no lesson is booked at: never the usual one', () => {
+    expect(courseBasis({ subscription: null })).toBeNull();
+    expect(sold(40)).toBeNull();
+  });
+});
+
+describe('courseObstacle: why a course cannot be booked', () => {
+  const forty = { ...sub, duration: 40 };
+
+  it('nothing in the way: null', () => {
+    const subscription = { ...sub, duration: 45 };
+    expect(courseObstacle({ blocked: null, subscription })).toBeNull();
+  });
+
+  it('the API’s own reason comes first, then a missing subscription', () => {
+    expect(courseObstacle({ blocked: 'course_exists', subscription: forty })).toBe('course_exists');
+    expect(courseObstacle({ blocked: null, subscription: null })).toBe('subscription_required');
+  });
+
+  it('a package of 40 minutes: its length cannot be booked', () => {
+    expect(courseObstacle({ blocked: null, subscription: forty })).toBe('length_unknown');
   });
 });
 
 describe('courseOpensOn', () => {
-  const subscription = { id: 's', package: '8' as const, duration: 45 as const, lessons_total: 8, starts_on: '2026-11-01' };
+  const subscription = { ...sub, duration: 45 as const };
   const previous = {
     subscriptionId: 'p',
     teacherId: 't',

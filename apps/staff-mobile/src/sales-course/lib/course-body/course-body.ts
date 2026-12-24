@@ -1,11 +1,12 @@
 import { routeOwnerSchema, type RouteOwner } from '@ab/catalog';
 import {
+  courseBasis,
   courseBlockSchema,
-  courseBodyDuration,
   courseBodyPackage,
+  courseObstacle,
   dayTimesKeeping,
   type BookingRequest,
-  type CourseBlock,
+  type CourseObstacle,
   type PrefilledPick,
   type SalesCourseView,
 } from '@ab/shared';
@@ -21,12 +22,9 @@ const UNCOUNTED = z.record(routeOwnerSchema, courseBlockSchema.nullable()).reado
   admin: null,
 });
 
-/** Why the wizard cannot go on: the API's own reason, or days a week it could not count. */
-export function courseBlock(view: SalesCourseView, mode: RouteOwner): CourseBlock | null {
-  if (view.blocked) return view.blocked;
-  if (!view.subscription) return 'subscription_required';
-  return view.perWeek === null ? UNCOUNTED[mode] : null;
-}
+/** Why the wizard cannot go on: courseObstacle, or days a week the API could not count. */
+export const courseBlock = (view: SalesCourseView, mode: RouteOwner): CourseObstacle | null =>
+  courseObstacle(view) ?? (view.perWeek === null ? UNCOUNTED[mode] : null);
 
 interface CourseInput {
   view: SalesCourseView;
@@ -66,7 +64,8 @@ export function courseRequest({
   ...flags
 }: CourseInput): BookingRequest | null {
   const picked = dayTimesKeeping(picks, view.student.tz, prefilled);
-  if (!view.subscription || !picked) return null;
+  const basis = courseBasis(view);
+  if (!basis || !picked) return null;
   const { dayTimes, ...rule } = picked;
   return {
     kind: 'package',
@@ -75,10 +74,10 @@ export function courseRequest({
     ...rule,
     ...(dayTimes.length > 0 ? { dayTimes } : {}),
     tz: view.student.tz,
-    durationMin: courseBodyDuration(view.subscription),
-    package: courseBodyPackage(view.subscription),
+    durationMin: basis.durationMin,
+    package: courseBodyPackage(basis.sub),
     clientRequestId: requestId,
-    ...staffFields(view.subscription.id, flags),
+    ...staffFields(basis.sub.id, flags),
   };
 }
 

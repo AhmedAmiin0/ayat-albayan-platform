@@ -109,10 +109,10 @@ describe('the course wizard’s draft from GET /sales/booking/course (owner 2026
     );
   });
 
-  it('a package of 40 minutes reads as 40; the draft keeps a length booking offers', () => {
+  it('a package of 40 minutes reads as 40; it has no draft, never one of 45', () => {
     const later = { ...COURSE_SUB, duration: 40 };
     expect(courseFixedText(later)).toContain('40');
-    expect(courseDraft({ ...COURSE_VIEW, subscription: later })?.durationMin).toBe(45);
+    expect(courseDraft({ ...COURSE_VIEW, subscription: later })).toBeNull();
   });
 
   it('the title names the child with the code; the start line its date', () => {

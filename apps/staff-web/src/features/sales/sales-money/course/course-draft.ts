@@ -1,5 +1,5 @@
 import {
-  courseBodyDuration,
+  courseBasis,
   courseLessonCount,
   courseOpensOn,
   type CourseSubscription,
@@ -16,24 +16,26 @@ import { t } from '@ab/web-kit';
 // Course booking draft (R-ASST-01): fixed facts come from GET /sales/booking/course; pure.
 
 /**
- * The wizard's starting draft; null while blocked or without a subscription. The day count is the
- * view's perWeek only: null (the admin's custom count) takes any number of days; the assistant's
- * view blocks it (custom_count_admin). A custom count keeps no package of its own: the request
- * carries courseBodyPackage (ignored by the API) and the wizard names the lesson count (courseFixedText).
- * The slot grid opens on courseOpensOn: the subscription's start, or after a renewal's previous course;
- * with `now` (ISO), never before today in the family's zone. It books the lessons not taken before the
- * platform (courseLessonCount): 1 of 8 used → 7.
+ * The wizard's starting draft; null while the course cannot be booked (courseObstacle). The day
+ * count is the view's perWeek only: null (the admin's custom count) takes any number of days; the
+ * assistant's view blocks it (custom_count_admin). A custom count keeps no package of its own: the
+ * request carries courseBodyPackage (ignored by the API) and the wizard names the lesson count
+ * (courseFixedText). The slot grid opens on courseOpensOn: the subscription's start, or after a
+ * renewal's previous course; with `now` (ISO), never before today in the family's zone. It books
+ * the lessons not taken before the platform (courseLessonCount): 1 of 8 used → 7.
  */
 export function courseDraft(view: SalesCourseView, now?: string): BookingDraft | null {
-  const { student, subscription: sub, perWeek } = view;
-  if (view.blocked || !sub) return null;
+  const { student, perWeek } = view;
+  const basis = courseBasis(view);
+  if (view.blocked || !basis) return null;
+  const { sub, durationMin } = basis;
   return {
     ...emptyDraft({ kind: 'package' }),
     students: [{ id: student.id, name: student.name, code: student.code }],
     tz: student.tz,
     program: student.program,
     genderPref: student.teacher_gender_pref,
-    durationMin: courseBodyDuration(sub),
+    durationMin,
     ...(sub.package ? { pkg: sub.package } : {}),
     course: {
       perWeek,

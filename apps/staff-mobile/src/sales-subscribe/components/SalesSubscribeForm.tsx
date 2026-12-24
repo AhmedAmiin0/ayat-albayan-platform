@@ -83,7 +83,7 @@ export function SalesSubscribeForm({ phone, students, studentId, onPick, renew =
   if (pay.link) return <LinkCreated link={pay.link} phone={phone} onSent={onDone} />;
   const submit = () => {
     setTried(true);
-    if (!starts.ok) return;
+    if (!starts.ok || !pricing) return;
     // The link never carries the chat's phone: online is for her own children only.
     if (online) pay.submit({ ...starts.body, ...teacher.body });
     else save.mutate(
@@ -109,14 +109,9 @@ export function SalesSubscribeForm({ phone, students, studentId, onPick, renew =
         discountExtra={<CustomAmountPill {...pill} />}
       />
       {canOnline ? <PayMethodPills value={method} onChange={setMethod} /> : null}
-      {online ? (
-        <OnlinePrice pay={pay} />
-      ) : (
-        <>
-          <SalesPriceSection quote={quote} />
-          <CustomPriceField price={custom} />
-        </>
-      )}
+      {pricing && online ? <OnlinePrice pay={pay} /> : null}
+      {pricing && !online ? <SalesPriceSection quote={quote} /> : null}
+      {online ? null : <CustomPriceField price={custom} />}
       <SalesTeacherPills hidden={studentId === ''} value={teacher.teacherId} onChange={teacher.setTeacher} />
       <StartDateField
         canSet={canSet}

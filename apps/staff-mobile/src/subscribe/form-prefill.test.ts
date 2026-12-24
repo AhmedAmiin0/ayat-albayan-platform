@@ -42,7 +42,6 @@ test.each<[string, FormPrefill]>([
   ['negative discount', { discount: '-5' }],
   ['empty discount', { discount: '' }],
   ['country outside the five', { country: 'EG' }],
-  ['minutes outside the pills', { minutes: '50' }],
 ])('an invalid %s keeps the default', (_name, params) => {
   const plan = params.plan === 'custom' ? 'custom' : INITIAL_FORM.plan;
   expect(formFrom(params)).toEqual({ ...INITIAL_FORM, plan });
@@ -57,4 +56,11 @@ test('renewalForm: the renewal seed as the form; no country = the guardian\'s', 
     country: 'AE',
   });
   expect(renewalForm({ pkg: 'custom', count: 14, duration: 30, discount: 0, country: '' })).toMatchObject({ plan: 'custom', count: 14, country: 'guardian' });
+});
+
+test('minutes no package is sold at leave the length open, never the usual one', () => {
+  expect(formFrom({ plan: 'standard', minutes: '40' })).toEqual({ ...INITIAL_FORM, duration: null });
+  expect(formFrom({ plan: 'weekly', minutes: '50' }).duration).toBeNull();
+  const seed = { pkg: 'standard', count: 10, duration: null, discount: 0, country: '' } as const;
+  expect(renewalForm(seed)).toMatchObject({ plan: 'standard', duration: null });
 });

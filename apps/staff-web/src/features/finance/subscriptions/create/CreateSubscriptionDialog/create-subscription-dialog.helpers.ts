@@ -6,11 +6,18 @@ const labelOf = (student: StudentLabel | null) => ({
   studentName: student?.name ?? '',
 });
 
+interface DialogState {
+  student: StudentLabel | null;
+  saving: boolean;
+  /** No length is chosen: there is no price to save. */
+  open: boolean;
+}
+
 /** What the dialog shows of the picked student and of a save in flight. */
-export function dialogView(student: StudentLabel | null, saving: boolean) {
+export function dialogView({ student, saving, open }: DialogState) {
   return {
     ...labelOf(student),
-    saveBlocked: student === null || saving,
+    saveBlocked: student === null || saving || open,
     saveLabel: saving ? t.common.saving : t.common.save,
   };
 }

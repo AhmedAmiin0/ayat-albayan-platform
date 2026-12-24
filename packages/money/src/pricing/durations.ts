@@ -28,6 +28,15 @@ export const defaultDurationOf = (id: PackageChoice): WeeklyDuration =>
 export const durationFromText = (id: PackageChoice, text: string): WeeklyDuration =>
   durationsOf(id).find((d) => String(d) === text) ?? defaultDurationOf(id);
 
+/**
+ * The length a picker opens on for a package sold before; 90 outside weekly opens on the default.
+ * null = a length nothing is sold at: a person picks one, it is never replaced by the default.
+ */
+export function openingDuration(id: PackageChoice, minutes: number): WeeklyDuration | null {
+  const known = WEEKLY_DURATIONS.some((d) => d === minutes);
+  return known ? durationFromText(id, String(minutes)) : null;
+}
+
 /** A length every package and a custom count is priced at: 90 falls back to 45. */
 export const tierDuration = (d: WeeklyDuration): PricingDuration =>
   PRICING_DURATIONS.find((x) => x === d) ?? DEFAULT_DURATION;

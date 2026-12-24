@@ -1,7 +1,6 @@
 import { useServerNow } from '@ab/client-core';
 import {
   continueFits,
-  courseBodyDuration,
   courseLessonCount,
   courseOpensOn,
   prefillDays,
@@ -102,7 +101,7 @@ export function CourseWizard({ view, onLeave, transfer, change }: CourseWizardPr
         <CourseDaysStep
           teacherId={teacher.id}
           tz={view.student.tz}
-          durationMin={sub ? courseBodyDuration(sub) : 45}
+          durationMin={sub?.duration ?? 45}
           opens={opensOn ?? wallParts(now, view.student.tz).date}
           most={view.perWeek}
           lessonsTotal={sub ? courseLessonCount(sub) : 1}

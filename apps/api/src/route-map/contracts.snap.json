@@ -16346,7 +16346,6 @@
           ]
          },
          "attendance": {
-          "default": null,
           "anyOf": [
            {
             "type": "string",
@@ -27321,7 +27320,6 @@
           ]
          },
          "attendance": {
-          "default": null,
           "anyOf": [
            {
             "type": "string",
@@ -30609,7 +30607,6 @@
      ]
     },
     "attendance": {
-     "default": null,
      "anyOf": [
       {
        "type": "string",
@@ -34048,12 +34045,20 @@
           "maximum": 60
          },
          "duration": {
-          "type": "number",
-          "enum": [
-           30,
-           45,
-           60,
-           90
+          "default": null,
+          "anyOf": [
+           {
+            "type": "number",
+            "enum": [
+             30,
+             45,
+             60,
+             90
+            ]
+           },
+           {
+            "type": "null"
+           }
           ]
          },
          "discount": {
@@ -95562,7 +95567,6 @@
      ]
     },
     "attendance": {
-     "default": null,
      "anyOf": [
       {
        "type": "string",
@@ -97124,7 +97128,6 @@
      ]
     },
     "attendance": {
-     "default": null,
      "anyOf": [
       {
        "type": "string",
@@ -98196,7 +98199,6 @@
      ]
     },
     "attendance": {
-     "default": null,
      "anyOf": [
       {
        "type": "string",
@@ -99356,7 +99358,6 @@
      ]
     },
     "attendance": {
-     "default": null,
      "anyOf": [
       {
        "type": "string",
@@ -100912,7 +100913,6 @@
      ]
     },
     "attendance": {
-     "default": null,
      "anyOf": [
       {
        "type": "string",
@@ -129194,7 +129194,6 @@
      ]
     },
     "attendance": {
-     "default": null,
      "anyOf": [
       {
        "type": "string",
@@ -130746,7 +130745,6 @@
      ]
     },
     "attendance": {
-     "default": null,
      "anyOf": [
       {
        "type": "string",
@@ -131898,7 +131896,6 @@
      ]
     },
     "attendance": {
-     "default": null,
      "anyOf": [
       {
        "type": "string",
@@ -133444,7 +133441,6 @@
      ]
     },
     "attendance": {
-     "default": null,
      "anyOf": [
       {
        "type": "string",

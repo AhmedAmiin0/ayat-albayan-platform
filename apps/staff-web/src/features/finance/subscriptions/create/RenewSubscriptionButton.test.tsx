@@ -1,5 +1,5 @@
 import { STUDENT_STATUSES, type StudentStatus } from '@ab/catalog';
-import { PRICE_TABLE_V1, quote } from '@ab/money';
+import { PRICE_TABLE_V1, quote, type SubscriptionView } from '@ab/money';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing/test-utils';
@@ -34,8 +34,8 @@ const LAST = {
   },
 };
 
-function renderButton(status: StudentStatus) {
-  routeFetch(apiFetch, [['/students/stu-1/balance', balanceOf([LAST])]]);
+function renderButton(status: StudentStatus, last: SubscriptionView = LAST) {
+  routeFetch(apiFetch, [['/students/stu-1/balance', balanceOf([last])]]);
   apiSend.mockResolvedValue(LAST.price_source);
   renderWithClient(
     <RenewSubscriptionButton student={{ id: 'stu-1', name: 'سهيلة', code: 'AB-0183', status }} />,
@@ -86,5 +86,28 @@ describe('«جدّد الاشتراك» on the student profile (owner 2026-10-15
     expect(within(dialog).getByLabelText(t.subscriptions.discount)).toHaveProperty('value', '10');
     expect(within(dialog).getByLabelText(t.subscriptions.country)).toHaveProperty('value', 'AE');
     expect(within(dialog).queryByRole('button', { name: t.common.edit })).toBeNull();
+  });
+
+  it('a last package of 40 minutes: no length chosen, no price asked and saving closed until one is', async () => {
+    const later = { ...LAST, duration: 40, price_source: { ...LAST.price_source, duration: 40 } };
+    renderButton('expired', later);
+    const button = await screen.findByRole('button', { name: t.students.renew });
+    await waitFor(() => expect(button).toHaveProperty('disabled', false));
+    fireEvent.click(button);
+    const dialog = within(screen.getByRole('dialog', { name: t.subscriptions.new }));
+    const save = dialog.getByRole('button', { name: t.common.save });
+    expect(dialog.getByLabelText(t.subscriptions.package)).toHaveProperty('value', 'premium');
+    expect(dialog.getByLabelText(t.subscriptions.duration)).toHaveProperty('value', '');
+    expect(dialog.queryByText(t.subscriptions.price)).toBeNull();
+    expect(save).toHaveProperty('disabled', true);
+    expect(apiSend).not.toHaveBeenCalled();
+    fireEvent.change(dialog.getByLabelText(t.subscriptions.duration), { target: { value: '45' } });
+    expect(save).toHaveProperty('disabled', false);
+    await waitFor(() =>
+      expect(apiSend).toHaveBeenCalledWith('POST', '/subscriptions/quote', {
+        studentId: 'stu-1',
+        pricing: { tier: 'premium', duration: 45, discount: 10, country: 'AE' },
+      }),
+    );
   });
 });

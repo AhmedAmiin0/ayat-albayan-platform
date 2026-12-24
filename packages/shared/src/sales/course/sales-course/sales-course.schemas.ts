@@ -12,6 +12,10 @@ export const COURSE_BLOCKS = [
 export const courseBlockSchema = z.enum(COURSE_BLOCKS);
 export type CourseBlock = z.infer<typeof courseBlockSchema>;
 
+/** The API's reasons and the clients' own: a package of a length this build cannot book. */
+export const courseObstacleSchema = z.enum([...COURSE_BLOCKS, 'length_unknown']);
+export type CourseObstacle = z.infer<typeof courseObstacleSchema>;
+
 export const salesCourseQuerySchema = z.object({ studentId: id() });
 
 /** The subscription facts the course follows. */

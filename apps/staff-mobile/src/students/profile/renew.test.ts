@@ -82,3 +82,11 @@ test('no package at all: only the student', () => {
     renew: '1',
   });
 });
+
+test('a last package of 40 minutes: the form opens on its plan with no length chosen', () => {
+  const sold = { table: PRICE_TABLE_V1, tier: 'premium', duration: 45, country: 'AE' } as const;
+  const source = { ...priced({ ...sold, students: 1, discount: 0 }), duration: 40 };
+  const last = subscription({ package: '20', duration: 40, price_source: source });
+  const href = renewHref({ id: 's1', status: 'expired' }, last);
+  expect(formFrom(href?.params ?? {})).toMatchObject({ plan: 'premium', duration: null });
+});

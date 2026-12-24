@@ -52,7 +52,7 @@ export function SalesSubscribeStep(props: SalesSubscribeStepProps) {
   const pay = useLinkPay({ studentId: online ? studentId : '', pricing, onCreated: linked });
   const bind = chatBinding(students, { studentId, phone });
   const price = useSalesCustomPrice({ studentId: online ? '' : studentId, pricing, bind });
-  const lessonsTotal = pricingLessons(pricing);
+  const lessonsTotal = pricingLessons(form);
   const {
     canSet,
     today,
@@ -68,7 +68,7 @@ export function SalesSubscribeStep(props: SalesSubscribeStepProps) {
   const unpaid = useUnpaidCancel(() => [save, pay.create].forEach((m) => m.reset()));
   const submit = (e: SubmitEvent) => {
     e.preventDefault();
-    if (!studentId || save.isPending) return;
+    if (!studentId || !pricing || save.isPending) return;
     const checked = startBody(startShown, { canSet, today, lessonsTotal });
     setError(checked.ok ? null : t.salesMoney.error[checked.code]);
     const custom = price.check();
@@ -94,7 +94,7 @@ export function SalesSubscribeStep(props: SalesSubscribeStepProps) {
             <Button
               type="submit"
               form={formId}
-              disabled={!studentId || (online ? !pay.ready : save.isPending)}
+              disabled={!studentId || !pricing || (online ? !pay.ready : save.isPending)}
             >
               {online ? onlineLabel : bankLabel}
             </Button>
@@ -118,6 +118,7 @@ export function SalesSubscribeStep(props: SalesSubscribeStepProps) {
             />
           )}
           {studentId &&
+            pricing &&
             (online ? (
               <OnlinePayFields pay={pay} />
             ) : (

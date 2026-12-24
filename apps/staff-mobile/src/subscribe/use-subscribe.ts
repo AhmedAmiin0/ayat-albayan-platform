@@ -2,25 +2,36 @@ import { packageKey, requestIdFor } from '@ab/client-core';
 import { routePath } from '@ab/core';
 import type { QuoteResponse, SubscriptionPricing, SubscriptionView } from '@ab/money';
 import { subscriptionRoutes } from '@ab/shared';
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  skipToken,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { call, pathKey } from '@ab/mobile-kit';
 import { requestId } from '@/core/lib/http/request-id';
 import { subscriptionKeys } from '@/core/lib/keys';
 import { priceChangedQuote } from '@/subscribe/price-changed';
 
-/** A POST keyed by its body; save stays off until the shown price is the current one. */
-export function useSubscriptionQuote(studentId: string, pricing: SubscriptionPricing) {
+/**
+ * A POST keyed by its body; save stays off until the shown price is the current one. Without a
+ * pricing (no length chosen) nothing is asked and no earlier price stays.
+ */
+export function useSubscriptionQuote(studentId: string, pricing: SubscriptionPricing | null) {
   return useQuery({
     queryKey: subscriptionKeys.quote(studentId, pricing),
-    queryFn: () =>
-      call<QuoteResponse>({
-        method: 'POST',
-        path: routePath(subscriptionRoutes.quote),
-        body: { studentId, pricing },
-      }),
-    placeholderData: keepPreviousData,
-    enabled: studentId !== '',
+    queryFn:
+      studentId && pricing
+        ? () =>
+            call<QuoteResponse>({
+              method: 'POST',
+              path: routePath(subscriptionRoutes.quote),
+              body: { studentId, pricing },
+            })
+        : skipToken,
+    placeholderData: pricing ? keepPreviousData : undefined,
   });
 }
 

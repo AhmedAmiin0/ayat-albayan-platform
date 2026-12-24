@@ -57,13 +57,21 @@ export function PricingFields({ form, set, discounts, discountExtra }: Props) {
           )}
         </Field>
       )}
-      <Field label={t.subscriptions.duration}>
+      <Field
+        label={t.subscriptions.duration}
+        {...(form.duration === null ? { hint: t.pricing.durationOpen } : {})}
+      >
         {(p) => (
           <Select
             {...p}
-            value={form.duration}
+            value={form.duration ?? ''}
             onChange={(e) => set({ duration: durationFromText(form.pkg, e.target.value) })}
           >
+            {form.duration === null && (
+              <option value="" disabled>
+                {t.pricing.durationLabel}
+              </option>
+            )}
             {durationsOf(form.pkg).map((d) => (
               <option key={d} value={d}>
                 {durationLabel(d)}

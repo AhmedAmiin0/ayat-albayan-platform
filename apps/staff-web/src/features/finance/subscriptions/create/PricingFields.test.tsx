@@ -43,5 +43,15 @@ describe('PricingFields duration', () => {
     fireEvent.change(screen.getByRole('combobox', { name: t.subscriptions.package }), { target: { value: 'weekly' } });
     expect(set).toHaveBeenCalledWith({ pkg: 'weekly', duration: 90 });
   });
-});
 
+  it('no length chosen: the select asks for one and says why; a pick sets it', () => {
+    const set = vi.fn();
+    render(<PricingFields form={{ ...INITIAL_PRICING, duration: null }} set={set} />);
+    const select = screen.getByRole('combobox', { name: t.subscriptions.duration });
+    expect(select).toHaveProperty('value', '');
+    expect(within(select).getByRole('option', { name: t.pricing.durationLabel })).toBeTruthy();
+    expect(screen.getByText(t.pricing.durationOpen)).toBeTruthy();
+    fireEvent.change(select, { target: { value: '60' } });
+    expect(set).toHaveBeenCalledWith({ duration: 60 });
+  });
+});

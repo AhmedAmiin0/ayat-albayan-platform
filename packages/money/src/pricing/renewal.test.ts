@@ -97,9 +97,14 @@ describe('renewalPricing («جدّد الاشتراك» from the last package)',
     expect(renewalPricing({ ...WEEKLY, duration: 45, price_source: short }).duration).toBe(45);
   });
 
-  it("a weekly quote without a usable length opens on weekly's default, 90", () => {
+  it('a package of a length that is not sold renews with none, never with the usual one', () => {
     const bare = { package: 'weekly', lessons: 4 } as unknown as QuoteResponse;
-    expect(renewalPricing({ ...WEEKLY, duration: 50, price_source: bare }).duration).toBe(90);
+    expect(renewalPricing({ ...WEEKLY, duration: 50, price_source: bare }).duration).toBeNull();
+    const later = { package: 'standard', duration: 40 } as unknown as QuoteResponse;
+    const forty = { ...WEEKLY, duration: 40, lessons_total: 8, price_source: later };
+    expect(renewalPricing(forty)).toMatchObject({ pkg: 'standard', duration: null });
+    const imported = { ...forty, price_source: 'tier' as unknown as QuoteResponse };
+    expect(renewalPricing(imported)).toMatchObject({ pkg: 'custom', count: 8, duration: null });
   });
 
   it('a 90-minute row of another package renews at 45: only weekly has a 90-minute price', () => {
