@@ -6,13 +6,10 @@ import {
 import { SETTING_DEFAULTS } from '@ab/settings';
 import { addDays } from '@ab/time';
 import type { z } from 'zod';
-import { badRequest } from '@/common/http/errors';
+import { boundedWindow, MAX_RANGE_DAYS } from '@/common/http/window-range';
 import { parseOrThrow } from '@/common/http/http';
 import type { LessonWindow } from '@/modules/teaching/lessons/lessons.repo';
 
-const DAY_MS = 86_400_000;
-/** The window is the page (R-NFR-08): at most 31 days per request (docs/10 §3 Lists). */
-const MAX_RANGE_DAYS = 31;
 /**
  * A teacher's own lessons: her month grid spans up to six whole weeks and her student file reads
  * 30 days either side of today, each in one request.
@@ -20,14 +17,10 @@ const MAX_RANGE_DAYS = 31;
 export const TEACHER_MAX_RANGE_DAYS = 62;
 
 /** A parsed `?from&to[&teacherId]` → [from, to); 400 range_too_large past `maxDays`. */
-export function toWindow(
+export const toWindow = (
   q: z.output<typeof lessonWindowQuerySchema>,
   maxDays = MAX_RANGE_DAYS,
-): LessonWindow {
-  const w = { from: new Date(q.from), to: new Date(q.to), teacherId: q.teacherId };
-  if (w.to.getTime() - w.from.getTime() > maxDays * DAY_MS) throw badRequest('range_too_large');
-  return w;
-}
+): LessonWindow => boundedWindow(q, maxDays);
 
 /** `?from&to[&teacherId]` → [from, to); 400 validation_failed / range_too_large. */
 export const parseWindow = (query: unknown): LessonWindow =>

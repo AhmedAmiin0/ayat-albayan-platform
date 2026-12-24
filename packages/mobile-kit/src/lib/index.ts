@@ -34,6 +34,7 @@ export {
 } from './query/public-config';
 export { type InfinitePages, type Paged, usePagedQuery } from './query/paged-query';
 export { usePullRefresh } from './query/pull-refresh';
+export { readStateSchema, type ReadState } from './query/read-state.schemas';
 export { persistOptions, queryClient } from './query/query-client';
 export { listKey, type ListParams, pathKey } from './query/query-keys';
 export { signOutDevice } from './session/sign-out';

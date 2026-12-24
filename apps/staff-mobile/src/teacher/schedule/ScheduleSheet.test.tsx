@@ -24,7 +24,11 @@ test('a live classroom lesson offers the classroom join', async () => {
 });
 
 test('a lesson with its own meeting link offers no classroom join (the family is not there)', async () => {
-  const own = lesson({ id: 'b', platform_classroom: false, meeting_link: 'https://meet.google.com/x' });
+  const own = lesson({
+    id: 'b',
+    platform_classroom: false,
+    meeting_link: 'https://meet.google.com/x',
+  });
   await renderWithQuery(<ScheduleSheet lesson={own} onClose={jest.fn()} />);
   expect(screen.queryByTestId('join-classroom')).toBeNull();
 });

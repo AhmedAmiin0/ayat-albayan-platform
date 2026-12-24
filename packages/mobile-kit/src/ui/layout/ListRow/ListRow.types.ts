@@ -32,6 +32,11 @@ export interface ListRowProps {
   onPress?: () => void;
   /** What a tap opens, for the screen reader (only with onPress). */
   accessibilityHint?: string;
+  /** The row's spoken name when its lines do not say what a tap opens (only with onPress). */
+  accessibilityLabel?: string;
 }
 
-export type ListRowBodyProps = Omit<ListRowProps, 'onPress' | 'accessibilityHint'>;
+export type ListRowBodyProps = Omit<
+  ListRowProps,
+  'onPress' | 'accessibilityHint' | 'accessibilityLabel'
+>;

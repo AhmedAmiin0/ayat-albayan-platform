@@ -22,6 +22,11 @@ export interface FilterPillsProps<V extends string> {
    */
   fit?: boolean;
   /**
+   * A few tight pills beside other controls on one row (the schedule's day / week / month next to
+   * its date): a 4pt gap, never growing; with large text the strip shrinks and scrolls sideways.
+   */
+  dense?: boolean;
+  /**
    * Keep the picked pill in view: the scrolling row moves to it once laid out (a list that opens
    * on a later stage). Off by default, so existing rows stay as they are.
    */
@@ -33,6 +38,7 @@ export interface PillsRowProps {
   role: 'tablist' | 'radiogroup';
   accessibilityLabel: string;
   fit: boolean;
+  dense: boolean;
   children: ReactNode;
   /** The picked value, when the row follows the pick (each child's key is its value). */
   follow?: string;
