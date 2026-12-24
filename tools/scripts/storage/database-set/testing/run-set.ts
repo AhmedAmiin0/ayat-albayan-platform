@@ -1,0 +1,45 @@
+// Runs a script of deploy/database with a stand-in for docker: no test starts a container.
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { makeKeys } from '../keys/index.ts';
+import type { SetInput, SetRun } from './run-set.types.ts';
+import { envLines, SET_FOLDER } from './set.ts';
+
+/** A docker that does all it is asked, on a set of Postgres 17 whose live part is ready. */
+export const GOOD = `case "$*" in *PG_VERSION*) echo 17 ;; *to_regclass*) echo t ;; esac`;
+
+const keysText = (): string =>
+  Object.entries(makeKeys({ api: 'http://127.0.0.1:54321', database: 54322 }).env)
+    .map(([name, value]) => `${name}=${value}\n`)
+    .join('');
+
+const USUAL = { docker: GOOD, env: {}, keys: (text: string) => text, keysMode: 0o600 };
+
+export function runSet(script: string, input: SetInput = {}): SetRun {
+  const { docker, env, keys, keysMode } = { ...USUAL, ...input };
+  const folder = mkdtempSync(join(tmpdir(), 'database-set-'));
+  const at = (name: string): string => join(folder, name);
+  const text = keys(keysText());
+  writeFileSync(at('keys.env'), text);
+  spawnSync('chmod', [keysMode.toString(8), at('keys.env')]);
+  writeFileSync(at('calls'), '');
+  writeFileSync(at('docker'), `#!/bin/sh\necho "$*" >> "$TRIAL/calls"\n${docker}\n`, {
+    mode: 0o755,
+  });
+  writeFileSync(at('sleep'), '#!/bin/sh\n', { mode: 0o755 });
+  const { status, stdout, stderr } = spawnSync('bash', [join(SET_FOLDER, script)], {
+    cwd: folder,
+    env: {
+      PATH: `${folder}:${process.env.PATH ?? ''}`,
+      TRIAL: folder,
+      SET_KEYS: at('keys.env'),
+      SET_DATA: at('data'),
+      ...env,
+    },
+    encoding: 'utf8',
+  });
+  const calls = readFileSync(at('calls'), 'utf8').split('\n').filter(Boolean);
+  return { status, log: `${stdout}${stderr}`, calls, keys: envLines(text) };
+}
