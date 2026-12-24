@@ -1,9 +1,9 @@
 import { ScrollView } from 'react-native';
-import { SPREAD } from './scroll-row.helpers';
+import { DENSE_GAP, SPREAD } from './scroll-row.helpers';
 import type { ScrollRowProps } from './ScrollRow.types';
 
-export function ScrollRow({ role, accessibilityLabel, fit, children }: ScrollRowProps) {
-  const spread = fit ? SPREAD : { gap: 8 };
+export function ScrollRow({ role, accessibilityLabel, fit, dense, children }: ScrollRowProps) {
+  const spread = fit ? SPREAD : { gap: dense ? DENSE_GAP : 8 };
   return (
     <ScrollView
       horizontal
@@ -11,7 +11,7 @@ export function ScrollRow({ role, accessibilityLabel, fit, children }: ScrollRow
       accessibilityRole={role}
       accessibilityLabel={accessibilityLabel}
       // RN gives a horizontal ScrollView flexGrow 1, which stretched pills beside a flex: 1 list.
-      style={{ flexGrow: 0, flexShrink: 0 }}
+      style={{ flexGrow: 0, flexShrink: dense ? 1 : 0 }}
       contentContainerStyle={{ ...spread, paddingVertical: 4 }}
     >
       {children}

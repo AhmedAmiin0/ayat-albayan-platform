@@ -2,7 +2,7 @@ export { reduce } from './mushaf-reducer';
 export { dropPointer, without } from './mushaf-handlers';
 export { answererOf } from './mushaf-roster';
 export { isLeader, isStudent, mayApply, publishesData } from './mushaf-permissions';
-export { mergeSync, syncMessages } from './mushaf-sync';
+export { lacksPage, mergeSync, syncMessages } from './mushaf-sync';
 export { clampPage, initialMushafState, viewPage } from './mushaf-state';
 export type {
   MarkedWord,

@@ -23,7 +23,9 @@ export function PickerRow(props: PickerRowProps) {
       <Pressable
         testID={testID}
         accessibilityRole="button"
-        accessibilityLabel={error ? `${label}: ${text}${t.common.listSeparator}${error}` : `${label}: ${text}`}
+        accessibilityLabel={
+          error ? `${label}: ${text}${t.common.listSeparator}${error}` : `${label}: ${text}`
+        }
         accessibilityHint={hint}
         onPress={onPress}
         style={{

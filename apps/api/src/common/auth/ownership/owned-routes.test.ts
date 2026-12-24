@@ -1,5 +1,10 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { compareRouteMap, ownedRoutes, scopedPermissions } from './owned-routes.test-util';
+import {
+  compareRouteMap,
+  ownedInputs,
+  ownedRoutes,
+  scopedPermissions,
+} from './owned-routes.test-util';
 
 const route = (r: string, permission: unknown, signedIn = false) => ({
   key: 'X.y',
@@ -74,5 +79,30 @@ describe('compareRouteMap', () => {
       unmapped: ['GET /c/:id'],
       stale: ['GET /b/:id'],
     });
+  });
+});
+
+describe('ownedInputs', () => {
+  const props = (...keys: string[]) => ({
+    properties: Object.fromEntries(keys.map((k) => [k, {}])),
+  });
+
+  it("keeps a student's or a family's id in a query or a body, keyed by its field", async () => {
+    const held = await scopedPermissions();
+    const routes = [
+      route('POST /sales/payments', 'self.sales_money'),
+      route('GET /sales/booking/slots', 'self.sales'),
+      route('POST /roles', 'roles.manage'),
+    ];
+    const contracts = {
+      'POST /sales/payments': { body: props('subscriptionId', 'clientRequestId', 'amount') },
+      'GET /sales/booking/slots': { query: props('teacherId', 'studentIds', 'excludeLessonId') },
+      'POST /roles': { body: props('student_id') },
+    };
+    expect(ownedInputs({ routes, held, contracts })).toEqual([
+      'GET /sales/booking/slots?excludeLessonId',
+      'GET /sales/booking/slots?studentIds',
+      'POST /sales/payments?subscriptionId',
+    ]);
   });
 });

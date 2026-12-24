@@ -48,6 +48,14 @@ test('claim: the one primary button on the bar, POST claim', async () => {
   await fireEvent.press(await screen.findByRole('button', { name: A.claim }));
   await waitFor(() => expect(writesTo('/claim')).toHaveLength(1));
 });
+test('claim: a second tap while the first is sent sends nothing more', async () => {
+  mockApi.onWrite(() => new Promise(() => undefined));
+  await show();
+  const claim = await screen.findByRole('button', { name: A.claim });
+  await fireEvent.press(claim);
+  await fireEvent.press(screen.getByRole('button', { name: A.claim }));
+  expect(writesTo('/claim')).toHaveLength(1);
+});
 test('claim lost (409): the chat is read again and names who took it', async () => {
   mockApi.onWrite(async ({ path }) => {
     if (!path.endsWith('/claim')) return undefined;

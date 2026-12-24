@@ -6,5 +6,7 @@ import { usePackagePanel } from './use-package-panel';
 /** docs/50 §2: a guardian's or adult student's only; no WhatsApp link. */
 export function PackagePanel({ student }: PackagePanelProps) {
   const { query } = usePackagePanel({ student });
-  return <QueryState query={query}>{(view) => <PackageBody view={view} />}</QueryState>;
+  return (
+    <QueryState query={query}>{(view) => <PackageBody view={view} tz={student.tz} />}</QueryState>
+  );
 }

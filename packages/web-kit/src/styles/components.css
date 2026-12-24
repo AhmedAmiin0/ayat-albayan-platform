@@ -1,6 +1,14 @@
 /* The few styles Tailwind utilities can't express (docs/07): data-URI chevron, leather grain,
    blind tooling, the compact nav fade. Ornament classes, keep this file small. */
 @layer components {
+  /* A bar that sticks inside a page whose header also sticks at the top sits under that header:
+     the family shell's header is 3.5rem (min-h-14); everywhere else the offset is 0. */
+  :root {
+    --sticky-top: 0px;
+  }
+  .ab-under-family-head {
+    --sticky-top: calc(var(--spacing) * 14);
+  }
   /* The composer area past its cap: it scrolls (wheel, keys, the caret) without a bar beside the
      box, so the growing field never reads as a box inside a box (docs/77 Task 9). */
   .ab-quiet-scroll {

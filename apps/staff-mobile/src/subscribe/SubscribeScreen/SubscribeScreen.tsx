@@ -4,17 +4,19 @@ import { useQuery } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { backWithin } from '@/core/nav/back-within';
 import { useState } from 'react';
-import { ScrollView } from 'react-native';
 import {
   pathKey,
   t,
+  useHolds,
   Button,
   BackButton,
   ErrorState,
   ltr,
   Screen,
   ScreenHeader,
+  KeyboardScroll,
 } from '@ab/mobile-kit';
+import { inTree, useTreeBase } from '@/core/nav/tree-base';
 import { studentProfileQuery } from '@/students';
 import { localDate } from '@/today';
 import { adminCancelPackage, CustomAmountPill } from '@/payments';
@@ -69,13 +71,16 @@ export function SubscribeScreen() {
   const used = usePastUsedBefore({ startsOn, quote: quote.data, now, today });
   // Off sends the default body, on adds the typed package price.
   const custom = useCustomPrice(quote.data);
+  const base = useTreeBase();
+  const books = useHolds('booking.write');
+  const wizard = inTree(base, { pathname: '/inbox/sales-course', params: { studentId } });
 
   return (
     <Screen>
-      <ScrollView
+      <KeyboardScroll
+        testID="form-scroll"
         style={{ flex: 1, marginHorizontal: -16 }}
         contentContainerStyle={{ gap: 20, paddingHorizontal: 16, paddingBottom: 32 }}
-        keyboardShouldPersistTaps="handled"
       >
         <ScreenHeader
           title={params.renew ? t.inbox.subscription.renew : t.subscriptions.new}
@@ -116,7 +121,10 @@ export function SubscribeScreen() {
           />
         ) : null}
         {save.isSuccess ? (
-          <SavedPanel onBack={back} />
+          <SavedPanel
+            onBack={back}
+            onCourse={books && save.data.status === 'active' ? () => router.replace(wizard) : undefined}
+          />
         ) : (
           <Button
             label={save.isPending ? t.common.saving : t.inbox.subscription.make}
@@ -130,7 +138,7 @@ export function SubscribeScreen() {
             }
           />
         )}
-      </ScrollView>
+      </KeyboardScroll>
     </Screen>
   );
 }

@@ -5,6 +5,7 @@ import { t } from '@ab/mobile-kit';
 import { useDeviceChannelMedia } from '@ab/mobile-kit/channel/media';
 import { studentOf, useFamilyClock, usePortalMe } from '@/portal';
 import { useRoomsInApp } from '@/room';
+import { usePicture } from '@/ui';
 import { enterLesson, openMeeting, openResource } from './family-chat-screen.helpers';
 
 /**
@@ -18,8 +19,9 @@ export function useFamilyChatScreen() {
   const tz = studentOf(usePortalMe().data, id)?.tz ?? viewer.tz;
   const inApp = useRoomsInApp();
   const client = useQueryClient();
+  const { picture, show, close } = usePicture();
   const resource = useMutation({
-    mutationFn: (ref: ResourceRef) => openResource(client, { ...ref, studentId: id }),
+    mutationFn: (ref: ResourceRef) => openResource(client, { ...ref, studentId: id }, show),
   });
   const onOpen = cardOpener({
     meeting: (meetingId) => openMeeting({ studentId: id, meetingId, inApp }),
@@ -27,10 +29,12 @@ export function useFamilyChatScreen() {
   });
   return {
     refs: { audience: 'portal', studentId: id } as const,
-    media,
+    media: { ...media, photosInApp: true },
     tz,
     cards: { onOpen, onOpenResource: onOpen },
     join: (lessonId: string) => enterLesson(id, lessonId),
     error: resource.error ? t.portal.fileFailed : null,
+    picture,
+    close,
   };
 }

@@ -43,6 +43,7 @@ export { ClassroomActions } from './join/ClassroomActions';
 export { LessonRings } from './ring';
 export { ClassroomRoom } from '@ab/web-kit/room';
 export { CopyLinkButton, copyStudentLink } from './join/CopyLinkButton';
+export { CopiedLink } from './join/CopiedLink';
 export { GuestJoinPage } from './join/GuestJoinPage';
 export { EnterButton, type JoinableLesson, JoinButton } from './join/JoinButton';
 export { StaffJoinButton } from './join/StaffJoinButton';

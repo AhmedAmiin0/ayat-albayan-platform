@@ -1,4 +1,5 @@
 import { systemPermissionsOf, type Permission } from '@ab/catalog';
+import type { UserAccess } from './access.types';
 import type { AuthUser } from './verify-token';
 
 /** The user's profile is disabled: the guard answers 403 account_disabled, even with a valid JWT. */
@@ -13,6 +14,8 @@ export const PERMISSION_RESOLVER = Symbol('PERMISSION_RESOLVER');
 export type PermissionResolver = ((user: AuthUser) => Promise<readonly Permission[]>) & {
   /** profiles.is_test (docs/56); absent (tests, systemResolver) = a real user. */
   isTest?: (user: AuthUser) => Promise<boolean>;
+  /** profiles.role with the permissions, from one cached read; absent = the token's role stays. */
+  access?: (user: AuthUser) => Promise<UserAccess>;
 };
 
 /**

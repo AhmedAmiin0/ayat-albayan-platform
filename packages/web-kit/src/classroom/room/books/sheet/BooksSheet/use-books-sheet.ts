@@ -1,4 +1,10 @@
-import { sheetActions, sheetBooks, useLessonBooks, useStageShown } from '@ab/client-core/books';
+import {
+  ownPendingOf,
+  sheetActions,
+  sheetBooks,
+  useLessonBooks,
+  useStageShown,
+} from '@ab/client-core/books';
 import type { LessonRoomBookList } from '@ab/shared';
 import { useState } from 'react';
 import type { BooksSheetProps } from './BooksSheet.types';
@@ -17,6 +23,7 @@ export function useBooksSheet({ books, access, mushaf }: BooksSheetProps) {
     retry: () => void read.refetch(),
     isEmpty: (data: LessonRoomBookList) => data.books.length === 0,
     list: sheetBooks(read.data?.books ?? [], query),
+    own: ownPendingOf(read.data),
     query,
     setQuery,
     quran: mushaf.canShare,

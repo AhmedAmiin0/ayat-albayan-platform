@@ -42,13 +42,30 @@ const pageParam = (s: string | null): number | null => {
 const pageOp = (page: number | null): BookOp | null =>
   page === null ? null : { op: 'book-page', page };
 
-/** POST /book-info, or POST /book-page?page=n; anything else is null. */
+const VERSION = /^[0-9a-f]{64}$/;
+const versionParam = (s: string | null): string | null =>
+  s !== null && VERSION.test(s) ? s : null;
+
+const openOp = (version: string | null): BookOp | null =>
+  version === null ? null : { op: 'book-open', version };
+
+const atOp = (version: string | null, page: number | null): BookOp | null =>
+  version === null || page === null ? null : { op: 'book-at', version, page };
+
+/**
+ * POST /book-info, /book-page?page=n (the PDF in each body), /book-open?v=<sha256> (the PDF once,
+ * kept on disk) or /book-at?page=n&v=<sha256> (no body: a page of the kept book); else null.
+ */
 export function parseBookOp(u: URL): BookOp | null {
+  const page = () => pageParam(u.searchParams.get('page'));
+  const version = () => versionParam(u.searchParams.get('v'));
   const ops = new Map<string, () => BookOp | null>([
     ['/book-info?', () => ({ op: 'book-info' })],
-    ['/book-page?page', () => pageOp(pageParam(u.searchParams.get('page')))],
+    ['/book-page?page', () => pageOp(page())],
+    ['/book-open?v', () => openOp(version())],
+    ['/book-at?page&v', () => atOp(version(), page())],
   ]);
-  const shape = `${u.pathname}?${[...u.searchParams.keys()].join('&')}`;
+  const shape = `${u.pathname}?${[...u.searchParams.keys()].sort().join('&')}`;
   return ops.get(shape)?.() ?? null;
 }
 

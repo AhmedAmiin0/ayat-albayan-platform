@@ -23,6 +23,7 @@ interface ConversationRowBuilder {
   named: (name: string | null) => ConversationRowBuilder;
   withThread: (thread: string) => ConversationRowBuilder;
   previewing: (text: string | null) => ConversationRowBuilder;
+  lastMessage: (last: Partial<CrmInboxRow>) => ConversationRowBuilder;
   build: () => CrmInboxRow;
 }
 
@@ -37,6 +38,7 @@ export function aConversationRow(row: CrmInboxRow = BASE): ConversationRowBuilde
     named: (name) => aConversationRow({ ...row, display_name: name }),
     withThread: (thread) => aConversationRow({ ...row, thread }),
     previewing: (text) => aConversationRow({ ...row, last_preview: text }),
+    lastMessage: (last) => aConversationRow({ ...row, ...last }),
     build: () => row,
   };
 }

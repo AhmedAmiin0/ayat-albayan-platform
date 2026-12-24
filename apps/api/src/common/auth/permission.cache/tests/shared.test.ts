@@ -4,6 +4,8 @@ import { fakeRedis, settle } from '@/common/infra/cache/cache.fakes';
 import { AccountDisabledError } from '@/common/auth/permissions';
 import { PERMISSION_TTL_MS, PermissionCache } from '@/common/auth/permission.cache/permission.cache';
 
+type Perms = readonly Permission[];
+
 const perms = (...p: Permission[]) => vi.fn(async (): Promise<readonly Permission[]> => p);
 
 /** Two API copies with their own PermissionCache on one Redis. */
@@ -12,7 +14,8 @@ function copies() {
   const a = redis.copy();
   const b = redis.copy();
   const clock = () => redis.server.now;
-  return { redis, a: new PermissionCache(clock, a.cache), b: new PermissionCache(clock, b.cache) };
+  const a2 = new PermissionCache<Perms>(clock, a.cache);
+  return { redis, a: a2, b: new PermissionCache<Perms>(clock, b.cache) };
 }
 
 describe('PermissionCache with Redis (two API copies)', () => {

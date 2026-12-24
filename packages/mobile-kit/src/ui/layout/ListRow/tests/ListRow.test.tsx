@@ -86,3 +86,12 @@ test('a second tap reaches the newest handler the row was given', async () => {
   expect(first).toHaveBeenCalledTimes(1);
   expect(second).toHaveBeenCalledTimes(1);
 });
+
+test('a pressable row may carry its own spoken name (a lesson row: «open the lesson of …»)', async () => {
+  const onPress = jest.fn();
+  await render(
+    <ListRow title="Student A" onPress={onPress} accessibilityLabel="Open Student A's lesson" />,
+  );
+  await fireEvent.press(screen.getByRole('button', { name: "Open Student A's lesson" }));
+  expect(onPress).toHaveBeenCalledTimes(1);
+});

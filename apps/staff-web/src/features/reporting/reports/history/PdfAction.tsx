@@ -22,7 +22,8 @@ export function PdfAction({ report, role }: { report: Pick<ReportSummaryView, 'i
   };
   const retry = useMutation({
     mutationFn: () => retryPdf(report.id),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: reportKeys.students }),
+    // The open report's view reads reportKeys.form, beside the histories: refresh every read.
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: reportKeys.all }),
   });
   const status = report.pdf_status;
   if (status === 'ready') {
@@ -44,6 +45,7 @@ export function PdfAction({ report, role }: { report: Pick<ReportSummaryView, 'i
           {t.reports.retryPdf}
         </Button>
       )}
+      {retry.error && <span className="text-xs text-danger">{reportErrorText(retry.error)}</span>}
     </span>
   );
 }

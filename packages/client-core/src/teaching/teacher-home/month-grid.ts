@@ -1,4 +1,5 @@
-import { addDays, localDateIn, wallToUtc, weekStart } from '@ab/time';
+import { periodSpan } from '@ab/schedule';
+import { addDays, localDateIn, wallToUtc } from '@ab/time';
 
 // A Saturday-first grid of whole academy weeks for one month, in the teacher's zone.
 
@@ -23,13 +24,9 @@ export function addMonths(month: MonthKey, n: number): MonthKey {
   return `${Math.floor(index / 12)}-${pad((index % 12) + 1)}`;
 }
 
-const firstOf = (month: MonthKey): string => `${month}-01`;
-const lastOf = (month: MonthKey): string => addDays(firstOf(addMonths(month, 1)), -1);
-
 /** The end is exclusive; the grid spans whole Saturday-to-Friday weeks. */
-export function monthSpan(month: MonthKey): { first: string; end: string } {
-  return { first: weekStart(firstOf(month)), end: addDays(weekStart(lastOf(month)), 7) };
-}
+export const monthSpan = (month: MonthKey): { first: string; end: string } =>
+  periodSpan('month', `${month}-01`);
 
 /** The grid's weeks, each 7 cells from Saturday; 4 to 6 weeks. */
 export function monthGrid(month: MonthKey): MonthCell[][] {

@@ -5,11 +5,16 @@ import { bandOf, hasWidth, toPageUnits, type PageBox, type PagePoint } from '../
 import type { BookStore } from '../../store';
 import { BOOK_TOOLS, type BookTool } from './book-pen.schemas';
 import type { BookPen, BookPenState } from './book-pen.types';
+import { pickLetter, tapWord, typedTools } from './word-pen';
 
 /** A note stays in its writer's store and only the leader saves it, so a student gets none. */
 const STUDENT_TOOLS = BOOK_TOOLS.filter((tool) => tool !== 'note');
 
 const toolsOf = (leads: boolean): readonly BookTool[] => (leads ? BOOK_TOOLS : STUDENT_TOOLS);
+
+/** A typed book's tools for this viewer: the marks and the eraser (docs/74 Phase 2). */
+export const typedToolsForBook = (who: { canMark: boolean; leads: boolean }): BookTool[] =>
+  typedTools(toolsForBook(who));
 
 /** Whoever may mark gets the tools of their part; anyone else watches. */
 export const toolsForBook = (who: { canMark: boolean; leads: boolean }): readonly BookTool[] =>
@@ -50,7 +55,13 @@ const TAPS: Readonly<Record<BookTool, Tap>> = {
  */
 export function createBookPen(store: BookStore): BookPen {
   const tool: BookTool = isLeader(store.me.role) ? 'mistake' : 'point';
-  const pen = createStore<BookPenState>()(() => ({ tool, color: 'yellow', noteFor: null }));
+  const pen = createStore<BookPenState>()(() => ({
+    tool,
+    color: 'yellow',
+    noteFor: null,
+    letters: false,
+    letterFor: null,
+  }));
   const drag = (start: PagePoint, end: PagePoint, box: PageBox) => {
     const band = bandOf(toPageUnits(start, box), toPageUnits(end, box), ROW_H);
     const { tool: now, color } = pen.getState();
@@ -64,5 +75,9 @@ export function createBookPen(store: BookStore): BookPen {
     drag,
     tap: (px, box) => TAPS[pen.getState().tool]({ store, pen, at: toPageUnits(px, box), box }),
     closeNote: () => pen.setState({ noteFor: null }),
+    tapWord: (at) => tapWord(store, pen, at),
+    setLetters: (on) => pen.setState({ letters: on, letterFor: null }),
+    pickLetter: (l) => pickLetter(store, pen, l),
+    closeLetter: () => pen.setState({ letterFor: null }),
   };
 }

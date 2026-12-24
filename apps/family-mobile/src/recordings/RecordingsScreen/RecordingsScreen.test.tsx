@@ -31,8 +31,8 @@ test('Meet lessons: the empty note says why', async () => {
   mockItems = [];
   await renderWithQuery(<RecordingsScreen />, freshQueryClient());
   expect(await screen.findByText(F.empty)).toBeTruthy();
-  expect(screen.getByText(F.emptyMeet.replace('{name}', 'سارة'))).toBeTruthy();
-  expect(screen.getByText(F.emptyRoom)).toBeTruthy();
+  expect(screen.getByText(F.emptyShared.replace('{name}', 'سارة'))).toBeTruthy();
+  expect(screen.getByText(F.emptyNote)).toBeTruthy();
   expect(screen.queryByText(F.recordingsHint)).toBeNull();
 });
 

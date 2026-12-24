@@ -62,21 +62,6 @@ describe('PaymentsRepo.update shape', () => {
   });
 });
 
-describe('PaymentsRepo.remove shape', () => {
-  it('delete where id, one trip, nothing returned', async () => {
-    const { db, calls, trips } = fakeDb({ payments: [{}] });
-    await new PaymentsRepo(db).remove('p1');
-    expect(methods(calls)).toEqual(['delete', 'eq']);
-    expect(argsAll(calls, 'eq')).toEqual([['id', 'p1']]);
-    expect(trips).toEqual(['payments']);
-  });
-
-  it('a foreign-key violation is a 409', async () => {
-    const { db } = fakeDb({ payments: [{ error: { code: '23503', message: 'fk' } }] });
-    await expect(new PaymentsRepo(db).remove('p1')).rejects.toBeInstanceOf(ConflictException);
-  });
-});
-
 describe('PaymentsRepo read failures are thrown, never swallowed', () => {
   const boom = { code: 'XX000', message: 'boom' };
   it.each([

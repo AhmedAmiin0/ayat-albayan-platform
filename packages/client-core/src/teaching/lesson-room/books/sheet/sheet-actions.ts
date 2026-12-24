@@ -1,3 +1,4 @@
+import type { BookKind } from '@ab/shared';
 import type { MushafStore } from '../../mushaf';
 import type { OpenBook } from '../model';
 import type { BookStore } from '../store';
@@ -9,6 +10,15 @@ interface SheetActionsInput {
   hide: () => void;
 }
 
+/** A row of the room's list or an open book; a row of kind text opens a typed book. */
+type Pickable = OpenBook & { kind?: BookKind };
+
+const toOpenBook = ({ id, version, kind, typed }: Pickable): OpenBook => ({
+  id,
+  version,
+  ...((kind === 'text' || typed === true) && { typed: true as const }),
+});
+
 const isShown = (books: BookStore, next: OpenBook): boolean => {
   const { book } = books.state.getState();
   return book?.id === next.id && book.version === next.version;
@@ -17,7 +27,7 @@ const isShown = (books: BookStore, next: OpenBook): boolean => {
 /** The sheet's three choices. */
 interface SheetActions {
   showQuran: () => void;
-  showBook: (next: OpenBook) => void;
+  showBook: (next: Pickable) => void;
   stop: () => void;
 }
 
@@ -34,11 +44,12 @@ export function sheetActions({ books, mushaf, hide }: SheetActionsInput): SheetA
         mushaf.open();
       }),
     // Opening the shown book again would send everyone back to its first page.
-    showBook: (next: OpenBook) =>
+    showBook: (next: Pickable) =>
       done(() => {
-        if (isShown(books, next)) return;
+        const book = toOpenBook(next);
+        if (isShown(books, book)) return;
         mushaf.close();
-        books.open(next);
+        books.open(book);
       }),
     stop: () =>
       done(() => {

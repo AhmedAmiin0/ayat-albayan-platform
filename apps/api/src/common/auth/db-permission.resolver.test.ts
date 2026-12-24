@@ -93,6 +93,25 @@ describe('dbPermissionResolver', () => {
   });
 });
 
+describe('dbPermissionResolver access', () => {
+  it('returns the base role of profiles.role with the permissions, one cached read', async () => {
+    const { resolve, calls } = setup({
+      profiles: [{ data: { role: 'sales', role_id: null } }],
+      roles: [roleRow('sales', true, ['inbox.read'])],
+    });
+    const access = await resolve.access?.(user('admin'));
+    expect(access?.role).toBe('sales');
+    expect(access?.permissions).toContain('inbox.read');
+    await expect(resolve(user('admin'))).resolves.toEqual(access?.permissions);
+    expect(calls.filter((c) => c.table === 'profiles' && c.method === 'select')).toHaveLength(1);
+  });
+
+  it('has no role for a user without a profile', async () => {
+    const { resolve } = setup({ profiles: [{ data: null }] });
+    await expect(resolve.access?.(user('teacher'))).resolves.toEqual({ role: null, permissions: [] });
+  });
+});
+
 describe('can()', () => {
   it('reads the permissions the guard put on the user', () => {
     expect(can({ ...user('admin'), permissions: ['payments.read'] }, 'payments.read')).toBe(true);

@@ -1,3 +1,4 @@
+import { counted } from '@ab/core';
 import { useState, type ReactNode } from 'react';
 import { Cartouche, PageHead, t } from '@ab/web-kit';
 import { useInboxMode } from '@/features/messaging/inbox/shared/mode';
@@ -21,7 +22,7 @@ export function InboxListHead({ total, head, onOpen }: InboxListHeadProps) {
         <Cartouche>{mode !== 'admin' ? t.nav.conversations : t.inbox.title}</Cartouche>
         {newChat && <LiveDot />}
         {total !== undefined && (
-          <span className="text-sm text-ink-3 tabular-nums">{t.leads.count.replace('{n}', String(total))}</span>
+          <span className="text-sm text-ink-3 tabular-nums">{counted(t.leads.count, total)}</span>
         )}
         <div className="ms-auto flex items-center gap-1">
           {head}

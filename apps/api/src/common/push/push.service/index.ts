@@ -5,3 +5,4 @@ export {
   type PushTarget,
   type PushTransport,
 } from './push.service';
+export { pushDedupKey } from './push-dedup';

@@ -15,7 +15,6 @@ import {
   joinAsGuest,
   classroomErrorText,
   opensAtOf,
-  RecordedNotice,
   opensAtText,
 } from '@ab/web-kit';
 import { LinkRoom } from '@/features/teaching/classroom/video-switch';
@@ -96,7 +95,6 @@ export function GuestJoinPage(props: Props) {
           </Field>
         )}
         {join.isError && <FormAlert>{problemOf(join.error)}</FormAlert>}
-        <RecordedNotice />
         <Button type="submit" size="lg" disabled={join.isPending}>
           {join.isPending ? t.classroom.joining : t.classroom.guest.join}
         </Button>

@@ -1,11 +1,15 @@
-import { CRM_INBOX_LIVE_EVENT } from '../../templates';
+import { CRM_CONTACTS_LIVE_EVENT, CRM_INBOX_LIVE_EVENT, CRM_LIVE_JOINED } from '../../templates';
 import { INBOX_LIVE_EVENT, INBOX_LIVE_TOPIC } from '../inbox-live';
 import { createRejoin, isDropped } from '../../live-rejoin';
 import type { InboxLive, LiveTargets } from '../live-store';
 
 /** The slice of a SupabaseClient this uses (no dependency on supabase-js here). */
 export interface LiveChannel {
-  on(type: 'broadcast', filter: { event: string }, callback: (message: { payload?: unknown }) => void): LiveChannel;
+  on(
+    type: 'broadcast',
+    filter: { event: string },
+    callback: (message: { payload?: unknown }) => void,
+  ): LiveChannel;
   subscribe(callback: (status: string) => void): LiveChannel;
 }
 export interface LiveClient {
@@ -43,11 +47,12 @@ interface Listeners {
   open: () => boolean;
 }
 
-/** The topic's two events: a thread change feeds the store, a crm inbox change the app's keys. */
+/** The topic's events: a thread change feeds the store, a crm change (inbox, contacts) the keys. */
 function listen(channel: LiveChannel, { live, targets, open }: Listeners): void {
-  channel.on('broadcast', { event: CRM_INBOX_LIVE_EVENT }, (message) => {
-    if (open()) targets.crm?.(message.payload);
-  });
+  for (const event of [CRM_INBOX_LIVE_EVENT, CRM_CONTACTS_LIVE_EVENT])
+    channel.on('broadcast', { event }, (message) => {
+      if (open()) targets.crm?.(message.payload);
+    });
   channel.on('broadcast', { event: INBOX_LIVE_EVENT }, (message) => {
     if (open()) live.changed(message.payload);
   });
@@ -69,7 +74,11 @@ export interface LiveConnection {
  * channel already left are ignored. Never throws: without realtime the apps simply keep polling
  * at their old rate.
  */
-export function connectInboxLive(client: LiveClient, live: InboxLive, targets: LiveTargets): LiveConnection {
+export function connectInboxLive(
+  client: LiveClient,
+  live: InboxLive,
+  targets: LiveTargets,
+): LiveConnection {
   let stopped = false;
   let channel: LiveChannel | null = null;
   const unbind = live.bind(targets);
@@ -83,6 +92,7 @@ export function connectInboxLive(client: LiveClient, live: InboxLive, targets: L
     if (s === 'SUBSCRIBED') {
       rejoin.joined();
       live.resync();
+      targets.crm?.(CRM_LIVE_JOINED);
       return;
     }
     if (!isDropped(s)) return;
@@ -101,9 +111,7 @@ export function connectInboxLive(client: LiveClient, live: InboxLive, targets: L
       rejoin.dropped();
     }
   };
-  const start = () => {
-    void leaving.then(() => client.realtime.setAuth()).then(join, join);
-  };
+  const start = () => void leaving.then(() => client.realtime.setAuth()).then(join, join);
   const rejoin = createRejoin(start);
   start();
   return {

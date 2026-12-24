@@ -114,3 +114,21 @@ test("the phone's media: attach and the microphone, a picked PDF goes up on the 
     expect(mockApi.writes()).toContainEqual({ method: 'POST', path: upload, body: fields }),
   );
 });
+
+test('a saved photo in the chat’s media opens in the app’s viewer', async () => {
+  const photo = {
+    ...{ id: 'p1', source: 'message', tab: 'photos', title: 'صفحة.jpg', url: 'https://s/p1' },
+    ...{ mime: 'image/jpeg', size_bytes: 9, duration_ms: null, lesson_id: null },
+    created_at: SERVER_NOW,
+  };
+  const media = { groups: [{ key: 'l:none', day: null, lesson: null, items: [photo] }] };
+  mockApi.onRead(async ({ path }) =>
+    path.includes('/channel/media')
+      ? { ...media, next_before: null, server_now: SERVER_NOW }
+      : (OTHER[path] ?? page),
+  );
+  await renderWithQuery(<FamilyChatScreen />, freshQueryClient());
+  await fireEvent.press(await screen.findByTestId('channel-media'));
+  await fireEvent.press(await screen.findByRole('link', { name: 'صفحة.jpg' }));
+  expect(screen.getByTestId('photo-viewer')).toBeTruthy();
+});

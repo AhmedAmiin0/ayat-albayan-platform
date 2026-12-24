@@ -1,4 +1,4 @@
-import { crmInboxKeys } from '@ab/client-core';
+import { crmContactsKeys, crmInboxKeys } from '@ab/client-core';
 import { act, renderHook } from '@testing-library/react-native';
 import { AppState } from 'react-native';
 import { queryClient as client } from '@ab/mobile-kit';
@@ -33,7 +33,7 @@ beforeEach(() => {
   Object.defineProperty(AppState, 'currentState', { value: 'active', configurable: true });
 });
 
-test('a crm inbox event on the same channel makes its keys stale, nothing polls', async () => {
+test('a crm inbox event makes its keys and the contact pages stale, nothing polls', async () => {
   const invalidate = jest.spyOn(client, 'invalidateQueries').mockResolvedValue(undefined);
   const hook = await renderHook(() => useInboxRealtime(true));
   await act(async () => undefined);
@@ -41,7 +41,11 @@ test('a crm inbox event on the same channel makes its keys stale, nothing polls'
   const payload = { kind: 'conversation.note_added', payload: { conversation_id: ID } };
   await act(async () => mockEvents.get('crm_inbox_changed')?.({ payload }));
   const keys = invalidate.mock.calls.map(([filters]) => filters?.queryKey);
-  expect(keys).toEqual([crmInboxKeys.notes(ID), crmInboxKeys.previews()]);
+  expect(keys).toEqual([
+    crmInboxKeys.notes(ID),
+    crmInboxKeys.previews(),
+    crmContactsKeys.details(),
+  ]);
   await hook.unmount();
 });
 

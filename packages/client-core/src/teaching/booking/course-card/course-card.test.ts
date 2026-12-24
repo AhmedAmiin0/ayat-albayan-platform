@@ -2,7 +2,7 @@ import { courseCardSchema } from '@ab/shared';
 import { mockCall } from '@ab/testing/mock-call';
 import { describe, expect, it } from 'vitest';
 import { ApiError } from '../../../core/http';
-import { courseExtendErrorCode, extendOffered, readLessonAt, statusRoute } from './course-card';
+import { courseAwaited, courseExtendErrorCode, extendOffered, readLessonAt, statusRoute } from './course-card';
 
 const CARD = {
   subscriptionId: 'sub1',
@@ -19,6 +19,19 @@ describe('«الدورة والباقة» paths and rules (owner 2026-11-17)', (
     expect(extendOffered(card)).toBe(true);
     expect(extendOffered({ ...card, course: { ...CARD.course, unbooked: 0 } })).toBe(false);
     expect(extendOffered(undefined)).toBe(false);
+  });
+
+  it('the days of an active package with lessons left and no course can be booked', () => {
+    const pkg = { lessonsTotal: 8, used: 0, paid: 1, owed: 1, currency: 'SAR', projectedEndAt: null };
+    const card = (status: string, left: number) =>
+      courseCardSchema.parse({ ...CARD, course: null, package: { ...pkg, status, left } });
+    const open = card('active', 8);
+    expect(courseAwaited(open)).toBe(true);
+    expect(courseAwaited(card('unpaid', 8))).toBe(false);
+    expect(courseAwaited(card('active', 0))).toBe(false);
+    expect(courseAwaited({ ...open, package: null })).toBe(false);
+    expect(courseAwaited(courseCardSchema.parse(CARD))).toBe(false);
+    expect(courseAwaited(undefined)).toBe(false);
   });
 
   it('«موقوف مؤقتًا» opens the pause, «متوقف» the stop, the rest are set at once', () => {

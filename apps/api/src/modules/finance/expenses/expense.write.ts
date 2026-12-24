@@ -17,6 +17,7 @@ export function expenseInsert(input: ExpenseCreate, actorId: string): TablesInse
     recurring: input.recurring ?? false,
     note: input.note ?? null,
     created_by: actorId,
+    client_request_id: input.clientRequestId ?? null,
   };
 }
 

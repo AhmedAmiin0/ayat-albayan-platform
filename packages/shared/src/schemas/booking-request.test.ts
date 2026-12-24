@@ -118,3 +118,16 @@ describe('bookingBodySchema (POST /booking, its check and the trial-date routes)
     expect(bookingBodySchema.safeParse(null).success).toBe(false);
   });
 });
+
+describe('BookingRequest: the course of a package the admin names (subscriptionId)', () => {
+  const SUB = '7a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d';
+  const course = { ...RULE, kind: 'package', studentIds: [S1] };
+
+  it('keeps it on an existing student’s booking, stays optional, refuses a non-uuid', () => {
+    const named = bookingBodySchema.parse({ ...course, subscriptionId: SUB });
+    expect(named).toMatchObject({ subscriptionId: SUB });
+    expect(bookingBodySchema.parse(course)).not.toHaveProperty('subscriptionId');
+    expect(bookingBodySchema.safeParse({ ...course, subscriptionId: 'x' }).success).toBe(false);
+  });
+});
+

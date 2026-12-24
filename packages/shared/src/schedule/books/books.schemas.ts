@@ -1,6 +1,8 @@
 import { id, instant } from '@ab/core';
 import { z } from 'zod';
 import { signedUploadSchema } from '../../reports';
+import { bookKindSchema } from './word.schemas';
+import { ownPendingBookSchema } from './own-books.schemas';
 
 // The lesson book library (docs/74 «Library»): a PDF's row, the admin's and the teacher's views.
 
@@ -19,10 +21,10 @@ export type AssignedAudience = z.infer<typeof assignedAudienceSchema>;
 
 export const BOOK_TITLE_MAX = 120;
 /**
- * The hard ceiling of books_max_mb and books_max_pages. ayat-pdf (128 MB, docs/09 «PDF sandbox»)
- * holds a book's PDF twice in memory and once in its /tmp beside poppler, so 15 MB is what fits.
+ * The hard ceiling of books_max_mb and books_max_pages. ayat-pdf writes a book to its /tmp once as
+ * it arrives and renders every page from that file (docs/74, measured in book-render-bench.yml).
  */
-export const BOOK_MAX_MB_CEILING = 15;
+export const BOOK_MAX_MB_CEILING = 50;
 export const BOOK_MAX_PAGES_CEILING = 2000;
 /** One pages call signs at most this many pages. */
 export const BOOK_PAGES_PER_CALL = 5;
@@ -41,7 +43,7 @@ export const bookPageSchema = z.int().min(1).max(BOOK_MAX_PAGES_CEILING);
 export const lessonBookSchema = z.object({
   id: id(),
   title: z.string(),
-  kind: z.literal('pdf'),
+  kind: bookKindSchema,
   status: bookStatusSchema,
   failure_reason: z.string().nullable(),
   page_count: z.int().nullable(),
@@ -94,11 +96,17 @@ export type BookPatch = z.infer<typeof bookPatchSchema>;
 export const lessonRoomBookSchema = z.object({
   id: id(),
   title: z.string(),
+  /** Only a client that asks for typed books gets one (lessonBookRoutes.list `typed`). */
+  kind: bookKindSchema.default('pdf'),
   version: bookVersionSchema,
   page_count: z.int().min(1),
   created_at: instant,
 });
 export type LessonRoomBook = z.infer<typeof lessonRoomBookSchema>;
 
-export const lessonRoomBookListSchema = z.object({ books: z.array(lessonRoomBookSchema) });
+/** own_pending: the caller's own uploads being prepared or just failed; absent from older APIs. */
+export const lessonRoomBookListSchema = z.object({
+  books: z.array(lessonRoomBookSchema),
+  own_pending: z.array(ownPendingBookSchema).optional(),
+});
 export type LessonRoomBookList = z.infer<typeof lessonRoomBookListSchema>;

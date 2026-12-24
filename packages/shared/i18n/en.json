@@ -895,7 +895,12 @@
     "reclassifyRow": "Move {name} to job applications",
     "searchPlaceholder": "Search by name or number",
     "sourceAll": "Source: All",
-    "count": "{n} total",
+    "count": {
+      "one": "1 total",
+      "two": "2 total",
+      "few": "{n} total",
+      "other": "{n} total"
+    },
     "countStatus": "{n} {status}",
     "mobile": {
       "offline": "The connection dropped, so this is the last data we received and changes can't be saved right now. Try again when you're back online."
@@ -931,6 +936,13 @@
     "missing": "Missing"
   },
   "schedule": {
+    "viewMonth": "Month",
+    "viewDetailed": "Detailed",
+    "viewCalendar": "Calendar",
+    "viewTable": "By teacher",
+    "periodLabel": "Period",
+    "dayStyleLabel": "Day layout",
+    "weekStyleLabel": "Week layout",
     "title": "Lesson schedule",
     "week": "Week",
     "thisWeek": "This week",
@@ -1005,6 +1017,27 @@
       "other": "{n} teachers"
     },
     "dayBoard": "Day schedule"
+  },
+  "scheduleViews": {
+    "weekGrid": "Week calendar",
+    "blockLabel": "{students} with {teacher}, {day} {time}, {status}",
+    "atTime": "Lessons from {from} to {to}",
+    "more": "+{n}",
+    "moreCounted": {
+      "one": "1 more lesson",
+      "two": "2 more lessons",
+      "few": "{n} more lessons",
+      "other": "{n} more lessons"
+    },
+    "groupListLabel": "{lessons}, {day} from {from} to {to}. Open the list",
+    "lessonsCount": "Lessons: {n}",
+    "openDay": "Open {date}",
+    "now": "Now",
+    "fromPrevDay": "Started the day before",
+    "toNextDay": "Goes on to the next day",
+    "offline": "You are offline; the last saved schedule is shown",
+    "offlineEmpty": "You are offline; the schedule will show once you are back online",
+    "updating": "Updating…"
   },
   "booking": {
     "title": "Book lessons",
@@ -1197,6 +1230,7 @@
       "course_exists": "This student already has weekly lessons in this period; ask the admin",
       "course_mismatch": "The lesson length or package does not match the subscription",
       "starts_before_subscription": "The first lesson is before the subscription starts; pick a later time",
+      "start_date_changed": "The subscription start date just changed in another booking or edit; reopen and pick the time again",
       "days_count_mismatch": "The number of days does not match the package; pick the required days a week",
       "custom_count_admin": "This subscription's lesson count does not split into weeks; the admin will book it",
       "kind_not_allowed": "You cannot book this kind of lesson",
@@ -1243,7 +1277,6 @@
       "few": "The package's lessons end on {date} after {n} lessons",
       "other": "The package's lessons end on {date} after {n} lessons"
     },
-    "removeDay": "Remove {day}",
     "noDayPicked": "No day picked yet",
     "courseFixed": "Package and lesson length from the subscription: {package} · {minutes} min",
     "courseBlocked": {
@@ -1251,6 +1284,11 @@
       "course_exists": "This student already has weekly lessons in this period; ask the admin to change them",
       "custom_count_admin": "This subscription's lesson count does not split into weeks; the admin will book it"
     },
+    "courseBlockedAdmin": {
+      "subscription_required": "This student has no active package. Record the package payment first, then book the lesson days",
+      "course_exists": "This student already has weekly lessons in this period; change them from the lessons card on the student page"
+    },
+    "bookOutsideHours": "Book outside the teacher's hours",
     "bookCourseDays": "Book the lesson days now",
     "pickProgress": "Picked {picked} of {n} — {left}",
     "daysLeft": {
@@ -2231,7 +2269,7 @@
   },
   "studentRecordings": {
     "title": "Lesson recordings",
-    "hint": "Lesson recordings are listed here when recording is turned on.",
+    "hint": "Recordings of earlier lessons are listed here. Lessons are not recorded now.",
     "error": "Could not load the recordings. Try again.",
     "retry": "Try again",
     "empty": "This student has no recordings yet.",
@@ -2424,6 +2462,8 @@
     "attachments": "Attachments (optional)",
     "attach": "Attach file",
     "removeAttachment": "Remove file",
+    "removeAttachmentConfirm": "Remove this file from the report?",
+    "removeAttachmentBody": "«{file}» is deleted from the report for good and cannot be restored.",
     "attachmentHint": "Image, PDF, or voice recording, up to 25 MB",
     "saveDraft": "Save as draft",
     "autosaving": "Saving…",
@@ -2618,6 +2658,12 @@
       },
       "attach": "+ Attach a file",
       "send": "Send the report",
+      "leave": {
+        "title": "Leave the report?",
+        "body": "Your changes to this report are not saved yet and will be lost if you leave now.",
+        "stay": "Stay on the report",
+        "leave": "Leave without saving"
+      },
       "saveEdit": "Save the edit",
       "saveDraft": "Save draft",
       "sendHint": "The family receives the report once on WhatsApp, after the edit window ends.",
@@ -2722,8 +2768,18 @@
       "reason": "Reason (optional)",
       "confirm": "Cancel package",
       "done": "Package cancelled",
-      "lessons": "{n} booked lessons will be cancelled with it and their schedules ended.",
-      "doneLessons": "Package cancelled, with {n} booked lessons.",
+      "lessons": {
+        "one": "1 booked lesson will be cancelled with it and its schedule ended.",
+        "two": "2 booked lessons will be cancelled with it and their schedules ended.",
+        "few": "{n} booked lessons will be cancelled with it and their schedules ended.",
+        "other": "{n} booked lessons will be cancelled with it and their schedules ended."
+      },
+      "doneLessons": {
+        "one": "Package cancelled, with 1 booked lesson.",
+        "two": "Package cancelled, with 2 booked lessons.",
+        "few": "Package cancelled, with {n} booked lessons.",
+        "other": "Package cancelled, with {n} booked lessons."
+      },
       "lessonsChanged": "The number of booked lessons changed. Check the count and confirm again.",
       "errors": {
         "has_payments": "A package with payments cannot be cancelled. Refund it first.",
@@ -2795,7 +2851,8 @@
       "refund_exceeds_paid": "The package's paid total cannot go below zero after this edit",
       "refund_not_allowed": "Only an admin edits a refund's amount",
       "stripe_method_locked": "A payment cannot switch to or from an online (Stripe) payment",
-      "payment_amount_changed": "This payment's amount changed before saving; reopen it and try again."
+      "payment_amount_changed": "This payment's amount changed before saving; reopen it and try again.",
+      "payment_covers_refund": "This payment cannot be removed: the package's refunds would exceed what stays paid. Lower or remove the refund first."
     },
     "mobile": {
       "tab": "Payments",
@@ -4661,7 +4718,7 @@
       "kapso_auth": "Kapso refused the project API key — update «Kapso project API key» in «Communications» → «Safety»; messages wait in the queue",
       "crm_auth": "The CRM refused its API key or the key lacks the send scope, or Meta refused the WhatsApp token saved in the CRM — update «CRM API key» in «Communications» → «Safety», or renew the WhatsApp token in the CRM dashboard; the messages wait in the queue",
       "crm_rate_limited": "Sending hit the CRM's limit (120 requests a minute) — the messages will go out shortly",
-      "wa_payment_hold": "The WhatsApp Business account has no valid payment method — the messages wait in the queue and go out automatically once the admin fixes billing in Meta",
+      "wa_payment_hold": "The WhatsApp provider's balance is empty or its payment method is not valid: an admin must top it up. The message then goes out automatically unless it has expired; it waits at most 48 hours from when it was due.",
       "wa_line_down": "The WhatsApp provider is unreachable for now — the messages wait in the queue and go out automatically once it is back",
       "crm_meta_error": "Meta refused the message sent through the CRM — see the details",
       "crm_template_malformed": "The CRM's template does not match the values sent — check the template in the CRM",
@@ -5032,6 +5089,15 @@
       "5": "Friday",
       "6": "Saturday"
     },
+    "weekdayShort": {
+      "0": "Sun",
+      "1": "Mon",
+      "2": "Tue",
+      "3": "Wed",
+      "4": "Thu",
+      "5": "Fri",
+      "6": "Sat"
+    },
     "duration": {
       "30": "30 minutes",
       "45": "45 minutes",
@@ -5201,7 +5267,7 @@
       "joinOpensBeforeMin": "Students and teachers can join from this time.",
       "joinClosesAfterMin": "After this nobody can join; guest links created from now on expire then.",
       "defaultMeetingTitle": "Used when a meeting is created without a title.",
-      "meetingMaxMinutes": "Every five minutes, meetings and lesson rooms open longer than this are closed automatically; their recording is kept. A lesson room stays open while the teacher and the student are both in it, until the room's closing time after the lesson. A lesson's status, attendance and the teacher's earnings never change. 0 turns the automatic close off.",
+      "meetingMaxMinutes": "Every five minutes, meetings and lesson rooms open longer than this are closed automatically. A lesson room stays open while the teacher and the student are both in it, until the room's closing time after the lesson. A lesson's status, attendance and the teacher's earnings never change. 0 turns the automatic close off.",
       "endForAllBeforeMin": "The «End the lesson for everyone» button shows for the teacher and the admin only this many minutes before the lesson ends, and the server refuses an earlier end, so a mistaken tap cannot close the lesson on the family. «Leave» is always available.",
       "meetingLinkAuto": "This is the default for teachers whose lesson attendance is set to «Follow the academy setting»; it can be changed per teacher from the teacher's page. When on, the platform's online classroom links replace the teacher's fixed link: the guardian gets a personal join link with the reminder before the lesson, not with the booking confirmation, and the teacher gets the lesson's classroom page. Without the classroom server configured no link is sent; until Meta approves the «Online classroom link» template, the guardian's reminder carries no link.",
       "trialLessonsPlatform": "Decides where trial lessons alone are held, apart from the «Default» setting of all other lessons. When on (the default), trial lessons are held in the academy platform's lesson room and their links go to the guardian and the teacher. When off, they are held on Google Meet with the teacher's fixed link. A teacher given their own attendance mode on their page keeps it for every lesson.",
@@ -5326,7 +5392,7 @@
     "recordings": {
       "title": "Lesson recordings",
       "button": "Lesson recordings",
-      "hint": "Lesson recordings are listed here when recording is turned on.",
+      "hint": "Recordings of earlier lessons are listed here. Lessons are not recorded now.",
       "count": "Recordings: {n}",
       "empty": "This student has no recordings yet.",
       "emptyFiltered": "No recordings match the filter.",
@@ -5703,7 +5769,12 @@
       "stopOf": "Stop {name}'s share",
       "requests": "Screen share requests",
       "waiting": "Your request was sent to the teacher; her answer shows here.",
-      "closeNotice": "Close the notice"
+      "closeNotice": "Close the notice",
+      "notification": {
+        "channel": "Screen sharing in lessons",
+        "title": "You are sharing your screen",
+        "text": "You are still in the lesson: everyone sees your screen and hears you if your microphone is on, until you stop sharing in the app."
+      }
     },
     "video": {
       "share": "Video by link",
@@ -5866,6 +5937,7 @@
     "copying": "Preparing the link…",
     "copied": "Link copied, send it to the student",
     "copyFailed": "Could not copy the link",
+    "copyByHand": "Could not copy automatically; copy the link below and send it to the student",
     "linkShown": "Student link",
     "linkWindow": "The link opens 15 minutes before the lesson",
     "boardOf": "{name}'s board",
@@ -6012,6 +6084,7 @@
       "none": "No owner",
       "pick": "Pick an owner",
       "saved": "Assigned",
+      "failed": "Could not assign; pick the owner again.",
       "auto": "Auto-assign new leads",
       "autoHint": "A new lead goes to the salesperson with the fewest leads; when off, new leads stay unassigned. A salesperson is limited to their own leads and students only when «Require assignee» is on as well.",
       "require": "Require assignee",
@@ -6661,7 +6734,12 @@
     "receivablesKpi": "Owed by students to date",
     "kpiFailed": "Couldn't load “{kpi}”.",
     "noReceivables": "No student owes money",
-    "daysLate": "{count} days ago",
+    "daysLate": {
+      "one": "1 day ago",
+      "two": "2 days ago",
+      "few": "{n} days ago",
+      "other": "{n} days ago"
+    },
     "noInvoices": "No invoices in this period",
     "invoicePackage": "Package",
     "invoiceMakeup": "Make-up lesson",
@@ -7010,7 +7088,12 @@
       "processing": "The book is being prepared and appears in the list when ready.",
       "too_large": "The file is over the limit ({mb} MB).",
       "not_pdf": "This file is not a PDF.",
-      "failed": "Could not upload the file. Try again."
+      "failed": "Could not upload the file. Try again.",
+      "hashing": "Preparing the file… {pct}%",
+      "preparing": "Being prepared; it appears in the list when ready.",
+      "bookFailed": "Not prepared: {reason}. Choose another file.",
+      "otherFailure": "The file could not be prepared",
+      "own": "Your uploads"
     },
     "stage": "Shared book page",
     "where": "Page {page} of {count}",
@@ -7052,7 +7135,26 @@
     },
     "band": "{color} highlight",
     "anchor": "Highlight start set: move the cursor to its end, then press Enter",
-    "permAll": "For every student"
+    "permAll": "For all students",
+    "typed": {
+      "stage": "Shared book verses",
+      "verse": "Verse {n}",
+      "word": "{word}, verse {n}, {half}",
+      "marked": "{label}, marked: {kinds}",
+      "letters": "Mark one letter",
+      "lettersHint": "When on, tapping a word opens its letters so you can pick the one you mean.",
+      "letterTitle": "Pick the letter in «{word}»",
+      "letter": "Letter {n}: {letter}",
+      "cancel": "Cancel",
+      "hint": "Pick a mark kind, then tap a word. The eraser removes the newest mark on a word.",
+      "studentHint": "Your teacher allowed you to mark words.",
+      "markRow": "Verse {verse}, {half}, word {word}: {kind}",
+      "loading": "Loading the book's text…",
+      "failed": "Could not load the book's text. Check the connection and try again.",
+      "credit": "«{title}» by {author} (died {died} AH).",
+      "source": "Source: {sources}",
+      "sourceSeparator": ", "
+    }
   },
   "bookReport": {
     "title": "Notes on book pages",
@@ -7065,7 +7167,13 @@
     "note": "note: {text}",
     "separator": ", ",
     "noteSeparator": "; ",
-    "remove": "Remove «{line}» from the report"
+    "remove": "Remove «{line}» from the report",
+    "verse": "{book}, verse {verse}, {half}: {word}",
+    "letter": "{word}, letter {letter}",
+    "kindLine": "{line} — {details}",
+    "halves": { "sadr": "first half", "ajuz": "second half" },
+    "kinds": { "mistake": "mistake", "tajweed": "tajweed", "note": "note" },
+    "versesTitle": "Notes on book verses"
   },
   "bookPages": {
     "tab": "Pages",
@@ -7092,6 +7200,16 @@
       "other": "{n} pages"
     },
     "noPages": "Pages not counted yet",
+    "typed": {
+      "badge": "Typed text",
+      "read": "Read «{title}»",
+      "readShort": "Read",
+      "readTitle": "«{title}»",
+      "proofread": "Read the whole text before turning it on for teachers.",
+      "close": "Close",
+      "loading": "Loading the text…",
+      "failed": "Could not load the text. Try again."
+    },
     "status": {
       "processing": "Processing",
       "ready": "Ready",
@@ -9045,6 +9163,12 @@
     "savedNamed": "«{name}» saved",
     "saveError": "Could not save the value",
     "saveErrorNamed": "Could not save «{name}»",
+    "saveErrors": {
+      "invalid": "The value is not accepted; check it and save again.",
+      "confirmation_required": "The confirmation text does not match.",
+      "unknown_key": "This value no longer exists; reload the page.",
+      "owner_permission": "You may not change this value."
+    },
     "retry": "Try again",
     "moved": "Managed on another page",
     "invalidRange": "Enter a number from {min} to {max}",
@@ -9967,15 +10091,14 @@
     "sendInChat": "Send in the chat",
     "copy": "Copy",
     "copied": "Link copied",
-    "message": "Hello, here is the payment link for {student}'s package ({lessons} lessons): {amount} {currency}\n{url}",
-    "messageConverted": "Hello, here is the payment link for {student}'s package ({lessons} lessons). The amount is {original} {originalCurrency}, paid by card at its equivalent: {amount} {currency}.\n{url}",
+    "message": "Hello, here is the payment link for {student}'s package ({lessons}): {amount} {currency}\n{url}",
+    "messageConverted": "Hello, here is the payment link for {student}'s package ({lessons}). The amount is {original} {originalCurrency}, paid by card at its equivalent: {amount} {currency}.\n{url}",
     "list": "Payment links",
     "empty": "No payment links.",
     "cancel": "Cancel link",
     "cancelConfirm": "Cancel this link? The family will not be able to pay with it.",
     "expiresAt": "Expires {when}",
     "paidAt": "Paid {when}",
-    "lessons": "{count} lessons",
     "status": {
       "open": "Open",
       "paid": "Paid",
@@ -10094,6 +10217,7 @@
       "refundNote": "Cancel and refund: {reason}",
       "refundBell": "Transfer {amount} to the family (cancel and refund)",
       "refundFailedBell": "Refunding {amount} did not finish after the course stop: retry or transfer it by hand",
+      "refundChangedBell": "The course was stopped but its refund did not finish, because the amount paid has changed: check the package's payments before any transfer",
       "refundChoice": "Refund amount",
       "refundUnattended": "Unattended lessons only: {amount}",
       "refundAll": "Everything paid: {amount}",
@@ -10172,6 +10296,7 @@
       "override_not_allowed": "Only an admin can override a clash",
       "same_teacher": "This is already the student's teacher",
       "starts_before_subscription": "The date is before the subscription starts",
+      "start_date_changed": "The subscription start date just changed; reopen the window",
       "teacher_inactive": "This teacher is inactive",
       "teacher_not_found": "Teacher not found",
       "course_unattributed": "The student has weekly lessons shared with other students or running into the next package; they cannot be attributed to this subscription. Change them from the schedule first.",
@@ -10696,28 +10821,13 @@
     }
   },
   "lessonTimes": {
-    "title": "Time of each day",
-    "intro": "For each day pick the date of its first lesson and its time, in the student's time ({city})",
-    "row": "Day {n}",
-    "date": "Date",
     "time": "Time",
     "pickDate": "Pick the date",
     "pickTime": "Pick the time",
-    "range": "From {from} to {to}",
     "teacherTime": "Teacher: {time}",
     "viewerTime": "Your time: {time}",
-    "sameDay": "This day is already picked for another lesson, pick another day",
-    "past": "This time has passed, pick an upcoming one",
-    "free": "This time is free",
     "unchecked": "This time is checked in the review",
-    "nearest": "Nearest free times on this day",
-    "useTime": "Pick {time}",
-    "ok": "OK",
-    "dateRequired": "Pick the date",
-    "timeRequired": "Pick the time",
-    "addDay": "Add a day",
-    "farDay": "Pick the days within one week of the first lesson",
-    "removeRow": "Remove day {n}"
+    "ok": "OK"
   },
   "teacherAlerts": {
     "title": "Today's alerts",
@@ -10813,6 +10923,9 @@
       "home": "Home page"
     }
   },
+  "fileViewer": {
+    "imageFailed": "This picture can't be shown. Close it and try again."
+  },
   "audioPlayer": {
     "play": "Play",
     "pause": "Pause",
@@ -10837,7 +10950,7 @@
     },
     "recording": "Lesson recording",
     "recordings": "Recordings",
-    "recordingsHint": "Audio recordings of lessons in the academy room. They play in the app and continue where you stopped.",
+    "recordingsHint": "Recordings of earlier lessons held in the academy room. They play in the app and continue where you stopped.",
     "empty": "No recordings yet",
     "isNew": "New",
     "stoppedAt": "Stopped at {at}",
@@ -10908,8 +11021,8 @@
     "partsLabel": "Recording parts",
     "header": "Lesson files · {n}",
     "reportSummary": "From this lesson's report",
-    "emptyMeet": "{name}'s lessons held on Google Meet are not recorded.",
-    "emptyRoom": "When a lesson is held in the academy room, its recording appears here once its report is sent and the academy makes it available. Group lesson recordings are not shown.",
+    "emptyShared": "No recordings of {name}'s lessons are available.",
+    "emptyNote": "Lessons are not recorded. A recording of an earlier lesson shows here only when the academy makes it available. Group lesson recordings are not shown.",
     "removeConfirm": "Remove this file from the lesson?",
     "removeConfirmBody": "The student and guardian will no longer see it, and it cannot be restored.",
     "duration": "Duration: {at}",
@@ -10935,7 +11048,7 @@
     "audioMark": "Audio",
     "videoChip": "Video recording · {minutes} min",
     "watched": "Watched in full",
-    "mixedHint": "Audio and video recordings of lessons held in the academy room. They open in the app and resume where you stopped."
+    "mixedHint": "Audio and video recordings of earlier lessons held in the academy room. They open in the app and resume where you stopped."
   },
   "testAccounts": {
     "chip": "Test",
@@ -10947,6 +11060,7 @@
     "confirm": "Confirm",
     "cancel": "Cancel",
     "mismatch": "A family cannot mix a test account with a real student.",
+    "adminOnly": "Only an administrator can change test mode.",
     "failed": "The change could not be saved. Try again."
   },
   "roomFlow": {
@@ -11024,15 +11138,16 @@
             "people": "The guardian's name and phone (WhatsApp) number, the student's own number if they have one, country and time zone, and the student's age, gender, programme and level. The academy records them at registration to plan lessons and choose a suitable teacher.",
             "signIn": "Sign-in data: the phone number, to send a sign-in code on WhatsApp, or the student code and password. We never store the code itself, only an encrypted fingerprint of it, and passwords only in encrypted form.",
             "lessons": "Lessons and their times, attendance and absence (with the reason if you give one), lesson reports (PDF), homework and the next lesson's plan, the package and the payment history (date and amount only).",
-            "recordings": "Audio recordings of lessons held in the academy's online classroom (sound only, no video); a «Recording» mark shows while recording. Families only see recordings the academy makes available.",
+            "recordings": "Lessons are not recorded. Recordings of earlier lessons held in the academy's online classroom may still be shown to the family of that lesson until they are deleted; a family sees only the ones the academy makes available.",
+            "live": "Sound and video in a live lesson, and a phone's screen when someone shares it, go only to the people in the room at that moment and none of it is stored. A student's screen is shared only after the teacher allows it and the phone asks for consent.",
             "chat": "If the academy turns chat on: messages with the teacher, voice notes, and photos and PDF files sent in it. Location and other photo data (EXIF) are removed before a photo is sent.",
             "push": "Your device's or browser's notification token, to send lesson, report and message alerts. You can turn notifications off on «Account».",
             "technical": "Technical logs: the IP address and app or browser type of each change you send, and when you were last seen in the app, to protect accounts and fix errors."
           }
         },
         "devices": {
-          "title": "Camera, microphone and photos",
-          "body": "The app asks for the camera, microphone or photos only when you use them: to take part with sound or video in lessons inside the app, to take or choose a photo to send, and to record a voice note. Unlocking with a fingerprint or face stays on your device; no biometric data reaches us. We do not collect your location."
+          "title": "Camera, microphone, photos and screen",
+          "body": "The app asks for the camera, the microphone, your photos or your screen only when you use them: to take part with sound or video in lessons inside the app, to share your screen in a lesson after the teacher allows it, to take or choose a photo to send, and to record a voice note. Unlocking with a fingerprint or face stays on your device; no biometric data reaches us. We do not collect your location."
         },
         "children": {
           "title": "Children",
@@ -11061,7 +11176,7 @@
           "items": {
             "codes": "Sign-in codes are valid for ten minutes; their old records are deleted after about seven days.",
             "logs": "Technical logs (including the IP address) are deleted automatically after the period the academy sets, 180 days unless changed.",
-            "recordings": "Lesson recordings are kept until the academy deletes them or an automatic deletion period it sets ends, and are deleted when you ask.",
+            "recordings": "Recordings of earlier lessons are kept until the academy deletes them or an automatic deletion period it sets ends, and are deleted when you ask.",
             "chat": "Chat messages and their files are kept while the account exists, and are deleted when you ask.",
             "payments": "Payment records may be kept for as long as accounting and legal obligations require."
           }
@@ -11103,7 +11218,7 @@
             "account": "The login, its password and its notification tokens.",
             "profile": "The student's and guardian's data: names, phone numbers and registration details.",
             "lessons": "Lessons, attendance, reports and homework.",
-            "recordings": "Lesson recordings.",
+            "recordings": "Recordings of earlier lessons.",
             "chat": "Chat messages, voice notes, photos and files."
           }
         },
@@ -11585,6 +11700,632 @@
         "availOn": "Available",
         "availOff": "Away"
       }
+    },
+    "contacts": {
+      "api": {
+        "invalidReasonColumn": "Reason left out",
+        "invalidReasons": {
+          "no_phone_or_handle": "No number or account",
+          "invalid_phone": "Invalid number",
+          "ambiguous_phone": "Number with an unknown country",
+          "damaged_phone": "Number damaged by a spreadsheet",
+          "invalid_field": "Value does not fit the field type",
+          "name_too_long": "Name longer than 200 characters",
+          "tag_too_long": "Tag longer than 60 characters",
+          "note_too_long": "Note longer than 4,000 characters",
+          "value_too_long": "Value longer than 500 characters",
+          "academy_number": "One of the academy's own numbers"
+        }
+      },
+      "common": {
+        "twoPhoneColumns": "Two columns for the number: only the first number in each row is kept",
+        "title": "Contacts",
+        "views": {
+          "all": "All",
+          "leads": "Leads",
+          "guardians": "Guardians",
+          "unowned": "No owner"
+        },
+        "types": {
+          "guardian": "Guardian",
+          "teacher": "Teacher",
+          "lead": "Lead",
+          "contact": "Contact"
+        },
+        "nameSource": {
+          "guardian": "Name from the guardian's record; edit it there",
+          "teacher": "Name from the teacher's record; edit it there",
+          "lead": "Name from the lead's record; edit it there",
+          "typed": "Name typed in contacts"
+        },
+        "skip": {
+          "not_found": "Not found, or not one you may see",
+          "no_chat": "Has no chat yet",
+          "already": "Already done",
+          "owned": "Owned by someone else",
+          "two_guardians": "Both are linked to a guardian (two families)",
+          "two_teachers": "Both are linked to a teacher",
+          "same": "They are the same contact"
+        },
+        "fieldKinds": {
+          "text": "Text",
+          "number": "Number",
+          "date": "Date",
+          "boolean": "Yes or no",
+          "choice": "Choice from a list"
+        },
+        "noOwner": "No owner",
+        "noName": "No name",
+        "noNumberYet": "No number yet",
+        "errors": {
+          "handle_taken": "This account belongs to another contact",
+          "tag_name_taken": "A tag with this name exists",
+          "view_name_taken": "You already have a saved view with this name",
+          "invalid_field_value": "The value does not fit the field's kind",
+          "file_too_large": "The file is larger than 5 MB",
+          "too_many_rows": "The file has more than 5,000 rows",
+          "not_csv": "Pick a CSV file",
+          "empty_file": "The file is empty",
+          "phone_taken": "This number belongs to another contact",
+          "field_name_taken": "A field with this name exists",
+          "choices_removed": "A saved choice cannot be removed; only add new ones",
+          "too_many_columns": "The file has more than 60 columns",
+          "unreadable": "The file could not be read; pick another one",
+          "failed": "Could not save. Try again."
+        },
+        "type": {
+          "guardian": "Guardian",
+          "teacher": "Teacher",
+          "lead": "Lead",
+          "contact": "Contact"
+        },
+        "fieldKind": {
+          "text": "Text",
+          "number": "Number",
+          "date": "Date",
+          "boolean": "Yes / no",
+          "choice": "Choice from a list"
+        },
+        "unnamed": "No name",
+        "archive": "Archive",
+        "unarchive": "Unarchive",
+        "archived": "Archived",
+        "rename": "Rename",
+        "tone": "Colour {n}"
+      },
+      "phone": {
+        "off": "Contacts are not available",
+        "noChoices": "No choices yet",
+        "list": {
+          "pick": "Select {name}",
+          "views": "Contact views",
+          "search": "Name, number or account",
+          "filter": "Filter",
+          "saveView": "Saved views",
+          "empty": "No contacts match this view",
+          "loadFailed": "Contacts could not be loaded."
+        },
+        "bulk": {
+          "result": "Done: {done} · Skipped: {skipped}",
+          "addTag": "Add tag",
+          "removeTag": "Remove tag",
+          "assign": "Assign to…",
+          "assignTitle": "Assign to",
+          "list": "Add to a list",
+          "merge": "Merge duplicates",
+          "mergeTitle": "Merge two contacts",
+          "toMe": "Me",
+          "toNobody": "No owner",
+          "picked": "{n} selected",
+          "apply": "Apply",
+          "mergeNote": "Pick the contact that stays. The other's channels, tags, fields and links move to it; no official record changes.",
+          "skippedRow": "{name}: {reason}",
+          "skippedOpen": "Show skipped ({n})",
+          "skippedTitle": "Skipped and why",
+          "pickedCount": {
+            "one": "1 contact selected",
+            "two": "2 contacts selected",
+            "few": "{n} contacts selected",
+            "other": "{n} contacts selected"
+          },
+          "selectShown": "Select shown",
+          "unselectShown": "Unselect shown",
+          "clear": "Clear selection",
+          "max": "You can select up to {n}",
+          "mergeWarn": "When both have a value in the same field, the kept contact's value stays. A merge cannot be undone."
+        },
+        "filters": {
+          "any": "All",
+          "mine": "Me",
+          "title": "Filter contacts",
+          "tag": "Tag",
+          "channel": "Channel",
+          "stage": "Stage",
+          "owner": "Owner",
+          "field": "Custom field",
+          "apply": "Apply",
+          "clear": "Clear filters",
+          "stageLead": "Lead: {stage}",
+          "stageStudent": "Student: {stage}"
+        },
+        "views": {
+          "title": "Saved views",
+          "name": "View name",
+          "rename": "Save the new name",
+          "save": "Save the current view",
+          "renameOne": "Rename {name}",
+          "deleteOne": "Delete {name}",
+          "deleteTitle": "Delete view",
+          "deleteBody": "Delete the view «{name}»? Contacts are not affected."
+        },
+        "menu": {
+          "create": "New contact",
+          "import": "Import CSV",
+          "tags": "Tags",
+          "fields": "Custom fields",
+          "select": "Select several"
+        },
+        "tags": {
+          "title": "Tags",
+          "none": "No tags yet.",
+          "remove": "Remove",
+          "removeOne": "Remove tag {name}",
+          "add": "Add tag",
+          "newName": "New tag",
+          "create": "Create and add the tag"
+        },
+        "fields": {
+          "title": "Custom fields",
+          "none": "No custom fields yet.",
+          "editOne": "Edit {name}",
+          "clear": "Clear the value"
+        },
+        "contact": {
+          "title": "Contact",
+          "openLead": "Open the lead's page",
+          "openStudent": "Open student file {n}",
+          "openTeacher": "Open the teacher's page",
+          "owner": "Owner: {name}",
+          "channels": "Channels",
+          "noChannels": "No channels yet.",
+          "openChat": "Open the chat",
+          "notes": "Notes",
+          "noNotes": "No notes."
+        },
+        "form": {
+          "badHandle": "Write the account without spaces, like name.123",
+          "needOne": "Write a WhatsApp number or an Instagram or Facebook account",
+          "editTitle": "Edit contact",
+          "newTitle": "New contact",
+          "name": "Name",
+          "phone": "WhatsApp number",
+          "instagram": "Instagram account",
+          "messenger": "Facebook account",
+          "removeHandle": "Remove {handle}"
+        },
+        "tagsScreen": {
+          "title": "Tags",
+          "name": "Tag name",
+          "color": "Colour",
+          "create": "Create tag",
+          "count": {
+            "one": "1 contact",
+            "two": "2 contacts",
+            "few": "{n} contacts",
+            "other": "{n} contacts"
+          },
+          "archived": "Archived",
+          "restore": "Restore",
+          "archive": "Archive",
+          "restoreOne": "Restore tag {name}",
+          "archiveOne": "Archive tag {name}",
+          "editOne": "Edit tag {name}",
+          "tones": {
+            "green": "Green",
+            "gold": "Gold",
+            "blue": "Blue",
+            "pink": "Pink",
+            "purple": "Purple",
+            "teal": "Teal"
+          },
+          "editTitle": "Edit tag",
+          "loadFailed": "Tags could not be loaded."
+        },
+        "fieldsScreen": {
+          "title": "Custom fields",
+          "name": "Field name",
+          "kind": "Field kind",
+          "choice": "New choice",
+          "addChoice": "Add the choice",
+          "removeChoice": "Delete choice {name}",
+          "create": "Create field",
+          "archived": "Archived",
+          "restore": "Restore",
+          "archive": "Archive",
+          "editOne": "Edit field {name}",
+          "archiveOne": "Archive field {name}",
+          "restoreOne": "Restore field {name}",
+          "editTitle": "Edit field",
+          "loadFailed": "Fields could not be loaded.",
+          "savedChoices": "Saved choices stay as they are; you can add new ones."
+        },
+        "import": {
+          "title": "Import contacts from a file",
+          "targets": {
+            "ignore": "Ignore",
+            "name": "Name",
+            "phone": "WhatsApp number",
+            "instagram": "Instagram account",
+            "messenger": "Facebook account",
+            "tags": "Tags (comma separated)",
+            "note": "Internal note"
+          },
+          "fieldTarget": "{name} (custom field)",
+          "rules": {
+            "fill": "Fill only missing data and change nothing else",
+            "replace": "Replace with the new values",
+            "skip": "Skip the row"
+          },
+          "countries": {
+            "SA": "Saudi Arabia",
+            "EG": "Egypt",
+            "AE": "UAE",
+            "QA": "Qatar",
+            "KW": "Kuwait",
+            "OM": "Oman"
+          },
+          "noTag": "No tag",
+          "ownerNone": "No owner",
+          "ownerAuto": "Share among sales automatically",
+          "mapLead": "File: {file} · Match each column to a platform field. Leave the columns you do not need as «Ignore».",
+          "pickTarget": "Pick the field",
+          "rule": "If the number or account already exists",
+          "country": "Country of local numbers",
+          "tag": "Add a tag to everyone imported",
+          "owner": "Assign to",
+          "toReview": "Next: review",
+          "summary": {
+            "rows": "Rows in the file",
+            "created": "New contacts",
+            "existing": "Already there",
+            "skipped": "Rows skipped",
+            "invalid": "Invalid rows",
+            "repeated": "Rows repeated in the file",
+            "no_phone": "Rows with no number: their note is not kept and they get no owner"
+          },
+          "invalidFile": "Invalid rows",
+          "shareInvalid": "Share the invalid rows ({n})",
+          "matchNote": "People already here are matched by phone number or Instagram or Facebook account, so nobody is repeated. A registered guardian stays linked to their students, and nothing is sent to anyone.",
+          "run": "Start the import",
+          "resume": "Continue the import",
+          "failed": "The import could not finish. Try again.",
+          "finished": "The import is complete.",
+          "running": "Importing; the result shows here when it ends.",
+          "done": "Back to contacts",
+          "stepOf": "Step {n} of {total}: {name}",
+          "steps": {
+            "pick": "Upload the file",
+            "map": "Match columns",
+            "review": "Review",
+            "run": "Import"
+          },
+          "pickLead": "Pick a CSV file of up to 5 MB and 5,000 rows. Nothing is imported before the review.",
+          "pick": "Pick a CSV file",
+          "newTag": "Or type a new tag name",
+          "existingBy": {
+            "fill": "Already there: completed",
+            "replace": "Already there: replaced",
+            "skip": "Already there: skipped"
+          },
+          "existingDone": {
+            "fill": "Already there: missing data completed",
+            "replace": "Already there: values replaced",
+            "skip": "Already there: left unchanged"
+          }
+        },
+        "skip": {
+          "no_chat": "Has no chat yet"
+        }
+      },
+      "web": {
+        "nav": "Contacts",
+        "list": {
+          "subtitle": "Every person once, with all their channels and their status in the academy",
+          "import": "Import CSV",
+          "create": "New contact",
+          "tags": "Tags",
+          "fields": "Custom fields",
+          "viewsLabel": "Views",
+          "views": {
+            "all": "All",
+            "leads": "Leads",
+            "guardians": "Guardians",
+            "unowned": "No owner"
+          },
+          "saveView": "+ Save current view",
+          "viewName": "View name",
+          "saveViewTitle": "Save the current view",
+          "renameViewTitle": "Rename the view",
+          "viewActions": "Actions for view {name}",
+          "deleteView": "Delete view",
+          "deleteViewConfirm": "Delete the view “{name}”? Contacts are not affected.",
+          "viewNameTaken": "You already have a view with this name",
+          "search": "Name, number or handle",
+          "filtersLabel": "Filter contacts",
+          "filter": {
+            "tag": "Tag",
+            "channel": "Channel",
+            "stage": "Stage",
+            "owner": "Owner",
+            "all": "All",
+            "field": "+ Custom field",
+            "fieldPick": "Custom field",
+            "fieldValue": "Field value",
+            "fieldApply": "Apply",
+            "fieldClear": "Remove the field filter",
+            "fieldNone": "No field",
+            "mine": "Me",
+            "stageLead": "Lead: {stage}",
+            "stageStudent": "Student: {stage}"
+          },
+          "columns": {
+            "select": "Select all",
+            "name": "Name",
+            "channels": "Channels",
+            "type": "Type",
+            "stage": "Stage",
+            "tags": "Tags",
+            "owner": "Owner",
+            "last": "Last contact"
+          },
+          "selectRow": "Select {name}",
+          "noNumber": "No number yet",
+          "showing": "Showing {from}–{to} of {total}",
+          "showingSome": "Showing {from}–{to}",
+          "pager": "Contact pages",
+          "empty": "No contacts in this view."
+        },
+        "bulk": {
+          "label": "Actions on the selection",
+          "selected": {
+            "one": "1 selected",
+            "two": "2 selected",
+            "few": "{n} selected",
+            "other": "{n} selected"
+          },
+          "max": "At most {n} contacts can be selected at a time",
+          "addTag": "Add tag",
+          "removeTag": "Remove tag",
+          "assign": "Assign to…",
+          "addList": "Add to list",
+          "merge": "Merge duplicates",
+          "clear": "Clear selection",
+          "pickTag": "Pick the tag",
+          "pickPerson": "Pick the person",
+          "pickList": "Pick the list",
+          "me": "Me",
+          "nobody": "No owner",
+          "apply": "Apply",
+          "done": {
+            "one": "Done on 1 contact",
+            "two": "Done on 2 contacts",
+            "few": "Done on {n} contacts",
+            "other": "Done on {n} contacts"
+          },
+          "skipped": {
+            "one": "1 left out",
+            "two": "2 left out",
+            "few": "{n} left out",
+            "other": "{n} left out"
+          },
+          "skippedRow": "{name}: {reason}",
+          "resultTitle": "Result",
+          "mergeTitle": "Merge two duplicate contacts",
+          "mergeHint": "Pick the contact that stays. Channels, chats, tags and fields move to it; no official record changes. When both have a value in the same field, the kept contact's value stays. A merge cannot be undone.",
+          "mergeKeep": "Stays",
+          "mergeConfirm": "Merge",
+          "merged": "Merged",
+          "mergeRefused": "Not merged: {reason}"
+        },
+        "contact": {
+          "back": "Contacts",
+          "nameFrom": {
+            "guardian": "Name from the guardian's record",
+            "teacher": "Name from the teacher's record",
+            "lead": "Name from the lead's record",
+            "typed": "Name typed in contacts"
+          },
+          "channels": "Channels",
+          "noChannels": "No channels yet.",
+          "tags": "Tags",
+          "noTags": "No tags.",
+          "addTag": "Add tag",
+          "removeTag": "Remove the tag {name}",
+          "newTag": "New tag",
+          "newTagName": "New tag name",
+          "createTag": "Create and add",
+          "fields": "Custom fields",
+          "noFields": "No custom fields.",
+          "fieldsLabel": "{name} value",
+          "clearValue": "Clear",
+          "invalidValue": "The value does not fit the field's type",
+          "notes": "Internal notes",
+          "noNotes": "No notes.",
+          "records": "Linked records",
+          "student": "Student file",
+          "teacher": "Teacher file",
+          "lead": "Lead record",
+          "noRecords": "Not linked to any academy record.",
+          "openChat": "Open the chat",
+          "chatStatus": "Chat status: {status}",
+          "owner": "Owner: {name}",
+          "type": "Type: {type}",
+          "stage": "Stage: {stage}",
+          "edit": "Edit"
+        },
+        "form": {
+          "createTitle": "New contact",
+          "editTitle": "Edit the contact",
+          "name": "Name",
+          "phone": "Phone number",
+          "phoneHint": "Pick the country, then type the number.",
+          "instagram": "Instagram handle",
+          "messenger": "Facebook handle",
+          "handleHint": "Without @",
+          "nameLocked": "The name comes from the official record and is not edited here.",
+          "nothingSent": "Nothing is sent and no lead is made.",
+          "phoneOrHandle": "Type at least one number or handle",
+          "handleTaken": "This handle belongs to another contact",
+          "create": "Add",
+          "save": "Save",
+          "created": "Contact added",
+          "saved": "Contact saved"
+        },
+        "tags": {
+          "title": "Tags",
+          "subtitle": "They organise contacts and drive filters and bulk actions.",
+          "add": "New tag",
+          "name": "Tag name",
+          "color": "Colour",
+          "contacts": {
+            "one": "1 contact",
+            "two": "2 contacts",
+            "few": "{n} contacts",
+            "other": "{n} contacts"
+          },
+          "empty": "No tags yet.",
+          "nameTaken": "A tag with this name exists",
+          "archiveHint": "Archiving hides the tag; it stays on its contacts.",
+          "editTitle": "Edit the tag"
+        },
+        "fields": {
+          "title": "Custom fields",
+          "subtitle": "Extra data for every contact, such as the student's name or the country.",
+          "add": "New field",
+          "name": "Field name",
+          "kind": "Type",
+          "choices": "Choices",
+          "choicesHint": "Separate the choices with commas.",
+          "savedChoices": "Saved choices (they stay as they are)",
+          "newChoices": "New choices",
+          "empty": "No custom fields yet.",
+          "archiveHint": "Archiving hides the field; its values are kept.",
+          "choices_kind": "A choice field needs at least one choice; other types take none",
+          "choices_repeat": "A choice is repeated",
+          "nameTaken": "A field with this name exists",
+          "editTitle": "Edit the field"
+        },
+        "import": {
+          "title": "Import a CSV file",
+          "heading": "Import contacts from a file",
+          "stepsLabel": "Import steps",
+          "steps": {
+            "upload": "1. Upload the file",
+            "map": "2. Match the columns",
+            "review": "3. Review",
+            "run": "4. Import"
+          },
+          "pick": "CSV file",
+          "pickHint": "Up to 5 MB and 5,000 rows. The first row holds the column names.",
+          "upload": "Upload the file",
+          "uploading": "Uploading the file…",
+          "errors": {
+            "file_too_large": "The file is larger than 5 MB",
+            "too_many_rows": "The file has more than 5,000 rows",
+            "not_csv": "This is not a CSV file",
+            "empty_file": "The file is empty"
+          },
+          "newFile": "Import a new file",
+          "mapIntro": "File: {file} · Match every column with a platform field. Leave the columns you do not need on “Ignore”.",
+          "columns": {
+            "column": "Column in the file",
+            "sample": "Sample from the file",
+            "target": "Platform field",
+            "status": "Status"
+          },
+          "targetOf": "Platform field for the column {column}",
+          "targets": {
+            "ignore": "Ignore",
+            "name": "Name",
+            "phone": "WhatsApp number",
+            "instagram": "Instagram handle",
+            "messenger": "Facebook handle",
+            "tags": "Tags (comma separated)",
+            "note": "Internal note",
+            "field": "{name} (custom field)"
+          },
+          "status": {
+            "matched": "Matched",
+            "ignored": "Not imported",
+            "phone": "Local numbers get the country code",
+            "check": "Check the values"
+          },
+          "ruleLegend": "If the number or handle already exists",
+          "rules": {
+            "fill": "Fill in missing data only and change nothing that exists",
+            "replace": "Replace with the new values",
+            "skip": "Skip the row"
+          },
+          "country": "Default country for local numbers",
+          "countries": {
+            "SA": "Saudi Arabia (+966)",
+            "EG": "Egypt (+20)",
+            "AE": "UAE (+971)",
+            "QA": "Qatar (+974)",
+            "KW": "Kuwait (+965)",
+            "OM": "Oman (+968)"
+          },
+          "summary": "What will happen",
+          "counts": {
+            "rows": "Rows in the file",
+            "created": "New contacts",
+            "existing": "Already exist",
+            "skipped": "Rows skipped",
+            "invalid": "Invalid rows",
+            "repeated": "Rows repeated in the file",
+            "no_phone": "Rows with no number: their note is not kept and they get no owner"
+          },
+          "explain": "We match existing people by phone number or by Instagram or Facebook handle, so nobody is duplicated. A registered guardian stays linked to their students.",
+          "download": "Download the invalid rows ({n})",
+          "downloadFailed": "Couldn't download the file",
+          "tag": "Tag everyone imported",
+          "noTag": "No tag",
+          "newTag": "Or type a new tag",
+          "owner": "Assign to",
+          "ownerNone": "No owner",
+          "ownerAuto": "Share among sales automatically",
+          "back": "Back",
+          "next": "Next",
+          "toReview": "Next: review",
+          "run": "Start the import",
+          "resume": "Continue the import",
+          "running": "Importing. You can leave this page; it carries on by itself.",
+          "progress": {
+            "one": "Importing 1 row…",
+            "two": "Importing 2 rows…",
+            "few": "Importing {n} rows…",
+            "other": "Importing {n} rows…"
+          },
+          "existingRule": {
+            "fill": "Already exist: completed",
+            "replace": "Already exist: replaced",
+            "skip": "Already exist: skipped"
+          },
+          "existingDone": {
+            "fill": "Already existed: missing data completed",
+            "replace": "Already existed: values replaced",
+            "skip": "Already existed: skipped"
+          },
+          "finished": "Import finished",
+          "failed": "The import could not finish",
+          "report": "Report",
+          "toList": "Back to contacts"
+        },
+        "panel": {
+          "tags": "Tags",
+          "fields": "Custom fields"
+        }
+      }
     }
   },
   "courseDays": {
@@ -11598,6 +12339,8 @@
       "other": "The package has {n} days a week; remove a day to pick another"
     },
     "timeFor": "Time on {day}",
+    "pickFor": "Pick a time for {day}",
+    "dayCount": "{n} of {m}",
     "partOfDay": {
       "morning": "Morning",
       "afternoon": "Afternoon",
@@ -11613,7 +12356,10 @@
         "few": "Busy in {n} weeks",
         "other": "Busy in {n} weeks"
       },
-      "blocked": "Busy in some weeks; pick another time"
+      "blocked": "Busy in some weeks; pick another time",
+      "none": "No time picked yet",
+      "busyAll": "Busy every week",
+      "overrideLater": "You will be asked for an override reason at review"
     },
     "preview": {
       "count": {
@@ -11622,7 +12368,8 @@
         "few": "{n} lessons: first {first}, last {last}",
         "other": "{n} lessons: first {first}, last {last}"
       },
-      "clash": "Clashes with another lesson on {date}"
+      "clash": "Clashes with another lesson on {date}",
+      "empty": "Pick the lesson days to see their dates here"
     }
   },
   "lessonCall": {

@@ -27,8 +27,9 @@ export const SEND_TIMEOUT_MS = 30_000;
  * The slow deadline: writes that wait for a sender pass (Outbox.send: up to 30 s + 5 s), a chat
  * file (ffmpeg and a Storage check: a retry with its id fails on the existing object), the price
  * list PDF (a cold browser per list, then its render), and admin writes that call Meta or Google
- * or walk every row. Cutting them at 30 s would report a send that is still going, and a retry
- * could send twice (the join link's dedup bucket is 5 minutes).
+ * or walk every row, and a contacts CSV upload (5 MB as base64, parsed on the server). Cutting
+ * them at 30 s would report a send that is still going, and a retry could send twice (the join
+ * link's dedup bucket is 5 minutes).
  */
 export const SLOW_SEND_TIMEOUT_MS = 120_000;
 const SLOW_SENDS = [
@@ -42,6 +43,7 @@ const SLOW_SENDS = [
   /^\/admin\/numbers(\/import|\/[^/]+\/templates\/sync)?$/,
   /^\/payouts\/[^/]+\/generate$/,
   /^\/(leads\/assign-unassigned|schedule-rules\/refresh)$/,
+  /^\/crm\/contact-imports$/,
 ];
 
 const within = (slow: RegExp[], path: string): boolean => slow.some((re) => re.test(path));
@@ -59,3 +61,15 @@ const READS = new Set(['GET', 'HEAD']);
 /** GET or HEAD (fetch's default): the only requests that get a read deadline. */
 export const isRead = (init: RequestInit = {}): boolean =>
   READS.has((init.method ?? 'GET').toUpperCase());
+
+const MIB = 1024 * 1024;
+const UPLOAD_BASE_MS = 120_000;
+const UPLOAD_PER_MIB_MS = 60_000;
+
+/**
+ * The deadline for a storage upload of `bytes`: Android's fetch has no read or write timeout, so a
+ * PUT stalled on a network handover never settled. It grows with the file (a minute per MiB,
+ * about 17 KB/s) so a slow line still finishes a voice note or a PDF.
+ */
+export const uploadTimeoutFor = (bytes: number): number =>
+  UPLOAD_BASE_MS + Math.ceil(bytes / MIB) * UPLOAD_PER_MIB_MS;

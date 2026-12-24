@@ -2,4 +2,4 @@ import type { SlotPickerProps } from '../SlotPicker.types';
 
 export type SlotsBodyProps = SlotPickerProps;
 
-export type BodyState = 'error' | 'loading' | 'ready';
+export type { ReadState as BodyState } from '../../../../../lib/query/read-state.schemas';

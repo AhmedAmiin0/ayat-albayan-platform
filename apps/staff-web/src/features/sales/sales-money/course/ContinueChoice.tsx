@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Button, FormAlert, t, useClock, useViewerTz } from '@ab/web-kit';
 import { bookingTeachersQuery } from '@/features/teaching/booking/api';
 import type { BookingDraft } from '@/features/teaching/booking/draft/draft';
+import { useBookingMode } from '@/features/teaching/booking';
 import { adjustText, continueText } from './course-continue';
 
 export interface ContinueChoiceProps {
@@ -25,7 +26,7 @@ const sameLabel = (view: SalesCourseView): string =>
 export function ContinueChoice({ view, draft, now, onContinue, onOther }: ContinueChoiceProps) {
   const clock = { ...useClock(), tz: useViewerTz() };
   const teachers = useQuery(
-    bookingTeachersQuery({ program: draft.program, gender: draft.genderPref }, 'sales'),
+    bookingTeachersQuery({ program: draft.program, gender: draft.genderPref }, useBookingMode()),
   );
   const fits = continueFits(view);
   // isSuccess, not data: a failed refetch keeps the last list, never an enabled continue beside it.

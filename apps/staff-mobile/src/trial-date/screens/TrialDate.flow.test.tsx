@@ -57,6 +57,8 @@ test('admin: history → the last teacher kept → a free slot → review «سي
   expect(screen.getByText(t.trialDate.lastTeacher)).toBeTruthy();
 
   await walkToReview();
+  // The meeting link sits above the book button: the keyboard scrolls both into view.
+  expect(screen.getByTestId('form-scroll').props.bottomOffset).toBeGreaterThan(0);
   const slots = mockApi
     .reads()
     .map((r): [string] => [r.path])

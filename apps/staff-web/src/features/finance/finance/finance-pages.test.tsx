@@ -1,3 +1,4 @@
+import { counted } from '@ab/core';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
@@ -97,7 +98,7 @@ describe('finance pages', () => {
   it('receivables: the total, the aging line, and each student with days overdue', async () => {
     show(<ReceivablesPage />);
     expect(await screen.findByRole('link', { name: 'سهيلة' })).toBeTruthy();
-    expect(screen.getByText(new RegExp(t.finance.daysLate.replace('{count}', '96')))).toBeTruthy();
+    expect(screen.getByText(new RegExp(counted(t.finance.daysLate, 96)))).toBeTruthy();
     expect(screen.getAllByText(new RegExp(t.finance.aging['90_plus'])).length).toBeGreaterThan(0);
   });
 

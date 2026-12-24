@@ -5,6 +5,7 @@ import {
   lessonWindowQuerySchema,
   scheduleOverviewSchema,
 } from './lesson-lists.schemas';
+import { scheduleMonthSchema } from './month-lessons.schemas';
 
 const reads = { permissions: ['lessons.read'], tags: ['lessons'] } as const;
 
@@ -32,6 +33,14 @@ export const lessonListRoutes = {
     path: '/lessons/overview',
     query: lessonWindowQuerySchema,
     response: scheduleOverviewSchema,
+    ...reads,
+  }),
+  /** The month grid in whole weeks: lessons only, up to 42 days (400 range_too_large past). */
+  month: defineRoute({
+    method: 'GET',
+    path: '/lessons/month',
+    query: lessonWindowQuerySchema,
+    response: scheduleMonthSchema,
     ...reads,
   }),
 };

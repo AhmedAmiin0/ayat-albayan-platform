@@ -18,6 +18,10 @@ export const EXCEPTIONS = new Map([
   [`${INBOX}/sales/SubscribePanel.tsx`, SIDE],
   [`${INBOX}/messages/components/MessageLog/MessageLog.tsx`, 'two-pane chat: the message log'],
   [`${INBOX}/composer/components/ComposerPhone.tsx`, 'phone composer: send stays above the keys'],
+  [
+    `${INBOX}/composer/components/ComposerBox/composer-box.helpers.ts`,
+    'reply text row: a long reply scrolls above its tools, so the message log keeps its room',
+  ],
   [`${INBOX}/saved-replies/components/ReplyOptions.tsx`, POPOVER],
   [`${SW}/features/messaging/notifications/NotificationPanel/panel-view.ts`, POPOVER],
   [`${SW}/features/teaching/schedule/filters/TeacherPicker.tsx`, `${POPOVER} (dropdown mode)`],

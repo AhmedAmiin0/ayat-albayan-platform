@@ -1,7 +1,7 @@
 export {
   clock,
   deliveryTimes,
-  deviceTimeZone,
+  viewerZone,
   errorLine,
   mediaKind,
   mediaLine,

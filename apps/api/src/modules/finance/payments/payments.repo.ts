@@ -7,7 +7,7 @@ import { readPage, toPage } from '@/common/db/page';
 import type { StudentLabel as StudentRef } from '@ab/shared';
 import { readAll } from '@/common/db/read-all';
 import { badRequest, conflict, notFound } from '@/common/http/errors';
-import { done, maybe, pgError, uniqueViolationMentions } from '@/common/db/errors';
+import { maybe, pgError, raisedAs, uniqueViolationMentions } from '@/common/db/errors';
 import { filtered, PAYMENT_SORT, type PaymentFilter } from './payments.list-query';
 import type { Page } from '@ab/core';
 import type { PeriodTotal } from '@ab/money';
@@ -19,10 +19,19 @@ export type PaymentRow = Tables<'payments'> & {
 };
 export type PaymentSubscription = { id: string; student_id: string; currency: string; status: SubscriptionStatus; cancel_kind: string | null };
 
+/** The trigger payments_refund_cap refused it: what was left was refunded since the check. */
+const INSERT_REFUSALS = { raised: raisedAs(['refund_exceeds_paid'], conflict) };
+
 /** payment_amount_set's refusals (P0001): net below 0, a concurrent edit won, or deleted since. */
 const AMOUNT_REFUSALS: Record<string, (code: string) => HttpException> = {
   refund_exceeds_paid: conflict,
   payment_amount_changed: conflict,
+  payment_not_found: notFound,
+};
+
+/** payment_remove's refusals (P0001): the refunds would pass what stays paid, or deleted since. */
+const REMOVE_REFUSALS: Record<string, (code: string) => HttpException> = {
+  payment_covers_refund: conflict,
   payment_not_found: notFound,
 };
 
@@ -72,7 +81,7 @@ export class PaymentsRepo {
   async insert(row: TablesInsert<'payments'>): Promise<PaymentRow | null> {
     const { data, error } = await this.db.from('payments').insert(row).select(SELECT).single();
     if (uniqueViolationMentions(error, 'client_request_id')) return null;
-    if (error) throw pgError(error);
+    if (error) throw pgError(error, INSERT_REFUSALS);
     return data;
   }
 
@@ -112,8 +121,12 @@ export class PaymentsRepo {
     return read.data;
   }
 
+  /** The net check and the delete in one locked transaction (migration 20261229000501). */
   async remove(id: string): Promise<void> {
-    done(await this.db.from('payments').delete().eq('id', id));
+    const { error } = await this.db.rpc('payment_remove', { p_payment: id });
+    const refusal = Object.entries(REMOVE_REFUSALS).find(([c]) => error?.message.includes(c));
+    if (refusal) throw refusal[1](refusal[0]);
+    if (error) throw pgError(error);
   }
 
   async subscription(id: string): Promise<PaymentSubscription | null> {

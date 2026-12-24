@@ -1,0 +1,1 @@
+export { BulkResult } from './BulkResult';

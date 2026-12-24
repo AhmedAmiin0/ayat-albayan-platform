@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { rowStatus, rowTitle, sheetTitle } from './day-time-row.helpers';
+import { rowHint, rowStatus, rowTitle, sheetTitle } from './day-time-row.helpers';
 import type { DayTimeRowProps } from './DayTimeRow.types';
 
 export function useDayTimeRow({ row, ctx, onPick }: DayTimeRowProps) {
@@ -11,6 +11,7 @@ export function useDayTimeRow({ row, ctx, onPick }: DayTimeRowProps) {
     hide: () => setOpen(false),
     title: rowTitle(row, ctx),
     sheetTitle: sheetTitle(row),
+    hint: rowHint(row),
     status: rowStatus(row, ctx),
     pick: (time: string) => onPick(row.pick.weekday, time),
   };

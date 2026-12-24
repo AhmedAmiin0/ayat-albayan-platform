@@ -1,7 +1,7 @@
 import { act } from '@testing-library/react-native';
 import { AppState, type AppStateStatus } from 'react-native';
 import type { ApiRequest } from '@ab/client-core';
-import type { FakeBackend } from '@/test/fake-backend';
+import type { FakeBackend } from '@/test/backend';
 
 // Resume flows (a chat must update after a push): AppState is
 // driven by hand, and a backend route can hang (a read stuck on a dead connection) until released.

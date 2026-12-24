@@ -1,0 +1,1 @@
+export { LessonChat } from './LessonChat';

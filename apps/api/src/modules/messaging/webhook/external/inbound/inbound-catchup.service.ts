@@ -17,6 +17,13 @@ type Count = 'listed' | 'stored' | 'late' | 'known' | 'skipped' | 'failed';
  */
 export type InboundCounts = Record<Count, number> & { complete: boolean };
 
+/** `full`: the week (until one completed); `day` false: a quick run between hourly day reads. */
+interface CatchUpRun {
+  now: Date;
+  full: boolean;
+  day?: boolean;
+}
+
 interface Run {
   now: Date;
   label: string;
@@ -52,11 +59,11 @@ export class InboundCatchUp {
   ) {}
 
   /** Never throws: a Kapso or database error ends this number's run only (logged, incomplete). */
-  async number(n: KapsoNumber, opts: { now: Date; full: boolean }): Promise<InboundCounts> {
+  async number(n: KapsoNumber, opts: CatchUpRun): Promise<InboundCounts> {
     const label = tail(n.env.phoneNumberId);
     const run: Run = { now: opts.now, label, phones: new Set(), counts: zero() };
     try {
-      await this.read(n, { run, full: opts.full });
+      await this.read(n, { run, full: opts.full, day: opts.day });
     } catch (e) {
       run.counts.complete = false;
       this.log.error(`inbound catch-up ${run.label} stopped: ${reason(e)}`);
@@ -70,10 +77,10 @@ export class InboundCatchUp {
     return counts;
   }
 
-  private async read(n: KapsoNumber, r: { run: Run; full: boolean }): Promise<void> {
+  private async read(n: KapsoNumber, r: { run: Run; full: boolean; day?: boolean }): Promise<void> {
     const { run, full } = r;
     const newest = await this.repo.newestInbound({ line: n.line, numberId: n.numberId ?? null });
-    const since = inboundSince(newest, { now: run.now, full }).toISOString();
+    const since = inboundSince(newest, { now: run.now, full, day: r.day }).toISOString();
     const res = await this.listing.read({ n, since, newest, full });
     Object.assign(run.counts, { listed: res.listed, skipped: res.skipped, known: res.known });
     if (res.capped) this.log.warn(`inbound catch-up ${run.label}: capped at ${MAX_PAGES} pages`);

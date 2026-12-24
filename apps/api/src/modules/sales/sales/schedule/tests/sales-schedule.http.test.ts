@@ -18,7 +18,7 @@ describe('GET /sales/schedule over HTTP', () => {
   afterAll(() => t.app.close());
   beforeEach(() => {
     vi.clearAllMocks();
-    t.schedule.day.mockResolvedValue([scheduleRow(), scheduleRow({ id: 'les-3', rule: null, makeup_of_id: 'les-0', status: 'completed' })]);
+    t.schedule.overlapping.mockResolvedValue([scheduleRow(), scheduleRow({ id: 'les-3', rule: null, makeup_of_id: 'les-0', status: 'completed' })]);
   });
 
   it('answers a salesperson; admin, teacher, classroom assistant and guardian get 403', async () => {
@@ -31,7 +31,7 @@ describe('GET /sales/schedule over HTTP', () => {
   it('one Riyadh day: [21:00Z of the day before, 21:00Z of the day), the teacher filter passed on', async () => {
     const res = await t.get(`/sales/schedule?date=2026-10-11&teacherId=${TC}`, 'salesB');
     expect(res.json().date).toBe('2026-10-11');
-    expect(t.schedule.day).toHaveBeenCalledWith({
+    expect(t.schedule.overlapping).toHaveBeenCalledWith({
       from: new Date('2026-10-10T21:00:00.000Z'),
       to: new Date('2026-10-11T21:00:00.000Z'),
       teacherId: TC,

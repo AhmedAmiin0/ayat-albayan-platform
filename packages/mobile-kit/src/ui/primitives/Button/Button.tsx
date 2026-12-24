@@ -11,9 +11,9 @@ export function Button(props: ButtonProps) {
     <Pressable
       ref={props.ref}
       accessibilityRole="button"
-      accessibilityLabel={props.accessibilityLabel}
+      accessibilityLabel={props.accessibilityLabel ?? props.label}
       accessibilityHint={props.accessibilityHint}
-      accessibilityState={{ disabled: off, busy }}
+      accessibilityState={{ disabled: off, busy, expanded: props.expanded }}
       disabled={off}
       onPress={props.onPress}
       style={pressStyle}
@@ -22,7 +22,6 @@ export function Button(props: ButtonProps) {
       <AppText
         numberOfLines={1}
         style={{
-          flexGrow: props.icon ? 0 : 1,
           flexShrink: 1,
           fontFamily: type.ui[600],
           fontSize: type.size.body,

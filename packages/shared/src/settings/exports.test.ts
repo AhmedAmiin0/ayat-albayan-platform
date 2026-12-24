@@ -68,7 +68,7 @@ const DEFAULTS_LITERAL = Object.freeze({
   lesson_attend_ring_enabled: false, lesson_ring_first_min: 10, lesson_ring_second_min: 5,
   join_opens_before_min: 15, join_closes_after_min: 120, default_meeting_title: 'اجتماع', meeting_link_auto: false,
   meetings_in_app: true, meeting_max_minutes: 120, classroom_mushaf_enabled: false,
-  classroom_books_enabled: false, books_max_mb: 15, books_max_pages: 400,
+  classroom_books_enabled: false, books_max_mb: 50, books_max_pages: 400,
   classroom_video_enabled: false, classroom_phone_share_enabled: false, report_teacher_edit_minutes: 30, report_teacher_edit_hours: 24, report_form_v2: false, reporting_currency: 'SAR', renewal_alert_remaining: 2, subscription_expiry_days: 7, lesson_call_enabled: false, lesson_call_daily_max: 2, lesson_call_ring_seconds: 30,
   flag_future_lessons_when_unpaid: true, refund_attended_rate_percent: 100,
   payout_count_late: false, payout_count_no_show: false, classroom_phone_board_enabled: false,

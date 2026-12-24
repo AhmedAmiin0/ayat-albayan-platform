@@ -47,4 +47,11 @@ describe('error codes', () => {
       expect(errors[code]).toBeTruthy();
     expect(courseMoveErrorCode(fail('course_unattributed'))).toBe('course_unattributed');
   });
+
+  it('a package start another write moved first (409 start_date_changed) has its own line', () => {
+    expect(courseMoveErrorCode(fail('start_date_changed'))).toBe('start_date_changed');
+    const errors: Record<string, string> = ar.courseActions.errors;
+    expect(errors.start_date_changed).toBeTruthy();
+    expect(errors.start_date_changed).not.toBe(errors.generic);
+  });
 });

@@ -27,6 +27,7 @@ export const salesKeys: SalesKeys = {
   allStudents: ({ page, search }) => [...all, 'students', 'all', page, search],
   live: () => [...all, 'live'],
   scheduleDay: ({ date, teacherId }) => [...schedule, date, teacherId ?? ''],
+  scheduleRange: ({ from, to, teacherId }) => [...schedule, 'range', from, to, teacherId ?? ''],
   people: () => [...all, 'people'],
   registrationCheck: (query) => [...all, 'registration-check', query],
 };

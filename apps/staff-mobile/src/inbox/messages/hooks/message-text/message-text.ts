@@ -1,4 +1,4 @@
-import { currentServerNow, sendErrorReason } from '@ab/client-core';
+import { currentServerNow, sendErrorReason, viewerTz } from '@ab/client-core';
 import {
   isUnavailableMessage,
   isUnsupportedMessage,
@@ -7,10 +7,10 @@ import {
   type NoteWords,
   previewNote,
   reactionText,
-  type ThreadView,
+  type ThreadLastLine,
 } from '@ab/shared';
 import { type ClockCycle, dayParts } from '@ab/time';
-import { clockIn, phoneTz } from '@/core/lib/clock';
+import { clockIn } from '@/core/lib/clock';
 import { ApiError, t } from '@ab/mobile-kit';
 import { heldLine } from '@/inbox/messages/hooks/held-line';
 
@@ -61,7 +61,7 @@ export function templateLine(key: string): string {
 }
 
 /** Meta `unsupported` (131060 on a new number's first message) gets its own line. */
-export function threadPreview(th: ThreadView): string {
+export function threadPreview(th: ThreadLastLine): string {
   const note = previewNote(th, NOTES);
   if (note) return th.last_direction === 'outbound' ? `${t.inbox.you} ${note}` : note;
   const media = th.last_media_mime ? t.inbox.media[mediaKind(th.last_media_mime)] : null;
@@ -72,9 +72,12 @@ export function threadPreview(th: ThreadView): string {
   return th.last_direction === 'outbound' ? `${t.inbox.you} ${text}` : text;
 }
 
-/** The thread's zone: the phone's (phoneTz). */
-export function deviceTimeZone(): string {
-  return phoneTz();
+/**
+ * The thread's zone: the viewer's (docs/34 §2: the profile's tz, else the phone's), like the
+ * chat's header and lesson cards, so bubbles, day chips and list times never sit an hour apart.
+ */
+export function viewerZone(): string {
+  return viewerTz();
 }
 
 interface StampOptions {
@@ -84,10 +87,10 @@ interface StampOptions {
   cycle: ClockCycle;
 }
 
-/** Uses the device zone unless `tz` is given. */
+/** Uses the viewer's zone unless `tz` is given. */
 export function stamp(
   iso: string,
-  { now = currentServerNow(), tz = deviceTimeZone(), cycle }: StampOptions,
+  { now = currentServerNow(), tz = viewerZone(), cycle }: StampOptions,
 ): string {
   const at = new Date(iso);
   const time = clockIn(at, tz, cycle);
@@ -97,8 +100,8 @@ export function stamp(
   return `${day}/${month} ${time}`;
 }
 
-/** Device zone unless `tz` is given; the day sits in the separator above. */
-export function clock(iso: string, cycle: ClockCycle, tz = deviceTimeZone()): string {
+/** The viewer's zone unless `tz` is given; the day sits in the separator above. */
+export function clock(iso: string, cycle: ClockCycle, tz = viewerZone()): string {
   return clockIn(new Date(iso), tz, cycle);
 }
 
@@ -122,7 +125,9 @@ export function deliveryTimes(m: MessageView, options: StampOptions): string {
     [t.messages.deliveredAt, m.delivered_at],
     [t.messages.readAt, m.read_at],
   ];
-  return steps.flatMap(([text, iso]) => (iso ? [text.replace('{time}', stamp(iso, options))] : [])).join(' · ');
+  return steps
+    .flatMap(([text, iso]) => (iso ? [text.replace('{time}', stamp(iso, options))] : []))
+    .join(' · ');
 }
 
 /** Maps Meta's code (messages.errors), else an unknown line carrying the code. */

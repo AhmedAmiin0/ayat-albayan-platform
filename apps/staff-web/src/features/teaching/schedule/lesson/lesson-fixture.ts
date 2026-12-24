@@ -1,6 +1,8 @@
 import type { LessonTimeEditView, TimeEditMode } from '@ab/schedule';
 import type { LessonStatus } from '@ab/catalog';
 import { allowedLessonEvents, type LessonView } from '@ab/schedule';
+import { QueryClient } from '@tanstack/react-query';
+import { meQuery } from '@/features/people/auth';
 
 // Test data only (imported by *.test.tsx): LessonView rows shaped like GET /lessons responses.
 
@@ -95,4 +97,11 @@ export function answered(l: LessonView): LessonView {
     students: l.students.map((s) => ({ ...s, id: guidOf(s.id) })),
     pending_proposal: proposal,
   };
+}
+
+/** A drawer's client with /auth/me answered signed out: no read of it resets the viewer's zone. */
+export function drawerClient(): QueryClient {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  client.setQueryData(meQuery.queryKey, null);
+  return client;
 }

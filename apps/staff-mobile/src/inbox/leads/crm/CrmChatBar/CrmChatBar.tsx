@@ -26,6 +26,7 @@ export function CrmChatBar(props: CrmChatBarProps) {
           owner={bar.view.owner}
           primary={bar.primary}
           more={bar.items.length > 0}
+          busy={bar.writes.busy}
           onSheet={bar.show}
         />
         {bar.view.viewing === null ? null : (

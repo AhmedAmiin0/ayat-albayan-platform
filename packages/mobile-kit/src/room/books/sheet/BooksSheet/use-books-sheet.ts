@@ -1,4 +1,10 @@
-import { sheetActions, sheetBooks, useLessonBooks, useStageShown } from '@ab/client-core/books';
+import {
+  ownPendingOf,
+  sheetActions,
+  sheetBooks,
+  useLessonBooks,
+  useStageShown,
+} from '@ab/client-core/books';
 import { useState } from 'react';
 import { type, useTheme } from '../../../../theme';
 import { t } from '../../../../lib/i18n/i18n';
@@ -15,7 +21,9 @@ function useSheetList({ books }: BooksSheetProps, query: string) {
   const on = books.sheet.shown && books.access !== null;
   const read = useLessonBooks({ call: access.call, lessonId: access.lessonId, on });
   const list = sheetBooks(read.data?.books ?? [], query);
-  return { read, list, empty: read.isSuccess && list.books.length === 0, emptyWord: wordOf(list) };
+  const own = ownPendingOf(read.data);
+  const nothing = list.books.length + own.length === 0;
+  return { read, list, own, empty: read.isSuccess && nothing, emptyWord: wordOf(list) };
 }
 
 /**
@@ -32,6 +40,7 @@ export function useBooksSheet(props: BooksSheetProps) {
     hint: { fontSize: type.size.sm, color: color.ink2 },
     words: t.bookRoom.sheet,
     ...sheet,
+    uploads: books.uploads,
     retry: () => void sheet.read.refetch(),
     query,
     setQuery,

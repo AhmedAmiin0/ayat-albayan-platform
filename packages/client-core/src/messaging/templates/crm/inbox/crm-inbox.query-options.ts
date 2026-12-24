@@ -3,6 +3,7 @@ import { crmInboxKeys } from './crm-inbox.keys';
 import type {
   CrmInboxCalls,
   CrmInboxChatAsk,
+  CrmInboxConversationOptions,
   CrmInboxListFilter,
   CrmInboxListOptions,
   CrmInboxQueryOptions,
@@ -32,6 +33,16 @@ export const crmInboxTeamQuery = (
   queryKey: crmInboxKeys.team(),
   queryFn: () => calls.team(),
   staleTime: CRM_INBOX_STALE_MS,
+});
+
+/** «None yet» is stale at once, so the screen the first message mounts finds the new chat. */
+export const crmInboxConversationQuery = (
+  calls: Pick<CrmInboxCalls, 'conversation'>,
+  thread: string,
+): CrmInboxConversationOptions => ({
+  queryKey: crmInboxKeys.conversation(thread),
+  queryFn: () => calls.conversation(thread),
+  staleTime: ({ state }) => (state.data?.conversation_id ? CRM_INBOX_STALE_MS : 0),
 });
 
 export const crmInboxStateQuery = (

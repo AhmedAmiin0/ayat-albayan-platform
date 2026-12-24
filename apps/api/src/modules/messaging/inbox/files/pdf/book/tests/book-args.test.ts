@@ -80,3 +80,20 @@ describe('jpegSize: the frame header of a JPEG', () => {
     expect(jpegSize(new Uint8Array([0xff, 0xd8, 0xff]))).toBeNull();
   });
 });
+
+describe('parseBookOp: a book kept on disk, its pages asked by version', () => {
+  const V = 'a'.repeat(64);
+  const parse = (path: string) => parseBookOp(new URL(`http://pdf${path}`));
+  it.each([
+    [`/book-open?v=${V}`, { op: 'book-open', version: V }],
+    [`/book-at?page=3&v=${V}`, { op: 'book-at', version: V, page: 3 }],
+    [`/book-at?v=${V}&page=3`, { op: 'book-at', version: V, page: 3 }],
+    ['/book-open?v=ABC', null],
+    [`/book-open?v=${V}&page=1`, null],
+    [`/book-at?page=0&v=${V}`, null],
+    ['/book-at?page=1&v=../x', null],
+    [`/book-at?v=${V}`, null],
+  ])('%s', (path, op) => {
+    expect(parse(path)).toEqual(op);
+  });
+});

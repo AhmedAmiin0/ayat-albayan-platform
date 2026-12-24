@@ -95,3 +95,8 @@ test('«جدّد الاشتراك»: the renewal carries the custom price too', 
     customPrice: 199.5,
   });
 });
+
+test('the keyboard never hides the price field or «إنشاء»: the form scrolls them into view', async () => {
+  await priced();
+  expect(screen.getByTestId('form-scroll').props.bottomOffset).toBeGreaterThan(0);
+});

@@ -65,9 +65,23 @@ describe('WeekSchedule — proposals and flags (R-SCH-08, R-SCH-04)', () => {
     mockApi.reset('read');
   });
 
+  it('the pending requests start folded under their count, so the week grid keeps its room', async () => {
+    renderWeek([FLAGGED]);
+    const panel = await screen.findByRole('region', { name: new RegExp(t.lessons.proposal.title) });
+    const fold = panel.querySelector('details');
+    expect(fold?.open).toBe(false);
+    const summary = fold?.querySelector('summary');
+    expect(summary?.textContent).toContain(t.lessons.proposal.title);
+    expect(summary?.textContent).toContain('1');
+    if (summary) fireEvent.click(summary);
+    expect(fold?.open).toBe(true);
+  });
+
   it('lists pending proposals from any week; opening one shows approve / reject', async () => {
     renderWeek([FLAGGED]);
     const panel = await screen.findByRole('region', { name: new RegExp(t.lessons.proposal.title) });
+    const summary = panel.querySelector('summary');
+    if (summary) fireEvent.click(summary);
     fireEvent.click(within(panel).getByRole('button', { name: /سهيلة · أبرار/ }));
     const drawer = await screen.findByRole('dialog');
     expect(within(drawer).getByRole('button', { name: t.lessons.proposal.approve })).toBeTruthy();

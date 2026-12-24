@@ -1,8 +1,8 @@
-import { triesAfterWindow, useServerNow } from '@ab/client-core';
+import { triesAfterWindow } from '@ab/client-core';
 import type { ThreadLesson, ThreadView } from '@ab/shared';
 import { useState } from 'react';
 import { View } from 'react-native';
-import { usePermissions, ErrorLine, type ComposerTab } from '@ab/mobile-kit';
+import { usePermissions, useNow, ErrorLine, type ComposerTab } from '@ab/mobile-kit';
 import { ClosedRow } from '@/inbox/threads-list/ClosedRow';
 import { useComposerText, useForgetDraftOnLeave } from './draft-store';
 import { QuoteSheet } from './quote/QuoteSheet';
@@ -57,7 +57,7 @@ export function Composer({
   };
   // Why a photo / PDF did not go (AttachFile), until the next pick.
   const [fileError, setFileError] = useState<string | null>(null);
-  const now = useServerNow();
+  const now = useNow();
   const chat = sendState(thread, now);
   const open = chat.open;
   // A Kapso chat line still tries every staff send after the window.

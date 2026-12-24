@@ -2,13 +2,17 @@ import type { TemplateView, ThreadTemplate } from '@ab/shared';
 import type { ReopenPick, ReopenStamp } from '@/modules/messaging/whatsapp';
 import { messagingWindowOpen, type ThreadRow } from '@/modules/messaging/inbox/threads/threads.mapper';
 
+type SentAs = 'line' | 'key' | 'meta_name' | 'language' | 'crm_name' | 'crm_language';
+
 interface ReopenAsk {
   phone: string;
   actorId: string;
   input: Pick<ThreadTemplate, 'reopen' | 'key'>;
-  template: Pick<TemplateView, 'line'>;
+  template: Pick<TemplateView, SentAs>;
   thread: ThreadRow | null;
   now: Date;
+  /** A teacher's pick stays on chat (ReopenLine). */
+  teacher: boolean;
 }
 
 /** The window is closed: an open window sends any template as a plain one. */
@@ -20,7 +24,8 @@ const reopensAnyway = (a: ReopenAsk): boolean => a.template.line === 'chat';
 
 const stampOf = (pick: ReopenPick, ask: ReopenAsk): Promise<ReopenStamp> => {
   const by = { actorId: ask.actorId, key: ask.input.key };
-  return pick.stamp({ phone: ask.phone, line: ask.template.line, now: ask.now, by });
+  const { phone, template, now, teacher } = ask;
+  return pick.stamp({ phone, line: template.line, now, by, template, teacher });
 };
 
 /** The reopen dedup key with its 24 h expiry, or null for a plain template send. */

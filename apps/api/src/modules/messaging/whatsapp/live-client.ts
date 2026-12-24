@@ -50,8 +50,8 @@ export class LiveWhatsappClient implements WhatsappClient {
   markRead(waMessageId: string): Promise<void> {
     return this.current().markRead(waMessageId);
   }
-  getTemplates(): ReturnType<WhatsappClient['getTemplates']> {
-    return this.current().getTemplates();
+  getTemplates(how?: 'stored'): ReturnType<WhatsappClient['getTemplates']> {
+    return this.current().getTemplates(how);
   }
   submitTemplate(...a: Parameters<WhatsappClient['submitTemplate']>): ReturnType<WhatsappClient['submitTemplate']> {
     return this.current().submitTemplate(...a);

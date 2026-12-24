@@ -1,3 +1,4 @@
+import { asciiDigits } from '@ab/core';
 import {
   newFamilySchema,
   peopleGuardianPatchSchema,
@@ -70,7 +71,7 @@ export const notesFilter =
 const blank = (v: string): string | null => (v.trim() === '' ? null : v);
 /** Per-field conversions; any other field is its text, blank = null. */
 const CONVERT: Record<string, ((v: string) => unknown) | undefined> = {
-  age: (v) => (v.trim() === '' ? null : Number(v)),
+  age: (v) => (v.trim() === '' ? null : Number(asciiDigits(v))),
 };
 
 function patchOf<S extends z.ZodType, F extends Record<string, string>>(

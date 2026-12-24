@@ -3,7 +3,7 @@ import { claimedRows, linkHosts, linkRowOf, type LinkRow } from '@ab/shared';
 const FAMILY = claimedRows('family');
 const ROOT = '/link';
 /** A claimed link with no usable id still opens its route, whose screen then calls it invalid. */
-const NO_ID = '-';
+export const NO_ID = '-';
 const NO_REAL_ID = new Set(['', NO_ID]);
 const PATH = /^https:\/\/[^/?#]+(\/[^?#]*)?/;
 

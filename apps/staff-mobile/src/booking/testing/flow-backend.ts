@@ -1,6 +1,6 @@
 import { SETTING_DEFAULTS } from '@ab/settings';
 import { huda, unnamed } from '@/inbox/shared/fixtures';
-import { FakeBackend } from '@/test/fake-backend';
+import { FakeBackend } from '@/test/backend';
 import { booked, SUN_17 } from './fixtures';
 import { fakeBookingApi } from './test-utils';
 import type { LeadView } from '@ab/shared';

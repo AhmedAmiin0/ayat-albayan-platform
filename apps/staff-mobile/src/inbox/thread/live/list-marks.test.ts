@@ -1,3 +1,4 @@
+import { crmInboxKeys } from '@ab/client-core';
 import { QueryClient } from '@tanstack/react-query';
 import { changeLists, missedChange, rereadList, showList } from './list-marks';
 
@@ -128,4 +129,12 @@ test('with a page-1 read: a full read in flight is joined, then page 1 (no secon
   expect(signals).toHaveLength(1);
   expect(signals[0]?.aborted).toBe(false);
   release();
+});
+
+test('a change also makes the gated inbox lists stale: their tabs show the same chats', () => {
+  const client = new QueryClient({ defaultOptions: { queries: { gcTime: Infinity } } });
+  const key = [...crmInboxKeys.lists(), { tab: 'mine' }];
+  client.setQueryData(key, { items: [] });
+  changeLists(client);
+  expect(client.getQueryState(key)?.isInvalidated).toBe(true);
 });

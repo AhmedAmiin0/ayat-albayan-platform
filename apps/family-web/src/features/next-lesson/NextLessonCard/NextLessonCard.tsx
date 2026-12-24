@@ -5,7 +5,7 @@ import { TITLE_ID } from './next-lesson-card.helpers';
 import { useNextLessonCard } from './use-next-lesson-card';
 
 /** A quiet line when nothing is booked in the next 14 days. */
-export function NextLessonCard({ student, own }: Props) {
+export function NextLessonCard({ student, own, answers }: Props) {
   const { read, next, title } = useNextLessonCard({ student, own });
   return (
     <Card asChild className="grid gap-3 p-4 sm:p-5">
@@ -20,6 +20,7 @@ export function NextLessonCard({ student, own }: Props) {
                 now={read.now}
                 open={read.open}
                 full
+                answers={answers}
               />
             ) : (
               <p className="text-sm text-ink-3">{t.portal.lessonsEmpty}</p>

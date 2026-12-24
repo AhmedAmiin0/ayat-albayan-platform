@@ -1,0 +1,1 @@
+export { KindSelect } from './KindSelect';

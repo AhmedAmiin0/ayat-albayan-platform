@@ -1,9 +1,6 @@
 import type { LessonStatus } from '@ab/catalog';
 import {
-  lessonAcademyDefault,
-  meetingModeOf,
-  OPEN_LESSON_STATUSES,
-  usesPlatform,
+  lessonAcademyDefault, meetingModeOf, OPEN_LESSON_STATUSES, usesPlatform,
   type AcademyMeetingSwitches,
 } from '@ab/schedule';
 import { Inject, Injectable } from '@nestjs/common';
@@ -22,11 +19,25 @@ export type LessonWindow = { from: Date; to: Date; teacherId?: string };
 type OpenLesson = { id: string; status: LessonStatus; starts_at: string };
 /** `${lesson_id}:${student_id}` → lesson number (v_lesson_sequence). */
 export type SeqMap = ReadonlyMap<string, number>;
+const SEQ_CHUNK = 100;
 
 const STUDENT_LESSON_ORDER: SortSpec<never> = {
   columns: {},
   fallback: [{ column: 'starts_at', ascending: false }],
 };
+
+/** Lessons starting in [from, to), every status, by start then id, read whole past max_rows. */
+export function readWindow<S extends string>(db: Db, select: S, w: LessonWindow) {
+  return readAll((from, to) => {
+    let q = db
+      .from('lessons')
+      .select(select)
+      .gte('starts_at', w.from.toISOString())
+      .lt('starts_at', w.to.toISOString());
+    if (w.teacherId) q = q.eq('teacher_id', w.teacherId);
+    return q.order('starts_at').order('id').range(from, to);
+  });
+}
 
 /** Reads of lessons for the views and the write services (service role — callers guard). */
 @Injectable()
@@ -50,15 +61,7 @@ export class LessonsRepo {
 
   /** starts_at ∈ [from, to), every status, by starts_at (docs/10 routes 1, 2, 4). */
   window(w: LessonWindow): Promise<LessonRow[]> {
-    return readAll((from, to) => {
-      let q = this.db
-        .from('lessons')
-        .select(LESSON_SELECT)
-        .gte('starts_at', w.from.toISOString())
-        .lt('starts_at', w.to.toISOString());
-      if (w.teacherId) q = q.eq('teacher_id', w.teacherId);
-      return q.order('starts_at').order('id').range(from, to);
-    });
+    return readWindow(this.db, LESSON_SELECT, w);
   }
 
   /** One student's lessons, newest first (route 5); the rows are re-read whole, in page order. */
@@ -145,5 +148,3 @@ export class LessonsRepo {
     return out;
   }
 }
-
-const SEQ_CHUNK = 100;

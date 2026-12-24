@@ -6,3 +6,4 @@ export * from './pen';
 export * from './marks-save';
 export * from './upload';
 export * from './sheet';
+export * from './typed';

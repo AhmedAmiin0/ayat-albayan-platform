@@ -39,3 +39,14 @@ describe('the books sheet choices: one thing on the stage at a time', () => {
     expect(s.hide).toHaveBeenCalledTimes(2);
   });
 });
+
+describe('the sheet opens a typed book as typed (docs/74 Phase 2)', () => {
+  it('a row of kind text opens a typed book; a PDF row opens as before', () => {
+    const { books, act } = setup();
+    act.showBook({ id: BOOK_ID, version: VERSION, kind: 'text' });
+    expect(books.state.getState().book).toEqual({ id: BOOK_ID, version: VERSION, typed: true });
+    act.stop();
+    act.showBook({ id: BOOK_ID, version: VERSION, kind: 'pdf' });
+    expect(books.state.getState().book).toEqual({ id: BOOK_ID, version: VERSION });
+  });
+});

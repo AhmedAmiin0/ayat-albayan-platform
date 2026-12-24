@@ -17,6 +17,7 @@ import { WindowRepo } from './window.repo';
 import { WindowSettings } from './window.settings';
 import { ReopenCancel } from './manual-send';
 import { ReopenAudit } from './reopen-audit';
+import { ReopenLine, type MovedReopen } from './reopen-line';
 
 /** One way to read the reopen template by key: fresh (a send) or the 60 s copy (the note). */
 type ReadTemplate = (key: string) => Promise<TemplateView | null>;
@@ -32,6 +33,8 @@ export class ReopenRequest {
   private readonly log = new Logger('ReopenRequest');
   /** Property-injected (the constructor is at its limit); absent (a bare test): no audit line. */
   @Optional() @Inject(ReopenAudit) audit?: ReopenAudit;
+  /** Absent (a bare test): every reopen leaves from the template's line. */
+  @Optional() @Inject(ReopenLine) lines?: ReopenLine;
 
   constructor(
     private readonly repo: WindowRepo,
@@ -88,10 +91,17 @@ export class ReopenRequest {
     const template = await this.template();
     const dedup = nextReopenKey(phone, rows, now);
     if (!template || !dedup) return failNow(template ? TRIES_USED : UNAVAILABLE);
-    const at = { key: template.key, line: template.line, dedup, now };
+    const from = await this.fromOf(row, template);
+    const at = { key: template.key, line: template.line, dedup, now, from };
     const id = await this.queue(reopenRow(row, at));
     // Deduped against a concurrent row (a staff pick): never this hold's to drop (review #727).
     return id ? { ...HELD, queued: dedup } : HELD;
+  }
+
+  /** The number the chat was on (ReopenLine); null or absent: the template's line. */
+  private async fromOf(row: DueMessage, template: TemplateView): Promise<MovedReopen | null> {
+    const ask = { phone: row.phone_e164, template, teacher: Boolean(row.sent_by_teacher_id) };
+    return (await this.lines?.from(ask)) ?? null;
   }
 
   /** Queued (deduped) and, when this pass inserted it, audited under the sender. */

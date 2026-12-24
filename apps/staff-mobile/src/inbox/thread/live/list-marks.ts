@@ -1,4 +1,4 @@
-import { deviceNowMs } from '@ab/client-core';
+import { crmInboxKeys, deviceNowMs } from '@ab/client-core';
 import { hashKey, type QueryClient, type QueryKey } from '@tanstack/react-query';
 import { threadKeys } from '@/core/lib/keys';
 
@@ -69,5 +69,7 @@ export function changeLists(client: QueryClient): void {
   const hidden = { queryKey: LISTS, predicate: isHidden };
   void client.cancelQueries(hidden);
   void client.invalidateQueries({ queryKey: LISTS, refetchType: 'none' });
+  // The gated inbox tabs show the same chats, and no inbox event names them for a new message.
+  void client.invalidateQueries({ queryKey: crmInboxKeys.lists() }, { cancelRefetch: false });
   shown.forEach(({ key, head }) => void rereadList(client, key, head));
 }

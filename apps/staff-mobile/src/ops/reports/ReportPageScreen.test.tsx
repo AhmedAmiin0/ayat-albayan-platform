@@ -89,6 +89,13 @@ test('the PDF still being prepared: says so, no download button', async () => {
   expect(screen.queryByRole('button', { name: t.reportPage.downloadPdf })).toBeNull();
 });
 
+test("the lesson's place in its package beside the teacher", async () => {
+  const lesson = { ...view().lesson, slot: { position: 10, total: 12 } };
+  mockApi.onRead(() => view({ lesson }));
+  await renderWithQuery(<ReportPageScreen />);
+  expect(await screen.findByText('الحلقة 10 من 12 · المعلم/ة: أبرار')).toBeTruthy();
+});
+
 test('not a reader (404): the not-found words with a retry', async () => {
   mockApi.onRead(() => Promise.reject(new Error('404')));
   await renderWithQuery(<ReportPageScreen />);

@@ -107,11 +107,14 @@ describe('BooksRepo', () => {
 
   it("reads the room's books and the open check through the shared rule", async () => {
     const { db, argsOf } = fakeDb({
-      'rpc:lesson_room_books': [{ data: [] }],
+      'rpc:lesson_room_books_of': [{ data: [] }],
       'rpc:may_open_book': [{ data: true }],
     });
     const repo = new BooksRepo(db);
-    expect(await repo.roomBooks(TEACHER)).toEqual({ books: [] });
+    expect(await repo.roomBooks(TEACHER, ['pdf', 'text'])).toEqual({ books: [] });
+    expect(argsOf('rpc:lesson_room_books_of', 'rpc')).toEqual([
+      { p_teacher: TEACHER, p_kinds: ['pdf', 'text'] },
+    ]);
     expect(await repo.mayOpen(BOOK_ID, TEACHER)).toBe(true);
     expect(argsOf('rpc:may_open_book', 'rpc')).toEqual([{ p_book: BOOK_ID, p_teacher: TEACHER }]);
   });

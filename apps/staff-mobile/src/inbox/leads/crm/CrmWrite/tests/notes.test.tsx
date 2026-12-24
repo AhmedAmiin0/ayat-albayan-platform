@@ -10,6 +10,7 @@ import {
   CHAT_ID,
   crmClient,
   crmRequests,
+  lookedUp,
   openFromList,
   teamOf,
 } from '@/inbox/leads/crm/testing/crm-test-kit';
@@ -53,10 +54,19 @@ test('switch off: today’s box with no tabs, and no crm request', async () => {
   expect(crmRequests(mockApi)).toEqual([]);
 });
 
-test('a chat not opened from the gated list keeps today’s box', async () => {
+test('a chat with no conversation yet keeps today’s box', async () => {
   crmScope.getState().clear();
-  await show();
+  const client = crmClient();
+  await renderWithQuery(<CrmWrite thread={PHONE}>{reply}</CrmWrite>, client);
+  await waitFor(() => expect(lookedUp(client, PHONE)).toBeTruthy());
   expect(screen.queryByRole('tab', { name: N.label })).toBeNull();
+});
+
+test('a chat opened from a search has the note tab too', async () => {
+  crmScope.getState().clear();
+  answerCrm(mockApi, { linked: CHAT_ID });
+  await show();
+  expect(await screen.findByRole('tab', { name: N.label })).toBeTruthy();
 });
 
 test('without inbox.notes: no «ملاحظة داخلية» tab', async () => {
@@ -106,6 +116,24 @@ test('«حفظ الملاحظة» saves the note with its @ mention', async () =
   await waitFor(() => expect(screen.getByLabelText(N.field)).toHaveDisplayValue(''));
   await fireEvent.press(screen.getByRole('tab', { name: t.inbox.reply.action }));
   expect(screen.getByLabelText('reply-box')).toBeTruthy();
+});
+
+test('a half-written note and its mention survive a look at the reply tab', async () => {
+  await show();
+  await fireEvent.press(screen.getByRole('tab', { name: N.label }));
+  await fireEvent.changeText(screen.getByLabelText(N.field), 'اتصلي بها');
+  await fireEvent.press(screen.getByRole('button', { name: t.crm.inbox.screen.mention }));
+  await fireEvent.press(await screen.findByRole('button', { name: 'هند' }));
+  await fireEvent.press(screen.getByRole('tab', { name: t.inbox.reply.action }));
+  expect(screen.getByLabelText('reply-box')).toBeTruthy();
+  await fireEvent.press(screen.getByRole('tab', { name: N.label }));
+  expect(screen.getByLabelText(N.field)).toHaveDisplayValue('اتصلي بها @هند ');
+  await fireEvent.press(screen.getByRole('button', { name: N.save }));
+  await waitFor(() =>
+    expect(mockApi.writes()).toContainEqual(
+      expect.objectContaining({ body: { body: 'اتصلي بها @هند', mentions: [HIND.build().id] } }),
+    ),
+  );
 });
 
 test('preview: no box at all (nothing is sent or saved)', async () => {
