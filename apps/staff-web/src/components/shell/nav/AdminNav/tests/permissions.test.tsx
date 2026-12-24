@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { pagePermission } from '@/features/people/auth/admin-access';
 import { contactsNavCan } from '@/features/messaging/contacts';
+import { hrNavCan } from '@/features/people/staff';
 import { t } from '@ab/web-kit';
 import { AdminNav, visibleGroups } from '@/components/shell/nav/AdminNav/AdminNav';
 
@@ -27,7 +28,7 @@ describe('AdminNav — dynamic roles', () => {
   });
 
   it('shows everything to the system admin (default)', () => {
-    expect(visibleGroups(() => true).flat()).toHaveLength(26);
+    expect(visibleGroups(() => true).flat()).toHaveLength(27);
   });
 
   it('«الأسعار» (price versions) is for pricing.manage; sales keep only the calculator', () => {
@@ -47,6 +48,24 @@ describe('AdminNav — dynamic roles', () => {
   it('gives every item the same permission the /admin route guard checks for its page', () => {
     for (const item of visibleGroups(() => true).flat())
       expect([item.to, item.permission]).toEqual([item.to, pagePermission(item.to)]);
+  });
+
+  it('«الموظفون» shows with either of its rights, after the roles and users', () => {
+    for (const key of ['staff.read', 'staff.papers'] as const)
+      expect(visibleGroups(only(key)).flat().map((i) => i.to)).toEqual(['/admin/staff']);
+    expect(visibleGroups(() => true).at(-1)?.map((i) => i.key).slice(-3)).toEqual([
+      'roles',
+      'users',
+      'staff',
+    ]);
+  });
+
+  it('«الموظفون» is absent while the staff file is off, whatever the rights; the rest stays', () => {
+    const keysWhile = (on: boolean) =>
+      visibleGroups(hrNavCan(() => true, on)).flat().map((i) => i.key);
+    expect(keysWhile(true)).toContain('staff');
+    expect(keysWhile(false)).toEqual(keysWhile(true).filter((key) => key !== 'staff'));
+    expect(visibleGroups(hrNavCan(only('users.read'), true)).flat()).toHaveLength(1);
   });
 
   it('«جهات الاتصال» sits after the chats, needs contacts.read and hides while the section is off', () => {

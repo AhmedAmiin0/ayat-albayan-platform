@@ -15,6 +15,8 @@ describe('crumbsFor', () => {
     ['/admin/payouts', [{ label: t.nav.dashboard, to: '/admin' }, { label: t.nav.payouts }]],
     ['/admin/students/abc', [{ label: t.nav.students, to: '/admin/students' }, { label: t.students.profile }]],
     ['/admin/teachers/abc', [{ label: t.nav.teachers, to: '/admin/teachers' }, { label: t.teachers.profile }]],
+    ['/admin/staff', [{ label: t.nav.dashboard, to: '/admin' }, { label: t.hr.parts.module.name }]],
+    ['/admin/staff/abc', [{ label: t.hr.parts.module.name, to: '/admin/staff' }, { label: t.hr.parts.staff_file.name }]],
     ['/admin/students/abc/reports', [{ label: t.nav.students, to: '/admin/students' }, { label: t.reports.history }]],
     ['/admin/students/abc/reports/l1', [{ label: t.nav.students, to: '/admin/students' }, { label: t.reports.formTitle }]],
   ])('%s', (path, crumbs) => {

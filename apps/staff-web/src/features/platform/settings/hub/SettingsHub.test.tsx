@@ -23,20 +23,20 @@ describe('SettingsHub (/admin/settings, R-MSG-01, docs/26b §1)', () => {
     window.history.replaceState(null, '', '/');
   });
 
-  it('the one title, the search, then the five-row table', async () => {
+  it('the one title, the search, then the seven-row table', async () => {
     answerHub(apiFetch, { settings: settingsWith({}) });
     renderHub(<SettingsHub />);
     expect(screen.getByRole('heading', { level: 1, name: t.settings.title })).toBeTruthy();
     expect(search().getAttribute('placeholder')).toBe(H.placeholder);
     expect(screen.getByRole('table', { name: H.caption })).toBeTruthy();
-    expect(screen.getAllByRole('rowheader')).toHaveLength(6);
+    expect(screen.getAllByRole('rowheader')).toHaveLength(7);
     expect(await screen.findByText(new RegExp(counted(H.valuesCount, 74)))).toBeTruthy();
   });
 
-  it('says «6 أقسام» with the plural forms, and adds no frame of its own (the shell frames it)', () => {
+  it('says «7 أقسام» with the plural forms, and adds no frame of its own (the shell frames it)', () => {
     answerHub(apiFetch, {});
     const { container } = renderHub(<SettingsHub />);
-    expect(screen.getByText(counted(H.sectionsCount, 6))).toBeTruthy();
+    expect(screen.getByText(counted(H.sectionsCount, 7))).toBeTruthy();
     expect(counted(H.sectionsCount, 1)).toBe(H.sectionsCount.one);
     expect(container.querySelector('.\\@container')).toBeNull();
   });

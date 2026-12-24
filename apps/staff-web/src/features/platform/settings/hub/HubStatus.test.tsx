@@ -3,7 +3,7 @@ import { screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fill } from '@/features/platform/google-sync/google-format';
 import { t, THEME_KEY } from '@ab/web-kit';
-import { answerHub, googleStatus, item, renderHub, settingsWith } from './hub-test-utils';
+import { answerHub, googleStatus, hrWith, item, renderHub, settingsWith } from './hub-test-utils';
 import { HubStatus } from './HubStatus';
 import { byPath, mockCall } from '@ab/testing/mock-call';
 
@@ -62,6 +62,19 @@ describe('HubStatus («الحالة الآن» of each hub row)', () => {
     expect(screen.getByText(t.settingsHub.googleDryRun)).toBeTruthy();
   });
 
+  it('«الموظفون»: how many parts work now, whether or not they hang on the module', async () => {
+    const switches = { hr_leave_lessons_enabled: true, hr_staff_file_enabled: true };
+    answerHub(apiFetch, { hr: hrWith(switches) });
+    renderHub(<HubStatus destination="hr" />);
+    expect(await screen.findByText(t.hr.settingsPage.partsOn.one)).toBeTruthy();
+  });
+
+  it('«الموظفون» as it starts: no part works', async () => {
+    answerHub(apiFetch, { hr: hrWith({}) });
+    renderHub(<HubStatus destination="hr" />);
+    expect(await screen.findByText(t.hr.settingsPage.partsNone)).toBeTruthy();
+  });
+
   it('a forbidden or failed read is a dash, never a crash', async () => {
     answerHub(apiFetch, {});
     renderHub(
@@ -70,10 +83,11 @@ describe('HubStatus («الحالة الآن» of each hub row)', () => {
         <HubStatus destination="communications" />
         <HubStatus destination="integrations" />
         <HubStatus destination="google" />
+        <HubStatus destination="hr" />
       </>,
     );
     await waitFor(() => expect(apiFetch).toHaveBeenCalledWith('/admin/google/status'));
-    await waitFor(() => expect(screen.getAllByText(H.unknown)).toHaveLength(4));
+    await waitFor(() => expect(screen.getAllByText(H.unknown)).toHaveLength(5));
   });
 
   it('«المظهر»: the theme of this browser', () => {

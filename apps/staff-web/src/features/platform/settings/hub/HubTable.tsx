@@ -11,6 +11,7 @@ const NAME: Record<HubDestination, string> = {
   values: t.settingsValues.title,
   communications: t.settingsPages.communications,
   crm: t.crmSections.title,
+  hr: t.hr.parts.module.name,
   integrations: t.integrations.title,
   google: H.googleName,
   appearance: t.settings.sections.appearance,
@@ -20,12 +21,17 @@ const ICON: Record<HubDestination, IconName> = {
   values: 'sliders',
   communications: 'bell',
   crm: 'chat',
+  hr: 'badge',
   integrations: 'globe',
   google: 'calendar',
   appearance: 'grid',
 };
 
-const DESC: Record<HubDestination, string> = { ...H.desc, crm: t.crmSections.hubDesc };
+const DESC: Record<HubDestination, string> = {
+  ...H.desc,
+  crm: t.crmSections.hubDesc,
+  hr: t.hr.settingsPage.hubDesc,
+};
 
 const TH = 'border-b border-rule-strong px-2.5 py-1.5 text-start text-xs font-semibold text-ink-3';
 const CELL = 'border-b border-rule px-2.5 py-2.5 text-start align-middle max-sm:px-1.5';
@@ -57,7 +63,7 @@ function HubRow({ destination }: { destination: HubDestination }) {
   );
 }
 
-/** The six destinations, each with its live state. */
+/** The seven destinations, each with its live state. */
 export function HubTable() {
   return (
     <table className="w-full border-collapse text-sm">

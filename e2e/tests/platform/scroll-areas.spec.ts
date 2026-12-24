@@ -4,6 +4,7 @@ import { expect, test } from '../../support/core/fixtures';
 import { setSetting } from '../../support/core/messages';
 import { gotoLoaded } from '../../support/core/page-loaded';
 import { withSql } from '../../support/core/schedule';
+import { switchPartsFor } from '../../support/platform/part-switches';
 import { seedResponsiveScene } from '../../support/platform/responsive-scene';
 import type { ResponsiveScene } from '../../support/platform/responsive-scene.types';
 import { probeScroll } from '../../support/platform/scroll-probe';
@@ -51,6 +52,10 @@ const ADMIN_PAGES = [
   '/admin/inbox',
   '/admin/leads',
   '/admin/contacts',
+  '/admin/staff',
+  '/admin/settings/hr',
+  '/admin/settings/hr?tab=papers',
+  '/admin/settings/hr?tab=departments',
 ] as const;
 const TEACHER_PAGES = [
   '/teacher',
@@ -66,13 +71,6 @@ const TEACHER_PAGES = [
 ] as const;
 /** The two-pane chats (docs/66 §1 exceptions): a list pane and a log may both scroll. */
 const PANES = ['/admin/inbox', '/admin/leads', '/teacher/inbox', '/teacher/messages'];
-
-/** The chat mode opens one teacher chat page (docs/71 Part 2): in-app messages need app mode. */
-const APP_MODE_PAGES: readonly string[] = ['/teacher/messages'];
-const chatModeOf = (path: string) => (APP_MODE_PAGES.includes(path) ? 'app' : 'whatsapp');
-
-/** The contacts list needs its section switched on (crm_contacts_enabled, off by default). */
-const CONTACTS_PAGES: readonly string[] = ['/admin/contacts'];
 
 const pathIn = (path: string, scene: ResponsiveScene) => path.replace(':student', scene.studentId);
 
@@ -103,8 +101,7 @@ test.beforeAll(async ({ browser }) => {
   scene = await seedResponsiveScene(browser);
 });
 test.afterEach(async () => {
-  await setSetting('teacher_student_chat_mode', 'whatsapp');
-  await setSetting('crm_contacts_enabled', false);
+  await switchPartsFor();
 });
 
 const CASES = (['ar', 'en'] as const).flatMap((lang) => [
@@ -115,8 +112,7 @@ const CASES = (['ar', 'en'] as const).flatMap((lang) => [
 for (const { lang, role, path } of CASES) {
   test(`${role} ${path} has one scroll area (${lang})`, async ({ asRole }) => {
     test.setTimeout(60_000);
-    await setSetting('teacher_student_chat_mode', chatModeOf(path));
-    await setSetting('crm_contacts_enabled', CONTACTS_PAGES.includes(path));
+    await switchPartsFor(path);
     const page = await asRole(role);
     if (lang === 'en') await page.addInitScript(inEnglish);
     await gotoLoaded(page, pathIn(path, scene));

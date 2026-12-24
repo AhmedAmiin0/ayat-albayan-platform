@@ -1,9 +1,10 @@
 import type { Permission } from '@ab/catalog';
 import { canDo, type Me } from '@ab/web-kit';
+import type { PageRight } from './admin-access.types';
 
 // The base role still gates /admin; inside, a custom role reaches only its permitted pages.
 // The order is the landing order (firstAllowedPage); the menu has its own.
-export const ADMIN_PAGES: readonly (readonly [prefix: string, permission: Permission])[] = [
+export const ADMIN_PAGES: readonly (readonly [prefix: string, right: PageRight])[] = [
   ['/admin/leads', 'leads.read'],
   ['/admin/inbox', 'inbox.read'],
   ['/admin/short-links', 'short_links.manage'],
@@ -32,11 +33,12 @@ export const ADMIN_PAGES: readonly (readonly [prefix: string, permission: Permis
   ['/admin/activity', 'activity.read'],
   ['/admin/roles', 'roles.manage'],
   ['/admin/users', 'users.read'],
-  // Last: these answer «not found» while the contacts switch is off, so they never are the landing.
+  // Last: these answer «not found» while their switch is off, so they never are the landing.
   ['/admin/contacts', 'contacts.read'],
   ['/admin/contacts/tags', 'tags.manage'],
   ['/admin/contacts/fields', 'fields.manage'],
   ['/admin/contacts/import', 'contacts.import'],
+  ['/admin/staff', ['staff.read', 'staff.papers']],
 ];
 
 /** The /admin home is the dashboard. */
@@ -46,8 +48,12 @@ function matches(pathname: string, prefix: string): boolean {
   return pathname === prefix || pathname.startsWith(`${prefix}/`);
 }
 
-/** The permission a path under /admin needs; the home needs dashboard.read. */
-export function pagePermission(pathname: string): Permission | null {
+/** Whether one of the page's rights is held. */
+const hasRight = (can: (key: Permission) => boolean, right: PageRight): boolean =>
+  [right].flat().some((key) => can(key));
+
+/** The right a path under /admin needs; the home needs dashboard.read. */
+export function pagePermission(pathname: string): PageRight | null {
   const path = pathname.replace(/\/+$/, '') || '/';
   if (path === '/admin') return HOME;
   const hits = ADMIN_PAGES.filter(([prefix]) => matches(path, prefix));
@@ -58,7 +64,7 @@ export function pagePermission(pathname: string): Permission | null {
 /** The first page this user may open: the dashboard, else the first page in ADMIN_PAGES. */
 export function firstAllowedPage(me: Me | null): string | null {
   if (canDo(me, HOME)) return '/admin';
-  return ADMIN_PAGES.find(([, p]) => canDo(me, p))?.[0] ?? null;
+  return ADMIN_PAGES.find(([, right]) => hasRight((key) => canDo(me, key), right))?.[0] ?? null;
 }
 
 /**
@@ -67,6 +73,6 @@ export function firstAllowedPage(me: Me | null): string | null {
  */
 export function adminRedirect(me: Me | null, pathname: string): string | null {
   const needed = pagePermission(pathname);
-  if (!needed || canDo(me, needed)) return null;
+  if (!needed || hasRight((key) => canDo(me, key), needed)) return null;
   return firstAllowedPage(me) ?? '/login';
 }

@@ -358,6 +358,8 @@
         "apps/staff-web/src/routes/admin/assistants/",
         "apps/staff-web/src/routes/admin/(people)/users.tsx",
         "apps/staff-web/src/routes/admin/(people)/roles.tsx",
+        "apps/staff-web/src/routes/admin/(people)/staff.index.tsx",
+        "apps/staff-web/src/routes/admin/(people)/staff.$staffId.tsx",
         "apps/staff-web/src/routes/teacher/students.index.tsx",
         "apps/staff-web/src/routes/account/index.tsx",
         "apps/api/src/modules/people/students/",
@@ -366,6 +368,7 @@
         "apps/api/src/modules/people/teacher-students/",
         "apps/api/src/modules/people/users/",
         "apps/api/src/modules/people/roles/",
+        "apps/api/src/modules/people/staff/",
         "apps/api/src/modules/people/me/",
         "apps/api/src/modules/people/portal/",
         "apps/api/src/modules/teaching/lesson-links/family/",
@@ -556,6 +559,7 @@
         "apps/staff-web/src/routes/admin/settings.integrations.tsx",
         "apps/staff-web/src/routes/admin/settings.values.tsx",
         "apps/staff-web/src/routes/admin/settings.google.tsx",
+        "apps/staff-web/src/routes/admin/settings.hr.tsx",
         "apps/api/src/modules/platform/google-sync/"
       ],
       "specs": [

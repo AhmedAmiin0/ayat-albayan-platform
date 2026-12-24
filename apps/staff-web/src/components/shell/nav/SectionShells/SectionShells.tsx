@@ -6,6 +6,7 @@ import { AppShell } from '@/components/shell/layout/AppShell';
 import { contactsNavCan, useContactsOn } from '@/features/messaging/contacts';
 import { CallProvider, useInboxRealtime } from '@/features/messaging/inbox';
 import { usePermissions, t } from '@ab/web-kit';
+import { hrNavCan, useHrPartOn } from '@/features/people/staff';
 import { PortalHome } from '@/features/people/portal';
 import { SALES_NAV_ITEMS, SalesNav } from '@/features/sales/sales/SalesNav';
 import { useSalesUnread } from '@/features/sales/sales/use-sales-unread';
@@ -31,7 +32,7 @@ const SALES_TITLES = [...SALES_NAV_ITEMS, ACCOUNT_TITLE];
 export function AdminShell() {
   const { can, loaded } = usePermissions();
   const counts = useNavCounts(can);
-  const navCan = contactsNavCan(can, useContactsOn());
+  const navCan = hrNavCan(contactsNavCan(can, useContactsOn()), useHrPartOn('staff_file'));
   useInboxRealtime(can('inbox.read'));
   const nav = loaded ? <AdminNav counts={counts} can={navCan} /> : <NavSkeleton />;
   return (

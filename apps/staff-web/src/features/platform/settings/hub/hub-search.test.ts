@@ -76,6 +76,19 @@ describe('searchHub (docs/26b §1: labels, descriptions, keys and module pages)'
     expect(byId('KAPSO_API_KEY', 'page:integrations')).toBeUndefined();
   });
 
+  it('the staff parts are found by their words, and open their own page (docs/81 §2)', () => {
+    const { parts, settings } = t.hr;
+    for (const words of [parts.module.name, parts.pay_run.name, settings.papers_backup.name]) {
+      expect(byId(words, 'page:hr'), words).toEqual({
+        id: 'page:hr',
+        label: t.hr.parts.module.name,
+        where: t.hr.parts.module.name,
+        href: '/admin/settings/hr',
+      });
+    }
+    expect(byId(t.numbers.title, 'page:hr')).toBeUndefined();
+  });
+
   it('settings come before module pages; nonsense finds nothing', () => {
     const ids = searchHub('واتساب').map((h) => h.id);
     const firstPage = ids.findIndex((id) => id.startsWith('page:'));

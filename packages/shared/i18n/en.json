@@ -12551,6 +12551,46 @@
         "body": "Someone on the staff sent a paper. Open it to accept it."
       }
     },
+    "settingsPage": {
+      "hubDesc": "Staff files, papers and leave, with a switch for each part",
+      "loadError": "The staff settings could not be loaded.",
+      "saveError": "The change could not be saved. Try again.",
+      "needsFirst": "Turn on the part it needs first",
+      "tabsLabel": "Staff settings",
+      "tabs": {
+        "parts": "Parts",
+        "papers": "Papers",
+        "departments": "Departments"
+      },
+      "words": {
+        "on": "On",
+        "off": "Off"
+      },
+      "partsOn": {
+        "one": "One part on",
+        "two": "Two parts on",
+        "few": "{n} parts on",
+        "other": "{n} parts on"
+      },
+      "partsNone": "No parts on",
+      "partsAll": "All parts on",
+      "needs": "Needs “{part}”",
+      "waits": "Works once “{part}” is on",
+      "usedBy": "Used by: {who}",
+      "users": {
+        "leave_lessons": "the lesson coordinator",
+        "staff_file": "the office",
+        "leave_requests": "everyone on the staff",
+        "adjustments": "accounts",
+        "pay_run": "accounts and the office"
+      },
+      "partSettings": "Settings",
+      "partSettingsOf": "Settings of {part}",
+      "alone": {
+        "title": "Separate parts",
+        "desc": "They work on their own, even while “Staff” is off."
+      }
+    },
     "standIn": {
       "choices": {
         "stand_in": "Stand-in",
@@ -12594,7 +12634,7 @@
     "parts": {
       "module": {
         "name": "Staff",
-        "desc": "Turning the whole section off hides it from the menu and keeps its data."
+        "desc": "Runs the three parts under it. Turning it off hides them from the menu and keeps their data."
       },
       "leave_lessons": {
         "name": "Leave and its lessons",
