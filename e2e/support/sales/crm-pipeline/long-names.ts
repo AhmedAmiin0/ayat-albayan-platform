@@ -7,7 +7,7 @@ import { freshDigits, seedLead } from '../../core/messages';
 // a list row and the move dialog must hold without cutting a word (docs/77 «The screens»).
 
 export const SPACED = 'عبد الرحمن محمد عبد الله الحسيني القرشي الهاشمي من مدينة الرياض';
-export const UNBROKEN = 'عبدالرحمنمحمدعبداللهالحسينيالقرشيالهاشميمنمدينةالرياضالجميلة';
+const UNBROKEN = 'عبدالرحمنمحمدعبداللهالحسينيالقرشيالهاشميمنمدينةالرياضالجميلة';
 
 export async function seedLongNames(): Promise<void> {
   const seed = (name: string) =>
@@ -15,7 +15,7 @@ export async function seedLongNames(): Promise<void> {
   await Promise.all([seed(SPACED), seed(UNBROKEN)]);
 }
 
-/** Opens the move dialog of the spaced card through its «نقل إلى…» button. */
+/** Opens the move dialog of the spaced card through its move button. */
 export async function openMove(page: Page, words: typeof ar): Promise<void> {
   const name = words.crm.pipeline.card.moveSpoken.replace('{name}', SPACED);
   await page.getByRole('button', { name }).first().click();
