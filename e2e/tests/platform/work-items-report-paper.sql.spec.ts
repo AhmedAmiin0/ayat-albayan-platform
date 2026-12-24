@@ -21,11 +21,8 @@ async function report(tx: Tx, status: 'ready' | 'failed' | 'rendering' | 'pendin
 const setStatus = (tx: Tx, id: string, status: string) =>
   tx`update public.lesson_reports set pdf_status = ${status}::public.pdf_status where id = ${id}`;
 
-const askMissing = async (tx: Tx, quietBefore: string | null = null) =>
-  (
-    await tx<{ n: number }[]>`
-    select public.ask_missing_report_papers(${quietBefore}::timestamptz) as n`
-  )[0]?.n;
+const askMissing = async (tx: Tx) =>
+  (await tx<{ n: number }[]>`select public.ask_missing_report_papers() as n`)[0]?.n;
 
 const states = (tx: Tx, id: string) =>
   tx<{ key: string; state: string }[]>`select key, state from public.work_items
@@ -42,11 +39,7 @@ test.describe('the report asks for its paper (SQL)', () => {
       await setStatus(tx, id, 'pending');
       await setStatus(tx, id, 'pending');
       expect(await states(tx, id)).toEqual([{ key: `${id}:1`, state: 'open' }]);
-      expect((await itemOf(tx, `${id}:1`, KIND)).payload).toEqual({
-        report_id: id,
-        round: 1,
-        quiet: false,
-      });
+      expect((await itemOf(tx, `${id}:1`, KIND)).payload).toEqual({ report_id: id, round: 1 });
     });
   });
 
@@ -94,12 +87,15 @@ test.describe('the report asks for its paper (SQL)', () => {
     });
   });
 
-  test('a report of a restored copy gets a quiet one', async () => {
+  test('a quiet report stays quiet when it fails and an admin asks again', async () => {
     await rolledBack(async (tx) => {
-      await askMissing(tx);
       const { id } = await report(tx, 'pending');
-      expect(await askMissing(tx, '2099-01-01T00:00:00Z')).toBe(1);
-      expect((await itemOf(tx, `${id}:1`, KIND)).payload).toMatchObject({ quiet: true });
+      await tx`update public.lesson_reports set paper_quiet = true where id = ${id}`;
+      await setStatus(tx, id, 'failed');
+      await setStatus(tx, id, 'pending');
+      expect(await states(tx, id)).toEqual([{ key: `${id}:1`, state: 'open' }]);
+      const [row] = await tx`select paper_quiet from public.lesson_reports where id = ${id}`;
+      expect(row).toEqual({ paper_quiet: true });
     });
   });
 });

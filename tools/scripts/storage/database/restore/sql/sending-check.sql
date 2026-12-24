@@ -14,12 +14,14 @@ select 'values', concat_ws(' ',
   (select md5(coalesce(string_agg(concat_ws(' ', id, session_id), ',' order by id), ''))
    from public.web_push_subscriptions));
 
--- A report whose PDF waits tells its family once it is made, unless its item is quiet.
+-- A report whose PDF waits tells its family once it is made, unless it is quiet.
 \set loud 0
-select to_regclass('public.work_items') is not null as papers \gset
+select exists (select from information_schema.columns
+               where table_schema = 'public' and table_name = 'lesson_reports'
+                 and column_name = 'paper_quiet') as papers \gset
 \if :papers
-select count(*) as loud from public.work_items
-where state = 'open' and kind = 'report.paper' and not (payload @> '{"quiet": true}') \gset
+select count(*) as loud from public.lesson_reports
+where status = 'submitted' and pdf_status in ('pending', 'rendering') and not paper_quiet \gset
 \endif
 
 -- The three master switches are asked by name: this must not trust the list of what was turned off.

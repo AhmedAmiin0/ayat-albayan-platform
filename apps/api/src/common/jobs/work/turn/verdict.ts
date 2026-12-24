@@ -17,8 +17,10 @@ const spread = (ms: number, random: () => number): number => Math.round(ms * (0.
 
 const triesOf = (pausesMs: readonly number[]): number => pausesMs.length + 1;
 
+/** `first_due_at` starts again at the first refusal, so a day counts from the second one on. */
 const refusedTooLong = ({ item, now }: VerdictFacts): boolean =>
-  item.waits + 1 >= MAX_WAITS || now.getTime() - Date.parse(item.first_due_at) >= DAY;
+  item.waits + 1 >= MAX_WAITS ||
+  (item.waits > 0 && now.getTime() - Date.parse(item.first_due_at) >= DAY);
 
 /** 30 s after the first refusal in a row, doubling to 5 min. */
 export const restMs = (refusals: number): number =>

@@ -22,7 +22,7 @@ describe('ReportPaperTaker: when it prints', () => {
   it('inside the edit window: waits, the row stays pending, nothing is printed', async () => {
     const t = paperWorld();
     t.w.row.from = inMinutes(9);
-    const end = { state: 'planned', due_at: inMinutes(1).toISOString() };
+    const end = { state: 'planned', wait_ms: 60_000 };
     await expect(t.taker.take(job())).resolves.toEqual(end);
     expect(t.w).toMatchObject({ row: { status: 'pending' }, printed: [] });
   });
@@ -41,12 +41,6 @@ describe('ReportPaperTaker: when it prints', () => {
     expect(t.w.sent.size).toBe(0);
   });
 
-  it('a quiet one (a restored copy) is printed without a message, whatever the rules say', async () => {
-    const t = paperWorld({ fail: true });
-    await expect(t.taker.take(job({ quiet: true }))).resolves.toEqual(DONE);
-    expect(t.w.row.status).toBe('ready');
-    expect(t.queries.queueMessages).not.toHaveBeenCalled();
-  });
 });
 
 describe('ReportPaperTaker: edited while it prints', () => {
@@ -79,6 +73,24 @@ describe('ReportPaperTaker: edited while it prints', () => {
 });
 
 describe('ReportPaperTaker: cut off by the clock or a stop', () => {
+  it('cut before the print began: nothing is printed', async () => {
+    const t = paperWorld();
+    const cut = new AbortController();
+    t.repo.start.mockImplementationOnce(() => {
+      cut.abort(new Error('too long'));
+      return Promise.resolve(true);
+    });
+    await expect(t.taker.take(job({}, cut.signal))).rejects.toThrow('too long');
+    expect(t.publisher.print).not.toHaveBeenCalled();
+  });
+
+  it('the upload hangs on the same cut', async () => {
+    const t = paperWorld();
+    const cut = new AbortController();
+    await t.taker.take(job({}, cut.signal));
+    expect(t.publisher.store).toHaveBeenCalledWith({ text: 'first' }, cut.signal);
+  });
+
   it('a render that ends after the cut is not stored', async () => {
     const t = paperWorld();
     const cut = new AbortController();

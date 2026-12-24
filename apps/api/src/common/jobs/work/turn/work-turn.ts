@@ -24,6 +24,7 @@ function outcomeOfError(signal: AbortSignal): TryOutcome {
 
 async function tryOnce(taker: WorkTaker, job: WorkJob): Promise<TryOutcome> {
   try {
+    job.signal.throwIfAborted();
     const taking = async () => workEnd.parse(await taker.take(job));
     return await Promise.race([taking(), cutOff(job.signal)]);
   } catch (e) {

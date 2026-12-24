@@ -119,7 +119,8 @@ declare
   v_now timestamptz;
   v_free int;
 begin
-  if (p ->> 'lane') is null or v_hold is null or v_hold <= interval '0' then
+  if (p ->> 'lane') is null or (p ->> 'at_once') is null
+     or v_hold is null or v_hold <= interval '0' then
     raise exception 'claim_work: bad arguments' using errcode = '22023';
   end if;
   perform pg_advisory_xact_lock(hashtextextended('work_lane:' || (p ->> 'lane'), 0));
@@ -153,10 +154,12 @@ begin
 end
 $$;
 
--- p_result: {state: done | failed | retry | later | planned | returned, code, wait_ms, due_at}. Only
--- the token of the present hold counts: a process that came too late changes nothing (false).
--- retry used a try; later, planned and returned give it back. With a newer item of its subject open,
--- one that is not done ends as replaced. A failed one writes its event in the same commit.
+-- p_result: {state: done | failed | retry | later | planned | returned, code, wait_ms}. Only the
+-- token of the present hold counts: a process that came too late changes nothing (false). retry used
+-- a try; later, planned and returned give it back. first_due_at starts again at a planned end and at
+-- the first refusal, so an item that waited long for a process is not given up for its age. With a
+-- newer item of its subject open, one that is not done ends as replaced. A failed one writes its
+-- event in the same commit.
 create or replace function public.finish_work(p_id bigint, p_token uuid, p_result jsonb)
   returns boolean
   language plpgsql security definer set search_path = '' as $$
@@ -195,13 +198,15 @@ begin
     return true;
   end if;
 
-  v_due := coalesce((p_result ->> 'due_at')::timestamptz, v_now
-    + make_interval(secs => coalesce((p_result ->> 'wait_ms')::numeric, 0)::float8 / 1000));
+  v_due := v_now
+    + make_interval(secs => coalesce((p_result ->> 'wait_ms')::numeric, 0)::float8 / 1000);
   update public.work_items w
      set token = null, code = v_code, due_at = v_due,
          tries = case when v_state = 'retry' then w.tries else greatest(w.tries - 1, 0) end,
          waits = case v_state when 'later' then w.waits + 1 when 'planned' then 0 else w.waits end,
-         first_due_at = case when v_state = 'planned' then v_due else w.first_due_at end,
+         first_due_at = case when v_state = 'planned' then v_due
+                             when v_state = 'later' and w.waits = 0 then v_now
+                             else w.first_due_at end,
          useful_until = case when v_state = 'planned' then v_due + interval '14 days'
                              else w.useful_until end
    where w.id = p_id;
@@ -248,16 +253,20 @@ begin
 end
 $$;
 
-alter table public.lesson_reports add column if not exists paper_round int not null default 0;
+alter table public.lesson_reports
+  add column if not exists paper_round int not null default 0,
+  add column if not exists paper_quiet boolean not null default false;
 comment on column public.lesson_reports.paper_round is
   'Raised each time the report asks for its PDF; the work item report.paper carries it.';
+comment on column public.lesson_reports.paper_quiet is
+  'It waited for its PDF in a restored copy: the PDF is made and nobody is told, also on a retry.';
 
 create or replace function public.ask_report_paper() returns trigger
   language plpgsql security definer set search_path = '' as $$
 begin
   new.paper_round := old.paper_round + 1;
   perform public.enqueue_work('report.paper', new.id::text, new.id || ':' || new.paper_round,
-    jsonb_build_object('report_id', new.id, 'round', new.paper_round, 'quiet', false));
+    jsonb_build_object('report_id', new.id, 'round', new.paper_round));
   return new;
 end
 $$;
@@ -268,10 +277,8 @@ create trigger lesson_reports_ask_paper before update of pdf_status on public.le
   execute function public.ask_report_paper();
 
 -- A submitted report that waits for its PDF without an open item gets one; says how many (0 when
--- all is well). A report first sent before p_quiet_before (a restored copy) is printed and nobody
--- is told.
-create or replace function public.ask_missing_report_papers(p_quiet_before timestamptz default null)
-  returns int
+-- all is well).
+create or replace function public.ask_missing_report_papers() returns int
   language sql security definer set search_path = '' as $$
   with raised as (
     update public.lesson_reports r set paper_round = r.paper_round + 1
@@ -279,10 +286,10 @@ create or replace function public.ask_missing_report_papers(p_quiet_before times
        and not exists (select 1 from public.work_items w
                        where w.kind = 'report.paper' and w.subject = r.id::text
                          and w.state = 'open')
-    returning r.id, r.paper_round, coalesce(r.submitted_at < p_quiet_before, false) as quiet
+    returning r.id, r.paper_round
   )
   select count(public.enqueue_work('report.paper', r.id::text, r.id || ':' || r.paper_round,
-    jsonb_build_object('report_id', r.id, 'round', r.paper_round, 'quiet', r.quiet)))::int
+    jsonb_build_object('report_id', r.id, 'round', r.paper_round)))::int
   from raised r;
 $$;
 
@@ -292,7 +299,7 @@ begin
   foreach f in array array[
     'enqueue_work(text, text, text, jsonb, jsonb)', 'enqueue_work_items(jsonb)',
     'due_work(text[], int)', 'claim_work(jsonb)', 'finish_work(bigint, uuid, jsonb)',
-    'work_health()', 'clean_work_items()', 'ask_missing_report_papers(timestamptz)',
+    'work_health()', 'clean_work_items()', 'ask_missing_report_papers()',
     'ask_report_paper()'] loop
     execute format('revoke execute on function public.%s from public, anon, authenticated', f);
     execute format('grant execute on function public.%s to service_role', f);
@@ -304,9 +311,9 @@ select public.ask_missing_report_papers();
 
 -- MANUAL ROLLBACK (only after the code rollback):
 --   drop trigger lesson_reports_ask_paper on public.lesson_reports;
---   drop function public.ask_report_paper(), public.ask_missing_report_papers(timestamptz),
+--   drop function public.ask_report_paper(), public.ask_missing_report_papers(),
 --     public.clean_work_items(), public.work_health(), public.finish_work(bigint, uuid, jsonb),
 --     public.claim_work(jsonb), public.due_work(text[], int), public.enqueue_work_items(jsonb),
 --     public.enqueue_work(text, text, text, jsonb, jsonb);
---   alter table public.lesson_reports drop column paper_round;
+--   alter table public.lesson_reports drop column paper_round, drop column paper_quiet;
 --   drop table public.work_items;

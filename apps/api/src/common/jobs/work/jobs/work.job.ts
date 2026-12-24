@@ -27,7 +27,12 @@ export class WorkJob implements OnApplicationBootstrap, BeforeApplicationShutdow
 
   onApplicationBootstrap(): void {
     const off = loadEnv().WORK_OFF;
-    if (off.length > 0) this.log.warn(`WORK_OFF: ${off.join(', ')} waits in work_items`);
+    const waits = off.filter((kind) => this.takers.knows(kind));
+    const unknown = off.filter((kind) => !this.takers.knows(kind));
+    if (waits.length > 0) this.log.warn(`WORK_OFF: ${waits.join(', ')} waits in work_items`);
+    if (unknown.length > 0) {
+      this.log.warn(`WORK_OFF: no kind of work is called ${unknown.join(', ')}`);
+    }
     this.delivery.start(this.takers.open(off));
   }
 

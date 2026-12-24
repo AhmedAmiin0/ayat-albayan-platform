@@ -9,7 +9,7 @@ import { loadFamilyExtras, type FamilyExtras } from './v2/family-source';
 const REPORT_COLUMNS =
   'id, lesson_id, student_id, teacher_id, attendance, program, recited, new_memorization, revision, theory, ' +
   'grade_recitation, grade_memorization, grade_revision, grade_tajweed, grade_engagement, ' +
-  'grade_commitment, grade_overall, notes, homework, next_plan, version, form_version, content, submitted_at, sent_at, public_id, ' +
+  'grade_commitment, grade_overall, notes, homework, next_plan, version, form_version, content, submitted_at, sent_at, paper_quiet, public_id, ' +
   'attachments:report_attachments(id, mime, size, created_at)';
 
 export interface ReportRow {
@@ -40,6 +40,8 @@ export interface ReportRow {
   submitted_at: string | null;
   /** The family's report_ready went out (the sender stamps it); null before. */
   sent_at: string | null;
+  /** A report that waited in a restored copy: it gets its PDF, and nobody is told again. */
+  paper_quiet: boolean;
   /** The live page's opaque id (/report/<public_id>), the link templates' button. */
   public_id: string;
   /** The teacher's files, linked from the PDF; absent in fixtures that predate them. */

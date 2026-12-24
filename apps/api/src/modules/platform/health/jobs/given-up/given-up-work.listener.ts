@@ -21,7 +21,10 @@ const OWN_WORDS: ReadonlyMap<string, () => GivenUpText> = new Map([
   ],
 ]);
 
-/** work_item.failed → one admin bell a day and kind, as GivenUpAlerts does for lost events. */
+/**
+ * work_item.failed → one admin bell a day and kind, as GivenUpAlerts does for lost events. A bell
+ * that cannot be written is only logged (notifyAdmins); the report itself still shows it failed.
+ */
 @Injectable()
 export class GivenUpWorkListener implements OnModuleInit {
   constructor(

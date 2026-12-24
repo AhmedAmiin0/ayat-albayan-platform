@@ -20,10 +20,15 @@ const APPLY: Apply = {
   done: (r) => Object.assign(r, { state: 'done', code: null }),
   failed: (r, f) => Object.assign(r, { state: 'failed', code: f.code }),
   retry: again,
-  later: (r, f, now) => (giveBack(r), (r.waits += 1), again(r, f, now)),
+  later: (r, f, now) => {
+    giveBack(r);
+    if (r.waits === 0) r.firstDueAt = now;
+    r.waits += 1;
+    again(r, f, now);
+  },
   returned: (r, _f, now) => (giveBack(r), (r.dueAt = now)),
-  planned: (r, f) => {
-    const at = Date.parse(f.due_at);
+  planned: (r, f, now) => {
+    const at = now + f.wait_ms;
     giveBack(r);
     Object.assign(r, { waits: 0, dueAt: at, firstDueAt: at, usefulUntil: at + USEFUL_MS });
   },

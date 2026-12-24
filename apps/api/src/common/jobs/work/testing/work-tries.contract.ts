@@ -4,6 +4,7 @@ import { DONE, probeTaker } from './probe.work';
 import type { WorkHarnessFactory } from './work-delivery.contract.types';
 
 const MINUTE = 60_000;
+const DAY = 24 * 60 * MINUTE;
 const down = () => Promise.reject(new Error('down'));
 
 /** What every WorkDelivery adapter must do with one item: tries, refusals, dead processes. */
@@ -97,10 +98,27 @@ export function workTriesContract(name: string, make: WorkHarnessFactory): void 
       expect(h.row(id)).toMatchObject({ state: 'failed', code: 'busy' });
     });
 
+    it('an old item is not given up at its first refusal, but after a day of them', async () => {
+      const h = make();
+      const taker = probeTaker(() => Promise.resolve({ state: 'later', code: 'busy' }));
+      const id = await h.ask({});
+      h.passTime(3 * DAY);
+      const process = h.process();
+      process.start([taker]);
+      await process.look('paper');
+      expect(h.row(id)).toMatchObject({ state: 'open', waits: 1 });
+      h.passTime(DAY - MINUTE);
+      await process.look('paper');
+      expect(h.row(id)).toMatchObject({ state: 'open', waits: 2 });
+      h.passTime(5 * MINUTE);
+      await process.look('paper');
+      await process.stop(1_000);
+      expect(h.row(id)).toMatchObject({ state: 'failed', code: 'busy' });
+    });
+
     it('planned waits for its time and uses no try', async () => {
       const h = make();
-      const due_at = new Date(Date.parse('2026-12-24T12:00:00Z') + 10 * MINUTE).toISOString();
-      const ends: WorkEnd[] = [{ state: 'planned', due_at }, DONE];
+      const ends: WorkEnd[] = [{ state: 'planned', wait_ms: 10 * MINUTE }, DONE];
       const taker = probeTaker(() => Promise.resolve(ends.shift() ?? DONE));
       const id = await h.ask({});
       const process = h.process();

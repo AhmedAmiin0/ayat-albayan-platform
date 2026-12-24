@@ -15,8 +15,8 @@ const code = z.string().regex(/^[a-z][a-z0-9_]{0,59}$/);
 /** How a taker's turn ends when it does not throw (a thrown error is one try used). */
 export const workEnd = z.discriminatedUnion('state', [
   z.strictObject({ state: z.literal('done') }),
-  /** Meant to wait until then: no try used, and its age starts there. */
-  z.strictObject({ state: z.literal('planned'), due_at: z.iso.datetime() }),
+  /** Meant to wait so long yet: no try used, and its age starts there. */
+  z.strictObject({ state: z.literal('planned'), wait_ms: z.int().nonnegative() }),
   /** Refused before it began (a service is busy or away): no try used, the lane rests. */
   z.strictObject({ state: z.literal('later'), code }),
   /** No more tries. */

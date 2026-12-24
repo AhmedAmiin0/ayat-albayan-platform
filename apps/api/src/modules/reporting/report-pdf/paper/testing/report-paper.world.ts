@@ -15,7 +15,6 @@ import type { ProcessOptions, Step, Through, World } from './report-paper.world.
 export const PAYLOAD = {
   report_id: '0b6c1d2e-3f40-4a51-8b62-7c8d9e0f1a2b',
   round: 1,
-  quiet: false,
 };
 
 export const newWorld = (): World => ({

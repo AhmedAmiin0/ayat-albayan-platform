@@ -5,7 +5,7 @@ import { lookAgain } from '@/modules/reporting/report-pdf/ready/render-cutoff';
 import { ReportPdfPublisher } from '@/modules/reporting/report-pdf/report-pdf.publisher';
 import { ReportPdfRepo } from '@/modules/reporting/report-pdf/report-pdf.repo';
 import { ReportPaperRepo } from './report-paper.repo';
-import type { ReportPaperPayload, reportPaperPayload } from './report-paper.schemas';
+import type { reportPaperPayload } from './report-paper.schemas';
 import type { PaperTurn } from './report-paper.types';
 import { reportPaper } from './report-paper.work';
 
@@ -36,9 +36,9 @@ export class ReportPaperTaker implements WorkTaker<typeof reportPaperPayload> {
     const now = new Date();
     // Looked at again within a minute, so a window made shorter counts for this report too.
     if (paper.from > now) {
-      return { state: 'planned', due_at: lookAgain(paper.from, now).toISOString() };
+      return { state: 'planned', wait_ms: lookAgain(paper.from, now).getTime() - now.getTime() };
     }
-    const tells = await this.tells(payload);
+    const tells = await this.tells(payload.report_id);
     // Before the print: a report is never ready while it is unknown whether the family is told.
     if (tells === null) return { state: 'later', code: 'rules_unread' };
     if (await this.repo.start(payload)) await this.make(payload, { tells, signal });
@@ -59,8 +59,7 @@ export class ReportPaperTaker implements WorkTaker<typeof reportPaperPayload> {
   }
 
   /** null: the notification rules could not be read. */
-  private async tells({ quiet, report_id: id }: ReportPaperPayload): Promise<boolean | null> {
-    if (quiet) return false;
+  private async tells(id: string): Promise<boolean | null> {
     const rule = await this.policy.known('report_ready');
     if (rule?.enabled === false) this.log.log(`report_ready off: report ${id} is sent to nobody`);
     return rule?.enabled ?? null;
@@ -68,6 +67,7 @@ export class ReportPaperTaker implements WorkTaker<typeof reportPaperPayload> {
 
   private async make(turn: PaperTurn, how: { tells: boolean; signal: AbortSignal }): Promise<void> {
     const { tells, signal } = how;
+    signal.throwIfAborted();
     const mine = async (): Promise<boolean> => {
       signal.throwIfAborted();
       return (await this.repo.wanted(turn)) !== null;
@@ -78,7 +78,7 @@ export class ReportPaperTaker implements WorkTaker<typeof reportPaperPayload> {
     try {
       const printed = await this.publisher.print(turn.report_id, new Date());
       if (!(await mine())) return;
-      const { path, messages } = await this.publisher.store(printed);
+      const { path, messages } = await this.publisher.store(printed, signal);
       if (!(await mine())) return;
       if (tells) await this.messages.queueMessages(messages);
       await this.repo.ready(turn, path);

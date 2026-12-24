@@ -24,7 +24,7 @@ const ago = (ms: number) => new Date(NOW.getTime() - ms).toISOString();
 describe('verdictOf: what a try leads to', () => {
   it.each([
     { state: 'done' } as const,
-    { state: 'planned', due_at: '2026-12-24T12:10:00.000Z' } as const,
+    { state: 'planned', wait_ms: 600_000 } as const,
     { state: 'returned' } as const,
   ])('$state is stored as it is', (outcome) => {
     expect(verdictOf(outcome, facts({ tries: 3, waits: 49 }))).toEqual(outcome);
@@ -73,8 +73,9 @@ describe('verdictOf: what a try leads to', () => {
   it.each([
     ['the 49th round still waits', { waits: 48 }, 'later'],
     ['the 50th round ends it', { waits: 49 }, 'give_up'],
-    ['just under a day still waits', { first_due_at: ago(24 * HOUR - 1) }, 'later'],
-    ['a whole day ends it', { first_due_at: ago(24 * HOUR) }, 'give_up'],
+    ['just under a day still waits', { waits: 1, first_due_at: ago(24 * HOUR - 1) }, 'later'],
+    ['a whole day ends it', { waits: 1, first_due_at: ago(24 * HOUR) }, 'give_up'],
+    ['the first refusal never does, however old it is', { first_due_at: ago(72 * HOUR) }, 'later'],
   ])('later: %s', (_name, item, state) => {
     expect(verdictOf({ state: 'later', code: 'busy' }, facts(item))).toMatchObject({ state });
   });

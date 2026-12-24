@@ -11,6 +11,8 @@ import type { LaneOptions } from './table.types';
 const TIMING = { firstMs: 30_000, everyMs: 5_000, intervalFrom: 'first' } as const;
 /** Past a turn's limit, so an item in hand never becomes anybody's while its taker still runs. */
 const HOLD_SLACK_MS = 10_000;
+/** The item was not tried, so whoever refused before may refuse still. */
+const SAYS_NOTHING = new Set<WorkFinish['state']>(['planned', 'returned']);
 
 /** One lane of the table delivery: look → claim → turn → finish, until nothing is due. */
 export class TableLane {
@@ -83,6 +85,7 @@ export class TableLane {
 
   /** A refusal rests the whole lane: what refused one item refuses the next one too. */
   private note(finish: WorkFinish): void {
+    if (SAYS_NOTHING.has(finish.state)) return;
     const refused = finish.state === 'later';
     this.refusals = refused ? this.refusals + 1 : 0;
     this.restUntil = refused ? this.opts.now().getTime() + finish.wait_ms : 0;

@@ -54,7 +54,15 @@ export function claim(tx: Tx, asked: Claim = {}) {
   return tx<Item[]>`select * from public.claim_work(${tx.json(p)})`;
 }
 
-/** finish_work's answer of a taker: {state, code, wait_ms, due_at}. */
+/** One new item, claimed once. */
+export async function held(tx: Tx, subject = 'a'): Promise<Item> {
+  await ask(tx, { subject, key: `${subject}:1` });
+  const [item] = await claim(tx, { atOnce: 9 });
+  if (!item) throw new Error('nothing claimed');
+  return item;
+}
+
+/** finish_work's answer of a taker: {state, code, wait_ms}. */
 export type Result = Record<'state', string> & Record<string, string | number>;
 
 /** false when `item` is no longer held with this token. */

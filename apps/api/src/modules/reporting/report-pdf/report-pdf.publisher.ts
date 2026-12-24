@@ -69,9 +69,11 @@ export class ReportPdfPublisher {
 
   /**
    * Overwrites the object: a re-rendered (edited) report keeps its path (R-REP-04). Same path and
-   * messages for v1 and v2 (readyMessages: the link templates once approved).
+   * messages for v1 and v2 (readyMessages: the link templates once approved). `signal` ends the
+   * upload: one that hangs must not land over the next text.
    */
-  async store({ body, source, links, now, minutes }: Printed): Promise<Published> {
+  async store(printed: Printed, signal?: AbortSignal): Promise<Published> {
+    const { body, source, links, now, minutes } = printed;
     const { student_id: studentId, lesson_id: lessonId } = source.report;
     // The stored path («minio:…» once MinIO keeps new files, docs/45) is what the report row keeps.
     const path = await this.storage.upload({
@@ -79,7 +81,9 @@ export class ReportPdfPublisher {
       path: reportPdfPath({ studentId, lessonId }),
       body,
       contentType: 'application/pdf',
+      signal,
     });
+    if (source.report.paper_quiet) return { path, messages: [] };
     const approved = await this.templates.approved();
     const messages = readyMessages({ source, ...links, now, pdfPath: path, approved, minutes });
     return { path, messages };

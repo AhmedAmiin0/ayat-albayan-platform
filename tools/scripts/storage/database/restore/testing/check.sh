@@ -2,8 +2,8 @@
 # The steps that only db-restore-check.yml has: a source with invented rows, the three files of a
 # night, what must be true after the start, the saved keys, the damages. No row here is real, so
 # every program may say in its own words what went wrong.
-# Usage: check.sh tests|source|rows|night|leave|target|names|vault|damage. In: WORK, TARGET_URL,
-# which must be the local one: a person has the address of a real database in it.
+# Usage: check.sh tests|source|rows|night|leave|target|names|papers|vault|damage. In: WORK and
+# TARGET_URL, which must be the local one: a person has the address of a real database in it.
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -109,6 +109,14 @@ check_names() {
     fail "the names that were handed over are not those of the saved keys"
 }
 
+# After sending.sh: what a worker of the restored academy finds. A quiet report tells nobody.
+check_papers() {
+  [ "$(ask -c "select count(*) || '|' || count(*) filter (where r.paper_quiet)
+    from public.work_items w join public.lesson_reports r on r.id::text = w.subject
+    where w.kind = 'report.paper' and w.state = 'open'")" = '1|1' ] ||
+    fail "the report that waited in the copy is lost, asked twice, or would tell its family again"
+}
+
 # Twice: the first makes the keys, the second meets them and must change nothing.
 load_vault() {
   for _ in 1 2; do ask -f "$here/../sql/vault-load.sql" < "$WORK/vault.json"; done
@@ -134,6 +142,7 @@ case "${1:-}" in
   leave) leave_source ;;
   target) check_target ;;
   names) check_names ;;
+  papers) check_papers ;;
   vault) load_vault ;;
   damage) damage ;;
   *) fail "check.sh has no such step" ;;

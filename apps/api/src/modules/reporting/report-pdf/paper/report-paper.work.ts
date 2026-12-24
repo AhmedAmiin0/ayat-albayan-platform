@@ -5,7 +5,6 @@ import { reportPaperPayload } from './report-paper.schemas';
 export const reportPaper = defineWork({
   kind: 'report.paper',
   lane: 'paper',
-  reaches: 'inside',
   payload: reportPaperPayload,
   subject: (p) => p.report_id,
   key: (p) => `${p.report_id}:${String(p.round)}`,

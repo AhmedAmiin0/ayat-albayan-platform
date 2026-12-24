@@ -75,6 +75,14 @@ describe('runTurn: one try of one item', () => {
     expect(taker.gaveUp).not.toHaveBeenCalled();
   });
 
+  it('a process that stops already starts no taker and gives the item back', async () => {
+    const taker = probeTaker(() => new Promise(() => undefined));
+    await expect(turn(taker, {}, AbortSignal.abort(new WorkStopped()))).resolves.toEqual({
+      state: 'returned',
+    });
+    expect(taker.take).not.toHaveBeenCalled();
+  });
+
   it('gaveUp that throws is asked again later, and the item keeps its code', async () => {
     const taker = probeTaker(() => Promise.reject(new Error('down')));
     taker.gaveUp.mockRejectedValue(new Error('db away'));

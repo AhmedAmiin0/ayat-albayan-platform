@@ -9,10 +9,13 @@ export class WorkTakers {
 
   constructor(@Inject(WORK_KINDS) private readonly byImportance: readonly string[]) {}
 
+  knows(kind: string): boolean {
+    return this.byImportance.includes(kind);
+  }
+
   register(taker: WorkTaker): void {
     const { kind } = taker.spec;
-    const known = this.byImportance.includes(kind);
-    if (!known) throw new Error(`work kind ${kind} has no place in KINDS_BY_IMPORTANCE`);
+    if (!this.knows(kind)) throw new Error(`work kind ${kind} has no place in KINDS_BY_IMPORTANCE`);
     if (this.takers.has(kind)) throw new Error(`work kind ${kind} has two takers`);
     this.takers.set(kind, taker);
   }

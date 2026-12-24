@@ -51,7 +51,7 @@ export class ReportPaperRepo {
 
   /** An item for each report that waits without one; says how many. */
   async askMissing(): Promise<number> {
-    const { data, error } = await this.db.rpc('ask_missing_report_papers', {});
+    const { data, error } = await this.db.rpc('ask_missing_report_papers');
     if (error) throw pgError(error);
     return data;
   }

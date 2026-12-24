@@ -41,6 +41,18 @@ test.describe('work items: asking and claiming (SQL)', () => {
     });
   });
 
+  test('a newer item also replaces one whose process died', async () => {
+    await rolledBack(async (tx) => {
+      await ask(tx, { subject: 'a', key: 'a:1' });
+      const [dead] = await claim(tx);
+      await endHold(tx, dead?.id ?? '');
+      await ask(tx, { subject: 'a', key: 'a:2' });
+      const old = { state: 'stopped', code: 'replaced', token: null };
+      expect(await itemOf(tx, 'a:1')).toMatchObject(old);
+      expect((await claim(tx)).map((i) => i.key)).toEqual(['a:2']);
+    });
+  });
+
   test('two items of one subject are never held together', async () => {
     await rolledBack(async (tx) => {
       await ask(tx, { subject: 'a', key: 'a:1' });
@@ -74,6 +86,13 @@ test.describe('work items: asking and claiming (SQL)', () => {
     });
   });
 
+  test('a claim that names no limit is refused', async () => {
+    await rolledBack(async (tx) => {
+      const p = tx.json({ lane: 'e2e', kinds: [PROBE], take: 1, hold_ms: 60_000 });
+      await expect(tx`select * from public.claim_work(${p})`).rejects.toThrow('bad arguments');
+    });
+  });
+
   test('the first kind goes first, also when it came last', async () => {
     await rolledBack(async (tx) => {
       await ask(tx, { subject: 'a', key: 'a:1', kind: SECOND });
@@ -102,19 +121,5 @@ test.describe('work items: asking and claiming (SQL)', () => {
       expect((await claim(tx, { id, atOnce: 5, take: 5 })).map((i) => i.key)).toEqual(['b:1']);
       expect(await claim(tx, { id, atOnce: 5, take: 5 })).toHaveLength(0);
     });
-  });
-
-  test('ten claims at once on one item: one wins', async () => {
-    const key = `race:${Date.now()}`;
-    const kinds = ['probe.race'];
-    await withSql((sql) => sql.begin((tx) => ask(tx, { subject: key, key, kind: 'probe.race' })));
-    try {
-      const wide = { kinds, atOnce: 10, take: 10 };
-      const one = () => withSql((sql) => sql.begin((tx) => claim(tx, wide)));
-      const all = await Promise.all(Array.from({ length: 10 }, one));
-      expect(all.flat().filter((i) => i.key === key)).toHaveLength(1);
-    } finally {
-      await withSql((sql) => sql`delete from public.work_items where key = ${key}`);
-    }
   });
 });

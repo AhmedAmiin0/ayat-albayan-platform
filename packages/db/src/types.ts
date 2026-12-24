@@ -3219,6 +3219,7 @@ export type Database = {
           new_memorization: string | null;
           next_plan: string | null;
           notes: string | null;
+          paper_quiet: boolean;
           paper_round: number;
           pdf_error: string | null;
           pdf_path: string | null;
@@ -3256,6 +3257,7 @@ export type Database = {
           new_memorization?: string | null;
           next_plan?: string | null;
           notes?: string | null;
+          paper_quiet?: boolean;
           paper_round?: number;
           pdf_error?: string | null;
           pdf_path?: string | null;
@@ -3293,6 +3295,7 @@ export type Database = {
           new_memorization?: string | null;
           next_plan?: string | null;
           notes?: string | null;
+          paper_quiet?: boolean;
           paper_round?: number;
           pdf_error?: string | null;
           pdf_path?: string | null;
@@ -7293,7 +7296,7 @@ export type Database = {
       build_assistant_statement: { Args: { p_statement: string }; Returns: Json };
       cancel_unused_package: { Args: { p: Json }; Returns: Json };
       change_course: { Args: { p: Json }; Returns: Json };
-      ask_missing_report_papers: { Args: { p_quiet_before?: string }; Returns: number };
+      ask_missing_report_papers: { Args: Record<PropertyKey, never>; Returns: number };
       claim_domain_events: {
         Args: { p_limit: number; p_stale_before: string; p_token: string };
         Returns: Database['public']['Tables']['domain_events']['Row'][];

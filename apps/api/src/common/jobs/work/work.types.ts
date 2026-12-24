@@ -6,8 +6,6 @@ export interface WorkSpec<P extends z.ZodObject = z.ZodObject> {
   /** «report.paper»; the SQL that enqueues it writes the same text. */
   readonly kind: string;
   readonly lane: WorkLane;
-  /** outside: a turn may reach a person or another company, so a restored copy must not run it. */
-  readonly reaches: 'outside' | 'inside';
   /** A strict object of ids, numbers and closed lists. A new shape is a new kind. */
   readonly payload: P;
   /** Two items of one subject never run together, and a newer one replaces a waiting one. */
@@ -68,7 +66,7 @@ export interface WorkClaim {
 /** What finish_work stores: `retry` used a try; `later`, `planned` and `returned` give it back. */
 export type WorkFinish =
   | { state: 'done' }
-  | { state: 'planned'; due_at: string }
+  | { state: 'planned'; wait_ms: number }
   | { state: 'later' | 'retry'; code: string; wait_ms: number }
   | { state: 'returned' }
   | { state: 'failed'; code: string };

@@ -15,7 +15,6 @@ export const PROBE_LIMIT_MS = 200;
 const probeSpec = (kind: string): WorkSpec<Payload> => ({
   kind,
   lane: 'paper',
-  reaches: 'inside',
   payload,
   subject: (p) => String(p.n),
   key: (p) => String(p.n),

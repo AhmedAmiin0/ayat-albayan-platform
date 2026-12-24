@@ -4,8 +4,8 @@ import type { WorkTaker } from './work.types';
 
 /**
  * The working side: hands the rows of work_items to their takers. The row is the truth whatever
- * delivers it, so a delivery may lose everything it holds itself. Every adapter passes
- * testing/work-delivery.contract.ts.
+ * delivers it, so a delivery may lose everything it holds itself. Every adapter passes the
+ * contracts in testing/ (work-tries, work-lanes, work-rests).
  */
 export interface WorkDelivery {
   /** The takers whose kinds are open, the most important of a lane first. */

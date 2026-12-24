@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { probeTaker } from '@/common/jobs/work/testing/probe.work';
 import { WorkTakers } from '@/common/jobs/work/takers';
@@ -32,6 +33,19 @@ describe('WorkJob', () => {
     const t = job();
     t.job.onApplicationBootstrap();
     expect(t.delivery.start).toHaveBeenCalledWith([t.taker.second]);
+  });
+
+  it('WORK_OFF says which names it does not know, and only the known ones as off', () => {
+    const warn = vi.spyOn(Logger.prototype, 'warn').mockReturnValue(undefined);
+    vi.stubEnv('WORK_OFF', 'probe.first, probe-second');
+    const t = job();
+    t.job.onApplicationBootstrap();
+    expect(t.delivery.start).toHaveBeenCalledWith([t.taker.second]);
+    expect(warn.mock.calls.map(([text]) => String(text))).toEqual([
+      'WORK_OFF: probe.first waits in work_items',
+      'WORK_OFF: no kind of work is called probe-second',
+    ]);
+    warn.mockRestore();
   });
 
   it('a kick looks at its lane; without a lane, or with one it does not know, at all', async () => {

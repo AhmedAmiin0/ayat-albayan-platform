@@ -5,7 +5,6 @@ import { defineWork, requestOf } from './define-work';
 const slip = defineWork({
   kind: 'probe.slip',
   lane: 'paper',
-  reaches: 'inside',
   payload: z.strictObject({ id: z.string(), version: z.int() }),
   subject: (p) => p.id,
   key: (p) => `${p.id}:${String(p.version)}`,
