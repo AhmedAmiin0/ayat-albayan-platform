@@ -220,7 +220,7 @@ Never save `STORAGE_DRIVER=minio` before «اختبار الاتصال» passes:
 ## 5. Backups
 
 Daily copy of every bucket but `recordings` (REC-4: a deleted or expired recording must not live on in a
-backup; the Drive backup §5.1 leaves them out too) to `/var/backups/ayat-minio` with `deploy/staging/minio/backup.sh`: a one-shot
+backup; the Drive backup §5.1 leaves them out too) and `staff-papers` to `/var/backups/ayat-minio` with `deploy/staging/minio/backup.sh`: a one-shot
 container of the pinned MinIO image (it ships `mc`; run as uid 0 only to write the root-only folder) on the project network, with the app user's keys from `minio.env` (read
 and list is all it needs; never root). Host crontab (`crontab -e` as root):
 
@@ -233,6 +233,8 @@ so an accidental delete can be restored. Retention: nothing is pruned automatica
 write-once and small. When the folder grows, delete old per-bucket files by hand or empty the folder and let the
 next run copy everything again. The backup sits on the same disk; the off-host copy is the Google Drive backup below (§5.1). Restore: the same container with the root keys,
 `mc mirror /backup/<bucket> ayat/<bucket>`.
+The papers of the staff file (`staff-papers`, docs/81 §6) have no backup copy, here or on Drive: a deleted paper is
+gone from every disk, so a lost one is asked for again.
 
 Alternative, sparingly (a raw copy of MinIO's own format, only consistent with `ayat-minio` stopped):
 

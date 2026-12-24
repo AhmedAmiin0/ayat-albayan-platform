@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { BUCKETS } from '@/common/storage/storage.paths';
 import type { StorageEnv } from '@/config/env/env.storage';
 import { GoogleApiError, type GoogleConnection } from '@/modules/platform/google-sync';
 import type { DriveBackupData } from './drive-backup.data';
@@ -109,8 +110,8 @@ describe('DriveBackupRunner (docs/45 §5)', () => {
     expect(t.connection.authFailed).toHaveBeenCalledOnce();
   });
 
-  it('never backs up recordings (REC-4), every other bucket yes', () => {
-    expect(bucketsOf()).not.toContain('recordings');
-    expect(bucketsOf()).toContain('report-attachments');
+  it('never backs up recordings (REC-4) or staff papers, every other bucket yes', () => {
+    const left = Object.values(BUCKETS).filter((bucket) => !bucketsOf().includes(bucket));
+    expect(left.sort()).toEqual(['recordings', 'staff-papers']);
   });
 });

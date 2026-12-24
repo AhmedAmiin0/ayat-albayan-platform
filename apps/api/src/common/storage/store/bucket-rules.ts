@@ -53,7 +53,7 @@ export const BUCKET_RULES: Record<Bucket, BucketRule> = {
    * writes (migration 20261220000100, docs/74).
    */
   'lesson-books': { maxBytes: BOOK_MAX_BYTES_CEILING, mimes: ['application/pdf'] },
-  /** A photo or PDF of a contract, an identity or a certificate (docs/81-hr.md §3). */
+  /** A photo or PDF of a contract, an identity or a certificate (docs/81-hr.md §6). */
   'staff-papers': { maxBytes: 10 * MiB, mimes: [...PHOTOS, 'application/pdf'] },
 };
 

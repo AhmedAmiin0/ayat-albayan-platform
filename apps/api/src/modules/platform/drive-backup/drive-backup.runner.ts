@@ -38,11 +38,13 @@ interface RunInput {
 }
 
 /**
- * Every bucket but recordings (REC-4): a recording deleted by an admin or by retention must not
- * live on in a Drive archive.
+ * Recordings (REC-4) and staff papers (docs/81 §6): a file deleted by hand or by its keeping time
+ * must not live on in a Drive archive.
  */
+const NEVER_COPIED: ReadonlySet<Bucket> = new Set([BUCKETS.recordings, BUCKETS.staffPapers]);
+
 export const bucketsOf = (): Bucket[] =>
-  Object.values(BUCKETS).filter((b) => b !== BUCKETS.recordings);
+  Object.values(BUCKETS).filter((bucket) => !NEVER_COPIED.has(bucket));
 
 /**
  * One backup night (docs/45 §5): only with MINIO_DRIVE_BACKUP on, MinIO configured and the Google

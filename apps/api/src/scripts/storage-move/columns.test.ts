@@ -63,5 +63,8 @@ describe('storage-move column inventory (docs/45 §6)', () => {
     expect(columnsFor('payments')).toEqual([
       { table: 'payments', column: 'receipt_path', bucket: 'receipts' },
     ]);
+    expect(columnsFor('staff_papers')).toEqual([
+      { table: 'staff_papers', column: 'path', bucket: 'staff-papers' },
+    ]);
   });
 });
