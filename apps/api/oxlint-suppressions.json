@@ -8305,7 +8305,7 @@
       "count": 1
     },
     "stylistic/max-len": {
-      "count": 6
+      "count": 5
     }
   },
   "src/modules/teaching/lessons/tests/lessons.controller.test.ts": {
@@ -8455,7 +8455,7 @@
   },
   "src/modules/teaching/scheduling/occurrences/lesson-writer.ts": {
     "typescript/consistent-type-definitions": {
-      "count": 3
+      "count": 2
     },
     "stylistic/max-len": {
       "count": 3
