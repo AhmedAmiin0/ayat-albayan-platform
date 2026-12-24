@@ -1,4 +1,6 @@
+import { routeOwnerSchema, type RouteOwner } from '@ab/catalog';
 import {
+  courseBlockSchema,
   courseBodyPackage,
   dayTimesKeeping,
   type BookingRequest,
@@ -7,15 +9,22 @@ import {
   type SalesCourseView,
 } from '@ab/shared';
 import { courseEndsOn, timeGroups } from '@ab/schedule';
+import { z } from 'zod';
 
-// The assistant's course for the subscription she sold (R-ASST-01): the plan's
+// The course of a sold subscription (R-ASST-01, R-SCH-06): the plan's
 // package and length, the student's zone, one pick per weekday. Pure; the wizard only holds picks.
 
+/** A custom lesson count has no days a week: the assistant leaves it to staff who book. */
+const UNCOUNTED = z.record(routeOwnerSchema, courseBlockSchema.nullable()).readonly().decode({
+  sales: 'custom_count_admin',
+  admin: null,
+});
+
 /** Why the wizard cannot go on: the API's own reason, or days a week it could not count. */
-export function courseBlock(view: SalesCourseView): CourseBlock | null {
+export function courseBlock(view: SalesCourseView, mode: RouteOwner): CourseBlock | null {
   if (view.blocked) return view.blocked;
   if (!view.subscription) return 'subscription_required';
-  return view.perWeek === null ? 'custom_count_admin' : null;
+  return view.perWeek === null ? UNCOUNTED[mode] : null;
 }
 
 interface CourseInput {
@@ -27,10 +36,23 @@ interface CourseInput {
   requestId: string;
   /** A still-prefilled day keeps its own time, which stays DST-safe. */
   prefilled?: readonly PrefilledPick[];
+  /** Staff booking a package name it: the server waives the invoice and ends on its last lesson. */
+  linked?: boolean;
+  /** Confirmed to book outside the teacher's hours: the API skips only that check. */
+  outside?: boolean;
 }
 
+type StaffFlags = Pick<CourseInput, 'linked' | 'outside'>;
+
+/** What staff who book add: the package they book and a series confirmed outside the hours. */
+const staffFields = (subscriptionId: string, { linked, outside }: StaffFlags) => ({
+  ...(linked === true ? { subscriptionId } : {}),
+  ...(outside === true ? { outsideHours: true } : {}),
+});
+
 /**
- * POST /sales/booking (and /check): a package course for the one student, from the earliest pick.
+ * POST /sales/booking or /booking (and /check): a package course for the one student, from the
+ * earliest pick.
  * Its `package` only satisfies the schema (courseBodyPackage: a custom count sends '8'); the API
  * labels the rule with the subscription's own package, and so does every label here.
  */
@@ -40,6 +62,7 @@ export function courseRequest({
   picks,
   requestId,
   prefilled = [],
+  ...flags
 }: CourseInput): BookingRequest | null {
   const picked = dayTimesKeeping(picks, view.student.tz, prefilled);
   if (!view.subscription || !picked) return null;
@@ -54,6 +77,7 @@ export function courseRequest({
     durationMin: view.subscription.duration,
     package: courseBodyPackage(view.subscription),
     clientRequestId: requestId,
+    ...staffFields(view.subscription.id, flags),
   };
 }
 

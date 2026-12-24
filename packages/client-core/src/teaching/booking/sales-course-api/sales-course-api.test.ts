@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { ApiError, callWith } from '../../../core/http';
-import { salesCourseCalls } from './sales-course-api';
+import { adminCourseCalls, salesCourseCalls } from './sales-course-api';
 
 const STUDENT = 'c0000000-0000-4000-8000-000000000001';
 const SUB = '11111111-1111-4111-8111-111111111111';
@@ -38,6 +38,14 @@ describe('the assistant course calls (R-ASST-01)', () => {
     await expect(salesCourseCalls(client).view(STUDENT)).resolves.toEqual(VIEW);
     expect(request).toHaveBeenCalledWith(
       expect.objectContaining({ path: `/sales/booking/course?studentId=${STUDENT}` }),
+    );
+  });
+
+  it('reads the same view for staff who book under the booking base', async () => {
+    const { client, request } = clientAnswering(VIEW);
+    await expect(adminCourseCalls(client).view(STUDENT)).resolves.toEqual(VIEW);
+    expect(request).toHaveBeenCalledWith(
+      expect.objectContaining({ path: `/booking/course?studentId=${STUDENT}` }),
     );
   });
 

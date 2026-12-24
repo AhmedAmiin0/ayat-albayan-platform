@@ -75,6 +75,7 @@ GET /assistants/me/lessons access=self.assistant guards=- code=- AssistantsContr
 GET /auth/code/status access=public guards=- code=- SignInController.status
 GET /auth/mcp access=mcp.use guards=- code=- McpController.status
 GET /auth/me access=signed-in guards=- code=- AuthController.me
+GET /booking/course access=booking.write guards=- code=- AdminCourseController.view
 GET /booking/course/change access=lessons.write guards=- code=- CourseChangeController.view
 GET /booking/makeup-candidates access=booking.write guards=- code=- BookingExtrasController.makeupCandidates
 GET /booking/outside-slots access=booking.write guards=- code=- BookingController.outsideSlots

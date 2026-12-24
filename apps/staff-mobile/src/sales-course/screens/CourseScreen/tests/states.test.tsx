@@ -2,12 +2,13 @@ import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { booked, maryam, SUN_17 } from '@/booking/testing/fixtures';
 import { ApiError, t, pathKey } from '@ab/mobile-kit';
 import { localDay } from '@/core/lib/money/format';
-import { createTestQueryClient, renderWithQuery } from '@/test/query';
+import { renderWithQuery } from '@/test/query';
 import {
   fakeCourseApi,
   isDisabled,
   press,
   walkToReview,
+  salesClient,
 } from '@/sales-course/testing/course-test-utils';
 import { CourseScreen } from '@/sales-course/screens/CourseScreen/CourseScreen';
 import { courseView, STUDENT_ID, SUB_ID } from '@/sales-course/testing/fixtures';
@@ -49,7 +50,7 @@ test('after «احجز» the refetched course (now hers: course_exists) keeps th
     api.api.view = courseView({ blocked: 'course_exists' });
     return booked(SUN_17);
   });
-  await renderWithQuery(<CourseScreen />);
+  await renderWithQuery(<CourseScreen />, salesClient());
   await walkToReview();
   await waitFor(() => expect(isDisabled(t.booking.submit)).toBe(false));
   await press('button', t.booking.submit);
@@ -68,7 +69,7 @@ test('a subscription that starts ahead: its first day in the header and the slot
     starts_on: '2099-01-04',
   };
   mockApi.onRead(byPath(fakeCourseApi(courseView({ subscription: sub })).fetch));
-  await renderWithQuery(<CourseScreen />);
+  await renderWithQuery(<CourseScreen />, salesClient());
   expect(
     await screen.findByText(t.booking.subscriptionStarts.replace('{date}', localDay('2099-01-04'))),
   ).toBeTruthy();
@@ -78,7 +79,7 @@ test('a subscription that starts ahead: its first day in the header and the slot
 });
 
 test('a stale cached bookable view does not latch: the fresh course_exists shows the blocked line', async () => {
-  const client = createTestQueryClient();
+  const client = salesClient();
   client.setQueryData(
     [...pathKey('/sales/booking/course'), { studentId: STUDENT_ID }],
     courseView(),
@@ -96,7 +97,7 @@ test.each([
   async (status, code) => {
     mockParams.current = { studentId: STUDENT_ID, phone: '+966501112223', subscriptionId: 'sub-1' };
     mockApi.onRead(() => Promise.reject(new ApiError(status, { code, message: 'x' })));
-    await renderWithQuery(<CourseScreen />);
+    await renderWithQuery(<CourseScreen />, salesClient());
     expect(await screen.findByText(t.booking.error[code])).toBeTruthy();
     expect(screen.queryByRole('button', { name: t.mobile.retry })).toBeNull();
     expect(screen.getByRole('button', { name: t.salesMoney.stepTransfer })).toBeTruthy();
@@ -105,7 +106,7 @@ test.each([
 
 test('a read that failed without a code says the common line, with a retry', async () => {
   mockApi.onRead(() => Promise.reject(new ApiError(500, { code: 'internal', message: 'x' })));
-  await renderWithQuery(<CourseScreen />);
+  await renderWithQuery(<CourseScreen />, salesClient());
   expect(await screen.findByText(t.common.error)).toBeTruthy();
   expect(screen.getByRole('button', { name: t.mobile.retry })).toBeTruthy();
   expect(screen.queryByRole('button', { name: t.salesMoney.stepTransfer })).toBeNull();

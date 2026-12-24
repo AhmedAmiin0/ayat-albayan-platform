@@ -3,6 +3,7 @@ export {
   courseCardKey,
   type CourseExtendErrorCode,
   courseExtendErrorCode,
+  courseAwaited,
   extendOffered,
   readLessonAt,
   statusRoute,

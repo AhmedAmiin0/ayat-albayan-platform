@@ -3,6 +3,7 @@ import type { BalanceRepo, StartBack } from '@/modules/finance/subscriptions';
 import { IDS } from '@/modules/teaching/booking/booking.fakes';
 import { BookingCourse } from '@/modules/teaching/booking/plan/booking-course';
 import type { Prepared } from '@/modules/teaching/booking/plan/booking.planner';
+import type { CourseDraftRepo } from '@/modules/teaching/booking/sales/course-draft/course-draft.repo';
 import type { SalesCourseRepo } from '@/modules/teaching/booking/sales/course/sales-course.repo';
 
 // docs/75 call 1: create_booking moves the start in its own transaction (migration
@@ -24,6 +25,7 @@ function setup() {
     {} as SalesCourseRepo,
     {} as BalanceRepo,
     start as unknown as StartBack,
+    {} as CourseDraftRepo,
   );
   return { course, start };
 }

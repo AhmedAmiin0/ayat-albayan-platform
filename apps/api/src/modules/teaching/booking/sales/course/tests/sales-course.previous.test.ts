@@ -1,12 +1,11 @@
 import { bookingRequestSchema, type CourseSubscription } from '@ab/shared';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { AuthUser } from '@/common/auth/verify-token';
 import type { CourseRuleRow } from '@/modules/teaching/booking/core/course-read';
-import type { SalesBookingScope } from '@/modules/teaching/booking/sales/booking/sales-booking.ownership';
 import type { SalesCourseRepo } from '@/modules/teaching/booking/sales/course/sales-course.repo';
 import type { CourseRule } from '@/modules/teaching/booking/sales/course/sales-course.rules';
 import type { CourseDraftRepo } from '@/modules/teaching/booking/sales/course-draft/course-draft.repo';
 import { SalesCourse } from '@/modules/teaching/booking/sales/course/sales-course.service';
+import { CourseViews } from '@/modules/teaching/booking/sales/course/sales-course.view';
 import type { StartBack } from '@/modules/finance/subscriptions';
 
 /** No payment link held and no draft. */
@@ -17,7 +16,6 @@ const S1 = 'c0000000-0000-4000-8000-000000000001';
 const SUB1 = 'e1000000-0000-4000-8000-000000000001';
 const SUB2 = 'e1000000-0000-4000-8000-000000000002';
 const T1 = 'f1000000-0000-4000-8000-000000000001';
-const USER: AuthUser = { id: 'b1000000-0000-4000-8000-00000000000b', email: null, role: 'sales' };
 const NEW_SUB: CourseSubscription = { id: SUB2, package: '8', duration: 45, lessons_total: 8, starts_on: '2026-10-20' };
 const STUDENT = { id: S1, code: 'AB-0001', name: 'سهيلة', tz: 'Asia/Riyadh', program: 'quran' as const, teacher_gender_pref: null, teacher_id: T1 };
 // The first course: Sun 17:00 + Tue 19:30, still running until Tue 3 Nov.
@@ -36,11 +34,11 @@ function setup(booked = false, drafts: object = noDrafts) {
     subscriptionBooked: vi.fn().mockResolvedValue(booked),
     requested: vi.fn().mockResolvedValue(false),
   };
-  const scope = { of: vi.fn().mockResolvedValue({ leadIds: [], guardianIds: [], studentIds: [S1], phones: [] }) };
-  const asScope = scope as unknown as SalesBookingScope;
   const start = { back: vi.fn().mockResolvedValue({}) } as unknown as StartBack;
   const repo = queries as unknown as SalesCourseRepo;
-  return new SalesCourse(repo, asScope, drafts as CourseDraftRepo, start);
+  const course = new SalesCourse(repo, drafts as CourseDraftRepo, start);
+  const views = new CourseViews(repo, drafts as CourseDraftRepo);
+  return { options: course.options.bind(course), view: views.view.bind(views) };
 }
 
 describe('SalesCourse — the renewal of a running course', () => {
@@ -48,7 +46,7 @@ describe('SalesCourse — the renewal of a running course', () => {
   afterEach(() => vi.useRealTimers());
 
   it('view: previous = the first course (its days, teacher, last day); not blocked although it still runs', async () => {
-    const view = await setup().view(S1, USER);
+    const view = await setup().view(S1);
     expect(view.blocked).toBeNull();
     expect(view.previous).toEqual(
       expect.objectContaining({
@@ -71,14 +69,14 @@ describe('SalesCourse — the renewal of a running course', () => {
     });
     const draft = { subscriptionId: SUB2, request, savedBy: 'a1', savedAt: '2026-10-18T07:00:00.000Z' };
     const held = { held: async () => true, get: async () => draft };
-    const view = await setup(false, held).view(S1, USER);
+    const view = await setup(false, held).view(S1);
     expect(view).toMatchObject({ hold: true, draft: { saved_at: draft.savedAt } });
     const days = [{ weekday: 1 }, { weekday: 3 }];
     expect(view.previous).toMatchObject({ subscriptionId: SUB2, startsOn: '2026-11-08', days });
   });
 
   it('view: once the new subscription has its course, no previous (and course_exists)', async () => {
-    const view = await setup(true).view(S1, USER);
+    const view = await setup(true).view(S1);
     expect([view.previous, view.blocked]).toEqual([null, 'course_exists']);
   });
 

@@ -5,8 +5,9 @@ import type { CourseDaysButtonProps } from './CourseDaysButton.types';
 
 export function useCourseDaysButton({ studentId }: CourseDaysButtonProps) {
   const base = useTreeBase();
-  // The wizard's routes answer assistants only.
-  const shown = useHolds('self.sales_money');
+  // The assistant keeps the picks as a draft until paid; staff who book use their own route.
+  const sells = useHolds('self.sales_money');
+  const books = useHolds('booking.write');
   const wizard = inTree(base, { pathname: '/inbox/sales-course', params: { studentId } });
-  return { shown, open: () => router.push(wizard) };
+  return { shown: sells || books, open: () => router.push(wizard) };
 }

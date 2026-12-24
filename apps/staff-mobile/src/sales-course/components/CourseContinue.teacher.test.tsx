@@ -6,7 +6,7 @@ import { localDay } from '@/core/lib/money/format';
 import { fakeNow } from '@/test/fake-now';
 import { renderWithQuery } from '@/test/query';
 import { daysText } from '@/sales-course/lib/course-days';
-import { fakeCourseApi, isDisabled, press } from '@/sales-course/testing/course-test-utils';
+import { fakeCourseApi, isDisabled, press, salesClient } from '@/sales-course/testing/course-test-utils';
 import { CourseContinue } from './CourseContinue';
 import { CourseScreen } from '@/sales-course/screens/CourseScreen';
 import { bookedCourse, courseView } from '@/sales-course/testing/fixtures';
@@ -49,7 +49,7 @@ const busy = (name: string) =>
 
 test('the teacher list still loading: «تابِع بنفس الأيام» waits, shown busy, nothing said yet', async () => {
   serve(() => new Promise(() => undefined));
-  await renderWithQuery(<CourseScreen />);
+  await renderWithQuery(<CourseScreen />, salesClient());
   await screen.findByRole('button', { name: t.booking.courseChange.continueSameDays });
   await waitFor(() => expect(teachersRead()).toBe(true));
   expect(isDisabled(t.booking.courseChange.continueSameDays)).toBe(true);
@@ -64,7 +64,7 @@ test('the teacher list failed: the error with a retry, never «unavailable»; th
   serve(() =>
     fails ? Promise.reject(new Error('offline')) : api.fetch('/sales/booking/teachers'),
   );
-  await renderWithQuery(<CourseScreen />);
+  await renderWithQuery(<CourseScreen />, salesClient());
   expect(await screen.findByText(t.common.error)).toBeTruthy();
   expect(screen.queryByText(t.booking.courseChange.teacherUnavailable)).toBeNull();
   expect(isDisabled(t.booking.courseChange.continueSameDays)).toBe(true);

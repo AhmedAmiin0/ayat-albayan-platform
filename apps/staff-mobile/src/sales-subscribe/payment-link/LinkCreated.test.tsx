@@ -1,6 +1,6 @@
 import { fireEvent, screen } from '@testing-library/react-native';
 import { Linking, Platform } from 'react-native';
-import { t } from '@ab/mobile-kit';
+import { pathKey, t } from '@ab/mobile-kit';
 import { createTestQueryClient, renderWithQuery } from '@/test/query';
 import { seedFullAccess } from '@/test/staff-me';
 import { PHONE } from '@/sales-subscribe/testing/fixtures';
@@ -47,8 +47,16 @@ test('«اختر أيام الحلقات» (owner 2026-11-06): the course wizard
   expect(mockPush).toHaveBeenCalledWith({ pathname: '/inbox/sales-course', params: { studentId: link.student.id } });
 });
 
-test('an admin: no course days, their wizard answers assistants only', async () => {
+test('an admin (booking.write) picks the days too, on the staff wizard', async () => {
   await show('admin');
+  await fireEvent.press(screen.getByRole('button', { name: t.courseDraft.pick }));
+  expect(mockPush).toHaveBeenCalledWith({ pathname: '/inbox/sales-course', params: { studentId: link.student.id } });
+});
+
+test('staff who neither book nor sell: no course days', async () => {
+  const client = createTestQueryClient();
+  client.setQueryData(pathKey('/auth/me'), { role: 'assistant', permissions: [] });
+  await renderWithQuery(<LinkCreated link={link} phone={PHONE} onSent={jest.fn()} />, client);
   expect(screen.getByRole('button', { name: t.paymentLinks.copy })).toBeTruthy();
   expect(screen.queryByRole('button', { name: t.courseDraft.pick })).toBeNull();
 });
