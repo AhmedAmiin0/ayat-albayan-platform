@@ -1,46 +1,51 @@
+import { isCurrentPeriod, stepPeriod, type SchedulePeriod as Period } from '@ab/schedule';
 import { View } from 'react-native';
 import { FilterPills, PeriodSwitcher, space, t } from '@ab/mobile-kit';
-import type { ScheduleView } from './overview';
-import { viewPills } from './schedule-filter';
-import { addDays, dayLabel, weekLabel, weekStart } from '@/calendar/lib/week';
+import { periodArrows, periodLabel, periodPills } from '@/calendar/views/period-text';
 
 interface SchedulePeriodProps {
-  view: ScheduleView;
-  /** The picked day (the viewer's calendar); the week view shows its week. */
+  period: Period;
+  /** The picked day (the viewer's calendar); the week or month shown is the one around it. */
   date: string;
   today: string;
   onDate: (date: string) => void;
-  /** The day / week switch, kept on this row so the list starts one row higher. */
-  onView?: (view: ScheduleView) => void;
+  /** The day / week / month switch, kept on this row so the list starts one row higher. */
+  onPeriod?: (period: Period) => void;
 }
 
-export function SchedulePeriod({ view, date, today, onDate, onView }: SchedulePeriodProps) {
-  const day = view === 'day';
-  const step = day ? 1 : 7;
+/**
+ * ‹ date › and the period pills on one row of a 360pt phone: the date takes what the dense pills
+ * leave and shrinks on its line; both row items size themselves, so neither grows over the other.
+ */
+export function SchedulePeriod({ period, date, today, onDate, onPeriod }: SchedulePeriodProps) {
+  const arrows = periodArrows(period);
   return (
     <View
       testID="schedule-period"
       style={{ flexDirection: 'row', alignItems: 'center', gap: space[2] }}
     >
-      <View style={{ flex: 1 }}>
+      <View style={{ flex: 1, minWidth: 0 }}>
         <PeriodSwitcher
-          label={day ? dayLabel(date) : weekLabel(weekStart(date))}
-          current={day ? date === today : weekStart(date) === weekStart(today)}
-          prevLabel={day ? t.calendar.prevDay : t.schedule.prevWeek}
-          nextLabel={day ? t.calendar.nextDay : t.schedule.nextWeek}
-          onPrev={() => onDate(addDays(date, -step))}
-          onNext={() => onDate(addDays(date, step))}
+          label={periodLabel(period, date)}
+          current={isCurrentPeriod(period, date, today)}
+          prevLabel={arrows.prev}
+          nextLabel={arrows.next}
+          onPrev={() => onDate(stepPeriod(period, date, -1))}
+          onNext={() => onDate(stepPeriod(period, date, 1))}
           onToday={() => onDate(today)}
         />
       </View>
-      {onView ? (
-        <FilterPills
-          role="radiogroup"
-          accessibilityLabel={t.schedule.viewLabel}
-          items={viewPills()}
-          value={view}
-          onChange={onView}
-        />
+      {onPeriod ? (
+        <View style={{ flexShrink: 1 }}>
+          <FilterPills
+            dense
+            role="radiogroup"
+            accessibilityLabel={t.schedule.periodLabel}
+            items={periodPills()}
+            value={period}
+            onChange={onPeriod}
+          />
+        </View>
       ) : null}
     </View>
   );

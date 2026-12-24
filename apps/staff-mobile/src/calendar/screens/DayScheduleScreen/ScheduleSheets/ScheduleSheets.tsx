@@ -15,6 +15,7 @@ export function ScheduleSheets({ filters, details, action, ...move }: ScheduleSh
         filter={filters.filter}
         onFilter={filters.setFilter}
         onClose={filters.hide}
+        teachers={filters.teachers}
       />
       <LessonDetailsSheet
         lesson={details.lesson}

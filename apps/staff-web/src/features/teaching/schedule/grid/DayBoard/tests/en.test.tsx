@@ -7,6 +7,7 @@ import { lesson } from '@/features/teaching/schedule/lesson/lesson-fixture';
 import { boardRows } from '@/features/teaching/schedule/overview';
 import { T_ABRAR, T_FATMA, T_NOUR } from '@/features/teaching/schedule/overview-fixture';
 import { ScheduleNav } from '@/features/teaching/schedule/ScheduleNav';
+import type { AdminView } from '@/features/teaching/schedule/view';
 import { configWrapper } from '@ab/web-kit/testing';
 
 // The calendar in English (LTR): every word from en.json, Western digits, the same layout.
@@ -34,8 +35,13 @@ describe('all-teachers calendar in English', () => {
   it('a day off and the nav controls', () => {
     render(<DayBoard day="2026-10-05" rows={boardRows([T_FATMA], [], 'Asia/Riyadh')} now={BEFORE} onOpen={vi.fn()} />, { wrapper: configWrapper() });
     expect(screen.getByText('Day off · سفر')).toBeTruthy();
-    render(<ScheduleNav search={{ view: 'day', day: '2026-10-05' }} today="2026-10-03" onSearch={vi.fn()} />);
+    const view: AdminView = { period: 'day', dayStyle: 'detailed', weekStyle: 'table', date: '2026-10-05' };
+    const on = { onPeriod: vi.fn(), onDayStyle: vi.fn(), onWeekStyle: vi.fn() };
+    const steps = { onStep: vi.fn(), onToday: vi.fn() };
+    render(<ScheduleNav view={view} today="2026-10-03" {...on} {...steps} />);
     expect(screen.getByRole('button', { name: 'Day' }).getAttribute('aria-pressed')).toBe('true');
+    const detailed = screen.getByRole('button', { name: en.schedule.viewDetailed });
+    expect(detailed.getAttribute('aria-pressed')).toBe('true');
     expect(screen.getByRole('button', { name: en.schedule.nextDay })).toBeTruthy();
     expect(screen.getByText('Monday 5 October')).toBeTruthy();
   });

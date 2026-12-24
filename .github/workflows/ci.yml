@@ -871,6 +871,15 @@ jobs:
             e2e/test-results/**/journey-7-*/**/*.webm
           if-no-files-found: ignore
           retention-days: 7
+      # The admin schedule's day, compact, week and month at 1280 and 390 px (schedule-views.spec.ts,
+      # desktop project only). The shard suffix keeps the name unique if a run ever splits the spec.
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.shard != 'single'
+        with:
+          name: schedule-views-screenshots-${{ matrix.shard }}
+          path: e2e/screenshots/schedule-views
+          if-no-files-found: ignore
+          retention-days: 7
 
   # A merge by lane-automerge fires no push, and the run it starts here with the built-in token sends
   # deploy-staging no workflow_run. That run, once green, starts the deploy itself for its own commit.
