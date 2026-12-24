@@ -71,6 +71,7 @@ export * from './people/roster';
 export * from './people/presence';
 export * from './people/guardians';
 export * from './people/teachers';
+export * from './people/staff';
 export * from './people/users/test-accounts';
 export * from './people/push-tokens';
 export * from './teaching/instant-lesson';
