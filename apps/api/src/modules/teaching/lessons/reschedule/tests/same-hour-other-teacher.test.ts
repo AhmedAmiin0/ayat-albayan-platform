@@ -64,7 +64,8 @@ function setup({ lessons, generated }: World) {
   );
   const teachers = { get: async () => ({ id: OTHER_TEACHER_ID, meeting_link: null }) };
   const deps = fakeStore(lessonRow({ starts_at: START, ends_at: END }));
-  const service = new RescheduleOneService(deps.store, teachers as unknown as TeachersRepo, checker);
+  const people = teachers as unknown as TeachersRepo;
+  const service = new RescheduleOneService(deps.store, people, checker);
   const move = () =>
     service.reschedule({
       lessonId: LESSON_ID,
