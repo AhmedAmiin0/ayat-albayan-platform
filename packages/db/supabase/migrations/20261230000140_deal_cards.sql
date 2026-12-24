@@ -10,7 +10,8 @@
 --      admin only. Each row carries its stage's count from the same query. stage null = the
 --      board: the first `limit` of every stage; else one keyset page (limit + 1 rows) of that
 --      stage, newest first, read from that stage only; a cursor needs both its time and its id
---      (22023). deal set = only that deal. The owner is the contact's chat owner.
+--      (22023). deal set = only that deal. The owner is the contact's chat owner. The number,
+--      the channel and the names are read only for the rows it answers, not for every open deal.
 --   4. crm_deals_of_conversation(viewer, conversation): the open deals of that chat's contact in
 --      live pipelines, for the contact panel.
 --   5. crm_deal_contacts(viewer, q): up to 20 contacts the viewer may see for the deal dialog,
@@ -50,7 +51,7 @@ create or replace function public.crm_deal_cards(
   owner_id uuid, channel public.conversation_channel, last_at timestamptz,
   created_at timestamptz, stage_count int
 )
-  language plpgsql stable security definer set search_path = '' as $$
+  language plpgsql stable security definer set search_path = '' set jit = 'off' as $$
 #variable_conflict use_column
 declare
   v_base public.user_role := public.crm_pipeline_viewer(p_viewer, 'pipeline.read', true);
@@ -80,18 +81,10 @@ begin
       (select coalesce(array_agg(distinct o.contact_id), '{}') from live o
         where o.contact_id is not null)) v
   ), base as (
-    select o.id, o.stage_id, public.crm_pipeline_name(o.title, v_read) as title, o.contact_id,
-      public.crm_pipeline_name(k.display_name, v_read) as name,
-      case when v_read then (select i.external_id from public.contact_identities i
-        where i.contact_id = o.contact_id and i.channel = 'whatsapp'
-        order by i.external_id limit 1) end as phone,
-      s.owner_id,
-      (select cv.channel from public.conversations cv where cv.contact_id = o.contact_id
-        order by cv.created_at desc, cv.id desc limit 1) as channel,
+    select o.id, o.stage_id, o.title, o.contact_id, s.owner_id,
       coalesce(s.last_contact_at, o.created_at) as last_at, o.created_at
     from live o
     left join seen s on s.contact_id = o.contact_id
-    left join public.contacts k on k.id = o.contact_id
     where s.contact_id is not null or (o.contact_id is null and v_base = 'admin')
   ), owned as (
     select b.* from base b
@@ -104,15 +97,26 @@ begin
       row_number() over (partition by o.stage_id order by o.last_at desc, o.id desc) as rn,
       (count(*) over (partition by o.stage_id))::int as n
     from owned o
+  ), picked as (
+    select x.* from numbered x
+    where (p_stage is null and x.rn <= v_limit)
+      or (p_stage is not null and x.stage_id = p_stage
+        and (p_after_id is null or (x.last_at, x.id) < (p_after_at, p_after_id)))
+    order by x.stage_id, x.last_at desc, x.id desc
+    limit case when p_stage is null then null else v_limit + 1 end
   )
-  select x.id, x.stage_id, x.title, x.contact_id, x.name, x.phone, x.owner_id, x.channel,
-    x.last_at, x.created_at, x.n
-  from numbered x
-  where (p_stage is null and x.rn <= v_limit)
-    or (p_stage is not null and x.stage_id = p_stage
-      and (p_after_id is null or (x.last_at, x.id) < (p_after_at, p_after_id)))
-  order by x.stage_id, x.last_at desc, x.id desc
-  limit case when p_stage is null then null else v_limit + 1 end;
+  select p.id, p.stage_id, public.crm_pipeline_name(p.title, v_read), p.contact_id,
+    public.crm_pipeline_name(k.display_name, v_read),
+    case when v_read then (select i.external_id from public.contact_identities i
+      where i.contact_id = p.contact_id and i.channel = 'whatsapp'
+      order by i.external_id limit 1) end,
+    p.owner_id,
+    (select cv.channel from public.conversations cv where cv.contact_id = p.contact_id
+      order by cv.created_at desc, cv.id desc limit 1),
+    p.last_at, p.created_at, p.n
+  from picked p
+  left join public.contacts k on k.id = p.contact_id
+  order by p.stage_id, p.last_at desc, p.id desc;
 end $$;
 
 create or replace function public.crm_deals_of_conversation(p_viewer uuid, p_conversation uuid)
@@ -140,6 +144,7 @@ begin
   join public.deals d on d.contact_id = v.contact_id and d.archived_at is null
   join public.pipelines p on p.id = d.pipeline_id and p.archived_at is null
   join public.pipeline_stages s on s.id = d.stage_id
+  where d.contact_id = v_contact
   order by p.position, p.id, s.position, d.created_at desc, d.id;
 end $$;
 

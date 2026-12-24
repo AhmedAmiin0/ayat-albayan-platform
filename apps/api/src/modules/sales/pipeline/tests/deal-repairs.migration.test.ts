@@ -32,12 +32,24 @@ describe('migration 20261230000140: the deal board read', () => {
     expect(live).toContain('and (p_stage is null or d.stage_id = p_stage)');
   });
 
+  it('words the number, the channel and the names only of the rows it answers', () => {
+    const numbered = body.slice(body.indexOf('with live as'), body.indexOf('), numbered as'));
+    expect(numbered).not.toContain('contact_identities');
+    expect(numbered).not.toContain('public.conversations');
+    expect(body.slice(body.indexOf('from numbered x'))).toContain('limit case when');
+    expect(body).toContain("set jit = 'off'");
+  });
+
+  it('reads the deals of one contact by its index in the contact panel', () => {
+    expect(flat(cards.sql, 'crm_deals_of_conversation')).toContain('where d.contact_id = v_contact');
+  });
+
   it('needs both parts of a page mark', () => {
     expect(body).toContain('if (p_after_at is null) <> (p_after_id is null) then raise exception');
   });
 
   it('hides a title that is a number without inbox.read, on the board and the panel', () => {
-    expect(body).toContain('public.crm_pipeline_name(o.title, v_read) as title');
+    expect(body).toContain('public.crm_pipeline_name(p.title, v_read)');
     expect(flat(cards.sql, 'crm_deals_of_conversation')).toContain(
       'public.crm_pipeline_name(d.title, v_read)',
     );
