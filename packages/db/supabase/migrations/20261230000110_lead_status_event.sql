@@ -4,8 +4,8 @@
 --      crm_inbox_changed, topic inbox:staff, ids only), without its outbox row. No Realtime
 --      schema (CI): no send.
 --   2. crm_pipeline_lead_event(): on insert (from null) and on an update that changes status,
---      only while crm_pipeline_on(), read before any subtransaction so a write costs nothing more
---      while off. Two guarded blocks, each turning any error into a warning, so it never stops an inbound message, a booking or a subscription: the outbox row first
+--      only while crm_pipeline_on(). Two guarded blocks, each turning any error into a warning,
+--      so it never stops an inbound message, a booking or a subscription: the outbox row first
 --      (none sent when it fails), then the broadcast (a failure keeps the outbox row). It takes
 --      no lock and writes no contact, chat or message: a booking locks the phone before the lead.
 -- Idempotent.
@@ -33,10 +33,10 @@ begin
   if tg_op = 'UPDATE' and new.status is not distinct from old.status then
     return null;
   end if;
-  if not public.crm_pipeline_on() then
-    return null;
-  end if;
   begin
+    if not public.crm_pipeline_on() then
+      return null;
+    end if;
     v_payload := jsonb_build_object('lead_id', new.id,
       'from', case when tg_op = 'UPDATE' then old.status end, 'to', new.status);
     perform public.enqueue_domain_event('lead.status_changed', v_payload, gen_random_uuid());
