@@ -1,5 +1,5 @@
 import type { LeadStatus } from '@ab/catalog';
-import type { PipelineCard } from '@ab/shared';
+import { pipelineCardSchema, type PipelineCard } from '@ab/shared';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { fresh, pipelineApp, USERS, type PipelineApp } from './pipeline.fakes';
 import { aCardRow, LEAD } from './pipeline-card-row.builder';
@@ -32,7 +32,13 @@ describe('the cards of GET /crm/pipeline', () => {
     const stage = res.json().stages.find((s: { count: number }) => s.count > 0);
     return stage.cards[0];
   };
+  const keysOf = (o: object) => Object.keys(o).sort();
   const moveTo = (c: PipelineCard, stage: LeadStatus) => c.moves.find((m) => m.stage === stage);
+
+  it('a card on the wire holds exactly the keys of the contract: no money, no child', async () => {
+    t.repo.cards.mockResolvedValue([aCardRow().inStage('contacted').ofFamily('family').build()]);
+    expect(keysOf(await card('admin'))).toEqual(keysOf(pipelineCardSchema.shape));
+  });
 
   it.each(['admin', 'sales'] as const)(
     '%s: a trial_done lead with a family subscribes in the chat',

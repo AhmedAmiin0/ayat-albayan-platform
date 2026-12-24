@@ -1,14 +1,15 @@
 import { leadStatusStyle } from '@ab/money';
-import type { PipelineMove } from '@ab/shared';
+import { pipelineOpeningSchema, type PipelineMove, type PipelineOpening } from '@ab/shared';
 import { t } from '@ab/mobile-kit';
 import { reasonText, stageName } from '@/inbox/leads/pipeline/pipeline-words';
 import type { PipelineClock } from '@/inbox/leads/pipeline/pipeline.types';
 import type { StageRowWords } from './StageRow.types';
 
 const P = t.crm.pipeline;
-type Opening = 'book_trial' | 'subscribe';
 
-const OPEN_WORDS: Readonly<Record<Opening, (chat: boolean) => { label: string; hint: string }>> = {
+const OPEN_WORDS: Readonly<
+  Record<PipelineOpening, (chat: boolean) => { label: string; hint: string }>
+> = {
   book_trial: (chat) =>
     chat
       ? { label: P.move.openChat, hint: P.move.chatTrial }
@@ -19,8 +20,12 @@ const OPEN_WORDS: Readonly<Record<Opening, (chat: boolean) => { label: string; h
       : { label: P.move.openSubscribe, hint: P.move.movesItself },
 };
 
-const isOpening = (move: PipelineMove): move is PipelineMove & { reason: Opening } =>
-  move.kind === 'action' && (move.reason === 'book_trial' || move.reason === 'subscribe');
+const names = (reason: PipelineMove['reason']): reason is PipelineOpening =>
+  pipelineOpeningSchema.safeParse(reason).success;
+
+/** An action this build cannot open (a newer server's word) is a closed row, not a dead button. */
+const isOpening = (move: PipelineMove): move is PipelineMove & { reason: PipelineOpening } =>
+  move.kind === 'action' && move.opens !== null && names(move.reason);
 
 /** What a stage row says: a button label (and what it opens), or the reason it is closed. */
 function rowWords(
@@ -31,7 +36,7 @@ function rowWords(
   const why = move.kind === 'current' ? P.move.current : reasonText(move, clock);
   if (isOpening(move))
     return { name, why, ...toButton(OPEN_WORDS[move.reason](move.opens === 'chat')) };
-  const open = move.kind === 'free' || move.kind === 'confirm';
+  const open = move.kind === 'free' || (move.kind === 'confirm' && move.reason !== null);
   return { name, why, button: open ? name : null, hint: null };
 }
 

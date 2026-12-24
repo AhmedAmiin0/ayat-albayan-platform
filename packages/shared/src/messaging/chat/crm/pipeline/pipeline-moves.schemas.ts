@@ -28,6 +28,10 @@ export const PIPELINE_MOVE_REASONS = [
 export const pipelineMoveReasonSchema = z.enum(PIPELINE_MOVE_REASONS);
 export type PipelineMoveReason = z.infer<typeof pipelineMoveReasonSchema>;
 
+/** The reasons of an action: the apps word what it opens from them. */
+export const pipelineOpeningSchema = pipelineMoveReasonSchema.extract(['book_trial', 'subscribe']);
+export type PipelineOpening = z.infer<typeof pipelineOpeningSchema>;
+
 /** What an action opens: the booking wizard, the sales register dialog, or the chat. */
 export const PIPELINE_OPENS = ['wizard', 'register', 'chat'] as const;
 export const pipelineOpensSchema = z.enum(PIPELINE_OPENS);

@@ -14,7 +14,7 @@ export const pipelineMoveBodySchema = z.strictObject({
 export type PipelineMoveBody = z.output<typeof pipelineMoveBodySchema>;
 
 /** 200: `moved` false when the lead was already in `to` (no audit row, no event). */
-export const pipelineMoveResultSchema = z.strictObject({
+export const pipelineMoveResultSchema = z.object({
   stage: leadStatusSchema,
   moved: z.boolean(),
 });
@@ -28,6 +28,7 @@ export const PIPELINE_MOVE_ERRORS = [
   'not_your_lead',
 ] as const;
 export const pipelineMoveErrorSchema = z.enum(PIPELINE_MOVE_ERRORS);
+export type PipelineMoveError = z.infer<typeof pipelineMoveErrorSchema>;
 
 /** The body of a refused move: the stage now (stage_changed), the reason and its time, the lock. */
 export const pipelineMoveRefusalSchema = z.looseObject({

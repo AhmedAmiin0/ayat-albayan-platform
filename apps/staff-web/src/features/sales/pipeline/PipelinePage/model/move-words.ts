@@ -46,15 +46,24 @@ export const withConfirm = (card: PipelineCard, f: { to: LeadStatus; failure: Mo
   ...card,
   moves: card.moves.map((m) =>
     m.stage === f.to
-      ? { stage: f.to, kind: 'confirm' as const, reason: f.failure.reason ?? null,
-          at: f.failure.at ?? null, opens: null }
+      ? {
+          stage: f.to,
+          kind: 'confirm' as const,
+          reason: f.failure.reason ?? null,
+          at: f.failure.at ?? null,
+          opens: null,
+        }
       : m,
   ),
 });
 
-/** Focus after a move: the moved card on screen, else the next of the old stage, else its head. */
+/**
+ * Focus after a move: the moved card on screen, else the next of the old stage, else its head. A
+ * dialog opened on another card while the move was on its way keeps the focus.
+ */
 export function focusAfterMove(ids: readonly string[]): void {
   setTimeout(() => {
+    if (document.activeElement?.closest('[role="dialog"]')) return;
     const el = ids.map((id) => document.getElementById(id)).find((found) => found !== null);
     el?.focus();
   }, 0);

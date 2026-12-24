@@ -412,7 +412,7 @@ Results and errors:
 
 ### Task 1: Plan (this file)
 
-- [ ] Commit `docs(repo): plan phase 5 of the crm pipelines and deals`.
+- [x] Commit `docs(repo): plan phase 5 of the crm pipelines and deals`.
 
 ## Part A: the board on lead statuses
 
@@ -428,16 +428,16 @@ text tests in `api/sales/pipeline/tests/`; `e2e/tests/sales/crm-pipeline*.sql.sp
 `crm_pipeline_enabled` in `packages/settings/src/seed/sql-defaults.migration.test.ts` (its first
 SQL reader).
 
-- [ ] Failing text tests: `lock_timeout`, rollback header, `search_path`, revokes, both exception
+- [x] Failing text tests: `lock_timeout`, rollback header, `search_path`, revokes, both exception
   blocks.
-- [ ] Failing SQL specs: per role × key; teacher and assistant refused; counts equal rows per
+- [x] Failing SQL specs: per role × key; teacher and assistant refused; counts equal rows per
   filter; keyset with equal times; own numbers hidden; no phone without `inbox.read`; a merged lead
   marked, a lead with no contact and one whose contact has no lead not marked; `subscribed` for both
   leads of one family; `crm_lead_move` with a stale `from`, with `converted`, and with a failing
   audit insert (the status stays); one event per real change and none while off; a broadcast that
   raises keeps the `domain_events` row; a broken outbox still lets the message, the booking and the
   subscription through; EXPLAIN with 5,000 leads for the cards and the trials.
-- [ ] Red; write; green; commit `feat(db): add the pipeline cards and the lead status event`.
+- [x] Red; write; green; commit `feat(db): add the pipeline cards and the lead status event`.
 
 ### Task 3: Shared contracts
 
@@ -449,7 +449,7 @@ schemas, the move kinds and reasons as `z.enum`s); the event in
 (`packages/shared/i18n/ar.json:7204`) names only deals: make it «نقل العملاء والصفقات بين المراحل»,
 in English `Move leads and deals between stages`.
 
-- [ ] Failing tests: schemas refuse extra keys; every list answer carries `server_now`; every
+- [x] Failing tests: schemas refuse extra keys; every list answer carries `server_now`; every
   reason, move kind and error code has words in both files. Commit
   `feat(shared): add the pipeline contracts and the lead status event`.
 
@@ -471,15 +471,15 @@ inbox and the pipeline; the contacts cursor stays.
 `POST /crm/pipeline/leads/:id/move`. Each card carries `moves` (stage, kind, reason, time, what it
 opens) and `locked` with its reason.
 
-- [ ] Failing tests: Review focus 1–4; a trial_done lead with a family → مشترك, and a contacted lead
+- [x] Failing tests: Review focus 1–4; a trial_done lead with a family → مشترك, and a contacted lead
   after a missed trial → حجز حلقة تجريبية, both open the chat for both roles; a second lead of a
   subscribed family; a teacher's number; a trial given a new time is still refused, a cancelled one
   allowed; attended then cancelled; a trial in progress; a trial ahead → حضر is `trial_not_yet`.
-- [ ] Failing tests: 404 while off; 403 per key and role; with ownership enforced the admin moves
+- [x] Failing tests: 404 while off; 403 per key and role; with ownership enforced the admin moves
   any lead, sales move hers and not another's or an unowned one; contacted → no_reply asks for
   confirmation; the follow-up facts with automation off, rule off, paused, done and overdue; the
   job's tests and today's `PATCH` tests unchanged and green.
-- [ ] Stryker on the two pure files; `contracts.snap.json`; commit
+- [x] Stryker on the two pure files; `contracts.snap.json`; commit
   `feat(api/pipeline): add the sales board and its guarded moves`.
 
 ### Task 5: Client core
@@ -491,14 +491,14 @@ live map (a payload schema per kind); the `list` target of both apps
 (`web/features/messaging/inbox/api/live/live.ts:61-63`,
 `phone/inbox/thread/live/use-inbox-realtime/use-inbox-realtime.ts:32-35`).
 
-- [ ] Failing tests: keys; each kind; a malformed or unknown payload refreshes nothing; an inbound
+- [x] Failing tests: keys; each kind; a malformed or unknown payload refreshes nothing; an inbound
   message moves its card to the top of the stage without a reload; a viewer without the inbox
   channel refreshes on focus. Commit `feat(client-core): add the pipeline reads`.
 
 ### Task 6: Web
 
 **Files:** `web/features/sales/pipeline/*`: `PipelinePage`, `StageBoard`, `StageColumn`, `LeadCard`,
-`StageList`, `MoveDialog`, `OwnerFilter`; routes `routes/admin/(people)/pipeline/index.tsx` and
+`StageList`, `MoveDialog`, `OwnerFilter`; routes `routes/admin/pipeline/index.tsx` and
 `routes/sales/pipeline/index.tsx` (folders: `routes/sales` is at its cap, and Task 10 adds a page
 beside the first); the nav, `ADMIN_PAGES`, and `firstAllowedPage` and `firstSalesRoute`, which skip
 a section that is off. Saving «أقسام التواصل» refreshes the public settings.
@@ -509,11 +509,11 @@ a section that is off. Saving «أقسام التواصل» refreshes the public
   sales cannot open /admin. A family: `/admin/inbox?phone=` or `/sales/inbox?phone=`.
 - The wizard has no link back to the board; the browser's back button returns to the same tab, stage
   and owner from the URL.
-- [ ] Failing tests, screens: off (no pipeline request, and no landing page per role), loading,
+- [x] Failing tests, screens: off (no pipeline request, and no landing page per role), loading,
   error with retry, empty stage, empty «عملائي» with «عرض الكل»; each URL default and an unknown
   stage; no board and no tabs under 768 px; the list's paging; a stage heading still in view at the
   10th card.
-- [ ] Failing tests, moving: keyboard move end to end; a closed stage is text with its reason; the
+- [x] Failing tests, moving: keyboard move end to end; a closed stage is text with its reason; the
   confirm inside the same dialog; drop on each kind; focus and toast after a move, also for a card
   that lands past the 10th place; 409 `stage_changed`, 409 `needs_confirm`, 404 and offline; no
   `pipeline.move`; a locked card; the links per tree and family; back from the wizard.
@@ -522,7 +522,7 @@ a section that is off. Saving «أقسام التواصل» refreshes the public
   `min-h-11 sm:min-h-9`. Off: `<FormAlert>{t.common.notFound}</FormAlert>`;
   `pipelineNavCan` beside `contactsNavCan` in `SectionShells.tsx`; the pipeline rows last in
   `ADMIN_PAGES`; `isContacts` in `first-sales-route.ts` widened to `/sales/pipeline`.
-- [ ] Failing tests, access: the spoken names of the owner, the button and the columns; 44 px
+- [x] Failing tests, access: the spoken names of the owner, the button and the columns; 44 px
   targets at 390 px; RTL, LTR and dark. Commit
   `feat(staff-web): add the sales pipeline board and list`.
 
@@ -541,7 +541,7 @@ arguments. The kit `FilterPills` gains an opt-in prop that keeps the picked pill
   cached list. The mode is per role (`phone/booking/screens/BookTrialScreen.tsx:33-40`): sales
   `register`; the admin none for a trial and `subscribe` for a subscription. Sales subscribe in the
   chat. A family: the chat, `/inbox/thread/{phone}`, through `inTree` too.
-- [ ] Failing tests: the view and the tab for the four combinations of `pipeline.read` and
+- [x] Failing tests: the view and the tab for the four combinations of `pipeline.read` and
   `inbox.read` in both trees; chips with counts; the owner sheet, and the same counts as the web for
   the same viewer; the sheet's answers of every kind; params per role, family and tree; loading,
   error, empty, empty «عملائي» and the saved list; 409, 404 and offline; the notice read out and
@@ -613,7 +613,7 @@ sheet and opens the board with `router.dismissTo` after the sheet closes. No sta
 
 ### Task 12: Ship
 
-- [ ] E2e: `e2e/tests/sales/pipeline.spec.ts` (a move, a refusal, an action that books, a drag from
+- [ ] E2e: `e2e/tests/sales/crm-pipeline.spec.ts` (a move, a refusal, an action that books, a drag from
   «جديد» to «عميل مفقود / اعتذر» in RTL and in LTR, the switch off); `e2e/areas.json` (pages,
   module, SQL specs).
 - [ ] `scroll-areas.spec.ts` is at its cap: move `SIZES`, `allowedAt`, `expectOneScroller` and
