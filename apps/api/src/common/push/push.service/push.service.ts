@@ -2,7 +2,8 @@ import { webNotificationPath } from '@ab/shared';
 import type { AnyPushKind } from '@ab/catalog';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
-import { pushText, type PushText } from '@/common/push/expo/expo-push';
+import type { PushText } from '@/common/push/expo/expo-push';
+import { eventText } from '@/common/push/dispatch/event-text';
 import { PushAudience, type Recipient } from '@/common/push/dispatch/push.audience';
 import { PushChannels } from '@/common/push/dispatch/push.channels';
 import { lockScreenText } from '@/common/push/dispatch/push.lock-screen';
@@ -96,10 +97,7 @@ export class PushService {
       if (!route.bell) return;
       const target = route.push ? event : { ...event, bellOnly: true };
       const profiles = await this.audience.recipients(target.kind, ids);
-      const text = {
-        ...pushText(target.kind, target.vars, target.wording),
-        ...(target.title ? { title: target.title } : {}),
-      };
+      const text = eventText(target);
       const device = lockScreenText(target);
       const data = { kind: target.kind, ...target.data };
       for (const profile of profiles) await this.deliver({ profile, target, text, device, data });

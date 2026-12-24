@@ -1,5 +1,5 @@
 import { clipText } from '@ab/shared';
-import type { AnyPushKind } from '@ab/catalog';
+import type { EventWords } from '@/common/push/dispatch/event-text.types';
 import { pushText, type PushText } from '@/common/push/expo/expo-push';
 
 // What a device shows on its lock screen: no more personal data than the alert
@@ -57,12 +57,7 @@ function lockVar(key: string, value: string | number): string | number {
 }
 
 /** The device text of a notification: names cut to a first name, phones/sums/emails masked. */
-export function lockScreenText(input: {
-  kind: AnyPushKind;
-  vars: Record<string, string | number>;
-  title?: string | undefined;
-  wording?: PushText | undefined;
-}): PushText {
+export function lockScreenText(input: EventWords): PushText {
   const vars = Object.fromEntries(Object.entries(input.vars).map(([k, v]) => [k, lockVar(k, v)]));
   const text = pushText(input.kind, vars, input.wording);
   return { title: input.title ? redact(input.title) : text.title, body: text.body };

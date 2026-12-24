@@ -480,9 +480,6 @@
     "typescript/consistent-type-definitions": {
       "count": 1
     },
-    "complexity": {
-      "count": 1
-    },
     "stylistic/max-len": {
       "count": 3
     },
