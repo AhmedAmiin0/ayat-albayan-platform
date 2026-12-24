@@ -7,7 +7,7 @@ import { aBoard, answerBoard, answerPage } from '@/features/sales/pipeline/testi
 import { renderPipeline } from '@/features/sales/pipeline/testing/pipeline-harness';
 
 // Room for the cards (owner, docs/77 «The screens»): one title row on a computer, one control
-// row under the app bar on a phone; the subtitle and the note wait behind «المزيد».
+// row under the app bar on a phone; the subtitle and the note wait behind «more».
 
 const mockApi = mockCall();
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
@@ -34,7 +34,7 @@ const narrow = () =>
   }));
 
 describe('the pipeline head', () => {
-  it('one title row: the title, the view tabs, the labelled owner filter and «المزيد»', async () => {
+  it('one title row: the title, the view tabs, the labelled owner filter and «more»', async () => {
     answerBoard(mockApi, aBoard([card]));
     renderPipeline();
     await screen.findByText('عميل المسار');
@@ -46,7 +46,7 @@ describe('the pipeline head', () => {
     expect(within(head).getByRole('button', { name: t.common.more })).toBeTruthy();
   });
 
-  it('the subtitle and the note open from «المزيد», by click or keyboard', async () => {
+  it('the subtitle and the note open from «more», by click or keyboard', async () => {
     answerBoard(mockApi, aBoard([card]));
     renderPipeline();
     await screen.findByText('عميل المسار');
@@ -58,7 +58,7 @@ describe('the pipeline head', () => {
     expect(shown(screen.getByText(P.subtitle))).toBe(true);
   });
 
-  it('under 768 px: one row of chips, then the owner filter and «المزيد»', async () => {
+  it('under 768 px: one row of chips, then the owner filter and «more»', async () => {
     narrow();
     answerBoard(mockApi, aBoard([card]));
     answerPage(mockApi, { stage: 'new', items: [card] });

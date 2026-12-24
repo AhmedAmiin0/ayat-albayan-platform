@@ -13,6 +13,6 @@ export interface StageListProps {
   onStage: (stage: LeadStatus) => void;
   onPrev: () => void;
   onNext: (cursor: string) => void;
-  /** Under 768 px: the owner filter and «المزيد» at the end of the chip row. */
+  /** Under 768 px: the owner filter and «more» at the end of the chip row. */
   end: ReactNode;
 }
