@@ -46,7 +46,7 @@ describe('CalendarMonth', () => {
     draw(['A', 'B', 'C', 'D', 'E'].map((id, i) => at(id, 16 + i)));
     const targets = [
       ...screen.getAllByRole('button', { name: /^Student/ }),
-      screen.getByRole('button', { name: /أخرى/ }),
+      screen.getByRole('button', { name: 'حلقتان أخريان' }),
     ];
     for (const b of targets) expect(b.className).toMatch(/(^| )min-h-11( |$)/);
     for (const b of targets) expect(b.className).not.toContain('sm:min-h-8');
@@ -71,7 +71,7 @@ describe('CalendarMonth', () => {
     );
     fireEvent.click(lines[1] as HTMLElement);
     expect(onLesson).toHaveBeenCalledWith(expect.objectContaining({ id: 'B' }), SUNDAY);
-    const more = screen.getByRole('button', { name: '2 حلقات أخرى' });
+    const more = screen.getByRole('button', { name: 'حلقتان أخريان' });
     expect(more.textContent).toBe('+2');
     fireEvent.click(more);
     expect(onDay).toHaveBeenCalledWith(SUNDAY);

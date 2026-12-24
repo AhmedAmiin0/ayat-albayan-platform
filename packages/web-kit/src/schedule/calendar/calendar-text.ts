@@ -1,3 +1,4 @@
+import { counted } from '@ab/core';
 import { clockOfParts, dateText, hourLabel } from '@ab/time';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { locale } from '@ab/web-kit/lib/i18n/locale';
@@ -46,10 +47,10 @@ export const blockLabel = (entry: CalendarEntry, date: string): string =>
     status: entry.status.label,
   });
 
-/** The spoken name of lessons drawn as one block. */
+/** The spoken name of lessons drawn as one block, its count in the counted plural form. */
 export const groupLabel = (g: MinuteSpan & { count: number; date: string }): string =>
-  fillSlots(t.scheduleViews.groupLabel, {
-    count: String(g.count),
+  fillSlots(t.scheduleViews.groupListLabel, {
+    lessons: counted(t.schedule.lessonCount, g.count),
     day: dayTitle(g.date),
     from: minuteText(g.start),
     to: minuteText(g.end),
@@ -58,6 +59,9 @@ export const groupLabel = (g: MinuteSpan & { count: number; date: string }): str
 /** The title of a group's list: its time span. */
 export const groupTitle = (g: MinuteSpan): string =>
   fillSlots(t.scheduleViews.atTime, { from: minuteText(g.start), to: minuteText(g.end) });
+
+/** The spoken name of a month cell's «+n»: the lessons it does not show. */
+export const moreLabel = (n: number): string => counted(t.scheduleViews.moreCounted, n);
 
 /** The day number of a month cell. */
 export const dayNumber = (date: string): string =>

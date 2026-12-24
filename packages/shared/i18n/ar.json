@@ -1026,6 +1026,13 @@
     "atTime": "الحلقات من {from} إلى {to}",
     "more": "+{n}",
     "moreLabel": "{n} حلقات أخرى",
+    "moreCounted": {
+      "one": "حلقة أخرى",
+      "two": "حلقتان أخريان",
+      "few": "{n} حلقات أخرى",
+      "other": "{n} حلقة أخرى"
+    },
+    "groupListLabel": "{lessons}، {day} من {from} إلى {to}. افتح القائمة",
     "lessonsCount": "الحلقات: {n}",
     "openDay": "افتح يوم {date}",
     "now": "الآن",

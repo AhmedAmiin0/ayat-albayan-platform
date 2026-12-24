@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { t } from '@ab/web-kit/lib/i18n/i18n';
 import {
   blockLabel,
   dayNumber,
@@ -8,6 +7,7 @@ import {
   groupLabel,
   hourText,
   minuteText,
+  moreLabel,
   openDayLabel,
   weekdayShort,
 } from '@ab/web-kit/schedule/calendar/calendar-text';
@@ -46,16 +46,13 @@ describe('calendar text', () => {
     );
   });
 
-  it('speaks a group with its count, day and time span', () => {
-    const label = groupLabel({ count: 4, date: '2026-10-04', start: 17 * 60, end: 19 * 60 });
-    expect(label).toBe(
-      fillSlots(t.scheduleViews.groupLabel, {
-        count: '4',
-        day: 'الأحد 4 أكتوبر',
-        from: '5:00 م',
-        to: '7:00 م',
-      }),
+  it('speaks a group with its counted lessons, day and time span', () => {
+    const at = { date: '2026-10-04', start: 17 * 60, end: 19 * 60 };
+    expect(groupLabel({ ...at, count: 2 })).toBe(
+      'حلقتان، الأحد 4 أكتوبر من 5:00 م إلى 7:00 م. افتح القائمة',
     );
+    expect(groupLabel({ ...at, count: 4 })).toMatch(/^4 حلقات، الأحد/);
+    expect(groupLabel({ ...at, count: 11 })).toMatch(/^11 حلقة، الأحد/);
   });
 });
 
@@ -63,5 +60,14 @@ describe('day words', () => {
   it('reads a month cell number and a day button name with its count', () => {
     expect(dayNumber('2026-10-04')).toBe('4');
     expect(openDayLabel('2026-10-04', 3)).toBe('افتح يوم الأحد 4 أكتوبر، الحلقات: 3');
+  });
+
+  it('names the rest of a month cell with the count agreeing', () => {
+    expect([1, 2, 5, 11].map(moreLabel)).toEqual([
+      'حلقة أخرى',
+      'حلقتان أخريان',
+      '5 حلقات أخرى',
+      '11 حلقة أخرى',
+    ]);
   });
 });

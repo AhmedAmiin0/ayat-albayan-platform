@@ -1026,6 +1026,13 @@
     "atTime": "Lessons from {from} to {to}",
     "more": "+{n}",
     "moreLabel": "{n} more lessons",
+    "moreCounted": {
+      "one": "1 more lesson",
+      "two": "2 more lessons",
+      "few": "{n} more lessons",
+      "other": "{n} more lessons"
+    },
+    "groupListLabel": "{lessons}, {day} from {from} to {to}. Open the list",
     "lessonsCount": "Lessons: {n}",
     "openDay": "Open {date}",
     "now": "Now",

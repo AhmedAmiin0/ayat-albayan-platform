@@ -61,7 +61,7 @@ describe('CalendarWeek', () => {
   it('puts the fourth lesson at a time into a group whose list opens each lesson', () => {
     const lessons = ['A', 'B', 'C', 'D'].map((id) => aLesson({ id, date: SUNDAY, hour: 17 }));
     const { onLesson } = draw(lessons);
-    const group = screen.getByRole('button', { name: /حلقات، الأحد 4 أكتوبر/ });
+    const group = screen.getByRole('button', { name: /^حلقتان، الأحد 4 أكتوبر/ });
     expect(group.textContent).toBe('+2');
     fireEvent.click(group);
     const list = screen.getByRole('dialog');

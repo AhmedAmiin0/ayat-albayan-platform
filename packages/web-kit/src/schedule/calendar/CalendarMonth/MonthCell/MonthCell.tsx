@@ -1,6 +1,6 @@
 import { cn } from '@ab/web-kit/lib/utils';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
-import { blockLabel, fillSlots } from '@ab/web-kit/schedule/calendar/calendar-text';
+import { blockLabel, fillSlots, moreLabel } from '@ab/web-kit/schedule/calendar/calendar-text';
 import { EntryButton } from '@ab/web-kit/schedule/calendar/EntryButton';
 import { DayButton } from './DayButton';
 import { QUIET } from './month-cell.helpers';
@@ -32,7 +32,7 @@ export function MonthCell<L extends { id: string }>(props: MonthCellProps<L>) {
       {cell.more > 0 && (
         <button
           type="button"
-          aria-label={fillSlots(t.scheduleViews.moreLabel, { n: String(cell.more) })}
+          aria-label={moreLabel(cell.more)}
           onClick={() => props.onDay(cell.date)}
           className={cn(QUIET, 'min-h-11 text-2xs font-semibold text-lapis max-sm:hidden')}
         >
