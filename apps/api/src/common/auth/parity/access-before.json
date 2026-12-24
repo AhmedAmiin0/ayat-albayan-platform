@@ -672,6 +672,7 @@
   "GateSignedInController.open": "signed-in",
   "ManagedLinksController.list": ["admin","sales"],
   "ManagedLinksController.people": ["admin","sales"],
+  "ManagedLinksController.rules": ["admin","sales"],
   "ManagedLinksController.create": ["admin","sales"],
   "ManagedLinksController.detail": ["admin","sales"],
   "ManagedLinksController.update": ["admin","sales"],

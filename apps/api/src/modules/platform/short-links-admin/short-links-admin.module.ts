@@ -7,6 +7,7 @@ import { LinkExpiry } from './expiry/expiry.service';
 import { GateLimit } from './gate/gate.limit';
 import { GatePublicController, GateSignedInController } from './gate/gate.controller';
 import { GateService } from './gate/gate.service';
+import { LinkRules } from './managed/link-rules.service';
 import { LinkTargets } from './managed/link-targets';
 import { LinkUsersRepo } from './managed/link-users.repo';
 import { LinkUsersSync } from './managed/link-users-sync';
@@ -32,6 +33,7 @@ import { ShortLinksModule } from '@/modules/platform/short-links';
     ManagedLinksRepo,
     LinkUsersRepo,
     LinkPeopleRepo,
+    LinkRules,
     LinkTargets,
     LinkUsersSync,
     ManagedLinks,
