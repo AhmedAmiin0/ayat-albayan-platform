@@ -11,9 +11,10 @@ import { threadHref } from '@/inbox/thread/hooks/thread-cache';
 import { pipelineMove } from '@/inbox/leads/pipeline/pipeline-api';
 import { actionHref } from '@/inbox/leads/pipeline/pipeline-href';
 import { movedText } from '@/inbox/leads/pipeline/pipeline-words';
-import type { PipelineClock } from '@/inbox/leads/pipeline/pipeline.types';
+import { sourceChanged } from '@/inbox/leads/pipeline/pipeline-source';
+import type { PipelineClock, SourceWatch } from '@/inbox/leads/pipeline/pipeline.types';
 import { moveErrorText, skippedConfirm } from './pipeline-list.helpers';
-import { useMoveNotice } from './use-move-notice';
+import { useMoveNotice } from '@/inbox/leads/pipeline/hooks';
 
 /** iOS presents one sheet at a time: a route opens once the sheet has slid away. */
 const AFTER_SHEET_MS = Platform.OS === 'ios' ? 350 : 0;
@@ -28,6 +29,8 @@ interface MoveInput {
   clock: PipelineClock;
   /** Points the sheet's returnFocus at the card that takes the moved one's place. */
   onLeft: (card: PipelineCard) => void;
+  /** 409 source_changed: the view reloads the source and says so itself. */
+  watch: SourceWatch;
 }
 
 type Send = (card: PipelineCard, to: LeadStatus, confirmed: boolean) => void;
@@ -55,7 +58,7 @@ function useMoveWrite() {
 }
 
 /** The move sheet's state and the one write; the card dims while it waits (no early move). */
-export function usePipelineMove({ base, clock, onLeft }: MoveInput) {
+export function usePipelineMove({ base, clock, onLeft, watch }: MoveInput) {
   const later = useLater(AFTER_SHEET_MS);
   const { notice, say } = useMoveNotice();
   const write = useMoveWrite();
@@ -77,7 +80,8 @@ export function usePipelineMove({ base, clock, onLeft }: MoveInput) {
         onError: (e) => {
           const confirm = skippedConfirm(e, to);
           setMoving(confirm === null ? null : { card, confirm });
-          if (confirm === null) say(moveErrorText(e, to, clock));
+          watch(e);
+          if (confirm === null && !sourceChanged(e)) say(moveErrorText(e, to, clock));
         },
       },
     );

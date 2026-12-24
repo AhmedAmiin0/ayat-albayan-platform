@@ -1,6 +1,3 @@
-import type { ReactNode } from 'react';
+import type { PipelineSourceProps } from '@/inbox/leads/pipeline/pipeline.types';
 
-export interface PipelineListProps {
-  /** The view switcher of the conversations screen; null when this view stands alone. */
-  switcher: ReactNode;
-}
+export type PipelineListProps = PipelineSourceProps;

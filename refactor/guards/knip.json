@@ -91,7 +91,6 @@
   "apps/staff-mobile/src/booking/trial/components/TeacherStep.tsx types TeacherStepProps",
   "apps/staff-mobile/src/booking/trial/components/WizardStep.tsx types Step",
   "apps/staff-mobile/src/calendar/overview/ScheduleFilters.tsx types ScheduleFiltersProps",
-  "apps/staff-mobile/src/calendar/overview/overview.ts exports matches",
   "apps/staff-mobile/src/core/auth/index.ts exports ROUTE_PERMISSION",
   "apps/staff-mobile/src/core/auth/index.ts exports allowedRows",
   "apps/staff-mobile/src/core/auth/index.ts types RouteKey",

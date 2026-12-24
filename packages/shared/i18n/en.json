@@ -11682,7 +11682,10 @@
         "empty": "No deals in this stage right now.",
         "noPipeline": "No pipeline is ready yet.",
         "contactGone": "This contact is no longer available. Choose another.",
-        "failed": "The deal was not saved. Check your connection and try again."
+        "failed": "The deal was not saved. Check your connection and try again.",
+        "titleRequired": "Write the deal's title.",
+        "titleTooLong": "The title is longer than 60 characters.",
+        "contactRequired": "Pick a contact for the deal."
       },
       "stagesPage": {
         "title": "Pipelines and stages",

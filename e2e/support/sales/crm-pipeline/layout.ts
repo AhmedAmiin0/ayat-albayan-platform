@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import { pipelineBoardSchema, pipelineCardsPageSchema } from '@ab/shared';
 import type { CutReport } from './layout.types';
 
 // The cut-text probe of the pipeline layout spec: what a person reads must fit its box at real
@@ -48,4 +49,21 @@ export const probeCuts = (page: Page, minHeight: number) =>
 export async function topOfFirstCard(page: Page): Promise<number> {
   const box = await page.getByRole('article').first().boundingBox();
   return Math.round(box?.y ?? -1);
+}
+
+/**
+ * The real board and list answers with every stage emptied, for the empty-stage picture: the
+ * shared database always holds cards, and «عملائي» shows all while nobody can assign.
+ */
+export async function emptyPipeline(page: Page): Promise<void> {
+  await page.route(/\/crm\/pipeline(\/cards)?(\?|$)/, async (route) => {
+    const res = await route.fetch();
+    const raw: unknown = await res.json();
+    const board = pipelineBoardSchema.safeParse(raw);
+    const list = pipelineCardsPageSchema.safeParse(raw);
+    const json = board.success
+      ? { ...board.data, stages: board.data.stages.map((s) => ({ ...s, count: 0, cards: [] })) }
+      : { ...list.data, count: 0, items: [], next_cursor: null };
+    await route.fulfill({ response: res, json });
+  });
 }

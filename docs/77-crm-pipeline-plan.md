@@ -550,59 +550,66 @@ arguments. The kit `FilterPills` gains an opt-in prop that keeps the picked pill
 
 ## Part B: custom pipelines (start only when Part A is green, as defined above)
 
-### Task 8: DB and setting
+### Task 8: DB and setting (built)
 
-**Files:** `…130_pipeline_tables.sql` (`pipelines`, `pipeline_stages`, `deals`, their revokes),
-`…140_deal_moves.sql` (`crm_deal_create`, `crm_deal_move`, `crm_deal_cards`),
-`…150_contact_deals.sql` (phase 3's merge, orphan and snapshot functions from their newest body);
-`packages/settings/src/domains/crm/*` and `value-groups.test.ts` (one more owned key than develop).
+**Files:** `mig/20261230000130_pipeline_tables.sql` (`pipelines`, `pipeline_stages`, `deals`: RLS on,
+no policy, `revoke all` from `anon` and `authenticated`; the stage belongs to the deal's pipeline
+by a composite key; `contact_id` `on delete set null`; no length check on names),
+`…140_deal_cards.sql` (`crm_pipeline_viewer`, `crm_deal_cards`, `crm_deals_of_conversation`,
+`crm_deal_contacts`; names through Part A's `crm_pipeline_name`, so a name of seven or more digits
+is no name without `inbox.read`), `…150_deal_writes.sql` (`crm_deal_event`, `crm_deal_seen`,
+`crm_deal_create`, `crm_deal_move`, `crm_deal_update`), `…160_pipeline_manage.sql`
+(`crm_pipelines_list`, `crm_pipelines_usable`, save, shift and archive of pipelines and stages, all
+under the advisory lock `(851, 0)`), `…170_contact_deals.sql` (`crm_contacts_merge` and
+`crm_contact_absorb` replaced from their newest bodies, every earlier line kept: deals move to the
+receiving contact, and a merge's snapshot lists them under `deals`). The setting
+`crm_pipeline_source` in `packages/settings/src/domains/crm` (owned by `crm_sections`, public,
+in `OWNED_VALUE_GROUPS.crm`, not in `CRM_SETTING_KEYS`). SQL reads no setting here: the archive
+functions take `p_custom` from the API.
 
-- [ ] Failing SQL specs: a merge and a lead that becomes a family keep every deal, and no deal
-  points at an emptied contact; a removed contact never stops an inbound message; two moves race; a
-  deal with no contact is admin only; no deals without `contacts.read`, with the contacts switch on
-  and off; a direct select as teacher, assistant, sales and admin is denied. Commit
-  `feat(db): add custom pipelines and deals`.
+- Text tests `api/sales/pipeline/tests/{deal-migrations,contact-deals}.migration.test.ts`; SQL specs
+  `e2e/tests/sales/crm-deals-{access,writes,contacts,race,absorb-race}.sql.spec.ts` and
+  `crm-pipelines-manage.sql.spec.ts` (a deal created during a merge and during an absorb, with two
+  real sessions).
+- Codes beyond the brief: `pipeline_not_empty` (a pipeline with open deals is not archived) and
+  `stage_missing` (a stage gone or of another pipeline). `deal.stage_changed` has `to` null when a
+  deal is archived.
 
-### Task 9: API
+### Task 9: API (built)
 
-**Produces:** `PUT /admin/crm/pipeline/source` (`settings.write`); `GET|POST /crm/pipelines`,
-`PATCH /crm/pipelines/:id`, `POST /crm/pipelines/:id/stages`, `PATCH /crm/pipelines/stages/:id`
-(name, position, archive; `pipeline.manage`, and `pipeline.read` for the GET);
-`GET|POST /crm/pipeline/deals` (the GET with `server_now`), `PATCH /crm/pipeline/deals/:id` (title,
-archive), `POST /crm/pipeline/deals/:id/move`; `GET /crm/pipeline/contacts?q=` for the dialog.
+**Produces** (`api/sales/pipeline/{common,deals,pipelines}`, behind `@CrmSection('pipeline')`):
+`GET /crm/pipeline/custom?pipeline&owner` (the deal board; none or an unknown pipeline = the first
+usable one), `GET /crm/pipeline/custom/cards`, `GET /crm/pipeline/deals?conversation=` (the
+contact panel), `GET /crm/pipeline/contacts?q=` (the dialog), `POST /crm/pipeline/deals`,
+`PATCH /crm/pipeline/deals/:id` (title or archive), `POST /crm/pipeline/deals/:id/move`;
+`GET|POST /crm/pipelines`, `PATCH /crm/pipelines/:id`, `POST /crm/pipelines/:id/stages`,
+`PATCH /crm/pipelines/stages/:id` (one change: name, shift up or down, or archive);
+`PUT /admin/crm/pipeline/source` (audited, 409 `pipeline_missing`). Deal routes answer 409
+`source_changed` on lead statuses, Part A's three lead routes on custom; 403 `contacts_required`
+without `contacts.read` (a route's `permissions` list is any-of, so the service checks it).
+The source write and an archive are separate transactions: a source switched to custom in the
+same instant as the last usable pipeline is archived is not prevented by a lock (the pages
+refresh on `source_changed` and `pipeline_missing`).
 
-- [ ] Failing tests: `custom` without a usable pipeline; a request in the wrong source is 409; 403
-  without `contacts.read`; the contact search works with the contacts switch off and shows only
-  visible contacts; archive rules; each list schema carries `server_now`. Commit
-  `feat(api/pipeline): add custom pipelines, deals and the stage source`.
+### Task 10: Web (built)
 
-### Task 10: Web
+The same board, list, column, move dialog and page serve both sources: `PipelinePage` reads
+`crm_pipeline_source` and renders the lead body or `DealPipeline`. New: `DealCard`, `DealDialog`
+(contact search, title, stage), `PipelinePicker` («المسار ▾» in the control row), `StagesPage`
+at `/admin/pipeline/stages` (`pipeline.manage`, its own `ADMIN_PAGES` row), `SourceCell` in the
+pipeline row of «أقسام التواصل», and `DealsBlock` in `CrmContactPanel`. Browser spec
+`e2e/tests/sales/crm-deals.spec.ts` (create and move a deal, 1280 and 390 px, Arabic and English,
+a 60-character title and name, pictures in `e2e/screenshots/crm-pipeline/`).
 
-**Files:** the «إعداد خاص» cell of `SectionRow` (today static text); `web/features/sales/pipeline/`
-`DealDialog`, `DealCard`, `PipelinePicker`, `StagesPage`; the route
-`routes/admin/(people)/pipeline/stages.tsx` with its own `ADMIN_PAGES` row (`pipeline.manage`);
-«الصفقات» in the contact panel.
+### Task 11: Phone (built)
 
-**Produces:** the source select («حالات العملاء», «مسارات مخصصة»), read-only without
-`settings.write` and disabled with the `pipeline_missing` words while no pipeline is usable; the
-«المسار ▾» picker; `/admin/pipeline/stages`; the deals block with title, stage, owner and «فتح في
-مسار المبيعات», on the custom source only and never for a teacher.
-
-- [ ] Failing tests: the select's four states; the page switched to the other source while open
-  (409); `DealDialog` with no contact found, field errors, saving and a failure; the stages page
-  empty, ordered by keyboard, a refused archive, and closed to a viewer with only `pipeline.read`;
-  the deal card's lines; 403 without `contacts.read`; the deals block per role and source. Commit
-  `feat(staff-web): add custom pipelines and deals`.
-
-### Task 11: Phone
-
-**Files:** `phone/inbox/leads/pipeline/*` (`DealSheet`, `DealCard`, the picker); the source choice
-in `phone/ops/settings/CrmSectionsScreen`; the deals block in the chat's person sheet. No stages
-page.
-
-- [ ] Failing tests: the same source, dialog, card, 403 and 409 cases as the web; the picker; the
-  deals block per role and source; 44 px targets. Commit
-  `feat(staff-mobile): add custom pipelines and deals`.
+`PipelineView` shows Part A's `PipelineList` on lead statuses or `DealList` on custom pipelines;
+`InboxScreen` reads `view`, `pipeline`, `stage` and `owner` from the route (zod, unknown = the
+default) and writes picks with `useNavigation().setParams`. The pipeline choice sits in the owner
+sheet (the row button reads «المسار: {name}»), «صفقة جديدة» in the header's trailing slot;
+`DealSheet` creates a deal; the source choice is a radiogroup in the pipeline row of the sections
+screen (only while the section is on); `DealsBlock` is a sibling of `ContactPanel` in the person
+sheet and opens the board with `router.dismissTo` after the sheet closes. No stages page.
 
 ### Task 12: Ship
 

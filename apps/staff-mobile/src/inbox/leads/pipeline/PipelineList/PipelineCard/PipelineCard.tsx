@@ -1,7 +1,8 @@
 import { View } from 'react-native';
-import { AppText, shape, space, t, type, useTheme } from '@ab/mobile-kit';
+import { AppText, space, t, type, useTheme } from '@ab/mobile-kit';
 import { leadAge } from '@/inbox/shared/format';
 import { cardName, lastLine } from '@/inbox/leads/pipeline/pipeline-words';
+import { cardBox } from './card-box';
 import { CardActions } from './CardActions';
 import { CardOwner } from './CardOwner';
 import type { PipelineCardProps } from './PipelineCard.types';
@@ -16,18 +17,7 @@ export function PipelineCard(p: PipelineCardProps) {
   const muted = { fontSize: type.size.sm, color: color.ink3 };
   const meta = `${t.crm.inbox.channel[card.channel]} · ${leadAge(card.last_at, p.clock.now)}`;
   return (
-    <View
-      testID={`pipeline-card-${card.lead_id}`}
-      style={{
-        gap: space[1],
-        padding: space[3],
-        borderRadius: shape.radius.lg,
-        borderWidth: 1,
-        borderColor: color.rule,
-        backgroundColor: color.raised,
-        opacity: p.busy ? 0.5 : 1,
-      }}
-    >
+    <View testID={`pipeline-card-${card.lead_id}`} style={cardBox(color, p.busy)}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[2] }}>
         <AppText style={{ flex: 1, minWidth: 0, fontFamily: type.ui[600], color: color.ink }}>
           {name}

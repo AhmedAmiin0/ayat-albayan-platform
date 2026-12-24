@@ -5,9 +5,10 @@ import type { StageRowBarProps } from './StageRowBar.types';
 
 /**
  * One row: the stage chips (scrolling, counted, the picked one kept in view) and the owner button
- * at the end, at most 45 % wide so a long name ends in an ellipsis (CrmFilters' shape).
+ * (the pipeline button on custom pipelines) at the end, at most 45 % wide so a long name ends in
+ * an ellipsis (CrmFilters' shape).
  */
-export function StageRowBar(p: StageRowBarProps) {
+export function StageRowBar<V extends string>(p: StageRowBarProps<V>) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[1] }}>
       <View style={{ flex: 1 }}>
