@@ -47,11 +47,9 @@ function routerAt(url: string) {
     path: '/admin/pipeline',
     validateSearch: parsePipelineSearch,
     component: function Page() {
-      const navigate = pipeline.useNavigate();
       const search = pipeline.useSearch();
-      return (
-        <PipelinePage base="admin" search={search} onSearch={(s) => void navigate({ search: s })} />
-      );
+      // Only the URL holds the tab, stage and owner here: nothing in this test changes them.
+      return <PipelinePage base="admin" search={search} onSearch={() => undefined} />;
     },
   });
   const book = createRoute({ getParentRoute: () => root, path: '/admin/book', component: Wizard });
