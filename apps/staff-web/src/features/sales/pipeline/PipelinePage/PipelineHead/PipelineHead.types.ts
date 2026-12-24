@@ -6,5 +6,7 @@ export interface PipelineHeadProps {
   narrow: boolean;
   /** The board / list tabs, shown in the title row on a wide screen. */
   views: ReactNode;
+  /** settings.write: the note also says where the source is changed. */
+  settingsNote: boolean;
   onOwner: (owner: PipelineOwner) => void;
 }

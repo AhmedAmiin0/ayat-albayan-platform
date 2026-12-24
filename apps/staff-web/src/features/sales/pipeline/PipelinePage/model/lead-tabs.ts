@@ -1,7 +1,7 @@
 import { LEAD_STATUSES, type LeadStatus } from '@ab/catalog';
 import { leadStatusStyle } from '@ab/money';
-import { fill, stageLabel } from '@/features/sales/pipeline/api';
 import { t } from '@ab/web-kit';
+import { fill, stageLabel } from '@/features/sales/pipeline/api';
 
 /** The stage chips: every stage with its count and its mark, at every width. */
 export const stageTabs = (counts: Readonly<Record<LeadStatus, number>>) =>

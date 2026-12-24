@@ -53,7 +53,7 @@ export async function topOfFirstCard(page: Page): Promise<number> {
 
 /**
  * The real board and list answers with every stage emptied, for the empty-stage picture: the
- * shared database always holds cards, and «عملائي» shows all while nobody can assign.
+ * shared database always holds cards, and "mine" shows all while nobody can assign.
  */
 export async function emptyPipeline(page: Page): Promise<void> {
   await page.route(/\/crm\/pipeline(\/cards)?(\?|$)/, async (route) => {

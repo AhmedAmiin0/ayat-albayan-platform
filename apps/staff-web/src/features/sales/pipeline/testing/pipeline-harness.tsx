@@ -1,5 +1,5 @@
 import type { Permission } from '@ab/catalog';
-import { PUBLIC_SETTING_DEFAULTS } from '@ab/settings';
+import { PUBLIC_SETTING_DEFAULTS, type CrmPipelineSource } from '@ab/settings';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render } from '@testing-library/react';
 import { useState } from 'react';
@@ -17,6 +17,8 @@ export const ADMIN_KEYS: Permission[] = ['pipeline.read', 'pipeline.move', 'inbo
 interface PipelineRender {
   keys?: Permission[];
   on?: boolean;
+  /** crm_pipeline_source; lead statuses by default, as shipped. */
+  source?: CrmPipelineSource;
   base?: PipelineBase;
   search?: PipelineSearch;
   onSearch?: (next: PipelineSearch) => void;
@@ -32,7 +34,7 @@ function Host(props: Required<Pick<PipelineRender, 'base'>> & PipelineRender) {
 }
 
 export function renderPipeline(options: PipelineRender = {}) {
-  const { keys = ADMIN_KEYS, on = true, base = 'admin' } = options;
+  const { keys = ADMIN_KEYS, on = true, base = 'admin', source = 'lead_status' } = options;
   const me: Me = { id: ME, email: null, role: base, permissions: keys };
   const client = new QueryClient();
   client.setDefaultOptions({ queries: { retry: false }, mutations: { retry: false } });
@@ -40,6 +42,7 @@ export function renderPipeline(options: PipelineRender = {}) {
   client.setQueryData(publicConfigQuery.queryKey, {
     ...PUBLIC_SETTING_DEFAULTS,
     crm_pipeline_enabled: on,
+    crm_pipeline_source: source,
     custom: {},
   });
   render(

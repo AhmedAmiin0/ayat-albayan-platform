@@ -7,7 +7,7 @@ import {
   stageLabel,
   type PipelineBase,
 } from '@/features/sales/pipeline/api';
-import type { StageRowView } from './MoveDialog.types';
+import type { StageRowView } from './LeadMoveDialog.types';
 
 const M = t.crm.pipeline.move;
 
@@ -40,7 +40,7 @@ function actionWords(move: PipelineMove, chat: boolean): Pick<StageRowView, 'ope
 export function stageRows({ card, base, clock, now }: RowAsk): StageRowView[] {
   return card.moves.map((move) => {
     const label = stageLabel(move.stage);
-    const plain = { move, label, opens: null, note: null, target: null };
+    const plain = { key: move.stage, move, label, opens: null, note: null, target: null };
     if (move.kind === 'current') return { ...plain, text: M.current };
     if (move.kind === 'refused' && move.reason !== null)
       return { ...plain, text: reasonText({ reason: move.reason, at: move.at, clock, now }) };

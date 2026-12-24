@@ -45,3 +45,6 @@ export function reasonText({ reason, at, clock, now }: ReasonAsk): string {
   const when = Date.parse(at) <= now.getTime() ? P.move.soon : `${day} ${time}`;
   return fill(P.reasons[reason], { day, time, when });
 }
+
+/** A name, title or stage inside a sentence: isolated (U+2068 … U+2069) in either direction. */
+export const isolated = (text: string): string => `\u2068${text}\u2069`;

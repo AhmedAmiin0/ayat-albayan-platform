@@ -11681,6 +11681,7 @@
         "archived": "Deal archived.",
         "empty": "No deals in this stage right now.",
         "noPipeline": "No pipeline is ready yet.",
+        "contactGone": "This contact is no longer available. Choose another.",
         "failed": "The deal was not saved. Check your connection and try again.",
         "titleRequired": "Write the deal's title.",
         "titleTooLong": "The title is longer than 60 characters.",
@@ -11704,7 +11705,10 @@
         "empty": "No pipelines yet. Create a pipeline and add at least one stage to it.",
         "noStages": "No stages in this pipeline yet.",
         "archiveConfirm": "Archive «{name}»? Its data is kept.",
+        "renameSpoken": "Rename {name}",
+        "archiveSpoken": "Archive {name}",
         "saved": "Change saved.",
+        "failed": "The change was not saved. Check your connection and try again.",
         "save": "Save"
       }
     },

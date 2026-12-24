@@ -1,6 +1,6 @@
 import type { Permission } from '@ab/catalog';
 import type { StaffTree } from '@ab/client-core';
-import { PUBLIC_SETTING_DEFAULTS } from '@ab/settings';
+import { PUBLIC_SETTING_DEFAULTS, type CrmPipelineSource } from '@ab/settings';
 import type { CrmInboxPreviewRole } from '@ab/shared';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render } from '@testing-library/react';
@@ -32,6 +32,8 @@ export interface CrmRender {
   on?: boolean;
   /** crm_contacts_enabled; off by default, as shipped. */
   contactsOn?: boolean;
+  /** crm_pipeline_enabled and crm_pipeline_source; off and lead statuses by default. */
+  pipeline?: { on: boolean; source: CrmPipelineSource };
   /** A fixed scope (an opened chat, a preview) instead of the page's own. */
   scope?: FixedScope;
 }
@@ -66,6 +68,7 @@ const scoped = (ui: ReactNode, scope: FixedScope | undefined) =>
 
 export function renderCrm(ui: ReactElement, options: CrmRender) {
   const { role, keys = [], on = true, contactsOn = false, scope } = options;
+  const pipeline = options.pipeline ?? { on: false, source: 'lead_status' };
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
@@ -75,6 +78,8 @@ export function renderCrm(ui: ReactElement, options: CrmRender) {
     ...PUBLIC_SETTING_DEFAULTS,
     crm_inbox_enabled: on,
     crm_contacts_enabled: contactsOn,
+    crm_pipeline_enabled: pipeline.on,
+    crm_pipeline_source: pipeline.source,
     custom: {},
   });
   render(
