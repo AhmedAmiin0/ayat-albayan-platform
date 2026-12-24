@@ -3,10 +3,10 @@ import { id, instant, timeOfDay, timeZone } from '@ab/core';
 import { z } from 'zod';
 
 const gender = z.enum(GENDERS);
-const personRef = z.object({ id: id(), name: z.string() });
+const namedRef = z.object({ id: id(), name: z.string() });
 
-/** What a row asks for: one lesson, or the whole course from its next lesson on. */
-export const COVER_WAYS = ['course', 'lesson'] as const;
+/** What a row asks a teacher for. A leave asks lesson by lesson; other sources use the rest. */
+export const COVER_WAYS = ['course', 'rule', 'lesson', 'group'] as const;
 export const coverWaySchema = z.enum(COVER_WAYS);
 export type CoverWay = z.infer<typeof coverWaySchema>;
 
@@ -19,34 +19,44 @@ export const courseHourSchema = z.object({
 export type CourseHour = z.infer<typeof courseHourSchema>;
 
 /** `gender` null: nobody entered it, and only women are proposed. Never a phone. */
-export const coverStudentSchema = personRef.extend({ gender: gender.nullable() });
+export const coverStudentSchema = namedRef.extend({ gender: gender.nullable() });
 export type CoverStudent = z.infer<typeof coverStudentSchema>;
 
 /** The teacher proposed for a row, with the reason the row gives for the choice. */
-export const coverTeacherSchema = personRef.extend({
+export const coverTeacherSchema = namedRef.extend({
   avatar_url: z.string().nullable(),
   gender,
   taught_before: z.boolean(),
 });
 export type CoverTeacher = z.infer<typeof coverTeacherSchema>;
 
-export const coverRowSchema = z.object({
-  /** More than one for a group lesson: one decision covers them all. */
-  students: z.array(coverStudentSchema).min(1),
-  programs: z.array(z.enum(PROGRAMS)),
-  /** The next lesson: the one to move, cancel or keep. */
-  lesson: z.object({ id: id(), starts_at: instant, ends_at: instant }),
-  /** null for a single lesson. */
-  days: z.array(courseHourSchema).nullable(),
-  way: coverWaySchema,
-  /** null: nobody fits. Accepting every proposal of a list books nobody twice. */
-  proposed: coverTeacherSchema.nullable(),
-});
+const isForSomebody = (row: { students: unknown[]; group: unknown }): boolean =>
+  row.students.length > 0 || row.group !== null;
+
+/**
+ * A lesson may hold several students and belongs to no group in the database, so a row lists its
+ * students; `group` stays null until groups exist.
+ */
+export const coverRowSchema = z
+  .object({
+    students: z.array(coverStudentSchema),
+    group: namedRef.nullable(),
+    programs: z.array(z.enum(PROGRAMS)),
+    /** The next lesson: the one to move, cancel or keep. */
+    lesson: z.object({ id: id(), starts_at: instant, ends_at: instant }),
+    /** null for a single lesson. */
+    days: z.array(courseHourSchema).nullable(),
+    way: coverWaySchema,
+    /** null: nobody fits. Accepting every proposal of a list books nobody twice. */
+    proposed: coverTeacherSchema.nullable(),
+  })
+  .refine(isForSomebody, { message: 'students_needed', path: ['students'] });
 export type CoverRow = z.infer<typeof coverRowSchema>;
 
 /** Lessons and courses without a teacher to hold them, whatever the cause; `next` = the first. */
 export const coverListSchema = z.object({
   server_now: instant,
+  /** Lessons, not students: a lesson of several students counts once. */
   left: z.int().min(0),
   next: instant.nullable(),
   rows: z.array(coverRowSchema),

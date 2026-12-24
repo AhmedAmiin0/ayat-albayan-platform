@@ -7,7 +7,7 @@ export const STAFF_ERRORS = [
   'login_mismatch',
   'own_name_needed',
   'own_name_linked',
-  'manager_self',
+  'manager_circle',
   'department_name_taken',
   'until_day_required',
   'end_before_start',

@@ -12477,7 +12477,7 @@
         "login_mismatch": "The login does not belong to this teacher",
         "own_name_needed": "Enter a name, or choose a teacher or a login",
         "own_name_linked": "The name and phone come from this person's account. Edit them there",
-        "manager_self": "A person cannot be their own manager",
+        "manager_circle": "A person cannot manage themselves or anyone above them",
         "department_name_taken": "A department with this name already exists",
         "until_day_required": "Set the last day of the contract",
         "end_before_start": "The last day is before the first day. Correct the date",

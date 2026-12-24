@@ -52,8 +52,17 @@ describe('coverListSchema: the rows that need another teacher', () => {
     expect(rows.map((row) => row.students.length)).toEqual([1, 3, 1]);
   });
 
-  it('needs somebody to teach', () => {
-    expect(parse([{ ...aLeaveLesson().build(), students: [] }]).success).toBe(false);
+  it('names somebody to teach: its students, or the group they are in', () => {
+    const row = { ...aLeaveLesson().build(), students: [] };
+    expect(parse([row]).success).toBe(false);
+    const group = { id: ID, name: 'حلقة الفجر' };
+    expect(parse([{ ...row, group, way: 'group' }]).success).toBe(true);
+  });
+
+  it('knows every way a source may ask for a teacher, and no other', () => {
+    const way = (value: string) => parse([{ ...aLeaveLesson().build(), way: value }]).success;
+    expect(['course', 'rule', 'lesson', 'group'].map(way)).toEqual([true, true, true, true]);
+    expect(way('leave')).toBe(false);
   });
 
   it('drops a phone or a leave reason that slips into a row', () => {

@@ -20,6 +20,7 @@ const COURSE: readonly CourseHour[] = [
 /** Monday 18 January 2027, 17:00 to 18:00 in Riyadh. */
 const LESSON: CoverRow = {
   students: [student(1)],
+  group: null,
   programs: ['quran'],
   lesson: {
     id: 'f7000000-0000-4000-8000-000000000001',

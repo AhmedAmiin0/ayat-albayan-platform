@@ -88,6 +88,14 @@ describe('papersChip: one line for all papers of a person', () => {
     expect(chip(kinds, [ended, paper('ijazah', '2027-01-03')])).toMatchObject({ days_left: 12 });
   });
 
+  it('says nothing about an optional paper nobody added', () => {
+    const kinds = [kind('health', { required: false }), kind('contract')];
+    expect(chip(kinds, [paper('contract', '2026-12-21')])).toEqual({
+      state: 'ended',
+      kind: 'contract',
+    });
+  });
+
   it('says nothing about a kind that is switched off', () => {
     const kinds = [kind('old', { active: false })];
     expect(chip(kinds, [paper('old', '2026-01-01')])).toEqual({ state: 'complete' });
