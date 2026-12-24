@@ -1033,6 +1033,7 @@
     "toNextDay": "Goes on to the next day",
     "hours": "Hours",
     "offline": "You are offline; the last saved schedule is shown",
+    "offlineEmpty": "You are offline; the schedule will show once you are back online",
     "updating": "Updating…"
   },
   "booking": {

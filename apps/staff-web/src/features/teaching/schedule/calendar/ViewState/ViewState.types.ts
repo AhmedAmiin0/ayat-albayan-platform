@@ -12,3 +12,6 @@ export interface ViewStateProps {
   error?: ReactNode;
   children: ReactNode;
 }
+
+/** What stands in for the view while there is no data: the error, offline or the first load. */
+export type BlankKind = 'error' | 'offline' | 'loading';

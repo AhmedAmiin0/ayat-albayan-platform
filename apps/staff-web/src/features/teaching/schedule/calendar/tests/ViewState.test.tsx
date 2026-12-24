@@ -31,4 +31,11 @@ describe('ViewState', () => {
     render(<ViewState query={{ ...READ, data: [], fetchStatus: 'paused' }}>view</ViewState>);
     expect(screen.getByText(t.scheduleViews.offline)).toBeTruthy();
   });
+
+  it('says it is offline, not loading, when there is nothing saved to draw', () => {
+    render(<ViewState query={{ ...READ, fetchStatus: 'paused' }}>view</ViewState>);
+    expect(screen.getByText(t.scheduleViews.offlineEmpty)).toBeTruthy();
+    expect(screen.queryByText('view')).toBeNull();
+    expect(screen.queryByText(t.common.loading)).toBeNull();
+  });
 });

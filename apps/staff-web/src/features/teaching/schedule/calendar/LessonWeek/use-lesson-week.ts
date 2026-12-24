@@ -1,6 +1,6 @@
 import { weekGrid } from '@ab/client-core';
 import { periodDays } from '@ab/schedule';
-import { teacherLabel, useClock, useLessonStatusText, useViewerTz } from '@ab/web-kit';
+import { t, teacherLabel, useClock, useLessonStatusText, useViewerTz } from '@ab/web-kit';
 import { lessonEntry } from '@/features/teaching/schedule/calendar/calendar-entry';
 import type { CalendarLesson } from '@/features/teaching/schedule/calendar/calendar-entry.types';
 import type { LessonWeekProps } from './LessonWeek.types';
@@ -22,5 +22,6 @@ export function useLessonWeek<L extends CalendarLesson>(props: LessonWeekProps<L
       windows: props.windows ?? [],
     }),
     entry: lessonEntry<L>({ words, clock, tz, teacher: (l) => teacherLabel(l.teacher) }),
+    empty: props.lessons.length === 0 ? t.schedule.empty : '',
   };
 }

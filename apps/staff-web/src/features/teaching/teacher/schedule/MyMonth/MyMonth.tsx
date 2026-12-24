@@ -26,9 +26,6 @@ export function MyMonth(props: MyMonthProps) {
         />
       </div>
       <ViewState query={m.lessons} error={<LoadRetry onRetry={m.lessons.refetch} />}>
-        {m.shown.length === 0 && (
-          <p className="mb-2 text-sm text-ink-2">{t.teacherSchedule.noLessonsMonth}</p>
-        )}
         <LessonMonth
           lessons={m.shown}
           date={m.date}
