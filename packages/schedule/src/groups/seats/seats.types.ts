@@ -9,8 +9,17 @@ export interface GroupPlaces {
   open: number;
   /** Waiting for a payment; its time being over frees nothing, only the job that closes it does. */
   held: number;
-  /** Offered to a child of the waiting list, or asked of the office, until a named hour. */
+  /**
+   * Offered to a child of the waiting list, or asked of the office, until a named hour; and the
+   * most visits agreed for one of the lessons to come, so that no lesson gets too many children.
+   */
   kept: number;
+}
+
+export interface GroupTeacher {
+  gender: Gender;
+  /** False while the teacher is paused or still waits for the academy's yes. */
+  isApproved: boolean;
 }
 
 export interface SeatGroup {
@@ -36,6 +45,11 @@ export interface SeatAsk {
   child: SeatChild;
   /** The first lesson that has not begun; null when none is left (nextLessonNo). */
   nextLessonNo: number | null;
+  /**
+   * False for a child who comes from another group, or whose seat is only put right: late joining
+   * is not asked then, only whether a lesson is left.
+   */
+  isNewcomer: boolean;
   /** The rule for girls allows this teacher and this child (the academy's setting counted in). */
   mayPair: boolean;
   /** False while the teacher is paused or still waits for the academy's yes. */

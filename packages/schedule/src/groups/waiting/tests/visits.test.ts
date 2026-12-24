@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { visitChoices } from '..';
-import { aFullVisitLesson, aVisitInput, aVisitLesson, somePlaces, weekOf } from '../../testing';
+import {
+  aFullVisitLesson,
+  aVisitInput,
+  aVisitLesson,
+  MAN,
+  somePlaces,
+  weekOf,
+  WOMAN,
+} from '../../testing';
 
 const other = aVisitLesson('other');
 const idsOf = (input: Parameters<typeof visitChoices>[0]) => visitChoices(input).map((c) => c.id);
@@ -45,7 +53,7 @@ describe('visitChoices: one visit to another group of the course after a missed 
 
   it('a lesson at an hour the child is busy, or of a teacher who takes no more children', () => {
     const busy = aVisitLesson('busy', { isStudentBusy: true });
-    const paused = aVisitLesson('paused', { isTeacherApproved: false });
+    const paused = aVisitLesson('paused', { teacher: { ...WOMAN, isApproved: false } });
     expect(idsOf(aVisitInput({ lessons: [busy, paused] }))).toStrictEqual([]);
   });
 
@@ -55,14 +63,26 @@ describe('visitChoices: one visit to another group of the course after a missed 
   });
 });
 
+describe('visitChoices: a child whose gender is not in the file', () => {
+  it('finds no lesson', () => {
+    const child = { gender: null, age: 8 };
+    expect(idsOf(aVisitInput({ lessons: [other], child, isRuleOn: false }))).toStrictEqual([]);
+  });
+});
+
 describe('visitChoices: a girl and a man’s group', () => {
-  const lessons = [aVisitLesson('man', { suitsTeacher: false }), other];
+  const mixed = { gender: 'mixed', ageTo: 8 } as const;
+  const lessons = [aVisitLesson('man', { teacher: MAN, group: mixed }), other];
 
   it('is only found for the office, and only while the academy allows it', () => {
-    expect(visitChoices(aVisitInput({ lessons, isRuleOn: false }))).toStrictEqual([
-      { id: 'man', kind: 'asked' },
-      { id: 'other', kind: 'offered' },
+    expect(visitChoices(aVisitInput({ lessons, mixedUntilAge: 8, isRuleOn: false }))).toStrictEqual(
+      [
+        { id: 'man', kind: 'asked' },
+        { id: 'other', kind: 'offered' },
+      ],
+    );
+    expect(idsOf(aVisitInput({ lessons, mixedUntilAge: 8, isRuleOn: true }))).toStrictEqual([
+      'other',
     ]);
-    expect(idsOf(aVisitInput({ lessons, isRuleOn: true }))).toStrictEqual(['other']);
   });
 });
