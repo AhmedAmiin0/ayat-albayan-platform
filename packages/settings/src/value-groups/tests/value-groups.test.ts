@@ -1,18 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import { SETTING_KEYS } from '../../registry';
-import { EDITABLE_VALUE_KEYS, isEditableValueKey, OWNED_VALUE_GROUPS, VALUE_CONFIRM, VALUE_GROUPS } from '../value-groups';
+import { EDITABLE_VALUE_KEYS, isEditableValueKey, OWN_PAGE_KEYS, OWNED_VALUE_GROUPS, VALUE_CONFIRM, VALUE_GROUPS } from '../value-groups';
 
 describe('«القيم» groups', () => {
   const owned: readonly string[] = Object.values(OWNED_VALUE_GROUPS).flat();
 
-  it('place every settings key exactly once, editable or owned (74 + 26 = 100)', () => {
+  it('place every settings key exactly once, editable, owned or on its own page (74 + 26 + 13 = 113)', () => {
     expect(EDITABLE_VALUE_KEYS).toHaveLength(74);
     expect(owned).toHaveLength(26);
-    expect([...EDITABLE_VALUE_KEYS, ...owned].sort()).toEqual([...SETTING_KEYS].sort());
+    expect(OWN_PAGE_KEYS).toHaveLength(13);
+    expect([...EDITABLE_VALUE_KEYS, ...owned, ...OWN_PAGE_KEYS].sort()).toEqual([...SETTING_KEYS].sort());
   });
 
   it('never let «القيم» edit a module-owned key', () => {
-    for (const key of owned) expect(isEditableValueKey(key)).toBe(false);
+    for (const key of [...owned, ...OWN_PAGE_KEYS]) expect(isEditableValueKey(key)).toBe(false);
     expect(isEditableValueKey('not_a_key')).toBe(false);
     expect(isEditableValueKey('booking_horizon_weeks')).toBe(true);
   });

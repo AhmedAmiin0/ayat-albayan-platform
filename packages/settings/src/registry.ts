@@ -3,6 +3,7 @@ import type { SettingDef, SettingsOf } from './defs';
 import { ACADEMY_SETTINGS } from './domains/academy';
 import { ACTIVITY_SETTINGS } from './domains/activity';
 import { CRM_SETTINGS } from './domains/crm';
+import { HR_SETTINGS } from './domains/hr';
 import { CLASSROOM_SETTINGS } from './domains/teaching/classroom';
 import { FAMILY_APP_SETTINGS } from './domains/family-app';
 import { FAMILY_LOGIN_SETTINGS } from './domains/family-login';
@@ -54,6 +55,7 @@ export const SETTINGS_REGISTRY = {
   ...TEACHER_PAGE_SETTINGS,
   ...TEACHER_CHAT_SETTINGS,
   ...CRM_SETTINGS,
+  ...HR_SETTINGS,
 } as const satisfies Record<string, SettingDef>;
 
 type Registry = typeof SETTINGS_REGISTRY;

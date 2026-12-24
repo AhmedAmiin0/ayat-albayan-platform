@@ -7269,6 +7269,7 @@
       "messaging": "Messaging",
       "crm": "Communication sections",
       "finance": "Finance",
+      "hr": "Staff",
       "system": "System",
       "self": "Own pages"
     },
@@ -7404,7 +7405,15 @@
       "templates.author": "Write chat templates",
       "short_links.manage": "Short links",
       "short_links.all": "All short links",
-      "mcp.use": "Use MCP"
+      "mcp.use": "Use MCP",
+      "staff.read": "View staff files",
+      "staff.write": "Add staff and edit their files",
+      "staff.papers": "View and manage staff papers",
+      "staff.leave": "View staff leave and decide on it",
+      "staff.health": "Read the reason and attachment of a leave",
+      "staffpay.read": "View staff pay",
+      "staffpay.write": "Prepare staff pay",
+      "staffpay.approve": "Approve staff pay"
     },
     "hints": {
       "students.check_registration": "Search by the guardian's phone or the student's name or code; shows only the name, code, status and teacher.",
@@ -12427,5 +12436,68 @@
     "reopened": "The lesson was reopened. You can enter now.",
     "rejoin": "Enter the lesson",
     "failed": "Could not reopen the lesson. Try again."
+  },
+  "hr": {
+    "parts": {
+      "module": {
+        "name": "Staff",
+        "desc": "Turning the whole section off hides it from the menu and keeps its data."
+      },
+      "leave_lessons": {
+        "name": "Leave and its lessons",
+        "desc": "Adding a leave lists the lessons booked in it, with a decision for each lesson"
+      },
+      "staff_file": {
+        "name": "Staff file",
+        "desc": "Contract, papers and department, with a reminder before each paper ends"
+      },
+      "leave_requests": {
+        "name": "Leave requests",
+        "desc": "Kinds, days left, approval, and who is on leave today"
+      },
+      "adjustments": {
+        "name": "Additions and deductions",
+        "desc": "An addition, deduction or advance in a teacher's month, each with its reason"
+      },
+      "pay_run": {
+        "name": "Pay run",
+        "desc": "One run a month: review, then approve, then record the payment"
+      }
+    },
+    "settings": {
+      "leave_approval": {
+        "name": "Who approves leave?",
+        "desc": "Recorded at once, decided by the direct leader, or approved by the leader and then the office",
+        "options": {
+          "direct": "Recorded at once",
+          "leader": "Direct leader",
+          "leader_office": "Leader, then the office"
+        }
+      },
+      "pay_two_people": {
+        "name": "Two people to approve pay",
+        "desc": "One prepares the run and another approves it"
+      },
+      "pay_alert_percent": {
+        "name": "Alert when an amount changes",
+        "desc": "Compared with the month before"
+      },
+      "pay_run_day": {
+        "name": "The run may be made from day",
+        "desc": "Of each month"
+      },
+      "pay_staff_sees": {
+        "name": "Staff see their own statement",
+        "desc": "In their account, after approval"
+      },
+      "sales_pay_from": {
+        "name": "Count sales pay in the summary from",
+        "desc": "Leave it empty to keep today's sums"
+      },
+      "staff_pay_from": {
+        "name": "Count staff pay in the summary from",
+        "desc": "Leave it empty to keep today's sums"
+      }
+    }
   }
 }

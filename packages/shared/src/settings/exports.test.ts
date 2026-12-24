@@ -7,6 +7,7 @@ import type {
   CustomConfigUpsert,
   CustomConfigView,
   FeedbackMode,
+  HrSwitchKey,
   GoogleSyncMode,
   IntegrationKey,
   IntegrationSecretKey,
@@ -79,6 +80,9 @@ const DEFAULTS_LITERAL = Object.freeze({
   family_login_enabled: false, login_code_ttl_minutes: 10, login_code_max_attempts: 5,
   presence_enabled: true, maintenance_mode: false, app_min_build_staff: 0, app_min_build_family: 0,
   ...Object.fromEntries(root.CRM_SETTING_KEYS.map((k) => [k, false])),
+  ...Object.fromEntries(root.HR_SWITCH_KEYS.map((k) => [k, false])),
+  hr_leave_approval: 'direct', hr_pay_two_people: true, hr_pay_alert_percent: 20,
+  hr_pay_run_day: 28, hr_pay_staff_sees: true, hr_sales_pay_from: '', hr_staff_pay_from: '',
   teacher_chats_enabled: false, teacher_earnings_enabled: false, teacher_statements_enabled: false,
   teacher_student_messages_enabled: false, teacher_feedback_enabled: false,
   family_chat_enabled: false, family_payment_instructions: '', family_meetings_in_app: false,
@@ -92,9 +96,9 @@ describe('@ab/shared export surface (settings, custom config, integrations, goog
     expect(surface[name]).toBeDefined();
   });
 
-  it('SETTING_DEFAULTS holds the 100 keys with today\'s values', () => {
-    expect(Object.keys(DEFAULTS_LITERAL)).toHaveLength(100);
-    expect(root.SETTING_KEYS).toHaveLength(100);
+  it('SETTING_DEFAULTS holds the 113 keys with today\'s values', () => {
+    expect(Object.keys(DEFAULTS_LITERAL)).toHaveLength(113);
+    expect(root.SETTING_KEYS).toHaveLength(113);
     expect(root.SETTING_DEFAULTS).toEqual(DEFAULTS_LITERAL);
   });
 
@@ -124,7 +128,7 @@ describe('@ab/shared export surface (settings, custom config, integrations, goog
       | 'family_chat_enabled' | 'family_meetings_in_app'
       | 'maintenance_mode' | 'teacher_student_chat_mode' | 'classroom_mushaf_enabled'
       | 'app_min_build_staff' | 'app_min_build_family'
-      | 'classroom_books_enabled' | 'books_max_mb' | CrmSettingKey | 'classroom_video_enabled'
+      | 'classroom_books_enabled' | 'books_max_mb' | CrmSettingKey | HrSwitchKey | 'classroom_video_enabled'
       | 'classroom_phone_share_enabled' | 'classroom_phone_board_enabled'
     >();
     expectTypeOf<PublicSettings>().toEqualTypeOf<Pick<AcademySettings, PublicSettingKey>>();

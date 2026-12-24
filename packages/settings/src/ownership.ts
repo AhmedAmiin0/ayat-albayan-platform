@@ -9,6 +9,7 @@ export const SETTING_OWNERS = [
   'notifications',
   'teacher_chat',
   'crm_sections',
+  'hr_settings',
 ] as const;
 export const settingOwnerSchema = z.enum(SETTING_OWNERS);
 export type SettingOwner = z.infer<typeof settingOwnerSchema>;
@@ -20,7 +21,8 @@ export type SettingOwner = z.infer<typeof settingOwnerSchema>;
  * the 8 notification keys (RULE_SETTING_KEYS, docs/23 phase 4) → PATCH /admin/notifications/:key;
  * the teacher chat mode, number and the two chat switches → PUT /admin/teacher-chat
  * (docs/71 Part 2); the ten CRM section switches → PUT /admin/crm/sections/:section
- * (docs/77 §5).
+ * (docs/77 §5); the HR switches and values → PUT /hr/settings/parts/:part and PATCH /hr/settings
+ * (docs/81-hr.md §1, §2).
  */
 export const OWNED_SETTING_KEYS = {
   messaging_enabled: 'messages_gate',
@@ -54,6 +56,19 @@ export const OWNED_SETTING_KEYS = {
   crm_instagram_enabled: 'crm_sections',
   crm_messenger_enabled: 'crm_sections',
   crm_api_enabled: 'crm_sections',
+  hr_enabled: 'hr_settings',
+  hr_leave_lessons_enabled: 'hr_settings',
+  hr_staff_file_enabled: 'hr_settings',
+  hr_leave_requests_enabled: 'hr_settings',
+  hr_adjustments_enabled: 'hr_settings',
+  hr_pay_run_enabled: 'hr_settings',
+  hr_leave_approval: 'hr_settings',
+  hr_pay_two_people: 'hr_settings',
+  hr_pay_alert_percent: 'hr_settings',
+  hr_pay_run_day: 'hr_settings',
+  hr_pay_staff_sees: 'hr_settings',
+  hr_sales_pay_from: 'hr_settings',
+  hr_staff_pay_from: 'hr_settings',
 } as const satisfies Record<string, SettingOwner>;
 
 export type OwnedSettingKey = keyof typeof OWNED_SETTING_KEYS;

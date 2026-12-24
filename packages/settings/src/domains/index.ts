@@ -13,6 +13,25 @@ export {
   type CrmSettingKey,
   type CrmSwitches,
 } from './crm';
+export {
+  HR_LEAVE_APPROVALS,
+  HR_PART_NEEDS,
+  HR_PARTS,
+  HR_SWITCH_KEY,
+  HR_SWITCH_KEYS,
+  HR_SWITCHES,
+  HR_VALUE_KEYS,
+  hrLeaveApprovalSchema,
+  hrPartOn,
+  hrPartSchema,
+  hrSwitchSchema,
+  type HrLeaveApproval,
+  type HrPart,
+  type HrSwitch,
+  type HrSwitches,
+  type HrSwitchKey,
+  type HrValueKey,
+} from './hr';
 export { FEEDBACK_MODES, type FeedbackMode } from './feedback';
 export { COMMS_SOURCES, type CommsSource } from './messaging';
 export { uploadMaxBytes } from './uploads';
