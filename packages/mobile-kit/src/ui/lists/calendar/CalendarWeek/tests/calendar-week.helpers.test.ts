@@ -1,5 +1,12 @@
 import { shape } from '../../../../../theme';
-import { blockFrame, hourHeight, hourMarks, minuteTop, touchSlop } from '../calendar-week.helpers';
+import {
+  blockFrame,
+  hourHeight,
+  hourMarks,
+  minuteTop,
+  nowMinuteOn,
+  touchSlop,
+} from '../calendar-week.helpers';
 
 describe('hourHeight', () => {
   test('one hour is a compact row, taller with large text up to the cap', () => {
@@ -44,5 +51,23 @@ describe('minuteTop and hourMarks', () => {
 
   test('one mark per hour shown, the last hour closing the range', () => {
     expect(hourMarks({ from: 20, to: 24 })).toEqual([20, 21, 22, 23]);
+  });
+});
+
+describe('nowMinuteOn', () => {
+  const hours = { from: 9, to: 12 };
+  const at = (minute: number) => ({ hours, now: { date: '2026-10-01', minute } });
+
+  test('now on its own day within the hours drawn', () => {
+    expect(nowMinuteOn(at(600), '2026-10-01')).toBe(600);
+    expect(nowMinuteOn(at(540), '2026-10-01')).toBe(540);
+    expect(nowMinuteOn(at(720), '2026-10-01')).toBe(720);
+  });
+
+  test('none on another day, off the hours, or with no now', () => {
+    expect(nowMinuteOn(at(600), '2026-10-02')).toBeNull();
+    expect(nowMinuteOn(at(539), '2026-10-01')).toBeNull();
+    expect(nowMinuteOn(at(721), '2026-10-01')).toBeNull();
+    expect(nowMinuteOn({ hours, now: null }, '2026-10-01')).toBeNull();
   });
 });

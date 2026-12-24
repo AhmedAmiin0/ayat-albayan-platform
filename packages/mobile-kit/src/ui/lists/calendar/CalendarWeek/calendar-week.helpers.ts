@@ -40,6 +40,16 @@ export function touchSlop(height: number): { top: number; bottom: number } {
   return { top: pad, bottom: pad };
 }
 
+/** Now's wall minute on this day, only while it lies within the hours drawn. */
+export function nowMinuteOn(
+  view: { now: { date: string; minute: number } | null; hours: HourRange },
+  date: string,
+): number | null {
+  const minute = view.now?.date === date ? view.now.minute : null;
+  const onGrid = minute !== null && minute >= view.hours.from * 60 && minute <= view.hours.to * 60;
+  return onGrid ? minute : null;
+}
+
 /** Every whole hour the axis draws. */
 export const hourMarks = ({ from, to }: HourRange): number[] =>
   Array.from({ length: Math.max(to - from, 0) }, (_, i) => from + i);

@@ -46,7 +46,7 @@ export function WeekColumn<L extends TimedItem>(props: WeekColumnProps<L>) {
             start: 0,
             end: 0,
             height: shape.stroke.bold,
-            backgroundColor: color.badSolid,
+            backgroundColor: color.gold,
           }}
         />
       )}

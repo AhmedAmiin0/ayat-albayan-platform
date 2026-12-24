@@ -2,7 +2,7 @@ import type { TimedItem } from '@ab/schedule';
 import { useState } from 'react';
 import { useWindowDimensions } from 'react-native';
 import { useTabBarInset } from '../../../layout/tab-bar-inset';
-import { hourHeight, hourMarks, minuteTop } from './calendar-week.helpers';
+import { hourHeight, hourMarks, minuteTop, nowMinuteOn } from './calendar-week.helpers';
 import type { CalendarWeekProps } from './CalendarWeek.types';
 
 /**
@@ -14,7 +14,6 @@ export function useCalendarWeek<L extends TimedItem>({ view }: CalendarWeekProps
   const hour = hourHeight(fontScale);
   const { from, to } = view.hours;
   const [offset] = useState(() => ({ x: 0, y: minuteTop(view.scrollTo, { from, hour }) }));
-  const nowOn = (date: string) => (view.now?.date === date ? view.now.minute : null);
   return {
     hour,
     from,
@@ -22,6 +21,6 @@ export function useCalendarWeek<L extends TimedItem>({ view }: CalendarWeekProps
     marks: hourMarks(view.hours),
     offset,
     end: useTabBarInset(),
-    nowOn,
+    nowOn: (date: string) => nowMinuteOn(view, date),
   };
 }
