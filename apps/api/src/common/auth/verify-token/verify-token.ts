@@ -1,55 +1,55 @@
-import { isUserRole, type Permission, type UserRole } from '@ab/catalog';
-import { createRemoteJWKSet, decodeProtectedHeader, jwtVerify, type JWTVerifyGetKey } from 'jose';
+import {
+  createRemoteJWKSet,
+  decodeJwt,
+  decodeProtectedHeader,
+  jwtVerify,
+  type JWTPayload,
+  type JWTVerifyGetKey,
+} from 'jose';
+import { accessClaimsSchema } from './verify-token.schemas';
+import type { AuthUser, TrustedIssuer, VerifierOptions } from './verify-token.types';
 
-export type Role = UserRole;
+type Check = (token: string) => Promise<{ payload: JWTPayload }>;
 
-export interface AuthUser {
-  id: string;
-  email: string | null;
-  /** From the `user_role` claim added by public.custom_access_token_hook; null until a profile exists. */
-  role: Role | null;
-  /** The token's `session_id` (auth.sessions): a device's push registration is bound to it. */
-  sessionId?: string | null;
-  /** Effective permissions, set by the AuthGuard from the user's role (never from the token). */
-  permissions?: readonly Permission[];
-  /** profiles.is_test, set by the AuthGuard from the database (never from the token); docs/56. */
-  isTest?: boolean;
-  /** Only the server's restricted credential verifier sets this flag. */
-  mcp?: true;
+const AUDIENCE = 'authenticated';
+const ASYMMETRIC = ['ES256', 'RS256'];
+
+export const keyList = (address: string): JWTVerifyGetKey => createRemoteJWKSet(new URL(address));
+
+/** The own issuer: the only one that may also sign with the shared secret. */
+function ownCheck(issuer: string, opts: VerifierOptions): Check {
+  const jwks = opts.jwks ?? keyList(`${issuer}/.well-known/jwks.json`);
+  const secret = opts.jwtSecret ? new TextEncoder().encode(opts.jwtSecret) : undefined;
+  const wanted = { issuer, audience: AUDIENCE };
+  return async (token) =>
+    decodeProtectedHeader(token).alg === 'HS256'
+      ? jwtVerify(token, secret ?? failNoSecret(), wanted)
+      : jwtVerify(token, jwks, wanted);
 }
 
-interface VerifierOptions {
-  supabaseUrl: string;
-  /** Legacy HS256 secret. Asymmetric keys (ES256/RS256) are verified via the project JWKS. */
-  jwtSecret?: string;
-  /** Injected in tests; defaults to the project's /.well-known/jwks.json. */
-  jwks?: JWTVerifyGetKey;
-}
-
-function toRole(value: unknown): Role | null {
-  return isUserRole(value) ? value : null;
-}
+const otherCheck = ({ issuer, keys }: TrustedIssuer): [string, Check] => [
+  issuer,
+  (token) => jwtVerify(token, keys, { issuer, audience: AUDIENCE, algorithms: ASYMMETRIC }),
+];
 
 /** Builds a Supabase access-token verifier. Throws on invalid/expired tokens. */
 export function createTokenVerifier(opts: VerifierOptions) {
-  const issuer = `${opts.supabaseUrl}/auth/v1`;
-  const jwks = opts.jwks ?? createRemoteJWKSet(new URL(`${issuer}/.well-known/jwks.json`));
-  const secret = opts.jwtSecret ? new TextEncoder().encode(opts.jwtSecret) : undefined;
+  const own = `${opts.supabaseUrl}/auth/v1`;
+  const checks = new Map([...(opts.others ?? []).map(otherCheck), [own, ownCheck(own, opts)]]);
 
   return async (token: string): Promise<AuthUser> => {
-    const { alg } = decodeProtectedHeader(token);
-    const verifyOpts = { issuer, audience: 'authenticated' };
-    const { payload } =
-      alg === 'HS256'
-        ? await jwtVerify(token, secret ?? failNoSecret(), verifyOpts)
-        : await jwtVerify(token, jwks, verifyOpts);
-    if (!payload.sub) throw new Error('token has no subject');
-    const email = typeof payload['email'] === 'string' ? payload['email'] : null;
-    const sessionId = typeof payload['session_id'] === 'string' ? payload['session_id'] : null;
-    return { id: payload.sub, email, role: toRole(payload['user_role']), sessionId };
+    // Unverified, only to pick the entry: its own keys then check signature, issuer and audience.
+    const check = checks.get(decodeJwt(token).iss ?? '') ?? failUnknownIssuer();
+    const { payload } = await check(token);
+    const { sub, email, user_role, session_id } = accessClaimsSchema.parse(payload);
+    return { id: sub, email, role: user_role, sessionId: session_id };
   };
 }
 
 function failNoSecret(): never {
   throw new Error('HS256 token received but SUPABASE_JWT_SECRET is not set');
+}
+
+function failUnknownIssuer(): never {
+  throw new Error('token of an unknown issuer');
 }

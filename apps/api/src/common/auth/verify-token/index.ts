@@ -1,1 +1,2 @@
-export { createTokenVerifier, type AuthUser, type Role } from './verify-token';
+export { tokenVerifierOf } from './issuers';
+export type { AuthUser, Role } from './verify-token.types';
