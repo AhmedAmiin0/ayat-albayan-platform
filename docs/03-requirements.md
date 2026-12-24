@@ -160,7 +160,7 @@ Every signed-in login (any role, custom roles, students and guardians) manages i
 - **R-MEET-03** Sales get «الاجتماعات» back (web `/sales/meetings` and its nav entry, mobile where a sales tree exists), reversing docs/16 row 12b; the picker offers sales every staff member and every student of the `/sales/students/all` scope.
 
 ### 3.16 Groundwork for more academies
-- **R-GND-01** What the academy has today, as the code defines it, stays as it is while its name, look, addresses, currency and programmes move from the code into the database. Tests hold the API's modules, routes, contracts and background jobs, the permissions, settings, integration keys, domain events and push notices as lists in the repository (`kept/__snapshots__/`, `route-map/*.snap.*`); a list changes only in a PR that means to change it.
+- **R-GND-01** What the academy has today, as the code defines it, stays as it is while its name, look, addresses, currency and programmes move from the code into the database. Tests hold the API's modules (nested ones too), the classes that act by themselves when it starts (listeners, jobs), its routes, contracts and background jobs, the permissions, settings, integration keys, domain events and push notices as lists in the repository (`kept/__snapshots__/`, `route-map/*.snap.*`); a list changes only in a PR that means to change it.
 
 ## 4. Non-functional requirements
 - **R-NFR-01** Arabic RTL UI, Arabic + English teacher names, Hijri date optional display; UI text in clear Modern Standard Arabic (owner, 2026-10-03); Meta-approved WhatsApp templates keep their approved text until resubmitted.

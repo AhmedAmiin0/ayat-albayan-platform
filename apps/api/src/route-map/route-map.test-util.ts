@@ -6,7 +6,7 @@ import {
   PATH_METADATA,
 } from '@nestjs/common/constants';
 import { DiscoveryModule, DiscoveryService, MetadataScanner } from '@nestjs/core';
-import { Test } from '@nestjs/testing';
+import { Test, type TestingModule } from '@nestjs/testing';
 import { z } from 'zod';
 import { AppModule } from '@/app.module';
 import { PERMISSION_RESOLVER, systemResolver } from '@/common/auth/auth.guard';
@@ -73,11 +73,15 @@ export function handlersOf(cls: ControllerClass): RouteHandler[] {
 const lineOf = ({ method, path, cls, name, handler }: RouteHandler): string =>
   `${method} ${path} ${accessOf([handler, cls])} ${cls.name}.${name}`;
 
-/** Every controller class AppModule registers. Compiles the module graph without starting it. */
-export async function appControllers(): Promise<ControllerClass[]> {
-  const mod = await Test.createTestingModule({ imports: [AppModule, DiscoveryModule] })
+/** AppModule's compiled module graph; no lifecycle hook has run. */
+export const compiledApp = (): Promise<TestingModule> =>
+  Test.createTestingModule({ imports: [AppModule, DiscoveryModule] })
     .overrideProvider(PERMISSION_RESOLVER).useValue(systemResolver)
     .compile();
+
+/** Every controller class AppModule registers. */
+export async function appControllers(): Promise<ControllerClass[]> {
+  const mod = await compiledApp();
   const classes = mod.get(DiscoveryService).getControllers().flatMap((wrapper) => {
     const cls: unknown = wrapper.metatype;
     return typeof cls === 'function' ? [cls] : [];
