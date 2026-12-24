@@ -115,9 +115,8 @@ values ('outbound', :'family', '', '["a", {"b": null}]', 'wamid.INVENTED1', 'wam
 insert into public.messages (direction, phone_e164, body) values ('outbound', :'family', 'later');
 insert into public.domain_events (kind, payload) values ('invented.event', '{"id":1}');
 -- One waits for its PDF and one failed: «sending off» must make both quiet.
-update public.lesson_reports
-set pdf_status = case student_id when :'student_two' then 'pending' else 'failed' end
-where lesson_id = :'held';
+update public.lesson_reports set pdf_status = 'pending' where student_id = :'student_two';
+update public.lesson_reports set pdf_status = 'failed' where student_id = :'student_one';
 
 -- One receipt lies only in the old project, which files-at-supabase.sql must find, one in MinIO.
 insert into public.expenses (id, month, category, amount, receipt_path)
