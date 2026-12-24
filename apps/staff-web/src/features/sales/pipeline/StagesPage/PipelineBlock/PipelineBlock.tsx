@@ -9,7 +9,7 @@ export function PipelineBlock({ pipeline, first, last, actions }: PipelineBlockP
   return (
     <li className="grid gap-3 rounded-md border border-rule bg-card p-3">
       <OrderRow
-        target={{ kind: 'pipeline', id: pipeline.id, name: pipeline.name }}
+        target={{ route: 'update', id: pipeline.id, name: pipeline.name }}
         level={2}
         detail={null}
         first={first}
@@ -23,7 +23,7 @@ export function PipelineBlock({ pipeline, first, last, actions }: PipelineBlockP
         {stages.map((stage, i) => (
           <li key={stage.id}>
             <OrderRow
-              target={{ kind: 'stage', id: stage.id, name: stage.name }}
+              target={{ route: 'updateStage', id: stage.id, name: stage.name }}
               level={3}
               detail={dealsOf(stage.open_deals)}
               first={i === 0}

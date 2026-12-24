@@ -2,19 +2,14 @@ import { crmPipelinesWriteMutation } from '@ab/client-core';
 import { pipelinesRefusalSchema, type PipelineUpdateBody } from '@ab/shared';
 import { ApiError, t } from '@ab/web-kit';
 import { pipelinesCalls } from '@/features/sales/pipeline/api';
-import type { OrderKind, OrderTarget } from './StagesPage.types';
+import type { OrderTarget } from './StagesPage.types';
 
 const P = t.crm.pipeline;
-
-const UPDATE: Readonly<Record<OrderKind, typeof pipelinesCalls.update>> = {
-  pipeline: pipelinesCalls.update,
-  stage: pipelinesCalls.updateStage,
-};
 
 /** A rename, one place up or down, or archive, of a pipeline or a stage. */
 export const orderWrite = crmPipelinesWriteMutation(
   (ask: { target: OrderTarget; body: PipelineUpdateBody }) =>
-    UPDATE[ask.target.kind]({ id: ask.target.id, body: ask.body }),
+    pipelinesCalls[ask.target.route]({ id: ask.target.id, body: ask.body }),
 );
 
 /** A new pipeline (pipelineId null) or a new stage at the end of one. */

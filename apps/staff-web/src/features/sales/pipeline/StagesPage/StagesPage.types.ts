@@ -1,8 +1,9 @@
-/** A pipeline or one of its stages: the two kinds share every write but their route. */
-export type OrderKind = 'pipeline' | 'stage';
+import type { CrmPipelinesCalls } from '@ab/client-core';
 
+/** A pipeline or one of its stages: the two share every write but their route. */
 export interface OrderTarget {
-  kind: OrderKind;
+  /** PATCH /crm/pipelines/:id or /crm/pipelines/stages/:id. */
+  route: Extract<keyof CrmPipelinesCalls, 'update' | 'updateStage'>;
   id: string;
   name: string;
 }

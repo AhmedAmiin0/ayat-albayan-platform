@@ -17,7 +17,7 @@ const WORDS: Readonly<
   newStage: () => ({ title: S.newStage, label: S.stageName }),
   rename: (edit) => ({
     title: S.rename,
-    label: edit.mode === 'rename' && edit.target.kind === 'pipeline' ? S.pipelineName : S.stageName,
+    label: edit.mode === 'rename' && edit.target.route === 'update' ? S.pipelineName : S.stageName,
   }),
 };
 
