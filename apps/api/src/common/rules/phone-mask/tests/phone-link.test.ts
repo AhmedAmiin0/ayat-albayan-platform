@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { linkHoldsPhone, maskBody } from '@/modules/teaching/student-channels/views/phone-link';
+import { linkHoldsPhone, maskBody } from '@/common/rules/phone-mask';
 
 describe('a chat link that holds a phone (docs/72 Part 7 item 6)', () => {
   it('a meeting link, a short id, a date or a uuid is no phone', () => {

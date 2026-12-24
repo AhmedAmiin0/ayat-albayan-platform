@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hasPhone, maskPhones } from '@/modules/teaching/student-channels/views/phone-mask';
+import { hasPhone, maskPhones } from '@/common/rules/phone-mask';
 
 describe('a teacher never reads a phone number (docs/72 Part 7 item 6)', () => {
   it('masks an E.164 number and a local one, spaced or dashed', () => {

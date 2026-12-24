@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isCalendarDay } from '@/modules/teaching/student-channels/views/calendar-day';
+import { isCalendarDay } from '@/common/rules/phone-mask/calendar-day';
 
 describe('a real calendar day, never a number cut like one', () => {
   it('takes a day and month in either order, the year first or last, in any digits', () => {
