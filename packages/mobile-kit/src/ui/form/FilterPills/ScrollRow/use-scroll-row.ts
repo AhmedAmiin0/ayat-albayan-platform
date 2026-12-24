@@ -11,10 +11,12 @@ const valueOf = (pill: ReactNode, i: number): string =>
   isValidElement(pill) && pill.key !== null ? pill.key.replace(/^\.\$/, '') : String(i);
 
 /** The row's spacing and, with `follow`, the pills as slots that scroll to the picked one. */
-export function useScrollRow(row: Pick<PillsRowProps, 'fit' | 'dense' | 'follow' | 'children'>) {
+export function useScrollRow(
+  row: Pick<PillsRowProps, 'fit' | 'dense' | 'follow' | 'picked' | 'children'>,
+) {
   const ref = useRef<ScrollView>(null);
   const onSlotLayout = (value: string, e: LayoutChangeEvent) => {
-    if (row.follow !== value) return;
+    if (!row.follow || row.picked !== value) return;
     ref.current?.scrollTo({ x: Math.max(0, e.nativeEvent.layout.x - LEAD_IN), animated: false });
   };
   const slots = Children.toArray(row.children).map((pill, i) => ({

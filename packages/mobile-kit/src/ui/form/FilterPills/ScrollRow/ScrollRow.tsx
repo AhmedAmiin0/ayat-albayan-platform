@@ -16,7 +16,7 @@ export function ScrollRow(props: ScrollRowProps) {
       style={{ flexGrow: 0, flexShrink: r.shrink }}
       contentContainerStyle={{ ...r.spread, paddingVertical: 4 }}
     >
-      {props.follow === undefined
+      {!props.follow
         ? props.children
         : r.slots.map((s) => (
             <PillSlot key={s.value} value={s.value} onLayout={r.onSlotLayout}>

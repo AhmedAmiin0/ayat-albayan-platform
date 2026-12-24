@@ -40,6 +40,7 @@ export interface PillsRowProps {
   fit: boolean;
   dense: boolean;
   children: ReactNode;
-  /** The picked value, when the row follows the pick (each child's key is its value). */
-  follow?: string;
+  /** Scroll to the picked value once it is laid out (each child's key is its value). */
+  follow: boolean;
+  picked: string;
 }
