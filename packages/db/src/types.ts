@@ -2471,6 +2471,12 @@ export type Database = {
           },
         ];
       };
+      livekit_cloud_sessions: {
+        Row: { joined_at: string; left_at: string | null; room: string; sid: string };
+        Insert: { joined_at: string; left_at?: string | null; room: string; sid: string };
+        Update: { joined_at?: string; left_at?: string | null; room?: string; sid?: string };
+        Relationships: [];
+      };
       login_codes: {
         Row: {
           attempts: number;
@@ -4895,6 +4901,12 @@ export type Database = {
           name_ar?: string;
           name_en?: string | null;
         };
+        Relationships: [];
+      };
+      room_servers: {
+        Row: { pinned_at: string; room: string; server: string };
+        Insert: { pinned_at?: string; room: string; server: string };
+        Update: { pinned_at?: string; room?: string; server?: string };
         Relationships: [];
       };
       saved_replies: {
@@ -7801,6 +7813,15 @@ export type Database = {
       set_assistant_terms: {
         Args: { p: Json; p_actor: string; p_assistant: string };
         Returns: undefined;
+      };
+      room_server_state: {
+        Args: { p_room: string };
+        Returns: {
+          pinned_at: string | null;
+          server: string | null;
+          unheard: boolean;
+          used_minutes: number;
+        }[];
       };
       revoke_other_user_sessions: {
         Args: { p_keep: string | null; p_user: string };

@@ -16,6 +16,7 @@ export {
 export { FEEDBACK_MODES, type FeedbackMode } from './feedback';
 export { COMMS_SOURCES, type CommsSource } from './messaging';
 export { uploadMaxBytes } from './uploads';
+export { CLASSROOM_SERVER_MODES, classroomServerModeSchema } from './teaching/classroom';
 export {
   TEACHER_CHAT_MODES,
   teacherChatModeSchema,

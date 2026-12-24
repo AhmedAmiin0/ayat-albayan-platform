@@ -2,6 +2,7 @@ import { lessonRoomName } from '@ab/schedule';
 import { Inject, Injectable } from '@nestjs/common';
 import { forbidden } from '@/common/http/errors';
 import {
+  CLASSROOM_CLOUD_CONFIG,
   CLASSROOM_CONFIG,
   ClassroomRepo,
   classroomConfigOf,
@@ -37,6 +38,7 @@ export class RoomGate {
     @Inject(CLASSROOM_CONFIG) private readonly config: ClassroomConfigSource,
     private readonly classroom: ClassroomRepo,
     private readonly moderation: ModerationRepo,
+    @Inject(CLASSROOM_CLOUD_CONFIG) private readonly cloud: ClassroomConfigSource,
   ) {}
 
   async lessonOf(input: PagesCaller): Promise<JoinLesson> {
@@ -50,11 +52,14 @@ export class RoomGate {
     return open ? lesson : deny();
   }
 
-  /** The token's room and identity when it was minted for this lesson's room. */
+  /** The token's room and identity, whichever server signed it; only for this lesson's room. */
   private joinOf(input: PagesCaller): { room: string; identity: string } {
     const cfg = classroomConfigOf(this.config);
     if (!cfg) throw notConfigured();
-    const join = joinOfToken(cfg, input.token, input.now);
+    const cloud = classroomConfigOf(this.cloud);
+    const join =
+      joinOfToken(cfg, input.token, input.now) ??
+      (cloud && joinOfToken(cloud, input.token, input.now));
     return join?.room === lessonRoomName(input.lessonId) ? join : deny();
   }
 

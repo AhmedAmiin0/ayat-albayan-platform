@@ -38,6 +38,7 @@ const AFTER_COPY: readonly string[] = [
   'lesson_call_enabled', 'lesson_call_daily_max', 'lesson_call_ring_seconds',
   'classroom_video_enabled', 'classroom_phone_share_enabled',
   'classroom_phone_board_enabled', 'end_for_all_before_min',
+  'classroom_server', 'classroom_cloud_hours',
 ];
 
 describe('migration config_describe', () => {

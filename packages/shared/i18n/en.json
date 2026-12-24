@@ -5308,7 +5308,9 @@
       "maintenanceMode": "When on, an \"under maintenance\" screen shows to everyone on both websites and both apps except administrators, who can still sign in to check things and turn it off. WhatsApp messages and payment notices keep arriving, reminders and other automatic jobs keep running, and a lesson in progress is not stopped. When turned off, the platform reopens for everyone within about a minute.",
       "teacherStudentChatMode": "«In the app»: teachers message families in «Family messages». «WhatsApp»: teachers message their students' families on WhatsApp from the academy number without seeing their numbers.",
       "teacherChatNumberId": "The number teacher WhatsApp messages leave from. If no number is chosen, messages leave from the usual chat number.",
-      "classroomPhoneBoardEnabled": "When on, the lesson room on both phone apps shows the whiteboard: the teacher writes on it from the staff app, and a student or guardian writes from the family app when the teacher allows it. When off, phones see the board as a video, as before. The board is not saved."
+      "classroomPhoneBoardEnabled": "When on, the lesson room on both phone apps shows the whiteboard: the teacher writes on it from the staff app, and a student or guardian writes from the family app when the teacher allows it. When off, phones see the board as a video, as before. The board is not saved.",
+      "classroomServer": "Which server each new lesson or meeting opens on. Automatic uses LiveKit Cloud up to the monthly hour limit, then the academy's own server. A lesson with people in it never moves. Until LiveKit Cloud is set up in Integrations, the academy's server is always used.",
+      "classroomCloudHours": "Hours of all participants added together per month (UTC): a teacher and a student in a 30-minute lesson use one hour. The free plan stops at about 83 hours. Only used with Automatic."
     },
     "theme": "Interface theme",
     "themeHint": "Light, dark or the device setting; saved for this browser.",
@@ -5367,7 +5369,12 @@
     "maintenanceMode": "Maintenance mode",
     "teacherStudentChatMode": "How teachers talk to families",
     "teacherChatNumberId": "WhatsApp number for teacher chats",
-    "classroomPhoneBoardEnabled": "The whiteboard on both phone apps"
+    "classroomPhoneBoardEnabled": "The whiteboard on both phone apps",
+    "classroomServer": "Classroom server",
+    "classroomServerAuto": "Automatic",
+    "classroomServerCloud": "LiveKit Cloud",
+    "classroomServerLocal": "Academy server",
+    "classroomCloudHours": "LiveKit Cloud hour limit per month"
   },
   "language": {
     "label": "Language",
@@ -7511,7 +7518,8 @@
       "giphy": "Chat GIFs (GIPHY)",
       "storage": "File storage (MinIO)",
       "stripe": "Online payments (Stripe)",
-      "evolution": "Evolution API (self-hosted WhatsApp server)"
+      "evolution": "Evolution API (self-hosted WhatsApp server)",
+      "livekit_cloud": "Online classrooms on LiveKit Cloud (optional)"
     },
     "tabs": {
       "label": "Integration sections",
@@ -7806,6 +7814,18 @@
       "MINIO_DRIVE_BACKUP": {
         "label": "Back up MinIO files to Google Drive",
         "hint": "Off by default. When on, the server uploads once a week (Friday before dawn) a compressed archive of the files new or changed in MinIO that are not backed up yet, to a backup folder (named \"platform files backup\" in Arabic) in the Google account linked in the Google section. It runs only while that account is linked and the MinIO settings are complete. The backup never deletes any file from Drive: when space runs low, do not delete single archives (files held only in them drop out of the backup and are not sent again); add Drive storage, or move the whole folder to the trash and empty the trash (no space is freed before that); the next weekly run starts a fresh complete copy, and there is no backup until it finishes. PDFs and images are already compressed, so most of the saving comes from other files."
+      },
+      "LIVEKIT_CLOUD_URL": {
+        "label": "LiveKit Cloud project URL",
+        "hint": "Starts with wss:// and ends with .livekit.cloud"
+      },
+      "LIVEKIT_CLOUD_API_KEY": {
+        "label": "LiveKit Cloud key",
+        "hint": "Also make it the signing key of the project's webhook, or no hours are counted."
+      },
+      "LIVEKIT_CLOUD_API_SECRET": {
+        "label": "LiveKit Cloud secret",
+        "hint": "The server signs join tokens for LiveKit Cloud with it."
       }
     },
     "developer": "For developers",
@@ -9130,7 +9150,8 @@
       "family": "Family app",
       "system": "System",
       "teacherChat": "Teacher chats",
-      "attend": "Attendance before a lesson"
+      "attend": "Attendance before a lesson",
+      "classroomServer": "Classroom server"
     },
     "all": "All",
     "clearSearch": "Clear search",
@@ -9363,7 +9384,8 @@
       "teachers": "Teacher pages",
       "family": "Family app",
       "system": "System",
-      "attend": "Attendance before a lesson"
+      "attend": "Attendance before a lesson",
+      "classroom_server": "Classroom server"
     },
     "name": "Name",
     "value": "Value",

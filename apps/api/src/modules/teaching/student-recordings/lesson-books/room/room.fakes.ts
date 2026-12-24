@@ -7,6 +7,7 @@ import { featureRoot } from '@/common/infra/test-root';
 import { StorageService } from '@/common/storage/storage.service';
 import { TeachersRepo } from '@/modules/people/teachers';
 import {
+  CLASSROOM_CLOUD_CONFIG,
   CLASSROOM_CONFIG,
   ClassroomRepo,
   ModerationRepo,
@@ -118,6 +119,8 @@ export async function roomApp(config: typeof CFG | null = CFG) {
     .overrideProvider(ModerationRepo)
     .useValue(f.moderation)
     .overrideProvider(CLASSROOM_CONFIG)
-    .useValue(config);
+    .useValue(config)
+    .overrideProvider(CLASSROOM_CLOUD_CONFIG)
+    .useValue(null);
   return { ...(await bootBooks(builder)), ...f };
 }
