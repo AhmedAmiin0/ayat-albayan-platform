@@ -7,30 +7,42 @@ import { NeededPapers } from './NeededPapers';
 import { SendPaper } from './SendPaper';
 import { useMyPapersScreen } from './use-my-papers-screen';
 
-const M = t.hr.phone.papers;
-
 /** The signed-in person's own papers: what is there, what is missing, and sending one. */
 export function MyPapersScreen(props: MyPapersScreenProps) {
   const s = useMyPapersScreen(props);
-  const [firstKind] = s.kinds;
   return (
-    <RefreshPage title={M.title} onBack={s.back} refreshing={s.refreshing} onRefresh={s.refresh}>
+    <RefreshPage
+      ref={s.bodyRef}
+      title={t.hr.phone.papers.title}
+      onBack={s.back}
+      refreshing={s.refreshing}
+      onRefresh={s.refresh}
+    >
       {s.state === null ? (
         <>
-          {s.sent ? <Notice message={M.sent} /> : null}
-          {s.formKind === null && firstKind !== undefined ? (
-            <Button label={M.add} onPress={() => s.openForm(firstKind.id)} />
-          ) : null}
+          {s.sent ? <Notice message={t.hr.phone.papers.sent} /> : null}
+          {s.canSend ? <Button label={t.hr.phone.papers.add} onPress={s.startSending} /> : null}
           {s.formKind === null ? null : (
-            <SendPaper key={s.formKind} kinds={s.kinds} firstKind={s.formKind} onSent={s.onSent} />
+            <SendPaper
+              key={s.formKind}
+              kinds={s.kinds}
+              firstKind={s.formKind}
+              onSent={s.onSent}
+              onCancel={s.closeForm}
+            />
           )}
           <NeededPapers kinds={s.needed} onPick={s.openForm} />
           <HeldPapers papers={s.papers} />
         </>
       ) : (
-        <ReadWait state={s.state} off={M.off} missing={M.none} onRetry={s.refresh} />
+        <ReadWait
+          state={s.state}
+          off={t.hr.phone.papers.off}
+          missing={t.hr.phone.papers.none}
+          onRetry={s.refresh}
+        />
       )}
-      {s.reviews ? <Note>{M.officeHint}</Note> : null}
+      {s.reviews ? <Note>{t.hr.phone.papers.officeHint}</Note> : null}
     </RefreshPage>
   );
 }

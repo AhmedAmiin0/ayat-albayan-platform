@@ -1,4 +1,4 @@
-import type { PickSource } from '@/core/lib/receipts/pick-file.types';
+import type { PickSource } from '@/core/lib/receipts/pick-file';
 import type { PaperKind } from '@/account/staff/MyPapersScreen/MyPapersScreen.types';
 
 export interface SendPaperProps {
@@ -6,6 +6,7 @@ export interface SendPaperProps {
   /** The kind the form opens with. */
   firstKind: string;
   onSent: () => void;
+  onCancel: () => void;
 }
 
 export interface SendPaperView {

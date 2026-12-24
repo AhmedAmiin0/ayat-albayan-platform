@@ -8,6 +8,7 @@ import { mockCall } from '@ab/testing/mock-call';
 import { aPaper } from '@ab/shared/testing';
 import { localDateIn } from '@ab/time';
 import { fireEvent, screen } from '@testing-library/react-native';
+import { ScrollView } from 'react-native';
 import { t } from '@ab/mobile-kit';
 import { MyPapersScreen } from '@/account/staff';
 import { IDENTITY, myPapers, RESIDENCE } from '@/account/staff/testing/papers.fixture';
@@ -41,6 +42,7 @@ const PDF: PickedFile = {
   size: 7,
   body: new ArrayBuffer(7),
 };
+const toTop = jest.spyOn(ScrollView.prototype, 'scrollTo');
 const press = (name: string) => fireEvent.press(screen.getByRole('button', { name }));
 const waiting = () => aPaper().waiting().own().build();
 
@@ -70,6 +72,7 @@ test('a kind, a file and its last day are sent; the paper then waits in the list
   mockApi.answer('GET', PATH, myPapers([waiting()]));
   await press(M.send);
   expect(await screen.findByText(M.sent)).toBeTruthy();
+  expect(toTop).toHaveBeenCalledWith({ y: 0, animated: false });
   expect(await screen.findByText(t.hr.papers.states.waiting)).toBeTruthy();
   expect(mockApi.writes().map(({ path, body }) => [path, body])).toEqual([
     [`${PATH}/upload-url`, { mime: 'application/pdf', size: 7 }],
@@ -99,4 +102,12 @@ test('a last day in the past cannot be picked', async () => {
   await fireEvent.press(screen.getByTestId('paper-until'));
   const first = dayOf((await dialogProps()).minimumDate);
   expect(first).toBe(localDateIn(currentServerNow(), viewerTz()));
+});
+
+test('the form can be left without sending; the button to open it is back', async () => {
+  await openForm();
+  await press(t.common.cancel);
+  expect(screen.queryByRole('button', { name: M.send })).toBeNull();
+  expect(screen.getByRole('button', { name: M.add })).toBeTruthy();
+  expect(mockApi.writes()).toHaveLength(0);
 });

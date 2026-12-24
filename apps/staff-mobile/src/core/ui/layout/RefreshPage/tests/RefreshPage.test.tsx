@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { Text } from 'react-native';
+import { createRef } from 'react';
+import { type ScrollView, Text } from 'react-native';
 import { t } from '@ab/mobile-kit';
 import { RefreshPage } from '@/core/ui/layout/RefreshPage';
 
@@ -36,4 +37,20 @@ test('pulling down reads again, and the spinner follows the read', async () => {
   expect(pull().refreshing).toBe(true);
   await act(() => pull().onRefresh());
   expect(onRefresh).toHaveBeenCalledTimes(1);
+});
+
+test('a screen can bring its body back to the top', async () => {
+  const body = createRef<ScrollView>();
+  await render(
+    <RefreshPage
+      ref={body}
+      title="Lessons"
+      onBack={jest.fn()}
+      refreshing={false}
+      onRefresh={jest.fn()}
+    >
+      <Text>body</Text>
+    </RefreshPage>,
+  );
+  expect(body.current?.scrollTo).toEqual(expect.any(Function));
 });

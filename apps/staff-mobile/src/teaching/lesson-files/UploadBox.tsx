@@ -14,7 +14,7 @@ import {
   useTheme,
 } from '@ab/mobile-kit';
 import { PICK_SOURCES, pickFile } from '@/core/lib/receipts/pick-file';
-import type { PickSource } from '@/core/lib/receipts/pick-file.types';
+import type { PickSource } from '@/core/lib/receipts/pick-file';
 import { useUploadFile } from './api';
 import { LESSON_PICK } from './lesson-pick';
 

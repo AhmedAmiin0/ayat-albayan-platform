@@ -1,5 +1,5 @@
 import { t } from '@ab/mobile-kit';
-import type { PickOptions } from '@/core/lib/receipts/pick-file.types';
+import type { PickOptions } from '@/core/lib/receipts/pick-file';
 
 /** What a lesson's file may be, and why its camera is needed. */
 export const LESSON_PICK: PickOptions = {

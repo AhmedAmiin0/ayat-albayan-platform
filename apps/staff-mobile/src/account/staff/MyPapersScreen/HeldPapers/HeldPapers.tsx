@@ -11,16 +11,14 @@ import {
 import type { HeldPapersProps } from './HeldPapers.types';
 import { useHeldPapers } from './use-held-papers';
 
-const M = t.hr.phone.papers;
-
 /** The papers that are there, each with its state as a word; a press opens one. */
 export function HeldPapers(props: HeldPapersProps) {
   const view = useHeldPapers(props);
   return (
-    <Section title={M.held}>
+    <Section title={t.hr.phone.papers.held}>
       {view.problem === null ? null : <ErrorLine message={view.problem} />}
-      {view.opening ? <Note alert>{M.opening}</Note> : null}
-      {view.rows.length === 0 ? <EmptyState title={M.empty} /> : null}
+      {view.opening ? <Note alert>{t.hr.phone.papers.opening}</Note> : null}
+      {view.rows.length === 0 ? <EmptyState title={t.hr.phone.papers.empty} /> : null}
       <InsetGroup>
         {view.rows.map((row) => (
           <ListRow
@@ -33,7 +31,7 @@ export function HeldPapers(props: HeldPapersProps) {
           />
         ))}
       </InsetGroup>
-      {view.anyWaiting ? <Note>{M.waitingNote}</Note> : null}
+      {view.anyWaiting ? <Note>{t.hr.phone.papers.waitingNote}</Note> : null}
     </Section>
   );
 }

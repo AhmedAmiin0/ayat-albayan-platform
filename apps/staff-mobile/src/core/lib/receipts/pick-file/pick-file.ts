@@ -1,7 +1,7 @@
 import type { PickedFile } from '@ab/client-core';
 import * as DocumentPicker from 'expo-document-picker';
 import * as ImagePicker from 'expo-image-picker';
-import { ensureCameraPermission } from './camera-permission';
+import { ensureCameraPermission } from '@/core/lib/receipts/camera-permission';
 import type { PickOptions, PickSource } from './pick-file.types';
 
 // Bytes are read with fetch(uri).arrayBuffer(), since the APK has no file-system module.

@@ -1,4 +1,4 @@
-import type { ReadState } from '@/core/lib/query/read-state.types';
+import type { ReadState } from '@/core/lib/query/read-state';
 
 export interface ReadWaitProps {
   state: ReadState;

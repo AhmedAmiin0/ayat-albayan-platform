@@ -5,7 +5,7 @@ import { t } from '@ab/mobile-kit';
 import { fileProblem } from '@/account/staff/paper-errors';
 import { PAPER_PICK } from '@/account/staff/paper-pick';
 import { pickFile } from '@/core/lib/receipts/pick-file';
-import type { PickSource } from '@/core/lib/receipts/pick-file.types';
+import type { PickSource } from '@/core/lib/receipts/pick-file';
 
 /** The chosen file, with what is wrong with it; backing out of a picker keeps the one before. */
 export function usePaperFile(onPick: () => void) {

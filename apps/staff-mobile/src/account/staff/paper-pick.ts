@@ -1,6 +1,6 @@
 import { PAPER_MIMES } from '@ab/shared';
 import { t } from '@ab/mobile-kit';
-import type { PickOptions } from '@/core/lib/receipts/pick-file.types';
+import type { PickOptions } from '@/core/lib/receipts/pick-file';
 
 const M = t.hr.phone.papers;
 

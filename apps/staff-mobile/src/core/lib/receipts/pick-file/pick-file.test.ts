@@ -1,6 +1,6 @@
 import * as DocumentPicker from 'expo-document-picker';
 import * as ImagePicker from 'expo-image-picker';
-import { ensureCameraPermission } from './camera-permission';
+import { ensureCameraPermission } from '@/core/lib/receipts/camera-permission';
 import { pickFile } from './pick-file';
 
 jest.mock('expo-image-picker', () => ({
@@ -8,7 +8,7 @@ jest.mock('expo-image-picker', () => ({
   launchImageLibraryAsync: jest.fn(),
 }));
 jest.mock('expo-document-picker', () => ({ getDocumentAsync: jest.fn() }));
-jest.mock('./camera-permission', () => ({ ensureCameraPermission: jest.fn() }));
+jest.mock('@/core/lib/receipts/camera-permission', () => ({ ensureCameraPermission: jest.fn() }));
 
 const options = {
   documents: ['application/pdf', 'image/*'],
