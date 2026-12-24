@@ -3,7 +3,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { z } from 'zod';
 import { DB, type Db } from '@/common/db/db.module';
 import { RULE_MARK } from '@/common/db/on-package';
-import { readAll, readChunked } from '@/common/db/read-all';
+import { readAll, readChunked, readChunkedAll } from '@/common/db/read-all';
 import { pgError } from '@/common/db/errors';
 import type { OpenEndedLesson, PackageRow } from './auto-held.plan';
 import type { VisitRow } from './seat';
@@ -13,7 +13,7 @@ const DAY_MS = 86_400_000;
 const REMINDER_OUT = ['sent', 'delivered', 'read'] as const;
 const sinceSchema = z.iso.datetime({ offset: true });
 const OPEN_SELECT =
-  `id, status, ends_at, time_edited_at, ${RULE_MARK}, lesson_students(student_id, student:students(tz))` as const;
+  `id, status, ends_at, time_edited_at, ${RULE_MARK}, lesson_students(student_id, attendance, student:students(tz))` as const;
 const VISIT_SELECT =
   'lesson_id, role, left_at, link:lesson_join_links(student_id, sent_for_student_id)';
 
@@ -49,12 +49,15 @@ export class AutoHeldRepo {
 
   /** Everybody who came into the rooms of these group lessons (heldSeats). */
   seatVisits(lessonIds: readonly string[]): Promise<VisitRow[]> {
-    return readChunked(lessonIds, (chunk) =>
+    return readChunkedAll(lessonIds, (chunk, from, to) =>
       this.db
         .from('classroom_participants')
         .select(VISIT_SELECT)
         .in('lesson_id', chunk)
-        .not('entered_at', 'is', null),
+        .not('entered_at', 'is', null)
+        .order('lesson_id')
+        .order('id')
+        .range(from, to),
     );
   }
 

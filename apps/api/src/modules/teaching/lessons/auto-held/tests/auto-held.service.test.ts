@@ -137,5 +137,8 @@ describe('AutoHeldService.runOnce (owner 2026-11-02)', () => {
     expect(repo.seatVisits).toHaveBeenCalledWith(['in', 'out']);
     const ids = [appliedChange(writer), appliedChange(writer, 1)].map((c) => c?.changes[0]?.id);
     expect(ids).toEqual(['in', 'own']);
+    const seen = [{ student_id: 'kid', attendance: 'on_time', chargeable: false }];
+    expect(appliedChange(writer)?.changes[0]?.students).toEqual(seen);
+    expect(appliedChange(writer, 1)?.changes[0]).not.toHaveProperty('students');
   });
 });

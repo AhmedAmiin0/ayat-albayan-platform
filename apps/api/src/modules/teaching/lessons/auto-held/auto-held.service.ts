@@ -5,7 +5,7 @@ import { LessonStore } from '@/modules/teaching/lessons/store/lesson-store';
 import { dueLessons, packageStudentIds } from './auto-held.plan';
 import { AutoHeldRepo } from './auto-held.repo';
 import { writeAuto } from './auto-outcome';
-import { heldSeats, seatIdsOf } from './seat';
+import { heldSeats, seatIdsOf, seenIn } from './seat';
 import { OutcomeSettleService, type SettleSummary } from './outcome-settle.service';
 
 const MINUTE = 60_000;
@@ -53,7 +53,10 @@ export class AutoHeldService {
     const due = dueLessons({ lessons: open, packages, heldSeats: inRoom, now, graceMs });
     const w = { store: this.store, log: this.log };
     let held = 0;
-    for (const lesson of due) held += Number(await writeAuto(w, lesson, 'completed'));
+    for (const lesson of due) {
+      const seen = seenIn(lesson, inRoom);
+      held += Number(await writeAuto(w, { ...lesson, seen }, 'completed'));
+    }
     return { mode: 'held_by_default', due: due.length, held, absent: 0 };
   }
 }

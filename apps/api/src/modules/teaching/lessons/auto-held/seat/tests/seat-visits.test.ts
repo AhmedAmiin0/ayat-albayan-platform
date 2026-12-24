@@ -8,7 +8,7 @@ const lesson = (id: string, counted_on = 'seat', time_edited_at: string | null =
   time_edited_at,
 });
 
-describe('heldSeats: which group lessons took place in their room', () => {
+describe('heldSeats: which group lessons took place, and who was taught', () => {
   it('asks only for the lessons of a group course', () => {
     const lessons = [lesson('g'), lesson('p', 'package'), { id: 'no-rule', rule: null }];
     expect(seatIdsOf(lessons)).toEqual(['g']);
@@ -17,7 +17,9 @@ describe('heldSeats: which group lessons took place in their room', () => {
   it('counts each room by itself', () => {
     const teacherOnly = aVisit('b', { role: 'teacher', link: null });
     const visits = [...bothIn('a'), teacherOnly, aVisit('c')];
-    expect([...heldSeats([lesson('a'), lesson('b'), lesson('c')], visits)]).toEqual(['a']);
+    expect([...heldSeats([lesson('a'), lesson('b'), lesson('c')], visits)]).toEqual([
+      ['a', ['kid']],
+    ]);
   });
 
   it('a private lesson is never settled by its room', () => {

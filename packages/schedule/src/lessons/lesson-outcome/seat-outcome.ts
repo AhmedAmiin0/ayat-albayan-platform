@@ -4,11 +4,15 @@ import type { RoomVisitor, SeatLesson } from './seat-outcome.types';
 const isTeacher = (v: RoomVisitor): boolean => v.role === 'teacher';
 
 /** By the child's own join link; a parent who only watches is not the child. */
-const isChild = (v: RoomVisitor): boolean => v.role === 'guest' && v.studentId !== null;
+const childOf = (v: RoomVisitor): string[] =>
+  v.role === 'guest' && v.studentId !== null ? [v.studentId] : [];
 
-/** Whether a group lesson took place: its teacher and at least one child came into the room. */
-export const wasHeld = (visitors: readonly RoomVisitor[]): boolean =>
-  visitors.some(isTeacher) && visitors.some(isChild);
+/**
+ * The children of a group lesson who came into the room, each once; none without the teacher. The
+ * lesson took place when there is one.
+ */
+export const childrenTaught = (visitors: readonly RoomVisitor[]): string[] =>
+  visitors.some(isTeacher) ? [...new Set(visitors.flatMap(childOf))] : [];
 
 /**
  * Nobody is asked to confirm a group, so the reminder says nothing about it: what was not seen in

@@ -1,5 +1,6 @@
-import type { LessonStatus, SubscriptionStatus } from '@ab/catalog';
+import type { Attendance, LessonStatus, SubscriptionStatus } from '@ab/catalog';
 import { countsOnPackage, isAutoHeldDue, startOfLocalDay } from '@ab/schedule';
+import type { HeldSeats } from './seat';
 
 // Which open lessons the auto-held job closes: isAutoHeldDue on each, with every
 // student's CURRENT package start (the latest one, not cancelled, that has started by now): a
@@ -15,7 +16,11 @@ export interface OpenEndedLesson {
   time_edited_at?: string | null;
   /** What the lesson counts on; no rule = the package. */
   rule?: { counted_on: string } | null;
-  lesson_students: { student_id: string; student: { tz: string } | null }[];
+  lesson_students: {
+    student_id: string;
+    student: { tz: string } | null;
+    attendance?: Attendance | null;
+  }[];
 }
 
 export interface PackageRow {
@@ -56,8 +61,7 @@ export function currentPackageStart(rows: readonly PackageRow[], who: Who): Date
 interface DueInput {
   lessons: readonly OpenEndedLesson[];
   packages: readonly PackageRow[];
-  /** The group lessons that took place in their room. */
-  heldSeats: ReadonlySet<string>;
+  heldSeats: HeldSeats;
   now: Date;
   /** settings.lesson_outcome_grace_minutes in ms (default AUTO_HELD_GRACE_MS). */
   graceMs?: number;

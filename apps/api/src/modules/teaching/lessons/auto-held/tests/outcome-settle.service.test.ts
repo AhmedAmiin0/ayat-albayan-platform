@@ -4,7 +4,7 @@ import { appliedChange, fakeStore } from '@/modules/teaching/lessons/lessons.fak
 import type { OpenEndedLesson } from '@/modules/teaching/lessons/auto-held/auto-held.plan';
 import type { AutoHeldRepo } from '@/modules/teaching/lessons/auto-held/auto-held.repo';
 import type { VisitRow } from '@/modules/teaching/lessons/auto-held/seat';
-import { bothIn } from '@/modules/teaching/lessons/auto-held/seat/testing';
+import { aVisit, bothIn } from '@/modules/teaching/lessons/auto-held/seat/testing';
 import { OutcomeSettleService } from '@/modules/teaching/lessons/auto-held/outcome-settle.service';
 
 const NOW = new Date('2026-11-04T12:00:00Z');
@@ -103,5 +103,20 @@ describe('OutcomeSettleService (owner 2026-11-03, confirmation required)', () =>
     expect(repo.seatVisits).toHaveBeenCalledWith(['in', 'out', 'yes']);
     expect(writer.apply).toHaveBeenCalledTimes(1);
     expect(appliedChange(writer)?.changes[0]).toMatchObject({ id: 'in', to_status: 'completed' });
+  });
+
+  it('marks present the children the room saw, and leaves what a report has said', async () => {
+    const kids = [
+      { student_id: 'kid', student: { tz: 'Asia/Riyadh' }, attendance: null },
+      { student_id: 'away', student: { tz: 'Asia/Riyadh' }, attendance: null },
+      { student_id: 'told', student: { tz: 'Asia/Riyadh' }, attendance: 'absent' as const },
+    ];
+    const lesson = open('in', { rule: { counted_on: 'seat' }, lesson_students: kids });
+    const told = aVisit('in', { link: { student_id: 'told', sent_for_student_id: null } });
+    const { service, writer } = setup([lesson], [], [...bothIn('in'), told]);
+    await service.runOnce(PASS);
+    expect(appliedChange(writer)?.changes[0]?.students).toEqual([
+      { student_id: 'kid', attendance: 'on_time', chargeable: false },
+    ]);
   });
 });

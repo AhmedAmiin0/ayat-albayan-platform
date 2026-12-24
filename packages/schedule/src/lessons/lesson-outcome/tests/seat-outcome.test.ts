@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { LessonStatus } from '@ab/catalog';
 import type { OutcomeClock } from '../lesson-outcome';
-import { decideSeatOutcome, wasHeld } from '../seat-outcome';
+import { childrenTaught, decideSeatOutcome } from '../seat-outcome';
 
 const ENDS = '2026-11-03T16:00:00Z';
 const clock = (now: string, graceMin = 30): OutcomeClock => ({
@@ -19,12 +19,17 @@ const lesson = (held: boolean, status: LessonStatus = 'scheduled') => ({
 const teacher = { role: 'teacher', studentId: null };
 const child = { role: 'guest', studentId: 's1' };
 
-describe('wasHeld: the teacher and one child came into the room', () => {
+describe('childrenTaught: the children who came into a room with the teacher in it', () => {
   it('needs both sides', () => {
-    expect(wasHeld([teacher, child])).toBe(true);
-    expect(wasHeld([teacher])).toBe(false);
-    expect(wasHeld([child, { role: 'guest', studentId: 's2' }])).toBe(false);
-    expect(wasHeld([])).toBe(false);
+    expect(childrenTaught([teacher, child])).toEqual(['s1']);
+    expect(childrenTaught([teacher])).toEqual([]);
+    expect(childrenTaught([child, { role: 'guest', studentId: 's2' }])).toEqual([]);
+    expect(childrenTaught([])).toEqual([]);
+  });
+
+  it('names a child who came in twice once', () => {
+    const second = { role: 'guest', studentId: 's2' };
+    expect(childrenTaught([child, second, teacher, child])).toEqual(['s1', 's2']);
   });
 
   it.each([
@@ -33,11 +38,11 @@ describe('wasHeld: the teacher and one child came into the room', () => {
     ['a guest whose link is for no student', { role: 'guest', studentId: null }],
     ['the office', { role: 'admin', studentId: null }],
   ])('%s is no child', (_who, visitor) => {
-    expect(wasHeld([teacher, visitor])).toBe(false);
+    expect(childrenTaught([teacher, visitor])).toEqual([]);
   });
 
   it('the office in the teacher’s place is no teacher', () => {
-    expect(wasHeld([{ role: 'admin', studentId: null }, child])).toBe(false);
+    expect(childrenTaught([{ role: 'admin', studentId: null }, child])).toEqual([]);
   });
 });
 
