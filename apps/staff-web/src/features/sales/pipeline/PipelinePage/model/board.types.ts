@@ -18,6 +18,8 @@ export interface CardsContext {
 export interface BoardColumn<C> {
   key: string;
   label: string;
+  /** The name inside a sentence (a custom stage's is isolated); none: the label. */
+  spoken?: string;
   /** A lead status's mark (a shape as well as a colour); a custom stage has none. */
   mark: StatusStyle | null;
   count: number;

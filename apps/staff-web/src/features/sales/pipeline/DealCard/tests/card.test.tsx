@@ -25,12 +25,14 @@ function show(card: DealCardData, patch: { ownersShown?: boolean; canMove?: bool
   return { article: screen.getByRole('article', { name: card.title }), onMove };
 }
 
+/** A name inside a sentence is isolated (U+2068 … U+2069). */
+const iso = (name: string) => `\u2068${name}\u2069`;
 describe('the deal card', () => {
   it('the title, the owner spoken, the contact, the channel chip and the age from server_now', () => {
     const { article } = show(aDealCard().titled('باقة شهرية').ownedBy(OWNER).build());
     expect(within(article).getByText('باقة شهرية')).toBeTruthy();
     expect(
-      within(article).getByRole('img', { name: P.owner.spoken.replace('{name}', 'سلمى') }),
+      within(article).getByRole('img', { name: P.owner.spoken.replace('{name}', iso('سلمى')) }),
     ).toBeTruthy();
     expect(within(article).getByText('عميل تجريبي')).toBeTruthy();
     expect(within(article).getByText(t.crm.inbox.channel.whatsapp).className).toContain(
@@ -80,7 +82,7 @@ describe('the deal card', () => {
     const card = aDealCard().titled('باقة').build();
     const { article, onMove } = show(card);
     const button = within(article).getByRole('button', {
-      name: P.card.moveSpoken.replace('{name}', 'باقة'),
+      name: P.card.moveSpoken.replace('{name}', iso('باقة')),
     });
     expect(button.textContent).toBe(P.card.move);
     fireEvent.click(button);

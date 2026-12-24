@@ -71,7 +71,7 @@ describe('«الصفقات» in the contact panel', () => {
     const block = await within(await panel()).findByRole('region', { name: D.block });
     expect(within(block).getByText(DEAL.title)).toBeTruthy();
     expect(within(block).getByText(/عرض السعر/)).toBeTruthy();
-    expect(within(block).getByText(/هند/)).toBeTruthy();
+    expect(within(block).getByText(/هند/).textContent).toContain('\u2068هند\u2069');
     const link = within(block).getByRole('link', { name: D.open });
     expect(link.getAttribute('href')).toBe(
       `/admin/pipeline?pipeline=${DEAL.pipeline.id}&stage=${DEAL.stage.id}&owner=all`,

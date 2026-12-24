@@ -1,7 +1,7 @@
 import type { PipelineOwner } from '@ab/shared';
 import { t, useNarrow } from '@ab/web-kit';
 import { useState } from 'react';
-import { fill, type PipelineTab } from '@/features/sales/pipeline/api';
+import { fill, isolated, type PipelineTab } from '@/features/sales/pipeline/api';
 import type { SearchPatch } from '@/features/sales/pipeline/PipelinePage/model/board.types';
 import {
   PIPELINE_TABS_ID,
@@ -73,7 +73,7 @@ export function useDealPipeline({ base, search, onSearch, onSourceChanged }: Dea
     closeAdding: () => setAdding(null),
     added: (title: string) => {
       setAdding(null);
-      m.notify(fill(t.crm.pipeline.deals.saved, { title }));
+      m.notify(fill(t.crm.pipeline.deals.saved, { title: isolated(title) }));
     },
     setTab: (next: PipelineTab) => go({ tab: next }),
   };

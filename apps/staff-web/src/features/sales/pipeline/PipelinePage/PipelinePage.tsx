@@ -16,7 +16,6 @@ import { ViewTabs } from './ViewTabs';
 export function PipelinePage(props: PipelinePageProps) {
   const v = usePipelinePage(props);
   if (!v.readable) return <FormAlert>{t.common.notFound}</FormAlert>;
-  const end = v.narrow ? <ChipRowEnd board={v.board.data} onOwner={v.setOwner} /> : null;
   return (
     <>
       {v.custom ? (
@@ -31,7 +30,15 @@ export function PipelinePage(props: PipelinePageProps) {
             views={<ViewTabs idPrefix={v.tabsId} tabs={v.tabs} value={v.tab} onChange={v.setTab} />}
           />
           <QueryState query={v.board} rows={6} errorText={t.crm.pipeline.states.failed}>
-            {() => <PipelineBody {...v.body} list={{ ...v.list, end }} />}
+            {() => (
+              <PipelineBody
+                {...v.body}
+                list={{
+                  ...v.list,
+                  end: v.narrow ? <ChipRowEnd board={v.board.data} onOwner={v.setOwner} /> : null,
+                }}
+              />
+            )}
           </QueryState>
           <PipelineMoves
             m={v.m}

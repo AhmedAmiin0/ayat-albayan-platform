@@ -2,7 +2,7 @@ import type { DealBoard, DealCard } from '@ab/shared';
 import { t } from '@ab/web-kit';
 import { useState } from 'react';
 import { useCrmWrite } from '@/features/messaging/contacts';
-import { dealFailureOf, dealMove, fill } from '@/features/sales/pipeline/api';
+import { dealFailureOf, dealMove, fill, isolated } from '@/features/sales/pipeline/api';
 import { focusAfterMove } from '@/features/sales/pipeline/PipelinePage/model/move-words';
 import type { DealToast } from './DealPipeline.types';
 import { DEAL_FAILURE_CLOSES, dealFailureText, stageName } from './deal-pipeline.helpers';
@@ -35,7 +35,7 @@ export function useDealMove({ board, onScreen }: MoveAsk) {
       {
         onSuccess: () => {
           setMoving(null);
-          const words = { title: card.title, stage: stageName(board, to) };
+          const words = { title: isolated(card.title), stage: isolated(stageName(board, to)) };
           setToast({ message: fill(t.crm.pipeline.deals.moved, words), tone: 'info', stage: to });
           focusAfterMove(focus);
         },

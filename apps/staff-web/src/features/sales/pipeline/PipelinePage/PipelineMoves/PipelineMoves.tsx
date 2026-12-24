@@ -1,6 +1,6 @@
 import { Toast } from '@ab/web-kit';
 import { SalesRegisterDialog } from '@/features/messaging/inbox';
-import { LeadMoveDialog } from '@/features/sales/pipeline/PipelinePage/LeadMoveDialog';
+import { LeadMoveDialog } from './LeadMoveDialog';
 import type { PipelineMovesProps } from './PipelineMoves.types';
 
 /** What a move opens over the page: the move dialog, the sales register dialog, the toast. */

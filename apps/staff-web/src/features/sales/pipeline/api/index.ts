@@ -15,7 +15,15 @@ export {
   type PipelineSearch,
   type PipelineTab,
 } from './pipeline-search.schemas';
-export { cardName, dayAndTime, fill, reasonText, spokenName, stageLabel } from './pipeline-text';
+export {
+  cardName,
+  dayAndTime,
+  fill,
+  isolated,
+  reasonText,
+  spokenName,
+  stageLabel,
+} from './pipeline-text';
 export { pipelineNavCan } from './nav-can';
 export { usePipelineOn } from './use-pipeline-on';
 export type {

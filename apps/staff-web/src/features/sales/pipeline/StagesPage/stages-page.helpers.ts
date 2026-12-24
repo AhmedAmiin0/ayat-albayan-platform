@@ -32,7 +32,9 @@ export function orderErrorText(error: unknown): string | null {
   return body?.success === true ? P.errors[body.data.code] : P.stagesPage.failed;
 }
 
-export const spoken = (words: string, name: string): string => words.replace('{name}', name);
+/** A pipeline's or a stage's name inside a sentence: isolated (U+2068 … U+2069). */
+export const spoken = (words: string, name: string): string =>
+  words.replace('{name}', `\u2068${name}\u2069`);
 
 /** The open deals of a stage, for pipeline.manage only (null otherwise). */
 export const dealsOf = (n: number | null): string | null =>

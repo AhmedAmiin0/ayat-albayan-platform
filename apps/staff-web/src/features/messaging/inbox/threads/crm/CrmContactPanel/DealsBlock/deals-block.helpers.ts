@@ -17,7 +17,10 @@ export const dealRow = (deal: DealOfChat, tree: 'admin' | 'sales'): DealRowView 
   id: deal.deal_id,
   title: deal.title,
   place: `${deal.pipeline.name} · ${deal.stage.name}`,
-  owner: deal.owner === null ? P.owner.none : P.owner.spoken.replace('{name}', deal.owner.name),
+  owner:
+    deal.owner === null
+      ? P.owner.none
+      : P.owner.spoken.replace('{name}', `\u2068${deal.owner.name}\u2069`),
   link: {
     to: BOARD[tree],
     search: { pipeline: deal.pipeline.id, stage: deal.stage.id, owner: 'all' },

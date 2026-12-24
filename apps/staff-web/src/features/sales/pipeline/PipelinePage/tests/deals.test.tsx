@@ -21,6 +21,8 @@ vi.mock('@tanstack/react-router', async () => ({
   useNavigate: () => vi.fn(),
 }));
 
+/** A name inside a sentence is isolated (U+2068 … U+2069). */
+const iso = (name: string) => `\u2068${name}\u2069`;
 afterEach(() => mockApi.reset());
 const P = t.crm.pipeline;
 const D = P.deals;
@@ -39,7 +41,7 @@ describe('the deal board (custom source)', () => {
     );
     expect(screen.getByRole('button', { name: D.new })).toBeTruthy();
     expect(
-      screen.getByRole('button', { name: D.addSpoken.replace('{stage}', 'عرض السعر') }),
+      screen.getByRole('button', { name: D.addSpoken.replace('{stage}', iso('عرض السعر')) }),
     ).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: t.common.more }));
     expect(screen.getByText(P.customNote).closest('[hidden]')).toBeNull();
@@ -105,7 +107,7 @@ describe('the deal board (custom source)', () => {
     mockApi.answer('GET', '/crm/pipeline/contacts', { items: [] });
     renderPipeline({ keys, source: 'custom' });
     fireEvent.click(
-      await screen.findByRole('button', { name: D.addSpoken.replace('{stage}', 'عرض السعر') }),
+      await screen.findByRole('button', { name: D.addSpoken.replace('{stage}', iso('عرض السعر')) }),
     );
     const dialog = await screen.findByRole('dialog', { name: D.new });
     expect(

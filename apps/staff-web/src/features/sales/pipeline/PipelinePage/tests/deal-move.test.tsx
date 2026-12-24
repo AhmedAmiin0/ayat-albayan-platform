@@ -16,6 +16,8 @@ vi.mock('@tanstack/react-router', async () => ({
   useNavigate: () => vi.fn(),
 }));
 
+/** A name inside a sentence is isolated (U+2068 … U+2069). */
+const iso = (name: string) => `\u2068${name}\u2069`;
 afterEach(() => mockApi.reset());
 const P = t.crm.pipeline;
 const D = P.deals;
@@ -29,9 +31,9 @@ async function openDialog() {
   answerDealBoard(mockApi, board);
   renderPipeline({ keys: [...DEAL_KEYS], source: 'custom' });
   fireEvent.click(
-    await screen.findByRole('button', { name: P.card.moveSpoken.replace('{name}', TITLE) }),
+    await screen.findByRole('button', { name: P.card.moveSpoken.replace('{name}', iso(TITLE)) }),
   );
-  return screen.findByRole('dialog', { name: D.moveTitle.replace('{title}', TITLE) });
+  return screen.findByRole('dialog', { name: D.moveTitle.replace('{title}', iso(TITLE)) });
 }
 
 describe('moving a deal', () => {
@@ -42,8 +44,8 @@ describe('moving a deal', () => {
     expect(within(dialog).queryByRole('button', { name: first?.name })).toBeNull();
     fireEvent.click(within(dialog).getByRole('button', { name: second?.name }));
     const toast = await screen.findByRole('status');
-    expect(toast.textContent).toContain(TITLE);
-    expect(toast.textContent).toContain(second?.name);
+    expect(toast.textContent).toContain(iso(TITLE));
+    expect(toast.textContent).toContain(iso(second?.name ?? ''));
     expect(within(toast).getByRole('button', { name: P.move.view })).toBeTruthy();
     expect(mockApi.writes()).toContainEqual(
       expect.objectContaining({ path: MOVE, body: { from: first?.id, to: second?.id } }),
@@ -54,7 +56,7 @@ describe('moving a deal', () => {
   it.each([
     [
       new ApiError(409, { code: 'stage_changed', stage: 'd2000000-0000-4000-8000-000000000002' }),
-      D.stageChanged.replace('{stage}', 'عرض السعر'),
+      D.stageChanged.replace('{stage}', iso('عرض السعر')),
     ],
     [new ApiError(404, { code: 'not_found' }), D.gone],
   ])('a deal moved or gone meanwhile: the dialog closes and says why (%s)', async (e, words) => {

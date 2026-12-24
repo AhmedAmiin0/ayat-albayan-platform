@@ -16,7 +16,8 @@ const S = t.crm.pipeline.stagesPage;
 const view = aPipelinesView().build();
 const pipeline = view.pipelines[0];
 const [first, second] = pipeline?.stages ?? [];
-const spoken = (words: string, name = '') => words.replace('{name}', name);
+/** A name inside a sentence is isolated (U+2068 … U+2069). */
+const spoken = (words: string, name = '') => words.replace('{name}', `\u2068${name}\u2069`);
 
 describe('the pipelines and stages page', () => {
   it('closed to a viewer with only pipeline.read, and nothing asked', async () => {
@@ -111,5 +112,12 @@ describe('the pipelines and stages page', () => {
         body: { name: 'تواصل ثان' },
       }),
     );
+  });
+
+  it('rename and archive are 44 px targets on a phone, smaller from 640 px', async () => {
+    showStages({ api: mockApi, view });
+    const rename = await screen.findByRole('button', { name: spoken(S.renameSpoken, first?.name) });
+    const archive = screen.getByRole('button', { name: spoken(S.archiveSpoken, first?.name) });
+    for (const button of [rename, archive]) expect(button.className).toContain('min-h-11');
   });
 });

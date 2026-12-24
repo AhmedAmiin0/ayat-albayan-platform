@@ -2,7 +2,7 @@ import type { DealBoard, DealCard as DealCardData, DealCardsPage } from '@ab/sha
 import { t } from '@ab/web-kit';
 import { createElement } from 'react';
 import { DealCard } from '@/features/sales/pipeline/DealCard';
-import { fill, type DealFailure, type PipelineTab } from '@/features/sales/pipeline/api';
+import { fill, isolated, type DealFailure, type PipelineTab } from '@/features/sales/pipeline/api';
 import type { MoveRow } from '@/features/sales/pipeline/PipelinePage/MoveDialog';
 import type {
   BoardColumn,
@@ -29,6 +29,7 @@ export const dealColumns = (board: DealBoard | undefined): BoardColumn<DealCardD
   (board?.stages ?? []).map((s) => ({
     key: s.id,
     label: s.name,
+    spoken: isolated(s.name),
     mark: null,
     count: s.count,
     cards: s.cards,
@@ -50,7 +51,7 @@ export const dealTabs = (board: DealBoard | undefined) =>
     value: s.id,
     label: s.name,
     count: s.count,
-    ariaLabel: fill(P.card.column, { stage: s.name, count: String(s.count) }),
+    ariaLabel: fill(P.card.column, { stage: isolated(s.name), count: String(s.count) }),
   }));
 
 /** The move dialog's rows: every other stage a button, the current one plain text. */
@@ -64,7 +65,8 @@ export const dealRows = (board: DealBoard | undefined, card: DealCardData): Move
   }));
 
 const WORDS: Readonly<Record<DealFailure['code'], (f: DealFailure, b?: DealBoard) => string>> = {
-  stage_changed: (f, b) => fill(P.deals.stageChanged, { stage: stageName(b, f.stage ?? '') }),
+  stage_changed: (f, b) =>
+    fill(P.deals.stageChanged, { stage: isolated(stageName(b, f.stage ?? '')) }),
   gone: () => P.deals.gone,
   failed: () => P.errors.failed,
   source_changed: () => P.errors.source_changed,
