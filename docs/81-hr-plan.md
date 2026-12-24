@@ -83,7 +83,7 @@ while the part is off. «كالمعتاد» is a line of `audit_log` (`kept_in_l
 | `PATCH /hr/settings` (single values of §2) | none · `settings.write` |
 | `GET, POST /hr/departments`, `PATCH /hr/departments/:id` | `staff_file` · read: `staff.read` or `settings.read`; write: `staff.write` |
 | `GET, POST /hr/paper-kinds`, `PATCH /hr/paper-kinds/:id` | `staff_file` · read: `staff.read`, `staff.papers` or `settings.read`; write: `settings.write` |
-| `GET /hr/staff?q&department&state&papers&cursor` with the counts of the quick chips, `POST /hr/staff` | `staff_file` · read: `staff.read` or `staff.papers`, fields cut (docs/81 §4); write: `staff.write` |
+| `GET /hr/staff?q&department&state&papers&cursor` with the counts of the quick chips, `POST /hr/staff` | `staff_file` · read: `staff.read`, `staff.papers` or the person's leader, fields cut (docs/81 §4); write: `staff.write` |
 | `GET /hr/staff/candidates`, `POST /hr/staff/import` `{ people: [{ teacher_id?, profile_id? }] }` | `staff_file` · `staff.write` |
 | `GET, PATCH, DELETE /hr/staff/:id` (`version` sent back; 409 `changed`; delete only an empty row, else 409 `not_empty`) | the same |
 | `POST /hr/staff/:id/contracts`, `PATCH /hr/staff/:id/contracts/:contractId`; 409 `contract_overlap` | `staff_file` · `staff.write` |

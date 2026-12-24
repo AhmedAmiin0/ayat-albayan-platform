@@ -12500,6 +12500,10 @@
         "until_day_required": "حدّد آخر يوم في العقد",
         "end_before_start": "آخر يوم قبل أول يوم، صحّح التاريخ",
         "contract_overlap": "لهذا الشخص عقد آخر في المدة نفسها",
+        "staff_not_found": "لم نجد هذا الملف",
+        "person_not_found": "لم نجد هذا المعلم/ة أو حساب الدخول",
+        "department_not_found": "لم نجد هذا القسم",
+        "contract_not_found": "لم نجد هذا العقد",
         "not_empty": "في هذا الملف بيانات محفوظة، فلا يمكن حذفه"
       }
     },

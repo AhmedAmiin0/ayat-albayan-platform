@@ -12,25 +12,28 @@ import { staffMeSchema } from './staff-me.schemas';
 
 const params = z.object({ id: id() });
 const tags = ['staff'] as const;
-/** Either right opens the list and a file; the answer leaves out what the other one shows. */
-const read = { permissions: ['staff.read', 'staff.papers'], tags } as const;
 const write = { permissions: ['staff.write'], tags } as const;
 
 /** The staff file (docs/81 §6): 404 hr_part_off while the part is off, 404 for a foreign id. */
 export const staffRoutes = {
+  /**
+   * The list and a file name no right, because a leader reads the own people without one: the api
+   * answers staff.read, staff.papers or that leader, each with the fields they may see, and 404 to
+   * anyone else (docs/81 §4).
+   */
   list: defineRoute({
     method: 'GET',
     path: '/hr/staff',
     query: staffListQuerySchema,
     response: staffPageSchema,
-    ...read,
+    tags,
   }),
   one: defineRoute({
     method: 'GET',
     path: '/hr/staff/:id',
     params,
     response: staffFileSchema,
-    ...read,
+    tags,
   }),
   create: defineRoute({
     method: 'POST',

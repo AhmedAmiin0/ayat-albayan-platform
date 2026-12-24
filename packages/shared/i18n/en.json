@@ -12494,6 +12494,10 @@
         "until_day_required": "Set the last day of the contract",
         "end_before_start": "The last day is before the first day. Correct the date",
         "contract_overlap": "This person has another contract in the same period",
+        "staff_not_found": "We could not find this file",
+        "person_not_found": "We could not find this teacher or login",
+        "department_not_found": "We could not find this department",
+        "contract_not_found": "We could not find this contract",
         "not_empty": "This file holds saved records, so it cannot be deleted"
       }
     },

@@ -3,10 +3,10 @@ import { routeLines } from '../../../../testing';
 import { staffContractRoutes, staffDepartmentRoutes, staffEndingRoutes, staffRoutes } from '..';
 
 describe('the staff file routes (docs/81-hr-plan, wave 1 routes)', () => {
-  it('reads with staff.read or staff.papers and writes with staff.write', () => {
+  it('is read signed in, since a leader holds no key, and written with staff.write', () => {
     expect(routeLines(staffRoutes)).toEqual([
-      'GET /hr/staff staff.read|staff.papers',
-      'GET /hr/staff/:id staff.read|staff.papers',
+      'GET /hr/staff -',
+      'GET /hr/staff/:id -',
       'POST /hr/staff staff.write',
       'PATCH /hr/staff/:id staff.write',
       'DELETE /hr/staff/:id staff.write',

@@ -20,6 +20,7 @@ export const staffFileSchema = staffJobSchema.extend({
   teacher_id: id().nullable(),
   profile_id: id().nullable(),
   phone_e164: z.string().nullable(),
+  /** As in the list: without a manager of their own, the department's leader. */
   manager: staffPersonSchema.nullable(),
   work_kind: workKindSchema.nullable(),
   /** null: nobody said yet, and the file asks. */
