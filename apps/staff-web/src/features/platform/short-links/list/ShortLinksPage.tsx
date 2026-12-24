@@ -1,9 +1,11 @@
-import { ownerChoices } from '@ab/client-core';
-import type { ShortLinkPage } from '@ab/shared';
 import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { usePermissions } from '@ab/web-kit';
-import { useLinkList, useStatusCounts } from '@/features/platform/short-links/api/use-short-links';
+import {
+  useLinkList,
+  useLinkOwners,
+  useStatusCounts,
+} from '@/features/platform/short-links/api/use-short-links';
 import { CreateLinkDialog } from '@/features/platform/short-links/create/CreateLinkDialog';
 import {
   filterOf,
@@ -18,10 +20,6 @@ import { ListFilters } from './ListFilters';
 import { ListHead } from './ListHead';
 import { ListPager } from './ListPager';
 
-/** The owner filter's people (everyone on the page), for short_links.all only. */
-const ownersOf = (page: ShortLinkPage | undefined, showOwner: boolean) =>
-  showOwner ? ownerChoices(page?.rows ?? []) : null;
-
 export interface ShortLinksPageProps {
   section: LinkSection;
   /** Status, owner, search and page, kept in the route's search. */
@@ -35,6 +33,7 @@ export function ShortLinksPage({ section, search, onSearch }: ShortLinksPageProp
   const navigate = useNavigate();
   const [creating, setCreating] = useState(false);
   const list = useLinkList(filterOf(search));
+  const owners = useLinkOwners(list.data, showOwner);
   const counts = useStatusCounts(filterOf({ ...search, status: undefined, page: undefined }));
   const open = (code: string) =>
     void navigate({ to: LINK_ROUTES[section].detail, params: { code } });
@@ -42,12 +41,7 @@ export function ShortLinksPage({ section, search, onSearch }: ShortLinksPageProp
     <>
       <ListHead total={list.data?.total} onNew={() => setCreating(true)} />
       <div className="grid gap-5">
-        <ListFilters
-          search={search}
-          onSearch={onSearch}
-          counts={counts}
-          owners={ownersOf(list.data, showOwner)}
-        />
+        <ListFilters search={search} onSearch={onSearch} counts={counts} owners={owners} />
         <ListBody
           section={section}
           showOwner={showOwner}

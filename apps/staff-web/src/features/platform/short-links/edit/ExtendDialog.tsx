@@ -1,7 +1,8 @@
-import { SHORT_LINK_DEFAULT_DAYS, type LinkExpiry } from '@ab/client-core';
+import { useChosenExpiry } from '@ab/client-core';
 import type { ShortLinkDetail } from '@ab/shared';
-import { useId, useState } from 'react';
+import { useId } from 'react';
 import { Button, FormAlert, Dialog, t } from '@ab/web-kit';
+import { useLinkDays } from '@/features/platform/short-links/api/use-short-links';
 import { ExpiryField } from '@/features/platform/short-links/create/ExpiryField';
 import { errorText } from '@/features/platform/short-links/shared/link-errors';
 import { usePatchLink } from './use-link-actions';
@@ -17,7 +18,7 @@ interface ExtendDialogProps {
 /** An expired link runs again until the new expiry. */
 export function ExtendDialog({ link, onClose, onSaved }: ExtendDialogProps) {
   const formId = useId();
-  const [expiry, setExpiry] = useState<LinkExpiry>({ kind: 'days', days: SHORT_LINK_DEFAULT_DAYS });
+  const { expiry, choose } = useChosenExpiry(useLinkDays().defaultDays);
   const patch = usePatchLink(link, onSaved);
   const formError = errorText(patch.errors, 'form');
   const actions = (
@@ -47,7 +48,7 @@ export function ExtendDialog({ link, onClose, onSaved }: ExtendDialogProps) {
       >
         <ExpiryField
           expiry={expiry}
-          onChange={setExpiry}
+          onChange={choose}
           error={errorText(patch.errors, 'expiresAt')}
         />
         {formError && <FormAlert>{formError}</FormAlert>}

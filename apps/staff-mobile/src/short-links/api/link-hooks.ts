@@ -1,10 +1,13 @@
 import {
+  linkOwnersOf,
+  linkRulesOf,
   SHORT_LINKS_KEY,
   shortLinkQueries,
   shortLinkSends,
+  type LinkOwner,
   type ShortLinkListFilter,
 } from '@ab/client-core';
-import type { ShortLinkDetail } from '@ab/shared';
+import type { ShortLinkDetail, ShortLinkRow } from '@ab/shared';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { call } from '@ab/mobile-kit';
 
@@ -26,6 +29,20 @@ export const useShortLinks = (filter: ShortLinkListFilter) =>
     placeholderData: keepPreviousData,
     meta,
   });
+
+const useRules = () => useQuery({ ...queries.rulesQuery, meta }).data;
+
+/** The days a link runs and stays, as the server counts them. */
+export const useLinkDays = () => linkRulesOf(useRules());
+
+/** The owner pills' people without the viewer; no `me` (no short_links.all) means no pills. */
+export function useOtherOwners(
+  rows: readonly ShortLinkRow[],
+  me: string | null,
+): LinkOwner[] | null {
+  const owners = linkOwnersOf(useRules(), rows);
+  return me === null ? null : owners.filter((o) => o.id !== me);
+}
 
 export const useShortLink = (code: string) => useQuery({ ...queries.detailQuery(code), meta });
 

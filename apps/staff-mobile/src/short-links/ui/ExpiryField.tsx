@@ -4,9 +4,8 @@ import {
   expiryChip,
   expiryDay,
   expiryDayRange,
-  EXPIRY_DAY_CHOICES,
+  expiryDayChoices,
   fillSlots,
-  SHORT_LINK_PURGE_DAYS,
   type LinkExpiry,
 } from '@ab/client-core';
 import { counted } from '@ab/core';
@@ -25,6 +24,7 @@ import {
 } from '@ab/mobile-kit';
 import { useViewerTz } from '@/core/lib/clock';
 import { DatePickerField } from '@/core/ui/form/date-picker';
+import { useLinkDays } from '@/short-links/api/link-hooks';
 import { whenText } from './link-words';
 
 interface ExpiryFieldProps {
@@ -37,11 +37,11 @@ interface ExpiryFieldProps {
 const DATE = 'date';
 const F = () => t.shortLinks.form;
 
-const chipOf = (expiry: LinkExpiry | null): string =>
-  expiry === null ? '' : String(expiryChip(expiry));
+const chipOf = (expiry: LinkExpiry | null, days: number[]): string =>
+  expiry === null ? '' : String(expiryChip(expiry, days));
 
-const items = () => [
-  ...EXPIRY_DAY_CHOICES.map((d) => ({ value: String(d), label: counted(F().days, d) })),
+const items = (days: number[]) => [
+  ...days.map((d) => ({ value: String(d), label: counted(F().days, d) })),
   { value: DATE, label: F().otherDate },
 ];
 
@@ -58,6 +58,8 @@ function EndsAt({ expiry }: { expiry: LinkExpiry }) {
 export function ExpiryField({ expiry, onChange, error }: ExpiryFieldProps) {
   const clock = { now: useNow(), tz: useViewerTz() };
   const [custom, setCustom] = useState(false);
+  const { defaultDays, purgeDays } = useLinkDays();
+  const days = expiryDayChoices(defaultDays);
   const pick = (value: string) => {
     setCustom(value === DATE);
     if (value !== DATE) onChange({ kind: 'days', days: Number(value) });
@@ -67,8 +69,8 @@ export function ExpiryField({ expiry, onChange, error }: ExpiryFieldProps) {
   return (
     <View style={{ gap: 8 }}>
       <FilterPills
-        items={items()}
-        value={custom ? DATE : chipOf(expiry)}
+        items={items(days)}
+        value={custom ? DATE : chipOf(expiry, days)}
         onChange={pick}
         role="radiogroup"
         wrap
@@ -85,7 +87,7 @@ export function ExpiryField({ expiry, onChange, error }: ExpiryFieldProps) {
       ) : null}
       {expiry ? <EndsAt expiry={expiry} /> : null}
       {error ? <ErrorLine message={error} /> : null}
-      <Note>{fillSlots(F().purgeNote, { days: counted(F().days, SHORT_LINK_PURGE_DAYS) })}</Note>
+      <Note>{fillSlots(F().purgeNote, { days: counted(F().days, purgeDays) })}</Note>
     </View>
   );
 }

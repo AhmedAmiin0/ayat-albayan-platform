@@ -1,11 +1,15 @@
 import {
-  LINK_STATUS_TABS, linkStatusOf, type LinkStatusTab, type ShortLinkListFilter,
+  LINK_STATUS_TABS, linkOwnersOf, linkRulesOf, linkStatusOf,
+  type LinkOwner, type LinkStatusTab, type ShortLinkListFilter,
 } from '@ab/client-core';
+import type { ShortLinkPage } from '@ab/shared';
 import {
   keepPreviousData, useMutation, useQueries, useQuery, useQueryClient,
 } from '@tanstack/react-query';
 import { useDeferredValue } from 'react';
-import { detailQuery, linkSends, listQuery, peopleQuery, SHORT_LINKS_KEY } from './short-links-api';
+import {
+  detailQuery, linkSends, listQuery, peopleQuery, rulesQuery, SHORT_LINKS_KEY,
+} from './short-links-api';
 
 // The hooks the short-link screens call: one page of the list, the status counts of the chips,
 // a link, the people picker, and the writes (each one reads every list and detail again).
@@ -23,6 +27,18 @@ export function useStatusCounts(
     ),
   });
   return Object.fromEntries(LINK_STATUS_TABS.map((tab, i) => [tab, reads[i]?.data?.total]));
+}
+
+/** The days a link runs and stays, as the server counts them. */
+export const useLinkDays = () => linkRulesOf(useQuery(rulesQuery).data);
+
+/** The owner filter's people, for short_links.all only (null hides the filter). */
+export function useLinkOwners(
+  page: ShortLinkPage | undefined,
+  showOwner: boolean,
+): LinkOwner[] | null {
+  const rules = useQuery(rulesQuery).data;
+  return showOwner ? linkOwnersOf(rules, page?.rows ?? []) : null;
 }
 
 export const useLinkDetail = (code: string) => useQuery(detailQuery(code));

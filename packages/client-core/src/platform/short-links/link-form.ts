@@ -1,6 +1,5 @@
 import { shortLinkCreateSchema, type ShortLinkAudience, type ShortLinkCreate } from '@ab/shared';
 import { asciiDigits } from '@ab/core';
-import { SETTING_DEFAULTS } from '@ab/settings';
 import { addDaysIn } from '@ab/time';
 import { issueErrors, type LinkFieldErrors } from './link-form-errors';
 import type { ZonedClock as LinkClock } from '@ab/time';
@@ -30,11 +29,11 @@ export interface LinkForm {
   sendWhatsapp: boolean;
 }
 
-/** The lifetime chips of the boards. */
-export const EXPIRY_DAY_CHOICES = [1, 3, 7, 30] as const;
+const USUAL_DAYS = [1, 3, 7, 30];
 
-/** Seeded default (7); sales cannot read settings and the API uses the stored value if absent. */
-export const SHORT_LINK_DEFAULT_DAYS = SETTING_DEFAULTS.short_link_default_days;
+/** The lifetime chips: the usual days and the academy's default, so the default is always lit. */
+export const expiryDayChoices = (defaultDays: number): number[] =>
+  [...new Set([...USUAL_DAYS, defaultDays])].sort((a, b) => a - b);
 
 export function emptyLinkForm(defaultDays: number): LinkForm {
   return {

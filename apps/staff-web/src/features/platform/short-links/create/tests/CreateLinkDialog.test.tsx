@@ -1,9 +1,10 @@
+import { withRules } from '@ab/client-core/short-links/testing';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { formatPhone } from '@ab/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, t, renderWithClient } from '@ab/web-kit';
+import { CreateLinkDialog } from '@/features/platform/short-links/create/CreateLinkDialog';
 import { linkDetail, USER_ID } from '@/features/platform/short-links/shared/short-links.fixtures';
-import { CreateLinkDialog } from './CreateLinkDialog';
 import { mockCall } from '@ab/testing/mock-call';
 
 const mockApi = mockCall();
@@ -35,6 +36,7 @@ const submit = (name = F.create) => fireEvent.click(screen.getByRole('button', {
 const scroll = vi.fn();
 beforeEach(() => {
   Element.prototype.scrollIntoView = scroll;
+  mockApi.onRead(withRules(() => []));
 });
 afterEach(() => {
   vi.clearAllMocks();
@@ -84,7 +86,8 @@ describe('CreateLinkDialog', () => {
   });
 
   it('listed people: picked from the search, sent by WhatsApp', async () => {
-    mockApi.onRead(() => [{ id: USER_ID, name: 'مريم خالد', role: 'student', phone: null }]);
+    const student = { id: USER_ID, name: 'مريم خالد', role: 'student', phone: null };
+    mockApi.onRead(withRules(() => [student]));
     mockApi.onWrite(() => ({ ...linkDetail(), send: { queued: 0, failed: 1 } }));
     const onCreated = open();
     fillValid();

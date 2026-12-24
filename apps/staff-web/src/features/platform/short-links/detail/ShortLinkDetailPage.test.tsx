@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { counted } from '@ab/core';
 import { ApiError, t, renderWithClient } from '@ab/web-kit';
 import { linkDetail } from '@/features/platform/short-links/shared/short-links.fixtures';
+import { withRules } from '@ab/client-core/short-links/testing';
 import { ShortLinkDetailPage } from './ShortLinkDetailPage';
 import { mockCall } from '@ab/testing/mock-call';
 
@@ -21,7 +22,7 @@ const D = t.shortLinks.detail;
 const onTab = vi.fn();
 
 async function open(link = linkDetail()) {
-  mockApi.onRead(() => link);
+  mockApi.onRead(withRules(() => link));
   renderWithClient(
     <ShortLinkDetailPage section="admin" code={link.code} tab="recipients" onTab={onTab} />,
   );

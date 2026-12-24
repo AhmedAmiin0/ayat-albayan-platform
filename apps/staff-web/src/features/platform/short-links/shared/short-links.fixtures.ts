@@ -1,4 +1,4 @@
-import { currentServerNow } from '@ab/client-core';
+import { inDays } from '@ab/client-core/short-links/testing';
 import type { ShortLinkDetail, ShortLinkRow } from '@ab/shared';
 
 // Tests only: API answers shaped like GET /short-links and GET /short-links/:code (docs/19).
@@ -6,10 +6,6 @@ import type { ShortLinkDetail, ShortLinkRow } from '@ab/shared';
 export const OWNER_ID = '11111111-1111-4111-8111-111111111111';
 export const USER_ID = '22222222-2222-4222-8222-222222222222';
 export const PHONE_ID = '33333333-3333-4333-8333-333333333333';
-
-const DAY = 86_400_000;
-const inDays = (days: number): string =>
-  new Date(currentServerNow().getTime() + days * DAY).toISOString();
 
 export const linkRow = (over: Partial<ShortLinkRow> = {}): ShortLinkRow => ({
   code: 'K7q2M9xT',
