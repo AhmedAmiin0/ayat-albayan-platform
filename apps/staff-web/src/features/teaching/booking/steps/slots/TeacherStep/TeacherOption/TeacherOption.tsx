@@ -1,4 +1,3 @@
-import { cardTag } from '@ab/client-core';
 import { cn, NuqtaGlyph, Pill, t, teacherLabel } from '@ab/web-kit';
 import type { TeacherOptionProps } from './TeacherOption.types';
 import { teacherFacts, teacherLoad } from './teacher-option.helpers';
@@ -6,8 +5,6 @@ import { teacherFacts, teacherLoad } from './teacher-option.helpers';
 /** One radio card: name, facts, load, and why the teacher can't be picked. */
 export function TeacherOption({ option, checked, onPick }: TeacherOptionProps) {
   const unavailable = !option.has_availability;
-  const tag = cardTag(option);
-
   return (
     <label
       className={cn(
@@ -29,13 +26,11 @@ export function TeacherOption({ option, checked, onPick }: TeacherOptionProps) {
           <span className={cn('font-semibold', unavailable && 'text-ink-3')}>
             {teacherLabel(option)}
           </span>
-          {tag && <Pill tone="neutral">{t.genderRule[tag]}</Pill>}
+          {option.current_man && <Pill tone="neutral">{t.genderRule.hers}</Pill>}
         </span>
         <span className="text-xs text-ink-3">{teacherFacts(option)}</span>
         <span className="text-xs text-ink-2 tabular-nums">{teacherLoad(option)}</span>
-        {option.current_man && (
-          <span className="text-xs text-ink-2">{t.genderRule.hersNote}</span>
-        )}
+        {option.current_man && <span className="text-xs text-ink-2">{t.genderRule.hersNote}</span>}
         {unavailable && (
           <span className="flex items-center gap-1.5 text-xs text-ink-2">
             <NuqtaGlyph shape="struck" />
