@@ -29,6 +29,7 @@ describe('salesAcademyDayRoutes', () => {
     const wire = Object.values(routes).map((r) => [r.method, r.path, r.permissions, r.tags]);
     expect(wire).toEqual([
       ['GET', '/sales/schedule', ['self.sales_academy'], ['sales']],
+      ['GET', '/sales/schedule/range', ['self.sales_academy'], ['sales']],
       ['GET', '/sales/live', ['self.sales_academy'], ['sales']],
     ]);
   });
@@ -63,5 +64,22 @@ describe('salesAcademyDayRoutes', () => {
   it('answers the running lessons in the assistant row shape', () => {
     expect(routes.live.response.parse([LIVE])).toEqual([LIVE]);
     expect(routes.live.response.safeParse([{ ...LIVE, status: 'lost' }]).success).toBe(false);
+  });
+
+  it('takes a window of instants for the week or month grid', () => {
+    const query = routes.range.query;
+    const window = { from: '2026-11-27T21:00:00Z', to: '2027-01-01T21:00:00Z' };
+    expect(query.parse(window)).toEqual(window);
+    expect(query.safeParse({ ...window, teacherId: TEACHER }).success).toBe(true);
+    expect(query.safeParse({ from: window.to, to: window.from }).success).toBe(false);
+    expect(query.safeParse({ from: '2026-11-28', to: '2027-01-02' }).success).toBe(false);
+  });
+
+  it('answers the window with the day\'s lesson fields', () => {
+    const range = { from: 'a', to: 'b', lessons: [LESSON] };
+    expect(routes.range.response.parse(range)).toEqual(range);
+    const extra = { ...LESSON, cancel_reason: 'x' };
+    const parsed = routes.range.response.parse({ ...range, lessons: [extra] });
+    expect(parsed.lessons[0]).toEqual(LESSON);
   });
 });

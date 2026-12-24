@@ -1,4 +1,10 @@
-import type { SalesScheduleDay, SalesScheduleQuery, SalesTeacherView } from '@ab/shared';
+import type {
+  SalesScheduleDay,
+  SalesScheduleQuery,
+  SalesScheduleRange,
+  SalesTeacherView,
+} from '@ab/shared';
+import type { TimeWindow } from '@/common/http/window-range';
 import { Injectable } from '@nestjs/common';
 import { toSalesTeacher } from '@/modules/sales/sales/academy/sales-academy.mapper';
 import { SalesAcademyRepo } from '@/modules/sales/sales/academy/sales-academy.repo';
@@ -37,5 +43,15 @@ export class SalesScheduleService {
       this.settings.read(),
     ]);
     return { date, lessons: rows.map((row) => toScheduleLesson(row, settings.meeting_link_auto)) };
+  }
+
+  /** The week or month grid: lessons overlapping [from, to), the day's fields. */
+  async range(window: TimeWindow): Promise<SalesScheduleRange> {
+    const [rows, settings] = await Promise.all([this.schedule.day(window), this.settings.read()]);
+    return {
+      from: window.from.toISOString(),
+      to: window.to.toISOString(),
+      lessons: rows.map((row) => toScheduleLesson(row, settings.meeting_link_auto)),
+    };
   }
 }

@@ -147,6 +147,7 @@ GET /lessons/:id/resources access=lessons.read guards=- code=- LessonResourcesCo
 GET /lessons/:id/ring access=classroom.join guards=- code=- LessonCallController.staffState
 GET /lessons/:id/word-marks access=reports.read guards=- code=- WordMarksController.list
 GET /lessons/day access=lessons.read guards=- code=- LessonsController.day
+GET /lessons/month access=lessons.read guards=- code=- LessonsController.month
 GET /lessons/overview access=lessons.read guards=- code=- LessonsController.overview
 GET /me/notifications access=notifications.push guards=- code=- NotificationsController.list
 GET /me/profile access=signed-in guards=- code=- AccountController.profile
@@ -235,6 +236,7 @@ GET /sales/packages/:id/cancel access=subscriptions.stop|subscriptions.write|sel
 GET /sales/people access=leads.assign guards=- code=- SalesAdminController.people
 GET /sales/registration-check access=students.check_registration guards=- code=- SalesRegistrationController.check
 GET /sales/schedule access=self.sales_academy guards=- code=- SalesAcademyController.day
+GET /sales/schedule/range access=self.sales_academy guards=- code=- SalesAcademyController.range
 GET /sales/students/:id access=self.sales_academy guards=- code=- SalesStudentController.details
 GET /sales/students/:id/attendance access=self.sales_academy guards=- code=- SalesStudentAttendanceController.table
 GET /sales/students/:id/channel/messages access=self.sales guards=- code=- MonitorChannelController.salesMessages

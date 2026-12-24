@@ -2,6 +2,7 @@
 import { vi } from 'vitest';
 import type { ChangeSet, TimeEditChange } from '@/modules/teaching/scheduling/change-set';
 import type { AuthUser } from '@/common/auth/verify-token';
+import type { TokenVerifier } from '@/common/auth/auth.guard';
 import type { LessonWriter } from '@/modules/teaching/scheduling/occurrences/lesson-writer';
 import { STUDENT_ID, TEACHER_ID } from '@/modules/teaching/scheduling/scheduling.fakes';
 import type { LessonRow } from './store/lesson-row';
@@ -21,6 +22,19 @@ export const TEACHER: AuthUser = { id: 'p0000000-0000-4000-8000-000000000002', e
 export const FAMILY_USER: AuthUser = { id: 'g0000000-0000-4000-8000-000000000003', email: null, role: 'guardian' };
 
 /** Sunday 2026-10-04 17:00–17:45 Riyadh, scheduled, one student, teacher link. */
+/** The test app's bearer tokens. */
+export const LESSON_USERS: Record<string, AuthUser> = {
+  admin: ADMIN,
+  teacher: TEACHER,
+  unlinked: { id: 'p0000000-0000-4000-8000-000000000009', email: null, role: 'teacher' },
+  guardian: FAMILY_USER,
+};
+export const verifyLessonUser: TokenVerifier = async (token) => {
+  const user = LESSON_USERS[token];
+  if (!user) throw new Error('bad token');
+  return user;
+};
+
 export function lessonRow(over: Partial<LessonRow> = {}): LessonRow {
   return {
     id: LESSON_ID,

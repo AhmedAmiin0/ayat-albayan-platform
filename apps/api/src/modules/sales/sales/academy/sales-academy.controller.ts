@@ -11,6 +11,7 @@ import { asResponse } from '@/common/http/returns';
 import { Route, RouteInput, type RouteInputOf } from '@/common/http/route';
 import { withMine } from '@/modules/sales/sales/schedule/sales-schedule.mapper';
 import { SalesScheduleService } from '@/modules/sales/sales/schedule/sales-schedule.service';
+import { boundedWindow, MONTH_MAX_RANGE_DAYS } from '@/common/http/window-range';
 import { SalesAcademyService } from './sales-academy.service';
 
 /** docs/16: read-only and whitelisted; rooms are entered via POST /lessons/:id/room/join. */
@@ -44,6 +45,18 @@ export class SalesAcademyController {
     const [day, own] = await Promise.all([this.schedule.day(query), this.academy.ownStudents(user)]);
     const lessons = day.lessons.map((lesson) => withMine(lesson, own));
     return asResponse(salesAcademyDayRoutes.day.response, { ...day, lessons });
+  }
+
+  /** The week or month grid: at most 42 days, the day's fields, permissions and `mine`. */
+  @Route(salesAcademyDayRoutes.range)
+  async range(
+    @RouteInput() { query }: RouteInputOf<typeof salesAcademyDayRoutes.range>,
+    @CurrentUser() user: AuthUser,
+  ) {
+    const window = boundedWindow(query, MONTH_MAX_RANGE_DAYS);
+    const [range, own] = await Promise.all([this.schedule.range(window), this.academy.ownStudents(user)]);
+    const lessons = range.lessons.map((lesson) => withMine(lesson, own));
+    return asResponse(salesAcademyDayRoutes.range.response, { ...range, lessons });
   }
 
   @Route(salesAcademyStudentRoutes.students)
