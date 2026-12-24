@@ -1,18 +1,29 @@
-import type { z } from 'zod';
+import type { JoinRole } from '@ab/schedule';
 import type { AcademySettings } from '@ab/settings';
 import type { ServerGrant } from '@/modules/teaching/classroom/livekit/livekit-token';
-import type { roomServerSchema, roomServerStateSchema } from './room-server.schemas';
+import type { Principal } from '@/modules/teaching/classroom/moderation/moderation.repo';
+import type { RoomServerState } from './room-server.schemas';
 
-/** cloud: the LiveKit Cloud project; local: the academy's own server. */
-export type RoomServer = z.infer<typeof roomServerSchema>;
+/** Who is joining which room. */
+export interface Joiner {
+  room: string;
+  role: JoinRole;
+  name: string;
+  /** The login or link of a lesson's join; a meeting's join has none. */
+  principal?: Principal;
+}
 
-export type RoomServerState = z.infer<typeof roomServerStateSchema>;
+/** Who asks for a token to which room; `person` is the same at each of their joins. */
+export interface RoomJoin {
+  room: string;
+  person: string;
+}
 
-/** What decides a new room's server. */
+/** What decides a room's server. */
 export interface ServerChoice {
   mode: AcademySettings['classroom_server'];
   limitHours: AcademySettings['classroom_cloud_hours'];
-  state: Pick<RoomServerState, 'used_minutes' | 'unheard'>;
+  state: RoomServerState;
 }
 
 export interface TwirpCall {

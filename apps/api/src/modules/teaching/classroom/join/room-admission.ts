@@ -2,7 +2,7 @@ import { heldOnMeet, isFamilySide, lessonRoomName, type JoinRole, type RoomJoinR
 import { HttpException, HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
 import type { LivekitEnv } from '@/config/env/env';
 import { ClassroomSettings } from '@/modules/teaching/classroom/classroom.settings';
-import { JoinServer } from '@/modules/teaching/classroom/livekit/servers';
+import { JoinServer, type Joiner } from '@/modules/teaching/classroom/livekit/servers';
 import { mintToken, newIdentity } from '@/modules/teaching/classroom/livekit/livekit-token';
 import { ModerationRepo, principalColumns, type Principal } from '@/modules/teaching/classroom/moderation/moderation.repo';
 import { RecordingStarter } from '@/modules/teaching/classroom/recordings/recording.starter';
@@ -56,8 +56,8 @@ export class RoomAdmission {
   }
 
   /** The server this room is on, picked at its first join (docs/80). */
-  serverFor(room: string, now: Date): Promise<LivekitEnv> {
-    return this.server.of(room, now);
+  serverFor(joiner: Joiner): Promise<LivekitEnv> {
+    return this.server.of(joiner);
   }
 
   async admit(input: Admission, now: Date): Promise<RoomJoinResult> {
@@ -69,7 +69,8 @@ export class RoomAdmission {
     ]);
     if (blocked) throw removedFromRoom();
     const room = lessonRoomName(input.lessonId);
-    const config = await this.serverFor(room, now);
+    const { role, name, principal } = input;
+    const config = await this.serverFor({ room, role, name, principal });
     const identity = newIdentity(input.role);
     const token = mintToken(config, { room, role: input.role, name: input.name, identity, ttlSeconds: ttlOf(input) }, now);
     await this.moderation.addParticipant({

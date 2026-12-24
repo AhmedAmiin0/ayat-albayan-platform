@@ -12,9 +12,10 @@ const NOW = new Date('2026-10-05T17:00:00Z');
 let rq: ReturnType<typeof recordingQueries>;
 let life: { afterLeft: ReturnType<typeof vi.fn>; afterEgressEnded: ReturnType<typeof vi.fn> };
 let presence: { record: ReturnType<typeof vi.fn> };
+const roomsOn = (server: 'cloud' | 'local') => ({ serverOf: vi.fn(async () => server) });
 const service = (
   config: typeof CONFIG | null = CONFIG,
-  intake = new WebhookIntake(config, null, { record: vi.fn() }),
+  intake = new WebhookIntake(config, null, { record: vi.fn() }, roomsOn('local')),
 ) =>
   new LivekitWebhookService(intake, rq as unknown as RecordingRepo, life as unknown as RecordingLifecycle, presence as unknown as RoomPresenceService);
 const post = (event: object) => {
@@ -57,7 +58,7 @@ describe('LivekitWebhookService', () => {
     const body = { event: 'participant_joined', room: { name: 'lesson-1' } };
     const rawBody = Buffer.from(JSON.stringify(body));
     const signed = { now: NOW, over: { iss: cloud.apiKey } };
-    const intake = new WebhookIntake(CONFIG, cloud, meter);
+    const intake = new WebhookIntake(CONFIG, cloud, meter, roomsOn('cloud'));
     await service(CONFIG, intake).handle(
       { rawBody, authorization: signedWebhook(rawBody, signed) },
       NOW,
@@ -65,6 +66,17 @@ describe('LivekitWebhookService', () => {
     const moved = expect.objectContaining({ kind: 'joined', room: 'lesson-1' }) as unknown;
     expect(meter.record).toHaveBeenCalledWith(moved, NOW);
     expect(presence.record).toHaveBeenCalledWith(moved, NOW);
+  });
+
+  it('a room that moved to our server: its end on LiveKit Cloud is counted, nobody is taken out', async () => {
+    const meter = { record: vi.fn().mockResolvedValue(undefined) };
+    const cloud = { ...CONFIG, apiKey: 'cloud-key' };
+    const rawBody = Buffer.from(JSON.stringify({ event: 'room_finished', room: { name: 'lesson-1' } }));
+    const authorization = signedWebhook(rawBody, { now: NOW, over: { iss: cloud.apiKey } });
+    const intake = new WebhookIntake(CONFIG, cloud, meter, roomsOn('local'));
+    await service(CONFIG, intake).handle({ rawBody, authorization }, NOW);
+    expect(meter.record).toHaveBeenCalledTimes(1);
+    expect(presence.record).not.toHaveBeenCalled();
   });
 
   it('other events are acknowledged and change nothing', async () => {

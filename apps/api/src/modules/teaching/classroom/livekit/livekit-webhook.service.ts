@@ -36,6 +36,7 @@ export class LivekitWebhookService {
   /** Who is inside now; a leaving participant may also stop the emptied room's recording. */
   private async participant({ moved, server }: Moved, now: Date): Promise<void> {
     await this.intake.count(moved, server, now);
+    if (await this.intake.isOldRoomEnd(moved, server)) return;
     await this.presence.record(moved, now);
     if (moved.kind === 'left') await this.lifecycle.afterLeft(moved);
   }

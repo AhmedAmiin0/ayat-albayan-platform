@@ -15,12 +15,12 @@ describe('migration classroom_servers', () => {
   });
 
   it('only the API reads the tables and the function', () => {
-    expect(code).toContain('alter table public.room_servers enable row level security');
-    expect(code).toContain('alter table public.livekit_cloud_sessions enable row level security');
-    expect(code).toMatch(
-      /revoke all on public\.room_servers, public\.livekit_cloud_sessions from anon, authenticated/,
-    );
-    expect(code).toMatch(/room_server_state\(text\) from public, anon, authenticated/);
+    const tables = ['room_servers', 'livekit_cloud_tokens', 'livekit_cloud_sessions'];
+    for (const table of tables) {
+      expect(code).toContain(`alter table public.${table} enable row level security`);
+      expect(code).toMatch(new RegExp(`revoke all on [^;]*public\\.${table}\\b[^;]*from anon`));
+    }
+    expect(code).toMatch(/room_server_state\(text, text\) from public, anon, authenticated/);
     expect(code).not.toMatch(/create policy/i);
   });
 

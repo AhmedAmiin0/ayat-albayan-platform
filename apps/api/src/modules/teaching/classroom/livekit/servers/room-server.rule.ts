@@ -1,8 +1,7 @@
-import type { RoomServer, RoomServerState, ServerChoice } from './room-servers.types';
+import type { RoomLook, RoomServer, RoomServerState } from './room-server.schemas';
+import type { ServerChoice } from './room-servers.types';
 
 const HOUR_MIN = 60;
-/** Long enough for someone who just got a token to connect. */
-const SETTLE_MS = 2 * 60_000;
 
 /**
  * auto stays on LiveKit Cloud only while its hours are counted and under the limit: past the free
@@ -20,8 +19,35 @@ const BY_MODE: Record<ServerChoice['mode'], (choice: ServerChoice) => RoomServer
 /** The server a room opened now goes to (docs/80 §2). */
 export const wantedServer = (choice: ServerChoice): RoomServer => BY_MODE[choice.mode](choice);
 
-/** A room on LiveKit Cloud that should now be local, and whose first joiner had time to connect. */
-export const mayLeaveCloud = (state: RoomServerState, want: RoomServer, now: Date): boolean =>
-  want === 'local' &&
-  state.pinned_at !== null &&
-  now.getTime() - Date.parse(state.pinned_at) > SETTLE_MS;
+/** Is there a reason to ask LiveKit Cloud who is inside before giving another token there? */
+export const mayLeaveCloud = (choice: ServerChoice): boolean =>
+  choice.mode !== 'cloud' && (wantedServer(choice) === 'local' || choice.state.tried);
+
+/** They could not get in, and no one else is on the way in or back. */
+const isStuck = (state: RoomServerState): boolean =>
+  state.tried && !state.others_waiting && !state.just_left;
+
+interface OnCloud {
+  want: RoomServer;
+  state: RoomServerState;
+}
+
+const LEAVES: Record<RoomLook, (room: OnCloud) => boolean> = {
+  people: () => false,
+  refused: () => true,
+  // One lost answer must not split a lesson; a person who already failed to get in may leave.
+  silent: ({ state }) => state.tried,
+  empty: ({ want, state }) => isStuck(state) || (want === 'local' && state.quiet),
+};
+
+/** Does a room leave LiveKit Cloud at this join? People on two servers never meet (docs/80 §2). */
+export const leavesCloud = (look: RoomLook, want: RoomServer, state: RoomServerState): boolean =>
+  LEAVES[look]({ want, state });
+
+const OPEN_LOOKS: ReadonlySet<RoomLook> = new Set(['people', 'empty']);
+
+/** A new room opens on LiveKit Cloud unless people are in it here, or auto finds Cloud failing. */
+export const opensOnCloud = (
+  mode: ServerChoice['mode'],
+  look: Record<RoomServer, RoomLook>,
+): boolean => look.local !== 'people' && (mode === 'cloud' || OPEN_LOOKS.has(look.cloud));

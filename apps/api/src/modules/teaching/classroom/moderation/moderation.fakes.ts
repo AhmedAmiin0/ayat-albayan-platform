@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import type { AcademySettings } from '@ab/settings';
 import { vi } from 'vitest';
 import { readerOf } from '@/common/settings/settings.fakes';
+import type { LivekitEnv } from '@/config/env/env';
 import { ClassroomSettings } from '@/modules/teaching/classroom/classroom.settings';
 import type { TeachersRepo } from '@/modules/people/teachers/teachers.repo';
 import type { ClassroomConfig, RecordingConfig } from '@/modules/teaching/classroom/classroom.config';
@@ -104,6 +105,7 @@ interface JoinDeps {
   rec?: ReturnType<typeof recorder>;
   teachers?: { idByProfile: ReturnType<typeof vi.fn> };
   config?: ClassroomConfig;
+  cloud?: LivekitEnv;
   settings?: Partial<AcademySettings>;
 }
 
@@ -111,14 +113,14 @@ interface JoinDeps {
 export const rolesOf = (d: JoinDeps): LessonRoleService =>
   new LessonRoleService(d.q as unknown as ClassroomRepo, (d.teachers ?? teachersFake()) as unknown as TeachersRepo);
 
-/** Every room on the academy's own server, as when LiveKit Cloud is not set up. */
-const joinServerOf = (config: ClassroomConfig): JoinServer =>
-  new JoinServer(config, { admit: async (_room, local) => local });
+/** Every room on `cloud` when given, else on the academy's own server. */
+const joinServerOf = (config: ClassroomConfig, cloud?: LivekitEnv): JoinServer =>
+  new JoinServer(config, { admit: async (_join, local) => cloud ?? local });
 
 /** Real RoomAdmission over the mocked moderation queries and recorder. */
 export const admissionOf = (d: JoinDeps): RoomAdmission =>
   new RoomAdmission(
-    joinServerOf(d.config === undefined ? CONFIG : d.config),
+    joinServerOf(d.config === undefined ? CONFIG : d.config, d.cloud),
     (d.mod ?? moderation()) as unknown as ModerationRepo,
     (d.rec ?? recorder()) as unknown as RecordingStarter,
     readerOf(ClassroomSettings, d.settings),

@@ -2477,6 +2477,12 @@ export type Database = {
         Update: { joined_at?: string; left_at?: string | null; room?: string; sid?: string };
         Relationships: [];
       };
+      livekit_cloud_tokens: {
+        Row: { given_at: string; id: number; person: string; room: string };
+        Insert: { given_at?: string; id?: never; person: string; room: string };
+        Update: { given_at?: string; id?: never; person?: string; room?: string };
+        Relationships: [];
+      };
       login_codes: {
         Row: {
           attempts: number;
@@ -7815,10 +7821,13 @@ export type Database = {
         Returns: undefined;
       };
       room_server_state: {
-        Args: { p_room: string };
+        Args: { p_person: string; p_room: string };
         Returns: {
-          pinned_at: string | null;
+          just_left: boolean;
+          others_waiting: boolean;
+          quiet: boolean;
           server: string | null;
+          tried: boolean;
           unheard: boolean;
           used_minutes: number;
         }[];

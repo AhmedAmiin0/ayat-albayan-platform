@@ -129,9 +129,9 @@ export class InternalMeetingJoinService {
     now: Date,
   ): Promise<RoomJoinResult> {
     const room = meetingRoomName(input.meeting.id);
-    const config = await this.admission.serverFor(room, now);
-    const identity = newIdentity(input.role);
     const { role, name } = input;
+    const config = await this.admission.serverFor({ room, role, name });
+    const identity = newIdentity(role);
     const ttlSeconds = ttlOf({ role });
     const token = mintToken(config, { room, role, name, identity, ttlSeconds }, now);
     this.admission.record(meetingTarget(input.meeting.id), now);

@@ -5309,8 +5309,8 @@
       "teacherStudentChatMode": "«In the app»: teachers message families in «Family messages». «WhatsApp»: teachers message their students' families on WhatsApp from the academy number without seeing their numbers.",
       "teacherChatNumberId": "The number teacher WhatsApp messages leave from. If no number is chosen, messages leave from the usual chat number.",
       "classroomPhoneBoardEnabled": "When on, the lesson room on both phone apps shows the whiteboard: the teacher writes on it from the staff app, and a student or guardian writes from the family app when the teacher allows it. When off, phones see the board as a video, as before. The board is not saved.",
-      "classroomServer": "Which server each new lesson or meeting opens on. Automatic uses LiveKit Cloud up to the monthly hour limit, then the academy's own server. A lesson with people in it never moves. Until LiveKit Cloud is set up in Integrations, the academy's server is always used.",
-      "classroomCloudHours": "Hours of all participants added together per month (UTC): a teacher and a student in a 30-minute lesson use one hour. The free plan stops at about 83 hours. Only used with Automatic."
+      "classroomServer": "Which server each new lesson or meeting opens on. Automatic: LiveKit Cloud up to the monthly hour limit, then the academy's own server, also when LiveKit Cloud's webhook does not arrive. Always LiveKit Cloud: ignores the limit, so once the free plan is used up nobody can join until next month or until this changes. A lesson with people in it never moves. Until LiveKit Cloud is set up in Integrations, the academy's server is always used.",
+      "classroomCloudHours": "Only with Automatic. Hours of all participants added together per month (UTC): a teacher and a student in a 30-minute lesson use one hour. The free plan refuses new joins after about 83 hours or 50 GB of data. With cameras on the data can run out first; then pick a lower limit."
     },
     "theme": "Interface theme",
     "themeHint": "Light, dark or the device setting; saved for this browser.",
@@ -5372,7 +5372,7 @@
     "classroomPhoneBoardEnabled": "The whiteboard on both phone apps",
     "classroomServer": "Classroom server",
     "classroomServerAuto": "Automatic",
-    "classroomServerCloud": "LiveKit Cloud",
+    "classroomServerCloud": "Always LiveKit Cloud",
     "classroomServerLocal": "Academy server",
     "classroomCloudHours": "LiveKit Cloud hour limit per month"
   },
@@ -7510,7 +7510,7 @@
       "wacrm": "CRM (sending provider through the academy's CRM)",
       "wa_safety": "Test environment safety",
       "calls": "Voice calls (WebRTC)",
-      "livekit": "Online classrooms (LiveKit)",
+      "livekit": "Academy classroom server (LiveKit)",
       "expo": "Mobile push (Expo)",
       "web_push": "Browser notifications (Web Push)",
       "fx": "Exchange rates",
@@ -7697,7 +7697,7 @@
       },
       "LIVEKIT_API_KEY": {
         "label": "LiveKit key",
-        "hint": "With the URL and the secret, online classrooms are on."
+        "hint": "With the URL and the secret, online classrooms are on. Still required when LiveKit Cloud is used."
       },
       "LIVEKIT_API_SECRET": {
         "label": "LiveKit secret",
@@ -7817,11 +7817,11 @@
       },
       "LIVEKIT_CLOUD_URL": {
         "label": "LiveKit Cloud project URL",
-        "hint": "Starts with wss:// and ends with .livekit.cloud"
+        "hint": "For example wss://academy-1a2b.livekit.cloud"
       },
       "LIVEKIT_CLOUD_API_KEY": {
         "label": "LiveKit Cloud key",
-        "hint": "Also make it the signing key of the project's webhook, or no hours are counted."
+        "hint": "Create a webhook in the LiveKit Cloud project to <API address>/livekit/webhook, signed with this same key. Without it no hours are counted, nobody shows as inside a lesson, and families get no «lesson started» notification."
       },
       "LIVEKIT_CLOUD_API_SECRET": {
         "label": "LiveKit Cloud secret",

@@ -4,11 +4,12 @@ import { CONFIG } from '@/modules/teaching/classroom/classroom.fakes';
 import type { ParticipantEvent } from '@/modules/teaching/classroom/livekit/livekit-webhook.room';
 import { WebhookIntake } from '@/modules/teaching/classroom/livekit/servers';
 import { signedWebhook } from '@/modules/teaching/classroom/moderation/moderation.fakes';
-import { CLOUD, NOW, ROOM } from './room-servers.fakes';
+import { CLOUD, NOW, repoFake, ROOM } from './room-servers.fakes';
 
 const setup = (cloud: typeof CLOUD | null = CLOUD) => {
   const meter = { record: vi.fn().mockResolvedValue(undefined) };
-  return { meter, intake: new WebhookIntake(CONFIG, cloud, meter) };
+  const repo = repoFake({ server: 'local' });
+  return { meter, repo, intake: new WebhookIntake(CONFIG, cloud, meter, repo) };
 };
 const joined: ParticipantEvent = {
   kind: 'joined',
@@ -43,5 +44,15 @@ describe('WebhookIntake', () => {
     expect(meter.record).not.toHaveBeenCalled();
     await intake.count(joined, 'cloud', NOW);
     expect(meter.record).toHaveBeenCalledWith(joined, NOW);
+  });
+
+  it("an old LiveKit Cloud room's end is not the end of the room now on our server", async () => {
+    const { intake, repo } = setup();
+    const finished: ParticipantEvent = { ...joined, kind: 'finished' };
+    expect(await intake.isOldRoomEnd(finished, 'cloud')).toBe(true);
+    expect(await intake.isOldRoomEnd(finished, 'local')).toBe(false);
+    expect(await intake.isOldRoomEnd({ ...joined, kind: 'left' }, 'cloud')).toBe(false);
+    repo.serverOf.mockResolvedValue('cloud');
+    expect(await intake.isOldRoomEnd(finished, 'cloud')).toBe(false);
   });
 });

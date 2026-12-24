@@ -1,17 +1,22 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { done, maybe, one } from '@/common/db/errors';
-import { roomServerSchema, roomServerStateSchema } from './room-server.schemas';
-import type { CloudSession, RoomServer, RoomServerState } from './room-servers.types';
+import {
+  type RoomServer,
+  roomServerSchema,
+  type RoomServerState,
+  roomServerStateSchema,
+} from './room-server.schemas';
+import type { CloudSession, RoomJoin } from './room-servers.types';
 
-/** Which server each room is on, and the stays on LiveKit Cloud (migration 20261229000700). */
+/** Which server each room is on; LiveKit Cloud's tokens and stays (migration 20261229000700). */
 @Injectable()
 export class RoomServerRepo {
   constructor(@Inject(DB) private readonly db: Db) {}
 
-  async state(room: string): Promise<RoomServerState> {
-    const answer = await this.db.rpc('room_server_state', { p_room: room }).single();
-    return roomServerStateSchema.parse(one(answer));
+  async state({ room, person }: RoomJoin): Promise<RoomServerState> {
+    const asked = { p_room: room, p_person: person };
+    return roomServerStateSchema.parse(one(await this.db.rpc('room_server_state', asked).single()));
   }
 
   async serverOf(room: string): Promise<RoomServer | null> {
@@ -31,6 +36,10 @@ export class RoomServerRepo {
 
   async moveToLocal(room: string): Promise<void> {
     done(await this.db.from('room_servers').update({ server: 'local' }).eq('room', room));
+  }
+
+  async tokenGiven({ room, person }: RoomJoin): Promise<void> {
+    done(await this.db.from('livekit_cloud_tokens').insert({ room, person }));
   }
 
   /** Written once per stay: LiveKit may send an event again, or a leave before its join. */

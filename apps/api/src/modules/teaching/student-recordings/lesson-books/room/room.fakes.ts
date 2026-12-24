@@ -35,6 +35,11 @@ import { bookStorageFake } from '@/modules/teaching/student-recordings/lesson-bo
 export const LESSON_ID = 'e1000000-0000-4000-8000-000000000001';
 export const OTHER_LESSON = 'e1000000-0000-4000-8000-000000000002';
 export const CFG = { url: 'wss://lk.test', apiKey: 'APIkey', apiSecret: 'a-long-livekit-secret' };
+export const CLOUD_CFG = {
+  url: 'wss://lk.livekit.cloud',
+  apiKey: 'APIcloud',
+  apiSecret: 'another-long-livekit-secret',
+};
 const start = new Date(Date.now() - 10 * 60_000);
 export const LESSON: JoinLesson = {
   id: LESSON_ID,
@@ -103,7 +108,10 @@ function fakes() {
   return { books, texts, classroom, storage, teachers, moderation };
 }
 
-export async function roomApp(config: typeof CFG | null = CFG) {
+export async function roomApp(
+  config: typeof CFG | null = CFG,
+  cloud: typeof CFG | null = null,
+) {
   const f = fakes();
   const builder = Test.createTestingModule({ imports: [featureRoot(RoomBooksModule)] })
     .overrideProvider(BooksRepo)
@@ -121,6 +129,6 @@ export async function roomApp(config: typeof CFG | null = CFG) {
     .overrideProvider(CLASSROOM_CONFIG)
     .useValue(config)
     .overrideProvider(CLASSROOM_CLOUD_CONFIG)
-    .useValue(null);
+    .useValue(cloud);
   return { ...(await bootBooks(builder)), ...f };
 }

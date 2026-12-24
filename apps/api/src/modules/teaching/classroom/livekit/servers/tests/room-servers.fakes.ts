@@ -21,16 +21,25 @@ export const CLOUD = {
 };
 export const NOW = new Date('2026-12-20T16:00:00.000Z');
 export const ROOM = 'lesson-1';
+export const CLOUD_HOST = 'academy.livekit.cloud';
+export const LOCAL_HOST = 'livekit.example.test';
+const JOIN = { room: ROOM, person: 'p1' };
+
+/** room_server_state of a room nobody opened yet. */
+export const stateOf = (over: Partial<RoomServerState> = {}): RoomServerState => ({
+  server: null,
+  used_minutes: 0,
+  unheard: false,
+  tried: false,
+  others_waiting: false,
+  just_left: false,
+  quiet: true,
+  ...over,
+});
 
 /** RoomServerRepo over one room: `state` as stored, changed by pin and moveToLocal. */
 export function repoFake(over: Partial<RoomServerState> = {}) {
-  const state: RoomServerState = {
-    server: null,
-    pinned_at: null,
-    used_minutes: 0,
-    unheard: false,
-    ...over,
-  };
+  const state = stateOf(over);
   return {
     state: vi.fn(async () => ({ ...state })),
     serverOf: vi.fn(async () => state.server),
@@ -38,6 +47,7 @@ export function repoFake(over: Partial<RoomServerState> = {}) {
     moveToLocal: vi.fn(async () => {
       state.server = 'local';
     }),
+    tokenGiven: vi.fn(async () => undefined),
   };
 }
 
@@ -47,6 +57,12 @@ export const peopleOn = (...busy: string[]) =>
     twirpAnswer(200, {
       participants: busy.includes(new URL(url).host) ? [{ identity: 'teacher-1' }] : [],
     }),
+  );
+
+/** One host answers every call with this Twirp error; the other lists nobody. */
+export const failingOn = (host: string, status: number, code: string) =>
+  vi.fn<FetchLike>(async (url) =>
+    new URL(url).host === host ? twirpAnswer(status, { code }) : twirpAnswer(200, {}),
   );
 
 interface Parts {
@@ -63,5 +79,5 @@ export function serversOf(parts: Parts = {}) {
   const http = parts.http ?? peopleOn();
   const settings = readerOf(ClassroomSettings, parts.settings);
   const servers = new RoomServers(pins, asRepo, settings, new ServerPeople(http));
-  return { repo, http, pins, admit: (now = NOW) => servers.admit(ROOM, CONFIG, now) };
+  return { repo, http, pins, admit: () => servers.admit(JOIN, CONFIG) };
 }

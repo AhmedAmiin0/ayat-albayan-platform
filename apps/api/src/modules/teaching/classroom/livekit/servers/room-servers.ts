@@ -1,27 +1,18 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import type { LivekitEnv } from '@/config/env/env';
 import { ClassroomSettings } from '@/modules/teaching/classroom/classroom.settings';
-import { mayLeaveCloud, wantedServer } from './room-server.rule';
+import { leavesCloud, mayLeaveCloud, opensOnCloud, wantedServer } from './room-server.rule';
+import type { RoomServer } from './room-server.schemas';
 import { RoomServerPins } from './room-server-pins';
 import { RoomServerRepo } from './room-server.repo';
-import type { RoomServer, RoomServerState } from './room-servers.types';
+import type { RoomJoin, ServerChoice } from './room-servers.types';
 import { ServerPeople } from './server-people';
 
-interface Servers {
-  room: string;
-  local: LivekitEnv;
-  cloud: LivekitEnv;
-}
-
-interface Joining {
-  state: RoomServerState;
-  want: RoomServer;
-  now: Date;
-}
+type Servers = Record<RoomServer, LivekitEnv>;
 
 /**
  * Picks the LiveKit server of a room at its first join (docs/80 §2) and keeps every later join
- * there: people on two servers never meet, so a room with anyone inside does not move.
+ * there: people on two servers never meet, so a room anyone is in, or on the way to, does not move.
  */
 @Injectable()
 export class RoomServers {
@@ -35,35 +26,63 @@ export class RoomServers {
   ) {}
 
   /** The settings to mint this join's token with. */
-  async admit(room: string, local: LivekitEnv, now: Date): Promise<LivekitEnv> {
+  async admit(join: RoomJoin, local: LivekitEnv): Promise<LivekitEnv> {
     const { cloud } = this.pins;
     if (!cloud) return local;
-    const servers: Servers = { room, local, cloud };
-    const [state, want] = await this.read(room);
-    const server = state.server
-      ? await this.keep(servers, { state, want, now })
-      : await this.open(servers, state, want);
-    return servers[server];
+    const servers: Servers = { cloud, local };
+    const choice = await this.read(join);
+    const server = choice.state.server
+      ? await this.keep(join, servers, choice)
+      : await this.open(join.room, servers, choice);
+    return servers[await this.given(join, server)];
   }
 
-  private async read(room: string): Promise<[RoomServerState, RoomServer]> {
-    const [state, s] = await Promise.all([this.repo.state(room), this.settings.read()]);
-    const limitHours = s.classroom_cloud_hours;
-    return [state, wantedServer({ mode: s.classroom_server, limitHours, state })];
+  private async read(join: RoomJoin): Promise<ServerChoice> {
+    const [state, s] = await Promise.all([this.repo.state(join), this.settings.read()]);
+    return { mode: s.classroom_server, limitHours: s.classroom_cloud_hours, state };
   }
 
-  /** People already in it locally (joined before LiveKit Cloud was set up) keep it local. */
-  private async open(s: Servers, state: RoomServerState, want: RoomServer): Promise<RoomServer> {
-    const stays = want === 'cloud' && (await this.people.anyIn(s.local, s.room));
-    const server = await this.repo.pin(s.room, stays ? 'local' : want);
-    this.log.log(`${s.room} on ${server}, cloud minutes this month: ${state.used_minutes}`);
+  private async open(room: string, servers: Servers, choice: ServerChoice): Promise<RoomServer> {
+    const wanted = wantedServer(choice) === 'cloud';
+    const opens = wanted && (await this.cloudTakes(room, servers, choice.mode));
+    const server = await this.repo.pin(room, opens ? 'cloud' : 'local');
+    const { used_minutes: used, unheard } = choice.state;
+    const why = unheard ? ' (its webhook is not arriving)' : '';
+    this.log.log(`${room} on ${server}, cloud minutes this month: ${used}${why}`);
     return server;
   }
 
-  private async keep(s: Servers, { state, want, now }: Joining): Promise<RoomServer> {
-    if (state.server !== 'cloud') return 'local';
-    const moves = mayLeaveCloud(state, want, now) && !(await this.people.anyIn(s.cloud, s.room));
-    if (moves) await this.repo.moveToLocal(s.room);
-    return moves ? 'local' : 'cloud';
+  private async cloudTakes(
+    room: string,
+    servers: Servers,
+    mode: ServerChoice['mode'],
+  ): Promise<boolean> {
+    const [local, cloud] = await Promise.all([
+      this.people.look(servers.local, room),
+      this.people.look(servers.cloud, room),
+    ]);
+    const opens = opensOnCloud(mode, { local, cloud });
+    if (!opens) this.log.warn(`${room} not on cloud: cloud ${cloud}, our server ${local}`);
+    return opens;
+  }
+
+  private async keep(join: RoomJoin, servers: Servers, choice: ServerChoice): Promise<RoomServer> {
+    if (choice.state.server === 'local') return 'local';
+    if (!mayLeaveCloud(choice)) return 'cloud';
+    const { room } = join;
+    const look = await this.people.look(servers.cloud, room);
+    // Read again: someone may have been given a token while LiveKit Cloud was answering.
+    const state = await this.repo.state(join);
+    if (!leavesCloud(look, wantedServer(choice), state)) return 'cloud';
+    this.log.warn(`${room} moves to our server: cloud ${look}`);
+    await this.repo.moveToLocal(room);
+    return 'local';
+  }
+
+  /** Notes a LiveKit Cloud token, then reads again: a move made meanwhile wins. */
+  private async given(join: RoomJoin, server: RoomServer): Promise<RoomServer> {
+    if (server === 'local') return server;
+    await this.repo.tokenGiven(join);
+    return (await this.repo.serverOf(join.room)) ?? server;
   }
 }
