@@ -12,7 +12,7 @@
 | Shared | `packages/shared` (zod schemas, enums, i18n ar), `packages/api-client` (typed fetch from OpenAPI), `packages/ui` (web only), `packages/config` (lint; shared TypeScript options sit in the root `tsconfig.base.json`; formatting: root `.oxfmtrc.json`, oxfmt) | |
 | Messaging | Meta WhatsApp Cloud API v20+ | Webhook → Nest; outbound via Nest `MessagingModule` |
 | PDF | `@react-pdf/renderer` or Playwright-Chromium HTML→PDF in Nest worker | Arabic fonts (Amiri / Noto Naskh), RTL |
-| Jobs | rows in Postgres (`work_items`, `domain_events`, `messages`); BullMQ on Valkey delivers heavy work in cells with several processes | Papers, push, imports, calls to other programs. Reminders and calendar mirror stay on clocks |
+| Jobs | rows in Postgres (`work_items`, `domain_events`, `messages`), handed on by the worker | Heavy work goes through one port, so another delivery (BullMQ, for several processes) can take its place. Reminders and calendar mirror stay on clocks |
 | Testing | Vitest (web, packages), Jest (Nest), Supertest (API e2e), **Playwright** (web e2e), jest-expo + RNTL (mobile) | |
 | CI | GitHub Actions: oxlint, turbo typecheck/test/e2e; Supabase CLI local stack in CI | |
 | Hosting | API: Fly.io / Railway (Docker); Web: Vercel; Mobile: EAS | |

@@ -481,7 +481,7 @@ sequenceDiagram
   P-->>A: Status webhooks move the delivery ticks
 ```
 
-Sources: modules/reporting/reports/submit/report-pdf.queue.ts:28; modules/reporting/report-pdf/report-pdf.job.ts:71-145; report-pdf/render/pdf-renderer.ts; report-pdf/report-pdf.publisher.ts:50-62. The taker is report-pdf/paper/report-paper.taker.ts; with `WORK_OFF=report.paper` the old timer (report-pdf.job.ts) prints instead. A process that dies midway loses nothing: the hold on its item ends and the next one starts over. A report_ready rule that cannot be read holds the report back rather than sending it wrong.
+Sources: modules/reporting/reports/submit/report-pdf.queue.ts:28; modules/reporting/report-pdf/report-pdf.job.ts:71-145; report-pdf/render/pdf-renderer.ts; report-pdf/report-pdf.publisher.ts:50-62. The taker is report-pdf/paper/report-paper.taker.ts; with `WORK_OFF=report.paper` the old timer (report-pdf.job.ts) prints instead. A process that dies midway loses nothing: the hold on its item ends and the next one starts over. A report_ready rule that cannot be read holds the report back rather than sending it wrong; after a day of that the report shows as failed and the admins get a bell.
 
 ### 7.4 Payments and payouts
 
