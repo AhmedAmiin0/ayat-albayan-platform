@@ -17,22 +17,27 @@ const student = (gender: Gender | null, pref: Gender | null = null): StandInStud
   id: 'student-1',
   gender,
   teacher_gender_pref: pref,
+  is_test: false,
 });
 export const girl = (pref: Gender | null = null): StandInStudent => student('female', pref);
 export const boy = (pref: Gender | null = null): StandInStudent => student('male', pref);
 export const unknownStudent = (): StandInStudent => student(null);
+export const testStudent = (): StandInStudent => ({ ...girl(), is_test: true });
 
 interface RowBuilder {
   named: (id: string) => RowBuilder;
   of: (...students: StandInStudent[]) => RowBuilder;
   learning: (...programs: Program[]) => RowBuilder;
   at: (first: Occurrence, ...more: Occurrence[]) => RowBuilder;
+  /** A stand-in holds it now; `id` is the teacher whose lesson it is. */
+  heldFor: (id: string) => RowBuilder;
   build: () => StandInRow;
 }
 
 const ROW: StandInRow = {
   id: 'row-1',
   teacher_id: OWN_TEACHER,
+  regular_teacher_id: null,
   programs: ['quran'],
   students: [student('female')],
   hours: [LESSON],
@@ -45,6 +50,7 @@ export function aRow(row: StandInRow = ROW): RowBuilder {
     of: (...students) => aRow({ ...row, students }),
     learning: (...programs) => aRow({ ...row, programs }),
     at: (...hours) => aRow({ ...row, hours }),
+    heldFor: (regular_teacher_id) => aRow({ ...row, regular_teacher_id }),
     build: () => row,
   };
 }
@@ -81,6 +87,7 @@ const teacher = (id: string, gender: Gender): TeacherBuilder =>
     gender,
     name: id,
     status: 'active',
+    is_test: false,
     programs: ['quran'],
     max_students: null,
     students_count: 0,

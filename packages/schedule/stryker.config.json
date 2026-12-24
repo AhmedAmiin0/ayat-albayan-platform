@@ -30,6 +30,9 @@
     "src/engine/stand-in/may-teach.ts",
     "src/engine/stand-in/who-fits.ts",
     "src/engine/stand-in/rank-stand-ins.ts",
-    "src/engine/stand-in/propose-stand-ins.ts"
+    "src/engine/stand-in/propose-stand-ins.ts",
+    "src/engine/stand-in/regular-teacher.ts",
+    "src/engine/stand-in/stand-in-refusal.ts",
+    "src/engine/stand-in/leave-of.ts"
   ]
 }

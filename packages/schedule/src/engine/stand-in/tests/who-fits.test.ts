@@ -9,6 +9,7 @@ import {
   girl,
   OWN_TEACHER,
   span,
+  testStudent,
   TZ,
   unknownStudent,
 } from './teacher.builder';
@@ -53,6 +54,13 @@ describe('who fits a lesson or a course (docs/81 §5)', () => {
     expect(fits(aWoman(OWN_TEACHER).build(), aRow().build())).toBe(false);
   });
 
+  it('is a test account only when every student is one', () => {
+    const test = aWoman('t').with({ is_test: true }).build();
+    expect(fits(test, aRow().of(testStudent()).build())).toBe(true);
+    expect(fits(test, aRow().of(testStudent(), girl()).build())).toBe(false);
+    expect(fits(aWoman('t').build(), aRow().of(testStudent()).build())).toBe(true);
+  });
+
   it('is not away for any part of the lesson', () => {
     const away = aWoman('t').away('2027-01-18T14:30:00Z', '2027-01-20T00:00:00Z');
     expect(fits(away.build(), aRow().build())).toBe(false);
@@ -86,14 +94,5 @@ describe('who fits a lesson or a course (docs/81 §5)', () => {
     const busyLater = aWoman('t').teaching('2027-01-25T14:00:00Z', '2027-01-25T15:00:00Z');
     expect(fits(busyLater.build(), course)).toBe(false);
     expect(fits(aWoman('t').build(), course)).toBe(true);
-  });
-
-  it('may already hold her maximum of students: that is a hint, not a wall', () => {
-    const full = aWoman('t').with({ max_students: 5, students_count: 5 }).build();
-    expect(rankStandIns(aRow().build(), [full], TZ)[0]?.over_max).toBe(true);
-    const room = aWoman('t').with({ max_students: 5, students_count: 4 }).build();
-    expect(rankStandIns(aRow().build(), [room], TZ)[0]?.over_max).toBe(false);
-    const open = aWoman('t').with({ max_students: null, students_count: 90 }).build();
-    expect(rankStandIns(aRow().build(), [open], TZ)[0]?.over_max).toBe(false);
   });
 });

@@ -59,7 +59,14 @@ describe('the order of the teachers who fit (docs/81 §5.5)', () => {
       .teaching('2027-01-18T21:30:00Z', '2027-01-18T22:30:00Z')
       .build();
     expect(rankStandIns(row, [teacher], TZ)).toEqual([
-      { teacher_id: 't', taught_before: false, lessons_that_day: 1, over_max: false },
+      {
+        teacher_id: 't',
+        is_regular: false,
+        taught_before: false,
+        lessons_that_day: 1,
+        lessons_that_week: 2,
+        over_max: false,
+      },
     ]);
   });
 
@@ -76,5 +83,18 @@ describe('the order of the teachers who fit (docs/81 §5.5)', () => {
       .teaching('2027-01-20T08:00:00Z', '2027-01-20T09:00:00Z')
       .build();
     expect(rankStandIns(course, [teacher], TZ)[0]?.lessons_that_day).toBe(2);
+  });
+
+  it('counts the lessons of the academy week, Saturday to Friday', () => {
+    const teacher = aWoman('t')
+      .teaching('2027-01-15T20:00:00Z', '2027-01-15T20:45:00Z')
+      .teaching('2027-01-15T21:00:00Z', '2027-01-15T21:45:00Z')
+      .teaching('2027-01-22T20:00:00Z', '2027-01-22T20:45:00Z')
+      .teaching('2027-01-22T21:00:00Z', '2027-01-22T21:45:00Z')
+      .build();
+    expect(rankStandIns(row, [teacher], TZ)[0]).toMatchObject({
+      lessons_that_day: 0,
+      lessons_that_week: 2,
+    });
   });
 });
