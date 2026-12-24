@@ -2,7 +2,7 @@ import { MoreMenu, t } from '@ab/web-kit';
 import type { PipelineHelpProps } from './PipelineHelp.types';
 
 /**
- * The subtitle (for a viewer who may move) and the note behind «more», so the cards keep the
+ * The subtitle (for a viewer who may move) and the note behind the More menu, so the cards keep the
  * page; the kit menu opens by click, touch or Enter and closes on Esc.
  */
 export function PipelineHelp({ canMove }: PipelineHelpProps) {
