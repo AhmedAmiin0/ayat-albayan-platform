@@ -62,7 +62,17 @@ describe('validOverlay(): DB values checked key by key', () => {
   it('ignores blank values and every key outside the registry (env-only keys can never be overridden)', () => {
     const bad: string[] = [];
     const out = validOverlay(
-      { WA_WABA_ID: '  ', SUPABASE_URL: 'http://evil.example.test', MESSAGING_ENABLED: 'true', PORT: '1' },
+      {
+        WA_WABA_ID: '  ',
+        SUPABASE_URL: 'http://evil.example.test',
+        SUPABASE_SECRET_KEY: 'sb_secret_test',
+        SUPABASE_ROWS_URL: 'https://evil.example.test',
+        AUTH_ISSUERS: 'https://evil.example.test/auth/v1',
+        WORKER_KICK_SECRET: 'x'.repeat(32),
+        GOOGLE_STATE_SECRET: 'x'.repeat(32),
+        MESSAGING_ENABLED: 'true',
+        PORT: '1',
+      },
       (key) => bad.push(key),
     );
     expect(out).toEqual({});
