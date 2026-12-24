@@ -11,6 +11,7 @@ export * from './reports';
 export * from './schemas';
 export * from './settings/backup';
 export * from './settings/activity';
+export * from './people/staff';
 export * from './people/students/student-lists/student-lists';
 export * from './people/students';
 export * from './people/teachers';
