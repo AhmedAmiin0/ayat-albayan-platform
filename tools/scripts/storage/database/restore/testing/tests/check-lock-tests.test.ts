@@ -1,7 +1,8 @@
 // `check.sh tests` with a stand-in for node: age is installed for this check only, so a test of the
 // lock that is skipped there has run nowhere.
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { runRestore } from '../run-restore.ts';
@@ -46,4 +47,16 @@ test('a test that is skipped is red and named, and so is an answer that does not
     assert.equal(run.status, 1, node);
     assert.match(run.log, /::error::.*skipped/);
   }
+});
+
+test('nothing is left in the folder of the copy: key.sh refuses one that is not empty', () => {
+  const run = runRestore('testing/check.sh', {
+    args: ['tests'],
+    sign: false,
+    env: { CI: 'true' },
+    files: { 'work/.keep': '' },
+    programs: { node: "printf '# tests 3\\n# skipped 0\\n'" },
+  });
+  assert.equal(run.status, 0, run.log);
+  assert.deepEqual(readdirSync(join(run.folder, 'work')), ['.keep']);
 });

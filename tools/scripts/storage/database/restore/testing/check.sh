@@ -23,7 +23,9 @@ saved_keys() {
 # The unit tests of every pull request run without age and skip what needs it: here it is
 # installed, so a skipped one is red.
 run_lock_tests() {
-  local told="$WORK/tests.txt" files
+  local told files
+  # Not in $WORK: the first script of a restore wants that folder empty.
+  told="$(mktemp)"
   cd "$root/tools/scripts"
   mapfile -t files < <(grep -rlw NO_AGE --include='*.test.ts' storage/database | sort)
   [ "${#files[@]}" -gt 0 ] || fail "no test asks for the real age"
