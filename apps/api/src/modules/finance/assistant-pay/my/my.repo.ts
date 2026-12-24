@@ -5,6 +5,7 @@ import type { SortSpec } from '@/common/db/list-sort';
 import { readPage } from '@/common/db/page';
 import type { PageQuery } from '@/common/http/http';
 import { maybe, pgError } from '@/common/db/errors';
+import { readAll } from '@/common/db/read-all';
 import { MY_COMMISSION_SELECT, type MyCommissionSource } from './my.commissions.mapper';
 import {
   MY_PAYMENT_SELECT,
@@ -96,16 +97,22 @@ export class MyRepo {
     return data?.tz ?? RIYADH_TZ;
   }
 
-  /** Earned commissions with the status of the statement each sits in. */
-  async commissions(assistantId: string): Promise<MyCommission[]> {
-    const { data, error } = await this.db
-      .from('assistant_commissions')
-      .select('id, amount, currency, earned_at, statement:assistant_statements(status)')
-      .eq('assistant_id', assistantId)
-      .eq('status', 'earned')
-      .overrideTypes<MyCommission[], { merge: false }>();
-    if (error) throw pgError(error);
-    return data;
+  /**
+   * Earned commissions with the status of the statement each sits in. Every row, not a bounded
+   * page: the wallet adds them up, and a list cut at max_rows would show a smaller sum.
+   */
+  commissions(assistantId: string): Promise<MyCommission[]> {
+    return readAll((from, to) =>
+      this.db
+        .from('assistant_commissions')
+        .select('id, amount, currency, earned_at, statement:assistant_statements(status)')
+        .eq('assistant_id', assistantId)
+        .eq('status', 'earned')
+        .order('earned_at')
+        .order('id')
+        .range(from, to)
+        .overrideTypes<MyCommission[], { merge: false }>(),
+    );
   }
 
   /** One page of my commissions, newest first; with a window, only those earned in [from, to). */
@@ -123,13 +130,18 @@ export class MyRepo {
     return readPage(read, q, COMMISSION_ORDER);
   }
 
-  async adjustments(assistantId: string): Promise<MyAdjustment[]> {
-    const { data, error } = await this.db
-      .from('assistant_adjustments')
-      .select('id, kind, amount, currency, effective_month, statement:assistant_statements(status)')
-      .eq('assistant_id', assistantId)
-      .overrideTypes<MyAdjustment[], { merge: false }>();
-    if (error) throw pgError(error);
-    return data;
+  adjustments(assistantId: string): Promise<MyAdjustment[]> {
+    return readAll((from, to) =>
+      this.db
+        .from('assistant_adjustments')
+        .select(
+          'id, kind, amount, currency, effective_month, statement:assistant_statements(status)',
+        )
+        .eq('assistant_id', assistantId)
+        .order('effective_month')
+        .order('id')
+        .range(from, to)
+        .overrideTypes<MyAdjustment[], { merge: false }>(),
+    );
   }
 }

@@ -24,6 +24,7 @@
   },
   "tempDirName": ".stryker-tmp",
   "mutate": [
+    "src/assistant/wallet.ts",
     "src/ledger/earnings/pay-rule.ts",
     "src/pricing/price-table/*.ts",
     "src/pricing/price/price.ts",
