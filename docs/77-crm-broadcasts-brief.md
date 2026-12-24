@@ -79,7 +79,8 @@ Where this brief and the plan differ, THIS BRIEF WINS; the first commit makes th
 
 Tasks 2 to 9 of the plan, in that order. Each task ends with its tests green and a push.
 
-1. DB (Task 2). Write the migration text tests and the SQL specs first. Start a full CI run by
+1. DB (Task 2). Write the migration text tests and the SQL specs first, and list each SQL spec
+   under `developOnly` in `e2e/areas.json` in the same task (the areas guard fails it otherwise). Start a full CI run by
    hand after this task (`gh workflow run ci.yml --ref feat/crm-broadcasts`, then
    `gh run list --workflow=ci.yml --branch feat/crm-broadcasts` and `gh run watch <id>`): a draft
    PR skips the SQL and browser specs, the hand run does not. Fix what is red before Task 3.
