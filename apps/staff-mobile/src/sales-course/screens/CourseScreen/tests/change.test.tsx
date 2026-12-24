@@ -6,7 +6,7 @@ import { fakeNow } from '@/test/fake-now';
 import { renderWithQuery } from '@/test/query';
 import { changeApi, runningCourse, TZ } from '@/sales-course/change/change-test-setup';
 import { daysText } from '@/sales-course/lib/course-days';
-import { press } from '@/sales-course/testing/course-test-utils';
+import { press, salesClient } from '@/sales-course/testing/course-test-utils';
 import { CourseScreen } from '@/sales-course/screens/CourseScreen/CourseScreen';
 import { courseView } from '@/sales-course/testing/fixtures';
 import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
@@ -43,7 +43,7 @@ afterEach(() => jest.useRealTimers());
 
 test('a renewal with the course still running: «تغيير أيام الحلقات» the secondary beside «تابِع بنفس الأيام»', async () => {
   serve({ previous: runningCourse, current: runningCourse });
-  await renderWithQuery(<CourseScreen />);
+  await renderWithQuery(<CourseScreen />, salesClient());
   expect(await screen.findByRole('button', { name: t.booking.courseChange.continueSameDays })).toBeTruthy();
   // The block says which package it is about; its days are named once (in the renewal's line).
   expect(screen.getByText(t.booking.courseChange.running)).toBeTruthy();
@@ -60,7 +60,7 @@ test('a renewal with the course still running: «تغيير أيام الحلق�
 
 test('a bookable student with a course booked ahead: «محجوزة تبدأ لاحقًا», its days, the change beside the teacher list', async () => {
   serve({ current: { ...runningCourse, running: false } });
-  await renderWithQuery(<CourseScreen />);
+  await renderWithQuery(<CourseScreen />, salesClient());
   expect(await screen.findByText(maryam.display_name_ar)).toBeTruthy();
   expect(screen.getByText(t.booking.courseChange.upcoming)).toBeTruthy();
   expect(screen.getByText(current)).toBeTruthy();
@@ -69,21 +69,21 @@ test('a bookable student with a course booked ahead: «محجوزة تبدأ ل�
 
 test('a renewal whose current course is another one (booked ahead): its own days are named in its block', async () => {
   serve({ previous: runningCourse, current: { ...runningCourse, subscriptionId: 'f0000000-0000-4000-8000-0000000000f1', running: false } });
-  await renderWithQuery(<CourseScreen />);
+  await renderWithQuery(<CourseScreen />, salesClient());
   expect(await screen.findByText(t.booking.courseChange.upcoming)).toBeTruthy();
   expect(screen.getByText(current)).toBeTruthy();
 });
 
 test('another refusal with a course: the refusal line and the change both', async () => {
   serve({ subscription: null, perWeek: null, blocked: 'subscription_required', current: runningCourse });
-  await renderWithQuery(<CourseScreen />);
+  await renderWithQuery(<CourseScreen />, salesClient());
   expect(await screen.findByText(t.booking.courseBlocked.subscription_required)).toBeTruthy();
   expect(screen.getByRole('button', { name: t.booking.courseChange.changeDays })).toBeTruthy();
 });
 
 test('no course: no change offered', async () => {
   serve({});
-  await renderWithQuery(<CourseScreen />);
+  await renderWithQuery(<CourseScreen />, salesClient());
   await screen.findByText(maryam.display_name_ar);
   expect(screen.queryByRole('button', { name: t.booking.courseChange.changeDays })).toBeNull();
 });

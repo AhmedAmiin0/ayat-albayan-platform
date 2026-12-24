@@ -35,6 +35,12 @@ test('admin: «الكل», «غير مسندة», «محادثاتي»; each tab
   await waitFor(() => expect(lastTab()).toBe('unassigned'));
 });
 
+test('the tabs sit side by side, with no slack spread between them', async () => {
+  await renderWithQuery(<CrmInboxList />, crmClient({ role: 'admin' }));
+  const strip = await screen.findByLabelText(t.crm.inbox.screen.listLabel);
+  expect(strip.props.contentContainerStyle).not.toHaveProperty('justifyContent');
+});
+
 test('sales without inbox.read_all: today’s list stays the default, no crm list asked', async () => {
   const keys = ['inbox.read', 'inbox.claim'];
   await renderWithQuery(<CrmInboxList />, crmClient({ role: 'sales', keys }));

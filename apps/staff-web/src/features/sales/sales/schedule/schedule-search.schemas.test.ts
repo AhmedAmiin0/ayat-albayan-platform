@@ -23,4 +23,12 @@ describe('salesScheduleSearchSchema', () => {
     expect(parse({ tab: 'completed' })).toEqual({});
     expect(parse({ tab: 'all' })).toEqual({});
   });
+
+  it('keeps a period and drops an unknown one', () => {
+    expect(parse({ period: 'month', date: '2026-10-12' })).toEqual({
+      period: 'month',
+      date: '2026-10-12',
+    });
+    expect(parse({ period: 'year' })).toEqual({});
+  });
 });

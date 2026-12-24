@@ -8,4 +8,5 @@ export {
 } from './page-marks.query-options';
 export { pageBandsOf, pageLineOf, pageLineText, pageRingsOf } from './book-pages-view';
 export type * from './page-marks.types';
-export { useReportPageLines, useSavePageMarks } from './use-page-marks';
+export { useReportPageLines, useReportVerseMarks, useSavePageMarks } from './use-page-marks';
+export { verseMarkKey, verseMarksOf, withKeptVerseMarks, withoutVerseMark } from './verse-marks';

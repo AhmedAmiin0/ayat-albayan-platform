@@ -1,3 +1,4 @@
+import { counted } from '@ab/core';
 import type { QueryClient } from '@tanstack/react-query';
 import { fireEvent, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -70,13 +71,13 @@ describe('SalesPackageCancel «إلغاء الباقة» of the assistant (owner
     const onDone = show(null, 8);
     fireEvent.click(await action());
     const dialog = within(screen.getByRole('dialog', { name: words.title }));
-    expect(await dialog.findByText(words.lessons.replace('{n}', '8'))).toBeTruthy();
+    expect(await dialog.findByText(counted(words.lessons, 8))).toBeTruthy();
     apiSend.mockResolvedValueOnce({ id: 'sub1', status: 'cancelled', cancelledLessons: 8 });
     const confirmButton = dialog.getByRole('button', { name: words.confirm });
     await vi.waitFor(() => expect(confirmButton.hasAttribute('disabled')).toBe(false));
     fireEvent.click(confirmButton);
     await vi.waitFor(() =>
-      expect(onDone).toHaveBeenCalledWith(words.doneLessons.replace('{n}', '8')),
+      expect(onDone).toHaveBeenCalledWith(counted(words.doneLessons, 8)),
     );
   });
 

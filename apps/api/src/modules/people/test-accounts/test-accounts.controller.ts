@@ -6,7 +6,7 @@ import type { AuthUser } from '@/common/auth/verify-token';
 import { Route, RouteInput, type RouteInputOf } from '@/common/http/route';
 import { TestAccountsService } from './test-accounts.service';
 
-/** users.write; 404, 409, 400. */
+/** users.write and the admin base role; 403, 404, 409, 400. */
 @ApiBearerAuth()
 @Controller()
 export class UserTestController {
@@ -18,11 +18,11 @@ export class UserTestController {
     @CurrentUser() user: AuthUser,
   ): Promise<TestFlagResult> {
     const write = { id: params.id, isTest: body.is_test, actorId: user.id };
-    return this.accounts.set({ kind: 'profile', ...write });
+    return this.accounts.set({ kind: 'profile', ...write }, user);
   }
 }
 
-/** students.write; 404, 409. */
+/** students.write and the admin base role; 403, 404, 409. */
 @ApiBearerAuth()
 @Controller()
 export class StudentTestController {
@@ -34,6 +34,6 @@ export class StudentTestController {
     @CurrentUser() user: AuthUser,
   ): Promise<TestFlagResult> {
     const write = { id: params.id, isTest: body.is_test, actorId: user.id };
-    return this.accounts.set({ kind: 'student', ...write });
+    return this.accounts.set({ kind: 'student', ...write }, user);
   }
 }

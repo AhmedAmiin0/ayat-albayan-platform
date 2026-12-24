@@ -44,7 +44,6 @@ export function chargeQuote(quote: QuoteResponse): ChargeQuote | null {
     currency: CHARGE_FALLBACK_CURRENCY,
     price: sar(quote.price),
     total: sar(quote.total),
-    discount: sar(quote.discount),
     afterDiscount,
     perLesson: cents(afterDiscount / Math.max(quote.lessons, 1)),
     insteadOf: quote.insteadOf === null ? null : sar(quote.insteadOf),

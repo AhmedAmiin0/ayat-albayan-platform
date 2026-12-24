@@ -36,12 +36,14 @@ beforeEach(() => {
 });
 
 test('sales: /sales/booking reads and posts, «ستُحجز حلقة تجريبية جديدة», back to her chats', async () => {
-  await renderWithQuery(
+  const { client } = await renderWithQuery(
     <TreeBaseProvider value="/sales">
       <TrialDateScreen />
     </TreeBaseProvider>,
   );
   await screen.findByText(t.trialDate.count.one);
+  const page = ['sales', 'students', STUDENT];
+  client.setQueryData(page, {});
   expect(mockApi.reads()).toContainEqual({
     method: 'GET',
     path: `/sales/booking/trial-dates?studentId=${STUDENT}`,
@@ -62,6 +64,8 @@ test('sales: /sales/booking reads and posts, «ستُحجز حلقة تجريب�
 
   await fireEvent.press(await screen.findByRole('button', { name: t.trialDate.submit }));
   expect(await screen.findByText(t.trialDate.done)).toBeTruthy();
+  // The student page under the wizard shows the new trial once it is back.
+  expect(client.getQueryState(page)?.isInvalidated).toBe(true);
   expect(mockApi.writes()).toContainEqual({
     method: 'POST',
     path: '/sales/booking/trial-date/check',

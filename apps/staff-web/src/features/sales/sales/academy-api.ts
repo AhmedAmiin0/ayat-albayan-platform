@@ -46,6 +46,18 @@ export const salesScheduleQuery = (q: { date: string; teacherId?: string | undef
     refetchInterval: LIVE_REFRESH_MS,
   });
 
+/**
+ * GET /sales/schedule/range?from&to&teacherId (≤ 42 days): the week or month grid, under the
+ * schedule key so a lesson write refreshes it; the last period stays while the next one loads.
+ */
+export const salesRangeQuery = (q: { from: string; to: string; teacherId?: string | undefined }) =>
+  queryOptions({
+    queryKey: salesKeys.scheduleRange(q),
+    queryFn: () =>
+      academyDay.range({ from: q.from, to: q.to, teacherId: q.teacherId || undefined }),
+    placeholderData: keepPreviousData,
+  });
+
 /** GET /sales/subscriptions/:id/history — one of my subscriptions and its student's history. */
 export const subscriptionHistoryQuery = (id: string) =>
   queryOptions({

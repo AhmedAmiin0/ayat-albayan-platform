@@ -11,7 +11,7 @@ export function RoomStage(props: RoomStageProps) {
   return (
     <>
       {s.board ? <BoardStage phone={props.board} /> : null}
-      {s.book ? <BookStage room={props.books} /> : null}
+      {s.book ? <BookStage room={props.books} font={props.mushaf.font} /> : null}
       {s.mushaf ? <MushafStage room={props.mushaf} /> : null}
       {s.grid ? (
         <ParticipantGrid tiles={props.snap.tiles} Video={props.Video} actions={props.controls} />

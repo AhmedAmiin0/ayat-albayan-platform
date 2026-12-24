@@ -1,9 +1,10 @@
 import type { ReportSummaryView } from '@ab/shared';
 import { type Href, router } from 'expo-router';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { useViewerTz } from '@/core/lib/clock';
 import { openSigned } from '@/core/lib/http/open-signed';
 import { EmptyState, ErrorLine, ErrorState, LazyList, t } from '@ab/mobile-kit';
+import { View } from 'react-native';
 import { usePagedList } from '@/core/lib/query/use-paged-list';
 import { useStudentHref } from '@/core/nav/tree-base';
 import { ReportHistoryRow, studentReportHref } from '@/core/ui/lists/ReportRows';
@@ -55,30 +56,33 @@ interface ReportsPaneProps {
   who: Who;
   /** The teacher's zone (teachers.tz); the viewer's when absent (the admin). */
   tz?: string | undefined;
+  /** The file's top: it scrolls with the reports, so the screen does. */
+  header?: ReactNode;
 }
 
 /** Only her own lessons' reports open as a form (R-REP-05); another teacher's stays history. */
-export function ReportsPane({ id, who, tz: zone }: ReportsPaneProps) {
+export function ReportsPane({ id, who, tz: zone, header }: ReportsPaneProps) {
   const viewer = useViewerTz();
   const tz = zone ?? viewer;
   const list = usePagedList<ReportSummaryView>({ path: `/students/${id}/reports`, pageSize: 10 });
   const [error, setError] = useState(false);
   const pdfFailed = () => setError(true);
   return (
-    <>
-      {who.admin ? null : <RecordingsButton href={`/teacher/students/recordings/${id}`} />}
-      {error ? <ErrorLine message={t.reports.error.pdf_not_ready} /> : null}
-      <LazyList
-        paged={list}
-        tabBar={false}
-        keyExtractor={keyOf}
-        renderItem={({ item }) => (
-          <ReportItem row={item} tz={tz} who={who} onPdfFailed={pdfFailed} />
-        )}
-        ListEmptyComponent={
-          <ReportsEmpty loaded={!!list.data} failed={list.isError} retry={list.refresh} />
-        }
-      />
-    </>
+    <LazyList
+      paged={list}
+      ListHeaderComponent={
+        <View style={{ gap: 16 }}>
+          {header}
+          {who.admin ? null : <RecordingsButton href={`/teacher/students/recordings/${id}`} />}
+          {error ? <ErrorLine message={t.reports.error.pdf_not_ready} /> : null}
+        </View>
+      }
+      tabBar={false}
+      keyExtractor={keyOf}
+      renderItem={({ item }) => <ReportItem row={item} tz={tz} who={who} onPdfFailed={pdfFailed} />}
+      ListEmptyComponent={
+        <ReportsEmpty loaded={!!list.data} failed={list.isError} retry={list.refresh} />
+      }
+    />
   );
 }

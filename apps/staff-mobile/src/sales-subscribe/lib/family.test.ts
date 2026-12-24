@@ -1,4 +1,5 @@
-import { chosenOpen, openPackages, ownStudents, withOpenPackage } from './family';
+import { QueryClient } from '@tanstack/react-query';
+import { chosenOpen, openPackages, ownStudents, refreshFamily, withOpenPackage } from './family';
 import { familyOf, KID2, kid, openSub, SUB } from '@/sales-subscribe/testing/fixtures';
 
 test('open packages over all her students; the picked one, else the only one', () => {
@@ -23,4 +24,12 @@ test('a just-created package joins its student once; nothing cached stays nothin
 
 test('her own students: a child listed through sales.renew_any (mine: false) is left out', () => {
   expect(ownStudents([kid(), kid({ id: KID2, mine: false })]).map((s) => s.id)).toEqual([kid().id]);
+});
+
+test('a new package or payment also refreshes the student pages under the form', () => {
+  const client = new QueryClient({ defaultOptions: { queries: { gcTime: Infinity } } });
+  const page = ['sales', 'students', KID2];
+  client.setQueryData(page, {});
+  refreshFamily(client, '+966500000000');
+  expect(client.getQueryState(page)?.isInvalidated).toBe(true);
 });

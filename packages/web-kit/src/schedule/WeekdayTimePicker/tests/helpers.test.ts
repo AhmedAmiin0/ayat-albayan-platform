@@ -96,7 +96,7 @@ describe('a picked time’s row status', () => {
   const day = { weekday: 0, time: '16:00' };
   it('no time: pick one; unknown to the read: checked at review; free: every week', () => {
     const none = { weekday: 0, time: null };
-    expect(rowStatus(undefined, none, false).text).toBe(t.lessonTimes.pickTime);
+    expect(rowStatus(undefined, none, false).text).toBe(t.courseDays.status.none);
     expect(rowStatus(undefined, day, false).text).toBe(t.lessonTimes.unchecked);
     expect(rowStatus(free, day, false)).toEqual({ text: t.courseDays.status.free, tone: 'ok' });
   });

@@ -54,12 +54,16 @@ describe('mushaf model edges', () => {
     expect(mergeSync(state, sync({ m: [['1:1:1', 'note']] })).marks).toEqual({ '1:1:1': 'note' });
   });
 
-  it('a following sync on the same flags still moves the viewer back to the page', () => {
+  it('a following sync moves a browsing viewer back only when the shared page changes', () => {
     const state = mergeSync(aMushafState().build(), sync({}));
-    const behind = { ...state, local: { browsing: false, browsePage: 3 } };
-    expect(mergeSync(behind, sync({})).local).toEqual({ browsing: false, browsePage: 7 });
-    const away = { ...state, local: { browsing: true, browsePage: 7 } };
-    expect(mergeSync(away, sync({})).local.browsing).toBe(false);
+    const away = { ...state, local: { browsing: true, browsePage: 3 } };
+    expect(mergeSync(away, sync({}))).toBe(away);
+    expect(mergeSync(away, sync({ p: 8 })).local).toEqual({ browsing: false, browsePage: 8 });
+    const closed = { ...away, open: false };
+    expect(mergeSync(closed, sync({})).local).toEqual({ browsing: false, browsePage: 7 });
+    const free = { ...away, follow: false };
+    expect(mergeSync(free, sync({})).local).toEqual({ browsing: false, browsePage: 7 });
+    expect(mergeSync(away, sync({ f: false, p: 8 })).local).toBe(away.local);
   });
 
   it('a chunk is filled exactly up to the budget', () => {

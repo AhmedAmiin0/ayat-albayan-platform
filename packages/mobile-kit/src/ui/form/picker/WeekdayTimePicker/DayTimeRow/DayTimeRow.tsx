@@ -17,7 +17,7 @@ export function DayTimeRow(props: DayTimeRowProps) {
         tags={<StatusChip {...v.status} size="sm" />}
         trailing={<Chevron to="next" color={color.ink3} />}
         onPress={v.show}
-        accessibilityHint={v.sheetTitle}
+        accessibilityHint={v.hint}
       />
       <TimeSheet
         open={v.open}

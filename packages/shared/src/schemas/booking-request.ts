@@ -19,7 +19,15 @@ const uniqueIds = z
  */
 export const bookingRequestSchema = z
   .xor([
-    bookingBaseSchema.extend({ studentIds: uniqueIds, leadId: z.uuid().optional() }),
+    bookingBaseSchema.extend({
+      studentIds: uniqueIds,
+      leadId: z.uuid().optional(),
+      /**
+       * The admin books the course OF this package: no invoice (its money is the package's), it
+       * ends on the package's last lesson. The assistant's routes refuse it.
+       */
+      subscriptionId: z.uuid().optional(),
+    }),
     bookingBaseSchema.extend({
       leadId: z.uuid(),
       newStudent: studentCreateSchema.omit({ guardian_id: true, teacher_id: true }),

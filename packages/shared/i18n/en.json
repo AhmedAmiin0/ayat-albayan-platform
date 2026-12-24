@@ -895,7 +895,12 @@
     "reclassifyRow": "Move {name} to job applications",
     "searchPlaceholder": "Search by name or number",
     "sourceAll": "Source: All",
-    "count": "{n} total",
+    "count": {
+      "one": "1 total",
+      "two": "2 total",
+      "few": "{n} total",
+      "other": "{n} total"
+    },
     "countStatus": "{n} {status}",
     "mobile": {
       "offline": "The connection dropped, so this is the last data we received and changes can't be saved right now. Try again when you're back online."
@@ -931,6 +936,13 @@
     "missing": "Missing"
   },
   "schedule": {
+    "viewMonth": "Month",
+    "viewDetailed": "Detailed",
+    "viewCalendar": "Calendar",
+    "viewTable": "By teacher",
+    "periodLabel": "Period",
+    "dayStyleLabel": "Day layout",
+    "weekStyleLabel": "Week layout",
     "title": "Lesson schedule",
     "week": "Week",
     "thisWeek": "This week",
@@ -1005,6 +1017,27 @@
       "other": "{n} teachers"
     },
     "dayBoard": "Day schedule"
+  },
+  "scheduleViews": {
+    "weekGrid": "Week calendar",
+    "blockLabel": "{students} with {teacher}, {day} {time}, {status}",
+    "atTime": "Lessons from {from} to {to}",
+    "more": "+{n}",
+    "moreCounted": {
+      "one": "1 more lesson",
+      "two": "2 more lessons",
+      "few": "{n} more lessons",
+      "other": "{n} more lessons"
+    },
+    "groupListLabel": "{lessons}, {day} from {from} to {to}. Open the list",
+    "lessonsCount": "Lessons: {n}",
+    "openDay": "Open {date}",
+    "now": "Now",
+    "fromPrevDay": "Started the day before",
+    "toNextDay": "Goes on to the next day",
+    "offline": "You are offline; the last saved schedule is shown",
+    "offlineEmpty": "You are offline; the schedule will show once you are back online",
+    "updating": "Updating…"
   },
   "booking": {
     "title": "Book lessons",
@@ -1197,6 +1230,7 @@
       "course_exists": "This student already has weekly lessons in this period; ask the admin",
       "course_mismatch": "The lesson length or package does not match the subscription",
       "starts_before_subscription": "The first lesson is before the subscription starts; pick a later time",
+      "start_date_changed": "The subscription start date just changed in another booking or edit; reopen and pick the time again",
       "days_count_mismatch": "The number of days does not match the package; pick the required days a week",
       "custom_count_admin": "This subscription's lesson count does not split into weeks; the admin will book it",
       "kind_not_allowed": "You cannot book this kind of lesson",
@@ -1243,7 +1277,6 @@
       "few": "The package's lessons end on {date} after {n} lessons",
       "other": "The package's lessons end on {date} after {n} lessons"
     },
-    "removeDay": "Remove {day}",
     "noDayPicked": "No day picked yet",
     "courseFixed": "Package and lesson length from the subscription: {package} · {minutes} min",
     "courseBlocked": {
@@ -1251,6 +1284,11 @@
       "course_exists": "This student already has weekly lessons in this period; ask the admin to change them",
       "custom_count_admin": "This subscription's lesson count does not split into weeks; the admin will book it"
     },
+    "courseBlockedAdmin": {
+      "subscription_required": "This student has no active package. Record the package payment first, then book the lesson days",
+      "course_exists": "This student already has weekly lessons in this period; change them from the lessons card on the student page"
+    },
+    "bookOutsideHours": "Book outside the teacher's hours",
     "bookCourseDays": "Book the lesson days now",
     "pickProgress": "Picked {picked} of {n} — {left}",
     "daysLeft": {
@@ -2231,7 +2269,7 @@
   },
   "studentRecordings": {
     "title": "Lesson recordings",
-    "hint": "Lesson recordings are listed here when recording is turned on.",
+    "hint": "Recordings of earlier lessons are listed here. Lessons are not recorded now.",
     "error": "Could not load the recordings. Try again.",
     "retry": "Try again",
     "empty": "This student has no recordings yet.",
@@ -2424,6 +2462,8 @@
     "attachments": "Attachments (optional)",
     "attach": "Attach file",
     "removeAttachment": "Remove file",
+    "removeAttachmentConfirm": "Remove this file from the report?",
+    "removeAttachmentBody": "«{file}» is deleted from the report for good and cannot be restored.",
     "attachmentHint": "Image, PDF, or voice recording, up to 25 MB",
     "saveDraft": "Save as draft",
     "autosaving": "Saving…",
@@ -2618,6 +2658,12 @@
       },
       "attach": "+ Attach a file",
       "send": "Send the report",
+      "leave": {
+        "title": "Leave the report?",
+        "body": "Your changes to this report are not saved yet and will be lost if you leave now.",
+        "stay": "Stay on the report",
+        "leave": "Leave without saving"
+      },
       "saveEdit": "Save the edit",
       "saveDraft": "Save draft",
       "sendHint": "The family receives the report once on WhatsApp, after the edit window ends.",
@@ -2722,8 +2768,18 @@
       "reason": "Reason (optional)",
       "confirm": "Cancel package",
       "done": "Package cancelled",
-      "lessons": "{n} booked lessons will be cancelled with it and their schedules ended.",
-      "doneLessons": "Package cancelled, with {n} booked lessons.",
+      "lessons": {
+        "one": "1 booked lesson will be cancelled with it and its schedule ended.",
+        "two": "2 booked lessons will be cancelled with it and their schedules ended.",
+        "few": "{n} booked lessons will be cancelled with it and their schedules ended.",
+        "other": "{n} booked lessons will be cancelled with it and their schedules ended."
+      },
+      "doneLessons": {
+        "one": "Package cancelled, with 1 booked lesson.",
+        "two": "Package cancelled, with 2 booked lessons.",
+        "few": "Package cancelled, with {n} booked lessons.",
+        "other": "Package cancelled, with {n} booked lessons."
+      },
       "lessonsChanged": "The number of booked lessons changed. Check the count and confirm again.",
       "errors": {
         "has_payments": "A package with payments cannot be cancelled. Refund it first.",
@@ -2795,7 +2851,8 @@
       "refund_exceeds_paid": "The package's paid total cannot go below zero after this edit",
       "refund_not_allowed": "Only an admin edits a refund's amount",
       "stripe_method_locked": "A payment cannot switch to or from an online (Stripe) payment",
-      "payment_amount_changed": "This payment's amount changed before saving; reopen it and try again."
+      "payment_amount_changed": "This payment's amount changed before saving; reopen it and try again.",
+      "payment_covers_refund": "This payment cannot be removed: the package's refunds would exceed what stays paid. Lower or remove the refund first."
     },
     "mobile": {
       "tab": "Payments",
@@ -4661,7 +4718,7 @@
       "kapso_auth": "Kapso refused the project API key — update «Kapso project API key» in «Communications» → «Safety»; messages wait in the queue",
       "crm_auth": "The CRM refused its API key or the key lacks the send scope, or Meta refused the WhatsApp token saved in the CRM — update «CRM API key» in «Communications» → «Safety», or renew the WhatsApp token in the CRM dashboard; the messages wait in the queue",
       "crm_rate_limited": "Sending hit the CRM's limit (120 requests a minute) — the messages will go out shortly",
-      "wa_payment_hold": "The WhatsApp Business account has no valid payment method — the messages wait in the queue and go out automatically once the admin fixes billing in Meta",
+      "wa_payment_hold": "The WhatsApp provider's balance is empty or its payment method is not valid: an admin must top it up. The message then goes out automatically unless it has expired; it waits at most 48 hours from when it was due.",
       "wa_line_down": "The WhatsApp provider is unreachable for now — the messages wait in the queue and go out automatically once it is back",
       "crm_meta_error": "Meta refused the message sent through the CRM — see the details",
       "crm_template_malformed": "The CRM's template does not match the values sent — check the template in the CRM",
@@ -5032,6 +5089,15 @@
       "5": "Friday",
       "6": "Saturday"
     },
+    "weekdayShort": {
+      "0": "Sun",
+      "1": "Mon",
+      "2": "Tue",
+      "3": "Wed",
+      "4": "Thu",
+      "5": "Fri",
+      "6": "Sat"
+    },
     "duration": {
       "30": "30 minutes",
       "45": "45 minutes",
@@ -5201,7 +5267,7 @@
       "joinOpensBeforeMin": "Students and teachers can join from this time.",
       "joinClosesAfterMin": "After this nobody can join; guest links created from now on expire then.",
       "defaultMeetingTitle": "Used when a meeting is created without a title.",
-      "meetingMaxMinutes": "Every five minutes, meetings and lesson rooms open longer than this are closed automatically; their recording is kept. A lesson room stays open while the teacher and the student are both in it, until the room's closing time after the lesson. A lesson's status, attendance and the teacher's earnings never change. 0 turns the automatic close off.",
+      "meetingMaxMinutes": "Every five minutes, meetings and lesson rooms open longer than this are closed automatically. A lesson room stays open while the teacher and the student are both in it, until the room's closing time after the lesson. A lesson's status, attendance and the teacher's earnings never change. 0 turns the automatic close off.",
       "endForAllBeforeMin": "The «End the lesson for everyone» button shows for the teacher and the admin only this many minutes before the lesson ends, and the server refuses an earlier end, so a mistaken tap cannot close the lesson on the family. «Leave» is always available.",
       "meetingLinkAuto": "This is the default for teachers whose lesson attendance is set to «Follow the academy setting»; it can be changed per teacher from the teacher's page. When on, the platform's online classroom links replace the teacher's fixed link: the guardian gets a personal join link with the reminder before the lesson, not with the booking confirmation, and the teacher gets the lesson's classroom page. Without the classroom server configured no link is sent; until Meta approves the «Online classroom link» template, the guardian's reminder carries no link.",
       "meetingsInApp": "When on, online lessons and internal meetings open inside the mobile app with audio and video. When off, they open in the browser as before. Needs app version 0.4.0 or later; older versions always open the browser. Nothing changes on the website.",
@@ -5324,7 +5390,7 @@
     "recordings": {
       "title": "Lesson recordings",
       "button": "Lesson recordings",
-      "hint": "Lesson recordings are listed here when recording is turned on.",
+      "hint": "Recordings of earlier lessons are listed here. Lessons are not recorded now.",
       "count": "Recordings: {n}",
       "empty": "This student has no recordings yet.",
       "emptyFiltered": "No recordings match the filter.",
@@ -5701,7 +5767,12 @@
       "stopOf": "Stop {name}'s share",
       "requests": "Screen share requests",
       "waiting": "Your request was sent to the teacher; her answer shows here.",
-      "closeNotice": "Close the notice"
+      "closeNotice": "Close the notice",
+      "notification": {
+        "channel": "Screen sharing in lessons",
+        "title": "You are sharing your screen",
+        "text": "You are still in the lesson: everyone sees your screen and hears you if your microphone is on, until you stop sharing in the app."
+      }
     },
     "video": {
       "share": "Video by link",
@@ -5864,6 +5935,7 @@
     "copying": "Preparing the link…",
     "copied": "Link copied, send it to the student",
     "copyFailed": "Could not copy the link",
+    "copyByHand": "Could not copy automatically; copy the link below and send it to the student",
     "linkShown": "Student link",
     "linkWindow": "The link opens 15 minutes before the lesson",
     "boardOf": "{name}'s board",
@@ -6010,6 +6082,7 @@
       "none": "No owner",
       "pick": "Pick an owner",
       "saved": "Assigned",
+      "failed": "Could not assign; pick the owner again.",
       "auto": "Auto-assign new leads",
       "autoHint": "A new lead goes to the salesperson with the fewest leads; when off, new leads stay unassigned. A salesperson is limited to their own leads and students only when «Require assignee» is on as well.",
       "require": "Require assignee",
@@ -6659,7 +6732,12 @@
     "receivablesKpi": "Owed by students to date",
     "kpiFailed": "Couldn't load “{kpi}”.",
     "noReceivables": "No student owes money",
-    "daysLate": "{count} days ago",
+    "daysLate": {
+      "one": "1 day ago",
+      "two": "2 days ago",
+      "few": "{n} days ago",
+      "other": "{n} days ago"
+    },
     "noInvoices": "No invoices in this period",
     "invoicePackage": "Package",
     "invoiceMakeup": "Make-up lesson",
@@ -7008,7 +7086,12 @@
       "processing": "The book is being prepared and appears in the list when ready.",
       "too_large": "The file is over the limit ({mb} MB).",
       "not_pdf": "This file is not a PDF.",
-      "failed": "Could not upload the file. Try again."
+      "failed": "Could not upload the file. Try again.",
+      "hashing": "Preparing the file… {pct}%",
+      "preparing": "Being prepared; it appears in the list when ready.",
+      "bookFailed": "Not prepared: {reason}. Choose another file.",
+      "otherFailure": "The file could not be prepared",
+      "own": "Your uploads"
     },
     "stage": "Shared book page",
     "where": "Page {page} of {count}",
@@ -7050,7 +7133,26 @@
     },
     "band": "{color} highlight",
     "anchor": "Highlight start set: move the cursor to its end, then press Enter",
-    "permAll": "For every student"
+    "permAll": "For all students",
+    "typed": {
+      "stage": "Shared book verses",
+      "verse": "Verse {n}",
+      "word": "{word}, verse {n}, {half}",
+      "marked": "{label}, marked: {kinds}",
+      "letters": "Mark one letter",
+      "lettersHint": "When on, tapping a word opens its letters so you can pick the one you mean.",
+      "letterTitle": "Pick the letter in «{word}»",
+      "letter": "Letter {n}: {letter}",
+      "cancel": "Cancel",
+      "hint": "Pick a mark kind, then tap a word. The eraser removes the newest mark on a word.",
+      "studentHint": "Your teacher allowed you to mark words.",
+      "markRow": "Verse {verse}, {half}, word {word}: {kind}",
+      "loading": "Loading the book's text…",
+      "failed": "Could not load the book's text. Check the connection and try again.",
+      "credit": "«{title}» by {author} (died {died} AH).",
+      "source": "Source: {sources}",
+      "sourceSeparator": ", "
+    }
   },
   "bookReport": {
     "title": "Notes on book pages",
@@ -7063,7 +7165,13 @@
     "note": "note: {text}",
     "separator": ", ",
     "noteSeparator": "; ",
-    "remove": "Remove «{line}» from the report"
+    "remove": "Remove «{line}» from the report",
+    "verse": "{book}, verse {verse}, {half}: {word}",
+    "letter": "{word}, letter {letter}",
+    "kindLine": "{line} — {details}",
+    "halves": { "sadr": "first half", "ajuz": "second half" },
+    "kinds": { "mistake": "mistake", "tajweed": "tajweed", "note": "note" },
+    "versesTitle": "Notes on book verses"
   },
   "bookPages": {
     "tab": "Pages",
@@ -7090,6 +7198,16 @@
       "other": "{n} pages"
     },
     "noPages": "Pages not counted yet",
+    "typed": {
+      "badge": "Typed text",
+      "read": "Read «{title}»",
+      "readShort": "Read",
+      "readTitle": "«{title}»",
+      "proofread": "Read the whole text before turning it on for teachers.",
+      "close": "Close",
+      "loading": "Loading the text…",
+      "failed": "Could not load the text. Try again."
+    },
     "status": {
       "processing": "Processing",
       "ready": "Ready",
@@ -9043,6 +9161,12 @@
     "savedNamed": "«{name}» saved",
     "saveError": "Could not save the value",
     "saveErrorNamed": "Could not save «{name}»",
+    "saveErrors": {
+      "invalid": "The value is not accepted; check it and save again.",
+      "confirmation_required": "The confirmation text does not match.",
+      "unknown_key": "This value no longer exists; reload the page.",
+      "owner_permission": "You may not change this value."
+    },
     "retry": "Try again",
     "moved": "Managed on another page",
     "invalidRange": "Enter a number from {min} to {max}",
@@ -9961,15 +10085,14 @@
     "sendInChat": "Send in the chat",
     "copy": "Copy",
     "copied": "Link copied",
-    "message": "Hello, here is the payment link for {student}'s package ({lessons} lessons): {amount} {currency}\n{url}",
-    "messageConverted": "Hello, here is the payment link for {student}'s package ({lessons} lessons). The amount is {original} {originalCurrency}, paid by card at its equivalent: {amount} {currency}.\n{url}",
+    "message": "Hello, here is the payment link for {student}'s package ({lessons}): {amount} {currency}\n{url}",
+    "messageConverted": "Hello, here is the payment link for {student}'s package ({lessons}). The amount is {original} {originalCurrency}, paid by card at its equivalent: {amount} {currency}.\n{url}",
     "list": "Payment links",
     "empty": "No payment links.",
     "cancel": "Cancel link",
     "cancelConfirm": "Cancel this link? The family will not be able to pay with it.",
     "expiresAt": "Expires {when}",
     "paidAt": "Paid {when}",
-    "lessons": "{count} lessons",
     "status": {
       "open": "Open",
       "paid": "Paid",
@@ -10088,6 +10211,7 @@
       "refundNote": "Cancel and refund: {reason}",
       "refundBell": "Transfer {amount} to the family (cancel and refund)",
       "refundFailedBell": "Refunding {amount} did not finish after the course stop: retry or transfer it by hand",
+      "refundChangedBell": "The course was stopped but its refund did not finish, because the amount paid has changed: check the package's payments before any transfer",
       "refundChoice": "Refund amount",
       "refundUnattended": "Unattended lessons only: {amount}",
       "refundAll": "Everything paid: {amount}",
@@ -10166,6 +10290,7 @@
       "override_not_allowed": "Only an admin can override a clash",
       "same_teacher": "This is already the student's teacher",
       "starts_before_subscription": "The date is before the subscription starts",
+      "start_date_changed": "The subscription start date just changed; reopen the window",
       "teacher_inactive": "This teacher is inactive",
       "teacher_not_found": "Teacher not found",
       "course_unattributed": "The student has weekly lessons shared with other students or running into the next package; they cannot be attributed to this subscription. Change them from the schedule first.",
@@ -10690,28 +10815,13 @@
     }
   },
   "lessonTimes": {
-    "title": "Time of each day",
-    "intro": "For each day pick the date of its first lesson and its time, in the student's time ({city})",
-    "row": "Day {n}",
-    "date": "Date",
     "time": "Time",
     "pickDate": "Pick the date",
     "pickTime": "Pick the time",
-    "range": "From {from} to {to}",
     "teacherTime": "Teacher: {time}",
     "viewerTime": "Your time: {time}",
-    "sameDay": "This day is already picked for another lesson, pick another day",
-    "past": "This time has passed, pick an upcoming one",
-    "free": "This time is free",
     "unchecked": "This time is checked in the review",
-    "nearest": "Nearest free times on this day",
-    "useTime": "Pick {time}",
-    "ok": "OK",
-    "dateRequired": "Pick the date",
-    "timeRequired": "Pick the time",
-    "addDay": "Add a day",
-    "farDay": "Pick the days within one week of the first lesson",
-    "removeRow": "Remove day {n}"
+    "ok": "OK"
   },
   "teacherAlerts": {
     "title": "Today's alerts",
@@ -10807,6 +10917,9 @@
       "home": "Home page"
     }
   },
+  "fileViewer": {
+    "imageFailed": "This picture can't be shown. Close it and try again."
+  },
   "audioPlayer": {
     "play": "Play",
     "pause": "Pause",
@@ -10831,7 +10944,7 @@
     },
     "recording": "Lesson recording",
     "recordings": "Recordings",
-    "recordingsHint": "Audio recordings of lessons in the academy room. They play in the app and continue where you stopped.",
+    "recordingsHint": "Recordings of earlier lessons held in the academy room. They play in the app and continue where you stopped.",
     "empty": "No recordings yet",
     "isNew": "New",
     "stoppedAt": "Stopped at {at}",
@@ -10902,8 +11015,8 @@
     "partsLabel": "Recording parts",
     "header": "Lesson files · {n}",
     "reportSummary": "From this lesson's report",
-    "emptyMeet": "{name}'s lessons held on Google Meet are not recorded.",
-    "emptyRoom": "When a lesson is held in the academy room, its recording appears here once its report is sent and the academy makes it available. Group lesson recordings are not shown.",
+    "emptyShared": "No recordings of {name}'s lessons are available.",
+    "emptyNote": "Lessons are not recorded. A recording of an earlier lesson shows here only when the academy makes it available. Group lesson recordings are not shown.",
     "removeConfirm": "Remove this file from the lesson?",
     "removeConfirmBody": "The student and guardian will no longer see it, and it cannot be restored.",
     "duration": "Duration: {at}",
@@ -10929,7 +11042,7 @@
     "audioMark": "Audio",
     "videoChip": "Video recording · {minutes} min",
     "watched": "Watched in full",
-    "mixedHint": "Audio and video recordings of lessons held in the academy room. They open in the app and resume where you stopped."
+    "mixedHint": "Audio and video recordings of earlier lessons held in the academy room. They open in the app and resume where you stopped."
   },
   "testAccounts": {
     "chip": "Test",
@@ -10941,6 +11054,7 @@
     "confirm": "Confirm",
     "cancel": "Cancel",
     "mismatch": "A family cannot mix a test account with a real student.",
+    "adminOnly": "Only an administrator can change test mode.",
     "failed": "The change could not be saved. Try again."
   },
   "roomFlow": {
@@ -11018,15 +11132,16 @@
             "people": "The guardian's name and phone (WhatsApp) number, the student's own number if they have one, country and time zone, and the student's age, gender, programme and level. The academy records them at registration to plan lessons and choose a suitable teacher.",
             "signIn": "Sign-in data: the phone number, to send a sign-in code on WhatsApp, or the student code and password. We never store the code itself, only an encrypted fingerprint of it, and passwords only in encrypted form.",
             "lessons": "Lessons and their times, attendance and absence (with the reason if you give one), lesson reports (PDF), homework and the next lesson's plan, the package and the payment history (date and amount only).",
-            "recordings": "Audio recordings of lessons held in the academy's online classroom (sound only, no video); a «Recording» mark shows while recording. Families only see recordings the academy makes available.",
+            "recordings": "Lessons are not recorded. Recordings of earlier lessons held in the academy's online classroom may still be shown to the family of that lesson until they are deleted; a family sees only the ones the academy makes available.",
+            "live": "Sound and video in a live lesson, and a phone's screen when someone shares it, go only to the people in the room at that moment and none of it is stored. A student's screen is shared only after the teacher allows it and the phone asks for consent.",
             "chat": "If the academy turns chat on: messages with the teacher, voice notes, and photos and PDF files sent in it. Location and other photo data (EXIF) are removed before a photo is sent.",
             "push": "Your device's or browser's notification token, to send lesson, report and message alerts. You can turn notifications off on «Account».",
             "technical": "Technical logs: the IP address and app or browser type of each change you send, and when you were last seen in the app, to protect accounts and fix errors."
           }
         },
         "devices": {
-          "title": "Camera, microphone and photos",
-          "body": "The app asks for the camera, microphone or photos only when you use them: to take part with sound or video in lessons inside the app, to take or choose a photo to send, and to record a voice note. Unlocking with a fingerprint or face stays on your device; no biometric data reaches us. We do not collect your location."
+          "title": "Camera, microphone, photos and screen",
+          "body": "The app asks for the camera, the microphone, your photos or your screen only when you use them: to take part with sound or video in lessons inside the app, to share your screen in a lesson after the teacher allows it, to take or choose a photo to send, and to record a voice note. Unlocking with a fingerprint or face stays on your device; no biometric data reaches us. We do not collect your location."
         },
         "children": {
           "title": "Children",
@@ -11055,7 +11170,7 @@
           "items": {
             "codes": "Sign-in codes are valid for ten minutes; their old records are deleted after about seven days.",
             "logs": "Technical logs (including the IP address) are deleted automatically after the period the academy sets, 180 days unless changed.",
-            "recordings": "Lesson recordings are kept until the academy deletes them or an automatic deletion period it sets ends, and are deleted when you ask.",
+            "recordings": "Recordings of earlier lessons are kept until the academy deletes them or an automatic deletion period it sets ends, and are deleted when you ask.",
             "chat": "Chat messages and their files are kept while the account exists, and are deleted when you ask.",
             "payments": "Payment records may be kept for as long as accounting and legal obligations require."
           }
@@ -11097,7 +11212,7 @@
             "account": "The login, its password and its notification tokens.",
             "profile": "The student's and guardian's data: names, phone numbers and registration details.",
             "lessons": "Lessons, attendance, reports and homework.",
-            "recordings": "Lesson recordings.",
+            "recordings": "Recordings of earlier lessons.",
             "chat": "Chat messages, voice notes, photos and files."
           }
         },
@@ -12302,6 +12417,8 @@
       "other": "The package has {n} days a week; remove a day to pick another"
     },
     "timeFor": "Time on {day}",
+    "pickFor": "Pick a time for {day}",
+    "dayCount": "{n} of {m}",
     "partOfDay": {
       "morning": "Morning",
       "afternoon": "Afternoon",
@@ -12317,7 +12434,10 @@
         "few": "Busy in {n} weeks",
         "other": "Busy in {n} weeks"
       },
-      "blocked": "Busy in some weeks; pick another time"
+      "blocked": "Busy in some weeks; pick another time",
+      "none": "No time picked yet",
+      "busyAll": "Busy every week",
+      "overrideLater": "You will be asked for an override reason at review"
     },
     "preview": {
       "count": {
@@ -12326,7 +12446,8 @@
         "few": "{n} lessons: first {first}, last {last}",
         "other": "{n} lessons: first {first}, last {last}"
       },
-      "clash": "Clashes with another lesson on {date}"
+      "clash": "Clashes with another lesson on {date}",
+      "empty": "Pick the lesson days to see their dates here"
     }
   },
   "lessonCall": {

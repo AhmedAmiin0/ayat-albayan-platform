@@ -1,7 +1,6 @@
 import type { LessonView } from '@ab/schedule';
 import { LessonDetailsSheet } from '@/calendar';
-import { JoinClassroomButton } from '@/classroom';
-import { TeacherLessonTools, useTimedNotice } from '@/teacher/lesson-actions';
+import { TeacherSheetActions, useTimedNotice } from '@/teacher/lesson-actions';
 import { Notice } from '@ab/mobile-kit';
 
 /** Teacher variant (docs/46 C7), shared by the week and the month. */
@@ -20,8 +19,7 @@ export function ScheduleSheet({ lesson, onClose }: ScheduleSheetProps) {
       actions={(l) => (
         <>
           {notice.text ? <Notice message={notice.text} /> : null}
-          <JoinClassroomButton lesson={l} />
-          <TeacherLessonTools lesson={l} onDone={notice.show} />
+          <TeacherSheetActions lesson={l} onDone={notice.show} />
         </>
       )}
     />

@@ -31,4 +31,16 @@ describe('useRoomBook: one store per identity, live while connected', () => {
     act(() => result.current.sheet.hide());
     expect(result.current.sheet.shown).toBe(false);
   });
+
+  it('a moment of «reconnecting» keeps the book on its stage while its sync waits', () => {
+    const input: RoomBookInput = { identity: 'teacher-1', role: 'teacher', port, connected: true };
+    const { result, rerender } = renderHook((i: RoomBookInput) => useRoomBook(i), {
+      initialProps: input,
+    });
+    act(() => result.current.store.open({ id: BOOK_ID, version: VERSION }));
+    rerender({ ...input, connected: false, present: true });
+    expect(result.current).toMatchObject({ live: false, open: true });
+    rerender({ ...input, connected: false, present: false });
+    expect(result.current.open).toBe(false);
+  });
 });

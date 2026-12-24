@@ -11,11 +11,13 @@ const item = (over: Partial<ChannelMediaItem> = {}): ChannelMediaItem => ({
   ...over,
 });
 
-test('a file opens its signed link outside the app', async () => {
+test('a file hands its item, with its signed link, to the opener', async () => {
   const onOpen = jest.fn();
   await render(<MediaRow row={{ kind: 'item', key: 'k', item: item() }} onOpen={onOpen} />);
   await fireEvent.press(screen.getByRole('link', { name: 'واجب.pdf' }));
-  expect(onOpen).toHaveBeenCalledWith('https://s/f1');
+  expect(onOpen).toHaveBeenCalledWith(
+    expect.objectContaining({ url: 'https://s/f1', tab: 'files' }),
+  );
 });
 
 test('a resource says it comes from the lesson; an item without a link does not open', async () => {

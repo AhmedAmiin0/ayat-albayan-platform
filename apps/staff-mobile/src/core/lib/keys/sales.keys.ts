@@ -15,6 +15,7 @@ export const salesKeys: SalesKeys = {
   teachers: () => [...subscriptions, 'teachers'],
   subscriptions: (kind) => [...subscriptions, kind],
   schedule: (date, teacherId) => [...pathKey('/sales/schedule'), date, teacherId],
+  scheduleRange: (window, teacherId) => [...pathKey('/sales/schedule'), 'range', window, teacherId],
   family: (phone) => [...families, phone],
   chatReceipts: (studentId) => [...receipts, studentId],
   chatReceipt: (studentId, messageId) => [...receipts, studentId, messageId],

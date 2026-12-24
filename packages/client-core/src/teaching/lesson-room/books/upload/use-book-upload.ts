@@ -1,32 +1,48 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { bookKeys } from '../pages';
-import { failureOf, tooLarge, uploadOwnBook } from './book-upload';
-import type { BookUpload, BookUploadInput, BookUploadState, PickedFile } from './book-upload.types';
+import { failureOf, refusalOf, uploadOwnBook } from './book-upload';
+import type {
+  BookSendStage,
+  BookUpload,
+  BookUploadInput,
+  BookUploadState,
+  PickedFile,
+} from './book-upload.types';
 
 /**
- * The upload line of the sheet: a file over the size setting is refused at once; an
- * uploaded one is processing until the render job makes it ready, and the list is read again.
+ * The upload line of the sheet: a file that is not a PDF or is over the size setting is refused
+ * before its bytes are read; an accepted one is hashed, sent, then processing until the render
+ * job ends it, and the list is read again.
  */
 export function useBookUpload(input: BookUploadInput): BookUpload {
   const client = useQueryClient();
-  const [refused, setRefused] = useState(false);
+  const [refused, setRefused] = useState<BookUploadState | null>(null);
+  const [stage, setStage] = useState<BookSendStage>('hashing');
+  const [progress, setProgress] = useState(0);
   const send = useMutation({
-    mutationFn: (file: PickedFile) => uploadOwnBook(input, file),
+    mutationFn: (file: PickedFile) =>
+      uploadOwnBook(input, file, { onStage: setStage, onProgress: setProgress }),
     onSuccess: () => client.invalidateQueries({ queryKey: bookKeys.lesson.all }),
   });
   const STATES: Readonly<Record<typeof send.status, BookUploadState>> = {
     idle: 'idle',
-    pending: 'busy',
+    pending: stage,
     success: 'processing',
     error: failureOf(send.error),
   };
+  const start = (file: PickedFile) => {
+    setStage('hashing');
+    setProgress(0);
+    send.mutate(file);
+  };
   return {
-    state: refused ? 'too_large' : STATES[send.status],
+    state: refused ?? STATES[send.status],
+    progress,
     pick: (file) => {
-      const over = tooLarge(file.size, input.maxMb);
-      setRefused(over);
-      if (!over) send.mutate(file);
+      const refusal = refusalOf(file, input.maxMb);
+      setRefused(refusal);
+      if (refusal === null) start(file);
     },
   };
 }

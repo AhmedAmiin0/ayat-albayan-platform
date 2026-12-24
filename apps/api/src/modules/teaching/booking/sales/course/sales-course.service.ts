@@ -1,32 +1,20 @@
 import {
-  courseDaysPerWeek,
-  type BookedCourse,
   courseLessonCount,
   type BookingRequest,
   type CourseSubscription,
-  salesCourseViewSchema,
-  type SalesCourseView,
 } from '@ab/shared';
-import { wallParts } from '@ab/schedule';
-import { addLocalDays } from '@ab/time';
 import { HttpStatus, Injectable } from '@nestjs/common';
-import { can } from '@/common/auth/permissions';
 import { StartBack } from '@/modules/finance/subscriptions';
-import type { AuthUser } from '@/common/auth/verify-token';
 import {
   plannedCourseEnd,
   plannedCourseFirstDay,
 } from '@/modules/teaching/booking/core/booking.course-end';
 import { courseFacts } from '@/modules/teaching/booking/core/course-read';
 import type { PrepareOptions } from '@/modules/teaching/booking/plan/booking.planner';
-import { SalesBookingScope } from '@/modules/teaching/booking/sales/booking/sales-booking.ownership';
-import { assertOwnStudents } from '@/modules/teaching/booking/sales/booking/sales-booking.scope';
 import { CourseDraftRepo } from '@/modules/teaching/booking/sales/course-draft/course-draft.repo';
-import { draftCourse } from '@/modules/teaching/booking/sales/course-draft/course-draft.rules';
 import { SalesCourseRepo } from './sales-course.repo';
-import { courseBlock, courseProblem } from './sales-course.rules';
+import { courseProblem } from './sales-course.rules';
 import { httpError } from '@/common/http/errors';
-import { asResponse } from '@/common/http/returns';
 
 /**
  * The assistant books the weekly course of the subscription she sold (R-ASST-01,
@@ -41,7 +29,6 @@ import { asResponse } from '@/common/http/returns';
 export class SalesCourse {
   constructor(
     private readonly queries: SalesCourseRepo,
-    private readonly scope: SalesBookingScope,
     private readonly drafts: CourseDraftRepo,
     private readonly start: StartBack,
   ) {}
@@ -81,49 +68,6 @@ export class SalesCourse {
    */
   async isReplay(req: BookingRequest): Promise<boolean> {
     return req.clientRequestId ? this.queries.requested(req.clientRequestId) : false;
-  }
-
-  /**
-   * GET /sales/booking/course: the student, the subscription to book, its days a week, why not
-   * (blocked), the previous course a renewal may continue and the running course she may change.
-   * A previous course still running does not block: the new one starts after its last day (the
-   * guard's rule). 403 not_your_student unless the student is hers while SalesOwnershipRule
-   * enforces it; ANY student with sales.renew_any (docs/16 row 38) or while it does not.
-   */
-  async view(studentId: string, user: AuthUser): Promise<SalesCourseView> {
-    if (!can(user, 'sales.renew_any')) assertOwnStudents([studentId], await this.scope.of(user));
-    const student = await this.queries.student(studentId);
-    const [sub, rules, rows] = await Promise.all([
-      this.queries.subscription(studentId),
-      this.queries.rules(studentId),
-      this.queries.courseRules(studentId),
-    ]);
-    const now = new Date();
-    const today = wallParts(now.toISOString(), student.tz).date;
-    const booked = await this.booked(sub);
-    const { previous, current } = courseFacts({ rows, now, subscriptionId: sub?.id ?? null, booked });
-    const after = previous ? addLocalDays(previous.endsOn, 1) : today;
-    const from = after > today ? after : today;
-    const held = await this.holdOf(sub, previous);
-    return asResponse(salesCourseViewSchema, {
-      student,
-      subscription: sub,
-      perWeek: sub && courseDaysPerWeek(sub),
-      blocked: courseBlock({ sub, rules, today: from, booked }),
-      // A saved draft first: its picks, never the older course's, are the ones to edit.
-      previous: held.prefill ?? previous,
-      current,
-      hold: held.hold,
-      draft: held.draft,
-    });
-  }
-
-  /** Unpaid with an open link saves a draft, which also returns as `previous` for prefill. */
-  private async holdOf(sub: CourseSubscription | null, previous: BookedCourse | null) {
-    if (!sub) return { hold: false, draft: null, prefill: null };
-    const [hold, draft] = await Promise.all([this.drafts.held(sub.id), this.drafts.get(sub.id)]);
-    const prefill = draft ? draftCourse(draft.request, sub, previous) : null;
-    return { hold, draft: draft ? { saved_at: draft.savedAt } : null, prefill };
   }
 
   /** Is the package held (unpaid with an open link): booked only after its payment? */

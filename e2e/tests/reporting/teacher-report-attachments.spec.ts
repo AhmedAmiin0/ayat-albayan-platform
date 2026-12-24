@@ -51,6 +51,11 @@ test.describe('teacher report attachments (R-REP-02)', () => {
     }
 
     await item(teacher, ar.reports.fileKind.pdf).getByRole('button', { name: ar.reports.removeAttachment }).click();
+    // Removal asks first and names the file; only the confirm deletes it.
+    const ask = teacher.getByRole('dialog', { name: ar.reports.removeAttachmentConfirm });
+    await expect(ask).toContainText(ar.reports.fileKind.pdf);
+    expect(await attachmentsOf(reportId)).toHaveLength(2);
+    await ask.getByRole('button', { name: ar.reports.removeAttachment }).click();
     await expect(item(teacher, ar.reports.fileKind.pdf)).toHaveCount(0);
     const [pdf, png] = rows;
     expect((await attachmentsOf(reportId)).map((r) => r.id)).toEqual([png?.id]);

@@ -8,7 +8,16 @@ import { withInvoice } from './booking.payload';
 import type { Prepared } from '@/modules/teaching/booking/plan/booking.planner';
 import { BookingRepo } from './booking.repo';
 
-type BookingWrite = { req: BookingRequest; prepared: Prepared; actorId: string };
+/**
+ * `committed` runs once create_booking committed, before anything that may still fail: the package
+ * statuses follow the write even when a follow-up throws (the alerts sweep is the crash backstop).
+ */
+type BookingWrite = {
+  req: BookingRequest;
+  prepared: Prepared;
+  actorId: string;
+  committed?: () => Promise<void>;
+};
 
 /**
  * The write half of POST /booking: the invoice files are resolved only now, after the plan passed
@@ -27,11 +36,12 @@ export class BookingWriter {
     private readonly families: FamilyInvoices,
   ) {}
 
-  async write({ req, prepared, actorId }: BookingWrite): Promise<BookingResult> {
+  async write({ req, prepared, actorId, committed }: BookingWrite): Promise<BookingResult> {
     const { phones, families, invoiceMaxBytes: maxBytes, invoiceWaived: waived } = prepared;
     const invoice = await this.invoices.resolve(req, { phones, maxBytes, waived });
     const others = await this.families.resolve(req, { families, maxBytes });
     const result = await this.queries.createBooking(withInvoice(prepared.payload, invoice), actorId);
+    await committed?.();
     // The booking is committed: the teacher hears of it even if the family rows fail. That error
     // still reaches the client, whose retry is a replay that stores them and never alerts again.
     try {

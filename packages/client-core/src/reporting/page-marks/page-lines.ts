@@ -55,7 +55,9 @@ const addMark = (line: ReportPageLine, m: LessonPageMark): ReportPageLine => ({
 /** This student's marks as one line per book page, by book title then page. */
 export function pageLinesOf(marks: readonly LessonPageMark[], studentId: string): ReportPageLine[] {
   const lines = new Map<string, ReportPageLine>();
-  for (const m of marks.filter((x) => x.student_id === studentId)) {
+  // A typed book's word marks are report lines of their own (verse-marks.ts).
+  const onPages = marks.filter((x) => x.student_id === studentId && x.verse === undefined);
+  for (const m of onPages) {
     lines.set(pageId(m), addMark(lines.get(pageId(m)) ?? emptyLine(m), m));
   }
   return [...lines.values()].sort(byBookThenPage).slice(0, REPORT_PAGE_LINES_MAX);

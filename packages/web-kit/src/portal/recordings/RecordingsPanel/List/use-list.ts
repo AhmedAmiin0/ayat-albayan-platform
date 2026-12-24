@@ -21,7 +21,7 @@ export function useList({ data, student }: Pick<Props, 'data' | 'student'>) {
   }));
   return {
     empty: rows.length === 0,
-    emptyText: `${F.emptyMeet.replace('{name}', student.name)} ${F.emptyRoom}`,
+    emptyText: `${F.emptyShared.replace('{name}', student.name)} ${F.emptyNote}`,
     hint: marks ? t.familyFiles.mixedHint : F.recordingsHint,
     picked,
     card,

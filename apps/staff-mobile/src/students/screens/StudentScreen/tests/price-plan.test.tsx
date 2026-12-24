@@ -28,4 +28,6 @@ test('the admin’s student file has «خطة الأسعار» with «تغيير
   await renderWithQuery(<StudentScreen />);
   expect(await screen.findByRole('header', { name: t.mobilePriceLists.plan.title })).toBeTruthy();
   expect(screen.getByRole('button', { name: t.mobilePriceLists.plan.change })).toBeTruthy();
+  // A reason or date field low in the file scrolls above the keyboard.
+  expect(screen.getByTestId('form-scroll').props.bottomOffset).toBeGreaterThan(0);
 });

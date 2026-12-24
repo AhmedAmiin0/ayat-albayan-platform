@@ -9,5 +9,7 @@ export interface BarRowProps {
   primary: BarItem | null;
   /** The actions sheet has something to list. */
   more: boolean;
+  /** A write is being sent: the primary takes no second tap. */
+  busy: boolean;
   onSheet: (sheet: CrmSheet) => void;
 }

@@ -1,4 +1,4 @@
-import { LEAD_STATUSES, type LeadStatus } from '@ab/catalog';
+import { allowedNextStatuses, type LeadStatus } from '@ab/catalog';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useId, useState } from 'react';
 import { Button, Select, t } from '@ab/web-kit';
@@ -12,11 +12,12 @@ export interface LeadStatusChangeProps {
   onDone: (message: string, tone?: 'error') => void;
 }
 
-/** The API owns the allowed moves and refuses others with 409 invalid_transition (R-LEAD-01). */
+/** Only the moves the API's own table allows (R-LEAD-01); none left (converted) shows nothing. */
 export function LeadStatusChange({ lead, onDone }: LeadStatusChangeProps) {
   const queryClient = useQueryClient();
   const [to, setTo] = useState<LeadStatus | ''>('');
   const selectId = useId();
+  const next = allowedNextStatuses(lead.status);
   const change = useMutation({
     mutationFn: changeLeadStatus,
     onSuccess: async () => {
@@ -32,6 +33,7 @@ export function LeadStatusChange({ lead, onDone }: LeadStatusChangeProps) {
       ),
   });
 
+  if (next.length === 0) return null;
   return (
     <form
       className="flex items-end gap-2"
@@ -46,10 +48,10 @@ export function LeadStatusChange({ lead, onDone }: LeadStatusChangeProps) {
         <Select
           id={selectId}
           value={to}
-          onChange={(e) => setTo(LEAD_STATUSES.find((s) => s === e.target.value) ?? '')}
+          onChange={(e) => setTo(next.find((s) => s === e.target.value) ?? '')}
         >
           <option value="">{t.enums.leadStatus[lead.status]}</option>
-          {LEAD_STATUSES.filter((s) => s !== lead.status).map((s) => (
+          {next.map((s) => (
             <option key={s} value={s}>
               {t.enums.leadStatus[s]}
             </option>

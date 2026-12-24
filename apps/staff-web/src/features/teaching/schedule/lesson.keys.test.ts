@@ -5,6 +5,7 @@ import { lessonKeys } from './lesson.keys';
 describe('lesson keys', () => {
   it('keeps the key shapes the schedule and booking screens already cache under', () => {
     expect(lessonKeys.overview('from=a')).toEqual(['lessons', 'overview', 'from=a']);
+    expect(lessonKeys.month('from=a')).toEqual(['lessons', 'month', 'from=a']);
     expect(lessonKeys.slots('sales', 'q')).toEqual(['lessons', 'slots', 'sales', 'q']);
     expect(lessonKeys.outsideSlots('admin', 'q')).toEqual([
       'lessons',

@@ -81,5 +81,6 @@ export { useCrmInboxOn } from './threads/crm/use-crm-inbox-on';
 export { parseInboxSearch } from './shared/search';
 export { TeacherInboxPage } from './threads/list/TeacherInboxPage';
 export { chatLink, inboxBase, InboxModeContext, showsPhone, useInboxMode } from './shared/mode';
+export { CopyPhoneButton } from './threads/pane/CopyPhoneButton';
 export { TemplateButtons } from './messages/template/TemplateButtons';
 export { TemplateFrame } from './messages/template/TemplateFrame';

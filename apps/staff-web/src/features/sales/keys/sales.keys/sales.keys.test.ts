@@ -36,6 +36,14 @@ describe('sales keys', () => {
       '2026-11-25',
       '',
     ]);
+    expect(salesKeys.scheduleRange({ from: 'a', to: 'b', teacherId: 't1' })).toEqual([
+      'sales',
+      'schedule',
+      'range',
+      'a',
+      'b',
+      't1',
+    ]);
     expect(salesKeys.registrationCheck({ q: 'x' })).toEqual([
       'sales',
       'registration-check',

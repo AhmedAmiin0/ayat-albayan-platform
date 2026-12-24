@@ -2,7 +2,7 @@ import { screen, waitFor } from '@testing-library/react-native';
 import { ApiError, t } from '@ab/mobile-kit';
 import { fakeNow } from '@/test/fake-now';
 import { renderWithQuery } from '@/test/query';
-import { isDisabled, press } from '@/sales-course/testing/course-test-utils';
+import { isDisabled, press, salesClient } from '@/sales-course/testing/course-test-utils';
 import { CourseScreen } from '@/sales-course/screens/CourseScreen';
 import { changeApi, changeSundayToMonday, NOW } from './change-test-setup';
 import { byPath, mockCall } from '@ab/testing/mock-call';
@@ -38,7 +38,7 @@ beforeEach(() => {
 afterEach(() => jest.useRealTimers());
 
 async function toReview() {
-  await renderWithQuery(<CourseScreen />);
+  await renderWithQuery(<CourseScreen />, salesClient());
   await press('button', t.booking.courseChange.changeDays);
   await changeSundayToMonday();
 }

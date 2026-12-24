@@ -62,7 +62,7 @@ describe('«جدولي» — my week (R-TCH-03, R-SCH-08)', () => {
 
   it('this Riyadh week from my own lessons; a lesson opens my lesson card', async () => {
     renderWithClient(<MyWeek />);
-    const grid = await screen.findByRole('table', { name: t.schedule.grid });
+    const grid = await screen.findByTestId('calendar-week');
     expect(lessonCalls()[0]).toBe(
       '/teachers/me/lessons?from=2026-10-02T21%3A00%3A00.000Z&to=2026-10-09T21%3A00%3A00.000Z',
     );
@@ -75,7 +75,7 @@ describe('«جدولي» — my week (R-TCH-03, R-SCH-08)', () => {
 
   it('next / this week move the window; an empty week says so', async () => {
     renderWithClient(<MyWeek />);
-    await screen.findByRole('table', { name: t.schedule.grid });
+    await screen.findByTestId('calendar-week');
     expect(screen.getByRole('button', { name: t.schedule.thisWeek })).toHaveProperty(
       'disabled',
       true,
@@ -84,12 +84,12 @@ describe('«جدولي» — my week (R-TCH-03, R-SCH-08)', () => {
     expect(await screen.findByText(t.teacherDash.noLessonsWeek)).toBeTruthy();
     expect(lessonCalls().at(-1)).toContain('from=2026-10-09T21');
     fireEvent.click(screen.getByRole('button', { name: t.schedule.thisWeek }));
-    await waitFor(() => expect(screen.getByRole('table', { name: t.schedule.grid })).toBeTruthy());
+    await waitFor(() => expect(screen.getByTestId('calendar-week')).toBeTruthy());
   });
 
   it('counts only the live lessons, as the admin schedule does (T-DATA-8)', async () => {
     renderWithClient(<MyWeek />);
-    await screen.findByRole('table', { name: t.schedule.grid });
+    await screen.findByTestId('calendar-week');
     expect(screen.getByText(t.schedule.liveLessonCount.one)).toBeTruthy();
     expect(screen.queryByText(t.schedule.lessonCount.few.replace('{n}', '3'))).toBeNull();
   });

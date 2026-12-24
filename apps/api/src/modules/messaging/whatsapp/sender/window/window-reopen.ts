@@ -12,6 +12,7 @@ import { SENDING } from '@/modules/messaging/whatsapp/sender/send-plan';
 import { templateStamp } from '@/modules/messaging/whatsapp/sender/send-line';
 import { DAY_MS } from './reopen-state';
 import { HOLD_MS } from './window-rules';
+import type { MovedReopen } from './reopen-line';
 
 /** The reopen row's template, its dedup key (nextReopenKey: one per try per day) and the time. */
 interface ReopenAt {
@@ -20,13 +21,16 @@ interface ReopenAt {
   line?: WaLine;
   dedup: string;
   now: Date;
+  /** Moved to the notifications number (ReopenLine); absent or null: the template's line. */
+  from?: MovedReopen | null;
 }
 
 /**
  * The reopen template row for a held text's phone, as the staff member who wrote the text (not a
  * job's row: never auto_off). It expires after 24 h, so a template paused meanwhile never goes out
  * late and never blocks the next reopen. Deduped per phone, day and try (rule 8). Stamped with the
- * chat line (templateStamp), so the chat lane's pass that held the text sends it (docs/42 42-7).
+ * number the chat was on when ReopenLine moved it, else the chat line (templateStamp), so the
+ * chat lane's pass that held the text sends it (docs/42 42-7).
  */
 export function reopenRow(row: DueMessage, at: ReopenAt): TablesInsert<'messages'> {
   return {
@@ -39,7 +43,7 @@ export function reopenRow(row: DueMessage, at: ReopenAt): TablesInsert<'messages
     template_key: at.key,
     template_params: {},
     dedup_key: at.dedup,
-    ...templateStamp({ line: at.line ?? 'chat' }),
+    ...(at.from ?? templateStamp({ line: at.line ?? 'chat' })),
     expires_at: new Date(at.now.getTime() + DAY_MS).toISOString(),
   };
 }

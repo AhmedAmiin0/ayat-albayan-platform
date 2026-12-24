@@ -25,4 +25,21 @@ describe('useLiveVideo', () => {
     expect(result.current.video).not.toBe(first);
     expect(result.current.open).toBe(false);
   });
+
+  it('a moment of «reconnecting» keeps the video on its stage: the sync waits, the store stays', () => {
+    const room = fakePort([TEACHER]);
+    const initialProps = { live: true, present: true };
+    const { result, rerender } = renderHook(
+      (p: { live: boolean; present: boolean }) =>
+        useLiveVideo({ ...p, identity: 'g-1', role: 'guest', port: room.port }),
+      { initialProps },
+    );
+    act(() => room.hear({ t: 'open', s: YT, pos: 0 }, TEACHER));
+    const store = result.current.video;
+    rerender({ live: false, present: true });
+    expect(result.current.open).toBe(true);
+    expect(result.current.video).toBe(store);
+    rerender({ live: false, present: false });
+    expect(result.current.open).toBe(false);
+  });
 });

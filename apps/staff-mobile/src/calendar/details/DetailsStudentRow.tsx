@@ -23,6 +23,7 @@ import {
 } from './details-text';
 import type { StaffTree as DetailsRole } from '@ab/client-core';
 import { StudentPackageLine } from './StudentPackageLine';
+import { DetailsChat } from './DetailsChat';
 
 const REPORT: Record<ReportState, { tone: Tone; glyph: Glyph }> = {
   submitted: { tone: 'ok', glyph: 'fill' },
@@ -51,7 +52,7 @@ interface DetailsStudentRowProps {
   here?: boolean;
 }
 
-/** No phone or guardian contact here. */
+/** No phone shown here; a viewer with inbox.read gets one tap to the family's chat. */
 export function DetailsStudentRow({
   lesson,
   student,
@@ -114,6 +115,16 @@ export function DetailsStudentRow({
       )}
       <StudentChips unpaid={unpaid} report={report} />
       {role === 'admin' ? <StudentPackageLine studentId={student.id} /> : null}
+      {/* The student file under the sheet already holds the family's chat. */}
+      {role === 'teacher' || here ? null : (
+        <DetailsChat
+          role={role}
+          who="student"
+          id={student.id}
+          name={student.name}
+          onLeave={onLeave}
+        />
+      )}
       {toReport ? (
         <View>
           <Button

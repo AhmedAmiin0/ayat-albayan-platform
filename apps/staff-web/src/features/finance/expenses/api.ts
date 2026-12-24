@@ -1,5 +1,5 @@
 import { expenseCalls, expenseCategoryCalls } from '@ab/client-core';
-import { localizedName, round2 } from '@ab/core';
+import { localizedName, sumByCurrency } from '@ab/core';
 import {
   expenseReceiptUploadSchema,
   type ExpenseCategoryView,
@@ -74,8 +74,6 @@ export async function uploadExpenseReceipt(file: File): Promise<string> {
 export function totalsByCurrency(
   rows: readonly Pick<ExpenseView, 'amount' | 'currency' | 'is_draft'>[],
 ): [string, number][] {
-  const sums = new Map<string, number>();
-  for (const r of rows)
-    if (!r.is_draft) sums.set(r.currency, round2((sums.get(r.currency) ?? 0) + r.amount));
-  return [...sums.entries()].sort(([a], [b]) => a.localeCompare(b));
+  const sums = sumByCurrency(rows, (r) => !r.is_draft);
+  return Object.entries(sums).sort(([a], [b]) => a.localeCompare(b));
 }

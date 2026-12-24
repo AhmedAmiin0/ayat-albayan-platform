@@ -2,7 +2,7 @@ import { QueryClient } from '@tanstack/react-query';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, t } from '@ab/web-kit';
 import { apiErrorCode, parseResponse } from '@ab/client-core';
-import { conflictsOf, lessonErrorText, overviewQuery, slotsQuery } from './api';
+import { conflictsOf, lessonErrorText, monthQuery, overviewQuery, slotsQuery } from './api';
 import { overview } from './overview-fixture';
 import { mockCall } from '@ab/testing/mock-call';
 
@@ -61,6 +61,7 @@ describe('error helpers (docs/10 §3 errors)', () => {
       [400, 'no_change'],
       [409, 'course_changed'],
       [409, 'course_exists'],
+      [409, 'start_date_changed'],
     ] as const;
     for (const [status, code] of refusals) {
       expect(lessonErrorText(new ApiError(status, { code }))).toBe(t.booking.error[code]);
@@ -77,6 +78,19 @@ describe('query keys', () => {
       'overview',
       'from=2026-10-02T21%3A00%3A00.000Z&to=2026-10-09T21%3A00%3A00.000Z',
     ]);
+  });
+
+  it('monthQuery reads the month window under the lessons key and keeps the last month', async () => {
+    const window = { from: '2026-09-25T21:00:00.000Z', to: '2026-11-06T21:00:00.000Z' };
+    const q = monthQuery(window);
+    expect(q.queryKey.slice(0, 2)).toEqual(['lessons', 'month']);
+    expect(q.placeholderData).toBeDefined();
+    mockApi.onRead(() => Promise.resolve({ ...window, teachers: [], lessons: [] }));
+    await new QueryClient().query(q);
+    expect(mockApi.reads()).toContainEqual({
+      method: 'GET',
+      path: '/lessons/month?from=2026-09-25T21%3A00%3A00.000Z&to=2026-11-06T21%3A00%3A00.000Z',
+    });
   });
 
   it('slotsQuery joins student ids with commas and omits an empty list', () => {

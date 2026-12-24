@@ -5,6 +5,7 @@ import type { UserRole } from '@ab/catalog';
 import { queryClient, pathKey } from '@ab/mobile-kit';
 import { fullAccessMe } from '@/test/staff-me';
 import { type PushTree, routeIn } from '@/core/push/notification-route';
+import { openPushed } from './back-within';
 import { mockCall } from '@ab/testing/mock-call';
 import { chatApp } from './tests/chat-app.fixture';
 
@@ -118,6 +119,16 @@ test.each([
     expect(router.pathname()).toBe(file);
   },
 );
+
+// An anchor put the group's first route (empty booking) under the wizard, so back landed there.
+test('sales: a push to the course wizard goes back to the screen it was tapped on', async () => {
+  const router = await open('sales', '/sales/inbox');
+  await act(async () => openPushed('/sales/inbox/sales-course?studentId=s1'));
+  expect(await screen.findByText('sales-course')).toBeTruthy();
+  await act(async () => nav.back());
+  expect(await screen.findByText('sales-inbox')).toBeTruthy();
+  expect(router.pathname()).toBe('/sales/inbox');
+});
 
 // The teacher-family chat sat in the tabs, so the floating tab bar covered the send button.
 test.each([

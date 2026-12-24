@@ -1,3 +1,4 @@
+import { counted } from '@ab/core';
 import { packageCancelOffered } from '@ab/client-core';
 import { useState } from 'react';
 import { useHolds, t } from '@ab/mobile-kit';
@@ -13,7 +14,7 @@ interface PackageCancelActionProps {
 
 const doneText = (lessons: number): string =>
   lessons > 0
-    ? t.subscriptions.cancel.doneLessons.replace('{n}', String(lessons))
+    ? counted(t.subscriptions.cancel.doneLessons, lessons)
     : t.subscriptions.cancel.done;
 
 /** Shown only when the server's cancel check (no lessons, no payments) passes. */

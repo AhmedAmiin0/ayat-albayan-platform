@@ -1,9 +1,10 @@
+import { packageKey, requestIdFor } from '@ab/client-core';
 import { routePath } from '@ab/core';
 import type { QuoteResponse, SubscriptionPricing, SubscriptionView } from '@ab/money';
 import { subscriptionRoutes } from '@ab/shared';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
-import { call } from '@ab/mobile-kit';
+import { call, pathKey } from '@ab/mobile-kit';
 import { requestId } from '@/core/lib/http/request-id';
 import { subscriptionKeys } from '@/core/lib/keys';
 import { priceChangedQuote } from '@/subscribe/price-changed';
@@ -37,13 +38,14 @@ export interface SubscribeInput {
 }
 
 /**
- * Idempotent (rule 8): one clientRequestId per open screen, re-sent by every retry and every
- * changed save, so the API stores one package for it; a second tap joins the save in flight.
+ * Idempotent (rule 8): one clientRequestId per student and pricing on the open screen, re-sent by
+ * every retry and every save that changes only the rest, so the API stores one package for it; a
+ * sibling or another price is a new package. A second tap joins the save in flight.
  */
 export function useCreateSubscription() {
   const client = useQueryClient();
   const inflight = useRef<Promise<SubscriptionView> | null>(null);
-  const [clientRequestId] = useState(requestId);
+  const [idFor] = useState(() => requestIdFor(requestId));
 
   function save(input: SubscribeInput): Promise<SubscriptionView> {
     return call<SubscriptionView>({
@@ -52,7 +54,7 @@ export function useCreateSubscription() {
       body: {
         ...input,
         notes: null,
-        clientRequestId,
+        clientRequestId: idFor(packageKey(input)),
       },
     });
   }
@@ -69,7 +71,9 @@ export function useCreateSubscription() {
       client.setQueryData(subscriptionKeys.quote(input.studentId, input.pricing), fresh);
     },
     onSettled: (_data, _error, input) => {
-      for (const key of [['threads'], ['leads'], ['students', input.studentId]])
+      // The lists only: a refused price keeps the fresh quote set above.
+      const lists = [[...pathKey('/subscriptions'), 'list'], pathKey('/receivables')];
+      for (const key of [['threads'], ['leads'], ['students', input.studentId], ...lists])
         void client.invalidateQueries({ queryKey: key });
     },
   });

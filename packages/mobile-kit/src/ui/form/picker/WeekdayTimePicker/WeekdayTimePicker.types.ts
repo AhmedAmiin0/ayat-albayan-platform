@@ -84,7 +84,7 @@ export interface PickerPlan {
   rows: DayRow[];
   ctx: RowContext;
   fewer: string | null;
-  dates: LessonDatesView | null;
+  dates: LessonDatesView;
   gate: NextGate;
 }
 

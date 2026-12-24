@@ -1,4 +1,5 @@
 import type { Tables } from '@ab/db';
+import type { BookKind } from '@ab/shared';
 
 /** A lesson_books row as the API reads it, with the teachers of a «chosen» book. */
 export type BookRow = Pick<
@@ -36,3 +37,21 @@ export interface ReadyBook {
   pageCount: number;
   filesPath: string;
 }
+
+/** The book kinds a room client shows. */
+export type RoomKinds = readonly BookKind[];
+
+/** A typed book with the version its text is read at. */
+export interface TypedBookRef {
+  id: string;
+  version: string;
+}
+
+/** An own upload the room's sheet shows until it is ready. */
+export type OwnPendingRow = Pick<
+  Tables<'lesson_books'>,
+  'id' | 'title' | 'status' | 'failure_reason'
+>;
+
+/** bookApi.failure's texts as the server writes them into failure_reason, by key. */
+export type FailureTexts = Readonly<Record<string, string>>;

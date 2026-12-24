@@ -1,6 +1,7 @@
 import { formatPhone } from '@ab/core';
 import type { ReactNode } from 'react';
-import { Icon, type IconName, Ltr, t } from '@ab/web-kit';
+import { Icon, type IconName, Ltr, t, teacherLabel } from '@ab/web-kit';
+import { ChatLink } from '@/features/messaging/chat-link';
 import type { Teacher } from '@ab/shared';
 
 function Item({ icon, children }: { icon: IconName; children: ReactNode }) {
@@ -12,7 +13,7 @@ function Item({ icon, children }: { icon: IconName; children: ReactNode }) {
   );
 }
 
-/** docs/07 §8. */
+/** docs/07 §8; the phone carries the in-app chat for a viewer with inbox.read. */
 export function TeacherMeta({ teacher }: { teacher: Teacher }) {
   const role = [
     t.teachers.genderLabel[teacher.gender],
@@ -26,6 +27,11 @@ export function TeacherMeta({ teacher }: { teacher: Teacher }) {
       {teacher.phone_e164 && (
         <Item icon="phone">
           <Ltr>{formatPhone(teacher.phone_e164)}</Ltr>
+          <ChatLink
+            variant="text"
+            phone={teacher.phone_e164}
+            label={t.inbox.openThread.replace('{name}', teacherLabel(teacher))}
+          />
         </Item>
       )}
       {teacher.max_students !== null && (

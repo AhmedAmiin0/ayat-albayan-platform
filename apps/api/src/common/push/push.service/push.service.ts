@@ -6,6 +6,7 @@ import { pushText, type PushText } from '@/common/push/expo/expo-push';
 import { PushAudience, type Recipient } from '@/common/push/dispatch/push.audience';
 import { PushChannels } from '@/common/push/dispatch/push.channels';
 import { lockScreenText } from '@/common/push/dispatch/push.lock-screen';
+import { pushDedupKey } from './push-dedup';
 
 export type { PushTransport } from '@/common/push/expo/expo-deliver';
 export { PUSH_TRANSPORT } from '@/common/push/dispatch/push.channels';
@@ -111,7 +112,13 @@ export class PushService {
       const { data: inserted, error } = await this.db
         .from('push_notifications')
         .upsert(
-          { profile_id: profile.id, kind: target.kind, ...text, data, dedup_key: `${target.kind}:${target.subject}:${profile.id}` },
+          {
+            profile_id: profile.id,
+            kind: target.kind,
+            ...text,
+            data,
+            dedup_key: pushDedupKey(target, profile.id),
+          },
           { onConflict: 'dedup_key', ignoreDuplicates: true },
         )
         .select('id, created_at');

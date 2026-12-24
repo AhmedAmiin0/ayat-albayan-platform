@@ -1,12 +1,11 @@
 import { bookingRequestSchema, type CourseSubscription } from '@ab/shared';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { AuthUser } from '@/common/auth/verify-token';
 import { badRequest, errorCode } from '@/common/http/errors';
-import type { SalesBookingScope } from '@/modules/teaching/booking/sales/booking/sales-booking.ownership';
 import type { SalesCourseRepo } from '@/modules/teaching/booking/sales/course/sales-course.repo';
 import type { CourseRule } from '@/modules/teaching/booking/sales/course/sales-course.rules';
 import type { CourseDraftRepo } from '@/modules/teaching/booking/sales/course-draft/course-draft.repo';
 import { SalesCourse } from '@/modules/teaching/booking/sales/course/sales-course.service';
+import { CourseViews } from '@/modules/teaching/booking/sales/course/sales-course.view';
 import type { StartBack } from '@/modules/finance/subscriptions';
 
 /** No payment link held and no draft. */
@@ -14,8 +13,6 @@ const noDrafts = { held: async () => false, get: async () => null };
 
 const S1 = 'c0000000-0000-4000-8000-000000000001';
 const SUB1 = 'e1000000-0000-4000-8000-000000000001';
-const S2 = 'c0000000-0000-4000-8000-000000000002';
-const USER: AuthUser = { id: 'b1000000-0000-4000-8000-00000000000b', email: null, role: 'sales' };
 const SUB: CourseSubscription = { id: SUB1, package: '8', duration: 45, lessons_total: 8, starts_on: '2026-10-10' };
 const STUDENT = { id: S1, code: 'AB-0001', name: 'سهيلة', tz: 'Asia/Riyadh', program: 'quran' as const, teacher_gender_pref: null, teacher_id: null };
 const BODY = {
@@ -39,10 +36,11 @@ function setup(sub: CourseSubscription | null = SUB, rules: CourseRule[] = []) {
     subscriptionBooked: vi.fn().mockResolvedValue(false),
     requested: vi.fn().mockResolvedValue(false),
   };
-  const scope = { of: vi.fn().mockResolvedValue({ leadIds: [], guardianIds: [], studentIds: [S1], phones: [] }) };
   const start = { back: vi.fn().mockResolvedValue({}) };
-  const course = new SalesCourse(queries as unknown as SalesCourseRepo, scope as unknown as SalesBookingScope, noDrafts as unknown as CourseDraftRepo, start as unknown as StartBack);
-  return { queries, scope, course, start };
+  const repo = queries as unknown as SalesCourseRepo;
+  const drafts = noDrafts as unknown as CourseDraftRepo;
+  const course = new SalesCourse(repo, drafts, start as unknown as StartBack);
+  return { queries, course, start, views: new CourseViews(repo, drafts) };
 }
 
 describe('SalesCourse.options — the course guard (R-ASST-01, R-ASST-04)', () => {
@@ -113,34 +111,28 @@ describe('SalesCourse.options — the course guard (R-ASST-01, R-ASST-04)', () =
   });
 });
 
-describe('SalesCourse.view — GET /sales/booking/course', () => {
+describe('CourseViews.view — GET /sales/booking/course', () => {
   beforeEach(() => vi.useFakeTimers({ now: new Date('2026-10-18T08:00:00Z'), toFake: ['Date'] }));
   afterEach(() => vi.useRealTimers());
 
   it('her student: the subscription, 2 days a week, not blocked', async () => {
-    const { course } = setup();
-    expect(await course.view(S1, USER)).toEqual({ student: STUDENT, subscription: SUB, perWeek: 2, blocked: null, previous: null, current: null, hold: false, draft: null });
+    const { views } = setup();
+    expect(await views.view(S1)).toEqual({ student: STUDENT, subscription: SUB, perWeek: 2, blocked: null, previous: null, current: null, hold: false, draft: null });
   });
 
   it('a running course blocks (course_exists); no subscription → perWeek null, subscription_required', async () => {
     const running = setup(SUB, [{ starts_on: '2026-09-01', ends_on: '2026-10-18', package: '8' }]);
-    expect((await running.course.view(S1, USER)).blocked).toBe('course_exists');
+    expect((await running.views.view(S1)).blocked).toBe('course_exists');
     const sold = setup();
     sold.queries.subscriptionBooked.mockResolvedValue(true);
-    expect((await sold.course.view(S1, USER)).blocked).toBe('course_exists');
-    const none = await setup(null).course.view(S1, USER);
+    expect((await sold.views.view(S1)).blocked).toBe('course_exists');
+    const none = await setup(null).views.view(S1);
     expect([none.perWeek, none.blocked]).toEqual([null, 'subscription_required']);
   });
 
-  it('another assistant’s student is 403 not_your_student and nothing is read', async () => {
-    const { course, queries } = setup();
-    expect(errorCode(await course.view(S2, USER).catch((e: unknown) => e))).toBe('not_your_student');
-    expect(queries.student).not.toHaveBeenCalled();
-  });
-
   it('a student row the wizard cannot read is 500 response_invalid, not a broken view', async () => {
-    const { course, queries } = setup();
+    const { views, queries } = setup();
     queries.student.mockResolvedValue({ ...STUDENT, program: 'math' });
-    expect(errorCode(await course.view(S1, USER).catch((e: unknown) => e))).toBe('response_invalid');
+    expect(errorCode(await views.view(S1).catch((e: unknown) => e))).toBe('response_invalid');
   });
 });

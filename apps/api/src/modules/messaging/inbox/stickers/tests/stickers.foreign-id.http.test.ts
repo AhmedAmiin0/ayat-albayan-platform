@@ -64,4 +64,12 @@ describe('sticker and GIF routes with another user\'s ids', () => {
     expect(res.statusCode).toBe(404);
     expect(t.stickers.drop).not.toHaveBeenCalled();
   });
+
+  it('PUT a message that is no sticker the caller may see: 404, nothing saved', async () => {
+    t.stickers.messages.mockResolvedValue([]);
+    const body = { messageId: FOREIGN_MESSAGE };
+    const res = await t.call({ method: 'PUT', url: '/threads/stickers/favourites', token: 'sales', body });
+    expect(res.statusCode).toBe(404);
+    expect(t.stickers.save).not.toHaveBeenCalled();
+  });
 });

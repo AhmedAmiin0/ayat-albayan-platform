@@ -1,3 +1,4 @@
+import { counted } from '@ab/core';
 import type { Page } from '@playwright/test';
 import { ar, expect, test } from '../../support/core/fixtures';
 import { openFilters, showResults } from '../../support/core/filters';
@@ -7,7 +8,7 @@ import { withSql } from '../../support/core/schedule';
 
 // Leads list (R-LEAD-01/02/04, C4): four leads share a name token so counts are exact.
 
-const count = (n: number) => ar.leads.count.replace('{n}', String(n));
+const count = (n: number) => counted(ar.leads.count, n);
 const byStatus = (n: number, status: keyof typeof ar.enums.leadStatus) =>
   ar.leads.countStatus.replace('{n}', String(n)).replace('{status}', ar.enums.leadStatus[status]);
 

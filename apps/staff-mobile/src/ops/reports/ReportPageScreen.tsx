@@ -1,3 +1,4 @@
+import { pageByline } from '@ab/client-core';
 import type { ReportPageView } from '@ab/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ScrollView } from 'react-native';
@@ -34,7 +35,7 @@ export function ReportPageScreen() {
       ) : null}
       {view ? (
         <ScrollView style={{ flex: 1 }} contentContainerStyle={{ gap: 14, paddingBottom: 32 }}>
-          <Note>{s.teacher.replace('{name}', view.teacher.name)}</Note>
+          <Note>{pageByline(view, { lessonOf: t.reports.v2.lessonOf, teacher: s.teacher })}</Note>
           {adminReportFields(view.report).map((f) => (
             <ReportFieldRow key={f.key} field={f} />
           ))}

@@ -1,3 +1,4 @@
+import { asciiDigits } from '@ab/core';
 import { GENDERS, type Gender } from '@ab/catalog';
 import { leadQualificationPatchSchema, type LeadQualificationPatch } from '../messaging/schemas';
 import { FILLED_BY, GROUP_KINDS, type FilledBy, type GroupKind } from '../people/schemas/leads';
@@ -81,7 +82,7 @@ function wire(key: keyof QualForm, form: QualForm): unknown {
   if (typeof value !== 'string') return value;
   const trimmed = value.trim();
   if (!trimmed) return null;
-  return key === 'age' ? Number(trimmed) : trimmed;
+  return key === 'age' ? Number(asciiDigits(trimmed)) : trimmed;
 }
 
 /** A schema issue per field → its words (alt_phone: the phone reason's words). */

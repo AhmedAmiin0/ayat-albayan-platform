@@ -99,4 +99,11 @@ describe('courseBlock — the wizard’s gate (GET /sales/booking/course)', () =
     expect(courseBlock({ sub: SUB, rules: [rule({ ends_on: '2026-10-17' })], today, booked: false })).toBeNull();
     expect(courseBlock({ sub: SUB, rules: [], today, booked: true })).toBe('course_exists');
   });
+
+  it('the admin (anyCount) books a custom count, still not over a running course', () => {
+    const custom = { ...SUB, package: null, lessons_total: 6 };
+    const admin = { sub: custom, today, booked: false, anyCount: true };
+    expect(courseBlock({ ...admin, rules: [] })).toBeNull();
+    expect(courseBlock({ ...admin, rules: [rule({ ends_on: today })] })).toBe('course_exists');
+  });
 });

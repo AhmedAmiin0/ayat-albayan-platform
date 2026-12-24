@@ -3,7 +3,7 @@ import { aWeeklyRead } from '@ab/shared/testing';
 import { t } from '../../../../../lib/i18n/i18n';
 import { timesOf } from '../week-rows';
 import type { DayRow, RowContext } from '../WeekdayTimePicker.types';
-import { rowStatus, rowTitle, sheetTitle } from './day-time-row.helpers';
+import { rowHint, rowStatus, rowTitle, sheetTitle } from './day-time-row.helpers';
 
 const read = aWeeklyRead().busy(0, '17:00', ['2026-10-11', '2026-10-18']).build();
 const ctx: RowContext = {
@@ -32,7 +32,11 @@ test('the title is the day, then the day at its time; the sheet is named for the
 });
 
 test('a row says glyph, word and tone: none yet, loading, free, off the grid', () => {
-  expect(rowStatus(row(null), ctx)).toMatchObject({ tone: 'act', glyph: 'hollow' });
+  expect(rowStatus(row(null), ctx)).toEqual({
+    tone: 'act',
+    glyph: 'hollow',
+    label: t.courseDays.status.none,
+  });
   expect(rowStatus(row('16:00'), { ...ctx, loading: true }).label).toBe(t.common.loading);
   expect(rowStatus(row('16:00'), ctx)).toEqual({
     tone: 'ok',
@@ -47,4 +51,8 @@ test('a busy time counts its weeks: struck for sales, half for the admin', () =>
   expect(rowStatus(row('17:00'), ctx)).toEqual({ tone: 'bad', glyph: 'struck', label });
   const admin = { ...ctx, blockBusy: false };
   expect(rowStatus(row('17:00'), admin)).toEqual({ tone: 'act', glyph: 'half', label });
+});
+
+test('the row tells a screen reader it opens the day’s times', () => {
+  expect(rowHint(row(null))).toBe(t.courseDays.pickFor.replace('{day}', sunday));
 });

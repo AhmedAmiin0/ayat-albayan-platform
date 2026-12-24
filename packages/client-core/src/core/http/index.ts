@@ -28,6 +28,7 @@ export {
   SEND_TIMEOUT_MS,
   SLOW_READ_TIMEOUT_MS,
   sendTimeoutFor,
+  uploadTimeoutFor,
 } from './timeouts';
 export {
   SignedUploadError,

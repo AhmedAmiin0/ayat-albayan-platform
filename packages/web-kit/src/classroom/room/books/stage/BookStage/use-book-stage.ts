@@ -1,6 +1,8 @@
 import { createBookPen, useBookStatus } from '@ab/client-core/books';
 import { isStudent } from '@ab/client-core/mushaf';
 import { useState } from 'react';
+import { BookPageArea } from '@ab/web-kit/classroom/room/books/stage/BookPageArea';
+import { TypedPageArea } from '@ab/web-kit/classroom/room/books/stage/TypedPageArea';
 import type { BookStageProps } from './BookStage.types';
 
 /** The shared book's frame: whose column shows, and the page to read once a book is open. */
@@ -14,6 +16,8 @@ export function useBookStage({ room }: BookStageProps) {
     pen,
     page: status.page,
     at: access && book && { access, book },
+    // A typed book shows verses, a PDF its page image (docs/74 Phase 2).
+    Area: book?.typed === true ? TypedPageArea : BookPageArea,
     student,
     watches: !status.leads && !student,
   };

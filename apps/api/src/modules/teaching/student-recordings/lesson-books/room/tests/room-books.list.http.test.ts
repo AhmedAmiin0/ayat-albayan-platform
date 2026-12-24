@@ -14,6 +14,7 @@ const url = `/lessons/${LESSON_ID}/books`;
 const BOOK = {
   id: BOOK_ID,
   title: 'نور البيان',
+  kind: 'pdf' as const,
   version: VERSION,
   page_count: 3,
   created_at: '2026-12-20T08:00:00+00:00',
@@ -32,8 +33,18 @@ describe('GET /lessons/:id/books', () => {
   it("the lesson's teacher gets the books open to them, as the shared rule lists them", async () => {
     t.books.roomBooks.mockResolvedValueOnce({ books: [BOOK] });
     const res = await t.call({ method: 'GET', url, who: 'teacher' });
-    expect([res.statusCode, res.json()]).toEqual([200, { books: [BOOK] }]);
-    expect(t.books.roomBooks).toHaveBeenCalledWith(LESSON_TEACHER);
+    expect([res.statusCode, res.json()]).toEqual([200, { books: [BOOK], own_pending: [] }]);
+    expect(t.books.roomBooks).toHaveBeenCalledWith(LESSON_TEACHER, ['pdf']);
+  });
+
+  it('only a client that asks with typed=1 gets typed books (docs/74 Phase 2)', async () => {
+    const typed = { ...BOOK, kind: 'text' as const };
+    t.books.roomBooks.mockResolvedValueOnce({ books: [typed] });
+    const res = await t.call({ method: 'GET', url: `${url}?typed=1`, who: 'teacher' });
+    expect([res.statusCode, res.json()]).toEqual([200, { books: [typed], own_pending: [] }]);
+    expect(t.books.roomBooks).toHaveBeenCalledWith(LESSON_TEACHER, ['pdf', 'text']);
+    const bad = await t.call({ method: 'GET', url: `${url}?typed=yes`, who: 'teacher' });
+    expect(bad.statusCode).toBe(400);
   });
 
   it('another teacher (with books of their own) and an admin are 403; nothing is read', async () => {

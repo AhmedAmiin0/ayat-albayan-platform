@@ -1,6 +1,5 @@
 import { BookChip } from '@ab/web-kit/classroom/room/books/stage/BookChip';
 import { BookMarksPanel } from '@ab/web-kit/classroom/room/books/stage/BookMarksPanel';
-import { BookPageArea } from '@ab/web-kit/classroom/room/books/stage/BookPageArea';
 import { BookPageStatus } from '@ab/web-kit/classroom/room/books/stage/BookPageStatus';
 import { BookTools } from '@ab/web-kit/classroom/room/books/stage/BookTools';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
@@ -30,7 +29,7 @@ export function BookStage(props: BookStageProps) {
         )}
         <div className="flex flex-1 flex-col gap-3 rounded-lg border border-gold-soft bg-page p-3 shadow-page">
           {s.at ? (
-            <BookPageArea room={props.room} at={s.at} pen={s.pen} />
+            <s.Area room={props.room} at={s.at} pen={s.pen} />
           ) : (
             <BookPageStatus failed onRetry={null} />
           )}

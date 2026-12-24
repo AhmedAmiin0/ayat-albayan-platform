@@ -6,6 +6,7 @@ import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { BookList } from './BookList';
 import type { BooksSheetProps } from './BooksSheet.types';
 import { BookUploadLine } from './BookUploadLine';
+import { OwnUploads } from './OwnUploads';
 import { QuranRow } from './QuranRow';
 import { SheetRetry } from './SheetRetry';
 import { useBooksSheet } from './use-books-sheet';
@@ -37,7 +38,10 @@ export function BooksSheet(props: BooksSheetProps) {
           {t.bookRoom.sheet.stop}
         </Button>
       )}
-      {props.books.canUpload && <BookUploadLine books={props.books} access={props.access} />}
+      <OwnUploads books={s.own} />
+      {props.books.canUpload && (
+        <BookUploadLine books={props.books} access={props.access} list={s.read.data} />
+      )}
     </Drawer>
   );
 }

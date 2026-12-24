@@ -43,6 +43,8 @@ export const chatApp = {
   'sales/inbox/_layout': TabStack,
   'sales/inbox/index': stub('sales-inbox'),
   '(sales-chat)/_layout': SalesChatLayout,
+  '(sales-chat)/sales/inbox/book': stub('sales-book'),
+  '(sales-chat)/sales/inbox/sales-course': stub('sales-course'),
   '(sales-chat)/sales/inbox/thread/[phone]': ChatStub,
   '(sales-chat)/sales/inbox/student/[id]': StudentFileStub,
   '(sales-chat)/sales/inbox/student/[id]/attendance': stub('chat-attendance'),

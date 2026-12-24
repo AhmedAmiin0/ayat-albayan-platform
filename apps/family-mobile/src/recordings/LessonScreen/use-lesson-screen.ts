@@ -13,6 +13,6 @@ export function useLessonScreen() {
   const page = useLessonAssets(input);
   const student = studentOf(usePortalMe().data, params.student);
   const clock = { ...useFamilyClock(), tz: student?.tz ?? 'UTC' };
-  const heading = lessonHeading({ lesson: page.data, name: student?.name, clock });
+  const heading = lessonHeading({ lesson: page.data ?? undefined, name: student?.name, clock });
   return { params, page, ...heading };
 }

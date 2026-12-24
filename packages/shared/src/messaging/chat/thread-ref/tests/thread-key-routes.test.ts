@@ -4,6 +4,7 @@ import {
   chatFileRoutes,
   chatFileSendRoutes,
   chatMediaRoutes,
+  crmInboxReadRoutes,
   inboxSearchRoutes,
   lessonRatingRoutes,
   messageHideRoutes,
@@ -23,7 +24,7 @@ const ID = '00000000-0000-4000-8000-000000000001';
 const groups = [
   ...[chatFileRoutes, chatFileSendRoutes, chatMediaRoutes, inboxSearchRoutes, lessonRatingRoutes],
   ...[messageHideRoutes, messageReactionRoutes, stickerSendRoutes, threadReadRoutes],
-  ...[threadReopenRoutes, threadSendRoutes],
+  ...[threadReopenRoutes, threadSendRoutes, crmInboxReadRoutes],
 ];
 const byPhone: RouteSpec[] = groups
   .flatMap((g) => Object.values<RouteSpec>(g))

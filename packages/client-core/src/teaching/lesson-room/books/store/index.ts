@@ -7,6 +7,8 @@ export {
   usePageBands,
   usePagePointers,
   usePageRings,
+  usePageWords,
+  useBookWords,
 } from './use-book-status';
-export type { LessonBand, LessonRing } from './book-status.types';
-export type { BandAt, BookStore } from './book-store.types';
+export type { BookStatus, LessonBand, LessonRing, LessonWord, PageWord } from './book-status.types';
+export type { BandAt, BookStore, WordAt } from './book-store.types';

@@ -1,69 +1,28 @@
-import { weekWindowIn, zonedPartsIn } from '@ab/time';
-import type { LessonView } from '@ab/schedule';
-import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { useState } from 'react';
-import {
-  buttonVariants,
-  Cartouche,
-  EmptyState,
-  FormAlert,
-  PageHead,
-  Toast,
-  ListSkeleton,
-  t,
-  useNow,
-  useViewerTz,
-  cn,
-  currentWeekStart,
-  HeadActions,
-} from '@ab/web-kit';
-import { NewMeetingMenu } from '@/features/teaching/meetings/NewMeetingMenu';
-import { overviewQuery, proposalsQuery } from '@/features/teaching/schedule/api';
-import { CompactDay } from '@/features/teaching/schedule/grid/CompactDay';
-import { DayBoard } from '@/features/teaching/schedule/grid/DayBoard';
+import { buttonVariants, Cartouche, HeadActions, PageHead, t, Toast } from '@ab/web-kit';
+import { NewMeetingMenu } from '@/features/teaching/meetings';
 import { LessonDrawer } from '@/features/teaching/schedule/lesson/LessonDrawer';
-import { filterLessons } from '@/features/teaching/schedule/lesson/lessons';
-import { boardRows, dayWindow, filterTeachers } from '@/features/teaching/schedule/overview';
 import { ProposalsPanel } from '@/features/teaching/schedule/reschedule/proposals/ProposalsPanel';
 import { ScheduleCounts } from '@/features/teaching/schedule/ScheduleCounts';
-import { ScheduleFilters } from '@/features/teaching/schedule/filters/ScheduleFilters';
 import { ScheduleNav } from '@/features/teaching/schedule/ScheduleNav';
 import { SyncScheduleButton } from '@/features/teaching/schedule/SyncScheduleButton';
-import type { ScheduleSearch } from '@/features/teaching/schedule/filters/search';
-import { WeekGrid } from '@/features/teaching/schedule/grid/WeekGrid';
-import type { BodyProps, WeekScheduleProps } from './WeekSchedule.types';
+import { ScheduleBody } from './ScheduleBody';
+import { useWeekSchedule } from './use-week-schedule';
+import type { WeekScheduleProps } from './WeekSchedule.types';
 
 /**
- * /admin/schedule (R-SCH-01, R-SCH-03, R-SCH-08): the teachers' pending proposals, then every
- * teacher's week (or one day, detailed or compact) in the viewer's zone (docs/34) with hours, time
- * off, load and free time, filters in the URL, one GET /lessons/overview per window. A chip opens
- * its drawer; writes refresh the calendar.
+ * /admin/schedule (R-SCH-01, R-SCH-03, R-SCH-08): the pending proposals, then the academy's day
+ * (detailed or compact), week (calendar or table by teacher) or month in the viewer's zone
+ * (docs/34), filters in the URL, the last choice kept in this browser. A lesson opens its drawer;
+ * writes refresh the calendar.
  */
-export function WeekSchedule({ search, onSearch }: WeekScheduleProps) {
-  const now = useNow();
-  const tz = useViewerTz();
-  const today = zonedPartsIn(now, tz).date;
-  const day = search.view ? (search.day ?? today) : null;
-  const week = search.week ?? currentWeekStart(now, tz);
-  const overview = useQuery(overviewQuery(day ? dayWindow(day, tz) : weekWindowIn(week, tz)));
-  const proposals = useQuery(proposalsQuery);
-  const [openId, setOpenId] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
-  const all = overview.data?.teachers ?? [];
-  const teachers = filterTeachers(all, { program: search.program, gender: search.gender, ids: search.teachers });
-  const teacherIds = new Set(teachers.map((x) => x.id));
-  const shown = filterLessons(overview.data?.lessons ?? [], { status: search.status, showClosed: search.closed, teacherIds });
-  // A proposal's lesson may sit in another week than the one on screen.
-  const open = overview.data?.lessons.find((l) => l.id === openId) ?? proposals.data?.find((l) => l.id === openId);
-  const patch = (p: Partial<ScheduleSearch>) => onSearch({ ...search, ...p });
-  const openLesson = (l: LessonView) => setOpenId(l.id);
-
+export function WeekSchedule(props: WeekScheduleProps) {
+  const s = useWeekSchedule(props);
   return (
     <>
       <PageHead>
         <Cartouche>{t.schedule.title}</Cartouche>
-        {overview.data && <ScheduleCounts shown={shown} />}
+        {s.shown && s.overview.data && <ScheduleCounts shown={s.shown} />}
         {/* Booking is the page's one filled primary; other entries live elsewhere. */}
         <HeadActions
           primary={
@@ -73,7 +32,7 @@ export function WeekSchedule({ search, onSearch }: WeekScheduleProps) {
           }
           more={
             <>
-              <SyncScheduleButton onDone={setNotice} />
+              <SyncScheduleButton onDone={s.setNotice} />
               <div className="max-sm:hidden">
                 <NewMeetingMenu variant="secondary" />
               </div>
@@ -81,58 +40,24 @@ export function WeekSchedule({ search, onSearch }: WeekScheduleProps) {
           }
         />
       </PageHead>
-      <ProposalsPanel onOpen={openLesson} />
+      <ProposalsPanel onOpen={s.openLesson} />
       <div className="mb-3">
-        <ScheduleNav search={search} today={today} onSearch={patch} />
+        <ScheduleNav view={s.view} today={s.today} {...s.nav} />
       </div>
-      {search.view === 'compact' ? (
-        <CompactDay query={overview} search={search} onSearch={patch} onOpen={openLesson} />
-      ) : (
-        <>
-          <ScheduleFilters
-            search={search}
-            teachers={all}
-            onSearch={patch}
-            resultCount={overview.data ? shown.length : undefined}
-          />
-          <Body
-            query={overview}
-            rows={boardRows(teachers, shown, tz)}
-            view={{ day, week, today, now }}
-            onOpen={openLesson}
-          />
-        </>
-      )}
-      {open && <LessonDrawer lesson={open} onClose={() => setOpenId(null)} onDone={setNotice} />}
-      {notice && <Toast message={notice} onDismiss={() => setNotice(null)} />}
-    </>
-  );
-}
-
-function Body({ query, rows, view, onOpen }: BodyProps) {
-  if (query.isError) return <FormAlert>{t.schedule.loadError}</FormAlert>;
-  if (!query.data) return <ListSkeleton />;
-  if (rows.length === 0) {
-    return (
-      <EmptyState
-        title={query.data.teachers.length === 0 ? t.teachers.empty : t.booking.noTeachers}
+      <ScheduleBody
+        mode={s.mode}
+        view={s.view}
+        search={props.search}
+        today={s.today}
+        now={s.now}
+        overview={s.overview}
+        month={s.month}
+        onSearch={s.patch}
+        onOpen={s.openLesson}
+        onDay={s.nav.onDay}
       />
-    );
-  }
-  return (
-    <div aria-busy={query.isPlaceholderData || undefined} className={cn(query.isPlaceholderData && 'opacity-60')}>
-      {view.day ? (
-        <DayBoard day={view.day} rows={rows} now={view.now} onOpen={onOpen} />
-      ) : (
-        <WeekGrid
-          week={view.week}
-          today={view.today}
-          lessons={rows.flatMap((r) => [...r.days.values()].flat())}
-          teachers={rows.map((r) => r.teacher)}
-          now={view.now}
-          onOpen={onOpen}
-        />
-      )}
-    </div>
+      {s.open && <LessonDrawer lesson={s.open} onClose={s.closeLesson} onDone={s.setNotice} />}
+      {s.notice && <Toast message={s.notice} onDismiss={s.closeNotice} />}
+    </>
   );
 }

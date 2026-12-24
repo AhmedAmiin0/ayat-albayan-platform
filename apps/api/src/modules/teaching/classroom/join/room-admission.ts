@@ -25,7 +25,7 @@ interface Admission {
 export const GUEST_TOKEN_TTL_S = 15 * 60;
 
 /** A guest's or guardian's lifetime is capped; staff get what they asked (else the default). */
-const ttlOf = (input: Admission): number | undefined =>
+export const ttlOf = (input: { role: JoinRole; ttlSeconds?: number }): number | undefined =>
   isFamilySide(input.role)
     ? Math.min(input.ttlSeconds ?? GUEST_TOKEN_TTL_S, GUEST_TOKEN_TTL_S)
     : input.ttlSeconds;

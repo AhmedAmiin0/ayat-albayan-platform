@@ -16,9 +16,8 @@ import { lineEnvs, loadEnv } from '@/config/env/env';
 import { asResponse } from '@/common/http/returns';
 import { shownBody } from '@/common/infra/crm-history/crm-history-link';
 import { orFilterTerm } from '@/common/db/or-filter';
-import { onGraph, windowless } from '@/modules/messaging/whatsapp';
+import { onGraph, onLastLine, windowless } from '@/modules/messaging/whatsapp';
 import type { FamilyTag } from '@/modules/messaging/inbox/people/thread-people.mapper';
-import { onLastLine } from '@/modules/messaging/inbox/send/last-line';
 
 export type ThreadRow = Tables<'v_threads'>;
 
