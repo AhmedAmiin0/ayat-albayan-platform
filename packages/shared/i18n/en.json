@@ -11711,6 +11711,7 @@
         "archiveSpoken": "Archive {name}",
         "saved": "Change saved.",
         "failed": "The change was not saved. Check your connection and try again.",
+        "gone": "This row no longer exists. The list reloaded.",
         "save": "Save"
       }
     },

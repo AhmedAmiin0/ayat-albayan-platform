@@ -27,14 +27,14 @@ async function world(tx: Tx) {
   return { admin, contact, pipeline: p.id, one, two, deal };
 }
 
-const page = (
-  tx: Tx,
-  w: { admin: string; pipeline: string; one: string },
-  at: Date | null,
-  after: string | null,
-) => tx`select deal_id from public.crm_deal_cards(${w.admin}::uuid,
-    ${w.pipeline}::uuid, 'all', null, ${w.one}::uuid, ${at}::timestamptz, ${after}::uuid, 10,
-    null)`;
+interface Mark {
+  at: Date | null;
+  after: string | null;
+}
+
+const page = (tx: Tx, w: { admin: string; pipeline: string; one: string }, m: Mark) =>
+  tx`select deal_id from public.crm_deal_cards(${w.admin}::uuid, ${w.pipeline}::uuid, 'all', null,
+    ${w.one}::uuid, ${m.at}::timestamptz, ${m.after}::uuid, 10, null)`;
 
 async function titlesOf(tx: Tx, input: { viewer: string; contact: string }) {
   const [c] = await tx<{ id: string }[]>`select id from public.conversations
@@ -62,9 +62,9 @@ test.describe('crm deal cards (20261230000140)', () => {
   test('half a page mark is refused, a whole one pages on', async () => {
     await rolledBack(async (tx) => {
       const w = await world(tx);
-      expect(await code(tx, () => page(tx, w, new Date(), null))).toBe('22023');
-      expect(await code(tx, () => page(tx, w, null, w.deal))).toBe('22023');
-      expect(await page(tx, w, new Date('2000-01-01'), w.deal)).toEqual([]);
+      expect(await code(tx, () => page(tx, w, { at: new Date(), after: null }))).toBe('22023');
+      expect(await code(tx, () => page(tx, w, { at: null, after: w.deal }))).toBe('22023');
+      expect(await page(tx, w, { at: new Date('2000-01-01'), after: w.deal })).toEqual([]);
     });
   });
 

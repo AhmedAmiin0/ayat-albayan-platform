@@ -42,7 +42,14 @@ export function StagesPage() {
           )
         }
       </QueryState>
-      {v.editing !== null && <NameDialog edit={v.editing} onClose={v.closeEditing} />}
+      {v.editing !== null && (
+        <NameDialog
+          edit={v.editing}
+          onSaved={() => v.savedEditing(v.editingN)}
+          onFailed={(text) => v.failedEditing(v.editingN, text)}
+          onClose={v.closeEditing}
+        />
+      )}
       {v.archiving !== null && (
         <ArchiveDialog
           target={v.archiving}

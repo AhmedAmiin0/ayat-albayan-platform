@@ -20,9 +20,12 @@ export const createWrite = crmPipelinesWriteMutation(
       : pipelinesCalls.createStage({ id: ask.pipelineId, body: { name: ask.name } }),
 );
 
-/** A refused write in words: the 409 by name, anything else the failure sentence. */
+const GONE = 404;
+
+/** A refused write in words: a row gone (404), the 409 by name, anything else the failure. */
 export function orderErrorText(error: unknown): string | null {
   if (error === null) return null;
+  if (error instanceof ApiError && error.status === GONE) return P.stagesPage.gone;
   const body = error instanceof ApiError ? pipelinesRefusalSchema.safeParse(error.body) : null;
   return body?.success === true ? P.errors[body.data.code] : P.stagesPage.failed;
 }

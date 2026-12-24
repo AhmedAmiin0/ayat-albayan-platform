@@ -14,7 +14,7 @@ export function developBody(file: string, fn: string): string {
   return sql.slice(start, sql.indexOf('end $$;', start) + 'end $$;'.length);
 }
 
-/** Every row outside deals that holds one of the contacts, the merges and this transaction's events. */
+/** Every row outside deals holding one of the contacts, the merges and this run's events. */
 export async function contactState(tx: Tx, ids: readonly string[]): Promise<unknown[]> {
   const tables = await tx<{ t: string }[]>`select c.table_name as t
     from information_schema.columns c join information_schema.tables x
@@ -42,7 +42,7 @@ export async function contactState(tx: Tx, ids: readonly string[]): Promise<unkn
 
 const UNDO = new Error('undo');
 
-/** Runs `work` (after installing `body`, when given) and answers the rows it left, then undoes it. */
+/** Runs `work` (after installing `body`, if given), answers the rows it left, then undoes it. */
 export async function stateAfter(
   tx: Tx,
   input: { body: string | null; ids: readonly string[] },
