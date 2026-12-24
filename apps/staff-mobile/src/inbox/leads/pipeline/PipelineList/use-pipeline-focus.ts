@@ -7,8 +7,8 @@ import { nextCard } from './pipeline-list.helpers';
 type Focus = NonNullable<SheetProps['returnFocus']>['current'];
 
 /**
- * Where the reader goes when the move sheet closes: back to the card it opened from, or after a
- * move to the next card of the old stage, else the view's heading (the kit's pills take no ref).
+ * Where the reader goes when the move sheet closes: back to the move button it opened from, or
+ * after a move to the next card's button, else the view's heading (the kit's pills take no ref).
  */
 export function usePipelineFocus() {
   const titleRef = useRef<AppTextNode>(null);
