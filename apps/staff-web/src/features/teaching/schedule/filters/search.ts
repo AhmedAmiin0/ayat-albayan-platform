@@ -28,6 +28,7 @@ const closed = z.union([z.literal(true), z.literal('true')]).transform((): true 
  * - `view=day|compact` and `day=YYYY-MM-DD`: one day, the detailed board or the compact list;
  * - `week=YYYY-MM-DD` (snapped to its Saturday) and `layout=calendar|table`;
  * - `month=YYYY-MM`.
+ * `day` stays beside the week or month anchor: the picked day, opened again on a switch back.
  * `period=day|week|month` names the period outright. With neither a period nor an anchor the
  * browser's last choice decides, and so do the day's style and the week's layout when absent.
  */
@@ -71,8 +72,8 @@ const only = <T>(keep: boolean, value: T): T | undefined => (keep ? value : unde
 
 /**
  * Route `validateSearch`: bad values are dropped, any week date snaps to its Saturday, an anchor
- * of another period is dropped. The old `?teacher=<id>` (journeys 1 and 4) reads as one picked
- * teacher.
+ * of another period is dropped, and so is a picked day when no period is named. The old
+ * `?teacher=<id>` (journeys 1 and 4) reads as one picked teacher.
  */
 export function parseScheduleSearch(raw: Record<string, unknown>): ScheduleSearch {
   const s = searchSchema.parse(raw);
@@ -81,7 +82,7 @@ export function parseScheduleSearch(raw: Record<string, unknown>): ScheduleSearc
     ...s,
     teachers: s.teachers ?? teacherIds.parse(raw.teacher),
     view: only(period === 'day', s.view),
-    day: only(period === 'day', s.day),
+    day: only(period !== undefined, s.day),
     week: only(period === 'week', s.week),
     month: only(period === 'month', s.month),
     layout: only(period === 'week' || period === undefined, s.layout),

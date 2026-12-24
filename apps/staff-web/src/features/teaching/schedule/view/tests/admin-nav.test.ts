@@ -25,7 +25,7 @@ describe('adminNav', () => {
     on.onPeriod('month');
     expect(store.getState()).toMatchObject({ period: 'month', weekStyle: 'table' });
     expect(patch).toHaveBeenCalledWith(
-      expect.objectContaining({ month: undefined, layout: undefined }),
+      expect.objectContaining({ month: '2026-10', day: '2026-10-17', layout: undefined }),
     );
   });
 

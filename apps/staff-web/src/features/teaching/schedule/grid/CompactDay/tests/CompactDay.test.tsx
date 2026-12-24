@@ -132,7 +132,9 @@ describe('CompactDay — the admin compact day', () => {
     fireEvent.click(screen.getByRole('button', { name: t.schedule.viewDetailed }));
     expect(onSearch).toHaveBeenLastCalledWith({ view: 'day', day: '2026-10-04' });
     fireEvent.click(screen.getByRole('button', { name: t.schedule.viewWeek }));
-    expect(onSearch).toHaveBeenLastCalledWith({});
+    expect(onSearch).toHaveBeenLastCalledWith(
+      expect.objectContaining({ week: '2026-10-03', day: '2026-10-04', view: undefined }),
+    );
   });
 
   it('from the week the period switch opens today’s day in the style this browser keeps', async () => {

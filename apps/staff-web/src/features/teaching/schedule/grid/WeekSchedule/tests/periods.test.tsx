@@ -103,12 +103,12 @@ describe('WeekSchedule periods (R-SCH-01)', () => {
     expect(onSearch).toHaveBeenLastCalledWith(expect.objectContaining({ month: '2026-11' }));
   });
 
-  it('the period switch keeps the date and leaves the current period out of the URL', async () => {
+  it('the period switch keeps the date in the URL; only today is left out', async () => {
     const onSearch = draw({ week: '2026-10-17' });
     await screen.findByTestId('calendar-week');
     fireEvent.click(screen.getByRole('button', { name: t.schedule.viewMonth }));
     expect(onSearch).toHaveBeenLastCalledWith(
-      expect.objectContaining({ month: undefined, week: undefined }),
+      expect.objectContaining({ month: '2026-10', day: '2026-10-17', week: undefined }),
     );
     expect(adminScheduleView.getState().period).toBe('month');
   });

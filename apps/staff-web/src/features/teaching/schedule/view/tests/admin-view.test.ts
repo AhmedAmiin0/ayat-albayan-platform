@@ -56,9 +56,15 @@ describe('navigation patches', () => {
     expect(stepPatch(month, { by: 1, today: TODAY })).toMatchObject({ month: '2026-12' });
   });
 
-  it('switching the period keeps the date, today while the period holds it', () => {
-    expect(periodPatch(day, { to: 'week', today: TODAY })).toMatchObject({ week: undefined });
-    expect(periodPatch(day, { to: 'month', today: TODAY })).toMatchObject({ month: undefined });
+  it('switching the period keeps the picked date; today stays out of the URL', () => {
+    expect(periodPatch(day, { to: 'week', today: TODAY })).toMatchObject({
+      week: '2026-10-03',
+      day: '2026-10-09',
+    });
+    expect(periodPatch(day, { to: 'month', today: TODAY })).toMatchObject({
+      month: '2026-10',
+      day: '2026-10-09',
+    });
     const later = at({ week: '2026-10-17' });
     expect(periodPatch(later, { to: 'day', today: TODAY })).toMatchObject({
       view: 'compact',

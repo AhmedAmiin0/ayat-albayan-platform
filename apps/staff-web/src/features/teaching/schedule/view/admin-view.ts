@@ -19,17 +19,28 @@ const DATE_OF: Readonly<Record<SchedulePeriod, (s: ScheduleSearch) => string | u
   month: (s) => (s.month ? `${s.month}-01` : undefined),
 };
 
-/** What the screen shows: the URL first, then the browser's last choice; no anchor = today. */
+/** The period's own anchor, or today when there is none or it is the current period. */
+function anchorOf(period: SchedulePeriod, o: { s: ScheduleSearch; today: string }): string {
+  const anchor = DATE_OF[period](o.s);
+  return anchor === undefined || isCurrentPeriod(period, anchor, o.today) ? o.today : anchor;
+}
+
+/**
+ * What the screen shows: the URL first, then the browser's last choice; no anchor = today. The
+ * picked `day` is drawn around while it lies in the shown week or month.
+ */
 export function resolveView(
   s: ScheduleSearch,
   o: { saved: SavedScheduleView; today: string },
 ): AdminView {
   const period = urlPeriod(s) ?? o.saved.period;
+  const anchor = anchorOf(period, { s, today: o.today });
+  const picked = s.day ?? anchor;
   return {
     period,
     dayStyle: s.view ? STYLE_OF_VIEW[s.view] : o.saved.dayStyle,
     weekStyle: s.layout ?? o.saved.weekStyle,
-    date: DATE_OF[period](s) ?? o.today,
+    date: isCurrentPeriod(period, picked, anchor) ? picked : anchor,
   };
 }
 
@@ -63,15 +74,18 @@ export const todayPatch = (view: AdminView, today: string) => moveTo(view, { dat
 
 const RESET = { period: undefined, view: undefined, tab: undefined, layout: undefined };
 
+/**
+ * A switch keeps the picked day in the URL beside the new anchor, so switching back opens it
+ * again; only today is left out, with its anchor. A step moves away from it and drops it.
+ */
 function switchTo(view: AdminView, o: { to: SchedulePeriod; date: string; today: string }) {
-  return { ...RESET, ...moveTo({ ...view, period: o.to }, { date: o.date, today: o.today }) };
+  const patch = { ...anchorPatch({ ...view, period: o.to }, o.date), day: o.date };
+  return { ...RESET, ...withoutCurrent(patch, o.date === o.today) };
 }
 
-/** Another period on the same date (today while the shown period holds it). */
-export function periodPatch(view: AdminView, o: { to: SchedulePeriod; today: string }) {
-  const date = isCurrentPeriod(view.period, view.date, o.today) ? o.today : view.date;
-  return switchTo(view, { to: o.to, date, today: o.today });
-}
+/** Another period on the same picked date. */
+export const periodPatch = (view: AdminView, o: { to: SchedulePeriod; today: string }) =>
+  switchTo(view, { to: o.to, date: view.date, today: o.today });
 
 /** The detailed board or the compact list; the compact tab goes with it. */
 export const dayStylePatch = (style: DayStyle): Partial<ScheduleSearch> => ({
