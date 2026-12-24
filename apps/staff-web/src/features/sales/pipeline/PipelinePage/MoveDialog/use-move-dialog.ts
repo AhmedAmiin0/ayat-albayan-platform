@@ -8,7 +8,8 @@ import { stageRows } from './move-dialog.helpers';
 const P = t.crm.pipeline;
 
 const confirmOf = (props: MoveDialogProps, stage: LeadStatus | null) =>
-  props.card.moves.find((m) => m.stage === stage && m.kind === 'confirm') ?? null;
+  props.card.moves.find((m) => m.stage === stage && m.kind === 'confirm' && m.reason !== null) ??
+  null;
 
 /** Focus once the step has rendered (the clicked button is gone by then). */
 const focusLater = (selector: string): void => {

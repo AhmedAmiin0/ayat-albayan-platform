@@ -7,7 +7,7 @@ export function StageRow({ row, disabled, onPick }: StageRowProps) {
     return (
       <li className="grid gap-0.5 rounded-md border border-rule px-3 py-2">
         <span className="font-semibold wrap-anywhere">{row.label}</span>
-        <span className="text-sm text-ink-2">{row.text}</span>
+        {row.text !== '' && <span className="text-sm text-ink-2">{row.text}</span>}
       </li>
     );
   return (
