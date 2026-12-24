@@ -107,6 +107,11 @@ GET /crm/inbox/conversations/:id/notes access=inbox.notes guards=CrmSectionGuard
 GET /crm/inbox/team access=inbox.assign guards=CrmSectionGuard,PreviewReadOnlyGuard code=- CrmInboxListController.team
 GET /crm/pipeline access=pipeline.read guards=CrmSectionGuard code=- CrmPipelineController.board
 GET /crm/pipeline/cards access=pipeline.read guards=CrmSectionGuard code=- CrmPipelineController.cards
+GET /crm/pipeline/contacts access=pipeline.move guards=CrmSectionGuard code=- CrmDealsController.contacts
+GET /crm/pipeline/custom access=pipeline.read guards=CrmSectionGuard code=- CrmDealsController.board
+GET /crm/pipeline/custom/cards access=pipeline.read guards=CrmSectionGuard code=- CrmDealsController.cards
+GET /crm/pipeline/deals access=pipeline.read guards=CrmSectionGuard code=- CrmDealsController.ofChat
+GET /crm/pipelines access=pipeline.read guards=CrmSectionGuard code=- CrmPipelinesController.list
 GET /crm/tags access=contacts.read guards=CrmSectionGuard code=- CrmTagsController.list
 GET /dashboard/summary access=dashboard.read guards=- code=- DashboardController.summary
 GET /dashboard/work access=dashboard.read guards=- code=- DashboardController.work
@@ -351,6 +356,9 @@ PATCH /config/entries/:key access=settings.write guards=- code=- ConfigEntriesCo
 PATCH /crm/contact-views/:id access=contacts.read guards=CrmSectionGuard code=- CrmViewsController.rename
 PATCH /crm/contacts/:id access=contacts.edit guards=CrmSectionGuard code=- CrmContactController.edit
 PATCH /crm/fields/:id access=fields.manage guards=CrmSectionGuard code=- CrmFieldsController.edit
+PATCH /crm/pipeline/deals/:id access=pipeline.move guards=CrmSectionGuard code=- CrmDealsController.update
+PATCH /crm/pipelines/:id access=pipeline.manage guards=CrmSectionGuard code=- CrmPipelinesController.update
+PATCH /crm/pipelines/stages/:id access=pipeline.manage guards=CrmSectionGuard code=- CrmPipelinesController.updateStage
 PATCH /crm/tags/:id access=tags.manage guards=CrmSectionGuard code=- CrmTagsController.edit
 PATCH /expenses/:id access=expenses.write guards=- code=- ExpensesController.update
 PATCH /guardians/:id access=guardians.write guards=- code=- GuardiansController.update
@@ -456,7 +464,11 @@ POST /crm/inbox/conversations/:id/notes access=inbox.notes guards=CrmSectionGuar
 POST /crm/inbox/conversations/:id/read access=inbox.read guards=CrmSectionGuard,PreviewReadOnlyGuard code=204 CrmInboxMarksController.read
 POST /crm/inbox/conversations/:id/status access=inbox.close guards=CrmSectionGuard,PreviewReadOnlyGuard code=200 CrmInboxStateController.status
 POST /crm/inbox/conversations/:id/viewing access=inbox.read guards=CrmSectionGuard,PreviewReadOnlyGuard code=204 CrmInboxMarksController.viewing
+POST /crm/pipeline/deals access=pipeline.move guards=CrmSectionGuard code=- CrmDealsController.create
+POST /crm/pipeline/deals/:id/move access=pipeline.move guards=CrmSectionGuard code=200 CrmDealsController.move
 POST /crm/pipeline/leads/:id/move access=pipeline.move guards=CrmSectionGuard code=200 CrmPipelineController.move
+POST /crm/pipelines access=pipeline.manage guards=CrmSectionGuard code=- CrmPipelinesController.create
+POST /crm/pipelines/:id/stages access=pipeline.manage guards=CrmSectionGuard code=- CrmPipelinesController.createStage
 POST /crm/tags access=tags.manage guards=CrmSectionGuard code=201 CrmTagsController.create
 POST /expense-categories access=expenses.write guards=- code=- ExpenseCategoriesController.create
 POST /expenses access=expenses.write guards=- code=- ExpensesController.create
@@ -654,6 +666,7 @@ POST /webhooks/evolution/:instance access=public guards=- code=200 EvolutionWebh
 POST /webhooks/kapso access=public guards=- code=200 KapsoWebhookController.receive
 POST /webhooks/wacrm access=public guards=- code=200 WacrmWebhookController.receive
 POST /webhooks/whatsapp access=public guards=- code=200 WebhookController.receive
+PUT /admin/crm/pipeline/source access=settings.write guards=CrmSectionGuard code=- CrmPipelinesController.source
 PUT /admin/crm/sections/:section access=settings.write guards=- code=- CrmSectionsController.save
 PUT /admin/google/drive access=settings.write guards=- code=- GoogleAdminController.drive
 PUT /admin/google/settings access=settings.write guards=- code=- GoogleAdminController.settings
