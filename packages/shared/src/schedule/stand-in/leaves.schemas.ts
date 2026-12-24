@@ -1,4 +1,4 @@
-import { id, instant } from '@ab/core';
+import { id, instant, timeZone } from '@ab/core';
 import { z } from 'zod';
 
 /**
@@ -12,7 +12,8 @@ export type LeaveChoice = z.infer<typeof leaveChoiceSchema>;
 /** A leave that still has open lessons; the kind and reason of a leave are never here. */
 export const leaveWithLessonsSchema = z.object({
   time_off_id: id(),
-  teacher: z.object({ id: id(), name: z.string() }),
+  /** `tz`: the zone the days were entered in; without it a client shows them in its own. */
+  teacher: z.object({ id: id(), name: z.string(), tz: timeZone.optional() }),
   starts_at: instant,
   ends_at: instant,
   left: z.int().min(1),

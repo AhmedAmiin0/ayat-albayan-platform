@@ -32,6 +32,14 @@ describe('standInRoutes (docs/81 §5)', () => {
     expect(routes.leaves.response.parse(answer)).toEqual({ ...answer, leaves: [leave] });
   });
 
+  it('gives the zone the days of a leave are written in, when the server knows it', () => {
+    const at = '2027-01-16T21:00:00.000Z';
+    const span = { starts_at: at, ends_at: '2027-01-19T21:00:00.000Z', left: 1, next: at };
+    const leave = { time_off_id: ID, teacher: { ...teacher, tz: 'Africa/Cairo' }, ...span };
+    const parsed = routes.leaves.response.parse({ server_now: NOW, left: 1, leaves: [leave] });
+    expect(parsed.leaves[0]?.teacher.tz).toBe('Africa/Cairo');
+  });
+
   it('takes a leave id only for «as usual»', () => {
     expect(routes.keep.body.safeParse({ time_off_id: ID }).success).toBe(true);
     expect(routes.keep.body.safeParse({}).success).toBe(false);
