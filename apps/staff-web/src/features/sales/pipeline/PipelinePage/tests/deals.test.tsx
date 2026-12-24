@@ -3,7 +3,11 @@ import { mockCall } from '@ab/testing/mock-call';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, t } from '@ab/web-kit';
-import { answerDealBoard, DEAL_KEYS } from '@/features/sales/pipeline/testing/deal-api';
+import {
+  answerDealBoard,
+  answerDealPage,
+  DEAL_KEYS,
+} from '@/features/sales/pipeline/testing/deal-api';
 import { aBoard, answerBoard, pipelineCalls } from '@/features/sales/pipeline/testing/pipeline-api';
 import { renderPipeline } from '@/features/sales/pipeline/testing/pipeline-harness';
 
@@ -105,5 +109,20 @@ describe('the deal board (custom source)', () => {
     expect(
       within(dialog).getByRole<HTMLSelectElement>('combobox', { name: new RegExp(D.stage) }).value,
     ).toBe(board.stages[1]?.id);
+  });
+
+  it('the list tab pages one stage of the chosen pipeline, 25 a page', async () => {
+    const onSearch = vi.fn();
+    answerDealBoard(mockApi, board);
+    answerDealPage(mockApi, { stage: deal.stage_id, items: [deal], next: 'c2' });
+    renderPipeline({ keys, source: 'custom', onSearch, search: { tab: 'list' } });
+    expect(await screen.findByRole('article', { name: 'باقة الأخوين' })).toBeTruthy();
+    const read = mockApi.reads().find((r) => r.path.startsWith('/crm/pipeline/custom/cards'));
+    expect(read?.path).toContain(`pipeline=${board.pipeline.id}`);
+    expect(read?.path).toContain(`stage=${deal.stage_id}`);
+    expect(read?.path).toContain('limit=25');
+    const pager = screen.getByRole('navigation', { name: P.title });
+    fireEvent.click(within(pager).getByRole('button', { name: P.states.next }));
+    expect(onSearch).toHaveBeenLastCalledWith(expect.objectContaining({ after: ['c2'] }));
   });
 });
