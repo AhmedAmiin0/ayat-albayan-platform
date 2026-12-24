@@ -1,0 +1,720 @@
+{
+  "answers": {
+    "DELETE /admin/numbers/:id/secrets/:name": {
+      ".secrets": [
+        "access_token",
+        "app_secret",
+        "evolution_cloud_token",
+        "evolution_proxy_password",
+        "evolution_token"
+      ],
+      ".evolution.sync.parts": ["instance", "proxy", "settings", "webhook"]
+    },
+    "GET /admin/google/status": {
+      ".counts": ["failed", "gone", "pending", "skipped", "synced"]
+    },
+    "GET /admin/numbers": {
+      "[].secrets": [
+        "access_token",
+        "app_secret",
+        "evolution_cloud_token",
+        "evolution_proxy_password",
+        "evolution_token"
+      ],
+      "[].evolution.sync.parts": ["instance", "proxy", "settings", "webhook"]
+    },
+    "GET /admin/numbers/:id/evolution/sync": {
+      ".parts": ["instance", "proxy", "settings", "webhook"]
+    },
+    "GET /books/:id/text": {
+      ".book": ["author", "chapters", "died_hijri", "source_urls", "title"],
+      ".book.chapters[]": ["title", "verses"],
+      ".book.chapters[].verses[]": ["ajuz", "n", "sadr"]
+    },
+    "GET /crm/contact-views": {
+      ".items[].filters": ["channel", "field", "owner", "q", "stage", "tag", "value", "view"]
+    },
+    "GET /crm/contacts/counts": {
+      "": ["all", "guardians", "leads", "unowned"]
+    },
+    "GET /dashboard/summary": {
+      ".funnel": [
+        "contacted",
+        "converted",
+        "interested_no_slot",
+        "lost",
+        "new",
+        "no_reply",
+        "trial_booked",
+        "trial_done"
+      ],
+      ".lessons_by_status": [
+        "cancelled_by_admin",
+        "cancelled_by_teacher",
+        "completed",
+        "confirmed",
+        "excused",
+        "late",
+        "no_show",
+        "rescheduled",
+        "scheduled"
+      ]
+    },
+    "GET /lessons/:id/book-pages": {
+      "": ["expires_at", "pages"],
+      ".pages[]": ["book_id", "h", "marks", "page", "title", "url", "version", "w"],
+      ".pages[].marks[]#1": ["id", "kind", "note", "x", "y"],
+      ".pages[].marks[]#2": ["color", "h", "id", "kind", "w", "x", "y"]
+    },
+    "GET /lessons/:id/page-marks": {
+      "": ["marks"],
+      ".marks[]": [
+        "book_id",
+        "book_title",
+        "half",
+        "kind",
+        "letter_text",
+        "note",
+        "page",
+        "student_id",
+        "verse",
+        "word_text"
+      ]
+    },
+    "GET /lessons/:id/report-form": {
+      ".entries[].report.content.wordMarks[]": ["kind", "text", "word"],
+      ".entries[].report.content.pageLines[]": [
+        "book",
+        "book_id",
+        "highlight",
+        "mistake",
+        "notes",
+        "page",
+        "tajweed"
+      ],
+      ".entries[].report.content.verseMarks[]": [
+        "book",
+        "book_id",
+        "half",
+        "kind",
+        "letter",
+        "note",
+        "verse",
+        "word"
+      ],
+      ".entries[].memory.last": ["new", "recited", "revision"]
+    },
+    "GET /lessons/:id/word-marks": {
+      "": ["marks"],
+      ".marks[]": ["kind", "student_id", "word"]
+    },
+    "GET /portal/students/:id/channel/lesson-window": {
+      "": ["next", "server_now"],
+      ".next": ["closes_at", "ends_at", "lesson_id", "opens_at", "starts_at", "state"]
+    },
+    "GET /portal/students/:id/channel/running-lesson": {
+      "": ["running", "server_now"],
+      ".running": ["ends_at", "inside", "lesson_id", "started_at"]
+    },
+    "GET /public/report-pages/:publicId": {
+      ".report.content.wordMarks[]": ["kind", "text", "word"],
+      ".report.content.pageLines[]": [
+        "book",
+        "book_id",
+        "highlight",
+        "mistake",
+        "notes",
+        "page",
+        "tajweed"
+      ],
+      ".report.content.verseMarks[]": [
+        "book",
+        "book_id",
+        "half",
+        "kind",
+        "letter",
+        "note",
+        "verse",
+        "word"
+      ]
+    },
+    "GET /public/teacher-report/:token": {
+      ".entries[].report.content.wordMarks[]": ["kind", "text", "word"],
+      ".entries[].report.content.pageLines[]": [
+        "book",
+        "book_id",
+        "highlight",
+        "mistake",
+        "notes",
+        "page",
+        "tajweed"
+      ],
+      ".entries[].report.content.verseMarks[]": [
+        "book",
+        "book_id",
+        "half",
+        "kind",
+        "letter",
+        "note",
+        "verse",
+        "word"
+      ],
+      ".entries[].memory.last": ["new", "recited", "revision"]
+    },
+    "GET /report-pages/:publicId": {
+      ".report.content.wordMarks[]": ["kind", "text", "word"],
+      ".report.content.pageLines[]": [
+        "book",
+        "book_id",
+        "highlight",
+        "mistake",
+        "notes",
+        "page",
+        "tajweed"
+      ],
+      ".report.content.verseMarks[]": [
+        "book",
+        "book_id",
+        "half",
+        "kind",
+        "letter",
+        "note",
+        "verse",
+        "word"
+      ]
+    },
+    "GET /report-pages/by-report/:id": {
+      ".report.content.wordMarks[]": ["kind", "text", "word"],
+      ".report.content.pageLines[]": [
+        "book",
+        "book_id",
+        "highlight",
+        "mistake",
+        "notes",
+        "page",
+        "tajweed"
+      ],
+      ".report.content.verseMarks[]": [
+        "book",
+        "book_id",
+        "half",
+        "kind",
+        "letter",
+        "note",
+        "verse",
+        "word"
+      ]
+    },
+    "GET /reports/:id": {
+      ".content.wordMarks[]": ["kind", "text", "word"],
+      ".content.pageLines[]": [
+        "book",
+        "book_id",
+        "highlight",
+        "mistake",
+        "notes",
+        "page",
+        "tajweed"
+      ],
+      ".content.verseMarks[]": [
+        "book",
+        "book_id",
+        "half",
+        "kind",
+        "letter",
+        "note",
+        "verse",
+        "word"
+      ]
+    },
+    "GET /sales/people": {
+      "[]": ["id", "name", "open_leads"]
+    },
+    "GET /sales/registration-check": {
+      "": ["found", "matches", "more"],
+      ".matches[]": ["code", "name", "status", "teacher_name"]
+    },
+    "GET /sales/students/:id": {
+      ".attendance.totals": ["absent", "cancelled", "excused", "present", "unmarked"]
+    },
+    "GET /sales/students/:id/attendance": {
+      "": ["items", "mine", "month", "months", "totals"],
+      ".items[]": [
+        "attendance",
+        "cancel_reason",
+        "duration_min",
+        "is_makeup",
+        "is_rescheduled",
+        "is_trial",
+        "kind",
+        "lesson_id",
+        "move_reason",
+        "moved_from",
+        "moved_to",
+        "report",
+        "report_id",
+        "report_sent",
+        "starts_at",
+        "status",
+        "teacher_name"
+      ],
+      ".items[].report": ["can_edit", "edit_until", "sent_at", "status", "submitted_at"],
+      ".totals": [
+        "absent",
+        "cancelled_by_admin",
+        "cancelled_by_teacher",
+        "excused",
+        "held",
+        "late",
+        "rescheduled",
+        "unmarked"
+      ]
+    },
+    "GET /sales/teachers/:id/overview": {
+      ".attendance.totals": [
+        "cancelled_by_admin",
+        "cancelled_by_teacher",
+        "held",
+        "other",
+        "student_absent"
+      ]
+    },
+    "GET /settings": {
+      ".recording_consent_notice": ["ar", "en"],
+      ".academy_contact": ["email", "site"]
+    },
+    "GET /students/:id/attendance": {
+      "": ["items", "mine", "month", "months", "totals"],
+      ".items[]": [
+        "attendance",
+        "cancel_reason",
+        "duration_min",
+        "is_makeup",
+        "is_rescheduled",
+        "is_trial",
+        "kind",
+        "lesson_id",
+        "move_reason",
+        "moved_from",
+        "moved_to",
+        "report",
+        "report_id",
+        "report_sent",
+        "starts_at",
+        "status",
+        "teacher_name"
+      ],
+      ".items[].report": ["can_edit", "edit_until", "sent_at", "status", "submitted_at"],
+      ".totals": [
+        "absent",
+        "cancelled_by_admin",
+        "cancelled_by_teacher",
+        "excused",
+        "held",
+        "late",
+        "rescheduled",
+        "unmarked"
+      ]
+    },
+    "GET /students/:id/reports": {
+      ".series[].rubrics": [
+        "commitment",
+        "engagement",
+        "memorization",
+        "recitation",
+        "revision",
+        "tajweed"
+      ]
+    },
+    "GET /students/status-counts": {
+      "": [
+        "active",
+        "churned",
+        "expired",
+        "new",
+        "paused",
+        "pending_renewal",
+        "pending_subscription",
+        "trial"
+      ]
+    },
+    "GET /teachers/me/channels/:id/lesson-window": {
+      "": ["next", "server_now"],
+      ".next": ["closes_at", "ends_at", "lesson_id", "opens_at", "starts_at", "state"]
+    },
+    "GET /teachers/me/channels/:id/running-lesson": {
+      "": ["running", "server_now"],
+      ".running": ["ends_at", "inside", "lesson_id", "started_at"]
+    },
+    "GET /teachers/me/running-lessons": {
+      "": ["items", "server_now"],
+      ".items[]": ["ends_at", "inside", "lesson_id", "started_at", "student_id"]
+    },
+    "GET /teachers/me/students/:id": {
+      "": ["code", "course", "id", "name", "status", "upcoming"],
+      ".course": [
+        "ended_at",
+        "lessons_remaining",
+        "lessons_total",
+        "lessons_used",
+        "projected_end_at",
+        "starts_on",
+        "stopped_at"
+      ],
+      ".upcoming[]": [
+        "attendance",
+        "cancel_reason",
+        "duration_min",
+        "is_makeup",
+        "is_rescheduled",
+        "is_trial",
+        "kind",
+        "lesson_id",
+        "move_reason",
+        "moved_from",
+        "moved_to",
+        "report",
+        "report_id",
+        "report_sent",
+        "starts_at",
+        "status",
+        "teacher_name"
+      ],
+      ".upcoming[].report": ["can_edit", "edit_until", "sent_at", "status", "submitted_at"]
+    },
+    "GET /teachers/me/students/:id/attendance": {
+      "": ["items", "mine", "month", "months", "totals"],
+      ".items[]": [
+        "attendance",
+        "cancel_reason",
+        "duration_min",
+        "is_makeup",
+        "is_rescheduled",
+        "is_trial",
+        "kind",
+        "lesson_id",
+        "move_reason",
+        "moved_from",
+        "moved_to",
+        "report",
+        "report_id",
+        "report_sent",
+        "starts_at",
+        "status",
+        "teacher_name"
+      ],
+      ".items[].report": ["can_edit", "edit_until", "sent_at", "status", "submitted_at"],
+      ".totals": [
+        "absent",
+        "cancelled_by_admin",
+        "cancelled_by_teacher",
+        "excused",
+        "held",
+        "late",
+        "rescheduled",
+        "unmarked"
+      ]
+    },
+    "PATCH /admin/numbers/:id": {
+      ".secrets": [
+        "access_token",
+        "app_secret",
+        "evolution_cloud_token",
+        "evolution_proxy_password",
+        "evolution_token"
+      ],
+      ".evolution.sync.parts": ["instance", "proxy", "settings", "webhook"]
+    },
+    "PATCH /crm/contact-views/:id": {
+      ".filters": ["channel", "field", "owner", "q", "stage", "tag", "value", "view"]
+    },
+    "PATCH /me/locale": {
+      "": ["locale"]
+    },
+    "PATCH /settings": {
+      ".recording_consent_notice": ["ar", "en"],
+      ".academy_contact": ["email", "site"]
+    },
+    "POST /admin/google/disconnect": {
+      ".counts": ["failed", "gone", "pending", "skipped", "synced"]
+    },
+    "POST /admin/google/discover": {
+      ".counts": ["failed", "gone", "pending", "skipped", "synced"]
+    },
+    "POST /admin/numbers": {
+      ".secrets": [
+        "access_token",
+        "app_secret",
+        "evolution_cloud_token",
+        "evolution_proxy_password",
+        "evolution_token"
+      ],
+      ".evolution.sync.parts": ["instance", "proxy", "settings", "webhook"]
+    },
+    "POST /admin/numbers/:id/evolution/sync": {
+      ".parts": ["instance", "proxy", "settings", "webhook"]
+    },
+    "POST /crm/contact-views": {
+      ".filters": ["channel", "field", "owner", "q", "stage", "tag", "value", "view"]
+    },
+    "POST /leads/:id/link-family": {
+      "": ["linked"]
+    },
+    "POST /leads/assign-unassigned": {
+      "": ["assigned"]
+    },
+    "POST /lessons/:id/books/:bookId/text": {
+      ".book": ["author", "chapters", "died_hijri", "source_urls", "title"],
+      ".book.chapters[]": ["title", "verses"],
+      ".book.chapters[].verses[]": ["ajuz", "n", "sadr"]
+    },
+    "POST /lessons/:id/page-marks": {
+      "": ["replayed", "saved"]
+    },
+    "POST /lessons/:id/word-marks": {
+      "": ["replayed", "saved"]
+    },
+    "POST /public/teacher-report/:token/reports/:id/submit": {
+      ".content.wordMarks[]": ["kind", "text", "word"],
+      ".content.pageLines[]": [
+        "book",
+        "book_id",
+        "highlight",
+        "mistake",
+        "notes",
+        "page",
+        "tajweed"
+      ],
+      ".content.verseMarks[]": [
+        "book",
+        "book_id",
+        "half",
+        "kind",
+        "letter",
+        "note",
+        "verse",
+        "word"
+      ]
+    },
+    "POST /public/teacher-report/:token/reports/:id/v2/submit": {
+      ".content.wordMarks[]": ["kind", "text", "word"],
+      ".content.pageLines[]": [
+        "book",
+        "book_id",
+        "highlight",
+        "mistake",
+        "notes",
+        "page",
+        "tajweed"
+      ],
+      ".content.verseMarks[]": [
+        "book",
+        "book_id",
+        "half",
+        "kind",
+        "letter",
+        "note",
+        "verse",
+        "word"
+      ]
+    },
+    "POST /reports/:id/pdf/retry": {
+      ".content.wordMarks[]": ["kind", "text", "word"],
+      ".content.pageLines[]": [
+        "book",
+        "book_id",
+        "highlight",
+        "mistake",
+        "notes",
+        "page",
+        "tajweed"
+      ],
+      ".content.verseMarks[]": [
+        "book",
+        "book_id",
+        "half",
+        "kind",
+        "letter",
+        "note",
+        "verse",
+        "word"
+      ]
+    },
+    "POST /reports/:id/submit": {
+      ".content.wordMarks[]": ["kind", "text", "word"],
+      ".content.pageLines[]": [
+        "book",
+        "book_id",
+        "highlight",
+        "mistake",
+        "notes",
+        "page",
+        "tajweed"
+      ],
+      ".content.verseMarks[]": [
+        "book",
+        "book_id",
+        "half",
+        "kind",
+        "letter",
+        "note",
+        "verse",
+        "word"
+      ]
+    },
+    "POST /reports/:id/v2/submit": {
+      ".content.wordMarks[]": ["kind", "text", "word"],
+      ".content.pageLines[]": [
+        "book",
+        "book_id",
+        "highlight",
+        "mistake",
+        "notes",
+        "page",
+        "tajweed"
+      ],
+      ".content.verseMarks[]": [
+        "book",
+        "book_id",
+        "half",
+        "kind",
+        "letter",
+        "note",
+        "verse",
+        "word"
+      ]
+    },
+    "POST /sales/lessons/:id/cancel": {
+      "": ["id", "status"]
+    },
+    "POST /sales/lessons/:id/confirm": {
+      "": ["id", "starts_at", "status"]
+    },
+    "POST /sales/lessons/:id/correct": {
+      "": ["id", "status"]
+    },
+    "POST /sales/lessons/:id/reschedule": {
+      "": ["id", "starts_at", "status"]
+    },
+    "PUT /admin/google/drive": {
+      ".counts": ["failed", "gone", "pending", "skipped", "synced"]
+    },
+    "PUT /admin/google/settings": {
+      ".counts": ["failed", "gone", "pending", "skipped", "synced"]
+    },
+    "PUT /admin/numbers/:id/evolution/config": {
+      ".parts": ["instance", "proxy", "settings", "webhook"]
+    },
+    "PUT /admin/numbers/:id/secrets/:name": {
+      ".secrets": [
+        "access_token",
+        "app_secret",
+        "evolution_cloud_token",
+        "evolution_proxy_password",
+        "evolution_token"
+      ],
+      ".evolution.sync.parts": ["instance", "proxy", "settings", "webhook"]
+    },
+    "PUT /messages/gate/auto": {
+      ".recording_consent_notice": ["ar", "en"],
+      ".academy_contact": ["email", "site"]
+    },
+    "PUT /messages/gate/cutover": {
+      ".recording_consent_notice": ["ar", "en"],
+      ".academy_contact": ["email", "site"]
+    },
+    "PUT /messages/gate/sending": {
+      ".recording_consent_notice": ["ar", "en"],
+      ".academy_contact": ["email", "site"]
+    },
+    "PUT /public/teacher-report/:token/reports/:id/draft": {
+      ".content.wordMarks[]": ["kind", "text", "word"],
+      ".content.pageLines[]": [
+        "book",
+        "book_id",
+        "highlight",
+        "mistake",
+        "notes",
+        "page",
+        "tajweed"
+      ],
+      ".content.verseMarks[]": [
+        "book",
+        "book_id",
+        "half",
+        "kind",
+        "letter",
+        "note",
+        "verse",
+        "word"
+      ]
+    },
+    "PUT /public/teacher-report/:token/reports/:id/v2/draft": {
+      ".content.wordMarks[]": ["kind", "text", "word"],
+      ".content.pageLines[]": [
+        "book",
+        "book_id",
+        "highlight",
+        "mistake",
+        "notes",
+        "page",
+        "tajweed"
+      ],
+      ".content.verseMarks[]": [
+        "book",
+        "book_id",
+        "half",
+        "kind",
+        "letter",
+        "note",
+        "verse",
+        "word"
+      ]
+    },
+    "PUT /reports/:id/draft": {
+      ".content.wordMarks[]": ["kind", "text", "word"],
+      ".content.pageLines[]": [
+        "book",
+        "book_id",
+        "highlight",
+        "mistake",
+        "notes",
+        "page",
+        "tajweed"
+      ],
+      ".content.verseMarks[]": [
+        "book",
+        "book_id",
+        "half",
+        "kind",
+        "letter",
+        "note",
+        "verse",
+        "word"
+      ]
+    },
+    "PUT /reports/:id/v2/draft": {
+      ".content.wordMarks[]": ["kind", "text", "word"],
+      ".content.pageLines[]": [
+        "book",
+        "book_id",
+        "highlight",
+        "mistake",
+        "notes",
+        "page",
+        "tajweed"
+      ],
+      ".content.verseMarks[]": [
+        "book",
+        "book_id",
+        "half",
+        "kind",
+        "letter",
+        "note",
+        "verse",
+        "word"
+      ]
+    }
+  },
+  "asked": {}
+}
