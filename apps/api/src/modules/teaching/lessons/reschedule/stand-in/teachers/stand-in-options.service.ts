@@ -1,0 +1,34 @@
+import { isOpenLesson } from '@ab/schedule';
+import type { StandInTeachers } from '@ab/shared';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  type AskedLesson,
+  AskedLessonsRepo,
+  standInRow,
+} from '@/modules/teaching/lessons/reschedule/stand-in/asked';
+import { invalidTransition } from '@/modules/teaching/lessons/status/transition';
+import { StandInCandidates } from './stand-in-candidates';
+
+/** GET /lessons/:id/stand-ins: everybody the rules allow for one lesson, best first. */
+@Injectable()
+export class StandInOptions {
+  constructor(
+    private readonly lessons: AskedLessonsRepo,
+    private readonly candidates: StandInCandidates,
+  ) {}
+
+  async of(lessonId: string, now = new Date()): Promise<StandInTeachers> {
+    const lesson = await this.open(lessonId);
+    return {
+      server_now: now.toISOString(),
+      items: await this.candidates.rank(standInRow(lesson)),
+    };
+  }
+
+  private async open(lessonId: string): Promise<AskedLesson> {
+    const lesson = await this.lessons.one(lessonId);
+    if (!lesson) throw new NotFoundException();
+    if (!isOpenLesson(lesson.status)) throw invalidTransition(lesson.status, 'reschedule');
+    return lesson;
+  }
+}
