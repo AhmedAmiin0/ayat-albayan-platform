@@ -148,7 +148,6 @@
   "apps/staff-mobile/src/users/create/CreateAccountButton.tsx types CreateAccountButtonProps",
   "apps/staff-mobile/src/users/create/CreateUserFields.tsx types CreateUserFieldsProps",
   "apps/staff-mobile/src/users/create/CredentialPicker.tsx types CredentialPickerProps",
-  "apps/staff-mobile/src/users/create/CredentialResult.tsx types CredentialResultProps",
   "apps/staff-mobile/src/users/create/LinkPicker.tsx types LinkPickerProps",
   "apps/staff-mobile/src/users/create/NewTeacherFields.tsx types NewTeacherFieldsProps",
   "apps/staff-mobile/src/users/create/RolePicker.tsx types RolePickerProps",
