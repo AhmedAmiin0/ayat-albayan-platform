@@ -72,6 +72,7 @@ export class RecordingStarter {
           method: 'livekit.Egress/StartRoomCompositeEgress',
           body: egressRequest({ room, filepath: storageKeyOf(input.filePath), s3 }),
           grant: { roomRecord: true },
+          room,
         },
         egressAnswer,
       );

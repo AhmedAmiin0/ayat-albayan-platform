@@ -7,6 +7,7 @@ import { featureRoot } from '@/common/infra/test-root';
 import { StorageService } from '@/common/storage/storage.service';
 import { TeachersRepo } from '@/modules/people/teachers';
 import {
+  CLASSROOM_CLOUD_CONFIG,
   CLASSROOM_CONFIG,
   ClassroomRepo,
   ModerationRepo,
@@ -34,6 +35,12 @@ import { bookStorageFake } from '@/modules/teaching/student-recordings/lesson-bo
 export const LESSON_ID = 'e1000000-0000-4000-8000-000000000001';
 export const OTHER_LESSON = 'e1000000-0000-4000-8000-000000000002';
 export const CFG = { url: 'wss://lk.test', apiKey: 'APIkey', apiSecret: 'a-long-livekit-secret' };
+/** LiveKit Cloud (docs/80): a room there gets join tokens signed with its own secret. */
+export const CLOUD_CFG = {
+  url: 'wss://academy.livekit.cloud',
+  apiKey: 'APIcloud',
+  apiSecret: 'a-long-cloud-secret-cloud',
+};
 const start = new Date(Date.now() - 10 * 60_000);
 export const LESSON: JoinLesson = {
   id: LESSON_ID,
@@ -61,6 +68,14 @@ export const roomToken = (
       ttlSeconds: GUEST_TOKEN_TTL_S,
     },
     minted,
+  );
+
+/** A guest's join token for the lesson's room on LiveKit Cloud, signed with its secret. */
+export const cloudRoomToken = (lessonId = LESSON_ID) =>
+  mintToken(
+    CLOUD_CFG,
+    { room: lessonRoomName(lessonId), role: 'guest', name: 'x', identity: 'guest-1' },
+    new Date(),
   );
 
 export const LINK_ID = 'f1000000-0000-4000-8000-000000000001';
@@ -102,7 +117,7 @@ function fakes() {
   return { books, texts, classroom, storage, teachers, moderation };
 }
 
-export async function roomApp(config: typeof CFG | null = CFG) {
+export async function roomApp(config: typeof CFG | null = CFG, cloud: typeof CFG | null = null) {
   const f = fakes();
   const builder = Test.createTestingModule({ imports: [featureRoot(RoomBooksModule)] })
     .overrideProvider(BooksRepo)
@@ -118,6 +133,8 @@ export async function roomApp(config: typeof CFG | null = CFG) {
     .overrideProvider(ModerationRepo)
     .useValue(f.moderation)
     .overrideProvider(CLASSROOM_CONFIG)
-    .useValue(config);
+    .useValue(config)
+    .overrideProvider(CLASSROOM_CLOUD_CONFIG)
+    .useValue(cloud);
   return { ...(await bootBooks(builder)), ...f };
 }
