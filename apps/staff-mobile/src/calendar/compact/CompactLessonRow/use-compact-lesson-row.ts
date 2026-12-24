@@ -9,7 +9,7 @@ import { dayLabel } from '@/calendar/lib/week';
 import { rowSpoken, rowWords } from './compact-lesson-row.helpers';
 import type { CompactLesson, CompactLessonRowProps } from './CompactLessonRow.types';
 
-/** The clock column fits a 12-hour time with its suffix; large text widens it, then shrinks the clock. */
+/** The clock column fits a 12-hour time; large text widens it, then shrinks the clock. */
 const clockWidth = (cycle: '12' | '24', fontScale: number) =>
   (cycle === '12' ? 70 : 46) * Math.min(Math.max(fontScale, 1), 1.3);
 
