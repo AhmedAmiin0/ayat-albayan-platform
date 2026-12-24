@@ -1,5 +1,6 @@
-import { Image, View } from 'react-native';
-import { shape, type, useTheme, AppText, Button, NuqtaGlyph } from '@ab/mobile-kit';
+import { View } from 'react-native';
+import { type, useTheme, AppText, Button, NuqtaGlyph } from '@ab/mobile-kit';
+import { ReceiptThumb } from '@/core/ui/form/ReceiptThumb';
 import type { Attachment } from './attachments';
 
 interface AttachmentRowProps {
@@ -16,20 +17,7 @@ export function AttachmentRow({ item, n, text, onRemove }: AttachmentRowProps) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
       {item.kind === 'file' ? (
-        <Image
-          source={{ uri: item.receipt.uri }}
-          accessibilityLabel={name}
-          accessibilityIgnoresInvertColors
-          resizeMode="cover"
-          style={{
-            width: 48,
-            height: 64,
-            borderRadius: shape.radius.md,
-            borderWidth: 1,
-            borderColor: color.rule,
-            backgroundColor: color.sunk,
-          }}
-        />
+        <ReceiptThumb receipt={item.receipt} label={name} small />
       ) : (
         <NuqtaGlyph shape="fill" color={color.ok} size={12} />
       )}

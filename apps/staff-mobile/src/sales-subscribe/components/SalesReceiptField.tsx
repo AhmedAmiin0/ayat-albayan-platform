@@ -5,7 +5,7 @@ import { t, Button, ErrorLine, FormLabel } from '@ab/mobile-kit';
 import { Note } from '@/core/ui/feedback/Note';
 import { AttachmentRow } from '@/payments/receipts/AttachmentRow';
 import { attachmentsFull, withAttachment, withoutAttachment } from '@/payments/receipts/attachments';
-import { PhotoButtons } from '@/payments/receipts/PhotoButtons';
+import { PhotoButtons } from '@/core/ui/form/PhotoButtons';
 import { ChatReceiptList } from '@/sales-subscribe/receipts/ChatReceiptList';
 import { useCopyChatReceipt } from '@/sales-subscribe/receipts/chat-receipts';
 import { salesErrorText } from '@/sales-subscribe/lib/sales-errors';
@@ -69,6 +69,7 @@ export function SalesReceiptField({ target, value, onChange }: SalesReceiptField
           <PhotoButtons
             camera={m.receiptCamera}
             library={m.receiptLibrary}
+            pdf={t.payments.mobile.pickPdf}
             tooLarge={m.error.receipt_too_large}
             onPicked={(receipt) => add({ kind: 'file', receipt })}
           />

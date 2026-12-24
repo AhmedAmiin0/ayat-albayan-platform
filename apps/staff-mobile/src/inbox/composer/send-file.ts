@@ -1,6 +1,7 @@
 import { chatFileProblem } from '@ab/shared';
 import * as DocumentPicker from 'expo-document-picker';
 import { t } from '@ab/mobile-kit';
+import { readLocalFile } from '@/core/lib/local-file';
 import { ensureCameraPermission, pickReceipt } from '@/payments';
 import { ChatFileError } from './send-file.send';
 import type { ChatFilePick, ChatFileSource } from './send-file.types';
@@ -28,10 +29,6 @@ export function pdfName(name: string | undefined): string {
   return clean || 'file.pdf';
 }
 
-/** A picked file's cached copy (copyToCacheDirectory) read through fetch: no file-system module. */
-export const readPickedBytes = async (uri: string): Promise<ArrayBuffer> =>
-  (await fetch(uri)).arrayBuffer();
-
 async function pickPdf(maxBytes: number): Promise<ChatFilePick | null> {
   const result = await DocumentPicker.getDocumentAsync({
     type: 'application/pdf',
@@ -45,7 +42,7 @@ async function pickPdf(maxBytes: number): Promise<ChatFilePick | null> {
       ? null
       : chatFileProblem({ mime: asset.mimeType ?? 'application/pdf', size: asset.size, maxBytes });
   if (early) throw new ChatFileError(early);
-  const bytes = await readPickedBytes(asset.uri);
+  const bytes = await readLocalFile(asset.uri);
   return {
     mime: asset.mimeType ?? 'application/pdf',
     bytes,

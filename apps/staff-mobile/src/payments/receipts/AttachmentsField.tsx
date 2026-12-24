@@ -3,14 +3,14 @@ import { t, FormLabel } from '@ab/mobile-kit';
 import { Note } from '@/core/ui/feedback/Note';
 import { AttachmentRow } from './AttachmentRow';
 import { type Attachment, attachmentsFull, withAttachment, withoutAttachment } from './attachments';
-import { PhotoButtons } from './PhotoButtons';
+import { PhotoButtons } from '@/core/ui/form/PhotoButtons';
 
 export interface AttachmentsFieldProps {
   value: readonly Attachment[];
   onChange: (value: Attachment[]) => void;
 }
 
-/** Bank transfers only, up to 5 photos, uploaded on save via POST /payments/receipt-upload-url. */
+/** Bank transfers only: up to 5 photos or PDFs, uploaded on save (receipt-upload-url). */
 export function AttachmentsField({ value, onChange }: AttachmentsFieldProps) {
   const p = t.payments;
   return (
@@ -32,6 +32,7 @@ export function AttachmentsField({ value, onChange }: AttachmentsFieldProps) {
         <PhotoButtons
           camera={p.mobile.takePhoto}
           library={p.mobile.pickPhoto}
+          pdf={p.mobile.pickPdf}
           tooLarge={p.error.receipt_too_large}
           onPicked={(receipt) => onChange(withAttachment(value, { kind: 'file', receipt }))}
         />

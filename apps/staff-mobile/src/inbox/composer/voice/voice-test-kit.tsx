@@ -90,6 +90,7 @@ export function resetVoice() {
   perms.asked = { granted: true, canAskAgain: true };
   jest.spyOn(Date, 'now').mockImplementation(() => clock);
   globalThis.fetch = jest.fn(async () => ({
+    ok: true,
     arrayBuffer: async () => new ArrayBuffer(10),
   })) as unknown as typeof fetch;
 }

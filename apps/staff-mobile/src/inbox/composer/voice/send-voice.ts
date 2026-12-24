@@ -1,12 +1,12 @@
 import { CHAT_VOICE_MIME } from '@ab/shared';
+import { readLocalFile } from '@/core/lib/local-file';
 import { useUploadMaxBytes } from '@/core/lib/query/public-config';
 import { useChatActions } from '@/inbox/thread/hooks/chat-actions';
 import { type ChatFilePick, useSendFile } from '@/inbox/composer/send-file';
 import type { Take } from './voice-machine';
 
-/** The recorded m4a's bytes (fetch on the local file, as a picked PDF is read: no file-system module). */
 async function voiceFile(uri: string): Promise<ChatFilePick> {
-  const bytes = await (await fetch(uri)).arrayBuffer();
+  const bytes = await readLocalFile(uri);
   return { mime: CHAT_VOICE_MIME, bytes, size: bytes.byteLength, filename: 'voice.m4a' };
 }
 

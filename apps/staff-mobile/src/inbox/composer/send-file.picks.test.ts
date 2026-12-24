@@ -45,7 +45,10 @@ test('a photo: the gallery, compressed as a receipt, named for its type', async 
 
 test('a PDF: the document picker, its cached copy read as bytes, a safe name', async () => {
   documents.mockResolvedValue({ canceled: false, assets: [pdfAsset] });
-  const fetchMock = jest.fn(async () => ({ arrayBuffer: async () => new ArrayBuffer(7) }));
+  const fetchMock = jest.fn(async () => ({
+    ok: true,
+    arrayBuffer: async () => new ArrayBuffer(7),
+  }));
   globalThis.fetch = fetchMock as unknown as typeof fetch;
   await expect(pickChatFile('pdf', 10 * MB)).resolves.toMatchObject({
     mime: 'application/pdf',
