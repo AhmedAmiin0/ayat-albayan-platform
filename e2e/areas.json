@@ -613,6 +613,7 @@
     "teaching/leaves-with-open-lessons.sql.spec.ts",
     "teaching/stand-in-confirmed.sql.spec.ts",
     "teaching/stand-in-for.sql.spec.ts",
+    "teaching/stand-in-keep.sql.spec.ts",
     "teaching/stand-in-reads.sql.spec.ts",
     "finance/assistant-commission-retro.sql.spec.ts",
     "finance/assistant-commission-started.sql.spec.ts",

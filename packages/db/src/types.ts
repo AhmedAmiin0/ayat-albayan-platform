@@ -8257,6 +8257,10 @@ export type Database = {
           next_at: string;
         }[];
       };
+      keep_lesson_in_leave: {
+        Args: { p_actor: string; p_lesson: string; p_time_off: string };
+        Returns: string;
+      };
       taught_teachers: {
         Args: { p_students: string[] };
         Returns: { student_id: string; teacher_ids: string[] }[];

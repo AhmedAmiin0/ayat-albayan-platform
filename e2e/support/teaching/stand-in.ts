@@ -127,3 +127,14 @@ export const keptAsUsual = (tx: Tx, input: { lesson: string; hoursAgo?: number }
   tx`insert into public.audit_log (entity, entity_id, action, at)
     values ('lessons', ${input.lesson}, 'kept_in_leave',
       now() - make_interval(hours => ${input.hoursAgo ?? 0}))`;
+
+/** keep_lesson_in_leave as the API calls it; answers its one word. */
+export async function keepInLeave(
+  tx: Tx,
+  input: { lesson: string; leave: string },
+): Promise<string> {
+  const [row] = await tx<{ answer: string }[]>`
+    select public.keep_lesson_in_leave(${input.lesson}, ${input.leave}, null) as answer`;
+  if (!row) throw new Error('no answer');
+  return row.answer;
+}

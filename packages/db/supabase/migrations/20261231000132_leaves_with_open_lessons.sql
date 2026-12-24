@@ -1,5 +1,5 @@
 -- module: hr
--- The reads behind the office's cover list (docs/81-hr.md §5).
+-- The office's cover list: its two reads and the answer «as usual» (docs/81-hr.md §5).
 --
 -- 1. leaves_with_open_lessons(time_off): one row per leave that still has open lessons, computed
 --    and never stored. A lesson is in a leave when the two overlap at all; both are instants, so
@@ -9,10 +9,14 @@
 --    can never cut a list of lessons. With an id, only that leave, or no row when it has nothing
 --    open.
 -- 2. taught_teachers(students): the teachers each student has had a held lesson with.
--- Read-only, called with the service role only. Idempotent.
+-- 3. keep_lesson_in_leave(lesson, time_off, actor): the answer «as usual», one audit row. It locks
+--    the lesson first, so of two people who decide it at once the second reads that it is closed.
+--    Answers: kept, already (nothing written), not_in_leave, closed, started.
+-- Called with the service role only. Idempotent.
 --
 -- MANUAL ROLLBACK (after the code rollback): drop the functions
---   leaves_with_open_lessons(uuid) and taught_teachers(uuid[]).
+--   leaves_with_open_lessons(uuid), taught_teachers(uuid[]) and
+--   keep_lesson_in_leave(uuid, uuid, uuid).
 
 set local lock_timeout = '5s';
 
@@ -62,3 +66,37 @@ create or replace function public.taught_teachers(p_students uuid[])
 $$;
 revoke execute on function public.taught_teachers(uuid[]) from public, anon, authenticated;
 grant execute on function public.taught_teachers(uuid[]) to service_role;
+
+create or replace function public.keep_lesson_in_leave(p_lesson uuid, p_time_off uuid, p_actor uuid)
+  returns text
+  language plpgsql set search_path = '' as $$
+declare
+  v_status public.lesson_status;
+  v_starts_at timestamptz;
+  v_entered_at timestamptz;
+begin
+  select l.status, l.starts_at, o.created_at into v_status, v_starts_at, v_entered_at
+    from public.lessons l
+    join public.teacher_time_off o
+      on o.id = p_time_off
+     and o.teacher_id = l.teacher_id
+     and l.starts_at < o.ends_at
+     and l.ends_at > o.starts_at
+   where l.id = p_lesson
+     for update of l;
+  if not found then return 'not_in_leave'; end if;
+  if v_status not in ('scheduled', 'confirmed') then return 'closed'; end if;
+  if v_starts_at <= now() then return 'started'; end if;
+  if exists (select 1 from public.audit_log a
+              where a.entity = 'lessons' and a.entity_id = p_lesson
+                and a.action = 'kept_in_leave' and a.at >= v_entered_at) then
+    return 'already';
+  end if;
+  insert into public.audit_log (actor_id, entity, entity_id, action, after)
+  values (p_actor, 'lessons', p_lesson, 'kept_in_leave',
+          jsonb_build_object('time_off_id', p_time_off));
+  return 'kept';
+end $$;
+revoke execute on function public.keep_lesson_in_leave(uuid, uuid, uuid)
+  from public, anon, authenticated;
+grant execute on function public.keep_lesson_in_leave(uuid, uuid, uuid) to service_role;

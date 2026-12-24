@@ -7,7 +7,11 @@ import { lessonAt } from '../../support/teaching/stand-in';
 // taught_teachers and who may call the functions of the cover list (docs/81-hr.md §5.5). Rolled
 // back; database only.
 
-const FUNCTIONS = ['leaves_with_open_lessons(uuid)', 'taught_teachers(uuid[])'];
+const FUNCTIONS = [
+  'leaves_with_open_lessons(uuid)',
+  'taught_teachers(uuid[])',
+  'keep_lesson_in_leave(uuid, uuid, uuid)',
+];
 
 test.describe('the reads behind a stand-in', () => {
   test.beforeEach(() =>

@@ -53,4 +53,11 @@ describe('the stand-in migrations (docs/81-hr.md §5)', () => {
       /and exists \( ?select 1 from public\.lesson_students \w+ where \w+\.lesson_id = l\.id\)/,
     );
   });
+
+  it('«as usual» locks the lesson, or a stand-in given at that moment could be answered twice', () => {
+    const { flat } = staffMigration('leaves_with_open_lessons');
+    const keep = flat.slice(flat.indexOf('function public.keep_lesson_in_leave('));
+    expect(keep).toMatch(/for update of l;.+insert into public\.audit_log/);
+    expect(keep).toContain("'kept_in_leave'");
+  });
 });
