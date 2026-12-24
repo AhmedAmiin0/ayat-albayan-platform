@@ -7423,6 +7423,7 @@ export type Database = {
           stage_count: number;
         }[];
       };
+      crm_pipeline_name: { Args: { p_name: string; p_read: boolean }; Returns: string };
       crm_pipeline_on: { Args: never; Returns: boolean };
       crm_pipeline_send: { Args: { p_kind: string; p_payload: Json }; Returns: undefined };
       crm_pipeline_trials: {

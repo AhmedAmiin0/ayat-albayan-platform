@@ -28,7 +28,14 @@ async function loadLeads(tx: Tx): Promise<void> {
     select 'whatsapp', '+966500006' || lpad(g::text, 4, '0'), md5('e2e-pipeline-contact:' || g)::uuid,
       'closed'
     from generate_series(1, ${LOAD}::int) g`;
-  await tx`analyze public.leads, public.contacts, public.contact_identities, public.conversations`;
+  await tx`insert into public.thread_summaries (phone_e164, last_message_id, last_direction,
+      last_status, last_message_at)
+    select '+966500006' || lpad(g::text, 4, '0'), gen_random_uuid(), 'inbound', 'delivered',
+      now() - make_interval(secs => g)
+    from generate_series(1, ${LOAD}::int) g
+    on conflict (phone_e164) do nothing`;
+  await tx`analyze public.leads, public.contacts, public.contact_identities, public.conversations,
+    public.thread_summaries`;
   await tx`alter table public.leads enable trigger user`;
 }
 
@@ -56,6 +63,15 @@ test.describe('crm pipeline plans with 5,000 leads', () => {
           and i.external_id = '+9665000060001'`,
       });
       expect(inner).toMatch(/Index/);
+      const chats = await planOf(tx, {
+        label: 'pipeline chat owner',
+        query: `select cv.assignee_id from public.conversations cv
+          left join public.thread_summaries cs
+            on cv.channel = 'whatsapp' and cs.phone_e164::text = cv.external_id
+          where cv.contact_id = md5('e2e-pipeline-contact:1')::uuid
+          order by cs.last_message_at desc nulls last limit 1`,
+      });
+      expect(chats).toMatch(/Index/);
     });
   });
 });

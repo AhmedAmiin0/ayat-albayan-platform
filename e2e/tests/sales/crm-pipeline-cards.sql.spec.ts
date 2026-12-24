@@ -3,13 +3,15 @@ import { rolledBack, userId } from '../../support/core/rls';
 import { USERS } from '../../support/core/users';
 import { staffUser } from '../../support/messaging/crm';
 import { holdRole } from '../../support/messaging/crm-contacts/world';
-import { lead } from '../../support/messaging/crm-contacts/rows';
+import { guardian, lead } from '../../support/messaging/crm-contacts/rows';
 import { cardsOf } from '../../support/sales/crm-pipeline/rows';
 
 // docs/77-crm-pipeline-plan «Who is on the board» (migration 20261230000100): pipeline.read on an
 // admin or sales base role; a teacher or assistant role is refused whatever its keys say; no
 // number and no last message without inbox.read; the goal only with leads.read or for the lead's
-// own sales owner; the academy's own numbers are never a card. Rolled back; database only.
+// own sales owner; without inbox.read a name holding seven digits or more is null (many leads
+// carry their number as their name); the academy's own numbers are never a card. Rolled back;
+// database only.
 
 const A = '+966500006001';
 const OWN = '+966500006002';
@@ -72,6 +74,36 @@ test.describe('crm pipeline cards: who sees what (20261230000100)', () => {
       await tx`update public.leads set assigned_to = ${sales} where id = ${id}`;
       const owned = (await cardsOf(tx, { viewer: sales })).find((c) => c.lead_id === id);
       expect(owned?.goal).toBe('حفظ جزء عم');
+    });
+  });
+
+  test('without inbox.read a name with seven digits or more comes back null', async () => {
+    await rolledBack(async (tx) => {
+      const sales = await staffUser(tx, { tag: 'pipeline-digits', role: 'sales' });
+      const admin = await userId(tx, USERS.admin.email);
+      await holdRole(tx, { profile: sales, base: 'sales', keys: ['pipeline.read'] });
+      const names = ['+966500006101', '٠٥٠٠ ٠٠٦ ١٠٢', 'أحمد 0500006', 'عميل 123456'];
+      const ids: string[] = [];
+      for (const [i, name] of names.entries())
+        ids.push(await lead(tx, { phone: `+96650000611${i}`, name }));
+      const shown = async (viewer: string) => {
+        const cards = await cardsOf(tx, { viewer, limit: 100 });
+        return ids.map((id) => cards.find((c) => c.lead_id === id)?.name);
+      };
+      expect(await shown(sales)).toEqual([null, null, null, 'عميل 123456']);
+      expect(await shown(admin)).toEqual(names);
+    });
+  });
+
+  test('without inbox.read a family name made of digits is blanked too', async () => {
+    await rolledBack(async (tx) => {
+      const sales = await staffUser(tx, { tag: 'pipeline-family', role: 'sales' });
+      await holdRole(tx, { profile: sales, base: 'sales', keys: ['pipeline.read'] });
+      const id = await lead(tx, { phone: A, name: '' });
+      const family = await guardian(tx, { phone: A, name: '0500006001' });
+      await tx`update public.leads set converted_guardian_id = ${family} where id = ${id}`;
+      const card = (await cardsOf(tx, { viewer: sales })).find((c) => c.lead_id === id);
+      expect(card?.name).toBeNull();
     });
   });
 

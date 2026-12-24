@@ -31,9 +31,9 @@ describe('firstSalesRoute (/sales landing)', () => {
     expect(firstSalesRoute(holding('contacts.read'))).toBe('/sales/contacts');
   });
 
-  it('the pipeline comes last too: a user whose only page is the pipeline lands on it', () => {
+  it('never lands on the pipeline, which answers «not found» while its section is off', () => {
     expect(firstSalesRoute(holding('pipeline.read', 'meetings.read'))).toBe('/sales/meetings');
-    expect(firstSalesRoute(holding('pipeline.read'))).toBe('/sales/pipeline');
+    expect(firstSalesRoute(holding('pipeline.read'))).toBe(SALES_FALLBACK);
     expect(firstSalesRoute(holding('pipeline.read', 'contacts.read'))).toBe('/sales/contacts');
   });
 

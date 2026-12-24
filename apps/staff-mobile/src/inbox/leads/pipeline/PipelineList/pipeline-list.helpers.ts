@@ -1,6 +1,13 @@
 import { LEAD_STATUSES, leadStatusSchema, type LeadStatus } from '@ab/catalog';
 import { leadStatusStyle } from '@ab/money';
-import type { PipelineBoard, PipelineCard, PipelineOwner } from '@ab/shared';
+import {
+  pipelineLockSchema,
+  pipelineMoveReasonSchema,
+  type PipelineBoard,
+  type PipelineCard,
+  type PipelineMove,
+  type PipelineOwner,
+} from '@ab/shared';
 import { ApiError, type FilterPill, t } from '@ab/mobile-kit';
 import { z } from 'zod';
 import { clockAt } from '@/inbox/shared/format';
@@ -37,37 +44,48 @@ export function nextCard(items: readonly PipelineCard[], moved: string): string 
 const refusedBody = z.object({
   code: z.string(),
   stage: leadStatusSchema.optional(),
-  reason: z.string().optional(),
+  reason: pipelineMoveReasonSchema.optional(),
   at: z.string().nullable().optional(),
+  lock: pipelineLockSchema.optional(),
 });
 
 type Body = z.infer<typeof refusedBody>;
-type Said = (body: Body, card: PipelineCard, clock: PipelineClock) => string | null;
+type Said = (body: Body, to: LeadStatus, clock: PipelineClock) => string | null;
+
+/** The server's own answer for `to`, as a 409 carries it: the card read before may be stale. */
+const answerOf = (body: Body, to: LeadStatus, kind: PipelineMove['kind']): PipelineMove => ({
+  stage: to,
+  kind,
+  reason: body.reason ?? null,
+  at: body.at ?? null,
+  opens: null,
+});
 
 /** The words per code; a code with no words, or none, is the failure (offline included). */
 const BY_CODE: Readonly<Record<string, Said>> = {
   lead_not_found: () => P.errors.gone,
   stage_changed: (b) =>
     b.stage ? P.errors.stage_changed.replace('{stage}', stageName(b.stage)) : null,
-  not_your_lead: () => P.errors.not_your_lead,
-  move_refused: (b, card, clock) => {
-    const refused = card.moves.find((m) => m.reason !== null && m.reason === b.reason);
-    return refused ? reasonText(refused, clock) : null;
-  },
+  not_your_lead: (b) => (b.lock ? P.locked[b.lock] : P.errors.not_your_lead),
+  move_refused: (b, to, clock) =>
+    b.reason ? reasonText(answerOf(b, to, 'refused'), clock) : null,
 };
 
 const bodyOf = (error: unknown): Body | undefined =>
   error instanceof ApiError ? refusedBody.safeParse(error.body).data : undefined;
 
-/** What a failed move says (409 stage_changed, 404, a refusal, offline). */
-export function moveErrorText(error: unknown, card: PipelineCard, clock: PipelineClock): string {
+/** What a failed move to `to` says (409 stage_changed, 404, a refusal, offline). */
+export function moveErrorText(error: unknown, to: LeadStatus, clock: PipelineClock): string {
   const body = bodyOf(error);
-  const said = body === undefined ? null : (BY_CODE[body.code]?.(body, card, clock) ?? null);
+  const said = body === undefined ? null : (BY_CODE[body.code]?.(body, to, clock) ?? null);
   return said ?? P.errors.failed;
 }
 
-/** 409 needs_confirm: the person did not see the confirmation, so show it. */
-export const needsConfirm = (error: unknown): boolean => bodyOf(error)?.code === 'needs_confirm';
+/** 409 needs_confirm: the confirmation the person did not see, from the server's reason. */
+export function skippedConfirm(error: unknown, to: LeadStatus): PipelineMove | null {
+  const body = bodyOf(error);
+  return body?.code === 'needs_confirm' ? answerOf(body, to, 'confirm') : null;
+}
 
 /** What an empty list shows: nothing while it reads, show all under my leads, else the line. */
 function emptyKind(input: { pending: boolean; mine: boolean }): 'none' | 'mine' | 'stage' {

@@ -7,8 +7,8 @@ import { statusOf } from '../../support/sales/crm-pipeline/rows';
 
 // docs/77-crm-pipeline-plan «Races» (migration 20261230000120): crm_lead_move moves the status
 // only while it is still `from` and writes the audit row in the same transaction; null when the
-// row moved meanwhile; «converted» and a same-stage move are refused; a failing audit insert
-// leaves the status as it was. Rolled back; database only.
+// row moved meanwhile; «converted» either way and a same-stage move are refused; a failing audit
+// insert leaves the status as it was. Rolled back; database only.
 
 const A = '+966500006201';
 
@@ -59,6 +59,19 @@ test.describe('crm_lead_move (20261230000120)', () => {
         expect(await code(tx, () => move(tx, { lead: id, from: 'new', to, actor }))).toBe('22023');
       }
       expect(await statusOf(tx, id)).toBe('new');
+    });
+  });
+
+  test('a subscribed lead never leaves converted through the move', async () => {
+    await rolledBack(async (tx) => {
+      const actor = await userId(tx, USERS.admin.email);
+      const id = await lead(tx, { phone: A });
+      await tx`update public.leads set status = 'converted' where id = ${id}`;
+      const refused = await code(tx, () =>
+        move(tx, { lead: id, from: 'converted', to: 'contacted', actor }),
+      );
+      expect(refused).toBe('22023');
+      expect(await statusOf(tx, id)).toBe('converted');
     });
   });
 

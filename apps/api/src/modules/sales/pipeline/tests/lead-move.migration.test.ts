@@ -6,7 +6,7 @@ const move = functionBody(sql, 'crm_lead_move').replace(/\s+/g, ' ');
 
 describe('migration 20261230000120 (crm_lead_move)', () => {
   it('refuses converted and a move to the same stage', () => {
-    expect(move).toContain("if p_to = 'converted' then raise exception");
+    expect(move).toContain("if p_to = 'converted' or p_from = 'converted' then raise exception");
     expect(move).toContain('p_from = p_to then raise exception');
   });
 
@@ -23,6 +23,10 @@ describe('migration 20261230000120 (crm_lead_move)', () => {
     const audit = move.indexOf('insert into public.audit_log');
     expect(audit).toBeGreaterThan(update);
     expect(move).toContain("jsonb_build_object('status', p_to, 'via', 'pipeline')");
+  });
+
+  it('waits at most 3 s for the lead row', () => {
+    expect(sql.replace(/\s+/g, ' ')).toContain("security definer set search_path = '' set lock_timeout = '3s'");
   });
 
   it('answers null when the row moved meanwhile', () => {

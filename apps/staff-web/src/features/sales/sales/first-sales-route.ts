@@ -4,14 +4,14 @@ import { SALES_NAV_ITEMS } from './SalesNav';
 /** Where /sales lands when no nav page is open to the held role. */
 export const SALES_FALLBACK = '/account';
 
-const SWITCHED = ['/sales/contacts', '/sales/pipeline'];
+const isContacts = (item: { to: string }): boolean => item.to.startsWith('/sales/contacts');
 
-const isContacts = (item: { to: string }): boolean =>
-  SWITCHED.some((prefix) => item.to.startsWith(prefix));
+/** docs/77-crm-pipeline-plan «The screens»: no landing page picks the pipeline. */
+const isPipeline = (item: { to: string }): boolean => item.to.startsWith('/sales/pipeline');
 
-/** Nav order with the switched pages last: they answer «not found» while their switch is off. */
+/** Nav order with contacts last (not found while its switch is off) and no pipeline. */
 const LANDING_ORDER = [
-  ...SALES_NAV_ITEMS.filter((item) => !isContacts(item)),
+  ...SALES_NAV_ITEMS.filter((item) => !isContacts(item) && !isPipeline(item)),
   ...SALES_NAV_ITEMS.filter(isContacts),
 ];
 

@@ -19,6 +19,7 @@
 --
 -- MANUAL ROLLBACK (after the code rollback):
 --   drop function if exists public.crm_pipeline_trials(uuid, uuid[]),
+--     public.crm_pipeline_name(text, boolean),
 --     public.crm_pipeline_cards(uuid, text, uuid, public.lead_status, timestamptz, uuid, int, uuid),
 --     public.crm_pipeline_on();
 
@@ -30,6 +31,15 @@ create or replace function public.crm_pipeline_on() returns boolean
     select s.value = 'true'::jsonb from public.settings s
      where s.key = 'crm_pipeline_enabled' and jsonb_typeof(s.value) = 'boolean'
   ), false)
+$$;
+
+-- No SET clause, so the planner inlines it; the built-ins are named with their schema instead.
+create or replace function public.crm_pipeline_name(p_name text, p_read boolean) returns text
+  language sql immutable as $$
+  select case when p_read
+      or pg_catalog.length(pg_catalog.regexp_replace(coalesce(p_name, ''), '[^0-9٠-٩۰-۹]', '',
+        'g')) < 7
+    then pg_catalog.nullif(pg_catalog.btrim(p_name), '') end
 $$;
 
 create or replace function public.crm_pipeline_cards(
@@ -55,6 +65,10 @@ begin
     raise exception 'crm_pipeline_cards: unknown owner mode %', p_owner_mode
       using errcode = '22023';
   end if;
+  if (p_after_at is null) <> (p_after_id is null) then
+    raise exception 'crm_pipeline_cards: a cursor needs its time and its id'
+      using errcode = '22023';
+  end if;
   select s.role_id, s.base, s.can_read into v_role, v_base, v_read
     from public.crm_inbox_scope(p_viewer, null) s;
   if v_role is null or v_base not in ('admin', 'sales')
@@ -64,7 +78,9 @@ begin
   v_goal := public.crm_inbox_holds(v_role, 'leads.read');
   return query
   with base as (
-    select l.id, l.status, coalesce(nullif(btrim(l.name), ''), g.name) as name,
+    select l.id, l.status,
+      coalesce(public.crm_pipeline_name(l.name, v_read), public.crm_pipeline_name(g.name, v_read))
+        as name,
       case when v_read then l.phone_e164::text end as phone, oc.assignee_id as owner_id,
       l.assigned_to,
       coalesce(ts.last_message_at, l.last_inbound_at, l.created_at) as last_at,
@@ -109,6 +125,7 @@ begin
       limit 1
     ) oc on true
     where (p_lead is null or l.id = p_lead)
+      and (p_stage is null or l.status = p_stage)
       and not exists (select 1 from public.wa_numbers w
         where w.display_phone_e164 = l.phone_e164::text)
   ), owned as (
@@ -170,10 +187,12 @@ begin
 end $$;
 
 revoke all on function public.crm_pipeline_on() from public, anon, authenticated;
+revoke all on function public.crm_pipeline_name(text, boolean) from public, anon, authenticated;
 revoke all on function public.crm_pipeline_cards(uuid, text, uuid, public.lead_status,
   timestamptz, uuid, int, uuid) from public, anon, authenticated;
 revoke all on function public.crm_pipeline_trials(uuid, uuid[]) from public, anon, authenticated;
 grant execute on function public.crm_pipeline_on() to service_role;
+grant execute on function public.crm_pipeline_name(text, boolean) to service_role;
 grant execute on function public.crm_pipeline_cards(uuid, text, uuid, public.lead_status,
   timestamptz, uuid, int, uuid) to service_role;
 grant execute on function public.crm_pipeline_trials(uuid, uuid[]) to service_role;

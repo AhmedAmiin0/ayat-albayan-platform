@@ -53,7 +53,7 @@ export class PipelineMoveService {
       to: body.to,
       actor: viewer.id,
     });
-    return moved === null ? this.lost(viewer, id) : { stage: moved, moved: true };
+    return moved === null ? this.lost(viewer, { id, to: body.to }) : { stage: moved, moved: true };
   }
 
   /** 403 not_your_lead, 409 move_refused or needs_confirm, judged on fresh facts. */
@@ -74,9 +74,13 @@ export class PipelineMoveService {
     if (code !== null && !asked) throw conflict(code, { reason: answer.reason, at: answer.at });
   }
 
-  /** The row moved between the read and the write: say where it is now. */
-  private async lost(viewer: PipelineViewer, id: string): Promise<PipelineMoveResult> {
-    const now = await this.read(viewer, id);
+  /** The row moved between the read and the write: already where asked is 200, else say where. */
+  private async lost(
+    viewer: PipelineViewer,
+    asked: { id: string; to: PipelineMoveBody['to'] },
+  ): Promise<PipelineMoveResult> {
+    const now = await this.read(viewer, asked.id);
+    if (now.status === asked.to) return unchanged(now);
     throw conflict('stage_changed', { stage: now.status });
   }
 

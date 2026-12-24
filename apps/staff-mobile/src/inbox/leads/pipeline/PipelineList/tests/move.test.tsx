@@ -120,7 +120,8 @@ test('409 needs_confirm shows the confirmation it skipped', async () => {
   await fireEvent.press(
     within(sheet).getByRole('button', { name: `${S.no_reply}: ${S.no_reply}` }),
   );
-  expect(await within(sheet).findByRole('button', { name: P.move.confirm })).toBeTruthy();
+  const reopened = await screen.findByTestId('pipeline-move-sheet');
+  expect(within(reopened).getByRole('button', { name: P.move.confirm })).toBeTruthy();
 });
 
 test('a locked card: one sentence and no stages', async () => {
