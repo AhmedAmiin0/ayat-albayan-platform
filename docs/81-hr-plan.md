@@ -38,8 +38,8 @@ deductions. 3 = pay run and statements. One pull request per wave.
 | Pure rules | `packages/schedule/src/engine/stand-in/` |
 | API | `apps/api/src/modules/people/staff/{gate,config,records,papers}`, `apps/api/src/modules/teaching/lessons/reschedule/stand-in` (`lessons` is at 12 folders) |
 | Client logic | `packages/client-core/src/people/staff/{records,papers}`, `…/teaching/lessons/stand-in` |
-| Web | `apps/staff-web/src/features/people/staff/{settings,records}`, `…/teaching/schedule/stand-in`; routes `/admin/hr-settings`, `/admin/staff`, `/admin/staff/$id`, `/admin/leave-lessons`, `/admin/leave-lessons/$id` |
-| Phone | `apps/staff-mobile/src/account/staff`, `apps/staff-mobile/src/booking` or `calendar` for the stand-in |
+| Web | `apps/staff-web/src/features/people/staff/{settings,records}`, `…/teaching/schedule/stand-in`; routes `/admin/settings/hr`, `/admin/staff`, `/admin/staff/$id`, `/admin/leave-lessons`, `/admin/leave-lessons/$id` |
+| Phone | `apps/staff-mobile/src/account/staff` (route `more/account/papers`), `apps/staff-mobile/src/teaching/stand-in` (routes `more/leave-lessons`, `more/leave-lessons/[id]`; it imports neither `@/today` nor `@/calendar`) |
 | Texts | `hr.*` in `packages/shared/i18n/{ar,en}.json` |
 
 ## Wave 1 tables (`20261231000100_staff_tables.sql`)
@@ -49,20 +49,30 @@ All: `id uuid` key, `created_at`, `updated_at` (existing trigger function), `cre
 | Table | Columns | Checks |
 |---|---|---|
 | `staff_departments` | `name` 1..60, `leader_id` → `staff_members`, `position`, `active` | name unique ignoring case and spaces |
-| `staff_members` | `teacher_id`, `profile_id`, `applicant_id` null (each unique) · `own_name` 1..120, `own_phone_e164` · `job_title` ≤ 80 · `department_id`, `manager_id` · `work_kind` employee, freelancer, volunteer, null · `started_on`, `ended_on`, `end_kind` resigned, ended_by_us, term_over, other · `version int` | own name exactly when both links are empty · not her own manager · ended_on ≥ started_on · ended_on and end_kind both or neither |
-| `staff_contracts` | `member_id`, `kind` open, fixed, per_lesson, trial · `from_day`, `until_day`, `trial_until`, `notice_days` 0..365, `registered_no`, `registered_on` | fixed needs `until_day` · no two overlap for a person (gist exclusion) |
-| `staff_paper_kinds` | `key` null for the academy's own, `name` 1..60, `audience` everyone, teachers, abroad · `required`, `remind_days int[]` (≤ 5, 0..365, descending), `keep_months` null 0..240, `position`, `active` | name unique · seeded: contract, identity, ijazah, health_certificate, residence with the values on the board SetPapers |
-| `staff_papers` | `member_id`, `kind_id`, `path`, `mime`, `size` ≤ 10 MB, `sha256`, `valid_until`, `replaced_by`, `deleted_at` | unique (`member_id`, `sha256`) while not deleted · index `valid_until` while live |
+| `staff_members` | `teacher_id`, `profile_id`, `applicant_id` null (each unique) · `own_name` 1..120, `own_phone_e164` · `job_title` ≤ 80 · `department_id`, `manager_id` · `work_kind` employee, freelancer, volunteer, null · `lives_abroad` boolean null · `started_on`, `ended_on`, `end_kind` resigned, ended_by_us, term_over, other · `version int` | own name exactly when both links are empty · both links `on delete set null` · not her own manager · ended_on ≥ started_on · ended_on and end_kind both or neither |
+| `staff_contracts` | `member_id`, `kind` open, fixed, trial · `paid_by` lesson, month, null · `from_day`, `until_day`, `trial_until`, `notice_days` 0..365, `registered_no`, `registered_on` | fixed needs `until_day` · no two overlap for a person (gist exclusion) |
+| `staff_paper_kinds` | `key` null for the academy's own and used by rules only, `name_ar` 1..60, `name_en` null (falls back to Arabic), `audience` everyone, teachers, abroad · `required`, `remind_days int[]` (≤ 5, 0..365, descending), `keep_months` null 0..240, `position`, `active` | `name_ar` unique · seeded in both languages: contract, identity, ijazah, health_certificate, residence with the values on the board SetPapers |
+| `staff_papers` | `member_id`, `kind_id`, `contract_id` null, `title` ≤ 80 null, `path`, `mime`, `size` ≤ 10 MB, `valid_until`, `accepted_at`, `accepted_by`, `replaced_by`, `deleted_at` | `path` unique · `contract_id` exactly for the kind `contract`, which has no `valid_until` (trigger) · a waiting paper replaces nothing · index `valid_until` while live |
 | `staff_opens` | `member_id`, `what` paper, health, account · `subject_id`, `opened_by`, `opened_at` | insert only (trigger) |
 
 Trigger `staff_members_one_person`: with `teacher_id` set, `profile_id` is that teacher's login or
-null, and that login is on no other row; checked from both sides, also when a teacher later gets a
-login. Trigger `staff_members_no_circle`: a chain of `manager_id` never comes back to its start.
-Bucket `staff-papers`: private, no policy, 10 MB, jpeg, png, webp, pdf.
+null, and that login is on no other row; checked from both sides. A teacher who later gets a login
+has it copied to the staff row; a login already on another row raises `unique_violation` (409).
+Before a teacher or a login is deleted a trigger clears the link and, with the last one gone, writes
+the name and phone into the row; `user_references` counts `staff_members` as a link, not history.
+Function `staff_leader_of(member)` (docs/81 §4) and the trigger that keeps the chain open, on every
+write of `manager_id`, `department_id` and `leader_id`, behind one lock.
+Bucket `staff-papers`: private, no policy, 10 MB, jpeg, png, webp, pdf. It is treated like
+`recordings` in every backup (Drive runner, `backup.sh`, their tests) and is in the MinIO
+`init.sh`; one API test keeps `init.sh` equal to `BUCKETS`.
 
 `…110_staff_keys.sql`: the keys for the system admin role. `…120_staff_settings.sql` only if the
-settings seeder does not create the rows itself. `…130_stand_in.sql`: the log event `kept_in_leave`,
-the notice kind, the narrowed student scope (§5.7), gated by the two switches.
+settings seeder does not create the rows itself. `…130_stand_in.sql`: `lessons.stand_in_for` and the
+before-insert trigger that carries it on; `apply_lesson_changes` with an optional `keep_confirmed`
+per new lesson (same start, closed from `confirmed` in the same call); the function for leaves with
+open lessons; `teacher_student_ids` and a stricter list for `teacher_thread_phones` (§5.10), as today
+while the part is off. «كالمعتاد» is a line of `audit_log` (`kept_in_leave`). `…140_holders.sql`:
+`profiles_holding(key)`.
 
 ## Wave 1 routes
 
@@ -71,24 +81,26 @@ the notice kind, the narrowed student scope (§5.7), gated by the two switches.
 | `GET /hr/settings` → `{ parts: [{ part, on, live, needs }], leave_approval, pay… }` | none · `settings.read` |
 | `PUT /hr/settings/parts/:part` `{ on }` (`part` also `module`) → the whole view; 409 `hr_part_needs` | none · `settings.write` |
 | `PATCH /hr/settings` (single values of §2) | none · `settings.write` |
-| `GET, POST /hr/departments`, `PATCH /hr/departments/:id` | `staff_file` · `staff.read`, `staff.write` |
-| `GET, POST /hr/paper-kinds`, `PATCH /hr/paper-kinds/:id` | `staff_file` · `staff.read` or `staff.papers`, `settings.write` |
-| `GET /hr/staff?q&department&state&papers&cursor`, `POST /hr/staff` | `staff_file` · `staff.read`, `staff.write` |
+| `GET, POST /hr/departments`, `PATCH /hr/departments/:id` | `staff_file` · read: `staff.read` or `settings.read`; write: `staff.write` |
+| `GET, POST /hr/paper-kinds`, `PATCH /hr/paper-kinds/:id` | `staff_file` · read: `staff.read`, `staff.papers` or `settings.read`; write: `settings.write` |
+| `GET /hr/staff?q&department&state&papers&cursor` with the counts of the quick chips, `POST /hr/staff` | `staff_file` · read: `staff.read` or `staff.papers`, fields cut (docs/81 §4); write: `staff.write` |
 | `GET /hr/staff/candidates`, `POST /hr/staff/import` `{ people: [{ teacher_id?, profile_id? }] }` | `staff_file` · `staff.write` |
-| `GET, PATCH /hr/staff/:id` (`version` sent back; 409 `changed`) | `staff_file` · `staff.read`, `staff.write` |
-| `POST /hr/staff/:id/contracts`, `PATCH /hr/staff/:id/contracts/:contractId` | the same |
+| `GET, PATCH, DELETE /hr/staff/:id` (`version` sent back; 409 `changed`; delete only an empty row, else 409 `not_empty`) | the same |
+| `POST /hr/staff/:id/contracts`, `PATCH /hr/staff/:id/contracts/:contractId`; 409 `contract_overlap` | `staff_file` · `staff.write` |
 | `GET /hr/staff/:id/ending`, `POST /hr/staff/:id/end`, `DELETE /hr/staff/:id/end` | `staff_file` · `staff.write` |
-| `GET, POST /hr/staff/:id/papers`, `DELETE /hr/staff/:id/papers/:paperId`, `POST …/:paperId/open` → `{ url }` | `staff_file` · `staff.papers` |
-| `GET /hr/me`, `GET, POST /hr/me/papers`, `POST /hr/me/papers/:paperId/open` | `staff_file` · signed-in staff with an own row (else 404) |
-| `GET /teachers/:id/time-off/touched?from&to` → `{ lessons, later }` | `leave_lessons` · as today's time-off list |
+| `POST /hr/staff/:id/papers/upload-url` → signed slot, `GET, POST /hr/staff/:id/papers`, `POST …/:paperId/accept` `{ valid_until?, replaces? }`, `DELETE /hr/staff/:id/papers/:paperId`, `POST …/:paperId/open` → `{ url }` | `staff_file` · `staff.papers` |
+| `GET /hr/me`, `POST /hr/me/papers/upload-url`, `GET, POST /hr/me/papers` → `{ papers, kinds }`, `POST /hr/me/papers/:paperId/open` | `staff_file` · signed-in staff with an own row (else 404) |
+| `GET /teachers/:id/time-off/touched?from&to` → `{ lessons, later, stand_ins }` | `leave_lessons` · as today's time-off list (`OwnTeacherGuard`) |
 | `GET /lessons/in-leave` → leaves with open lessons and the number | `leave_lessons` · `lessons.write` |
-| `GET /lessons/in-leave/:timeOffId` → `coverListSchema`: rows of lesson, students, proposed teacher | the same |
-| `GET /lessons/:id/stand-ins` → everyone who may teach it, in order | the same |
+| `GET /lessons/in-leave/:timeOffId` → `coverListSchema`: rows of the whole lesson view today's move sheet needs, students, asked time, proposed teacher, who is told | the same |
+| `GET /lessons/:id/stand-ins` → everyone who may teach it, the regular teacher first; lessons that day and that week | the same |
 | `POST /lessons/:id/keep-in-leave` `{ time_off_id }` («كالمعتاد») | the same |
-| `POST /lessons/:id/reschedule` [today], `scope: 'one'`, same `startsAt`, another `teacherId`; 409 `gender_rule` while the part is on | as today |
+| `POST /lessons/:id/reschedule` [today], `scope: 'one'`, same `startsAt`, another `teacherId`; the refusals of docs/81 §5.6 while the part is on | as today |
 | `POST /lessons/:id/cancel` [today] | as today |
 
-Uploads follow the expense receipts or lesson books way, whichever the storage router uses today.
+Uploads: signed slot, then the record with its path (the lesson-resources flow); the kind of file is
+read from its first bytes with `file-sniff.ts`, and a refused file is removed at once. The switches
+are public settings (`form: false`, `patch: false`), the values of §2 are not.
 
 ## Tasks, wave 1
 
@@ -97,16 +109,23 @@ Uploads follow the expense receipts or lesson books way, whichever the storage r
    pure rules (`hrPartOn`, paper state, stand-in fit and order), the api's `gate` and `config`, client-core calls, keys and query options for every route above.
 2. **API staff and papers:** `staff`, `papers`, the reminder job, me routes.
 3. **API stand-in:** `stand-in`, the notice, the confirmation that stays, the narrowed scope.
-4. **Web settings and staff:** boards Main, SetPapers, SetDepartments, Staff, StaffFile. Tabs whose
-   part is not built yet are absent.
+4. **Web settings and staff:** boards Main, SetPapers, SetDepartments, Staff, StaffFile, with nav,
+   access and route tree in the first commit. Tabs whose part is not built yet and the two pay rows
+   of the contract card are absent. The paper dialogs: kind, new, accept, end of work, add existing.
 5. **Web leave lessons and phone:** boards LeaveLessons, PhoneStandIn, PhoneAccount (rows of built
-   parts only), the touched-lessons banner before a day off on web and phone.
+   parts only). Ways in: a line with the number on the teachers page, the leave row itself, and the
+   phone's «المزيد». The touched-lessons banner sits in the web form of days off; the phone has no
+   such form before leave requests (wave 2). The phone saves nothing of a paper in its cache.
 6. **Together:** SQL specs, e2e, guards, design review, whole-branch review, CI.
 
 ## Compatibility
 
-- No new push or notice kind until every phone reads unknown kinds: a stand-in uses
-  `lesson_rescheduled` with its own words, and today's WhatsApp confirmation.
+- No new push or notice kind until every phone reads unknown kinds. A stand-in goes out as
+  `lesson_rescheduled` and the first teacher's as `lesson_cancelled`, both with their own title and
+  body; papers go out as `meeting_invite` with `data.open = 'staff_papers'` (the way course notices
+  open a course). The push event gets one optional `wording` with slots, also for the lock screen.
+- The family's WhatsApp for a stand-in is always today's booking confirmation; the teacher's name
+  stands in its free second field, so no new text needs Meta's approval in wave 1.
 - Another part may use the cover list with a second source (a teacher under inquiry), so the
   contract, page and picker take a `source` and never know the reason.
 
@@ -116,9 +135,12 @@ Uploads follow the expense receipts or lesson books way, whichever the storage r
 2. A girl's lesson never gets a man, by proposal, by hand or by a crafted request.
 3. A teacher asks for a colleague's papers, file or leave list: 404.
 4. Two people decide the same lesson at once: one wins, the other reads why.
-5. A person is a teacher and later gets a login that is already on another staff row: refused.
+5. A person is a teacher and later gets a login that is already on another staff row: refused with
+   409, and signing in never fails with 500.
 6. A fixed contract ends today in Riyadh while it is still yesterday in UTC: the academy's zone
    decides.
+7. A girl goes to a stand-in and back to her own male teacher: allowed; another man: refused.
+8. A deleted paper is on no disk of ours; an expired waiting paper silences no reminder.
 
 ## Order on one page
 
