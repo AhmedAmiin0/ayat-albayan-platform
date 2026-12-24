@@ -12564,7 +12564,8 @@
       },
       "words": {
         "on": "On",
-        "off": "Off"
+        "off": "Off",
+        "waiting": "Waiting"
       },
       "partsOn": {
         "one": "One part on",
@@ -12590,6 +12591,107 @@
         "title": "Separate parts",
         "desc": "They work on their own, even while “Staff” is off."
       }
+    },
+    "paperKinds": {
+      "add": "Kind of paper",
+      "caption": "Kinds of papers",
+      "loadError": "The kinds of papers could not be loaded.",
+      "empty": "No kinds of papers yet",
+      "emptyHint": "Add the papers the academy asks its staff for.",
+      "columns": {
+        "name": "Paper",
+        "audience": "For",
+        "required": "Required",
+        "reminders": "Reminder before it ends",
+        "keep": "Kept for",
+        "edit": "Edit"
+      },
+      "requiredOf": "{name} is required",
+      "requiredWords": {
+        "on": "Required",
+        "off": "Optional"
+      },
+      "edit": "Edit {name}",
+      "off": "Off",
+      "days": {
+        "one": "One day",
+        "two": "Two days",
+        "few": "{n} days",
+        "other": "{n} days"
+      },
+      "lastDay": "Last day",
+      "noReminder": "No reminder",
+      "keepYears": {
+        "one": "One year after the work ends",
+        "two": "Two years after the work ends",
+        "few": "{n} years after the work ends",
+        "other": "{n} years after the work ends"
+      },
+      "keepMonths": {
+        "one": "One month after the work ends",
+        "two": "Two months after the work ends",
+        "few": "{n} months after the work ends",
+        "other": "{n} months after the work ends"
+      },
+      "keepNone": "Never deleted",
+      "keepZero": "Until the work ends",
+      "keepNote": "Without a time to keep it, the paper is never deleted.",
+      "dialog": {
+        "create": "New kind of paper",
+        "nameAr": "Name in Arabic",
+        "nameEn": "Name in English",
+        "nameEnHint": "Optional. The Arabic name shows when it is empty.",
+        "audience": "Who is this paper for?",
+        "required": "Required",
+        "requiredHint": "It counts as missing for anyone who has not given it.",
+        "remind": "How many days before it ends to remind?",
+        "remindHint": "Up to 5 numbers with commas between them, such as 60, 30. Leave it empty for no reminder.",
+        "remindError": "Enter up to 5 numbers from 0 to 365, with commas between them",
+        "keep": "Kept after the work ends (in months)",
+        "keepError": "Enter a number from 0 to 240, or leave it empty",
+        "active": "In use",
+        "activeHint": "When it is off nobody is asked for it, and the saved papers stay."
+      }
+    },
+    "departments": {
+      "add": "New department",
+      "caption": "Departments",
+      "loadError": "The departments could not be loaded.",
+      "empty": "No departments yet",
+      "emptyHint": "Add the academy’s departments, then set each person’s department in their file.",
+      "columns": {
+        "name": "Department",
+        "leader": "Direct leader",
+        "people": "Staff",
+        "edit": "Edit"
+      },
+      "edit": "Edit {name}",
+      "off": "Off",
+      "noLeader": "No leader",
+      "pickLeader": "Choose a leader",
+      "pickLeaderOf": "Choose a leader for {name}",
+      "people": {
+        "one": "One person",
+        "two": "Two people",
+        "few": "{n} people",
+        "other": "{n} people"
+      },
+      "nobody": "Nobody yet",
+      "without": "No department: {n}",
+      "assign": "Set the department",
+      "dialog": {
+        "name": "Department name",
+        "leader": "Direct leader",
+        "active": "In use",
+        "activeHint": "When it is off it cannot be chosen, and it stays in the files of the people in it."
+      }
+    },
+    "picker": {
+      "search": "Search by name",
+      "none": "No leader",
+      "loadError": "The names could not be loaded.",
+      "nobody": "No name matches your search",
+      "more": "Type part of the name to see others."
     },
     "standIn": {
       "choices": {
