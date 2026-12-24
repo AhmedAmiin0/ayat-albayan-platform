@@ -871,6 +871,15 @@ jobs:
             e2e/test-results/**/journey-7-*/**/*.webm
           if-no-files-found: ignore
           retention-days: 7
+      # The pictures specs save of whole pages (e2e/screenshots/<spec>, fake data only), to look at
+      # before a merge. The shard suffix keeps the names apart.
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.shard != 'single'
+        with:
+          name: page-screenshots-${{ matrix.shard }}
+          path: e2e/screenshots
+          if-no-files-found: ignore
+          retention-days: 7
 
   # A merge by lane-automerge fires no push, and the run it starts here with the built-in token sends
   # deploy-staging no workflow_run. That run, once green, starts the deploy itself for its own commit.

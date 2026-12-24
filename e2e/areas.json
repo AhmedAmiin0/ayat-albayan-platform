@@ -217,6 +217,7 @@
         "teaching/schedule-overview.spec.ts",
         "teaching/schedule-series.spec.ts",
         "teaching/schedule-stale.spec.ts",
+        "teaching/schedule-views.spec.ts",
         "platform/shell-menu.spec.ts",
         "people/student-statuses.spec.ts",
         "finance/subscriptions.spec.ts",

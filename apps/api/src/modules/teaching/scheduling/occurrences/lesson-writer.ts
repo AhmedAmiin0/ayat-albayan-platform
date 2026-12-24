@@ -1,4 +1,4 @@
-import type { Conflict } from '@ab/schedule';
+import type { Conflict, TimedItem } from '@ab/schedule';
 import { Inject, Injectable } from '@nestjs/common';
 import { z } from 'zod';
 import { DB, type Db } from '@/common/db/db.module';
@@ -10,7 +10,7 @@ import { done } from '@/common/db/errors';
 
 /** One occurrence to persist for a rule (UTC ISO instants + the link copied onto the lesson). */
 export type OccurrenceRow = { starts_at: string; ends_at: string; meeting_link: string | null };
-export type GeneratedLesson = { id: string; starts_at: string; ends_at: string };
+export type GeneratedLesson = TimedItem;
 export type GenerateInput = {
   ruleId: string;
   lessons: readonly OccurrenceRow[];
