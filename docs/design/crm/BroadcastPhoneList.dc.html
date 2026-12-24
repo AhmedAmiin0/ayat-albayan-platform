@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>البث · الهاتف</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#047857}a:hover{color:#17201c}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button{font-family:inherit;cursor:pointer}
+.strip::-webkit-scrollbar{display:none}
+.chip{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:500;white-space:nowrap}
+.pill{height:44px;flex:none;padding:0 14px;border-radius:999px;font-size:14px;white-space:nowrap;border:1px solid #c8d2cd;background:#ffffff;color:#2f3a35}
+.pill[aria-selected=true],.pill[aria-checked=true]{border:0;background:#047857;color:#ffffff;font-weight:600}
+.card{background:#ffffff;border:1px solid #e2e8e5;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.btn{height:48px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 16px;border-radius:999px;border:1px solid #c8d2cd;background:#ffffff;color:#17201c;font-size:15px;flex:1}
+.btn.p{border:0;background:#047857;color:#ffffff;font-weight:600}
+.ib{width:44px;height:44px;border-radius:999px;border:0;display:flex;align-items:center;justify-content:center;background:#ffffff;color:#17201c}
+.muted{color:#4f5b55}
+.bar{display:flex;height:6px;border-radius:999px;overflow:hidden;background:#ebf0ed}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: #f3f7f5; font-family: 'Noto Sans Arabic', system-ui, sans-serif; color: #17201c; display: flex; flex-direction: column">
+<header style="padding: 20px 16px 6px; display: flex; align-items: center; gap: 8px">
+<div style="display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0">
+<h1 style="margin: 0; font-size: 28px; font-weight: 700">البث</h1>
+<span class="muted" style="font-size: 13px">اليوم: 120 من 500 · من 10:00 إلى 21:00</span>
+</div>
+<a href="BroadcastPhoneAudience.dc.html" style="height: 44px; display: flex; align-items: center; gap: 6px; padding: 0 14px; border-radius: 999px; background: #047857; color: #ffffff; font-size: 14px; font-weight: 600; text-decoration: none"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>بث جديد</a>
+</header>
+<div role="tablist" aria-label="حالة البث" class="strip" style="display: flex; gap: 6px; padding: 8px 16px; overflow-x: auto; scrollbar-width: none">
+<button type="button" role="tab" class="pill" aria-selected="true">الكل</button>
+<button type="button" role="tab" class="pill">قيد الإرسال</button>
+<button type="button" role="tab" class="pill">مجدول</button>
+<button type="button" role="tab" class="pill">مسودات</button>
+<button type="button" role="tab" class="pill">منتهية</button>
+</div>
+<div style="flex: 1; overflow: hidden; padding: 4px 16px 100px; display: flex; flex-direction: column; gap: 10px">
+<a href="BroadcastPhoneReport.dc.html" class="card" style="text-decoration: none; color: #17201c">
+<div style="display: flex; align-items: flex-start; gap: 8px"><span style="font-weight: 600; font-size: 16px; flex: 1; min-width: 0; overflow-wrap: anywhere">عرض الشتاء: قالوا إنهم سيشتركون</span><span class="chip" style="background: #fdf1e1; color: #a14b06">متوقف</span></div>
+<div class="bar" aria-hidden="true"><span style="width: 44%; background: #15803d"></span><span style="width: 11%; background: #047857"></span><span style="width: 3%; background: #b91c1c"></span></div>
+<span style="font-size: 14px; color: #2f3a35">وصلت 96 · أُرسلت 24 · فشلت 7 من 218</span>
+<span style="font-size: 13px; color: #a14b06">نفد رصيد رقم الدردشة. افتح البث للمتابعة.</span>
+</a>
+<a href="BroadcastPhoneReport.dc.html" class="card" style="text-decoration: none; color: #17201c">
+<div style="display: flex; align-items: flex-start; gap: 8px"><span style="font-weight: 600; font-size: 16px; flex: 1; min-width: 0; overflow-wrap: anywhere">عرض الشتاء: لم يردّوا على رسالتنا</span><span class="chip" style="background: #ecfdf5; color: #047857">قيد الإرسال</span></div>
+<div class="bar" aria-hidden="true"><span style="width: 26%; background: #15803d"></span><span style="width: 6%; background: #047857"></span></div>
+<span style="font-size: 14px; color: #2f3a35">وصلت 168 · أُرسلت 38 من 640</span>
+<span style="font-size: 13px; color: #4f5b55">يُستأنف الساعة 10:00</span>
+</a>
+<a href="BroadcastPhoneReport.dc.html" class="card" style="text-decoration: none; color: #17201c">
+<div style="display: flex; align-items: flex-start; gap: 8px"><span style="font-weight: 600; font-size: 16px; flex: 1; min-width: 0; overflow-wrap: anywhere">دعوة تجريبية لمن حضر سابقًا</span><span class="chip" style="background: #ebf0ed; color: #2f3a35">مجدول</span></div>
+
+<span style="font-size: 14px; color: #2f3a35">نحو 96 شخصًا</span>
+<span style="font-size: 13px; color: #4f5b55">الأحد 27 ديسمبر الساعة 10:00</span>
+</a>
+<a href="BroadcastPhoneReport.dc.html" class="card" style="text-decoration: none; color: #17201c">
+<div style="display: flex; align-items: flex-start; gap: 8px"><span style="font-weight: 600; font-size: 16px; flex: 1; min-width: 0; overflow-wrap: anywhere">تجديد الباقات المنتهية</span><span class="chip" style="background: #eaf7ee; color: #15803d">انتهى</span></div>
+<div class="bar" aria-hidden="true"><span style="width: 88%; background: #15803d"></span><span style="width: 6%; background: #047857"></span><span style="width: 6%; background: #b91c1c"></span></div>
+<span style="font-size: 14px; color: #2f3a35">وصلت 83 · أُرسلت 6 · فشلت 6 من 95</span>
+
+</a>
+</div>
+<nav aria-label="التبويبات" style="position: absolute; bottom: 16px; left: 16px; right: 16px; height: 64px; border-radius: 999px; background: rgba(255,255,255,0.92); box-shadow: 0 0 0 0.5px rgba(23,32,28,0.08), 0 10px 30px rgba(23,32,28,0.14); display: flex; align-items: center; justify-content: space-around; padding: 0 8px">
+<a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; color: #2f3a35; text-decoration: none; min-width: 64px; min-height: 48px; justify-content: center"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>اليوم</a>
+<a href="InboxPhoneList.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; color: #2f3a35; text-decoration: none; min-width: 64px; min-height: 48px; justify-content: center"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>الدردشات</a>
+<a href="PipelinePhone.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; color: #2f3a35; text-decoration: none; min-width: 64px; min-height: 48px; justify-content: center"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="10" rx="1"/><rect x="17" y="4" width="4" height="13" rx="1"/></svg>المبيعات</a>
+<a href="#" aria-current="page" style="display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; font-weight: 600; color: #047857; text-decoration: none; min-width: 72px; min-height: 48px; justify-content: center; border-radius: 999px; background: #ebf0ed"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>المزيد</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

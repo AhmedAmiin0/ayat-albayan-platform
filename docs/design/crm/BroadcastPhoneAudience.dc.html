@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>بث جديد · الجمهور · الهاتف</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#047857}a:hover{color:#17201c}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button{font-family:inherit;cursor:pointer}
+.strip::-webkit-scrollbar{display:none}
+.chip{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:500;white-space:nowrap}
+.pill{height:44px;flex:none;padding:0 14px;border-radius:999px;font-size:14px;white-space:nowrap;border:1px solid #c8d2cd;background:#ffffff;color:#2f3a35}
+.pill[aria-selected=true],.pill[aria-checked=true]{border:0;background:#047857;color:#ffffff;font-weight:600}
+.card{background:#ffffff;border:1px solid #e2e8e5;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.btn{height:48px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 16px;border-radius:999px;border:1px solid #c8d2cd;background:#ffffff;color:#17201c;font-size:15px;flex:1}
+.btn.p{border:0;background:#047857;color:#ffffff;font-weight:600}
+.ib{width:44px;height:44px;border-radius:999px;border:0;display:flex;align-items:center;justify-content:center;background:#ffffff;color:#17201c}
+.muted{color:#4f5b55}
+.bar{display:flex;height:6px;border-radius:999px;overflow:hidden;background:#ebf0ed}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: #f3f7f5; font-family: 'Noto Sans Arabic', system-ui, sans-serif; color: #17201c; display: flex; flex-direction: column">
+<header style="padding: 12px 8px 8px; display: flex; align-items: center; gap: 4px; background: #f3f7f5">
+<a href="BroadcastPhoneList.dc.html" class="ib" aria-label="رجوع" style="background: transparent"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+<div style="display: flex; flex-direction: column; min-width: 0; flex: 1">
+<h1 style="margin: 0; font-size: 18px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">بث جديد: عرض الشتاء</h1>
+<span class="muted" style="font-size: 13px">خطوة 1 من 3: الجمهور</span>
+</div>
+</header>
+<div style="flex: 1; overflow: hidden; padding: 4px 16px 120px; display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 15px; font-weight: 600">من يصلهم البث؟</span>
+<label style="display: flex; align-items: flex-start; gap: 12px; background: #ffffff; border: 1px solid #e2e8e5; border-radius: 14px; padding: 12px 14px; min-height: 44px;"><input type="radio" name="src" style="margin-top: 3px; width: 20px; height: 20px; accent-color: #047857"><span style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-weight: 600; font-size: 15px">انتهت باقتهم</span><span class="muted" style="font-size: 13px; line-height: 1.6">انتهت باقته أو انتظر التجديد أو غادر</span></span></label>
+<label style="display: flex; align-items: flex-start; gap: 12px; background: #ffffff; border: 1px solid #e2e8e5; border-radius: 14px; padding: 12px 14px; min-height: 44px;"><input type="radio" name="src" style="margin-top: 3px; width: 20px; height: 20px; accent-color: #047857"><span style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-weight: 600; font-size: 15px">حضروا حلقة تجريبية</span><span class="muted" style="font-size: 13px; line-height: 1.6">حضر حلقة تجريبية ولم يشترك بعد</span></span></label>
+<label style="display: flex; align-items: flex-start; gap: 12px; background: #ffffff; border: 1px solid #e2e8e5; border-radius: 14px; padding: 12px 14px; min-height: 44px;"><input type="radio" name="src" style="margin-top: 3px; width: 20px; height: 20px; accent-color: #047857"><span style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-weight: 600; font-size: 15px">قالوا إنهم سيشتركون</span><span class="muted" style="font-size: 13px; line-height: 1.6">بانتظار الاشتراك أو مهتم أو حجز تجريبية</span></span></label>
+<label style="display: flex; align-items: flex-start; gap: 12px; background: #ffffff; border: 2px solid #047857; border-radius: 14px; padding: 12px 14px; min-height: 44px;"><input type="radio" name="src" checked style="margin-top: 3px; width: 20px; height: 20px; accent-color: #047857"><span style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-weight: 600; font-size: 15px">لم يردّوا على رسالتنا منذ يومين</span><span class="muted" style="font-size: 13px; line-height: 1.6">رسالتنا هي الأخيرة منذ يومين أو أكثر</span></span></label>
+<label style="display: flex; align-items: flex-start; gap: 12px; background: #ffffff; border: 1px solid #e2e8e5; border-radius: 14px; padding: 12px 14px; min-height: 44px; opacity: 0.6;"><input type="radio" name="src" disabled style="margin-top: 3px; width: 20px; height: 20px; accent-color: #047857"><span style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-weight: 600; font-size: 15px">جهات اخترتها</span><span class="muted" style="font-size: 13px; line-height: 1.6">اخترها من جهات الاتصال ثم «إرسال بث»</span></span></label>
+<button type="button" style="display: flex; align-items: center; gap: 8px; min-height: 48px; background: transparent; border: 0; padding: 0; color: #17201c; font-size: 14px; text-align: start"><span style="flex: 1">يُستبعد من كتب إلينا خلال يومين، ومن وصله بث خلال 7 أيام</span><span style="color: #047857; font-weight: 600">تعديل</span></button>
+<div class="card" style="gap: 8px">
+<div style="display: flex; align-items: center; gap: 8px"><span style="font-size: 16px; flex: 1"><b>سيصل إلى 640</b> · ويُستبعد 212</span><button type="button" style="height: 44px; border: 0; background: transparent; color: #047857; font-size: 14px; font-weight: 600; padding: 0 4px">لماذا؟</button></div>
+<div class="bar" aria-hidden="true"><span style="width: 75%; background: #047857"></span><span style="width: 25%; background: #c8d2cd"></span></div>
+</div>
+</div>
+<div style="position: absolute; bottom: 0; left: 0; right: 0; padding: 12px 16px 28px; background: #f3f7f5; border-top: 1px solid #e2e8e5; display: flex; gap: 8px">
+<a href="BroadcastPhoneList.dc.html" class="btn" style="text-decoration: none; flex: 0 1 120px">حفظ</a>
+<a href="#" class="btn p" style="text-decoration: none">التالي: الرسالة</a>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

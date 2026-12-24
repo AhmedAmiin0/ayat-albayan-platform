@@ -5,591 +5,710 @@
 > (`docs/77-crm-contacts-plan.md`, `docs/77-crm-pipeline-plan.md`) and the boards
 > `docs/design/crm/Broadcast*.dc.html` first. Layout follows the boards; where a board shows data
 > the platform does not hold, this plan wins. It builds only §11 item 6.
-> Code references: `api/` = `apps/api/src/modules/`, `web/` = `apps/staff-web/src/`,
+> Code references: `api/` = `apps/api/src/modules/`, `S/` = `api/messaging/whatsapp/sender/`,
+> `C/` = `api/messaging/numbers/crm/`, `web/` = `apps/staff-web/src/`,
 > `phone/` = `apps/staff-mobile/src/`, `mig/` = `packages/db/supabase/migrations/`,
-> `S/` = `api/messaging/whatsapp/sender/`, `C/` = `api/messaging/numbers/crm/`.
-> «P5» = phase 5 (#1663 board, #1664 deals); its names are read from `origin/feat/crm-deals`.
+> `shared/` = `packages/shared/src/`, `cc/` = `packages/client-core/src/`. **(new)** marks a name
+> this phase creates; every other name exists on develop at `0412b9fd` or on the phase 5 branches.
 
-**Goal:** «البث» on web and phone behind `crm_broadcasts_enabled` (exists, default off): an admin
-picks a group of people, an approved marketing template and a time, sends one test to their own
-phone, and sends. The platform then feeds the existing send queue a few messages at a time, inside
-the academy's hours and a daily cap, checks every person again right before their message, never
-sends one person the same broadcast twice, stops by itself on an empty balance or a template
-problem, and keeps a report per person with Meta's reason. The one real campaign (four groups, one
-template each, a test first, batches, one retry of the failures, a tag per group) can be repeated
-with no other tool and no SQL.
+**Goal:** «البث» on web and phone behind `crm_broadcasts_enabled` (exists, default off): pick one
+group of people, one approved marketing template on the chat line, a time and an end date, check
+the count and the reasons people are left out, send a test to one's own number, then send in small
+batches inside the academy's hours and under a daily cap, with a report per person that keeps
+Meta's reason, a retry for what surely did not go out, and a tag for those reached. The real
+campaign of four groups must be repeatable with no other tool and no hand-written SQL.
 
-**Architecture:** two tables. `broadcasts` holds the draft, the state and its reasons.
-`broadcast_recipients` holds one row per person and per phone, written once at the start from one
-SQL audience function. A job, `crm-broadcast-feed`, calls one SQL function every 30 s that keeps at
-most **10** broadcast messages in flight academy-wide: it re-runs the same audience function for
-the next few people, inserts their rows into `messages` (the existing queue, chat lane), and marks
-them `fed`, all in one transaction under one advisory lock. The sender, the webhook and the chat do
-the rest as for any template message. Every state change is one SQL function that writes the
-audit row and tells `broadcast.updated` in the same transaction. The opt-out is three nullable
-columns on `contact_identities`.
+**Architecture:** two tables. `broadcasts` holds the draft and the state; `broadcast_recipients`
+holds one row per person, made inside the database from one audience function. A worker job, the
+**feeder**, calls one SQL function every 30 s. Under one lock it re-checks a few waiting people
+with the same audience function, inserts at most 10 template rows into `messages` (the existing
+queue) and marks those people queued, in one transaction. The sender sends them like any other
+chat-line template. The report is read from the recipient rows joined to their message rows, so a
+count always equals the rows. One event kind, `broadcast.updated`, refreshes the open screens.
 
-**Tech:** as in phase 5. No new dependency on web or phone. Mobile ships over the air.
-
-## What it needs from phase 5 (confirm before Task 2)
-
-#1663 and #1664 merged into develop: migrations `20261230000100` to `20261230000170` there, and:
-- `public.crm_pipeline_send(kind, payload)` (P5 `mig/20261230000110_lead_status_event.sql`): the
-  realtime send under `crm_inbox_changed`, topic `inbox:staff`. Broadcasts reuse it, no copy.
-- `public.crm_inbox_scope(viewer, as_role)` and `crm_inbox_holds(role_id, key)` (newest bodies in
-  `mig/20261229000150_contact_page.sql`): base role and keys in SQL.
-- `apps/api/src/common/db/migration-rules.test-util.ts` (`describeMigrationRules`), the scroll
-  helpers in `e2e/support/platform/scroll-areas.ts`, `probeCuts` in
-  `e2e/support/sales/crm-pipeline/layout.ts`, `refreshCrmBatch` in
-  `packages/client-core/src/messaging/templates/crm/inbox/glue/crm-live-batch.ts`, and
-  `CrmGateModule, CrmSection, CrmSectionGate` exported from `api/messaging/numbers/index.ts`.
-If one is missing on develop, write the real name here in the first commit; if a whole piece is
-missing, stop and say so in the PR.
+**Tech:** as in phase 5. No new dependency on web or phone. Phone is JS only (OTA).
 
 ## Left out (one line each)
 
-- **Contacts bulk bar «إرسال بث»**: contacts is off, and 100 picks fit none of the big groups; the
-  draft API takes a group, so the button can come later without a new route.
-- **Several groups or a free filter in one broadcast**: the campaign is four broadcasts; «in
-  another broadcast» keeps them apart.
-- **Utility templates, media headers, link variables, Instagram and Messenger**: answer 1 and §7.
-- **Reading Meta's tier and quality rating**: nothing reads them today; the codes that come with a
-  falling rating stop the broadcast instead (see «Stops»).
-- **A per-person bell for failures**: answer 4. The report holds them.
-- **Editing a started broadcast, copying a broadcast, A/B, links with tracking, statistics
-  across broadcasts**: not needed to repeat the campaign.
-- **A confirmation message after «إيقاف»**: none exists today; Meta counts it as marketing.
-- **Changes to the shared sender's picking order or a new queue**: the feeder keeps the queue
-  small instead.
-- **Moving `broadcast_recipients` in `crm_contacts_merge` / `crm_contact_absorb`**: the row keeps
-  its phone, `contact_id` is `on delete set null`, and each batch finds the person again by phone.
+- Instagram and Messenger: Meta allows no broadcast there (docs/77 §7).
+- Utility templates, text messages, media headers and link buttons that need a value.
+- Several templates or A/B in one broadcast: the campaign used one template per group, so it is
+  four broadcasts.
+- An audience builder with AND/OR: four fixed groups, picked contacts and one tag cover the
+  campaign; the rules are a closed list of named reasons.
+- A per-person send time zone: the academy's hours apply to everyone.
+- Meta's messaging tier and an automatic pace from it: the daily cap is a setting.
+- Counters stored on the broadcast: counts are computed from rows (a late webhook can move a row
+  back from sent to queued, queue map §12).
+- A bell per failed message, and a summary bell (choice 4).
+- A confirmation message to a person who sent a stop word (none exists today).
+- A delete for broadcasts: a draft is cancelled, history stays.
+- A chart on the phone: the phone has none on purpose; one line of counts is the filter there.
+- Editing the template from the wizard: templates are written on the existing templates screens.
+- The old CRM's 3 broadcasts: they come with the import (docs/77 §9), not here.
 
-## Decided rules
+## Decided rules, with the reason
 
-### Who sees what
-- Every route: `@CrmSection('broadcasts')` (404 `crm_section_off` while off, no repo call) and the
-  key `broadcast.send` (admin only by default, `packages/catalog/src/permissions/catalog.crm.ts:26`).
-  A teacher-based role is refused whatever its keys (fixed privacy rule, docs/77 §5).
-- Names and numbers (the recipient list, the preview's person, the test phone hint) only when
-  `crm_inbox_scope(viewer).can_read` and the base role is admin or sales. Without them: counts,
-  reasons and the bar only; the list route answers 403 `names_hidden`. Reason: answer 10.
-- Web: admin tree only (`/admin/broadcasts`), so a sales-based custom role cannot open it, as
-  phase 5 found. Phone: a row in «المزيد» of the admin tree only.
-- The job reads the database as the service role; nothing in a batch depends on who started it
-  (contacts map trap 14).
+### 1. Which template
 
-### The audience (one function, three uses)
-`crm_broadcast_audience(p_audience jsonb, p_now timestamptz, p_mode text, p_contacts uuid[])`
-returns `(contact_id, phone_e164, reason)`: every member of the group, `reason` null when they get
-the message, else the first matching reason. Modes: `build` (preview and start) and `batch` (the
-check before each batch and of rows in flight; `p_contacts` limits it). The preview counts its
-rows, the start inserts them, the batch reads them: a count is always the rows.
+- Usable = `message_templates.status = 'approved'`, `line = 'chat'`, `category = 'marketing'`, not
+  code-bound (`isCodeBound`), not an own-button template (`shared/messaging/templates/
+  restricted-templates.ts:22-26`), no document header, no link button with `{{1}}`, approved on the
+  number that sends (`message_template_numbers` when `number_id` is set). One read in SQL,
+  **`crm_broadcast_templates()` (new)**, serves the picker and the feeder. Reason: these are the
+  rows the sender will send (templates map §4), and the owner chose marketing only (choice 1).
+- The template sync never writes `category` (`api/messaging/whatsapp/templates/sync/
+  template-sync.ts:87-109`). Task 2 adds `category` from Meta to `syncPatch`, and nothing else.
+  No code in this phase writes `message_templates.status` or `message_template_numbers`.
+- If today's rows of `free_trial_invite` and `welcome_greeting` do not say `marketing`, the picker
+  is empty until the owner presses «مزامنة» on the chat line once; the picker's empty state says so.
 
-`p_audience` (zod `broadcastAudienceSchema` in shared; SQL checks it again and raises `22023
-audience_invalid` on an unknown group or a missing field; never a default):
-`{ group, silent_days?, quiet_days, tag_id? }`.
+### 2. Variables
 
-| Group | Members (all on the contact's own records and on every lead on its WhatsApp numbers) |
+- Each `{{n}}` of the body gets a source: `first_name` (the person's first name) or `text` (a fixed
+  value), and a fallback text that is required for `first_name`. Stored on the broadcast as
+  `params jsonb` (zod `broadcastParamsSchema` (new)).
+- One SQL function fills them per person, **`crm_broadcast_fill(params, name)` (new)**: the first
+  word of `contacts.display_name`; a name with 7 or more digits (Arabic digits too) is no name, as
+  `crm_pipeline_name` rules (`mig/20261230000100_pipeline_cards.sql:37-43` on phase 5); empty →
+  fallback. Values are cleaned as `sendableTemplateParams` does (no line break, tab or 5 spaces),
+  cut to 30 characters for a name, 60 for a fixed text. The preview and the feeder call the same
+  function, so the preview is what is sent. The body plus the longest values must stay under 1,024
+  characters; the API refuses a draft that can break it (`body_too_long`).
+- The row stores `template_key` + `template_params`, `body` null. Reason: the chat then draws it
+  like any template message, with footer and buttons (templates map §5, trap 6), which is what the
+  owner could not find last time (choice 11).
+
+### 3. The audience: one function, named reasons
+
+**`crm_broadcast_audience(p_rules jsonb, p_only uuid[])` (new)**, `service_role` only, returns
+`(contact_id, phone_e164, group_key, reason)`; `reason` null = included. It is the only rule:
+the preview counts its rows by reason, the start inserts its rows, and the feeder calls it again
+for each batch with `p_only` = the batch's contacts. So a count always equals what is sent.
+
+- `p_rules` is parsed by zod in the API (`broadcastAudienceSchema` (new), a discriminated union)
+  **and** checked again in SQL: an unknown key, a missing group or an empty list raises 22023.
+  There is no «everyone» value at all; a rule that cannot be read is refused, never widened.
+- Sources (exactly one per broadcast):
+  - `group`: `package_finished`, `trial_attended`, `will_subscribe` (with an optional `tag_id`
+    once tags exist), `never_answered` (with `days`, default 2). Groups are exclusive in that order:
+    a person belongs to the first one that matches, so four broadcasts never cross.
+  - `contacts`: up to 100 contact ids picked on the contacts page (the bulk cap).
+  - `tag`: one tag id (hidden while no tag exists).
+- Group rules (choices 8 and 9), per person through every student of the family, the lead's
+  `converted_guardian_id`, and `guardian_phones` by any of the person's numbers:
+  - `package_finished`: a student in `pending_renewal`, `expired` or `churned`.
+  - `trial_attended`: a held trial lesson, by the predicate of
+    `mig/20261015000442_student_statuses_reclassify.sql:14-20`, status completed or late, not
+    absent or excused (`trialFactsOf`, `api/finance/subscriptions/trial/student-trial.plan.ts:33-55`).
+  - `will_subscribe`: a student `pending_subscription` or with an unpaid package
+    (`v_student_list.package_unpaid`), or a lead `trial_booked` or `interested_no_slot`, or the tag.
+  - `never_answered`: a lead `new`, `contacted` or `no_reply` whose newest `thread_summaries` row
+    over all their numbers has `last_direction = 'outbound'` and `last_message_at` older than
+    `days`.
+- Left-out reasons, first match wins, in this order (`AUDIENCE_REASONS` (new), a `z.enum`):
+  `no_whatsapp` (no WhatsApp number that is not a child's own), `own_number`, `staff`
+  (`profiles.phone_e164` of a staff role on any number), `teacher` (`contacts.teacher_id` or
+  `teachers.phone_e164`), `test_person` (`profiles.is_test` or a student's `is_test`),
+  `opted_out` (any of the person's identities has `marketing_opt_out_at`), `running_family`
+  (lessons left on a package, an open `course_pauses` row, or a lesson `scheduled`/`confirmed`
+  ahead; also through a lead's converted family), `lost_lead`, `wrote_recently` (newest
+  `last_inbound_at` within `quiet_days`, default 2), `recent_broadcast` (fed by another broadcast
+  within `gap_days`, default 7), `not_in_group`. The feeder adds two batch-only reasons:
+  `already_sent` (another recipient of this broadcast whose number now belongs to the same contact
+  was already fed) and `not_allowed_here` (`WA_ALLOWED_RECIPIENTS` is set and lacks the number;
+  the API passes that list).
+- The send number (choice 7): a guardian's `guardian_phones.is_primary` number with `student_id`
+  null; else their oldest number with `student_id` null; a lead's `phone_e164`; else the oldest
+  WhatsApp identity that is not a child's own. Never `phones[0]` blindly.
+- The audience step edits `days`, `quiet_days` and `gap_days` (whole numbers 1 to 60). Every other
+  reason is fixed and listed in the reasons sheet.
+- The confirmation names the count and each reason with its count. The start request carries the
+  counts the person saw; the server counts again in the same transaction and answers 409
+  `audience_changed` with the new counts if they differ (nothing starts).
+
+### 4. Sending: the feeder
+
+- `CrmBroadcastFeedJob` (new), `@BackgroundJob({ name: 'crm-broadcast-feed', kick })`, a
+  `TickerJob` every 30 s, kicked by start, resume and retry. It holds no state in memory. Each
+  pass: `gate.on('broadcasts')` else return; read the settings (cap, hours, `academy_timezone`)
+  and `templateStamp(template)`; then one call of **`crm_broadcast_feed(p jsonb)` (new)** per
+  broadcast that is `scheduled` and due or `sending`, then `MessageSender.kick({ lane: 'chat' })`
+  as `api/messaging/inbox/send/outbox.ts:62` does (`wakeSender` wakes only the main lane).
+- `crm_broadcast_feed`, one transaction, lock order: (1) `pg_advisory_xact_lock(851,
+  hashtext('crm_broadcast_feed'))`, one feeder academy-wide; (2) the broadcast row `for update`;
+  (3) its waiting recipients `for update skip locked`, at most the batch size; (4) inserts into
+  `messages`, whose triggers take the per-phone lock and then the conversation row, as today.
+  Nothing in this phase takes these locks in another order.
+- It does, in order: a `scheduled` broadcast whose `send_at` passed becomes `sending` and its
+  recipients are inserted from the audience function; the reconcile step (rule 6); the stop checks
+  (rule 7); the wait checks (hours, cap, room); then the batch: re-check the people with
+  `crm_broadcast_audience(rules, batch)` plus the two batch reasons, mark the left-out ones, insert
+  one `messages` row for each of the rest, mark them `queued` with `message_id`, `fed_at`, and tell
+  `broadcast.updated` if anything changed. Then it returns a summary for the log (ids and counts
+  only).
+- Batch size: the room is `10 − (broadcast rows still queued in messages, all broadcasts)`, and
+  never more than what is left of the daily cap. Reason below («A staff reply never waits»).
+- The row: `direction 'outbound'`, `status 'queued'`, `phone_e164`, `guardian_id`/`lead_id` of the
+  contact, `template_key`, `template_params` from `crm_broadcast_fill`, `body` null, `line` from
+  `templateStamp` (the API passes it; no stamp = pause `line_off`, never an unstamped row that would
+  fill the main lane), `scheduled_for now()`, `expires_at = least(broadcast.expires_at, end of
+  today's hours)`, `created_by` null, `dedup_key = 'broadcast:' || broadcast_id || ':' ||
+  recipient_id || ':' || try_no`. `created_by` null keeps a waiting chat «pending»; the template is
+  not in `AUTOMATIC_KEYS`, so the automatic-messages switch does not hold it (`S/send-stale.ts`).
+- Quiet hours (choice 3): the API computes `in_hours` and `hours_end` from `crm_broadcast_hours`
+  in `academy_timezone` with `wallInstant` (`packages/time/src/zone/zoned.ts:45`) and server time.
+  Outside them nothing is fed and `wait_reason = 'quiet_hours'`; the next morning it goes on by
+  itself. A row not sent by the end of the hours expires untried and goes back to waiting (rule 6).
+- Daily cap (choice 2): fed rows of all broadcasts since the start of the academy's day, counted
+  under lock (1), so two broadcasts never pass the cap together. At the cap `wait_reason =
+  'daily_cap'`; it goes on at the next day's start of hours. A test message does not count.
+- Offer end (`expires_at`, required, at most 30 days ahead): no row is fed after it; at it the
+  broadcast finishes and its waiting people end `stopped` with `offer_ended`. Rows in the queue
+  carry it as `expires_at`, so the sender never sends one late.
+
+### 5. Nobody gets the same broadcast twice
+
+| Case | What stops a second message |
 |---|---|
-| `package_ended` | a student of the family `pending_renewal`, `expired` or `churned` |
-| `trial_attended` | a held trial of the family's students: the trial predicate of `mig/20261015000442` lines 14-20, status completed or late, attendance not absent or excused (copy the join of `trialFactsOf`, not P5's call) |
-| `will_subscribe` | a student `pending_subscription` or with an unpaid package (`v_student_list.package_unpaid`), or a lead `trial_booked` or `interested_no_slot` |
-| `no_reply` | our message is the newest of all the person's chats (`thread_summaries.last_direction = 'outbound'`) and older than `silent_days` (1-30, default 2) |
-| `tag` | holds the tag `tag_id` (not archived); the step hides this group while no tag exists |
+| The worker dies anywhere in a feed | one transaction: rows, marks and event commit together or not at all |
+| Two workers, or a run overlapping the next worker's first pass | lock (1), then `skip locked`; a recipient moves `waiting → queued` by compare-and-set |
+| Resume | resume only changes the state; the feeder takes `waiting` rows only |
+| Retry pressed twice | retry moves only `queued` rows whose message is `failed` with a retryable code; the second press finds none (and its expected count fails with 409) |
+| Two contacts share a phone | `unique (broadcast_id, phone_e164)` |
+| Two contacts merge later | `already_sent` at feed time, by the live `contact_identities` of each number |
+| Same contact twice | `unique (broadcast_id, contact_id)` |
+| Two broadcasts overlap | groups are exclusive; `recent_broadcast` (7 days); both read under lock (1) |
+| The sender itself | `messages.dedup_key` unique; the claim's compare-and-set (`S/sender.repo.ts:102-111`) |
+| Staff press retry on an old bubble | a bulk retry sets the old row's `expires_at = now()`, so the retry route answers `expired` (`S/retry-refusal/retry-refusal.ts:24-31`) |
 
-Reasons, in this order (first match wins), enum `BROADCAST_SKIP_REASONS`:
-1. `no_whatsapp`: no WhatsApp number, or only a child's own (`guardian_phones.student_id` set).
-2. `opted_out`: any WhatsApp identity of the person has `marketing_opt_out_at`.
-3. `running`: lessons left on a package (`v_subscription_balance.remaining > 0`, not cancelled), a
-   paused course (`course_pauses.resumed_at is null`), or a lesson scheduled or confirmed in the
-   future, for any student of the family or of a family reached through
-   `leads.converted_guardian_id` or `guardian_phones` by the person's numbers (answer 9).
-4. `staff`: `contacts.teacher_id`, a `teachers.phone_e164` or `profiles.phone_e164` among the
-   numbers, or an academy number (`wa_numbers.display_phone_e164`).
-5. `test`: a `profiles.is_test` by phone or a `students.is_test` in the family.
-6. `lost`: a lead with status `lost` on any of the numbers.
-7. `wrote_recently`: an inbound message on any number within `quiet_days` (0-30, default 2).
-8. `other_broadcast`: build: a recipient row of another broadcast that is not draft or cancelled,
-   still `pending` or `fed` within 7 days; batch: only a row of another broadcast `fed` within 7
-   days. So the four groups stay apart when built in order, and a person in two live broadcasts
-   gets the first one fed.
-9. `duplicate` (batch only): another recipient of this broadcast now belongs to the same contact
-   (a merge since the start) and was fed or is in this batch.
-10. `left_group` (batch only): no longer a member.
-11. `too_long` (batch only): the filled body is over 1024 characters.
+- Rows that end `uncertain`, or `expired` with `attempts > 0`, may have gone out
+  (`S/message.worker.ts:58-64`). Their outcome is «ربما أُرسلت»; no bulk action ever touches them.
+- `contact_id` has no foreign key: a merge deletes a contact (`mig/20261229000165_contact_merge.sql
+  :102`), and a cascade or `set null` would make the merge lock recipient rows that the feeder holds
+  while its message insert waits for the per-phone lock the merge holds. History keeps the id; names
+  are read through the phone's live identity. So merge and absorb are not changed.
 
-The phone (answer 7): the family's `guardian_phones.is_primary` number with `student_id` null when
-it is one of the contact's WhatsApp identities; else the identity with the newest inbound; else the
-oldest identity. Never a child's own number. Contacts: `emptied_at is null`; own numbers out.
+### 6. Reconcile: what the feeder learns from its own rows
 
-### States
-Broadcast `state` (enum `BROADCAST_STATES`) and who moves it:
+At the start of each feed, for the rows of this broadcast still linked to a message:
 
-| From → to | By | Function | Audit action |
+- `wa_payment_hold` on any of them, or on any queued chat-line row: pause `no_balance` (rule 7).
+- Its rows `failed` with `expired` and `attempts = 0` (never claimed): back to `waiting`,
+  `try_no + 1`. Safe: the drop runs before any provider call.
+- Nothing else changes a recipient after `queued`: the outcome is read from the message row.
+
+### 7. Stops, and what happens to the rows in the queue
+
+| Cause | Detected | Broadcast | Rows still queued in messages |
 |---|---|---|---|
-| (none) → draft | staff | API insert | `create` |
-| draft → draft | staff | API update where `state = 'draft'` | none (drafts only) |
-| draft → scheduled | staff, confirmed count | `crm_broadcast_start` | `start` |
-| draft, scheduled, sending, paused → cancelled | staff | `crm_broadcast_cancel` | `cancel` |
-| scheduled → sending | job, at `send_at` | `crm_broadcast_tick` | `sending` (actor null) |
-| sending → paused | staff | `crm_broadcast_pause` | `pause` |
-| sending → paused | job, with `pause_reason` | `crm_broadcast_tick` | `auto_pause` |
-| paused → sending | staff | `crm_broadcast_resume` | `resume` |
-| sending → done | job, nothing pending or in flight | `crm_broadcast_tick` | `finish` |
-| done, paused, sending → sending | staff, retry | `crm_broadcast_retry` | `retry` |
+| Staff press «إيقاف» | the route | `paused`, `by_staff` | cancelled (below) |
+| Empty balance | rule 6 | `paused`, `no_balance` | its held rows cancelled |
+| Template not usable (paused, disabled, missing, not approved, moved off chat) | registry each feed, or a row failed with 132001/132015/132016 | `paused`, `template_unusable` | cancelled |
+| Template text edited | `template_hash` (body, footer, buttons) differs | `paused`, `template_changed` | cancelled |
+| Template quality `RED` | `message_templates.quality` | `paused`, `quality_low` | cancelled |
+| Account blocked (131031, 368) or spam limit (131048 after its tries) on 3 rows of the broadcast | rows | `paused`, `account_limited` | cancelled |
+| Chat line not stamped | the API | `paused`, `line_off` | none fed |
+| Section switched off | `PUT /admin/crm/sections/broadcasts` | every `sending` or `scheduled` one `paused`, `section_off` | cancelled |
+| Offer end | the feeder | `finished` | expire by themselves |
 
-- `pause_reason` (enum): `staff`, `balance`, `template_off`, `template_changed`, `line_off`,
-  `line_blocked`, `meta_limit`, `interrupted`. Set only with `paused`.
-- `waiting_reason` with `resume_at` (enum, only while `sending`): `quiet_hours`, `daily_cap`,
-  `messaging_off`. Not a state: the job clears it and goes on by itself.
-- Recipient `status` (enum): `pending` → `fed` (its row is in `messages`) → final by the message;
-  `pending` → `skipped` (with `reason`), `cancelled`, `expired` (offer ended before it was fed).
-  `fed` → `pending` only when its message provably never left (below), with `attempt + 1`.
-- What the report shows is derived from the recipient and its message, never counted up
-  (outcome enum `BROADCAST_OUTCOMES`): `waiting` (pending, or fed and queued), `sent`,
-  `delivered`, `read`, `failed`, `maybe` (failed `uncertain`, or `expired` with `attempts > 0`),
-  `left_out` (skipped), `cancelled`, `expired`.
-- Every function above takes the feed lock first (below), changes the rows by compare-and-set,
-  writes `audit_log (actor_id, entity 'broadcasts', entity_id, action, before, after)` with ids and
-  counts only, and calls `crm_broadcast_tell(id)` (outbox `broadcast.updated` + `crm_pipeline_send`,
-  each in its own guarded block as P5's trigger does), all in one transaction.
+- **Cancel** = one update, as `ReopenCancelRepo.cancelQueued` (`S/window/manual-send/
+  reopen-cancel.repo.ts:45-62`): `status 'failed'`, `error_code 'broadcast_stopped'`,
+  `expires_at now()`, where the id is one of this broadcast's message ids, `status = 'queued'` and
+  `error_code` is null, `wa_payment_hold` or not `sending`. Returned ids move their recipients back
+  to `waiting` with `try_no + 1`. A row marked `sending` is left alone and shows «قيد الإرسال الآن».
+  Selection is always by this broadcast's message ids, never by status: the held `renewal_due`
+  rows are never read, counted or changed.
+- Resume never checks Meta: it only changes the state; the next feed tests the cause again.
+- The switch off pauses through one SQL call from the sections service (`C/sections/
+  crm-sections.service.ts:34-48`), because a paused broadcast must not restart by itself weeks later.
+  Turning it on resumes nothing. With the switch off the feeder also returns at once.
+- `messaging_enabled` off: rows wait in `messages` (send map §10); the room stays full, so nothing
+  more is fed. `wait_reason = 'messaging_off'` when the room is full and the gate is off.
 
-### Never the same broadcast twice
-- `broadcast_recipients`: `unique (broadcast_id, contact_id)` and `unique (broadcast_id,
-  phone_e164)`. The message's `dedup_key` is `broadcast:<recipient_id>:<attempt>`; `messages.
-  dedup_key` is unique and the insert is `on conflict do nothing`.
-- A row goes back to `pending` only when its message never left: cancelled by us while `queued` and
-  not `sending` (compare-and-set, the `ReopenCancelRepo.cancelQueued` model,
-  `S/window/manual-send/reopen-cancel.repo.ts:45-62`), or `expired` with `attempts = 0`. Every
-  other end is final for that recipient.
-- `uncertain`, and `expired` with `attempts > 0`, are `maybe`: never in a bulk retry. Staff can open
-  the chat from the report row to look.
-- Retry (bulk only) takes `failed` rows whose code is in `BROADCAST_RETRY_CODES` (131049 once 24 h
-  have passed since it failed, 131048, 130429, 131056, 80007, 4, 131042, `wa_line_down`), at most
-  twice per recipient (`retries`), copying the code to `first_error_code` first. The batch check
-  runs again, so a person who wrote since is `wrote_recently`.
-- The chat's own retry button refuses a broadcast row: a new refusal `broadcast_owned` in
-  `S/retry-refusal/retry-refusal.ts` for `dedup_key` starting `broadcast:` (the report owns it).
-- Death at any point: a tick is one transaction, so it commits all or nothing. A death after the
-  commit leaves rows the sender's 30 s timer takes. The sender's claim and its `sending` lease make
-  a row leave at most once (`S/sender.repo.ts:92-112`). Two workers: `pg_try_advisory_xact_lock`
-  on the feed key; the loser returns 0. Resume and retry only flip rows to `pending`.
-- Merge between start and send: the batch resolves each pending phone to its contact now
-  (`contact_identities`), so two rows of one person meet there: `duplicate`.
+### 8. A staff reply never waits more than 16 s because of a broadcast
 
-### A broadcast never slows staff work
-- At most 10 broadcast rows are `queued` in `messages` at once, academy-wide. They carry
-  `scheduled_for = now`; staff replies and staff templates carry none, and the sender sorts null
-  first (`S/sender.repo.ts:81`). The chat lane sends one row at a time, about 1.6 s each
-  (docs/42 §1), 50 rows a pass (`S/message.sender.ts:24`), and a kick adds one pass.
-- **Worst delay of a staff reply**: it arrives just after a pass took the 10 broadcast rows: 10 x
-  1.6 s = 16 s, then it is first in the kicked pass. Without the cap a 1,000-row backlog with
-  null `scheduled_for` would be about 27 minutes (queue map §2). Reminders and login codes use
-  the notifications line (main lane) and never meet these rows.
-- Every row is stamped `line = 'chat'` (the API checks `templateStamp(template)`,
-  `S/send-line.ts:39-44`, before each tick and passes the result), `created_by` null (so a waiting
-  chat is never marked answered, `mig/20261227000110_inbox_status.sql:28-50`), `body` null (the
-  chat draws the template with its footer and buttons: answer 11), `expires_at` set.
-- Inserts are at most 10 rows a transaction, sorted by phone, so the per-phone locks the message
-  triggers take are short and in one order.
-- A broadcast row never opens a closed chat that was never used: `crm_inbox_status_follow` is
-  replaced with one more condition, `coalesce(new.dedup_key, '') not like 'broadcast:%'`, on its
-  «open a never used chat» update and its lock (newest body `mig/20261229000140`, every other line
-  kept). Otherwise 1,000 closed chats would fill «open». A reply opens it as today.
+- The chat lane reads at most 50 rows a pass, ordered by `scheduled_for` with null first
+  (`S/sender.repo.ts:81`; `S/message.sender.ts:24,107`). A staff reply has no `scheduled_for`, so it
+  is first in the next pass, and its kick adds exactly one pass after the running one
+  (`S/message.sender.ts:66-72`).
+- Broadcast rows in `messages` are at most 10 at any moment (rule 4). The worst case is a reply
+  that arrives just as a pass starts with 10 broadcast rows: 10 × 1.6 s (one Kapso send, docs/42
+  §1) = 16 s more than without the broadcast. Without the room limit, 1,000 rows would mean about
+  27 minutes (queue map §2).
+- Reminders and login codes use the notifications line, the main lane (`S/drain/lanes.ts:13-16`).
+  Broadcast rows are always stamped `chat`, so they never enter that lane.
+- The 30 s feed interval and 10 rows give at most about 1,200 an hour, well above a 500 cap.
 
-### The empty balance (prepaid credits)
-- The first broadcast row refused with Kapso's 402 becomes `wa_payment_hold`; the sender holds the
-  chat line's templates, staff templates too, in memory (`S/hold/payment-holds.ts`). That hold is
-  the balance's doing, not the feeder's: the feeder's part is to stop probing and to end it.
-- The next tick sees `wa_payment_hold` on a row in flight: the broadcast goes `paused`,
-  `pause_reason = 'balance'`, its in-flight rows still `queued` and not `sending` are cancelled and
-  their recipients go back to `pending`. So at person 300 of 1,000: 290 or so sent, up to 10
-  cancelled and waiting again, 700 pending; nothing fails, nothing expires after 48 h.
-- The owner sees, on the list, the report and the phone: «توقف البث: نفد رصيد خط الدردشة. اشحن
-  الرصيد ثم اضغط «استئناف».» and, as today, one bell a day for the line. The review step warns
-  when a chat-line row is held now. After the top-up they press «استئناف».
-- Resume from `balance` sets `release_hold`. The next tick, in the worker where the hold lives,
-  calls the sender's `PaymentHolds.lift` for the chat line (export it from the sender's index;
-  the builder checks the `HoldAt` shape), clears the flag and feeds 10. The held staff templates
-  are due at once. If the balance is still empty, one row is the new probe and it pauses again.
+### 9. The empty balance
 
-### Stops, waits and the end
-- **Template paused, disabled or missing at Meta**: before each batch the tick checks
-  `message_templates.status = 'approved'` (else `template_off`); a row failed with 132015, 132016
-  or 132001 does the same. **Edited**: `template_hash` (md5 of meta_name, language, category,
-  header_format, body_ar, footer_ar, params, buttons) stored at the start; a different hash is
-  `template_changed`. Resume then needs `confirmed: true` after the new preview, and stores the new
-  hash. Old bubbles read the new text: the confirm says so. Nothing writes `message_templates`.
-- **Falling quality**: 131031 or 368 on a row is `line_blocked`; 131048 (Meta's spam limit) is
-  `meta_limit`. Both stop at once; a person resumes.
-- **Line**: the chat line not configured, or the template's line not `chat`: `line_off`.
-- **Switch off mid way, or a long outage**: the job does nothing while off; rows already in
-  `messages` (10 at most) go out. When a tick finds a `sending` broadcast whose
-  `coalesce(resume_at, last_fed_at)` is over 30 minutes old, it pauses it as `interrupted`, so
-  nobody is surprised by sending that starts again by itself.
-- **Quiet hours**: rows enter only while the academy's local time is in
-  [`crm_broadcast_hours_from`, `crm_broadcast_hours_to`) (10 and 21), and not in the last 5 minutes.
-  Outside: `waiting_reason = 'quiet_hours'`, `resume_at` = the next opening. A row's `expires_at`
-  is the closing time of that day (or the offer's end if sooner); one not sent by then expires with
-  `attempts = 0` and its recipient is fed again the next morning.
-- **Daily cap**: `crm_broadcast_daily_cap` (500) over all broadcasts in the academy's day,
-  counted from `broadcast_recipients.fed_at` (partial index). Reached: `daily_cap` until the next
-  opening. A row fed again the same day counts once: its first message never left.
-- **messaging_enabled off**: `messaging_off`, nothing fed, nothing fails.
-- **The offer's end** (`offer_ends_at`, optional, the end of a chosen day in the academy's zone,
-  at least the start day): rows carry it in `expires_at`; at that time every `pending` recipient
-  becomes `expired` and the broadcast ends.
-- **Done**: no `pending` and no `fed` row whose message is `queued`.
+- Kapso's 402 becomes Meta's 131042 and a line hold that defers **every** template on the chat
+  line, staff templates included (`S/hold/lane-hold.ts:64-73`); staff texts still go.
+- The feeder never causes it twice and never keeps it alive: it feeds nothing while any queued
+  chat-line row carries `wa_payment_hold`; when one of its own rows gets it, it pauses
+  `no_balance` and cancels its held rows at once. A held row was never accepted by Meta
+  (`S/hold/payment-hold.ts:66-70`), so these people safely go back to waiting.
+- The bell stays as it is: one push per line per day (`paymentSubject`).
+- The owner sees on the list and the report: «توقف الإرسال: نفد رصيد رقم الدردشة.», with the count
+  that did not go out and «متابعة الإرسال». After a top-up they press it; the next feed sends one
+  batch; the first success lifts the hold (`S/message.worker.ts:79`, `lane-hold.ts:76-86`), so the
+  staff templates that waited go out too. If the balance is still empty it stops again after one
+  row.
 
-### The opt-out (answer 5, 6)
-- `contact_identities`: `marketing_opt_out_at timestamptz`, `marketing_opt_out_source text`
-  (`person`, `meta`, `staff`), `marketing_opt_out_by uuid` (profiles). One number out = the person
-  out. It stops broadcasts only: the sender never reads it.
-- Set by: a stop word (`packages/shared/src/messaging/replies/quick-reply.ts:39`) from a lead as today, and from a family or
-  teacher only when it is the whole message (trimmed, folded) or a reply to a broadcast row
-  (`reply_to_message_id` → `dedup_key like 'broadcast:%'`), through
-  `crm_marketing_opt_out(p_phone, p_source, p_by)`, which calls `crm_contact_ensure` first and is
-  repeatable; Meta's 131050 from the sender or the status webhook, for any row (source `meta`); and
-  staff with `broadcast.send`, from the person's panel in the chat, for all their numbers. Lifting a
-  `person` or `meta` stop needs `confirmed: true` and the words say Meta may still refuse.
-  Each change writes `audit_log (entity 'contact_identities', action 'opt_out_set' or
-  'opt_out_lift')` in the same function. The lead pause stays exactly as today.
-- Backfill (own migration, bounded batches, only `where marketing_opt_out_at is null`): leads with
-  `follow_up_paused_by = 'lead'`, joined to identities by phone, source `person`, time from the
-  newest audit row of that stop or else the lead's `updated_at`. No existing value changes.
-- The two do-not-message families are entered with the switch after deploy (owner's steps).
-- Recorded whatever the section switch says: it is consent, and it must be there when the section
-  is turned on.
+### 10. Failures and bells
 
-### Bells
-`failurePush` (`S/pause/failure-push.ts`) and `pushFailed`
-(`api/messaging/webhook/status/webhook.status.service.ts:71-78`) skip rows whose `dedup_key` starts
-`broadcast:` (shared predicate `isBroadcastKey`). The line's pause bell (payment, token) stays.
+- A failed broadcast row rings nobody (choice 4). `failurePush` (`S/pause/failure-push.ts`) and
+  `WebhookStatusService.pushFailed` (`api/messaging/webhook/status/webhook.status.service.ts:71-78`)
+  skip rows for which **`isBroadcastRow(dedup_key)` (new, `shared/messaging`)** is true. The line
+  pause bell (`message.worker.ts:102-107`) stays.
+- The report keeps Meta's code: it reads `messages.error_code` and shows it with
+  `sendErrorReason` (`cc/core/errors/send-error.ts:8-11`). Before a retry clears a row, the code is
+  copied to `broadcast_recipients.last_error_code`.
+- Retry (`POST …/retry`): recipients whose message is `failed` with a code in
+  `BROADCAST_RETRY_CODES` (new: 131049, the throttling codes after their tries, `broadcast_stopped`,
+  `http_5xx`), the offer not ended. They go back to `waiting`, `try_no + 1`, and pass the full
+  re-check again (so those who wrote since are left out). The confirm says how many and advises to
+  wait a day because of Meta's per-person limit.
 
-### The test message
-`POST /crm/broadcasts/:id/test` queues the filled template to the viewer's own
-`profiles.phone_e164`, never a typed number, `dedup_key broadcast:<id>:test:<n>`, `created_by` the
-viewer, expiring in 1 h; 5 a broadcast. The start refuses with 409 `test_first` until a test of the
-current template and variables was queued (`test_hash`). No phone in the profile: 409 `no_phone`.
+### 11. Opt-out (choices 5 and 6)
 
-### The variables
-`params`: `{ "1": { source: 'first_name' | 'full_name' | 'text', fallback | text } }`, one entry per
-`{{n}}`. SQL fills them per person: a name with 7 or more digits (Arabic digits too) or blank is no
-name (`crm_pipeline_name`'s rule), whitespace collapses to one space (Meta's 132018), 60
-characters at most, else the fallback. The fallback and the text pass the shared free-text
-schema (no line break, at most 60). The preview shows the first person who gets it (names only
-with inbox.read; else the fallbacks).
+- Columns on `contact_identities` (new, nullable): `marketing_opt_out_at timestamptz`,
+  `marketing_opt_out_source text check in ('person','meta','staff')`, `marketing_opt_out_by uuid`.
+  A merge or relink moves identity rows whole, so no merge function changes (templates map §8).
+- One writer, **`crm_marketing_opt_out(p_phone, p_source, p_by)` (new)**: calls
+  `crm_contact_ensure(p_phone)`, sets the three columns where `marketing_opt_out_at` is null (the
+  first stop is kept), writes one audit row; safe to run twice. One lifter,
+  **`crm_marketing_opt_in(p_contact, p_by, p_lift_person)` (new)**: clears every WhatsApp identity
+  of the contact; one whose source is `person` needs `p_lift_person = true` (else 409
+  `own_stop`), with its audit row.
+- Who writes it:
+  - A stop word from a lead: as today (`webhook.quick-reply.ts:101-111`), plus the opt-out.
+  - From a family or a teacher: only when the whole message, trimmed, is a stop word, or it
+    replies to a broadcast message (`m.replyTo` → `outboundByWaId` whose `dedup_key` is a broadcast
+    one, same phone). Reason: «نريد إيقاف الحلقات أسبوعًا» must not opt a family out (trap 4).
+  - Meta's 131050: one `after update of error_code` trigger on `messages`, `when (new.error_code =
+    '131050')`, source `meta`; any error becomes a warning, so a status write never fails.
+  - Staff with `broadcast.send` and `inbox.read`: the «لا ترسل إليهم» dialog of the list.
+- Backfill (own migration, bounded batches, only where null): leads with
+  `follow_up_paused_by = 'lead'`, joined to identities by phone; source `person`, `by` null.
+- It is read only by the audience function. The sender never reads it, so reminders, reports,
+  codes and the reopen template still go (templates map §8).
+- The two do-not-message families are entered with that dialog before the campaign.
 
-## Words (Modern Standard Arabic; English beside)
+### 12. States, transitions, who, audit
 
-New group `crm.broadcasts` in both files, same keys and placeholders, Western digits.
+Broadcast `status` (`BROADCAST_STATUSES` (new)): `draft`, `scheduled`, `sending`, `paused`,
+`finished`, `cancelled`. `pause_reason` only when paused; `wait_reason` (`quiet_hours`,
+`daily_cap`, `messaging_off`, null) only when sending.
+
+| From → to | Who | Audit action |
+|---|---|---|
+| (none) → draft | staff, create | `broadcast_created` |
+| draft → scheduled / sending | staff, start (with the counts seen) | `broadcast_started` with counts |
+| scheduled → draft | staff, «تعديل» | `broadcast_unscheduled` |
+| scheduled → sending | feeder at `send_at` (actor null) | `broadcast_sending` with counts |
+| sending → paused | staff `by_staff`; feeder or switch for the other reasons | `broadcast_paused` with reason |
+| paused → sending | staff, resume | `broadcast_resumed` |
+| sending, paused → finished | feeder: nothing waiting and nothing in the queue, or offer end | `broadcast_finished` with counts |
+| finished → sending | staff, retry | `broadcast_retry` with count |
+| draft, scheduled, sending, paused → cancelled | staff | `broadcast_cancelled` with counts |
+
+Recipient `state` (`RECIPIENT_STATES` (new)): `waiting`, `queued`, `left_out` (with `reason`),
+`stopped` (with `reason`: `cancelled`, `offer_ended`). `waiting → queued | left_out | stopped`;
+`queued → waiting` only by rule 6, a cancel, or a retry. Audit rows are per broadcast with ids
+and counts, never per person, never a phone or a name. Every audit insert is in the same SQL
+function as the change (`mig/20261230000120_lead_move.sql:33` pattern). The test message
+(`broadcast_test`), tagging (`broadcast_tagged`) and opt-out changes (`marketing_opt_out`,
+`marketing_opt_in`) are audited the same way.
+
+The outcome shown per person (`RECIPIENT_OUTCOMES` (new)), computed in SQL from the two rows:
+`waiting`, `in_queue`, `sent`, `delivered`, `read`, `failed` (with code), `maybe_sent`,
+`not_sent` (expired untried after the offer end), `left_out` (with reason), `stopped`.
+
+### 13. Who sees what (choice 10)
+
+- Every route: `@CrmSection('broadcasts')` (404 while off), key `broadcast.send`, base role admin
+  (the system admin role or a custom role built on it), checked in Nest and in each SQL wrapper
+  through `crm_inbox_scope(p_viewer, null)` and `crm_inbox_holds(role_id, 'broadcast.send')`
+  (`mig/20261229000150_contact_page.sql:40`). Teacher, assistant and sales bases are refused
+  whatever their keys say.
+- Names and numbers (recipients page, sample name in the preview, opt-out dialog) also need
+  `inbox.read`; without it those routes answer 403 `needs_inbox_read` and the screens show counts.
+- Tagging also needs `contacts.edit`; a new tag also `tags.manage`.
+- The audience is read by the job as the system, never through `crm_contacts_visible` (contacts
+  map trap 14): a key change of the person who started it must not empty the broadcast.
+
+## Words (Modern Standard Arabic and English)
+
+Group `crm.broadcasts.*` in both i18n files; Western digits; the section name stays «البث».
 
 | Key | Arabic | English |
 |---|---|---|
-| title / new | البث / بث جديد | Broadcasts / New broadcast |
-| empty | لا بث بعد. ابدأ بثًا جديدًا لمجموعة من العملاء. | No broadcasts yet. Start one for a group of contacts. |
-| steps | الجمهور · الرسالة · الموعد · المراجعة والإرسال | Audience · Message · Time · Review and send |
-| phone steps | الجمهور · الرسالة · المراجعة | Audience · Message · Review |
-| groups | انتهت باقتهم · حضروا حلقة تجريبية · قالوا سيشتركون · لم يردوا على رسالتنا · وسم | Package finished · Attended a trial · Said they will subscribe · Did not answer us · Tag |
-| silent | رسالتنا هي الأخيرة منذ {n} أيام على الأقل | Our message is the last one for at least {n} days |
-| quiet | استبعد من كتب إلينا خلال آخر {n} أيام | Leave out anyone who wrote in the last {n} days |
-| reach | يصل إلى {n} · مستبعدون {m} | Reaches {n} · Left out {m} |
-| reasons | لا رقم واتساب · طلب إيقاف الرسائل · باقة جارية أو حلقة قادمة · معلم أو موظف أو رقم الأكاديمية · حساب تجريبي · عميل مفقود · كتب إلينا مؤخرًا · ضمن بث آخر · مكرر · لم يعد ضمن المجموعة · الرسالة أطول من المسموح | No WhatsApp number · Asked to stop · Running package or coming lesson · Teacher, staff or academy number · Test account · Lost lead · Wrote to us recently · In another broadcast · Duplicate · No longer in the group · Message too long |
-| line note | يُرسل البث من خط الدردشة على واتساب، بقالب تسويقي وافقت عليه ميتا. | Broadcasts go from the chat line on WhatsApp, with a marketing template Meta approved. |
-| no template | لا قالب تسويقي معتمد على خط الدردشة. أنشئ قالبًا من «القوالب» وانتظر موافقة ميتا. | No approved marketing template on the chat line. Create one under Templates and wait for Meta. |
-| fallback | وإن لم يوجد: | If missing: |
-| time | الآن · في موعد | Now · At a time |
-| hours | تخرج الرسائل بين {from} و{to} بتوقيت الأكاديمية، وحتى {cap} رسالة في اليوم لكل البث. | Messages leave between {from} and {to} academy time, up to {cap} a day for all broadcasts. |
-| estimate | يكتمل في نحو {days} أيام. | Takes about {days} days. |
-| offer | ينتهي العرض في | Offer ends on |
-| test | أرسل رسالة تجريبية إلى رقمك | Send a test to your number |
-| test state | أُرسلت التجربة · تنتظر · تعذّر إرسالها | Test sent · Waiting · Test failed |
-| test first | أرسل رسالة تجريبية أولًا وتأكد منها على هاتفك. | Send a test first and check it on your phone. |
-| send | إرسال إلى {n} | Send to {n} |
-| confirm | سيُرسل القالب «{template}» إلى {n} شخصًا، ويُستبعد {m}: {reasons}. لا يمكن سحب رسالة بعد خروجها. | «{template}» goes to {n} people; {m} are left out: {reasons}. A message cannot be taken back once it leaves. |
-| changed | تغيّر العدد منذ المعاينة: صار {n}. راجع ثم أكّد. | The count changed since the preview: now {n}. Check and confirm. |
-| states | مسودة · مجدول · يُرسل · متوقف · انتهى · أُلغي | Draft · Scheduled · Sending · Stopped · Finished · Cancelled |
-| waits | ينتظر حتى {time}: خارج ساعات الإرسال · بلغ الحد اليومي · الإرسال متوقف من الإعدادات | Waiting until {time}: outside sending hours · daily cap reached · sending is off in settings |
-| balance | توقف البث: نفد رصيد خط الدردشة. اشحن الرصيد ثم اضغط «استئناف». | Stopped: the chat line has no credit. Top it up, then press Resume. |
-| other stops | أوقفته أنت · القالب لم يعد معتمدًا · تغيّر نص القالب، راجعه ثم استأنف · خط الدردشة غير متاح · ميتا قيّدت الخط · ميتا حدّت الإرسال · انقطع الإرسال طويلًا | Stopped by staff · Template no longer approved · Template text changed, check and resume · Chat line unavailable · Meta restricted the line · Meta limited sending · Sending was interrupted |
-| actions | إيقاف · استئناف · إلغاء · إعادة المحاولة للفاشلة ({n}) · وسم المستلمين | Stop · Resume · Cancel · Retry failed ({n}) · Tag recipients |
-| retry confirm | ستُعاد {n} رسالة فشلت. {later} تصبح قابلة للإعادة {time}. لا تُعاد التي ربما وصلت. | {n} failed messages will be retried. {later} become retriable {time}. Ones that may have arrived are not retried. |
-| outcomes | تنتظر · أُرسلت · وصلت · قُرئت · فشلت · ربما وصلت · مستبعدون · أُلغيت · انتهى العرض | Waiting · Sent · Delivered · Read · Failed · May have arrived · Left out · Cancelled · Offer ended |
-| names hidden | لا تملك صلاحية رؤية الأسماء والأرقام. | You cannot see names and numbers. |
-| opt-out | لا يستقبل رسائل تسويقية | No marketing messages |
-| lift | طلب هذا الشخص إيقاف الرسائل بنفسه. رفع الإيقاف لا يلزم ميتا. هل تريد المتابعة؟ | This person asked to stop. Lifting it does not bind Meta. Continue? |
-| refusals | لا تملك صلاحية البث. · أضف رقمك في ملفك الشخصي أولًا. · تعذّر قراءة الجمهور. · تعذّر الحفظ. تحقق من الاتصال وحاول مرة أخرى. | You cannot send broadcasts. · Add your number to your profile first. · The audience could not be read. · Could not save. Check the connection and try again. |
+| title | البث | Broadcasts |
+| new | بث جديد | New broadcast |
+| optOuts | لا ترسل إليهم | Do not message |
+| today | اليوم: {sent} من {cap} · الإرسال من {from} إلى {to} بتوقيت {zone} | Today: {sent} of {cap} · sending {from}–{to} {zone} time |
+| status.draft / scheduled / sending / paused / finished / cancelled | مسودة / مجدول / قيد الإرسال / متوقف / انتهى / ملغى | Draft / Scheduled / Sending / Stopped / Finished / Cancelled |
+| steps | الجمهور · الرسالة · المراجعة والإرسال | Audience · Message · Review and send |
+| stepOf | خطوة {n} من {total}: {name} | Step {n} of {total}: {name} |
+| group.package_finished | انتهت باقتهم | Package finished |
+| group.trial_attended | حضروا حلقة تجريبية | Attended a trial |
+| group.will_subscribe | قالوا إنهم سيشتركون | Said they will subscribe |
+| group.never_answered | لم يردّوا على رسالتنا منذ {days} أيام | Did not answer our message for {days} days |
+| source.contacts / tag | جهات اخترتها ({n}) / من يحمل وسمًا | Contacts you picked ({n}) / People with a tag |
+| result | سيصل إلى {n} · ويُستبعد {m} | Will reach {n} · {m} left out |
+| reasonsLink | لماذا استُبعدوا؟ | Why were they left out? |
+| reason.no_whatsapp | لا رقم واتساب لهم | No WhatsApp number |
+| reason.own_number | من أرقام الأكاديمية | An academy number |
+| reason.staff | من الموظفين | Staff |
+| reason.teacher | معلمون | Teachers |
+| reason.test_person | حسابات تجريبية | Test accounts |
+| reason.opted_out | طلبوا عدم مراسلتهم | Asked not to be messaged |
+| reason.running_family | لهم باقة جارية أو حلقة قادمة أو دورة موقوفة | Running package, coming lesson or paused course |
+| reason.lost_lead | عملاء مفقودون | Lost leads |
+| reason.wrote_recently | كتبوا إلينا خلال {days} أيام | Wrote to us in the last {days} days |
+| reason.recent_broadcast | وصلهم بث خلال {days} أيام | Got a broadcast in the last {days} days |
+| reason.not_in_group | ليسوا من هذه الفئة | Not in this group |
+| reason.already_sent | أُرسل إليهم من رقم آخر | Already sent on another number |
+| reason.not_allowed_here | غير مسموح بالإرسال إليهم في هذه البيئة | Not allowed in this environment |
+| param.first_name / text / fallback | الاسم الأول / نص ثابت / وإن لم يوجد | First name / Fixed text / If missing |
+| when.now / at | فور التأكيد / في موعد | Right after confirming / At a time |
+| offerEnd | ينتهي العرض في | Offer ends on |
+| pace | {cap} رسالة في اليوم كحد أقصى، من {from} إلى {to} بتوقيت {zone}. ينتهي الإرسال في نحو {days} أيام. | At most {cap} a day, {from}–{to} {zone} time. Sending takes about {days} days. |
+| test | إرسال رسالة تجربة إلى رقمي | Send a test to my number |
+| testSent | أُرسلت التجربة إلى {phone}. افتح واتساب وتأكد منها. | Test sent to {phone}. Check it in WhatsApp. |
+| testNoPhone | أضف رقمك في ملفك الشخصي لإرسال تجربة. | Add your number to your profile to send a test. |
+| send | إرسال إلى {n} شخص | Send to {n} people |
+| confirm | سيُرسل القالب «{template}» إلى {n} شخص، ويُستبعد {m}: {reasons}. لا يمكن استرجاع ما يُرسل. | «{template}» goes to {n} people; {m} are left out: {reasons}. Sent messages cannot be recalled. |
+| audienceChanged | تغيّر العدد قبل قليل: {n} بدل {old}. راجع ثم أكّد. | The count changed: {n} instead of {old}. Review and confirm. |
+| outcome.* | في الانتظار / في الطابور / أُرسلت / وصلت / قُرئت / فشلت / ربما أُرسلت / لم تُرسل / مستبعد / أُوقف | Waiting / In queue / Sent / Delivered / Read / Failed / May have gone out / Not sent / Left out / Stopped |
+| pause.by_staff | أوقفته أنت أو أحد الزملاء. | Stopped by staff. |
+| pause.no_balance | توقف الإرسال: نفد رصيد رقم الدردشة. اشحنه ثم اضغط «متابعة الإرسال». لن يتكرر شيء. | Sending stopped: the chat number has no credit. Top it up, then press «Resume». Nothing is sent twice. |
+| pause.template_unusable | توقف الإرسال: القالب لم يعد معتمدًا. | Stopped: the template is no longer approved. |
+| pause.template_changed | توقف الإرسال: تغيّر نص القالب. راجعه ثم تابع. | Stopped: the template text changed. Check it, then resume. |
+| pause.quality_low | توقف الإرسال: ميتا خفّضت جودة القالب. | Stopped: Meta lowered the template's quality. |
+| pause.account_limited | توقف الإرسال: ميتا تقيّد الرقم الآن. | Stopped: Meta is limiting the number. |
+| pause.line_off | توقف الإرسال: خط الدردشة غير مضبوط. | Stopped: the chat line is not set up. |
+| pause.section_off | أُوقف لأن قسم البث أُطفئ. | Stopped because the section was turned off. |
+| wait.quiet_hours / daily_cap / messaging_off | يُستأنف الساعة {time} / بلغ حد اليوم، يُستأنف غدًا الساعة {time} / الإرسال متوقف من الإعدادات | Resumes at {time} / Daily cap reached, resumes tomorrow at {time} / Sending is off in settings |
+| actions | إيقاف / متابعة الإرسال / إعادة المحاولة للفاشلة ({n}) / وسم من وصلتهم / إلغاء البث | Stop / Resume / Retry failed ({n}) / Tag those reached / Cancel broadcast |
+| retryConfirm | ستُعاد المحاولة لـ{n} شخص لم تصلهم الرسالة. يُفضّل الانتظار يومًا لأن ميتا تحدّ رسائل التسويق لكل شخص. | Retry {n} people who did not get it. Waiting a day helps: Meta limits marketing per person. |
+| maybeSentNote | قد تكون خرجت، فلا تُعاد تلقائيًا. افتح المحادثة للتأكد. | It may have gone out, so it is never retried. Open the chat to check. |
+| liftOwn | هذا الشخص طلب بنفسه عدم مراسلته. هل تريد السماح بمراسلته مرة أخرى؟ | This person asked not to be messaged. Allow messages again? |
+| emptyList / emptyTemplates | لا بث بعد. / لا قالب تسويقي معتمد على خط الدردشة. اكتب قالبًا من «القوالب» أو اضغط «مزامنة». | No broadcasts yet. / No approved marketing template on the chat line. Write one in «Templates» or press «Sync». |
+| countsOnly | تحتاج صلاحية «قراءة المحادثات» لرؤية الأسماء والأرقام. | You need «Read chats» to see names and numbers. |
+| loadFailed / actionFailed | تعذّر تحميل البث. / تعذّر تنفيذ الإجراء. تحقق من الاتصال وحاول مرة أخرى. | Could not load the broadcast. / The action failed. Check the connection and try again. |
+| sectionsExtra | حد يومي: {n} رسالة | Daily cap: {n} messages |
 
-`sendErrorReason` already words Meta's codes; `crmSections.rows.broadcasts.extra` becomes
-«حد يومي: {cap} رسالة» / "Daily cap: {cap} messages" with the setting's value.
+## Data (migrations `20261231000100`–`199`, expand only)
 
-## Data (migrations `20261231000100` to `20261231000199`, expand only)
+Each file: what and why, `Idempotent.`, `MANUAL ROLLBACK`, `set local lock_timeout = '5s'`,
+`revoke all` on every function from `public, anon, authenticated`, `grant execute` to
+`service_role`, empty `search_path` on every definer, warnings with codes only (no phone).
 
-Header form of `mig/20261229000120_contact_ensure.sql`: what and why, `Idempotent.`,
-`MANUAL ROLLBACK`, `set local lock_timeout = '5s'`; every function `security definer set
-search_path = ''`, `revoke all … from public, anon, authenticated`, `grant execute … to
-service_role`; warnings print codes and ids, never a phone. Load supabase-postgres-best-practices.
+- `…100_broadcast_tables.sql`: `broadcasts (id uuid pk, name text 1–80, status text check,
+  pause_reason text, wait_reason text, template_key text not null, template_hash text,
+  params jsonb not null default '{}', audience jsonb, send_at, expires_at, tested_at, created_by,
+  started_by, started_at, finished_at, created_at, updated_at)` with checks: `pause_reason` iff
+  paused; a non-draft has `audience`, `expires_at` and `template_hash`. No foreign key on
+  `template_key` (none exists to `message_templates`, and a template rename must not fail).
+  `broadcast_recipients (id, broadcast_id → broadcasts on delete cascade, contact_id uuid (no FK,
+  rule 5), phone_e164 check E.164, group_key text, state text check, reason text, try_no int
+  default 0, message_id → messages on delete set null, last_error_code text, fed_at, created_at)`,
+  `unique (broadcast_id, contact_id)`, `unique (broadcast_id, phone_e164)`, check `reason` iff
+  `left_out`/`stopped`, `message_id` not null iff `queued`. Indexes: recipients
+  `(broadcast_id, state, id)`, `(phone_e164, fed_at desc) where fed_at is not null`,
+  `(fed_at) where fed_at is not null`, `(message_id)`; broadcasts `(status, send_at)`,
+  `(created_at desc, id desc)`. RLS on, no policy, revoke all from `anon` and `authenticated`, as
+  `domain_events` (`mig/20261123000100_domain_events_outbox.sql:40-41`).
+- `…110_contact_opt_out.sql`: the three identity columns (nullable, no default), the check,
+  `crm_marketing_opt_out`, `crm_marketing_opt_in`, the 131050 trigger function and trigger.
+- `…120_opt_out_backfill.sql`: the backfill, batches of 500, only where null; changes nothing else.
+- `…130_broadcast_audience.sql`: `crm_broadcast_audience`, `crm_broadcast_templates`,
+  `crm_broadcast_fill`, and the viewer wrapper `crm_broadcast_preview(p_viewer, p_id)` (counts
+  by reason, one sample name only with `inbox.read`).
+- `…140_broadcast_writes.sql`: `crm_broadcast_start(p_id, p_viewer, p_expected jsonb)`,
+  `crm_broadcast_state(p_id, p_viewer, p_from, p_to)` (pause, resume, cancel, unschedule; cancels the
+  queued rows), `crm_broadcast_retry(p_id, p_viewer, p_expected int)`,
+  `crm_broadcasts_pause_all(p_reason, p_actor)`, `crm_broadcast_test(p_id, p_viewer)` (one row to
+  the viewer's `profiles.phone_e164`, `created_by` the viewer, dedup `broadcast_test:<id>:<minute>`,
+  at most one a minute), each with its audit row.
+- `…150_broadcast_feed.sql`: `crm_broadcast_feed(p jsonb)` (`p`: broadcast id, room cap 10, daily
+  cap, day start, in hours, hours end, line, allowed phones or null).
+- `…160_broadcast_report.sql`: `crm_broadcast_counts(p_viewer, p_ids uuid[])` (outcome counts for
+  the list and the report head, plus today's fed count), `crm_broadcast_recipients(p_viewer, p_id,
+  p_outcome, p_cursor, p_limit)` (keyset on `id`, names and phones only with `inbox.read`).
+- `…170_broadcast_inbox_quiet.sql`: `crm_inbox_status_follow()` from its newest body
+  (`mig/20261229000140_contact_status_follow.sql`), with one change: a broadcast row
+  (`dedup_key like 'broadcast:%'`) never opens a closed, never used chat. Reason: 1,000 chats
+  would flood «مفتوحة» and hide people who wait (contacts map trap 18). A reply still makes the chat
+  «pending» as today.
+- `…180_broadcast_tag.sql`: `crm_broadcast_tag(p_id, p_viewer, p_tag)`: adds the tag to each
+  reached person's live contact, `on conflict do nothing`, one `contact.tag_added` per real add as
+  `crm_contacts_tag` does (`mig/20261229000160_contact_writes.sql:46-70`), one audit row.
 
-| File | Contents | Rollback |
-|---|---|---|
-| `…100_broadcast_tables.sql` | `broadcasts` (id, name 1-80, state, pause_reason, waiting_reason, resume_at, audience jsonb, template_key text, params jsonb, template_hash, test_hash, test_count, send_at, offer_ends_at, confirmed_total, release_hold, last_fed_at, created_by, created_at, started_by, started_at, finished_at, updated_at; checks per enum, `pause_reason is null or state = 'paused'`). `broadcast_recipients` (id, broadcast_id fk cascade, contact_id fk `on delete set null`, phone_e164 E.164 check, status, reason, message_id fk messages `on delete set null`, attempt, retries, first_error_code, fed_at, created_at; the two uniques). Indexes: `(state, created_at desc, id desc)`; recipients `(broadcast_id, status, id)`, `(message_id)`, `(fed_at) where fed_at is not null`, `(phone_e164) where status in ('pending','fed')`, `(contact_id)`. RLS on, no policy, `revoke all` from anon and authenticated, as `domain_events`. No foreign key to `message_templates` (never couple to its writes). | drop both tables |
-| `…110_identity_opt_out.sql` | the three columns (nullable, no default; source check), partial index `(contact_id) where marketing_opt_out_at is not null`; `crm_marketing_opt_out(phone, source, by)`; `crm_marketing_opt_out_set(contact, on, by, confirmed)` | drop functions; drop columns only after the code rollback |
-| `…120_opt_out_backfill.sql` | the backfill in batches of 500 | none needed (additive) |
-| `…130_broadcast_audience.sql` | `crm_broadcast_audience(jsonb, timestamptz, text, uuid[])`, `crm_broadcast_params(uuid, uuid)` (filled values for one person), `crm_broadcast_counts(jsonb, timestamptz)` (reason → count) | drop functions |
-| `…140_broadcast_writes.sql` | `crm_broadcast_tell`, `_start(id, actor, expected, now)`, `_pause`, `_resume(id, actor, confirmed)`, `_cancel`, `_retry(id, actor, expected, now)`, `_test(id, actor, now)`, `_tag(id, tag, actor)` (tags sent recipients through `crm_contacts_tag_one`, one `contact.tag_added` per real add, as phase 3 does) | drop functions |
-| `…150_broadcast_feed.sql` | `crm_broadcast_tick(p_now, p_opts jsonb)` → `{fed, release_hold, changed[]}` | drop function |
-| `…160_broadcast_status_follow.sql` | `crm_inbox_status_follow` with the broadcast condition; a text test proves every other line of `…20261229000140` is kept | re-create the 20261229000140 body |
-| `…170_broadcast_report.sql` | `crm_broadcast_report(id, viewer, outcome, cursor, limit)` and `crm_broadcast_outcomes(id)` | drop functions |
+Rollback note (every file): drop the new functions and triggers, then the tables; the identity
+columns stay (expand only) and are harmless when unread. Run after the code rollback.
 
-**One lock order** (docs/77-crm-contacts-plan «One lock order for a chat» extended):
-1. `pg_advisory_xact_lock(hashtext('crm_broadcast_feed'))` (try-lock in the tick; blocking, with
-   the function's `lock_timeout = '3s'`, in the staff functions), 2. the `broadcasts` row(s) `for
-   update`, by id, 3. recipient rows, by id, 4. `messages` inserts and cancels sorted by phone (their
-   triggers take `pg_advisory_xact_lock(850, hashtext(phone))`), 5. audit and event. No broadcast
-   function locks an identity, a contact or a conversation. `crm_marketing_opt_out` takes lock 850
-   through `crm_contact_ensure`, then the identity row, and never a broadcast lock.
+`packages/db/src/types.ts` is edited by hand with the migrations, as earlier phases did.
 
-**The tick, in order** (one transaction; `p_opts`: cap, from_hour, to_hour, tz, max_in_flight 10,
-chat_ok, messaging_on, from the API):
-1. Try the feed lock, else return `{fed: 0}`.
-2. `scheduled` with `send_at <= now` → `sending`.
-3. For each `sending` or `paused` broadcast, rows in flight: a stop code → pause with its reason
-   (the pause cancels the rest, below); `expired` with `attempts = 0` → `pending`, attempt + 1;
-   still `queued`, not `sending` and fed over 2 minutes ago → the batch check; failing → cancel the
-   message and mark the recipient `skipped` with the reason.
-4. For each `sending` broadcast, oldest start first: template, hash, line, offer end,
-   `interrupted`, hours, `messaging_on`, cap; a stop pauses, a wait sets `waiting_reason`.
-5. Feed `least(max_in_flight - in_flight_total, cap_left)` pending rows `for update skip locked`
-   by id, batch-check them, insert the passing ones, mark them `fed`.
-6. Nothing pending or queued → `done`. `crm_broadcast_tell` once per changed broadcast.
-Pausing (staff or job) cancels in-flight rows still `queued` and not `sending`, with
-`status = 'failed'`, `error_code = 'broadcast_cancelled'`, `expires_at = now()`, and puts their
-recipients back to `pending`, attempt + 1. A row already `sending` is left to finish.
+## API
 
-**Plans**: an SQL spec seeds 5,000 contacts (reuse `e2e/support/messaging/crm-contacts/load.ts`)
-with families, lessons, leads and summaries and checks, with EXPLAIN, that `crm_broadcast_counts`
-for each group runs under 2 s, that a tick of 10 uses the recipient indexes, and that the cap count
-uses the `fed_at` index.
+Module `C/broadcasts/` (new), its own Nest modules per folder (`list/ draft/ run/ report/
+opt-outs/ feed/ store/ access/ tests/`), class decorator `applyDecorators(ApiBearerAuth(),
+CrmSection('broadcasts'), Controller())`. Repos in `store/` only. Contracts in
+`shared/messaging/chat/crm/broadcasts/` (new): `broadcasts.routes.ts`, `*.schemas.ts`.
 
-`packages/db/src/types.ts` is edited with the migrations (no local stack on the owner's PC).
-
-## API (`C/broadcasts/`, its own Nest module, admin `access-before.json` lines)
-
-| Route | Use |
+| Route | Answer |
 |---|---|
-| `GET /crm/broadcasts?state&cursor` | list, 25 a page, keyset `(created_at, id)`, with counts per outcome and `server_now` |
-| `POST /crm/broadcasts` | new draft `{ name? }` → 201 `{ id }` |
-| `GET /crm/broadcasts/:id` | the broadcast, usable templates (`broadcastTemplateOk`, so no `messages.read` is needed), settings (cap, hours, zone), `line_held`, `estimate_days`, outcomes, `server_now`, `can_names` |
-| `PUT /crm/broadcasts/:id` | edit a draft (409 `not_draft`) |
-| `GET /crm/broadcasts/:id/preview` | counts per reason and the sample person's values |
-| `POST /crm/broadcasts/:id/test` | the test message |
-| `POST /crm/broadcasts/:id/start` `{ expected, confirmed: true }` | 202; 409 `audience_changed {counts}`, `test_first`, `template_not_ready`, `audience_invalid` |
-| `POST /crm/broadcasts/:id/{pause,resume,cancel}` | 200 with the state; 409 `state_changed` |
-| `POST /crm/broadcasts/:id/retry` `{ expected }` | 202; 409 `retry_changed {n, later}` |
-| `POST /crm/broadcasts/:id/tag` `{ tag_id }` | 200 `{ tagged }` |
-| `GET /crm/broadcasts/:id/recipients?outcome&cursor` | 25 a page; 403 `names_hidden` |
-| `GET`, `PUT /crm/broadcasts/opt-outs/:conversationId` | the switch in the chat panel |
+| `GET /crm/broadcasts?status=&cursor=` | page of 25: name, status, reasons, template, counts, `server_now`, today's fed count, cap, hours, zone |
+| `POST /crm/broadcasts` `{contact_ids?}` | 201 `{id}`, a draft (from the list or the contacts page) |
+| `GET /crm/broadcasts/:id` | the broadcast, its counts, `server_now`, cap, hours, `academy_timezone` |
+| `PATCH /crm/broadcasts/:id` `{updated_at, …}` | draft only; 409 `not_draft` or `stale` |
+| `GET /crm/broadcasts/:id/preview` | counts by reason, sample name (with `inbox.read`), filled body |
+| `GET /crm/broadcasts/templates` | usable templates (rule 1); no `messages.read` needed |
+| `POST /crm/broadcasts/:id/test` | 202; 409 `no_phone`, 429 `test_too_soon` |
+| `POST /crm/broadcasts/:id/start` `{expected, send_at?}` | 202; 409 `audience_changed` with counts, `empty_audience`, `template_unusable`, `offer_past` |
+| `POST /crm/broadcasts/:id/state` `{from, to}` | 200; 409 `state_changed` with the current state |
+| `POST /crm/broadcasts/:id/retry` `{expected}` | 202; 409 `retry_changed` |
+| `POST /crm/broadcasts/:id/tag` `{tag_id \| name}` | 200 `{added}`; 403 without `contacts.edit` |
+| `GET /crm/broadcasts/:id/recipients?outcome=&cursor=` | page of 25; 403 `needs_inbox_read` |
+| `GET /crm/broadcasts/opt-outs?q=&cursor=`, `PUT /crm/broadcasts/opt-outs/:contactId` `{opted_out, lift_person?}` | 403 `needs_inbox_read`; 409 `own_stop` |
 
-Start, resume and retry kick the job (`@BackgroundJob` kick). Long routes (`start`, `preview`) go
-in `packages/client-core/src/core/http/timeouts.ts`. Every body, query, param and response is zod
-in `packages/shared/src/messaging/chat/crm/broadcasts/`.
+- Every list answer carries `server_now`. Every write is a single SQL call with its audit row.
+- `access-before.json`: one line per handler (admin). `owned-routes.json`: none (admin only). Both
+  snapshots. Slow routes (`start`, `retry`, `tag`) in `cc/core/http/timeouts.ts`.
 
 ## Job
 
-`CrmBroadcastFeedJob` (`C/broadcasts/feed/`), modelled on `C/contacts/import/crm-contact-import.job.ts`:
-`@BackgroundJob({ name: 'crm-broadcast-feed', kick })`, a ticker every 30 s (the sender's own
-interval; server work, not client polling). A pass: `gate.on('broadcasts')` else return; read
-the three settings, `academy_timezone` and `messaging_enabled` (an error = do nothing); `chat_ok`
-from `templateStamp`; call the tick; on `release_hold` call `PaymentHolds.lift` for the chat line;
-when `fed > 0` kick the chat lane as `Outbox.queue` does (`api/messaging/inbox/send/outbox.ts:62`).
-A pass is one short transaction, so shutdown and staleness rules hold. The log holds ids and
-counts, never a phone.
+`C/broadcasts/feed/` (new): `crm-broadcast-feed.job.ts` (the ticker, 30 s, first run after 30 s),
+`feed-input.ts` (pure: hours, day start, room from settings and server time), `feed.repo.ts`.
+A pass is one short SQL call per broadcast, never a loop that waits for the whole broadcast
+(shutdown waits 20 s, `apps/api/src/common/jobs/shutdown/stop-within.ts:4`). The log holds ids,
+counts and reasons, never a phone.
 
 ## Events and live
 
-- One kind, `broadcast.updated { broadcast_id }` (strict, ids only): catalogue
-  `packages/shared/src/schemas/events/events.schemas.ts`, `event-handlers.ts`, the ordered list in
-  `events.lesson-flow.test.ts`, a new `events.broadcasts.test.ts`. Never one per recipient.
-- Sent under `crm_inbox_changed` through `crm_pipeline_send`. Client map
-  `packages/client-core/src/messaging/templates/crm/broadcasts/crm-broadcasts-live.ts` makes the
-  list, the broadcast and its recipients stale through `refreshCrmBatch`, and everything on
-  «joined again». A viewer without `inbox.read` hears nothing: every read is `refetchOnMount:
-  'always'` and refreshes on focus (phone: `useScreenFocused`).
-- Message statuses have no event: the report re-reads on `broadcast.updated`, which every tick
-  that changed something sends (at most one per 30 s per broadcast).
+- Kind `broadcast.updated { broadcast_id }` (new) in `shared/schemas/events/events.schemas.ts`,
+  `apps/api/src/common/infra/domain-events/event-handlers.ts`, the ordered list in
+  `events.lesson-flow.test.ts`, and a new `events.broadcasts.test.ts`. Told by SQL with
+  `enqueue_domain_event` and `realtime.send` under the existing name `crm_inbox_changed`, at most
+  once per state change and once per feed that changed rows; never per person.
+- `cc/messaging/templates/crm/broadcasts/crm-broadcasts-live.ts` (new) maps it to the broadcast's
+  keys, called from `glue/crm-inbox-refresh.ts`, and the section's root key joins the «joined
+  again» branch. Delivery statuses have no event: the report reads fresh on open and on focus
+  (`refetchOnMount: 'always'`). A viewer without `inbox.read` has no live channel and refreshes on
+  focus.
 
-## Web (`web/features/messaging/broadcasts/`, the folder's last slot)
+## Web
 
-- Routes `web/routes/admin/broadcasts/index.tsx` and `$broadcastId.tsx`; commit `routeTree.gen.ts`.
-  Menu item after «مسار المبيعات» (`docs/design/crm/Nav.dc.html:36`) with a new `megaphone` icon in
-  `packages/web-kit/src/components/ui/display/icon.tsx` (test first). `broadcastsNavCan` in `SectionShells.tsx`; the
-  `ADMIN_PAGES` row last; the off page shows `FormAlert t.common.notFound` as contacts does.
-- **List** (board `BroadcastList.dc.html`): title row «البث» + «بث جديد»; control row: kit `Tabs`
-  (الكل، يُرسل، مجدول، مسودة، انتهى); one `DataTable` (`fill`, `stacked` under 768 px): name, template,
-  state chip with its reason, one progress line «{sent} من {total}», date; a row opens the broadcast.
-- **Broadcast page** `/admin/broadcasts/:id?step=`: a draft shows the wizard, any other state the
-  report. Wizard: title row (back link and name), control row = the step bar (move booking's
-  `WizardSteps` into web-kit as `StepBar`, test first with its showcase; both wizards use it), one
-  step, `StickyBar` with back and next.
-  1. Audience (board `BroadcastAudience.dc.html`): group as radio cards; `silent_days` under «لم
-     يردوا»; `quiet_days`; one line «يصل إلى … · مستبعدون …» with «الأسباب» opening a Dialog
-     that lists reasons and counts (a short list, not a table).
-  2. Message (board `Broadcast.dc.html`): the line as text, template cards from the usable list
-     only, a variable row per `{{n}}`, the preview (export `TemplatePreview`).
-  3. Time: «الآن» or «في موعد» (date + 15-minute time, the meeting pattern
-     `web/features/teaching/meetings/scheduled/ScheduleFields.tsx`, in the academy's zone sent by
-     the server), the offer's end date, the hours sentence, the estimate.
-  4. Review (board `BroadcastReview.dc.html`): a summary list, the reasons line, the test row,
-     the balance warning when `line_held`, «إرسال إلى {n}» → a confirm Dialog with the sentence.
-- **Report** (board `BroadcastReport.dc.html`, drawn stopped for the balance): title row: back,
-  name, state chip, the main action (resume or stop) and «⋯» (cancel, retry, tag); the stop or wait
-  sentence as the page subtitle; control row: `StackedBar` (sent, delivered and read, waiting,
-  failed, may have arrived, left out; each with a glyph) whose segments filter the list; one
-  `DataTable` of recipients (name, number, outcome, Meta's reason through `sendErrorReason`, a
-  chat link). Without names: the bar and the counts only, with the «names hidden» line.
-- The opt-out switch: a row in `CrmContactPanel` (`web/features/messaging/inbox/threads/crm`),
-  shown when the section is on and the viewer holds `broadcast.send`.
+- Route files: `web/routes/admin/broadcasts/index.tsx` (list), `…/$id.tsx` (a draft shows the
+  wizard, a started one the report), plus `routeTree.gen.ts`.
+- Feature `web/features/messaging/broadcasts/` (new; takes the last free folder slot there):
+  `api/use-broadcasts-on.ts`, `api/nav-can.ts`, `BroadcastsOff/`, `BroadcastsPage/`,
+  `BroadcastWizard/` (`AudienceStep/`, `MessageStep/`, `ReviewStep/`), `BroadcastReport/`,
+  `OptOutsDialog/`, `ParamRow/`. The step bar is booking's `WizardSteps` moved to web-kit with
+  labels as props (a third copy would fail jscpd), test and showcase first.
+- Layout (boards `BroadcastList`, `BroadcastAudience`, `BroadcastReview`, `BroadcastReport`):
+  - List: title row «البث» + «بث جديد» + ⋯ («لا ترسل إليهم»); control row: status tabs and the
+    one «اليوم» line; one `DataTable` (`stacked` under 768 px).
+  - Wizard: title row (back, name); the step bar is the control row; one step; `StickyBar` with
+    back and next. Steps are three: the schedule lives in the review step (fewer screens).
+  - Audience: source cards, the three numbers, one result line and «لماذا استُبعدوا؟» opening a
+    `Dialog` with the reasons (a short list, not a table).
+  - Message: as the approved board, minus the side numbers, which become the step bar's count.
+  - Review: summary rows, the bubble, «متى», «ينتهي العرض في», the pace line, the test button, and
+    the one filled button «إرسال إلى {n} شخص» that opens the confirm dialog.
+  - Report: title row (back, name, status chip, ⋯ actions); control row = the `StackedBar` of
+    outcomes, whose segments filter the list (with glyphs); a stop shows one `Notice` under it with
+    its action; one recipients `DataTable`, 25 a page by keyset.
+- Nav: «البث» after «مسار المبيعات» in the admin group, icon `send` unless a megaphone is added to
+  `WK/display/icon.tsx`; `ADMIN_PAGES` last; `SectionShells` wraps `navCan`.
+- Contacts page: a «إرسال بث» button in `headActions` (admin tree only) while picks exist and the
+  section is on; it creates a draft from the picks and opens it. The two tests that pin «no
+  broadcast» (`contacts/list/ContactsPage/tests/keys.test.tsx:33,43`) change as a new behaviour.
+- The sections page reads `crm_broadcast_daily_cap` for the row's extra text, and its «إعداد خاص»
+  cell edits the cap and the hours (`settings.write`).
 
-## Phone (`phone/inbox/leads/crm/broadcasts/`, routes `app/(tabs)/more/broadcasts/`)
+## Phone
 
-- A «المزيد» row «البث» under «جهات الاتصال», admin tree only (`use-more-screen.ts`, a row rule
-  with tests as `contacts-row-shown.ts`), gated by `useBroadcastsAccess()` (model
-  `use-contacts-access.ts`).
-- **List** (board `BroadcastPhoneList.dc.html`): header, one chip row of states, one `LazyList` of
-  cards (name, template, state with reason, one progress line), «بث جديد» as the header's button.
-- **Wizard**, three steps as the header subtitle «خطوة {n} من 3»: Audience (board
-  `BroadcastPhoneAudience.dc.html`: the five groups as one radio list, the days as kit steppers, the
-  reach line opening a Sheet of reasons); Message (template list, variables, preview); Review
-  (board `BroadcastPhoneReview.dc.html`: the time as a row opening a Sheet «الآن / في موعد / ينتهي
-  العرض», the summary, the test button, «إرسال إلى {n}» with `InlineConfirm`). One scroll area, the
-  buttons in `ButtonRow` at the end.
-- **Report** (board `BroadcastPhoneReport.dc.html`): header with the state, the stop sentence and
-  its button, one chip row of outcomes with counts (no chart on the phone, on purpose), one
-  `LazyList` of recipients; stop, resume, cancel, retry and tag in the kit `MenuSheet`.
-- The opt-out switch in `CrmChatBar/ContactSheet`, a sibling of `ContactPanel`.
-- JS only; paste `node tools/scripts/ci-checks/native-changes.mjs`.
+- Routes `apps/staff-mobile/app/(tabs)/more/broadcasts/{index,[id]}.tsx`; code
+  `phone/inbox/leads/crm/broadcasts/` (new folder: that folder has 8 folders and 11 files);
+  `useBroadcastsAccess()` modelled on `use-contacts-access.ts`; a row in «المزيد» under contacts,
+  admin tree only, with `broadcasts-row-shown.ts` and its test.
+- The whole flow (choice 10), fewer choices per screen (boards `BroadcastPhone*`):
+  - List: header «البث», one chip row (status), one `LazyList` of cards, a «بث جديد» button.
+  - Audience: header subtitle «خطوة 1 من 3: الجمهور», the source as a radio list, the three
+    numbers behind «تعديل الشروط» (a `Sheet`), the result line, reasons in a `Sheet`, a bottom
+    `ButtonRow`.
+  - Message: the template radio list, one row per variable with its fallback, the preview.
+  - Review: the summary, the bubble, the time (now, or day chips + hour steppers from
+    `phone/meetings/create/ScheduleFields.tsx` with the academy's zone), the offer end, the test
+    button, the send button and its confirm `Sheet`.
+  - Report: header with status, one stop `Notice`, one line of outcome chips that filters, one
+    `LazyList` of people; actions in a `MenuSheet`.
+- No chart on the phone. Skeletons drawn by hand where `LazyList` has none.
 
 ## Settings
 
-`crm_broadcast_daily_cap` (int, 1-5000, default 500, public for the sections text),
-`crm_broadcast_hours_from` (int 0-23, default 10), `crm_broadcast_hours_to` (int 1-24, default 21,
-greater than from: checked where the values are saved), in `packages/settings/src/domains/crm/`
-and a new value group `broadcasts` (the `messages` and `crm` groups are full), editable on the
-settings values page. No SQL reads them: the job passes them, so no seed pin is needed. Every
-registry of the platform map §11 «a new setting» applies.
+- `crm_broadcast_daily_cap` (new): `int`, default 500, 1 to 10,000, owned by `crm_sections`,
+  not public (the API returns it).
+- `crm_broadcast_hours` (new): `int_list` of two hours, default `[10, 21]`, start < end, owned by
+  `crm_sections`. If `int_list` cannot hold a fixed length of two, two `int` settings instead.
+- Both read by the API only (no SQL reader, so the seed pin lists stay as they are). The settings
+  checklist of the platform map §11 applies (ownership, value groups and their count test, layout,
+  exports test, hub search test, contracts snapshot, i18n).
 
-## Tests (each failing first; SQL and browser specs are «not run yet» until the full run)
+## Tests
 
-- **Pure (shared, Stryker)**: the audience schema (unknown group refused, no default), the usable
-  template rule (every row of templates map §4), the retry codes and their 24 h rule, the outcome
-  of a recipient and message pair, the state table (every allowed and refused move), the window and
-  cap arithmetic (`nextOpening`, `capLeft`, crossing midnight, DST-free zones and Asia/Riyadh).
-- **SQL** (`e2e/tests/messaging/crm-broadcasts*.sql.spec.ts`, `developOnly`): every group and
-  every reason with builders; a count equals the rows started; a tick twice in two sessions feeds
-  each person once (`race.ts` helpers); a death mid tick (raise after the insert, rolled back:
-  nothing fed); pause, resume and retry twice; an opt-out, a reply, a purchase and a merge between
-  start and batch; two broadcasts sharing a person; a row `sending` is never cancelled; `expired`
-  with attempts 0 is fed again, with attempts 1 is `maybe`; the 12 `renewal_due` rows
-  (`queueRenewal`) are untouched by every function; `crm_inbox_status_follow` keeps a never used
-  chat closed for a broadcast row and opens it for a staff row; the backfill changes no set value;
-  RLS catalogue; plans with 5,000 people.
-- **HTTP** (`C/broadcasts/tests/`): off = 404 on every route and no repo call; each role (admin,
-  sales, a custom role with only `broadcast.send`, one with `inbox.read` too, a teacher-based role);
-  `names_hidden`; every 409; the job (off skips, the stamps, release_hold, no phone in the log).
-- **Sender and webhook**: no bell for a broadcast row in both places; 131050 writes the opt-out;
-  `broadcast_owned` refusal; the stop word rules per person (the guardian case of
-  `e2e/tests/messaging/inbound-stop.spec.ts:41-49` gains «opted out»).
-- **Browser** (desktop project; pictures to `e2e/screenshots/crm-broadcasts/`): the wizard at
-  1280 and 390 px in Arabic and English with a 60-character name; the report; the stopped
-  balance state; the scroll check (`scroll-areas-broadcasts.spec.ts`); the four groups end to end
-  against `tools/wa-stub` with one 131049 failure and its retry.
-- **wa-stub**: a new control `POST /__stub/credits { empty: boolean }` that answers every chat-line
-  send with Kapso's 402 `insufficient_credits` while empty, in a new file (`control.ts` 134 and
-  `state.ts` 146 lines are near the cap), plus a kapso helper for the chat line in
-  `e2e/support/messaging/kapso.ts`. The spec empties it at person 3 of 8, sees the stop, refills,
-  resumes, and counts each phone once in `stubSent`.
+- **SQL** (`e2e/tests/messaging/crm-broadcast*.sql.spec.ts`, under `developOnly` in
+  `e2e/areas.json`, desktop project only):
+  - audience: each group and each reason with one built person; first reason wins; groups are
+    exclusive; a child's number never chosen; a malformed rule raises 22023; preview count = start
+    count = rows.
+  - feed: two sessions feed at once (`support/messaging/crm-contacts/race.ts`) → each person once;
+    a session killed mid feed (`pg_terminate_backend`) leaves nothing half done; resume; retry twice;
+    two contacts merged after the start; two broadcasts sharing people; the cap across two
+    broadcasts; the hours; the offer end; a reply, an opt-out, a purchase and a merge between the
+    preview and the feed; at most 10 rows in `messages`; held `renewal_due` rows (`queueRenewal`)
+    untouched by every function.
+  - stops: `wa_payment_hold` on one of 1,000 at person 300 → paused, held rows cancelled, people
+    back to waiting, nobody twice after resume; a row `sending` is not cancelled; template
+    paused, edited, quality red.
+  - opt-out: stop as the whole message, inside a sentence, as a reply to a broadcast; 131050;
+    backfill touches only nulls; lift needs the flag; audit rows in the same transaction.
+  - the inbox trigger: a broadcast row leaves a closed chat closed; a reply makes it pending.
+  - plans: EXPLAIN of the audience, the feed and the report over 5,000 people (`load.ts`), bound
+    2 s, index scans on the new indexes; RLS catalogue (no new definer callable by a token).
+  - migration text tests with `describeMigrationRules([...])`.
+- **API http** (fakes): every route 404 while off and no repo call; each base role and key (admin,
+  custom admin-based with and without the key and `inbox.read`, sales, teacher, assistant); the
+  409s; the job skips while off, logs no phone, survives a failing pass; `isBroadcastRow` keeps both
+  bell paths silent; the sections service pauses on off.
+- **Pure** (shared, Stryker): the schemas, `feed-input` (hours across midnight UTC, the day start,
+  the room, the cap), `isBroadcastRow`, the outcome map, the whole-message stop rule.
+- **Browser** (`e2e/tests/messaging/crm-broadcasts.spec.ts`, `…-layout.spec.ts`): the campaign
+  end to end on web (draft, audience, message, review, test, send, report, retry, tag); the empty
+  balance (stop shown, resume sends the rest once); the wizard and report at 1280 and 390 px in
+  Arabic and English with a 60-character name (`probeCuts`); one scroll area per page; the off
+  page; a viewer without `inbox.read` sees counts only. Pictures to
+  `e2e/screenshots/crm-broadcasts/`.
+- **wa-stub:** a sticky «no credits» mode for the Kapso send path, `POST /__stub/credits
+  {empty: boolean}` (new file `tools/wa-stub/src/providers/kapso-credits.ts`, since `control.ts`
+  has 134 lines), answering Kapso's 402 `insufficient_credits` to every send until reset, plus
+  `e2e/support/messaging/kapso.ts` taking the line to switch (today it flips notifications only).
+  Without it, `stubFail({ to, code: 131042 })` plays one held row.
+- **Phone** (jest-expo, fake backend): each screen's states, the row rule, 44 px targets.
 
 ## Review focus
 
-Sending safety first: every way a person could get two messages, every row that could be touched
-by status alone, the 10-row cap, the lock order, the status trigger replacement. Then access (counts
-only without inbox.read), then the screens (one list, one scroll area, the stop sentence readable).
+1. No path sends one broadcast twice to a person: a death at each step, two workers, resume, retry
+   twice, a merge, two overlapping broadcasts.
+2. No `uncertain` or tried `expired` row is ever put back by any bulk action.
+3. No function reads or writes a `messages` row that is not one of a broadcast's own ids; the held
+   `renewal_due` rows stay exactly as they are.
+4. At most 10 broadcast rows in `messages`; every one stamped `chat`, with `scheduled_for` and
+   `expires_at`.
+5. An unreadable audience is refused, never «everyone»; preview, start and feed counts agree.
+6. The opt-out stops only broadcasts; a family's sentence with «إيقاف» inside does not opt out.
+7. Off = 404, no read, no feed; on again resumes nothing by itself.
+8. A viewer without `inbox.read` never gets a name or a number.
 
-## Tasks (build order)
+---
 
-### Task 1: Plan (this file), corrected to develop in the first commit.
+### Task 1: Plan (this file) and the boards
+
+- [ ] Commit `docs(repo): plan phase 6 of the crm broadcasts`.
 
 ### Task 2: DB (expand only)
-- [ ] Failing: text tests `describeMigrationRules` for files 100-170; the status-follow keeps every
-  line; SQL specs above (they run only in the full run).
-- [ ] Files: the eight migrations, `packages/db/src/types.ts`, `e2e/support/messaging/crm-broadcasts/`
-  (seed, race), the specs, `e2e/areas.json`, `rls-allow.ts` unchanged.
-- [ ] End: the full run is green on the SQL specs.
 
-### Task 3: Shared contracts and pure rules
-- [ ] Failing: schema, rule and state tests; builders `packages/shared/src/testing/messaging/crm-broadcasts/`.
-- [ ] Files: `packages/shared/src/messaging/chat/crm/broadcasts/` (schemas, routes, template rule,
-  retry codes, outcome, window), its index and `crm/index.ts`; the event kind; both i18n files;
-  `packages/shared/stryker.config.mjs`; `isBroadcastKey` and the refusal enum.
-- [ ] End: unit and parity tests green; Stryker score in the PR.
+**Files:** `mig/20261231000100…180_*.sql` as listed; `packages/db/src/types.ts`; text tests in
+`C/broadcasts/tests/`; `syncPatch` writes `category` (`template-sync.ts`, with its test).
+
+- [ ] Failing text tests, then failing SQL specs (Tests, SQL), red; write; green.
+- [ ] Ends tested: every SQL spec green in a hand-started full CI run. Commit
+  `feat(db): add broadcasts, recipients, the audience and the feeder`.
+
+### Task 3: Shared contracts and words
+
+**Files:** `shared/messaging/chat/crm/broadcasts/*` (routes, schemas, the `z.enum`s, the outcome
+map), `isBroadcastRow`, the event kind (four places), builders
+`shared/testing/messaging/crm-broadcasts/` (`aBroadcast()`, `aRecipient()`), Stryker list, i18n.
+
+- [ ] Failing tests: schemas refuse extra keys and an empty audience; every reason, state, outcome
+  and error has words in both files. Commit `feat(shared): add the broadcast contracts`.
 
 ### Task 4: Settings
-- [ ] Failing: definition and value-group count tests. Files: §Settings. End: tests green.
 
-### Task 5: Sender, webhook and stop words (small, outside the section)
-- [ ] Failing: no bell (sender, webhook), 131050 → opt-out, `broadcast_owned`, the stop word table.
-- [ ] Files: `S/pause/failure-push.ts`, `S/message.worker.ts`, `webhook.status.service.ts`,
-  `S/retry-refusal/retry-refusal.ts`, `webhook.quick-reply.ts`, an opt-out repo, the sender index
-  export of `PaymentHolds`. End: their tests green; the guardian e2e line added.
+**Files:** `packages/settings/src/domains/crm/` and the checklist of the platform map §11.
 
-### Task 6: API module and job
-- [ ] Failing: off, roles, routes, 409s, job tests; snapshots; `access-before.json`.
-- [ ] Files: `C/broadcasts/{access,store,drafts,run,report,opt-out,feed,tests}/`,
-  `api/messaging/numbers/index.ts`, `app.module.ts` (join the spread line, no new line).
-- [ ] End: http tests and the route snapshots green.
+- [ ] Failing tests: defaults, bounds, start < end, owned and grouped. Commit
+  `feat(settings): add the broadcast daily cap and hours`.
 
-### Task 7: Client core
-- [ ] Failing: keys, query options, the live map, errors. Files:
-  `packages/client-core/src/messaging/templates/crm/broadcasts/`, two barrels, timeouts, the live
-  glue. End: tests green.
+### Task 5: API and job
 
-### Task 8: Web
-- [ ] Failing: `StepBar` and `megaphone` in web-kit with showcases; list, wizard steps, report,
-  off page, nav counts, `ADMIN_PAGES`, the panel switch.
-- [ ] End: web tests green; browser specs and pictures in the full run; the three design reviews.
+**Files:** `C/broadcasts/**`, `numbers/index.ts`, `app.module.ts:136` (joined to the spread, no
+new line), the two bell paths, `webhook.quick-reply.ts` (opt-out), the sections service, both
+snapshots, `access-before.json`.
 
-### Task 9: Phone
-- [ ] Failing: access hook, row rule, list, wizard, report, the sheet switch, the fake backend.
-- [ ] End: mobile tests green; native-changes output; the three design reviews.
+- [ ] Failing tests (Tests, API http and pure), red; write; green; Stryker on the pure files.
+  Commit `feat(api/broadcasts): add broadcasts, the feeder and the opt-out`.
 
-### Task 10: Ship
-- [ ] `e2e/areas.json`, folder cap, guards, the full run green, PR body, the notes folder and the
-  brief deleted.
+### Task 6: Client core
+
+**Files:** `cc/messaging/templates/crm/broadcasts/` (keys, query options, mutations, errors, live
+map), barrels, glue, timeouts.
+
+- [ ] Failing tests: keys; the live map; a malformed payload refreshes nothing; error map per
+  code. Commit `feat(client-core): add the broadcast reads and writes`.
+
+### Task 7: Web
+
+**Files:** as in «Web»; the web-kit step bar with its showcase; nav, access, shell tests, contacts
+button, sections row.
+
+- [ ] Failing tests: off (no request, no landing), loading, error, empty list, empty templates,
+  each step's states, the 409s, the confirm, the report per outcome and stop reason, counts only,
+  the opt-out dialog, 44 px targets, RTL, LTR and dark. Design review on every new screen.
+  Commit `feat(staff-web): add broadcasts`.
+
+### Task 8: Phone
+
+- [ ] Failing tests: the row, each screen's states, the confirm sheet, the stop notice, counts
+  only, 44 px targets. Design review. Commit `feat(staff-mobile): add broadcasts`.
+
+### Task 9: Ship
+
+- [ ] wa-stub credits mode and its test; browser specs; `e2e/areas.json`; scroll-areas spec for
+  `/admin/broadcasts` and a report; pictures at 1280 and 390 px. One draft PR; CI green on the PR
+  and on a hand-started full run.
 
 ## Choices the owner may change
 
 1. Marketing templates on the chat line only; no utility template in a broadcast.
-2. The daily cap is a setting, 500, over all broadcasts in the academy's day.
-3. Messages leave between 10:00 and 21:00 academy time (two settings); a broadcast waits and
-   goes on by itself the next morning.
-4. Failed broadcast messages ring nobody; the report holds them with Meta's reason. The one bell
+2. Daily cap is a setting, default 500, over all broadcasts in the academy's day. A large group
+   takes several days at 500, so the offer end must leave room.
+3. Messages leave between 10:00 and 21:00 academy time (one setting); a broadcast waits and goes on
+   by itself the next morning.
+4. Failed broadcast messages ring nobody; they show in the report with Meta's reason. The one bell
    a day for a stopped line stays.
-5. The opt-out lives on each number; one number out = the person out; marketing only; for a family
-   or a teacher the stop word counts only as the whole message or a reply to a broadcast; 131050
-   sets it; staff with `broadcast.send` set it; lifting a person's own stop needs a confirmation.
-   It is recorded even while the section is off.
-6. Leads who stopped before (`follow_up_paused_by = 'lead'`) count as opted out.
-7. A family gets the message on its main number, never on a child's own number.
-8. «Never answered» = our message is the last and older than N days (2); «said they will
-   subscribe» = the student and lead statuses plus an unpaid package; a tag is its own group.
-9. Running = lessons left, a paused course, or a future lesson.
-10. Phone gets the whole flow in three steps, in «المزيد» of the admin tree; web in the admin tree;
-    without `inbox.read` counts only.
-11. The message shows in the person's chat like any other template message, marked automatic.
-12. At most 10 broadcast messages in flight; a staff reply waits 16 s at most.
-13. A test message to your own number is required before each start.
-14. A person in another live broadcast, or sent one in the last 7 days, is left out.
-15. A broadcast row does not open a closed, never used chat; a reply does.
-16. A gap of 30 minutes in sending (worker down, section off) stops the broadcast until someone
-    resumes it.
-17. A failed message is retried at most twice, and a 131049 only after 24 hours.
+5. The opt-out lives on `contact_identities`; one number out = the person out; marketing only. For
+   a family or teacher the stop word counts as the whole message or as a reply to a broadcast; for a
+   lead it works as today. Meta's 131050 sets it. Staff with `broadcast.send` may set it; lifting a
+   person's own stop needs a confirmation and an audit row.
+6. Existing stops (`follow_up_paused_by = 'lead'`) are copied by an additive backfill.
+7. A family with two numbers gets the message on its main number, never a child's own.
+8. «Never answered» = our message is the last one and older than N days (default 2). «Said they
+   will subscribe» = the student and lead statuses plus an unpaid package, and a tag once tags exist.
+9. Running = lessons left on a package, a paused course, or a future lesson.
+10. Phone gets the whole flow in «المزيد» of the admin tree; web in the admin tree. A custom role
+    with `broadcast.send` built on the admin role sees the page; without `inbox.read`, counts only.
+11. The message shows in the person's chat like any other template message.
+12. Three steps instead of the board's four: the time is chosen in the review step.
+13. 10 rows at most in the queue at once, and a feed every 30 s (a staff reply waits at most 16 s
+    more).
+14. Groups are exclusive in the order finished, trial, will subscribe, never answered.
+15. A person who got any broadcast in the last 7 days is left out (editable per broadcast).
+16. The offer end is required and at most 30 days ahead.
+17. The test message is optional; the review step says when none was sent.
+18. A broadcast never opens a closed chat in the inbox; a reply does, as today.
