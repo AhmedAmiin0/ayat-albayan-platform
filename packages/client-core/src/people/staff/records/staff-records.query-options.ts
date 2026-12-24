@@ -5,8 +5,8 @@ import {
   type StaffListQuery,
 } from '@ab/shared';
 import type { Call } from '../../../core/http';
-import { routeQuery, type RouteQueryOptions, type Timed } from '../../../core/query';
-import { STAFF_STALE_MS } from '../staff.keys';
+import { routeQuery, type RouteQueryOptions, type Timed, type Unsaved } from '../../../core/query';
+import { PAPERS_FRESH, STAFF_STALE_MS } from '../staff.keys';
 
 type Files = typeof staffRoutes;
 
@@ -15,14 +15,23 @@ const timed = <T extends object>(options: T): Timed<T> => ({
   staleTime: STAFF_STALE_MS,
 });
 
+const withPapers = <T extends object>(options: T): Timed<Unsaved<T>> => ({
+  ...options,
+  ...PAPERS_FRESH,
+});
+
 /** One page; the cursor is part of the key, so «previous» reads the cache. */
 export const staffPageQuery = (
   call: Call,
   query: StaffListQuery,
-): Timed<RouteQueryOptions<Files['list']>> => timed(routeQuery(call, staffRoutes.list, query));
+): Timed<Unsaved<RouteQueryOptions<Files['list']>>> =>
+  withPapers(routeQuery(call, staffRoutes.list, query));
 
-export const staffFileQuery = (call: Call, id: string): Timed<RouteQueryOptions<Files['one']>> =>
-  timed(routeQuery(call, staffRoutes.one, { id }));
+export const staffFileQuery = (
+  call: Call,
+  id: string,
+): Timed<Unsaved<RouteQueryOptions<Files['one']>>> =>
+  withPapers(routeQuery(call, staffRoutes.one, { id }));
 
 /** What is still open for somebody who leaves. */
 export const staffEndingQuery = (
@@ -41,5 +50,5 @@ export const staffDepartmentsQuery = (
   timed(routeQuery(call, staffDepartmentRoutes.list, {}));
 
 /** The signed-in person's own row; 404 without one. */
-export const staffMeQuery = (call: Call): Timed<RouteQueryOptions<Files['me']>> =>
-  timed(routeQuery(call, staffRoutes.me, {}));
+export const staffMeQuery = (call: Call): Timed<Unsaved<RouteQueryOptions<Files['me']>>> =>
+  withPapers(routeQuery(call, staffRoutes.me, {}));

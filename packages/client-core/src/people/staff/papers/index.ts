@@ -1,8 +1,8 @@
 export { myPaperCalls, staffPaperCalls } from './staff-papers.calls';
 export {
   paperMutations,
-  removePaperMutation,
   staffPaperKindMutations,
+  staffPaperMutations,
 } from './staff-papers.mutations';
 export {
   myPapersQuery,
@@ -15,4 +15,5 @@ export type {
   PaperMutations,
   StaffPaperCalls,
   StaffPaperKindMutations,
+  StaffPaperMutations,
 } from './staff-papers.types';

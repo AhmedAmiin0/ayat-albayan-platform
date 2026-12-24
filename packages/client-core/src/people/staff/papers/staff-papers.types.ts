@@ -2,6 +2,7 @@ import type { RouteBody, RouteResult } from '@ab/core';
 import type {
   PaperMime,
   StaffPaper,
+  StaffPaperAccept,
   StaffPaperCreate,
   staffPaperKindRoutes,
   StaffPaperOpen,
@@ -17,12 +18,14 @@ type Kinds = typeof staffPaperKindRoutes;
 /** One person's papers, whoever asks: the office (staff.papers) or the person. */
 export interface PaperCalls {
   uploadUrl: (body: StaffPaperUpload) => Promise<RouteResult<Papers['uploadUrl']>>;
+  /** Sent by the person, the server drops `replaces` and `contract_id`. */
   add: (body: StaffPaperCreate) => Promise<StaffPaper>;
   open: (paperId: string) => Promise<StaffPaperOpen>;
 }
 
-/** Only the office removes a paper. */
+/** Only the office accepts or removes a paper. */
 export interface StaffPaperCalls extends PaperCalls {
+  accept: (paperId: string, body: StaffPaperAccept) => Promise<StaffPaper>;
   remove: (paperId: string) => Promise<void>;
 }
 
@@ -38,6 +41,11 @@ export interface PaperMutations {
   add: StaleWrite<PaperDraft, StaffPaper>;
   /** Asked again for each look: the address lives 60 seconds and every opening is logged. */
   open: StaleWrite<string, StaffPaperOpen>;
+}
+
+export interface StaffPaperMutations {
+  accept: StaleWrite<{ paperId: string; body: StaffPaperAccept }, StaffPaper>;
+  remove: StaleWrite<string, void>;
 }
 
 export interface StaffPaperKindMutations {

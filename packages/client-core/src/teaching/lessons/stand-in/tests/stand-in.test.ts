@@ -11,6 +11,7 @@ import {
   standInBody,
   standInStaleKeys,
   standInTeachersQuery,
+  timeOffStaleKeys,
   touchedLessonsQuery,
 } from '..';
 
@@ -35,9 +36,9 @@ describe("the bodies of a decision: today's reschedule and cancel of one lesson"
     expect(rescheduleRequestSchema.safeParse(otherTimeBody(AT)).success).toBe(true);
   });
 
-  it('a cancel is the office’s, for one lesson, with its reason', () => {
+  it('a cancel is the teacher’s, so it never counts for the student', () => {
     const body = leaveCancelBody('تعذّر عقد الحلقة');
-    expect(body).toEqual({ scope: 'one', by: 'admin', reason: 'تعذّر عقد الحلقة' });
+    expect(body).toEqual({ scope: 'one', by: 'teacher', reason: 'تعذّر عقد الحلقة' });
     expect(cancelRequestSchema.safeParse(body).success).toBe(true);
   });
 });
@@ -94,11 +95,35 @@ describe('the reads', () => {
   });
 
   it('asks which lessons a day off touches', async () => {
-    const client = answering({ server_now: AT, lessons: [], later: 2 });
+    const client = answering({ server_now: AT, lessons: [], later: 2, stand_ins: 1 });
     const span = { id: ID, from: AT, to: '2027-01-21T14:00:00.000Z' };
     await expect(touchedLessonsQuery(client.call, span).queryFn()).resolves.toMatchObject({
       later: 2,
     });
+    expect(client.request).toHaveBeenCalledWith(
+      expect.objectContaining({
+        path: expect.stringContaining(`/teachers/${ID}/time-off/touched?`),
+      }),
+    );
+  });
+
+  it('a write to the days off reaches what they touch and the leaves with open lessons', () => {
+    const under = (key: readonly unknown[], prefix: readonly unknown[]) =>
+      prefix.every((part, at) => key[at] === part);
+    const reads = [
+      ['teachers', ID, 'time-off'],
+      touchedLessonsQuery(call, { id: ID, from: AT, to: AT }).queryKey,
+      leavesWithLessonsQuery(call).queryKey,
+      coverListQuery(call, { kind: 'leave', timeOffId: ID }).queryKey,
+    ];
+    const stale = timeOffStaleKeys(ID);
+    expect(reads.map((key) => stale.some((prefix) => under(key, prefix)))).toEqual([
+      true,
+      true,
+      true,
+      true,
+    ]);
+    expect(timeOffStaleKeys(AT).some((prefix) => under(reads[1] ?? [], prefix))).toBe(false);
   });
 
   it('another event refreshes nothing', () => {

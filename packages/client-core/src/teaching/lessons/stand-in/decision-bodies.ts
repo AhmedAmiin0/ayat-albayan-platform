@@ -1,6 +1,6 @@
 import type { CancelBody, CoverLesson, RescheduleBody } from './stand-in.types';
 
-/** The same hour with another teacher, for this lesson only; the api answers 409 gender_rule. */
+/** The same hour with another teacher, for this lesson only; refused with STAND_IN_ERRORS. */
 export const standInBody = (lesson: CoverLesson, teacherId: string): RescheduleBody => ({
   scope: 'one',
   startsAt: lesson.starts_at,
@@ -13,9 +13,9 @@ export const otherTimeBody = (startsAt: string, teacherId?: string): RescheduleB
   ...(teacherId === undefined ? {} : { teacherId }),
 });
 
-/** By the office, so an approved leave never counts as the teacher's own cancelling. */
+/** The teacher's, so it never counts for the student; `reason` is hr.standIn.cancelReason. */
 export const leaveCancelBody = (reason: string): CancelBody => ({
   scope: 'one',
-  by: 'admin',
+  by: 'teacher',
   reason,
 });

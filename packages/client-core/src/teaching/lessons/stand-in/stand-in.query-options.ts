@@ -3,6 +3,7 @@ import { standInRoutes, touchedLessonsRoute } from '@ab/shared';
 import type { Call } from '../../../core/http';
 import { routeQuery, type RouteQueryOptions, type Timed } from '../../../core/query';
 import type { CoverSource } from './stand-in.types';
+import { touchedLessonsKey } from './time-off.keys';
 
 type Routes = typeof standInRoutes;
 
@@ -42,11 +43,15 @@ export const standInTeachersQuery = (
   ...FRESH,
 });
 
-/** The booked lessons a day off would touch, read before it is saved: always fresh. */
+/**
+ * The booked lessons a day off would touch, read before it is saved: always fresh, and keyed under
+ * the teacher's days off, so a write to them refreshes it too.
+ */
 export const touchedLessonsQuery = (
   call: Call,
   input: RouteKeyInput<typeof touchedLessonsRoute>,
 ): Timed<RouteQueryOptions<typeof touchedLessonsRoute>> => ({
   ...routeQuery(call, touchedLessonsRoute, input),
+  queryKey: touchedLessonsKey(input),
   staleTime: 0,
 });

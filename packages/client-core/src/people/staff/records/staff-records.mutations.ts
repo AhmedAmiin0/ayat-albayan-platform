@@ -19,6 +19,10 @@ export function staffRecordMutations(call: Call): StaffRecordMutations {
       mutationFn: ({ id, patch }) => call({ route: files.patch, params: { id }, body: patch }),
       staleKeys: person,
     },
+    remove: {
+      mutationFn: (id) => call({ route: files.remove, params: { id } }),
+      staleKeys: person,
+    },
     importPeople: { mutationFn: (body) => call({ route: files.import, body }), staleKeys: person },
     addContract: {
       mutationFn: ({ id, body }) => call({ route: contracts.add, params: { id }, body }),

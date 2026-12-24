@@ -5,10 +5,14 @@ import {
   myPaperCalls,
   myPapersQuery,
   paperMutations,
+  staffFileQuery,
   staffKeys as keys,
+  staffMeQuery,
+  staffPageQuery,
   staffPaperCalls,
   staffPaperKindMutations,
   staffPaperKindsQuery,
+  staffPaperMutations,
   staffPapersQuery,
 } from '../..';
 
@@ -72,10 +76,18 @@ describe('opening and removing a paper', () => {
     expect(open.staleKeys()).toEqual([]);
   });
 
-  it('removes one of somebody', async () => {
-    const { call, request } = answering(undefined);
-    await staffPaperCalls(call, ID).remove(ID);
-    expect(sentBy(request)).toEqual([`DELETE /hr/staff/${ID}/papers/${ID}`]);
+  it('accepts what the person sent, and removes one', async () => {
+    const accepted = aPaper().until('2027-01-03', 12).build();
+    const { call, request } = answering(accepted, undefined);
+    const { accept, remove } = staffPaperMutations(staffPaperCalls(call, ID));
+    const body = { valid_until: '2027-01-03' };
+    await expect(accept.mutationFn({ paperId: ID, body })).resolves.toEqual(accepted);
+    expect(request).toHaveBeenLastCalledWith(expect.objectContaining({ body }));
+    await remove.mutationFn(ID);
+    const path = `/hr/staff/${ID}/papers/${ID}`;
+    expect(sentBy(request)).toEqual([`POST ${path}/accept`, `DELETE ${path}`]);
+    expect(accept.staleKeys()).toEqual([keys.people(), keys.me()]);
+    expect(remove.staleKeys()).toEqual([keys.people(), keys.me()]);
   });
 });
 
@@ -85,6 +97,18 @@ describe('the reads', () => {
     expect(staffPapersQuery(call, ID).queryKey.slice(0, 2)).toEqual(keys.people());
     expect(myPapersQuery(call).queryKey.slice(0, 2)).toEqual(keys.me());
     expect(staffPaperKindsQuery(call).queryKey.slice(0, 2)).toEqual(keys.paperKinds());
+  });
+
+  it('keeps nothing of a paper on the phone', () => {
+    const { call } = answering();
+    const reads = [
+      staffPapersQuery(call, ID),
+      myPapersQuery(call),
+      staffPageQuery(call, {}),
+      staffFileQuery(call, ID),
+      staffMeQuery(call),
+    ];
+    expect(reads.map(({ meta }) => meta)).toEqual(reads.map(() => ({ noPersist: true })));
   });
 
   it('a changed kind repaints the kinds and every chip', () => {

@@ -27,6 +27,8 @@ export interface StaffBodyAsk<R extends RouteSpec> {
 export interface StaffRecordMutations {
   create: Write<RouteBody<Files['create']>, Files['create']>;
   edit: Write<StaffPatchAsk<Files['patch']>, Files['patch']>;
+  /** Only an empty row: else 409 not_empty. */
+  remove: Write<string, Files['remove']>;
   importPeople: Write<RouteBody<Files['import']>, Files['import']>;
   addContract: Write<StaffBodyAsk<Contracts['add']>, Contracts['add']>;
   editContract: Write<

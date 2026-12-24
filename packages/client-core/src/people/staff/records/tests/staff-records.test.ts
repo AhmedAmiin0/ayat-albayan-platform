@@ -29,7 +29,7 @@ describe('the reads of the staff file', () => {
     const page = {
       items: [aStaffMember().row()],
       next_cursor: 'c2',
-      counts: { working: 1, papers_ending: null, away_today: null },
+      counts: { working: 1 },
       server_now: '2026-12-22T09:00:00.000Z',
     };
     const client = answering(page);
@@ -79,6 +79,16 @@ describe('the writes of the staff file', () => {
     const path = `/hr/staff/${ID}/contracts/${CONTRACT}`;
     expect(request).toHaveBeenCalledWith(expect.objectContaining({ path, body: patch }));
     expect(writes.addContract.staleKeys()).toEqual([keys.people()]);
+  });
+
+  it('deletes a row entered by mistake', async () => {
+    const { call, request } = answering(undefined);
+    const { remove } = staffRecordMutations(call);
+    await remove.mutationFn(ID);
+    expect(request).toHaveBeenCalledWith(
+      expect.objectContaining({ method: 'DELETE', path: `/hr/staff/${ID}` }),
+    );
+    expect(remove.staleKeys()).toEqual([keys.people(), keys.departments(), keys.me()]);
   });
 
   it('ends the work and takes the end back on one path', async () => {

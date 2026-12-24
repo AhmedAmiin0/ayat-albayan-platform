@@ -6,3 +6,6 @@ export interface StaleWrite<I, O> {
 
 /** One read as useQuery options with its own staleTime. */
 export type Timed<T> = T & { staleTime: number };
+
+/** One read a mobile app never writes to its disk cache (mobile-kit's shouldDehydrateQuery). */
+export type Unsaved<T> = T & { meta: { noPersist: true } };

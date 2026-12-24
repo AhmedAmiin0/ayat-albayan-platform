@@ -20,9 +20,25 @@ export interface LeaveChoiceInputs {
   stand_in: { lesson: CoverLesson; teacherId: string };
   /** The lesson's own teacher unless another is named. */
   move: { lesson: CoverLesson; startsAt: string; teacherId?: string };
-  /** The family may read the reason, so it never says that somebody is away. */
+  /** The one neutral sentence: the family may read it, so it never says somebody is away. */
   cancel: { lesson: CoverLesson; reason: string };
   keep: { lesson: CoverLesson; timeOffId: string };
+}
+
+/** One row's decision, with what its write needs. */
+export type LeaveDecision<C extends LeaveChoice = LeaveChoice> = {
+  [K in C]: { choice: K; input: LeaveChoiceInputs[K] };
+}[C];
+
+export type DecisionResult =
+  | { lessonId: string; saved: true }
+  | { lessonId: string; saved: false; error: unknown };
+
+export interface SaveDecisionsAsk {
+  writes: LeaveLessonMutations;
+  decisions: readonly LeaveDecision[];
+  /** Called for each row before the next request leaves. */
+  onResult?: (result: DecisionResult) => void;
 }
 
 interface LeaveChoiceAnswers {
