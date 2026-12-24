@@ -13,7 +13,7 @@ import {
   YUSUF,
 } from '@/features/teaching/schedule/stand-in/testing/stand-in.fixtures';
 import { refusal } from '@/test/leave-harness';
-import { choose, LIST, openLeave, rowOf, saveButton } from './page.testing';
+import { choose, LIST, openLeave, pressedIn, rowOf, saveButton } from './page.testing';
 
 const mockApi = mockCall({ strict: true });
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
@@ -79,6 +79,17 @@ describe('saving the decisions, one after the other (docs/81 §5.3)', () => {
     await waitFor(() => expect(screen.getAllByRole('row')).toHaveLength(2));
     await choose(YUSUF, 'cancel');
     expect(within(row).queryByRole('alert')).toBeNull();
+  });
+
+  it('a refused row keeps the choice that was made for it', async () => {
+    openLeave(mockApi, [YUSUF]);
+    mockApi.answer('POST', pathOf(YUSUF, 'cancel'), refuse('lesson_started'));
+    await choose(YUSUF, 'cancel');
+    await save();
+    const row = await rowOf(YUSUF);
+    await within(row).findByRole('alert');
+    await waitFor(() => expect(saveButton()).toHaveProperty('disabled', false));
+    expect(pressedIn(row)).toEqual([S.choices.cancel]);
   });
 
   it('a clash with another lesson says which one', async () => {

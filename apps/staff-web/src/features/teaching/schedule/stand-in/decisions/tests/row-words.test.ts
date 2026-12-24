@@ -41,12 +41,18 @@ describe('why somebody is proposed', () => {
 });
 
 describe('what the family reads', () => {
-  it('names the student, the day in their own zone, and the stand-in', () => {
+  it('names the student, the day and the stand-in', () => {
     const text = familyReadsText(YUSUF, OMAR.name);
     expect(text).toContain('يوسف أحمد');
     expect(text).toContain('الأحد 17 يناير');
     expect(text).toContain(OMAR.name);
     expect(text).not.toMatch(/[{}]/);
+  });
+
+  it('the day is the one where the family lives', () => {
+    const students = YUSUF.lesson.students.map((s) => ({ ...s, tz: 'Pacific/Auckland' }));
+    const far = { ...YUSUF, lesson: { ...YUSUF.lesson, students } };
+    expect(familyReadsText(far, OMAR.name)).toContain('الاثنين 18 يناير');
   });
 });
 
