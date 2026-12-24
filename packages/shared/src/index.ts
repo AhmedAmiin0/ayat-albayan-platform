@@ -64,7 +64,7 @@ export * from './people/users';
 export * from './people/account';
 export * from './people/presence';
 export * from './people/guardians';
-export * from './people/test-accounts';
+export * from './people/users/test-accounts';
 export * from './people/push-tokens';
 export * from './finance/invoices';
 export * from './finance/pricing';

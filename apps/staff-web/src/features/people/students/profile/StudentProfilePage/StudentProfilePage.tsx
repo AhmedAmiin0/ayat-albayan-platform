@@ -13,13 +13,13 @@ import {
   Toast,
   t,
   HeadActions,
+  TestChip,
 } from '@ab/web-kit';
 import { GuardianEditDialog } from '@/features/people/guardians/GuardianEditForm';
 import { RenewSubscriptionButton } from '@/features/finance/subscriptions/create/RenewSubscriptionButton';
 import { StudentMeta } from '@/features/people/students/profile/StudentMeta';
 import { PeopleEditActions, RemovedStudent } from '@/features/people/students/people-edit';
 import { CreateAccountButton } from '@/features/people/users/create/CreateAccountButton';
-import { TestChip } from '@/features/people/test-accounts';
 import { ProfileUnavailable } from './ProfileUnavailable';
 import { StudentTabPanel } from './StudentTabPanel';
 import type { StudentProfilePageProps } from './StudentProfilePage.types';

@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 import { firstOrigin } from '@/common/http/public-origin';
 import { loadEnv } from '@/config/env/env';
 import { RolesModule } from '@/modules/people/roles/roles.module';
-import { TestAccountsModule } from '@/modules/people/test-accounts';
+import { TestAccountsModule } from './test-accounts';
 import { UserAccess } from './users.access';
 import { SupabaseAuthAdmin } from './auth/users.auth.supabase';
 import { StaffPhotoController } from './photo/staff-photo.controller';

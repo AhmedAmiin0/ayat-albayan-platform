@@ -13,7 +13,7 @@ import type { ActionMode } from '@ab/client-core';
 import { EditorActions } from './EditorActions';
 import { UserEditFields } from './UserEditFields';
 import { UserPhoto } from './UserPhoto';
-import { TestFlagSwitch } from '@/features/people/test-accounts';
+import { TestFlagSwitch } from '@/features/people/users/test-accounts';
 import { UserSummary } from './UserSummary';
 import type { FormErrors } from '@/features/people/users/validation';
 
