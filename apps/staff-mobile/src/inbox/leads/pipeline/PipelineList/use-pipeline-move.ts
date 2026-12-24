@@ -4,7 +4,7 @@ import type { PipelineCard, PipelineMove, PipelineMoveKind } from '@ab/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { router, type Href } from 'expo-router';
 import { useState } from 'react';
-import { AccessibilityInfo, Platform } from 'react-native';
+import { Platform } from 'react-native';
 import { useLater } from '@/core/lib/later';
 import { inTree, type TreeBase } from '@/core/nav/tree-base';
 import { threadHref } from '@/inbox/thread/hooks/thread-cache';
@@ -13,11 +13,10 @@ import { actionHref } from '@/inbox/leads/pipeline/pipeline-href';
 import { movedText } from '@/inbox/leads/pipeline/pipeline-words';
 import type { PipelineClock } from '@/inbox/leads/pipeline/pipeline.types';
 import { moveErrorText, skippedConfirm } from './pipeline-list.helpers';
+import { useMoveNotice } from './use-move-notice';
 
 /** iOS presents one sheet at a time: a route opens once the sheet has slid away. */
 const AFTER_SHEET_MS = Platform.OS === 'ios' ? 350 : 0;
-/** How long the move notice stays under the list. */
-const NOTICE_MS = 5_000;
 
 interface Moving {
   card: PipelineCard;
@@ -30,11 +29,6 @@ interface MoveInput {
   /** Points the sheet's returnFocus at the card that takes the moved one's place. */
   onLeft: (card: PipelineCard) => void;
 }
-
-/** Notice's live region already speaks on Android; iOS needs the announcement. */
-const announce = (text: string): void => {
-  if (Platform.OS === 'ios') AccessibilityInfo.announceForAccessibility(text);
-};
 
 type Send = (card: PipelineCard, to: LeadStatus, confirmed: boolean) => void;
 type Run = (card: PipelineCard, move: PipelineMove) => void;
@@ -63,15 +57,9 @@ function useMoveWrite() {
 /** The move sheet's state and the one write; the card dims while it waits (no early move). */
 export function usePipelineMove({ base, clock, onLeft }: MoveInput) {
   const later = useLater(AFTER_SHEET_MS);
-  const fade = useLater(NOTICE_MS);
+  const { notice, say } = useMoveNotice();
   const write = useMoveWrite();
   const [moving, setMoving] = useState<Moving | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
-  const say = (text: string) => {
-    setNotice(text);
-    announce(text);
-    fade(() => setNotice(null));
-  };
   /** A free pick closes the sheet at once, so the dimmed card shows the wait. */
   const sendClosed: Send = (card, to, confirmed) => {
     setMoving(null);
