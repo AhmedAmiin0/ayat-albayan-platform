@@ -4,6 +4,8 @@ import { aWeeklyRead } from '@ab/shared/testing';
 import { pickDay } from '@/booking/testing/course-days';
 import { maryam, noAvailability } from '@/booking/testing/fixtures';
 import { t } from '@ab/mobile-kit';
+import { createTestQueryClient } from '@/test/query';
+import { seedFullAccess } from '@/test/staff-me';
 import { courseView } from './fixtures';
 
 // Test-only helpers for the course wizard tests (the jest.mock calls stay in each test file).
@@ -13,16 +15,26 @@ interface CourseAnswers {
   weekly: WeeklySlotsResponse;
 }
 
-/** A GET answerer for the mocked apiFetch: the course view, her teachers and their free times. */
-export function fakeCourseApi(view: SalesCourseView = courseView()) {
+/**
+ * A GET answerer for the mocked apiFetch: the course view, the teachers and their free times, on
+ * the assistant's routes or (root '/booking') on those of staff who book.
+ */
+export function fakeCourseApi(view: SalesCourseView = courseView(), root = '/sales/booking') {
   const api: CourseAnswers = { view, weekly: aWeeklyRead().build() };
   const fetch = (path: string): Promise<unknown> => {
-    if (path.startsWith('/sales/booking/course')) return Promise.resolve(api.view);
-    if (path.startsWith('/sales/booking/teachers')) return Promise.resolve([maryam, noAvailability]);
-    if (path.startsWith('/sales/booking/weekly-slots')) return Promise.resolve(api.weekly);
+    if (path.startsWith(`${root}/course`)) return Promise.resolve(api.view);
+    if (path.startsWith(`${root}/teachers`)) return Promise.resolve([maryam, noAvailability]);
+    if (path.startsWith(`${root}/weekly-slots`)) return Promise.resolve(api.weekly);
     return Promise.reject(new Error(`unexpected GET ${path}`));
   };
   return { api, fetch };
+}
+
+/** Signed in as the sales role (self.sales): the wizard runs on the assistant's routes. */
+export function salesClient() {
+  const client = createTestQueryClient();
+  seedFullAccess(client, 'sales');
+  return client;
 }
 
 export const press = async (role: 'button' | 'checkbox', name: string | RegExp) =>

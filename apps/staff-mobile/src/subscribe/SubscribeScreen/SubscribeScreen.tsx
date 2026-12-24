@@ -7,6 +7,7 @@ import { useState } from 'react';
 import {
   pathKey,
   t,
+  useHolds,
   Button,
   BackButton,
   ErrorState,
@@ -15,6 +16,7 @@ import {
   ScreenHeader,
   KeyboardScroll,
 } from '@ab/mobile-kit';
+import { inTree, useTreeBase } from '@/core/nav/tree-base';
 import { studentProfileQuery } from '@/students';
 import { localDate } from '@/today';
 import { adminCancelPackage, CustomAmountPill } from '@/payments';
@@ -69,6 +71,9 @@ export function SubscribeScreen() {
   const used = usePastUsedBefore({ startsOn, quote: quote.data, now, today });
   // Off sends the default body, on adds the typed package price.
   const custom = useCustomPrice(quote.data);
+  const base = useTreeBase();
+  const books = useHolds('booking.write');
+  const wizard = inTree(base, { pathname: '/inbox/sales-course', params: { studentId } });
 
   return (
     <Screen>
@@ -116,7 +121,10 @@ export function SubscribeScreen() {
           />
         ) : null}
         {save.isSuccess ? (
-          <SavedPanel onBack={back} />
+          <SavedPanel
+            onBack={back}
+            onCourse={books ? () => router.replace(wizard) : undefined}
+          />
         ) : (
           <Button
             label={save.isPending ? t.common.saving : t.inbox.subscription.make}

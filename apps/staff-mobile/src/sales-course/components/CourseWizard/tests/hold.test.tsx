@@ -7,6 +7,7 @@ import {
   isDisabled,
   press,
   walkToReview,
+  salesClient,
 } from '@/sales-course/testing/course-test-utils';
 import { CourseScreen } from '@/sales-course/screens/CourseScreen';
 import { courseView, STUDENT_ID } from '@/sales-course/testing/fixtures';
@@ -50,7 +51,7 @@ afterEach(() => jest.useRealTimers());
 
 test('the picks are saved as a draft (PUT), nothing booked; «تم» leaves', async () => {
   mockApi.onWrite(bySend(reply({ state: 'draft', saved_at: '2026-11-06T09:00:00.000Z' })));
-  await renderWithQuery(<CourseScreen />);
+  await renderWithQuery(<CourseScreen />, salesClient());
   expect(await screen.findByText(t.courseDraft.held)).toBeTruthy();
   await walkToReview();
   await submit();
@@ -65,7 +66,7 @@ test('the picks are saved as a draft (PUT), nothing booked; «تم» leaves', as
 
 test('paid meanwhile: the draft endpoint booked it, the usual booked panel shows', async () => {
   mockApi.onWrite(bySend(reply({ state: 'booked', booking: BOOKING })));
-  await renderWithQuery(<CourseScreen />);
+  await renderWithQuery(<CourseScreen />, salesClient());
   await walkToReview();
   await submit();
   const gone = () => expect(screen.queryByRole('button', { name: t.booking.submit })).toBeNull();

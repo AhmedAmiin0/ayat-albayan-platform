@@ -8,7 +8,7 @@ import { fakeNow } from '@/test/fake-now';
 import { renderWithQuery } from '@/test/query';
 import { daysText } from '@/sales-course/lib/course-days';
 import { dropDay, pickDay, weeklyAsked } from '@/booking/testing/course-days';
-import { isDisabled, press } from '@/sales-course/testing/course-test-utils';
+import { isDisabled, press, salesClient } from '@/sales-course/testing/course-test-utils';
 import { CourseScreen } from '@/sales-course/screens/CourseScreen';
 import { STUDENT_ID, SUB_ID } from '@/sales-course/testing/fixtures';
 import {
@@ -66,7 +66,7 @@ beforeEach(() => {
 afterEach(() => jest.useRealTimers());
 
 test('a running course shows its days and «تغيير أيام الحلقات» instead of the refusal', async () => {
-  await renderWithQuery(<CourseScreen />);
+  await renderWithQuery(<CourseScreen />, salesClient());
   expect(
     await screen.findByText(
       t.booking.courseChange.currentDays.replace('{days}', daysText(runningCourse.days, TZ, R24)),
@@ -77,7 +77,7 @@ test('a running course shows its days and «تغيير أيام الحلقات»
 });
 
 test('the days come prefilled from today, the course’s own lessons not busy; «التالي» is not held on the client', async () => {
-  await renderWithQuery(<CourseScreen />);
+  await renderWithQuery(<CourseScreen />, salesClient());
   await press('button', t.booking.courseChange.changeDays);
   expect(await screen.findAllByText(dayLine(THU_1, TZ, R24))).not.toHaveLength(0);
   expect(screen.getAllByText(dayLine(SUN_4, TZ, R24))).not.toHaveLength(0);
@@ -101,7 +101,7 @@ test('the days come prefilled from today, the course’s own lessons not busy; �
 
 test('the review: the current and new days, what is left and the new last day; «احفظ» posts once', async () => {
   const { router } = jest.requireMock<{ router: { back: jest.Mock } }>('expo-router');
-  await renderWithQuery(<CourseScreen />);
+  await renderWithQuery(<CourseScreen />, salesClient());
   await press('button', t.booking.courseChange.changeDays);
   await changeSundayToMonday();
   expect(await screen.findByText(counted(t.booking.courseChange.remaining, 5))).toBeTruthy();
@@ -137,7 +137,7 @@ test('the review: the current and new days, what is left and the new last day; �
 });
 
 test('«رجوع» from the days goes back to the course screen', async () => {
-  await renderWithQuery(<CourseScreen />);
+  await renderWithQuery(<CourseScreen />, salesClient());
   await press('button', t.booking.courseChange.changeDays);
   await screen.findByText(t.courseDays.title);
   await press('button', t.common.back);

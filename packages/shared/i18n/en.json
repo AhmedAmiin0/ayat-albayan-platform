@@ -1256,6 +1256,11 @@
       "course_exists": "This student already has weekly lessons in this period; ask the admin to change them",
       "custom_count_admin": "This subscription's lesson count does not split into weeks; the admin will book it"
     },
+    "courseBlockedAdmin": {
+      "subscription_required": "This student has no active package. Record the package payment first, then book the lesson days",
+      "course_exists": "This student already has weekly lessons in this period; change them from the lessons card on the student page"
+    },
+    "bookOutsideHours": "Book outside the teacher's hours",
     "bookCourseDays": "Book the lesson days now",
     "pickProgress": "Picked {picked} of {n} — {left}",
     "daysLeft": {

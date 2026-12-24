@@ -107,6 +107,18 @@ test('no course booked yet: no moves (no dead end), «إلغاء الاشترا�
   expect(await screen.findByRole('button', { name: t.courseActions.stop.action })).toBeTruthy();
   expect(screen.queryByRole('button', { name: t.courseActions.teacher.action })).toBeNull();
   expect(screen.queryByRole('button', { name: c.extend.action })).toBeNull();
+  expect(screen.getByRole('button', { name: t.booking.bookCourseDays })).toBeTruthy();
+});
+
+test('the assistant’s card leaves booking to her own screen’s button', async () => {
+  answer(null);
+  const admin = mockApiFetch.getMockImplementation();
+  mockApiFetch.mockImplementation(async (path: string, init?: RequestInit) =>
+    path === `/sales${BASE}/course-card` ? card(null) : admin?.(path, init),
+  );
+  await renderWithQuery(<CourseCardSection studentId="s1" tree="sales" />);
+  expect(await screen.findByText(c.noCourse)).toBeTruthy();
+  expect(screen.queryByRole('button', { name: t.booking.bookCourseDays })).toBeNull();
 });
 
 test('a refused card read hides the summary, never the actions', async () => {

@@ -16,11 +16,11 @@ const custom = (lessons_total: number, perWeek: number | null) =>
   });
 
 test('blocked: the API’s reason first, no subscription, or no days a week to pick', () => {
-  expect(courseBlock(courseView())).toBeNull();
-  expect(courseBlock(courseView({ blocked: 'course_exists' }))).toBe('course_exists');
-  expect(courseBlock(courseView({ subscription: null, perWeek: null }))).toBe('subscription_required');
-  expect(courseBlock(custom(24, 6))).toBeNull(); // 24 lessons → 6 days a week, hers to book
-  expect(courseBlock(custom(10, null))).toBe('custom_count_admin');
+  expect(courseBlock(courseView(), 'sales')).toBeNull();
+  expect(courseBlock(courseView({ blocked: 'course_exists' }), 'sales')).toBe('course_exists');
+  expect(courseBlock(courseView({ subscription: null, perWeek: null }), 'sales')).toBe('subscription_required');
+  expect(courseBlock(custom(24, 6), 'sales')).toBeNull(); // 24 lessons → 6 days a week, hers to book
+  expect(courseBlock(custom(10, null), 'sales')).toBe('custom_count_admin');
 });
 
 test('the request: a package for the one student, the plan’s size and length, a time per day', () => {
