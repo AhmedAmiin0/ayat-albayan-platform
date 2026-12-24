@@ -1,4 +1,9 @@
-import type { PipelineCard, PipelineMove } from '@ab/shared';
+import {
+  pipelineOpeningSchema,
+  type PipelineCard,
+  type PipelineMove,
+  type PipelineOpening,
+} from '@ab/shared';
 import type { Clock } from '@ab/web-kit';
 import { t } from '@ab/web-kit';
 import {
@@ -37,11 +42,10 @@ const closed = (text: string): RowRest => ({ ...OPEN, text });
 const closedText = (move: PipelineMove, ask: Pick<RowAsk, 'clock' | 'now'>): string =>
   move.reason === null ? '' : reasonText({ reason: move.reason, at: move.at, ...ask });
 
-type Opening = keyof typeof OPEN_WORDS;
-const isOpening = (reason: PipelineMove['reason']): reason is Opening =>
-  reason === 'book_trial' || reason === 'subscribe';
+const isOpening = (reason: PipelineMove['reason']): reason is PipelineOpening =>
+  pipelineOpeningSchema.safeParse(reason).success;
 
-function actionWords(reason: Opening, chat: boolean): Pick<StageRowView, 'opens' | 'note'> {
+function actionWords(reason: PipelineOpening, chat: boolean): Pick<StageRowView, 'opens' | 'note'> {
   const words = OPEN_WORDS[reason];
   return chat
     ? { opens: words.chat, note: words.chatNote }

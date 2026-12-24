@@ -1,14 +1,14 @@
-import { LEAD_STATUSES, leadStatusSchema, type LeadStatus } from '@ab/catalog';
+import { LEAD_STATUSES, type LeadStatus } from '@ab/catalog';
 import { leadStatusStyle } from '@ab/money';
 import {
-  pipelineLockSchema,
-  pipelineMoveReasonSchema,
+  pipelineMoveRefusalSchema,
   type PipelineBoard,
   type PipelineMove,
+  type PipelineMoveError,
+  type PipelineMoveRefusal,
   type PipelineOwner,
 } from '@ab/shared';
 import { ApiError, type FilterPill, t } from '@ab/mobile-kit';
-import { z } from 'zod';
 import { clockAt } from '@/inbox/shared/format';
 import { ownerValue, reasonText, stageName } from '@/inbox/leads/pipeline/pipeline-words';
 import type { PipelineClock } from '@/inbox/leads/pipeline/pipeline.types';
@@ -40,15 +40,7 @@ export function nextCard(ids: readonly string[], moved: string): string | null {
   return ids[at + 1] ?? ids[at - 1] ?? null;
 }
 
-const refusedBody = z.object({
-  code: z.string(),
-  stage: leadStatusSchema.optional(),
-  reason: pipelineMoveReasonSchema.optional(),
-  at: z.string().nullable().optional(),
-  lock: pipelineLockSchema.optional(),
-});
-
-type Body = z.infer<typeof refusedBody>;
+type Body = PipelineMoveRefusal;
 type Said = (body: Body, to: LeadStatus, clock: PipelineClock) => string | null;
 
 /** The server's own answer for `to`, as a 409 carries it: the card read before may be stale. */
@@ -60,9 +52,10 @@ const answerOf = (body: Body, to: LeadStatus, kind: PipelineMove['kind']): Pipel
   opens: null,
 });
 
-/** The words per code; a code with no words, or none, is the failure (offline included). */
-const BY_CODE: Readonly<Record<string, Said>> = {
-  lead_not_found: () => P.errors.gone,
+const GONE = 404;
+
+/** The words per code; a body that is not a refusal is the failure (offline included). */
+const BY_CODE: Readonly<Record<PipelineMoveError, Said>> = {
   stage_changed: (b) =>
     b.stage ? P.errors.stage_changed.replace('{stage}', stageName(b.stage)) : null,
   not_your_lead: (b) => (b.lock ? P.locked[b.lock] : P.errors.not_your_lead),
@@ -73,12 +66,15 @@ const BY_CODE: Readonly<Record<string, Said>> = {
 };
 
 const bodyOf = (error: unknown): Body | undefined =>
-  error instanceof ApiError ? refusedBody.safeParse(error.body).data : undefined;
+  error instanceof ApiError ? pipelineMoveRefusalSchema.safeParse(error.body).data : undefined;
+
+const isGone = (error: unknown) => error instanceof ApiError && error.status === GONE;
 
 /** What a failed move to `to` says (409 stage_changed, 404, a refusal, offline). */
 export function moveErrorText(error: unknown, to: LeadStatus, clock: PipelineClock): string {
+  if (isGone(error)) return P.errors.gone;
   const body = bodyOf(error);
-  const said = body === undefined ? null : (BY_CODE[body.code]?.(body, to, clock) ?? null);
+  const said = body === undefined ? null : BY_CODE[body.code](body, to, clock);
   return said ?? P.errors.failed;
 }
 
@@ -97,6 +93,8 @@ function emptyKind(input: { pending: boolean; mine: boolean }): 'none' | 'mine' 
 interface ReadState {
   board: PipelineBoard | undefined;
   boardAt: number;
+  /** The list page's own server_now, for the time words while the board is on its way. */
+  listNow?: string;
   owner: PipelineOwner;
   list: { isError: boolean; isPending: boolean; hasData: boolean; at: number };
 }
@@ -108,7 +106,7 @@ const ownerLabelOf = (board: PipelineBoard | undefined, owner: PipelineOwner): s
 /** What the view derives from its reads: the server's now, the header line, the empty kind. */
 export function viewState(r: ReadState, clock: { tz: string; cycle: PipelineClock['cycle'] }) {
   return {
-    clock: { ...clock, now: new Date(r.board?.server_now ?? r.boardAt) },
+    clock: { ...clock, now: new Date(r.board?.server_now ?? r.listNow ?? r.boardAt) },
     subtitle: subtitleOf(r.list, clock),
     ownerLabel: ownerLabelOf(r.board, r.owner),
     people: r.board?.owners ?? [],

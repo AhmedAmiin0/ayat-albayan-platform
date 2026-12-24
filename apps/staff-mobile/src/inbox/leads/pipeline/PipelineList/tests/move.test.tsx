@@ -109,6 +109,7 @@ test.each([
     P.errors.stage_changed.replace('{stage}', S.lost),
   ],
   ['404', new ApiError(404, { code: 'lead_not_found' }), P.errors.gone],
+  ['404 without a body', new ApiError(404, null), P.errors.gone],
   ['offline', new TypeError('Network request failed'), P.errors.failed],
 ])('%s: the notice says why', async (_label, error, words) => {
   const sheet = await openSheet();

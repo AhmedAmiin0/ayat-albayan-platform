@@ -2,7 +2,7 @@ import type { Permission } from '@ab/catalog';
 import { PUBLIC_SETTING_DEFAULTS, type CrmPipelineSource } from '@ab/settings';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render } from '@testing-library/react';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { meQuery, publicConfigQuery, type Me } from '@ab/web-kit';
 import type { PipelineBase, PipelineSearch } from '@/features/sales/pipeline/api';
 import { PipelinePage } from '@/features/sales/pipeline/PipelinePage';
@@ -22,6 +22,8 @@ interface PipelineRender {
   base?: PipelineBase;
   search?: PipelineSearch;
   onSearch?: (next: PipelineSearch) => void;
+  /** Another tree to render with the same answers, e.g. the page under a real router. */
+  page?: ReactNode;
 }
 
 function Host(props: Required<Pick<PipelineRender, 'base'>> & PipelineRender) {
@@ -47,7 +49,7 @@ export function renderPipeline(options: PipelineRender = {}) {
   });
   render(
     <QueryClientProvider client={client}>
-      <Host {...options} base={base} />
+      {options.page ?? <Host {...options} base={base} />}
     </QueryClientProvider>,
   );
   return client;

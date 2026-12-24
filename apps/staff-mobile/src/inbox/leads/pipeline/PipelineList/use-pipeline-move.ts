@@ -63,20 +63,18 @@ export function usePipelineMove({ base, clock, onLeft, watch }: MoveInput) {
     show(null);
     send(card, to, confirmed);
   };
+  /** mutate()'s own callbacks run for the latest call only: each answer keeps its own here. */
   const send: Send = (card, to, confirmed) =>
-    write.mutate(
-      { id: card.lead_id, body: { from: card.stage, to, confirmed } },
-      {
-        onSuccess: (r) => {
-          if (answered(card)) onLeft(card);
-          say(movedText(card, r.stage));
-        },
-        onError: (e) => {
-          const confirm = skippedConfirm(e, to);
-          watch(e);
-          const own = answered(card, confirm);
-          if ((!own || confirm === null) && !sourceChanged(e)) say(moveErrorText(e, to, clock));
-        },
+    void write.mutateAsync({ id: card.lead_id, body: { from: card.stage, to, confirmed } }).then(
+      (r) => {
+        if (answered(card)) onLeft(card);
+        say(movedText(card, r.stage));
+      },
+      (e: unknown) => {
+        const confirm = skippedConfirm(e, to);
+        watch(e);
+        const own = answered(card, confirm);
+        if ((!own || confirm === null) && !sourceChanged(e)) say(moveErrorText(e, to, clock));
       },
     );
   /** Closes the sheet first, then opens the route once it slid away (never under a sheet). */
