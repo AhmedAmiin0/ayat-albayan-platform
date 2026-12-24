@@ -717,6 +717,9 @@
     "messaging/wa-line-health.sql.spec.ts",
     "messaging/whatsapp-lines.sql.spec.ts",
     "messaging/whatsapp-lines.windows.sql.spec.ts",
+    "platform/work-items-finish.sql.spec.ts",
+    "platform/work-items-report-paper.sql.spec.ts",
+    "platform/work-items.sql.spec.ts",
     "platform/worker-lease.sql.spec.ts"
   ]
 }
