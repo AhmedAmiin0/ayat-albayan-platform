@@ -12591,6 +12591,101 @@
       },
       "cancelReason": "The lesson could not take place at this time"
     },
+    "phone": {
+      "papers": {
+        "section": "My work",
+        "title": "My papers",
+        "held": "Your papers",
+        "needed": "Missing papers",
+        "neededHint": "Send these papers to complete your file.",
+        "empty": "No papers yet",
+        "open": "Open {kind}",
+        "opening": "Opening the paper…",
+        "openFailed": "The paper could not be opened. Try again",
+        "gone": "This paper was deleted. The list is up to date now",
+        "lastDay": "Last day: {date}",
+        "sentOn": "Sent on {date}",
+        "waitingNote": "A paper counts only after the office accepts it.",
+        "add": "Send a paper",
+        "kind": "Kind of paper",
+        "source": "Choose the file",
+        "sources": {
+          "gallery": "Picture from the gallery",
+          "camera": "Take a picture",
+          "document": "PDF file"
+        },
+        "sourceHint": "A picture or a PDF file, 10 MB at most",
+        "cameraRationale": "We need the camera to take a picture of the paper and send it to the office.",
+        "takePhoto": "Take a picture",
+        "picked": "File: {name}",
+        "readFailed": "The file could not be read. Choose it again",
+        "until": "Last day written on the paper (if any)",
+        "noUntil": "No last day",
+        "send": "Send to the office",
+        "sending": "Sending…",
+        "sent": "The paper arrived. It waits for the office to accept it.",
+        "sendFailed": "The paper could not be sent. Try again",
+        "offline": "The connection was lost before an answer arrived. Check the list before sending again",
+        "off": "This page is not available now",
+        "none": "You have no papers here",
+        "officeHint": "The staff papers are reviewed on the website, on a computer."
+      },
+      "lessons": {
+        "title": "Lessons that need a stand-in",
+        "one": "A lesson that needs a stand-in",
+        "hint": "Lessons booked inside a teacher's leave",
+        "leaveOf": "{teacher}'s leave",
+        "left": {
+          "one": "One lesson to decide",
+          "two": "Two lessons to decide",
+          "few": "{n} lessons to decide",
+          "other": "{n} lessons to decide"
+        },
+        "next": "Next lesson: {when}",
+        "empty": "No lessons need a decision",
+        "allDecided": "No lessons need a decision in this leave",
+        "off": "This page is not available now",
+        "gone": "This leave no longer exists",
+        "decisionFor": "Decision for {student}'s lesson",
+        "andOthers": "{student} and {n} more",
+        "whoHolds": "Who teaches this lesson?",
+        "available": {
+          "one": "At this time: one name available",
+          "two": "At this time: two names available",
+          "few": "At this time: {n} names available",
+          "other": "At this time: {n} names available"
+        },
+        "suggested": "Suggested",
+        "regular": "The lesson's own teacher",
+        "taughtBefore": {
+          "male": "Taught {student} before",
+          "female": "Taught {student} before"
+        },
+        "week": {
+          "one": "One lesson this week",
+          "two": "Two lessons this week",
+          "few": "{n} lessons this week",
+          "other": "{n} lessons this week"
+        },
+        "weekNone": "No lessons this week",
+        "overMax": "Over the set number of students",
+        "womenOnly": "Only women teachers are shown, because a girl is in this lesson.",
+        "nobody": "Nobody is free at this time",
+        "nobodyHint": "Choose another time or another decision.",
+        "newTime": "New time",
+        "asked": "The family asked for another time: {when}",
+        "familyGets": "The family receives",
+        "leaveUnsaid": "The message to the family does not mention the leave.",
+        "save": "Save the decision",
+        "saving": "Saving…",
+        "skip": "Next",
+        "place": "Lesson {n} of {of}",
+        "savedAnd": "The decision is saved.",
+        "decidedElsewhere": "This lesson was decided before you. The list is up to date now",
+        "offline": "The connection was lost before an answer arrived, so we are not sure the decision was saved. Check the list when you are back online",
+        "failed": "The decision could not be saved. Try again"
+      }
+    },
     "parts": {
       "module": {
         "name": "Staff",

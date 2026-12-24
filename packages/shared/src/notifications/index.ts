@@ -1,5 +1,6 @@
 export * from './views';
 export * from './course-notice';
+export * from './staff-papers-notice';
 export * from './web-path';
 export * from './me';
 export * from './kind-permissions';

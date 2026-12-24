@@ -1,0 +1,46 @@
+import { myPapersQuery } from '@ab/client-core';
+import type { StaffPapers } from '@ab/shared';
+import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
+import { call, usePermissions } from '@ab/mobile-kit';
+import { useStaffFileOn } from '@/account/staff/use-staff-file-on';
+import { readStateOf } from '@/core/lib/query/read-state';
+import { backWithin } from '@/core/nav/back-within';
+import type { MyPapersScreenProps, MyPapersView, PaperKind } from './MyPapersScreen.types';
+
+const NOTHING: StaffPapers = { papers: [], kinds: [] };
+
+const neededOf = ({ papers, kinds }: StaffPapers): PaperKind[] => {
+  const waiting = papers.filter((p) => p.state === 'waiting').map((p) => p.kind.id);
+  return kinds.filter((kind) => kind.missing && !waiting.includes(kind.id));
+};
+
+export function useMyPapersScreen({ home }: MyPapersScreenProps): MyPapersView {
+  const on = useStaffFileOn();
+  const can = usePermissions();
+  const query = useQuery({ ...myPapersQuery(call), enabled: on });
+  const [formKind, setFormKind] = useState<string | null>(null);
+  const [sent, setSent] = useState(false);
+  const state = readStateOf(on, query);
+  const shown = state === null ? (query.data ?? NOTHING) : NOTHING;
+  return {
+    state,
+    papers: shown.papers,
+    kinds: shown.kinds,
+    needed: neededOf(shown),
+    formKind,
+    sent,
+    reviews: state !== 'off' && can('staff.papers'),
+    openForm: (kindId) => {
+      setSent(false);
+      setFormKind(kindId);
+    },
+    onSent: () => {
+      setSent(true);
+      setFormKind(null);
+    },
+    refreshing: query.isRefetching,
+    refresh: () => void query.refetch(),
+    back: () => backWithin(home),
+  };
+}

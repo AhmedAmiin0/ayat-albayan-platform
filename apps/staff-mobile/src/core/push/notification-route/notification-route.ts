@@ -10,6 +10,7 @@ import {
   pushStudentId,
   pushThreadRef,
 } from '@/core/push/push-data';
+import { staffPapersRoute } from './staff-papers-route';
 import type { PushTree } from './push-tree.types';
 
 // Where a tapped push (or a bell row) opens (R-MOB-01, R-NOT-01); the data is checked in push-data.
@@ -144,7 +145,5 @@ const TREE_ROUTES: Record<PushTree, (data: unknown, can: Can) => string | null> 
 
 /** The route map of the tree the app is in (no tree falls back to another's). */
 export function routeIn(tree: PushTree, data: unknown, can: Can = () => true): string | null {
-  return TREE_ROUTES[tree](data, can);
+  return staffPapersRoute(tree, data) ?? TREE_ROUTES[tree](data, can);
 }
-
-export { notificationsHref } from './notifications-href';
