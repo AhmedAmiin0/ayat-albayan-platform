@@ -16,7 +16,8 @@ describe('toTeacherOverview', () => {
   });
 
   it('the weekly time of a group stays on the list as taken, though its rule names no student', () => {
-    const { weekly } = toTeacherOverview({ rules: [teacherRule({ students: [] })], lessons: [] }, NOW);
+    const rules = [teacherRule({ students: [] })];
+    const { weekly } = toTeacherOverview({ rules, lessons: [] }, NOW);
     expect(weekly.map(({ weekday, students }) => [weekday, students])).toEqual([[0, []], [2, []]]);
   });
 

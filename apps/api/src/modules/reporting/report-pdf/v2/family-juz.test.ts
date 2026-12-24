@@ -8,7 +8,7 @@ import { familyHtml } from './family-template';
 // Whole-juz parts on the family report: a row each, and their ayahs count in the juz progress.
 
 const REPORT = { id: 'r1', student_id: 's1', content: {}, submitted_at: '2026-10-27T14:00:00Z' };
-const AT = { startsAt: '2026-10-27T13:00:00Z', now: new Date('2026-10-27T14:00:00Z') };
+const AT = { startsAt: '2026-10-27T13:00:00Z', now: new Date('2026-10-27T14:00:00Z'), seriesId: null };
 
 describe('the family report with whole-juz parts', () => {
   it('each juz is a row of its track, with its number, name and grade', () => {

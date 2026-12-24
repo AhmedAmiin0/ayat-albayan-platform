@@ -1,4 +1,4 @@
-import { ATTENDANCE_EVENT, nextVersion } from '@ab/shared';
+import { attended, ATTENDANCE_EVENT, nextVersion } from '@ab/shared';
 import type { Attendance, LessonStatus } from '@ab/catalog';
 import {
   applyLessonEvent,
@@ -20,7 +20,7 @@ export type SubmitPayload = {
   report: FormColumns & { version: number; submitted_at: string; edited_at: string | null };
   /** Open lesson: its outcome through apply_lesson_changes (compare-and-set on the status). */
   lesson_change?: ChangeSet;
-  /** Lesson already has an outcome: this student's lesson_students row, when it differs. */
+  /** Nothing to say about the lesson: this student's lesson_students row, when it differs. */
   student?: { attendance: Attendance; chargeable: boolean };
   /**
    * v2 reports: the structured content, stored by submit_report_content in the same transaction.
@@ -70,11 +70,16 @@ export function submitPayload(input: SubmitPlanInput): SubmitPayload {
   };
 }
 
+/** A private lesson is as its student says; of a group course, only a child who came knows. */
+const saysItWasHeldOrNot = ({ lesson, attendance }: SubmitPlanInput): boolean =>
+  countsOnPackage(lesson.rule) || attended(attendance);
+
 /**
  * The lesson side of a submit (R-REP-03 «mark lesson completed», event = ATTENDANCE_EVENT):
  * - an open lesson (scheduled | confirmed) moves to the event's status; the other students of a
- *   group lesson follow the lesson-wide event until their own reports arrive; in a group course
- *   nothing is said about them;
+ *   group lesson follow the lesson-wide event until their own reports arrive;
+ * - in a group course nothing is said about the others, and one child being away leaves the lesson
+ *   open: the room or the report of a child who came says that it was held;
  * - a lesson that already has an outcome: this student's attendance and chargeable are synced,
  *   only when they differ (the report is the source of truth for its student).
  * Either way submit_report (migration 131) then re-derives lessons.status from every student's
@@ -84,7 +89,7 @@ export function submitPayload(input: SubmitPlanInput): SubmitPayload {
 export function lessonOutcome(input: SubmitPlanInput): Pick<SubmitPayload, 'lesson_change' | 'student'> {
   const { lesson, now, lateCancelHours } = input;
   const event = ATTENDANCE_EVENT[input.attendance];
-  if (isOpenLesson(lesson.status)) {
+  if (isOpenLesson(lesson.status) && saysItWasHeldOrNot(input)) {
     const to = applyLessonEvent(lesson.status, event);
     if (!to) return {};
     const students = [{ studentId: input.report.student_id, event }];

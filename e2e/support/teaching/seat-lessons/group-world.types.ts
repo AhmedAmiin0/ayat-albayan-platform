@@ -5,6 +5,8 @@ export interface GroupWorld {
   own: FlowTeacher;
   /** The teacher of the group the child holds a seat in. */
   group: FlowTeacher;
+  /** Never met the child. */
+  stranger: FlowTeacher;
   child: string;
   lessons: {
     /** Private, with no rule behind it. */

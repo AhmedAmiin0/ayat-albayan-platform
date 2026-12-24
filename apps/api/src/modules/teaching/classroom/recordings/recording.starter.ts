@@ -14,10 +14,10 @@ import type { RoomTarget } from '@ab/schedule';
 type StartOutcome = 'off' | 'running' | 'started' | 'failed';
 
 /**
- * Every room is recorded in full (lessons and internal meetings): any join starts the room's
- * recording (LiveKit room-composite egress) unless one is already running. The claim row comes
- * first, so two joins at once start one egress. Never throws: a failure lands in the row (status
- * failed, error) and the join goes on.
+ * Every room but a group course's is recorded in full (lessons and internal meetings): any join
+ * starts the room's recording (LiveKit room-composite egress) unless one is already running. The
+ * claim row comes first, so two joins at once start one egress. Never throws: a failure lands in
+ * the row (status failed, error) and the join goes on.
  */
 @Injectable()
 export class RecordingStarter {
@@ -51,6 +51,7 @@ export class RecordingStarter {
     let s3: RecordingConfig;
     let claim: string | null;
     try {
+      if (!(await this.queries.mayRecord(target))) return 'off';
       ({ s3, filePath } = this.where(recordingPath(target, now)));
       claim = await this.queries.claim({ target, filePath, startedAt: now.toISOString() });
     } catch (e) {

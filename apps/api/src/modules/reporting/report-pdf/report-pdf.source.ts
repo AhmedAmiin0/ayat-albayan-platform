@@ -103,8 +103,10 @@ export class ReportPdfSource {
     const l = must(lesson, 'lesson');
     const s = must(student, 'student');
     const own = must({ data: seq.data ?? { seq: null }, error: seq.error }, 'sequence').seq;
-    const inSeries = { id: report.lesson_id, series_id: l.rule?.series_id ?? null };
-    const n = countsOnPackage(l.rule) ? own : await seriesNumberOf(this.db, inSeries);
+    const seriesId = l.rule?.series_id ?? null;
+    const isPrivate = countsOnPackage(l.rule);
+    const inSeries = { id: report.lesson_id, series_id: seriesId };
+    const n = isPrivate ? own : await seriesNumberOf(this.db, inSeries);
     return {
       report,
       lesson: { starts_at: l.starts_at, ends_at: l.ends_at, trial: l.rule?.package === 'trial' },
@@ -113,11 +115,20 @@ export class ReportPdfSource {
       guardian: must({ data: s.guardians, error: null }, 'guardian'),
       teacher: must(teacher, 'teacher'),
       seq: n,
-      completedBefore: n === null ? await this.completedBefore(report.student_id, l.starts_at) : 0,
+      completedBefore:
+        isPrivate && n === null
+          ? await this.completedBefore(report.student_id, l.starts_at)
+          : 0,
       packageN,
       packages,
       ...(report.form_version === 2
-        ? { family: await loadFamilyExtras(this.db, report, { startsAt: l.starts_at, now }) }
+        ? {
+            family: await loadFamilyExtras(this.db, report, {
+              startsAt: l.starts_at,
+              now,
+              seriesId,
+            }),
+          }
         : {}),
     };
   }

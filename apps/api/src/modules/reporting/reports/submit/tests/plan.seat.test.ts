@@ -35,14 +35,33 @@ const input = (over: Partial<SubmitPlanInput> = {}): SubmitPlanInput => ({
 });
 
 describe('lessonOutcome: the report of one child in a group course', () => {
-  it('says nothing about the attendance of the other children', () => {
-    const [change] = lessonOutcome(input()).lesson_change?.changes ?? [];
+  it.each([
+    ['on_time', 'completed'],
+    ['late', 'late'],
+  ] as const)('one child came %s: the lesson took place, nothing on the others', (attendance, to) => {
+    const [change] = lessonOutcome(input({ attendance })).lesson_change?.changes ?? [];
     expect(change).not.toHaveProperty('attendance');
     expect(change).toMatchObject({
-      to_status: 'no_show',
+      to_status: to,
       chargeable: false,
-      students: [{ student_id: STUDENT_ID, attendance: 'absent', chargeable: false }],
+      students: [{ student_id: STUDENT_ID, attendance, chargeable: false }],
     });
+  });
+
+  it.each([
+    ['scheduled', 'absent'],
+    ['scheduled', 'excused'],
+    ['confirmed', 'absent'],
+    ['confirmed', 'excused'],
+  ] as const)('a %s lesson, one child %s: only its row, open for the others', (status, attendance) => {
+    const out = lessonOutcome(input({ attendance, lesson: lesson({ status }) }));
+    expect(out).toEqual({ student: { attendance, chargeable: false } });
+  });
+
+  it('a private lesson closes on an absent report, as today', () => {
+    const out = lessonOutcome(input({ lesson: lesson({ rule: null }) }));
+    expect(out).not.toHaveProperty('student');
+    expect(out.lesson_change?.changes?.[0]).toMatchObject({ to_status: 'no_show' });
   });
 
   it('a private lesson keeps the event for every child on it, as today', () => {

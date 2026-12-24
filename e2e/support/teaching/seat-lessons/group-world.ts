@@ -56,6 +56,7 @@ async function lessonsOf(tx: Tx, who: { own: string; group: string; child: strin
 export async function groupWorld(tag: string): Promise<GroupWorld> {
   const own = await seedFlowTeacher(`own-${tag}`);
   const group = await seedFlowTeacher(`grp-${tag}`);
+  const stranger = await seedFlowTeacher(`new-${tag}`);
   const child = own.studentId;
   const lessons = await withSql((sql) =>
     sql.begin(async (tx) => {
@@ -68,7 +69,7 @@ export async function groupWorld(tag: string): Promise<GroupWorld> {
       return rows;
     }),
   );
-  return { own, group, child, lessons };
+  return { own, group, stranger, child, lessons };
 }
 
 /** The group's teacher stands in once on a private lesson of the child. */

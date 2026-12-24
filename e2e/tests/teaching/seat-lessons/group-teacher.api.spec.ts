@@ -31,7 +31,6 @@ const monthOf = (lesson: string) =>
   });
 
 const OPEN = { file: 200, attendance: 200, reports: 200, recordings: 200 };
-/** What a teacher who never met the child gets. */
 const SHUT = { file: 404, attendance: 404, reports: 403, recordings: 403 };
 
 test.describe('the teacher of a group and the child’s private papers', () => {
@@ -72,8 +71,9 @@ test.describe('the teacher of a group and the child’s private papers', () => {
   test('a seat opens nothing to the group’s teacher; one private lesson does', async ({
     request,
   }) => {
-    const { own, group, child } = world;
+    const { own, group, stranger, child } = world;
     expect(await statusesFor(request, { teacher: own, child })).toEqual(OPEN);
+    expect(await statusesFor(request, { teacher: stranger, child })).toEqual(SHUT);
     expect(await statusesFor(request, { teacher: group, child })).toEqual(SHUT);
     await standIn(world);
     expect(await statusesFor(request, { teacher: group, child })).toEqual(OPEN);

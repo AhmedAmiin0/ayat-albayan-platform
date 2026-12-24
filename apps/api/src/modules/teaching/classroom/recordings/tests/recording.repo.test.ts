@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { answerOfRejection, PG_ERRORS } from '@/common/db/testing/db-answer';
 import { fakeDb } from '@/common/db/testing/fake-db';
 import { RecordingRepo } from '@/modules/teaching/classroom/recordings/recording.repo';
-import { meetingTarget } from '@/modules/teaching/classroom/recordings/recording-target';
+import { lessonTarget, meetingTarget } from '@/modules/teaching/classroom/recordings/recording-target';
 
 const DUPLICATE = { status: 409, body: { message: 'duplicate' } };
 const FAILED = { status: 500, body: 'db error XX000: boom' };
@@ -42,6 +42,28 @@ describe('RecordingQueries for meetings (migration 212)', () => {
     await new RecordingRepo(f.db).forTarget(meetingTarget('M'));
     const select = f.calls.find((c) => c.method === 'select')?.args;
     expect(select).toEqual(['id, status, started_at, ended_at, file_path']);
+  });
+});
+
+describe('RecordingRepo.mayRecord: what a room may be recorded for', () => {
+  const asked = async (rule: object | null) => {
+    const f = fakeDb({ lessons: [{ data: { rule } }] });
+    return { ...f, answer: await new RecordingRepo(f.db).mayRecord(lessonTarget('L')) };
+  };
+
+  it('a private lesson and one without a rule: yes; a lesson of a group course: no', async () => {
+    expect((await asked({ counted_on: 'package' })).answer).toBe(true);
+    expect((await asked(null)).answer).toBe(true);
+    const group = await asked({ counted_on: 'seat' });
+    expect(group.answer).toBe(false);
+    expect(group.argsOf('lessons', 'eq')).toEqual(['id', 'L']);
+  });
+
+  it('a meeting: yes, without a read; a lesson that is gone: no', async () => {
+    const f = fakeDb({ lessons: [{ data: null }] });
+    expect(await new RecordingRepo(f.db).mayRecord(meetingTarget('M'))).toBe(true);
+    expect(f.trips).toEqual([]);
+    expect(await new RecordingRepo(f.db).mayRecord(lessonTarget('L'))).toBe(false);
   });
 });
 

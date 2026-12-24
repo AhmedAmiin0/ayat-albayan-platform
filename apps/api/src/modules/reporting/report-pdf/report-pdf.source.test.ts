@@ -81,6 +81,17 @@ describe('ReportPdfSource — one report and everything around it', () => {
     expect(calls.some((c) => c.table === 'lesson_students')).toBe(false);
   });
 
+  it('a lesson of a group course without a number counts no private lesson instead', async () => {
+    const rule = { package: null, counted_on: 'seat', series_id: 'g1' };
+    const at = { starts_at: '2026-09-29T14:00:00+00:00', ends_at: '2026-09-29T15:00:00+00:00' };
+    const f = fakeDb(
+      tables({ lessons: [{ data: { ...at, rule } }], v_series_lessons: [{ data: null }] }),
+    );
+    const src = await new ReportPdfSource(f.db).load('r1', EPOCH);
+    expect(src).toMatchObject({ seq: null, completedBefore: 0 });
+    expect(f.calls.some((c) => c.table === 'lesson_students')).toBe(false);
+  });
+
   it('skips the completed-before count when the lesson already has its sequence number', async () => {
     const { db, calls } = fakeDb(tables({ v_lesson_sequence: [{ data: { seq: 9 } }] }));
     const src = await new ReportPdfSource(db).load('r1', EPOCH);

@@ -24,6 +24,10 @@ export type StatusInput = LessonStatusRequest & { lessonId: string; actor: AuthU
 const teacherAfterEnd = (actor: AuthUser, lesson: LessonRow): boolean =>
   actor.role === 'teacher' && Date.parse(lesson.ends_at) <= Date.now();
 
+function assertOneFamilys(lesson: LessonRow): void {
+  if (!countsOnPackage(lesson.rule)) throw conflict('group_lesson');
+}
+
 const audit = (lesson: LessonRow, opts: { action: string; after: object }) => ({
   entity: 'lessons',
   entityId: lesson.id,
@@ -75,16 +79,18 @@ export class LessonStatusService {
   /**
    * Admin or the lesson's own teacher (LessonAccess, 403); a teacher no longer once the lesson
    * ended (409 lesson_ended, docs/46 C4, as SalesLessonActions.confirm). The webhook (no actor)
-   * and a route that already decided (`anyLesson`) skip it; but one family never confirms a lesson
-   * of a group course (409 group_lesson, as in the family portal).
+   * and a route that already decided (`anyLesson`) skip it: they bring the yes of one family, which
+   * never confirms a lesson of a group course (409 group_lesson, as in the family portal).
    */
   private async assertMayConfirm(
     lesson: LessonRow,
     o: Omit<ConfirmInput, 'lessonId'>,
   ): Promise<void> {
     const actor = o.actor;
-    if (!actor && !countsOnPackage(lesson.rule)) throw conflict('group_lesson');
-    if (!actor || o.anyLesson) return;
+    if (!actor || o.anyLesson) {
+      assertOneFamilys(lesson);
+      return;
+    }
     await this.access.assertCanTouch(actor, lesson);
     if (teacherAfterEnd(actor, lesson)) throw conflict('lesson_ended');
   }

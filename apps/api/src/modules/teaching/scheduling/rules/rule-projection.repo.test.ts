@@ -13,6 +13,8 @@ const RULE = {
   starts_on: '2026-10-01',
   ends_on: null,
   schedule_rule_students: [{ student_id: 's1' }],
+  counted_on: 'package',
+  written: [],
 };
 const SPAN = { from: new Date('2026-10-04T14:00:00Z'), to: new Date('2026-10-04T14:45:00Z') };
 const QUERY = { teacherId: 't1', studentIds: [], span: SPAN, excludeRuleIds: [] };
@@ -65,9 +67,25 @@ describe('RuleProjectionQueries — generated dates are keyed on local_date (R-S
 describe('RuleProjectionRepo.busy with seatsOnly: the hours a group course holds before its lessons exist', () => {
   const seats = { ...QUERY, studentIds: ['s1'], seatsOnly: true };
   const noon = new Date('2026-10-02T10:00:00Z');
+  const seat = { ...RULE, schedule_rule_students: [], counted_on: 'seat' };
+  const written = [{ id: 'l1' }];
+
+  it('once its lessons are written they alone say which hours are taken', async () => {
+    const f = fakeDb({ schedule_rules: [{ data: [{ ...seat, written }] }] });
+    expect((await new RuleProjectionRepo(f.db).busy(seats, noon)).teacher).toEqual([]);
+    expect(f.trips).toEqual(['schedule_rules']);
+    const args = (m: string) => f.calls.filter((c) => c.method === m).map((c) => c.args);
+    expect(args('is')).toEqual([['written.rescheduled_from_id', null]]);
+    expect(args('limit')).toEqual([[1, { referencedTable: 'written' }]]);
+  });
+
+  it('a private rule goes on past its written lessons', async () => {
+    const own = { ...RULE, written };
+    const f = fakeDb({ schedule_rules: [{ data: [own] }], lessons: [{ data: [] }] });
+    expect((await new RuleProjectionRepo(f.db).busy(QUERY, noon)).teacher).toHaveLength(1);
+  });
 
   it('reads only rules not counted on the package, and no rule of a child', async () => {
-    const seat = { ...RULE, schedule_rule_students: [] };
     const f = fakeDb({ schedule_rules: [{ data: [seat] }], lessons: [{ data: [] }] });
     expect((await new RuleProjectionRepo(f.db).busy(seats, noon)).teacher).toHaveLength(1);
     const neq = f.calls.filter((c) => c.method === 'neq').map((c) => c.args);

@@ -317,6 +317,7 @@
         "apps/api/src/modules/sales/sales-students/attendance/"
       ],
       "specs": [
+        "teaching/seat-lessons/group-report.api.spec.ts",
         "platform/forms-parity.spec.ts",
         "reporting/guardian-deliveries.spec.ts",
         "reporting/journey-2-report.spec.ts",
