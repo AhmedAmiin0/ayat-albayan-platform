@@ -730,6 +730,8 @@
     "teaching/lesson-answers/teacher-pay.sql.spec.ts",
     "teaching/lesson-answers/teacher-scope.sql.spec.ts",
     "teaching/seat-lessons/rule-counted-on.sql.spec.ts",
+    "teaching/seat-lessons/same-effects.sql.spec.ts",
+    "teaching/seat-lessons/same-rows.sql.spec.ts",
     "teaching/seat-lessons/seat-off-package.sql.spec.ts",
     "teaching/seat-lessons/seat-rule-clash.sql.spec.ts",
     "teaching/seat-lessons/seat-teacher-pay.sql.spec.ts",

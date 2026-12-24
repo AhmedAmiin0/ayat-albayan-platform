@@ -29,6 +29,7 @@ describe('wasHeld: the teacher and one child came into the room', () => {
 
   it.each([
     ['a parent watching without the child', { role: 'guardian', studentId: null }],
+    ['a parent who watches with a link of the child', { role: 'guardian', studentId: 's1' }],
     ['a guest whose link is for no student', { role: 'guest', studentId: null }],
     ['the office', { role: 'admin', studentId: null }],
   ])('%s is no child', (_who, visitor) => {

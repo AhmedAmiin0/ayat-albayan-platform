@@ -112,6 +112,13 @@ describe('planEarningSync: a group lesson whose rule carries its own pay', () =>
 
   it('without its own pay the rate of the teacher stays', () => {
     expect(planEarningSync(group(null))).toMatchObject({ amount: 70 });
+    expect(planEarningSync(group({}))).toMatchObject({ amount: 70 });
+  });
+
+  it('given to another teacher the amount is worked out again', () => {
+    const written = { ...earning({ rate: 100, amount: 100 }), teacherId: 't2' };
+    const given = { ...group({ headMinor: 2_550 }), earning: written };
+    expect(planEarningSync(given)).toMatchObject({ kind: 'update', rate: 76.5, amount: 76.5 });
   });
 
   it('an earning already written keeps its amount when a child leaves later', () => {

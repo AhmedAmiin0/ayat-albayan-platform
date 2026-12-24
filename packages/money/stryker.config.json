@@ -25,6 +25,7 @@
   "tempDirName": ".stryker-tmp",
   "mutate": [
     "src/ledger/earnings/pay-rule.ts",
+    "src/ledger/earnings/earning-sync.ts",
     "src/pricing/price-table/*.ts",
     "src/pricing/price/price.ts",
     "src/pricing/quote/quote.ts",
