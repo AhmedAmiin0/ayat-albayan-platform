@@ -45,3 +45,18 @@ describe('the reminder of a paper that ends', () => {
     expect([slotsOf(title), slotsOf(body)]).toEqual([[], []]);
   });
 });
+
+describe('the dialog that deletes a paper', () => {
+  it('says what is left of it afterwards', () => {
+    expect([ar.hr.papers.deleteDialog, en.hr.papers.deleteDialog]).toEqual([
+      {
+        gone: 'تُحذف الورقة نهائيًا.',
+        copyStays: 'تُحذف الورقة من المنصة، وتبقى نسخة منها في Google Drive.',
+      },
+      {
+        gone: 'The paper is deleted for good.',
+        copyStays: 'The paper is deleted from the platform. A copy of it stays on Google Drive.',
+      },
+    ]);
+  });
+});

@@ -19,6 +19,7 @@ const IDENTITY: StaffPaper = {
   mime: 'application/pdf',
   size: 120_000,
   added_at: '2026-12-01T08:00:00.000Z',
+  backed_up: false,
 };
 
 interface PaperBuilder {
@@ -33,8 +34,14 @@ interface PaperBuilder {
   /** Sent by the person, not accepted yet. */
   waiting: () => PaperBuilder;
   ended: (day: string, daysAgo: number) => PaperBuilder;
+  /** A copy of the file is on Google Drive. */
+  backedUp: () => PaperBuilder;
+  /** As the person's own answer has it: nothing about copies. */
+  own: () => PaperBuilder;
   build: () => StaffPaper;
 }
+
+const withoutCopy = ({ backed_up: _, ...paper }: StaffPaper): StaffPaper => paper;
 
 /** An identity paper without a last day: `aPaper().until('2027-01-03', 12).build()`. */
 export function aPaper(row: StaffPaper = IDENTITY): PaperBuilder {
@@ -56,6 +63,8 @@ export function aPaper(row: StaffPaper = IDENTITY): PaperBuilder {
     waiting: () => aPaper({ ...row, state: 'waiting', days_left: null }),
     ended: (valid_until, daysAgo) =>
       aPaper({ ...row, valid_until, days_left: -daysAgo, state: 'ended' }),
+    backedUp: () => aPaper({ ...row, backed_up: true }),
+    own: () => aPaper(withoutCopy(row)),
     build: () => row,
   };
 }

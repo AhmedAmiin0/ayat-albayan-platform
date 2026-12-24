@@ -54,6 +54,15 @@ describe('a paper', () => {
     expect(staffPaperSchema.parse({ ...paper, path: 'x/y.pdf', sha256: 'ab' })).toEqual(paper);
   });
 
+  it('tells the office whether a copy stays on Google Drive, and the person nothing of it', () => {
+    const [here, copied, own] = [aPaper(), aPaper().backedUp(), aPaper().own()].map((paper) =>
+      staffPaperSchema.parse(paper.build()),
+    );
+    expect([here?.backed_up, copied?.backed_up]).toEqual([false, true]);
+    expect(own).not.toHaveProperty('backed_up');
+    expect(staffPaperSchema.safeParse({ ...copied, backed_up: null }).success).toBe(false);
+  });
+
   it('is a picture or a PDF of up to 10 MB', () => {
     const upload = (body: object) =>
       staffPaperUploadSchema.safeParse({ mime: 'application/pdf', size: 1, ...body });

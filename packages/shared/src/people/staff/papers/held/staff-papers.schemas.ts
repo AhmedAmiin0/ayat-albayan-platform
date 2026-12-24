@@ -24,6 +24,11 @@ export const staffPaperSchema = z.object({
   mime: paperMimeSchema,
   size: z.int(),
   added_at: instant,
+  /**
+   * A copy of this file is in the weekly Google Drive copy, which never drops a file, so deleting
+   * the paper leaves that copy. Only in the office's answer, absent in the own one.
+   */
+  backed_up: z.boolean().optional(),
 });
 export type StaffPaper = z.infer<typeof staffPaperSchema>;
 

@@ -12529,6 +12529,10 @@
         "paper_not_waiting": "This paper has already been accepted",
         "paper_kind_office": "The office adds this kind of paper. Contact them"
       },
+      "deleteDialog": {
+        "gone": "The paper is deleted for good.",
+        "copyStays": "The paper is deleted from the platform. A copy of it stays on Google Drive."
+      },
       "reminder": {
         "title": "Papers ending",
         "body": "The last day of a paper is near. Open the papers to see the details."
