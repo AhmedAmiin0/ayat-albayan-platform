@@ -31,7 +31,7 @@ export const staffEndingQuery = (
 ): Timed<RouteQueryOptions<(typeof staffEndingRoutes)['open']>> =>
   timed(routeQuery(call, staffEndingRoutes.open, { id }));
 
-/** The teachers and staff logins not entered yet («أضف الموجودين»). */
+/** The teachers and staff logins not entered yet. */
 export const staffCandidatesQuery = (call: Call): Timed<RouteQueryOptions<Files['candidates']>> =>
   timed(routeQuery(call, staffRoutes.candidates, {}));
 

@@ -1,5 +1,5 @@
 import { aPaper, aPaperKind } from '@ab/shared/testing';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, type Mock, vi } from 'vitest';
 import { callWith, signedUploader } from '../../../../core/http';
 import {
   myPaperCalls,
@@ -22,12 +22,13 @@ const SIGNED = {
 const FILE = { body: new Uint8Array([1, 2, 3]), contentType: 'application/pdf' };
 const DRAFT = { kind_id: aPaperKind('identity').build().id, valid_until: '2031-05-18' };
 
+type Send = (sent: { method?: string | undefined; path: string }) => Promise<unknown>;
 const answering = (...answers: unknown[]) => {
-  const request = vi.fn(async () => answers.shift());
+  const request = vi.fn<Send>(async () => answers.shift());
   return { request, call: callWith({ request }) };
 };
-const sentBy = (request: ReturnType<typeof vi.fn>) =>
-  request.mock.calls.map(([sent]) => `${sent.method} ${sent.path}`);
+const sentBy = (request: Mock<Send>) =>
+  request.mock.calls.map(([{ method = 'GET', path }]) => `${method} ${path}`);
 
 describe('adding a paper', () => {
   it.each([

@@ -1,6 +1,6 @@
 import type { RouteBody, RouteResult } from '@ab/core';
 import type { lessonActionRoutes, lessonMoveRoutes } from '@ab/schedule';
-import type { CoverRow, LeaveChoice } from '@ab/shared';
+import type { CoverRow, LeaveChoice, standInRoutes } from '@ab/shared';
 import type { StaleWrite } from '../../../core/query';
 
 type Moves = typeof lessonMoveRoutes;
@@ -29,7 +29,7 @@ interface LeaveChoiceAnswers {
   stand_in: RouteResult<Moves['reschedule']>;
   move: RouteResult<Moves['reschedule']>;
   cancel: RouteResult<Actions['cancel']>;
-  keep: void;
+  keep: RouteResult<(typeof standInRoutes)['keep']>;
 }
 
 /** One write a choice: decisions are saved one by one and each answers for itself. */

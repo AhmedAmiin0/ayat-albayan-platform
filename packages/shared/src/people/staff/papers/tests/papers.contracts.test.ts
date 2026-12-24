@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { aPaper, aPaperKind } from '../../../../testing';
+import { aPaper, aPaperKind, routeLines } from '../../../../testing';
 import {
   myPaperRoutes,
   staffPaperCreateSchema,
@@ -13,12 +13,10 @@ import {
 } from '..';
 
 const ID = 'e1111111-1111-4111-8111-111111111111';
-const lines = (routes: object) =>
-  Object.values(routes).map((r) => `${r.method} ${r.path} ${(r.permissions ?? ['-']).join('|')}`);
 
 describe('the paper routes (docs/81-hr-plan, wave 1 routes)', () => {
   it("opens somebody's papers only with staff.papers", () => {
-    expect(lines(staffPaperRoutes)).toEqual([
+    expect(routeLines(staffPaperRoutes)).toEqual([
       'GET /hr/staff/:id/papers staff.papers',
       'POST /hr/staff/:id/papers/upload-url staff.papers',
       'POST /hr/staff/:id/papers staff.papers',
@@ -28,7 +26,7 @@ describe('the paper routes (docs/81-hr-plan, wave 1 routes)', () => {
   });
 
   it('needs no right for the own papers, and offers no way to delete one', () => {
-    expect(lines(myPaperRoutes)).toEqual([
+    expect(routeLines(myPaperRoutes)).toEqual([
       'GET /hr/me/papers -',
       'POST /hr/me/papers/upload-url -',
       'POST /hr/me/papers -',
@@ -37,7 +35,7 @@ describe('the paper routes (docs/81-hr-plan, wave 1 routes)', () => {
   });
 
   it('leaves the kinds to who may change the settings', () => {
-    expect(lines(staffPaperKindRoutes)).toEqual([
+    expect(routeLines(staffPaperKindRoutes)).toEqual([
       'GET /hr/paper-kinds staff.read|staff.papers',
       'POST /hr/paper-kinds settings.write',
       'PATCH /hr/paper-kinds/:id settings.write',

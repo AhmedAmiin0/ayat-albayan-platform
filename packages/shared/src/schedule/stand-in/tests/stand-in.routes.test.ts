@@ -1,6 +1,6 @@
 import { routePath } from '@ab/core';
 import { describe, expect, it } from 'vitest';
-import { aLeaveLesson } from '../../../testing';
+import { aLeaveLesson, routeLines } from '../../../testing';
 import { standInRoutes as routes, touchedLessonsRoute } from '..';
 
 const ID = 'e1111111-1111-4111-8111-111111111111';
@@ -9,8 +9,7 @@ const teacher = { id: ID, name: 'محمود علي' };
 
 describe('standInRoutes (docs/81 §5)', () => {
   it('hangs on the lessons and needs the right to change them', () => {
-    const lines = Object.values(routes).map((r) => `${r.method} ${r.path} ${r.permissions}`);
-    expect(lines).toEqual([
+    expect(routeLines(routes)).toEqual([
       'GET /lessons/in-leave lessons.write',
       'GET /lessons/in-leave/:timeOffId lessons.write',
       'GET /lessons/:id/stand-ins lessons.write',
