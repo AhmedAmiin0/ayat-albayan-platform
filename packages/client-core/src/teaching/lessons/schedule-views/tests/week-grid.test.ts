@@ -67,4 +67,31 @@ describe('weekGrid', () => {
     });
     expect([grid.hours, grid.scrollTo]).toEqual([{ from: 8, to: 22 }, 480]);
   });
+
+  it('a lesson across midnight keeps the axis in the evening; its tail sits at the top', () => {
+    const lessons = [at('2026-12-21', '17:00'), at('2026-12-21', '23:30', 60)];
+    const now = new Date('2027-01-05T12:00:00Z');
+    const grid = weekGrid({ lessons, dates, zone, maxColumns: 1, now });
+    expect(grid.hours).toEqual({ from: 17, to: 24 });
+    const tail = grid.days[3]?.blocks[0];
+    expect([tail?.start, tail?.end]).toEqual([17 * 60, 17 * 60 + 15]);
+  });
+
+  it('Riyadh «always available» days seen from Cairo never widen the axis', () => {
+    const lessons = [at('2026-12-21', '16:00')];
+    const now = new Date('2027-01-05T12:00:00Z');
+    const week = [{ starts_at: '2026-12-18T21:00:00Z', ends_at: '2026-12-25T21:00:00Z' }];
+    const day = [{ starts_at: '2026-12-20T21:00:00Z', ends_at: '2026-12-21T21:00:00Z' }];
+    for (const windows of [week, day]) {
+      const grid = weekGrid({ lessons, dates, zone: 'Africa/Cairo', maxColumns: 1, now, windows });
+      expect(grid.hours).toEqual({ from: 15, to: 19 });
+    }
+  });
+
+  it('now before the first hour draws no line and scrolls to the first lesson', () => {
+    const lessons = [at('2026-12-24', '17:00')];
+    const now = new Date('2026-12-24T06:00:00+03:00');
+    const grid = weekGrid({ lessons, dates, zone, maxColumns: 1, now });
+    expect([grid.now, grid.scrollTo]).toEqual([null, 17 * 60]);
+  });
 });

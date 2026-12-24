@@ -7,7 +7,7 @@ interface Minutes {
 }
 
 /** The academy teaches from the morning to midnight: the axis of an empty week. */
-export const DEFAULT_HOURS: HourRange = { from: 9, to: 21 };
+export const DEFAULT_HOURS: HourRange = { from: 9, to: 24 };
 /** A short day still reads as a day. */
 const MIN_HOURS = 4;
 
