@@ -61,8 +61,9 @@ export function lockScreenText(input: {
   kind: AnyPushKind;
   vars: Record<string, string | number>;
   title?: string | undefined;
+  wording?: PushText | undefined;
 }): PushText {
   const vars = Object.fromEntries(Object.entries(input.vars).map(([k, v]) => [k, lockVar(k, v)]));
-  const text = pushText(input.kind, vars);
+  const text = pushText(input.kind, vars, input.wording);
   return { title: input.title ? redact(input.title) : text.title, body: text.body };
 }

@@ -20,6 +20,8 @@ export interface PushEvent {
   data?: Record<string, string>;
   /** Replaces notifications.<kind>.title when the generic new-message title is not enough. */
   title?: string;
+  /** Replaces both texts of the kind; its {slots} are filled from vars, on the lock screen too. */
+  wording?: PushText;
   /** The bell row only: no browser or app push (the Google sync's alerts, docs/24). */
   bellOnly?: boolean;
   /** The bell row and the app push, no browser push (an app update notice: phones only). */
@@ -95,7 +97,7 @@ export class PushService {
       const target = route.push ? event : { ...event, bellOnly: true };
       const profiles = await this.audience.recipients(target.kind, ids);
       const text = {
-        ...pushText(target.kind, target.vars),
+        ...pushText(target.kind, target.vars, target.wording),
         ...(target.title ? { title: target.title } : {}),
       };
       const device = lockScreenText(target);
