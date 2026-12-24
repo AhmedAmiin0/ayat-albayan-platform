@@ -1,4 +1,5 @@
 import type { ScheduleMonthDay } from '@ab/client-core';
+import { counted } from '@ab/core';
 import { t } from '../../../../../lib/i18n/i18n';
 import type { CalendarDayText, CalendarItemText } from '../../calendar.types';
 
@@ -9,7 +10,7 @@ export function cellLabel<L>(
   cell: ScheduleMonthDay<L>,
   o: { day: CalendarDayText; text: CalendarItemText<L> },
 ): string {
-  const more = cell.more > 0 ? [fill(t.scheduleViews.moreLabel, cell.more)] : [];
+  const more = cell.more > 0 ? [counted(t.scheduleViews.moreCounted, cell.more)] : [];
   return [
     o.day.spoken,
     fill(t.scheduleViews.lessonsCount, cell.total),

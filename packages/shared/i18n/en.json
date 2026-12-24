@@ -1021,11 +1021,8 @@
   "scheduleViews": {
     "weekGrid": "Week calendar",
     "blockLabel": "{students} with {teacher}, {day} {time}, {status}",
-    "groupCount": "{count} lessons",
-    "groupLabel": "{count} lessons, {day} from {from} to {to}. Open the list",
     "atTime": "Lessons from {from} to {to}",
     "more": "+{n}",
-    "moreLabel": "{n} more lessons",
     "moreCounted": {
       "one": "1 more lesson",
       "two": "2 more lessons",
@@ -1038,7 +1035,6 @@
     "now": "Now",
     "fromPrevDay": "Started the day before",
     "toNextDay": "Goes on to the next day",
-    "hours": "Hours",
     "offline": "You are offline; the last saved schedule is shown",
     "offlineEmpty": "You are offline; the schedule will show once you are back online",
     "updating": "Updating…"

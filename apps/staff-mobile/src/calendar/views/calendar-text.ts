@@ -1,3 +1,4 @@
+import { counted } from '@ab/core';
 import { clockOfParts, dateText, localDateIn, type ClockCycle } from '@ab/time';
 import { t, locale, type CalendarDayText, type CalendarItemText } from '@ab/mobile-kit';
 import { clockIn } from '@/core/lib/clock';
@@ -55,8 +56,8 @@ export function groupSpoken(
   group: { items: readonly unknown[]; date: string; start: number; end: number },
   cycle: ClockCycle,
 ): string {
-  return t.scheduleViews.groupLabel
-    .replace('{count}', String(group.items.length))
+  return t.scheduleViews.groupListLabel
+    .replace('{lessons}', counted(t.schedule.lessonCount, group.items.length))
     .replace('{day}', dayLabel(group.date))
     .replace('{from}', clockOfMinute(group.start, cycle))
     .replace('{to}', clockOfMinute(group.end, cycle));

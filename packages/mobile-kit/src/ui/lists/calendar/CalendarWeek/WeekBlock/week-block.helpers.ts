@@ -1,8 +1,9 @@
+import { counted } from '@ab/core';
 import type { GroupBlock, LessonBlock, TimedItem } from '@ab/schedule';
 import { t } from '../../../../../lib/i18n/i18n';
 import type { BlockFace, WeekBlockProps } from './WeekBlock.types';
 
-const groupCount = (n: number) => t.scheduleViews.groupCount.replace('{count}', String(n));
+const groupCount = (n: number) => counted(t.schedule.lessonCount, n);
 
 const GROUP_LOOK = { tone: 'neutral', glyph: 'fill' } as const;
 

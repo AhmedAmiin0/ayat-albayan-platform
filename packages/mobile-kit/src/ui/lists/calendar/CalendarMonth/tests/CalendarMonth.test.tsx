@@ -1,3 +1,4 @@
+import { counted } from '@ab/core';
 import { fireEvent, render, screen, within } from '@testing-library/react-native';
 import { BottomTabBarHeightContext } from 'expo-router/js-tabs';
 import { palette } from '../../../../../theme';
@@ -45,7 +46,7 @@ test('the day is named in full: the day, the count, each lesson and how many mor
   expect(label).toContain('day 2026-10-01');
   expect(label).toContain(t.scheduleViews.lessonsCount.replace('{n}', '4'));
   expect(label).toContain('Student A 07:00');
-  expect(label).toContain(t.scheduleViews.moreLabel.replace('{n}', '2'));
+  expect(label).toContain(counted(t.scheduleViews.moreCounted, 2));
   expect(cell('2026-10-01')).toHaveProp('accessibilityRole', 'button');
 });
 

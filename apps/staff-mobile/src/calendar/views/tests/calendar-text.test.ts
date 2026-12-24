@@ -62,8 +62,8 @@ test('a day head: the short weekday, the day of the month, the spoken day and to
 test('a group is spoken with its count, day and hours', () => {
   const group = { items: [lessonA, lessonA], date: '2026-10-01', start: 960, end: 1005 };
   expect(groupSpoken(group, '24')).toBe(
-    t.scheduleViews.groupLabel
-      .replace('{count}', '2')
+    t.scheduleViews.groupListLabel
+      .replace('{lessons}', 'حلقتان')
       .replace('{day}', 'الخميس 1 أكتوبر')
       .replace('{from}', '16:00')
       .replace('{to}', '16:45'),

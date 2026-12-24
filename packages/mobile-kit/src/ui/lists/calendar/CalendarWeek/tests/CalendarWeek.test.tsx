@@ -1,3 +1,4 @@
+import { counted } from '@ab/core';
 import { fireEvent, render, screen, within } from '@testing-library/react-native';
 import { t } from '../../../../../lib/i18n/i18n';
 import { CalendarWeek } from '../CalendarWeek';
@@ -36,7 +37,7 @@ test('a lone lesson shows its time and name, is named in full and opens the less
 test('lessons at the same time are one block with their count that opens the list', async () => {
   const on = await draw();
   const group = screen.getByRole('button', { name: '2 together' });
-  expect(group).toHaveTextContent(t.scheduleViews.groupCount.replace('{count}', '2'));
+  expect(group).toHaveTextContent(counted(t.schedule.lessonCount, 2));
   await fireEvent.press(group);
   expect(on.onGroup).toHaveBeenCalledWith(
     expect.objectContaining({

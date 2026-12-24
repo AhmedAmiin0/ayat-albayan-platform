@@ -57,8 +57,8 @@ test.describe('admin schedule periods: day, week and month (R-SCH-01)', () => {
     await expect(switchOf(page, LABELS.dayStyle)).toHaveCount(0);
     await pick(page, LABELS.weekStyle, LABELS.calendar);
     await expect(week(page)).toBeVisible();
-    // The two overlapping lessons: side by side, or merged into one «2 lessons» block.
-    const pair = ar.scheduleViews.groupCount.replace('{count}', '2');
+    // The two overlapping lessons: side by side, or merged into one block named by their count.
+    const pair = ar.schedule.lessonCount.two;
     await expect(
       lessonButton(week(page), seed.students.a)
         .or(lessonButton(week(page), pair))
