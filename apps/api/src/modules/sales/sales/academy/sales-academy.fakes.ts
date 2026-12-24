@@ -81,7 +81,7 @@ export const bundle = (): HistoryBundle =>
 export async function academyApp() {
   const sales = { ownership: vi.fn(async (id: string) => (id === A ? OWN_A : NONE)), subscriptions: vi.fn(), meetings: vi.fn(), ownsLesson: vi.fn() };
   const academy = { teachers: vi.fn(async () => [teacherRow()]), students: vi.fn(async () => ({ rows: [studentRow()], total: 41 })), live: vi.fn(async () => [liveRow()]) };
-  const schedule = { day: vi.fn(async () => [scheduleRow()]), upcoming: vi.fn(async () => [{ starts_at: '2026-10-12T15:00:00.000Z', lesson_students: [{ student_id: 's1' }] }]) };
+  const schedule = { overlapping: vi.fn(async () => [scheduleRow()]), upcoming: vi.fn(async () => [{ starts_at: '2026-10-12T15:00:00.000Z', lesson_students: [{ student_id: 's1' }] }]) };
   const history = { studentOf: vi.fn(async (id: string) => (id === SUB ? 's1' : null)), history: vi.fn(async () => bundle()) };
   const roster = {
     rules: vi.fn(async (): Promise<RosterRuleRow[]> => []),

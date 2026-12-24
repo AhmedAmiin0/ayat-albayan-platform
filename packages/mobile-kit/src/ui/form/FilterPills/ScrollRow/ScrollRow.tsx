@@ -13,7 +13,7 @@ export function ScrollRow(props: ScrollRowProps) {
       accessibilityRole={props.role}
       accessibilityLabel={props.accessibilityLabel}
       // RN gives a horizontal ScrollView flexGrow 1, which stretched pills beside a flex: 1 list.
-      style={{ flexGrow: 0, flexShrink: 0 }}
+      style={{ flexGrow: 0, flexShrink: props.dense ? 1 : 0 }}
       contentContainerStyle={{ ...r.spread, paddingVertical: 4 }}
     >
       {props.follow === undefined

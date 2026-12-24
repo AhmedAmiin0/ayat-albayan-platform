@@ -31,6 +31,7 @@ export {
 export { nextOpenLesson, pickHero, type Hero, type HeroLesson } from './pick-hero';
 export { SESSION_GROUPS, type SessionGroup } from './session-groups';
 export { lessonListCalls, type LessonListCalls } from './list-calls';
+export * from './schedule-views';
 export { lessonActionCalls, type LessonActionCalls } from './action-calls';
 export { lessonMoveCalls, type LessonMoveCalls } from './move-calls';
 export {

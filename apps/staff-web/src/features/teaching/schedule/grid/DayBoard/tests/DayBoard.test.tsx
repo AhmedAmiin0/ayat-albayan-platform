@@ -117,7 +117,9 @@ describe('DayBoard — one day across every teacher (R-SCH-01)', () => {
     fireEvent.click(screen.getByRole('button', { name: t.schedule.today }));
     expect(onSearch).toHaveBeenLastCalledWith({ view: 'day' });
     fireEvent.click(screen.getByRole('button', { name: t.schedule.viewWeek }));
-    expect(onSearch).toHaveBeenLastCalledWith({});
+    expect(onSearch).toHaveBeenLastCalledWith(
+      expect.objectContaining({ week: '2026-10-03', day: '2026-10-04', view: undefined }),
+    );
   });
 
   it('today is the default day, so «اليوم» is off and the week view opens on today', async () => {

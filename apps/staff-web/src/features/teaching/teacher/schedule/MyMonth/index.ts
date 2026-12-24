@@ -1,0 +1,1 @@
+export { MyMonth } from './MyMonth';

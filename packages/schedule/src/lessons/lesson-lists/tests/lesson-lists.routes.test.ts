@@ -25,6 +25,7 @@ describe('lessonListRoutes (R-SCH-01, R-SCH-09)', () => {
     ['list', 'GET /lessons'],
     ['day', 'GET /lessons/day'],
     ['overview', 'GET /lessons/overview'],
+    ['month', 'GET /lessons/month'],
   ] as const)('%s keeps its path, read by lessons.read, tagged lessons', (key, wire) => {
     const route = routes[key];
     expect(`${route.method} ${route.path}`).toBe(wire);
