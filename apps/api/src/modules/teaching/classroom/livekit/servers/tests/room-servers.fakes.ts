@@ -41,6 +41,49 @@ export function repoFake(over: Partial<RoomServerState> = {}) {
   };
 }
 
+export const LOCAL_HOST = 'livekit.example.test';
+export const CLOUD_HOST = 'academy.livekit.cloud';
+
+/** How a server answers: people inside, nobody, a status, no answer at all, or no connection. */
+export type Answer = 'people' | 'empty' | 'hang' | 'network' | number;
+
+const CODES: Partial<Record<number, string>> = {
+  401: 'unauthenticated',
+  404: 'not_found',
+  429: 'resource_exhausted',
+  503: 'unavailable',
+};
+const BY_KIND: Record<Exclude<Answer, number>, () => Promise<Response>> = {
+  people: async () => twirpAnswer(200, { participants: [{ identity: 'teacher-1' }] }),
+  empty: async () => twirpAnswer(200, { participants: [] }),
+  hang: () => new Promise<Response>(() => undefined),
+  network: () => Promise.reject(new TypeError('fetch failed')),
+};
+const respond = (a: Answer): Promise<Response> =>
+  typeof a === 'number' ? Promise.resolve(twirpAnswer(a, { code: CODES[a] ?? 'x' })) : BY_KIND[a]();
+
+interface Answers {
+  local?: Answer;
+  cloud?: Answer;
+  /** DeleteRoom, on either server. */
+  drop?: Answer;
+}
+
+/** Each server's ListParticipants answer, and DeleteRoom's; 'empty' when not named. */
+export const answering = (on: Answers) =>
+  vi.fn<FetchLike>(async (url) => {
+    const { host, pathname } = new URL(url);
+    const list = host === CLOUD_HOST ? on.cloud : on.local;
+    return respond((pathname.endsWith('/DeleteRoom') ? on.drop : list) ?? 'empty');
+  });
+
+/** The Twirp methods called, as `host method`. */
+export const callsOf = (h: ReturnType<typeof answering>): string[] =>
+  h.mock.calls.map(([url]) => {
+    const { host, pathname } = new URL(url);
+    return `${host} ${pathname.split('/').pop() ?? ''}`;
+  });
+
 /** ListParticipants: one person inside on each host named in `busy`, nobody elsewhere. */
 export const peopleOn = (...busy: string[]) =>
   vi.fn<FetchLike>(async (url) =>

@@ -46,5 +46,6 @@ export async function twirpCall<S extends z.ZodType>(
   const headers = { authorization: `Bearer ${mintServerToken(config, call.grant, now)}` };
   const path = `twirp/${call.method}`;
   const http = twirpHttp(config.url, transport);
-  return http.json({ path, method: 'POST', json: call.body, headers, schema });
+  const deadline = call.timeoutMs === undefined ? {} : { timeoutMs: call.timeoutMs };
+  return http.json({ path, method: 'POST', json: call.body, headers, schema, ...deadline });
 }

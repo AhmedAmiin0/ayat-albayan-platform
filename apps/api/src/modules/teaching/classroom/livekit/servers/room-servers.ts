@@ -1,10 +1,16 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import type { LivekitEnv } from '@/config/env/env';
 import { ClassroomSettings } from '@/modules/teaching/classroom/classroom.settings';
-import { mayLeaveCloud, wantedServer } from './room-server.rule';
+import {
+  CLOUD_KEEPS,
+  CLOUD_OPENS,
+  mayLeaveCloud,
+  unheardSendsLocal,
+  wantedServer,
+} from './room-server.rule';
 import { RoomServerPins } from './room-server-pins';
 import { RoomServerRepo } from './room-server.repo';
-import type { RoomServer, RoomServerState } from './room-servers.types';
+import type { Probe, RoomServer, RoomServerState } from './room-servers.types';
 import { ServerPeople } from './server-people';
 
 interface Servers {
@@ -16,6 +22,7 @@ interface Servers {
 interface Joining {
   state: RoomServerState;
   want: RoomServer;
+  unheard: boolean;
   now: Date;
 }
 
@@ -39,31 +46,59 @@ export class RoomServers {
     const { cloud } = this.pins;
     if (!cloud) return local;
     const servers: Servers = { room, local, cloud };
-    const [state, want] = await this.read(room);
-    const server = state.server
-      ? await this.keep(servers, { state, want, now })
-      : await this.open(servers, state, want);
+    const joining = await this.read(room, now);
+    const server = joining.state.server
+      ? await this.keep(servers, joining)
+      : await this.open(servers, joining);
     return servers[server];
   }
 
-  private async read(room: string): Promise<[RoomServerState, RoomServer]> {
+  private async read(room: string, now: Date): Promise<Joining> {
     const [state, s] = await Promise.all([this.repo.state(room), this.settings.read()]);
-    const limitHours = s.classroom_cloud_hours;
-    return [state, wantedServer({ mode: s.classroom_server, limitHours, state })];
+    const choice = { mode: s.classroom_server, limitHours: s.classroom_cloud_hours, state };
+    return { state, want: wantedServer(choice), unheard: unheardSendsLocal(choice), now };
   }
 
-  /** People already in it locally (joined before LiveKit Cloud was set up) keep it local. */
-  private async open(s: Servers, state: RoomServerState, want: RoomServer): Promise<RoomServer> {
-    const stays = want === 'cloud' && (await this.people.anyIn(s.local, s.room));
-    const server = await this.repo.pin(s.room, stays ? 'local' : want);
-    this.log.log(`${s.room} on ${server}, cloud minutes this month: ${state.used_minutes}`);
+  private async open(s: Servers, j: Joining): Promise<RoomServer> {
+    const server = j.want === 'cloud' ? await this.cloudOrLocal(s) : 'local';
+    if (j.unheard) {
+      this.log.warn(`${s.room} on our server: no LiveKit Cloud webhook came, see docs/80 §4`);
+    }
+    const pinned = await this.repo.pin(s.room, server);
+    this.log.log(`${s.room} on ${pinned}, cloud minutes this month: ${j.state.used_minutes}`);
+    return pinned;
+  }
+
+  /**
+   * People already in it locally (joined before LiveKit Cloud was set up) keep it local; our
+   * server not answering never pins a room to it. Cloud must take its key: minting is offline.
+   */
+  private async cloudOrLocal(s: Servers): Promise<RoomServer> {
+    const [here, there] = await Promise.all([
+      this.people.probe(s.local, s.room),
+      this.people.probe(s.cloud, s.room),
+    ]);
+    if (here === 'someone') return 'local';
+    const server = CLOUD_OPENS[there];
+    if (server === 'local')
+      this.log.warn(`${s.room} on our server: LiveKit Cloud answered ${there}`);
     return server;
   }
 
-  private async keep(s: Servers, { state, want, now }: Joining): Promise<RoomServer> {
-    if (state.server !== 'cloud') return 'local';
-    const moves = mayLeaveCloud(state, want, now) && !(await this.people.anyIn(s.cloud, s.room));
-    if (moves) await this.repo.moveToLocal(s.room);
-    return moves ? 'local' : 'cloud';
+  private async keep(s: Servers, j: Joining): Promise<RoomServer> {
+    const leaving = j.state.server === 'cloud' && mayLeaveCloud(j.state, j.want, j.now);
+    if (!leaving) return j.state.server ?? 'local';
+    const inside = await this.people.settled(s.cloud, s.room);
+    return CLOUD_KEEPS[inside] === 'cloud' ? 'cloud' : this.move(s, inside);
+  }
+
+  /** Closed on Cloud too: whoever was still there is offered a rejoin, which lands here. */
+  private async move(s: Servers, inside: Probe): Promise<RoomServer> {
+    if (inside === 'unknown') {
+      this.log.warn(`${s.room} moves to our server: LiveKit Cloud did not say who is inside`);
+    }
+    await this.repo.moveToLocal(s.room);
+    this.people.dropRoom(s.cloud, s.room);
+    return 'local';
   }
 }

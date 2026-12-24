@@ -11,3 +11,10 @@ export const roomServerStateSchema = z.object({
   /** Rooms opened on LiveKit Cloud but no webhook ever came: the hours are not being counted. */
   unheard: z.boolean(),
 });
+
+/**
+ * What one server said about a room: someone or nobody inside, no such room (not_found), the call
+ * refused (another status below 500: a wrong key, the plan spent), or no answer (5xx, timeout,
+ * network).
+ */
+export const probeSchema = z.enum(['someone', 'nobody', 'absent', 'refused', 'unknown']);

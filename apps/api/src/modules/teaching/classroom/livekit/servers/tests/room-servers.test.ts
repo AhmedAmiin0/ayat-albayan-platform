@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { Logger } from '@nestjs/common';
+import { describe, expect, it, vi } from 'vitest';
 import { CONFIG } from '@/modules/teaching/classroom/classroom.fakes';
 import { twirpAnswer } from '@/modules/teaching/classroom/livekit/tests/livekit.fakes';
 import { CLOUD, peopleOn, repoFake, ROOM, serversOf } from './room-servers.fakes';
@@ -26,6 +27,15 @@ describe('RoomServers.admit: a new room', () => {
     const t = serversOf({ repo: repoFake({ used_minutes: FULL }) });
     expect(await t.admit()).toBe(CONFIG);
     expect(t.repo.pin).toHaveBeenCalledWith(ROOM, 'local');
+  });
+
+  it('no webhook: opens on our server and warns why, pointing to the setup', async () => {
+    const warn = vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
+    const t = serversOf({ repo: repoFake({ unheard: true }) });
+    expect(await t.admit()).toBe(CONFIG);
+    expect(t.http).not.toHaveBeenCalled();
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('docs/80 §4'));
+    warn.mockRestore();
   });
 
   it('follows the switch in the settings', async () => {

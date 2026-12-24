@@ -1,3 +1,5 @@
+import { z } from 'zod';
+import { probeSchema, roomServerSchema } from './room-server.schemas';
 import type { RoomServer, RoomServerState, ServerChoice } from './room-servers.types';
 
 const HOUR_MIN = 60;
@@ -25,3 +27,28 @@ export const mayLeaveCloud = (state: RoomServerState, want: RoomServer, now: Dat
   want === 'local' &&
   state.pinned_at !== null &&
   now.getTime() - Date.parse(state.pinned_at) > SETTLE_MS;
+
+/** auto sends this room to our server only because no webhook came (docs/80 §3). */
+export const unheardSendsLocal = (choice: ServerChoice): boolean =>
+  choice.mode === 'auto' && choice.state.unheard;
+
+/**
+ * A new room's server from LiveKit Cloud's answer: an answer to a call signed with its key means
+ * it takes the key; a refusal or no answer means a token for it might not connect.
+ */
+export const CLOUD_OPENS = z.record(probeSchema, roomServerSchema).readonly().decode({
+  someone: 'cloud',
+  nobody: 'cloud',
+  absent: 'cloud',
+  refused: 'local',
+  unknown: 'local',
+});
+
+/** A Cloud room after the limit: only someone inside keeps it there; unknown moves it too. */
+export const CLOUD_KEEPS = z.record(probeSchema, roomServerSchema).readonly().decode({
+  someone: 'cloud',
+  nobody: 'local',
+  absent: 'local',
+  refused: 'local',
+  unknown: 'local',
+});
