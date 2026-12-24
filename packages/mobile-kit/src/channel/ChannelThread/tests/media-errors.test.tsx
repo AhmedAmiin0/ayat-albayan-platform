@@ -60,6 +60,12 @@ test('backing out of the next pick clears an earlier upload’s error', async ()
   await waitFor(() => expect(screen.queryByText(c.media.badType)).toBeNull());
 });
 
+const recordNote = async () => {
+  await fireEvent.press(await screen.findByRole('button', { name: c.media.record }));
+  expect(await screen.findByText(c.media.recording)).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: c.send }));
+};
+
 test('a voice note sent after a pick that failed clears its error', async () => {
   const note = file({ mime: 'audio/mp4', name: 'voice.m4a', durationMs: 1000 });
   const recorder = { start: async () => true, stop: async () => note, cancel: jest.fn() };
@@ -67,9 +73,19 @@ test('a voice note sent after a pick that failed clears its error', async () => 
   await openThread({ pickPdf, recorder });
   await attach(c.media.document);
   expect(await screen.findByText(c.media.failed)).toBeTruthy();
-  await fireEvent.press(screen.getByRole('button', { name: c.media.record }));
-  expect(await screen.findByText(c.media.recording)).toBeTruthy();
-  await fireEvent.press(screen.getByRole('button', { name: c.send }));
+  await recordNote();
   await waitFor(() => expect(uploads()).toHaveLength(1));
   expect(screen.queryByText(c.media.failed)).toBeNull();
+});
+
+test('a voice note the phone cannot read says so and sends nothing; the next one clears it', async () => {
+  const stop = jest.fn<Promise<ChannelPickedFile | null>, []>();
+  stop.mockRejectedValueOnce(new Error('unreadable')).mockResolvedValueOnce(null);
+  await openThread({ recorder: { start: async () => true, stop, cancel: jest.fn() } });
+  await recordNote();
+  expect(await screen.findByText(c.media.failed)).toBeTruthy();
+  expect(screen.queryByText(c.media.recording)).toBeNull();
+  expect(uploads()).toEqual([]);
+  await recordNote();
+  await waitFor(() => expect(screen.queryByText(c.media.failed)).toBeNull());
 });

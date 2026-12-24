@@ -27,14 +27,6 @@ const ROUTES = {
   group: routeImportGroup({ prefix: '@/', exempt: ['core'], domains: DOMAINS }),
   message: 'Import the feature index (@/<feature>), not its internals.',
 };
-// docs/36 «Stays exempt»: the local file:// reads call fetch (H-1; the HTTP client's own reads
-// are in @ab/mobile-kit). docs/38: the shared files' cached copies (file://) are read as pickPdf
-// reads its copy.
-const FETCH = [
-  'src/inbox/composer/send-file.ts',
-  'src/inbox/thread/share/shared-file.ts',
-  'src/inbox/composer/voice/send-voice.ts',
-];
 // apiFetch / apiSend come from the shared kit (@ab/mobile-kit) or its http/api module.
 const API = '(^|/)http/api(\\.js)?$|^@ab/mobile-kit$';
 
@@ -69,7 +61,6 @@ export default {
       ignores: ['**/*.test.tsx'],
       rules: { 'no-restricted-imports': ['error', { paths: [TEXT], patterns: [ROUTES] }] },
     },
-    syntaxExempt({ files: FETCH, http: true }),
     // The query cache patcher reads its own cached pages (Z-2).
     syntaxExempt({ files: ['src/core/lib/query/paging.ts'], shapes: true }),
     // docs/32 R8: a component calls the API through a query or mutation hook, not apiFetch /

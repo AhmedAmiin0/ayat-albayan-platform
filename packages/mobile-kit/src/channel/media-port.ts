@@ -40,7 +40,7 @@ export interface ChannelVoicePlayer {
 /** The microphone: `start` resolves false when it may not record (no permission). */
 export interface ChannelRecorder {
   start: () => Promise<boolean>;
-  /** The note to send, or null when nothing was recorded. */
+  /** The note to send, null when nothing was recorded; rejects when its file cannot be read. */
   stop: () => Promise<ChannelPickedFile | null>;
   cancel: () => void;
   /** How long the note has been recording, for the bar's clock; absent → the kit counts. */
