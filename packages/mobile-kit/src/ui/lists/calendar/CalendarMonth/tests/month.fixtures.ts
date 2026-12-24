@@ -1,5 +1,6 @@
 import { monthDays } from '@ab/client-core';
-import { aCalendarItem, type CalendarItemFixture } from '../../testing/calendar-item.builder';
+import { aCalendarItem } from '../../testing/calendar-item.builder';
+import type { CalendarItemFixture } from '../../testing/calendar-item.types';
 import { fixtureDay, fixtureText } from '../../testing/calendar-text';
 
 /** Four lessons on Thursday 1 October 2026 (one cancelled), one on the 15th. */

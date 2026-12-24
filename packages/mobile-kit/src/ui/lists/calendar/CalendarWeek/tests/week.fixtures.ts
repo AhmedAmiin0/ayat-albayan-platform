@@ -1,6 +1,7 @@
 import { weekGrid } from '@ab/client-core';
 import { periodDays } from '@ab/schedule';
-import { aCalendarItem, type CalendarItemFixture } from '../../testing/calendar-item.builder';
+import { aCalendarItem } from '../../testing/calendar-item.builder';
+import type { CalendarItemFixture } from '../../testing/calendar-item.types';
 import { fixtureDay, fixtureHour, fixtureText } from '../../testing/calendar-text';
 
 export const DATES = periodDays('week', '2026-10-01');

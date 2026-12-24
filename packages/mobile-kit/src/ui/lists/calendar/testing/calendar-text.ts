@@ -1,5 +1,5 @@
 import type { CalendarDayText, CalendarItemText } from '../calendar.types';
-import type { CalendarItemFixture } from './calendar-item.builder';
+import type { CalendarItemFixture } from './calendar-item.types';
 
 /** Plain words for the kit's own tests and showcases; the apps pass their clock and names. */
 export const fixtureText: CalendarItemText<CalendarItemFixture> = {

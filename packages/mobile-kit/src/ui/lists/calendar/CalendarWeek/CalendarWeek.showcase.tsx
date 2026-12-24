@@ -2,7 +2,8 @@ import { weekGrid } from '@ab/client-core';
 import { periodDays } from '@ab/schedule';
 import { View } from 'react-native';
 import { space, useTheme } from '../../../../theme';
-import { aCalendarItem, type CalendarItemFixture } from '../testing/calendar-item.builder';
+import { aCalendarItem } from '../testing/calendar-item.builder';
+import type { CalendarItemFixture } from '../testing/calendar-item.types';
 import { fixtureDay, fixtureHour, fixtureText } from '../testing/calendar-text';
 import { CalendarWeek } from './CalendarWeek';
 

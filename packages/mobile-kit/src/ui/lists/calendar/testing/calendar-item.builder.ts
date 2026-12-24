@@ -1,12 +1,5 @@
 import type { StatusStyle } from '@ab/money';
-
-export interface CalendarItemFixture {
-  id: string;
-  starts_at: string;
-  ends_at: string;
-  name: string;
-  look: StatusStyle;
-}
+import type { CalendarItemFixture } from './calendar-item.types';
 
 const CONFIRMED: StatusStyle = { tone: 'ok', glyph: 'fill' };
 const CANCELLED: StatusStyle = { tone: 'bad', glyph: 'struck' };
