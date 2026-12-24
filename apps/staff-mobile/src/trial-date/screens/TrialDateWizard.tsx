@@ -2,9 +2,9 @@ import type { TrialHistory } from '@ab/shared';
 import type { Program } from '@ab/catalog';
 import { backOr } from '@/core/nav/back-within';
 import { useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 import { bookFailure } from '@/booking';
-import { t, BackButton, ScreenHeader } from '@ab/mobile-kit';
+import { t, BackButton, ScreenHeader, KeyboardScroll } from '@ab/mobile-kit';
 import { useClockCycle, useViewerTz } from '@/core/lib/clock';
 import { requestId as newRequestId } from '@/core/lib/http/request-id';
 import { useTrialDate } from '@/trial-date/lib/queries';
@@ -56,7 +56,11 @@ export function TrialDateWizard({ history, title, program, fallback }: TrialDate
         subtitle={book.isSuccess ? undefined : `${position} · ${stepName(step)}`}
         leading={<BackButton busy={book.isPending} onPress={back} />}
       />
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ gap: 16, paddingBottom: 32 }} keyboardShouldPersistTaps="handled">
+      <KeyboardScroll
+        testID="form-scroll"
+        style={{ flex: 1 }}
+        contentContainerStyle={{ gap: 16, paddingBottom: 32 }}
+      >
         {book.isSuccess ? (
           <TrialDateDone result={book.data} teacherName={draft.teacher?.name ?? ''} tz={draft.tz} onClose={leave} />
         ) : step === 'teacher' ? (
@@ -102,7 +106,7 @@ export function TrialDateWizard({ history, title, program, fallback }: TrialDate
             }}
           />
         )}
-      </ScrollView>
+      </KeyboardScroll>
     </>
   );
 }

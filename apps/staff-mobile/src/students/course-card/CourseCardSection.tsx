@@ -7,6 +7,7 @@ import { SectionLabel } from '@/core/ui/surface/SectionLabel';
 import { CourseActionsSection } from '@/students/course-actions/CourseActionsSection';
 import { CoursePauseSection } from '@/students/course-pause/CoursePauseSection';
 import { useCourseCard } from './course-card-api';
+import { BookCourseButton } from './BookCourseButton';
 import { CardBox } from './CardBox';
 
 interface CourseCardSectionProps {
@@ -33,6 +34,8 @@ export function CourseCardSection(props: CourseCardSectionProps) {
     <View style={{ gap: 12 }}>
       <SectionLabel>{t.courseCard.title}</SectionLabel>
       <CardBox card={card} upcoming={props.upcoming} />
+      {/* The assistant's student screen has its own wizard button above the card. */}
+      {tree === 'admin' ? <BookCourseButton studentId={studentId} card={card} /> : null}
       <SectionLabel>{t.courseCard.actions}</SectionLabel>
       <View>
         <CoursePauseSection studentId={studentId} />

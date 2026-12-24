@@ -3,9 +3,9 @@ import { CARD, CARD_TITLE } from '@/features/reporting/reports/entry-v2/v2-class
 import { pageMarksCardView } from './page-marks-card.helpers';
 import type { PageMarksCardProps } from './PageMarksCard.types';
 
-/** The lesson book's marks, one line per page, each removable before sending. */
+/** The lesson book's marks, one line per page or typed word, each removable before sending. */
 export function PageMarksCard(props: PageMarksCardProps) {
-  const { lines, remove } = pageMarksCardView(props);
+  const { lines } = pageMarksCardView(props);
   if (lines.length === 0) return null;
   return (
     <section aria-label={t.bookReport.title} data-testid="report-page-marks" className={CARD}>
@@ -24,7 +24,7 @@ export function PageMarksCard(props: PageMarksCardProps) {
               label={l.removeLabel}
               data-testid="report-page-line-remove"
               className="ms-auto"
-              onClick={() => remove(l)}
+              onClick={l.remove}
             >
               <Icon name="x" />
             </IconButton>

@@ -1843,6 +1843,7 @@ export type Database = {
       };
       expenses: {
         Row: {
+          client_request_id: string | null;
           is_draft: boolean;
           method: Database['public']['Enums']['payment_method'] | null;
           paid_on: string | null;
@@ -1861,6 +1862,7 @@ export type Database = {
           updated_at: string;
         };
         Insert: {
+          client_request_id?: string | null;
           is_draft?: boolean;
           method?: Database['public']['Enums']['payment_method'] | null;
           paid_on?: string | null;
@@ -1879,6 +1881,7 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
+          client_request_id?: string | null;
           is_draft?: boolean;
           method?: Database['public']['Enums']['payment_method'] | null;
           paid_on?: string | null;
@@ -2604,6 +2607,20 @@ export type Database = {
           },
         ];
       };
+      lesson_book_texts: {
+        Row: { body: Json; book_id: string; created_at: string; version: string };
+        Insert: { body: Json; book_id: string; created_at?: string; version: string };
+        Update: { body?: Json; book_id?: string; created_at?: string; version?: string };
+        Relationships: [
+          {
+            foreignKeyName: 'lesson_book_texts_book_id_fkey';
+            columns: ['book_id'];
+            isOneToOne: false;
+            referencedRelation: 'lesson_books';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       lesson_book_teachers: {
         Row: { book_id: string; teacher_id: string };
         Insert: { book_id: string; teacher_id: string };
@@ -2943,8 +2960,12 @@ export type Database = {
           page: number;
           student_id: string;
           w: number | null;
-          x: number;
-          y: number;
+          x: number | null;
+          y: number | null;
+          verse: number | null;
+          half: number | null;
+          word: number | null;
+          letter: number | null;
         };
         Insert: {
           book_id: string;
@@ -2960,8 +2981,12 @@ export type Database = {
           page: number;
           student_id: string;
           w?: number | null;
-          x: number;
-          y: number;
+          x?: number | null;
+          y?: number | null;
+          verse?: number | null;
+          half?: number | null;
+          word?: number | null;
+          letter?: number | null;
         };
         Update: {
           book_id?: string;
@@ -2977,8 +3002,12 @@ export type Database = {
           page?: number;
           student_id?: string;
           w?: number | null;
-          x?: number;
-          y?: number;
+          x?: number | null;
+          y?: number | null;
+          verse?: number | null;
+          half?: number | null;
+          word?: number | null;
+          letter?: number | null;
         };
         Relationships: [
           {
@@ -7673,6 +7702,10 @@ export type Database = {
       };
       wa_number_secret_name_ok: { Args: { p_name: string }; Returns: boolean };
       wa_number_secret_read: { Args: { p_id: string }; Returns: { name: string; value: string }[] };
+      wa_number_secret_read_many: {
+        Args: { p_ids: string[] };
+        Returns: { number_id: string; name: string; value: string }[];
+      };
       wa_number_secret_set: {
         Args: { p_id: string; p_name: string; p_value: string };
         Returns: undefined;
@@ -7914,6 +7947,10 @@ export type Database = {
         Args: { p_payment: string; p_amount: number; p_expected: number };
         Returns: boolean;
       };
+      payment_remove: {
+        Args: { p_payment: string };
+        Returns: boolean;
+      };
       link_family_phone: {
         Args: { p_lead: string; p_code: string; p_actor: string };
         Returns: boolean;
@@ -7990,6 +8027,17 @@ export type Database = {
         Returns: {
           created_at: string;
           id: string;
+          page_count: number;
+          title: string;
+          version: string;
+        }[];
+      };
+      lesson_room_books_of: {
+        Args: { p_kinds: string[]; p_teacher: string };
+        Returns: {
+          created_at: string;
+          id: string;
+          kind: string;
           page_count: number;
           title: string;
           version: string;

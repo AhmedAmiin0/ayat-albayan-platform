@@ -1,6 +1,11 @@
 import type { ChatListRef, ThreadView } from '@ab/shared';
 import type { ReactNode } from 'react';
-import { useThreadListsAction } from '@/features/messaging/inbox';
+import {
+  CopyPhoneButton,
+  showsPhone,
+  useInboxMode,
+  useThreadListsAction,
+} from '@/features/messaging/inbox';
 import { SalesChatButtons } from '@/features/sales/sales-money/SalesChatActions';
 import { useSalesFamilyActions } from '@/features/sales/sales-money/use-sales-family-actions';
 
@@ -18,7 +23,12 @@ export interface SalesChatFrameProps {
 export function SalesChatFrame({ thread, lists, compact, children }: SalesChatFrameProps) {
   const { primary, items, dialogs } = useSalesFamilyActions({ thread, compact });
   const listsAction = useThreadListsAction(thread.phone_e164, lists);
-  const all = listsAction.item ? [...items, listsAction.item] : items;
+  const mode = useInboxMode();
+  // Below 900px «copy number» is also here: below 640px the header drops its icon for the name.
+  const copy = compact && showsPhone(mode) ? [
+    <CopyPhoneButton key="copy-phone" phone={thread.phone_e164} variant="item" />,
+  ] : [];
+  const all = [...items, ...(listsAction.item ? [listsAction.item] : []), ...copy];
   return (
     <>
       {children(<SalesChatButtons primary={primary} items={all} />)}

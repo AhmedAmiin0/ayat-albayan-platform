@@ -5,7 +5,7 @@ import { t } from '@ab/mobile-kit';
 import { localDay } from '@/core/lib/money/format';
 import { renderWithQuery } from '@/test/query';
 import { dropDay, pickDay } from '@/booking/testing/course-days';
-import { fakeCourseApi, isDisabled, press } from '@/sales-course/testing/course-test-utils';
+import { fakeCourseApi, isDisabled, press, salesClient } from '@/sales-course/testing/course-test-utils';
 import { CourseScreen } from '@/sales-course/screens/CourseScreen';
 import { courseView, SUB_ID } from '@/sales-course/testing/fixtures';
 import { fakeNow } from '@/test/fake-now';
@@ -50,7 +50,7 @@ beforeEach(() => {
 afterEach(() => jest.useRealTimers());
 
 test('days go down to one and up to the plan’s two; a third is refused aloud', async () => {
-  await renderWithQuery(<CourseScreen />);
+  await renderWithQuery(<CourseScreen />, salesClient());
   await fireEvent.press(await screen.findByText(maryam.display_name_ar));
   await pickDay(6, '10:00');
   await pickDay(0, '17:00');
@@ -64,7 +64,7 @@ test('days go down to one and up to the plan’s two; a third is refused aloud',
 });
 
 test('Saturday only at 10:00: the review notes the fewer days, ends on the 8th week, and books', async () => {
-  await renderWithQuery(<CourseScreen />);
+  await renderWithQuery(<CourseScreen />, salesClient());
   await fireEvent.press(await screen.findByText(maryam.display_name_ar));
   await pickDay(6, '10:00');
   await press('button', t.booking.next);

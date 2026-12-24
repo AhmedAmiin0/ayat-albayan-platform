@@ -128,3 +128,14 @@ test('a lost reply: the retry re-sends the same clientRequestId; the next paymen
   expect(retry).toBe(lost);
   expect(next).not.toBe(lost);
 });
+
+test('a recorded payment makes the packages and receivables lists stale', async () => {
+  mockApiSend.mockResolvedValue(payment({ id: 'p2' }));
+  const { client, wrapper } = setup();
+  const lists = [['subscriptions', 'list', { page: 1 }], ['receivables']];
+  lists.forEach((key) => client.setQueryData(key, { items: [] }));
+  const { result } = await renderHook(() => useRecordPayment('s1'), { wrapper });
+  await act(async () => result.current.mutate(input));
+  await waitFor(() => expect(result.current.isSuccess).toBe(true));
+  lists.forEach((key) => expect(client.getQueryState(key)?.isInvalidated).toBe(true));
+});

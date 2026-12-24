@@ -38,7 +38,14 @@ export function CardLessons(props: CardLessonsProps) {
           </ul>
         </Drawer>
       )}
-      {v.open && <CardLessonDrawer lesson={v.open} onClose={v.closeLesson} onDone={props.onDone} />}
+      {v.open && (
+        <CardLessonDrawer
+          studentId={props.studentId}
+          lesson={v.open}
+          onClose={v.closeLesson}
+          onDone={props.onDone}
+        />
+      )}
     </section>
   );
 }

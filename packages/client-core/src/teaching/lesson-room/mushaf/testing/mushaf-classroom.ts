@@ -5,15 +5,26 @@ import type { MushafSender } from '../model';
 interface JoinOptions {
   page?: number;
   saved?: MushafSaved;
+  /** What this joiner sends is lost for this long, as right after a LiveKit full reconnect. */
+  lostForMs?: number;
 }
 
 /** A memory room where each joiner gets a store already connected to it. */
 export function aClassroom() {
   const room = createMemoryMushafRoom();
+  const offs = new Map<MushafStore, () => void>();
+  const connect = (mushaf: MushafStore, lostForMs?: number) =>
+    offs.set(mushaf, connectMushaf(mushaf, room.join(mushaf.me, { lostForMs: lostForMs ?? 0 })));
   const join = (who: MushafSender, options: JoinOptions = {}): MushafStore => {
     const mushaf = createMushafStore(who, options.page, options.saved);
-    connectMushaf(mushaf, room.join(who));
+    connect(mushaf, options.lostForMs);
     return mushaf;
   };
-  return { room, join };
+  /** The same viewer drops off the room and comes back on a new channel. */
+  const rejoin = (mushaf: MushafStore, lostForMs = 0) => {
+    offs.get(mushaf)?.();
+    room.leave(mushaf.me.identity);
+    connect(mushaf, lostForMs);
+  };
+  return { room, join, rejoin };
 }

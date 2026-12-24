@@ -1,4 +1,5 @@
-// Every id route a teacher, family or sales login can call is mapped in
+// Every id route a teacher, family or sales login can call (an id in the path, or an owned id
+// in a query or a body) is mapped in
 // apps/api/src/common/auth/ownership/owned-routes.json to the test that sends it someone else's
 // id. The api test ownership.guard.test.ts fails on a walked route the map lacks; this gate fails
 // on an entry that names no existing test file or a test that asserts no 403/404. No baseline.
@@ -11,7 +12,8 @@ import { readJson } from '../ci-checks/lint/json-file.mjs';
 
 const FILE = join('apps', 'api', 'src', 'common', 'auth', 'ownership', 'owned-routes.json');
 const testFile = z.string().regex(/^apps\/api\/src\/.+\.test\.ts$/);
-export const mapSchema = z.record(z.string().regex(/^[A-Z]+ \/\S*:\S*$/), testFile);
+/** 'GET /x/:id', or 'POST /x?fieldId' for an id sent in a query or a body. */
+export const mapSchema = z.record(z.string().regex(/^[A-Z]+ \/\S*(:\S*|\?\w+)$/), testFile);
 const DENIAL = /\b40[34]\b|ForbiddenException|NotFoundException/;
 
 const problemOf = (read) => (file) => {

@@ -24,6 +24,11 @@ const words = () => t.reports.v2.suggest;
 // A sent report stores untouched suggestions in Arabic (the bundle, or its overrides).
 const storedWords = () => [BUNDLES.ar.reports.v2.suggest, t.reports.v2.suggest];
 
+const AWAY = ['absent', 'excused'] as const;
+/** Absent or excused shows the one absence card instead of the content sections. */
+const awayOf = (attendance: V2Values['attendance']) =>
+  AWAY.find((a) => a === attendance) ?? null;
+
 /**
  * One student's v2 report (docs/design/report-form): local values, debounced autosave to
  * /reports/:id/v2/draft while a draft, and the send with the API's own check first (v2Problem).
@@ -41,6 +46,9 @@ export function useReportEntryV2(initial: ReportView, studentProgram: Program, o
   // drop any.
   const keep = useKeptMarks(initial);
   const values = { ...ownValues, content: keep(ownValues.content) };
+  const bodyText = JSON.stringify(v2DraftBody(values));
+  // An edit of a sent report lives only in this state (no autosave): what was sent, to compare.
+  const [sentText, setSentText] = useState(bodyText);
   const [problem, setProblem] = useState<string | null>(null);
   const mode = useReportMode(report, opened);
   const submit = useMutation({
@@ -48,7 +56,9 @@ export function useReportEntryV2(initial: ReportView, studentProgram: Program, o
     onSuccess: async (view) => {
       setReport(view);
       mode.sent();
-      setValues(v2ValuesOf(view, studentProgram, storedWords()));
+      const next = v2ValuesOf(view, studentProgram, storedWords());
+      setValues(next);
+      setSentText(JSON.stringify(v2DraftBody({ ...next, content: keep(next.content) })));
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: LESSONS_KEY }),
         queryClient.invalidateQueries({ queryKey: REPORTS_KEY }),
@@ -98,6 +108,8 @@ export function useReportEntryV2(initial: ReportView, studentProgram: Program, o
     saveNow: draft.saveNow,
     setAttachments,
     mode,
+    away: awayOf(values.attendance),
+    unsaved: mode.mode === 'editing' && bodyText !== sentText,
   };
 }
 

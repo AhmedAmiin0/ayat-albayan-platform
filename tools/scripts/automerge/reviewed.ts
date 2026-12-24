@@ -3,12 +3,17 @@ import type { ChangedFile, Facts, IssueEvent } from './facts.schemas.ts';
 /** Set after a review of the head; a later push needs a new review. */
 export const REVIEWED = 'reviewed';
 
-/** Deploys, migrations, the package layer table and these merge rules: the owner merges them. */
+/**
+ * Deploys, migrations, the package layer table, the keys that lock the nightly copy of the database
+ * (docs/backups.md) and these merge rules: the owner merges them.
+ */
 export const OWNER_ONLY: readonly string[] = [
   '.github/workflows/deploy-staging.yml',
   '.github/workflows/db-migrate.yml',
   '.github/workflows/lane-automerge.yml',
   'refactor/guards/packages.json',
+  'tools/scripts/storage/database/owner-keys.txt',
+  'tools/scripts/storage/database/keys.sh',
   'tools/scripts/automerge/',
   'tools/scripts/ci-checks/lane-automerge.test.mjs',
 ];
@@ -26,8 +31,7 @@ const newest = (events: readonly IssueEvent[], match: (e: IssueEvent) => boolean
   latest(events.filter(match).map((e) => Date.parse(e.created_at)));
 const reviewedAt = (f: Facts): number =>
   newest(f.events, (e) => e.event === 'labeled' && e.label === REVIEWED);
-const forcedAt = (f: Facts): number =>
-  newest(f.events, (e) => e.event === 'head_ref_force_pushed');
+const forcedAt = (f: Facts): number => newest(f.events, (e) => e.event === 'head_ref_force_pushed');
 /** The first suite on the head: when GitHub saw it pushed. */
 const headAt = (f: Facts): number => earliest(f.suites.map((s) => Date.parse(s.created_at)));
 

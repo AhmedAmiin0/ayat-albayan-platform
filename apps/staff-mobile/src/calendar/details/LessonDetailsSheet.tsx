@@ -66,7 +66,7 @@ export function LessonDetailsSheet<L extends DetailsLesson>(props: LessonDetails
                   hereStudentId={hereStudentId}
                   onReport={onReport}
                 />
-                <DetailsAbout lesson={lesson} role={role} />
+                <DetailsAbout lesson={lesson} role={role} onLeave={onClose} />
               </>
             ) : null}
           </KeyboardScroll>

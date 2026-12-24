@@ -65,4 +65,5 @@ overrides:
   react-dom: 19.2.3
   '@types/react-dom': ~19.2.3
 patchedDependencies:
+  '@livekit/react-native-webrtc@144.2.0': patches/@livekit__react-native-webrtc@144.2.0.patch
   expo-sharing@57.0.24: patches/expo-sharing@57.0.24.patch

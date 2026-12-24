@@ -1,5 +1,6 @@
 import { equivalentSlots, linkMessageTemplate } from '@ab/client-core';
 import type { PaymentLinkView } from '@ab/shared';
+import { counted } from '@ab/core';
 import { formatAmount } from '@ab/money';
 import { currencySymbol } from '@/features/finance/subscriptions';
 import { t } from '@ab/web-kit';
@@ -32,7 +33,7 @@ export function linkMessage(
   });
   return fillText(template, {
     student: link.student.name,
-    lessons: link.lessons,
+    lessons: counted(t.schedule.lessonCount, link.lessons),
     ...moneySlots(link.amount, link.currency),
     ...equivalentOf(link),
     url: link.url,

@@ -3,7 +3,7 @@ import { SwitchTrack, switchInputClass } from '@/components/settings/fields/Swit
 import { Button, FormAlert, t } from '@ab/web-kit';
 import type { TestFlagTarget } from '@ab/client-core';
 import { testFlagError } from './test-flag.api';
-import { useSetTestFlag } from './use-test-flag';
+import { useMaySetTestFlag, useSetTestFlag } from './use-test-flag';
 
 const T = t.testAccounts;
 const LABEL: Readonly<Record<TestFlagTarget, string>> = {
@@ -15,7 +15,7 @@ export interface TestFlagSwitchProps {
   target: TestFlagTarget;
   /** The login or student: its id and its is_test (absent = real). */
   row: { id: string; is_test?: boolean };
-  /** The caller's write permission: without it nothing is shown. */
+  /** The caller's write permission: without it (or the admin base role) nothing is shown. */
   enabled?: boolean;
 }
 
@@ -26,7 +26,8 @@ export function TestFlagSwitch({ target, row, enabled = true }: TestFlagSwitchPr
   const settled = { onSettled: () => setAsked(null) };
   const confirm = (next: boolean) => save.mutate({ id: row.id, isTest: next }, settled);
   const shown = asked ?? row.is_test === true;
-  if (!enabled) return null;
+  const may = useMaySetTestFlag();
+  if (!enabled || !may) return null;
   return (
     <div className="grid gap-2">
       <label className="inline-flex min-h-11 items-center gap-3 text-sm text-ink sm:min-h-0">

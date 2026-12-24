@@ -59,6 +59,7 @@ export const BoardIcon = draw(['M3 4.5h18v11H3z', 'M12 15.5V20M8 20h8']);
 export const UndoIcon = draw(['M9 14 4 9l5-5', 'M4 9h10.5a5.5 5.5 0 0 1 0 11H11'], true);
 export const EraserIcon = draw(['m7 21-4-4L14 6l7 7-8 8Z', 'M10 10l7 7M7 21h14']);
 export const ClearIcon = draw(['M4 7h16M10 11v6M14 11v6', 'M6 7l1 13h10l1-13M9 7V4h6v3']);
+export const MoreIcon = draw(['M4.5 12h1M11.5 12h1M18.5 12h1']);
 export const CloseIcon = draw(['M6 6l12 12M18 6 6 18']);
 /** A phone screen with an arrow out: share one's screen. */
 export const ScreenIcon = draw(['M7 3h10v18H7z', 'M12 14V8M9.5 10.5 12 8l2.5 2.5', 'M11 18h2']);

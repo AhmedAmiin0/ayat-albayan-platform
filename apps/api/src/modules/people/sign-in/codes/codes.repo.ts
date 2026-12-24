@@ -1,14 +1,12 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { done, maybe, one, pgError, rows } from '@/common/db/errors';
+import { codePurposeSchema } from './code-purpose.schemas';
 import type { CodePurpose, CodeStore, LiveCode, NewCode, PhoneStats, Subject } from '@/modules/people/sign-in/sign-in.ports';
 
 const DAY_MS = 24 * 3600_000;
 const QUARTER_MS = 15 * 60_000;
-const PURPOSES: readonly CodePurpose[] = [
-  'sign_in', 'reset_password', 'set_password', 'report_view', 'short_link',
-];
-const asPurpose = (p: string): CodePurpose => PURPOSES.find((x) => x === p) ?? 'sign_in';
+const asPurpose = (p: string): CodePurpose => codePurposeSchema.catch('sign_in').parse(p);
 
 /** CodeStore on the service-role client (migration 771: login_codes, login_code_take / _spend). */
 @Injectable()
@@ -65,20 +63,29 @@ export class CodesRepo implements CodeStore {
     done(await this.db.from('login_codes').update(patch).eq('id', id));
   }
 
-  async failedLastHour(now: Date): Promise<number> {
+  async failedLastHour(now: Date, purposes: readonly CodePurpose[]): Promise<number> {
     const since = new Date(now.getTime() - 3600_000).toISOString();
-    const data = rows(await this.db.from('login_codes').select('attempts, used_at').gte('created_at', since));
+    const data = rows(await this.db
+      .from('login_codes')
+      .select('attempts, used_at')
+      .gte('created_at', since)
+      .in('purpose', [...purposes]));
     return data.reduce((n, r) => n + r.attempts - (r.used_at ? 1 : 0), 0);
   }
 
   /** The phone's codes of the last 24 hours; a spent code's last attempt was the right one. */
-  async phoneStats(phone: string, now: Date): Promise<PhoneStats> {
+  async phoneStats(
+    phone: string,
+    now: Date,
+    purposes: readonly CodePurpose[],
+  ): Promise<PhoneStats> {
     const since = new Date(now.getTime() - DAY_MS).toISOString();
     const data = rows(await this.db
       .from('login_codes')
       .select('created_at, attempts, used_at')
       .eq('phone_e164', phone)
-      .gte('created_at', since));
+      .gte('created_at', since)
+      .in('purpose', [...purposes]));
     const quarter = now.getTime() - QUARTER_MS;
     return {
       sentLast15Min: data.filter((r) => new Date(r.created_at).getTime() > quarter).length,

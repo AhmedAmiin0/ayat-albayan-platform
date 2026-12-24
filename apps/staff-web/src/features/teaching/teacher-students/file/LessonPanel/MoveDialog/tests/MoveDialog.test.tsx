@@ -31,6 +31,8 @@ const show = () => {
   return { onDone, onClose };
 };
 const save = () => fireEvent.click(screen.getByRole('button', { name: w.submit }));
+const pickTime = (value: string) =>
+  fireEvent.change(screen.getByLabelText(w.time), { target: { value } });
 
 describe('the teacher reschedule dialog', () => {
   afterEach(() => mockApi.reset());
@@ -40,7 +42,7 @@ describe('the teacher reschedule dialog', () => {
     const { onDone } = show();
     expect(screen.getByLabelText<HTMLInputElement>(w.date).value).toBe('2026-12-20');
     expect(screen.getByLabelText<HTMLSelectElement>(w.time).value).toBe('16:00');
-    fireEvent.change(screen.getByLabelText(w.time), { target: { value: '18:30' } });
+    pickTime('18:30');
     fireEvent.change(screen.getByLabelText(w.reason), { target: { value: 'سفر' } });
     save();
     await vi.waitFor(() => expect(onDone).toHaveBeenCalledWith(w.moved));
@@ -54,9 +56,10 @@ describe('the teacher reschedule dialog', () => {
   it('no reason typed: none is sent', async () => {
     mockApi.onWrite(async () => ({ id: LESSON }));
     const { onDone } = show();
+    pickTime('18:30');
     save();
     await vi.waitFor(() => expect(onDone).toHaveBeenCalled());
-    expect(mockApi.writes()[0]?.body).toEqual({ startsAt: '2026-12-20T14:00:00.000Z' });
+    expect(mockApi.writes()[0]?.body).toEqual({ startsAt: '2026-12-20T16:30:00.000Z' });
   });
 
   it.each([
@@ -68,9 +71,20 @@ describe('the teacher reschedule dialog', () => {
       throw error;
     });
     const { onDone } = show();
+    pickTime('18:30');
     save();
     expect(await screen.findByText(w.errors[problem])).toBeTruthy();
     expect(onDone).not.toHaveBeenCalled();
+  });
+
+  it('the current time cannot be saved: the family would hear of a move that is none', () => {
+    show();
+    const button = screen.getByRole<HTMLButtonElement>('button', { name: w.submit });
+    expect(button.disabled).toBe(true);
+    pickTime('18:30');
+    expect(button.disabled).toBe(false);
+    pickTime('16:00');
+    expect(button.disabled).toBe(true);
   });
 
   it('an empty day cannot be saved', () => {

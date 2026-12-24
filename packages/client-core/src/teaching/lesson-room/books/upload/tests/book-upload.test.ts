@@ -3,16 +3,9 @@ import { describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../../../../../core/http';
 import { parsedCall } from '../../../../../core/http/testing/answering-call';
 import { aLessonBook, aPdf } from '../../testing/lesson-book.builder';
-import { bookTitleOf, failureOf, sha256Hex, tooLarge, uploadOwnBook } from '..';
+import { bookTitleOf, failureOf, refusalOf, uploadOwnBook } from '..';
 
 describe("a teacher's own PDF upload (docs/74)", () => {
-  it('hashes the bytes as lower-case sha256 hex', async () => {
-    const bytes = new TextEncoder().encode('abc').buffer;
-    expect(await sha256Hex(bytes)).toBe(
-      'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad',
-    );
-  });
-
   it('names the book after the file, without its extension', () => {
     expect(bookTitleOf('نور البيان.pdf')).toBe('نور البيان');
     expect(bookTitleOf('  Worksheet 3.PDF ')).toBe('Worksheet 3');
@@ -20,9 +13,17 @@ describe("a teacher's own PDF upload (docs/74)", () => {
     expect(bookTitleOf(`${'ب'.repeat(200)}.pdf`)).toHaveLength(BOOK_TITLE_MAX);
   });
 
-  it('refuses a file over the size setting before sending anything', () => {
-    expect(tooLarge(60 * 1024 * 1024, 60)).toBe(false);
-    expect(tooLarge(60 * 1024 * 1024 + 1, 60)).toBe(true);
+  it('refuses a file over the size setting, or one that is not a PDF, before sending', () => {
+    const pdf = (size: number) => ({ name: 'a.pdf', type: 'application/pdf', size });
+    expect(refusalOf(pdf(10 * 1024 * 1024), 10)).toBeNull();
+    expect(refusalOf(pdf(10 * 1024 * 1024 + 1), 10)).toBe('too_large');
+    expect(refusalOf({ name: 'a.png', type: 'image/png', size: 10 }, 10)).toBe('not_pdf');
+    expect(refusalOf(pdf(0), 10)).toBe('not_pdf');
+  });
+
+  it('takes a .pdf the system gave no type by its name, and nothing else untyped', () => {
+    expect(refusalOf({ name: 'Book.PDF ', type: '', size: 10 }, 10)).toBeNull();
+    expect(refusalOf({ name: 'book.docx', type: '', size: 10 }, 10)).toBe('not_pdf');
   });
 
   it('asks for a slot with the hash, uploads the PDF, then reports it uploaded', async () => {

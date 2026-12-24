@@ -93,3 +93,8 @@ test('below the admin’s lowest amount: the API’s refusal is said', async () 
   await save();
   expect(await screen.findByText(t.paymentLinks.error.discount_too_large)).toBeTruthy();
 });
+
+test('the keyboard never hides the price field or the save: the form scrolls them into view', async () => {
+  await renderWithQuery(<SalesSubscribeScreen />);
+  expect(screen.getByTestId('form-scroll').props.bottomOffset).toBeGreaterThan(0);
+});

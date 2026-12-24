@@ -10,8 +10,12 @@ import {
   lessonBookSchema,
   lessonRoomBookListSchema,
 } from './books.schemas';
+import { bookTextRequestSchema, typedBookTextSchema } from './typed';
 
 const byId = z.object({ id: z.uuid() });
+const byBook = z.object({ id: z.uuid(), bookId: z.uuid() });
+/** `typed=1`: the client shows typed books too; one that does not ask gets PDF books only. */
+const roomListQuery = z.object({ typed: z.literal('1').optional() });
 const manage = { permissions: ['books.manage'], tags: ['books'] } as const;
 
 /** The lesson library (docs/74): the admin's books. Nothing is ever deleted. */
@@ -50,6 +54,14 @@ export const bookLibraryRoutes = {
     response: lessonBookSchema,
     ...manage,
   }),
+  /** A typed book's current text, enabled or not, so the admin reads it before switching it on. */
+  text: defineRoute({
+    method: 'GET',
+    path: '/books/:id/text',
+    params: byId,
+    response: typedBookTextSchema,
+    ...manage,
+  }),
   /** A failed book back to processing; the same job key runs again. 409 unless failed. */
   retry: defineRoute({
     method: 'POST',
@@ -79,6 +91,7 @@ export const lessonBookRoutes = {
     method: 'GET',
     path: '/lessons/:id/books',
     params: byId,
+    query: roomListQuery,
     response: lessonRoomBookListSchema,
     permissions: ['classroom.host'],
     tags: ['books'],
@@ -90,9 +103,19 @@ export const lessonBookRoutes = {
   pages: defineRoute({
     method: 'POST',
     path: '/lessons/:id/books/:bookId/pages',
-    params: z.object({ id: z.uuid(), bookId: z.uuid() }),
+    params: byBook,
     body: bookPagesRequestSchema,
     response: bookPagesSchema,
+    isPublic: true,
+    tags: ['books'],
+  }),
+  /** A typed book's text, to the callers and on the terms of `pages` (docs/74 Phase 2). */
+  text: defineRoute({
+    method: 'POST',
+    path: '/lessons/:id/books/:bookId/text',
+    params: byBook,
+    body: bookTextRequestSchema,
+    response: typedBookTextSchema,
     isPublic: true,
     tags: ['books'],
   }),

@@ -1,14 +1,19 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { PushService, type PushTarget } from '@/common/push/push.service';
 import { REPORT_LOOKBACK_MIN, FamilyPushRepo } from './family-push.repo';
-import { lessonStartingPushes, reportSentPushes, windowJustOpened } from './family-push.plan';
+import {
+  lessonStartingPushes,
+  reportSentPushes,
+  unnotified,
+  windowJustOpened,
+} from './family-push.plan';
 
 export interface FamilyPushSummary {
   /** Lessons whose join window just opened. */
   lessons: number;
   /** Reports sent to the family in the lookback. */
   reports: number;
-  /** Push targets handed to PushService (a repeat is a no-op there: its dedup key). */
+  /** Push targets handed to PushService: only logins with no row yet (its dedup key). */
   targets: number;
 }
 
@@ -34,11 +39,18 @@ export class FamilyPushService {
     const opened = near.filter((l) => windowJustOpened(l, now, win));
     const since = new Date(now.getTime() - REPORT_LOOKBACK_MIN * MIN_MS);
     const reports = await this.repo.reportsSentSince(since);
-    const targets: PushTarget[] = [
+    const planned: PushTarget[] = [
       ...opened.flatMap(lessonStartingPushes),
       ...reports.flatMap(reportSentPushes),
     ];
+    const targets = unnotified(planned, await this.told(planned, since));
     for (const target of targets) await this.push.notifyProfiles(target);
     return { lessons: opened.length, reports: reports.length, targets: targets.length };
+  }
+
+  /** A failed read skips nothing: PushService's dedup key still stops a second push. */
+  private told(planned: readonly PushTarget[], since: Date): Promise<ReadonlySet<string>> {
+    const profileIds = planned.flatMap((t) => t.profileIds);
+    return this.repo.notified({ profileIds, since }).catch(() => new Set<string>());
   }
 }

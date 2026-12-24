@@ -75,6 +75,24 @@ function chatControl(chat: RoomChat | null, locked: boolean, explain: () => void
   return { unread: locked ? 0 : chat.unread, open: locked ? explain : chat.open };
 }
 
+interface BrowserExit {
+  exit: () => void;
+  leave: () => void;
+  onExit: () => void;
+  onBrowser: (() => void) | undefined;
+}
+
+/** Open in the browser: the guard lets this back pass, the room is left, then the web opens. */
+function browserOf({ exit, leave, onExit, onBrowser }: BrowserExit): (() => void) | null {
+  if (!onBrowser) return null;
+  return () => {
+    exit();
+    leave();
+    onExit();
+    onBrowser();
+  };
+}
+
 /** Leaving stays on the screen; only back exits. */
 export function useRoomFlow(props: RoomScreenInput) {
   const { onExit, host, chat, presence, backSource, onBrowser, ...rest } = props;
@@ -95,7 +113,7 @@ export function useRoomFlow(props: RoomScreenInput) {
     onEnded: session.endedForAll,
     endOpensAt: endOpensOf(session.joined),
   });
-  useLeaveGuard(backSource, live, () => setSheet('leave'));
+  const exit = useLeaveGuard(backSource, live, () => setSheet('leave'));
   const leave = () => {
     setSheet(null);
     session.leave();
@@ -116,13 +134,7 @@ export function useRoomFlow(props: RoomScreenInput) {
     closeSheet: () => setSheet(null),
     leave,
     back: onExit,
-    browser: onBrowser
-      ? () => {
-          leave();
-          onExit();
-          onBrowser();
-        }
-      : null,
+    browser: browserOf({ exit, leave, onExit, onBrowser }),
     chat: chatControl(chat ?? null, lockedChat(session.joined), () => setSheet('chatLocked')),
   };
 }

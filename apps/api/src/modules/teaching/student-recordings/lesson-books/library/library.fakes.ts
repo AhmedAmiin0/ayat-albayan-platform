@@ -7,10 +7,16 @@ import { TeachersRepo } from '@/modules/people/teachers';
 import { BookRenderJob } from '@/modules/teaching/student-recordings/lesson-books/render';
 import {
   BooksRepo,
+  BookTextsRepo,
   BooksSettings,
   type BookRow,
 } from '@/modules/teaching/student-recordings/lesson-books/store';
-import { aBook, TEACHER_OF } from '@/modules/teaching/student-recordings/lesson-books/testing';
+import {
+  aBook,
+  aTypedBook,
+  TEACHER_OF,
+} from '@/modules/teaching/student-recordings/lesson-books/testing';
+import type { TypedBook } from '@ab/shared';
 import { bootBooks } from '@/modules/teaching/student-recordings/lesson-books/testing/book-boot.fakes';
 import { BookLibraryModule } from './library.module';
 
@@ -41,7 +47,8 @@ function fakes() {
   const teachers = { idByProfile: vi.fn(async (id: string) => TEACHER_OF[id] ?? null) };
   const settings = { read: vi.fn(async () => ({ books_max_mb: 60, books_max_pages: 400 })) };
   const job = { kick: vi.fn(async () => undefined) };
-  return { repo, storage, teachers, settings, job };
+  const texts = { text: vi.fn(async (): Promise<TypedBook | null> => aTypedBook()) };
+  return { repo, storage, teachers, settings, job, texts };
 }
 
 export async function libraryApp() {
@@ -56,6 +63,8 @@ export async function libraryApp() {
     .overrideProvider(BooksSettings)
     .useValue(f.settings)
     .overrideProvider(BookRenderJob)
-    .useValue(f.job);
+    .useValue(f.job)
+    .overrideProvider(BookTextsRepo)
+    .useValue(f.texts);
   return { ...(await bootBooks(builder)), ...f };
 }

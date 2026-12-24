@@ -16,7 +16,9 @@ export interface FilterPillsProps<V extends string> {
   wrap?: boolean;
   /**
    * One row spread across the width with tighter pills (canvas ChatXFamilyEntry: five sections in
-   * 358pt); it still scrolls sideways when a larger text size cannot fit them.
+   * 358pt); it still scrolls sideways when a larger text size cannot fit them. Only where the strip
+   * is given its width (a column, a flex: 1 wrapper): as an unsized child of a row its growing
+   * strip takes the whole row on Android, and the siblings get none.
    */
   fit?: boolean;
   /**

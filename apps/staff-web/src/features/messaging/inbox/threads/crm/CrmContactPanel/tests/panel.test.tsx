@@ -1,8 +1,8 @@
 import type { Permission } from '@ab/catalog';
-import type { StaffTree } from '@ab/client-core';
+import { crmInboxKeys, type StaffTree } from '@ab/client-core';
 import type { ThreadLesson } from '@ab/shared';
 import { aNote } from '@ab/shared/testing';
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mockCall } from '@ab/testing/mock-call';
 import { t } from '@ab/web-kit';
@@ -77,13 +77,21 @@ describe('the contact panel', () => {
     expect(p.textContent).not.toMatch(/ر\.س|SAR|صفقة|باقة/);
   });
 
-  it('a chat not opened from the gated list has no panel', () => {
-    renderCrm(<CrmContactPanel phone="+966598917071" lessons={[]} />, {
+  it.each([
+    ['a chat opened from a link has its panel', ID, 1],
+    ['a chat with no conversation yet has none', null, 0],
+  ])('%s', async (_name, conversation_id, panels) => {
+    mockApi.answer('GET', '/threads/%2B966598917071/conversation', {
+      conversation_id,
+      server_now: NOW,
+    });
+    const client = renderCrm(<CrmContactPanel phone="+966598917071" lessons={[]} />, {
       role: 'admin',
       keys: ADMIN_KEYS,
     });
-    expect(screen.queryByRole('complementary')).toBeNull();
-    expect(mockApi.requests()).toEqual([]);
+    const lookup = crmInboxKeys.conversation('+966598917071');
+    await waitFor(() => expect(client.getQueryData(lookup)).toBeTruthy());
+    await waitFor(() => expect(screen.queryAllByRole('complementary')).toHaveLength(panels));
   });
 
   it('contacts switch off: exactly today’s panel, not one contacts request', async () => {

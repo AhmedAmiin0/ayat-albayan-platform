@@ -1,5 +1,7 @@
 export {
+  kindStyle,
   kindSwatch,
+  letterStyle,
   markSign,
   signStyle,
   SWATCH_BOX,

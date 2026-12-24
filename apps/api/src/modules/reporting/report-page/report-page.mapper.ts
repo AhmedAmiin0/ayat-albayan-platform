@@ -8,6 +8,7 @@ import {
   type Rubric,
 } from '@ab/shared';
 import type { Grade } from '@ab/catalog';
+import { packageSlot } from '@/modules/reporting/report-pdf';
 import type { PageFacts, PageReportRow } from './report-page.types';
 
 /** What the storage signed: each attachment's URL by path, and the PDF's (null while not ready). */
@@ -63,7 +64,11 @@ export function toPageView(input: {
     public_id: row.public_id,
     student: { name: facts.student.name },
     teacher: { name: facts.teacher.display_name_ar },
-    lesson: { starts_at: facts.lesson.starts_at, ends_at: facts.lesson.ends_at },
+    lesson: {
+      starts_at: facts.lesson.starts_at,
+      ends_at: facts.lesson.ends_at,
+      slot: packageSlot(facts.packageN, facts.packages),
+    },
     tz: facts.student.tz,
     report: pageReport(row),
     attachments: pageFiles(row, urls),

@@ -10,6 +10,7 @@ import type { KapsoHold } from './kapso-hold';
 import type { AppSendExpiry, ReopenCancel } from './manual-send';
 import type { ReopenAudit } from './reopen-audit';
 import type { ReopenRow } from './reopen-state';
+import type { LineInbounds, MovedReopen, ReopenLine, ReopenLineRepo } from './reopen-line';
 import { ReopenRequest } from './reopen-request';
 import { WindowHold } from './window-hold';
 import { WindowRelease } from './window-release';
@@ -57,7 +58,6 @@ export function windowFakes() {
     note: vi.fn(async () => undefined),
     fail: vi.fn(async () => undefined),
     waiting: vi.fn(async () => []),
-    lastChatInbound: vi.fn(async () => new Map<string, string>()),
     release: vi.fn(async (ids: readonly string[]) => ids.length),
   };
   const approved = vi.fn(async (key: string): Promise<TemplateView | null> =>
@@ -77,8 +77,15 @@ export function windowFakes() {
   );
   const audit = { record: vi.fn(async () => undefined) };
   request.audit = audit as unknown as ReopenAudit;
+  const reopenLine = { from: vi.fn(async (): Promise<MovedReopen | null> => null) };
+  request.lines = reopenLine as unknown as ReopenLine;
   const expiry = { run: vi.fn(async () => 0) };
-  const release = new WindowRelease(asRepo, expiry as unknown as AppSendExpiry);
+  const lineRepo = {
+    inbounds: vi.fn(async () => new Map<string, LineInbounds>()),
+    teacherWaiting: vi.fn(async () => false),
+  };
+  const asLines = lineRepo as unknown as ReopenLineRepo;
+  const release = new WindowRelease(asRepo, expiry as unknown as AppSendExpiry, asLines);
   const hold = new WindowHold(
     asRepo,
     request,
@@ -88,7 +95,8 @@ export function windowFakes() {
   const kapso = { reopen: vi.fn(async (): Promise<string | null> => null) };
   hold.kapso = kapso as unknown as KapsoHold;
   const parts = { repo, approved, approvedCached, settings, dispatch, cancels, expiry, audit };
-  return { ...parts, hold, request, release, kapso };
+  const lines = { reopenLine, lineRepo };
+  return { ...parts, ...lines, hold, request, release, kapso };
 }
 
 /** A reopen template row of PHONE (today, 2026-11-03 in Riyadh), as WindowRepo.reopens reads it. */
@@ -102,4 +110,16 @@ export function reopenOf(over: Partial<ReopenRow> = {}): ReopenRow {
     dedup_key: `reopen:${PHONE}:2026-11-03`,
     ...over,
   };
+}
+
+/** thread_summaries of one phone, as ReopenLineRepo.inbounds reads it. */
+export function inboundsOf(
+  phone: string,
+  at: { chat?: string; notifications?: string },
+): Map<string, LineInbounds> {
+  const lines = {
+    last_chat_inbound_at: at.chat ?? null,
+    last_notifications_inbound_at: at.notifications ?? null,
+  };
+  return new Map([[phone, lines]]);
 }

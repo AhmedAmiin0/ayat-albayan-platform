@@ -22,6 +22,7 @@ const RULES: Readonly<Record<BookMessageType, Rule>> = {
   sync: leaders,
   mark: leadersOrAllowedStudents,
   unmark: leadersOrAllowedStudents,
+  wmark: leadersOrAllowedStudents,
   hl: leadersOrAllowedStudents,
   unhl: leadersOrAllowedStudents,
   point: leadersOrAllowedStudents,

@@ -8,7 +8,11 @@ const mockSdk = () => {
   mockSdkLoaded();
   return { registerGlobals: () => mockRegister() };
 };
-const mockClient = () => ({ Room: jest.fn() });
+const mockStart = jest.fn();
+const mockClient = () => ({
+  Room: jest.fn(),
+  CriticalTimers: { setTimeout: mockStart, clearTimeout: jest.fn() },
+});
 jest.mock('@livekit/react-native', () => mockSdk(), { virtual: true });
 jest.mock('livekit-client', () => mockClient(), { virtual: true });
 jest.mock('@livekit/react-native-webrtc', () => ({ RTCView: jest.fn() }), { virtual: true });
@@ -37,6 +41,15 @@ test('with the module: the SDK, the client and the fork load, globals registered
   expect(n?.lk.Room).toBeDefined();
   expect(n?.rtc.RTCView).toBeDefined();
   expect(mockRegister).toHaveBeenCalledTimes(1);
+});
+
+test('its long waits run in short steps: a paused app never reads as a lost connection', async () => {
+  modules.LivekitReactNativeModule = {};
+  const n = await fresh().liveKitNative();
+  n?.lk.CriticalTimers.setTimeout(jest.fn(), 300);
+  n?.lk.CriticalTimers.setTimeout(jest.fn(), 15_000);
+  expect(mockStart).toHaveBeenNthCalledWith(1, expect.any(Function), 300);
+  expect(mockStart).toHaveBeenNthCalledWith(2, expect.any(Function), 1_000);
 });
 
 test('loaded once: every caller shares one promise and one registerGlobals', async () => {

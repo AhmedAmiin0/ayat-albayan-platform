@@ -31,7 +31,12 @@ export function fakeParticipant(identity: string, metadata?: string) {
 export function fakeLivekit() {
   const handlers = new Map<string, Handler[]>();
   const local = fakeParticipant('me');
+  const engine = {
+    negotiate: jest.fn(() => Promise.resolve()),
+    client: { onLeave: jest.fn(), sendLeave: jest.fn(() => Promise.resolve()) },
+  };
   const room = {
+    engine,
     localParticipant: local,
     remoteParticipants: new Map<string, ReturnType<typeof fakeParticipant>>(),
     isRecording: false,

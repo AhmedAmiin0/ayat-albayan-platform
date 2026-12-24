@@ -58,7 +58,9 @@ function refreshAfterTrialDate(
   void client.invalidateQueries({ queryKey: pathKey('/lessons') });
   void client.invalidateQueries({ queryKey: pathKey(`/students/${o.studentId}`) });
   void client.invalidateQueries({ queryKey: pathKey('/threads') });
-  if (o.mode === 'sales') void client.invalidateQueries({ queryKey: salesKeys.families });
+  if (o.mode !== 'sales') return;
+  void client.invalidateQueries({ queryKey: salesKeys.families });
+  void client.invalidateQueries({ queryKey: salesKeys.student(o.studentId) });
 }
 
 /** One clientRequestId per wizard re-sent on retry, so a lost reply replays the first (rule 8). */

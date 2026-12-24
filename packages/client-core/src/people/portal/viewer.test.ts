@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { isNewReport, newReportCount, parseSeen, withSeen } from './report-seen';
 import {
+  answersLessons,
   childTabs,
   familyChatOn,
   familyMeetingsOn,
@@ -95,5 +96,13 @@ describe('«جديد» on reports not opened on this device', () => {
     ).toHaveLength(500);
     expect(isNewReport('r3', ['r1'])).toBe(true);
     expect(newReportCount([{ id: 'r1' }, { id: 'r3' }], ['r1'])).toBe(1);
+  });
+});
+
+describe('who answers for a lesson', () => {
+  it('only a guardian: an adult student and a child read it', () => {
+    expect(answersLessons(portalViewer('guardian', child))).toBe(true);
+    expect(answersLessons(portalViewer('guardian', self))).toBe(false);
+    expect(answersLessons(portalViewer('student', child))).toBe(false);
   });
 });

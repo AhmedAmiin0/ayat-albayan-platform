@@ -3,7 +3,7 @@ import { WeekBody } from '@/schedule/WeekBody';
 import { WeekNav } from '@/schedule/WeekNav';
 import { useScheduleScreen } from './use-schedule-screen';
 
-/** docs/50 §6: one academy week of lessons still ahead, on this phone's clock. */
+/** docs/50 §6: one academy week of lessons still ahead, on the student's clock. */
 export function ScheduleScreen() {
   const { week, child, refresh, title } = useScheduleScreen();
   return (

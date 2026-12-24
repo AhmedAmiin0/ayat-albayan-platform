@@ -67,4 +67,11 @@ describe('assertBookingScope — a course (R-ASST-01)', () => {
     expect(code(() => assertBookingScope(course({ package: 'trial', byday: [0] }), OWN, true))).toBeNull();
     expect(code(() => assertBookingScope(course({ package: 'trial', byday: [0], studentIds: [S2] }), null, true))).toBeNull();
   });
+
+  it('names no package: 403 subscription_not_allowed on a course and on a trial', () => {
+    const SUB = 'e1000000-0000-4000-8000-000000000001';
+    expect(code(() => assertBookingScope(course({ subscriptionId: SUB }), null, 'any'))).toBe('subscription_not_allowed');
+    const trial = course({ package: 'trial', subscriptionId: SUB });
+    expect(code(() => assertBookingScope(trial, null))).toBe('subscription_not_allowed');
+  });
 });

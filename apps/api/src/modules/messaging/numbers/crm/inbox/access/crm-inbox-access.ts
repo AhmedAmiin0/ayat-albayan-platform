@@ -34,9 +34,13 @@ export class CrmInboxAccess {
       : { ...own, preview: null, masked: role.data === 'teacher' };
   }
 
-  async assertSees(viewer: CrmViewer, id: string): Promise<void> {
+  async sees(viewer: CrmViewer, id: string): Promise<boolean> {
     const seen = await this.repo.seers({ id, profiles: [viewer.id], asRole: viewer.preview });
-    if (!seen.has(viewer.id)) throw notFound('conversation_not_found');
+    return seen.has(viewer.id);
+  }
+
+  async assertSees(viewer: CrmViewer, id: string): Promise<void> {
+    if (!(await this.sees(viewer, id))) throw notFound('conversation_not_found');
   }
 
   /** A list row as this viewer may get it: a teacher's names the chat by its ref (503 without

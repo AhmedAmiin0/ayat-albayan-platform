@@ -4,7 +4,7 @@ import {
   type LessonBook,
   type LessonRoomBookList,
 } from '@ab/shared';
-import type { BookRow, ReadyBook } from './books.types';
+import type { BookRow, ReadyBook, TypedBookRef } from './books.types';
 
 /** A stored row → the library's view; storage paths and queue stamps stay on the server. */
 export const toLessonBook = (row: BookRow): LessonBook =>
@@ -25,6 +25,16 @@ export function readyBook(row: BookRow): ReadyBook | null {
   const files = version !== null && pageCount !== null && filesPath !== null;
   return isOpenable(row) && files ? { id: row.id, version, pageCount, filesPath } : null;
 }
+
+/** A typed book with its version, ready or not (the library reads it before it is on). */
+export function typedBookOf(row: BookRow): TypedBookRef | null {
+  const { version } = row;
+  return row.kind === 'text' && version !== null ? { id: row.id, version } : null;
+}
+
+/** A typed book the room may read: ready and enabled; null for anything else. */
+export const openTypedBook = (row: BookRow): TypedBookRef | null =>
+  isOpenable(row) ? typedBookOf(row) : null;
 
 /**
  * The files of one book version under `root` (<id>/<version>, with the store's marker): written

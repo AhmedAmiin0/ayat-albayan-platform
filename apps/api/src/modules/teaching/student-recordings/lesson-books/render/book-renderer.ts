@@ -61,20 +61,28 @@ export class BookRenderer {
   }
 
   private async pages({ claim, maxPages, stopping }: RenderInput): Promise<RenderOutcome> {
-    const pdf = await this.source(claim);
-    const count = await this.sandbox.info(pdf).catch(asUnreadable);
+    const count = await this.open(claim);
     if (count === 0) fail('locked');
     if (count > maxPages) fail('tooManyPages');
     const root = bookRoot(claim.id, claim.version);
     const sizes: BookPageSize[] = [];
     for (let page = 1; page <= count; page += 1) {
       stillRunning(stopping);
-      sizes.push(await this.page({ pdf, root, page }));
+      sizes.push(await this.page({ version: claim.version, root, page }));
     }
     const manifest = bookManifestSchema.parse({ v: 1, version: claim.version, pages: sizes });
     const body = new TextEncoder().encode(JSON.stringify(manifest));
     await this.put({ path: bookFiles(root).manifest, body, contentType: 'application/json' });
     return { status: 'ready', pageCount: count, filesPath: this.storage.storedPathFor(root) };
+  }
+
+  /**
+   * The PDF read once and sent to the sandbox once, which keeps it on disk: this process holds it
+   * only until the sandbox has it, never while the pages render.
+   */
+  private async open(claim: RenderClaim): Promise<number> {
+    const pdf = await this.source(claim);
+    return this.sandbox.open(pdf, claim.version).catch(asUnreadable);
   }
 
   private async source(claim: RenderClaim): Promise<Uint8Array> {
@@ -86,11 +94,11 @@ export class BookRenderer {
 
   /** One page at a time: a 400-page book never holds more than one page's images. */
   private async page(input: {
-    pdf: Uint8Array;
+    version: string;
     root: string;
     page: number;
   }): Promise<BookPageSize> {
-    const img = await this.sandbox.page(input.pdf, input.page).catch(asUnreadable);
+    const img = await this.sandbox.page(input.version, input.page).catch(asUnreadable);
     const files = bookFiles(input.root);
     const jpeg = 'image/jpeg';
     await this.put({ path: files.page(input.page), body: img.jpg, contentType: jpeg });

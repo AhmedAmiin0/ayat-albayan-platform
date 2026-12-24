@@ -3571,11 +3571,8 @@
     }
   },
   "src/features/platform/settings/values/hooks/save-result.ts": {
-    "complexity": {
-      "count": 1
-    },
     "ab/no-shape-checks": {
-      "count": 5
+      "count": 4
     }
   },
   "src/features/platform/settings/values/hooks/use-row-saves.ts": {
@@ -4067,12 +4064,6 @@
     }
   },
   "src/features/sales/sales-money/course/SalesCourseDialog/SalesCourseDialog.tsx": {
-    "typescript/no-import-type-side-effects": {
-      "count": 1
-    },
-    "typescript/consistent-type-definitions": {
-      "count": 2
-    },
     "no-nested-ternary": {
       "count": 1
     },
@@ -4572,7 +4563,7 @@
       "count": 1
     },
     "stylistic/max-len": {
-      "count": 2
+      "count": 1
     }
   },
   "src/features/teaching/booking/hint.ts": {

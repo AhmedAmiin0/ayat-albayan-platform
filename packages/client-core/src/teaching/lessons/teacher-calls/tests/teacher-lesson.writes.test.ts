@@ -69,6 +69,11 @@ describe('teacher lesson reads and writes for TanStack (docs/72 Part 7 items 1, 
     const { invalidate, writes } = setup();
     await writes.acceptRequest.onSettled();
     expect(invalidate.mock.calls.map(([key]) => key)).toEqual([...TEACHER_LESSON_WRITE_KEYS]);
-    expect(TEACHER_LESSON_WRITE_KEYS).toEqual([['teachers', 'me', 'lessons'], ['lessons']]);
+    // Her student rows show each one's next lesson, so a move or a cancel refreshes them too.
+    expect(TEACHER_LESSON_WRITE_KEYS).toEqual([
+      ['teachers', 'me', 'lessons'],
+      ['lessons'],
+      ['teachers', 'me', 'students'],
+    ]);
   });
 });

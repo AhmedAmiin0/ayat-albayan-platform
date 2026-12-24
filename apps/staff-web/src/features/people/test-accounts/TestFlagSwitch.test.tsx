@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactElement } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { t } from '@ab/web-kit';
+import { meQuery, t, type Me } from '@ab/web-kit';
 import { TestFlagSwitch } from './TestFlagSwitch';
 import { mockCall } from '@ab/testing/mock-call';
 
@@ -14,8 +14,10 @@ vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
 
 const ID = '0b6a0b8e-6d1a-4c3e-9a51-6f1c7f0a2b11';
 const T = t.testAccounts;
-const renderUi = (ui: ReactElement) => {
+const renderUi = (ui: ReactElement, role: Me['role'] = 'admin') => {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const me: Me = { id: 'me', email: null, role, permissions: [] };
+  client.setQueryData(meQuery.queryKey, me);
   return render(<QueryClientProvider client={client}>{ui}</QueryClientProvider>);
 };
 const toggle = () => fireEvent.click(screen.getByRole('switch'));
@@ -23,6 +25,11 @@ const toggle = () => fireEvent.click(screen.getByRole('switch'));
 beforeEach(() => mockApi.reset('write'));
 
 describe('TestFlagSwitch (docs/56)', () => {
+  it('is not shown to a login without the admin base role, whatever it may write', () => {
+    renderUi(<TestFlagSwitch target="user" row={{ id: ID, is_test: false }} />, 'sales');
+    expect(screen.queryByRole('switch')).toBeNull();
+  });
+
   it('asks first: nothing is sent until «تأكيد»; «إلغاء» puts the switch back', () => {
     renderUi(<TestFlagSwitch target="user" row={{ id: ID, is_test: false }} />);
     expect(screen.getByText(T.userSwitch)).toBeTruthy();

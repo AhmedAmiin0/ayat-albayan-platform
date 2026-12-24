@@ -16,4 +16,7 @@ export interface SalesCourseKeys {
   course: (studentId: string) => StaffKey;
   check: (body: string) => StaffKey;
   changeCheck: (scope: string, body: string) => StaffKey;
+  /** GET /booking/course: the same wizard view for staff who book. */
+  adminCourse: (studentId: string) => StaffKey;
+  adminCheck: (body: string) => StaffKey;
 }

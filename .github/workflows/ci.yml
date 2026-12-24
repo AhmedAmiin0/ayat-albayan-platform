@@ -246,7 +246,9 @@ jobs:
           # a red row's log names the failing task. Metro bundle of each mobile app (docs/32 x0, critic correction
           # 11): the same Babel config as an OTA, so React Compiler output, Metro resolution errors and barrel
           # require cycles fail here, not after `eas update`.
-          - { name: typecheck + bundles, task: typecheck bundle }
+          # At most 4 at once: with every build cached, turbo's default of 10 starts all the typechecks and
+          # both bundles together, and the runner runs out of memory and stops answering.
+          - { name: typecheck + bundles, task: typecheck bundle, opts: --concurrency=4 }
           - { name: test web 1/4, task: test, filter: --filter=staff-web, args: '-- --shard=1/4', vcache: web-1-4 }
           - { name: test web 2/4, task: test, filter: --filter=staff-web, args: '-- --shard=2/4', vcache: web-2-4 }
           - { name: test web 3/4, task: test, filter: --filter=staff-web, args: '-- --shard=3/4', vcache: web-3-4 }
@@ -703,11 +705,8 @@ jobs:
       # limit exceeded» and two retries (4 s + 8 s) before the image came (2026-10-27): same images, Docker Hub.
       SUPABASE_INTERNAL_IMAGE_REGISTRY: docker.io
     steps:
-      # Supabase's host ports (54321 API, 54322 db, … 54329) sit inside Linux's ephemeral range: an outgoing
-      # socket took 54322 first ("address already in use"), twice on 2026-10-25 even with the ports reserved
-      # just before the start, so they are reserved first thing, before checkout and pnpm open any socket.
-      - run: sudo sysctl -qw net.ipv4.ip_local_reserved_ports=54320-54329
       - uses: actions/checkout@v4
+      - uses: ./.github/actions/supabase-ports
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:

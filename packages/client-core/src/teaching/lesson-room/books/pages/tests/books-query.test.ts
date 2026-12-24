@@ -8,13 +8,13 @@ import { BOOK_PAGE_STALE_MS, bookKeys, bookPageQuery, lessonBooksQuery } from '.
 const at = { lessonId: LESSON_ID, token: 'room-token', bookId: BOOK_ID, version: VERSION };
 
 describe('book queries (docs/74)', () => {
-  it("reads the lesson's books under the list route key", async () => {
+  it("reads the lesson's books, typed ones included, under the list route key", async () => {
     const books = { books: [aRoomBook()] };
     const api = answeringCall(books);
     const query = lessonBooksQuery(api.call, LESSON_ID);
     expect(bookKeys.lesson).toBe(lessonBookRoutes.list.key);
-    expect(query.queryKey).toEqual(bookKeys.lesson.of({ id: LESSON_ID }));
-    expect(await query.queryFn()).toEqual(books);
+    expect(query.queryKey).toEqual(bookKeys.lesson.of({ id: LESSON_ID, typed: '1' }));
+    expect(await query.queryFn()).toEqual({ books: [{ ...aRoomBook(), kind: 'pdf' }] });
   });
 
   it('keys a page by book, version and page, never by the room token', () => {

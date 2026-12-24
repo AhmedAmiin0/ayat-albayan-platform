@@ -74,4 +74,23 @@ describe('ThreadHeaderPhone at 375px, a sales lead (W3)', () => {
     const chips = h2.closest('header')?.lastElementChild;
     expect(chips?.lastElementChild?.textContent).toBe(timesInText());
   });
+
+  it('below 640px the name gets the room: no avatar, «نسخ الرقم» moves into «المزيد»', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    const h2 = await screen.findByRole('heading', { level: 2 });
+    const header = h2.closest('header');
+    if (!header) throw new Error('no header');
+    const row = h2.parentElement?.parentElement;
+    expect(row?.querySelector('span[aria-hidden="true"]')?.className).toContain('max-sm:hidden');
+    const name = t.inbox.copy.phone;
+    const copies = within(header).getAllByRole('button', { name, hidden: true });
+    const [inRow, inMenu] = copies;
+    expect(inRow?.className).toContain('max-sm:hidden');
+    expect(inMenu?.className.split(' ')).not.toContain('max-sm:hidden');
+    fireEvent.click(within(header).getByRole('button', { name: t.common.more }));
+    if (inMenu) fireEvent.click(inMenu);
+    expect(writeText).toHaveBeenCalledWith(PHONE);
+    expect(await screen.findByText(t.inbox.copy.done)).toBeTruthy();
+  });
 });

@@ -17,6 +17,10 @@ const hold = (input: RoomBookInput): Held => ({
   ),
 });
 
+/** Known in the room and still in it, a moment of reconnecting included. */
+const onStage = (held: Held, input: RoomBookInput): boolean =>
+  held.identity !== null && (input.present ?? input.connected);
+
 /**
  * One book store per LiveKit identity (a rejoin is a new identity, so a new store), on the room
  * while connected, and the books sheet's state; the web room and the phone room alike.
@@ -31,7 +35,7 @@ export function useRoomBook(input: RoomBookInput): RoomBook {
   return {
     store: held.store,
     live,
-    open: live && book !== null,
+    open: onStage(held, input) && book !== null,
     sheet: { shown, show: () => setShown(true), hide: () => setShown(false) },
   };
 }

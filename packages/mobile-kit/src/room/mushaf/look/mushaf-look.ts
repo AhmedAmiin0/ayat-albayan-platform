@@ -39,16 +39,26 @@ const shadeOf = (view: MushafWordView, color: Palette): TextStyle =>
 const pointerOf = (view: MushafWordView, color: Palette): TextStyle =>
   view.pointer === null ? {} : { color: color.lapis };
 
-function markOf(view: MushafWordView, color: Palette): TextStyle {
-  if (view.mark === null) return {};
-  const look = MARK_LOOK[view.mark];
-  return {
-    backgroundColor: color[look.tint],
-    textDecorationLine: 'underline',
-    textDecorationStyle: look.style,
-    textDecorationColor: color[look.line],
-  };
-}
+const lineOf = (kind: MarkKind, color: Palette): TextStyle => ({
+  textDecorationLine: 'underline',
+  textDecorationStyle: MARK_LOOK[kind].style,
+  textDecorationColor: color[MARK_LOOK[kind].line],
+});
+
+/** A word marked with `kind`: its tint under it and the kind's own underline style. */
+export const kindStyle = (kind: MarkKind, color: Palette): TextStyle => ({
+  backgroundColor: color[MARK_LOOK[kind].tint],
+  ...lineOf(kind, color),
+});
+
+/** One marked letter: its ink and underline only, so the word around it keeps its joins. */
+export const letterStyle = (kind: MarkKind, color: Palette): TextStyle => ({
+  color: color[MARK_LOOK[kind].line],
+  ...lineOf(kind, color),
+});
+
+const markOf = (view: MushafWordView, color: Palette): TextStyle =>
+  view.mark === null ? {} : kindStyle(view.mark, color);
 
 /** A word's tint and line: the shade under, a mark over it, the pointer's colour on the text. */
 export const wordStyle = (view: MushafWordView, color: Palette): TextStyle => ({

@@ -9,7 +9,13 @@ import {
 } from '@/modules/people/sign-in/sign-in.ports';
 import { SignInSettings } from '@/modules/people/sign-in/sign-in.settings';
 import { expiryOf, hashCode, newCode, sameHash } from './code-crypto';
-import { GLOBAL_FAILED_PER_HOUR, phoneMayCheck, phoneMaySend, SignInLimits } from './code-limits';
+import {
+  GLOBAL_FAILED_PER_HOUR,
+  phoneMayCheck,
+  phoneMaySend,
+  poolOf,
+  SignInLimits,
+} from './code-limits';
 
 /**
  * A code to issue: the phone is always one ON FILE for the subject, never a number the caller
@@ -36,19 +42,13 @@ interface CodeCheck {
 @Injectable()
 export class CodeIssuer {
   private readonly log = new Logger(CodeIssuer.name);
-  /**
-   * One issue at a time per phone on this instance, so parallel requests cannot pass the count
-   * together.
-   */
+  /** One issue at a time per phone here, so parallel requests cannot pass the count together. */
   private readonly queues = new Map<string, Promise<boolean>>();
   constructor(
     @Inject(CODE_STORE) private readonly store: CodeStore,
     private readonly send: CodeSend,
     private readonly settings: SignInSettings,
-    /**
-     * The per-phone send buckets shared by every API copy (docs/09), taken only once this issuer
-     * would send (a refused issue spends none).
-     */
+    /** The shared per-phone send buckets (docs/09), taken only once this issuer would send. */
     private readonly limits: SignInLimits,
   ) {}
 
@@ -64,10 +64,7 @@ export class CodeIssuer {
     return Boolean(this.settings.config.pepper) && this.send.available();
   }
 
-  /**
-   * false = not sent (unavailable, or the phone is over its limits). Never throws for a send
-   * failure.
-   */
+  /** false = not sent (unavailable, or the phone over its limits); never throws on a send. */
   issue(target: CodeTarget): Promise<boolean> {
     const before = this.queues.get(target.phone) ?? Promise.resolve(true);
     const next = before.catch(() => false).then(() => this.issueNow(target, new Date()));
@@ -80,13 +77,14 @@ export class CodeIssuer {
 
   private async issueNow(target: CodeTarget, now: Date): Promise<boolean> {
     const pepper = this.settings.config.pepper;
+    const pool = poolOf(target.purpose);
     if (
       !pepper ||
-      !(await this.calm(now)) ||
-      !phoneMaySend(await this.store.phoneStats(target.phone, now))
+      !(await this.calm(now, pool)) ||
+      !phoneMaySend(await this.store.phoneStats(target.phone, now, pool))
     )
       return false;
-    if (!(await this.limits.maySend(target.phone, now.getTime()))) return false;
+    if (!(await this.limits.maySend(target, now.getTime()))) return false;
     const values = await this.settings.read();
     const code = newCode();
     const id = await this.store.insert({
@@ -113,11 +111,12 @@ export class CodeIssuer {
   async check(input: CodeCheck, now = new Date()): Promise<boolean> {
     const pepper = this.settings.config.pepper;
     const row = pepper ? await this.latest(input) : null;
+    const pool = row ? poolOf(row.purpose) : [];
     if (
       !pepper ||
       !row ||
-      !(await this.calm(now)) ||
-      !phoneMayCheck(await this.store.phoneStats(row.phone, now))
+      !(await this.calm(now, pool)) ||
+      !phoneMayCheck(await this.store.phoneStats(row.phone, now, pool))
     )
       return false;
     const stored = await this.store.take(row.id);
@@ -138,12 +137,9 @@ export class CodeIssuer {
     return input.phone === undefined || row?.phone === input.phone ? row : null;
   }
 
-  /**
-   * false while the site-wide breaker is tripped (logged: the admin should know someone is
-   * guessing).
-   */
-  private async calm(now: Date): Promise<boolean> {
-    if ((await this.store.failedLastHour(now)) < GLOBAL_FAILED_PER_HOUR) return true;
+  /** false while the pool's breaker is tripped (logged: the admin should know of the guessing). */
+  private async calm(now: Date, pool: readonly CodePurpose[]): Promise<boolean> {
+    if ((await this.store.failedLastHour(now, pool)) < GLOBAL_FAILED_PER_HOUR) return true;
     this.log.warn('login codes paused: too many wrong codes in the last hour');
     return false;
   }

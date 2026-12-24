@@ -1,5 +1,5 @@
 import type { Gender, LeadSource, Program } from '@ab/catalog';
-import { normalizePhone } from '@ab/core';
+import { asciiDigits, normalizePhone } from '@ab/core';
 import { t } from '@ab/web-kit';
 import type { StudentCreateBody } from '@ab/client-core';
 
@@ -48,7 +48,7 @@ export function phoneError(value: string): string | undefined {
 export function parseAge(value: string): number | null | undefined {
   const v = value.trim();
   if (!v) return null;
-  const n = Number(v);
+  const n = Number(asciiDigits(v));
   return Number.isInteger(n) && n >= 3 && n <= 99 ? n : undefined;
 }
 

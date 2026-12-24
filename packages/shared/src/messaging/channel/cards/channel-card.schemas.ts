@@ -21,8 +21,12 @@ export const LESSON_RESOURCE_KINDS = ['file', 'link', 'voice'] as const;
 export const lessonResourceKindSchema = z.enum(LESSON_RESOURCE_KINDS);
 export type LessonResourceKind = z.infer<typeof lessonResourceKindSchema>;
 
+/**
+ * Not strict: a field a later api adds is left out, never the whole card, so an installed build
+ * keeps reading the cards it knows (an unknown type still reads as no card).
+ */
 const card = <T extends ChannelCardType, S extends z.ZodRawShape>(type: T, shape: S) =>
-  z.strictObject({ type: z.literal(type), ...shape });
+  z.object({ type: z.literal(type), ...shape });
 
 /** The lesson's start when its room ran: a lesson moved and run again gets its own cards. */
 const run = { starts_at: instant.optional() };

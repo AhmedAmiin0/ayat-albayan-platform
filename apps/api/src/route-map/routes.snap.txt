@@ -75,6 +75,7 @@ GET /assistants/me/lessons access=self.assistant guards=- code=- AssistantsContr
 GET /auth/code/status access=public guards=- code=- SignInController.status
 GET /auth/mcp access=mcp.use guards=- code=- McpController.status
 GET /auth/me access=signed-in guards=- code=- AuthController.me
+GET /booking/course access=booking.write guards=- code=- AdminCourseController.view
 GET /booking/course/change access=lessons.write guards=- code=- CourseChangeController.view
 GET /booking/makeup-candidates access=booking.write guards=- code=- BookingExtrasController.makeupCandidates
 GET /booking/outside-slots access=booking.write guards=- code=- BookingController.outsideSlots
@@ -83,6 +84,7 @@ GET /booking/teachers access=booking.write guards=- code=- BookingController.tea
 GET /booking/trial-dates access=booking.write guards=- code=- TrialDateController.history
 GET /booking/weekly-slots access=booking.write guards=- code=- BookingController.weeklySlots
 GET /books access=books.manage guards=- code=- LibraryController.list
+GET /books/:id/text access=books.manage guards=- code=- LibraryController.text
 GET /calls access=inbox.read guards=- code=- CallsController.list
 GET /calls/active access=inbox.read guards=- code=- CallsController.active
 GET /calls/config access=inbox.read guards=- code=- CallsController.config
@@ -321,6 +323,7 @@ GET /teachers/me/students/:id access=self.teacher guards=- code=- TeacherAttenda
 GET /teachers/me/students/:id/attendance access=self.teacher guards=- code=- TeacherAttendanceController.table
 GET /threads access=inbox.read guards=- code=- ThreadsController.list
 GET /threads/:phone access=inbox.read guards=- code=- ThreadsController.detail
+GET /threads/:phone/conversation access=inbox.read guards=CrmSectionGuard,PreviewReadOnlyGuard code=- CrmInboxStateController.conversation
 GET /threads/:phone/media access=inbox.media guards=- code=- ThreadMediaController.list
 GET /threads/:phone/media/:messageId access=inbox.media guards=- code=- ThreadMediaController.file
 GET /threads/:phone/messages/:messageId/file access=inbox.read guards=- code=- ThreadFileController.file
@@ -470,6 +473,7 @@ POST /lesson-files/:id/url access=recordings.read guards=- code=200 LessonFilesC
 POST /lesson-proposals/:id/approve access=lessons.write guards=- code=200 LessonProposalsController.approve
 POST /lesson-proposals/:id/reject access=lessons.write guards=- code=200 LessonProposalsController.reject
 POST /lessons/:id/books/:bookId/pages access=public guards=- code=200 RoomBooksController.pages
+POST /lessons/:id/books/:bookId/text access=public guards=- code=200 RoomBooksController.text
 POST /lessons/:id/cancel access=lessons.write guards=- code=200 LessonActionsController.cancel
 POST /lessons/:id/confirm access=lessons.status guards=- code=200 LessonActionsController.confirm
 POST /lessons/:id/correct access=lessons.write guards=- code=200 LessonActionsController.correct

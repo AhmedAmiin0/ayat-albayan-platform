@@ -11,7 +11,7 @@ import {
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useSyncExternalStore } from 'react';
 import { supabase } from '@ab/web-kit';
-import { patchLiveCaches } from '@/features/messaging/inbox/api/live-patch';
+import { listHolds, patchLiveCaches } from '@/features/messaging/inbox/api/live-patch';
 import { rereadChat, rereadList } from '@/features/messaging/inbox/api/reread';
 import type { QueryClient } from '@tanstack/react-query';
 import { threadKeys } from '@/features/messaging/inbox/api/keys';
@@ -81,6 +81,8 @@ export function useInboxRealtime(enabled: boolean): void {
         // docs/44 K1: the event's ticks into the caches at once (a visual patch); the re-reads
         // above still run and land as the server sent them.
         rows: (phone, rows) => patchLiveCaches(client, phone, rows),
+        // A sent or delivered tick the lists already show: no list or badge re-read for it.
+        holds: (phone, rows) => listHolds(client, phone, rows),
         // The gated inbox's writes on the same channel: their keys go stale (no polling).
         crm: (payload) => void refreshCrmInbox(client, payload),
       });

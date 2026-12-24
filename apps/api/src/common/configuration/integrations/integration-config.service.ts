@@ -22,6 +22,8 @@ export const INTEGRATIONS_ENTITY_ID = '00000000-0000-0000-0000-000000000000';
  */
 export const INTEGRATION_REFRESH_MS = Symbol('INTEGRATION_REFRESH_MS');
 const MIN_REFRESH_MS = 1_000;
+/** Redis up: each admin write is announced; the timer reloads this often (down: each period). */
+const BUS_REFRESH_MS = 15 * 60_000;
 /** A slow database never holds the boot longer than this. */
 const LOAD_TIMEOUT_MS = 5_000;
 
@@ -32,12 +34,12 @@ function timeout(ms: number): Promise<never> {
 }
 
 /**
- * Integration config in the database. Loads the DB values into the overlay
- * that loadEnv() lays over process.env: once in onModuleInit (awaited, so it is in place before
- * any onApplicationBootstrap and before the first request), every refresh period and right after
- * an admin write. A failed load never blocks the boot: it logs and keeps the last good snapshot
- * (env only until the first good load). Logs carry key names only, never a value. With Redis an
- * admin write announces `integrations` and the other API copies and the worker reload at once; the
+ * Integration config in the database. Loads the DB values into the overlay that loadEnv() lays
+ * over process.env: once in onModuleInit (awaited, so it is in place before any
+ * onApplicationBootstrap and before the first request), every refresh period and right after an
+ * admin write. A failed load never blocks the boot: it logs and keeps the last good snapshot (env
+ * only until the first good load). Logs carry key names only, never a value. With Redis an admin
+ * write announces `integrations` and the other API copies and the worker reload at once; the
  * values themselves (Vault secrets among them) are never put in the shared cache.
  */
 @Injectable()
@@ -45,6 +47,7 @@ export class IntegrationConfigService implements OnModuleInit, OnModuleDestroy {
   private readonly log = new Logger(IntegrationConfigService.name);
   private timer: NodeJS.Timeout | null = null;
   private badKeys: ReadonlySet<string> = new Set();
+  private loadedAt = 0;
 
   constructor(
     private readonly queries: IntegrationConfigRepo,
@@ -57,10 +60,13 @@ export class IntegrationConfigService implements OnModuleInit, OnModuleDestroy {
     this.shared?.on('integrations', () => void this.refresh());
     await this.refresh();
     // poll: catches up on a bus message this copy missed while the bus was down.
-    this.timer = setInterval(
-      () => void this.refresh(),
-      Math.max(this.everyMs, MIN_REFRESH_MS),
-    ).unref();
+    const every = Math.max(this.everyMs, MIN_REFRESH_MS);
+    this.timer = setInterval(() => void this.tick(), every).unref();
+  }
+
+  private async tick(): Promise<void> {
+    const covered = this.shared?.connected === true && Date.now() - this.loadedAt < BUS_REFRESH_MS;
+    if (!covered) await this.refresh();
   }
 
   onModuleDestroy(): void {
@@ -81,6 +87,7 @@ export class IntegrationConfigService implements OnModuleInit, OnModuleDestroy {
           );
       }
       this.badKeys = new Set(bad);
+      this.loadedAt = Date.now();
       return true;
     } catch (e) {
       this.log.warn(

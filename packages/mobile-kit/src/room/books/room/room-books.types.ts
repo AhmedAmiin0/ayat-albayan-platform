@@ -1,5 +1,5 @@
-import type { Call } from '@ab/client-core';
-import type { BookStore, SaveBookMarks } from '@ab/client-core/books';
+import type { Call, Sha256 } from '@ab/client-core';
+import type { BookSlotUpload, BookStore, PickedFile, SaveBookMarks } from '@ab/client-core/books';
 import type { MarksStudent } from '@ab/client-core/mushaf';
 import type { JoinRole } from '@ab/schedule';
 import type { RoomData } from '../../model/room-data.types';
@@ -15,6 +15,26 @@ export interface BookRoomOptions {
   students?: readonly MarksStudent[] | undefined;
   /** Test seam: the API (the app's own by default). */
   call?: Call | undefined;
+  /** books.upload_own: the PDF upload at the end of the sheet. */
+  canUpload?: boolean | undefined;
+  /** settings.books_max_mb. */
+  maxMb?: number | undefined;
+  /** Test seams: the picker, the storage upload and the digest (the phone's own by default). */
+  pick?: BookPicker | undefined;
+  upload?: BookSlotUpload | undefined;
+  sha256?: Sha256 | undefined;
+}
+
+/** The system file picker: a PDF, or null when the teacher backs out. */
+export type BookPicker = () => Promise<PickedFile | null>;
+
+/** What the sheet's upload row needs. */
+export interface BookUploadPorts {
+  call: Call;
+  maxMb: number;
+  pick: BookPicker;
+  upload: BookSlotUpload;
+  sha256: Sha256;
 }
 
 /** How the room reads a book's pages: the lesson and this viewer's room token. */
@@ -42,6 +62,8 @@ export interface RoomBooks {
   onSaveMarks: SaveBookMarks | null;
   students: readonly MarksStudent[];
   sheet: BooksSheetState;
+  /** A leader who may share books and holds books.upload_own; else null. */
+  uploads: BookUploadPorts | null;
 }
 
 export interface BookJoin {

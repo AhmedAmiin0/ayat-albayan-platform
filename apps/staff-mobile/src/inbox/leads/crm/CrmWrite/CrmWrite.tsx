@@ -1,3 +1,4 @@
+import { View } from 'react-native';
 import type { CrmWriteProps } from './CrmWrite.types';
 import { NoteComposer } from './NoteComposer';
 import { useCrmWrite } from './use-crm-write';
@@ -6,6 +7,15 @@ import { useCrmWrite } from './use-crm-write';
 export function CrmWrite({ thread, children }: CrmWriteProps) {
   const write = useCrmWrite({ thread });
   if (write.readOnly) return null;
-  if (write.noting) return <NoteComposer id={write.id} tabs={write.tabs} />;
-  return children(write.tabs);
+  return (
+    <>
+      {/* Hidden, not unmounted: a half-written note and its mentions wait for the tab. */}
+      {write.tabs ? (
+        <View style={write.noting ? undefined : { display: 'none' }}>
+          <NoteComposer id={write.id} tabs={write.tabs} />
+        </View>
+      ) : null}
+      {write.noting ? null : children(write.tabs)}
+    </>
+  );
 }

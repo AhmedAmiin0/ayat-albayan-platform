@@ -35,3 +35,18 @@ test('the photo area takes its laid-out size without losing the photo', async ()
   await fireEvent(image, 'layout', { nativeEvent: { layout } });
   expect(screen.getByRole('image', { name: 'photo: the lesson board' })).toBeTruthy();
 });
+
+test('a spinner shows until the picture has loaded', async () => {
+  await render(view());
+  expect(screen.getByLabelText(t.common.loading)).toBeTruthy();
+  await fireEvent(screen.getByRole('image', { name: 'photo: the lesson board' }), 'load');
+  expect(screen.queryByLabelText(t.common.loading)).toBeNull();
+});
+
+test('a picture that cannot be shown says so instead of a blank screen', async () => {
+  await render(view());
+  await fireEvent(screen.getByRole('image', { name: 'photo: the lesson board' }), 'error');
+  expect(screen.getByText(t.fileViewer.imageFailed)).toBeTruthy();
+  expect(screen.queryByRole('image')).toBeNull();
+  expect(screen.queryByLabelText(t.common.loading)).toBeNull();
+});

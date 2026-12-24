@@ -4,8 +4,8 @@ import { CrmWhatsappClient } from '@/modules/messaging/whatsapp/drivers/crm/crm.
 import { CRM_ENV } from '@/modules/messaging/whatsapp/drivers/crm/crm.fakes';
 import { WaError } from '@/modules/messaging/whatsapp/whatsapp.types';
 
-// The CRM finishes a send after the request was aborted, so POST /messages waits 45 s while every
-// other CRM call keeps 15 s.
+// The CRM finishes a send after the request was aborted, so POST /messages waits 45 s; its template
+// re-sync goes one by one, so it waits 60 s. Every other CRM call keeps 15 s.
 
 const TO = '+966500000001';
 
@@ -54,11 +54,19 @@ describe('CrmWhatsappClient deadlines', () => {
   });
 
   it('any other CRM call still times out at 15 s', async () => {
-    const seen = watch(client().getTemplates());
+    const seen = watch(client().getTemplates('stored'));
     await vi.advanceTimersByTimeAsync(14_900);
     expect(seen.settled).toBe(false);
     await vi.advanceTimersByTimeAsync(200);
     expect(seen.settled).toBe(true);
+    expect(seen.error).toMatchObject({ info: { timedOut: true } });
+  });
+
+  it('a template re-sync is still waiting at 59 s and times out at 60 s', async () => {
+    const seen = watch(client().getTemplates());
+    await vi.advanceTimersByTimeAsync(59_000);
+    expect(seen.settled).toBe(false);
+    await vi.advanceTimersByTimeAsync(1_100);
     expect(seen.error).toMatchObject({ info: { timedOut: true } });
   });
 

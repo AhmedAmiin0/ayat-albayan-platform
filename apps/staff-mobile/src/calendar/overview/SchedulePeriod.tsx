@@ -36,7 +36,6 @@ export function SchedulePeriod({ view, date, today, onDate, onView }: SchedulePe
       {onView ? (
         <FilterPills
           role="radiogroup"
-          fit
           accessibilityLabel={t.schedule.viewLabel}
           items={viewPills()}
           value={view}

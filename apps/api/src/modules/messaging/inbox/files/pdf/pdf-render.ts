@@ -108,12 +108,19 @@ export function pdfPageCount(
   run: PdfRun = spawnPoppler,
   pagesOf: (stdout: string) => number = pdfinfoPages,
 ): Promise<number> {
-  return withPdf(bytes, async (pdf) => {
-    const r = await run('pdfinfo', [pdf]);
-    if (r.code === 0) return r.stdout.length >= STDOUT_MAX ? 0 : pagesOf(r.stdout);
-    if (r.timedOut || (r.code !== null && NEVER_OPENS.has(r.code))) return 0;
-    throw new PdfToolError('failed');
-  });
+  return withPdf(bytes, (pdf) => pdfPageCountAt(pdf, run, pagesOf));
+}
+
+/** pdfPageCount on a PDF already on disk (the book ayat-pdf keeps while it renders). */
+export async function pdfPageCountAt(
+  pdf: string,
+  run: PdfRun,
+  pagesOf: (stdout: string) => number,
+): Promise<number> {
+  const r = await run('pdfinfo', [pdf]);
+  if (r.code === 0) return r.stdout.length >= STDOUT_MAX ? 0 : pagesOf(r.stdout);
+  if (r.timedOut || (r.code !== null && NEVER_OPENS.has(r.code))) return 0;
+  throw new PdfToolError('failed');
 }
 
 /** The JPEGs of `range` in page order; PdfToolError('failed') when pdftoppm fails, hangs or writes none. */

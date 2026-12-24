@@ -19,6 +19,7 @@ const partialize = (s: BookState): SavedBook => ({
   studentPerm: s.studentPerm,
   marks: s.marks,
   bands: s.bands,
+  words: s.words,
   notes: s.notes,
 });
 

@@ -9,7 +9,7 @@ import type { BarRowProps } from './BarRow.types';
  * status chip and the owner give way; on an unassigned chat the claim button already says so,
  * and the owner text, which would get no width there, is not drawn.
  */
-export function BarRow({ status, owner, primary, more, onSheet }: BarRowProps) {
+export function BarRow({ status, owner, primary, more, busy, onSheet }: BarRowProps) {
   const { color } = useTheme();
   const claiming = primary?.key === 'claim';
   return (
@@ -31,7 +31,7 @@ export function BarRow({ status, owner, primary, more, onSheet }: BarRowProps) {
       )}
       {primary === null ? null : (
         <View testID="crm-primary" style={{ flexShrink: 0, marginStart: 'auto' }}>
-          <Button label={primary.label} onPress={primary.run} />
+          <Button label={primary.label} onPress={primary.run} busy={busy} />
         </View>
       )}
       <IconButton

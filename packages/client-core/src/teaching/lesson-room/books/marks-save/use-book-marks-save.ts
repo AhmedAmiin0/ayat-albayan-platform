@@ -24,7 +24,7 @@ export function useRoomBookMarksSave({
   const [keys] = useState(() => new Map<string, string>());
   const save = useMutation({
     mutationFn: (input: BookMarksInput) => {
-      const marks = pageMarksBody(input.rings, input.bands);
+      const marks = pageMarksBody(input.rings, input.bands, input.words);
       const idempotency_key = bookBatchKey(keys, { student: input.studentId, marks, make });
       const body = { idempotency_key, student_id: input.studentId, marks };
       return saveBookMarks(call, { lessonId, body });
@@ -37,17 +37,17 @@ export function useRoomBookMarksSave({
 /** The «add the marks to the lesson report» button: whose report, and the save's state. */
 export function useBookMarksSave(room: BookSaveRoom): BookMarksSave {
   const [picked, setPicked] = useState<string | null>(null);
-  const { onSaveMarks, students, rings, bands } = room;
+  const { onSaveMarks, students, rings, bands, words = [] } = room;
   const studentId = chosenStudent(students, picked);
   const save = useMutation({ mutationFn: async (input: BookMarksInput) => onSaveMarks?.(input) });
-  const now = { studentId: studentId ?? '', rings, bands };
+  const now = { studentId: studentId ?? '', rings, bands, words };
   return {
     studentId,
     setStudent: setPicked,
     choices: studentChoices(students),
     canSave: onSaveMarks !== null && students.length > 0,
     busy: save.isPending,
-    empty: rings.length + bands.length === 0 || studentId === null,
+    empty: rings.length + bands.length + words.length === 0 || studentId === null,
     status: bookSaveStatus(save.status, { last: save.variables, now }),
     save: () => {
       if (studentId !== null) save.mutate(now);

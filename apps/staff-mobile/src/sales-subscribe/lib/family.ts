@@ -52,4 +52,6 @@ export function withOpenPackage(
 export function refreshFamily(client: QueryClient, phone: string): void {
   void client.invalidateQueries({ queryKey: pathKey('/threads') });
   void client.invalidateQueries({ queryKey: salesKeys.family(phone) });
+  // The student pages stay mounted under the form and show its package.
+  void client.invalidateQueries({ queryKey: pathKey('/sales/students') });
 }
