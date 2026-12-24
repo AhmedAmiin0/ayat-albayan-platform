@@ -33,7 +33,7 @@ export type S3Command =
 
 /** The S3 calls an adapter makes: the internal client's send, and a signer for the public host. */
 interface S3Parts {
-  send: (command: S3Command) => Promise<unknown>;
+  send: (command: S3Command, signal?: AbortSignal) => Promise<unknown>;
   sign: (command: GetObjectCommand | PutObjectCommand, seconds: number) => Promise<string>;
   /** Our bucket name → the MinIO bucket (MINIO_BUCKET_PREFIX + name). */
   bucketOf: (bucket: Bucket) => string;
@@ -58,7 +58,7 @@ export class S3Store implements ObjectStore {
   async put(o: PutObject): Promise<void> {
     const only = o.ifAbsent ? { IfNoneMatch: '*' } : {};
     const input = { ...this.at(o), Body: o.body, ContentType: o.contentType, ...only };
-    await orExists('upload', () => this.s3.send(new PutObjectCommand(input)));
+    await orExists('upload', () => this.s3.send(new PutObjectCommand(input), o.signal));
   }
 
   async get(o: ObjectKey): Promise<Uint8Array | null> {
