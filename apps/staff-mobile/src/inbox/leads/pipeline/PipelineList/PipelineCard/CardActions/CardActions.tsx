@@ -9,7 +9,7 @@ export function CardActions(p: CardActionsProps) {
       testID="pipeline-card-actions"
       style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space[2] }}
     >
-      {p.canChat ? (
+      {p.canChat && p.onChat ? (
         <Button label={t.crm.pipeline.card.chat} variant="secondary" onPress={p.onChat} />
       ) : null}
       {p.canMove ? (

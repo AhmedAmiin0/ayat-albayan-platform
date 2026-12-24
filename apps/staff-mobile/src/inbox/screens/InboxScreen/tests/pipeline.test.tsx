@@ -9,13 +9,22 @@ import {
   boardOf,
   pipelineClient,
 } from '@/inbox/leads/pipeline/testing/pipeline-test-kit';
+import { routeParams } from '@/inbox/leads/crm/contacts/testing/route-params';
 
 const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
   call: (request: unknown) => mockApi.call(request),
 }));
-jest.mock('expo-router', () => ({ router: { push: jest.fn() }, useFocusEffect: jest.fn() }));
+jest.mock('expo-router', () => ({
+  ...jest
+    .requireActual('@/inbox/leads/crm/contacts/testing/route-params')
+    .screenRouterMock({ push: jest.fn() }),
+  useFocusEffect: jest.fn(),
+}));
+beforeEach(() => {
+  routeParams().params = {};
+});
 
 const P = t.crm.pipeline;
 const pill = () => screen.queryByRole('tab', { name: P.title });

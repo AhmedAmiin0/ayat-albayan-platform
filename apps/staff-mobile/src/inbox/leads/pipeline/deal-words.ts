@@ -1,0 +1,29 @@
+import type { DealCard } from '@ab/shared';
+import { t } from '@ab/mobile-kit';
+import { leadAge } from '@/inbox/shared/format';
+import { cardName } from './pipeline-words';
+
+const D = t.crm.pipeline.deals;
+
+/** A title isolated by its first letter, so a Latin or numbered title keeps its own order. */
+const isolated = (text: string): string => `\u2068${text}\u2069`;
+
+/** The deal's contact: its name, else the number for a viewer with it; a deal with no contact. */
+export const dealContactName = (card: Pick<DealCard, 'contact_id' | 'name' | 'phone'>): string =>
+  card.contact_id === null ? D.noContactName : cardName(card);
+
+/** The channel (none without a contact) and the age of the last message, from server_now. */
+export function dealMeta(card: DealCard, now: Date): string {
+  const age = leadAge(card.last_at, now);
+  return card.channel === null ? age : `${t.crm.inbox.channel[card.channel]} · ${age}`;
+}
+
+export const dealMoveTitle = (title: string): string => D.moveTitle.replace('{title}', title);
+
+export const dealMovedText = (title: string, stage: string): string =>
+  D.moved.replace('{title}', isolated(title)).replace('{stage}', stage);
+
+export const dealSavedText = (title: string): string => D.saved.replace('{title}', title);
+
+export const dealStageChangedText = (stage: string): string =>
+  D.stageChanged.replace('{stage}', stage);

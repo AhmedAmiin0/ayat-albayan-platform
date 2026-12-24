@@ -1,8 +1,7 @@
-import type { PipelineCard } from '@ab/shared';
 import { useRef } from 'react';
 import type { View } from 'react-native';
 import type { AppTextNode, SheetProps } from '@ab/mobile-kit';
-import { nextCard } from './pipeline-list.helpers';
+import { nextCard } from '@/inbox/leads/pipeline/PipelineList/pipeline-list.helpers';
 
 type Focus = NonNullable<SheetProps['returnFocus']>['current'];
 
@@ -21,11 +20,11 @@ export function usePipelineFocus() {
       if (node === null) cards.current.delete(id);
       else cards.current.set(id, node);
     },
-    aimAt: (card: PipelineCard) => {
-      returnFocus.current = cards.current.get(card.lead_id) ?? titleRef.current;
+    aimAt: (id: string) => {
+      returnFocus.current = cards.current.get(id) ?? titleRef.current;
     },
-    aimAfter: (items: readonly PipelineCard[], card: PipelineCard) => {
-      const next = nextCard(items, card.lead_id);
+    aimAfter: (ids: readonly string[], id: string) => {
+      const next = nextCard(ids, id);
       returnFocus.current =
         (next === null ? undefined : cards.current.get(next)) ?? titleRef.current;
     },

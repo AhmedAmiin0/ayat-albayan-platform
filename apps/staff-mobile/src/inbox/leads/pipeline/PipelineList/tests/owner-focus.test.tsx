@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 import { t } from '@ab/mobile-kit';
 import { mockCall } from '@ab/testing/mock-call';
 import { renderWithQuery } from '@/test/query';
-import { PipelineList } from '@/inbox/leads/pipeline';
+import { PipelineAt as PipelineList } from '@/inbox/leads/pipeline/testing/pipeline-at';
 import {
   answerPipeline,
   boardOf,
@@ -52,7 +52,8 @@ test('away from the screen nothing is read; coming back reads again', async () =
   const view = await renderWithQuery(<PipelineList switcher={null} />, pipelineClient());
   expect(pipelineRequests(mockApi)).toEqual([]);
   mockFocused = true;
-  await view.rerender(<PipelineList switcher={null} />);
+  // A changed prop, so the compiled (memoised) view draws again with the screen focused.
+  await view.rerender(<PipelineList switcher={false} />);
   await waitFor(() => expect(boards()).toHaveLength(1));
 });
 
