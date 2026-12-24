@@ -119,7 +119,11 @@ batch with `p_only` = the batch's contacts. So a count always equals what is sen
   - `never_answered`: the newest `thread_summaries` row over all the person's numbers has
     `last_direction = 'outbound'` and `last_message_at` older than `days`. Anyone the first three
     groups took is not here; running families and lost leads are left out by their reasons.
-- Left-out reasons, first match wins, in this order (`AUDIENCE_REASONS` (new), a `z.enum`):
+- Members first: the function returns only the people of the source (the group, the picked
+  contacts or the tag). Nobody outside it gets a row, so «يُستبعد {m}» counts members left out,
+  never the rest of the academy, and `broadcast_recipients` holds members only.
+- Left-out reasons for members, first match wins, in this order (`AUDIENCE_REASONS` (new), a
+  `z.enum`):
   `no_whatsapp` (no WhatsApp number that is not a child's own), `own_number`, `staff`
   (`profiles.phone_e164` of a staff role on any number), `teacher` (`contacts.teacher_id` or
   `teachers.phone_e164`), `test_person` (`profiles.is_test` or a student's `is_test`),
@@ -127,8 +131,8 @@ batch with `p_only` = the batch's contacts. So a count always equals what is sen
   (lessons left on a package, an open `course_pauses` row, or a lesson `scheduled`/`confirmed`
   ahead; also through a lead's converted family), `lost_lead`, `wrote_recently` (newest
   `last_inbound_at` within `quiet_days`, default 2), `recent_broadcast` (a broadcast message to any
-  of the person's numbers within `gap_days`, default 7), `not_in_group`. The feeder adds two
-  batch-only reasons: `already_sent` (another recipient of this broadcast whose number now belongs to
+  of the person's numbers within `gap_days`, default 7). The feeder adds three batch-only reasons:
+  `not_in_group` (a recipient who is no longer a member), `already_sent` (another recipient of this broadcast whose number now belongs to
   the same contact was already fed) and `not_allowed_here` (`WA_ALLOWED_RECIPIENTS` is set and lacks
   the number; the API passes that list).
 - The send number (choice 7): a guardian's `guardian_phones.is_primary` number with `student_id`
@@ -203,7 +207,7 @@ batch with `p_only` = the batch's contacts. So a count always equals what is sen
 | Two workers, or a run overlapping the next worker's first pass | lock (1), then `skip locked`; a recipient moves `waiting → queued` by compare-and-set |
 | Resume | resume only changes the state; the feeder takes `waiting` rows only |
 | Retry pressed twice | retry moves only `queued` rows whose message is `failed` with a retryable code; the second press finds none (and its expected count fails with 409) |
-| Two contacts share a phone | `unique (broadcast_id, phone_e164)` |
+| Two contacts share a phone | the audience returns one row per phone (first contact by id wins), so preview and start agree; `unique (broadcast_id, phone_e164)` backs it |
 | Two contacts merge later | `already_sent` at feed time, by the live `contact_identities` of each number |
 | Same contact twice | `unique (broadcast_id, contact_id)` |
 | Two broadcasts overlap | groups are exclusive; `recent_broadcast` (7 days); both read under lock (1) |
@@ -256,7 +260,10 @@ At the start of each feed, for each broadcast, only its own rows still queued or
 - Resume never checks Meta: it only changes the state; the next feed tests the cause again.
 - The switch off pauses through one SQL call from the sections service (`C/sections/
   crm-sections.service.ts:34-48`), because a paused broadcast must not restart by itself weeks later.
-  Turning it on resumes nothing. With the switch off the feeder also returns at once.
+  It runs BEFORE the setting is written, and the toggle is refused with an error if it fails: that
+  service writes the setting and its audit row with nothing tying them together, so a pause after
+  a written «off» could fail and leave broadcasts `sending`. The feed checks the status again after
+  its `for update`. Turning it on resumes nothing. With the switch off the feeder also returns at once.
 - `messaging_enabled` off: rows wait in `messages` (send map §10); the room stays full, so nothing
   more is fed; `wait_reason = 'messaging_off'`.
 
@@ -296,8 +303,11 @@ At the start of each feed, for each broadcast, only its own rows still queued or
 - After a top-up they press it. Resume from `no_balance` also sets
   **`broadcasts.release_hold` (new, boolean, not null, default false)**. The next feeder pass,
   which runs in the worker where the hold lives, calls the sender's
-  `PaymentHolds.lift({ line: 'chat', now })` (`S/hold/payment-holds.ts:50`; export it from the
-  sender's index; for a number route pass its `HoldPlace`, `S/hold/hold-key.ts:10`) and clears the
+  `PaymentHolds.lift({ line: 'chat', now })` (`S/hold/payment-holds.ts:50`; add `PaymentHolds` to
+  the `exports` of `WhatsappSharedModule` (`api/messaging/whatsapp/shared/whatsapp-shared.module.ts:79-84`,
+  it is only a provider today) and import that module, never provide it again: a second instance
+  holds an empty map and the lift would do nothing without an error; a test checks that the feeder
+  and `MessageWorker` get the same instance; then kick the chat lane; for a number route pass its `HoldPlace`, `S/hold/hold-key.ts:10`) and clears the
   flag in the same SQL call. The lift makes the probe and every deferred staff template due at once
   (`lane-hold.ts:76-86`). Until one broadcast row is sent after the resume, the room is 1, so a
   balance that is still empty costs one refused send and pauses again.
@@ -388,7 +398,8 @@ code), `maybe_sent`, `not_sent` (expired untried after the offer end), `left_out
 
 - **Test** (`crm_broadcast_test`): one row to the viewer's `profiles.phone_e164`, stamped `chat`,
   `created_by` the viewer, dedup `broadcast:test:<id>:<minute>` (so `isBroadcastRow` keeps it out
-  of bells and out of opening chats), filled with the sample person's values shown in the preview, at
+  of bells and out of opening chats), filled with the sample person's values shown in the preview (the fallbacks when the viewer has
+  no `inbox.read`, so no name reaches their phone), at
   most one a minute, counted in the daily cap. It is optional; the review step and the confirm say
   when none was sent, and the review step says Meta's per-person limit applies to one's own number
   too.
@@ -447,7 +458,7 @@ text with a count uses the Arabic forms `one`, `two`, `few`, `other` through `co
 | reason.own_number | من أرقام الأكاديمية | An academy number |
 | reason.staff | من الموظفين | Staff |
 | reason.teacher | معلمون | Teachers |
-| reason.test_person | حسابات تجريبية | Test accounts |
+| reason.test_person | حسابات الاختبار | Test accounts |
 | reason.opted_out | طلبوا عدم مراسلتهم | Asked not to be messaged |
 | reason.running_family | لهم باقة جارية أو حلقة قادمة أو دورة موقوفة | Running package, coming lesson or paused course |
 | reason.lost_lead | عملاء مفقودون | Lost leads |
@@ -629,7 +640,8 @@ The log holds ids, counts and reasons, never a phone.
   test and showcase first; booking and the contacts import (`ImportSteps`) use it, so no third copy.
 - Layout (boards `BroadcastList`, `BroadcastAudience`, `Broadcast` (message), `BroadcastReview`,
   `BroadcastConfirm`, `BroadcastReport`):
-  - List: title row «البث» + «لا ترسل إليهم» + «بث جديد»; control row: status tabs and the one
+  - List: title row «البث» + «لا ترسل إليهم» + «بث جديد»; control row: status tabs (الكل، قيد
+    الإرسال، متوقفة، مجدول، مسودات، منتهية) and the one
     «اليوم» line; one `DataTable` (`stacked` under 768 px). A row's ⋯ holds «تكرار», «إيقاف» or
     «متابعة الإرسال», «إلغاء البث».
   - Wizard: title row (back, name); the step bar is the control row; one step; `StickyBar` with
