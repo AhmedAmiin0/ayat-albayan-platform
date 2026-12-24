@@ -44,7 +44,7 @@ open screens.
 - Meta's messaging tier and a pace taken from it: the daily cap is a setting.
 - Counters stored on the broadcast: counts come from rows (a late webhook can move a row back from
   sent to queued, queue map §12).
-- A bell per failed message, and a summary bell (choice 4).
+- A bell per failed message, and a summary bell at the end (choice 4).
 - A confirmation message to a person who sent a stop word (none exists today).
 - A delete for broadcasts: a draft is cancelled, history stays.
 - A chart on the phone: the phone has none on purpose; one line of counts and the outcome chips.
@@ -64,13 +64,11 @@ open screens.
   (`shared/messaging/templates/restricted-templates.ts:22-26`), so no list is copied into SQL.
   Reason: these are the rows the sender will send (templates map §4); the owner chose marketing only
   (choice 1).
-- The template sync never writes `category` (`api/messaging/whatsapp/templates/sync/
-  template-sync.ts:87-109`). Task 2 makes `syncPatch` write Meta's category when it is `UTILITY` or
-  `MARKETING`, and leave the column unchanged for any other value (`template_category` also holds
-  `authentication`, `mig/20261028000770_template_category_authentication.sql:7`; it is never written here). Nothing else changes in the sync. No code
-  in this phase writes `message_templates.status` or `message_template_numbers`.
-- If today's rows of the two approved marketing templates do not say `marketing`, the picker is
-  empty until the owner presses «مزامنة» on the chat line once; the picker's empty state says so.
+- The template sync is not touched. It never writes `category`
+  (`api/messaging/whatsapp/templates/sync/template-sync.ts:87-109`), and it need not: both approved
+  marketing templates already say `marketing`, and a template written on the platform stores its
+  category. No code in this phase writes `message_templates.status` or `message_template_numbers`.
+- The picker is empty when no template passes; its empty state says what to do.
 
 ### 2. Variables
 
@@ -92,10 +90,21 @@ open screens.
 
 ### 3. The audience: one function, named reasons
 
-**`crm_broadcast_audience(p_rules jsonb, p_only uuid[])` (new)**, `service_role` only, returns
+**`crm_broadcast_audience(p_rules jsonb, p_run jsonb, p_only uuid[])` (new)**, `service_role` only, returns
 `(contact_id, phone_e164, group_key, reason)`; `reason` null = included. It is the only rule: the
 preview counts its rows by reason, the start inserts its rows, and the feeder calls it again for each
 batch with `p_only` = the batch's contacts. So a count always equals what is sent.
+
+- `p_run` holds the instants and ids of the call: `day_start` (the start of today in the academy's
+  zone, always passed by the API) and, in a batch, `broadcast_id` and `started_at`.
+- **The group decides once.** Who belongs to the source is read when the recipients are inserted.
+  A batch check (`p_only`) reads the reasons only, never the group again. Reason: a failed or
+  cancelled broadcast message is itself the newest message of the chat (`thread_summaries` takes
+  any status, `mig/20261229000620_thread_summary_ticks.sql:52-60`), so a second look at
+  `never_answered` would leave out everybody a retry or a resume puts back. What changes later is
+  caught by a reason: who bought is `running_family`, who wrote is `wrote_recently`.
+- **Days are whole academy days**: «N days» is today and the N − 1 days before it, counted from
+  `day_start`. So a count does not move by itself between the review and the confirm.
 
 - `p_rules` is parsed by zod in the API (`broadcastAudienceSchema` (new), a discriminated union)
   **and** checked again in SQL: an unknown key, a missing group or an empty list raises 22023.
@@ -117,7 +126,7 @@ batch with `p_only` = the batch's contacts. So a count always equals what is sen
   - `will_subscribe`: a student `pending_subscription` or with an unpaid package
     (`v_student_list.package_unpaid`), or a lead `trial_booked` or `interested_no_slot`, or the tag.
   - `never_answered`: the newest `thread_summaries` row over all the person's numbers has
-    `last_direction = 'outbound'` and `last_message_at` older than `days`. Anyone the first three
+    `last_direction = 'outbound'` and `last_message_at` before those `days`. Anyone the first three
     groups took is not here; running families and lost leads are left out by their reasons.
 - Members first: the function returns only the people of the source (the group, the picked
   contacts or the tag). Nobody outside it gets a row, so «يُستبعد {m}» counts members left out,
@@ -130,11 +139,20 @@ batch with `p_only` = the batch's contacts. So a count always equals what is sen
   `opted_out` (any of the person's identities has `marketing_opt_out_at`), `running_family`
   (lessons left on a package, an open `course_pauses` row, or a lesson `scheduled`/`confirmed`
   ahead; also through a lead's converted family), `lost_lead`, `wrote_recently` (newest
-  `last_inbound_at` within `quiet_days`, default 2), `recent_broadcast` (a broadcast message to any
-  of the person's numbers within `gap_days`, default 7). The feeder adds three batch-only reasons:
-  `not_in_group` (a recipient who is no longer a member), `already_sent` (another recipient of this broadcast whose number now belongs to
-  the same contact was already fed) and `not_allowed_here` (`WA_ALLOWED_RECIPIENTS` is set and lacks
-  the number; the API passes that list).
+  `last_inbound_at` within `quiet_days`, default 2), `recent_broadcast` (within `gap_days`, default
+  7). The feeder adds two batch-only reasons: `already_sent` (another recipient of this broadcast
+  whose number now belongs to the same contact was already fed) and `not_allowed_here`
+  (`WA_ALLOWED_RECIPIENTS` is set and lacks the number; the API passes that list).
+- Three of these need care:
+  - `running_family` does not count an `unpaid` package with no lesson used and no lesson ahead.
+    `v_subscription_balance.remaining` counts it like a paid one, so without this rule everybody in
+    `will_subscribe` with an unpaid package would be left out of their own group.
+  - `wrote_recently` in a batch looks back to the earlier of the `quiet_days` start and
+    `started_at`, so a person who wrote after the start is left out however long the sending takes.
+  - `recent_broadcast` counts only a message of **another** broadcast that went out or may have:
+    queued, sent, delivered, read, `uncertain`, or `expired` with `attempts > 0`. Never this
+    broadcast's own rows, and never a row that surely failed or was cancelled. Otherwise a retry, a
+    resume and the next morning would leave out the very people they put back.
 - The send number (choice 7): a guardian's `guardian_phones.is_primary` number with `student_id`
   null; else their oldest number with `student_id` null; a lead's `phone_e164`; else the oldest
   WhatsApp identity that is not a child's own. Never `phones[0]` blindly.
@@ -142,7 +160,8 @@ batch with `p_only` = the batch's contacts. So a count always equals what is sen
   reason is fixed and listed in the reasons dialog.
 - The confirmation names the count and each reason with its count. The start request carries the
   counts the person saw; the server counts again in the same transaction and answers 409
-  `audience_changed` with the new counts if they differ (nothing starts).
+  `audience_changed` with the new counts if **more** people would get it than were confirmed
+  (nothing starts). A lower count starts: the review step already says the number may drop.
 
 ### 4. Sending: the feeder
 
@@ -154,8 +173,9 @@ batch with `p_only` = the batch's contacts. So a count always equals what is sen
   per broadcast (no `await` in a loop, rule 19); then `MessageSender.kick({ lane: 'chat' })` as
   `api/messaging/inbox/send/outbox.ts:62` does (`wakeSender` wakes only the main lane).
 - Lock order of every broadcast function that writes (`crm_broadcast_feed`, `_start`, `_state`,
-  `_retry`, `_pause_all`, `_test`): (1) `pg_advisory_xact_lock(851, 0)`, one broadcast writer
-  academy-wide; (2) the broadcast rows `for update`; (3) recipients `for update skip locked`;
+  `_retry`, `_pause_all`, `_test`): (1) `pg_advisory_xact_lock(852, 0)`, one broadcast writer
+  academy-wide (851 is the pipelines' lock, `mig/20261230000160_pipeline_manage.sql:69`);
+  (2) the broadcast rows `for update`; (3) recipients `for update skip locked`;
   (4) `pg_advisory_xact_lock(850, hashtext(phone))` for every phone it will insert or update, in
   `hashtext(phone), phone` order, the order `crm_contacts_merge` and the thread-summary trigger use
   (newest merge body `mig/20261230000170_contact_deals.sql` (phase 5), `mig/20261229000620_thread_summary_ticks.sql:103-126`);
@@ -169,7 +189,7 @@ batch with `p_only` = the batch's contacts. So a count always equals what is sen
   its recipients are inserted from the audience function; the reconcile step (rule 6); the stop
   checks (rule 7); the wait checks (hours, cap, room, gate); then the batch: take the batch's
   phone locks (step 4 of the lock order), THEN re-check the people with
-  `crm_broadcast_audience(rules, batch)` plus the batch reasons, so an opt-out or a reply that
+  `crm_broadcast_audience(rules, run, batch)` plus the batch reasons, so an opt-out or a reply that
   commits meanwhile is seen, mark the left-out ones, insert one `messages` row for each of the rest, mark them `queued` with
   `message_id` and `fed_at`, and tell `broadcast.updated` if anything changed. The log gets ids and
   counts only.
@@ -325,6 +345,12 @@ At the start of each feed, for each broadcast, only its own rows still queued or
   broadcasts/`)** is true. `OutboundRow` (`api/messaging/webhook/shared/webhook.types.ts:12-33`) and
   the `outboundByWaId` select (`webhook.repo.ts:88-90`) gain `dedup_key`. `message.worker.ts` has
   149 lines: the build moves code out before adding the check. The line pause bells stay.
+- A broadcast that stops by itself rings once: a new push kind `broadcast_stopped` to the people
+  `notifyAdmins` reaches, sent by the feeder from the pause its call returned, subject
+  `broadcast:<id>:<the pause's instant>`: the pause is a compare-and-set, so one stop rings once. Not for `by_staff`,
+  `section_off` (a person did it) or `no_balance` (the line bell rings already). Reason: a large
+  group takes days, and a stop nobody hears of loses the offer. `reminder_failed` cannot carry it:
+  its words tell the reader to send the message by hand, which would send it twice.
 - The report keeps Meta's code: it reads `messages.error_code` and shows it with
   `sendErrorReason` (`cc/core/errors/send-error.ts:8-11`). Before a retry makes a new row, the code
   is copied to `broadcast_recipients.last_error_code`.
@@ -465,7 +491,6 @@ text with a count uses the Arabic forms `one`, `two`, `few`, `other` through `co
 | reason.lost_lead | عملاء مفقودون | Lost leads |
 | reason.wrote_recently | كتبوا إلينا خلال {n} يومًا | Wrote to us in the last {n} days |
 | reason.recent_broadcast | وصلهم بث خلال {n} يومًا | Got a broadcast in the last {n} days |
-| reason.not_in_group | ليسوا من هذه الفئة | Not in this group |
 | reason.already_sent | أُرسل إليهم من رقم آخر | Already sent on another number |
 | reason.not_allowed_here | غير مسموح بالإرسال إليهم في هذه البيئة | Not allowed in this environment |
 | param.label / first_name / offer_end / text / fallback | الاسم في الرسالة / الاسم الأول / تاريخ انتهاء العرض / نص ثابت / وإن لم يوجد | Name in the message / First name / Offer end date / Fixed text / If missing |
@@ -507,6 +532,7 @@ text with a count uses the Arabic forms `one`, `two`, `few`, `other` through `co
 | err.body_too_long | الرسالة مع الأسماء أطول من 1024 حرفًا. قصّر النص الثابت. | With the names the message exceeds 1024 characters. Shorten the fixed text. |
 | pending.* | جارٍ الحفظ… / جارٍ إرسال التجربة… / جارٍ البدء… / جارٍ الإيقاف… / جارٍ إعادة المحاولة… | Saving… / Sending the test… / Starting… / Stopping… / Retrying… |
 | loadFailed / actionFailed | تعذّر تحميل البث. / تعذّر تنفيذ الإجراء. تحقق من الاتصال وحاول مرة أخرى. | Could not load the broadcast. / The action failed. Check the connection and try again. |
+| push.broadcast_stopped | توقف البث «{name}» / {reason} افتح البث للمتابعة. | Broadcast «{name}» stopped / {reason} Open it to resume. |
 | noAccess | لا تملك صلاحية «إرسال البث». | You do not have «Send broadcasts». |
 
 The sections page's existing `crmSections.rows.broadcasts.extra` («حد يومي: 500 رسالة»,
@@ -562,6 +588,9 @@ Each file: what and why, `Idempotent.`, `MANUAL ROLLBACK`, `set local lock_timeo
   «مفتوحة» and hide people who wait (contacts map trap 18). A reply still makes the chat «pending»
   as today.
 - `…180_broadcast_tag.sql`: `crm_broadcast_tag(p_id, p_viewer, p_tag, p_who)` (rule 13).
+- `…190_broadcast_push_kind.sql`: `alter type public.push_kind add value if not exists
+  'broadcast_stopped'`, alone in its file as `mig/20261227000100_inbox_tables.sql:35` shows the form;
+  the other places a push kind lives in are listed in the platform map §11.
 
 Rollback note (every file): drop the new functions, then the indexes, then the tables, and restore
 `crm_inbox_status_follow` from `…140`; the identity columns stay (expand only) and are harmless when
@@ -723,6 +752,12 @@ The log holds ids, counts and reasons, never a phone.
   - audience: each group and each reason with one built person; first reason wins; groups are
     exclusive; a child's number never chosen; a malformed rule raises 22023; preview count = start
     count = rows.
+  - put back and sent again: in a `never_answered` broadcast, a person whose message failed with
+    131049, one cancelled by a stop and one expired at the end of the hours are each sent on the
+    retry, the resume and the next morning, and none is left out as `recent_broadcast`; one who
+    wrote after the start is left out even after `quiet_days`; an unpaid, unused package stays in
+    `will_subscribe`, and with a lesson ahead it does not; more people than confirmed is refused,
+    fewer starts; the counts are the same at 00:01 and 23:59 of one academy day.
   - feed: two sessions feed at once (`e2e/support/messaging/crm-contacts/race.ts`) → each person
     once; a session killed mid feed (`pg_terminate_backend`) leaves nothing half done; resume; retry
     twice; two contacts merged after the start, and a merge running beside a feed (no 40P01); a pause
@@ -769,15 +804,17 @@ The log holds ids, counts and reasons, never a phone.
 1. No path sends one broadcast twice to a person: a death at each step, two workers, resume, retry
    twice, a bubble retry, a merge, two overlapping broadcasts.
 2. No `uncertain` or tried `expired` row is ever put back by any action.
-3. No function reads or writes a `messages` row that is not one of a broadcast's own ids (the three
+3. Whoever a retry, a resume or a new morning puts back is really sent: no reason counts the
+   broadcast's own rows against the person.
+4. No function reads or writes a `messages` row that is not one of a broadcast's own ids (the three
    exceptions of «Data» aside); the held `renewal_due` rows stay exactly as they are.
-4. At most 5 broadcast rows in `messages`; every one stamped `chat`, with `scheduled_for` and
+5. At most 5 broadcast rows in `messages`; every one stamped `chat`, with `scheduled_for` and
    `expires_at`; every writer in the lock order of rule 4.
-5. An unreadable audience is refused, never «everyone»; preview, start and feed counts agree.
-6. The opt-out stops only broadcasts; a family's sentence with «إيقاف» inside does not opt out.
-7. Off = 404, no read, no feed; on again resumes nothing by itself; a resume after a top-up sends at
+6. An unreadable audience is refused, never «everyone»; preview, start and feed counts agree.
+7. The opt-out stops only broadcasts; a family's sentence with «إيقاف» inside does not opt out.
+8. Off = 404, no read, no feed; on again resumes nothing by itself; a resume after a top-up sends at
    once.
-8. A viewer without `inbox.read` never gets a name or a number.
+9. A viewer without `inbox.read` never gets a name or a number.
 
 ---
 
@@ -787,9 +824,10 @@ The log holds ids, counts and reasons, never a phone.
 
 ### Task 2: DB and the event kind (expand only)
 
-**Files:** `mig/20261231000100…180_*.sql` as listed; `packages/db/src/types.ts`; text tests in
-`C/broadcasts/tests/`; `syncPatch` writes `category` (`template-sync.ts`, with its test); the event
-kind in its four places.
+**Files:** `mig/20261231000100…190_*.sql` as listed; `packages/db/src/types.ts`; text tests in
+`C/broadcasts/tests/`; the event
+kind in its four places; the push kind `broadcast_stopped` in every place the platform map §11
+lists for a new kind (web and phone open the broadcast from it).
 
 - [ ] Failing text tests, then failing SQL specs (Tests, SQL), red; write; green. Each SQL spec
   goes into `developOnly` of `e2e/areas.json` in this task (`tools/scripts/ci-checks/e2e-areas/
@@ -888,3 +926,7 @@ tests, link counts, the contacts bulk bar, the sections row.
 18. A broadcast never opens a closed chat in the inbox; a reply does, as today.
 19. A broadcast row cannot be retried from its bubble in the chat, only from the report.
 20. A broadcast pauses at its first message the provider did not confirm (`provider_slow`).
+21. One bell when a broadcast stops by itself (not for a stop by staff, and the empty balance keeps
+    its own bell).
+22. Days are whole academy days, and a start is refused only when more people would get the message
+    than were confirmed.
