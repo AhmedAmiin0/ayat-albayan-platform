@@ -61,8 +61,8 @@ Where this brief and the plan differ, THIS BRIEF WINS; the first commit makes th
 ## What the code must never do (stop and ask in the PR if a task seems to need it)
 
 - Read, count, release, retry, expire or change any `messages` row that is not one of a
-  broadcast's own message ids (the three exceptions in the plan's «Data» aside). The held `renewal_due` rows stay exactly as they are; prove it with
-  `queueRenewal` in the SQL specs.
+  broadcast's own message ids (the three exceptions in the plan's «Data» aside). The held
+  `renewal_due` rows stay exactly as they are; prove it with `queueRenewal` in the SQL specs.
 - Write `message_templates.status` or `message_template_numbers`. The only template change is
   `syncPatch` writing `category`.
 - Put a broadcast `uncertain` row, or an `expired` row with `attempts > 0`, back in any queue.
@@ -99,8 +99,9 @@ say exactly what is missing. Never leave half a task in the PR.
 - **SQL:** after Task 2 and before the last push, read every new function against
   supabase-postgres-best-practices: lock order (feed lock → broadcast row → recipients `skip
   locked` → every phone lock 850 in `hashtext` order → the message write), no lock taken in another
-  order by any new function, a merge and a pause beside a feed without 40P01, `for update skip locked` only on recipients, indexes used by EXPLAIN, RLS on with no
-  policy, nothing callable by `anon` or `authenticated`.
+  order by any new function, a merge and a pause beside a feed without 40P01, `for update skip
+  locked` only on recipients, indexes used by EXPLAIN, RLS on with no policy, nothing callable by
+  `anon` or `authenticated`.
 - **Design:** every new screen, web and phone, gets **heuristic-evaluation**,
   **design-qa-checklist** and **critique-brand-consistency** (skills in `.claude/skills/`). Fix
   what they find or refuse it in the PR with the reason.
