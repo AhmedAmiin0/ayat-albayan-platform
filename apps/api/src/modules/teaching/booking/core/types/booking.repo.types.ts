@@ -4,6 +4,7 @@ export interface BookingStudent {
   id: string;
   name: string;
   program: Program;
+  gender: Gender | null;
   teacher_gender_pref: Gender | null;
   meeting_link_override: string | null;
   guardian: { id: string; phone_e164: string; tz: string };

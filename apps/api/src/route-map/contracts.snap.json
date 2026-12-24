@@ -8174,7 +8174,14 @@
     "studentId": {
      "type": "string",
      "format": "uuid",
-     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    },
+    "studentGender": {
+     "type": "string",
+     "enum": [
+      "male",
+      "female"
+     ]
     },
     "program": {
      "type": "string",
@@ -8199,6 +8206,16 @@
    "items": {
     "type": "object",
     "properties": {
+     "gender": {
+      "type": "string",
+      "enum": [
+       "male",
+       "female"
+      ]
+     },
+     "current_man": {
+      "type": "boolean"
+     },
      "id": {
       "type": "string",
       "format": "uuid",
@@ -8206,13 +8223,6 @@
      },
      "display_name_ar": {
       "type": "string"
-     },
-     "gender": {
-      "type": "string",
-      "enum": [
-       "male",
-       "female"
-      ]
      },
      "programs": {
       "type": "array",
@@ -8259,9 +8269,9 @@
      }
     },
     "required": [
+     "gender",
      "id",
      "display_name_ar",
-     "gender",
      "programs",
      "tz",
      "meeting_link",
@@ -9537,7 +9547,8 @@
            "google_sync",
            "notifications",
            "teacher_chat",
-           "crm_sections"
+           "crm_sections",
+           "gender_rule"
           ]
          },
          {
@@ -32462,7 +32473,14 @@
     "studentId": {
      "type": "string",
      "format": "uuid",
-     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    },
+    "studentGender": {
+     "type": "string",
+     "enum": [
+      "male",
+      "female"
+     ]
     },
     "program": {
      "type": "string",
@@ -32487,6 +32505,16 @@
    "items": {
     "type": "object",
     "properties": {
+     "gender": {
+      "type": "string",
+      "enum": [
+       "male",
+       "female"
+      ]
+     },
+     "current_man": {
+      "type": "boolean"
+     },
      "id": {
       "type": "string",
       "format": "uuid",
@@ -32494,13 +32522,6 @@
      },
      "display_name_ar": {
       "type": "string"
-     },
-     "gender": {
-      "type": "string",
-      "enum": [
-       "male",
-       "female"
-      ]
      },
      "programs": {
       "type": "array",
@@ -32547,9 +32568,9 @@
      }
     },
     "required": [
+     "gender",
      "id",
      "display_name_ar",
-     "gender",
      "programs",
      "tz",
      "meeting_link",
@@ -37256,12 +37277,40 @@
   }
  },
  "GET /sales/subscriptions/teachers": {
+  "query": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "studentId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    },
+    "studentGender": {
+     "type": "string",
+     "enum": [
+      "male",
+      "female"
+     ]
+    }
+   }
+  },
   "response": {
    "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "array",
    "items": {
     "type": "object",
     "properties": {
+     "gender": {
+      "type": "string",
+      "enum": [
+       "male",
+       "female"
+      ]
+     },
+     "current_man": {
+      "type": "boolean"
+     },
      "id": {
       "type": "string",
       "format": "uuid",
@@ -37856,6 +37905,9 @@
      "minimum": 0,
      "maximum": 720
     },
+    "gender_rule": {
+     "type": "boolean"
+    },
     "lesson_attend_ring_enabled": {
      "type": "boolean"
     },
@@ -38200,6 +38252,7 @@
     "teachers_always_available",
     "lesson_confirmation_required",
     "lesson_outcome_grace_minutes",
+    "gender_rule",
     "lesson_attend_ring_enabled",
     "lesson_ring_first_min",
     "lesson_ring_second_min",
@@ -38270,6 +38323,71 @@
     "crm_instagram_enabled",
     "crm_messenger_enabled",
     "crm_api_enabled"
+   ]
+  }
+ },
+ "GET /settings/gender-rule": {
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "on": {
+     "type": "boolean"
+    },
+    "changed": {
+     "anyOf": [
+      {
+       "type": "object",
+       "properties": {
+        "at": {
+         "type": "string",
+         "format": "date-time",
+         "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+        },
+        "by": {
+         "type": [
+          "string",
+          "null"
+         ]
+        }
+       },
+       "required": [
+        "at",
+        "by"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "may_change": {
+     "type": "boolean"
+    },
+    "second": {
+     "anyOf": [
+      {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 9007199254740991
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "girls_with_man": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 9007199254740991
+    }
+   },
+   "required": [
+    "on",
+    "changed",
+    "may_change",
+    "second",
+    "girls_with_man"
    ]
   }
  },
@@ -39599,6 +39717,16 @@
       {
        "type": "object",
        "properties": {
+        "gender": {
+         "type": "string",
+         "enum": [
+          "male",
+          "female"
+         ]
+        },
+        "current_man": {
+         "type": "boolean"
+        },
         "id": {
          "type": "string"
         },
@@ -42031,6 +42159,16 @@
    "items": {
     "type": "object",
     "properties": {
+     "gender": {
+      "type": "string",
+      "enum": [
+       "male",
+       "female"
+      ]
+     },
+     "current_man": {
+      "type": "boolean"
+     },
      "id": {
       "type": "string",
       "format": "uuid",
@@ -42038,13 +42176,6 @@
      },
      "display_name_ar": {
       "type": "string"
-     },
-     "gender": {
-      "type": "string",
-      "enum": [
-       "male",
-       "female"
-      ]
      },
      "programs": {
       "type": "array",
@@ -42091,9 +42222,9 @@
      }
     },
     "required": [
+     "gender",
      "id",
      "display_name_ar",
-     "gender",
      "programs",
      "tz",
      "meeting_link",
@@ -43552,12 +43683,40 @@
   }
  },
  "GET /students/teacher-options": {
+  "query": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "studentId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    },
+    "studentGender": {
+     "type": "string",
+     "enum": [
+      "male",
+      "female"
+     ]
+    }
+   }
+  },
   "response": {
    "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "array",
    "items": {
     "type": "object",
     "properties": {
+     "gender": {
+      "type": "string",
+      "enum": [
+       "male",
+       "female"
+      ]
+     },
+     "current_man": {
+      "type": "boolean"
+     },
      "id": {
       "type": "string"
      },
@@ -55859,7 +56018,8 @@
           "google_sync",
           "notifications",
           "teacher_chat",
-          "crm_sections"
+          "crm_sections",
+          "gender_rule"
          ]
         },
         {
@@ -62973,6 +63133,9 @@
      "minimum": 0,
      "maximum": 720
     },
+    "gender_rule": {
+     "type": "boolean"
+    },
     "lesson_attend_ring_enabled": {
      "type": "boolean"
     },
@@ -63320,6 +63483,7 @@
        "teachers_always_available",
        "lesson_confirmation_required",
        "lesson_outcome_grace_minutes",
+       "gender_rule",
        "lesson_attend_ring_enabled",
        "lesson_ring_first_min",
        "lesson_ring_second_min",
@@ -63434,6 +63598,7 @@
        "teachers_always_available",
        "lesson_confirmation_required",
        "lesson_outcome_grace_minutes",
+       "gender_rule",
        "lesson_attend_ring_enabled",
        "lesson_ring_first_min",
        "lesson_ring_second_min",
@@ -63539,6 +63704,7 @@
     "teachers_always_available",
     "lesson_confirmation_required",
     "lesson_outcome_grace_minutes",
+    "gender_rule",
     "lesson_attend_ring_enabled",
     "lesson_ring_first_min",
     "lesson_ring_second_min",
@@ -125039,7 +125205,8 @@
           "google_sync",
           "notifications",
           "teacher_chat",
-          "crm_sections"
+          "crm_sections",
+          "gender_rule"
          ]
         },
         {
@@ -126130,6 +126297,9 @@
      "minimum": 0,
      "maximum": 720
     },
+    "gender_rule": {
+     "type": "boolean"
+    },
     "lesson_attend_ring_enabled": {
      "type": "boolean"
     },
@@ -126474,6 +126644,7 @@
     "teachers_always_available",
     "lesson_confirmation_required",
     "lesson_outcome_grace_minutes",
+    "gender_rule",
     "lesson_attend_ring_enabled",
     "lesson_ring_first_min",
     "lesson_ring_second_min",
@@ -126710,6 +126881,9 @@
      "minimum": 0,
      "maximum": 720
     },
+    "gender_rule": {
+     "type": "boolean"
+    },
     "lesson_attend_ring_enabled": {
      "type": "boolean"
     },
@@ -127054,6 +127228,7 @@
     "teachers_always_available",
     "lesson_confirmation_required",
     "lesson_outcome_grace_minutes",
+    "gender_rule",
     "lesson_attend_ring_enabled",
     "lesson_ring_first_min",
     "lesson_ring_second_min",
@@ -127291,6 +127466,9 @@
      "minimum": 0,
      "maximum": 720
     },
+    "gender_rule": {
+     "type": "boolean"
+    },
     "lesson_attend_ring_enabled": {
      "type": "boolean"
     },
@@ -127635,6 +127813,7 @@
     "teachers_always_available",
     "lesson_confirmation_required",
     "lesson_outcome_grace_minutes",
+    "gender_rule",
     "lesson_attend_ring_enabled",
     "lesson_ring_first_min",
     "lesson_ring_second_min",
@@ -135166,6 +135345,112 @@
     "mine",
     "bringer",
     "canTake"
+   ]
+  }
+ },
+ "PUT /settings/gender-rule": {
+  "body": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "on": {
+     "type": "boolean"
+    },
+    "seen": {
+     "type": "boolean"
+    },
+    "second": {
+     "type": "object",
+     "properties": {
+      "value": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 9007199254740991
+      },
+      "seen": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 9007199254740991
+      }
+     },
+     "required": [
+      "value",
+      "seen"
+     ],
+     "additionalProperties": false
+    },
+    "confirmed": {
+     "default": false,
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "on",
+    "seen"
+   ],
+   "additionalProperties": false
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "on": {
+     "type": "boolean"
+    },
+    "changed": {
+     "anyOf": [
+      {
+       "type": "object",
+       "properties": {
+        "at": {
+         "type": "string",
+         "format": "date-time",
+         "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+        },
+        "by": {
+         "type": [
+          "string",
+          "null"
+         ]
+        }
+       },
+       "required": [
+        "at",
+        "by"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "may_change": {
+     "type": "boolean"
+    },
+    "second": {
+     "anyOf": [
+      {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 9007199254740991
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "girls_with_man": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 9007199254740991
+    }
+   },
+   "required": [
+    "on",
+    "changed",
+    "may_change",
+    "second",
+    "girls_with_man"
    ]
   }
  },

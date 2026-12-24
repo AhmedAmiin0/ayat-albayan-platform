@@ -2,7 +2,7 @@ import type { CourseChangeCheck, CourseChangeResult } from '@ab/shared';
 import { usesPlatform, type Conflict, type CourseChangeRequest } from '@ab/schedule';
 import { HttpStatus, Injectable } from '@nestjs/common';
 import type { AuthUser } from '@/common/auth/verify-token';
-import { addedLessons, type CourseTold } from './notices/course-change.notice-plan';
+import { toldOf } from './notices/course-change.notice-plan';
 import { changePayload } from './course-change.payload';
 import type { RouteOwner as ChangeRole } from '@ab/catalog';
 import type { Loaded, Planned } from './course-change.planner';
@@ -32,7 +32,7 @@ export class CourseChange {
   /** POST …/course/change/check: the clashes over the whole remaining course, nothing written. */
   async check(req: CourseMove, actor: ChangeActor): Promise<CourseChangeCheck> {
     const sub = await this.owned(req.subscriptionId, actor);
-    const planned = await this.deps.planner.planned(req, actor.role, await this.load(sub));
+    const planned = await this.planned(req, actor, sub);
     const { remaining, endsOn } = planned.plan;
     return { conflicts: await this.conflicts(planned, req.teacherId), remaining, endsOn };
   }
@@ -41,8 +41,8 @@ export class CourseChange {
    * POST …/course/change: 201 CourseChangeResult (a retry with the same clientRequestId returns the
    * first change); 404 subscription_not_found / course_not_found, 403 not_your_student /
    * override_not_allowed, 409 course_finished / custom_count_admin / course_exists / course_changed /
-   * conflict (the assistant always, the admin without override.reason), 400 date_in_past /
-   * starts_at_mismatch / starts_before_subscription / no_change /
+   * gender_rule / conflict (the assistant always, the admin without override.reason), 400
+   * date_in_past / starts_at_mismatch / starts_before_subscription / no_change /
    * days_count_mismatch / no_occurrences / trial_not_course.
    */
   async change(
@@ -52,7 +52,7 @@ export class CourseChange {
     const sub = await this.owned(req.subscriptionId, actor);
     const replay = await this.deps.writer.replay(req.clientRequestId, sub.id);
     if (replay) return replay;
-    const planned = await this.deps.planner.planned(req, actor.role, await this.load(sub));
+    const planned = await this.planned(req, actor, sub);
     const conflicts = await this.conflicts(planned, req.teacherId);
     if (conflicts.length > 0 && (isSales(actor) || !req.override)) {
       throw httpError(HttpStatus.CONFLICT, 'conflict', { conflicts });
@@ -85,6 +85,17 @@ export class CourseChange {
   async ownsStudent(studentId: string, actor: ChangeActor): Promise<void> {
     const scoped = isSales(actor) && actor.anyStudent !== true;
     assertOwnStudents([studentId], scoped ? await this.scope.of(actor.user) : null);
+  }
+
+  /** 409 gender_rule for a man who would teach this girl anew (R-OPEN). */
+  assertTeacher(teacherId: string, studentId: string): Promise<void> {
+    return this.deps.fit.assertPair({ teacherId, studentIds: [studentId] });
+  }
+
+  private async planned(req: CourseMove, actor: ChangeActor, sub: CourseSub): Promise<Planned> {
+    const loaded = await this.load(sub);
+    if (req.teacherId) await this.assertTeacher(req.teacherId, sub.student_id);
+    return this.deps.planner.planned(req, actor.role, loaded);
   }
 
   /**
@@ -124,19 +135,4 @@ export class CourseChange {
     const contacts = await this.queries.contacts(head ? head.schedule_rule_students.map((s) => s.student_id) : []);
     return { link: { teacherLink, auto }, contacts };
   }
-}
-
-interface ToldInput {
-  planned: Planned;
-  payload: Record<string, unknown>;
-  actorId: string;
-  teacherId: string | undefined;
-}
-
-/** Who hears the change (CourseChangeNotices): the moved and new lessons, a new teacher. */
-function toldOf({ planned, payload, actorId, teacherId }: ToldInput): CourseTold {
-  const teacherChanged = teacherId !== undefined && teacherId !== planned.active[0]?.teacher_id;
-  const added = addedLessons(payload);
-  const studentIds = [planned.sub.student_id];
-  return { moved: planned.moved, added, actorId, studentIds, teacherChanged };
 }

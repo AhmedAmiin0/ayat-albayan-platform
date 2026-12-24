@@ -1,12 +1,13 @@
 import { Module } from '@nestjs/common';
 import { GuardiansModule } from '@/modules/people/guardians/guardians.module';
+import { TeachersModule } from '@/modules/people/teachers';
 import { MergeService } from './merge.service';
 import { StudentsController } from './students.controller';
 import { StudentsService } from './students.service';
 import { StudentsSettings } from './students.settings';
 
 @Module({
-  imports: [GuardiansModule],
+  imports: [GuardiansModule, TeachersModule],
   controllers: [StudentsController],
   providers: [StudentsService, MergeService, StudentsSettings],
   exports: [StudentsService],

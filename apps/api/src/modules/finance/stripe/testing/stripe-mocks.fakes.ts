@@ -35,7 +35,7 @@ export function stripeMocks() {
     events: { begin: vi.fn(), done: vi.fn() },
     limit: { check: vi.fn() },
     push: { notifyProfiles: vi.fn(), notifyAdmins: vi.fn(), notifySales: vi.fn() },
-    teachers: { ensureActive: vi.fn(), assign: vi.fn(), options: vi.fn() },
+    teachers: { ensure: vi.fn(), assign: vi.fn(), options: vi.fn() },
     stripe: {
       accounts: { retrieveCurrent: vi.fn() },
       countrySpecs: { retrieve: vi.fn() },
@@ -83,7 +83,7 @@ export function stripeDefaults(s: StripeMocks): void {
     s.stripe.countrySpecs,
   ])
     for (const fn of Object.values(group)) fn.mockReset();
-  s.teachers.ensureActive.mockResolvedValue(undefined);
+  s.teachers.ensure.mockResolvedValue(undefined);
   s.teachers.assign.mockResolvedValue(true);
   // The integration keys, read per call through loadEnv() (no DB overlay under vitest).
   vi.stubEnv('STRIPE_ENABLED', 'true');

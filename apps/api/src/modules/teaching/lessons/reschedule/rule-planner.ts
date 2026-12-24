@@ -3,7 +3,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { badRequest, conflict } from '@/common/http/errors';
 import { localDateOf } from '@ab/schedule';
 import { ScheduleRepo, type RuleWithLinks } from '@/modules/teaching/scheduling/schedule.repo';
-import { TeachersRepo } from '@/modules/people/teachers/teachers.repo';
+import { TeacherFit, TeachersRepo } from '@/modules/people/teachers';
 import type { LessonRow } from '@/modules/teaching/lessons/store/lesson-row';
 import { LessonsSettings } from '@/modules/teaching/lessons/lessons.settings';
 import { planNewRule, type RulePlan } from './rule-plan';
@@ -17,6 +17,7 @@ export class RulePlanner {
     private readonly rules: ScheduleRepo,
     private readonly teachers: TeachersRepo,
     private readonly settings: LessonsSettings,
+    private readonly fit: TeacherFit,
   ) {}
 
   /**
@@ -39,11 +40,13 @@ export class RulePlanner {
     return { old, plan, teacherLink };
   }
 
-  /** Link of the new rule's teacher: the same teacher's, or a substitute's (404 if unknown). */
+  /** The same teacher's link, or a substitute's: 404 if unknown, 409 gender_rule for a man. */
   private async teacherLink(old: RuleWithLinks, teacherId: string): Promise<string | null> {
     if (teacherId === old.teacher_id) return old.teacher?.meeting_link ?? null;
     const teacher = await this.teachers.get(teacherId);
     if (!teacher) throw new NotFoundException();
+    const studentIds = old.schedule_rule_students.map((s) => s.student_id);
+    await this.fit.assertPair({ teacherId, studentIds });
     return teacher.meeting_link;
   }
 }

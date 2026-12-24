@@ -1,3 +1,4 @@
+import { aFit } from '@/modules/people/teachers/fit/testing/teacher-fit.fakes';
 import { HttpException } from '@nestjs/common';
 import { describe, expect, it } from 'vitest';
 import { fakeQueries, IDS, leadRequest } from '@/modules/teaching/booking/booking.fakes';
@@ -10,7 +11,7 @@ const SUHAILA = { id: IDS.s1, code: 'AB-0001', name: 'سهيلة', status: 'acti
 function setup() {
   const queries = fakeQueries();
   queries.guardianByPhone.mockResolvedValue({ id: IDS.g1, tz: 'Asia/Riyadh', students: [SUHAILA] });
-  return { queries, parties: new BookingParties(queries as unknown as BookingRepo, readerOf(BookingSettings)) };
+  return { queries, parties: new BookingParties(queries as unknown as BookingRepo, readerOf(BookingSettings), aFit()) };
 }
 const lead = (name: string, over: Record<string, unknown> = {}) =>
   leadRequest({ newStudent: { name, tz: 'Asia/Riyadh' }, ...over });

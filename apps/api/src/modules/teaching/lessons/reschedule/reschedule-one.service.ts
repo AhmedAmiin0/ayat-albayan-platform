@@ -5,7 +5,7 @@ import type { AuthUser } from '@/common/auth/verify-token';
 import type { ScheduleChange } from '@/common/infra/events/lesson-events';
 import { ConflictChecker } from '@/modules/teaching/scheduling/conflicts/conflict-checker';
 import { conflict } from '@/common/http/errors';
-import { TeachersRepo } from '@/modules/people/teachers/teachers.repo';
+import { TeacherFit, TeachersRepo } from '@/modules/people/teachers';
 import { confirmationMessages, forMessages } from '@/modules/teaching/lessons/status/confirmation-messages';
 import { studentIdsOf, type LessonRow } from '@/modules/teaching/lessons/store/lesson-row';
 import { LessonStore } from '@/modules/teaching/lessons/store/lesson-store';
@@ -62,6 +62,7 @@ export class RescheduleOneService {
     private readonly store: LessonStore,
     private readonly teachers: TeachersRepo,
     private readonly checker: ConflictChecker,
+    private readonly fit: TeacherFit,
   ) {}
 
   async reschedule({ lessonId, body, actor }: RescheduleOneInput): Promise<string> {
@@ -114,11 +115,15 @@ export class RescheduleOneService {
     return next.id;
   }
 
-  /** Same link as before; a substitute teacher brings their own fixed link (R-LES-01, issue B8). */
+  /**
+   * Same link as before; a substitute who may teach this student (409 gender_rule) brings their
+   * own fixed link (R-LES-01, issue B8).
+   */
   private async linkFor(old: LessonRow, teacherId: string): Promise<string | null> {
     if (teacherId === old.teacher_id) return old.meeting_link;
     const substitute = await this.teachers.get(teacherId);
     if (!substitute) throw new NotFoundException();
+    await this.fit.assertPair({ teacherId, studentIds: studentIdsOf(old) });
     return substitute.meeting_link;
   }
 }

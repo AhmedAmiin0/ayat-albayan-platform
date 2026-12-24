@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { AvailabilityController } from './availability/availability.controller';
 import { AvailabilityRepo } from './availability/availability.repo';
 import { AvailabilityQuery } from './availability/availability.query';
+import { TeacherFit, TeacherFitRepo } from './fit';
 import { TeachersController } from './teachers.controller';
 import { TeacherUsernames } from './teacher-username';
 import { TeachersRepo } from './teachers.repo';
@@ -16,7 +17,9 @@ import { TeachersSettings } from './teachers.settings';
     TeacherUsernames,
     AvailabilityRepo,
     AvailabilityQuery,
+    TeacherFit,
+    TeacherFitRepo,
   ],
-  exports: [AvailabilityRepo, AvailabilityQuery, TeachersRepo],
+  exports: [AvailabilityRepo, AvailabilityQuery, TeacherFit, TeachersRepo],
 })
 export class TeachersModule {}

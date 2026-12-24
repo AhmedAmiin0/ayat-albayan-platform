@@ -1,4 +1,5 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { conflict } from '@/common/http/errors';
 import {
   ADMIN,
   BODY,
@@ -57,6 +58,17 @@ describe('POST /students/:id/course-teacher/change', () => {
   it("the check answers the new teacher's clashes and the remaining count, nothing written", async () => {
     const res = await t.post('sales', `${URL}/check`, MOVE);
     expect([res.statusCode, res.json().remaining]).toEqual([200, 8]);
+    expect(t.m.writer.apply).not.toHaveBeenCalled();
+    expect(t.m.repo.assignTeacher).not.toHaveBeenCalled();
+  });
+
+  it('a man for a girl: 409 gender_rule from the check and the change, the teacher stays (R-OPEN)', async () => {
+    t.m.fit.assertPair.mockRejectedValue(conflict('gender_rule'));
+    for (const url of [URL, `${URL}/check`]) {
+      const res = await t.post('admin', url, MOVE);
+      expect([res.statusCode, res.json().code]).toEqual([409, 'gender_rule']);
+    }
+    expect(t.m.fit.assertPair).toHaveBeenCalledWith({ teacherId: T_NEW, studentIds: [S1] });
     expect(t.m.writer.apply).not.toHaveBeenCalled();
     expect(t.m.repo.assignTeacher).not.toHaveBeenCalled();
   });

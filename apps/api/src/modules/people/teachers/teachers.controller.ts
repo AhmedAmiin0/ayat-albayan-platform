@@ -5,6 +5,7 @@ import { CurrentUser } from '@/common/auth/decorators';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { orNotFound } from '@/common/http/http';
 import { Route, RouteInput, type RouteInputOf } from '@/common/http/route';
+import { TeacherFit } from './fit';
 import { withMeeting } from './meeting-view';
 import { TeachersRepo, withoutPath, type Teacher } from './teachers.repo';
 import { TeachersSettings } from './teachers.settings';
@@ -18,6 +19,7 @@ export class TeachersController {
     private readonly teachers: TeachersRepo,
     private readonly settings: TeachersSettings,
     private readonly usernames: TeacherUsernames,
+    private readonly fit: TeacherFit,
   ) {}
 
   @Route(routes.list)
@@ -46,6 +48,7 @@ export class TeachersController {
   ): Promise<TeacherView> {
     const { id } = params;
     const { username, ...patch } = body;
+    await this.fit.assertTeacherGender(id, patch.gender);
     if (username !== undefined)
       await this.usernames.set(
         orNotFound(await this.teachers.get(id)).profile_id,

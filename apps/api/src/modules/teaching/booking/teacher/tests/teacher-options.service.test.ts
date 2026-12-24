@@ -2,10 +2,12 @@ import { HttpException } from '@nestjs/common';
 import { describe, expect, it, vi } from 'vitest';
 import { fakeQueries, IDS, STUDENTS } from '@/modules/teaching/booking/booking.fakes';
 import type { BookingRepo } from '@/modules/teaching/booking/core/booking.repo';
+import { aFit, aStudentFile } from '@/modules/people/teachers/fit/testing/teacher-fit.fakes';
 import type { TeachersRepo } from '@/modules/people/teachers/teachers.repo';
 import type { TeacherOptionsRepo } from '@/modules/teaching/booking/teacher/teacher-options.repo';
 import { TeacherOptionsService } from '@/modules/teaching/booking/teacher/teacher-options.service';
 
+const MAN = IDS.missing;
 const ABRAR = {
   id: IDS.teacher,
   display_name_ar: 'أبرار',
@@ -28,6 +30,10 @@ function setup() {
     options as unknown as TeacherOptionsRepo,
     queries as unknown as BookingRepo,
     teachers as unknown as TeachersRepo,
+    aFit({
+      teachers: { [MAN]: 'male', [ABRAR.id]: 'female' },
+      students: [aStudentFile({ id: IDS.s1 })],
+    }),
   );
   return { options, queries, service, teachers };
 }
@@ -86,6 +92,40 @@ describe('TeacherOptionsService (R-SCH-06, docs/10 §5 #12)', () => {
     options.withAvailability.mockResolvedValue(new Set());
     const [only] = await service.list({ program: 'quran' });
     expect(only).toMatchObject({ students_count: 0, has_availability: false });
+  });
+
+  it('for a girl leaves the men out, by her file or by the gender of a child without one', async () => {
+    const { service, options } = setup();
+    const man = { ...ABRAR, id: MAN, gender: 'male' as const };
+    options.active.mockResolvedValue([man, ABRAR]);
+    const names = async (q: Parameters<typeof service.list>[0]) =>
+      (await service.list(q)).map((t) => t.id);
+    expect(await names({ studentId: IDS.s1 })).toEqual([ABRAR.id]);
+    expect(await names({ program: 'quran', studentGender: 'female' })).toEqual([ABRAR.id]);
+    expect(await names({ program: 'quran' })).toEqual([MAN, ABRAR.id]);
+  });
+
+  it('for a girl no wish for a gender counts while the rule is on, saved or asked', async () => {
+    const { service, options, queries } = setup();
+    queries.students.mockResolvedValue(STUDENTS.map((s) => ({ ...s, gender: 'female' as const })));
+    const asks = [
+      { studentId: IDS.s1 },
+      { studentId: IDS.s1, gender: 'male' },
+      { studentId: IDS.s1, program: 'quran', gender: 'female' },
+      { program: 'quran', studentGender: 'female', gender: 'male' },
+    ] as const;
+    for (const ask of asks) {
+      await service.list(ask);
+      expect(options.active).toHaveBeenLastCalledWith({ program: 'quran', gender: undefined });
+    }
+  });
+
+  it("a program asked for a student brings the wizard's own filters, never the file's", async () => {
+    const { service, options } = setup();
+    await service.list({ studentId: IDS.s1, program: 'arabic' });
+    expect(options.active).toHaveBeenLastCalledWith({ program: 'arabic', gender: undefined });
+    await service.list({ studentId: IDS.s1, program: 'arabic', gender: 'male' });
+    expect(options.active).toHaveBeenLastCalledWith({ program: 'arabic', gender: 'male' });
   });
 
   it('no matching teacher → [] without the load queries', async () => {

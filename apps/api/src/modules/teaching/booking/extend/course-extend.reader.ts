@@ -3,7 +3,10 @@ import { Inject, Injectable } from '@nestjs/common';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { conflict, notFound } from '@/common/http/errors';
 import { CourseLessonRepo } from '@/modules/teaching/booking/course-change/course-change.lessons';
-import { CourseChangeRepo } from '@/modules/teaching/booking/course-change/course-change.repo';
+import {
+  CourseChangeRepo,
+  type ChangeRule,
+} from '@/modules/teaching/booking/course-change/course-change.repo';
 import { CourseChange } from '@/modules/teaching/booking/course-change/course-change.service';
 import { actorOf } from '@/modules/teaching/booking/profile/profile-course.service';
 import { ProfileCourseRepo } from '@/modules/teaching/booking/profile/profile-course.repo';
@@ -12,6 +15,12 @@ import { planExtend, type ExtendPlan } from './course-extend.plan';
 export interface PlannedExtend {
   id: string;
   plan: ExtendPlan;
+}
+
+interface NextLessons {
+  plan: ExtendPlan;
+  rules: readonly ChangeRule[];
+  studentId: string;
 }
 
 export interface ExtendTarget {
@@ -42,6 +51,13 @@ export class CourseExtendReader {
     const plan = planExtend(facts);
     if (!plan) throw notFound('course_not_found');
     if (plan.paused) throw conflict('course_paused');
+    if (plan.starts.length > 0) await this.assertTeacher({ plan, rules, studentId });
     return { id, plan };
+  }
+
+  /** The new lessons are the first rule's: 409 gender_rule when its man would be new to a girl. */
+  private async assertTeacher({ plan, rules, studentId }: NextLessons): Promise<void> {
+    const next = rules.find((r) => r.id === plan.ruleIds[0]);
+    if (next) await this.course.assertTeacher(next.teacher_id, studentId);
   }
 }

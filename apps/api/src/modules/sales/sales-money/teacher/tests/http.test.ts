@@ -3,7 +3,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi, type MockIns
 import { STUDENT_ID } from '@/modules/finance/subscriptions/money/tests/money.fakes';
 import { resetMocks, SALES_A, type Mocks } from '@/modules/finance/subscriptions/tests/test-app';
 import { salesMoneyApp } from '@/modules/sales/sales-money/tests/sales-money.test-app';
-import { badRequest } from '@/common/http/errors';
+import { badRequest, conflict } from '@/common/http/errors';
 import { CREATE, salesDefaults } from '@/modules/sales/sales-money/tests/sales-money.fakes';
 import { SalesMoney } from '@/modules/sales/sales-money/sales-money.service';
 import { SalesTeacherAssign } from '@/modules/sales/sales-money/teacher/sales-teacher-assign';
@@ -16,15 +16,16 @@ describe('POST /sales/subscriptions with teacherId; GET /sales/subscriptions/tea
   let m: Mocks;
   let call: Awaited<ReturnType<typeof salesMoneyApp>>['call'];
   let assign: MockInstance<SalesTeacherAssign['assign']>;
-  let active: MockInstance<SalesTeacherAssign['ensureActive']>;
+  let ensure: MockInstance<SalesTeacherAssign['ensure']>;
+  let options: MockInstance<SalesTeacherAssign['options']>;
   let subscribe: MockInstance<SalesMoney['subscribe']>;
 
   beforeAll(async () => {
     ({ app, m, call } = await salesMoneyApp());
     const service = app.get(SalesTeacherAssign);
     assign = vi.spyOn(service, 'assign').mockResolvedValue(true);
-    vi.spyOn(service, 'options').mockResolvedValue([{ id: TEACHER, name: 'أبرار' }]);
-    active = vi.spyOn(service, 'ensureActive').mockResolvedValue(undefined);
+    options = vi.spyOn(service, 'options').mockResolvedValue([{ id: TEACHER, name: 'أبرار' }]);
+    ensure = vi.spyOn(service, 'ensure').mockResolvedValue(undefined);
     subscribe = vi.spyOn(app.get(SalesMoney), 'subscribe');
   });
   afterAll(() => app.close());
@@ -36,11 +37,30 @@ describe('POST /sales/subscriptions with teacherId; GET /sales/subscriptions/tea
   });
 
   it('a teacher gone inactive: 400 teacher_not_found before any package is made', async () => {
-    active.mockRejectedValueOnce(badRequest('teacher_not_found'));
+    ensure.mockRejectedValueOnce(badRequest('teacher_not_found'));
     const res = await call({ method: 'POST', url: '/sales/subscriptions', token: 'salesA', body: { ...CREATE, teacherId: TEACHER } });
     expect([res.statusCode, res.json().code]).toEqual([400, 'teacher_not_found']);
     expect(subscribe).not.toHaveBeenCalled();
     expect(assign).not.toHaveBeenCalled();
+  });
+
+  it('a man for a girl: 409 gender_rule before any package is made (R-OPEN)', async () => {
+    ensure.mockRejectedValueOnce(conflict('gender_rule'));
+    const res = await call({ method: 'POST', url: '/sales/subscriptions', token: 'salesA', body: { ...CREATE, teacherId: TEACHER } });
+    expect([res.statusCode, res.json().code]).toEqual([409, 'gender_rule']);
+    expect(ensure).toHaveBeenLastCalledWith({ studentId: STUDENT_ID, teacherId: TEACHER });
+    expect(subscribe).not.toHaveBeenCalled();
+    expect(assign).not.toHaveBeenCalled();
+  });
+
+  it('the choices for one student: hers only, and the student reaches the list', async () => {
+    const url = `/sales/subscriptions/teachers?studentId=${STUDENT_ID}`;
+    expect((await call({ method: 'GET', url, token: 'salesA' })).statusCode).toBe(200);
+    expect(options).toHaveBeenLastCalledWith({ studentId: STUDENT_ID });
+    options.mockClear();
+    const other = await call({ method: 'GET', url, token: 'salesB' });
+    expect([other.statusCode, other.json().code]).toEqual([403, 'not_your_student']);
+    expect(options).not.toHaveBeenCalled();
   });
 
   it('the package is made, then her pick is saved as the student’s teacher, she is the actor', async () => {

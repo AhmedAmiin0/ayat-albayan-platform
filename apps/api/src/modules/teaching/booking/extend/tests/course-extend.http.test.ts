@@ -1,6 +1,7 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { conflict } from '@/common/http/errors';
 import { REQUIRE_ON } from '@/modules/sales/sales/rule/sales-ownership-rule.fakes';
-import { profileApp, S1, SUB_ID } from '@/modules/teaching/booking/profile/profile-course.fakes';
+import { profileApp, S1, SUB_ID, T_OLD } from '@/modules/teaching/booking/profile/profile-course.fakes';
 
 // Lessons without a date are booked after the planned end.
 type App = Awaited<ReturnType<typeof profileApp>>;
@@ -56,6 +57,18 @@ describe('GET / POST /students/:id/course-extend', () => {
     const res = await t().post('admin', URL, { subscriptionId: SUB_ID });
     expect(res.json()).toMatchObject({ inserted: 0, endsOn: '2026-11-10' });
     expect(t().m.extendRepo.extendRules).not.toHaveBeenCalled();
+  });
+
+  it('a girl whose course would go on with a man: 409 gender_rule, nothing booked (R-OPEN)', async () => {
+    t().m.fit.assertPair.mockRejectedValue(conflict('gender_rule'));
+    for (const res of [await t().get('admin', URL), await t().post('admin', URL, { subscriptionId: SUB_ID })]) {
+      expect([res.statusCode, res.json().code]).toEqual([409, 'gender_rule']);
+    }
+    expect(t().m.fit.assertPair).toHaveBeenCalledWith({ teacherId: T_OLD, studentIds: [S1] });
+    expect(t().m.extendRepo.extendRules).not.toHaveBeenCalled();
+    expect(t().m.ruleExtend.extend).not.toHaveBeenCalled();
+    t().m.lessons.ofCourse.mockResolvedValue(held(8));
+    expect((await t().get('admin', URL)).statusCode).toBe(200);
   });
 
   it('a stopped package is 409 already_cancelled; a teacher 403', async () => {

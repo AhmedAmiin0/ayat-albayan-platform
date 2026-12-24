@@ -13,6 +13,8 @@ import type { BookingRepo } from './core/booking.repo';
 import type { BookingStudent } from './core/types';
 import { BookingSettings } from './booking.settings';
 import { ConflictContext } from './plan/conflict-context';
+import type { TeacherFit } from '@/modules/people/teachers/fit';
+import { aFit } from '@/modules/people/teachers/fit/testing/teacher-fit.fakes';
 import { fakeSettings, readerOf } from '@/common/settings/settings.fakes';
 
 export const IDS = {
@@ -36,6 +38,7 @@ const student = (id: string, name: string, guardian: BookingStudent['guardian'])
   id,
   name,
   program: 'quran',
+  gender: null,
   teacher_gender_pref: 'female',
   meeting_link_override: null,
   guardian,
@@ -99,7 +102,7 @@ export function fakeContext() {
 }
 
 /** A real BookingPlanner + ConflictChecker over the fakes; 5-week horizon as seeded, `over` on the settings. */
-export function fakePlanner(over: Partial<AcademySettings> = {}) {
+export function fakePlanner(over: Partial<AcademySettings> = {}, fit: TeacherFit = aFit()) {
   const queries = fakeQueries();
   const availability = fakeAvailability();
   const { busy, projection } = fakeBusy();
@@ -110,7 +113,7 @@ export function fakePlanner(over: Partial<AcademySettings> = {}) {
   );
   const settings = fakeSettings(over);
   const planner = new BookingPlanner(
-    new BookingParties(queries as unknown as BookingRepo, readerOf(BookingSettings)),
+    new BookingParties(queries as unknown as BookingRepo, readerOf(BookingSettings), fit),
     checker,
     new BookingSettings(settings),
   );

@@ -4,6 +4,7 @@ import type { AuditService } from '@/common/audit/audit.service';
 import { fakeDb, type FakeResult } from '@/common/db/testing/fake-db';
 import { GuardiansService } from '@/modules/people/guardians/guardians.service';
 import type { StudentCreateRequest } from '@ab/shared';
+import { aFit } from '@/modules/people/teachers/fit/testing/teacher-fit.fakes';
 import { StudentsService } from './students.service';
 
 const G = { id: 'g1', name: 'ام جود', phone_e164: '+966501234567' };
@@ -18,7 +19,8 @@ const WITH_PHONE: StudentCreateRequest = {
 function setup(results: Record<string, FakeResult[]>) {
   const fake = fakeDb(results);
   const audit = { record: vi.fn() } as unknown as AuditService;
-  return { ...fake, svc: new StudentsService(fake.db, new GuardiansService(fake.db), audit) };
+  const guardians = new GuardiansService(fake.db);
+  return { ...fake, svc: new StudentsService(fake.db, guardians, audit, aFit()) };
 }
 
 const err = async (p: Promise<unknown>) => p.then(() => expect.unreachable(), (e: unknown) => e);
