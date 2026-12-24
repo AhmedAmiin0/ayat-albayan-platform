@@ -13,6 +13,12 @@ import { fakeClient } from '@ab/web-kit/classroom/room/livekit/fake-client';
 import { MEDIA_CHOICE_KEY } from '@ab/web-kit/classroom/entry/saved-choice';
 import { DeviceCheck } from './DeviceCheck';
 
+const warm = vi.hoisted(() => vi.fn());
+vi.mock('@ab/web-kit/classroom/room/engine', async (orig) => ({
+  ...(await orig<object>()),
+  warmRoomEngine: warm,
+}));
+
 const join = () => screen.getByRole('button', { name: t.mobileRoom.preview.join });
 
 afterEach(() => localStorage.clear());
@@ -35,6 +41,14 @@ describe('«قبل الدخول» (the family room, board FamRoomWebCheck)', () 
       mic: true,
       cam: false,
     });
+  });
+
+  it('fetches the call SDK while the family picks devices, once', () => {
+    warm.mockClear();
+    const check = <DeviceCheck join={FAMILY_JOIN} context={null} onJoin={vi.fn()} />;
+    const { rerender } = render(check);
+    rerender(check);
+    expect(warm).toHaveBeenCalledOnce();
   });
 
   it('a refused camera says so with «حاول مرة أخرى», which asks the browser again', async () => {

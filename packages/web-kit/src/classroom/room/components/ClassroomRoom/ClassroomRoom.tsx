@@ -11,7 +11,7 @@ import {
 } from '@ab/web-kit/classroom/flow/room-kit';
 import type { AppSide as RoomVariant } from '@ab/catalog';
 import type { InAppSlot } from '@ab/web-kit/classroom/flow/InAppNotice';
-import { createLivekitRoom } from '@ab/web-kit/classroom/room/livekit/livekit-room';
+import { openRoomEngine } from '@ab/web-kit/classroom/room/engine';
 import { useRoom } from '@ab/web-kit/classroom/room/livekit/use-room';
 import { LiveRoom } from '@ab/web-kit/classroom/room/components/LiveRoom';
 import type { MediaChoice, RoomClient } from '@ab/web-kit/classroom/room/components/room-types';
@@ -52,7 +52,7 @@ interface CallProps extends ClassroomRoomProps {
 }
 
 /** Connected (or connecting) with the chosen devices, until a closing screen takes over. */
-function Call({ join, make = createLivekitRoom, kit, media, onRejoin, onBack, rejoin }: CallProps) {
+function Call({ join, make = openRoomEngine, kit, media, onRejoin, onBack, rejoin }: CallProps) {
   const room = useRoom(join, make, media);
   const { status } = room.snap;
   useForgetEndedMushaf({ status, room: join.room, options: kit.mushaf, books: kit.books });
