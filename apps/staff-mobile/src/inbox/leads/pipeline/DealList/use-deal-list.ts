@@ -1,6 +1,6 @@
 import type { DealCard } from '@ab/shared';
 import { useClockCycle, useViewerTz } from '@/core/lib/clock';
-import { dealMoveTitle } from '@/inbox/leads/pipeline/deal-words';
+import { dealMoveTitle, dealTitle } from '@/inbox/leads/pipeline/deal-words';
 import { usePipelineAccess } from '@/inbox/leads/pipeline/use-pipeline-access';
 import { usePipelineFocus } from '@/inbox/leads/pipeline/hooks';
 import { usePipelinePicks } from '@/inbox/leads/pipeline/hooks';
@@ -50,7 +50,7 @@ export function useDealList({ params, onParams, watch }: DealListProps) {
     data: board.data,
     stages,
     move,
-    moveTitle: move.moving ? dealMoveTitle(move.moving.title) : null,
+    moveTitle: move.moving ? dealMoveTitle(dealTitle(move.moving)) : null,
     pills: dealPills(board.data),
     ownersOpen: picks.owners,
     shownStage: r.stage ?? '',

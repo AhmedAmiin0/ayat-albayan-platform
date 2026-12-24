@@ -11,7 +11,7 @@ export function DealCard(props: DealCardProps) {
     <article
       id={`pipeline-card-${view.id}`}
       tabIndex={-1}
-      aria-label={props.card.title}
+      aria-label={view.title}
       aria-busy={props.pending}
       draggable={draggable}
       onDragStart={onDragStart}
@@ -21,7 +21,7 @@ export function DealCard(props: DealCardProps) {
       )}
     >
       <div className="flex min-w-0 items-start gap-2">
-        <p className="min-w-0 max-w-full flex-1 font-semibold wrap-anywhere">{props.card.title}</p>
+        <p className="min-w-0 max-w-full flex-1 font-semibold wrap-anywhere">{view.title}</p>
         {props.ownersShown && <CardOwner owner={view.owner} noOwnerLabel={view.ownerLabel} />}
       </div>
       <DealLines view={view} />

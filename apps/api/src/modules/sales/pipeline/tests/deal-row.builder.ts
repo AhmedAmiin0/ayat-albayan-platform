@@ -25,6 +25,7 @@ const BASE: DealCardRow = {
 
 interface DealRowBuilder {
   withId: (id: string) => DealRowBuilder;
+  titled: (title: string | null) => DealRowBuilder;
   inStage: (stage: string) => DealRowBuilder;
   ownedBy: (id: string | null) => DealRowBuilder;
   lastAt: (at: string) => DealRowBuilder;
@@ -37,6 +38,7 @@ export function aDealRow(row: DealCardRow = BASE): DealRowBuilder {
   const next = (patch: Partial<DealCardRow>) => aDealRow({ ...row, ...patch });
   return {
     withId: (deal_id) => next({ deal_id }),
+    titled: (title) => next({ title }),
     inStage: (stage_id) => next({ stage_id }),
     ownedBy: (owner_id) => next({ owner_id }),
     lastAt: (last_at) => next({ last_at }),

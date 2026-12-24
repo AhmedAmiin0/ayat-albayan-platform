@@ -71,6 +71,13 @@ beforeEach(() => {
 });
 afterEach(() => jest.useRealTimers());
 
+test('a title hidden for its number reads as a hidden title, on its row and its button', async () => {
+  mockApi.answer('GET', '/crm/pipeline/deals', dealsOfChat([null]));
+  const block = await within(await openContact({})).findByTestId('crm-deals');
+  expect(await within(block).findByText(D.hiddenTitle)).toBeTruthy();
+  expect(within(block).getByRole('button', { name: `${D.open}: ${D.hiddenTitle}` })).toBeTruthy();
+});
+
 test.each(['admin', 'sales'] as const)(
   '%s on custom pipelines: each deal with its stage and owner',
   async (role) => {

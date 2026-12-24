@@ -22,7 +22,8 @@ function show(card: DealCardData, patch: { ownersShown?: boolean; canMove?: bool
       onMove={onMove}
     />,
   );
-  return { article: screen.getByRole('article', { name: card.title }), onMove };
+  const name = card.title ?? P.deals.hiddenTitle;
+  return { article: screen.getByRole('article', { name }), onMove };
 }
 
 /** A name inside a sentence is isolated (U+2068 … U+2069). */
@@ -87,6 +88,13 @@ describe('the deal card', () => {
     expect(button.textContent).toBe(P.card.move);
     fireEvent.click(button);
     expect(onMove).toHaveBeenCalledWith(card, button);
+  });
+
+  it('a title hidden for its number reads as a hidden title, on the card and its button', () => {
+    const { article } = show(aDealCard().titled(null).build());
+    expect(within(article).getByText(P.deals.hiddenTitle)).toBeTruthy();
+    const name = P.card.moveSpoken.replace('{name}', iso(P.deals.hiddenTitle));
+    expect(within(article).getByRole('button', { name })).toBeTruthy();
   });
 
   it('without pipeline.move: no button, no drag', () => {

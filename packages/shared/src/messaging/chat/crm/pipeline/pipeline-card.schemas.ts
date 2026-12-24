@@ -21,7 +21,7 @@ export const pipelineMoveSchema = z.strictObject({
 });
 export type PipelineMove = z.infer<typeof pipelineMoveSchema>;
 
-export const pipelinePersonSchema = z.strictObject({ id: id(), name: z.string() });
+export const pipelinePersonSchema = z.object({ id: id(), name: z.string() });
 export type PipelinePerson = z.infer<typeof pipelinePersonSchema>;
 
 export const pipelineTrialSchema = z.strictObject({

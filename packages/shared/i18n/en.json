@@ -11677,6 +11677,7 @@
         "stageChanged": "This deal moved to «{stage}» a moment ago.",
         "gone": "This deal is no longer in the pipeline.",
         "noContactName": "No contact",
+        "hiddenTitle": "Deal with a hidden title",
         "archive": "Archive deal",
         "archived": "Deal archived.",
         "empty": "No deals in this stage right now.",

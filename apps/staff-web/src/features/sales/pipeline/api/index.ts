@@ -18,6 +18,7 @@ export {
 export {
   cardName,
   dayAndTime,
+  dealTitle,
   fill,
   isolated,
   reasonText,

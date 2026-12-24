@@ -1,6 +1,6 @@
 import { t, Toast } from '@ab/web-kit';
 import { DealDialog } from '@/features/sales/pipeline/DealDialog';
-import { fill, isolated } from '@/features/sales/pipeline/api';
+import { dealTitle, fill, isolated } from '@/features/sales/pipeline/api';
 import { MoveDialog } from '@/features/sales/pipeline/PipelinePage/MoveDialog';
 import { dealRows } from '@/features/sales/pipeline/PipelinePage/DealPipeline/deal-pipeline.helpers';
 import type { DealMovesProps } from './DealMoves.types';
@@ -18,7 +18,7 @@ export function DealMoves({
     <>
       {m.moving !== null && (
         <MoveDialog
-          title={fill(t.crm.pipeline.deals.moveTitle, { title: isolated(m.moving.title) })}
+          title={fill(t.crm.pipeline.deals.moveTitle, { title: isolated(dealTitle(m.moving)) })}
           locked={null}
           confirm={null}
           rows={dealRows(board, m.moving)}

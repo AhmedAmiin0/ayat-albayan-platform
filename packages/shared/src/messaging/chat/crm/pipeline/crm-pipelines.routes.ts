@@ -4,6 +4,7 @@ import {
   pipelineIdParamsSchema,
   pipelineSavedSchema,
   pipelineSourceBodySchema,
+  pipelineSourceResultSchema,
   pipelinesViewSchema,
   pipelineUpdateBodySchema,
 } from './pipelines.schemas';
@@ -65,7 +66,7 @@ export const crmPipelinesRoutes = {
     method: 'PUT',
     path: '/admin/crm/pipeline/source',
     body: pipelineSourceBodySchema,
-    response: pipelineSourceBodySchema,
+    response: pipelineSourceResultSchema,
     permissions: ['settings.write'],
     tags,
   }),

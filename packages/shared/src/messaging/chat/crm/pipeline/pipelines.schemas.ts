@@ -11,6 +11,11 @@ export const pipelineIdParamsSchema = z.strictObject({ id: id() });
 export const pipelineSourceBodySchema = z.strictObject({ source: crmPipelineSourceSchema });
 export type PipelineSourceBody = z.infer<typeof pipelineSourceBodySchema>;
 
+/** 200 of the source change: the source now in use; an unknown one reads as lead statuses. */
+export const pipelineSourceResultSchema = z.object({
+  source: crmPipelineSourceSchema.catch('lead_status'),
+});
+
 export const PIPELINE_SHIFTS = ['up', 'down'] as const;
 export const pipelineShiftSchema = z.enum(PIPELINE_SHIFTS);
 export type PipelineShift = z.infer<typeof pipelineShiftSchema>;
@@ -26,7 +31,7 @@ export const pipelineUpdateBodySchema = z.union([
 ]);
 export type PipelineUpdateBody = z.infer<typeof pipelineUpdateBodySchema>;
 
-export const pipelineStageRowSchema = z.strictObject({
+export const pipelineStageRowSchema = z.object({
   id: id(),
   name: z.string(),
   /** Only for pipeline.manage, else null. */
@@ -34,7 +39,7 @@ export const pipelineStageRowSchema = z.strictObject({
 });
 
 /** A live pipeline; `usable` when it has a live stage (custom needs one). */
-export const pipelineRowSchema = z.strictObject({
+export const pipelineRowSchema = z.object({
   id: id(),
   name: z.string(),
   usable: z.boolean(),
@@ -43,15 +48,15 @@ export const pipelineRowSchema = z.strictObject({
 export type PipelineRow = z.infer<typeof pipelineRowSchema>;
 
 /** GET /crm/pipelines: every live pipeline in order, the source in use, and the manage right. */
-export const pipelinesViewSchema = z.strictObject({
-  source: crmPipelineSourceSchema,
+export const pipelinesViewSchema = z.object({
+  source: crmPipelineSourceSchema.catch('lead_status'),
   can_manage: z.boolean(),
   pipelines: z.array(pipelineRowSchema),
 });
 export type PipelinesView = z.infer<typeof pipelinesViewSchema>;
 
 /** 201 of a new pipeline or stage; 200 of a change. */
-export const pipelineSavedSchema = z.strictObject({ id: id() });
+export const pipelineSavedSchema = z.object({ id: id() });
 
 /**
  * The refusals of custom pipelines: 409 for the first six, 403 contacts_required (deals without

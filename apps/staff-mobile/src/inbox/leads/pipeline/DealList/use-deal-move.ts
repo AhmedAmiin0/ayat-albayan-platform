@@ -3,7 +3,7 @@ import type { DealCard, PipelineRef } from '@ab/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { dealMove } from '@/inbox/leads/pipeline/deal-api';
-import { dealMovedText } from '@/inbox/leads/pipeline/deal-words';
+import { dealMovedText, dealTitle } from '@/inbox/leads/pipeline/deal-words';
 import { sourceChanged } from '@/inbox/leads/pipeline/pipeline-source';
 import type { SourceWatch } from '@/inbox/leads/pipeline/pipeline.types';
 import { useMoveNotice } from '@/inbox/leads/pipeline/hooks';
@@ -44,7 +44,7 @@ export function useDealMove({ stages, watch, onLeft }: DealMoveInput) {
       {
         onSuccess: (r) => {
           onLeft(card);
-          say(dealMovedText(card.title, stageName(stages, r.stage_id)));
+          say(dealMovedText(dealTitle(card), stageName(stages, r.stage_id)));
         },
         onError: (e) => {
           watch(e);

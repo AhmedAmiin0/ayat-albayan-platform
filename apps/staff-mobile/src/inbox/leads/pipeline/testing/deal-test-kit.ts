@@ -63,7 +63,7 @@ export function answerDeals(api: MockCall, board: DealBoard): void {
 }
 
 /** The deal block's read of one chat. */
-export const dealsOfChat = (titles: string[]): DealsOfChat => ({
+export const dealsOfChat = (titles: (string | null)[]): DealsOfChat => ({
   items: titles.map((title, i) => ({
     deal_id: DEAL(i + 1),
     pipeline: { id: PIPELINE, name: 'مسار الباقات' },

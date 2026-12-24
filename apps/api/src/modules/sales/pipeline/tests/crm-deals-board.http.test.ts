@@ -1,4 +1,4 @@
-import { dealBoardSchema, dealCardsPageSchema } from '@ab/shared';
+import { dealBoardSchema, dealCardSchema, dealCardsPageSchema } from '@ab/shared';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { fresh, pipelineApp, USERS, type PipelineApp } from './pipeline.fakes';
 import { aDealRow, aPipelineList, PIPE, PIPE2, STAGE, STAGE2 } from './deal-row.builder';
@@ -38,6 +38,14 @@ describe('GET /crm/pipeline/custom and its cards', () => {
       ...{ viewer: USERS.admin.id, pipeline: PIPE, stage: null, limit: 10, deal: null },
     });
     expect(Date.parse(board.server_now)).not.toBeNaN();
+  });
+
+  it('a card on the wire holds exactly the keys of the contract, a hidden title null', async () => {
+    t.deals.cards.mockResolvedValue([aDealRow().titled(null).build()]);
+    const res = await t.call({ method: 'GET', url: '/crm/pipeline/custom' });
+    const card = res.json().stages[0].cards[0];
+    expect(Object.keys(card).sort()).toEqual(Object.keys(dealCardSchema.shape).sort());
+    expect(card.title).toBeNull();
   });
 
   it('picks the requested pipeline when usable and ignores an unusable or unknown one', async () => {

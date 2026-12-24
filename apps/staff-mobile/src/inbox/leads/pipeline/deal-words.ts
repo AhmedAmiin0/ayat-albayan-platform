@@ -18,6 +18,9 @@ export function dealMeta(card: DealCard, now: Date): string {
   return card.channel === null ? age : `${t.crm.inbox.channel[card.channel]} · ${age}`;
 }
 
+/** A deal's title, or its word when the title holds a number the viewer may not see. */
+export const dealTitle = (deal: { title: string | null }): string => deal.title ?? D.hiddenTitle;
+
 export const dealMoveTitle = (title: string): string => D.moveTitle.replace('{title}', title);
 
 export const dealMovedText = (title: string, stage: string): string =>

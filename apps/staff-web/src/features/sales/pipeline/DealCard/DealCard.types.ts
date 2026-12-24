@@ -20,6 +20,7 @@ export type DealContactLine = { kind: 'text'; text: string } | { kind: 'number';
 /** What the card shows, worded. */
 export interface DealCardView {
   id: string;
+  title: string;
   contact: DealContactLine;
   channel: string | null;
   age: string;

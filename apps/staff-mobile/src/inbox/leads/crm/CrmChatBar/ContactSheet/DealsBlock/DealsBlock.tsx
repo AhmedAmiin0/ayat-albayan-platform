@@ -18,14 +18,14 @@ export function DealsBlock(props: DealsBlockProps) {
           {t.crm.pipeline.deals.none}
         </AppText>
       ) : null}
-      {v.deals.map(({ deal, line }) => (
+      {v.deals.map(({ deal, title, line }) => (
         <View key={deal.deal_id} style={{ gap: space[1] }}>
-          <AppText style={{ color: color.ink }}>{deal.title}</AppText>
+          <AppText style={{ color: color.ink }}>{title}</AppText>
           <AppText style={{ fontSize: type.size.sm, color: color.ink3 }}>{line}</AppText>
           <Button
             label={t.crm.pipeline.deals.open}
             variant="secondary"
-            accessibilityLabel={`${t.crm.pipeline.deals.open}: ${deal.title}`}
+            accessibilityLabel={`${t.crm.pipeline.deals.open}: ${title}`}
             onPress={() => props.onOpen(deal)}
           />
         </View>

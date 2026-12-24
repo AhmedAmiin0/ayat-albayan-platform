@@ -11455,8 +11455,7 @@
       "required": [
        "id",
        "name"
-      ],
-      "additionalProperties": false
+      ]
      }
     },
     "can_move": {
@@ -11537,8 +11536,7 @@
              "required": [
               "id",
               "name"
-             ],
-             "additionalProperties": false
+             ]
             },
             {
              "type": "null"
@@ -11973,8 +11971,7 @@
           "required": [
            "id",
            "name"
-          ],
-          "additionalProperties": false
+          ]
          },
          {
           "type": "null"
@@ -12322,15 +12319,13 @@
        "id",
        "name",
        "phone"
-      ],
-      "additionalProperties": false
+      ]
      }
     }
    },
    "required": [
     "items"
-   ],
-   "additionalProperties": false
+   ]
   }
  },
  "GET /crm/pipeline/custom": {
@@ -12386,8 +12381,7 @@
      "required": [
       "id",
       "name"
-     ],
-     "additionalProperties": false
+     ]
     },
     "pipelines": {
      "type": "array",
@@ -12406,8 +12400,7 @@
       "required": [
        "id",
        "name"
-      ],
-      "additionalProperties": false
+      ]
      }
     },
     "owner": {
@@ -12447,8 +12440,7 @@
       "required": [
        "id",
        "name"
-      ],
-      "additionalProperties": false
+      ]
      }
     },
     "can_move": {
@@ -12488,7 +12480,10 @@
            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
           },
           "title": {
-           "type": "string"
+           "type": [
+            "string",
+            "null"
+           ]
           },
           "contact_id": {
            "anyOf": [
@@ -12531,8 +12526,7 @@
              "required": [
               "id",
               "name"
-             ],
-             "additionalProperties": false
+             ]
             },
             {
              "type": "null"
@@ -12540,6 +12534,7 @@
            ]
           },
           "channel": {
+           "default": null,
            "anyOf": [
             {
              "type": "string",
@@ -12570,8 +12565,7 @@
           "owner",
           "channel",
           "last_at"
-         ],
-         "additionalProperties": false
+         ]
         }
        }
       },
@@ -12580,8 +12574,7 @@
        "name",
        "count",
        "cards"
-      ],
-      "additionalProperties": false
+      ]
      }
     },
     "server_now": {
@@ -12600,8 +12593,7 @@
     "can_move",
     "stages",
     "server_now"
-   ],
-   "additionalProperties": false
+   ]
   }
  },
  "GET /crm/pipeline/custom/cards": {
@@ -12684,7 +12676,10 @@
         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
        },
        "title": {
-        "type": "string"
+        "type": [
+         "string",
+         "null"
+        ]
        },
        "contact_id": {
         "anyOf": [
@@ -12727,8 +12722,7 @@
           "required": [
            "id",
            "name"
-          ],
-          "additionalProperties": false
+          ]
          },
          {
           "type": "null"
@@ -12736,6 +12730,7 @@
         ]
        },
        "channel": {
+        "default": null,
         "anyOf": [
          {
           "type": "string",
@@ -12766,8 +12761,7 @@
        "owner",
        "channel",
        "last_at"
-      ],
-      "additionalProperties": false
+      ]
      }
     },
     "next_cursor": {
@@ -12788,8 +12782,7 @@
     "items",
     "next_cursor",
     "server_now"
-   ],
-   "additionalProperties": false
+   ]
   }
  },
  "GET /crm/pipeline/deals": {
@@ -12837,8 +12830,7 @@
         "required": [
          "id",
          "name"
-        ],
-        "additionalProperties": false
+        ]
        },
        "stage": {
         "type": "object",
@@ -12855,11 +12847,13 @@
         "required": [
          "id",
          "name"
-        ],
-        "additionalProperties": false
+        ]
        },
        "title": {
-        "type": "string"
+        "type": [
+         "string",
+         "null"
+        ]
        },
        "owner": {
         "anyOf": [
@@ -12878,8 +12872,7 @@
           "required": [
            "id",
            "name"
-          ],
-          "additionalProperties": false
+          ]
          },
          {
           "type": "null"
@@ -12893,8 +12886,7 @@
        "stage",
        "title",
        "owner"
-      ],
-      "additionalProperties": false
+      ]
      }
     },
     "server_now": {
@@ -12906,8 +12898,7 @@
    "required": [
     "items",
     "server_now"
-   ],
-   "additionalProperties": false
+   ]
   }
  },
  "GET /crm/pipelines": {
@@ -12916,6 +12907,7 @@
    "type": "object",
    "properties": {
     "source": {
+     "default": "lead_status",
      "type": "string",
      "enum": [
       "lead_status",
@@ -12971,8 +12963,7 @@
           "id",
           "name",
           "open_deals"
-         ],
-         "additionalProperties": false
+         ]
         }
        }
       },
@@ -12981,8 +12972,7 @@
        "name",
        "usable",
        "stages"
-      ],
-      "additionalProperties": false
+      ]
      }
     }
    },
@@ -12990,8 +12980,7 @@
     "source",
     "can_manage",
     "pipelines"
-   ],
-   "additionalProperties": false
+   ]
   }
  },
  "GET /crm/tags": {
@@ -58265,8 +58254,7 @@
     "deal_id",
     "stage_id",
     "moved"
-   ],
-   "additionalProperties": false
+   ]
   }
  },
  "PATCH /crm/pipelines/:id": {
@@ -58345,8 +58333,7 @@
    },
    "required": [
     "id"
-   ],
-   "additionalProperties": false
+   ]
   }
  },
  "PATCH /crm/pipelines/stages/:id": {
@@ -58425,8 +58412,7 @@
    },
    "required": [
     "id"
-   ],
-   "additionalProperties": false
+   ]
   }
  },
  "PATCH /crm/tags/:id": {
@@ -78899,8 +78885,7 @@
     "deal_id",
     "stage_id",
     "moved"
-   ],
-   "additionalProperties": false
+   ]
   }
  },
  "POST /crm/pipeline/deals/:id/move": {
@@ -78962,8 +78947,7 @@
     "deal_id",
     "stage_id",
     "moved"
-   ],
-   "additionalProperties": false
+   ]
   }
  },
  "POST /crm/pipeline/leads/:id/move": {
@@ -79079,8 +79063,7 @@
    },
    "required": [
     "id"
-   ],
-   "additionalProperties": false
+   ]
   }
  },
  "POST /crm/pipelines/:id/stages": {
@@ -79126,8 +79109,7 @@
    },
    "required": [
     "id"
-   ],
-   "additionalProperties": false
+   ]
   }
  },
  "POST /crm/tags": {
@@ -124334,6 +124316,7 @@
    "type": "object",
    "properties": {
     "source": {
+     "default": "lead_status",
      "type": "string",
      "enum": [
       "lead_status",
@@ -124343,8 +124326,7 @@
    },
    "required": [
     "source"
-   ],
-   "additionalProperties": false
+   ]
   }
  },
  "PUT /admin/crm/sections/:section": {

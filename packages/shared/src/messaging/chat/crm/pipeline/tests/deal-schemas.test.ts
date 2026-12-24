@@ -34,10 +34,9 @@ const deal = {
 };
 
 describe('the deal contracts (docs/77-crm-pipeline-plan Task 9)', () => {
-  it('read a deal card and refuse money, won or lost', () => {
+  it('read a deal card and never keep money, won or lost', () => {
     expect(dealCardSchema.safeParse(deal).success).toBe(true);
-    expect(dealCardSchema.safeParse({ ...deal, amount: 100 }).success).toBe(false);
-    expect(dealCardSchema.safeParse({ ...deal, won: true }).success).toBe(false);
+    expect(dealCardSchema.parse({ ...deal, amount: 100, won: true })).toEqual(deal);
   });
 
   it('carry server_now on every list answer', () => {

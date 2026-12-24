@@ -3,6 +3,7 @@ import type { DealOfChat } from '@ab/shared';
 import { useQuery } from '@tanstack/react-query';
 import { t } from '@ab/mobile-kit';
 import { dealCalls } from '@/inbox/leads/pipeline/deal-api';
+import { dealTitle } from '@/inbox/leads/pipeline/deal-words';
 import { readsDeals } from '@/inbox/leads/pipeline/pipeline-source';
 import { usePipelineAccess } from '@/inbox/leads/pipeline/use-pipeline-access';
 import type { DealsBlockProps } from './DealsBlock.types';
@@ -14,7 +15,7 @@ const lineOf = (deal: DealOfChat): string =>
   `${deal.stage.name} · ${deal.owner === null ? P.owner.none : P.owner.spoken.replace('{name}', deal.owner.name)}`;
 
 const rowsOf = (items: readonly DealOfChat[] = []) =>
-  items.map((deal) => ({ deal, line: lineOf(deal) }));
+  items.map((deal) => ({ deal, title: dealTitle(deal), line: lineOf(deal) }));
 
 /**
  * The deals of the chat's contact: only on custom pipelines, with pipeline.read and

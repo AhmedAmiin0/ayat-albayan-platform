@@ -7456,7 +7456,7 @@ export type Database = {
         Returns: {
           deal_id: string;
           stage_id: string;
-          title: string;
+          title: string | null;
           contact_id: string | null;
           name: string | null;
           phone: string | null;
@@ -7475,7 +7475,7 @@ export type Database = {
           pipeline_name: string;
           stage_id: string;
           stage_name: string;
-          title: string;
+          title: string | null;
           owner_id: string | null;
         }[];
       };

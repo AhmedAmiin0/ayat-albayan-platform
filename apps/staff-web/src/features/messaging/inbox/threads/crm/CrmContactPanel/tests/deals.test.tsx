@@ -66,6 +66,12 @@ const panel = () => screen.findByRole('complementary');
 afterEach(() => mockApi.reset());
 
 describe('«الصفقات» in the contact panel', () => {
+  it('a title hidden for its number reads as a hidden title', async () => {
+    show({ items: [{ ...DEAL, title: null }] });
+    const block = await within(await panel()).findByRole('region', { name: D.block });
+    expect(within(block).getByText(D.hiddenTitle)).toBeTruthy();
+  });
+
   it('admin on custom pipelines: title, stage, owner and the link to its pipeline', async () => {
     show({});
     const block = await within(await panel()).findByRole('region', { name: D.block });

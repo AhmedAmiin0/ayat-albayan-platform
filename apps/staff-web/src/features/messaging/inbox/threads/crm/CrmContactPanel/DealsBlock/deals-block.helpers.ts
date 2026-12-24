@@ -15,7 +15,7 @@ const BOARD = { admin: '/admin/pipeline', sales: '/sales/pipeline' } as const;
 /** A deal worded: its pipeline and stage, its owner, and the board of the viewer's tree. */
 export const dealRow = (deal: DealOfChat, tree: 'admin' | 'sales'): DealRowView => ({
   id: deal.deal_id,
-  title: deal.title,
+  title: deal.title ?? P.deals.hiddenTitle,
   place: `${deal.pipeline.name} · ${deal.stage.name}`,
   owner:
     deal.owner === null

@@ -18,7 +18,7 @@ const CARD: DealCard = {
 interface DealCardBuilder {
   withId: (id: string) => DealCardBuilder;
   inStage: (stage: string) => DealCardBuilder;
-  titled: (title: string) => DealCardBuilder;
+  titled: (title: string | null) => DealCardBuilder;
   named: (name: string | null) => DealCardBuilder;
   withPhone: (phone: string | null) => DealCardBuilder;
   ownedBy: (owner: PipelinePerson | null) => DealCardBuilder;

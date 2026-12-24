@@ -85,3 +85,10 @@ test('without pipeline.move: no move button and no «صفقة جديدة»', asy
   expect(within(card).queryByRole('button')).toBeNull();
   expect(screen.queryByRole('button', { name: P.deals.new })).toBeNull();
 });
+
+test('a title hidden for its number reads as a hidden title, on the card and its button', async () => {
+  const card = await cardOf([deal(1).titled(null).build()]);
+  expect(within(card).getByText(P.deals.hiddenTitle)).toBeTruthy();
+  const name = P.card.moveSpoken.replace('{name}', P.deals.hiddenTitle);
+  expect(within(card).getByRole('button', { name })).toBeTruthy();
+});

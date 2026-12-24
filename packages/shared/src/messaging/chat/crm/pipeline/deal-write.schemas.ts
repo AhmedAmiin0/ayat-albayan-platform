@@ -23,7 +23,7 @@ export const dealMoveBodySchema = z.strictObject({ from: id(), to: id() });
 export type DealMoveBody = z.infer<typeof dealMoveBodySchema>;
 
 /** 200 of a create or a move: `moved` false when the deal was already there. */
-export const dealWriteResultSchema = z.strictObject({
+export const dealWriteResultSchema = z.object({
   deal_id: id(),
   stage_id: id(),
   moved: z.boolean(),
