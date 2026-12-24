@@ -181,6 +181,13 @@ batch with `p_only` = the batch's contacts. So a count always equals what is sen
   `_retry`, `_pause_all`, `_test`): (1) `pg_advisory_xact_lock(852, 0)`, one broadcast writer
   academy-wide (851 is the pipelines' lock, `mig/20261230000160_pipeline_manage.sql:69`);
   (2) the broadcast rows `for update`; (3) recipients `for update skip locked`;
+  (3b) before an update of its own existing `messages` rows (cancel, reconcile), those rows
+  `for update skip locked`, selected by this broadcast's message ids: a skipped row is being
+  claimed by the sender and is left for the next pass. The sender's claim locks the row and then
+  takes 850 in the statement trigger (`S/sender.repo.ts:99-112`,
+  `mig/20261229000620_thread_summary_ticks.sql:107-126`), so waiting on its row while holding 850
+  could close a cycle (the hazard `mig/20261229000140_contact_status_follow.sql:20-24` records);
+  `skip locked` never waits, and the merge takes no `messages` row;
   (4) `pg_advisory_xact_lock(850, hashtext(phone))` for every phone it will insert or update, in
   `hashtext(phone), phone` order, the order `crm_contacts_merge` and the thread-summary trigger use
   (newest merge body `mig/20261230000170_contact_deals.sql` (phase 5), `mig/20261229000620_thread_summary_ticks.sql:103-126`);
@@ -193,7 +200,9 @@ batch with `p_only` = the batch's contacts. So a count always equals what is sen
   shared cap is shared fairly): a `scheduled` broadcast whose `send_at` passed becomes `sending` and
   its recipients are inserted from the audience function; the reconcile step (rule 6); the stop
   checks (rule 7); the wait checks (hours, cap, room, gate); then the batch: take the batch's
-  phone locks (step 4 of the lock order), THEN re-check the people with
+  phone locks (step 4 of the lock order), resolve each recipient's **live** contact from
+  `contact_identities` by the stored `phone_e164` (a merge or relink may have moved it; the message
+  always goes to the stored phone), THEN re-check those contacts with
   `crm_broadcast_audience(rules, run, batch)` plus the batch reasons, so an opt-out or a reply that
   commits meanwhile is seen, mark the left-out ones, insert one `messages` row for each of the rest, mark them `queued` with
   `message_id` and `fed_at`, and tell `broadcast.updated` if anything changed. The log gets ids and
@@ -238,7 +247,7 @@ batch with `p_only` = the batch's contacts. So a count always equals what is sen
 | Same contact twice | `unique (broadcast_id, contact_id)` |
 | Two broadcasts overlap | groups are exclusive; `recent_broadcast` (7 days); both read under lock (1) |
 | The sender itself | `messages.dedup_key` unique; the claim's compare-and-set (`S/sender.repo.ts:99-112`) |
-| Staff press retry on a bubble in the chat | refused for every broadcast row: a new refusal `broadcast_row` in `S/retry-refusal/retry-refusal.ts` (`isBroadcastRow(dedup_key)`) and in `RETRY_REFUSALS` (`shared/messaging/chat/message-view/message-retry.schemas.ts:4`). Reason: `MessagesRepo.requeue` resets `attempts` to 0 (`api/messaging/whatsapp/messages/messages.repo.ts:47-58`), which would make an `uncertain` row look untried later. A retry goes through the report only |
+| Staff press retry on a bubble in the chat | refused for every broadcast row: a new refusal `broadcast_row` in `S/retry-refusal/retry-refusal.ts` (`isBroadcastRow(dedup_key)`) and in `RETRY_REFUSALS` (`shared/messaging/chat/message-view/message-retry.schemas.ts:4`). Reason: `MessagesRepo.requeue` resets `attempts` to 0 (`api/messaging/whatsapp/messages/messages.repo.ts:47-58`), which would make an `uncertain` row look untried later. A retry goes through the report only. «أُرسلت يدويًا» and «تسليم» (`markSentManually`, `handOff`, `messages.repo.ts:61-91`) are refused for broadcast rows with the same refusal |
 
 - Rows that end `uncertain`, or `expired` with `attempts > 0`, may have gone out
   (`S/message.worker.ts:58-64`). Their outcome is «ربما أُرسلت»; no bulk action ever touches them.
@@ -255,6 +264,10 @@ batch with `p_only` = the batch's contacts. So a count always equals what is sen
 At the start of each feed, for each broadcast, only its own rows still queued or newly ended:
 
 - One of its rows carries `wa_payment_hold`: pause `no_balance` (rule 9).
+- Its rows still `queued` and not `sending` (at most 5) are re-checked with the batch reasons of
+  rule 4: a person who opted out, wrote, bought or merged since the feed is cancelled out of the
+  queue and marked `left_out` with that reason. Reason: a fed row can wait for hours (sending
+  switched off, a line hold, a busy lane) and would otherwise still go out until `expires_at`.
 - One of its rows ended `uncertain`: pause `provider_slow` (rule 8).
 - Its rows `failed` `expired` with `attempts = 0`: back to `waiting`, `try_no + 1`.
 - Its rows still `queued` whose `expires_at` passed (the sender never read them: template unread,
@@ -266,7 +279,7 @@ At the start of each feed, for each broadcast, only its own rows still queued or
 | Cause | Detected | Broadcast | Its rows still queued in messages |
 |---|---|---|---|
 | Staff press «إيقاف» | the route | `paused`, `by_staff` | cancelled |
-| Empty balance | rule 6 | `paused`, `no_balance` | cancelled, except the probe (rule 9) |
+| Empty balance | rule 6 | `paused`, `no_balance` | all cancelled, no probe kept (rule 9) |
 | A row ended `uncertain` | rule 6 | `paused`, `provider_slow` | cancelled |
 | Template not usable (paused, disabled, missing, not approved, moved off chat) | `crm_broadcast_templates` each feed, or a row failed with 132001/132015/132016 | `paused`, `template_unusable` | cancelled |
 | Template text edited | `template_hash` (body, footer, buttons) differs | `paused`, `template_changed` | cancelled |
@@ -303,8 +316,12 @@ At the start of each feed, for each broadcast, only its own rows still queued or
   arrives as a pass starts with 5 broadcast rows waits 5 × 1.6 s (one Kapso send, docs/42 §1) = 8 s
   more than without the broadcast. Worst case: the send timeout is 15 s
   (`api/messaging/whatsapp/whatsapp.client.ts:22`) and the lane is held after 3 timeouts in a row
-  (`S/hold/line-outages.ts:13,56-62`): 3 × 15 s + 2 × 1.6 s ≈ 48 s, once; the first broadcast row
-  that ends `uncertain` pauses the broadcast (`provider_slow`), so it never repeats. Without the
+  (`S/hold/line-outages.ts:13,56-62`), and that hold covers every chat row, staff texts included
+  (`holds: () => true`, `line-outages.ts:30-37`), for at least 60 s plus a 30 s stagger
+  (`S/hold/line-down.ts:13`): 3 × 15 s + 2 × 1.6 s + 90 s ≈ 2.5 minutes, once. A provider that
+  times out three times in a row is down for staff replies too, broadcast or not; the broadcast's
+  share is the first 48 s. The next feed (at most 30 s later) pauses the broadcast
+  (`provider_slow`), so it never repeats. Without the
   room, 1,000 rows would mean about 27 minutes (queue map §2).
 - Reminders and login codes use the notifications line, the main lane (`S/drain/lanes.ts:13-16`).
   Broadcast rows are always stamped `chat`, so they never enter that lane. The chat lock is shared
@@ -320,9 +337,15 @@ At the start of each feed, for each broadcast, only its own rows still queued or
   (`S/hold/lane-hold.ts:36-46`). Staff texts still go. The hold ends when any row of the line is
   sent (`lane-hold.ts:76-86`) or when it times out.
 - What the feeder does: when one of its own rows carries `wa_payment_hold`, it pauses
-  `no_balance` and cancels its other held rows; it keeps **one** held row, the oldest, as the probe,
-  so the line is still tested. A held row was never accepted by Meta
-  (`S/hold/payment-hold.ts:65-83`), so the cancelled people safely go back to waiting.
+  `no_balance` and cancels **all** its queued rows, the held ones included; it keeps no probe. A
+  held row was never accepted by Meta (`S/hold/payment-hold.ts:65-83`), so the cancelled people
+  safely go back to waiting. The line is still tested by the sender itself: at the end of each
+  hold one deferred row goes as its probe (`lane-hold.ts:36-46`), so staff templates go on by
+  themselves as soon as the balance returns, even if nobody resumes the broadcast. Reason: a kept
+  probe would still carry `wa_payment_hold` after a resume, so the first reconcile would pause
+  again at once (the lift moves `next_attempt_at` only, `payment-hold.repo.ts:253-262`; only a send
+  clears the code, `S/sender.repo.ts:119`), and a marketing message would leave while the screen
+  says «متوقف».
 - The bell stays as it is: one push per line per day (`paymentSubject`).
 - The owner sees on the list and the report «توقف الإرسال: نفد رصيد رقم الدردشة.», how many did not
   go out, and «متابعة الإرسال».
@@ -334,17 +357,21 @@ At the start of each feed, for each broadcast, only its own rows still queued or
   it is only a provider today) and import that module, never provide it again: a second instance
   holds an empty map and the lift would do nothing without an error; a test checks that the feeder
   and `MessageWorker` get the same instance; then kick the chat lane; for a number route pass its `HoldPlace`, `S/hold/hold-key.ts:10`) and clears the
-  flag in the same SQL call. The lift makes the probe and every deferred staff template due at once
-  (`lane-hold.ts:76-86`). Until one broadcast row is sent after the resume, the room is 1, so a
-  balance that is still empty costs one refused send and pauses again.
+  flag in the next SQL call, always lift first: a death between the two only lifts again, and a
+  lift with no hold does nothing. In module mode it lifts every number the chat line routes to.
+  The lift makes every deferred staff template due at once (`lane-hold.ts:76-86`). Resume also sets
+  `probe_after_resume`: until one row of this broadcast fed after `resumed_at` (new column) is
+  sent, the room is 1, so a balance that is still empty costs one refused send and pauses again;
+  the feed clears the flag when that row is sent.
 - Reason: without the lift, the in-memory hold defers the next batch for up to 6 h after the
   top-up, and the broadcast would pause again on its own deferred rows. A flag read by the feeder
   needs no event listener and no cross-process call.
 
 ### 10. Failures and bells
 
-- A failed broadcast row rings nobody (choice 4). The sender's call at `S/message.worker.ts:98`
-  (the per-row `failurePush`, not the pause and timeout calls at `:105` and `:112`) and
+- A failed broadcast row rings nobody (choice 4). The sender's per-row calls at
+  `S/message.worker.ts:98` (a failure) and `:112` (a timed-out row, pushed itself; not the line
+  pause at `:105`) and
   `WebhookStatusService.pushFailed` (`api/messaging/webhook/status/webhook.status.service.ts:71-78`)
   skip rows for which **`isBroadcastRow(dedup_key)` (new, in `shared/messaging/chat/crm/
   broadcasts/`)** is true. `OutboundRow` (`api/messaging/webhook/shared/webhook.types.ts:12-33`) and
@@ -561,7 +588,7 @@ Each file: what and why, `Idempotent.`, `MANUAL ROLLBACK`, `set local lock_timeo
   pause_reason text, wait_reason text, template_key text not null, template_hash text,
   params jsonb not null default '{}', audience jsonb, copy_of uuid, send_at, expires_at, tested_at,
   last_fed_at, release_hold boolean not null default false (rule 9), probe_after_resume boolean
-  not null default false, created_by, started_by,
+  not null default false, resumed_at, created_by, started_by,
   started_at, finished_at, created_at, updated_at)` with checks: `pause_reason` iff paused; a
   non-draft has `audience`, `expires_at` and `template_hash`. No foreign key on `template_key`.
   `broadcast_recipients (id, broadcast_id → broadcasts on delete cascade, contact_id uuid,
@@ -604,7 +631,7 @@ Each file: what and why, `Idempotent.`, `MANUAL ROLLBACK`, `set local lock_timeo
   the other places a push kind lives in are listed in the platform map §11.
 
 Rollback note (every file): drop the new functions, then the indexes, then the tables, and restore
-`crm_inbox_status_follow` from `…140`; the identity columns stay (expand only) and are harmless when
+`crm_inbox_status_follow` from `mig/20261229000140_contact_status_follow.sql`; the identity columns stay (expand only) and are harmless when
 unread. Run after the code rollback.
 
 `packages/db/src/types.ts` is edited by hand with the migrations, as earlier phases did.
@@ -676,7 +703,7 @@ The log holds ids, counts and reasons, never a phone.
 - Route files: `web/routes/admin/broadcasts/index.tsx` (list) and `…/$id.tsx`, each mapping its URL
   to one page; `BroadcastPage/` decides wizard (draft) or report (started). Plus `routeTree.gen.ts`.
 - Feature `web/features/messaging/broadcasts/` (new; takes the last free folder slot there):
-  `api/use-broadcasts-on.ts`, `api/nav-can.ts`, `BroadcastsOff/`, `BroadcastsPage/`, `BroadcastPage/`,
+  `./api/use-broadcasts-on.ts`, `./api/nav-can.ts` (inside the feature), `BroadcastsOff/`, `BroadcastsPage/`, `BroadcastPage/`,
   `BroadcastWizard/` (`AudienceStep/`, `MessageStep/`, `ReviewStep/`), `BroadcastReport/`,
   `OptOutsDialog/`, `TagDialog/`, `ParamRow/`. The step bar: booking's `WizardSteps`
   (`web/features/teaching/booking/WizardSteps.tsx`) moves to `WK/layout/wizard-steps/WizardSteps/`
@@ -723,8 +750,8 @@ The log holds ids, counts and reasons, never a phone.
   `WK/display/icon.tsx`; `ADMIN_PAGES` row last; `SectionShells` wraps `navCan`, and both its tests
   mock the feature; the link counts in `AdminNav/tests/AdminNav.test.tsx:48` and
   `AdminNav/tests/permissions.test.tsx:30` rise by one; `NEVER_LANDING`
-  (`web/features/people/auth/admin-access.ts:60-66`, phase 5) becomes a set holding both CRM paths,
-  with its test.
+  (`web/features/people/auth/admin-access.ts:61`, phase 5, a list of the two pipeline paths) gets
+  `/admin/broadcasts` as its third entry, with its test.
 - Contacts page: a «إرسال بث» action at the end of the bulk bar (`contacts/list/ContactsPage/
   BulkBar/`, the board's place), admin tree only, section on and `broadcast.send`; it is not a
   `BULK_ACTIONS` kind: it creates a draft from the picks and opens it. The two tests that pin «no
@@ -791,9 +818,11 @@ The log holds ids, counts and reasons, never a phone.
     a reply, an opt-out, a purchase and a merge between the preview and the feed; never more than 5
     rows in `messages`, even with `p.room` 50; held `renewal_due` rows (`queueRenewal`) untouched by
     every function.
-  - stops: `wa_payment_hold` on one of 1,000 at person 300 → paused, the probe kept, the other held
-    rows cancelled, people back to waiting, nobody twice after resume; a row `sending` is not
-    cancelled; an `uncertain` row pauses; template paused, edited, quality red; queued rows past
+  - stops: `wa_payment_hold` on one of 1,000 at person 300 → paused, every queued row of it cancelled, people
+    back to waiting, the resume does not pause again on an old hold code, the room is 1 until a row
+    fed after the resume is sent, nobody twice; a row `sending` is not cancelled; a sender claim
+    beside a cancel or a reconcile (no 40P01); an opt-out, a reply and a merge after the feed
+    cancel the queued row; a merge after the start re-checks the phone's live contact; an `uncertain` row pauses; template paused, edited, quality red; queued rows past
     `expires_at` cancelled.
   - opt-out: stop as the whole message, inside a sentence, as a reply to a broadcast with and without
     a stop intent; 131050 from both paths; backfill touches only nulls; lift needs the flag; audit
@@ -864,7 +893,8 @@ lists for a new kind (web and phone open the broadcast from it).
 ### Task 3: Shared contracts and words
 
 **Files:** `shared/messaging/chat/crm/broadcasts/*` (routes, schemas, the `z.enum`s, the outcome
-map, `is-broadcast-row.ts`), `crm/index.ts`, `broadcast_row` in `RETRY_REFUSALS` together with its schema
+map, `is-broadcast-row.ts`, `feed-input.ts`, the whole-message stop rule `stop-word.ts` and
+`BROADCAST_RETRY_CODES` in `retry-codes.ts`, all three in the Stryker list), `crm/index.ts`, `broadcast_row` in `RETRY_REFUSALS` together with its schema
 (`retry-refusal.schemas.ts:8`), its words `messages.retryRefusal.broadcast_row` in both i18n files
 and its entry in `cc/messaging/inbox/message-status/retry-refusal-text.ts` (an exhaustive record:
 the client-core typecheck fails without it), builders
@@ -877,15 +907,20 @@ the client-core typecheck fails without it), builders
 
 ### Task 4: Settings
 
-**Files:** `packages/settings/src/domains/crm/` and the checklist of the platform map §11.
+**Files:** `packages/settings/src/domains/crm/`, `packages/settings/src/domains/index.ts`, the
+layout and its `layout.test.ts`, and the rest of the checklist of the platform map §11.
 
 - [ ] Failing tests: defaults, bounds, owned and grouped. Commit
   `feat(settings): add the broadcast daily cap and hours`.
 
 ### Task 5: API and job
 
-**Files:** `C/broadcasts/**`, `numbers/index.ts`, `app.module.ts:136` (joined to the spread, no
-new line), `S/message.worker.ts:98` and `webhook.status.service.ts` (bells), `webhook.types.ts` and
+**Files:** `C/broadcasts/**`, `numbers/index.ts`; `CrmBroadcastsModule` joins the `imports` of an
+existing numbers module, never `app.module.ts` (150 lines on phase 5; a longer import line would
+wrap past the cap); `PaymentHolds` and `type HoldPlace` exported from
+`api/messaging/whatsapp/index.ts` (rule 13) and `PaymentHolds` from `WhatsappSharedModule`;
+`S/message.worker.ts:98,112` and `webhook.status.service.ts` (bells); the refusals of
+`markSentManually` and `handOff` for broadcast rows (`messages.repo.ts:61-91`); `webhook.types.ts` and
 `webhook.repo.ts` (`dedup_key`), `S/retry-refusal/retry-refusal.ts`, `webhook.quick-reply.ts` and
 the 131050 paths (opt-out), the sections service and view, both snapshots, `access-before.json`.
 
@@ -944,7 +979,8 @@ tests, link counts, the contacts bulk bar, the sections row.
 11. The message shows in the person's chat like any other template message.
 12. Three steps instead of the board's four: the time is chosen in the review step.
 13. At most 5 rows in the queue at once and a feed every 30 s: a staff reply waits about 8 s more,
-    48 s at worst once; at most 600 an hour.
+    about 2.5 minutes once at worst, when the provider stops answering (then staff
+    replies wait for it anyway); at most 600 an hour.
 14. Groups are exclusive in the order finished, trial, will subscribe, never answered.
 15. A person who got any broadcast in the last 7 days is left out (editable per broadcast).
 16. The offer end is required, at most 30 days ahead, and ends with the academy's day.

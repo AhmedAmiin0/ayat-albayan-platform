@@ -77,8 +77,8 @@ Where this brief and the plan differ, THIS BRIEF WINS; the first commit makes th
 Tasks 2 to 9 of the plan, in that order. Each task ends with its tests green and a push.
 
 1. DB (Task 2). Write the migration text tests and the SQL specs first, and list each SQL spec
-   under `developOnly` in `e2e/areas.json` in the same task (the areas guard fails it otherwise). Start a full CI run by
-   hand after this task (`gh workflow run ci.yml --ref feat/crm-broadcasts`, then
+   under `developOnly` in `e2e/areas.json` in the same task (the areas guard fails it
+   otherwise). Start a full CI run by hand after this task (`gh workflow run ci.yml --ref feat/crm-broadcasts`, then
    `gh run list --workflow=ci.yml --branch feat/crm-broadcasts` and `gh run watch <id>`): a draft
    PR skips the SQL and browser specs, the hand run does not. Fix what is red before Task 3.
 2. Shared (Task 3), then settings (Task 4).
@@ -110,6 +110,16 @@ say exactly what is missing. Never leave half a task in the PR.
   Arabic and English, with a 60-character name (`probeCuts`, phase 5's
   `e2e/support/sales/crm-pipeline/layout.ts`): no time, count or button label cut.
 
+## Verify before every push
+
+`pnpm lint`, `pnpm turbo typecheck --filter=...[origin/develop]` and the tests of the folders you
+changed (plus `packages/db`, `tools/scripts`); CI runs the full suites. Read CI's `lint`, `guards`
+and `refactor` jobs after each task. Before the last push run `node tools/scripts/ci-checks/
+folder-cap.mjs --strict`, the e2e-areas guard and guard:components, units, shared-types, escapes,
+comment-language, expand-only, scroll, queries, ownership, tsconfig and knip. A moved file keeps
+its `refactor/guards/*.json` line at the new path. Phone is JS only (OTA): no native module,
+permission or app.json field; paste `node tools/scripts/ci-checks/native-changes.mjs` in the PR.
+
 ## Pictures
 
 Save full-page pictures of each new web screen at 1280 and 390 px, Arabic and English, light and
@@ -122,19 +132,33 @@ pictures; say which phone screens were seen and how.
 
 ## The PR body
 
-- What it builds, in five lines, and the link to the plan.
+- What it builds, in five lines, and the link to the plan; requirement IDs: docs/77 §11 item 6,
+  R-MSG-01, R-MSG-04, R-MSG-05, R-NFR-01.
+- A role × capability table (admin, custom admin-based with and without `inbox.read`, sales,
+  teacher, assistant) and the native-changes output.
 - «behaviour → test», one line each, grouped by Review focus 1–9 of the plan.
-- The staff-reply bound (about 8 s more, 48 s once at worst): numbers and the test of the room.
+- The staff-reply bound (about 8 s more; about 2.5 min once if the provider stops answering):
+  numbers and the test of the room.
 - The empty balance walk: what the owner sees, what they do, what goes out after a top-up.
 - Specs «not run yet» if the hand run could not be started.
 - Every place where the code made the plan change, and every finding a review refused, with why.
 - New package edges: none expected; if one appears, its reason.
 - The settings, the stub control and the migrations, with their rollback notes.
 - The owner's switch-on steps: enter the do-not-message people, check that the picker shows the
-  two marketing templates (press «مزامنة» on the chat line if not), send a test, then start.
+  two marketing templates (if not, their stored category is not `marketing`: say so and stop),
+  send a test, then start.
 
 ## Last commit
 
 `chore(repo): remove the broadcasts working notes`: delete `docs/crm-broadcasts-notes/` and this
 brief. Then the PR's own checks and a hand-started full run must both be green on that commit. Do
 not merge, label or mark the PR ready.
+
+## Rules
+
+- Never push to develop; never merge, close, label, retarget or mark the PR ready; never edit
+  `.github/`.
+- Never touch production, Supabase projects, the old CRM or its database, secrets, the server, EAS
+  or the stores. Never send WhatsApp, email or push by any means, and use no notification tool.
+- Someone else may push to this branch: fetch before every push and merge, never reset.
+- End with 3 lines: PR number, CI state, anything left.
