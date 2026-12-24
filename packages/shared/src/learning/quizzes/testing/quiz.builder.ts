@@ -1,0 +1,24 @@
+import type { QuizBody, QuizItem } from '../bank';
+import type { QuestionKind, QuizQuestion } from '../questions';
+import { aQuestion } from './question.builder';
+
+const FOUR_POINTS = 16;
+
+export class QuizBuilder {
+  private questions: QuizItem[] = [];
+
+  ask(kind: QuestionKind, points = FOUR_POINTS): this {
+    return this.askThis(aQuestion(kind), points);
+  }
+
+  askThis(question: QuizQuestion, points = FOUR_POINTS): this {
+    this.questions = [...this.questions, { question, points }];
+    return this;
+  }
+
+  build(): QuizBody {
+    return { questions: this.questions };
+  }
+}
+
+export const aQuiz = (): QuizBuilder => new QuizBuilder();
