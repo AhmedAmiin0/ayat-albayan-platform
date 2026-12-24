@@ -3,15 +3,11 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync } from 'node:fs';
 import { test } from 'node:test';
-import { fileURLToPath } from 'node:url';
+import { NO_AGE } from '../../../backup/testing/age.ts';
 import { LOCAL_URL, runRestore } from '../run-restore.ts';
 import type { RestoreInput, RestoreRun } from '../run-restore.types.ts';
 
-const NO_AGE = spawnSync('age', ['--version']).error ? 'age is not installed here' : false;
-const DUMP = fileURLToPath(new URL('../../../backup/dump.sh', import.meta.url));
-const NO_NIGHT = existsSync(DUMP) ? false : 'the scripts of the night are not in this branch yet';
 const REAL_AGE = {
   age: 'exec "$(PATH="${PATH#*:}" command -v age)" "$@"',
   'age-keygen': 'exec "$(PATH="${PATH#*:}" command -v age-keygen)" "$@"',
@@ -118,7 +114,7 @@ test('the saved keys are put back twice and must be the same ones as before', ()
   assert.equal(step('vault', { files: none, programs: psql('') }).status, 1);
 });
 
-test('a night is locked for an owner and for this run', { skip: NO_AGE || NO_NIGHT }, () => {
+test('a night is locked for an owner and for this run', { skip: NO_AGE }, () => {
   const psql = `case "$*" in *count*) echo '1|1';; *json_agg*) echo '[1]';; *) echo 'a|1';; esac`;
   const run = step('night', {
     files: { 'work/public/recipient.txt': keyOfThisRun().recipient },
@@ -129,11 +125,13 @@ test('a night is locked for an owner and for this run', { skip: NO_AGE || NO_NIG
     .replace(/^name=/, '')
     .trim();
   assert.match(name, /^ayat-db-/);
-  const locksOf = (path: string): number => textOf(run, path).split('-> X25519 ').length - 1;
+  const locksOf = (path: string): number =>
+    textOf(run, path).split('-> mlkem768x25519 ').length - 1;
   assert.equal(locksOf(`names/${name}.names.age`), 1, 'for this run alone');
   for (const path of [`backup/${name}.dump.age`, `vault/${name}.vault.age`]) {
     assert.equal(locksOf(path), 2, path);
     assert.match(textOf(run, `${path}.sha256`), /^[0-9a-f]{64} {2}ayat-db-/);
   }
+  assert.match(textOf(run, 'owner-keys.txt'), /^# .+\nage1pq1\w{1952}\n$/);
   assert.equal(textOf(run, 'keys-before.txt'), 'a|1\n');
 });

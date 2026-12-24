@@ -82,12 +82,12 @@ test('every script gets the values it asks for, and no other', () => {
   const NAMES = 'List the names of the saved keys';
   const asks: [string, string, string, string[]][] = [
     ['plan', 'Read the last runs', READ, ['GH_TOKEN', 'REPO', 'RUN_ID']],
-    ['dump', 'Check the switch', 'switch.sh', [...HAS, 'AGE_RECIPIENT', 'BACKUP_REQUIRED', ...TRY]],
+    ['dump', 'Check the switch', 'switch.sh', [...HAS, 'BACKUP_REQUIRED', ...TRY]],
     ['dump', 'Log the database size', 'measure.sh', ['DB_URL']],
     ['dump', 'Get the lock of the restore test', 'test-lock.sh', ['GH_TOKEN']],
-    ['dump', 'Dump and encrypt', 'dump.sh', ['DB_URL', 'AGE_RECIPIENT', 'TEST_RECIPIENT']],
+    ['dump', 'Dump and encrypt', 'dump.sh', ['DB_URL', 'TEST_RECIPIENT']],
     ['dump', 'Check the fetched file', 'fetched.sh', []],
-    ['dump', "Lock the vault's entries", 'vault.sh', ['DB_URL', 'AGE_RECIPIENT', 'NAME']],
+    ['dump', "Lock the vault's entries", 'vault.sh', ['DB_URL', 'NAME']],
     ['dump', 'Copy to MinIO', 'put.sh', PUT],
     ['dump', 'Copy to the second company', 'put.sh', PUT],
     ['dump', 'Tell the watcher', 'watch.sh', ['WATCH_URL']],

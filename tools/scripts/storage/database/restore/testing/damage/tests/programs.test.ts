@@ -1,16 +1,14 @@
 // The way from the list to the real programs, with stand-ins for PostgreSQL: which text reaches
 // psql, which files each script finds, and that open.sh itself refuses a thin copy.
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { anAgeKey, NO_AGE } from '../../../../backup/testing/age.ts';
 import type { Programs } from '../damage.types.ts';
 import { LOCAL_URL } from '../../run-restore.ts';
 import { thisMachine } from '../programs.ts';
-
-const NO_AGE = spawnSync('age', ['--version']).error ? 'age is not installed here' : false;
 
 interface Machine {
   readonly programs: Programs;
@@ -73,9 +71,9 @@ test('open.sh gets a locked copy of its own and refuses it', { skip: NO_AGE }, (
     },
     join(import.meta.dirname, '../../..'),
   );
-  spawnSync('age-keygen', ['-o', join(work, 'key.txt')]);
-  const { stdout } = spawnSync('age-keygen', ['-y', join(work, 'key.txt')], { encoding: 'utf8' });
-  writeFileSync(join(work, 'public/recipient.txt'), stdout);
+  const { file, recipient } = anAgeKey();
+  copyFileSync(file, join(work, 'key.txt'));
+  writeFileSync(join(work, 'public/recipient.txt'), `${recipient}\n`);
   writeFileSync(join(work, 'copy.dump'), 'the opened copy of the check');
   for (const _ of [1, 2]) {
     const { status, log } = programs.open(['--schema=public']);

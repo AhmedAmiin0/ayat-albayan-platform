@@ -3,15 +3,16 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { test } from 'node:test';
 import { LOCK, opened } from '../testing/lock.ts';
+import { aPublicKey } from '../testing/public-key.ts';
 import { runScript } from '../testing/run-script.ts';
 import type { ScriptRun } from '../testing/run-script.types.ts';
-import { assertNothingLeaked, DB_URL, RECIPIENT, TELLTALE } from '../testing/secrets.ts';
+import { assertNothingLeaked, DB_URL, OWNER_KEYS, TELLTALE } from '../testing/secrets.ts';
 
 const NAME = /^ayat-db-\d{4}-\d{2}-\d{2}T\d{4}Z$/;
 const ROWS = 'printf "PGDMP plain rows"';
 
 function dump(programs: Record<string, string>, more: Record<string, string> = {}): ScriptRun {
-  const env = { DB_URL, AGE_RECIPIENT: RECIPIENT, PG_DUMP: 'pg_dump', ...more };
+  const env = { DB_URL, PG_DUMP: 'pg_dump', ...more };
   return runScript('dump.sh', { env, programs: { age: LOCK, ...programs } });
 }
 
@@ -31,7 +32,22 @@ test('one locked file named by its UTC minute, its checksum beside it, its name 
     .update(run.files[file] ?? '')
     .digest('hex');
   assert.equal(run.files[sum], `${sha}  ${name}.dump.age\n`);
-  assert.match(run.log, /^backup: ayat-db-.*\.dump\.age, \d+ bytes encrypted\n$/);
+  assert.match(run.log, /^backup: ayat-db-.*\.dump\.age, \d+ bytes encrypted, .*\n$/);
+});
+
+test('the log says how many keys of the owner open the copy, so one too many shows', () => {
+  for (const [keys, count] of [
+    [`# Owner\n${aPublicKey()}\n`, 1],
+    [`# Owner\r\n${aPublicKey()}\r\n# A second\r\n${aPublicKey('p')}`, 2],
+  ] as const) {
+    const run = runScript('dump.sh', {
+      env: { DB_URL, PG_DUMP: 'pg_dump', OWNER_KEYS: 'keys.txt' },
+      programs: { age: LOCK, pg_dump: ROWS },
+      files: { 'keys.txt': keys },
+    });
+    assert.match(run.log, new RegExp(` keys of owner-keys\\.txt that open it: ${count}\\n$`));
+    assert.doesNotMatch(run.log, /age1/);
+  }
 });
 
 test('the plain dump is never on the disk and never in the log', () => {
@@ -61,13 +77,13 @@ test('every moment is written in UTC, whatever zone the machine or the database 
   assert.equal(opened(run.files[`backup/${run.outputs.name ?? ''}.dump.age`]), 'zone UTC');
 });
 
-test('one lock for the owner; a second one only when a test key is given', () => {
-  assert.deepEqual(on(dump({ pg_dump: ROWS }), 'age'), [`age -r ${RECIPIENT}`]);
+test('locked for the keys of owner-keys.txt; for one more only when a test key is given', () => {
+  assert.deepEqual(on(dump({ pg_dump: ROWS }), 'age'), [`age -R ${OWNER_KEYS}`]);
   assert.deepEqual(on(dump({ pg_dump: ROWS }, { TEST_RECIPIENT: '' }), 'age'), [
-    `age -r ${RECIPIENT}`,
+    `age -R ${OWNER_KEYS}`,
   ]);
   assert.deepEqual(on(dump({ pg_dump: ROWS }, { TEST_RECIPIENT: 'age1test' }), 'age'), [
-    `age -r ${RECIPIENT} -r age1test`,
+    `age -R ${OWNER_KEYS} -r age1test`,
   ]);
 });
 

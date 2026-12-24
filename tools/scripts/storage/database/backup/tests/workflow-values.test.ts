@@ -8,7 +8,6 @@ import { jobOf, nameOf, render, stepOf, workflow } from '../testing/workflow/ind
 
 const of = (path: string): string => `\${{ ${path} }}`;
 const DB_URL = of('secrets.SUPABASE_DB_URL || secrets.STAGING_DATABASE_URL');
-const AGE_RECIPIENT = of('vars.BACKUP_AGE_RECIPIENT');
 const RUN_ID = of('github.run_id');
 const GH_TOKEN = of('github.token');
 const TEST_RECIPIENT = of('steps.lock.outputs.recipient');
@@ -20,7 +19,6 @@ const VALUES: Record<string, Record<string, string>> = {
     HAS_MINIO: of("vars.BACKUP_MINIO_URL != ''"),
     HAS_SECOND: of("secrets.BACKUP_SECOND_URL != ''"),
     HAS_WATCH: of("secrets.BACKUP_WATCH_URL != ''"),
-    AGE_RECIPIENT,
     BACKUP_REQUIRED: of('vars.BACKUP_REQUIRED'),
     PLAN_ATTEMPT: of('needs.plan.outputs.attempt'),
     RUN_ATTEMPT: of('github.run_attempt'),
@@ -28,10 +26,9 @@ const VALUES: Record<string, Record<string, string>> = {
   'Install pg_dump and age': { PG_MAJOR: of("vars.BACKUP_PG_MAJOR || '17'") },
   'Log the database size': { DB_URL },
   'Get the lock of the restore test': { GH_TOKEN },
-  'Dump and encrypt': { DB_URL, AGE_RECIPIENT, TEST_RECIPIENT },
+  'Dump and encrypt': { DB_URL, TEST_RECIPIENT },
   "Lock the vault's entries": {
     DB_URL,
-    AGE_RECIPIENT,
     NAME: of('steps.make.outputs.name || steps.fetched.outputs.name'),
   },
   'Copy to MinIO': {

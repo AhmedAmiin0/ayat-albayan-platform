@@ -2,6 +2,7 @@
 // public, and GitHub prints each step's env: only secrets are masked, variables are readable.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { OWNER_KEYS } from '../testing/secrets.ts';
 import type { Step } from '../testing/workflow/index.ts';
 import { jobOf, nameOf, render, stepOf, workflow } from '../testing/workflow/index.ts';
 
@@ -79,7 +80,6 @@ test('the token of the run goes to what reads runs and their files, nowhere else
 
 test('what stands readable in the log: these variables, nothing about the second company', () => {
   assert.deepEqual(namesIn(workflow, 'vars'), [
-    'BACKUP_AGE_RECIPIENT',
     'BACKUP_MINIO_REGION',
     'BACKUP_MINIO_URL',
     'BACKUP_PG_MAJOR',
@@ -96,5 +96,11 @@ test('the second company has no default bucket: a forgotten name is red, not a w
 test('a missing secret can be made red: the switch reads the variable BACKUP_REQUIRED', () => {
   const { env } = stepOf('dump', 'Check the switch');
   assert.equal(env.BACKUP_REQUIRED, '${{ vars.BACKUP_REQUIRED }}');
-  assert.equal(env.AGE_RECIPIENT, '${{ vars.BACKUP_AGE_RECIPIENT }}');
+});
+
+test('the lock is the reviewed file of the repository, and no setting at GitHub changes it', () => {
+  assert.doesNotMatch(JSON.stringify(workflow), /OWNER_KEYS|AGE_RECIPIENT/);
+  const [checkout] = jobOf('dump').steps;
+  const fetched = checkout?.with['sparse-checkout'] ?? 'nothing';
+  assert.ok(OWNER_KEYS.endsWith(`/${fetched}/owner-keys.txt`), fetched);
 });

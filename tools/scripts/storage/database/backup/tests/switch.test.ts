@@ -1,10 +1,13 @@
 // Step «Check the switch»: it learns only whether a secret is set, never its value.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { runScript } from '../testing/run-script.ts';
-import { assertNothingLeaked, DB_URL, RECIPIENT, STORE_URL } from '../testing/secrets.ts';
+import { withKeys } from '../testing/owner-keys-trial.ts';
+import { aPublicKey } from '../testing/public-key.ts';
+import { assertNothingLeaked, DB_URL, STORE_URL } from '../testing/secrets.ts';
 
-const ON = { HAS_DB_URL: 'true', AGE_RECIPIENT: RECIPIENT };
+const KEYS = `# The owner\n${aPublicKey()}\n`;
+const NO_KEY = '# The owner has no key yet\n';
+const ON = { HAS_DB_URL: 'true' };
 const ALL = { ...ON, HAS_MINIO: 'true', HAS_SECOND: 'true', HAS_WATCH: 'true' };
 const REQUIRED = { BACKUP_REQUIRED: 'true' };
 const NOT_REQUIRED: Record<string, string>[] = [
@@ -12,29 +15,32 @@ const NOT_REQUIRED: Record<string, string>[] = [
   { BACKUP_REQUIRED: '' },
   { BACKUP_REQUIRED: 'false' },
 ];
-const INCOMPLETE: Record<string, string>[] = [
-  {},
-  { HAS_DB_URL: 'true' },
-  { HAS_DB_URL: 'true', AGE_RECIPIENT: '' },
-  { HAS_DB_URL: 'false', AGE_RECIPIENT: RECIPIENT },
-  { AGE_RECIPIENT: RECIPIENT },
+const INCOMPLETE: [string, Record<string, string>][] = [
+  [NO_KEY, {}],
+  [NO_KEY, ON],
+  ['', ON],
+  ['\n\n', ON],
+  [KEYS, {}],
+  [KEYS, { HAS_DB_URL: 'false' }],
+  // The file itself is gone.
+  [KEYS, { ...ON, OWNER_KEYS: 'nowhere.txt' }],
 ];
 
 test('no address or no public key: off, green, and the notice says what to add', () => {
-  for (const env of INCOMPLETE) {
-    const run = runScript('switch.sh', { env });
+  for (const [keys, env] of INCOMPLETE) {
+    const run = withKeys(keys, env);
     assert.equal(run.status, 0, run.log);
     assert.equal(run.outputs.on, 'false');
     assert.match(
       run.log,
-      /^::notice::.*SUPABASE_DB_URL.*BACKUP_AGE_RECIPIENT.*docs\/backups\.md\)\n$/,
+      /^::notice::.*SUPABASE_DB_URL.*database\/owner-keys\.txt \(docs\/backups\.md\)\n$/,
     );
   }
 });
 
 test('not required (unset, empty or false) stays a green notice', () => {
   for (const env of NOT_REQUIRED) {
-    const run = runScript('switch.sh', { env });
+    const run = withKeys(NO_KEY, { ...ON, ...env });
     assert.equal(run.status, 0, run.log);
     assert.equal(run.outputs.on, 'false');
     assert.match(run.log, /::notice::/);
@@ -42,8 +48,8 @@ test('not required (unset, empty or false) stays a green notice', () => {
 });
 
 test('required and something missing: the run is red, not a notice', () => {
-  for (const env of INCOMPLETE) {
-    const run = runScript('switch.sh', { env: { ...env, ...REQUIRED } });
+  for (const [keys, env] of INCOMPLETE) {
+    const run = withKeys(keys, { ...env, ...REQUIRED });
     assert.equal(run.status, 1, run.log);
     assert.match(run.log, /::error::.*BACKUP_REQUIRED/);
     assert.doesNotMatch(run.log, /::notice::/);
@@ -53,7 +59,7 @@ test('required and something missing: the run is red, not a notice', () => {
 
 test('everything set: on, both stores named, nothing to say', () => {
   for (const flag of [...NOT_REQUIRED, REQUIRED]) {
-    const run = runScript('switch.sh', { env: { ...ALL, ...flag } });
+    const run = withKeys(KEYS, { ...ALL, ...flag });
     assert.equal(run.status, 0, run.log);
     assert.deepEqual(run.outputs, { minio: 'true', second: 'true', on: 'true' });
     assert.doesNotMatch(run.log, /::/);
@@ -69,7 +75,7 @@ test('a store or the watcher not set up yet: one notice names its settings', () 
     { missing: 'HAS_WATCH', settings: ['BACKUP_WATCH_URL'], output: undefined },
   ];
   for (const { missing, settings, output } of rows) {
-    const run = runScript('switch.sh', { env: { ...ALL, [missing]: 'false' } });
+    const run = withKeys(KEYS, { ...ALL, [missing]: 'false' });
     assert.equal(run.status, 0, run.log);
     assert.equal(run.outputs.on, 'true');
     assert.deepEqual(run.log.match(/BACKUP_\w+/g), settings);
@@ -84,24 +90,18 @@ test('started again with the plan of an earlier attempt: red, and nothing is swi
     { PLAN_ATTEMPT: '1', RUN_ATTEMPT: '2' },
     { PLAN_ATTEMPT: '', RUN_ATTEMPT: '1' },
   ]) {
-    const run = runScript('switch.sh', { env: { ...ALL, ...attempts } });
+    const run = withKeys(KEYS, { ...ALL, ...attempts });
     assert.equal(run.status, 1, run.log);
     assert.match(run.log, /^::error::.*old plan.*Run workflow.*docs\/backups\.md\)\n$/);
     assert.deepEqual(run.outputs, {});
   }
   const again = { ...ALL, PLAN_ATTEMPT: '2', RUN_ATTEMPT: '2' };
-  assert.equal(runScript('switch.sh', { env: again }).outputs.on, 'true', 'all jobs started again');
+  assert.equal(withKeys(KEYS, again).outputs.on, 'true', 'all jobs started again');
 });
 
 test('a value given by mistake in place of true counts as not set and is not repeated', () => {
-  const run = runScript('switch.sh', {
-    env: {
-      HAS_DB_URL: DB_URL,
-      AGE_RECIPIENT: RECIPIENT,
-      HAS_MINIO: STORE_URL,
-      HAS_SECOND: STORE_URL,
-    },
-  });
+  const env = { HAS_DB_URL: DB_URL, HAS_MINIO: STORE_URL, HAS_SECOND: STORE_URL };
+  const run = withKeys(KEYS, env);
   assert.deepEqual(run.outputs, { minio: 'false', second: 'false', on: 'false' });
   assertNothingLeaked(run.log);
 });

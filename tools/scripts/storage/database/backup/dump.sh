@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 # db-backup.yml, step «Dump and encrypt» (docs/backups.md): the only step that reads the whole
-# database. In: DB_URL AGE_RECIPIENT PG_DUMP; TEST_RECIPIENT, a second lock for the restore test.
+# database, and it locks it for the keys of owner-keys.txt.
+# In: DB_URL PG_DUMP; TEST_RECIPIENT, one more lock, for the restore test.
 # Out: name = ayat-db-<UTC time>. Files: backup/<name>.dump.age and its .sha256, nothing else:
 # that folder becomes a public file of the run.
 set -euo pipefail
 umask 077
+source "$(dirname "${BASH_SOURCE[0]}")/../keys.sh"
 # The weekly test compares the rows as text, and a moment is the same text only in one zone.
 export PGTZ=UTC
 
@@ -13,7 +15,7 @@ file="$name.dump.age"
 locked="$RUNNER_TEMP/$file"
 errors="$RUNNER_TEMP/dump.err"
 count="$RUNNER_TEMP/dump.bytes"
-recipients=(-r "$AGE_RECIPIENT" ${TEST_RECIPIENT:+-r "$TEST_RECIPIENT"})
+recipients=(-R "$OWNER_KEYS" ${TEST_RECIPIENT:+-r "$TEST_RECIPIENT"})
 schemas=(--schema=public --schema=auth --schema=supabase_migrations --schema=wa_import)
 
 # The plain dump only ever flows through the pipe into age. A schema that is gone does not stop
@@ -38,4 +40,6 @@ fi
 mkdir -p backup
 mv "$locked" "$locked.sha256" backup/
 echo "name=$name" >> "$GITHUB_OUTPUT"
-echo "backup: $file, $(stat -c%s "backup/$file") bytes encrypted"
+# A key that nobody asked for can open every copy: the number is there for a person to notice.
+echo "backup: $file, $(stat -c%s "backup/$file") bytes encrypted," \
+  "keys of owner-keys.txt that open it: $(grep -c '^age1pq1' "$OWNER_KEYS")"

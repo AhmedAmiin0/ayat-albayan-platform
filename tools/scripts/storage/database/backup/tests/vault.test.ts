@@ -4,11 +4,11 @@ import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { NAME } from '../testing/a-copy.ts';
-import { anAgeKey, NO_AGE, openWith } from '../testing/age.ts';
+import { anAgeKey, anOwnerFile, NO_AGE, openWith } from '../testing/age.ts';
 import { LOCK, opened } from '../testing/lock.ts';
 import { runScript } from '../testing/run-script.ts';
 import type { ScriptRun } from '../testing/run-script.types.ts';
-import { DB_URL, RECIPIENT, TELLTALE, VAULT_VALUE } from '../testing/secrets.ts';
+import { DB_URL, OWNER_KEYS, TELLTALE, VAULT_VALUE } from '../testing/secrets.ts';
 import { assertNothingLeaked } from '../testing/secrets.ts';
 
 const FILE = `vault/${NAME}.vault.age`;
@@ -21,7 +21,7 @@ const psql = (count: string, entries: string): string =>
 const GOOD = psql("echo '1|1'", `echo '${ENTRIES}'`);
 
 function lock(programs: Record<string, string>, more: Record<string, string> = {}): ScriptRun {
-  const env = { DB_URL, AGE_RECIPIENT: RECIPIENT, PSQL: 'psql', NAME, ...more };
+  const env = { DB_URL, PSQL: 'psql', NAME, ...more };
   return runScript('vault.sh', { env, programs: { age: LOCK, ...programs } });
 }
 
@@ -73,8 +73,8 @@ test('psql counts first, then reads all four columns; bare answers, stopping at 
 test('the same locks as the dump: the owner, and a test key only when it is given', () => {
   const age = (more = {}): string[] =>
     lock({ psql: GOOD }, more).calls.filter((call) => call.startsWith('age '));
-  assert.deepEqual(age(), [`age -r ${RECIPIENT}`]);
-  assert.deepEqual(age({ TEST_RECIPIENT: 'age1test' }), [`age -r ${RECIPIENT} -r age1test`]);
+  assert.deepEqual(age(), [`age -R ${OWNER_KEYS}`]);
+  assert.deepEqual(age({ TEST_RECIPIENT: 'age1test' }), [`age -R ${OWNER_KEYS} -r age1test`]);
 });
 
 test('an empty vault, or entries that cannot be opened: red with the numbers, nothing read', () => {
@@ -117,14 +117,14 @@ test('the real lock gives the same text back, letters of every script', { skip: 
   const owner = anAgeKey();
   const text = '[{"name" : "مفتاح", "secret" : "a\\"b\\\\c ü"}]';
   const programs = { psql: psql("echo '1|1'", `printf '%s\\n' '${text}'`) };
-  const env = { DB_URL, AGE_RECIPIENT: owner.recipient, PSQL: 'psql', NAME };
+  const env = { DB_URL, OWNER_KEYS: anOwnerFile(owner.recipient), PSQL: 'psql', NAME };
   const run = runScript('vault.sh', { env, programs });
   assert.equal(run.status, 0, run.log);
   assert.equal(openWith(owner, join(run.folder, FILE))?.toString(), `${text}\n`);
 });
 
 test('psql is not installed: red with its own line, and no word of the shell', () => {
-  const env = { DB_URL, AGE_RECIPIENT: RECIPIENT, NAME };
+  const env = { DB_URL, NAME };
   assertRed(runScript('vault.sh', { env }), /could not count them/);
 });
 

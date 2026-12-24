@@ -14,7 +14,7 @@ const OPENS = '[ "$1 $2 $4" = "-d -i -o" ] && [ -s "$3" ] && cat "$6" > "$5"';
 const names = (files: Record<string, string>, age = OPENS): RestoreRun =>
   runRestore('names.sh', {
     files,
-    env: { LOCKED: 'got', AGE_RECIPIENT: '' },
+    env: { LOCKED: 'got' },
     programs: { age },
   });
 
