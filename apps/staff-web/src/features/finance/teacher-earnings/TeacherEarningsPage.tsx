@@ -3,26 +3,27 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import {
-  Button,
   Cartouche,
   FormAlert,
-  Icon,
   PageHead,
   Toast,
   ListSkeleton,
   t,
   teacherLabel,
 } from '@ab/web-kit';
-import { downloadCsv } from '@/features/reporting/exports/api';
+import { CsvButton, downloadCsv } from '@/features/reporting/exports';
 import { currentMonth } from '@/features/finance/payouts/api';
+import { usePermissions } from '@/features/people/auth';
 import { balanceQuery, type Scope } from './api';
 import { EarningsCards } from './EarningsCards';
+import { PayButton } from './PayButton';
 import { PayDialog } from './payments/PayDialog';
 import { PaymentsHistory } from './payments/PaymentsHistory';
 import { SessionsPanel } from './SessionsPanel';
 
 export function TeacherEarningsPage({ teacherId }: { teacherId: string }) {
   const scope: Scope = { kind: 'admin', teacherId };
+  const canWrite = usePermissions().can('earnings.write');
   const balance = useQuery(balanceQuery(scope));
   const [selected, setSelected] = useState<Map<string, TeacherEarningView>>(new Map());
   const [paying, setPaying] = useState(false);
@@ -42,17 +43,18 @@ export function TeacherEarningsPage({ teacherId }: { teacherId: string }) {
           <Link to="/admin/teachers/$teacherId" params={{ teacherId }} className="self-center text-sm text-lapis underline underline-offset-4">
             {t.earnings.back}
           </Link>
-          <Button type="button" variant="secondary" disabled={ledger.isPending} onClick={() => ledger.mutate()}>
-            {t.finance.ledgerCsv}
-          </Button>
-          <Button disabled={!canPay} onClick={() => setPaying(true)}>
-            <Icon name="wallet" />
-            {selected.size > 0 ? t.earnings.payChosen.replace('{count}', String(selected.size)) : t.earnings.pay}
-          </Button>
+          <CsvButton
+            label={t.finance.ledgerCsv}
+            disabled={ledger.isPending}
+            onClick={() => ledger.mutate()}
+          />
+          {canWrite && (
+            <PayButton chosen={selected.size} disabled={!canPay} onPay={() => setPaying(true)} />
+          )}
         </div>
       </PageHead>
       <EarningsCards balance={data} />
-      <SessionsPanel scope={scope} selected={selected} onSelected={setSelected} />
+      <SessionsPanel scope={scope} {...(canWrite ? { selected, onSelected: setSelected } : {})} />
       <PaymentsHistory scope={scope} />
       {paying && (
         <PayDialog

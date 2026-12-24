@@ -12,7 +12,7 @@ export const mockApi = mockCall();
 export function renderPage(
   rows = [PAYOUT],
   tab: PayoutsTab = 'month',
-  client = signedIn('exports.read'),
+  client = signedIn('exports.read', 'payouts.write', 'payouts.approve'),
 ) {
   mockApi.onRead(async ({ path }) => (path === '/teacher-earnings/summary' ? SUMMARY : rows));
   const onMonth = vi.fn();

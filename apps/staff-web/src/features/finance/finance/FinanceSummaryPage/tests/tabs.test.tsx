@@ -1,9 +1,10 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { mockCall } from '@ab/testing/mock-call';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { SUMMARY } from '@/features/reporting/dashboard/dashboard-fixture';
 import { t } from '@ab/web-kit';
+import { signedIn } from '@/test/signed-in';
 import {
   FinanceSummaryPage,
   financeSearch,
@@ -27,7 +28,12 @@ const DUES = {
 };
 const OWED = { rows: [], totals: [], total: 0, currency: 'SAR', fx_missing: [] };
 
-function open(tab: FinanceTab, fail = false) {
+interface Opened {
+  fail?: boolean;
+  canExport?: boolean;
+}
+
+function open(tab: FinanceTab, { fail = false, canExport = true }: Opened = {}) {
   let down = fail;
   mockApi.onRead(async ({ path }) => {
     if (path.startsWith('/dashboard/summary') && down) throw new Error('down');
@@ -38,9 +44,7 @@ function open(tab: FinanceTab, fail = false) {
   const onTab = vi.fn();
   const onYear = vi.fn();
   render(
-    <QueryClientProvider
-      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
-    >
+    <QueryClientProvider client={canExport ? signedIn('exports.read') : signedIn()}>
       <FinanceSummaryPage year="2026" onYear={onYear} tab={tab} onTab={onTab} />
     </QueryClientProvider>,
   );
@@ -63,8 +67,17 @@ describe('FinanceSummaryPage tabs (docs/66 UX-R2-35, 36, 37)', () => {
     expect(screen.queryByText(t.dashboard.grossMargin)).toBeNull();
   });
 
+  it('without exports.read: no exports tab, and ?tab=exports shows the month', async () => {
+    open('exports', { canExport: false });
+    expect((await screen.findAllByText(t.dashboard.grossMargin)).length).toBeGreaterThan(0);
+    expect(screen.queryByRole('region', { name: t.exports.title })).toBeNull();
+    expect(screen.queryByRole('tab', { name: t.finance.tabs.exports })).toBeNull();
+    const month = screen.getByRole('tab', { name: t.finance.tabs.month });
+    expect(month.getAttribute('aria-selected')).toBe('true');
+  });
+
   it('a failed summary shows the error with a retry, not a loading line forever', async () => {
-    const { heal } = open('month', true);
+    const { heal } = open('month', { fail: true });
     await screen.findByRole('alert');
     expect(screen.queryByText(t.common.loading)).toBeNull();
     heal();

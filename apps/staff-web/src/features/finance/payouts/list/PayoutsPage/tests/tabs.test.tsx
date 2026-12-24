@@ -39,7 +39,7 @@ describe('PayoutsPage tabs: the month statements and the dues to date (docs/66 U
   });
 
   it('without exports.read neither CSV is offered; the picker and generate stay', async () => {
-    renderPage([PAYOUT], 'month', signedIn());
+    renderPage([PAYOUT], 'month', signedIn('payouts.write'));
     expect(await screen.findByRole('button', { name: t.payouts.regenerate })).toBeTruthy();
     expect(screen.getByLabelText(t.payouts.month)).toBeTruthy();
     expect(screen.queryByRole('button', { name: t.payouts.exportCsv })).toBeNull();

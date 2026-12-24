@@ -12,7 +12,7 @@ import {
   ListSkeleton,
   t,
 } from '@ab/web-kit';
-import { downloadCsv } from '@/features/reporting/exports/api';
+import { CsvButton, downloadCsv } from '@/features/reporting/exports';
 import { ConfirmDialog } from '@/features/finance/payments/record/ConfirmDialog';
 import { currentMonth } from '@/features/finance/payouts/api';
 import { MonthSelect } from '@/features/finance/payouts/shared/MonthSelect';
@@ -24,12 +24,14 @@ import type { ExpenseAction } from '@/features/finance/expenses/ExpenseActions';
 import { expenseColumns } from '@/features/finance/expenses/expense-columns';
 import { ExpenseYearTable } from '@/features/finance/expenses/ExpenseYearTable';
 import { TableBox } from '@/components/data-table/TableBox';
+import { usePermissions } from '@/features/people/auth';
 
 type Props = { month: string; onMonth: (month: string) => void };
 
 /** /admin/expenses (R-RPT-02, E4): a month's expenses (drafts to confirm; every column sorts/filters), or the 12-month table; CSV. */
 export function ExpensesPage({ month, onMonth }: Props) {
   const queryClient = useQueryClient();
+  const canWrite = usePermissions().can('expenses.write');
   const list = useQuery(expensesQuery(month));
   const categories = useQuery(categoriesQuery);
   const [year, setYear] = useState(false);
@@ -54,8 +56,8 @@ export function ExpensesPage({ month, onMonth }: Props) {
       receipt: (e) => openReceipt(e.id),
     } satisfies Record<ExpenseAction, (e: ExpenseView) => void>;
     const onAction = (e: ExpenseView, action: ExpenseAction) => act[action](e);
-    return expenseColumns({ label: name, categories: labels, onAction });
-  }, [rows, categories.data, confirmDraftOf, openReceipt]);
+    return expenseColumns({ label: name, categories: labels, canWrite, onAction });
+  }, [rows, categories.data, canWrite, confirmDraftOf, openReceipt]);
 
   return (
     <>
@@ -66,13 +68,17 @@ export function ExpensesPage({ month, onMonth }: Props) {
           {year ? t.finance.monthView : t.finance.yearView.replace('{year}', month.slice(0, 4))}
         </Button>
         <div className="ms-auto flex flex-wrap gap-2.5">
-          <Button type="button" variant="secondary" disabled={csv.isPending} onClick={() => csv.mutate()}>
-            {t.payouts.exportCsv}
-          </Button>
-          <Button onClick={() => setEditing('new')}>
-            <Icon name="plus" />
-            {t.expenses.add}
-          </Button>
+          <CsvButton
+            label={t.payouts.exportCsv}
+            disabled={csv.isPending}
+            onClick={() => csv.mutate()}
+          />
+          {canWrite && (
+            <Button onClick={() => setEditing('new')}>
+              <Icon name="plus" />
+              {t.expenses.add}
+            </Button>
+          )}
         </div>
       </PageHead>
       {(list.isError || confirm.isError || receipt.isError || csv.isError) && <FormAlert>{t.common.error}</FormAlert>}

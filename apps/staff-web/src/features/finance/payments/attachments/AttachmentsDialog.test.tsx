@@ -1,10 +1,11 @@
 import { paymentAttachmentListSchema, type PaymentAttachmentView } from '@ab/money';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { useState } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { PAYMENT } from '@/features/finance/subscriptions/money-fixture';
 import { ApiError, t } from '@ab/web-kit';
+import { signedIn } from '@/test/signed-in';
 import { AttachmentsDialog } from './AttachmentsDialog';
 import { PaymentsPage } from '@/features/finance/payments/PaymentsPage';
 import type { PaymentsUrlSearch } from '@/features/finance/payments/search';
@@ -35,9 +36,7 @@ function Harness() {
 
 const wrap = (ui: React.ReactNode) =>
   render(
-    <QueryClientProvider
-      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
-    >
+    <QueryClientProvider client={signedIn('payments.read', 'payments.write')}>
       {ui}
     </QueryClientProvider>,
   );

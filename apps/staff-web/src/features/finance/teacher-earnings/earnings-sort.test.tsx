@@ -1,9 +1,10 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { mockCall } from '@ab/testing/mock-call';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
+import { signedIn } from '@/test/signed-in';
 import { findFilters, openFilters } from '@/test/open-filters';
 import { page, PAYMENT, SESSIONS } from './fixtures';
 import { PaymentsHistory } from './payments/PaymentsHistory';
@@ -21,7 +22,7 @@ const listedLike = (pattern: RegExp) => () =>
 
 const by = (col: string) => t.table.filterBy.replace('{col}', col);
 const show = (node: ReactNode) =>
-  render(<QueryClientProvider client={new QueryClient()}>{node}</QueryClientProvider>);
+  render(<QueryClientProvider client={signedIn('earnings.write')}>{node}</QueryClientProvider>);
 
 describe('teacher earnings tables: server sort + filters (R-NFR-08)', () => {
   beforeEach(() => mockApi.reset());

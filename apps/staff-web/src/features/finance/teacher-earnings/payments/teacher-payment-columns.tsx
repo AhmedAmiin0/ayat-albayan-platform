@@ -10,7 +10,8 @@ const col = createColumnHelper<DataTableFeatures, TeacherPaymentView>();
 
 export type TeacherPaymentAction = 'receipt' | 'void';
 type Options = {
-  admin: boolean;
+  /** The academy's side with earnings.write; never the teacher's own page. */
+  canVoid: boolean;
   onAction: (p: TeacherPaymentView, action: TeacherPaymentAction) => void;
 };
 
@@ -25,7 +26,7 @@ const voidedOptions = [
  * actions. Server sort (R-NFR-08) on date, amount and method; filters: voided, method, note. The
  * session count is read from the payment's items, so it does not sort.
  */
-export function teacherPaymentColumns({ admin, onAction }: Options) {
+export function teacherPaymentColumns({ canVoid, onAction }: Options) {
   return col.columns([
     col.accessor('paid_at', {
       header: () => t.finance.paidOn,
@@ -74,7 +75,7 @@ export function teacherPaymentColumns({ admin, onAction }: Options) {
                 {t.earnings.viewReceipt}
               </Button>
             )}
-            {admin && !p.voided_at && (
+            {canVoid && !p.voided_at && (
               <Button type="button" variant="danger-quiet" size="sm" onClick={() => onAction(p, 'void')}>
                 {t.finance.voidPayment}
               </Button>

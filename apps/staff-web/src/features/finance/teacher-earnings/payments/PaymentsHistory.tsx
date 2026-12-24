@@ -5,6 +5,7 @@ import { DataTable } from '@/components/data-table/DataTable';
 import { Dialog, FormAlert, Pager, t } from '@ab/web-kit';
 import { financeFileKeys } from '@/features/finance/keys';
 import { apiErrorText } from '@/features/finance/subscriptions';
+import { usePermissions } from '@/features/people/auth';
 import type { FilterSearch, SortSearch } from '@/lib/list/list-search';
 import { paymentsQuery, receiptUrl, type Scope } from '@/features/finance/teacher-earnings/api';
 import { teacherPaymentColumns } from './teacher-payment-columns';
@@ -41,10 +42,15 @@ export function PaymentsHistory({ scope }: { scope: Scope }) {
   const [receipt, setReceipt] = useState<TeacherPaymentView | null>(null);
   const [voiding, setVoiding] = useState<TeacherPaymentView | null>(null);
   const list = useQuery(paymentsQuery(scope, { page, sort, filters }));
-  const admin = scope.kind === 'admin';
+  const canWrite = usePermissions().can('earnings.write');
+  const canVoid = scope.kind === 'admin' && canWrite;
   const columns = useMemo(
-    () => teacherPaymentColumns({ admin, onAction: (p, action) => (action === 'receipt' ? setReceipt(p) : setVoiding(p)) }),
-    [admin],
+    () =>
+      teacherPaymentColumns({
+        canVoid,
+        onAction: (p, action) => (action === 'receipt' ? setReceipt(p) : setVoiding(p)),
+      }),
+    [canVoid],
   );
   const onFilter = (key: string, value: string) => {
     setFilters((f) => ({ ...Object.fromEntries(Object.entries(f).filter(([k]) => k !== key)), ...(value.trim() ? { [key]: value.trim() } : {}) }));

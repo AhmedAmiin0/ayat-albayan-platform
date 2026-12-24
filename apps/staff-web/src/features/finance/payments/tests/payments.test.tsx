@@ -1,10 +1,11 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { useState } from 'react';
 import { studentListItemFixture } from '@ab/shared/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { PAYMENT, WEEKLY } from '@/features/finance/subscriptions/money-fixture';
 import { t } from '@ab/web-kit';
+import { signedIn } from '@/test/signed-in';
 import { PaymentsPage } from '@/features/finance/payments/PaymentsPage';
 import type { PaymentsUrlSearch } from '@/features/finance/payments/search';
 import { mockCall } from '@ab/testing/mock-call';
@@ -43,7 +44,7 @@ function renderPage() {
     };
   });
   render(
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider client={signedIn('payments.read', 'payments.write')}>
       <Harness />
     </QueryClientProvider>,
   );

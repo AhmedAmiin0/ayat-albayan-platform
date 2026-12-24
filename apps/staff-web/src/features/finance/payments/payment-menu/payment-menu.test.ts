@@ -29,8 +29,10 @@ describe('paymentMenu: one menu per payment row (UX-7)', () => {
     expect(ids(CARD)).toEqual(['edit', 'delete']);
   });
 
-  it('without payments.write the amount edit is not offered', () => {
-    expect(ids(PAYMENT, false)).not.toContain('amount');
+  it('without payments.write: views only', () => {
+    const paid: PaymentView = { ...PAYMENT, method: 'bank', receipt_path: 'r.jpg' };
+    expect(ids(paid, false)).toEqual(['receipt', 'attachments']);
+    expect(ids(CARD, false)).toEqual([]);
   });
 
   it('an invoice alone still offers the receipt', () => {

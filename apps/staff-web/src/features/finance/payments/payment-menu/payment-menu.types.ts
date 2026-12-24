@@ -4,7 +4,7 @@ export type PaymentAction = 'receipt' | 'attachments' | 'amount' | 'edit' | 'del
 
 export interface PaymentMenuOptions {
   onAction: (p: PaymentView, action: PaymentAction) => void;
-  /** Amount edits need payments.write, which PATCH /payments/:id requires. */
+  /** Holds payments.write, which changing or deleting a payment requires. */
   canWrite: boolean;
 }
 
