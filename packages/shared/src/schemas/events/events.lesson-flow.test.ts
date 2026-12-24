@@ -58,6 +58,9 @@ describe('lesson flow events (docs/72 Part 7)', () => {
       'contact.merged',
       'contact.import_finished',
       'app.min_build_raised',
+      'staff_member.changed',
+      'staff_paper.changed',
+      'lesson.stand_in_set',
     ]);
   });
 });
