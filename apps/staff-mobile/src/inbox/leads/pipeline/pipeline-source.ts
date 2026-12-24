@@ -13,12 +13,13 @@ export const readsDeals = (a: PipelineAccess): boolean => a.read && a.contacts &
 export const sourceChanged = (error: unknown): boolean => apiErrorCode(error) === 'source_changed';
 
 /**
- * The public config first, so the view follows the source, then every pipeline read: refreshed
- * the other way, the old view would ask again and be refused again.
+ * The public config again, so the view follows the source, and every pipeline read marked stale
+ * without asking again: the view of the new source reads its own on mount, and asking the old
+ * source again would be refused again, round after round, while the config still names it.
  */
 export async function reloadSource(client: QueryClient): Promise<void> {
+  await client.invalidateQueries({ queryKey: crmPipelineKeys.all(), refetchType: 'none' });
   await client.invalidateQueries({ queryKey: PUBLIC_CONFIG_QUERY_KEY });
-  await client.invalidateQueries({ queryKey: crmPipelineKeys.all() });
 }
 
 /** A read whose failure is shown to the source watch before the query sees it. */
