@@ -5359,6 +5359,7 @@ export type Database = {
       };
       staff_contracts: {
         Row: {
+          closed_on: string | null;
           created_at: string;
           created_by: string | null;
           from_day: string;
@@ -5371,9 +5372,11 @@ export type Database = {
           registered_on: string | null;
           trial_until: string | null;
           until_day: string | null;
+          until_day_was: string | null;
           updated_at: string;
         };
         Insert: {
+          closed_on?: string | null;
           created_at?: string;
           created_by?: string | null;
           from_day: string;
@@ -5386,9 +5389,11 @@ export type Database = {
           registered_on?: string | null;
           trial_until?: string | null;
           until_day?: string | null;
+          until_day_was?: string | null;
           updated_at?: string;
         };
         Update: {
+          closed_on?: string | null;
           created_at?: string;
           created_by?: string | null;
           from_day?: string;
@@ -5401,6 +5406,7 @@ export type Database = {
           registered_on?: string | null;
           trial_until?: string | null;
           until_day?: string | null;
+          until_day_was?: string | null;
           updated_at?: string;
         };
         Relationships: [
@@ -7253,6 +7259,27 @@ export type Database = {
       };
     };
     Views: {
+      staff_people: {
+        Row: {
+          department_id: string | null;
+          department_name: string | null;
+          end_kind: string | null;
+          ended_on: string | null;
+          id: string | null;
+          job_title: string | null;
+          leader_id: string | null;
+          lives_abroad: boolean | null;
+          name: string | null;
+          phone_e164: string | null;
+          profile_id: string | null;
+          role: Database['public']['Enums']['user_role'] | null;
+          started_on: string | null;
+          teacher_id: string | null;
+          version: number | null;
+          work_kind: string | null;
+        };
+        Relationships: [];
+      };
       v_activity_log: {
         Row: {
           action: string | null;
@@ -8241,7 +8268,67 @@ export type Database = {
         Returns: Json;
       };
       settings_kind_ok: { Args: { value: Json; value_type: string }; Returns: boolean };
+      staff_candidates: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          name: string;
+          profile_id: string | null;
+          role: Database['public']['Enums']['user_role'];
+          teacher_id: string | null;
+        }[];
+      };
+      staff_counts: {
+        Args: { p_leader: string | null; p_now: string; p_tz: string };
+        Returns: { away_today: number; working: number }[];
+      };
+      staff_end_work: {
+        Args: { p_day: string; p_kind: string; p_member: string; p_version: number };
+        Returns: boolean;
+      };
+      staff_import: { Args: { p_actor: string; p_people: Json }; Returns: Json };
       staff_leader_of: { Args: { member: string }; Returns: string | null };
+      staff_link_problem: {
+        Args: { p_login: string | null; p_teacher: string | null };
+        Returns: string | null;
+      };
+      staff_page: {
+        Args: {
+          p_leader: string | null;
+          p_search: string | null;
+          p_digits: string | null;
+          p_department: string | null;
+          p_no_department: boolean;
+          p_state: string;
+          p_ids: string[] | null;
+          p_now: string;
+          p_tz: string;
+          p_after_name: string | null;
+          p_after_id: string | null;
+          p_limit: number;
+        };
+        Returns: {
+          away_today: boolean;
+          contract_kind: string | null;
+          department_id: string | null;
+          department_name: string | null;
+          ended_on: string | null;
+          job_title: string | null;
+          leader_id: string | null;
+          member_id: string;
+          name: string;
+          name_key: string;
+          paid_by: string | null;
+          profile_id: string | null;
+          role: Database['public']['Enums']['user_role'] | null;
+          teacher_id: string | null;
+          work_kind: string | null;
+        }[];
+      };
+      staff_paper_facts: {
+        Args: { p_ids: string[] | null; p_leader: string | null; p_now: string; p_tz: string };
+        Returns: Json;
+      };
+      staff_undo_end: { Args: { p_member: string }; Returns: boolean };
       take_worker_lease: { Args: { p_holder: string; p_ttl_ms: number }; Returns: string };
       teacher_rate_for: {
         Args: { p_minutes: number; r30: number; r45: number; r60: number; r90: number };
