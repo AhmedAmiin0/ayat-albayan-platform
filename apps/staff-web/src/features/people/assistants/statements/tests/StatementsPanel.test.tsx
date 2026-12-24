@@ -1,6 +1,6 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { currentMonth } from '@/features/finance/payouts/api';
+import { lastMonth } from '@/features/finance/payouts/api';
 import { moneyText } from '@/features/finance/subscriptions';
 import { t } from '@ab/web-kit';
 import { mockCall } from '@ab/testing/mock-call';
@@ -20,7 +20,7 @@ describe('StatementsPanel (R-ASST-03)', () => {
     mockApi.onWrite(() => STATEMENT);
   });
 
-  it('loads the current month and shows the frozen totals one line per currency', async () => {
+  it('opens on the month that ended and shows the frozen totals one line per currency', async () => {
     renderPanel(mockApi);
     const row = (await screen.findByText(t.enums.payoutStatus.draft, { selector: 'td *' })).closest(
       'tr',
@@ -28,7 +28,7 @@ describe('StatementsPanel (R-ASST-03)', () => {
     if (!row) throw new Error('row missing');
     expect(mockApi.reads()).toContainEqual({
       method: 'GET',
-      path: `/assistant-pay/statements?month=${currentMonth()}`,
+      path: `/assistant-pay/statements?month=${lastMonth()}`,
     });
     const lines = [...row.querySelectorAll('li')].map((li) => li.firstElementChild?.textContent);
     expect(lines).toEqual([moneyText(3000, 'EGP'), moneyText(40, 'SAR')]);

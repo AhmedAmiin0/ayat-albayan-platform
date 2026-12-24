@@ -12,6 +12,10 @@ export function shiftMonth(month: string, delta: number): string {
   return addCalendarMonths(month, delta).slice(0, 7);
 }
 
+/** The month that ended: what is paid now, as a payout waits for its month to be over. */
+export const lastMonth = (now: Date = currentServerNow()): string =>
+  shiftMonth(currentMonth(now), -1);
+
 /** Months after the newest one hold nothing yet: the picker stops there. */
 export const canGoNext = (month: string, latest: string = currentMonth()): boolean =>
   month < latest;

@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
 import { APPROVED, PAID, PAYOUT } from '@/finance/shared/fixtures';
+import { currentMonth, lastMonth, shiftMonth } from '@/finance/shared/month';
 import { PayoutsScreen } from '@/finance/payouts/PayoutsScreen/PayoutsScreen';
 import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
@@ -27,27 +28,33 @@ const open = async (name: string) => {
   await fireEvent.press(await screen.findByText(name));
 };
 
-test('the month list reads GET /payouts?month= and shows each teacher with her state', async () => {
+test('opens on the month that ended, and shows each teacher with her state', async () => {
   await renderWithQuery(<PayoutsScreen />);
   expect(await screen.findByText('أبرار')).toBeTruthy();
-  expect(mockApiFetch).toHaveBeenCalledWith(
-    expect.stringMatching(/^\/payouts\?month=\d{4}-\d{2}$/),
-  );
+  expect(mockApiFetch).toHaveBeenCalledWith(`/payouts?month=${lastMonth()}`);
   expect(screen.getByText(t.enums.payoutStatus.draft)).toBeTruthy();
   expect(screen.getByText(t.enums.payoutStatus.approved)).toBeTruthy();
   expect(screen.getByText(t.enums.payoutStatus.paid)).toBeTruthy();
 });
 
-test('going back a month re-reads that month; the next arrow is off on the current one', async () => {
+test('the running month is one step on, where the next arrow stops', async () => {
+  const next = () => screen.getByRole('button', { name: t.mobileFinance.month.next });
   await renderWithQuery(<PayoutsScreen />);
   await screen.findByText('أبرار');
-  expect(
-    screen.getByRole('button', { name: t.mobileFinance.month.next }).props.accessibilityState
-      .disabled,
-  ).toBe(true);
+  expect(next().props.accessibilityState.disabled).toBe(false);
+  await fireEvent.press(next());
+  await waitFor(() =>
+    expect(mockApiFetch).toHaveBeenLastCalledWith(`/payouts?month=${currentMonth()}`),
+  );
+  expect(next().props.accessibilityState.disabled).toBe(true);
+});
+
+test('going back a month reads that month', async () => {
+  await renderWithQuery(<PayoutsScreen />);
+  await screen.findByText('أبرار');
   await fireEvent.press(screen.getByRole('button', { name: t.mobileFinance.month.prev }));
-  await waitFor(() => expect(mockApiFetch).toHaveBeenCalledTimes(2));
-  expect(mockApiFetch.mock.calls[1]?.[0]).not.toBe(mockApiFetch.mock.calls[0]?.[0]);
+  const before = shiftMonth(lastMonth(), -1);
+  await waitFor(() => expect(mockApiFetch).toHaveBeenLastCalledWith(`/payouts?month=${before}`));
 });
 
 test('an empty month, a failed load with nothing cached', async () => {

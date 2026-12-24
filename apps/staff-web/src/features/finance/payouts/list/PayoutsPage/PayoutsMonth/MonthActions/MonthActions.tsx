@@ -1,6 +1,7 @@
 import { Button, FormAlert, t } from '@ab/web-kit';
 import { currentMonth } from '@/features/finance/payouts/api';
 import { MonthSelect } from '@/features/finance/payouts/shared/MonthSelect';
+import { CsvButton } from '@/features/reporting/exports';
 import type { MonthActionsProps } from './MonthActions.types';
 import { useMonthActions } from './use-month-actions';
 
@@ -17,22 +18,16 @@ export function MonthActions(props: MonthActionsProps) {
           onChange={props.onMonth}
         />
         <div className="ms-auto flex flex-wrap gap-2.5">
-          <Button
-            type="button"
-            variant="secondary"
+          <CsvButton
+            label={t.payouts.exportCsv}
             disabled={!props.hasRows || v.csv.isPending}
             onClick={() => v.csv.mutate()}
-          >
-            {t.payouts.exportCsv}
-          </Button>
-          <Button
-            type="button"
-            variant="secondary"
+          />
+          <CsvButton
+            label={t.finance.ledgerCsv}
             disabled={v.ledger.isPending}
             onClick={() => v.ledger.mutate()}
-          >
-            {t.finance.ledgerCsv}
-          </Button>
+          />
           <Button type="button" disabled={props.generating} onClick={props.onGenerate}>
             {props.hasRows ? t.payouts.regenerate : t.payouts.generate}
           </Button>
