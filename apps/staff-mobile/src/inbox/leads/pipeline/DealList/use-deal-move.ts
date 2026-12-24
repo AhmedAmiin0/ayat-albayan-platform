@@ -1,12 +1,11 @@
 import type { CrmDealCalls } from '@ab/client-core';
 import type { DealCard, PipelineRef } from '@ab/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
 import { dealMove } from '@/inbox/leads/pipeline/deal-api';
 import { dealMovedText, dealTitle } from '@/inbox/leads/pipeline/deal-words';
 import { sourceChanged } from '@/inbox/leads/pipeline/pipeline-source';
 import type { SourceWatch } from '@/inbox/leads/pipeline/pipeline.types';
-import { useMoveNotice } from '@/inbox/leads/pipeline/hooks';
+import { useAnsweredSheet, useMoveNotice } from '@/inbox/leads/pipeline/hooks';
 import { dealMoveError, stageName } from './deal-list.helpers';
 
 type MoveAsk = Parameters<CrmDealCalls['move']>[0];
@@ -37,30 +36,30 @@ function useDealMoveWrite() {
 export function useDealMove({ stages, watch, onLeft }: DealMoveInput) {
   const { notice, say } = useMoveNotice();
   const write = useDealMoveWrite();
-  const [moving, setMoving] = useState<DealCard | null>(null);
+  const sheet = useAnsweredSheet<DealCard, { card: DealCard }>((card) => card.deal_id);
+  const moving = sheet.moving?.card ?? null;
+  const landed = (card: DealCard) => (r: { stage_id: string }) => {
+    if (sheet.answered(card)) onLeft(card);
+    say(dealMovedText(dealTitle(card), stageName(stages, r.stage_id)));
+  };
+  const failed = (e: unknown) => {
+    watch(e);
+    if (!sourceChanged(e)) say(dealMoveError(e, stages));
+  };
+  // mutate()'s own callbacks run for the latest call only; a second pick must not mute the first.
   const send = (card: DealCard, to: string) =>
-    write.mutate(
-      { id: card.deal_id, body: { from: card.stage_id, to } },
-      {
-        onSuccess: (r) => {
-          onLeft(card);
-          say(dealMovedText(dealTitle(card), stageName(stages, r.stage_id)));
-        },
-        onError: (e) => {
-          watch(e);
-          if (!sourceChanged(e)) say(dealMoveError(e, stages));
-        },
-      },
-    );
+    void write
+      .mutateAsync({ id: card.deal_id, body: { from: card.stage_id, to } })
+      .then(landed(card), failed);
   return {
     moving,
     notice,
     say,
     busyId: write.isPending ? write.variables.id : null,
-    start: (card: DealCard) => setMoving(card),
-    close: () => setMoving(null),
+    start: (card: DealCard) => sheet.show({ card }),
+    close: () => sheet.show(null),
     pick: (to: string) => {
-      setMoving(null);
+      sheet.show(null);
       if (moving !== null) send(moving, to);
     },
   };

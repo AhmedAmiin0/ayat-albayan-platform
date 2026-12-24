@@ -30,7 +30,8 @@ export function useDealForm(p: DealFormProps) {
   const send = (contactId: string) => {
     const body = { pipeline_id: p.pipeline, stage_id: stage, contact_id: contactId };
     const named = { ...body, title: title.trim() };
-    create.mutate(named, { onSuccess: () => p.onSaved(named.title) });
+    // mutateAsync settles after the sheet closed too, so a late answer is still said.
+    void create.mutateAsync(named).then(() => p.onSaved(named.title), p.onFailed);
   };
   return {
     contacts: contactItems(items ?? []),

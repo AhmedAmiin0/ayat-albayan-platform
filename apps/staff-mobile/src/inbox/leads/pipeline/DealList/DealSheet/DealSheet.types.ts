@@ -9,5 +9,7 @@ export interface DealSheetProps {
   stage: string | null;
   /** After a save: the sheet closes first, then the view says so. */
   onSaved: (title: string) => void;
+  /** A refused save: the view says it when this sheet was closed meanwhile. */
+  onFailed: () => void;
   onClose: () => void;
 }

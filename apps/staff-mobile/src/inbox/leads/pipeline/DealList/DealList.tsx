@@ -48,7 +48,13 @@ export function DealList(props: DealListProps) {
           <DealStages current={v.move.moving.stage_id} stages={v.stages} onPick={v.move.pick} />
         ) : null}
       </MoveSheet>
-      <DealSheet {...v.create} open={v.creating} onSaved={v.saved} onClose={v.closeCreate} />
+      <DealSheet
+        {...v.create}
+        open={v.creating}
+        onSaved={(title) => v.saved(v.opening, title)}
+        onFailed={() => v.failed(v.opening)}
+        onClose={v.closeCreate}
+      />
     </View>
   );
 }
