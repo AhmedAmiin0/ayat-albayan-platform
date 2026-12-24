@@ -1,6 +1,7 @@
 import { NuqtaGlyph } from '@ab/web-kit/components/ui/display/nuqta-glyph';
 import { cn } from '@ab/web-kit/lib/utils';
 import {
+  digitsOf,
   LINE,
   OWN_TITLE_LINE,
   SHAPE,
@@ -24,7 +25,7 @@ export function EntryButton({ entry, label, shape, style, onPress }: EntryButton
       onClick={onPress}
       className={cn(SHAPE[shape], TONE_FILL[entry.status.tone])}
     >
-      {OWN_TITLE_LINE[shape] && <span className={cn(LINE, TIME)}>{entry.time}</span>}
+      {OWN_TITLE_LINE[shape] && <span className={cn(LINE, TIME)}>{digitsOf(entry.time)}</span>}
       <span className={cn(LINE, 'flex items-center gap-1')}>
         <NuqtaGlyph shape={entry.status.glyph} className={ink} />
         {!OWN_TITLE_LINE[shape] && <span className={cn('shrink-0', TIME)}>{entry.time}</span>}

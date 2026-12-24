@@ -26,11 +26,11 @@ function draw(lessons: FixtureLesson[]) {
 const lines = (block: HTMLElement) => [...block.children] as HTMLElement[];
 
 describe('CalendarWeek blocks side by side', () => {
-  it('gives the time its own line, then the glyph and students, the teacher, the status', () => {
+  it('gives the digits their own line, then glyph and students, the teacher, the status', () => {
     const ids = ['A', 'B'];
     const block = draw(ids.map((id) => aLesson({ id, date: SUNDAY, hour: 17 })))('Student A');
     const [time, student, teacher, status] = lines(block);
-    expect(time?.textContent).toBe('5:00 م');
+    expect(time?.textContent).toBe('5:00');
     expect(time?.querySelector('svg')).toBeNull();
     expect(student?.querySelector('svg')).toBeTruthy();
     expect([student?.textContent, teacher?.textContent, status?.textContent]).toEqual([
@@ -39,7 +39,9 @@ describe('CalendarWeek blocks side by side', () => {
       'مؤكدة',
     ]);
     for (const line of lines(block)) expect(line.className).toContain('truncate');
-    expect(block.getAttribute('aria-label')).toContain('Student A مع Teacher B');
+    const spoken = block.getAttribute('aria-label');
+    expect(spoken).toContain('Student A مع Teacher B');
+    expect(spoken).toContain('5:00 م');
   });
 
   it('wraps lines that do not fit out of the box instead of slicing them', () => {
@@ -52,7 +54,7 @@ describe('CalendarWeek blocks side by side', () => {
 
   it('keeps the time and students on one line when a block has its column alone', () => {
     const block = draw([aLesson({ id: 'A', date: SUNDAY, hour: 17 })])('Student A');
-    expect(lines(block)[0]?.textContent).toContain('Student A');
+    expect(lines(block)[0]?.textContent).toBe('5:00 مStudent A');
     expect(lines(block)).toHaveLength(3);
   });
 });

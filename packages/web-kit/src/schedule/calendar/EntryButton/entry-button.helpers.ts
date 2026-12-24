@@ -51,6 +51,9 @@ export const OWN_TITLE_LINE: Readonly<Record<EntryShape, boolean>> = {
   row: false,
 };
 
+/** The digits alone: a narrow block has no room for AM or PM, which the hour axis shows. */
+export const digitsOf = (time: string): string => time.split(' ', 1).join('');
+
 /** The students beside the glyph; a month line names the teacher after them. */
 export const STUDENTS: Readonly<Record<EntryShape, (entry: CalendarEntry) => string>> = {
   block: (entry) => entry.title,

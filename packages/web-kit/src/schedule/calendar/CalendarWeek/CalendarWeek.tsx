@@ -18,7 +18,7 @@ export function CalendarWeek<L extends TimedItem>(props: CalendarWeekProps<L>) {
   return (
     <div data-testid="calendar-week">
       <ScrollX label={w.label}>
-        <div className="min-w-230">
+        <div className="min-w-210">
           <div className="flex border-b border-rule-strong">
             <div className="w-14 shrink-0" />
             <div className="grid flex-1 grid-cols-7">
