@@ -12690,6 +12690,7 @@
       "search": "Search by name",
       "none": "No leader",
       "loadError": "The names could not be loaded.",
+      "empty": "Nobody on the staff list yet",
       "nobody": "No name matches your search",
       "more": "Type part of the name to see others."
     },

@@ -14,6 +14,8 @@ export interface RadioChipsProps<V extends string> {
   /** Radio group name (unique per form). */
   name: string;
   legend: string;
+  /** The legend is already said beside the group: read, not drawn. */
+  legendHidden?: boolean;
   options: readonly ChipOption<V>[];
   value: V | null;
   onChange: (value: V) => void;
