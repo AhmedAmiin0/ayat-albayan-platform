@@ -5,7 +5,7 @@ import { footerTemplate, pageCount } from './pdf-pages';
 
 /** Chromium's memory grows with every print, and a full queue leaves it no idle moment. */
 const PRINTS_PER_BROWSER = 20;
-/** The finished paper waits no longer than this for the old browser to go. */
+/** Nobody waits longer than this for a browser to go: one that hangs would stop all printing. */
 const CLOSING_MS = 5_000;
 const A4 = { format: 'A4', printBackground: true, preferCSSPageSize: true } as const;
 
@@ -68,7 +68,7 @@ export class PdfRenderer implements OnApplicationShutdown {
 
   private async renew(): Promise<void> {
     if (this.printing > 0 || this.printed < PRINTS_PER_BROWSER) return;
-    await Promise.race([this.close(), sleep(CLOSING_MS)]);
+    await this.close();
   }
 
   /** Frees the browser when the queue is empty (a few reports a day do not need it resident). */
@@ -77,8 +77,8 @@ export class PdfRenderer implements OnApplicationShutdown {
     this.browser = null;
     this.printed = 0;
     if (!pending) return;
-    const browser = await pending.catch(() => null);
-    await browser?.close().catch(() => undefined);
+    const gone = pending.then((browser) => browser.close()).catch(() => undefined);
+    await Promise.race([gone, sleep(CLOSING_MS)]);
   }
 
   /** The last hook of a stop: before it, the paper in hand may still end. */

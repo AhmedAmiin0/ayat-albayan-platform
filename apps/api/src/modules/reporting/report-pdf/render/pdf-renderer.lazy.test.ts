@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { PdfRenderer } from './pdf-renderer';
 
 // e-lazy-4: playwright-core (≈ 250 ms and ≈ 80 MB to load) is required on the first report PDF,
@@ -68,6 +68,7 @@ describe('PdfRenderer loads Chromium on the first report', () => {
 
   it('a browser that never closes does not hold back the paper that is ready', async () => {
     vi.useFakeTimers();
+    onTestFinished(() => void vi.useRealTimers());
     const renderer = new PdfRenderer();
     const stuck = fakeBrowser();
     stuck.close.mockReturnValue(new Promise(() => undefined));
@@ -78,7 +79,22 @@ describe('PdfRenderer loads Chromium on the first report', () => {
     await expect(last).resolves.toBeInstanceOf(Uint8Array);
     await expect(renderer.render('<p>21</p>')).resolves.toBeInstanceOf(Uint8Array);
     expect(launch).toHaveBeenCalledTimes(2);
-    vi.useRealTimers();
+  });
+
+  it('freeing a browser that never closes ends, and the next paper gets a new one', async () => {
+    vi.useFakeTimers();
+    onTestFinished(() => void vi.useRealTimers());
+    const renderer = new PdfRenderer();
+    const stuck = fakeBrowser();
+    stuck.close.mockReturnValue(new Promise(() => undefined));
+    launch.mockResolvedValueOnce(stuck).mockResolvedValueOnce(fakeBrowser());
+    await renderer.render('<p>1</p>');
+    const freed = vi.fn();
+    void renderer.close().then(freed);
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(freed).toHaveBeenCalledTimes(1);
+    await expect(renderer.render('<p>2</p>')).resolves.toBeInstanceOf(Uint8Array);
+    expect(launch).toHaveBeenCalledTimes(2);
   });
 
   it('a failed launch is retried on the next render', async () => {

@@ -72,6 +72,7 @@ test.describe('work items: asking and claiming (SQL)', () => {
       expect(newer?.key).toBe('a:2');
       await tx`update public.work_items set state = 'open', code = null, ended_at = null
                where id = ${late}`;
+      expect(await tx`select id from public.due_work(${[PROBE]}, 10)`).toHaveLength(0);
       expect(await claim(tx, { atOnce: 5, take: 5 })).toHaveLength(0);
       await endHold(tx, newer?.id ?? '');
       expect((await claim(tx, { atOnce: 5, take: 5 })).map((i) => i.key)).toEqual(['a:1']);

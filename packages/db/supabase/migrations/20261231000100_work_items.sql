@@ -103,7 +103,7 @@ create or replace function public.due_work(p_kinds text[], p_limit int)
     and w.due_at <= now() and w.useful_until > now()
     and not exists (select 1 from public.work_items o
                     where o.kind = w.kind and o.subject = w.subject and o.state = 'open'
-                      and o.id < w.id)
+                      and (o.id < w.id or o.id > w.id and o.token is not null and o.due_at > now()))
   order by array_position(p_kinds, w.kind), w.due_at, w.id
   limit least(greatest(p_limit, 1), 1000);
 $$;
@@ -260,7 +260,7 @@ alter table public.lesson_reports
 comment on column public.lesson_reports.paper_round is
   'Raised each time the report asks for its PDF; the work item report.paper carries it.';
 comment on column public.lesson_reports.paper_quiet is
-  'It waited for its PDF in a restored copy: the PDF is made and nobody is told, also on a retry.';
+  'It had no PDF yet in a restored copy: the PDF is made and nobody is told, also on a retry.';
 
 create or replace function public.ask_report_paper() returns trigger
   language plpgsql security definer set search_path = '' as $$
