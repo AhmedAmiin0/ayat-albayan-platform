@@ -12608,7 +12608,6 @@
         "waitingNote": "A paper counts only after the office accepts it.",
         "add": "Send a paper",
         "kind": "Kind of paper",
-        "source": "Choose the file",
         "sources": {
           "gallery": "Picture from the gallery",
           "camera": "Take a picture",
@@ -12633,7 +12632,6 @@
       "lessons": {
         "title": "Lessons that need a stand-in",
         "one": "A lesson that needs a stand-in",
-        "hint": "Lessons booked inside a teacher's leave",
         "leaveOf": "{teacher}'s leave",
         "left": {
           "one": "One lesson to decide",
@@ -12647,7 +12645,6 @@
         "off": "This page is not available now",
         "gone": "This leave no longer exists",
         "decisionFor": "Decision for {student}'s lesson",
-        "andOthers": "{student} and {n} more",
         "whoHolds": "Who teaches this lesson?",
         "available": {
           "one": "At this time: one name available",
@@ -12656,7 +12653,7 @@
           "other": "At this time: {n} names available"
         },
         "suggested": "Suggested",
-        "regular": "The lesson's own teacher",
+        "regular": "The lesson's first teacher",
         "taughtBefore": {
           "male": "Taught {student} before",
           "female": "Taught {student} before"
@@ -12668,10 +12665,10 @@
           "other": "{n} lessons this week"
         },
         "weekNone": "No lessons this week",
-        "overMax": "Over the set number of students",
+        "overMax": "Already at the most students",
         "womenOnly": "Only women teachers are shown, because a girl is in this lesson.",
+        "genderUnknown": "Only women are listed because the student's gender is not recorded.",
         "nobody": "Nobody is free at this time",
-        "nobodyHint": "Choose another time or another decision.",
         "newTime": "New time",
         "asked": "The family asked for another time: {when}",
         "familyGets": "The family receives",
@@ -12682,8 +12679,7 @@
         "place": "Lesson {n} of {of}",
         "savedAnd": "The decision is saved.",
         "decidedElsewhere": "This lesson was decided before you. The list is up to date now",
-        "offline": "The connection was lost before an answer arrived, so we are not sure the decision was saved. Check the list when you are back online",
-        "failed": "The decision could not be saved. Try again"
+        "offline": "The connection was lost before an answer arrived, so we are not sure the decision was saved. Check the list when you are back online"
       }
     },
     "parts": {

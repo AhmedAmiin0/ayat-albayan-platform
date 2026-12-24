@@ -20,6 +20,10 @@ import FinanceSummary from '../../app/(tabs)/more/finance/summary';
 import FinancePrices from '../../app/(tabs)/more/finance/prices';
 import MoreLayout from '../../app/(tabs)/more/_layout';
 import MoreIndex from '../../app/(tabs)/more/index';
+import AccountRoute from '../../app/(tabs)/more/account';
+import PapersRoute from '../../app/(tabs)/more/account/papers';
+import LeaveRoute from '../../app/(tabs)/more/leave-lessons/[id]';
+import LeaveLessonsIndex from '../../app/(tabs)/more/leave-lessons/index';
 import TeacherRoute from '../../app/(tabs)/more/teachers/[id]';
 import TeacherCalendar from '../../app/(tabs)/more/teachers/calendar/[id]';
 import TeachersIndex from '../../app/(tabs)/more/teachers/index';
@@ -55,6 +59,10 @@ export const routes = {
   '(tabs)/students/payment/[id]': PaymentRoute,
   '(tabs)/more/_layout': MoreLayout,
   '(tabs)/more/index': MoreIndex,
+  '(tabs)/more/account': AccountRoute,
+  '(tabs)/more/account/papers': PapersRoute,
+  '(tabs)/more/leave-lessons/index': LeaveLessonsIndex,
+  '(tabs)/more/leave-lessons/[id]': LeaveRoute,
   '(tabs)/more/finance/payouts': FinancePayouts,
   '(tabs)/more/finance/expenses': FinanceExpenses,
   '(tabs)/more/finance/invoices': FinanceInvoices,
