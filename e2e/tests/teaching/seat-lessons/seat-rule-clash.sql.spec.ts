@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { rolledBack } from '../../../support/core/rls';
-import { lessonOn, seatRule } from '../../../support/teaching/seat-lessons';
+import { lessonRow } from '../../../support/teaching/lesson-rows';
+import { seatRule } from '../../../support/teaching/seat-lessons';
 import {
   addLesson,
   bookSlot,
@@ -76,7 +77,7 @@ test.describe('the hours of a group without lessons yet', () => {
     await rolledBack(async (tx) => {
       const t = await e2eTeacher(tx);
       const { id: rule } = await seatRule(tx, { teacher: t.id, time: '06:07' });
-      await lessonOn(tx, { rule, teacher: t.id, at: FAR, children: [] });
+      await lessonRow(tx, { rule, teacher: t.id, at: new Date(FAR).toISOString() });
       expect(await outcome(tx, (sp) => addLesson(sp, t, { at: FAR + 10 * MIN }))).toBe(TAKEN);
       expect(await outcome(tx, (sp) => addLesson(sp, t, { at: FAR + DAY }))).toBe('ok');
     });

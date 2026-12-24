@@ -1,14 +1,17 @@
 import { expect, test } from '@playwright/test';
 import { rolledBack, type Tx } from '../../../support/core/rls';
-import { childOf, lessonOn, packageOf, seatRule } from '../../../support/teaching/seat-lessons';
-import { e2eTeacher } from '../../../support/teaching/teacher-clash';
+import {
+  childRow,
+  lessonRow,
+  lessonStatuses,
+  type LessonRow,
+  moment,
+  packageRow,
+  teacherRow,
+} from '../../../support/teaching/lesson-rows';
+import { seatRule } from '../../../support/teaching/seat-lessons';
 
 // Migration 20261230000120: lessons counted on a seat never move a number of the private package.
-
-const DAY = 86_400_000;
-const HOUR = 3_600_000;
-const NOW = Math.floor(Date.now() / HOUR) * HOUR;
-const OUTCOMES = ['completed', 'late', 'no_show', 'excused', 'cancelled_by_admin', 'scheduled'];
 
 /** Every number the package shows for one child, as one text to compare. */
 async function numbers(tx: Tx, child: string): Promise<string> {
@@ -22,21 +25,17 @@ async function numbers(tx: Tx, child: string): Promise<string> {
   return row?.all ?? '';
 }
 
+/** A child in the middle of a private package: three lessons held, five booked. */
 async function paidChild(tx: Tx) {
-  const teacher = (await e2eTeacher(tx)).id;
-  const child = await childOf(tx, teacher);
-  await packageOf(tx, { child, total: 8, used: 0 });
-  for (const day of [9, 6, 3])
-    await lessonOn(tx, {
-      rule: null,
-      teacher,
-      at: NOW - day * DAY,
-      children: [child],
-      status: 'completed',
-    });
-  for (const day of [4, 5, 6, 7, 8])
-    await lessonOn(tx, { rule: null, teacher, at: NOW + day * DAY, children: [child] });
-  return { teacher, child };
+  const teacher = await teacherRow(tx);
+  const child = await childRow(tx, { teacher });
+  const on = async (offset: string, lesson: Partial<LessonRow> = {}) =>
+    lessonRow(tx, { teacher, at: await moment(tx, offset), children: [child], ...lesson });
+  await packageRow(tx, { child, startsIn: -30, total: 8 });
+  for (const day of [9, 6, 3]) await on(`-${String(day)} days`, { status: 'completed' });
+  for (const day of [4, 5, 6, 7, 8]) await on(`${String(day)} days`);
+  const { id: rule } = await seatRule(tx, { teacher });
+  return { child, on, rule };
 }
 
 test.describe('a seat never touches the private package', () => {
@@ -44,38 +43,29 @@ test.describe('a seat never touches the private package', () => {
     test.skip(test.info().project.name !== 'desktop', 'database only: one run'),
   );
 
-  test('twelve group lessons with every outcome change no balance, count or lesson number', async () => {
+  test('group lessons of every status change no balance, count or lesson number', async () => {
     await rolledBack(async (tx) => {
-      const { teacher, child } = await paidChild(tx);
+      const { child, on, rule } = await paidChild(tx);
       const before = await numbers(tx, child);
       expect(before).toContain('"lessons_used": 3');
       expect(before).not.toContain('"projected_end_at": null');
-      const { id: rule } = await seatRule(tx, { teacher });
-      for (const [i, status] of [...OUTCOMES, ...OUTCOMES].entries())
-        await lessonOn(tx, {
-          rule,
-          teacher,
-          at: NOW - (i + 1) * DAY + 2 * HOUR,
-          children: [child],
-          status,
-        });
-      await lessonOn(tx, { rule, teacher, at: NOW + DAY, children: [child], status: 'confirmed' });
+      for (const [i, status] of (await lessonStatuses(tx)).entries())
+        await on(`-${String(i + 1)} days 2 hours`, { rule, status });
+      await on('1 day', { rule, status: 'confirmed' });
       expect(await numbers(tx, child)).toBe(before);
     });
   });
 
   test('no writer can make a group lesson chargeable; a private one stays as written', async () => {
     await rolledBack(async (tx) => {
-      const { teacher, child } = await paidChild(tx);
-      const { id: rule } = await seatRule(tx, { teacher });
-      const seat = await lessonOn(tx, { rule, teacher, at: NOW + DAY, children: [child] });
-      const own = await lessonOn(tx, { rule: null, teacher, at: NOW + 2 * DAY, children: [child] });
+      const { on, rule } = await paidChild(tx);
+      const [seat, own] = [await on('1 day', { rule }), await on('2 days')];
       await tx`update public.lesson_students set chargeable = true where lesson_id in ${tx([seat, own])}`;
       const rows = await tx<
-        { lesson_id: string; chargeable: boolean }[]
-      >`select lesson_id, chargeable
+        { lesson: string; chargeable: boolean }[]
+      >`select lesson_id as lesson, chargeable
         from public.lesson_students where lesson_id in ${tx([seat, own])}`;
-      expect(Object.fromEntries(rows.map((r) => [r.lesson_id, r.chargeable]))).toEqual({
+      expect(Object.fromEntries(rows.map((r) => [r.lesson, r.chargeable]))).toEqual({
         [seat]: false,
         [own]: true,
       });
@@ -84,10 +74,8 @@ test.describe('a seat never touches the private package', () => {
 
   test('pausing the private course leaves the only child of a group on its lesson', async () => {
     await rolledBack(async (tx) => {
-      const { teacher, child } = await paidChild(tx);
-      const { id: rule } = await seatRule(tx, { teacher });
-      const seat = await lessonOn(tx, { rule, teacher, at: NOW + 2 * DAY, children: [child] });
-      const own = await lessonOn(tx, { rule: null, teacher, at: NOW + 3 * DAY, children: [child] });
+      const { child, on, rule } = await paidChild(tx);
+      const [seat, own] = [await on('2 days', { rule }), await on('3 days')];
       const pause = { student_id: child, actor: null, reason: 'سفر', until_date: null };
       await tx`select public.course_pause_start(${tx.json(pause)} || jsonb_build_object(
         'from_date', (now() at time zone 'Asia/Riyadh')::date))`;

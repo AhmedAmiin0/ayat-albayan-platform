@@ -1,1 +1,2 @@
-export { childOf, lessonOn, packageOf, seatRule } from './seat-rows';
+export * from './seat-rows';
+export type * from './seat-rows.types';

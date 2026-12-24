@@ -6,8 +6,10 @@ import { one, student, subscription } from '../sales/assistant';
 
 /** A teacher row of its own (no login needed by the RPCs). */
 export async function teacher(tx: Tx): Promise<string> {
-  return one(await tx<{ id: string }[]>`insert into public.teachers (display_name_ar, gender)
-    values ('معلم SQL', 'male') returning id`).id;
+  return one(
+    await tx<{ id: string }[]>`insert into public.teachers (display_name_ar, gender)
+    values ('معلم SQL', 'male') returning id`,
+  ).id;
 }
 
 interface RuleInput {
@@ -20,10 +22,12 @@ interface RuleInput {
 
 /** A daily 17:00 Riyadh rule, open-ended, its students on it. */
 export async function rule(tx: Tx, r: RuleInput): Promise<string> {
-  const { id } = one(await tx<{ id: string }[]>`insert into public.schedule_rules
+  const { id } = one(
+    await tx<{ id: string }[]>`insert into public.schedule_rules
       (teacher_id, duration_min, start_time_local, tz, byday, starts_on, subscription_id)
     values (${r.teacher}, 30, '17:00', 'Asia/Riyadh', '{0,1,2,3,4,5,6}',
-      current_date + ${r.from ?? -60}::int, ${r.subscriptionId ?? null}) returning id`);
+      current_date + ${r.from ?? -60}::int, ${r.subscriptionId ?? null}) returning id`,
+  );
   for (const s of r.students)
     await tx`insert into public.schedule_rule_students (rule_id, student_id) values (${id}, ${s})`;
   return id;
@@ -31,12 +35,14 @@ export async function rule(tx: Tx, r: RuleInput): Promise<string> {
 
 /** One lesson of the rule `days` from today (UTC) at 14:00Z: done before today, else scheduled. */
 export async function lesson(tx: Tx, input: { rule: string; days: number }): Promise<string> {
-  const { id } = one(await tx<{ id: string }[]>`insert into public.lessons
+  const { id } = one(
+    await tx<{ id: string }[]>`insert into public.lessons
       (rule_id, teacher_id, starts_at, ends_at, status)
     select r.id, r.teacher_id, (current_date + ${input.days}::int) + time '14:00',
       (current_date + ${input.days}::int) + time '14:30',
       case when ${input.days}::int < 0 then 'completed' else 'scheduled' end::public.lesson_status
-    from public.schedule_rules r where r.id = ${input.rule} returning id`);
+    from public.schedule_rules r where r.id = ${input.rule} returning id`,
+  );
   await tx`insert into public.lesson_students (lesson_id, student_id)
     select ${id}, rs.student_id from public.schedule_rule_students rs where rs.rule_id = ${input.rule}`;
   return id;
@@ -101,8 +107,10 @@ export async function stop(tx: Tx, c: Stop): Promise<StopRow> {
 
 /** What the money readers say about a package: balance, commission kind, fully paid. */
 export const moneyOf = async (tx: Tx, sub: string) =>
-  one(await tx<Record<string, unknown>[]>`select
+  one(
+    await tx<Record<string, unknown>[]>`select
     (select row(b.lessons_used, b.remaining, b.is_last)::text from public.v_subscription_balance b
       where b.subscription_id = ${sub}) as balance,
     public.subscription_commission_kind(${sub}) as kind,
-    public.subscription_full_at(${sub}) as full_at`);
+    public.subscription_full_at(${sub}) as full_at`,
+  );

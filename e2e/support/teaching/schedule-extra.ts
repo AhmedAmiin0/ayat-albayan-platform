@@ -23,17 +23,21 @@ export function weekOf(at: Date): string {
 
 /** Pick this week's grid on a phone (day list) or a desktop (table). */
 export function weekGrid(page: Page): Locator {
-  return page.getByRole('table', { name: ar.schedule.grid }).or(page.getByRole('group', { name: ar.schedule.grid }));
+  return page
+    .getByRole('table', { name: ar.schedule.grid })
+    .or(page.getByRole('group', { name: ar.schedule.grid }));
 }
 
 /** settings.late_cancel_hours: a number of hours, or null = OFF (the seeded default). */
 export async function setLateCancelHours(hours: number | null): Promise<void> {
   // null removes the row, as PATCH /settings does (the column is not null); a number is stored as a jsonb number.
-  await withSql((sql) => hours === null
-    ? sql`delete from public.settings where key = 'late_cancel_hours'`
-    : sql`
+  await withSql((sql) =>
+    hours === null
+      ? sql`delete from public.settings where key = 'late_cancel_hours'`
+      : sql`
     insert into public.settings (key, value) values ('late_cancel_hours', ${sql.json(hours)})
-    on conflict (key) do update set value = excluded.value`);
+    on conflict (key) do update set value = excluded.value`,
+  );
 }
 
 interface RuleSeed {

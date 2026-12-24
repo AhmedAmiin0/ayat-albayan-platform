@@ -8129,7 +8129,7 @@ export type Database = {
         | 'paused'
         | 'disabled'
         | 'missing';
-      user_role: 'admin' | 'teacher' | 'guardian' | 'assistant' | 'sales' | 'student' | 'helper';
+      user_role: 'admin' | 'teacher' | 'guardian' | 'assistant' | 'sales' | 'student';
       wa_line: 'notifications' | 'chat' | 'calls';
     };
     CompositeTypes: {
@@ -8358,7 +8358,7 @@ export const Constants = {
         'disabled',
         'missing',
       ],
-      user_role: ['admin', 'teacher', 'guardian', 'assistant', 'sales', 'student', 'helper'],
+      user_role: ['admin', 'teacher', 'guardian', 'assistant', 'sales', 'student'],
       wa_line: ['notifications', 'chat', 'calls'],
     },
   },

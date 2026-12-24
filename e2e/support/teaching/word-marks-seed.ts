@@ -4,7 +4,10 @@ import { USERS } from '../core/users';
 // Seed of the lesson_word_marks RLS spec (migration 20261219000110): the e2e teacher's lesson with
 // one student, a second teacher login, the student's guardian login and another family's.
 
-async function login(tx: Tx, input: { tag: string; role: 'guardian' | 'teacher' }): Promise<string> {
+async function login(
+  tx: Tx,
+  input: { tag: string; role: 'guardian' | 'teacher' },
+): Promise<string> {
   const [u] = await tx<{ id: string }[]>`insert into auth.users (id, email)
     values (gen_random_uuid(), ${`${input.tag}@e2e.local`}) returning id`;
   if (!u) throw new Error('auth user not written');
@@ -34,7 +37,9 @@ export interface WordMarksSeed {
 
 export async function seedWordMarks(tx: Tx): Promise<WordMarksSeed> {
   const teacher = await userId(tx, USERS.teacher.email);
-  const [t] = await tx<{ id: string }[]>`select id from public.teachers where profile_id = ${teacher}`;
+  const [t] = await tx<
+    { id: string }[]
+  >`select id from public.teachers where profile_id = ${teacher}`;
   if (!t) throw new Error('teacher row missing (global setup)');
   const otherTeacher = await login(tx, { tag: 'wm-teacher', role: 'teacher' });
   await tx`insert into public.teachers (display_name_ar, gender, programs, tz, profile_id)

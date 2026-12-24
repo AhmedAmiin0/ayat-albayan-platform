@@ -9,8 +9,14 @@ import { BASE, iso, MIN, type Tx } from '../edit-time';
 
 type Sql = ReturnType<typeof postgres>;
 type Db = Sql | Tx;
-interface Teacher { id: string; profile_id: string }
-interface Failure { code?: string; message?: string }
+interface Teacher {
+  id: string;
+  profile_id: string;
+}
+interface Failure {
+  code?: string;
+  message?: string;
+}
 
 export const FAR = Math.floor(BASE / 86_400_000) * 86_400_000 + 300 * 86_400_000 + 187 * MIN;
 
@@ -25,18 +31,29 @@ export async function e2eTeacher(db: Db): Promise<Teacher> {
 export function slotBooking(t: Teacher, at: number, overrideReason: string | null = null) {
   return {
     rule: {
-      teacher_id: t.id, duration_min: 45, start_time_local: '06:07', tz: 'Asia/Riyadh',
-      byday: [new Date(at).getUTCDay()], starts_on: iso(at).slice(0, 10), ends_on: null,
-      meeting_link: null, package: null, client_request_id: randomUUID(),
+      teacher_id: t.id,
+      duration_min: 45,
+      start_time_local: '06:07',
+      tz: 'Asia/Riyadh',
+      byday: [new Date(at).getUTCDay()],
+      starts_on: iso(at).slice(0, 10),
+      ends_on: null,
+      meeting_link: null,
+      package: null,
+      client_request_id: randomUUID(),
     },
     student_ids: [],
     lead: null,
     new_guardian: null,
     new_student: null,
-    lessons: [{
-      starts_at: iso(at), ends_at: iso(at + 45 * MIN), meeting_link: null,
-      override_reason: overrideReason,
-    }],
+    lessons: [
+      {
+        starts_at: iso(at),
+        ends_at: iso(at + 45 * MIN),
+        meeting_link: null,
+        override_reason: overrideReason,
+      },
+    ],
     messages: [],
     makeup_of: null,
     invoice: null,
@@ -44,7 +61,10 @@ export function slotBooking(t: Teacher, at: number, overrideReason: string | nul
   };
 }
 
-interface Booked { rule_id: string; lessons: { id: string }[] }
+interface Booked {
+  rule_id: string;
+  lessons: { id: string }[];
+}
 
 type Booking = ReturnType<typeof slotBooking>;
 
@@ -69,11 +89,19 @@ export function addLesson(sp: Tx, t: Teacher, move: { at: number; from?: string 
     changes: move.from
       ? [{ id: move.from, from_status: 'scheduled', to_status: 'rescheduled', chargeable: false }]
       : [],
-    lessons: [{
-      id: randomUUID(), rule_id: null, teacher_id: t.id, starts_at: iso(move.at),
-      ends_at: iso(move.at + 45 * MIN), meeting_link: null, override_reason: null,
-      rescheduled_from_id: move.from ?? null, student_ids: [],
-    }],
+    lessons: [
+      {
+        id: randomUUID(),
+        rule_id: null,
+        teacher_id: t.id,
+        starts_at: iso(move.at),
+        ends_at: iso(move.at + 45 * MIN),
+        meeting_link: null,
+        override_reason: null,
+        rescheduled_from_id: move.from ?? null,
+        student_ids: [],
+      },
+    ],
   };
   return sp`select public.apply_lesson_changes(${sp.json(p)})`;
 }

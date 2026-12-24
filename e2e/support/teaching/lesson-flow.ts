@@ -34,8 +34,10 @@ export async function seedFlowTeacher(tag: string): Promise<FlowTeacher> {
   const teacherId = await seedTeacherRow(profileId, name);
   const family = await seedFamily(`أم ${tag}`, [`طالبة ${tag}`]);
   const studentId = family.studentIds[0] ?? '';
-  await withSql((sql) => sql`update public.students set teacher_id = ${teacherId}, status = 'active'
-    where id = ${studentId}`);
+  await withSql(
+    (sql) => sql`update public.students set teacher_id = ${teacherId}, status = 'active'
+    where id = ${studentId}`,
+  );
   return { profileId, teacherId, studentId, token: await tokenOf(email, PASSWORD) };
 }
 
@@ -61,7 +63,8 @@ export async function grantOnly(t: FlowTeacher, keys: readonly string[]): Promis
 }
 
 type Method = 'get' | 'post';
-export const apiAs = (request: APIRequestContext, token: string) =>
+export const apiAs =
+  (request: APIRequestContext, token: string) =>
   (method: Method, path: string, data?: object): Promise<APIResponse> =>
     request[method](`${API}${path}`, { headers: { authorization: `Bearer ${token}` }, data });
 

@@ -1,19 +1,9 @@
 import { expect, test } from '@playwright/test';
 import { rolledBack, type Tx } from '../../../support/core/rls';
-import { childOf, lessonOn, seatRule } from '../../../support/teaching/seat-lessons';
-import { e2eTeacher } from '../../../support/teaching/teacher-clash';
+import { childRow, lessonRow, moment, teacherRow } from '../../../support/teaching/lesson-rows';
+import { seatRule } from '../../../support/teaching/seat-lessons';
 
 // Migration 20261230000130: a group lesson does not make its teacher the child's private teacher.
-
-const HOUR = 3_600_000;
-const SOON = Math.floor(Date.now() / HOUR) * HOUR + 3 * HOUR;
-
-async function anotherTeacher(tx: Tx): Promise<string> {
-  const [t] = await tx<{ id: string }[]>`insert into public.teachers (display_name_ar, gender)
-    values ('معلمة الدورة الخاصة', 'female') returning id`;
-  if (!t) throw new Error('teacher not written');
-  return t.id;
-}
 
 /** What each function says about this teacher and child. */
 async function scope(tx: Tx, o: { teacher: string; child: string }) {
@@ -31,11 +21,11 @@ test.describe('the teacher of a group and the private file', () => {
 
   test('a group lesson opens nothing; the assigned teacher keeps everything', async () => {
     await rolledBack(async (tx) => {
-      const group = (await e2eTeacher(tx)).id;
-      const own = await anotherTeacher(tx);
-      const child = await childOf(tx, own);
+      const [group, own] = [await teacherRow(tx), await teacherRow(tx)];
+      const child = await childRow(tx, { teacher: own });
       const { id: rule } = await seatRule(tx, { teacher: group });
-      await lessonOn(tx, { rule, teacher: group, at: SOON, children: [child] });
+      const at = await moment(tx, '3 hours');
+      await lessonRow(tx, { rule, teacher: group, at, children: [child] });
       expect(await scope(tx, { teacher: group, child })).toEqual({
         file: false,
         channel: false,
@@ -51,9 +41,10 @@ test.describe('the teacher of a group and the private file', () => {
 
   test('a substitute on a private lesson keeps the access a lesson gives', async () => {
     await rolledBack(async (tx) => {
-      const substitute = (await e2eTeacher(tx)).id;
-      const child = await childOf(tx, await anotherTeacher(tx));
-      await lessonOn(tx, { rule: null, teacher: substitute, at: SOON, children: [child] });
+      const substitute = await teacherRow(tx);
+      const child = await childRow(tx, { teacher: await teacherRow(tx) });
+      const at = await moment(tx, '3 hours');
+      await lessonRow(tx, { teacher: substitute, at, children: [child] });
       expect(await scope(tx, { teacher: substitute, child })).toEqual({
         file: true,
         channel: true,

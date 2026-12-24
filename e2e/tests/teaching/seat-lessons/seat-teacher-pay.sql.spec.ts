@@ -1,13 +1,10 @@
 import { expect, test } from '@playwright/test';
 import { rolledBack, type Tx } from '../../../support/core/rls';
-import { resetAbrar } from '../../../support/core/schedule';
-import { earningOf, teacherWithRates } from '../../../support/finance/earnings';
-import { childOf, lessonOn, seatRule } from '../../../support/teaching/seat-lessons';
+import { earningOf } from '../../../support/finance/earnings';
+import { childRow, lessonRow, moment, teacherRow } from '../../../support/teaching/lesson-rows';
+import { seatRule } from '../../../support/teaching/seat-lessons';
 
 // Migration 20261230000150: the pay of a group lesson. The teacher's rate for 45 minutes is 70.
-
-const HOUR = 3_600_000;
-const YESTERDAY = Math.floor(Date.now() / HOUR) * HOUR - 24 * HOUR;
 
 /** A group lesson with three children, held or not, under this pay. */
 async function groupLesson(
@@ -15,25 +12,19 @@ async function groupLesson(
   pay: { payFixed?: number; payHead?: number },
   status = 'completed',
 ) {
-  const teacher = (await teacherWithRates(tx)).id;
-  const children = [await childOf(tx), await childOf(tx), await childOf(tx)];
+  const teacher = await teacherRow(tx, { rate45: 70 });
+  const children = [await childRow(tx), await childRow(tx), await childRow(tx)];
   const { id: rule } = await seatRule(tx, { teacher, ...pay });
-  const lesson = await lessonOn(tx, {
-    rule,
-    teacher,
-    at: YESTERDAY,
-    children,
-    status: 'scheduled',
-  });
+  const at = await moment(tx, '-1 day');
+  const lesson = await lessonRow(tx, { rule, teacher, at, children });
   await tx`update public.lessons set status = ${status} where id = ${lesson}`;
   return { lesson, children };
 }
 
 test.describe('the pay of a group lesson', () => {
-  test.beforeEach(async () => {
-    test.skip(test.info().project.name !== 'desktop', 'database only: one run');
-    await resetAbrar();
-  });
+  test.beforeEach(() =>
+    test.skip(test.info().project.name !== 'desktop', 'database only: one run'),
+  );
 
   test('a fixed sum wins over the rate of the teacher', async () => {
     await rolledBack(async (tx) => {

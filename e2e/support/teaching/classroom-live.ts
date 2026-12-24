@@ -12,7 +12,11 @@ export const BOARD = ar.classroom.board;
 const MEDIA: BrowserContextOptions = { locale: AR_LOCALE, permissions: ['camera', 'microphone'] };
 
 /** Chromium's fake camera / mic and an auto-picked screen for getDisplayMedia (headless capture). */
-export const MEDIA_FLAGS = ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--auto-select-desktop-capture-source=Entire screen'];
+export const MEDIA_FLAGS = [
+  '--use-fake-ui-for-media-stream',
+  '--use-fake-device-for-media-stream',
+  '--auto-select-desktop-capture-source=Entire screen',
+];
 
 /** A fresh page with camera and mic allowed: signed in as `role`, or a visitor (null). */
 export async function roomPage(
@@ -30,7 +34,8 @@ export async function roomPage(
   return page;
 }
 
-export const shot = (page: Page, name: string) => page.screenshot({ path: `${SHOTS}/classroom-${name}.png` });
+export const shot = (page: Page, name: string) =>
+  page.screenshot({ path: `${SHOTS}/classroom-${name}.png` });
 
 export async function newMeeting(admin: Page, title: string): Promise<string> {
   const L = ar.meetings.internal;
@@ -49,7 +54,9 @@ export async function newMeeting(admin: Page, title: string): Promise<string> {
 /** Connected with `n` people, never stuck on joining or reconnecting. */
 export async function expectConnected(page: Page, n: number): Promise<void> {
   await expect(page.getByText(ar.classroom.error.classroom_not_configured)).toHaveCount(0);
-  await expect(page.getByText(ar.classroom.participants.replace('{n}', String(n)))).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(ar.classroom.participants.replace('{n}', String(n)))).toBeVisible({
+    timeout: 20_000,
+  });
   await expect(page.getByText(ar.classroom.joining)).toHaveCount(0);
   await expect(page.getByText(ar.classroom.reconnecting)).toHaveCount(0);
 }
@@ -58,12 +65,19 @@ export async function expectConnected(page: Page, n: number): Promise<void> {
 interface CanvasLike {
   width: number;
   height: number;
-  getContext(kind: '2d'): { getImageData(x: number, y: number, w: number, h: number): { data: ArrayLike<number> } } | null;
+  getContext(
+    kind: '2d',
+  ): {
+    getImageData(x: number, y: number, w: number, h: number): { data: ArrayLike<number> };
+  } | null;
 }
 
 /** Decoded width of the <video> in `tile` (0 until frames arrive). */
 export const videoWidth = (tile: Locator): Promise<number> =>
-  tile.locator('video').first().evaluate((v) => (v as unknown as { videoWidth: number }).videoWidth);
+  tile
+    .locator('video')
+    .first()
+    .evaluate((v) => (v as unknown as { videoWidth: number }).videoWidth);
 
 /** The page's scroll width (no sideways scroll on a phone). */
 export const pageScrollWidth = (page: Page): Promise<number> =>
@@ -104,6 +118,7 @@ export async function touchStroke(page: Page): Promise<void> {
     { x: box.x + box.width * (0.2 + f * 0.5), y: box.y + box.height * (0.3 + f * 0.4) },
   ];
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(0) });
-  for (let i = 1; i <= 10; i += 1) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(i / 10) });
+  for (let i = 1; i <= 10; i += 1)
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(i / 10) });
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
 }
