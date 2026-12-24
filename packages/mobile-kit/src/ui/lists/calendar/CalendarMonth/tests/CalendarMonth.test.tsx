@@ -71,3 +71,11 @@ test('large text holds fewer rows in the same height, never less than one', asyn
   await fireEvent(screen.getByTestId('calendar-month-scroll'), 'layout', layout(600));
   expect(on.onRows).toHaveBeenLastCalledWith(1);
 });
+
+test('each month line carries its status glyph, so a cancelled one is not told by colour alone', async () => {
+  await draw(3);
+  const hidden = { includeHiddenElements: true };
+  const today = within(cell('2026-10-01'));
+  expect(today.getAllByTestId('nuqta-fill', hidden)).toHaveLength(1);
+  expect(today.getAllByTestId('nuqta-struck', hidden)).toHaveLength(1);
+});

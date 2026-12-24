@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen, within } from '@testing-library/react-native';
 import { t } from '../../../../../lib/i18n/i18n';
 import { CalendarWeek } from '../CalendarWeek';
 import { DATES, handlers, LESSONS, weekOf, words } from './week.fixtures';
@@ -80,4 +80,15 @@ test('large text grows the hours, so a half-hour block keeps one line that fits'
   expect(block).toHaveTextContent('10:00');
   expect(block).not.toHaveTextContent(/Student B/);
   expect(block).toHaveStyle({ height: expect.any(Number) });
+});
+
+test('each lesson block carries its status glyph; a group of lessons has none', async () => {
+  await draw();
+  const hidden = { includeHiddenElements: true };
+  const cancelled = screen.getByRole('button', { name: 'Student B 10:00' });
+  expect(within(cancelled).getByTestId('nuqta-struck', hidden)).toBeOnTheScreen();
+  const lone = screen.getByRole('button', { name: 'Student A 07:00' });
+  expect(within(lone).getByTestId('nuqta-fill', hidden)).toBeOnTheScreen();
+  const group = screen.getByRole('button', { name: '2 together' });
+  expect(within(group).queryByTestId(/^nuqta-/, hidden)).toBeNull();
 });

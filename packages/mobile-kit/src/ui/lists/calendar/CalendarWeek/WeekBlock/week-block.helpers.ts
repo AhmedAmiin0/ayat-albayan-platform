@@ -18,6 +18,7 @@ function lessonFace<L extends TimedItem>(block: LessonBlock<L>, p: Rest<L>): Blo
     ],
     spoken: [p.text.spoken(item), ...edges].filter(Boolean).join(t.common.listSeparator),
     look: p.text.look(item),
+    glyph: p.text.look(item).glyph,
     press: () => p.onItem(item),
   };
 }
@@ -28,6 +29,7 @@ function groupFace<L extends TimedItem>(block: GroupBlock<L>, p: Rest<L>): Block
     lines: [{ key: 'count', text: groupCount(block.items.length) }],
     spoken: p.group(group),
     look: GROUP_LOOK,
+    glyph: null,
     press: () => p.onGroup(group),
   };
 }

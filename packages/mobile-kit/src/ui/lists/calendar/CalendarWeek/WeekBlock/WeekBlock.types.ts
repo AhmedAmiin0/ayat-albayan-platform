@@ -1,4 +1,4 @@
-import type { StatusStyle } from '@ab/money';
+import type { Glyph, StatusStyle } from '@ab/money';
 import type { TimedItem, WeekBlock as Block } from '@ab/schedule';
 import type { CalendarWeekProps } from '../CalendarWeek.types';
 
@@ -17,5 +17,7 @@ export interface BlockFace {
   lines: { key: string; text: string }[];
   spoken: string;
   look: StatusStyle;
+  /** A lesson's status shape before its time; a group has none. */
+  glyph: Glyph | null;
   press: () => void;
 }

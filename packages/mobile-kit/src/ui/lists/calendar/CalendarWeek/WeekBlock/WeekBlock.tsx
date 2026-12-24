@@ -1,7 +1,8 @@
 import type { TimedItem } from '@ab/schedule';
-import { Pressable, StyleSheet } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { shape, space, type, useTheme } from '../../../../../theme';
 import { AppText } from '../../../../primitives/AppText';
+import { NuqtaGlyph } from '../../../../primitives/NuqtaGlyph';
 import { MAX_SCALE } from '../../calendar-look';
 import { useWeekBlock } from './use-week-block';
 import type { WeekBlockProps } from './WeekBlock.types';
@@ -33,20 +34,28 @@ export function WeekBlock<L extends TimedItem>(props: WeekBlockProps<L>) {
       }}
     >
       {b.lines.map((line, i) => (
-        <AppText
+        <View
           key={line.key}
-          numberOfLines={1}
-          maxFontSizeMultiplier={MAX_SCALE}
-          style={{
-            fontFamily: type.ui[i === 0 ? 600 : 400],
-            fontSize: type.size['2xs'],
-            lineHeight: type.lineHeight(type.size['2xs']),
-            color: i === 0 ? color.ink2 : color.ink,
-            textDecorationLine: b.colors.struck ? 'line-through' : 'none',
-          }}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: space[1] / 2 }}
         >
-          {line.text}
-        </AppText>
+          {i === 0 && b.face.glyph !== null ? (
+            <NuqtaGlyph shape={b.face.glyph} color={b.colors.bar} size={space[2]} />
+          ) : null}
+          <AppText
+            numberOfLines={1}
+            maxFontSizeMultiplier={MAX_SCALE}
+            style={{
+              flexShrink: 1,
+              fontFamily: type.ui[i === 0 ? 600 : 400],
+              fontSize: type.size['2xs'],
+              lineHeight: type.lineHeight(type.size['2xs']),
+              color: i === 0 ? color.ink2 : color.ink,
+              textDecorationLine: b.colors.struck ? 'line-through' : 'none',
+            }}
+          >
+            {line.text}
+          </AppText>
+        </View>
       ))}
     </Pressable>
   );
