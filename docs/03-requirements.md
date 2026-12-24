@@ -160,7 +160,7 @@ Every signed-in login (any role, custom roles, students and guardians) manages i
 - **R-MEET-03** Sales get «الاجتماعات» back (web `/sales/meetings` and its nav entry, mobile where a sales tree exists), reversing docs/16 row 12b; the picker offers sales every staff member and every student of the `/sales/students/all` scope.
 
 ### 3.16 Groundwork for more academies
-- **R-GND-02** The academy's day turns at 03:00 on its own wall clock, not at midnight, so a lesson that ends after midnight belongs to the evening it began in. On the night of a clock change it is still 03:00 on the wall; where 03:00 comes twice, the second one counts.
+- **R-GND-02** The academy's day turns at 03:00 on its own wall clock, not at midnight, so a lesson that ends after midnight belongs to the evening it began in. On the night of a clock change it is still 03:00 on the wall; where 03:00 comes twice, the second one counts, and where it is skipped, the day turns when the clock jumps past it. No screen or job uses this day yet; `lesson_rings.academy_day` still turns at midnight.
 
 ## 4. Non-functional requirements
 - **R-NFR-01** Arabic RTL UI, Arabic + English teacher names, Hijri date optional display; UI text in clear Modern Standard Arabic (owner, 2026-10-03); Meta-approved WhatsApp templates keep their approved text until resubmitted.

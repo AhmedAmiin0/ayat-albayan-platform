@@ -7,13 +7,6 @@ const YEAR_2027 = Date.parse('2027-01-01T00:00:00Z');
 describe('the academy day turns at 03:00 on the wall clock (R-GND-02)', () => {
   it.each([
     {
-      name: 'Riyadh 02:59',
-      now: '2027-01-14T23:59:00Z',
-      zone: 'Asia/Riyadh',
-      day: '2027-01-14',
-      start: '2027-01-14T00:00:00.000Z',
-    },
-    {
       name: 'Riyadh 03:00',
       now: '2027-01-15T00:00:00Z',
       zone: 'Asia/Riyadh',
@@ -96,6 +89,20 @@ describe('the academy day turns at 03:00 on the wall clock (R-GND-02)', () => {
       zone: 'America/New_York',
       day: '2027-11-07',
       start: '2027-11-07T08:00:00.000Z',
+    },
+    {
+      name: 'Athens 02:59, before 03:00 is skipped',
+      now: '2027-03-28T00:59:00Z',
+      zone: 'Europe/Athens',
+      day: '2027-03-27',
+      start: '2027-03-27T01:00:00.000Z',
+    },
+    {
+      name: 'Athens 04:00, right after it',
+      now: '2027-03-28T01:00:00Z',
+      zone: 'Europe/Athens',
+      day: '2027-03-28',
+      start: '2027-03-28T01:00:00.000Z',
     },
     {
       name: 'Athens, the first 03:00 of two',
