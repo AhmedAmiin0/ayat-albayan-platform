@@ -25,5 +25,6 @@ export { MonthPane } from './views/MonthPane';
 export { PaneNote } from './views/PaneNote';
 export { PeriodGate } from './views/PeriodGate';
 export { WeekPane } from './views/WeekPane';
+export { CalendarPeriod, calendarProps } from './views/CalendarPeriod';
 export { useSchedulePeriod } from './views/use-schedule-period';
 export { salesScheduleView, teacherScheduleView } from './views/view-stores';

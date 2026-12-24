@@ -1,0 +1,9 @@
+import { PeriodGate } from '@/calendar/views/PeriodGate';
+import type { WeekLesson } from '@/calendar/views/WeekPane';
+import { CALENDAR_VIEWS } from './calendar-period.views';
+import type { CalendarPeriodProps } from './CalendarPeriod.types';
+
+/** The week or month calendar once its read has answered (loading or the error before). */
+export function CalendarPeriod<L extends WeekLesson>(props: CalendarPeriodProps<L>) {
+  return <PeriodGate read={props.read}>{CALENDAR_VIEWS[props.period](props)}</PeriodGate>;
+}
