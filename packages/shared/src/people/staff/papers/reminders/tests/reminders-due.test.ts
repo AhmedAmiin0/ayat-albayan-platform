@@ -11,12 +11,14 @@ describe('remindersDue: a paper that ends on 20 February', () => {
   it.each([
     ['the day before the first reminder', '2026-12-21', []],
     ['the first reminder day', '2026-12-22', [60]],
-    ['a run missed on it, the next day', '2026-12-23', [60]],
+    ['a run missed on the first, the next day', '2026-12-23', [60]],
     ['the day before the second', '2027-01-20', [60]],
     ['the second reminder day', '2027-01-21', [30]],
     ['the day before the last', '2027-02-19', [30]],
     ['the last day', '2027-02-20', [0]],
-    ['the day after it', '2027-02-21', []],
+    ['a run missed on the last, the next day', '2027-02-21', [0]],
+    ['a week after it', '2027-02-27', [0]],
+    ['eight days after it', '2027-02-28', []],
   ])('%s', (_label, today, expected) => {
     expect(days(input, today)).toEqual(expected);
   });
@@ -31,6 +33,13 @@ describe('remindersDue: a paper that ends on 20 February', () => {
       'staff_paper_ends:p1:2026-12-22',
       'staff_paper_ends:p1:2027-01-21',
     ]);
+  });
+
+  it('keeps the key of the last day in the week after it', () => {
+    const keys = ['2027-02-20', '2027-02-21', '2027-02-27'].map(
+      (today) => remindersDue(input, on(today))[0]?.key,
+    );
+    expect(new Set(keys)).toEqual(new Set(['staff_paper_ends:p1:2027-02-20']));
   });
 
   it('starts again when the last day moves', () => {

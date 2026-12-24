@@ -39,10 +39,18 @@ describe('what a stand-in notice says (docs/81 §5.7)', () => {
   );
 });
 
-describe('the reminder of a paper that ends', () => {
-  it.each(LANGUAGES)('names neither the person nor the paper (%s)', (_language, { papers }) => {
-    const { title, body } = papers.reminder;
-    expect([slotsOf(title), slotsOf(body)]).toEqual([[], []]);
+describe('the notices about papers', () => {
+  it.each(LANGUAGES)('name neither the person nor the paper (%s)', (_language, { papers }) => {
+    const { reminder, sent } = papers;
+    const texts = [reminder.title, reminder.body, sent.title, sent.body];
+    expect(texts.flatMap(slotsOf)).toEqual([]);
+  });
+
+  it('stay true for a reminder that goes out after the last day', () => {
+    expect([ar.hr.papers.reminder.body, en.hr.papers.reminder.body]).toEqual([
+      'اقترب آخر يوم في إحدى الأوراق أو مرّ. افتح الأوراق لمعرفة التفاصيل.',
+      'The last day of a paper is near or has passed. Open the papers to see the details.',
+    ]);
   });
 });
 

@@ -12535,7 +12535,11 @@
       },
       "reminder": {
         "title": "Papers ending",
-        "body": "The last day of a paper is near. Open the papers to see the details."
+        "body": "The last day of a paper is near or has passed. Open the papers to see the details."
+      },
+      "sent": {
+        "title": "A paper is waiting",
+        "body": "Someone on the staff sent a paper. Open it to accept it."
       }
     },
     "standIn": {

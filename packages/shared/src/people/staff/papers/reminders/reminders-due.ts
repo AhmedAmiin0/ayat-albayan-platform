@@ -31,10 +31,13 @@ const contractsOf = ({ contracts, kinds }: RemindInput, today: string): Ending[]
       kind: kinds.find((kind) => kind.key === 'contract'),
     }));
 
-/** The latest reminder day already reached; none once the last day itself is over. */
+/** A run missed on the last day is caught up for a week; an older end is only shown in the list. */
+const CATCH_UP_DAYS = 7;
+
+/** The latest reminder day already reached. */
 const reachedDays = (remindDays: readonly number[], daysLeft: number): number[] =>
   [...remindDays, 0]
-    .filter((day) => daysLeft >= 0 && day >= daysLeft)
+    .filter((day) => daysLeft >= -CATCH_UP_DAYS && day >= daysLeft)
     .sort((a, b) => a - b)
     .slice(0, 1);
 
@@ -51,8 +54,8 @@ function dueOf({ about, id, last_day, kind }: Ending, today: string): DueReminde
 
 /**
  * The reminders of one person that are due today, at most one a paper or contract (docs/81 §6).
- * A run missed on a reminder day is caught up by the next one, up to the last day: the key stays
- * the same until the next reminder day.
+ * A run missed on a reminder day is caught up by the next one: the key stays the same until the
+ * next reminder day, and that of the last day for the week after it.
  */
 export function remindersDue(input: RemindInput, clock: AcademyClock): DueReminder[] {
   const today = localDateIn(clock.now, clock.tz);
