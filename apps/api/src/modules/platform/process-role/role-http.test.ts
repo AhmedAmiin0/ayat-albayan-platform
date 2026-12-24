@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { closedPath } from './role-http';
 
 describe('closedPath: what each role serves', () => {
-  it('worker: /health, /ready and the kick route only', () => {
-    expect(closedPath('worker', '/health')).toBe(false);
-    expect(closedPath('worker', '/ready')).toBe(false);
-    expect(closedPath('worker', '/readyz')).toBe(true);
-    expect(closedPath('worker', '/health?x=1')).toBe(false);
-    expect(closedPath('worker', '/internal/jobs/message-sender/kick')).toBe(false);
+  it.each(['worker', 'taker'] as const)('%s: /health, /ready and the kick route only', (role) => {
+    expect(closedPath(role, '/health')).toBe(false);
+    expect(closedPath(role, '/ready')).toBe(false);
+    expect(closedPath(role, '/readyz')).toBe(true);
+    expect(closedPath(role, '/health?x=1')).toBe(false);
+    expect(closedPath(role, '/internal/jobs/message-sender/kick')).toBe(false);
     for (const url of [
       '/',
       '/auth/login',
@@ -16,7 +16,7 @@ describe('closedPath: what each role serves', () => {
       '/healthz',
       '/internal/other',
     ]) {
-      expect(closedPath('worker', url)).toBe(true);
+      expect(closedPath(role, url)).toBe(true);
     }
   });
 

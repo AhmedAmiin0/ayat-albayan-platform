@@ -7,12 +7,18 @@ import { FakeWorkStore } from './work-store.fake';
 
 const HARNESS_NOW = Date.parse('2026-12-24T12:00:00Z');
 
-export function tableHarness(): WorkHarness & { store: FakeWorkStore } {
+export interface TableHarness extends WorkHarness {
+  store: FakeWorkStore;
+  nowMs(): number;
+}
+
+export function tableHarness(): TableHarness {
   const clock = { ms: HARNESS_NOW };
   const store = new FakeWorkStore(() => clock.ms);
   const now = () => new Date(clock.ms);
   return {
     store,
+    nowMs: () => clock.ms,
     process: () => new TableDelivery({ store, now, random: () => 0.5 }),
     async ask({ kind = PROBE_KIND, payload = { n: 1 }, ...over }) {
       const name = `${kind}:${JSON.stringify(payload)}`;

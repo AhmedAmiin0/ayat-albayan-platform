@@ -1,0 +1,34 @@
+import type { WorkLane } from '@/common/jobs/work/work.schemas';
+
+/** A note that says «look at this item». The row is the truth, so a lost note costs seconds. */
+export interface Ticket {
+  /** The item in its present try: offered twice, it is one ticket. */
+  id: string;
+  data: { item: number };
+  /** 1 = its kind goes first. */
+  rank: number;
+}
+
+export interface TicketLaneOptions {
+  lane: WorkLane;
+  /** How many tickets this process takes at once. */
+  atOnce: number;
+  /** One ticket, as it was stored; resolves when its turn is over. */
+  onTicket(data: unknown): Promise<void>;
+}
+
+export interface TicketLane {
+  /**
+   * Writes the lane's limit over all processes and adds the tickets that are not there yet.
+   * Rejects within seconds when the store does not answer.
+   */
+  offer(tickets: readonly Ticket[], atOnce: number): Promise<void>;
+  /** Takes no further ticket; resolves when the turns in hand are over. */
+  close(): Promise<void>;
+}
+
+/** The place where processes share tickets. Losing all of it loses no work. */
+export interface TicketStore {
+  open(options: TicketLaneOptions): TicketLane;
+  close(): Promise<void>;
+}

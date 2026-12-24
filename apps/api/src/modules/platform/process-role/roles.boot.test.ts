@@ -61,6 +61,13 @@ describe('process roles on the real AppModule (docs/09)', () => {
     expect(probe.tickers).toEqual([]);
   }, 60_000);
 
+  it('taker: the heavy work, no clock and no lease', async () => {
+    const probe = await bootIn('taker', 25);
+    expect([...probe.jobTimers.keys()]).toEqual(['work']);
+    expect(probe.tickers).toEqual(['work']);
+    expect(probe.released).toBe(0);
+  }, 60_000);
+
   it('all (unset, local dev and tests): every registered job starts, as one process did before', async () => {
     const probe = await bootIn('');
     expect(timed.filter((name) => !probe.jobTimers.has(name))).toEqual([]);

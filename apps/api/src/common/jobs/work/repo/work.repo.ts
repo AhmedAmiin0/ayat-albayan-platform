@@ -6,6 +6,8 @@ import { pgError } from '@/common/db/errors';
 import {
   type WorkCleaned,
   workCleaned,
+  type WorkDue,
+  workDue,
   type WorkHealth,
   workHealth,
   type WorkItem,
@@ -13,6 +15,7 @@ import {
 } from '@/common/jobs/work/work.schemas';
 import type {
   WorkClaim,
+  WorkDueQuery,
   WorkFailedSince,
   WorkFinish,
   WorkRequest,
@@ -34,11 +37,19 @@ export class WorkRepo implements WorkStore, WorkUpkeep {
     return data;
   }
 
-  async claim({ lane, kinds, atOnce, take, holdMs }: WorkClaim): Promise<WorkItem[]> {
-    const p = { lane, kinds: [...kinds], at_once: atOnce, take, hold_ms: holdMs };
+  async claim({ lane, kinds, atOnce, take, holdMs, item }: WorkClaim): Promise<WorkItem[]> {
+    const one = item === undefined ? {} : { id: item };
+    const p = { lane, kinds: [...kinds], at_once: atOnce, take, hold_ms: holdMs, ...one };
     const { data, error } = await this.db.rpc('claim_work', { p });
     if (error) throw pgError(error);
     return z.array(workItem).parse(data);
+  }
+
+  async due({ kinds, limit }: WorkDueQuery): Promise<WorkDue[]> {
+    const args = { p_kinds: [...kinds], p_limit: limit };
+    const { data, error } = await this.db.rpc('due_work', args);
+    if (error) throw pgError(error);
+    return z.array(workDue).parse(data);
   }
 
   async finish({ id, token }: Pick<WorkItem, 'id' | 'token'>, end: WorkFinish): Promise<boolean> {

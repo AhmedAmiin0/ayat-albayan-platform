@@ -11,6 +11,7 @@ allowBuilds:
   '@nestjs/core': false
   '@parcel/watcher': false
   unrs-resolver: false
+  msgpackr-extract: false
 minimumReleaseAgeExclude:
   - '@supabase/cli-darwin-arm64@2.119.0'
   - '@supabase/cli-darwin-x64@2.119.0'

@@ -1,6 +1,12 @@
 import { randomUUID } from 'node:crypto';
-import type { WorkItem } from '@/common/jobs/work/work.schemas';
-import type { WorkClaim, WorkFinish, WorkRequest, WorkStore } from '@/common/jobs/work/work.types';
+import type { WorkDue, WorkItem } from '@/common/jobs/work/work.schemas';
+import type {
+  WorkClaim,
+  WorkDueQuery,
+  WorkFinish,
+  WorkRequest,
+  WorkStore,
+} from '@/common/jobs/work/work.types';
 import type { FakeRow } from './work-store.fake.types';
 
 // Test helper (not a test): public.work_items in memory, with the rules of enqueue_work, claim_work
@@ -55,14 +61,18 @@ export class FakeWorkStore implements WorkStore {
     this.claims += 1;
     const now = this.now();
     const held = this.rows.filter((r) => c.kinds.includes(r.kind) && this.held(r)).length;
-    const due = this.rows
-      .filter((r) => c.kinds.includes(r.kind) && this.takeable(r))
-      .sort((a, b) => c.kinds.indexOf(a.kind) - c.kinds.indexOf(b.kind) || a.dueAt - b.dueAt)
+    const due = this.takeables(c.kinds)
+      .filter((r) => c.item === undefined || r.id === c.item)
       .slice(0, Math.max(0, Math.min(c.take, c.atOnce - held)));
     for (const r of due) {
       Object.assign(r, { tries: r.tries + 1, token: randomUUID(), dueAt: now + c.holdMs });
     }
     return Promise.resolve(due.map((r) => this.itemOf(r)));
+  }
+
+  due({ kinds, limit }: WorkDueQuery): Promise<WorkDue[]> {
+    const due = this.takeables(kinds).slice(0, limit);
+    return Promise.resolve(due.map(({ id, kind, tries }) => ({ id, kind, tries })));
   }
 
   finish(item: Pick<WorkItem, 'id' | 'token'>, finish: WorkFinish): Promise<boolean> {
@@ -90,6 +100,12 @@ export class FakeWorkStore implements WorkStore {
     }
     this.rows.push(row);
     return true;
+  }
+
+  private takeables(kinds: readonly string[]): FakeRow[] {
+    return this.rows
+      .filter((r) => kinds.includes(r.kind) && this.takeable(r))
+      .sort((a, b) => kinds.indexOf(a.kind) - kinds.indexOf(b.kind) || a.dueAt - b.dueAt);
   }
 
   private held(r: FakeRow): boolean {

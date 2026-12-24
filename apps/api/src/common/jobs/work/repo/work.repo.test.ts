@@ -24,6 +24,20 @@ describe('WorkRepo', () => {
     ]);
   });
 
+  it('claim: one item only, for a ticket that names it', async () => {
+    const { db, argsOf } = fakeDb({ 'rpc:claim_work': [{ data: [] }] });
+    await expect(new WorkRepo(db).claim({ ...CLAIM, item: 7 })).resolves.toEqual([]);
+    expect(argsOf('rpc:claim_work', 'rpc')).toEqual([{ p: expect.objectContaining({ id: 7 }) }]);
+  });
+
+  it('due: what may be handed on, without holding it', async () => {
+    const rows = [{ id: 7, kind: 'report.paper', tries: 0 }];
+    const { db, argsOf } = fakeDb({ 'rpc:due_work': [{ data: rows }] });
+    const query = { kinds: ['report.paper'], limit: 500 };
+    await expect(new WorkRepo(db).due(query)).resolves.toEqual(rows);
+    expect(argsOf('rpc:due_work', 'rpc')).toEqual([{ p_kinds: ['report.paper'], p_limit: 500 }]);
+  });
+
   it('claim: a row of the wrong shape fails the look instead of being handed on', async () => {
     const { db } = fakeDb({ 'rpc:claim_work': [{ data: [{ ...ROW, tries: 0 }] }] });
     await expect(new WorkRepo(db).claim(CLAIM)).rejects.toThrow();

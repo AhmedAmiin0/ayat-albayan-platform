@@ -44,7 +44,7 @@ const optional = (proto: Proto, key: string): Method =>
  * Boot and shutdown go through the role with the class's own hooks. Every job gets a shutdown hook,
  * so a worker marks it ended even when its class has none (it must never start after a SIGTERM).
  */
-function gateLifecycle(proto: Proto): void {
+function gateLifecycle(proto: Proto, name: string): void {
   const boot = method(proto, 'onApplicationBootstrap');
   const stop = optional(proto, 'beforeApplicationShutdown');
   const hooks = (job: object): JobHooks => ({
@@ -52,10 +52,10 @@ function gateLifecycle(proto: Proto): void {
     stop: () => stop.apply(job),
   });
   proto.onApplicationBootstrap = function gatedBoot(this: object): unknown {
-    return here().boot(this, hooks(this));
+    return here().boot(this, hooks(this), name);
   };
   proto.beforeApplicationShutdown = function gatedStop(this: object): unknown {
-    return here().shutdown(this, hooks(this));
+    return here().shutdown(this, hooks(this), name);
   };
 }
 
@@ -71,7 +71,7 @@ function gateKick(proto: Proto, name: string, key: string): void {
 /**
  * The one switch of the process roles (docs/09): a job's timers start in onApplicationBootstrap,
  * which runs only where APP_ROLE runs jobs (worker, all), and in a worker only while it holds the
- * worker lease (docs/09 «Worker handover»). In an `api` process it does nothing, and the job's
+ * worker lease (docs/09 «Worker handover»). A `taker` runs the heavy work alone. In an `api` process it does nothing, and the job's
  * `kick` (if named) goes to the worker over the internal network instead of running here, so two
  * API copies never run the outbox sender, the reminders or the Google sync, and PDFs never render
  * beside requests. The rows' claims and dedup keys stay as the second wall. Event listeners
@@ -81,7 +81,7 @@ export function BackgroundJob(opts: BackgroundJobOptions): (job: JobClass) => vo
   return (job) => {
     const proto = job.prototype as unknown as Proto;
     if (JOBS.has(opts.name)) throw new Error(`@BackgroundJob: ${opts.name} is declared twice`);
-    gateLifecycle(proto);
+    gateLifecycle(proto, opts.name);
     JOBS.set(opts.name, job);
     if (!opts.kick) return;
     gateKick(proto, opts.name, opts.kick);

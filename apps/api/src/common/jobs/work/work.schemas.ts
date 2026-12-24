@@ -48,6 +48,12 @@ export const workItem = z.object({
 });
 export type WorkItem = z.infer<typeof workItem>;
 
+/** due_work: an item that may be handed on now. `tries` counts the starts so far. */
+export const workDue = workItem.pick({ id: true, kind: true }).extend({
+  tries: z.int().nonnegative(),
+});
+export type WorkDue = z.infer<typeof workDue>;
+
 /** clean_work_items: `late` = ended because nobody could take them in time. */
 export const workCleaned = z.object({ late: z.int(), removed: z.int() });
 export type WorkCleaned = z.infer<typeof workCleaned>;
