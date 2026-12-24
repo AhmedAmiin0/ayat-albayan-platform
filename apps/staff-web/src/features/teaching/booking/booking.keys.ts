@@ -34,6 +34,7 @@ export const bookingKeys = {
     body,
   ],
   makeupCandidates: (studentId: string): QueryKey => [...all, 'makeup-candidates', studentId],
+  course: (studentId: string): QueryKey => [...all, 'admin', 'course', studentId],
 };
 
 export const isCourseChangeCheck = (key: QueryKey): boolean => key[2] === COURSE_CHANGE_CHECK;

@@ -36,13 +36,21 @@ export const BOOKED = {
   invoice_id: null,
 };
 
+/** The assistant's routes; an admin's are the same under /booking. */
+const SALES = '/sales/booking';
+
 /** apiFetch for the course dialog: the view, her teachers (ABRAR) and two free slots (Sun 17:00, Wed 19:30). */
-export function routeCourse(apiFetch: Mock, view: SalesCourseView = COURSE_VIEW): void {
+export function routeCourse(
+  apiFetch: Mock,
+  view: SalesCourseView = COURSE_VIEW,
+  base = SALES,
+): void {
+  const slots = [SLOT, WED_SLOT].map((at) => ({ starts_at: at, ends_at: at, conflicts: [] }));
   const routes: [string, unknown][] = [
-    ['/sales/booking/course', view],
-    ['/sales/booking/teachers', [ABRAR]],
-    ['/sales/booking/slots', { teacher_tz: 'Africa/Cairo', step_min: 45, slots: [SLOT, WED_SLOT].map((at) => ({ starts_at: at, ends_at: at, conflicts: [] })) }],
-    ['/sales/booking/weekly-slots', weeklyRead(WEEKLY_SEEDS)],
+    [`${base}/course`, view],
+    [`${base}/teachers`, [ABRAR]],
+    [`${base}/slots`, { teacher_tz: 'Africa/Cairo', step_min: 45, slots }],
+    [`${base}/weekly-slots`, weeklyRead(WEEKLY_SEEDS)],
   ];
   apiFetch.mockImplementation((path: string) => {
     const hit = routes.find(([prefix]) => path.startsWith(prefix));
@@ -51,8 +59,14 @@ export function routeCourse(apiFetch: Mock, view: SalesCourseView = COURSE_VIEW)
 }
 
 /** apiSend: the series check answers `check` (clean by default), the booking BOOKED. */
-export function routeCourseSend(apiSend: Mock, check: unknown = { conflicts: [] }): void {
-  apiSend.mockImplementation((_m: string, path: string) => Promise.resolve(path === '/sales/booking/check' ? check : BOOKED));
+export function routeCourseSend(
+  apiSend: Mock,
+  check: unknown = { conflicts: [] },
+  base = SALES,
+): void {
+  apiSend.mockImplementation((_m: string, path: string) =>
+    Promise.resolve(path === `${base}/check` ? check : BOOKED),
+  );
 }
 
 // A renewal: the previous course ran Sunday 17:00 + Wednesday 19:30 until Saturday

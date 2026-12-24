@@ -1,4 +1,10 @@
-import { courseOpensOn, inWeekOrder, prefillDays, type SalesCourseView } from '@ab/shared';
+import {
+  courseDaysFit,
+  courseOpensOn,
+  inWeekOrder,
+  prefillDays,
+  type SalesCourseView,
+} from '@ab/shared';
 import { counted } from '@ab/core';
 import type { BookingDraft } from '@/features/teaching/booking/draft/draft';
 import { dayAtText } from '@/features/teaching/booking/steps/slots/day-at';
@@ -48,6 +54,10 @@ export function continueText(view: SalesCourseView, clock: ZonedClock, now?: str
   const line = view.draft ? t.booking.courseChange.draftHint : t.booking.courseChange.continueHint;
   return line.replace('{days}', previousDays(view, clock)).replace('{date}', from ? dateLabel(from) : '');
 }
+
+/** The previous days fit the new plan; the admin's custom count (perWeek null) takes any number. */
+export const continueFits = (view: Pick<SalesCourseView, 'previous' | 'perWeek'>): boolean =>
+  !!view.previous && courseDaysFit(view.perWeek, view.previous.days.length);
 
 /** More days than the new plan (!continueFits) asks to cut the previous days to the new count. */
 export const adjustText = (view: SalesCourseView, clock: ZonedClock): string =>
