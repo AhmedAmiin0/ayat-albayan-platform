@@ -107,6 +107,23 @@ test('a voice note: the microphone records, «أرسل» sends it with its lengt
   );
 });
 
+test('a voice note the phone cannot read says so and sends nothing; the next one clears it', async () => {
+  const stop = jest.fn<Promise<ChannelPickedFile | null>, []>();
+  stop.mockRejectedValueOnce(new Error('unreadable')).mockResolvedValueOnce(null);
+  await open({ recorder: { start: async () => true, stop, cancel: jest.fn() } });
+  const record = async () => {
+    await fireEvent.press(await screen.findByRole('button', { name: c.media.record }));
+    expect(await screen.findByText(c.media.recording)).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: c.send }));
+  };
+  await record();
+  expect(await screen.findByText(c.media.failed)).toBeTruthy();
+  expect(screen.queryByText(c.media.recording)).toBeNull();
+  expect(mockApi.writes().filter((w) => w.path.startsWith(`${BASE}/attachments`))).toEqual([]);
+  await record();
+  await waitFor(() => expect(screen.queryByText(c.media.failed)).toBeNull());
+});
+
 test('a recording dropped with ✕ sends nothing', async () => {
   const recorder = { start: jest.fn(async () => true), stop: jest.fn(), cancel: jest.fn() };
   await open({ recorder });

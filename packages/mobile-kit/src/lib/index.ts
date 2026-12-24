@@ -11,7 +11,7 @@ export { clockCycle, setClockPref, useClockCycle, useClockPref } from './clock/c
 export { phoneTz } from './clock/phone-tz';
 export { isNetworkError } from './connectivity/network-error';
 export { ApiError, call, type SendMethod, toQueryString } from './http/api';
-export { readLocalFile } from './http/local-file';
+export { localFileSize, readLocalFile } from './http/local-file';
 export { supabase } from './http/supabase';
 export { refreshOverrides } from './i18n/i18n-overrides';
 export { t } from './i18n/i18n';

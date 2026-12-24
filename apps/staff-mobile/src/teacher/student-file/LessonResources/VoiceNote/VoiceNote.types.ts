@@ -1,8 +1,9 @@
-import type { ChannelPickedFile } from '@ab/mobile-kit';
+import type { ChannelRecorder } from '@ab/mobile-kit';
 
 export interface VoiceNoteProps {
   disabled: boolean;
-  onNote: (note: ChannelPickedFile) => void;
+  /** The finished note, still to be read: it may be empty, or a file the phone cannot read. */
+  onStop: (note: ChannelRecorder['stop']) => void;
 }
 
 export interface VoiceNoteView {

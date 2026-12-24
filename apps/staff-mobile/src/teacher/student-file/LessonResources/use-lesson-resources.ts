@@ -30,14 +30,19 @@ export function useLessonResources({ lessonId }: LessonResourcesProps): LessonRe
     onMutate: clear,
   });
   const done = { onSuccess: () => setNotice(r.added) };
-  const picked = (f: ChannelPickedFile | null) => {
-    if (f) upload.mutate({ lessonId, kind: 'file', file: fileOf(f) }, done);
+  const addFile = (f: ChannelPickedFile) =>
+    upload.mutate({ lessonId, kind: 'file', file: fileOf(f) }, done);
+  const addVoice = (note: ChannelPickedFile) => {
+    const voice = { title: r.voiceTitle, durationMs: note.durationMs ?? 0 };
+    upload.mutate({ lessonId, kind: 'voice', ...voice, file: fileOf(note) }, done);
   };
-  const open = (pick: NonNullable<Pick>) => {
+  const open = (pick: NonNullable<Pick>, add: (f: ChannelPickedFile) => void) => {
     clear();
-    void pick().then(picked, setPickError);
+    void pick().then((f) => {
+      if (f) add(f);
+    }, setPickError);
   };
-  const fromPicker = (pick: Pick) => (pick ? () => open(pick) : null);
+  const fromPicker = (pick: Pick) => (pick ? () => open(pick, addFile) : null);
   const problem = pickError ?? upload.error;
   return {
     items: data?.items ?? [],
@@ -46,10 +51,7 @@ export function useLessonResources({ lessonId }: LessonResourcesProps): LessonRe
     notice,
     pickPdf: fromPicker(media.pickPdf),
     pickPhoto: fromPicker(media.pickPhoto),
-    addVoice: (note) => {
-      const voice = { title: r.voiceTitle, durationMs: note.durationMs ?? 0 };
-      upload.mutate({ lessonId, kind: 'voice', ...voice, file: fileOf(note) }, done);
-    },
+    addVoice: (note) => open(note, addVoice),
     onLinkAdded: () => setNotice(r.added),
   };
 }

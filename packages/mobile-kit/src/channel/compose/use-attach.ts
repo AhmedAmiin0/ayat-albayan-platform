@@ -8,8 +8,8 @@ import type { ComposerReply } from './use-composer';
 type Picker = () => Promise<ChannelPickedFile | null>;
 
 /** A source the app's port offers, as a tap; absent → no tile. */
-const tapOf = (picker: Picker | undefined, pick: (p: Picker) => Promise<void>) =>
-  picker ? () => void pick(picker) : undefined;
+const tapOf = (picker: Picker | undefined, pick: (p: Picker) => void) =>
+  picker ? () => pick(picker) : undefined;
 
 /**
  * Photos (the gallery or the camera), PDFs and voice notes through the app's port: each picked
@@ -29,7 +29,7 @@ export function useAttach(ref: ChannelRef, reply: ComposerReply) {
   };
   const pick = (picker: Picker) => {
     setPickError(null);
-    return picker().then((file) => {
+    void picker().then((file) => {
       if (file) sendFile(file);
     }, setPickError);
   };
@@ -42,7 +42,7 @@ export function useAttach(ref: ChannelRef, reply: ComposerReply) {
   return {
     sources,
     any: Object.values(sources).some(Boolean),
-    sendFile,
+    pick,
     uploading: send.isPending,
     error: problem ? fileErrorText(problem, last) : null,
   };

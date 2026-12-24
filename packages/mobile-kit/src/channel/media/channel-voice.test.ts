@@ -45,7 +45,7 @@ afterAll(() => {
 });
 
 test('records after the permission; stop gives the m4a with its length', async () => {
-  const read = { arrayBuffer: async () => new ArrayBuffer(4) };
+  const read = { ok: true, status: 200, arrayBuffer: async () => new ArrayBuffer(4) };
   globalThis.fetch = jest.fn(async () => read) as never;
   const rec = createChannelRecorder();
   expect(await rec.start()).toBe(true);
@@ -53,6 +53,16 @@ test('records after the permission; stop gives the m4a with its length', async (
   const file = await rec.stop();
   expect(file).toMatchObject({ mime: 'audio/mp4', size: 4, durationMs: 7200 });
   expect(mockClaim).toHaveBeenCalledWith('channel-recorder', expect.any(Function));
+  expect(mockRecorder.release).toHaveBeenCalled();
+});
+
+test('a recorded file that is gone rejects: the phone’s 404 text is not the note', async () => {
+  mockRecorder.release.mockClear();
+  const gone = { ok: false, status: 404, arrayBuffer: async () => new ArrayBuffer(14) };
+  globalThis.fetch = jest.fn(async () => gone) as never;
+  const rec = createChannelRecorder();
+  await rec.start();
+  await expect(rec.stop()).rejects.toThrow('404');
   expect(mockRecorder.release).toHaveBeenCalled();
 });
 

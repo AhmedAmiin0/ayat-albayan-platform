@@ -14,6 +14,7 @@ import {
 } from 'expo-audio';
 import { claimPlayback, releasePlayback } from '../../chat-ui/audio/playback';
 import { voiceOptions } from '../../chat-ui/audio/voice-options';
+import { readLocalFile } from '../../lib/http/local-file';
 
 // The student chat's voice notes on both phones (expo-audio 57): the inbox's recording preset
 // (AAC in MP4, mono, 48 kbps), a recorder made on the first tap (never at mount: an older APK
@@ -22,9 +23,9 @@ import { voiceOptions } from '../../chat-ui/audio/voice-options';
 
 const RECORDER = 'channel-recorder';
 
-/** The recorded m4a's bytes: fetch on the local file (as a picked PDF is read in the inbox). */
+/** The recorded m4a from its local file; rejects when the phone cannot read it. */
 async function voiceFile(uri: string, durationMs: number): Promise<ChannelPickedFile> {
-  const bytes = await (await fetch(uri)).arrayBuffer();
+  const bytes = await readLocalFile(uri);
   return { mime: 'audio/mp4', name: 'voice.m4a', size: bytes.byteLength, bytes, durationMs };
 }
 
