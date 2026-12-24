@@ -22,9 +22,10 @@ async function reportRow(tx: Tx, { lesson, child, segments }: ReportRow): Promis
     tx.json({ segments: segments ?? [] }),
   ];
   await tx`insert into public.lesson_reports
-    (lesson_id, student_id, teacher_id, form_version, content, status, attendance, submitted_at)
+    (lesson_id, student_id, teacher_id, form_version, content, status, attendance, version,
+     submitted_at)
     select l.id, ${child}::uuid, l.teacher_id, 2, ${content}, ${status}::public.report_status,
-           'attended', case when ${segments !== undefined}::boolean then l.ends_at end
+           'on_time', ${segments ? 1 : 0}, case when ${segments !== undefined}::boolean then l.ends_at end
     from public.lessons l where l.id = ${lesson}`;
 }
 
