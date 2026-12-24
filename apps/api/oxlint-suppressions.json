@@ -83,7 +83,7 @@
       "count": 1
     }
   },
-  "src/common/auth/verify-token.ts": {
+  "src/common/auth/verify-token/verify-token.ts": {
     "stylistic/max-len": {
       "count": 1
     },

@@ -191,7 +191,7 @@ One decorator enforces the split. @BackgroundJob makes a job's start-up a no-op 
 ### Request pipeline
 
 1. Fastify receives the request. A role filter closes paths this process does not serve (role-http.ts:20-36).
-2. The global AuthGuard lets @Public routes through. Otherwise it verifies the Supabase JWT locally (common/auth/verify-token.ts:33-48), loads the user's permissions from the database through a short cache (common/auth/db-permission.resolver.ts:24-46; permission.cache.ts), and checks the route's @Permissions or @SignedIn. A route without one of the three decorators is refused (common/auth/auth.guard.ts:44-58).
+2. The global AuthGuard lets @Public routes through. Otherwise it verifies the Supabase JWT locally (common/auth/verify-token/verify-token.ts), loads the user's permissions from the database through a short cache (common/auth/db-permission.resolver.ts:24-46; permission.cache.ts), and checks the route's @Permissions or @SignedIn. A route without one of the three decorators is refused (common/auth/auth.guard.ts:44-58).
 3. Global interceptors record activity and presence (common/telemetry/activity/activity.interceptor.ts:26-77; modules/people/presence/last-seen.service.ts).
 4. zod pipes parse the body, query and params (@ZodBody, @ZodQuery and @ZodParam in common/http/zod-inputs.ts).
 5. Controller, then service, then Repo, then PostgREST. Writes that touch several tables call SQL functions over RPC so they commit in one transaction.
@@ -549,7 +549,7 @@ Security findings and their fixes are tracked in a private operations report kep
 - Every login lives in Supabase Auth: staff, teachers, guardians and students.
 - Staff sign in with a password or a WhatsApp code. Families sign in with a WhatsApp code sent to a phone already on file. The first verified code creates the family login (apps/api/src/modules/people/sign-in/flows/family-code.service.ts:15-50).
 - Code requests are rate-limited per IP, per identifier and per phone through a shared SQL function, and the request route always answers 202, so it does not reveal which phones exist (modules/people/sign-in/codes/code-limits.ts; common/http/rate-limit.repo.ts).
-- The API verifies JWTs locally against Supabase's signing keys (common/auth/verify-token.ts).
+- The API verifies JWTs locally against Supabase's signing keys (common/auth/verify-token/verify-token.ts).
 
 ### Roles and permissions
 
