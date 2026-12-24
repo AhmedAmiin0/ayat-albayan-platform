@@ -723,6 +723,7 @@
     "teaching/lesson-answers/package-balance.sql.spec.ts",
     "teaching/lesson-answers/package-lessons.sql.spec.ts",
     "teaching/lesson-answers/pause-window.sql.spec.ts",
+    "teaching/lesson-answers/shared-lesson.sql.spec.ts",
     "teaching/lesson-answers/teacher-clash.sql.spec.ts",
     "teaching/lesson-answers/teacher-pay.sql.spec.ts",
     "teaching/lesson-answers/teacher-scope.sql.spec.ts"

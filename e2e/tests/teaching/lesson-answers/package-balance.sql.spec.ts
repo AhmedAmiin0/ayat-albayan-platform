@@ -3,8 +3,10 @@ import { rolledBack, type Tx } from '../../../support/core/rls';
 import {
   childRow,
   lessonRow,
+  type LessonRow,
   moment,
   packageRow,
+  ruleRow,
   teacherRow,
 } from '../../../support/teaching/lesson-rows';
 
@@ -65,6 +67,26 @@ test.describe('the balance of a package', () => {
         ended: null,
         projected: booked[1],
       });
+    });
+  });
+
+  test('only booked lessons that will use up the package say when it ends', async () => {
+    await rolledBack(async (tx) => {
+      const [teacher, child] = [await teacherRow(tx), await childRow(tx)];
+      const only = await packageRow(tx, { child, startsIn: -30, total: 3 });
+      const on = async (offset: string, lesson: Partial<LessonRow> = {}) =>
+        lessonRow(tx, { teacher, at: await moment(tx, offset), children: [child], ...lesson });
+      const missed = await on('-9 days', { status: 'no_show' });
+      await on('-45 minutes', { status: 'scheduled' });
+      const free = await on('1 day');
+      await tx`update public.lesson_students set chargeable = false where lesson_id = ${free}`;
+      await on('2 days', { rule: await ruleRow(tx, { teacher, package: 'trial' }) });
+      await on('3 days', { makeupOf: { lesson: missed, child } });
+      await on('4 days', { instant: true });
+      await on('5 days', { status: 'cancelled_by_teacher' });
+      await on('6 days', { status: 'confirmed' });
+      const projected = await moment(tx, '6 days');
+      expect(await balanceOf(tx, only)).toMatchObject({ used: 2, remaining: 1, projected });
     });
   });
 

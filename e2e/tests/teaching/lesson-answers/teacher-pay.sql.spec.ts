@@ -23,6 +23,15 @@ const SWITCHES = {
 
 const sync = (tx: Tx, lesson: string) => tx`select public.sync_teacher_earning(${lesson})`;
 
+/** Whose money it is, and whether it stands on the day of the lesson. */
+async function ownerOf(tx: Tx, lesson: string) {
+  const [row] = await tx<{ teacher: string; onDay: boolean }[]>`select e.teacher_id as teacher,
+      e.starts_at = l.starts_at as "onDay"
+    from public.teacher_session_earnings e join public.lessons l on l.id = e.lesson_id
+    where l.id = ${lesson}`;
+  return row;
+}
+
 const rated = (tx: Tx) => teacherRow(tx, { rate30: 50, rate45: 70, rate60: 90 });
 
 test.describe('what a teacher earns with a lesson', () => {
@@ -103,14 +112,28 @@ test.describe('what a teacher earns with a lesson', () => {
     });
   });
 
+  test('moved to another day the money goes with the lesson', async () => {
+    await rolledBack(async (tx) => {
+      const [teacher, at] = [await rated(tx), await moment(tx, '-3 days')];
+      const lesson = await lessonRow(tx, { teacher, at, status: 'completed' });
+      await tx`update public.lessons set starts_at = starts_at - interval '1 day',
+        ends_at = ends_at - interval '1 day' where id = ${lesson}`;
+      await sync(tx, lesson);
+      expect(await ownerOf(tx, lesson)).toEqual({ teacher, onDay: true });
+      expect(await earningOf(tx, lesson)).toMatchObject({ amount: '70.00' });
+    });
+  });
+
   test('given to another teacher it takes that rate; without a rate it earns nothing', async () => {
     await rolledBack(async (tx) => {
       const at = await moment(tx, '-3 days');
       const lesson = await lessonRow(tx, { teacher: await rated(tx), at, status: 'completed' });
       const give = (to: string) =>
         tx`update public.lessons set teacher_id = ${to} where id = ${lesson}`;
-      await give(await teacherRow(tx, { rate45: 80 }));
+      const next = await teacherRow(tx, { rate45: 80 });
+      await give(next);
       expect(await earningOf(tx, lesson)).toMatchObject({ rate: '80.00', amount: '80.00' });
+      expect(await ownerOf(tx, lesson)).toEqual({ teacher: next, onDay: true });
       await give(await teacherRow(tx));
       expect(await earningOf(tx, lesson)).toBeUndefined();
     });

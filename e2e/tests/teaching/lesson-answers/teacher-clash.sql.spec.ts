@@ -82,6 +82,20 @@ test.describe('raise_teacher_clash', () => {
     });
   });
 
+  test('the hours of one list are held against written lessons, never against each other', async () => {
+    await rolledBack(async (tx) => {
+      const { teacher, lesson } = await busy(tx);
+      const free = { teacher, from: '12 days', to: '12 days 45 minutes' };
+      expect(await ask(tx, free, free)).toBe('ok');
+      const other = await lessonRow(tx, { teacher, at: await moment(tx, '12 days') });
+      const swapped = [
+        { ...free, id: lesson },
+        { teacher, ...SAME, id: other },
+      ];
+      expect(await ask(tx, ...swapped)).toBe(CLASH);
+    });
+  });
+
   test('a written reason lets it through, an empty one does not', async () => {
     await rolledBack(async (tx) => {
       const { teacher } = await busy(tx);
