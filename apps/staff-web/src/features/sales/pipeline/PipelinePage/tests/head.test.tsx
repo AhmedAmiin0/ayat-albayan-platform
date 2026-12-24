@@ -7,7 +7,7 @@ import { aBoard, answerBoard, answerPage } from '@/features/sales/pipeline/testi
 import { renderPipeline } from '@/features/sales/pipeline/testing/pipeline-harness';
 
 // Room for the cards (owner, docs/77 «The screens»): one title row on a computer, one control
-// row under the app bar on a phone; the subtitle and the note wait behind «المزيد».
+// row under the app bar on a phone; the subtitle and the note wait behind the More menu.
 
 const mockApi = mockCall();
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({

@@ -5,7 +5,7 @@ import type { PipelineHeadProps } from './PipelineHead.types';
 
 /**
  * One title row: the title, then the view tabs, the owner filter (while somebody can assign) and
- * «المزيد» with the subtitle and the note. Under 768 px the app bar already names the page, so
+ * the More menu with the subtitle and the note. Under 768 px the app bar already names the page, so
  * the title is spoken only and the controls move to the chip row.
  */
 export function PipelineHead({ board, narrow, views, onOwner }: PipelineHeadProps) {
