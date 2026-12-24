@@ -9,21 +9,16 @@ import { footerLabel } from './render/pdf-pages';
 import { PdfRenderer } from './render/pdf-renderer';
 import { toModel } from './report-pdf.mapper';
 import { ReportPdfSource } from './report-pdf.source';
-import { readyMessages, type ReadyMessage } from './ready/report-ready-choice';
+import { readyMessages } from './ready/report-ready-choice';
 import { ReportReadyRepo } from './ready/report-ready.repo';
 import { ReportPdfSettings, type ReportPdfSettingsValues } from './report-pdf.settings';
 import { ReportFeedbackLink } from './feedback-link';
+import type { Printed, Published } from './report-pdf.types';
 import { reportHtml } from './template/template';
 import { toFamilyModel } from './v2/family-model';
 import { familyHtml } from './v2/family-template';
 
 const DEFAULT_MINUTES = SETTING_DEFAULTS.report_teacher_edit_minutes;
-
-export interface Published {
-  path: string;
-  /** The family's message, then the teacher's when report_ready_teacher is approved. */
-  messages: ReadyMessage[];
-}
 
 /** One report: read it, render the PDF, store it at reports/{student_id}/{lesson_id}.pdf. */
 @Injectable()
@@ -44,11 +39,12 @@ export class ReportPdfPublisher {
   @Inject(ReportFeedbackLink) private readonly feedback!: ReportFeedbackLink;
   @Inject(ReportReadyRepo) private readonly templates!: ReportReadyRepo;
 
-  /**
-   * Overwrites the object: a re-rendered (edited) report keeps its path (R-REP-04). Same path and
-   * messages for v1 and v2 (readyMessages: the link templates once approved).
-   */
   async publish(reportId: string, now: Date): Promise<Published> {
+    return this.store(await this.print(reportId, now));
+  }
+
+  /** Reads and renders it; nothing is stored or told yet. */
+  async print(reportId: string, now: Date): Promise<Printed> {
     const source = await this.source.load(reportId, now);
     if (!source) throw new Error('report not found');
     const settings = await this.readSettings();
@@ -68,9 +64,22 @@ export class ReportPdfPublisher {
       html,
       footerLabel({ code: model.student.code, startsAt: model.startsAt, tz: model.tz }),
     );
+    return { body, source, links, now, minutes };
+  }
+
+  /**
+   * Overwrites the object: a re-rendered (edited) report keeps its path (R-REP-04). Same path and
+   * messages for v1 and v2 (readyMessages: the link templates once approved).
+   */
+  async store({ body, source, links, now, minutes }: Printed): Promise<Published> {
+    const { student_id: studentId, lesson_id: lessonId } = source.report;
     // The stored path («minio:…» once MinIO keeps new files, docs/45) is what the report row keeps.
-    const key = reportPdfPath({ studentId, lessonId });
-    const path = await this.storage.upload({ bucket: BUCKETS.reports, path: key, body, contentType: 'application/pdf' });
+    const path = await this.storage.upload({
+      bucket: BUCKETS.reports,
+      path: reportPdfPath({ studentId, lessonId }),
+      body,
+      contentType: 'application/pdf',
+    });
     const approved = await this.templates.approved();
     const messages = readyMessages({ source, ...links, now, pdfPath: path, approved, minutes });
     return { path, messages };

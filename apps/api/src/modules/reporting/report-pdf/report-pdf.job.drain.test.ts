@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { jobBeats } from '@/common/jobs/beats';
 import {
   fakePolicy,
@@ -52,6 +52,9 @@ function world(size: number, rules: FakePolicyInput = {}) {
     turns: () => queries.pendingIds.mock.calls.length,
   };
 }
+
+beforeEach(() => vi.stubEnv('WORK_OFF', 'report.paper'));
+afterEach(() => vi.unstubAllEnvs());
 
 describe('ReportPdfJob — turn after turn until no report waits', () => {
   afterEach(() => vi.restoreAllMocks());

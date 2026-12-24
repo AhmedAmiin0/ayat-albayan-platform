@@ -68,6 +68,16 @@ describe('ReportPdfPublisher — render and store one report', () => {
     });
   });
 
+  it('print stores nothing; store uploads what was printed and says what to send', async () => {
+    const { publisher, storage, source } = setup();
+    const printed = await publisher.print('r1', NOW);
+    expect(storage.upload).not.toHaveBeenCalled();
+    const out = await publisher.store(printed);
+    expect(source.load).toHaveBeenCalledTimes(1);
+    expect(storage.upload).toHaveBeenCalledTimes(1);
+    expect(out).toMatchObject({ path: 's1/l1.pdf', messages: [{ dedup_key: 'report_ready:r1' }] });
+  });
+
   it('a report deleted since the claim is an error (the job marks it failed, a no-op)', async () => {
     const { publisher, storage } = setup(false);
     await expect(publisher.publish('r1', NOW)).rejects.toThrow('report not found');
