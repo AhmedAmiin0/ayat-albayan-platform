@@ -48,20 +48,18 @@ export class LivekitApi {
     return twirpCall({ config, transport, call: input, schema }, now);
   }
 
-  /** The same call on every server; LiveKit Cloud failing leaves its answer out. */
+  /** The same call on every server; one that fails is left out, and when all fail this throws. */
   async callEach<S extends z.ZodType>(call: TwirpCall, schema: S): Promise<z.output<S>[]> {
     const { transport } = this;
     const now = new Date();
-    const own = await twirpCall({ config: this.local(), transport, call, schema }, now);
-    const cloud = this.pins?.cloud;
-    if (!cloud) return [own];
-    return twirpCall({ config: cloud, transport, call, schema }, now).then(
-      (answer) => [own, answer],
-      (e: unknown) => {
-        this.log.warn(`cloud ${call.method}: ${errorMessage(e)}`);
-        return [own];
-      },
+    const configs = [this.local(), this.pins?.cloud].filter((c) => c != null);
+    const settled = await Promise.allSettled(
+      configs.map((config) => twirpCall({ config, transport, call, schema }, now)),
     );
+    const failures = settled.flatMap((s) => (s.status === 'rejected' ? [s.reason as unknown] : []));
+    if (failures.length === configs.length) throw failures[0];
+    failures.forEach((e) => this.log.warn(`${call.method}: ${errorMessage(e)}`));
+    return settled.flatMap((s) => (s.status === 'fulfilled' ? [s.value] : []));
   }
 
   private local() {

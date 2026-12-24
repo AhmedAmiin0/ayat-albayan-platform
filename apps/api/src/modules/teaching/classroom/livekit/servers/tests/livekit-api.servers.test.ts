@@ -4,7 +4,7 @@ import { LivekitApi } from '@/modules/teaching/classroom/livekit/livekit-api';
 import { roomsAnswer } from '@/modules/teaching/classroom/livekit/livekit-twirp';
 import { sentHeader, twirpAnswer } from '@/modules/teaching/classroom/livekit/tests/livekit.fakes';
 import { http } from '@/modules/teaching/classroom/moderation/moderation.fakes';
-import { CLOUD, repoFake, ROOM, serversOf } from './room-servers.fakes';
+import { CLOUD, CLOUD_HOST, LOCAL_HOST, repoFake, ROOM, serversOf } from './room-servers.fakes';
 
 const LIST = { method: 'livekit.RoomService/ListRooms', body: {}, grant: { roomList: true } };
 const hostsOf = (h: ReturnType<typeof http>) => h.mock.calls.map(([url]) => new URL(url).host);
@@ -34,13 +34,24 @@ describe('LivekitApi over two servers', () => {
     expect(hostsOf(h)).toEqual(['livekit.example.test', 'academy.livekit.cloud']);
   });
 
-  it('callEach: LiveKit Cloud down leaves our own answer; our server down throws', async () => {
+  it('callEach: one server down leaves the other one answering', async () => {
     const h = http();
-    const down = (host: string) =>
-      h.mockImplementation(async (url) => twirpAnswer(new URL(url).host === host ? 500 : 200, {}));
-    down('academy.livekit.cloud');
-    expect(await apiFor(null, h).callEach(LIST, roomsAnswer)).toEqual([{ rooms: [] }]);
-    down('livekit.example.test');
+    const answerOf = (host: string) => ({ rooms: [{ name: host, num_participants: 0 }] });
+    for (const [down, up] of [
+      [CLOUD_HOST, LOCAL_HOST],
+      [LOCAL_HOST, CLOUD_HOST],
+    ] as const) {
+      h.mockImplementation(async (url) => {
+        const { host } = new URL(url);
+        return twirpAnswer(host === down ? 500 : 200, answerOf(host));
+      });
+      expect(await apiFor(null, h).callEach(LIST, roomsAnswer)).toEqual([answerOf(up)]);
+    }
+  });
+
+  it('callEach: no server answering throws', async () => {
+    const h = http();
+    h.mockImplementation(async () => twirpAnswer(500, {}));
     await expect(apiFor(null, h).callEach(LIST, roomsAnswer)).rejects.toThrow('livekit 500');
   });
 
