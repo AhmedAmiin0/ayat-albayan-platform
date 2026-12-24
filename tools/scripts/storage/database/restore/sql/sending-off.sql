@@ -100,6 +100,17 @@ where direction = 'outbound' and status = 'queued'
 update public.domain_events set next_attempt_at = '2100-01-01T00:00:00Z'
 where processed_at is null and parked_at is null and next_attempt_at <> '2100-01-01T00:00:00Z';
 
+-- A report that waited for its PDF gets it once a worker runs, and nobody is told: the old platform
+-- has done that since. A copy from before work_items has no such row.
+do $$
+begin
+  if to_regclass('public.work_items') is not null then
+    perform public.ask_missing_report_papers(clock_timestamp());
+    update public.work_items set payload = payload || '{"quiet": true}'
+    where state = 'open' and kind = 'report.paper' and not (payload @> '{"quiet": true}');
+  end if;
+end $$;
+
 commit;
 
 select kind, count(*) from restore_ops.sending_before group by kind order by kind;

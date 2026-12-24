@@ -14,6 +14,14 @@ select 'values', concat_ws(' ',
   (select md5(coalesce(string_agg(concat_ws(' ', id, session_id), ',' order by id), ''))
    from public.web_push_subscriptions));
 
+-- A report whose PDF waits tells its family once it is made, unless its item is quiet.
+\set loud 0
+select to_regclass('public.work_items') is not null as papers \gset
+\if :papers
+select count(*) as loud from public.work_items
+where state = 'open' and kind = 'report.paper' and not (payload @> '{"quiet": true}') \gset
+\endif
+
 -- The three master switches are asked by name: this must not trust the list of what was turned off.
 select 'ready',
   (select count(*) from public.messages
@@ -25,7 +33,8 @@ select 'ready',
   + (select count(*) from public.web_push_subscriptions where session_id is not null)
   + (select 3 - count(*) from public.settings
      where key in ('messaging_enabled', 'auto_messages_enabled', 'google_sync_enabled')
-       and value = 'false'::jsonb);
+       and value = 'false'::jsonb)
+  + :loud;
 
 select to_regclass('restore_ops.sending_before') is not null as remembered \gset
 \if :remembered

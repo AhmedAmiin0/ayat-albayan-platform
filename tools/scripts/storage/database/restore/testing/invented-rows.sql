@@ -112,6 +112,8 @@ values ('outbound', :'family', '', '["a", {"b": null}]', 'wamid.INVENTED1', 'wam
 -- Work that waits: what «sending off» must hold and «sending on» must find again.
 insert into public.messages (direction, phone_e164, body) values ('outbound', :'family', 'later');
 insert into public.domain_events (kind, payload) values ('invented.event', '{"id":1}');
+-- Asks for its PDF, which writes the work item that «sending off» must make quiet.
+update public.lesson_reports set pdf_status = 'pending' where lesson_id = :'held';
 
 -- One receipt lies only in the old project, which files-at-supabase.sql must find, one in MinIO.
 insert into public.expenses (id, month, category, amount, receipt_path)
