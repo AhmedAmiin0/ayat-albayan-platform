@@ -4,7 +4,7 @@ import { Logger } from '@nestjs/common';
 export const SHUTDOWN_BOUND_MS = 20_000;
 
 interface Stoppable { stop: () => Promise<unknown> }
-type StopOutcome = 'stopped' | 'timed-out';
+export type StopOutcome = 'stopped' | 'timed-out';
 
 const log = new Logger('Shutdown');
 const report: Record<StopOutcome, (ms: number) => void> = {
