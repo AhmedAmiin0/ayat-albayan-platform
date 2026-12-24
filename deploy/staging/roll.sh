@@ -11,9 +11,12 @@
 #                          over with no pause
 # .api.sha: the commit the running image was built from (src/.release-sha, shipped by the workflow). Removed before
 # anything changes, written again only after a good roll: a failed or interrupted one leaves it unknown (= build next).
+# ROW_CHECK=no: without the row check below (rollback.sh: the way back is never refused).
 # Touches only this compose project (ayat-albayan-staging): never another container, image, the host Caddy or /opt/wacrm.
 set -eu
 cd "$(dirname "$0")"
+# Written only by a roll that replaced nothing (untouched, below); an older one must not speak for this roll.
+rm -f .roll-untouched
 PROJECT=ayat-albayan-staging
 BUILD=yes RECREATE='' STOP_FIRST=no
 for arg in "$@"; do
@@ -154,7 +157,31 @@ lb() {
   echo
 }
 
+# One row with the settings the containers will get (compose reads .env for it as for them), in a container of its
+# own: a wrong key or address stops here, while the running version still serves. Three tries: a short outage.
+row_check() {
+  [ "${ROW_CHECK:-yes}" != no ] || return 0
+  for try in 1 2 3; do
+    [ "$try" = 1 ] || sleep 5
+    ! dc run --rm --no-deps -T ayat-worker node dist/scripts/row-check.js < /dev/null || return 0
+  done
+  return 1
+}
+
+# Ends a roll that replaced nothing. The mark holds the shell that started this script: rollback.sh, started by the
+# same shell, then only puts the files back. The image name goes back to what runs, or a later --env-only would
+# start the refused build.
+untouched() {
+  echo '::error::the settings cannot read one row: nothing was replaced, the running version keeps serving'
+  echo "$PPID" > .roll-untouched
+  old=$(workers | head -n 1)
+  [ -z "$old" ] || docker tag "$(docker inspect -f '{{.Image}}' "$old")" ayat-api:staging ||
+    echo '::warning::ayat-api:staging still names the refused image: build before any --env-only'
+  exit 1
+}
+
 [ "$BUILD" = no ] || dc build ayat-worker
+row_check || untouched
 # The shared cache first (docs/09 «Shared cache»): every copy and the worker find it as they start.
 dc up -d --no-deps ayat-redis
 
