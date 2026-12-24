@@ -10,6 +10,7 @@ export function useChoiceRow(props: ChoiceRowProps): ChoiceRowView {
   const { color } = useTheme();
   const { selected, disabled = false } = props;
   return {
+    disabled,
     label: spoken(props.title, props.tag, props.subtitle),
     row: ({ pressed }) => look.rowStyle(color, { selected, disabled, pressed }),
     title: look.titleText(color),

@@ -45,18 +45,21 @@ export const titleText = (color: Palette): TextStyle => ({
   flexShrink: 1,
   fontFamily: type.ui[600],
   fontSize: type.size.body,
+  lineHeight: type.lineHeight(type.size.body),
   color: color.ink,
 });
 
 export const subtitleText = (color: Palette): TextStyle => ({
   fontFamily: type.ui[400],
   fontSize: type.size.sm,
+  lineHeight: type.lineHeight(type.size.sm),
   color: color.ink2,
 });
 
 export const tagText = (color: Palette): TextStyle => ({
   fontFamily: type.ui[600],
   fontSize: type.size.xs,
+  lineHeight: type.lineHeight(type.size.xs),
   color: color.lapis,
   borderWidth: shape.stroke.thin,
   borderColor: color.lapis,

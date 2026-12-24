@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { StyleSheet, Text } from 'react-native';
-import { palette, shape } from '../../../../theme';
+import { palette, shape, type } from '../../../../theme';
 import { ChoiceRow } from '..';
 
 const row = () => screen.getByRole('radio');
@@ -66,4 +66,12 @@ test('at least 44 pt high, and a logical row that mirrors in RTL', async () => {
   expect(flat(row().props.style).flexDirection).toBe('row');
   expect(JSON.stringify(row().props.style)).not.toMatch(/left|right/i);
   expect(screen.getByText('ه', { includeHiddenElements: true })).toBeTruthy();
+});
+
+test('every line keeps room for Arabic marks above and below its letters', async () => {
+  await setup({ subtitle: 'درّست سارة من قبل', tag: 'المقترح' });
+  const line = (text: string) => flat(screen.getByText(text).props.style).lineHeight;
+  expect(line('هدى سمير')).toBe(type.lineHeight(type.size.body));
+  expect(line('درّست سارة من قبل')).toBe(type.lineHeight(type.size.sm));
+  expect(line('المقترح')).toBe(type.lineHeight(type.size.xs));
 });

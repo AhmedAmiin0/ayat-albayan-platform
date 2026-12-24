@@ -22,6 +22,7 @@ export interface ChoiceRowLook {
 }
 
 export interface ChoiceRowView {
+  disabled: boolean;
   /** The title, the tag and the second line in one spoken name. */
   label: string;
   row: (state: { pressed: boolean }) => ViewStyle;

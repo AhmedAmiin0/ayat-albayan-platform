@@ -10,27 +10,28 @@ import { useChoiceRow } from './use-choice-row';
  */
 export function ChoiceRow(props: ChoiceRowProps) {
   const view = useChoiceRow(props);
-  const { title, subtitle, leading, tag, selected, onPress, disabled = false, testID } = props;
   return (
     <Pressable
-      testID={testID}
+      testID={props.testID}
       accessibilityRole="radio"
       accessibilityLabel={view.label}
-      accessibilityState={{ checked: selected, disabled }}
-      disabled={disabled}
-      onPress={onPress}
+      accessibilityState={{ checked: props.selected, disabled: view.disabled }}
+      disabled={view.disabled}
+      onPress={props.onPress}
       style={view.row}
     >
-      {leading}
+      {props.leading}
       <View style={words}>
         <View style={titleLine}>
-          <AppText style={view.title}>{title}</AppText>
-          {tag === undefined ? null : <AppText style={view.tag}>{tag}</AppText>}
+          <AppText style={view.title}>{props.title}</AppText>
+          {props.tag === undefined ? null : <AppText style={view.tag}>{props.tag}</AppText>}
         </View>
-        {subtitle === undefined ? null : <AppText style={view.subtitle}>{subtitle}</AppText>}
+        {props.subtitle === undefined ? null : (
+          <AppText style={view.subtitle}>{props.subtitle}</AppText>
+        )}
       </View>
       <View testID="choice-ring" style={view.ring}>
-        {selected ? <View testID="choice-dot" style={view.dot} /> : null}
+        {props.selected ? <View testID="choice-dot" style={view.dot} /> : null}
       </View>
     </Pressable>
   );
