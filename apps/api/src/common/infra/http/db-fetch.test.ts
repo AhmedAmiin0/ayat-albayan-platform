@@ -106,6 +106,15 @@ describe('rowsFetch (SUPABASE_ROWS_URL: the api asks rows and sign-in at an inne
     }
   });
 
+  it('a Request given up by its caller is given up at the inner address too', async () => {
+    const { sent, base } = recorder();
+    const own = new AbortController();
+    const asked = new Request(`${BASE}/rest/v1/roles`, { signal: own.signal });
+    await rowsFetch({ rowsUrl: INNER, base })(asked);
+    own.abort();
+    expect(sent[0]?.signal.aborted).toBe(true);
+  });
+
   it('leaves Storage at the public address', async () => {
     const base = vi.fn(() => Promise.resolve(ok()));
     const url = `${BASE}/storage/v1/object/sign/reports/a.pdf`;

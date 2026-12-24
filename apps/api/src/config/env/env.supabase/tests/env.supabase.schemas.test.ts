@@ -47,6 +47,8 @@ describe('a wrong value stops the start', () => {
     ['SUPABASE_ROWS_URL', 'http://rows.test'],
     ['SUPABASE_ROWS_URL', 'http://10.rows.test'],
     ['SUPABASE_ROWS_URL', 'http://8.8.8.8:8000'],
+    ['SUPABASE_ROWS_URL', 'http://134744072:8000'],
+    ['SUPABASE_ROWS_URL', 'http://0x08080808:8000'],
     ['SUPABASE_ROWS_URL', 'http://172.32.0.1:8000'],
     ['SUPABASE_ROWS_URL', 'http://100.128.0.1:8000'],
     ['SUPABASE_ROWS_URL', 'http://[2001:db8::1]:8000'],

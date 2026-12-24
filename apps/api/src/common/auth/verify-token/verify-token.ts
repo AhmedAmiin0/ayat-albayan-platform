@@ -35,6 +35,7 @@ const otherCheck = ({ issuer, keys }: TrustedIssuer): [string, Check] => [
 /** Builds a Supabase access-token verifier. Throws on invalid/expired tokens. */
 export function createTokenVerifier(opts: VerifierOptions) {
   const own = `${opts.supabaseUrl}/auth/v1`;
+  // The own issuer last: listed in AUTH_ISSUERS as well, it still keeps its own check.
   const checks = new Map([...(opts.others ?? []).map(otherCheck), [own, ownCheck(own, opts)]]);
 
   return async (token: string): Promise<AuthUser> => {

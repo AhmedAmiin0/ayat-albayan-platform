@@ -7,11 +7,10 @@ export function tokenVerifierOf(env: SupabaseEnv): ReturnType<typeof createToken
   const listed = new Map(
     (env.AUTH_ISSUERS ?? []).map(({ issuer, keysUrl }) => [issuer, keyList(keysUrl)] as const),
   );
-  const others = [...listed].map(([issuer, keys]) => ({ issuer, keys }));
   return createTokenVerifier({
     supabaseUrl: env.SUPABASE_URL,
     jwtSecret: env.SUPABASE_JWT_SECRET,
     jwks: listed.get(own),
-    others: others.filter(({ issuer }) => issuer !== own),
+    others: [...listed].map(([issuer, keys]) => ({ issuer, keys })),
   });
 }
