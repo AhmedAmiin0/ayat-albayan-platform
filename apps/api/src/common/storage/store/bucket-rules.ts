@@ -15,7 +15,8 @@ import type { ObjectInfo } from './object-store';
 // with Supabase.
 
 const MiB = 1024 * 1024;
-const IMAGES = ['image/jpeg', 'image/png', 'image/webp', 'image/heic'];
+const PHOTOS = ['image/jpeg', 'image/png', 'image/webp'];
+const IMAGES = [...PHOTOS, 'image/heic'];
 const DOCS = [...IMAGES, 'application/pdf'];
 const AUDIO = ['audio/mpeg', 'audio/mp4', 'audio/aac', 'audio/ogg', 'audio/webm', 'audio/wav'];
 const WA = [
@@ -42,7 +43,7 @@ export const BUCKET_RULES: Record<Bucket, BucketRule> = {
   invoices: { maxBytes: 10 * MiB, mimes: DOCS },
   'wa-media': { maxBytes: 16 * MiB, mimes: WA },
   recordings: { maxBytes: null, mimes: ['video/mp4', 'audio/mpeg'] },
-  avatars: { maxBytes: 2 * MiB, mimes: ['image/jpeg', 'image/png', 'image/webp'] },
+  avatars: { maxBytes: 2 * MiB, mimes: PHOTOS },
   /** The student chat's files (migration 20261117090300); the API checks each type's own cap. */
   'channel-media': { maxBytes: CHANNEL_MEDIA_MAX_BYTES, mimes: CHANNEL_MEDIA_MIMES },
   /** A lesson's files and voice notes (migration 20261218000300); the API checks each cap. */
@@ -52,6 +53,8 @@ export const BUCKET_RULES: Record<Bucket, BucketRule> = {
    * writes (migration 20261220000100, docs/74).
    */
   'lesson-books': { maxBytes: BOOK_MAX_BYTES_CEILING, mimes: ['application/pdf'] },
+  /** A photo or PDF of a contract, an identity or a certificate (docs/81-hr.md §3). */
+  'staff-papers': { maxBytes: 10 * MiB, mimes: [...PHOTOS, 'application/pdf'] },
 };
 
 /** «image/jpeg; charset=…» → «image/jpeg». */

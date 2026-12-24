@@ -5357,6 +5357,389 @@ export type Database = {
           },
         ];
       };
+      staff_contracts: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          from_day: string;
+          id: string;
+          kind: string;
+          member_id: string;
+          notice_days: number | null;
+          registered_no: string | null;
+          registered_on: string | null;
+          trial_until: string | null;
+          until_day: string | null;
+          updated_at: string;
+        };
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          from_day: string;
+          id?: string;
+          kind: string;
+          member_id: string;
+          notice_days?: number | null;
+          registered_no?: string | null;
+          registered_on?: string | null;
+          trial_until?: string | null;
+          until_day?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          from_day?: string;
+          id?: string;
+          kind?: string;
+          member_id?: string;
+          notice_days?: number | null;
+          registered_no?: string | null;
+          registered_on?: string | null;
+          trial_until?: string | null;
+          until_day?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'staff_contracts_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'staff_contracts_member_id_fkey';
+            columns: ['member_id'];
+            isOneToOne: false;
+            referencedRelation: 'staff_members';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      staff_departments: {
+        Row: {
+          active: boolean;
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          leader_id: string | null;
+          name: string;
+          position: number;
+          updated_at: string;
+        };
+        Insert: {
+          active?: boolean;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          leader_id?: string | null;
+          name: string;
+          position?: number;
+          updated_at?: string;
+        };
+        Update: {
+          active?: boolean;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          leader_id?: string | null;
+          name?: string;
+          position?: number;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'staff_departments_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'staff_departments_leader_id_fkey';
+            columns: ['leader_id'];
+            isOneToOne: false;
+            referencedRelation: 'staff_members';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      staff_members: {
+        Row: {
+          applicant_id: string | null;
+          created_at: string;
+          created_by: string | null;
+          department_id: string | null;
+          end_kind: string | null;
+          ended_on: string | null;
+          id: string;
+          job_title: string | null;
+          manager_id: string | null;
+          own_name: string | null;
+          own_phone_e164: string | null;
+          profile_id: string | null;
+          started_on: string | null;
+          teacher_id: string | null;
+          updated_at: string;
+          version: number;
+          work_kind: string | null;
+        };
+        Insert: {
+          applicant_id?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          department_id?: string | null;
+          end_kind?: string | null;
+          ended_on?: string | null;
+          id?: string;
+          job_title?: string | null;
+          manager_id?: string | null;
+          own_name?: string | null;
+          own_phone_e164?: string | null;
+          profile_id?: string | null;
+          started_on?: string | null;
+          teacher_id?: string | null;
+          updated_at?: string;
+          version?: number;
+          work_kind?: string | null;
+        };
+        Update: {
+          applicant_id?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          department_id?: string | null;
+          end_kind?: string | null;
+          ended_on?: string | null;
+          id?: string;
+          job_title?: string | null;
+          manager_id?: string | null;
+          own_name?: string | null;
+          own_phone_e164?: string | null;
+          profile_id?: string | null;
+          started_on?: string | null;
+          teacher_id?: string | null;
+          updated_at?: string;
+          version?: number;
+          work_kind?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'staff_members_applicant_id_fkey';
+            columns: ['applicant_id'];
+            isOneToOne: true;
+            referencedRelation: 'job_applicants';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'staff_members_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'staff_members_department_id_fkey';
+            columns: ['department_id'];
+            isOneToOne: false;
+            referencedRelation: 'staff_departments';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'staff_members_manager_id_fkey';
+            columns: ['manager_id'];
+            isOneToOne: false;
+            referencedRelation: 'staff_members';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'staff_members_profile_id_fkey';
+            columns: ['profile_id'];
+            isOneToOne: true;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'staff_members_teacher_id_fkey';
+            columns: ['teacher_id'];
+            isOneToOne: true;
+            referencedRelation: 'teachers';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      staff_opens: {
+        Row: {
+          id: string;
+          member_id: string;
+          opened_at: string;
+          opened_by: string;
+          subject_id: string | null;
+          what: string;
+        };
+        Insert: {
+          id?: string;
+          member_id: string;
+          opened_at?: string;
+          opened_by: string;
+          subject_id?: string | null;
+          what: string;
+        };
+        Update: {
+          id?: string;
+          member_id?: string;
+          opened_at?: string;
+          opened_by?: string;
+          subject_id?: string | null;
+          what?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'staff_opens_member_id_fkey';
+            columns: ['member_id'];
+            isOneToOne: false;
+            referencedRelation: 'staff_members';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'staff_opens_opened_by_fkey';
+            columns: ['opened_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      staff_paper_kinds: {
+        Row: {
+          active: boolean;
+          audience: string;
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          keep_months: number | null;
+          key: string | null;
+          name: string;
+          position: number;
+          remind_days: number[];
+          required: boolean;
+          updated_at: string;
+        };
+        Insert: {
+          active?: boolean;
+          audience?: string;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          keep_months?: number | null;
+          key?: string | null;
+          name: string;
+          position?: number;
+          remind_days?: number[];
+          required?: boolean;
+          updated_at?: string;
+        };
+        Update: {
+          active?: boolean;
+          audience?: string;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          keep_months?: number | null;
+          key?: string | null;
+          name?: string;
+          position?: number;
+          remind_days?: number[];
+          required?: boolean;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'staff_paper_kinds_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      staff_papers: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          deleted_at: string | null;
+          id: string;
+          kind_id: string;
+          member_id: string;
+          mime: string;
+          path: string;
+          replaced_by: string | null;
+          sha256: string;
+          size: number;
+          updated_at: string;
+          valid_until: string | null;
+        };
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+          id?: string;
+          kind_id: string;
+          member_id: string;
+          mime: string;
+          path: string;
+          replaced_by?: string | null;
+          sha256: string;
+          size: number;
+          updated_at?: string;
+          valid_until?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+          id?: string;
+          kind_id?: string;
+          member_id?: string;
+          mime?: string;
+          path?: string;
+          replaced_by?: string | null;
+          sha256?: string;
+          size?: number;
+          updated_at?: string;
+          valid_until?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'staff_papers_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'staff_papers_kind_id_fkey';
+            columns: ['kind_id'];
+            isOneToOne: false;
+            referencedRelation: 'staff_paper_kinds';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'staff_papers_member_id_fkey';
+            columns: ['member_id'];
+            isOneToOne: false;
+            referencedRelation: 'staff_members';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'staff_papers_replaced_by_fkey';
+            columns: ['replaced_by'];
+            isOneToOne: false;
+            referencedRelation: 'staff_papers';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       sticker_favourites: {
         Row: {
           created_at: string;
