@@ -13,7 +13,7 @@ export function OrderRow({ target, level, detail, first, last, actions }: OrderR
         <Heading className={`${size} min-w-0 max-w-full wrap-anywhere`}>{name}</Heading>
         {detail !== null && <span className="text-xs text-ink-3">{detail}</span>}
       </div>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex gap-2">
         <Button
           variant="secondary"
           size="lg"
@@ -32,9 +32,11 @@ export function OrderRow({ target, level, detail, first, last, actions }: OrderR
         >
           {t.crm.pipeline.stagesPage.down}
         </Button>
+      </div>
+      <div className="flex gap-2">
         <Button
           variant="ghost"
-          size="lg"
+          size="sm"
           aria-label={spoken(t.crm.pipeline.stagesPage.renameSpoken, name)}
           onClick={() => actions.onRename(target)}
         >
@@ -42,7 +44,7 @@ export function OrderRow({ target, level, detail, first, last, actions }: OrderR
         </Button>
         <Button
           variant="ghost"
-          size="lg"
+          size="sm"
           aria-label={spoken(t.crm.pipeline.stagesPage.archiveSpoken, name)}
           onClick={() => actions.onArchive(target)}
         >
