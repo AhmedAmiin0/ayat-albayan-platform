@@ -63,7 +63,7 @@ test('the week: two lessons at one time are one block that lists them; a row ope
   await renderWithQuery(<DayScheduleScreen />);
   await screen.findByRole('header', { name: 'أبرار' });
   await fireEvent.press(screen.getByRole('radio', { name: t.schedule.viewWeek }));
-  await fireEvent.press(screen.getByRole('button', { name: /^2 حلقات، الخميس 1 أكتوبر/ }));
+  await fireEvent.press(screen.getByRole('button', { name: /^حلقتان، الخميس 1 أكتوبر/ }));
   const sheet = within(screen.getByTestId('calendar-group-sheet'));
   const row = t.lessons.sheet.openRow.replace('{names}', 'يوسف أحمد');
   expect(sheet.getAllByRole('button', { name: new RegExp(`^${row}`) })).toHaveLength(2);
