@@ -33,9 +33,20 @@ describe('remindersDue: the contract that runs', () => {
   });
 
   it('tells once of a contract that also has its paper', () => {
-    const papers = [paper('p1', { kind_id: ID.contract, contract_id: 'c2' })];
+    const own = { kind_id: ID.contract, contract_id: 'c2', valid_until: '2027-01-03' };
+    const papers = [paper('p1', own)];
     const input = inputOf({ kinds: [contractKind], contracts: [RUNNING], papers });
     expect(keysOn(input)).toEqual(['staff_contract_ends:c2:2026-12-04']);
+  });
+
+  it("follows its own kind's reminder days, whatever kinds stand before it", () => {
+    const kinds = [kind(ID.identity, { remind_days: [90] }), contractKind];
+    const papers = [paper('p1', { kind_id: ID.contract, valid_until: '2027-02-20' })];
+    const input = inputOf({ kinds, papers, contracts: [RUNNING] });
+    expect(remindersDue(input, on('2026-12-22')).map((due) => [due.id, due.days])).toEqual([
+      ['p1', 60],
+      ['c2', 30],
+    ]);
   });
 
   it('is silent with the contract kind switched off, or for somebody who has left', () => {

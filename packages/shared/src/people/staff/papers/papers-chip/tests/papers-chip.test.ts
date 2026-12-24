@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { HeldPaper } from '../../paper-state';
 import { papersChip } from '../papers-chip';
+import { papersChipSchema } from '../papers-chip.schemas';
 import type { PaperKindRule } from '../papers-chip.types';
 import { clock, kind, named, office, paper, waiting } from './papers-chip.fixture';
 
@@ -91,5 +92,20 @@ describe('papersChip: one line for all papers of a person', () => {
     expect(
       chip([kind('contract'), kind('identity')], [paper('contract', '2026-01-01')], left),
     ).toEqual({ state: 'complete' });
+  });
+});
+
+describe('papersChipSchema', () => {
+  it('reads each state with what it names, and no other', () => {
+    const chips = [
+      { state: 'missing', count: 2 },
+      { state: 'ended', kind: named('identity') },
+      { state: 'ending', kind: named('identity'), days_left: 12 },
+      { state: 'ending', kind: named('identity'), days_left: 0 },
+      { state: 'complete' },
+    ];
+    expect(chips.map((value) => papersChipSchema.parse(value))).toEqual(chips);
+    const past = { state: 'ending', kind: named('identity'), days_left: -1 };
+    expect(papersChipSchema.safeParse(past).success).toBe(false);
   });
 });

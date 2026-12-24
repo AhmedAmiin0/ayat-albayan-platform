@@ -42,5 +42,6 @@ describe('paperStanding: how one paper stands (docs/81 §6)', () => {
     });
     expect(standing({ contract_id: 'old' })).toMatchObject({ state: 'ended', days_left: -353 });
     expect(standing({ contract_id: 'open' })).toMatchObject({ state: 'valid', days_left: null });
+    expect(standing({ contract_id: 'gone' })).toMatchObject({ state: 'valid', days_left: null });
   });
 });
