@@ -33,6 +33,8 @@ describe('migration 20261230000100 (the board read)', () => {
     expect(name).toContain("regexp_replace(coalesce(p_name, ''), '[^0-9٠-٩۰-۹]', '', 'g'))");
     expect(name).toContain('p_read or');
     expect(name).toContain(') < 7');
+    expect(name).toContain("then nullif(pg_catalog.btrim(p_name), '') end");
+    expect(name).not.toContain('pg_catalog.nullif');
     expect(cards).toContain(
       'coalesce(public.crm_pipeline_name(l.name, v_read), public.crm_pipeline_name(g.name, v_read))',
     );

@@ -33,8 +33,7 @@ create or replace function public.crm_pipeline_on() returns boolean
   ), false)
 $$;
 
--- No SET clause, so the planner inlines it; the built-in functions are named with their schema
--- instead (nullif and coalesce are syntax, not functions).
+-- No SET clause, so the planner inlines it; the built-in functions carry their schema instead.
 create or replace function public.crm_pipeline_name(p_name text, p_read boolean) returns text
   language sql immutable as $$
   select case when p_read
