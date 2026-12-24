@@ -4064,12 +4064,6 @@
     }
   },
   "src/features/sales/sales-money/course/SalesCourseDialog/SalesCourseDialog.tsx": {
-    "typescript/no-import-type-side-effects": {
-      "count": 1
-    },
-    "typescript/consistent-type-definitions": {
-      "count": 2
-    },
     "no-nested-ternary": {
       "count": 1
     },
@@ -4569,7 +4563,7 @@
       "count": 1
     },
     "stylistic/max-len": {
-      "count": 2
+      "count": 1
     }
   },
   "src/features/teaching/booking/hint.ts": {
