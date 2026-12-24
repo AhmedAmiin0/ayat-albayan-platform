@@ -14,7 +14,7 @@ describe('GET /sales/schedule/range over HTTP (the week and month grid)', () => 
   afterAll(() => t.app.close());
   beforeEach(() => {
     vi.clearAllMocks();
-    t.schedule.day.mockResolvedValue([scheduleRow()]);
+    t.schedule.overlapping.mockResolvedValue([scheduleRow()]);
   });
 
   it('answers a salesperson only, like the day', async () => {
@@ -27,7 +27,7 @@ describe('GET /sales/schedule/range over HTTP (the week and month grid)', () => 
 
   it('reads the lessons overlapping the instants asked, with the teacher filter', async () => {
     const res = await t.get(`/sales/schedule/range?${MONTH}&teacherId=${TC}`, 'salesB');
-    expect(t.schedule.day).toHaveBeenCalledWith({
+    expect(t.schedule.overlapping).toHaveBeenCalledWith({
       from: new Date('2026-11-27T22:00:00Z'),
       to: new Date('2027-01-01T22:00:00Z'),
       teacherId: TC,
@@ -62,6 +62,6 @@ describe('GET /sales/schedule/range over HTTP (the week and month grid)', () => 
     expect(
       (await t.get('/sales/schedule/range?from=2026-11-28&to=2027-01-02', 'salesA')).statusCode,
     ).toBe(400);
-    expect(t.schedule.day).toHaveBeenCalledTimes(1);
+    expect(t.schedule.overlapping).toHaveBeenCalledTimes(1);
   });
 });

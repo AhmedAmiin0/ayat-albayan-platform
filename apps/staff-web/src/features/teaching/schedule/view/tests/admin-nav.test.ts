@@ -41,12 +41,23 @@ describe('adminNav', () => {
     expect(patch).toHaveBeenLastCalledWith(expect.objectContaining({ day: '2026-10-19' }));
   });
 
-  it('steps and goes back to today without touching the saved view', () => {
+  it('steps and goes back to today, keeping the shown period', () => {
     const { store, patch, on } = nav({ month: '2026-12' });
     on.onStep(1);
     expect(patch).toHaveBeenLastCalledWith(expect.objectContaining({ month: '2027-01' }));
     on.onToday();
     expect(patch).toHaveBeenLastCalledWith(expect.objectContaining({ month: undefined }));
-    expect(store.getState().period).toBe('day');
+    expect(store.getState().period).toBe('month');
+  });
+
+  it('stays on the linked period when a step or today lands on the current one', () => {
+    const { store, patch, on } = nav({ week: '2026-10-10' });
+    on.onStep(-1);
+    const back = patch.mock.lastCall?.[0];
+    expect(resolveView(back, { saved: store.getState(), today: TODAY }).period).toBe('week');
+    const month = nav({ month: '2026-12' });
+    month.on.onToday();
+    const now = month.patch.mock.lastCall?.[0];
+    expect(resolveView(now, { saved: month.store.getState(), today: TODAY }).period).toBe('month');
   });
 });

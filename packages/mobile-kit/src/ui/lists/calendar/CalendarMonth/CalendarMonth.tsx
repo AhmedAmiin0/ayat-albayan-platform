@@ -21,7 +21,7 @@ export function CalendarMonth<L extends TimedItem>(props: CalendarMonthProps<L>)
       testID="calendar-month-scroll"
       accessibilityLabel={t.teacherSchedule.monthGrid}
       style={{ flex: 1 }}
-      contentContainerStyle={{ flexGrow: 1 }}
+      contentContainerStyle={{ flexGrow: 1, paddingBottom: m.end }}
       onLayout={m.onLayout}
       refreshControl={props.refresh ? <RefreshControl {...props.refresh} /> : undefined}
     >

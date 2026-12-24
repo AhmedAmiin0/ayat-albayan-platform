@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, within } from '@testing-library/react-native';
+import { BottomTabBarHeightContext } from 'expo-router/js-tabs';
 import { palette } from '../../../../../theme';
 import { t } from '../../../../../lib/i18n/i18n';
 import { CalendarMonth } from '../CalendarMonth';
@@ -63,6 +64,19 @@ test('the measured height says how many rows a day holds, «+n» row included', 
   expect(on.onRows).toHaveBeenLastCalledWith(3);
   await fireEvent(screen.getByTestId('calendar-month-scroll'), 'layout', layout(900));
   expect(on.onRows).toHaveBeenLastCalledWith(4);
+});
+
+test('the floating tab bar is left free: rows fit the height above it, the end pads past it', async () => {
+  const on = handlers();
+  await render(
+    <BottomTabBarHeightContext value={300}>
+      <CalendarMonth weeks={monthOf(3)} {...words} {...on} />
+    </BottomTabBarHeightContext>,
+  );
+  const scroll = screen.getByTestId('calendar-month-scroll');
+  await fireEvent(scroll, 'layout', layout(900));
+  expect(on.onRows).toHaveBeenLastCalledWith(3);
+  expect(scroll.props.contentContainerStyle).toMatchObject({ paddingBottom: 300 });
 });
 
 test('large text holds fewer rows in the same height, never less than one', async () => {

@@ -86,3 +86,14 @@ test('‹ › moves a week: the next week is asked for, and an empty week says s
     path: '/teachers/me/lessons?from=2026-10-02T21%3A00%3A00.000Z&to=2026-10-09T21%3A00%3A00.000Z',
   });
 });
+
+test('an empty day still shows her availability, beside «no lessons»', async () => {
+  mockApi.onRead(async ({ path: p }) => {
+    if (p === '/teachers/me') return me;
+    if (p.startsWith('/teachers/me/lessons')) return [];
+    return [{ id: 'a1', weekday: 4, start_time: '16:00', end_time: '20:00', tz: 'Africa/Cairo' }];
+  });
+  await renderWithQuery(<TeacherScheduleScreen />);
+  const line = await screen.findByText(new RegExp(t.teacherSchedule.noLessonsDay));
+  expect(line).toHaveTextContent(/16:00/);
+});

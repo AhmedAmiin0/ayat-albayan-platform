@@ -1,4 +1,4 @@
-import { DAY_MS } from '@ab/time';
+import { DAY_MS, MINUTE_MS } from '@ab/time';
 import { badRequest } from './errors';
 
 /** The window is the page (R-NFR-08): at most 31 days per request (docs/10 §3 Lists). */
@@ -12,12 +12,16 @@ export interface TimeWindow {
   teacherId?: string;
 }
 
+/** A window of whole local days that spans a clock change is one hour longer than its days. */
+const CLOCK_CHANGE_MS = 60 * MINUTE_MS;
+
 /** A parsed `?from&to[&teacherId]` → [from, to); 400 range_too_large past `maxDays`. */
 export function boundedWindow(
   q: { from: string; to: string; teacherId?: string | undefined },
   maxDays: number,
 ): TimeWindow {
   const w = { from: new Date(q.from), to: new Date(q.to), teacherId: q.teacherId };
-  if (w.to.getTime() - w.from.getTime() > maxDays * DAY_MS) throw badRequest('range_too_large');
+  const tooLong = w.to.getTime() - w.from.getTime() > maxDays * DAY_MS + CLOCK_CHANGE_MS;
+  if (tooLong) throw badRequest('range_too_large');
   return w;
 }

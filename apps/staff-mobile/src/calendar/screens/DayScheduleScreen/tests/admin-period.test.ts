@@ -3,6 +3,7 @@ import { ALL_TEACHERS } from '@/calendar/overview/schedule-filter';
 import {
   compactDayOf,
   monthLessonsOf,
+  monthTeacherName,
   paneOf,
   teacherOptions,
   weekLessonsOf,
@@ -98,6 +99,9 @@ test('the month keeps the filtered teachers’ lessons, by teacher id', () => {
     { id: 'a', name: 'Teacher A' },
     { id: 'b', name: 'Teacher B' },
   ]);
+  const nameOf = monthTeacherName(month.teachers);
+  expect(nameOf({ teacher_id: 'b' })).toBe('Teacher B');
+  expect(nameOf({ teacher_id: 'gone' })).toBe('');
 });
 
 test('the compact day: only the viewer’s day, unread until the week answers', () => {

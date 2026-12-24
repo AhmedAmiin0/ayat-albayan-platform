@@ -63,6 +63,10 @@ export function urlPeriod(s: ScheduleSearch): SchedulePeriod | undefined {
   return s.period ?? ANCHORS.find(([key]) => s[key] !== undefined)?.[1];
 }
 
+/** Without `view` the day style is the saved one, which may be compact. */
+const keepsTab = (view: ScheduleSearch['view'], period: SchedulePeriod | undefined) =>
+  view !== 'day' && (period === 'day' || period === undefined);
+
 const only = <T>(keep: boolean, value: T): T | undefined => (keep ? value : undefined);
 
 /**
@@ -81,7 +85,7 @@ export function parseScheduleSearch(raw: Record<string, unknown>): ScheduleSearc
     week: only(period === 'week', s.week),
     month: only(period === 'month', s.month),
     layout: only(period === 'week' || period === undefined, s.layout),
-    tab: only(s.view === 'compact' && period === 'day', s.tab),
+    tab: only(keepsTab(s.view, period), s.tab),
   };
   return Object.fromEntries(Object.entries(search).filter(isSet));
 }

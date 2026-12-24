@@ -21,7 +21,6 @@ export const TEACHER: AuthUser = { id: 'p0000000-0000-4000-8000-000000000002', e
 /** A guardian's portal login (the family's own lesson actions). */
 export const FAMILY_USER: AuthUser = { id: 'g0000000-0000-4000-8000-000000000003', email: null, role: 'guardian' };
 
-/** Sunday 2026-10-04 17:00–17:45 Riyadh, scheduled, one student, teacher link. */
 /** The test app's bearer tokens. */
 export const LESSON_USERS: Record<string, AuthUser> = {
   admin: ADMIN,
@@ -35,6 +34,7 @@ export const verifyLessonUser: TokenVerifier = async (token) => {
   return user;
 };
 
+/** Sunday 2026-10-04 17:00–17:45 Riyadh, scheduled, one student, teacher link. */
 export function lessonRow(over: Partial<LessonRow> = {}): LessonRow {
   return {
     id: LESSON_ID,

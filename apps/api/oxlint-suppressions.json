@@ -6218,11 +6218,6 @@
       "count": 8
     }
   },
-  "src/modules/sales/sales/schedule/sales-schedule.repo.ts": {
-    "stylistic/max-len": {
-      "count": 2
-    }
-  },
   "src/modules/sales/sales/schedule/sales-schedule.service.ts": {
     "stylistic/max-len": {
       "count": 1

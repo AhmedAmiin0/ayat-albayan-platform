@@ -53,11 +53,11 @@ export const teacherOptions = (teachers: readonly MonthTeacher[]) =>
     .map((tc) => ({ id: tc.id, name: teacherName(tc, locale) }))
     .sort((a, b) => a.name.localeCompare(b.name, locale));
 
-/** A month lesson's teacher name from the month's teachers. */
-export const monthTeacherName =
-  (teachers: readonly MonthTeacher[]) =>
-  (lesson: { teacher_id: string }): string =>
-    teacherOptions(teachers).find((tc) => tc.id === lesson.teacher_id)?.name ?? '';
+/** A month lesson's teacher name; the names are built once, not per lesson line. */
+export function monthTeacherName(teachers: readonly MonthTeacher[]) {
+  const names = new Map(teachers.map((tc) => [tc.id, teacherName(tc, locale)]));
+  return (lesson: { teacher_id: string }): string => names.get(lesson.teacher_id) ?? '';
+}
 
 /** The compact day: the filtered teachers' lessons on the viewer's day `date`. */
 export const compactDayOf = (

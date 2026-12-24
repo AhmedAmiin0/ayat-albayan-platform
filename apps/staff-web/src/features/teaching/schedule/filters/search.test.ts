@@ -27,6 +27,13 @@ describe('parseScheduleSearch (/admin/schedule)', () => {
     expect(parseScheduleSearch({ view: 'compact', tab: 'held' })).toEqual({ view: 'compact' });
   });
 
+  it('keeps the status tab when the compact day style is the saved one (no view in the URL)', () => {
+    expect(parseScheduleSearch({ tab: 'scheduled' })).toEqual({ tab: 'scheduled' });
+    expect(parseScheduleSearch({ week: '2026-10-10', tab: 'scheduled' })).toEqual({
+      week: '2026-10-10',
+    });
+  });
+
   it('keeps the status tab only in the compact view', () => {
     expect(parseScheduleSearch({ view: 'day', tab: 'confirmed' })).toEqual({ view: 'day' });
     expect(parseScheduleSearch({ week: '2026-10-10', tab: 'confirmed' })).toEqual({

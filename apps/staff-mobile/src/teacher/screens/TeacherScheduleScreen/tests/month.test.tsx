@@ -73,6 +73,19 @@ test('«شهر»: one read of the whole grid, today marked; a day opens that day
   expect(screen.getByRole('radio', { name: t.schedule.viewDay, checked: true })).toBeTruthy();
 });
 
+test('cancelled and excused lessons stay out of the week and the month, as before', async () => {
+  const cancelled = { ...later, status: 'cancelled_by_teacher' as const };
+  mockApi.onRead(async ({ path: p }) => {
+    if (p === '/teachers/me') return me;
+    if (p.startsWith('/teachers/me/lessons')) return [today, cancelled];
+    return [];
+  });
+  await renderWithQuery(<TeacherScheduleScreen />);
+  await fireEvent.press(await screen.findByRole('radio', { name: t.schedule.viewMonth }));
+  expect(await screen.findByTestId('calendar-today')).toBeTruthy();
+  expect(screen.getByTestId('calendar-day-2026-10-15')).not.toHaveTextContent(/ريم/);
+});
+
 test('‹ › moves a month; «اليوم» comes back', async () => {
   await renderWithQuery(<TeacherScheduleScreen />);
   await fireEvent.press(await screen.findByRole('radio', { name: t.schedule.viewMonth }));

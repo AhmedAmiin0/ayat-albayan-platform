@@ -21,6 +21,7 @@ export function CalendarWeek<L extends TimedItem>(props: CalendarWeekProps<L>) {
         testID="calendar-week-scroll"
         style={{ flex: 1 }}
         contentOffset={w.offset}
+        contentContainerStyle={{ paddingBottom: w.end }}
         refreshControl={props.refresh ? <RefreshControl {...props.refresh} /> : undefined}
       >
         <View style={{ flexDirection: 'row', height: w.height }}>

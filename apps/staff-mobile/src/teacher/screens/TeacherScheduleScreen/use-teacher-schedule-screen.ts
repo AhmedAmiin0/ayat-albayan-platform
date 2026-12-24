@@ -10,6 +10,7 @@ import {
 } from '@/calendar';
 import { useClockCycle, useViewerTz, zoneNote } from '@/core/lib/clock';
 import { useMyAvailability, useMyLessons, useTeacherMe } from '@/teacher/lib/queries';
+import { visibleLessons } from '@/today';
 
 /**
  * Her day, week or month in her own days and clock (docs/34), read once per period and polled
@@ -26,7 +27,7 @@ export function useTeacherScheduleScreen() {
     ...p,
     tz,
     lessons,
-    shown: (lessons.data ?? []).filter((l) => l.status !== 'rescheduled'),
+    shown: visibleLessons(lessons.data ?? []),
     grid: grid.data ?? [],
     teacherTz: me.data?.tz ?? RIYADH_TZ,
     details: useLessonDetails(lessons.data),

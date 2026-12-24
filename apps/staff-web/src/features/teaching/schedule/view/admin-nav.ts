@@ -5,7 +5,8 @@ import type { AdminView } from './admin-view.types';
 
 /**
  * The switch and step handlers: each choice goes to the URL and the browser keeps what is on
- * screen (period and both styles), so a plain visit opens it again.
+ * screen (period and both styles), so a plain visit opens it again. A step back to the current
+ * period drops its anchor, so the shown period must be saved too or the saved one would win.
  */
 export function adminNav(o: {
   view: AdminView;
@@ -34,8 +35,14 @@ export function adminNav(o: {
       keep({ weekStyle });
       patch({ layout: weekStyle });
     },
-    onStep: (by: number) => patch(stepPatch(view, { by, today })),
-    onToday: () => patch(todayPatch(view, today)),
+    onStep: (by: number) => {
+      keep({});
+      patch(stepPatch(view, { by, today }));
+    },
+    onToday: () => {
+      keep({});
+      patch(todayPatch(view, today));
+    },
     onDay: (date: string) => {
       keep({ period: 'day' });
       patch(dayPatch(view, { date, today }));
