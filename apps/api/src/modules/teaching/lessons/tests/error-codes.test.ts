@@ -10,6 +10,8 @@ const CODES = [
   'not_started',
   'slot_taken',
   'rule_not_active',
+  // A group's rule: moved, extended and ended from the group's own page.
+  'series_rule',
   'no_rule',
   'no_occurrences',
   'range_too_large',

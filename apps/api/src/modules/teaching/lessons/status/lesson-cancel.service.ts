@@ -10,6 +10,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { badRequest, conflict } from '@/common/http/errors';
 import { ScheduleRepo, type RuleWithLinks } from '@/modules/teaching/scheduling/schedule.repo';
+import { refuseSeriesRule } from '@/modules/teaching/scheduling/rules/series-rule';
 import { LessonStore } from '@/modules/teaching/lessons/store/lesson-store';
 import { LessonsSettings } from '@/modules/teaching/lessons/lessons.settings';
 import { AutoHeldCorrection, isAutoHeldCorrection } from '@/modules/teaching/lessons/auto-held/auto-held-correction';
@@ -90,8 +91,9 @@ export class LessonCancelService {
     return this.endRule({ rule, from, cutoff: startOfLocalDay(from, rule.tz), body, actor });
   }
 
-  /** Cancels the rule's open lessons from `cutoff` and ends it, in one transaction. */
+  /** Cancels the rule's open lessons from `cutoff` and ends it, in one transaction (409 series_rule). */
   private async endRule({ rule, from, cutoff, body, actor }: EndRule): Promise<string[]> {
+    refuseSeriesRule(rule);
     const open = await this.store.queries.openOfRule(rule.id, cutoff);
     const ctx = await this.context(body);
     // ponytail: the open list is read before the RPC locks the rule, so a lesson the daily job

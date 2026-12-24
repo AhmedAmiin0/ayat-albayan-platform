@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { planEarningSync, type SyncEarning, type SyncInput } from './earning-sync';
+import { planEarningSync } from './earning-sync';
+import type { SyncEarning, SyncInput, SyncLesson } from './earning-sync';
 
 const RATES = { 30: 50, 45: 70, 60: 90, 90: null };
 const earning = (patch: Partial<SyncEarning> = {}): SyncEarning => ({
@@ -87,5 +88,41 @@ describe('planEarningSync: the lesson stops counting (corrected report)', () => 
 
   it('late → completed again after the owner turned late off: back to counted', () => {
     expect(planEarningSync(input({ status: 'completed', earning: earning() }))).toMatchObject({ kind: 'update' });
+  });
+});
+
+describe('planEarningSync: a group lesson whose rule carries its own pay', () => {
+  const group = (pay: SyncLesson['rulePay'], heads = 3): SyncInput => {
+    const base = input();
+    return { ...base, lesson: { ...base.lesson, rulePay: pay, heads } };
+  };
+
+  it('a fixed sum wins over the rate of the teacher', () => {
+    expect(planEarningSync(group({ fixedMinor: 12_050 }))).toEqual({
+      kind: 'insert',
+      rate: 120.5,
+      amount: 120.5,
+    });
+  });
+
+  it('a sum per child is multiplied by the children on the lesson', () => {
+    expect(planEarningSync(group({ headMinor: 2_550 }))).toMatchObject({ amount: 76.5 });
+    expect(planEarningSync(group({ headMinor: 2_550 }, 0))).toMatchObject({ amount: 0 });
+  });
+
+  it('without its own pay the rate of the teacher stays', () => {
+    expect(planEarningSync(group(null))).toMatchObject({ amount: 70 });
+  });
+
+  it('an earning already written keeps its amount when a child leaves later', () => {
+    const written = earning({ rate: 76.5, amount: 76.5 });
+    const later = group({ headMinor: 2_550 }, 2);
+    expect(planEarningSync({ ...later, earning: written })).toMatchObject({ amount: 76.5 });
+  });
+
+  it('a lesson that does not count pays nothing, whatever the rule says', () => {
+    const off = group({ fixedMinor: 12_050 });
+    const cancelled = { ...off, lesson: { ...off.lesson, status: 'cancelled' } };
+    expect(planEarningSync(cancelled)).toEqual({ kind: 'none' });
   });
 });

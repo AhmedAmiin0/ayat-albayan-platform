@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readerOf } from '@/common/settings/settings.fakes';
 import { conflict } from '@/common/http/errors';
-import { ruleRow } from '@/modules/teaching/scheduling/scheduling.fakes';
+import { ruleRow, seatRuleRow, SERIES_ID } from '@/modules/teaching/scheduling/scheduling.fakes';
 import type { ScheduleRepo } from '@/modules/teaching/scheduling/schedule.repo';
 import { LessonCancelService } from '@/modules/teaching/lessons/status/lesson-cancel.service';
 import type { LessonRow } from '@/modules/teaching/lessons/store/lesson-row';
@@ -127,5 +127,17 @@ describe('LessonCancelService.cancelRule — POST /schedule-rules/:id/cancel', (
     await expect(service.cancelRule({ ruleId: RULE_ID, body: { by: 'admin', reason: 'x' }, actor: ADMIN })).rejects.toMatchObject({
       response: { code: 'rule_not_active' },
     });
+  });
+
+  it('409 series_rule for the rule of a group, from a lesson or the rule: nothing is written', async () => {
+    const { service, writer } = setup();
+    rules.rule.mockResolvedValue(seatRuleRow());
+    const refused = { status: 409, response: { code: 'series_rule', series_id: SERIES_ID } };
+    const whole = body({ scope: 'rule' });
+    await expect(service.cancel({ lessonId: LESSON_ID, body: whole, actor: ADMIN })).rejects.toMatchObject(refused);
+    const rest = { by: 'admin' as const, reason: 'x' };
+    await expect(service.cancelRule({ ruleId: RULE_ID, body: rest, actor: ADMIN })).rejects.toMatchObject(refused);
+    expect(writer.apply).not.toHaveBeenCalled();
+    expect(await service.cancel({ lessonId: LESSON_ID, body: body(), actor: ADMIN })).toEqual([LESSON_ID]);
   });
 });

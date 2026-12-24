@@ -1,4 +1,5 @@
 export * from './chargeable';
+export * from './counted-on';
 export * from './conflicts';
 export * from './state-machine/state-machine';
 export * from './series/time-edit';
