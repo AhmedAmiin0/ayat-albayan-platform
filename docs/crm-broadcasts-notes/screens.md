@@ -101,7 +101,7 @@ A new kit piece needs a test first and a `Name.showcase.tsx` (CLAUDE.md rule 17)
 - The real campaign's groups were about package state, a held trial, and «our message is the last one and older than 2 days» (facts.md). None of these can be said with that shape. There are also no tags yet.
 - The rules for who is left out are not in it either.
 - So the audience step needs its own rules and its own **count read** on the server: how many get it, how many are left out, and why. A contacts filter can be one of its sources.
-- 100 picks cover the small groups (11 and 57), not 309 or 1,021.
+- 100 picks cover only the two small groups, not the two large ones.
 
 ## 3. Routes, menus, loading a section
 

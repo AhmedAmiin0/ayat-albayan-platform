@@ -62,6 +62,11 @@ open screens.
   API fills `p_excluded` from the TypeScript lists that already decide it, `isCodeBound`
   (`shared/messaging/templates/author/code-bound.ts:15-22`) and the own-button templates
   (`shared/messaging/templates/restricted-templates.ts:22-26`), so no list is copied into SQL.
+  `p_excluded` also holds every key of `AUTOMATIC_KEYS` (`S/send-stale.ts:122`; reminders,
+  `follow_up_slots`, `renewal_due`, `lesson_rating`): the automatic-messages switch fails a queued
+  row of those keys with `created_by` null (`S/sender.due.ts:82-96`), and `staleReason` drops a
+  `follow_up_slots` row that carries a `lead_id` (`S/send-stale.ts:48-53`). A broadcast row has
+  both, so such a template must never be picked, even if Meta approves it as marketing later.
   Reason: these are the rows the sender will send (templates map §4); the owner chose marketing only
   (choice 1).
 - The template sync is not touched. It never writes `category`
@@ -203,8 +208,8 @@ batch with `p_only` = the batch's contacts. So a count always equals what is sen
   fill the main lane), `scheduled_for now()`, `expires_at = least(broadcast.expires_at, end of
   today's hours)`, `created_by` null, `dedup_key = 'broadcast:' || broadcast_id || ':' ||
   recipient_id || ':' || try_no`. `created_by` null keeps a waiting chat «pending»; the template is
-  not in `AUTOMATIC_KEYS`, so the automatic-messages switch does not hold it (`S/send-stale.ts:122-150`,
-  `S/sender.due.ts:82-96`).
+  never in `AUTOMATIC_KEYS` (rule 1 excludes those keys), so the automatic-messages switch and the
+  follow-up stale check never touch it (`S/send-stale.ts:122-150`, `S/sender.due.ts:82-96`).
 - Quiet hours (choice 3): two settings, a start and an end hour on the same academy day. The API
   computes `in_hours` and `hours_end` in `academy_timezone` with `wallInstant`
   (`packages/time/src/zone/zoned.ts:45`) and server time. Outside them nothing is fed and
