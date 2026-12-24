@@ -23,7 +23,7 @@ const isOpening = (move: PipelineMove): move is PipelineMove & { reason: Opening
   move.kind === 'action' && (move.reason === 'book_trial' || move.reason === 'subscribe');
 
 /** What a stage row says: a button label (and what it opens), or the reason it is closed. */
-export function rowWords(
+function rowWords(
   move: PipelineMove,
   clock: PipelineClock,
 ): { name: string; button: string | null; hint: string | null; why: string } {

@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { pipelineParamsSchema } from '@/inbox/leads/pipeline';
 
-export const INBOX_VIEWS = ['threads', 'leads', 'pipeline', 'calls'] as const;
+const INBOX_VIEWS = ['threads', 'leads', 'pipeline', 'calls'] as const;
 export const inboxViewSchema = z.enum(INBOX_VIEWS);
 /** The views of the conversations screen. */
 export type InboxView = z.infer<typeof inboxViewSchema>;

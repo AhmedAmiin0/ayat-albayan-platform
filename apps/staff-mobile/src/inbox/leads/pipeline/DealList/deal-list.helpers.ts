@@ -48,7 +48,7 @@ const BODY_RULES: readonly (readonly [(r: DealReadState) => boolean, DealBodyKin
   [(r) => r.boardError !== null, 'failed'],
 ];
 
-export const bodyKind = (r: DealReadState): DealBodyKind =>
+const bodyKind = (r: DealReadState): DealBodyKind =>
   BODY_RULES.find(([applies]) => applies(r))?.[1] ?? 'loading';
 
 /** The note; over a saved list that could not be read again, the last-updated line. */
