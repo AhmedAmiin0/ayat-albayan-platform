@@ -734,6 +734,9 @@ lessons that are over do not go out any more.
    the worker again, because they remember the old switches for a minute or longer.
 3. Look into «المحادثات» for some minutes: does a message go out and arrive?
 
+A report whose PDF waited in the copy gets the PDF, but no message goes to the family: most likely the
+old platform has sent it since.
+
 What waited in the copy stays held. Most of it was sent long ago. This shows how much there is of
 each kind, for example `message|report_ready|12`:
 

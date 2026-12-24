@@ -106,7 +106,7 @@ The two lines are two **roles**, not a list: notifications is mandatory and the 
 ## B. NOTIFICATION ENGINE
 
 ### B0. Headline facts
-1. **No pg_cron / pg-boss.** Every scheduled producer is an in-process timer in the one API instance (`modules/reminders/ticker.ts`: "Move to pg_cron / pg-boss when the API scales out"). DB-side producers are only the booking/reschedule RPCs that insert `messages` rows in the same transaction.
+1. **No pg_cron.** Every scheduled producer is an in-process timer in the one worker (`common/jobs/ticker`). DB-side producers are only the booking/reschedule RPCs that insert `messages` rows in the same transaction.
 2. **Two pipelines.** WhatsApp: the `public.messages` table is the queue (`status='queued'`, unique `dedup_key`), drained by `MessageSender` (`whatsapp/message.sender.ts`, 50 rows per pass `:16`, every 30 s `whatsapp/sender-timing.ts:2`). Bell + web push + Expo: `PushService` (`common/push/push.service.ts`) writes one `push_notifications` row (dedup `{kind}:{subject}:{profile_id}`, `:37`) then fans out without awaiting (`push.channels.ts`). **Email: none** (`me/account.auth.ts:20` "no SMTP").
 3. **Gates.** Every WhatsApp send: notifications line configured + `settings.messaging_enabled` (`send-gate.ts:24-26`), plus `WA_ALLOWED_RECIPIENTS`. While closed, rows stay queued.
 4. **`auto_messages_enabled`** governs only `AUTOMATIC_KEYS` = reminder keys + `follow_up_slots` + `renewal_due` + `lesson_rating` with `created_by` null (`whatsapp/send-stale.ts:96`). OFF: jobs don't queue them and the sender fails queued ones `auto_off`. Booking confirmations, `report_ready`, `teacher_new_student`, meeting invites and admin sends are not affected.
@@ -254,7 +254,7 @@ Access rule throughout: clients read through RLS, the API (service_role) does ev
 | `teachers.meeting_mode` | 490 | — | — |
 | permissions (`role_permissions` rows) | 220:59-79 | 300, 360, 380, 433 | — |
 
-**Not present:** no pg_cron / pg-boss / outbox tables (`messages` is the queue); no per-person notification preference table; no line column on media; seed (`seed.sql`) has no rows — templates, settings and permissions come from migration INSERTs (`free_trial_invite`, `welcome_greeting` arrive from Meta sync).
+**Not present:** no pg_cron, and WhatsApp stays out of `work_items` (`messages` is its queue); no per-person notification preference table; no line column on media; seed (`seed.sql`) has no rows — templates, settings and permissions come from migration INSERTs (`free_trial_invite`, `welcome_greeting` arrive from Meta sync).
 
 ### D11. Everything that bakes in exactly two lines
 1. `290:15` enum; 2. `290:17` `messages.line`; 3–4. `290:40-42,54` one `v_threads` column per line, binary `is distinct from 'chat'`; 5. `340:18` template `line` default; 6. `340:29-33` two-way backfill; 7. `382:18` and 8. `460:32` seed literals; 9. secret allow-list `WA_*` + `WA_CHAT_*` (`310:32`, `380:53`, `450:16`); 10. `WA_PROVIDER`/`WA_CHAT_PROVIDER` documented only (DB accepts any key); 11. comments in 290, 340, 460. No CHECK, index or RLS policy references `line`; no index on either `line` column; no SQL RPC sets `line` (the API decides).

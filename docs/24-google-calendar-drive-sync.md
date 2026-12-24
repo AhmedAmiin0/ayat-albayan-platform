@@ -123,7 +123,7 @@ RLS on every table, service-role writes, admin read):
   summary sheet to suggest student ↔ folder/sheet links; suggest teacher ↔ calendar by name. Nothing is
   used until an admin confirms the mapping (`PUT /admin/google/teachers/:id`, `PUT /admin/google/students/:id`).
 - Producers enqueue `google_sync_items` on lesson create/update/cancel/status change (platform-origin only),
-  and on report submit; a pg-boss job (and a daily reconcile at 05:00 Riyadh for the window) processes them.
+  and on report submit; a clock in the worker (and a daily reconcile at 05:00 Riyadh for the window) processes them.
   In `dry_run` it records the planned request (method, target, payload summary) and does nothing in Google.
 - Calendar writes: one single event per lesson (no series), teacher calendar + main calendar copy, the
   formats of §1 (title, description lines, location, 30-min popup), tz `Asia/Riyadh`; unmapped teacher →
@@ -174,7 +174,7 @@ to live (stub) ⇒ events created on the stub; cancel ⇒ deleted; submit a repo
   `google_sync_reconcile`) and `20261022000612_push_kind_google.sql` (bell kind `google_sync_alert`).
   The mapping tables carry no FK to students / teachers: `merge_students` deletes the merged student and
   `clear:demo` refuses cascades into its tables.
-- **Worker**: in-process and single-flight like the report-PDF job (not pg-boss): the claim is a row-locked
+- **Worker**: in-process and single-flight, on its own table and not in `work_items`: the claim is a row-locked
   compare-and-set with a claim token, so a second instance only shares the work; poll 60 s (`GOOGLE_SYNC_POLL_MS`
   in e2e), daily reconcile 05:00 Riyadh, kicked after every admin action. The worker re-checks the origin, so a
   lesson queued during an import run is never written.

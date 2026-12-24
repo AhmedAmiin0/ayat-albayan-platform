@@ -10,7 +10,7 @@ export interface DrainSummary {
 /**
  * The consumer side of domain events. Producers always write public.domain_events in SQL, inside
  * their own transaction (enqueue_domain_event), so the outbox stays the source of truth whatever
- * delivers it. A queue-library adapter (pg-boss, BullMQ) relays outbox rows into its queue.
+ * delivers it. Heavy work never runs in a handler: it is a row in work_items (common/jobs/work).
  * Every adapter passes testing/event-transport.contract.ts.
  */
 export interface EventTransport {

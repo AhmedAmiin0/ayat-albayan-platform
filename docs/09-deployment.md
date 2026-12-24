@@ -67,6 +67,24 @@ One worker at a time runs the background jobs, held by a **worker lease** in the
 - **Rollback:** to code with the label, its `roll.sh` hands over the same way; to code from before the lease, `rollback.sh` builds it, stops every worker, then runs its `roll.sh`, so a worker without the lease never runs beside one that holds it.
 - **Left open:** a run in flight when the lease is lost (a stalled database) can finish beside the next holder's first pass; the row claims and dedup keys stay the wall there. During the overlap the name `ayat-worker` answers from both containers, so a kick may land on the waiting one and wait for the holder's poll.
 
+### Heavy work (`work_items`)
+
+Work that is slow, or comes in masses, is a row in `work_items` first (migration `20261231000100_work_items.sql`; RLS on, no policy, functions for the service role only), written in the same commit as the change that needs it. So a stopped or killed process loses nothing. Code: `apps/api/src/common/jobs/work/`. Today one kind uses it: `report.paper`, the PDF of a lesson report.
+
+- **A turn:** `claim_work` hands an item to one process and counts the try; the hold lasts the kind's limit (`report.paper`: 2 minutes, plus 10 s). `finish_work` ends the turn and counts only with the token of that hold, so a process that comes back late changes nothing. A hold that ended (a killed process) is free again and the next one starts over.
+- **Tries:** `report.paper` gets three tries, 10 s and 60 s apart; then the item is `failed`, the report shows that it failed, and the admins get one bell a day. A stop for a deploy gives the item back at once and uses no try.
+- **At once:** a lane (`paper`: 1) keeps its limit over all processes, for the count is taken in the database.
+- **Upkeep** (`work-upkeep`, every 10 min): removes items a week after they ended (failed ones after 90 days), ends those nobody could take within 14 days, asks again for reports that wait without an item, and lets its own heartbeat go stale (the bell of a stopped job) when an item could run for an hour and nobody took it.
+
+| Variable | Unset | Meaning |
+|---|---|---|
+| `WORK_DELIVERY` | `table` | what hands the rows to their takers; `table` = the worker reads the table every 5 s and at once after a «run now» |
+| `WORK_OFF` | nothing is off | kinds nobody takes, comma-separated. `report.paper` = the **way back**: the timer from before prints the reports, from the same rows |
+
+**Way back without a release:** put `WORK_OFF=report.paper` into the server's `.env`, then run the deploy workflow with `env_only`. Reports that wait are printed by the old timer; their items stay and end as `too_late` after 14 days without a bell. Taking the line out again (and another `env_only`) hands the work back; a report that was printed meanwhile is not printed again.
+
+**Look** (SQL editor, reads only): `select * from work_health();` gives per kind what waits, what is in hand, what failed, and since when the oldest one waits.
+
 ### Shared cache (Redis, inert until `REDIS_URL`)
 
 Owner 2026-10-27: «Add redis for server caching». Code in `apps/api/src/common/cache/` (`SharedCache`, a `CacheStore` with a Redis and an in-memory implementation). **`REDIS_URL` unset = the in-memory store: every cache stays per process, exactly as before.** Set (`redis://ayat-redis:6379` on the compose network, bootstrap env only, never in the database), every API copy and the worker share:
@@ -206,7 +224,7 @@ Teachers 24/7 (owner 2026-10-12): migration 320 seeds `settings.teachers_always_
 
 ## Report PDFs (Chromium in the API image)
 
-Lesson report PDFs (R-REP-03) are rendered by the job runner (`ayat-worker` on staging, never an API copy) by `playwright-core` (pinned to `1.63.0`, browser build chromium-1243, the same one the e2e suite installs). `chromium.launch()` takes no executable path: playwright-core finds the browser through `PLAYWRIGHT_BROWSERS_PATH`.
+Lesson report PDFs (R-REP-03) are work items of the kind `report.paper` («Heavy work» above), rendered by the job runner (`ayat-worker` on staging, never an API copy) by `playwright-core` (pinned to `1.63.0`, browser build chromium-1243, the same one the e2e suite installs). `chromium.launch()` takes no executable path: playwright-core finds the browser through `PLAYWRIGHT_BROWSERS_PATH`.
 
 - **API image** (`apps/api/Dockerfile`): the runtime stage sets `PLAYWRIGHT_BROWSERS_PATH=/ms-playwright` and runs `playwright-core/cli.js install --with-deps --only-shell chromium` (headless shell + system libraries), plus `fonts-hosny-amiri` as a fallback font and `fonts-noto-color-emoji` for the country flag on the price list PDF. The PDF embeds its own Amiri and IBM Plex Sans Arabic, so the container needs no other text fonts.
 - **e2e (CI runner)**: leave `PLAYWRIGHT_BROWSERS_PATH` unset; playwright-core uses the default cache (`~/.cache/ms-playwright` on the Linux runner), filled by ci.yml's «Install the browser (only on a cache miss)» step (`pnpm --filter e2e exec playwright install chromium`). Never on the owner's PC.

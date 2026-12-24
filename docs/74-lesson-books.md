@@ -39,7 +39,7 @@ admin library and room on web), then PR B (both phone apps, OTA only). Phase 2 a
   (`/book-at?page=n&v=<version>`); its limits (256 MB, /tmp 96 MB) come from
   book-render-bench.yml. A phone sends at most 15 MB (no file-system module in its builds). On «uploaded» the API reads the first bytes
   (`%PDF-`), never trusting the name or the client's type, then queues the job.
-- Job `books.render` (pg-boss, singleton key `book:<id>:<version>`, so a repeat does nothing new):
+- Job `books.render` (one per `book:<id>:<version>`, so a repeat does nothing new):
   `pdfinfo` for the page count, then `pdftoppm -jpeg -jpegopt quality=80 -scale-to-x 1280
   -scale-to-y -1` one page at a time (poppler-utils is already in the API image), thumbnails at
   320 px, and `manifest.json` with each page's width and height. A locked or broken file ends
