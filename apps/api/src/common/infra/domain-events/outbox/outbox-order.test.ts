@@ -31,7 +31,15 @@ describe('oldestFirst', () => {
     expect(ids(oldestFirst(rows))).toEqual(['.123', '.1234', '.123456', '.123457']);
   });
 
-  it('compares moments, not texts: a whole second comes before its fraction', () => {
+  it('compares moments, not texts: a later clock can be the earlier moment', () => {
+    const rows = [
+      row('09:00 UTC', '2026-11-23T09:00:00+00:00'),
+      row('08:00 UTC', '2026-11-23T10:00:00+02:00'),
+    ];
+    expect(ids(oldestFirst(rows))).toEqual(['08:00 UTC', '09:00 UTC']);
+  });
+
+  it('puts a whole second before its fraction', () => {
     const rows = [
       row('half', '2026-11-23T08:00:00.5+00:00'),
       row('whole', '2026-11-23T08:00:00+00:00'),
