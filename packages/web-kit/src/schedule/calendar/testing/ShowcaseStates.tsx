@@ -11,10 +11,10 @@ export function ShowcaseStates({ states }: { states: readonly [string, ReactNode
           aria-label={f.key}
           dir={f.dir}
           data-theme={f.theme}
-          className="grid gap-6 bg-card p-3 text-ink"
+          className="grid min-w-0 gap-6 bg-card p-3 text-ink"
         >
           {states.map(([name, node]) => (
-            <section key={name} aria-label={`${f.key} ${name}`} className="grid gap-2">
+            <section key={name} aria-label={`${f.key} ${name}`} className="grid min-w-0 gap-2">
               <h3 className="text-xs font-semibold text-ink-3">{name}</h3>
               {node}
             </section>

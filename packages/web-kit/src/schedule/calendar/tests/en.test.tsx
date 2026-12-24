@@ -27,7 +27,9 @@ it('reads in English with 12-hour axis labels', () => {
     </div>,
   );
   expect(screen.getByRole('button', { name: 'Open Sunday 4 October, Lessons: 1' })).toBeTruthy();
-  expect(screen.getByRole('button', { name: /Student A with Teacher B/ })).toBeTruthy();
+  expect(screen.getByRole('button', { name: /Student A with Teacher B/ }).textContent).toContain(
+    '5:00 PM',
+  );
   expect(screen.getByRole('region', { name: en.scheduleViews.weekGrid }).textContent).toContain(
     '5 PM',
   );

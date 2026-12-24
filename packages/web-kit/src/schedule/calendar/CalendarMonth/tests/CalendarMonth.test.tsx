@@ -35,6 +35,23 @@ describe('CalendarMonth', () => {
     expect(onDay).toHaveBeenCalledWith(SUNDAY);
   });
 
+  it('heads each weekday with its short name below sm and its full name above', () => {
+    draw([]);
+    const root = screen.getByRole('group', { name: t.teacherSchedule.monthGrid });
+    expect(within(root).getByText('س').className).toContain('sm:hidden');
+    expect(within(root).getByText('السبت').className).toContain('max-sm:hidden');
+  });
+
+  it('gives every line and «+n» a 44px target at every width', () => {
+    draw(['A', 'B', 'C', 'D', 'E'].map((id, i) => at(id, 16 + i)));
+    const targets = [
+      ...screen.getAllByRole('button', { name: /^Student/ }),
+      screen.getByRole('button', { name: /أخرى/ }),
+    ];
+    for (const b of targets) expect(b.className).toMatch(/(^| )min-h-11( |$)/);
+    for (const b of targets) expect(b.className).not.toContain('sm:min-h-8');
+  });
+
   it('shows the lines that fit, each a named button, then «+n» opening the day', () => {
     const { onLesson, onDay } = draw([
       at('A', 16),
@@ -45,12 +62,12 @@ describe('CalendarMonth', () => {
     ]);
     const lines = screen.getAllByRole('button', { name: /^Student/ });
     expect(lines.map((l) => l.textContent)).toEqual([
-      '13:00Student A · Teacher B',
-      '14:00Student B · Teacher B',
-      '15:00Student C · Teacher B',
+      '4:00 مStudent A · Teacher B',
+      '5:00 مStudent B · Teacher B',
+      '6:00 مStudent C · Teacher B',
     ]);
     expect(lines[0]?.getAttribute('aria-label')).toBe(
-      'Student A مع Teacher B، الأحد 4 أكتوبر 13:00، مؤكدة',
+      'Student A مع Teacher B، الأحد 4 أكتوبر 4:00 م، مؤكدة',
     );
     fireEvent.click(lines[1] as HTMLElement);
     expect(onLesson).toHaveBeenCalledWith(expect.objectContaining({ id: 'B' }), SUNDAY);

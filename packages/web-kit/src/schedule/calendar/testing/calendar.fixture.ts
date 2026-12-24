@@ -1,5 +1,8 @@
 import { weekGrid } from '@ab/client-core';
 import { periodDays } from '@ab/schedule';
+import { clockOf } from '@ab/time';
+import { clockCycle } from '@ab/web-kit/lib/clock';
+import { locale } from '@ab/web-kit/lib/i18n/locale';
 import type { CalendarEntry } from '@ab/web-kit/schedule/calendar/calendar.types';
 
 export interface FixtureLesson {
@@ -33,8 +36,9 @@ const LOOK = {
   cancelled: { tone: 'bad', glyph: 'struck', label: 'ملغاة' },
 } as const;
 
+/** The time as the screens print it: 12-hour, read in Riyadh. */
 export const fixtureEntry = (l: FixtureLesson): CalendarEntry => ({
-  time: l.starts_at.slice(11, 16),
+  time: clockOf(new Date(l.starts_at), { tz: ZONE, cycle: clockCycle(), locale }),
   title: l.student,
   detail: l.teacher,
   status: LOOK[l.status],

@@ -9,6 +9,7 @@ import {
   hourText,
   minuteText,
   openDayLabel,
+  weekdayShort,
 } from '@ab/web-kit/schedule/calendar/calendar-text';
 
 const ENTRY = {
@@ -32,6 +33,11 @@ describe('calendar text', () => {
 
   it('names a day by its weekday and date', () => {
     expect(dayTitle('2026-10-03')).toBe('السبت 3 أكتوبر');
+  });
+
+  it('has a short weekday for a narrow month head', () => {
+    expect(weekdayShort('2026-10-03')).toBe('س');
+    expect(weekdayShort('2026-10-07')).toBe('ر');
   });
 
   it('speaks a lesson with its students, teacher, day, time and status', () => {

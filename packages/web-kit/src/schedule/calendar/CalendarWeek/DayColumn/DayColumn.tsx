@@ -4,7 +4,7 @@ import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { EntryButton } from '@ab/web-kit/schedule/calendar/EntryButton';
 import { blockBox, hourMarks, minuteTop } from '@ab/web-kit/schedule/calendar/week-geometry';
 import { GroupButton } from '@ab/web-kit/schedule/calendar/CalendarWeek/GroupButton';
-import { spanLabel } from './day-column.helpers';
+import { blockShape, spanLabel } from './day-column.helpers';
 import type { DayColumnProps } from './DayColumn.types';
 
 /** One day: its hour lines, its blocks at their time and column, and the line for now. */
@@ -26,7 +26,7 @@ export function DayColumn<L extends TimedItem>(props: DayColumnProps<L>) {
         block.kind === 'lesson' ? (
           <EntryButton
             key={block.key}
-            shape="block"
+            shape={blockShape(block.columns)}
             entry={entry(block.span.item)}
             label={spanLabel(block.span, { entry: entry(block.span.item), date: day.date })}
             style={blockBox(block, hours)}

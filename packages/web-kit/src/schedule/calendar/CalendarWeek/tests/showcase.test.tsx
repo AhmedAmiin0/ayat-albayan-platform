@@ -11,12 +11,18 @@ it('draws every state in every direction and theme, each block a named 44px butt
     const frame = screen.getByRole('region', { name: key });
     expect(frame.getAttribute('dir')).toBe(key.slice(0, 3));
     expect(frame.getAttribute('data-theme')).toBe(key.slice(4));
+    expect(frame.className).toContain('min-w-0');
     const state = (name: string) => screen.getByRole('region', { name: `${key} ${name}` });
+    expect(state('one lesson').className).toContain('min-w-0');
     expect(within(state('empty')).queryAllByRole('button', { name: /Student/ })).toHaveLength(0);
     const group = within(state('side by side and a group')).getByRole('button', {
       name: /^3 حلقات/,
     });
     expect(group.textContent).toBe('+3');
+    const beside = within(state('side by side and a group')).getByRole('button', {
+      name: /Student A/,
+    });
+    expect(beside.children[1]?.textContent).toBe('Student A');
     const short = within(state('short lesson, 44px target')).getByRole('button', {
       name: /Student A/,
     });

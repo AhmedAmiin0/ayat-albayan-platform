@@ -44,7 +44,9 @@ describe('CalendarWeek', () => {
   it('a block speaks its students, teacher, day, time and status and opens its lesson', () => {
     const { onLesson } = draw([aLesson({ id: 'A', date: SUNDAY, hour: 17 })]);
     const a = block('Student A');
-    expect(a.getAttribute('aria-label')).toBe('Student A مع Teacher B، الأحد 4 أكتوبر 14:00، مؤكدة');
+    expect(a.getAttribute('aria-label')).toBe(
+      'Student A مع Teacher B، الأحد 4 أكتوبر 5:00 م، مؤكدة',
+    );
     expect(a.textContent).toContain('مؤكدة');
     expect([a.style.top, a.style.height]).toEqual(['0%', '25%']);
     fireEvent.click(a);

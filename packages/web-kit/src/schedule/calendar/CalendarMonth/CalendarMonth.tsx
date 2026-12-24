@@ -1,5 +1,5 @@
 import { t } from '@ab/web-kit/lib/i18n/i18n';
-import { weekdayName } from '@ab/web-kit/schedule/calendar/calendar-text';
+import { weekdayName, weekdayShort } from '@ab/web-kit/schedule/calendar/calendar-text';
 import type { CalendarMonthProps } from './CalendarMonth.types';
 import { MonthCell } from './MonthCell';
 import { useCalendarMonth } from './use-calendar-month';
@@ -26,7 +26,8 @@ export function CalendarMonth<L extends { id: string }>(props: CalendarMonthProp
             key={cell.date}
             className="truncate bg-page px-1 py-1.5 text-2xs font-semibold text-ink-3"
           >
-            {weekdayName(cell.date)}
+            <span className="sm:hidden">{weekdayShort(cell.date)}</span>
+            <span className="max-sm:hidden">{weekdayName(cell.date)}</span>
           </div>
         ))}
       </div>

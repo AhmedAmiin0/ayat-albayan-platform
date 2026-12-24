@@ -34,10 +34,7 @@ export function MonthCell<L extends { id: string }>(props: MonthCellProps<L>) {
           type="button"
           aria-label={fillSlots(t.scheduleViews.moreLabel, { n: String(cell.more) })}
           onClick={() => props.onDay(cell.date)}
-          className={cn(
-            QUIET,
-            'min-h-11 text-2xs font-semibold text-lapis max-sm:hidden sm:min-h-8',
-          )}
+          className={cn(QUIET, 'min-h-11 text-2xs font-semibold text-lapis max-sm:hidden')}
         >
           {more}
         </button>

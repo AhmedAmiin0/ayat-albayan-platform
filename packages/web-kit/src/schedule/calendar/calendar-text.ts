@@ -26,6 +26,13 @@ export const minuteText = (minute: number): string =>
 export const weekdayName = (date: string): string =>
   dateText(noon(date), { tz: 'UTC', locale }, { weekday: 'long' });
 
+/** Arabic has no shorter weekday than the full one but its one-letter form: «س» for Saturday. */
+const SHORT_WEEKDAY = { ar: 'narrow', en: 'short' } as const;
+
+/** The weekday for a head too narrow for the full name, e.g. «س» or «Sat». */
+export const weekdayShort = (date: string): string =>
+  dateText(noon(date), { tz: 'UTC', locale }, { weekday: SHORT_WEEKDAY[locale] });
+
 /** The weekday and date, e.g. Saturday 3 October. */
 export const dayTitle = (date: string): string => `${weekdayName(date)} ${dayMonthLabel(date)}`;
 
