@@ -10,9 +10,11 @@ jest.mock('expo-router', () => ({ router: { push: (href: unknown) => mockPush(hr
 
 const DAYS = [{ weekday: 0, startTimeLocal: '18:30' }];
 const course = { teacherName: 'فاطمة', days: DAYS, tz: 'Asia/Riyadh', endsOn: '2026-11-24' };
+const PAID = { lessonsTotal: 8, used: 0, left: 8, paid: 1, owed: 1, currency: 'SAR' };
+const ACTIVE = { ...PAID, status: 'active' as const, projectedEndAt: null };
 const card = (over: Partial<CourseCardView> = {}): CourseCardView => ({
   subscriptionId: 'sub-1',
-  package: null,
+  package: ACTIVE,
   course: null,
   upcoming: [],
   ...over,
@@ -40,10 +42,15 @@ test('a package with no course: «احجز أيام الحلقات الآن» op
   });
 });
 
-test('a course already booked, no package, or the card not read: nothing to book', async () => {
+test('booked, no package, not paid, no lesson left or not read: nothing to book', async () => {
   const { rerender } = await renderWithQuery(<BookCourseButton studentId="s1" card={booked} />);
   expect(screen.queryByRole('button', name)).toBeNull();
-  await rerender(<BookCourseButton studentId="s1" card={card({ subscriptionId: null })} />);
+  await rerender(<BookCourseButton studentId="s1" card={card({ package: null })} />);
+  expect(screen.queryByRole('button', name)).toBeNull();
+  const unpaid = card({ package: { ...ACTIVE, status: 'unpaid' } });
+  await rerender(<BookCourseButton studentId="s1" card={unpaid} />);
+  expect(screen.queryByRole('button', name)).toBeNull();
+  await rerender(<BookCourseButton studentId="s1" card={card({ package: { ...ACTIVE, left: 0 } })} />);
   expect(screen.queryByRole('button', name)).toBeNull();
   await rerender(<BookCourseButton studentId="s1" card={undefined} />);
   expect(screen.queryByRole('button', name)).toBeNull();

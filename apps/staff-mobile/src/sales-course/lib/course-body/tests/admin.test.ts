@@ -1,7 +1,7 @@
 import { bookingRequestSchema } from '@ab/shared';
 import { maryam, SUN_17, THU_18 } from '@/booking/testing/fixtures';
 import { courseView, SUB_ID } from '@/sales-course/testing/fixtures';
-import { courseBlock, courseRequest } from './course-body';
+import { courseBlock, courseRequest } from '@/sales-course/lib/course-body/course-body';
 
 const REQ = '99999999-9999-4999-8999-999999999999';
 const custom = courseView({

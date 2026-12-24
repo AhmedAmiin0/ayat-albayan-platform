@@ -22,6 +22,14 @@ import type { PrepareOptions, Prepared } from './booking.planner';
 /** One existing student: the only booking a subscription is read for. */
 const oneStudent = z.object({ studentIds: z.tuple([z.uuid()]) });
 
+/** A course of one existing student, the only booking a package is named for; else 400. */
+function courseStudent(req: BookingRequest): string {
+  const one = oneStudent.safeParse(req);
+  const course = bookingKindOf(req) === 'package';
+  if (!one.success || !course) throw httpError(HttpStatus.BAD_REQUEST, 'course_mismatch');
+  return one.data.studentIds[0];
+}
+
 /** The package the admin books the course of (BookingRequest.subscriptionId). */
 const named = z.object({ subscriptionId: z.uuid() });
 
@@ -81,11 +89,7 @@ export class BookingCourse {
 
   /** 409 subscription_required / course_exists / course_finished, 400 course_mismatch. */
   private async ofPackage(req: BookingRequest, subscriptionId: string): Promise<PrepareOptions> {
-    const one = oneStudent.safeParse(req);
-    if (!one.success || bookingKindOf(req) !== 'package') {
-      throw httpError(HttpStatus.BAD_REQUEST, 'course_mismatch');
-    }
-    const studentId = one.data.studentIds[0];
+    const studentId = courseStudent(req);
     const [found, status] = await Promise.all([
       this.courses.subscription(studentId, subscriptionId),
       this.packages.status(subscriptionId),

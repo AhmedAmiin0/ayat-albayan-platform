@@ -36,13 +36,24 @@ beforeEach(() => {
 });
 afterEach(() => jest.useRealTimers());
 
-test('a renewal saved: «احجز أيام الحلقات الآن» goes on to the course wizard', async () => {
+test('a renewal saved active: «احجز أيام الحلقات الآن» goes on to the course wizard', async () => {
+  mockApi.onWrite(async ({ path }) =>
+    path === '/subscriptions/quote' ? quote : { ...saved('new-sub'), status: 'active' },
+  );
   await save();
   await fireEvent.press(screen.getByRole('button', course));
   expect(mockReplace).toHaveBeenCalledWith({
     pathname: '/inbox/sales-course',
     params: { studentId: CHILD },
   });
+});
+
+test('saved unpaid: no booking yet, the wizard would ask for the payment first', async () => {
+  mockApi.onWrite(async ({ path }) =>
+    path === '/subscriptions/quote' ? quote : { ...saved('new-sub'), status: 'unpaid' },
+  );
+  await save();
+  expect(screen.queryByRole('button', course)).toBeNull();
 });
 
 test('staff who cannot book (no booking.write): only the way back', async () => {

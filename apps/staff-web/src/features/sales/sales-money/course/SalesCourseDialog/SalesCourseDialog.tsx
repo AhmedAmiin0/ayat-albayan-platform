@@ -24,22 +24,13 @@ import { ContinueChoice } from '@/features/sales/sales-money/course/ContinueChoi
 import { CourseSaved } from '@/features/sales/sales-money/course/CourseSaved';
 import { SalesPackageCancel } from '@/features/sales/sales-money/course/SalesPackageCancel';
 import { SalesRunningCourse } from '@/features/sales/sales-money/course/SalesRunningCourse';
+import { CourseBlocked } from './CourseBlocked';
 import type { SalesCourseDialogProps } from './SalesCourseDialog.types';
 import { useSalesCourseDialog } from './use-sales-course-dialog';
 
 const noop = () => undefined;
 
 type Choice = 'continue' | 'other' | null;
-
-/** Why she can't book it herself. */
-function CourseBlocked({ view }: { view: SalesCourseView }) {
-  return (
-    <p role="status" className="rounded-md bg-sunk px-3.5 py-2.5 text-sm">
-      {t.booking.courseBlocked[view.blocked ?? 'subscription_required']}
-    </p>
-  );
-}
-
 
 /** The previous days prefilled when she continues (or adjusts them); else null (the empty picker). */
 const wizardStart = (plan: ContinuePlan | null, continuing: boolean): ContinuePlan | null =>
@@ -92,12 +83,13 @@ function CourseBooking({ view, draft, onClose }: BookingProps) {
 function CourseBody({ view, onClose }: { view: SalesCourseView; onClose: () => void }) {
   const draft = courseDraft(view);
   // The admin changes a running course from its card, not here.
-  const current = useBookingMode() === 'sales' ? view.current : null;
+  const mode = useBookingMode();
+  const current = mode === 'sales' ? view.current : null;
   const running = current && view.blocked === 'course_exists';
   const body = draft ? (
     <CourseBooking view={view} draft={draft} onClose={onClose} />
   ) : running ? null : (
-    <CourseBlocked view={view} />
+    <CourseBlocked view={view} mode={mode} />
   );
   if (!current) return body;
   return (

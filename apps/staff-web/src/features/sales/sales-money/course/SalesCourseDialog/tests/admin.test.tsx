@@ -90,7 +90,8 @@ describe('the admin books a package’s course days (R-ASST-01, R-SCH-06)', () =
     renderWithClient(
       <SalesCourseDialog studentId={COURSE_STUDENT_ID} onClose={vi.fn()} mode="admin" />,
     );
-    expect(await screen.findByText(t.booking.courseBlocked.subscription_required)).toBeTruthy();
+    const text = t.booking.courseBlockedAdmin.subscription_required;
+    expect(await screen.findByText(text)).toBeTruthy();
     expect(screen.queryByRole('button', { name: t.booking.next })).toBeNull();
   });
 });

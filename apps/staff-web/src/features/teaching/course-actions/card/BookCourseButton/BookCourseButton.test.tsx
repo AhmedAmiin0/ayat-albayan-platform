@@ -15,9 +15,13 @@ vi.mock('@/features/sales/sales-money', () => ({
   ),
 }));
 
+const ACTIVE = {
+  ...{ status: 'active' as const, lessonsTotal: 8, used: 0, left: 8, paid: 1, owed: 1 },
+  ...{ currency: 'SAR', projectedEndAt: null },
+};
 const PACKAGE: CourseCardView = {
   subscriptionId: 'sub1',
-  package: null,
+  package: ACTIVE,
   course: null,
   upcoming: [],
 };
@@ -55,13 +59,22 @@ describe('«احجز أيام الحلقات الآن» on the course card (R-AS
     expect(book()).toBeNull();
   });
 
+  it('not for an unpaid package nor one with no lesson left', () => {
+    const unpaid = { ...PACKAGE, package: { ...ACTIVE, status: 'unpaid' as const } };
+    const { rerender } = render(<BookCourseButton studentId="s1" card={unpaid} tree="admin" />);
+    expect(book()).toBeNull();
+    const used = { ...PACKAGE, package: { ...ACTIVE, left: 0 } };
+    rerender(<BookCourseButton studentId="s1" card={used} tree="admin" />);
+    expect(book()).toBeNull();
+  });
+
   it('not once a course is booked, nor without a package, nor while the card loads', () => {
     const { rerender } = render(
       <BookCourseButton studentId="s1" card={{ ...PACKAGE, course: COURSE }} tree="admin" />,
     );
     expect(book()).toBeNull();
     rerender(
-      <BookCourseButton studentId="s1" card={{ ...PACKAGE, subscriptionId: null }} tree="admin" />,
+      <BookCourseButton studentId="s1" card={{ ...PACKAGE, package: null }} tree="admin" />,
     );
     expect(book()).toBeNull();
     rerender(<BookCourseButton studentId="s1" card={undefined} tree="admin" />);

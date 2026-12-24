@@ -31,11 +31,8 @@ interface Read {
  * request's lesson length; the package size sent is ignored (the rule gets the package's own).
  */
 export function assertNamedPackage({ sub, status, durationMin }: Read): CourseSubscription {
-  refuseFirst([
-    check(sub === null || status !== 'active', HttpStatus.CONFLICT, 'subscription_required'),
-    check(sub?.duration !== durationMin, HttpStatus.BAD_REQUEST, 'course_mismatch'),
-  ]);
-  if (!sub) throw httpError(HttpStatus.CONFLICT, 'subscription_required');
+  if (!sub || status !== 'active') throw httpError(HttpStatus.CONFLICT, 'subscription_required');
+  refuseFirst([check(sub.duration !== durationMin, HttpStatus.BAD_REQUEST, 'course_mismatch')]);
   return sub;
 }
 

@@ -2,8 +2,8 @@ import { bookingRequestSchema } from '@ab/shared';
 import { counted } from '@ab/core';
 import { maryam, SUN_17, THU_18, TUE_17 } from '@/booking/testing/fixtures';
 import { t } from '@ab/mobile-kit';
-import { courseBlock, courseEnd, courseRequest } from './course-body';
-import { courseFixedText, courseRows } from './course-summary';
+import { courseBlock, courseEnd, courseRequest } from '@/sales-course/lib/course-body/course-body';
+import { courseFixedText, courseRows } from '@/sales-course/lib/course-summary';
 import { courseView, STUDENT_ID } from '@/sales-course/testing/fixtures';
 
 const R24 = { tz: 'Asia/Riyadh', cycle: '24' } as const;

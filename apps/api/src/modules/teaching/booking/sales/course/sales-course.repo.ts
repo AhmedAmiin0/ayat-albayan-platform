@@ -16,6 +16,10 @@ function toSubscription(row: SubscriptionRow): CourseSubscription {
   return { ...row, duration };
 }
 
+const OPEN: readonly OpenStatus[] = ['unpaid', 'active'];
+type OpenStatus = 'unpaid' | 'active';
+type Found = CourseSubscription | null;
+
 /** How many unpaid / active packages the course looks through (a family has one or two). */
 const SUBSCRIPTIONS_READ = 10;
 
@@ -57,10 +61,11 @@ export class SalesCourseRepo {
    * The subscription the course books: the newest unpaid or active one, or (a
    * family with two packages books the older one too) the newest WITHOUT a course of its own. Not
    * for a student with an imported course (a rule with no subscription_id): its old packages were
-   * taught on that course and look unbooked. null without any.
+   * taught on that course and look unbooked. null without any. `statuses`: ['active'] = paid only.
    */
-  async subscription(studentId: string, only?: string): Promise<CourseSubscription | null> {
-    const [all, imported] = await Promise.all([this.openPackages(studentId), this.imported(studentId)]);
+  async subscription(studentId: string, only?: string, statuses = OPEN): Promise<Found> {
+    const read = [this.openPackages(studentId, statuses), this.imported(studentId)] as const;
+    const [all, imported] = await Promise.all(read);
     // `only`: that package (a draft booked on its payment).
     const subs = only === undefined ? all : all.filter((r) => r.id === only);
     const row = (imported ? undefined : subs.find((r) => r.rules.length === 0)) ?? subs[0];
@@ -69,12 +74,12 @@ export class SalesCourseRepo {
     return toSubscription(sub);
   }
 
-  private async openPackages(studentId: string) {
+  private async openPackages(studentId: string, statuses: readonly OpenStatus[]) {
     const data = rows(await this.db
       .from('subscriptions')
       .select('id, package, duration, lessons_total, lessons_used_before, starts_on, rules:schedule_rules(id)')
       .eq('student_id', studentId)
-      .in('status', ['unpaid', 'active'])
+      .in('status', statuses)
       .order('created_at', { ascending: false })
       .limit(SUBSCRIPTIONS_READ));
     return data;

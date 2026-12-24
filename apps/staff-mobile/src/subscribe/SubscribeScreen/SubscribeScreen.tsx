@@ -123,7 +123,7 @@ export function SubscribeScreen() {
         {save.isSuccess ? (
           <SavedPanel
             onBack={back}
-            onCourse={books ? () => router.replace(wizard) : undefined}
+            onCourse={books && save.data.status === 'active' ? () => router.replace(wizard) : undefined}
           />
         ) : (
           <Button

@@ -74,10 +74,11 @@ describe('GET /booking/course — staff who book see the wizard view', () => {
     expect((await view('booker')).statusCode).toBe(200);
   });
 
-  it('a package not active yet is subscription_required; a booked one course_exists', async () => {
-    drafts.status.mockResolvedValue('unpaid');
+  it('only an active package is read (none: subscription_required); a booked one course_exists', async () => {
+    course.subscription.mockResolvedValue(null);
     expect((await view('admin')).json().blocked).toBe('subscription_required');
-    drafts.status.mockResolvedValue('active');
+    expect(course.subscription).toHaveBeenCalledWith(S1, undefined, ['active']);
+    course.subscription.mockResolvedValue(SUB);
     course.subscriptionBooked.mockResolvedValue(true);
     expect((await view('admin')).json().blocked).toBe('course_exists');
   });

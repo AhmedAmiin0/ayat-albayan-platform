@@ -23,11 +23,11 @@ import { courseBlock } from './sales-course.rules';
 interface Viewer {
   holds: boolean;
   anyCount: boolean;
-  activeOnly: boolean;
+  statuses: readonly ('unpaid' | 'active')[];
 }
 
-const SALES: Viewer = { holds: true, anyCount: false, activeOnly: false };
-const ADMIN: Viewer = { holds: false, anyCount: true, activeOnly: true };
+const SALES: Viewer = { holds: true, anyCount: false, statuses: ['unpaid', 'active'] };
+const ADMIN: Viewer = { holds: false, anyCount: true, statuses: ['active'] };
 
 /**
  * The course wizard's view: the student, the subscription to book, its days a week, why not
@@ -55,7 +55,7 @@ export class CourseViews {
   private async read(studentId: string, viewer: Viewer): Promise<SalesCourseView> {
     const student = await this.queries.student(studentId);
     const [sub, rules, rows] = await Promise.all([
-      this.queries.subscription(studentId),
+      this.queries.subscription(studentId, undefined, viewer.statuses),
       this.queries.rules(studentId),
       this.queries.courseRules(studentId),
     ]);
@@ -64,13 +64,13 @@ export class CourseViews {
     const subscriptionId = sub ? sub.id : null;
     const { previous, current } = courseFacts({ rows, now, subscriptionId, booked });
     const from = firstFreeDay(previous, wallParts(now.toISOString(), student.tz).date);
-    const [held, open] = await Promise.all([this.holdOf(sub, previous), this.isOpen(sub, viewer)]);
+    const held = await this.holdOf(sub, previous);
     const block = courseBlock({ sub, rules, today: from, booked, anyCount: viewer.anyCount });
     return asResponse(salesCourseViewSchema, {
       student,
       subscription: sub,
       perWeek: sub && courseDaysPerWeek(sub),
-      blocked: open ? block : 'subscription_required',
+      blocked: block,
       // A saved draft first: its picks, never the older course's, are the ones to edit.
       previous: held.prefill ?? previous,
       current,
@@ -89,11 +89,6 @@ export class CourseViews {
     const [hold, draft] = await Promise.all([this.drafts.held(sub.id), this.drafts.get(sub.id)]);
     const prefill = draft ? draftCourse(draft.request, sub, previous) : null;
     return { hold, draft: draft ? { saved_at: draft.savedAt } : null, prefill };
-  }
-
-  private async isOpen(sub: CourseSubscription | null, viewer: Viewer): Promise<boolean> {
-    if (!sub || !viewer.activeOnly) return true;
-    return (await this.drafts.status(sub.id)) === 'active';
   }
 }
 

@@ -2,7 +2,7 @@ import { courseOpensOn, prefillDays, type SalesCourseView } from '@ab/shared';
 import { describe, expect, it } from 'vitest';
 import { dateLabel } from '@/features/teaching/schedule';
 import { t, locale } from '@ab/web-kit';
-import { adjustText, continueFits, continuePlan, continueText } from './course-continue';
+import { adjustText, continuePlan, continueText } from './course-continue';
 import { courseDraft } from './course-draft';
 import { COURSE_SUB, COURSE_VIEW, NEXT_SUN, NEXT_WED, PREVIOUS, RENEWAL_VIEW } from './course-fixture';
 
@@ -105,14 +105,5 @@ describe('«تابِع بنفس الأيام»: a renewal’s plan (owner 2026-1
     expect(up).toMatch(/الباقة الجديدة 3 أيام في الأسبوع، فعدّل الأيام السابقة لتصبح 3 أيام أو أقل$/);
     expect(down).toMatch(/الباقة الجديدة يوم واحد في الأسبوع، فعدّل الأيام السابقة لتصبح يومًا واحدًا$/);
     for (const text of [up, down]) expect(text).not.toContain('أضف');
-  });
-});
-
-describe('continueFits: the previous days fit the new plan', () => {
-  it('up to the plan’s days a week; the admin’s custom count (null) takes any number', () => {
-    expect(continueFits(RENEWAL_VIEW)).toBe(true);
-    expect(continueFits({ ...RENEWAL_VIEW, perWeek: 1 })).toBe(false);
-    expect(continueFits({ ...RENEWAL_VIEW, perWeek: null })).toBe(true);
-    expect(continueFits(COURSE_VIEW)).toBe(false);
   });
 });

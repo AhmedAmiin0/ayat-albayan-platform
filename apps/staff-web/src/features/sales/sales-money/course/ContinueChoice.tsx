@@ -1,10 +1,10 @@
-import type { SalesCourseView } from '@ab/shared';
+import { continueFits, type SalesCourseView } from '@ab/shared';
 import { useQuery } from '@tanstack/react-query';
 import { Button, FormAlert, t, useClock, useViewerTz } from '@ab/web-kit';
 import { bookingTeachersQuery } from '@/features/teaching/booking/api';
 import type { BookingDraft } from '@/features/teaching/booking/draft/draft';
 import { useBookingMode } from '@/features/teaching/booking';
-import { adjustText, continueFits, continueText } from './course-continue';
+import { adjustText, continueText } from './course-continue';
 
 export interface ContinueChoiceProps {
   view: SalesCourseView;
