@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<title>تقرير البث · الهاتف</title>
+<title>تقرير البث · متوقف · الهاتف</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -31,21 +31,23 @@ button{font-family:inherit;cursor:pointer}
 <header style="padding: 12px 8px 6px; display: flex; align-items: center; gap: 4px">
 <a href="BroadcastPhoneList.dc.html" class="ib" aria-label="رجوع" style="background: transparent"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
 <div style="display: flex; flex-direction: column; min-width: 0; flex: 1">
-<h1 style="margin: 0; font-size: 18px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">عرض الشتاء: لم يردّوا على رسالتنا</h1>
-<span style="font-size: 13px; color: #047857">قيد الإرسال · يُستأنف الساعة 10:00</span>
+<h1 style="margin: 0; font-size: 18px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">عرض الشتاء: قالوا إنهم سيشتركون</h1>
+<span style="font-size: 13px; color: #a14b06">متوقف · نفد رصيد رقم الدردشة</span>
 </div>
 <button type="button" class="ib" aria-label="إجراءات البث"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button>
 </header>
-<div style="padding: 4px 16px 0"><div class="bar" aria-hidden="true"><span style="width: 26%; background: #15803d"></span><span style="width: 6%; background: #047857"></span><span style="width: 68%; background: #c8d2cd"></span></div></div>
-<div role="group" aria-label="تصفية حسب النتيجة" class="strip" style="display: flex; gap: 6px; padding: 10px 16px; overflow-x: auto; scrollbar-width: none">
-<button type="button" class="pill" aria-pressed="true" style="display: inline-flex; align-items: center; gap: 6px; border: 2px solid #047857;"><span aria-hidden="true" style="color: #17201c; font-weight: 700"></span>الكل 640</button><button type="button" class="pill" aria-pressed="false" style="display: inline-flex; align-items: center; gap: 6px;"><span aria-hidden="true" style="color: #15803d; font-weight: 700">✓✓</span>وصلت 168</button><button type="button" class="pill" aria-pressed="false" style="display: inline-flex; align-items: center; gap: 6px;"><span aria-hidden="true" style="color: #047857; font-weight: 700">✓</span>أُرسلت 38</button><button type="button" class="pill" aria-pressed="false" style="display: inline-flex; align-items: center; gap: 6px;"><span aria-hidden="true" style="color: #77857d; font-weight: 700">○</span>في الانتظار 428</button><button type="button" class="pill" aria-pressed="false" style="display: inline-flex; align-items: center; gap: 6px;"><span aria-hidden="true" style="color: #b91c1c; font-weight: 700">✕</span>فشلت 6</button>
+<div role="status" style="margin: 4px 16px 0; display: flex; flex-direction: column; gap: 10px; background: #fdf1e1; border-radius: 14px; padding: 12px 14px; font-size: 14px; line-height: 1.7">
+<span><b>توقف الإرسال: نفد رصيد رقم الدردشة.</b> لم تخرج الرسالة إلى 90 شخصًا. اشحنه ثم اضغط «متابعة الإرسال». لن يتكرر شيء.</span>
+<button type="button" class="btn p" style="flex: none">متابعة الإرسال</button>
 </div>
-<div style="flex: 1; overflow: hidden; padding: 4px 16px 100px; display: flex; flex-direction: column; gap: 10px">
-<div class="card"><div style="display: flex; align-items: center; gap: 8px"><span style="font-weight: 600; font-size: 16px; flex: 1; min-width: 0; overflow-wrap: anywhere">أم سلمى</span><span class="chip" style="background: #eaf7ee; color: #15803d">قُرئت</span></div><span style="font-size: 13px; color: #2f3a35; line-height: 1.6">اليوم 10:12</span></div>
-<div class="card"><div style="display: flex; align-items: center; gap: 8px"><span style="font-weight: 600; font-size: 16px; flex: 1; min-width: 0; overflow-wrap: anywhere">أبو حمزة</span><span class="chip" style="background: #fdecec; color: #b91c1c">فشلت</span></div><span style="font-size: 13px; color: #2f3a35; line-height: 1.6">رسائل تسويقية كثيرة لهذا الشخص من ميتا. تُعاد المحاولة بعد يوم.</span></div>
-<div class="card"><div style="display: flex; align-items: center; gap: 8px"><span style="font-weight: 600; font-size: 16px; flex: 1; min-width: 0; overflow-wrap: anywhere">أم عبدالرحمن</span><span class="chip" style="background: #eaf7ee; color: #15803d">وصلت</span></div><span style="font-size: 13px; color: #2f3a35; line-height: 1.6">اليوم 10:11</span></div>
-<div class="card"><div style="display: flex; align-items: center; gap: 8px"><span style="font-weight: 600; font-size: 16px; flex: 1; min-width: 0; overflow-wrap: anywhere">أم ريم</span><span class="chip" style="background: #fdf1e1; color: #a14b06">ربما أُرسلت</span></div><span style="font-size: 13px; color: #2f3a35; line-height: 1.6">قد تكون خرجت، فلا تُعاد تلقائيًا. افتح المحادثة للتأكد.</span></div>
-<div class="card"><div style="display: flex; align-items: center; gap: 8px"><span style="font-weight: 600; font-size: 16px; flex: 1; min-width: 0; overflow-wrap: anywhere">أبو يزن</span><span class="chip" style="background: #ebf0ed; color: #2f3a35">في الانتظار</span></div><span style="font-size: 13px; color: #2f3a35; line-height: 1.6">في الدفعة التالية</span></div>
+<div role="group" aria-label="تصفية حسب النتيجة" class="strip" style="display: flex; gap: 6px; padding: 10px 16px; overflow-x: auto; scrollbar-width: none">
+<button type="button" class="pill" aria-pressed="true" style="display: inline-flex; align-items: center; gap: 6px; border: 2px solid #047857;"><span aria-hidden="true" style="color: #17201c; font-weight: 700"></span>الكل 256</button><button type="button" class="pill" aria-pressed="false" style="display: inline-flex; align-items: center; gap: 6px;"><span aria-hidden="true" style="color: #b91c1c; font-weight: 700">✕</span>فشلت 7</button><button type="button" class="pill" aria-pressed="false" style="display: inline-flex; align-items: center; gap: 6px;"><span aria-hidden="true" style="color: #15803d; font-weight: 700">✓✓</span>وصلت 96</button><button type="button" class="pill" aria-pressed="false" style="display: inline-flex; align-items: center; gap: 6px;"><span aria-hidden="true" style="color: #0284c7; font-weight: 700">✓</span>أُرسلت 24</button><button type="button" class="pill" aria-pressed="false" style="display: inline-flex; align-items: center; gap: 6px;"><span aria-hidden="true" style="color: #77857d; font-weight: 700">○</span>في الانتظار 90</button><button type="button" class="pill" aria-pressed="false" style="display: inline-flex; align-items: center; gap: 6px;"><span aria-hidden="true" style="color: #a14b06; font-weight: 700">?</span>ربما أُرسلت 1</button>
+</div>
+<div style="flex: 1; overflow: hidden; padding: 4px 16px 24px; display: flex; flex-direction: column; gap: 10px">
+<div class="card"><div style="display: flex; align-items: center; gap: 8px"><span style="font-weight: 600; font-size: 16px; flex: 1; min-width: 0; overflow-wrap: anywhere">أم سلمى</span><span class="chip" style="background: #fdecec; color: #b91c1c">✕ فشلت</span></div><span style="font-size: 13px; color: #2f3a35; line-height: 1.6">بلغ حدّ ميتا لرسائل التسويق. أعد المحاولة بعد يوم.</span></div>
+<div class="card"><div style="display: flex; align-items: center; gap: 8px"><span style="font-weight: 600; font-size: 16px; flex: 1; min-width: 0; overflow-wrap: anywhere">أم عبدالرحمن</span><span class="chip" style="background: #eaf7ee; color: #15803d">✓✓ قُرئت</span></div><span style="font-size: 13px; color: #2f3a35; line-height: 1.6">اليوم 10:11</span></div>
+<div class="card"><div style="display: flex; align-items: center; gap: 8px"><span style="font-weight: 600; font-size: 16px; flex: 1; min-width: 0; overflow-wrap: anywhere">أم ريم</span><span class="chip" style="background: #fdf1e1; color: #a14b06">? ربما أُرسلت</span></div><span style="font-size: 13px; color: #2f3a35; line-height: 1.6">قد تكون خرجت، فلا تُعاد تلقائيًا. افتح المحادثة للتأكد.</span></div>
+<div class="card"><div style="display: flex; align-items: center; gap: 8px"><span style="font-weight: 600; font-size: 16px; flex: 1; min-width: 0; overflow-wrap: anywhere">أبو يزن</span><span class="chip" style="background: #ebf0ed; color: #2f3a35">○ في الانتظار</span></div><span style="font-size: 13px; color: #2f3a35; line-height: 1.6">يُرسل بعد متابعة الإرسال</span></div>
 </div>
 
 </div>

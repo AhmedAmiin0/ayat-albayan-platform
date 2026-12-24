@@ -732,7 +732,7 @@ The log holds ids, counts and reasons, never a phone.
   the key and `inbox.read`, sales, teacher, assistant); the 409s; the job skips while off, logs no
   phone, survives a failing pass; `isBroadcastRow` keeps the per-row bell and the webhook bell silent
   and leaves the pause bells; the bubble retry refusal; the sections service pauses on off; the
-  listener lifts the hold on a resume from `no_balance` only.
+  feeder lifts the hold once after a resume from `no_balance`, and never otherwise.
 - **Pure** (shared, Stryker): the schemas, `feed-input` (hours, the academy's day start in UTC, room,
   cap), `isBroadcastRow`, the outcome map, the whole-message stop rule, the retry codes.
 - **Browser** (`e2e/tests/messaging/crm-broadcasts.spec.ts`, `…-layout.spec.ts`): a campaign end to
