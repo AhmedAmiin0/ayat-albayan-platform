@@ -6,6 +6,7 @@ import { BUCKETS } from '@/common/storage/storage.paths';
 import { minioStore } from '@/common/storage/store/s3-client';
 import { SupabaseStore } from '@/common/storage/store/objects.supabase';
 import { loadEnv, validOverlay } from '@/config/env/env';
+import { serverDb } from '@/config/env/env.supabase';
 import { storageEnv } from '@/config/env/env.storage';
 import { copyToMinio, tallyLine } from './storage-copy.plan';
 
@@ -13,7 +14,7 @@ import { copyToMinio, tallyLine } from './storage-copy.plan';
 
 async function main(): Promise<void> {
   const boot = loadEnv(process.env);
-  const db = createClient<Database>(boot.SUPABASE_URL, boot.SUPABASE_SERVICE_ROLE_KEY, {
+  const db = createClient<Database>(boot.SUPABASE_URL, serverDb(boot).key, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
   setIntegrationOverlay(

@@ -3,6 +3,7 @@ import { isIntegrationSecretKey } from '@ab/catalog';
 import { createClient } from '@supabase/supabase-js';
 import { IntegrationConfigRepo } from '@/common/configuration/integrations/integration-config.repo';
 import { loadEnv } from '@/config/env/env';
+import { serverDb } from '@/config/env/env.supabase';
 import { importEnv, type ImportStore } from './import-env';
 
 // `pnpm --filter api config:import-env` (local), or inside the API container:
@@ -12,7 +13,7 @@ import { importEnv, type ImportStore } from './import-env';
 
 async function main(): Promise<void> {
   const env = loadEnv(process.env);
-  const db = createClient<Database>(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, {
+  const db = createClient<Database>(env.SUPABASE_URL, serverDb(env).key, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
   const queries = new IntegrationConfigRepo(db);
