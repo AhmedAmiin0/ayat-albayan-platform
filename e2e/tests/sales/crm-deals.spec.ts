@@ -52,6 +52,8 @@ test.describe('custom pipelines and deals', () => {
     await setSetting('crm_pipeline_source', 'custom');
   });
   test.afterEach(async () => {
+    // A skipped project wrote nothing, and resetting the academy-wide source would race the run.
+    if (test.info().project.name !== 'desktop') return;
     await setSetting('crm_pipeline_source', 'lead_status');
     await setSetting('crm_pipeline_enabled', false);
     await withSql((sql) => dropDeals(sql, { pipeline: pipeline.id, phones: [phone] }));
