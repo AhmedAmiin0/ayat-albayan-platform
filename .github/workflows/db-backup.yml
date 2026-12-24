@@ -1,17 +1,15 @@
-# Nightly copy of the production database OUTSIDE Supabase (docs/backups.md): pg_dump of the
-# public and auth schemas, encrypted with the owner's age PUBLIC key before it touches the disk,
-# kept as a workflow artifact for 90 days. The repository is public: only the encrypted file is
-# ever stored, and the log never shows the URL, the host or any row.
-# Switched off until the db-backup environment has the BACKUP_AGE_RECIPIENT variable and a DB URL
-# (its SUPABASE_DB_URL secret, else the repository's STAGING_DATABASE_URL): until then every run
-# ends green with a notice, unless the repository variable BACKUP_REQUIRED is true: then a missing
-# URL fails the run, and GitHub emails the owner about the failed scheduled run.
+# The copy of the production database OUTSIDE Supabase (docs/backups.md): one dump a day, locked
+# with the owner's age PUBLIC key before it touches the disk, kept at three places. The repository
+# and this log are public: only locked files are kept, and no secret key, no row and no address of
+# the database or of the second company is ever printed.
+# GitHub starts planned runs hours late or not at all, so there are six starts; the job «plan»
+# reads the last runs and decides: a new dump, the same file again for a store that missed it, or
+# nothing. A dump costs traffic of the database: no start makes one without that plan.
 name: db-backup
 
 on:
   schedule:
-    # 02:17 UTC: after the reports and reminders of the evening, off the hour (GitHub's busy minute).
-    - cron: '17 2 * * *'
+    - cron: '17 1,5,9,13,17,21 * * *'
   workflow_dispatch:
 
 permissions:
@@ -22,80 +20,158 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      action: ${{ steps.decide.outputs.action }}
+      run: ${{ steps.decide.outputs.run }}
+      stores: ${{ steps.decide.outputs.stores }}
+      late: ${{ steps.decide.outputs.late }}
+      week_mb: ${{ steps.decide.outputs.week_mb }}
+      week_hours: ${{ steps.decide.outputs.week_hours }}
+      reason: ${{ steps.decide.outputs.reason }}
+      attempt: ${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - uses: ./.github/actions/pnpm-store
+      - run: pnpm i --frozen-lockfile --filter @ab/scripts
+
+      - name: Read the last runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+        run: bash tools/scripts/storage/database/backup/plan/facts.sh "$RUNNER_TEMP/runs"
+
+      - name: Decide
+        id: decide
+        env:
+          RUN_ID: ${{ github.run_id }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          if ! node tools/scripts/storage/database/backup/plan/cli.ts "$RUNNER_TEMP/runs" \
+            >> "$GITHUB_OUTPUT"; then
+            why="the list of the last runs cannot be right: no dump is made on a guess"
+            echo "::error::$why (docs/backups.md)"
+            exit 1
+          fi
+          grep -E '^(action|stores|reason)=' "$GITHUB_OUTPUT"
+
+  # The job with the secrets: no package from npm, no action but GitHub's own. The plan finds this
+  # job's steps by name in older runs (plan/plan.schemas.ts): a renamed step loses its past.
+  # No «${{ }}» in a condition of several lines: with a space around it, it is always true.
   dump:
+    needs: plan
+    if: ${{ needs.plan.outputs.action == 'dump' || needs.plan.outputs.action == 'refill' }}
     runs-on: ubuntu-24.04
     environment: db-backup
     timeout-minutes: 60
-    env:
-      # The migrations' repository secret is the same production session-pooler URL.
-      DB_URL: ${{ secrets.SUPABASE_DB_URL || secrets.STAGING_DATABASE_URL }}
-      AGE_RECIPIENT: ${{ vars.BACKUP_AGE_RECIPIENT }}
-      # Supabase runs Postgres 17: pg_dump must be at least the server's version.
-      PG_MAJOR: ${{ vars.BACKUP_PG_MAJOR || '17' }}
-      BACKUP_REQUIRED: ${{ vars.BACKUP_REQUIRED }}
-      # The Free plan caps the database at 500 MB: warn while there is still room to act.
-      SIZE_WARN_MB: 400
-      SIZE_CAP_MB: 500
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      on: ${{ steps.switch.outputs.on }}
+      mb: ${{ steps.measure.outputs.mb }}
+      kept: ${{ steps.make.outcome == 'success' && (steps.github.outcome == 'success'
+        || steps.minio.outcome == 'success' || steps.second.outcome == 'success') }}
+      # A variable of the environment is visible only here: the last job binds none.
+      other_mb: ${{ vars.DB_OTHER_PROJECTS_MB }}
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: tools/scripts/storage/database/backup
+
       - name: Check the switch
         id: switch
-        run: |
-          if [ -n "${DB_URL:-}" ] && [ -n "${AGE_RECIPIENT:-}" ]; then echo "on=true" >> "$GITHUB_OUTPUT"; exit 0; fi
-          missing="the SUPABASE_DB_URL secret or the BACKUP_AGE_RECIPIENT variable is missing from the db-backup environment (docs/backups.md)"
-          [ "${BACKUP_REQUIRED:-}" = "true" ] && { echo "::error::db-backup is required (BACKUP_REQUIRED=true) but $missing"; exit 1; }
-          echo "::notice::db-backup is off: add the SUPABASE_DB_URL secret and the BACKUP_AGE_RECIPIENT variable to the db-backup environment (docs/backups.md)"
-          echo "on=false" >> "$GITHUB_OUTPUT"
+        env:
+          HAS_DB_URL: ${{ (secrets.SUPABASE_DB_URL || secrets.STAGING_DATABASE_URL) != '' }}
+          HAS_MINIO: ${{ vars.BACKUP_MINIO_URL != '' }}
+          HAS_SECOND: ${{ secrets.BACKUP_SECOND_URL != '' }}
+          HAS_WATCH: ${{ secrets.BACKUP_WATCH_URL != '' }}
+          AGE_RECIPIENT: ${{ vars.BACKUP_AGE_RECIPIENT }}
+          BACKUP_REQUIRED: ${{ vars.BACKUP_REQUIRED }}
+          PLAN_ATTEMPT: ${{ needs.plan.outputs.attempt }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: bash tools/scripts/storage/database/backup/switch.sh
 
       - name: Install pg_dump and age
         if: ${{ steps.switch.outputs.on == 'true' }}
+        timeout-minutes: 5
+        env:
+          # pg_dump must be at least as new as the server.
+          PG_MAJOR: ${{ vars.BACKUP_PG_MAJOR || '17' }}
         run: |
-          sudo install -d /usr/share/postgresql-common/pgdg
-          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
-          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt noble-pgdg main" \
+          key=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc
+          bin="/usr/lib/postgresql/${PG_MAJOR}/bin"
+          sudo install -d "$(dirname "$key")"
+          sudo curl -fsSL --retry 3 --retry-all-errors -o "$key" \
+            https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=$key] https://apt.postgresql.org/pub/repos/apt noble-pgdg main" \
             | sudo tee /etc/apt/sources.list.d/pgdg.list > /dev/null
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq "postgresql-client-${PG_MAJOR}" age > /dev/null
-          echo "PG_DUMP=/usr/lib/postgresql/${PG_MAJOR}/bin/pg_dump" >> "$GITHUB_ENV"
-          echo "PSQL=/usr/lib/postgresql/${PG_MAJOR}/bin/psql" >> "$GITHUB_ENV"
-          "/usr/lib/postgresql/${PG_MAJOR}/bin/pg_dump" --version
+          # Without the program there is no copy: a short fault of the package server is waited out.
+          again=(-o Acquire::Retries=3)
+          sudo apt-get "${again[@]}" update -qq
+          sudo apt-get "${again[@]}" install -y -qq "postgresql-client-${PG_MAJOR}" age > /dev/null
+          echo "PG_DUMP=$bin/pg_dump" >> "$GITHUB_ENV"
+          echo "PSQL=$bin/psql" >> "$GITHUB_ENV"
+          "$bin/pg_dump" --version
 
       - name: Log the database size
-        if: ${{ steps.switch.outputs.on == 'true' }}
-        run: |
-          # psql's own message may name the host: it is dropped, the dump step reports the failure.
-          bytes="$("$PSQL" --dbname="$DB_URL" -Atc 'select pg_database_size(current_database())' 2> /dev/null || true)"
-          [[ "$bytes" =~ ^[0-9]+$ ]] || { echo "::warning::could not read the database size"; exit 0; }
-          mb=$(( bytes / 1024 / 1024 ))
-          echo "database size: ${mb} MB"
-          [ "$bytes" -gt $(( SIZE_WARN_MB * 1024 * 1024 )) ] || exit 0
-          echo "::warning::the database is ${mb} MB, above ${SIZE_WARN_MB} MB: the Supabase Free plan turns the database read-only past ${SIZE_CAP_MB} MB (docs/backups.md)"
+        id: measure
+        if: ${{ steps.switch.outputs.on == 'true' && needs.plan.outputs.action == 'dump' }}
+        timeout-minutes: 2
+        # A size that cannot be read must never cost the night its copy.
+        continue-on-error: true
+        env:
+          DB_URL: ${{ secrets.SUPABASE_DB_URL || secrets.STAGING_DATABASE_URL }}
+        run: bash tools/scripts/storage/database/backup/measure.sh
 
       - name: Dump and encrypt
-        if: ${{ steps.switch.outputs.on == 'true' }}
-        run: |
-          set -euo pipefail
-          umask 077
-          mkdir -p backup
-          name="ayat-db-$(date -u +%Y-%m-%dT%H%MZ).dump.age"
-          err="$RUNNER_TEMP/pg_dump.err"
-          bytes="$RUNNER_TEMP/pg_dump.bytes"
-          # The plain dump only ever flows through the pipe into age; its byte count is kept.
-          if ! "$PG_DUMP" --dbname="$DB_URL" --format=custom --no-owner --no-privileges \
-            --schema=public --schema=auth 2> "$err" \
-            | tee >(wc -c > "$bytes") | age -r "$AGE_RECIPIENT" > "backup/$name"; then
-            # pg_dump's own message may name the host: only its line count is shown.
-            echo "::error::pg_dump or age failed ($(wc -l < "$err") error lines kept out of the log); test the connection from a trusted machine (docs/backups.md)"
-            exit 1
-          fi
-          # The count is written by a side process: give it a moment to land.
-          for _ in $(seq 50); do [ -s "$bytes" ] && break; sleep 0.1; done
-          plain="$(tr -d ' ' < "$bytes")"
-          if [ "${plain:-0}" -eq 0 ]; then echo "::error::pg_dump wrote nothing"; exit 1; fi
-          (cd backup && sha256sum "$name" > "$name.sha256")
-          echo "backup: $name, $(stat -c%s "backup/$name") bytes encrypted"
+        id: make
+        if: ${{ steps.switch.outputs.on == 'true' && needs.plan.outputs.action == 'dump' }}
+        timeout-minutes: 20
+        env:
+          DB_URL: ${{ secrets.SUPABASE_DB_URL || secrets.STAGING_DATABASE_URL }}
+          AGE_RECIPIENT: ${{ vars.BACKUP_AGE_RECIPIENT }}
+        run: bash tools/scripts/storage/database/backup/dump.sh
 
+      # Both also run without pg_dump and age: the file is locked already. The check runs after a
+      # failed download too, because only its red line says what to do.
+      - name: Fetch the file of the last dump
+        if: >-
+          !cancelled() && steps.switch.outputs.on == 'true'
+          && needs.plan.outputs.action == 'refill'
+        timeout-minutes: 5
+        uses: actions/download-artifact@v4
+        with:
+          name: db-backup-${{ needs.plan.outputs.run }}
+          run-id: ${{ needs.plan.outputs.run }}
+          github-token: ${{ github.token }}
+          path: backup/
+
+      - name: Check the fetched file
+        id: fetched
+        if: >-
+          !cancelled() && steps.switch.outputs.on == 'true'
+          && needs.plan.outputs.action == 'refill'
+        run: bash tools/scripts/storage/database/backup/fetched.sh
+
+      # From here on a step that fails must not stop the next one: each store gets its file.
       - name: Keep the encrypted copy
-        if: ${{ steps.switch.outputs.on == 'true' }}
+        id: github
+        if: ${{ !cancelled() && steps.make.outcome == 'success' }}
+        timeout-minutes: 8
         uses: actions/upload-artifact@v4
         with:
           name: db-backup-${{ github.run_id }}
@@ -104,31 +180,95 @@ jobs:
           if-no-files-found: error
           compression-level: 0
 
-      # A second copy on the platform's own MinIO (docs/backups.md), after the artifact so a MinIO
-      # outage never costs the night's GitHub copy. The key may only add objects under nightly/:
-      # it cannot read, list or delete, and MinIO expires nightly copies after 90 days.
-      - name: Copy to MinIO
-        if: ${{ steps.switch.outputs.on == 'true' }}
+      # Its file goes to vault/, never to backup/: that folder is a public file of the run.
+      - name: Lock the vault's entries
+        if: >-
+          !cancelled() && ((steps.make.outcome == 'success'
+          && (steps.switch.outputs.minio == 'true' || steps.switch.outputs.second == 'true'))
+          || (steps.fetched.outcome == 'success'
+          && ((steps.switch.outputs.minio == 'true'
+          && contains(needs.plan.outputs.stores, 'minio'))
+          || (steps.switch.outputs.second == 'true'
+          && contains(needs.plan.outputs.stores, 'second')))))
+        timeout-minutes: 5
         env:
-          MINIO_URL: ${{ vars.BACKUP_MINIO_URL }}
+          DB_URL: ${{ secrets.SUPABASE_DB_URL || secrets.STAGING_DATABASE_URL }}
+          AGE_RECIPIENT: ${{ vars.BACKUP_AGE_RECIPIENT }}
+          NAME: ${{ steps.make.outputs.name || steps.fetched.outputs.name }}
+        run: bash tools/scripts/storage/database/backup/vault.sh
+
+      # The keys of both private stores may add files under nightly/, never read or list them.
+      - name: Copy to MinIO
+        id: minio
+        if: >-
+          !cancelled() && steps.switch.outputs.minio == 'true'
+          && (steps.make.outcome == 'success' || (steps.fetched.outcome == 'success'
+          && contains(needs.plan.outputs.stores, 'minio')))
+        timeout-minutes: 8
+        env:
+          STORE: MinIO
+          STORE_SETTINGS: BACKUP_MINIO
+          STORE_URL: ${{ vars.BACKUP_MINIO_URL }}
+          STORE_BUCKET: db-backups
+          STORE_REGION: ${{ vars.BACKUP_MINIO_REGION || 'us-east-1' }}
           AWS_ACCESS_KEY_ID: ${{ secrets.BACKUP_MINIO_ACCESS_KEY }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_MINIO_SECRET_KEY }}
-          AWS_DEFAULT_REGION: ${{ vars.BACKUP_MINIO_REGION || 'us-east-1' }}
-          # Newer CLIs add checksum headers by default; MinIO needs none for a plain put.
-          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
-        run: |
-          if [ -z "${MINIO_URL:-}" ] || [ -z "${AWS_ACCESS_KEY_ID:-}" ] || [ -z "${AWS_SECRET_ACCESS_KEY:-}" ]; then
-            echo "::notice::no MinIO copy: add BACKUP_MINIO_URL and the BACKUP_MINIO_* keys to the db-backup environment (docs/backups.md)"
-            exit 0
-          fi
-          # files.ayatalbayan.com serves buckets as paths, not as bucket.host subdomains.
-          export AWS_CONFIG_FILE="$RUNNER_TEMP/aws-config"
-          printf '[default]\ns3 =\n  addressing_style = path\n' > "$AWS_CONFIG_FILE"
-          for f in backup/*; do
-            if ! aws s3 cp "$f" "s3://db-backups/nightly/${f#backup/}" --endpoint-url "$MINIO_URL" \
-              --only-show-errors 2> "$RUNNER_TEMP/aws.err"; then
-              echo "::error::copy of ${f#backup/} to MinIO failed: $(head -c 300 "$RUNNER_TEMP/aws.err")"
-              exit 1
-            fi
-          done
-          echo "copied $(ls backup | wc -l) files to db-backups/nightly/"
+        run: bash tools/scripts/storage/database/backup/put.sh
+
+      # The address names the account at that company, so it is a secret and not a variable.
+      - name: Copy to the second company
+        id: second
+        if: >-
+          !cancelled() && steps.switch.outputs.second == 'true'
+          && (steps.make.outcome == 'success' || (steps.fetched.outcome == 'success'
+          && contains(needs.plan.outputs.stores, 'second')))
+        timeout-minutes: 8
+        env:
+          STORE: the second company
+          STORE_SETTINGS: BACKUP_SECOND
+          STORE_URL: ${{ secrets.BACKUP_SECOND_URL }}
+          STORE_BUCKET: ${{ secrets.BACKUP_SECOND_BUCKET }}
+          STORE_REGION: ''
+          AWS_ACCESS_KEY_ID: ${{ secrets.BACKUP_SECOND_ACCESS_KEY }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_SECOND_SECRET_KEY }}
+        run: bash tools/scripts/storage/database/backup/put.sh
+
+      - name: Tell the watcher
+        if: >-
+          !cancelled() && steps.make.outcome == 'success' && (steps.github.outcome == 'success'
+          || steps.minio.outcome == 'success' || steps.second.outcome == 'success')
+        timeout-minutes: 1
+        continue-on-error: true
+        env:
+          WATCH_URL: ${{ secrets.BACKUP_WATCH_URL }}
+        run: bash tools/scripts/storage/database/backup/watch.sh
+
+  # Last and on its own, so a red word here never stops a copy. Its name keeps the size: the plan
+  # reads it a week later to see how fast the database grows.
+  verdict:
+    needs: [plan, dump]
+    # Also when the plan only waits although the last copy is too old: no such run may be green.
+    if: >-
+      !cancelled() && ((needs.plan.outputs.action == 'dump' && needs.dump.outputs.on == 'true')
+      || (needs.plan.outputs.action != 'dump' && needs.plan.outputs.late == 'true'))
+    name: "database size: ${{ needs.dump.outputs.mb || 'unknown' }} MB"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: tools/scripts/storage/database/backup
+
+      - name: Say what needs a person
+        env:
+          ACTION: ${{ needs.plan.outputs.action }}
+          MB: ${{ needs.dump.outputs.mb }}
+          OTHER_MB: ${{ needs.dump.outputs.other_mb }}
+          WEEK_MB: ${{ needs.plan.outputs.week_mb }}
+          WEEK_HOURS: ${{ needs.plan.outputs.week_hours }}
+          LATE: ${{ needs.plan.outputs.late }}
+          KEPT: ${{ needs.dump.outputs.kept }}
+        run: bash tools/scripts/storage/database/backup/verdict.sh

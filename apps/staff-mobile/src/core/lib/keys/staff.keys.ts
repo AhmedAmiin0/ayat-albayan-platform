@@ -5,6 +5,8 @@ const students = pathKey('/students');
 const invoices = pathKey('/invoices');
 const course = pathKey('/sales/booking/course');
 const booking = pathKey('/sales/booking');
+const adminCourse = pathKey('/booking/course');
+const adminBooking = pathKey('/booking');
 
 export const studentKeys: StudentKeys = {
   all: students,
@@ -23,4 +25,6 @@ export const salesCourseKeys: SalesCourseKeys = {
   course: (studentId) => [...course, { studentId }],
   check: (body) => [...booking, 'check', body],
   changeCheck: (scope, body) => [...booking, 'course-change', 'check', scope, body],
+  adminCourse: (studentId) => [...adminCourse, { studentId }],
+  adminCheck: (body) => [...adminBooking, 'check', body],
 };

@@ -7,7 +7,14 @@ import { dateLabel } from '@/features/teaching/schedule';
 import { studentLabel } from '@/features/finance/subscriptions';
 import { t } from '@ab/web-kit';
 import { COURSE_SUB, COURSE_VIEW } from './course-fixture';
-import { courseDraft, courseFixedText, courseHint, courseTitle, subscriptionStartsText } from './course-draft';
+import {
+  courseDraft,
+  courseDraftFor,
+  courseFixedText,
+  courseHint,
+  courseTitle,
+  subscriptionStartsText,
+} from './course-draft';
 
 // Saturday 3 … Thursday 8 October 2026, 17:00 Riyadh: six weekdays.
 const SIX_DAYS = [3, 4, 5, 6, 7, 8].map((d) => `2026-10-0${d}T14:00:00.000Z`);
@@ -63,10 +70,21 @@ describe('the course wizard’s draft from GET /sales/booking/course (owner 2026
     expect(courseDraft({ ...custom(12), perWeek: 5 })?.course?.perWeek).toBe(5);
   });
 
-  it('nothing to book while blocked, without a subscription or without a day count', () => {
+  it('nothing to book while blocked or without a subscription', () => {
     expect(courseDraft({ ...COURSE_VIEW, blocked: 'course_exists' })).toBeNull();
     expect(courseDraft({ ...COURSE_VIEW, subscription: null })).toBeNull();
-    expect(courseDraft({ ...COURSE_VIEW, perWeek: null })).toBeNull();
+    expect(courseDraft({ ...COURSE_VIEW, perWeek: null, blocked: 'custom_count_admin' })).toBeNull();
+  });
+
+  it('the admin’s custom count (perWeek null, not blocked) books any number of days', () => {
+    expect(courseDraft({ ...custom(12), perWeek: null })?.course?.perWeek).toBeNull();
+  });
+
+  it('only the admin’s draft names the package it books', () => {
+    const draft = courseDraft(COURSE_VIEW);
+    if (!draft) throw new Error('no draft');
+    expect(courseDraftFor('admin', draft, COURSE_VIEW).course?.subscriptionId).toBe(COURSE_SUB.id);
+    expect(courseDraftFor('sales', draft, COURSE_VIEW)).toBe(draft);
   });
 
   it('preselects the student’s teacher; the fixed line names the package and minutes', () => {
