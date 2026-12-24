@@ -9,7 +9,13 @@ const idOf = (rows: readonly { id: string }[]): string => {
   if (!row) throw new Error('row not written');
   return row.id;
 };
-const phone = () => `+9665${String(Math.floor(Math.random() * 1e8)).padStart(8, '0')}`;
+
+let families = 0;
+/** Invented numbers of a block no other spec uses. */
+const nextPhone = (): string => {
+  families += 1;
+  return `+96650009${String(families).padStart(4, '0')}`;
+};
 
 export async function teacherRow(tx: Tx, rates: TeacherRow = {}): Promise<string> {
   const { rate30 = null, rate45 = null, rate60 = null } = rates;
@@ -26,7 +32,7 @@ export async function childRow(tx: Tx, child: ChildRow = {}): Promise<string> {
   const { teacher = null, status = 'active', tz = 'Asia/Riyadh' } = child;
   const family = idOf(
     await tx<{ id: string }[]>`insert into public.guardians (name, phone_e164, country, tz)
-      values ('ولي أمر الحلقات', ${phone()}, 'SA', ${tz}) returning id`,
+      values ('ولي أمر الحلقات', ${nextPhone()}, 'SA', ${tz}) returning id`,
   );
   return idOf(
     await tx<{ id: string }[]>`insert into public.students
@@ -42,7 +48,7 @@ export async function ruleRow(tx: Tx, rule: RuleRow): Promise<string> {
     await tx<{ id: string }[]>`insert into public.schedule_rules
       (teacher_id, duration_min, start_time_local, tz, byday, starts_on, package)
       values (${rule.teacher}, 45, '17:00', 'Asia/Riyadh', '{0,1,2,3,4,5,6}',
-              current_date - 30, ${rule.package ?? null}) returning id`,
+              (now() at time zone 'Asia/Riyadh')::date - 30, ${rule.package ?? null}) returning id`,
   );
 }
 

@@ -65,13 +65,13 @@ test.describe('the teacher of a child', () => {
 
   test('any lesson opens the file, only an open one opens the chat', async () => {
     await rolledBack(async (tx) => {
-      const chat: string[] = [];
-      for (const status of await lessonStatuses(tx)) {
+      const open = ['confirmed', 'scheduled'];
+      const statuses = await lessonStatuses(tx);
+      expect(statuses).toEqual(expect.arrayContaining(open));
+      for (const status of statuses) {
         const seen = await scope(tx, await guest(tx, { offset: '1 hour', status }));
-        expect(seen, status).toMatchObject({ file: true });
-        if (seen?.channel && seen.list) chat.push(status);
+        expect(seen, status).toEqual(open.includes(status) ? ALL : FILE_ONLY);
       }
-      expect(chat.sort()).toEqual(['confirmed', 'scheduled']);
     });
   });
 

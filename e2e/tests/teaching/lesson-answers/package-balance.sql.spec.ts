@@ -26,7 +26,7 @@ async function balanceOf(tx: Tx, id: string): Promise<Balance | undefined> {
   return row;
 }
 
-/** A child with lessons `every` second day, the first `from` days away; their starts. */
+/** Gives the child a lesson every second day, the first `from` days away; their starts. */
 async function lessons(tx: Tx, o: { child: string; from: number; count: number; status: string }) {
   const teacher = await teacherRow(tx);
   const starts: string[] = [];

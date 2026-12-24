@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { rolledBack, type Tx } from '../../../support/core/rls';
 import { earningId, earningOf } from '../../../support/finance/earnings';
+import { setSettingTx } from '../../../support/finance/pay-rule';
 import {
   childRow,
   lessonRow,
@@ -8,15 +9,17 @@ import {
   moment,
   ruleRow,
   teacherRow,
+  type LessonRow,
 } from '../../../support/teaching/lesson-rows';
 
 // sync_teacher_earning(lesson) by itself: a lesson is worth one rate of its teacher. Payments and
 // corrections are in finance/teacher-earnings.sql.spec.ts and finance/pay-rule.sql.spec.ts.
 
-const SWITCHES = ['payout_count_late', 'payout_count_no_show', 'payout_count_trials'];
-
-const setSwitches = (tx: Tx, on: boolean) =>
-  tx`update public.settings set value = ${tx.json(on)} where key = any(${SWITCHES}::text[])`;
+const SWITCHES = {
+  late: 'payout_count_late',
+  no_show: 'payout_count_no_show',
+  trial: 'payout_count_trials',
+} as const;
 
 const sync = (tx: Tx, lesson: string) => tx`select public.sync_teacher_earning(${lesson})`;
 
@@ -56,28 +59,28 @@ test.describe('what a teacher earns with a lesson', () => {
     });
   });
 
-  test('a held lesson is paid; late, missed and trial lessons only by their switch', async () => {
+  test('a held lesson is paid; late, missed and trial lessons each by its own switch', async () => {
     await rolledBack(async (tx) => {
       const teacher = await rated(tx);
-      const trial = await ruleRow(tx, { teacher, package: 'trial' });
+      const isPaid = async (lesson: Omit<LessonRow, 'teacher'>) =>
+        (await earningOf(tx, await lessonRow(tx, { teacher, ...lesson }))) !== undefined;
       const paid = async () => {
         const at = await moment(tx, '-3 days');
         const names: string[] = [];
         for (const status of await lessonStatuses(tx))
-          if (await earningOf(tx, await lessonRow(tx, { teacher, at, status }))) names.push(status);
+          if (await isPaid({ at, status })) names.push(status);
+        // A rule of its own each time: a rule holds one lesson a day.
+        const rule = await ruleRow(tx, { teacher, package: 'trial' });
+        if (await isPaid({ at, status: 'completed', rule })) names.push('trial');
         return names.sort();
       };
-      const trialPaid = async (offset: string) => {
-        const at = await moment(tx, offset);
-        const lesson = await lessonRow(tx, { teacher, at, status: 'completed', rule: trial });
-        return (await earningOf(tx, lesson)) !== undefined;
-      };
-      await setSwitches(tx, false);
+      for (const key of Object.values(SWITCHES)) await setSettingTx(tx, key, false);
       expect(await paid()).toEqual(['completed']);
-      expect(await trialPaid('-3 days')).toBe(false);
-      await setSwitches(tx, true);
-      expect(await paid()).toEqual(['completed', 'late', 'no_show']);
-      expect(await trialPaid('-5 days')).toBe(true);
+      for (const [name, key] of Object.entries(SWITCHES)) {
+        await setSettingTx(tx, key, true);
+        expect(await paid(), key).toEqual(['completed', name].sort());
+        await setSettingTx(tx, key, false);
+      }
     });
   });
 

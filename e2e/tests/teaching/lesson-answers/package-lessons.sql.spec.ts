@@ -55,7 +55,7 @@ test.describe('the lessons a package pays for', () => {
     });
   });
 
-  test('a lesson that ended without a report counts, one still running does not', async () => {
+  test('ended without a report counts since the rule began, still running does not', async () => {
     await rolledBack(async (tx) => {
       const { child, held } = await course(tx);
       const open = async (at: string, status: string) => held('0 seconds', { at, status });
@@ -87,7 +87,7 @@ test.describe('the lessons a package pays for', () => {
     });
   });
 
-  test('counting begins on the first day of the first package, on the clock of the child', async () => {
+  test('counting begins on the first day of the package, on the clock of the child', async () => {
     await rolledBack(async (tx) => {
       const teacher = await teacherRow(tx);
       const at = await dayAt(tx, { day: -10, time: '00:30' });
@@ -106,7 +106,7 @@ test.describe('the lessons a package pays for', () => {
     });
   });
 
-  test('a stopped package still opens the count, a package cancelled unused does not', async () => {
+  test('a stopped package opens the count; one cancelled unused, or none, does not', async () => {
     await rolledBack(async (tx) => {
       const teacher = await teacherRow(tx);
       const at = await moment(tx, '-20 days');
