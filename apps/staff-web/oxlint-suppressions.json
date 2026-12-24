@@ -5073,11 +5073,6 @@
       "count": 1
     }
   },
-  "src/features/teaching/schedule/ScheduleNav.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/features/teaching/schedule/api.ts": {
     "stylistic/max-len": {
       "count": 2
@@ -5170,20 +5165,6 @@
       "count": 5
     }
   },
-  "src/features/teaching/schedule/grid/WeekSchedule/WeekSchedule.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 3
-    },
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/features/teaching/schedule/grid/WeekSchedule/tests/flags.test.tsx": {
     "no-nested-ternary": {
       "count": 1
@@ -5258,7 +5239,7 @@
       "count": 1
     },
     "stylistic/max-len": {
-      "count": 9
+      "count": 8
     },
     "ab/module-boundaries": {
       "count": 1
@@ -5299,17 +5280,6 @@
     }
   },
   "src/features/teaching/teacher/TeacherDashboard/TeacherDashboard.tsx": {
-    "ab/module-boundaries": {
-      "count": 2
-    }
-  },
-  "src/features/teaching/teacher/lessons/MyWeek/MyWeek.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 2
-    },
     "ab/module-boundaries": {
       "count": 2
     }

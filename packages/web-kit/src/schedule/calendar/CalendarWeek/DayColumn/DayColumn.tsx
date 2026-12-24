@@ -46,7 +46,7 @@ export function DayColumn<L extends TimedItem>(props: DayColumnProps<L>) {
         <div
           role="img"
           aria-label={t.scheduleViews.now}
-          className="pointer-events-none absolute inset-x-0 z-20 h-0.5 bg-lapis"
+          className="pointer-events-none absolute inset-x-0 z-20 h-0.5 bg-gold"
           style={{ top: `${minuteTop(now, hours)}%` }}
         />
       )}
