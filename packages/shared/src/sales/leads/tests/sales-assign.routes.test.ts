@@ -13,17 +13,18 @@ describe('salesAssignRoutes', () => {
     ]);
   });
 
-  it('answers the salespeople with their open-lead counts', () => {
+  it('answers the salespeople with their open-lead counts; the reader never sees a phone', () => {
     const person = { id: ID, name: 'سارة', open_leads: 3 };
     expect(routes.people.response.parse([person])).toEqual([person]);
     expect(routes.people.response.safeParse([{ ...person, open_leads: -1 }]).success).toBe(false);
-    expect(routes.people.response.safeParse([{ ...person, phone: '+966500000000' }]).success).toBe(
-      false,
-    );
+    const leak = [{ ...person, phone: '+966500000000' }];
+    expect(routes.people.response.parse(leak)).toEqual([person]);
   });
 
   it('answers how many ownerless leads were handed out', () => {
-    expect(routes.assignUnassigned.response.parse({ assigned: 2 })).toEqual({ assigned: 2 });
+    const answer = { assigned: 2 };
+    expect(routes.assignUnassigned.response.parse(answer)).toEqual(answer);
+    expect(routes.assignUnassigned.response.parse({ ...answer, later: 1 })).toEqual(answer);
     expect(routes.assignUnassigned.response.safeParse({ assigned: 1.5 }).success).toBe(false);
   });
 

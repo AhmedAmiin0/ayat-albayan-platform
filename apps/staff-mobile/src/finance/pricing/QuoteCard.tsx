@@ -1,5 +1,5 @@
 import { counted } from '@ab/core';
-import { formatAmount, withSign } from '@ab/money';
+import { durationWords, formatAmount, withSign } from '@ab/money';
 import { View } from 'react-native';
 import { t, shape, type, useTheme, AppText, ltr } from '@ab/mobile-kit';
 import { Note } from '@/core/ui/feedback/Note';
@@ -7,15 +7,13 @@ import { FxNote } from './FxNote';
 import type { QuoteResponse } from './use-quote';
 
 const p = t.pricing;
-const DURATIONS: Readonly<Record<string, string>> = p.durations;
 
 function planLine(q: QuoteResponse): { name: string; detail: string } {
   const { name, sessions } =
     q.package === 'custom'
       ? { name: p.packages.custom.name, sessions: counted(p.customSessions, q.lessons) }
       : p.packages[q.package];
-  const minutes = DURATIONS[String(q.duration)] ?? String(q.duration);
-  return { name, detail: `${sessions} - ${minutes} ${p.perCircle}` };
+  return { name, detail: `${sessions} - ${durationWords(q.duration, p)} ${p.perCircle}` };
 }
 
 function FactRow({ label, value }: { label: string; value: string }) {

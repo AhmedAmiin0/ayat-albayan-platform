@@ -1,19 +1,18 @@
 import { counted } from '@ab/core';
-import type { QuoteResponse } from '@ab/money';
+import { durationWords, type QuoteResponse } from '@ab/money';
 import { View } from 'react-native';
 import { t, shape, type, useTheme, AppText, ltr, money } from '@ab/mobile-kit';
 import { Note } from '@/core/ui/feedback/Note';
 import { FxNote } from '@/finance/pricing/FxNote';
 
 const p = t.pricing;
-const minutes: Readonly<Record<string, string | undefined>> = p.durations;
 
 export function planText(q: Pick<QuoteResponse, 'package' | 'lessons' | 'duration'>): string {
   const { name, sessions } =
     q.package === 'custom'
       ? { name: p.packages.custom.name, sessions: counted(p.customSessions, q.lessons) }
       : p.packages[q.package];
-  return [name, sessions, minutes[String(q.duration)] ?? String(q.duration)].join(' · ');
+  return [name, sessions, durationWords(q.duration, p)].join(' · ');
 }
 
 /**

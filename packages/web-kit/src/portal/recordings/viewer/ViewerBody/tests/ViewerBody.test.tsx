@@ -21,6 +21,12 @@ describe('ViewerBody', () => {
     expect(frame.src).toBe(url);
   });
 
+  it('a file of a later type draws nothing here; the viewer keeps its download button', () => {
+    const file = lessonFile({ title: null, mime: 'video/mp4', media: 'file' });
+    const { container } = render(<ViewerBody file={file} url={url} />);
+    expect(container.innerHTML).toBe('');
+  });
+
   it('a voice note draws nothing here', () => {
     const file = lessonFile({ kind: 'voice_note', title: null, mime: 'audio/mp4', media: 'audio' });
     const { container } = render(<ViewerBody file={file} url={url} />);

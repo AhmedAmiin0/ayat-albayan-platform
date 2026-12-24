@@ -88,6 +88,10 @@ test('priceNotes: a new package has its plan and the SAR note when converted; an
   expect(priceNotes(linkQuote({ converted_from: 'OMR' }), false)).toEqual([]);
 });
 
+test('the plan of a length without its own word reads in minutes, never a bare number', () => {
+  expect(planText({ ...linkQuote().quote, duration: 40 })).toContain('40 دقيقة');
+});
+
 test('priceNotes: a converted quote with its original shows both amounts', () => {
   const quote = linkQuote({ converted_from: 'OMR', original: { amount: 11, currency: 'OMR' } });
   const both = `${ltr('11')} ر.ع = ${ltr(String(quote.quote.afterDiscount))} ر.س`;

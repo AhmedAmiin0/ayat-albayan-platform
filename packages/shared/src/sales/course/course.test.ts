@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   continueFits,
+  courseBodyDuration,
   courseBodyPackage,
   courseDaysFit,
   courseDaysPerWeek,
@@ -32,6 +33,13 @@ describe('courseBodyPackage', () => {
   it('the subscription’s package, or a paid size the schema accepts for a custom count', () => {
     expect(courseBodyPackage({ package: '12' })).toBe('12');
     expect(courseBodyPackage({ package: null })).toBe('8');
+  });
+});
+
+describe('courseBodyDuration', () => {
+  it('the subscription’s length, or 45 for one this build cannot book (the API refuses it)', () => {
+    expect(courseBodyDuration({ duration: 60 })).toBe(60);
+    expect(courseBodyDuration({ duration: 40 })).toBe(45);
   });
 });
 

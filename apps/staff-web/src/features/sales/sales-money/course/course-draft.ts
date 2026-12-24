@@ -1,4 +1,5 @@
 import {
+  courseBodyDuration,
   courseLessonCount,
   courseOpensOn,
   type CourseSubscription,
@@ -32,7 +33,7 @@ export function courseDraft(view: SalesCourseView, now?: string): BookingDraft |
     tz: student.tz,
     program: student.program,
     genderPref: student.teacher_gender_pref,
-    durationMin: sub.duration,
+    durationMin: courseBodyDuration(sub),
     ...(sub.package ? { pkg: sub.package } : {}),
     course: {
       perWeek,

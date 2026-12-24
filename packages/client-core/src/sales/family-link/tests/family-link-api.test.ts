@@ -25,8 +25,14 @@ describe('lead family calls', () => {
     );
   });
 
-  it('throws bad_response for an answer with more than { linked }', async () => {
+  it('hands on { linked } and never a phone', async () => {
     const { client } = clientAnswering({ linked: true, phone: '+966500000000' });
+    const read = await leadFamilyCalls(client).link({ leadId: ID, code: 'AB-0183' });
+    expect(read).toEqual({ linked: true });
+  });
+
+  it('throws bad_response for an answer without { linked }', async () => {
+    const { client } = clientAnswering({});
     const failure = await leadFamilyCalls(client)
       .link({ leadId: ID, code: 'AB-0183' })
       .catch((e: unknown) => e);

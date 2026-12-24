@@ -3,10 +3,13 @@ import { id, instant, pageOf } from '@ab/core';
 import { z } from 'zod';
 import { pushEndpointAllowed } from './web-push-endpoint';
 
-/** A bell row; `data` holds only the push's string fields, untrusted (webNotificationPath). */
+/**
+ * A bell row; `data` holds only the push's string fields, untrusted (webNotificationPath). `kind`
+ * is null for one a later api added: its title and text still show.
+ */
 export const notificationItemSchema = z.object({
   id: id(),
-  kind: anyPushKindSchema,
+  kind: anyPushKindSchema.nullable().catch(null),
   title: z.string(),
   body: z.string(),
   data: z.record(z.string(), z.string()),

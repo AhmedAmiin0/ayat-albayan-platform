@@ -70,14 +70,14 @@ export const savePageMarksSchema = z.strictObject({
 });
 export type SavePageMarks = z.infer<typeof savePageMarksSchema>;
 
-export const savedPageMarksSchema = z.strictObject({
+export const savedPageMarksSchema = z.object({
   saved: z.int().min(0),
   replayed: z.boolean(),
 });
 export type SavedPageMarks = z.infer<typeof savedPageMarksSchema>;
 
 /** A stored mark as the report form reads it, with the book's title (kept even when disabled). */
-export const lessonPageMarkSchema = z.strictObject({
+export const lessonPageMarkSchema = z.object({
   student_id: id(),
   book_id: id(),
   book_title: z.string(),
@@ -93,5 +93,5 @@ export const lessonPageMarkSchema = z.strictObject({
 });
 export type LessonPageMark = z.infer<typeof lessonPageMarkSchema>;
 
-export const lessonPageMarksListSchema = z.strictObject({ marks: z.array(lessonPageMarkSchema) });
+export const lessonPageMarksListSchema = z.object({ marks: z.array(lessonPageMarkSchema) });
 export type LessonPageMarksList = z.infer<typeof lessonPageMarksListSchema>;

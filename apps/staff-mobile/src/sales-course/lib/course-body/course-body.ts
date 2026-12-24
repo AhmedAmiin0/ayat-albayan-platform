@@ -1,6 +1,7 @@
 import { routeOwnerSchema, type RouteOwner } from '@ab/catalog';
 import {
   courseBlockSchema,
+  courseBodyDuration,
   courseBodyPackage,
   dayTimesKeeping,
   type BookingRequest,
@@ -74,7 +75,7 @@ export function courseRequest({
     ...rule,
     ...(dayTimes.length > 0 ? { dayTimes } : {}),
     tz: view.student.tz,
-    durationMin: view.subscription.duration,
+    durationMin: courseBodyDuration(view.subscription),
     package: courseBodyPackage(view.subscription),
     clientRequestId: requestId,
     ...staffFields(view.subscription.id, flags),

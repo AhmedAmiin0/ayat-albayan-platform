@@ -30,9 +30,17 @@ describe('registration check calls', () => {
     );
   });
 
-  it('throws bad_response for a child with more than the four keys', async () => {
+  it('hands on the four keys of a child, never a phone', async () => {
     const leaky = { ...VIEW, matches: [{ ...MATCH, phone: '+966500000000' }] };
-    const failure = await registrationCheckCalls(clientAnswering(leaky).client)
+    const read = await registrationCheckCalls(clientAnswering(leaky).client).check({
+      q: 'AB-1001',
+    });
+    expect(read).toEqual(VIEW);
+  });
+
+  it('throws bad_response for a child without a code', async () => {
+    const broken = { ...VIEW, matches: [{ ...MATCH, code: undefined }] };
+    const failure = await registrationCheckCalls(clientAnswering(broken).client)
       .check({ q: 'AB-1001' })
       .catch((e: unknown) => e);
     expect(failure).toBeInstanceOf(ApiError);

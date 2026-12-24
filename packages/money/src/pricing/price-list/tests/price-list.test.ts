@@ -125,11 +125,11 @@ describe('priceList — a list price is the single quote for the same choice', (
 
   it.each(choices)('$country, $students at $discount %, rounding $rounding', (o) => {
     const list = priceList({ ...o, table: PRICE_TABLE_V1 });
-    for (const { duration, packages } of list.groups) {
-      expect(packages).toEqual(
-        PER_DURATION.map((tier) => quote({ ...o, table: PRICE_TABLE_V1, tier, duration })),
-      );
-    }
+    const singles = PRICING_DURATIONS.map((duration) => ({
+      duration,
+      packages: PER_DURATION.map((tier) => quote({ ...o, table: PRICE_TABLE_V1, tier, duration })),
+    }));
+    expect(list.groups).toEqual(singles);
     expect(list.weekly).toEqual(
       quote({ table: PRICE_TABLE_V1, ...o, tier: 'weekly', duration: 90 }),
     );

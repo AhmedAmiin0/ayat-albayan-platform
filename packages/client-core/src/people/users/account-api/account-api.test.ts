@@ -84,9 +84,15 @@ describe('account calls (R-ACC-01..05)', () => {
     );
   });
 
-  it('throws bad_response for a profile with an unknown base role', async () => {
+  it('opens the profile of a base role this build does not know, by its name', async () => {
     const role = { ...profile.role, base: 'owner' };
     const { client } = clientAnswering({ ...profile, role });
+    const read = await accountCalls(client).profile();
+    expect(read).toEqual({ ...profile, role: { ...role, base: null } });
+  });
+
+  it('throws bad_response for a profile without its role', async () => {
+    const { client } = clientAnswering({ ...profile, role: undefined });
     const failure = await accountCalls(client)
       .profile()
       .catch((e: unknown) => e);

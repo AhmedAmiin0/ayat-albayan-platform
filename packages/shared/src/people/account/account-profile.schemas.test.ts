@@ -22,9 +22,9 @@ describe('accountProfileSchema (R-ACC-01)', () => {
     expect(accountProfileSchema.safeParse({ ...bare, role }).success).toBe(true);
   });
 
-  it('refuses a base role the catalog does not know', () => {
+  it('reads a base role the catalog does not know as none, with its name kept', () => {
     const role = { ...profile.role, base: 'owner' };
-    expect(accountProfileSchema.safeParse({ ...profile, role }).success).toBe(false);
+    expect(accountProfileSchema.parse({ ...profile, role }).role).toEqual({ ...role, base: null });
   });
 
   it('refuses a stored phone that is not E.164', () => {

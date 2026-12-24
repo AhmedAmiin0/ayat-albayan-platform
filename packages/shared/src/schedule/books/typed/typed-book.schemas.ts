@@ -17,14 +17,14 @@ const isCleanText = (s: string): boolean =>
 const cleanText = (max: number) =>
   z.string().min(1).max(max).refine(isCleanText, { message: 'typed_text_unclean' });
 
-export const typedVerseSchema = z.strictObject({
+export const typedVerseSchema = z.object({
   n: z.int().min(1).max(999),
   sadr: cleanText(HALF_MAX),
   ajuz: cleanText(HALF_MAX),
 });
 export type TypedVerse = z.infer<typeof typedVerseSchema>;
 
-export const typedChapterSchema = z.strictObject({
+export const typedChapterSchema = z.object({
   title: cleanText(TITLE_MAX),
   verses: z.array(typedVerseSchema).min(1),
 });
@@ -34,7 +34,7 @@ const numberedFromOne = (chapters: readonly TypedChapter[]): boolean =>
   chapters.flatMap((c) => c.verses).every((v, i) => v.n === i + 1);
 
 export const typedBookSchema = z
-  .strictObject({
+  .object({
     title: cleanText(TITLE_MAX),
     author: cleanText(TITLE_MAX),
     died_hijri: z.int().min(1).max(1500),

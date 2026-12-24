@@ -56,7 +56,9 @@ describe('RecordingsPanel: what plays, and audio beside video (boards FamRecWebP
   it('a picture opens in the viewer on the page, not a new tab', async () => {
     vi.stubGlobal('open', vi.fn());
     renderPortal(<RecordingsPanel student={kid()} onOpenReport={vi.fn()} />);
-    fireEvent.click(await screen.findByRole('button', { name: t.lessonFiles.open }));
+    fireEvent.click(
+      await screen.findByRole('button', { name: `${t.lessonFiles.open} · ورقة الواجب` }),
+    );
     expect(await screen.findByRole('dialog', { name: 'ورقة الواجب' })).toBeTruthy();
     expect(window.open).not.toHaveBeenCalled();
     vi.unstubAllGlobals();

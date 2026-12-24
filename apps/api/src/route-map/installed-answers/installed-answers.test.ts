@@ -92,6 +92,22 @@ describe('the answers installed apps read strictly', () => {
     expect(changedKeys(installed, contracts)).toEqual([]);
   });
 
+  it('no answer is strict any more, except the ones kept on purpose', () => {
+    const strict = Object.entries(contracts).filter(([, { response }]) =>
+      JSON.stringify(response ?? null).includes('"additionalProperties":false'),
+    );
+    expect(strict.map(([name]) => name).toSorted()).toEqual([
+      'GET /crm/contact-views',
+      'GET /settings',
+      'PATCH /crm/contact-views/:id',
+      'PATCH /settings',
+      'POST /crm/contact-views',
+      'PUT /messages/gate/auto',
+      'PUT /messages/gate/cutover',
+      'PUT /messages/gate/sending',
+    ]);
+  });
+
   it('are the only closed ones: a new route answers with open objects', () => {
     const closed = Object.entries(contracts).flatMap(([name, contract]) =>
       Object.keys(closedShapes(contract.response)).map((place) => `${name} ${place}`),

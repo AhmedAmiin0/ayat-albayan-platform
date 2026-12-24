@@ -17,10 +17,11 @@ describe('viewer pages', () => {
   const files = [
     { id: 'a', media: 'image' as const },
     { id: 'v', media: 'audio' as const },
+    { id: 'z', media: 'file' as const },
     { id: 'b', media: 'pdf' as const },
   ];
 
-  it('pictures and PDFs only, in order', () => {
+  it('pictures and PDFs only, in order; a sound or any other file never opens here', () => {
     expect(viewableFiles(files).map((f) => f.id)).toEqual(['a', 'b']);
   });
 

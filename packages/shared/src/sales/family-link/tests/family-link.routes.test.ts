@@ -19,9 +19,10 @@ describe('leadFamilyRoutes', () => {
     expect(routes.link.body.parse({ code: ' ab-0183 ' })).toEqual({ code: 'AB-0183' });
   });
 
-  it('answers { linked } and nothing else', () => {
+  it('gives the reader { linked } and nothing else', () => {
     expect(routes.link.response.parse({ linked: false })).toEqual({ linked: false });
-    expect(routes.link.response.safeParse({ linked: true, guardian_id: 'g' }).success).toBe(false);
+    const leak = { linked: true, guardian_id: 'g' };
+    expect(routes.link.response.parse(leak)).toEqual({ linked: true });
     expect(routes.link.response.safeParse({}).success).toBe(false);
   });
 });

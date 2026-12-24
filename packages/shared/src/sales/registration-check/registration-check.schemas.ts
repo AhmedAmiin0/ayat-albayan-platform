@@ -2,7 +2,7 @@ import { STUDENT_STATUSES } from '@ab/catalog';
 import { z } from 'zod';
 
 /** One registered child: exactly these four keys (docs/16 row 23). */
-export const registrationMatchSchema = z.strictObject({
+export const registrationMatchSchema = z.object({
   name: z.string(),
   code: z.string(),
   status: z.enum(STUDENT_STATUSES),
@@ -11,7 +11,7 @@ export const registrationMatchSchema = z.strictObject({
 export type RegistrationMatch = z.infer<typeof registrationMatchSchema>;
 
 /** `more`: there were over REGISTRATION_CHECK_MAX matches. */
-export const registrationCheckViewSchema = z.strictObject({
+export const registrationCheckViewSchema = z.object({
   found: z.boolean(),
   matches: z.array(registrationMatchSchema),
   more: z.boolean(),

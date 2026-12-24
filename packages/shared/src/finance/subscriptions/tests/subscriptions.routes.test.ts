@@ -70,11 +70,18 @@ describe('subscriptionRoutes', () => {
     expect(line(studentBalanceRoutes.get)).toBe('GET /students/:id/balance');
   });
 
-  it('answers a package as the api builds it and refuses an unknown status or duration', () => {
+  it('answers a package as the api builds it and refuses an unknown status', () => {
     const res = subscriptionRoutes.get.response;
     expect(res.parse(subscription)).toEqual(subscription);
     expect(res.safeParse({ ...subscription, status: 'gone' }).success).toBe(false);
-    expect(res.safeParse({ ...subscription, duration: 25 }).success).toBe(false);
+  });
+
+  it('a package of 40 minutes is read; no length, half a minute or a text is not', () => {
+    const res = subscriptionRoutes.get.response;
+    const later = { ...subscription, duration: 40 };
+    expect(res.parse(later)).toEqual(later);
+    const bad = [0, -30, 37.5, '40'].map((duration) => ({ ...subscription, duration }));
+    expect(bad.filter((s) => res.safeParse(s).success)).toEqual([]);
   });
 
   it('answers a custom lesson count as a package of null', () => {

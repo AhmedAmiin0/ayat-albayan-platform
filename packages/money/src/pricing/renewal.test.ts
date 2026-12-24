@@ -99,7 +99,7 @@ describe('renewalPricing («جدّد الاشتراك» from the last package)',
 
   it("a weekly quote without a usable length opens on weekly's default, 90", () => {
     const bare = { package: 'weekly', lessons: 4 } as unknown as QuoteResponse;
-    expect(renewalPricing({ ...WEEKLY, duration: 50 as 45, price_source: bare }).duration).toBe(90);
+    expect(renewalPricing({ ...WEEKLY, duration: 50, price_source: bare }).duration).toBe(90);
   });
 
   it('a 90-minute row of another package renews at 45: only weekly has a 90-minute price', () => {

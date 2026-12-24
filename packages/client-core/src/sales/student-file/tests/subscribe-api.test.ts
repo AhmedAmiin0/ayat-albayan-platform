@@ -76,8 +76,14 @@ describe('sales subscribe calls', () => {
     ]);
   });
 
-  it('throws bad_response for a package with a duration outside the catalog', async () => {
+  it('reads a package of a length the catalog does not list', async () => {
     const { client } = clientAnswering({ ...SUBSCRIPTION, duration: 50 });
+    const body = { studentId: STUDENT, pricing: { tier: 'weekly' as const }, clientRequestId: REQ };
+    await expect(salesSubscribeCalls(client).create(body)).resolves.toMatchObject({ duration: 50 });
+  });
+
+  it('throws bad_response for a package whose length is not a number of minutes', async () => {
+    const { client } = clientAnswering({ ...SUBSCRIPTION, duration: 'long' });
     const body = { studentId: STUDENT, pricing: { tier: 'weekly' as const }, clientRequestId: REQ };
     const failure = await salesSubscribeCalls(client)
       .create(body)

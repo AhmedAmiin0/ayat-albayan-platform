@@ -81,6 +81,13 @@ describe('useStaffPresence + StaffPresenceBody: «حالة الفريق» (docs/
     expect(region().textContent).toContain(p.staffOnline.replace('{n}', '1'));
   });
 
+  it('a role this build does not know: the name without a role word', async () => {
+    answer({ enabled: true, staff: [{ ...row('منى', 'admin', null), role: null }] });
+    show();
+    const item = await within(region()).findByRole('listitem');
+    expect(item.textContent).toBe(`منى${p.staffNever}`);
+  });
+
   it('the list flows with the page: no scroll box of its own (docs/66 §1)', async () => {
     answer({ enabled: true, staff: [row('منى', 'admin', ago(1))] });
     show();

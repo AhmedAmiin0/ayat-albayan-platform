@@ -43,6 +43,11 @@ describe('reportRoutes', () => {
     );
   });
 
+  it('refuses an attendance it does not know: the form would save it back as none', () => {
+    const later = { ...REPORT_VIEW, attendance: 'left_early' };
+    expect(routes.get.response.safeParse(later).success).toBe(false);
+  });
+
   it('checks a submit with the form rules and leaves a draft free', () => {
     expect(routes.submit.body.safeParse({ expectedVersion: 0 }).success).toBe(false);
     expect(routes.draft.body.parse({})).toEqual({});

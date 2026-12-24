@@ -5,7 +5,7 @@ import { z } from 'zod';
 // A chat's lesson state (docs/72 Part 7 items 3 and 4): the next lesson's call window and the
 // lesson running now. Ids and instants only; the server's clock decides, the client formats.
 
-export const lessonWindowViewSchema = z.strictObject({
+export const lessonWindowViewSchema = z.object({
   lesson_id: id(),
   starts_at: instant,
   ends_at: instant,
@@ -16,14 +16,14 @@ export const lessonWindowViewSchema = z.strictObject({
 export type LessonWindowView = z.infer<typeof lessonWindowViewSchema>;
 
 /** The lesson whose window is open now, else the next one to open; null when none is ahead. */
-export const channelLessonWindowSchema = z.strictObject({
+export const channelLessonWindowSchema = z.object({
   next: lessonWindowViewSchema.nullable(),
   server_now: instant,
 });
 export type ChannelLessonWindow = z.infer<typeof channelLessonWindowSchema>;
 
 /** `inside`: the viewer's side is in the room now (back to the lesson rather than join). */
-export const runningLessonSchema = z.strictObject({
+export const runningLessonSchema = z.object({
   lesson_id: id(),
   started_at: instant,
   ends_at: instant,
@@ -31,7 +31,7 @@ export const runningLessonSchema = z.strictObject({
 });
 export type RunningLesson = z.infer<typeof runningLessonSchema>;
 
-export const channelRunningLessonSchema = z.strictObject({
+export const channelRunningLessonSchema = z.object({
   running: runningLessonSchema.nullable(),
   server_now: instant,
 });
@@ -41,7 +41,7 @@ export type ChannelRunningLesson = z.infer<typeof channelRunningLessonSchema>;
 export const teacherRunningLessonSchema = runningLessonSchema.extend({ student_id: id() });
 export type TeacherRunningLesson = z.infer<typeof teacherRunningLessonSchema>;
 
-export const teacherRunningLessonsSchema = z.strictObject({
+export const teacherRunningLessonsSchema = z.object({
   items: z.array(teacherRunningLessonSchema),
   server_now: instant,
 });

@@ -16,8 +16,8 @@ describe('registrationCheckRoutes', () => {
   it('answers the four whitelisted keys of each child and nothing else', () => {
     const view = { found: true, matches: [MATCH], more: false };
     expect(routes.check.response.parse(view)).toEqual(view);
-    const leaky = { ...view, matches: [{ ...MATCH, phone: '+966500000000' }] };
-    expect(routes.check.response.safeParse(leaky).success).toBe(false);
+    const leaky = { ...view, matches: [{ ...MATCH, phone: '+966500000000' }], total: 1 };
+    expect(routes.check.response.parse(leaky)).toEqual(view);
   });
 
   it('refuses a child status outside the catalog', () => {

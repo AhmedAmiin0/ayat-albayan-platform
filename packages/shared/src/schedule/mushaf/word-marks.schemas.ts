@@ -19,17 +19,16 @@ export const saveWordMarksBody = z.strictObject({
 });
 export type SaveWordMarksBody = z.infer<typeof saveWordMarksBody>;
 
-export const savedWordMarks = z.strictObject({ saved: z.int().min(0), replayed: z.boolean() });
+export const savedWordMarks = z.object({ saved: z.int().min(0), replayed: z.boolean() });
 export type SavedWordMarks = z.infer<typeof savedWordMarks>;
 
-/** A stored mark as the report form and the PDF read it. */
-export const lessonWordMark = z.strictObject({
+/** A stored mark as the PDF and the report form read it: the form sends it back, so no fallback. */
+export const lessonWordMark = z.object({
   word: wordKey,
   kind: markKind,
   student_id: id(),
 });
 export type LessonWordMark = z.infer<typeof lessonWordMark>;
 
-export const lessonWordMarksList = z.strictObject({ marks: z.array(lessonWordMark) });
+export const lessonWordMarksList = z.object({ marks: z.array(lessonWordMark) });
 export type LessonWordMarksList = z.infer<typeof lessonWordMarksList>;
-

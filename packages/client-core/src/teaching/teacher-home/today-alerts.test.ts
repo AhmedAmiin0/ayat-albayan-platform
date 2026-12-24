@@ -67,6 +67,10 @@ describe('todayAlerts', () => {
     expect(kinds({ bell })).toEqual(['bell:n1']);
   });
 
+  it('a kind this build does not know is not lifted to home', () => {
+    expect(kinds({ bell: [bellRow({ id: 'n1', kind: null })] })).toEqual([]);
+  });
+
   it('an app update bell row is for the phone, never a teaching alert', () => {
     const bell = [
       bellRow({ id: 'n1', kind: 'app_update_required' }),
