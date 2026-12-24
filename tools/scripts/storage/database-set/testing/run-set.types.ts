@@ -5,6 +5,8 @@ export interface SetInput {
   readonly programs?: Readonly<Record<string, string>>;
   /** What stands in the trial's folder before the start. */
   readonly files?: Readonly<Record<string, string>>;
+  /** The rights of a folder of the data that is there before the start. */
+  readonly dataMode?: number;
   readonly args?: readonly string[];
   readonly env?: Readonly<Record<string, string>>;
   /** Changes the lines of a good keys file. */
@@ -13,6 +15,8 @@ export interface SetInput {
 }
 
 export interface SetRun {
+  /** The folder that SET_DATA named. */
+  readonly data: string;
   readonly status: number | null;
   /** Everything the script wrote, as the public log of a run would show it. */
   readonly log: string;

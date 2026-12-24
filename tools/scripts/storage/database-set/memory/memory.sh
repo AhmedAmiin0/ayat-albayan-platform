@@ -24,6 +24,10 @@ tell() {
   mapfile -t ids < <(docker ps -aq --filter label=com.docker.compose.project=ayat-database)
   docker inspect -f '{{.Name}} {{.State.Status}} {{.State.OOMKilled}} {{.RestartCount}}' "${ids[@]}" \
     > "$states"
+  [ -n "$(find "$samples" -mmin -1)" ] || {
+    echo "::error::the watch ended before the work did: its numbers prove nothing"
+    exit 1
+  }
   cd "$here/../../.."
   node --import tsx storage/database-set/memory/cli.ts "$samples" "$states"
 }

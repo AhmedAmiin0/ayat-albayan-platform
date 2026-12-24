@@ -3,24 +3,23 @@ import { seedTeacherRow, seedUser } from '../../support/core/db';
 import { resetAbrar, withSql } from '../../support/core/schedule';
 import { USERS } from '../../support/core/users';
 import { seedPortalFamily } from '../../support/people/family-portal';
-import {
-  joined,
-  listening,
-  SET,
-  signedIn,
-  type SetClient,
-} from '../../support/platform/database-set';
+import { joined, listening, SET, signedIn } from '../../support/platform/database-set';
+import type { SetClient } from '../../support/platform/database-set.types';
 
 // The three ways of live messages against our own database set, each alone: a changed row, a signal
 // sent by the database, presence. For each one a person the rules let in and one they refuse.
 
+/** The rules said no; a lost connection gives another reason. */
+const REFUSED = /^CHANNEL_ERROR: .*Unauthorized/;
 const WITHIN = { timeout: 10_000 };
-const STRANGER = {
-  email: 'stranger-teacher@e2e.local',
-  password: 'Stranger-e2e-123',
-  role: 'teacher',
-  fullName: 'معلمة أخرى',
-} as const;
+/** New for each try: a second one after a failure must not stumble over the first login. */
+const newStranger = () =>
+  ({
+    email: `stranger-${Date.now()}@e2e.local`,
+    password: 'Stranger-e2e-123',
+    role: 'teacher',
+    fullName: 'معلمة أخرى',
+  }) as const;
 
 /** The student's channel, open to this teacher. */
 const openChannel = async (studentId: string, teacherId: string): Promise<string> =>
@@ -65,16 +64,18 @@ test.describe('our own database set: live messages', () => {
 
   test('row change: each teacher hears of her own student only', async () => {
     const { first, second } = await seedPortalFamily();
-    const strangerRow = await seedTeacherRow(await seedUser(STRANGER), STRANGER.fullName);
+    const other = newStranger();
+    const strangerRow = await seedTeacherRow(await seedUser(other), other.fullName);
     const hers = await openChannel(first.id, await resetAbrar());
     const others = await openChannel(second.id, strangerRow);
-    const [teacher, stranger] = [await signedIn(USERS.teacher), await signedIn(STRANGER)];
+    const [teacher, stranger] = [await signedIn(USERS.teacher), await signedIn(other)];
     const [heard, strangerHeard] = [await hears(teacher), await hears(stranger)];
     await writeRow(hers, 'for the teacher');
     await expect.poll(() => heard, WITHIN).toEqual(['for the teacher']);
     // Her own row comes after it: had the first one been told to her, it would stand before.
     await writeRow(others, 'for the stranger');
     await expect.poll(() => strangerHeard, WITHIN).toEqual(['for the stranger']);
+    expect(heard).toEqual(['for the teacher']);
     await closed(teacher, stranger);
   });
 
@@ -88,7 +89,7 @@ test.describe('our own database set: live messages', () => {
       phones.push(payload.phone),
     );
     expect(await joined(staff)).toBe('SUBSCRIBED');
-    expect(await joined(inbox(teacher))).toBe('CHANNEL_ERROR');
+    expect(await joined(inbox(teacher))).toMatch(REFUSED);
     await withSql(
       (sql) => sql`insert into public.messages (direction, status, phone_e164, body)
         values ('outbound', 'sent', ${phone}, 'live')`,
@@ -100,8 +101,11 @@ test.describe('our own database set: live messages', () => {
   test('presence: the admin sees the teacher come, a teacher cannot watch the admin', async () => {
     const [admin, teacher] = [await signedIn(USERS.admin), await signedIn(USERS.teacher)];
     const [adminId, teacherId] = [await idOf(admin), await idOf(teacher)];
+    // Without «enabled» the live part asks the rules for signals alone and refuses the topic.
     const topic = (client: SetClient, id: string) =>
-      client.channel(`presence:${id}`, { config: { private: true, presence: { key: id } } });
+      client.channel(`presence:${id}`, {
+        config: { private: true, presence: { key: id, enabled: true } },
+      });
     const watched = topic(admin, teacherId).on('presence', { event: 'sync' }, () => undefined);
     expect(await joined(watched)).toBe('SUBSCRIBED');
     expect(Object.keys(watched.presenceState())).toEqual([]);
@@ -109,7 +113,7 @@ test.describe('our own database set: live messages', () => {
     expect(await joined(own)).toBe('SUBSCRIBED');
     expect(await own.track({ at: 'now' })).toBe('ok');
     await expect.poll(() => Object.keys(watched.presenceState()), WITHIN).toEqual([teacherId]);
-    expect(await joined(topic(teacher, adminId))).toBe('CHANNEL_ERROR');
+    expect(await joined(topic(teacher, adminId))).toMatch(REFUSED);
     await closed(admin, teacher);
   });
 });

@@ -17,7 +17,10 @@ alter role supabase_storage_admin with password :'storage';
 -- Both readers see every row: under the row rules a count would be 0, not refused.
 create role set_dump with login bypassrls password :'dump';
 create role set_counts with login bypassrls password :'counts';
-grant pg_read_all_data to set_dump, set_counts;
+grant pg_read_all_data to set_dump;
+-- Counts are asked of the platform's own tables: no password hash, renewal key or vault.
+grant usage on schema public to set_counts;
+alter default privileges for role postgres in schema public grant select on tables to set_counts;
 alter role set_dump set default_transaction_read_only = on;
 alter role set_counts set default_transaction_read_only = on;
 

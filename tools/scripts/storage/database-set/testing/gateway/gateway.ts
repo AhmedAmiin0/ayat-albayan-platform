@@ -17,6 +17,12 @@ export function runGateway(env: Readonly<Record<string, string>> = {}): GatewayR
   const folder = mkdtempSync(join(tmpdir(), 'set-gateway-'));
   const at = (name: string): string => join(folder, name);
   writeFileSync(at('envoy'), '#!/bin/sh\necho "$*" > "$TRIAL/called"\n', { mode: 0o755 });
+  // What another user of the machine sees of a program: its name and its words.
+  writeFileSync(
+    at('sed'),
+    '#!/bin/sh\necho "$*" >> "$TRIAL/seen"\nPATH="${PATH#*:}" exec sed "$@"\n',
+    { mode: 0o755 },
+  );
   const { status, stdout, stderr } = spawnSync('/bin/sh', [join(GATEWAY, 'docker-entrypoint.sh')], {
     env: {
       PATH: `${folder}:${process.env.PATH ?? ''}`,
@@ -36,6 +42,7 @@ export function runGateway(env: Readonly<Record<string, string>> = {}): GatewayR
     log: `${stdout}${stderr}`,
     called: readFileSync(at('called'), 'utf8').trim(),
     text,
+    seen: readFileSync(at('seen'), 'utf8'),
     rules,
   };
 }

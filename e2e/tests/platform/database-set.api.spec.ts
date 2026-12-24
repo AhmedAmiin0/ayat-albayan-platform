@@ -74,6 +74,19 @@ test.describe('our own database set: sign-in and the gateway', () => {
     expect(good.status()).toBe(200);
   });
 
+  test('no way without a key opens, however the address is written', async ({ request }) => {
+    const { API_URL } = setStatus();
+    const answers = {
+      '/auth/v1/settings': 401,
+      '/realtime/v1/websocket': 401,
+      '//rest/v1/roles': 401,
+      '/rest%2Fv1/roles': 400,
+      '/REST/v1/roles': 404,
+    };
+    for (const [path, status] of Object.entries(answers))
+      expect((await request.get(`${API_URL}${path}`)).status(), path).toBe(status);
+  });
+
   test('the description of the tables is for the service key alone', async ({ request }) => {
     const { API_URL, ANON_KEY, SERVICE_ROLE_KEY } = setStatus();
     const ask = async (apikey: string) =>
@@ -83,7 +96,14 @@ test.describe('our own database set: sign-in and the gateway', () => {
 
   test('the admin part of live updates is shut, even for the service key', async ({ request }) => {
     const { API_URL, SERVICE_ROLE_KEY } = setStatus();
-    for (const path of ['tenants', 'tenants/realtime-dev', 'openapi', 'broadcast']) {
+    for (const path of [
+      'tenants',
+      'tenants/realtime-dev',
+      'openapi',
+      'broadcast',
+      '/tenants',
+      '%74enants',
+    ]) {
       const answer = await request.get(`${API_URL}/realtime/v1/api/${path}`, {
         headers: { apikey: SERVICE_ROLE_KEY, authorization: `Bearer ${SERVICE_ROLE_KEY}` },
       });

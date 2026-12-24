@@ -1,5 +1,5 @@
-// cli.ts <report.json> <spec files…>: red when one of them, or one test of the set's own two, did
-// not run.
+// cli.ts <report.json> <spec files…>: red when a test of one of them did not run, or when one
+// of the set's own two needed a second try.
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { missing } from './index.ts';

@@ -2,6 +2,7 @@ import { createClient, type RealtimeChannel } from '@supabase/supabase-js';
 import { readFileSync } from 'node:fs';
 import { z } from 'zod';
 import type { SeedUser } from '../core/db';
+import type { SetClient } from './database-set.types';
 
 // Our own database set (deploy/database): only its workflow names the file with the keys, so the
 // specs of the set are skipped wherever the provider's local tool starts the database.
@@ -26,8 +27,6 @@ export function publicClient() {
   return createClient(API_URL, ANON_KEY, { auth });
 }
 
-export type SetClient = ReturnType<typeof publicClient>;
-
 export async function signedIn(user: SeedUser): Promise<SetClient> {
   const client = publicClient();
   const { error } = await client.auth.signInWithPassword(user);
@@ -37,10 +36,10 @@ export async function signedIn(user: SeedUser): Promise<SetClient> {
   return client;
 }
 
-/** The first answer to a join: SUBSCRIBED, or CHANNEL_ERROR when the rules refuse it. */
+/** The first answer to a join: SUBSCRIBED, or CHANNEL_ERROR with the reason of the server. */
 export async function joined(channel: RealtimeChannel): Promise<string> {
   return new Promise((resolve) => {
-    channel.subscribe((status) => resolve(status));
+    channel.subscribe((status, error) => resolve(error ? `${status}: ${error.message}` : status));
   });
 }
 

@@ -26,6 +26,14 @@ check_keys() {
 
 check_data() {
   [[ "${SET_DATA:-}" == /* ]] || fail "SET_DATA must be the absolute path of the folder of the data"
+  [ ! -d "$SET_DATA" ] || [[ "$(stat -c %a "$SET_DATA")" == *00 ]] ||
+    fail "others can enter the folder of the data: chmod 700"
+}
+
+# Docker's ports go past the firewall of the machine, and the gateway speaks without TLS.
+check_door() {
+  [[ ! "${SET_DOOR_ADDRESS:-127.0.0.1}" =~ ^(0+(\.0+)*|\[?::\]?|\*)$ ]] ||
+    fail "SET_DOOR_ADDRESS must be one address of a private network, not all of them"
 }
 
 # A value of the shell would win over the same name in the two files.
@@ -56,4 +64,5 @@ stop_with() {
 
 check_keys
 check_data
+check_door
 forget_shell

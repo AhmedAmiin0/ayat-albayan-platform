@@ -131,6 +131,9 @@ services:
     ports: ['${SET_DOOR_ADDRESS:-127.0.0.1}:${SET_API_PORT:-54321}:8000']
     networks: { default: { ipv4_address: 10.254.54.10 } }
     entrypoint: [/bin/sh, /etc/envoy/set/docker-entrypoint.sh]
+    user: '101:101'
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
     healthcheck:
       { test: [CMD-SHELL, timeout 1 bash -c '</dev/tcp/127.0.0.1/8000'], interval: 5s, retries: 12 }
     volumes: ['./gateway:/etc/envoy/set:ro']

@@ -65,7 +65,16 @@ test('none of the three new users is superuser or may make roles or databases', 
 
 test('the two readers only read, and the one who copies gets no table', () => {
   const grants = rolesSql.filter((line) => /^grant\b/i.test(line));
-  assert.deepEqual(grants, ['grant pg_read_all_data to set_dump, set_counts']);
+  assert.deepEqual(grants, [
+    'grant pg_read_all_data to set_dump',
+    'grant usage on schema public to set_counts',
+  ]);
+  // A leaked password of the counts must not give password hashes or renewal keys.
+  assert.ok(
+    rolesSql.includes(
+      'alter default privileges for role postgres in schema public grant select on tables to set_counts',
+    ),
+  );
   for (const role of ['set_dump', 'set_counts'])
     assert.ok(rolesSql.includes(`alter role ${role} set default_transaction_read_only = on`), role);
   const [copy = ''] = rolesSql.filter((line) => line.startsWith('create role set_copy'));
@@ -104,6 +113,7 @@ test('the log never gets a statement, and what live updates need is left alone',
     'log_min_error_statement = panic',
     'log_min_duration_statement = -1',
     'auto_explain.log_min_duration = -1',
+    'log_error_verbosity = terse',
   ])
     assert.ok(limits.includes(line), line);
   assert.ok(limits.some((line) => line.startsWith('shared_buffers = ')));

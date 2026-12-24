@@ -26,6 +26,18 @@ test('tell: red when one was killed, and when no sample was ever taken', () => {
   assert.equal(tell('', linesOf('running false 0')).status, 1);
 });
 
+test('tell: red when the watch ended early, for its numbers are those of an idle set', () => {
+  const { status, log } = runSet(MEMORY, {
+    args: ['tell'],
+    files: { 'samples.txt': linesOf('50MiB / 1GiB') },
+    env: { SAMPLES: 'samples.txt' },
+    docker: `touch -d '10 minutes ago' "$TRIAL/samples.txt"
+      case "$1" in ps) echo one ;; inspect) printf '%s\\n' '${linesOf('running false 0')}' ;; esac`,
+  });
+  assert.equal(status, 1);
+  assert.match(log, /::error::the watch/);
+});
+
 test('watch: a sample each round, and one that fails does not end the watch', () => {
   const { status, calls } = runSet(MEMORY, {
     args: ['watch'],

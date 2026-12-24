@@ -32,6 +32,11 @@ test('only the database and the gateway have a port, on this machine unless told
   ]);
 });
 
+test('a part waits until the one it needs is healthy, not only started', () => {
+  const waits = JSON.stringify(parts).match(/"condition":"\w+"/g) ?? [];
+  assert.deepEqual([...new Set(waits)], ['"condition":"service_healthy"']);
+});
+
 test('no part leaves its network or gets rights over the machine', () => {
   const FORBIDDEN = ['network_mode', 'privileged', 'cap_add', 'pid', 'devices', 'expose'];
   assert.deepEqual(
@@ -39,6 +44,14 @@ test('no part leaves its network or gets rights over the machine', () => {
     [],
   );
   assert.ok(!JSON.stringify(parts).includes('docker.sock'));
+});
+
+test('the gateway, the only part that strangers reach, runs without any right', () => {
+  assert.partialDeepStrictEqual(services.gateway, {
+    user: '101:101',
+    cap_drop: ['ALL'],
+    security_opt: ['no-new-privileges:true'],
+  });
 });
 
 test('every part keeps small logs and tells whether it is healthy', () => {

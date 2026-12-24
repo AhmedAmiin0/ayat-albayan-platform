@@ -28,9 +28,13 @@ deploy/database/stop.sh
   and no saved key of the vault can be read again: a copy of the data needs that folder, too.
 - The passwords in `keys.env` are read at the very first start only. Another file later does not
   change them in the database.
+- Only its owner may enter `SET_DATA`: `start.sh` makes it so and refuses a folder that is open.
 - `SET_FILES_DOOR=open` opens the way to the files. It is shut otherwise.
-- Both ports listen on this machine only. `pg_hba.conf` lets four users in through the door: one for
-  migrations, one for copies of the rows, one for counts, one for a second server.
+- Both ports listen on this machine only. `SET_DOOR_ADDRESS` names one address of a private network
+  instead; TLS and the public name belong in front of it. A proxy there must be made known to the
+  gateway (`xff_num_trusted_hops`), or all people share one allowance of sign-ins.
+- `pg_hba.conf` lets four users in through the door: one for migrations, one for copies of the
+  rows, one for counts of the platform's own tables, one for a second server.
 - The migrations come after the start: nobody can sign in before they ran.
 
 ## Raise a number

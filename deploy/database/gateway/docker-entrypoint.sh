@@ -13,10 +13,12 @@ files_door() {
 }
 
 umask 077
-sed -e "s|\${ANON_KEY}|$ANON_KEY|g" \
-  -e "s|\${SERVICE_ROLE_KEY}|$SERVICE_ROLE_KEY|g" \
-  -e "s|\${ANON_KEY_ASYMMETRIC}|${ANON_KEY_ASYMMETRIC:-}|g" \
-  -e "s|\${SERVICE_ROLE_KEY_ASYMMETRIC}|${SERVICE_ROLE_KEY_ASYMMETRIC:-}|g" \
-  "$folder/lds.template.yaml" | files_door > "$rules"
+# The keys go in through a pipe: as words of sed every user of the machine could read them.
+sed -f - "$folder/lds.template.yaml" << END | files_door > "$rules"
+s|\${ANON_KEY}|$ANON_KEY|g
+s|\${SERVICE_ROLE_KEY}|$SERVICE_ROLE_KEY|g
+s|\${ANON_KEY_ASYMMETRIC}|${ANON_KEY_ASYMMETRIC:-}|g
+s|\${SERVICE_ROLE_KEY_ASYMMETRIC}|${SERVICE_ROLE_KEY_ASYMMETRIC:-}|g
+END
 
 exec envoy -c "$folder/envoy.yaml" "$@"

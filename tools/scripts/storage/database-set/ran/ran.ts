@@ -3,6 +3,8 @@ import { reportSchema } from './ran.schemas.ts';
 import type { AskedSpecs } from './ran.types.ts';
 
 const RAN = new Set(['expected', 'flaky']);
+const NOT_RUN = new Set(['skipped']);
+const NOT_CLEAN = new Set(['skipped', 'flaky', 'unexpected']);
 
 const specsOf = ({ specs, suites = [] }: RanSuite): readonly RanSpec[] => [
   ...specs,
@@ -19,10 +21,11 @@ export function missing(report: unknown, { journeys, own }: AskedSpecs): string[
   const silent = [...journeys, ...own]
     .filter((name) => !endsOf(name).some(({ status }) => RAN.has(status)))
     .map((name) => `${name}: no test ran`);
-  const notClean = own.flatMap((name) =>
-    endsOf(name)
-      .filter(({ status }) => status !== 'expected')
-      .map(({ title, status }) => `${name}: «${title}» is ${status}`),
-  );
-  return [...silent, ...notClean];
+  const told = (names: readonly string[], ends: ReadonlySet<string>) =>
+    names.flatMap((name) =>
+      endsOf(name)
+        .filter(({ status }) => ends.has(status))
+        .map(({ title, status }) => `${name}: «${title}» is ${status}`),
+    );
+  return [...silent, ...told(journeys, NOT_RUN), ...told(own, NOT_CLEAN)];
 }

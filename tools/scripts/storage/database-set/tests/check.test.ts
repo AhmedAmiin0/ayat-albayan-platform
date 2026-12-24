@@ -7,15 +7,16 @@ const NO_VALUE = (keys: Readonly<Record<string, string>>, log: string): readonly
     .filter(([name, value]) => name.startsWith('SET_PASSWORD') && log.includes(value))
     .map(([name]) => name);
 
-test('live: green when both installs answer, both tables are told and every migration ran', () => {
+test('live: green when the rules of live messages stand, both tables are told and every migration ran', () => {
   const { status, log } = runCheck('live');
   assert.equal(status, 0, log);
   assert.match(log, /live messages can be sent, 3 migrations/);
 });
 
 for (const [name, sql, sentence] of [
-  ['the inbox cannot be installed', { inbox_live_install: 'f' }, /inbox_live_install/],
-  ['presence cannot be installed', { presence_install: 'f' }, /presence_install/],
+  ['the inbox has no rule', { pg_policies: 'presence_watch\npresence_track' }, /inbox_staff_read/],
+  ['nobody may watch', { pg_policies: 'inbox_staff_read\npresence_track' }, /presence_watch/],
+  ['nobody may show up', { pg_policies: 'inbox_staff_read\npresence_watch' }, /presence_track/],
   ['a table is not told', { pg_publication_tables: 'channel_messages' }, /wa_calls/],
   ['a migration is missing', { schema_migrations: '1\n2' }, /migrations/],
   ['one more ran than stands in the folder', { schema_migrations: '1\n2\n3\n4' }, /migrations/],
@@ -25,6 +26,14 @@ for (const [name, sql, sentence] of [
     assert.equal(status, 1);
     assert.match(log, sentence);
   });
+
+test('live: it only looks, for a check that installs would hide what is missing', () => {
+  const { calls } = runCheck('live');
+  assert.deepEqual(
+    calls.filter((call) => /_install|create|drop|insert/i.test(call)),
+    [],
+  );
+});
 
 test('live: the rows part is told to read the tables again when it does not know them yet', () => {
   const { status, calls } = runCheck('live', { rowsKnownAfter: 'reload schema' });
@@ -45,6 +54,7 @@ for (const open of [
   'postgres makes a superuser',
   'set_dump writes',
   'set_counts writes',
+  'set_counts reads the logins',
   'set_copy reads a table',
   'authenticator',
   'supabase_auth_admin',

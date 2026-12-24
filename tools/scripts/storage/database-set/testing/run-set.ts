@@ -1,6 +1,6 @@
 // Runs a script of deploy/database with a stand-in for docker: no test starts a container.
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { makeKeys } from '../keys/index.ts';
@@ -15,7 +15,7 @@ const keysText = (): string =>
     .map(([name, value]) => `${name}=${value}\n`)
     .join('');
 
-const USUAL: Required<SetInput> = {
+const USUAL: Required<Omit<SetInput, 'dataMode'>> & SetInput = {
   docker: GOOD,
   programs: {},
   files: {},
@@ -26,13 +26,17 @@ const USUAL: Required<SetInput> = {
 };
 
 export function runSet(script: string, input: SetInput = {}): SetRun {
-  const { docker, programs, files, args, env, keys, keysMode } = { ...USUAL, ...input };
+  const { docker, programs, files, args, env, keys, keysMode, dataMode } = { ...USUAL, ...input };
   const folder = mkdtempSync(join(tmpdir(), 'database-set-'));
   const at = (name: string): string => join(folder, name);
   const text = keys(keysText());
   writeFileSync(at('keys.env'), text);
   spawnSync('chmod', [keysMode.toString(8), at('keys.env')]);
   writeFileSync(at('calls'), '');
+  if (dataMode !== undefined) {
+    mkdirSync(at('data'));
+    chmodSync(at('data'), dataMode);
+  }
   const standIns = { docker: `echo "$*" >> "$TRIAL/calls"\n${docker}`, sleep: '', ...programs };
   for (const [name, body] of Object.entries(standIns))
     writeFileSync(at(name), `#!/bin/sh\n${body}\n`, { mode: 0o755 });
@@ -52,5 +56,5 @@ export function runSet(script: string, input: SetInput = {}): SetRun {
     encoding: 'utf8',
   });
   const calls = readFileSync(at('calls'), 'utf8').split('\n').filter(Boolean);
-  return { status, log: `${stdout}${stderr}`, calls, keys: envLines(text) };
+  return { status, log: `${stdout}${stderr}`, calls, keys: envLines(text), data: at('data') };
 }

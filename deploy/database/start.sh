@@ -7,6 +7,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 # The folder outside hides what the image has in its own. The root key of the vault is made there
 # at the first start: the image has none, so no later copy can replace it.
 fill_config() {
+  mkdir -p -m 700 "$SET_DATA"
   mkdir -p "$SET_DATA/postgres" "$SET_DATA/postgres-config" "$SET_DATA/files"
   docker run --rm --network none --entrypoint sh -v "$SET_DATA/postgres-config:/to" \
     "$(version_of SET_POSTGRES)" \

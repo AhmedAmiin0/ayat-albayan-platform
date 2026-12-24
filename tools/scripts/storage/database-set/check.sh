@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Looks at a running database set from outside the containers, as another program would.
-#   live   after the migrations: live messages are installed, every migration ran, rows are known
+#   live   after the migrations: the rules of live messages stand, every migration ran, rows are known
 #   doors  each person at the door does its one task and is refused another; the parts get none
 #   kept   the login that the journeys made is still there
 # In: SET_KEYS, the file of keys/cli.ts; MIGRATIONS_DIR for a trial.
@@ -27,9 +27,12 @@ as() {
 
 ask() { as postgres "$(key SET_PASSWORD_POSTGRES)" -c "$1"; }
 
-yes_from() {
-  [ "$(ask "select public.$1()")" = t ] ||
-    fail "public.$1() did not install: live messages would be silent"
+# holds <list> <names>: fails with the name that the list does not have
+holds() {
+  local name
+  for name in "${@:2}"; do
+    grep -qx "$name" <<< "$1" || fail "$name is missing: live messages would be silent"
+  done
 }
 
 rows_known() {
@@ -49,13 +52,12 @@ wait_rows() {
 }
 
 check_live() {
-  local told table ran
-  yes_from inbox_live_install
-  yes_from presence_install
-  told="$(ask "select tablename from pg_publication_tables where pubname = 'supabase_realtime'")"
-  for table in channel_messages wa_calls; do
-    grep -qx "$table" <<< "$told" || fail "changes of $table are told to nobody"
-  done
+  local ran
+  # Only looked at: the install functions of the migrations would put back what is missing.
+  holds "$(ask "select policyname from pg_policies where schemaname = 'realtime'")" \
+    inbox_staff_read presence_watch presence_track
+  holds "$(ask "select tablename from pg_publication_tables where pubname = 'supabase_realtime'")" \
+    channel_messages wa_calls
   ran="$(ask 'select version from supabase_migrations.schema_migrations' | sort)"
   [ "$ran" = "$(cd "$MIGRATIONS_DIR" && printf '%s\n' *.sql | sed 's/_.*//' | sort)" ] ||
     fail "the migrations that ran are not the ones of the folder"
@@ -94,6 +96,7 @@ check_doors() {
     refused "set_$user" "$password" 'write a row' "$RIGHT" -c 'set default_transaction_read_only = off' \
       -c "insert into public.settings (key, value) values ('door', 'true')"
   done
+  refused set_counts "$password" 'read the logins' "$RIGHT" -c 'select count(*) from auth.users'
   password="$(key SET_PASSWORD_COPY)"
   does set_copy "$password" 'copy the server' -d 'dbname=postgres replication=true' -c IDENTIFY_SYSTEM
   refused set_copy "$password" 'open a table' "$RULE" -c 'select 1'

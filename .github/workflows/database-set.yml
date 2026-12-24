@@ -18,7 +18,7 @@ on:
       - tools/scripts/env/local-status/**
       - packages/db/supabase/config.toml
       - e2e/tests/platform/database-set*
-      - e2e/support/platform/database-set.ts
+      - e2e/support/platform/database-set*
       - .github/actions/supabase-ports/**
       - .github/workflows/database-set.yml
 
@@ -136,10 +136,15 @@ jobs:
           before="$(docker ps -q | sort)"
           deploy/database/update.sh
           [ "$(docker ps -q | sort)" = "$before" ] || { echo "::error::the same numbers changed a part"; exit 1; }
-          "$SET_TOOLS/check.sh" kept
       - name: The memory of each part
         run: |
           "$SET_TOOLS/memory/memory.sh" tell | tee -a "$GITHUB_STEP_SUMMARY"
+      # After the memory: new containers forget that an old one was killed.
+      - name: New containers find the old rows
+        run: |
+          deploy/database/stop.sh
+          deploy/database/start.sh
+          "$SET_TOOLS/check.sh" kept
       - name: Our numbers beside those of the provider's tool
         run: |
           {
