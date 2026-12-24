@@ -62,9 +62,9 @@ Before a teacher or a login is deleted a trigger clears the link and, with the l
 the name and phone into the row; `user_references` counts `staff_members` as a link, not history.
 Function `staff_leader_of(member)` (docs/81 §4) and the trigger that keeps the chain open, on every
 write of `manager_id`, `department_id` and `leader_id`, behind one lock.
-Bucket `staff-papers`: private, no policy, 10 MB, jpeg, png, webp, pdf. It is treated like
-`recordings` in every backup (Drive runner, `backup.sh`, their tests) and is in the MinIO
-`init.sh`; one API test keeps `init.sh` equal to `BUCKETS`.
+Bucket `staff-papers`: private, no policy, 10 MB, jpeg, png, webp, pdf. It is in
+the MinIO `init.sh`; one API test keeps `init.sh` equal to `BUCKETS`. `backup.sh` leaves it out
+always, the Drive runner unless `hr_papers_backup` is on (docs/81 §6).
 
 `…110_staff_keys.sql`: the keys for the system admin role. `…120_staff_settings.sql` only if the
 settings seeder does not create the rows itself. `…130_stand_in.sql`: `lessons.stand_in_for` and the
