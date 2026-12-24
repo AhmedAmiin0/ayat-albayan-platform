@@ -11,7 +11,11 @@ import { z } from 'zod';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { badRequest, forbidden } from '@/common/http/errors';
 import { OwnNumbers } from '@/modules/messaging/numbers/own/own-numbers';
-import { CrmInboxAccess, type CrmViewer } from '@/modules/messaging/numbers/crm/inbox/access';
+import {
+  askedOwner,
+  CrmInboxAccess,
+  type CrmViewer,
+} from '@/modules/messaging/numbers/crm/inbox/access';
 import { CrmInboxRepo, type CrmPageRow } from '@/modules/messaging/numbers/crm/inbox/store';
 import { cursorOf, parseCursor } from './crm-inbox-cursor';
 import { toInboxRow, toTeamPerson } from './crm-inbox-list.mapper';
@@ -42,7 +46,7 @@ export class CrmInboxListService {
       viewer: viewer.id,
       tab: sqlTab(viewer, q.tab),
       status: q.status ?? null,
-      assignee: q.assignee ?? null,
+      assignee: askedOwner(viewer, q.assignee),
       channel: q.channel ?? null,
       asRole: viewer.preview,
       hide: [...hide],

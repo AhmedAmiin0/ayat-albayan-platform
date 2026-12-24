@@ -46,6 +46,10 @@ describe('CrmInboxAccess', () => {
     expect(code(() => access().viewer(userOf('sales'), 'teacher'))).toBe(403);
   });
 
+  it('a preview as teacher is masked as a teacher is', () => {
+    expect(access().viewer(userOf('admin'), 'teacher').masked).toBe(true);
+  });
+
   it('a chat the viewer cannot see is 404 conversation_not_found', async () => {
     const v = access().viewer(userOf('sales'));
     await expect(access().assertSees(v, ID)).rejects.toMatchObject({ status: 404 });

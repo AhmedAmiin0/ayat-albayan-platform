@@ -3,7 +3,8 @@ import type { CrmInboxPreviewRole } from '@ab/shared';
 
 /**
  * Who asks, as the page sees them: their own role and keys, or the previewed role's (`preview`,
- * read only). `masked`: a signed-in teacher, whose answers carry thread refs, never a phone.
+ * read only). `masked`: a teacher, or an admin previewing as one, whose answers carry thread refs,
+ * never a phone, and never name the colleague who holds a chat.
  */
 export interface CrmViewer {
   id: string;

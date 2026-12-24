@@ -132,6 +132,14 @@ describe('GET /crm/inbox/conversations', () => {
     expect(t.inbox.page).toHaveBeenCalledWith(expect.objectContaining({ tab: 'all' }));
   });
 
+  it.each([
+    ["a teacher's filter by a colleague changes nothing", USERS.sales.id, null],
+    ["a teacher's filter by herself counts", USERS.teacher.id, USERS.teacher.id],
+  ])('%s', async (_name, asked, assignee) => {
+    await t.call(list(`tab=students&assignee=${asked}`, 'teacher'));
+    expect(t.inbox.page).toHaveBeenCalledWith(expect.objectContaining({ assignee }));
+  });
+
   it('an assistant is 403 and nothing is read', async () => {
     expect((await t.call(list('tab=all', 'assistant'))).statusCode).toBe(403);
     expect(t.inbox.page).not.toHaveBeenCalled();

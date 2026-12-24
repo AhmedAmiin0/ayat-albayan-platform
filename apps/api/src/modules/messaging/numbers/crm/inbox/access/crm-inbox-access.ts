@@ -8,6 +8,7 @@ import { forbidden, notFound } from '@/common/http/errors';
 import { ThreadRefs } from '@/common/infra/crypto/thread-ref';
 import { CrmInboxRepo } from '@/modules/messaging/numbers/crm/inbox/store';
 import type { CrmViewer } from './access.types';
+import { ownerFor } from './crm-inbox-owner';
 import { teacherName, teacherPreview } from './teacher-name';
 
 const inboxRoleSchema = z.enum(['admin', 'sales', 'teacher']);
@@ -30,7 +31,7 @@ export class CrmInboxAccess {
     if (as && !can(user, 'inbox.preview_as')) throw forbidden('preview_not_allowed');
     const own = { id: user.id, role: role.data, keys: user.permissions ?? [] };
     return as
-      ? { ...own, role: as, preview: as, keys: systemPermissionsOf(as), masked: false }
+      ? { ...own, role: as, preview: as, keys: systemPermissionsOf(as), masked: as === 'teacher' }
       : { ...own, preview: null, masked: role.data === 'teacher' };
   }
 
@@ -44,12 +45,14 @@ export class CrmInboxAccess {
   }
 
   /** A list row as this viewer may get it: a teacher's names the chat by its ref (503 without
-   * TEACHER_THREAD_REF_SECRET), drops a name that is only a number and masks every number in the
-   * last message's free text (its text, file type and template key). */
+   * TEACHER_THREAD_REF_SECRET), says that a colleague holds it but not who, drops a name that is
+   * only a number and masks every number in the last message's free text (its text, file type and
+   * template key). */
   row(viewer: CrmViewer, row: CrmInboxRow): CrmInboxRow {
     if (!viewer.masked) return row;
     return {
       ...row,
+      ...ownerFor(viewer, row.assignee),
       thread: this.refs.ref(row.thread),
       display_name: teacherName(row.display_name),
       last_preview: teacherPreview(row.last_preview),
