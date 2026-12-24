@@ -8,7 +8,7 @@ import {
 import { evolutionBase, evolutionInternalHosts } from './evolution';
 import { parseAllowedRecipients } from './recipients';
 import { STORAGE_VALUE_CHECKS } from './storage';
-import { httpsUrl, livekitUrl } from './urls';
+import { httpsUrl, livekitCloudUrl, livekitUrl } from './urls';
 
 // The value checks of the plain keys, consistent with apps/api/src/config/env/env.ts (the API also re-checks
 // every DB value with its own env schema before using it).
@@ -75,6 +75,7 @@ export const INTEGRATION_VALUE_CHECKS: Record<IntegrationPlainKey, z.ZodType> = 
   CALLS_STUN_URLS: iceUrls,
   CALLS_TURN_URLS: iceUrls,
   LIVEKIT_URL: livekitUrl.max(INTEGRATION_VALUE_MAX),
+  LIVEKIT_CLOUD_URL: livekitCloudUrl.max(INTEGRATION_VALUE_MAX),
   EXPO_API_BASE: url,
   WEB_PUSH_VAPID_PUBLIC_KEY: vapidPublicKey,
   WEB_PUSH_SUBJECT: vapidSubject,

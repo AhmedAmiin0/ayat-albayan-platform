@@ -48,7 +48,8 @@ export class RecordingLifecycle {
       const egressId = await this.queries.runningEgress(target);
       if (!egressId) return 'idle';
       const stop = { method: 'livekit.Egress/StopEgress', body: { egress_id: egressId } };
-      await this.livekit.call({ ...stop, grant: { roomRecord: true } }, ignoredAnswer);
+      const grant = { roomRecord: true };
+      await this.livekit.call({ ...stop, grant, room: input.room }, ignoredAnswer);
       return 'stopped';
     } catch (e) {
       this.log.warn(`recording stop failed for ${input.room}: ${String(e)}`);

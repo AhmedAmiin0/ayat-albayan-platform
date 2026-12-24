@@ -26,7 +26,7 @@ export { whatsappEnv, sendingAllowed, lineEnvs, appSecrets, lineNumbers, linePro
 export { lineGaps, duplicatePhone, bootGaps, DUPLICATE_CHAT_PHONE } from './env.gaps';
 export { allowedRecipients, recipientAllowed, parseAllowedRecipients, kapsoWebhookSecret } from './whatsapp/env.whatsapp';
 export type { WhatsappEnv, GraphEnv, MetaLineEnv, KapsoLineEnv, CrmLineEnv, EvolutionLineEnv, LineEnvs, LineNumbers } from './whatsapp/env.whatsapp';
-export { livekitEnv, type LivekitEnv } from './env.livekit';
+export { livekitCloudEnv, livekitEnv, type LivekitEnv } from './env.livekit';
 export { webPushEnv } from './env.web-push';
 export { iceServers } from './env.calls';
 export { googleEnv, googleRedirectUri, type GoogleEnv, type GoogleEndpoints } from './env.google';

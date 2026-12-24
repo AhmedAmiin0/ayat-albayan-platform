@@ -1,5 +1,5 @@
 import { HttpException } from '@nestjs/common';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CONFIG, decode, queries } from '@/modules/teaching/classroom/classroom.fakes';
 import {
   MEETING_ID,
@@ -42,6 +42,17 @@ describe('internal meeting: an invited student from the family app', () => {
     expect(r).toMatchObject({ role: 'guest', room: `meeting-${MEETING_ID}`, url: CONFIG.url });
     expect(decode(r.token).name).toBe('سلمى');
     expect(mq.byId).toHaveBeenCalledWith(MEETING_ID);
+  });
+
+  it('two students of one first name are two people', async () => {
+    const admission = admissionOf({ q: queries() });
+    const pass = vi.spyOn(admission, 'pass');
+    const repo = mq as unknown as InternalMeetingsRepo;
+    const joins = new InternalMeetingJoinService(repo, new PublicJoinLimit(), admission);
+    await joins.invitee(input, NOW);
+    await joins.invitee({ ...input, key: 'portal:g-b' }, NOW);
+    const callers = pass.mock.calls.map(([joiner]) => joiner.caller);
+    expect(callers).toEqual([{ key: 'portal:g-a' }, { key: 'portal:g-b' }]);
   });
 
   it('404 meeting_not_found, 410 meeting_ended once ended, cancelled or revoked', async () => {

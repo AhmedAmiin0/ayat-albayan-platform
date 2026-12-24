@@ -26,6 +26,7 @@ export const LEGACY_LINE_GROUPS: readonly IntegrationGroup[] = ['wa_notification
 export const INTEGRATIONS_PAGE_GROUPS: readonly IntegrationGroup[] = [
   'calls',
   'livekit',
+  'livekit_cloud',
   'expo',
   'web_push',
   'fx',

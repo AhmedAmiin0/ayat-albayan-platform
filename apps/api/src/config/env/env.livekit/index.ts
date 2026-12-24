@@ -1,1 +1,7 @@
-export { LIVEKIT_SHAPE, livekitEnv, type LivekitEnv, overlayPinned } from './env.livekit';
+export {
+  LIVEKIT_SHAPE,
+  livekitCloudEnv,
+  livekitEnv,
+  type LivekitEnv,
+  overlayPinned,
+} from './env.livekit';

@@ -6,7 +6,8 @@ import { MIGRATIONS_DIR } from '@/common/db/repo-paths.test-util';
 
 // Migration 450 (docs/19): the Kapso secrets join the Vault allow-list. No database in unit tests.
 const dir = MIGRATIONS_DIR;
-const LATER = ['GOOGLE_', 'WACRM_', 'CALLS_', 'STRIPE_', 'GIPHY_', 'EVOLUTION_', 'MINIO_'];
+const LATER = ['GOOGLE_', 'WACRM_', 'CALLS_', 'STRIPE_', 'GIPHY_', 'EVOLUTION_', 'MINIO_',
+  'LIVEKIT_CLOUD_'];
 const ofItsDay = INTEGRATION_SECRET_KEYS.filter((k) => !LATER.some((p) => k.startsWith(p)));
 const FILE = '20261017000450_kapso_secret_keys.sql';
 const sql = readFileSync(join(dir, FILE), 'utf8');

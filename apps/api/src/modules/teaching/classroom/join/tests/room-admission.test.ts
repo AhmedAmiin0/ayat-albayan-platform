@@ -2,6 +2,7 @@ import { roleOfMeta } from '@ab/shared';
 import type { HttpException } from '@nestjs/common';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { CONFIG, decode, LESSON_ID, OPEN, queries } from '@/modules/teaching/classroom/classroom.fakes';
+import { CLOUD } from '@/modules/teaching/classroom/livekit/servers/tests/room-servers.fakes';
 import { admissionOf, moderation, recorder } from '@/modules/teaching/classroom/moderation/moderation.fakes';
 import { GUEST_TOKEN_TTL_S } from '@/modules/teaching/classroom/join/room-admission';
 
@@ -69,6 +70,12 @@ describe('RoomAdmission', () => {
   it('the join never fails on the recording', async () => {
     rec.startFor.mockRejectedValue(new Error('boom'));
     await expect(admission().admit(staff, OPEN)).resolves.toMatchObject({ role: 'teacher' });
+  });
+
+  it('a lesson on LiveKit Cloud: its address, and a token signed with its key', async () => {
+    const r = await admissionOf({ q: queries(), mod, rec, cloud: CLOUD }).admit(guest, OPEN);
+    expect(r.url).toBe(CLOUD.url);
+    expect(decode(r.token).iss).toBe(CLOUD.apiKey);
   });
 
   it('503 classroom_not_configured without LiveKit', async () => {

@@ -9,6 +9,9 @@ const ENUM_WORDS: Record<string, string> = {
   link: t.templates.settings.feedbackModeLink,
   legacy: t.numbers.source.legacy,
   module: t.numbers.source.module,
+  auto: t.settings.classroomServerAuto,
+  cloud: t.settings.classroomServerCloud,
+  local: t.settings.classroomServerLocal,
 };
 
 export const onOff = (on: boolean): string => (on ? v.on : v.off);

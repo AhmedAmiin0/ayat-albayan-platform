@@ -12,7 +12,7 @@ import { TeachersRepo } from '@/modules/people/teachers/teachers.repo';
 import { TemplateRegistry } from '@/modules/messaging/whatsapp/templates/catalog/template.registry';
 import { AssistantLessonsRepo } from './assistants/assistants.lessons';
 import { AssistantsRepo } from './assistants/assistants.repo';
-import { CLASSROOM_CONFIG, CLASSROOM_WEB_ORIGIN, RECORDING_CONFIG } from './classroom.config';
+import { CLASSROOM_CLOUD_CONFIG, CLASSROOM_CONFIG, CLASSROOM_WEB_ORIGIN, RECORDING_CONFIG } from './classroom.config';
 import { ADMIN, ASSISTANT, CONFIG, GUARDIAN, OTHER_TEACHER, queries, SALES, TEACHER, TEACHER_ID } from './classroom.fakes';
 import { ClassroomRepo } from './classroom.repo';
 import { meetingQueries } from './internal-meetings/internal-meetings.fakes';
@@ -83,6 +83,7 @@ export async function classroomApp(config: typeof CONFIG | null = CONFIG) {
     .overrideProvider(TemplateRegistry).useValue(m.templates)
     .overrideProvider(Outbox).useValue(m.outbox)
     .overrideProvider(CLASSROOM_CONFIG).useValue(config)
+    .overrideProvider(CLASSROOM_CLOUD_CONFIG).useValue(null)
     .overrideProvider(CLASSROOM_WEB_ORIGIN).useValue('https://app.example.test')
     .overrideProvider(ModerationRepo).useValue(m.moderation)
     .overrideProvider(RoomPersonRepo).useValue(m.persons)

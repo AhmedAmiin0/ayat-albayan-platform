@@ -1,67 +1,30 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { errorMessage } from '@ab/core';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import type { z } from 'zod';
 import type { FetchLike } from '@/common/infra/http/failure';
-import { createHttp } from '@/common/infra/http/http';
-import type { Http } from '@/common/infra/http/http.types';
 import {
   CLASSROOM_CONFIG,
   classroomConfigOf,
   type ClassroomConfigSource,
 } from '@/modules/teaching/classroom/classroom.config';
-import { mintServerToken, type ServerGrant } from './livekit-token';
-import {
-  ignoredAnswer,
-  LivekitError,
-  NO_PERMISSION,
-  TWIRP_ERRORS,
-  twirpErrorSchema,
-} from './livekit-twirp';
+import { ignoredAnswer, isGone, LivekitError, NO_PERMISSION } from './livekit-twirp';
+import { deleteRoomCall, LIVEKIT_HTTP, RoomServerPins, twirpCall, type TwirpCall } from './servers';
 
 export { LivekitError } from './livekit-twirp';
-
-/** Injection token of the LiveKit transport: a test double, or null for the global fetch. */
-export const LIVEKIT_HTTP = Symbol('LIVEKIT_HTTP');
-
-/** A Twirp call never had a deadline; a hung LiveKit now ends as LivekitError 504 (docs/36 h5). */
-const TIMEOUT_MS = 15_000;
-
-/** The signalling URL (wss://) as the HTTP base of the Twirp API (https://). */
-export const twirpBase = (url: string): string =>
-  url.replace(/^wss:/i, 'https:').replace(/^ws:/i, 'http:').replace(/\/+$/, '');
-
-interface TwirpCall {
-  /** e.g. livekit.RoomService/RemoveParticipant */
-  method: string;
-  body: object;
-  grant: ServerGrant;
-}
-
-/** The LiveKit profile of the one outbound client; the base follows the config read per call. */
-const twirpHttp = (url: string, transport: FetchLike | null): Http =>
-  createHttp({
-    name: 'livekit',
-    base: () => twirpBase(url),
-    headers: () => Promise.resolve({}),
-    timeoutMs: TIMEOUT_MS,
-    // A signed server token never follows a redirect to another host (T1).
-    redirect: 'error',
-    errorBody: twirpErrorSchema,
-    errors: TWIRP_ERRORS,
-    ...(transport ? { fetch: transport } : {}),
-  });
-
-/** Already gone (Twirp not_found): a remove or a close that counts as done. */
-const isGone = (e: unknown): boolean => e instanceof LivekitError && e.code === 'not_found';
+export { LIVEKIT_HTTP, twirpBase } from './servers';
 
 /**
- * LiveKit's server API (Twirp over JSON, no SDK): one short-lived server token per call. Every
- * method throws when LiveKit is not configured or answers non-2xx.
+ * LiveKit's server API (Twirp over JSON, no SDK): one short-lived server token per call, sent to
+ * the server the room is on. Every method throws when LiveKit is not configured or answers non-2xx.
  */
 @Injectable()
 export class LivekitApi {
+  private readonly log = new Logger(LivekitApi.name);
+
   constructor(
     @Inject(CLASSROOM_CONFIG) private readonly source: ClassroomConfigSource,
     @Inject(LIVEKIT_HTTP) private readonly transport: FetchLike | null,
+    @Inject(RoomServerPins) private readonly pins?: RoomServerPins,
   ) {}
 
   /** LIVEKIT_* are set. */
@@ -75,13 +38,31 @@ export class LivekitApi {
     schema: S,
     now = new Date(),
   ): Promise<z.output<S>> {
+    const { transport } = this;
+    const local = this.local();
+    const cloud = this.pins?.cloud && (await this.pins.cloudOf(input.room ?? input.grant.room));
+    const config = cloud ?? local;
+    return twirpCall({ config, transport, call: input, schema }, now);
+  }
+
+  /** The same call on every server; one that fails is left out, and when all fail this throws. */
+  async callEach<S extends z.ZodType>(call: TwirpCall, schema: S): Promise<z.output<S>[]> {
+    const { transport } = this;
+    const now = new Date();
+    const configs = [this.local(), this.pins?.cloud].filter((c) => c != null);
+    const settled = await Promise.allSettled(
+      configs.map((config) => twirpCall({ config, transport, call, schema }, now)),
+    );
+    const failures = settled.flatMap((s) => (s.status === 'rejected' ? [s.reason as unknown] : []));
+    if (failures.length === configs.length) throw failures[0];
+    failures.forEach((e) => this.log.warn(`${call.method}: ${errorMessage(e)}`));
+    return settled.flatMap((s) => (s.status === 'fulfilled' ? [s.value] : []));
+  }
+
+  private local() {
     const config = classroomConfigOf(this.source);
     if (!config) throw new LivekitError(503, 'not_configured');
-    const authorization = `Bearer ${mintServerToken(config, input.grant, now)}`;
-    const path = `twirp/${input.method}`;
-    const http = twirpHttp(config.url, this.transport);
-    const headers = { authorization };
-    return http.json({ path, method: 'POST', json: input.body, headers, schema });
+    return config;
   }
 
   /** Disconnects one participant now. Already gone (not_found) counts as done. */
@@ -125,8 +106,7 @@ export class LivekitApi {
 
   /** Already gone (not_found) counts as done and returns false; egress ends with the room. */
   async deleteRoom(room: string, now = new Date()): Promise<boolean> {
-    const input = { method: 'livekit.RoomService/DeleteRoom', body: { room } };
-    return this.call({ ...input, grant: { roomCreate: true } }, ignoredAnswer, now).then(
+    return this.call({ ...deleteRoomCall(room), room }, ignoredAnswer, now).then(
       () => true,
       (e: unknown) => {
         if (isGone(e)) return false;
@@ -142,6 +122,6 @@ export class LivekitApi {
   async createRoom(room: string): Promise<void> {
     const body = { name: room, empty_timeout: 600 };
     const method = 'livekit.RoomService/CreateRoom';
-    await this.call({ method, body, grant: { roomCreate: true } }, ignoredAnswer);
+    await this.call({ method, body, grant: { roomCreate: true }, room }, ignoredAnswer);
   }
 }

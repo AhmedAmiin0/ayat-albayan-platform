@@ -4,7 +4,6 @@ import {
   meetingState,
   meetingWindow,
   publicMeetingViewSchema,
-  type JoinRole,
   type PublicMeetingView,
   type RoomJoinResult,
 } from '@ab/schedule';
@@ -17,14 +16,21 @@ import { assertWindowOpen } from '@/modules/teaching/classroom/join/join-gate';
 import { InternalMeetingsRepo, type MeetingRow } from './internal-meetings.repo';
 import { hashMeetingToken, looksLikeMeetingToken, meetingRoleOf } from './internal-meetings.token';
 import { PublicJoinLimit } from '@/modules/teaching/classroom/join/join-limit';
-import { mintToken, newIdentity } from '@/modules/teaching/classroom/livekit/livekit-token';
+import type { Joiner } from '@/modules/teaching/classroom/livekit/servers';
 import { meetingTarget } from '@/modules/teaching/classroom/recordings/recording-target';
-import { RoomAdmission, ttlOf } from '@/modules/teaching/classroom/join/room-admission';
+import { RoomAdmission } from '@/modules/teaching/classroom/join/room-admission';
 
 interface InviteeJoin {
   meetingId: string;
   name: string;
   key: string;
+}
+
+/** Everyone opens the same link; an IP address would make who changes network a stranger. */
+const PUBLIC_LINK = { key: 'link' };
+
+interface MeetingJoiner extends Pick<Joiner, 'role' | 'name' | 'caller'> {
+  meeting: MeetingRow;
 }
 
 /** 410 meeting_ended: the meeting was ended or the row was revoked. */
@@ -49,7 +55,7 @@ export class InternalMeetingJoinService {
     if (!role) throw new ForbiddenException();
     await this.assertOpen(meeting, now);
     const name = ((await this.queries.profileName(input.user.id)) ?? role).slice(0, 30);
-    return this.mint({ meeting, role, name }, now);
+    return this.mint({ meeting, role, name, caller: { userId: input.user.id } }, now);
   }
 
   /**
@@ -84,7 +90,7 @@ export class InternalMeetingJoinService {
     const { name } = parseOrThrow(guestJoinSchema, input.body);
     const meeting = await this.byToken(input.token);
     await this.assertOpen(meeting, now);
-    return this.mint({ meeting, role: 'guest', name }, now);
+    return this.mint({ meeting, role: 'guest', name, caller: PUBLIC_LINK }, now);
   }
 
   /**
@@ -99,7 +105,8 @@ export class InternalMeetingJoinService {
     const meeting = await this.queries.byId(input.meetingId);
     if (!meeting) throw notFound('meeting_not_found');
     await this.assertOpen(meeting, now);
-    return this.mint({ meeting, role: 'guest', name: input.name.slice(0, 30) }, now);
+    const name = input.name.slice(0, 30);
+    return this.mint({ meeting, role: 'guest', name, caller: { key: input.key } }, now);
   }
 
   /**
@@ -124,18 +131,11 @@ export class InternalMeetingJoinService {
     return meeting;
   }
 
-  private mint(
-    input: { meeting: MeetingRow; role: JoinRole; name: string },
-    now: Date,
-  ): RoomJoinResult {
-    const config = this.admission.livekit();
-    const room = meetingRoomName(input.meeting.id);
-    const identity = newIdentity(input.role);
-    const { role, name } = input;
-    const ttlSeconds = ttlOf({ role });
-    const token = mintToken(config, { room, role, name, identity, ttlSeconds }, now);
-    this.admission.record(meetingTarget(input.meeting.id), now);
-    const recording = this.admission.recordingState;
-    return { url: config.url, token, room, role: input.role, recording };
+  private async mint(input: MeetingJoiner, now: Date): Promise<RoomJoinResult> {
+    const { meeting, role, name, caller } = input;
+    const room = meetingRoomName(meeting.id);
+    const { url, token } = await this.admission.pass({ room, role, name, caller }, now);
+    this.admission.record(meetingTarget(meeting.id), now);
+    return { url, token, room, role, recording: this.admission.recordingState };
   }
 }
