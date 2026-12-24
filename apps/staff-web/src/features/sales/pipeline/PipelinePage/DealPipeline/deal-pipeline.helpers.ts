@@ -117,3 +117,7 @@ export const dealsEmptyMine = (board: DealBoard | undefined): boolean =>
 
 export const toastViewOf = (stage: string | null | undefined, view: (stage: string) => void) =>
   stage == null ? undefined : { label: P.move.view, onClick: () => view(stage) };
+
+/** The pipeline picker's choices: every live pipeline in order. */
+export const pickerOptions = (board: DealBoard | undefined) =>
+  (board?.pipelines ?? []).map((p) => ({ value: p.id, label: p.name }));

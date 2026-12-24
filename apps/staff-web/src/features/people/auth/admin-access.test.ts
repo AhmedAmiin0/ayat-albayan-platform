@@ -79,6 +79,12 @@ describe('adminRedirect', () => {
     expect(firstAllowedPage(me('pipeline.read'))).toBeNull();
   });
 
+  it('guards the stages page by pipeline.manage and never lands on it', () => {
+    expect(pagePermission('/admin/pipeline/stages')).toBe('pipeline.manage');
+    expect(adminRedirect(me('pipeline.read'), '/admin/pipeline/stages')).toBe('/login');
+    expect(firstAllowedPage(me('pipeline.manage'))).toBeNull();
+  });
+
   it('sends a user with no admin page to /login', () => {
     expect(adminRedirect(me(), '/admin')).toBe('/login');
     expect(firstAllowedPage(null)).toBeNull();

@@ -11682,7 +11682,7 @@
         "contactGone": "This contact is no longer available. Choose another.",
         "failed": "The deal was not saved. Check your connection and try again."
       },
-      "stages": {
+      "stagesPage": {
         "title": "Pipelines and stages",
         "subtitle": "Order pipelines and their stages. Archiving hides a row and keeps its data.",
         "manage": "Manage pipelines",
@@ -11703,6 +11703,7 @@
         "renameSpoken": "Rename {name}",
         "archiveSpoken": "Archive {name}",
         "saved": "Change saved.",
+        "failed": "The change was not saved. Check your connection and try again.",
         "save": "Save"
       }
     },

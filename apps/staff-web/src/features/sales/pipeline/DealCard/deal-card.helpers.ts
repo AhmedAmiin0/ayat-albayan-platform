@@ -1,9 +1,10 @@
 import { formatPhone } from '@ab/core';
 import type { DealCard } from '@ab/shared';
+import type { DragEvent } from 'react';
 import { t } from '@ab/web-kit';
 import { formatAge } from '@/features/sales/leads';
 import { fill } from '@/features/sales/pipeline/api';
-import type { DealCardView, DealContactLine } from './DealCard.types';
+import type { DealCardProps, DealCardView, DealContactLine } from './DealCard.types';
 
 const P = t.crm.pipeline;
 
@@ -37,4 +38,16 @@ export function dealCardView({ card, now, ownersShown }: ViewAsk): DealCardView 
     ownerLabel: P.owner.none,
     moveLabel: fill(P.card.moveSpoken, { name: card.title }),
   };
+}
+
+/** The deal's words, and its drag payload (the deal id) for the wide board. */
+export function dealCardParts(props: DealCardProps) {
+  const view = dealCardView(props);
+  const onDragStart = (e: DragEvent<HTMLElement>) => {
+    e.dataTransfer.setData('text/plain', props.card.deal_id);
+    e.dataTransfer.effectAllowed = 'move';
+  };
+  const onMove = (opener: HTMLElement) => props.onMove(props.card, opener);
+  const draggable = props.draggable && props.canMove && !props.pending;
+  return { view, draggable, onDragStart, onMove };
 }

@@ -1,8 +1,6 @@
 import { Ltr, t } from '@ab/web-kit';
 import type { DealLinesProps } from './DealLines.types';
 
-const CHIP = 'inline-flex h-6 items-center rounded-full bg-lapis-wash px-2 text-xs text-lapis';
-
 /** The contact (a number left to right), the channel chip and the age, "no owner". */
 export function DealLines({ view }: DealLinesProps) {
   const { contact } = view;
@@ -12,7 +10,11 @@ export function DealLines({ view }: DealLinesProps) {
         {contact.kind === 'number' ? <Ltr>{contact.text}</Ltr> : contact.text}
       </p>
       <p className="flex flex-wrap items-center gap-2 text-xs text-ink-3">
-        {view.channel !== null && <span className={CHIP}>{view.channel}</span>}
+        {view.channel !== null && (
+          <span className="inline-flex h-6 items-center rounded-full bg-lapis-wash px-2 text-xs text-lapis">
+            {view.channel}
+          </span>
+        )}
         <span className="tabular-nums">{view.age}</span>
       </p>
       {view.noOwner && <p className="text-xs text-ink-3">{t.crm.pipeline.owner.none}</p>}

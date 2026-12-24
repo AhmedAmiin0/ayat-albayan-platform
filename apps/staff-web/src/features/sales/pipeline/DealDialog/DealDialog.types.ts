@@ -1,11 +1,8 @@
-export interface DealStageChoice {
-  id: string;
-  name: string;
-}
+import type { PipelineRef } from '@ab/shared';
 
 export interface DealDialogProps {
   pipelineId: string;
-  stages: readonly DealStageChoice[];
+  stages: readonly PipelineRef[];
   /** "add" opens on its own stage; "new deal" on none (the first). */
   stage: string | null;
   onSaved: (title: string) => void;

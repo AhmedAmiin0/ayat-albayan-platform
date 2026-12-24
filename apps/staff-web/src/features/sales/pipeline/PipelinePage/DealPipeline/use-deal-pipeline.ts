@@ -20,6 +20,7 @@ import {
   dealsEmptyMine,
   dealsOnScreen,
   dealTabs,
+  pickerOptions,
   toastViewOf,
 } from './deal-pipeline.helpers';
 import { useDealMove } from './use-deal-move';
@@ -45,6 +46,7 @@ export function useDealPipeline({ base, search, onSearch, onSourceChanged }: Dea
     ...{ tabsId: PIPELINE_TABS_ID, tabs: pipelineTabs() },
     head: {
       board: data,
+      pipelines: pickerOptions(data),
       onOwner: (owner: PipelineOwner) => go({ owner }),
       onPipeline: (pipeline: string) => go({ pipeline, stage: undefined }),
       onNew: () => setAdding({ stage: null }),

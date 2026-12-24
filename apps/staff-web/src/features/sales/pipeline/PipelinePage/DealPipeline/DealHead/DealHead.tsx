@@ -7,7 +7,7 @@ import type { DealHeadProps } from './DealHead.types';
  * One title row: the title and the note that a deal's stage is not the lead's; then the
  * pipeline picker, the owner filter and "new deal", the page's one filled button.
  */
-export function DealHead({ board, onOwner, onPipeline, onNew }: DealHeadProps) {
+export function DealHead({ board, pipelines, onOwner, onPipeline, onNew }: DealHeadProps) {
   return (
     <PageHead>
       <div className="grid min-w-0 gap-1">
@@ -16,11 +16,7 @@ export function DealHead({ board, onOwner, onPipeline, onNew }: DealHeadProps) {
       </div>
       {board !== undefined && (
         <div className="ms-auto flex min-w-0 max-w-full flex-wrap items-center gap-2">
-          <PipelinePicker
-            pipelines={board.pipelines}
-            value={board.pipeline.id}
-            onChange={onPipeline}
-          />
+          <PipelinePicker options={pipelines} value={board.pipeline.id} onChange={onPipeline} />
           {board.owners_shown && (
             <OwnerFilter owner={board.owner} owners={board.owners} onChange={onOwner} />
           )}

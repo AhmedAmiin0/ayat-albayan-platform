@@ -5,8 +5,6 @@ import type { DealDialogProps } from './DealDialog.types';
 import { DEAL_MESSAGES } from './deal-dialog.helpers';
 import { useDealDialog } from './use-deal-dialog';
 
-const D = t.crm.pipeline.deals;
-
 /** "new deal" and "add": creates no lead and sends nothing. */
 export function DealDialog(props: DealDialogProps) {
   const { form, dialog, stages } = useDealDialog(props);
@@ -23,15 +21,22 @@ export function DealDialog(props: DealDialogProps) {
           )}
         </form.Field>
         <form.AppField name="title">
-          {(f) => <f.TextField label={D.title} required maxLength={60} messages={DEAL_MESSAGES} />}
+          {(f) => (
+            <f.TextField
+              label={t.crm.pipeline.deals.title}
+              required
+              maxLength={60}
+              messages={DEAL_MESSAGES}
+            />
+          )}
         </form.AppField>
         <form.Field name="stage_id">
           {(f) => (
-            <Field label={D.stage} required>
+            <Field label={t.crm.pipeline.deals.stage} required>
               {(control) => (
                 <OptionSelect
                   id={control.id}
-                  label={D.stage}
+                  label={t.crm.pipeline.deals.stage}
                   options={stages}
                   value={f.state.value}
                   onChange={f.handleChange}

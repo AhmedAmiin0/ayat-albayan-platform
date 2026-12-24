@@ -2,11 +2,11 @@ import { Button, cn, t } from '@ab/web-kit';
 import { CardOwner } from '@/features/sales/pipeline/LeadCard';
 import type { DealCardProps } from './DealCard.types';
 import { DealLines } from './DealLines';
-import { useDealCard } from './use-deal-card';
+import { dealCardParts } from './deal-card.helpers';
 
 /** One deal: its title and owner, its contact, channel and age, "no owner", move to…. */
 export function DealCard(props: DealCardProps) {
-  const { view, draggable, onDragStart, onMove } = useDealCard(props);
+  const { view, draggable, onDragStart, onMove } = dealCardParts(props);
   return (
     <article
       id={`pipeline-card-${view.id}`}
