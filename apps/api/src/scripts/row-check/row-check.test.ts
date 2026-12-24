@@ -57,6 +57,13 @@ describe('rowCheck', () => {
     expect(new Set(timeout.mock.calls.flat())).toEqual(new Set([10_000]));
   });
 
+  it('limits the whole read, not only each call: a retry that stalls does not start anew', async () => {
+    const real = AbortSignal.timeout.bind(AbortSignal);
+    const never = new AbortController().signal;
+    vi.spyOn(AbortSignal, 'timeout').mockReturnValue(never).mockReturnValueOnce(real(5));
+    await expect(rowCheck(envOf(), stalled)).rejects.toThrow('the read failed');
+  });
+
   it('asks the address for rows with the new key when both are set', async () => {
     const base = answers(200, [{ id: 'r1' }]);
     const joined = { SUPABASE_ROWS_URL: 'http://db:8000', SUPABASE_SECRET_KEY: 'sb_secret_test' };

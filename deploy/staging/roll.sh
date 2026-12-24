@@ -172,7 +172,7 @@ row_check() {
 # same shell, then only puts the files back. The image name goes back to what runs, or a later --env-only would
 # start the refused build.
 untouched() {
-  echo '::error::the settings cannot read one row: nothing was replaced, the running version keeps serving'
+  echo "::error::$1: nothing was replaced, the running version keeps serving"
   echo "$PPID" > .roll-untouched
   old=$(workers | head -n 1)
   [ -z "$old" ] || docker tag "$(docker inspect -f '{{.Image}}' "$old")" ayat-api:staging ||
@@ -180,8 +180,8 @@ untouched() {
   exit 1
 }
 
-[ "$BUILD" = no ] || dc build ayat-worker
-row_check || untouched
+[ "$BUILD" = no ] || dc build ayat-worker || untouched 'the image did not build'
+row_check || untouched 'the settings cannot read one row'
 # The shared cache first (docs/09 «Shared cache»): every copy and the worker find it as they start.
 dc up -d --no-deps ayat-redis
 

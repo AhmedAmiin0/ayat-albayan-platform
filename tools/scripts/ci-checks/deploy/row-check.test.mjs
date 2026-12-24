@@ -1,39 +1,13 @@
-// roll.sh reads one row with the server's settings before it replaces anything, and rollback.sh
-// after such a refusal only puts the files back (docs/09 «Deploy roll», «Roll back»). Runs the
-// real scripts against the fake docker of roll-fake.mjs.
+// roll.sh reads one row with the server's settings before it replaces anything (docs/09
+// «Row check»); what rollback.sh then does: row-check-rollback.test.mjs. Runs the real scripts
+// against the fake docker of roll-fake.mjs.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { at, ROLE_FILE, run } from '../roll-fake.mjs';
+import { at, run } from '../roll-fake.mjs';
+import { changes, CHECK, checks, MARK, refusing, UP } from './row-check.fixture.mjs';
 
-const CHECK =
-  'docker compose -p ayat-albayan-staging run --rm --no-deps -T ayat-worker node dist/scripts/row-check.js';
-const COPIES = ['ayat-api-a', 'ayat-api-b', 'ayat-api-c', 'ayat-api-d'];
-const UP = ['ayat-worker', 'ayat-pdf', ...COPIES, 'ayat-lb'];
 const MODES = [[], ['--no-build'], ['--env-only']];
-const MARK = '.roll-untouched';
 const REFUSED = /::error::the settings cannot read one row: nothing was replaced/;
-const refusing = ['dist/scripts/row-check.js'];
-const checks = (log) => log.filter((l) => l === CHECK).length;
-const changes = (log) => log.filter((l) => / (up|stop|rm|restart|exec) /.test(l));
-
-const LAYOUT = 'services:\n  ayat-lb:\n    image: caddy\n';
-const lease = 'LABEL ayat.worker-lease="1"\n';
-/** The folder after the swap of the workflow: the shipped files, the previous ones as *.old. */
-const swapped = {
-  'src/marker': 'new',
-  'src.old/marker': 'previous',
-  [`src.old/${ROLE_FILE.slice('src/'.length)}`]: '',
-  'src.old/apps/api/Dockerfile': lease,
-  'docker-compose.yml': `${LAYOUT}# new\n`,
-  'docker-compose.yml.old': LAYOUT,
-  '.api.sha': 'a\n',
-};
-const onlyFilesBack = (r) => {
-  assert.equal(r.text('src/marker'), 'previous');
-  assert.equal(r.text('src.bad/marker'), 'new');
-  assert.equal(r.text('docker-compose.yml'), LAYOUT);
-  assert.ok(!r.has(MARK));
-};
 
 test('every mode asks for the row once, after the build and before anything starts', () => {
   for (const args of MODES) {
@@ -58,9 +32,27 @@ test('refused: three tries, then the roll ends with nothing replaced', () => {
   }
 });
 
+test('a short outage: a later try that reads its row lets the roll go on, 5 seconds after the last', () => {
+  for (const refusals of [1, 2]) {
+    const r = run('roll.sh', { up: UP, refusals });
+    assert.equal(r.code, 0, r.out);
+    assert.equal(checks(r.log), refusals + 1);
+    assert.deepEqual(r.sleeps.slice(0, refusals), Array(refusals).fill('5'));
+  }
+});
+
+test('the check leaves the input of the shell alone: the workflow sends its commands there', () => {
+  const files = { 'piped.sh': 'cd "$(dirname "$0")" && echo left | { sh roll.sh; cat; }\n' };
+  assert.match(run('piped.sh', { up: UP, files }).out, /^left$/m);
+});
+
 test('refused: the image name goes back to the image of the running worker', () => {
   const r = run('roll.sh', { up: UP, fail: refusing });
   assert.equal(r.log.at(-1), 'docker tag img-old ayat-api:staging');
+  const files = { '.fake/more-ayat-worker': 'id-ayat-worker-2\n' };
+  const two = run('roll.sh', { up: UP, files, fail: refusing });
+  assert.equal(two.log.at(-1), 'docker tag img-old ayat-api:staging');
+  assert.equal(two.log.at(-2), 'docker inspect -f {{.Image}} id-ayat-worker');
   const none = run('roll.sh', { fail: refusing });
   assert.ok(at(none.log, 'docker tag') < 0, 'no worker runs: no image to go back to');
   assert.match(none.out, REFUSED);
@@ -78,38 +70,6 @@ test('ROW_CHECK=no: the roll does not ask', () => {
   const r = run('by-hand.sh', { up: UP, files, fail: refusing });
   assert.equal(r.code, 0, r.out);
   assert.equal(checks(r.log), 0);
-});
-
-test('rollback after a refusal of the same shell: the files go back, no container is touched', () => {
-  const r = run('rollback.sh', { up: UP, files: { ...swapped, [MARK]: `${process.pid}\n` } });
-  assert.equal(r.code, 0, r.out);
-  assert.match(r.out, /nothing had been replaced/);
-  assert.deepEqual(r.log, []);
-  onlyFilesBack(r);
-});
-
-test('rollback with the mark of another run: rolls the previous version, without asking for a row', () => {
-  for (const mark of ['1\n', '\n']) {
-    const r = run('rollback.sh', { up: UP, files: { ...swapped, [MARK]: mark }, fail: refusing });
-    assert.equal(r.code, 0, r.out);
-    assert.ok(at(r.log, 'up -d --no-deps ayat-api-a') >= 0, r.log.join('\n'));
-    assert.equal(checks(r.log), 0);
-    onlyFilesBack(r);
-  }
-});
-
-test("the workflow's one shell: a refused roll is rolled back by files alone", () => {
-  const files = {
-    ...swapped,
-    'deploy.sh': 'cd "$(dirname "$0")"\n{ sh roll.sh || { sh rollback.sh || exit 3; exit 1; }; }\n',
-  };
-  const refused = run('deploy.sh', { up: UP, files, fail: refusing });
-  assert.equal(refused.code, 1, refused.out);
-  assert.deepEqual(changes(refused.log), []);
-  onlyFilesBack(refused);
-  const later = run('deploy.sh', { up: UP, files, fail: ['--force-recreate', 'ayat-worker=2'] });
-  assert.equal(later.code, 3, 'a roll that failed later is rolled for real');
-  assert.ok(changes(later.log).length > 0);
 });
 
 test('roll.sh clears an old mark first, even when it then refuses its arguments', () => {

@@ -19,6 +19,9 @@ echo "docker $*" >> "$FAKE/log"
 printf '%s\\n' "$FAKE_FAIL" | while IFS= read -r bad; do [ -z "$bad" ] || case "$*" in *"$bad"*) exit 1 ;; esac; done || exit 1
 last=""; for a in "$@"; do last=$a; done
 case "$*" in
+  *dist/scripts/row-check.js) cat > /dev/null
+    n=$(($(cat "$FAKE/checks" 2>/dev/null || echo 0) + 1)); echo "$n" > "$FAKE/checks"
+    [ "$n" -gt "$FAKE_REFUSALS" ] || exit 1 ;;
   "ps -aq --filter label=com.docker.compose.project=${P} --filter label=com.docker.compose.service="*)
     svc=\${last##*=}; [ ! -f "$FAKE/up-$svc" ] || echo "id-$svc" ;;
   "compose -p ${P} ps -q "*)
@@ -43,12 +46,12 @@ exit 0
  * files (path → text); `fail`: substrings of docker calls that fail; `lease`: the running
  * worker's ayat.worker-lease label ('' = code from before the worker lease); `same`: the running
  * worker already has this image and compose definition; `waits`: lease asks answered «waiting»
- * before «held». Returns the exit code, output, call log and
- * which files exist afterwards.
+ * before «held»; `refusals`: row checks refused before one passes. Returns the exit code, output,
+ * call log, the pauses asked of `sleep` and which files exist afterwards.
  */
 export function run(
   script,
-  { args = [], up = [], files = {}, fail = [], roles = true, lease = '1', same = false, waits = 0 } = {},
+  { args = [], up = [], files = {}, fail = [], roles = true, lease = '1', same = false, waits = 0, refusals = 0 } = {},
 ) {
   const dir = mkdtempSync(join(tmpdir(), 'roll-'));
   try {
@@ -69,9 +72,9 @@ export function run(
     writeFileSync(join(fake, 'bin/docker'), DOCKER);
     writeFileSync(join(fake, 'bin/curl'), '#!/bin/sh\necho "curl $*" >> "$FAKE/log"\n');
     // healthy()'s 90 waits of 2 s, at once: a container that never gets healthy fails in a moment, not 3 minutes.
-    writeFileSync(join(fake, 'bin/sleep'), '#!/bin/sh\n');
+    writeFileSync(join(fake, 'bin/sleep'), '#!/bin/sh\necho "$*" >> "$FAKE/sleeps"\n');
     for (const b of ['docker', 'curl', 'sleep']) chmodSync(join(fake, 'bin', b), 0o755);
-    const env = { ...process.env, FAKE: fake, FAKE_FAIL: fail.join('\n'), FAKE_LEASE: lease, FAKE_SAME: same ? '1' : '', FAKE_WAITS: String(waits), PATH: `${join(fake, 'bin')}:${process.env.PATH}` };
+    const env = { ...process.env, FAKE: fake, FAKE_FAIL: fail.join('\n'), FAKE_LEASE: lease, FAKE_SAME: same ? '1' : '', FAKE_WAITS: String(waits), FAKE_REFUSALS: String(refusals), PATH: `${join(fake, 'bin')}:${process.env.PATH}` };
     let out = '';
     let code = 0;
     try {
@@ -80,7 +83,8 @@ export function run(
       code = e.status;
       out = `${e.stdout}${e.stderr}`;
     }
-    const log = existsSync(join(fake, 'log')) ? readFileSync(join(fake, 'log'), 'utf8').trim().split('\n') : [];
+    const lines = (f) => (existsSync(join(fake, f)) ? readFileSync(join(fake, f), 'utf8').trim().split('\n') : []);
+    const [log, sleeps] = ['log', 'sleeps'].map(lines);
     // A snapshot: the folder is gone once this returns.
     const after = new Map(
       readdirSync(dir, { recursive: true, withFileTypes: true })
@@ -89,7 +93,7 @@ export function run(
     );
     const has = (p) => after.has(p);
     const text = (p) => after.get(p) ?? null;
-    return { code, out, log, has, text };
+    return { code, out, log, sleeps, has, text };
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

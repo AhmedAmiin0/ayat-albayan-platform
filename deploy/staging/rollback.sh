@@ -14,6 +14,10 @@ UNTOUCHED=no
 [ "$(cat .roll-untouched 2>/dev/null || true)" != "$PPID" ] || UNTOUCHED=yes
 rm -f .roll-untouched
 
+if [ "$UNTOUCHED" = yes ] && [ ! -d src.old ]; then
+  echo 'staging: no previous files (the first deploy); nothing had been replaced, so nothing is rolled'
+  exit 0
+fi
 [ -d src.old ] || { echo '::error::no src.old: nothing to roll back to'; exit 1; }
 # The image is about to change: unknown until a roll that ends well writes it again (roll.sh).
 rm -f .api.sha
@@ -53,7 +57,7 @@ if grep -q '^  ayat-lb:' docker-compose.yml; then
     dc build ayat-worker
     stop ayat-worker
   fi
-  # Whatever the settings say: the previous version was serving with them.
+  # Not asked for a row: the roll that failed had read one, and code from before the check has no script for it.
   ROW_CHECK=no sh roll.sh
 else
   # The previous layout was the single ayat-api container (every job + 3110). Build first (the new copies keep
