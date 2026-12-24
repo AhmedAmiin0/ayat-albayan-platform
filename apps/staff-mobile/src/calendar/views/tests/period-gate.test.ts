@@ -9,7 +9,14 @@ test('a failed first read is an error; a first read on its way loads', () => {
   expect(gateOf({ data: undefined, isError: false })).toBe('loading');
 });
 
-test('the last period kept while the next one loads is not shown as the next one (no false «no lessons»)', () => {
-  expect(gateOf({ data: [], isError: false, isPlaceholderData: true })).toBe('loading');
-  expect(gateOf({ data: [], isError: true, isPlaceholderData: true })).toBe('error');
+test('the last period stays on screen while the next one loads (a step never blanks it)', () => {
+  expect(gateOf({ data: [], isError: false, isPlaceholderData: true })).toBe('ready');
+  expect(gateOf({ data: [], isError: true, isPlaceholderData: true })).toBe('ready');
+});
+
+test('a day that waits for its own answer never shows the last day as this one', () => {
+  const kept = { data: [], isPlaceholderData: true };
+  expect(gateOf({ ...kept, isError: false }, { fresh: true })).toBe('loading');
+  expect(gateOf({ ...kept, isError: true }, { fresh: true })).toBe('error');
+  expect(gateOf({ data: [], isError: false }, { fresh: true })).toBe('ready');
 });

@@ -30,7 +30,10 @@ export function isNotLinked(error: unknown): boolean {
 /** `live`: the screen is in front (useScreenFocused), so it re-reads every 30 s (docs/48). */
 const pollWhen = (live: boolean) => (live ? TEACHER_REFRESH_MS : false);
 
-/** At most 31 days, every status; keyed under ['lessons'] so lesson changes refetch it. */
+/**
+ * At most 42 days (a month grid's whole weeks), every status; keyed under ['lessons'] so lesson
+ * changes refetch it.
+ */
 export function useMyLessons(window: { from: string; to: string }, live = false, keep = false) {
   return useQuery({
     queryKey: [...pathKey('/lessons'), 'mine', window],

@@ -6,11 +6,15 @@ interface GateRead {
   isPlaceholderData?: boolean;
 }
 
-/** Kept data is another period's: showing it would tell an empty day or week that is not known. */
-const shownData = (read: GateRead) => read.data !== undefined && read.isPlaceholderData !== true;
+/** Kept data is the last period's: a gate that waits for its own answer does not show it. */
+const shownData = (read: GateRead, fresh: boolean) =>
+  read.data !== undefined && !(fresh && read.isPlaceholderData === true);
 
-/** Saved or fresh data shows (offline too); a failed first read is an error; else it loads. */
-export const gateOf = (read: GateRead): ReadState => {
-  if (shownData(read)) return 'ready';
+/**
+ * Saved, fresh or kept data shows (offline too; the last period stays while the next loads);
+ * a failed first read is an error; else it loads.
+ */
+export const gateOf = (read: GateRead, o: { fresh?: boolean } = {}): ReadState => {
+  if (shownData(read, o.fresh === true)) return 'ready';
   return read.isError ? 'error' : 'loading';
 };

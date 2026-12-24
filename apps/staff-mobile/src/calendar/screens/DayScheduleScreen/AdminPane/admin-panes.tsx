@@ -38,6 +38,7 @@ export const ADMIN_PANES: Record<Pane, (p: AdminPaneProps, d: Data) => ReactElem
         onOpen={s.details.open}
         onDay={s.openDay}
         emptyNote={t.schedule.empty}
+        updating={s.overview.isPlaceholderData}
         refreshing={s.overview.isRefetching}
         onRefresh={d.refresh}
       />
@@ -53,6 +54,7 @@ export const ADMIN_PANES: Record<Pane, (p: AdminPaneProps, d: Data) => ReactElem
         teacher={d.monthTeacher}
         onDay={s.openDay}
         emptyNote={t.teacherSchedule.noLessonsMonth}
+        updating={s.month.isPlaceholderData}
         refreshing={s.month.isRefetching}
         onRefresh={d.refresh}
       />

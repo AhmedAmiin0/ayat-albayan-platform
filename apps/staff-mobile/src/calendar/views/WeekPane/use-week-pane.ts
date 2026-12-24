@@ -5,6 +5,8 @@ import { useNow, type CalendarGroup } from '@ab/mobile-kit';
 import { useClockCycle } from '@/core/lib/clock';
 import { useLessonStatusText } from '@/core/ui/feedback/lesson-status';
 import { calendarText, dayHead, groupSpoken, hourLabel } from '@/calendar/views/calendar-text';
+import { emptyNoteOf } from '@/calendar/views/empty-note';
+import { useKeptDate } from '@/calendar/views/use-kept-date';
 import type { WeekLesson, WeekPaneProps } from './WeekPane.types';
 
 /** The phone week: one block per time (maxColumns 1), its words, and the open group of lessons. */
@@ -16,7 +18,7 @@ export function useWeekPane<L extends WeekLesson>(props: WeekPaneProps<L>) {
   const { tz, today } = props;
   const view = weekGrid({
     lessons: props.lessons,
-    dates: periodDays('week', props.date),
+    dates: periodDays('week', useKeptDate(props.date, props.updating === true)),
     zone: tz,
     maxColumns: 1,
     now,
@@ -24,7 +26,7 @@ export function useWeekPane<L extends WeekLesson>(props: WeekPaneProps<L>) {
   });
   const empty = view.days.every((d) => d.count === 0);
   return {
-    note: empty ? (props.emptyNote ?? null) : null,
+    note: emptyNoteOf(empty, props),
     view,
     text: calendarText({ tz, cycle, status, teacher: props.teacher }),
     day: (date: string) => dayHead(date, today),

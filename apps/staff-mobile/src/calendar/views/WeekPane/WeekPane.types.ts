@@ -20,4 +20,6 @@ export interface WeekPaneProps<L extends WeekLesson> {
   onRefresh: () => void;
   /** Said over the calendar when the period has no lessons. */
   emptyNote?: string;
+  /** The last period's lessons are kept on screen while this one loads. */
+  updating?: boolean;
 }

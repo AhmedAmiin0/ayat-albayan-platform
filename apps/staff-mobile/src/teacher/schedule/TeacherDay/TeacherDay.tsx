@@ -8,7 +8,7 @@ import { useTeacherDay } from './use-teacher-day';
 export function TeacherDay(props: TeacherDayProps) {
   const d = useTeacherDay(props);
   return (
-    <PeriodGate read={props.s.lessons}>
+    <PeriodGate read={props.s.lessons} fresh>
       <ScrollView
         style={{ flex: 1 }}
         contentContainerStyle={{ paddingBottom: space[5] + d.inset }}
