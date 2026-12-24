@@ -23,10 +23,11 @@ branches. Before any code, open every path, function, column, key, component and
 names, on the merged develop, and fix the plan where the code differs (the code wins; say what
 changed in the PR). Above all confirm:
 
-- `crm_inbox_status_follow`'s newest body (phase 5 may have replaced it after `20261229000140`).
+- `crm_inbox_status_follow`'s newest body (still `20261229000140` when the plan was written).
 - `crm_inbox_scope` / `crm_inbox_holds` signatures; `crm_contacts_tag`'s per-row event helper.
-- `MessageSender.kick({ lane })` can be injected outside the inbox module; `templateStamp`.
-- `int_list` can hold exactly two hours with bounds; else two `int` settings (plan «Settings»).
+- `MessageSender.kick({ lane })` and `PaymentHolds.lift` can be injected outside their modules.
+- The lock orders of `crm_contacts_merge` and the thread-summary trigger (plan rule 4).
+- `NEVER_LANDING` and the AdminNav link counts as phase 5 left them.
 - The stored `category` of `free_trial_invite` and `welcome_greeting` cannot be read from here:
   the picker depends on the sync writing it (plan rule 1).
 - Folder counts of every folder the plan adds to (platform map §14, measured again).
@@ -59,13 +60,15 @@ Where this brief and the plan differ, THIS BRIEF WINS; the first commit makes th
 ## What the code must never do (stop and ask in the PR if a task seems to need it)
 
 - Read, count, release, retry, expire or change any `messages` row that is not one of a
-  broadcast's own message ids. The held `renewal_due` rows stay exactly as they are; prove it with
+  broadcast's own message ids (the three exceptions in the plan's «Data» aside). The held `renewal_due` rows stay exactly as they are; prove it with
   `queueRenewal` in the SQL specs.
 - Write `message_templates.status` or `message_template_numbers`. The only template change is
   `syncPatch` writing `category`.
 - Put a broadcast `uncertain` row, or an `expired` row with `attempts > 0`, back in any queue.
-- Insert more than 10 broadcast rows into `messages` at once, or an unstamped one.
-- Read an audience that does not parse as «everyone».
+- Insert more than 5 broadcast rows into `messages` at once, or an unstamped one; take the phone
+  locks in any order but the plan's rule 4.
+- Treat an audience that does not parse as «everyone».
+- Add a trigger on `messages` (the opt-out is written from the API, plan rule 11).
 - Send anything in a test except to the fake stub. Turn on no switch outside a spec, and turn it
   off again in `afterEach`.
 - Write a real name, a phone number, a balance or any figure of the academy's customers into code,
@@ -94,8 +97,8 @@ say exactly what is missing. Never leave half a task in the PR.
 
 - **SQL:** after Task 2 and before the last push, read every new function against
   supabase-postgres-best-practices: lock order (feed lock → broadcast row → recipients `skip
-  locked` → per-phone lock in the message triggers), no lock taken in another order by any new
-  function, `for update skip locked` only on recipients, indexes used by EXPLAIN, RLS on with no
+  locked` → every phone lock 850 in `hashtext` order → the message write), no lock taken in another
+  order by any new function, a merge and a pause beside a feed without 40P01, `for update skip locked` only on recipients, indexes used by EXPLAIN, RLS on with no
   policy, nothing callable by `anon` or `authenticated`.
 - **Design:** every new screen, web and phone, gets **heuristic-evaluation**,
   **design-qa-checklist** and **critique-brand-consistency** (skills in `.claude/skills/`). Fix
@@ -121,7 +124,7 @@ pictures; say which phone screens were seen and how.
 
 - What it builds, in five lines, and the link to the plan.
 - «behaviour → test», one line each, grouped by Review focus 1–8 of the plan.
-- The proof of «a staff reply waits at most 16 s more»: the numbers and the test that pins the room.
+- The staff-reply bound (about 8 s more, 48 s once at worst): numbers and the test of the room.
 - The empty balance walk: what the owner sees, what they do, what goes out after a top-up.
 - Specs «not run yet» if the hand run could not be started.
 - Every place where the code made the plan change, and every finding a review refused, with why.
