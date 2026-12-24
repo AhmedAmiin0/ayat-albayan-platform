@@ -73,7 +73,8 @@ describe('the deal dialog', () => {
     show([CONTACT]);
     await screen.findByRole('radio', { name: 'عميل أول' });
     save();
-    expect(await screen.findAllByText(t.common.required)).toHaveLength(2);
+    expect(await screen.findByText(D.contactRequired)).toBeTruthy();
+    expect(screen.getByText(D.titleRequired)).toBeTruthy();
     expect(mockApi.writes()).toEqual([]);
   });
 
@@ -84,6 +85,7 @@ describe('the deal dialog', () => {
     fireEvent.change(title, { target: { value: 'ع'.repeat(61) } });
     save();
     await waitFor(() => expect(title.getAttribute('aria-invalid')).toBe('true'));
+    expect(screen.getByText(D.titleTooLong)).toBeTruthy();
     expect(mockApi.writes()).toEqual([]);
   });
 

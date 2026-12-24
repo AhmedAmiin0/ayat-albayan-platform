@@ -13,7 +13,9 @@ export const DEAL_MESSAGES = {
   source_changed: E.source_changed,
   contacts_required: E.contacts_required,
   stage_missing: E.stage_missing,
-  required: t.common.required,
+  contact_required: D.contactRequired,
+  title_required: D.titleRequired,
+  invalidValue: D.titleTooLong,
   noAnswer: D.failed,
   error: D.failed,
 };
@@ -34,11 +36,13 @@ export const contactOptions = (items: readonly DealContact[]) =>
     label: hasName(c) ? (c.name ?? '') : `\u2066${formatPhone(c.phone ?? '')}\u2069`,
   }));
 
-const MISSING: readonly (readonly [keyof DealFormValues, (v: DealFormValues) => boolean])[] = [
-  ['contact_id', (v) => v.contact_id === ''],
-  ['title', (v) => v.title.trim() === ''],
+type Missing = readonly [keyof DealFormValues, string, (v: DealFormValues) => boolean];
+
+const MISSING: readonly Missing[] = [
+  ['contact_id', 'contact_required', (v) => v.contact_id === ''],
+  ['title', 'title_required', (v) => v.title.trim() === ''],
 ];
 
 /** No contact picked and a blank title are both named at once, before the body's own check. */
 export const missingOf = (values: DealFormValues) =>
-  MISSING.filter(([, empty]) => empty(values)).map(([path]) => ({ path, message: 'required' }));
+  MISSING.filter(([, , empty]) => empty(values)).map(([path, message]) => ({ path, message }));
