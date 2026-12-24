@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
-import { maybe, rows } from '@/common/db/errors';
+import { maybe, rows, type PgErrorMap } from '@/common/db/errors';
+import { conflict } from '@/common/http/errors';
 import type {
   ArchiveAsk,
   PipelineListRow,
@@ -8,6 +9,14 @@ import type {
   ShiftAsk,
   StageSaveAsk,
 } from './pipelines.types';
+
+/** A live name taken (migration 20261230000130's partial unique indexes) is 409 name_taken. */
+const NAME_TAKEN: PgErrorMap = {
+  constraints: {
+    pipelines_live_name_key: () => conflict('name_taken'),
+    pipeline_stages_live_name_key: () => conflict('name_taken'),
+  },
+};
 
 /**
  * The pipeline and stage RPCs (migration 20261230000160), service role only. A save or a shift
@@ -30,14 +39,14 @@ export class PipelinesRepo {
     const res = await this.db.rpc('crm_pipeline_save', {
       ...{ p_viewer: ask.viewer, p_id: ask.id, p_name: ask.name },
     });
-    return maybe(res);
+    return maybe(res, NAME_TAKEN);
   }
 
   async saveStage(ask: StageSaveAsk): Promise<string | null> {
     const res = await this.db.rpc('crm_stage_save', {
       ...{ p_viewer: ask.viewer, p_pipeline: ask.pipeline, p_id: ask.id, p_name: ask.name },
     });
-    return maybe(res);
+    return maybe(res, NAME_TAKEN);
   }
 
   async shiftPipeline(ask: ShiftAsk): Promise<string | null> {

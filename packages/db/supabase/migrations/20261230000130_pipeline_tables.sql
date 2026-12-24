@@ -2,7 +2,10 @@
 -- EXPAND ONLY: three new tables.
 --   * pipelines, pipeline_stages: a name and a position; archiving hides a row and keeps it. No
 --     length check on names (the shared zod schema trims them to 1-60), so the later import of
---     the old CRM's 2 pipelines and 10 stages (id, name, position) fits unchanged.
+--     the old CRM's 2 pipelines and 10 stages (id, name, position) fits unchanged. Two live
+--     pipelines, or two live stages of one pipeline, never share a trimmed, case-folded name
+--     (pipelines_live_name_key, pipeline_stages_live_name_key: 23505, the API's 409 name_taken);
+--     an archived row frees its name.
 --   * deals: a title, a stage and a contact. No money, no won or lost, no owner of its own (the
 --     card shows the contact's chat owner). The stage belongs to the deal's pipeline (composite
 --     key). contact_id is set null if the contact row ever goes: a merge moves the deals first
@@ -26,6 +29,8 @@ create table if not exists public.pipelines (
 );
 create index if not exists pipelines_live_idx on public.pipelines (position, id)
   where archived_at is null;
+create unique index if not exists pipelines_live_name_key
+  on public.pipelines (lower(btrim(name))) where archived_at is null;
 
 create table if not exists public.pipeline_stages (
   id uuid primary key default gen_random_uuid(),
@@ -39,6 +44,8 @@ create table if not exists public.pipeline_stages (
 );
 create index if not exists pipeline_stages_live_idx
   on public.pipeline_stages (pipeline_id, position, id) where archived_at is null;
+create unique index if not exists pipeline_stages_live_name_key
+  on public.pipeline_stages (pipeline_id, lower(btrim(name))) where archived_at is null;
 
 create table if not exists public.deals (
   id uuid primary key default gen_random_uuid(),

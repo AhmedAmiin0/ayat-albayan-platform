@@ -75,6 +75,7 @@ const WORDS: Readonly<Record<DealFailure['code'], (f: DealFailure, b?: DealBoard
   pipeline_not_empty: () => P.errors.pipeline_not_empty,
   pipeline_in_use: () => P.errors.pipeline_in_use,
   stage_missing: () => P.errors.stage_missing,
+  name_taken: () => P.errors.name_taken,
   contacts_required: () => P.errors.contacts_required,
 };
 
@@ -138,5 +139,6 @@ export const DEAL_FAILURE_CLOSES: Readonly<Record<DealFailure['code'], boolean>>
   stage_not_empty: false,
   pipeline_not_empty: false,
   pipeline_in_use: false,
+  name_taken: false,
   contacts_required: false,
 };

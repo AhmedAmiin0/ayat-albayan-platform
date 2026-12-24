@@ -24,6 +24,7 @@ describe('the custom pipeline words', () => {
     );
     expect(p.errors.source_changed).toBe('تغيّر مصدر المراحل، فأُعيد تحميل الصفحة.');
     expect(p.errors.contacts_required).toBe('تحتاج الصفقات إلى صلاحية «عرض جهات الاتصال».');
+    expect(p.errors.name_taken).toBe('هذا الاسم مستخدم. اختر اسمًا آخر.');
     expect(p.customNote).toBe('نقل الصفقة لا يغيّر حالة العميل.');
     expect(p.settingsNote).toBe('يمكن تغيير ذلك من «أقسام التواصل».');
   });

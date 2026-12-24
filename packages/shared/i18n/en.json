@@ -11644,6 +11644,7 @@
         "pipeline_not_empty": "This pipeline has open deals. Archive or move them first.",
         "pipeline_in_use": "This is the last pipeline in use. Add another pipeline or change the stage source first.",
         "stage_missing": "This stage no longer exists. The pipeline reloaded.",
+        "name_taken": "This name is already in use. Choose another one.",
         "contacts_required": "Deals need the «View contacts» permission."
       },
       "source": {

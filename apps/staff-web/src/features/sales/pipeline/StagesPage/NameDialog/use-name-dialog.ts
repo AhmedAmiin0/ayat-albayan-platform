@@ -9,6 +9,9 @@ import type { NameDialogProps } from './NameDialog.types';
 
 const S = t.crm.pipeline.stagesPage;
 const MESSAGES = { noAnswer: S.failed, error: S.failed };
+/** A live name already in use (409) shows under the name field; the dialog stays open. */
+const FIELD_MESSAGES = { ...MESSAGES, name_taken: t.crm.pipeline.errors.name_taken };
+const CODE_FIELDS = { name_taken: 'name' };
 
 const WORDS: Readonly<
   Record<NameEdit['mode'], (edit: NameEdit) => { title: string; label: string }>
@@ -34,6 +37,7 @@ export function useNameDialog({ edit, onClose }: NameDialogProps) {
       route: crmPipelinesRoutes.create,
       defaultValues: { name: edit.mode === 'rename' ? edit.target.name : '' },
       toBody: (v: { name: string }) => v,
+      codeFields: CODE_FIELDS,
       send: async (body) => {
         await save(body.name);
         onClose();
@@ -44,7 +48,7 @@ export function useNameDialog({ edit, onClose }: NameDialogProps) {
   return {
     form,
     label: words.label,
-    messages: MESSAGES,
+    messages: FIELD_MESSAGES,
     dialog: {
       layout: 'sheet' as const,
       title: words.title,

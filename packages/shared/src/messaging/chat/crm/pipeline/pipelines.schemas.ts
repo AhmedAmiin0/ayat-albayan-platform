@@ -59,7 +59,8 @@ export type PipelinesView = z.infer<typeof pipelinesViewSchema>;
 export const pipelineSavedSchema = z.object({ id: id() });
 
 /**
- * The refusals of custom pipelines: 409 for the first six, 403 contacts_required (deals without
+ * The refusals of custom pipelines: 409 for the first seven (name_taken: a live pipeline, or a
+ * live stage of the same pipeline, already has that name), 403 contacts_required (deals without
  * contacts.read).
  */
 export const PIPELINES_ERRORS = [
@@ -69,6 +70,7 @@ export const PIPELINES_ERRORS = [
   'pipeline_not_empty',
   'pipeline_in_use',
   'stage_missing',
+  'name_taken',
   'contacts_required',
 ] as const;
 export const pipelinesErrorSchema = z.enum(PIPELINES_ERRORS);
