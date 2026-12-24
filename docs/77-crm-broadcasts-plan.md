@@ -66,8 +66,8 @@ open screens.
   (choice 1).
 - The template sync never writes `category` (`api/messaging/whatsapp/templates/sync/
   template-sync.ts:87-109`). Task 2 makes `syncPatch` write Meta's category when it is `UTILITY` or
-  `MARKETING`, and leave the column unchanged for any other value (`template_category` has only
-  those two, `mig/20261001000141_message_templates.sql:8`). Nothing else changes in the sync. No code
+  `MARKETING`, and leave the column unchanged for any other value (`template_category` also holds
+  `authentication`, `mig/20261028000770_template_category_authentication.sql:7`; it is never written here). Nothing else changes in the sync. No code
   in this phase writes `message_templates.status` or `message_template_numbers`.
 - If today's rows of the two approved marketing templates do not say `marketing`, the picker is
   empty until the owner presses «مزامنة» on the chat line once; the picker's empty state says so.
@@ -158,7 +158,7 @@ batch with `p_only` = the batch's contacts. So a count always equals what is sen
   academy-wide; (2) the broadcast rows `for update`; (3) recipients `for update skip locked`;
   (4) `pg_advisory_xact_lock(850, hashtext(phone))` for every phone it will insert or update, in
   `hashtext(phone), phone` order, the order `crm_contacts_merge` and the thread-summary trigger use
-  (`mig/20261229000165_contact_merge.sql:46-53`, `mig/20261229000620_thread_summary_ticks.sql:103-126`);
+  (newest merge body `mig/20261230000170_contact_deals.sql` (phase 5), `mig/20261229000620_thread_summary_ticks.sql:103-126`);
   (5) only then the `messages` insert or update, whose triggers take the same 850 locks again
   (re-entrant) and then the conversation rows. Reason: a broadcast insert on a never-used chat takes
   the phone lock row by row in insert order (`mig/20261229000140_contact_status_follow.sql:40-46`),
@@ -167,9 +167,10 @@ batch with `p_only` = the batch's contacts. So a count always equals what is sen
 - What one feed does, in order, per broadcast in round-robin (the one fed longest ago first, so a
   shared cap is shared fairly): a `scheduled` broadcast whose `send_at` passed becomes `sending` and
   its recipients are inserted from the audience function; the reconcile step (rule 6); the stop
-  checks (rule 7); the wait checks (hours, cap, room, gate); then the batch: re-check the people
-  with `crm_broadcast_audience(rules, batch)` plus the two batch reasons, mark the left-out ones,
-  take the phone locks, insert one `messages` row for each of the rest, mark them `queued` with
+  checks (rule 7); the wait checks (hours, cap, room, gate); then the batch: take the batch's
+  phone locks (step 4 of the lock order), THEN re-check the people with
+  `crm_broadcast_audience(rules, batch)` plus the batch reasons, so an opt-out or a reply that
+  commits meanwhile is seen, mark the left-out ones, insert one `messages` row for each of the rest, mark them `queued` with
   `message_id` and `fed_at`, and tell `broadcast.updated` if anything changed. The log gets ids and
   counts only.
 - The room: `least(p.room, 5) − (broadcast rows still queued in messages, all broadcasts)`, read
@@ -219,7 +220,7 @@ batch with `p_only` = the batch's contacts. So a count always equals what is sen
   With the bubble refusal above, `attempts = 0` on a broadcast row means the provider was never
   called.
 - `contact_id` and `message_id` have no foreign key: a merge deletes a contact
-  (`mig/20261229000165_contact_merge.sql:102`), and a cascade or `set null` would make the merge lock
+  (phase 5's body, `mig/20261230000170_contact_deals.sql:97`), and a cascade or `set null` would make the merge lock
   recipient rows; a deleted message (deletes exist elsewhere, none of broadcast rows) must not fail.
   History keeps the ids; names are read through the phone's live identity; a recipient whose
   message row is gone reads «ربما أُرسلت». So merge and absorb are not changed.
@@ -282,7 +283,7 @@ At the start of each feed, for each broadcast, only its own rows still queued or
   room, 1,000 rows would mean about 27 minutes (queue map §2).
 - Reminders and login codes use the notifications line, the main lane (`S/drain/lanes.ts:13-16`).
   Broadcast rows are always stamped `chat`, so they never enter that lane. The chat lock is shared
-  with main-lane passes that carry unstamped chat templates (`S/drain/lane-locks.ts:30-45`); that is
+  with main-lane passes that carry unstamped chat templates (`S/drain/lane-locks.ts:1-30`, `S/drain/drain-lanes.ts:16,89-90`); that is
   today's behaviour, and broadcast rows add no unstamped row to it.
 - The 30 s feed and 5 rows give at most 600 an hour, above a 500 daily cap.
 
@@ -577,7 +578,7 @@ broadcast rows), the three partial indexes (they hold broadcast rows only), and 
 ## API
 
 Module `C/broadcasts/` (new), its own Nest modules per folder (`list/ draft/ run/ report/
-opt-outs/ settings/ feed/ store/ access/ tests/`), class decorator `applyDecorators(ApiBearerAuth(),
+opt-outs/ feed/ store/ access/ tests/`), class decorator `applyDecorators(ApiBearerAuth(),
 CrmSection('broadcasts'), Controller())`. Repos in `store/` only. Contracts in
 `shared/messaging/chat/crm/broadcasts/` (new): `broadcasts.routes.ts`, `*.schemas.ts`,
 `is-broadcast-row.ts`, exported from `shared/messaging/chat/crm/index.ts`.
@@ -597,7 +598,7 @@ CrmSection('broadcasts'), Controller())`. Repos in `store/` only. Contracts in
 | `POST /crm/broadcasts/:id/tag` `{tag_id \| name, who}` | 200 `{added, skipped}`; 403 `no_tag_right` |
 | `GET /crm/broadcasts/:id/recipients?outcome=&cursor=` | page of 25; 403 `needs_inbox_read` |
 | `GET /crm/broadcasts/opt-outs?q=&cursor=`, `PUT /crm/broadcasts/opt-outs/:contactId` `{opted_out, lift_person?}` | 403 `needs_inbox_read`; 409 `own_stop` |
-| `PUT /admin/crm/broadcasts/settings` `{daily_cap, start_hour, end_hour}` | `settings.write`; 400 when start ≥ end; audited; the owned keys refuse `PATCH /settings` |
+| `PUT /admin/crm/sections/broadcasts/settings` `{daily_cap, start_hour, end_hour}` (in `C/sections/`, never under `CrmSection('broadcasts')`, so it answers while the section is off) | `settings.write`; 400 when start ≥ end; audited; the owned keys refuse `PATCH /settings` |
 
 - Every list answer carries `server_now`. Every write is a single SQL call with its audit row
   (the settings write uses the settings service and its audit, as `PUT /admin/crm/sections`).
@@ -608,7 +609,9 @@ CrmSection('broadcasts'), Controller())`. Repos in `store/` only. Contracts in
 ## Job
 
 `C/broadcasts/feed/` (new): `crm-broadcast-feed.job.ts` (the ticker, 30 s, first run after 30 s),
-`feed-input.ts` (pure: hours, day start, room, cap from settings and server time), `feed.repo.ts`,
+`feed.repo.ts`, the pure `feedInput` (hours, day start, room, cap from settings and server time) in
+`shared/messaging/chat/crm/broadcasts/feed-input.ts`, so the shared Stryker config mutates it,
+the ticker with `// poll: no event says «a row was sent» or «the hours began»` (rule 20),
 and the hold lift of rule 9. A pass is one short SQL call, never a loop that waits
 for the whole broadcast (shutdown waits 20 s, `apps/api/src/common/jobs/shutdown/stop-within.ts:4`).
 The log holds ids, counts and reasons, never a phone.
@@ -788,14 +791,19 @@ The log holds ids, counts and reasons, never a phone.
 `C/broadcasts/tests/`; `syncPatch` writes `category` (`template-sync.ts`, with its test); the event
 kind in its four places.
 
-- [ ] Failing text tests, then failing SQL specs (Tests, SQL), red; write; green.
+- [ ] Failing text tests, then failing SQL specs (Tests, SQL), red; write; green. Each SQL spec
+  goes into `developOnly` of `e2e/areas.json` in this task (`tools/scripts/ci-checks/e2e-areas/
+  guard.mjs:28` fails a spec in no area); browser specs get their area in Task 9.
 - [ ] Ends tested: every SQL spec green in a hand-started full CI run. Commit
   `feat(db): add broadcasts, recipients, the audience and the feeder`.
 
 ### Task 3: Shared contracts and words
 
 **Files:** `shared/messaging/chat/crm/broadcasts/*` (routes, schemas, the `z.enum`s, the outcome
-map, `is-broadcast-row.ts`), `crm/index.ts`, `broadcast_row` in `RETRY_REFUSALS`, builders
+map, `is-broadcast-row.ts`), `crm/index.ts`, `broadcast_row` in `RETRY_REFUSALS` together with its schema
+(`retry-refusal.schemas.ts:8`), its words `messages.retryRefusal.broadcast_row` in both i18n files
+and its entry in `cc/messaging/inbox/message-status/retry-refusal-text.ts` (an exhaustive record:
+the client-core typecheck fails without it), builders
 `shared/testing/messaging/crm-broadcasts/` (`aBroadcast()`, `aRecipient()`) and
 `testing/messaging/index.ts`, the Stryker list, i18n.
 
