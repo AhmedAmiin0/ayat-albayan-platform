@@ -72,7 +72,7 @@ export const CHECK = { conflicts: [], remaining: 5, endsOn: '2026-10-21' };
 const WEEKLY = weeklyRead([...WEEKLY_SEEDS, { weekday: 1, time: '18:00' }]);
 
 /** apiFetch: the profile's course view, the teachers and the free slots (Sun, Mon, Wed). */
-export function routeCourse(apiFetch: Mock): void {
+export function routeCourse(apiFetch: Mock, teachers: unknown[] = TEACHERS): void {
   const slots = {
     teacher_tz: 'Asia/Riyadh',
     step_min: 45,
@@ -80,7 +80,7 @@ export function routeCourse(apiFetch: Mock): void {
   };
   apiFetch.mockImplementation((path: string) => {
     if (path.includes('/change?subscriptionId=')) return Promise.resolve(VIEW);
-    if (path.endsWith('/course-teacher/teachers')) return Promise.resolve(TEACHERS);
+    if (path.endsWith('/course-teacher/teachers')) return Promise.resolve(teachers);
     if (path.includes('/booking/slots')) return Promise.resolve(slots);
     if (path.includes('/booking/weekly-slots')) return Promise.resolve(WEEKLY);
     return Promise.reject(new Error(`unmocked ${path}`));

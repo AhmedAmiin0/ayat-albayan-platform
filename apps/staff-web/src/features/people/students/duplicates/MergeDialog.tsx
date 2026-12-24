@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Button, Dialog, Ltr, t, FormAlert } from '@ab/web-kit';
+import { saveErrorText } from '@/features/people/students/save-error';
 
 type Named = { name: string; code?: string | null };
 
@@ -17,16 +18,16 @@ const label = (s: Named) => (s.code ? `${s.name} (${s.code})` : s.name);
 /** Confirms a merge with the exact wording of students.mergeConfirm. */
 export function MergeDialog({ kept, merged, onConfirm, onCancel }: MergeDialogProps) {
   const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<string | null>(null);
   const text = t.students.mergeConfirm.replace('{merged}', label(merged)).replace('{kept}', label(kept));
 
   const confirm = async () => {
     setBusy(true);
-    setFailed(false);
+    setFailed(null);
     try {
       await onConfirm();
-    } catch {
-      setFailed(true);
+    } catch (error) {
+      setFailed(saveErrorText(error));
     } finally {
       setBusy(false);
     }
@@ -55,7 +56,7 @@ export function MergeDialog({ kept, merged, onConfirm, onCancel }: MergeDialogPr
         ))}
       </dl>
       <p className="mt-4 max-w-[70ch] text-body text-pretty text-ink-2">{text}</p>
-      {failed && <FormAlert className="mt-4">{t.common.error}</FormAlert>}
+      {failed && <FormAlert className="mt-4">{failed}</FormAlert>}
     </Dialog>
   );
 }

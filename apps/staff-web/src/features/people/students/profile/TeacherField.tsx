@@ -1,27 +1,26 @@
 import { useQuery } from '@tanstack/react-query';
-import { Field, Select, t, teacherLabel } from '@ab/web-kit';
-import { teacherOptionsQuery } from '@/features/people/students/api';
+import type { Gender } from '@ab/catalog';
+import { t, teacherLabel } from '@ab/web-kit';
+import { TeacherSelect } from '@/components/TeacherSelect';
+import { teachersForQuery } from '@/features/people/students/api';
 
-export function TeacherField({
-  value,
-  onChange,
-}: {
+interface TeacherFieldProps {
   value: string;
   onChange: (id: string) => void;
-}) {
-  const { data: teachers = [] } = useQuery(teacherOptionsQuery);
+  /** The student's, as picked in the same form. */
+  gender: Gender | '';
+}
+
+export function TeacherField({ value, onChange, gender }: TeacherFieldProps) {
+  const { data } = useQuery(teachersForQuery({ gender }));
   return (
-    <Field label={t.students.teacher}>
-      {(p) => (
-        <Select {...p} value={value} onChange={(e) => onChange(e.target.value)}>
-          <option value="">{t.students.noTeacher}</option>
-          {teachers.map((tc) => (
-            <option key={tc.id} value={tc.id}>
-              {teacherLabel(tc)}
-            </option>
-          ))}
-        </Select>
-      )}
-    </Field>
+    <TeacherSelect
+      label={t.students.teacher}
+      none={t.students.noTeacher}
+      teachers={data?.map((option) => ({ ...option, name: teacherLabel(option) }))}
+      studentGender={gender}
+      value={value}
+      onChange={onChange}
+    />
   );
 }

@@ -1,6 +1,6 @@
 import { GENDERS, PROGRAMS, STUDENT_STATUSES } from '@ab/catalog';
 import { useForm } from '@tanstack/react-form';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import {
   Button,
@@ -9,13 +9,12 @@ import {
   Select,
   TimeZoneSelect,
   t,
-  teacherLabel,
   FormAlert,
 } from '@ab/web-kit';
-import { teacherOptionsQuery } from '@/features/people/students/api';
 import { PROFILE_LABELS, toProfileValues, type ProfileValues } from '@/features/people/students/profile/profile-form';
 import { saveProfile } from '@/features/people/students/profile/save-profile';
 import { SavedNote } from '@/features/people/students/profile/SavedNote';
+import { useTeacherChoices } from '@/features/people/students/profile/use-teacher-choices';
 import { ContactIsSelfField } from '@/features/people/students/profile/FactFields';
 import { StatusRouteDialogs, useStatusPick } from '@/features/teaching/course-actions';
 import type { StudentProfile } from '@ab/shared';
@@ -47,7 +46,7 @@ interface StudentProfileFormProps {
 /** Editable student profile (R-STU-05), saved with PATCH /students/:id. */
 export function StudentProfileForm({ student, chatPhone }: StudentProfileFormProps) {
   const queryClient = useQueryClient();
-  const { data: teachers = [] } = useQuery(teacherOptionsQuery);
+  const teachers = useTeacherChoices(student);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   // Pause and stop statuses lead to their dialogs; other statuses are set at once.
   const status = useStatusPick(student.id);
@@ -57,16 +56,13 @@ export function StudentProfileForm({ student, chatPhone }: StudentProfileFormPro
     if (picked) status.pick(picked, put);
     else put();
   };
-  const hintOf = (name: FieldName) => (name === 'status' ? status.hint : HINTS[name]);
+  const hints = { ...HINTS, status: status.hint, teacher_id: teachers.hint };
 
   const selects: Record<SelectName, { value: string; label: string }[]> = {
     gender: [{ value: '', label: '—' }, ...GENDERS.map((g) => ({ value: g, label: t.enums.gender[g] }))],
     program: PROGRAMS.map((p) => ({ value: p, label: t.enums.program[p] })),
     status: STUDENT_STATUSES.map((s) => ({ value: s, label: t.enums.studentStatus[s] })),
-    teacher_id: [
-      { value: '', label: t.students.noTeacher },
-      ...teachers.map((tc) => ({ value: tc.id, label: teacherLabel(tc) })),
-    ],
+    teacher_id: teachers.options,
   };
 
   // The values the form loaded: only changed fields are sent, a changed status with expected_status.
@@ -102,7 +98,7 @@ export function StudentProfileForm({ student, chatPhone }: StudentProfileFormPro
       {FIELDS.map((name) => (
         <form.Field key={name} name={name}>
           {(field) => (
-            <Field id={`p-${name}`} label={PROFILE_LABELS[name]} hint={hintOf(name)}>
+            <Field id={`p-${name}`} label={PROFILE_LABELS[name]} hint={hints[name]}>
               {(p) =>
                 name === 'tz' ? (
                   <TimeZoneSelect {...p} value={field.state.value} onValue={(tz) => field.handleChange(tz)} />

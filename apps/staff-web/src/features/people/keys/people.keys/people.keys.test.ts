@@ -55,6 +55,7 @@ describe('people keys', () => {
       studentKeys.statusCounts({}),
       studentKeys.detail('s1'),
       studentKeys.teacherOptions(),
+      studentKeys.teachersFor({ studentId: 's1' }),
     ];
     expect(await staleAfter(reads, studentKeys.all)).toEqual(reads);
   });

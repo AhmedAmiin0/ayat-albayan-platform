@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, t } from '@ab/web-kit';
-import { studentListItemFixture } from '@ab/shared/testing';
+import { CLASH, STUDENT, TEACHER, TEACHER_ID } from './instant.fixture';
 import { InstantLessonDialog } from './InstantLessonDialog';
 import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
@@ -15,32 +15,6 @@ vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
   ...(await orig<object>()),
   call: (request: unknown) => mockApi.call(request),
 }));
-
-const STUDENT = studentListItemFixture({
-  id: 's-1',
-  code: 'AB-0001',
-  name: 'سهيلة محمد',
-  guardian_phone: '',
-});
-const TEACHER_ID = 'e8888888-8888-4888-8888-888888888881';
-const TEACHER = {
-  id: TEACHER_ID,
-  display_name_ar: 'أبرار',
-  gender: 'female',
-  programs: ['quran'],
-  tz: 'Asia/Riyadh',
-  meeting_link: null,
-  platform_classroom: false,
-  students_count: 1,
-  max_students: null,
-  has_availability: true,
-};
-const CLASH = {
-  kind: 'teacher_busy',
-  startsAt: '2026-10-05T13:07:00.000Z',
-  endsAt: '2026-10-05T13:37:00.000Z',
-  lessonId: 'x',
-};
 
 const onStarted = vi.fn();
 const show = () =>
@@ -95,6 +69,42 @@ describe('InstantLessonDialog «حلقة فورية»', () => {
     expect([method, path]).toEqual(['POST', '/lessons/instant']);
     expect(body).toMatchObject({ studentIds: ['s-1'], teacherId: TEACHER_ID, durationMin: 30 });
     expect(body.override).toBeUndefined();
+  });
+
+  it('a girl beside a boy: the teacher picked before is gone when he may not teach her', async () => {
+    const [ali, sara] = ['0b5e7d1a-2c3d-4e5f-9a8b-7c6d5e4f3a2b', '1c6f8e2b-3d4e-4f5a-8b9c-8d7e6f5a4b3c'];
+    const man = { ...TEACHER, id: 'e8888888-8888-4888-8888-888888888882', display_name_ar: 'عمر' };
+    const items = [
+      { ...STUDENT, id: ali, name: 'علي' },
+      { ...STUDENT, id: sara, name: 'سارة' },
+    ];
+    apiFetch.mockImplementation(async (path: string) => {
+      if (path.startsWith('/students')) return { items, total: 2, page: 1, pageSize: 25 };
+      return path.includes(sara) ? [{ ...TEACHER, girl_list: 'women_only' }] : [man, TEACHER];
+    });
+    show();
+    fireEvent.change(screen.getByRole('textbox', { name: t.common.search }), {
+      target: { value: 'سهيلة' },
+    });
+    fireEvent.submit(screen.getByRole('search'));
+    fireEvent.click(await screen.findByRole('checkbox', { name: /علي/ }));
+    const select = screen.getByLabelText<HTMLSelectElement>(new RegExp(t.meetings.teacher));
+    await screen.findByRole('option', { name: 'عمر' });
+    fireEvent.change(select, { target: { value: man.id } });
+    fireEvent.click(screen.getByRole('checkbox', { name: /سارة/ }));
+    expect(await screen.findByText(t.genderRule.listNote)).toBeTruthy();
+    expect(Array.from(select.options).map((o) => o.value)).toEqual(['', TEACHER_ID]);
+    fireEvent.click(screen.getByRole('button', { name: t.meetings.start }));
+    expect(select.getAttribute('aria-invalid')).toBe('true');
+    expect(apiSend).not.toHaveBeenCalled();
+  });
+
+  it('says why a man was refused for a girl', async () => {
+    apiSend.mockRejectedValueOnce(new ApiError(409, { code: 'gender_rule' }));
+    show();
+    await pickStudentAndTeacher();
+    fireEvent.click(screen.getByRole('button', { name: t.meetings.start }));
+    expect(await screen.findByText(t.genderRule.refused)).toBeTruthy();
   });
 
   it('a clash lists the conflicts and needs a reason to start anyway', async () => {

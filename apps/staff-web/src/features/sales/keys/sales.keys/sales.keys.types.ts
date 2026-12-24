@@ -37,7 +37,7 @@ export interface SalesKeys {
 export interface SalesSubscriptionKeys {
   all: readonly ['sales', 'subscriptions'];
   list: One<string>;
-  teachers: None;
+  teachers: One<string>;
   history: One<string>;
 }
 

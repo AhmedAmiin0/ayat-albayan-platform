@@ -3,7 +3,7 @@ import type { BookingResult } from '@ab/schedule';
 import { t } from '@ab/web-kit';
 import { mediaPhone } from './steps/review/booked';
 import type { BookingDraft, StepKey } from './draft/draft';
-import { teacherPatch, type BookHint } from './hint';
+import type { BookHint } from './hint';
 import { InvoiceStep } from './invoice/InvoiceStep';
 import { addGuest, dropStudent } from './draft/draft.families';
 import { KindStep } from './steps/who/KindStep';
@@ -93,20 +93,7 @@ export function WizardBody(props: WizardBodyProps) {
     case 'missed':
       return <MissedLessonStep draft={draft} preselectId={missedLessonId} onChange={patch} />;
     case 'teacher':
-      return (
-        <>
-          {draft.trialDate && hint && draft.teacher?.id === hint.teacherId && (
-            <p className="mb-3 text-xs text-ink-2">{t.trialDate.lastTeacher}</p>
-          )}
-          <TeacherStep
-            program={draft.program}
-            genderPref={draft.genderPref}
-            teacher={draft.teacher}
-            hintId={hint?.teacherId ?? draft.missed?.teacherId}
-            onChange={(change) => patch(teacherPatch(draft, change, hint))}
-          />
-        </>
-      );
+      return <TeacherStep draft={draft} hint={hint} onChange={patch} />;
     case 'package':
       return <PackageStep draft={draft} onChange={patch} />;
     case 'slot':

@@ -1,10 +1,11 @@
-import type { BookingRequest, StudentLabel as PickedStudent } from '@ab/shared';
+import type { BookingRequest } from '@ab/shared';
 import type { Duration, Gender, PackageSize, Program } from '@ab/catalog';
 import type { BookingTeacherOption } from '@ab/schedule';
 import { ACADEMY_TZ } from '@ab/time';
 import type { BookingKind } from './contract';
 import type { InvoiceDraft, MissedPick } from './draft.invoice';
 import { invoiceParts } from './draft.families';
+import type { DraftStudent } from './draft.children.types';
 import type { GuestPick } from './family.types';
 import { pickedRule } from './draft.days';
 import { courseParts } from './draft.course';
@@ -32,7 +33,7 @@ export interface BookingDraft {
   /** The family's WhatsApp number (E.164); null when unknown (the lead path derives it). */
   chatPhone: string | null;
   /** Existing students (a group: siblings and other families); empty on the lead path. */
-  students: PickedStudent[];
+  students: DraftStudent[];
   /** The guardian of each picked student of another family; absent = none. */
   guests?: GuestPick[];
   /** Each other family's invoice, by its guardian's phone (R-PAY-03). */

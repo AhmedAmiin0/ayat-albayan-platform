@@ -1,5 +1,6 @@
 import { DURATIONS, type Duration } from '@ab/catalog';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { isGenderRefusal } from '@ab/client-core';
+import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import {
   Button,
@@ -9,15 +10,15 @@ import {
   Input,
   Select,
   t,
-  teacherLabel,
   useClock,
   useViewerTz,
 } from '@ab/web-kit';
-import { bookingTeachersQuery } from '@/features/teaching/booking/api';
+import { useTeachersForAll } from '@/features/teaching/booking/steps/slots/use-teachers-for-all';
 import { startInstant } from '@/features/teaching/classroom/api/meetings-api';
 import { conflictText } from '@/features/teaching/schedule/reschedule/ConflictNotice';
 import { conflictsOf } from '@/features/teaching/schedule';
 import { DEFAULT_DURATION, draftProblem, instantBody, type InstantDraft } from './instant-form';
+import { InstantTeacherField } from './InstantTeacherField';
 import { MeetingStudentPicker } from '@/features/teaching/meetings/MeetingStudentPicker';
 
 interface Props {
@@ -31,15 +32,21 @@ const durations: Record<string, string> = t.enums.duration;
 /** Starts now with the room open; a 409 clash lets the admin start anyway with a reason. */
 export function InstantLessonDialog({ onClose, onStarted }: Props) {
   const clock = { ...useClock(), tz: useViewerTz() };
-  const [draft, setDraft] = useState<InstantDraft>({ students: [], teacherId: '', durationMin: DEFAULT_DURATION, reason: '' });
+  const [typed, setDraft] = useState<InstantDraft>({ students: [], teacherId: '', durationMin: DEFAULT_DURATION, reason: '' });
   const [requestId] = useState(() => crypto.randomUUID());
   const [tried, setTried] = useState(false);
-  const program = draft.students[0]?.program;
-  const teachers = useQuery({ ...bookingTeachersQuery({ program: program ?? 'quran', gender: null }), enabled: program !== undefined });
+  const { students } = typed;
+  const program = students[0]?.program;
+  const { data } = useTeachersForAll({ children: students, program: program ?? 'quran', gender: null });
+  const teachers = program ? data : undefined;
+  // Another student may leave the picked teacher out: then nobody is picked.
+  const teacherId = teachers?.find((x) => x.id === typed.teacherId)?.id ?? '';
+  const draft = { ...typed, teacherId };
   const start = useMutation({ mutationFn: startInstant, onSuccess: (r) => onStarted(r.lessonId) });
   const conflicts = conflictsOf(start.error);
   const clashed = conflicts !== null;
   const problem = draftProblem(draft, clashed);
+  const failed = isGenderRefusal(start.error) ? t.genderRule.refused : t.meetings.error;
   const submit = () => {
     setTried(true);
     if (!problem) start.mutate(instantBody(draft, { clashed, requestId }));
@@ -66,25 +73,13 @@ export function InstantLessonDialog({ onClose, onStarted }: Props) {
         />
         {tried && problem === 'students' && <FormAlert>{t.meetings.noStudents}</FormAlert>}
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field
-            label={t.meetings.teacher}
-            required
-            {...(tried && problem === 'teacher' && { error: t.meetings.noTeacher })}
-          >
-            {(p) => (
-              <Select
-                {...p}
-                value={draft.teacherId}
-                disabled={!program}
-                onChange={(e) => setDraft({ ...draft, teacherId: e.target.value })}
-              >
-                <option value="">{t.meetings.pickTeacher}</option>
-                {(teachers.data ?? []).map((x) => (
-                  <option key={x.id} value={x.id}>{teacherLabel(x)}</option>
-                ))}
-              </Select>
-            )}
-          </Field>
+          <InstantTeacherField
+            teachers={teachers}
+            disabled={!program}
+            error={tried && problem === 'teacher' ? t.meetings.noTeacher : undefined}
+            value={teacherId}
+            onChange={(picked) => setDraft({ ...draft, teacherId: picked })}
+          />
           <Field label={t.meetings.duration} required>
             {(p) => (
               <Select
@@ -126,7 +121,7 @@ export function InstantLessonDialog({ onClose, onStarted }: Props) {
             </Field>
           </div>
         )}
-        {start.isError && !clashed && <FormAlert>{t.meetings.error}</FormAlert>}
+        {start.isError && !clashed && <FormAlert>{failed}</FormAlert>}
       </div>
     </Dialog>
   );

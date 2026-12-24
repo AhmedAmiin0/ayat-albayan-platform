@@ -87,6 +87,11 @@ export const OWNER_PAGE: Record<
   google: { to: '/admin/settings/google', label: t.settingsValues.editFrom.google },
   crm: CRM_PAGE,
   crm_connections: CRM_PAGE,
+  gender_rule: {
+    to: '/admin/settings/values',
+    search: { group: 'schedule' },
+    label: t.genderRule.name,
+  },
 };
 
 export function groupOfKey(key: SettingKey): ValuesGroupId | undefined {

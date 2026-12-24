@@ -1,4 +1,4 @@
-import { useForm } from '@tanstack/react-form';
+import { useForm, useSelector } from '@tanstack/react-form';
 import { useId } from 'react';
 import {
   Button,
@@ -44,6 +44,7 @@ export function CreateStudentForm({
   const formId = useId();
   const defaultValues: CreateStudentValues = { ...EMPTY_STUDENT, ...initial };
   const form = useForm({ defaultValues, onSubmit: ({ value }) => onSubmit(value) });
+  const gender = useSelector(form.store, (s) => s.values.gender);
   const compact = initial !== undefined;
   const lockedPhone = Boolean(initial?.guardianPhone);
 
@@ -112,7 +113,12 @@ export function CreateStudentForm({
             />
           )}
         </form.Field>
-        <form.Field name="gender">{(field) => <GenderField value={field.state.value} onChange={field.handleChange} />}</form.Field>
+        <form.Field
+          name="gender"
+          listeners={{ onChange: ({ value }) => value === 'female' && form.resetField('teacher_id') }}
+        >
+          {(field) => <GenderField value={field.state.value} onChange={field.handleChange} />}
+        </form.Field>
         {textField('guardianName')}
         <form.Field name="tz">
           {(field) => (
@@ -127,7 +133,9 @@ export function CreateStudentForm({
           <form.Field name="program">{(field) => <ProgramField value={field.state.value} onChange={field.handleChange} />}</form.Field>
         )}
         <form.Field name="teacher_id">
-          {(field) => <TeacherField value={field.state.value} onChange={field.handleChange} />}
+          {(field) => (
+            <TeacherField value={field.state.value} onChange={field.handleChange} gender={gender} />
+          )}
         </form.Field>
         {!compact && (
           <form.Field name="source">{(field) => <SourceField value={field.state.value} onChange={field.handleChange} />}</form.Field>

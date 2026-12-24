@@ -4,6 +4,7 @@ import { t } from '@ab/web-kit';
 import { createStudent, duplicateCandidates, mergeStudents, STUDENTS_KEY } from '@/features/people/students/api';
 import { toCreateBody, type CreateStudentValues } from '@/features/people/students/create/create-student';
 import { CreateStudentForm } from '@/features/people/students/create/CreateStudentForm';
+import { saveErrorText } from '@/features/people/students/save-error';
 import { DuplicateDialog } from '@/features/people/students/duplicates/DuplicateDialog';
 import { MergeDialog } from '@/features/people/students/duplicates/MergeDialog';
 import type { StudentRef } from '@ab/shared';
@@ -57,7 +58,7 @@ export function CreateStudentDialog({
       if (dupes) {
         setPending(values);
         setCandidates(dupes);
-      } else setError(t.common.error);
+      } else setError(saveErrorText(e));
     }
   };
 

@@ -11,10 +11,11 @@ vi.mock('@/features/people/students/api', async (importOriginal) => {
   return {
     ...(await importOriginal<object>()),
     updateStudent: api.updateStudent,
-    teacherOptionsQuery: queryOptions({
-      queryKey: studentKeys.teacherOptions(),
-      queryFn: async () => [],
-    }),
+    teachersForQuery: () =>
+      queryOptions({
+        queryKey: studentKeys.teacherOptions(),
+        queryFn: async () => [],
+      }),
     studentQuery: (id: string) =>
       queryOptions({ queryKey: studentKeys.detail(id), queryFn: api.fetchStudent }),
   };
