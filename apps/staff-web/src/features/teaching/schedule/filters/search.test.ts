@@ -44,4 +44,27 @@ describe('parseScheduleSearch (/admin/schedule)', () => {
   it('reads closed=true from a typed URL too', () => {
     expect(parseScheduleSearch({ closed: 'true' })).toEqual({ closed: true });
   });
+
+  it('reads the period, the month anchor and the week layout, each only with its period', () => {
+    expect(parseScheduleSearch({ period: 'month', month: '2026-11', week: '2026-10-10' })).toEqual({
+      period: 'month',
+      month: '2026-11',
+    });
+    expect(parseScheduleSearch({ month: '2026-11', layout: 'table' })).toEqual({ month: '2026-11' });
+    expect(parseScheduleSearch({ week: '2026-10-10', layout: 'calendar' })).toEqual({
+      week: '2026-10-10',
+      layout: 'calendar',
+    });
+    expect(parseScheduleSearch({ layout: 'table' })).toEqual({ layout: 'table' });
+    expect(parseScheduleSearch({ period: 'day', day: '2026-10-05', view: 'compact' })).toEqual({
+      period: 'day',
+      day: '2026-10-05',
+      view: 'compact',
+    });
+  });
+
+  it('drops a broken period, month or layout', () => {
+    expect(parseScheduleSearch({ period: 'year', month: '2026-13', layout: 'grid' })).toEqual({});
+    expect(parseScheduleSearch({ month: '11/2026' })).toEqual({});
+  });
 });

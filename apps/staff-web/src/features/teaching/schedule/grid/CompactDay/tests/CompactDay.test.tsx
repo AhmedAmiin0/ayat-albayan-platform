@@ -7,6 +7,7 @@ import { setConfirmationRequired } from '@ab/web-kit/testing';
 import { mockCall } from '@ab/testing/mock-call';
 import type { ScheduleSearch } from '@/features/teaching/schedule/filters/search';
 import { WeekSchedule } from '@/features/teaching/schedule/grid/WeekSchedule';
+import { adminScheduleView } from '@/features/teaching/schedule/view';
 import {
   FATMA,
   JOUD,
@@ -128,16 +129,17 @@ describe('CompactDay — the admin compact day', () => {
     await board();
     fireEvent.click(screen.getByRole('button', { name: t.schedule.nextDay }));
     expect(onSearch).toHaveBeenLastCalledWith({ view: 'compact', day: '2026-10-05' });
-    fireEvent.click(screen.getByRole('button', { name: t.schedule.viewDay }));
+    fireEvent.click(screen.getByRole('button', { name: t.schedule.viewDetailed }));
     expect(onSearch).toHaveBeenLastCalledWith({ view: 'day', day: '2026-10-04' });
     fireEvent.click(screen.getByRole('button', { name: t.schedule.viewWeek }));
     expect(onSearch).toHaveBeenLastCalledWith({});
   });
 
-  it('from the week the switch opens today’s compact day', async () => {
+  it('from the week the period switch opens today’s day in the style this browser keeps', async () => {
+    adminScheduleView.setState({ period: 'week', weekStyle: 'table', dayStyle: 'compact' });
     const onSearch = renderCompact({});
     await screen.findByRole('table', { name: t.schedule.grid });
-    fireEvent.click(screen.getByRole('button', { name: t.schedule.viewCompact }));
+    fireEvent.click(screen.getByRole('button', { name: t.schedule.viewDay }));
     expect(onSearch).toHaveBeenLastCalledWith({ view: 'compact' });
   });
 });
