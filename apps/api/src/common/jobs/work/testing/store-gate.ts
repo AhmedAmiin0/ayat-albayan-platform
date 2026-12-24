@@ -5,7 +5,7 @@ import { onTestFinished } from 'vitest';
 // Test helper (not a test): a door in front of the real store, so a test can take the store away
 // without stopping a server that other tests use.
 
-export interface StoreGate {
+interface StoreGate {
   url: string;
   /** Nobody gets in, and who was in is thrown out. */
   shut(): Promise<void>;

@@ -9,9 +9,16 @@ import { type TableHarness, tableHarness } from './table-harness';
 
 // Test helper (not a test): processes that share tickets in a real store, over one fake table.
 
+/** Where the real store is; the tests that need one are red without it. */
+export function storeUrl(): string {
+  const url = process.env.WORK_QUEUE_TEST_URL;
+  if (!url) throw new Error('test:queue needs WORK_QUEUE_TEST_URL');
+  return url;
+}
+
 const OPEN = ['wait', 'prioritized', 'active'] as const;
 
-export interface BullmqHarness extends TableHarness {
+interface BullmqHarness extends TableHarness {
   /** Tickets that wait or are in hand. */
   open(): Promise<number>;
   /** The store loses all it had, as after a new disk. */

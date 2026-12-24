@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
-import { bullmqHarness } from '@/common/jobs/work/testing/bullmq-harness';
+import { bullmqHarness, storeUrl } from '@/common/jobs/work/testing/bullmq-harness';
 import { DONE, gate, probeTaker } from '@/common/jobs/work/testing/probe.work';
 import { storeGate } from '@/common/jobs/work/testing/store-gate';
 
-const url = process.env.WORK_QUEUE_TEST_URL ?? '';
+const url = storeUrl();
 
 async function world() {
   const door = await storeGate(url);
