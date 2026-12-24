@@ -9,6 +9,7 @@ export function PipelineMoves({ m, base, now, register, toastAction }: PipelineM
     <>
       {m.moving !== null && (
         <MoveDialog
+          key={`${m.moving.card.lead_id}:${m.moving.focusStage ?? ''}`}
           card={m.moving.card}
           base={base}
           now={now}

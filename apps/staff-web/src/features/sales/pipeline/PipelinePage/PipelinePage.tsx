@@ -1,4 +1,5 @@
 import { FormAlert, QueryState, Tabs, t } from '@ab/web-kit';
+import { ChipRowEnd } from './ChipRowEnd';
 import { PipelineBody } from './PipelineBody';
 import { PipelineHead } from './PipelineHead';
 import { PipelineMoves } from './PipelineMoves';
@@ -14,16 +15,21 @@ export function PipelinePage(props: PipelinePageProps) {
   if (!v.readable) return <FormAlert>{t.common.notFound}</FormAlert>;
   return (
     <>
-      <PipelineHead board={v.board.data} onOwner={v.setOwner} />
-      {!v.narrow && (
-        <Tabs
-          label={t.crm.pipeline.title}
-          idPrefix={v.tabsId}
-          tabs={v.tabs}
-          value={v.tab}
-          onChange={v.setTab}
-        />
-      )}
+      <PipelineHead
+        board={v.board.data}
+        narrow={v.narrow}
+        onOwner={v.setOwner}
+        views={
+          <Tabs
+            label={t.crm.pipeline.views}
+            idPrefix={v.tabsId}
+            tabs={v.tabs}
+            value={v.tab}
+            onChange={v.setTab}
+            className="mb-0"
+          />
+        }
+      />
       <QueryState query={v.board} rows={6} errorText={t.crm.pipeline.states.failed}>
         {() => (
           <PipelineBody
@@ -37,6 +43,7 @@ export function PipelinePage(props: PipelinePageProps) {
               onStage: v.setStage,
               onPrev: v.prev,
               onNext: v.next,
+              end: v.narrow ? <ChipRowEnd board={v.board.data} onOwner={v.setOwner} /> : null,
             }}
           />
         )}

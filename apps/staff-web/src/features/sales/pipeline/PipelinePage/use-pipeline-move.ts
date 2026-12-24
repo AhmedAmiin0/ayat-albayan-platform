@@ -5,15 +5,35 @@ import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { fill, spokenName, stageLabel, type ActionTarget } from '@/features/sales/pipeline/api';
 import type { MoveToast, MovingState } from './model/move.types';
-import { focusAfterMove } from './model/move-words';
+import { FAILURE_STEP, focusAfterMove, withConfirm } from './model/move-words';
 import { dropOf } from './model/pipeline-page.helpers';
-import { useMoveRequest } from './use-move-request';
+import { useMoveRequest, type MoveFailed } from './use-move-request';
 import { useRegister } from './use-register';
 
 interface MoveAsk {
   now: Date;
   onScreen: (stage: LeadStatus) => readonly PipelineCard[];
 }
+
+interface StepTools {
+  open: (moving: MovingState | null) => void;
+  tell: (text: string) => void;
+  setError: (text: string) => void;
+  dialogOpen: boolean;
+}
+
+/** After a failed move: ask the server's confirmation, close and say why, or stay and say why. */
+const failureSteps = ({ open, tell, setError, dialogOpen }: StepTools) => ({
+  confirm: (f: MoveFailed) => open({ card: withConfirm(f.card, f), focusStage: f.to }),
+  close: (f: MoveFailed) => {
+    open(null);
+    tell(f.text);
+  },
+  stay: (f: MoveFailed) => {
+    setError(f.text);
+    if (!dialogOpen) tell(f.text);
+  },
+});
 
 /** The dialog, the drop and what follows a move: the toast, focus, the register dialog. */
 export function usePipelineMove({ now, onScreen }: MoveAsk) {
@@ -28,10 +48,9 @@ export function usePipelineMove({ now, onScreen }: MoveAsk) {
     setToast({ message: fill(t.crm.pipeline.move.moved, words), tone: 'info', stage: to });
     focusAfterMove(focus);
   };
-  const onFailed = (text: string) => {
-    setError(text);
-    if (moving === null) setToast({ message: text, tone: 'error', stage: null });
-  };
+  const tell = (text: string) => setToast({ message: text, tone: 'error', stage: null });
+  const steps = failureSteps({ open: setMoving, tell, setError, dialogOpen: moving !== null });
+  const onFailed = (f: MoveFailed) => steps[FAILURE_STEP[f.failure.code]](f);
   const request = useMoveRequest({ now, onScreen, onMoved, onFailed });
   const open = (card: PipelineCard, focusStage: LeadStatus | null = null) => {
     setError(null);

@@ -14,6 +14,12 @@ import {
   walked,
   walkedOf,
 } from './model/pipeline-page.helpers';
+
+/** One page back; none left writes no `after` at all. */
+const backOf = (search: PipelinePageProps['search']) => {
+  const back = walkedOf(search).slice(0, -1);
+  return back.length > 0 ? back : undefined;
+};
 import { usePipelineMove } from './use-pipeline-move';
 import { usePipelineReads } from './use-pipeline-reads';
 
@@ -55,7 +61,7 @@ export function usePipelinePage({ base, search, onSearch }: PipelinePageProps) {
     setTab: (next: PipelineTab) => go({ tab: next }),
     setStage: (next: LeadStatus) => go({ stage: next }),
     setOwner: (owner: PipelineOwner) => go({ owner }),
-    prev: () => onSearch({ ...search, after: walkedOf(search).slice(0, -1) }),
-    next: (cursor: string) => onSearch({ ...search, after: [...walkedOf(search), cursor] }),
+    prev: () => onSearch({ ...search, stage, after: backOf(search) }),
+    next: (cursor: string) => onSearch({ ...search, stage, after: [...walkedOf(search), cursor] }),
   };
 }
