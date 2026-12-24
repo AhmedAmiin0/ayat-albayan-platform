@@ -1,6 +1,6 @@
 import { setViewerPersonTz } from '@ab/client-core';
 import { act, fireEvent, screen } from '@testing-library/react-native';
-import { t } from '@ab/mobile-kit';
+import { ApiError, t } from '@ab/mobile-kit';
 import { salesScheduleView } from '@/calendar';
 import { fakeNow } from '@/test/fake-now';
 import { confirmingQueryClient, renderWithQuery } from '@/test/query';
@@ -35,7 +35,8 @@ beforeEach(() => {
   mockApi.onRead(async ({ path }) => {
     if (path === '/sales/teachers') return [teacher()];
     if (range(path)) return { from: '', to: '', lessons: [LATE] };
-    return { date: '2026-12-03', lessons: [] };
+    if (path.startsWith('/sales/schedule?')) return { date: '2026-12-03', lessons: [] };
+    throw new ApiError(404);
   });
 });
 afterEach(() => {
