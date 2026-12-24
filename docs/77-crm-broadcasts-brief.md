@@ -25,7 +25,8 @@ changed in the PR). Above all confirm:
 
 - `crm_inbox_status_follow`'s newest body (still `20261229000140` when the plan was written).
 - `crm_inbox_scope` / `crm_inbox_holds` signatures; `crm_contacts_tag`'s per-row event helper.
-- `MessageSender.kick({ lane })` and `PaymentHolds.lift` can be injected outside their modules.
+- `MessageSender.kick({ lane })` and `PaymentHolds.lift` / `HoldPlace` can be injected into the
+  feeder (it runs in the worker, where the hold lives; plan rule 9).
 - The lock orders of `crm_contacts_merge` and the thread-summary trigger (plan rule 4).
 - `NEVER_LANDING` and the AdminNav link counts as phase 5 left them.
 - The stored `category` of `free_trial_invite` and `welcome_greeting` cannot be read from here:

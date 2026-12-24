@@ -293,13 +293,17 @@ At the start of each feed, for each broadcast, only its own rows still queued or
 - The bell stays as it is: one push per line per day (`paymentSubject`).
 - The owner sees on the list and the report «توقف الإرسال: نفد رصيد رقم الدردشة.», how many did not
   go out, and «متابعة الإرسال».
-- After a top-up they press it. Resume writes the state and tells `broadcast.updated` with
-  `resumed_from: 'no_balance'`. A listener in the worker, `crm-broadcast-hold.listener.ts` (new),
-  calls `PaymentHolds.lift({ line: 'chat' })` (`S/hold/payment-holds.ts:50`), which makes the probe
-  and every deferred staff template due at once. Until one broadcast row is sent after the resume,
-  the room is 1, so a balance that is still empty costs one row and pauses again.
+- After a top-up they press it. Resume from `no_balance` also sets
+  **`broadcasts.release_hold` (new, boolean, not null, default false)**. The next feeder pass,
+  which runs in the worker where the hold lives, calls the sender's
+  `PaymentHolds.lift({ line: 'chat', now })` (`S/hold/payment-holds.ts:50`; export it from the
+  sender's index; for a number route pass its `HoldPlace`, `S/hold/hold-key.ts:10`) and clears the
+  flag in the same SQL call. The lift makes the probe and every deferred staff template due at once
+  (`lane-hold.ts:76-86`). Until one broadcast row is sent after the resume, the room is 1, so a
+  balance that is still empty costs one refused send and pauses again.
 - Reason: without the lift, the in-memory hold defers the next batch for up to 6 h after the
-  top-up, and the broadcast would pause again on its own deferred rows.
+  top-up, and the broadcast would pause again on its own deferred rows. A flag read by the feeder
+  needs no event listener and no cross-process call.
 
 ### 10. Failures and bells
 
@@ -315,7 +319,8 @@ At the start of each feed, for each broadcast, only its own rows still queued or
   is copied to `broadcast_recipients.last_error_code`.
 - Retry (`POST …/retry`), allowed while `sending`, `paused` or `finished` and the offer has not
   ended: recipients whose message is `failed` with a code in `BROADCAST_RETRY_CODES` (new: 131049,
-  and the throttling codes 131048, 130429, 131056, 80007 and 4 once their tries ran out). They go
+  and the throttling codes 131048, 130429, 131056, 80007 and 4 once their tries ran out; not
+  `http_5xx`, which can follow a send the provider may have taken). They go
   back to `waiting`, `try_no + 1`, and pass the full re-check again (so those who wrote since are
   left out). The confirm says how many, advises to wait a day because of Meta's per-person limit,
   and says when the offer end leaves no time.
@@ -506,7 +511,8 @@ Each file: what and why, `Idempotent.`, `MANUAL ROLLBACK`, `set local lock_timeo
 - `…100_broadcast_tables.sql`: `broadcasts (id uuid pk, name text 1–80, status text check,
   pause_reason text, wait_reason text, template_key text not null, template_hash text,
   params jsonb not null default '{}', audience jsonb, copy_of uuid, send_at, expires_at, tested_at,
-  last_fed_at, probe_after_resume boolean not null default false, created_by, started_by,
+  last_fed_at, release_hold boolean not null default false (rule 9), probe_after_resume boolean
+  not null default false, created_by, started_by,
   started_at, finished_at, created_at, updated_at)` with checks: `pause_reason` iff paused; a
   non-draft has `audience`, `expires_at` and `template_hash`. No foreign key on `template_key`.
   `broadcast_recipients (id, broadcast_id → broadcasts on delete cascade, contact_id uuid,
@@ -592,13 +598,13 @@ CrmSection('broadcasts'), Controller())`. Repos in `store/` only. Contracts in
 
 `C/broadcasts/feed/` (new): `crm-broadcast-feed.job.ts` (the ticker, 30 s, first run after 30 s),
 `feed-input.ts` (pure: hours, day start, room, cap from settings and server time), `feed.repo.ts`,
-`crm-broadcast-hold.listener.ts` (rule 9). A pass is one short SQL call, never a loop that waits
+and the hold lift of rule 9. A pass is one short SQL call, never a loop that waits
 for the whole broadcast (shutdown waits 20 s, `apps/api/src/common/jobs/shutdown/stop-within.ts:4`).
 The log holds ids, counts and reasons, never a phone.
 
 ## Events and live
 
-- Kind `broadcast.updated { broadcast_id, resumed_from? }` (new) in
+- Kind `broadcast.updated { broadcast_id }` (new) in
   `shared/schemas/events/events.schemas.ts`, `apps/api/src/common/infra/domain-events/
   event-handlers.ts`, the ordered list in `events.lesson-flow.test.ts`, and a new
   `events.broadcasts.test.ts`, all in Task 2, because the SQL of Task 2 already tells it. Told by
@@ -688,6 +694,9 @@ The log holds ids, counts and reasons, never a phone.
   and 1 to 24, owned by `crm_sections`; the write route checks start < end. Two settings because
   `int_list` has a fixed minimum of one item and no fixed length
   (`packages/settings/src/validation/schema/schema.ts:28-33`).
+- Value group: `OWNED_VALUE_GROUPS.crm` holds 8 keys once phase 5 adds `crm_pipeline_source`, and
+  `packages/settings/src/value-groups/tests/value-groups.test.ts:20-24` allows no group over 8. The
+  three settings go in a new owned group `crm_broadcasts` (new), with its words and its layout row.
 - All read by the API only (no SQL reader, so the seed pin lists stay as they are). The settings
   checklist of the platform map §11 applies (ownership, value groups and their count test, layout,
   exports test, hub search test, contracts snapshot, i18n).
