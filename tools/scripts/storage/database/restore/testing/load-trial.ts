@@ -24,6 +24,7 @@ export const FIXED_TEXT = aDataText()
   )
   .build();
 export const EXTRA_TEXT = aDataText().raw('CREATE SCHEMA wa_import;\n').build();
+export const EXTRA_RIGHTS = 'GRANT USAGE ON SCHEMA wa_import TO service_role;\n';
 
 const EMPTY = {
   place: 'postgres.invented at host.invalid',
@@ -45,10 +46,12 @@ export const PROGRAMS = {
 *rows.list*) cat "$TRIAL/rows.sql" ;;
 *fixed.list*) cat "$TRIAL/fixed.sql" ;;
 *extra.list*) cat "$TRIAL/extra.sql" ;;
+*extra-rights.list*) cat "$TRIAL/extra-rights.sql" ;;
 *) exit 9 ;;
 esac`,
   psql: `case "$*" in
 */target.sql) cat "$TRIAL/target.txt" ;;
+*"select rolname from pg_roles") printf 'anon\\nservice_role\\n' ;;
 *--single-transaction*) for file; do :; done; cp "$file" "$TRIAL/sent"; echo 2 ;;
 *) exit 9 ;;
 esac`,
@@ -62,6 +65,7 @@ export const trial = (more: Record<string, string> = {}): Record<string, string>
   'rows.sql': ROWS_TEXT,
   'fixed.sql': FIXED_TEXT,
   'extra.sql': EXTRA_TEXT,
+  'extra-rights.sql': EXTRA_RIGHTS,
   ...aTarget(),
   ...more,
 });

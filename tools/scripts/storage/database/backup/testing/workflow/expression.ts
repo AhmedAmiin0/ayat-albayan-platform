@@ -13,6 +13,7 @@ function same(a: Value, b: Value): boolean {
 }
 
 const FUNCTIONS: Record<string, (scope: Scope, args: Value[]) => Value> = {
+  always: () => true,
   cancelled: ({ cancelled }) => cancelled,
   success: ({ failed, cancelled }) => !failed && !cancelled,
   contains: (_, [search = '', item = '']) =>

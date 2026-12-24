@@ -11,7 +11,7 @@ import { LOCAL_URL, TARGET_URL } from '../../run-restore.ts';
 const CLI = fileURLToPath(new URL('../cli.ts', import.meta.url));
 
 function startWith(env: Readonly<Record<string, string>>): { status: number | null; log: string } {
-  const run = spawnSync(process.execPath, ['--import', 'tsx', CLI], {
+  const run = spawnSync(process.execPath, [CLI], {
     env: { PATH: process.env.PATH, ...env },
     encoding: 'utf8',
   });

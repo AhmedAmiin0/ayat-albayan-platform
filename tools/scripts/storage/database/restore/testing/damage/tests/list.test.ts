@@ -76,6 +76,17 @@ test('the undo names the same object as the damage', () => {
   }
 });
 
+test('a right to read is damaged for a role that is here, not for one made by hand', () => {
+  // The source has invented-reader.sql with the same right: only the role makes the difference.
+  assert.match(rowsFile('invented-reader.sql'), /grant select on all tables in schema public to/);
+  const { damage, undo, report } = named('anybody may read');
+  assert.equal(damage, 'grant select on public.wa_numbers to anon;');
+  assert.equal(undo, 'revoke select on public.wa_numbers from anon;');
+  assert.deepEqual(report, { rights: 1 });
+  assert.ok(migrations.includes('revoke all on public.wa_numbers from anon;'));
+  assert.doesNotMatch(migrations, /grant [^;]* on (?:table )?public\.wa_numbers to [^;]*anon/);
+});
+
 test('the rights that are touched are the ones the migrations set last', () => {
   const closed = 'public.integration_secret_set(text, text)';
   const hook = 'public.custom_access_token_hook';

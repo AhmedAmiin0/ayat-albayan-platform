@@ -1,4 +1,4 @@
-// Starts one of the programs the way the scripts do: with tsx, in a folder of its own.
+// Starts one of the programs the way the scripts do: with node alone, in a folder of its own.
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -19,7 +19,7 @@ export function folderOf(files: Readonly<Record<string, string>>): string {
 export function start(program: string, { args = [], env, input }: StartInput = {}): Started {
   const { status, stdout, stderr } = spawnSync(
     process.execPath,
-    ['--import', 'tsx', resolve(RESTORE, program), ...args],
+    [resolve(RESTORE, program), ...args],
     { cwd: RESTORE, env: { PATH: process.env.PATH, ...env }, input, encoding: 'utf8' },
   );
   return { status, lines: stdout.split('\n').slice(0, -1), log: `${stdout}${stderr}` };

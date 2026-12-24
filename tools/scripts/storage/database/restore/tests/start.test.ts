@@ -33,9 +33,29 @@ test('it asks for the pinned sign-in version and starts the database only', () =
   assert.equal(run.status, 0, run.log);
   assert.match(run.file('pin') ?? '', /^v\d+\.\d+\.\d+$/);
   assert.equal(run.file('state'), 'docker.io 0022 none\n');
-  assert.deepEqual(supabase(run), ['db start']);
+  assert.equal(run.file('quiet'), '1\n');
+  assert.deepEqual(supabase(run), ['db start --network-id db-restore']);
   assert.ok(run.calls.some((call) => call.startsWith('pnpm --filter @ab/db exec supabase ')));
   assert.ok(run.calls.some((call) => call.startsWith('psql ') && call.includes(LOCAL)));
+});
+
+test('the rows will stand open there, so only this computer may reach the database', () => {
+  const run = start(trial([]));
+  const docker = (one: RestoreRun, word: string): string[] =>
+    one.calls.filter((call) => call.startsWith(`docker ${word}`));
+  assert.deepEqual(docker(run, 'network create'), [
+    'docker network create --opt com.docker.network.bridge.host_binding_ipv4=127.0.0.1 db-restore',
+  ]);
+  assert.deepEqual(docker(start(trial([], { network: '' })), 'network create'), []);
+  assert.doesNotMatch(run.log, /other computers/);
+  const open = ['0.0.0.0:54322->5432/tcp, [::]:54322->5432/tcp', '', '127.0.0.1:5432->5432/tcp'];
+  for (const ports of open) {
+    const docker = `case "$1" in ps) echo '${ports}' ;; esac`;
+    const other = start(trial([]), { docker });
+    assert.equal(other.status, 0, other.log);
+    assert.match(other.log, /^::warning::other computers near this one may reach .* 54322/m);
+  }
+  assertRed(start(trial([]), { docker: TELLTALE }), /local database does not start.*3 error lines/);
 });
 
 test('the plan is made from the copy and from the files of the checkout', () => {
@@ -46,7 +66,7 @@ test('the plan is made from the copy and from the files of the checkout', () => 
   ]);
   assert.match(run.file('work/plan/applied.txt') ?? '', /COPY supabase_migrations\./);
   const planned = run.calls.find((call) => call.startsWith('node ')) ?? '';
-  assert.match(planned, /--import tsx storage\/database\/restore\/plan\/cli\.ts \/.*\/work\/plan$/);
+  assert.match(planned, /^node storage\/database\/restore\/plan\/cli\.ts \/.*\/work\/plan$/);
   assert.match(run.file('planned.in') ?? '', /tools\/scripts\n$/);
 });
 

@@ -8,7 +8,7 @@ import {
   type RowsDigest,
   rowsDigestSchema,
 } from '../dump-text/index.ts';
-import { linksSchema, outsideSchema } from './answers.schemas.ts';
+import { linksSchema, outsideSchema, rolesSchema } from './answers.schemas.ts';
 import type { Inputs } from './compare.types.ts';
 
 function text(folder: string, name: string): string {
@@ -30,6 +30,7 @@ export function readInputs(folder: string): Inputs {
     entries: { copy: entries('copy'), target: entries('target') },
     links,
     outside: outsideSchema.parse(text(folder, 'outside.txt')),
+    roles: rolesSchema.parse(text(folder, 'roles.txt')),
   };
 }
 

@@ -27,7 +27,7 @@ test('every test that asks for the real age runs, those of the night as well', (
   assert.equal(run.status, 0, run.log);
   const [call = '', ...others] = run.calls;
   assert.deepEqual(others, []);
-  assert.match(call, /^node --import tsx --test --test-reporter=tap storage\/database\//);
+  assert.match(call, /^node --test --test-reporter=tap storage\/database\//);
   const wanted = [...OWN, ...(existsSync(`${DATABASE}backup`) ? NIGHT : [])];
   for (const file of wanted) assert.ok(call.includes(` storage/database/${file}`), file);
   assert.match(run.log, /3 tests/);

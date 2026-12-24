@@ -10,6 +10,7 @@ import { assertRed, TELLTALE } from '../testing/telltale.ts';
 
 const CONFIG = new URL('../../../../../../packages/db/supabase/config.toml', import.meta.url);
 const STOP = 'pnpm --filter @ab/db exec supabase stop --no-backup';
+const NETWORK = 'docker network rm db-restore';
 const OPENED = {
   'work/restore-folder': '',
   'work/errors.txt': '',
@@ -18,7 +19,8 @@ const OPENED = {
   'work/key.txt': 'key',
 };
 // The rows of the folder can be read by anybody at once, so they do not wait for docker.
-const pnpm = '[ -e "$TRIAL/work" ] || echo first > "$TRIAL/folder"';
+const pnpm = `[ -e "$TRIAL/work" ] || echo first > "$TRIAL/folder"
+echo "\${SUPABASE_TELEMETRY_DISABLED-}" > "$TRIAL/quiet"`;
 
 const clean = ({ env, files, programs }: RestoreInput = {}): RestoreRun =>
   runRestore('clean.sh', {
@@ -34,7 +36,8 @@ test('the opened copy goes first, then the database with its volume', () => {
   assert.equal(run.status, 0, run.log);
   assert.ok(isGone(run));
   assert.equal(run.file('folder'), 'first\n');
-  assert.deepEqual(run.calls, [STOP]);
+  assert.equal(run.file('quiet'), '1\n');
+  assert.deepEqual(run.calls, [STOP, NETWORK]);
 });
 
 test('when supabase cannot stop, the container and the volume go by their name', () => {
@@ -45,8 +48,14 @@ test('when supabase cannot stop, the container and the volume go by their name',
   assert.deepEqual(run.calls.slice(1), [
     `docker rm --force --volumes ${name}`,
     `docker volume rm --force ${name}`,
+    NETWORK,
   ]);
   assert.ok(project !== '' && isGone(run));
+});
+
+test('a network that is not there, or is used by something else, is no fault', () => {
+  const run = clean({ programs: { docker: TELLTALE } });
+  assert.deepEqual([run.status, run.log, run.calls], [0, '', [STOP, NETWORK]]);
 });
 
 test('a database that will not go is red, and the opened copy is gone all the same', () => {
@@ -71,7 +80,7 @@ test('no folder, the whole disk, a home or the checkout: left alone, the databas
   ]) {
     const run = clean({ env: { HOME: '/srv/person/deep', WORK }, programs });
     assertRed(run, /WORK/);
-    assert.deepEqual(run.calls, [STOP], WORK);
+    assert.deepEqual(run.calls, [STOP, NETWORK], WORK);
   }
 });
 
@@ -99,7 +108,7 @@ test('the local database of a person goes only when load.sh has put the rows int
   const own = clean({ env: { CI: '' } });
   assert.deepEqual([own.status, own.calls, isGone(own)], [0, [], true], own.log);
   const filled = clean({ env: { CI: '' }, files: { 'work/rows-are-local': '' } });
-  assert.deepEqual([filled.status, filled.calls], [0, [STOP]], filled.log);
+  assert.deepEqual([filled.status, filled.calls], [0, [STOP, NETWORK]], filled.log);
 });
 
 test('the migration files that start.sh set aside go back to the checkout of a person', () => {

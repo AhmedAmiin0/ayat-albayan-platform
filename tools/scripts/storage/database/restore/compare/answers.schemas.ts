@@ -33,5 +33,13 @@ const outsideLineSchema = z
 /** `<kind>|<name>|<found>` for each thing that a copy can never hold. */
 export const outsideSchema = z.string().transform(linesOf).pipe(z.array(outsideLineSchema));
 
+const THEIRS = ['anon', 'authenticated', 'service_role'];
+
+/** One role a line. A list without those that Supabase makes would excuse the rights of these. */
+export const rolesSchema = z
+  .string()
+  .transform(linesOf)
+  .refine((roles) => THEIRS.every((role) => roles.includes(role)));
+
 export type LinkCheck = z.infer<typeof linkSchema>;
 export type OutsideCheck = z.infer<typeof outsideLineSchema>;

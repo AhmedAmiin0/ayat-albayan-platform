@@ -26,5 +26,7 @@ export interface Decision {
 export interface Plan extends Decision {
   /** More than 30 hours have passed since the newest good copy. */
   late: boolean;
+  /** This run's own dump is restored and compared. */
+  test: boolean;
   week: PastSize | null;
 }

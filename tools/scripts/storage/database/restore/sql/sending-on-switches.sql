@@ -1,7 +1,9 @@
--- Sending on, step 1 of 2 (docs/backups.md): the switches and the browsers as they were before
--- sending-off.sql. A value that somebody changed since is left alone. No background job starts yet.
+-- Sending on, step 2 of 2 (docs/backups.md, step 14): the switches and the browsers as they were
+-- before sending-off.sql. The worker runs already, so from here on messages go out. A value that
+-- somebody changed since is left alone.
 -- Before it: the OLD system is stopped, the keys are in the Vault, the webhooks are checked.
 -- After it: restart the api and the worker, they keep integration values for a minute or more.
+-- What waited in the copy stays held: sending-held.sql shows it, sending-held-go.sql lets it go.
 begin;
 
 update public.settings s set value = b.old_value

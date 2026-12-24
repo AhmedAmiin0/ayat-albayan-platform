@@ -31,5 +31,7 @@ from_target --schema-only --restrict-key=n2 > "$folder/target-schema.sql" ||
 ask -f "$here/sql/links.sql" > "$folder/links.txt" || fail "the links cannot be counted ($(why))"
 ask -f "$here/sql/outside.sql" > "$folder/outside.txt" ||
   fail "what stands outside the copied schemas cannot be read ($(why))"
+ask -c 'select rolname from pg_roles' > "$folder/roles.txt" ||
+  fail "the restored database does not tell its roles ($(why))"
 
 program compare/cli.ts "$folder"

@@ -14,7 +14,7 @@ const tools = (env: Record<string, string>, programs = {}): RestoreRun =>
     programs: { sudo: SUDO, pg_dump: VERSION, age: 'echo v1.1.1', ...programs },
   });
 
-test('the programs of PostgreSQL 17 come from its own archive, with age', () => {
+test('the programs of PostgreSQL 17 come from its own archive, with age and jq', () => {
   const run = tools({});
   assert.equal(run.status, 0, run.log);
   assert.match(run.file('source') ?? '', /^deb \[signed-by=\/\S+\.asc\] https:/);
@@ -24,7 +24,7 @@ test('the programs of PostgreSQL 17 come from its own archive, with age', () => 
     asked,
     /curl .*--retry-all-errors -o \S+\.asc https:\/\/www\.postgresql\.org\/media\/keys\/ACCC4CF8\.asc/,
   );
-  assert.match(asked, /apt-get -o Acquire::Retries=3 install -y -qq postgresql-client-17 age/);
+  assert.match(asked, /apt-get -o Acquire::Retries=3 install -y -qq postgresql-client-17 age jq/);
   assert.match(run.log, /pg_dump \(PostgreSQL\) 17\.11/);
 });
 

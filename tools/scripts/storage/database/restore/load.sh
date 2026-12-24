@@ -38,7 +38,10 @@ is_local || [ "$(told empty)" = t ] || [ "${REPLACE:-}" = "$logins" ] ||
 
 # wa_import came by hand, no migration makes it: whole when it is missing, else only its rows.
 extra="$folder/extra.list"
-entries '([A-Z ]+ wa_import |[A-Z ]+ - (SCHEMA )?wa_import )' > "$extra"
+rights="$folder/extra-rights.list"
+entries '([A-Z ]+ wa_import |[A-Z ]+ - (SCHEMA )?wa_import )' > "$folder/whole.txt"
+grep -aE '^[0-9; ]+(DEFAULT )?ACL ' "$folder/whole.txt" > "$rights" || true
+grep -avE '^[0-9; ]+(DEFAULT )?ACL ' "$folder/whole.txt" > "$extra" || true
 if [ "$(told extra)" = t ] && [ -s "$extra" ]; then
   SCHEMAS+=,wa_import
   : > "$extra"
@@ -63,6 +66,19 @@ from_copy --data-only --no-owner --no-privileges -L "$folder/rows.list" >> "$loa
   fail "the moment from which ended lessons count cannot be read ($(why))"
 [ ! -s "$extra" ] || from_copy --no-owner -L "$extra" >> "$load" ||
   fail "the schema wa_import cannot be read ($(why))"
+# No copy holds a role, and a right of one that is not here would stop the load: compare.sh tells
+# how many rights that are.
+ask -c 'select rolname from pg_roles' > "$folder/roles.txt" ||
+  fail "the database to fill does not tell its roles ($(why))"
+of_roles_here() {
+  awk 'NR == FNR { here[$0]; next }
+    / TO [^ ]+( WITH GRANT OPTION)?;$/ && /^(GRANT|ALTER DEFAULT PRIVILEGES) / {
+      role = $0; sub(/( WITH GRANT OPTION)?;$/, "", role); sub(/^.* TO "?/, "", role)
+      sub(/"$/, "", role); if (role != "PUBLIC" && !(role in here)) next
+    } 1' "$folder/roles.txt" -
+}
+[ ! -s "$extra" ] || from_copy --no-owner -L "$rights" | of_roles_here >> "$load" ||
+  fail "the rights of the schema wa_import cannot be read ($(why))"
 
 # psql names the line of the file; for a row of a table that is the line that ends the table.
 table_at() {

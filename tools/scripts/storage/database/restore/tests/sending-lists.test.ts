@@ -48,8 +48,19 @@ test('the worker is let go only by its own file, and by the holder that locked i
   assert.doesNotMatch(sqlOf('sending-on-switches'), /worker_lease/);
 });
 
+test('the files say the order of the way back: the worker first, the switches last', () => {
+  const places = ['sending-on-worker', 'sending-on-switches'].map((name) =>
+    /^-- Sending on, step (\d) of 2/.exec(sqlOf(name))?.at(1),
+  );
+  assert.deepEqual(places, ['1', '2']);
+});
+
 test('nothing is deleted but a setting that was not there before, and the lock', () => {
-  const files = ['sending-off', 'sending-on-switches', 'sending-on-worker', 'sending-check'];
+  const files = readdirSync(new URL('../sql/', import.meta.url))
+    .filter((name) => name.startsWith('sending-'))
+    .map((name) => name.replace('.sql', ''))
+    .sort();
+  assert.equal(files.length, 6);
   const deletes = files.flatMap((name) => [...sqlOf(name).matchAll(/delete from ([\w.]+)/g)]);
   assert.deepEqual(
     deletes.map(([, table]) => table),

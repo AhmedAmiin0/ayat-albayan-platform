@@ -40,10 +40,18 @@ esac`,
 esac`,
   node: `for folder; do :; done
 cat "$TRIAL/aside.sent" > "$folder/aside.txt"; pwd > "$TRIAL/planned.in"`,
+  // The network is made only once; whoever asks who can reach the database gets one address.
+  docker: `case "$1 $2" in
+"network inspect") [ -e "$TRIAL/network" ] ;;
+"network create") touch "$TRIAL/network" ;;
+"ps --filter") echo '127.0.0.1:54322->5432/tcp' ;;
+*) exit 9 ;;
+esac`,
   // The state it is started in counts: which files stand there, which sign-in version is asked for.
   pnpm: `case "$*" in
-*" db start") ls "$MIGRATIONS_DIR" > "$TRIAL/seen"; cp "$TRIAL/.temp/gotrue-version" "$TRIAL/pin"
-  echo "$SUPABASE_INTERNAL_IMAGE_REGISTRY $(umask) \${PGTZ-none}" > "$TRIAL/state" ;;
+*" db start --network-id db-restore") ls "$MIGRATIONS_DIR" > "$TRIAL/seen"; cp "$TRIAL/.temp/gotrue-version" "$TRIAL/pin"
+  echo "$SUPABASE_INTERNAL_IMAGE_REGISTRY $(umask) \${PGTZ-none}" > "$TRIAL/state"
+  echo "\${SUPABASE_TELEMETRY_DISABLED-}" > "$TRIAL/quiet" ;;
 esac`,
 };
 

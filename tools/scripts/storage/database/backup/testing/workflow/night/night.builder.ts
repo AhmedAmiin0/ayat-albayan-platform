@@ -10,6 +10,7 @@ const TOLD = {
   'measure.mb': '204',
   'make.name': 'ayat-db-2026-12-23T0117Z',
   'fetched.name': 'ayat-db-2026-12-22T0117Z',
+  'lock.recipient': 'age1test',
 };
 
 const played = (needs: Night['needs'], over: Night): NightResult =>
@@ -18,6 +19,18 @@ const played = (needs: Night['needs'], over: Night): NightResult =>
 /** A start that makes a new dump. */
 export const aDumpNight = (over: Night = {}): NightResult =>
   played({ 'plan.action': 'dump', 'plan.stores': '' }, over);
+
+/** A start whose new dump the job `restore` tries: the first one of a week. */
+export const aTestNight = (over: Night = {}): NightResult =>
+  played({ 'plan.action': 'dump', 'plan.test': 'true', 'plan.stores': '' }, over);
+
+/** The job `restore` beside it; `tells` an empty `copy.name` when the copy is switched off. */
+export const aRestore = (over: Night = {}): NightResult =>
+  play(jobOf('restore'), {
+    needs: { 'plan.action': 'dump', 'plan.test': 'true' },
+    breaks: over.breaks ?? [],
+    tells: { 'copy.name': 'db-backup-7', 'names.name': 'restore-names-7-1', ...over.tells },
+  });
 
 /** A start that brings the last file to the stores that missed it. */
 export const aRefill = (stores: string, over: Night = {}): NightResult =>

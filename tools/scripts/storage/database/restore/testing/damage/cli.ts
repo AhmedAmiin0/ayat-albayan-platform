@@ -1,4 +1,4 @@
-// Usage: WORK=… TARGET_URL=… node --import tsx cli.ts, after a restore that is compared and green.
+// Usage: WORK=… TARGET_URL=… node cli.ts, after a restore that is compared and green.
 // Breaks the restored database in every way of the list and demands that each is seen.
 import { readFileSync } from 'node:fs';
 import { environmentSchema } from './environment.schemas.ts';

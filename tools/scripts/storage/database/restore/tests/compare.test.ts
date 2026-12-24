@@ -18,7 +18,7 @@ const call = (run: RestoreRun, ...words: string[]): string =>
 const entriesOf = (run: RestoreRun, name: string): string[] =>
   (run.file(`work/compare/${name}.list`) ?? '').split('\n').filter(Boolean);
 
-test('the program that compares finds all six answers in one folder', () => {
+test('the program that compares finds all seven answers in one folder', () => {
   const run = compare();
   assert.equal(run.status, 0, run.log);
   const answers = {
@@ -28,6 +28,7 @@ test('the program that compares finds all six answers in one folder', () => {
     'target-schema.sql': 'tables of the target\n',
     'links.txt': 'keys|1\npublic.a.b|s|0\n',
     'outside.txt': 'bucket|reports|t\n',
+    'roles.txt': 'anon\n',
   };
   for (const [name, text] of Object.entries(answers))
     assert.equal(run.file(`work/compare/${name}`), text, name);
@@ -72,6 +73,7 @@ test('a program that fails, also inside a pipe, is red before anything is compar
     [fails('pg_dump', '--schema-only'), /tables of the restored database/],
     [fails('psql', 'links.sql'), /links/],
     [fails('psql', 'outside.sql'), /outside/],
+    [fails('psql', 'pg_roles'), /roles/],
   ];
   for (const [programs, sentence] of rows) {
     const run = compare(trial(), programs);

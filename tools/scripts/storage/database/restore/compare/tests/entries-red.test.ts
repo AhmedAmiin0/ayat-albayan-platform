@@ -40,6 +40,24 @@ test('in auth only rules and links are red, everything else is counted', () => {
   ]);
 });
 
+test('the rules of a table that only a newer sign-in server has are counted', () => {
+  const rulesOf = (table: string): ObjectText[] =>
+    [aPolicy(table, 'p'), rowSecurity(table), aLink(table, 'k', 'x')].map(inAuth);
+  const own = inAuth(aTable('users'));
+  const newer = [own, inAuth(aTable('passkeys')), ...rulesOf('passkeys')];
+  const { differences, counted } = compared([own], newer);
+  assert.deepEqual(differences, []);
+  assert.deepEqual(counted.map(({ type, fault }) => `${type} ${fault}`).toSorted(), [
+    'FK CONSTRAINT extra',
+    'POLICY extra',
+    'ROW SECURITY extra',
+    'TABLE extra',
+  ]);
+  assert.equal(told([own], [own, ...rulesOf('users')]).length, 3, 'on a table of the copy');
+  assert.equal(told(newer, [own]).length, 3, 'the other way round they are lost');
+  assert.equal(told([], [aTable('passkeys'), rowSecurity('passkeys')]).length, 2, 'in public');
+});
+
 test('a schema and its rights belong to that schema, not to none', () => {
   const both = (name: string): ObjectText[] => [
     ofSchema('SCHEMA', name),

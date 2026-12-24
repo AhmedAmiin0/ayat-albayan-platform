@@ -1,8 +1,8 @@
 // Is the restored database the copy of the night?
-// Usage: node --import tsx compare/cli.ts <folder>
+// Usage: node compare/cli.ts <folder>
 // <folder> holds what compare.sh asked both sides: copy-rows.json, target-rows.json,
-// copy-schema.sql, target-schema.sql, links.txt, outside.txt. MIGRATIONS_DIR: the folder of the
-// migrations, whose names may be shown. REPORT, if set: a file for the number of each kind.
+// copy-schema.sql, target-schema.sql, links.txt, outside.txt, roles.txt. MIGRATIONS_DIR: the folder
+// of the migrations, whose names may be shown. REPORT, if set: a file for the number of each kind.
 import { writeFileSync } from 'node:fs';
 import { type Answer, command, Red } from '../dump-text/index.ts';
 import { compare } from './compare.ts';

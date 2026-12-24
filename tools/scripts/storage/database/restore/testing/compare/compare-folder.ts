@@ -32,6 +32,7 @@ const WHOLE = {
   'target-schema.sql': schemaText(...OBJECTS),
   'links.txt': LINKS,
   'outside.txt': OUTSIDE,
+  'roles.txt': 'anon\nauthenticated\npostgres\nservice_role\n',
 };
 
 /** The folder of a restore that lost nothing; `over` replaces some of its files. */

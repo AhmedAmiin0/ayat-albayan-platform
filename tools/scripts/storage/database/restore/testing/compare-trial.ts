@@ -17,6 +17,7 @@ esac`,
   psql: `case "$*" in
 */sql/links.sql) echo 'keys|1'; echo 'public.a.b|s|0' ;;
 */sql/outside.sql) echo 'bucket|reports|t' ;;
+*"select rolname from pg_roles") echo anon ;;
 *) exit 9 ;;
 esac`,
   node: `for last; do :; done

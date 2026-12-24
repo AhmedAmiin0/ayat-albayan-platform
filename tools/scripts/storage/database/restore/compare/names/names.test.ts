@@ -28,6 +28,15 @@ test('a table is shown when its schema and its name stand in the migrations', ()
     assert.equal(placeOf(ofTable('table', name), isPublic), `table, ${HIDDEN}`, name);
 });
 
+test('of an object that Supabase itself made in auth the schema is told, not the name', () => {
+  assert.equal(
+    placeOf(ofTable('table', 'auth.passkeys'), isPublic),
+    `table in the schema auth, ${HIDDEN}`,
+  );
+  assert.equal(place('POLICY', 'passkeys p', 'auth'), `POLICY in the schema auth, ${HIDDEN}`);
+  assert.equal(place('POLICY', 'passkeys p'), `POLICY, ${HIDDEN}`);
+});
+
 test('a name counts only as a whole, never as a part of a longer one', () => {
   for (const [name, known] of [
     ['lessons', true],

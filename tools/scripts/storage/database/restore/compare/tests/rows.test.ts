@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { RowsDigest, TableDigest } from '../../dump-text/index.ts';
-import { compareRows } from '../rows.ts';
+import { compareRows, newInAuth } from '../rows.ts';
 
 const table = (rows: number, print = 'a', columns = 'id'): TableDigest => ({
   rows,
@@ -75,6 +75,31 @@ test('a table that stands on one side only, with rows or without', () => {
     'rows table auth.users: missing',
   ]);
   assert.equal(users.rows, 40);
+});
+
+test('an empty table that only a newer sign-in server has is counted, not a difference', () => {
+  const newer = {
+    ...WHOLE,
+    'auth.passkeys': table(0),
+    'sequence auth.passkeys_id_seq': table(0, '1 false', ''),
+  };
+  assert.deepEqual(told(WHOLE, newer), []);
+  assert.deepEqual(newInAuth({ copy: WHOLE, target: newer }), [
+    { type: 'empty table', fault: 'extra' },
+    { type: 'counter', fault: 'extra' },
+  ]);
+  assert.deepEqual(newInAuth({ copy: newer, target: newer }), []);
+  assert.equal(told(newer, WHOLE).length, 2, 'the other way round it is lost');
+  // With rows somebody signed in there already, and in public every table is ours.
+  for (const [name, one] of Object.entries({
+    'auth.passkeys': table(1),
+    'public.passkeys': table(0),
+    'authors.passkeys': table(0),
+  })) {
+    const target = { ...WHOLE, [name]: one };
+    assert.deepEqual(told(WHOLE, target), [`rows table ${name}: only in the restored database`]);
+    assert.deepEqual(newInAuth({ copy: WHOLE, target }), []);
+  }
 });
 
 test('a counter is a kind of its own, and its number is not told', () => {

@@ -56,8 +56,8 @@ test('the job «plan» hands on every answer under its own name, and the log say
     ...Object.fromEntries(names.map((name) => [name, `\${{ steps.decide.outputs.${name} }}`])),
     attempt: '${{ github.run_attempt }}',
   });
-  assert.deepEqual([names.length, answers[0]], [7, 'action=dump']);
-  assert.match(log, /^action=dump\nstores=\nreason=\S.*\n$/);
+  assert.deepEqual([names.length, answers[0]], [8, 'action=dump']);
+  assert.match(log, /^action=dump\nstores=\ntest=true\nreason=\S.*\n$/);
 });
 
 test('a list that cannot be right: one red line, and no answer that could start a dump', () => {

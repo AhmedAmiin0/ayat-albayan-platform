@@ -54,11 +54,15 @@ test('the source starts from all migrations, with one more try on an empty machi
 });
 
 test('the rows go in with every file, and an error in them is red and told', () => {
-  const good = step('rows', { programs: { psql: '' } });
+  const finds = (answer: string): string => `case "$*" in *supabase.sql) echo '${answer}' ;; esac`;
+  const good = step('rows', { programs: { psql: finds('in all|1') } });
   assert.equal(good.status, 0, good.log);
-  const files = [...good.calls.join().matchAll(/invented-\w+\.sql/g)].join(' ');
-  assert.equal(files, 'invented-rows.sql invented-import.sql invented-keys.sql');
+  const files = [...good.calls.join().matchAll(/invented-(\w+)\.sql/g)].map(([, name]) => name);
+  assert.deepEqual(files, ['rows', 'import', 'keys', 'reader']);
   assert.match(good.calls.join(), /ON_ERROR_STOP=1 /);
+  const none = step('rows', { programs: { psql: finds('in all|0') } });
+  assert.equal(none.status, 1);
+  assert.match(none.log, /files-at-supabase\.sql/);
   const bad = step('rows', { programs: { psql: 'echo "ERROR: no such column" >&2; exit 3' } });
   assert.equal(bad.status, 3);
   assert.match(bad.log, /no such column/);
@@ -71,22 +75,7 @@ test('a newer migration that must never run is left behind, and the source is th
   assert.deepEqual(run.calls, ['pnpm --filter @ab/db exec supabase stop --no-backup']);
 });
 
-test('the target is right when the newer file is set aside and the sign-in tables are new', () => {
-  const aside = { [`work/aside/${NEWER}`]: '' };
-  const newest = { psql: 'echo 20261116120000' };
-  const good = step('target', { files: aside, programs: newest });
-  assert.equal(good.status, 0, good.log);
-
-  const old = step('target', { files: aside, programs: { psql: 'echo 20260831180000' } });
-  assert.equal(old.status, 1);
-  assert.match(old.log, /AUTH_VERSION/);
-  const forgotten = step('target', { programs: newest });
-  assert.match(forgotten.log, /not set aside/);
-  const there = { ...aside, [`migrations/${NEWER}`]: '' };
-  assert.equal(step('target', { files: there, programs: newest }).status, 1);
-});
-
-test('the names of the saved keys are read out of the locked file', { skip: NO_AGE }, () => {
+test('the names that were handed over are those in the locked file', { skip: NO_AGE }, () => {
   const { key, recipient } = keyOfThisRun();
   const keys = '[{"name":"a:b","secret":"x\\ny"}, \n {"name":"c","secret":"z"}]\n';
   const locked = spawnSync('age', ['-a', '-r', recipient.trim()], {
@@ -94,17 +83,22 @@ test('the names of the saved keys are read out of the locked file', { skip: NO_A
     encoding: 'utf8',
   });
   const sum = createHash('sha256').update(locked.stdout).digest('hex');
-  const filesWith = (checksum: string): Record<string, string> => ({
+  const filesWith = (checksum: string, handed = 'c\na:b\n'): Record<string, string> => ({
     'work/key.txt': key,
+    'work/names.txt': handed,
     'work/vault/n.vault.age': locked.stdout,
     'work/vault/n.vault.age.sha256': `${checksum}  n.vault.age\n`,
   });
   const run = step('names', { files: filesWith(sum), programs: REAL_AGE });
   assert.equal(run.status, 0, run.log);
-  assert.equal(run.file('work/names.txt'), 'a:b\nc\n');
   assert.equal(run.file('work/vault.json'), keys);
   const changed = step('names', { files: filesWith('0'.repeat(64)), programs: REAL_AGE });
   assert.notEqual(changed.status, 0);
+  for (const handed of ['', 'a:b\n', 'a:b\nc\nd\n', 'a:b x\nc\n']) {
+    const wrong = step('names', { files: filesWith(sum, handed), programs: REAL_AGE });
+    assert.equal(wrong.status, 1);
+    assert.match(wrong.log, /handed over are not/);
+  }
 });
 
 test('the saved keys are put back twice and must be the same ones as before', () => {
@@ -135,8 +129,10 @@ test('a night is locked for an owner and for this run', { skip: NO_AGE || NO_NIG
     .replace(/^name=/, '')
     .trim();
   assert.match(name, /^ayat-db-/);
+  const locksOf = (path: string): number => textOf(run, path).split('-> X25519 ').length - 1;
+  assert.equal(locksOf(`names/${name}.names.age`), 1, 'for this run alone');
   for (const path of [`backup/${name}.dump.age`, `vault/${name}.vault.age`]) {
-    assert.equal(textOf(run, path).match(/^-> X25519 /gm)?.length, 2, path);
+    assert.equal(locksOf(path), 2, path);
     assert.match(textOf(run, `${path}.sha256`), /^[0-9a-f]{64} {2}ayat-db-/);
   }
   assert.equal(textOf(run, 'keys-before.txt'), 'a|1\n');

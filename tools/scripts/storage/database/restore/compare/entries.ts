@@ -23,9 +23,6 @@ const RED_IN_AUTH = new Set(['TRIGGER', 'POLICY', 'ROW SECURITY', 'FK CONSTRAINT
 const homeOf = ({ schema, name }: DumpEntry): string =>
   schema === '-' ? name.replace(/^SCHEMA /, '') : schema;
 
-const isRed = (entry: DumpEntry): boolean =>
-  homeOf(entry) !== 'auth' || RED_IN_AUTH.has(entry.type);
-
 const FAULTS = z.record(faultSchema, z.string()).readonly().decode({
   missing: 'missing',
   extra: 'only in the restored database',
@@ -69,6 +66,18 @@ function differencesOf({ copy, target }: Pair<readonly DumpEntry[]>): Found[] {
   });
 }
 
+/** The names of these rules begin with their table. */
+const tableOf = ({ name }: DumpEntry): string => name.split(' ')[0] ?? '';
+
+/** A newer sign-in server brings whole tables; their rules are no rule too many on ours. */
+function redness(copy: readonly DumpEntry[]): (found: Found) => boolean {
+  const inAuth = copy.filter(({ type, schema }) => type === 'TABLE' && schema === 'auth');
+  const known = new Set(inAuth.map(({ name }) => name));
+  return ({ entry, fault }) =>
+    homeOf(entry) !== 'auth' ||
+    (RED_IN_AUTH.has(entry.type) && (fault !== 'extra' || known.has(tableOf(entry))));
+}
+
 const allows =
   ({ entry, fault }: Found) =>
   (one: Allowed): boolean =>
@@ -84,16 +93,15 @@ export function compareEntries(
 ): Pick<Comparison, 'differences' | 'counted' | 'allowed'> {
   const found = differencesOf(pair);
   const open = found.filter((one) => !allowed.some(allows(one)));
+  const isRed = redness(pair.copy);
   return {
-    differences: open
-      .filter(({ entry }) => isRed(entry))
-      .map(({ entry, fault }) => ({
-        kind: kindOf(entry.type),
-        subject: ofEntry(entry),
-        fault: FAULTS[fault],
-      })),
+    differences: open.filter(isRed).map(({ entry, fault }) => ({
+      kind: kindOf(entry.type),
+      subject: ofEntry(entry),
+      fault: FAULTS[fault],
+    })),
     counted: open
-      .filter(({ entry }) => !isRed(entry))
+      .filter((one) => !isRed(one))
       .map(({ entry, fault }) => ({ type: entry.type, fault })),
     allowed: found.length - open.length,
   };

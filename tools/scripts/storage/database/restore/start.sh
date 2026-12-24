@@ -33,13 +33,26 @@ set_newer_aside() {
 }
 
 # In a clean state: its files are read by users inside the containers, and it connects by itself.
+# It would tell its maker about each call: beside an opened copy nothing goes out.
 supabase() (
   umask 022
   unset PGTZ PGCLIENTENCODING PGCONNECT_TIMEOUT
   cd "$root"
+  export SUPABASE_TELEMETRY_DISABLED=1
   SUPABASE_INTERNAL_IMAGE_REGISTRY=docker.io pnpm --filter @ab/db exec supabase "$@" \
     >> "$errors" 2>&1
 )
+
+# The tool opens the port to every computer near this one, and the password is known to all. In a
+# network of our own docker opens it to this computer only.
+network=db-restore
+make_network() {
+  docker network inspect "$network" > /dev/null 2>&1 ||
+    docker network create --opt com.docker.network.bridge.host_binding_ipv4=127.0.0.1 "$network" \
+      > /dev/null 2>> "$errors"
+}
+
+start_once() { supabase db start --network-id "$network"; }
 
 start_database() {
   local settings
@@ -47,8 +60,16 @@ start_database() {
   mkdir -p "$settings"
   printf '%s' "$AUTH_VERSION" > "$settings/gotrue-version"
   # The second try throws the local database away, so a person's own one gets only the first.
-  supabase db start || { may_change && supabase stop --no-backup && supabase db start; } ||
+  make_network && { start_once || { may_change && supabase stop --no-backup && start_once; }; } ||
     fail "the local database does not start ($(why))"
+}
+
+# A database that ran before this script stands in another network.
+check_reach() {
+  local ports
+  ports="$(docker ps --filter publish=54322 --format '{{.Ports}}' 2>> "$errors" || true)"
+  only_here "$ports" || echo "::warning::other computers near this one may reach the local" \
+    "database at port 54322: stay in a network that you trust until clean.sh has run"
 }
 
 # `db start` leaves a database that runs already as it is.
@@ -77,6 +98,7 @@ check_sign_in() {
 
 set_newer_aside
 start_database
+check_reach
 check_migrations
 check_sign_in
 echo "a local database stands at the migrations of the copy, sign-in tables fit"

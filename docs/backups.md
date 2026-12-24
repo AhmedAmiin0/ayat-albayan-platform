@@ -7,7 +7,10 @@ here is the only one. GitHub makes it, so it does not depend on Supabase
 - One new copy a day, locked with **your** key. Only your file `ayat-backup.key` opens it.
 - It lies at three places: GitHub, our own MinIO, and a second company (once «Second company» below
   is done).
+- Once a week GitHub brings the newest copy back on a computer of its own and compares it with the
+  file. See «The restore test every week».
 - When something needs you, the run turns red and GitHub sends you an email. See «A red run».
+- The day you need a copy: «Restore», step by step.
 
 ## What is copied
 
@@ -18,14 +21,19 @@ here is the only one. GitHub makes it, so it does not depend on Supabase
 - **The vault**: the keys of the WhatsApp numbers, Google, Stripe and so on. A second locked file,
   `ayat-db-<time>.vault.age`. It goes only to MinIO and the second company, never to GitHub.
 - Each file has a small `.sha256` file beside it. It proves that the file is whole.
-- **Not copied here:** pictures, PDFs and voice notes. MinIO has its own backup (docs/45).
+- **Not copied here:** pictures, PDFs and voice notes. Nearly all of them are in MinIO, which has
+  its own backup (docs/45). A few can still lie only in the storage of the Supabase project: files
+  that were too large to move, or that an old app sent. **No copy holds these.** «Restore» counts
+  them in step 13, before anybody deletes the project.
 - Copies from before the end of December 2026 are smaller: only `public` and `auth`, without the
-  rights and without a vault file.
+  rights and without a vault file. The scripts of «Restore» refuse them.
 
 **Safety.** The repository is public, so anybody can download the file from GitHub. Without your
-key it is noise. The open data only flows through a pipe into the lock; it is never written to a
-disk. The log shows file names, sizes and numbers. It never shows a secret key, a row, or the
-address of the database or of the second company. The address of our own MinIO can be read there.
+key it is noise. When the copy is made, the open data only flows through a pipe into the lock; it is
+never written to a disk. The log shows file names, sizes and numbers. It never shows a secret key, a
+row, or the address of the database or of the second company. The address of our own MinIO can be
+read there. On the day of the weekly test the database file gets a second lock. Its key lives for
+that one run only.
 
 ## When
 
@@ -87,8 +95,59 @@ got their file.
 | `the size of the account's other databases is not known …`                           | Type it in: «The size of the database». This line alone does not turn the run red.                                                                                                                                                                                              |
 | Any other red line, or a red step without one                                        | For example `Install pg_dump and age`, or a step that ran out of time. Once: nothing, the next start tries again. When only `Keep the encrypted copy` is red, the private stores have the copy, and the next new one goes to GitHub again. Every start for a day: ask for help. |
 
-A yellow line (the size was not read, the watcher did not answer) needs nothing. Look into it only
-when it comes every day.
+A yellow line needs nothing: the size was not read, the watcher did not answer, or one of these two
+about the weekly test. Look into it only when it comes again the next day.
+
+- `the copy of this night opens with the owner's key only …`: the copy is good. But the lock of the
+  test did not arrive in time, so the job `restore` will be red. The next day's copy is tested.
+- `the restore test of this night gets no names of the saved keys …`: the copy is good, and so is
+  the vault file. The job `restore` cannot finish its check of the keys and will be red.
+
+### When the job `restore` is red
+
+Once a week a second job, `restore`, brings a copy back and compares it («The restore test every
+week»). **The copy itself comes from the job `dump`.** So a red `restore` does not mean that there
+is no copy. It means that this copy is not proven. The next day's copy is tested again by itself,
+until one is green.
+
+The copy of the last green test is still there: every copy stays for 90 days.
+
+| The line says                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | What to do                                                                                                                                                                                                                                                                                                                          |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `the restored database is not the copy: …`                                                                                                                                                                                                                                                                                                                                                                                                                                                    | The most serious line. Something of the platform would not come back as it was. The lines below it name the kind and the table, never a row. Ask for help the same day. Only one case is harmless: every line below it ends in `other columns` and speaks of the schema `auth`. Then do what the row about the sign-in tables says. |
+| `nothing was compared of: …`                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | The comparison did not see a part of the database. Treat it like the row above.                                                                                                                                                                                                                                                     |
+| `this copy has no list of migrations`, `this copy has no logins …`, `this copy has no rights …`, `the copy has no rows …`                                                                                                                                                                                                                                                                                                                                                                     | A whole part is missing in the copy. Ask for help the same day. The copy of the last green test is still good.                                                                                                                                                                                                                      |
+| `the copy knows … migrations that this checkout does not have`                                                                                                                                                                                                                                                                                                                                                                                                                                | The live database has a change whose file is not in `develop`. Without that file the scripts cannot bring any new copy back. Find the file and merge it.                                                                                                                                                                            |
+| `the sign-in tables are older than the copy …`                                                                                                                                                                                                                                                                                                                                                                                                                                                | Supabase has renewed the sign-in part of the live project. A developer sets `AUTH_VERSION` in `restore/start.sh` to the version that the live project shows.                                                                                                                                                                        |
+| `nothing was loaded: …`                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | A row of the copy does not fit the tables that our migrations make. The line names the table. Ask for help.                                                                                                                                                                                                                         |
+| `missing: … (…)`, `… keys that the restored rows need are missing …`                                                                                                                                                                                                                                                                                                                                                                                                                          | The platform uses these keys, but the copy of the vault does not hold them. Look in «التكاملات» and at the WhatsApp numbers whether they are still there, and enter them again.                                                                                                                                                      |
+| `the job «dump» has ended without a file …`, `no file … after … seconds`                                                                                                                                                                                                                                                                                                                                                                                                                      | Nothing came to test. Is the job `dump` red, or does it have a yellow line about the test? Then that is the reason. When the line ends with `the names of the saved keys are missing …`, only the names did not come: the rows were compared before that, and they are right.                                                       |
+| `the file … is from an earlier attempt …`                                                                                                                                                                                                                                                                                                                                                                                                                                                     | Somebody pressed «Re-run» on the red job. That cannot work: the key of the first try is gone. «Re-run all jobs» does not help either: a planned run makes no second copy that day, turns green and has tested nothing. Wait for the next day, whose copy is tested, or start a new test («Start one by hand» below).                |
+| `another file begins with … nobody knows which is right`                                                                                                                                                                                                                                                                                                                                                                                                                                      | A file lies beside the one that the test waits for, and no job of ours makes it. Ask for help the same day, before anybody uses this copy.                                                                                                                                                                                          |
+| `there must be exactly one list of the names …`, `this key does not open the names …`, `the list of the names of the saved keys is empty`, `there is no list of the names …`                                                                                                                                                                                                                                                                                                                  | The names of the saved keys did not arrive whole. Once: nothing. Two days in a row: ask for help.                                                                                                                                                                                                                                   |
+| `… .sql did not run through …`, `after sending-off.sql …`, `after sending-on-switches.sql …`, `after sending-held-go.sql …`, `after the sending came back …`, `something could still go out …`, `a switch is still on …`, `a worker could still start …`, `no worker can start …`, `sending-off.sql does not remember …`, `the answer of sending-check.sql …`                                                                                                                                 | The copy is good. But the files that keep the platform silent after a loss no longer fit the platform. Repair them before anybody restores: families would get old messages again.                                                                                                                                                  |
+| `this key does not open the copy …`                                                                                                                                                                                                                                                                                                                                                                                                                                                           | Look at the job `dump`: with the yellow line `the copy of this night opens with the owner's key only …` this is only the late lock. Without that line: ask for help.                                                                                                                                                                |
+| `the checksum of the copy does not fit …`, `the copy came without its checksum`, `there must be exactly one copy to open …`, `the opened copy cannot be read …`                                                                                                                                                                                                                                                                                                                               | The file on GitHub is damaged or not whole. Start the workflow by hand once. Red again: ask for help.                                                                                                                                                                                                                               |
+| `the opened copy was not removed …`, `the local database with the restored rows is still there …`                                                                                                                                                                                                                                                                                                                                                                                             | GitHub throws the whole computer away after the job, so nothing stays. Every time: ask for help.                                                                                                                                                                                                                                    |
+| `the local database …`, `the copy does not tell …`, `the database to fill …`, `no key for this run …`, `the file … has an odd name`                                                                                                                                                                                                                                                                                                                                                           | GitHub's computer or its network. Once: nothing.                                                                                                                                                                                                                                                                                    |
+| `zod could not be installed`, `the Supabase program could not be fetched`                                                                                                                                                                                                                                                                                                                                                                                                                     | The package server did not answer. Once: nothing.                                                                                                                                                                                                                                                                                   |
+| `the Supabase program that came is not the one of pnpm-lock.yaml`, `pnpm-lock.yaml names no Supabase program …`                                                                                                                                                                                                                                                                                                                                                                               | The file that came is not the one we expect, so it was not started. Ask for help the same day.                                                                                                                                                                                                                                      |
+| `the rows of … cannot be read`, `the tables of … cannot be read`, `the list of migrations in …`, `the links cannot be counted …`, `what stands outside …`, `the schema wa_import cannot be read …`, `the rights of the schema wa_import …`, `the restored database does not tell its roles …`, `the moment from which …`, `the restored rows cannot be asked …`, `… lines of the answer about the keys cannot be read`, `the text …`, `there is no table in this text`, `unexpected fault: …` | A part of the test did not get its answer, or did not understand it. Once: nothing. Two days in a row: ask for help.                                                                                                                                                                                                                |
+| Any other red line, or a red step without one                                                                                                                                                                                                                                                                                                                                                                                                                                                 | For example an install that failed, or a step that ran out of its time. Once: nothing. Two days in a row: ask for help.                                                                                                                                                                                                             |
+
+A yellow line of this job does not stop the test:
+
+- `the sign-in tables here are … steps newer than the copy …`: nothing to do as long as the
+  comparison is green.
+- `… keys are not in the copy of the Vault …`: these keys stand perhaps only in the server's `.env`,
+  and that file is in no copy. Look whether your password manager holds them («Vault secrets a
+  restore needs»).
+- `… rights to read belong to … roles that somebody made by hand …`: nothing to do. The live
+  database has a role that only reads, and that a person made. No copy brings a role back: step 10
+  of «Restore».
+- `other computers near this one may reach the local database …`: nothing to do at GitHub.
+- `this copy has no schema wa_import …`: the helper of the chat import is no longer in the live
+  database. Did nobody remove it on purpose? Then ask for help.
 
 ## The size of the database
 
@@ -99,6 +158,55 @@ Other databases in the same Supabase account count too, and we cannot see them. 
 your organization → **Usage** and add up the size of the other projects in **MB** (0.13 GB is
 130 MB). Type only that whole number, without «MB», into the variable `DB_OTHER_PROJECTS_MB` of the
 environment `db-backup`. Type `0` when the live database is alone in its account.
+
+## The restore test every week
+
+A copy that nobody ever opened is a hope, not a backup. So GitHub opens one every week, brings it
+back on a computer of its own, and compares it with the file.
+
+**When.** The first new copy after Sunday 00:00 UTC is tested. The test is the job `restore` of the
+run that makes this copy. When it is red, the copy of the next day is tested, and so on until one is
+green. Then there is no test before the next Sunday. The log of the job `plan` says `test=true` when
+the run tests its copy.
+
+**What it does.**
+
+1. It makes a lock for this one run. The job `dump` locks the copy for **two** keys then: yours and
+   this one. If the lock comes too late, the copy is locked for you alone, and only the test is red.
+2. It fetches the very file that was just stored on GitHub, and opens it.
+3. It starts an empty database and gives it the tables that our migrations made for this copy.
+4. It loads every row and every login.
+5. It compares: each row, each counter, the links between the tables, who may read and do what. One
+   difference is red. This is the step `Compare the restored copy`.
+6. It asks whether the vault holds every key that these rows need. It gets only the **names** of the
+   keys. The vault file is locked for you alone, also on this day.
+7. It switches the sending off and on again, with the files that you use after a loss.
+8. It removes everything, also after a red step.
+
+The copy counts as tested when `Compare the restored copy` is green and the whole job is green too.
+When the comparison is green and a later step is red (names, keys, sending), the rows are right, but
+the next day's copy is tested once more.
+
+**Where the rows are meanwhile.** For some minutes they lie open on a computer that GitHub rents to
+this job alone. Nowhere else. The job has no address and no secret key of the platform, so it cannot
+reach the live database, and it starts neither the api nor the worker, so nothing can be sent. At
+the end the rows and the key of this run are removed. Then GitHub throws the computer away. From npm
+only two things come to this computer: the program that starts the database, and one small package.
+
+**What the log shows.** How many tables and rows were compared, and how many differences there are.
+For a difference: its kind and the name of the table, if that name stands in our public migrations.
+Never a row, a person, or the value of a key.
+
+**Start one by hand.** Actions → `db-backup` → **Run workflow** → branch `develop` → tick «Restore
+the new copy and compare it, also when that was done this week already» → **Run workflow**. Do it
+after a change of these scripts or of the rights in the database. It makes one more copy, so it
+costs the traffic of one («When»).
+
+When the copy is switched off, the run is green with a notice and has tested nothing.
+
+**What it cannot prove:** that **you** still have your key, that the files at the second company and
+in MinIO are whole, and the steps at Supabase itself. The first two are yours: «Every month». The
+last stands in «Restore», steps 5 to 14.
 
 ## Switch it on (owner, once)
 
@@ -111,7 +219,9 @@ environment `db-backup`. Type `0` when the live database is alone in its account
    - The address of the database: the repository secret `STAGING_DATABASE_URL` is used by itself. A
      secret `SUPABASE_DB_URL` here wins over it (Supabase → Connect → **Session pooler**, with the
      password filled in).
-   - Variable `BACKUP_PG_MAJOR`: only if the server does not run Postgres 17.
+   - Variable `BACKUP_PG_MAJOR`: only if the server does not run Postgres 17. The weekly test always
+     uses the programs of version 17. So for another version a developer must change the job
+     `restore` too.
 3. MinIO: variables `BACKUP_MINIO_URL` and `BACKUP_MINIO_REGION`, secrets `BACKUP_MINIO_ACCESS_KEY`
    and `BACKUP_MINIO_SECRET_KEY`. The key may only add files under `nightly/` of `db-backups`.
 4. Actions → `db-backup` → Run workflow. This first run ends red with the line `more than 30 hours
@@ -150,7 +260,7 @@ one of the other three, the run is red. The next **new** copy goes there; older 
 afterwards.
 
 The run cannot read that store, so no program of ours can check what lies there. **You** check it
-once a month: «Monthly restore test».
+once a month: «Every month».
 
 ### Watcher
 
@@ -170,66 +280,399 @@ or one that only sends an older file again, does not call.
 
 ## Restore
 
-**These steps by hand have never been played through to the end. A tested way back, with scripts,
-follows in the next step.** Until then ask for help, and never restore over a live project that
-still works. Use a trusted computer, and delete the opened files afterwards.
+For the day when the database is gone, or when many of its rows are destroyed. **There is no
+hurry.** Every copy stays for 90 days. Steps 2 to 4 touch nothing that is live, and before step 14
+no WhatsApp message goes out to anybody.
 
-1. **Get the files.** The database: `gh run download <run id> -n db-backup-<run id>`. **Take only
-   a run of our own:** `gh run list --workflow db-backup.yml --branch develop --event schedule`
-   (or `--event workflow_dispatch`), never the run of a pull request. The public key stands in the
-   log, so a stranger can lock a file with it that your key opens like a real one. The vault
-   file, and the database if GitHub cannot be reached: from `nightly/` at the second company (sign
-   in to the account; the key of the run cannot read), or from MinIO on the server:
-   `docker exec <minio container> mc cp local/db-backups/nightly/<file> /tmp/`. Take the files of
-   one time, each with its `.sha256`.
-2. **Check and open.**
-   ```sh
-   sha256sum -c ayat-db-*.sha256
-   age -d -i ayat-backup.key -o ayat.dump ayat-db-*.dump.age
-   pg_restore --list ayat.dump | grep 'TABLE DATA public'    # the tables in it
-   ```
-3. **Target:** a new, empty Supabase project in the same region. Take its Session pooler address as
-   `TARGET_URL`. Under Database → Extensions switch on `pg_trgm` in the schema `extensions`.
-4. **Logins first**, because the other tables point to them. The links are not checked meanwhile,
-   and Supabase allows that only as a statement of the same connection:
-   ```sh
-   pg_restore --list ayat.dump | grep -v 'TABLE DATA auth schema_migrations' > ayat.list
-   pg_restore --data-only --no-owner --schema=auth --use-list=ayat.list -f auth.sql ayat.dump
-   psql "$TARGET_URL" --single-transaction -v ON_ERROR_STOP=1 \
-     -c 'set session_replication_role = replica' -f auth.sql
-   ```
-5. **Then the platform, with its rights.** Never add `--no-privileges`: closed functions would stand
-   open, and nobody could sign in. `pg_restore` does not make the last two schemas by itself:
-   ```sh
-   psql "$TARGET_URL" -c 'create schema if not exists supabase_migrations'
-   psql "$TARGET_URL" -c 'create schema if not exists wa_import'
-   pg_restore --no-owner --schema=public --schema=supabase_migrations --schema=wa_import \
-     --dbname="$TARGET_URL" ayat.dump
-   ```
-6. **Switch sending off before the platform starts**, or families get old messages a second time:
-   ```sh
-   psql "$TARGET_URL" \
-     -c "update public.settings set value = 'false' where key = 'messaging_enabled'"
-   ```
-7. **The vault.** `age -d -i ayat-backup.key ayat-db-*.vault.age` shows a list: id, name,
-   description and secret of each entry. Enter each one in the SQL editor of the new project:
-   `select vault.create_secret('<secret>', '<name>', '<description>');` (type a `'` inside a secret
-   twice).
-8. **Newer changes:** push the migrations (`db-migrate`, docs/09). The list in the copy says which
-   ones are already there.
-9. **Point the platform at it:** the new address and keys in the GitHub environments and the server
-   `.env` (docs/09 «Redeploy»). Then a **full** deploy and a phone update, not `env_only`: web and
-   phones carry the address inside. Check that `/ready` of the api answers `"status":"ok"`.
-10. Sign in once, look at a few students, then switch «إرسال الرسائل» on again. Delete `ayat.dump`,
-    `auth.sql` and every other opened file.
+- **First look:** Supabase → the project. Does it say «paused»? Then start it again there. Nothing
+  is lost, and you need none of this.
+- **Only some rows are gone, and the platform still runs?** Do steps 2 to 4 only. Then the old rows
+  stand in a database on your computer. Let a developer take from there what is missing, and end
+  with the cleaning of step 15.
+- **Everything is gone, or very much?** Do all steps, in this order.
 
-**Not in any copy:** the sign-in settings of the Supabase project (sign-up off, the token hook, the
-return addresses), the list of tables with live updates, and its storage buckets with their rules.
+Four rules:
+
+1. The copy goes into a **new, empty** project. Never over one that still works.
+2. Stop at the first line that is red or that does not look like «Good» here. When `load.sh` or a
+   file that ends in `.sql` is red, it has changed nothing. «When the job `restore` is red» above
+   explains the red lines.
+3. Stay in **one** terminal window from step 2 to the end. The commands read what you set there.
+4. The opened copy holds the data of families. Use a computer that nobody else uses: from step 4 to
+   step 15 a database with all rows runs on it, and its password is known to everybody. It answers
+   to this computer only. If `start.sh` says otherwise in a yellow line, stay in a network that you
+   trust.
+
+What you get back is the platform at the time in the name of the file (UTC). What happened later is
+not in it: step 13.
+
+GitHub plays step 4 every week with a real copy. No machine tries the steps at Supabase itself (5 to
+14). So read each of them to the end before you press Enter.
+
+### 1. Stop the old platform
+
+If the server still runs, nothing old may send or write any more. In the folder of the platform on
+the server:
+
+```sh
+docker compose stop ayat-worker ayat-api-a ayat-api-b ayat-api-c ayat-api-d ayat-redis
+```
+
+Leave the rest running: MinIO holds the pictures and maybe your copy.
+
+From now on nothing may be merged into `develop`, because each merge starts the platform again. Some
+changes merge themselves, so switch off the workflow `lane-automerge` too: Actions →
+`lane-automerge` → **Disable workflow**. The nightly copy may turn red meanwhile. That is right.
+
+### 2. Prepare a computer
+
+A computer of your own with **Ubuntu 24.04** (on Windows: inside WSL). It needs git, Docker
+(started), the GitHub program `gh` (signed in with `gh auth login`), Node in the version of
+`.nvmrc`, and pnpm. Fetch this repository fresh, branch `develop`, and go into its folder. Then:
+
+```sh
+export R="$PWD/tools/scripts/storage/database/restore"
+bash "$R/../tools.sh"                             # the programs of PostgreSQL 17, age and jq
+bash "$R/install.sh"                              # what the scripts need. Ends with a number
+
+export PATH="/usr/lib/postgresql/17/bin:$PATH"
+export WORK="$HOME/restore-work"                  # new. Holds the opened copy, removed at the end
+export COPY="$HOME/restore-copy"                  # new. Holds the locked files
+export KEY="$HOME/ayat-backup.key"                # your key file. Never inside WORK
+mkdir "$COPY"
+```
+
+### 3. Get the files
+
+Four files of **one** time: `ayat-db-<time>.dump.age` (the database), `ayat-db-<time>.vault.age`
+(the keys), and the `.sha256` of each. All four go into the folder `$COPY`, and nothing else.
+
+**The newest copy is not always the right one.** When rows were destroyed, take one from before that
+moment.
+
+**The database, from GitHub:**
+
+```sh
+gh run list --workflow db-backup.yml --branch develop --event schedule --limit 600
+gh run download <run id> -n db-backup-<run id> -D "$COPY"
+```
+
+- The list goes back about 90 days, six starts a day, the newest first. Only about one start in six
+  made a copy.
+- When `gh` finds no file of that name, this run made no copy. Take the run before it. A red run can
+  hold a good copy.
+- A copy that was started by hand stands under `--event workflow_dispatch`.
+- **Never take the file of a pull request.** The public key stands in the log. So a stranger can
+  lock a file with it that your key opens like a real one.
+
+**The vault,** and the database too when GitHub does not answer: folder `nightly/` at the second
+company (sign in to the account), or in our MinIO (docs/45 §7 shows how to open it).
+
+```sh
+(cd "$COPY" && sha256sum -c ./*.sha256)
+```
+
+Good: each line ends in `OK`.
+
+No vault file? Go on without it: leave out the lines with `names.sh` and `needs.sh` in step 4, and
+step 9. Then you type the keys in at step 13, from your password manager. If the lost project still
+opens, step 5 shows how to read them there.
+
+### 4. Try it on this computer first
+
+```sh
+bash "$R/open.sh"
+
+export TARGET_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres
+ALLOW_MOVE=1 bash "$R/start.sh"
+bash "$R/load.sh"
+bash "$R/compare.sh"
+
+LOCKED="$COPY" bash "$R/names.sh"
+NAMES="$WORK/names.txt" bash "$R/needs.sh"
+bash "$R/sending.sh"
+```
+
+| Script       | Its last line when it is good                                                      | What it did                                          |
+| ------------ | ---------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `open.sh`    | `… is open: … entries`                                                             | Checked the file and opened it                       |
+| `start.sh`   | `a local database stands at the migrations of the copy, sign-in tables fit`        | Made an empty database with the tables of that day   |
+| `load.sh`    | `the rows of … tables are loaded`                                                  | Put all rows in                                      |
+| `compare.sh` | `the restored database is the copy: 0 differences`                                 | Compared both                                        |
+| `names.sh`   | `the names of the saved keys are open`                                             | Read the names in the vault file, no value           |
+| `needs.sh`   | `every key that the restored rows need stands in the copy of the Vault`            | Looked for missing keys                              |
+| `sending.sh` | `sending goes off and on again: everything is held, then every value is as before` | Tried the files of steps 8, 12 and 14, in that order |
+
+- `start.sh` takes the migration files that are newer than the copy out of the repository and keeps
+  them in `$WORK/aside`. That is right: steps 6 and 7 need the tables of that day. Step 11 brings
+  them back.
+- Yellow: `the sign-in tables here are … steps newer …`. Then `compare.sh` can be red with
+  `other columns` for a table of the schema `auth`, and only that. Go on.
+- Red: `the local database has other migrations than the copy …`. Another database of ours stands on
+  this computer. `pnpm --filter @ab/db exec supabase stop --no-backup` removes it with its rows.
+  Then run `start.sh` again.
+- Yellow: `… rights to read belong to … roles that somebody made by hand …`. Go on. It is a role
+  that only reads. Step 10 says when it is made again.
+- `needs.sh` is red: go on, but write the names down. You type these keys in at step 13.
+- Yellow: `… keys are not in the copy of the Vault …`. Go on. They come from the server's `.env` or
+  from your password manager.
+- `open.sh` or `compare.sh` is red: take another copy. Run `bash "$R/clean.sh"`, empty the folder
+  `$COPY`, and begin again at step 3.
+
+### 5. A new project at Supabase
+
+- **First: does the lost project still open?** Then write down what stands on its pages under
+  «Authentication»: URL Configuration, Hooks, Rate Limits, and the mail server if there is one of
+  our own. Step 10 needs it, and a paused project does not show these pages any more. If you have no
+  vault file, read its saved keys now as well, straight into the password manager: SQL Editor →
+  `select name, decrypted_secret from vault.decrypted_secrets`.
+- **Room for it:** the Free plan allows two active projects. A paused one does not count. So now
+  pause the lost project. Do not delete it.
+- The same region as the lost one.
+- A new, long password out of **letters and digits only**, straight into the password manager. Other
+  signs would break the address.
+- «Enable Data API»: on. «Grant API access to new tables automatically»: **on**, although the page
+  advises against it. Our migrations count on it, and each of our tables has its own rules. «Enable
+  RLS on new tables automatically»: off, it adds something that is not in the copy.
+
+When the project is ready: **Connect** → **Session pooler** → copy the address and put the password
+in. Then type it here. It is not shown and stays out of the history of the terminal:
+
+```sh
+read -rsp 'address of the NEW project: ' TARGET_URL; export TARGET_URL; echo
+psql "$TARGET_URL" -X -A -t -c 'show server_version'
+psql "$TARGET_URL" -X -v ON_ERROR_STOP=1 -f "$R/sql/new-project.sql"
+```
+
+Good: a number that begins with `17`, then three times `ALTER DEFAULT PRIVILEGES`. The file does the
+same as the second box above, in case it was off. Without it the platform cannot read its own
+tables, and step 7 is red with many differences of the kind `rights`.
+
+### 6. The tables
+
+```sh
+(cd packages/db && pnpm exec supabase db push --dry-run --db-url "$TARGET_URL")
+(cd packages/db && pnpm exec supabase db push --yes --db-url "$TARGET_URL")
+```
+
+The first command only shows the list. It is long, and its last file is the newest one that is left
+in `packages/db/supabase/migrations`. The second one makes the tables. Lines that begin with
+`NOTICE` are normal. Good when it ends with `Finished supabase db push.`
+
+### 7. The rows
+
+```sh
+bash "$R/load.sh"
+bash "$R/compare.sh"
+```
+
+Good: the same two lines as in step 4. Now they speak of the new project.
+
+- Red: `a worker runs on …` or `… holds rows younger than this copy …`. **This is the wrong
+  address.** Somebody works with that database. Nothing was changed. Go back to step 5.
+- Red: `… is not the local one and not empty …`. Normal when you run `load.sh` a second time. Look
+  at the address in the line. If it is the new project, run it again with the number that the line
+  names: `REPLACE=<number> bash "$R/load.sh"`.
+- `compare.sh` may be red here for two harmless reasons, because Supabase's own part of the new
+  project is newer than your copy:
+  - Lines that end in `other columns` and name a table of `auth` or say `in the schema auth`. Go on.
+  - A line that begins with `- outside: policy` and ends in `missing`. Run this, then compare again:
+
+    ```sh
+    psql "$TARGET_URL" -X -c 'select public.inbox_live_install(), public.presence_install()'
+    ```
+
+- Any other difference: do not go on. Ask for help. Nothing is live yet.
+
+### 8. Sending off
+
+The copy remembers messages that were waiting. Without this step families would get them again.
+
+```sh
+psql "$TARGET_URL" -X -v ON_ERROR_STOP=1 -f "$R/sql/sending-off.sql"
+bash "$R/sending-check.sh" held
+```
+
+Good: `good: nothing goes out by itself, and no worker can start`. **Do not go on without this
+line.**
+
+### 9. The keys back into the vault
+
+```sh
+age -d -i "$KEY" "$COPY"/*.vault.age | psql "$TARGET_URL" -X -q -f "$R/sql/vault-load.sql"
+```
+
+Good: `… keys put back, … without a name left out`.
+
+### 10. What stands outside the database
+
+A new project has a new address and new keys. All of this must be done **before** step 12.
+
+**a) In the new project** (page «Authentication»). The right values stand in
+`packages/db/supabase/config.toml`, in the parts `[auth]`, `[auth.rate_limit]` and
+`[remotes.staging.auth]`. Where you wrote down something else in step 5, or have it in the password
+manager («Every month»), take that: a person can have changed it on the page.
+
+- **Hooks:** switch on the token hook («Customize Access Token») with the function
+  `public.custom_access_token_hook`. Without it everybody can sign in, but nobody has a role.
+- **Sign-ups:** «Allow new users to sign up» off, anonymous sign-ins off.
+- **URL Configuration:** the site address, and every address in the list of allowed return
+  addresses.
+- The time a sign-in lasts, the shortest password, and the rate limits. If the lost project sent its
+  mails through a mail server of our own, enter that too.
+
+**b) On GitHub** (Settings → Secrets and variables, and Settings → Environments). Change each of
+these that is there. Where a line names two, change the ones you find:
+
+| Kind     | Name                                                                         | New value                                                                                                                                                                                                                |
+| -------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Secret   | `STAGING_DATABASE_URL`, and `SUPABASE_DB_URL` in the environment `db-backup` | The address of step 5                                                                                                                                                                                                    |
+| Secret   | `SUPABASE_DB_PASSWORD`, `STAGING_DB_PASSWORD`                                | The password of step 5                                                                                                                                                                                                   |
+| Secret   | `SUPABASE_SERVICE_ROLE_KEY`, `STAGING_SUPABASE_SERVICE_ROLE_KEY`             | Settings → API Keys: the `service_role` key, or the secret key when there is none                                                                                                                                        |
+| Secret   | `VITE_SUPABASE_ANON_KEY`, `STAGING_SUPABASE_ANON_KEY`                        | The same page: the `anon` key, or the publishable key when there is none                                                                                                                                                 |
+| Secret   | `STAGING_SUPABASE_URL`                                                       | The address of the project, it begins with `https://`                                                                                                                                                                    |
+| Secret   | `SUPABASE_JWT_SECRET`                                                        | Settings → JWT Keys: the legacy secret, if the project has one                                                                                                                                                           |
+| Secret   | `PROD_READONLY_DATABASE_URL` in the environment `prod-readonly`              | Later. Only the workflow `data-counts` needs it. A person made the role behind it by hand, so no copy brings it back: let a developer make it again, with the right to read every table of `public`, also the later ones |
+| Variable | `SUPABASE_URL`, `VITE_SUPABASE_URL`                                          | The address of the project                                                                                                                                                                                               |
+| Variable | `VITE_SUPABASE_ANON_KEY`                                                     | As above                                                                                                                                                                                                                 |
+| Variable | `SUPABASE_PROJECT_REF`                                                       | The id of the project                                                                                                                                                                                                    |
+| Variable | `DB_POOLER_HOST`                                                             | The host in the address of step 5: what stands between `@` and `:5432`                                                                                                                                                   |
+
+**Set the five variables even if they were empty before.** Where one is empty, a workflow falls back
+to the lost project.
+
+**c) On the server,** file `.env` in the folder of the platform: the deploy writes the new address
+and keys into it by itself. Only `SUPABASE_ANON_KEY` you change by hand, if it stands there. When
+the server is lost too, set it up again first (docs/09); the keys that are in no copy come from your
+password manager («Vault secrets a restore needs»).
+
+**d) For the phone apps** (expo.dev, both projects, environments `preview` and `production`):
+`EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY`.
+
+### 11. The newer changes of the database
+
+```sh
+git restore packages/db/supabase/migrations
+(cd packages/db && pnpm exec supabase db push --dry-run --db-url "$TARGET_URL")
+(cd packages/db && pnpm exec supabase db push --yes --db-url "$TARGET_URL")
+```
+
+This makes the changes that came after the copy. Often there are none, and that is good too.
+`start.sh` said in step 4: `… of them older than the newest in the copy`. Was that number not `0`?
+Then add `--include-all` to both commands.
+
+### 12. Start the platform, still silent
+
+First let the background worker start, or the deploy waits for it and turns red. All switches of
+step 8 stay off, so no WhatsApp message, no push to a phone and no calendar entry goes out:
+
+```sh
+psql "$TARGET_URL" -X -v ON_ERROR_STOP=1 -f "$R/sql/sending-on-worker.sql"
+bash "$R/sending-check.sh" free
+```
+
+Good: `good: nothing goes out by itself, and the worker may start`. When it is red, do step 8 again
+and then this step from its beginning.
+
+1. **The server and both websites:** Actions → `deploy-staging` → Run workflow → branch `develop`.
+   Leave the boxes as they are. **Not** `env_only`: the websites carry the address of the project
+   inside and must be built again. GitHub may ask you to approve the run. Good: it ends green.
+2. **The phone apps:** they carry it inside too. Actions → `mobile` → Run workflow → action
+   `ota-update`, once with the app `staff` and once with the app `family`. For the family app from
+   the store once more, with the profile `production`. If a run refuses because of a «native
+   change», that app needs a new build (docs/09).
+
+Never start the api by hand in another way. With an empty `APP_ROLE` it does all background work at
+once.
+
+### 13. Look
+
+From now on people can use the platform again. They may have to sign in once more, with the password
+they had.
+
+- [ ] Sign in with a **password**, as admin, as a teacher and as a guardian. A code by WhatsApp does
+      not come as long as the sending is off.
+- [ ] Students, the lessons of this week, payments and a chat look right. A report opens as PDF.
+- [ ] «التكاملات» and the WhatsApp numbers: type in every key that `needs.sh` named, or all of them
+      when you had no vault file. Connect the Google account again if it does not say that it is
+      connected.
+- [ ] **Incoming calls of other services** go to the address of our api. When that is the same as
+      before, they are right. Look at each service that is in use, whether it paused them in the
+      meantime: Meta (each app), Kapso, the old CRM, Evolution, Stripe, LiveKit. Let Stripe send the
+      missed events again. WhatsApp messages of the last hours come back by themselves where the
+      service still has them.
+- [ ] **Files that no copy holds.** Do this today: later the new files of the new project count too.
+
+      ```sh
+      psql "$TARGET_URL" -X -q -A -t -v ON_ERROR_STOP=1 -f "$R/sql/files-at-supabase.sql"
+      ```
+
+      Good: `in all|0`. Any other number: so many pictures, PDFs or voice notes lie only in the lost
+      project and do not open now. Write the lines down for step 15.
+
+- [ ] **What is not in the copy** has to be typed in again: payments, reports, new students and
+      changed lessons since the time of the copy. Ask the teachers and the sales team now.
+
+### 14. Sending on
+
+Everything that the old platform sent after the time of the copy is unknown to the new one. So a
+reminder, a rating, a report or an alert of the last hours can go out a second time, and a lesson
+can stand twice in the Google calendar. When that would be bad, wait some hours: reminders of
+lessons that are over do not go out any more.
+
+1. The switches back to what they were:
+
+   ```sh
+   psql "$TARGET_URL" -X -v ON_ERROR_STOP=1 -f "$R/sql/sending-on-switches.sql"
+   ```
+
+2. Actions → `deploy-staging` → Run workflow, this time **with** `env_only`. It starts the api and
+   the worker again, because they remember the old switches for a minute or longer.
+3. Look into «المحادثات» for some minutes: does a message go out and arrive?
+
+What waited in the copy stays held. Most of it was sent long ago. This shows how much there is of
+each kind, for example `message|report_ready|12`:
+
+```sh
+psql "$TARGET_URL" -X -q -A -t -v ON_ERROR_STOP=1 -f "$R/sql/sending-held.sql"
+```
+
+Normally you leave it as it is. If one kind must still go out, put the first two words of its line
+in here. Families who got the message before the loss then get it a second time:
+
+```sh
+psql "$TARGET_URL" -X -q -A -t -v ON_ERROR_STOP=1 -v kind=message -v name=report_ready \
+  -f "$R/sql/sending-held-go.sql"
+```
+
+Good: `… let go`.
+
+### 15. Afterwards
+
+1. Actions → `db-backup` → Run workflow, with the box for the restore test ticked. The new project
+   needs a copy of its own today, and this proves it.
+2. **Clean this computer:**
+
+   ```sh
+   bash "$R/clean.sh" && rm -rf "$COPY"
+   ```
+
+   Good: no red line. It removes the opened copy and the database on this computer. Then close the
+   terminal and put the key back to its offline place: delete the file `$KEY` when you copied it
+   from the password manager, or take the stick out.
+
+3. The old id of the project and the old host of its address still stand in the code, for example in
+   `packages/db/supabase/config.toml` and as a fallback in some workflows. Let a developer search
+   the whole repository for the old id and the old pooler host, and replace both.
+4. Switch the workflow `lane-automerge` on again. From now on changes may be merged again.
+5. Keep the lost project paused for some weeks. **Delete it only when step 13 said `in all|0`.**
+   Otherwise save its files first: Supabase → the paused project → **Download backups** → **Storage
+   objects**. Let a developer put them into MinIO.
 
 ### Vault secrets a restore needs
 
-The vault file holds them all. Until you have opened one with your key, also keep them in your
-password manager, never in this repository:
+The vault file holds them all, and step 9 of «Restore» puts them back. Until you have opened a vault
+file with your key once, also keep them in your password manager, never in this repository:
 
 - **Keys of the services** (`integration:<KEY>`, entered in «التكاملات»): `WA_ACCESS_TOKEN`,
   `WA_APP_SECRET`, `WA_VERIFY_TOKEN`, `WA_CHAT_ACCESS_TOKEN`, `WA_CHAT_APP_SECRET`,
@@ -243,39 +686,61 @@ password manager, never in this repository:
 - **Google** (`google:refresh_token`): do not copy it by hand. If it is lost, connect the academy's
   Google account again (docs/24).
 
-The ids of the numbers and apps come back with the database, so restore the database first.
-
 **In no copy at all:** what stands only in the server's `.env`, such as `FEEDBACK_TOKEN_SECRET`,
 `LOGIN_CODE_PEPPER`, `RECORDING_S3_*` and `MINIO_EGRESS_*` (docs/09, row «Stays in env»). Keep these
 in the password manager too.
 
-## Monthly restore test (owner, about 20 minutes)
+## Every month (owner, about 10 minutes)
 
-A copy that was never opened is a hope, not a backup. Once a month:
+The machine opens and compares a copy every week. These things only you can check:
 
-- [ ] Actions → `db-backup`: the newest file `db-backup-<run id>` is less than 30 hours old. Look
-      only at runs named «Scheduled» or «Manually run», never at the run of a pull request.
-- [ ] Note the size in the name of the last job. Above 300 MB the run is red.
+- [ ] Actions → `db-backup`: the newest file `db-backup-<run id>` is less than 30 hours old, and the
+      last green job `restore` is less than 9 days old. Look only at runs named «Scheduled» or
+      «Manually run», never at the run of a pull request.
+- [ ] **Your key and the second company.** Sign in there. Download the newest four files of one
+      time: the database, the vault, and the `.sha256` of each. No program of ours can read that
+      store. Prepare a computer as in step 2 of «Restore», put the files into `$COPY`, and open both
+      with the key from your offline place:
+
+      ```sh
+      (cd "$COPY" && sha256sum -c ./*.sha256)
+      bash "$R/open.sh"
+      LOCKED="$COPY" bash "$R/names.sh"
+      bash "$R/clean.sh" && rm -rf "$COPY"
+      ```
+
+      Good: two times `OK`, then `… is open: … entries`, then
+      `the names of the saved keys are open`.
+
+      **Then take your key away again.** Close the terminal. When you copied the key from the
+      password manager, delete the file `$KEY`. When it came from the USB stick, take the stick out.
+      This key opens every copy that anybody can download from GitHub.
+
+- [ ] MinIO holds the four files of the last two days (docs/45 §7 shows how to look).
 - [ ] Supabase → Usage: is the number in `DB_OTHER_PROJECTS_MB` still right?
-- [ ] MinIO holds a file of the last two days, with its vault file.
-- [ ] Second company: sign in, download one new file and its `.sha256`, and run `sha256sum -c` on
-      it. No program of ours can read that store, so this is its only check.
-- [ ] Steps 1 and 2 of «Restore» work with the key from your offline copy. This also proves that you
-      still have the key. The list names the tables (students, lessons, payments, messages …).
-- [ ] The vault file opens and is not empty (step 7; only look, do not enter anything).
-- [ ] The password manager still holds the keys named under «Vault secrets a restore needs».
-- [ ] Restore into a scratch Postgres 17:
-      `docker run --rm -d -e POSTGRES_PASSWORD=x -p 55432:5432 postgres:17`, then step 5 with
-      `TARGET_URL=postgresql://postgres:x@localhost:55432/postgres`. Lines about missing Supabase
-      roles, logins and extensions are expected there.
-- [ ] `select count(*) from students;` and `select max(created_at) from lessons;` look like today's
-      platform. Then stop the scratch database, delete every opened file, and note date and result.
+- [ ] The password manager holds what stands on the pages «Authentication» of the live project: URL
+      Configuration, Hooks, Rate Limits, and the mail server if there is one of our own. It is in no
+      copy. Write it down again when somebody changed it.
+- [ ] The password manager holds the password of the server, the keys that are in no copy («Vault
+      secrets a restore needs»), and the key `ayat-backup.key` is also on paper or a USB stick.
 
-If one box fails, the copy cannot be trusted. Repair it before anything else.
+If one box fails, repair it before anything else.
 
 ## For developers
 
-The scripts and their tests: `tools/scripts/storage/database/backup/`. `plan/` decides what a start
-does; the `.sh` files are the steps; `tests/workflow*.test.ts` holds the wiring: which step has
-which secret, and what still runs when a store is down. The plan finds the steps by name in older
-runs: a step that gets a new name loses its past.
+The scripts and their tests: `tools/scripts/storage/database/`.
+
+- `backup/`: `plan/` decides what a start does, and whether it tests the copy; the `.sh` files are
+  the steps; `tests/workflow*.test.ts` holds the wiring: which step has which secret, and what still
+  runs when a store is down. The plan finds the steps by name in older runs: a step that gets a new
+  name loses its past. That is also true for `Compare the restored copy`, and for the jobs `dump`
+  and `restore`: they must not get a display name.
+- `restore/`: the scripts of «Restore» and of the weekly test. They are the same files. `sql/` holds
+  what the scripts ask, and what a person runs by hand at the new project. `install.sh` brings only
+  what they need: beside an opened copy no other package has a place.
+- `.github/workflows/db-restore-check.yml` runs all of it with invented rows on each pull request
+  that touches these files, breaks the database in many ways, and wants each of them found. Its job
+  `lock` proves that the lock of the test finds its way to the job that makes the copy.
+
+A new switch that sends something, a new kind of key in the vault, or a new schema has to be known
+here too. Tests turn red when one is missing.

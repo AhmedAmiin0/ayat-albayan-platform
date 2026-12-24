@@ -49,6 +49,14 @@ const inTheRows: readonly Damage[] = [
 
 const inTheRights: readonly Damage[] = [
   {
+    // The copy holds the same right for a role made by hand: that one is no difference.
+    name: 'anybody may read the WhatsApp numbers',
+    program: 'compare',
+    damage: 'grant select on public.wa_numbers to anon;',
+    undo: 'revoke select on public.wa_numbers from anon;',
+    report: { rights: 1 },
+  },
+  {
     name: 'everybody may run a closed function',
     program: 'compare',
     damage: 'grant execute on function public.integration_secret_set(text, text) to anon;',

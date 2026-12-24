@@ -4,110 +4,81 @@ import { test } from 'node:test';
 import { runRestore } from '../testing/run-restore.ts';
 import type { RestoreRun } from '../testing/run-restore.types.ts';
 import { assertRed, TELLTALE } from '../testing/telltale.ts';
+import { artifacts, ASKING, BUSY, jobs, MADE, MINE, NEW } from '../testing/wait-trial.ts';
+import { OLD, SHORT, SINCE, STARTED, told, wait } from '../testing/wait-trial.ts';
 
-interface Artifact {
-  name: string;
-  created_at: string;
-  expired?: boolean;
+const asked = (run: RestoreRun, what: string): string[] =>
+  run.calls.filter((call) => call.startsWith('gh ') && call.includes(what));
+
+function assertNoName(run: RestoreRun, reason: RegExp): void {
+  assertRed(run, reason);
+  assert.deepEqual(run.outputs, []);
 }
 
-const SINCE = '2026-12-20T02:00:00Z';
-const ENV = {
-  REPO: 'owner/name',
-  RUN_ID: '77',
-  PREFIX: 'restore-copy-',
-  JOB: 'dump',
-  LIMIT: '600',
-  PAUSE: '0.05',
-  SINCE,
-};
-// bash counts the seconds of the clock, so the first of them can be over after a moment.
-const SHORT = { LIMIT: '2' };
-const NEW: Artifact = { name: 'restore-copy-77', created_at: '2026-12-20T02:09:00Z' };
-const OLD: Artifact = { name: 'restore-copy-76', created_at: '2026-12-20T01:59:59Z' };
-const MINE: Artifact = { name: 'restore-key-77', created_at: '2026-12-20T02:01:00Z' };
-
-const artifacts = (...found: Artifact[]): string =>
-  JSON.stringify({ artifacts: found.map((one) => ({ expired: false, ...one })) });
-const jobs = (status: string): string =>
-  JSON.stringify({
-    jobs: [
-      { name: 'dump', status },
-      { name: 'restore', status: 'completed' },
-    ],
-  });
-
-// GitHub's answers: work/<n>.json is the n-th list of artifacts, the last one stays.
-const GH = `case "$*" in
-*/runs/77/jobs*) cat "$TRIAL/jobs.json" ;;
-*/runs/77/artifacts*) echo x >> "$TRIAL/asked"; n=$(wc -l < "$TRIAL/asked")
-  [ -e "$TRIAL/list-$n.json" ] || n=last; cat "$TRIAL/list-$n.json" ;;
-*) exit 9 ;;
-esac`;
-
-const wait = (files: Record<string, string>, more: Record<string, string> = {}): RestoreRun =>
-  runRestore('wait.sh', { files, env: { ...ENV, ...more }, programs: { gh: GH } });
-
-test('the newest file of this run by its prefix is named', () => {
-  const later = { ...NEW, name: 'restore-copy-77-2', created_at: '2026-12-20T02:10:00Z' };
-  const files = { 'jobs.json': jobs('in_progress'), 'list-last.json': artifacts(later, NEW, MINE) };
-  const run = wait(files);
+test('the file of this run is named, and no call to GitHub can hang', () => {
+  const run = wait(told(MADE, NEW, MINE));
   assert.equal(run.status, 0, run.log);
-  assert.deepEqual(run.outputs, ['name=restore-copy-77-2']);
-  assert.ok(run.calls.every((call) => call.startsWith('gh api --method GET repos/owner/name/')));
+  assert.deepEqual(run.outputs, ['name=restore-copy-77']);
+  const calls = run.calls.filter((call) => !call.startsWith('sleep '));
+  assert.equal(calls.length, 4);
+  assert.ok(calls.every((call) => /^(timeout 30 )?gh api --method GET repos\/owner/.test(call)));
 });
 
 test('it asks again until the file is there', () => {
   const run = wait({
-    'jobs.json': jobs('in_progress'),
+    ...told(MADE, NEW),
     'list-1.json': artifacts(),
     'list-2.json': artifacts(MINE),
-    'list-last.json': artifacts(NEW),
   });
   assert.equal(run.status, 0, run.log);
   assert.deepEqual(run.outputs, ['name=restore-copy-77']);
-  assert.equal(run.calls.filter((call) => call.includes('/artifacts')).length, 3);
+  assert.equal(asked(run, '/artifacts').length, 3);
 });
 
-test('a file from an earlier attempt of the same run, or an expired one, does not count', () => {
-  const list = artifacts(OLD, { ...NEW, expired: true });
-  const run = wait({ 'jobs.json': jobs('in_progress'), 'list-last.json': list }, SHORT);
-  assertRed(run, /no file restore-copy-\* after 2 seconds/);
-  assert.deepEqual(run.outputs, []);
-  const border = { ...NEW, created_at: SINCE };
-  const same = wait({ 'jobs.json': jobs('in_progress'), 'list-last.json': artifacts(border) });
-  assert.equal(same.status, 0, same.log);
+test('a file that was there before the job began, or an expired one, does not count', () => {
+  assertNoName(wait(told(MADE, OLD), SHORT), /no file restore-copy-77 after 2 seconds/);
+  const expired = { ...NEW, expired: true };
+  assertNoName(wait(told(MADE, expired), SHORT), /no file restore-copy-77 after 2 seconds/);
+  const border = wait(told(MADE, OLD, { ...NEW, created_at: STARTED }));
+  assert.deepEqual([border.status, border.outputs], [0, ['name=restore-copy-77']], border.log);
 });
 
-test('the job that should make it has ended: no more waiting, after one last look', () => {
-  const run = wait({ 'jobs.json': jobs('completed'), 'list-last.json': artifacts(MINE) });
-  assertRed(run, /the job «dump» has ended without a file restore-copy-\*/);
-  assert.deepEqual(
-    run.calls.map((call) => /\/(jobs|artifacts)/.exec(call)?.[1]),
-    ['jobs', 'artifacts'],
-  );
-  const late = wait({ 'jobs.json': jobs('completed'), 'list-last.json': artifacts(NEW) });
-  assert.deepEqual([late.status, late.outputs], [0, ['name=restore-copy-77']]);
+test('a file that the step of the job has not uploaded is not taken', () => {
+  for (const made of [null, 'skipped', 'failure', 'cancelled'])
+    assertNoName(wait(told({ ...MADE, made }, NEW), SHORT), /no file restore-copy-77 after 2/);
+  const waiting = { status: 'queued', started_at: null };
+  assertNoName(wait(told(waiting, NEW), SHORT), /no file restore-copy-77 after 2 seconds/);
+  const run = wait({ ...told(MADE, NEW), 'jobs-1.json': jobs(BUSY), 'jobs-2.json': jobs(BUSY) });
+  assert.deepEqual([run.status, asked(run, '/jobs').length], [0, 3], run.log);
+});
+
+test('a longer name, or a second file, and nobody can tell which one is right: none is taken', () => {
+  for (const tail of ['-zz', '.anything', '0', '-1']) {
+    const longer = { ...NEW, name: `${NEW.name}${tail}`, created_at: '2026-12-20T02:10:00Z' };
+    for (const list of [[longer], [longer, NEW], [{ ...longer, created_at: SINCE }, NEW]])
+      assertNoName(wait(told(MADE, ...list)), /another file begins with restore-copy-77/);
+  }
+  assertNoName(wait(told(MADE, NEW, NEW)), /another file begins with restore-copy-77/);
+  const shorter = wait(told(MADE, { ...NEW, name: 'restore-copy-7' }, NEW));
+  assert.deepEqual(shorter.outputs, ['name=restore-copy-77'], shorter.log);
 });
 
 test('GitHub that fails or talks nonsense is asked again, and its words stay out', () => {
   for (const gh of [TELLTALE, 'echo "<html> db.example.com"']) {
-    const run = runRestore('wait.sh', { env: { ...ENV, ...SHORT }, programs: { gh } });
-    assertRed(run, /no file restore-copy-\* after 2 seconds/);
+    const run = runRestore('wait.sh', { env: { ...ASKING, SINCE, ...SHORT }, programs: { gh } });
+    assertRed(run, /no file restore-copy-77 after 2 seconds/);
     assert.ok(run.calls.length > 2);
   }
 });
 
 test('a name that is no plain name is not handed on', () => {
-  const list = artifacts({ ...NEW, name: 'restore-copy-77\non=true' });
-  const run = wait({ 'jobs.json': jobs('in_progress'), 'list-last.json': list });
-  assertRed(run, /name/);
-  assert.deepEqual(run.outputs, []);
+  const NAME = 'restore-copy-77\non=true';
+  assertNoName(wait(told(MADE, { ...NEW, name: NAME }), { NAME }), /name/);
 });
 
 test('SINCE must be a time as GitHub writes it, or an old file could pass', () => {
   for (const time of ['', 'yesterday', '2026-12-20 02:00']) {
-    const run = wait({ 'jobs.json': jobs('completed') }, { SINCE: time });
+    const run = wait(told(MADE, NEW), { SINCE: time });
     assertRed(run, /SINCE/);
     assert.deepEqual(run.calls, []);
   }

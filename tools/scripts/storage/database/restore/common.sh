@@ -68,7 +68,7 @@ ask() {
 # what it could not say, a crash, is counted, without the warnings of the programs before it.
 program() {
   local own="$WORK/program.txt"
-  (cd "$root/tools/scripts" && node --import tsx "storage/database/restore/$1" "${@:2}") \
+  (cd "$root/tools/scripts" && node "storage/database/restore/$1" "${@:2}") \
     2> "$own" && return
   cat "$own" >> "$errors"
   [ ! -s "$own" ] || echo "$1: $(why "$own")"
@@ -78,6 +78,9 @@ program() {
 # The database that start.sh makes. Another address on this computer can be a tunnel to a real one.
 LOCAL_URL='postgresql://postgres:postgres@127.0.0.1:54322/postgres'
 is_local() { [ "$TARGET_URL" = "$LOCAL_URL" ]; }
+
+# Does each port 54322 in this list of docker answer to this computer only?
+only_here() { [[ "$1" == *127.0.0.1:54322-* && "$1" != *0.0.0.0:* && "$1" != *::* ]]; }
 
 # The rows a copy brings back. Sign-in's own list of versions belongs to the target's server, and
 # the list of migrations was compared before the start.

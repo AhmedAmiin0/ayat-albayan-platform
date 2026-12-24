@@ -24,5 +24,6 @@ export function placeOf(subject: Subject, isPublic: (name: string) => boolean): 
   const { what, names, table, shown } = subject;
   if (names.every(isPublic)) return shown;
   const known = table?.split('.').every(isPublic) ? ` on ${table}` : '';
-  return `${what}${known}, an object that stands in no migration file`;
+  const place = names[0] === 'auth' ? `${known} in the schema auth` : known;
+  return `${what}${place}, an object that stands in no migration file`;
 }

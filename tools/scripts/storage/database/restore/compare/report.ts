@@ -1,4 +1,4 @@
-import type { Comparison, Counted, Difference, Totals } from './compare.types.ts';
+import type { Comparison, Counted, Difference, LeftOut, Totals } from './compare.types.ts';
 import { differenceKindSchema } from './difference.schemas.ts';
 import { placeOf } from './names/index.ts';
 
@@ -21,6 +21,14 @@ const countedLine = (counted: readonly Counted[]): string => {
   return `in the schema auth only counted: ${numbers(words) || 'nothing'}`;
 };
 
+const leftOutLines = ({ rights, roles }: LeftOut): string[] =>
+  rights === 0
+    ? []
+    : [
+        `::warning::${rights} rights to read belong to ${roles} roles that somebody made by hand` +
+          ' and that this database does not have: make them again (docs/backups.md)',
+      ];
+
 const verdict = (differences: readonly Difference[]): string =>
   differences.length === 0
     ? 'the restored database is the copy: 0 differences'
@@ -29,7 +37,7 @@ const verdict = (differences: readonly Difference[]): string =>
 
 /** What the public log says: totals of the whole, then the first differences. */
 export function linesOf(result: Comparison, isPublic: (name: string) => boolean): string[] {
-  const { totals, differences, counted, allowed } = result;
+  const { totals, differences, counted, allowed, leftOut } = result;
   const listed = differences
     .slice(0, MOST)
     .map(({ kind, subject, fault }) => `- ${kind}: ${placeOf(subject, isPublic)}: ${fault}`);
@@ -38,6 +46,7 @@ export function linesOf(result: Comparison, isPublic: (name: string) => boolean)
     ...totalLines(totals),
     countedLine(counted),
     `allowed differences: ${allowed}`,
+    ...leftOutLines(leftOut),
     verdict(differences),
     ...listed,
     ...(more > 0 ? [`and ${more} more`] : []),

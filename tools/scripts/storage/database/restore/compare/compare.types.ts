@@ -16,12 +16,20 @@ export interface Allowed extends Pick<DumpEntry, 'type' | 'schema' | 'name'> {
   readonly reason: string;
 }
 
-/** The six answers about one restored database. `copy` is the file of the night. */
+/** The seven answers about one restored database. `copy` is the file of the night. */
 export interface Inputs {
   readonly rows: Pair<RowsDigest>;
   readonly entries: Pair<readonly DumpEntry[]>;
   readonly links: readonly LinkCheck[];
   readonly outside: readonly OutsideCheck[];
+  /** The names of all roles that the restored database has. */
+  readonly roles: readonly string[];
+}
+
+/** Rights to read of roles that the restored database does not have, and how many such roles. */
+export interface LeftOut {
+  readonly rights: number;
+  readonly roles: number;
 }
 
 export interface Pair<T> {
@@ -52,4 +60,5 @@ export interface Comparison {
   readonly counted: readonly Counted[];
   /** How many differences allowed.ts let pass. */
   readonly allowed: number;
+  readonly leftOut: LeftOut;
 }

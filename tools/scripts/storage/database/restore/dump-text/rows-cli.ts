@@ -1,4 +1,4 @@
-// Usage: pg_restore --data-only … | node --import tsx dump-text/rows-cli.ts <out.json>
+// Usage: pg_restore --data-only … | node dump-text/rows-cli.ts <out.json>
 // Writes how many rows each table has and a print of them. Silent when all is well.
 import { writeFileSync } from 'node:fs';
 import { type Answer, command } from './command/index.ts';

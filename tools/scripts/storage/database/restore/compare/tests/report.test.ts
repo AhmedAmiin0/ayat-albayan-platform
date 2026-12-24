@@ -9,6 +9,7 @@ const NOTHING: Comparison = {
   differences: [],
   counted: [],
   allowed: 0,
+  leftOut: { rights: 0, roles: 0 },
 };
 
 const lost = (n: number): Difference => ({

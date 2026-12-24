@@ -1,5 +1,5 @@
 // Which migration files must not run before this copy is loaded?
-// Usage: node --import tsx plan/cli.ts <folder>
+// Usage: node plan/cli.ts <folder>
 // <folder> holds applied.txt (the rows of the copy's list of migrations, from pg_restore) and
 // files.txt (the names in the folder of migrations, one a line); aside.txt is written there.
 import { createReadStream, readFileSync, writeFileSync } from 'node:fs';

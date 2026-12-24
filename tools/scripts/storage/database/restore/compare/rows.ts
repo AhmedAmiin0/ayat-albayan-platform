@@ -1,5 +1,5 @@
 import type { RowsDigest, TableDigest } from '../dump-text/index.ts';
-import type { Difference, Pair } from './compare.types.ts';
+import type { Counted, Difference, Pair } from './compare.types.ts';
 import { ofTable } from './names/index.ts';
 
 const COUNTER = 'sequence ';
@@ -41,8 +41,24 @@ const toldAs = (name: string, fault: string): Difference =>
     ? { kind: 'counters', subject: ofTable('counter', name.slice(COUNTER.length)), fault }
     : { kind: 'rows', subject: ofTable('table', name), fault };
 
+/** What a newer sign-in server has besides the tables of the copy, as long as nobody used it. */
+const emptyInAuth = ({ copy, target }: Pair<RowsDigest>): string[] =>
+  comparedNames(target).filter(
+    (name) =>
+      copy[name] === undefined &&
+      target[name]?.rows === 0 &&
+      name.replace(COUNTER, '').startsWith('auth.'),
+  );
+
+export const newInAuth = (pair: Pair<RowsDigest>): Counted[] =>
+  emptyInAuth(pair).map((name) => ({
+    type: isCounter(name) ? 'counter' : 'empty table',
+    fault: 'extra',
+  }));
+
 export function compareRows({ copy, target }: Pair<RowsDigest>): Difference[] {
   const names = new Set([...comparedNames(copy), ...comparedNames(target)]);
+  for (const name of emptyInAuth({ copy, target })) names.delete(name);
   return [...names].flatMap((name) => {
     const fault = faultOf(name, { copy: copy[name], target: target[name] });
     return fault === null ? [] : [toldAs(name, fault)];

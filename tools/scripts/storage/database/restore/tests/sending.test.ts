@@ -18,14 +18,16 @@ const changed = (at: number, from: string, to: string): Record<string, string> =
   return { [name]: text.replace(from, to) };
 };
 
-test('off twice, the switches back twice, then the worker, with a look after each', () => {
+test('off twice, the worker, the switches back twice, what is held; a look after each', () => {
   const run = sending();
   assert.equal(run.status, 0, run.log);
   assert.deepEqual((run.file('steps') ?? '').trim().split('\n'), [
     'sending-check',
     ...['sending-off', 'sending-check', 'sending-off', 'sending-check'],
-    ...['sending-on-switches', 'sending-check', 'sending-on-switches', 'sending-check'],
     ...['sending-on-worker', 'sending-check'],
+    ...['sending-on-switches', 'sending-check', 'sending-on-switches', 'sending-check'],
+    ...['sending-held', 'sending-held-go', 'sending-held', 'sending-held-go', 'sending-held'],
+    'sending-check',
   ]);
   assert.ok(run.calls.every((call) => call.includes('ON_ERROR_STOP=1')));
 });
@@ -51,20 +53,43 @@ test('a second time off must remember what the first one did', () => {
   assertRed(sending({ 'off-2.txt': 'message|4\n' }), /second time/);
 });
 
-test('switched on, every value is as it was, and the worker waits for its own step', () => {
+test('the worker is let go while everything is still silent', () => {
   const rows: [Record<string, string>, RegExp][] = [
-    [changed(4, 'values|aa bb cc', 'values|aa bb cx'), /not as they were/],
-    [changed(5, 'values|aa bb cc', 'values|ax bb cc'), /not as they were/],
-    [changed(4, 'lease|held', 'lease|free'), /a worker could start too early/],
-    [changed(6, 'lease|free', 'lease|held'), /no worker can start/],
-    [changed(6, 'kept|40 7 3', 'kept|40 7 9'), /rows were lost/],
+    [changed(4, 'lease|free', 'lease|held'), /no worker can start/],
+    [changed(4, 'switches|0', 'switches|1'), /a switch is still on/],
+    [changed(4, 'ready|0', 'ready|1'), /something could still go out/],
   ];
   for (const [files, sentence] of rows) assertRed(sending(files), sentence);
 });
 
+test('switched on, every value is as it was', () => {
+  const rows: [Record<string, string>, RegExp][] = [
+    [changed(5, 'values|aa bb cc', 'values|aa bb cx'), /not as they were/],
+    [changed(6, 'values|aa bb cc', 'values|ax bb cc'), /not as they were/],
+    [changed(7, 'kept|40 7 3', 'kept|40 7 9'), /rows were lost/],
+  ];
+  for (const [files, sentence] of rows) assertRed(sending(files), sentence);
+});
+
+test('what waited in the copy is let go by its kind and its name, one of each kind', () => {
+  const run = sending();
+  const gone = run.calls.filter((call) => call.includes('sending-held-go.sql'));
+  assert.deepEqual(
+    gone.map((call) => /-v kind=(\S+) -v name=(\S+)/.exec(call)?.slice(1)),
+    [
+      ['message', 'report_ready'],
+      ['event', 'lesson.held'],
+    ],
+  );
+  const still = sending({ 'held-2.txt': GOOD['held-1.txt'] ?? '' });
+  assertRed(still, /after sending-held-go\.sql something of this kind is still held/);
+  const none = sending({ 'held-1.txt': '' });
+  assert.equal(none.status, 0, 'a night in which nothing waited');
+});
+
 test('an answer without a line that is looked for is no green', () => {
   for (const line of ['kept|40 7 3\n', 'values|aa bb cc\n'])
-    assertRed(sending(changed(1, line, '')), /answer/);
+    assertRed(sending(changed(1, line, '')), /the answer of sending-check\.sql/);
 });
 
 test('it never tries this on a database that is not local', () => {

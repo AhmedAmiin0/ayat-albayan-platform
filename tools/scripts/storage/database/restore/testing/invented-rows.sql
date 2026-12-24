@@ -113,10 +113,11 @@ values ('outbound', :'family', '', '["a", {"b": null}]', 'wamid.INVENTED1', 'wam
 insert into public.messages (direction, phone_e164, body) values ('outbound', :'family', 'later');
 insert into public.domain_events (kind, payload) values ('invented.event', '{"id":1}');
 
-insert into public.expenses (id, month, category, amount)
-values (:'expense', '2026-11-01', 'ads', 10);
-insert into public.expenses (month, category, amount, template_id)
-values ('2026-12-01', 'ads', 10, :'expense');
+-- One receipt lies only in the old project, which files-at-supabase.sql must find, one in MinIO.
+insert into public.expenses (id, month, category, amount, receipt_path)
+values (:'expense', '2026-11-01', 'ads', 10, 'invented/one.jpg');
+insert into public.expenses (month, category, amount, template_id, receipt_path)
+values ('2026-12-01', 'ads', 10, :'expense', 'minio:invented/two.jpg');
 insert into public.settings (key, value)
 values ('custom.restore_probe', '{"ar":"قيمة","list":[1,2]}');
 update public.settings set value = '6', updated_by = :'login_admin'

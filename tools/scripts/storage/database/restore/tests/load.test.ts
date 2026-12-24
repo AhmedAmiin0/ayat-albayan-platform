@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { aContents, RIGHTS, ROWS, SCHEMAS } from '../testing/a-contents.ts';
-import { aTarget, EXTRA_TEXT, PROGRAMS, ROWS_TEXT, trial } from '../testing/load-trial.ts';
+import { aTarget, EXTRA_RIGHTS, EXTRA_TEXT, PROGRAMS } from '../testing/load-trial.ts';
+import { ROWS_TEXT, trial } from '../testing/load-trial.ts';
 import { runRestore } from '../testing/run-restore.ts';
 import type { RestoreRun } from '../testing/run-restore.types.ts';
 import { assertNothingTold } from '../testing/telltale.ts';
@@ -55,13 +56,34 @@ test('the schema no migration makes comes whole, with its rights, after the publ
     'FUNCTION wa_import ingest(jsonb) postgres',
     'TABLE wa_import dict postgres',
     'TABLE DATA wa_import dict postgres',
+  ]);
+  assert.deepEqual(listed(run, 'extra-rights'), [
     'ACL - SCHEMA wa_import postgres',
     'ACL wa_import FUNCTION ingest(jsonb) postgres',
   ]);
-  const call = run.calls.find((one) => one.includes('extra.list')) ?? '';
-  assert.doesNotMatch(call, /--no-privileges|--data-only/);
-  assert.ok((run.file('sent') ?? '').endsWith(EXTRA_TEXT));
+  for (const list of ['extra.list', 'extra-rights.list']) {
+    const call = run.calls.find((one) => one.includes(list)) ?? 'no call';
+    assert.doesNotMatch(call, /no call|--no-privileges|--data-only/);
+  }
+  assert.ok((run.file('sent') ?? '').endsWith(EXTRA_TEXT + EXTRA_RIGHTS));
   assert.match(sessions(run)[0] ?? '', / schemas=public,auth /);
+});
+
+test('its rights of a role that this database does not have would stop the load: left out', () => {
+  const rights = [
+    'GRANT USAGE ON SCHEMA wa_import TO service_role;',
+    'GRANT USAGE ON SCHEMA wa_import TO a_reader;',
+    'GRANT SELECT ON TABLE wa_import.dict TO "odd-reader" WITH GRANT OPTION;',
+    'REVOKE ALL ON FUNCTION wa_import.ingest(jsonb) FROM PUBLIC;',
+    'GRANT SELECT ON TABLE wa_import.dict TO PUBLIC;',
+    'ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA wa_import GRANT ALL ON TABLES TO a_reader;',
+  ];
+  const run = load({ 'extra-rights.sql': `${rights.join('\n')}\n` });
+  assert.equal(run.status, 0, run.log);
+  const kept = [rights[0], rights[3], rights[4]].join('\n');
+  assert.ok((run.file('sent') ?? '').endsWith(`${EXTRA_TEXT}${kept}\n`));
+  assert.ok(listed(run, 'extra-rights').every((line) => line.startsWith('ACL ')));
+  assert.deepEqual(listed(run, 'extra-rights').length, 2);
 });
 
 test('a second time only its rows are changed: the schema stands already', () => {

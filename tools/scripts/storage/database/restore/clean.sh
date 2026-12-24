@@ -41,7 +41,16 @@ remove_folder() {
 }
 
 remove_database() {
-  (cd "$root" && pnpm --filter @ab/db exec supabase stop --no-backup) && return
+  stop_database
+  local stopped=$?
+  # start.sh made it; without it nothing is open.
+  docker network rm db-restore
+  return "$stopped"
+}
+
+stop_database() {
+  (export SUPABASE_TELEMETRY_DISABLED=1
+    cd "$root" && pnpm --filter @ab/db exec supabase stop --no-backup) && return
   # Only the first: further down stand the names of projects elsewhere.
   local name
   name="$(sed -nE '/^project_id = "(.+)"$/{s//supabase_db_\1/p;q}' \

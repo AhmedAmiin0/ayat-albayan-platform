@@ -1,7 +1,8 @@
 // db-backup.yml, step «Decide»: what does this start do?
 // Usage: node tools/scripts/storage/database/backup/plan/cli.ts <folder>
-// <folder> holds runs.json and jobs.json from facts.sh; RUN_ID, EVENT and, for a try, NOW come from
-// the environment. Prints one name=value line for each output of the job.
+// <folder> holds runs.json and jobs.json from facts.sh; RUN_ID, EVENT, RESTORE_TEST (true when a
+// person asked for that test) and, for a try, NOW come from the environment. Prints one name=value
+// line for each output of the job.
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -20,15 +21,16 @@ const load = createRequire(import.meta.url);
 const isListed = ({ runs }: BackupFacts, self: Self): boolean =>
   self.event === 'workflow_dispatch' || runs.some(({ id }) => id === self.run);
 
-const outputs = ({ action, run: from, stores, late, week, reason }: Plan): string[] =>
+const outputs = ({ run: from, stores, week, ...plan }: Plan): string[] =>
   Object.entries({
-    action,
+    action: plan.action,
     run: from,
     stores: stores.join(' '),
-    late,
+    late: plan.late,
+    test: plan.test,
     week_mb: week?.mb,
     week_hours: week?.hours,
-    reason,
+    reason: plan.reason,
   }).map(([name, value]) => `${name}=${String(value ?? '')}`);
 
 export function run(dir: string, env: Record<string, string | undefined>): string[] {

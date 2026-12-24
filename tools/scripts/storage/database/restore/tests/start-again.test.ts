@@ -14,6 +14,7 @@ const supabase = (run: RestoreRun): string[] =>
     .filter((call) => call.startsWith('pnpm'))
     .map((call) => call.split(' supabase ')[1] ?? '');
 
+const START = 'db start --network-id db-restore';
 const ONE_LINE = TELLTALE.replaceAll('\n', '; ');
 const failsTimes = (times: number): string => `echo x >> "$TRIAL/starts"
 case "$*" in *" stop "*) exit 0 ;; esac
@@ -26,19 +27,19 @@ const failsAsked = (word: string): string =>
 test('one start may fail: what is left of it goes, and it is tried once more', () => {
   const run = start(trial([]), { pnpm: failsTimes(1) });
   assert.equal(run.status, 0, run.log);
-  assert.deepEqual(supabase(run), ['db start', 'stop --no-backup', 'db start']);
+  assert.deepEqual(supabase(run), [START, 'stop --no-backup', START]);
 });
 
 test('two failed starts are red, and the words of the program stay out', () => {
   const run = start(trial([]), { pnpm: failsTimes(9) });
   assertRed(run, /local database does not start/);
-  assert.deepEqual(supabase(run), ['db start', 'stop --no-backup', 'db start']);
+  assert.deepEqual(supabase(run), [START, 'stop --no-backup', START]);
 });
 
 test('the local database of a person is not thrown away for a second try', () => {
   const run = start(trial([]), { pnpm: failsTimes(9) }, { CI: '' });
   assertRed(run, /local database does not start/);
-  assert.deepEqual(supabase(run), ['db start']);
+  assert.deepEqual(supabase(run), [START]);
 });
 
 test('sign-in tables older than those of the copy are red with the way out', () => {

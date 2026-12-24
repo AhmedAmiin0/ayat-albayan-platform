@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { canBeFetched, HOUR, newestDump, storesBehind, triesSince, weekAgo } from './history.ts';
 import { type BackupFacts, type Job, privateStoreSchema, type Self } from './plan.schemas.ts';
 import type { Decision, Dump, Plan } from './plan.types.ts';
+import { isTestedThisWeek } from './week.ts';
 
 // Every dump costs a part of the month's traffic: 20 hours let six starts a day make one dump.
 const DUMP_FROM = 20 * HOUR;
@@ -72,8 +73,12 @@ function pastJobs({ runs, jobs }: BackupFacts): Job[] {
 export function verdict(facts: BackupFacts, self: Self): Plan {
   const jobs = pastJobs(facts);
   const newest = newestDump(jobs);
+  const decision = decide(newest, jobs, self);
+  const isDue = self.restoreTest || !isTestedThisWeek(jobs, self.now);
   return {
-    ...decide(newest, jobs, self),
+    ...decision,
+    // Only a new dump can be locked for the test too. After a red one the next dump is tried.
+    test: decision.action === 'dump' && isDue,
     late: newest === undefined || self.now - newest.at > LATE_AFTER,
     week: weekAgo(jobs, self.now),
   };

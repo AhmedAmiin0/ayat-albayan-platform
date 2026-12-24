@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The steps that only db-restore-check.yml has: a source with invented rows, the two files of a
+# The steps that only db-restore-check.yml has: a source with invented rows, the three files of a
 # night, what must be true after the start, the saved keys, the damages. No row here is real, so
 # every program may say in its own words what went wrong.
 # Usage: check.sh tests|source|rows|night|leave|target|names|vault|damage. In: WORK, TARGET_URL,
@@ -29,7 +29,7 @@ run_lock_tests() {
   cd "$root/tools/scripts"
   mapfile -t files < <(grep -rlw NO_AGE --include='*.test.ts' storage/database | sort)
   [ "${#files[@]}" -gt 0 ] || fail "no test asks for the real age"
-  node --import tsx --test --test-reporter=tap "${files[@]}" > "$told" 2>&1 ||
+  node --test --test-reporter=tap "${files[@]}" > "$told" 2>&1 ||
     { sed 's/^/| /' "$told"; exit 1; }
   grep -qx '# skipped 0' "$told" ||
     { grep ' # SKIP' "$told" || true; fail "a test that needs the real age was skipped"; }
@@ -44,7 +44,10 @@ start_source() {
 }
 
 fill_source() {
-  ask -f "$here/invented-rows.sql" -f "$here/invented-import.sql" -f "$here/invented-keys.sql"
+  ask -f "$here/invented-rows.sql" -f "$here/invented-import.sql" -f "$here/invented-keys.sql" \
+    -f "$here/invented-reader.sql"
+  [ "$(ask -f "$here/../sql/files-at-supabase.sql" | tail -n 1)" = 'in all|1' ] ||
+    fail "files-at-supabase.sql does not find the one invented file"
 }
 
 # The scripts of the night itself, locked for an invented owner and for this run.
@@ -58,8 +61,10 @@ make_copy() {
   : > night.txt
   GITHUB_OUTPUT="$WORK/night.txt" PG_DUMP="$PG_BIN/pg_dump" bash "$night/dump.sh" ||
     { cat dump.err; exit 1; }
-  NAME="$(sed -n 's/^name=//p' night.txt)" PSQL="$PG_BIN/psql" bash "$night/vault.sh" ||
-    { cat vault.err; exit 1; }
+  NAME="$(sed -n 's/^name=//p' night.txt)"
+  export NAME PSQL="$PG_BIN/psql"
+  bash "$night/vault.sh" || { cat vault.err; exit 1; }
+  bash "$night/vault-names.sh" || { cat names.err; exit 1; }
 }
 
 # A migration that came after the night: it stops the start unless it is set aside.
@@ -76,12 +81,31 @@ check_target() {
   local newest
   newest="$(ask -c 'select max(version) from auth.schema_migrations')"
   [[ ! "$newest" < 20261116120000 ]] || fail "AUTH_VERSION of start.sh had no effect: $newest"
+  local ports
+  ports="$(docker ps --filter publish=54322 --format '{{.Ports}}')"
+  [[ "$ports" == *127.0.0.1:54322-* && "$ports" != *0.0.0.0:* && "$ports" != *::* ]] ||
+    fail "another computer can reach this database: $ports"
+  check_reader
+  # The comparison is red for each right that the file for a new project does not bring back.
+  ask -f "$here/closed-defaults.sql" -f "$here/../sql/new-project.sql"
 }
 
-read_names() {
+# Its rights stand in the copy, the role itself does not.
+check_reader() {
+  local rights
+  rights="$("$PG_BIN/pg_restore" -s -f - "$WORK/copy.dump" | grep -c ' TO invented_reader;$')" ||
+    fail "the copy holds no right of the role that was made by hand"
+  [ "$(ask -c "select count(*) from pg_roles where rolname = 'invented_reader'")" = 0 ] ||
+    fail "the role that was made by hand should not be here"
+  echo "the copy holds $rights rights of a role that is not here"
+}
+
+# The owner's file of the saved keys and the list for this run come from two questions.
+check_names() {
   (cd "$WORK/vault" && sha256sum --check --quiet --strict ./*.sha256)
   age -d -i "$WORK/key.txt" "$WORK"/vault/*.vault.age > "$WORK/vault.json"
-  jq -r '.[].name' "$WORK/vault.json" > "$WORK/names.txt"
+  diff <(jq -r '.[].name' "$WORK/vault.json" | sort) <(sort "$WORK/names.txt") ||
+    fail "the names that were handed over are not those of the saved keys"
 }
 
 # Twice: the first makes the keys, the second meets them and must change nothing.
@@ -94,7 +118,7 @@ load_vault() {
 
 damage() {
   cd "$root/tools/scripts"
-  node --import tsx storage/database/restore/testing/damage/cli.ts
+  node storage/database/restore/testing/damage/cli.ts
 }
 
 LOCAL_URL='postgresql://postgres:postgres@127.0.0.1:54322/postgres'
@@ -108,7 +132,7 @@ case "${1:-}" in
   night) make_copy ;;
   leave) leave_source ;;
   target) check_target ;;
-  names) read_names ;;
+  names) check_names ;;
   vault) load_vault ;;
   damage) damage ;;
   *) fail "check.sh has no such step" ;;

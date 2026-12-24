@@ -4,8 +4,9 @@ import type { LinkCheck, OutsideCheck } from './answers.schemas.ts';
 import type { Allowed, Comparison, Difference, Inputs, Totals } from './compare.types.ts';
 import { differenceKindSchema } from './difference.schemas.ts';
 import { compareEntries, kindOf } from './entries.ts';
-import { comparedNames, compareRows, isCounter } from './rows.ts';
+import { withoutMissingRoles } from './missing-roles.ts';
 import { ofLink, ofThing } from './names/index.ts';
+import { comparedNames, compareRows, isCounter, newInAuth } from './rows.ts';
 
 /** The rows were loaded with every check switched off, so a broken link came in silently. */
 function linkFault({ name, simple, orphans }: LinkCheck): Difference[] {
@@ -39,12 +40,16 @@ export function compare(inputs: Inputs, allow: readonly Allowed[] = ALLOWED): Co
   const totals = totalsOf(inputs);
   const nothing = NEEDED.filter((what) => totals[what] === 0);
   if (nothing.length > 0) throw new Red(`nothing was compared of: ${nothing.join(', ')}`);
-  const { differences, counted, allowed } = compareEntries(inputs.entries, allow);
+  const { copy, target } = inputs.entries;
+  const { entries, leftOut } = withoutMissingRoles(copy, inputs.roles);
+  const { differences, counted, allowed } = compareEntries({ copy: entries, target }, allow);
   const all = [
     ...compareRows(inputs.rows),
     ...inputs.links.flatMap(linkFault),
     ...differences,
     ...inputs.outside.flatMap(outsideFault),
   ];
-  return { totals, differences: all.sort((a, b) => order(a) - order(b)), counted, allowed };
+  all.sort((a, b) => order(a) - order(b));
+  const besides = [...counted, ...newInAuth(inputs.rows)];
+  return { totals, differences: all, counted: besides, allowed, leftOut };
 }

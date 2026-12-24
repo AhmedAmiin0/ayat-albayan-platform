@@ -1,12 +1,19 @@
 // Runs of the backup workflow as GitHub lists them:
 // `aRun(7).at(ago(4)).dumped().kept('github').failed('minio')`.
-import { type BackupFacts, type Job, type Self, STEPS, type Store } from '../plan/index.ts';
+import {
+  type BackupFacts,
+  type Job,
+  RESTORE_JOB,
+  type Self,
+  STEPS,
+  type Store,
+} from '../plan/index.ts';
 
 const HOUR = 3_600_000;
 const NOW = Date.parse('2026-12-24T01:30:00Z');
 
 /** The run that asks for the plan. */
-export const SELF: Self = { run: 900, event: 'schedule', now: NOW };
+export const SELF: Self = { run: 900, event: 'schedule', now: NOW, restoreTest: false };
 
 export const ago = (hours: number): string => new Date(NOW - hours * HOUR).toISOString();
 
@@ -23,6 +30,8 @@ interface Shape {
   conclusion: string | null;
   /** The names of its jobs beside `dump`. */
   jobs: readonly string[];
+  /** How the job `restore` and its comparison ended; none when nothing was tested. */
+  test: { job: string | null; compare: string | null } | null;
   /** GitHub lists no job of a run that was cancelled while it waited for its turn. */
   started: boolean;
 }
@@ -38,6 +47,8 @@ interface RunBuilder {
   /** The job as a whole: `cancelled` when a person or the time limit cut it off. */
   ended: (conclusion: string | null) => RunBuilder;
   withJob: (name: string) => RunBuilder;
+  /** Its copy was restored and compared. */
+  tested: (compare?: string | null, job?: string | null) => RunBuilder;
   going: () => RunBuilder;
   neverStarted: () => RunBuilder;
   build: () => Shape;
@@ -51,6 +62,7 @@ const NEW: Omit<Shape, 'id'> = {
   steps: {},
   conclusion: 'success',
   jobs: [],
+  test: null,
   started: true,
 };
 
@@ -66,6 +78,7 @@ function builder(run: Shape): RunBuilder {
     failed: (store, conclusion = 'failure') => step({ [STEPS[store]]: conclusion }),
     ended: (conclusion) => and({ conclusion }),
     withJob: (name) => and({ jobs: [...run.jobs, name] }),
+    tested: (compare = 'success', job = compare) => and({ test: { job, compare } }),
     going: () => and({ status: 'in_progress', conclusion: null }),
     neverStarted: () => and({ status: 'completed', started: false }),
     build: () => run,
@@ -75,20 +88,24 @@ function builder(run: Shape): RunBuilder {
 /** A planned run in which nothing was dumped or copied. */
 export const aRun = (id: number): RunBuilder => builder({ id, ...NEW });
 
-function jobsOf({ id, at, steps, conclusion, jobs, started }: Shape): Job[] {
-  const job = (name: string, of: Job['steps']): Job => ({
+function jobsOf({ id, at, steps, conclusion, jobs, test, started }: Shape): Job[] {
+  const job = (name: string, ended: string | null, of: Job['steps']): Job => ({
     run_id: id,
     name,
-    conclusion: name === 'dump' ? conclusion : 'success',
+    conclusion: ended,
     started_at: at,
     steps: of,
   });
-  const ended = Object.entries(steps).map(([name, conclusion]) => ({
-    name,
-    conclusion,
-    completed_at: conclusion === null ? null : at,
-  }));
-  return started ? [job('dump', ended), ...jobs.map((name) => job(name, []))] : [];
+  const stepsOf = (ends: Shape['steps']): Job['steps'] =>
+    Object.entries(ends).map(([name, end]) => ({
+      name,
+      conclusion: end,
+      completed_at: end === null ? null : at,
+    }));
+  const restore =
+    test === null ? [] : [job(RESTORE_JOB, test.job, stepsOf({ [STEPS.compare]: test.compare }))];
+  const others = jobs.map((name) => job(name, 'success', []));
+  return started ? [job('dump', conclusion, stepsOf(steps)), ...restore, ...others] : [];
 }
 
 export function facts(...runs: RunBuilder[]): BackupFacts {
