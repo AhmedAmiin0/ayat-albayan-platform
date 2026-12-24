@@ -54,7 +54,8 @@ test.describe('staff access', () => {
 
   test('the bucket of the papers is private, with a size and a type limit', async () => {
     await rolledBack(async (tx) => {
-      const [bucket] = await tx`select public, file_size_limit::int as size, allowed_mime_types as mimes
+      const [bucket] =
+        await tx`select public, file_size_limit::int as size, allowed_mime_types as mimes
         from storage.buckets where id = 'staff-papers'`;
       expect(bucket).toEqual({
         public: false,

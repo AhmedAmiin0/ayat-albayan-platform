@@ -625,6 +625,8 @@
     "people/hr-access.sql.spec.ts",
     "people/hr-leaders.sql.spec.ts",
     "people/hr-one-person.sql.spec.ts",
+    "people/hr-papers.sql.spec.ts",
+    "people/hr-person-deleted.sql.spec.ts",
     "people/hr-tables.sql.spec.ts",
     "teaching/booking-day-times.sql.spec.ts",
     "finance/change-course.sql.spec.ts",

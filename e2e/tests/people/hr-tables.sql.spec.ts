@@ -3,7 +3,7 @@ import { rolledBack, type Tx } from '../../support/core/rls';
 import { staffUser } from '../../support/messaging/crm';
 import { ownStaff, refusal, staff, teacher } from '../../support/people/hr';
 
-// The staff tables' own checks (docs/81-hr.md §3). Rolled back.
+// The staff tables' own checks (docs/81-hr.md §6). Rolled back.
 
 const contract = (tx: Tx, input: { member: string; from: string; until: string | null }) =>
   tx`insert into public.staff_contracts (member_id, kind, from_day, until_day)
@@ -73,7 +73,7 @@ test.describe('staff tables', () => {
       const add = (days: number[]) =>
         refusal(
           tx,
-          () => tx`insert into public.staff_paper_kinds (name, remind_days)
+          () => tx`insert into public.staff_paper_kinds (name_ar, remind_days)
             values (${`نوع ${days.join('-')}`}, ${days}::integer[])`,
         );
       for (const days of [[], [30], [90, 30, 7, 1, 0]]) expect(await add(days)).toBe('ok');
