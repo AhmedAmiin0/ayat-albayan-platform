@@ -12,7 +12,7 @@ type Of<S> = WorkFinish & { state: S };
 type Finishes = { [S in WorkFinish['state']]: Of<S> };
 type Apply = { [S in WorkFinish['state']]: (r: FakeRow, f: Finishes[S], now: number) => void };
 
-const giveBack = (r: FakeRow) => (r.tries = Math.max(0, r.tries - 1));
+const giveBack = (r: FakeRow) => Object.assign(r, { tries: Math.max(0, r.tries - 1), code: null });
 const again = (r: FakeRow, f: { code: string; wait_ms: number }, now: number) =>
   Object.assign(r, { code: f.code, dueAt: now + f.wait_ms });
 

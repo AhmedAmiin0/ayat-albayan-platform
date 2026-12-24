@@ -84,10 +84,12 @@ describe('ReportPaperTaker: cut off by the clock or a stop', () => {
     expect(t.publisher.print).not.toHaveBeenCalled();
   });
 
-  it('the upload hangs on the same cut', async () => {
+  it('the print and the upload hang on the same cut', async () => {
     const t = paperWorld();
     const cut = new AbortController();
     await t.taker.take(job({}, cut.signal));
+    const print = [PAYLOAD.report_id, expect.any(Date), cut.signal];
+    expect(t.publisher.print).toHaveBeenCalledWith(...print);
     expect(t.publisher.store).toHaveBeenCalledWith({ text: 'first' }, cut.signal);
   });
 

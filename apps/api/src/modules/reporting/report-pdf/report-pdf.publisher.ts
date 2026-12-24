@@ -5,10 +5,11 @@ import { BUCKETS, reportPdfPath } from '@/common/storage/storage.paths';
 import { pdfContact } from './render/pdf-contact';
 import { pdfFiles } from './render/pdf-files';
 import { pdfAssets } from './pdf-assets';
+import type { ReportPdfModel } from './render/pdf-model';
 import { footerLabel } from './render/pdf-pages';
 import { PdfRenderer } from './render/pdf-renderer';
 import { toModel } from './report-pdf.mapper';
-import { ReportPdfSource } from './report-pdf.source';
+import { ReportPdfSource, type ReportSource } from './report-pdf.source';
 import { readyMessages } from './ready/report-ready-choice';
 import { ReportReadyRepo } from './ready/report-ready.repo';
 import { ReportPdfSettings, type ReportPdfSettingsValues } from './report-pdf.settings';
@@ -19,6 +20,13 @@ import { toFamilyModel } from './v2/family-model';
 import { familyHtml } from './v2/family-template';
 
 const DEFAULT_MINUTES = SETTING_DEFAULTS.report_teacher_edit_minutes;
+
+/** A v2 report gets the v2 family page; every v1 report keeps the v1 page forever. */
+function htmlOf(source: ReportSource, now: Date, model: ReportPdfModel): string {
+  if (source.report.form_version !== 2) return reportHtml(model, pdfAssets());
+  const { contact, files } = model;
+  return familyHtml({ ...toFamilyModel(source, now), contact, files }, pdfAssets());
+}
 
 /** One report: read it, render the PDF, store it at reports/{student_id}/{lesson_id}.pdf. */
 @Injectable()
@@ -43,8 +51,8 @@ export class ReportPdfPublisher {
     return this.store(await this.print(reportId, now));
   }
 
-  /** Reads and renders it; nothing is stored or told yet. */
-  async print(reportId: string, now: Date): Promise<Printed> {
+  /** Reads and renders it; nothing is stored or told yet. A cut `signal` opens no new browser. */
+  async print(reportId: string, now: Date, signal?: AbortSignal): Promise<Printed> {
     const source = await this.source.load(reportId, now);
     if (!source) throw new Error('report not found');
     const settings = await this.readSettings();
@@ -55,13 +63,9 @@ export class ReportPdfPublisher {
     const { attachments, public_id: publicId } = source.report;
     const files = pdfFiles({ attachments, origin: links.origin, publicId });
     const model = { ...toModel(source, now), contact, files };
-    // A v2 report gets the v2 family page; every v1 report keeps the v1 page forever.
-    const html =
-      source.report.form_version === 2
-        ? familyHtml({ ...toFamilyModel(source, now), contact, files }, pdfAssets())
-        : reportHtml(model, pdfAssets());
+    signal?.throwIfAborted();
     const body = await this.renderer.render(
-      html,
+      htmlOf(source, now, model),
       footerLabel({ code: model.student.code, startsAt: model.startsAt, tz: model.tz }),
     );
     return { body, source, links, now, minutes };

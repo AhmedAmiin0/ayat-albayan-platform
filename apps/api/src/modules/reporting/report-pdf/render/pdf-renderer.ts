@@ -1,9 +1,12 @@
 import { Injectable, type OnApplicationShutdown } from '@nestjs/common';
 import type { Browser } from 'playwright-core';
+import { sleep } from '@/common/infra/cache/sleep';
 import { footerTemplate, pageCount } from './pdf-pages';
 
 /** Chromium's memory grows with every print, and a full queue leaves it no idle moment. */
 const PRINTS_PER_BROWSER = 20;
+/** The finished paper waits no longer than this for the old browser to go. */
+const CLOSING_MS = 5_000;
 const A4 = { format: 'A4', printBackground: true, preferCSSPageSize: true } as const;
 
 /** playwright-core (≈ 250 ms and ≈ 80 MB to load) is required on the first report, not at boot. */
@@ -64,7 +67,8 @@ export class PdfRenderer implements OnApplicationShutdown {
   }
 
   private async renew(): Promise<void> {
-    if (this.printing === 0 && this.printed >= PRINTS_PER_BROWSER) await this.close();
+    if (this.printing > 0 || this.printed < PRINTS_PER_BROWSER) return;
+    await Promise.race([this.close(), sleep(CLOSING_MS)]);
   }
 
   /** Frees the browser when the queue is empty (a few reports a day do not need it resident). */

@@ -90,6 +90,17 @@ describe('ReportPdfPublisher — render and store one report', () => {
     expect(storage.upload).toHaveBeenCalledTimes(1);
   });
 
+  it('a turn that was cut while it read the report opens no browser for it', async () => {
+    const { publisher, renderer, feedback } = setup();
+    const turn = new AbortController();
+    feedback.links.mockImplementationOnce(async () => {
+      turn.abort(new Error('too long'));
+      return { feedbackUrl: '', feedbackToken: '', origin: 'https://app.example' };
+    });
+    await expect(publisher.print('r1', NOW, turn.signal)).rejects.toThrow('too long');
+    expect(renderer.render).not.toHaveBeenCalled();
+  });
+
   it('the upload can be cut off with the turn it belongs to', async () => {
     const { publisher, storage } = setup();
     const { signal } = new AbortController();

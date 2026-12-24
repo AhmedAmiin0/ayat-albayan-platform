@@ -98,18 +98,17 @@ export function workTriesContract(name: string, make: WorkHarnessFactory): void 
       expect(h.row(id)).toMatchObject({ state: 'failed', code: 'busy' });
     });
 
-    it('an old item is not given up at its first refusal, but after a day of them', async () => {
+    it('a day ends it after ten refusals; a day without a worker counts for nothing', async () => {
       const h = make();
       const taker = probeTaker(() => Promise.resolve({ state: 'later', code: 'busy' }));
       const id = await h.ask({});
-      h.passTime(3 * DAY);
       const process = h.process();
       process.start([taker]);
-      await process.look('paper');
-      expect(h.row(id)).toMatchObject({ state: 'open', waits: 1 });
-      h.passTime(DAY - MINUTE);
-      await process.look('paper');
-      expect(h.row(id)).toMatchObject({ state: 'open', waits: 2 });
+      for (let n = 1; n <= 9; n += 1) {
+        h.passTime(n === 1 ? 3 * DAY : DAY);
+        await process.look('paper');
+      }
+      expect(h.row(id)).toMatchObject({ state: 'open', waits: 9 });
       h.passTime(5 * MINUTE);
       await process.look('paper');
       await process.stop(1_000);

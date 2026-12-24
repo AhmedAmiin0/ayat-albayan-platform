@@ -7,6 +7,8 @@ const REST_MS = MINUTE / 2;
 const REST_CAP_MS = 5 * MINUTE;
 /** So many refusals, or a day of them, end an item: whoever waits for it must hear of it. */
 const MAX_WAITS = 50;
+/** Fewer refusals than these are no day of them: the worker was away in between. */
+const DAY_OF_WAITS = 10;
 /** How often `gaveUp` itself may fail before the item ends all the same. */
 export const GIVE_UP_TRIES = 10;
 
@@ -17,10 +19,10 @@ const spread = (ms: number, random: () => number): number => Math.round(ms * (0.
 
 const triesOf = (pausesMs: readonly number[]): number => pausesMs.length + 1;
 
-/** `first_due_at` starts again at the first refusal, so a day counts from the second one on. */
+/** `first_due_at` starts again at the first refusal. */
 const refusedTooLong = ({ item, now }: VerdictFacts): boolean =>
   item.waits + 1 >= MAX_WAITS ||
-  (item.waits > 0 && now.getTime() - Date.parse(item.first_due_at) >= DAY);
+  (item.waits + 1 >= DAY_OF_WAITS && now.getTime() - Date.parse(item.first_due_at) >= DAY);
 
 /** 30 s after the first refusal in a row, doubling to 5 min. */
 export const restMs = (refusals: number): number =>

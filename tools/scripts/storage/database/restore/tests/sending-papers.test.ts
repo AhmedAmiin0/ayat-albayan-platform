@@ -9,12 +9,12 @@ const sqlOf = (name: string): string =>
   readFileSync(new URL(`../sql/${name}.sql`, import.meta.url), 'utf8')
     .replaceAll(/--.*$/gm, '')
     .replaceAll(/\s+/g, ' ');
-/** The reports that ask_missing_report_papers prints; nothing else may be made quiet or counted. */
-const WAITS = "status = 'submitted' and pdf_status in ('pending', 'rendering') and not paper_quiet";
+/** Every report that has no PDF yet: also one that a person asks for later, after a failure. */
+const WAITS = "status = 'submitted' and pdf_status is distinct from 'ready' and not paper_quiet";
 const HAS_COLUMN =
   /if exists \(select from information_schema\.columns .*?'paper_quiet'\) then update/;
 
-test('it makes every waiting report quiet, and only then asks for the papers', () => {
+test('it makes every report without its PDF quiet, and only then asks for the papers', () => {
   const off = sqlOf('sending-off');
   const quiet = off.indexOf(`update public.lesson_reports set paper_quiet = true where ${WAITS};`);
   assert.ok(quiet > 0 && quiet < off.indexOf('perform public.ask_missing_report_papers();'));

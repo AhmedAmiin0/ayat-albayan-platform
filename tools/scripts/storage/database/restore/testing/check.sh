@@ -109,12 +109,11 @@ check_names() {
     fail "the names that were handed over are not those of the saved keys"
 }
 
-# After sending.sh: what a worker of the restored academy finds. A quiet report tells nobody.
+# After sending.sh: the report that waited, then also the one that had failed. A quiet report tells
+# nobody.
 check_papers() {
-  [ "$(ask -c "select count(*) || '|' || count(*) filter (where r.paper_quiet)
-    from public.work_items w join public.lesson_reports r on r.id::text = w.subject
-    where w.kind = 'report.paper' and w.state = 'open'")" = '1|1' ] ||
-    fail "the report that waited in the copy is lost, asked twice, or would tell its family again"
+  [ "$(ask -f "$here/papers.sql" | tr '\n' ' ')" = '1|1 2|2 ' ] ||
+    fail "a report of the copy is lost, asked twice, or would tell its family again"
 }
 
 # Twice: the first makes the keys, the second meets them and must change nothing.

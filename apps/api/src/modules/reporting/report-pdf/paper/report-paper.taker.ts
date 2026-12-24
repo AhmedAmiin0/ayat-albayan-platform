@@ -76,7 +76,7 @@ export class ReportPaperTaker implements WorkTaker<typeof reportPaperPayload> {
     const cut = (): void => void this.publisher.close();
     signal.addEventListener('abort', cut, { once: true });
     try {
-      const printed = await this.publisher.print(turn.report_id, new Date());
+      const printed = await this.publisher.print(turn.report_id, new Date(), signal);
       if (!(await mine())) return;
       const { path, messages } = await this.publisher.store(printed, signal);
       if (!(await mine())) return;

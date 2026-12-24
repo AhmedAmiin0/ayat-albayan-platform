@@ -73,9 +73,9 @@ describe('verdictOf: what a try leads to', () => {
   it.each([
     ['the 49th round still waits', { waits: 48 }, 'later'],
     ['the 50th round ends it', { waits: 49 }, 'give_up'],
-    ['just under a day still waits', { waits: 1, first_due_at: ago(24 * HOUR - 1) }, 'later'],
-    ['a whole day ends it', { waits: 1, first_due_at: ago(24 * HOUR) }, 'give_up'],
-    ['the first refusal never does, however old it is', { first_due_at: ago(72 * HOUR) }, 'later'],
+    ['just under a day still waits', { waits: 9, first_due_at: ago(24 * HOUR - 1) }, 'later'],
+    ['a whole day ends it', { waits: 9, first_due_at: ago(24 * HOUR) }, 'give_up'],
+    ['days without a worker are no refusals', { waits: 8, first_due_at: ago(72 * HOUR) }, 'later'],
   ])('later: %s', (_name, item, state) => {
     expect(verdictOf({ state: 'later', code: 'busy' }, facts(item))).toMatchObject({ state });
   });

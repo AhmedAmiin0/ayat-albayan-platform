@@ -101,14 +101,15 @@ update public.domain_events set next_attempt_at = '2100-01-01T00:00:00Z'
 where processed_at is null and parked_at is null and next_attempt_at <> '2100-01-01T00:00:00Z';
 
 -- A report that waited for its PDF gets it once a worker runs, and nobody is told: the old platform
--- has done that since. A copy from before the column has nothing to hold here.
+-- has done that since. The same for one whose PDF had failed or was never asked for, when a person
+-- asks for it here. A copy from before the column has nothing to hold here.
 do $$
 begin
   if exists (select from information_schema.columns
              where table_schema = 'public' and table_name = 'lesson_reports'
                and column_name = 'paper_quiet') then
     update public.lesson_reports set paper_quiet = true
-    where status = 'submitted' and pdf_status in ('pending', 'rendering') and not paper_quiet;
+    where status = 'submitted' and pdf_status is distinct from 'ready' and not paper_quiet;
     perform public.ask_missing_report_papers();
   end if;
 end $$;

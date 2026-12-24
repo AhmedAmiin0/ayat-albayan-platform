@@ -39,11 +39,12 @@ export class TableLane {
     return this.ticker.kick();
   }
 
-  /** The item in hand may end within `graceMs`; then it is given back. */
+  /** The item in hand may end within `graceMs`; then it is given back. No empty look follows. */
   async stop(graceMs: number): Promise<void> {
     const timer = setTimeout(() => this.cut.abort(new WorkStopped()), graceMs);
     await this.ticker.stop();
     clearTimeout(timer);
+    await this.emptied();
   }
 
   /** One claim. When it found something the ticker runs once more, so each round is a heartbeat. */

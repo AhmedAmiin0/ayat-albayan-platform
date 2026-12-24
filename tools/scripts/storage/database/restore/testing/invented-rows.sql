@@ -99,8 +99,10 @@ insert into public.lesson_students (lesson_id, student_id, attendance)
 values (:'held', :'student_one', 'on_time'), (:'held', :'student_two', 'on_time');
 insert into public.lesson_reports (lesson_id, student_id, teacher_id, attendance, status,
   version, submitted_at, form_version, content)
-values (:'held', :'student_two', :'teacher', 'on_time', 'submitted', 1, now(), 2,
-  '{"note":"سطر\nثان"}');
+values
+  (:'held', :'student_two', :'teacher', 'on_time', 'submitted', 1, now(), 2,
+    '{"note":"سطر\nثان"}'),
+  (:'held', :'student_one', :'teacher', 'on_time', 'submitted', 1, now(), 2, '{"note":"x"}');
 
 insert into public.messages (direction, phone_e164, guardian_id, body, wa_message_id, status)
 values ('inbound', :'family', :'guardian', E'سطر أول\nline two\t\\N "quoted"',
@@ -112,8 +114,10 @@ values ('outbound', :'family', '', '["a", {"b": null}]', 'wamid.INVENTED1', 'wam
 -- Work that waits: what «sending off» must hold and «sending on» must find again.
 insert into public.messages (direction, phone_e164, body) values ('outbound', :'family', 'later');
 insert into public.domain_events (kind, payload) values ('invented.event', '{"id":1}');
--- Waits for its PDF, so «sending off» must make it quiet.
-update public.lesson_reports set pdf_status = 'pending' where lesson_id = :'held';
+-- One waits for its PDF and one failed: «sending off» must make both quiet.
+update public.lesson_reports
+set pdf_status = case student_id when :'student_two' then 'pending' else 'failed' end
+where lesson_id = :'held';
 
 -- One receipt lies only in the old project, which files-at-supabase.sql must find, one in MinIO.
 insert into public.expenses (id, month, category, amount, receipt_path)

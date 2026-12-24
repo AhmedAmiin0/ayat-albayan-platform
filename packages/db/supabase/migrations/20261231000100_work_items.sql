@@ -140,7 +140,8 @@ begin
        and w.due_at <= v_now and w.useful_until > v_now
        and not exists (select 1 from public.work_items o
                        where o.kind = w.kind and o.subject = w.subject and o.state = 'open'
-                         and o.id < w.id)
+                         and (o.id < w.id
+                              or o.id > w.id and o.token is not null and o.due_at > v_now))
      order by array_position(v_kinds, w.kind), w.due_at, w.id
      limit v_free
        for update of w skip locked

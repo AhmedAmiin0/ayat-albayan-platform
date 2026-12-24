@@ -591,6 +591,7 @@ Good: the same two lines as in step 4. Now they speak of the new project.
 ### 8. Sending off
 
 The copy remembers messages that were waiting. Without this step families would get them again.
+Reports without their PDF get it here too, and nobody is told: the lost platform may have done it.
 
 ```sh
 psql "$TARGET_URL" -X -v ON_ERROR_STOP=1 -f "$R/sql/sending-off.sql"

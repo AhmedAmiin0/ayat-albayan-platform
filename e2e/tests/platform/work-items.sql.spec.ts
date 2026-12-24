@@ -64,6 +64,20 @@ test.describe('work items: asking and claiming (SQL)', () => {
     });
   });
 
+  test('an older item that was committed later waits for the one in hand', async () => {
+    await rolledBack(async (tx) => {
+      const late = await ask(tx, { subject: 'a', key: 'a:1' });
+      await ask(tx, { subject: 'a', key: 'a:2' });
+      const [newer] = await claim(tx, { atOnce: 5 });
+      expect(newer?.key).toBe('a:2');
+      await tx`update public.work_items set state = 'open', code = null, ended_at = null
+               where id = ${late}`;
+      expect(await claim(tx, { atOnce: 5, take: 5 })).toHaveLength(0);
+      await endHold(tx, newer?.id ?? '');
+      expect((await claim(tx, { atOnce: 5, take: 5 })).map((i) => i.key)).toEqual(['a:1']);
+    });
+  });
+
   test('a claim counts the start, holds the item, and gives it back when the hold ends', async () => {
     await rolledBack(async (tx) => {
       await ask(tx, { subject: 'a', key: 'a:1' });
