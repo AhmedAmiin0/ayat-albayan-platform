@@ -936,6 +936,13 @@
     "missing": "غير موجود"
   },
   "schedule": {
+    "viewMonth": "شهر",
+    "viewDetailed": "مفصّل",
+    "viewCalendar": "تقويم",
+    "viewTable": "حسب المعلم",
+    "periodLabel": "مدة العرض",
+    "dayStyleLabel": "عرض اليوم",
+    "weekStyleLabel": "عرض الأسبوع",
     "title": "جدول الحلقات",
     "week": "الأسبوع",
     "thisWeek": "هذا الأسبوع",
@@ -1010,6 +1017,23 @@
       "other": "{n} معلم"
     },
     "dayBoard": "جدول اليوم"
+  },
+  "scheduleViews": {
+    "weekGrid": "تقويم الأسبوع",
+    "blockLabel": "{students} مع {teacher}، {day} {time}، {status}",
+    "groupCount": "{count} حلقات",
+    "groupLabel": "{count} حلقات، {day} من {from} إلى {to}. افتح القائمة",
+    "atTime": "الحلقات من {from} إلى {to}",
+    "more": "+{n}",
+    "moreLabel": "{n} حلقات أخرى",
+    "lessonsCount": "الحلقات: {n}",
+    "openDay": "افتح يوم {date}",
+    "now": "الآن",
+    "fromPrevDay": "بدأت في اليوم السابق",
+    "toNextDay": "تستمر إلى اليوم التالي",
+    "hours": "الساعات",
+    "offline": "أنت غير متصل، يظهر آخر جدول محفوظ",
+    "updating": "جارٍ التحديث…"
   },
   "booking": {
     "title": "حجز حلقات",

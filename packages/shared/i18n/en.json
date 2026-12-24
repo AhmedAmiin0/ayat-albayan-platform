@@ -936,6 +936,13 @@
     "missing": "Missing"
   },
   "schedule": {
+    "viewMonth": "Month",
+    "viewDetailed": "Detailed",
+    "viewCalendar": "Calendar",
+    "viewTable": "By teacher",
+    "periodLabel": "Period",
+    "dayStyleLabel": "Day layout",
+    "weekStyleLabel": "Week layout",
     "title": "Lesson schedule",
     "week": "Week",
     "thisWeek": "This week",
@@ -1010,6 +1017,23 @@
       "other": "{n} teachers"
     },
     "dayBoard": "Day schedule"
+  },
+  "scheduleViews": {
+    "weekGrid": "Week calendar",
+    "blockLabel": "{students} with {teacher}, {day} {time}, {status}",
+    "groupCount": "{count} lessons",
+    "groupLabel": "{count} lessons, {day} from {from} to {to}. Open the list",
+    "atTime": "Lessons from {from} to {to}",
+    "more": "+{n}",
+    "moreLabel": "{n} more lessons",
+    "lessonsCount": "Lessons: {n}",
+    "openDay": "Open {date}",
+    "now": "Now",
+    "fromPrevDay": "Started the day before",
+    "toNextDay": "Goes on to the next day",
+    "hours": "Hours",
+    "offline": "You are offline; the last saved schedule is shown",
+    "updating": "Updating…"
   },
   "booking": {
     "title": "Book lessons",
