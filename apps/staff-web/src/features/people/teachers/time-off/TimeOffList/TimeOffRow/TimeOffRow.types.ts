@@ -4,6 +4,10 @@ import type { PendingDelete } from '@/features/people/teachers/time-off/TimeOffL
 
 export interface TimeOffRowProps {
   off: TimeOff;
-  clock: Clock;
+  clock: Clock & { tz?: string | undefined };
+  /** How many lessons in it wait for a decision of this person; 0 shows no way there. */
+  toDecide: number;
+  /** Absent while the leave part is off: an entry is then only added and deleted. */
+  onEdit?: ((off: TimeOff) => void) | undefined;
   onDelete: (pending: PendingDelete) => void;
 }

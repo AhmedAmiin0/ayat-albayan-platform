@@ -1,4 +1,5 @@
 import { timeOffCreateSchema, type TimeOffCreate } from '@ab/schedule';
+import type { TimeOff } from '@ab/shared';
 import {
   addCalendarDays,
   dateRangeText,
@@ -12,10 +13,9 @@ import { dateAndClock, viewerZone, t, locale } from '@ab/web-kit';
 
 /** Whole days with the end day included, as typed. */
 export type TimeOffDraft = { from: string; to: string; reason: string };
+type Span = Pick<TimeOff, 'starts_at' | 'ends_at'>;
 export const emptyTimeOffDraft: TimeOffDraft = { from: '', to: '', reason: '' };
 
-// ponytail: whole days in the browser's zone (usually the teacher's own); converting from
-// teacher.tz needs the API's zoned-time helper moved to @ab/shared.
 /**
  * 'YYYY-MM-DD' 00:00 in `tz`, then the same wall clock `days` later, as UTC ISO. A midnight that
  * does not exist (Cairo 2026-04-24) starts at 01:00 and so does the day after it (time-off.golden).
@@ -27,11 +27,10 @@ const dayStart = (date: string, at: { days: number; tz: string }) => {
   return wallInstant(later, hhmmIn(start, at.tz), at.tz).toISOString();
 };
 
+type Body = { ok: true; body: TimeOffCreate } | { ok: false; error: string };
+
 /** The end is the day after the last day (UTC ISO, rule 6, R-TCH-02). */
-export function toTimeOffBody(
-  draft: TimeOffDraft,
-  tz = viewerZone(),
-): { ok: true; body: TimeOffCreate } | { ok: false; error: string } {
+export function toTimeOffBody(draft: TimeOffDraft, tz = viewerZone()): Body {
   const result = timeOffCreateSchema.safeParse({
     starts_at: dayStart(draft.from, { days: 0, tz }),
     ends_at: dayStart(draft.to, { days: 1, tz }),
@@ -43,18 +42,45 @@ export function toTimeOffBody(
   return { ok: false, error: missing ? t.common.required : t.common.endBeforeStart };
 }
 
+const lastDayOf = (endIso: string): Date => new Date(Date.parse(endIso) - 60_000);
+
+/** An entry as the form shows it: its first and last day in `tz`. */
+export const timeOffDraftOf = (
+  off: Span & { reason: string | null },
+  tz: string,
+): TimeOffDraft => ({
+  from: localDateIn(new Date(off.starts_at), tz),
+  to: localDateIn(lastDayOf(off.ends_at), tz),
+  reason: off.reason ?? '',
+});
+
+/** An edge whose day was not changed keeps its hour: some entries were made with times. */
+export function editedTimeOffBody(off: TimeOff, draft: TimeOffDraft, tz: string): Body {
+  const next = toTimeOffBody(draft, tz);
+  if (!next.ok) return next;
+  const was = timeOffDraftOf(off, tz);
+  const kept = {
+    ...(draft.from === was.from && { starts_at: new Date(off.starts_at).toISOString() }),
+    ...(draft.to === was.to && { ends_at: new Date(off.ends_at).toISOString() }),
+  };
+  return { ok: true, body: { ...next.body, ...kept } };
+}
+
 // Western digits (docs/07 §2): intlLocale carries `nu-latn` in both languages.
 const DAYS = { weekday: 'long', day: 'numeric', month: 'long' } as const;
 const atMidnight = (d: Date, tz: string) => hhmmIn(d, tz) === '00:00';
 
-/** Whole days read as days with an exclusive end; anything else keeps its times. */
-export function formatTimeOff(startIso: string, endIso: string, clock: Clock): string {
+/** Whole days in `clock.tz` read as days with an exclusive end; anything else keeps its times. */
+export function formatTimeOff(
+  startIso: string,
+  endIso: string,
+  clock: Clock & { tz?: string | undefined },
+): string {
   const start = new Date(startIso);
   const end = new Date(endIso);
-  const tz = viewerZone();
+  const tz = clock.tz ?? viewerZone();
   if (atMidnight(start, tz) && atMidnight(end, tz)) {
-    const lastDay = new Date(end.getTime() - 60_000);
-    return dateRangeText({ from: start, to: lastDay }, { tz, locale }, DAYS);
+    return dateRangeText({ from: start, to: lastDayOf(endIso) }, { tz, locale }, DAYS);
   }
   const zoned = { ...clock, tz };
   return `${dateAndClock(start, zoned, DAYS)} – ${dateAndClock(end, zoned, DAYS)}`;

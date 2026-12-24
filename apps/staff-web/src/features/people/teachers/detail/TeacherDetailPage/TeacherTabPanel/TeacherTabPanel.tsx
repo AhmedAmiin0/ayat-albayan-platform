@@ -20,7 +20,7 @@ const PANELS: Readonly<Record<TeacherTab, (p: TeacherTabPanelProps) => ReactNode
     </>
   ),
   availability: ({ teacher }) => <AvailabilityPanel teacher={teacher} />,
-  timeoff: ({ teacher }) => <TimeOffList teacherId={teacher.id} />,
+  timeoff: ({ teacher }) => <TimeOffList teacherId={teacher.id} tz={teacher.tz} />,
   students: ({ teacher }) => <TeacherStudentsPanel teacherId={teacher.id} />,
   activity: ({ teacher }) => <EntityActivity entity="teachers" entityId={teacher.id} />,
 };

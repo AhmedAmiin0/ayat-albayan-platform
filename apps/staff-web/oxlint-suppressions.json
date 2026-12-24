@@ -2926,14 +2926,6 @@
       "count": 1
     }
   },
-  "src/features/people/teachers/time-off/TimeOffDialog.tsx": {
-    "typescript/consistent-type-definitions": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "src/features/people/teachers/time-off/time-off.ts": {
     "typescript/consistent-type-definitions": {
       "count": 1
@@ -5066,7 +5058,7 @@
   },
   "src/features/teaching/schedule/api.ts": {
     "stylistic/max-len": {
-      "count": 2
+      "count": 1
     },
     "ab/module-boundaries": {
       "count": 1
@@ -5148,7 +5140,7 @@
   },
   "src/features/teaching/schedule/grid/TeacherCell.tsx": {
     "ab/module-boundaries": {
-      "count": 3
+      "count": 2
     }
   },
   "src/features/teaching/schedule/grid/WeekGrid.tsx": {

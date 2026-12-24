@@ -21,7 +21,7 @@ export function TeacherAvailability({ me, tab, onTab }: TeacherAvailabilityProps
         idPrefix={AVAILABILITY_TABS_ID}
       />
       <TabPanel idPrefix={AVAILABILITY_TABS_ID} value={tab}>
-        {tab === 'timeOff' && <TimeOffList teacherId={me.id} />}
+        {tab === 'timeOff' && <TimeOffList teacherId={me.id} tz={me.tz} />}
         {tab === 'weekly' && v.rows.isError && <FormAlert>{t.common.error}</FormAlert>}
         {tab === 'weekly' && v.rows.isPending && <ListSkeleton />}
         {tab === 'weekly' && v.rows.data && (
