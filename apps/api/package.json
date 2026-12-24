@@ -11,6 +11,7 @@
     "mutation:word-marks": "stryker run",
     "mutation:lesson-attend": "stryker run stryker.lesson-attend.config.mjs",
     "mutation:lesson-call": "stryker run stryker.lesson-call.config.mjs",
+    "mutation:work": "stryker run stryker.work.config.mjs",
     "config:import-env": "node --env-file-if-exists=.env dist/scripts/config-import-env.js"
   },
   "dependencies": {
