@@ -31,6 +31,17 @@ describe('sales academy day calls', () => {
     ]);
   });
 
+  it('reads the week or month window of instants', async () => {
+    const range = { from: '2026-11-27T21:00:00.000Z', to: '2027-01-01T21:00:00.000Z', lessons: [] };
+    const { client, request } = clientAnswering(range);
+    const window = { from: range.from, to: range.to };
+    await expect(salesAcademyDayCalls(client).range(window)).resolves.toEqual(range);
+    const query = new URLSearchParams(window).toString();
+    expect(request).toHaveBeenCalledWith(
+      expect.objectContaining({ path: `/sales/schedule/range?${query}` }),
+    );
+  });
+
   it('reads the running lessons on the path of today', async () => {
     const { client, request } = clientAnswering([LIVE]);
     await expect(salesAcademyDayCalls(client).live()).resolves.toEqual([LIVE]);
