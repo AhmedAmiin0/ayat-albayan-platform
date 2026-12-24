@@ -2,6 +2,7 @@ import type { CrmInboxNote, CrmInboxNoteAdd, CrmInboxNotes, CrmInboxPreviewRole 
 import { Injectable } from '@nestjs/common';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { badRequest } from '@/common/http/errors';
+import { maskBody } from '@/common/rules/phone-mask';
 import {
   CrmInboxAccess,
   personOf,
@@ -14,11 +15,17 @@ import {
   type CrmNoteRow,
 } from '@/modules/messaging/numbers/crm/inbox/store';
 
-const toNote = (r: CrmNoteRow, people: ReadonlyMap<string, string>): CrmInboxNote => ({
+interface NoteReader {
+  viewer: CrmViewer;
+  people: ReadonlyMap<string, string>;
+}
+
+/** The note as its reader may read it: a teacher without its numbers. Storage keeps the text. */
+const toNote = (r: CrmNoteRow, { viewer, people }: NoteReader): CrmInboxNote => ({
   id: r.id,
   conversation_id: r.conversation_id,
   author: personOf(r.author_id, people) ?? { id: r.author_id, name: '' },
-  body: r.body,
+  body: viewer.masked ? maskBody(r.body) : r.body,
   mentions: r.mentions,
   created_at: r.created_at,
   edited_at: r.edited_at,
@@ -47,8 +54,8 @@ export class CrmNotesService {
     const viewer = this.access.viewer(input.user, input.as);
     await this.access.assertSees(viewer, input.id);
     const found = await this.notes.list(input.id);
-    const names = namesFor(viewer, await this.people.names(found.map((n) => n.author_id)));
-    const notes: CrmInboxNotes = { items: found.map((n) => toNote(n, names)) };
+    const people = namesFor(viewer, await this.people.names(found.map((n) => n.author_id)));
+    const notes: CrmInboxNotes = { items: found.map((n) => toNote(n, { viewer, people })) };
     return notes;
   }
 
@@ -64,7 +71,7 @@ export class CrmNotesService {
       body: input.body.body,
       mentions,
     });
-    const names = namesFor(viewer, await this.people.names([viewer.id]));
+    const people = namesFor(viewer, await this.people.names([viewer.id]));
     const row: CrmNoteRow = {
       ...added,
       conversation_id: input.id,
@@ -73,6 +80,6 @@ export class CrmNotesService {
       mentions,
       edited_at: null,
     };
-    return toNote(row, names);
+    return toNote(row, { viewer, people });
   }
 }
