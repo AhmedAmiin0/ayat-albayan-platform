@@ -15,8 +15,11 @@ describe('migration 20261230000110 (lead.status_changed)', () => {
     expect(event).toContain("tg_op = 'UPDATE' and new.status is not distinct from old.status");
   });
 
-  it('works only while the switch is on', () => {
-    expect(event).toContain('if not public.crm_pipeline_on() then');
+  it('works only while the switch is on, read before any guarded block', () => {
+    const on = event.indexOf('if not public.crm_pipeline_on() then');
+    expect(on).toBeGreaterThan(0);
+    expect(event.indexOf('exception when others')).toBeGreaterThan(on);
+    expect(event.slice(0, on)).not.toMatch(/\bbegin\b[\s\S]*\bbegin\b/);
   });
 
   it('has two guarded blocks: the outbox first, then the broadcast', () => {

@@ -28,6 +28,22 @@ describe('migration 20261230000100 (the board read)', () => {
     expect(cards).toContain('when v_goal or l.assigned_to = p_viewer');
   });
 
+  it('blanks a name with seven digits or more without inbox.read, Arabic digits included', () => {
+    const name = flat('crm_pipeline_name');
+    expect(name).toContain("regexp_replace(coalesce(p_name, ''), '[^0-9٠-٩۰-۹]', '', 'g'))");
+    expect(name).toContain('p_read or');
+    expect(name).toContain(') < 7');
+    expect(cards).toContain(
+      'coalesce(public.crm_pipeline_name(l.name, v_read), public.crm_pipeline_name(g.name, v_read))',
+    );
+    expect(cards).not.toContain('coalesce(nullif(btrim(l.name)');
+  });
+
+  it('reads only the asked stage on a list page, and needs both parts of a cursor', () => {
+    expect(cards).toContain('and (p_stage is null or l.status = p_stage)');
+    expect(cards).toContain('if (p_after_at is null) <> (p_after_id is null) then raise exception');
+  });
+
   it('leaves out the academy own numbers inside the read, and reads one lead on demand', () => {
     expect(cards).toContain(
       'not exists (select 1 from public.wa_numbers w where w.display_phone_e164 = l.phone_e164::text)',
