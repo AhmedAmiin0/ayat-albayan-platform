@@ -1,10 +1,10 @@
 import { Button, Icon } from '@ab/web-kit';
 import type { PeriodStepsProps } from './PeriodSteps.types';
-import { usePeriodSteps } from './use-period-steps';
+import { periodSteps } from './period-steps.helpers';
 
 /** Previous, back to the period holding today (off while it is shown), next. */
 export function PeriodSteps(props: PeriodStepsProps) {
-  const s = usePeriodSteps(props);
+  const s = periodSteps(props);
   return (
     <div className="flex flex-wrap items-center gap-2">
       <Button type="button" variant="secondary" size="sm" onClick={s.prev}>

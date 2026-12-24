@@ -2,7 +2,7 @@ import type { BodyProps } from '@/features/teaching/schedule/grid/WeekSchedule/W
 import { shownOf, withTeachers } from '@/features/teaching/schedule/view';
 
 /** The month answer filtered like the overview: the picker lists the month's teachers. */
-export function useMonthBody(props: BodyProps) {
+export function monthBody(props: BodyProps) {
   const data = props.month.data;
   const { all, shown } = shownOf(data && withTeachers(data), props.search);
   return {

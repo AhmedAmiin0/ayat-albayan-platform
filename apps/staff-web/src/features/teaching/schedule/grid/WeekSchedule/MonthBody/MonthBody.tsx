@@ -1,11 +1,11 @@
 import { LessonMonth, ViewState } from '@/features/teaching/schedule/calendar';
 import { ScheduleFilters } from '@/features/teaching/schedule/filters/ScheduleFilters';
 import type { BodyProps } from '@/features/teaching/schedule/grid/WeekSchedule/WeekSchedule.types';
-import { useMonthBody } from './use-month-body';
+import { monthBody } from './month-body.helpers';
 
 /** The month of the filtered teachers; a day, its «+n» or one of its lines opens that day. */
 export function MonthBody(props: BodyProps) {
-  const m = useMonthBody(props);
+  const m = monthBody(props);
   return (
     <>
       <ScheduleFilters

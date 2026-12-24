@@ -1,14 +1,14 @@
 import { PeriodSteps } from '@/features/teaching/schedule/period/PeriodSteps';
 import { PeriodSwitch } from '@/features/teaching/schedule/period/PeriodSwitch';
 import type { PeriodNavProps } from './PeriodNav.types';
-import { usePeriodNav } from './use-period-nav';
+import { periodNav } from './period-nav.helpers';
 
 /**
  * The period switch and the shown date on one row (they fit at 390 px), then the style switch
  * and previous, today and next.
  */
 export function PeriodNav(props: PeriodNavProps) {
-  const n = usePeriodNav(props);
+  const n = periodNav(props);
   return (
     <div className="grid gap-2">
       <div className="flex items-center gap-2">
