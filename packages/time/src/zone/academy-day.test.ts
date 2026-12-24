@@ -1,0 +1,139 @@
+import { describe, expect, it } from 'vitest';
+import { academyDay, academyDayStart } from '.';
+
+const HALF_HOUR = 30 * 60_000;
+const YEAR_2027 = Date.parse('2027-01-01T00:00:00Z');
+
+describe('the academy day turns at 03:00 on the wall clock (R-GND-02)', () => {
+  it.each([
+    {
+      name: 'Riyadh 02:59',
+      now: '2027-01-14T23:59:00Z',
+      zone: 'Asia/Riyadh',
+      day: '2027-01-14',
+      start: '2027-01-14T00:00:00.000Z',
+    },
+    {
+      name: 'Riyadh 03:00',
+      now: '2027-01-15T00:00:00Z',
+      zone: 'Asia/Riyadh',
+      day: '2027-01-15',
+      start: '2027-01-15T00:00:00.000Z',
+    },
+    {
+      name: 'Riyadh, one millisecond before',
+      now: '2027-01-14T23:59:59.999Z',
+      zone: 'Asia/Riyadh',
+      day: '2027-01-14',
+      start: '2027-01-14T00:00:00.000Z',
+    },
+    {
+      name: 'Riyadh midnight',
+      now: '2027-01-14T21:00:00Z',
+      zone: 'Asia/Riyadh',
+      day: '2027-01-14',
+      start: '2027-01-14T00:00:00.000Z',
+    },
+    {
+      name: 'Riyadh evening',
+      now: '2027-01-15T18:00:00Z',
+      zone: 'Asia/Riyadh',
+      day: '2027-01-15',
+      start: '2027-01-15T00:00:00.000Z',
+    },
+    {
+      name: 'the new year',
+      now: '2027-01-01T00:30:00Z',
+      zone: 'Africa/Cairo',
+      day: '2026-12-31',
+      start: '2026-12-31T01:00:00.000Z',
+    },
+    {
+      name: 'Cairo 03:00, clock went on at midnight',
+      now: '2027-04-30T00:00:00Z',
+      zone: 'Africa/Cairo',
+      day: '2027-04-30',
+      start: '2027-04-30T00:00:00.000Z',
+    },
+    {
+      name: 'Cairo 03:30 that night',
+      now: '2027-04-30T00:30:00Z',
+      zone: 'Africa/Cairo',
+      day: '2027-04-30',
+      start: '2027-04-30T00:00:00.000Z',
+    },
+    {
+      name: 'Cairo 02:59 that night',
+      now: '2027-04-29T23:59:00Z',
+      zone: 'Africa/Cairo',
+      day: '2027-04-29',
+      start: '2027-04-29T01:00:00.000Z',
+    },
+    {
+      name: 'New York 01:59, before the skipped hour',
+      now: '2027-03-14T06:59:00Z',
+      zone: 'America/New_York',
+      day: '2027-03-13',
+      start: '2027-03-13T08:00:00.000Z',
+    },
+    {
+      name: 'New York 03:00, right after it',
+      now: '2027-03-14T07:00:00Z',
+      zone: 'America/New_York',
+      day: '2027-03-14',
+      start: '2027-03-14T07:00:00.000Z',
+    },
+    {
+      name: 'New York 02:59 after the repeated hour',
+      now: '2027-11-07T07:59:00Z',
+      zone: 'America/New_York',
+      day: '2027-11-06',
+      start: '2027-11-06T07:00:00.000Z',
+    },
+    {
+      name: 'New York 03:00 after it',
+      now: '2027-11-07T08:00:00Z',
+      zone: 'America/New_York',
+      day: '2027-11-07',
+      start: '2027-11-07T08:00:00.000Z',
+    },
+    {
+      name: 'Athens, the first 03:00 of two',
+      now: '2027-10-31T00:00:00Z',
+      zone: 'Europe/Athens',
+      day: '2027-10-30',
+      start: '2027-10-30T00:00:00.000Z',
+    },
+    {
+      name: 'Athens, the second 03:00',
+      now: '2027-10-31T01:00:00Z',
+      zone: 'Europe/Athens',
+      day: '2027-10-31',
+      start: '2027-10-31T01:00:00.000Z',
+    },
+  ])('$name', ({ now, zone, day, start }) => {
+    expect(academyDay(Date.parse(now), zone)).toBe(day);
+    expect(academyDayStart(Date.parse(now), zone).toISOString()).toBe(start);
+  });
+
+  it('takes a Date as well as epoch ms', () => {
+    const now = new Date('2027-01-15T00:00:00Z');
+    expect(academyDay(now, 'Asia/Riyadh')).toBe('2027-01-15');
+    expect(academyDayStart(now, 'Asia/Riyadh')).toEqual(now);
+  });
+
+  it.each([
+    'Asia/Riyadh',
+    'Africa/Cairo',
+    'America/New_York',
+    'Europe/Athens',
+    'Australia/Lord_Howe',
+    'Pacific/Chatham',
+  ])('through 2027 in %s: never starts later than now, and the day never goes back', (zone) => {
+    const steps = Array.from({ length: 365 * 48 }, (_, i) => YEAR_2027 + i * HALF_HOUR);
+    const late = steps.filter((now) => academyDayStart(now, zone).getTime() > now);
+    const days = steps.map((now) => academyDay(now, zone));
+    expect(late).toEqual([]);
+    expect(days).toEqual(days.toSorted());
+  });
+});
