@@ -498,7 +498,7 @@ live map (a payload schema per kind); the `list` target of both apps
 ### Task 6: Web
 
 **Files:** `web/features/sales/pipeline/*`: `PipelinePage`, `StageBoard`, `StageColumn`, `LeadCard`,
-`StageList`, `MoveDialog`, `OwnerFilter`; routes `routes/admin/(people)/pipeline/index.tsx` and
+`StageList`, `MoveDialog`, `OwnerFilter`; routes `routes/admin/pipeline/index.tsx` and
 `routes/sales/pipeline/index.tsx` (folders: `routes/sales` is at its cap, and Task 10 adds a page
 beside the first); the nav, `ADMIN_PAGES`, and `firstAllowedPage` and `firstSalesRoute`, which skip
 a section that is off. Saving «أقسام التواصل» refreshes the public settings.
@@ -580,7 +580,7 @@ archive), `POST /crm/pipeline/deals/:id/move`; `GET /crm/pipeline/contacts?q=` f
 
 **Files:** the «إعداد خاص» cell of `SectionRow` (today static text); `web/features/sales/pipeline/`
 `DealDialog`, `DealCard`, `PipelinePicker`, `StagesPage`; the route
-`routes/admin/(people)/pipeline/stages.tsx` with its own `ADMIN_PAGES` row (`pipeline.manage`);
+`routes/admin/pipeline/stages.tsx` with its own `ADMIN_PAGES` row (`pipeline.manage`);
 «الصفقات» in the contact panel.
 
 **Produces:** the source select («حالات العملاء», «مسارات مخصصة»), read-only without
@@ -606,7 +606,7 @@ page.
 
 ### Task 12: Ship
 
-- [ ] E2e: `e2e/tests/sales/pipeline.spec.ts` (a move, a refusal, an action that books, a drag from
+- [ ] E2e: `e2e/tests/sales/crm-pipeline.spec.ts` (a move, a refusal, an action that books, a drag from
   «جديد» to «عميل مفقود / اعتذر» in RTL and in LTR, the switch off); `e2e/areas.json` (pages,
   module, SQL specs).
 - [ ] `scroll-areas.spec.ts` is at its cap: move `SIZES`, `allowedAt`, `expectOneScroller` and
