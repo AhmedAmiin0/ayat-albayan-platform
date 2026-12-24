@@ -11457,8 +11457,7 @@
       "required": [
        "id",
        "name"
-      ],
-      "additionalProperties": false
+      ]
      }
     },
     "can_move": {
@@ -11539,8 +11538,7 @@
              "required": [
               "id",
               "name"
-             ],
-             "additionalProperties": false
+             ]
             },
             {
              "type": "null"
@@ -11596,6 +11594,7 @@
            "type": "boolean"
           },
           "family": {
+           "default": "none",
            "type": "string",
            "enum": [
             "none",
@@ -11612,6 +11611,7 @@
              "type": "object",
              "properties": {
               "state": {
+               "default": "none",
                "type": "string",
                "enum": [
                 "ahead",
@@ -11650,8 +11650,7 @@
               "state",
               "starts_at",
               "ends_at"
-             ],
-             "additionalProperties": false
+             ]
             },
             {
              "type": "null"
@@ -11682,8 +11681,7 @@
              "required": [
               "at",
               "paused"
-             ],
-             "additionalProperties": false
+             ]
             },
             {
              "type": "null"
@@ -11709,6 +11707,7 @@
               ]
              },
              "kind": {
+              "default": "refused",
               "type": "string",
               "enum": [
                "current",
@@ -11719,6 +11718,7 @@
               ]
              },
              "reason": {
+              "default": null,
               "anyOf": [
                {
                 "type": "string",
@@ -11759,6 +11759,7 @@
               ]
              },
              "opens": {
+              "default": null,
               "anyOf": [
                {
                 "type": "string",
@@ -11780,11 +11781,11 @@
              "reason",
              "at",
              "opens"
-            ],
-            "additionalProperties": false
+            ]
            }
           },
           "locked": {
+           "default": "other_owner",
            "anyOf": [
             {
              "type": "string",
@@ -11818,8 +11819,7 @@
           "follow_up",
           "moves",
           "locked"
-         ],
-         "additionalProperties": false
+         ]
         }
        }
       },
@@ -11827,8 +11827,7 @@
        "stage",
        "count",
        "cards"
-      ],
-      "additionalProperties": false
+      ]
      }
     },
     "server_now": {
@@ -11845,8 +11844,7 @@
     "can_move",
     "stages",
     "server_now"
-   ],
-   "additionalProperties": false
+   ]
   }
  },
  "GET /crm/pipeline/cards": {
@@ -11975,8 +11973,7 @@
           "required": [
            "id",
            "name"
-          ],
-          "additionalProperties": false
+          ]
          },
          {
           "type": "null"
@@ -12032,6 +12029,7 @@
         "type": "boolean"
        },
        "family": {
+        "default": "none",
         "type": "string",
         "enum": [
          "none",
@@ -12048,6 +12046,7 @@
           "type": "object",
           "properties": {
            "state": {
+            "default": "none",
             "type": "string",
             "enum": [
              "ahead",
@@ -12086,8 +12085,7 @@
            "state",
            "starts_at",
            "ends_at"
-          ],
-          "additionalProperties": false
+          ]
          },
          {
           "type": "null"
@@ -12118,8 +12116,7 @@
           "required": [
            "at",
            "paused"
-          ],
-          "additionalProperties": false
+          ]
          },
          {
           "type": "null"
@@ -12145,6 +12142,7 @@
            ]
           },
           "kind": {
+           "default": "refused",
            "type": "string",
            "enum": [
             "current",
@@ -12155,6 +12153,7 @@
            ]
           },
           "reason": {
+           "default": null,
            "anyOf": [
             {
              "type": "string",
@@ -12195,6 +12194,7 @@
            ]
           },
           "opens": {
+           "default": null,
            "anyOf": [
             {
              "type": "string",
@@ -12216,11 +12216,11 @@
           "reason",
           "at",
           "opens"
-         ],
-         "additionalProperties": false
+         ]
         }
        },
        "locked": {
+        "default": "other_owner",
         "anyOf": [
          {
           "type": "string",
@@ -12254,8 +12254,7 @@
        "follow_up",
        "moves",
        "locked"
-      ],
-      "additionalProperties": false
+      ]
      }
     },
     "next_cursor": {
@@ -12276,8 +12275,7 @@
     "items",
     "next_cursor",
     "server_now"
-   ],
-   "additionalProperties": false
+   ]
   }
  },
  "GET /crm/tags": {
@@ -77958,8 +77956,7 @@
    "required": [
     "stage",
     "moved"
-   ],
-   "additionalProperties": false
+   ]
   }
  },
  "POST /crm/tags": {

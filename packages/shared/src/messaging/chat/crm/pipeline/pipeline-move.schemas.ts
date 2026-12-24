@@ -14,7 +14,7 @@ export const pipelineMoveBodySchema = z.strictObject({
 export type PipelineMoveBody = z.output<typeof pipelineMoveBodySchema>;
 
 /** 200: `moved` false when the lead was already in `to` (no audit row, no event). */
-export const pipelineMoveResultSchema = z.strictObject({
+export const pipelineMoveResultSchema = z.object({
   stage: leadStatusSchema,
   moved: z.boolean(),
 });

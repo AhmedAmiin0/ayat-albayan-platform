@@ -19,7 +19,7 @@ export const pipelineBoardQuerySchema = z.strictObject({
   owner: pipelineOwnerSchema.optional(),
 });
 
-export const pipelineStageSchema = z.strictObject({
+export const pipelineStageSchema = z.object({
   stage: leadStatusSchema,
   count: z.number().int().nonnegative(),
   cards: z.array(pipelineCardSchema),
@@ -30,7 +30,7 @@ export const pipelineStageSchema = z.strictObject({
  * `owners_shown` is false while nobody can assign (inbox and contacts both off): no filter, no
  * initial, everyone sees all.
  */
-export const pipelineBoardSchema = z.strictObject({
+export const pipelineBoardSchema = z.object({
   source: pipelineSourceSchema,
   owner: pipelineOwnerSchema,
   owners_shown: z.boolean(),
@@ -50,7 +50,7 @@ export const pipelineCardsQuerySchema = z.strictObject({
 export type PipelineCardsQuery = z.output<typeof pipelineCardsQuerySchema>;
 
 /** GET /crm/pipeline/cards: one keyset page of a stage, newest first. */
-export const pipelineCardsPageSchema = z.strictObject({
+export const pipelineCardsPageSchema = z.object({
   stage: leadStatusSchema,
   count: z.number().int().nonnegative(),
   items: z.array(pipelineCardSchema),
