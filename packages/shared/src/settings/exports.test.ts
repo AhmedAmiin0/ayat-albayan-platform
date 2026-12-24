@@ -125,7 +125,7 @@ describe('@ab/shared export surface (settings, custom config, integrations, goog
       | 'maintenance_mode' | 'teacher_student_chat_mode' | 'classroom_mushaf_enabled'
       | 'app_min_build_staff' | 'app_min_build_family'
       | 'classroom_books_enabled' | 'books_max_mb' | CrmSettingKey | 'classroom_video_enabled'
-      | 'classroom_phone_share_enabled' | 'classroom_phone_board_enabled'
+      | 'classroom_phone_share_enabled' | 'classroom_phone_board_enabled' | 'crm_pipeline_source'
     >();
     expectTypeOf<PublicSettings>().toEqualTypeOf<Pick<AcademySettings, PublicSettingKey>>();
     expectTypeOf<keyof PublicConfig>().toEqualTypeOf<PublicSettingKey | 'custom'>();

@@ -50,7 +50,7 @@ export const crmDealListQuery = (
   staleTime: CRM_PIPELINE_STALE_MS,
 });
 
-/** The «الصفقات» block of a chat's contact panel. */
+/** The deals block of a chat's contact panel. */
 export const crmDealsOfChatQuery = (
   calls: Pick<CrmDealCalls, 'ofChat'>,
   conversation: string,
