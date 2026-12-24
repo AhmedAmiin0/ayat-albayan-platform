@@ -1007,6 +1007,99 @@ export type Database = {
         };
         Relationships: [];
       };
+      pipelines: {
+        Row: {
+          id: string;
+          name: string;
+          position: number;
+          archived_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          name: string;
+          position?: number;
+          archived_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          name?: string;
+          position?: number;
+          archived_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      pipeline_stages: {
+        Row: {
+          id: string;
+          pipeline_id: string;
+          name: string;
+          position: number;
+          archived_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          pipeline_id: string;
+          name: string;
+          position?: number;
+          archived_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          pipeline_id?: string;
+          name?: string;
+          position?: number;
+          archived_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      deals: {
+        Row: {
+          id: string;
+          pipeline_id: string;
+          stage_id: string;
+          contact_id: string | null;
+          title: string;
+          archived_at: string | null;
+          stage_changed_at: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          pipeline_id: string;
+          stage_id: string;
+          contact_id?: string | null;
+          title: string;
+          archived_at?: string | null;
+          stage_changed_at?: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          pipeline_id?: string;
+          stage_id?: string;
+          contact_id?: string | null;
+          title?: string;
+          archived_at?: string | null;
+          stage_changed_at?: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       contact_tags: {
         Row: {
           contact_id: string;
@@ -7342,6 +7435,128 @@ export type Database = {
           starts_at: string;
           ends_at: string;
         }[];
+      };
+      crm_pipeline_viewer: {
+        Args: { p_contacts: boolean; p_key: string; p_viewer: string };
+        Returns: Database['public']['Enums']['user_role'] | null;
+      };
+      crm_pipeline_name: {
+        Args: { p_name: string | null; p_read: boolean };
+        Returns: string | null;
+      };
+      crm_deal_cards: {
+        Args: {
+          p_after_at: string | null;
+          p_after_id: string | null;
+          p_deal: string | null;
+          p_limit: number;
+          p_owner: string | null;
+          p_owner_mode: string;
+          p_pipeline: string;
+          p_stage: string | null;
+          p_viewer: string;
+        };
+        Returns: {
+          deal_id: string;
+          stage_id: string;
+          title: string;
+          contact_id: string | null;
+          name: string | null;
+          phone: string | null;
+          owner_id: string | null;
+          channel: Database['public']['Enums']['conversation_channel'] | null;
+          last_at: string;
+          created_at: string;
+          stage_count: number;
+        }[];
+      };
+      crm_deals_of_conversation: {
+        Args: { p_conversation: string; p_viewer: string };
+        Returns: {
+          deal_id: string;
+          pipeline_id: string;
+          pipeline_name: string;
+          stage_id: string;
+          stage_name: string;
+          title: string;
+          owner_id: string | null;
+        }[];
+      };
+      crm_deal_contacts: {
+        Args: { p_q: string; p_viewer: string };
+        Returns: {
+          contact_id: string;
+          name: string | null;
+          phone: string | null;
+          owner_id: string | null;
+        }[];
+      };
+      crm_deal_event: {
+        Args: { p_deal: string; p_from: string | null; p_to: string | null };
+        Returns: undefined;
+      };
+      crm_deal_seen: {
+        Args: {
+          p_base: Database['public']['Enums']['user_role'];
+          p_contact: string | null;
+          p_viewer: string;
+        };
+        Returns: boolean;
+      };
+      crm_deal_create: {
+        Args: {
+          p_contact: string;
+          p_pipeline: string;
+          p_stage: string;
+          p_title: string;
+          p_viewer: string;
+        };
+        Returns: { outcome: string; deal_id: string | null; stage_id: string | null }[];
+      };
+      crm_deal_move: {
+        Args: { p_deal: string; p_from: string; p_to: string; p_viewer: string };
+        Returns: { outcome: string; deal_id: string | null; stage_id: string | null }[];
+      };
+      crm_deal_update: {
+        Args: { p_archive: boolean; p_deal: string; p_title: string | null; p_viewer: string };
+        Returns: { outcome: string; deal_id: string | null; stage_id: string | null }[];
+      };
+      crm_pipelines_list: {
+        Args: { p_viewer: string };
+        Returns: {
+          pipeline_id: string;
+          pipeline_name: string;
+          pipeline_position: number;
+          stage_id: string | null;
+          stage_name: string | null;
+          stage_position: number | null;
+          open_deals: number | null;
+        }[];
+      };
+      crm_pipelines_usable: { Args: { p_except: string | null }; Returns: number };
+      crm_pipeline_save: {
+        Args: { p_id: string | null; p_name: string; p_viewer: string };
+        Returns: string | null;
+      };
+      crm_stage_save: {
+        Args: { p_id: string | null; p_name: string; p_pipeline: string | null; p_viewer: string };
+        Returns: string | null;
+      };
+      crm_pipeline_shift: {
+        Args: { p_id: string; p_step: number; p_viewer: string };
+        Returns: string | null;
+      };
+      crm_stage_shift: {
+        Args: { p_id: string; p_step: number; p_viewer: string };
+        Returns: string | null;
+      };
+      crm_pipeline_archive: {
+        Args: { p_custom: boolean; p_id: string; p_viewer: string };
+        Returns: string;
+      };
+      crm_stage_archive: {
+        Args: { p_custom: boolean; p_id: string; p_viewer: string };
+        Returns: string;
       };
       crm_phone_links: {
         Args: { p_phone: string };

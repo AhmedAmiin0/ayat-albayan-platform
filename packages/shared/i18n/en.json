@@ -11608,6 +11608,12 @@
         "not_your_lead": "Another person is the sales owner of this lead.",
         "gone": "This lead is no longer in the pipeline.",
         "failed": "The move failed. Check your connection and try again."
+      },
+      "source": {
+        "label": "Stage source",
+        "hint": "Lead statuses, or custom pipelines managed on the pipelines page.",
+        "leadStatus": "Lead statuses",
+        "custom": "Custom pipelines"
       }
     },
     "inbox": {
