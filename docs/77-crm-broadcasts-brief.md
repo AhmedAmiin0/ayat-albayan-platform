@@ -26,6 +26,9 @@ changed in the PR). Above all confirm:
 - `crm_inbox_status_follow`'s newest body (phase 5 may have replaced it after `20261229000140`).
 - `crm_inbox_scope` / `crm_inbox_holds` signatures; `crm_contacts_tag`'s per-row event helper.
 - `MessageSender.kick({ lane })` can be injected outside the inbox module; `templateStamp`.
+- `PaymentHolds.lift` and `HoldPlace` (`apps/api/src/modules/messaging/whatsapp/sender/hold/`): the
+  resume after an empty balance lifts the
+  chat line's hold from the feeder, in the worker (plan rule 9); without it a resume waits hours.
 - `int_list` can hold exactly two hours with bounds; else two `int` settings (plan «Settings»).
 - The stored `category` of `free_trial_invite` and `welcome_greeting` cannot be read from here:
   the picker depends on the sync writing it (plan rule 1).

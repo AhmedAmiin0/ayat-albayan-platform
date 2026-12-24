@@ -203,7 +203,7 @@ At the start of each feed, for the rows of this broadcast still linked to a mess
 | Cause | Detected | Broadcast | Rows still queued in messages |
 |---|---|---|---|
 | Staff press «إيقاف» | the route | `paused`, `by_staff` | cancelled (below) |
-| Empty balance | rule 6 | `paused`, `no_balance` | its held rows cancelled |
+| Empty balance | rule 6 | `paused`, `no_balance`; resume lifts the hold (rule 9) | its held rows cancelled |
 | Template not usable (paused, disabled, missing, not approved, moved off chat) | registry each feed, or a row failed with 132001/132015/132016 | `paused`, `template_unusable` | cancelled |
 | Template text edited | `template_hash` (body, footer, buttons) differs | `paused`, `template_changed` | cancelled |
 | Template quality `RED` | `message_templates.quality` | `paused`, `quality_low` | cancelled |
@@ -250,10 +250,18 @@ At the start of each feed, for the rows of this broadcast still linked to a mess
   (`S/hold/payment-hold.ts:66-70`), so these people safely go back to waiting.
 - The bell stays as it is: one push per line per day (`paymentSubject`).
 - The owner sees on the list and the report: «توقف الإرسال: نفد رصيد رقم الدردشة.», with the count
-  that did not go out and «متابعة الإرسال». After a top-up they press it; the next feed sends one
-  batch; the first success lifts the hold (`S/message.worker.ts:79`, `lane-hold.ts:76-86`), so the
-  staff templates that waited go out too. If the balance is still empty it stops again after one
-  row.
+  that did not go out and «متابعة الإرسال». After a top-up they press it.
+- The hold lives in the worker's memory until its end (30 min, doubling up to 6 h) or until a row
+  of the line is sent (`S/hold/line-holds.ts`). While it holds, a new template row is deferred
+  before its claim (`S/message.worker.ts:128-129`), and the deferred staff templates keep
+  `wa_payment_hold`, so the feeder (above) would feed nothing: a resume alone would wait for the
+  hold's end. So resume from `no_balance` also sets **`broadcasts.release_hold` (new, boolean, not
+  null, default false)**. The next pass of the feeder, which runs in the worker where the hold
+  lives, calls the sender's `PaymentHolds.lift({ line: 'chat', now })` (export it from the
+  sender's index; for a number route pass its `HoldPlace`), clears the flag in the same SQL call,
+  and feeds one batch on the following pass. The lift makes the deferred staff templates due at
+  once (`lane-hold.ts:76-86`). If the balance is still empty, the first of them is the new probe:
+  one refused send, no cost, and the broadcast pauses again at once.
 
 ### 10. Failures and bells
 
@@ -266,7 +274,7 @@ At the start of each feed, for the rows of this broadcast still linked to a mess
   copied to `broadcast_recipients.last_error_code`.
 - Retry (`POST …/retry`): recipients whose message is `failed` with a code in
   `BROADCAST_RETRY_CODES` (new: 131049, the throttling codes after their tries, `broadcast_stopped`,
-  `http_5xx`), the offer not ended. They go back to `waiting`, `try_no + 1`, and pass the full
+  and `http_500` to `http_599`, the codes `errorCode` writes, `S/send-plan.ts:50`), the offer not ended. They go back to `waiting`, `try_no + 1`, and pass the full
   re-check again (so those who wrote since are left out). The confirm says how many and advises to
   wait a day because of Meta's per-person limit.
 
@@ -408,7 +416,8 @@ Each file: what and why, `Idempotent.`, `MANUAL ROLLBACK`, `set local lock_timeo
 
 - `…100_broadcast_tables.sql`: `broadcasts (id uuid pk, name text 1–80, status text check,
   pause_reason text, wait_reason text, template_key text not null, template_hash text,
-  params jsonb not null default '{}', audience jsonb, send_at, expires_at, tested_at, created_by,
+  params jsonb not null default '{}', audience jsonb, send_at, expires_at, tested_at,
+  release_hold boolean not null default false (rule 9), created_by,
   started_by, started_at, finished_at, created_at, updated_at)` with checks: `pause_reason` iff
   paused; a non-draft has `audience`, `expires_at` and `template_hash`. No foreign key on
   `template_key` (none exists to `message_templates`, and a template rename must not fail).
@@ -553,6 +562,9 @@ counts and reasons, never a phone.
 
 - `crm_broadcast_daily_cap` (new): `int`, default 500, 1 to 10,000, owned by `crm_sections`,
   not public (the API returns it).
+- Value group: `OWNED_VALUE_GROUPS.crm` holds 8 keys once phase 5 adds `crm_pipeline_source`, and
+  `value-groups.test.ts:20-24` allows no group over 8. Both settings go in a new owned group
+  `crm_broadcasts` (new), with its words and its layout row, and the test's counts rise.
 - `crm_broadcast_hours` (new): `int_list` of two hours, default `[10, 21]`, start < end, owned by
   `crm_sections`. If `int_list` cannot hold a fixed length of two, two `int` settings instead.
 - Both read by the API only (no SQL reader, so the seed pin lists stay as they are). The settings
