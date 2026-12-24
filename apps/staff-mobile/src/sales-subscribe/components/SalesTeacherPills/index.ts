@@ -1,0 +1,1 @@
+export { SalesTeacherPills } from './SalesTeacherPills';

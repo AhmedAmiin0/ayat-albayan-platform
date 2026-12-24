@@ -12,7 +12,7 @@ export const salesKeys: SalesKeys = {
   all: sales,
   families,
   quote: (studentId, pricing, bind) => [...subscriptions, 'quote', studentId, pricing, bind],
-  teachers: () => [...subscriptions, 'teachers'],
+  teachers: (studentId) => [...subscriptions, 'teachers', studentId],
   subscriptions: (kind) => [...subscriptions, kind],
   schedule: (date, teacherId) => [...pathKey('/sales/schedule'), date, teacherId],
   scheduleRange: (window, teacherId) => [...pathKey('/sales/schedule'), 'range', window, teacherId],

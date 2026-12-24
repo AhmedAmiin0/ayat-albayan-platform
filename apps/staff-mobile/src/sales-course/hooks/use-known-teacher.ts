@@ -1,6 +1,6 @@
 import type { Program } from '@ab/catalog';
 import { teacherName } from '@ab/schedule';
-import { useBookingTeachers } from '@/booking/shared/queries';
+import { useBookingTeachers } from '@/booking';
 import { locale } from '@ab/mobile-kit';
 
 export interface KnownTeacher {
@@ -17,17 +17,21 @@ export interface KnownTeacher {
 }
 
 /** Same options as CourseTeacherStep, any gender; nothing is read without an id. */
-export function useKnownTeacher(program: Program, teacherId: string | undefined): KnownTeacher {
-  const teachers = useBookingTeachers({ program, gender: null, enabled: teacherId !== undefined });
+export function useKnownTeacher(
+  student: { id: string; program: Program },
+  teacherId: string | undefined,
+): KnownTeacher {
+  const students = teacherId === undefined ? [] : [{ id: student.id }];
+  const teachers = useBookingTeachers({ program: student.program, gender: null, students });
   const known = teacherId !== undefined;
   const found = teachers.data?.find((o) => o.id === teacherId);
-  const bookable = known && teachers.isSuccess && found?.has_availability === true;
+  const bookable = known && found?.has_availability === true;
   return {
     name: found ? teacherName(found, locale) : '',
     bookable,
     pending: known && teachers.isPending,
     failed: known && teachers.isError,
-    unavailable: known && teachers.isSuccess && !bookable,
-    refetch: () => void teachers.refetch(),
+    unavailable: known && teachers.data !== undefined && !bookable,
+    refetch: teachers.refetch,
   };
 }

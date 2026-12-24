@@ -45,7 +45,7 @@ function serve(open = [OPEN]) {
     '/sales/payment-links/quote': linkQuote({ open_packages: open }),
     '/sales/subscriptions/quote': salesQuote,
   };
-  mockApiFetch.mockImplementation(async (path: string) => reads[path] ?? familyOf(kid()));
+  mockApiFetch.mockImplementation(async (path: string) => reads[path.split('?')[0] ?? path] ?? familyOf(kid()));
   mockApiSend.mockImplementation(async (_m: string, path: string) => sends[path] ?? paymentLink());
 }
 

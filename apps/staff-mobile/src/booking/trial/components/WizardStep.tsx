@@ -16,6 +16,7 @@ import { fromPicks, NO_PICKS, picksOf } from '@/booking/shared/picks';
 import { SlotStep, type SlotStepProps } from './SlotStep';
 import { CourseDaysStep } from '@/booking/course-days';
 import type { Step } from '@/booking/trial/lib/steps';
+import { studentsOf } from '@/booking/trial/lib/draft-students';
 import { TeacherStep } from './TeacherStep';
 import type { DraftUpdate } from '@/booking/group';
 
@@ -47,6 +48,7 @@ interface WizardStepProps {
 export function WizardStep(props: WizardStepProps) {
   const { step, steps, draft, patch, go, requestId, booking } = props;
   const next = steps[steps.indexOf(step) + 1] ?? 'confirm';
+  const onNext = () => go(next);
   // A salesperson registers a trial only: no booking type to pick.
   const sales = useBookingMode() === 'sales';
   if (step === 'contact') {
@@ -60,7 +62,7 @@ export function WizardStep(props: WizardStepProps) {
           value={draft}
           withDuration={!steps.includes('package')}
           onChange={(p) => patch(p.durationMin ? { ...p, ...NO_PICKS } : p)}
-          onNext={() => go(next)}
+          onNext={onNext}
         />
       </View>
     );
@@ -70,6 +72,7 @@ export function WizardStep(props: WizardStepProps) {
       <TeacherStep
         program={draft.program}
         gender={draft.gender}
+        students={studentsOf(draft)}
         onFilter={patch}
         onPick={(teacher) => {
           patch({ teacher, ...NO_PICKS });
@@ -80,16 +83,11 @@ export function WizardStep(props: WizardStepProps) {
   }
   if (step === 'package') {
     return (
-      <PackageStep
-        value={draft}
-        onChange={(p) => patch({ ...p, ...NO_PICKS })}
-        onNext={() => go(next)}
-      />
+      <PackageStep value={draft} onChange={(p) => patch({ ...p, ...NO_PICKS })} onNext={onNext} />
     );
   }
   if (step === 'slot' && draft.teacher) {
     const slot = { teacherId: draft.teacher.id, tz: draft.tz, durationMin: draft.durationMin };
-    const onNext = () => go(next);
     const times = { slot, draft, patch, onNext };
     if (draft.kind === 'package') return <PackageTimes {...times} />;
     const onPick = (startsAt: string, outsideHours = false) => {
@@ -106,7 +104,7 @@ export function WizardStep(props: WizardStepProps) {
         chatPhone={phone.ok ? phone.e164 : null}
         value={draft.invoice}
         onChange={(invoice) => patch({ invoice })}
-        onNext={() => go(next)}
+        onNext={onNext}
       />
     );
   }

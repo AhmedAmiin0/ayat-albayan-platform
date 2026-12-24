@@ -1,0 +1,51 @@
+import { screen, waitFor } from '@testing-library/react-native';
+import { t } from '@ab/mobile-kit';
+import { mockCall } from '@ab/testing/mock-call';
+import { maryam } from '@/booking/testing/fixtures';
+import { listsFor, omar, onlyWomen } from '@/booking/testing/girls';
+import { renderWithQuery } from '@/test/query';
+import type { MakeupSource } from './makeup-draft';
+import { MakeupWizard } from './MakeupWizard';
+
+const mockApi = mockCall();
+jest.mock('@ab/mobile-kit/lib/http/api', () => ({
+  ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
+  call: (request: unknown) => mockApi.call(request),
+}));
+jest.mock('expo-router', () => ({
+  router: { back: jest.fn(), canDismiss: () => true, replace: jest.fn(), push: jest.fn() },
+}));
+
+const missedWith = (teacher: { id: string; display_name_ar: string }): MakeupSource => ({
+  lessonId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+  studentId: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+  studentName: 'سهيلة',
+  tz: 'Asia/Riyadh',
+  missedAt: '2026-09-27T14:00:00.000Z',
+  durationMin: 60,
+  teacherId: teacher.id,
+  teacherName: teacher.display_name_ar,
+});
+const keep = (name: string) =>
+  screen.queryByRole('button', { name: t.booking.mobile.keepTeacher.replace('{teacher}', name) });
+const lists = listsFor(onlyWomen);
+
+beforeEach(() => {
+  mockApi.clear();
+  mockApi.onRead(async ({ path }) => lists(path));
+});
+
+test('a man who stood in once is not offered again for a girl (R-OPEN)', async () => {
+  await renderWithQuery(<MakeupWizard source={missedWith(omar)} />);
+  expect(await screen.findByText(t.genderRule.listNote)).toBeTruthy();
+  await waitFor(() => expect(keep(omar.display_name_ar)).toBeNull());
+  expect(screen.getByText(maryam.display_name_ar)).toBeTruthy();
+});
+
+test('a teacher missing for another reason, such as the program, may still be kept', async () => {
+  const away = { id: '12121212-1212-4212-8212-121212121212', display_name_ar: 'هدى' };
+  await renderWithQuery(<MakeupWizard source={missedWith(away)} />);
+  expect(await screen.findByText(t.genderRule.listNote)).toBeTruthy();
+  await waitFor(() => expect(mockApi.reads()).toHaveLength(2));
+  expect(keep(away.display_name_ar)).toBeTruthy();
+});

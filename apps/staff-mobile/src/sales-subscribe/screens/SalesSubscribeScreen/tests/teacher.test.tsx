@@ -24,14 +24,14 @@ const creates = () =>
     .map((r): [string, string, unknown] => [r.method, r.path, r.body])
     .filter((c: unknown[]) => c[1] === '/sales/subscriptions')
     .map((c) => c[2] as Record<string, unknown>);
-const answer = (teacherId: string | null) =>
+const TEACHERS = [
+  { id: TRIAL, name: 'أبرار' },
+  { id: OTHER, name: 'هدى' },
+];
+const isTeachers = (path: string) => path.startsWith('/sales/subscriptions/teachers');
+const answer = (teacherId: string | null, teachers: unknown[] = TEACHERS) =>
   mockApi.onRead(async ({ path }) =>
-    path === '/sales/subscriptions/teachers'
-      ? [
-          { id: TRIAL, name: 'أبرار' },
-          { id: OTHER, name: 'هدى' },
-        ]
-      : familyOf(kid({ teacher_id: teacherId })),
+    isTeachers(path) ? teachers : familyOf(kid({ teacher_id: teacherId })),
   );
 const save = async () =>
   fireEvent.press(await screen.findByRole('button', { name: m.saveSubscription, disabled: false }));
@@ -52,6 +52,27 @@ test('«المعلم/ة» starts on the trial’s teacher and is sent with the p
   expect(screen.getByText(m.teacherHint)).toBeTruthy();
   await save();
   await waitFor(() => expect(creates()[0]).toMatchObject({ teacherId: TRIAL }));
+});
+
+test('a girl whose trial was with a man: he is shown as hers, never chosen beforehand (R-OPEN)', async () => {
+  const girl = { girl_list: 'women_only' };
+  answer(TRIAL, [
+    { ...TEACHERS[0], ...girl, gender: 'male', current_man: true },
+    { ...TEACHERS[1], ...girl, gender: 'female' },
+  ]);
+  await renderWithQuery(<SalesSubscribeScreen />, createTestQueryClient({ meFromApi: true }));
+  const hers = `أبرار · ${t.genderRule.hers}`;
+  expect(await screen.findByRole('radio', { name: hers, checked: false })).toBeTruthy();
+  expect(screen.getByRole('radio', { name: m.teacherNone, checked: true })).toBeTruthy();
+  const rule = `${t.genderRule.listNote} ${t.genderRule.hersNote}`;
+  expect(screen.getByText(rule)).toBeTruthy();
+  const asked = mockApi.reads().filter(({ path }) => isTeachers(path));
+  expect(asked.map(({ path }) => path)).toEqual([
+    `/sales/subscriptions/teachers?studentId=${kid().id}`,
+  ]);
+  await save();
+  await waitFor(() => expect(creates()).toHaveLength(1));
+  expect(creates()[0]).not.toHaveProperty('teacherId');
 });
 
 test('another teacher picked is sent instead', async () => {

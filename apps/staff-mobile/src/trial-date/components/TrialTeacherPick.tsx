@@ -2,10 +2,11 @@ import type { Gender, Program } from '@ab/catalog';
 import { teacherName, type BookingTeacherOption } from '@ab/schedule';
 import { useState } from 'react';
 import { View } from 'react-native';
-import { TeacherStep } from '@/booking/trial/components/TeacherStep';
+import { TeacherStep, useIsLeftOut } from '@/booking';
 import { t, locale, type, useTheme, AppText, Button } from '@ab/mobile-kit';
 
 interface TrialTeacherPickProps {
+  studentId: string;
   /** The last trial's teacher, kept with one tap; null when the student never had one. */
   current: { id: string; name: string } | null;
   /** The student's program, the filter's start (quran when unknown). */
@@ -18,6 +19,7 @@ interface TrialTeacherPickProps {
 
 /** The last trial's teacher is preselected; others use the booking's filters. */
 export function TrialTeacherPick({
+  studentId,
   current,
   program,
   gender = null,
@@ -29,10 +31,15 @@ export function TrialTeacherPick({
     program,
     gender,
   });
+  const isLeftOut = useIsLeftOut({
+    studentId,
+    program: filter.program,
+    teacherId: current?.id,
+  });
   const pick = (o: BookingTeacherOption) => onPick({ id: o.id, name: teacherName(o, locale) });
   return (
     <View style={{ gap: 12 }}>
-      {current ? (
+      {current && !isLeftOut ? (
         <View style={{ gap: 6 }}>
           <AppText
             style={{
@@ -49,6 +56,7 @@ export function TrialTeacherPick({
       ) : null}
       <TeacherStep
         {...filter}
+        students={[{ id: studentId }]}
         onFilter={(f) => setFilter((old) => ({ ...old, ...f }))}
         onPick={pick}
       />

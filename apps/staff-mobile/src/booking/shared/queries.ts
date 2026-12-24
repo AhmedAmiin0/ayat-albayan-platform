@@ -1,22 +1,51 @@
+import { joinTeacherLists, teachersFor, type TaughtChild } from '@ab/client-core';
 import type { Gender, Program } from '@ab/catalog';
-import { useQuery } from '@tanstack/react-query';
+import { useQueries, useQuery } from '@tanstack/react-query';
 import { pathKey } from '@ab/mobile-kit';
 import { bookingCallsOf } from './booking-calls';
 import { bookingPath, useBookingMode } from './booking-mode';
 
-/** GET /booking/teachers?program&gender? (docs/10 route 12; sales: /sales/booking/teachers): active teachers by name, with load. */
-export function useBookingTeachers(f: {
+interface TeachersAsked {
   program: Program;
   gender: Gender | null;
-  enabled?: boolean;
-}) {
-  const params = { program: f.program, gender: f.gender ?? undefined };
+  /** Who is to be taught; nothing is asked without one. */
+  students: readonly TaughtChild[];
+}
+
+/**
+ * GET /booking/teachers (docs/10 route 12; sales: /sales/booking/teachers): the active teachers
+ * who may teach all these children together (R-OPEN), one list asked per child.
+ */
+export function useBookingTeachers({ program, gender, students }: TeachersAsked) {
   const mode = useBookingMode();
-  return useQuery({
-    queryKey: [...pathKey(bookingPath(mode, '/teachers')), params],
-    queryFn: () => bookingCallsOf[mode].teachers(params),
-    enabled: f.enabled ?? true,
+  return useQueries({
+    queries: students.map((child) => {
+      const params = { program, gender: gender ?? undefined, ...teachersFor(child) };
+      return {
+        queryKey: [...pathKey(bookingPath(mode, '/teachers')), params],
+        queryFn: () => bookingCallsOf[mode].teachers(params),
+      };
+    }),
+    combine: joinTeacherLists,
   });
+}
+
+interface Suggested {
+  program: Program;
+  studentId: string;
+  /** The teacher of the last trial or of the missed lesson. */
+  teacherId: string | undefined;
+}
+
+/** Whether the girls' rule leaves out a teacher whom another page suggests for this student. */
+export function useIsLeftOut({ program, studentId, teacherId }: Suggested): boolean {
+  const asked = { program, gender: null };
+  const isIn = (cards: readonly { id: string }[] = []) => cards.some(({ id }) => id === teacherId);
+  const fits = useBookingTeachers({ ...asked, students: teacherId ? [{ id: studentId }] : [] });
+  const isMissing = teacherId !== undefined && fits.data !== undefined && !isIn(fits.data);
+  // A teacher of another program is missing too: only the list for everybody tells them apart.
+  const all = useBookingTeachers({ ...asked, students: isMissing ? [{}] : [] });
+  return isIn(all.data);
 }
 
 interface SlotsParams {

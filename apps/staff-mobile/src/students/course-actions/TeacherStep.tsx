@@ -1,3 +1,5 @@
+import { teacherListKind, teacherListNote, teacherWithTag } from '@ab/client-core';
+import type { TeacherCard } from '@ab/schedule';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { t, Button, ErrorLine } from '@ab/mobile-kit';
@@ -18,7 +20,7 @@ interface TeacherStepProps {
   onPick: (pick: TeacherPick) => void;
 }
 
-interface Option {
+interface Option extends TeacherCard {
   id: string;
   display_name_ar: string;
 }
@@ -41,10 +43,13 @@ export function TeacherStep({ studentId, currentId, onPick }: TeacherStepProps) 
   const others = options.data.filter((o) => o.id !== currentId);
   const lines = pickLines(current, others.find((o) => o.id === picked));
   const pick = (keep: boolean) => (picked ? onPick({ teacherId: picked, keep, lines }) : undefined);
+  const words = t.genderRule;
+  const rule = teacherListNote(teacherListKind(options.data), words);
   const head = [
     ...(current ? [`${c.current}: ${current.display_name_ar}`] : []),
     c.pick,
     ...(others.length === 0 ? [c.noTeachers] : []),
+    ...(rule ? [rule] : []),
   ];
   return (
     <View style={{ gap: 12 }}>
@@ -53,7 +58,7 @@ export function TeacherStep({ studentId, currentId, onPick }: TeacherStepProps) 
         <Button
           key={o.id}
           variant={picked === o.id ? 'primary' : 'secondary'}
-          label={o.display_name_ar}
+          label={teacherWithTag({ name: o.display_name_ar, card: o, words })}
           onPress={() => setPicked(o.id)}
         />
       ))}
