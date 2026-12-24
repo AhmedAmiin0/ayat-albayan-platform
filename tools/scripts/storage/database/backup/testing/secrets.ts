@@ -1,9 +1,11 @@
 // Invented values in the places where the real ones would stand, and the check that none of them
 // reached the log: every log of the repository is public.
 import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
 
 export const DB_URL = 'postgresql://person.ref:s3cret-pass@db.example.com:5432/postgres';
-export const RECIPIENT = 'age1owner';
+/** The owner's public keys, where the scripts find them by themselves. */
+export const OWNER_KEYS = fileURLToPath(new URL('../../owner-keys.txt', import.meta.url));
 export const STORE_URL = 'https://account-id.store.example.com';
 const STORE_KEY_ID = 'copy-key-id';
 const STORE_KEY = 'top-s3cret-value';

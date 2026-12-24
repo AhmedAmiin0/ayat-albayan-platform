@@ -4,8 +4,9 @@ import assert from 'node:assert/strict';
 import { runScript } from './run-script.ts';
 import type { ScriptRun } from './run-script.types.ts';
 import { assertNothingLeaked } from './secrets.ts';
+import { aPublicKey } from './public-key.ts';
 
-export const KEY = `age1${'q'.repeat(58)}`;
+export const KEY = aPublicKey();
 const RUN = { GITHUB_REPOSITORY: 'o/r', GITHUB_RUN_ID: '77', GITHUB_RUN_ATTEMPT: '2' };
 export const ENV = { ...RUN, GH_TOKEN: 'token', LIMIT: '2' };
 export const NAME = 'restore-key-77-2';

@@ -8,6 +8,7 @@ set -uo pipefail
 export LC_ALL=C LIMIT="${LIMIT:-180}"
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$here/../keys.sh"
 key="$RUNNER_TEMP/test-lock/recipient.txt"
 
 without() {
@@ -29,7 +30,7 @@ timeout 60 gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name "
 
 # One wrong sign in it and age would refuse the whole dump, so it is tried on an empty text first.
 recipient="$(cat "$key" 2> /dev/null)"
-[ "$(cat "$key" 2> /dev/null | wc -c)" = 63 ] && [[ "$recipient" =~ ^age1[0-9a-z]{58}$ ]] &&
+[ "$(cat "$key" 2> /dev/null | wc -c)" = 1960 ] && is_public_key "$recipient" &&
   age -r "$recipient" < /dev/null > /dev/null 2>&1 || without "what came is no public key"
 
 echo "recipient=$recipient" >> "$GITHUB_OUTPUT"

@@ -27,13 +27,19 @@ here is the only one. GitHub makes it, so it does not depend on Supabase
   them in step 13, before anybody deletes the project.
 - Copies from before the end of December 2026 are smaller: only `public` and `auth`, without the
   rights and without a vault file. The scripts of «Restore» refuse them.
+- Copies made before the key was changed in December 2026 are locked with the key of November 2026.
+  They need that old file and stay closed without it.
 
 **Safety.** The repository is public, so anybody can download the file from GitHub. Without your
-key it is noise. When the copy is made, the open data only flows through a pipe into the lock; it is
-never written to a disk. The log shows file names, sizes and numbers. It never shows a secret key, a
-row, or the address of the database or of the second company. The address of our own MinIO can be
-read there. On the day of the weekly test the database file gets a second lock. Its key lives for
-that one run only.
+key it is noise. The lock is the newest kind of the program age, which is made to stay shut also for
+the computers of later years. Your public key stands in the repository, in the file
+`tools/scripts/storage/database/owner-keys.txt`. It can lock a copy, but never open one.
+
+When the copy is made, the open data only flows through a pipe into the lock; it is never written to
+a disk. The log shows file names, sizes and numbers. It never shows a secret key, a row, or the
+address of the database or of the second company. The address of our own MinIO can be read there. On
+the day of the weekly test the database file gets one more lock. Its key lives for that one run
+only.
 
 ## When
 
@@ -77,7 +83,10 @@ got their file.
 
 | The line says                                                                        | What to do                                                                                                                                                                                                                                                                      |
 | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `the copy is required … but a setting is missing`                                    | A secret or variable was deleted. Put it back («Switch it on»).                                                                                                                                                                                                                 |
+| `the copy is required … but a setting is missing`                                    | The secret with the address of the database was deleted, or `owner-keys.txt` holds no public key. Put it back («Switch it on»).                                                                                                                                                 |
+| `line … of … is a SECRET key …`                                                      | The secret half stands in `owner-keys.txt`, so in the public repository. It is burnt, also after you remove the line. Make a new pair at once («The key is lost», step 2) and delete the files `db-backup-<run id>` that this key opens: anybody can open them now.             |
+| `line … of … is no public key of the new kind …`                                     | Somebody changed `owner-keys.txt`, and the line is broken or was made with an old age. Nothing is copied until it is right. «Switch it on», step 1, shows how to copy the line.                                                                                                 |
+| `the age that came is not the pinned one …`                                          | The program that locks the copy is not the file we expect, so it was not started. Ask for help the same day.                                                                                                                                                                    |
 | `GitHub did not give the last runs …`, `the list of the last runs cannot be right …` | Nothing. The next start tries again. Every start for a day: ask for help. A start by hand reads the same list and stops too.                                                                                                                                                    |
 | `pg_dump or age failed …`, `pg_dump wrote nothing`                                   | Once: nothing. Twice in a row: is the Supabase project running? Was its password changed? Then renew the address in the secret.                                                                                                                                                 |
 | `the vault's entries are in no copy …`                                               | The database itself is safe. If it comes again the next day, look in «التكاملات» whether the keys are still there.                                                                                                                                                               |
@@ -130,8 +139,8 @@ The copy of the last green test is still there: every copy stays for 90 days.
 | `the checksum of the copy does not fit …`, `the copy came without its checksum`, `there must be exactly one copy to open …`, `the opened copy cannot be read …`                                                                                                                                                                                                                                                                                                                               | The file on GitHub is damaged or not whole. Start the workflow by hand once. Red again: ask for help.                                                                                                                                                                                                                               |
 | `the opened copy was not removed …`, `the local database with the restored rows is still there …`                                                                                                                                                                                                                                                                                                                                                                                             | GitHub throws the whole computer away after the job, so nothing stays. Every time: ask for help.                                                                                                                                                                                                                                    |
 | `the local database …`, `the copy does not tell …`, `the database to fill …`, `no key for this run …`, `the file … has an odd name`                                                                                                                                                                                                                                                                                                                                                           | GitHub's computer or its network. Once: nothing.                                                                                                                                                                                                                                                                                    |
-| `zod could not be installed`, `the Supabase program could not be fetched`                                                                                                                                                                                                                                                                                                                                                                                                                     | The package server did not answer. Once: nothing.                                                                                                                                                                                                                                                                                   |
-| `the Supabase program that came is not the one of pnpm-lock.yaml`, `pnpm-lock.yaml names no Supabase program …`                                                                                                                                                                                                                                                                                                                                                                               | The file that came is not the one we expect, so it was not started. Ask for help the same day.                                                                                                                                                                                                                                      |
+| `zod could not be installed`, `the Supabase program could not be fetched`, `age could not be fetched`                                                                                                                                                                                                                                                                                                                                                                                         | The package server did not answer. Once: nothing.                                                                                                                                                                                                                                                                                   |
+| `the Supabase program that came is not the one of pnpm-lock.yaml`, `pnpm-lock.yaml names no Supabase program …`, `the age that came is not the pinned one …`                                                                                                                                                                                                                                                                                                                                  | The file that came is not the one we expect, so it was not started. Ask for help the same day.                                                                                                                                                                                                                                      |
 | `the rows of … cannot be read`, `the tables of … cannot be read`, `the list of migrations in …`, `the links cannot be counted …`, `what stands outside …`, `the schema wa_import cannot be read …`, `the rights of the schema wa_import …`, `the restored database does not tell its roles …`, `the moment from which …`, `the restored rows cannot be asked …`, `… lines of the answer about the keys cannot be read`, `the text …`, `there is no table in this text`, `unexpected fault: …` | A part of the test did not get its answer, or did not understand it. Once: nothing. Two days in a row: ask for help.                                                                                                                                                                                                                |
 | Any other red line, or a red step without one                                                                                                                                                                                                                                                                                                                                                                                                                                                 | For example an install that failed, or a step that ran out of its time. Once: nothing. Two days in a row: ask for help.                                                                                                                                                                                                             |
 
@@ -192,6 +201,7 @@ this job alone. Nowhere else. The job has no address and no secret key of the pl
 reach the live database, and it starts neither the api nor the worker, so nothing can be sent. At
 the end the rows and the key of this run are removed. Then GitHub throws the computer away. From npm
 only two things come to this computer: the program that starts the database, and one small package.
+The program age comes from its makers, and only the very file that we know is started.
 
 **What the log shows.** How many tables and rows were compared, and how many differences there are.
 For a difference: its kind and the name of the table, if that name stands in our public migrations.
@@ -210,12 +220,62 @@ last stands in «Restore», steps 5 to 14.
 
 ## Switch it on (owner, once)
 
-1. On a trusted computer install age (`brew install age`, `apt install age`), then run
-   `age-keygen -o ayat-backup.key`. It prints `Public key: age1…`. **Keep `ayat-backup.key`
-   offline**: in your password manager, and on paper or a USB stick. Without it no copy can ever be
-   opened, and nobody else has it.
+1. **Make your key**, on your own Windows computer. Open PowerShell and install the program age:
+
+   ```powershell
+   winget install --id FiloSottile.age
+   ```
+
+   Close that window and open a **new** PowerShell window. Only a new one finds the program. Make a
+   folder for the key and go into it:
+
+   ```powershell
+   mkdir "$HOME/ayat-backup"
+   cd "$HOME/ayat-backup"
+   ```
+
+   Good: the line where you type now begins with `PS` and ends in `ayat-backup>`. Is something red?
+   Then stop, and do not make the key. `already exists` means that you made this folder before: go to
+   «The key is lost», step 2.
+
+   Now make the key:
+
+   ```powershell
+   age-keygen -o ayat-backup.key
+   ```
+
+   Good: `Public key: age1pq1…` and very many more letters. Before it stands a warning about a
+   `world-readable file`. On Windows it always comes and means nothing here.
+
+   - `file exists`: stop. An older key is there, and no new one was made. Go to «The key is lost»,
+     step 2.
+   - No `pq1` after `age1`: the program is too old. Run these two lines, then make the key again:
+
+     ```powershell
+     winget upgrade --id FiloSottile.age
+     rm ayat-backup.key
+     ```
+
+   Now copy the **public** half, and only that:
+
+   ```powershell
+   age-keygen -y ayat-backup.key | clip
+   ```
+
+   - Paste it to the developer. It is one line of 1959 characters, and everybody may see it. It goes
+     into the file `tools/scripts/storage/database/owner-keys.txt` by a pull request, one key a line.
+     You read and merge that one yourself. With a second key there, a second person can open every
+     new copy too. The log of each copy says how many keys of the file open it.
+   - **The file `ayat-backup.key` stays with you.** Never send it, never paste the line in it that
+     begins with `AGE-SECRET-KEY`. Not to a developer, not in a chat, not on GitHub.
+   - **Keep the file in two places, one of them off this computer**: a USB stick, or paper. Without
+     it no copy can ever be opened, and nobody else has it.
+     - Stick: `explorer .` opens the folder. Copy the file from there to the stick.
+     - Paper: `notepad ayat-backup.key` shows the file. Write down only its last line, by hand. It
+       begins with `AGE-SECRET-KEY-PQ-1` and has 77 characters. Do not copy it with the mouse. Then
+       close the window.
+
 2. GitHub → Settings → Environments → `db-backup`, Deployment branches = `develop`:
-   - Variable `BACKUP_AGE_RECIPIENT`: the public key `age1…`.
    - The address of the database: the repository secret `STAGING_DATABASE_URL` is used by itself. A
      secret `SUPABASE_DB_URL` here wins over it (Supabase → Connect → **Session pooler**, with the
      password filled in).
@@ -229,8 +289,47 @@ last stands in «Restore», steps 5 to 14.
    the run holds its file `db-backup-<run id>`, set the repository **variable** `BACKUP_REQUIRED` =
    `true`. From then on a missing setting is a red run, not a quiet notice.
 
-**Switch it off:** delete the variables `BACKUP_REQUIRED` and `BACKUP_AGE_RECIPIENT`, or disable the
-workflow in the Actions tab.
+**Switch it off:** Actions → `db-backup` → **Disable workflow**. Leave your key in its file. When you
+have a watcher, pause its check too, or it writes to you after 30 hours.
+
+### The key is lost
+
+**What is lost:** every copy that was locked with this key, at all three places. Nobody can open
+them any more, not we and not the makers of the program.
+
+**What is not lost:** the live database. The platform runs on, and nobody notices anything. But until
+the next new copy there is **no** backup. So do this today:
+
+1. Look once more at both places where the file or the paper should be.
+2. Make a new pair. When the old file is still in its folder, the program makes no new one, and you
+   would hand out the old key again. So give the old file another name first, in PowerShell:
+
+   ```powershell
+   cd "$HOME/ayat-backup"
+   ren ayat-backup.key ayat-backup-old.key
+   ```
+
+   - `cd` is red: this computer has no such folder. Do «Switch it on», step 1, from its beginning.
+   - Only `ren` is red: when no `ayat-backup.key` is there, go on. When there is one, the name
+     `ayat-backup-old.key` is taken: use another one.
+   - Keep the old file. It still opens the old copies. On the USB stick give it the new name too.
+
+   Then do «Switch it on», step 1, from «Now make the key». In `owner-keys.txt` the new public line
+   takes the place of the old one, by a pull request. It must show one line out and one line in. When
+   it shows no change, you copied the old key again.
+
+3. When that is merged: Actions → `db-backup` → Run workflow, with the box for the restore test
+   ticked. This makes the first copy for the new key.
+4. Open that copy once with the new file: «Every month», second box. No second company yet? Then
+   take the database from GitHub: «Restore», step 3, with `--event workflow_dispatch` in place of
+   `--event schedule`, because you started this copy by hand. There is one `OK` then, and you leave
+   out the line with `names.sh`.
+
+Leave the old copies where they are. They are deleted by themselves after 90 days, and they open
+again if the old file turns up.
+
+**Did somebody else see the secret line?** Then do steps 2 to 4 as well, and delete the old files
+`db-backup-<run id>` on GitHub (Actions → the run → Artifacts). Whoever has the line can open them.
 
 ### Second company
 
@@ -332,7 +431,7 @@ A computer of your own with **Ubuntu 24.04** (on Windows: inside WSL). It needs 
 
 ```sh
 export R="$PWD/tools/scripts/storage/database/restore"
-bash "$R/../tools.sh"                             # the programs of PostgreSQL 17, age and jq
+bash "$R/../tools.sh"                             # the programs of PostgreSQL 17, age 1.4.0 and jq
 bash "$R/install.sh"                              # what the scripts need. Ends with a number
 
 export PATH="/usr/lib/postgresql/17/bin:$PATH"
@@ -341,6 +440,11 @@ export COPY="$HOME/restore-copy"                  # new. Holds the locked files
 export KEY="$HOME/ayat-backup.key"                # your key file. Never inside WORK
 mkdir "$COPY"
 ```
+
+- Take the age that `tools.sh` brings. The one of `apt install age` is too old for your key.
+- **Your key file** must stand at `$KEY`. From Windows into WSL:
+  `cp /mnt/c/Users/<your name>/ayat-backup/ayat-backup.key "$KEY"`. From paper: a text file with only
+  the secret line in it is enough, in capital letters as on the paper.
 
 ### 3. Get the files
 
@@ -362,8 +466,8 @@ gh run download <run id> -n db-backup-<run id> -D "$COPY"
 - When `gh` finds no file of that name, this run made no copy. Take the run before it. A red run can
   hold a good copy.
 - A copy that was started by hand stands under `--event workflow_dispatch`.
-- **Never take the file of a pull request.** The public key stands in the log. So a stranger can
-  lock a file with it that your key opens like a real one.
+- **Never take the file of a pull request.** Your public key stands in the repository. So a stranger
+  can lock a file with it that your key opens like a real one.
 
 **The vault,** and the database too when GitHub does not answer: folder `nightly/` at the second
 company (sign in to the account), or in our MinIO (docs/45 §7 shows how to open it).
@@ -657,9 +761,11 @@ Good: `… let go`.
    bash "$R/clean.sh" && rm -rf "$COPY"
    ```
 
-   Good: no red line. It removes the opened copy and the database on this computer. Then close the
-   terminal and put the key back to its offline place: delete the file `$KEY` when you copied it
-   from the password manager, or take the stick out.
+   Good: no red line. It removes the opened copy and the database on this computer.
+
+   **Then take your key away again,** before you close the terminal. Did you copy the file to `$KEY`,
+   or type it in from paper? Delete it there: `rm "$KEY"`. Does `$KEY` name the file on the USB stick
+   itself? Delete nothing, and take the stick out. Now close the terminal.
 
 3. The old id of the project and the old host of its address still stand in the code, for example in
    `packages/db/supabase/config.toml` and as a fallback in some workflows. Let a developer search
@@ -712,9 +818,10 @@ The machine opens and compares a copy every week. These things only you can chec
       Good: two times `OK`, then `… is open: … entries`, then
       `the names of the saved keys are open`.
 
-      **Then take your key away again.** Close the terminal. When you copied the key from the
-      password manager, delete the file `$KEY`. When it came from the USB stick, take the stick out.
-      This key opens every copy that anybody can download from GitHub.
+      **Then take your key away again,** before you close the terminal. Did you copy the file to
+      `$KEY`, or type it in from paper? Delete it there: `rm "$KEY"`. Does `$KEY` name the file on the
+      USB stick itself? Delete nothing, and take the stick out. Now close the terminal. This key opens
+      every copy that anybody can download from GitHub.
 
 - [ ] MinIO holds the four files of the last two days (docs/45 §7 shows how to look).
 - [ ] Supabase → Usage: is the number in `DB_OTHER_PROJECTS_MB` still right?
@@ -738,6 +845,13 @@ The scripts and their tests: `tools/scripts/storage/database/`.
 - `restore/`: the scripts of «Restore» and of the weekly test. They are the same files. `sql/` holds
   what the scripts ask, and what a person runs by hand at the new project. `install.sh` brings only
   what they need: beside an opened copy no other package has a place.
+- `owner-keys.txt`: the public keys that lock every copy. `keys.sh` says what a public key is. The
+  step `Check the switch` reads the file before each copy, and `backup/tests/owner-keys.test.ts`
+  before each merge: without a key in it, that test is red. A pull request that changes one of the
+  two does not merge itself on the label `priority` or `reviewed`: the owner merges it
+  (`tools/scripts/automerge/reviewed.ts`).
+- `tools.sh` brings age from its own release, pinned by its version and by one SHA-256 for each kind
+  of computer. The package of Ubuntu does not know the kind of key we use.
 - `.github/workflows/db-restore-check.yml` runs all of it with invented rows on each pull request
   that touches these files, breaks the database in many ways, and wants each of them found. Its job
   `lock` proves that the lock of the test finds its way to the job that makes the copy.

@@ -81,7 +81,7 @@ test('the lock of the test opens the copy and the names, never the keys of the v
     JSON.stringify([step.env, step.run, step.with]).includes('steps.lock.'),
   );
   assert.deepEqual(holding.map(nameOf), ['Dump and encrypt', NAMES]);
-  assert.deepEqual(Object.keys(stepOf('dump', VAULT).env), ['DB_URL', 'AGE_RECIPIENT', 'NAME']);
+  assert.deepEqual(Object.keys(stepOf('dump', VAULT).env), ['DB_URL', 'NAME']);
 });
 
 test('each has its own time, which the wait for the lock never reaches', () => {

@@ -3,18 +3,22 @@ import assert from 'node:assert/strict';
 import { readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { aPublicKey, OLD_KIND } from '../../backup/testing/public-key.ts';
 import { runRestore } from '../testing/run-restore.ts';
 import type { RestoreRun } from '../testing/run-restore.types.ts';
 import { assertRed, TELLTALE } from '../testing/telltale.ts';
 
-const PUBLIC = `age1${'q'.repeat(58)}`;
-const SECRET = 'AGE-SECRET-KEY-1INVENTED';
-const MAKES = [
-  'case "$1" in',
-  `-o) echo 'Public key: ${PUBLIC}' >&2; echo '${SECRET}' > "$2" ;;`,
-  `-y) grep -q SECRET "$2" && echo '${PUBLIC}' ;;`,
-  'esac',
-].join('\n');
+const PUBLIC = aPublicKey();
+const SECRET = 'AGE-SECRET-KEY-PQ-1INVENTED';
+/** age-keygen 1.3, which makes a key of the old kind unless it is told `-pq`. */
+const makes = (publicHalf: string): string =>
+  [
+    'case "$1 $2" in',
+    `"-pq -o") echo 'Public key: ${publicHalf}' >&2; echo '${SECRET}' > "$3" ;;`,
+    `-y*) grep -q SECRET "$2" && echo '${publicHalf}' ;;`,
+    'esac',
+  ].join('\n');
+const MAKES = makes(PUBLIC);
 
 const mode = (run: RestoreRun, path: string): number =>
   statSync(join(run.folder, path)).mode & 0o777;
@@ -54,7 +58,9 @@ test('a new folder gets the sign that lets clean.sh remove it', () => {
 });
 
 test('a failing program, or an answer that is no public key: red, nothing to hand out', () => {
-  const answers = [TELLTALE, 'echo x > "$2"', `echo '${SECRET}'; echo '${SECRET}' > "$2"`];
+  const odd = [OLD_KIND, `${PUBLIC}q`, PUBLIC.slice(0, -1), `${PUBLIC}\n${PUBLIC}`, ''];
+  const says = [TELLTALE, 'echo x > "$3"', `echo '${SECRET}'; echo '${SECRET}' > "$3"`];
+  const answers = [...says, ...odd.map(makes)];
   for (const answer of answers) {
     const run = runRestore('key.sh', { programs: { 'age-keygen': answer } });
     assertRed(run, /no key for this run/);

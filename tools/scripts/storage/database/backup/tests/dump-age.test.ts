@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { anAgeKey, NO_AGE, openWith } from '../testing/age.ts';
+import { anAgeKey, anOwnerFile, NO_AGE, openWith } from '../testing/age.ts';
 import { runScript } from '../testing/run-script.ts';
 import type { ScriptRun } from '../testing/run-script.types.ts';
 import { DB_URL } from '../testing/secrets.ts';
@@ -10,9 +10,9 @@ import { DB_URL } from '../testing/secrets.ts';
 const PLAIN = Buffer.concat([Buffer.from('PGDMP\0\x01rows'), Buffer.alloc(3_000_000)]);
 const PG_DUMP = "printf 'PGDMP\\000\\001rows'; head -c 3000000 /dev/zero";
 
-const dump = (recipients: Record<string, string>): ScriptRun =>
+const dump = (OWNER_KEYS: string, more: Record<string, string> = {}): ScriptRun =>
   runScript('dump.sh', {
-    env: { DB_URL, PG_DUMP: 'pg_dump', ...recipients },
+    env: { DB_URL, PG_DUMP: 'pg_dump', OWNER_KEYS, ...more },
     programs: { pg_dump: PG_DUMP },
   });
 
@@ -26,26 +26,32 @@ test(
   { skip: NO_AGE },
   () => {
     const owner = anAgeKey();
-    const file = lockedFile(dump({ AGE_RECIPIENT: owner.recipient }));
+    const file = lockedFile(dump(anOwnerFile(owner.recipient)));
     assert.ok(openWith(owner, file)?.equals(PLAIN));
     assert.equal(openWith(anAgeKey(), file), undefined);
   },
 );
 
-test(
-  'with a test key beside it, each of the two keys opens the same file',
-  { skip: NO_AGE },
-  () => {
-    const [owner, tester] = [anAgeKey(), anAgeKey()];
-    const recipients = { AGE_RECIPIENT: owner.recipient, TEST_RECIPIENT: tester.recipient };
-    const file = lockedFile(dump(recipients));
-    for (const key of [owner, tester]) assert.ok(openWith(key, file)?.equals(PLAIN));
-  },
-);
+test('two keys in the file and one of the test: each of them alone opens', { skip: NO_AGE }, () => {
+  const [owner, second, tester] = [anAgeKey(), anAgeKey(), anAgeKey()];
+  const keys = anOwnerFile(owner.recipient, second.recipient);
+  const file = lockedFile(dump(keys, { TEST_RECIPIENT: tester.recipient }));
+  for (const key of [owner, second, tester]) assert.ok(openWith(key, file)?.equals(PLAIN));
+});
 
-test('a public key with a typing error is red and leaves no file', { skip: NO_AGE }, () => {
-  const run = dump({ AGE_RECIPIENT: 'age1typo' });
-  assert.equal(run.status, 1, run.log);
-  assert.match(run.log, /^::error::pg_dump or age failed/);
-  assert.deepEqual([run.files, run.outputs], [{}, {}]);
+test('a key with a typing error, or no key at all, is red, no file', { skip: NO_AGE }, () => {
+  const { recipient } = anAgeKey();
+  const typo = recipient.replace(/.$/, (sign) => (sign === 'q' ? 'p' : 'q'));
+  // Never a copy that only the test could open: its key dies with the run.
+  for (const [keys, more] of [
+    [anOwnerFile(typo), {}],
+    [anOwnerFile(), {}],
+    [anOwnerFile(), { TEST_RECIPIENT: recipient }],
+    ['/nowhere/owner-keys.txt', { TEST_RECIPIENT: recipient }],
+  ] as const) {
+    const run = dump(keys, more);
+    assert.equal(run.status, 1, run.log);
+    assert.match(run.log, /^::error::pg_dump or age failed/);
+    assert.deepEqual([run.files, run.outputs], [{}, {}]);
+  }
 });

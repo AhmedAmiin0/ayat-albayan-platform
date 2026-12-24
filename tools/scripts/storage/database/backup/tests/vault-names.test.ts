@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { NAME } from '../testing/a-copy.ts';
-import { anAgeKey, NO_AGE, openWith } from '../testing/age.ts';
+import { anAgeKey, anOwnerFile, NO_AGE, openWith } from '../testing/age.ts';
 import { LOCK, opened } from '../testing/lock.ts';
 import { runScript } from '../testing/run-script.ts';
 import type { ScriptRun } from '../testing/run-script.types.ts';
-import { assertNothingLeaked, DB_URL, RECIPIENT, TELLTALE } from '../testing/secrets.ts';
+import { assertNothingLeaked, DB_URL, OWNER_KEYS, TELLTALE } from '../testing/secrets.ts';
 
 const TESTER = 'age1test';
 const FILE = `names/${NAME}.names.age`;
@@ -16,7 +16,7 @@ const GOOD = `printf '${NAMES.replaceAll('\n', String.raw`\n`)}'`;
 
 function list(programs: Record<string, string>, more: Record<string, string> = {}): ScriptRun {
   // The owner's key is here only to prove that the script does not take it.
-  const env = { DB_URL, AGE_RECIPIENT: RECIPIENT, TEST_RECIPIENT: TESTER, PSQL: 'psql', NAME };
+  const env = { DB_URL, OWNER_KEYS, TEST_RECIPIENT: TESTER, PSQL: 'psql', NAME };
   return runScript('vault-names.sh', {
     env: { ...env, ...more },
     programs: { age: LOCK, ...programs },
@@ -85,7 +85,7 @@ test('the real lock opens for the test and for no other key', { skip: NO_AGE }, 
   const [owner, tester] = [anAgeKey(), anAgeKey()];
   const env = {
     ...{ DB_URL, PSQL: 'psql', NAME },
-    AGE_RECIPIENT: owner.recipient,
+    OWNER_KEYS: anOwnerFile(owner.recipient),
     TEST_RECIPIENT: tester.recipient,
   };
   const run = runScript('vault-names.sh', { env, programs: { psql: GOOD } });

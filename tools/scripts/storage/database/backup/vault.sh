@@ -1,17 +1,18 @@
 #!/usr/bin/env bash
 # db-backup.yml, step «Lock the vault's entries» (docs/backups.md): the platform's keys, which the
-# dump does not hold. In: DB_URL AGE_RECIPIENT PSQL NAME (of the dump, from dump.sh or fetched.sh);
-# TEST_RECIPIENT, a second lock for the restore test.
+# dump does not hold, locked for the keys of owner-keys.txt. In: DB_URL PSQL NAME (of the dump, from
+# dump.sh or fetched.sh); TEST_RECIPIENT, one more lock, for the restore test.
 # Files: vault/<NAME>.vault.age and its .sha256. Never in backup/: that folder becomes a public
 # file of the run, and this one goes to the private stores only.
 set -euo pipefail
 umask 077
+source "$(dirname "${BASH_SOURCE[0]}")/../keys.sh"
 export PGCONNECT_TIMEOUT=20
 
 file="${NAME:?}.vault.age"
 locked="$RUNNER_TEMP/$file"
 errors="$RUNNER_TEMP/vault.err"
-recipients=(-r "$AGE_RECIPIENT" ${TEST_RECIPIENT:+-r "$TEST_RECIPIENT"})
+recipients=(-R "$OWNER_KEYS" ${TEST_RECIPIENT:+-r "$TEST_RECIPIENT"})
 
 # The programs' own words may carry the address or a value: they never reach the log.
 ask() {

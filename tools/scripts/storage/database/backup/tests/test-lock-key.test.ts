@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { anAgeKey, NO_AGE } from '../testing/age.ts';
+import { OLD_KIND } from '../testing/public-key.ts';
 import { TELLTALE } from '../testing/secrets.ts';
 import { assertWithout, GH, KEY, lock } from '../testing/test-lock-trial.ts';
 
@@ -26,8 +27,13 @@ test('anything but one public key is refused', () => {
     `${KEY.slice(0, -1)}\n`,
     `${KEY.toUpperCase()}\n`,
     `${KEY.slice(0, -1)}é\n`,
-    `AGE-SECRET-KEY-1${'Q'.repeat(58)}\n`,
-    `${KEY.slice(0, 40)}\nname=x${'q'.repeat(15)}\n`,
+    `${KEY.slice(0, -2)}é\n`,
+    // One such lock beside the owner's, and age would lock nothing at all.
+    `${OLD_KIND}\n`,
+    `${KEY.slice(0, -1)}b\n`,
+    `AGE-SECRET-KEY-PQ-1${'Q'.repeat(58)}\n`,
+    // A second line of the right length would set an output of the step.
+    `${`${KEY.slice(0, 40)}\nname=x`.padEnd(KEY.length, 'q')}\n`,
     'ssh-ed25519 AAAA\n',
   ];
   for (const text of odd) assertWithout(lock({ 'key.txt': text }), /no public key/);

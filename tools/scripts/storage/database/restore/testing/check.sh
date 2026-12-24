@@ -54,9 +54,10 @@ fill_source() {
 make_copy() {
   local night="$here/../../backup"
   saved_keys > "$WORK/keys-before.txt"
-  AGE_RECIPIENT="$(age-keygen 2> /dev/null | age-keygen -y)"
+  OWNER_KEYS="$WORK/owner-keys.txt"
+  { echo "# An invented owner"; age-keygen -pq 2> /dev/null | age-keygen -y; } > "$OWNER_KEYS"
   TEST_RECIPIENT="$(cat "$WORK/public/recipient.txt")"
-  export AGE_RECIPIENT TEST_RECIPIENT DB_URL="$TARGET_URL" RUNNER_TEMP="$WORK"
+  export OWNER_KEYS TEST_RECIPIENT DB_URL="$TARGET_URL" RUNNER_TEMP="$WORK"
   cd "$WORK"
   : > night.txt
   GITHUB_OUTPUT="$WORK/night.txt" PG_DUMP="$PG_BIN/pg_dump" bash "$night/dump.sh" ||

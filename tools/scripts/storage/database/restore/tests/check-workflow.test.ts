@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { OWNER_KEYS } from '../../backup/testing/secrets.ts';
 import { check, CHECK_FILE, ROOT, text, WORKFLOWS } from '../testing/workflow/check.ts';
 
 const FOLDER = 'tools/scripts/storage/database/restore';
@@ -32,6 +33,11 @@ test('it runs for pull requests that touch the copy, the way back or a table, on
     'cancel-in-progress': true,
   });
   assert.deepEqual(job, { 'runs-on': 'ubuntu-24.04', 'timeout-minutes': 25, permissions: {} });
+});
+
+test('a pull request that changes a public key of the owner tries that very file', () => {
+  const [scripts = ''] = check.on.pull_request.paths;
+  assert.ok(OWNER_KEYS.startsWith(`${ROOT}${scripts.replace(/\*\*$/, '')}`), scripts);
 });
 
 test('it may only read, and is given no secret or variable; the token goes to one step', () => {

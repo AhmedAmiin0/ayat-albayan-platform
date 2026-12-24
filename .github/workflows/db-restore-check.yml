@@ -138,4 +138,4 @@ jobs:
       - name: Did the lock of the other job come?
         env:
           RECIPIENT: ${{ steps.lock.outputs.recipient }}
-        run: '[[ "$RECIPIENT" == age1* ]]'
+        run: '[[ "$RECIPIENT" == age1pq1* ]]'

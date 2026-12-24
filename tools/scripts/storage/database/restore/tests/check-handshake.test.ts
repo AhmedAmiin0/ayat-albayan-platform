@@ -25,7 +25,7 @@ test('the second job is the dump of a night: it gets the lock while the first st
     // test-lock.sh is green without a lock: only this step makes that red.
     {
       id: undefined,
-      run: '[[ "$RECIPIENT" == age1* ]]',
+      run: '[[ "$RECIPIENT" == age1pq1* ]]',
       env: { RECIPIENT: '${{ steps.lock.outputs.recipient }}' },
     },
   ]);
