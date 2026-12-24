@@ -1,17 +1,16 @@
 import { NuqtaGlyph } from '@ab/web-kit/components/ui/display/nuqta-glyph';
 import { cn } from '@ab/web-kit/lib/utils';
 import {
+  LINE,
   OWN_TITLE_LINE,
   SHAPE,
   SHOWS_MORE,
   STUDENTS,
+  TIME,
   TONE_FILL,
   TONE_INK,
 } from './entry-button.helpers';
 import type { EntryButtonProps } from './EntryButton.types';
-
-const LINE = 'w-full min-w-0 truncate';
-const TIME = 'font-semibold tabular-nums';
 
 /** One lesson as a button: glyph, time and students, then the teacher and the status word. */
 export function EntryButton({ entry, label, shape, style, onPress }: EntryButtonProps) {

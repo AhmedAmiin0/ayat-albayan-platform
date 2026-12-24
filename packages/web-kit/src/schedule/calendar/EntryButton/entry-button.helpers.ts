@@ -58,3 +58,7 @@ export const STUDENTS: Readonly<Record<EntryShape, (entry: CalendarEntry) => str
   line: (entry) => `${entry.title} · ${entry.detail}`,
   row: (entry) => entry.title,
 };
+
+/** One line of a block: full width, cut with an ellipsis. */
+export const LINE = 'w-full min-w-0 truncate';
+export const TIME = 'font-semibold tabular-nums';
