@@ -38,7 +38,9 @@ async function addDeal(page: Page, input: { words: Words; name: string; title: s
   await page.getByRole('button', { name: D.new }).click();
   const dialog = page.getByRole('dialog', { name: D.new });
   await dialog.getByRole('searchbox', { name: D.contactSearch }).fill(input.name.slice(0, 12));
-  await dialog.getByRole('radio', { name: input.name }).check({ force: true });
+  const option = dialog.getByRole('radio', { name: input.name });
+  await option.locator('xpath=ancestor::label').click();
+  await expect(option).toBeChecked();
   await dialog.getByRole('textbox', { name: new RegExp(D.title) }).fill(input.title);
   return dialog;
 }
@@ -52,6 +54,8 @@ test.describe('custom pipelines and deals', () => {
     await setSetting('crm_pipeline_source', 'custom');
   });
   test.afterEach(async () => {
+    // A skipped project wrote nothing, and resetting the academy-wide source would race the run.
+    if (test.info().project.name !== 'desktop') return;
     await setSetting('crm_pipeline_source', 'lead_status');
     await setSetting('crm_pipeline_enabled', false);
     await withSql((sql) => dropDeals(sql, { pipeline: pipeline.id, phones: [phone] }));
