@@ -11683,7 +11683,7 @@
         "noPipeline": "No pipeline is ready yet.",
         "failed": "The deal was not saved. Check your connection and try again."
       },
-      "stages": {
+      "stagesPage": {
         "title": "Pipelines and stages",
         "subtitle": "Order pipelines and their stages. Archiving hides a row and keeps its data.",
         "manage": "Manage pipelines",
