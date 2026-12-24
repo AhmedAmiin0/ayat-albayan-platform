@@ -1,6 +1,6 @@
 import { aPipelineCard } from '@ab/shared/testing';
 import { mockCall } from '@ab/testing/mock-call';
-import { fireEvent, screen, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, t } from '@ab/web-kit';
 import { aBoard, answerBoard, movesOf } from '@/features/sales/pipeline/testing/pipeline-api';
@@ -76,6 +76,16 @@ describe('moving without dragging', () => {
     expect(screen.getAllByRole('dialog')).toHaveLength(1);
   });
 
+  it('focus follows the confirmation in, and «رجوع» brings it back to that stage', async () => {
+    const dialog = await openDialog();
+    fireEvent.click(within(dialog).getByRole('button', { name: S.lost }));
+    const confirm = within(dialog).getByRole('button', { name: P.move.confirm });
+    await waitFor(() => expect(document.activeElement).toBe(confirm));
+    fireEvent.click(within(dialog).getByRole('button', { name: P.move.back }));
+    const lost = within(dialog).getByRole('button', { name: S.lost });
+    await waitFor(() => expect(document.activeElement).toBe(lost));
+  });
+
   it('confirming sends confirmed: true', async () => {
     mockApi.answer('POST', `/crm/pipeline/leads/${card.lead_id}/move`, {
       stage: 'lost',
@@ -91,14 +101,9 @@ describe('moving without dragging', () => {
   });
 
   it.each([
-    [
-      new ApiError(409, { code: 'stage_changed', stage: 'lost' }),
-      P.errors.stage_changed.replace('{stage}', S.lost),
-    ],
-    [new ApiError(409, { code: 'needs_confirm', reason: 'lost' }), P.reasons.lost],
-    [new ApiError(404, { code: 'lead_not_found' }), P.errors.gone],
+    [new ApiError(409, { code: 'move_refused', reason: 'trial_not_held' }), P.reasons.trial_not_held],
     [new TypeError('Failed to fetch'), P.errors.failed],
-  ])('says why a move did not land (%s)', async (error, words) => {
+  ])('says in the dialog why a move did not land (%s)', async (error, words) => {
     mockApi.onWrite(() => Promise.reject(error));
     const dialog = await openDialog();
     fireEvent.click(within(dialog).getByRole('button', { name: S.contacted }));

@@ -1,6 +1,7 @@
+import { crmPipelineKeys } from '@ab/client-core';
 import { aPipelineCard } from '@ab/shared/testing';
 import { mockCall } from '@ab/testing/mock-call';
-import { fireEvent, screen, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { aBoard, answerBoard, answerPage } from '@/features/sales/pipeline/testing/pipeline-api';
@@ -33,6 +34,32 @@ describe('the pipeline URL', () => {
     expect(chip).toBeTruthy();
     const read = mockApi.reads().find((r) => r.path.startsWith('/crm/pipeline/cards'));
     expect(read?.path).toContain('stage=lost');
+  });
+
+  it('the default stage holds when a new lead lands in an earlier stage', async () => {
+    answerBoard(mockApi, aBoard([lost]));
+    answerPage(mockApi, { stage: 'lost', items: [lost] });
+    const client = renderPipeline({ search: { tab: 'list' } });
+    expect(await screen.findByText('عميلة مفقودة')).toBeTruthy();
+    mockApi.reset();
+    answerBoard(mockApi, aBoard([lost, aPipelineCard().named('عميل جديد').build()]));
+    answerPage(mockApi, { stage: 'lost', items: [lost] });
+    await act(() => client.refetchQueries({ queryKey: crmPipelineKeys.all() }));
+    const fresh = () => screen.getByRole('tab', { name: /جديد/ }).textContent;
+    await waitFor(() => expect(fresh()).toContain('1'));
+    expect(screen.getByRole('tab', { selected: true, name: /عميل مفقود/ })).toBeTruthy();
+  });
+
+  it('the next page keeps its stage in the URL with the cursor', async () => {
+    const onSearch = vi.fn();
+    answerBoard(mockApi, aBoard([lost]));
+    answerPage(mockApi, { stage: 'lost', items: [lost], next: 'c2' });
+    renderPipeline({ search: { tab: 'list' }, onSearch });
+    const pager = await screen.findByRole('navigation', { name: t.common.pages });
+    fireEvent.click(await within(pager).findByRole('button', { name: P.states.next }));
+    expect(onSearch).toHaveBeenLastCalledWith(
+      expect.objectContaining({ stage: 'lost', after: ['c2'] }),
+    );
   });
 
   it('«عرض الكل (n)» opens the list on that stage, dropping the walked pages', async () => {
@@ -89,10 +116,10 @@ describe('the pipeline URL', () => {
     answerBoard(mockApi, aBoard([lost]));
     answerPage(mockApi, { stage: 'lost', items: [lost], next: 'c2' });
     renderPipeline({ search: { tab: 'list', stage: 'lost' }, onSearch });
-    const pager = await screen.findByRole('navigation', { name: P.title });
+    const pager = await screen.findByRole('navigation', { name: t.common.pages });
     fireEvent.click(await within(pager).findByRole('button', { name: P.states.next }));
     expect(onSearch).toHaveBeenLastCalledWith(expect.objectContaining({ after: ['c2'] }));
     fireEvent.click(within(pager).getByRole('button', { name: P.states.previous }));
-    expect(onSearch).toHaveBeenLastCalledWith(expect.objectContaining({ after: [] }));
+    expect(onSearch).toHaveBeenLastCalledWith(expect.objectContaining({ after: undefined }));
   });
 });
