@@ -3,10 +3,11 @@
 --
 -- 1. leaves_with_open_lessons(time_off): one row per leave that still has open lessons, computed
 --    and never stored. A lesson is in a leave when the two overlap at all; both are instants, so
---    no zone is needed here. Left out: lessons that started or are not open, and lessons answered
---    «as usual» (an audit row kept_in_leave) since that leave was entered. A lesson in two leaves
---    is under the earlier. One row a leave: PostgREST's row limit can never cut a list of lessons.
---    With an id, only that leave, or no row when it has nothing open.
+--    no zone is needed here. Left out: lessons that started or are not open, lessons without a
+--    student, and lessons answered «as usual» (an audit row kept_in_leave) since that leave was
+--    entered. A lesson in two leaves is under the earlier. One row a leave: PostgREST's row limit
+--    can never cut a list of lessons. With an id, only that leave, or no row when it has nothing
+--    open.
 -- 2. taught_teachers(students): the teachers each student has had a held lesson with.
 -- Read-only, called with the service role only. Idempotent.
 --
@@ -32,6 +33,7 @@ create or replace function public.leaves_with_open_lessons(p_time_off uuid defau
        and (p_time_off is null or o.teacher_id = (
              select asked.teacher_id from public.teacher_time_off asked
               where asked.id = p_time_off))
+       and exists (select 1 from public.lesson_students ls where ls.lesson_id = l.id)
        and not exists (
              select 1 from public.audit_log a
               where a.entity = 'lessons' and a.entity_id = l.id

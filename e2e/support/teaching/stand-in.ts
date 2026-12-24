@@ -14,6 +14,7 @@ interface NewLesson {
   minutes?: number;
   status?: Status;
   confirmedBy?: string;
+  student?: string;
 }
 
 const idIn = (rows: readonly { id: string }[]): string => {
@@ -26,7 +27,7 @@ const idIn = (rows: readonly { id: string }[]): string => {
 export async function lessonAt(tx: Tx, input: NewLesson): Promise<string> {
   const by = input.confirmedBy ?? null;
   const at = by === null ? null : iso(Date.now());
-  return idIn(
+  const id = idIn(
     await tx<{ id: string }[]>`insert into public.lessons (teacher_id, starts_at, ends_at, status,
         confirmed_at, confirmed_by, teacher_confirmed_at, teacher_confirmed_by)
       values (${input.teacher}, ${iso(input.at)},
@@ -34,6 +35,11 @@ export async function lessonAt(tx: Tx, input: NewLesson): Promise<string> {
         ${input.status ?? 'scheduled'}::public.lesson_status, ${at}, ${by}, ${at}, ${by})
       returning id`,
   );
+  if (input.student !== undefined) {
+    await tx`insert into public.lesson_students (lesson_id, student_id)
+      values (${id}, ${input.student})`;
+  }
+  return id;
 }
 
 export async function leave(

@@ -47,4 +47,10 @@ describe('the stand-in migrations (docs/81-hr.md §5)', () => {
   it('gives lessons no second key to teachers, or every read of a lesson and its teacher fails', () => {
     expect(staffMigration('stand_in').flat).not.toMatch(/stand_in_for uuid references/);
   });
+
+  it('lists no lesson without a student: a row of the cover list is for somebody', () => {
+    expect(staffMigration('leaves_with_open_lessons').flat).toMatch(
+      /and exists \( ?select 1 from public\.lesson_students \w+ where \w+\.lesson_id = l\.id\)/,
+    );
+  });
 });

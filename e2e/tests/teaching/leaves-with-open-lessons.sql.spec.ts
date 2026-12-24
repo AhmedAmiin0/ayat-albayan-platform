@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { rolledBack, type Tx } from '../../support/core/rls';
+import { family, rolledBack, type Tx } from '../../support/core/rls';
 import { BASE, HOUR, iso, MIN } from '../../support/edit-time';
 import { teacher } from '../../support/people/hr';
 import { keptAsUsual, leave, lessonAt, openLeaves } from '../../support/teaching/stand-in';
@@ -8,15 +8,17 @@ import { keptAsUsual, leave, lessonAt, openLeaves } from '../../support/teaching
 // leave with lessons that still need an answer. Rolled back; database only.
 
 const DAY = 24 * HOUR;
+const PHONE = '+966500000132';
 
 /** A teacher and the booked lessons of one leave from BASE to BASE + 1 day. */
 async function onLeave(tx: Tx) {
   const id = await teacher(tx, { name: 'معلمة في إجازة' });
+  const student = await family(tx, { phone: PHONE, teacherId: id });
   const off = await leave(tx, { teacher: id, from: BASE, to: BASE + DAY });
   const lesson = (at: number, status?: 'confirmed' | 'cancelled_by_admin') =>
-    lessonAt(tx, { teacher: id, at, status });
+    lessonAt(tx, { teacher: id, at, status, student });
   const open = async () => (await openLeaves(tx, { teachers: [id] })).map((l) => l.lessons);
-  return { id, off, lesson, open };
+  return { id, student, off, lesson, open };
 }
 
 /** The leave of one whole day on the teacher's own calendar, and its two instants. */
@@ -61,7 +63,8 @@ test.describe('leaves with open lessons', () => {
       const day = iso(BASE).slice(0, 10);
       const { from, to } = await dayOff(tx, { teacher: id, day, tz: 'America/New_York' });
       expect(new Date(from).getUTCHours()).not.toBe(0);
-      const at = (ms: number) => lessonAt(tx, { teacher: id, at: ms });
+      const student = await family(tx, { phone: PHONE, teacherId: id });
+      const at = (ms: number) => lessonAt(tx, { teacher: id, at: ms, student });
       await at(from - 45 * MIN);
       const first = await at(from);
       const last = await at(to - 45 * MIN);
@@ -104,12 +107,13 @@ test.describe('leaves with open lessons', () => {
     });
   });
 
-  test('a lesson that started or is not open, and a leave with nothing left, are out', async () => {
+  test('started, not open or without a student: out, and so is a leave with none left', async () => {
     await rolledBack(async (tx) => {
-      const { id, off, lesson, open } = await onLeave(tx);
+      const { id, student, off, lesson, open } = await onLeave(tx);
       await lesson(BASE + HOUR, 'cancelled_by_admin');
       await leave(tx, { teacher: id, from: Date.now() - DAY, to: Date.now() + HOUR });
-      await lessonAt(tx, { teacher: id, at: Date.now() - 10 * MIN });
+      await lessonAt(tx, { teacher: id, at: Date.now() - 10 * MIN, student });
+      await lessonAt(tx, { teacher: id, at: BASE + 2 * HOUR });
       expect(await open()).toEqual([]);
       expect(await openLeaves(tx, { teachers: [id], leave: off })).toHaveLength(0);
     });
