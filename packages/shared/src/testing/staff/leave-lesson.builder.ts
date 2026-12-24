@@ -1,3 +1,4 @@
+import type { LessonStudentView, LessonView } from '@ab/schedule';
 import type { CourseHour, CoverRow, CoverStudent, CoverTeacher } from '../../schedule/stand-in';
 
 const HUDA: CoverTeacher = {
@@ -5,6 +6,7 @@ const HUDA: CoverTeacher = {
   name: 'هدى سمير',
   avatar_url: null,
   gender: 'female',
+  is_regular: false,
   taught_before: false,
 };
 const student = (n: number): CoverStudent => ({
@@ -17,16 +19,44 @@ const COURSE: readonly CourseHour[] = [
   { weekday: 3, start_time: '17:00', tz: 'Asia/Riyadh' },
 ];
 
+const inLesson = ({ id, name }: CoverStudent): LessonStudentView => ({
+  id,
+  name,
+  code: 'AB-1001',
+  tz: 'Asia/Riyadh',
+  attendance: null,
+  chargeable: true,
+  seq: null,
+});
+
 /** Monday 18 January 2027, 17:00 to 18:00 in Riyadh. */
+const VIEW: LessonView = {
+  id: 'f7000000-0000-4000-8000-000000000001',
+  rule_id: null,
+  teacher: {
+    id: 'f5000000-0000-4000-8000-000000000009',
+    display_name_ar: 'محمود علي',
+    tz: 'Africa/Cairo',
+  },
+  starts_at: '2027-01-18T14:00:00.000Z',
+  ends_at: '2027-01-18T15:00:00.000Z',
+  status: 'scheduled',
+  meeting_link: null,
+  cancel_reason: null,
+  override_reason: null,
+  confirmed_at: null,
+  rescheduled_from_id: null,
+  students: [],
+  allowed_events: ['cancel_by_teacher', 'cancel_by_admin', 'reschedule'],
+  conflicts: [],
+  pending_proposal: null,
+};
 const LESSON: CoverRow = {
   students: [student(1)],
   group: null,
   programs: ['quran'],
-  lesson: {
-    id: 'f7000000-0000-4000-8000-000000000001',
-    starts_at: '2027-01-18T14:00:00.000Z',
-    ends_at: '2027-01-18T15:00:00.000Z',
-  },
+  lesson: VIEW,
+  asked_time: null,
   days: null,
   way: 'lesson',
   proposed: HUDA,
@@ -37,6 +67,8 @@ interface LeaveLessonBuilder {
   of: (...students: CoverStudent[]) => LeaveLessonBuilder;
   group: (size: number) => LeaveLessonBuilder;
   course: (...days: CourseHour[]) => LeaveLessonBuilder;
+  /** The family asked for this start and has no answer yet. */
+  asked: (time: string) => LeaveLessonBuilder;
   propose: (teacher: Partial<CoverTeacher>) => LeaveLessonBuilder;
   nobodyFits: () => LeaveLessonBuilder;
   build: () => CoverRow;
@@ -46,12 +78,16 @@ interface LeaveLessonBuilder {
 export function aLeaveLesson(row: CoverRow = LESSON): LeaveLessonBuilder {
   const step = (patch: Partial<CoverRow>) => aLeaveLesson({ ...row, ...patch });
   return {
-    lesson: (id, starts_at, ends_at) => step({ lesson: { id, starts_at, ends_at } }),
+    lesson: (id, starts_at, ends_at) => step({ lesson: { ...row.lesson, id, starts_at, ends_at } }),
     of: (...students) => step({ students }),
     group: (size) => step({ students: Array.from({ length: size }, (_, i) => student(i + 1)) }),
     course: (...days) => step({ way: 'course', days: days.length > 0 ? days : [...COURSE] }),
+    asked: (asked_time) => step({ asked_time }),
     propose: (teacher) => step({ proposed: { ...HUDA, ...teacher } }),
     nobodyFits: () => step({ proposed: null }),
-    build: () => row,
+    build: () => ({
+      ...row,
+      lesson: { ...row.lesson, students: row.students.map(inLesson) },
+    }),
   };
 }

@@ -1,8 +1,9 @@
-import type { ContractKind, StaffContract } from '../../people/staff';
+import type { ContractKind, ContractPaidBy, StaffContract } from '../../people/staff';
 
 const OPEN: StaffContract = {
   id: 'f1000000-0000-4000-8000-000000000001',
   kind: 'open',
+  paid_by: null,
   from_day: '2026-01-04',
   until_day: null,
   trial_until: null,
@@ -16,6 +17,7 @@ const OPEN: StaffContract = {
 interface ContractBuilder {
   named: (id: string) => ContractBuilder;
   kind: (kind: ContractKind) => ContractBuilder;
+  paidBy: (unit: ContractPaidBy) => ContractBuilder;
   fixed: (from: string, until: string) => ContractBuilder;
   endingIn: (days: number) => ContractBuilder;
   ended: (daysAgo: number) => ContractBuilder;
@@ -27,6 +29,7 @@ export function aContract(row: StaffContract = OPEN): ContractBuilder {
   return {
     named: (id) => aContract({ ...row, id }),
     kind: (kind) => aContract({ ...row, kind }),
+    paidBy: (paid_by) => aContract({ ...row, paid_by }),
     fixed: (from_day, until_day) => aContract({ ...row, kind: 'fixed', from_day, until_day }),
     endingIn: (days_left) => aContract({ ...row, state: 'ending', days_left }),
     ended: (daysAgo) => aContract({ ...row, state: 'ended', days_left: -daysAgo }),

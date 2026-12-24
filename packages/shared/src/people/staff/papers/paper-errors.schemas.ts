@@ -5,7 +5,11 @@ export const STAFF_PAPER_ERRORS = [
   'paper_type',
   'paper_too_large',
   'paper_not_uploaded',
-  'paper_already_there',
+  'paper_contract_needed',
+  'paper_contract_day',
+  'paper_replaces_other',
+  'paper_not_waiting',
+  'paper_kind_office',
   'paper_kind_off',
   'paper_kind_name_taken',
 ] as const;

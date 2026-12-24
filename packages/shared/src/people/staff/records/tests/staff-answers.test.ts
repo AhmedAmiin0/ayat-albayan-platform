@@ -12,10 +12,30 @@ const NOW = '2026-12-22T09:00:00.000Z';
 const ID = 'e1111111-1111-4111-8111-111111111111';
 
 describe('the staff list', () => {
-  it('says nothing of papers and leave to a caller without those rights', () => {
+  it('leaves out what the caller has no right to, and never sends it empty', () => {
     const row = aStaffMember().row();
     expect(staffRowSchema.parse(row)).toEqual(row);
-    expect([row.papers, row.away_today]).toEqual([null, null]);
+    expect(row).not.toHaveProperty('papers');
+    expect(row).not.toHaveProperty('away_today');
+    expect(staffRowSchema.safeParse({ ...row, papers: null }).success).toBe(false);
+    expect(staffRowSchema.safeParse({ ...row, away_today: null }).success).toBe(false);
+  });
+
+  it('says how the contract of today is paid, never how much', () => {
+    const contract = aContract().paidBy('lesson').build();
+    const row = aStaffMember().contracts(contract).row();
+    expect(row.contract).toEqual({ kind: 'open', paid_by: 'lesson' });
+    expect(staffRowSchema.parse(row)).toEqual(row);
+    expect(aStaffMember().row().contract).toBeNull();
+  });
+
+  it('shows somebody with staff.papers alone no contract', () => {
+    const row = aStaffMember().papers({ state: 'complete' }).papersOnly().row();
+    expect(staffRowSchema.parse(row)).toEqual(row);
+    expect(row).not.toHaveProperty('contract');
+    const file = aStaffMember().papersOnly().file();
+    expect(staffFileSchema.parse(file)).toEqual(file);
+    expect(file).not.toHaveProperty('contracts');
   });
 
   it('drops pay and papers that slip into a row', () => {
@@ -27,10 +47,12 @@ describe('the staff list', () => {
     const page = {
       items: [aStaffMember().row()],
       next_cursor: null,
-      counts: { working: 12, papers_ending: 2, away_today: null },
+      counts: { working: 12, papers_ending: 2 },
       server_now: NOW,
     };
     expect(staffPageSchema.parse(page)).toEqual(page);
+    const zero = { ...page, counts: { working: 12, papers_ending: null } };
+    expect(staffPageSchema.safeParse(zero).success).toBe(false);
   });
 
   it('lists who works now unless asked otherwise', () => {

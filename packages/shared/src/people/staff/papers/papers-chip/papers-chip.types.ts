@@ -1,32 +1,32 @@
 import type { LastDayState } from '../last-day';
-import type { StaffPaperKind } from '../paper-kinds';
+import type { PaperKindNames, StaffPaperKind } from '../paper-kinds';
+import type { EndingContract, HeldPaper } from '../paper-state';
 
 export type PaperKindRule = Pick<
   StaffPaperKind,
-  'id' | 'name' | 'audience' | 'required' | 'remind_days' | 'active'
+  'id' | 'key' | 'name_ar' | 'name_en' | 'audience' | 'required' | 'remind_days' | 'active'
 >;
 
-/** A paper that is neither deleted nor replaced. */
-export interface HeldPaper {
-  kind_id: string;
-  valid_until: string | null;
-}
-
-/** What decides which kinds are meant for a person; the caller works both out. */
+/** What decides which kinds are meant for a person. */
 export interface PaperOwner {
   is_teacher: boolean;
-  is_abroad: boolean;
+  /** null: nobody said yet, so no paper is missing because of it. */
+  lives_abroad: boolean | null;
+  /** The last day of work; from the day after it nothing is asked for. */
+  ended_on: string | null;
 }
 
 export interface PapersInput {
   kinds: readonly PaperKindRule[];
   papers: readonly HeldPaper[];
+  /** The person's contracts: a contract paper ends with its own. */
+  contracts: readonly EndingContract[];
   owner: PaperOwner;
 }
 
 /** How a kind stands by its longest running paper; Infinity days without a last day. */
 export interface DatedPaper {
-  kind: string;
+  kind: PaperKindNames;
   state: LastDayState;
   days_left: number;
 }

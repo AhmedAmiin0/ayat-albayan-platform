@@ -17,7 +17,7 @@ export const staffPaperKindRoutes = {
     method: 'GET',
     path: '/hr/paper-kinds',
     response: staffPaperKindsSchema,
-    permissions: ['staff.read', 'staff.papers'],
+    permissions: ['staff.read', 'staff.papers', 'settings.read'],
     tags,
   }),
   create: defineRoute({

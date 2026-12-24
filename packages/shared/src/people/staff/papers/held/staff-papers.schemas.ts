@@ -1,20 +1,25 @@
 import { id, instant, localDate } from '@ab/core';
 import { z } from 'zod';
-import { lastDayStateSchema } from '../last-day';
+import { paperKindRefSchema } from '../paper-kinds';
+import { staffPaperStateSchema } from '../paper-state';
 
 export const PAPER_MIMES = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'] as const;
 export const paperMimeSchema = z.enum(PAPER_MIMES);
 export type PaperMime = z.infer<typeof paperMimeSchema>;
 export const PAPER_MAX_BYTES = 10 * 1024 * 1024;
 
-const kindRef = z.object({ id: id(), name: z.string() });
+const TITLE_MAX = 80;
 
 /** One paper of a person; its picture only through …/open, which writes who opened it first. */
 export const staffPaperSchema = z.object({
   id: id(),
-  kind: kindRef,
+  kind: paperKindRefSchema,
+  /** Shown instead of the kind's name. */
+  title: z.string().nullable(),
+  contract_id: id().nullable(),
+  /** A contract paper's is its contract's; a waiting one's is only what the person wrote. */
   valid_until: localDate.nullable(),
-  state: lastDayStateSchema,
+  state: staffPaperStateSchema,
   days_left: z.int().nullable(),
   mime: paperMimeSchema,
   size: z.int(),
@@ -22,13 +27,15 @@ export const staffPaperSchema = z.object({
 });
 export type StaffPaper = z.infer<typeof staffPaperSchema>;
 
-/** The papers that run or ended (never the replaced ones), and what the person may still add. */
+/**
+ * Somebody's papers, or the own ones: those that wait, run or ended, never the replaced ones, and
+ * the active kinds meant for the person. The own answer leaves the contract kind out, because only
+ * the office adds one.
+ */
 export const staffPapersSchema = z.object({
-  items: z.array(staffPaperSchema),
-  /** The required kinds with no paper. */
-  missing: z.array(kindRef),
-  /** The active kinds meant for this person: the choices of a new paper. */
-  kinds: z.array(kindRef),
+  papers: z.array(staffPaperSchema),
+  /** `missing`: required, with no accepted paper. */
+  kinds: z.array(paperKindRefSchema.extend({ missing: z.boolean() })),
 });
 export type StaffPapers = z.infer<typeof staffPapersSchema>;
 
@@ -39,14 +46,33 @@ export const staffPaperUploadSchema = z.object({
 });
 export type StaffPaperUpload = z.infer<typeof staffPaperUploadSchema>;
 
-/** POST …/papers: the stored file becomes a paper; the old one it replaces is kept hidden. */
-export const staffPaperCreateSchema = z.object({
+/** POST /hr/me/papers: it waits for the office; 400 paper_kind_office for a contract. */
+export const myPaperCreateSchema = z.object({
   kind_id: id(),
   path: z.string().min(1).max(500),
-  valid_until: localDate.nullable(),
-  replaces_id: id().optional(),
+  title: z.string().trim().min(1).max(TITLE_MAX).nullish(),
+  valid_until: localDate.nullish(),
 });
+export type MyPaperCreate = z.infer<typeof myPaperCreateSchema>;
+
+/**
+ * POST /hr/staff/:id/papers: accepted at once; the older paper of the kind it replaces is hidden.
+ * `contract_id` is needed for the kind `contract` and refused for any other.
+ */
+export const staffPaperCreateSchema = myPaperCreateSchema
+  .extend({ replaces: id().nullish(), contract_id: id().nullish() })
+  .refine((paper) => !(paper.contract_id && paper.valid_until), {
+    message: 'paper_contract_day',
+    path: ['valid_until'],
+  });
 export type StaffPaperCreate = z.infer<typeof staffPaperCreateSchema>;
+
+/** POST …/:paperId/accept: without `valid_until` the day the person wrote stays; null = none. */
+export const staffPaperAcceptSchema = z.object({
+  valid_until: localDate.nullish(),
+  replaces: id().nullish(),
+});
+export type StaffPaperAccept = z.infer<typeof staffPaperAcceptSchema>;
 
 /** The address lives 60 seconds (docs/81 §6). */
 export const staffPaperOpenSchema = z.object({ url: z.url() });

@@ -54,5 +54,7 @@ export const touchedLessonsSchema = z.object({
   ),
   /** How many more the weekly rules will still make inside those days. */
   later: z.int().min(0),
+  /** How many of those days' lessons a stand-in already holds: these stay with the stand-in. */
+  stand_ins: z.int().min(0),
 });
 export type TouchedLessons = z.infer<typeof touchedLessonsSchema>;

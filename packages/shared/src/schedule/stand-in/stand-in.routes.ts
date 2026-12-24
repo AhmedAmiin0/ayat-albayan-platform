@@ -14,6 +14,7 @@ const access = { permissions: ['lessons.write'], tags: ['lessons'] } as const;
 /**
  * Lessons inside a teacher's days off (docs/81 §5). A stand-in and another time are today's
  * reschedule of one lesson, a cancel is today's cancel: there is no route of its own for them.
+ * While the part is on, the reschedule answers STAND_IN_ERRORS for a stand-in it refuses (409).
  */
 export const standInRoutes = {
   leaves: defineRoute({

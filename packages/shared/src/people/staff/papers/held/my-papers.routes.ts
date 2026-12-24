@@ -2,7 +2,7 @@ import { defineRoute, id } from '@ab/core';
 import { z } from 'zod';
 import { signedUploadSchema } from '../../../../reports';
 import {
-  staffPaperCreateSchema,
+  myPaperCreateSchema,
   staffPaperOpenSchema,
   staffPaperSchema,
   staffPapersSchema,
@@ -29,7 +29,7 @@ export const myPaperRoutes = {
   add: defineRoute({
     method: 'POST',
     path: '/hr/me/papers',
-    body: staffPaperCreateSchema,
+    body: myPaperCreateSchema,
     response: staffPaperSchema,
     tags,
   }),

@@ -40,6 +40,11 @@ describe('PATCH /hr/staff/:id', () => {
     expect(patch({ job_title: 'محاسب' }).success).toBe(false);
   });
 
+  it('says whether the person lives abroad, or takes the answer back', () => {
+    const answers = [true, false, null].map((lives_abroad) => patch({ version: 1, lives_abroad }));
+    expect(answers.map((answer) => answer.data?.lives_abroad)).toEqual([true, false, null]);
+  });
+
   it('refuses a link together with a name of their own', () => {
     expect(messages(patch({ version: 1, teacher_id: ID, own_name: 'هدى' }))).toEqual([
       'own_name_linked',
@@ -51,6 +56,7 @@ describe('PATCH /hr/staff/:id', () => {
 describe('contracts', () => {
   const contract = {
     kind: 'open',
+    paid_by: null,
     from_day: '2026-01-04',
     until_day: null,
     trial_until: null,
@@ -65,6 +71,14 @@ describe('contracts', () => {
     expect(messages(create({ kind: 'fixed' }))).toEqual(['until_day_required']);
     expect(create({ kind: 'fixed', until_day: '2026-01-04' }).success).toBe(true);
     expect(messages(create({ until_day: '2026-01-03' }))).toEqual(['end_before_start']);
+  });
+
+  it('is paid by the lesson, by the month, or not said', () => {
+    expect(
+      [create({ paid_by: 'lesson' }), create({ paid_by: 'month' })].map((r) => r.success),
+    ).toEqual([true, true]);
+    expect(create({ paid_by: 'hour' }).success).toBe(false);
+    expect(create({ kind: 'per_lesson' }).success).toBe(false);
   });
 
   it('a change names at least one field', () => {

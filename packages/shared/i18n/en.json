@@ -12438,8 +12438,11 @@
       "contractKinds": {
         "open": "Open-ended contract",
         "fixed": "Fixed-term contract",
-        "per_lesson": "Per lesson",
         "trial": "Trial period"
+      },
+      "paidBy": {
+        "lesson": "Per lesson",
+        "month": "Monthly salary"
       },
       "contractStates": {
         "upcoming": "Not started yet",
@@ -12481,7 +12484,8 @@
         "department_name_taken": "A department with this name already exists",
         "until_day_required": "Set the last day of the contract",
         "end_before_start": "The last day is before the first day. Correct the date",
-        "contract_overlap": "This person has another contract in the same period"
+        "contract_overlap": "This person has another contract in the same period",
+        "not_empty": "This file holds saved records, so it cannot be deleted"
       }
     },
     "papers": {
@@ -12493,7 +12497,8 @@
       "states": {
         "valid": "Valid",
         "ending": "Ends soon",
-        "ended": "Ended"
+        "ended": "Ended",
+        "waiting": "Waiting to be accepted"
       },
       "chip": {
         "complete": "Complete",
@@ -12516,9 +12521,17 @@
         "paper_type": "Add a picture or a PDF file",
         "paper_too_large": "The file is larger than 10 MB. Choose a smaller one",
         "paper_not_uploaded": "The file did not arrive completely. Try uploading it again",
-        "paper_already_there": "This file has already been added",
         "paper_kind_off": "This kind of paper is switched off. Choose another kind",
-        "paper_kind_name_taken": "A kind of paper with this name already exists"
+        "paper_kind_name_taken": "A kind of paper with this name already exists",
+        "paper_contract_needed": "Choose the contract this paper belongs to",
+        "paper_contract_day": "The last day of this paper is the last day of its contract. Change it in the contract",
+        "paper_replaces_other": "Choose a paper of the same kind to replace",
+        "paper_not_waiting": "This paper has already been accepted",
+        "paper_kind_office": "The office adds this kind of paper. Contact them"
+      },
+      "reminder": {
+        "title": "Papers ending",
+        "body": "The last day of a paper is near. Open the papers to see the details."
       }
     },
     "standIn": {
@@ -12529,8 +12542,37 @@
         "keep": "As usual"
       },
       "errors": {
-        "gender_rule": "A woman teaches this lesson: one of the students is a girl, or a student's file does not say"
-      }
+        "lesson_started": "This lesson has started, so its teacher cannot be changed",
+        "proposal_pending": "The family asked for another time for this lesson. Answer the request first",
+        "teacher_not_active": "This teacher is not active. Choose another one",
+        "gender_missing": "Record the student's gender first",
+        "gender_rule": "A girl is in this lesson. Choose a woman teacher"
+      },
+      "told": {
+        "stand_in": "The family, the stand-in and the first teacher are told.",
+        "move": "The family and the teacher are told the new time.",
+        "cancel": "The lesson is cancelled, and the family and the teacher are told.",
+        "keep": "The teacher is told that the lesson stays as it is. The family gets no message."
+      },
+      "notice": {
+        "family": {
+          "title": "{student}'s lesson on {day}",
+          "body": "{student}'s lesson on {day} is at the same time with {teacher}, this time only."
+        },
+        "newTeacher": {
+          "title": "A new lesson for you",
+          "body": "You have a lesson with {student} on {day} at {time}, this time only."
+        },
+        "firstTeacher": {
+          "title": "Your lesson with {student}",
+          "body": "{student}'s lesson on {day} at {time} is with {teacher}, this time only."
+        },
+        "kept": {
+          "title": "Your lesson is on time",
+          "body": "{student}'s lesson on {day} at {time} stays with you as planned."
+        }
+      },
+      "cancelReason": "The lesson could not take place at this time"
     }
   }
 }

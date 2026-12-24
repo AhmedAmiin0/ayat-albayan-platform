@@ -2,9 +2,14 @@ import { hasAnyValue, id, localDate, partialOf } from '@ab/core';
 import { z } from 'zod';
 import { LAST_DAY_STATES } from '../../papers';
 
-export const CONTRACT_KINDS = ['open', 'fixed', 'per_lesson', 'trial'] as const;
+export const CONTRACT_KINDS = ['open', 'fixed', 'trial'] as const;
 export const contractKindSchema = z.enum(CONTRACT_KINDS);
 export type ContractKind = z.infer<typeof contractKindSchema>;
+
+/** What the pay is counted by; the amount is never here. */
+export const CONTRACT_PAID_BY = ['lesson', 'month'] as const;
+export const contractPaidBySchema = z.enum(CONTRACT_PAID_BY);
+export type ContractPaidBy = z.infer<typeof contractPaidBySchema>;
 
 export const CONTRACT_STATES = ['upcoming', ...LAST_DAY_STATES] as const;
 export const contractStateSchema = z.enum(CONTRACT_STATES);
@@ -12,6 +17,8 @@ export type ContractState = z.infer<typeof contractStateSchema>;
 
 const fields = z.object({
   kind: contractKindSchema,
+  /** null: not said. */
+  paid_by: contractPaidBySchema.nullable(),
   from_day: localDate,
   until_day: localDate.nullable(),
   trial_until: localDate.nullable(),
@@ -20,7 +27,7 @@ const fields = z.object({
   registered_on: localDate.nullable(),
 });
 
-/** A contract's dates; what it pays is never here (staffpay.read). */
+/** A contract's dates and how it is paid; the amount needs staffpay.read and is never here. */
 export const staffContractSchema = fields.extend({
   id: id(),
   state: contractStateSchema,

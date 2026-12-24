@@ -16,7 +16,7 @@ export const staffDepartmentRoutes = {
     method: 'GET',
     path: '/hr/departments',
     response: staffDepartmentsSchema,
-    permissions: ['staff.read'],
+    permissions: ['staff.read', 'settings.read'],
     tags,
   }),
   create: defineRoute({

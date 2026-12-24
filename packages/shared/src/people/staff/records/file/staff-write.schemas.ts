@@ -11,6 +11,7 @@ const fields = links.extend({
   department_id: id().nullish(),
   manager_id: id().nullish(),
   work_kind: workKindSchema.nullish(),
+  lives_abroad: z.boolean().nullish(),
   started_on: localDate.nullish(),
 });
 

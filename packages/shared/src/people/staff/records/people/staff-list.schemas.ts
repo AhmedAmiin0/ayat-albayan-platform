@@ -1,7 +1,7 @@
 import { id, instant, localDate } from '@ab/core';
 import { z } from 'zod';
 import { papersChipSchema, papersChipStateSchema } from '../../papers';
-import { contractKindSchema } from '../contracts/contracts.schemas';
+import { staffContractSchema } from '../contracts/contracts.schemas';
 import { workKindSchema } from '../file/staff-file.schemas';
 import { staffJobSchema, staffPersonSchema } from '../staff-person.schemas';
 
@@ -10,17 +10,17 @@ export const STAFF_LIST_STATES = ['working', 'away', 'left'] as const;
 export const staffListStateSchema = z.enum(STAFF_LIST_STATES);
 export type StaffListState = z.infer<typeof staffListStateSchema>;
 
-/** A row of docs/design/hr/Staff.dc.html; what the caller has no right to is null, never hidden. */
+/** A row of docs/design/hr/Staff.dc.html; a key the caller has no right to is absent. */
 export const staffRowSchema = staffJobSchema.extend({
   manager: staffPersonSchema.nullable(),
   work_kind: workKindSchema.nullable(),
-  /** The contract that holds today. */
-  contract_kind: contractKindSchema.nullable(),
+  /** The contract that holds today, null without one; absent without staff.read. */
+  contract: staffContractSchema.pick({ kind: true, paid_by: true }).nullable().optional(),
   ended_on: localDate.nullable(),
-  /** null without staff.papers. */
-  papers: papersChipSchema.nullable(),
-  /** null without staff.leave. */
-  away_today: z.boolean().nullable(),
+  /** Absent without staff.papers. */
+  papers: papersChipSchema.optional(),
+  /** Absent without staff.leave. */
+  away_today: z.boolean().optional(),
 });
 export type StaffRow = z.infer<typeof staffRowSchema>;
 
@@ -40,11 +40,11 @@ export type StaffListQuery = z.input<typeof staffListQuerySchema>;
 export const staffPageSchema = z.object({
   items: z.array(staffRowSchema),
   next_cursor: z.string().nullable(),
-  /** Of everybody working, whatever the filters; null as in the rows. */
+  /** The quick chips: of everybody working, whatever the filters; absent as in the rows. */
   counts: z.object({
     working: z.int().min(0),
-    papers_ending: z.int().min(0).nullable(),
-    away_today: z.int().min(0).nullable(),
+    papers_ending: z.int().min(0).optional(),
+    away_today: z.int().min(0).optional(),
   }),
   server_now: instant,
 });

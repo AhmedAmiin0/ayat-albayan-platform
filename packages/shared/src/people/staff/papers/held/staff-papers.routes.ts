@@ -2,6 +2,7 @@ import { defineRoute, id } from '@ab/core';
 import { z } from 'zod';
 import { signedUploadSchema } from '../../../../reports';
 import {
+  staffPaperAcceptSchema,
   staffPaperCreateSchema,
   staffPaperOpenSchema,
   staffPaperSchema,
@@ -35,6 +36,15 @@ export const staffPaperRoutes = {
     path: '/hr/staff/:id/papers',
     params: byMember,
     body: staffPaperCreateSchema,
+    response: staffPaperSchema,
+    ...access,
+  }),
+  /** Takes over a paper the person sent; 409 paper_not_waiting. */
+  accept: defineRoute({
+    method: 'POST',
+    path: '/hr/staff/:id/papers/:paperId/accept',
+    params: byPaper,
+    body: staffPaperAcceptSchema,
     response: staffPaperSchema,
     ...access,
   }),

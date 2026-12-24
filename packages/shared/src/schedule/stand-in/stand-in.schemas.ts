@@ -1,5 +1,6 @@
 import { GENDERS, PROGRAMS } from '@ab/catalog';
 import { id, instant, timeOfDay, timeZone } from '@ab/core';
+import { lessonViewSchema } from '@ab/schedule';
 import { z } from 'zod';
 
 const gender = z.enum(GENDERS);
@@ -26,6 +27,8 @@ export type CoverStudent = z.infer<typeof coverStudentSchema>;
 export const coverTeacherSchema = namedRef.extend({
   avatar_url: z.string().nullable(),
   gender,
+  /** The lesson is this teacher's own: a stand-in holds it now. */
+  is_regular: z.boolean(),
   taught_before: z.boolean(),
 });
 export type CoverTeacher = z.infer<typeof coverTeacherSchema>;
@@ -42,8 +45,10 @@ export const coverRowSchema = z
     students: z.array(coverStudentSchema),
     group: namedRef.nullable(),
     programs: z.array(z.enum(PROGRAMS)),
-    /** The next lesson: the one to move, cancel or keep. */
-    lesson: z.object({ id: id(), starts_at: instant, ends_at: instant }),
+    /** The next lesson, whole, as today's move sheet reads it: the one to move, cancel or keep. */
+    lesson: lessonViewSchema,
+    /** The time the family asked for, without an answer yet: 409 proposal_pending until then. */
+    asked_time: instant.nullable(),
     /** null for a single lesson. */
     days: z.array(courseHourSchema).nullable(),
     way: coverWaySchema,
@@ -66,6 +71,8 @@ export type CoverList = z.infer<typeof coverListSchema>;
 /** Everybody the rule allows for one lesson, best first (docs/81 §5.5). */
 export const standInTeacherSchema = coverTeacherSchema.extend({
   lessons_that_day: z.int().min(0),
+  /** Of the academy's week, Saturday to Friday. */
+  lessons_that_week: z.int().min(0),
   /** One more student passes the teacher's maximum: a hint, never a refusal. */
   over_max: z.boolean(),
 });

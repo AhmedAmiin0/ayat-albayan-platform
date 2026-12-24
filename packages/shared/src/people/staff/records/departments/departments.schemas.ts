@@ -14,6 +14,7 @@ export const staffDepartmentSchema = z.object({
   leader: staffPersonSchema.nullable(),
   position: z.int(),
   active: z.boolean(),
+  /** Who still works in it. */
   people: z.int().min(0),
   faces: z.array(staffPersonSchema).max(DEPARTMENT_FACES_MAX),
 });

@@ -9,7 +9,8 @@ import type {
 
 interface Member {
   file: StaffFile;
-  away_today: boolean | null;
+  /** Keys only some callers get. */
+  extra: Pick<StaffRow, 'away_today'>;
 }
 
 const TEACHER: Member = {
@@ -26,13 +27,13 @@ const TEACHER: Member = {
     department: null,
     manager: null,
     work_kind: 'employee',
+    lives_abroad: false,
     started_on: '2026-01-04',
     ended_on: null,
     end_kind: null,
     contracts: [],
-    papers: null,
   },
-  away_today: null,
+  extra: {},
 };
 
 interface StaffMemberBuilder {
@@ -43,17 +44,32 @@ interface StaffMemberBuilder {
   under: (manager: StaffPerson) => StaffMemberBuilder;
   contracts: (...contracts: StaffContract[]) => StaffMemberBuilder;
   papers: (chip: PapersChip) => StaffMemberBuilder;
+  /** As a caller with staff.papers and without staff.read gets it. */
+  papersOnly: () => StaffMemberBuilder;
+  abroad: (abroad: boolean | null) => StaffMemberBuilder;
   awayToday: (away: boolean) => StaffMemberBuilder;
   left: (day: string) => StaffMemberBuilder;
   file: () => StaffFile;
   row: () => StaffRow;
 }
 
-function rowOf({ file, away_today }: Member): StaffRow {
+const withoutContracts = ({ contracts: _, ...file }: StaffFile): StaffFile => file;
+
+const contractOf = ({ contracts }: StaffFile): Pick<StaffRow, 'contract'> => {
+  if (contracts === undefined) return {};
+  const [current] = contracts;
+  return { contract: current ? { kind: current.kind, paid_by: current.paid_by } : null };
+};
+
+function rowOf({ file, extra }: Member): StaffRow {
   const { id, name, avatar_url, role, job_title, department, manager, work_kind, papers } = file;
-  const contract_kind = file.contracts[0]?.kind ?? null;
-  const person = { id, name, avatar_url, role, job_title, department, manager, work_kind };
-  return { ...person, contract_kind, ended_on: file.ended_on, papers, away_today };
+  return {
+    ...{ id, name, avatar_url, role, job_title, department, manager, work_kind },
+    ...contractOf(file),
+    ended_on: file.ended_on,
+    ...(papers ? { papers } : {}),
+    ...extra,
+  };
 }
 
 /**
@@ -70,7 +86,9 @@ export function aStaffMember(member: Member = TEACHER): StaffMemberBuilder {
     under: ({ id, name, avatar_url }) => step({ manager: { id, name, avatar_url } }),
     contracts: (...contracts) => step({ contracts }),
     papers: (papers) => step({ papers }),
-    awayToday: (away_today) => aStaffMember({ ...member, away_today }),
+    papersOnly: () => aStaffMember({ ...member, file: withoutContracts(member.file) }),
+    abroad: (lives_abroad) => step({ lives_abroad }),
+    awayToday: (away_today) => aStaffMember({ ...member, extra: { away_today } }),
     left: (ended_on) => step({ ended_on, end_kind: 'resigned' }),
     file: () => member.file,
     row: () => rowOf(member),

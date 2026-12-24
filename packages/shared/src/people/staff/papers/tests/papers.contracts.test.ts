@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { aPaper, aPaperKind, routeLines } from '../../../../testing';
 import {
+  myPaperCreateSchema,
   myPaperRoutes,
+  paperKindName,
+  staffPaperAcceptSchema,
   staffPaperCreateSchema,
   staffPaperKindCreateSchema,
   staffPaperKindPatchSchema,
@@ -9,6 +12,7 @@ import {
   staffPaperKindSchema,
   staffPaperRoutes,
   staffPaperSchema,
+  staffPapersSchema,
   staffPaperUploadSchema,
 } from '..';
 
@@ -20,6 +24,7 @@ describe('the paper routes (docs/81-hr-plan, wave 1 routes)', () => {
       'GET /hr/staff/:id/papers staff.papers',
       'POST /hr/staff/:id/papers/upload-url staff.papers',
       'POST /hr/staff/:id/papers staff.papers',
+      'POST /hr/staff/:id/papers/:paperId/accept staff.papers',
       'DELETE /hr/staff/:id/papers/:paperId staff.papers',
       'POST /hr/staff/:id/papers/:paperId/open staff.papers',
     ]);
@@ -36,7 +41,7 @@ describe('the paper routes (docs/81-hr-plan, wave 1 routes)', () => {
 
   it('leaves the kinds to who may change the settings', () => {
     expect(routeLines(staffPaperKindRoutes)).toEqual([
-      'GET /hr/paper-kinds staff.read|staff.papers',
+      'GET /hr/paper-kinds staff.read|staff.papers|settings.read',
       'POST /hr/paper-kinds settings.write',
       'PATCH /hr/paper-kinds/:id settings.write',
     ]);
@@ -58,15 +63,50 @@ describe('a paper', () => {
     expect(upload({ mime: 'image/gif' }).error?.issues[0]?.message).toBe('paper_type');
   });
 
-  it('may have no last day, said out loud', () => {
+  it('may have a title, a last day and an older paper it replaces', () => {
     const paper = { kind_id: ID, path: 'x/y.pdf' };
-    expect(staffPaperCreateSchema.safeParse({ ...paper, valid_until: null }).success).toBe(true);
-    expect(staffPaperCreateSchema.safeParse(paper).success).toBe(false);
+    expect(staffPaperCreateSchema.parse(paper)).toEqual(paper);
+    const full = { ...paper, title: ' سند حفص ', valid_until: '2027-01-03', replaces: ID };
+    expect(staffPaperCreateSchema.parse(full)).toEqual({ ...full, title: 'سند حفص' });
+    expect(staffPaperCreateSchema.safeParse({ ...paper, title: 'ا'.repeat(81) }).success).toBe(
+      false,
+    );
+  });
+
+  it("a contract's takes its last day from the contract", () => {
+    const paper = { kind_id: ID, path: 'x/y.pdf', contract_id: ID };
+    expect(staffPaperCreateSchema.safeParse(paper).success).toBe(true);
+    const dated = staffPaperCreateSchema.safeParse({ ...paper, valid_until: '2027-01-03' });
+    expect(dated.error?.issues[0]?.message).toBe('paper_contract_day');
+  });
+
+  it('sent by the person replaces nothing and belongs to no contract', () => {
+    const sent = { kind_id: ID, path: 'x/y.pdf', valid_until: '2027-01-03' };
+    expect(myPaperCreateSchema.parse({ ...sent, replaces: ID, contract_id: ID })).toEqual(sent);
+  });
+
+  it('is accepted as sent, or with another last day and the one it replaces', () => {
+    expect(staffPaperAcceptSchema.parse({})).toEqual({});
+    const body = { valid_until: null, replaces: ID };
+    expect(staffPaperAcceptSchema.parse(body)).toEqual(body);
+  });
+
+  it('lists the papers and, for each kind the person may be asked for, whether it is missing', () => {
+    const { id, key, name_ar, name_en } = aPaperKind('residence').build();
+    const kinds = [{ id, key, name_ar, name_en, missing: true }];
+    const answer = { papers: [aPaper().waiting().titled('سند حفص').build()], kinds };
+    expect(staffPapersSchema.parse(answer)).toEqual(answer);
   });
 });
 
 describe('a kind of paper', () => {
-  const kind = { name: 'إقامة', audience: 'abroad', required: true, keep_months: null };
+  const kind = {
+    name_ar: 'إقامة',
+    name_en: null,
+    audience: 'abroad',
+    required: true,
+    keep_months: null,
+  };
   const remind = (remind_days: number[]) =>
     staffPaperKindCreateSchema.safeParse({ ...kind, remind_days });
 
@@ -86,5 +126,14 @@ describe('a kind of paper', () => {
     expect(staffPaperKindSchema.parse(row)).toEqual(row);
     expect(staffPaperKindPatchSchema.parse({ active: false })).toEqual({ active: false });
     expect(staffPaperKindPatchSchema.safeParse({}).success).toBe(false);
+  });
+
+  it('is named in Arabic wherever nobody typed an English name', () => {
+    const named = { name_ar: 'إقامة', name_en: 'Residence' };
+    expect([paperKindName(named, 'ar'), paperKindName(named, 'en')]).toEqual([
+      'إقامة',
+      'Residence',
+    ]);
+    expect(paperKindName({ ...named, name_en: null }, 'en')).toBe('إقامة');
   });
 });

@@ -1,5 +1,5 @@
-// Mutation tests of the CRM and staff paper decisions (docs/77 §4, §5, docs/81 §6; rule 14): `pnpm --filter @ab/shared
-// mutation:crm`. Only these files are mutated; their own tests run.
+// Mutation tests of the CRM and staff paper decisions (docs/77 §4, §5, docs/81 §6; rule 14):
+// `pnpm --filter @ab/shared mutation:crm`. Only these files are mutated; their own tests run.
 const UNIT = 'src/messaging/chat/crm';
 
 export default {
@@ -34,6 +34,9 @@ export default {
     `${UNIT}/inbox/inbox-tabs/inbox-tabs.ts`,
     'src/messaging/chat/reply-window/reply-window.ts',
     'src/people/staff/papers/last-day/last-day.ts',
+    'src/people/staff/papers/last-day/has-left.ts',
+    'src/people/staff/papers/paper-state/paper-state.ts',
+    'src/people/staff/papers/reminders/reminders-due.ts',
     'src/people/staff/papers/papers-chip/papers-chip.ts',
     'src/people/staff/records/contracts/contract-state.ts',
   ],

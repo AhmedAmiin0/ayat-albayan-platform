@@ -11,7 +11,8 @@ export type WorkKind = z.infer<typeof workKindSchema>;
 
 /**
  * GET /hr/staff/:id (docs/design/hr/StaffFile.dc.html). Name, phone and photo are the teacher's or
- * the login's when the row is linked. `papers` is null without staff.papers; pay is never here.
+ * the login's when the row is linked. A key the caller has no right to is absent, never null
+ * (docs/81 §4); pay is never here.
  */
 export const staffFileSchema = staffJobSchema.extend({
   /** Sent back with a change: 409 changed when somebody else saved first. */
@@ -21,11 +22,14 @@ export const staffFileSchema = staffJobSchema.extend({
   phone_e164: z.string().nullable(),
   manager: staffPersonSchema.nullable(),
   work_kind: workKindSchema.nullable(),
+  /** null: nobody said yet, and the file asks. */
+  lives_abroad: z.boolean().nullable(),
   started_on: localDate.nullable(),
   ended_on: localDate.nullable(),
   end_kind: staffEndKindSchema.nullable(),
-  /** Newest first. */
-  contracts: z.array(staffContractSchema),
-  papers: papersChipSchema.nullable(),
+  /** Newest first; absent without staff.read. */
+  contracts: z.array(staffContractSchema).optional(),
+  /** Absent without staff.papers. */
+  papers: papersChipSchema.optional(),
 });
 export type StaffFile = z.infer<typeof staffFileSchema>;

@@ -12,7 +12,8 @@ import { staffMeSchema } from './staff-me.schemas';
 
 const params = z.object({ id: id() });
 const tags = ['staff'] as const;
-const read = { permissions: ['staff.read'], tags } as const;
+/** Either right opens the list and a file; the answer leaves out what the other one shows. */
+const read = { permissions: ['staff.read', 'staff.papers'], tags } as const;
 const write = { permissions: ['staff.write'], tags } as const;
 
 /** The staff file (docs/81 §6): 404 hr_part_off while the part is off, 404 for a foreign id. */
@@ -44,6 +45,14 @@ export const staffRoutes = {
     params,
     body: staffPatchSchema,
     response: staffFileSchema,
+    ...write,
+  }),
+  /** Only a row with no contract, paper or opening, entered by mistake: else 409 not_empty. */
+  remove: defineRoute({
+    method: 'DELETE',
+    path: '/hr/staff/:id',
+    params,
+    response: 'empty',
     ...write,
   }),
   /** The teachers and staff logins not entered yet. */

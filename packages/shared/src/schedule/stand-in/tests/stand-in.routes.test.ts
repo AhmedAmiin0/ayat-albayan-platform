@@ -1,7 +1,8 @@
 import { routePath } from '@ab/core';
+import { lessonViewSchema } from '@ab/schedule';
 import { describe, expect, it } from 'vitest';
 import { aLeaveLesson, routeLines } from '../../../testing';
-import { standInRoutes as routes, touchedLessonsRoute } from '..';
+import { coverRowSchema, standInRoutes as routes, touchedLessonsRoute } from '..';
 
 const ID = 'e1111111-1111-4111-8111-111111111111';
 const NOW = '2027-01-10T08:00:00.000Z';
@@ -71,12 +72,40 @@ describe('coverListSchema: the rows that need another teacher', () => {
   });
 });
 
+describe('a row and its teachers', () => {
+  it('carries the whole lesson, as the move sheet reads it, and the time the family asked for', () => {
+    const row = aLeaveLesson().asked('2027-01-19T14:00:00.000Z').build();
+    const parsed = coverRowSchema.parse(row);
+    expect(lessonViewSchema.parse(parsed.lesson)).toEqual(row.lesson);
+    expect(parsed.asked_time).toBe('2027-01-19T14:00:00.000Z');
+    expect(coverRowSchema.parse(aLeaveLesson().build()).asked_time).toBeNull();
+    const { asked_time: _, ...silent } = row;
+    expect(coverRowSchema.safeParse(silent).success).toBe(false);
+  });
+
+  it('marks the regular teacher and counts the lessons of the day and the week', () => {
+    const { proposed } = aLeaveLesson().propose({ is_regular: true }).build();
+    const counts = { lessons_that_day: 1, lessons_that_week: 6, over_max: false };
+    const answer = { server_now: NOW, items: [{ ...proposed, ...counts }] };
+    expect(routes.teachers.response.parse(answer)).toEqual(answer);
+    const short = { ...answer, items: [{ ...proposed, ...counts, lessons_that_week: undefined }] };
+    expect(routes.teachers.response.safeParse(short).success).toBe(false);
+  });
+});
+
 describe('touchedLessonsRoute: read before a day off is saved', () => {
   const query = (from: string, to: string) => touchedLessonsRoute.query.safeParse({ from, to });
 
   it("needs today's right on a teacher's days off", () => {
     expect(touchedLessonsRoute.permissions).toEqual(['availability.read']);
     expect(routePath(touchedLessonsRoute, { id: ID })).toBe(`/teachers/${ID}/time-off/touched`);
+  });
+
+  it('counts what the rules will still make and what a stand-in already holds', () => {
+    const answer = { server_now: NOW, lessons: [], later: 2, stand_ins: 1 };
+    expect(touchedLessonsRoute.response.parse(answer)).toEqual(answer);
+    const { stand_ins: _, ...short } = answer;
+    expect(touchedLessonsRoute.response.safeParse(short).success).toBe(false);
   });
 
   it('asks for a span that ends after it starts, whatever the offsets', () => {
