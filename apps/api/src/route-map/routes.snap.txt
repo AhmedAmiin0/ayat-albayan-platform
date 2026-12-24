@@ -125,6 +125,7 @@ GET /feedback/summary access=feedback.read guards=- code=- FeedbackController.su
 GET /guardians access=guardians.read guards=- code=- GuardiansController.list
 GET /guardians/:id access=guardians.read guards=- code=- GuardiansController.get
 GET /health access=public guards=- code=- HealthController.check
+GET /hr/settings access=settings.read guards=- code=- HrConfigController.view
 GET /i18n/:locale/overrides access=public guards=- code=- TranslationsController.overrides
 GET /i18n/keys access=translations.manage guards=- code=- TranslationsController.keys
 GET /integrations/google/callback access=public guards=- code=- GoogleCallbackController.callback
@@ -352,6 +353,7 @@ PATCH /crm/fields/:id access=fields.manage guards=CrmSectionGuard code=- CrmFiel
 PATCH /crm/tags/:id access=tags.manage guards=CrmSectionGuard code=- CrmTagsController.edit
 PATCH /expenses/:id access=expenses.write guards=- code=- ExpensesController.update
 PATCH /guardians/:id access=guardians.write guards=- code=- GuardiansController.update
+PATCH /hr/settings access=settings.write guards=- code=- HrConfigController.saveValues
 PATCH /job-applicants/:id access=applicants.write guards=- code=- JobApplicantsController.update
 PATCH /job-applicants/:id/status access=applicants.write guards=- code=- JobApplicantsController.changeStatus
 PATCH /leads/:id/follow-up access=leads.write guards=- code=- LeadsController.followUp
@@ -669,6 +671,7 @@ PUT /config/entries/:key/description access=settings.write guards=- code=- Confi
 PUT /crm/contact-imports/:id access=contacts.import guards=CrmSectionGuard code=- CrmImportController.preview
 PUT /crm/contacts/:id/fields/:fieldId access=contacts.edit guards=CrmSectionGuard code=204 CrmContactController.value
 PUT /crm/inbox/availability access=inbox.claim|inbox.assign guards=CrmSectionGuard,PreviewReadOnlyGuard code=- CrmInboxMarksController.availability
+PUT /hr/settings/parts/:part access=settings.write guards=- code=- HrConfigController.setPart
 PUT /i18n/:locale/:key access=translations.manage guards=- code=204 TranslationsController.save
 PUT /me/avatar access=signed-in guards=- code=- AccountController.setAvatar
 PUT /me/email access=signed-in guards=- code=- AccountController.changeEmail

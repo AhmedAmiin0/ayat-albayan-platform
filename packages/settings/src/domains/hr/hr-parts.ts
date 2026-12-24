@@ -43,11 +43,26 @@ export const HR_PART_NEEDS = z.record(hrPartSchema, hrPartSchema.nullable()).rea
   pay_run: 'staff_file',
 });
 
+/**
+ * Whether the module switch governs a part. The two that do not repair things every academy has,
+ * with or without staff files, so each is live by its own switch alone.
+ */
+export const HR_PART_MASTERED = z.record(hrPartSchema, z.boolean()).readonly().decode({
+  leave_lessons: false,
+  staff_file: true,
+  leave_requests: true,
+  adjustments: false,
+  pay_run: true,
+});
+
+const masterAllows = (values: HrSwitches, part: HrPart): boolean =>
+  values.hr_enabled || !HR_PART_MASTERED[part];
+
 const neededLive = (values: HrSwitches, needs: HrPart | null): boolean =>
   needs === null || hrPartOn(values, needs);
 
-/** Whether a part is live: the master, its own switch and the part it needs are all on. */
+/** Whether a part is live: its own switch, the module where it governs, and the part it needs. */
 export function hrPartOn(values: HrSwitches, part: HrPart): boolean {
-  const own = values.hr_enabled && values[HR_SWITCH_KEY[part]];
+  const own = values[HR_SWITCH_KEY[part]] && masterAllows(values, part);
   return own && neededLive(values, HR_PART_NEEDS[part]);
 }

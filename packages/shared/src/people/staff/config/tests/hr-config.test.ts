@@ -1,4 +1,4 @@
-import { SETTING_DEFAULTS } from '@ab/settings';
+import { HR_SWITCH_KEYS, SETTING_DEFAULTS } from '@ab/settings';
 import { describe, expect, it } from 'vitest';
 import { hrSettingsView, hrSettingsViewSchema, hrValueRows } from '../index';
 
@@ -14,11 +14,11 @@ describe('hrSettingsView (docs/81-hr.md §1, §2)', () => {
     expect(view).toEqual({
       on: false,
       parts: [
-        { part: 'leave_lessons', on: false, live: false, needs: null },
-        { part: 'staff_file', on: false, live: false, needs: null },
-        { part: 'leave_requests', on: false, live: false, needs: 'staff_file' },
-        { part: 'adjustments', on: false, live: false, needs: null },
-        { part: 'pay_run', on: false, live: false, needs: 'staff_file' },
+        { part: 'leave_lessons', on: false, live: false, needs: null, mastered: false },
+        { part: 'staff_file', on: false, live: false, needs: null, mastered: true },
+        { part: 'leave_requests', on: false, live: false, needs: 'staff_file', mastered: true },
+        { part: 'adjustments', on: false, live: false, needs: null, mastered: false },
+        { part: 'pay_run', on: false, live: false, needs: 'staff_file', mastered: true },
       ],
       leave_approval: 'direct',
       pay_two_people: true,
@@ -35,6 +35,14 @@ describe('hrSettingsView (docs/81-hr.md §1, §2)', () => {
     const payRun = hrSettingsView(stored).parts.find((p) => p.part === 'pay_run');
     expect(payRun).toMatchObject({ on: true, live: false });
     expect(live({ ...stored, hr_staff_file_enabled: true })).toEqual(['staff_file', 'pay_run']);
+  });
+
+  it('keeps the two base parts live with the module off, and every switch as stored', () => {
+    const stored = Object.fromEntries(HR_SWITCH_KEYS.map((key) => [key, key !== 'hr_enabled']));
+    const view = hrSettingsView({ ...SETTING_DEFAULTS, ...stored });
+    expect(view.on).toBe(false);
+    expect(view.parts.every((p) => p.on)).toBe(true);
+    expect(live(stored)).toEqual(['leave_lessons', 'adjustments']);
   });
 
   it('reads a stored month, and an unreadable one as none', () => {

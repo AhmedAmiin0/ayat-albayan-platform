@@ -61,6 +61,7 @@ import { SignInModule } from './modules/people/sign-in';
 import { SchedulingModule } from './modules/teaching/scheduling/scheduling.module';
 import { StudentChannelsModule } from './modules/teaching/student-channels';
 import { StudentRecordingsModule } from './modules/teaching/student-recordings/student-recordings.module';
+import { StaffModule } from './modules/people/staff';
 import { StudentsModule } from './modules/people/students/students.module';
 import { SubscriptionsModule } from './modules/finance/subscriptions/subscriptions.module';
 import { TeacherStudentsModule } from './modules/people/teacher-students/teacher-students.module';
@@ -69,8 +70,7 @@ import { UsersModule } from './modules/people/users/users.module';
 import { TranslationsModule } from './modules/platform/translations/translations.module';
 import { WebhookModule } from './modules/messaging/webhook/webhook.module';
 import { CrmContactsModule, CrmInboxModule, OwnNumbersModule } from './modules/messaging/numbers';
-import { WhatsappModule } from './modules/messaging/whatsapp/whatsapp.module';
-import { ScriptRelayModule } from './modules/messaging/whatsapp';
+import { ScriptRelayModule, WhatsappModule } from './modules/messaging/whatsapp';
 @Module({
   imports: [
     DbModule,
@@ -94,8 +94,8 @@ import { ScriptRelayModule } from './modules/messaging/whatsapp';
     GuardiansModule,
     StudentsModule,
     PeopleEditModule,
-    TeachersModule,
-    TeacherStudentsModule,
+    ...[TeachersModule, TeacherStudentsModule],
+    StaffModule,
     LeadsModule,
     SalesModule,
     SalesRegistrationModule,

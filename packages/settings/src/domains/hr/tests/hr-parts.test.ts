@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { SETTING_DEFAULTS } from '../../../registry';
-import { HR_PARTS, HR_SWITCH_KEYS, hrPartOn, type HrPart, type HrSwitches } from '../index';
+import {
+  HR_PART_MASTERED,
+  HR_PARTS,
+  HR_SWITCH_KEYS,
+  hrPartOn,
+  type HrPart,
+  type HrSwitches,
+} from '../index';
 
 const allOn: HrSwitches = {
   hr_enabled: true,
@@ -22,8 +29,12 @@ describe('hrPartOn (docs/81-hr.md §1)', () => {
     expect(live({})).toEqual([...HR_PARTS]);
   });
 
-  it('is off for every part while the module is off', () => {
-    expect(live({ hr_enabled: false })).toEqual([]);
+  it('leaves the two base parts live while the module is off, and only them', () => {
+    expect(live({ hr_enabled: false })).toEqual(['leave_lessons', 'adjustments']);
+    expect(HR_PARTS.filter((part) => !HR_PART_MASTERED[part])).toEqual([
+      'leave_lessons',
+      'adjustments',
+    ]);
   });
 
   it('is off for the two parts built on the staff file while that file is off', () => {
@@ -39,9 +50,11 @@ describe('hrPartOn (docs/81-hr.md §1)', () => {
     expect(live({ [key]: false })).toEqual(HR_PARTS.filter((p) => p !== part));
   });
 
-  it('needs the module switch as well as the own one', () => {
+  it('needs the own switch: the module alone turns nothing on', () => {
     const off = Object.fromEntries(HR_SWITCH_KEYS.map((key) => [key, false]));
+    expect(live({ ...off, hr_enabled: true })).toEqual([]);
     expect(live({ ...off, hr_staff_file_enabled: true })).toEqual([]);
     expect(live({ ...off, hr_enabled: true, hr_staff_file_enabled: true })).toEqual(['staff_file']);
+    expect(live({ ...off, hr_adjustments_enabled: true })).toEqual(['adjustments']);
   });
 });

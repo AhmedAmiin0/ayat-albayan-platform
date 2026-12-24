@@ -7232,6 +7232,14 @@
        "expenses.read",
        "expenses.write",
        "exports.read",
+       "staff.read",
+       "staff.write",
+       "staff.papers",
+       "staff.leave",
+       "staff.health",
+       "staffpay.read",
+       "staffpay.write",
+       "staffpay.approve",
        "settings.read",
        "settings.write",
        "numbers.manage",
@@ -9537,7 +9545,8 @@
            "google_sync",
            "notifications",
            "teacher_chat",
-           "crm_sections"
+           "crm_sections",
+           "hr_settings"
           ]
          },
          {
@@ -13230,6 +13239,125 @@
    "required": [
     "status",
     "storage"
+   ]
+  }
+ },
+ "GET /hr/settings": {
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "leave_approval": {
+     "type": "string",
+     "enum": [
+      "direct",
+      "leader",
+      "leader_office"
+     ]
+    },
+    "pay_two_people": {
+     "type": "boolean"
+    },
+    "pay_alert_percent": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 100
+    },
+    "pay_run_day": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 28
+    },
+    "pay_staff_sees": {
+     "type": "boolean"
+    },
+    "sales_pay_from": {
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "staff_pay_from": {
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "on": {
+     "type": "boolean"
+    },
+    "parts": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "part": {
+        "type": "string",
+        "enum": [
+         "leave_lessons",
+         "staff_file",
+         "leave_requests",
+         "adjustments",
+         "pay_run"
+        ]
+       },
+       "on": {
+        "type": "boolean"
+       },
+       "live": {
+        "type": "boolean"
+       },
+       "needs": {
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "leave_lessons",
+           "staff_file",
+           "leave_requests",
+           "adjustments",
+           "pay_run"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "mastered": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "part",
+       "on",
+       "live",
+       "needs",
+       "mastered"
+      ]
+     }
+    }
+   },
+   "required": [
+    "leave_approval",
+    "pay_two_people",
+    "pay_alert_percent",
+    "pay_run_day",
+    "pay_staff_sees",
+    "sales_pay_from",
+    "staff_pay_from",
+    "on",
+    "parts"
    ]
   }
  },
@@ -21817,6 +21945,7 @@
        "messaging",
        "crm",
        "finance",
+       "hr",
        "system",
        "self"
       ]
@@ -21938,6 +22067,14 @@
         "expenses.read",
         "expenses.write",
         "exports.read",
+        "staff.read",
+        "staff.write",
+        "staff.papers",
+        "staff.leave",
+        "staff.health",
+        "staffpay.read",
+        "staffpay.write",
+        "staffpay.approve",
         "settings.read",
         "settings.write",
         "numbers.manage",
@@ -31720,6 +31857,14 @@
         "expenses.read",
         "expenses.write",
         "exports.read",
+        "staff.read",
+        "staff.write",
+        "staff.papers",
+        "staff.leave",
+        "staff.health",
+        "staffpay.read",
+        "staffpay.write",
+        "staffpay.approve",
         "settings.read",
         "settings.write",
         "numbers.manage",
@@ -38167,6 +38312,58 @@
     },
     "crm_api_enabled": {
      "type": "boolean"
+    },
+    "hr_enabled": {
+     "type": "boolean"
+    },
+    "hr_leave_lessons_enabled": {
+     "type": "boolean"
+    },
+    "hr_staff_file_enabled": {
+     "type": "boolean"
+    },
+    "hr_leave_requests_enabled": {
+     "type": "boolean"
+    },
+    "hr_adjustments_enabled": {
+     "type": "boolean"
+    },
+    "hr_pay_run_enabled": {
+     "type": "boolean"
+    },
+    "hr_leave_approval": {
+     "type": "string",
+     "enum": [
+      "direct",
+      "leader",
+      "leader_office"
+     ]
+    },
+    "hr_pay_two_people": {
+     "type": "boolean"
+    },
+    "hr_pay_alert_percent": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 100
+    },
+    "hr_pay_run_day": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 28
+    },
+    "hr_pay_staff_sees": {
+     "type": "boolean"
+    },
+    "hr_sales_pay_from": {
+     "type": "string",
+     "minLength": 0,
+     "maxLength": 7
+    },
+    "hr_staff_pay_from": {
+     "type": "string",
+     "minLength": 0,
+     "maxLength": 7
     }
    },
    "required": [
@@ -38269,7 +38466,20 @@
     "crm_dashboard_enabled",
     "crm_instagram_enabled",
     "crm_messenger_enabled",
-    "crm_api_enabled"
+    "crm_api_enabled",
+    "hr_enabled",
+    "hr_leave_lessons_enabled",
+    "hr_staff_file_enabled",
+    "hr_leave_requests_enabled",
+    "hr_adjustments_enabled",
+    "hr_pay_run_enabled",
+    "hr_leave_approval",
+    "hr_pay_two_people",
+    "hr_pay_alert_percent",
+    "hr_pay_run_day",
+    "hr_pay_staff_sees",
+    "hr_sales_pay_from",
+    "hr_staff_pay_from"
    ]
   }
  },
@@ -55859,7 +56069,8 @@
           "google_sync",
           "notifications",
           "teacher_chat",
-          "crm_sections"
+          "crm_sections",
+          "hr_settings"
          ]
         },
         {
@@ -56986,6 +57197,178 @@
     "created_by",
     "created_at",
     "updated_at"
+   ]
+  }
+ },
+ "PATCH /hr/settings": {
+  "body": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "leave_approval": {
+     "type": "string",
+     "enum": [
+      "direct",
+      "leader",
+      "leader_office"
+     ]
+    },
+    "pay_two_people": {
+     "type": "boolean"
+    },
+    "pay_alert_percent": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 100
+    },
+    "pay_run_day": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 28
+    },
+    "pay_staff_sees": {
+     "type": "boolean"
+    },
+    "sales_pay_from": {
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "staff_pay_from": {
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "additionalProperties": false
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "leave_approval": {
+     "type": "string",
+     "enum": [
+      "direct",
+      "leader",
+      "leader_office"
+     ]
+    },
+    "pay_two_people": {
+     "type": "boolean"
+    },
+    "pay_alert_percent": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 100
+    },
+    "pay_run_day": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 28
+    },
+    "pay_staff_sees": {
+     "type": "boolean"
+    },
+    "sales_pay_from": {
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "staff_pay_from": {
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "on": {
+     "type": "boolean"
+    },
+    "parts": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "part": {
+        "type": "string",
+        "enum": [
+         "leave_lessons",
+         "staff_file",
+         "leave_requests",
+         "adjustments",
+         "pay_run"
+        ]
+       },
+       "on": {
+        "type": "boolean"
+       },
+       "live": {
+        "type": "boolean"
+       },
+       "needs": {
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "leave_lessons",
+           "staff_file",
+           "leave_requests",
+           "adjustments",
+           "pay_run"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "mastered": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "part",
+       "on",
+       "live",
+       "needs",
+       "mastered"
+      ]
+     }
+    }
+   },
+   "required": [
+    "leave_approval",
+    "pay_two_people",
+    "pay_alert_percent",
+    "pay_run_day",
+    "pay_staff_sees",
+    "sales_pay_from",
+    "staff_pay_from",
+    "on",
+    "parts"
    ]
   }
  },
@@ -61827,7 +62210,7 @@
      ]
     },
     "permissions": {
-     "maxItems": 123,
+     "maxItems": 131,
      "type": "array",
      "items": {
       "type": "string",
@@ -61944,6 +62327,14 @@
        "expenses.read",
        "expenses.write",
        "exports.read",
+       "staff.read",
+       "staff.write",
+       "staff.papers",
+       "staff.leave",
+       "staff.health",
+       "staffpay.read",
+       "staffpay.write",
+       "staffpay.approve",
        "settings.read",
        "settings.write",
        "numbers.manage",
@@ -62110,6 +62501,14 @@
        "expenses.read",
        "expenses.write",
        "exports.read",
+       "staff.read",
+       "staff.write",
+       "staff.papers",
+       "staff.leave",
+       "staff.health",
+       "staffpay.read",
+       "staffpay.write",
+       "staffpay.approve",
        "settings.read",
        "settings.write",
        "numbers.manage",
@@ -63285,6 +63684,58 @@
     "crm_api_enabled": {
      "type": "boolean"
     },
+    "hr_enabled": {
+     "type": "boolean"
+    },
+    "hr_leave_lessons_enabled": {
+     "type": "boolean"
+    },
+    "hr_staff_file_enabled": {
+     "type": "boolean"
+    },
+    "hr_leave_requests_enabled": {
+     "type": "boolean"
+    },
+    "hr_adjustments_enabled": {
+     "type": "boolean"
+    },
+    "hr_pay_run_enabled": {
+     "type": "boolean"
+    },
+    "hr_leave_approval": {
+     "type": "string",
+     "enum": [
+      "direct",
+      "leader",
+      "leader_office"
+     ]
+    },
+    "hr_pay_two_people": {
+     "type": "boolean"
+    },
+    "hr_pay_alert_percent": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 100
+    },
+    "hr_pay_run_day": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 28
+    },
+    "hr_pay_staff_sees": {
+     "type": "boolean"
+    },
+    "hr_sales_pay_from": {
+     "type": "string",
+     "minLength": 0,
+     "maxLength": 7
+    },
+    "hr_staff_pay_from": {
+     "type": "string",
+     "minLength": 0,
+     "maxLength": 7
+    },
     "saved": {
      "type": "array",
      "items": {
@@ -63389,7 +63840,20 @@
        "crm_dashboard_enabled",
        "crm_instagram_enabled",
        "crm_messenger_enabled",
-       "crm_api_enabled"
+       "crm_api_enabled",
+       "hr_enabled",
+       "hr_leave_lessons_enabled",
+       "hr_staff_file_enabled",
+       "hr_leave_requests_enabled",
+       "hr_adjustments_enabled",
+       "hr_pay_run_enabled",
+       "hr_leave_approval",
+       "hr_pay_two_people",
+       "hr_pay_alert_percent",
+       "hr_pay_run_day",
+       "hr_pay_staff_sees",
+       "hr_sales_pay_from",
+       "hr_staff_pay_from"
       ]
      }
     },
@@ -63503,7 +63967,20 @@
        "crm_dashboard_enabled",
        "crm_instagram_enabled",
        "crm_messenger_enabled",
-       "crm_api_enabled"
+       "crm_api_enabled",
+       "hr_enabled",
+       "hr_leave_lessons_enabled",
+       "hr_staff_file_enabled",
+       "hr_leave_requests_enabled",
+       "hr_adjustments_enabled",
+       "hr_pay_run_enabled",
+       "hr_leave_approval",
+       "hr_pay_two_people",
+       "hr_pay_alert_percent",
+       "hr_pay_run_day",
+       "hr_pay_staff_sees",
+       "hr_sales_pay_from",
+       "hr_staff_pay_from"
       ]
      }
     }
@@ -63609,6 +64086,19 @@
     "crm_instagram_enabled",
     "crm_messenger_enabled",
     "crm_api_enabled",
+    "hr_enabled",
+    "hr_leave_lessons_enabled",
+    "hr_staff_file_enabled",
+    "hr_leave_requests_enabled",
+    "hr_adjustments_enabled",
+    "hr_pay_run_enabled",
+    "hr_leave_approval",
+    "hr_pay_two_people",
+    "hr_pay_alert_percent",
+    "hr_pay_run_day",
+    "hr_pay_staff_sees",
+    "hr_sales_pay_from",
+    "hr_staff_pay_from",
     "saved",
     "moved",
     "invalid"
@@ -101800,7 +102290,7 @@
      ]
     },
     "permissions": {
-     "maxItems": 123,
+     "maxItems": 131,
      "type": "array",
      "items": {
       "type": "string",
@@ -101917,6 +102407,14 @@
        "expenses.read",
        "expenses.write",
        "exports.read",
+       "staff.read",
+       "staff.write",
+       "staff.papers",
+       "staff.leave",
+       "staff.health",
+       "staffpay.read",
+       "staffpay.write",
+       "staffpay.approve",
        "settings.read",
        "settings.write",
        "numbers.manage",
@@ -102088,6 +102586,14 @@
        "expenses.read",
        "expenses.write",
        "exports.read",
+       "staff.read",
+       "staff.write",
+       "staff.papers",
+       "staff.leave",
+       "staff.health",
+       "staffpay.read",
+       "staffpay.write",
+       "staffpay.approve",
        "settings.read",
        "settings.write",
        "numbers.manage",
@@ -102294,6 +102800,14 @@
        "expenses.read",
        "expenses.write",
        "exports.read",
+       "staff.read",
+       "staff.write",
+       "staff.papers",
+       "staff.leave",
+       "staff.health",
+       "staffpay.read",
+       "staffpay.write",
+       "staffpay.approve",
        "settings.read",
        "settings.write",
        "numbers.manage",
@@ -125039,7 +125553,8 @@
           "google_sync",
           "notifications",
           "teacher_chat",
-          "crm_sections"
+          "crm_sections",
+          "hr_settings"
          ]
         },
         {
@@ -125572,6 +126087,157 @@
    },
    "required": [
     "available"
+   ]
+  }
+ },
+ "PUT /hr/settings/parts/:part": {
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "part": {
+     "type": "string",
+     "enum": [
+      "module",
+      "leave_lessons",
+      "staff_file",
+      "leave_requests",
+      "adjustments",
+      "pay_run"
+     ]
+    }
+   },
+   "required": [
+    "part"
+   ]
+  },
+  "body": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "on": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "on"
+   ]
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "leave_approval": {
+     "type": "string",
+     "enum": [
+      "direct",
+      "leader",
+      "leader_office"
+     ]
+    },
+    "pay_two_people": {
+     "type": "boolean"
+    },
+    "pay_alert_percent": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 100
+    },
+    "pay_run_day": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 28
+    },
+    "pay_staff_sees": {
+     "type": "boolean"
+    },
+    "sales_pay_from": {
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "staff_pay_from": {
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "on": {
+     "type": "boolean"
+    },
+    "parts": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "part": {
+        "type": "string",
+        "enum": [
+         "leave_lessons",
+         "staff_file",
+         "leave_requests",
+         "adjustments",
+         "pay_run"
+        ]
+       },
+       "on": {
+        "type": "boolean"
+       },
+       "live": {
+        "type": "boolean"
+       },
+       "needs": {
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "leave_lessons",
+           "staff_file",
+           "leave_requests",
+           "adjustments",
+           "pay_run"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "mastered": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "part",
+       "on",
+       "live",
+       "needs",
+       "mastered"
+      ]
+     }
+    }
+   },
+   "required": [
+    "leave_approval",
+    "pay_two_people",
+    "pay_alert_percent",
+    "pay_run_day",
+    "pay_staff_sees",
+    "sales_pay_from",
+    "staff_pay_from",
+    "on",
+    "parts"
    ]
   }
  },
@@ -126441,6 +127107,58 @@
     },
     "crm_api_enabled": {
      "type": "boolean"
+    },
+    "hr_enabled": {
+     "type": "boolean"
+    },
+    "hr_leave_lessons_enabled": {
+     "type": "boolean"
+    },
+    "hr_staff_file_enabled": {
+     "type": "boolean"
+    },
+    "hr_leave_requests_enabled": {
+     "type": "boolean"
+    },
+    "hr_adjustments_enabled": {
+     "type": "boolean"
+    },
+    "hr_pay_run_enabled": {
+     "type": "boolean"
+    },
+    "hr_leave_approval": {
+     "type": "string",
+     "enum": [
+      "direct",
+      "leader",
+      "leader_office"
+     ]
+    },
+    "hr_pay_two_people": {
+     "type": "boolean"
+    },
+    "hr_pay_alert_percent": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 100
+    },
+    "hr_pay_run_day": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 28
+    },
+    "hr_pay_staff_sees": {
+     "type": "boolean"
+    },
+    "hr_sales_pay_from": {
+     "type": "string",
+     "minLength": 0,
+     "maxLength": 7
+    },
+    "hr_staff_pay_from": {
+     "type": "string",
+     "minLength": 0,
+     "maxLength": 7
     }
    },
    "required": [
@@ -126543,7 +127261,20 @@
     "crm_dashboard_enabled",
     "crm_instagram_enabled",
     "crm_messenger_enabled",
-    "crm_api_enabled"
+    "crm_api_enabled",
+    "hr_enabled",
+    "hr_leave_lessons_enabled",
+    "hr_staff_file_enabled",
+    "hr_leave_requests_enabled",
+    "hr_adjustments_enabled",
+    "hr_pay_run_enabled",
+    "hr_leave_approval",
+    "hr_pay_two_people",
+    "hr_pay_alert_percent",
+    "hr_pay_run_day",
+    "hr_pay_staff_sees",
+    "hr_sales_pay_from",
+    "hr_staff_pay_from"
    ]
   }
  },
@@ -127021,6 +127752,58 @@
     },
     "crm_api_enabled": {
      "type": "boolean"
+    },
+    "hr_enabled": {
+     "type": "boolean"
+    },
+    "hr_leave_lessons_enabled": {
+     "type": "boolean"
+    },
+    "hr_staff_file_enabled": {
+     "type": "boolean"
+    },
+    "hr_leave_requests_enabled": {
+     "type": "boolean"
+    },
+    "hr_adjustments_enabled": {
+     "type": "boolean"
+    },
+    "hr_pay_run_enabled": {
+     "type": "boolean"
+    },
+    "hr_leave_approval": {
+     "type": "string",
+     "enum": [
+      "direct",
+      "leader",
+      "leader_office"
+     ]
+    },
+    "hr_pay_two_people": {
+     "type": "boolean"
+    },
+    "hr_pay_alert_percent": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 100
+    },
+    "hr_pay_run_day": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 28
+    },
+    "hr_pay_staff_sees": {
+     "type": "boolean"
+    },
+    "hr_sales_pay_from": {
+     "type": "string",
+     "minLength": 0,
+     "maxLength": 7
+    },
+    "hr_staff_pay_from": {
+     "type": "string",
+     "minLength": 0,
+     "maxLength": 7
     }
    },
    "required": [
@@ -127123,7 +127906,20 @@
     "crm_dashboard_enabled",
     "crm_instagram_enabled",
     "crm_messenger_enabled",
-    "crm_api_enabled"
+    "crm_api_enabled",
+    "hr_enabled",
+    "hr_leave_lessons_enabled",
+    "hr_staff_file_enabled",
+    "hr_leave_requests_enabled",
+    "hr_adjustments_enabled",
+    "hr_pay_run_enabled",
+    "hr_leave_approval",
+    "hr_pay_two_people",
+    "hr_pay_alert_percent",
+    "hr_pay_run_day",
+    "hr_pay_staff_sees",
+    "hr_sales_pay_from",
+    "hr_staff_pay_from"
    ]
   }
  },
@@ -127602,6 +128398,58 @@
     },
     "crm_api_enabled": {
      "type": "boolean"
+    },
+    "hr_enabled": {
+     "type": "boolean"
+    },
+    "hr_leave_lessons_enabled": {
+     "type": "boolean"
+    },
+    "hr_staff_file_enabled": {
+     "type": "boolean"
+    },
+    "hr_leave_requests_enabled": {
+     "type": "boolean"
+    },
+    "hr_adjustments_enabled": {
+     "type": "boolean"
+    },
+    "hr_pay_run_enabled": {
+     "type": "boolean"
+    },
+    "hr_leave_approval": {
+     "type": "string",
+     "enum": [
+      "direct",
+      "leader",
+      "leader_office"
+     ]
+    },
+    "hr_pay_two_people": {
+     "type": "boolean"
+    },
+    "hr_pay_alert_percent": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 100
+    },
+    "hr_pay_run_day": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 28
+    },
+    "hr_pay_staff_sees": {
+     "type": "boolean"
+    },
+    "hr_sales_pay_from": {
+     "type": "string",
+     "minLength": 0,
+     "maxLength": 7
+    },
+    "hr_staff_pay_from": {
+     "type": "string",
+     "minLength": 0,
+     "maxLength": 7
     }
    },
    "required": [
@@ -127704,7 +128552,20 @@
     "crm_dashboard_enabled",
     "crm_instagram_enabled",
     "crm_messenger_enabled",
-    "crm_api_enabled"
+    "crm_api_enabled",
+    "hr_enabled",
+    "hr_leave_lessons_enabled",
+    "hr_staff_file_enabled",
+    "hr_leave_requests_enabled",
+    "hr_adjustments_enabled",
+    "hr_pay_run_enabled",
+    "hr_leave_approval",
+    "hr_pay_two_people",
+    "hr_pay_alert_percent",
+    "hr_pay_run_day",
+    "hr_pay_staff_sees",
+    "hr_sales_pay_from",
+    "hr_staff_pay_from"
    ]
   }
  },

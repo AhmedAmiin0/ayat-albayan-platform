@@ -1,5 +1,6 @@
 import { monthParam } from '@ab/money';
 import {
+  HR_PART_MASTERED,
   HR_PART_NEEDS,
   HR_PARTS,
   HR_SWITCH_KEY,
@@ -37,6 +38,7 @@ export const hrSettingsView = (
     on: stored[HR_SWITCH_KEY[part]],
     live: hrPartOn(stored, part),
     needs: HR_PART_NEEDS[part],
+    mastered: HR_PART_MASTERED[part],
   })),
   ...hrValuesView(stored),
 });

@@ -688,6 +688,9 @@
   "PortalLessonActionsController.withdraw": ["guardian","student"],
   "PageMarksController.list": ["admin","teacher"],
   "PageMarksController.save": ["admin","teacher"],
+  "HrConfigController.saveValues": ["admin"],
+  "HrConfigController.setPart": ["admin"],
+  "HrConfigController.view": ["admin"],
   "WordMarksController.list": ["admin","teacher"],
   "WordMarksController.save": ["admin","teacher"]
 }

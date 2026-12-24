@@ -14,7 +14,7 @@
 -- Expand only, idempotent.
 --
 -- MANUAL ROLLBACK (after the code rollback): drop the triggers staff_people_lock and
---   staff_login_follow on teachers and staff_members_one_person, staff_members_leaders and
+--   staff_login_follow on teachers and staff_members_one_person, staff_members_no_circle and
 --   staff_people_lock on staff_members, then their four functions.
 
 set local lock_timeout = '5s';
@@ -56,7 +56,7 @@ begin
   return null;
 end $$;
 
-create or replace function public.staff_members_leaders() returns trigger
+create or replace function public.staff_members_no_circle() returns trigger
   language plpgsql security definer set search_path = '' as $$
 begin
   if exists (
@@ -74,7 +74,7 @@ begin
 end $$;
 
 revoke execute on function public.staff_people_lock(), public.staff_members_one_person(),
-  public.staff_login_follow(), public.staff_members_leaders() from public, anon, authenticated;
+  public.staff_login_follow(), public.staff_members_no_circle() from public, anon, authenticated;
 
 drop trigger if exists staff_people_lock on public.staff_members;
 create trigger staff_people_lock
@@ -86,11 +86,11 @@ create trigger staff_members_one_person
   after insert or update of teacher_id, profile_id on public.staff_members
   for each row execute function public.staff_members_one_person();
 
-drop trigger if exists staff_members_leaders on public.staff_members;
-create trigger staff_members_leaders
+drop trigger if exists staff_members_no_circle on public.staff_members;
+create trigger staff_members_no_circle
   after insert or update of manager_id on public.staff_members
   for each row when (new.manager_id is not null)
-  execute function public.staff_members_leaders();
+  execute function public.staff_members_no_circle();
 
 drop trigger if exists staff_people_lock on public.teachers;
 create trigger staff_people_lock before update of profile_id on public.teachers

@@ -2,12 +2,16 @@ import { monthParam } from '@ab/money';
 import { hrLeaveApprovalSchema, hrPartSchema, hrSwitchSchema } from '@ab/settings';
 import { z } from 'zod';
 
-/** One part: its own switch, whether it is live, and the part it is built on. */
+/**
+ * One part: its own switch, whether it is live, the part it is built on, and whether the module
+ * switch governs it.
+ */
 export const hrPartStateSchema = z.object({
   part: hrPartSchema,
   on: z.boolean(),
   live: z.boolean(),
   needs: hrPartSchema.nullable(),
+  mastered: z.boolean(),
 });
 export type HrPartState = z.infer<typeof hrPartStateSchema>;
 

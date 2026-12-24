@@ -15,6 +15,7 @@ export {
 } from './crm';
 export {
   HR_LEAVE_APPROVALS,
+  HR_PART_MASTERED,
   HR_PART_NEEDS,
   HR_PARTS,
   HR_SWITCH_KEY,

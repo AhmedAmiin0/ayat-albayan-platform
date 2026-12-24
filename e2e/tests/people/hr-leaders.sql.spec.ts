@@ -4,7 +4,7 @@ import { withSql } from '../../support/core/schedule';
 import { gate, secondSession } from '../../support/messaging/crm-contacts/race';
 import { leads, ownStaff, refusal } from '../../support/people/hr';
 
-// No circle of leaders (staff_members_leaders, docs/81-hr.md §3).
+// No circle of leaders (staff_members_no_circle, docs/81-hr.md §3).
 
 const CIRCLE = 'staff_leader_circle';
 const RACERS = ['سباق المسؤولين أ', 'سباق المسؤولين ب'];
