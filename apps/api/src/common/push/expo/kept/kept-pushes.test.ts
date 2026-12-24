@@ -22,9 +22,11 @@ const pushOf = (kind: AnyPushKind) => ({
 });
 
 // Installed apps read these messages: the text, the channel, the buttons and who gets each kind.
-describe('the push notices', () => {
+describe('the push notices (R-GND-01)', () => {
   it('keep the message, the permissions and the readers of every kind', async () => {
     const kept = anyPushKindSchema.options.map(pushOf);
-    await expect(`${JSON.stringify(kept, null, 1)}\n`).toMatchFileSnapshot('./pushes.snap.json');
+    await expect(`${JSON.stringify(kept, null, 1)}\n`).toMatchFileSnapshot(
+      './__snapshots__/pushes.json',
+    );
   });
 });

@@ -5,7 +5,7 @@ import { USER_ROLES } from '../roles';
 
 // The order is part of the list: the role matrix shows the rows as they stand. The file changes
 // only with a PR that adds, removes or regrants a permission.
-describe('the permission catalogue', () => {
+describe('the permission catalogue (R-GND-01)', () => {
   it('keeps its areas, its rows in order and what each base role holds', async () => {
     const roles = USER_ROLES.map((role) => ({
       role,
@@ -14,7 +14,7 @@ describe('the permission catalogue', () => {
     }));
     const kept = { areas: PERMISSION_AREAS, rows: PERMISSION_ROWS, roles };
     await expect(`${JSON.stringify(kept, null, 1)}\n`).toMatchFileSnapshot(
-      './permissions.snap.json',
+      './__snapshots__/permissions.json',
     );
   });
 });

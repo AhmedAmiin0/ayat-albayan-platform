@@ -18,15 +18,19 @@ const moduleNames = (): string[] =>
 
 // A folder move or a generated list wires the same program: same modules in the same order (the
 // order decides the boot hooks), same jobs under the same names (the worker's kick route).
-describe('the wiring of the API', () => {
+describe('the wiring of the API (R-GND-01)', () => {
   it('keeps the modules of AppModule in order', async () => {
-    await expect(`${moduleNames().join('\n')}\n`).toMatchFileSnapshot('./modules.snap.txt');
+    await expect(`${moduleNames().join('\n')}\n`).toMatchFileSnapshot(
+      './__snapshots__/modules.txt',
+    );
   });
 
   it('keeps every background job, its class and its kick method', async () => {
     const lines = [...backgroundJobs()].map(
       ([name, job]) => `${name} ${job.name} kick=${kickable(name)?.method ?? '-'}`,
     );
-    await expect(`${lines.toSorted().join('\n')}\n`).toMatchFileSnapshot('./jobs.snap.txt');
+    await expect(`${lines.toSorted().join('\n')}\n`).toMatchFileSnapshot(
+      './__snapshots__/jobs.txt',
+    );
   });
 });
