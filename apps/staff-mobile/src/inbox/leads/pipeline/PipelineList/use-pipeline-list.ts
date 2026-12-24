@@ -21,6 +21,7 @@ export function usePipelineList() {
     {
       board: board.data,
       boardAt: board.dataUpdatedAt,
+      listNow: list.data?.pages.at(-1)?.server_now,
       owner: r.owner,
       list: { ...at, hasData: list.data !== undefined },
     },
