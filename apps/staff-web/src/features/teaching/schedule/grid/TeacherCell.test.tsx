@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
+import { renderLeave } from '@/test/leave-harness';
 import { T_ABRAR, T_FATMA, T_NOUR } from '@/features/teaching/schedule/overview-fixture';
 import { TeacherCell } from './TeacherCell';
 
@@ -33,7 +34,7 @@ describe('TeacherCell', () => {
   });
 
   it('time off in the window is one marginal note with the reason', () => {
-    render(<TeacherCell teacher={T_FATMA} now={NOW} />);
+    renderLeave(<TeacherCell teacher={T_FATMA} now={NOW} />, { on: false });
     const note = screen.getByText(new RegExp(`^${t.schedule.dayOff} · .* · سفر$`));
     expect(note.className).toContain('border-danger');
   });

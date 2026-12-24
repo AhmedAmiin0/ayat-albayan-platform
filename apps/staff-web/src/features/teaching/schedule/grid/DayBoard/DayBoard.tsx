@@ -5,6 +5,7 @@ import { buttonVariants, t, teacherLabel, cn, useClock, useViewerTz } from '@ab/
 import { AXIS_HOURS } from '@/features/people/teachers/availability/track';
 import { LessonChip } from '@/features/teaching/schedule/lesson/LessonChip';
 import { freeText, spanRange, teacherDay, type BoardRow } from '@/features/teaching/schedule/overview';
+import { AwayNote } from '@/features/teaching/schedule/grid/AwayNote';
 import { ScheduleTrack } from '@/features/teaching/schedule/grid/ScheduleTrack';
 import { TeacherCell } from '@/features/teaching/schedule/grid/TeacherCell';
 
@@ -54,7 +55,7 @@ function TeacherDay({ row, day, now, onOpen }: { row: BoardRow } & Omit<DayBoard
       <div className="grid min-w-0 content-start gap-2">
         {facts.dayOff ? (
           <p className="border-s-2 border-danger ps-1.5 text-xs text-ink-2">
-            {[t.schedule.dayOff, facts.dayOff.reason].filter(Boolean).join(' · ')}
+            <AwayNote off={facts.dayOff} />
           </p>
         ) : (
           <ScheduleTrack windows={facts.windows} off={facts.off} ticks={facts.ticks} />

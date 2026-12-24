@@ -4,7 +4,7 @@ import { Link } from '@tanstack/react-router';
 import { Avatar, t, teacherLabel, useClock, useViewerTz } from '@ab/web-kit';
 import { Bar } from '@/features/reporting/dashboard/shared/Bar';
 import { loadLabel } from '@/features/reporting/dashboard/today/TeacherLoad';
-import { formatTimeOff } from '@/features/people/teachers/time-off/time-off';
+import { AwayNote } from '@/features/teaching/schedule/grid/AwayNote';
 import { timeInCity } from '@/features/teaching/schedule/lesson/lessons';
 
 export interface TeacherCellProps {
@@ -45,7 +45,7 @@ export function TeacherCell({ teacher, now, photo }: TeacherCellProps) {
       </span>
       {teacher.time_off.map((off) => (
         <span key={off.id} className="border-s-2 border-danger ps-1.5 text-2xs font-normal text-ink-2">
-          {[t.schedule.dayOff, formatTimeOff(off.starts_at, off.ends_at, clock), off.reason].filter(Boolean).join(' · ')}
+          <AwayNote off={off} daysOf={teacher} />
         </span>
       ))}
     </div>
