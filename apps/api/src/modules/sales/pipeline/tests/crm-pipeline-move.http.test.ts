@@ -65,6 +65,15 @@ describe('POST /crm/pipeline/leads/:id/move', () => {
     expect(after.json()).toMatchObject({ code: 'stage_changed', stage: 'lost' });
   });
 
+  it('answers 200 to the second of two identical moves: the lead is already there', async () => {
+    t.repo.cards
+      .mockResolvedValueOnce([aCardRow().build()])
+      .mockResolvedValueOnce([aCardRow().inStage('contacted').build()]);
+    t.repo.move.mockResolvedValue(null);
+    const res = await move({ from: 'new', to: 'contacted' });
+    expect([res.statusCode, res.json()]).toEqual([200, { stage: 'contacted', moved: false }]);
+  });
+
   it('answers 404 for a lead that is gone (or hidden)', async () => {
     t.repo.cards.mockResolvedValue([]);
     const res = await move({ from: 'new', to: 'contacted' });
