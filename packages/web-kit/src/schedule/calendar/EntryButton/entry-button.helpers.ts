@@ -62,3 +62,5 @@ export const STUDENTS: Readonly<Record<EntryShape, (entry: CalendarEntry) => str
 /** One line of a block: full width, cut with an ellipsis. */
 export const LINE = 'w-full min-w-0 truncate';
 export const TIME = 'font-semibold tabular-nums';
+/** A time on its own line wraps its suffix under the digits rather than ending in an ellipsis. */
+export const TIME_LINE = 'w-full min-w-0 break-words';

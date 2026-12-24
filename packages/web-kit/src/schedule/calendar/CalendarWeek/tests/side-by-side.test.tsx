@@ -38,7 +38,9 @@ describe('CalendarWeek blocks side by side', () => {
       'Teacher B',
       'مؤكدة',
     ]);
-    for (const line of lines(block)) expect(line.className).toContain('truncate');
+    expect(time?.className).toContain('break-words');
+    expect(time?.className).not.toContain('truncate');
+    for (const line of lines(block).slice(1)) expect(line.className).toContain('truncate');
     expect(block.getAttribute('aria-label')).toContain('Student A مع Teacher B');
   });
 

@@ -7,6 +7,7 @@ import {
   SHOWS_MORE,
   STUDENTS,
   TIME,
+  TIME_LINE,
   TONE_FILL,
   TONE_INK,
 } from './entry-button.helpers';
@@ -24,7 +25,7 @@ export function EntryButton({ entry, label, shape, style, onPress }: EntryButton
       onClick={onPress}
       className={cn(SHAPE[shape], TONE_FILL[entry.status.tone])}
     >
-      {OWN_TITLE_LINE[shape] && <span className={cn(LINE, TIME)}>{entry.time}</span>}
+      {OWN_TITLE_LINE[shape] && <span className={cn(TIME_LINE, TIME)}>{entry.time}</span>}
       <span className={cn(LINE, 'flex items-center gap-1')}>
         <NuqtaGlyph shape={entry.status.glyph} className={ink} />
         {!OWN_TITLE_LINE[shape] && <span className={cn('shrink-0', TIME)}>{entry.time}</span>}
