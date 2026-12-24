@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hasPhone, maskPhones } from '@/common/rules/phone-mask';
+import { hasPhone, isPhoneOnly, maskPhones } from '@/common/rules/phone-mask';
 
 describe('a teacher never reads a phone number (docs/72 Part 7 item 6)', () => {
   it('masks an E.164 number and a local one, spaced or dashed', () => {
@@ -26,7 +26,7 @@ describe('a teacher never reads a phone number (docs/72 Part 7 item 6)', () => {
     expect(maskPhones('سورة 2 آية 255')).toBe('سورة 2 آية 255');
     for (const day of ['2026-12-16', '16/12/2026', '2026.12.16', '٢٠٢٦/١٢/١٦'])
       expect(maskPhones(`موعد ${day}`)).toBe(`موعد ${day}`);
-    expect(maskPhones('درس 1234567')).toBe('درس 1234567');
+    expect(maskPhones('درس 123456')).toBe('درس 123456');
     expect(maskPhones('')).toBe('');
   });
 
@@ -38,10 +38,74 @@ describe('a teacher never reads a phone number (docs/72 Part 7 item 6)', () => {
     expect(maskPhones('٩١-٢٣-٤٥٦٧')).toBe('•••');
   });
 
+  it('masks from seven digits, however short the groups', () => {
+    expect(maskPhones('درس 1234567')).toBe('درس •••');
+    expect(maskPhones('123-4567')).toBe('•••');
+    expect(maskPhones('1234.5.6')).toBe('1234.5.6');
+  });
+
+  it('masks digits of any script', () => {
+    expect(maskPhones('०१००१२३४५६७')).toBe('•••');
+    expect(maskPhones('０１００ １２３ ４５６７')).toBe('•••');
+  });
+
+  it('masks through invisible marks and the no-break hyphen', () => {
+    for (const number of [
+      '0100\u200F123\u200F4567',
+      '0100\u00AD123\u20604567',
+      '0100\u061C123\uFEFF4567',
+      '0100\u2011123\u20114567',
+      '0100\u2013123\u22124567',
+      '0100\u200E \u200E-\u200E 123\u20694567',
+    ])
+      expect(maskPhones(`رقمي ${number} الآن`)).toBe('رقمي ••• الآن');
+    expect(maskPhones('\u202A+20 100 123 4567\u202C')).toBe('\u202A•••\u202C');
+  });
+
+  it('a run ends after more than three separators in a row', () => {
+    expect(maskPhones('123   4567')).toBe('•••');
+    expect(maskPhones('123    4567')).toBe('123    4567');
+  });
+
+  it('a number beside a spared day or time is masked', () => {
+    expect(maskPhones('10:30 0100 123 4567')).toBe('10:30 •••');
+    expect(maskPhones('2026-12-16 10:30 0100 123 4567')).toBe('2026-12-16 10:30 •••');
+    expect(maskPhones('2026-12-16، 0100 123 4567')).toBe('2026-12-16، •••');
+    expect(maskPhones('2026-12-16 0100 123 4567')).toBe('•••');
+    expect(maskPhones('0100 123 4567 2026-12-16')).toBe('•••');
+    expect(maskPhones('12:34567890')).toBe('12:•••');
+    expect(maskPhones('91-23-4567 10:30')).toBe('••• 10:30');
+  });
+
   it('tells whether a text holds a phone-like run', () => {
     expect([hasPhone('https://wa.me/966501234567'), hasPhone('https://quran.com/2/255')]).toEqual([
       true,
       false,
     ]);
+    expect([hasPhone('123 4567'), hasPhone('2026-12-16'), hasPhone('10:30')]).toEqual([
+      true,
+      false,
+      false,
+    ]);
+  });
+
+  it('tells a text that is nothing but a number, also wrapped in direction marks', () => {
+    for (const only of [
+      '+201001234567',
+      ' 0100 123 4567 ',
+      '٠١٠٠١٢٣٤٥٦٧',
+      '\u202A+20 100 123 4567\u202C',
+      '\u200F 0100 123 4567',
+    ])
+      expect(isPhoneOnly(only)).toBe(true);
+    for (const more of ['أم ريم 0100 123 4567', 'أم ريم', '2026-12-16', '123456', ''])
+      expect(isPhoneOnly(more)).toBe(false);
+  });
+
+  it('reads a long text in one pass, whatever it repeats', () => {
+    const started = performance.now();
+    for (const part of ['1', '1 ', '1\uFEFF', '\uFEFF', '\u200F ', '16/12/', '1/1/2010-', '('])
+      maskPhones(`1${part.repeat(40_000 / part.length)}`);
+    expect(performance.now() - started).toBeLessThan(2_000);
   });
 });

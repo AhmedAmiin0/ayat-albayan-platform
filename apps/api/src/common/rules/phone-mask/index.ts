@@ -1,3 +1,3 @@
 export { linkHoldsPhone, maskBody } from './phone-link';
-export { hasPhone, maskPhones } from './phone-mask';
+export { hasPhone, isPhoneOnly, maskPhones, PHONE_MASK } from './phone-mask';
 export { phoneTail } from './phone-tail';

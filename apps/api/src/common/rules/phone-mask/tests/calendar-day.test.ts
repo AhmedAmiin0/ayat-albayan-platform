@@ -7,6 +7,13 @@ describe('a real calendar day, never a number cut like one', () => {
       expect(isCalendarDay(day)).toBe(true);
   });
 
+  it('takes a Hijri day, years 1400-1500', () => {
+    for (const day of ['1400-1-1', '15/6/1448', '1500-12-29', '١٤٤٨/٦/١٥'])
+      expect(isCalendarDay(day)).toBe(true);
+    for (const fake of ['1399-12-29', '1501-1-1', '1448-13-13'])
+      expect(isCalendarDay(fake)).toBe(false);
+  });
+
   it('keeps the bounds: years 1900-2100, months 1-12, days 1-31', () => {
     for (const day of ['1900-1-1', '2100-12-31', '31/12/1900'])
       expect(isCalendarDay(day)).toBe(true);

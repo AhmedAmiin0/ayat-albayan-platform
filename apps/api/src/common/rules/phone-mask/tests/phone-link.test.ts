@@ -38,10 +38,43 @@ describe('a chat link that holds a phone (docs/72 Part 7 item 6)', () => {
       expect(linkHoldsPhone(url)).toBe(true);
   });
 
+  it('a uuid with eight digits in a row is no phone; a number beside it still is', () => {
+    const uuid = '12345678-1234-4123-8123-123456789012';
+    expect(linkHoldsPhone(`https://site.example/f/${uuid}`)).toBe(false);
+    expect(linkHoldsPhone('https://site.example/f/12345678-9ABC-4DEF-8123-4567890ABCDE')).toBe(
+      false,
+    );
+    expect(linkHoldsPhone(`https://site.example/f/${uuid}?tel=966501234567`)).toBe(true);
+    expect(linkHoldsPhone(`https://site.example/f/${uuid}-966501234567`)).toBe(true);
+    expect(linkHoldsPhone(`https://site.example/1234/${uuid}/5678`)).toBe(false);
+  });
+
+  it('counts from eight digits, so an order number of seven keeps its link', () => {
+    expect(linkHoldsPhone('https://site.example/orders/123-4567')).toBe(false);
+    expect(linkHoldsPhone('https://site.example/orders/123-45678')).toBe(true);
+  });
+
   it('any long number of a WhatsApp link is a phone', () => {
     expect(linkHoldsPhone('https://wa.me/966501234567')).toBe(true);
     expect(linkHoldsPhone('https://api.whatsapp.com/send?phone=966501234567')).toBe(true);
     expect(linkHoldsPhone('https://wa.me/')).toBe(false);
+  });
+
+  it('only a meeting id is spared: not another host, another path or a longer number', () => {
+    for (const url of [
+      'https://site.example/j/81234567890',
+      'https://zoom.us.example/j/81234567890',
+      'https://zoom.us/rec/j/81234567890',
+      'https://zoom.us/j/812345678901',
+    ])
+      expect(linkHoldsPhone(url)).toBe(true);
+  });
+
+  it('reads a broken escape and an address that does not parse as they stand', () => {
+    expect(linkHoldsPhone('https://x.com/%FF/966501234567')).toBe(true);
+    expect(linkHoldsPhone('https://x.com/%99%991234567')).toBe(true);
+    expect(linkHoldsPhone('0100%20123%204567')).toBe(true);
+    expect(linkHoldsPhone('quran')).toBe(false);
   });
 
   it('a number in the host is not read as a path', () => {
@@ -53,6 +86,12 @@ describe("a message's text as a teacher reads it", () => {
   it('keeps a link without a phone whole, masks the rest', () => {
     const body = 'الحلقة https://zoom.us/j/81234567890 أو اتصل 0100 123 4567';
     expect(maskBody(body)).toBe('الحلقة https://zoom.us/j/81234567890 أو اتصل •••');
+  });
+
+  it('keeps the order number of a link, masks the same number typed as text', () => {
+    expect(maskBody('https://site.example/orders/1234567 رقم 1234567')).toBe(
+      'https://site.example/orders/1234567 رقم •••',
+    );
   });
 
   it('masks the number inside a phone link', () => {
