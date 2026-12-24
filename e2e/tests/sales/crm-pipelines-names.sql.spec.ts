@@ -13,7 +13,8 @@ const constraintOf = async (tx: Tx, run: () => Promise<unknown>) =>
     () => 'ok',
     (e: unknown) => {
       const { code, message } = dbError(e);
-      return `${String(code)} ${/constraint "([^"]+)"/.exec(message)?.[1] ?? ''}`;
+      const name = /constraint "([^"]+)"/.exec(message ?? '')?.[1] ?? '';
+      return `${code ?? ''} ${name}`;
     },
   );
 
