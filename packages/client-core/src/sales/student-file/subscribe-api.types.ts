@@ -1,4 +1,4 @@
-import type { RouteBody, RouteResult } from '@ab/core';
+import type { RouteBody, RouteQuery, RouteResult } from '@ab/core';
 import type { SubscriptionCancel } from '@ab/money';
 import type { salesSubscribeRoutes } from '@ab/shared';
 
@@ -14,7 +14,8 @@ export interface SalesSubscriptionCancel {
 }
 
 export interface SalesSubscribeCalls {
-  teachers: () => Answer<'teachers'>;
+  /** Without a student: every active teacher. */
+  teachers: (query?: RouteQuery<Routes['teachers']>) => Answer<'teachers'>;
   quote: (body: SalesQuoteBody) => Answer<'quote'>;
   create: (body: SalesSubscriptionBody) => Answer<'create'>;
   cancel: (input: SalesSubscriptionCancel) => Answer<'cancel'>;

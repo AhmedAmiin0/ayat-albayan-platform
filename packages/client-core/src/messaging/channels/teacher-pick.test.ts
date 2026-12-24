@@ -20,6 +20,16 @@ describe('teacherChoice (owner 2026-10-29: the assistant assigns the teacher at 
     expect(teacherChoice(students, { studentId: 's1', pick: null, options: undefined }).teacherId).toBe('t1');
   });
 
+  it('a man is no default for a girl, not even her own teacher: staying with him sends nothing', () => {
+    const girl = { girl_list: 'women_only' } as const;
+    const man = { id: 't1', gender: 'male', current_man: true, ...girl } as const;
+    const woman = { id: 't1', gender: 'female', ...girl } as const;
+    expect(teacherChoice(students, { studentId: 's1', pick: null, options: [man] })).toEqual({ teacherId: '', body: {} });
+    expect(teacherChoice(students, { studentId: 's1', pick: null, options: [woman] }).teacherId).toBe('t1');
+    const pick = { studentId: 's1', teacherId: 't1' };
+    expect(teacherChoice(students, { studentId: 's1', pick, options: [man] }).teacherId).toBe('t1');
+  });
+
   it('«none» picked or no student: nothing sent', () => {
     expect(teacherChoice(students, { studentId: 's1', pick: { studentId: 's1', teacherId: '' } }).body).toEqual({});
     expect(teacherChoice(students, { studentId: '', pick: null }).body).toEqual({});
