@@ -2,14 +2,15 @@
 --   1. crm_pipeline_viewer(viewer, key, contacts): the viewer's base role when it is admin or
 --      sales and holds the key (and contacts.read when asked), else null. A teacher or an
 --      assistant-based role gets null whatever its keys say.
---   2. Names go through crm_pipeline_name (migration 100): without inbox.read a name of seven or
---      more digits is no name, since it is the number itself.
+--   2. Names and deal titles go through crm_pipeline_name (migration 100): without inbox.read a
+--      name or a title of seven or more digits is null, since it holds the number itself.
 --   3. crm_deal_cards(viewer, pipeline, owner_mode, owner, stage, after_at, after_id, limit, deal):
 --      the open deals of one live pipeline whose contact the viewer may see
 --      (crm_contacts_visible, whatever crm_contacts_enabled says); a deal with no contact for the
 --      admin only. Each row carries its stage's count from the same query. stage null = the
 --      board: the first `limit` of every stage; else one keyset page (limit + 1 rows) of that
---      stage, newest first. deal set = only that deal. The owner is the contact's chat owner.
+--      stage, newest first, read from that stage only; a cursor needs both its time and its id
+--      (22023). deal set = only that deal. The owner is the contact's chat owner.
 --   4. crm_deals_of_conversation(viewer, conversation): the open deals of that chat's contact in
 --      live pipelines, for the contact panel.
 --   5. crm_deal_contacts(viewer, q): up to 20 contacts the viewer may see for the deal dialog,
@@ -59,6 +60,9 @@ begin
   if p_owner_mode is null or p_owner_mode not in ('all', 'mine', 'none', 'person') then
     raise exception 'crm_deal_cards: unknown owner mode %', p_owner_mode using errcode = '22023';
   end if;
+  if (p_after_at is null) <> (p_after_id is null) then
+    raise exception 'crm_deal_cards: a cursor needs its time and its id' using errcode = '22023';
+  end if;
   if v_base is null then
     return;
   end if;
@@ -69,13 +73,14 @@ begin
     join public.pipelines p on p.id = d.pipeline_id and p.archived_at is null
     where d.pipeline_id = p_pipeline and d.archived_at is null
       and (p_deal is null or d.id = p_deal)
+      and (p_stage is null or d.stage_id = p_stage)
   ), seen as (
     select v.contact_id, v.owner_id, v.last_contact_at
     from public.crm_contacts_visible(p_viewer,
       (select coalesce(array_agg(distinct o.contact_id), '{}') from live o
         where o.contact_id is not null)) v
   ), base as (
-    select o.id, o.stage_id, o.title, o.contact_id,
+    select o.id, o.stage_id, public.crm_pipeline_name(o.title, v_read) as title, o.contact_id,
       public.crm_pipeline_name(k.display_name, v_read) as name,
       case when v_read then (select i.external_id from public.contact_identities i
         where i.contact_id = o.contact_id and i.channel = 'whatsapp'
@@ -119,16 +124,18 @@ returns table (
 #variable_conflict use_column
 declare
   v_contact uuid;
+  v_read boolean;
 begin
   if public.crm_pipeline_viewer(p_viewer, 'pipeline.read', true) is null then
     return;
   end if;
+  select s.can_read into v_read from public.crm_inbox_scope(p_viewer, null) s;
   select cv.contact_id into v_contact from public.conversations cv where cv.id = p_conversation;
   if v_contact is null then
     return;
   end if;
   return query
-  select d.id, p.id, p.name, s.id, s.name, d.title, v.owner_id
+  select d.id, p.id, p.name, s.id, s.name, public.crm_pipeline_name(d.title, v_read), v.owner_id
   from public.crm_contacts_visible(p_viewer, array[v_contact]) v
   join public.deals d on d.contact_id = v.contact_id and d.archived_at is null
   join public.pipelines p on p.id = d.pipeline_id and p.archived_at is null

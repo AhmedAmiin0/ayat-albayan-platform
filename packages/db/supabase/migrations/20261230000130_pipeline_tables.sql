@@ -10,7 +10,8 @@
 -- RLS on, no policy, nothing for anon or authenticated, as domain_events: every read and write
 -- goes through a service-role RPC (migrations 140-160) behind the Nest guard. Idempotent.
 --
--- MANUAL ROLLBACK (after the code rollback and the rollback of 140-170):
+-- MANUAL ROLLBACK (after the code rollback, then the old merge and absorb bodies of 170 first,
+-- then the rollback of 160-140):
 --   drop table if exists public.deals, public.pipeline_stages, public.pipelines;
 
 set local lock_timeout = '5s';

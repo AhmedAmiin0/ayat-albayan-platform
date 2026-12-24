@@ -12,9 +12,16 @@
 -- or these wait for it and move it too. crm_contact_ensure is unchanged. Service role only.
 -- Idempotent.
 --
--- MANUAL ROLLBACK (after the code rollback): run again the bodies of crm_contacts_merge from
---   20261229000165_contact_merge.sql and of crm_contact_absorb from
---   20261229000120_contact_ensure.sql. Deals already moved stay with their new contact.
+-- Both functions act for everybody, whatever crm_pipeline_enabled says: the only change is the
+-- deals lines (the spec crm-deals-contacts-same.sql.spec.ts runs both bodies on one world).
+--
+-- MANUAL ROLLBACK (after the code rollback), in this order, since these bodies name public.deals:
+--   1. the old bodies first: run again the whole `create or replace function
+--      public.crm_contacts_merge` from 20261229000165_contact_merge.sql and the whole
+--      `create or replace function public.crm_contact_absorb` from
+--      20261229000120_contact_ensure.sql, each with its revoke and grant lines;
+--   2. then the rollbacks of 160, 150 and 140 (functions), and last the tables of 130.
+-- Deals already moved stay with their new contact until step 2 drops them.
 
 set local lock_timeout = '5s';
 
