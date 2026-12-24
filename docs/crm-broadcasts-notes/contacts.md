@@ -97,10 +97,10 @@ The rules come from facts.md and the campaign's working note (outside the reposi
 
 | Group | Today's filters | What is missing |
 |---|---|---|
-| Package finished (11) | Partly: `student:pending_renewal`, `student:expired`, `student:churned`, as three lists | all in one, the lessons count, «no running package», «no future lesson» |
-| Attended a trial (57) | Nearly: `student:pending_subscription`, `lead:trial_done` | the lesson itself; both statuses can be wrong (below) |
-| Said they will subscribe (309) | No. Closest: `student:pending_subscription`, `lead:trial_booked`, `lead:interested_no_slot`, one at a time | the statuses in one, «unpaid package», and the CRM tag (tags are empty) |
-| Never answered (1,021) | No. `lead:new`, `lead:contacted`, `lead:no_reply` one at a time, without the message fact | last direction and its age |
+| Package finished | Partly: `student:pending_renewal`, `student:expired`, `student:churned`, as three lists | all in one, the lessons count, «no running package», «no future lesson» |
+| Attended a trial | Nearly: `student:pending_subscription`, `lead:trial_done` | the lesson itself; both statuses can be wrong (below) |
+| Said they will subscribe | No. Closest: `student:pending_subscription`, `lead:trial_booked`, `lead:interested_no_slot`, one at a time | the statuses in one, «unpaid package», and the CRM tag (tags are empty) |
+| Never answered | No. `lead:new`, `lead:contacted`, `lead:no_reply` one at a time, without the message fact | last direction and its age |
 
 None of the four can be picked exactly, and no exclusion of section 6 can be written as a filter.
 
