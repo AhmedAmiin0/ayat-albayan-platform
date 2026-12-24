@@ -17,7 +17,7 @@ export const workReach = z.enum(['outside', 'inside']);
 export type WorkReach = z.infer<typeof workReach>;
 
 /** Each name has a factory in work-delivery.registry.ts. */
-export const workDeliveryName = z.enum(['table']);
+export const workDeliveryName = z.enum(['table', 'bullmq']);
 export type WorkDeliveryName = z.infer<typeof workDeliveryName>;
 
 /** Never free text: it is stored and shown to operators, and an error text may hold a name. */
@@ -70,9 +70,14 @@ export type WorkHealth = z.infer<typeof workHealth>;
 
 const kindList = z.string().transform((s) => s.split(/[\s,]+/).filter(Boolean));
 
+/** Its own text: zod's would show the value, and the value holds a password. */
+const queueUrl = z.url({ protocol: /^rediss?$/, error: 'must be redis:// or rediss://' });
+
 export const WORK_SHAPE = {
   /** What hands the rows of work_items to their takers; unset = straight from the table. */
   WORK_DELIVERY: z.preprocess(blankIsUnset, workDeliveryName.default('table')),
+  /** The store of `bullmq`, with its password. Never REDIS_URL: that one forgets on purpose. */
+  WORK_QUEUE_URL: z.preprocess(blankIsUnset, queueUrl.optional()),
   /** Kinds nobody takes: their rows wait. While report.paper is off the old timer prints. */
   WORK_OFF: z.preprocess(blankIsUnset, kindList.default([])),
 };

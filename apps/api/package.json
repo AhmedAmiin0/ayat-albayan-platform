@@ -8,6 +8,7 @@
     "dev": "node --env-file-if-exists=.env --watch -r @swc-node/register src/main.ts",
     "typecheck": "tsgo --noEmit",
     "test": "vitest run",
+    "test:queue": "vitest run --config vitest.queue.config.mts",
     "mutation": "stryker run",
     "config:import-env": "node --env-file-if-exists=.env dist/scripts/config-import-env.js"
   },

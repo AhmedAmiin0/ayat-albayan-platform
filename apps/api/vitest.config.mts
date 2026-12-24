@@ -1,7 +1,10 @@
 import { testConfig } from '@ab/testing/vitest';
 import { fileURLToPath } from 'node:url';
 import swc from 'unplugin-swc';
-import { mergeConfig } from 'vitest/config';
+import { configDefaults, mergeConfig } from 'vitest/config';
+
+/** Tests that need a real queue store: vitest.queue.config.mts runs them. */
+export const REAL_STORE = '**/*.valkey.test.ts';
 
 /** What every API vitest run adds to the shared config (vitest.mutation.config.mts too). */
 export const API_TEST = {
@@ -24,5 +27,9 @@ export const API_TEST = {
 
 export default mergeConfig(testConfig(), {
   ...API_TEST,
-  test: { ...API_TEST.test, include: ['bundle/**/*.test.mjs', '*.test.mjs'] },
+  test: {
+    ...API_TEST.test,
+    include: ['bundle/**/*.test.mjs', '*.test.mjs'],
+    exclude: [...configDefaults.exclude, REAL_STORE],
+  },
 });

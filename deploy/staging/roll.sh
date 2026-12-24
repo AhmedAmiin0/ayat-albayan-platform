@@ -2,7 +2,8 @@
 # Rolling deploy of the staging API (docs/09 «Two API copies + one worker»). Run in /opt/ayat-albayan-staging:
 #   sh roll.sh             build the image once, hand the jobs to a new ayat-worker (unless it is current), then roll
 #                          ayat-pdf → ayat-api-a … ayat-api-d (each healthy before the next; ayat-lb keeps serving
-#                          from the other copies), reload ayat-lb if its config changed
+#                          from the other copies), reload ayat-lb if its config changed; then ayat-taker, and ayat-queue
+#                          before the worker, each only while its profile is on
 #   sh roll.sh --env-only  no build: recreate the same way so every container reads the new .env
 #   sh roll.sh --no-build  no build: the same roll, recreating only what compose sees changed (deploy-staging, when
 #                          nothing the image depends on changed since the commit in .api.sha and the .env did not)
@@ -61,6 +62,18 @@ roll() {
   # shellcheck disable=SC2086
   dc up -d --no-deps $RECREATE "$1"
   healthy "$1"
+}
+
+# This project's containers of one service (any state).
+ids() { docker ps -aq --filter "label=com.docker.compose.project=$PROJECT" --filter "label=com.docker.compose.service=$1"; }
+
+# Is the service's profile on (COMPOSE_PROFILES in .env)?
+enabled() { dc config --services | grep -qx "$1"; }
+
+# An optional service whose profile went off: compose itself would leave its container running.
+drop_disabled() {
+  if enabled "$1"; then return; fi
+  for c in $(ids "$1"); do docker stop -t 30 "$c" >/dev/null && docker rm "$c" >/dev/null; done
 }
 
 # The worker's running containers: two only while one hands the jobs over to the next.
@@ -207,8 +220,16 @@ fi
 row_check || untouched 'the settings cannot read one row'
 # The shared cache first (docs/09 «Shared cache»): every copy and the worker find it as they start.
 dc up -d --no-deps ayat-redis
+# Heavy work's own two (docs/09 «Heavy work») never gate a deploy: without them ayat-worker does it all from the table.
+if enabled ayat-queue; then
+  dc up -d --no-deps ayat-queue || echo '::warning::ayat-queue did not start: heavy work goes on from the table'
+fi
+# The taker runs jobs too.
+if [ "$STOP_FIRST" = yes ]; then
+  for c in $(ids ayat-taker); do docker stop -t 30 "$c" >/dev/null; done
+fi
 
-legacy=$(docker ps -aq --filter "label=com.docker.compose.project=$PROJECT" --filter "label=com.docker.compose.service=ayat-api")
+legacy=$(ids ayat-api)
 if [ -n "$legacy" ]; then
   # Once, from the single ayat-api container (every job + 3110): the LB image first (pulled while the old
   # container still serves), the copies (no host port, no jobs), then 3110 goes to the LB (a second or two:
@@ -237,6 +258,13 @@ else
   roll ayat-api-d
   lb
 fi
+
+if enabled ayat-taker; then
+  roll ayat-taker || echo '::warning::ayat-taker not healthy: ayat-worker does the heavy work alone'
+fi
+for s in ayat-taker ayat-queue; do
+  drop_disabled "$s" || echo "::warning::$s is off in .env and could not be stopped"
+done
 
 # Anything left from an older layout of THIS project; old images of THIS project only.
 dc up -d --no-recreate --remove-orphans

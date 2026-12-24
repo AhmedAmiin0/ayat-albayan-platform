@@ -8,8 +8,8 @@ function world() {
   const table = tableHarness();
   const tickets = new FakeTicketStore();
   const now = () => new Date(table.nowMs());
-  const process = (over: { fills?: boolean } = {}) =>
-    new BullmqDelivery({ store: table.store, tickets, fills: true, now, random: () => 0.5, ...over });
+  const deps = { store: table.store, tickets, fills: true, now, random: () => 0.5 };
+  const process = (over: { fills?: boolean } = {}) => new BullmqDelivery({ ...deps, ...over });
   return { ...table, tickets, process };
 }
 

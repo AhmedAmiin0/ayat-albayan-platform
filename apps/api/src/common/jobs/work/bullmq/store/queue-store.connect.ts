@@ -21,7 +21,7 @@ const OFFERS: RedisOptions = {
 /** Waits for the next ticket as long as it takes: BullMQ asks for exactly this. */
 const TAKES: RedisOptions = { ...COMMON, maxRetriesPerRequest: null };
 
-/** One line when the store goes and one when it is back; the address holds a password: never told. */
+/** One line when the store goes, one when it is back; its address holds a password: never told. */
 function tellOnce(connection: Redis, log: Pick<Logger, 'log' | 'warn'>): void {
   let away = false;
   connection.on('error', () => {

@@ -16,6 +16,8 @@ export interface StoreGate {
 
 export async function storeGate(url: string): Promise<StoreGate> {
   const { hostname, port } = new URL(url);
+  const door = new URL(url);
+  door.hostname = '127.0.0.1';
   const sockets = new Set<Socket>();
   let silent = false;
   let server: Server | undefined;
@@ -36,7 +38,8 @@ export async function storeGate(url: string): Promise<StoreGate> {
   };
   const open = async (): Promise<void> => {
     silent = false;
-    if (server) return throwOut();
+    throwOut();
+    if (server) return;
     server = createServer(enter).listen(own, '127.0.0.1');
     await once(server, 'listening');
     const address = server.address();
@@ -51,5 +54,6 @@ export async function storeGate(url: string): Promise<StoreGate> {
   };
   await open();
   onTestFinished(shut);
-  return { url: `redis://127.0.0.1:${String(own)}`, shut, open, silence: () => (silent = true) };
+  door.port = String(own);
+  return { url: door.href, shut, open, silence: () => (silent = true) };
 }

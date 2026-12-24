@@ -1,0 +1,71 @@
+# Heavy work shared by several processes (docs/09 «Heavy work»), tested on the very store of
+# deploy/staging/docker-compose.yml: its image, its options, its password and its health check.
+# No secret: the password is made up here and the store lives on this runner only.
+name: queue-store
+
+on:
+  pull_request:
+    paths:
+      - apps/api/src/common/jobs/work/**
+      - apps/api/vitest*.config.mts
+      - apps/api/package.json
+      - deploy/staging/docker-compose.yml
+      - .github/workflows/queue-store.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: queue-store-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+# Without a shell named here a step has no pipefail: a red program before a pipe would be green.
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  store:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      COMPOSE_FILE: deploy/staging/docker-compose.yml
+      COMPOSE_PROFILES: queue
+      WORK_QUEUE_PASSWORD: madeUpForThisRun${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      # Compose reads the server's .env before it starts any service.
+      - name: Stand in for the server's .env
+        run: touch deploy/staging/.env
+      - name: Is a store without a password refused?
+        env:
+          WORK_QUEUE_PASSWORD: ''
+        run: |
+          if docker compose run --no-deps ayat-queue 2> refused.txt; then exit 1; fi
+          grep 'set WORK_QUEUE_PASSWORD' refused.txt
+      - name: Start the store
+        run: docker compose up -d --no-deps --wait ayat-queue
+      - name: Does it ask everyone for the password, and does it leave root?
+        run: |
+          docker compose exec -T ayat-queue valkey-cli ping | grep NOAUTH
+          docker compose exec -T ayat-queue stat -c %U /proc/1 | grep -x valkey
+      - name: Tell the tests where it is
+        run: |
+          id=$(docker compose ps -q ayat-queue)
+          ip=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "$id")
+          echo "WORK_QUEUE_TEST_URL=redis://:$WORK_QUEUE_PASSWORD@$ip:6379" >> "$GITHUB_ENV"
+
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - uses: ./.github/actions/pnpm-store
+      - run: pnpm i --frozen-lockfile --filter api...
+      - run: pnpm --filter api test:queue
+
+      - name: The store's own words
+        if: failure()
+        run: docker compose logs --tail 80 ayat-queue

@@ -4,7 +4,8 @@
 # Never touches the CRM stack in /opt/wacrm. Roll it with roll.sh (one build, one container at a time).
 # Memory (16 GB VPS shared with the CRM): 4 × 512 MB API + 1 GB worker (512 MB Node heap + Chromium PDFs) + 256 MB
 # PDF sandbox + 64 MB LB + 96 MB Redis = 3488 MB ≈ 3.4 GB; with the minio profile (docs/45) + 512 MB MinIO + 192 MB
-# for its one-shot init = 4192 MB. After a deploy, measure (docker stats) the worker's RSS during a report PDF, and
+# for its one-shot init = 4192 MB; with the queue and taker profiles (docs/09 «Heavy work») + 96 MB + 768 MB =
+# 5056 MB. After a deploy, measure (docker stats) the worker's RSS during a report PDF, and
 # ayat-pdf's and an API copy's while a scanned 10 MB chat PDF previews, and adjust.
 name: ayat-albayan-staging
 
@@ -51,6 +52,9 @@ x-app: &app
 x-shared-env: &shared-env
   # Shared cache (docs/09 «Shared cache»), on every app process. Redis down = the database, never an error.
   REDIS_URL: redis://ayat-redis:6379
+  # The store of heavy work (docs/09 «Heavy work»), read only while .env says WORK_DELIVERY=bullmq. Never the cache
+  # above: that one throws keys away when it is full. The password is letters and digits (it stands in an address).
+  WORK_QUEUE_URL: redis://:${WORK_QUEUE_PASSWORD:-}@ayat-queue:6379
   # Owner, 2026-11-01: «i want to go live with strip payments now». This stack is PRODUCTION
   # (api.ayatalbayan.com). FEATURE_STRIPE=live mounts the Stripe module (docs/30) and takes live keys
   # only (test = sandbox keys only). «التكاملات» lists the Stripe group (the keys, the switch). Nothing
@@ -226,6 +230,58 @@ services:
         limits:
           memory: 96M
 
+  # The tickets of heavy work (docs/09 «Heavy work»): notes that say «look at item 123», the items are rows in the
+  # database. Off until .env has COMPOSE_PROFILES=…,queue, WORK_QUEUE_PASSWORD and WORK_DELIVERY=bullmq. Away, empty
+  # or full it costs a few seconds and never an item. noeviction: BullMQ asks for it; a full store refuses instead.
+  ayat-queue:
+    image: valkey/valkey:9.2-alpine@sha256:63acba13b60aa26caba528dd1db935fc635607daf043cd49f76162187059784c
+    profiles: ["queue"]
+    # Refuses to start without a password, and reads it from its input: no process list shows it. The image's own
+    # script leaves root before the store runs.
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        printf %s "$$WORK_QUEUE_PASSWORD" | grep -Eqx '[A-Za-z0-9]{16,}' || {
+          echo 'ayat-queue: set WORK_QUEUE_PASSWORD (16+ letters and digits) in .env' >&2
+          exit 1
+        }
+        exec docker-entrypoint.sh valkey-server - --dir /data --appendonly yes --appendfsync everysec --save '' \
+          --maxmemory 64mb --maxmemory-policy noeviction <<EOF
+        requirepass $$WORK_QUEUE_PASSWORD
+        EOF
+    environment:
+      WORK_QUEUE_PASSWORD: ${WORK_QUEUE_PASSWORD:-}
+    volumes:
+      - queue-data:/data
+    restart: unless-stopped
+    logging: *log
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$WORK_QUEUE_PASSWORD\" valkey-cli ping | grep -q PONG"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    deploy:
+      resources:
+        limits:
+          memory: 96M
+
+  # A second process for heavy work beside ayat-worker (docs/09 «Heavy work»). Off until .env has
+  # COMPOSE_PROFILES=…,taker; it gets work only with WORK_DELIVERY=bullmq. No clock, no lease, no message is sent
+  # here, so it may stop at any time.
+  ayat-taker:
+    <<: *app
+    profiles: ["taker"]
+    environment:
+      <<: *shared-env
+      APP_ROLE: taker
+      WORKER_URL: http://ayat-worker:3000
+      NODE_OPTIONS: --max-old-space-size=256
+    deploy:
+      resources:
+        limits:
+          # The worker's 512 MB beside the heap: it prints with a Chromium of its own.
+          memory: 768M
+
   # Object storage for every new file (owner 2026-11-06, docs/45). Off until the owner puts COMPOSE_PROFILES=minio
   # in .env and writes minio.env: merging never starts it on a server not ready for it. Internal network only:
   # the API on ayat-minio:9000, browsers and WhatsApp through ayat-lb (files.ayatalbayan.com, signed URLs).
@@ -297,6 +353,8 @@ services:
           memory: 192M
 
 volumes:
+  # The tickets of heavy work: safe to lose, the database writes them anew.
+  queue-data:
   # Every object MinIO holds (docs/45 «Backups»): on the host disk, no quota; the API caps each file.
   minio-data:
   # The PDF sandbox's socket only (no data). tmpfs, 64 KB: the one path ayat-pdf can write that is not its own

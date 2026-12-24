@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { APPS, COPIES, compose, mb, roll, services } from './compose.fixture.mjs';
 
+const TO_JOURNAL = [...APPS, 'ayat-taker'];
+
 test('the project and its services', () => {
   assert.equal(compose.name, 'ayat-albayan-staging');
   assert.deepEqual(Object.keys(services).sort(), [
@@ -15,7 +17,9 @@ test('the project and its services', () => {
     'ayat-minio',
     'ayat-minio-init',
     'ayat-pdf',
+    'ayat-queue',
     'ayat-redis',
+    'ayat-taker',
     'ayat-worker',
   ]);
 });
@@ -77,6 +81,8 @@ test('memory limits fit the 16 GB VPS beside the CRM', () => {
     'ayat-redis': 96,
     'ayat-minio': 512,
     'ayat-minio-init': 192,
+    'ayat-queue': 96,
+    'ayat-taker': 768,
   });
   // ≈ 3.3 GB of the 16 GB beside the CRM (the worker's 1 GB: Node heap + Chromium; the PDF sandbox's own 256 MB on
   // top, a 50 MB lesson book kept in its /tmp, book-render-bench.yml: the copies keep
@@ -84,11 +90,12 @@ test('memory limits fit the 16 GB VPS beside the CRM', () => {
   // + MinIO and its one-shot init (docs/45; the init needs 192 MB:
   // Chainguard's mc is OOM-killed at 64 MB):
   // ≈ 4.1 GB, about a quarter of the VPS.
-  assert.ok(Object.values(limits).reduce((a, b) => a + b, 0) <= 4192);
+  // + heavy work in a second process, off by default (docs/09 «Heavy work»): ≈ 4.9 GB.
+  assert.ok(Object.values(limits).reduce((a, b) => a + b, 0) <= 5056);
 });
 
 test('every other container log rotates (json-file, size-capped): never the disk the CRM shares', () => {
-  for (const [name, s] of Object.entries(services).filter(([n]) => !APPS.includes(n))) {
+  for (const [name, s] of Object.entries(services).filter(([n]) => !TO_JOURNAL.includes(n))) {
     assert.equal(s.logging?.driver, 'json-file', name);
     assert.match(s.logging.options['max-size'], /^\d+m$/, name);
     assert.match(s.logging.options['max-file'], /^\d$/, name);
@@ -96,7 +103,7 @@ test('every other container log rotates (json-file, size-capped): never the disk
 });
 
 test('the app logs survive a deploy: journald, tagged by container, readable by docker logs', () => {
-  for (const name of APPS) {
+  for (const name of TO_JOURNAL) {
     const { logging } = services[name];
     assert.equal(logging?.driver, 'journald', name);
     // journalctl CONTAINER_TAG=ayat-api-a (or -t ayat-api-a) finds a removed container's lines too.

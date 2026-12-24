@@ -2,8 +2,8 @@
  * Which part of the API this process runs (docs/09 «Two API copies + one worker»), from env APP_ROLE:
  * - `api`: HTTP and webhooks only; no background job runs here, a «run now» goes to the worker.
  * - `worker`: every background job; HTTP only for /health and the internal kick route.
- * - `taker`: heavy work only (docs/09 «Heavy work»), beside the worker: no clock, no lease; the same HTTP
- *   as the worker. Any number of them.
+ * - `taker`: heavy work only (docs/09 «Heavy work»), any number beside the worker: no clock, no
+ *   lease, the worker's HTTP.
  * - `all` (default: local dev, tests, e2e, today's single container): both in one process, the same jobs and
  *   routes as before. Not byte-for-byte the old process: SIGTERM now runs the shutdown hooks (requests
  *   in flight finish, timers stop), and the sign-in code limits count in the database (rate_limit_hits)

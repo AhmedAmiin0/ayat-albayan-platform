@@ -71,11 +71,11 @@ function gateKick(proto: Proto, name: string, key: string): void {
 /**
  * The one switch of the process roles (docs/09): a job's timers start in onApplicationBootstrap,
  * which runs only where APP_ROLE runs jobs (worker, all), and in a worker only while it holds the
- * worker lease (docs/09 «Worker handover»). A `taker` runs the heavy work alone. In an `api` process it does nothing, and the job's
- * `kick` (if named) goes to the worker over the internal network instead of running here, so two
- * API copies never run the outbox sender, the reminders or the Google sync, and PDFs never render
- * beside requests. The rows' claims and dedup keys stay as the second wall. Event listeners
- * (onModuleInit) are request-driven and are not gated.
+ * worker lease (docs/09 «Worker handover»). A `taker` runs the heavy work alone. In an `api`
+ * process it does nothing, and the job's `kick` (if named) goes to the worker over the internal
+ * network instead of running here, so two API copies never run the outbox sender, the reminders or
+ * the Google sync, and PDFs never render beside requests. The rows' claims and dedup keys stay as
+ * the second wall. Event listeners (onModuleInit) are request-driven and are not gated.
  */
 export function BackgroundJob(opts: BackgroundJobOptions): (job: JobClass) => void {
   return (job) => {

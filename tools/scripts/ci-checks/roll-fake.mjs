@@ -39,6 +39,7 @@ case "$*" in
   *ayat.worker-lease*) echo "$FAKE_LEASE" ;;
   *com.docker.compose.config-hash*)
     if [ -n "$FAKE_SAME" ]; then echo hash; else echo hash-old; fi ;;
+  "compose -p ${P} config --services") printf '%s\\n' "$FAKE_OPTIONAL" ;;
   "compose -p ${P} config --hash "*) echo "$last hash" ;;
   "image inspect "*) cat "$FAKE/name-staging" || exit 1 ;;
   "inspect -f {{.Image}} "*) echo img-old ;;
@@ -81,8 +82,8 @@ function outcome(dir, fake) {
  * worker's ayat.worker-lease label ('' = code from before the worker lease); `same`: the running
  * worker already has this image and compose definition; `waits`: lease asks answered «waiting»
  * before «held»; `refusals`: row checks refused before one passes; `onBuild`: shell the build runs
- * first. Returns the exit code, output, call log, the pauses asked of `sleep`, the image each
- * ayat-api name holds and which files exist afterwards.
+ * first; `optional`: services whose profile is on. Returns the exit code, output, call log, the
+ * pauses asked of `sleep`, the image each ayat-api name holds and which files exist afterwards.
  */
 export function run(
   script,
@@ -97,6 +98,7 @@ export function run(
     waits = 0,
     refusals = 0,
     onBuild = '',
+    optional = [],
   } = {},
 ) {
   const dir = mkdtempSync(join(tmpdir(), 'roll-'));
@@ -116,7 +118,7 @@ export function run(
     mkdirSync(join(fake, 'bin'), { recursive: true });
     writeFakes(fake, up);
     const env = { ...process.env, FAKE: fake, FAKE_FAIL: fail.join('\n'), FAKE_LEASE: lease, FAKE_SAME: same ? '1' : '', FAKE_WAITS: String(waits), FAKE_REFUSALS: String(refusals), PATH: `${join(fake, 'bin')}:${process.env.PATH}` };
-    env.FAKE_ON_BUILD = onBuild;
+    Object.assign(env, { FAKE_ON_BUILD: onBuild, FAKE_OPTIONAL: optional.join('\n') });
     let out = '';
     let code = 0;
     try {
