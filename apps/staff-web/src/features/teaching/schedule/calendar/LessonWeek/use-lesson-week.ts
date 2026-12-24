@@ -5,7 +5,7 @@ import { lessonEntry } from '@/features/teaching/schedule/calendar/calendar-entr
 import type { CalendarLesson } from '@/features/teaching/schedule/calendar/calendar-entry.types';
 import type { LessonWeekProps } from './LessonWeek.types';
 
-/** A third of a day column is too narrow for a time; a third lesson at a time joins «+n». */
+/** A third of a day column is too narrow for a time: three at once are one lesson and «+2». */
 const MAX_COLUMNS = 2;
 
 export function useLessonWeek<L extends CalendarLesson>(props: LessonWeekProps<L>) {

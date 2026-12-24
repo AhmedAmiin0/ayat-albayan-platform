@@ -38,7 +38,7 @@ export const NAV = {
 export interface ViewsSeed {
   teacherIds: string[];
   students: { a: string; b: string; c: string };
-  /** Two overlapping lessons (A 17:00, B 17:15) on this day; never today. */
+  /** Two overlapping lessons (A 10:00, B 10:15: the widest times) on this day; never today. */
   busyDay: string;
 }
 
@@ -61,8 +61,8 @@ export async function seedViews(stamp: number): Promise<ViewsSeed> {
   const family = await seedFamily(`Guardian V ${stamp}`, Object.values(students));
   const [a, b, c] = family.studentIds;
   const lessons = [
-    { teacher: teacherIds[0], student: a, at: riyadh(busyDay, '17:00') },
-    { teacher: teacherIds[1], student: b, at: riyadh(busyDay, '17:15') },
+    { teacher: teacherIds[0], student: a, at: riyadh(busyDay, '10:00') },
+    { teacher: teacherIds[1], student: b, at: riyadh(busyDay, '10:15') },
     { teacher: teacherIds[0], student: c, at: riyadh(otherDay, '19:00') },
   ];
   for (const l of lessons) {

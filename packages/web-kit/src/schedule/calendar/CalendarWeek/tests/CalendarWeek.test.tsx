@@ -58,7 +58,7 @@ describe('CalendarWeek', () => {
     expect(screen.getAllByRole('img', { name: t.scheduleViews.now })).toHaveLength(1);
   });
 
-  it('puts the third lesson at a time into a group whose list opens each lesson', () => {
+  it('keeps one of three lessons at a time and groups the rest in a list that opens each', () => {
     const lessons = ['A', 'B', 'C'].map((id) => aLesson({ id, date: SUNDAY, hour: 17 }));
     const { onLesson } = draw(lessons);
     const group = screen.getByRole('button', { name: /^حلقتان، الأحد 4 أكتوبر/ });
