@@ -161,6 +161,7 @@ Every signed-in login (any role, custom roles, students and guardians) manages i
 
 ### 3.16 Groundwork for more academies
 - **R-GND-01** What the live academy has today stays as it is while its name, look, addresses, currency and programmes move from the code into the database. Tests hold the API's modules, routes, contracts and background jobs, the permissions, settings, integration keys, domain events and push notices as lists in the repository (`kept/*.snap.*`, `route-map/*.snap.*`); a list changes only in a PR that means to change it.
+- **R-GND-02** The academy's day turns at 03:00 on its own wall clock, not at midnight, so a lesson that ends after midnight belongs to the evening it began in. On the night of a clock change it is still 03:00 on the wall; where 03:00 comes twice, the second one counts.
 
 ## 4. Non-functional requirements
 - **R-NFR-01** Arabic RTL UI, Arabic + English teacher names, Hijri date optional display; UI text in clear Modern Standard Arabic (owner, 2026-10-03); Meta-approved WhatsApp templates keep their approved text until resubmitted.
