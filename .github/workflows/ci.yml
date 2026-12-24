@@ -441,6 +441,7 @@ jobs:
       - run: pnpm guard:knip
       - run: pnpm guard:queries
       - run: pnpm guard:cycles
+      - run: pnpm guard:rings
       - run: pnpm guard:packages
       - run: pnpm guard:ownership
       - run: pnpm guard:tsconfig
