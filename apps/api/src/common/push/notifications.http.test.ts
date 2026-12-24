@@ -24,6 +24,8 @@ const verify: TokenVerifier = async (token) => {
 };
 const q = { list: vi.fn(), readMine: vi.fn(), subscribe: vi.fn(), unsubscribe: vi.fn() };
 const ID = '7a8b9c0d-1e2f-4a3b-8c4d-5e6f7a8b9c0d';
+/** Synthetic (the repo is public). */
+const PHONE = '+201000000123';
 
 describe('/me/notifications (R-NOT-01)', () => {
   let app: NestFastifyApplication;
@@ -55,6 +57,18 @@ describe('/me/notifications (R-NOT-01)', () => {
     expect(q.list).toHaveBeenCalledWith(USERS['teacher']?.id, { page: 2, pageSize: 10 });
     await call({ method: 'GET', url: '/me/notifications', token: 'sales' });
     expect(q.list).toHaveBeenLastCalledWith(USERS['sales']?.id, { page: 1, pageSize: 20 });
+  });
+
+  it('an old row with a number is masked for a teacher, whole for sales', async () => {
+    const row = {
+      id: ID, kind: 'channel_message', title: 'رسالة في محادثة سهيلة', body: `رقمي ${PHONE}`,
+      data: { studentId: ID }, created_at: '2026-12-16T10:00:00+00:00', read_at: null,
+    };
+    q.list.mockResolvedValue({ items: [row], total: 1, page: 1, pageSize: 20, unread: 1 });
+    const items = async (token: string) =>
+      (await call({ method: 'GET', url: '/me/notifications', token })).json().items;
+    expect(await items('teacher')).toEqual([{ ...row, body: 'رقمي •••' }]);
+    expect(await items('sales')).toEqual([row]);
   });
 
   it('400 on a bad page size', async () => {

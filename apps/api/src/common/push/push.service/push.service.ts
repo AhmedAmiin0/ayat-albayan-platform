@@ -6,6 +6,7 @@ import { pushText, type PushText } from '@/common/push/expo/expo-push';
 import { PushAudience, type Recipient } from '@/common/push/dispatch/push.audience';
 import { PushChannels } from '@/common/push/dispatch/push.channels';
 import { lockScreenText } from '@/common/push/dispatch/push.lock-screen';
+import { textFor } from '@/common/push/dispatch/reader-text';
 import { pushDedupKey } from './push-dedup';
 
 export type { PushTransport } from '@/common/push/expo/expo-deliver';
@@ -100,7 +101,10 @@ export class PushService {
       };
       const device = lockScreenText(target);
       const data = { kind: target.kind, ...target.data };
-      for (const profile of profiles) await this.deliver({ profile, target, text, device, data });
+      for (const profile of profiles) {
+        const [row, shown] = [textFor(profile.role, text), textFor(profile.role, device)];
+        await this.deliver({ profile, target, text: row, device: shown, data });
+      }
     } catch (e) {
       this.warn(`${event.kind}:${event.subject}`, e);
     }

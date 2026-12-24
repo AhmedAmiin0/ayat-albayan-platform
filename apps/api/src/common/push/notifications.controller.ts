@@ -10,6 +10,7 @@ import { loadEnv, webPushEnv } from '@/config/env/env';
 import { CurrentUser } from '@/common/auth/decorators';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { Route, RouteInput, type RouteInputOf } from '@/common/http/route';
+import { textFor } from '@/common/push/dispatch/reader-text';
 import { NotificationsRepo } from './notifications.repo';
 
 type BellInput<K extends keyof typeof meNotificationRoutes> = RouteInputOf<
@@ -23,13 +24,19 @@ type PushInput<K extends keyof typeof webPushRoutes> = RouteInputOf<(typeof webP
 export class NotificationsController {
   constructor(private readonly queries: NotificationsRepo) {}
 
-  /** Newest first; `unread` is the badge. Superseded rows (a retimed lesson) are hidden. */
+  /**
+   * Newest first; `unread` is the badge. Superseded rows (a retimed lesson) are hidden. The text is
+   * read again for the caller: a row written before the mask, or rewritten after an edit, has one
+   * text for all its readers.
+   */
   @Route(meNotificationRoutes.list)
-  list(
+  async list(
     @RouteInput() { query }: BellInput<'list'>,
     @CurrentUser() user: AuthUser,
   ): Promise<NotificationsPage> {
-    return this.queries.list(user.id, query);
+    const page = await this.queries.list(user.id, query);
+    const items = page.items.map((item) => ({ ...item, ...textFor(user.role, item) }));
+    return { ...page, items };
   }
 
   /** `{ ids }` marks those; no body / `{}` marks every unread row. Ids of others' rows change nothing. */
