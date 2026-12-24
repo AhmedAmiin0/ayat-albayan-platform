@@ -4,12 +4,12 @@ import { ar, expect, test } from '../../support/core/fixtures';
 import { freshDigits, seedLead, setSetting } from '../../support/core/messages';
 import { gotoLoaded } from '../../support/core/page-loaded';
 import { inEnglish } from '../../support/platform/scroll-areas';
-import { probeCuts, topOfFirstCard } from '../../support/sales/crm-pipeline/layout';
+import { emptyPipeline, probeCuts, topOfFirstCard } from '../../support/sales/crm-pipeline/layout';
 
 // docs/77-crm-pipeline-plan «The screens» at real widths: with a 60-character name (one spaced,
 // one unbroken) no time, count or button label is cut, no line is sliced by the edge of its box,
 // and buttons are 44 px high at 390; the board, the list, the move dialog (its list and its
-// confirmation), the empty and the off page are saved to e2e/screenshots/crm-pipeline/.
+// confirmation), an empty stage and the off page are saved to e2e/screenshots/crm-pipeline/.
 
 const WIDTHS = [
   { width: 1280, height: 900 },
@@ -103,8 +103,9 @@ test.describe('the sales pipeline at real widths', () => {
         await expectWhole(page, `${tag} move confirm`);
         await shot(page, `move-confirm-${tag}`);
         await page.keyboard.press('Escape');
-        await gotoLoaded(page, '/admin/pipeline?owner=mine');
-        await expect(page.getByText(words.crm.pipeline.states.emptyMine)).toBeVisible();
+        await emptyPipeline(page);
+        await gotoLoaded(page, `/admin/pipeline?owner=all&stage=contacted&tab=${tab}`);
+        await expect(page.getByText(words.crm.pipeline.states.empty).first()).toBeVisible();
         await shot(page, `empty-${tag}`);
       });
 
