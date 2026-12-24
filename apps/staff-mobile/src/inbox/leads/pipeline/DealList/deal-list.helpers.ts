@@ -1,11 +1,11 @@
 import { apiErrorCode } from '@ab/client-core';
-import { dealRefusalSchema, type DealBoard } from '@ab/shared';
+import { dealRefusalSchema, type DealBoard, type PipelineRef } from '@ab/shared';
 import type { ClockCycle } from '@ab/time';
 import { ApiError, type FilterPill, t } from '@ab/mobile-kit';
 import { clockAt } from '@/inbox/shared/format';
 import { dealStageChangedText } from '@/inbox/leads/pipeline/deal-words';
 import { ownerValue } from '@/inbox/leads/pipeline/pipeline-words';
-import type { DealBodyKind, DealReadState, DealStageRef } from './DealList.types';
+import type { DealBodyKind, DealReadState } from './DealList.types';
 
 const P = t.crm.pipeline;
 
@@ -31,7 +31,7 @@ export function dealListAsk(board: DealBoard | undefined, stage: string | null) 
 export const dealPills = (board: DealBoard | undefined): FilterPill<string>[] =>
   stagesIn(board).map((s) => ({ value: s.id, label: s.name, count: s.count }));
 
-export const stagesOf = (board: DealBoard | undefined): DealStageRef[] =>
+export const stagesOf = (board: DealBoard | undefined): PipelineRef[] =>
   stagesIn(board).map(({ id, name }) => ({ id, name }));
 
 export const pipelineItems = (board: DealBoard | undefined): FilterPill<string>[] =>
@@ -75,9 +75,9 @@ function emptyOf(r: DealReadState): 'none' | 'mine' | 'stage' {
   return r.owner === 'mine' && r.board?.owners_shown === true ? 'mine' : 'stage';
 }
 
-type Said = (error: unknown, stages: readonly DealStageRef[]) => string | null;
+type Said = (error: unknown, stages: readonly PipelineRef[]) => string | null;
 
-const nameOf = (stages: readonly DealStageRef[], id: string): string =>
+const nameOf = (stages: readonly PipelineRef[], id: string): string =>
   stages.find((s) => s.id === id)?.name ?? '';
 
 /** The words per code of a refused move. */
@@ -93,7 +93,7 @@ const BY_CODE: Readonly<Record<string, Said>> = {
 const gone = (e: unknown): boolean => e instanceof ApiError && e.status === 404;
 
 /** What a failed deal move says (409, 404, 403, offline). */
-export function dealMoveError(error: unknown, stages: readonly DealStageRef[]): string {
+export function dealMoveError(error: unknown, stages: readonly PipelineRef[]): string {
   const said = BY_CODE[apiErrorCode(error) ?? '']?.(error, stages) ?? null;
   if (said !== null) return said;
   return gone(error) ? P.deals.gone : P.errors.failed;

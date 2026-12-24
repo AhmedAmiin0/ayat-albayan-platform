@@ -12,7 +12,7 @@ import { useDealList } from './use-deal-list';
 
 /**
  * A custom pipeline's deals: under the header one row of stage pills and the pipeline button
- * (its sheet also filters by owner), then one list. «صفقة جديدة» sits in the header.
+ * (its sheet also filters by owner), then one list. «New deal» sits in the header.
  */
 export function DealList(props: DealListProps) {
   const v = useDealList(props);

@@ -8,7 +8,7 @@ import { inTree, useTreeBase } from '@/core/nav/tree-base';
 const AFTER_SHEET_MS = Platform.OS === 'ios' ? 350 : 0;
 
 /**
- * «فتح في مسار المبيعات»: closes the sheet first, then goes back to the conversations screen on
+ * «Open in the pipeline»: closes the sheet first, then goes back to the conversations screen on
  * the deal's pipeline and stage, everyone's deals shown (never pushed under an open sheet).
  */
 export function useOpenDeal(close: () => void) {

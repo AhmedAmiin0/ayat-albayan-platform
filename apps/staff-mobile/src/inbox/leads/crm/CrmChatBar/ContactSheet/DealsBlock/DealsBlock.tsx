@@ -3,7 +3,7 @@ import { AppText, Button, space, t, type, useTheme } from '@ab/mobile-kit';
 import type { DealsBlockProps } from './DealsBlock.types';
 import { useDealsBlock } from './use-deals-block';
 
-/** «الصفقات»: each deal's title, stage and owner, and a way back to it in the pipeline. */
+/** The deals block: each deal's title, stage and owner, and a way back to it in the pipeline. */
 export function DealsBlock(props: DealsBlockProps) {
   const { color } = useTheme();
   const v = useDealsBlock(props);

@@ -1,12 +1,11 @@
-import type { DealBoard, PipelineOwner } from '@ab/shared';
+import type { DealBoard, PipelineOwner, PipelineRef } from '@ab/shared';
 import type { PipelineChoice } from '@/inbox/leads/pipeline/PipelineList/OwnerSheet';
-import type { DealStageRef } from './DealList.types';
 
 interface SheetsInput {
   board: DealBoard | undefined;
   owner: PipelineOwner;
   stage: string | null;
-  stages: readonly DealStageRef[];
+  stages: readonly PipelineRef[];
   pipelines: PipelineChoice;
 }
 

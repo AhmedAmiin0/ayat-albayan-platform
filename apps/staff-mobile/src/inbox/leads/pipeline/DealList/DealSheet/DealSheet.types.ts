@@ -1,10 +1,10 @@
-import type { DealStageRef } from '@/inbox/leads/pipeline/DealList/DealList.types';
+import type { PipelineRef } from '@ab/shared';
 
 export interface DealSheetProps {
   open: boolean;
   /** The pipeline on screen; the deal is created in it. */
   pipeline: string;
-  stages: readonly DealStageRef[];
+  stages: readonly PipelineRef[];
   /** The stage on screen: the stage the sheet opens on. */
   stage: string | null;
   /** After a save: the sheet closes first, then the view says so. */

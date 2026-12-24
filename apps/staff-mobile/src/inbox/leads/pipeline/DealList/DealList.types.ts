@@ -16,9 +16,3 @@ export interface DealReadState {
   owner: PipelineOwner;
   list: { isError: boolean; isPending: boolean; hasData: boolean; at: number };
 }
-
-/** A stage as the move and new-deal sheets list it. */
-export interface DealStageRef {
-  id: string;
-  name: string;
-}

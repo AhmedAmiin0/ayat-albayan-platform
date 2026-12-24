@@ -2,7 +2,7 @@ import { ErrorLine, FilterPills, Note, t } from '@ab/mobile-kit';
 import type { SourceChoiceProps } from './SourceChoice.types';
 import { useSourceChoice } from './use-source-choice';
 
-/** «حالات العملاء» or «مسارات مخصصة»; custom is disabled with its reason while none is usable. */
+/** Lead statuses or custom pipelines; custom is disabled with its reason while none is usable. */
 export function SourceChoice(props: SourceChoiceProps) {
   const v = useSourceChoice(props);
   return (

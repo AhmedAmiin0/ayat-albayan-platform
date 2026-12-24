@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import type { SheetProps } from '@ab/mobile-kit';
 
 export interface MoveSheetProps {
-  /** «نقل {name}»; null = closed. */
+  /** «Move {name}»; null = closed. */
   title: string | null;
   returnFocus: NonNullable<SheetProps['returnFocus']>;
   onClose: () => void;

@@ -1,5 +1,5 @@
 import type { CrmDealCalls } from '@ab/client-core';
-import type { DealCard } from '@ab/shared';
+import type { DealCard, PipelineRef } from '@ab/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { dealMove } from '@/inbox/leads/pipeline/deal-api';
@@ -8,12 +8,11 @@ import { sourceChanged } from '@/inbox/leads/pipeline/pipeline-source';
 import type { SourceWatch } from '@/inbox/leads/pipeline/pipeline.types';
 import { useMoveNotice } from '@/inbox/leads/pipeline/hooks';
 import { dealMoveError, stageName } from './deal-list.helpers';
-import type { DealStageRef } from './DealList.types';
 
 type MoveAsk = Parameters<CrmDealCalls['move']>[0];
 
 interface DealMoveInput {
-  stages: readonly DealStageRef[];
+  stages: readonly PipelineRef[];
   watch: SourceWatch;
   /** Points the sheet's returnFocus at the card that takes the moved one's place. */
   onLeft: (card: DealCard) => void;

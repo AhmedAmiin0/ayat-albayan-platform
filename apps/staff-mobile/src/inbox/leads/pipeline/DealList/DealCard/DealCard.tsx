@@ -4,7 +4,7 @@ import { dealContactName, dealMeta } from '@/inbox/leads/pipeline/deal-words';
 import { CardActions, CardOwner, cardBox } from '@/inbox/leads/pipeline/PipelineList/PipelineCard';
 import type { DealCardProps } from './DealCard.types';
 
-/** One deal: its title and owner's initial; the contact, channel and age; «بلا مسؤول». */
+/** One deal: its title and owner's initial; the contact, channel and age; «no owner». */
 export function DealCard({ card, now, ownersShown, canMove, busy, onMove, ref }: DealCardProps) {
   const { color } = useTheme();
   const muted = { fontSize: type.size.sm, color: color.ink3 };

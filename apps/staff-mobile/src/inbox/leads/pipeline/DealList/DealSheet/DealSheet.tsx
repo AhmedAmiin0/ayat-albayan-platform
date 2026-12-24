@@ -3,7 +3,7 @@ import { DealForm } from './DealForm';
 import type { DealSheetProps } from './DealSheet.types';
 
 /**
- * «صفقة جديدة»: a contact the viewer may see, a title and a stage. It creates no lead and sends
+ * «New deal»: a contact the viewer may see, a title and a stage. It creates no lead and sends
  * nothing. The form mounts with each opening, so it starts empty.
  */
 export function DealSheet({ open, onClose, ...form }: DealSheetProps) {

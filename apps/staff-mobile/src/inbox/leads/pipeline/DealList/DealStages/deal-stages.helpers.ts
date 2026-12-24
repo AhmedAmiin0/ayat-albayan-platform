@@ -1,9 +1,9 @@
 import { t } from '@ab/mobile-kit';
 import type { StageRowWords } from '@/inbox/leads/pipeline/PipelineList/MoveSheet';
-import type { DealStageRef } from '@/inbox/leads/pipeline/DealList/DealList.types';
+import type { PipelineRef } from '@ab/shared';
 
 /** Every stage of the pipeline is free; the current one is a plain row that says so. */
-export const dealStageRow = (stage: DealStageRef, current: string): StageRowWords => ({
+export const dealStageRow = (stage: PipelineRef, current: string): StageRowWords => ({
   id: stage.id,
   name: stage.name,
   glyph: null,
