@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { AppModule } from '@/app.module';
 import { backgroundJobs, kickable } from '@/config/role/background-job';
-import { compiledApp } from '../route-map.test-util';
+import { compiledApp } from '@/route-map/route-map.test-util';
 
 const classSchema = z.custom<{ name: string }>((v) => typeof v === 'function');
 const importSchema = z.union([
