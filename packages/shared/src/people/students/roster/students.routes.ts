@@ -1,4 +1,5 @@
 import { defineRoute, id, pageOf } from '@ab/core';
+import { teachersForSchema } from '@ab/schedule';
 import { z } from 'zod';
 import { studentListFiltersSchema } from '../../schemas';
 import {
@@ -40,6 +41,7 @@ export const studentRoutes = {
   teacherOptions: defineRoute({
     method: 'GET',
     path: '/students/teacher-options',
+    query: teachersForSchema,
     response: z.array(teacherOptionSchema),
     permissions: ['students.read'],
     tags: ['students'],

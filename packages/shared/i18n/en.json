@@ -737,7 +737,8 @@
       "validation_failed": "Check the details you entered.",
       "generic": "Could not save. Try again.",
       "guardian_has_login": "The main number of a family with a login cannot be changed here: its sign-in codes go to it. The admin changes it.",
-      "self_has_login": "Cannot move: the student owns the family number and the family has a login. The admin unlinks it first."
+      "self_has_login": "Cannot move: the student owns the family number and the family has a login. The admin unlinks it first.",
+      "gender_rule": "Choose a woman teacher for her first, then change the gender."
     },
     "toGuardianRecords": "Not possible: the student has lessons, packages, payments, reports or messages.",
     "moveLogin": "Cannot move: the student has a login, or owns the number of a family with a login. The admin unlinks it first.",
@@ -1405,7 +1406,8 @@
       "not_your_student": "This lesson is not one of your students'",
       "lesson_not_found": "This lesson was not found; open the schedule again",
       "not_auto_held": "This lesson's status can't be changed here: it was recorded by hand or has a report. Change it from the lesson report.",
-      "earning_paid": "The teacher has already been paid for this lesson, so its status can't be changed here. Contact the finance team."
+      "earning_paid": "The teacher has already been paid for this lesson, so its status can't be changed here. Contact the finance team.",
+      "gender_rule": "Not saved: only women teach girls. Choose a woman teacher."
     },
     "cancelTitle": "Cancel lesson",
     "cancelBy": "Who cancelled?",
@@ -6390,7 +6392,8 @@
       "teacher_not_found": "The chosen teacher is not available now. Choose another.",
       "renewal_overlaps_current": "A new package cannot start before the current one ends. Keep today's date and it starts the day after the last lesson.",
       "used_before_on_renewal": "A renewal carries no lessons used before; the new package starts full.",
-      "duplicate_open_package": "This student already has this package open."
+      "duplicate_open_package": "This student already has this package open.",
+      "gender_rule": "Not saved: only women teach girls. Choose a woman teacher."
     },
     "usedBefore": "Lessons already used from the package",
     "usedBeforeHint": "Counted from the package; only the rest is booked",
@@ -9360,6 +9363,7 @@
       "teacher_chat": "Teacher chats (view only)",
       "crm": "Communication sections (view only)",
       "crm_connections": "Channels and integrations (view only)",
+      "gender_rule": "Women teachers for girls (view only)",
       "teachers": "Teacher pages",
       "family": "Family app",
       "system": "System",
@@ -10302,7 +10306,8 @@
       "owed_exceeds_price": "The amount still owed must be between 0 and the package price",
       "stop_mismatch": "This attempt differs from the stop already recorded for the same request; reopen the sheet",
       "amount_required": "Enter the amount",
-      "course_paused": "The course is paused; resume it first"
+      "course_paused": "The course is paused; resume it first",
+      "gender_rule": "Not saved: only women teach girls. Choose a woman teacher."
     }
   },
   "courseCard": {
@@ -12427,5 +12432,21 @@
     "reopened": "The lesson was reopened. You can enter now.",
     "rejoin": "Enter the lesson",
     "failed": "Could not reopen the lesson. Try again."
+  },
+  "genderRule": {
+    "name": "Who teaches the girls?",
+    "hint": "When booking for a girl only women teachers will show. Today's lessons do not change.",
+    "onlyWomen": "Women teachers only",
+    "menToo": "Men and women teachers",
+    "listNote": "Only women teach girls, so only women teachers show here.",
+    "nobody": "No woman teacher is available for this program right now.",
+    "hers": "Her teacher today",
+    "hersNote": "He may go on with her until you choose a woman teacher for her.",
+    "woman": "Woman teacher",
+    "man": "Man teacher",
+    "refused": "Not saved: only women teach girls. Choose a woman teacher.",
+    "genderRefused": "Choose a woman teacher for her first, then change the gender.",
+    "audit": "Change of the rule for girls' teachers",
+    "teacherRefused": "Not saved: girls study with this teacher now, and only women teach girls."
   }
 }
