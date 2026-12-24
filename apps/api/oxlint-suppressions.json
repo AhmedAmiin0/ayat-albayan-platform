@@ -8092,9 +8092,6 @@
     }
   },
   "src/modules/teaching/lessons/reschedule/reschedule-one.service.ts": {
-    "typescript/consistent-type-definitions": {
-      "count": 1
-    },
     "complexity": {
       "count": 1
     },

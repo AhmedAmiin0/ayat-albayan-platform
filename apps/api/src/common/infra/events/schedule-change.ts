@@ -14,6 +14,8 @@ interface Moved {
   lessonId: string;
   fromStartsAt: string;
   familyNotice?: boolean;
+  /** Set for a stand-in at the same hour: the teacher who held the lesson until now. */
+  standInFrom?: string;
 }
 interface Pause {
   pauseId: string;
