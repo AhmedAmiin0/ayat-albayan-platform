@@ -27,7 +27,8 @@ changed in the PR). Above all confirm:
 - `crm_inbox_scope` / `crm_inbox_holds` signatures; `crm_contacts_tag`'s per-row event helper.
 - `MessageSender.kick({ lane })` and `PaymentHolds.lift` / `HoldPlace` can be injected into the
   feeder (it runs in the worker, where the hold lives; plan rule 9).
-- The lock orders of `crm_contacts_merge` and the thread-summary trigger (plan rule 4).
+- The lock orders of `crm_contacts_merge`, the thread-summary trigger and the sender's claim (row
+  first, then 850 in the trigger), so own `messages` rows are taken `skip locked` (plan rule 4).
 - `NEVER_LANDING` and the AdminNav link counts as phase 5 left them.
 - Folder counts of every folder the plan adds to (platform map §14, measured again).
 
@@ -78,7 +79,8 @@ Tasks 2 to 9 of the plan, in that order. Each task ends with its tests green and
 
 1. DB (Task 2). Write the migration text tests and the SQL specs first, and list each SQL spec
    under `developOnly` in `e2e/areas.json` in the same task (the areas guard fails it
-   otherwise). Start a full CI run by hand after this task (`gh workflow run ci.yml --ref feat/crm-broadcasts`, then
+   otherwise). Start a full CI run by hand after this task
+   (`gh workflow run ci.yml --ref feat/crm-broadcasts`, then
    `gh run list --workflow=ci.yml --branch feat/crm-broadcasts` and `gh run watch <id>`): a draft
    PR skips the SQL and browser specs, the hand run does not. Fix what is red before Task 3.
 2. Shared (Task 3), then settings (Task 4).
@@ -96,10 +98,11 @@ say exactly what is missing. Never leave half a task in the PR.
 
 - **SQL:** after Task 2 and before the last push, read every new function against
   supabase-postgres-best-practices: lock order (feed lock 852 → broadcast row → recipients `skip
-  locked` → every phone lock 850 in `hashtext` order → the message write), no lock taken in another
-  order by any new function, a merge and a pause beside a feed without 40P01, `for update skip
-  locked` only on recipients, indexes used by EXPLAIN, RLS on with no policy, nothing callable by
-  `anon` or `authenticated`.
+  locked` → own `messages` rows `skip locked` before an update → every phone lock 850 in
+  `hashtext` order → the message write), no lock taken in another order by any new function, a
+  merge, a pause and a sender claim beside a feed without 40P01, `skip locked` only on recipients
+  and own message rows, indexes used by EXPLAIN, RLS on with no policy, nothing callable by `anon`
+  or `authenticated`.
 - **Design:** every new screen, web and phone, gets **heuristic-evaluation**,
   **design-qa-checklist** and **critique-brand-consistency** (skills in `.claude/skills/`). Fix
   what they find or refuse it in the PR with the reason.
