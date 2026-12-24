@@ -32,7 +32,7 @@ export {
 } from './api';
 export { lessonKeys } from './lesson.keys';
 export { LessonMonth, LessonWeek, ViewState } from './calendar';
-export { PeriodNav } from './period';
+export { PeriodNav, PeriodSteps, PeriodSwitch, periodTitle } from './period';
 export { WeekGrid, type WeekGridProps } from './grid/WeekGrid';
 export { CompactBoard } from './grid/CompactBoard';
 export { emptyTitle, scheduleTabs } from './grid/status-tabs';

@@ -5,7 +5,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { answered, lesson, SUHAILA } from '@/features/teaching/schedule/lesson/lesson-fixture';
 import { t, publicConfigQuery } from '@ab/web-kit';
-import { MyMonth } from './MyMonth';
+import { MyMonth } from '@/features/teaching/teacher/schedule/MyMonth';
 import { mockCall } from '@ab/testing/mock-call';
 
 const mockApi = mockCall();
@@ -41,7 +41,7 @@ const ANSWERS: [string, unknown][] = [
 ];
 const answer = (path: string) => ANSWERS.find(([p]) => path.startsWith(p))?.[1] ?? [];
 
-function renderMonth() {
+function renderMonth(onDay = vi.fn()) {
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(new Date('2026-11-14T09:00:00.000Z'));
   mockApi.onRead(({ path }) => Promise.resolve(answer(path)));
@@ -49,9 +49,10 @@ function renderMonth() {
   client.setQueryData(publicConfigQuery.queryKey, { ...PUBLIC_SETTING_DEFAULTS, custom: {} });
   render(
     <QueryClientProvider client={client}>
-      <MyMonth />
+      <MyMonth onDay={onDay} />
     </QueryClientProvider>,
   );
+  return onDay;
 }
 
 const lessonsPath = () =>
@@ -70,29 +71,25 @@ describe('MyMonth «جدولي» month (owner 2026-11-14)', () => {
 
   it('reads one window for the whole grid and counts each day', async () => {
     renderMonth();
-    const grid = await screen.findByRole('table', { name: t.teacherSchedule.monthGrid });
+    const grid = await screen.findByRole('group', { name: t.teacherSchedule.monthGrid });
     expect(lessonsPath()).toContain('from=2026-10-');
-    expect(within(grid).getAllByRole('button')).toHaveLength(35);
+    expect(within(grid).getAllByRole('button', { name: /^افتح يوم/ })).toHaveLength(35);
     expect(await within(grid).findAllByText('1')).not.toHaveLength(0);
   });
 
-  it("shows today's lessons first, another day's on a tap, and a lesson opens the drawer", async () => {
-    renderMonth();
-    expect(await screen.findByRole('button', { name: /سهيلة/ })).toBeTruthy();
-    const grid = screen.getByRole('table', { name: t.teacherSchedule.monthGrid });
-    const day20 = within(grid)
-      .getAllByRole('button')
-      .find((b) => b.getAttribute('aria-label')?.startsWith('20 '));
-    fireEvent.click(day20 ?? grid);
-    const row = await screen.findByRole('button', { name: /جود/ });
-    expect(screen.queryByRole('button', { name: /سهيلة/ })).toBeNull();
-    fireEvent.click(row);
+  it('each day lists its lessons; a lesson opens the drawer and a day opens her day', async () => {
+    const onDay = renderMonth();
+    const grid = await screen.findByRole('group', { name: t.teacherSchedule.monthGrid });
+    expect(await within(grid).findByRole('button', { name: /^سهيلة/ })).toBeTruthy();
+    fireEvent.click(within(grid).getByRole('button', { name: /^جود/ }));
     expect(await screen.findByRole('dialog', { name: /جود/ })).toBeTruthy();
+    fireEvent.click(within(grid).getByRole('button', { name: /^افتح يوم الجمعة 20 نوفمبر/ }));
+    expect(onDay).toHaveBeenCalledWith('2026-11-20');
   });
 
   it('steps a month and back with «هذا الشهر»', async () => {
     renderMonth();
-    await screen.findByRole('table', { name: t.teacherSchedule.monthGrid });
+    await screen.findByRole('group', { name: t.teacherSchedule.monthGrid });
     const thisMonth = screen.getByRole('button', { name: t.teacherSchedule.thisMonth });
     expect(thisMonth).toHaveProperty('disabled', true);
     fireEvent.click(screen.getByRole('button', { name: t.teacherSchedule.nextMonth }));

@@ -1,3 +1,4 @@
+import type { SchedulePeriod } from '@ab/schedule';
 import { createFileRoute } from '@tanstack/react-router';
 import { parseTeacherCalendarSearch, TeacherCalendar } from '@/features/teaching/teacher';
 
@@ -7,9 +8,9 @@ export const Route = createFileRoute('/teacher/calendar')({
 });
 
 function TeacherCalendarPage() {
-  const { period = 'week' } = Route.useSearch();
+  const { period } = Route.useSearch();
   const navigate = Route.useNavigate();
-  const onPeriod = (next: typeof period) =>
+  const onPeriod = (next: SchedulePeriod) =>
     void navigate({ search: { period: next }, replace: true });
   return <TeacherCalendar period={period} onPeriod={onPeriod} />;
 }

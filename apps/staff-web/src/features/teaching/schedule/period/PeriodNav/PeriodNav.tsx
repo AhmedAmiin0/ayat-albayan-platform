@@ -1,11 +1,11 @@
-import { Button, Icon } from '@ab/web-kit';
+import { PeriodSteps } from '@/features/teaching/schedule/period/PeriodSteps';
 import { PeriodSwitch } from '@/features/teaching/schedule/period/PeriodSwitch';
 import type { PeriodNavProps } from './PeriodNav.types';
 import { usePeriodNav } from './use-period-nav';
 
 /**
  * The period switch and the shown date on one row (they fit at 390 px), then the style switch
- * and previous, today and next; today is off while its period is shown.
+ * and previous, today and next.
  */
 export function PeriodNav(props: PeriodNavProps) {
   const n = usePeriodNav(props);
@@ -22,24 +22,14 @@ export function PeriodNav(props: PeriodNavProps) {
       </div>
       <div className="flex flex-wrap items-center gap-2">
         {props.children}
-        <Button type="button" variant="secondary" size="sm" onClick={n.prev}>
-          <Icon name="chevron-right" />
-          {n.words.prev}
-        </Button>
-        <Button
-          type="button"
-          variant="secondary"
-          size="sm"
-          disabled={n.atToday}
-          onClick={props.onToday}
-        >
-          {n.words.today}
-        </Button>
-        <Button type="button" variant="secondary" size="sm" onClick={n.next}>
-          {n.words.next}
-          <Icon name="chevron-left" />
-        </Button>
-        <span className="text-xs text-ink-3">{props.note}</span>
+        <PeriodSteps
+          period={props.period}
+          date={props.date}
+          today={props.today}
+          note={props.note}
+          onStep={props.onStep}
+          onToday={props.onToday}
+        />
       </div>
     </div>
   );
