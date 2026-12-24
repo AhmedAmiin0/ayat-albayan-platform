@@ -1,9 +1,13 @@
 import { gzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
-import { toMonth, toMonthLesson } from '@/modules/teaching/lessons/month/month.mapper';
+import { toMonth } from '@/modules/teaching/lessons/month/month.mapper';
 import { monthLessonRow, monthTeacherRow } from '@/modules/teaching/lessons/month/month.fakes';
 
-describe('toMonthLesson', () => {
+const WINDOW = { from: new Date('2026-11-27T21:00:00Z'), to: new Date('2027-01-01T21:00:00Z') };
+const toMonthLesson = (row: ReturnType<typeof monthLessonRow>) =>
+  toMonth({ window: WINDOW, teachers: [], lessons: [row] }).lessons[0];
+
+describe('a month lesson', () => {
   it('a makeup of a weekly lesson: no trial, makeup on', () => {
     const row = monthLessonRow({ makeup_of_id: 'x', rule: { package: 'monthly' } });
     expect(toMonthLesson(row)).toMatchObject({ trial: false, makeup: true });

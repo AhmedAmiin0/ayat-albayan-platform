@@ -1,9 +1,9 @@
-import type { MonthLesson, ScheduleMonth } from '@ab/schedule';
+import { scheduleMonthSchema, type ScheduleMonth } from '@ab/schedule';
+import { asResponse } from '@/common/http/returns';
 import type { LessonWindow } from '@/modules/teaching/lessons/lessons.repo';
 import type { MonthLessonRow, MonthTeacherRow } from './month.repo';
 
-export function toMonthLesson(row: MonthLessonRow): MonthLesson {
-  return {
+const toMonthLesson = (row: MonthLessonRow) => ({
     id: row.id,
     starts_at: row.starts_at,
     ends_at: row.ends_at,
@@ -14,18 +14,17 @@ export function toMonthLesson(row: MonthLessonRow): MonthLesson {
     students: row.lesson_students.flatMap(({ student }) =>
       student ? [{ id: student.id, name: student.name }] : [],
     ),
-  };
-}
+});
 
 export function toMonth(o: {
   window: LessonWindow;
   teachers: MonthTeacherRow[];
   lessons: MonthLessonRow[];
 }): ScheduleMonth {
-  return {
+  return asResponse(scheduleMonthSchema, {
     from: o.window.from.toISOString(),
     to: o.window.to.toISOString(),
     teachers: o.teachers,
     lessons: o.lessons.map(toMonthLesson),
-  };
+  });
 }
