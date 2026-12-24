@@ -12427,5 +12427,110 @@
     "reopened": "The lesson was reopened. You can enter now.",
     "rejoin": "Enter the lesson",
     "failed": "Could not reopen the lesson. Try again."
+  },
+  "hr": {
+    "staff": {
+      "workKinds": {
+        "employee": "Employee",
+        "freelancer": "Freelancer",
+        "volunteer": "Volunteer"
+      },
+      "contractKinds": {
+        "open": "Open-ended contract",
+        "fixed": "Fixed-term contract",
+        "per_lesson": "Per lesson",
+        "trial": "Trial period"
+      },
+      "contractStates": {
+        "upcoming": "Not started yet",
+        "valid": "Valid",
+        "ending": "Ends soon",
+        "ended": "Ended"
+      },
+      "endKinds": {
+        "resigned": "Resigned",
+        "ended_by_us": "Ended by the academy",
+        "term_over": "Contract term ended",
+        "other": "Other reason"
+      },
+      "openItems": {
+        "students": "Students",
+        "lessons": "Upcoming lessons",
+        "login": "Login account",
+        "papers": "Papers",
+        "leave": "Upcoming leave",
+        "pay": "Pay due"
+      },
+      "listStates": {
+        "working": "Working now",
+        "away": "On leave today",
+        "left": "No longer working"
+      },
+      "importSkips": {
+        "already_there": "Already added",
+        "not_found": "Not found",
+        "login_mismatch": "The login belongs to someone else"
+      },
+      "errors": {
+        "changed": "Someone else edited this file before you. Refresh the page and try again",
+        "person_taken": "This person is already on the staff list",
+        "login_mismatch": "The login does not belong to this teacher",
+        "own_name_needed": "Enter a name, or choose a teacher or a login",
+        "own_name_linked": "The name and phone come from this person's account. Edit them there",
+        "manager_self": "A person cannot be their own manager",
+        "department_name_taken": "A department with this name already exists",
+        "until_day_required": "Set the last day of the contract",
+        "end_before_start": "The last day is before the first day. Correct the date",
+        "contract_overlap": "This person has another contract in the same period"
+      }
+    },
+    "papers": {
+      "audiences": {
+        "everyone": "Everyone",
+        "teachers": "Teachers",
+        "abroad": "Outside the country"
+      },
+      "states": {
+        "valid": "Valid",
+        "ending": "Ends soon",
+        "ended": "Ended"
+      },
+      "chip": {
+        "complete": "Complete",
+        "missing": {
+          "one": "One paper missing",
+          "two": "Two papers missing",
+          "few": "{n} papers missing",
+          "other": "{n} papers missing"
+        },
+        "endsIn": {
+          "one": "{kind}: one day left",
+          "two": "{kind}: two days left",
+          "few": "{kind}: {n} days left",
+          "other": "{kind}: {n} days left"
+        },
+        "endsToday": "{kind}: today is the last day",
+        "ended": "{kind}: ended"
+      },
+      "errors": {
+        "paper_type": "Add a picture or a PDF file",
+        "paper_too_large": "The file is larger than 10 MB. Choose a smaller one",
+        "paper_not_uploaded": "The file did not arrive completely. Try uploading it again",
+        "paper_already_there": "This file has already been added",
+        "paper_kind_off": "This kind of paper is switched off. Choose another kind",
+        "paper_kind_name_taken": "A kind of paper with this name already exists"
+      }
+    },
+    "standIn": {
+      "choices": {
+        "stand_in": "Stand-in",
+        "move": "Another time",
+        "cancel": "Cancel",
+        "keep": "As usual"
+      },
+      "errors": {
+        "gender_rule": "A woman teaches this lesson: one of the students is a girl, or a student's file does not say"
+      }
+    }
   }
 }

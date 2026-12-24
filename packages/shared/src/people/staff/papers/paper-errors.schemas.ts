@@ -1,0 +1,13 @@
+import { z } from 'zod';
+
+/** What a paper write answers besides the shared codes; texts under `hr.papers.errors`. */
+export const STAFF_PAPER_ERRORS = [
+  'paper_type',
+  'paper_too_large',
+  'paper_not_uploaded',
+  'paper_already_there',
+  'paper_kind_off',
+  'paper_kind_name_taken',
+] as const;
+export const staffPaperErrorSchema = z.enum(STAFF_PAPER_ERRORS);
+export type StaffPaperError = z.infer<typeof staffPaperErrorSchema>;

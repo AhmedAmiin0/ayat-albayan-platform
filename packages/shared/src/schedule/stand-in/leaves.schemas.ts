@@ -1,0 +1,58 @@
+import { id, instant } from '@ab/core';
+import { z } from 'zod';
+
+/**
+ * What the office may do with a lesson inside a leave. `stand_in` and `move` are sent as a
+ * reschedule of that one lesson, `cancel` as a cancel, `keep` as keep-in-leave.
+ */
+export const LEAVE_CHOICES = ['stand_in', 'move', 'cancel', 'keep'] as const;
+export const leaveChoiceSchema = z.enum(LEAVE_CHOICES);
+export type LeaveChoice = z.infer<typeof leaveChoiceSchema>;
+
+/** A leave that still has open lessons; the kind and reason of a leave are never here. */
+export const leaveWithLessonsSchema = z.object({
+  time_off_id: id(),
+  teacher: z.object({ id: id(), name: z.string() }),
+  starts_at: instant,
+  ends_at: instant,
+  left: z.int().min(1),
+  /** Its next open lesson. */
+  next: instant,
+});
+export type LeaveWithLessons = z.infer<typeof leaveWithLessonsSchema>;
+
+/** GET /lessons/in-leave: by the next lesson; `left` counts the lessons of all of them. */
+export const leavesWithLessonsSchema = z.object({
+  server_now: instant,
+  left: z.int().min(0),
+  leaves: z.array(leaveWithLessonsSchema),
+});
+export type LeavesWithLessons = z.infer<typeof leavesWithLessonsSchema>;
+
+/** POST /lessons/:id/keep-in-leave, «as usual»: the lesson is asked about no more. */
+export const keepInLeaveSchema = z.object({ time_off_id: id() });
+export type KeepInLeave = z.infer<typeof keepInLeaveSchema>;
+
+export const touchedLessonsQuerySchema = z
+  .object({ from: instant, to: instant })
+  .refine(({ from, to }) => Date.parse(from) < Date.parse(to), {
+    message: 'end_before_start',
+    path: ['to'],
+  });
+export type TouchedLessonsQuery = z.infer<typeof touchedLessonsQuerySchema>;
+
+/** The booked lessons a day off would touch, read before it is saved. */
+export const touchedLessonsSchema = z.object({
+  server_now: instant,
+  lessons: z.array(
+    z.object({
+      id: id(),
+      starts_at: instant,
+      ends_at: instant,
+      students: z.array(z.object({ id: id(), name: z.string() })),
+    }),
+  ),
+  /** How many more the weekly rules will still make inside those days. */
+  later: z.int().min(0),
+});
+export type TouchedLessons = z.infer<typeof touchedLessonsSchema>;

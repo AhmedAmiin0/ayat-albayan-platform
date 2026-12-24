@@ -1,4 +1,4 @@
-// Mutation tests of the CRM decisions (docs/77 §4, §5; rule 14): `pnpm --filter @ab/shared
+// Mutation tests of the CRM and staff paper decisions (docs/77 §4, §5, docs/81 §6; rule 14): `pnpm --filter @ab/shared
 // mutation:crm`. Only these files are mutated; their own tests run.
 const UNIT = 'src/messaging/chat/crm';
 
@@ -33,6 +33,9 @@ export default {
     `${UNIT}/inbox/multi-copy/multi-copy.ts`,
     `${UNIT}/inbox/inbox-tabs/inbox-tabs.ts`,
     'src/messaging/chat/reply-window/reply-window.ts',
+    'src/people/staff/papers/last-day/last-day.ts',
+    'src/people/staff/papers/papers-chip/papers-chip.ts',
+    'src/people/staff/records/contracts/contract-state.ts',
   ],
   plugins: ['@stryker-mutator/vitest-runner'],
   coverageAnalysis: 'perTest',
