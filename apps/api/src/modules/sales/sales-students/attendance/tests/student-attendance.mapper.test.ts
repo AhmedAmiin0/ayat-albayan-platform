@@ -74,6 +74,30 @@ describe('toAttendanceTable', () => {
   });
 });
 
+describe('a number typed into a cancel or move text', () => {
+  // Synthetic (the repo is public).
+  const TYPED = 'سفر، وللتواصل 0100 000 0123';
+  const READ = 'سفر، وللتواصل •••';
+  const lessons = [
+    lessonRow('off', '2026-10-13T15:00:00Z', { status: 'cancelled_by_admin', cancel_reason: TYPED }),
+    lessonRow('gone', '2026-10-12T15:00:00Z', { status: 'rescheduled', cancel_reason: TYPED }),
+  ];
+  const texts = (reader?: 'teacher') =>
+    toAttendanceTable({ ...input, lessons, ...(reader && { reader }) }, NOW).items.map((r) => [
+      r.lesson_id, r.cancel_reason, r.move_reason,
+    ]);
+
+  it('the teacher reads the same texts without it, staff read them as written', () => {
+    expect(texts('teacher')).toEqual([['off', READ, null], ['gone', null, READ]]);
+    expect(texts()).toEqual([['off', TYPED, null], ['gone', null, TYPED]]);
+  });
+
+  it('the head of her file is masked too', () => {
+    const shown = upcomingRows(lessons).map((r) => r.cancel_reason ?? r.move_reason);
+    expect(shown).toEqual([READ, READ]);
+  });
+});
+
 describe('upcomingRows (the file head, docs/47)', () => {
   it('oldest first, no kind and no report; a cancel reason as the teacher reads it', () => {
     const rows = upcomingRows([

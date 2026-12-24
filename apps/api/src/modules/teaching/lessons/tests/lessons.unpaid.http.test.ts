@@ -37,4 +37,18 @@ describe('GET /lessons: «الباقة غير مدفوعة» on upcoming lessons
     const body: Body = res.json();
     expect(body[0]?.students[0]?.unpaid).toBeUndefined();
   });
+
+  it('GET /teachers/me/lessons never carries `unpaid` and never reads the flags', async () => {
+    const id = '00000000-0000-4000-8000-000000000e11';
+    const starts_at = '2099-01-02T14:00:00Z';
+    h.lessons.window.mockResolvedValue([lessonRow({ id, starts_at, override_reason: 'دفعت 500' })]);
+    h.unpaid.studentIds.mockResolvedValue(new Set([STUDENT_ID]));
+    const hers = await h.call({ method: 'GET', url: `/teachers/me/lessons?${WEEK}`, token: 'teacher' });
+    const body: Body = hers.json();
+    expect(body.map((l) => l.id)).toEqual([id]);
+    expect(hers.body).not.toMatch(/unpaid|500/);
+    expect(h.unpaid.studentIds).not.toHaveBeenCalled();
+    const staff: Body = (await h.call({ method: 'GET', url: `/lessons?${WEEK}` })).json();
+    expect(staff[0]).toMatchObject({ override_reason: 'دفعت 500', students: [{ unpaid: true }] });
+  });
 });
