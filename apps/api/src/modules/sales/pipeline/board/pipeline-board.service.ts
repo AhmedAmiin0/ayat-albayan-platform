@@ -11,6 +11,7 @@ import {
 import type { AuthUser } from '@/common/auth/verify-token';
 import { cursorOf, parseCursor } from '@/common/db/page';
 import { CrmSectionGate } from '@/modules/messaging/numbers';
+import { PipelineSource } from '@/modules/sales/pipeline/common';
 import type { PipelineViewer } from './board.types';
 import { cardOf } from './card.mapper';
 import { CardContextLoader } from './card-context';
@@ -25,10 +26,12 @@ export class PipelineBoardService {
     private readonly repo: PipelineRepo,
     private readonly context: CardContextLoader,
     private readonly gate: CrmSectionGate,
+    private readonly source: PipelineSource,
   ) {}
 
   async board(owner: PipelineOwner | undefined, user: AuthUser): Promise<PipelineBoard> {
     const viewer = pipelineViewer(user);
+    await this.source.assertIs('lead_status');
     const shown = await this.ownersShown();
     const ask = ownerAsk(owner, viewer, shown);
     const rows = await this.repo.cards({
@@ -57,6 +60,7 @@ export class PipelineBoardService {
 
   async cards(query: PipelineCardsQuery, user: AuthUser): Promise<PipelineCardsPage> {
     const viewer = pipelineViewer(user);
+    await this.source.assertIs('lead_status');
     const ask = ownerAsk(query.owner, viewer, await this.ownersShown());
     const rows = await this.repo.cards({
       ...{ viewer: viewer.id, mode: ask.mode, owner: ask.owner, stage: query.stage },
@@ -75,13 +79,14 @@ export class PipelineBoardService {
     };
   }
 
-  private async ownersShown(): Promise<boolean> {
+  /** Owners are shown while somebody can assign: the inbox or contacts section is on. */
+  async ownersShown(): Promise<boolean> {
     const [inbox, contacts] = await Promise.all([this.gate.on('inbox'), this.gate.on('contacts')]);
     return inbox || contacts;
   }
 
   /** The owner choices, the viewer first. */
-  private async owners(viewer: PipelineViewer): Promise<PipelinePerson[]> {
+  async owners(viewer: PipelineViewer): Promise<PipelinePerson[]> {
     const staff = (await this.repo.staff()).map((p) => ({ id: p.id, name: p.full_name }));
     return [...staff.filter((p) => p.id === viewer.id), ...staff.filter((p) => p.id !== viewer.id)];
   }
