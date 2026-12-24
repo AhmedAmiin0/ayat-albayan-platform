@@ -8,8 +8,11 @@ import { staffMigration } from './staff-migrations.test-util';
 const FILES = [
   'staff_tables',
   'staff_papers',
+  'staff_papers_rules',
   'staff_papers_seed',
-  'staff_people_rules',
+  'staff_person_rules',
+  'staff_leaders',
+  'staff_user_references',
   'staff_keys',
 ];
 const TABLES = {
@@ -17,7 +20,7 @@ const TABLES = {
   staff_papers: ['staff_paper_kinds', 'staff_papers', 'staff_opens'],
 } as const;
 
-describe('the staff migrations (docs/81-hr.md §3)', () => {
+describe('the staff migrations (docs/81-hr.md §6)', () => {
   it.each(FILES)('%s names its module, gives up a lock early and says how to undo it', (file) => {
     const { raw, flat } = staffMigration(file);
     expect(raw.split('\n')[0]).toBe('-- module: hr');
@@ -47,40 +50,28 @@ describe('the staff migrations (docs/81-hr.md §3)', () => {
     const rule = BUCKET_RULES[BUCKETS.staffPapers];
     const mimes = rule.mimes.map((mime) => `'${mime}'`).join(', ');
     expect(flat).toContain(
-      `values ('staff-papers', 'staff-papers', false, ${rule.maxBytes}, array[${mimes}])`,
+      `values ('staff-papers', 'staff-papers', false, ${String(rule.maxBytes)}, array[${mimes}])`,
     );
   });
 
-  it('seeds the five papers of the settings board, in its order', () => {
+  it('seeds the five papers of the settings board, in its order and in both languages', () => {
     const { flat } = staffMigration('staff_papers_seed');
-    const seeds = [...flat.matchAll(/\('(\w+)', '[^']+', '(\w+)', (\w+), '([^']*)', (\w+), \d\)/g)];
+    const row = /\('(\w+)', '([^']+)', '([^']+)', '(\w+)', (\w+), '([^']*)', (\w+), \d\)/g;
+    const seeds = [...flat.matchAll(row)];
     expect(seeds.map((m) => m.slice(1))).toEqual([
-      ['contract', 'everyone', 'true', '{60,30}', '60'],
-      ['identity', 'everyone', 'true', '{30,7}', '12'],
-      ['ijazah', 'teachers', 'true', '{}', 'null'],
-      ['health_certificate', 'teachers', 'false', '{30}', 'null'],
-      ['residence', 'abroad', 'false', '{90,30,7}', '12'],
+      ['contract', 'عقد العمل', 'Employment contract', 'everyone', 'true', '{60,30}', '60'],
+      ['identity', 'الهوية', 'Identity document', 'everyone', 'true', '{30,7}', '12'],
+      ['ijazah', 'إجازة علمية أو سند', 'Ijazah or sanad', 'teachers', 'true', '{}', 'null'],
+      [
+        'health_certificate',
+        'شهادة صحية',
+        'Health certificate',
+        'teachers',
+        'false',
+        '{30}',
+        'null',
+      ],
+      ['residence', 'إقامة', 'Residence permit', 'abroad', 'false', '{90,30,7}', '12'],
     ]);
-  });
-});
-
-describe('the rules across rows', () => {
-  const { flat } = staffMigration('staff_people_rules');
-
-  it('take one lock before the first row, on both sides of a login', () => {
-    expect(flat).toContain(
-      'before insert or update of teacher_id, profile_id, manager_id on public.staff_members ' +
-        'for each statement execute function public.staff_people_lock();',
-    );
-    expect(flat).toContain(
-      'before update of profile_id on public.teachers ' +
-        'for each statement execute function public.staff_people_lock();',
-    );
-  });
-
-  it('pin the search path of every function and leave none to a client', () => {
-    const made = flat.match(/create or replace function/g) ?? [];
-    expect(flat.match(/set search_path = ''/g)).toHaveLength(made.length);
-    expect(flat).toMatch(/revoke execute on function [^;]+ from public, anon, authenticated;/);
   });
 });

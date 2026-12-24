@@ -5366,6 +5366,7 @@ export type Database = {
           kind: string;
           member_id: string;
           notice_days: number | null;
+          paid_by: string | null;
           registered_no: string | null;
           registered_on: string | null;
           trial_until: string | null;
@@ -5380,6 +5381,7 @@ export type Database = {
           kind: string;
           member_id: string;
           notice_days?: number | null;
+          paid_by?: string | null;
           registered_no?: string | null;
           registered_on?: string | null;
           trial_until?: string | null;
@@ -5394,6 +5396,7 @@ export type Database = {
           kind?: string;
           member_id?: string;
           notice_days?: number | null;
+          paid_by?: string | null;
           registered_no?: string | null;
           registered_on?: string | null;
           trial_until?: string | null;
@@ -5475,6 +5478,7 @@ export type Database = {
           ended_on: string | null;
           id: string;
           job_title: string | null;
+          lives_abroad: boolean | null;
           manager_id: string | null;
           own_name: string | null;
           own_phone_e164: string | null;
@@ -5494,6 +5498,7 @@ export type Database = {
           ended_on?: string | null;
           id?: string;
           job_title?: string | null;
+          lives_abroad?: boolean | null;
           manager_id?: string | null;
           own_name?: string | null;
           own_phone_e164?: string | null;
@@ -5513,6 +5518,7 @@ export type Database = {
           ended_on?: string | null;
           id?: string;
           job_title?: string | null;
+          lives_abroad?: boolean | null;
           manager_id?: string | null;
           own_name?: string | null;
           own_phone_e164?: string | null;
@@ -5573,7 +5579,7 @@ export type Database = {
           id: string;
           member_id: string;
           opened_at: string;
-          opened_by: string;
+          opened_by: string | null;
           subject_id: string | null;
           what: string;
         };
@@ -5581,7 +5587,7 @@ export type Database = {
           id?: string;
           member_id: string;
           opened_at?: string;
-          opened_by: string;
+          opened_by?: string | null;
           subject_id?: string | null;
           what: string;
         };
@@ -5589,7 +5595,7 @@ export type Database = {
           id?: string;
           member_id?: string;
           opened_at?: string;
-          opened_by?: string;
+          opened_by?: string | null;
           subject_id?: string | null;
           what?: string;
         };
@@ -5619,7 +5625,8 @@ export type Database = {
           id: string;
           keep_months: number | null;
           key: string | null;
-          name: string;
+          name_ar: string;
+          name_en: string | null;
           position: number;
           remind_days: number[];
           required: boolean;
@@ -5633,7 +5640,8 @@ export type Database = {
           id?: string;
           keep_months?: number | null;
           key?: string | null;
-          name: string;
+          name_ar: string;
+          name_en?: string | null;
           position?: number;
           remind_days?: number[];
           required?: boolean;
@@ -5647,7 +5655,8 @@ export type Database = {
           id?: string;
           keep_months?: number | null;
           key?: string | null;
-          name?: string;
+          name_ar?: string;
+          name_en?: string | null;
           position?: number;
           remind_days?: number[];
           required?: boolean;
@@ -5665,6 +5674,9 @@ export type Database = {
       };
       staff_papers: {
         Row: {
+          accepted_at: string | null;
+          accepted_by: string | null;
+          contract_id: string | null;
           created_at: string;
           created_by: string | null;
           deleted_at: string | null;
@@ -5674,12 +5686,15 @@ export type Database = {
           mime: string;
           path: string;
           replaced_by: string | null;
-          sha256: string;
           size: number;
+          title: string | null;
           updated_at: string;
           valid_until: string | null;
         };
         Insert: {
+          accepted_at?: string | null;
+          accepted_by?: string | null;
+          contract_id?: string | null;
           created_at?: string;
           created_by?: string | null;
           deleted_at?: string | null;
@@ -5689,12 +5704,15 @@ export type Database = {
           mime: string;
           path: string;
           replaced_by?: string | null;
-          sha256: string;
           size: number;
+          title?: string | null;
           updated_at?: string;
           valid_until?: string | null;
         };
         Update: {
+          accepted_at?: string | null;
+          accepted_by?: string | null;
+          contract_id?: string | null;
           created_at?: string;
           created_by?: string | null;
           deleted_at?: string | null;
@@ -5704,12 +5722,26 @@ export type Database = {
           mime?: string;
           path?: string;
           replaced_by?: string | null;
-          sha256?: string;
           size?: number;
+          title?: string | null;
           updated_at?: string;
           valid_until?: string | null;
         };
         Relationships: [
+          {
+            foreignKeyName: 'staff_papers_accepted_by_fkey';
+            columns: ['accepted_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'staff_papers_contract_id_fkey';
+            columns: ['contract_id'];
+            isOneToOne: false;
+            referencedRelation: 'staff_contracts';
+            referencedColumns: ['id'];
+          },
           {
             foreignKeyName: 'staff_papers_created_by_fkey';
             columns: ['created_by'];
@@ -8209,6 +8241,7 @@ export type Database = {
         Returns: Json;
       };
       settings_kind_ok: { Args: { value: Json; value_type: string }; Returns: boolean };
+      staff_leader_of: { Args: { member: string }; Returns: string | null };
       take_worker_lease: { Args: { p_holder: string; p_ttl_ms: number }; Returns: string };
       teacher_rate_for: {
         Args: { p_minutes: number; r30: number; r45: number; r60: number; r90: number };

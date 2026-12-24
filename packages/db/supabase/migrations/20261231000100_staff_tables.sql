@@ -1,11 +1,14 @@
 -- module: hr
--- The people of the academy and their contracts (docs/81-hr.md §3).
+-- The people of the academy and their contracts (docs/81-hr.md §6).
 --
 -- 1. staff_departments: a department and who leads it. A leader who has ended stays on the row
 --    until the office names another: the API shows it, the database does not refuse it.
 -- 2. staff_members: one row per person. A teacher or a login keeps its own name and phone; only a
---    person with neither carries own_name. version is sent back by an edit (the API raises it).
--- 3. staff_contracts: no two contracts of a person share a day; both end days are included.
+--    person with neither carries own_name. Deleting a teacher or a login leaves the row, which then
+--    keeps the name itself (staff_person_rules). lives_abroad: null = not asked yet. version is
+--    sent back by an edit (the API raises it).
+-- 3. staff_contracts: no two contracts of a person share a day; both end days are included. paid_by
+--    says how the work is paid, never how much.
 -- RLS on, no policy, nothing granted to a client: the API (service role) checks the staff.* rights
 -- and the department. Expand only, idempotent.
 --
@@ -30,8 +33,8 @@ create table if not exists public.staff_departments (
 
 create table if not exists public.staff_members (
   id uuid primary key default gen_random_uuid(),
-  teacher_id uuid unique references public.teachers (id),
-  profile_id uuid unique references public.profiles (id),
+  teacher_id uuid unique references public.teachers (id) on delete set null,
+  profile_id uuid unique references public.profiles (id) on delete set null,
   applicant_id uuid unique references public.job_applicants (id) on delete set null,
   own_name text,
   own_phone_e164 public.e164,
@@ -39,6 +42,7 @@ create table if not exists public.staff_members (
   department_id uuid references public.staff_departments (id),
   manager_id uuid references public.staff_members (id),
   work_kind text,
+  lives_abroad boolean,
   started_on date,
   ended_on date,
   end_kind text,
@@ -68,6 +72,7 @@ create table if not exists public.staff_contracts (
   id uuid primary key default gen_random_uuid(),
   member_id uuid not null references public.staff_members (id),
   kind text not null,
+  paid_by text,
   from_day date not null,
   until_day date,
   trial_until date,
@@ -77,7 +82,8 @@ create table if not exists public.staff_contracts (
   created_by uuid references public.profiles (id) on delete set null,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  constraint staff_contracts_kind_check check (kind in ('open', 'fixed', 'per_lesson', 'trial')),
+  constraint staff_contracts_kind_check check (kind in ('open', 'fixed', 'trial')),
+  constraint staff_contracts_paid_by_check check (paid_by in ('lesson', 'month')),
   constraint staff_contracts_fixed_check check (kind <> 'fixed' or until_day is not null),
   constraint staff_contracts_days_check check (until_day >= from_day),
   constraint staff_contracts_trial_check check (trial_until >= from_day),

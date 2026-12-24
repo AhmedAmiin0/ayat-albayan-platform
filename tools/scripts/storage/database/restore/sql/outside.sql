@@ -20,7 +20,7 @@ with wanted (kind, name, since) as (values
   ('bucket', 'channel-media', '20261117090300'),
   ('bucket', 'lesson-resources', '20261218000300'),
   ('bucket', 'lesson-books', '20261220000100'),
-  ('bucket', 'staff-papers', '20261231000103')
+  ('bucket', 'staff-papers', '20261231000104')
 ), found (kind, name) as (
   select 'publication', format('%s.%s', schemaname, tablename)
   from pg_catalog.pg_publication_tables where pubname = 'supabase_realtime'
