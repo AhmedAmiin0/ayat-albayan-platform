@@ -4904,9 +4904,9 @@ export type Database = {
         Relationships: [];
       };
       room_servers: {
-        Row: { pinned_at: string; room: string; server: string };
-        Insert: { pinned_at?: string; room: string; server: string };
-        Update: { pinned_at?: string; room?: string; server?: string };
+        Row: { opened_on: string; pinned_at: string; room: string; server: string };
+        Insert: { opened_on: string; pinned_at?: string; room: string; server: string };
+        Update: { opened_on?: string; pinned_at?: string; room?: string; server?: string };
         Relationships: [];
       };
       saved_replies: {

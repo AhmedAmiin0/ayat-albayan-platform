@@ -36,9 +36,13 @@ signed with its own key. `CloudMeter` writes one `livekit_cloud_sessions` row pe
 `room_server_state` adds up the month (each stay rounded up to a minute; a stay whose leave was lost
 counts four hours at most).
 
-**Without the webhook nothing is counted.** After three Cloud rooms in seven days with no webhook,
-`auto` uses our own server. It tries Cloud again when those rooms are seven days old, or at once
-after any webhook arrives (for example one lesson under `cloud`).
+**Without the webhook nothing is counted.** `room_server_state` calls the hours «unheard» when at
+least three rooms opened on Cloud, each more than ten minutes ago, after the latest of: seven days
+ago, the start of this UTC month, and the newest stay any webhook wrote. Then `auto` opens new rooms
+on our own server and the API log warns, pointing here and to §4. It counts where a room first
+opened (`room_servers.opened_on`), so moving a stuck room to our server does not switch it off.
+It tries Cloud again at once after any webhook arrives (for example one lesson under `cloud`), on
+the 1st of the month, or when those rooms are seven days old.
 
 Hours used by another project of the same LiveKit account are not seen here, but LiveKit counts
 them against the same free plan.

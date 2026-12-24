@@ -21,9 +21,12 @@ export class RoomServerRepo {
     return row ? roomServerSchema.parse(row.server) : null;
   }
 
-  /** The first join wins: two at once both get the server that was stored. */
+  /**
+   * The first join wins: two at once both get the server that was stored. `opened_on` never
+   * changes, so the «no webhook» count survives a move (migration 20261229000700).
+   */
   async pin(room: string, server: RoomServer): Promise<RoomServer> {
-    const row = { room, server };
+    const row = { room, server, opened_on: server };
     const once = { onConflict: 'room', ignoreDuplicates: true };
     done(await this.db.from('room_servers').upsert(row, once));
     return (await this.serverOf(room)) ?? server;
