@@ -92,4 +92,9 @@ describe('POST /lessons/:id/reschedule to another teacher, the leave lessons par
     expect(asked).not.toHaveBeenCalled();
     expect(h.writer.apply.mock.calls[0]?.[0].lessons[0]).not.toHaveProperty('stand_in_for');
   });
+
+  it('/lessons/in-leave is its own route beside /lessons/:id, not a lesson called «in-leave»', async () => {
+    const res = await h.call({ method: 'GET', url: '/lessons/in-leave' });
+    expect([res.statusCode, res.json().code]).toEqual([404, 'hr_part_off']);
+  });
 });

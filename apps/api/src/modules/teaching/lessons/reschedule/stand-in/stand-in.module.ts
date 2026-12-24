@@ -1,13 +1,26 @@
 import { Module } from '@nestjs/common';
 import { HrGateModule } from '@/modules/people/staff';
 import { TeachersModule } from '@/modules/people/teachers';
+import { LessonStoreModule } from '@/modules/teaching/lessons/store';
+import { SchedulingModule } from '@/modules/teaching/scheduling';
 import { AskedLessonsRepo } from './asked';
+import { CoverLists, KeepInLeave, LeavesRepo, StandInLeaves } from './leaves';
 import { StandInRule } from './rule';
+import { StandInController } from './stand-in.controller';
+import { StandInCandidates, StandInOptions, StandInTeachersRepo } from './teachers';
+import { TouchedLessons, TouchedLessonsRepo } from './touched';
+import { TouchedLessonsController } from './touched-lessons.controller';
 
 /** Another teacher for one lesson while its own is away (docs/81 §5). */
 @Module({
-  imports: [HrGateModule, TeachersModule],
-  providers: [AskedLessonsRepo, StandInRule],
+  imports: [HrGateModule, LessonStoreModule, SchedulingModule, TeachersModule],
+  controllers: [StandInController, TouchedLessonsController],
+  providers: [
+    ...[AskedLessonsRepo, StandInRule],
+    ...[StandInTeachersRepo, StandInCandidates, StandInOptions],
+    ...[LeavesRepo, StandInLeaves, CoverLists, KeepInLeave],
+    ...[TouchedLessonsRepo, TouchedLessons],
+  ],
   exports: [StandInRule],
 })
 export class StandInModule {}
