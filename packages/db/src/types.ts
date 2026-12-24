@@ -3593,6 +3593,7 @@ export type Database = {
           room_ended_at: string | null;
           room_opened_at: string | null;
           rule_id: string | null;
+          stand_in_for: string | null;
           starts_at: string;
           status: Database['public']['Enums']['lesson_status'];
           teacher_id: string;
@@ -3623,6 +3624,7 @@ export type Database = {
           room_ended_at?: string | null;
           room_opened_at?: string | null;
           rule_id?: string | null;
+          stand_in_for?: string | null;
           starts_at: string;
           status?: Database['public']['Enums']['lesson_status'];
           teacher_id: string;
@@ -3653,6 +3655,7 @@ export type Database = {
           room_ended_at?: string | null;
           room_opened_at?: string | null;
           rule_id?: string | null;
+          stand_in_for?: string | null;
           starts_at?: string;
           status?: Database['public']['Enums']['lesson_status'];
           teacher_id?: string;
@@ -7986,6 +7989,7 @@ export type Database = {
           rescheduled_from_id: string | null;
           room_opened_at: string | null;
           rule_id: string | null;
+          stand_in_for: string | null;
           starts_at: string;
           status: Database['public']['Enums']['lesson_status'];
           teacher_id: string;
@@ -8242,6 +8246,21 @@ export type Database = {
       };
       settings_kind_ok: { Args: { value: Json; value_type: string }; Returns: boolean };
       staff_leader_of: { Args: { member: string }; Returns: string | null };
+      leaves_with_open_lessons: {
+        Args: { p_time_off?: string };
+        Returns: {
+          time_off_id: string;
+          teacher_id: string;
+          starts_at: string;
+          ends_at: string;
+          lesson_ids: string[];
+          next_at: string;
+        }[];
+      };
+      taught_teachers: {
+        Args: { p_students: string[] };
+        Returns: { student_id: string; teacher_ids: string[] }[];
+      };
       take_worker_lease: { Args: { p_holder: string; p_ttl_ms: number }; Returns: string };
       teacher_rate_for: {
         Args: { p_minutes: number; r30: number; r45: number; r60: number; r90: number };
