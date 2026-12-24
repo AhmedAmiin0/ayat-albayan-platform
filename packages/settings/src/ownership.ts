@@ -69,6 +69,7 @@ export const OWNED_SETTING_KEYS = {
   hr_pay_staff_sees: 'hr_settings',
   hr_sales_pay_from: 'hr_settings',
   hr_staff_pay_from: 'hr_settings',
+  hr_papers_backup: 'hr_settings',
 } as const satisfies Record<string, SettingOwner>;
 
 export type OwnedSettingKey = keyof typeof OWNED_SETTING_KEYS;

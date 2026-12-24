@@ -12497,6 +12497,10 @@
       "staff_pay_from": {
         "name": "Count staff pay in the summary from",
         "desc": "Leave it empty to keep today's sums"
+      },
+      "papers_backup": {
+        "name": "Copy staff papers to Google Drive",
+        "desc": "Papers go into the weekly copy, so a failed server disk does not lose them. Anyone who can open the Google Drive account can open them, and a paper deleted later stays in the earlier copies."
       }
     }
   }

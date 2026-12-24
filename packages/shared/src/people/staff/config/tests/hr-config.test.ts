@@ -27,6 +27,7 @@ describe('hrSettingsView (docs/81-hr.md §1, §2)', () => {
       pay_staff_sees: true,
       sales_pay_from: null,
       staff_pay_from: null,
+      papers_backup: false,
     });
   });
 
@@ -57,9 +58,9 @@ describe('hrSettingsView (docs/81-hr.md §1, §2)', () => {
 
 describe('hrValueRows', () => {
   it('names only the values of the patch', () => {
-    expect(hrValueRows({ pay_run_day: 25, pay_staff_sees: false })).toEqual({
+    expect(hrValueRows({ pay_run_day: 25, papers_backup: true })).toEqual({
       hr_pay_run_day: 25,
-      hr_pay_staff_sees: false,
+      hr_papers_backup: true,
     });
   });
 

@@ -12,10 +12,10 @@ import {
 describe('«القيم» groups', () => {
   const owned: readonly string[] = Object.values(OWNED_VALUE_GROUPS).flat();
 
-  it('place every settings key exactly once, editable, owned or on its own page (74 + 26 + 13 = 113)', () => {
+  it('place every settings key exactly once, editable, owned or on its own page (74 + 26 + 14 = 114)', () => {
     expect(EDITABLE_VALUE_KEYS).toHaveLength(74);
     expect(owned).toHaveLength(26);
-    expect(OWN_PAGE_KEYS).toHaveLength(13);
+    expect(OWN_PAGE_KEYS).toHaveLength(14);
     const placed = [...EDITABLE_VALUE_KEYS, ...owned, ...OWN_PAGE_KEYS];
     expect(placed.sort()).toEqual([...SETTING_KEYS].sort());
   });

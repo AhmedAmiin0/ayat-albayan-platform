@@ -60,4 +60,5 @@ export const HR_SETTINGS = {
   hr_pay_staff_sees: { ...value('pay_staff_sees'), type: 'bool', default: true },
   hr_sales_pay_from: { ...value('sales_pay_from'), ...fromMonth },
   hr_staff_pay_from: { ...value('staff_pay_from'), ...fromMonth },
+  hr_papers_backup: { ...value('papers_backup'), type: 'bool', default: false },
 } as const satisfies Record<string, SettingDef>;

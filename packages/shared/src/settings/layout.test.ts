@@ -105,6 +105,7 @@ const LEGACY_PAGE_ORDER = [
   'hr_pay_staff_sees',
   'hr_sales_pay_from',
   'hr_staff_pay_from',
+  'hr_papers_backup',
   'maintenance_mode',
   'app_min_build_staff',
   'app_min_build_family',

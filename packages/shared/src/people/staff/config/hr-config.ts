@@ -26,6 +26,7 @@ const hrValuesView = (stored: Pick<AcademySettings, HrValueKey>): HrValues => ({
   pay_staff_sees: stored.hr_pay_staff_sees,
   sales_pay_from: readMonth(stored.hr_sales_pay_from),
   staff_pay_from: readMonth(stored.hr_staff_pay_from),
+  papers_backup: stored.hr_papers_backup,
 });
 
 /** Every part in page order, on as stored and live as hrPartOn says, with the single values. */
@@ -55,4 +56,5 @@ export const hrValueRows = (patch: HrValuesPatch): Partial<Pick<AcademySettings,
   hr_pay_staff_sees: patch.pay_staff_sees,
   hr_sales_pay_from: storedMonth(patch.sales_pay_from),
   hr_staff_pay_from: storedMonth(patch.staff_pay_from),
+  hr_papers_backup: patch.papers_backup,
 });

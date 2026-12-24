@@ -13,5 +13,6 @@ export const HR_VALUE_KEYS = [
   'hr_pay_staff_sees',
   'hr_sales_pay_from',
   'hr_staff_pay_from',
+  'hr_papers_backup',
 ] as const;
 export const hrValueKeySchema = z.enum(HR_VALUE_KEYS);

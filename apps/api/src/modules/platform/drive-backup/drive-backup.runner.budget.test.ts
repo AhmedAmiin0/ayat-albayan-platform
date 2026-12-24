@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { BUCKETS } from '@/common/storage/storage.paths';
 import type { StorageEnv } from '@/config/env/env.storage';
 import { GoogleApiError, type GoogleConnection } from '@/modules/platform/google-sync';
 import type { DriveBackupData } from './drive-backup.data';
@@ -31,7 +32,13 @@ function setup(tokens: string[]) {
   tokens.forEach((tk) => refreshToken.mockResolvedValueOnce(tk));
   const connection = { refreshToken, authFailed: vi.fn(), configFailed: vi.fn() };
   const factory = { drive: () => drive, source: () => minio, config: () => ON };
-  const runner = new DriveBackupRunner(connection as unknown as GoogleConnection, data, factory);
+  const buckets = { tonight: () => Promise.resolve(Object.values(BUCKETS)) };
+  const runner = new DriveBackupRunner(
+    connection as unknown as GoogleConnection,
+    data,
+    factory,
+    buckets,
+  );
   return { drive, minio, store, alerts, connection, runner };
 }
 

@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
-import { BUCKETS } from '@/common/storage/storage.paths';
+import { BUCKETS, type Bucket } from '@/common/storage/storage.paths';
 import type { StorageEnv } from '@/config/env/env.storage';
 import { GoogleApiError, type GoogleConnection } from '@/modules/platform/google-sync';
 import type { DriveBackupData } from './drive-backup.data';
-import { bucketsOf, DriveBackupRunner } from './drive-backup.runner';
+import { DriveBackupRunner } from './drive-backup.runner';
 import { FakeDrive } from './drive/drive-backup.fakes';
 import { MemoryStore } from './run/backup-store.fakes';
 import { FakeMinio } from './source/backup-source.fakes';
@@ -18,6 +18,8 @@ const MINIO = {
   secretKey: 'x'.repeat(20),
 };
 const ON: StorageEnv = { driver: 'minio', minio: MINIO, recordings: false, driveBackup: true };
+
+const COPIED: Bucket[] = [BUCKETS.reports, BUCKETS.avatars];
 
 function setup(input: { cfg?: StorageEnv; token?: string | null } = {}) {
   const drive = new FakeDrive();
@@ -34,8 +36,14 @@ function setup(input: { cfg?: StorageEnv; token?: string | null } = {}) {
     configFailed: vi.fn(),
   };
   const factory = { drive: vi.fn(() => drive), source: () => minio, config: () => input.cfg ?? ON };
-  const runner = new DriveBackupRunner(connection as unknown as GoogleConnection, data, factory);
-  return { drive, minio, state, alerts, connection, factory, runner };
+  const buckets = { tonight: vi.fn().mockResolvedValue(COPIED) };
+  const runner = new DriveBackupRunner(
+    connection as unknown as GoogleConnection,
+    data,
+    factory,
+    buckets,
+  );
+  return { drive, minio, state, alerts, connection, factory, buckets, runner };
 }
 
 describe('DriveBackupRunner (docs/45 §5)', () => {
@@ -110,8 +118,14 @@ describe('DriveBackupRunner (docs/45 §5)', () => {
     expect(t.connection.authFailed).toHaveBeenCalledOnce();
   });
 
-  it('never backs up recordings (REC-4) or staff papers, every other bucket yes', () => {
-    const left = Object.values(BUCKETS).filter((bucket) => !bucketsOf().includes(bucket));
-    expect(left.sort()).toEqual(['recordings', 'staff-papers']);
+  it('asks at the start of each run which buckets to copy, and copies no other', async () => {
+    const t = setup();
+    const listed = vi.spyOn(t.minio, 'list');
+    expect(await t.runner.runOnce()).toBe('ran');
+    expect(listed.mock.calls.map(([bucket]) => bucket)).toEqual(COPIED);
+    t.buckets.tonight.mockResolvedValue([...COPIED, BUCKETS.staffPapers]);
+    listed.mockClear();
+    expect(await t.runner.runOnce()).toBe('ran');
+    expect(listed.mock.calls.map(([bucket]) => bucket)).toEqual([...COPIED, 'staff-papers']);
   });
 });

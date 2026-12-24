@@ -57,6 +57,7 @@ const DEFAULTS_LITERAL = Object.freeze({
   ...Object.fromEntries(root.HR_SWITCH_KEYS.map((k) => [k, false])),
   hr_leave_approval: 'direct', hr_pay_two_people: true, hr_pay_alert_percent: 20,
   hr_pay_run_day: 28, hr_pay_staff_sees: true, hr_sales_pay_from: '', hr_staff_pay_from: '',
+  hr_papers_backup: false,
   teacher_chats_enabled: false, teacher_earnings_enabled: false, teacher_statements_enabled: false,
   teacher_student_messages_enabled: false, teacher_feedback_enabled: false,
   family_chat_enabled: false, family_payment_instructions: '', family_meetings_in_app: false,
@@ -70,9 +71,9 @@ describe('@ab/shared export surface (settings, custom config, integrations, goog
     expect(surface[name]).toBeDefined();
   });
 
-  it('SETTING_DEFAULTS holds the 113 keys with today\'s values', () => {
-    expect(Object.keys(DEFAULTS_LITERAL)).toHaveLength(113);
-    expect(root.SETTING_KEYS).toHaveLength(113);
+  it('SETTING_DEFAULTS holds the 114 keys with today\'s values', () => {
+    expect(Object.keys(DEFAULTS_LITERAL)).toHaveLength(114);
+    expect(root.SETTING_KEYS).toHaveLength(114);
     expect(root.SETTING_DEFAULTS).toEqual(DEFAULTS_LITERAL);
   });
 

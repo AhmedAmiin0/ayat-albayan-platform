@@ -8,9 +8,9 @@ import { HR_PARTS, HR_SETTINGS, HR_SWITCH_KEY, HR_SWITCH_KEYS, HR_VALUE_KEYS } f
 const published: readonly string[] = PUBLIC_SETTING_KEYS;
 
 describe('the hr settings (docs/81-hr.md §1, §2)', () => {
-  it('are the six switches and the seven single values', () => {
+  it('are the six switches and the eight single values', () => {
     expect(Object.keys(HR_SETTINGS)).toEqual([...HR_SWITCH_KEYS, ...HR_VALUE_KEYS]);
-    expect([HR_SWITCH_KEYS.length, HR_VALUE_KEYS.length]).toEqual([6, 7]);
+    expect([HR_SWITCH_KEYS.length, HR_VALUE_KEYS.length]).toEqual([6, 8]);
   });
 
   it('map the module and each part to its own switch, in page order', () => {
@@ -36,6 +36,7 @@ describe('the hr settings (docs/81-hr.md §1, §2)', () => {
       true,
       '',
       '',
+      false,
     ]);
     expect(HR_VALUE_KEYS.filter((key) => published.includes(key))).toEqual([]);
   });

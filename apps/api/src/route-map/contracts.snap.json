@@ -13293,6 +13293,9 @@
       }
      ]
     },
+    "papers_backup": {
+     "type": "boolean"
+    },
     "on": {
      "type": "boolean"
     },
@@ -13356,6 +13359,7 @@
     "pay_staff_sees",
     "sales_pay_from",
     "staff_pay_from",
+    "papers_backup",
     "on",
     "parts"
    ]
@@ -38364,6 +38368,9 @@
      "type": "string",
      "minLength": 0,
      "maxLength": 7
+    },
+    "hr_papers_backup": {
+     "type": "boolean"
     }
    },
    "required": [
@@ -38479,7 +38486,8 @@
     "hr_pay_run_day",
     "hr_pay_staff_sees",
     "hr_sales_pay_from",
-    "hr_staff_pay_from"
+    "hr_staff_pay_from",
+    "hr_papers_backup"
    ]
   }
  },
@@ -57250,6 +57258,9 @@
        "type": "null"
       }
      ]
+    },
+    "papers_backup": {
+     "type": "boolean"
     }
    },
    "additionalProperties": false
@@ -57303,6 +57314,9 @@
        "type": "null"
       }
      ]
+    },
+    "papers_backup": {
+     "type": "boolean"
     },
     "on": {
      "type": "boolean"
@@ -57367,6 +57381,7 @@
     "pay_staff_sees",
     "sales_pay_from",
     "staff_pay_from",
+    "papers_backup",
     "on",
     "parts"
    ]
@@ -63736,6 +63751,9 @@
      "minLength": 0,
      "maxLength": 7
     },
+    "hr_papers_backup": {
+     "type": "boolean"
+    },
     "saved": {
      "type": "array",
      "items": {
@@ -63853,7 +63871,8 @@
        "hr_pay_run_day",
        "hr_pay_staff_sees",
        "hr_sales_pay_from",
-       "hr_staff_pay_from"
+       "hr_staff_pay_from",
+       "hr_papers_backup"
       ]
      }
     },
@@ -63980,7 +63999,8 @@
        "hr_pay_run_day",
        "hr_pay_staff_sees",
        "hr_sales_pay_from",
-       "hr_staff_pay_from"
+       "hr_staff_pay_from",
+       "hr_papers_backup"
       ]
      }
     }
@@ -64099,6 +64119,7 @@
     "hr_pay_staff_sees",
     "hr_sales_pay_from",
     "hr_staff_pay_from",
+    "hr_papers_backup",
     "saved",
     "moved",
     "invalid"
@@ -126173,6 +126194,9 @@
       }
      ]
     },
+    "papers_backup": {
+     "type": "boolean"
+    },
     "on": {
      "type": "boolean"
     },
@@ -126236,6 +126260,7 @@
     "pay_staff_sees",
     "sales_pay_from",
     "staff_pay_from",
+    "papers_backup",
     "on",
     "parts"
    ]
@@ -127159,6 +127184,9 @@
      "type": "string",
      "minLength": 0,
      "maxLength": 7
+    },
+    "hr_papers_backup": {
+     "type": "boolean"
     }
    },
    "required": [
@@ -127274,7 +127302,8 @@
     "hr_pay_run_day",
     "hr_pay_staff_sees",
     "hr_sales_pay_from",
-    "hr_staff_pay_from"
+    "hr_staff_pay_from",
+    "hr_papers_backup"
    ]
   }
  },
@@ -127804,6 +127833,9 @@
      "type": "string",
      "minLength": 0,
      "maxLength": 7
+    },
+    "hr_papers_backup": {
+     "type": "boolean"
     }
    },
    "required": [
@@ -127919,7 +127951,8 @@
     "hr_pay_run_day",
     "hr_pay_staff_sees",
     "hr_sales_pay_from",
-    "hr_staff_pay_from"
+    "hr_staff_pay_from",
+    "hr_papers_backup"
    ]
   }
  },
@@ -128450,6 +128483,9 @@
      "type": "string",
      "minLength": 0,
      "maxLength": 7
+    },
+    "hr_papers_backup": {
+     "type": "boolean"
     }
    },
    "required": [
@@ -128565,7 +128601,8 @@
     "hr_pay_run_day",
     "hr_pay_staff_sees",
     "hr_sales_pay_from",
-    "hr_staff_pay_from"
+    "hr_staff_pay_from",
+    "hr_papers_backup"
    ]
   }
  },

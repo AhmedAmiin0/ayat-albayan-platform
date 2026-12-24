@@ -13,6 +13,7 @@ const FILES = [
   'staff_person_rules',
   'staff_leaders',
   'staff_user_references',
+  'drive_backup_copies',
   'staff_keys',
 ];
 const TABLES = {
