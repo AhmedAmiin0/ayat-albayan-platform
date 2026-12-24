@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { shownOrders } from '..';
+import { shownOrders } from '../shown-orders';
 import { aQuestion } from '../../../testing';
 
 const SEEDS = Array.from({ length: 200 }, (_, i) => i * 7919 - 500_000);

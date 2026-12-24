@@ -1,29 +1,12 @@
 import type { QuizItem } from '../bank';
-import {
-  answerFits,
-  shownOrders,
-  type QuestionKind,
-  type QuizAnswer,
-  type ShownAt,
-} from '../questions';
+import { answerFits, itemKey, type QuestionKind, type QuizAnswer } from '../questions';
 import type { Hits } from './marking.types';
 
-type Pick = number | null | undefined;
-
-/** The written place of what the child picked at a shown place. */
-const written = (order: readonly number[] = [], pick: Pick = null): number | undefined =>
-  pick === null ? undefined : order[pick];
-
 const HITS: { [K in QuestionKind]: Hits<K> } = {
-  choice: ({ right }, { pick }) => [pick === right],
-  pairs: ({ pairs }, { picks }, [order]) =>
-    pairs.map((_, left) => written(order, picks[left]) === left),
-  order: ({ items }, { picks }, [order]) =>
-    items.map((_, place) => written(order, picks[place]) === place),
-  verse: ({ gaps }, { picks }, orders) =>
-    gaps.map(
-      ({ word, options }, gap) => written(orders[gap], picks[gap]) === options.indexOf(word),
-    ),
+  choice: ({ choices, right }, { pick }) => [choices.map(itemKey).indexOf(pick) === right],
+  pairs: ({ pairs }, { picks }) => pairs.map(({ right }, i) => picks[i] === itemKey(right)),
+  order: ({ items }, { picks }) => items.map((item, i) => picks[i] === itemKey(item)),
+  verse: ({ gaps }, { picks }) => gaps.map(({ word }, i) => picks[i] === word),
   text: (_, { text }) => (text === '' ? [false] : null),
 };
 
@@ -32,12 +15,14 @@ const share = (points: number, hits: readonly boolean[]): number =>
 
 /**
  * Quarter points of one answer; null when a person has to read it. An answer that does not fit
- * the question (made for another version, or made up) is worth nothing, like none at all.
+ * the question is worth nothing, like none at all.
  */
-export function markAnswer(item: QuizItem, answer: QuizAnswer | null, at: ShownAt): number | null {
-  const { question, points } = item;
+export function markAnswer(
+  { question, points }: QuizItem,
+  answer: QuizAnswer | null,
+): number | null {
   if (answer === null || !answerFits(question, answer)) return 0;
   const hitsOf = HITS[question.kind] as Hits<QuestionKind>;
-  const hits = hitsOf(question, answer, shownOrders(question, at));
+  const hits = hitsOf(question, answer);
   return hits === null ? null : share(points, hits);
 }

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { ayahKey, ayahOfWord, wordKey } from '../../../schedule/mushaf';
-import { questionPart, typedText } from './question-parts.schemas';
+import { itemKey } from './item-key';
+import { questionPart, typedText, type QuestionPart } from './question-parts.schemas';
 
 export const questionKind = z.enum(['choice', 'pairs', 'order', 'verse', 'text']);
 export type QuestionKind = z.infer<typeof questionKind>;
@@ -8,8 +9,8 @@ export type QuestionKind = z.infer<typeof questionKind>;
 const stem = z.array(questionPart).max(6);
 const askedStem = stem.min(1);
 
-const repeats = (items: readonly unknown[]): boolean =>
-  new Set(items.map((item) => JSON.stringify(item))).size < items.length;
+const twice = (names: readonly string[]): boolean => new Set(names).size < names.length;
+const repeats = (items: readonly QuestionPart[]): boolean => twice(items.map(itemKey));
 
 const choice = z
   .strictObject({
@@ -39,12 +40,12 @@ const order = z
 /** A hidden word and the three offered for it, all by key: no letter of the Quran is stored. */
 const gap = z
   .strictObject({ word: wordKey, options: z.array(wordKey).length(3) })
-  .refine(({ word, options }) => options.includes(word) && !repeats(options), 'gap_options');
+  .refine(({ word, options }) => options.includes(word) && !twice(options), 'gap_options');
 
 const verse = z
   .strictObject({ kind: z.literal('verse'), ayah: ayahKey, gaps: z.array(gap).min(1).max(3) })
   .refine(({ ayah, gaps }) => gaps.every(({ word }) => ayahOfWord(word) === ayah), 'gap_outside')
-  .refine(({ gaps }) => !repeats(gaps.map(({ word }) => word)), 'same_item');
+  .refine(({ gaps }) => !twice(gaps.map(({ word }) => word)), 'same_item');
 
 /** `model` helps whoever marks; it is shown to the child only when right answers are. */
 const text = z.strictObject({ kind: z.literal('text'), stem: askedStem, model: typedText });

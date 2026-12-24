@@ -1,17 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { markQuiz, quizSum, textMark, textPoints } from '..';
-import { aQuiz } from '../../testing';
+import { itemKey } from '../../questions';
+import { aQuiz, text } from '../../testing';
 
 const body = aQuiz().ask('choice', 8).ask('text', 12).ask('choice', 4).build();
 
 describe('markQuiz', () => {
   it('marks each question by its number, one without an answer is 0', () => {
     const answers = {
-      1: { kind: 'choice', pick: 0 },
+      1: { kind: 'choice', pick: itemKey(text('الصبح')) },
       2: { kind: 'text', text: 'خمسة' },
     } as const;
-    expect(markQuiz(body, answers, 5)).toEqual([8, null, 0]);
-    expect(markQuiz(body, {}, 5)).toEqual([0, 0, 0]);
+    expect(markQuiz(body, answers)).toEqual([8, null, 0]);
+    expect(markQuiz(body, {})).toEqual([0, 0, 0]);
   });
 });
 

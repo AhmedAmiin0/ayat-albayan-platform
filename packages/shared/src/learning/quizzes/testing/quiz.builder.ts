@@ -4,7 +4,7 @@ import { aQuestion } from './question.builder';
 
 const FOUR_POINTS = 16;
 
-export class QuizBuilder {
+class QuizBuilder {
   private questions: QuizItem[] = [];
 
   ask(kind: QuestionKind, points = FOUR_POINTS): this {

@@ -4,13 +4,9 @@ import type { AnswerOf, QuestionKind, QuestionOf, QuizAnswer } from '../question
 export type Hits<K extends QuestionKind> = (
   question: QuestionOf<K>,
   answer: AnswerOf<K>,
-  orders: readonly number[][],
 ) => boolean[] | null;
 
-export type RightAnswer<K extends QuestionKind> = (
-  question: QuestionOf<K>,
-  orders: readonly number[][],
-) => AnswerOf<K>;
+export type RightAnswer<K extends QuestionKind> = (question: QuestionOf<K>) => AnswerOf<K>;
 
 /** By question number, counted from 1. */
 export type AnswersByNo = Readonly<Record<number, QuizAnswer>>;

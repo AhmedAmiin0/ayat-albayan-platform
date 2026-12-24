@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { questionForChild, toChildQuestion } from '..';
+import { answerFits, itemKey } from '../..';
 import { aQuestion, text } from '../../../testing';
 
 const AT = { seed: 11, no: 1 };
@@ -48,6 +49,12 @@ describe('toChildQuestion: right answers never leave the server', () => {
       expect(shown).toMatchObject({ left: [text('واحد'), text('اثنان'), text('ثلاثة')] });
     }
     expect(new Set(seen.map((shown) => JSON.stringify(shown))).size).toBeGreaterThan(2);
+  });
+
+  it('holds everything an answer needs: the device names what it shows', () => {
+    const shown = toChildQuestion(aQuestion('order'), AT);
+    const picks = shown.kind === 'order' ? shown.shown.map(itemKey) : [];
+    expect(answerFits(aQuestion('order'), { kind: 'order', picks })).toBe(true);
   });
 
   it('names the hidden words and their options by key, no letter of the ayah', () => {

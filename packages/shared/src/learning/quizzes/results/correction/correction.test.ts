@@ -1,0 +1,73 @@
+import { describe, expect, it } from 'vitest';
+import { afterCorrection, correctionRefusal } from '.';
+import { markQuiz, quizSum } from '../../marking';
+import { itemKey, type QuestionOf, type QuizQuestion } from '../../questions';
+import { aQuestion, aQuiz, text } from '../../testing';
+
+const refusal = (before: QuizQuestion, after: QuizQuestion, points = 16) =>
+  correctionRefusal(aQuiz().askThis(before).build(), aQuiz().askThis(after, points).build());
+
+const pairs = aQuestion('pairs');
+const rights = pairs.pairs.map(({ right }) => right);
+/** Each left side with the right side of the next. */
+const turned: QuestionOf<'pairs'> = {
+  ...pairs,
+  pairs: pairs.pairs.map((pair, i) => ({ ...pair, right: rights[(i + 1) % 3] ?? pair.right })),
+};
+const order = aQuestion('order');
+const reversed: QuestionOf<'order'> = { ...order, items: [...order.items].reverse() };
+
+describe('correctionRefusal: only the right answer may change', () => {
+  it.each([
+    ['another right choice', aQuestion('choice'), { ...aQuestion('choice'), right: 1 }],
+    ['other partners', pairs, turned],
+    ['another order', order, reversed],
+    ['another model answer', aQuestion('text'), { ...aQuestion('text'), model: 'ستة' }],
+    ['a clearer question', aQuestion('choice'), { ...aQuestion('choice'), stem: [text('اختر')] }],
+  ])('allows %s', (_, before, after) => {
+    expect(refusal(before, after)).toBeNull();
+  });
+
+  it('refuses another number of questions', () => {
+    const [one, two] = [aQuiz().ask('choice').build(), aQuiz().ask('choice').ask('text').build()];
+    expect(correctionRefusal(one, two)).toBe('questions_changed');
+    expect(correctionRefusal(two, one)).toBe('questions_changed');
+  });
+
+  it('refuses another kind, other choices or other points: her answer would mean nothing', () => {
+    const choice = aQuestion('choice');
+    const fewer = { ...choice, choices: choice.choices.slice(0, 2) };
+    const verse = aQuestion('verse');
+    const gap = { word: '1:2:3', options: ['1:2:4', '1:2:3', '1:4:3'] };
+    expect(refusal(choice, aQuestion('text'))).toBe('questions_changed');
+    expect(refusal(choice, fewer)).toBe('questions_changed');
+    expect(refusal(fewer, choice)).toBe('questions_changed');
+    expect(refusal(pairs, { ...pairs, pairs: [...pairs.pairs].reverse() })).toBe(
+      'questions_changed',
+    );
+    expect(refusal(verse, { ...verse, gaps: [gap] })).toBe('questions_changed');
+    expect(refusal(choice, choice, 12)).toBe('questions_changed');
+  });
+});
+
+describe('after a correction', () => {
+  it('an answer given before counts by what was picked', () => {
+    const picks = [...order.items].reverse().map(itemKey);
+    const answers = { 1: { kind: 'order', picks } } as const;
+    const points = (question: QuizQuestion) => {
+      const body = aQuiz().askThis(question).build();
+      return quizSum(body, markQuiz(body, answers)).points;
+    };
+    expect(points(order)).toBe(5);
+    expect(points(reversed)).toBe(16);
+  });
+
+  it('lets nobody lose when that is ticked', () => {
+    const [old, worse, better] = [16, 8, 24].map((points) => ({ points, out_of: 40 }));
+    if (!old || !worse || !better) throw new Error('three sums');
+    expect(afterCorrection(old, worse, true)).toEqual(old);
+    expect(afterCorrection(old, worse, false)).toEqual(worse);
+    expect(afterCorrection(old, better, true)).toEqual(better);
+    expect(afterCorrection(old, better, false)).toEqual(better);
+  });
+});

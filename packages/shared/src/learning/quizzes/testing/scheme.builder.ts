@@ -15,7 +15,7 @@ const KIND: SchemeKind = {
 };
 
 /** The base scheme (100 points, mistake 2, helped 1) unless a test changes it. */
-export class SchemeBuilder {
+class SchemeBuilder {
   private body: SchemeBody = readyScheme('basic').body;
 
   tapsPart(key: string, outOf: number): this {
