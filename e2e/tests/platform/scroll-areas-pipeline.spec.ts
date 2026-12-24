@@ -52,3 +52,18 @@ for (const lang of ['ar', 'en'] as const) {
     }
   });
 }
+
+for (const size of SIZES.filter((s) => s.width > 390))
+  test(`a stage heading stays in view at its 10th card (${size.width}×${size.height})`, async ({
+    asRole,
+  }) => {
+    test.setTimeout(60_000);
+    const page = await asRole('admin');
+    await page.setViewportSize(size);
+    await gotoLoaded(page, '/admin/pipeline?owner=all&tab=board');
+    const heading = page.locator('#pipeline-stage-contacted');
+    const tenth = page.locator('section').filter({ has: heading }).getByRole('article').nth(9);
+    await tenth.scrollIntoViewIfNeeded({ timeout: 30_000 });
+    await expect(tenth).toBeInViewport();
+    await expect(heading).toBeInViewport();
+  });

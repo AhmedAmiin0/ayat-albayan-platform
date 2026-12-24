@@ -1,25 +1,23 @@
 import type { Page } from '@playwright/test';
 import en from '@ab/shared/i18n/en.json' with { type: 'json' };
 import { ar, expect, test } from '../../support/core/fixtures';
-import { freshDigits, seedLead, setSetting } from '../../support/core/messages';
+import { setSetting } from '../../support/core/messages';
 import { gotoLoaded } from '../../support/core/page-loaded';
 import { inEnglish } from '../../support/platform/scroll-areas';
 import { emptyPipeline, probeCuts, topOfFirstCard } from '../../support/sales/crm-pipeline/layout';
+import { openMove, seedLongNames, SPACED } from '../../support/sales/crm-pipeline/long-names';
 
 // docs/77-crm-pipeline-plan «The screens» at real widths: with a 60-character name (one spaced,
 // one unbroken) no time, count or button label is cut, no line is sliced by the edge of its box,
 // and buttons are 44 px high at 390; the board, the list, the move dialog (its list and its
-// confirmation), an empty stage and the off page are saved to e2e/screenshots/crm-pipeline/.
+// confirmation), an empty stage, the off page and the dark theme are saved to
+// e2e/screenshots/crm-pipeline/.
 
 const WIDTHS = [
   { width: 1280, height: 900 },
   { width: 390, height: 844 },
 ] as const;
-const SPACED = 'عبد الرحمن محمد عبد الله الحسيني القرشي الهاشمي من مدينة الرياض';
-const UNBROKEN = 'عبدالرحمنمحمدعبداللهالحسينيالقرشيالهاشميمنمدينةالرياضالجميلة';
 const DIR = 'screenshots/crm-pipeline';
-
-type Words = typeof ar;
 
 async function shot(page: Page, name: string) {
   await page.screenshot({ path: `${DIR}/${name}.png`, fullPage: true });
@@ -31,30 +29,6 @@ async function expectWhole(page: Page, at: string) {
   expect.soft(r.cut, `${at}: cut text`).toEqual([]);
   expect.soft(r.sliced, `${at}: text sliced by its box`).toEqual([]);
   expect.soft(r.short, `${at}: buttons under 44 px`).toEqual([]);
-}
-
-async function seedLongNames(): Promise<string> {
-  const digits = freshDigits();
-  await seedLead({
-    phone: `+${digits}`,
-    name: SPACED,
-    status: 'contacted',
-    lastInboundHoursAgo: 0,
-  });
-  const second = freshDigits();
-  await seedLead({
-    phone: `+${second}`,
-    name: UNBROKEN,
-    status: 'contacted',
-    lastInboundHoursAgo: 0,
-  });
-  return digits;
-}
-
-async function openMove(page: Page, words: Words) {
-  const name = words.crm.pipeline.card.moveSpoken.replace('{name}', SPACED);
-  await page.getByRole('button', { name }).first().click();
-  await expect(page.getByRole('dialog')).toBeVisible();
 }
 
 test.describe('the sales pipeline at real widths', () => {
@@ -117,5 +91,27 @@ test.describe('the sales pipeline at real widths', () => {
       await gotoLoaded(page, '/admin/pipeline');
       await expect(page.getByText(ar.common.notFound)).toBeVisible();
       await shot(page, `off-ar-${size.width}`);
+    });
+
+  for (const size of WIDTHS)
+    test(`the dark theme (${size.width} px)`, async ({ asRole }) => {
+      test.setTimeout(90_000);
+      await seedLongNames();
+      const page = await asRole('admin');
+      // As the screens capture sets it: the scheme and the saved theme before the first paint.
+      await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+      await page.addInitScript(() => localStorage.setItem('ayat-theme', 'dark'));
+      await page.setViewportSize(size);
+      const tabs = size.width === 390 ? (['list'] as const) : (['board', 'list'] as const);
+      for (const tab of tabs) {
+        await gotoLoaded(page, `/admin/pipeline?owner=all&stage=contacted&tab=${tab}`);
+        await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+        await expect(page.getByRole('article', { name: SPACED }).first()).toBeVisible({
+          timeout: 30_000,
+        });
+        await shot(page, `${tab}-dark-${size.width}`);
+      }
+      await openMove(page, ar);
+      await shot(page, `move-dark-${size.width}`);
     });
 });
