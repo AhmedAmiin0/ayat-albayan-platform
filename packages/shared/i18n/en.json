@@ -5650,6 +5650,7 @@
     "recommend": "Would you recommend the academy to a friend or relative?",
     "note": "Note or suggestion",
     "contact": "WhatsApp number to reach you",
+    "contactKept": "Leave this empty to keep the number ending in {masked}, or write another one.",
     "ratingValue": "{n} of 5",
     "submit": "Send your opinion",
     "sending": "Sending…",

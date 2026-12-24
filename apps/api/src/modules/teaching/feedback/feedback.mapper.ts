@@ -1,11 +1,15 @@
-import type {
-  FeedbackFormView,
-  FeedbackRowView,
-  FeedbackSubmit,
-  TeacherFeedbackRowView,
-  TeacherFeedbackSummary,
+import {
+  feedbackFormViewSchema,
+  teacherFeedbackRowViewSchema,
+  type FeedbackFormView,
+  type FeedbackRowView,
+  type FeedbackSubmit,
+  type TeacherFeedbackRowView,
+  type TeacherFeedbackSummary,
 } from '@ab/shared';
 import type { FeedbackRating } from '@ab/catalog';
+import { asResponse } from '@/common/http/returns';
+import { maskPhones, phoneTail } from '@/common/rules/phone-mask';
 import type { Answer, PublicContext } from './feedback.repo';
 import type { AverageRow, FeedbackListRow } from './read/feedback.read.repo';
 
@@ -55,8 +59,16 @@ export function toRowView(row: FeedbackListRow, people: People): FeedbackRowView
   };
 }
 
-/** A teacher keeps the student's name; the family's phone and the teacher block are never built. */
-export const toTeacherRowView = common;
+/**
+ * A teacher keeps the student's name; the family's phone and the teacher block are never built, and
+ * a phone typed into the note is masked.
+ */
+export function toTeacherRowView(row: FeedbackListRow, people: People): TeacherFeedbackRowView {
+  return asResponse(teacherFeedbackRowViewSchema, {
+    ...common(row, people),
+    note: row.note && maskPhones(row.note),
+  });
+}
 
 export function toSummary(avg: AverageRow, people: People): TeacherFeedbackSummary {
   return {
@@ -67,14 +79,20 @@ export function toSummary(avg: AverageRow, people: People): TeacherFeedbackSumma
   };
 }
 
-/** GET /public/feedback/:token: the teacher, the kind and the prefilled phone, nothing else. */
+/**
+ * GET /public/feedback/:token: the teacher, the kind and the end of the stored number, nothing
+ * else. Whoever holds the link reads this, so the number itself never leaves; `contactPhone` stays,
+ * empty, for the pages that still read it.
+ */
 export function toFormView(ctx: PublicContext): FeedbackFormView {
-  return {
+  const phone = ctx.row.contact_phone ?? ctx.guardianPhone;
+  return asResponse(feedbackFormViewSchema, {
     teacherName: ctx.teacherName,
     kind: ctx.row.kind,
-    contactPhone: ctx.row.contact_phone ?? ctx.guardianPhone,
+    contactPhone: '',
+    ...(phone && { contactPhoneMasked: phoneTail(phone) }),
     alreadySubmitted: ctx.row.submitted_at !== null,
-  };
+  });
 }
 
 /** The answer's columns; a family that leaves the phone alone keeps the number the link went to. */

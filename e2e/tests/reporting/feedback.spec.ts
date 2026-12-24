@@ -1,6 +1,12 @@
 import type { Page } from '@playwright/test';
 import { ar, expect, test } from '../../support/core/fixtures';
-import { approveTemplate, completedLesson, tokenSentTo, unapproveTemplate } from '../../support/reporting/feedback';
+import {
+  approveTemplate,
+  completedLesson,
+  phoneDigits,
+  tokenSentTo,
+  unapproveTemplate,
+} from '../../support/reporting/feedback';
 import { nextWeekSaturday, resetAbrar, setAvailability, withSql } from '../../support/core/schedule';
 import { setMessaging, stubReset } from '../../support/core/wa-stub';
 import { AR_LOCALE } from '../../support/core/locale';
@@ -51,11 +57,15 @@ test.describe('رأيك يهمّنا (feedback)', () => {
     const guardian = await (await browser.newContext({ locale: AR_LOCALE })).newPage();
     await guardian.goto(`/feedback/${token}`);
     await expect(guardian.getByLabel(ar.feedback.teacher)).toHaveValue('أبرار');
-    // The lesson’s own kind is shown as a fixed line (the server sets it); the number is hers to correct.
+    // The lesson’s own kind is shown as a fixed line: the server sets it.
     await expect(guardian.getByText(ar.enums.feedbackKind.subscription)).toBeVisible();
     await expect(guardian.getByRole('radio', { name: ar.enums.feedbackKind.subscription })).toHaveCount(0);
+    // She may write another number. Whoever holds the link sees only the end of the stored one.
     await expect(guardian.getByLabel(ar.feedback.contact)).toBeEditable();
-    await expect(guardian.getByLabel(ar.feedback.contact)).not.toHaveValue('');
+    await expect(guardian.getByLabel(ar.feedback.contact)).toHaveValue('');
+    const digits = await phoneDigits(lesson.guardianId);
+    await expect(guardian.getByText(`••••${digits.slice(-2)}`)).toBeVisible();
+    expect(await guardian.content()).not.toContain(digits);
     await pick(guardian, ar.feedback.rowRating.replace('{n}', '5'));
     await pick(guardian, ar.enums.feedbackRecommend.yes);
     await guardian.getByLabel(ar.feedback.note).fill(NOTE);
