@@ -5,7 +5,7 @@ import { useCrmWrite } from '@/features/messaging/contacts';
 import { dealFailureOf, dealMove, fill } from '@/features/sales/pipeline/api';
 import { focusAfterMove } from '@/features/sales/pipeline/PipelinePage/model/move-words';
 import type { DealToast } from './DealPipeline.types';
-import { dealFailureText, stageName } from './deal-pipeline.helpers';
+import { DEAL_FAILURE_CLOSES, dealFailureText, stageName } from './deal-pipeline.helpers';
 
 interface MoveAsk {
   board: DealBoard | undefined;
@@ -40,9 +40,12 @@ export function useDealMove({ board, onScreen }: MoveAsk) {
           focusAfterMove(focus);
         },
         onError: (e) => {
-          const text = dealFailureText(dealFailureOf(e), board);
-          setError(text);
-          setToast(moving === null ? { message: text, tone: 'error', stage: null } : null);
+          const failure = dealFailureOf(e);
+          const text = dealFailureText(failure, board);
+          const closes = moving === null || DEAL_FAILURE_CLOSES[failure.code];
+          setError(closes ? null : text);
+          setToast(closes ? { message: text, tone: 'error', stage: null } : null);
+          if (closes) setMoving(null);
         },
       },
     );

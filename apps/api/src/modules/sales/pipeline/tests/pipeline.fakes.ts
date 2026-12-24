@@ -1,23 +1,28 @@
 // HTTP test harness for the pipeline (test-only): the real controller, guards, services and
-// route schemas; the repo, the follow-up timing, the ownership rule and the settings are mocks.
+// route schemas; the repos, the follow-up timing, the ownership rule, settings and audit are mocks.
 import type { Permission } from '@ab/catalog';
-import { SETTING_DEFAULTS, type AcademySettings } from '@ab/settings';
+import { SETTING_DEFAULTS } from '@ab/settings';
 import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify';
 import { Test } from '@nestjs/testing';
-import { vi } from 'vitest';
 import { PERMISSION_RESOLVER, systemResolver, TOKEN_VERIFIER } from '@/common/auth/auth.guard';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { featureRoot } from '@/common/infra/test-root';
 import { SettingsService } from '@/common/settings/settings.service';
-import { FollowUpTiming, type FollowUpWindow } from '@/modules/messaging/follow-ups';
+import { AuditService } from '@/common/audit/audit.service';
+import { FollowUpTiming } from '@/modules/messaging/follow-ups';
 import { PipelineModule } from '@/modules/sales/pipeline';
 import { PipelineRepo } from '@/modules/sales/pipeline/board';
-import type {
-  PipelineCardRow,
-  PipelineCardsAsk,
-  PipelineTrialRow,
-} from '@/modules/sales/pipeline/board';
+import { DealRepo } from '@/modules/sales/pipeline/deals';
+import { PipelinesRepo } from '@/modules/sales/pipeline/pipelines';
 import { SalesOwnershipRule } from '@/modules/sales/sales';
+import { pipelineMocks, resetMocks, type PipelineMocks } from './pipeline-mocks.fakes';
+
+interface Switches {
+  pipeline: boolean;
+  inbox?: boolean;
+  contacts?: boolean;
+  source?: 'lead_status' | 'custom';
+}
 
 const person = (n: number, role: AuthUser['role']): AuthUser => ({
   id: `b1000000-0000-4000-8000-00000000000${n}`,
@@ -33,51 +38,25 @@ export const USERS = {
 } as const;
 type Token = keyof typeof USERS;
 
-const pipelineMocks = () => ({
-  repo: {
-    cards: vi.fn(async (_ask: PipelineCardsAsk): Promise<PipelineCardRow[]> => []),
-    trials: vi.fn(async (): Promise<PipelineTrialRow[]> => []),
-    move: vi.fn(async (): Promise<string | null> => null),
-    staff: vi.fn(async () => [] as { id: string; full_name: string }[]),
-    names: vi.fn(async () => [] as { id: string; full_name: string }[]),
-  },
-  timing: { read: vi.fn(async (): Promise<FollowUpWindow | null> => null) },
-  ownership: { enforced: vi.fn(async () => false) },
-  settings: { all: vi.fn((): Promise<AcademySettings> => Promise.resolve(SETTING_DEFAULTS)) },
-});
-type PipelineMocks = ReturnType<typeof pipelineMocks>;
-
 /** Every mock back to its default answer, the switches as given. */
-export function fresh(
-  m: PipelineMocks,
-  on: { pipeline: boolean; inbox?: boolean; contacts?: boolean },
-): void {
-  vi.clearAllMocks();
-  m.repo.cards.mockResolvedValue([]);
-  m.repo.trials.mockResolvedValue([]);
-  m.repo.move.mockResolvedValue(null);
-  m.repo.staff.mockResolvedValue([]);
-  m.repo.names.mockResolvedValue([]);
-  m.timing.read.mockResolvedValue(null);
-  m.ownership.enforced.mockResolvedValue(false);
+export function fresh(m: PipelineMocks, on: Switches): void {
+  resetMocks(m);
   switches(m, on);
 }
 
 /** The section switches for the next requests. */
-export function switches(
-  m: PipelineMocks,
-  on: { pipeline: boolean; inbox?: boolean; contacts?: boolean },
-): void {
+export function switches(m: PipelineMocks, on: Switches): void {
   m.settings.all.mockResolvedValue({
     ...SETTING_DEFAULTS,
     crm_pipeline_enabled: on.pipeline,
     crm_inbox_enabled: on.inbox ?? false,
     crm_contacts_enabled: on.contacts ?? false,
+    crm_pipeline_source: on.source ?? 'lead_status',
   });
 }
 
 interface CallInput {
-  method: 'GET' | 'POST';
+  method: 'GET' | 'POST' | 'PUT' | 'PATCH';
   url: string;
   token?: Token;
   body?: object;
@@ -101,6 +80,12 @@ export async function pipelineApp() {
     .useValue(m.settings)
     .overrideProvider(PipelineRepo)
     .useValue(m.repo)
+    .overrideProvider(DealRepo)
+    .useValue(m.deals)
+    .overrideProvider(PipelinesRepo)
+    .useValue(m.pipelines)
+    .overrideProvider(AuditService)
+    .useValue(m.audit)
     .overrideProvider(FollowUpTiming)
     .useValue(m.timing)
     .overrideProvider(SalesOwnershipRule)

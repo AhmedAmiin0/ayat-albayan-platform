@@ -1,6 +1,11 @@
 import type { PipelineCard, PipelineOwner } from '@ab/shared';
 import { useNarrow, usePermissions } from '@ab/web-kit';
-import { usePipelineOn, usePipelineSource, type PipelineTab } from '@/features/sales/pipeline/api';
+import {
+  stageLabel,
+  usePipelineOn,
+  usePipelineSource,
+  type PipelineTab,
+} from '@/features/sales/pipeline/api';
 import type { PipelinePageProps } from './PipelinePage.types';
 import type { SearchPatch } from './model/board.types';
 import { leadKind } from './model/lead-kind';
@@ -14,6 +19,7 @@ import {
   registerOf,
   searchWith,
   toastActionOf,
+  backOf,
   walked,
   walkedOf,
 } from './model/pipeline-page.helpers';
@@ -60,9 +66,11 @@ export function usePipelinePage({ base, search, onSearch }: PipelinePageProps) {
     },
     list: {
       ...{ stage, tabs: stageTabs(countsOf(data)), page, kind, hasPrev: walked(search) },
+      label: stageLabel(stage),
       onStage: (next: string) => go({ stage: next }),
-      onPrev: () => onSearch({ ...search, after: walkedOf(search).slice(0, -1) }),
-      onNext: (cursor: string) => onSearch({ ...search, after: [...walkedOf(search), cursor] }),
+      onPrev: () => onSearch({ ...search, stage, after: backOf(search) }),
+      onNext: (cursor: string) =>
+        onSearch({ ...search, stage, after: [...walkedOf(search), cursor] }),
     },
     setTab: (next: PipelineTab) => go({ tab: next }),
     setOwner: (owner: PipelineOwner) => go({ owner }),

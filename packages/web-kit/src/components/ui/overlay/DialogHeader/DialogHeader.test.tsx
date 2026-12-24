@@ -33,4 +33,9 @@ describe('DialogHeader (the dialog title row)', () => {
     );
     expect(row?.querySelectorAll('span.rounded-full')).toHaveLength(1);
   });
+
+  it('wraps a long unbroken title rather than run under the close button', () => {
+    render(<DialogHeader title={'س'.repeat(60)} {...ids} onClose={vi.fn()} />);
+    expect(screen.getByText('س'.repeat(60)).className).toContain('wrap-anywhere');
+  });
 });

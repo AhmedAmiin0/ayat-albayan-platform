@@ -17,7 +17,6 @@ export function PipelineCard(p: PipelineCardProps) {
   const meta = `${t.crm.inbox.channel[card.channel]} · ${leadAge(card.last_at, p.clock.now)}`;
   return (
     <View
-      ref={p.ref}
       testID={`pipeline-card-${card.lead_id}`}
       style={{
         gap: space[1],
@@ -50,6 +49,7 @@ export function PipelineCard(p: PipelineCardProps) {
         canChat={p.canChat}
         canMove={p.canMove}
         busy={p.busy}
+        moveRef={p.ref}
         onChat={() => p.onChat(card)}
         onMove={() => p.onMove(card)}
       />

@@ -8,17 +8,22 @@ export function StageList<C>(props: StageListProps<C>) {
   const { page, kind } = props;
   return (
     <>
-      <Tabs
-        label={t.crm.pipeline.title}
-        tabs={props.tabs}
-        value={props.stage}
-        onChange={props.onStage}
-        className="mb-3"
-      />
+      <div className="mb-3 flex items-center gap-2">
+        <div className="min-w-0 flex-1">
+          <Tabs
+            label={t.crm.pipeline.stages}
+            tabs={props.tabs}
+            value={props.stage}
+            onChange={props.onStage}
+            className="mb-0"
+          />
+        </div>
+        {props.end}
+      </div>
       <TableBox className="overflow-x-auto">
         <QueryState query={page} rows={6} errorText={t.crm.pipeline.states.failed}>
           {(data) => (
-            <ul aria-label={t.crm.pipeline.title} className="grid gap-2 p-2">
+            <ul aria-label={props.label} className="grid gap-2 p-2">
               {data.items.length === 0 && (
                 <li className="px-1 py-6 text-center text-sm text-ink-3">{kind.emptyText}</li>
               )}

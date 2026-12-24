@@ -57,12 +57,19 @@ describe('moving a deal', () => {
       D.stageChanged.replace('{stage}', 'عرض السعر'),
     ],
     [new ApiError(404, { code: 'not_found' }), D.gone],
-    [new TypeError('Failed to fetch'), P.errors.failed],
-  ])('says why a move did not land (%s)', async (error, words) => {
-    mockApi.onWrite(() => Promise.reject(error));
+  ])('a deal moved or gone meanwhile: the dialog closes and says why (%s)', async (e, words) => {
+    mockApi.onWrite(() => Promise.reject(e));
     const dialog = await openDialog();
     fireEvent.click(within(dialog).getByRole('button', { name: second?.name }));
-    expect(await within(dialog).findByText(words)).toBeTruthy();
+    expect((await screen.findByRole('status')).textContent).toContain(words);
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('offline: stays in the dialog and says why', async () => {
+    mockApi.onWrite(() => Promise.reject(new TypeError('Failed to fetch')));
+    const dialog = await openDialog();
+    fireEvent.click(within(dialog).getByRole('button', { name: second?.name }));
+    expect(await within(dialog).findByText(P.errors.failed)).toBeTruthy();
   });
 
   it('a drop on another stage moves without asking', async () => {

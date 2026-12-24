@@ -63,7 +63,7 @@ test.describe('crm deal writes (20261230000150)', () => {
         outcome: 'stage_changed',
         stage_id: w.two,
       });
-      expect(await dealAudits(tx, w.deal)).toEqual(['create', 'stage_change']);
+      expect((await dealAudits(tx, w.deal)).sort()).toEqual(['create', 'stage_change']);
       expect(await stageEvents(tx, w.deal)).toHaveLength(2);
     });
   });

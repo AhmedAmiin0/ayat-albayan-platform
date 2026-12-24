@@ -47,6 +47,12 @@ export const leadStageOf = (key: string | undefined): LeadStatus | undefined =>
 export const walkedOf = (search: PipelineSearch): readonly string[] => search.after ?? [];
 export const walked = (search: PipelineSearch): boolean => walkedOf(search).length > 0;
 
+/** One page back; none left writes no `after` at all. */
+export const backOf = (search: PipelineSearch): string[] | undefined => {
+  const back = walkedOf(search).slice(0, -1);
+  return back.length > 0 ? back : undefined;
+};
+
 /** view on the toast after a move opens that stage's list; a failure has none. */
 export function toastActionOf(toast: MoveToast | null, view: (stage: LeadStatus) => void) {
   const stage = toast?.stage ?? null;

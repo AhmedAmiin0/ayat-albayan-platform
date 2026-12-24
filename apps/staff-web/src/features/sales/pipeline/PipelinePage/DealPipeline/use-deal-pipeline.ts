@@ -8,6 +8,7 @@ import {
   pipelineTabs,
 } from '@/features/sales/pipeline/PipelinePage/model/pipeline-context';
 import {
+  backOf,
   searchWith,
   walked,
   walkedOf,
@@ -21,6 +22,7 @@ import {
   dealsOnScreen,
   dealTabs,
   pickerOptions,
+  stageName,
   toastViewOf,
 } from './deal-pipeline.helpers';
 import { useDealMove } from './use-deal-move';
@@ -61,9 +63,11 @@ export function useDealPipeline({ base, search, onSearch, onSourceChanged }: Dea
     },
     list: {
       ...{ stage: r.stage, tabs: dealTabs(data), page: r.page, kind, hasPrev: walked(search) },
+      label: stageName(data, r.stage),
       onStage: (stage: string) => go({ stage }),
-      onPrev: () => onSearch({ ...search, after: walkedOf(search).slice(0, -1) }),
-      onNext: (cursor: string) => onSearch({ ...search, after: [...walkedOf(search), cursor] }),
+      onPrev: () => onSearch({ ...search, stage: r.stage, after: backOf(search) }),
+      onNext: (cursor: string) =>
+        onSearch({ ...search, stage: r.stage, after: [...walkedOf(search), cursor] }),
     },
     toastAction: toastViewOf(m.toast?.stage, viewStage),
     closeAdding: () => setAdding(null),

@@ -1,10 +1,12 @@
-import { FormAlert, QueryState, Tabs, Toast, t } from '@ab/web-kit';
+import { FormAlert, QueryState, Toast, t } from '@ab/web-kit';
+import { ChipRowEnd } from './ChipRowEnd';
 import { DealPipeline } from './DealPipeline';
 import { PipelineBody } from './PipelineBody';
 import { PipelineHead } from './PipelineHead';
 import { PipelineMoves } from './PipelineMoves';
 import type { PipelinePageProps } from './PipelinePage.types';
 import { usePipelinePage } from './use-pipeline-page';
+import { ViewTabs } from './ViewTabs';
 
 /**
  * The sales pipeline (docs/77-crm-pipeline-plan Tasks 6 and 10): the lead statuses, or the deals
@@ -14,24 +16,22 @@ import { usePipelinePage } from './use-pipeline-page';
 export function PipelinePage(props: PipelinePageProps) {
   const v = usePipelinePage(props);
   if (!v.readable) return <FormAlert>{t.common.notFound}</FormAlert>;
+  const end = v.narrow ? <ChipRowEnd board={v.board.data} onOwner={v.setOwner} /> : null;
   return (
     <>
       {v.custom ? (
         <DealPipeline {...props} onSourceChanged={v.source.changed} />
       ) : (
         <>
-          <PipelineHead board={v.board.data} settingsNote={v.settingsNote} onOwner={v.setOwner} />
-          {!v.narrow && (
-            <Tabs
-              label={t.crm.pipeline.title}
-              idPrefix={v.tabsId}
-              tabs={v.tabs}
-              value={v.tab}
-              onChange={v.setTab}
-            />
-          )}
+          <PipelineHead
+            board={v.board.data}
+            narrow={v.narrow}
+            settingsNote={v.settingsNote}
+            onOwner={v.setOwner}
+            views={<ViewTabs idPrefix={v.tabsId} tabs={v.tabs} value={v.tab} onChange={v.setTab} />}
+          />
           <QueryState query={v.board} rows={6} errorText={t.crm.pipeline.states.failed}>
-            {() => <PipelineBody {...v.body} list={v.list} />}
+            {() => <PipelineBody {...v.body} list={{ ...v.list, end }} />}
           </QueryState>
           <PipelineMoves
             m={v.m}

@@ -13,14 +13,16 @@ export function MoveDialog(props: MoveDialogProps) {
     <Dialog layout="sheet" title={props.title} onClose={props.onClose}>
       {locked !== null && <p className="text-sm text-ink-2">{locked}</p>}
       {locked === null && confirm !== null && (
-        <InlineConfirm
-          message={confirm.message}
-          confirmLabel={t.crm.pipeline.move.confirm}
-          cancelLabel={t.crm.pipeline.move.back}
-          busy={props.pending}
-          onConfirm={confirm.onConfirm}
-          onCancel={confirm.onCancel}
-        />
+        <div data-move-confirm>
+          <InlineConfirm
+            message={confirm.message}
+            confirmLabel={t.crm.pipeline.move.confirm}
+            cancelLabel={t.crm.pipeline.move.back}
+            busy={props.pending}
+            onConfirm={confirm.onConfirm}
+            onCancel={confirm.onCancel}
+          />
+        </div>
       )}
       {locked === null && confirm === null && (
         <ul className="grid gap-2">

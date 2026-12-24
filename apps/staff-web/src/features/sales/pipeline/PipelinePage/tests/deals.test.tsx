@@ -41,7 +41,8 @@ describe('the deal board (custom source)', () => {
     expect(
       screen.getByRole('button', { name: D.addSpoken.replace('{stage}', 'عرض السعر') }),
     ).toBeTruthy();
-    expect(screen.getByText(P.customNote)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: t.common.more }));
+    expect(screen.getByText(P.customNote).closest('[hidden]')).toBeNull();
     expect(screen.queryByText(P.note)).toBeNull();
     expect(screen.getByText(D.empty)).toBeTruthy();
     expect(pipelineCalls(mockApi)).toEqual(['GET /crm/pipeline/custom']);
@@ -59,7 +60,8 @@ describe('the deal board (custom source)', () => {
   it('on lead statuses: no picker, no «صفقة جديدة», no «+ إضافة», no deal request', async () => {
     answerBoard(mockApi, aBoard([]));
     renderPipeline({ keys: [...keys, 'settings.write'] });
-    expect(await screen.findByText(P.settingsNote)).toBeTruthy();
+    fireEvent.click(await screen.findByRole('button', { name: t.common.more }));
+    expect(screen.getByText(P.settingsNote).closest('[hidden]')).toBeNull();
     expect(screen.queryByRole('combobox', { name: P.picker.label })).toBeNull();
     expect(screen.queryByRole('button', { name: D.new })).toBeNull();
     expect(screen.queryByRole('button', { name: /إضافة صفقة/ })).toBeNull();
@@ -121,7 +123,7 @@ describe('the deal board (custom source)', () => {
     expect(read?.path).toContain(`pipeline=${board.pipeline.id}`);
     expect(read?.path).toContain(`stage=${deal.stage_id}`);
     expect(read?.path).toContain('limit=25');
-    const pager = screen.getByRole('navigation', { name: P.title });
+    const pager = screen.getByRole('navigation', { name: t.common.pages });
     fireEvent.click(within(pager).getByRole('button', { name: P.states.next }));
     expect(onSearch).toHaveBeenLastCalledWith(expect.objectContaining({ after: ['c2'] }));
   });

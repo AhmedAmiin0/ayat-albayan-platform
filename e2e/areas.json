@@ -454,6 +454,7 @@
         "sales/leads-applicants.spec.ts",
         "sales/crm-pipeline.spec.ts",
         "sales/crm-deals.spec.ts",
+        "sales/crm-pipeline-layout.spec.ts",
         "platform/scroll-areas-pipeline.spec.ts",
         "finance/payment-attachments.api.spec.ts",
         "people/phone-search.spec.ts",

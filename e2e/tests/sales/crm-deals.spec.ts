@@ -7,11 +7,7 @@ import { withSql } from '../../support/core/schedule';
 import { inEnglish } from '../../support/platform/scroll-areas';
 import { dropDeals } from '../../support/sales/crm-pipeline/deal-race';
 import { pipelineOf } from '../../support/sales/crm-pipeline/deals';
-import {
-  DEAL_WIDTHS,
-  expectWholeText,
-  savePicture,
-} from '../../support/sales/crm-pipeline/whole-text';
+import { probeCuts } from '../../support/sales/crm-pipeline/layout';
 
 // docs/77-crm-pipeline-plan Task 10: with crm_pipeline_enabled on and the custom source, a deal
 // is created through the dialog and moved with the move dialog, in Arabic and English; a
@@ -19,6 +15,20 @@ import {
 // dialog and the stages page go to e2e/screenshots/crm-pipeline/.
 
 type Words = typeof ar;
+const DEAL_WIDTHS = [1280, 390] as const;
+const DIR = 'screenshots/crm-pipeline';
+
+/** Nothing cut or sliced, and 44 px targets at 390 px: Part A's probe. */
+async function expectWhole(page: Page, at: string) {
+  const narrow = page.viewportSize()?.width === 390;
+  const r = await probeCuts(page, narrow ? 44 : 0);
+  expect.soft(r.cut, `${at}: cut text`).toEqual([]);
+  expect.soft(r.sliced, `${at}: text sliced by its box`).toEqual([]);
+  expect.soft(r.short, `${at}: buttons under 44 px`).toEqual([]);
+}
+
+const savePicture = (page: Page, name: string) =>
+  page.screenshot({ path: `${DIR}/${name}.png`, fullPage: true });
 const STAGES = ['تواصل أول في المسار المخصص', 'عرض السعر'];
 let pipeline = { id: '', stages: [] as string[] };
 let phone = '';
@@ -60,7 +70,7 @@ test.describe('custom pipelines and deals', () => {
       const dialog = await addDeal(page, { words, name, title });
       for (const width of DEAL_WIDTHS) {
         await page.setViewportSize({ width, height: 900 });
-        await expectWholeText(page, dialog, width);
+        await expectWhole(page, `${lang} ${width} deal dialog`);
         await savePicture(page, `deal-dialog-${width}-${lang}`);
       }
       await page.setViewportSize({ width: 1280, height: 900 });
@@ -77,7 +87,7 @@ test.describe('custom pipelines and deals', () => {
       );
       for (const width of DEAL_WIDTHS) {
         await page.setViewportSize({ width, height: 900 });
-        await expectWholeText(page, page.getByRole('article'), width);
+        await expectWhole(page, `${lang} ${width} deal board`);
         await savePicture(page, `deal-board-${width}-${lang}`);
       }
     });
@@ -90,7 +100,7 @@ test.describe('custom pipelines and deals', () => {
     await expect(list.getByRole('heading', { name: STAGES[0] })).toBeVisible({ timeout: 30_000 });
     for (const width of DEAL_WIDTHS) {
       await page.setViewportSize({ width, height: 900 });
-      await expectWholeText(page, list.getByRole('listitem').first(), width);
+      await expectWhole(page, `${width} stages page`);
       await savePicture(page, `stages-page-${width}-ar`);
     }
   });

@@ -121,3 +121,20 @@ export const toastViewOf = (stage: string | null | undefined, view: (stage: stri
 /** The pipeline picker's choices: every live pipeline in order. */
 export const pickerOptions = (board: DealBoard | undefined) =>
   (board?.pipelines ?? []).map((p) => ({ value: p.id, label: p.name }));
+
+/**
+ * After a failed deal move (docs/77 «Races»), as for leads: the deal moved, went or its stage went,
+ * so the dialog closes, the board reloads and a toast says why; anything else stays in the dialog.
+ */
+export const DEAL_FAILURE_CLOSES: Readonly<Record<DealFailure['code'], boolean>> = {
+  stage_changed: true,
+  gone: true,
+  stage_missing: true,
+  source_changed: true,
+  failed: false,
+  pipeline_missing: false,
+  stage_not_empty: false,
+  pipeline_not_empty: false,
+  pipeline_in_use: false,
+  contacts_required: false,
+};
