@@ -29,6 +29,7 @@ function show(items: unknown[], stage: string | null = null) {
   mockApi.answer('GET', '/crm/pipeline/contacts', { items });
   const onSaved = vi.fn();
   const onClose = vi.fn();
+  const onFailed = vi.fn();
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={client}>
@@ -37,11 +38,12 @@ function show(items: unknown[], stage: string | null = null) {
         stages={STAGES}
         stage={stage}
         onSaved={onSaved}
+        onFailed={onFailed}
         onClose={onClose}
       />
     </QueryClientProvider>,
   );
-  return { onSaved, onClose, dialog: screen.getByRole('dialog', { name: D.new }) };
+  return { onSaved, onFailed, onClose, dialog: screen.getByRole('dialog', { name: D.new }) };
 }
 
 const save = () => fireEvent.click(screen.getByRole('button', { name: D.save }));
@@ -119,12 +121,13 @@ describe('the deal dialog', () => {
     [new ApiError(404, { code: 'not_found' }), D.contactGone],
   ])('a failed save is said in words (%s)', async (error, words) => {
     mockApi.onWrite(() => Promise.reject(error));
-    show([CONTACT]);
+    const { onFailed } = show([CONTACT]);
     fireEvent.click(await screen.findByRole('radio', { name: 'عميل أول' }));
     fireEvent.change(screen.getByRole('textbox', { name: new RegExp(D.title) }), {
       target: { value: 'باقة' },
     });
     save();
     expect(await screen.findByText(words)).toBeTruthy();
+    expect(onFailed).toHaveBeenCalledWith(words);
   });
 });

@@ -33,6 +33,7 @@ export function DealPipeline(props: DealPipelineProps) {
         board={v.data}
         adding={v.adding}
         onAdded={v.added}
+        onAddFailed={v.addFailed}
         onCloseAdding={v.closeAdding}
         toastAction={v.toastAction}
       />

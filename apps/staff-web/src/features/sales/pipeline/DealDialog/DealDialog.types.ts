@@ -6,6 +6,8 @@ export interface DealDialogProps {
   /** "add" opens on its own stage; "new deal" on none (the first). */
   stage: string | null;
   onSaved: (title: string) => void;
+  /** A refused save, in words: the parent says it when this dialog was closed meanwhile. */
+  onFailed: (text: string) => void;
   onClose: () => void;
 }
 

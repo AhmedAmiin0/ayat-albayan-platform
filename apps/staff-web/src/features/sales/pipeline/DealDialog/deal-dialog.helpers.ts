@@ -1,3 +1,4 @@
+import { apiErrorCode } from '@ab/client-core';
 import { formatPhone } from '@ab/core';
 import type { DealContact } from '@ab/shared';
 import { ApiError, t } from '@ab/web-kit';
@@ -25,6 +26,14 @@ export function savedOrWorded(error: unknown): never {
   throw error instanceof ApiError && error.status === GONE
     ? new ApiError(GONE, { code: 'contact_gone' })
     : error;
+}
+
+const WORDED: Readonly<Partial<Record<string, string>>> = DEAL_MESSAGES;
+
+/** A refused save in words for a toast, once its dialog is closed: its code, else the failure. */
+export function dealSaveText(error: unknown): string {
+  const gone = error instanceof ApiError && error.status === GONE;
+  return gone ? D.contactGone : (WORDED[apiErrorCode(error) ?? ''] ?? D.failed);
 }
 
 const hasName = (c: DealContact): boolean => c.name !== null && c.name.trim() !== '';

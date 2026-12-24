@@ -11,6 +11,7 @@ export function DealMoves({
   board,
   adding,
   onAdded,
+  onAddFailed,
   onCloseAdding,
   toastAction,
 }: DealMovesProps) {
@@ -22,7 +23,7 @@ export function DealMoves({
           locked={null}
           confirm={null}
           rows={dealRows(board, m.moving)}
-          pending={m.pendingId !== null}
+          pending={m.pending}
           error={m.error}
           onPick={m.moveTo}
           onClose={m.close}
@@ -33,7 +34,8 @@ export function DealMoves({
           pipelineId={board.pipeline.id}
           stages={board.stages}
           stage={adding.stage}
-          onSaved={onAdded}
+          onSaved={(title) => onAdded(adding.n, title)}
+          onFailed={(text) => onAddFailed(adding.n, text)}
           onClose={onCloseAdding}
         />
       )}

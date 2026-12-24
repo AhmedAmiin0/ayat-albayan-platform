@@ -1,7 +1,6 @@
 import type { PipelineOwner } from '@ab/shared';
-import { t, useNarrow } from '@ab/web-kit';
-import { useState } from 'react';
-import { fill, isolated, type PipelineTab } from '@/features/sales/pipeline/api';
+import { useNarrow } from '@ab/web-kit';
+import type { PipelineTab } from '@/features/sales/pipeline/api';
 import type { SearchPatch } from '@/features/sales/pipeline/PipelinePage/model/board.types';
 import {
   PIPELINE_TABS_ID,
@@ -25,6 +24,7 @@ import {
   stageName,
   toastViewOf,
 } from './deal-pipeline.helpers';
+import { useDealAdding } from './use-deal-adding';
 import { useDealMove } from './use-deal-move';
 import { useDealReads } from './use-deal-reads';
 
@@ -38,20 +38,20 @@ export function useDealPipeline({ base, search, onSearch, onSourceChanged }: Dea
     board: data,
     onScreen: dealsOnScreen({ tab, page: r.page.data, board: data }),
   });
-  const [adding, setAdding] = useState<{ stage: string | null } | null>(null);
+  const add = useDealAdding(m.say);
   const go = (patch: SearchPatch) => onSearch(searchWith(search, patch, base));
   const viewStage = (stage: string) => go({ tab: 'list', stage });
   const ctx = dealContext(data, m);
   const kind = dealKind(ctx);
   return {
-    ...{ board: r.board, errorText: r.errorText, narrow, tab, m, adding, data },
+    ...{ board: r.board, errorText: r.errorText, narrow, tab, m, adding: add.adding, data },
     ...{ tabsId: PIPELINE_TABS_ID, tabs: pipelineTabs() },
     head: {
       board: data,
       pipelines: pickerOptions(data),
       onOwner: (owner: PipelineOwner) => go({ owner }),
       onPipeline: (pipeline: string) => go({ pipeline, stage: undefined }),
-      onNew: () => setAdding({ stage: null }),
+      onNew: () => add.open(null),
     },
     body: {
       ...{ tabsId: PIPELINE_TABS_ID, tab, narrow, kind, columns: dealColumns(data) },
@@ -59,7 +59,7 @@ export function useDealPipeline({ base, search, onSearch, onSourceChanged }: Dea
       onShowAllOwners: () => go({ owner: 'all' }),
       onShowStage: viewStage,
       onDrop: m.drop,
-      onAdd: ctx.canMove ? (stage: string) => setAdding({ stage }) : undefined,
+      onAdd: ctx.canMove ? add.open : undefined,
     },
     list: {
       ...{ stage: r.stage, tabs: dealTabs(data), page: r.page, kind, hasPrev: walked(search) },
@@ -70,11 +70,9 @@ export function useDealPipeline({ base, search, onSearch, onSourceChanged }: Dea
         onSearch({ ...search, stage: r.stage, after: [...walkedOf(search), cursor] }),
     },
     toastAction: toastViewOf(m.toast?.stage, viewStage),
-    closeAdding: () => setAdding(null),
-    added: (title: string) => {
-      setAdding(null);
-      m.notify(fill(t.crm.pipeline.deals.saved, { title: isolated(title) }));
-    },
+    closeAdding: add.close,
+    added: add.saved,
+    addFailed: add.failed,
     setTab: (next: PipelineTab) => go({ tab: next }),
   };
 }
