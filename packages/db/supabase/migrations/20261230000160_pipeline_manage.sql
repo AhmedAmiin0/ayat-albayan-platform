@@ -13,8 +13,10 @@
 --      would leave no usable pipeline: live with a live stage). `custom` comes from the API,
 --      which reads the source setting; SQL reads no setting here.
 -- Every change takes the advisory lock (851, 0) first, so two editors never interleave positions
--- or both archive the last usable pipeline. A stage being archived is locked for update; a deal
--- written into it locks it for share (migration 150), so neither slips past the other.
+-- or both archive the last usable pipeline. An archive locks its pipeline for update, or its
+-- pipeline for share and then its stage for update; a deal write locks the pipeline and then the
+-- stage for share (migration 150), in the same order, so neither slips past the other and they
+-- never deadlock. Each write waits at most 3 s for a lock.
 -- Archiving keeps every row. Service role only. Idempotent.
 --
 -- MANUAL ROLLBACK (after the code rollback):
@@ -59,7 +61,7 @@ $$;
 
 create or replace function public.crm_pipeline_save(p_viewer uuid, p_id uuid, p_name text)
 returns uuid
-  language plpgsql volatile security definer set search_path = '' as $$
+  language plpgsql volatile security definer set search_path = '' set lock_timeout = '3s' as $$
 declare
   v_id uuid;
 begin
@@ -86,7 +88,7 @@ end $$;
 create or replace function public.crm_stage_save(
   p_viewer uuid, p_pipeline uuid, p_id uuid, p_name text
 ) returns uuid
-  language plpgsql volatile security definer set search_path = '' as $$
+  language plpgsql volatile security definer set search_path = '' set lock_timeout = '3s' as $$
 declare
   v_id uuid;
 begin
@@ -115,7 +117,7 @@ end $$;
 
 create or replace function public.crm_pipeline_shift(p_viewer uuid, p_id uuid, p_step int)
 returns uuid
-  language plpgsql volatile security definer set search_path = '' as $$
+  language plpgsql volatile security definer set search_path = '' set lock_timeout = '3s' as $$
 declare
   v_ids uuid[];
   v_at int;
@@ -141,7 +143,7 @@ end $$;
 
 create or replace function public.crm_stage_shift(p_viewer uuid, p_id uuid, p_step int)
 returns uuid
-  language plpgsql volatile security definer set search_path = '' as $$
+  language plpgsql volatile security definer set search_path = '' set lock_timeout = '3s' as $$
 declare
   v_ids uuid[];
   v_at int;
@@ -170,7 +172,7 @@ end $$;
 create or replace function public.crm_pipeline_archive(
   p_viewer uuid, p_id uuid, p_custom boolean
 ) returns text
-  language plpgsql volatile security definer set search_path = '' as $$
+  language plpgsql volatile security definer set search_path = '' set lock_timeout = '3s' as $$
 begin
   if public.crm_pipeline_viewer(p_viewer, 'pipeline.manage', false) is null then
     return 'forbidden';
@@ -195,7 +197,7 @@ end $$;
 
 create or replace function public.crm_stage_archive(p_viewer uuid, p_id uuid, p_custom boolean)
 returns text
-  language plpgsql volatile security definer set search_path = '' as $$
+  language plpgsql volatile security definer set search_path = '' set lock_timeout = '3s' as $$
 declare
   v_pipeline uuid;
 begin
@@ -204,8 +206,10 @@ begin
   end if;
   perform pg_advisory_xact_lock(851, 0);
   select s.pipeline_id into v_pipeline from public.pipeline_stages s
-    where s.id = p_id and s.archived_at is null for update;
-  if v_pipeline is null then
+    where s.id = p_id and s.archived_at is null;
+  perform 1 from public.pipelines p where p.id = v_pipeline for share;
+  perform 1 from public.pipeline_stages s where s.id = p_id and s.archived_at is null for update;
+  if not found then
     return 'not_found';
   end if;
   if exists (select 1 from public.deals d where d.stage_id = p_id and d.archived_at is null) then

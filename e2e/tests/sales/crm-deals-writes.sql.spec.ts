@@ -81,6 +81,15 @@ test.describe('crm deal writes (20261230000150)', () => {
     });
   });
 
+  test('a deal in an archived pipeline is not moved', async () => {
+    await rolledBack(async (tx) => {
+      const w = await world(tx);
+      await tx`update public.pipelines set archived_at = now() where id = ${w.pipeline}`;
+      const r = await moveDeal(tx, { viewer: w.admin, deal: w.deal, from: w.one, to: w.two });
+      expect(r).toMatchObject({ outcome: 'stage_missing', stage_id: w.one });
+    });
+  });
+
   test('a contact that is gone or emptied is 404, an unknown deal too', async () => {
     await rolledBack(async (tx) => {
       const w = await world(tx);

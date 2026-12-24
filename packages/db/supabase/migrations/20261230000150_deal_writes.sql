@@ -6,26 +6,31 @@
 --   2. crm_deal_create(viewer, pipeline, stage, contact, title): 'created' | 'forbidden' |
 --      'contact_missing' | 'stage_missing'. It first locks the live contact for share, so a merge
 --      or an absorb either waits for it (and then moves the new deal) or has already emptied the
---      contact (no row: 404). Then the stage for share, so it cannot be archived meanwhile.
+--      contact (no row: 404). Then crm_deal_stage_lock: the live pipeline, then the live stage,
+--      each for share, so neither is archived meanwhile; an archive that came first makes it wait
+--      and then refuses it (stage_missing). Every deal write takes them in this order.
 --   3. crm_deal_move(viewer, deal, from, to): free within one pipeline, by compare-and-set:
 --      'moved' | 'same' (already there: no audit row, no event) | 'stage_changed' (with the
---      current stage) | 'not_found' | 'stage_missing' | 'forbidden'. Never locks the contact.
+--      current stage) | 'not_found' | 'stage_missing' | 'forbidden'. Never locks the contact;
+--      takes crm_deal_stage_lock on the target stage before the deal row.
 --   4. crm_deal_update(viewer, deal, title, archive): 'saved' | 'not_found' | 'forbidden'.
 -- Writes need pipeline.move and contacts.read on an admin or sales base role, and a contact the
 -- viewer may see (a deal with no contact: the admin only). The audit row and the event go in the
--- same transaction as the write. Service role only. Idempotent.
+-- same transaction as the write. Each write waits at most 3 s for a lock. Service role only.
+-- Idempotent.
 --
 -- MANUAL ROLLBACK (after the code rollback):
 --   drop function if exists public.crm_deal_update(uuid, uuid, text, boolean),
 --     public.crm_deal_move(uuid, uuid, uuid, uuid),
 --     public.crm_deal_create(uuid, uuid, uuid, uuid, text),
+--     public.crm_deal_stage_lock(uuid, uuid),
 --     public.crm_deal_seen(uuid, public.user_role, uuid), public.crm_deal_event(uuid, uuid, uuid);
 
 set local lock_timeout = '5s';
 
 create or replace function public.crm_deal_event(p_deal uuid, p_from uuid, p_to uuid)
 returns void
-  language plpgsql volatile security definer set search_path = '' as $$
+  language plpgsql volatile security definer set search_path = '' set lock_timeout = '3s' as $$
 declare
   v_payload jsonb := jsonb_build_object('deal_id', p_deal, 'from', p_from, 'to', p_to);
 begin
@@ -45,10 +50,23 @@ create or replace function public.crm_deal_seen(
     else exists (select 1 from public.crm_contacts_visible(p_viewer, array[p_contact])) end
 $$;
 
+create or replace function public.crm_deal_stage_lock(p_pipeline uuid, p_stage uuid)
+returns boolean
+  language plpgsql volatile security definer set search_path = '' set lock_timeout = '3s' as $$
+begin
+  perform 1 from public.pipelines p where p.id = p_pipeline and p.archived_at is null for share;
+  if not found then
+    return false;
+  end if;
+  perform 1 from public.pipeline_stages s
+    where s.id = p_stage and s.pipeline_id = p_pipeline and s.archived_at is null for share;
+  return found;
+end $$;
+
 create or replace function public.crm_deal_create(
   p_viewer uuid, p_pipeline uuid, p_stage uuid, p_contact uuid, p_title text
 ) returns table (outcome text, deal_id uuid, stage_id uuid)
-  language plpgsql volatile security definer set search_path = '' as $$
+  language plpgsql volatile security definer set search_path = '' set lock_timeout = '3s' as $$
 #variable_conflict use_column
 declare
   v_base public.user_role := public.crm_pipeline_viewer(p_viewer, 'pipeline.move', true);
@@ -65,11 +83,7 @@ begin
     return query select 'contact_missing', null::uuid, null::uuid;
     return;
   end if;
-  perform 1 from public.pipeline_stages s
-    join public.pipelines p on p.id = s.pipeline_id and p.archived_at is null
-    where s.id = p_stage and s.pipeline_id = p_pipeline and s.archived_at is null
-    for share of s;
-  if not found then
+  if not public.crm_deal_stage_lock(p_pipeline, p_stage) then
     return query select 'stage_missing', null::uuid, null::uuid;
     return;
   end if;
@@ -85,7 +99,7 @@ end $$;
 create or replace function public.crm_deal_move(
   p_viewer uuid, p_deal uuid, p_from uuid, p_to uuid
 ) returns table (outcome text, deal_id uuid, stage_id uuid)
-  language plpgsql volatile security definer set search_path = '' as $$
+  language plpgsql volatile security definer set search_path = '' set lock_timeout = '3s' as $$
 #variable_conflict use_column
 declare
   v_base public.user_role := public.crm_pipeline_viewer(p_viewer, 'pipeline.move', true);
@@ -105,10 +119,7 @@ begin
     return query select 'same', p_deal, p_to;
     return;
   end if;
-  perform 1 from public.pipeline_stages s
-    where s.id = p_to and s.pipeline_id = v_deal.pipeline_id and s.archived_at is null
-    for share of s;
-  if not found then
+  if not public.crm_deal_stage_lock(v_deal.pipeline_id, p_to) then
     return query select 'stage_missing', p_deal, v_deal.stage_id;
     return;
   end if;
@@ -131,7 +142,7 @@ end $$;
 create or replace function public.crm_deal_update(
   p_viewer uuid, p_deal uuid, p_title text, p_archive boolean
 ) returns table (outcome text, deal_id uuid, stage_id uuid)
-  language plpgsql volatile security definer set search_path = '' as $$
+  language plpgsql volatile security definer set search_path = '' set lock_timeout = '3s' as $$
 #variable_conflict use_column
 declare
   v_base public.user_role := public.crm_pipeline_viewer(p_viewer, 'pipeline.move', true);
@@ -163,6 +174,7 @@ end $$;
 revoke all on function public.crm_deal_event(uuid, uuid, uuid) from public, anon, authenticated;
 revoke all on function public.crm_deal_seen(uuid, public.user_role, uuid)
   from public, anon, authenticated;
+revoke all on function public.crm_deal_stage_lock(uuid, uuid) from public, anon, authenticated;
 revoke all on function public.crm_deal_create(uuid, uuid, uuid, uuid, text)
   from public, anon, authenticated;
 revoke all on function public.crm_deal_move(uuid, uuid, uuid, uuid)
@@ -171,6 +183,7 @@ revoke all on function public.crm_deal_update(uuid, uuid, text, boolean)
   from public, anon, authenticated;
 grant execute on function public.crm_deal_event(uuid, uuid, uuid) to service_role;
 grant execute on function public.crm_deal_seen(uuid, public.user_role, uuid) to service_role;
+grant execute on function public.crm_deal_stage_lock(uuid, uuid) to service_role;
 grant execute on function public.crm_deal_create(uuid, uuid, uuid, uuid, text) to service_role;
 grant execute on function public.crm_deal_move(uuid, uuid, uuid, uuid) to service_role;
 grant execute on function public.crm_deal_update(uuid, uuid, text, boolean) to service_role;
