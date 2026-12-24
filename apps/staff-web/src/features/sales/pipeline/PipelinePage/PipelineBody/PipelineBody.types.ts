@@ -1,21 +1,21 @@
-import type { LeadStatus } from '@ab/catalog';
 import type { PipelineTab } from '@/features/sales/pipeline/api';
 import type { StageListProps } from '@/features/sales/pipeline/PipelinePage/StageList';
 import type {
-  StageCards,
-  CardsContext,
+  BoardColumn,
+  CardKind,
 } from '@/features/sales/pipeline/PipelinePage/model/board.types';
 
-export interface PipelineBodyProps {
+export interface PipelineBodyProps<C> {
   tabsId: string;
   tab: PipelineTab;
   narrow: boolean;
   emptyMine: boolean;
-  columns: readonly StageCards[];
-  ctx: CardsContext;
+  columns: readonly BoardColumn<C>[];
+  kind: CardKind<C>;
   /** The list tab: the stage chips, the list and its pager. */
-  list: StageListProps;
+  list: StageListProps<C>;
   onShowAllOwners: () => void;
-  onDrop: (stage: LeadStatus, leadId: string) => void;
-  onShowStage: (stage: LeadStatus) => void;
+  onDrop: (stage: string, cardId: string) => void;
+  onShowStage: (stage: string) => void;
+  onAdd?: (stage: string) => void;
 }

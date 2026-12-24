@@ -15,7 +15,7 @@ export function StageRow({ row, disabled, onPick }: StageRowProps) {
       <Button
         variant="secondary"
         disabled={disabled}
-        onClick={() => onPick(row)}
+        onClick={() => onPick(row.key)}
         className="justify-start"
       >
         {row.label}

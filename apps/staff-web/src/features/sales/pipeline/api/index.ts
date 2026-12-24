@@ -1,5 +1,12 @@
-export { pipelineCalls, pipelineMove } from './pipeline-api';
-export { moveFailureOf } from './pipeline-errors';
+export {
+  dealCalls,
+  dealCreate,
+  dealMove,
+  pipelineCalls,
+  pipelineMove,
+  pipelinesCalls,
+} from './pipeline-api';
+export { dealFailureOf, moveFailureOf } from './pipeline-errors';
 export { actionTarget, cardChat } from './pipeline-links';
 export {
   parsePipelineSearch,
@@ -11,4 +18,12 @@ export {
 export { cardName, dayAndTime, fill, reasonText, spokenName, stageLabel } from './pipeline-text';
 export { pipelineNavCan } from './nav-can';
 export { usePipelineOn } from './use-pipeline-on';
-export type { ActionTarget, ChatLink, MoveFailure, PipelineBase } from './pipeline.types';
+export type {
+  ActionTarget,
+  ChatLink,
+  DealFailure,
+  MoveFailure,
+  PipelineBase,
+} from './pipeline.types';
+export { isSourceChanged, sourceAware } from './source-changed';
+export { usePipelineSource } from './use-pipeline-source';

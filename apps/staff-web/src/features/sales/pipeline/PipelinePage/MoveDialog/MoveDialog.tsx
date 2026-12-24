@@ -1,31 +1,31 @@
 import { Dialog, FormAlert, InlineConfirm, t } from '@ab/web-kit';
 import type { MoveDialogProps } from './MoveDialog.types';
 import { StageRow } from './StageRow';
-import { useMoveDialog } from './use-move-dialog';
 
 /**
- * move to…: all 8 stages; an open one is a button, a closed one a plain row with its reason. A
- * confirm replaces the list inside the same dialog, never a dialog over a dialog.
+ * move to…: every stage; an open one is a button, a closed one and the current one a plain row
+ * with its reason. A confirm replaces the list inside the same dialog, never a dialog over a
+ * dialog. Leads and deals share it.
  */
 export function MoveDialog(props: MoveDialogProps) {
-  const v = useMoveDialog(props);
+  const { locked, confirm } = props;
   return (
-    <Dialog layout="sheet" title={v.title} onClose={props.onClose}>
-      {v.locked !== null && <p className="text-sm text-ink-2">{v.locked}</p>}
-      {v.locked === null && v.confirming !== null && (
+    <Dialog layout="sheet" title={props.title} onClose={props.onClose}>
+      {locked !== null && <p className="text-sm text-ink-2">{locked}</p>}
+      {locked === null && confirm !== null && (
         <InlineConfirm
-          message={v.confirmText ?? ''}
+          message={confirm.message}
           confirmLabel={t.crm.pipeline.move.confirm}
           cancelLabel={t.crm.pipeline.move.back}
           busy={props.pending}
-          onConfirm={v.confirm}
-          onCancel={v.back}
+          onConfirm={confirm.onConfirm}
+          onCancel={confirm.onCancel}
         />
       )}
-      {v.locked === null && v.confirming === null && (
+      {locked === null && confirm === null && (
         <ul className="grid gap-2">
-          {v.rows.map((row) => (
-            <StageRow key={row.move.stage} row={row} disabled={props.pending} onPick={v.pick} />
+          {props.rows.map((row) => (
+            <StageRow key={row.key} row={row} disabled={props.pending} onPick={props.onPick} />
           ))}
         </ul>
       )}

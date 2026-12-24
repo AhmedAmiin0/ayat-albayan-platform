@@ -1,6 +1,6 @@
 import { Toast } from '@ab/web-kit';
 import { SalesRegisterDialog } from '@/features/messaging/inbox';
-import { MoveDialog } from '@/features/sales/pipeline/PipelinePage/MoveDialog';
+import { LeadMoveDialog } from '@/features/sales/pipeline/PipelinePage/LeadMoveDialog';
 import type { PipelineMovesProps } from './PipelineMoves.types';
 
 /** What a move opens over the page: the move dialog, the sales register dialog, the toast. */
@@ -8,7 +8,7 @@ export function PipelineMoves({ m, base, now, register, toastAction }: PipelineM
   return (
     <>
       {m.moving !== null && (
-        <MoveDialog
+        <LeadMoveDialog
           card={m.moving.card}
           base={base}
           now={now}
