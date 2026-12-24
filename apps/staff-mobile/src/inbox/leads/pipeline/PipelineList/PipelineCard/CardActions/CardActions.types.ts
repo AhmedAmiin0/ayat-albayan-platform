@@ -4,6 +4,7 @@ export interface CardActionsProps {
   canChat: boolean;
   canMove: boolean;
   busy: boolean;
-  onChat: () => void;
+  /** None on a deal card: a deal has no chat button. */
+  onChat?: () => void;
   onMove: () => void;
 }

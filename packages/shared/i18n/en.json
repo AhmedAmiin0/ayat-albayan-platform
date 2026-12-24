@@ -11679,9 +11679,12 @@
         "archived": "Deal archived.",
         "empty": "No deals in this stage right now.",
         "noPipeline": "No pipeline is ready yet.",
-        "failed": "The deal was not saved. Check your connection and try again."
+        "failed": "The deal was not saved. Check your connection and try again.",
+        "titleRequired": "Write the deal's title.",
+        "titleTooLong": "The title is longer than 60 characters.",
+        "contactRequired": "Pick a contact for the deal."
       },
-      "stages": {
+      "stagesPage": {
         "title": "Pipelines and stages",
         "subtitle": "Order pipelines and their stages. Archiving hides a row and keeps its data.",
         "manage": "Manage pipelines",

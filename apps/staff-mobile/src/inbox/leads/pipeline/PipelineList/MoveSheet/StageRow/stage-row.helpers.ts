@@ -1,7 +1,9 @@
+import { leadStatusStyle } from '@ab/money';
 import type { PipelineMove } from '@ab/shared';
 import { t } from '@ab/mobile-kit';
 import { reasonText, stageName } from '@/inbox/leads/pipeline/pipeline-words';
 import type { PipelineClock } from '@/inbox/leads/pipeline/pipeline.types';
+import type { StageRowWords } from './StageRow.types';
 
 const P = t.crm.pipeline;
 type Opening = 'book_trial' | 'subscribe';
@@ -34,3 +36,10 @@ export function rowWords(
 }
 
 const toButton = (w: { label: string; hint: string }) => ({ button: w.label, hint: w.hint });
+
+/** A lead's stage row: its status mark and the words of the server's answer. */
+export const leadStageRow = (move: PipelineMove, clock: PipelineClock): StageRowWords => ({
+  id: move.stage,
+  glyph: leadStatusStyle[move.stage].glyph,
+  ...rowWords(move, clock),
+});

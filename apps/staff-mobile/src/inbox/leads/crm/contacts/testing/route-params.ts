@@ -39,23 +39,26 @@ function routeParamsMock() {
   };
 }
 
-/** The import screens' router: back and the params, nothing else is used. */
-export function importRouterMock() {
+/** A screen's router: the given router calls, and params its own navigation writes back. */
+export function screenRouterMock<R extends object>(calls: R) {
   const params = routeParamsMock();
   return {
     mockParams: params.mockParams,
     useFocusEffect: () => undefined,
     useLocalSearchParams: params.useLocalSearchParams,
     useNavigation: () => ({ setParams: params.setParams }),
-    router: {
-      back: () => undefined,
-      canDismiss: () => true,
-      push: () => undefined,
-      replace: () => undefined,
-      setParams: params.setFocused,
-    },
+    router: { ...calls, setParams: params.setFocused },
   };
 }
+
+/** The import screens' router: back and the params, nothing else is used. */
+export const importRouterMock = () =>
+  screenRouterMock({
+    back: () => undefined,
+    canDismiss: () => true,
+    push: (_href: unknown) => undefined,
+    replace: () => undefined,
+  });
 
 /** The route's params a test starts from (before render) or reads after the screen wrote them. */
 export const routeParams = (): ParamsHolder =>

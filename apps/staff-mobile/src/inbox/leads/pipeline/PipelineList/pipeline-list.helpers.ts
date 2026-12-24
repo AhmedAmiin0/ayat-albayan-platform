@@ -4,7 +4,6 @@ import {
   pipelineLockSchema,
   pipelineMoveReasonSchema,
   type PipelineBoard,
-  type PipelineCard,
   type PipelineMove,
   type PipelineOwner,
 } from '@ab/shared';
@@ -35,10 +34,10 @@ export const stagePills = (board: PipelineBoard | undefined): FilterPill<LeadSta
   }));
 
 /** The card focus lands on once `moved` left the list: the next one, else the one before. */
-export function nextCard(items: readonly PipelineCard[], moved: string): string | null {
-  const at = items.findIndex((c) => c.lead_id === moved);
+export function nextCard(ids: readonly string[], moved: string): string | null {
+  const at = ids.indexOf(moved);
   if (at < 0) return null;
-  return items[at + 1]?.lead_id ?? items[at - 1]?.lead_id ?? null;
+  return ids[at + 1] ?? ids[at - 1] ?? null;
 }
 
 const refusedBody = z.object({
@@ -67,8 +66,7 @@ const BY_CODE: Readonly<Record<string, Said>> = {
   stage_changed: (b) =>
     b.stage ? P.errors.stage_changed.replace('{stage}', stageName(b.stage)) : null,
   not_your_lead: (b) => (b.lock ? P.locked[b.lock] : P.errors.not_your_lead),
-  move_refused: (b, to, clock) =>
-    b.reason ? reasonText(answerOf(b, to, 'refused'), clock) : null,
+  move_refused: (b, to, clock) => (b.reason ? reasonText(answerOf(b, to, 'refused'), clock) : null),
 };
 
 const bodyOf = (error: unknown): Body | undefined =>

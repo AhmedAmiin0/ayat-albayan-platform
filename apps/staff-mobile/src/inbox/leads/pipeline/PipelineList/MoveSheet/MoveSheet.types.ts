@@ -1,17 +1,11 @@
-import type { PipelineCard, PipelineMove } from '@ab/shared';
+import type { ReactNode } from 'react';
 import type { SheetProps } from '@ab/mobile-kit';
-import type { PipelineClock } from '@/inbox/leads/pipeline/pipeline.types';
 
 export interface MoveSheetProps {
-  /** The card being moved; null = closed. */
-  card: PipelineCard | null;
-  /** A confirm answer replaces the stage list in the same sheet. */
-  confirm: PipelineMove | null;
-  busy: boolean;
-  clock: PipelineClock;
+  /** «نقل {name}»; null = closed. */
+  title: string | null;
   returnFocus: NonNullable<SheetProps['returnFocus']>;
-  onPick: (move: PipelineMove) => void;
-  onConfirm: (move: PipelineMove) => void;
-  onBack: () => void;
   onClose: () => void;
+  /** The stages of a lead (MoveBody) or of a deal's pipeline (DealStages). */
+  children: ReactNode;
 }

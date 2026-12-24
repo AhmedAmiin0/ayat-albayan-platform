@@ -11,7 +11,7 @@ describe('the custom pipeline words', () => {
     const p = words.crm.pipeline;
     for (const code of PIPELINES_ERRORS) expect(p.errors[code]).toBeTruthy();
     const named = [p.source.leadStatus, p.source.custom, p.deals.new, p.deals.add, p.deals.block];
-    const more = [p.deals.open, p.stages.title, p.stages.up, p.stages.down];
+    const more = [p.deals.open, p.stagesPage.title, p.stagesPage.up, p.stagesPage.down];
     for (const word of [...named, ...more]) expect(word).toBeTruthy();
   });
 
