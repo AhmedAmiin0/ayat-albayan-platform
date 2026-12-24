@@ -18,7 +18,7 @@ const STALE_MS = 10 * 60_000;
 /** Three attempts per claim, 2 s then 8 s apart; then `failed` and the admin retries (R12). */
 export const RETRY_DELAYS_MS = [2_000, 8_000] as const;
 
-/** A full turn that made nothing is an outage: the rest of the queue waits for the next tick. */
+/** A full turn that made nothing (an outage) starts no next one: that is left to the timer. */
 const leftMore = (s: RunSummary): boolean =>
   s.rendered > 0 && s.rendered + s.failed + s.skipped + s.held >= BATCH;
 
