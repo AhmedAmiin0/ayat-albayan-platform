@@ -73,10 +73,10 @@ describe('adminRedirect', () => {
     expect(firstAllowedPage(me('contacts.read'))).toBe('/admin/contacts');
   });
 
-  it('lands on the pipeline last as well, and only when it is the only page', () => {
+  it('guards the pipeline by its key but never lands on it (not found while off)', () => {
     expect(pagePermission('/admin/pipeline')).toBe('pipeline.read');
     expect(firstAllowedPage(me('pipeline.read', 'payments.read'))).toBe('/admin/payments');
-    expect(firstAllowedPage(me('pipeline.read'))).toBe('/admin/pipeline');
+    expect(firstAllowedPage(me('pipeline.read'))).toBeNull();
   });
 
   it('sends a user with no admin page to /login', () => {
