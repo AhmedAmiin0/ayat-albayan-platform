@@ -8,8 +8,8 @@ import { HrSettings } from '@/modules/people/staff/gate/hr.settings';
 import type { TeachersRepo } from '@/modules/people/teachers';
 import { LESSON_ID, OTHER_TEACHER_ID, TEACHER_ID } from '@/modules/teaching/lessons/lessons.fakes';
 import { AskedLessonsRepo } from '@/modules/teaching/lessons/reschedule/stand-in/asked';
-import { StandInRule } from '@/modules/teaching/lessons/reschedule/stand-in/rule';
-import { aLessonRow } from './asked-lesson.builder';
+import { StandInRule } from '.';
+import { aLessonRow } from '@/modules/teaching/lessons/reschedule/stand-in/tests/asked-lesson.builder';
 
 const NOW = new Date('2026-10-02T10:00:00Z');
 const START = Date.parse('2026-10-04T14:00:00Z');

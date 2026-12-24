@@ -8498,7 +8498,7 @@
       "count": 1
     },
     "stylistic/max-len": {
-      "count": 3
+      "count": 2
     }
   },
   "src/modules/teaching/scheduling/rules/rule-projection.ts": {

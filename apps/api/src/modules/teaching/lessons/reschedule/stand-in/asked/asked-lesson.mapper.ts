@@ -1,3 +1,5 @@
+import type { Program } from '@ab/catalog';
+import type { StandInRow } from '@ab/schedule';
 import type { AskedLesson, AskedLessonRow } from './asked-lesson.types';
 
 type Proposal = AskedLessonRow['proposals'][number];
@@ -18,3 +20,17 @@ export function askedLesson(row: AskedLessonRow): AskedLesson {
     asked_time: row.proposals.find(isFamilyAsking)?.proposed_starts_at ?? null,
   };
 }
+
+export const programsOf = ({ students }: AskedLesson): Program[] => [
+  ...new Set(students.map(({ program }) => program)),
+];
+
+/** A lesson as the rules of who fits read it. */
+export const standInRow = (lesson: AskedLesson): StandInRow => ({
+  id: lesson.id,
+  teacher_id: lesson.teacher_id,
+  regular_teacher_id: lesson.regular_teacher_id,
+  programs: programsOf(lesson),
+  students: lesson.students,
+  hours: [{ starts_at: lesson.starts_at, ends_at: lesson.ends_at }],
+});

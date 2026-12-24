@@ -1,0 +1,77 @@
+import type { Gender, Program, TeacherStatus } from '@ab/catalog';
+import type { AcademySettings } from '@ab/settings';
+import { fakeDb, type FakeResult } from '@/common/db/testing/fake-db';
+import { fakePhotos } from '@/common/storage/avatars/avatars.fakes';
+import { readerOf } from '@/common/settings/settings.fakes';
+import { TeachersRepo } from '@/modules/people/teachers';
+import { LessonsSettings } from '@/modules/teaching/lessons/lessons.settings';
+import { StandInCandidates } from '@/modules/teaching/lessons/reschedule/stand-in/teachers';
+import { StandInTeachersRepo } from '@/modules/teaching/lessons/reschedule/stand-in/teachers/stand-in-teachers.repo';
+import { RuleProjectionRepo } from '@/modules/teaching/scheduling';
+
+// Test fixtures (not shipped): the academy as the stand-in reads see it, one table at a time.
+
+interface Person {
+  id: string;
+  name?: string;
+  gender?: Gender;
+  status?: TeacherStatus;
+  programs?: Program[];
+  isTest?: boolean;
+}
+
+export const person = (input: Person) => ({
+  id: input.id,
+  display_name_ar: input.name ?? input.id,
+  gender: input.gender ?? 'female',
+  status: input.status ?? 'active',
+  programs: input.programs ?? ['quran'],
+  max_students: null,
+  profile: input.isTest === undefined ? null : { is_test: input.isTest },
+});
+
+type Row = Record<string, unknown>;
+interface Tables {
+  teachers: Row[];
+  /** One row a student: whose load they are. */
+  students: { teacher_id: string }[];
+  slots: Row[];
+  timeOff: Row[];
+  lessons: Row[];
+  rules: Row[];
+  held: Row[];
+  taught: { student_id: string; teacher_ids: string[] }[];
+}
+export interface World extends Partial<Tables> {
+  settings?: Partial<AcademySettings>;
+  photos?: Record<string, string>;
+  /** Tables of the caller's own reads, in place of the shared ones. */
+  more?: Record<string, FakeResult[]>;
+}
+
+const EMPTY: Tables = {
+  ...{ teachers: [], students: [], slots: [], timeOff: [] },
+  ...{ lessons: [], rules: [], held: [], taught: [] },
+};
+
+export function standInWorld({ settings, photos: urls, more, ...tables }: World) {
+  const data = { ...EMPTY, ...tables };
+  const fake = fakeDb({
+    teachers: [{ data: data.teachers }],
+    students: [{ data: data.students }],
+    teacher_availability: [{ data: data.slots }],
+    teacher_time_off: [{ data: data.timeOff }],
+    lessons: [{ data: data.lessons }, { data: data.held }],
+    schedule_rules: [{ data: data.rules }],
+    'rpc:taught_teachers': [{ data: data.taught }],
+    ...more,
+  });
+  const { photos, calls } = fakePhotos(urls);
+  const candidates = new StandInCandidates(
+    new StandInTeachersRepo(fake.db, new TeachersRepo(fake.db, photos)),
+    new RuleProjectionRepo(fake.db),
+    readerOf(LessonsSettings, { teachers_always_available: true, ...settings }),
+    photos,
+  );
+  return { ...fake, candidates, photoCalls: calls };
+}
