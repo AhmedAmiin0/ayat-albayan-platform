@@ -11,7 +11,6 @@ export interface CalendarMonthProps<L extends TimedItem> {
   /** The lines a day holds in the measured height, the «+n» row included. */
   onRows: (rows: number) => void;
   refresh?: { refreshing: boolean; onRefresh: () => void };
-  testID?: string;
 }
 
 /** The sizes of a day cell for one text size. */

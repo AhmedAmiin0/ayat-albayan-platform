@@ -9,7 +9,6 @@ export function MonthPane<L extends MonthLesson>(props: MonthPaneProps<L>) {
     <>
       {m.note === null ? null : <Note>{m.note}</Note>}
       <CalendarMonth
-        testID="month-calendar"
         weeks={m.weeks}
         text={m.text}
         day={m.day}
