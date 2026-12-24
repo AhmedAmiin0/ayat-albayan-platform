@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { HeldPaper } from '../../paper-state';
+import { kind } from '../../tests/kind.fixture';
 import { missingKinds } from '../papers-chip';
 import type { PaperOwner } from '../papers-chip.types';
-import { abroad, clock, kind, office, paper, teacher, waiting } from './papers-chip.fixture';
+import { abroad, clock, office, paper, teacher, waiting } from './papers-chip.fixture';
 
 describe('missingKinds: the required kinds a person has no paper of', () => {
   const kinds = [

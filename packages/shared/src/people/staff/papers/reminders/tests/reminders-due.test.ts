@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { kind } from '../../tests/kind.fixture';
 import { remindersDue } from '../reminders-due';
-import { ID, inputOf, kind, on, paper } from './reminders.fixture';
+import { ID, inputOf, on, paper } from './reminders.fixture';
 
 const days = (input: Parameters<typeof remindersDue>[0], today: string) =>
   remindersDue(input, on(today)).map((due) => due.days);

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { kind } from '../../tests/kind.fixture';
 import { remindersDue } from '../reminders-due';
-import { ID, inputOf, kind, on, paper } from './reminders.fixture';
+import { ID, inputOf, on, paper } from './reminders.fixture';
 
 const RUNNING = { id: 'c2', from_day: '2026-01-04', until_day: '2027-01-03' };
 const PAST = { id: 'c1', from_day: '2025-01-04', until_day: '2026-01-03' };

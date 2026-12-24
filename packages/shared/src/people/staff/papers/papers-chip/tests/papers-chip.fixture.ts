@@ -1,18 +1,7 @@
 import type { HeldPaper } from '../../paper-state';
-import type { PaperKindRule, PaperOwner } from '../papers-chip.types';
+import type { PaperOwner } from '../papers-chip.types';
 
 export const clock = { now: new Date('2026-12-22T09:00:00Z'), tz: 'Asia/Riyadh' };
-export const kind = (id: string, patch: Partial<PaperKindRule> = {}): PaperKindRule => ({
-  id,
-  key: null,
-  name_ar: id,
-  name_en: null,
-  audience: 'everyone',
-  required: true,
-  remind_days: [60, 30],
-  active: true,
-  ...patch,
-});
 export const paper = (kind_id: string, valid_until: string | null = null): HeldPaper => ({
   kind_id,
   contract_id: null,

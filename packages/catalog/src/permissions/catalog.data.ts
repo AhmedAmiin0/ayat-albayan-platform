@@ -95,7 +95,6 @@ export const PERMISSION_ROWS = [
   // assistant reads her own students' channels without it (sales ownership).
   { key: 'student_channels.monitor', area: 'messaging', grants: [] },
   ...CRM_ROWS,
-  ...STAFF_ROWS,
   { key: 'payments.read', area: 'finance', grants: [] },
   { key: 'payments.write', area: 'finance', grants: [] },
   { key: 'subscriptions.read', area: 'finance', grants: [] },

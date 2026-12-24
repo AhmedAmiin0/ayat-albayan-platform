@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { HeldPaper } from '../../paper-state';
+import { kind } from '../../tests/kind.fixture';
 import { papersChip } from '../papers-chip';
 import { papersChipSchema } from '../papers-chip.schemas';
 import type { PaperKindRule } from '../papers-chip.types';
-import { clock, kind, named, office, paper, waiting } from './papers-chip.fixture';
+import { clock, named, office, paper, waiting } from './papers-chip.fixture';
 
 const chip = (kinds: PaperKindRule[], papers: HeldPaper[], owner = office) =>
   papersChip({ kinds, papers, owner, contracts: [] }, clock);
