@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { settleSeat } from '..';
 
 /** A seat of 100.00 for ten lessons, four of them had. */
-const seat = { priceMinor: 10_000, all: 10, left: 6 };
+const seat = { priceMinor: 10_000, lessons: 10, had: 4 };
 const NOTHING = { keptMinor: 0, backMinor: 0, owedMinor: 0, droppedMinor: 0 };
 
 describe('settleSeat: what a closed seat leaves behind', () => {
@@ -70,6 +70,20 @@ describe('settleSeat: what a closed seat leaves behind', () => {
     const free = { ...seat, priceMinor: 0, paidMinor: 0 };
     for (const refund of ['left', 'none', 'all'] as const) {
       expect(settleSeat({ ...free, refund })).toStrictEqual(NOTHING);
+    }
+  });
+
+  it.each([
+    [{ had: -1 }, 'lessons had of a seat cannot be -1'],
+    [{ had: 0.5 }, 'lessons had of a seat cannot be 0.5'],
+    [{ lessons: 0 }, 'lessons of a seat cannot be 0'],
+    [{ paidMinor: -1 }, 'sum paid of a seat cannot be -1'],
+    [{ paidMinor: 10.5 }, 'sum paid of a seat cannot be 10.5'],
+    [{ priceMinor: -1 }, 'price of a seat cannot be -1'],
+  ])('refuses %o instead of reckoning a wrong sum', (over, message) => {
+    for (const refund of ['left', 'none', 'all'] as const) {
+      const reckon = () => settleSeat({ ...seat, paidMinor: 100, refund, ...over });
+      expect(reckon).toThrow(new RangeError(message));
     }
   });
 });

@@ -1,6 +1,6 @@
 import { LESSON_STATUSES } from '@ab/catalog';
 import { describe, expect, it } from 'vitest';
-import { lessonsLeft, nextLessonNo, owedLessons } from '..';
+import { lessonsBegun, lessonsLeft, nextLessonNo, owedLessons } from '..';
 import { weeklyLessons, weekOf } from '../../testing';
 
 const justBefore = (at: Date) => new Date(at.getTime() - 1);
@@ -48,8 +48,27 @@ describe('lessonsLeft: all lessons but those that have begun', () => {
     expect(lessonsLeft({ meetings: 12, lessons: [] }, weekOf(1))).toBe(12);
   });
 
-  it('is never below zero', () => {
+  it('lessons added beyond the number sold are to come like any other', () => {
+    expect(lessonsLeft({ meetings: 2, lessons }, weekOf(2))).toBe(1);
+    expect(nextLessonNo({ meetings: 2, lessons }, weekOf(2))).toBe(3);
     expect(lessonsLeft({ meetings: 2, lessons }, weekOf(9))).toBe(0);
+  });
+});
+
+describe('lessonsBegun: what a child had, of the lessons it is on', () => {
+  it('counts from the first second, and never a cancelled or moved lesson', () => {
+    const own = weeklyLessons('completed', 'cancelled_by_teacher', 'no_show', 'scheduled');
+    expect(lessonsBegun(own, justBefore(weekOf(1)))).toBe(0);
+    expect(lessonsBegun(own, weekOf(1))).toBe(1);
+    expect(lessonsBegun(own, weekOf(3))).toBe(2);
+    expect(lessonsBegun(own, weekOf(9))).toBe(3);
+  });
+
+  it('stays for a child who joined late when a lesson before it is cancelled afterwards', () => {
+    const [first, ...own] = weeklyLessons('cancelled_by_teacher', 'completed', 'scheduled');
+    const lessons = first ? [first, ...own] : own;
+    expect(lessonsLeft({ meetings: 3, lessons }, weekOf(2))).toBe(2);
+    expect(lessonsBegun(own, weekOf(2))).toBe(1);
   });
 });
 

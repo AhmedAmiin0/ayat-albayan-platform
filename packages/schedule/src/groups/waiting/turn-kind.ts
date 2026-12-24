@@ -1,22 +1,27 @@
+import { GENDERS, type Gender } from '@ab/catalog';
+import { z } from 'zod';
 import type { TurnKind } from './waiting.schemas';
-import type { Turn } from './waiting.types';
 
-/**
- * Nothing pairs a man and a girl by itself. While the academy allows such a pair a person is asked
- * first; while the rule is on there is no turn at all (null).
- */
-export function turnKind(suitsTeacher: boolean, isRuleOn: boolean): TurnKind | null {
-  if (suitsTeacher) return 'offered';
-  return isRuleOn ? null : 'asked';
+interface Pair {
+  teacher: Gender;
+  child: Gender | null;
+  isRuleOn: boolean;
 }
 
-/** The turns of a list in its own order; whoever has none is left out. */
-export function turnsOf(
-  list: readonly { id: string; suitsTeacher: boolean }[],
-  isRuleOn: boolean,
-): Turn[] {
-  return list.flatMap(({ id, suitsTeacher }) => {
-    const kind = turnKind(suitsTeacher, isRuleOn);
-    return kind === null ? [] : [{ id, kind }];
-  });
+const genderSchema = z.enum(GENDERS);
+
+/** The children a teacher may get without a person choosing it, whatever the setting says. */
+const PAIRED_BY_ITSELF = z
+  .record(genderSchema, z.array(genderSchema).readonly())
+  .readonly()
+  .decode({ female: ['female', 'male'], male: ['male'] });
+
+/**
+ * While the academy allows a man and a girl a person is asked first; while the rule is on there is
+ * no turn at all (null). There is none either for a child whose gender nobody wrote down.
+ */
+export function turnKind({ teacher, child, isRuleOn }: Pair): TurnKind | null {
+  if (child === null) return null;
+  const orAsked = isRuleOn ? null : 'asked';
+  return PAIRED_BY_ITSELF[teacher].includes(child) ? 'offered' : orAsked;
 }

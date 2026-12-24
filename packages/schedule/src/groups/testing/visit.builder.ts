@@ -1,6 +1,6 @@
 import type { SeatGroup } from '../seats';
 import type { VisitInput, VisitLesson } from '../waiting';
-import { aSeatAsk, somePlaces } from './seat-ask.builder';
+import { aSeatAsk, somePlaces, WOMAN } from './seat-ask.builder';
 import { weekOf } from './series.builder';
 
 type VisitLessonOver = Partial<Omit<VisitLesson, 'group'>> & { group?: Partial<SeatGroup> };
@@ -12,8 +12,7 @@ export function aVisitLesson(id: string, over: VisitLessonOver = {}): VisitLesso
     id,
     groupId: 'other-group',
     startsAt: weekOf(3),
-    suitsTeacher: true,
-    isTeacherApproved: true,
+    teacher: WOMAN,
     isStudentBusy: false,
     ...rest,
     group: { ...aSeatAsk().build().group, ...group },

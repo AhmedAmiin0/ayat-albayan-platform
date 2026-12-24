@@ -33,9 +33,24 @@ describe('boys and girls in one group: a question of the age alone', () => {
     [8, null, false],
   ])('mixed until %s, a child of %s: %s', (until, age, expected) => {
     expect(mayMixAtAge(age, until)).toBe(expected);
-    const ask = aSeatAsk().group({ gender: 'mixed', ageFrom: null, ageTo: null }).child({ age });
-    const refusals = seatRefusals(ask.with({ mixedUntilAge: until }).build());
-    expect(refusals).toStrictEqual(expected ? [] : ['group_not_mixed']);
+  });
+
+  it.each([
+    [8, 8, []],
+    [9, 8, ['group_not_mixed']],
+    [14, 8, ['group_not_mixed']],
+    [null, 8, ['group_not_mixed']],
+  ])('mixed until 8: a group up to %s takes a child of %s: %o', (ageTo, age, expected) => {
+    const ask = aSeatAsk().group({ gender: 'mixed', ageFrom: null, ageTo }).child({ age });
+    expect(seatRefusals(ask.with({ mixedUntilAge: 8 }).build())).toStrictEqual(expected);
+  });
+
+  it('a reason written for the age never seats an older child in a mixed group', () => {
+    const ask = aSeatAsk().group({ gender: 'mixed', ageTo: 8 }).child({ age: 10 });
+    expect(seatRefusals(ask.with({ mixedUntilAge: 8 }).build())).toStrictEqual([
+      'group_not_mixed',
+      'age_outside',
+    ]);
   });
 
   it('a group is judged by its oldest age: mixed until 8 allows 6 to 8, not 6 to 9', () => {

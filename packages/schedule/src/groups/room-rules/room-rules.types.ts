@@ -5,11 +5,17 @@ export interface GroupRoomRules {
   camera: RoomCamera;
 }
 
+/** The teacher and the office. A parent beside a child, or a helper, does not count. */
+export interface RoomStaff {
+  isInside: boolean;
+  /** When the last of them went out; null = none has been inside yet. */
+  leftAt: Date | null;
+}
+
 export interface ChildInRoom {
   /** The teacher let this child speak; kept when it drops and comes back. */
   maySpeak: boolean;
-  /** When the last adult went out; null while one is inside. */
-  adultLeftAt: Date | null;
+  staff: RoomStaff;
 }
 
 export interface ChildMedia {

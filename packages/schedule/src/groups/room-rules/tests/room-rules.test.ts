@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { childMedia, isRoomQuiet, mostPeople, speakOfPlaces } from '..';
+import { childMedia, isRoomQuiet, mostPeople, type RoomStaff, speakOfPlaces } from '..';
 
 const NOW = new Date('2027-01-02T14:10:00Z');
 const secondsAgo = (seconds: number) => new Date(NOW.getTime() - seconds * 1000);
-const inside = { maySpeak: false, adultLeftAt: null };
+const INSIDE: RoomStaff = { isInside: true, leftAt: null };
+const gone = (seconds: number): RoomStaff => ({ isInside: false, leftAt: secondsAgo(seconds) });
+const inside = { maySpeak: false, staff: INSIDE };
 
 describe('the first rules of a room', () => {
   it.each([
@@ -40,26 +42,33 @@ describe('childMedia: what a child may switch on', () => {
     expect(childMedia({ speak: 'open', camera }, inside, NOW).camera).toBe(expected);
   });
 
-  it('no adult inside for two minutes: silent and dark, and back as before when she returns', () => {
+  it('nobody of the academy inside for two minutes: silent and dark, and back as before', () => {
     const rules = { speak: 'ask', camera: 'choice' } as const;
     const allowed = { ...inside, maySpeak: true };
-    const alone = { ...allowed, adultLeftAt: secondsAgo(120) };
+    const alone = { ...allowed, staff: gone(120) };
     expect(childMedia(rules, alone, NOW)).toStrictEqual({ microphone: false, camera: false });
     expect(childMedia(rules, allowed, NOW)).toStrictEqual({ microphone: true, camera: true });
   });
 });
 
-describe('isRoomQuiet: two minutes without an adult', () => {
+describe('isRoomQuiet: two minutes without the teacher or the office', () => {
   it.each([
     [0, false],
     [119, false],
     [120, true],
     [600, true],
-  ])('%s seconds after the last adult left: %s', (seconds, expected) => {
-    expect(isRoomQuiet(secondsAgo(seconds), NOW)).toBe(expected);
+  ])('%s seconds after the last of them left: %s', (seconds, expected) => {
+    expect(isRoomQuiet(gone(seconds), NOW)).toBe(expected);
   });
 
-  it('is not quiet while an adult is inside', () => {
-    expect(isRoomQuiet(null, NOW)).toBe(false);
+  it('is not quiet while one of them is inside, also when another left long ago', () => {
+    expect(isRoomQuiet(INSIDE, NOW)).toBe(false);
+    expect(isRoomQuiet({ isInside: true, leftAt: secondsAgo(600) }, NOW)).toBe(false);
+  });
+
+  it('is quiet when none of them came yet, or the hour of leaving is not known', () => {
+    expect(isRoomQuiet({ isInside: false, leftAt: null }, NOW)).toBe(true);
+    expect(isRoomQuiet({ isInside: false, leftAt: new Date('none') }, NOW)).toBe(true);
+    expect(isRoomQuiet(gone(1), new Date('none'))).toBe(true);
   });
 });

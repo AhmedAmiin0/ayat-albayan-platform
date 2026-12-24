@@ -1,4 +1,7 @@
-import type { GroupPlaces, SeatAsk, SeatChild, SeatGroup } from '../seats';
+import type { GroupPlaces, GroupTeacher, SeatAsk, SeatChild, SeatGroup } from '../seats';
+
+export const WOMAN: GroupTeacher = { gender: 'female', isApproved: true };
+export const MAN: GroupTeacher = { gender: 'male', isApproved: true };
 
 const PLACES: GroupPlaces = { least: 3, most: 5, open: 2, held: 0, kept: 0 };
 
@@ -6,6 +9,7 @@ const ASK: SeatAsk = {
   group: { gender: 'girls', ageFrom: 7, ageTo: 9, joinUntil: 3, places: PLACES },
   child: { gender: 'female', age: 8, isSeated: false, hasOffer: false },
   nextLessonNo: 1,
+  isNewcomer: true,
   mayPair: true,
   isTeacherApproved: true,
   isStudentBusy: false,

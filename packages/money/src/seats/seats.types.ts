@@ -1,15 +1,27 @@
 import type { SeatRefund } from './seats.schemas';
 
-export interface SeatShare {
-  /** The price of all lessons, in hundredths. */
+export interface SeatSale {
+  /** The price of the whole course. */
   priceMinor: number;
-  /** The lessons that price is for, 1 to 60. */
-  all: number;
-  /** Those that have not begun, the owed ones counted in (lessonsLeft of @ab/schedule). */
+  /** How many lessons the course is sold with, 1 to 60. */
+  meetings: number;
+  /** Lessons of the group still to come, the owed ones counted in (lessonsLeft of @ab/schedule). */
   left: number;
 }
 
-export interface SeatClosing extends SeatShare {
+/** Kept with the seat: a course that grows or shrinks later changes nothing about it. */
+export interface SoldSeat {
+  priceMinor: number;
+  /** The lessons this price is for. */
+  lessons: number;
+}
+
+export interface SeatClosing extends SoldSeat {
+  /**
+   * The lessons of this child that have begun (lessonsBegun of @ab/schedule, over the lessons she
+   * is on): those of the group say nothing about a child who joined late.
+   */
+  had: number;
   /** The sum of the seat's payment lines, money given back counted off. */
   paidMinor: number;
   refund: SeatRefund;

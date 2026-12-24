@@ -53,6 +53,12 @@ describe('seatRefusals: joining late', () => {
     const ask = aSeatAsk().group({ joinUntil: 3 }).with({ nextLessonNo });
     expect(seatRefusals(ask.build())).toStrictEqual(expected);
   });
+
+  it('a child who moves here from another group may come later, while a lesson is left', () => {
+    const moved = aSeatAsk().group({ joinUntil: 3 }).with({ isNewcomer: false });
+    expect(seatRefusals(moved.with({ nextLessonNo: 6 }).build())).toStrictEqual([]);
+    expect(seatRefusals(moved.with({ nextLessonNo: null }).build())).toStrictEqual(['join_closed']);
+  });
 });
 
 describe('seatRefusals: age', () => {

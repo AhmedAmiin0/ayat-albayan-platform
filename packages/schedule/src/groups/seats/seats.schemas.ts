@@ -7,7 +7,7 @@ export type GroupGender = z.infer<typeof groupGenderSchema>;
 
 /** The children a group is for. */
 export const GROUP_TAKES = z
-  .record(groupGenderSchema, z.array(z.enum(GENDERS)))
+  .record(groupGenderSchema, z.array(z.enum(GENDERS)).readonly())
   .readonly()
   .decode({ girls: ['female'], boys: ['male'], mixed: ['female', 'male'] });
 

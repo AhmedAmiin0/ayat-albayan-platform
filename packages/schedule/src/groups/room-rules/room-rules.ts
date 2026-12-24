@@ -1,6 +1,6 @@
 import { MINUTE_MS } from '@ab/time';
 import type { RoomSpeak } from './room-rules.schemas';
-import type { ChildInRoom, ChildMedia, GroupRoomRules } from './room-rules.types';
+import type { ChildInRoom, ChildMedia, GroupRoomRules, RoomStaff } from './room-rules.types';
 
 const ASK_FROM_PLACES = 7;
 const ADULTS = 4;
@@ -13,12 +13,17 @@ export const speakOfPlaces = (places: number): RoomSpeak =>
 /** Each child with a parent beside it, and the adults of the academy. */
 export const mostPeople = (places: number): number => places * 2 + ADULTS;
 
-/** Children are never alone with each other: without an adult the room falls silent. */
-export const isRoomQuiet = (adultLeftAt: Date | null, now: Date): boolean =>
-  adultLeftAt !== null && now.getTime() - adultLeftAt.getTime() >= QUIET_AFTER_MS;
+/**
+ * Children are never alone with each other: without the teacher or the office the room falls
+ * silent, also when nobody knows since when.
+ */
+export function isRoomQuiet({ isInside, leftAt }: RoomStaff, now: Date): boolean {
+  const hasJustLeft = leftAt !== null && now.getTime() - leftAt.getTime() < QUIET_AFTER_MS;
+  return !isInside && !hasJustLeft;
+}
 
 export function childMedia(rules: GroupRoomRules, child: ChildInRoom, now: Date): ChildMedia {
-  const isAwake = !isRoomQuiet(child.adultLeftAt, now);
+  const isAwake = !isRoomQuiet(child.staff, now);
   return {
     microphone: isAwake && (rules.speak === 'open' || child.maySpeak),
     camera: isAwake && rules.camera !== 'off',
