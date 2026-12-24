@@ -1,0 +1,103 @@
+import { expect, test } from '@playwright/test';
+import { rolledBack, type Tx } from '../../../support/core/rls';
+import {
+  lessonRow,
+  lessonStatuses,
+  moment,
+  teacherRow,
+} from '../../../support/teaching/lesson-rows';
+import { outcome } from '../../../support/teaching/teacher-clash';
+
+// raise_teacher_clash(slots) by itself: which lessons hold an hour of a teacher.
+
+const CLASH = 'P0001 teacher_clash';
+
+interface Slot {
+  teacher: string;
+  /** From and to, moved from now(). */
+  from: string;
+  to: string;
+  id?: string;
+  reason?: string;
+}
+
+async function ask(tx: Tx, ...slots: Slot[]): Promise<string> {
+  const rows: Record<string, string | null>[] = [];
+  for (const s of slots)
+    rows.push({
+      id: s.id ?? null,
+      teacher_id: s.teacher,
+      starts_at: await moment(tx, s.from),
+      ends_at: await moment(tx, s.to),
+      override_reason: s.reason ?? null,
+    });
+  return outcome(tx, (sp) => sp`select public.raise_teacher_clash(${sp.json(rows)})`);
+}
+
+/** A teacher with one lesson from ten days ahead, 45 minutes long. */
+async function busy(tx: Tx, status = 'scheduled') {
+  const teacher = await teacherRow(tx);
+  const lesson = await lessonRow(tx, { teacher, at: await moment(tx, '10 days'), status });
+  return { teacher, lesson };
+}
+
+const SAME = { from: '10 days', to: '10 days 45 minutes' };
+
+test.describe('raise_teacher_clash', () => {
+  test.beforeEach(() =>
+    test.skip(test.info().project.name !== 'desktop', 'database only: one run'),
+  );
+
+  test('a lesson holds its hour unless it was moved, cancelled or excused', async () => {
+    await rolledBack(async (tx) => {
+      const holding: string[] = [];
+      for (const status of await lessonStatuses(tx)) {
+        const { teacher } = await busy(tx, status);
+        if ((await ask(tx, { teacher, ...SAME })) === CLASH) holding.push(status);
+      }
+      expect(holding.sort()).toEqual(['completed', 'confirmed', 'late', 'no_show', 'scheduled']);
+    });
+  });
+
+  test('one shared second is a clash, back to back is not', async () => {
+    await rolledBack(async (tx) => {
+      const { teacher } = await busy(tx);
+      const at = (from: string, to: string) => ask(tx, { teacher, from, to });
+      expect(await at('9 days', '10 days')).toBe('ok');
+      expect(await at('9 days', '10 days 1 second')).toBe(CLASH);
+      expect(await at('10 days 45 minutes', '10 days 90 minutes')).toBe('ok');
+      expect(await at('10 days 44 minutes 59 seconds', '10 days 90 minutes')).toBe(CLASH);
+      expect(await at('10 days 10 minutes', '10 days 20 minutes')).toBe(CLASH);
+      expect(await at('9 days', '11 days')).toBe(CLASH);
+    });
+  });
+
+  test('a lesson never clashes with itself, nor with another teacher', async () => {
+    await rolledBack(async (tx) => {
+      const { teacher, lesson } = await busy(tx);
+      expect(await ask(tx, { teacher, id: lesson, ...SAME })).toBe('ok');
+      expect(await ask(tx, { teacher: await teacherRow(tx), ...SAME })).toBe('ok');
+      await lessonRow(tx, { teacher, at: await moment(tx, '10 days') });
+      expect(await ask(tx, { teacher, id: lesson, ...SAME })).toBe(CLASH);
+    });
+  });
+
+  test('a written reason lets it through, an empty one does not', async () => {
+    await rolledBack(async (tx) => {
+      const { teacher } = await busy(tx);
+      expect(await ask(tx, { teacher, ...SAME, reason: 'بموافقة الإدارة' })).toBe('ok');
+      expect(await ask(tx, { teacher, ...SAME, reason: '' })).toBe(CLASH);
+    });
+  });
+
+  test('one taken hour refuses the whole list; no hour at all is fine', async () => {
+    await rolledBack(async (tx) => {
+      const { teacher } = await busy(tx);
+      const free = { teacher, from: '12 days', to: '12 days 45 minutes' };
+      expect(await ask(tx, free)).toBe('ok');
+      expect(await ask(tx, free, { teacher, ...SAME })).toBe(CLASH);
+      expect(await ask(tx, free, { teacher, ...SAME, reason: 'بموافقة الإدارة' })).toBe('ok');
+      expect(await ask(tx)).toBe('ok');
+    });
+  });
+});

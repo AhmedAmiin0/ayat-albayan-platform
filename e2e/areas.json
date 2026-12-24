@@ -717,6 +717,14 @@
     "messaging/wa-line-health.sql.spec.ts",
     "messaging/whatsapp-lines.sql.spec.ts",
     "messaging/whatsapp-lines.windows.sql.spec.ts",
-    "platform/worker-lease.sql.spec.ts"
+    "platform/worker-lease.sql.spec.ts",
+    "teaching/lesson-answers/lesson-sequence.sql.spec.ts",
+    "teaching/lesson-answers/not-chargeable.sql.spec.ts",
+    "teaching/lesson-answers/package-balance.sql.spec.ts",
+    "teaching/lesson-answers/package-lessons.sql.spec.ts",
+    "teaching/lesson-answers/pause-window.sql.spec.ts",
+    "teaching/lesson-answers/teacher-clash.sql.spec.ts",
+    "teaching/lesson-answers/teacher-pay.sql.spec.ts",
+    "teaching/lesson-answers/teacher-scope.sql.spec.ts"
   ]
 }
