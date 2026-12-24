@@ -67,7 +67,7 @@ begin
   begin
     if to_regprocedure('realtime.send(jsonb,text,text,boolean)') is not null then
       perform realtime.send(jsonb_build_object('kind', 'lesson.stand_in_set', 'payload', v_ids),
-        'hr_changed', 'inbox:staff', true);
+        'stand_in_changed', 'inbox:staff', true);
     end if;
   exception when others then
     raise warning 'lessons_stand_in_tell %: % (%)', new.id, sqlerrm, sqlstate;

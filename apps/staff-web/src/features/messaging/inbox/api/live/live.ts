@@ -5,6 +5,7 @@ import {
   createLiveSession,
   INBOX_HIDDEN_LEAVE_MS,
   refreshCrmInbox,
+  refreshStandIns,
 } from '@ab/client-core';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useSyncExternalStore } from 'react';
@@ -73,6 +74,7 @@ export function useInboxRealtime(enabled: boolean): void {
         holds: (phone, rows) => listHolds(client, phone, rows),
         // The gated inbox's writes on the same channel: their keys go stale (no polling).
         crm: (payload) => void refreshCrmInbox(client, payload),
+        lessons: (payload) => void refreshStandIns(client, payload),
       });
     const session = createLiveSession(open, inboxLive.resync);
     const shown = () =>

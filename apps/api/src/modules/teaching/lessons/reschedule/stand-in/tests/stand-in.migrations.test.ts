@@ -48,6 +48,10 @@ describe('the stand-in migrations (docs/81-hr.md §5)', () => {
     expect(staffMigration('stand_in').flat).not.toMatch(/stand_in_for uuid references/);
   });
 
+  it('tells the open staff pages under the name they listen to (STAND_IN_LIVE_EVENT)', () => {
+    expect(staffMigration('stand_in').flat).toContain("'stand_in_changed', 'inbox:staff', true)");
+  });
+
   it('lists no lesson without a student: a row of the cover list is for somebody', () => {
     expect(staffMigration('leaves_with_open_lessons').flat).toMatch(
       /and exists \( ?select 1 from public\.lesson_students \w+ where \w+\.lesson_id = l\.id\)/,
