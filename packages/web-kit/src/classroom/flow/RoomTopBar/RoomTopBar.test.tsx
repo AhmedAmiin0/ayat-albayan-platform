@@ -31,12 +31,11 @@ describe('RoomTopBar', () => {
     expect(screen.getByText(t.classroom.waiting)).toBeTruthy();
   });
 
-  it('says it is joining while connecting, and shows nothing of it once connected', () => {
-    const { rerender } = render(
-      <RoomTopBar snap={snap({ status: 'connecting' })} context={null} onPeople={vi.fn()} />,
-    );
-    expect(screen.getByText(t.classroom.joining)).toBeTruthy();
+  it('says nothing of waiting for others before it is connected itself', () => {
+    const connecting = snap({ status: 'connecting' });
+    const { rerender } = render(<RoomTopBar snap={connecting} context={null} onPeople={vi.fn()} />);
+    expect(screen.queryByText(t.classroom.waiting)).toBeNull();
     rerender(<RoomTopBar snap={snap()} context={null} onPeople={vi.fn()} />);
-    expect(screen.queryByText(t.classroom.joining)).toBeNull();
+    expect(screen.getByText(t.classroom.waiting)).toBeTruthy();
   });
 });

@@ -14,7 +14,7 @@ import { MEDIA_CHOICE_KEY } from '@ab/web-kit/classroom/entry/saved-choice';
 import { DeviceCheck } from './DeviceCheck';
 
 const warm = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/classroom/room/engine', async (orig) => ({
+vi.mock('@ab/web-kit/classroom/room/engine/room-engine', async (orig) => ({
   ...(await orig<object>()),
   warmRoomEngine: warm,
 }));

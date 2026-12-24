@@ -1,23 +1,8 @@
-import { describe, expect, it, vi } from 'vitest';
-import type { RoomClient } from '@ab/web-kit/classroom/room/components/room-types';
-import { lazyRoom } from '@ab/web-kit/classroom/room/engine/lazy-room';
-import { fakeClient } from '@ab/web-kit/classroom/room/livekit/fake-client';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ENGINE_LOAD_MS } from '@ab/web-kit/classroom/room/engine/lazy-room';
+import { loading, TOKEN, URL } from './loading-room.fixture';
 
-const URL = 'wss://lk.test';
-const TOKEN = 'tok';
-
-/** An engine whose SDK arrives only when the test says so. */
-function loading() {
-  const client = fakeClient({ status: 'connecting' });
-  const make = vi.fn(() => client);
-  let arrive: () => void = () => undefined;
-  let fail: (cause: unknown) => void = () => undefined;
-  const sdk = new Promise<() => RoomClient>((ok, no) => {
-    arrive = () => ok(make);
-    fail = no;
-  });
-  return { room: lazyRoom(() => sdk), client, make, arrive, fail };
-}
+afterEach(() => vi.useRealTimers());
 
 describe('lazyRoom: before the SDK is here', () => {
   it('reads as a room still connecting, with nobody in it', () => {
@@ -88,50 +73,26 @@ describe('lazyRoom: before the SDK is here', () => {
     fail(cause);
     await expect(joined).rejects.toMatchObject({ reasonName: 'EngineLoad', cause });
   });
-});
 
-describe('lazyRoom: once the SDK is here', () => {
-  it('passes a tap on in the same tick, while the browser still counts it as a tap', async () => {
-    const { room, client, arrive } = loading();
+  it('a download that stalls fails the join too, and is not opened if it ends later', async () => {
+    vi.useFakeTimers();
+    const { room, make, arrive } = loading();
+    const joined = expect(room.connect(URL, TOKEN)).rejects.toMatchObject({
+      reasonName: 'EngineLoad',
+    });
+    await vi.advanceTimersByTimeAsync(ENGINE_LOAD_MS);
+    await joined;
     arrive();
-    await room.connect(URL, TOKEN);
-    void room.setShare(true);
-    void room.startAudio();
-    expect(client.setShare).toHaveBeenCalledWith(true);
-    expect(client.startAudio).toHaveBeenCalledOnce();
+    await vi.runAllTimersAsync();
+    expect(make).not.toHaveBeenCalled();
   });
 
-  it('hands every other call to the engine, and stops telling a listener that left', async () => {
-    const { room, client, arrive } = loading();
-    arrive();
-    await room.connect(URL, TOKEN);
-    const bytes = new Uint8Array([7]);
-    await room.setCamera(true);
-    await room.setBoardTrack(null);
-    await room.sendData(bytes, { topic: 'board' });
-    expect(client.setCamera).toHaveBeenCalledWith(true);
-    expect(client.setBoardTrack).toHaveBeenCalledWith(null);
-    expect(client.sendData).toHaveBeenCalledWith(bytes, { topic: 'board' });
-    const gone = vi.fn();
-    room.subscribe(gone)();
-    client.push({ status: 'reconnecting' });
-    expect(gone).not.toHaveBeenCalled();
-    expect(room.snapshot().status).toBe('reconnecting');
-    room.disconnect();
-    expect(client.disconnect).toHaveBeenCalledOnce();
-  });
-
-  it('shows and hides a tile through the engine', async () => {
-    const { room, client, arrive } = loading();
-    const detach = vi.fn();
-    const attach = vi.spyOn(client, 'attachVideo').mockReturnValue(detach);
-    const el = document.createElement('video');
-    expect(room.attachVideo('sara', el)).toBeTypeOf('function');
-    expect(attach).not.toHaveBeenCalled();
-    arrive();
-    await room.connect(URL, TOKEN);
-    room.attachVideo('sara', el)();
-    expect(attach).toHaveBeenCalledWith('sara', el);
-    expect(detach).toHaveBeenCalledOnce();
+  it('a tap that waited for an SDK that never came is dropped: the join reports it', async () => {
+    const { room, fail } = loading();
+    const joined = room.connect(URL, TOKEN).catch(() => 'reported');
+    const taps = [room.setMic(true), room.setCamera(true), room.startAudio()];
+    fail(new TypeError('offline'));
+    await expect(Promise.all(taps)).resolves.toBeDefined();
+    await expect(joined).resolves.toBe('reported');
   });
 });

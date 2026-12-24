@@ -5898,6 +5898,7 @@
       "meeting_not_found": "Meeting not found",
       "cannot_grant_share": "You cannot allow this participant to share the screen",
       "insecure_url": "The classroom server address starts with ws:// while this page uses https, so the browser blocks it. An administrator must set LIVEKIT_URL to a wss:// address",
+      "engine_load": "The lesson did not finish loading. Check your internet connection, then join again",
       "server_unreachable": "The classroom server could not be reached. Check your connection; if it keeps happening, ask the administrators to check the server settings",
       "cannot_mute": "You cannot mute this participant",
       "audio_failed": "Could not play the lesson sound on this device, tap anywhere to try again",

@@ -10,7 +10,7 @@ export interface Props {
   /** The board on the stage (staff opened it). */
   board: ReactNode;
   /** Alone and the variant waits for the teacher: the waiting stage, with the page's note. */
-  waiting: { on: boolean; note?: ReactNode };
+  waiting: { on: boolean; joining: boolean; note?: ReactNode };
   /** The variant's wider strip tiles (the family). */
   wideStrip: boolean;
 }

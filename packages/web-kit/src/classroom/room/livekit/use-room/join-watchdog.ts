@@ -1,5 +1,6 @@
 import type { RoomEventName } from '@ab/schedule';
 import { z } from 'zod';
+import { ENGINE_LOAD } from '@ab/web-kit/classroom/room/engine';
 import { connectFailureText } from '@ab/web-kit/classroom/room/livekit/connect-failure';
 import type { MediaFailure, RoomSnapshot } from '@ab/web-kit/classroom/room/components/room-types';
 import type { ConnectWatch, JoinFault } from './use-room.types';
@@ -55,6 +56,9 @@ export const faultReason = (fault: JoinFault): string =>
 
 export const faultEvent = (fault: JoinFault): RoomEventName =>
   fault.kind === 'timeout' ? 'connect_timeout' : 'connect_failed';
+
+/** Browsers may keep a module's failed or stalled fetch for the life of the page. */
+export const needsReload = (fault: JoinFault): boolean => faultReason(fault) === ENGINE_LOAD;
 
 const STALLED = { reasonName: 'Timeout' };
 

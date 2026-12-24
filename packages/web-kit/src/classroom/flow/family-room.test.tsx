@@ -21,6 +21,17 @@ describe('the family room (boards FamRoomWebWait / FamRoomWebLive)', () => {
     expect(screen.getByLabelText(`يوسف (${t.classroom.you})`)).toBeTruthy();
   });
 
+  it('does not call the teacher absent before it is connected itself', () => {
+    const c = fakeClient({ status: 'connecting' });
+    openFamilyRoom(c);
+    expect(screen.getByText(t.classroom.joining)).toBeTruthy();
+    expect(screen.queryByText(t.roomFlow.waiting.title)).toBeNull();
+    expect(screen.queryByText(t.classroom.waiting)).toBeNull();
+    act(() => c.push({ status: 'connected', tiles: [me] }));
+    expect(screen.getByText(t.roomFlow.waiting.title)).toBeTruthy();
+    expect(screen.queryByText(t.classroom.joining)).toBeNull();
+  });
+
   it('puts the speaking teacher on the stage once someone else is in', () => {
     const c = fakeClient({ tiles: [me] });
     openFamilyRoom(c);

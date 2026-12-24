@@ -17,4 +17,13 @@ describe('connectFailureText', () => {
     expect(connectFailureText({ url: 'wss://lk', error: { reasonName: 'NotAllowed' }, pageProtocol: 'https:' })).toBe(t.classroom.error.connect_failed);
     expect(connectFailureText({ url: 'wss://lk', error: null, pageProtocol: 'https:' })).toBe(t.classroom.error.connect_failed);
   });
+
+  it('a call SDK that did not load asks to check the internet, not the server', () => {
+    const text = connectFailureText({
+      url: 'wss://lk',
+      error: { reasonName: 'EngineLoad' },
+      pageProtocol: 'https:',
+    });
+    expect(text).toBe(t.classroom.error.engine_load);
+  });
 });

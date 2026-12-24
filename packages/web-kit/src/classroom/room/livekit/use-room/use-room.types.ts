@@ -18,6 +18,8 @@ export interface RoomController {
   notes: string[];
   /** The join itself failed, after its automatic retry. */
   failure: string | null;
+  /** The call's SDK did not load: only a page reload fetches it again for sure. */
+  reload: boolean;
   /** The browser refused the last try to play the room's sound. */
   audioFailed: boolean;
   toggleMic: () => void;
@@ -66,6 +68,7 @@ export interface RoomConnection {
   notes: string[];
   setNotes: Dispatch<SetStateAction<string[]>>;
   failure: string | null;
+  reload: boolean;
   /** Ends this attempt's watch first: a join cancelled by leaving is not a failure to retry. */
   leave: () => void;
 }
@@ -79,6 +82,8 @@ export interface JoinRunInput {
 export interface JoinRun {
   attempt: number;
   failure: string | null;
+  /** Joining again needs a page reload. */
+  reload: boolean;
   /** The watchdog's report of this attempt: retry it, or show the failed screen. */
   fail: (fault: JoinFault) => void;
 }

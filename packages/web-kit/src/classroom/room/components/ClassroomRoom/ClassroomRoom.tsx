@@ -51,6 +51,8 @@ interface CallProps extends ClassroomRoomProps {
   media: MediaChoice | undefined;
 }
 
+const reloadPage = () => window.location.reload();
+
 /** Connected (or connecting) with the chosen devices, until a closing screen takes over. */
 function Call({ join, make = openRoomEngine, kit, media, onRejoin, onBack, rejoin }: CallProps) {
   const room = useRoom(join, make, media);
@@ -65,7 +67,7 @@ function Call({ join, make = openRoomEngine, kit, media, onRejoin, onBack, rejoi
       variant={kit.variant}
       failure={kind === 'failed' ? room.failure : null}
       context={kit.context}
-      onRejoin={onRejoin}
+      onRejoin={room.reload ? reloadPage : onRejoin}
       onBack={onBack}
       rejoin={rejoin}
       ended={endedRoomOf(join.room, rejoin?.reopenUntil)}

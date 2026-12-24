@@ -31,7 +31,12 @@ vi.mock('livekit-client', () => {
   return { Room, RoomEvent, DisconnectReason: {}, Track: { Source: {} } };
 });
 
-const JOIN: RoomJoinResult = { url: 'wss://lk.test', token: 'tok', room: 'lesson-1', role: 'teacher' };
+const JOIN: RoomJoinResult = {
+  url: 'wss://lk.test',
+  token: 'tok',
+  room: 'lesson-1',
+  role: 'teacher',
+};
 
 describe('livekit-client on the web', () => {
   it('stays out of every page until a room opens, then connects through it', async () => {

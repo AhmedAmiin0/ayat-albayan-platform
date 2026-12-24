@@ -42,7 +42,7 @@ export function useRoom(
     };
   };
   const connection = useRoomConnection({ join, make, media, wire });
-  const { client, snap, notes, setNotes, failure } = connection;
+  const { client, snap, notes, setNotes, failure, reload } = connection;
   const audio = useAudioUnlock({ blocked: !snap.canPlayAudio, client, join });
   const awake = useScreenAwake({ status: snap.status, join, request: requestScreenLock });
 
@@ -96,6 +96,7 @@ export function useRoom(
     attach,
     notes,
     failure,
+    reload,
     audioFailed: audio.failed,
     toggleMic: () => run((c) => c.setMic(!c.snapshot().micOn), 'mic'),
     toggleCamera: () => run((c) => c.setCamera(!c.snapshot().camOn), 'cam'),
