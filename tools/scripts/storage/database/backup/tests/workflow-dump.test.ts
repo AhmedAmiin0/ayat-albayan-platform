@@ -18,8 +18,11 @@ const ran = (night: NightResult, names: string[]): boolean[] =>
 test('a good night: measured, dumped once, kept at three places, the watcher told', () => {
   const night = aDumpNight();
   assert.deepEqual(having(night, 'skipped'), [
+    'Get the lock of the restore test',
     'Fetch the file of the last dump',
     'Check the fetched file',
+    'List the names of the saved keys',
+    'Hand the names to the restore test',
   ]);
   assert.deepEqual([night.red, having(night, 'failure')], [false, []]);
   assert.deepEqual(

@@ -3,15 +3,18 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { STEPS } from '../plan/index.ts';
 import { jobOf, nameOf, render, stepOf, workflow } from '../testing/workflow/index.ts';
 
 const of = (path: string): string => `\${{ ${path} }}`;
 const DB_URL = of('secrets.SUPABASE_DB_URL || secrets.STAGING_DATABASE_URL');
 const AGE_RECIPIENT = of('vars.BACKUP_AGE_RECIPIENT');
 const RUN_ID = of('github.run_id');
+const GH_TOKEN = of('github.token');
+const TEST_RECIPIENT = of('steps.lock.outputs.recipient');
 const VALUES: Record<string, Record<string, string>> = {
-  'Read the last runs': { GH_TOKEN: of('github.token'), REPO: of('github.repository'), RUN_ID },
-  Decide: { RUN_ID, EVENT: of('github.event_name') },
+  'Read the last runs': { GH_TOKEN, REPO: of('github.repository'), RUN_ID },
+  Decide: { RUN_ID, EVENT: of('github.event_name'), RESTORE_TEST: of('inputs.restore_test') },
   'Check the switch': {
     HAS_DB_URL: of("(secrets.SUPABASE_DB_URL || secrets.STAGING_DATABASE_URL) != ''"),
     HAS_MINIO: of("vars.BACKUP_MINIO_URL != ''"),
@@ -24,7 +27,8 @@ const VALUES: Record<string, Record<string, string>> = {
   },
   'Install pg_dump and age': { PG_MAJOR: of("vars.BACKUP_PG_MAJOR || '17'") },
   'Log the database size': { DB_URL },
-  'Dump and encrypt': { DB_URL, AGE_RECIPIENT },
+  'Get the lock of the restore test': { GH_TOKEN },
+  'Dump and encrypt': { DB_URL, AGE_RECIPIENT, TEST_RECIPIENT },
   "Lock the vault's entries": {
     DB_URL,
     AGE_RECIPIENT,
@@ -49,6 +53,27 @@ const VALUES: Record<string, Record<string, string>> = {
     AWS_SECRET_ACCESS_KEY: of('secrets.BACKUP_SECOND_SECRET_KEY'),
   },
   'Tell the watcher': { WATCH_URL: of('secrets.BACKUP_WATCH_URL') },
+  'List the names of the saved keys': {
+    DB_URL,
+    TEST_RECIPIENT,
+    NAME: of('steps.make.outputs.name'),
+  },
+  'Wait for the copy of this night': {
+    GH_TOKEN,
+    NAME: `db-backup-${RUN_ID}`,
+    JOB: 'dump',
+    STEP: STEPS.github,
+    LIMIT: '1500',
+    OFF: 'the nightly copy is switched off, so there is nothing to restore',
+  },
+  'Wait for the names of the saved keys': {
+    GH_TOKEN,
+    NAME: `restore-names-${RUN_ID}-${of('github.run_attempt')}`,
+    JOB: 'dump',
+    STEP: 'Hand the names to the restore test',
+    LIMIT: '480',
+    WHAT: 'the names of the saved keys are missing, see the last steps of the job «dump»',
+  },
   'Say what needs a person': {
     ACTION: of('needs.plan.outputs.action'),
     MB: of('needs.dump.outputs.mb'),
@@ -83,18 +108,21 @@ test('the vault file carries the name of the dump beside it, new or fetched', ()
   }
 });
 
-test('the programs are installed under the names that the scripts read', () => {
+test('one installer for all jobs, under the names that the scripts read', () => {
   const { run } = stepOf('dump', 'Install pg_dump and age');
-  const given = [...run.matchAll(/^echo "(\w+)=\$bin\/(\w+)" >> "\$GITHUB_ENV"$/gm)];
-  const names = given.map(([, name = '', program]) => [name, program]);
-  assert.deepEqual(names, [
-    ['PG_DUMP', 'pg_dump'],
-    ['PSQL', 'psql'],
-  ]);
-  assert.match(run, / install -y -qq "postgresql-client-\$\{PG_MAJOR\}" age /);
-  const reads = { 'dump.sh': 'PG_DUMP', 'measure.sh': 'PSQL', 'vault.sh': 'PSQL' };
+  assert.equal(run, 'bash tools/scripts/storage/database/tools.sh');
+  const text = (path: string): string => readFileSync(new URL(path, import.meta.url), 'utf8');
+  const [, given = ''] =
+    /^printf '%s\\n' (.+) >> "\$\{GITHUB_ENV:-/m.exec(text('../../tools.sh')) ?? [];
+  assert.match(text('../../tools.sh'), /PG_MAJOR:-17/);
+  const reads = {
+    'dump.sh': 'PG_DUMP',
+    'measure.sh': 'PSQL',
+    'vault.sh': 'PSQL',
+    'vault-names.sh': 'PSQL',
+  };
   for (const [file, name] of Object.entries(reads)) {
-    const script = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
-    assert.match(script, new RegExp(`"\\$\\{?${name}\\b`), file);
+    assert.ok(given.includes(`"${name}=$bin/${name.toLowerCase()}"`), name);
+    assert.match(text(`../${file}`), new RegExp(`"\\$\\{?${name}\\b`), file);
   }
 });

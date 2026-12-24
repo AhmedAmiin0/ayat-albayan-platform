@@ -9,14 +9,16 @@ import { jobOf, nameOf, render, stepOf, workflow } from '../testing/workflow/ind
 
 const script = (name: string): string =>
   readFileSync(new URL(`../${name}`, import.meta.url), 'utf8');
+/** Not `restore/needs.sh`, which is a script. */
 const pathsIn = (part: unknown, from: 'steps' | 'needs'): string[] =>
-  [...JSON.stringify(part).matchAll(new RegExp(`\\b${from}\\.([\\w.]+)`, 'g'))].map(
+  [...JSON.stringify(part).matchAll(new RegExp(`(?<![\\w/])${from}\\.([\\w.]+)`, 'g'))].map(
     ([, path = '']) => path,
   );
 
 test('the steps the plan looks for stand in the job «dump» under exactly these names', () => {
   const steps = jobOf('dump').steps.map((step) => [step.name, step.id]);
-  const wanted = Object.entries(STEPS).map(([key, name]) => [name, key === 'dump' ? 'make' : key]);
+  const { compare: _, ...ofDump } = STEPS;
+  const wanted = Object.entries(ofDump).map(([key, name]) => [name, key === 'dump' ? 'make' : key]);
   for (const [name, id] of wanted)
     assert.deepEqual(
       steps.filter(([own]) => own === name),
@@ -77,16 +79,19 @@ test('every script gets the values it asks for, and no other', () => {
   const TRY = ['PLAN_ATTEMPT', 'RUN_ATTEMPT'];
   const HAS = ['HAS_DB_URL', 'HAS_MINIO', 'HAS_SECOND', 'HAS_WATCH'];
   const READ = 'plan/facts.sh "$RUNNER_TEMP/runs"';
+  const NAMES = 'List the names of the saved keys';
   const asks: [string, string, string, string[]][] = [
     ['plan', 'Read the last runs', READ, ['GH_TOKEN', 'REPO', 'RUN_ID']],
     ['dump', 'Check the switch', 'switch.sh', [...HAS, 'AGE_RECIPIENT', 'BACKUP_REQUIRED', ...TRY]],
     ['dump', 'Log the database size', 'measure.sh', ['DB_URL']],
-    ['dump', 'Dump and encrypt', 'dump.sh', ['DB_URL', 'AGE_RECIPIENT']],
+    ['dump', 'Get the lock of the restore test', 'test-lock.sh', ['GH_TOKEN']],
+    ['dump', 'Dump and encrypt', 'dump.sh', ['DB_URL', 'AGE_RECIPIENT', 'TEST_RECIPIENT']],
     ['dump', 'Check the fetched file', 'fetched.sh', []],
     ['dump', "Lock the vault's entries", 'vault.sh', ['DB_URL', 'AGE_RECIPIENT', 'NAME']],
     ['dump', 'Copy to MinIO', 'put.sh', PUT],
     ['dump', 'Copy to the second company', 'put.sh', PUT],
     ['dump', 'Tell the watcher', 'watch.sh', ['WATCH_URL']],
+    ['dump', NAMES, 'vault-names.sh', ['DB_URL', 'TEST_RECIPIENT', 'NAME']],
     [
       'verdict',
       'Say what needs a person',
@@ -110,11 +115,17 @@ test('every script gets the values it asks for, and no other', () => {
   }
 });
 
-test('only the size and the watcher may fail in silence, and the last word is always said', () => {
+test('only the size, the watcher and the test may fail in silence; the last word is said', () => {
   const quiet = Object.values(workflow.jobs)
     .flatMap(({ steps }) => steps)
     .filter((step) => step['continue-on-error']);
-  assert.deepEqual(quiet.map(nameOf), ['Log the database size', 'Tell the watcher']);
+  assert.deepEqual(quiet.map(nameOf), [
+    'Log the database size',
+    'Get the lock of the restore test',
+    'Tell the watcher',
+    'List the names of the saved keys',
+    'Hand the names to the restore test',
+  ]);
   assert.equal(stepOf('verdict', 'Say what needs a person').if, undefined);
 });
 

@@ -5,12 +5,18 @@
 # GitHub starts planned runs hours late or not at all, so there are six starts; the job «plan»
 # reads the last runs and decides: a new dump, the same file again for a store that missed it, or
 # nothing. A dump costs traffic of the database: no start makes one without that plan.
+# Once a week the job «restore» brings the new copy back on a machine of its own and compares it.
 name: db-backup
 
 on:
   schedule:
     - cron: '17 1,5,9,13,17,21 * * *'
   workflow_dispatch:
+    inputs:
+      restore_test:
+        description: Restore the new copy and compare it, also when that was done this week already
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -31,6 +37,7 @@ jobs:
       run: ${{ steps.decide.outputs.run }}
       stores: ${{ steps.decide.outputs.stores }}
       late: ${{ steps.decide.outputs.late }}
+      test: ${{ steps.decide.outputs.test }}
       week_mb: ${{ steps.decide.outputs.week_mb }}
       week_hours: ${{ steps.decide.outputs.week_hours }}
       reason: ${{ steps.decide.outputs.reason }}
@@ -39,12 +46,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@v4
+      # The rights of this job could reach the files of the run, so what it takes from others is
+      # one action at a fixed commit and one package, zod.
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
-      - uses: ./.github/actions/pnpm-store
-      - run: pnpm i --frozen-lockfile --filter @ab/scripts
+      - run: pnpm i --frozen-lockfile --ignore-scripts --prod --filter @ab/scripts
 
       - name: Read the last runs
         env:
@@ -58,6 +66,7 @@ jobs:
         env:
           RUN_ID: ${{ github.run_id }}
           EVENT: ${{ github.event_name }}
+          RESTORE_TEST: ${{ inputs.restore_test }}
         run: |
           if ! node tools/scripts/storage/database/backup/plan/cli.ts "$RUNNER_TEMP/runs" \
             >> "$GITHUB_OUTPUT"; then
@@ -65,17 +74,19 @@ jobs:
             echo "::error::$why (docs/backups.md)"
             exit 1
           fi
-          grep -E '^(action|stores|reason)=' "$GITHUB_OUTPUT"
+          grep -E '^(action|stores|test|reason)=' "$GITHUB_OUTPUT"
 
   # The job with the secrets: no package from npm, no action but GitHub's own. The plan finds this
-  # job's steps by name in older runs (plan/plan.schemas.ts): a renamed step loses its past.
+  # job's steps and the comparison of the job «restore» by name in older runs
+  # (plan/plan.schemas.ts): a renamed step loses its past. The two jobs also find each other's
+  # files by the names of the jobs and of the steps: neither job gets a display name.
   # No «${{ }}» in a condition of several lines: with a space around it, it is always true.
   dump:
     needs: plan
     if: ${{ needs.plan.outputs.action == 'dump' || needs.plan.outputs.action == 'refill' }}
     runs-on: ubuntu-24.04
     environment: db-backup
-    timeout-minutes: 60
+    timeout-minutes: 70
     permissions:
       contents: read
       actions: read
@@ -90,7 +101,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          sparse-checkout: tools/scripts/storage/database/backup
+          sparse-checkout: tools/scripts/storage/database
 
       - name: Check the switch
         id: switch
@@ -111,21 +122,7 @@ jobs:
         env:
           # pg_dump must be at least as new as the server.
           PG_MAJOR: ${{ vars.BACKUP_PG_MAJOR || '17' }}
-        run: |
-          key=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc
-          bin="/usr/lib/postgresql/${PG_MAJOR}/bin"
-          sudo install -d "$(dirname "$key")"
-          sudo curl -fsSL --retry 3 --retry-all-errors -o "$key" \
-            https://www.postgresql.org/media/keys/ACCC4CF8.asc
-          echo "deb [signed-by=$key] https://apt.postgresql.org/pub/repos/apt noble-pgdg main" \
-            | sudo tee /etc/apt/sources.list.d/pgdg.list > /dev/null
-          # Without the program there is no copy: a short fault of the package server is waited out.
-          again=(-o Acquire::Retries=3)
-          sudo apt-get "${again[@]}" update -qq
-          sudo apt-get "${again[@]}" install -y -qq "postgresql-client-${PG_MAJOR}" age > /dev/null
-          echo "PG_DUMP=$bin/pg_dump" >> "$GITHUB_ENV"
-          echo "PSQL=$bin/psql" >> "$GITHUB_ENV"
-          "$bin/pg_dump" --version
+        run: bash tools/scripts/storage/database/tools.sh
 
       - name: Log the database size
         id: measure
@@ -137,6 +134,19 @@ jobs:
           DB_URL: ${{ secrets.SUPABASE_DB_URL || secrets.STAGING_DATABASE_URL }}
         run: bash tools/scripts/storage/database/backup/measure.sh
 
+      # The job «restore» makes a key for this run alone; its public half locks the dump as well.
+      # Whatever goes wrong with it, the night gets its copy, locked for the owner only.
+      - name: Get the lock of the restore test
+        id: lock
+        if: >-
+          steps.switch.outputs.on == 'true' && needs.plan.outputs.action == 'dump'
+          && needs.plan.outputs.test == 'true'
+        timeout-minutes: 5
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash tools/scripts/storage/database/backup/test-lock.sh
+
       - name: Dump and encrypt
         id: make
         if: ${{ steps.switch.outputs.on == 'true' && needs.plan.outputs.action == 'dump' }}
@@ -144,6 +154,7 @@ jobs:
         env:
           DB_URL: ${{ secrets.SUPABASE_DB_URL || secrets.STAGING_DATABASE_URL }}
           AGE_RECIPIENT: ${{ vars.BACKUP_AGE_RECIPIENT }}
+          TEST_RECIPIENT: ${{ steps.lock.outputs.recipient }}
         run: bash tools/scripts/storage/database/backup/dump.sh
 
       # Both also run without pg_dump and age: the file is locked already. The check runs after a
@@ -180,7 +191,8 @@ jobs:
           if-no-files-found: error
           compression-level: 0
 
-      # Its file goes to vault/, never to backup/: that folder is a public file of the run.
+      # Its file goes to vault/, never to backup/: that folder is a public file of the run. It is
+      # locked for the owner only, never for the restore test, which sees the names alone.
       - name: Lock the vault's entries
         if: >-
           !cancelled() && ((steps.make.outcome == 'success'
@@ -243,8 +255,168 @@ jobs:
           WATCH_URL: ${{ secrets.BACKUP_WATCH_URL }}
         run: bash tools/scripts/storage/database/backup/watch.sh
 
-  # Last and on its own, so a red word here never stops a copy. Its name keeps the size: the plan
-  # reads it a week later to see how fast the database grows.
+      # After every store: the test waits for the copy, not the copy for the test.
+      - name: List the names of the saved keys
+        id: names
+        if: >-
+          !cancelled() && steps.make.outcome == 'success' && steps.lock.outputs.recipient != ''
+        timeout-minutes: 2
+        continue-on-error: true
+        env:
+          DB_URL: ${{ secrets.SUPABASE_DB_URL || secrets.STAGING_DATABASE_URL }}
+          TEST_RECIPIENT: ${{ steps.lock.outputs.recipient }}
+          NAME: ${{ steps.make.outputs.name }}
+        run: bash tools/scripts/storage/database/backup/vault-names.sh
+
+      - name: Hand the names to the restore test
+        if: ${{ !cancelled() && steps.names.outcome == 'success' }}
+        timeout-minutes: 2
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: restore-names-${{ github.run_id }}-${{ github.run_attempt }}
+          path: names/
+          retention-days: 1
+          if-no-files-found: error
+
+  # The copy of this night, opened and loaded into a new database on a machine that GitHub throws
+  # away. The rows stand open here, and the key of this run opens a file that stays public for 90
+  # days. So this job gets no secret and no address, takes one package and one program from npm
+  # (install.sh), nothing but the public half of its key leaves it, and no program may say in its
+  # own words what went wrong. Each step has its own limit: a job that reaches its limit is grey
+  # and nobody gets an email, a step that does is red.
+  # It starts beside the dump, which waits for that key. Without a copy (the switch is off) every
+  # step after the wait is skipped: the run is green, and the plan does not count it as a test.
+  restore:
+    needs: plan
+    if: ${{ needs.plan.outputs.test == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    permissions:
+      contents: read
+      actions: read
+    # Without a shell named here a step has no pipefail: a red program before a pipe would be green.
+    defaults:
+      run:
+        shell: bash
+    env:
+      RESTORE: tools/scripts/storage/database/restore
+      TARGET_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Make the only folder that ever holds an opened copy
+        run: |
+          mkdir -m 700 "$RUNNER_TEMP/restore"
+          echo "WORK=$RUNNER_TEMP/restore" >> "$GITHUB_ENV"
+      - name: Install the PostgreSQL programs and age
+        timeout-minutes: 5
+        run: bash "$RESTORE/../tools.sh"
+      - name: Make the key of this run
+        timeout-minutes: 1
+        run: bash "$RESTORE/key.sh"
+      - name: Hand out the public half of the key
+        timeout-minutes: 2
+        uses: actions/upload-artifact@v4
+        with:
+          name: restore-key-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.WORK }}/public/
+          retention-days: 1
+          if-no-files-found: error
+
+      # Only now: the dump has three minutes for the key and does not wait for packages.
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+        timeout-minutes: 2
+      - uses: actions/setup-node@v4
+        timeout-minutes: 2
+        with:
+          node-version-file: .nvmrc
+      - name: Install what the scripts need
+        timeout-minutes: 4
+        run: bash "$RESTORE/install.sh"
+
+      - name: Wait for the copy of this night
+        id: copy
+        timeout-minutes: 28
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NAME: db-backup-${{ github.run_id }}
+          JOB: dump
+          STEP: Keep the encrypted copy
+          LIMIT: 1500
+          OFF: the nightly copy is switched off, so there is nothing to restore
+        run: bash "$RESTORE/wait.sh"
+      - name: Fetch the copy of this night
+        if: ${{ steps.copy.outputs.name != '' }}
+        timeout-minutes: 5
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ steps.copy.outputs.name }}
+          path: ${{ env.WORK }}/backup
+      - uses: ./.github/actions/supabase-ports
+        if: ${{ steps.copy.outputs.name != '' }}
+        timeout-minutes: 2
+
+      - name: Open the copy
+        if: ${{ steps.copy.outputs.name != '' }}
+        timeout-minutes: 3
+        run: COPY="$WORK/backup" bash "$RESTORE/open.sh"
+      - name: Start a database at the migrations of the copy
+        if: ${{ steps.copy.outputs.name != '' }}
+        timeout-minutes: 10
+        run: bash "$RESTORE/start.sh"
+      - name: Load the rows
+        if: ${{ steps.copy.outputs.name != '' }}
+        timeout-minutes: 5
+        run: bash "$RESTORE/load.sh"
+      # The plan counts a test by this step: renamed, the week would look untested.
+      - name: Compare the restored copy
+        if: ${{ steps.copy.outputs.name != '' }}
+        timeout-minutes: 5
+        run: bash "$RESTORE/compare.sh"
+
+      # The vault's own file opens with the owner's key only; the names are enough to see a gap.
+      - name: Wait for the names of the saved keys
+        id: names
+        if: ${{ steps.copy.outputs.name != '' }}
+        timeout-minutes: 11
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NAME: restore-names-${{ github.run_id }}-${{ github.run_attempt }}
+          JOB: dump
+          STEP: Hand the names to the restore test
+          LIMIT: 480
+          WHAT: the names of the saved keys are missing, see the last steps of the job «dump»
+        run: bash "$RESTORE/wait.sh"
+      - name: Fetch the names of the saved keys
+        if: ${{ steps.copy.outputs.name != '' }}
+        timeout-minutes: 2
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ steps.names.outputs.name }}
+          path: ${{ env.WORK }}/names
+      - name: Open the names of the saved keys
+        if: ${{ steps.copy.outputs.name != '' }}
+        timeout-minutes: 1
+        run: LOCKED="$WORK/names" bash "$RESTORE/names.sh"
+      - name: Is every key there that the rows need?
+        if: ${{ steps.copy.outputs.name != '' }}
+        timeout-minutes: 2
+        run: NAMES="$WORK/names.txt" bash "$RESTORE/needs.sh"
+      - name: Switch the sending off and on again
+        if: ${{ steps.copy.outputs.name != '' }}
+        timeout-minutes: 3
+        run: bash "$RESTORE/sending.sh"
+
+      - name: Remove the opened copy, the key and the restored database
+        if: always()
+        timeout-minutes: 3
+        run: bash "$RESTORE/clean.sh"
+
+  # Last and on its own, so a red word here never stops a copy; the job «restore» has its own red
+  # and is not waited for. Its name keeps the size: the plan reads it a week later to see how fast
+  # the database grows.
   verdict:
     needs: [plan, dump]
     # Also when the plan only waits although the last copy is too old: no such run may be green.

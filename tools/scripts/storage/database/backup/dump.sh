@@ -5,6 +5,8 @@
 # that folder becomes a public file of the run.
 set -euo pipefail
 umask 077
+# The weekly test compares the rows as text, and a moment is the same text only in one zone.
+export PGTZ=UTC
 
 name="ayat-db-$(date -u +%Y-%m-%dT%H%MZ)"
 file="$name.dump.age"

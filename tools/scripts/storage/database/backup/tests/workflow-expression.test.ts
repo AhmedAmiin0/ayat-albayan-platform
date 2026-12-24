@@ -38,6 +38,7 @@ test('a condition without a status function waits for success; !cancelled() does
   assert.equal(condition('${{ !cancelled() }}', aScope({}, { cancelled: true })), false);
   assert.equal(condition(undefined, failed), false);
   assert.equal(condition(undefined, aScope()), true);
+  assert.equal(condition('always()', aScope({}, { failed: true, cancelled: true })), true);
 });
 
 test('what the reader does not know stops the test instead of passing as empty', () => {

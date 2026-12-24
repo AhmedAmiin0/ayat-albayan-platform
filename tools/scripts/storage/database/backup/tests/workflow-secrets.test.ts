@@ -29,6 +29,7 @@ test('each secret goes to the steps that need it and to no other', () => {
       'Copy to MinIO': MINIO,
       'Copy to the second company': SECOND,
       'Tell the watcher': ['BACKUP_WATCH_URL'],
+      'List the names of the saved keys': DB,
     },
   );
 });
@@ -36,7 +37,7 @@ test('each secret goes to the steps that need it and to no other', () => {
 test('outside the steps of «dump» there is no secret: not in a job, not in an output', () => {
   const { steps: _, ...frame } = jobOf('dump');
   const { jobs, ...top } = workflow;
-  for (const part of [frame, top, jobs.plan, jobs.verdict])
+  for (const part of [frame, top, jobs.plan, jobs.restore, jobs.verdict])
     assert.deepEqual(namesIn(part, 'secrets'), []);
 });
 
@@ -64,10 +65,16 @@ test('the address of the database: the environment’s own, else that of the mig
   assert.equal(address({ 'secrets.STAGING_DATABASE_URL': 'migrations' }), 'migrations');
 });
 
-test('the token of the run goes to the list of runs and to the fetched file, nowhere else', () => {
+test('the token of the run goes to what reads runs and their files, nowhere else', () => {
   const all = Object.values(workflow.jobs).flatMap((job) => job.steps);
   const holding = all.filter((step) => JSON.stringify(step).includes('github.token')).map(nameOf);
-  assert.deepEqual(holding, ['Read the last runs', 'Fetch the file of the last dump']);
+  assert.deepEqual(holding, [
+    'Read the last runs',
+    'Get the lock of the restore test',
+    'Fetch the file of the last dump',
+    'Wait for the copy of this night',
+    'Wait for the names of the saved keys',
+  ]);
 });
 
 test('what stands readable in the log: these variables, nothing about the second company', () => {

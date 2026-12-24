@@ -27,6 +27,7 @@ export const jobSchema = z.strictObject({
   environment: z.string().optional(),
   permissions: texts,
   'timeout-minutes': z.number(),
+  defaults: z.strictObject({ run: z.strictObject({ shell: z.string() }) }).optional(),
   outputs: texts,
   env: texts,
   steps: z.array(stepSchema),

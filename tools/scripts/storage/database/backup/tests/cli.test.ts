@@ -33,6 +33,7 @@ test('a refill names the run and its stores, and empty values stay empty', () =>
     'run=5',
     'stores=minio second',
     'late=false',
+    'test=false',
     'week_mb=',
     'week_hours=',
     'reason=the newest good copy, 8 h old, is missing at MinIO and the second company:' +
@@ -47,6 +48,7 @@ test('a dump hands on the size of a week ago, and whether it comes late', () => 
     'run=',
     'stores=',
     'late=true',
+    'test=true',
     'week_mb=173',
     'week_hours=170',
     'reason=the newest good copy, 170 h old, is no longer fresh: a new dump is made',
@@ -60,7 +62,20 @@ test('the command prints one line for each output, by the clock when no time is 
     .trimEnd()
     .split('\n')
     .map((line) => line.split('=')[0]);
-  assert.deepEqual(keys, ['action', 'run', 'stores', 'late', 'week_mb', 'week_hours', 'reason']);
+  const wanted = ['action', 'run', 'stores', 'late', 'test', 'week_mb', 'week_hours', 'reason'];
+  assert.deepEqual(keys, wanted);
+});
+
+test('the tick for a restore test: true asks for one, false and empty leave it to the week', () => {
+  const tested = facts(own, aRun(5).at(ago(8)).dumped().kept('github').tested());
+  const answer = (RESTORE_TEST?: string): string | undefined => {
+    const env = { ...ENV, EVENT: 'workflow_dispatch', RESTORE_TEST };
+    return run(gathered(tested), env).find((line) => line.startsWith('test='));
+  };
+  assert.deepEqual(
+    [answer('true'), answer('false'), answer(''), answer()],
+    ['test=true', 'test=false', 'test=false', 'test=false'],
+  );
 });
 
 test('a history or an environment of the wrong shape stops the run and hands nothing on', () => {
@@ -82,6 +97,7 @@ test('a history or an environment of the wrong shape stops the run and hands not
     ['no run id', good, { ...ENV, RUN_ID: '' }],
     ['an event that never starts a copy', good, { ...ENV, EVENT: 'push' }],
     ['a clock that is no time', good, { ...ENV, NOW: 'now' }],
+    ['a tick that is none', good, { ...ENV, RESTORE_TEST: 'yes' }],
   ];
   for (const [why, read, env] of rows) {
     const out = command(gathered(read), env);

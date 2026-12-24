@@ -17,7 +17,7 @@ const stepOf = (job: Job, key: StepKey): Step | undefined =>
   job.steps.find(({ name }) => name === STEPS[key]);
 
 /** When the step ended well; null when it did not, or the job never had it. */
-function doneAt(job: Job, key: StepKey): number | null {
+export function doneAt(job: Job, key: StepKey): number | null {
   const step = stepOf(job, key);
   const ended = step?.conclusion === 'success' ? step.completed_at : null;
   return ended === null ? null : Date.parse(ended);
