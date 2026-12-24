@@ -33,13 +33,14 @@ create or replace function public.crm_pipeline_on() returns boolean
   ), false)
 $$;
 
--- No SET clause, so the planner inlines it; the built-ins are named with their schema instead.
+-- No SET clause, so the planner inlines it; the built-in functions are named with their schema
+-- instead (nullif and coalesce are syntax, not functions).
 create or replace function public.crm_pipeline_name(p_name text, p_read boolean) returns text
   language sql immutable as $$
   select case when p_read
       or pg_catalog.length(pg_catalog.regexp_replace(coalesce(p_name, ''), '[^0-9٠-٩۰-۹]', '',
         'g')) < 7
-    then pg_catalog.nullif(pg_catalog.btrim(p_name), '') end
+    then nullif(pg_catalog.btrim(p_name), '') end
 $$;
 
 create or replace function public.crm_pipeline_cards(
