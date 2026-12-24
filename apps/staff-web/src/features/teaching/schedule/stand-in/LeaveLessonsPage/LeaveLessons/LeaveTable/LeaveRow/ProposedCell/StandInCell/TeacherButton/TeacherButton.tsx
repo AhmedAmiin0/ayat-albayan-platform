@@ -12,6 +12,7 @@ export function TeacherButton({ state, names, actions }: CellProps) {
     <Button
       variant="ghost"
       size="sm"
+      className="sm:-ms-3"
       aria-label={name}
       onClick={() => actions.onPickTeacher(state.row)}
     >

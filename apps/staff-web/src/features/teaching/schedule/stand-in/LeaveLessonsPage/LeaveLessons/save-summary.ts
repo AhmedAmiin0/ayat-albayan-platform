@@ -10,9 +10,11 @@ interface SummaryInput {
   clock: Parameters<typeof rowNames>[1];
 }
 
-/** After a save: how many were done, and the refused ones that somebody else decided since. */
+/**
+ * After a save: how many were done, and the refused ones that somebody else decided since. Null
+ * when there is neither: the refused rows on the page speak for themselves.
+ */
 export function saveSummary({ sent, outcomes, shown, clock }: SummaryInput): SaveSummary | null {
-  if (sent.length === 0) return null;
   const outcomeOf = ({ row }: RowState) => outcomes[row.lesson.id];
   const gone = sent.flatMap((s): Unsaved[] => {
     const outcome = outcomeOf(s);
@@ -20,5 +22,6 @@ export function saveSummary({ sent, outcomes, shown, clock }: SummaryInput): Sav
     if (outcome?.state !== 'failed' || shown.has(lessonId)) return [];
     return [{ lessonId, reason: outcome.reason, ...rowNames(s.row, clock) }];
   });
-  return { saved: sent.filter((s) => outcomeOf(s)?.state === 'saved').length, gone };
+  const saved = sent.filter((s) => outcomeOf(s)?.state === 'saved').length;
+  return saved + gone.length === 0 ? null : { saved, gone };
 }

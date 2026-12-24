@@ -1,5 +1,5 @@
 import { clockOf, weekdayDayMonth } from '@ab/time';
-import { Avatar } from '@ab/web-kit';
+import { Avatar, t } from '@ab/web-kit';
 import { rowNames } from '@/features/teaching/schedule/stand-in/decisions';
 import { DecisionCell } from './DecisionCell';
 import type { LeaveRowProps } from './LeaveRow.types';
@@ -7,6 +7,7 @@ import { ProposedCell } from './ProposedCell';
 
 const TD = 'border-b border-rule px-3 py-3.5 align-top max-sm:basis-full';
 
+/** A phone has no head row to say that the second person is only proposed, so the cell says it. */
 export function LeaveRow(props: LeaveRowProps) {
   const { row } = props.state;
   const names = rowNames(row, props.clock);
@@ -26,10 +27,15 @@ export function LeaveRow(props: LeaveRowProps) {
         </span>
       </td>
       <td className={TD}>
+        <span className="block pt-2 pb-1 text-xs text-ink-2 sm:hidden">
+          {t.hr.standIn.web.columns.proposed}
+        </span>
         <ProposedCell {...props} names={names} />
       </td>
       <td className={TD}>
-        <DecisionCell {...props} names={names} />
+        <div className="max-sm:pt-2">
+          <DecisionCell {...props} names={names} />
+        </div>
       </td>
     </tr>
   );

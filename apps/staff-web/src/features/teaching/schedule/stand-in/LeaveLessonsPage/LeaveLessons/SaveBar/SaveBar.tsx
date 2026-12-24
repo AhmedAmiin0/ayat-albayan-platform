@@ -14,7 +14,7 @@ export function SaveBar({ ready, busy, onSave }: SaveBarProps) {
         <p className="font-semibold">{status}</p>
         {example && <p className="text-ink-2">{example}</p>}
       </div>
-      <div className="flex gap-2.5">
+      <div className="flex gap-2.5 max-sm:w-full [&>*]:max-sm:flex-1">
         <Button asChild variant="ghost">
           <Link to="/admin/leave-lessons">{W.later}</Link>
         </Button>

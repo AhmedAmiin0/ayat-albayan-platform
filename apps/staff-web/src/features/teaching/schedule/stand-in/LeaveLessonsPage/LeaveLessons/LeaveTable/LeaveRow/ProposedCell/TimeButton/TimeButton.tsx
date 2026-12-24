@@ -14,6 +14,7 @@ export function TimeButton({ state, names, actions }: CellProps) {
     <Button
       variant="ghost"
       size="sm"
+      className="sm:-ms-3"
       aria-label={name.replace('{student}', names.student).replace('{when}', names.when)}
       onClick={() => actions.onPickTime(state.row)}
     >
