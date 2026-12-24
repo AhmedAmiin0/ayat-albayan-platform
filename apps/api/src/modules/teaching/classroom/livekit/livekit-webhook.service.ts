@@ -29,13 +29,21 @@ export class LivekitWebhookService {
     const outcome = egressOutcome(event, now);
     if (!outcome) return;
     const { egressId, status, endedAt, error, sizeBytes } = outcome;
-    await this.recordings.finishByEgress(egressId, { status, endedAt, error, ...(sizeBytes !== undefined && { sizeBytes }) });
+    await this.recordings.finishByEgress(egressId, {
+      status,
+      endedAt,
+      error,
+      ...(sizeBytes !== undefined && { sizeBytes }),
+    });
     await this.lifecycle.afterEgressEnded({ room: outcome.room, status: outcome.status });
   }
 
-  /** Who is inside now; a leaving participant may also stop the emptied room's recording. */
+  /**
+   * Who is inside now; a leaving participant may also stop the emptied room's recording. Only the
+   * room's current server says who is inside: the other one's room is being closed.
+   */
   private async participant({ moved, server }: Moved, now: Date): Promise<void> {
-    await this.intake.count(moved, server, now);
+    if (!(await this.intake.accept(moved, server, now))) return;
     await this.presence.record(moved, now);
     if (moved.kind === 'left') await this.lifecycle.afterLeft(moved);
   }

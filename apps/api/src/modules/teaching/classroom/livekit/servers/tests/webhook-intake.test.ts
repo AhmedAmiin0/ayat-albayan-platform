@@ -1,23 +1,13 @@
 import { UnauthorizedException } from '@nestjs/common';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { CONFIG } from '@/modules/teaching/classroom/classroom.fakes';
 import type { ParticipantEvent } from '@/modules/teaching/classroom/livekit/livekit-webhook.room';
-import { WebhookIntake } from '@/modules/teaching/classroom/livekit/servers';
 import { signedWebhook } from '@/modules/teaching/classroom/moderation/moderation.fakes';
-import { CLOUD, NOW, ROOM } from './room-servers.fakes';
+import { CLOUD, NOW } from './room-servers.fakes';
+import { eventOf, intakeOf } from './webhook-intake.fakes';
 
-const setup = (cloud: typeof CLOUD | null = CLOUD) => {
-  const meter = { record: vi.fn().mockResolvedValue(undefined) };
-  return { meter, intake: new WebhookIntake(CONFIG, cloud, meter) };
-};
-const joined: ParticipantEvent = {
-  kind: 'joined',
-  room: ROOM,
-  identity: 'guest-1',
-  sid: 'PA_9',
-  joinedAt: NOW.toISOString(),
-  at: NOW.toISOString(),
-};
+const setup = (cloud: typeof CLOUD | null = CLOUD) => intakeOf({ cloud, current: 'cloud' });
+const joined: ParticipantEvent = eventOf('joined');
 const post = (by: typeof CLOUD) => {
   const rawBody = Buffer.from('{"event":"participant_joined"}');
   const signed = { now: NOW, over: { iss: by.apiKey }, secret: by.apiSecret };
@@ -38,10 +28,10 @@ describe('WebhookIntake', () => {
   });
 
   it('counts the time on LiveKit Cloud and never on our own server', async () => {
-    const { meter, intake } = setup();
-    await intake.count(joined, 'local', NOW);
+    const { meter, intake } = intakeOf({ current: 'local' });
+    await intake.accept(joined, 'local', NOW);
     expect(meter.record).not.toHaveBeenCalled();
-    await intake.count(joined, 'cloud', NOW);
+    await intake.accept(joined, 'cloud', NOW);
     expect(meter.record).toHaveBeenCalledWith(joined, NOW);
   });
 });

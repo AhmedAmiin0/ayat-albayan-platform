@@ -6,6 +6,7 @@ import {
   type ClassroomConfigSource,
 } from '@/modules/teaching/classroom/classroom.config';
 import { RoomServerRepo } from './room-server.repo';
+import type { RoomServer } from './room-servers.types';
 
 /** LiveKit Cloud's settings, for the rooms that are on it. */
 @Injectable()
@@ -25,5 +26,10 @@ export class RoomServerPins {
     const { cloud } = this;
     const pinned = cloud && room ? await this.repo.serverOf(room) : null;
     return pinned === 'cloud' ? cloud : null;
+  }
+
+  /** The server a room is on now; one never opened is on our own server. */
+  async currentOf(room: string): Promise<RoomServer> {
+    return (await this.repo.serverOf(room)) ?? 'local';
   }
 }
