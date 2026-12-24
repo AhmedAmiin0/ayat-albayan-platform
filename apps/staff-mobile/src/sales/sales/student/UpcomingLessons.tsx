@@ -42,7 +42,11 @@ export function UpcomingLessons({
         );
       })}
       {lessons.length > UPCOMING_SHOWN ? (
-        <Button variant="secondary" label={all ? s.showLess : fill(s.showAll, { n: String(lessons.length) })} onPress={() => setAll(!all)} />
+        <Button
+          variant="secondary"
+          label={all ? s.showLess : fill(s.showAll, { n: String(lessons.length) })}
+          onPress={() => setAll(!all)}
+        />
       ) : null}
       <SalesLessonSheet lesson={details.lesson} onClose={details.close} studentId={studentId} />
     </View>

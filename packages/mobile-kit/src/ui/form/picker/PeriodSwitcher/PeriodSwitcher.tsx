@@ -3,11 +3,8 @@ import { t } from '../../../../lib/i18n/i18n';
 import { shape, type, useTheme } from '../../../../theme';
 import { AppText } from '../../../primitives/AppText';
 import { Arrow } from './Arrow';
-import { headStyle } from './period-switcher.helpers';
+import { headStyle, MIN_LABEL_SCALE } from './period-switcher.helpers';
 import type { PeriodSwitcherProps } from './PeriodSwitcher.types';
-
-/** A long label on a narrow phone or with large text shrinks on its line instead of wrapping. */
-const MIN_LABEL_SCALE = 0.7;
 
 /** Arrows mirrored in RTL (docs/07 §14.8); the today pill is 28pt with a 44pt hit area. */
 export function PeriodSwitcher(props: PeriodSwitcherProps) {

@@ -1,5 +1,5 @@
 import type { HourRange } from '@ab/schedule';
-import { shape } from '../../../../theme';
+import { shape, space } from '../../../../theme';
 import { itemScale } from '../calendar-look';
 
 interface Place {
@@ -43,3 +43,13 @@ export function touchSlop(height: number): { top: number; bottom: number } {
 /** Every whole hour the axis draws. */
 export const hourMarks = ({ from, to }: HourRange): number[] =>
   Array.from({ length: Math.max(to - from, 0) }, (_, i) => from + i);
+
+/** A day head: a 44pt button the width of its column. */
+export const HEAD_FRAME = {
+  flex: 1,
+  minHeight: shape.control.touch,
+  alignItems: 'center',
+  justifyContent: 'center',
+  paddingVertical: space[1],
+  borderRadius: shape.radius.md,
+} as const;

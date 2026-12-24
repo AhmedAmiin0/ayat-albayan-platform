@@ -59,7 +59,9 @@ test('«الجدول» today: every teacher, the free one too, with load, window
   const [meta] = screen.getAllByTestId('teacher-meta');
   expect(meta?.props.numberOfLines).toBe(1);
   expect(meta).toHaveTextContent(
-    new RegExp(`${t.booking.teacherLoad.replace('{n}', '3').replace('{max}', '10')}.* · متاح ${ltr('10:00 – 18:00')} بتوقيت الرياض$`),
+    new RegExp(
+      `${t.booking.teacherLoad.replace('{n}', '3').replace('{max}', '10')}.* · متاح ${ltr('10:00 – 18:00')} بتوقيت الرياض$`,
+    ),
   );
   expect(screen.getByText(/^إجازة · .* · سفر$/)).toBeTruthy();
   expect(screen.getAllByText(t.schedule.noLessons)).toHaveLength(2);

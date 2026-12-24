@@ -1,10 +1,9 @@
 import { View } from 'react-native';
 import { space, type, useTheme } from '../../../../../theme';
 import { AppText } from '../../../../primitives/AppText';
+import { HEAD_SCALE } from '../../calendar-look';
 import { AXIS } from '../calendar-week.helpers';
 import type { HourAxisProps } from './HourAxis.types';
-
-const SCALE = 1.3;
 
 /** The hours down the start side; each label sits under its hour line. */
 export function HourAxis({ marks, from, hour, label }: HourAxisProps) {
@@ -16,7 +15,7 @@ export function HourAxis({ marks, from, hour, label }: HourAxisProps) {
           key={mark}
           numberOfLines={1}
           adjustsFontSizeToFit
-          maxFontSizeMultiplier={SCALE}
+          maxFontSizeMultiplier={HEAD_SCALE}
           style={{
             position: 'absolute',
             top: (mark - from) * hour,

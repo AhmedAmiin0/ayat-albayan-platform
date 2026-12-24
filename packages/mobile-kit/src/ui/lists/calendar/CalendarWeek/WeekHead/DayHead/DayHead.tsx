@@ -1,23 +1,14 @@
 import { Pressable, View } from 'react-native';
 import { shape, space, type, useTheme } from '../../../../../../theme';
 import { AppText } from '../../../../../primitives/AppText';
-import { whenPressed } from '../../../calendar-look';
+import { HEAD_SCALE, whenPressed } from '../../../calendar-look';
+import { HEAD_FRAME } from '../../calendar-week.helpers';
 import type { DayHeadProps } from './DayHead.types';
-
-const SCALE = 1.3;
-const FRAME = {
-  flex: 1,
-  minHeight: shape.control.touch,
-  alignItems: 'center',
-  justifyContent: 'center',
-  paddingVertical: space[1],
-  borderRadius: shape.radius.md,
-} as const;
 
 /** One day's head: the short weekday over its number, today in a green disc; opens the day. */
 export function DayHead({ date, text, onDay }: DayHeadProps) {
   const { color } = useTheme();
-  const style = whenPressed(FRAME, color.sunk);
+  const style = whenPressed(HEAD_FRAME, color.sunk);
   return (
     <Pressable
       testID={`calendar-head-${date}`}
@@ -28,7 +19,7 @@ export function DayHead({ date, text, onDay }: DayHeadProps) {
     >
       <AppText
         numberOfLines={1}
-        maxFontSizeMultiplier={SCALE}
+        maxFontSizeMultiplier={HEAD_SCALE}
         style={{ textAlign: 'center', fontSize: type.size['2xs'], color: color.ink3 }}
       >
         {text.weekday}
@@ -42,7 +33,7 @@ export function DayHead({ date, text, onDay }: DayHeadProps) {
       >
         <AppText
           numberOfLines={1}
-          maxFontSizeMultiplier={SCALE}
+          maxFontSizeMultiplier={HEAD_SCALE}
           style={{
             textAlign: 'center',
             fontFamily: type.ui[text.today ? 700 : 600],

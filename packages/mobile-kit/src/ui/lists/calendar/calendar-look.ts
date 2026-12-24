@@ -7,6 +7,9 @@ import type { ItemColors } from './calendar.types';
 /** Text grows with the phone's size up to what an hour row and a month line still hold. */
 export const MAX_SCALE = 1.6;
 
+/** Day heads and hour labels sit in fixed rows: they grow less than the lessons' words. */
+export const HEAD_SCALE = 1.3;
+
 /** A hollow (to confirm) or struck (cancelled) glyph draws an outline instead of a fill. */
 const OUTLINED: readonly Glyph[] = ['hollow', 'struck'];
 

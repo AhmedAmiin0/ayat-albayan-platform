@@ -1,23 +1,18 @@
-import type { ReactElement } from 'react';
 import { SectionList } from 'react-native';
-import { EmptyState, ErrorState, Note, space, t } from '@ab/mobile-kit';
+import { space } from '@ab/mobile-kit';
 import { AgendaItemRow } from '@/calendar/agenda/AgendaItemRow';
 import { AgendaLessonRow } from '@/calendar/agenda/AgendaLessonRow';
 import { LessonLead } from '@/calendar/agenda/LessonLead';
 import { itemKey } from '@/calendar/overview/overview';
 import { ScheduleFilters } from '@/calendar/overview/ScheduleFilters';
 import { TeacherHeader } from '@/calendar/overview/TeacherHeader';
-import type { EmptyKind } from '@/calendar/screens/DayScheduleScreen/day-schedule.helpers';
+import { DETAILED_EMPTY } from './detailed-day.views';
 import type { DetailedDayProps } from './DetailedDay.types';
-
-const EMPTY: Record<EmptyKind, (retry: () => void) => ReactElement> = {
-  loading: () => <Note>{t.common.loading}</Note>,
-  none: () => <EmptyState title={t.booking.noTeachers} />,
-  error: (retry) => <ErrorState onRetry={retry} />,
-};
+import { detailedDay } from './detailed-day.helpers';
 
 /** R-SCH-01, R-TCH-02: every teacher even with nothing booked, the day by teacher. */
 export function DetailedDay({ s }: DetailedDayProps) {
+  const { sections, refresh } = detailedDay(s);
   return (
     <SectionList
       style={{ flex: 1 }}
@@ -25,7 +20,7 @@ export function DetailedDay({ s }: DetailedDayProps) {
       // Android defaults to false: the teacher stays on top while their day scrolls.
       stickySectionHeadersEnabled
       ListHeaderComponent={<ScheduleFilters days={s.days} date={s.date} onDate={s.setDate} />}
-      sections={s.agendas.map((a) => ({ key: a.teacher.id, agenda: a, data: a.items }))}
+      sections={sections}
       keyExtractor={itemKey}
       renderSectionHeader={({ section }) => <TeacherHeader agenda={section.agenda} showWindows />}
       renderItem={({ item }) => (
@@ -43,8 +38,8 @@ export function DetailedDay({ s }: DetailedDayProps) {
         />
       )}
       refreshing={s.overview.isRefetching}
-      onRefresh={() => void s.overview.refetch()}
-      ListEmptyComponent={EMPTY[s.empty](() => void s.overview.refetch())}
+      onRefresh={refresh}
+      ListEmptyComponent={DETAILED_EMPTY[s.empty](refresh)}
     />
   );
 }
