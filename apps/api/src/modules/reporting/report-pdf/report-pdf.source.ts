@@ -1,6 +1,7 @@
 import type { Attendance, Grade, Program } from '@ab/catalog';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
+import { onPackage, PACKAGE_RULE } from '@/common/db/on-package';
 import { packageNOf, slotPackagesOf } from './file-name';
 import type { PdfAttachmentRow } from './render/pdf-files.types';
 import type { SlotPackage } from './render/pdf-model';
@@ -118,11 +119,11 @@ export class ReportPdfSource {
     };
   }
 
-  /** Completed lessons of the student that started before `startsAt` (R-LES-03 fallback). */
+  /** Completed private lessons of the student before `startsAt` (R-LES-03 fallback). */
   private async completedBefore(studentId: string, startsAt: string): Promise<number> {
-    const { count, error } = await this.db
-      .from('lesson_students')
-      .select('lesson_id, lessons!inner(starts_at, status)', { count: 'exact', head: true })
+    const select = `lesson_id, lessons!inner(starts_at, status, ${PACKAGE_RULE})` as const;
+    const read = this.db.from('lesson_students').select(select, { count: 'exact', head: true });
+    const { count, error } = await onPackage(read, 'lessons')
       .eq('student_id', studentId)
       .eq('lessons.status', 'completed')
       .lt('lessons.starts_at', startsAt);

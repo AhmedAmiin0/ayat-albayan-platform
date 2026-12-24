@@ -3,7 +3,7 @@ import {
   type PortalLessonFamily,
   type PortalLessonRequest,
 } from '@ab/shared';
-import { isChargeable } from '@ab/schedule';
+import { countsOnPackage, isChargeable } from '@ab/schedule';
 import type { PortalLessonRow, PortalRequestRow } from './portal-lessons.repo';
 
 interface FamilyContext {
@@ -35,10 +35,14 @@ export function latestRequest(
   };
 }
 
-/** More than one student: the family's buttons would act on the others' lesson too. */
-export const isGroupLesson = (row: PortalLessonRow): boolean => row.lesson_students.length > 1;
+/**
+ * More than one student, or a seat in a group course, also when the child is alone in it for now:
+ * the family's buttons would act on the others' lesson too.
+ */
+export const isGroupLesson = (row: PortalLessonRow): boolean =>
+  row.lesson_students.length > 1 || !countsOnPackage(row.rule);
 
-/** `counts` uses the cancel's own rule under late_cancel_hours. */
+/** `counts` uses the cancel's own rule under late_cancel_hours; a seat never takes from the package. */
 export function familyOf(row: PortalLessonRow, ctx: FamilyContext): PortalLessonFamily {
   const excused = row.status === 'excused';
   const own = row.lesson_students.find((s) => s.student_id === ctx.studentId);
@@ -49,7 +53,7 @@ export function familyOf(row: PortalLessonRow, ctx: FamilyContext): PortalLesson
     lateCancelHours: ctx.lateCancelHours,
   });
   return {
-    counts: excused ? (own?.chargeable ?? true) : preview,
+    counts: countsOnPackage(row.rule) && (excused ? (own?.chargeable ?? true) : preview),
     group: isGroupLesson(row),
     request: latestRequest(ctx.requests, row.id),
   };

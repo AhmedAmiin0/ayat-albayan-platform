@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { answerOfRejection, PG_ERRORS } from '@/common/db/testing/db-answer';
 import { fakeDb } from '@/common/db/testing/fake-db';
+import { seatsLeftOut } from '@/common/db/testing/seats-left-out';
 import { dayBounds } from './student-recordings.mapper';
 import { StudentRecordingRepo } from './student-recordings.repo';
 import { joinRow, STUDENT } from './student-recordings.fakes';
@@ -44,6 +45,18 @@ describe('StudentRecordingQueries.page', () => {
       'lessons.starts_at',
       '2026-11-01T00:00:00.000Z',
     ]);
+  });
+});
+
+describe('StudentRecordingRepo.taughtBy', () => {
+  it('a lesson of this teacher with the child; one of a group course does not count', async () => {
+    const f = fakeDb({ lesson_students: [{ data: [{ lesson_id: 'L1' }] }, { data: [] }] });
+    const repo = new StudentRecordingRepo(f.db);
+    const pair = { teacherId: 'T1', studentId: STUDENT };
+    expect([await repo.taughtBy(pair), await repo.taughtBy(pair)]).toEqual([true, false]);
+    expect(eqs(f)).toContainEqual(['student_id', STUDENT]);
+    expect(eqs(f)).toContainEqual(['lessons.teacher_id', 'T1']);
+    expect(seatsLeftOut(f, 'lesson_students', 'lessons.')).toBe(true);
   });
 });
 

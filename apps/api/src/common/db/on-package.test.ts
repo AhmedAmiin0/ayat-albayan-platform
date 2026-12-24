@@ -6,7 +6,7 @@ import { onPackage, PACKAGE_RULE } from './on-package';
 /** A client whose requests go nowhere; `sent` holds the query of each. */
 function client() {
   const sent: URLSearchParams[] = [];
-  const fetch = vi.fn((url: RequestInfo | URL) => {
+  const fetch = vi.fn((url: string | URL | Request) => {
     sent.push(new URL(String(url)).searchParams);
     return Promise.resolve(new Response('[]', { status: 200 }));
   });

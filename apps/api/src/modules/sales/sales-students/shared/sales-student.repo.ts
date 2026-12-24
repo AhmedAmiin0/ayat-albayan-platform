@@ -4,6 +4,7 @@ import { OPEN_LESSON_STATUSES } from '@ab/schedule';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { maybe, rows } from '@/common/db/errors';
+import { onPackage, PACKAGE_RULE } from '@/common/db/on-package';
 import { type SalesScheduleRow, WEEKLY_RULE_COLUMNS, type WeeklyRuleRow } from '@/modules/sales/sales';
 import { TrialDateRepo } from '@/modules/teaching/booking';
 
@@ -50,6 +51,9 @@ export interface LessonFacts {
 const UPCOMING_SELECT =
   'id, starts_at, ends_at, status, makeup_of_id, rule:schedule_rules!lessons_rule_id_fkey(package), teacher:teachers(id, display_name_ar, display_name_en, tz), own:lesson_students!inner(student_id), lesson_students(student:students(id, code, name, tz))' as const;
 
+const PAST_SELECT =
+  `id, starts_at, status, lesson_students!inner(student_id, attendance), ${PACKAGE_RULE}` as const;
+
 const RULE_SELECT = `rule:schedule_rules!inner(${WEEKLY_RULE_COLUMNS})` as const;
 
 interface Window {
@@ -80,11 +84,9 @@ export class SalesStudentRepo {
     return data;
   }
 
-  /** Lessons of the student that started before `now`, newest first, at most ATTENDANCE_LIMIT. */
+  /** Private lessons of the student that started before `now`, newest first, at most ATTENDANCE_LIMIT. */
   async pastLessons(studentId: string, now: Date): Promise<AttendanceRow[]> {
-    const data = rows(await this.db
-      .from('lessons')
-      .select('id, starts_at, status, lesson_students!inner(student_id, attendance)')
+    const data = rows(await onPackage(this.db.from('lessons').select(PAST_SELECT))
       .eq('lesson_students.student_id', studentId)
       .lt('starts_at', now.toISOString())
       .order('starts_at', { ascending: false })

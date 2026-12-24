@@ -1,6 +1,7 @@
 import { COUNTS_FOR_MONEY } from '@ab/money';
 import { describe, expect, it } from 'vitest';
 import { fakeDb, type FakeResult } from '@/common/db/testing/fake-db';
+import { seatsLeftOut } from '@/common/db/testing/seats-left-out';
 import { ReportPdfSource } from './report-pdf.source';
 
 /** A clock before every fixture lesson, since the next lesson is read after the lesson itself. */
@@ -57,6 +58,12 @@ describe('ReportPdfSource — one report and everything around it', () => {
     expect(calls.find((c) => c.table === 'v_package_lessons' && c.method === 'match')?.args).toEqual([
       { lesson_id: 'l1', student_id: 's1' },
     ]);
+  });
+
+  it('the completed-before count leaves out the lessons of a group course', async () => {
+    const f = fakeDb(tables());
+    await new ReportPdfSource(f.db).load('r1', EPOCH);
+    expect(seatsLeftOut(f, 'lesson_students', 'lessons.')).toBe(true);
   });
 
   it('skips the completed-before count when the lesson already has its sequence number', async () => {
