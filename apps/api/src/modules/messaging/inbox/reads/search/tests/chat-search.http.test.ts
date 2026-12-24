@@ -2,6 +2,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import { PHONE } from '@/modules/messaging/inbox/inbox.fakes';
 import { inboxApp } from '@/modules/messaging/inbox/test-app';
 import { refUrl } from '@/modules/messaging/inbox/teacher-ref.fakes';
+import { AT_THE_EDGE, DIGITS, OLD_FILE, TYPED } from './search.fakes';
 
 type App = Awaited<ReturnType<typeof inboxApp>>;
 const OTHER = '+966559999999';
@@ -51,6 +52,36 @@ describe('GET /threads/:phone/search', () => {
     const other = await t.call({ method: 'GET', url: refUrl(OTHER, '/search?q=x'), token: 'teacher' });
     expect([other.statusCode, other.json().code]).toEqual([403, 'not_your_thread']);
     expect(t.search.rows).not.toHaveBeenCalled();
+  });
+
+  /** The same question from two callers: how many hits, and the first snippet. */
+  const ask = async (token: 'teacher' | 'sales', q: string) => {
+    const query = `q=${encodeURIComponent(q)}`;
+    const to = { teacher: refUrl(PHONE, `/search?${query}`), sales: url(PHONE, query) };
+    const page = (await t.call({ method: 'GET', url: to[token], token })).json();
+    return [page.total, page.items[0]?.snippet];
+  };
+
+  it('a teacher who searches digits finds no number typed in a text; sales finds it', async () => {
+    const body = `رقم خالتها ${TYPED} مساءً`;
+    t.search.rows.mockResolvedValue([row(1, { body }), row(2, { media_name: `سجل ${TYPED}.pdf` })]);
+    for (const q of DIGITS) {
+      expect([q, (await ask('teacher', q))[0]]).toEqual([q, 0]);
+      expect([q, (await ask('sales', q))[0]]).toEqual([q, 2]);
+    }
+    expect(await ask('teacher', 'خالتها')).toEqual([1, 'رقم خالتها ••• مساءً']);
+    expect(await ask('teacher', 'سجل')).toEqual([1, 'سجل •••.pdf']);
+  });
+
+  it('a number at the edge of a snippet leaves no digit', async () => {
+    t.search.rows.mockResolvedValue([row(1, { body: AT_THE_EDGE })]);
+    expect((await ask('sales', 'الواجب'))[1]).toMatch(/05599…$/u);
+    expect((await ask('teacher', 'الواجب'))[1]).not.toMatch(/\p{Nd}/u);
+  });
+
+  it('a teacher never finds an old file by its storage link, whatever digits it holds', async () => {
+    t.search.rows.mockResolvedValue([row(1, OLD_FILE)]);
+    expect((await ask('teacher', 'chat-media'))[0]).toBe(0);
   });
 
   it('a guardian is 403; a blank q, a bad cursor or a bad phone is 400', async () => {

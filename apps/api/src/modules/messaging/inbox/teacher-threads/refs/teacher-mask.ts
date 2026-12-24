@@ -50,9 +50,10 @@ function maskAt(value: unknown, at: At): unknown {
 
 /**
  * A teacher's answer from the inbox (docs/71 Part 2, R-TCH-03): every E.164 value becomes the
- * chat's thread ref, wamids and wa.me links become null, a contact name that is only a phone
- * number is null (or masked where a string is required), and error_text loses its digit runs.
- * Message text stays as the family wrote it; a Date or a number passes as is.
+ * chat's thread ref, wamids and wa.me links become null, and a contact name that is only a phone
+ * number is null (or masked where a string is required). A number typed into a text, a template
+ * value, a file name or a longer name becomes the mask: the family still gets the text as it was
+ * written, only what the teacher reads changes. A Date or a number passes as is.
  */
 export function maskForTeacher(body: unknown, keys: ThreadKeys): unknown {
   return maskAt(body, { key: '', keys });
