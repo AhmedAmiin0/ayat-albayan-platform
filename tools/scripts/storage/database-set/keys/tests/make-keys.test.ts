@@ -3,7 +3,7 @@ import { createHmac, createPrivateKey, createPublicKey } from 'node:crypto';
 import { test } from 'node:test';
 import { compose } from '../../testing/set.ts';
 import { makeKeys } from '../index.ts';
-import { checkingListSchema, signingListSchema, tokenSchema } from '../make-keys.schemas.ts';
+import { checkingListSchema, signingListSchema, tokenSchema } from '../make-keys/index.ts';
 
 const ADDRESS = { api: 'http://127.0.0.1:54321', database: 54322 };
 const { env, status } = makeKeys(ADDRESS);

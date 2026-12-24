@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { parse } from 'yaml';
 import { z } from 'zod';
-import type { GatewayRights } from '../testing/gateway.schemas.ts';
-import { KEYS, runGateway } from '../testing/gateway.ts';
+import type { GatewayRights } from '../testing/gateway/index.ts';
+import { KEYS, runGateway } from '../testing/gateway/index.ts';
 import { compose, envLines, setFile } from '../testing/set.ts';
 
 const RBAC = 'envoy.filters.http.rbac';

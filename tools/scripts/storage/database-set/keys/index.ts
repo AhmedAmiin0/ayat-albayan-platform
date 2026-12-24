@@ -1,1 +1,1 @@
-export { makeKeys } from './make-keys.ts';
+export { makeKeys } from './make-keys/index.ts';

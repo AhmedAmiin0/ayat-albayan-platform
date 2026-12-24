@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { parse } from 'yaml';
 import { listenerSchema } from './gateway.schemas.ts';
 import type { GatewayRun } from './gateway.types.ts';
-import { SET_FOLDER } from './set.ts';
+import { SET_FOLDER } from '../set.ts';
 
 export const KEYS = { ANON_KEY: 'public.old_key-1', SERVICE_ROLE_KEY: 'service.old_key-2' };
 

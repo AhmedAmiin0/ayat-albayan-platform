@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { envLines, ROOT } from '../../testing/set.ts';
-import { signingListSchema, statusSchema } from '../make-keys.schemas.ts';
+import { signingListSchema, statusSchema } from '../make-keys/index.ts';
 
 const CLI = fileURLToPath(new URL('../cli.ts', import.meta.url));
 const listOf = (text: string): unknown => JSON.parse(text.replace(/^'|'$/g, ''));

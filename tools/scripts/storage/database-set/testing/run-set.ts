@@ -1,8 +1,8 @@
 // Runs a script of deploy/database with a stand-in for docker: no test starts a container.
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { makeKeys } from '../keys/index.ts';
 import type { SetInput, SetRun } from './run-set.types.ts';
 import { envLines, SET_FOLDER } from './set.ts';
@@ -15,21 +15,32 @@ const keysText = (): string =>
     .map(([name, value]) => `${name}=${value}\n`)
     .join('');
 
-const USUAL = { docker: GOOD, env: {}, keys: (text: string) => text, keysMode: 0o600 };
+const USUAL: Required<SetInput> = {
+  docker: GOOD,
+  programs: {},
+  files: {},
+  args: [],
+  env: {},
+  keys: (text) => text,
+  keysMode: 0o600,
+};
 
 export function runSet(script: string, input: SetInput = {}): SetRun {
-  const { docker, env, keys, keysMode } = { ...USUAL, ...input };
+  const { docker, programs, files, args, env, keys, keysMode } = { ...USUAL, ...input };
   const folder = mkdtempSync(join(tmpdir(), 'database-set-'));
   const at = (name: string): string => join(folder, name);
   const text = keys(keysText());
   writeFileSync(at('keys.env'), text);
   spawnSync('chmod', [keysMode.toString(8), at('keys.env')]);
   writeFileSync(at('calls'), '');
-  writeFileSync(at('docker'), `#!/bin/sh\necho "$*" >> "$TRIAL/calls"\n${docker}\n`, {
-    mode: 0o755,
-  });
-  writeFileSync(at('sleep'), '#!/bin/sh\n', { mode: 0o755 });
-  const { status, stdout, stderr } = spawnSync('bash', [join(SET_FOLDER, script)], {
+  const standIns = { docker: `echo "$*" >> "$TRIAL/calls"\n${docker}`, sleep: '', ...programs };
+  for (const [name, body] of Object.entries(standIns))
+    writeFileSync(at(name), `#!/bin/sh\n${body}\n`, { mode: 0o755 });
+  for (const [name, content] of Object.entries(files)) {
+    mkdirSync(dirname(at(name)), { recursive: true });
+    writeFileSync(at(name), content);
+  }
+  const { status, stdout, stderr } = spawnSync('bash', [join(SET_FOLDER, script), ...args], {
     cwd: folder,
     env: {
       PATH: `${folder}:${process.env.PATH ?? ''}`,

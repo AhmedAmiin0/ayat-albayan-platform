@@ -1,6 +1,11 @@
 export interface SetInput {
   /** What the stand-in for docker does after it noted its call: a /bin/sh body. */
   readonly docker?: string;
+  /** More stand-ins: name → /bin/sh body. They note their own calls in $TRIAL/calls. */
+  readonly programs?: Readonly<Record<string, string>>;
+  /** What stands in the trial's folder before the start. */
+  readonly files?: Readonly<Record<string, string>>;
+  readonly args?: readonly string[];
   readonly env?: Readonly<Record<string, string>>;
   /** Changes the lines of a good keys file. */
   readonly keys?: (text: string) => string;
