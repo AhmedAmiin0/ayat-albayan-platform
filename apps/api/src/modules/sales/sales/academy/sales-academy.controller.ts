@@ -54,7 +54,10 @@ export class SalesAcademyController {
     @CurrentUser() user: AuthUser,
   ) {
     const window = boundedWindow(query, MONTH_MAX_RANGE_DAYS);
-    const [range, own] = await Promise.all([this.schedule.range(window), this.academy.ownStudents(user)]);
+    const [range, own] = await Promise.all([
+      this.schedule.range(window),
+      this.academy.ownStudents(user),
+    ]);
     const lessons = range.lessons.map((lesson) => withMine(lesson, own));
     return asResponse(salesAcademyDayRoutes.range.response, { ...range, lessons });
   }

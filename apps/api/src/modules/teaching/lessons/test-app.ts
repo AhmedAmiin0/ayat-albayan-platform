@@ -27,7 +27,8 @@ import { LessonProposalRepo } from './proposals/lesson-proposals.repo';
 import { LessonsRepo } from './lessons.repo';
 import { MonthRepo } from './month/month.repo';
 import { OverviewRepo } from './overview/overview.repo';
-import { CONTACT, LESSON_USERS, lessonRow, TEACHER, TEACHER_ID, verifyLessonUser } from './lessons.fakes';
+import type { LESSON_USERS } from './lessons.fakes';
+import { CONTACT, lessonRow, TEACHER, TEACHER_ID, verifyLessonUser } from './lessons.fakes';
 import { TeacherMeRepo } from './teacher-me/teacher-me.repo';
 import { TeacherCancelPush } from './teacher-me/teacher-cancel.push';
 import { TeacherConfirmRepo } from './teacher-me/teacher-confirm.repo';
@@ -77,7 +78,8 @@ function mocks() {
 export async function lessonsApp() {
   const m = mocks();
   const mod = await Test.createTestingModule({ imports: [messagingRoot(LessonsModule)] })
-    .overrideProvider(PERMISSION_RESOLVER).useValue(systemResolver).overrideProvider(TOKEN_VERIFIER).useValue(verifyLessonUser)
+    .overrideProvider(PERMISSION_RESOLVER).useValue(systemResolver)
+    .overrideProvider(TOKEN_VERIFIER).useValue(verifyLessonUser)
     .overrideProvider(LessonsRepo).useValue(m.lessons)
     .overrideProvider(LessonWriter).useValue(m.writer)
     .overrideProvider(TeachersRepo).useValue(m.teachers)
@@ -88,7 +90,8 @@ export async function lessonsApp() {
     .overrideProvider(TeacherMeRepo).useValue(m.me)
     .overrideProvider(TeacherConfirmRepo).useValue(m.confirms)
     .overrideProvider(TeacherCancelPush).useValue(m.cancelPush)
-    .overrideProvider(OverviewRepo).useValue(m.overview).overrideProvider(MonthRepo).useValue(m.month)
+    .overrideProvider(OverviewRepo).useValue(m.overview)
+    .overrideProvider(MonthRepo).useValue(m.month)
     .overrideProvider(TimeEditRepo).useValue(m.time)
     .overrideProvider(LessonProposalRepo).useValue(m.proposals)
     .overrideProvider(AutoHeldRepo).useValue(m.autoHeld)
