@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ayahRange, joinRanges, placesOf, wordsIn } from '..';
+import { ayahRange, examPart, examPlace, joinRanges, placesOf, wordsIn } from '..';
 import { juzRanges } from '../../../../../reports';
 
 const range = (surah: number, from: number, to: number) => ({ surah, from, to });
@@ -11,6 +11,38 @@ describe('ayahRange', () => {
     expect(ayahRange.safeParse(range(1, 1, 8)).success).toBe(false);
     expect(ayahRange.safeParse(range(1, 5, 4)).success).toBe(false);
     expect(ayahRange.safeParse(range(115, 1, 1)).success).toBe(false);
+    expect(ayahRange.safeParse(range(0, 1, 1)).success).toBe(false);
+    expect(ayahRange.safeParse(range(114, 1, 6)).success).toBe(true);
+  });
+});
+
+describe('examPart', () => {
+  const holds = (part: unknown): boolean => examPart.safeParse(part).success;
+
+  it('names ayahs, at least one run of them', () => {
+    expect(holds({ by: 'ayahs', ranges: [range(1, 1, 7), range(2, 1, 5)] })).toBe(true);
+    expect(holds({ by: 'ayahs', ranges: [] })).toBe(false);
+  });
+
+  it('or says in words what is heard, for any other subject', () => {
+    expect(examPart.parse({ by: 'words', text: ' الدرس الأول ' })).toEqual({
+      by: 'words',
+      text: 'الدرس الأول',
+    });
+    expect(holds({ by: 'words', text: ' ' })).toBe(false);
+    expect(holds({ by: 'words', text: 'ا'.repeat(200) })).toBe(true);
+    expect(holds({ by: 'words', text: 'ا'.repeat(201) })).toBe(false);
+  });
+});
+
+describe('examPlace', () => {
+  it('is one of five, with or without ayahs', () => {
+    const place = { no: 1, range: range(1, 1, 7), skipped: false };
+    expect(examPlace.parse(place)).toEqual(place);
+    const holds = [0, 1, 5, 6].map((no) => examPlace.safeParse({ ...place, no }).success);
+    expect(holds).toEqual([false, true, true, false]);
+    expect(examPlace.safeParse({ ...place, range: null }).success).toBe(true);
+    expect(examPlace.safeParse({ no: 1 }).success).toBe(false);
   });
 });
 
@@ -57,6 +89,17 @@ describe('placesOf', () => {
     const places = placesOf([range(2, 1, 286)]);
     expect(places.length).toBeGreaterThan(70);
     expect(Math.min(...places.map(wordsIn))).toBeGreaterThanOrEqual(32);
+  });
+
+  it('ends a place at 64 words, and lets a rest of 32 words stand by itself', () => {
+    expect(placesOf([range(23, 1, 15)])).toEqual([range(23, 1, 12), range(23, 13, 15)]);
+    expect([range(23, 1, 12), range(23, 13, 15)].map(wordsIn)).toEqual([64, 32]);
+  });
+
+  it('joins a rest of 31 words to the place before it, however many stand before', () => {
+    expect(wordsIn(range(38, 9, 12))).toBe(31);
+    expect(placesOf([range(38, 1, 12)])).toEqual([range(38, 1, 12)]);
+    expect(placesOf([range(2, 1, 15)])).toEqual([range(2, 1, 8), range(2, 9, 15)]);
   });
 
   it('keeps a short surah as one place', () => {

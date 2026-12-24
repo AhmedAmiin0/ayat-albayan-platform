@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chanceOf, mixedOrder } from '.';
+import { chanceOf, mixedOrder, ordersOf } from '.';
 
 const SEEDS = Array.from({ length: 600 }, (_, i) => i * 7919 - 500_000);
 const orders = (count: number) => SEEDS.map((seed) => mixedOrder(count, chanceOf(seed, 1)));
@@ -9,6 +9,12 @@ describe('chanceOf', () => {
     expect(chanceOf(42, 3, 0)).toBe(chanceOf(42, 3, 0));
     const seen = [chanceOf(42), chanceOf(42, 0), chanceOf(42, 3), chanceOf(3, 42), chanceOf(43)];
     expect(new Set(seen).size).toBe(seen.length);
+  });
+
+  it('never changes its numbers: a phone and a server of another version draw alike', () => {
+    expect([chanceOf(42), chanceOf(42, 3, 0), chanceOf(-7, 1)]).toEqual([
+      4_147_366_645, 3_956_725_099, 3_754_261_567,
+    ]);
   });
 
   it('is a whole number from 0 below 2^32, for negative seeds too', () => {
@@ -38,8 +44,14 @@ describe('mixedOrder', () => {
 
   it('numbers all orders once, the written one first', () => {
     const all = [0, 1, 2, 3, 4, 5].map((rank) => mixedOrder(3, rank));
-    expect(all[0]).toEqual([0, 1, 2]);
-    expect(new Set(all.map(String)).size).toBe(6);
+    expect(all).toEqual([
+      [0, 1, 2],
+      [1, 0, 2],
+      [2, 0, 1],
+      [0, 2, 1],
+      [1, 2, 0],
+      [2, 1, 0],
+    ]);
     expect(mixedOrder(3, 6)).toEqual([0, 1, 2]);
   });
 
@@ -48,5 +60,11 @@ describe('mixedOrder', () => {
     const counts = [...new Set(seen)].map((order) => seen.filter((one) => one === order).length);
     expect(counts).toHaveLength(6);
     expect(Math.min(...counts)).toBeGreaterThan(70);
+  });
+});
+
+describe('ordersOf', () => {
+  it('counts the orders of so many places', () => {
+    expect([0, 1, 2, 3, 7].map(ordersOf)).toEqual([1, 1, 2, 6, 5040]);
   });
 });

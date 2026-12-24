@@ -35,5 +35,29 @@ describe('answerFits', () => {
     const second = { word: '1:2:3', options: ['1:2:1', '1:2:4', '1:2:3'] };
     const both = { ...verse, gaps: [...verse.gaps, second] };
     expect(answerFits(both, { kind: 'verse', picks: ['1:2:4', '1:2:4'] })).toBe(true);
+    expect(answerFits(both, { kind: 'verse', picks: ['1:2:4', '1:4:3'] })).toBe(false);
+    expect(answerFits(both, { kind: 'verse', picks: ['1:2:4'] })).toBe(false);
+  });
+});
+
+describe('quizAnswer', () => {
+  const holds = (pick: string) => quizAnswer.safeParse({ kind: 'choice', pick }).success;
+
+  it('names an item by its whole key and nothing else', () => {
+    expect(['1', 'zz09abc'].map(holds)).toEqual([true, true]);
+    expect(['', '-1', '1 ', 'zz09abcd', 'أ'].map(holds)).toEqual([
+      false,
+      false,
+      false,
+      false,
+      false,
+    ]);
+  });
+
+  it('keeps a typed answer without the spaces around it', () => {
+    expect(quizAnswer.parse({ kind: 'text', text: ' خمسة ' })).toEqual({
+      kind: 'text',
+      text: 'خمسة',
+    });
   });
 });

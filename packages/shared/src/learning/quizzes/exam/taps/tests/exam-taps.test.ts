@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { examTap, joinTaps, tapWord, undoTap } from '..';
+import { examTap, joinTaps, liveTaps, tapWord, undoTap } from '..';
 import { aTap } from '../../../testing';
 
 const LATER = '2026-12-24T10:05:00.000Z';
@@ -31,6 +31,7 @@ describe('tapWord', () => {
     const taps = [aTap()];
     expect(tapWord(taps, aTap({ kind: 'tajweed' }))).toHaveLength(2);
     expect(tapWord(taps, aTap({ place_no: 2 }))).toHaveLength(2);
+    expect(tapWord(taps, aTap({ word: '1:2:2' }))).toHaveLength(2);
   });
 
   it('counts up without a word: each press is one more', () => {
@@ -46,6 +47,20 @@ describe('undoTap', () => {
     expect(undone).toEqual([first, { ...second, removed_at: LATER }]);
     const none = undoTap(undone, { place_no: 1, kind: first.kind, at: LATER });
     expect(undoTap(none, { place_no: 1, kind: first.kind, at: LATER })).toEqual(none);
+  });
+
+  it('passes over a later tap of another kind or another place', () => {
+    const wanted = aTap();
+    const taps = [wanted, aTap({ place_no: 2 }), aTap({ kind: 'tajweed' })];
+    const undone = undoTap(taps, { place_no: 1, kind: wanted.kind, at: LATER });
+    expect(undone).toEqual([{ ...wanted, removed_at: LATER }, ...taps.slice(1)]);
+  });
+});
+
+describe('liveTaps', () => {
+  it('leaves out what was taken back', () => {
+    const live = aTap();
+    expect(liveTaps([live, aTap({ removed_at: LATER })])).toEqual([live]);
   });
 });
 

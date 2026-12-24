@@ -45,6 +45,12 @@ describe('joinAnswers', () => {
     expect(joinAnswers([fresh], [second, old])).toEqual([fresh, second]);
   });
 
+  it('puts the answers in the order of the questions', () => {
+    const [third, first, second] = [3, 1, 2].map((no) => answer(no, EARLY, 'أ'));
+    if (!third || !first || !second) throw new Error('three answers');
+    expect(joinAnswers([third], [first, second])).toEqual([first, second, third]);
+  });
+
   it('changes nothing when the same is sent twice', () => {
     const stored = [answer(1, EARLY, 'أ')];
     expect(joinAnswers(stored, [answer(1, EARLY, 'ب')])).toEqual(stored);

@@ -9,6 +9,7 @@ describe('questionPart', () => {
   it.each([
     text('ما معنى الفلق؟'),
     { t: 'ayah', ayah: '1:2', from: 1, to: 4 },
+    { t: 'ayah', ayah: '1:2', from: 4, to: 4 },
     { t: 'image', media: MEDIA },
     { t: 'sound', media: MEDIA },
   ])('accepts %o', (part) => {

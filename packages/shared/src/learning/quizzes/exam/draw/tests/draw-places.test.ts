@@ -63,6 +63,20 @@ describe('drawPlaces', () => {
     const all = placesOf(PART);
     expect(drawPlaces({ ranges: PART, count: 4, seed: 3, avoid: all })).toHaveLength(4);
   });
+
+  it.each([
+    ['its first ayah', 1, 1],
+    ['its last ayah', 12, 12],
+    ['its middle', 5, 6],
+  ])('takes a place as heard when only %s was', (_, from, to) => {
+    const ranges = [{ surah: 23, from: 1, to: 25 }];
+    const [first, ...rest] = placesOf(ranges);
+    expect(first).toEqual({ surah: 23, from: 1, to: 12 });
+    const drawn = SEEDS.flatMap((seed) =>
+      drawPlaces({ ranges, count: 1, seed, avoid: [{ surah: 23, from, to }] }),
+    );
+    expect(new Set(drawn.map(nameOf))).toEqual(new Set(rest.map(nameOf)));
+  });
 });
 
 describe('swapPlace', () => {
@@ -84,6 +98,14 @@ describe('swapPlace', () => {
     const places = ranges.slice(0, 3);
     const plan = { ranges, count: 3, seed: 4 };
     expect(swapPlace(plan, places, 1)?.map(({ surah }) => surah)).toEqual([110, 111, 112]);
+  });
+
+  it('changes the last place too, and sorts inside one surah', () => {
+    const ranges = [{ surah: 2, from: 1, to: 40 }];
+    const [one, two, three] = placesOf(ranges);
+    if (!one || !two || !three) throw new Error('three places');
+    const plan = { ranges: [one, two, three], count: 1, seed: 4 };
+    expect(swapPlace(plan, [two, three], 2)).toEqual([one, two]);
   });
 
   it('has nothing to give when every place is taken or the number is wrong', () => {

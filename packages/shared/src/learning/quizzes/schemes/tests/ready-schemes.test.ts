@@ -24,6 +24,16 @@ describe('the ready schemes', () => {
     },
   );
 
+  it('are named in both languages, each its own way', () => {
+    const { names } = readyScheme('basic');
+    expect(names).toEqual({ ar: 'الأساسي', en: 'Basic' });
+    for (const lang of ['ar', 'en'] as const) {
+      const all = READY_SCHEMES.map((scheme) => scheme.names[lang]);
+      expect(all.every((name) => name.length > 3)).toBe(true);
+      expect(new Set(all).size).toBe(all.length);
+    }
+  });
+
   it('take off what the plan names', () => {
     expect(costs('basic')).toEqual({ mistake: 2, helped: 1 });
     expect(costs('quran_basic')).toEqual({ prompted: 2, alerted: 1, tajweed: 0.5 });

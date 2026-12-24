@@ -28,6 +28,15 @@ describe('correctionRefusal: only the right answer may change', () => {
     expect(refusal(before, after)).toBeNull();
   });
 
+  it('allows the offered words in another order, and refuses another word', () => {
+    const verse = aQuestion('verse');
+    const [gap] = verse.gaps;
+    if (!gap) throw new Error('one gap');
+    const offered = (options: string[]) => ({ ...verse, gaps: [{ ...gap, options }] });
+    expect(refusal(verse, offered([...gap.options].reverse()))).toBeNull();
+    expect(refusal(verse, offered(['1:2:4', '1:2:2', '1:2:1']))).toBe('questions_changed');
+  });
+
   it('refuses another number of questions', () => {
     const [one, two] = [aQuiz().ask('choice').build(), aQuiz().ask('choice').ask('text').build()];
     expect(correctionRefusal(one, two)).toBe('questions_changed');
@@ -69,5 +78,7 @@ describe('after a correction', () => {
     expect(afterCorrection(old, worse, false)).toEqual(worse);
     expect(afterCorrection(old, better, true)).toEqual(better);
     expect(afterCorrection(old, better, false)).toEqual(better);
+    const same = { points: 8, out_of: 20 };
+    expect(afterCorrection(old, same, true)).toEqual(same);
   });
 });

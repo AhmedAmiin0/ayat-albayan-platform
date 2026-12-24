@@ -32,6 +32,11 @@ describe('toRepeat', () => {
     ]);
   });
 
+  it('names no ayah for a press without a word beside marked words', () => {
+    const taps = [aTap({ word: null }), aTap({ word: '78:4:1' })];
+    expect(toRepeat({ places: PLACES, taps, lost: [] })).toEqual([{ surah: 78, from: 1, to: 16 }]);
+  });
+
   it('leaves out what was taken back or skipped', () => {
     const taps = [aTap({ word: '78:4:1', removed_at: '2026-12-24T10:09:00.000Z' })];
     expect(toRepeat({ places: PLACES, taps, lost: [] })).toEqual([]);

@@ -12,6 +12,10 @@ const PARTS: QuestionPart[] = [
   { t: 'ayah', ayah: '1:2', from: 1, to: 3 },
   { t: 'image', media: MEDIA },
   { t: 'sound', media: MEDIA },
+  { t: 'image', media: MEDIA.replace('3', '4') },
+  { t: 'sound', media: MEDIA.replace('3', '4') },
+  { t: 'ayah', ayah: '1:2', from: 1, to: 12 },
+  { t: 'ayah', ayah: '1:2', from: 11, to: 2 },
 ];
 
 describe('itemKey', () => {

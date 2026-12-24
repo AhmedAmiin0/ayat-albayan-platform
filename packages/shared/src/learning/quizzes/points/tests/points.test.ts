@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fromQuarters, isSum, reaches, toQuarters } from '..';
+import { fromQuarters, isSum, pointsSum, reaches, toQuarters } from '..';
 
 describe('quarter points', () => {
   it.each([
@@ -10,6 +10,22 @@ describe('quarter points', () => {
   ])('keeps %s points as %s whole quarters', (points, quarters) => {
     expect(toQuarters(points)).toBe(quarters);
     expect(fromQuarters(quarters)).toBe(points);
+  });
+});
+
+describe('pointsSum', () => {
+  it.each([
+    [0, true],
+    [4000, true],
+    [4001, false],
+    [-1, false],
+    [0.5, false],
+  ])('holds %s quarters: %s', (points, holds) => {
+    expect(pointsSum.safeParse({ points, out_of: 4000 }).success).toBe(holds);
+  });
+
+  it('needs both numbers', () => {
+    expect(pointsSum.safeParse({ points: 1 }).success).toBe(false);
   });
 });
 

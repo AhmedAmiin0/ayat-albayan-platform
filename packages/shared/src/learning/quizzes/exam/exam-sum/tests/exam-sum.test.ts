@@ -60,6 +60,21 @@ describe('examSumOf', () => {
     expect(points(lossy, tapsOf({ 1: { soft: 4 }, 2: { soft: 1 } }))).toBe(74);
   });
 
+  it('takes a lost place from its own part only, whichever kind stands first', () => {
+    const scheme = aScheme()
+      .tapsPart('second', 80)
+      .kind({ key: 'soft', part: 'second' })
+      .loseAfter('soft', 1)
+      .build();
+    const { parts } = examSumOf({
+      scheme,
+      places: places(4),
+      taps: tapsOf({ 1: { soft: 2, helped: 1 } }),
+      given: {},
+    });
+    expect(parts.map((part) => part.points)).toEqual([396, 60]);
+  });
+
   it('counts free taps anew in each place when the scheme says so', () => {
     const scheme = aScheme().kind({ key: 'soft', free: 2, free_per: 'place' }).build();
     expect(points(scheme, tapsOf({ 1: { soft: 3 }, 2: { soft: 3 }, 3: { soft: 1 } }))).toBe(98);

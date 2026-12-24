@@ -67,6 +67,9 @@ describe('a verse question', () => {
     const [gap] = verse.gaps;
     const other = { word: '2:255:1', options: ['2:255:1', '2:255:2', '2:255:3'] };
     expect(issuesOf({ ...verse, gaps: [other] })).toEqual(['gap_outside']);
+    expect(issuesOf({ ...verse, gaps: [gap, other] })).toEqual(['gap_outside']);
+    const second = { word: '1:2:3', options: ['1:2:3', '1:2:1', '1:2:2'] };
+    expect(issuesOf({ ...verse, gaps: [gap, second] })).toEqual([]);
     expect(issuesOf({ ...verse, gaps: [gap, gap] })).toEqual(['same_item']);
   });
 

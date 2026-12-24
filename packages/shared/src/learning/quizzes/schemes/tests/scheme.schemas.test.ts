@@ -41,6 +41,44 @@ describe('schemeBody', () => {
     expect(schemeBody.safeParse({ ...body, [field]: many }).success).toBe(false);
   });
 
+  it.each([
+    ['places', true],
+    ['p2_x', true],
+    ['', false],
+    ['2p', false],
+    ['Places', false],
+    ['pla ces', false],
+    [`p${'a'.repeat(24)}`, false],
+  ])('takes «%s» as a key: %s', (key, holds) => {
+    const [part] = aScheme().build().parts;
+    const { kinds } = aScheme().build();
+    const body = {
+      ...aScheme().build(),
+      parts: [{ ...part, key }],
+      kinds: kinds.map((kind) => ({ ...kind, part: key })),
+    };
+    expect(schemeBody.safeParse(body).success).toBe(holds);
+  });
+
+  it('refuses a name or a sign that is only spaces', () => {
+    const [kind] = aScheme().build().kinds;
+    const withKind = (over: object) =>
+      schemeBody.safeParse({ ...aScheme().build(), kinds: [{ ...kind, ...over }] }).success;
+    expect(withKind({})).toBe(true);
+    expect(withKind({ names: { ar: ' ', en: 'Help' } })).toBe(false);
+    expect(withKind({ sign: ' ' })).toBe(false);
+    expect(withKind({ sign: 'abc' })).toBe(true);
+    expect(withKind({ sign: 'abcd' })).toBe(false);
+  });
+
+  it('says which list is broken, so the editor can point at it', () => {
+    const pathsOf = (body: unknown) =>
+      schemeBody.safeParse(body).error?.issues.map((issue) => issue.path.join('.'));
+    expect(pathsOf(aScheme().kind({ key: 'x', part: 'gone' }).build())).toEqual(['kinds']);
+    expect(pathsOf(aScheme().tapsPart('empty', 40).build())).toEqual(['parts']);
+    expect(pathsOf(aScheme().loseAfter('gone', 3).build())).toEqual(['lose_after']);
+  });
+
   it('refuses a field it does not know', () => {
     expect(schemeBody.safeParse({ ...aScheme().build(), color: 'red' }).success).toBe(false);
   });
