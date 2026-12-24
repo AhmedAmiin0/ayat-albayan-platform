@@ -7,10 +7,11 @@ import { BOOK_ROWS } from './catalog.books';
 import { CRM_ROWS } from './catalog.crm';
 import { MEETING_ROWS } from './catalog.meetings';
 import { SHORT_LINK_ROWS } from './catalog.short-links';
+import { STAFF_ROWS } from './catalog.staff';
 import { SYSTEM_ROWS } from './catalog.system';
 /** Matrix sections, in display order. `self` is never shown: it follows the base role. */
 export const PERMISSION_AREAS = ['people', 'students', 'teachers', 'schedule', 'classroom',
-  'reports', 'messaging', 'crm', 'finance', 'system', 'self'] as const;
+  'reports', 'messaging', 'crm', 'finance', 'hr', 'system', 'self'] as const;
 export type PermissionArea = (typeof PERMISSION_AREAS)[number];
 type Grant = 'teacher' | 'assistant' | 'sales' | 'guardian' | 'student';
 const T: Grant[] = ['teacher'];
@@ -94,6 +95,7 @@ export const PERMISSION_ROWS = [
   // assistant reads her own students' channels without it (sales ownership).
   { key: 'student_channels.monitor', area: 'messaging', grants: [] },
   ...CRM_ROWS,
+  ...STAFF_ROWS,
   { key: 'payments.read', area: 'finance', grants: [] },
   { key: 'payments.write', area: 'finance', grants: [] },
   { key: 'subscriptions.read', area: 'finance', grants: [] },

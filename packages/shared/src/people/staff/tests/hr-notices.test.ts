@@ -1,0 +1,62 @@
+import { describe, expect, it } from 'vitest';
+import ar from '../../../../i18n/ar.json' with { type: 'json' };
+import en from '../../../../i18n/en.json' with { type: 'json' };
+
+const slotsOf = (text: string): string[] =>
+  [...text.matchAll(/\{(\w+)\}/g)].flatMap(([, slot]) => slot ?? []).sort();
+const LANGUAGES = [
+  ['ar', ar.hr],
+  ['en', en.hr],
+] as const;
+
+describe('what a stand-in notice says (docs/81 §5.7)', () => {
+  it('tells the family who teaches, in the words of the board', () => {
+    expect(ar.hr.standIn.notice.family.body).toBe(
+      'ستكون حلقة {student} يوم {day} في موعدها نفسه مع {teacher} هذه المرة فقط.',
+    );
+  });
+
+  it.each(LANGUAGES)('fills the same slots in every language (%s)', (_language, { standIn }) => {
+    const { family, newTeacher, firstTeacher, kept } = standIn.notice;
+    expect([family, newTeacher, firstTeacher, kept].map(({ body }) => slotsOf(body))).toEqual([
+      ['day', 'student', 'teacher'],
+      ['day', 'student', 'time'],
+      ['day', 'student', 'teacher', 'time'],
+      ['day', 'student', 'time'],
+    ]);
+  });
+
+  it.each([
+    ['ar', ar.hr, /إجازة|تغيير موعد|غياب|مرض|سبب|ظرف/],
+    ['en', en.hr, /leave|away|absen|sick|ill\b|moved|reschedul|because|reason/i],
+  ] as const)(
+    'never says «moved», nor that somebody is away, nor why (%s)',
+    (_language, hr, told) => {
+      const { notice, cancelReason } = hr.standIn;
+      const texts = Object.values(notice).flatMap(({ title, body }) => [title, body]);
+      expect([...texts, cancelReason].filter((text) => told.test(text))).toEqual([]);
+    },
+  );
+});
+
+describe('the reminder of a paper that ends', () => {
+  it.each(LANGUAGES)('names neither the person nor the paper (%s)', (_language, { papers }) => {
+    const { title, body } = papers.reminder;
+    expect([slotsOf(title), slotsOf(body)]).toEqual([[], []]);
+  });
+});
+
+describe('the dialog that deletes a paper', () => {
+  it('says what is left of it afterwards', () => {
+    expect([ar.hr.papers.deleteDialog, en.hr.papers.deleteDialog]).toEqual([
+      {
+        gone: 'تُحذف الورقة نهائيًا.',
+        copyStays: 'تُحذف الورقة من المنصة، وتبقى نسخة منها في Google Drive.',
+      },
+      {
+        gone: 'The paper is deleted for good.',
+        copyStays: 'The paper is deleted from the platform. A copy of it stays on Google Drive.',
+      },
+    ]);
+  });
+});

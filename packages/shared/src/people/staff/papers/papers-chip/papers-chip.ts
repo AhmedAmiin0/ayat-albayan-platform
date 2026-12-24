@@ -1,0 +1,67 @@
+import { hasLeft, lastDayState, type AcademyClock } from '../last-day';
+import type { PaperAudience } from '../paper-kinds';
+import { isAccepted, paperLastDay } from '../paper-state';
+import type { PapersChip } from './papers-chip.schemas';
+import type { DatedPaper, PaperKindRule, PaperOwner, PapersInput } from './papers-chip.types';
+
+const IS_MEANT_FOR: Readonly<Record<PaperAudience, (owner: PaperOwner) => boolean>> = {
+  everyone: () => true,
+  teachers: (owner) => owner.is_teacher,
+  abroad: (owner) => owner.lives_abroad === true,
+};
+
+/** Whether a person is asked for a paper of this kind (or may add one, when it is optional). */
+export const isKindFor = (
+  kind: Pick<PaperKindRule, 'audience' | 'active'>,
+  owner: PaperOwner,
+): boolean => kind.active && IS_MEANT_FOR[kind.audience](owner);
+
+const papersOf = (kind: PaperKindRule, { papers }: PapersInput) =>
+  papers.filter((paper) => paper.kind_id === kind.id && isAccepted(paper));
+
+/**
+ * The required kinds meant for the person with no accepted paper at all; an ended one is there.
+ * Nothing is missing for somebody who has left.
+ */
+export const missingKinds = (input: PapersInput, clock: AcademyClock): PaperKindRule[] =>
+  input.kinds.filter(
+    (kind) =>
+      kind.required &&
+      isKindFor(kind, input.owner) &&
+      !hasLeft(input.owner, clock) &&
+      papersOf(kind, input).length === 0,
+  );
+
+/** The kind's longest running paper; one without a last day outlasts all others. */
+function datedOf(kind: PaperKindRule, input: PapersInput, clock: AcademyClock): DatedPaper[] {
+  const held = papersOf(kind, input).map((paper) =>
+    lastDayState(paperLastDay(paper, input.contracts), kind.remind_days, clock),
+  );
+  const [longest] = held
+    .map(({ state, days_left }) => ({ state, days_left: days_left ?? Number.POSITIVE_INFINITY }))
+    .sort((a, b) => b.days_left - a.days_left);
+  const { name_ar, name_en } = kind;
+  return longest === undefined ? [] : [{ ...longest, kind: { name_ar, name_en } }];
+}
+
+function datedChip(input: PapersInput, clock: AcademyClock): PapersChip {
+  const dated = input.kinds
+    .filter((kind) => kind.active)
+    .flatMap((kind) => datedOf(kind, input, clock))
+    .sort((a, b) => a.days_left - b.days_left);
+  const [first] = dated.filter((paper) => paper.state !== 'valid');
+  if (first === undefined) return { state: 'complete' };
+  return first.state === 'ended'
+    ? { state: 'ended', kind: first.kind }
+    : { state: 'ending', kind: first.kind, days_left: first.days_left };
+}
+
+/**
+ * Missing papers first, then the one that ended or ends first (docs/design/hr/Staff.dc.html).
+ * Somebody who has left is always `complete`: there is nothing to ask for.
+ */
+export function papersChip(input: PapersInput, clock: AcademyClock): PapersChip {
+  if (hasLeft(input.owner, clock)) return { state: 'complete' };
+  const count = missingKinds(input, clock).length;
+  return count > 0 ? { state: 'missing', count } : datedChip(input, clock);
+}

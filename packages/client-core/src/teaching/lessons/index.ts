@@ -92,3 +92,4 @@ export {
   type MaterialLessonWords,
   type PanelWindow,
 } from './teacher-panel';
+export * from './stand-in';

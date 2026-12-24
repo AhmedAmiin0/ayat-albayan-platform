@@ -35,6 +35,15 @@ const merged = z.strictObject({ ...contact, merged_id: z.uuid(), by_id: z.uuid()
 const importFinished = z.strictObject({ import_id: z.uuid() });
 /** An admin raised an app's lowest build: its phones get a push to update (0 = off, never sent). */
 const minBuildRaised = z.strictObject({ side: appSideSchema, min_build: z.int().positive() });
+/** The staff file and the lessons of a day off (docs/81-hr-plan). */
+const staffMember = z.strictObject({ member_id: z.uuid() });
+const staffPaper = staffMember.extend({ paper_id: z.uuid() });
+/** `lesson_id` = the lesson the stand-in holds; `time_off_id` null = chosen outside a leave. */
+const standIn = z.strictObject({
+  lesson_id: z.uuid(),
+  from_lesson_id: z.uuid(),
+  time_off_id: z.uuid().nullable(),
+});
 
 /** One schema per kind. `events.probe` only proves the transport end to end. */
 const CATALOGUE = [
@@ -60,6 +69,9 @@ const CATALOGUE = [
   eventOf('contact.merged', merged),
   eventOf('contact.import_finished', importFinished),
   eventOf('app.min_build_raised', minBuildRaised),
+  eventOf('staff_member.changed', staffMember),
+  eventOf('staff_paper.changed', staffPaper),
+  eventOf('lesson.stand_in_set', standIn),
 ] as const;
 
 export const domainEvent = z.discriminatedUnion('kind', CATALOGUE);

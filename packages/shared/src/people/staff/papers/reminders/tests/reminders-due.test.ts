@@ -1,0 +1,82 @@
+import { describe, expect, it } from 'vitest';
+import { remindersDue } from '../reminders-due';
+import { ID, inputOf, kind, on, paper } from './reminders.fixture';
+
+const days = (input: Parameters<typeof remindersDue>[0], today: string) =>
+  remindersDue(input, on(today)).map((due) => due.days);
+
+describe('remindersDue: a paper that ends on 20 February', () => {
+  const input = inputOf({ papers: [paper('p1', { valid_until: '2027-02-20' })] });
+
+  it.each([
+    ['the day before the first reminder', '2026-12-21', []],
+    ['the first reminder day', '2026-12-22', [60]],
+    ['a run missed on it, the next day', '2026-12-23', [60]],
+    ['the day before the second', '2027-01-20', [60]],
+    ['the second reminder day', '2027-01-21', [30]],
+    ['the day before the last', '2027-02-19', [30]],
+    ['the last day', '2027-02-20', [0]],
+    ['the day after it', '2027-02-21', []],
+  ])('%s', (_label, today, expected) => {
+    expect(days(input, today)).toEqual(expected);
+  });
+
+  it('keeps one key for a reminder day, however late the run', () => {
+    const keys = ['2026-12-22', '2026-12-23', '2027-01-20', '2027-01-21'].map(
+      (today) => remindersDue(input, on(today))[0]?.key,
+    );
+    expect(keys).toEqual([
+      'staff_paper_ends:p1:2026-12-22',
+      'staff_paper_ends:p1:2026-12-22',
+      'staff_paper_ends:p1:2026-12-22',
+      'staff_paper_ends:p1:2027-01-21',
+    ]);
+  });
+
+  it('starts again when the last day moves', () => {
+    const later = inputOf({ papers: [paper('p1', { valid_until: '2027-02-21' })] });
+    expect(remindersDue(later, on('2026-12-23'))[0]?.key).toBe('staff_paper_ends:p1:2026-12-23');
+  });
+
+  it("counts the academy's day, not UTC's", () => {
+    const night = { now: new Date('2027-02-19T21:30:00Z'), tz: 'Asia/Riyadh' };
+    expect(remindersDue(input, night)).toEqual([
+      {
+        about: 'paper',
+        id: 'p1',
+        last_day: '2027-02-20',
+        days: 0,
+        key: 'staff_paper_ends:p1:2027-02-20',
+      },
+    ]);
+  });
+
+  it('a kind without reminders still tells the last day, once', () => {
+    const quiet = { ...input, kinds: [kind(ID.identity, { remind_days: [] })] };
+    expect([days(quiet, '2027-02-19'), days(quiet, '2027-02-20')]).toEqual([[], [0]]);
+    const zero = { ...input, kinds: [kind(ID.identity, { remind_days: [7, 0] })] };
+    expect(days(zero, '2027-02-20')).toEqual([0]);
+  });
+});
+
+describe('remindersDue: who and what stays silent', () => {
+  const ending = paper('p1', { valid_until: '2027-01-11' });
+  const TODAY = '2026-12-22';
+
+  it.each([
+    ['a paper without a last day', { papers: [paper('p1')] }],
+    [
+      'a paper the office has not accepted',
+      { papers: [paper('p1', { valid_until: '2027-01-11', accepted_at: null })] },
+    ],
+    ['a kind switched off', { papers: [ending], kinds: [kind(ID.identity, { active: false })] }],
+    ['a kind that is not there', { papers: [ending], kinds: [] }],
+    ['somebody who has left', { papers: [ending], ended_on: '2026-12-21' }],
+  ])('%s', (_label, given) => {
+    expect(days(inputOf(given), TODAY)).toEqual([]);
+  });
+
+  it('still tells of somebody on the last day of work', () => {
+    expect(days(inputOf({ papers: [ending], ended_on: TODAY }), TODAY)).toEqual([30]);
+  });
+});
