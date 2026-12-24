@@ -37,6 +37,16 @@ describe('crumbsFor', () => {
     ]);
   });
 
+  it('the lessons in a leave sit under the teachers, with no row of their own in the menu', () => {
+    const trail = [
+      { label: t.nav.teachers, to: '/admin/teachers' },
+      { label: t.hr.standIn.web.title },
+    ];
+    expect(crumbsFor('/admin/leave-lessons')).toEqual(trail);
+    expect(crumbsFor('/admin/leave-lessons/o1')).toEqual(trail);
+    expect(ADMIN_NAV_ITEMS.some((item) => item.to.includes('leave-lessons'))).toBe(false);
+  });
+
   it('has none outside /admin or for unknown sections', () => {
     expect(crumbsFor('/teacher')).toEqual([]);
     expect(crumbsFor('/admin/nope')).toEqual([]);

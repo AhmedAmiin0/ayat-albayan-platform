@@ -17,8 +17,13 @@ import { useNavCounts } from '@/components/shell/nav/use-nav-counts';
 
 const ACCOUNT_TITLE = { to: '/account', label: t.account.title };
 
-/** The booking wizard opens from several pages, so it needs its own title. */
-const ADMIN_TITLES = [...ADMIN_NAV_ITEMS, { to: '/admin/book', label: t.booking.title }, ACCOUNT_TITLE];
+/** Pages with no nav row: the booking wizard, and the lessons in a leave. */
+const ADMIN_TITLES = [
+  ...ADMIN_NAV_ITEMS,
+  { to: '/admin/book', label: t.booking.title },
+  { to: '/admin/leave-lessons', label: t.hr.standIn.web.title },
+  ACCOUNT_TITLE,
+];
 const TEACHER_TITLES = [
   ...TEACHER_NAV_ITEMS,
   { to: '/teacher/report', label: t.reports.formTitle },

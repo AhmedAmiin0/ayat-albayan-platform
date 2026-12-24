@@ -51,6 +51,13 @@ describe('pagePermission', () => {
     expect(adminRedirect(me('contacts.read'), '/admin/contacts/import')).toBe('/admin/contacts');
   });
 
+  it('the lessons in a leave need lessons.write, and are never where somebody lands', () => {
+    expect(pagePermission('/admin/leave-lessons')).toBe('lessons.write');
+    expect(pagePermission('/admin/leave-lessons/o1')).toBe('lessons.write');
+    expect(adminRedirect(me('lessons.read'), '/admin/leave-lessons')).toBe('/admin/schedule');
+    expect(firstAllowedPage(me('contacts.read', 'lessons.write'))).toBe('/admin/contacts');
+  });
+
   it('does not confuse prefixes and leaves unknown paths open', () => {
     expect(pagePermission('/admin/paymentsx')).toBeNull();
     expect(pagePermission('/teacher')).toBeNull();

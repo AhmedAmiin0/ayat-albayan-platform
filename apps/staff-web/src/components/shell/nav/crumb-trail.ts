@@ -11,6 +11,8 @@ export interface Crumb {
 interface Section {
   label: string;
   profile?: string;
+  /** The page it is opened from; default the dashboard. */
+  under?: Crumb;
 }
 
 /** Each nav page under its nav name, so the trail, the nav and the heading agree (docs/65 UX-9). */
@@ -23,6 +25,10 @@ const SECTIONS: Record<string, Section> = {
   students: { label: t.nav.students, profile: t.students.profile },
   teachers: { label: t.nav.teachers, profile: t.teachers.profile },
   book: { label: t.booking.title },
+  'leave-lessons': {
+    label: t.hr.standIn.web.title,
+    under: { label: t.nav.teachers, to: '/admin/teachers' },
+  },
 };
 
 /** /admin/students/$id/reports[/$lessonId]: the report history, or one report. */
@@ -41,5 +47,5 @@ export function crumbsFor(pathname: string): Crumb[] {
   if (id && s.profile && (section === 'students' || section === 'teachers')) {
     return [{ label: s.label, to: `/admin/${section}` }, { label: s.profile }];
   }
-  return [{ label: t.nav.dashboard, to: '/admin' }, { label: s.label }];
+  return [s.under ?? { label: t.nav.dashboard, to: '/admin' }, { label: s.label }];
 }

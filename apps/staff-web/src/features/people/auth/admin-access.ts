@@ -32,11 +32,12 @@ export const ADMIN_PAGES: readonly (readonly [prefix: string, permission: Permis
   ['/admin/activity', 'activity.read'],
   ['/admin/roles', 'roles.manage'],
   ['/admin/users', 'users.read'],
-  // Last: these answer «not found» while the contacts switch is off, so they never are the landing.
+  // Last: these answer «not found» while their part is off, so they never are the landing.
   ['/admin/contacts', 'contacts.read'],
   ['/admin/contacts/tags', 'tags.manage'],
   ['/admin/contacts/fields', 'fields.manage'],
   ['/admin/contacts/import', 'contacts.import'],
+  ['/admin/leave-lessons', 'lessons.write'],
 ];
 
 /** The /admin home is the dashboard. */

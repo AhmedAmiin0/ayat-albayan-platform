@@ -1,13 +1,17 @@
 import { USER_ROLES } from '@ab/catalog';
+import { t } from '@ab/web-kit';
 import type { ReactNode } from 'react';
 import { render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { AdminShell, AssistantShell, PortalShell, SalesShell, SHELL_OF, TeacherShell } from '@/components/shell/nav/SectionShells/SectionShells';
 
 const inboxRealtime = vi.hoisted(() => vi.fn<(enabled: boolean) => void>());
-const appShell = vi.hoisted(() =>
-  vi.fn<(props: { wide?: boolean; unread?: number }) => null>(() => null),
-);
+interface Shown {
+  wide?: boolean;
+  unread?: number;
+  titles?: { to: string; label: string }[];
+}
+const appShell = vi.hoisted(() => vi.fn<(props: Shown) => null>(() => null));
 vi.mock('@/components/shell/layout/AppShell', () => ({ AppShell: appShell }));
 vi.mock('@ab/web-kit/auth/use-permissions', () => ({ usePermissions: () => ({ permissions: [], can: () => true }) }));
 vi.mock('@/features/sales/sales/use-sales-unread', () => ({ useSalesUnread: () => 7 }));
@@ -64,5 +68,13 @@ describe('the tab title (docs/65 UX-9)', () => {
     expect(appShell.mock.lastCall?.[0].unread).toBe(7);
     render(<AdminShell />);
     expect(appShell.mock.lastCall?.[0].unread).toBeUndefined();
+  });
+
+  it('the pages of the lessons in a leave have a title, though the menu has no row for them', () => {
+    render(<AdminShell />);
+    expect(appShell.mock.lastCall?.[0].titles).toContainEqual({
+      to: '/admin/leave-lessons',
+      label: t.hr.standIn.web.title,
+    });
   });
 });
