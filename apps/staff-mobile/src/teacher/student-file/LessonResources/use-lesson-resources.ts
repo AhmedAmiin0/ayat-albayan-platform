@@ -1,5 +1,10 @@
-import { uploadProblem } from '@ab/client-core';
-import { t, type ChannelPickedFile } from '@ab/mobile-kit';
+import {
+  resourceProblem,
+  ResourceUploadError,
+  uploadProblem,
+  type ChannelFileFields,
+} from '@ab/client-core';
+import { t, type ChannelMediaPort, type ChannelPickedFile } from '@ab/mobile-kit';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useStaffChannelMedia } from '@/student-file';
@@ -13,7 +18,12 @@ const fileOf = (f: ChannelPickedFile) => ({
   size: f.size,
   body: f.bytes,
 });
-type Pick = (() => Promise<ChannelPickedFile | null>) | undefined;
+type Pick = ChannelMediaPort['pickPdf'];
+
+const check = (file: ChannelFileFields) => {
+  const problem = resourceProblem({ kind: 'file', ...file });
+  if (problem) throw new ResourceUploadError(problem);
+};
 
 /** Her materials on the lesson from the phone's pickers and microphone; each posts a chat card. */
 export function useLessonResources({ lessonId }: LessonResourcesProps): LessonResourcesView {
@@ -35,7 +45,7 @@ export function useLessonResources({ lessonId }: LessonResourcesProps): LessonRe
   };
   const open = (pick: NonNullable<Pick>) => {
     clear();
-    void pick().then(picked, setPickError);
+    void pick(check).then(picked, setPickError);
   };
   const fromPicker = (pick: Pick) => (pick ? () => open(pick) : null);
   const problem = pickError ?? upload.error;

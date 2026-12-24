@@ -1,11 +1,17 @@
-import { newClientId, type ChannelRef } from '@ab/client-core';
+import {
+  ChannelFileError,
+  channelFileProblem,
+  newClientId,
+  type ChannelFileFields,
+  type ChannelRef,
+} from '@ab/client-core';
 import { useState } from 'react';
-import { useChannelMedia, type ChannelPickedFile } from '../media-port';
+import { useChannelMedia, type ChannelFileCheck, type ChannelPickedFile } from '../media-port';
 import { fileErrorText } from '../send/channel-file';
 import { useSendFile } from '../send/use-channel-send';
 import type { ComposerReply } from './use-composer';
 
-type Picker = () => Promise<ChannelPickedFile | null>;
+type Picker = (check: ChannelFileCheck) => Promise<ChannelPickedFile | null>;
 
 /** A source the app's port offers, as a tap; absent → no tile. */
 const tapOf = (picker: Picker | undefined, pick: (p: Picker) => Promise<void>) =>
@@ -27,9 +33,14 @@ export function useAttach(ref: ChannelRef, reply: ComposerReply) {
     const input = { file, clientId: newClientId(), replyToId: reply.id ?? undefined };
     send.mutate(input, { onSuccess: reply.done });
   };
+  const check = (file: ChannelFileFields) => {
+    setLast(file.mime);
+    const problem = channelFileProblem(file);
+    if (problem) throw new ChannelFileError(problem);
+  };
   const pick = (picker: Picker) => {
     setPickError(null);
-    return picker().then((file) => {
+    return picker(check).then((file) => {
       if (file) sendFile(file);
     }, setPickError);
   };

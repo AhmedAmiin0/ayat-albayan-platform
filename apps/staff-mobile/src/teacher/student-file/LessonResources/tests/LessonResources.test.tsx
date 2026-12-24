@@ -1,4 +1,5 @@
 import { fireEvent, screen } from '@testing-library/react-native';
+import type { ChannelFileFields } from '@ab/client-core';
 import { t } from '@ab/mobile-kit';
 import { freshQueryClient, renderWithQuery } from '@ab/mobile-kit/testing';
 import { mockCall } from '@ab/testing/mock-call';
@@ -15,7 +16,7 @@ jest.mock('@/core/lib/http/upload-slot', () => ({
   uploadSigned: (...args: unknown[]) => mockUpload(...args),
 }));
 jest.mock('@/student-file', () => ({
-  useStaffChannelMedia: () => ({ pickPdf: () => mockPickPdf() }),
+  useStaffChannelMedia: () => ({ pickPdf: (check: unknown) => mockPickPdf(check) }),
 }));
 
 const r = t.teacherLessonPanel.resources;
@@ -79,6 +80,23 @@ test('a PDF the phone cannot read says so, nothing is sent', async () => {
   await show();
   await fireEvent.press(await screen.findByText(r.addPdf));
   expect(await screen.findByText(r.problems.failed)).toBeOnTheScreen();
+  expect(mockApi.writes()).toHaveLength(0);
+});
+
+test('a PDF is judged by the materials’ cap (20 MB, not the chat’s 15) before it is read', async () => {
+  const MiB = 1024 * 1024;
+  const pdf = { name: 'واجب.pdf', mime: 'application/pdf' };
+  const allowed = jest.fn();
+  mockPickPdf.mockImplementation(async (check: (f: ChannelFileFields) => void) => {
+    check({ ...pdf, size: 16 * MiB });
+    allowed();
+    check({ ...pdf, size: 21 * MiB });
+    return null;
+  });
+  await show();
+  await fireEvent.press(await screen.findByText(r.addPdf));
+  expect(await screen.findByText(r.problems.too_large)).toBeOnTheScreen();
+  expect(allowed).toHaveBeenCalledTimes(1);
   expect(mockApi.writes()).toHaveLength(0);
 });
 

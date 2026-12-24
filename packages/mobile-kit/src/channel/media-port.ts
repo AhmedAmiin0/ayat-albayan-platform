@@ -1,3 +1,4 @@
+import type { ChannelFileFields } from '@ab/client-core';
 import { createContext, use } from 'react';
 
 // What the chat needs from the phone that the kit does not carry (docs/31 §2): a picker, the
@@ -16,6 +17,12 @@ export interface ChannelPickedFile {
   /** A voice note's length. */
   durationMs?: number;
 }
+
+/**
+ * The screen's own rule (its types and size caps differ: chat, lesson materials), which throws its
+ * refusal. A picker that knows the size asks it before the bytes are read into memory.
+ */
+export type ChannelFileCheck = (file: ChannelFileFields) => void;
 
 export interface ChannelVoiceStatus {
   playing: boolean;
@@ -44,7 +51,7 @@ export interface ChannelMediaPort {
   pickPhoto?: () => Promise<ChannelPickedFile | null>;
   /** A photo taken now with the camera (its permission asked by the app). */
   pickCamera?: () => Promise<ChannelPickedFile | null>;
-  pickPdf?: () => Promise<ChannelPickedFile | null>;
+  pickPdf?: (check: ChannelFileCheck) => Promise<ChannelPickedFile | null>;
   recorder?: ChannelRecorder;
   /** Saved photos open in the kit's viewer instead of another app (the family app). */
   photosInApp?: boolean;

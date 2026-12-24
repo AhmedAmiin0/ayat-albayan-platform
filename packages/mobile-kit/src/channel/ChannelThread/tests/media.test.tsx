@@ -88,6 +88,23 @@ test('a file the phone cannot read says so and sends nothing; the next pick clea
   await waitFor(() => expect(screen.queryByText(c.media.failed)).toBeNull());
 });
 
+test('a PDF over its cap is refused before it is read, with the cap of a PDF', async () => {
+  const read = jest.fn(async () => file({ mime: 'application/pdf', name: 'خطة.pdf' }));
+  const pickPdf: ChannelMediaPort['pickPdf'] = async (check) => {
+    check({ mime: 'application/pdf', name: 'خطة.pdf', size: 15 * 1024 * 1024 + 1 });
+    return read();
+  };
+  await open({ pickPhoto: async () => file({ size: 11 * 1024 * 1024 }), pickPdf });
+  await fireEvent.press(await screen.findByRole('button', { name: c.media.attach }));
+  await fireEvent.press(screen.getByRole('button', { name: c.media.gallery }));
+  expect(await screen.findByText(c.media.tooLarge.replace('{n}', '10'))).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: c.media.attach }));
+  await fireEvent.press(screen.getByRole('button', { name: c.media.document }));
+  expect(await screen.findByText(c.media.tooLarge.replace('{n}', '15'))).toBeTruthy();
+  expect(read).not.toHaveBeenCalled();
+  expect(mockApi.writes().filter((w) => w.path.startsWith(`${BASE}/attachments`))).toEqual([]);
+});
+
 test('a voice note: the microphone records, «أرسل» sends it with its length', async () => {
   const voice = file({ mime: 'audio/mp4', name: 'voice.m4a', durationMs: 7200.4 });
   const recorder = {
