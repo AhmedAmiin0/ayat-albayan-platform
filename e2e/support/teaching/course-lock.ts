@@ -20,10 +20,8 @@ export async function waitsOnAdvisory(watch: Sql, pid: number): Promise<boolean>
 }
 
 export async function grantedAdvisory(watch: Sql, pid: number): Promise<number> {
-  return one(
-    await watch<{ n: number }[]>`select count(*)::int as n from pg_locks
-    where pid = ${pid} and locktype = 'advisory' and granted`,
-  ).n;
+  return one(await watch<{ n: number }[]>`select count(*)::int as n from pg_locks
+    where pid = ${pid} and locktype = 'advisory' and granted`).n;
 }
 
 export async function backendPid(sql: Sql): Promise<number> {
@@ -52,16 +50,11 @@ export async function moveLater(tx: Tx, c: Course, rule: string): Promise<void> 
 /** course_pause_start from Riyadh today, open-ended: it begins at once. */
 export async function pauseNow(db: Sql | Tx, c: Course): Promise<string> {
   const p = {
-    student_id: c.student,
-    from_date: await riyadhDay(db, 0),
-    until_date: null,
-    reason: 'اختبار ترتيب الأقفال',
-    actor: c.actor,
+    student_id: c.student, from_date: await riyadhDay(db, 0), until_date: null,
+    reason: 'اختبار ترتيب الأقفال', actor: c.actor,
   };
-  return one(
-    await db<{ r: { id: string } }[]>`select public.course_pause_start(
-    ${db.json(p)}) as r`,
-  ).r.id;
+  return one(await db<{ r: { id: string } }[]>`select public.course_pause_start(
+    ${db.json(p)}) as r`).r.id;
 }
 
 export async function resume(db: Sql | Tx, c: Course, pauseId: string): Promise<void> {

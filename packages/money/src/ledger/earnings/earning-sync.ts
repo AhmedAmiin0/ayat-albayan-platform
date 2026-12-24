@@ -2,8 +2,9 @@ import type { Duration } from '@ab/catalog';
 import { earningStatus, type EarningStatus } from './earnings';
 import { lessonCountsForPay, teacherRateFor } from './pay-rule';
 
-// Executable specification of public.sync_teacher_earning (migrations 177, 20261005000200, *_seat_teacher_pay): the database trigger
-// is the only writer, this twin pins its decisions in unit tests (the cloud run has no database).
+// Executable specification of public.sync_teacher_earning (migrations 177, 20261005000200 and
+// *_seat_teacher_pay): the database trigger is the only writer, this twin pins its decisions in
+// unit tests (the cloud run has no database).
 
 export interface SyncLesson {
   status: string;
@@ -51,11 +52,15 @@ function counts(i: SyncInput): boolean {
   );
 }
 
+type RulePay = NonNullable<SyncLesson['rulePay']>;
+
+const minorOf = ({ fixedMinor, headMinor }: RulePay, heads: number): number | undefined =>
+  fixedMinor ?? (headMinor === undefined ? undefined : headMinor * heads);
+
 /** What the rule itself pays for the lesson (rule_pay_for), or null when it carries no pay. */
 function rulePayFor({ rulePay, heads = 0 }: SyncLesson): number | null {
-  const perHead = rulePay?.headMinor === undefined ? null : rulePay.headMinor * heads;
-  const minor = rulePay?.fixedMinor ?? perHead;
-  return minor === null ? null : minor / 100;
+  const minor = rulePay ? minorOf(rulePay, heads) : undefined;
+  return minor === undefined ? null : minor / 100;
 }
 
 /**

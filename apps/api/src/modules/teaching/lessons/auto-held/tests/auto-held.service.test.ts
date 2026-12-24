@@ -7,11 +7,14 @@ import { LessonsSettings } from '@/modules/teaching/lessons/lessons.settings';
 import type { OpenEndedLesson } from '@/modules/teaching/lessons/auto-held/auto-held.plan';
 import type { AutoHeldRepo } from '@/modules/teaching/lessons/auto-held/auto-held.repo';
 import { AutoHeldService } from '@/modules/teaching/lessons/auto-held/auto-held.service';
+import type { VisitRow } from '@/modules/teaching/lessons/auto-held/seat';
+import { bothIn } from '@/modules/teaching/lessons/auto-held/seat/testing';
 import type { OutcomeSettleService } from '@/modules/teaching/lessons/auto-held/outcome-settle.service';
 
 const SETTLED = { held: 1, absent: 2, unresolved: 3, waiting: 0, skipped: 0, lost: 0 };
 
 const NOW = new Date('2026-11-02T12:00:00Z');
+const KID = { student_id: 'kid', student: { tz: 'Asia/Riyadh' } };
 const open = (id: string, over: Partial<OpenEndedLesson> = {}): OpenEndedLesson => ({
   id,
   status: 'scheduled',
@@ -20,12 +23,20 @@ const open = (id: string, over: Partial<OpenEndedLesson> = {}): OpenEndedLesson 
   ...over,
 });
 
-function setup(o: { required?: boolean; lessons?: OpenEndedLesson[]; since?: Date } = {}) {
+interface SetupInput {
+  required?: boolean;
+  lessons?: OpenEndedLesson[];
+  since?: Date;
+  visits?: VisitRow[];
+}
+
+function setup(o: SetupInput = {}) {
   const deps = fakeStore();
   const repo = {
     outcomesSince: vi.fn(async () => o.since ?? new Date('2026-10-01T00:00:00Z')),
     openEnded: vi.fn(async () => o.lessons ?? [open('l1')]),
-    packages: vi.fn(async () => []),
+    packages: vi.fn(async (_ids: readonly string[]) => []),
+    seatVisits: vi.fn(async () => o.visits ?? []),
   };
   const settings = readerOf(LessonsSettings, { lesson_confirmation_required: o.required ?? false });
   const settle = { runOnce: vi.fn(async () => SETTLED) };
@@ -115,5 +126,16 @@ describe('AutoHeldService.runOnce (owner 2026-11-02)', () => {
     const { service, repo } = setup({ since });
     await service.runOnce(NOW);
     expect(repo.openEnded).toHaveBeenCalledWith({ ...autoHeldWindow(NOW), from: since });
+  });
+
+  it('OFF, a group course: only what was held in the room; its children bring no package', async () => {
+    const group = (id: string) => open(id, { rule: { counted_on: 'seat' }, lesson_students: [KID] });
+    const lessons = [group('in'), group('out'), open('own')];
+    const { service, repo, writer } = setup({ lessons, visits: bothIn('in') });
+    expect(await service.runOnce(NOW)).toMatchObject({ due: 2, held: 2 });
+    expect(repo.packages).toHaveBeenCalledWith(['s1']);
+    expect(repo.seatVisits).toHaveBeenCalledWith(['in', 'out']);
+    const ids = [appliedChange(writer), appliedChange(writer, 1)].map((c) => c?.changes[0]?.id);
+    expect(ids).toEqual(['in', 'own']);
   });
 });

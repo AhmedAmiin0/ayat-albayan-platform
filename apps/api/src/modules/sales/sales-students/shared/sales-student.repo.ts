@@ -84,7 +84,7 @@ export class SalesStudentRepo {
     return data;
   }
 
-  /** Private lessons of the student that started before `now`, newest first, at most ATTENDANCE_LIMIT. */
+  /** The student's private lessons that started before `now`: the newest ATTENDANCE_LIMIT. */
   async pastLessons(studentId: string, now: Date): Promise<AttendanceRow[]> {
     const data = rows(await onPackage(this.db.from('lessons').select(PAST_SELECT))
       .eq('lesson_students.student_id', studentId)

@@ -4,6 +4,7 @@ import { PG_ERRORS } from '@/common/db/testing/db-answer';
 import { fakeDb } from '@/common/db/testing/fake-db';
 import {
   packageNOf,
+  seriesNumberOf,
   slotPackagesOf,
 } from '@/modules/reporting/report-pdf/file-name/lesson-number.repo';
 
@@ -54,5 +55,29 @@ describe('slotPackagesOf: the student packages that hold lesson slots', () => {
   it('a read error throws', async () => {
     const { db } = fakeDb({ subscriptions: [{ error: PG_ERRORS.other }] });
     await expect(slotPackagesOf(db, 's1')).rejects.toThrow();
+  });
+});
+
+describe('seriesNumberOf: the number of a lesson inside its group course', () => {
+  const lesson = { id: 'l1', series_id: 'g1' };
+
+  it('reads the one lesson of the one series', async () => {
+    const { db, calls } = fakeDb({ v_series_lessons: [{ data: { n: 3 } }] });
+    expect(await seriesNumberOf(db, lesson)).toBe(3);
+    const match = calls.find((c) => c.method === 'match')?.args;
+    expect(match).toEqual([{ lesson_id: 'l1', series_id: 'g1' }]);
+  });
+
+  it('no row (cancelled or moved) or no series: null', async () => {
+    const { db: empty } = fakeDb({ v_series_lessons: [{ data: null }] });
+    expect(await seriesNumberOf(empty, lesson)).toBeNull();
+    const none = fakeDb({});
+    expect(await seriesNumberOf(none.db, { id: 'l1', series_id: null })).toBeNull();
+    expect(none.trips).toEqual([]);
+  });
+
+  it('a read error throws', async () => {
+    const { db } = fakeDb({ v_series_lessons: [{ error: PG_ERRORS.other }] });
+    await expect(seriesNumberOf(db, lesson)).rejects.toThrow();
   });
 });

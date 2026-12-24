@@ -30,10 +30,7 @@ export async function openMyLesson(page: Page, o: MyLesson): Promise<Locator> {
   for (let i = 0; i < weeksAhead(o.at); i += 1) {
     await page.getByRole('button', { name: ar.schedule.nextWeek }).click();
   }
-  await page
-    .getByRole('button', { name: o.name })
-    .nth(o.last ? -1 : 0)
-    .click();
+  await page.getByRole('button', { name: o.name }).nth(o.last ? -1 : 0).click();
   return page.getByRole('dialog', { name: o.name });
 }
 

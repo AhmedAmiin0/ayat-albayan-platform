@@ -15,6 +15,12 @@ describe('attendLessonOf', () => {
     expect(lesson.students.map((s) => [s.id, s.entered])).toEqual([[STUDENT_ID, false]]);
   });
 
+  it('a lesson of a group course is a group also while one student sits in it', () => {
+    const only = (counted_on: string) => attendLessonOf(aRow({ rule: { counted_on } }).build());
+    expect(only('seat').group).toBe(true);
+    expect(only('package').group).toBe(false);
+  });
+
   it('any family proposal is an answer, whatever came of it; a teacher’s is not (docs/76 §5)', () => {
     expect(attendLessonOf(aRow().proposal('family').build()).family_acted).toBe(true);
     expect(attendLessonOf(aRow().proposal('teacher').build()).family_acted).toBe(false);

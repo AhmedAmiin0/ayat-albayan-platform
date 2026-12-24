@@ -76,7 +76,7 @@ export class CoursePauseRepo {
     return data.map((r) => r.id);
   }
 
-  /** The student's open private lessons in the window (course_pause_window takes them), earliest first. */
+  /** The student's open private lessons that course_pause_window takes, earliest first. */
   async previewStarts(w: PreviewWindow): Promise<string[]> {
     const select = `lesson:lessons!inner(starts_at, ${PACKAGE_RULE})` as const;
     let q = onPackage(this.db.from('lesson_students').select(select), 'lesson')

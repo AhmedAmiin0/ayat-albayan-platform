@@ -294,6 +294,7 @@
         "sales/sales-meetings.spec.ts",
         "sales/sales-starter.spec.ts",
         "platform/settings-gate.api.spec.ts",
+        "teaching/seat-lessons/group-teacher.api.spec.ts",
         "teaching/student-recordings-api.spec.ts",
         "people/teacher-isolation.spec.ts",
         "messaging/template-numbers.spec.ts"
@@ -412,6 +413,7 @@
         "people/student-lists.spec.ts",
         "people/student-own-phone.api.spec.ts",
         "people/student-profile.spec.ts",
+        "teaching/seat-lessons/group-teacher.api.spec.ts",
         "teaching/student-recordings-api.spec.ts",
         "people/student-statuses.spec.ts",
         "finance/subscriptions.spec.ts",

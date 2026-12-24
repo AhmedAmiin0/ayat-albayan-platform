@@ -61,7 +61,7 @@ create view public.v_series_lessons with (security_invoker = true) as
   from public.schedule_rules r
   join public.lessons l on l.rule_id = r.id
   where r.series_id is not null
-    and l.status in ('scheduled', 'confirmed', 'completed', 'late', 'no_show');
+    and l.status not in ('cancelled_by_teacher', 'cancelled_by_admin', 'rescheduled');
 
 revoke all on public.v_series_lessons from anon;
 revoke insert, update, delete, truncate, references, trigger on public.v_series_lessons from authenticated;

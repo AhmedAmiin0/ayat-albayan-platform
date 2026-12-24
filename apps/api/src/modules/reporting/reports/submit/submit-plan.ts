@@ -1,6 +1,12 @@
 import { ATTENDANCE_EVENT, nextVersion } from '@ab/shared';
 import type { Attendance, LessonStatus } from '@ab/catalog';
-import { applyLessonEvent, isChargeable, isOpenLesson, LESSON_EVENT_TARGET } from '@ab/schedule';
+import {
+  applyLessonEvent,
+  countsOnPackage,
+  isChargeable,
+  isOpenLesson,
+  LESSON_EVENT_TARGET,
+} from '@ab/schedule';
 import type { Json } from '@ab/db';
 import { outcomeChange } from '@/modules/teaching/lessons/status/outcomes';
 import type { ChangeSet } from '@/modules/teaching/scheduling/change-set';
@@ -24,7 +30,13 @@ export type SubmitPayload = {
 
 export type SubmitPlanInput = {
   report: { id: string; version: number; submitted_at: string | null; student_id: string };
-  lesson: { id: string; status: LessonStatus; starts_at: string };
+  lesson: {
+    id: string;
+    status: LessonStatus;
+    starts_at: string;
+    /** What it counts on (countsOnPackage); no rule = the package. */
+    rule?: { counted_on: string } | null;
+  };
   /** This student's lesson_students row as it is now. */
   current: { attendance: Attendance | null; chargeable: boolean } | null;
   /** submitColumns(form): the whole form; attendance is required by reportSubmitSchema. */
@@ -61,7 +73,8 @@ export function submitPayload(input: SubmitPlanInput): SubmitPayload {
 /**
  * The lesson side of a submit (R-REP-03 «mark lesson completed», event = ATTENDANCE_EVENT):
  * - an open lesson (scheduled | confirmed) moves to the event's status; the other students of a
- *   group lesson follow the lesson-wide event until their own reports arrive;
+ *   group lesson follow the lesson-wide event until their own reports arrive; in a group course
+ *   nothing is said about them;
  * - a lesson that already has an outcome: this student's attendance and chargeable are synced,
  *   only when they differ (the report is the source of truth for its student).
  * Either way submit_report (migration 131) then re-derives lessons.status from every student's
@@ -75,7 +88,9 @@ export function lessonOutcome(input: SubmitPlanInput): Pick<SubmitPayload, 'less
     const to = applyLessonEvent(lesson.status, event);
     if (!to) return {};
     const students = [{ studentId: input.report.student_id, event }];
-    const change = outcomeChange({ lesson, to, event, students, now, lateCancelHours });
+    const forAll = countsOnPackage(lesson.rule);
+    const facts = { lesson, to, event, students, forAll };
+    const change = outcomeChange({ ...facts, now, lateCancelHours });
     const audit = {
       entity: 'lessons',
       entity_id: lesson.id,
@@ -86,12 +101,9 @@ export function lessonOutcome(input: SubmitPlanInput): Pick<SubmitPayload, 'less
     return { lesson_change: { actor: input.actor, changes: [change], audit } };
   }
   const startsAt = new Date(lesson.starts_at);
-  const chargeable = isChargeable({
-    status: LESSON_EVENT_TARGET[event],
-    startsAt,
-    at: now,
-    lateCancelHours,
-  });
+  const status = LESSON_EVENT_TARGET[event];
+  const chargeable =
+    countsOnPackage(lesson.rule) && isChargeable({ status, startsAt, at: now, lateCancelHours });
   const same =
     input.current?.attendance === input.attendance && input.current.chargeable === chargeable;
   return same ? {} : { student: { attendance: input.attendance, chargeable } };

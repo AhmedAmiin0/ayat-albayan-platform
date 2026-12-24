@@ -62,6 +62,27 @@ describe('RuleProjectionQueries — generated dates are keyed on local_date (R-S
   });
 });
 
+describe('RuleProjectionRepo.busy with seatsOnly: the hours a group course holds before its lessons exist', () => {
+  const seats = { ...QUERY, studentIds: ['s1'], seatsOnly: true };
+  const noon = new Date('2026-10-02T10:00:00Z');
+
+  it('reads only rules not counted on the package, and no rule of a child', async () => {
+    const seat = { ...RULE, schedule_rule_students: [] };
+    const f = fakeDb({ schedule_rules: [{ data: [seat] }], lessons: [{ data: [] }] });
+    expect((await new RuleProjectionRepo(f.db).busy(seats, noon)).teacher).toHaveLength(1);
+    const neq = f.calls.filter((c) => c.method === 'neq').map((c) => c.args);
+    expect(neq).toEqual([['counted_on', 'package']]);
+    expect(f.trips).toEqual(['schedule_rules', 'lessons']);
+  });
+
+  it('without it every active rule counts, as before', async () => {
+    const f = fakeDb({ schedule_rules: [{ data: [] }], schedule_rule_students: [{ data: [] }] });
+    await new RuleProjectionRepo(f.db).busy({ ...QUERY, studentIds: ['s1'] }, noon);
+    expect(f.calls.filter((c) => c.method === 'neq')).toEqual([]);
+    expect(f.trips).toEqual(['schedule_rule_students', 'schedule_rules']);
+  });
+});
+
 describe('RuleProjectionRepo error paths: the answer a failed query gives today', () => {
   it('a unique violation is 409 duplicate', async () => {
     const { db } = fakeDb({ schedule_rules: [{ error: PG_ERRORS.unique }] });

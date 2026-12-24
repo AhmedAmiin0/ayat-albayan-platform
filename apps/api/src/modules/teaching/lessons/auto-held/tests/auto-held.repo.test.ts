@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { fakeDb } from '@/common/db/testing/fake-db';
+import { bothIn } from '@/modules/teaching/lessons/auto-held/seat/testing';
 import { AutoHeldRepo } from '@/modules/teaching/lessons/auto-held/auto-held.repo';
 
 describe('AutoHeldRepo', () => {
@@ -47,5 +48,21 @@ describe('AutoHeldRepo', () => {
     });
     expect(await new AutoHeldRepo(f.db).packages(['s1'])).toHaveLength(1);
     expect(f.argsOf('subscriptions', 'in')).toEqual(['student_id', ['s1']]);
+  });
+
+  it('openEnded reads what each lesson counts on', async () => {
+    const f = fakeDb({ lessons: [{ data: [] }] });
+    await new AutoHeldRepo(f.db).openEnded({ from: new Date(0), until: new Date(1) });
+    expect(String(f.argsOf('lessons', 'select')?.[0])).toContain('lessons_rule_id_fkey(counted_on)');
+  });
+
+  it('seatVisits: who came into the rooms of these lessons; no ids, no read', async () => {
+    const f = fakeDb({ classroom_participants: [{ data: bothIn('l1') }] });
+    expect(await new AutoHeldRepo(f.db).seatVisits(['l1'])).toHaveLength(2);
+    expect(f.argsOf('classroom_participants', 'in')).toEqual(['lesson_id', ['l1']]);
+    expect(f.argsOf('classroom_participants', 'not')).toEqual(['entered_at', 'is', null]);
+    const none = fakeDb({});
+    expect(await new AutoHeldRepo(none.db).seatVisits([])).toEqual([]);
+    expect(none.trips).toEqual([]);
   });
 });

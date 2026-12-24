@@ -3,6 +3,8 @@ import { conflict } from '@/common/http/errors';
 import { appliedChange, fakeStore } from '@/modules/teaching/lessons/lessons.fakes';
 import type { OpenEndedLesson } from '@/modules/teaching/lessons/auto-held/auto-held.plan';
 import type { AutoHeldRepo } from '@/modules/teaching/lessons/auto-held/auto-held.repo';
+import type { VisitRow } from '@/modules/teaching/lessons/auto-held/seat';
+import { bothIn } from '@/modules/teaching/lessons/auto-held/seat/testing';
 import { OutcomeSettleService } from '@/modules/teaching/lessons/auto-held/outcome-settle.service';
 
 const NOW = new Date('2026-11-04T12:00:00Z');
@@ -18,12 +20,13 @@ const open = (id: string, over: Partial<OpenEndedLesson> = {}): OpenEndedLesson 
   ...over,
 });
 
-function setup(lessons: OpenEndedLesson[], reminded: string[] = []) {
+function setup(lessons: OpenEndedLesson[], reminded: string[] = [], visits: VisitRow[] = []) {
   const deps = fakeStore();
   const repo = {
     outcomesSince: vi.fn(async () => SINCE),
     openEnded: vi.fn(async () => lessons),
     reminded: vi.fn(async () => new Map(reminded.map((id) => [id, SENT]))),
+    seatVisits: vi.fn(async () => visits),
   };
   const service = new OutcomeSettleService(repo as unknown as AutoHeldRepo, deps.store);
   return { ...deps, repo, service };
@@ -90,5 +93,15 @@ describe('OutcomeSettleService (owner 2026-11-03, confirmation required)', () =>
     const { service, writer } = setup([edited, before], ['e', 'b']);
     expect(await service.runOnce(PASS)).toMatchObject({ absent: 1, unresolved: 1 });
     expect(appliedChange(writer)?.changes[0]).toMatchObject({ id: 'b', to_status: 'no_show' });
+  });
+
+  it('a lesson of a group course: held in the room → completed, else open, never a no-show', async () => {
+    const seat = { rule: { counted_on: 'seat' } };
+    const lessons = [open('in', seat), open('out', seat), open('yes', { ...seat, status: 'confirmed' })];
+    const { service, writer, repo } = setup(lessons, ['in', 'out', 'yes'], bothIn('in'));
+    expect(await service.runOnce(PASS)).toMatchObject({ held: 1, absent: 0, unresolved: 2 });
+    expect(repo.seatVisits).toHaveBeenCalledWith(['in', 'out', 'yes']);
+    expect(writer.apply).toHaveBeenCalledTimes(1);
+    expect(appliedChange(writer)?.changes[0]).toMatchObject({ id: 'in', to_status: 'completed' });
   });
 });

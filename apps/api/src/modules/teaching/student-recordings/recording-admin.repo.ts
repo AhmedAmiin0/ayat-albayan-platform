@@ -1,10 +1,15 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
+import { RULE_MARK } from '@/common/db/on-package';
 import type { RecordingRow } from '@/modules/teaching/classroom/recordings/recording.repo';
 import { done, maybe, pgError, rows } from '@/common/db/errors';
 
 /** One recording with the teacher of its lesson (null for a meeting's recording). */
-export type RecordingWithTeacher = RecordingRow & { lessons: { teacher_id: string } | null };
+export type RecordingWithTeacher = RecordingRow & {
+  lessons: { teacher_id: string; rule?: { counted_on: string } | null } | null;
+};
+
+const WITH_TEACHER = `*, lessons(teacher_id, ${RULE_MARK})` as const;
 
 /** Single-row reads and writes of the visibility toggle, the admin delete and the retention job. */
 @Injectable()
@@ -12,8 +17,8 @@ export class RecordingAdminRepo {
   constructor(@Inject(DB) private readonly db: Db) {}
 
   async byId(id: string): Promise<RecordingWithTeacher | null> {
-    const data = maybe(await this.db.from('lesson_recordings').select('*, lessons(teacher_id)').eq('id', id).maybeSingle());
-    return data;
+    const one = this.db.from('lesson_recordings').select(WITH_TEACHER).eq('id', id);
+    return maybe(await one.maybeSingle());
   }
 
   /** How many students attend the lesson (a recording of more than one is a group file). */

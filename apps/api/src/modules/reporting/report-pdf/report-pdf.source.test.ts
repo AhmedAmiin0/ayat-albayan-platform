@@ -66,6 +66,21 @@ describe('ReportPdfSource — one report and everything around it', () => {
     expect(seatsLeftOut(f, 'lesson_students', 'lessons.')).toBe(true);
   });
 
+  it('a lesson of a group course carries its number in the series, no package', async () => {
+    const rule = { package: null, counted_on: 'seat', series_id: 'g1' };
+    const at = { starts_at: '2026-09-29T14:00:00+00:00', ends_at: '2026-09-29T15:00:00+00:00' };
+    const { db, calls } = fakeDb(
+      tables({
+        lessons: [{ data: { ...at, rule } }],
+        v_package_lessons: [{ data: null }],
+        v_series_lessons: [{ data: { n: 3 } }],
+      }),
+    );
+    const src = await new ReportPdfSource(db).load('r1', EPOCH);
+    expect(src).toMatchObject({ seq: 3, completedBefore: 0, packageN: null });
+    expect(calls.some((c) => c.table === 'lesson_students')).toBe(false);
+  });
+
   it('skips the completed-before count when the lesson already has its sequence number', async () => {
     const { db, calls } = fakeDb(tables({ v_lesson_sequence: [{ data: { seq: 9 } }] }));
     const src = await new ReportPdfSource(db).load('r1', EPOCH);
@@ -96,7 +111,7 @@ describe('ReportPdfSource — one report and everything around it', () => {
     const lesson = (rule: { package: string } | null) => ({ lessons: [{ data: { starts_at: '2026-09-29T14:00:00+00:00', ends_at: '2026-09-29T15:00:00+00:00', rule } }] });
     const { db, calls } = fakeDb(tables(lesson({ package: 'trial' })));
     expect((await new ReportPdfSource(db).load('r1', EPOCH))?.lesson.trial).toBe(true);
-    expect(calls.find((c) => c.table === 'lessons' && c.method === 'select')?.args[0]).toContain('rule:schedule_rules(package)');
+    expect(calls.find((c) => c.table === 'lessons' && c.method === 'select')?.args[0]).toContain('rule:schedule_rules(package, counted_on, series_id)');
     expect((await new ReportPdfSource(fakeDb(tables(lesson({ package: 'monthly' }))).db).load('r1', EPOCH))?.lesson.trial).toBe(false);
     expect((await new ReportPdfSource(fakeDb(tables(lesson(null))).db).load('r1', EPOCH))?.lesson.trial).toBe(false);
   });

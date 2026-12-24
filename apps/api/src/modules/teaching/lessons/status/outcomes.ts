@@ -1,5 +1,6 @@
 import { attendanceSchema, type LessonStatus } from '@ab/catalog';
 import {
+  countsOnPackage,
   isChargeable,
   LESSON_EVENT_TARGET,
   statusRouteEventSchema,
@@ -17,12 +18,20 @@ export const ATTENDANCE = z.record(statusRouteEventSchema, attendanceSchema).rea
 });
 
 export type OutcomeInput = {
-  lesson: { id: string; status: LessonStatus; starts_at: string };
+  lesson: {
+    id: string;
+    status: LessonStatus;
+    starts_at: string;
+    /** What it counts on: a lesson of a group course charges no package. */
+    rule?: { counted_on?: string } | null;
+  };
   /** The lesson's own new status (applyLessonEvent of the lesson-wide event). */
   to: LessonStatus;
   event: StatusRouteEvent;
   /** Per-student events in a group / sibling lesson; the others follow `event` (R-STU-04). */
   students?: readonly { studentId: string; event: StatusRouteEvent }[];
+  /** False: only the students named get an attendance; the others' is not known yet. */
+  forAll?: boolean;
   now: Date;
   /** settings.late_cancel_hours; null = OFF. */
   lateCancelHours: number | null;
@@ -36,6 +45,7 @@ export type OutcomeInput = {
 export function outcomeChange(input: OutcomeInput): LessonChange {
   const startsAt = new Date(input.lesson.starts_at);
   const charge = (status: LessonStatus) =>
+    countsOnPackage(input.lesson.rule) &&
     isChargeable({ status, startsAt, at: input.now, lateCancelHours: input.lateCancelHours });
   const students = (input.students ?? []).map((s) => ({
     student_id: s.studentId,
@@ -46,7 +56,7 @@ export function outcomeChange(input: OutcomeInput): LessonChange {
     id: input.lesson.id,
     from_status: input.lesson.status,
     to_status: input.to,
-    attendance: ATTENDANCE[input.event],
+    ...(input.forAll === false ? {} : { attendance: ATTENDANCE[input.event] }),
     chargeable: charge(input.to),
     ...(students.length > 0 ? { students } : {}),
   };

@@ -42,7 +42,7 @@ export function latestRequest(
 export const isGroupLesson = (row: PortalLessonRow): boolean =>
   row.lesson_students.length > 1 || !countsOnPackage(row.rule);
 
-/** `counts` uses the cancel's own rule under late_cancel_hours; a seat never takes from the package. */
+/** `counts`: the cancel's own rule under late_cancel_hours; a seat never uses the package. */
 export function familyOf(row: PortalLessonRow, ctx: FamilyContext): PortalLessonFamily {
   const excused = row.status === 'excused';
   const own = row.lesson_students.find((s) => s.student_id === ctx.studentId);

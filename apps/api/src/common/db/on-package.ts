@@ -5,12 +5,15 @@
 /** Goes into the select of `lessons`, beside any other embed of the rule; it returns no column. */
 export const PACKAGE_RULE = 'package_rule:schedule_rules!lessons_rule_id_fkey()' as const;
 
+/** Goes into the select of `lessons` when the reader itself asks countsOnPackage(row.rule). */
+export const RULE_MARK = 'rule:schedule_rules!lessons_rule_id_fkey(counted_on)' as const;
+
 interface Filters {
   eq(column: string, value: string): this;
   or(filters: string, options?: { referencedTable?: string }): this;
 }
 
-/** Keeps the lessons counted on the package; `lesson` names the embed when they are not the root. */
+/** Keeps the lessons counted on the package; `lesson` is the embed's path when not the root. */
 export function onPackage<Q extends Filters>(query: Q, lesson?: string): Q {
   const path = [lesson, 'package_rule', 'counted_on'].filter(Boolean).join('.');
   const options = lesson ? { referencedTable: lesson } : {};

@@ -133,11 +133,12 @@ describe('LessonCancelService.cancelRule — POST /schedule-rules/:id/cancel', (
     const { service, writer } = setup();
     rules.rule.mockResolvedValue(seatRuleRow());
     const refused = { status: 409, response: { code: 'series_rule', series_id: SERIES_ID } };
-    const whole = body({ scope: 'rule' });
-    await expect(service.cancel({ lessonId: LESSON_ID, body: whole, actor: ADMIN })).rejects.toMatchObject(refused);
-    const rest = { by: 'admin' as const, reason: 'x' };
-    await expect(service.cancelRule({ ruleId: RULE_ID, body: rest, actor: ADMIN })).rejects.toMatchObject(refused);
+    const whole = { lessonId: LESSON_ID, body: body({ scope: 'rule' }), actor: ADMIN };
+    await expect(service.cancel(whole)).rejects.toMatchObject(refused);
+    const rest = { ruleId: RULE_ID, body: { by: 'admin' as const, reason: 'x' }, actor: ADMIN };
+    await expect(service.cancelRule(rest)).rejects.toMatchObject(refused);
     expect(writer.apply).not.toHaveBeenCalled();
-    expect(await service.cancel({ lessonId: LESSON_ID, body: body(), actor: ADMIN })).toEqual([LESSON_ID]);
+    const one = { lessonId: LESSON_ID, body: body(), actor: ADMIN };
+    expect(await service.cancel(one)).toEqual([LESSON_ID]);
   });
 });

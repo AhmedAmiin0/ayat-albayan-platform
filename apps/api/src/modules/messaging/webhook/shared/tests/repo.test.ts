@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { callsOf, chainDb } from '@/modules/messaging/reminders/chain-db.fake';
+import { fakeDb } from '@/common/db/testing/fake-db';
+import { seatsLeftOut } from '@/common/db/testing/seats-left-out';
 import { readerOf } from '@/common/settings/settings.fakes';
 import { WebhookRepo } from '@/modules/messaging/webhook/shared/webhook.repo';
 import { WebhookSettings } from '@/modules/messaging/webhook/shared/webhook.settings';
@@ -34,6 +36,13 @@ describe('WebhookQueries: which lesson a reply is about (docs/12 §3.5)', () => 
         ['in', ['lesson.status', ['scheduled', 'confirmed']]],
       ]),
     );
+  });
+
+  it('a typed yes never lands on a lesson of a group course, only on one they confirm', async () => {
+    const f = fakeDb({ messages: [{ data: [{ lesson_id: 'l1' }] }] });
+    const repo = new WebhookRepo(f.db, readerOf(WebhookSettings));
+    await repo.recentLessonOutbound({ phone: '+966501234567', since: SINCE, until: UNTIL });
+    expect(seatsLeftOut(f, 'messages', 'lesson.')).toBe(true);
   });
 
   it('nothing found → null; a payload lesson counts only for the guardian’s own child', async () => {

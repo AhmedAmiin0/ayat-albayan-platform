@@ -92,12 +92,14 @@ test.describe('a rule counted on a seat', () => {
       await on('-5 days', 'cancelled_by_teacher');
       await on('-4 days', 'rescheduled');
       const second = await on('-3 days', 'no_show');
+      const excused = await on('-2 days', 'excused');
       const rows = await tx<{ lesson_id: string; n: number }[]>`select lesson_id, n
         from public.v_series_lessons where series_id = ${series} order by n`;
       expect(rows.map((r) => [r.lesson_id, r.n])).toEqual([
         [first, 1],
         [second, 2],
-        [third, 3],
+        [excused, 3],
+        [third, 4],
       ]);
     });
   });

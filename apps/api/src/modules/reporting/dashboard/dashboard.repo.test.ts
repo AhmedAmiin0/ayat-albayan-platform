@@ -33,6 +33,15 @@ describe('DashboardRepo (counts from statuses)', () => {
   });
 });
 
+describe('DashboardRepo.lessons', () => {
+  it('reads what each lesson counts on, beside its status and teacher', async () => {
+    const { db, calls } = fakeDb({ lessons: [{ data: [] }] });
+    await new DashboardRepo(db).lessons(W);
+    const select = String(calls.find((c) => c.method === 'select')?.args[0]);
+    expect(select).toMatch(/^id, status, teacher_id, .*lessons_rule_id_fkey\(counted_on\)$/);
+  });
+});
+
 describe('WorkRepo', () => {
   it('pending reports: started, reportable, and no SUBMITTED report (anti-join)', async () => {
     const { db, calls } = fakeDb({ lesson_students: [{ data: [] }] });

@@ -55,8 +55,9 @@ describe('WeeklySlotsService: the dates a time clashes on, and why', () => {
     const range = { from: new Date('2026-10-24T21:00:00Z'), to: new Date('2026-12-05T21:45:00Z') };
     const course = { subscriptionId: COURSE, studentIds: [IDS.s1], span: range };
     expect(busy.courseLessons).toHaveBeenCalledWith(course);
-    const who = { teacherId: IDS.teacher, studentIds: [IDS.s1], span: range, excludeRuleIds: ['r1'] };
-    expect(projection.busy).toHaveBeenCalledWith(who);
+    const who = { teacherId: IDS.teacher, studentIds: [IDS.s1], span: range };
+    const rest = { excludeRuleIds: ['r1'], seatsOnly: false };
+    expect(projection.busy).toHaveBeenCalledWith({ ...who, ...rest });
   });
 
   it('one context load: from midnight of `from` to the end of the last start', async () => {

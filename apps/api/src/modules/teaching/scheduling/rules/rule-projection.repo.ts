@@ -11,6 +11,11 @@ export type ProjectionQuery = {
   span: UtcWindow;
   /** Rules that must not count (the rule being moved or topped up). */
   excludeRuleIds: readonly string[];
+  /**
+   * Only the group courses: their rule holds its hours before its lessons are written, also inside
+   * the horizon (unwritten_rule_clash refuses them). Such a rule names no child.
+   */
+  seatsOnly?: boolean;
 };
 
 const DAY_MS = 86_400_000;
@@ -31,13 +36,10 @@ export class RuleProjectionRepo {
   }
 
   private async rules(q: ProjectionQuery): Promise<ProjectedRule[]> {
-    const ids = await this.studentRuleIds(q.studentIds);
+    const ids = q.seatsOnly ? [] : await this.studentRuleIds(q.studentIds);
     const owner = ids.length > 0 ? `teacher_id.eq.${q.teacherId},id.in.(${ids.join(',')})` : `teacher_id.eq.${q.teacherId}`;
-    const { data, error } = await this.db
-      .from('schedule_rules')
-      .select(RULE_COLUMNS)
-      .eq('status', 'active')
-      .or(owner);
+    const active = this.db.from('schedule_rules').select(RULE_COLUMNS).eq('status', 'active').or(owner);
+    const { data, error } = await (q.seatsOnly ? active.neq('counted_on', 'package') : active);
     if (error) throw pgError(error);
     return data.map(({ schedule_rule_students: students, ...rule }) => ({
       ...rule,

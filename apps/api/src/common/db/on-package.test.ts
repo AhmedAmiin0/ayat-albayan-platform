@@ -7,7 +7,7 @@ import { onPackage, PACKAGE_RULE } from './on-package';
 function client() {
   const sent: URLSearchParams[] = [];
   const fetch = vi.fn((url: string | URL | Request) => {
-    sent.push(new URL(String(url)).searchParams);
+    sent.push(new URL(new Request(url).url).searchParams);
     return Promise.resolve(new Response('[]', { status: 200 }));
   });
   const db = createClient<Database>('http://db.test', 'key', { global: { fetch } });

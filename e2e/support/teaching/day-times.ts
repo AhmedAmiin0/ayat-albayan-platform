@@ -20,14 +20,10 @@ export async function seedSiblings(tx: Tx): Promise<DaySeed> {
     where u.email = ${USERS.teacher.email}`;
   if (!t) throw new Error('e2e teacher missing (global setup)');
   await freeTeacher(tx, t.id);
-  const [g] = await tx<
-    { id: string }[]
-  >`insert into public.guardians (name, phone_e164, country, tz)
+  const [g] = await tx<{ id: string }[]>`insert into public.guardians (name, phone_e164, country, tz)
     values ('ولي أمر أيام', ${PHONE}, 'SA', 'Asia/Riyadh') returning id`;
   if (!g) throw new Error('guardian not written');
-  const students = await tx<
-    { id: string }[]
-  >`insert into public.students (guardian_id, name, name_normalized, tz)
+  const students = await tx<{ id: string }[]>`insert into public.students (guardian_id, name, name_normalized, tz)
     values (${g.id}, 'سهيلة أيام', 'سهيلة أيام', 'Asia/Riyadh'), (${g.id}, 'مريم أيام', 'مريم أيام', 'Asia/Riyadh')
     returning id`;
   return {
@@ -49,21 +45,11 @@ const lessons = (first: number) =>
 /** BASE is 14:00Z = 17:00 Riyadh; the sibling is two days later at 19:30 Riyadh (16:30Z). */
 const SIBLING_FIRST = BASE + 2 * DAY + 150 * MIN;
 const timing = (at: number, time: string) => ({
-  duration_min: 45,
-  start_time_local: time,
-  tz: 'Asia/Riyadh',
-  byday: [weekday(at)],
-  starts_on: iso(BASE).slice(0, 10),
-  ends_on: null,
-  meeting_link: null,
-  package: '8',
+  duration_min: 45, start_time_local: time, tz: 'Asia/Riyadh', byday: [weekday(at)],
+  starts_on: iso(BASE).slice(0, 10), ends_on: null, meeting_link: null, package: '8',
 });
 
-interface PayloadOptions {
-  requestId: string | null;
-  siblings: boolean;
-  invoice: boolean;
-}
+interface PayloadOptions { requestId: string | null; siblings: boolean; invoice: boolean }
 
 /** A package booking of both children: a weekly 17:00 first rule, optionally a 19:30 sibling two days later. */
 export function dayTimesPayload(s: DaySeed, o: PayloadOptions) {
@@ -74,27 +60,11 @@ export function dayTimesPayload(s: DaySeed, o: PayloadOptions) {
     new_guardian: null,
     new_student: null,
     lessons: lessons(BASE),
-    ...(o.siblings
-      ? { siblings: [{ rule: timing(SIBLING_FIRST, '19:30'), lessons: lessons(SIBLING_FIRST) }] }
-      : {}),
-    messages: [
-      {
-        guardian_id: s.guardian,
-        phone_e164: PHONE,
-        template_key: 'booking_confirmation_plain',
-        template_params: { '1': 'سهيلة ومريم', '2': 'الأحد' },
-      },
-    ],
+    ...(o.siblings ? { siblings: [{ rule: timing(SIBLING_FIRST, '19:30'), lessons: lessons(SIBLING_FIRST) }] } : {}),
+    messages: [{ guardian_id: s.guardian, phone_e164: PHONE, template_key: 'booking_confirmation_plain', template_params: { '1': 'سهيلة ومريم', '2': 'الأحد' } }],
     makeup_of: null,
     invoice: o.invoice
-      ? {
-          kind: 'package',
-          path: `${o.requestId ?? 'x'}/a.png`,
-          mime: 'image/png',
-          size_bytes: 10,
-          source: 'upload',
-          message_id: null,
-        }
+      ? { kind: 'package', path: `${o.requestId ?? 'x'}/a.png`, mime: 'image/png', size_bytes: 10, source: 'upload', message_id: null }
       : null,
     audit: { after: { kind: 'package', package: '8' } },
   };
@@ -144,9 +114,7 @@ interface RuleFacts {
 
 /** The rules of the seeded teacher written in this transaction, first rule first. */
 export async function rulesOf(tx: Tx, s: DaySeed): Promise<RuleFacts[]> {
-  return tx<
-    RuleFacts[]
-  >`select r.id, r.first_rule_id, r.client_request_id, r.start_time_local::text as start_time_local
+  return tx<RuleFacts[]>`select r.id, r.first_rule_id, r.client_request_id, r.start_time_local::text as start_time_local
     from public.schedule_rules r join public.schedule_rule_students rs on rs.rule_id = r.id
     where rs.student_id = ${s.students[0] ?? ''} order by r.first_rule_id nulls first, r.start_time_local`;
 }

@@ -17,7 +17,6 @@ type ContextQuery = Range & {
 type ConflictContextRows = Omit<ConflictInput, 'proposed'>;
 
 const NO_COURSE = { ruleIds: [], lessonIds: [] };
-const NOT_PROJECTED = { teacher: [], students: [] };
 /** HorizonJob runs once a day; a missed run or two must not hide an occurrence. */
 const JOB_SLACK_MS = 2 * DAY_MS;
 
@@ -55,7 +54,7 @@ export class ConflictContext {
     };
   }
 
-  /** The course that moves, then the projection without its rules (past the horizon only). */
+  /** The course that moves, then the projection without its rules. */
   private async moving(q: ContextQuery) {
     const span = { from: q.from, to: q.to };
     const { teacherId, studentIds } = q;
@@ -63,13 +62,16 @@ export class ConflictContext {
       ? await this.busy.courseLessons({ subscriptionId: q.excludeCourse, studentIds, span })
       : NO_COURSE;
     const excludeRuleIds = course.ruleIds;
-    const projected = (await this.generated(span))
-      ? NOT_PROJECTED
-      : await this.projection.busy({ teacherId, studentIds, span, excludeRuleIds });
+    const seatsOnly = await this.generated(span);
+    const query = { teacherId, studentIds, span, excludeRuleIds, seatsOnly };
+    const projected = await this.projection.busy(query);
     return { course, projected };
   }
 
-  /** Every occurrence of the span is a lesson row already: it ends inside the horizon. */
+  /**
+   * Every private occurrence of the span is a lesson row already: it ends inside the horizon. A
+   * group course may still collect its children, with no lesson written.
+   */
   private async generated(span: Range): Promise<boolean> {
     const weeks = (await this.settings.read()).booking_horizon_weeks;
     return span.to.getTime() <= new Date().getTime() + weeks * 7 * DAY_MS - JOB_SLACK_MS;
