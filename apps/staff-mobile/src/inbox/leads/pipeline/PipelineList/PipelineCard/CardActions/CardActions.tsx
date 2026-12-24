@@ -5,7 +5,10 @@ import type { CardActionsProps } from './CardActions.types';
 /** the chat button and move-to, both secondary (docs/07: one filled button a screen). */
 export function CardActions(p: CardActionsProps) {
   return (
-    <View style={{ flexDirection: 'row', gap: space[2] }}>
+    <View
+      testID="pipeline-card-actions"
+      style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space[2] }}
+    >
       {p.canChat ? (
         <Button label={t.crm.pipeline.card.chat} variant="secondary" onPress={p.onChat} />
       ) : null}

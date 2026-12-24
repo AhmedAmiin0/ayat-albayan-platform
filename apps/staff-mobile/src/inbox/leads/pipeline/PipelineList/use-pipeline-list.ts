@@ -8,7 +8,7 @@ import { usePipelineMove } from './use-pipeline-move';
 import { usePipelinePicks } from './use-pipeline-picks';
 import { usePipelineReads } from './use-pipeline-reads';
 
-/** The view the sales pipeline view: one stage at a time, the owner filter, the move sheet. */
+/** The sales pipeline view: one stage at a time, the owner filter, the move sheet. */
 export function usePipelineList() {
   const access = usePipelineAccess();
   const base = useTreeBase();

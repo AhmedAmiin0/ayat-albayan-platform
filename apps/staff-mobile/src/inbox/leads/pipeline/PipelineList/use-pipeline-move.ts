@@ -12,10 +12,12 @@ import { pipelineMove } from '@/inbox/leads/pipeline/pipeline-api';
 import { actionHref } from '@/inbox/leads/pipeline/pipeline-href';
 import { movedText } from '@/inbox/leads/pipeline/pipeline-words';
 import type { PipelineClock } from '@/inbox/leads/pipeline/pipeline.types';
-import { moveErrorText, needsConfirm } from './pipeline-list.helpers';
+import { moveErrorText, skippedConfirm } from './pipeline-list.helpers';
 
 /** iOS presents one sheet at a time: a route opens once the sheet has slid away. */
 const AFTER_SHEET_MS = Platform.OS === 'ios' ? 350 : 0;
+/** How long the move notice stays under the list. */
+const NOTICE_MS = 5_000;
 
 interface Moving {
   card: PipelineCard;
@@ -61,12 +63,19 @@ function useMoveWrite() {
 /** The move sheet's state and the one write; the card dims while it waits (no early move). */
 export function usePipelineMove({ base, clock, onLeft }: MoveInput) {
   const later = useLater(AFTER_SHEET_MS);
+  const fade = useLater(NOTICE_MS);
   const write = useMoveWrite();
   const [moving, setMoving] = useState<Moving | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const say = (text: string) => {
     setNotice(text);
     announce(text);
+    fade(() => setNotice(null));
+  };
+  /** A free pick closes the sheet at once, so the dimmed card shows the wait. */
+  const sendClosed: Send = (card, to, confirmed) => {
+    setMoving(null);
+    send(card, to, confirmed);
   };
   const send: Send = (card, to, confirmed) =>
     write.mutate(
@@ -78,9 +87,9 @@ export function usePipelineMove({ base, clock, onLeft }: MoveInput) {
           say(movedText(card, r.stage));
         },
         onError: (e) => {
-          const confirm = card.moves.find((m) => m.stage === to) ?? null;
-          setMoving(needsConfirm(e) ? { card, confirm } : null);
-          if (!needsConfirm(e)) say(moveErrorText(e, card, clock));
+          const confirm = skippedConfirm(e, to);
+          setMoving(confirm === null ? null : { card, confirm });
+          if (confirm === null) say(moveErrorText(e, to, clock));
         },
       },
     );
@@ -90,7 +99,7 @@ export function usePipelineMove({ base, clock, onLeft }: MoveInput) {
     if (href !== null) later(() => router.push(href));
   };
   const run = runners(
-    send,
+    sendClosed,
     (card, move) => setMoving({ card, confirm: move }),
     (card, move) => go(actionHref({ base, card, move })),
   );
