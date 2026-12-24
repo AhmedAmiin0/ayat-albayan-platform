@@ -2,7 +2,8 @@ import type { LeadStatus } from '@ab/catalog';
 import type { PipelineCard } from '@ab/shared';
 import { useClock } from '@ab/web-kit';
 import { useCrmWrite } from '@/features/messaging/contacts';
-import { moveFailureOf, pipelineMove, type MoveFailure } from '@/features/sales/pipeline/api';
+import { moveFailureOf, pipelineMove } from '@/features/sales/pipeline/api';
+import type { MoveFailed } from './model/move.types';
 import { failureText } from './model/move-words';
 
 interface RequestAsk {
@@ -11,14 +12,6 @@ interface RequestAsk {
   onScreen: (stage: LeadStatus) => readonly PipelineCard[];
   onMoved: (card: PipelineCard, to: LeadStatus, focus: readonly string[]) => void;
   onFailed: (failed: MoveFailed) => void;
-}
-
-/** A move that did not land: the worded reason, the server's answer and what was asked. */
-export interface MoveFailed {
-  text: string;
-  failure: MoveFailure;
-  card: PipelineCard;
-  to: LeadStatus;
 }
 
 const nextOf = (cards: readonly PipelineCard[], id: string): string =>
@@ -37,16 +30,14 @@ export function useMoveRequest({ now, onScreen, onMoved, onFailed }: RequestAsk)
       `pipeline-card-${nextOf(onScreen(card.stage), card.lead_id)}`,
       `pipeline-stage-${card.stage}`,
     ];
-    write.mutate(
-      { id: card.lead_id, body: { from: card.stage, to, confirmed } },
-      {
-        onSuccess: () => onMoved(card, to, focus),
-        onError: (e) => {
-          const failure = moveFailureOf(e);
-          onFailed({ text: failureText(failure, { clock, now }), failure, card, to });
-        },
-      },
-    );
+    const failed = (e: unknown) => {
+      const failure = moveFailureOf(e);
+      onFailed({ text: failureText(failure, { clock, now }), failure, card, to });
+    };
+    // mutate()'s own callbacks run for the latest call only; a second drag must not mute the first.
+    void write
+      .mutateAsync({ id: card.lead_id, body: { from: card.stage, to, confirmed } })
+      .then(() => onMoved(card, to, focus), failed);
   };
   return { move, pendingId: write.isPending ? write.variables.id : null };
 }

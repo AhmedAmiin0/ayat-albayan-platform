@@ -29,11 +29,9 @@ const card = {
 };
 
 describe('the pipeline contracts (docs/77-crm-pipeline-plan Task 3)', () => {
-  it('read a card and refuse an extra key such as money or a child', () => {
-    expect(pipelineCardSchema.safeParse(card).success).toBe(true);
-    expect(pipelineCardSchema.safeParse({ ...card, price: 100 }).success).toBe(false);
-    expect(pipelineCardSchema.safeParse({ ...card, child_name: 'x' }).success).toBe(false);
-    expect(pipelineMoveSchema.safeParse({ ...card.moves[0], label: 'x' }).success).toBe(false);
+  it('read a card and never pass on an extra key such as money or a child', () => {
+    expect(pipelineCardSchema.parse({ ...card, price: 100, child_name: 'x' })).toEqual(card);
+    expect(pipelineMoveSchema.parse({ ...card.moves[0], label: 'x' })).toEqual(card.moves[0]);
   });
 
   it('carry server_now on every list answer', () => {

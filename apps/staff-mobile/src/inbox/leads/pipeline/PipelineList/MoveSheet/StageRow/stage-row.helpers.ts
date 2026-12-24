@@ -19,8 +19,12 @@ const OPEN_WORDS: Readonly<Record<Opening, (chat: boolean) => { label: string; h
       : { label: P.move.openSubscribe, hint: P.move.movesItself },
 };
 
+const names = (reason: PipelineMove['reason']): reason is Opening =>
+  reason === 'book_trial' || reason === 'subscribe';
+
+/** An action this build cannot open (a newer server's word) is a closed row, not a dead button. */
 const isOpening = (move: PipelineMove): move is PipelineMove & { reason: Opening } =>
-  move.kind === 'action' && (move.reason === 'book_trial' || move.reason === 'subscribe');
+  move.kind === 'action' && move.opens !== null && names(move.reason);
 
 /** What a stage row says: a button label (and what it opens), or the reason it is closed. */
 function rowWords(
@@ -31,7 +35,7 @@ function rowWords(
   const why = move.kind === 'current' ? P.move.current : reasonText(move, clock);
   if (isOpening(move))
     return { name, why, ...toButton(OPEN_WORDS[move.reason](move.opens === 'chat')) };
-  const open = move.kind === 'free' || move.kind === 'confirm';
+  const open = move.kind === 'free' || (move.kind === 'confirm' && move.reason !== null);
   return { name, why, button: open ? name : null, hint: null };
 }
 

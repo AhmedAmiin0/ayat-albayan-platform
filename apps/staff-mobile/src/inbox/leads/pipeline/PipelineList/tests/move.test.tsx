@@ -66,6 +66,15 @@ test('a closed stage and the current one are plain rows with their reason', asyn
   ).toBeTruthy();
 });
 
+test('an action this build cannot open is a plain row, not a dead button', async () => {
+  const later = cardIn('contacted', [
+    answer('converted', { kind: 'action', reason: 'subscribe', opens: null }),
+  ]);
+  const sheet = await openSheet(boardOf([later]));
+  const row = within(sheet).getByTestId('pipeline-stage-converted');
+  expect(within(row).queryByRole('button')).toBeNull();
+});
+
 test('a confirm replaces the stages in the same sheet, then sends confirmed', async () => {
   const sheet = await openSheet();
   await fireEvent.press(within(sheet).getByRole('button', { name: `${S.lost}: ${S.lost}` }));

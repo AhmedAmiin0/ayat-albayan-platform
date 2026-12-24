@@ -28,8 +28,20 @@ interface RowAsk {
   now: Date;
 }
 
-function actionWords(move: PipelineMove, chat: boolean): Pick<StageRowView, 'opens' | 'note'> {
-  const reason = move.reason === 'subscribe' ? 'subscribe' : 'book_trial';
+type RowRest = Omit<StageRowView, 'key' | 'move' | 'label'>;
+
+const OPEN: RowRest = { text: null, opens: null, note: null, target: null };
+const closed = (text: string): RowRest => ({ ...OPEN, text });
+
+/** A reason this build does not know yet has no words: the stage stays closed, never a button. */
+const closedText = (move: PipelineMove, ask: Pick<RowAsk, 'clock' | 'now'>): string =>
+  move.reason === null ? '' : reasonText({ reason: move.reason, at: move.at, ...ask });
+
+type Opening = keyof typeof OPEN_WORDS;
+const isOpening = (reason: PipelineMove['reason']): reason is Opening =>
+  reason === 'book_trial' || reason === 'subscribe';
+
+function actionWords(reason: Opening, chat: boolean): Pick<StageRowView, 'opens' | 'note'> {
   const words = OPEN_WORDS[reason];
   return chat
     ? { opens: words.chat, note: words.chatNote }
@@ -38,14 +50,21 @@ function actionWords(move: PipelineMove, chat: boolean): Pick<StageRowView, 'ope
 
 /** Each of the 8 stages as the dialog shows it: a button, or a plain row with its reason. */
 export function stageRows({ card, base, clock, now }: RowAsk): StageRowView[] {
-  return card.moves.map((move) => {
-    const label = stageLabel(move.stage);
-    const plain = { key: move.stage, move, label, opens: null, note: null, target: null };
-    if (move.kind === 'current') return { ...plain, text: M.current };
-    if (move.kind === 'refused' && move.reason !== null)
-      return { ...plain, text: reasonText({ reason: move.reason, at: move.at, clock, now }) };
-    if (move.kind !== 'action') return { ...plain, text: null };
-    const target = actionTarget({ move, card, base });
-    return { ...plain, text: null, target, ...actionWords(move, target?.kind === 'chat') };
-  });
+  const rowOf: Readonly<Record<PipelineMove['kind'], (move: PipelineMove) => RowRest>> = {
+    current: () => closed(M.current),
+    refused: (move) => closed(closedText(move, { clock, now })),
+    free: () => OPEN,
+    confirm: (move) => (move.reason === null ? closed('') : OPEN),
+    action: (move) => {
+      const target = actionTarget({ move, card, base });
+      if (target === null || !isOpening(move.reason)) return closed('');
+      return { text: null, target, ...actionWords(move.reason, target.kind === 'chat') };
+    },
+  };
+  return card.moves.map((move) => ({
+    key: move.stage,
+    move,
+    label: stageLabel(move.stage),
+    ...rowOf[move.kind](move),
+  }));
 }
