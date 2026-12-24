@@ -2,8 +2,7 @@ import type { Gender, LessonStatus, Program } from '@ab/catalog';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { rows } from '@/common/db/errors';
-import { readAll } from '@/common/db/read-all';
-import type { LessonWindow } from '@/modules/teaching/lessons/lessons.repo';
+import { type LessonWindow, readWindow } from '@/modules/teaching/lessons/lessons.repo';
 
 /** Only what a month cell draws: no link, note, reason, attendance or money. */
 const MONTH_LESSON_SELECT =
@@ -43,14 +42,6 @@ export class MonthRepo {
 
   /** starts_at ∈ [from, to), every status, by start; the window is at most 42 days. */
   lessons(w: LessonWindow): Promise<MonthLessonRow[]> {
-    return readAll((from, to) => {
-      let q = this.db
-        .from('lessons')
-        .select(MONTH_LESSON_SELECT)
-        .gte('starts_at', w.from.toISOString())
-        .lt('starts_at', w.to.toISOString());
-      if (w.teacherId) q = q.eq('teacher_id', w.teacherId);
-      return q.order('starts_at').order('id').range(from, to);
-    });
+    return readWindow(this.db, MONTH_LESSON_SELECT, w);
   }
 }
