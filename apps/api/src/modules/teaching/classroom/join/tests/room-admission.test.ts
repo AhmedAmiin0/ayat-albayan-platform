@@ -4,6 +4,10 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { CONFIG, decode, LESSON_ID, OPEN, queries } from '@/modules/teaching/classroom/classroom.fakes';
 import { admissionOf, moderation, recorder } from '@/modules/teaching/classroom/moderation/moderation.fakes';
 import { GUEST_TOKEN_TTL_S } from '@/modules/teaching/classroom/join/room-admission';
+import {
+  CLOUD,
+  serversOf,
+} from '@/modules/teaching/classroom/livekit/servers/tests/room-servers.fakes';
 
 let mod: ReturnType<typeof moderation>;
 let rec: ReturnType<typeof recorder>;
@@ -74,5 +78,13 @@ describe('RoomAdmission', () => {
   it('503 classroom_not_configured without LiveKit', async () => {
     const err = (await admission(null).admit(staff, OPEN).catch((e: HttpException) => e)) as HttpException;
     expect(err.getStatus()).toBe(503);
+  });
+
+  it('a lesson on LiveKit Cloud is answered with its URL and a token of its key', async () => {
+    const { servers } = serversOf();
+    const r = await admissionOf({ q: queries(), mod, rec, servers }).admit(staff, OPEN);
+    expect(r.url).toBe(CLOUD.url);
+    const claims = decode(r.token, CLOUD.apiSecret);
+    expect(claims).toMatchObject({ iss: CLOUD.apiKey, validSignature: true });
   });
 });

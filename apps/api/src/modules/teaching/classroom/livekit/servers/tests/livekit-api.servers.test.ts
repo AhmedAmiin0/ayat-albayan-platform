@@ -43,4 +43,20 @@ describe('LivekitApi over two servers', () => {
     down('livekit.example.test');
     await expect(apiFor(null, h).callEach(LIST, roomsAnswer)).rejects.toThrow('livekit 500');
   });
+
+  it("without the Cloud keys: no read of the room's server and only our server is called", async () => {
+    const h = http({ body: { rooms: [] } });
+    const repo = repoFake({ server: 'cloud' });
+    const api = new LivekitApi(CONFIG, h, serversOf({ repo, cloud: null }).pins);
+    await api.removeParticipant({ room: ROOM, identity: 'guest-1' });
+    await api.deleteRoom(ROOM);
+    expect(await api.callEach(LIST, roomsAnswer)).toHaveLength(1);
+    expect(hostsOf(h)).toEqual([
+      'livekit.example.test',
+      'livekit.example.test',
+      'livekit.example.test',
+    ]);
+    expect(repo.serverOf).not.toHaveBeenCalled();
+    expect(repo.state).not.toHaveBeenCalled();
+  });
 });
