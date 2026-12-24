@@ -17,3 +17,13 @@ export {
   weekStart,
   weekWindow,
 } from './lib/week';
+// The period switch, the calendars and the compact day the assistant and the teacher reuse.
+export { SchedulePeriod } from './overview/SchedulePeriod';
+export { CompactDay } from './compact/CompactDay';
+export { CompactLessonRow } from './compact/CompactLessonRow';
+export { MonthPane } from './views/MonthPane';
+export { PaneNote } from './views/PaneNote';
+export { PeriodGate } from './views/PeriodGate';
+export { WeekPane } from './views/WeekPane';
+export { useSchedulePeriod } from './views/use-schedule-period';
+export { salesScheduleView, teacherScheduleView } from './views/view-stores';

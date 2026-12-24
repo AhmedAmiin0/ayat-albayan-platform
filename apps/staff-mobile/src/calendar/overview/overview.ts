@@ -13,6 +13,8 @@ export type ScheduleView = 'day' | 'week';
 export interface TeacherFilter {
   program: Program | 'all';
   gender: Gender | 'all';
+  /** One teacher's id; absent: every teacher. */
+  teacher?: string;
 }
 
 export type AgendaItem =
@@ -42,12 +44,17 @@ interface AgendaOptions {
 
 const ms = (iso: string) => Date.parse(iso);
 
-export function matches(teacher: OverviewTeacher, f: TeacherFilter): boolean {
-  return (
-    (f.program === 'all' || teacher.programs.includes(f.program)) &&
-    (f.gender === 'all' || teacher.gender === f.gender)
-  );
-}
+type Filtered = Pick<OverviewTeacher, 'id' | 'gender' | 'programs'>;
+
+const RULES: readonly ((teacher: Filtered, f: TeacherFilter) => boolean)[] = [
+  (teacher, f) => f.program === 'all' || teacher.programs.includes(f.program),
+  (teacher, f) => f.gender === 'all' || teacher.gender === f.gender,
+  (teacher, f) => f.teacher === undefined || teacher.id === f.teacher,
+];
+
+/** The teacher passes every filter: programme, gender and the one teacher picked. */
+export const matches = (teacher: Filtered, f: TeacherFilter): boolean =>
+  RULES.every((rule) => rule(teacher, f));
 
 /** The open and held lessons (closed ones hidden, as on Today), earliest first, trial flag kept. */
 function openLessons(lessons: readonly LessonView[]): LessonView[] {

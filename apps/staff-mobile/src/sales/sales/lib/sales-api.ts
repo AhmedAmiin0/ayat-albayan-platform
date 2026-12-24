@@ -1,7 +1,7 @@
 import type { SalesScheduleDay, SalesSubscriptionKind } from '@ab/shared';
 import { riyadhToday } from '@ab/time';
 import { salesAcademyDayCalls, salesAcademyListCalls, salesPortalCalls } from '@ab/client-core';
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { listKey, pathKey, call } from '@ab/mobile-kit';
 import { salesKeys } from '@/core/lib/keys';
 import { usePagedPages } from '@/core/lib/query/use-paged-pages';
@@ -67,6 +67,23 @@ const salesScheduleQuery = (date: string, teacherId: string) => ({
 
 export const useSalesSchedule = (date: string, teacherId: string) =>
   useQuery(salesScheduleQuery(date, teacherId));
+
+/**
+ * GET /sales/schedule/range?from&to[&teacherId]: the week or month grid in the viewer's days.
+ * Read once (a lesson change refreshes it with the day's key); the last period stays on screen
+ * while the next one loads.
+ */
+export const useSalesRange = (
+  window: { from: string; to: string },
+  teacherId: string,
+  enabled: boolean,
+) =>
+  useQuery({
+    queryKey: salesKeys.scheduleRange(window, teacherId),
+    queryFn: () => academyDay.range({ ...window, teacherId: teacherId || undefined }),
+    placeholderData: keepPreviousData,
+    enabled,
+  });
 
 const lessonsOf = (day: SalesScheduleDay) => day.lessons;
 

@@ -1,0 +1,18 @@
+import type { TimedItem } from '@ab/schedule';
+import type { CalendarLesson } from '@/calendar/views/calendar-text.types';
+
+export type MonthLesson = CalendarLesson & TimedItem;
+
+export interface MonthPaneProps<L extends MonthLesson> {
+  lessons: readonly L[];
+  /** A day of the month shown. */
+  date: string;
+  today: string;
+  tz: string;
+  teacher: (lesson: L) => string;
+  onDay: (date: string) => void;
+  refreshing: boolean;
+  onRefresh: () => void;
+  /** Said over the calendar when the period has no lessons. */
+  emptyNote?: string;
+}

@@ -5,6 +5,7 @@ import { renderWithQuery } from '@/test/query';
 import { lesson } from '@/today/testing/fixtures';
 import { answered } from '@/today/testing/answered';
 import { TeacherScheduleScreen } from '@/teacher/screens/TeacherScheduleScreen/TeacherScheduleScreen';
+import { teacherScheduleView } from '@/calendar';
 import { mockCall } from '@ab/testing/mock-call';
 
 const mockApi = mockCall();
@@ -41,6 +42,7 @@ const later = answered(
 );
 
 beforeEach(() => {
+  teacherScheduleView.setState({ period: 'day' });
   mockApi.reset('read');
   mockApi.onRead(async ({ path: p }) => {
     if (p === '/teachers/me') return me;
@@ -56,23 +58,24 @@ const lessonsCalls = () =>
     .map(([p]) => p)
     .filter((p) => p.startsWith('/teachers/me/lessons'));
 
-test('«الشهر»: one read of the whole grid, today picked; another day lists its lessons', async () => {
+test('«شهر»: one read of the whole grid, today marked; a day opens that day’s lessons', async () => {
   await renderWithQuery(<TeacherScheduleScreen />);
-  await fireEvent.press(await screen.findByText(t.teacherSchedule.month));
+  await fireEvent.press(await screen.findByRole('radio', { name: t.schedule.viewMonth }));
   // October 2026 opens on Saturday 26 September and ends on Friday 6 November, in Riyadh.
   expect(lessonsCalls().at(-1)).toBe(
     '/teachers/me/lessons?from=2026-09-25T21%3A00%3A00.000Z&to=2026-11-06T21%3A00%3A00.000Z',
   );
-  expect(await screen.findByText('يوسف أحمد')).toBeTruthy();
-  expect(screen.queryByText('ريم سالم')).toBeNull();
+  expect(await screen.findByTestId('calendar-today')).toBeTruthy();
+  expect(screen.getByTestId('calendar-day-2026-10-15')).toHaveTextContent(/ريم/);
   await fireEvent.press(screen.getByLabelText(/15 أكتوبر/));
   expect(await screen.findByText('ريم سالم')).toBeTruthy();
   expect(screen.queryByText('يوسف أحمد')).toBeNull();
+  expect(screen.getByRole('radio', { name: t.schedule.viewDay, checked: true })).toBeTruthy();
 });
 
 test('‹ › moves a month; «اليوم» comes back', async () => {
   await renderWithQuery(<TeacherScheduleScreen />);
-  await fireEvent.press(await screen.findByText(t.teacherSchedule.month));
+  await fireEvent.press(await screen.findByRole('radio', { name: t.schedule.viewMonth }));
   await fireEvent.press(screen.getByRole('button', { name: t.teacherSchedule.nextMonth }));
   expect(lessonsCalls().at(-1)).toContain('from=2026-10-30T21');
   await fireEvent.press(screen.getByText(t.schedule.today));

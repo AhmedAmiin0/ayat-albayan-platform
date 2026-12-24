@@ -7,7 +7,7 @@ import {
   TEACHER_REFRESH_MS,
   teacherLessonCalls,
 } from '@ab/client-core';
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { ApiError, pathKey, call } from '@ab/mobile-kit';
 
 // The signed-in teacher's own reads (R-TCH-03, R-TCH-04). Every route is scoped by the session on
@@ -31,11 +31,13 @@ export function isNotLinked(error: unknown): boolean {
 const pollWhen = (live: boolean) => (live ? TEACHER_REFRESH_MS : false);
 
 /** At most 31 days, every status; keyed under ['lessons'] so lesson changes refetch it. */
-export function useMyLessons(window: { from: string; to: string }, live = false) {
+export function useMyLessons(window: { from: string; to: string }, live = false, keep = false) {
   return useQuery({
     queryKey: [...pathKey('/lessons'), 'mine', window],
     queryFn: () => lessons.lessons(window),
     refetchInterval: pollWhen(live),
+    // keep: the schedule shows the last period while the next one loads.
+    placeholderData: keep ? keepPreviousData : undefined,
   });
 }
 
