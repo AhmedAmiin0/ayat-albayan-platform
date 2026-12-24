@@ -7,9 +7,6 @@ import { pipelineCardSchema, pipelinePersonSchema } from './pipeline-card.schema
 export const PIPELINE_COLUMN_CARDS = 10;
 const PIPELINE_PAGE_MAX = 100;
 
-export const PIPELINE_SOURCES = ['lead_status'] as const;
-export const pipelineSourceSchema = z.enum(PIPELINE_SOURCES);
-
 /** All, mine, no owner, or one person; none = the role's default. */
 export const PIPELINE_OWNER_WORDS = ['all', 'mine', 'none'] as const;
 export const pipelineOwnerSchema = z.union([z.enum(PIPELINE_OWNER_WORDS), id()]);
@@ -31,7 +28,7 @@ export const pipelineStageSchema = z.strictObject({
  * initial, everyone sees all.
  */
 export const pipelineBoardSchema = z.strictObject({
-  source: pipelineSourceSchema,
+  source: z.literal('lead_status'),
   owner: pipelineOwnerSchema,
   owners_shown: z.boolean(),
   owners: z.array(pipelinePersonSchema),

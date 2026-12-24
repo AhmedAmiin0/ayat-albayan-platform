@@ -2,8 +2,8 @@
 --   1. crm_pipeline_viewer(viewer, key, contacts): the viewer's base role when it is admin or
 --      sales and holds the key (and contacts.read when asked), else null. A teacher or an
 --      assistant-based role gets null whatever its keys say.
---   2. crm_pipeline_name(name, read): no name for a blank one, and without inbox.read none for a
---      name of seven or more digits (Western, Arabic or Persian): it is the number itself.
+--   2. Names go through crm_pipeline_name (migration 100): without inbox.read a name of seven or
+--      more digits is no name, since it is the number itself.
 --   3. crm_deal_cards(viewer, pipeline, owner_mode, owner, stage, after_at, after_id, limit, deal):
 --      the open deals of one live pipeline whose contact the viewer may see
 --      (crm_contacts_visible, whatever crm_contacts_enabled says); a deal with no contact for the
@@ -21,7 +21,7 @@
 --   drop function if exists public.crm_deal_contacts(uuid, text),
 --     public.crm_deals_of_conversation(uuid, uuid),
 --     public.crm_deal_cards(uuid, uuid, text, uuid, uuid, timestamptz, uuid, int, uuid),
---     public.crm_pipeline_name(text, boolean), public.crm_pipeline_viewer(uuid, text, boolean);
+--     public.crm_pipeline_viewer(uuid, text, boolean);
 
 set local lock_timeout = '5s';
 
@@ -40,15 +40,6 @@ begin
   end if;
   return v_base;
 end $$;
-
-create or replace function public.crm_pipeline_name(p_name text, p_read boolean) returns text
-  language sql immutable security definer set search_path = '' as $$
-  select case
-    when nullif(btrim(p_name), '') is null then null
-    when not coalesce(p_read, false)
-      and length(regexp_replace(p_name, '[^0-9٠-٩۰-۹]', '', 'g')) >= 7 then null
-    else btrim(p_name) end
-$$;
 
 create or replace function public.crm_deal_cards(
   p_viewer uuid, p_pipeline uuid, p_owner_mode text, p_owner uuid, p_stage uuid,
@@ -185,14 +176,12 @@ end $$;
 
 revoke all on function public.crm_pipeline_viewer(uuid, text, boolean)
   from public, anon, authenticated;
-revoke all on function public.crm_pipeline_name(text, boolean) from public, anon, authenticated;
 revoke all on function public.crm_deal_cards(uuid, uuid, text, uuid, uuid, timestamptz, uuid,
   int, uuid) from public, anon, authenticated;
 revoke all on function public.crm_deals_of_conversation(uuid, uuid)
   from public, anon, authenticated;
 revoke all on function public.crm_deal_contacts(uuid, text) from public, anon, authenticated;
 grant execute on function public.crm_pipeline_viewer(uuid, text, boolean) to service_role;
-grant execute on function public.crm_pipeline_name(text, boolean) to service_role;
 grant execute on function public.crm_deal_cards(uuid, uuid, text, uuid, uuid, timestamptz, uuid,
   int, uuid) to service_role;
 grant execute on function public.crm_deals_of_conversation(uuid, uuid) to service_role;

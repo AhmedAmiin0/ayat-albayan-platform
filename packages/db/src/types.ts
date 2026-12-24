@@ -7441,10 +7441,6 @@ export type Database = {
         Args: { p_contacts: boolean; p_key: string; p_viewer: string };
         Returns: Database['public']['Enums']['user_role'] | null;
       };
-      crm_pipeline_name: {
-        Args: { p_name: string | null; p_read: boolean };
-        Returns: string | null;
-      };
       crm_deal_cards: {
         Args: {
           p_after_at: string | null;

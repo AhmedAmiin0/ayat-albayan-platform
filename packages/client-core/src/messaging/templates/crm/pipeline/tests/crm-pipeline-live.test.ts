@@ -25,9 +25,24 @@ describe('crmPipelineStaleKeys', () => {
     ['an unknown kind', { kind: 'deal.won', payload: { deal_id: LEAD } }],
     ['a malformed payload', { kind: 'lead.status_changed', payload: { lead_id: 'x' } }],
     ['no payload', { kind: 'lead.status_changed' }],
-    ['a contacts event', { kind: 'contact.updated', payload: { contact_id: LEAD } }],
+    ['a malformed deal event', { kind: 'deal.stage_changed', payload: { deal_id: 'x' } }],
   ])('refreshes nothing for %s', (_label, event) => {
     expect(crmPipelineStaleKeys(event)).toEqual([]);
+  });
+
+  it.each([
+    { kind: 'deal.stage_changed', payload: { deal_id: LEAD, from: null, to: CHAT } },
+    { kind: 'contact.updated', payload: { contact_id: LEAD } },
+    { kind: 'contact.merged', payload: { contact_id: LEAD, merged_id: CHAT, by_id: BY } },
+  ])('$kind makes only the deal reads stale', (event) => {
+    expect(crmPipelineStaleKeys(event)).toEqual([keys.deals()]);
+  });
+
+  it('keeps the deal reads under the pipeline root', () => {
+    expect(keys.deals().slice(0, 2)).toEqual(keys.all());
+    expect(keys.dealBoard({ pipeline: undefined, owner: undefined }).slice(0, 3)).toEqual(
+      keys.deals(),
+    );
   });
 });
 

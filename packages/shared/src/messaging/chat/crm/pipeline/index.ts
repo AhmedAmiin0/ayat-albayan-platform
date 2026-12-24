@@ -3,3 +3,8 @@ export * from './pipeline-board.schemas';
 export * from './pipeline-card.schemas';
 export * from './pipeline-move.schemas';
 export * from './pipeline-moves.schemas';
+export * from './crm-deals.routes';
+export * from './crm-pipelines.routes';
+export * from './deal-board.schemas';
+export * from './deal-write.schemas';
+export * from './pipelines.schemas';

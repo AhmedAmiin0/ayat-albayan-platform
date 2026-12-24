@@ -2,13 +2,16 @@
 // them into SETTINGS_REGISTRY, the one public view of every entry.
 export { academyWhatsappUrl } from './academy';
 export {
+  CRM_PIPELINE_SOURCES,
   CRM_SECTION_KEY,
   CRM_SECTIONS,
   CRM_SETTING_KEYS,
+  crmPipelineSourceSchema,
   crmSectionOn,
   crmSectionSchema,
   crmSettingKeySchema,
   isCrmSettingKey,
+  type CrmPipelineSource,
   type CrmSection,
   type CrmSettingKey,
   type CrmSwitches,

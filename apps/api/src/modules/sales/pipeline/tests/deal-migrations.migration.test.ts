@@ -43,10 +43,9 @@ describe('migrations 20261230000140 and 150: who sees and moves a deal', () => {
     expect(viewer).toContain("not public.crm_inbox_holds(v_role, 'contacts.read')");
   });
 
-  it('hides a name of seven or more digits without inbox.read', () => {
-    const name = flat(functionBody(cards.sql, 'crm_pipeline_name'));
-    expect(name).toContain("'[^0-9٠-٩۰-۹]'");
-    expect(name).toContain('>= 7');
+  it('reads every name through crm_pipeline_name with the inbox.read answer', () => {
+    expect(cards.sql).not.toContain('create or replace function public.crm_pipeline_name(');
+    expect(cards.flat).toContain('public.crm_pipeline_name(k.display_name, v_read)');
   });
 
   it('create locks the live contact for share first and never the phone', () => {
