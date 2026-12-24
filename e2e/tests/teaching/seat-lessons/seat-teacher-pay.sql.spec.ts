@@ -43,6 +43,27 @@ test.describe('the pay of a group lesson', () => {
     });
   });
 
+  test('given to another teacher it is worked out again until it is paid', async () => {
+    await rolledBack(async (tx) => {
+      const { lesson, children } = await groupLesson(tx, { payHead: 2_500 });
+      const give = async () => {
+        const teacher = await teacherRow(tx, { rate45: 70 });
+        await tx`update public.lessons set teacher_id = ${teacher} where id = ${lesson}`;
+        await tx`select public.sync_teacher_earning(${lesson})`;
+        const [row] = await tx<{ hers: boolean; amount: string }[]>`select
+          teacher_id = ${teacher} as hers, amount::text from public.teacher_session_earnings
+          where lesson_id = ${lesson}`;
+        return row;
+      };
+      await tx`delete from public.lesson_students
+        where lesson_id = ${lesson} and student_id = ${children[0] ?? ''}`;
+      expect(await give()).toEqual({ hers: true, amount: '50.00' });
+      await tx`update public.teacher_session_earnings set paid_amount = amount, status = 'paid'
+        where lesson_id = ${lesson}`;
+      expect(await give()).toEqual({ hers: false, amount: '50.00' });
+    });
+  });
+
   test('without its own pay the group pays the rate, and a cancelled lesson pays nothing', async () => {
     await rolledBack(async (tx) => {
       const held = await groupLesson(tx, {});

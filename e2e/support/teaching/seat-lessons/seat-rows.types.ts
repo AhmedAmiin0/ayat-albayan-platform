@@ -1,7 +1,8 @@
 export interface SeatRuleInput {
   teacher: string;
-  /** Local start in Asia/Riyadh. */
+  /** Local start in `tz`, Asia/Riyadh when left out. */
   time?: string;
+  tz?: string;
   byday?: number[];
   startsOn?: string;
   endsOn?: string | null;

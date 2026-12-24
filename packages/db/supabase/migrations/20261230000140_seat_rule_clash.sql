@@ -5,8 +5,11 @@
 -- midnight) and the day after. Once the lessons exist they alone say which hours are taken, so an
 -- hour freed by moving one lesson is free. A slot may name its rule_id: the lessons of a group
 -- being confirmed do not clash with their own rule. An override_reason lets a slot pass, as before.
--- SQL test: e2e/tests/teaching/seat-lessons/seat-rule-clash.sql.spec.ts
--- MANUAL ROLLBACK: re-run raise_teacher_clash from 20261123000200_teacher_clash_lock.sql, then drop
+-- Whoever writes a seat rule takes lock_teachers and asks raise_teacher_clash for its hours first, in
+-- the same transaction, as a booking does. In the hour a clock change skips or repeats, the hour held
+-- can be the other one than the generator's (wallToUtc).
+-- SQL test: e2e/tests/teaching/seat-lessons/seat-rule-clash*.sql.spec.ts
+-- MANUAL ROLLBACK, before the one of 110: re-run raise_teacher_clash from 20261123000200_teacher_clash_lock.sql, then drop
 --   function public.unwritten_rule_clash(jsonb).
 
 set local lock_timeout = '5s';

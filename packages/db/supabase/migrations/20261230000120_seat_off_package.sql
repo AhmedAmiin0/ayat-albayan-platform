@@ -5,9 +5,11 @@
 --   v_lesson_sequence (20261001000071): the private lesson number skips it.
 --   course_pause_window (20261028000956): a paused private course leaves it alone: the seat is paid
 --     apart, and a group with one child left must not be cancelled.
--- With no seat rule in the database each gives the rows it gave before.
+-- With no seat rule in the database each gives the rows it gave before. Both are read by the service
+-- role: to somebody who may not see the rule, a group lesson looks like one without a rule.
 -- SQL test: e2e/tests/teaching/seat-lessons/seat-off-package.sql.spec.ts
--- MANUAL ROLLBACK: re-run the three definitions from the files named above.
+-- MANUAL ROLLBACK, before the one of 110: re-run the three definitions from the files named above,
+--   the view as «create or replace».
 
 set local lock_timeout = '5s';
 

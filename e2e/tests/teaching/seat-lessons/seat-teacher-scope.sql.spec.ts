@@ -8,9 +8,9 @@ import { seatRule } from '../../../support/teaching/seat-lessons';
 /** What each function says about this teacher and child. */
 async function scope(tx: Tx, o: { teacher: string; child: string }) {
   const [row] = await tx<{ file: boolean; channel: boolean; list: boolean }[]>`select
-    ${o.child} in (select public.teacher_student_ids(${o.teacher})) as file,
-    ${o.teacher} in (select public.channel_teacher_ids(${o.child})) as channel,
-    ${o.child} in (select public.teacher_channel_student_ids(${o.teacher})) as list`;
+    ${o.child}::uuid in (select public.teacher_student_ids(${o.teacher})) as file,
+    ${o.teacher}::uuid in (select public.channel_teacher_ids(${o.child})) as channel,
+    ${o.child}::uuid in (select public.teacher_channel_student_ids(${o.teacher})) as list`;
   return row;
 }
 

@@ -11,6 +11,7 @@ const dayOf = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 
 const dailyAt17 = () => ({
   time: '17:00',
+  tz: 'Asia/Riyadh',
   byday: EVERY_DAY,
   startsOn: dayOf(Date.now() - 30 * DAY),
   endsOn: null,
@@ -18,14 +19,14 @@ const dailyAt17 = () => ({
   payHead: null,
 });
 
-/** An active daily rule at 17:00 Riyadh from last month on, counted on a seat. */
+/** An active daily rule at 17:00 from last month on, counted on a seat. */
 export async function seatRule(tx: Tx, input: SeatRuleInput): Promise<SeatRule> {
   const series = randomUUID();
   const rule = { ...dailyAt17(), ...input };
   const [r] = await tx<{ id: string }[]>`insert into public.schedule_rules
     (teacher_id, duration_min, start_time_local, tz, byday, starts_on, ends_on, counted_on,
      series_id, series_title, pay_fixed_minor, pay_head_minor)
-    values (${rule.teacher}, 45, ${rule.time}, 'Asia/Riyadh', ${rule.byday}, ${rule.startsOn},
+    values (${rule.teacher}, 45, ${rule.time}, ${rule.tz}, ${rule.byday}, ${rule.startsOn},
             ${rule.endsOn}, 'seat', ${series}, 'دورة التجويد', ${rule.payFixed}, ${rule.payHead})
     returning id`;
   if (!r) throw new Error('seat rule not written');
