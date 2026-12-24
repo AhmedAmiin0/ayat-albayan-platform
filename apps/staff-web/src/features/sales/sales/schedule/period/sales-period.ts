@@ -11,7 +11,10 @@ export const salesToday = (period: SchedulePeriod, o: { now: Date; tz: string })
 const dateOf = (period: SchedulePeriod, o: { date: string; today: string }) =>
   isCurrentPeriod(period, o.date, o.today) ? undefined : o.date;
 
-/** The switch and step handlers; the browser keeps the period for a plain visit. */
+/**
+ * The switch and step handlers; the browser keeps the period for a plain visit. A tapped day is
+ * always written out: the day view counts Riyadh days, so the viewer's today may be another day.
+ */
 export function salesNav(o: {
   period: SchedulePeriod;
   date: string;
@@ -20,12 +23,13 @@ export function salesNav(o: {
   patch: (next: SalesScheduleSearch) => void;
 }) {
   const { period, date, today, store, patch } = o;
-  const go = (to: SchedulePeriod, day: string) => {
+  const go = (to: SchedulePeriod, day: string | undefined) => {
     store.getState().setPeriod(to);
-    patch({ period: undefined, tab: undefined, date: dateOf(to, { date: day, today }) });
+    patch({ period: undefined, tab: undefined, date: day });
   };
   return {
-    onPeriod: (to: SchedulePeriod) => go(to, isCurrentPeriod(period, date, today) ? today : date),
+    onPeriod: (to: SchedulePeriod) =>
+      go(to, dateOf(to, { date: isCurrentPeriod(period, date, today) ? today : date, today })),
     onStep: (by: number) =>
       patch({ date: dateOf(period, { date: stepPeriod(period, date, by), today }) }),
     onToday: () => patch({ date: undefined }),

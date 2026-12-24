@@ -11,10 +11,10 @@ const memory = () => {
   };
 };
 
-function nav(period: 'day' | 'week' | 'month', date: string) {
+function nav(period: 'day' | 'week' | 'month', date: string, today = '2026-10-06') {
   const store = createScheduleView(memory(), 'ab.schedule.sales.test');
   const patch = vi.fn();
-  return { store, patch, on: salesNav({ period, date, today: '2026-10-06', store, patch }) };
+  return { store, patch, on: salesNav({ period, date, today, store, patch }) };
 }
 
 describe('salesToday', () => {
@@ -55,6 +55,19 @@ describe('salesNav', () => {
       period: undefined,
       tab: undefined,
       date: '2026-10-08',
+    });
+  });
+
+  it('opens the tapped day even when it is the viewer today but not the Riyadh today', () => {
+    const now = new Date('2026-12-24T21:30:00.000Z'); // 00:30 Riyadh on the 25th, 23:30 Cairo
+    const today = salesToday('week', { now, tz: 'Africa/Cairo' });
+    expect(salesToday('day', { now, tz: 'Africa/Cairo' })).toBe('2026-12-25');
+    const { patch, on } = nav('week', today, today);
+    on.onDay('2026-12-24');
+    expect(patch).toHaveBeenLastCalledWith({
+      period: undefined,
+      tab: undefined,
+      date: '2026-12-24',
     });
   });
 });
