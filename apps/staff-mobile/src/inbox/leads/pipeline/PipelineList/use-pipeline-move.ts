@@ -3,7 +3,6 @@ import type { LeadStatus } from '@ab/catalog';
 import type { PipelineCard, PipelineMove, PipelineMoveKind } from '@ab/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { router, type Href } from 'expo-router';
-import { useState } from 'react';
 import { Platform } from 'react-native';
 import { useLater } from '@/core/lib/later';
 import { inTree, type TreeBase } from '@/core/nav/tree-base';
@@ -14,14 +13,10 @@ import { movedText } from '@/inbox/leads/pipeline/pipeline-words';
 import type { PipelineClock } from '@/inbox/leads/pipeline/pipeline.types';
 import { moveErrorText, skippedConfirm } from './pipeline-list.helpers';
 import { useMoveNotice } from './use-move-notice';
+import { useMoveSheet } from './use-move-sheet';
 
 /** iOS presents one sheet at a time: a route opens once the sheet has slid away. */
 const AFTER_SHEET_MS = Platform.OS === 'ios' ? 350 : 0;
-
-interface Moving {
-  card: PipelineCard;
-  confirm: PipelineMove | null;
-}
 
 interface MoveInput {
   base: TreeBase;
@@ -59,10 +54,10 @@ export function usePipelineMove({ base, clock, onLeft }: MoveInput) {
   const later = useLater(AFTER_SHEET_MS);
   const { notice, say } = useMoveNotice();
   const write = useMoveWrite();
-  const [moving, setMoving] = useState<Moving | null>(null);
+  const { moving, show, answered, back } = useMoveSheet();
   /** A free pick closes the sheet at once, so the dimmed card shows the wait. */
   const sendClosed: Send = (card, to, confirmed) => {
-    setMoving(null);
+    show(null);
     send(card, to, confirmed);
   };
   const send: Send = (card, to, confirmed) =>
@@ -70,25 +65,23 @@ export function usePipelineMove({ base, clock, onLeft }: MoveInput) {
       { id: card.lead_id, body: { from: card.stage, to, confirmed } },
       {
         onSuccess: (r) => {
-          onLeft(card);
-          setMoving(null);
+          if (answered(card)) onLeft(card);
           say(movedText(card, r.stage));
         },
         onError: (e) => {
           const confirm = skippedConfirm(e, to);
-          setMoving(confirm === null ? null : { card, confirm });
-          if (confirm === null) say(moveErrorText(e, to, clock));
+          if (!answered(card, confirm) || confirm === null) say(moveErrorText(e, to, clock));
         },
       },
     );
   /** Closes the sheet first, then opens the route once it slid away (never under a sheet). */
   const go = (href: Href | null) => {
-    setMoving(null);
+    show(null);
     if (href !== null) later(() => router.push(href));
   };
   const run = runners(
     sendClosed,
-    (card, move) => setMoving({ card, confirm: move }),
+    (card, move) => show({ card, confirm: move }),
     (card, move) => go(actionHref({ base, card, move })),
   );
   const onCard = (step: Run) => (move: PipelineMove) => moving && step(moving.card, move);
@@ -96,9 +89,9 @@ export function usePipelineMove({ base, clock, onLeft }: MoveInput) {
     moving,
     notice,
     busyId: write.isPending ? write.variables.id : null,
-    start: (card: PipelineCard) => setMoving({ card, confirm: null }),
-    close: () => setMoving(null),
-    back: () => setMoving((m) => (m === null ? null : { ...m, confirm: null })),
+    start: (card: PipelineCard) => show({ card, confirm: null }),
+    close: () => show(null),
+    back,
     pick: onCard((card, move) => run[move.kind](card, move)),
     confirm: onCard((card, move) => send(card, move.stage, true)),
     chat: (card: PipelineCard) =>

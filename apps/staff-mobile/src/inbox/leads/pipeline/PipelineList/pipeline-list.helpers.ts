@@ -67,8 +67,10 @@ const BY_CODE: Readonly<Record<string, Said>> = {
   stage_changed: (b) =>
     b.stage ? P.errors.stage_changed.replace('{stage}', stageName(b.stage)) : null,
   not_your_lead: (b) => (b.lock ? P.locked[b.lock] : P.errors.not_your_lead),
-  move_refused: (b, to, clock) =>
-    b.reason ? reasonText(answerOf(b, to, 'refused'), clock) : null,
+  move_refused: (b, to, clock) => (b.reason ? reasonText(answerOf(b, to, 'refused'), clock) : null),
+  /** Said only when another card's sheet is open, so the confirmation cannot be asked. */
+  needs_confirm: (b, to, clock) =>
+    b.reason ? reasonText(answerOf(b, to, 'confirm'), clock) : null,
 };
 
 const bodyOf = (error: unknown): Body | undefined =>
@@ -84,7 +86,7 @@ export function moveErrorText(error: unknown, to: LeadStatus, clock: PipelineClo
 /** 409 needs_confirm: the confirmation the person did not see, from the server's reason. */
 export function skippedConfirm(error: unknown, to: LeadStatus): PipelineMove | null {
   const body = bodyOf(error);
-  return body?.code === 'needs_confirm' ? answerOf(body, to, 'confirm') : null;
+  return body?.code === 'needs_confirm' && body.reason ? answerOf(body, to, 'confirm') : null;
 }
 
 /** What an empty list shows: nothing while it reads, show all under my leads, else the line. */
