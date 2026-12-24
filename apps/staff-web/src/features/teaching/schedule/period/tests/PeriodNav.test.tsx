@@ -29,6 +29,15 @@ describe('PeriodNav', () => {
     expect(on.onStep.mock.calls).toEqual([[1], [-1]]);
   });
 
+  it('shows previous and next as arrows on a phone, still named by their words', () => {
+    draw('week', '2026-10-06');
+    for (const name of [t.schedule.prevWeek, t.schedule.nextWeek]) {
+      const button = screen.getByRole('button', { name });
+      expect(button.querySelector('svg')).toBeTruthy();
+      expect(screen.getByText(name).className).toContain('max-sm:sr-only');
+    }
+  });
+
   it('titles a week from its Saturday and goes back to this week', () => {
     const on = draw('week', '2026-10-14');
     expect(screen.getByText(t.schedule.weekOf.replace('{date}', '10 أكتوبر'))).toBeTruthy();

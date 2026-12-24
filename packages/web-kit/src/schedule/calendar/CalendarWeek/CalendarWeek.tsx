@@ -9,16 +9,16 @@ import { useCalendarWeek } from './use-calendar-week';
 
 /**
  * Seven day columns from Saturday at the inline start, an hour axis limited to the lessons and
- * working hours, each lesson at its time and length in its status look, at most three side by
- * side, then one block for the rest (R-SCH-01). The page scrolls; narrow screens scroll it
- * sideways.
+ * working hours, each lesson at its time and length in its status look, as many side by side as
+ * the view was laid out for, then one block for the rest (R-SCH-01). The page scrolls; narrow
+ * screens scroll it sideways, wide enough for two lessons' times beside each other.
  */
 export function CalendarWeek<L extends TimedItem>(props: CalendarWeekProps<L>) {
   const w = useCalendarWeek(props);
   return (
     <div data-testid="calendar-week">
       <ScrollX label={w.label}>
-        <div className="min-w-180">
+        <div className="min-w-210">
           <div className="flex border-b border-rule-strong">
             <div className="w-14 shrink-0" />
             <div className="grid flex-1 grid-cols-7">

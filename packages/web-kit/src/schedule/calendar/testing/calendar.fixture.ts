@@ -50,6 +50,6 @@ export const fixtureWeek = (lessons: readonly FixtureLesson[], now: string) =>
     lessons,
     dates: periodDays('week', WEEK),
     zone: ZONE,
-    maxColumns: 3,
+    maxColumns: 2,
     now: new Date(now),
   });

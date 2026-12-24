@@ -26,12 +26,13 @@ function draw(lessons: FixtureLesson[]) {
 const lines = (block: HTMLElement) => [...block.children] as HTMLElement[];
 
 describe('CalendarWeek blocks side by side', () => {
-  it('stacks time, students and teacher on their own truncated lines', () => {
-    const ids = ['A', 'B', 'C'];
+  it('gives the time its own line, then the glyph and students, the teacher, the status', () => {
+    const ids = ['A', 'B'];
     const block = draw(ids.map((id) => aLesson({ id, date: SUNDAY, hour: 17 })))('Student A');
     const [time, student, teacher, status] = lines(block);
     expect(time?.textContent).toBe('5:00 م');
-    expect(time?.querySelector('svg')).toBeTruthy();
+    expect(time?.querySelector('svg')).toBeNull();
+    expect(student?.querySelector('svg')).toBeTruthy();
     expect([student?.textContent, teacher?.textContent, status?.textContent]).toEqual([
       'Student A',
       'Teacher B',
@@ -39,6 +40,14 @@ describe('CalendarWeek blocks side by side', () => {
     ]);
     for (const line of lines(block)) expect(line.className).toContain('truncate');
     expect(block.getAttribute('aria-label')).toContain('Student A مع Teacher B');
+  });
+
+  it('wraps lines that do not fit out of the box instead of slicing them', () => {
+    const block = draw([aLesson({ id: 'A', date: SUNDAY, hour: 17, minutes: 30 })])('Student A');
+    for (const name of ['flex-col', 'flex-wrap', 'gap-x-2', 'overflow-hidden']) {
+      expect(block.className.split(' ')).toContain(name);
+    }
+    for (const line of lines(block)) expect(line.className).toContain('w-full');
   });
 
   it('keeps the time and students on one line when a block has its column alone', () => {

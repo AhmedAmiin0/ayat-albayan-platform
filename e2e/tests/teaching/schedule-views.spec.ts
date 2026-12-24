@@ -17,6 +17,7 @@ import {
   week,
   type ViewsSeed,
 } from '../../support/teaching/schedule-views';
+import { expectWholeLines } from '../../support/teaching/whole-lines';
 
 // R-SCH-01: one period switch (day / week / month) on /admin/schedule, a style per period, the
 // choice kept on the device. Lessons sit in the current week, so every period opens on them.
@@ -136,6 +137,7 @@ test.describe('admin schedule periods: day, week and month (R-SCH-01)', () => {
     await pick(page, LABELS.period, LABELS.week);
     await pick(page, LABELS.weekStyle, LABELS.calendar);
     await expect(lessonButton(week(page), seed.students.c).first()).toBeVisible();
+    await expectWholeLines(page, week(page));
     await shoot(page, 'week');
     await pick(page, LABELS.period, LABELS.month);
     await expect(month(page)).toBeVisible();

@@ -8,7 +8,7 @@ export interface CalendarEntry {
   title: string;
   /** Who teaches. */
   detail: string;
-  /** The status look and word; the word is always shown, colour only confirms it. */
+  /** The status look and word; a short block shows the glyph and speaks the word. */
   status: { tone: Tone; glyph: Glyph; label: string };
 }
 

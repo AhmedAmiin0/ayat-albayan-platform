@@ -5,8 +5,8 @@ import { lessonEntry } from '@/features/teaching/schedule/calendar/calendar-entr
 import type { CalendarLesson } from '@/features/teaching/schedule/calendar/calendar-entry.types';
 import type { LessonWeekProps } from './LessonWeek.types';
 
-/** Side by side at most on the web; a fourth lesson at a time joins the «+n» block. */
-const MAX_COLUMNS = 3;
+/** A third of a day column is too narrow for a time; a third lesson at a time joins «+n». */
+const MAX_COLUMNS = 2;
 
 export function useLessonWeek<L extends CalendarLesson>(props: LessonWeekProps<L>) {
   const tz = useViewerTz();

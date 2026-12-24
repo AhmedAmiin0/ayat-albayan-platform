@@ -58,16 +58,16 @@ describe('CalendarWeek', () => {
     expect(screen.getAllByRole('img', { name: t.scheduleViews.now })).toHaveLength(1);
   });
 
-  it('puts the fourth lesson at a time into a group whose list opens each lesson', () => {
-    const lessons = ['A', 'B', 'C', 'D'].map((id) => aLesson({ id, date: SUNDAY, hour: 17 }));
+  it('puts the third lesson at a time into a group whose list opens each lesson', () => {
+    const lessons = ['A', 'B', 'C'].map((id) => aLesson({ id, date: SUNDAY, hour: 17 }));
     const { onLesson } = draw(lessons);
     const group = screen.getByRole('button', { name: /^حلقتان، الأحد 4 أكتوبر/ });
     expect(group.textContent).toBe('+2');
     fireEvent.click(group);
     const list = screen.getByRole('dialog');
     expect(within(list).getAllByRole('button', { name: /Student/ })).toHaveLength(2);
-    fireEvent.click(within(list).getByRole('button', { name: /Student D/ }));
-    expect(onLesson).toHaveBeenCalledWith(expect.objectContaining({ id: 'D' }));
+    fireEvent.click(within(list).getByRole('button', { name: /Student C/ }));
+    expect(onLesson).toHaveBeenCalledWith(expect.objectContaining({ id: 'C' }));
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 

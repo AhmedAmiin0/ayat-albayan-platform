@@ -68,7 +68,7 @@ function placeRun<L extends TimedItem>(run: DaySpan<L>[], max: number): WeekBloc
   return [...blocks, groupBlock(rest, keep)];
 }
 
-/** One local day's blocks in `zone`: `maxColumns` side by side at most (phone 1, web 3). */
+/** One local day's blocks in `zone`: `maxColumns` side by side at most (phone 1, web 2). */
 export function layoutDay<L extends TimedItem>(
   items: readonly L[],
   o: { date: string; zone: string; maxColumns: number },

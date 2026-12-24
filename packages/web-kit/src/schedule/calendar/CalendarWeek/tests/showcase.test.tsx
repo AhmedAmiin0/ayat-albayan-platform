@@ -16,9 +16,9 @@ it('draws every state in every direction and theme, each block a named 44px butt
     expect(state('one lesson').className).toContain('min-w-0');
     expect(within(state('empty')).queryAllByRole('button', { name: /Student/ })).toHaveLength(0);
     const group = within(state('side by side and a group')).getByRole('button', {
-      name: /^3 حلقات/,
+      name: /^4 حلقات/,
     });
-    expect(group.textContent).toBe('+3');
+    expect(group.textContent).toBe('+4');
     const beside = within(state('side by side and a group')).getByRole('button', {
       name: /Student A/,
     });

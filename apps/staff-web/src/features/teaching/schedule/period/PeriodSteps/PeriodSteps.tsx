@@ -2,14 +2,14 @@ import { Button, Icon } from '@ab/web-kit';
 import type { PeriodStepsProps } from './PeriodSteps.types';
 import { periodSteps } from './period-steps.helpers';
 
-/** Previous, back to the period holding today (off while it is shown), next. */
+/** Previous, back to the period holding today (off while it is shown), next; arrows on a phone. */
 export function PeriodSteps(props: PeriodStepsProps) {
   const s = periodSteps(props);
   return (
     <div className="flex flex-wrap items-center gap-2">
       <Button type="button" variant="secondary" size="sm" onClick={s.prev}>
         <Icon name="chevron-right" />
-        {s.words.prev}
+        <span className="max-sm:sr-only">{s.words.prev}</span>
       </Button>
       <Button
         type="button"
@@ -21,7 +21,7 @@ export function PeriodSteps(props: PeriodStepsProps) {
         {s.words.today}
       </Button>
       <Button type="button" variant="secondary" size="sm" onClick={s.next}>
-        {s.words.next}
+        <span className="max-sm:sr-only">{s.words.next}</span>
         <Icon name="chevron-left" />
       </Button>
       {props.title && (

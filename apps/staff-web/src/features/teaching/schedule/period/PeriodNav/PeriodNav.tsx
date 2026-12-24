@@ -4,14 +4,14 @@ import type { PeriodNavProps } from './PeriodNav.types';
 import { periodNav } from './period-nav.helpers';
 
 /**
- * The period switch and the shown date on one row (they fit at 390 px), then the style switch
- * and previous, today and next.
+ * The period switch and the shown date, then the style switch and previous, today and next: one
+ * row where the page is wide enough, two at 390 px.
  */
 export function PeriodNav(props: PeriodNavProps) {
   const n = periodNav(props);
   return (
-    <div className="grid gap-2">
-      <div className="flex items-center gap-2">
+    <div className="grid gap-2 lg:flex lg:flex-wrap lg:items-center">
+      <div className="flex items-center gap-2 lg:me-2">
         <PeriodSwitch value={props.period} onChange={props.onPeriod} />
         <span
           aria-live="polite"
