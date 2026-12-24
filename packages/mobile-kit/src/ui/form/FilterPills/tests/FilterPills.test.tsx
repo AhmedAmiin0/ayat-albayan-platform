@@ -57,7 +57,13 @@ test('the pill row keeps its own height beside a flex: 1 list (a horizontal Scro
 
 test('a value setter is a radiogroup: radios with checked, not tabs', async () => {
   await render(
-    <FilterPills items={items} value="lost" onChange={jest.fn()} accessibilityLabel="status" role="radiogroup" />,
+    <FilterPills
+      items={items}
+      value="lost"
+      onChange={jest.fn()}
+      accessibilityLabel="status"
+      role="radiogroup"
+    />,
   );
   expect(screen.queryAllByRole('tab')).toHaveLength(0);
   expect(screen.getAllByRole('radio')).toHaveLength(3);
@@ -67,6 +73,11 @@ test('a value setter is a radiogroup: radios with checked, not tabs', async () =
 test('the selected pill is the action green on its wash (option A), the others stay plain', async () => {
   await setup('new');
   const theme = palette.light;
-  expect(screen.getByRole('tab', { selected: true })).toHaveStyle({ backgroundColor: theme.lapisWash, borderColor: theme.lapisWash });
-  expect(screen.getByRole('tab', { name: new RegExp(t.leads.filterAll) })).toHaveStyle({ backgroundColor: theme.raised });
+  expect(screen.getByRole('tab', { selected: true })).toHaveStyle({
+    backgroundColor: theme.lapisWash,
+    borderColor: theme.lapisWash,
+  });
+  expect(screen.getByRole('tab', { name: new RegExp(t.leads.filterAll) })).toHaveStyle({
+    backgroundColor: theme.raised,
+  });
 });
