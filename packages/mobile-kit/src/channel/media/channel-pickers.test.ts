@@ -30,12 +30,15 @@ const asset = (over: Record<string, unknown>) => ({
   ...over,
 });
 
-/** A picked PDF as a phone gives it: a local copy's uri, never base64 (that field is web only). */
+/**
+ * A picked PDF as a phone gives it: a local copy's uri, never base64 (that field is web only), and
+ * a size that need not match the 3 bytes the copy holds.
+ */
 const pdf = {
   uri: 'file:///cache/DocumentPicker/plan.pdf',
   name: 'خطة.pdf',
   mimeType: 'application/pdf',
-  size: 3,
+  size: 4,
   lastModified: 0,
 };
 
@@ -91,6 +94,14 @@ test.each([undefined, 0])('a size the phone does not know (%s) is not judged', a
   const check = jest.fn();
   expect(await pickChannelPdf(check)).toMatchObject({ size: 3 });
   expect(check).not.toHaveBeenCalled();
+});
+
+test('a phone that names no type still gives a PDF', async () => {
+  jest.mocked(DocumentPicker.getDocumentAsync).mockResolvedValueOnce({
+    canceled: false,
+    assets: [{ ...pdf, mimeType: undefined }],
+  });
+  expect(await pickChannelPdf(anyFile)).toMatchObject({ mime: 'application/pdf' });
 });
 
 test('a photo from the phone’s photos: compressed JPEG bytes, no EXIF', async () => {

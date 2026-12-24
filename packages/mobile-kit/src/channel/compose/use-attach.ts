@@ -40,6 +40,7 @@ export function useAttach(ref: ChannelRef, reply: ComposerReply) {
   };
   const pick = (picker: Picker) => {
     setPickError(null);
+    if (send.isError) send.reset();
     return picker(check).then((file) => {
       if (file) sendFile(file);
     }, setPickError);

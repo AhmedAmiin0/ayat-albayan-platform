@@ -3,7 +3,9 @@ import {
   uploadLineText,
   useBookUpload,
   type BookUploadState,
+  type PickedFile,
 } from '@ab/client-core/books';
+import { useState } from 'react';
 import { t } from '../../../../../../lib/i18n/i18n';
 import type { BookUploadRowProps } from './BookUploadRow.types';
 
@@ -17,10 +19,14 @@ const refused = (state: BookUploadState): boolean =>
  */
 export function useBookUploadRow({ ports, list }: BookUploadRowProps) {
   const upload = useBookUpload(ports);
-  const state = uploadLineState(upload.state, list);
-  const pick = async () => {
-    const file = await ports.pick();
+  const [unreadable, setUnreadable] = useState(false);
+  const state = unreadable ? 'failed' : uploadLineState(upload.state, list);
+  const picked = (file: PickedFile | null) => {
     if (file) upload.pick(file);
+  };
+  const pick = () => {
+    setUnreadable(false);
+    void ports.pick().then(picked, () => setUnreadable(true));
   };
   return {
     busy: sending(upload.state),
@@ -30,6 +36,6 @@ export function useBookUploadRow({ ports, list }: BookUploadRowProps) {
       progress: upload.progress,
     }),
     refused: refused(state),
-    pick: () => void pick(),
+    pick,
   };
 }

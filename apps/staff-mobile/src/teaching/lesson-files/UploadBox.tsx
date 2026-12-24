@@ -31,6 +31,7 @@ export function UploadBox({ lessonId }: { lessonId: string }) {
   };
   const pick = (source: PickSource): void => {
     setProblem(null);
+    upload.reset();
     const picked = (file: PickedFile | null) => {
       if (file) send(file);
     };

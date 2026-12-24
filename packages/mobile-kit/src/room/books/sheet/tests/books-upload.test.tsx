@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, within } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react-native';
 import { BOOK_PREPARING_EVERY_MS } from '@ab/client-core/books';
 import { t } from '../../../../lib/i18n/i18n';
 import { bookRoom } from '../../testing/book-room.fixture';
@@ -80,6 +80,17 @@ describe('the phone books sheet: a teacher uploads a PDF in the lesson', () => {
     await fireEvent.press(within(sheet).getByRole('button', { name: U.pick }));
     expect(await within(sheet).findByText(U.too_large.replace('{mb}', '15'))).toBeTruthy();
     expect(upload).not.toHaveBeenCalled();
+  });
+
+  it('a pick the phone cannot read says so; the next pick clears it', async () => {
+    const pick = jest.fn<Promise<null>, []>();
+    pick.mockRejectedValueOnce(new Error('unreadable')).mockResolvedValueOnce(null);
+    const { sheet, upload } = await uploadRoom({ lists: [], options: { pick } });
+    await fireEvent.press(within(sheet).getByRole('button', { name: U.pick }));
+    expect(await within(sheet).findByText(U.failed)).toBeTruthy();
+    expect(upload).not.toHaveBeenCalled();
+    await fireEvent.press(within(sheet).getByRole('button', { name: U.pick }));
+    await waitFor(() => expect(within(sheet).queryByText(U.failed)).toBeNull());
   });
 
   it('a cancelled pick sends nothing and says nothing', async () => {

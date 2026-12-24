@@ -1,4 +1,4 @@
-import { fireEvent, screen } from '@testing-library/react-native';
+import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import type { ChannelFileFields } from '@ab/client-core';
 import { t } from '@ab/mobile-kit';
 import { freshQueryClient, renderWithQuery } from '@ab/mobile-kit/testing';
@@ -7,6 +7,10 @@ import { LessonResources } from '@/teacher/student-file/LessonResources';
 
 const mockUpload = jest.fn();
 const mockPickPdf = jest.fn();
+const mockNote = {
+  ...{ name: 'voice.m4a', mime: 'audio/mp4', size: 8, bytes: new ArrayBuffer(8) },
+  durationMs: 1000,
+};
 const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
@@ -16,7 +20,10 @@ jest.mock('@/core/lib/http/upload-slot', () => ({
   uploadSigned: (...args: unknown[]) => mockUpload(...args),
 }));
 jest.mock('@/student-file', () => ({
-  useStaffChannelMedia: () => ({ pickPdf: (check: unknown) => mockPickPdf(check) }),
+  useStaffChannelMedia: () => ({
+    pickPdf: (check: unknown) => mockPickPdf(check),
+    recorder: { start: async () => true, stop: async () => mockNote, cancel: jest.fn() },
+  }),
 }));
 
 const r = t.teacherLessonPanel.resources;
@@ -73,14 +80,31 @@ test('a picked PDF goes to its slot, then becomes a resource of the lesson', asy
   expect(await screen.findByText(r.added)).toBeOnTheScreen();
   expect(mockUpload).toHaveBeenCalledTimes(1);
   expect(mockApi.writes().map((x) => x.path)).toEqual([`${list}/upload-url`, list]);
+  mockPickPdf.mockResolvedValue(null);
+  await fireEvent.press(screen.getByText(r.addPdf));
+  await waitFor(() => expect(screen.queryByText(r.added)).toBeNull());
 });
 
-test('a PDF the phone cannot read says so, nothing is sent', async () => {
-  mockPickPdf.mockRejectedValue(new Error('unreadable'));
+test('a PDF the phone cannot read says so, nothing is sent; the next pick clears it', async () => {
+  mockPickPdf.mockRejectedValueOnce(new Error('unreadable')).mockResolvedValueOnce(null);
   await show();
   await fireEvent.press(await screen.findByText(r.addPdf));
   expect(await screen.findByText(r.problems.failed)).toBeOnTheScreen();
   expect(mockApi.writes()).toHaveLength(0);
+  await fireEvent.press(screen.getByText(r.addPdf));
+  await waitFor(() => expect(screen.queryByText(r.problems.failed)).toBeNull());
+});
+
+test('a voice note sent after a pick that failed clears its error', async () => {
+  mockPickPdf.mockRejectedValueOnce(new Error('unreadable'));
+  mockApi.onWrite(() => new Promise(() => undefined));
+  await show();
+  await fireEvent.press(await screen.findByText(r.addPdf));
+  expect(await screen.findByText(r.problems.failed)).toBeOnTheScreen();
+  await fireEvent.press(screen.getByText(r.record));
+  await fireEvent.press(await screen.findByText(r.stop));
+  await waitFor(() => expect(mockApi.writes()).toHaveLength(1));
+  expect(screen.queryByText(r.problems.failed)).toBeNull();
 });
 
 test('a PDF is judged by the materials’ cap (20 MB, not the chat’s 15) before it is read', async () => {
@@ -98,6 +122,16 @@ test('a PDF is judged by the materials’ cap (20 MB, not the chat’s 15) befor
   expect(await screen.findByText(r.problems.too_large)).toBeOnTheScreen();
   expect(allowed).toHaveBeenCalledTimes(1);
   expect(mockApi.writes()).toHaveLength(0);
+});
+
+test('backing out of the next pick clears an earlier upload’s error', async () => {
+  const video = { name: 'a.mp4', mime: 'video/mp4', size: 8, bytes: new ArrayBuffer(8) };
+  mockPickPdf.mockResolvedValueOnce(video).mockResolvedValueOnce(null);
+  await show();
+  await fireEvent.press(await screen.findByText(r.addPdf));
+  expect(await screen.findByText(r.problems.type)).toBeOnTheScreen();
+  await fireEvent.press(screen.getByText(r.addPdf));
+  await waitFor(() => expect(screen.queryByText(r.problems.type)).toBeNull());
 });
 
 test('a link must be https; the refusal says so and nothing is sent', async () => {

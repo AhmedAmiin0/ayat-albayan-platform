@@ -45,6 +45,7 @@ export function useLessonResources({ lessonId }: LessonResourcesProps): LessonRe
   };
   const open = (pick: NonNullable<Pick>) => {
     clear();
+    upload.reset();
     void pick(check).then(picked, setPickError);
   };
   const fromPicker = (pick: Pick) => (pick ? () => open(pick) : null);
