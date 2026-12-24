@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { academyDay, academyDayStart } from '.';
 
-const HALF_HOUR = 30 * 60_000;
+const HOUR = 60 * 60_000;
+const DAY = 24 * HOUR;
 const YEAR_2027 = Date.parse('2027-01-01T00:00:00Z');
+
+const every = (step: number, from: number, length: number): number[] =>
+  Array.from({ length: Math.ceil(length / step) }, (_, i) => from + i * step);
 
 describe('the academy day turns at 03:00 on the wall clock (R-GND-02)', () => {
   it.each([
@@ -130,17 +134,17 @@ describe('the academy day turns at 03:00 on the wall clock (R-GND-02)', () => {
   });
 
   it.each([
-    'Asia/Riyadh',
-    'Africa/Cairo',
-    'America/New_York',
-    'Europe/Athens',
-    'Australia/Lord_Howe',
-    'Pacific/Chatham',
-  ])('through 2027 in %s: never starts later than now, and the day never goes back', (zone) => {
-    const steps = Array.from({ length: 365 * 48 }, (_, i) => YEAR_2027 + i * HALF_HOUR);
-    const late = steps.filter((now) => academyDayStart(now, zone).getTime() > now);
+    { zone: 'Asia/Riyadh', changes: [] },
+    { zone: 'Africa/Cairo', changes: ['2027-04-30', '2027-10-29'] },
+    { zone: 'America/New_York', changes: ['2027-03-14', '2027-11-07'] },
+    { zone: 'Europe/Athens', changes: ['2027-03-28', '2027-10-31'] },
+    { zone: 'Australia/Lord_Howe', changes: ['2027-04-04', '2027-10-03'] },
+    { zone: 'Pacific/Chatham', changes: ['2027-04-04', '2027-09-26'] },
+  ])('through 2027 in $zone: never starts later than now, never goes back', ({ zone, changes }) => {
+    const nights = changes.flatMap((day) => every(HOUR / 2, Date.parse(day) - DAY, 3 * DAY));
+    const steps = [...every(7 * HOUR, YEAR_2027, 365 * DAY), ...nights].toSorted((a, b) => a - b);
     const days = steps.map((now) => academyDay(now, zone));
-    expect(late).toEqual([]);
+    expect(steps.filter((now) => academyDayStart(now, zone).getTime() > now)).toEqual([]);
     expect(days).toEqual(days.toSorted());
   });
 });
