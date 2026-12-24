@@ -75,6 +75,19 @@ test('a type the chat does not take is refused before any upload', async () => {
   expect(put).not.toHaveBeenCalled();
 });
 
+test('a file the phone cannot read says so and sends nothing; the next pick clears it', async () => {
+  const pickPdf = jest.fn<Promise<ChannelPickedFile | null>, []>();
+  pickPdf.mockRejectedValueOnce(new Error('unreadable')).mockResolvedValueOnce(null);
+  await open({ pickPdf });
+  await fireEvent.press(await screen.findByRole('button', { name: c.media.attach }));
+  await fireEvent.press(screen.getByRole('button', { name: c.media.document }));
+  expect(await screen.findByText(c.media.failed)).toBeTruthy();
+  expect(mockApi.writes().filter((w) => w.path.startsWith(`${BASE}/attachments`))).toEqual([]);
+  await fireEvent.press(screen.getByRole('button', { name: c.media.attach }));
+  await fireEvent.press(screen.getByRole('button', { name: c.media.document }));
+  await waitFor(() => expect(screen.queryByText(c.media.failed)).toBeNull());
+});
+
 test('a voice note: the microphone records, «أرسل» sends it with its length', async () => {
   const voice = file({ mime: 'audio/mp4', name: 'voice.m4a', durationMs: 7200.4 });
   const recorder = {

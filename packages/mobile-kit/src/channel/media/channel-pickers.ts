@@ -1,9 +1,11 @@
 import * as DocumentPicker from 'expo-document-picker';
 import * as ImagePicker from 'expo-image-picker';
+import { readLocalFile } from '../../lib/http/local-file';
 import type { ChannelPickedFile } from '../media-port';
 
 // The chat's pickers on both phones: a PDF from the phone's files and (the family app's) a photo
-// from its photos or the camera. Bytes come from the picker's base64 (no file-system module).
+// from its photos or the camera. A photo's bytes come from the picker's base64, a PDF's from its
+// cached copy: on a phone expo-document-picker gives no base64 (that option is web only).
 
 const PDF = 'application/pdf';
 
@@ -13,16 +15,12 @@ function bytesOf(base64: string): ArrayBuffer {
   return Uint8Array.from(binary, (ch) => ch.charCodeAt(0)).buffer;
 }
 
-/** A PDF from the phone's files, with its own name; null when cancelled. */
+/** A PDF from the phone's files, with its own name; null when cancelled, an error if unreadable. */
 export async function pickChannelPdf(): Promise<ChannelPickedFile | null> {
-  const result = await DocumentPicker.getDocumentAsync({
-    type: PDF,
-    copyToCacheDirectory: true,
-    base64: true,
-  });
+  const result = await DocumentPicker.getDocumentAsync({ type: PDF, copyToCacheDirectory: true });
   const asset = result.canceled ? undefined : result.assets[0];
-  if (!asset?.base64) return null;
-  const bytes = bytesOf(asset.base64);
+  if (!asset) return null;
+  const bytes = await readLocalFile(asset.uri);
   return { mime: asset.mimeType ?? PDF, name: asset.name, size: bytes.byteLength, bytes };
 }
 

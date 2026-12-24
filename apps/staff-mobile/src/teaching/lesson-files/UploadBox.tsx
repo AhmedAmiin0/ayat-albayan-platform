@@ -29,9 +29,12 @@ export function UploadBox({ lessonId }: { lessonId: string }) {
     const failed = { onError: () => setProblem('failed') };
     if (!refused) upload.mutate({ lessonId, kind, visible, file }, failed);
   };
-  const pick = async (source: PickSource): Promise<void> => {
-    const file = await pickFile(source);
-    if (file) send(file);
+  const pick = (source: PickSource): void => {
+    setProblem(null);
+    const picked = (file: PickedFile | null) => {
+      if (file) send(file);
+    };
+    void pickFile(source).then(picked, () => setProblem('failed'));
   };
   return (
     <View style={{ gap: 10 }}>
@@ -46,7 +49,7 @@ export function UploadBox({ lessonId }: { lessonId: string }) {
             variant="secondary"
             label={F.sources[s]}
             busy={upload.isPending}
-            onPress={() => void pick(s)}
+            onPress={() => pick(s)}
           />
         ))}
       </ButtonRow>

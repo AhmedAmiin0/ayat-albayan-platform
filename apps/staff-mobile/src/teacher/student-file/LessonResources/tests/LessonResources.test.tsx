@@ -74,6 +74,14 @@ test('a picked PDF goes to its slot, then becomes a resource of the lesson', asy
   expect(mockApi.writes().map((x) => x.path)).toEqual([`${list}/upload-url`, list]);
 });
 
+test('a PDF the phone cannot read says so, nothing is sent', async () => {
+  mockPickPdf.mockRejectedValue(new Error('unreadable'));
+  await show();
+  await fireEvent.press(await screen.findByText(r.addPdf));
+  expect(await screen.findByText(r.problems.failed)).toBeOnTheScreen();
+  expect(mockApi.writes()).toHaveLength(0);
+});
+
 test('a link must be https; the refusal says so and nothing is sent', async () => {
   await show();
   await fireEvent.changeText(await screen.findByLabelText(r.linkTitle), 'تلاوة');

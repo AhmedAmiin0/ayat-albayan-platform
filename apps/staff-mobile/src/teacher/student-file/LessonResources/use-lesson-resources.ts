@@ -19,20 +19,30 @@ type Pick = (() => Promise<ChannelPickedFile | null>) | undefined;
 export function useLessonResources({ lessonId }: LessonResourcesProps): LessonResourcesView {
   const media = useStaffChannelMedia();
   const [notice, setNotice] = useState<string | null>(null);
+  const [pickError, setPickError] = useState<unknown>(null);
+  const clear = () => {
+    setNotice(null);
+    setPickError(null);
+  };
   const { data } = useQuery(resourcesApi.teacherListQuery(lessonId));
   const upload = useMutation({
     ...resourceWrites(useQueryClient()).upload,
-    onMutate: () => setNotice(null),
+    onMutate: clear,
   });
   const done = { onSuccess: () => setNotice(r.added) };
   const picked = (f: ChannelPickedFile | null) => {
     if (f) upload.mutate({ lessonId, kind: 'file', file: fileOf(f) }, done);
   };
-  const fromPicker = (pick: Pick) => (pick ? () => void pick().then(picked) : null);
+  const open = (pick: NonNullable<Pick>) => {
+    clear();
+    void pick().then(picked, setPickError);
+  };
+  const fromPicker = (pick: Pick) => (pick ? () => open(pick) : null);
+  const problem = pickError ?? upload.error;
   return {
     items: data?.items ?? [],
     busy: upload.isPending,
-    error: upload.isError ? r.problems[uploadProblem(upload.error)] : null,
+    error: problem ? r.problems[uploadProblem(problem)] : null,
     notice,
     pickPdf: fromPicker(media.pickPdf),
     pickPhoto: fromPicker(media.pickPhoto),
