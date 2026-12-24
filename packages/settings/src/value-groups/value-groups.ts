@@ -1,4 +1,5 @@
 import type { SettingKey } from '../registry';
+import { HR_SWITCH_KEYS, HR_VALUE_KEYS } from '../domains/hr';
 import { ATTEND_KEYS, SCHEDULE_KEYS } from '../domains/teaching/schedule-keys';
 import { TEACHER_CHAT_KEYS } from '../domains/teaching/teacher-chat';
 import { TEACHER_CHAT_SWITCH_KEYS, TEACHER_VALUE_KEYS } from '../domains/teaching/teacher-pages';
@@ -64,6 +65,13 @@ export const OWNED_VALUE_GROUPS = {
     'crm_automations_enabled', 'crm_ai_enabled', 'crm_dashboard_enabled'],
   crm_connections: ['crm_instagram_enabled', 'crm_messenger_enabled', 'crm_api_enabled'],
 } as const satisfies Record<string, readonly SettingKey[]>;
+
+/**
+ * Keys shown only on their own page (/admin/settings/hr), in no group of the values page: with the
+ * module off nothing new appears there (docs/81-hr.md §1).
+ */
+export const OWN_PAGE_KEYS: readonly SettingKey[] = [...HR_SWITCH_KEYS, ...HR_VALUE_KEYS];
+
 export type OwnedValueGroupId = keyof typeof OWNED_VALUE_GROUPS | 'google';
 
 /** Every key the values page may write (owned keys never in it). */

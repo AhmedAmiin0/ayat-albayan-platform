@@ -1,5 +1,5 @@
-// The HR keys (docs/81 §4): no role holds one by default; the system admin holds every one.
-// staff.health is the words and paper of a leave, staffpay.approve the whole account number.
+// The staff keys (docs/81-hr.md §4): files, papers, leave and pay of the academy's own people.
+// No role gets one by default but the system admin; a leader needs none (staff_leader_of).
 export const STAFF_ROWS = [
   { key: 'staff.read', area: 'hr', grants: [] },
   { key: 'staff.write', area: 'hr', grants: [] },
@@ -10,3 +10,5 @@ export const STAFF_ROWS = [
   { key: 'staffpay.write', area: 'hr', grants: [] },
   { key: 'staffpay.approve', area: 'hr', grants: [] },
 ] as const;
+
+export const STAFF_PERMISSION_KEYS = STAFF_ROWS.map((r) => r.key);

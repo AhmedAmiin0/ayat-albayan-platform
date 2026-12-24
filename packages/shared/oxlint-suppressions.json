@@ -525,7 +525,7 @@
   },
   "src/settings/exports.test.ts": {
     "stylistic/max-len": {
-      "count": 3
+      "count": 1
     }
   },
   "src/settings/layout.test.ts": {

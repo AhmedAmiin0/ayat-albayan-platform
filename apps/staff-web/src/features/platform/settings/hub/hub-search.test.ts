@@ -1,4 +1,4 @@
-import { isCrmSettingKey, SETTING_KEYS } from '@ab/settings';
+import { isCrmSettingKey, OWN_PAGE_KEYS, SETTING_KEYS } from '@ab/settings';
 import { describe, expect, it } from 'vitest';
 import { settingText } from '@/components/settings/search/setting-text';
 import { t } from '@ab/web-kit';
@@ -13,14 +13,19 @@ describe('searchHub (docs/26b §1: labels, descriptions, keys and module pages)'
     expect(searchHub('   ')).toEqual([]);
   });
 
-  it('every one of the 100 settings is found by its key: under «القيم», or the crm sections page', () => {
-    expect(SETTING_KEYS).toHaveLength(100);
-    for (const key of SETTING_KEYS) {
+  it('every one of the 100 settings in a group is found by its key: under «القيم», or the crm sections page', () => {
+    const grouped = SETTING_KEYS.filter((key) => !OWN_PAGE_KEYS.includes(key));
+    expect(grouped).toHaveLength(100);
+    for (const key of grouped) {
       const hit = byId(key, `setting:${key}`);
       const page = isCrmSettingKey(key) ? /^\/admin\/settings\/crm-sections$/ : /^\/admin\/settings\/values\?group=/;
       expect(hit?.href, key).toMatch(page);
       expect(hit?.settingKey).toBe(key);
     }
+  });
+
+  it('a key shown only on its own page is not listed', () => {
+    for (const key of OWN_PAGE_KEYS) expect(byId(key, `setting:${key}`), key).toBeUndefined();
   });
 
   it('an editable key opens its group with the search', () => {

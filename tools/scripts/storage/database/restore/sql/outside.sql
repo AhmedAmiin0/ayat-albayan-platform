@@ -9,6 +9,7 @@ with wanted (kind, name, since) as (values
   ('policy', 'presence_track', '20261030000985'),
   ('extension', 'supabase_vault', '20261012000310'),
   ('extension', 'pg_trgm', '20261106000400'),
+  ('extension', 'btree_gist', '20261231000100'),
   ('bucket', 'reports', '20261001000122'),
   ('bucket', 'report-attachments', '20261001000122'),
   ('bucket', 'receipts', '20261001000122'),
@@ -18,7 +19,8 @@ with wanted (kind, name, since) as (values
   ('bucket', 'avatars', '20261012000370'),
   ('bucket', 'channel-media', '20261117090300'),
   ('bucket', 'lesson-resources', '20261218000300'),
-  ('bucket', 'lesson-books', '20261220000100')
+  ('bucket', 'lesson-books', '20261220000100'),
+  ('bucket', 'staff-papers', '20261231000104')
 ), found (kind, name) as (
   select 'publication', format('%s.%s', schemaname, tablename)
   from pg_catalog.pg_publication_tables where pubname = 'supabase_realtime'

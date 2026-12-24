@@ -1,9 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { storageKeyOf } from '@ab/shared';
 
-// Private buckets and object paths (migration 122). The storage.objects policies parse these
-// paths, so build them only here. A stored path may carry the «minio:» marker (docs/45): every
-// check below reads the path without it.
+// Private buckets and object paths, built only here: the storage.objects policies parse them.
+// A stored path may carry the «minio:» marker (docs/45): every check reads the path without it.
 export const BUCKETS = {
   reports: 'reports',
   attachments: 'report-attachments',
@@ -19,6 +18,7 @@ export const BUCKETS = {
   channelMedia: 'channel-media',
   lessonResources: 'lesson-resources',
   lessonBooks: 'lesson-books',
+  staffPapers: 'staff-papers',
 } as const;
 export type Bucket = (typeof BUCKETS)[keyof typeof BUCKETS];
 /**

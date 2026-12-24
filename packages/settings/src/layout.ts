@@ -1,5 +1,6 @@
 import type { SettingKey } from './registry';
 import { CRM_SETTING_KEYS } from './domains/crm';
+import { HR_SWITCH_KEYS, HR_VALUE_KEYS } from './domains/hr';
 import { ATTEND_KEYS, SCHEDULE_KEYS } from './domains/teaching/schedule-keys';
 import { TEACHER_CHAT_KEYS } from './domains/teaching/teacher-chat';
 import { TEACHER_PAGE_KEYS } from './domains/teaching/teacher-pages';
@@ -83,6 +84,8 @@ export const SETTINGS_LAYOUT = {
     'activity_retention_days',
     ...TEACHER_PAGE_KEYS,
     ...TEACHER_CHAT_KEYS,
+    ...HR_SWITCH_KEYS,
+    ...HR_VALUE_KEYS,
     'maintenance_mode',
     'app_min_build_staff',
     'app_min_build_family',

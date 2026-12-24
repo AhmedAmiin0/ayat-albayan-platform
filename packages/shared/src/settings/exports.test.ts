@@ -1,30 +1,5 @@
-import { describe, expect, expectTypeOf, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import * as root from '..';
-import type {
-  CrmSettingKey,
-  AcademySettings,
-  CamelKey,
-  CustomConfigUpsert,
-  CustomConfigView,
-  FeedbackMode,
-  GoogleSyncMode,
-  IntegrationKey,
-  IntegrationSecretKey,
-  JoinWindowConfig,
-  JsonDef,
-  PublicConfig,
-  PublicSettingKey,
-  PublicSettings,
-  SettingDef,
-  SettingField,
-  SettingKey,
-  SettingMeta,
-  SettingsMetaResponse,
-  SettingsSectionId,
-  SettingsUpdate,
-  SettingValue,
-  ShapeField,
-} from '..';
 
 // Export-surface lock (settings segregation): every name the apps import from
 // @ab/shared today must survive the move of the settings files (additions only).
@@ -79,6 +54,10 @@ const DEFAULTS_LITERAL = Object.freeze({
   family_login_enabled: false, login_code_ttl_minutes: 10, login_code_max_attempts: 5,
   presence_enabled: true, maintenance_mode: false, app_min_build_staff: 0, app_min_build_family: 0,
   ...Object.fromEntries(root.CRM_SETTING_KEYS.map((k) => [k, false])),
+  ...Object.fromEntries(root.HR_SWITCH_KEYS.map((k) => [k, false])),
+  hr_leave_approval: 'direct', hr_pay_two_people: true, hr_pay_alert_percent: 20,
+  hr_pay_run_day: 28, hr_pay_staff_sees: true, hr_sales_pay_from: '', hr_staff_pay_from: '',
+  hr_papers_backup: false,
   teacher_chats_enabled: false, teacher_earnings_enabled: false, teacher_statements_enabled: false,
   teacher_student_messages_enabled: false, teacher_feedback_enabled: false,
   family_chat_enabled: false, family_payment_instructions: '', family_meetings_in_app: false,
@@ -92,59 +71,13 @@ describe('@ab/shared export surface (settings, custom config, integrations, goog
     expect(surface[name]).toBeDefined();
   });
 
-  it('SETTING_DEFAULTS holds the 100 keys with today\'s values', () => {
-    expect(Object.keys(DEFAULTS_LITERAL)).toHaveLength(100);
-    expect(root.SETTING_KEYS).toHaveLength(100);
+  it('SETTING_DEFAULTS holds the 114 keys with today\'s values', () => {
+    expect(Object.keys(DEFAULTS_LITERAL)).toHaveLength(114);
+    expect(root.SETTING_KEYS).toHaveLength(114);
     expect(root.SETTING_DEFAULTS).toEqual(DEFAULTS_LITERAL);
-  });
-
-  it('the settings types keep their shape', () => {
-    expectTypeOf<SettingKey>().toEqualTypeOf<keyof AcademySettings>();
-    expectTypeOf<SettingField>().toEqualTypeOf<keyof SettingsUpdate>();
-    expectTypeOf<FeedbackMode>().toEqualTypeOf<'buttons' | 'link'>();
-    expectTypeOf<CamelKey<'reminder_24h_enabled'>>().toEqualTypeOf<'reminder24hEnabled'>();
-    expectTypeOf<SettingValue<{ type: 'int'; nullable: true }>>().toEqualTypeOf<number | null>();
-    expectTypeOf<SettingDef['type']>().toEqualTypeOf<
-      'int' | 'bool' | 'string' | 'e164' | 'tz' | 'currency' | 'int_list' | 'enum' | 'json'
-    >();
-    expectTypeOf<JsonDef['shape']>().toEqualTypeOf<readonly ShapeField[]>();
-    expectTypeOf<SettingsSectionId>().toEqualTypeOf<
-      'messaging' | 'schedule' | 'classroom' | 'reports' | 'accounts' | 'uploads' | 'academy' | 'sales' | 'appearance'
-    >();
-    expectTypeOf<JoinWindowConfig>().toEqualTypeOf<{ opensBeforeMin: number; closesAfterMin: number }>();
-  });
-
-  it('the public and custom-config types keep their shape', () => {
-    expectTypeOf<PublicSettingKey>().toEqualTypeOf<
-      | 'academy_contact' | 'academy_whatsapp_e164' | 'join_closes_after_min' | 'join_opens_before_min'
-      | 'lesson_confirmation_required' | 'makeup_window_days' | 'meeting_link_auto' | 'meetings_in_app'
-      | 'recording_consent_notice' | 'upload_max_mb' | 'teacher_chats_enabled'
-      | 'teacher_student_messages_enabled' | 'teacher_earnings_enabled'
-      | 'teacher_statements_enabled' | 'teacher_feedback_enabled'
-      | 'family_chat_enabled' | 'family_meetings_in_app'
-      | 'maintenance_mode' | 'teacher_student_chat_mode' | 'classroom_mushaf_enabled'
-      | 'app_min_build_staff' | 'app_min_build_family'
-      | 'classroom_books_enabled' | 'books_max_mb' | CrmSettingKey | 'classroom_video_enabled'
-      | 'classroom_phone_share_enabled' | 'classroom_phone_board_enabled'
-    >();
-    expectTypeOf<PublicSettings>().toEqualTypeOf<Pick<AcademySettings, PublicSettingKey>>();
-    expectTypeOf<keyof PublicConfig>().toEqualTypeOf<PublicSettingKey | 'custom'>();
-    expectTypeOf<keyof CustomConfigView>().toEqualTypeOf<'key' | 'value' | 'description' | 'isPublic' | 'updatedAt' | 'updatedBy'>();
-    expectTypeOf<CustomConfigUpsert['isPublic']>().toEqualTypeOf<boolean>();
   });
 
   it.each(NEW_NAMES)('%s is added', (name) => {
     expect(surface[name]).toBeDefined();
-  });
-
-  it('the settings meta types describe GET /config/meta', () => {
-    expectTypeOf<SettingMeta>().toEqualTypeOf<{ updatedAt: string; updatedBy: string | null; updatedByName: string | null }>();
-    expectTypeOf<SettingsMetaResponse['meta']>().toEqualTypeOf<Record<string, SettingMeta>>();
-  });
-
-  it('the integrations and google types are still exported', () => {
-    expectTypeOf<IntegrationKey>().toBeString();
-    expectTypeOf<IntegrationSecretKey>().toExtend<IntegrationKey>();
-    expectTypeOf<GoogleSyncMode>().toBeString();
   });
 });

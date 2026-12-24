@@ -120,6 +120,7 @@ export const PERMISSION_ROWS = [
   { key: 'expenses.read', area: 'finance', grants: [] },
   { key: 'expenses.write', area: 'finance', grants: [] },
   { key: 'exports.read', area: 'finance', grants: [] },
+  ...STAFF_ROWS,
   ...SYSTEM_ROWS,
   // Scope, not grants: a base role's "my …" pages; every role of that base role holds it.
   { key: 'self.teacher', area: 'self', grants: T },

@@ -18,6 +18,7 @@ with paths (place, path) as (
   union all select 'teachers.avatar_path', avatar_path from public.teachers
   union all select 'channel_messages.attachment_path', attachment_path from public.channel_messages
   union all select 'lesson_resources.storage_path', storage_path from public.lesson_resources
+  union all select 'staff_papers.path', path from public.staff_papers
   union all select 'lesson_recordings.file_path', file_path from public.lesson_recordings
   union all select 'lesson_books.source_path', source_path from public.lesson_books
   union all select 'lesson_books.files_path', files_path from public.lesson_books

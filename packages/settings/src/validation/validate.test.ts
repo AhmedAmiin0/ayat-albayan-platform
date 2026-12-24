@@ -1,4 +1,5 @@
 import { CRM_SETTING_KEYS } from '../domains/crm';
+import { HR_SWITCH_KEYS } from '../domains/hr';
 import { describe, expect, it } from 'vitest';
 import { PUBLIC_SETTING_DEFAULTS, PUBLIC_SETTING_KEYS, publicSettings } from '../public';
 import { TEACHER_PAGE_KEYS } from '../domains/teaching/teacher-pages';
@@ -49,6 +50,7 @@ describe('public settings', () => {
         'classroom_mushaf_enabled', 'app_min_build_staff', 'app_min_build_family',
         'classroom_books_enabled', 'books_max_mb',
         ...CRM_SETTING_KEYS,
+        ...HR_SWITCH_KEYS,
         'classroom_video_enabled', 'classroom_phone_share_enabled',
         'classroom_phone_board_enabled',
       ].sort(),

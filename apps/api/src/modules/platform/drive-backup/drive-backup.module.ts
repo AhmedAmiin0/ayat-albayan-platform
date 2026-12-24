@@ -11,9 +11,12 @@ import { DriveBackupRepo } from './db/drive-backup.repo';
 import { DRIVE_BACKUP_FACTORY, type DriveBackupFactory } from './drive/drive-backup.port';
 import { DriveBackupHttp } from './drive/drive-backup.http';
 import { DriveBackupAlerts } from './drive-backup.alerts';
+import { DriveBackupBuckets } from './drive-backup.buckets';
+import { DriveBackupCopies } from './drive-backup.copies';
 import { DriveBackupData } from './drive-backup.data';
 import { DriveBackupJob } from './drive-backup.job';
 import { DriveBackupRunner } from './drive-backup.runner';
+import { DriveBackupSettings } from './drive-backup.settings';
 import { MinioSource } from './source/minio-source';
 
 /** The Google env is read at call time, so a client saved in integrations applies. */
@@ -40,10 +43,14 @@ export const httpBackupFactory: DriveBackupFactory = {
     DriveBackupRepo,
     BackupStateRepo,
     DriveBackupAlerts,
+    DriveBackupSettings,
+    DriveBackupBuckets,
+    DriveBackupCopies,
     DriveBackupData,
     DriveBackupRunner,
     DriveBackupJob,
     BackupStatusService,
   ],
+  exports: [DriveBackupCopies],
 })
 export class DriveBackupModule {}
