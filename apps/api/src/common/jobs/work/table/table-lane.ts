@@ -29,7 +29,7 @@ export class TableLane {
     const timer = setTimeout(() => this.turns.cut(), graceMs);
     await this.ticker.stop();
     clearTimeout(timer);
-    await this.emptied();
+    await this.turns.emptied();
   }
 
   /** One claim. When it found something the ticker runs once more, so each round is a heartbeat. */

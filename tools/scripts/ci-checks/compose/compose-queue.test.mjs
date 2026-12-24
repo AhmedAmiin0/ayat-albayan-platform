@@ -1,4 +1,4 @@
-// Guards for ayat-queue and ayat-taker (docs/09 «Heavy work»): heavy work shared by several processes.
+// Guards for ayat-queue and ayat-taker: heavy work shared by several processes (docs/09).
 // Both are off until the owner names their profiles in .env, and the store may vanish at any time.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';

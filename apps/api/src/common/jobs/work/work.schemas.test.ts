@@ -43,6 +43,11 @@ describe('WORK_DELIVERY and WORK_OFF', () => {
     expect(env.safeParse({ WORK_DELIVERY: 'kafka' }).success).toBe(false);
   });
 
+  it('the address the server builds without a password does not stop a process', () => {
+    const url = 'redis://:@ayat-queue:6379';
+    expect(env.parse({ WORK_QUEUE_URL: url }).WORK_QUEUE_URL).toBe(url);
+  });
+
   it('the address of the queue store is redis:// or rediss://, and an error never shows it', () => {
     const url = 'redis://:secret@ayat-queue:6379';
     expect(env.parse({ WORK_QUEUE_URL: url }).WORK_QUEUE_URL).toBe(url);

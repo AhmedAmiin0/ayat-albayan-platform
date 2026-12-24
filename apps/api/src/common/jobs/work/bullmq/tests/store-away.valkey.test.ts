@@ -80,6 +80,24 @@ describe('BullmqDelivery and a store that fails', () => {
     await expect(process.stop(3_000)).resolves.toBe('stopped');
   });
 
+  it('full: the table feeds the taker, and tickets go out once there is room', async () => {
+    const { h } = await world();
+    const { taker } = counting();
+    const process = h.process();
+    process.start([taker]);
+    await process.look('paper');
+    await h.full(true);
+    const first = await h.ask({ payload: { n: 1 } });
+    await process.look('paper');
+    expect(h.row(first).state).toBe('done');
+    await h.full(false);
+    const second = await h.ask({ payload: { n: 2 } });
+    await process.look('paper');
+    await expect(process.stop(1_000)).resolves.toBe('stopped');
+    expect(h.row(second).state).toBe('done');
+    expect(taker.take).toHaveBeenCalledTimes(2);
+  });
+
   it('lost its disk: every item is still done once, one at a time over two processes', async () => {
     const { h } = await world();
     const { taker, hand } = counting();

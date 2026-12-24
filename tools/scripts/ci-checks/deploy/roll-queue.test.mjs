@@ -1,4 +1,4 @@
-// roll.sh with the optional containers of heavy work (docs/09 «Heavy work»): ayat-queue and ayat-taker
+// roll.sh with the optional containers of heavy work, ayat-queue and ayat-taker (docs/09).
 // run while their profile is on, go when it is off, and never fail a deploy: without them the
 // worker does everything from the table. Runs the real script against roll-fake.mjs.
 import assert from 'node:assert/strict';
@@ -49,7 +49,8 @@ test('a profile switched off: its container is stopped and removed, compose woul
     const stop = at(r.log, `docker stop -t 30 ${id}`);
     assert.ok(stop >= 0 && at(r.log, `docker rm ${id}`) > stop, id);
   }
-  assert.ok(at(r.log, 'docker stop -t 30 id-ayat-taker') < at(r.log, 'docker stop -t 30 id-ayat-queue'));
+  const stopped = (name) => at(r.log, `docker stop -t 30 id-${name}`);
+  assert.ok(stopped('ayat-taker') < stopped('ayat-queue'));
   const stuck = run('roll.sh', { up: [...UP, ...BOTH], fail: ['stop -t 30 id-ayat-queue'] });
   assert.equal(stuck.code, 0, stuck.out);
   assert.match(stuck.out, /::warning::ayat-queue is off in \.env and could not be stopped/);

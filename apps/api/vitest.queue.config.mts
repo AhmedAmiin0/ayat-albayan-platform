@@ -7,6 +7,8 @@ import { API_TEST, REAL_STORE } from './vitest.config.mts';
 if (!process.env.WORK_QUEUE_TEST_URL) throw new Error('test:queue needs WORK_QUEUE_TEST_URL');
 
 const base = testConfig();
-const only = { ...base, test: { ...base.test, include: [`src/${REAL_STORE}`] } };
+// One file at a time: a test may fill the store that all of them share.
+const alone = { include: [`src/${REAL_STORE}`], fileParallelism: false };
+const only = { ...base, test: { ...base.test, ...alone } };
 
 export default mergeConfig(only, API_TEST);

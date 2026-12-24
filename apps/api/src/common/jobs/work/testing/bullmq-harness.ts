@@ -16,6 +16,8 @@ export interface BullmqHarness extends TableHarness {
   open(): Promise<number>;
   /** The store loses all it had, as after a new disk. */
   forget(): Promise<void>;
+  /** The store has no room left (true), or room again: for every test that uses it. */
+  full(is: boolean): Promise<void>;
 }
 
 /** `door`: the address the processes use, when it is not the store's own. */
@@ -32,7 +34,9 @@ export function bullmqHarness(url: string, door = url): BullmqHarness {
     const keys = await connection.keys(`${prefix}:*`);
     if (keys.length > 0) await connection.del(keys);
   };
+  const full = async (is: boolean) => void (await connection.config('SET', 'maxmemory', +is));
   onTestFinished(async () => {
+    await full(false);
     await forget();
     await queue.close();
     connection.disconnect();
@@ -43,6 +47,7 @@ export function bullmqHarness(url: string, door = url): BullmqHarness {
     ...table,
     open,
     forget,
+    full,
     process: () => {
       const tickets = new BullmqTicketStore({ url: door, prefix });
       const deps = { store: table.store, tickets, fills: true, now, random };

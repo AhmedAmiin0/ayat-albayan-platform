@@ -266,8 +266,8 @@ services:
           memory: 96M
 
   # A second process for heavy work beside ayat-worker (docs/09 «Heavy work»). Off until .env has
-  # COMPOSE_PROFILES=…,taker; it gets work only with WORK_DELIVERY=bullmq. No clock, no lease, no message is sent
-  # here, so it may stop at any time.
+  # COMPOSE_PROFILES=…,taker. It takes from the same rows under the same limits, whichever way they are handed on. No
+  # clock, no lease, no message is sent here, so it may stop at any time.
   ayat-taker:
     <<: *app
     profiles: ["taker"]

@@ -37,11 +37,12 @@ export class BullmqLane {
     return this.ticker.kick();
   }
 
-  /** What is in hand may end within `graceMs`; then it is given back. */
+  /** What is in hand may end within `graceMs`; then it is given back. No round follows. */
   async stop(graceMs: number): Promise<void> {
     const timer = setTimeout(() => this.turns.cut(), graceMs);
     await Promise.all([this.ticker.stop(), this.tickets.close()]);
     clearTimeout(timer);
+    await this.turns.emptied();
   }
 
   private async round(): Promise<void> {
