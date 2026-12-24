@@ -1,2 +1,2 @@
 export { WeekPane } from './WeekPane';
-export type { WeekLesson, WeekPaneProps } from './WeekPane.types';
+export type { WeekLesson } from './WeekPane.types';

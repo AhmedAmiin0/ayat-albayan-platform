@@ -14,7 +14,7 @@ const MONTH: DateFields = { month: 'long', year: 'numeric' };
 const dayText = (date: string) => text(date, SHORT_DAY).replace(/[،,]\s*/, ' ');
 
 /** «أكتوبر 2026»: the month of `date`. */
-export const monthTitle = (date: string): string => text(`${date.slice(0, 7)}-15`, MONTH);
+const monthTitle = (date: string): string => text(`${date.slice(0, 7)}-15`, MONTH);
 
 const LABELS: Record<SchedulePeriod, (date: string) => string> = {
   day: dayText,

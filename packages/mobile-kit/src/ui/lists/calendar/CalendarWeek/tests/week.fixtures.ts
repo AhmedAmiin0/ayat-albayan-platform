@@ -5,7 +5,7 @@ import type { CalendarItemFixture } from '../../testing/calendar-item.types';
 import { fixtureDay, fixtureHour, fixtureText } from '../../testing/calendar-text';
 
 export const DATES = periodDays('week', '2026-10-01');
-export const NOW = new Date('2026-10-01T08:15:00.000Z');
+const NOW = new Date('2026-10-01T08:15:00.000Z');
 
 /** A lone lesson, a cancelled one, and two at the same time on Thursday 1 October. */
 export const LESSONS: CalendarItemFixture[] = [

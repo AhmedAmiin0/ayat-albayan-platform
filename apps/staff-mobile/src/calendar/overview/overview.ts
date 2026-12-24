@@ -8,7 +8,7 @@ import { clip, clipAll, freeAhead, joined } from './spans';
 
 // R-SCH-01, R-TCH-02: rows come from teachers so empty ones still show; spans are the API's.
 
-export type ScheduleView = 'day' | 'week';
+type ScheduleView = 'day' | 'week';
 
 export interface TeacherFilter {
   program: Program | 'all';
