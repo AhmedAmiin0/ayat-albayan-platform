@@ -17,6 +17,8 @@
 -- pipeline for share and then its stage for update; a deal write locks the pipeline and then the
 -- stage for share (migration 150), in the same order, so neither slips past the other and they
 -- never deadlock. Each write waits at most 3 s for a lock.
+-- Every change writes an audit row (R-NFR-03): a rename with the old name before the new one, a
+-- change of order ('reorder') with the live order before and after; a step past an edge, none.
 -- Archiving keeps every row. Service role only. Idempotent.
 --
 -- MANUAL ROLLBACK (after the code rollback):
@@ -64,11 +66,14 @@ returns uuid
   language plpgsql volatile security definer set search_path = '' set lock_timeout = '3s' as $$
 declare
   v_id uuid;
+  v_old text;
 begin
   if public.crm_pipeline_viewer(p_viewer, 'pipeline.manage', false) is null then
     return null;
   end if;
   perform pg_advisory_xact_lock(851, 0);
+  select p.name into v_old from public.pipelines p
+    where p.id = p_id and p.archived_at is null for update;
   if p_id is null then
     insert into public.pipelines (name, position)
     select btrim(p_name), coalesce(max(p.position) + 1, 0) from public.pipelines p
@@ -80,7 +85,8 @@ begin
   if v_id is not null then
     insert into public.audit_log (actor_id, entity, entity_id, action, before, after)
     values (p_viewer, 'pipelines', v_id, case when p_id is null then 'create' else 'update' end,
-      null, jsonb_build_object('name', btrim(p_name)));
+      case when p_id is not null then jsonb_build_object('name', v_old) end,
+      jsonb_build_object('name', btrim(p_name)));
   end if;
   return v_id;
 end $$;
@@ -91,11 +97,14 @@ create or replace function public.crm_stage_save(
   language plpgsql volatile security definer set search_path = '' set lock_timeout = '3s' as $$
 declare
   v_id uuid;
+  v_old text;
 begin
   if public.crm_pipeline_viewer(p_viewer, 'pipeline.manage', false) is null then
     return null;
   end if;
   perform pg_advisory_xact_lock(851, 0);
+  select s.name into v_old from public.pipeline_stages s
+    where s.id = p_id and s.archived_at is null for update;
   if p_id is null then
     insert into public.pipeline_stages (pipeline_id, name, position)
     select p.id, btrim(p_name), coalesce((select max(s.position) + 1
@@ -109,7 +118,8 @@ begin
   if v_id is not null then
     insert into public.audit_log (actor_id, entity, entity_id, action, before, after)
     values (p_viewer, 'pipeline_stages', v_id,
-      case when p_id is null then 'create' else 'update' end, null,
+      case when p_id is null then 'create' else 'update' end,
+      case when p_id is not null then jsonb_build_object('name', v_old) end,
       jsonb_build_object('name', btrim(p_name)));
   end if;
   return v_id;
@@ -120,6 +130,7 @@ returns uuid
   language plpgsql volatile security definer set search_path = '' set lock_timeout = '3s' as $$
 declare
   v_ids uuid[];
+  v_was uuid[];
   v_at int;
 begin
   if public.crm_pipeline_viewer(p_viewer, 'pipeline.manage', false) is null
@@ -133,11 +144,15 @@ begin
   if v_at is null or v_at + p_step < 1 or v_at + p_step > cardinality(v_ids) then
     return null;
   end if;
+  v_was := v_ids;
   v_ids[v_at] := v_ids[v_at + p_step];
   v_ids[v_at + p_step] := p_id;
   update public.pipelines p set position = o.n - 1
     from unnest(v_ids) with ordinality o(id, n)
     where p.id = o.id and p.position is distinct from o.n - 1;
+  insert into public.audit_log (actor_id, entity, entity_id, action, before, after)
+  values (p_viewer, 'pipelines', p_id, 'reorder', jsonb_build_object('order', to_jsonb(v_was)),
+    jsonb_build_object('order', to_jsonb(v_ids)));
   return p_id;
 end $$;
 
@@ -146,6 +161,7 @@ returns uuid
   language plpgsql volatile security definer set search_path = '' set lock_timeout = '3s' as $$
 declare
   v_ids uuid[];
+  v_was uuid[];
   v_at int;
 begin
   if public.crm_pipeline_viewer(p_viewer, 'pipeline.manage', false) is null
@@ -161,11 +177,15 @@ begin
   if v_at is null or v_at + p_step < 1 or v_at + p_step > cardinality(v_ids) then
     return null;
   end if;
+  v_was := v_ids;
   v_ids[v_at] := v_ids[v_at + p_step];
   v_ids[v_at + p_step] := p_id;
   update public.pipeline_stages s set position = o.n - 1
     from unnest(v_ids) with ordinality o(id, n)
     where s.id = o.id and s.position is distinct from o.n - 1;
+  insert into public.audit_log (actor_id, entity, entity_id, action, before, after)
+  values (p_viewer, 'pipeline_stages', p_id, 'reorder', jsonb_build_object('order', to_jsonb(v_was)),
+    jsonb_build_object('order', to_jsonb(v_ids)));
   return p_id;
 end $$;
 
