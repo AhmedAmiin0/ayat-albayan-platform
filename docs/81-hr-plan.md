@@ -7,10 +7,11 @@
 
 **Goal:** the HR module with five parts an admin can switch and configure, all off by default.
 
-**Architecture:** a new domain folder `hr` in api, staff-web and client-core; contracts in
-`packages/shared/src/people/hr`; switches and single values in `@ab/settings` (`domains/hr`);
-lists the admin edits (kinds, departments, items) in their own tables. Every route sits behind
-`@HrPart(part)`. No existing feature folder moves.
+**Architecture:** one feature `people/staff` in every layer (docs/68: seven domains, no eighth); the
+stand-in belongs to lessons (`teaching/lessons`). Switches and single values in `@ab/settings`
+(`domains/hr`); lists the admin edits (kinds, departments, items) in their own tables. Every route
+sits behind `@HrPart(part)`. `people` was full, so `people/test-accounts` became
+`people/users/test-accounts`; no other existing folder moves.
 
 **Waves:** 1 = settings, staff file, leave and its lessons. 2 = leave requests, additions and
 deductions. 3 = pay run and statements. One pull request per wave.
@@ -18,8 +19,8 @@ deductions. 3 = pay run and statements. One pull request per wave.
 ## Global constraints
 
 - CLAUDE.md rules 1 to 25, no exception and no suppression; no baseline entry added.
-- Migrations: `20261231000100` to `…199` for wave 1, `…200` to `…299` wave 2, `…300` to `…399`
-  wave 3. Expand only, `lock_timeout`, MANUAL ROLLBACK header, safe to run twice, RLS on with **no**
+- Migrations: provisional numbers `20261231000100` to `…199`, renamed to the next free ones at the
+  merge. First line `-- module: hr`. Expand only, `lock_timeout`, MANUAL ROLLBACK header, safe to run twice, RLS on with **no**
   policy for `anon` or `authenticated` on any `staff_*` table (service role only).
 - All off: every existing test passes unchanged and the API route list only grows.
 - Phone: JS only, no native module. The family apps are untouched.
@@ -33,12 +34,12 @@ deductions. 3 = pay run and statements. One pull request per wave.
 |---|---|
 | Settings | `packages/settings/src/domains/hr/` (`hr-parts.ts`, `hr.ts`, `hr.types.ts`, `index.ts`) |
 | Rights | `packages/catalog/src/permissions/catalog.staff.ts`, new area `hr` |
-| Contracts | `packages/shared/src/people/hr/{config,staff,papers,stand-in}/` |
+| Contracts | `packages/shared/src/people/staff/{config,records,papers}`, `packages/shared/src/schedule/stand-in` |
 | Pure rules | `packages/schedule/src/engine/stand-in/` |
-| API | `apps/api/src/modules/hr/{gate,config,staff,papers,stand-in}/` |
-| Client logic | `packages/client-core/src/hr/{config,staff,papers,stand-in}/` |
-| Web | `apps/staff-web/src/features/hr/{settings,staff,leave-lessons}/`; routes `/admin/hr-settings`, `/admin/staff`, `/admin/staff/$id`, `/admin/leave-lessons`, `/admin/leave-lessons/$id` |
-| Phone | `apps/staff-mobile/src/account/hr/` |
+| API | `apps/api/src/modules/people/staff/{gate,config,records,papers}`, `apps/api/src/modules/teaching/lessons/reschedule/stand-in` (`lessons` is at 12 folders) |
+| Client logic | `packages/client-core/src/people/staff/{records,papers}`, `…/teaching/lessons/stand-in` |
+| Web | `apps/staff-web/src/features/people/staff/{settings,records}`, `…/teaching/schedule/stand-in`; routes `/admin/hr-settings`, `/admin/staff`, `/admin/staff/$id`, `/admin/leave-lessons`, `/admin/leave-lessons/$id` |
+| Phone | `apps/staff-mobile/src/account/staff`, `apps/staff-mobile/src/booking` or `calendar` for the stand-in |
 | Texts | `hr.*` in `packages/shared/i18n/{ar,en}.json` |
 
 ## Wave 1 tables (`20261231000100_staff_tables.sql`)
@@ -56,7 +57,8 @@ All: `id uuid` key, `created_at`, `updated_at` (existing trigger function), `cre
 
 Trigger `staff_members_one_person`: with `teacher_id` set, `profile_id` is that teacher's login or
 null, and that login is on no other row; checked from both sides, also when a teacher later gets a
-login. Bucket `staff-papers`: private, no policy, 10 MB, jpeg, png, webp, pdf.
+login. Trigger `staff_members_no_circle`: a chain of `manager_id` never comes back to its start.
+Bucket `staff-papers`: private, no policy, 10 MB, jpeg, png, webp, pdf.
 
 `…110_staff_keys.sql`: the keys for the system admin role. `…120_staff_settings.sql` only if the
 settings seeder does not create the rows itself. `…130_stand_in.sql`: the log event `kept_in_leave`,
@@ -79,10 +81,12 @@ the notice kind, the narrowed student scope (§5.7), gated by the two switches.
 | `GET, POST /hr/staff/:id/papers`, `DELETE /hr/staff/:id/papers/:paperId`, `POST …/:paperId/open` → `{ url }` | `staff_file` · `staff.papers` |
 | `GET /hr/me`, `GET, POST /hr/me/papers`, `POST /hr/me/papers/:paperId/open` | `staff_file` · signed-in staff with an own row (else 404) |
 | `GET /teachers/:id/time-off/touched?from&to` → `{ lessons, later }` | `leave_lessons` · as today's time-off list |
-| `GET /hr/leave-lessons` → leaves with open lessons and the number | `leave_lessons` · `lessons.write` |
-| `GET /hr/leave-lessons/:timeOffId` → lessons with proposal and allowed people | the same |
-| `GET /hr/lessons/:lessonId/stand-ins` → everyone who may teach it, in order | the same |
-| `POST /hr/leave-lessons/:timeOffId/decide` `{ lesson_id, choice: stand_in, move, cancel, keep, teacher_id?, starts_at? }` | the same |
+| `GET /lessons/in-leave` → leaves with open lessons and the number | `leave_lessons` · `lessons.write` |
+| `GET /lessons/in-leave/:timeOffId` → `coverListSchema`: rows of lesson, students, proposed teacher | the same |
+| `GET /lessons/:id/stand-ins` → everyone who may teach it, in order | the same |
+| `POST /lessons/:id/keep-in-leave` `{ time_off_id }` («كالمعتاد») | the same |
+| `POST /lessons/:id/reschedule` [today], `scope: 'one'`, same `startsAt`, another `teacherId`; 409 `gender_rule` while the part is on | as today |
+| `POST /lessons/:id/cancel` [today] | as today |
 
 Uploads follow the expense receipts or lesson books way, whichever the storage router uses today.
 
@@ -90,8 +94,7 @@ Uploads follow the expense receipts or lesson books way, whichever the storage r
 
 1. **Foundation** (first, alone): tables, bucket, keys, types, settings, contracts, builders,
    events (`staff_member.changed`, `staff_paper.changed`, `lesson.stand_in_set`, ids only), the
-   pure rules (`hrPartOn`, paper state, stand-in fit and order), `apps/api/src/modules/hr/gate` and
-   `config`, client-core calls, keys and query options for every route above.
+   pure rules (`hrPartOn`, paper state, stand-in fit and order), the api's `gate` and `config`, client-core calls, keys and query options for every route above.
 2. **API staff and papers:** `staff`, `papers`, the reminder job, me routes.
 3. **API stand-in:** `stand-in`, the notice, the confirmation that stays, the narrowed scope.
 4. **Web settings and staff:** boards Main, SetPapers, SetDepartments, Staff, StaffFile. Tabs whose
@@ -99,6 +102,13 @@ Uploads follow the expense receipts or lesson books way, whichever the storage r
 5. **Web leave lessons and phone:** boards LeaveLessons, PhoneStandIn, PhoneAccount (rows of built
    parts only), the touched-lessons banner before a day off on web and phone.
 6. **Together:** SQL specs, e2e, guards, design review, whole-branch review, CI.
+
+## Compatibility
+
+- No new push or notice kind until every phone reads unknown kinds: a stand-in uses
+  `lesson_rescheduled` with its own words, and today's WhatsApp confirmation.
+- Another part may use the cover list with a second source (a teacher under inquiry), so the
+  contract, page and picker take a `source` and never know the reason.
 
 ## Review focus
 
