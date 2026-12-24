@@ -646,7 +646,10 @@ these that is there. Where a line names two, change the ones you find:
 to the lost project.
 
 **c) On the server,** file `.env` in the folder of the platform: the deploy writes the new address
-and keys into it by itself. Only `SUPABASE_ANON_KEY` you change by hand, if it stands there. When
+and keys into it by itself. `SUPABASE_ANON_KEY` you change by hand, if it stands there. So also these
+five, each only if it stands there: change it or remove its line. **`SUPABASE_ROWS_URL` first: with
+the old value the new api goes on reading the lost database.** Then `SUPABASE_SECRET_KEY` (the old
+key goes before the new one), `AUTH_ISSUERS`, `WORKER_KICK_SECRET` and `GOOGLE_STATE_SECRET`. When
 the server is lost too, set it up again first (docs/09); the keys that are in no copy come from your
 password manager («Vault secrets a restore needs»).
 
@@ -793,7 +796,8 @@ file with your key once, also keep them in your password manager, never in this 
   Google account again (docs/24).
 
 **In no copy at all:** what stands only in the server's `.env`, such as `FEEDBACK_TOKEN_SECRET`,
-`LOGIN_CODE_PEPPER`, `RECORDING_S3_*` and `MINIO_EGRESS_*` (docs/09, row «Stays in env»). Keep these
+`LOGIN_CODE_PEPPER`, `RECORDING_S3_*`, `MINIO_EGRESS_*`, `WORKER_KICK_SECRET` and
+`GOOGLE_STATE_SECRET` (docs/09, row «Stays in env»). Keep these
 in the password manager too.
 
 ## Every month (owner, about 10 minutes)
