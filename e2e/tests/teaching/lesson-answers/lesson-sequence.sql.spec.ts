@@ -55,6 +55,16 @@ test.describe('the number of a lesson', () => {
     });
   });
 
+  test('two lessons of the same second keep one fixed order', async () => {
+    await rolledBack(async (tx) => {
+      const [child, at] = [await childRow(tx), await moment(tx, '-3 days')];
+      const held: string[] = [];
+      for (const teacher of [await teacherRow(tx), await teacherRow(tx), await teacherRow(tx)])
+        held.push(await lessonRow(tx, { teacher, at, status: 'completed', children: [child] }));
+      expect(await numbersOf(tx, child)).toEqual(held.sort());
+    });
+  });
+
   test('a trial, a make-up, an instant lesson and one of a course all count', async () => {
     await rolledBack(async (tx) => {
       const [teacher, child] = [await teacherRow(tx), await childRow(tx)];

@@ -25,12 +25,12 @@ async function scope(tx: Tx, o: Pair) {
 }
 
 /** A child with a teacher of its own, and another teacher who holds one lesson of it. */
-async function guest(tx: Tx, o: { offset: string; status?: string }): Promise<Pair> {
-  const teacher = await teacherRow(tx);
-  const child = await childRow(tx, { teacher: await teacherRow(tx) });
+async function guest(tx: Tx, o: { offset: string; status?: string }) {
+  const [teacher, own] = [await teacherRow(tx), await teacherRow(tx)];
+  const child = await childRow(tx, { teacher: own });
   const at = await moment(tx, o.offset);
   await lessonRow(tx, { teacher, at, status: o.status ?? 'scheduled', children: [child] });
-  return { teacher, child };
+  return { teacher, child, own };
 }
 
 const NOTHING = { file: false, channel: false, list: false };
@@ -69,8 +69,9 @@ test.describe('the teacher of a child', () => {
       const statuses = await lessonStatuses(tx);
       expect(statuses).toEqual(expect.arrayContaining(open));
       for (const status of statuses) {
-        const seen = await scope(tx, await guest(tx, { offset: '1 hour', status }));
-        expect(seen, status).toEqual(open.includes(status) ? ALL : FILE_ONLY);
+        const { own, ...pair } = await guest(tx, { offset: '1 hour', status });
+        expect(await scope(tx, pair), status).toEqual(open.includes(status) ? ALL : FILE_ONLY);
+        expect(await scope(tx, { ...pair, teacher: own }), status).toEqual(ALL);
       }
     });
   });
@@ -78,11 +79,12 @@ test.describe('the teacher of a child', () => {
   test('the list of chats holds only children past the trial with a teacher', async () => {
     await rolledBack(async (tx) => {
       const teacher = await teacherRow(tx);
-      const listed = async (child: string) => (await scope(tx, { teacher, child }))?.list;
+      const seen = async (status: string) =>
+        scope(tx, { teacher, child: await childRow(tx, { teacher, status }) });
       for (const status of ['new', 'trial', 'pending_subscription'])
-        expect(await listed(await childRow(tx, { teacher, status })), status).toBe(false);
+        expect(await seen(status), status).toEqual({ ...ALL, list: false });
       for (const status of ['active', 'pending_renewal', 'expired', 'paused', 'churned'])
-        expect(await listed(await childRow(tx, { teacher, status })), status).toBe(true);
+        expect(await seen(status), status).toEqual(ALL);
       const alone = await childRow(tx);
       await lessonRow(tx, { teacher, at: await moment(tx, '1 hour'), children: [alone] });
       expect(await scope(tx, { teacher, child: alone })).toEqual({ ...ALL, list: false });
