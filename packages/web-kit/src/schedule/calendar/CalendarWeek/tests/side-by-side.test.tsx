@@ -38,10 +38,16 @@ describe('CalendarWeek blocks side by side', () => {
       'Teacher B',
       'مؤكدة',
     ]);
-    expect(time?.className).toContain('break-words');
-    expect(time?.className).not.toContain('truncate');
     for (const line of lines(block).slice(1)) expect(line.className).toContain('truncate');
     expect(block.getAttribute('aria-label')).toContain('Student A مع Teacher B');
+  });
+
+  it('wraps the time on its own line instead of ending it in an ellipsis', () => {
+    const ids = ['A', 'B'];
+    const block = draw(ids.map((id) => aLesson({ id, date: SUNDAY, hour: 10 })))('Student A');
+    const classes = (lines(block)[0]?.className ?? '').split(' ');
+    expect(classes).toContain('break-words');
+    expect(classes).not.toContain('truncate');
   });
 
   it('wraps lines that do not fit out of the box instead of slicing them', () => {
