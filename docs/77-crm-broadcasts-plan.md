@@ -446,7 +446,9 @@ text with a count uses the Arabic forms `one`, `two`, `few`, `other` through `co
 |---|---|---|
 | title | البث | Broadcasts |
 | new / copy | بث جديد / تكرار | New broadcast / Duplicate |
+| name / namePlaceholder | اسم البث / مثال: عرض الشتاء، انتهت باقتهم | Broadcast name / e.g. Winter offer, package finished |
 | optOuts | لا ترسل إليهم | Do not message |
+| optOuts.hint / search / add / addPhone / remove / count | لا يصلهم أي بث. تصلهم الحلقات والتقارير كالمعتاد. / ابحث بالاسم أو الرقم / إضافة / رقم واتساب مع رمز الدولة / السماح بمراسلته / {n} شخصًا | They get no broadcast; lessons and reports still reach them. / Search by name or number / Add / WhatsApp number with country code / Allow messages / {n} people |
 | today | اليوم: {sent} من {cap} · الإرسال من {from} إلى {to} بتوقيت {zone} | Today: {sent} of {cap} · sending {from}–{to} {zone} time |
 | status.draft / scheduled / sending / paused / finished / cancelled | مسودة / مجدول / قيد الإرسال / متوقف / انتهى / ملغى | Draft / Scheduled / Sending / Stopped / Finished / Cancelled |
 | steps | الجمهور · الرسالة · المراجعة والإرسال | Audience · Message · Review and send |
@@ -478,14 +480,14 @@ text with a count uses the Arabic forms `one`, `two`, `few`, `other` through `co
 | offerEnd / offerEndHint | ينتهي العرض في / آخر اليوم بتوقيت {zone}، ولا يُرسل شيء بعده | Offer ends on / End of the day, {zone} time; nothing goes out after it |
 | pace | {cap} رسالة في اليوم كحد أقصى لكل البث، من {from} إلى {to} بتوقيت {zone}. ينتهي الإرسال في نحو {days} يومًا. | At most {cap} a day for all broadcasts, {from}–{to} {zone} time. Sending takes about {days} days. |
 | test / testSent / testNone / testNoPhone | إرسال رسالة تجربة إلى رقمي / أُرسلت التجربة إلى {phone}. افتح واتساب وتأكد منها. / لم تُرسل رسالة تجربة بعد. تصل التجربة بالأسماء التي في المعاينة، وتُحسب من حد ميتا لرقمك أيضًا. / أضف رقمك في ملفك الشخصي لإرسال تجربة. | Send a test to my number / Test sent to {phone}. Check it in WhatsApp. / No test sent yet. It uses the preview's values and counts toward Meta's limit for your number too. / Add your number to your profile to send a test. |
-| send | إرسال إلى {n} شخصًا | Send to {n} people |
+| send / sendShort (phone) / sendNow | إرسال إلى {n} شخصًا / إرسال إلى {n} / إرسال الآن | Send to {n} people / Send to {n} / Send now |
 | confirm | سيُرسل القالب «{template}» إلى {n} شخصًا، ويُستبعد {m}: {reasons}. لا يمكن استرجاع ما يُرسل. | «{template}» goes to {n} people; {m} are left out: {reasons}. Sent messages cannot be recalled. |
 | confirmNoTest | لم تُرسل رسالة تجربة. | No test was sent. |
 | audienceChanged | تغيّر العدد قبل قليل: {n} بدل {old}. راجع ثم أكّد. | The count changed: {n} instead of {old}. Review and confirm. |
 | outcome.* | في الانتظار / في الطابور / أُرسلت / وصلت / قُرئت / فشلت / ربما أُرسلت / لم تُرسل / مستبعد / أُوقف | Waiting / In queue / Sent / Delivered / Read / Failed / May have gone out / Not sent / Left out / Stopped |
 | inFlight | قيد الإرسال الآن | Being sent now |
 | pause.by_staff | أوقفته أنت أو أحد الزملاء. | Stopped by staff. |
-| pause.no_balance | توقف الإرسال: نفد رصيد رقم الدردشة. اشحنه ثم اضغط «متابعة الإرسال». لن يتكرر شيء. | Sending stopped: the chat number has no credit. Top it up, then press «Resume». Nothing is sent twice. |
+| pause.no_balance | توقف الإرسال: نفد رصيد رقم الدردشة، ولم تخرج الرسالة إلى {n} شخصًا. اشحن الرصيد من لوحة مزوّد واتساب ثم اضغط «متابعة الإرسال»، ولن يتكرر شيء. | Sending stopped: the chat number has no credit and {n} people did not get it. Top up in the WhatsApp provider's dashboard, then press «Resume». Nothing is sent twice. |
 | pause.provider_slow | توقف الإرسال: لم يؤكد مزود واتساب رسالة واحدة. تحقق منها في المحادثة ثم تابع. | Stopped: the WhatsApp provider did not confirm one message. Check it in the chat, then resume. |
 | pause.template_unusable | توقف الإرسال: القالب لم يعد معتمدًا. | Stopped: the template is no longer approved. |
 | pause.template_changed | توقف الإرسال: تغيّر نص القالب. راجعه ثم تابع. | Stopped: the template text changed. Check it, then resume. |
@@ -495,8 +497,10 @@ text with a count uses the Arabic forms `one`, `two`, `few`, `other` through `co
 | pause.section_off | أُوقف لأن قسم البث أُطفئ. | Stopped because the section was turned off. |
 | wait.quiet_hours / daily_cap / messaging_off | يُستأنف {day} الساعة {time} / بلغ حد اليوم، ويُستأنف غدًا الساعة {time} / الإرسال متوقف من الإعدادات | Resumes {day} at {time} / Daily cap reached, resumes tomorrow at {time} / Sending is off in settings |
 | actions | إيقاف / متابعة الإرسال / إعادة المحاولة للفاشلة ({n}) / وسم الفئة / تكرار / إلغاء البث / فتح المحادثة | Stop / Resume / Retry failed ({n}) / Tag the group / Duplicate / Cancel broadcast / Open chat |
+| retryable | فشلت {n}، منها {m} يمكن إعادة المحاولة لها. يُفضّل الانتظار يومًا لأن ميتا تحدّ رسائل التسويق لكل شخص. | {n} failed; {m} can be retried. Waiting a day helps: Meta limits marketing per person. |
 | retryConfirm / retryLate | ستُعاد المحاولة لـ{n} شخصًا لم تصلهم الرسالة. يُفضّل الانتظار يومًا لأن ميتا تحدّ رسائل التسويق لكل شخص. / ينتهي العرض قبل أن يُستأنف الإرسال، فلا فائدة من إعادة المحاولة. | Retry {n} people who did not get it. Waiting a day helps: Meta limits marketing per person. / The offer ends before sending can resume, so a retry would not go out. |
-| tagDialog | وسم: كل الفئة ({n}) / من وصلتهم فقط ({m}) | Tag: the whole group ({n}) / only those reached ({m}) |
+| tagDialog | وسم: كل من في البث عدا المستبعدين ({n}) / من وصلتهم فقط ({m}) | Tag: everyone in the broadcast but those left out ({n}) / only those reached ({m}) |
+| tag.pick / create / done | اختر وسمًا / وسم جديد باسم «{name}» / وُسم {added}، وتُرك {skipped} لأن جهتهم لم تعد موجودة | Pick a tag / New tag «{name}» / Tagged {added}; {skipped} skipped, their contact is gone |
 | maybeSentNote | قد تكون خرجت، فلا تُعاد تلقائيًا. افتح المحادثة للتأكد. | It may have gone out, so it is never retried. Open the chat to check. |
 | err.131049 (reused `messages.errors`) | بلغ هذا الشخص حدّ ميتا لرسائل التسويق. أعد المحاولة بعد يوم. | This person reached Meta's marketing limit. Retry after a day. |
 | liftOwn | هذا الشخص طلب بنفسه عدم مراسلته. هل تريد السماح بمراسلته مرة أخرى؟ | This person asked not to be messaged. Allow messages again? |
@@ -510,7 +514,9 @@ text with a count uses the Arabic forms `one`, `two`, `few`, `other` through `co
 | err.needs_inbox_read / countsOnly | تحتاج صلاحية «قراءة المحادثات» لرؤية الأسماء والأرقام. | You need «Read chats» to see names and numbers. |
 | err.no_tag_right | تحتاج صلاحية «تعديل جهات الاتصال» لإضافة وسم. | You need «Edit contacts» to add a tag. |
 | err.body_too_long | الرسالة مع الأسماء أطول من 1024 حرفًا. قصّر النص الثابت. | With the names the message exceeds 1024 characters. Shorten the fixed text. |
-| pending.* | جارٍ الحفظ… / جارٍ إرسال التجربة… / جارٍ البدء… / جارٍ الإيقاف… / جارٍ إعادة المحاولة… | Saving… / Sending the test… / Starting… / Stopping… / Retrying… |
+| pending.* | جارٍ الحفظ… / جارٍ إرسال التجربة… / جارٍ البدء… / جارٍ الإيقاف… / جارٍ الاستئناف… / جارٍ إعادة المحاولة… / جارٍ الوسم… / جارٍ الإلغاء… / جارٍ النسخ… | Saving… / Sending the test… / Starting… / Stopping… / Resuming… / Retrying… / Tagging… / Cancelling… / Duplicating… |
+| offerEndUnset | [تاريخ انتهاء العرض، يُختار في المراجعة] | [offer end, chosen in the review] |
+| outcome.chip.left_out / all | مستبعدون / الكل | Left out / All |
 | loadFailed / actionFailed | تعذّر تحميل البث. / تعذّر تنفيذ الإجراء. تحقق من الاتصال وحاول مرة أخرى. | Could not load the broadcast. / The action failed. Check the connection and try again. |
 | noAccess | لا تملك صلاحية «إرسال البث». | You do not have «Send broadcasts». |
 
@@ -603,6 +609,7 @@ CrmSection('broadcasts'), Controller())`. Repos in `store/` only. Contracts in
 | `POST /crm/broadcasts/:id/tag` `{tag_id \| name, who}` | 200 `{added, skipped}`; 403 `no_tag_right` |
 | `GET /crm/broadcasts/:id/recipients?outcome=&cursor=` | page of 25; 403 `needs_inbox_read` |
 | `GET /crm/broadcasts/opt-outs?q=&cursor=`, `PUT /crm/broadcasts/opt-outs/:contactId` `{opted_out, lift_person?}` | 403 `needs_inbox_read`; 409 `own_stop` |
+| `POST /crm/broadcasts/opt-outs` `{phone_e164}` (a number that may not be a contact yet) | 200 `{contact_id}`; 403 `needs_inbox_read`; 400 when not E.164 |
 | `PUT /admin/crm/sections/broadcasts/settings` `{daily_cap, start_hour, end_hour}` (in `C/sections/`, never under `CrmSection('broadcasts')`, so it answers while the section is off) | `settings.write`; 400 when start ≥ end; audited; the owned keys refuse `PATCH /settings` |
 
 - Every list answer carries `server_now`. Every write is a single SQL call with its audit row
@@ -652,20 +659,34 @@ The log holds ids, counts and reasons, never a phone.
     الإرسال، متوقفة، مجدول، مسودات، منتهية) and the one
     «اليوم» line; one `DataTable` (`stacked` under 768 px). A row's ⋯ holds «تكرار», «إيقاف» or
     «متابعة الإرسال», «إلغاء البث».
-  - Wizard: title row (back, name); the step bar is the control row; one step; `StickyBar` with
+  - Wizard: title row (back, the name as an inline field, 1–80 characters, editable while a draft;
+    a copy starts as «{name} (نسخة)» with the field focused, so four groups get four names); the
+    step bar is the control row; one step; `StickyBar` with
     «حفظ والخروج» and next. Three steps: the time is chosen in the review step.
-  - Audience: source cards, the three day fields, one result line and «لماذا استُبعدوا؟» opening a
+  - Audience: source cards (the whole card is the hit area, never only its radio), the three day
+    fields, one result line and «لماذا استُبعدوا؟» opening a
     `Dialog` with the reasons (a short list, not a table).
   - Message: as the approved board, minus its side numbers and its line picker (chat only). Its four
     step pills, its `renewal_due` card and «خدمي» on `welcome_greeting` are samples: the list comes
     from rule 1, there are three steps, and the owner sees the template's Arabic name, never its key.
-  - Review: summary rows, the bubble, «متى», «ينتهي العرض في», the pace line (computed from the
+  - Message: until the offer end is chosen, the preview shows `offerEndUnset` where `offer_end`
+    goes.
+  - Review: summary rows (each «تعديل» a 44 px target), the bubble, «متى» («في موعد» = `Input
+    type="date"` + an hour `Select` with `ClockOptions`, as `MoveFields` in
+    `web/features/teaching/teacher-students/file/LessonPanel/MoveDialog/`), «ينتهي العرض في», the pace line (computed from the
     people still waiting in every running broadcast), the test button, and the one filled button
     «إرسال إلى {n} شخصًا» that opens the confirm `Dialog` (board `BroadcastConfirm`).
   - Report: title row (back, name, status chip, «إجراءات» menu); control row = one row of outcome
     filter chips, each with its glyph and count (`StackedBar`'s own legend; the bar itself is drawn
     in the list rows only); a stop shows one `FormAlert` (`WK/form/FormAlert`) under it with its
-    action; one recipients `DataTable`, 25 a page by keyset, each row with «فتح المحادثة».
+    action; one recipients `DataTable`, 25 a page by keyset, each row with «فتح المحادثة»
+    (icon button with its label as `aria-label` and tooltip). With the failed filter on, one line
+    under the table: `retryable` and «إعادة المحاولة للفاشلة ({m})». Chip order on web and phone:
+    الكل (everyone but those left out, the number the list shows), وصلت (read included), أُرسلت،
+    في الانتظار، فشلت، ربما أُرسلت، مستبعدون; a chip with 0 is hidden.
+  - «لا ترسل إليهم» (`OptOutsDialog`, phone `Sheet`): `optOuts.hint`, a search, the list with
+    «السماح بمراسلته» per row, and «إضافة» by a contact found in the search or by a typed E.164
+    number (`crm_marketing_opt_out` ensures the contact). Needs `inbox.read`.
 - States: off (`BroadcastsOff`, no request), no key (the existing no-access page of the admin
   tree), loading (`QueryState` skeleton per page and per step), error with retry, every empty of
   «Words», counts only, every pending label, every 409 with its words.
