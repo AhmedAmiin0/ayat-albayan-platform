@@ -1,6 +1,6 @@
-import { addMonths, monthOf, monthWindowIn } from '@ab/client-core';
+import { monthOf, monthWindowIn } from '@ab/client-core';
 import { counted } from '@ab/core';
-import { isClosedLesson, type LessonView } from '@ab/schedule';
+import { isClosedLesson, stepPeriod, type LessonView } from '@ab/schedule';
 import { zonedPartsIn } from '@ab/time';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -16,11 +16,13 @@ const live = (data: readonly LessonView[] | undefined) =>
   (data ?? []).filter((l) => !isClosedLesson(l.status));
 
 /** The shown month follows the clock until she steps; ONE lessons query for the whole grid. */
-export function useMyMonth({ onDay }: MyMonthProps) {
+export function useMyMonth({ onDay, date, onDate }: MyMonthProps) {
   const tz = useViewerTz();
   const today = zonedPartsIn(useNow(), tz).date;
-  const thisMonth = monthOf(today);
-  const [month, setMonth] = useFollowingDay(thisMonth);
+  const [own, setOwn] = useFollowingDay(today);
+  const anchor = date ?? own;
+  const month = monthOf(anchor);
+  const setAnchor = onDate ?? setOwn;
   const lessons = useQuery(myLessonsQuery(monthWindowIn(month, tz)));
   const me = useQuery(teacherMeQuery);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -32,8 +34,8 @@ export function useMyMonth({ onDay }: MyMonthProps) {
     title: periodTitle('month', `${month}-01`),
     count: shown.length > 0 ? counted(t.schedule.lessonCount, shown.length) : null,
     drawn: sheetFor(me.data, tz),
-    step: (by: number) => setMonth(addMonths(month, by)),
-    toThisMonth: () => setMonth(thisMonth),
+    step: (by: number) => setAnchor(stepPeriod('month', anchor, by)),
+    toThisMonth: () => setAnchor(today),
     open: (lesson: LessonView) => {
       setNotice(null);
       setOpenId(lesson.id);
