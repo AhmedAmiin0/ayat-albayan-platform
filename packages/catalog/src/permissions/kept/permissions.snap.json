@@ -1,0 +1,1054 @@
+{
+ "areas": [
+  "people",
+  "students",
+  "teachers",
+  "schedule",
+  "classroom",
+  "reports",
+  "messaging",
+  "crm",
+  "finance",
+  "system",
+  "self"
+ ],
+ "rows": [
+  {
+   "key": "leads.read",
+   "area": "people",
+   "grants": []
+  },
+  {
+   "key": "leads.write",
+   "area": "people",
+   "grants": []
+  },
+  {
+   "key": "leads.assign",
+   "area": "people",
+   "grants": []
+  },
+  {
+   "key": "leads.link_family",
+   "area": "people",
+   "grants": []
+  },
+  {
+   "key": "applicants.read",
+   "area": "people",
+   "grants": []
+  },
+  {
+   "key": "applicants.write",
+   "area": "people",
+   "grants": []
+  },
+  {
+   "key": "students.read",
+   "area": "students",
+   "grants": []
+  },
+  {
+   "key": "students.write",
+   "area": "students",
+   "grants": []
+  },
+  {
+   "key": "students.balance",
+   "area": "students",
+   "grants": [
+    "teacher"
+   ]
+  },
+  {
+   "key": "students.check_registration",
+   "area": "students",
+   "grants": [
+    "sales"
+   ]
+  },
+  {
+   "key": "guardians.read",
+   "area": "students",
+   "grants": []
+  },
+  {
+   "key": "guardians.write",
+   "area": "students",
+   "grants": []
+  },
+  {
+   "key": "people.edit",
+   "area": "students",
+   "grants": [
+    "sales"
+   ]
+  },
+  {
+   "key": "students.attach_guardian",
+   "area": "students",
+   "grants": [
+    "sales"
+   ]
+  },
+  {
+   "key": "people.switch_role",
+   "area": "students",
+   "grants": [
+    "sales"
+   ]
+  },
+  {
+   "key": "assistants.read",
+   "area": "students",
+   "grants": []
+  },
+  {
+   "key": "assistants.write",
+   "area": "students",
+   "grants": []
+  },
+  {
+   "key": "teachers.read",
+   "area": "teachers",
+   "grants": []
+  },
+  {
+   "key": "teachers.write",
+   "area": "teachers",
+   "grants": []
+  },
+  {
+   "key": "availability.read",
+   "area": "teachers",
+   "grants": [
+    "teacher"
+   ]
+  },
+  {
+   "key": "availability.write",
+   "area": "teachers",
+   "grants": [
+    "teacher"
+   ]
+  },
+  {
+   "key": "dashboard.read",
+   "area": "schedule",
+   "grants": []
+  },
+  {
+   "key": "lessons.read",
+   "area": "schedule",
+   "grants": []
+  },
+  {
+   "key": "lessons.status",
+   "area": "schedule",
+   "grants": [
+    "teacher"
+   ]
+  },
+  {
+   "key": "lessons.write",
+   "area": "schedule",
+   "grants": []
+  },
+  {
+   "key": "booking.write",
+   "area": "schedule",
+   "grants": []
+  },
+  {
+   "key": "lessons.reschedule",
+   "area": "schedule",
+   "grants": [
+    "sales"
+   ]
+  },
+  {
+   "key": "lessons.cancel",
+   "area": "schedule",
+   "grants": [
+    "sales"
+   ]
+  },
+  {
+   "key": "lessons.confirm",
+   "area": "schedule",
+   "grants": [
+    "sales"
+   ]
+  },
+  {
+   "key": "courses.pause",
+   "area": "schedule",
+   "grants": [
+    "sales"
+   ]
+  },
+  {
+   "key": "subscriptions.stop",
+   "area": "schedule",
+   "grants": [
+    "sales"
+   ]
+  },
+  {
+   "key": "subscriptions.refund",
+   "area": "finance",
+   "grants": []
+  },
+  {
+   "key": "students.change_teacher",
+   "area": "schedule",
+   "grants": [
+    "sales"
+   ]
+  },
+  {
+   "key": "courses.reschedule",
+   "area": "schedule",
+   "grants": [
+    "sales"
+   ]
+  },
+  {
+   "key": "pricing.read",
+   "area": "schedule",
+   "grants": [
+    "sales"
+   ]
+  },
+  {
+   "key": "pricing.manage",
+   "area": "finance",
+   "grants": []
+  },
+  {
+   "key": "tasks.manage",
+   "area": "schedule",
+   "grants": []
+  },
+  {
+   "key": "classroom.join",
+   "area": "classroom",
+   "grants": [
+    "teacher",
+    "assistant",
+    "sales"
+   ]
+  },
+  {
+   "key": "classroom.kick",
+   "area": "classroom",
+   "grants": [
+    "teacher",
+    "assistant",
+    "sales"
+   ]
+  },
+  {
+   "key": "classroom.moderate",
+   "area": "classroom",
+   "grants": [
+    "teacher",
+    "assistant"
+   ]
+  },
+  {
+   "key": "classroom.host",
+   "area": "classroom",
+   "grants": [
+    "teacher"
+   ]
+  },
+  {
+   "key": "classroom.links",
+   "area": "classroom",
+   "grants": []
+  },
+  {
+   "key": "recordings.read",
+   "area": "classroom",
+   "grants": [
+    "teacher"
+   ]
+  },
+  {
+   "key": "recordings.manage",
+   "area": "classroom",
+   "grants": [
+    "teacher"
+   ]
+  },
+  {
+   "key": "meetings.read",
+   "area": "classroom",
+   "grants": [
+    "teacher",
+    "assistant",
+    "sales"
+   ]
+  },
+  {
+   "key": "meetings.write",
+   "area": "classroom",
+   "grants": [
+    "teacher",
+    "assistant",
+    "sales"
+   ]
+  },
+  {
+   "key": "meetings.instant",
+   "area": "classroom",
+   "grants": [
+    "teacher",
+    "sales"
+   ]
+  },
+  {
+   "key": "meetings.invite_staff",
+   "area": "classroom",
+   "grants": [
+    "teacher",
+    "sales"
+   ]
+  },
+  {
+   "key": "meetings.invite_students",
+   "area": "classroom",
+   "grants": [
+    "teacher",
+    "sales"
+   ]
+  },
+  {
+   "key": "books.manage",
+   "area": "classroom",
+   "grants": []
+  },
+  {
+   "key": "books.upload_own",
+   "area": "classroom",
+   "grants": [
+    "teacher"
+   ]
+  },
+  {
+   "key": "reports.read",
+   "area": "reports",
+   "grants": [
+    "teacher"
+   ]
+  },
+  {
+   "key": "reports.write",
+   "area": "reports",
+   "grants": [
+    "teacher"
+   ]
+  },
+  {
+   "key": "reports.resend",
+   "area": "reports",
+   "grants": []
+  },
+  {
+   "key": "feedback.read",
+   "area": "reports",
+   "grants": []
+  },
+  {
+   "key": "feedback.write",
+   "area": "reports",
+   "grants": []
+  },
+  {
+   "key": "inbox.read",
+   "area": "messaging",
+   "grants": [
+    "teacher",
+    "sales"
+   ]
+  },
+  {
+   "key": "inbox.send",
+   "area": "messaging",
+   "grants": [
+    "teacher",
+    "sales"
+   ]
+  },
+  {
+   "key": "inbox.media",
+   "area": "messaging",
+   "grants": []
+  },
+  {
+   "key": "inbox.lists",
+   "area": "messaging",
+   "grants": [
+    "sales"
+   ]
+  },
+  {
+   "key": "saved_replies.manage",
+   "area": "messaging",
+   "grants": []
+  },
+  {
+   "key": "messages.read",
+   "area": "messaging",
+   "grants": [
+    "teacher",
+    "sales"
+   ]
+  },
+  {
+   "key": "messages.manage",
+   "area": "messaging",
+   "grants": []
+  },
+  {
+   "key": "templates.manage",
+   "area": "messaging",
+   "grants": []
+  },
+  {
+   "key": "templates.send_all",
+   "area": "messaging",
+   "grants": []
+  },
+  {
+   "key": "templates.author",
+   "area": "messaging",
+   "grants": [
+    "sales"
+   ]
+  },
+  {
+   "key": "short_links.manage",
+   "area": "messaging",
+   "grants": [
+    "sales"
+   ]
+  },
+  {
+   "key": "short_links.all",
+   "area": "messaging",
+   "grants": []
+  },
+  {
+   "key": "student_channels.monitor",
+   "area": "messaging",
+   "grants": []
+  },
+  {
+   "key": "inbox.read_all",
+   "area": "crm",
+   "grants": [
+    "sales"
+   ]
+  },
+  {
+   "key": "inbox.claim",
+   "area": "crm",
+   "grants": [
+    "sales"
+   ]
+  },
+  {
+   "key": "inbox.assign",
+   "area": "crm",
+   "grants": []
+  },
+  {
+   "key": "inbox.notes",
+   "area": "crm",
+   "grants": [
+    "teacher",
+    "sales"
+   ]
+  },
+  {
+   "key": "inbox.close",
+   "area": "crm",
+   "grants": [
+    "teacher",
+    "sales"
+   ]
+  },
+  {
+   "key": "inbox.ai_suggest",
+   "area": "crm",
+   "grants": [
+    "teacher",
+    "sales"
+   ]
+  },
+  {
+   "key": "inbox.template_after_window",
+   "area": "crm",
+   "grants": [
+    "sales"
+   ]
+  },
+  {
+   "key": "inbox.preview_as",
+   "area": "crm",
+   "grants": []
+  },
+  {
+   "key": "contacts.read",
+   "area": "crm",
+   "grants": [
+    "sales"
+   ]
+  },
+  {
+   "key": "contacts.edit",
+   "area": "crm",
+   "grants": [
+    "sales"
+   ]
+  },
+  {
+   "key": "contacts.import",
+   "area": "crm",
+   "grants": []
+  },
+  {
+   "key": "contacts.merge",
+   "area": "crm",
+   "grants": []
+  },
+  {
+   "key": "tags.manage",
+   "area": "crm",
+   "grants": []
+  },
+  {
+   "key": "fields.manage",
+   "area": "crm",
+   "grants": []
+  },
+  {
+   "key": "pipeline.read",
+   "area": "crm",
+   "grants": [
+    "sales"
+   ]
+  },
+  {
+   "key": "pipeline.move",
+   "area": "crm",
+   "grants": [
+    "sales"
+   ]
+  },
+  {
+   "key": "pipeline.manage",
+   "area": "crm",
+   "grants": []
+  },
+  {
+   "key": "broadcast.send",
+   "area": "crm",
+   "grants": []
+  },
+  {
+   "key": "automation.manage",
+   "area": "crm",
+   "grants": []
+  },
+  {
+   "key": "ai.manage",
+   "area": "crm",
+   "grants": []
+  },
+  {
+   "key": "crm.dashboard",
+   "area": "crm",
+   "grants": []
+  },
+  {
+   "key": "channels.manage",
+   "area": "crm",
+   "grants": []
+  },
+  {
+   "key": "api.manage",
+   "area": "crm",
+   "grants": []
+  },
+  {
+   "key": "payments.read",
+   "area": "finance",
+   "grants": []
+  },
+  {
+   "key": "payments.write",
+   "area": "finance",
+   "grants": []
+  },
+  {
+   "key": "subscriptions.read",
+   "area": "finance",
+   "grants": []
+  },
+  {
+   "key": "subscriptions.write",
+   "area": "finance",
+   "grants": []
+  },
+  {
+   "key": "subscriptions.set_start_date",
+   "area": "finance",
+   "grants": [
+    "sales"
+   ]
+  },
+  {
+   "key": "subscriptions.edit_terms",
+   "area": "finance",
+   "grants": []
+  },
+  {
+   "key": "sales.renew_any",
+   "area": "finance",
+   "grants": []
+  },
+  {
+   "key": "invoices.read",
+   "area": "finance",
+   "grants": []
+  },
+  {
+   "key": "receivables.read",
+   "area": "finance",
+   "grants": []
+  },
+  {
+   "key": "payouts.read",
+   "area": "finance",
+   "grants": []
+  },
+  {
+   "key": "payouts.write",
+   "area": "finance",
+   "grants": []
+  },
+  {
+   "key": "payouts.approve",
+   "area": "finance",
+   "grants": []
+  },
+  {
+   "key": "assistantpay.read",
+   "area": "finance",
+   "grants": []
+  },
+  {
+   "key": "assistantpay.write",
+   "area": "finance",
+   "grants": []
+  },
+  {
+   "key": "assistantpay.approve",
+   "area": "finance",
+   "grants": []
+  },
+  {
+   "key": "earnings.read",
+   "area": "finance",
+   "grants": []
+  },
+  {
+   "key": "earnings.write",
+   "area": "finance",
+   "grants": []
+  },
+  {
+   "key": "expenses.read",
+   "area": "finance",
+   "grants": []
+  },
+  {
+   "key": "expenses.write",
+   "area": "finance",
+   "grants": []
+  },
+  {
+   "key": "exports.read",
+   "area": "finance",
+   "grants": []
+  },
+  {
+   "key": "settings.read",
+   "area": "system",
+   "grants": []
+  },
+  {
+   "key": "settings.write",
+   "area": "system",
+   "grants": []
+  },
+  {
+   "key": "numbers.manage",
+   "area": "system",
+   "grants": []
+  },
+  {
+   "key": "notifications.manage",
+   "area": "system",
+   "grants": []
+  },
+  {
+   "key": "activity.read",
+   "area": "system",
+   "grants": []
+  },
+  {
+   "key": "roles.manage",
+   "area": "system",
+   "grants": []
+  },
+  {
+   "key": "mcp.use",
+   "area": "system",
+   "grants": []
+  },
+  {
+   "key": "notifications.push",
+   "area": "system",
+   "grants": [
+    "teacher",
+    "assistant",
+    "sales"
+   ]
+  },
+  {
+   "key": "translations.manage",
+   "area": "system",
+   "grants": []
+  },
+  {
+   "key": "users.read",
+   "area": "system",
+   "grants": []
+  },
+  {
+   "key": "users.write",
+   "area": "system",
+   "grants": []
+  },
+  {
+   "key": "self.teacher",
+   "area": "self",
+   "grants": [
+    "teacher"
+   ]
+  },
+  {
+   "key": "self.sales",
+   "area": "self",
+   "grants": [
+    "sales"
+   ]
+  },
+  {
+   "key": "self.sales_students",
+   "area": "self",
+   "grants": [
+    "sales"
+   ]
+  },
+  {
+   "key": "self.sales_payments",
+   "area": "self",
+   "grants": [
+    "sales"
+   ]
+  },
+  {
+   "key": "self.sales_earnings",
+   "area": "self",
+   "grants": [
+    "sales"
+   ]
+  },
+  {
+   "key": "self.sales_academy",
+   "area": "self",
+   "grants": [
+    "sales"
+   ]
+  },
+  {
+   "key": "self.sales_money",
+   "area": "self",
+   "grants": [
+    "sales"
+   ]
+  },
+  {
+   "key": "self.assistant",
+   "area": "self",
+   "grants": [
+    "assistant"
+   ]
+  },
+  {
+   "key": "self.portal",
+   "area": "self",
+   "grants": [
+    "guardian",
+    "student"
+   ]
+  }
+ ],
+ "roles": [
+  {
+   "role": "admin",
+   "grants": [
+    "leads.read",
+    "leads.write",
+    "leads.assign",
+    "leads.link_family",
+    "applicants.read",
+    "applicants.write",
+    "students.read",
+    "students.write",
+    "students.balance",
+    "students.check_registration",
+    "guardians.read",
+    "guardians.write",
+    "people.edit",
+    "students.attach_guardian",
+    "people.switch_role",
+    "assistants.read",
+    "assistants.write",
+    "teachers.read",
+    "teachers.write",
+    "availability.read",
+    "availability.write",
+    "dashboard.read",
+    "lessons.read",
+    "lessons.status",
+    "lessons.write",
+    "booking.write",
+    "lessons.reschedule",
+    "lessons.cancel",
+    "lessons.confirm",
+    "courses.pause",
+    "subscriptions.stop",
+    "subscriptions.refund",
+    "students.change_teacher",
+    "courses.reschedule",
+    "pricing.read",
+    "pricing.manage",
+    "tasks.manage",
+    "classroom.join",
+    "classroom.kick",
+    "classroom.moderate",
+    "classroom.host",
+    "classroom.links",
+    "recordings.read",
+    "recordings.manage",
+    "meetings.read",
+    "meetings.write",
+    "meetings.instant",
+    "meetings.invite_staff",
+    "meetings.invite_students",
+    "books.manage",
+    "books.upload_own",
+    "reports.read",
+    "reports.write",
+    "reports.resend",
+    "feedback.read",
+    "feedback.write",
+    "inbox.read",
+    "inbox.send",
+    "inbox.media",
+    "inbox.lists",
+    "saved_replies.manage",
+    "messages.read",
+    "messages.manage",
+    "templates.manage",
+    "templates.send_all",
+    "templates.author",
+    "short_links.manage",
+    "short_links.all",
+    "student_channels.monitor",
+    "inbox.read_all",
+    "inbox.claim",
+    "inbox.assign",
+    "inbox.notes",
+    "inbox.close",
+    "inbox.ai_suggest",
+    "inbox.template_after_window",
+    "inbox.preview_as",
+    "contacts.read",
+    "contacts.edit",
+    "contacts.import",
+    "contacts.merge",
+    "tags.manage",
+    "fields.manage",
+    "pipeline.read",
+    "pipeline.move",
+    "pipeline.manage",
+    "broadcast.send",
+    "automation.manage",
+    "ai.manage",
+    "crm.dashboard",
+    "channels.manage",
+    "api.manage",
+    "payments.read",
+    "payments.write",
+    "subscriptions.read",
+    "subscriptions.write",
+    "subscriptions.set_start_date",
+    "subscriptions.edit_terms",
+    "sales.renew_any",
+    "invoices.read",
+    "receivables.read",
+    "payouts.read",
+    "payouts.write",
+    "payouts.approve",
+    "assistantpay.read",
+    "assistantpay.write",
+    "assistantpay.approve",
+    "earnings.read",
+    "earnings.write",
+    "expenses.read",
+    "expenses.write",
+    "exports.read",
+    "settings.read",
+    "settings.write",
+    "numbers.manage",
+    "notifications.manage",
+    "activity.read",
+    "roles.manage",
+    "mcp.use",
+    "notifications.push",
+    "translations.manage",
+    "users.read",
+    "users.write"
+   ],
+   "self": []
+  },
+  {
+   "role": "teacher",
+   "grants": [
+    "students.balance",
+    "availability.read",
+    "availability.write",
+    "lessons.status",
+    "classroom.join",
+    "classroom.kick",
+    "classroom.moderate",
+    "classroom.host",
+    "recordings.read",
+    "recordings.manage",
+    "meetings.read",
+    "meetings.write",
+    "meetings.instant",
+    "meetings.invite_staff",
+    "meetings.invite_students",
+    "books.upload_own",
+    "reports.read",
+    "reports.write",
+    "inbox.read",
+    "inbox.send",
+    "messages.read",
+    "inbox.notes",
+    "inbox.close",
+    "inbox.ai_suggest",
+    "notifications.push"
+   ],
+   "self": [
+    "self.teacher"
+   ]
+  },
+  {
+   "role": "guardian",
+   "grants": [],
+   "self": [
+    "self.portal"
+   ]
+  },
+  {
+   "role": "assistant",
+   "grants": [
+    "classroom.join",
+    "classroom.kick",
+    "classroom.moderate",
+    "meetings.read",
+    "meetings.write",
+    "notifications.push"
+   ],
+   "self": [
+    "self.assistant"
+   ]
+  },
+  {
+   "role": "sales",
+   "grants": [
+    "students.check_registration",
+    "people.edit",
+    "students.attach_guardian",
+    "people.switch_role",
+    "lessons.reschedule",
+    "lessons.cancel",
+    "lessons.confirm",
+    "courses.pause",
+    "subscriptions.stop",
+    "students.change_teacher",
+    "courses.reschedule",
+    "pricing.read",
+    "classroom.join",
+    "classroom.kick",
+    "meetings.read",
+    "meetings.write",
+    "meetings.instant",
+    "meetings.invite_staff",
+    "meetings.invite_students",
+    "inbox.read",
+    "inbox.send",
+    "inbox.lists",
+    "messages.read",
+    "templates.author",
+    "short_links.manage",
+    "inbox.read_all",
+    "inbox.claim",
+    "inbox.notes",
+    "inbox.close",
+    "inbox.ai_suggest",
+    "inbox.template_after_window",
+    "contacts.read",
+    "contacts.edit",
+    "pipeline.read",
+    "pipeline.move",
+    "subscriptions.set_start_date",
+    "notifications.push"
+   ],
+   "self": [
+    "self.sales",
+    "self.sales_students",
+    "self.sales_payments",
+    "self.sales_earnings",
+    "self.sales_academy",
+    "self.sales_money"
+   ]
+  },
+  {
+   "role": "student",
+   "grants": [],
+   "self": [
+    "self.portal"
+   ]
+  }
+ ]
+}
