@@ -1,12 +1,13 @@
-import type { PipelineMove } from '@ab/shared';
+import { pipelineOpeningSchema, type PipelineMove, type PipelineOpening } from '@ab/shared';
 import { t } from '@ab/mobile-kit';
 import { reasonText, stageName } from '@/inbox/leads/pipeline/pipeline-words';
 import type { PipelineClock } from '@/inbox/leads/pipeline/pipeline.types';
 
 const P = t.crm.pipeline;
-type Opening = 'book_trial' | 'subscribe';
 
-const OPEN_WORDS: Readonly<Record<Opening, (chat: boolean) => { label: string; hint: string }>> = {
+const OPEN_WORDS: Readonly<
+  Record<PipelineOpening, (chat: boolean) => { label: string; hint: string }>
+> = {
   book_trial: (chat) =>
     chat
       ? { label: P.move.openChat, hint: P.move.chatTrial }
@@ -17,11 +18,11 @@ const OPEN_WORDS: Readonly<Record<Opening, (chat: boolean) => { label: string; h
       : { label: P.move.openSubscribe, hint: P.move.movesItself },
 };
 
-const names = (reason: PipelineMove['reason']): reason is Opening =>
-  reason === 'book_trial' || reason === 'subscribe';
+const names = (reason: PipelineMove['reason']): reason is PipelineOpening =>
+  pipelineOpeningSchema.safeParse(reason).success;
 
 /** An action this build cannot open (a newer server's word) is a closed row, not a dead button. */
-const isOpening = (move: PipelineMove): move is PipelineMove & { reason: Opening } =>
+const isOpening = (move: PipelineMove): move is PipelineMove & { reason: PipelineOpening } =>
   move.kind === 'action' && move.opens !== null && names(move.reason);
 
 /** What a stage row says: a button label (and what it opens), or the reason it is closed. */

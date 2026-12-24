@@ -3,6 +3,7 @@ import { crmPipelineRoutes } from '../crm-pipeline.routes';
 import { pipelineBoardSchema, pipelineCardsPageSchema } from '../pipeline-board.schemas';
 import { pipelineCardSchema, pipelineMoveSchema } from '../pipeline-card.schemas';
 import { pipelineMoveBodySchema, pipelineMoveRefusalSchema } from '../pipeline-move.schemas';
+import { pipelineOpeningSchema } from '../pipeline-moves.schemas';
 
 const ID = '7d3f6a52-8f4e-4c55-9f0e-5a2b1c3d4e5f';
 const NOW = '2026-12-30T08:00:00.000Z';
@@ -67,6 +68,11 @@ describe('the pipeline contracts (docs/77-crm-pipeline-plan Task 3)', () => {
       'lost',
     );
     expect(pipelineMoveRefusalSchema.safeParse({ code: 'teapot' }).success).toBe(false);
+  });
+
+  it('name the two reasons an action opens something, and only those', () => {
+    expect(pipelineOpeningSchema.options).toEqual(['book_trial', 'subscribe']);
+    expect(pipelineOpeningSchema.safeParse('lost').success).toBe(false);
   });
 
   it('guard every route with a pipeline key', () => {
