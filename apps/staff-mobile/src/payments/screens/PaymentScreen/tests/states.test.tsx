@@ -1,6 +1,6 @@
 import { deviceNowMs } from '@ab/client-core';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
-import { ApiError, t } from '@ab/mobile-kit';
+import { ApiError, pathKey, t } from '@ab/mobile-kit';
 import { createTestQueryClient, renderWithQuery } from '@/test/query';
 import { balanceOf, OLD_SUB_ID, payment, subscription } from '@/payments/fixtures';
 import { PaymentScreen } from '@/payments/screens/PaymentScreen/PaymentScreen';
@@ -117,4 +117,14 @@ test('nothing cached and the read fails: the error state with a retry', async ()
   await renderWithQuery(<PaymentScreen />);
   expect(await screen.findByText(t.common.error)).toBeTruthy();
   expect(screen.getByRole('header', { name: t.payments.record })).toBeTruthy();
+});
+
+test('without payments.write: says the page is not theirs, no form', async () => {
+  mockApi.onRead(() => balanceOf(subscription()));
+  const client = createTestQueryClient();
+  client.setQueryData(pathKey('/auth/me'), { role: 'admin', permissions: ['payments.read'] });
+  await renderWithQuery(<PaymentScreen />, client);
+  expect(await screen.findByText(t.common.forbidden)).toBeTruthy();
+  await waitFor(() => expect(client.isFetching()).toBe(0));
+  expect(screen.queryByLabelText(t.payments.amount)).toBeNull();
 });

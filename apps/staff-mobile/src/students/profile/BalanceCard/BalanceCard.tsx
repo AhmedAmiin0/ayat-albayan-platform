@@ -6,7 +6,7 @@ import { pathKey, t, shape, type, useTheme, AppText, StatusChip, call } from '@a
 import { CancelPackage } from '@/payments';
 import { StartDateEdit, UsedBeforeEdit } from '@/subscribe';
 import { packageName, paidLine, usedOf } from '@/core/lib/money/format';
-import { packageLine } from '@/payments/lib/package-line';
+import { noPackageLine, packageLine } from '@/payments/lib/package-line';
 import { useRenewalThreshold, useStudentBalance } from '@/payments/hooks/queries';
 import { RecentPayments } from '@/payments/components/RecentPayments';
 import { SectionLabel } from '@/core/ui/surface/SectionLabel';
@@ -84,7 +84,7 @@ export function BalanceCard({ studentId }: { studentId: string }) {
             />
           </>
         ) : (
-          <AppText style={small}>{t.subscriptions.empty}</AppText>
+          <AppText style={small}>{noPackageLine(balance)}</AppText>
         )}
       </View>
       {current ? <RecentPayments studentId={studentId} /> : null}

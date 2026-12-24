@@ -15,3 +15,4 @@ export { AdminAmountEdit } from './amount-edit/AdminAmountEdit';
 export { SalesAmountEdit } from './amount-edit/SalesAmountEdit';
 // Renewal waits for the balance.
 export { useStudentBalance } from './hooks/queries';
+export { payablePackages } from './lib/payment-form';
