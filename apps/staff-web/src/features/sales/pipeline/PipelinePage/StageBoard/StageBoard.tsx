@@ -6,12 +6,17 @@ import { StageColumn } from './StageColumn';
 /**
  * The board: the page's one fill box (docs/66 §1.2). On a tall window one box scrolls both ways
  * with the stage headings pinned inside it and the columns of one height; on a short window it
- * flows with the page and scrolls only sideways.
+ * flows with the page and scrolls only sideways. The row never shrinks to the box (`shrink-0`):
+ * a column cut at the box edge would carry its pinned heading away with it.
  */
 export function StageBoard({ columns, ctx, onDrop, onShowAll }: StageBoardProps) {
   return (
     <TableBox className="overflow-x-auto">
-      <div role="group" aria-label={t.crm.pipeline.title} className="flex min-h-full gap-3 p-3">
+      <div
+        role="group"
+        aria-label={t.crm.pipeline.title}
+        className="flex min-h-full shrink-0 gap-3 p-3"
+      >
         {columns.map((column) => (
           <StageColumn
             key={column.stage}
