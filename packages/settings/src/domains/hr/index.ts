@@ -10,11 +10,7 @@ export {
   hrPartSchema,
   hrSwitchSchema,
 } from './hr-parts';
-export {
-  HR_LEAVE_APPROVALS,
-  HR_VALUE_KEYS,
-  hrLeaveApprovalSchema,
-} from './hr-values';
+export { HR_LEAVE_APPROVALS, HR_VALUE_KEYS, hrLeaveApprovalSchema } from './hr-values';
 export type {
   HrLeaveApproval,
   HrPart,

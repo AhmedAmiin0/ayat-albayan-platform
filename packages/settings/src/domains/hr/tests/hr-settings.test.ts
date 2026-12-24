@@ -41,11 +41,11 @@ describe('the hr settings (docs/81-hr.md §1, §2)', () => {
   });
 
   it.each([
-    ['hr_pay_alert_percent', 0, 100, 101],
-    ['hr_pay_run_day', 1, 28, 29],
-  ] as const)('%s takes %i to %i, never %i', (key, low, high, over) => {
+    ['hr_pay_alert_percent', 0, 100],
+    ['hr_pay_run_day', 1, 28],
+  ] as const)('%s takes %i to %i, nothing outside', (key, low, high) => {
     const def = settingDef(key);
-    expect([low, high, low - 1, over].map((n) => isValidSetting(def, n))).toEqual([
+    expect([low, high, low - 1, high + 1].map((n) => isValidSetting(def, n))).toEqual([
       true,
       true,
       false,

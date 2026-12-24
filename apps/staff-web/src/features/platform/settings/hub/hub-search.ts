@@ -85,12 +85,13 @@ const MODULES: readonly ModuleEntry[] = [
   { id: 'appearance', label: t.settings.theme, where: t.settings.sections.appearance, href: HUB_PATHS.appearance, matches: appearanceMatch },
 ];
 
-/** Every hit for the search, settings in a group first (registry order), then module pages; none for an empty search. */
+/** Every hit: settings that have a group (registry order), then pages; none for an empty search. */
 export function searchHub(query: string): HubHit[] {
   if (query.trim() === '') return [];
-  const settings = SETTING_KEYS.filter((k) => GROUP_OF.has(k) && matchesSetting(k, query)).map((k) =>
-    settingHit(k, query),
-  );
+  const grouped = SETTING_KEYS.filter((k) => GROUP_OF.has(k));
+  const settings = grouped
+    .filter((k) => matchesSetting(k, query))
+    .map((k) => settingHit(k, query));
   const modules = MODULES.filter((m) => m.matches(query)).map((m) => ({
     id: `page:${m.id}`,
     label: m.label,

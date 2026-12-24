@@ -44,13 +44,14 @@ describe('/hr/settings', () => {
     vi.spyOn(config, 'saveValues').mockResolvedValue(VIEW);
   });
 
-  const call = (method: 'GET' | 'PUT' | 'PATCH', url: string, body?: object, role = 'admin') =>
+  const as = (role: string) => (method: 'GET' | 'PUT' | 'PATCH', url: string, body?: object) =>
     app.inject({
       method,
       url,
       headers: { authorization: `Bearer ${role}` },
       ...(body ? { payload: body } : {}),
     });
+  const call = as('admin');
 
   it('the admin reads the view, flips a part and saves a value', async () => {
     expect((await call('GET', '/hr/settings')).json()).toEqual(VIEW);
@@ -75,9 +76,9 @@ describe('/hr/settings', () => {
 
   it.each(['teacher', 'sales', 'assistant'])('%s is 403 on all three', async (role) => {
     const answers = [
-      await call('GET', '/hr/settings', undefined, role),
-      await call('PUT', '/hr/settings/parts/module', { on: true }, role),
-      await call('PATCH', '/hr/settings', { pay_run_day: 25 }, role),
+      await as(role)('GET', '/hr/settings'),
+      await as(role)('PUT', '/hr/settings/parts/module', { on: true }),
+      await as(role)('PATCH', '/hr/settings', { pay_run_day: 25 }),
     ];
     expect(answers.map((r) => r.statusCode)).toEqual([403, 403, 403]);
   });

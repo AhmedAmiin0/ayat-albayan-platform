@@ -3,11 +3,14 @@ import { hrConfigRoutes as routes, hrValuesPatchSchema } from '../index';
 
 describe('hrConfigRoutes', () => {
   it.each([
-    ['view', 'GET', '/hr/settings', 'settings.read'],
-    ['setPart', 'PUT', '/hr/settings/parts/:part', 'settings.write'],
-    ['saveValues', 'PATCH', '/hr/settings', 'settings.write'],
-  ] as const)('%s is %s %s for %s', (name, method, path, permission) => {
-    expect(routes[name]).toMatchObject({ method, path, permissions: [permission], tags: ['hr'] });
+    ['view', { method: 'GET', path: '/hr/settings', permissions: ['settings.read'] }],
+    [
+      'setPart',
+      { method: 'PUT', path: '/hr/settings/parts/:part', permissions: ['settings.write'] },
+    ],
+    ['saveValues', { method: 'PATCH', path: '/hr/settings', permissions: ['settings.write'] }],
+  ] as const)('%s is %o', (name, route) => {
+    expect(routes[name]).toMatchObject({ ...route, tags: ['hr'] });
   });
 
   it('flips the module or one of its parts, nothing else', () => {

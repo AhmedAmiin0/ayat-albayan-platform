@@ -2,18 +2,30 @@ import type { SettingDef } from '../../defs';
 import { HR_LEAVE_APPROVALS } from './hr-values';
 
 const owned = {
-  module: 'hr', group: 'academy', ownedBy: 'hr_settings', form: false, patch: false,
+  module: 'hr',
+  group: 'academy',
+  ownedBy: 'hr_settings',
+  form: false,
+  patch: false,
 } as const;
 
 /** Public, so the apps hide the rows and tabs of a part that is off. */
 const partSwitch = (name: string) =>
   ({
-    ...owned, public: true, type: 'bool', default: false,
-    labelKey: `hr.parts.${name}.name`, hintKey: `hr.parts.${name}.desc`,
+    ...owned,
+    public: true,
+    type: 'bool',
+    default: false,
+    labelKey: `hr.parts.${name}.name`,
+    hintKey: `hr.parts.${name}.desc`,
   }) as const;
 
 const value = (name: string) =>
-  ({ ...owned, labelKey: `hr.settings.${name}.name`, hintKey: `hr.settings.${name}.desc` }) as const;
+  ({
+    ...owned,
+    labelKey: `hr.settings.${name}.name`,
+    hintKey: `hr.settings.${name}.desc`,
+  }) as const;
 
 /** `YYYY-MM`, or empty for today's sums: the PATCH contract parses it as a month. */
 const fromMonth = { type: 'string', default: '', minLength: 0, maxLength: 7 } as const;
@@ -31,11 +43,18 @@ export const HR_SETTINGS = {
   hr_adjustments_enabled: partSwitch('adjustments'),
   hr_pay_run_enabled: partSwitch('pay_run'),
   hr_leave_approval: {
-    ...value('leave_approval'), type: 'enum', default: 'direct', options: HR_LEAVE_APPROVALS,
+    ...value('leave_approval'),
+    type: 'enum',
+    default: 'direct',
+    options: HR_LEAVE_APPROVALS,
   },
   hr_pay_two_people: { ...value('pay_two_people'), type: 'bool', default: true },
   hr_pay_alert_percent: {
-    ...value('pay_alert_percent'), type: 'int', default: 20, min: 0, max: 100,
+    ...value('pay_alert_percent'),
+    type: 'int',
+    default: 20,
+    min: 0,
+    max: 100,
   },
   hr_pay_run_day: { ...value('pay_run_day'), type: 'int', default: 28, min: 1, max: 28 },
   hr_pay_staff_sees: { ...value('pay_staff_sees'), type: 'bool', default: true },

@@ -57,8 +57,7 @@ describe('hrSettingsView (docs/81-hr.md §1, §2)', () => {
 
 describe('hrValueRows', () => {
   it('names only the values of the patch', () => {
-    const rows = Object.entries(hrValueRows({ pay_run_day: 25, pay_staff_sees: false }));
-    expect(Object.fromEntries(rows.filter(([, value]) => value !== undefined))).toEqual({
+    expect(hrValueRows({ pay_run_day: 25, pay_staff_sees: false })).toEqual({
       hr_pay_run_day: 25,
       hr_pay_staff_sees: false,
     });

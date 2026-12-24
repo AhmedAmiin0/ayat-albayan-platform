@@ -67,7 +67,7 @@ export const OWNED_VALUE_GROUPS = {
 } as const satisfies Record<string, readonly SettingKey[]>;
 
 /**
- * Keys shown only on their own page (/admin/hr-settings), in no group of the values page: with the
+ * Keys shown only on their own page (/admin/settings/hr), in no group of the values page: with the
  * module off nothing new appears there (docs/81-hr.md §1).
  */
 export const OWN_PAGE_KEYS: readonly SettingKey[] = [...HR_SWITCH_KEYS, ...HR_VALUE_KEYS];

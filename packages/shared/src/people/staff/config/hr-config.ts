@@ -47,9 +47,7 @@ export const hrSettingsView = (
  * The rows a patch writes. A null month is stored empty; a value left out stays undefined, which
  * the settings write skips, so two admins saving different values never undo each other.
  */
-export const hrValueRows = (
-  patch: HrValuesPatch,
-): Partial<Pick<AcademySettings, HrValueKey>> => ({
+export const hrValueRows = (patch: HrValuesPatch): Partial<Pick<AcademySettings, HrValueKey>> => ({
   hr_leave_approval: patch.leave_approval,
   hr_pay_two_people: patch.pay_two_people,
   hr_pay_alert_percent: patch.pay_alert_percent,

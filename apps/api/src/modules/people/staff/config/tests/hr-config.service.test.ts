@@ -11,10 +11,7 @@ const ACTOR = 'a0000000-0000-4000-8000-000000000001';
 function setup(saved: Partial<AcademySettings> = {}) {
   const settings = fakeSettings(saved);
   const audit = { record: vi.fn(async () => undefined) };
-  const svc = new HrConfigService(
-    new HrConfigSettings(settings),
-    audit as unknown as AuditService,
-  );
+  const svc = new HrConfigService(new HrConfigSettings(settings), audit as unknown as AuditService);
   return { svc, settings, audit };
 }
 

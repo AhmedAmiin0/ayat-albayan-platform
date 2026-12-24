@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { SETTING_KEYS } from '../../registry';
-import { EDITABLE_VALUE_KEYS, isEditableValueKey, OWN_PAGE_KEYS, OWNED_VALUE_GROUPS, VALUE_CONFIRM, VALUE_GROUPS } from '../value-groups';
+import {
+  EDITABLE_VALUE_KEYS,
+  isEditableValueKey,
+  OWN_PAGE_KEYS,
+  OWNED_VALUE_GROUPS,
+  VALUE_CONFIRM,
+  VALUE_GROUPS,
+} from '../value-groups';
 
 describe('«القيم» groups', () => {
   const owned: readonly string[] = Object.values(OWNED_VALUE_GROUPS).flat();
@@ -9,7 +16,8 @@ describe('«القيم» groups', () => {
     expect(EDITABLE_VALUE_KEYS).toHaveLength(74);
     expect(owned).toHaveLength(26);
     expect(OWN_PAGE_KEYS).toHaveLength(13);
-    expect([...EDITABLE_VALUE_KEYS, ...owned, ...OWN_PAGE_KEYS].sort()).toEqual([...SETTING_KEYS].sort());
+    const placed = [...EDITABLE_VALUE_KEYS, ...owned, ...OWN_PAGE_KEYS];
+    expect(placed.sort()).toEqual([...SETTING_KEYS].sort());
   });
 
   it('never let «القيم» edit a module-owned key', () => {
