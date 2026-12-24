@@ -109,8 +109,9 @@ test.describe('crm deals: who sees what (20261230000140)', () => {
       await lead(tx, { phone: DIGITS, name: '٠٥٠٠٠٠٦٥٠٢' });
       const contact = await contactIdOf(tx, DIGITS);
       await createDeal(tx, { viewer: w.admin, pipeline: w.pipeline, stage: w.stage, contact });
-      await adminWith(tx, { profile: w.sales, keys: ['pipeline.read', 'contacts.read'] });
-      const cards = await dealCards(tx, { viewer: w.sales, pipeline: w.pipeline });
+      const bare = await staffUser(tx, { tag: 'deals-bare-admin', role: 'admin' });
+      await adminWith(tx, { profile: bare, keys: ['pipeline.read', 'contacts.read'] });
+      const cards = await dealCards(tx, { viewer: bare, pipeline: w.pipeline });
       expect(cards.map((c) => [c.name, c.phone]).sort()).toEqual(
         [
           ['عميل الصفقات', null],

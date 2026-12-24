@@ -11560,6 +11560,8 @@
         "board": "Board",
         "list": "List"
       },
+      "views": "View",
+      "stages": "Stages",
       "subtitle": "Move a card to another stage. Some stages open the booking or the subscription first.",
       "note": "The stages here are the lead statuses themselves.",
       "updatedAt": "Last updated {time}",

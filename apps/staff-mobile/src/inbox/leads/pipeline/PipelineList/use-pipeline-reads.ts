@@ -1,7 +1,7 @@
 import { crmPipelineBoardQuery, crmPipelineListQuery } from '@ab/client-core';
 import type { LeadStatus } from '@ab/catalog';
 import type { PipelineCardsPage, PipelineOwner } from '@ab/shared';
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { usePagedQuery, useScreenFocused } from '@ab/mobile-kit';
 import { pipelineCalls } from '@/inbox/leads/pipeline/pipeline-api';
 import { readsLeads, watched } from '@/inbox/leads/pipeline/pipeline-source';
@@ -30,6 +30,8 @@ export function usePipelineReads(input: {
     queryFn: watched(boardQuery.queryFn, input.watch),
     staleTime: 0,
     enabled: on,
+    // A new owner keeps the last board on screen (counts, owner button) until its own arrives.
+    placeholderData: keepPreviousData,
   });
   const stage = shownStage(input.picked, board.data);
   const owner = input.owner ?? board.data?.owner;
@@ -39,6 +41,7 @@ export function usePipelineReads(input: {
     queryFn: watched(listQuery.queryFn, input.watch),
     staleTime: 0,
     enabled: on && board.data !== undefined,
+    placeholderData: keepPreviousData,
   });
   return { board, stage, owner: owner ?? 'all', list, paged: usePagedQuery(list, rowsOf) };
 }

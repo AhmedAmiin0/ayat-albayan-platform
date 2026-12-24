@@ -1,6 +1,6 @@
 import { crmDealBoardQuery, crmDealListQuery } from '@ab/client-core';
 import type { DealCardsPage, PipelineOwner } from '@ab/shared';
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { usePagedQuery, useScreenFocused } from '@ab/mobile-kit';
 import { dealCalls } from '@/inbox/leads/pipeline/deal-api';
 import { readsDeals, watched } from '@/inbox/leads/pipeline/pipeline-source';
@@ -33,6 +33,8 @@ export function useDealReads(input: DealReadsInput) {
     queryFn: watched(boardQuery.queryFn, watch),
     staleTime: 0,
     enabled: on,
+    // A new owner or pipeline keeps the last board on screen until its own arrives.
+    placeholderData: keepPreviousData,
   });
   const stage = shownDealStage(input.stage, board.data);
   const owner = input.owner ?? board.data?.owner;
@@ -43,6 +45,7 @@ export function useDealReads(input: DealReadsInput) {
     queryFn: watched(listQuery.queryFn, watch),
     staleTime: 0,
     enabled: on && listReady(ask),
+    placeholderData: keepPreviousData,
   });
   return { board, stage, owner: owner ?? 'all', list, paged: usePagedQuery(list, rowsOf) };
 }

@@ -10,7 +10,7 @@ export function DealCard({ card, now, ownersShown, canMove, busy, onMove, ref }:
   const muted = { fontSize: type.size.sm, color: color.ink3 };
   const noOwner = ownersShown && card.owner === null;
   return (
-    <View ref={ref} testID={`deal-card-${card.deal_id}`} style={cardBox(color, busy)}>
+    <View testID={`deal-card-${card.deal_id}`} style={cardBox(color, busy)}>
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: space[2] }}>
         <AppText style={{ flex: 1, minWidth: 0, fontFamily: type.ui[600], color: color.ink }}>
           {card.title}
@@ -27,6 +27,7 @@ export function DealCard({ card, now, ownersShown, canMove, busy, onMove, ref }:
         canChat={false}
         canMove={canMove}
         busy={busy}
+        moveRef={ref}
         onMove={() => onMove(card)}
       />
     </View>

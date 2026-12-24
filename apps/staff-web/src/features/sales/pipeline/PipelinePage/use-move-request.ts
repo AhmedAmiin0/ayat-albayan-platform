@@ -2,7 +2,7 @@ import type { LeadStatus } from '@ab/catalog';
 import type { PipelineCard } from '@ab/shared';
 import { useClock } from '@ab/web-kit';
 import { useCrmWrite } from '@/features/messaging/contacts';
-import { moveFailureOf, pipelineMove } from '@/features/sales/pipeline/api';
+import { moveFailureOf, pipelineMove, type MoveFailure } from '@/features/sales/pipeline/api';
 import { failureText } from './model/move-words';
 
 interface RequestAsk {
@@ -10,7 +10,15 @@ interface RequestAsk {
   /** The cards on screen, by stage, for «the next card of the old stage». */
   onScreen: (stage: LeadStatus) => readonly PipelineCard[];
   onMoved: (card: PipelineCard, to: LeadStatus, focus: readonly string[]) => void;
-  onFailed: (text: string) => void;
+  onFailed: (failed: MoveFailed) => void;
+}
+
+/** A move that did not land: the worded reason, the server's answer and what was asked. */
+export interface MoveFailed {
+  text: string;
+  failure: MoveFailure;
+  card: PipelineCard;
+  to: LeadStatus;
 }
 
 const nextOf = (cards: readonly PipelineCard[], id: string): string =>
@@ -33,7 +41,10 @@ export function useMoveRequest({ now, onScreen, onMoved, onFailed }: RequestAsk)
       { id: card.lead_id, body: { from: card.stage, to, confirmed } },
       {
         onSuccess: () => onMoved(card, to, focus),
-        onError: (e) => onFailed(failureText(moveFailureOf(e), { clock, now })),
+        onError: (e) => {
+          const failure = moveFailureOf(e);
+          onFailed({ text: failureText(failure, { clock, now }), failure, card, to });
+        },
       },
     );
   };

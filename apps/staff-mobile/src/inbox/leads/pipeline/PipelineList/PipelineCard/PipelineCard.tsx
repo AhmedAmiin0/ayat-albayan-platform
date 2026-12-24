@@ -17,7 +17,7 @@ export function PipelineCard(p: PipelineCardProps) {
   const muted = { fontSize: type.size.sm, color: color.ink3 };
   const meta = `${t.crm.inbox.channel[card.channel]} · ${leadAge(card.last_at, p.clock.now)}`;
   return (
-    <View ref={p.ref} testID={`pipeline-card-${card.lead_id}`} style={cardBox(color, p.busy)}>
+    <View testID={`pipeline-card-${card.lead_id}`} style={cardBox(color, p.busy)}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[2] }}>
         <AppText style={{ flex: 1, minWidth: 0, fontFamily: type.ui[600], color: color.ink }}>
           {name}
@@ -39,6 +39,7 @@ export function PipelineCard(p: PipelineCardProps) {
         canChat={p.canChat}
         canMove={p.canMove}
         busy={p.busy}
+        moveRef={p.ref}
         onChat={() => p.onChat(card)}
         onMove={() => p.onMove(card)}
       />

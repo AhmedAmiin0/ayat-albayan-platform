@@ -62,7 +62,7 @@ test('a pick moves at once with from and to, closes the sheet and says so', asyn
   expect(moves()[0]?.path).toBe(`/crm/pipeline/deals/${DEAL(1)}/move`);
   const moved = fill(P.deals.moved, { title: `\u2068${TITLE}\u2069`, stage: 'عرض السعر' });
   expect(await screen.findByText(moved)).toBeTruthy();
-  expect(announce).toHaveBeenCalledWith(moved);
+  await waitFor(() => expect(announce).toHaveBeenCalledWith(moved));
   expect(screen.queryByTestId('pipeline-move-sheet')).toBeNull();
 });
 

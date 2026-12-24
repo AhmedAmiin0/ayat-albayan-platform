@@ -17,6 +17,7 @@ export function CardActions(p: CardActionsProps) {
           label={t.crm.pipeline.card.move}
           variant="secondary"
           busy={p.busy}
+          ref={p.moveRef}
           accessibilityLabel={t.crm.pipeline.card.moveSpoken.replace('{name}', p.name)}
           onPress={p.onMove}
         />
