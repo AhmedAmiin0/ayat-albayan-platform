@@ -11085,7 +11085,9 @@
     "staleReason": "The background job «{name}» has not succeeded for {minutes} minutes; it normally runs every {every} minutes. Last error: {error}. Check the worker container's logs (ayat-worker).",
     "noError": "none",
     "givenUpTitle": "Some background work was not finished",
-    "givenUpReason": "Some background work failed after several tries and will not be tried again. Kind: {kind}. Ask your technical contact to look into it."
+    "givenUpReason": "Some background work failed after several tries and will not be tried again. Kind: {kind}. Ask your technical contact to look into it.",
+    "papersTitle": "Some reports were not prepared",
+    "papersReason": "The PDF of one or more reports could not be prepared after several tries and will not be tried again. Open the student's reports and press «Regenerate PDF»."
   },
   "maintenance": {
     "planned": {

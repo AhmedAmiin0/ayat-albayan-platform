@@ -3,3 +3,9 @@ export interface GivenUpEvent {
   kind: string;
   parked_at: string;
 }
+
+/** A bell's words. */
+export interface GivenUpText {
+  title: string;
+  reason: string;
+}
