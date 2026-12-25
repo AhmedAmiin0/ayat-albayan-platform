@@ -1,4 +1,5 @@
 import { EmptyState, QueryState, t } from '@ab/web-kit';
+import { ZoneLine } from '@/features/teaching/schedule/stand-in/ZoneLine';
 import { LeaveItem } from './LeaveItem';
 import { useLeaveList } from './use-leave-list';
 
@@ -14,13 +15,16 @@ export function LeaveList() {
       }
     >
       {({ leaves }) => (
-        <ul className="grid gap-3">
-          {leaves.map((leave) => (
-            <li key={leave.time_off_id}>
-              <LeaveItem leave={leave} clock={clock} />
-            </li>
-          ))}
-        </ul>
+        <>
+          <ZoneLine tz={clock.tz} />
+          <ul className="grid gap-3">
+            {leaves.map((leave) => (
+              <li key={leave.time_off_id}>
+                <LeaveItem leave={leave} clock={clock} />
+              </li>
+            ))}
+          </ul>
+        </>
       )}
     </QueryState>
   );

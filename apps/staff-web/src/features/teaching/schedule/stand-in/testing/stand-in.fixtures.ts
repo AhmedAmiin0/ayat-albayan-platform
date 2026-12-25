@@ -58,6 +58,18 @@ export const LAYAN: CoverRow = (() => {
   };
   return { ...row, lesson: { ...row.lesson, pending_proposal } };
 })();
+/** Adam's on Sunday noon: its hour has come and nobody answered. */
+export const ADAM: CoverRow = aLeaveLesson()
+  .lesson(lessonId(5), at(17, 9), at(17, 10))
+  .of(boy(5, 'آدم سعيد'))
+  .started()
+  .build();
+/** Two students of two families in one lesson, on Monday noon. */
+export const TWO: CoverRow = aLeaveLesson()
+  .lesson(lessonId(6), at(18, 9), at(18, 10))
+  .of(boy(6, 'زياد فهد'), boy(7, 'سليم عادل'))
+  .propose(OMAR)
+  .build();
 
 export const cover = (...rows: CoverRow[]): CoverList => ({
   server_now: NOW,

@@ -1,24 +1,27 @@
-import { FormAlert, SegmentedControl, t } from '@ab/web-kit';
+import { FormAlert, SegmentedControl } from '@ab/web-kit';
+import { toldText } from '@/features/teaching/schedule/stand-in/decisions';
 import type { CellProps } from '@/features/teaching/schedule/stand-in/LeaveLessonsPage/LeaveLessons/LeaveTable/LeaveRow/LeaveRow.types';
-import { DECISION_OPTIONS, decisionLabel } from './decision-cell.helpers';
+import { isSent } from '@/features/teaching/schedule/stand-in/LeaveLessonsPage/LeaveLessons/row-outcome';
+import { decisionLabel, optionsOf } from './decision-cell.helpers';
 import { RowSending } from './RowSending';
 
 /**
- * The four choices with who is told under them; a sent row shows its own answer. The choices wrap
+ * The choices with who is told under them; a sent row shows its own answer. The choices wrap
  * in a narrow table: the last one must not hide behind a sideways scroll.
  */
 export function DecisionCell({ state, outcome, names, actions }: CellProps) {
-  if (outcome && outcome.state !== 'failed') return <RowSending state={outcome.state} />;
+  if (isSent(outcome)) return <RowSending state={outcome.state} />;
+  const told = toldText(state);
   return (
     <div className="grid max-w-md justify-items-start gap-1.5 sm:min-w-52">
       <SegmentedControl
         label={decisionLabel(names)}
-        options={DECISION_OPTIONS}
+        options={optionsOf(state.row)}
         value={state.choice}
         onChange={(choice) => actions.onChoose(state.row, choice)}
         className="flex-wrap"
       />
-      <p className="text-xs text-ink-2">{t.hr.standIn.told[state.choice]}</p>
+      {told && <p className="text-xs text-ink-2">{told}</p>}
       {outcome && <FormAlert>{outcome.reason}</FormAlert>}
     </div>
   );

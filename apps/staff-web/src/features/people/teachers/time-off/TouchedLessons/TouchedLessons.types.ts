@@ -7,4 +7,6 @@ export type DaysAct = 'saving' | 'deleting';
 export interface TouchedLessonsProps {
   read: QueryRead<Touched>;
   act: DaysAct;
+  /** The teacher's zone, in which the days are; absent, the hours are the reader's. */
+  tz?: string | undefined;
 }

@@ -13,7 +13,8 @@ export type RowDrafts = Readonly<Record<string, RowDraft>>;
 
 export interface RowState {
   row: CoverRow;
-  choice: LeaveChoice;
+  /** null: its hour has come and the office has not said which of the two it is. */
+  choice: LeaveChoice | null;
   person: StandInPerson | null;
   /** null: this row has nothing to save yet. */
   decision: LeaveDecision | null;
@@ -28,4 +29,10 @@ export interface RowsContext {
 export interface RowNames {
   student: string;
   when: string;
+}
+
+/** A decision that was sent and not saved, or whose answer never came. */
+export interface RowAnswer {
+  state: 'failed' | 'unsure';
+  reason: string;
 }

@@ -16,7 +16,7 @@ export function TimeOffDelete(props: TimeOffDeleteProps) {
       yes={t.availability.timeOffDeleteYes}
       onClose={props.onClose}
     >
-      {touched && <TouchedLessons read={touched} act="deleting" />}
+      {touched && <TouchedLessons read={touched} act="deleting" tz={props.tz} />}
     </ConfirmSwitchDialog>
   );
 }

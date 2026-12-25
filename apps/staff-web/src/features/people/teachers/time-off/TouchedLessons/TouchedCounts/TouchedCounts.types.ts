@@ -4,4 +4,5 @@ import type { DaysAct } from '@/features/people/teachers/time-off/TouchedLessons
 export interface TouchedCountsProps {
   touched: TouchedLessons;
   act: DaysAct;
+  tz?: string | undefined;
 }

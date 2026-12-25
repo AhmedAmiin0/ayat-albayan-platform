@@ -11,7 +11,7 @@ export function StandInPicker(props: StandInPickerProps) {
     <Dialog title={v.title} description={v.when} onClose={props.onClose}>
       <div className="grid gap-6">
         <FitList row={props.row} onPick={v.pick} />
-        {v.byName && <ByName onPick={v.pick} />}
+        {v.byName && <ByName row={props.row} onPick={v.pick} />}
       </div>
     </Dialog>
   );

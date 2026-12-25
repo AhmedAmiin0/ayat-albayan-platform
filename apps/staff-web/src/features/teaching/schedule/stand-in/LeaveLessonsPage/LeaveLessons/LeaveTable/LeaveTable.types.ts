@@ -12,4 +12,6 @@ export interface LeaveTableProps {
   outcomes: RowOutcomes;
   clock: ReaderClock;
   actions: RowActions;
+  /** Which save this is; 0 while there is none or it runs. */
+  round: number;
 }

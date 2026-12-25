@@ -5,6 +5,7 @@ import { DecisionCell } from './DecisionCell';
 import { TD } from './leave-row.helpers';
 import type { LeaveRowProps } from './LeaveRow.types';
 import { ProposedCell } from './ProposedCell';
+import { StudentLinks } from './StudentLinks';
 
 /** A phone has no head row to say that the second person is only proposed, so the cell says it. */
 export function LeaveRow(props: LeaveRowProps) {
@@ -17,12 +18,17 @@ export function LeaveRow(props: LeaveRowProps) {
         <span className="block font-semibold whitespace-nowrap">
           {weekdayDayMonth(at, props.clock)}
         </span>{' '}
-        <span className="text-xs text-ink-2 tabular-nums">{clockOf(at, props.clock)}</span>
+        <span className="text-xs text-ink-2 tabular-nums">{clockOf(at, props.clock)}</span>{' '}
+        {row.started && (
+          <span className="block text-xs font-semibold text-act">
+            {t.hr.standIn.web.started.mark}
+          </span>
+        )}
       </td>
       <td className={TD}>
         <span className="flex items-center gap-2.5">
           <Avatar name={names.student} id={row.students[0]?.id ?? null} decorative />
-          <span className="font-semibold">{names.student}</span>
+          <StudentLinks students={row.students} />
         </span>
       </td>
       <td className={TD}>

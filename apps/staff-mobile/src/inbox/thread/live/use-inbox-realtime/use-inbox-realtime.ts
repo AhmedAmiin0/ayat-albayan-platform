@@ -47,7 +47,7 @@ const targets: LiveTargets = {
   },
   // A gated inbox write (CRM_INBOX_LIVE_EVENT): the keys it names go stale, never a poll.
   crm: (payload) => void refreshCrmInbox(client, payload),
-  lessons: (payload) => void refreshStandIns(client, payload),
+  lessons: (payload) => refreshStandIns(client, payload),
 };
 
 /**

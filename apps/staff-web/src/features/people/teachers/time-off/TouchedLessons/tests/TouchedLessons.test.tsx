@@ -3,14 +3,14 @@ import type { TouchedLessons as Touched } from '@ab/shared';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
-import { touched } from '@/features/people/teachers/time-off/testing/leave.fixtures';
+import { CAIRO, touched } from '@/features/people/teachers/time-off/testing/leave.fixtures';
 import { TouchedLessons } from '@/features/people/teachers/time-off/TouchedLessons';
 
 const W = t.hr.standIn.web.touched;
 
-function show(data: Touched | undefined, act: 'saving' | 'deleting' = 'saving') {
+function show(data: Touched | undefined, act: 'saving' | 'deleting' = 'saving', tz?: string) {
   const read = { data, isError: false, refetch: vi.fn() };
-  render(<TouchedLessons read={read} act={act} />);
+  render(<TouchedLessons read={read} act={act} tz={tz} />);
 }
 
 describe('TouchedLessons: what the days touch (docs/81 §5.1)', () => {
@@ -28,6 +28,25 @@ describe('TouchedLessons: what the days touch (docs/81 §5.1)', () => {
     expect(screen.getByText('طالب 5')).toBeTruthy();
     expect(screen.queryByText('طالب 6')).toBeNull();
     expect(screen.getByText(counted(W.more, 3))).toBeTruthy();
+  });
+
+  it('shows the hours of the teacher, whose days these are, and says so', () => {
+    const [lesson] = touched(1).lessons;
+    if (!lesson) throw new Error('one lesson');
+    // 23:30 in Cairo; half past midnight on the 18th for a reader in Riyadh.
+    show(
+      touched(1, { lessons: [{ ...lesson, starts_at: '2027-01-17T21:30:00.000Z' }] }),
+      'saving',
+      CAIRO,
+    );
+    expect(screen.getByText(/17 .*11:30/)).toBeTruthy();
+    expect(screen.queryByText(/18/)).toBeNull();
+    expect(screen.getByText(W.zone.replace('{city}', 'القاهرة'))).toBeTruthy();
+  });
+
+  it('a teacher whose zone is not known: the hours of the reader, and says so', () => {
+    show(touched(1));
+    expect(screen.getByText(t.schedule.zoneNote.replace('{city}', 'الرياض'))).toBeTruthy();
   });
 
   it('leaves out a number that is zero', () => {

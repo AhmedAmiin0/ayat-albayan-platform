@@ -39,9 +39,16 @@ export function renderLeave(ui: ReactElement, options: LeaveRender = {}): QueryC
   return client;
 }
 
-/** A refusal to answer with; nothing reports it before its request is sent. */
-export function refusal(status: number, body: unknown = null): Promise<never> {
-  const refused = Promise.reject(new ApiError(status, body));
-  refused.catch(() => undefined);
-  return refused;
+/** What a request fails with; nothing reports it before its request is sent. */
+function failing(error: Error): Promise<never> {
+  const failed = Promise.reject(error);
+  failed.catch(() => undefined);
+  return failed;
 }
+
+/** A refusal to answer with. */
+export const refusal = (status: number, body: unknown = null) =>
+  failing(new ApiError(status, body));
+
+/** The request left, and its answer never came. */
+export const noAnswer = () => failing(new TypeError('Failed to fetch'));

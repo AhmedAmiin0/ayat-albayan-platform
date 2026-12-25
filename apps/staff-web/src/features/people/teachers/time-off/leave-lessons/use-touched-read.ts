@@ -11,6 +11,10 @@ const FIRST_START = Date.UTC(2000, 0, 1);
 const NO_DAYS: Days = { starts_at: '', ends_at: '' };
 const isTyped = ({ starts_at }: Days): boolean => Date.parse(starts_at) >= FIRST_START;
 
+/** The person reads which lessons the days touch before anything is saved (docs/81 §5.1). */
+export const isCounting = (read: ReturnType<typeof useTouchedRead>): boolean =>
+  read?.isPending ?? false;
+
 /** The booked lessons these days touch, or null with nothing to ask (part off, days not chosen). */
 export function useTouchedRead(teacherId: string, days: Days | null) {
   const on = useLeaveLessonsOn();

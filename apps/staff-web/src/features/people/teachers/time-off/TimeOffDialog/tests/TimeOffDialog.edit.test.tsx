@@ -1,3 +1,4 @@
+import { counted } from '@ab/core';
 import { mockCall } from '@ab/testing/mock-call';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -59,6 +60,7 @@ describe('shortening days off', () => {
         `${TOUCHED}?${new URLSearchParams({ from: OFF.starts_at, to })}`,
       ),
     );
+    await screen.findByText(counted(W.touched.booked, 3));
     fireEvent.click(within(dialog).getByRole('button', { name: t.common.save }));
     await waitFor(() =>
       expect(mockApi.writes()).toEqual([

@@ -1,7 +1,7 @@
 import { counted } from '@ab/core';
 import { joinNames, lessonWhenAt, type TouchedLessons } from '@ab/shared';
 import type { ClockOptions } from '@ab/time';
-import { locale, t } from '@ab/web-kit';
+import { locale, t, tzCity } from '@ab/web-kit';
 
 const W = t.hr.standIn.web.touched;
 const SHOWN = 5;
@@ -25,6 +25,12 @@ export const touchedRows = ({ lessons }: TouchedLessons, clock: ClockOptions) =>
       locale,
     ),
   }));
+
+/** Whose hours these are (docs/07 §1.7). */
+export const touchedZone = (teacherTz: string | undefined, viewerTz: string): string => {
+  const tz = teacherTz ?? viewerTz;
+  return (teacherTz ? W.zone : t.schedule.zoneNote).replace('{city}', tzCity(tz) ?? tz);
+};
 
 export const touchedMore = ({ lessons }: TouchedLessons): string | null =>
   lessons.length > SHOWN ? counted(W.more, lessons.length - SHOWN) : null;

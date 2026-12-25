@@ -1,3 +1,4 @@
+import { LEAVE_CHOICES } from '@ab/shared';
 import { describe, expect, it } from 'vitest';
 import { t } from '@ab/web-kit';
 import {
@@ -10,7 +11,7 @@ import {
   OMAR,
   YUSUF,
 } from '@/features/teaching/schedule/stand-in/testing/stand-in.fixtures';
-import { rowStates } from '@/features/teaching/schedule/stand-in/decisions';
+import { choicesOf, rowStates } from '@/features/teaching/schedule/stand-in/decisions';
 import type { RowDrafts } from '@/features/teaching/schedule/stand-in/decisions';
 
 const ROWS = [YUSUF, MARYAM, HALA, LAYAN];
@@ -78,5 +79,26 @@ describe('what the office chose by hand', () => {
   it('the proposal is there again after another choice', () => {
     const drafts = { [lessonId(1)]: { choice: 'stand_in' } } as const;
     expect(one(0, drafts).person?.id).toBe(OMAR.id);
+  });
+});
+
+describe('a lesson whose hour has come (docs/81 §5.8)', () => {
+  const started = { ...YUSUF, started: true, proposed: null };
+  const state = (drafts: RowDrafts = {}) => rowStates([started], { drafts, timeOffId: LEAVE })[0];
+
+  it('nothing is chosen for it, so nothing is saved by itself', () => {
+    expect(state()).toMatchObject({ choice: null, decision: null, touched: false });
+  });
+
+  it('only «as usual» and a cancel are left', () => {
+    expect(choicesOf(started)).toEqual(['cancel', 'keep']);
+    expect(choicesOf(YUSUF)).toEqual(LEAVE_CHOICES);
+    expect(state({ [lessonId(1)]: { choice: 'keep' } })?.decision?.choice).toBe('keep');
+    expect(state({ [lessonId(1)]: { choice: 'cancel' } })?.decision?.choice).toBe('cancel');
+  });
+
+  it.each(['stand_in', 'move'] as const)('a «%s» chosen before the hour is dropped', (choice) => {
+    const drafts = { [lessonId(1)]: { choice, person: OMAR } };
+    expect(state(drafts)).toMatchObject({ choice: null, decision: null });
   });
 });

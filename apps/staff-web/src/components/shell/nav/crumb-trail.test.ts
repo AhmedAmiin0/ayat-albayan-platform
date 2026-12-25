@@ -8,18 +8,45 @@ describe('crumbsFor', () => {
     ['/admin', [{ label: t.nav.dashboard }]],
     ['/admin/students', [{ label: t.nav.dashboard, to: '/admin' }, { label: t.nav.students }]],
     ['/admin/leads/', [{ label: t.nav.dashboard, to: '/admin' }, { label: t.nav.leads }]],
-    ['/admin/job-applicants', [{ label: t.nav.dashboard, to: '/admin' }, { label: t.nav.jobApplicants }]],
+    [
+      '/admin/job-applicants',
+      [{ label: t.nav.dashboard, to: '/admin' }, { label: t.nav.jobApplicants }],
+    ],
     ['/admin/pricing', [{ label: t.nav.dashboard, to: '/admin' }, { label: t.pricing.title }]],
     ['/admin/schedule', [{ label: t.nav.dashboard, to: '/admin' }, { label: t.schedule.nav }]],
     ['/admin/book', [{ label: t.nav.dashboard, to: '/admin' }, { label: t.booking.title }]],
     ['/admin/payouts', [{ label: t.nav.dashboard, to: '/admin' }, { label: t.nav.payouts }]],
-    ['/admin/students/abc', [{ label: t.nav.students, to: '/admin/students' }, { label: t.students.profile }]],
-    ['/admin/teachers/abc', [{ label: t.nav.teachers, to: '/admin/teachers' }, { label: t.teachers.profile }]],
+    [
+      '/admin/students/abc',
+      [{ label: t.nav.students, to: '/admin/students' }, { label: t.students.profile }],
+    ],
+    [
+      '/admin/teachers/abc',
+      [{ label: t.nav.teachers, to: '/admin/teachers' }, { label: t.teachers.profile }],
+    ],
     ['/admin/staff', [{ label: t.nav.dashboard, to: '/admin' }, { label: t.hr.parts.module.name }]],
-    ['/admin/staff/abc', [{ label: t.hr.parts.module.name, to: '/admin/staff' }, { label: t.hr.parts.staff_file.name }]],
-    ['/admin/staff/departments', [{ label: t.hr.parts.module.name, to: '/admin/staff' }, { label: t.hr.departments.caption }]],
-    ['/admin/students/abc/reports', [{ label: t.nav.students, to: '/admin/students' }, { label: t.reports.history }]],
-    ['/admin/students/abc/reports/l1', [{ label: t.nav.students, to: '/admin/students' }, { label: t.reports.formTitle }]],
+    [
+      '/admin/staff/abc',
+      [
+        { label: t.hr.parts.module.name, to: '/admin/staff' },
+        { label: t.hr.parts.staff_file.name },
+      ],
+    ],
+    [
+      '/admin/staff/departments',
+      [
+        { label: t.hr.parts.module.name, to: '/admin/staff' },
+        { label: t.hr.departments.caption },
+      ],
+    ],
+    [
+      '/admin/students/abc/reports',
+      [{ label: t.nav.students, to: '/admin/students' }, { label: t.reports.history }],
+    ],
+    [
+      '/admin/students/abc/reports/l1',
+      [{ label: t.nav.students, to: '/admin/students' }, { label: t.reports.formTitle }],
+    ],
   ])('%s', (path, crumbs) => {
     expect(crumbsFor(path)).toEqual(crumbs);
   });
@@ -46,8 +73,15 @@ describe('crumbsFor', () => {
       { label: t.hr.standIn.web.title },
     ];
     expect(crumbsFor('/admin/leave-lessons')).toEqual(trail);
-    expect(crumbsFor('/admin/leave-lessons/o1')).toEqual(trail);
     expect(ADMIN_NAV_ITEMS.some((item) => item.to.includes('leave-lessons'))).toBe(false);
+  });
+
+  it('one leave links back to all of them, and its own page comes last', () => {
+    expect(crumbsFor('/admin/leave-lessons/o1')).toEqual([
+      { label: t.nav.teachers, to: '/admin/teachers' },
+      { label: t.hr.standIn.web.title, to: '/admin/leave-lessons' },
+      { label: t.hr.standIn.web.oneLeave },
+    ]);
   });
 
   it('has none outside /admin or for unknown sections', () => {
