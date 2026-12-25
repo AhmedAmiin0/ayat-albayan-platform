@@ -36,3 +36,10 @@ export async function lessonStatuses(tx: Tx): Promise<string[]> {
   >`select unnest(enum_range(null::public.lesson_status))::text as status`;
   return rows.map((r) => r.status);
 }
+
+/** Every status a package can have but `cancelled`, which takes it out of the count. */
+export async function openPackageStatuses(tx: Tx): Promise<string[]> {
+  const rows = await tx<{ status: string }[]>`select s::text as status
+    from unnest(enum_range(null::public.subscription_status)) s where s <> 'cancelled'`;
+  return rows.map((r) => r.status);
+}

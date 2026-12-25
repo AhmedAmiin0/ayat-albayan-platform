@@ -5,6 +5,7 @@ import {
   lessonRow,
   lessonStatuses,
   moment,
+  ruleRow,
   teacherRow,
 } from '../../../support/teaching/lesson-rows';
 
@@ -60,6 +61,7 @@ test.describe('the teacher of a child', () => {
       expect(await at('-45 minutes')).toEqual(ALL);
       expect(await at('1 day -1 second')).toEqual(ALL);
       expect(await at('1 day')).toEqual(FILE_ONLY);
+      expect(await at('300 days')).toEqual(FILE_ONLY);
     });
   });
 
@@ -72,6 +74,28 @@ test.describe('the teacher of a child', () => {
         const { own, ...pair } = await guest(tx, { offset: '1 hour', status });
         expect(await scope(tx, pair), status).toEqual(open.includes(status) ? ALL : FILE_ONLY);
         expect(await scope(tx, { ...pair, teacher: own }), status).toEqual(ALL);
+      }
+    });
+  });
+
+  test('a trial, a make-up and an instant lesson each open the same as any other', async () => {
+    await rolledBack(async (tx) => {
+      const [teacher, own] = [await teacherRow(tx), await teacherRow(tx)];
+      const child = await childRow(tx, { teacher: own });
+      const children = [child];
+      const past = { at: await moment(tx, '-2 days'), status: 'no_show' };
+      const missed = await lessonRow(tx, { teacher: own, children, ...past });
+      const kinds = [
+        { rule: await ruleRow(tx, { teacher, package: 'trial' }) },
+        { makeupOf: { lesson: missed, child } },
+        { instant: true },
+      ];
+      const at = await moment(tx, '1 hour');
+      for (const kind of kinds) {
+        expect(await scope(tx, { teacher, child })).toEqual(NOTHING);
+        const lesson = await lessonRow(tx, { teacher, at, children, ...kind });
+        expect(await scope(tx, { teacher, child }), Object.keys(kind)[0]).toEqual(ALL);
+        await tx`delete from public.lessons where id = ${lesson}`;
       }
     });
   });

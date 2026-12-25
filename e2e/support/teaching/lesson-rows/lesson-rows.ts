@@ -42,6 +42,16 @@ export async function childRow(tx: Tx, child: ChildRow = {}): Promise<string> {
   );
 }
 
+/** Another child of the same family, with the same teacher and status. */
+export async function siblingRow(tx: Tx, child: string): Promise<string> {
+  return idOf(
+    await tx<{ id: string }[]>`insert into public.students
+      (guardian_id, name, name_normalized, tz, teacher_id, status)
+      select guardian_id, name, name_normalized, tz, teacher_id, status
+        from public.students where id = ${child} returning id`,
+  );
+}
+
 /** A daily rule from last month on. */
 export async function ruleRow(tx: Tx, rule: RuleRow): Promise<string> {
   return idOf(
