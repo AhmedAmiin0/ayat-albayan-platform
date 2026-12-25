@@ -10,6 +10,7 @@ import {
 import type { AcademyPartPlace, AcademyPlace, AnyPlace, SignInPlace } from './saved-keys.types';
 
 // Installed phones look for what they saved under exactly these names: a changed letter loses it.
+// A name only a browser saves stays with the web code that reads it.
 
 const DEVICE_NAMES = z.record(deviceKeyName, z.string()).readonly().decode({
   locale: 'ab.locale',
