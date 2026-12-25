@@ -1,11 +1,10 @@
 import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify';
 import { Test } from '@nestjs/testing';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { AuditModule } from '@/common/audit/audit.service';
 import { PERMISSION_RESOLVER, systemResolver, TOKEN_VERIFIER, type TokenVerifier } from '@/common/auth/auth.guard';
-import { AuthModule } from '@/common/auth/auth.module';
-import { DB, DbModule } from '@/common/db/db.module';
+import { DB } from '@/common/db/db.module';
 import { fakeDb, type FakeResult } from '@/common/db/testing/fake-db';
+import { featureRoot } from '@/common/infra/test-root';
 import { readerOf } from '@/common/settings/settings.fakes';
 import { family, studentRow } from '@/modules/people/students/testing/students.rows';
 import { StudentsModule } from './students.module';
@@ -26,7 +25,7 @@ describe('StudentsController (R-STU-02, R-STU-03)', () => {
 
   beforeAll(async () => {
     const mod = await Test.createTestingModule({
-      imports: [DbModule, AuditModule, AuthModule, StudentsModule],
+      imports: [featureRoot(StudentsModule)],
     })
       .overrideProvider(DB)
       .useValue(fake.db)
@@ -129,6 +128,7 @@ describe('StudentsController (R-STU-02, R-STU-03)', () => {
     const bad = await send({ method: 'POST', url: '/students/not-a-uuid/merge', payload: {} });
     expect(bad.statusCode).toBe(400);
     results['rpc:merge_students'] = [{ data: 'm1' }];
+    for (const t of ['students', 'schedule_rule_students', 'lesson_students']) results[t] = [{ data: [] }];
     const kept = '11111111-1111-4111-8111-111111111111';
     const merged = '22222222-2222-4222-8222-222222222222';
     const res = await send({ method: 'POST', url: `/students/${kept}/merge`, payload: { merged_id: merged } });

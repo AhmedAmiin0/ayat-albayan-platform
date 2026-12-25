@@ -54,6 +54,7 @@ const EXTEND_CODES = [
   'already_cancelled',
   'course_not_found',
   'course_paused',
+  'gender_rule',
   'not_your_student',
   'subscription_not_found',
 ] as const;

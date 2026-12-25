@@ -42,6 +42,10 @@ const CRM_HIT = { where: t.crmSections.title, href: HUB_PATHS.crm };
 const OWN_PAGE: Partial<Record<string, { where: string; href: string }>> = {
   crm: CRM_HIT,
   crm_connections: CRM_HIT,
+  gender_rule: {
+    where: `${VALUES} › ${H.groups.schedule}`,
+    href: `${HUB_PATHS.values}?group=schedule`,
+  },
 };
 
 /** An editable key opens its group with the search; an owned key opens its read-only group. */

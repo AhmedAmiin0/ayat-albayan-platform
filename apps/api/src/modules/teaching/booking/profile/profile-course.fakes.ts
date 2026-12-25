@@ -1,4 +1,5 @@
 // HTTP harness of the profile course actions (test-only, excluded from the build by *.fakes.ts).
+import { TeacherFit } from '@/modules/people/teachers/fit';
 import type { AcademySettings } from '@ab/settings';
 import { Test } from '@nestjs/testing';
 import { vi } from 'vitest';
@@ -64,6 +65,7 @@ function mocks() {
     options: { list: vi.fn() },
     sales: { ownership: vi.fn() },
     packages: { studentBalance: vi.fn() },
+    fit: { assertPair: vi.fn() },
   };
 }
 
@@ -111,6 +113,8 @@ export async function profileApp(
     .useValue(m.sales)
     .overrideProvider(PackagesService)
     .useValue(m.packages)
+    .overrideProvider(TeacherFit)
+    .useValue(m.fit)
     .overrideProvider(ConflictChecker)
     .useValue(m.checker)
     .overrideProvider(CourseChangeRepo)

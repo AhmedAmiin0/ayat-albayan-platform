@@ -1,5 +1,6 @@
 import type { PeopleListQuery, StudentListFilters } from '@ab/shared';
 import { STUDENT_STATUSES, type StudentStatus } from '@ab/catalog';
+import type { ListedTeacher } from '@ab/schedule';
 import { pageWindow, searchDigits } from '@ab/core';
 import type { TeacherOption } from '@ab/shared';
 import { NotFoundException } from '@nestjs/common';
@@ -132,11 +133,11 @@ export async function getStudentProfile(
 }
 
 /** Active teachers for the profile's teacher picker. ponytail: move to teachers module later. */
-export async function listTeacherOptions(db: Db): Promise<TeacherOption[]> {
+export async function listTeacherOptions(db: Db): Promise<(TeacherOption & ListedTeacher)[]> {
   const data = rows(
     await db
       .from('teachers')
-      .select('id, display_name_ar, meeting_link')
+      .select('id, display_name_ar, meeting_link, gender')
       .eq('status', 'active')
       .order('display_name_ar'),
     peopleErrors(),

@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { SubscriptionsModule } from '@/modules/finance/subscriptions';
+import { TeachersModule } from '@/modules/people/teachers';
 import { ScheduleNoticesModule } from '@/modules/teaching/schedule-notices';
 import { SchedulingModule } from '@/modules/teaching/scheduling';
 import { BookingSharedModule } from './booking-shared.module';
@@ -17,7 +18,10 @@ import { CourseChangeNotices } from './course-change/notices/course-change.notic
  * and change a course through it, so its service, views and repos are exported.
  */
 @Module({
-  imports: [BookingSharedModule, SchedulingModule, ScheduleNoticesModule, SubscriptionsModule],
+  imports: [
+    ...[BookingSharedModule, SchedulingModule, ScheduleNoticesModule],
+    ...[SubscriptionsModule, TeachersModule],
+  ],
   controllers: [CourseChangeController],
   providers: [
     ...[CourseChange, CourseChangeRepo, CourseLessonRepo, CourseChangePlanner, CourseChangeViews],

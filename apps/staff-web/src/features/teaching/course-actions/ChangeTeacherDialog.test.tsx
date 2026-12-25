@@ -4,7 +4,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderWithClient } from '@/features/messaging/inbox/testing/test-utils';
 import { ApiError, t } from '@ab/web-kit';
 import { ChangeTeacherDialog } from './ChangeTeacherDialog';
-import { NEW_T, NOW, OLD_T, routeCourse, routeSend, SUB, SUN } from './course-actions-fixture';
+import {
+  NEW_T,
+  NOW,
+  OLD_T,
+  routeCourse,
+  routeSend,
+  SUB,
+  SUN,
+  TEACHERS,
+} from './course-actions-fixture';
 import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
@@ -55,6 +64,25 @@ describe('ChangeTeacherDialog «تغيير المعلم» (owner 2026-10-30)', (
     expect(screen.getByRole('button', { name: t.booking.next }).hasAttribute('disabled')).toBe(
       true,
     );
+  });
+
+  it('a girl with a man teacher: only women are offered, and the page says why', async () => {
+    const [hers, woman] = TEACHERS;
+    const girl = { girl_list: 'women_only' };
+    routeCourse(apiFetch, [
+      { ...hers, ...girl, gender: 'male', current_man: true },
+      { ...woman, ...girl, gender: 'female' },
+    ]);
+    const { select } = await open();
+    expect(Array.from(select.options).map((o) => o.textContent)).toEqual(['—', 'مريم']);
+    expect(screen.getByText(t.genderRule.listNote)).toBeTruthy();
+    expect(screen.getByText('أبرار')).toBeTruthy();
+  });
+
+  it('a girl with no other woman to go to: the empty line says why', async () => {
+    routeCourse(apiFetch, [{ ...TEACHERS[0], girl_list: 'women_only' }]);
+    await open();
+    expect(screen.getByText(new RegExp(t.genderRule.listNote))).toBeTruthy();
   });
 
   it('same days: checks and saves with the new teacher from the next lesson', async () => {

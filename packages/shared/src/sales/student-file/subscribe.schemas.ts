@@ -8,6 +8,7 @@ import {
 } from '@ab/catalog';
 import { id } from '@ab/core';
 import { quoteSchema } from '@ab/money';
+import { teacherCardSchema } from '@ab/schedule';
 import { z } from 'zod';
 
 // Whitelisted answers of the salesperson's package and transfer writes (docs/16 rows 16-19): never
@@ -19,7 +20,7 @@ export const salesPayMethodSchema = z.enum(SALES_PAY_METHODS);
 export type SalesPayMethod = z.infer<typeof salesPayMethodSchema>;
 
 /** An active teacher offered to her, by name only. */
-export const salesTeacherOptionSchema = z.object({ id: id(), name: z.string() });
+export const salesTeacherOptionSchema = teacherCardSchema.extend({ id: id(), name: z.string() });
 export type SalesTeacherOption = z.infer<typeof salesTeacherOptionSchema>;
 
 /** The quote she tells the family: the price to transfer, nothing about how it was converted. */

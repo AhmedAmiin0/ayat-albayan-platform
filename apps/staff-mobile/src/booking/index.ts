@@ -1,5 +1,7 @@
 export { DurationPills } from './trial/components/DurationPills';
 export { SlotStep } from './trial/components/SlotStep';
+export { TeacherStep } from './trial/components/TeacherStep';
+export { useBookingTeachers, useIsLeftOut } from './shared/queries';
 export { CourseDaysStep, courseDaysLine } from './course-days';
 export { MakeupScreen } from './makeup/MakeupScreen';
 export { BookTrialScreen } from './screens/BookTrialScreen';

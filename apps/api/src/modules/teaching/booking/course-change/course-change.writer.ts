@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { DB, type Db } from '@/common/db/db.module';
 import { LessonEvents } from '@/common/infra/events/lesson-events';
 import { gateConfirmations } from '@/common/rules/confirmations';
+import { TeacherFit } from '@/modules/people/teachers';
 import { NotificationPolicy } from '@/modules/messaging/notification-rules/policy/policy';
 import { ConflictChecker } from '@/modules/teaching/scheduling/conflicts/conflict-checker';
 import { callRpc } from '@/modules/teaching/scheduling/rpc';
@@ -68,14 +69,13 @@ export class CourseChangeWriter {
   }
 }
 
-/**
- * The shared services CourseChange talks to (one injectable, so constructors stay at ≤ 3 params).
- */
+/** The shared services CourseChange talks to (one injectable, so its constructor stays small). */
 @Injectable()
 export class CourseChangeDeps {
   constructor(
     readonly checker: ConflictChecker,
     readonly planner: CourseChangePlanner,
     readonly writer: CourseChangeWriter,
+    readonly fit: TeacherFit,
   ) {}
 }

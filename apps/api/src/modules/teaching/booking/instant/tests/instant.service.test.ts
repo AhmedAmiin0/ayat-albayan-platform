@@ -1,5 +1,6 @@
 import type { HttpException } from '@nestjs/common';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { aFit, aManForAGirl, REFUSED } from '@/modules/people/teachers/fit/testing/teacher-fit.fakes';
 import type { ConflictChecker } from '@/modules/teaching/scheduling/conflicts/conflict-checker';
 import type { BookingRepo } from '@/modules/teaching/booking/core/booking.repo';
 import type { InstantRepo } from '@/modules/teaching/booking/instant/instant.repo';
@@ -24,8 +25,14 @@ const CLASH = { kind: 'teacher_busy' as const, startsAt: '2026-10-05T13:07:00.00
 let booking: { teacher: ReturnType<typeof vi.fn>; students: ReturnType<typeof vi.fn>; replay: ReturnType<typeof vi.fn> };
 let writes: { create: ReturnType<typeof vi.fn> };
 let checker: { check: ReturnType<typeof vi.fn> };
+let fit = aFit();
 const service = () =>
-  new InstantLessonService(booking as unknown as BookingRepo, writes as unknown as InstantRepo, checker as unknown as ConflictChecker);
+  new InstantLessonService(
+    booking as unknown as BookingRepo,
+    writes as unknown as InstantRepo,
+    checker as unknown as ConflictChecker,
+    fit,
+  );
 const req = (over: object = {}) => ({ studentIds: [S1], teacherId: T, durationMin: 30 as const, ...over });
 const create = (over: object = {}) => service().create({ req: req(over), actorId: 'A1' }, NOW);
 const body = async (p: Promise<unknown>) => ((await p.catch((e: HttpException) => e)) as HttpException).getResponse();
@@ -38,9 +45,16 @@ beforeEach(() => {
   };
   writes = { create: vi.fn().mockResolvedValue(RESULT) };
   checker = { check: vi.fn().mockResolvedValue([]) };
+  fit = aFit();
 });
 
 describe('POST /lessons/instant', () => {
+  it('refuses a man for a girl and writes no lesson (R-OPEN)', async () => {
+    fit = aManForAGirl(T, [S2]);
+    await expect(create({ studentIds: [S1, S2] })).rejects.toMatchObject(REFUSED);
+    expect(writes.create).not.toHaveBeenCalled();
+  });
+
   it('writes one lesson from this minute through the booking transaction, as the admin', async () => {
     expect(await create()).toEqual({ lessonId: 'L1' });
     const [payload, actor] = writes.create.mock.calls[0] ?? [];

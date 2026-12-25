@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, t } from '@ab/web-kit';
-import { studentListItemFixture } from '@ab/shared/testing';
+import { CLASH, STUDENT, TEACHER, TEACHER_ID } from './instant.fixture';
 import { InstantLessonDialog } from './InstantLessonDialog';
 import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
@@ -15,32 +15,6 @@ vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
   ...(await orig<object>()),
   call: (request: unknown) => mockApi.call(request),
 }));
-
-const STUDENT = studentListItemFixture({
-  id: 's-1',
-  code: 'AB-0001',
-  name: 'سهيلة محمد',
-  guardian_phone: '',
-});
-const TEACHER_ID = 'e8888888-8888-4888-8888-888888888881';
-const TEACHER = {
-  id: TEACHER_ID,
-  display_name_ar: 'أبرار',
-  gender: 'female',
-  programs: ['quran'],
-  tz: 'Asia/Riyadh',
-  meeting_link: null,
-  platform_classroom: false,
-  students_count: 1,
-  max_students: null,
-  has_availability: true,
-};
-const CLASH = {
-  kind: 'teacher_busy',
-  startsAt: '2026-10-05T13:07:00.000Z',
-  endsAt: '2026-10-05T13:37:00.000Z',
-  lessonId: 'x',
-};
 
 const onStarted = vi.fn();
 const show = () =>

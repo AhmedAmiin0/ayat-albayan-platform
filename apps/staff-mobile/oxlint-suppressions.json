@@ -388,7 +388,7 @@
   },
   "src/booking/shared/queries.ts": {
     "stylistic/max-len": {
-      "count": 2
+      "count": 1
     }
   },
   "src/booking/shared/slots/slots.ts": {
@@ -3408,11 +3408,6 @@
       "count": 1
     }
   },
-  "src/sales-course/components/CourseTeacherStep.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/sales-course/components/CourseWizard/CourseWizard.tsx": {
     "typescript/consistent-type-definitions": {
       "count": 1
@@ -3442,9 +3437,6 @@
   },
   "src/sales-course/hooks/use-known-teacher.ts": {
     "complexity": {
-      "count": 1
-    },
-    "ab/module-boundaries": {
       "count": 1
     }
   },
@@ -3575,11 +3567,6 @@
     },
     "ab/module-boundaries": {
       "count": 2
-    }
-  },
-  "src/sales-subscribe/components/SalesTeacherPills.tsx": {
-    "stylistic/max-len": {
-      "count": 1
     }
   },
   "src/sales-subscribe/components/StartDateField.tsx": {
@@ -4728,11 +4715,6 @@
   "src/trial-date/components/TrialHistoryRow.tsx": {
     "stylistic/max-len": {
       "count": 2
-    }
-  },
-  "src/trial-date/components/TrialTeacherPick.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
     }
   },
   "src/trial-date/lib/queries.ts": {

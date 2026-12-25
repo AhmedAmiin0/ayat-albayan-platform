@@ -85,7 +85,9 @@ describe('«أيام الحلقات» dialog (owner 2026-10-18, R-ASST-01)', () 
     ).toBeTruthy();
     const abrar = await dialog.findByRole('radio', { name: new RegExp(ABRAR.display_name_ar) });
     await waitFor(() => expect(abrar).toHaveProperty('checked', true));
-    expect(apiFetch).toHaveBeenCalledWith('/sales/booking/teachers?program=quran&gender=female');
+    expect(apiFetch).toHaveBeenCalledWith(
+      `/sales/booking/teachers?program=quran&gender=female&studentId=${COURSE_VIEW.student.id}`,
+    );
     expect(dialog.queryByText(t.booking.kind.label)).toBeNull();
   });
 

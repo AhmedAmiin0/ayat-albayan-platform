@@ -9,6 +9,7 @@ import { useClockCycle, useViewerTz } from '@/core/lib/clock';
 import { requestId as newRequestId } from '@/core/lib/http/request-id';
 import { BookedPanel } from '@/booking/shared/BookedPanel';
 import { bookFailure } from '@/booking/shared/booking-errors';
+import { useIsLeftOut } from '@/booking/shared/queries';
 import { InvoiceStep } from '@/booking/invoice/InvoiceStep';
 import { makeupDraft, type MakeupDraft, type MakeupSource } from './makeup-draft';
 import { MakeupConfirm } from './MakeupConfirm';
@@ -28,6 +29,7 @@ export function MakeupWizard({ source }: { source: MakeupSource }) {
   const [draft, setDraft] = useState<MakeupDraft>(() => makeupDraft(source));
   const [requestId] = useState(newRequestId);
   const [filter, setFilter] = useState<Filter>({ program: 'quran', gender: null });
+  const isLeftOut = useIsLeftOut({ studentId: source.studentId, teacherId: draft.teacher.id });
   const steps = stepsFor('makeup');
   const [step, setStep] = useState<Step>('teacher');
   const book = useBookMakeup(requestId);
@@ -67,12 +69,15 @@ export function MakeupWizard({ source }: { source: MakeupSource }) {
           />
         ) : step === 'teacher' ? (
           <View style={{ gap: 12 }}>
-            <Button
-              label={t.booking.mobile.keepTeacher.replace('{teacher}', draft.teacher.name)}
-              onPress={onward}
-            />
+            {isLeftOut ? null : (
+              <Button
+                label={t.booking.mobile.keepTeacher.replace('{teacher}', draft.teacher.name)}
+                onPress={onward}
+              />
+            )}
             <TeacherStep
               {...filter}
+              students={[{ id: source.studentId }]}
               onFilter={(f) => setFilter((old) => ({ ...old, ...f }))}
               onPick={(teacher) => {
                 patch({

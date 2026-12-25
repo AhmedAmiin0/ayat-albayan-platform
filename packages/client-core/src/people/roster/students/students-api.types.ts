@@ -15,7 +15,8 @@ export interface MergeStudents {
 export interface StudentCalls {
   list: (query: RouteQuery<Routes['list']>, signal?: AbortSignal) => Answer<'list'>;
   get: (id: string) => Answer<'get'>;
-  teacherOptions: () => Answer<'teacherOptions'>;
+  /** Without a student: every active teacher. */
+  teacherOptions: (query?: RouteQuery<Routes['teacherOptions']>) => Answer<'teacherOptions'>;
   statusCounts: (filters: RouteQuery<Routes['statusCounts']>) => Answer<'statusCounts'>;
   create: (body: StudentCreateBody) => Answer<'create'>;
   update: (id: string, patch: RouteBody<Routes['update']>) => Answer<'update'>;

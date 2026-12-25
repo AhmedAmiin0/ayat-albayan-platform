@@ -47,6 +47,7 @@ const MOVE_CODES = [
   'custom_count_admin',
   'date_in_past',
   'days_count_mismatch',
+  'gender_rule',
   'no_change',
   'no_occurrences',
   'override_not_allowed',

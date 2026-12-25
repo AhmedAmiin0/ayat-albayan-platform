@@ -1,3 +1,4 @@
+import { aFit } from '@/modules/people/teachers/fit/testing/teacher-fit.fakes';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { readerOf } from '@/common/settings/settings.fakes';
@@ -22,7 +23,7 @@ const checker = { check: vi.fn() };
 
 function rig() {
   const deps = fakeStore(lessonRow());
-  const one = new RescheduleOneService(deps.store, { get: vi.fn() } as unknown as TeachersRepo, checker as unknown as ConflictChecker);
+  const one = new RescheduleOneService(deps.store, { get: vi.fn() } as unknown as TeachersRepo, checker as unknown as ConflictChecker, aFit());
   const settings = readerOf(LessonsSettings, { booking_horizon_weeks: 5, late_cancel_hours: null });
   const { correction } = fakeCorrection(deps.store, settings);
   const cancels = new LessonCancelService(deps.store, { rule: vi.fn() } as unknown as ScheduleRepo, settings, correction);

@@ -1,3 +1,4 @@
+import { aFit } from '@/modules/people/teachers/fit/testing/teacher-fit.fakes';
 import { describe, expect, it } from 'vitest';
 import { AuditService } from '@/common/audit/audit.service';
 import { fakeDb, type FakeResult } from '@/common/db/testing/fake-db';
@@ -28,7 +29,7 @@ function setup(results: Record<string, FakeResult[]>) {
   const guardians = new GuardiansService(fake.db);
   const service = new PeopleEditService(
     new PeopleEditRepo(fake.db),
-    new StudentsService(fake.db, guardians, audit),
+    new StudentsService(fake.db, guardians, audit, aFit()),
     guardians,
     audit,
   );

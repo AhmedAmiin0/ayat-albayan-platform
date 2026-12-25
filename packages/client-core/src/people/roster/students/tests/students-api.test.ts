@@ -33,6 +33,18 @@ describe('student reads (R-STU-01)', () => {
     );
   });
 
+  it('names the student, or the gender of a child without a file, for whom a teacher is picked', async () => {
+    const { client, request } = clientAnswering([]);
+    await studentCalls(client).teacherOptions({ studentId: ID });
+    await studentCalls(client).teacherOptions({ studentGender: 'female' });
+    expect(request).toHaveBeenCalledWith(
+      expect.objectContaining({ path: `/students/teacher-options?studentId=${ID}` }),
+    );
+    expect(request).toHaveBeenCalledWith(
+      expect.objectContaining({ path: '/students/teacher-options?studentGender=female' }),
+    );
+  });
+
   it('reads the status counts under only the filters that are set', async () => {
     const counts = statusCountsFixture({ active: 4 });
     const { client, request } = clientAnswering(counts);

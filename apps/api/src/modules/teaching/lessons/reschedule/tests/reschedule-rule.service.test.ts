@@ -1,3 +1,4 @@
+import { aFit } from '@/modules/people/teachers/fit/testing/teacher-fit.fakes';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readerOf } from '@/common/settings/settings.fakes';
 import type { ConflictChecker } from '@/modules/teaching/scheduling/conflicts/conflict-checker';
@@ -20,7 +21,7 @@ const MOVED = [{ id: 'old-1', status: 'scheduled' as const, starts_at: '2026-10-
 
 function setup(row: LessonRow = lessonRow(), weeks = 2) {
   const deps = fakeStore(row);
-  const planner = new RulePlanner(rules as unknown as ScheduleRepo, teachers as unknown as TeachersRepo, readerOf(LessonsSettings, { booking_horizon_weeks: weeks }));
+  const planner = new RulePlanner(rules as unknown as ScheduleRepo, teachers as unknown as TeachersRepo, readerOf(LessonsSettings, { booking_horizon_weeks: weeks }), aFit());
   const service = new RescheduleRuleService(deps.store, planner, checker as unknown as ConflictChecker);
   return { ...deps, service };
 }

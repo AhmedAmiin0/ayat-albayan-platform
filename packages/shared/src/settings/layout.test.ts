@@ -11,8 +11,7 @@ import {
   type SettingsSectionId,
 } from '@ab/settings';
 
-/** /admin/settings field order before the registry was split by domain: it must not move.
- * comms_source (docs/23 phase 3) joined after crm_cutover_done; it has its own control, not a field. */
+/** /admin/settings field order, which must not move; comms_source is a control, not a field. */
 const LEGACY_PAGE_ORDER = [
   'messaging_enabled',
   'auto_messages_enabled',
@@ -38,6 +37,7 @@ const LEGACY_PAGE_ORDER = [
   'whatsapp_calls_enabled',
   'calls_permission_template',
   ...CRM_SETTING_KEYS,
+  'gender_rule',
   'booking_horizon_weeks',
   'late_cancel_hours',
   'makeup_window_days',

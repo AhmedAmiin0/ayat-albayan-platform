@@ -50,6 +50,7 @@ describe('error helpers (docs/10 §3 errors)', () => {
     expect(lessonErrorText(new ApiError(400, { code: 'no_occurrences' }))).toBe(
       t.lessons.error.no_occurrences,
     );
+    expect(lessonErrorText(new ApiError(409, { code: 'gender_rule' }))).toBe(t.genderRule.refused);
     expect(lessonErrorText(new ApiError(500, null))).toBe(t.common.error);
   });
 

@@ -1,3 +1,4 @@
+import { isGenderRefusal } from '@ab/client-core';
 import { courseDaysFit, type BookingRequest } from '@ab/shared';
 import { useQuery } from '@tanstack/react-query';
 import { FormAlert, NuqtaGlyph, t, useClock, useViewerTz } from '@ab/web-kit';
@@ -45,13 +46,18 @@ export function useCourseClean(draft: BookingDraft): boolean {
   return isSeriesClean(useSeriesCheck(draft, draft.course !== null));
 }
 
-/** Whole-series check (R-SCH-04) shows later clashes early; silent on error except courses. */
+/**
+ * Whole-series check (R-SCH-04) shows later clashes early. Silent on an error, except for a course
+ * and for a man picked for a girl.
+ */
 export function SeriesCheck({ draft }: { draft: BookingDraft }) {
   const clock = { ...useClock(), tz: useViewerTz() };
   const { body, check } = useSeriesCheck(draft);
   if (!body) return null;
-  if (check.isError)
-    return draft.course ? <FormAlert>{lessonErrorText(check.error)}</FormAlert> : null;
+  if (check.isError) {
+    const isTold = draft.course !== null || isGenderRefusal(check.error);
+    return isTold ? <FormAlert>{lessonErrorText(check.error)}</FormAlert> : null;
+  }
   if (!check.data) return <p className="text-xs text-ink-3">{t.booking.seriesChecking}</p>;
   const conflicts = Array.isArray(check.data.conflicts) ? check.data.conflicts : [];
   if (conflicts.length === 0) {

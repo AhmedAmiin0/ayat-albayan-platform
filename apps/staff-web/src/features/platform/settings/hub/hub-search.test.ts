@@ -13,8 +13,8 @@ describe('searchHub (docs/26b §1: labels, descriptions, keys and module pages)'
     expect(searchHub('   ')).toEqual([]);
   });
 
-  it('every one of the 100 settings is found by its key: under «القيم», or the crm sections page', () => {
-    expect(SETTING_KEYS).toHaveLength(100);
+  it('every one of the 101 settings is found by its key: under «القيم», or the crm sections page', () => {
+    expect(SETTING_KEYS).toHaveLength(101);
     for (const key of SETTING_KEYS) {
       const hit = byId(key, `setting:${key}`);
       const page = isCrmSettingKey(key) ? /^\/admin\/settings\/crm-sections$/ : /^\/admin\/settings\/values\?group=/;
@@ -43,6 +43,12 @@ describe('searchHub (docs/26b §1: labels, descriptions, keys and module pages)'
   it('an owned key opens its read-only group without the search', () => {
     expect(byId('messaging_enabled', 'setting:messaging_enabled')?.href).toBe('/admin/settings/values?group=sending');
     expect(byId('follow_up_hours', 'setting:follow_up_hours')?.href).toBe('/admin/settings/values?group=notifications');
+  });
+
+  it('the rule of who teaches girls opens the schedule group, where its row stands', () => {
+    const hit = byId(t.genderRule.name, 'setting:gender_rule');
+    expect(hit?.href).toBe('/admin/settings/values?group=schedule');
+    expect(hit?.where).toBe(`${t.settingsValues.title} › ${H.groups.schedule}`);
   });
 
   it('finds a setting by its description (hint)', () => {

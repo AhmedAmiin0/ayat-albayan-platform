@@ -4909,11 +4909,6 @@
       "count": 1
     }
   },
-  "src/modules/people/teachers/teachers.settings.ts": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
   "src/modules/people/teachers/teachers.username.test.ts": {
     "stylistic/max-len": {
       "count": 2
@@ -6592,7 +6587,7 @@
   },
   "src/modules/teaching/booking/instant/tests/instant.service.test.ts": {
     "stylistic/max-len": {
-      "count": 5
+      "count": 4
     },
     "typescript/use-unknown-in-catch-callback-variable": {
       "count": 1
@@ -6862,14 +6857,6 @@
       "count": 2
     },
     "stylistic/max-len": {
-      "count": 1
-    }
-  },
-  "src/modules/teaching/booking/teacher/teacher-options.service.ts": {
-    "stylistic/max-len": {
-      "count": 1
-    },
-    "ab/module-boundaries": {
       "count": 1
     }
   },
@@ -8102,7 +8089,7 @@
       "count": 1
     },
     "ab/module-boundaries": {
-      "count": 2
+      "count": 1
     }
   },
   "src/modules/teaching/lessons/reschedule/reschedule-rule.service.ts": {
@@ -8144,7 +8131,7 @@
       "count": 1
     },
     "ab/module-boundaries": {
-      "count": 2
+      "count": 1
     }
   },
   "src/modules/teaching/lessons/reschedule/tests/reschedule-one.service.test.ts": {

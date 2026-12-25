@@ -9,6 +9,7 @@ import { FAMILY_LOGIN_SETTINGS } from './domains/family-login';
 import { FEEDBACK_SETTINGS } from './domains/feedback';
 import { FINANCE_SETTINGS } from './domains/finance/finance';
 import { FOLLOW_UP_SETTINGS } from './domains/follow-ups';
+import { GENDER_RULE_SETTINGS } from './domains/teaching/gender-rule';
 import { LESSON_ATTEND_SETTINGS } from './domains/teaching/lesson-attend';
 import { LESSON_CALL_SETTINGS } from './domains/teaching/lesson-call';
 import { MESSAGING_SETTINGS } from './domains/messaging';
@@ -36,6 +37,7 @@ export const SETTINGS_REGISTRY = {
   ...FOLLOW_UP_SETTINGS,
   ...FEEDBACK_SETTINGS,
   ...SCHEDULING_SETTINGS,
+  ...GENDER_RULE_SETTINGS,
   ...LESSON_ATTEND_SETTINGS,
   ...LESSON_CALL_SETTINGS,
   ...CLASSROOM_SETTINGS,

@@ -1,0 +1,30 @@
+import { ApiError, t } from '@ab/web-kit';
+import { describe, expect, it } from 'vitest';
+import { mergeErrorText, saveErrorText } from './save-error';
+
+const refused = new ApiError(409, { code: 'gender_rule' });
+
+describe('saveErrorText', () => {
+  it('a man for a girl: choose a woman', () => {
+    expect(saveErrorText(refused)).toBe(t.genderRule.refused);
+    expect(saveErrorText(refused, { gender: undefined })).toBe(t.genderRule.refused);
+  });
+
+  it('a boy’s file set to girl while a man teaches: the teacher first, then the gender', () => {
+    expect(saveErrorText(refused, { gender: 'female' })).toBe(t.genderRule.genderRefused);
+  });
+
+  it('anything else is the general error', () => {
+    expect(saveErrorText(new ApiError(500), { gender: 'female' })).toBe(t.common.error);
+  });
+});
+
+describe('mergeErrorText', () => {
+  it('lessons of a man would move to a girl: move them to a woman first', () => {
+    expect(mergeErrorText(refused)).toBe(t.genderRule.mergeRefused);
+  });
+
+  it('anything else is the general error', () => {
+    expect(mergeErrorText(new ApiError(500))).toBe(t.common.error);
+  });
+});

@@ -1,4 +1,5 @@
 import { GENDERS, PROGRAMS, STUDENT_STATUSES } from '@ab/catalog';
+import { teacherCardSchema } from '@ab/schedule';
 import { z } from 'zod';
 import { familyPhoneSchema } from '../../guardians';
 
@@ -56,8 +57,8 @@ export const studentRowSchema = studentRefSchema.extend({
 });
 export type StudentRowView = z.infer<typeof studentRowSchema>;
 
-/** GET /students/teacher-options: the active teachers. */
-export const teacherOptionSchema = z.object({
+/** GET /students/teacher-options: the active teachers, or those who may teach one student. */
+export const teacherOptionSchema = teacherCardSchema.extend({
   id: z.string(),
   display_name_ar: z.string(),
   meeting_link: z.string().nullable(),

@@ -49,7 +49,7 @@ export const SETTINGS_LAYOUT = {
     'calls_permission_template',
     ...CRM_SETTING_KEYS,
   ],
-  schedule: [...SCHEDULE_KEYS, ...ATTEND_KEYS],
+  schedule: ['gender_rule', ...SCHEDULE_KEYS, ...ATTEND_KEYS],
   classroom: ['join_opens_before_min', 'join_closes_after_min', 'default_meeting_title', 'meeting_max_minutes',
     'end_for_all_before_min', 'meeting_link_auto', 'meetings_in_app', 'classroom_mushaf_enabled', 'classroom_books_enabled',
     'classroom_video_enabled', 'classroom_phone_share_enabled', 'classroom_phone_board_enabled'],

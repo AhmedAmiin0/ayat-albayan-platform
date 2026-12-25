@@ -81,6 +81,7 @@
   "GET /sales/students/:id/course-card": "apps/api/src/modules/teaching/booking/card/tests/course-card.foreign-id.http.test.ts",
   "GET /sales/students/:id/reports/:reportId/pdf": "apps/api/src/modules/sales/sales-students/details/tests/sales-student.foreign-id.http.test.ts",
   "GET /sales/subscriptions/:id/history": "apps/api/src/modules/sales/sales/academy/tests/sales-academy.foreign-id.http.test.ts",
+  "GET /sales/subscriptions/teachers?studentId": "apps/api/src/modules/sales/sales-money/teacher/tests/http.test.ts",
   "GET /sales/teachers/:id/overview": "apps/api/src/modules/sales/sales-students/teachers/tests/sales-teacher-overview.foreign-id.http.test.ts",
   "GET /short-links/:code": "apps/api/src/modules/platform/short-links-admin/managed/managed.foreign-id.http.test.ts",
   "GET /students/:id/balance": "apps/api/src/modules/finance/subscriptions/tests/student-balance.foreign-id.http.test.ts",

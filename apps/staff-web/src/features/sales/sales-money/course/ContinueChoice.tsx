@@ -25,9 +25,9 @@ const sameLabel = (view: SalesCourseView): string =>
 
 export function ContinueChoice({ view, draft, now, onContinue, onOther }: ContinueChoiceProps) {
   const clock = { ...useClock(), tz: useViewerTz() };
-  const teachers = useQuery(
-    bookingTeachersQuery({ program: draft.program, gender: draft.genderPref }, useBookingMode()),
-  );
+  const { program, genderPref: gender } = draft;
+  const wanted = { program, gender, child: { id: view.student.id } };
+  const teachers = useQuery(bookingTeachersQuery(wanted, useBookingMode()));
   const fits = continueFits(view);
   // isSuccess, not data: a failed refetch keeps the last list, never an enabled continue beside it.
   const bookable =

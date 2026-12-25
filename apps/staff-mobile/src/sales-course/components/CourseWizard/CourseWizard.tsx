@@ -51,7 +51,7 @@ export function CourseWizard({ view, onLeave, transfer, change }: CourseWizardPr
   const [outside, setOutside] = useState(false);
   const staff = useBookingMode() === 'admin';
   const book = useBookCourse(view.student.id, view.hold === true);
-  const known = useKnownTeacher(view.student.program, previous?.teacherId);
+  const known = useKnownTeacher(view.student, previous?.teacherId);
   const draft = { view, teacherId: teacher.id, picks, requestId, prefilled };
   const body = courseRequest({ ...draft, linked: staff, outside });
   const sub = view.subscription;

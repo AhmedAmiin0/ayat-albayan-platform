@@ -4,6 +4,7 @@ import type { AuditService } from '@/common/audit/audit.service';
 import { fakeDb, type FakeResult } from '@/common/db/testing/fake-db';
 import { GuardiansService } from '@/modules/people/guardians/guardians.service';
 import type { StudentCreateRequest } from '@ab/shared';
+import { aFit } from '@/modules/people/teachers/fit/testing/teacher-fit.fakes';
 import { StudentsService } from './students.service';
 
 const G = { id: 'g1', name: 'ام جود', phone_e164: '+966501234567' };
@@ -25,8 +26,7 @@ function setup(results: Record<string, FakeResult[]>) {
   const svc = new StudentsService(
     fake.db,
     new GuardiansService(fake.db),
-    audit as unknown as AuditService,
-  );
+    audit as unknown as AuditService, aFit());
   return { ...fake, audit, svc };
 }
 

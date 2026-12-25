@@ -6,12 +6,7 @@ import type { AuthUser } from '@/common/auth/verify-token';
 import { DB, type Db } from '@/common/db/db.module';
 import { Route, RouteInput, type RouteInputOf } from '@/common/http/route';
 import { MergeService } from './merge.service';
-import {
-  countStudentsByStatus,
-  getStudentProfile,
-  listStudents,
-  listTeacherOptions,
-} from './students.repo';
+import { countStudentsByStatus, getStudentProfile, listStudents } from './students.repo';
 import { StudentsService } from './students.service';
 import { StudentsSettings } from './students.settings';
 
@@ -37,8 +32,8 @@ export class StudentsController {
   }
 
   @Route(routes.teacherOptions)
-  teacherOptions() {
-    return listTeacherOptions(this.db);
+  teacherOptions(@RouteInput() { query }: RouteInputOf<typeof routes.teacherOptions>) {
+    return this.students.teachersFor(query);
   }
 
   @Route(routes.get)

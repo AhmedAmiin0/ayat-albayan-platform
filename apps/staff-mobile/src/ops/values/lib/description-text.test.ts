@@ -1,4 +1,5 @@
 import type { Permission } from '@ab/catalog';
+import type { SettingOwner } from '@ab/settings';
 import { ApiError, t } from '@ab/mobile-kit';
 import { canDescribe, checkDescription, counterText, describeError, descriptionOf } from './description-text';
 import { entryOf } from '@/ops/values/testing/entries-fixtures';
@@ -27,8 +28,7 @@ describe('descriptionOf', () => {
 
 describe('canDescribe', () => {
   const plain = entryOf(KEY);
-  type Owner = 'messages_gate' | 'communications' | 'google_sync' | 'notifications';
-  const owned = (ownedBy: Owner) => entryOf(KEY, { ownedBy });
+  const owned = (ownedBy: SettingOwner) => entryOf(KEY, { ownedBy });
   const writer = holds('settings.write');
 
   test('settings.write on a plain key; never without a row', () => {
@@ -46,6 +46,9 @@ describe('canDescribe', () => {
     expect(canDescribe({ entry: owned('google_sync'), can: holds(), admin: true })).toBe(false);
     expect(canDescribe({ entry: owned('notifications'), can: writer, admin: true })).toBe(false);
     expect(canDescribe({ entry: owned('notifications'), can: holds('settings.write', 'notifications.manage'), admin: false })).toBe(true);
+  });
+  test('nobody describes the rule for girls: its row says who changed the rule', () => {
+    expect(canDescribe({ entry: owned('gender_rule'), can: writer, admin: true })).toBe(false);
   });
 });
 

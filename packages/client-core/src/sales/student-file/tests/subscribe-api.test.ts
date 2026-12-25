@@ -45,6 +45,14 @@ describe('sales subscribe calls', () => {
     );
   });
 
+  it('names the student for whom she picks a teacher', async () => {
+    const { client, request } = clientAnswering([]);
+    await salesSubscribeCalls(client).teachers({ studentId: STUDENT });
+    expect(request).toHaveBeenCalledWith(
+      expect.objectContaining({ path: `/sales/subscriptions/teachers?studentId=${STUDENT}` }),
+    );
+  });
+
   it('posts the quote with the chat phone when given', async () => {
     const { client, request } = clientAnswering(QUOTE);
     const body = {
