@@ -8377,7 +8377,7 @@
       },
       "google_sync_alert": {
         "name": "System alerts for the admins",
-        "trigger": "When the system needs an admin: the Google account link expired, a Facebook token expires soon, a teacher has no mapped calendar, a background job stopped or did not finish, or a report's PDF could not be made"
+        "trigger": "When the system needs an admin, for example: the Google account link or a Facebook token expired or expires soon, a teacher has no mapped calendar, a background job stopped or did not finish, the backup of the platform's files failed, or a report's PDF could not be made"
       },
       "channel_message": {
         "name": "Message in the student chat",
