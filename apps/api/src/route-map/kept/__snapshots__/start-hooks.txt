@@ -23,6 +23,7 @@ ExternalCatchUpJob onApplicationBootstrap
 FamilyPushJob onApplicationBootstrap
 FollowUpsJob onApplicationBootstrap
 GivenUpJob onApplicationBootstrap
+GivenUpWorkListener onModuleInit
 GoogleSyncJob onApplicationBootstrap
 HorizonJob onApplicationBootstrap
 InboundCatchUpJob onApplicationBootstrap
@@ -44,6 +45,7 @@ MeetingMaxDurationJob onApplicationBootstrap
 MessageSender onApplicationBootstrap
 NumbersConfig onModuleInit
 NumbersEffects onModuleInit
+PaperBellListener onModuleInit
 PriceListPdfCacheJob onApplicationBootstrap
 PushReceiptsJob onApplicationBootstrap
 RatingJob onApplicationBootstrap
@@ -51,6 +53,7 @@ RatingJob onModuleInit
 RecordingMaintenanceJob onApplicationBootstrap
 RemindersJob onApplicationBootstrap
 ReportPdfJob onApplicationBootstrap
+ReportPdfModule onModuleInit
 RescheduleRequestListener onModuleInit
 ScheduleNotices onModuleInit
 SenderWake onModuleInit
@@ -64,4 +67,6 @@ TokenExpiryJob onApplicationBootstrap
 TranslationsService onApplicationBootstrap
 WaMediaRetentionJob onApplicationBootstrap
 WhatsappModule onModuleInit
+WorkJob onApplicationBootstrap
+WorkUpkeepJob onApplicationBootstrap
 WorkerLease onModuleInit

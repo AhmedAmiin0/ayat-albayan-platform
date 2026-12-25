@@ -39,3 +39,5 @@ student-expiry StudentExpiryJob kick=-
 subscription-alerts AlertsJob kick=-
 template-boot-check TemplateVerifier kick=-
 wa-media-retention WaMediaRetentionJob kick=-
+work WorkJob kick=kick
+work-upkeep WorkUpkeepJob kick=-

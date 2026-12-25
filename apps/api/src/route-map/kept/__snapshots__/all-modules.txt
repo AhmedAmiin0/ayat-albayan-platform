@@ -218,4 +218,5 @@ WhatsappModule
 WhatsappSharedModule
 WhatsappTemplatesModule
 WordMarksModule
+WorkModule
 WorkerLeaseModule
